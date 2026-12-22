@@ -7,6 +7,7 @@ import androidx.test.uiautomator.By
 import androidx.test.uiautomator.BySelector
 import androidx.test.uiautomator.Direction
 import org.json.JSONObject
+import org.junit.Assert.fail
 import org.junit.Test
 import org.junit.runner.RunWith
 import kotlin.math.abs
@@ -162,6 +163,83 @@ class PanelsTabJourney : TalkJourney() {
         home("panel-automation-off")
         requireThat(waitForGone(panelsTabSelector(), 30_000), "The tab leaves once no rule is saved")
         verifyPanelPresses()
+        // Last, as the Knowledge panel it turns on stays on.
+        verifyKnowledgePage()
+    }
+
+    /**
+     * Android's part of the captain's "Bring knowledge and fork features to our mobile app" (INF-190's plan, part 3): the
+     * Knowledge panel's links open Settings' Knowledge page, the desktop's Knowledge browser at the rule, read only
+     * (docs/android.md, "Knowledge in Settings"). Data: the test home's real core records one direction, two concepts and a
+     * finding (`panel-knowledge-on`). Completion: a tap on the direction opens Settings at its Knowledge page and that
+     * rule; Escape goes through the browser to its list, then to Settings' list; the Knowledge row, marked Fork, opens the
+     * page again where it was left; Ask about this starts the message on Home and closes Settings.
+     */
+    private fun verifyKnowledgePage() {
+        home("panel-knowledge-on")
+        requireVisible(panelsTabSelector(), "the Panels tab for Knowledge", 30_000)
+        pressCtrl(KeyEvent.KEYCODE_4)
+        requireVisible(header("knowledge"), "the Knowledge panel's title", 20_000)
+        pressPage(Regex("^Ask before merging on Fridays.*"))
+        requireVisible(By.res("phone-knowledge"), "Settings' Knowledge page", 30_000)
+        requireWordsOnPage("Do not merge on a Friday without asking first.", "The browser opens at the rule", 60_000)
+        requireWordsOnPage("Ask about this", "The rule's page offers Ask about this", 20_000)
+        // The rule's title or its row, one of which the browser draws once it has drawn, in either appearance.
+        appearances("settings-knowledge", By.textStartsWith("Ask before merging on Fridays"), "Settings' Knowledge page")
+
+        // A page under the browser's 720 points (`NARROW_PX` in src/panels/knowledge/cards/browser.tsx), as on a phone, gives
+        // the rule the whole page with its tabs gone, and Escape is the browser's Back; a wider one keeps the list beside it.
+        if (pageParts().none { it.words == "Graph" }) {
+            device.pressKeyCode(KeyEvent.KEYCODE_ESCAPE)
+            requireSoon("Escape brought the browser's list back", 20_000) { pageParts().none { it.words == "Ask about this" } }
+            requireVisible(By.res("phone-knowledge"), "Knowledge, after the browser used Escape")
+            requireWordsOnPage("Graph", "Escape brought the browser's tabs back", 20_000)
+            picture("settings-knowledge-list")
+        }
+        // Beside the list, the first Escape takes the focus from the rule back to the list; one the browser leaves goes to
+        // Settings' list.
+        for (press in 1..2) {
+            device.pressKeyCode(KeyEvent.KEYCODE_ESCAPE)
+            if (waitFor(By.res("settings-computer"), 5_000) != null) break
+        }
+        requireVisible(By.res("settings-computer"), "Settings' list, after an Escape the browser left", 20_000)
+        val mark = wordsIn(requireVisible(By.res("settings-knowledge-mark"), "the Knowledge row's mark"))
+        requireThat(mark == "Fork", "The Knowledge row is marked \"$mark\"")
+
+        settingsReveal(By.res("settings-knowledge"), "the Knowledge row")
+        tapSettingsRow("settings-knowledge")
+        requireVisible(By.res("phone-knowledge"), "Knowledge from its row", 20_000)
+        requireSoon("The page opens on the list it was left at", 60_000) {
+            pageParts().any { it.words.startsWith("Ask before merging on Fridays") } && pageParts().any { it.words == "Graph" }
+        }
+        pressPage(Regex("^Ask before merging on Fridays.*"))
+        requireWordsOnPage("Ask about this", "The rule's page from the list", 20_000)
+        pressKnowledge("Ask about this")
+        requireThat(waitForGone(By.res("settings-sheet"), 20_000), "Ask about this closed Settings")
+        requireSoon("The message starts with the rule", 20_000) {
+            wordsIn(device.findObject(By.res("message-input"))).contains("d:phone-knowledge-rule")
+        }
+        picture("settings-knowledge-ask")
+        requireVisible(By.res("message-input"), "the message box").text = ""
+    }
+
+    /**
+     * Presses the browser's part saying `words`, swiping the browser, which scrolls inside its own page, until the part
+     * sits whole on the Knowledge page.
+     */
+    private fun pressKnowledge(words: String) {
+        repeat(6) {
+            val page = requireVisible(By.res("phone-knowledge"), "Knowledge").visibleBounds
+            val part = pageParts().firstOrNull { it.words == words && it.place.height() > 0 && page.contains(it.place) }
+            if (part != null) {
+                device.click(part.place.centerX(), part.place.centerY())
+                device.waitForIdle()
+                return
+            }
+            device.swipe(page.centerX(), page.bottom - 40, page.centerX(), page.top + 40, 20)
+            device.waitForIdle()
+        }
+        fail("\"$words\" never came into view on the Knowledge page\n" + pageParts().joinToString("\n"))
     }
 
     /**
@@ -281,6 +359,8 @@ class PanelsTabJourney : TalkJourney() {
         requireSoon("The draft starts the message on Home") { homeShows() }
         requireWords(By.res("message-input"), "Tell me about the tally", "The draft's words wait in the message box")
         picture("panel-draft-message")
+        // The box is left empty for the steps after, whose own presses start the message too.
+        requireVisible(By.res("message-input"), "the message box").text = ""
 
         pressCtrl(KeyEvent.KEYCODE_4)
         pressPage("Open Automation")

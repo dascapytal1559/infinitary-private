@@ -8,8 +8,8 @@ import SwiftUI
 ///
 /// Under Device, the System Light/Dark switch turned on (`PhoneThemeFollow`), the tiles take the computer's shape
 /// (docs/themes.md, "Following the computer"): a Light theme group, then a Dark theme group, whatever the device's mode,
-/// then Yours. A tap sets the pick of the tile's own base. The worn pick's tile is filled with the accent and the other
-/// pick's outlined in it, each with its sun or moon, and Now marks the group of the device's mode.
+/// then Yours. A tap sets the pick of the tile's own base. The worn pick's tile is filled and outlined with the accent and
+/// the other pick's outlined in the neutral strong line, each with its sun or moon, and Now marks the group of the device's mode.
 struct PhoneThemeTiles: View {
     let appearance: PhoneAppearance
     /// The pick the arrow keys move under Device, Dark (`true`) or Light, ringed while the tiles hold focus; nil when
@@ -86,7 +86,8 @@ struct PhoneThemeTiles: View {
                     .frame(maxHeight: .infinity, alignment: .top)
                     .background(state == .worn ? PhoneTheme.accentDim : .clear, in: .rect(cornerRadius: PhoneTheme.controlRadius))
                     .overlay(RoundedRectangle(cornerRadius: PhoneTheme.controlRadius)
-                        .strokeBorder(state != nil ? PhoneTheme.accent : PhoneTheme.line, lineWidth: 1))
+                        .strokeBorder(state == .worn ? PhoneTheme.accent : state == .picked ? PhoneTheme.lineStrong : PhoneTheme.line,
+                                      lineWidth: 1))
                     .contentShape(.rect(cornerRadius: PhoneTheme.controlRadius))
                 }
                 .buttonStyle(.plain)
@@ -105,7 +106,7 @@ struct PhoneThemeTiles: View {
         return [false, true].filter { appearance.picks.worn(dark: $0) == choice }
     }
 
-    /// Filled is what the window wears; outlined is the pick waiting for the other mode.
+    /// Filled and lit is what the window wears; outlined in the neutral line is the pick waiting for the other mode.
     private func state(_ choice: PhoneLook) -> TileState? {
         guard appearance.following else { return choice == appearance.look ? .worn : nil }
         let marks = marks(choice)

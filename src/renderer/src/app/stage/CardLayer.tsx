@@ -139,7 +139,7 @@ const DEPTH_EASE = "opacity var(--dur-page) var(--ease-out), scale var(--dur-pag
 
 /** Same symmetric clearance as the script, applied in the resize's layout. */
 const STAGE_CEILING = `calc(100vw - var(--stage-insets, 2 * max(var(--occupied-rail-left, 0px), var(--occupied-rail-right, 0px))) - ${THREAD_STAGE_MARGIN}px)`;
-/** The stage's centre, `x` px along: the window's, unless a side is off (design/styles.css, "Sides"). */
+/** The stage's centre, `x` px along: the window's, unless a side shows nothing (design/styles.css, "Sides"). */
 const fromStageCentre = (x: number) => `calc(50% + var(--stage-shift, 0px) + ${x}px)`;
 
 /**

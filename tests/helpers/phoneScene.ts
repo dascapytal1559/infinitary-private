@@ -108,7 +108,9 @@ export function phoneSceneFixture(core: Core, userData: string, ready: () => Pro
       const grant = await claimLink(invitation.link, {
         kind: "mac",
         name: "Scene Mac",
-        user: { name: "scene", uid: 502 },
+        // The stand-in joins from this Mac as a computer that runs work, so the home refuses its own uid (`sameUser`);
+        // a fixed number would be some account's own, such as 502 on a Mac's second account.
+        user: { name: "scene", uid: (process.getuid?.() ?? 0) + 1 },
       });
       computer = grant.deviceId;
       // Pairing really raises its setup card. This fixture explicitly defers it so the empty stage is visible.

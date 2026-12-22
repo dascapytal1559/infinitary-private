@@ -25,12 +25,8 @@ import {
   crewModelNamesValue,
   crewMotionValue,
   crewSpotlightValue,
-  dependencyArrowsValue,
-  leftSideValue,
   panelSpacingValue,
   projectLabelsValue,
-  queuedRowsValue,
-  rightSideValue,
   sideBySideValue,
   sizeValue,
   washValue,
@@ -161,62 +157,6 @@ export const appearanceLines = {
     done: (v) => `panel spacing ${v.spacing} px`,
     // i18n-exempt: a catalog action's Activity line without doneSaid stays English (docs/i18n.md, "Saved facts")
     settled: (from, to) => `panel spacing ${from.spacing} px → ${to.spacing} px`,
-  },
-  "left-side": {
-    fields: ["leftSide"],
-    area: "appearance",
-    tier: "asked",
-    change: "inf:settings:appearance:set",
-    current: "inf:settings:appearance:get",
-    value: z.strictObject({ on: z.boolean() }),
-    // i18n-exempt: served to the first mate, a model, never shown
-    line: "Show or hide the whole left side of the window, when asked: off hides every panel on the left, keeping each one's place and state, while cards and the message box keep their widths, centred in the room the other side leaves; on (the default) brings them back. A panel's own show or hide is separate.",
-    toRequest: (v, current) => [{ ...(current as Appearance), leftSide: v.on }],
-    readValue: leftSideValue,
-    // i18n-exempt: a catalog action's Activity line without doneSaid stays English (docs/i18n.md, "Saved facts")
-    done: (v) => `left side ${v.on ? "on" : "off"}`,
-  },
-  "right-side": {
-    fields: ["rightSide"],
-    area: "appearance",
-    tier: "asked",
-    change: "inf:settings:appearance:set",
-    current: "inf:settings:appearance:get",
-    value: z.strictObject({ on: z.boolean() }),
-    // i18n-exempt: served to the first mate, a model, never shown
-    line: "Show or hide the whole right side of the window, when asked: off hides every panel on the right, keeping each one's place and state, while cards and the message box keep their widths, centred in the room the other side leaves; on (the default) brings them back. A panel's own show or hide is separate.",
-    toRequest: (v, current) => [{ ...(current as Appearance), rightSide: v.on }],
-    readValue: rightSideValue,
-    // i18n-exempt: a catalog action's Activity line without doneSaid stays English (docs/i18n.md, "Saved facts")
-    done: (v) => `right side ${v.on ? "on" : "off"}`,
-  },
-  "dependency-arrows": {
-    fields: ["dependencyArrows"],
-    area: "appearance",
-    tier: "asked",
-    change: "inf:settings:appearance:set",
-    current: "inf:settings:appearance:get",
-    value: z.strictObject({ side: z.enum(["off", "left", "right"]) }),
-    // i18n-exempt: served to the first mate, a model, never shown
-    line: "Where the Tasks panel draws its blocked-by arrows, when asked: right (the default) or left of the rows, or off.",
-    toRequest: (v, current) => [{ ...(current as Appearance), dependencyArrows: v.side }],
-    readValue: dependencyArrowsValue,
-    // i18n-exempt: a catalog action's Activity line without doneSaid stays English (docs/i18n.md, "Saved facts")
-    done: (v) => `dependency arrows ${v.side}`,
-  },
-  "queued-rows": {
-    fields: ["queuedRows"],
-    area: "appearance",
-    tier: "asked",
-    change: "inf:settings:appearance:set",
-    current: "inf:settings:appearance:get",
-    value: z.strictObject({ lines: z.enum(["one", "two"]) }),
-    // i18n-exempt: served to the first mate, a model, never shown
-    line: "How many lines a queued task's row takes in the Tasks panel, when asked: one (the default), or two, which adds what the task is waiting for under its title.",
-    toRequest: (v, current) => [{ ...(current as Appearance), queuedRows: v.lines }],
-    readValue: queuedRowsValue,
-    // i18n-exempt: a catalog action's Activity line without doneSaid stays English (docs/i18n.md, "Saved facts")
-    done: (v) => `queued rows on ${v.lines === "one" ? "one line" : "two lines"}`,
   },
   "crew-grouping": {
     fields: ["crewGrouping"],

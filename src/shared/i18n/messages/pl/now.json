@@ -1,5 +1,8 @@
 {
   "nowPanelAllTags": "Wszystkie etykiety",
+  "nowPanelArrowsLeft": "Strzałki po lewej",
+  "nowPanelArrowsOff": "Bez strzałek",
+  "nowPanelArrowsRight": "Strzałki po prawej",
   "nowPanelBoardAllProjects": "Wszystkie projekty",
   "nowPanelBoardAnotherTask": "inne zadanie",
   "nowPanelBoardAskQueue": "Uruchamiać automatycznie? Zadanie {key} może zacząć od razu i zużywa limit twojego planu.",
@@ -219,5 +222,6 @@
   "nowPanelTags": "Etykiety",
   "nowPanelTagsChooseProject": "Wybierz projekt, aby zobaczyć jego etykiety",
   "nowPanelTagsNoProject": "Żaden projekt nie ma jeszcze etykiet",
-  "nowPanelTagsNoneYet": "Projekt {project} nie ma jeszcze etykiet"
+  "nowPanelTagsNoneYet": "Projekt {project} nie ma jeszcze etykiet",
+  "nowPanelWaitReasons": "Pokaż powody czekania"
 }

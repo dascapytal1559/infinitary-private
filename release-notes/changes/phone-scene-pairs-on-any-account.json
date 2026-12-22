@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "phone-scene-pairs-on-any-account",
+      "reason": "The phone check's scene fixture pairs its stand-in Mac as a user other than the test home's own, so the phone check passes on an account whose uid is 502. The app is unchanged."
+    }
+  ]
+}

@@ -1610,8 +1610,6 @@
     <string name="commandFocusMainMessage">前往主消息框</string>
     <string name="commandHomeUpdate">更新大副所在的电脑</string>
     <string name="commandHomeUpdateWords">更新, 电脑, 远程, 重启, 版本</string>
-    <string name="commandLeftSideToggle">显示或隐藏左侧</string>
-    <string name="commandLeftSideToggleWords">左, 侧, 列, 标签页, 侧边栏, 面板, 侧栏</string>
     <string name="commandMessageDeleteToLineEnd">删除到行尾</string>
     <string name="commandMessageDeleteToLineStart">删除到行首</string>
     <string name="commandMessageDeleteWordBefore">删除光标前的词</string>
@@ -1704,8 +1702,6 @@
     <string name="commandRegionsRightWords">窗格, 面板, 右</string>
     <string name="commandRegionsUp">前往窗口上方的部分</string>
     <string name="commandRegionsUpWords">窗格, 面板, 上</string>
-    <string name="commandRightSideToggle">显示或隐藏右侧</string>
-    <string name="commandRightSideToggleWords">右, 侧, 列, 标签页, 侧边栏, 面板, 侧栏</string>
     <string name="commandRunbooksOpenFolder">打开你的操作手册文件夹</string>
     <string name="commandRunbooksOpenFolderWords">目录, 指南, 自定义</string>
     <string name="commandSecretsMove">从其他工具迁入机密</string>
@@ -3380,6 +3376,9 @@
     <string name="noticeReadyToMerge">可以合并</string>
     <string name="noticeReply">回复</string>
     <string name="nowPanelAllTags">所有标签</string>
+    <string name="nowPanelArrowsLeft">箭头在左侧</string>
+    <string name="nowPanelArrowsOff">不显示箭头</string>
+    <string name="nowPanelArrowsRight">箭头在右侧</string>
     <string name="nowPanelBoardAllProjects">所有项目</string>
     <string name="nowPanelBoardAnotherTask">另一个任务</string>
     <string name="nowPanelBoardAskQueue">要自动开始吗？%1$s 可能会立即开始，并消耗你的套餐额度。</string>
@@ -3556,6 +3555,7 @@
     <string name="nowPanelTagsChooseProject">选择一个项目以查看它的标签</string>
     <string name="nowPanelTagsNoProject">还没有项目有标签</string>
     <string name="nowPanelTagsNoneYet">%1$s 还没有标签</string>
+    <string name="nowPanelWaitReasons">显示等待原因</string>
     <string name="panelAllow">允许</string>
     <string name="panelAsksMore">来自 %1$s 的新版本要求读取或执行更多内容。在你允许新版本之前，这个面板继续显示你添加的版本。</string>
     <string name="panelBackgroundExited">这个面板的后台工作已停止。</string>
@@ -3588,7 +3588,6 @@
     <string name="panelChangeCustomConnectionFile">连接文件</string>
     <string name="panelChangeDecisionModel">决策模型</string>
     <string name="panelChangeDecisionUseOff">关闭决策模型的一项用途</string>
-    <string name="panelChangeDependencyArrows">任务箭头的位置</string>
     <string name="panelChangeDeviceFixWork">修复运行工作的电脑</string>
     <string name="panelChangeDeviceKeep">将电脑保留在列表中</string>
     <string name="panelChangeDeviceRename">重命名设备</string>
@@ -3604,7 +3603,6 @@
     <string name="panelChangeIntegrationSettings">集成的设置</string>
     <string name="panelChangeKeptJobCheck">检查保留的作业</string>
     <string name="panelChangeLanguage">语言</string>
-    <string name="panelChangeLeftSide">显示窗口左侧</string>
     <string name="panelChangeModelPins">每类任务使用的模型</string>
     <string name="panelChangeModelsCheck">检查新模型</string>
     <string name="panelChangeNoDelete">面板从不删除你的任何内容。没有任何更改。</string>
@@ -3626,10 +3624,8 @@
     <string name="panelChangeProjectRunsOn">运行项目任务的电脑</string>
     <string name="panelChangeProjectSettings">项目的设置</string>
     <string name="panelChangeProjectsFolder">项目文件夹</string>
-    <string name="panelChangeQueuedRows">排队任务占几行</string>
     <string name="panelChangeRefreshUsage">刷新用量</string>
     <string name="panelChangeReleasePage">打开版本的发布页面</string>
-    <string name="panelChangeRightSide">显示窗口右侧</string>
     <string name="panelChangeRunbook">启用的操作手册</string>
     <string name="panelChangeRunbookCopy">复制一份自己的操作手册</string>
     <string name="panelChangeShowInDock">在程序坞中显示</string>
@@ -7091,11 +7087,6 @@
     <string name="settingsPanelsAppOnlyHides">应用自带的面板只能隐藏</string>
     <string name="settingsPanelsBottom">底部</string>
     <string name="settingsPanelsCollapsed">已折叠</string>
-    <string name="settingsPanelsDependencyArrows">依赖箭头</string>
-    <string name="settingsPanelsDependencyArrowsDescription">从等待中的任务连到阻挡它的任务的线，显示在行的右侧或左侧。</string>
-    <string name="settingsPanelsDependencyArrowsLeft">左侧</string>
-    <string name="settingsPanelsDependencyArrowsOff">关</string>
-    <string name="settingsPanelsDependencyArrowsRight">右侧</string>
     <string name="settingsPanelsHeading">面板</string>
     <string name="settingsPanelsHidden">已隐藏</string>
     <string name="settingsPanelsIntro">每个面板在侧栏上的位置，按顺序排列。</string>
@@ -7107,8 +7098,6 @@
     <string name="settingsPanelsKeysShowOrHide">显示或隐藏 ·</string>
     <string name="settingsPanelsLeftBottom">左侧栏，底部</string>
     <string name="settingsPanelsLeftRail">左侧栏</string>
-    <string name="settingsPanelsLeftSide">左侧</string>
-    <string name="settingsPanelsLeftSideDescription">这一侧的面板。关闭后会隐藏，卡片和消息框的宽度不变。</string>
     <string name="settingsPanelsLeftTop">左侧栏，顶部</string>
     <string name="settingsPanelsMore">在“更多”一行中</string>
     <string name="settingsPanelsNone">没有面板</string>
@@ -7129,15 +7118,11 @@
     <string name="settingsPanelsResetConfirm">确认重置</string>
     <string name="settingsPanelsRightBottom">右侧栏，底部</string>
     <string name="settingsPanelsRightRail">右侧栏</string>
-    <string name="settingsPanelsRightSide">右侧</string>
-    <string name="settingsPanelsRightSideDescription">这一侧的面板。关闭后会隐藏，卡片和消息框的宽度不变。</string>
     <string name="settingsPanelsRightTop">右侧栏，顶部</string>
     <string name="settingsPanelsRunbookOnly">随操作手册而来：关闭该操作手册即可移除</string>
     <string name="settingsPanelsRunbooks">操作手册</string>
     <string name="settingsPanelsShow">显示 %1$s</string>
     <string name="settingsPanelsShown">已显示</string>
-    <string name="settingsPanelsSideOff">此侧已关闭</string>
-    <string name="settingsPanelsSides">两侧</string>
     <string name="settingsPanelsTasks">任务</string>
     <string name="settingsPanelsTop">顶部</string>
     <string name="settingsPanelsWaitsForKnowledge">有知识后显示</string>

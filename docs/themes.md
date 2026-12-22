@@ -13,7 +13,7 @@ Under the switch, a Light theme group and then a Dark theme group, in that order
 A press on a tile sets the pick of the tile's own base, so an own theme under Yours sets the pick its base names.
 Each pick's tiles, Yours included, are one radio group, so the arrow keys move within a pick.
 Each group's heading carries a sun or a moon, and Now marks the pick being worn.
-The worn pick's tile is filled with the accent, the other pick's is outlined in it, and both carry their sun or moon.
+The worn pick's tile is filled and outlined with the accent, the other pick's is outlined in the neutral active line (`--line-2`), so one tile is lit, and both carry their sun or moon.
 The first mate can still put a theme of either base in either pick, the same one in both included; such a pick is worn and marked until a press replaces it.
 
 Turning it off keeps what is worn and keeps both picks.

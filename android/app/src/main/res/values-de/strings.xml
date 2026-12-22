@@ -1685,8 +1685,6 @@
     <string name="commandFocusMainMessage">Zur Hauptnachricht gehen</string>
     <string name="commandHomeUpdate">Computer des ersten Offiziers aktualisieren</string>
     <string name="commandHomeUpdateWords">aktualisieren, Computer, Fernzugriff, Neustart, Version</string>
-    <string name="commandLeftSideToggle">Linke Seite ein- oder ausblenden</string>
-    <string name="commandLeftSideToggleWords">links, Seite, Spalte, Tab, Seitenleiste, Panel, Panels, Leiste</string>
     <string name="commandMessageDeleteToLineEnd">Bis zum Zeilenende löschen</string>
     <string name="commandMessageDeleteToLineStart">Bis zum Zeilenanfang löschen</string>
     <string name="commandMessageDeleteWordBefore">Wort vor dem Cursor löschen</string>
@@ -1779,8 +1777,6 @@
     <string name="commandRegionsRightWords">Bereich, Panel, rechts</string>
     <string name="commandRegionsUp">Zum Teil des Fensters darüber gehen</string>
     <string name="commandRegionsUpWords">Bereich, Panel, oben, hoch</string>
-    <string name="commandRightSideToggle">Rechte Seite ein- oder ausblenden</string>
-    <string name="commandRightSideToggleWords">rechts, Seite, Spalte, Tab, Seitenleiste, Panel, Panels, Leiste</string>
     <string name="commandRunbooksOpenFolder">Deinen Leitfäden-Ordner öffnen</string>
     <string name="commandRunbooksOpenFolderWords">Ordner, Verzeichnis, Anleitungen, anpassen</string>
     <string name="commandSecretsMove">Geheimnisse aus einem anderen Werkzeug übernehmen</string>
@@ -3496,6 +3492,9 @@
     <string name="noticeReadyToMerge">Bereit zum Zusammenführen</string>
     <string name="noticeReply">Antwort</string>
     <string name="nowPanelAllTags">Alle Tags</string>
+    <string name="nowPanelArrowsLeft">Pfeile links</string>
+    <string name="nowPanelArrowsOff">Keine Pfeile</string>
+    <string name="nowPanelArrowsRight">Pfeile rechts</string>
     <string name="nowPanelBoardAllProjects">Alle Projekte</string>
     <string name="nowPanelBoardAnotherTask">eine andere Aufgabe</string>
     <string name="nowPanelBoardAskQueue">Automatisch starten? %1$s kann sofort beginnen und verbraucht das Kontingent deines Tarifs.</string>
@@ -3683,6 +3682,7 @@
     <string name="nowPanelTagsChooseProject">Wähl ein Projekt, um seine Tags zu sehen</string>
     <string name="nowPanelTagsNoProject">Noch kein Projekt hat Tags</string>
     <string name="nowPanelTagsNoneYet">%1$s hat noch keine Tags</string>
+    <string name="nowPanelWaitReasons">Wartegründe zeigen</string>
     <string name="panelAllow">Erlauben</string>
     <string name="panelAsksMore">Eine neuere Version aus %1$s möchte mehr lesen oder tun. Dieses Panel zeigt die Version, die du hinzugefügt hast, bis du die neue erlaubst.</string>
     <string name="panelBackgroundExited">Die Hintergrundarbeit dieses Panels wurde beendet.</string>
@@ -3715,7 +3715,6 @@
     <string name="panelChangeCustomConnectionFile">Verbindungsdatei</string>
     <string name="panelChangeDecisionModel">Entscheidungsmodell</string>
     <string name="panelChangeDecisionUseOff">Eine Verwendung des Entscheidungsmodells ausschalten</string>
-    <string name="panelChangeDependencyArrows">Wo die Pfeile der Aufgaben stehen</string>
     <string name="panelChangeDeviceFixWork">Arbeitscomputer reparieren</string>
     <string name="panelChangeDeviceKeep">Computer auf der Liste behalten</string>
     <string name="panelChangeDeviceRename">Ein Gerät umbenennen</string>
@@ -3731,7 +3730,6 @@
     <string name="panelChangeIntegrationSettings">Einstellungen einer Integration</string>
     <string name="panelChangeKeptJobCheck">Behaltenen Auftrag prüfen</string>
     <string name="panelChangeLanguage">Sprache</string>
-    <string name="panelChangeLeftSide">Die linke Seite des Fensters zeigen</string>
     <string name="panelChangeModelPins">Welches Modell jede Art von Aufgabe nutzt</string>
     <string name="panelChangeModelsCheck">Nach neuen Modellen suchen</string>
     <string name="panelChangeNoDelete">Ein Panel löscht nie etwas von dir. Nichts wurde geändert.</string>
@@ -3753,10 +3751,8 @@
     <string name="panelChangeProjectRunsOn">Welcher Computer die Aufgaben eines Projekts ausführt</string>
     <string name="panelChangeProjectSettings">Einstellungen eines Projekts</string>
     <string name="panelChangeProjectsFolder">Projektordner</string>
-    <string name="panelChangeQueuedRows">Wie viele Zeilen eine eingereihte Aufgabe belegt</string>
     <string name="panelChangeRefreshUsage">Nutzung aktualisieren</string>
     <string name="panelChangeReleasePage">Release-Seite einer Version öffnen</string>
-    <string name="panelChangeRightSide">Die rechte Seite des Fensters zeigen</string>
     <string name="panelChangeRunbook">Welche Leitfäden aktiv sind</string>
     <string name="panelChangeRunbookCopy">Eigene Kopie eines Leitfadens anlegen</string>
     <string name="panelChangeShowInDock">Im Dock anzeigen</string>
@@ -7342,11 +7338,6 @@
     <string name="settingsPanelsAppOnlyHides">Die eigenen Panels der App lassen sich nur ausblenden</string>
     <string name="settingsPanelsBottom">Unten</string>
     <string name="settingsPanelsCollapsed">Eingeklappt</string>
-    <string name="settingsPanelsDependencyArrows">Abhängigkeitspfeile</string>
-    <string name="settingsPanelsDependencyArrowsDescription">Linien von einer wartenden Aufgabe zu der Aufgabe, die sie blockiert, rechts oder links der Zeilen.</string>
-    <string name="settingsPanelsDependencyArrowsLeft">Links</string>
-    <string name="settingsPanelsDependencyArrowsOff">Aus</string>
-    <string name="settingsPanelsDependencyArrowsRight">Rechts</string>
     <string name="settingsPanelsHeading">Panels</string>
     <string name="settingsPanelsHidden">Ausgeblendet</string>
     <string name="settingsPanelsIntro">Wo jedes Panel auf deinen Leisten sitzt, der Reihe nach.</string>
@@ -7358,8 +7349,6 @@
     <string name="settingsPanelsKeysShowOrHide">anzeigen oder ausblenden ·</string>
     <string name="settingsPanelsLeftBottom">Linke Leiste, unten</string>
     <string name="settingsPanelsLeftRail">Linke Leiste</string>
-    <string name="settingsPanelsLeftSide">Linke Seite</string>
-    <string name="settingsPanelsLeftSideDescription">Ihre Panels. Aus blendet sie aus; Karten und Nachrichtenfeld behalten ihre Breite.</string>
     <string name="settingsPanelsLeftTop">Linke Leiste, oben</string>
     <string name="settingsPanelsMore">In der Zeile „Mehr“</string>
     <string name="settingsPanelsNone">Keine Panels</string>
@@ -7380,15 +7369,11 @@
     <string name="settingsPanelsResetConfirm">Zurücksetzen bestätigen</string>
     <string name="settingsPanelsRightBottom">Rechte Leiste, unten</string>
     <string name="settingsPanelsRightRail">Rechte Leiste</string>
-    <string name="settingsPanelsRightSide">Rechte Seite</string>
-    <string name="settingsPanelsRightSideDescription">Ihre Panels. Aus blendet sie aus; Karten und Nachrichtenfeld behalten ihre Breite.</string>
     <string name="settingsPanelsRightTop">Rechte Leiste, oben</string>
     <string name="settingsPanelsRunbookOnly">Gehört zu einem Leitfaden: Schalte den Leitfaden aus, um es zu entfernen</string>
     <string name="settingsPanelsRunbooks">Leitfäden</string>
     <string name="settingsPanelsShow">%1$s anzeigen</string>
     <string name="settingsPanelsShown">Angezeigt</string>
-    <string name="settingsPanelsSideOff">Seite aus</string>
-    <string name="settingsPanelsSides">Seiten</string>
     <string name="settingsPanelsTasks">Aufgaben</string>
     <string name="settingsPanelsTop">Oben</string>
     <string name="settingsPanelsWaitsForKnowledge">Erscheint, sobald es Wissen gibt</string>

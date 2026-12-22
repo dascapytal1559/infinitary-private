@@ -592,24 +592,28 @@ The phones keep their own look and read nothing of it.
 
 ## Side switches
 
-A side of the window switched off (`docs/renderer.md`, "Sides") is the `left-side` or `right-side` settings row, written only while it is off, so a profile with nothing chosen needs no migration and an older build ignores the row and shows both sides.
-The appearance it hands a view carries `leftSide` and `rightSide` only for a view whose hello lists the `side-switches` change (`unreadLook`), since an older view's strict look refuses a field it does not know.
+An older fork build kept a side of the window switched off as the `left-side` or `right-side` settings row, written only while it was off.
+This build has no side switches (`docs/renderer.md`, "Sides"): it reads neither row, so a side left off shows its panels again, and it writes neither, so a row an older build wrote stays and is ignored.
+The look still accepts `leftSide` and `rightSide`, since an older fork view sends both with every look and a strict look would refuse that view's saves; nothing keeps them, and no look this build hands a view carries them.
 
 ## Tasks arrows and queued rows
 
-The Tasks panel's blocked-by lines and queued rows (design skill `NowPanel`, "Blocked by") are the `dependency-arrows` and `queued-rows` settings rows, written only for a choice other than right and one line, so a profile with nothing chosen needs no migration and an older build ignores the rows and draws Tasks as it always did.
-The appearance it hands a view carries `dependencyArrows` and `queuedRows` only for a view whose hello lists the `tasks-rows` change (`unreadLook`), since an older view's strict look refuses a field it does not know.
+The Tasks panel's blocked-by lines and queued rows (design skill `NowPanel`, "Group tasks") are the `dependencyArrows` and `queuedRows` keys of the panel store's `now` slice, beside `grouping`, written at the first pick in the Group tasks menu; missing means right and one line.
+An older fork build kept them as the `dependency-arrows` and `queued-rows` settings rows: this build reads neither row, so a choice made there shows right and one line again, and it writes neither, so a row an older build wrote stays and is ignored.
+The look still accepts `dependencyArrows` and `queuedRows`, since an older fork view sends both with every look and a strict look would refuse that view's saves; nothing keeps them, and no look this build hands a view carries them.
 
-The features starred in Settings → Features are the `fork-feature-stars` settings row, a list of feature names written only while some are starred, so a profile with none needs no migration and an older build ignores the row.
-The appearance it hands a view carries `starredForkFeatures` only for a view whose hello lists the `fork-feature-stars` change.
-A computer that controls another keeps the choices in its own `appearance.json`, as it keeps side-by-side views.
+## Stars on the fork's features
+
+The features starred in Settings → Features, a list of feature names, are the `stars` key of the panel store's `infinitary-fork` slice on the first mate's computer (`forkStarHandlers`), written only while some are starred, so every window and phone reads the one list and the look never carries it.
+A `fork-feature-stars` settings row an earlier build wrote moves into that key at the first read of the stars, and the row goes (`SettingsStore.takeForkFeatureStars`).
+A controlling computer's `appearance.json` that an earlier build saved with `starredForkFeatures` still reads, and the stars it held are dropped (`JoinedHome.look`).
 
 ## Crew motion
 
 The crew orbits' size and each orbit's speed, ring size and stretch on the desktop's home page (`docs/crew-orbits.md`, "Crew motion") are the `crew-motion` settings row, written only while they differ from 100% each, so a profile that never chose them needs no migration and an older build ignores the row and draws the orbits as it always did.
 A row an earlier build wrote, with one `speed` for every orbit and a `tilt`, still reads: its speed, capped at 100, stands for each orbit's, and its tilt is dropped at the next write.
 The appearance it hands a view carries `crewMotion` only for a view whose hello lists both the `crew-motion` and `crew-motion-orbits` changes (`unreadLook`), since an older view's strict look refuses a field it does not know or needs the `speed` and `tilt` it no longer carries.
-A computer that controls another keeps it in its own `appearance.json`, as it keeps the starred features.
+A computer that controls another keeps it in its own `appearance.json`, as it keeps side-by-side views.
 
 ## Crew spotlight
 

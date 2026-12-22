@@ -1610,8 +1610,6 @@
     <string name="commandFocusMainMessage">メインのメッセージ欄へ移動</string>
     <string name="commandHomeUpdate">一等航海士のコンピューターをアップデート</string>
     <string name="commandHomeUpdateWords">アップデート, コンピューター, リモート, 再起動, バージョン</string>
-    <string name="commandLeftSideToggle">左側の表示を切り替え</string>
-    <string name="commandLeftSideToggleWords">左, 側, 列, タブ, サイドバー, パネル, パネル列</string>
     <string name="commandMessageDeleteToLineEnd">行末まで削除</string>
     <string name="commandMessageDeleteToLineStart">行頭まで削除</string>
     <string name="commandMessageDeleteWordBefore">カーソルの前の単語を削除</string>
@@ -1704,8 +1702,6 @@
     <string name="commandRegionsRightWords">ペイン, パネル, 右</string>
     <string name="commandRegionsUp">ウインドウの上の部分へ移動</string>
     <string name="commandRegionsUpWords">ペイン, パネル, 上</string>
-    <string name="commandRightSideToggle">右側の表示を切り替え</string>
-    <string name="commandRightSideToggleWords">右, 側, 列, タブ, サイドバー, パネル, パネル列</string>
     <string name="commandRunbooksOpenFolder">ランブックのフォルダを開く</string>
     <string name="commandRunbooksOpenFolderWords">ディレクトリ, 手引き, カスタマイズ</string>
     <string name="commandSecretsMove">別のツールからシークレットを移す</string>
@@ -3380,6 +3376,9 @@
     <string name="noticeReadyToMerge">マージの準備完了</string>
     <string name="noticeReply">返信</string>
     <string name="nowPanelAllTags">すべてのタグ</string>
+    <string name="nowPanelArrowsLeft">矢印を左に表示</string>
+    <string name="nowPanelArrowsOff">矢印なし</string>
+    <string name="nowPanelArrowsRight">矢印を右に表示</string>
     <string name="nowPanelBoardAllProjects">すべてのプロジェクト</string>
     <string name="nowPanelBoardAnotherTask">別のタスク</string>
     <string name="nowPanelBoardAskQueue">自動で開始しますか？%1$s はすぐに始まる場合があり、プランの利用枠を消費します。</string>
@@ -3556,6 +3555,7 @@
     <string name="nowPanelTagsChooseProject">プロジェクトを選ぶとタグが表示されます</string>
     <string name="nowPanelTagsNoProject">タグのあるプロジェクトはまだありません</string>
     <string name="nowPanelTagsNoneYet">%1$s にはまだタグがありません</string>
+    <string name="nowPanelWaitReasons">待ちの理由を表示</string>
     <string name="panelAllow">許可</string>
     <string name="panelAsksMore">%1$s の新しいバージョンが、より多くの読み取りや操作を求めています。新しいバージョンを許可するまで、このパネルは追加したバージョンを表示します。</string>
     <string name="panelBackgroundExited">このパネルのバックグラウンド処理が停止しました。</string>
@@ -3588,7 +3588,6 @@
     <string name="panelChangeCustomConnectionFile">接続ファイル</string>
     <string name="panelChangeDecisionModel">判断モデル</string>
     <string name="panelChangeDecisionUseOff">判断モデルの用途を一つオフにする</string>
-    <string name="panelChangeDependencyArrows">タスクの矢印の位置</string>
     <string name="panelChangeDeviceFixWork">作業を実行するコンピュータを直す</string>
     <string name="panelChangeDeviceKeep">コンピュータを一覧に残す</string>
     <string name="panelChangeDeviceRename">デバイスの名前を変更</string>
@@ -3604,7 +3603,6 @@
     <string name="panelChangeIntegrationSettings">連携の設定</string>
     <string name="panelChangeKeptJobCheck">保持中のジョブを確認</string>
     <string name="panelChangeLanguage">言語</string>
-    <string name="panelChangeLeftSide">ウィンドウの左側を表示</string>
     <string name="panelChangeModelPins">タスクの種類ごとのモデル</string>
     <string name="panelChangeModelsCheck">新しいモデルを確認</string>
     <string name="panelChangeNoDelete">パネルがあなたのものを削除することはありません。何も変更されていません。</string>
@@ -3626,10 +3624,8 @@
     <string name="panelChangeProjectRunsOn">プロジェクトのタスクを実行するコンピュータ</string>
     <string name="panelChangeProjectSettings">プロジェクトの設定</string>
     <string name="panelChangeProjectsFolder">プロジェクトフォルダ</string>
-    <string name="panelChangeQueuedRows">待機中のタスクの行数</string>
     <string name="panelChangeRefreshUsage">使用量を更新</string>
     <string name="panelChangeReleasePage">バージョンのリリースページを開く</string>
-    <string name="panelChangeRightSide">ウィンドウの右側を表示</string>
     <string name="panelChangeRunbook">有効なランブック</string>
     <string name="panelChangeRunbookCopy">ランブックの自分用コピーを作る</string>
     <string name="panelChangeShowInDock">Dockに表示</string>
@@ -7091,11 +7087,6 @@
     <string name="settingsPanelsAppOnlyHides">アプリ自身のパネルは非表示にしかできません</string>
     <string name="settingsPanelsBottom">下</string>
     <string name="settingsPanelsCollapsed">折りたたみ</string>
-    <string name="settingsPanelsDependencyArrows">依存関係の矢印</string>
-    <string name="settingsPanelsDependencyArrowsDescription">待っているタスクから、ブロックしているタスクへの線です。行の右か左に表示します。</string>
-    <string name="settingsPanelsDependencyArrowsLeft">左</string>
-    <string name="settingsPanelsDependencyArrowsOff">オフ</string>
-    <string name="settingsPanelsDependencyArrowsRight">右</string>
     <string name="settingsPanelsHeading">パネル</string>
     <string name="settingsPanelsHidden">非表示</string>
     <string name="settingsPanelsIntro">各パネルがパネル列のどこにあるかを、順番に示します。</string>
@@ -7107,8 +7098,6 @@
     <string name="settingsPanelsKeysShowOrHide">表示/非表示 ·</string>
     <string name="settingsPanelsLeftBottom">左のパネル列、下</string>
     <string name="settingsPanelsLeftRail">左のパネル列</string>
-    <string name="settingsPanelsLeftSide">左側</string>
-    <string name="settingsPanelsLeftSideDescription">こちら側のパネルです。オフにすると隠れ、カードとメッセージ欄の幅は変わりません。</string>
     <string name="settingsPanelsLeftTop">左のパネル列、上</string>
     <string name="settingsPanelsMore">「その他」の行にあります</string>
     <string name="settingsPanelsNone">パネルなし</string>
@@ -7129,15 +7118,11 @@
     <string name="settingsPanelsResetConfirm">リセットを確定</string>
     <string name="settingsPanelsRightBottom">右のパネル列、下</string>
     <string name="settingsPanelsRightRail">右のパネル列</string>
-    <string name="settingsPanelsRightSide">右側</string>
-    <string name="settingsPanelsRightSideDescription">こちら側のパネルです。オフにすると隠れ、カードとメッセージ欄の幅は変わりません。</string>
     <string name="settingsPanelsRightTop">右のパネル列、上</string>
     <string name="settingsPanelsRunbookOnly">ランブックに付属：ランブックをオフにすると削除されます</string>
     <string name="settingsPanelsRunbooks">ランブック</string>
     <string name="settingsPanelsShow">%1$s を表示</string>
     <string name="settingsPanelsShown">表示</string>
-    <string name="settingsPanelsSideOff">この側はオフ</string>
-    <string name="settingsPanelsSides">左右の表示</string>
     <string name="settingsPanelsTasks">タスク</string>
     <string name="settingsPanelsTop">上</string>
     <string name="settingsPanelsWaitsForKnowledge">ナレッジができると表示されます</string>

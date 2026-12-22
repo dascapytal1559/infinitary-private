@@ -1,10 +1,4 @@
-import type {
-  PanelAskVia,
-  PanelProps,
-  PanelSettingValues,
-  PanelTaskBoard,
-  PanelTaskRow,
-} from "@infinitary/contracts";
+import type { PanelAskVia, PanelProps, PanelTaskBoard, PanelTaskRow } from "@infinitary/contracts";
 import {
   DEPENDENCY_VISUAL,
   focusWithRing,
@@ -33,6 +27,7 @@ import { barWords } from "./partsBar";
 import { reconcileBoard, reconcileRows } from "./reconcile";
 import { painted } from "./row";
 import {
+  arrowsOf,
   COLLAPSED_KEY,
   collapsedIdsOf,
   earlierRowsOf,
@@ -68,6 +63,7 @@ import {
   type PriorityGroupKey,
   priorityGroupsOf,
   projectChipsOf,
+  queuedLinesOf,
   rowsOf,
   summaryOf,
   type TagFilter,
@@ -78,10 +74,13 @@ import {
   tagProjectOf,
 } from "./rows";
 import {
+  ARROWS_KEY,
+  type Arrows,
   BOARD_TAGS_COMMAND,
   COLLAPSE_ALL_ASK,
   EXPAND_ALL_ASK,
   GROUP_ASK,
+  QUEUED_LINES_KEY,
   TAG_FILTER_ASK,
 } from "./words";
 
@@ -204,21 +203,10 @@ export default function TasksPanel({ reads, point, view, asks, rail, tasks, stor
   // The row the pointer or the keyboard rests on. Edges light up; the stage does not slow.
   const [restedId, setRestedId] = useState<string | null>(null);
   const [placed, setPlaced] = useState<ReadonlyMap<string, number>>(() => new Map());
-  // Settings → Panels, "Tasks": the values a fresh install has until the app's answer.
-  const [arrows, setArrows] = useState<PanelSettingValues["dependency-arrows"]["side"]>("right");
-  const [queuedLines, setQueuedLines] = useState<PanelSettingValues["queued-rows"]["lines"]>("one");
-  useEffect(
-    () =>
-      reads.subscribe(
-        "settings.current",
-        { names: ["dependency-arrows", "queued-rows"] },
-        (settings) => {
-          setArrows(settings["dependency-arrows"].side);
-          setQueuedLines(settings["queued-rows"].lines);
-        },
-      ),
-    [reads],
-  );
+  // Where the blocked-by arrows go and how many lines a queued row takes,
+  // chosen in the Group tasks menu and kept in the store slice beside the grouping.
+  const [arrows, setArrows] = useState<Arrows>("right");
+  const [queuedLines, setQueuedLines] = useState<"one" | "two">("one");
   // The row the pointer or the keyboard rests on, where it was when the app
   // was told, and whether the keyboard's focus put it there.
   const peeked = useRef<{
@@ -340,6 +328,8 @@ export default function TasksPanel({ reads, point, view, asks, rail, tasks, stor
       [OPEN_TAG_GROUPS_KEY]: (value) => setOpenTagGroups(new Set(openTagGroupsOf(value))),
       [OPEN_PRIORITY_GROUPS_KEY]: (value) =>
         setOpenPriorityGroups(new Set(openPriorityGroupsOf(value))),
+      [ARROWS_KEY]: (value) => setArrows(arrowsOf(value)),
+      [QUEUED_LINES_KEY]: (value) => setQueuedLines(queuedLinesOf(value)),
     };
     const load = (key: string) =>
       void store
@@ -384,6 +374,20 @@ export default function TasksPanel({ reads, point, view, asks, rail, tasks, stor
     (next: Grouping) => {
       setGrouping(next);
       void store.set(GROUPING_KEY, next).catch(() => {});
+    },
+    [store],
+  );
+  const chooseArrows = useCallback(
+    (next: Arrows) => {
+      setArrows(next);
+      void store.set(ARROWS_KEY, next).catch(() => {});
+    },
+    [store],
+  );
+  const chooseQueuedLines = useCallback(
+    (next: "one" | "two") => {
+      setQueuedLines(next);
+      void store.set(QUEUED_LINES_KEY, next).catch(() => {});
     },
     [store],
   );
@@ -988,6 +992,25 @@ export default function TasksPanel({ reads, point, view, asks, rail, tasks, stor
       chosen: grouping === "priority",
       onSelect: () => chooseGrouping("priority"),
     },
+    { separator: true as const },
+    ...(["right", "left", "off"] as const).map((side) => ({
+      id: `arrows-${side}`,
+      label:
+        side === "right"
+          ? m.nowPanelArrowsRight()
+          : side === "left"
+            ? m.nowPanelArrowsLeft()
+            : m.nowPanelArrowsOff(),
+      chosen: arrows === side,
+      onSelect: () => chooseArrows(side),
+    })),
+    { separator: true as const },
+    {
+      id: "queued-lines",
+      label: m.nowPanelWaitReasons(),
+      checked: queuedLines === "two",
+      onSelect: () => chooseQueuedLines(queuedLines === "two" ? "one" : "two"),
+    },
   ];
 
   // Esc in the search, in its order: the summary lets go first (its own
@@ -1023,7 +1046,8 @@ export default function TasksPanel({ reads, point, view, asks, rail, tasks, stor
               const toList = pickedByKey.current;
               pickedByKey.current = false;
               item.onSelect?.();
-              closeMenu(toList);
+              // An on/off setting flips with the menu left open (design skill RowMenu, "Settings").
+              if (item.checked === undefined) closeMenu(toList);
             }}
           />
         )}

@@ -136,9 +136,6 @@ describe("the command catalog", () => {
       "crew-grouping.computer",
       "crew-grouping.project",
       "crew-grouping.none",
-      // The side switches ship with no key, found by name in command search.
-      "left-side.toggle",
-      "right-side.toggle",
       "usage.unit",
       "usage.wrapped",
       "allowance.recheck",
@@ -286,8 +283,6 @@ describe("the command catalog", () => {
       "crew-grouping.computer",
       "crew-grouping.project",
       "crew-grouping.none",
-      "left-side.toggle",
-      "right-side.toggle",
       "usage.unit",
       "usage.wrapped",
       "allowance.recheck",

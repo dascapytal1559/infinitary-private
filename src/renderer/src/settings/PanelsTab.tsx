@@ -2,12 +2,11 @@ import { chordLabel } from "@shared/keyboard";
 import { arrangePanels, RAIL_SLOTS, resetChangesLayout } from "@shared/panelArrangement";
 import { offForFocus } from "@shared/panelProjects";
 import type { RailSide, RailY } from "@shared/plugins/manifest";
-import { type DependencyArrows, isPanelHidden } from "@shared/preferences";
+import { isPanelHidden } from "@shared/preferences";
 import { builtinSurface } from "@shared/surfaces";
 import type React from "react";
 import { useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState } from "react";
 import { useProjectFocus } from "../app/projectFocus";
-import { useShellStore } from "../app/store";
 import { Button, focusWithRing, KeyCap, MicroLabel, Switch } from "../design";
 import { thisDesktop } from "../design/core/desktop";
 import type { SidePanelContribution } from "../plugins/contributions";
@@ -29,8 +28,6 @@ import { createRemoveFlow, removablePanel, useRemoveFlow } from "../plugins/pane
 import { RemoveQuestion } from "../plugins/RemoveQuestion";
 import { railFolds } from "../plugins/railFolds";
 import { railStore, useRailLayout } from "../plugins/railStore";
-import { ForkBadge } from "./forkSettings";
-import { FIRSTMATE_SELECT_STYLE } from "./GeneralTab";
 import { RowKeptLine, RowRemoveButton } from "./PanelRowRemove";
 import { ProjectPanelGroup } from "./ProjectPanelRows";
 import { ProjectsPicker, ProjectsTag, usePickerProjects } from "./ProjectsPicker";
@@ -45,7 +42,7 @@ import {
   rowStep,
   stateWords,
 } from "./panelsWords";
-import { ROW_GAP, SECTION_GAP, SectionLabel, SettingError, SettingRow } from "./settingRows";
+import { ROW_GAP, SECTION_GAP, SectionLabel } from "./settingRows";
 
 /**
  * Settings → Panels (INF-2344; design skill
@@ -165,16 +162,6 @@ export function PanelsTab() {
   const [picking, setPicking] = useState<string | null>(null);
   const pickerProjects = usePickerProjects();
   const { focus, projectNames } = useProjectFocus();
-  const sideOn = {
-    left: useShellStore((s) => s.leftSide),
-    right: useShellStore((s) => s.rightSide),
-  };
-  const setSide = useShellStore((s) => s.setSide);
-  const appearanceError = useShellStore((s) => s.appearanceError);
-  const dependencyArrows = useShellStore((s) => s.dependencyArrows);
-  const setDependencyArrows = useShellStore((s) => s.setDependencyArrows);
-  const choiceError = (choice: "leftSide" | "rightSide" | "dependencyArrows") =>
-    appearanceError?.choice === choice ? appearanceError.message : null;
 
   const byId = new Map(registered.map((panel) => [panel.id, panel]));
   const known = knownArrangedPanels(registered);
@@ -236,7 +223,6 @@ export function PanelsTab() {
     const said = panelRail.get(id);
     return panelRowState({
       hidden: isPanelHidden(layout, id),
-      sideOff: !sideOn[side],
       offInFocus: offForFocus(layout, id, focus),
       present: waiting(id) ?? true,
       empty:
@@ -307,87 +293,6 @@ export function PanelsTab() {
     });
   };
 
-  // Each side's switch heads its own rail's block.
-  const sideRows: Record<RailSide, React.ReactNode> = {
-    left: (
-      <SettingRow
-        id="left-side"
-        error={choiceError("leftSide")}
-        title={PANELS_WORDS.side.left.title}
-        description={PANELS_WORDS.side.left.description}
-        control={
-          <Switch
-            checked={sideOn.left}
-            aria-label={PANELS_WORDS.side.left.title}
-            onChange={(on) => setSide("left", on)}
-          />
-        }
-      />
-    ),
-    right: (
-      <SettingRow
-        id="right-side"
-        error={choiceError("rightSide")}
-        title={PANELS_WORDS.side.right.title}
-        description={PANELS_WORDS.side.right.description}
-        control={
-          <Switch
-            checked={sideOn.right}
-            aria-label={PANELS_WORDS.side.right.title}
-            onChange={(on) => setSide("right", on)}
-          />
-        }
-      />
-    ),
-  };
-
-  // The Tasks panel's own choice, on a line inside its row's box, under the
-  // row: not the row itself, so pressing the select neither drags the row nor
-  // reaches the row's keys.
-  const tasksChoices = (
-    <li
-      key="now:choices"
-      data-panels-row-choices="now"
-      style={{
-        paddingBlock: "0 var(--space-2)",
-        // The title's start: the row's padding, its grip and their gap.
-        paddingInlineStart: "calc(var(--space-6) + var(--space-2))",
-        paddingInlineEnd: "var(--space-3)",
-      }}
-    >
-      <div
-        data-setting="dependency-arrows"
-        title={PANELS_WORDS.tasks.arrows.description}
-        style={{ display: "flex", alignItems: "center", gap: "var(--space-3)" }}
-      >
-        <span style={{ display: "flex", alignItems: "center" }}>
-          <label
-            htmlFor="panels-dependency-arrows"
-            style={{ fontSize: "var(--text-sm)", color: "var(--fg-2)" }}
-          >
-            {PANELS_WORDS.tasks.arrows.title}
-          </label>
-          <ForkBadge />
-        </span>
-        <select
-          id="panels-dependency-arrows"
-          value={dependencyArrows}
-          onChange={(event) => setDependencyArrows(event.target.value as DependencyArrows)}
-          style={{
-            ...FIRSTMATE_SELECT_STYLE,
-            fontFamily: "var(--font-ui)",
-            marginInlineStart: "auto",
-          }}
-        >
-          <option value="off">{PANELS_WORDS.tasks.arrows.off}</option>
-          <option value="left">{PANELS_WORDS.tasks.arrows.left}</option>
-          <option value="right">{PANELS_WORDS.tasks.arrows.right}</option>
-        </select>
-      </div>
-      <SettingError error={choiceError("dependencyArrows")} />
-    </li>
-  );
-
   const keys = thisDesktop().keys;
   const alt = (key: string) => chordLabel({ key, alt: true }, keys);
 
@@ -418,7 +323,6 @@ export function PanelsTab() {
             style={{ display: "flex", flexDirection: "column", gap: "var(--space-3)" }}
           >
             <MicroLabel>{RAIL_WORDS[side]}</MicroLabel>
-            {sideRows[side]}
             {ENDS.map((y) => {
               const group = groups.find((one) => one.slot.x === side && one.slot.y === y);
               const ids = group?.ids ?? [];
@@ -595,11 +499,9 @@ export function PanelsTab() {
                           )}
                         </li>
                       );
-                      const choices = id === "now" ? [tasksChoices] : [];
-                      if (picking !== id) return [row, ...choices];
+                      if (picking !== id) return [row];
                       return [
                         row,
-                        ...choices,
                         <li
                           key={`${id}:projects`}
                           data-panels-picker={id}

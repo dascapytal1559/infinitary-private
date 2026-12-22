@@ -1128,6 +1128,10 @@ export type FirstmateApi = {
     onDictation: (listener: (setting: DictationSettings) => void) => () => void;
     getDictation: () => Promise<DictationSettings>;
     setDictation: (setting: DictationSettings) => Promise<DictationSettings>;
+    /** The fork's Settings → Features as the first mate's computer answers it, its stars included. */
+    forkFeatures: () => Promise<InvokeResponse<"inf:fork:features">>;
+    /** Stars or unstars one fork feature on the first mate's computer. */
+    setForkStar: (name: string, starred: boolean) => Promise<InvokeResponse<"inf:fork:star">>;
     getRunbooks: () => Promise<RunbookView[]>;
     runbookAbout: (id: string) => Promise<RunbookAbout>;
     runbookFiles: (id?: string) => Promise<string[]>;

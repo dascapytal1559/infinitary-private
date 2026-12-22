@@ -11,7 +11,7 @@ For a secret's value use SecretField: a password Input that keeps the line break
 ## Selects
 
 A select is a native `<select>` that draws the app's chevron rather than the system's arrow (`design/select.css`, which the window and every frame load).
-The chevron takes the words' color, dimmed when disabled, and sits as far from the end edge as the words sit from the start edge; the end padding grows to hold it, so words never run under it.
+The chevron takes the words' color, dimmed when disabled, and sits `--space-3` from the end edge whatever the select's padding; the end padding grows to hold it, so words never run under it.
+The words sit at the select's own start padding, as an input's do.
 It moves to the left in right-to-left languages and keeps pointing down.
 The list it opens stays the system's own.
-A select padded other than `--space-3` sets `--select-inset` to that padding beside it.

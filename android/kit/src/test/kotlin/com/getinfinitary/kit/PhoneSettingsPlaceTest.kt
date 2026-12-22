@@ -21,6 +21,20 @@ class PhoneSettingsPlaceTest {
         assertNull(place?.detail)
     }
 
+    /**
+     * INF-190's approved plan, Android's part INF-195: the Knowledge panel's rows, All directions and Graph open Settings'
+     * Knowledge page with the items src/panels/knowledge/panel.tsx passes.
+     */
+    @Test fun theKnowledgePanelsItemsOpenKnowledgeWithTheItem() {
+        for (item in listOf("d:dir-7", "tab:graph", "tab:directions")) {
+            val place = PhoneSettingsPlace.of("knowledge", item)
+            assertEquals(item, PhoneSettingsPlace.Section.Knowledge, place?.section)
+            assertEquals(item, PhoneSettingsPlace.Detail.Knowledge(item), place?.detail)
+        }
+        assertEquals(PhoneSettingsPlace.Section.Knowledge, PhoneSettingsPlace.of("knowledge", null)?.section)
+        assertNull(PhoneSettingsPlace.of("knowledge", null)?.detail)
+    }
+
     @Test fun theDesktopsIntelligenceIdOpensIntelligence() {
         assertEquals(PhoneSettingsPlace.Section.Intelligence, PhoneSettingsPlace.of("subscriptions", null)?.section)
     }

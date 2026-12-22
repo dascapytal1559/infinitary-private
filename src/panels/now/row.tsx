@@ -114,7 +114,7 @@ export const Row = memo(function Row({
   /** A collapsed row's bar: each part's state and id, `state:id`, parted by spaces (`barWords`). */
   bar?: string | undefined;
   onFold?: ((ids: readonly string[], on: boolean) => void) | undefined;
-  /** A queued row leaves out what it waits for (Settings → Panels, "Queued rows"). */
+  /** A queued row leaves out what it waits for (Group tasks, "Show wait reasons" off). */
   oneLine?: boolean;
 }) {
   painted.rows += 1;

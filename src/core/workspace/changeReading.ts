@@ -6,16 +6,44 @@ import { generatedPaths, git, nearestAncestor } from "./git";
  * of `origin`'s when one is named (`routedReviewBase`), else the branch work
  * goes into - the project's working branch when set, else the default
  * branch - as `origin` has it, else the local one.
+ *
+ * Work that merges on this computer (`localHead`, the version measured, or
+ * null when none is named) is measured from the local branch it merges
+ * into, or from `origin`'s while the version left that later: a task can
+ * start from commits of `origin` this computer lacks, which are the
+ * project's, never the change's.
  */
 export async function reviewDiffBase(
   repoDir: string,
   defaultBranch?: string,
   workingBranch?: string | null,
+  localHead?: string | null,
 ): Promise<string> {
   if (defaultBranch) return defaultBranch;
   const name = workingBranch?.trim() || (await defaultBranchName(repoDir));
   const remote = `refs/remotes/origin/${name}`;
-  return (await resolveCommit(repoDir, remote)) ? remote : `refs/heads/${name}`;
+  const local = `refs/heads/${name}`;
+  if (!(await resolveCommit(repoDir, remote))) return local;
+  if (localHead === undefined) return remote;
+  return localHead ? pickBase(repoDir, localHead, local, remote) : local;
+}
+
+/**
+ * The one place a local-only change's base is chosen: `remote` when a
+ * version left it later than `local`, so it holds more of what the version
+ * started from, else `local`.
+ */
+export async function pickBase(
+  repoDir: string,
+  headSha: string,
+  local: string,
+  remote: string,
+): Promise<string> {
+  const leftAt = (ref: string) => git(repoDir, ["merge-base", ref, headSha]).catch(() => null);
+  const [here, there] = await Promise.all([leftAt(local), leftAt(remote)]);
+  return here && there && here !== there && (await isAncestor(repoDir, here, there))
+    ? remote
+    : local;
 }
 
 /** Where a change reading is measured from (`readChangeReading`). */

@@ -1,5 +1,8 @@
 {
   "nowPanelAllTags": "كل الوسوم",
+  "nowPanelArrowsLeft": "الأسهم في بداية الصفوف",
+  "nowPanelArrowsOff": "بلا أسهم",
+  "nowPanelArrowsRight": "الأسهم في نهاية الصفوف",
   "nowPanelBoardAllProjects": "كل المشاريع",
   "nowPanelBoardAnotherTask": "مهمة أخرى",
   "nowPanelBoardAskQueue": "البدء تلقائيًا؟ يمكن أن تبدأ {key} فورًا وتستهلك من رصيد باقتك.",
@@ -241,5 +244,6 @@
   "nowPanelTags": "الوسوم",
   "nowPanelTagsChooseProject": "اختر مشروعًا لترى وسومه",
   "nowPanelTagsNoProject": "لا يوجد مشروع له وسوم بعد",
-  "nowPanelTagsNoneYet": "ليس لدى {project} وسوم بعد"
+  "nowPanelTagsNoneYet": "ليس لدى {project} وسوم بعد",
+  "nowPanelWaitReasons": "إظهار أسباب الانتظار"
 }

@@ -16,9 +16,15 @@ export function seedTaskList(tasks: TaskService, body: string) {
     family?: number;
     familyRunning?: boolean;
   };
+  // This fork lists Working and Backlog newest filed first (FORK.md, "Tasks newest first"), but each part puts its
+  // target row and its family at a list's end by the order it seeds them, as upstream's oldest first lists them.
+  // Filing every task just before each task already in the store keeps that order: the home's own task, an earlier
+  // seed and this seed's earlier rows list above its later ones.
+  let filed = Math.min(Date.now(), ...tasks.list().map((task) => task.createdAt));
   for (let i = 0; i < (seed.working ?? 0); i++)
     seedTask(tasks, {
       id: `task-list-${seed.prefix}-w-${i}`,
+      createdAt: --filed,
       title: `Working task ${i} checks the harbour charts`,
       status: "running",
     });
@@ -27,6 +33,7 @@ export function seedTaskList(tasks: TaskService, body: string) {
       id: `task-list-${seed.prefix}-d-${i}`,
       title: `Done task ${i} logged the neap tides`,
       status: "completed",
+      createdAt: --filed,
     });
     tasks.close(done.id, {
       status: "done",
@@ -42,6 +49,7 @@ export function seedTaskList(tasks: TaskService, body: string) {
       title,
       status: "queued",
       startPolicy: "on-request",
+      createdAt: --filed,
       ...(seed.startable
         ? {
             prompt,
@@ -55,11 +63,14 @@ export function seedTaskList(tasks: TaskService, body: string) {
     });
   }
   if (seed.family) {
+    // Parts list oldest first under their parent, so they count up from it, all filed before this seed's other rows.
+    filed -= seed.family + 1;
     const parent = seedTask(tasks, {
       id: `task-list-${seed.prefix}-p`,
       title: `Program ${seed.prefix} charts the whole coast`,
       status: "queued",
       startPolicy: "on-request",
+      createdAt: filed,
     });
     for (let i = 0; i < seed.family; i++) {
       const title = `Part ${i} surveys one stretch of the coast`;
@@ -68,6 +79,7 @@ export function seedTaskList(tasks: TaskService, body: string) {
         id: `task-list-${seed.prefix}-c-${i}`,
         title,
         parentId: parent.id,
+        createdAt: filed + 1 + i,
         status: i === 0 && seed.familyRunning ? "running" : "queued",
         ...(i === 0 && seed.familyRunning ? {} : { startPolicy: "on-request" as const }),
         ...(seed.startable

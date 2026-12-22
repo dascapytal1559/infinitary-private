@@ -6,7 +6,7 @@ import org.junit.Test
 
 /**
  * INF-14053's plan, the captain's "make this setting per-device, so different devices can render different grouping":
- * this phone keeps its own Group crew animation, and one that has not chosen starts on By computer (FORK.md), as the
+ * this phone keeps its own Group crew animation, and one that has not chosen draws the computer's choice, as the
  * iPhone's `PhoneCrewGroupingTests` checks.
  */
 class PhoneCrewGroupingTest {
@@ -26,11 +26,8 @@ class PhoneCrewGroupingTest {
         assertNull(PhoneCrewGrouping.saved(saved))
     }
 
-    /**
-     * The captain's pick (FORK.md): a phone with no saved choice starts on By computer, whatever the computer's own
-     * choice is, and a later computer change never overrides its own.
-     */
-    @Test fun aPhoneStartsOnByComputerAndKeepsItsOwnAfter() {
+    /** The plan: a phone with no saved choice takes the computer's choice once, and a later change never overrides its own. */
+    @Test fun theComputersChoiceIsTakenOnceAndThisPhonesOwnKeptAfter() {
         val kept = mutableMapOf<String, String>()
         val saved = object : PhoneSaved {
             override fun read(key: String) = kept[key]
@@ -39,11 +36,12 @@ class PhoneCrewGroupingTest {
         assertNull(PhoneCrewGrouping.seed(null, saved))
         assertNull(PhoneCrewGrouping.seed("by-team", saved))
         assertNull(PhoneCrewGrouping.saved(saved))
+        assertEquals("project", PhoneCrewGrouping.seed("project", saved))
+        assertEquals("project", PhoneCrewGrouping.saved(saved))
+        assertEquals("project", PhoneCrewGrouping.seed("none", saved))
+        PhoneCrewGrouping.save("computer", saved)
         assertEquals("computer", PhoneCrewGrouping.seed("project", saved))
         assertEquals("computer", PhoneCrewGrouping.saved(saved))
-        PhoneCrewGrouping.save("project", saved)
-        assertEquals("project", PhoneCrewGrouping.seed("none", saved))
-        assertEquals("project", PhoneCrewGrouping.saved(saved))
     }
 
     @Test fun thisPhonesChoiceIsDrawnOverTheComputersAndByComputerWhereTheComputerCannotGroup() {

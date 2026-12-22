@@ -1,5 +1,8 @@
 {
   "nowPanelAllTags": "Tất cả nhãn",
+  "nowPanelArrowsLeft": "Mũi tên bên trái",
+  "nowPanelArrowsOff": "Không có mũi tên",
+  "nowPanelArrowsRight": "Mũi tên bên phải",
   "nowPanelBoardAllProjects": "Tất cả dự án",
   "nowPanelBoardAnotherTask": "tác vụ khác",
   "nowPanelBoardAskQueue": "Khởi chạy tự động? {key} có thể bắt đầu ngay và sẽ dùng hạn mức gói của bạn.",
@@ -186,5 +189,6 @@
   "nowPanelTags": "Nhãn",
   "nowPanelTagsChooseProject": "Chọn một dự án để xem nhãn",
   "nowPanelTagsNoProject": "Chưa có dự án nào có nhãn",
-  "nowPanelTagsNoneYet": "{project} chưa có nhãn nào"
+  "nowPanelTagsNoneYet": "{project} chưa có nhãn nào",
+  "nowPanelWaitReasons": "Hiện lý do chờ"
 }

@@ -1382,8 +1382,6 @@
 "commandFocusMainMessage" = "الانتقال إلى الرسالة الرئيسية";
 "commandHomeUpdate" = "تحديث حاسوب نائب القبطان";
 "commandHomeUpdateWords" = "تحديث, حاسوب, عن بعد, إعادة تشغيل, نسخة";
-"commandLeftSideToggle" = "إظهار الجانب الأيسر أو إخفاؤه";
-"commandLeftSideToggleWords" = "يسار, أيسر, جانب, عمود, تبويب, شريط جانبي, لوحة, لوحات, شريط";
 "commandMessageDeleteToLineEnd" = "الحذف حتى نهاية السطر";
 "commandMessageDeleteToLineStart" = "الحذف حتى بداية السطر";
 "commandMessageDeleteWordBefore" = "حذف الكلمة التي قبل المؤشر";
@@ -1476,8 +1474,6 @@
 "commandRegionsRightWords" = "جزء, لوحة, يمين";
 "commandRegionsUp" = "الانتقال إلى الجزء العلوي من النافذة";
 "commandRegionsUpWords" = "جزء, لوحة, أعلى";
-"commandRightSideToggle" = "إظهار الجانب الأيمن أو إخفاؤه";
-"commandRightSideToggleWords" = "يمين, أيمن, جانب, عمود, تبويب, شريط جانبي, لوحة, لوحات, شريط";
 "commandRunbooksOpenFolder" = "فتح مجلد أدلة التشغيل";
 "commandRunbooksOpenFolderWords" = "مجلد, إرشادات, تخصيص";
 "commandSecretsMove" = "نقل الأسرار من أداة أخرى";
@@ -3029,6 +3025,9 @@
 "noticeReadyToMerge" = "جاهز للدمج";
 "noticeReply" = "رد";
 "nowPanelAllTags" = "كل الوسوم";
+"nowPanelArrowsLeft" = "الأسهم في بداية الصفوف";
+"nowPanelArrowsOff" = "بلا أسهم";
+"nowPanelArrowsRight" = "الأسهم في نهاية الصفوف";
 "nowPanelBoardAllProjects" = "كل المشاريع";
 "nowPanelBoardAnotherTask" = "مهمة أخرى";
 "nowPanelBoardAskQueue" = "البدء تلقائيًا؟ يمكن أن تبدأ %1$@ فورًا وتستهلك من رصيد باقتك.";
@@ -3172,6 +3171,7 @@
 "nowPanelTagsChooseProject" = "اختر مشروعًا لترى وسومه";
 "nowPanelTagsNoProject" = "لا يوجد مشروع له وسوم بعد";
 "nowPanelTagsNoneYet" = "ليس لدى %1$@ وسوم بعد";
+"nowPanelWaitReasons" = "إظهار أسباب الانتظار";
 "panelAllow" = "سماح";
 "panelAsksMore" = "نسخة أحدث من %1$@ تطلب أن تقرأ أو تفعل أكثر. تبقى هذه اللوحة تعرض النسخة التي أضفتها حتى تسمح بالجديدة.";
 "panelBackgroundExited" = "توقف العمل الخلفي لهذه اللوحة.";
@@ -3204,7 +3204,6 @@
 "panelChangeCustomConnectionFile" = "ملف الاتصالات";
 "panelChangeDecisionModel" = "نموذج القرارات";
 "panelChangeDecisionUseOff" = "إيقاف أحد استخدامات نموذج القرارات";
-"panelChangeDependencyArrows" = "موضع أسهم المهام";
 "panelChangeDeviceFixWork" = "إصلاح حاسوب ينفّذ العمل";
 "panelChangeDeviceKeep" = "إبقاء حاسوب في القائمة";
 "panelChangeDeviceRename" = "إعادة تسمية جهاز";
@@ -3220,7 +3219,6 @@
 "panelChangeIntegrationSettings" = "إعدادات تكامل";
 "panelChangeKeptJobCheck" = "فحص مهمة محفوظة";
 "panelChangeLanguage" = "اللغة";
-"panelChangeLeftSide" = "إظهار الجانب الأيسر من النافذة";
 "panelChangeModelPins" = "النموذج لكل نوع من المهام";
 "panelChangeModelsCheck" = "التحقق من نماذج جديدة";
 "panelChangeNoDelete" = "لا تحذف اللوحة أي شيء يخصك أبدًا. لم يتغير شيء.";
@@ -3242,10 +3240,8 @@
 "panelChangeProjectRunsOn" = "الحاسوب الذي ينفّذ مهام مشروع";
 "panelChangeProjectSettings" = "إعدادات مشروع";
 "panelChangeProjectsFolder" = "مجلد المشاريع";
-"panelChangeQueuedRows" = "عدد أسطر المهمة في قائمة الانتظار";
 "panelChangeRefreshUsage" = "تحديث الاستخدام";
 "panelChangeReleasePage" = "فتح صفحة إصدار";
-"panelChangeRightSide" = "إظهار الجانب الأيمن من النافذة";
 "panelChangeRunbook" = "أدلة التشغيل المفعّلة";
 "panelChangeRunbookCopy" = "إنشاء نسختك من دليل تشغيل";
 "panelChangeShowInDock" = "العرض في Dock";
@@ -6335,11 +6331,6 @@
 "settingsPanelsAppOnlyHides" = "لوحات التطبيق نفسه يمكن إخفاؤها فقط";
 "settingsPanelsBottom" = "أسفل";
 "settingsPanelsCollapsed" = "مطوية";
-"settingsPanelsDependencyArrows" = "أسهم الاعتماد";
-"settingsPanelsDependencyArrowsDescription" = "خطوط من المهمة المنتظرة إلى المهمة التي تعيقها، على يمين الصفوف أو يسارها.";
-"settingsPanelsDependencyArrowsLeft" = "يسار";
-"settingsPanelsDependencyArrowsOff" = "متوقف";
-"settingsPanelsDependencyArrowsRight" = "يمين";
 "settingsPanelsHeading" = "اللوحات";
 "settingsPanelsHidden" = "مخفية";
 "settingsPanelsIntro" = "موضع كل لوحة على أشرطتك، بالترتيب.";
@@ -6351,8 +6342,6 @@
 "settingsPanelsKeysShowOrHide" = "إظهار أو إخفاء ·";
 "settingsPanelsLeftBottom" = "الشريط الأيسر، أسفل";
 "settingsPanelsLeftRail" = "الشريط الأيسر";
-"settingsPanelsLeftSide" = "الجانب الأيسر";
-"settingsPanelsLeftSideDescription" = "لوحاته. عند إيقافه تُخفى، وتحتفظ البطاقات ومربع الرسائل بعرضها.";
 "settingsPanelsLeftTop" = "الشريط الأيسر، أعلى";
 "settingsPanelsMore" = "في صف «المزيد»";
 "settingsPanelsNone" = "لا توجد لوحات";
@@ -6373,15 +6362,11 @@
 "settingsPanelsResetConfirm" = "تأكيد إعادة التعيين";
 "settingsPanelsRightBottom" = "الشريط الأيمن، أسفل";
 "settingsPanelsRightRail" = "الشريط الأيمن";
-"settingsPanelsRightSide" = "الجانب الأيمن";
-"settingsPanelsRightSideDescription" = "لوحاته. عند إيقافه تُخفى، وتحتفظ البطاقات ومربع الرسائل بعرضها.";
 "settingsPanelsRightTop" = "الشريط الأيمن، أعلى";
 "settingsPanelsRunbookOnly" = "تأتي مع دليل تشغيل: أوقف الدليل لإزالتها";
 "settingsPanelsRunbooks" = "أدلة التشغيل";
 "settingsPanelsShow" = "إظهار %1$@";
 "settingsPanelsShown" = "ظاهرة";
-"settingsPanelsSideOff" = "الجانب متوقف";
-"settingsPanelsSides" = "الجانبان";
 "settingsPanelsTasks" = "المهام";
 "settingsPanelsTop" = "أعلى";
 "settingsPanelsWaitsForKnowledge" = "تظهر عند وجود معرفة";

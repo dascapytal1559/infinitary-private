@@ -1382,8 +1382,6 @@
 "commandFocusMainMessage" = "Ir para a mensagem principal";
 "commandHomeUpdate" = "Atualizar o computador do imediato";
 "commandHomeUpdateWords" = "atualizar, computador, remoto, reiniciar, versão";
-"commandLeftSideToggle" = "Mostrar ou ocultar o lado esquerdo";
-"commandLeftSideToggleWords" = "esquerda, lado, coluna, aba, barra lateral, painel, painéis, barra";
 "commandMessageDeleteToLineEnd" = "Apagar até o fim da linha";
 "commandMessageDeleteToLineStart" = "Apagar até o início da linha";
 "commandMessageDeleteWordBefore" = "Apagar a palavra antes do cursor";
@@ -1476,8 +1474,6 @@
 "commandRegionsRightWords" = "área, painel, direita";
 "commandRegionsUp" = "Ir para a parte da janela acima";
 "commandRegionsUpWords" = "área, painel, acima";
-"commandRightSideToggle" = "Mostrar ou ocultar o lado direito";
-"commandRightSideToggleWords" = "direita, lado, coluna, aba, barra lateral, painel, painéis, barra";
 "commandRunbooksOpenFolder" = "Abrir a sua pasta de manuais";
 "commandRunbooksOpenFolderWords" = "diretório, pasta, orientações, personalizar";
 "commandSecretsMove" = "Trazer segredos de outra ferramenta";
@@ -3029,6 +3025,9 @@
 "noticeReadyToMerge" = "Pronto para mesclar";
 "noticeReply" = "Resposta";
 "nowPanelAllTags" = "Todas as etiquetas";
+"nowPanelArrowsLeft" = "Setas à esquerda";
+"nowPanelArrowsOff" = "Sem setas";
+"nowPanelArrowsRight" = "Setas à direita";
 "nowPanelBoardAllProjects" = "Todos os projetos";
 "nowPanelBoardAnotherTask" = "outra tarefa";
 "nowPanelBoardAskQueue" = "Iniciar automaticamente? %1$@ pode começar na hora e gasta a franquia do seu plano.";
@@ -3172,6 +3171,7 @@
 "nowPanelTagsChooseProject" = "Escolha um projeto para ver as etiquetas dele";
 "nowPanelTagsNoProject" = "Nenhum projeto tem etiquetas ainda";
 "nowPanelTagsNoneYet" = "%1$@ ainda não tem etiquetas";
+"nowPanelWaitReasons" = "Mostrar motivos da espera";
 "panelAllow" = "Permitir";
 "panelAsksMore" = "Uma versão mais nova de %1$@ pede para ler ou fazer mais. Este painel continua mostrando a versão que você adicionou até você permitir a nova.";
 "panelBackgroundExited" = "O trabalho em segundo plano deste painel parou.";
@@ -3204,7 +3204,6 @@
 "panelChangeCustomConnectionFile" = "O arquivo de conexões";
 "panelChangeDecisionModel" = "O modelo de decisões";
 "panelChangeDecisionUseOff" = "Desativar um uso do modelo de decisões";
-"panelChangeDependencyArrows" = "Onde ficam as setas de Tarefas";
 "panelChangeDeviceFixWork" = "Corrigir um computador que executa trabalho";
 "panelChangeDeviceKeep" = "Manter um computador na lista";
 "panelChangeDeviceRename" = "Renomear um dispositivo";
@@ -3220,7 +3219,6 @@
 "panelChangeIntegrationSettings" = "As configurações de uma integração";
 "panelChangeKeptJobCheck" = "Verificar um trabalho mantido";
 "panelChangeLanguage" = "Idioma";
-"panelChangeLeftSide" = "Mostrar o lado esquerdo da janela";
 "panelChangeModelPins" = "Qual modelo cada tipo de tarefa usa";
 "panelChangeModelsCheck" = "Verificar novos modelos";
 "panelChangeNoDelete" = "Um painel nunca apaga nada seu. Nada foi alterado.";
@@ -3242,10 +3240,8 @@
 "panelChangeProjectRunsOn" = "Qual computador executa as tarefas de um projeto";
 "panelChangeProjectSettings" = "As configurações de um projeto";
 "panelChangeProjectsFolder" = "A pasta de projetos";
-"panelChangeQueuedRows" = "Quantas linhas ocupa uma tarefa na fila";
 "panelChangeRefreshUsage" = "Atualizar o uso";
 "panelChangeReleasePage" = "Abrir a página de uma versão";
-"panelChangeRightSide" = "Mostrar o lado direito da janela";
 "panelChangeRunbook" = "Quais manuais estão ativos";
 "panelChangeRunbookCopy" = "Fazer sua própria cópia de um manual";
 "panelChangeShowInDock" = "Mostrar no Dock";
@@ -6335,11 +6331,6 @@
 "settingsPanelsAppOnlyHides" = "Os painéis do próprio app só podem ser ocultados";
 "settingsPanelsBottom" = "Embaixo";
 "settingsPanelsCollapsed" = "Recolhido";
-"settingsPanelsDependencyArrows" = "Setas de dependência";
-"settingsPanelsDependencyArrowsDescription" = "Linhas de uma tarefa em espera até a tarefa que a bloqueia, à direita ou à esquerda das linhas.";
-"settingsPanelsDependencyArrowsLeft" = "Esquerda";
-"settingsPanelsDependencyArrowsOff" = "Desativado";
-"settingsPanelsDependencyArrowsRight" = "Direita";
 "settingsPanelsHeading" = "Painéis";
 "settingsPanelsHidden" = "Oculto";
 "settingsPanelsIntro" = "Onde cada painel fica nas suas barras laterais, em ordem.";
@@ -6351,8 +6342,6 @@
 "settingsPanelsKeysShowOrHide" = "mostrar ou ocultar ·";
 "settingsPanelsLeftBottom" = "Barra lateral esquerda, embaixo";
 "settingsPanelsLeftRail" = "Barra lateral esquerda";
-"settingsPanelsLeftSide" = "Lado esquerdo";
-"settingsPanelsLeftSideDescription" = "Os painéis deste lado. Desativado, eles ficam ocultos; os cartões e a caixa de mensagem mantêm a largura.";
 "settingsPanelsLeftTop" = "Barra lateral esquerda, em cima";
 "settingsPanelsMore" = "Na linha Mais";
 "settingsPanelsNone" = "Nenhum painel";
@@ -6373,15 +6362,11 @@
 "settingsPanelsResetConfirm" = "Confirmar redefinição";
 "settingsPanelsRightBottom" = "Barra lateral direita, embaixo";
 "settingsPanelsRightRail" = "Barra lateral direita";
-"settingsPanelsRightSide" = "Lado direito";
-"settingsPanelsRightSideDescription" = "Os painéis deste lado. Desativado, eles ficam ocultos; os cartões e a caixa de mensagem mantêm a largura.";
 "settingsPanelsRightTop" = "Barra lateral direita, em cima";
 "settingsPanelsRunbookOnly" = "Vem com um manual: desative o manual para removê-lo";
 "settingsPanelsRunbooks" = "Manuais";
 "settingsPanelsShow" = "Mostrar %1$@";
 "settingsPanelsShown" = "Visível";
-"settingsPanelsSideOff" = "Lado desativado";
-"settingsPanelsSides" = "Lados";
 "settingsPanelsTasks" = "Tarefas";
 "settingsPanelsTop" = "Em cima";
 "settingsPanelsWaitsForKnowledge" = "Aparece quando houver conhecimento";

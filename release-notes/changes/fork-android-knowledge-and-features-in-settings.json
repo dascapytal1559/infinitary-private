@@ -1,0 +1,25 @@
+{
+  "entries": [
+    {
+      "id": "fork-android-knowledge-in-settings",
+      "kind": "feature",
+      "title": "Settings as one card on the phone's Home",
+      "body": "On Android, Settings now has a Knowledge page that opens your concepts, directions and findings, and keeps your place there until you leave it.",
+      "area": "fork",
+      "noPicture": "A fork build's note shows no pictures.",
+      "noDocsSite": "This fork publishes no help site.",
+      "provenance": { "origin": "change" }
+    },
+    {
+      "id": "fork-android-features-in-settings",
+      "kind": "feature",
+      "title": "Fork features in the phone's Settings",
+      "body": "On Android, Settings now has a Features page that lists what this fork adds, opens each one to say what it does and why, and shows and sets the stars your first mate's computer keeps.",
+      "area": "fork",
+      "noPicture": "A fork build's note shows no pictures.",
+      "noDocsSite": "This fork publishes no help site.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

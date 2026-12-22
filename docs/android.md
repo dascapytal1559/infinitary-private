@@ -436,9 +436,9 @@ A phone whose System WebView cannot carry web messages draws no panel, so the ta
 Every WebView of the app shares one renderer process, and every page's client claims its end (`WebRenderer`), so a renderer Android ends never ends the app: a panel's page is drawn afresh as a page that stopped answering is, and card bodies and pictures are drawn afresh at once.
 While an accessibility service such as TalkBack is on, a panel's page starts its WebView's accessibility before it loads, as a card body does ("Home"): a page first read only once drawn, as the page of a panel's card on Home often is when a night mode change or the card's return makes it again, could otherwise take a closed page's answers and read as its frame's title alone while the panel stands drawn (`PanelPage`).
 A panel as tall as its drawing counts toward the GPU's limit on the frost as a card body does ("Floating surfaces").
-A panel's taps point at the phone's own things as on the iPhone, so `openSettings` opens About for `general`, Appearance, Integrations while the computer's Google row shows, the computer's page for `devices`, and the computer's own Projects, Intelligence (`subscriptions`), Runbooks, Usage and Automation, by the desktop's section ids (`PhoneSettingsPlace`).
-An item opens an automation's own page in Automation or a project's in Projects, and any other item, a kept job's included, is ignored; one of the computer's pages opened before Settings read it waits for its answer.
-Any other section, such as Secrets or a plugin's, a page whose row is hidden, or one of the computer's pages on the sample, opens nothing and answers false.
+A panel's taps point at the phone's own things as on the iPhone, so `openSettings` opens About for `general`, Appearance, Integrations while the computer's Google row shows, the computer's page for `devices`, the computer's own Projects, Intelligence (`subscriptions`), Runbooks, Usage and Automation, and Knowledge ("Knowledge in Settings"), by the desktop's section ids (`PhoneSettingsPlace`).
+An item opens an automation's own page in Automation or a project's in Projects, and Knowledge's browser at the rule, tab or entry its item names; any other item, a kept job's included, is ignored; one of the computer's pages opened before Settings read it waits for its answer.
+Any other section, such as Secrets or a plugin's, a page whose row is hidden, Knowledge while the computer serves no browser for it, or one of the computer's pages on the sample, opens nothing and answers false.
 
 ### Files a panel shows
 
@@ -448,7 +448,7 @@ The strip under the panel, or under its card on Home, shows Waiting for and the 
 ### Settings
 
 Settings opens from the bar's leading button and shows one of two sides under a switch at its top, as the iPhone's does (INF-14041; `docs/ios.md`, "Native shell and component ownership").
-**First mate** opens first: the computer's row, titled with its name, saying its reach and how many other computers the phone keeps, then the computer's own Projects, Intelligence, Runbooks, Usage and Automation once it has answered them ("Settings pages in the computer's words"), and Integrations once the computer in use answered its connections.
+**First mate** opens first: the computer's row, titled with its name, saying its reach and how many other computers the phone keeps, then the computer's own Projects, Intelligence, Runbooks, Usage and Automation once it has answered them ("Settings pages in the computer's words"), the fork's Knowledge and Features, each marked Fork ("Knowledge in Settings", "Settings → Features"), and Integrations once the computer in use answered its connections.
 **This phone** holds Notifications ("Card alerts"), saying On or Off, Appearance, Secrets approvals while the computer offers it, and About, with the app's version.
 No row carries an icon save the computer's.
 Each Settings row that opens another page, here, on Your computer and on the computer's own pages, ends in an arrow pointing the way a line reads, toward the side it opens: right, and left in a right-to-left language such as Arabic, as the iPhone's row chevron does (`PhoneIcons.rowChevron`); `PhoneSettingsScreensTest` reads each arrow's way from the drawn pixels in English and Arabic.
@@ -482,6 +482,24 @@ Signing in, and making, changing or deleting, stay on the computer, and each pag
 Intelligence and Usage only show; Automation's rows, each its name ending in the row's arrow over its schedule and next run, with its one button at those lines' end as on the iPhone, offer Pause, Resume and Turn on… with the computer's review, and Pause all asks first; Projects opens a project to where its changes go, whether merging asks first, its decision cards, its rigor and its cost limit; Runbooks has the computer's switch for each, and Apply beside a project runbook's waiting change, as on the iPhone.
 Every row, button, switch and choice is a keyboard stop: the arrows and Tab move among them, Enter or Space presses one, the left and right arrows step a choice, its options stacked one a line at a large text size or not, an automation's Right reaches its button, and Escape or Back goes back one page.
 `PhoneSettingsTest` checks, on a real session over a stand-in computer, that a phone that may only read or is out of reach sends no change from any page, and that each page keeps its last reading out of reach; the settings-pages journey drives the pages on a home that holds accounts, rules, usage, projects and runbooks (`tests/helpers/phoneSettings.ts`), on a phone and the tablet.
+
+#### Knowledge in Settings
+
+Knowledge is the iPhone's Knowledge page in the Settings sheet (`docs/ios.md`, "Knowledge in Settings"): the Knowledge panel's declared `browser` card, the desktop's Knowledge browser, read only, so a direction has no editor here and the first mate changes one.
+Its row shows while the computer serves the Knowledge panel with that card view (`PanelsModel.knowledge`), and the panel's rows and links open it at the rule, tab or entry they name.
+The page draws the card in the panel's own page (`PanelPage`), at the sheet's whole height under Back and its title.
+The browser's Ask about this starts the message on Home and closes Settings, since the sheet covers Home's box, where the iPhone's card stays up over it.
+The app keeps where the browser was for each computer, through a rotation or theme change that makes the window again, opening on Directions and All projects the first time, and counts each link as an ask past the one the kept place last answered (`PhoneKnowledgePlace`); only the shown page runs, and one left is born again from its kept place.
+Ctrl+[ and Back bring the list back where an entry took its place, as the browser's own Back does, and from the list go to Settings; Escape goes through the page first, which takes the focus for it as the iPhone's does, so the browser closes an entry or clears Find, and one it leaves comes back as `escape` and goes to Settings.
+
+#### Settings → Features
+
+Features is the iPhone's Features page (`docs/ios.md`, "Settings → Features"): the phone asks `inf:fork:features`, and the computer's own script words the list and each feature's page (`featuresPage`, `featurePage`), as it words the computer's pages.
+The list is Find, then each area under its count, one line per feature with a star at its end once starred, the superseded ones last and greyed; a feature's page shows its area, what it does and why the fork has it, with Ask about this, which starts the message on Home unsent and closes Settings, and its star.
+FORK.md's names and words read left to right in English in every language.
+The stars are the first mate's computer's own, as on the iPhone (`docs/ios.md`, "Settings → Features"): each feature in the answer says whether it is starred, and a press asks `inf:fork:star`, which stars or unstars it there by name and answers the list again (`PhoneSettings.setStar`), while the computer lets this phone change things.
+A computer whose build sends no stars shows none and offers no star to press.
+A computer that refuses the read leaves the row off the list, and out of reach the page keeps its last reading.
 
 #### Google in Settings
 
@@ -743,7 +761,7 @@ Settings → Appearance holds Group crew animation, this phone's own choice of B
 Three pills sit under its name with the line "Set on this {device} only.
 Your computer and your other devices keep their own choice.", one Tab stop whose left and right arrows move the choice.
 The row shows while the computer lists `crew-grouping` and has two projects of the person's own, a second computer runs work, or the choice is other than By computer.
-A phone with no saved choice takes By computer once, whatever the computer's own choice is (FORK.md, "A phone starts on By computer"): it reads the computer's at each reach and from the preferences push, and saves By computer as its own at the first it hears (`PhoneCrewGrouping.seed`), so later readings change nothing it draws; it lists `crew-grouping-none`, so it hears No grouping as it is.
+A phone with no saved choice takes the computer's current choice once: it reads it at each reach and from the preferences push, and saves the first it hears as its own (`PhoneCrewGrouping.seed`), so later readings change nothing it draws; it lists `crew-grouping-none`, so it hears No grouping as it is.
 The crew stage seats each crewmate as the desktop's rule does (`PhoneCrewGroups`, replayed in `PhoneCrewGroupsTest`): with No grouping, every crewmate in reach on the first mate's unnamed ring and an away computer's crew in that computer's group.
 
 ### Spotlight

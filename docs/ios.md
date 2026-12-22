@@ -611,7 +611,7 @@ Theme is this device's own (`PhoneLook`, `PhoneAppearance`): one group of tiles 
 Above the tiles sits the computer's System Light/Dark switch, in the computer's words (`PhoneThemeFollow`; `docs/themes.md`, "Following the computer"), with a line saying whether the device is in Light or Dark now.
 It starts on, which is the choice Device: the device wears a light pick while iOS is in Light and a dark pick while it is in Dark, plain Light and Dark until either is set, so iOS's Automatic switching moves it too (`PhoneThemePicks`).
 While it is on, the tiles show as the computer's do: a Light theme group holding every theme on Light's base, then a Dark theme group holding every theme on Dark's, whatever the device's mode, then Yours, with Now beside the group of the device's mode.
-A tap on a tile sets the pick of the tile's own base; the worn pick's tile is filled with the accent and the other pick's outlined in it, each with its sun or moon, and each says which pick it is to VoiceOver.
+A tap on a tile sets the pick of the tile's own base; the worn pick's tile is filled and outlined with the accent and the other pick's outlined in the neutral strong line, each with its sun or moon, and each says which pick it is to VoiceOver.
 Turned on with no picks kept, the theme worn goes in its base's pick and the other is plain; turned off, the device keeps wearing what it wore and keeps both picks, which come back when it is turned on again.
 The window reads the device's mode from its scene, which the window's own style never changes, and lets iOS draw its own style while the worn pick's base matches it.
 Dark or Light sets the window's interface style, so every screen, sheet, the keyboard, the crew, card bodies and the picture viewer follow it at once.
@@ -761,7 +761,7 @@ Three pills sit under its name with the line "Set on this iPhone only.
 Your computer and your other devices keep their own choice."
 (iPad on an iPad); they are one Tab stop whose left and right arrows move the choice.
 The row shows while the computer lists `crew-grouping` and has two projects of the person's own, a second computer runs work, or the choice is other than By computer.
-A device with no saved choice takes By computer once, whatever the computer's own choice is (FORK.md, "A phone starts on By computer"): the phone reads the computer's at each reach (`inf:settings:crew-grouping:get`) and from the preferences push, and saves By computer as its own at the first it hears (`PhoneCrewGrouping.seed`), so later readings change nothing it draws; it lists `crew-grouping-none`, so it hears No grouping as it is (`PhoneCrewGrouping.drawn`).
+A device with no saved choice takes the computer's current choice once: the phone reads it at each reach (`inf:settings:crew-grouping:get`) and from the preferences push, and saves the first it hears as its own (`PhoneCrewGrouping.seed`), so later readings change nothing it draws; it lists `crew-grouping-none`, so it hears No grouping as it is (`PhoneCrewGrouping.drawn`).
 Under a home without `crew-grouping`, the scene groups by computer.
 By project or with No grouping, the crew scene seats each crewmate in the group the desktop's rule picks (`PhoneCrewGroups`, a port of `crewGroups.ts`), and `PhoneCrewGroupsTests` replays that rule's own readings (`PhoneCrewGroups.generated.json`, from `scripts/generate-phone-scene.ts`).
 With No grouping, every crewmate in reach sits on the first mate's ring, which has no name, and an away computer's crew keep that computer's group.
@@ -1355,7 +1355,7 @@ The phone asks `inf:fork:features`, which a paired view may ask, and `featuresPa
 The list is Find, then each area in the answered order under its count, one line per feature with a star at its end once starred; the features upstream has since built its own way come last, greyed.
 A feature's page shows its area, what it does, and why the fork has it, or for a superseded one how upstream built it, with Ask about this and its star, faint until a tap, Return or Space fills it in the accent color.
 The names, words and area names are the table's own English in every language.
-The stars are the computer's own: each feature in the answer says whether the computer's look stars it, and a press asks `inf:fork:star`, which stars or unstars it there by name and answers the list again, so the star shows on the computer's Settings and every phone of that computer (`fork-stars-from-the-computer.md`).
+The stars are the first mate's computer's own, kept once in its panel store: each feature in the answer says whether it is starred, and a press asks `inf:fork:star`, which stars or unstars it there by name and answers the list again, so the star shows in Settings on every computer's window and every phone (`fork-stars-from-the-computer.md`).
 A computer whose build sends no stars shows none and offers no star to press.
 A computer that refuses the read leaves the row off the list, and out of reach the page keeps its last reading.
 

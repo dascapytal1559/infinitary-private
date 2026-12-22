@@ -1382,8 +1382,6 @@
 "commandFocusMainMessage" = "Перейти к главному сообщению";
 "commandHomeUpdate" = "Обновить компьютер старпома";
 "commandHomeUpdateWords" = "обновить, компьютер, удалённый, перезапустить, версия";
-"commandLeftSideToggle" = "Показать или скрыть левую сторону";
-"commandLeftSideToggleWords" = "левая, слева, сторона, колонка, вкладка, боковая панель, панель, панели";
 "commandMessageDeleteToLineEnd" = "Удалить до конца строки";
 "commandMessageDeleteToLineStart" = "Удалить до начала строки";
 "commandMessageDeleteWordBefore" = "Удалить слово перед курсором";
@@ -1476,8 +1474,6 @@
 "commandRegionsRightWords" = "область, панель, вправо";
 "commandRegionsUp" = "Перейти к части окна выше";
 "commandRegionsUpWords" = "область, панель, вверх";
-"commandRightSideToggle" = "Показать или скрыть правую сторону";
-"commandRightSideToggleWords" = "правая, справа, сторона, колонка, вкладка, боковая панель, панель, панели";
 "commandRunbooksOpenFolder" = "Открыть папку руководств";
 "commandRunbooksOpenFolderWords" = "каталог, рекомендации, настроить";
 "commandSecretsMove" = "Перенести секреты из другой программы";
@@ -3029,6 +3025,9 @@
 "noticeReadyToMerge" = "Готово к слиянию";
 "noticeReply" = "Ответ";
 "nowPanelAllTags" = "Все метки";
+"nowPanelArrowsLeft" = "Стрелки слева";
+"nowPanelArrowsOff" = "Без стрелок";
+"nowPanelArrowsRight" = "Стрелки справа";
 "nowPanelBoardAllProjects" = "Все проекты";
 "nowPanelBoardAnotherTask" = "другой задачи";
 "nowPanelBoardAskQueue" = "Запускать автоматически? Задача %1$@ может начаться сразу и расходует лимит вашего тарифа.";
@@ -3172,6 +3171,7 @@
 "nowPanelTagsChooseProject" = "Выберите проект, чтобы увидеть его метки";
 "nowPanelTagsNoProject" = "Ни в одном проекте пока нет меток";
 "nowPanelTagsNoneYet" = "В проекте %1$@ пока нет меток";
+"nowPanelWaitReasons" = "Показывать причины ожидания";
 "panelAllow" = "Разрешить";
 "panelAsksMore" = "Более новая версия из %1$@ просит читать или делать больше. Эта панель показывает добавленную вами версию, пока вы не разрешите новую.";
 "panelBackgroundExited" = "Фоновая работа этой панели остановилась.";
@@ -3204,7 +3204,6 @@
 "panelChangeCustomConnectionFile" = "Файл подключений";
 "panelChangeDecisionModel" = "Модель решений";
 "panelChangeDecisionUseOff" = "Выключить одно из применений модели решений";
-"panelChangeDependencyArrows" = "Где проходят стрелки задач";
 "panelChangeDeviceFixWork" = "Исправить компьютер, который выполняет работу";
 "panelChangeDeviceKeep" = "Оставить компьютер в списке";
 "panelChangeDeviceRename" = "Переименовать устройство";
@@ -3220,7 +3219,6 @@
 "panelChangeIntegrationSettings" = "Настройки интеграции";
 "panelChangeKeptJobCheck" = "Проверить оставленное задание";
 "panelChangeLanguage" = "Язык";
-"panelChangeLeftSide" = "Показывать левую сторону окна";
 "panelChangeModelPins" = "Какую модель использует каждый вид задач";
 "panelChangeModelsCheck" = "Проверить наличие новых моделей";
 "panelChangeNoDelete" = "Панель никогда не удаляет ваши данные. Ничего не изменено.";
@@ -3242,10 +3240,8 @@
 "panelChangeProjectRunsOn" = "Какой компьютер выполняет задачи проекта";
 "panelChangeProjectSettings" = "Настройки проекта";
 "panelChangeProjectsFolder" = "Папка проектов";
-"panelChangeQueuedRows" = "Сколько строк занимает задача в очереди";
 "panelChangeRefreshUsage" = "Обновить данные об использовании";
 "panelChangeReleasePage" = "Открыть страницу выпуска версии";
-"panelChangeRightSide" = "Показывать правую сторону окна";
 "panelChangeRunbook" = "Какие руководства включены";
 "panelChangeRunbookCopy" = "Сделать свою копию руководства";
 "panelChangeShowInDock" = "Показывать в Dock";
@@ -6335,11 +6331,6 @@
 "settingsPanelsAppOnlyHides" = "Собственные панели приложения можно только скрыть";
 "settingsPanelsBottom" = "Внизу";
 "settingsPanelsCollapsed" = "Свёрнута";
-"settingsPanelsDependencyArrows" = "Стрелки зависимостей";
-"settingsPanelsDependencyArrowsDescription" = "Линии от ожидающей задачи к задаче, которая её блокирует, справа или слева от строк.";
-"settingsPanelsDependencyArrowsLeft" = "Слева";
-"settingsPanelsDependencyArrowsOff" = "Выкл.";
-"settingsPanelsDependencyArrowsRight" = "Справа";
 "settingsPanelsHeading" = "Панели";
 "settingsPanelsHidden" = "Скрыта";
 "settingsPanelsIntro" = "Где расположена каждая панель в ваших колонках, по порядку.";
@@ -6351,8 +6342,6 @@
 "settingsPanelsKeysShowOrHide" = "показать или скрыть ·";
 "settingsPanelsLeftBottom" = "Левая колонка, внизу";
 "settingsPanelsLeftRail" = "Левая колонка";
-"settingsPanelsLeftSide" = "Левая сторона";
-"settingsPanelsLeftSideDescription" = "Панели этой стороны. Если выключить, они скрываются; ширина карточек и поля сообщения не меняется.";
 "settingsPanelsLeftTop" = "Левая колонка, вверху";
 "settingsPanelsMore" = "В строке «Ещё»";
 "settingsPanelsNone" = "Нет панелей";
@@ -6373,15 +6362,11 @@
 "settingsPanelsResetConfirm" = "Подтвердить сброс";
 "settingsPanelsRightBottom" = "Правая колонка, внизу";
 "settingsPanelsRightRail" = "Правая колонка";
-"settingsPanelsRightSide" = "Правая сторона";
-"settingsPanelsRightSideDescription" = "Панели этой стороны. Если выключить, они скрываются; ширина карточек и поля сообщения не меняется.";
 "settingsPanelsRightTop" = "Правая колонка, вверху";
 "settingsPanelsRunbookOnly" = "Входит в руководство: чтобы удалить её, выключите руководство";
 "settingsPanelsRunbooks" = "Руководства";
 "settingsPanelsShow" = "Показать панель «%1$@»";
 "settingsPanelsShown" = "Показана";
-"settingsPanelsSideOff" = "Сторона выключена";
-"settingsPanelsSides" = "Стороны";
 "settingsPanelsTasks" = "Задачи";
 "settingsPanelsTop" = "Вверху";
 "settingsPanelsWaitsForKnowledge" = "Появится, когда будут знания";

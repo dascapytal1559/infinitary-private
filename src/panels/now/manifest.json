@@ -5,7 +5,7 @@
   "order": 10,
   "size": "content",
   "presence": { "code": true },
-  "reads": ["tasks.board", "tasks.detail", "tasks.search", "settings.current"],
+  "reads": ["tasks.board", "tasks.detail", "tasks.search"],
   "moves": true,
   "cards": {
     "board": { "view": "board", "title": "Tasks", "width": "wide", "height": "fill" }
@@ -75,7 +75,7 @@
       "id": "group",
       "label": "Group tasks",
       "presses": "group",
-      "words": ["sort", "tags", "order"]
+      "words": ["sort", "tags", "order", "arrows", "queued"]
     },
     {
       "id": "board-tags",

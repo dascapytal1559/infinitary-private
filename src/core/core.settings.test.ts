@@ -170,8 +170,6 @@ describe("the core, driven with no Electron in the process", () => {
         washStrength: 30,
         size: 110,
         showCrewModelNames: false,
-        dependencyArrows: "left",
-        queuedRows: "two",
         crewMotion: { size: 150, firstMateSpeed: 45, groupRingSize: 115 },
         crewSpotlight: "needs-you",
       },
@@ -201,8 +199,6 @@ describe("the core, driven with no Electron in the process", () => {
       },
       // The same panel's Spotlight.
       "crew-spotlight": { spotlight: "needs-you" },
-      "dependency-arrows": { side: "left" },
-      "queued-rows": { lines: "two" },
       "ambient-music": { on: true, paused: false, style: "quiet-cove", volume: 25 },
       notifications: { enabled: false },
       "cost-limit": { limit: { usd: 75 } },
@@ -616,19 +612,6 @@ describe("the core, driven with no Electron in the process", () => {
       evidence: "hide names",
     });
     expect((await core.dispatch("inf:settings:appearance:get", [])).showCrewModelNames).toBe(false);
-    // The Tasks arrows and queued rows plan: the first mate reaches both settings.
-    await change.run({
-      action: "dependency-arrows",
-      value: { side: "off" },
-      evidence: "turn the arrows off",
-    });
-    await change.run({
-      action: "queued-rows",
-      value: { lines: "one" },
-      evidence: "queued rows on one line",
-    });
-    const tasksRows = await core.dispatch("inf:settings:appearance:get", []);
-    expect([tasksRows.dependencyArrows, tasksRows.queuedRows]).toEqual(["off", undefined]);
     // The captain's ask, "Let me adjust the spacing between panels", which the
     // first mate sets too when asked; the default spacing is no saved choice.
     await change.run({

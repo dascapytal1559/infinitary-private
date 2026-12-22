@@ -1,12 +1,13 @@
 import {
+  FORK_STARS,
   type ForkFeature,
   forkFeaturesByArea,
   listedForkFeatures,
   SUPERSEDED,
+  starredIn,
 } from "@shared/forkFeatures";
 import * as m from "@shared/i18n/messages.generated";
-import { useEffect, useState } from "react";
-import { useShellStore } from "../app/store";
+import { useCallback, useEffect, useState } from "react";
 import { IconButton, StarGlyph } from "../design";
 import { AskAboutThis, EntryHead, type ListEntry, ListPage, useOpenEntry } from "./ListPage";
 import { SettingError } from "./settingRows";
@@ -28,16 +29,54 @@ function sentence(text: string) {
   );
 }
 
+type Stars = {
+  starred: string[];
+  toggle: (name: string) => void;
+  /** Why the last star pressed here was refused, until the next press. */
+  error: string | null;
+};
+
+/**
+ * The stars the first mate's computer keeps, read again whenever any window
+ * or phone sets one there.
+ */
+function useForkStars(): Stars {
+  const [starred, setStarred] = useState<string[]>([]);
+  const [error, setError] = useState<string | null>(null);
+  const read = useCallback(() => {
+    void window.infinitary.settings
+      .forkFeatures()
+      .then((areas) => setStarred(starredIn(areas)))
+      .catch(() => {});
+  }, []);
+  useEffect(() => {
+    read();
+    return window.infinitary.plugins.db.onChange(({ extensionId }) => {
+      if (extensionId === FORK_STARS.extensionId) read();
+    });
+  }, [read]);
+  const toggle = (name: string) => {
+    const on = !starred.includes(name);
+    setError(null);
+    setStarred((now) => (on ? [...now, name] : now.filter((one) => one !== name)));
+    window.infinitary.settings
+      .setForkStar(name, on)
+      .then((areas) => setStarred(starredIn(areas)))
+      .catch((caught: unknown) => {
+        setError(caught instanceof Error ? caught.message : String(caught));
+        read();
+      });
+  };
+  return { starred, toggle, error };
+}
+
 /** Settings → Features: what the fork adds, and what of it upstream has since built its own way. */
 export function ForkTab() {
   const [features] = useState(() => listedForkFeatures());
-  const starred = useShellStore((s) => s.starredForkFeatures);
+  const stars = useForkStars();
+  const { starred } = stars;
   const [find, setFind] = useState("");
   const [openId, setOpen] = useOpenEntry("fork");
-
-  useEffect(() => {
-    useShellStore.getState().refreshAppearance();
-  }, []);
 
   const open = features.find((feature) => feature.id === openId);
 
@@ -79,7 +118,7 @@ export function ForkTab() {
       }}
       open={openId}
       onOpen={setOpen}
-      entry={open ? <OpenFeature key={open.id} feature={open} /> : null}
+      entry={open ? <OpenFeature key={open.id} feature={open} stars={stars} /> : null}
       overview={{
         title: m.settingsForkCount({ count: features.length }),
         lines: <p>{m.settingsForkAbout()}</p>,
@@ -94,13 +133,10 @@ export function ForkTab() {
   );
 }
 
-function OpenFeature({ feature }: { feature: ForkFeature }) {
+function OpenFeature({ feature, stars }: { feature: ForkFeature; stars: Stars }) {
   const { name, summary, why, area } = feature;
-  const starred = useShellStore((s) => s.starredForkFeatures.includes(name));
-  const toggle = useShellStore((s) => s.toggleForkFeatureStar);
-  const saveError = useShellStore((s) =>
-    s.appearanceError?.choice === "starredForkFeatures" ? s.appearanceError.message : null,
-  );
+  const starred = stars.starred.includes(name);
+  const { toggle, error: saveError } = stars;
   // A star refused on another feature is not this one's news.
   const [pressed, setPressed] = useState(false);
   return (

@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "fork-stars-kept-once",
+      "kind": "improvement",
+      "title": "Stars on the fork's features",
+      "body": "Stars in Settings → Features are now kept once on the first mate's computer, so a star set on one Mac shows on your other Mac and your phone; stars a controlling Mac kept only for itself are not carried over.",
+      "area": "fork",
+      "noPicture": "A fork build's note shows no pictures.",
+      "noDocsSite": "This fork publishes no help site.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

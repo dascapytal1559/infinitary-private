@@ -1382,8 +1382,6 @@
 "commandFocusMainMessage" = "前往主要訊息";
 "commandHomeUpdate" = "更新大副所在的電腦";
 "commandHomeUpdateWords" = "更新, 電腦, 遠端, 重新啟動, 版本";
-"commandLeftSideToggle" = "顯示或隱藏左側";
-"commandLeftSideToggleWords" = "左, 側, 欄, 分頁, 側邊欄, 面板, 側欄";
 "commandMessageDeleteToLineEnd" = "刪除到行尾";
 "commandMessageDeleteToLineStart" = "刪除到行首";
 "commandMessageDeleteWordBefore" = "刪除游標前的字詞";
@@ -1476,8 +1474,6 @@
 "commandRegionsRightWords" = "窗格, 面板, 右";
 "commandRegionsUp" = "前往視窗上方的部分";
 "commandRegionsUpWords" = "窗格, 面板, 上";
-"commandRightSideToggle" = "顯示或隱藏右側";
-"commandRightSideToggleWords" = "右, 側, 欄, 分頁, 側邊欄, 面板, 側欄";
 "commandRunbooksOpenFolder" = "開啟你的作業手冊資料夾";
 "commandRunbooksOpenFolderWords" = "目錄, 指引, 自訂";
 "commandSecretsMove" = "從其他工具移入機密";
@@ -3029,6 +3025,9 @@
 "noticeReadyToMerge" = "可以合併";
 "noticeReply" = "回覆";
 "nowPanelAllTags" = "所有標籤";
+"nowPanelArrowsLeft" = "箭頭在左側";
+"nowPanelArrowsOff" = "不顯示箭頭";
+"nowPanelArrowsRight" = "箭頭在右側";
 "nowPanelBoardAllProjects" = "所有專案";
 "nowPanelBoardAnotherTask" = "另一項任務";
 "nowPanelBoardAskQueue" = "要自動開始嗎？%1$@ 可能會立即開始，並使用你的方案額度。";
@@ -3172,6 +3171,7 @@
 "nowPanelTagsChooseProject" = "選擇一個專案以查看它的標籤";
 "nowPanelTagsNoProject" = "還沒有專案有標籤";
 "nowPanelTagsNoneYet" = "%1$@ 還沒有標籤";
+"nowPanelWaitReasons" = "顯示等待原因";
 "panelAllow" = "允許";
 "panelAsksMore" = "來自 %1$@ 的新版本要求讀取或執行更多內容。在你允許新版本之前，這個面板會繼續顯示你加入的版本。";
 "panelBackgroundExited" = "這個面板的背景工作已停止。";
@@ -3204,7 +3204,6 @@
 "panelChangeCustomConnectionFile" = "連線檔案";
 "panelChangeDecisionModel" = "決策模型";
 "panelChangeDecisionUseOff" = "關閉決策模型的一項用途";
-"panelChangeDependencyArrows" = "任務箭頭的位置";
 "panelChangeDeviceFixWork" = "修復執行工作的電腦";
 "panelChangeDeviceKeep" = "將電腦保留在列表中";
 "panelChangeDeviceRename" = "重新命名裝置";
@@ -3220,7 +3219,6 @@
 "panelChangeIntegrationSettings" = "整合的設定";
 "panelChangeKeptJobCheck" = "檢查保留的作業";
 "panelChangeLanguage" = "語言";
-"panelChangeLeftSide" = "顯示視窗左側";
 "panelChangeModelPins" = "每類任務使用的模型";
 "panelChangeModelsCheck" = "檢查新模型";
 "panelChangeNoDelete" = "面板從不刪除你的任何內容。沒有任何更改。";
@@ -3242,10 +3240,8 @@
 "panelChangeProjectRunsOn" = "執行專案任務的電腦";
 "panelChangeProjectSettings" = "專案的設定";
 "panelChangeProjectsFolder" = "專案資料夾";
-"panelChangeQueuedRows" = "排入佇列的任務占幾行";
 "panelChangeRefreshUsage" = "重新整理用量";
 "panelChangeReleasePage" = "開啟版本的發行頁面";
-"panelChangeRightSide" = "顯示視窗右側";
 "panelChangeRunbook" = "啟用的作業手冊";
 "panelChangeRunbookCopy" = "複製一份自己的作業手冊";
 "panelChangeShowInDock" = "在 Dock 中顯示";
@@ -6335,11 +6331,6 @@
 "settingsPanelsAppOnlyHides" = "應用程式內建的面板只能隱藏";
 "settingsPanelsBottom" = "下方";
 "settingsPanelsCollapsed" = "已收合";
-"settingsPanelsDependencyArrows" = "相依箭頭";
-"settingsPanelsDependencyArrowsDescription" = "從等待中的任務連到擋住它的任務的線，顯示在列的右側或左側。";
-"settingsPanelsDependencyArrowsLeft" = "左側";
-"settingsPanelsDependencyArrowsOff" = "關";
-"settingsPanelsDependencyArrowsRight" = "右側";
 "settingsPanelsHeading" = "面板";
 "settingsPanelsHidden" = "已隱藏";
 "settingsPanelsIntro" = "每個面板在側欄上的位置，依順序排列。";
@@ -6351,8 +6342,6 @@
 "settingsPanelsKeysShowOrHide" = "顯示或隱藏 ·";
 "settingsPanelsLeftBottom" = "左側欄，下方";
 "settingsPanelsLeftRail" = "左側欄";
-"settingsPanelsLeftSide" = "左側";
-"settingsPanelsLeftSideDescription" = "這一側的面板。關閉後會隱藏，卡片和訊息框的寬度不變。";
 "settingsPanelsLeftTop" = "左側欄，上方";
 "settingsPanelsMore" = "在「更多」那一列";
 "settingsPanelsNone" = "沒有面板";
@@ -6373,15 +6362,11 @@
 "settingsPanelsResetConfirm" = "確認重設";
 "settingsPanelsRightBottom" = "右側欄，下方";
 "settingsPanelsRightRail" = "右側欄";
-"settingsPanelsRightSide" = "右側";
-"settingsPanelsRightSideDescription" = "這一側的面板。關閉後會隱藏，卡片和訊息框的寬度不變。";
 "settingsPanelsRightTop" = "右側欄，上方";
 "settingsPanelsRunbookOnly" = "隨作業手冊而來：關閉該作業手冊即可移除";
 "settingsPanelsRunbooks" = "作業手冊";
 "settingsPanelsShow" = "顯示 %1$@";
 "settingsPanelsShown" = "已顯示";
-"settingsPanelsSideOff" = "此側已關閉";
-"settingsPanelsSides" = "兩側";
 "settingsPanelsTasks" = "任務";
 "settingsPanelsTop" = "上方";
 "settingsPanelsWaitsForKnowledge" = "有知識後顯示";

@@ -256,9 +256,7 @@ export type CardView = z.infer<typeof cardViewSchema>;
 
 /** How the app looks. The default handles records written before the wash control existed. */
 const dependencyArrowsSchema = z.enum(["off", "left", "right"]);
-export type DependencyArrows = z.infer<typeof dependencyArrowsSchema>;
 const queuedRowsSchema = z.enum(["one", "two"]);
-export type QueuedRows = z.infer<typeof queuedRowsSchema>;
 
 export const appearanceSchema = z.strictObject({
   /** Dark or Light; with a color theme chosen, that theme's base (docs/themes.md). */
@@ -360,28 +358,21 @@ export const appearanceSchema = z.strictObject({
    */
   sideBySideViews: z.boolean().optional(),
   /**
-   * Whether the window's left and right sides show their panels; a side that
-   * is off hides its panels and asks for no room, while cards and the message box
-   * keep their widths (docs/renderer.md, "Sides"). Missing means on. The core keeps each in a row of its own,
-   * written only while off, so an older build never meets them.
+   * The side switches an older fork build had, which its view still sends
+   * with every look. Accepted so that view's saves are not refused; no build
+   * reads or keeps them (docs/saved-data-compatibility.md, "Side switches").
    */
   leftSide: z.boolean().optional(),
   rightSide: z.boolean().optional(),
   /**
-   * Where the Tasks panel draws its blocked-by lines, and how many lines a
-   * queued row takes (design skill NowPanel, "Blocked by"). Missing means
-   * right and one line. The core keeps each in a row of its own, written only
-   * for another choice, so an older build never meets them.
+   * The Tasks choices an older fork build kept in the look, which its view
+   * still sends with every look. Accepted so that view's saves are not
+   * refused; no build reads or keeps them, since the Tasks panel keeps them
+   * in its own store (docs/saved-data-compatibility.md, "Tasks arrows and
+   * queued rows").
    */
   dependencyArrows: dependencyArrowsSchema.optional(),
   queuedRows: queuedRowsSchema.optional(),
-  /**
-   * The fork's features the person starred in Settings → Features, each by its
-   * name in FORK.md's table. The core keeps them in a row of their own, written
-   * only while some are starred. A look without the field keeps the saved ones;
-   * an empty list clears them.
-   */
-  starredForkFeatures: z.array(z.string()).optional(),
   /**
    * How the crew orbits on the desktop's home page; missing means
    * `DEFAULT_CREW_MOTION`. The core keeps it in a row of its own, written

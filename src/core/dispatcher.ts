@@ -1147,7 +1147,7 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
 
     ...appearanceHandlers(services),
     ...crewGroupingHandlers(services, (look) => outer("inf:settings:appearance:set", [look])),
-    ...forkStarHandlers(services, (look) => outer("inf:settings:appearance:set", [look])),
+    ...forkStarHandlers(services),
 
     // What a panel reads of each named setting (`settings.current`): the
     // line's own current answer, cut to its panel value (src/shared/panelSettings.ts).

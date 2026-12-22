@@ -3,11 +3,13 @@ import { expect, test } from "@playwright/test";
 import { openDatabase } from "../../src/core/storage/db";
 import { seedTask } from "../../src/core/tasks/seedTask";
 import { TaskService } from "../../src/core/tasks/taskService";
+import { GROUP_ASK } from "../../src/panels/now/words";
 import { DEPENDENCY_VISUAL } from "../../src/shared/dependencyVisual";
 import { scratchDir } from "../helpers/scratchDirs";
 import { startDemo } from "./demo";
 import { launchApp } from "./launch";
 import { resizeWindow, slidePointer, within } from "./layout";
+import { panelHeaderButton } from "./panelCards";
 import {
   dockFrameElement,
   expandDock,
@@ -18,7 +20,6 @@ import {
   restOnTaskKey,
   rowSummary,
 } from "./rails";
-import { chooseTasksRows } from "./tasksRows";
 import { pressKey } from "./windowKeys";
 
 /**
@@ -273,10 +274,11 @@ test("cached Tasks positions follow dependency inspection, folding and filtering
   }
 });
 
-// Settings → Panels, "Tasks" (the captain's ask: arrows on the right, able to be
-// turned off or moved left, and queued rows on one line). Real task records and
-// their real wait, the panel following each saved choice while it is open.
-test("Tasks arrows and queued rows follow the Settings choices, in both text directions", async () => {
+// The captain's ask: arrows on the right, able to be turned off or moved left,
+// and queued rows on one line; Kun's design pass, row 48, which the captain
+// chose, puts both choices in the Tasks panel's Group tasks menu. Real task
+// records and their real wait, the panel following each pick while it is open.
+test("Tasks arrows and queued rows follow the Group tasks menu, in both text directions", async () => {
   const userDataDir = scratchDir("infinitary-now-rows-");
   const db = openDatabase(userDataDir);
   try {
@@ -306,6 +308,31 @@ test("Tasks arrows and queued rows follow the Settings choices, in both text dir
     const row = frame.locator('[data-now-row="build"]');
     const edge = frame.locator("[data-now-edge]");
     const wait = row.locator("[data-now-queue-wait]");
+    const menu = frame.locator('[role="menu"]');
+    // By the item's id, since the second half runs in Arabic, and from the
+    // keyboard: the panel grows under the opening menu, so a click aimed while
+    // it moves can land beside the item. An arrows pick closes the menu; the
+    // queued rows switch flips with it left open.
+    const pick = async (item: string) => {
+      await panelHeaderButton(page, "now", GROUP_ASK).click();
+      await expect(menu.locator('[aria-checked="true"]:focus')).toHaveCount(1);
+      const target = menu.locator(`[data-menu-item="${item}"]`);
+      const items = await menu.locator("[data-menu-item]").count();
+      for (let step = 0; step < items; step++) {
+        if (await target.evaluate((el) => el === el.ownerDocument.activeElement)) break;
+        await page.keyboard.press("ArrowDown");
+      }
+      await expect(target).toBeFocused();
+      if (item !== "queued-lines") {
+        await page.keyboard.press("Enter");
+      } else {
+        const was = await target.getAttribute("aria-checked");
+        await page.keyboard.press("Enter");
+        await expect(target).toHaveAttribute("aria-checked", was === "true" ? "false" : "true");
+        await page.keyboard.press("Escape");
+      }
+      await expect(menu).toHaveCount(0);
+    };
     /**
      * Which edge of the waiting row its line starts from; "detached" when it
      * starts anywhere else, as a path mirrored the wrong way does.
@@ -336,11 +363,12 @@ test("Tasks arrows and queued rows follow the Settings choices, in both text dir
     await expect(row).toHaveAttribute("data-now-blockers", /\S/);
     const beside = (await row.boundingBox())?.width ?? 0;
 
-    await chooseTasksRows(page, { dependencyArrows: "left", queuedRows: "two" });
+    await pick("arrows-left");
+    await pick("queued-lines");
     await expect.poll(side).toBe("left of the row");
     await expect(wait).toBeVisible();
 
-    await chooseTasksRows(page, { dependencyArrows: "off" });
+    await pick("arrows-off");
     await expect(edge).toHaveCount(0);
     // The lane goes with the lines: the row takes its room.
     await expect
@@ -354,10 +382,11 @@ test("Tasks arrows and queued rows follow the Settings choices, in both text dir
     await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
     // The panel's page is drawn again in the new language, with Backlog folded.
     await openGroup(page, "backlog");
-    await chooseTasksRows(page, { dependencyArrows: "right", queuedRows: "one" });
+    await pick("arrows-right");
+    await pick("queued-lines");
     await expect.poll(side).toBe("left of the row");
     await expect(wait).toHaveCount(0);
-    await chooseTasksRows(page, { dependencyArrows: "left" });
+    await pick("arrows-left");
     await expect.poll(side).toBe("right of the row");
   } finally {
     await app.close();

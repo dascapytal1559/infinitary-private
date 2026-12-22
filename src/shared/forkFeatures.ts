@@ -72,5 +72,22 @@ export function forkFeatureList(page: string = forkPage, starred?: readonly stri
   }));
 }
 
+/**
+ * Where the stars live: one key of the panel store on the first mate's
+ * computer, under an id of the fork's own. A write there reaches every window,
+ * this computer's and another's alike, as an `inf:plugins:db` notice naming
+ * this id, on which Settings → Features reads the stars again.
+ */
+export const FORK_STARS = { extensionId: "infinitary-fork", key: "stars" } as const;
+
+/** The names a list `forkFeatureList` answered marks starred. */
+export function starredIn(
+  areas: readonly { features: readonly { name: string; starred?: boolean }[] }[],
+): string[] {
+  return areas.flatMap(({ features }) =>
+    features.filter((feature) => feature.starred).map(({ name }) => name),
+  );
+}
+
 /** One area of Settings → Features as the computer answers it to a phone. */
 export type ForkFeatureArea = ReturnType<typeof forkFeatureList>[number];

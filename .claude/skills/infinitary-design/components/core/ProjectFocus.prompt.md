@@ -1,5 +1,5 @@
 The top bar's project pill: one pill, centred in the bar, that focuses the window on one project and opens into a row of project pills centred on the bar (`docs/project-focus.md`).
-With a side of the window switched off, the pill and its row centre on the stage's middle instead, over the crew and the message box (`docs/renderer.md`, "Sides").
+While every panel on one side of the window is hidden, the pill and its row centre on the stage's middle instead, over the crew and the message box (`docs/renderer.md`, "Sides").
 It shows only while there are two projects or more; Scratch and the app's own workspace count only while each has a task the Tasks panel lists.
 The bar's left group stops 12px short of the pill at rest, so its words never run under it: the line that names another computer gives up its room first, its name cut short.
 

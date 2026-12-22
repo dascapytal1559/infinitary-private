@@ -111227,12 +111227,6 @@
               "two"
             ]
           },
-          "starredForkFeatures": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          },
           "crewMotion": {
             "type": "object",
             "properties": {
@@ -124231,12 +124225,6 @@
                   "two"
                 ]
               },
-              "starredForkFeatures": {
-                "type": "array",
-                "items": {
-                  "type": "string"
-                }
-              },
               "crewMotion": {
                 "type": "object",
                 "properties": {
@@ -126372,12 +126360,6 @@
               "two"
             ]
           },
-          "starredForkFeatures": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          },
           "crewMotion": {
             "type": "object",
             "properties": {
@@ -128323,7 +128305,7 @@
         "prefixItems": [
           {
             "minItems": 1,
-            "maxItems": 16,
+            "maxItems": 14,
             "type": "array",
             "items": {
               "type": "string",
@@ -128336,8 +128318,6 @@
                 "crew-labels",
                 "crew-motion",
                 "crew-spotlight",
-                "dependency-arrows",
-                "queued-rows",
                 "ambient-music",
                 "notifications",
                 "cost-limit",
@@ -129170,12 +129150,6 @@
                   "one",
                   "two"
                 ]
-              },
-              "starredForkFeatures": {
-                "type": "array",
-                "items": {
-                  "type": "string"
-                }
               },
               "crewMotion": {
                 "type": "object",
@@ -152542,10 +152516,6 @@
                       "crew-spotlight",
                       "side-by-side-views",
                       "panel-spacing",
-                      "left-side",
-                      "right-side",
-                      "dependency-arrows",
-                      "queued-rows",
                       "ambient-music",
                       "ambient-own-style",
                       "ambient-away",
@@ -153259,10 +153229,6 @@
                       "crew-spotlight",
                       "side-by-side-views",
                       "panel-spacing",
-                      "left-side",
-                      "right-side",
-                      "dependency-arrows",
-                      "queued-rows",
                       "ambient-music",
                       "ambient-own-style",
                       "ambient-away",
@@ -154195,10 +154161,6 @@
                       "crew-spotlight",
                       "side-by-side-views",
                       "panel-spacing",
-                      "left-side",
-                      "right-side",
-                      "dependency-arrows",
-                      "queued-rows",
                       "ambient-music",
                       "ambient-own-style",
                       "ambient-away",
@@ -187925,10 +187887,6 @@
                       "crew-spotlight",
                       "side-by-side-views",
                       "panel-spacing",
-                      "left-side",
-                      "right-side",
-                      "dependency-arrows",
-                      "queued-rows",
                       "ambient-music",
                       "ambient-own-style",
                       "ambient-away",
@@ -188642,10 +188600,6 @@
                       "crew-spotlight",
                       "side-by-side-views",
                       "panel-spacing",
-                      "left-side",
-                      "right-side",
-                      "dependency-arrows",
-                      "queued-rows",
                       "ambient-music",
                       "ambient-own-style",
                       "ambient-away",
@@ -189438,10 +189392,6 @@
                       "crew-spotlight",
                       "side-by-side-views",
                       "panel-spacing",
-                      "left-side",
-                      "right-side",
-                      "dependency-arrows",
-                      "queued-rows",
                       "ambient-music",
                       "ambient-own-style",
                       "ambient-away",
@@ -189898,12 +189848,6 @@
                   "one",
                   "two"
                 ]
-              },
-              "starredForkFeatures": {
-                "type": "array",
-                "items": {
-                  "type": "string"
-                }
               },
               "crewMotion": {
                 "type": "object",

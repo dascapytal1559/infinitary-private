@@ -51,7 +51,11 @@ const PICK_HEADING: CSSProperties = {
   color: "var(--fg-2)",
 };
 
-/** Filled is what the window wears; outlined is the pick waiting for the other mode. */
+/**
+ * Filled and outlined in the accent is what the window wears; the pick waiting
+ * for the other mode is outlined in the neutral active line, so one tile is lit
+ * (design readme: one accent at a time within each thing being read).
+ */
 function tileStyle(state: "worn" | "picked" | null): CSSProperties {
   return {
     position: "relative",
@@ -60,7 +64,7 @@ function tileStyle(state: "worn" | "picked" | null): CSSProperties {
     gap: "var(--space-2)",
     padding: "var(--space-2)",
     borderRadius: "var(--radius-m)",
-    border: `1px solid ${state ? "var(--accent)" : "var(--line-1)"}`,
+    border: `1px solid ${state === "worn" ? "var(--accent)" : state === "picked" ? "var(--line-2)" : "var(--line-1)"}`,
     background: state === "worn" ? "var(--accent-dim)" : "transparent",
     cursor: "pointer",
     minWidth: 0,

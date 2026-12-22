@@ -1,28 +1,35 @@
-import { SUPERSEDED } from "@shared/forkFeatures";
+import { rmSync } from "node:fs";
+import { join } from "node:path";
+import { FORK_STARS, SUPERSEDED, starredIn } from "@shared/forkFeatures";
 import { invokeContract } from "@shared/ipc";
-import type { Appearance } from "@shared/preferences";
-import { expect, it } from "vitest";
-import { openInMemoryDatabase } from "../storage/db";
+import { afterEach, expect, it } from "vitest";
+import { harness } from "../../../tests/helpers/personalExtensionsHarness";
+import { PersonalExtensions } from "../personal/personalExtensions";
 import { SettingsStore } from "../storage/settingsStore";
 import { forkStarHandlers } from "./forkStarHandlers";
 
+const started: { service: PersonalExtensions; root: string }[] = [];
+afterEach(() => {
+  for (const { service, root } of started.splice(0)) {
+    service.dispose();
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
 /**
- * The handlers over a real settings store. The look's own write is the store's
- * here: the dispatcher's also pushes the new look to every window.
+ * The handlers over the first mate's real settings store and panel store, with
+ * no panels: the pushes are the ones every window and phone would hear.
  */
-function handlers(settings = new SettingsStore(openInMemoryDatabase())) {
-  const setLook = async (look: Appearance) => {
-    settings.setAppearance(look);
-    return settings.getAppearance();
-  };
-  return { settings, ...forkStarHandlers({ settings }, setLook) };
+async function handlers() {
+  const h = await harness();
+  const service = await PersonalExtensions.start({ ...h, enabled: false, watch: false });
+  started.push({ service, root: join(h.workspaceDir, "..") });
+  const settings = new SettingsStore(h.db);
+  return { h, settings, ...forkStarHandlers({ settings, personal: service }) };
 }
 
 const read = async (answer: unknown) =>
   invokeContract["inf:fork:features"].response.parse(await answer);
-
-const starredIn = (list: Awaited<ReturnType<typeof read>>) =>
-  list.flatMap((area) => area.features.filter((feature) => feature.starred).map((f) => f.name));
 
 /**
  * INF-190's approved plan: the phone's Features lists "the fork's features from
@@ -30,7 +37,7 @@ const starredIn = (list: Awaited<ReturnType<typeof read>>) =>
  * last and greyed out. Data: this repository's own FORK.md.
  */
 it("answers a phone with the fork's features by area, the superseded ones last and marked", async () => {
-  const answer = await read(handlers()["inf:fork:features"]());
+  const answer = await read((await handlers())["inf:fork:features"]());
 
   expect(answer.map((group) => group.area)).toEqual([
     "Settings",
@@ -55,7 +62,7 @@ it("answers a phone with the fork's features by area, the superseded ones last a
  * page sends (INF-488). Data: this repository's own FORK.md.
  */
 it("answers each feature's row id and why the fork has it, past the read's own shape", async () => {
-  const answer = await read(handlers()["inf:fork:features"]());
+  const answer = await read((await handlers())["inf:fork:features"]());
 
   const chevrons = answer[0]?.features.find((feature) => feature.name === "Select chevrons");
   expect(chevrons?.id).toBe("select-chevrons");
@@ -65,22 +72,54 @@ it("answers each feature's row id and why the fork has it, past the read's own s
 });
 
 /**
- * INF-589's design pass, row 39, which the captain chose: "The phone shows and
- * sets the computer's stars. A star set anywhere shows everywhere." The stars
- * are the look's, which the desktop's Settings → Features reads and saves.
+ * INF-589's design pass, row 42, which the captain chose: "Save stars once on
+ * the first mate's computer, in the panel store. A star set on one Mac shows on
+ * the other Mac and the phone." Every window and phone reads and sets them
+ * through these two requests, and each write is the store's notice they all hear.
  */
-it("answers the computer's stars with the list, and a phone's star sets the look's", async () => {
-  const { settings, ...channels } = handlers();
-  settings.setAppearance({ theme: "dark", starredForkFeatures: ["Project suns"] });
-  expect(starredIn(await read(channels["inf:fork:features"]()))).toEqual(["Project suns"]);
+it("keeps the stars once in the first mate's panel store, and tells every window of each star", async () => {
+  const { h, settings, ...channels } = await handlers();
+  expect(starredIn(await read(channels["inf:fork:features"]()))).toEqual([]);
 
   const starred = await read(channels["inf:fork:star"]("Select chevrons", true));
-  expect(starredIn(starred)).toEqual(["Select chevrons", "Project suns"]);
-  expect(settings.getAppearance().starredForkFeatures).toEqual(["Project suns", "Select chevrons"]);
+  await channels["inf:fork:star"]("Project suns", true);
+  expect(starredIn(starred)).toEqual(["Select chevrons"]);
+  expect(h.store.get(FORK_STARS.extensionId, FORK_STARS.key)).toEqual([
+    "Select chevrons",
+    "Project suns",
+  ]);
+  expect(h.pushes).toContainEqual({
+    channel: "inf:plugins:db",
+    payload: { extensionId: "infinitary-fork", key: "stars" },
+  });
+  expect(settings.getAppearance()).not.toHaveProperty("starredForkFeatures");
 
-  await channels["inf:fork:star"]("Project suns", false);
-  expect(settings.getAppearance().starredForkFeatures).toEqual(["Select chevrons"]);
   await channels["inf:fork:star"]("Select chevrons", false);
-  expect(settings.getAppearance().starredForkFeatures).toBeUndefined();
-  expect(settings.getAppearance().theme).toBe("dark");
+  expect(starredIn(await read(channels["inf:fork:features"]()))).toEqual(["Project suns"]);
+  await channels["inf:fork:star"]("Project suns", false);
+  expect(h.store.list(FORK_STARS.extensionId)).toEqual([]);
+});
+
+/**
+ * Row 42's answer: "saved data moves once". The stars an earlier build saved
+ * in the first mate's `fork-feature-stars` settings row are the store's after
+ * the first read, and the row is gone.
+ */
+it("moves the stars an earlier build kept beside the look into the store, once", async () => {
+  const { h, ...channels } = await handlers();
+  h.db
+    .prepare("INSERT INTO settings (key, value) VALUES (?, ?)")
+    .run("fork-feature-stars", JSON.stringify(["Project suns", "Select chevrons"]));
+
+  expect(starredIn(await read(channels["inf:fork:features"]()))).toEqual([
+    "Select chevrons",
+    "Project suns",
+  ]);
+  expect(h.store.get(FORK_STARS.extensionId, FORK_STARS.key)).toEqual([
+    "Project suns",
+    "Select chevrons",
+  ]);
+  expect(h.db.prepare("SELECT 1 FROM settings WHERE key = 'fork-feature-stars'").get()).toBe(
+    undefined,
+  );
 });

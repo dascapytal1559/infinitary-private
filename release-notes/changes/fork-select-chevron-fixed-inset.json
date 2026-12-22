@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "fork-select-chevron-fixed-inset",
+      "kind": "improvement",
+      "title": "Select chevrons",
+      "body": "Every drop-down's arrow now sits 12 pixels in from its end edge, and its words start at the box's own padding, as a text field's do.",
+      "area": "fork",
+      "noPicture": "A fork build's note shows no pictures.",
+      "noDocsSite": "This fork publishes no help site.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

@@ -114,7 +114,7 @@ class PhoneProjectLabelsTest : PhoneScreenFixture() {
         val board = SceneBoards.json(mapOf("seq" to 0, "tasks" to tasks, "projects" to projects, "links" to emptyList<Any>()))
         val computer = StandInComputer(mapOf(PhoneRequest.`board`.raw to board))
         val saved = PreferencesSaved(context)
-        // A phone never copies its computer's grouping (FORK.md, "A phone starts on By computer").
+        // The stand-in computer answers no grouping, so By project has to be this phone's own choice.
         PhoneCrewGrouping.save("project", saved)
         inReach(
             computer, cards = JsonArray(emptyList()), appearance = PhoneAppearance(saved),

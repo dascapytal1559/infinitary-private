@@ -1382,8 +1382,6 @@
 "commandFocusMainMessage" = "Zur Hauptnachricht gehen";
 "commandHomeUpdate" = "Computer des ersten Offiziers aktualisieren";
 "commandHomeUpdateWords" = "aktualisieren, Computer, Fernzugriff, Neustart, Version";
-"commandLeftSideToggle" = "Linke Seite ein- oder ausblenden";
-"commandLeftSideToggleWords" = "links, Seite, Spalte, Tab, Seitenleiste, Panel, Panels, Leiste";
 "commandMessageDeleteToLineEnd" = "Bis zum Zeilenende löschen";
 "commandMessageDeleteToLineStart" = "Bis zum Zeilenanfang löschen";
 "commandMessageDeleteWordBefore" = "Wort vor dem Cursor löschen";
@@ -1476,8 +1474,6 @@
 "commandRegionsRightWords" = "Bereich, Panel, rechts";
 "commandRegionsUp" = "Zum Teil des Fensters darüber gehen";
 "commandRegionsUpWords" = "Bereich, Panel, oben, hoch";
-"commandRightSideToggle" = "Rechte Seite ein- oder ausblenden";
-"commandRightSideToggleWords" = "rechts, Seite, Spalte, Tab, Seitenleiste, Panel, Panels, Leiste";
 "commandRunbooksOpenFolder" = "Deinen Leitfäden-Ordner öffnen";
 "commandRunbooksOpenFolderWords" = "Ordner, Verzeichnis, Anleitungen, anpassen";
 "commandSecretsMove" = "Geheimnisse aus einem anderen Werkzeug übernehmen";
@@ -3029,6 +3025,9 @@
 "noticeReadyToMerge" = "Bereit zum Zusammenführen";
 "noticeReply" = "Antwort";
 "nowPanelAllTags" = "Alle Tags";
+"nowPanelArrowsLeft" = "Pfeile links";
+"nowPanelArrowsOff" = "Keine Pfeile";
+"nowPanelArrowsRight" = "Pfeile rechts";
 "nowPanelBoardAllProjects" = "Alle Projekte";
 "nowPanelBoardAnotherTask" = "eine andere Aufgabe";
 "nowPanelBoardAskQueue" = "Automatisch starten? %1$@ kann sofort beginnen und verbraucht das Kontingent deines Tarifs.";
@@ -3172,6 +3171,7 @@
 "nowPanelTagsChooseProject" = "Wähl ein Projekt, um seine Tags zu sehen";
 "nowPanelTagsNoProject" = "Noch kein Projekt hat Tags";
 "nowPanelTagsNoneYet" = "%1$@ hat noch keine Tags";
+"nowPanelWaitReasons" = "Wartegründe zeigen";
 "panelAllow" = "Erlauben";
 "panelAsksMore" = "Eine neuere Version aus %1$@ möchte mehr lesen oder tun. Dieses Panel zeigt die Version, die du hinzugefügt hast, bis du die neue erlaubst.";
 "panelBackgroundExited" = "Die Hintergrundarbeit dieses Panels wurde beendet.";
@@ -3204,7 +3204,6 @@
 "panelChangeCustomConnectionFile" = "Verbindungsdatei";
 "panelChangeDecisionModel" = "Entscheidungsmodell";
 "panelChangeDecisionUseOff" = "Eine Verwendung des Entscheidungsmodells ausschalten";
-"panelChangeDependencyArrows" = "Wo die Pfeile der Aufgaben stehen";
 "panelChangeDeviceFixWork" = "Arbeitscomputer reparieren";
 "panelChangeDeviceKeep" = "Computer auf der Liste behalten";
 "panelChangeDeviceRename" = "Ein Gerät umbenennen";
@@ -3220,7 +3219,6 @@
 "panelChangeIntegrationSettings" = "Einstellungen einer Integration";
 "panelChangeKeptJobCheck" = "Behaltenen Auftrag prüfen";
 "panelChangeLanguage" = "Sprache";
-"panelChangeLeftSide" = "Die linke Seite des Fensters zeigen";
 "panelChangeModelPins" = "Welches Modell jede Art von Aufgabe nutzt";
 "panelChangeModelsCheck" = "Nach neuen Modellen suchen";
 "panelChangeNoDelete" = "Ein Panel löscht nie etwas von dir. Nichts wurde geändert.";
@@ -3242,10 +3240,8 @@
 "panelChangeProjectRunsOn" = "Welcher Computer die Aufgaben eines Projekts ausführt";
 "panelChangeProjectSettings" = "Einstellungen eines Projekts";
 "panelChangeProjectsFolder" = "Projektordner";
-"panelChangeQueuedRows" = "Wie viele Zeilen eine eingereihte Aufgabe belegt";
 "panelChangeRefreshUsage" = "Nutzung aktualisieren";
 "panelChangeReleasePage" = "Release-Seite einer Version öffnen";
-"panelChangeRightSide" = "Die rechte Seite des Fensters zeigen";
 "panelChangeRunbook" = "Welche Leitfäden aktiv sind";
 "panelChangeRunbookCopy" = "Eigene Kopie eines Leitfadens anlegen";
 "panelChangeShowInDock" = "Im Dock anzeigen";
@@ -6335,11 +6331,6 @@
 "settingsPanelsAppOnlyHides" = "Die eigenen Panels der App lassen sich nur ausblenden";
 "settingsPanelsBottom" = "Unten";
 "settingsPanelsCollapsed" = "Eingeklappt";
-"settingsPanelsDependencyArrows" = "Abhängigkeitspfeile";
-"settingsPanelsDependencyArrowsDescription" = "Linien von einer wartenden Aufgabe zu der Aufgabe, die sie blockiert, rechts oder links der Zeilen.";
-"settingsPanelsDependencyArrowsLeft" = "Links";
-"settingsPanelsDependencyArrowsOff" = "Aus";
-"settingsPanelsDependencyArrowsRight" = "Rechts";
 "settingsPanelsHeading" = "Panels";
 "settingsPanelsHidden" = "Ausgeblendet";
 "settingsPanelsIntro" = "Wo jedes Panel auf deinen Leisten sitzt, der Reihe nach.";
@@ -6351,8 +6342,6 @@
 "settingsPanelsKeysShowOrHide" = "anzeigen oder ausblenden ·";
 "settingsPanelsLeftBottom" = "Linke Leiste, unten";
 "settingsPanelsLeftRail" = "Linke Leiste";
-"settingsPanelsLeftSide" = "Linke Seite";
-"settingsPanelsLeftSideDescription" = "Ihre Panels. Aus blendet sie aus; Karten und Nachrichtenfeld behalten ihre Breite.";
 "settingsPanelsLeftTop" = "Linke Leiste, oben";
 "settingsPanelsMore" = "In der Zeile „Mehr“";
 "settingsPanelsNone" = "Keine Panels";
@@ -6373,15 +6362,11 @@
 "settingsPanelsResetConfirm" = "Zurücksetzen bestätigen";
 "settingsPanelsRightBottom" = "Rechte Leiste, unten";
 "settingsPanelsRightRail" = "Rechte Leiste";
-"settingsPanelsRightSide" = "Rechte Seite";
-"settingsPanelsRightSideDescription" = "Ihre Panels. Aus blendet sie aus; Karten und Nachrichtenfeld behalten ihre Breite.";
 "settingsPanelsRightTop" = "Rechte Leiste, oben";
 "settingsPanelsRunbookOnly" = "Gehört zu einem Leitfaden: Schalte den Leitfaden aus, um es zu entfernen";
 "settingsPanelsRunbooks" = "Leitfäden";
 "settingsPanelsShow" = "%1$@ anzeigen";
 "settingsPanelsShown" = "Angezeigt";
-"settingsPanelsSideOff" = "Seite aus";
-"settingsPanelsSides" = "Seiten";
 "settingsPanelsTasks" = "Aufgaben";
 "settingsPanelsTop" = "Oben";
 "settingsPanelsWaitsForKnowledge" = "Erscheint, sobald es Wissen gibt";

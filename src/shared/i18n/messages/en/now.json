@@ -1,5 +1,8 @@
 {
   "nowPanelAllTags": "All tags",
+  "nowPanelArrowsLeft": "Arrows on the left",
+  "nowPanelArrowsOff": "No arrows",
+  "nowPanelArrowsRight": "Arrows on the right",
   "nowPanelBoardAllProjects": "All projects",
   "nowPanelBoardAnotherTask": "another task",
   "nowPanelBoardAskQueue": "Start automatically? {key} can begin at once and spends your plan's allowance.",
@@ -197,5 +200,6 @@
   "nowPanelTags": "Tags",
   "nowPanelTagsChooseProject": "Choose a project to see its tags",
   "nowPanelTagsNoProject": "No project has tags yet",
-  "nowPanelTagsNoneYet": "{project} has no tags yet"
+  "nowPanelTagsNoneYet": "{project} has no tags yet",
+  "nowPanelWaitReasons": "Show wait reasons"
 }

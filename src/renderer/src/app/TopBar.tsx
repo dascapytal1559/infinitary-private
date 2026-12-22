@@ -101,7 +101,7 @@ function useRoomBeforePill(
     };
     const sizes = new ResizeObserver(measure);
     sizes.observe(barNode);
-    // A side switched off moves the pill with --stage-shift while nothing
+    // A side showing nothing moves the pill with --stage-shift while nothing
     // else resizes; the box that ends at the stage's middle does.
     const middle = barNode.querySelector("[data-topbar-middle]");
     if (middle) sizes.observe(middle);

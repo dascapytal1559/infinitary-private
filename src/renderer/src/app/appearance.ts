@@ -19,9 +19,7 @@ import {
   DEFAULT_CREW_MOTION,
   DEFAULT_PANEL_SPACING,
   type DefaultCardSize,
-  type DependencyArrows,
   type ProjectLabels,
-  type QueuedRows,
   type Theme,
   type UiSize,
 } from "@shared/preferences";
@@ -84,12 +82,6 @@ export type AppearanceSlice = {
   washStrength: number;
   /** What each crewmate's label shows (docs/crew-orbits.md, "Crew labels"). */
   crewLabels: CrewLabels;
-  dependencyArrows: DependencyArrows;
-  queuedRows: QueuedRows;
-  /** The fork features starred in Settings → Features, by name. */
-  starredForkFeatures: string[];
-  /** Stars the named fork feature, or unstars it. */
-  toggleForkFeatureStar: (name: string) => void;
   /** How the crew animation groups the crew (docs/crew-orbits.md, "Grouping the crew"). */
   crewGrouping: CrewGrouping;
   /** What names a project group on the home page (docs/crew-orbits.md, "Project suns"). */
@@ -104,12 +96,6 @@ export type AppearanceSlice = {
   panelSpacing: number;
   /** Whether a wide window shows the views side by side as columns (docs/renderer.md, "Side-by-side views"). */
   sideBySideViews: boolean;
-  /**
-   * Whether each side of the window shows its panels; a side that is off gives
-   * its room to the stage (docs/renderer.md, "Sides").
-   */
-  leftSide: boolean;
-  rightSide: boolean;
   /**
    * Whether the ambient music plays, and how loud, 0-100 (docs/ambient-music.md):
    * one on/off for the sound button, its key and Settings' switch.
@@ -155,14 +141,11 @@ export type AppearanceSlice = {
   setTheme: (theme: Theme) => void;
   setWashStrength: (strength: number) => void;
   setCrewLabels: (labels: CrewLabels) => void;
-  setDependencyArrows: (side: DependencyArrows) => void;
-  setQueuedRows: (lines: QueuedRows) => void;
   setCrewGrouping: (grouping: CrewGrouping) => void;
   setProjectLabels: (labels: ProjectLabels) => void;
   setCardView: (view: CardView) => void;
   setPanelSpacing: (spacing: number) => void;
   setSideBySideViews: (on: boolean) => void;
-  setSide: (side: "left" | "right", on: boolean) => void;
   setAmbientMusic: (on: boolean) => void;
   setAmbientPlaysWhenAway: (plays: boolean) => void;
   setAmbientVolume: (volume: number) => void;
@@ -190,9 +173,6 @@ function lookOf(s: ShellState, appearance: Appearance): Partial<ShellState> {
     size: appearance.size ?? 100,
     washStrength: appearance.washStrength ?? DEFAULT_APPEARANCE.washStrength ?? 0,
     crewLabels: crewLabelsOf(appearance),
-    dependencyArrows: appearance.dependencyArrows ?? "right",
-    queuedRows: appearance.queuedRows ?? "one",
-    starredForkFeatures: appearance.starredForkFeatures ?? NO_STARS,
     crewGrouping: appearance.crewGrouping ?? "computer",
     projectLabels: appearance.projectLabels ?? "icons",
     crewMotion: crewMotionOf(appearance.crewMotion),
@@ -203,9 +183,6 @@ function lookOf(s: ShellState, appearance: Appearance): Partial<ShellState> {
     cardView: overlay ? "stack" : (appearance.cardView ?? "stack"),
     panelSpacing: appearance.panelSpacing ?? DEFAULT_PANEL_SPACING,
     sideBySideViews: overlay ? false : (appearance.sideBySideViews ?? true),
-    // The overlay draws one card and no panels, so a side is never off there.
-    leftSide: overlay ? true : (appearance.leftSide ?? true),
-    rightSide: overlay ? true : (appearance.rightSide ?? true),
     ambientMusic: appearance.ambientMusic ?? false,
     ambientPlaysWhenAway: appearance.ambientPlaysWhenAway ?? false,
     ambientVolume: appearance.ambientVolume ?? DEFAULT_AMBIENT_VOLUME,
@@ -224,7 +201,6 @@ function lookOf(s: ShellState, appearance: Appearance): Partial<ShellState> {
       key === "ownColorThemes" ||
       key === "themeFollow" ||
       key === "themePicks" ||
-      key === "starredForkFeatures" ||
       key === "crewMotion" ||
       key === "usageWrapped"
         ? JSON.stringify(s[key]) !== JSON.stringify(value)
@@ -244,8 +220,6 @@ function paintPanelSpacing(spacing: number): void {
 }
 
 const NO_FONTS: FontChoices = {};
-/** No fork feature starred. */
-const NO_STARS: string[] = [];
 /** No own style saved. */
 const NO_OWN_STYLES: SavedOwnStyle[] = [];
 /** No own color theme saved. */
@@ -315,9 +289,6 @@ export function appearanceSlice(set: ShellSet, get: ShellGet): AppearanceSlice {
         washStrength: s.washStrength,
         showCrewModelNames: s.crewLabels !== "off",
         crewLabels: s.crewLabels,
-        dependencyArrows: s.dependencyArrows,
-        queuedRows: s.queuedRows,
-        starredForkFeatures: s.starredForkFeatures,
         crewGrouping: s.crewGrouping,
         projectLabels: s.projectLabels,
         crewMotion: s.crewMotion,
@@ -325,8 +296,6 @@ export function appearanceSlice(set: ShellSet, get: ShellGet): AppearanceSlice {
         cardView: s.cardView,
         panelSpacing: s.panelSpacing,
         sideBySideViews: s.sideBySideViews,
-        leftSide: s.leftSide,
-        rightSide: s.rightSide,
         ambientMusic: s.ambientMusic,
         ambientPlaysWhenAway: s.ambientPlaysWhenAway,
         ambientVolume: s.ambientVolume,
@@ -377,9 +346,6 @@ export function appearanceSlice(set: ShellSet, get: ShellGet): AppearanceSlice {
     size: 100,
     washStrength: DEFAULT_APPEARANCE.washStrength ?? 0,
     crewLabels: DEFAULT_CREW_LABELS,
-    dependencyArrows: "right",
-    queuedRows: "one",
-    starredForkFeatures: NO_STARS,
     crewGrouping: "computer",
     projectLabels: "icons",
     crewMotion: DEFAULT_CREW_MOTION,
@@ -387,8 +353,6 @@ export function appearanceSlice(set: ShellSet, get: ShellGet): AppearanceSlice {
     cardView: "stack",
     panelSpacing: DEFAULT_PANEL_SPACING,
     sideBySideViews: true,
-    leftSide: true,
-    rightSide: true,
     ambientMusic: false,
     ambientPlaysWhenAway: false,
     ambientVolume: DEFAULT_AMBIENT_VOLUME,
@@ -474,22 +438,6 @@ export function appearanceSlice(set: ShellSet, get: ShellGet): AppearanceSlice {
       set({ crewLabels });
       saveAppearance("crewLabels", { crewLabels, showCrewModelNames: crewLabels !== "off" });
     },
-    setDependencyArrows: (dependencyArrows) => {
-      set({ dependencyArrows });
-      saveAppearance("dependencyArrows", { dependencyArrows });
-    },
-    setQueuedRows: (queuedRows) => {
-      set({ queuedRows });
-      saveAppearance("queuedRows", { queuedRows });
-    },
-    toggleForkFeatureStar: (name) => {
-      const before = get().starredForkFeatures;
-      const starredForkFeatures = before.includes(name)
-        ? before.filter((starred) => starred !== name)
-        : [...before, name];
-      set({ starredForkFeatures });
-      saveAppearance("starredForkFeatures", { starredForkFeatures });
-    },
     setCrewGrouping: (crewGrouping) => {
       set({ crewGrouping });
       saveAppearance("crewGrouping", { crewGrouping });
@@ -523,11 +471,6 @@ export function appearanceSlice(set: ShellSet, get: ShellGet): AppearanceSlice {
     setSideBySideViews: (sideBySideViews) => {
       set({ sideBySideViews });
       saveAppearance("sideBySideViews", { sideBySideViews });
-    },
-    setSide: (side, on) => {
-      const key = side === "left" ? "leftSide" : "rightSide";
-      set({ [key]: on });
-      saveAppearance(key, { [key]: on });
     },
     setAmbientMusic: (ambientMusic) => {
       set({ ambientMusic });

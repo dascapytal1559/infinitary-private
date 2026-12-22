@@ -1,5 +1,8 @@
 {
   "nowPanelAllTags": "すべてのタグ",
+  "nowPanelArrowsLeft": "矢印を左に表示",
+  "nowPanelArrowsOff": "矢印なし",
+  "nowPanelArrowsRight": "矢印を右に表示",
   "nowPanelBoardAllProjects": "すべてのプロジェクト",
   "nowPanelBoardAnotherTask": "別のタスク",
   "nowPanelBoardAskQueue": "自動で開始しますか？{key} はすぐに始まる場合があり、プランの利用枠を消費します。",
@@ -186,5 +189,6 @@
   "nowPanelTags": "タグ",
   "nowPanelTagsChooseProject": "プロジェクトを選ぶとタグが表示されます",
   "nowPanelTagsNoProject": "タグのあるプロジェクトはまだありません",
-  "nowPanelTagsNoneYet": "{project} にはまだタグがありません"
+  "nowPanelTagsNoneYet": "{project} にはまだタグがありません",
+  "nowPanelWaitReasons": "待ちの理由を表示"
 }

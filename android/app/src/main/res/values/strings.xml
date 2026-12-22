@@ -1685,8 +1685,6 @@
     <string name="commandFocusMainMessage">Go to the main message</string>
     <string name="commandHomeUpdate">Update the first mate\'s computer</string>
     <string name="commandHomeUpdateWords">update, computer, remote, restart, version</string>
-    <string name="commandLeftSideToggle">Show or hide the left side</string>
-    <string name="commandLeftSideToggleWords">left, side, column, tab, sidebar, panel, panels, rail</string>
     <string name="commandMessageDeleteToLineEnd">Delete to the end of the line</string>
     <string name="commandMessageDeleteToLineStart">Delete back to the start of the line</string>
     <string name="commandMessageDeleteWordBefore">Delete the word before the cursor</string>
@@ -1779,8 +1777,6 @@
     <string name="commandRegionsRightWords">pane, panel, right</string>
     <string name="commandRegionsUp">Go to the part of the window above</string>
     <string name="commandRegionsUpWords">pane, panel, up</string>
-    <string name="commandRightSideToggle">Show or hide the right side</string>
-    <string name="commandRightSideToggleWords">right, side, column, tab, sidebar, panel, panels, rail</string>
     <string name="commandRunbooksOpenFolder">Open your runbooks folder</string>
     <string name="commandRunbooksOpenFolderWords">directory, guidance, customize</string>
     <string name="commandSecretsMove">Move secrets from another tool</string>
@@ -3496,6 +3492,9 @@
     <string name="noticeReadyToMerge">Ready to merge</string>
     <string name="noticeReply">Reply</string>
     <string name="nowPanelAllTags">All tags</string>
+    <string name="nowPanelArrowsLeft">Arrows on the left</string>
+    <string name="nowPanelArrowsOff">No arrows</string>
+    <string name="nowPanelArrowsRight">Arrows on the right</string>
     <string name="nowPanelBoardAllProjects">All projects</string>
     <string name="nowPanelBoardAnotherTask">another task</string>
     <string name="nowPanelBoardAskQueue">Start automatically? %1$s can begin at once and spends your plan\'s allowance.</string>
@@ -3683,6 +3682,7 @@
     <string name="nowPanelTagsChooseProject">Choose a project to see its tags</string>
     <string name="nowPanelTagsNoProject">No project has tags yet</string>
     <string name="nowPanelTagsNoneYet">%1$s has no tags yet</string>
+    <string name="nowPanelWaitReasons">Show wait reasons</string>
     <string name="panelAllow">Allow</string>
     <string name="panelAsksMore">A newer version from %1$s asks to read or do more. This panel keeps showing the version you added until you allow the new one.</string>
     <string name="panelBackgroundExited">This panel\'s background work stopped.</string>
@@ -3715,7 +3715,6 @@
     <string name="panelChangeCustomConnectionFile">The connection file</string>
     <string name="panelChangeDecisionModel">The decision model</string>
     <string name="panelChangeDecisionUseOff">Turn off one use of the decision model</string>
-    <string name="panelChangeDependencyArrows">Where the Tasks arrows go</string>
     <string name="panelChangeDeviceFixWork">Fix a computer that runs work</string>
     <string name="panelChangeDeviceKeep">Keep a computer on the list</string>
     <string name="panelChangeDeviceRename">Rename a device</string>
@@ -3731,7 +3730,6 @@
     <string name="panelChangeIntegrationSettings">An integration\'s settings</string>
     <string name="panelChangeKeptJobCheck">Check a kept job</string>
     <string name="panelChangeLanguage">Language</string>
-    <string name="panelChangeLeftSide">Show the left side of the window</string>
     <string name="panelChangeModelPins">Which model each kind of task uses</string>
     <string name="panelChangeModelsCheck">Check for new models</string>
     <string name="panelChangeNoDelete">A panel never deletes anything of yours. Nothing was changed.</string>
@@ -3753,10 +3751,8 @@
     <string name="panelChangeProjectRunsOn">Which computer runs a project\'s tasks</string>
     <string name="panelChangeProjectSettings">A project\'s settings</string>
     <string name="panelChangeProjectsFolder">The projects folder</string>
-    <string name="panelChangeQueuedRows">How many lines a queued task takes</string>
     <string name="panelChangeRefreshUsage">Refresh usage</string>
     <string name="panelChangeReleasePage">Open a version\'s release page</string>
-    <string name="panelChangeRightSide">Show the right side of the window</string>
     <string name="panelChangeRunbook">Which runbooks are on</string>
     <string name="panelChangeRunbookCopy">Make your own copy of a runbook</string>
     <string name="panelChangeShowInDock">Show in the Dock</string>
@@ -7342,11 +7338,6 @@
     <string name="settingsPanelsAppOnlyHides">The app\'s own panels can only be hidden</string>
     <string name="settingsPanelsBottom">Bottom</string>
     <string name="settingsPanelsCollapsed">Collapsed</string>
-    <string name="settingsPanelsDependencyArrows">Dependency arrows</string>
-    <string name="settingsPanelsDependencyArrowsDescription">Lines from a waiting task to the task that blocks it, at the right or left of the rows.</string>
-    <string name="settingsPanelsDependencyArrowsLeft">Left</string>
-    <string name="settingsPanelsDependencyArrowsOff">Off</string>
-    <string name="settingsPanelsDependencyArrowsRight">Right</string>
     <string name="settingsPanelsHeading">Panels</string>
     <string name="settingsPanelsHidden">Hidden</string>
     <string name="settingsPanelsIntro">Where each panel sits on your rails, in order.</string>
@@ -7358,8 +7349,6 @@
     <string name="settingsPanelsKeysShowOrHide">show or hide ·</string>
     <string name="settingsPanelsLeftBottom">Left rail, bottom</string>
     <string name="settingsPanelsLeftRail">Left rail</string>
-    <string name="settingsPanelsLeftSide">Left side</string>
-    <string name="settingsPanelsLeftSideDescription">Its panels. Off hides them; cards and the message box keep their width.</string>
     <string name="settingsPanelsLeftTop">Left rail, top</string>
     <string name="settingsPanelsMore">In the More row</string>
     <string name="settingsPanelsNone">No panels</string>
@@ -7380,15 +7369,11 @@
     <string name="settingsPanelsResetConfirm">Confirm reset</string>
     <string name="settingsPanelsRightBottom">Right rail, bottom</string>
     <string name="settingsPanelsRightRail">Right rail</string>
-    <string name="settingsPanelsRightSide">Right side</string>
-    <string name="settingsPanelsRightSideDescription">Its panels. Off hides them; cards and the message box keep their width.</string>
     <string name="settingsPanelsRightTop">Right rail, top</string>
     <string name="settingsPanelsRunbookOnly">Comes with a runbook: turn the runbook off to remove it</string>
     <string name="settingsPanelsRunbooks">Runbooks</string>
     <string name="settingsPanelsShow">Show %1$s</string>
     <string name="settingsPanelsShown">Shown</string>
-    <string name="settingsPanelsSideOff">Side off</string>
-    <string name="settingsPanelsSides">Sides</string>
     <string name="settingsPanelsTasks">Tasks</string>
     <string name="settingsPanelsTop">Top</string>
     <string name="settingsPanelsWaitsForKnowledge">Shows once there is knowledge</string>

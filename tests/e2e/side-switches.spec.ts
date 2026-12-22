@@ -1,4 +1,4 @@
-import { type ElectronApplication, expect, type Page, test } from "@playwright/test";
+import { expect, type Page, test } from "@playwright/test";
 import { CardStore } from "../../src/core/storage/cardStore";
 import { openDatabase } from "../../src/core/storage/db";
 import { seedTask } from "../../src/core/tasks/seedTask";
@@ -8,18 +8,21 @@ import { leaveSettings } from "./handoverCards";
 import { launchApp } from "./launch";
 import { resizeWindow, settled } from "./layout";
 import { shownCard } from "./stack";
-import { focusedRegion, regionAfter, runFromSearch } from "./windowKeys";
+import { runFromSearch } from "./windowKeys";
 
-// The side switches, through the window: a side turned off leaves the window,
-// F6 passes it by, a panel's own command brings it back, the choice survives a
-// restart, and the card and the message box keep their widths throughout
-// (INF-210, the captain's ask: "Something definitely broke in our build as it
-// relates to widths when we switched off one of the sides"). The widths on
-// every window size are checked in tests/browser/side-off-widths.test.tsx.
+// A side with every panel hidden, through the window (Kun's design pass, row
+// 47: "a side with every panel hidden gives its room to the stage"): the
+// person hides each panel by its own switch in Settings -> Panels, the side's
+// rail leaves, the card stands in the middle of the room the other side leaves,
+// and the card and the message box keep their widths throughout (INF-210, the
+// captain's ask: "Something definitely broke in our build as it relates to
+// widths when we switched off one of the sides"). The widths on every window
+// size are checked in tests/browser/side-off-widths.test.tsx.
 
 const TITLE = "Ship the rate limit fix today?";
 
-function seed(userDataDir: string): void {
+/** One task, so the Tasks panel shows on the right rail, and, unless left out, a card on it. */
+function seed(userDataDir: string, { card = true } = {}): void {
   const db = openDatabase(userDataDir);
   const tasks = new TaskService({ db, strict: true });
   const task = seedTask(tasks, {
@@ -27,6 +30,10 @@ function seed(userDataDir: string): void {
     title: "Fix the rate limit on search",
     status: "idle",
   });
+  if (!card) {
+    db.close();
+    return;
+  }
   new CardStore(db).upsert({
     id: "sides",
     title: TITLE,
@@ -56,96 +63,94 @@ const prompt = (page: Page) => edges(page, "[data-prompt-dock]");
 const rail = (page: Page, side: "left" | "right") => edges(page, `[data-rail="${side}"]`);
 const widthOf = (box: { left: number; right: number } | null) => (box ? box.right - box.left : 0);
 
-/** The parts of the window F6 lands on, one full turn of it. */
-async function parts(app: ElectronApplication, page: Page): Promise<string[]> {
-  const first = await regionAfter(app, page, await focusedRegion(page), "F6");
-  const seen = [String(first)];
-  let at = await regionAfter(app, page, first, "F6");
-  while (at !== first && seen.length < 8) {
-    seen.push(String(at));
-    at = await regionAfter(app, page, at, "F6");
+const WINDOW = { width: 1728, height: 1040 };
+
+/** Settings -> Panels: switch every panel on one side to hidden, or the first back on. */
+async function panelSwitches(page: Page, side: "left" | "right", to: "hidden" | "one shown") {
+  const switches = page.locator(`[data-panels-rail="${side}"] [data-panels-group] [role="switch"]`);
+  await expect(switches.first()).toBeVisible();
+  if (to === "one shown") {
+    await switches.first().click();
+    await expect(switches.first()).toBeChecked();
+    return;
   }
-  return seen;
+  for (let i = 0; i < (await switches.count()); i++) {
+    const one = switches.nth(i);
+    if ((await one.getAttribute("aria-checked")) === "true") await one.click();
+    await expect(one).not.toBeChecked();
+  }
 }
 
 // biome-ignore lint/correctness/noEmptyPattern: Playwright fixture signature.
-test("turning a side off takes its rail out of the window and changes no width, until it is turned on again", async ({}) => {
+test("hiding every panel on a side gives its room to the stage and changes no width, until a panel shows again", async ({}) => {
   const userDataDir = scratchDir("infinitary-side-switches-");
   seed(userDataDir);
-  let launched = await launchApp({ userDataDir, withMockProvider: true });
+  const launched = await launchApp({ userDataDir, withMockProvider: true });
   try {
-    let { app, page } = launched;
+    const { app, page } = launched;
     await expect(shownCard(page, TITLE)).toBeVisible();
-    await resizeWindow(app, page, { width: 1728, height: 1040 });
+    await resizeWindow(app, page, WINDOW);
+    // Tasks open on the right: with both sides showing panels the card stays
+    // in the middle of the window, as upstream places it.
+    await runFromSearch(app, page, "panel:now/find");
+    await page.keyboard.press("Escape");
     await expect.poll(() => rail(page, "right")).not.toBeNull();
     await expect.poll(() => card(page)).not.toBeNull();
     const today = {
       card: await settled(page, () => card(page)),
       prompt: await prompt(page),
     };
-    expect(await parts(app, page)).toContain("panel:now");
+    const middle = (box: { left: number; right: number } | null) =>
+      box ? (box.left + box.right) / 2 : Number.NaN;
+    expect(middle(today.card)).toBeCloseTo(WINDOW.width / 2, 0);
 
-    // Right off: the rail leaves, and the card and the message box keep the
-    // widths they had.
-    await runFromSearch(app, page, "right-side.toggle");
-    await expect.poll(() => rail(page, "right")).toBeNull();
-    const wide = await settled(page, () => card(page));
-    expect(widthOf(wide)).toBe(widthOf(today.card));
-    expect(widthOf(await prompt(page))).toBe(widthOf(today.prompt));
-    const without = await parts(app, page);
-    expect(without).not.toContain("panel:now");
-    expect(without).toContain("panel:activity");
-
-    // The switch is kept through a restart.
-    await launched.close();
-    launched = await launchApp({ userDataDir, withMockProvider: true });
-    ({ app, page } = launched);
-    await expect(shownCard(page, TITLE)).toBeVisible();
-    await resizeWindow(app, page, { width: 1728, height: 1040 });
-    await expect.poll(() => card(page)).toEqual(wide);
-
-    // A panel's own command turns its side back on: both on is today's layout.
-    await runFromSearch(app, page, "panel:now/find");
-    await expect.poll(() => rail(page, "right")).not.toBeNull();
-    await expect.poll(() => card(page)).toEqual(today.card);
-    await expect.poll(() => prompt(page)).toEqual(today.prompt);
-    await page.keyboard.press("Escape");
-
-    // Settings → Panels turns a side off too, and says so on its panels.
+    // Every left panel hidden by its own switch: the left rail leaves, and the
+    // card moves to the middle of the room left of the Tasks rail, at its width.
     await runFromSearch(app, page, "settings.panels");
-    const left = page.getByRole("switch", { name: "Left side" });
-    await expect(left).toBeChecked();
-    await left.click();
-    await expect(left).not.toBeChecked();
-    await expect(page.locator('[data-panels-row="activity"]')).toContainText("Side off");
+    await panelSwitches(page, "left", "hidden");
     await leaveSettings(page);
     await expect.poll(() => rail(page, "left")).toBeNull();
-    expect(widthOf(await settled(page, () => card(page)))).toBe(widthOf(today.card));
+    const right = await rail(page, "right");
+    const moved = await settled(page, () => card(page));
+    expect(widthOf(moved)).toBe(widthOf(today.card));
+    expect(middle(moved)).toBeCloseTo((right?.left ?? 0) / 2, 0);
     expect(widthOf(await prompt(page))).toBe(widthOf(today.prompt));
+
+    // One left panel shown again: both sides show panels, and the window is
+    // as it was.
+    await runFromSearch(app, page, "settings.panels");
+    await panelSwitches(page, "left", "one shown");
+    await leaveSettings(page);
+    await expect.poll(() => rail(page, "left")).not.toBeNull();
+    await expect.poll(() => card(page)).toEqual(today.card);
+    await expect.poll(() => prompt(page)).toEqual(today.prompt);
   } finally {
     await launched.close();
   }
 });
 
 // biome-ignore lint/correctness/noEmptyPattern: Playwright fixture signature.
-test("with no cards, the message box keeps its width and its place with a side off", async ({}) => {
-  const launched = await launchApp({
-    userDataDir: scratchDir("infinitary-side-switches-empty-"),
-    withMockProvider: true,
-  });
+test("with no cards, the message box keeps its width and its place with every panel on a side hidden", async ({}) => {
+  const userDataDir = scratchDir("infinitary-side-switches-empty-");
+  seed(userDataDir, { card: false });
+  const launched = await launchApp({ userDataDir, withMockProvider: true });
   try {
     const { app, page } = launched;
-    await resizeWindow(app, page, { width: 1728, height: 1040 });
+    await resizeWindow(app, page, WINDOW);
     const placed = async () => {
       const box = await prompt(page);
       return box ? { left: box.left, width: widthOf(box) } : null;
     };
     await expect.poll(placed).not.toBeNull();
-    const today = await placed();
-    await runFromSearch(app, page, "right-side.toggle");
+    await expect.poll(() => rail(page, "right")).not.toBeNull();
+    const today = await settled(page, placed);
+    await runFromSearch(app, page, "settings.panels");
+    await panelSwitches(page, "right", "hidden");
+    await leaveSettings(page);
     await expect.poll(() => rail(page, "right")).toBeNull();
-    // The left rail's panels are collapsed, which ask for no room, so nothing moves.
-    expect(await placed()).toEqual(today);
+    // Tasks was collapsed, which asks for no room, and the left rail asks none
+    // either, so nothing moves.
+    expect(await settled(page, placed)).toEqual(today);
   } finally {
     await launched.close();
   }

@@ -1760,8 +1760,6 @@
     <string name="commandFocusMainMessage">Ir al mensaje principal</string>
     <string name="commandHomeUpdate">Actualizar la computadora del primer oficial</string>
     <string name="commandHomeUpdateWords">actualizar, computadora, remoto, reiniciar, versión</string>
-    <string name="commandLeftSideToggle">Mostrar u ocultar el lado izquierdo</string>
-    <string name="commandLeftSideToggleWords">izquierda, lado, columna, pestaña, barra lateral, panel, paneles, barra</string>
     <string name="commandMessageDeleteToLineEnd">Borrar hasta el final de la línea</string>
     <string name="commandMessageDeleteToLineStart">Borrar hasta el inicio de la línea</string>
     <string name="commandMessageDeleteWordBefore">Borrar la palabra antes del cursor</string>
@@ -1854,8 +1852,6 @@
     <string name="commandRegionsRightWords">sección, panel, derecha</string>
     <string name="commandRegionsUp">Ir a la parte de la ventana de arriba</string>
     <string name="commandRegionsUpWords">sección, panel, arriba</string>
-    <string name="commandRightSideToggle">Mostrar u ocultar el lado derecho</string>
-    <string name="commandRightSideToggleWords">derecha, lado, columna, pestaña, barra lateral, panel, paneles, barra</string>
     <string name="commandRunbooksOpenFolder">Abrir tu carpeta de manuales</string>
     <string name="commandRunbooksOpenFolderWords">directorio, guía, personalizar</string>
     <string name="commandSecretsMove">Traer secretos de otra herramienta</string>
@@ -3612,6 +3608,9 @@
     <string name="noticeReadyToMerge">Listo para fusionar</string>
     <string name="noticeReply">Respuesta</string>
     <string name="nowPanelAllTags">Todas las etiquetas</string>
+    <string name="nowPanelArrowsLeft">Flechas a la izquierda</string>
+    <string name="nowPanelArrowsOff">Sin flechas</string>
+    <string name="nowPanelArrowsRight">Flechas a la derecha</string>
     <string name="nowPanelBoardAllProjects">Todos los proyectos</string>
     <string name="nowPanelBoardAnotherTask">otra tarea</string>
     <string name="nowPanelBoardAskQueue">¿Iniciar automáticamente? %1$s puede empezar al instante y gasta la asignación de tu plan.</string>
@@ -3810,6 +3809,7 @@
     <string name="nowPanelTagsChooseProject">Elige un proyecto para ver sus etiquetas</string>
     <string name="nowPanelTagsNoProject">Ningún proyecto tiene etiquetas aún</string>
     <string name="nowPanelTagsNoneYet">%1$s aún no tiene etiquetas</string>
+    <string name="nowPanelWaitReasons">Mostrar motivos de espera</string>
     <string name="panelAllow">Permitir</string>
     <string name="panelAsksMore">Una versión más reciente de %1$s pide leer o hacer más. Este panel sigue mostrando la versión que agregaste hasta que permitas la nueva.</string>
     <string name="panelBackgroundExited">El trabajo en segundo plano de este panel se detuvo.</string>
@@ -3842,7 +3842,6 @@
     <string name="panelChangeCustomConnectionFile">El archivo de conexiones</string>
     <string name="panelChangeDecisionModel">El modelo de decisiones</string>
     <string name="panelChangeDecisionUseOff">Desactivar un uso del modelo de decisiones</string>
-    <string name="panelChangeDependencyArrows">Dónde van las flechas de Tareas</string>
     <string name="panelChangeDeviceFixWork">Arreglar una computadora que ejecuta trabajo</string>
     <string name="panelChangeDeviceKeep">Mantener una computadora en la lista</string>
     <string name="panelChangeDeviceRename">Cambiar el nombre de un dispositivo</string>
@@ -3858,7 +3857,6 @@
     <string name="panelChangeIntegrationSettings">Los ajustes de una integración</string>
     <string name="panelChangeKeptJobCheck">Comprobar un trabajo conservado</string>
     <string name="panelChangeLanguage">Idioma</string>
-    <string name="panelChangeLeftSide">Mostrar el lado izquierdo de la ventana</string>
     <string name="panelChangeModelPins">Qué modelo usa cada tipo de tarea</string>
     <string name="panelChangeModelsCheck">Buscar modelos nuevos</string>
     <string name="panelChangeNoDelete">Un panel nunca borra nada tuyo. No se cambió nada.</string>
@@ -3880,10 +3878,8 @@
     <string name="panelChangeProjectRunsOn">Qué computadora ejecuta las tareas de un proyecto</string>
     <string name="panelChangeProjectSettings">Los ajustes de un proyecto</string>
     <string name="panelChangeProjectsFolder">La carpeta de proyectos</string>
-    <string name="panelChangeQueuedRows">Cuántas líneas ocupa una tarea en cola</string>
     <string name="panelChangeRefreshUsage">Actualizar el uso</string>
     <string name="panelChangeReleasePage">Abrir la página de una versión</string>
-    <string name="panelChangeRightSide">Mostrar el lado derecho de la ventana</string>
     <string name="panelChangeRunbook">Qué manuales están activados</string>
     <string name="panelChangeRunbookCopy">Hacer tu propia copia de un manual</string>
     <string name="panelChangeShowInDock">Mostrar en el Dock</string>
@@ -7593,11 +7589,6 @@
     <string name="settingsPanelsAppOnlyHides">Los paneles propios de la app solo se pueden ocultar</string>
     <string name="settingsPanelsBottom">Abajo</string>
     <string name="settingsPanelsCollapsed">Contraído</string>
-    <string name="settingsPanelsDependencyArrows">Flechas de dependencia</string>
-    <string name="settingsPanelsDependencyArrowsDescription">Líneas de una tarea en espera a la tarea que la bloquea, a la derecha o a la izquierda de las filas.</string>
-    <string name="settingsPanelsDependencyArrowsLeft">Izquierda</string>
-    <string name="settingsPanelsDependencyArrowsOff">Desactivado</string>
-    <string name="settingsPanelsDependencyArrowsRight">Derecha</string>
     <string name="settingsPanelsHeading">Paneles</string>
     <string name="settingsPanelsHidden">Oculto</string>
     <string name="settingsPanelsIntro">Dónde está cada panel en tus barras, en orden.</string>
@@ -7609,8 +7600,6 @@
     <string name="settingsPanelsKeysShowOrHide">mostrar u ocultar ·</string>
     <string name="settingsPanelsLeftBottom">Barra izquierda, abajo</string>
     <string name="settingsPanelsLeftRail">Barra izquierda</string>
-    <string name="settingsPanelsLeftSide">Lado izquierdo</string>
-    <string name="settingsPanelsLeftSideDescription">Sus paneles. Al desactivarlo se ocultan; las tarjetas y el cuadro de mensaje conservan su ancho.</string>
     <string name="settingsPanelsLeftTop">Barra izquierda, arriba</string>
     <string name="settingsPanelsMore">En la fila Más</string>
     <string name="settingsPanelsNone">Sin paneles</string>
@@ -7631,15 +7620,11 @@
     <string name="settingsPanelsResetConfirm">Confirmar el restablecimiento</string>
     <string name="settingsPanelsRightBottom">Barra derecha, abajo</string>
     <string name="settingsPanelsRightRail">Barra derecha</string>
-    <string name="settingsPanelsRightSide">Lado derecho</string>
-    <string name="settingsPanelsRightSideDescription">Sus paneles. Al desactivarlo se ocultan; las tarjetas y el cuadro de mensaje conservan su ancho.</string>
     <string name="settingsPanelsRightTop">Barra derecha, arriba</string>
     <string name="settingsPanelsRunbookOnly">Viene con un manual: desactiva el manual para quitarlo</string>
     <string name="settingsPanelsRunbooks">Manuales</string>
     <string name="settingsPanelsShow">Mostrar %1$s</string>
     <string name="settingsPanelsShown">Visible</string>
-    <string name="settingsPanelsSideOff">Lado desactivado</string>
-    <string name="settingsPanelsSides">Lados</string>
     <string name="settingsPanelsTasks">Tareas</string>
     <string name="settingsPanelsTop">Arriba</string>
     <string name="settingsPanelsWaitsForKnowledge">Aparece cuando haya conocimiento</string>

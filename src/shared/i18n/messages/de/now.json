@@ -1,5 +1,8 @@
 {
   "nowPanelAllTags": "Alle Tags",
+  "nowPanelArrowsLeft": "Pfeile links",
+  "nowPanelArrowsOff": "Keine Pfeile",
+  "nowPanelArrowsRight": "Pfeile rechts",
   "nowPanelBoardAllProjects": "Alle Projekte",
   "nowPanelBoardAnotherTask": "eine andere Aufgabe",
   "nowPanelBoardAskQueue": "Automatisch starten? {key} kann sofort beginnen und verbraucht das Kontingent deines Tarifs.",
@@ -197,5 +200,6 @@
   "nowPanelTags": "Tags",
   "nowPanelTagsChooseProject": "Wähl ein Projekt, um seine Tags zu sehen",
   "nowPanelTagsNoProject": "Noch kein Projekt hat Tags",
-  "nowPanelTagsNoneYet": "{project} hat noch keine Tags"
+  "nowPanelTagsNoneYet": "{project} hat noch keine Tags",
+  "nowPanelWaitReasons": "Wartegründe zeigen"
 }

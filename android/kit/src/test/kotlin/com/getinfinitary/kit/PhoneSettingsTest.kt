@@ -33,6 +33,17 @@ class PhoneSettingsTest {
     private val served = mapOf(
         PhoneRequest.`automations`.raw to StandInComputer.json(mapOf("rules" to listOf(draft), "paused" to false)),
         PhoneRequest.`runbooks`.raw to StandInComputer.json(listOf(mapOf("id" to "delivery", "enabled" to true))),
+        // Two of this repository's FORK.md rows, as `inf:fork:features` answers them.
+        PhoneRequest.`forkFeatures`.raw to StandInComputer.json(listOf(
+            mapOf("area" to "Settings", "superseded" to false, "features" to listOf(mapOf(
+                "id" to "select-chevrons", "name" to "Select chevrons",
+                "summary" to "Every select draws the app's own chevron, set in from the end edge like its words.",
+                "why" to "The system arrow sits about 4 px inside the border, and padding cannot move it."))),
+            mapOf("area" to "Superseded by upstream", "superseded" to true, "features" to listOf(mapOf(
+                "id" to "crew-work-titles", "name" to "Crew work titles",
+                "summary" to "Drew a short work title over each crewmate's model on the home page, written by the first mate as `short_title` on a task, with Settings → Appearance → Crew work titles to turn the titles off.",
+                "why" to "`tasks.short_title` and the four-way Settings → Appearance → Crew labels choice, taken at the captain's pick; the fork's readability work stays as Crew label readability."))),
+        )),
     )
     private val draftPage = StandInComputer.json(mapOf(
         "id" to "rule-friday", "title" to "Friday wrap-up", "tone" to "idle", "state" to "Draft", "notes" to emptyList<String>(),
@@ -58,6 +69,13 @@ class PhoneSettingsTest {
         )),
         "projects" to StandInComputer.json(mapOf("summary" to "Projects read", "projects" to emptyList<String>(), "foot" to "")),
         "runbooks" to StandInComputer.json(mapOf("summary" to "Runbooks read", "lead" to "", "groups" to emptyList<String>(), "foot" to "")),
+        "features" to StandInComputer.json(mapOf("find" to "", "listed" to listOf(
+            mapOf("id" to "Settings", "label" to "Features read", "count" to "1", "rows" to listOf(mapOf("id" to "select-chevrons", "name" to "Select chevrons"))),
+        ))),
+        "feature" to StandInComputer.json(mapOf("feature" to mapOf(
+            "id" to "select-chevrons", "item" to "select-chevrons", "title" to "Select chevrons", "state" to "Settings",
+            "words" to "Feature read", "ask" to mapOf("label" to "Ask about this", "draft" to "About “Select chevrons”: "),
+        ))),
     )
     private val script = PhoneSettingsScript { name, _ -> PhoneJson.write(pages[name] ?: error("No page $name")) }
 
@@ -122,11 +140,16 @@ class PhoneSettingsTest {
         "set a project's rigor" to { configure("phone-website", PhoneJson.obj("rigor" to JsonPrimitive("reviewed"))) },
         "turn a runbook off" to { setRunbook("delivery", false) },
         "apply a project runbook's change" to { applyRunbook("release@phone-website", "4f1c2d9") },
+        // The star on the computer, as Features' page asks it (FORK.md, "Fork features in the phone's Settings").
+        "star a feature" to {
+            setStar(PhoneFeaturePage(id = "select-chevrons", title = "Select chevrons", state = "Settings", words = "",
+                ask = PhoneFeaturePage.Ask("Ask about this", "About “Select chevrons”: "), starred = false), true)
+        },
     )
 
     /**
      * Formal verification, bounded check: every page action × each access the computer gives (full, read) × in reach or
-     * out of reach, 28 cases, on the real session. The rule: a phone the computer lets only read, or one out of reach,
+     * out of reach, 32 cases, on the real session. The rule: a phone the computer lets only read, or one out of reach,
      * sends no change from the Settings pages, whichever page action is asked; a phone that may change things in reach
      * sends exactly the one it asked.
      */
@@ -146,6 +169,7 @@ class PhoneSettingsTest {
         val h = Harness(this)
         h.reach("full")
         h.answering { h.settings.refresh() }
+        h.answering { h.settings.openFeature("select-chevrons") }
         val read = readings(h.settings)
         for ((page, reading) in read) assertNotNull("$page was read in reach", reading)
         h.lose()
@@ -156,5 +180,6 @@ class PhoneSettingsTest {
     private fun readings(settings: PhoneSettings): Map<String, Any?> = mapOf(
         "Intelligence" to settings.intelligence.value, "Automation" to settings.automation.value, "Usage" to settings.usage.value,
         "Projects" to settings.projects.value, "Runbooks" to settings.runbooks.value, "the rule" to settings.rule.value,
+        "Features" to settings.features.value, "the feature" to settings.feature.value,
     )
 }

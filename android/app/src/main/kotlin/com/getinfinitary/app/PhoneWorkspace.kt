@@ -282,7 +282,7 @@ fun PhoneWorkspace(
     LaunchedEffect(heardGrouping) { appearance?.heardCrewGrouping(heardGrouping) }
     val phoneGrouping = appearance?.crewGrouping?.collectAsState()?.value
     val context = LocalContext.current
-    val panels = remember(session) { PanelsModel(session, context) }
+    val panels = remember(session) { PanelsModel(session, context, home.knowledgePlace(session)) }
     DisposableEffect(panels) { onDispose { panels.release() } }
     // The captain's glass answer: frost while the scene keeps Full or Light, the solid panel at Lean.
     val frosted = rememberFrost() && PhoneGpu.bodiesFit(bodies.values + panels.pageHeights.map { (it * density.density).toInt() }, largest) && scene.kept.value.frosts
@@ -340,9 +340,11 @@ fun PhoneWorkspace(
         session.call.mover = mover
         onDispose { if (session.call.mover === mover) session.call.mover = null }
     }
-    // A panel's pointing, from the captain's own tap in its page (docs/android.md, "Panels").
+    // A panel's pointing, from the captain's own tap in its page (docs/android.md, "Panels"). Settings' Knowledge page
+    // and Features' Ask about this start the message too, and Settings, a sheet over Home's box, makes way for it.
     panels.onDraft = { words ->
         draft.put(words)
+        if (sheet == PhoneSheet.Settings) { sheet = PhoneSheet.None; settingsAt = null }
         record = null
         sceneRecord = null
         tab = PhoneTab.Home
@@ -362,8 +364,8 @@ fun PhoneWorkspace(
         }
     }
     // Android's Settings has the desktop's sections the iPhone's has (`PhoneSettingsPlace`); any other, a page whose row
-    // is hidden, or one of the computer's own pages on the sample, which answers none, opens nothing. One of the
-    // computer's pages opened before Settings read it waits for its answer.
+    // is hidden, Knowledge while the computer serves no browser for it, or one of the computer's own pages on the sample,
+    // which answers none, opens nothing. One of the computer's pages opened before Settings read it waits for its answer.
     panels.onSettings = { section, item ->
         val place = PhoneSettingsPlace.of(section, item)
         val opens = when (place?.section) {
@@ -371,8 +373,11 @@ fun PhoneWorkspace(
             PhoneSettingsPlace.Section.About, PhoneSettingsPlace.Section.Computer -> true
             PhoneSettingsPlace.Section.Appearance -> appearance != null
             PhoneSettingsPlace.Section.Integrations -> google?.state?.value?.read == true
+            PhoneSettingsPlace.Section.Knowledge -> panels.knowledge != null
             else -> !session.isSample
         }
+        // Each Knowledge link is an ask the browser answers, with the rule, tab or entry it names.
+        if (opens && place?.section == PhoneSettingsPlace.Section.Knowledge) panels.knowledgePlace.ask((place.detail as? PhoneSettingsPlace.Detail.Knowledge)?.item)
         if (opens) { settingsAt = place; sheet = PhoneSheet.Settings }
         opens
     }
@@ -739,7 +744,11 @@ fun PhoneWorkspace(
 
     when (sheet) {
         PhoneSheet.None -> {}
-        PhoneSheet.Settings -> SettingsSheet(home, session, appearance, google, frosted, opening = settingsAt, onClose = { sheet = PhoneSheet.None; settingsAt = null })
+        PhoneSheet.Settings -> SettingsSheet(
+            home, session, appearance, google, frosted, opening = settingsAt, panels = panels.takeIf { !session.isSample },
+            onAsk = { words -> panels.onDraft(words) },
+            onClose = { sheet = PhoneSheet.None; settingsAt = null },
+        )
         PhoneSheet.Computer -> ComputerSheet(home, session, frosted, onClose = { sheet = PhoneSheet.None })
         PhoneSheet.Filter -> FilterSheet(session, focus, frosted, filterFromKeys, onClose = { sheet = PhoneSheet.None })
         PhoneSheet.Conversation -> ConversationSheet(

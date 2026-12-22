@@ -1,3 +1,2 @@
-The look may carry `dependencyArrows` (`off`, `left` or `right`) and `queuedRows` (`one` or `two`), the Tasks panel's blocked-by lines and queued rows; without one the lines are right and the rows take one line.
-Views without this change are not sent either field.
-A panel may read and ask to change them as `dependency-arrows` and `queued-rows`; an older home refuses the names.
+The look may carry `dependencyArrows` and `queuedRows`, which a fork build that kept the Tasks arrows and queued rows in the look sends with every look.
+A build that keeps them in the Tasks panel's own store accepts both and keeps neither, so that build's saves are not refused.

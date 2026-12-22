@@ -61,8 +61,6 @@ export type MountFacts = {
   isCollapsed: (id: string) => boolean;
   /** What a rail's room ladder did, as `Rail.tsx` last measured it (./railFolds.ts). */
   room: (side: RailSide) => RailRoom;
-  /** Whether the whole side is switched off (docs/renderer.md, "Sides"). */
-  sideOff?: (side: RailSide) => boolean;
   /** The create-your-own-panel slot: drawn, or why not. */
   slot: { shows: true } | { shows: false; why: string };
   /** Why the rails are out of sight right now, or null while they are on screen. */
@@ -120,11 +118,6 @@ function mountOf(panel: SidePanelContribution, facts: MountFacts): PanelMount {
   if (view?.runbook && view.error)
     return { ...base, state: "refused", why: cut(view.error.message) };
   if (isPanelHidden(facts.layout, panel.id)) return { ...base, state: "hidden", why: null };
-  if (facts.sideOff?.(rail)) {
-    // i18n-exempt: served to the crew (why a panel is not drawn)
-    const why = `the captain switched the whole ${rail} side of the window off`;
-    return { ...base, state: "off", why };
-  }
   const focus = facts.focus ?? null;
   if (focus !== null && offForFocus(facts.layout, panel.id, focus))
     return { ...base, state: "off", why: cut(focusWhy(facts, panel.id, focus)) };
@@ -293,10 +286,6 @@ export function startPanelMounts(
       said: (id) => panelRail.get(id),
       isCollapsed: (id) => railStore.isCollapsed(id),
       room: (side) => railFolds.of(side),
-      sideOff: (side) => {
-        const s = useShellStore.getState();
-        return side === "left" ? !s.leftSide : !s.rightSide;
-      },
       slot: slotNow(layout),
       away: awayNow(),
       focus: heldProjectFocus(),
@@ -334,9 +323,7 @@ export function startPanelMounts(
     useShellStore.subscribe((state, before) => {
       if (
         state.firstRun?.thirdCrewmateDoneAt !== before.firstRun?.thirdCrewmateDoneAt ||
-        state.view !== before.view ||
-        state.leftSide !== before.leftSide ||
-        state.rightSide !== before.rightSide
+        state.view !== before.view
       )
         changed();
     }),

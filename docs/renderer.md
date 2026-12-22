@@ -387,15 +387,14 @@ How the keyboard moves among the columns is in `docs/keyboard.md`, "Side-by-side
 
 ## Sides
 
-Settings → Panels holds a switch per side of the window at the top of that side's rail block, both on by default (`appearance.leftSide`, `appearance.rightSide`), with the commands `left-side.toggle` and `right-side.toggle`; the card overlay reads both as on.
-`app/sides.ts` marks the document (`data-left-side-off`, `data-right-side-off`), and `design/styles.css` gives an off rail no width and hides it, so F6 and Tab pass it by; its panels keep their places and state.
-A panel's command that presses a button or asks the panel turns its side on first (`runPanelCommand`); a command that only puts up a card leaves the sides alone.
-A side that is off asks for no room: the docked-rail rules skip it, so `--rail-docked-left` or `--rail-docked-right` is 0 there, and `readShellLayout` reads 0 for it.
-The room the stage gives up is then the sum of the two asks (`railsWidth`), where with both sides on it is twice the larger, and a collapsed panel on the side still on asks nothing, as it does with both sides on.
+A side of the window whose rail shows nothing, because every panel on it is hidden by its own switch (Settings → Panels), gives its room to the stage.
+The rail is then zero-wide, as an empty rail always is, and `design/styles.css` stops mirroring the other side: the stage is the window less what the other side occupies, which is nothing while its panels are collapsed.
+A rail shows nothing when none of its panels, its create-your-own-panel slot or its More row is shown (`RAIL_CONTENTS_SELECTOR`, `plugins/railRoom.ts`); the stylesheet and `readShellLayout` read the same selector.
+The room the stage gives up is then the sum of the two asks (`railsWidth`), where with both rails showing something it is twice the larger.
 `--stage-shift` moves the stage's centre by half the difference of the rooms the two sides occupy, and `--stage-insets` is their sum, which the card layer, the message box and the first mate read.
 The top bar's project pill and its open row stand on that centre too, over the crew (`app/projectFocus.css`, `ProjectFocusControl.tsx`), and the bar measures its left part's room again when the shift moves the pill (`useRoomBeforePill`).
-Cards, threads, maximized views, browser pages, side-by-side columns and the message box keep the widths and the ladder they have with both sides on; a side being off only frees the room the rails would have kept.
-With both sides on, every width and place is what it would be without the switches.
+Cards, threads, maximized views, browser pages, side-by-side columns and the message box keep the widths and the ladder they have with both rails showing something; an empty side only frees the room the rails would have kept.
+While both rails show something, every width and place is upstream's.
 
 ## Panel spacing
 

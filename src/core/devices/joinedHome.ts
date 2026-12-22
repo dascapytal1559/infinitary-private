@@ -195,9 +195,20 @@ const keptOwnSchema = z.strictObject({
   deviceId: z.string().min(1).max(128),
 });
 
+/**
+ * The look as saved: one an earlier build wrote may still carry its starred
+ * fork features, which the first mate's computer keeps now (FORK.md), so they
+ * are dropped rather than costing the whole look.
+ */
+const savedAppearanceSchema = z.preprocess((raw) => {
+  if (typeof raw !== "object" || raw === null || !("starredForkFeatures" in raw)) return raw;
+  const { starredForkFeatures: _stars, ...rest } = raw;
+  return rest;
+}, appearanceSchema);
+
 const lookSchema = z.strictObject({
   version: z.literal(1),
-  appearance: appearanceSchema,
+  appearance: savedAppearanceSchema,
   layout: layoutSchema,
   // Read on its own (`readSavedKeymap`), so keys that cannot be read never cost the look.
   keyboard: z.unknown().optional(),

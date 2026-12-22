@@ -207,60 +207,44 @@ describe("SettingsStore preferences", () => {
     expect(new SettingsStore(db).getAppearance().sideBySideViews).toBeUndefined();
   });
 
-  // The side switches (the captain's ask: "turn off a side and reclaim the
-  // space") are on by default and only an off is kept, each in its own row,
-  // which an older build's stricter look never meets. Bounded check: every
-  // saved pair of switches followed by every pair chosen.
-  it("keeps each side switch only while off, in its own row, and reads it back", () => {
-    const pairs = [
-      { leftSide: true, rightSide: true },
-      { leftSide: false, rightSide: true },
-      { leftSide: true, rightSide: false },
-      { leftSide: false, rightSide: false },
-    ];
-    for (const before of pairs) {
-      for (const chosen of pairs) {
-        const db = openInMemoryDatabase();
-        const settings = new SettingsStore(db);
-        const row = (key: string) =>
-          db.prepare("SELECT value FROM settings WHERE key = ?").get(key) as
-            | { value: string }
-            | undefined;
-        expect(settings.getAppearance().leftSide).toBeUndefined();
-        expect(settings.getAppearance().rightSide).toBeUndefined();
-        settings.setAppearance({ theme: "dark", ...before });
-        settings.setAppearance({ theme: "light", ...chosen });
-        const where = `${JSON.stringify(before)} then ${JSON.stringify(chosen)}`;
-        // A later write without the switches, such as a theme change, keeps them.
-        settings.setAppearance({ theme: "dark" });
-        const read = new SettingsStore(db).getAppearance();
-        expect(read.leftSide ?? true, where).toBe(chosen.leftSide);
-        expect(read.rightSide ?? true, where).toBe(chosen.rightSide);
-        expect(row("left-side") !== undefined, where).toBe(!chosen.leftSide);
-        expect(row("right-side") !== undefined, where).toBe(!chosen.rightSide);
-        expect(row("appearance")?.value, where).not.toMatch(/leftSide|rightSide/);
-      }
-    }
-  });
-
-  // The captain: "click a star next to the title or unclick it if it's already
-  // starred". Approved plan for those stars: their own row, written only while
-  // some are starred, so an older build's stricter look never meets them; a look
-  // without them, as an older view saves, keeps them.
-  it("keeps the starred fork features in a row of their own until the last is unstarred", () => {
+  // Kun's design pass, row 47, which the captain chose, drops the side
+  // switches; an older fork view still sends `leftSide` and `rightSide` with
+  // every look (docs/saved-data-compatibility.md, "Side switches"). Its save
+  // passes, keeps neither, and the row an older build wrote is not read back.
+  it("saves an older fork view's look with its side switches and keeps neither", () => {
     const db = openInMemoryDatabase();
     const settings = new SettingsStore(db);
     const row = (key: string) =>
       db.prepare("SELECT value FROM settings WHERE key = ?").get(key) as
         | { value: string }
         | undefined;
-    settings.setAppearance({ theme: "dark", starredForkFeatures: ["Project suns"] });
-    expect(row("appearance")?.value).not.toContain("starredForkFeatures");
-    settings.setAppearance({ theme: "light", washStrength: 30 });
-    expect(new SettingsStore(db).getAppearance().starredForkFeatures).toEqual(["Project suns"]);
-    settings.setAppearance({ theme: "light", starredForkFeatures: [] });
-    expect(row("fork-feature-stars")).toBeUndefined();
-    expect(new SettingsStore(db).getAppearance().starredForkFeatures).toBeUndefined();
+    const sent = { theme: "dark", leftSide: false, rightSide: false } as const;
+    expect(appearanceSchema.safeParse(sent).success).toBe(true);
+    settings.setAppearance(sent);
+    expect(row("left-side")).toBeUndefined();
+    expect(row("right-side")).toBeUndefined();
+    expect(row("appearance")?.value).not.toMatch(/leftSide|rightSide/);
+    db.prepare("INSERT INTO settings (key, value) VALUES ('left-side', 'false')").run();
+    const read = new SettingsStore(db).getAppearance();
+    expect(read.theme).toBe("dark");
+    expect(read).not.toHaveProperty("leftSide");
+    expect(read).not.toHaveProperty("rightSide");
+  });
+
+  // INF-589's design pass, row 42, which the captain chose: stars are saved
+  // once in the first mate's panel store, out of the look, and "saved data
+  // moves once". The row an earlier build kept is handed over a single time.
+  it("hands over the fork feature stars an earlier build kept beside the look once, and the look carries none", () => {
+    const db = openInMemoryDatabase();
+    db.prepare("INSERT INTO settings (key, value) VALUES (?, ?)").run(
+      "fork-feature-stars",
+      JSON.stringify(["Project suns"]),
+    );
+    const settings = new SettingsStore(db);
+    expect(settings.getAppearance()).not.toHaveProperty("starredForkFeatures");
+
+    expect(settings.takeForkFeatureStars()).toEqual(["Project suns"]);
+    expect(new SettingsStore(db).takeForkFeatureStars()).toEqual([]);
   });
 
   // The captain's ask: "gimme a panel to tweak infinitary's home animations.
@@ -329,32 +313,30 @@ describe("SettingsStore preferences", () => {
     expect(new SettingsStore(db).getAppearance().crewSpotlight).toBeUndefined();
   });
 
-  // Settings → Panels, "Tasks": arrows start on the right and queued rows on one
-  // line, on an older install too; another choice is kept in its own row, which
-  // an older build's stricter look never meets; a later write of the look keeps it.
-  it("keeps the Tasks arrows and queued rows only for another choice, each in its own row", () => {
+  // Kun's design pass, row 48, which the captain chose, moves the Tasks arrows
+  // and queued rows into the Tasks panel's own store; an older fork view still
+  // sends `dependencyArrows` and `queuedRows` with every look
+  // (docs/saved-data-compatibility.md, "Tasks arrows and queued rows"). Its
+  // save passes, keeps neither, and the rows an older build wrote are not read back.
+  it("saves an older fork view's look with its Tasks choices and keeps neither", () => {
     const db = openInMemoryDatabase();
     const settings = new SettingsStore(db);
-    const readRow = (key: string) =>
+    const row = (key: string) =>
       db.prepare("SELECT value FROM settings WHERE key = ?").get(key) as
         | { value: string }
         | undefined;
-    expect(settings.getAppearance().dependencyArrows).toBeUndefined();
-    expect(settings.getAppearance().queuedRows).toBeUndefined();
-    for (const side of ["off", "left"] as const) {
-      settings.setAppearance({ theme: "dark", dependencyArrows: side, queuedRows: "two" });
-      expect(readRow("appearance")?.value).not.toMatch(/dependencyArrows|queuedRows/);
-      settings.setAppearance({ theme: "light", washStrength: 30 });
-      expect(new SettingsStore(db).getAppearance()).toMatchObject({
-        dependencyArrows: side,
-        queuedRows: "two",
-      });
-    }
-    settings.setAppearance({ theme: "light", dependencyArrows: "right", queuedRows: "one" });
-    expect(readRow("dependency-arrows")).toBeUndefined();
-    expect(readRow("queued-rows")).toBeUndefined();
-    expect(new SettingsStore(db).getAppearance().dependencyArrows).toBeUndefined();
-    expect(new SettingsStore(db).getAppearance().queuedRows).toBeUndefined();
+    const sent = { theme: "dark", dependencyArrows: "left", queuedRows: "two" } as const;
+    expect(appearanceSchema.safeParse(sent).success).toBe(true);
+    settings.setAppearance(sent);
+    expect(row("dependency-arrows")).toBeUndefined();
+    expect(row("queued-rows")).toBeUndefined();
+    expect(row("appearance")?.value).not.toMatch(/dependencyArrows|queuedRows/);
+    db.prepare("INSERT INTO settings (key, value) VALUES ('dependency-arrows', '\"off\"')").run();
+    db.prepare("INSERT INTO settings (key, value) VALUES ('queued-rows', '\"two\"')").run();
+    const read = new SettingsStore(db).getAppearance();
+    expect(read.theme).toBe("dark");
+    expect(read).not.toHaveProperty("dependencyArrows");
+    expect(read).not.toHaveProperty("queuedRows");
   });
 
   // The captain's ask, "Let me adjust the spacing between panels": a spacing

@@ -634,6 +634,8 @@ export function createApi(ipc: BridgeIpc, files: BridgeFiles): FirstmateApi {
         readableRequest("inf:settings:dictation:set", () =>
           invoke("inf:settings:dictation:set", setting),
         ),
+      forkFeatures: () => invoke("inf:fork:features"),
+      setForkStar: (name, starred) => invoke("inf:fork:star", name, starred),
       getRunbooks: () => invoke("inf:settings:runbooks:get"),
       runbookAbout: (id) => invoke("inf:settings:runbooks:about", id),
       runbookFiles: (id) =>

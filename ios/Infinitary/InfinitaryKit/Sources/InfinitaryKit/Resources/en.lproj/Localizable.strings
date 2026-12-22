@@ -1382,8 +1382,6 @@
 "commandFocusMainMessage" = "Go to the main message";
 "commandHomeUpdate" = "Update the first mate's computer";
 "commandHomeUpdateWords" = "update, computer, remote, restart, version";
-"commandLeftSideToggle" = "Show or hide the left side";
-"commandLeftSideToggleWords" = "left, side, column, tab, sidebar, panel, panels, rail";
 "commandMessageDeleteToLineEnd" = "Delete to the end of the line";
 "commandMessageDeleteToLineStart" = "Delete back to the start of the line";
 "commandMessageDeleteWordBefore" = "Delete the word before the cursor";
@@ -1476,8 +1474,6 @@
 "commandRegionsRightWords" = "pane, panel, right";
 "commandRegionsUp" = "Go to the part of the window above";
 "commandRegionsUpWords" = "pane, panel, up";
-"commandRightSideToggle" = "Show or hide the right side";
-"commandRightSideToggleWords" = "right, side, column, tab, sidebar, panel, panels, rail";
 "commandRunbooksOpenFolder" = "Open your runbooks folder";
 "commandRunbooksOpenFolderWords" = "directory, guidance, customize";
 "commandSecretsMove" = "Move secrets from another tool";
@@ -3029,6 +3025,9 @@
 "noticeReadyToMerge" = "Ready to merge";
 "noticeReply" = "Reply";
 "nowPanelAllTags" = "All tags";
+"nowPanelArrowsLeft" = "Arrows on the left";
+"nowPanelArrowsOff" = "No arrows";
+"nowPanelArrowsRight" = "Arrows on the right";
 "nowPanelBoardAllProjects" = "All projects";
 "nowPanelBoardAnotherTask" = "another task";
 "nowPanelBoardAskQueue" = "Start automatically? %1$@ can begin at once and spends your plan's allowance.";
@@ -3172,6 +3171,7 @@
 "nowPanelTagsChooseProject" = "Choose a project to see its tags";
 "nowPanelTagsNoProject" = "No project has tags yet";
 "nowPanelTagsNoneYet" = "%1$@ has no tags yet";
+"nowPanelWaitReasons" = "Show wait reasons";
 "panelAllow" = "Allow";
 "panelAsksMore" = "A newer version from %1$@ asks to read or do more. This panel keeps showing the version you added until you allow the new one.";
 "panelBackgroundExited" = "This panel's background work stopped.";
@@ -3204,7 +3204,6 @@
 "panelChangeCustomConnectionFile" = "The connection file";
 "panelChangeDecisionModel" = "The decision model";
 "panelChangeDecisionUseOff" = "Turn off one use of the decision model";
-"panelChangeDependencyArrows" = "Where the Tasks arrows go";
 "panelChangeDeviceFixWork" = "Fix a computer that runs work";
 "panelChangeDeviceKeep" = "Keep a computer on the list";
 "panelChangeDeviceRename" = "Rename a device";
@@ -3220,7 +3219,6 @@
 "panelChangeIntegrationSettings" = "An integration's settings";
 "panelChangeKeptJobCheck" = "Check a kept job";
 "panelChangeLanguage" = "Language";
-"panelChangeLeftSide" = "Show the left side of the window";
 "panelChangeModelPins" = "Which model each kind of task uses";
 "panelChangeModelsCheck" = "Check for new models";
 "panelChangeNoDelete" = "A panel never deletes anything of yours. Nothing was changed.";
@@ -3242,10 +3240,8 @@
 "panelChangeProjectRunsOn" = "Which computer runs a project's tasks";
 "panelChangeProjectSettings" = "A project's settings";
 "panelChangeProjectsFolder" = "The projects folder";
-"panelChangeQueuedRows" = "How many lines a queued task takes";
 "panelChangeRefreshUsage" = "Refresh usage";
 "panelChangeReleasePage" = "Open a version's release page";
-"panelChangeRightSide" = "Show the right side of the window";
 "panelChangeRunbook" = "Which runbooks are on";
 "panelChangeRunbookCopy" = "Make your own copy of a runbook";
 "panelChangeShowInDock" = "Show in the Dock";
@@ -6335,11 +6331,6 @@
 "settingsPanelsAppOnlyHides" = "The app's own panels can only be hidden";
 "settingsPanelsBottom" = "Bottom";
 "settingsPanelsCollapsed" = "Collapsed";
-"settingsPanelsDependencyArrows" = "Dependency arrows";
-"settingsPanelsDependencyArrowsDescription" = "Lines from a waiting task to the task that blocks it, at the right or left of the rows.";
-"settingsPanelsDependencyArrowsLeft" = "Left";
-"settingsPanelsDependencyArrowsOff" = "Off";
-"settingsPanelsDependencyArrowsRight" = "Right";
 "settingsPanelsHeading" = "Panels";
 "settingsPanelsHidden" = "Hidden";
 "settingsPanelsIntro" = "Where each panel sits on your rails, in order.";
@@ -6351,8 +6342,6 @@
 "settingsPanelsKeysShowOrHide" = "show or hide ·";
 "settingsPanelsLeftBottom" = "Left rail, bottom";
 "settingsPanelsLeftRail" = "Left rail";
-"settingsPanelsLeftSide" = "Left side";
-"settingsPanelsLeftSideDescription" = "Its panels. Off hides them; cards and the message box keep their width.";
 "settingsPanelsLeftTop" = "Left rail, top";
 "settingsPanelsMore" = "In the More row";
 "settingsPanelsNone" = "No panels";
@@ -6373,15 +6362,11 @@
 "settingsPanelsResetConfirm" = "Confirm reset";
 "settingsPanelsRightBottom" = "Right rail, bottom";
 "settingsPanelsRightRail" = "Right rail";
-"settingsPanelsRightSide" = "Right side";
-"settingsPanelsRightSideDescription" = "Its panels. Off hides them; cards and the message box keep their width.";
 "settingsPanelsRightTop" = "Right rail, top";
 "settingsPanelsRunbookOnly" = "Comes with a runbook: turn the runbook off to remove it";
 "settingsPanelsRunbooks" = "Runbooks";
 "settingsPanelsShow" = "Show %1$@";
 "settingsPanelsShown" = "Shown";
-"settingsPanelsSideOff" = "Side off";
-"settingsPanelsSides" = "Sides";
 "settingsPanelsTasks" = "Tasks";
 "settingsPanelsTop" = "Top";
 "settingsPanelsWaitsForKnowledge" = "Shows once there is knowledge";
