@@ -111,18 +111,8 @@
       ]
     },
     {
-      "reason": "The fork’s Knowledge, Programs and Features rows in the phone's Settings, with the Knowledge card on Home they open, exist on the iPhone and iPad only (FORK.md); the Android app has none of them yet.",
-      "phrases": [
-        "panelSettingsFork",
-        "panelSettingsKnowledge",
-        "panelSettingsPrograms",
-        "phoneSettingsFeaturesSummary",
-        "phoneSettingsKnowledgeSummary",
-        "settingsForkBadge",
-        "settingsForkStar",
-        "settingsForkStarred",
-        "settingsForkUnstar"
-      ]
+      "reason": "The fork's Programs row in the phone's Settings exists on the iPhone and iPad only (FORK.md); Android gains Programs through its Programs panel instead.",
+      "phrases": ["panelSettingsPrograms"]
     },
     {
       "reason": "iPhone and iPad list Share and From the link among the View menu's key commands, which a hardware keyboard's Command hold shows; Android reaches the same card bar buttons by Tab and keeps no command list row for them.",

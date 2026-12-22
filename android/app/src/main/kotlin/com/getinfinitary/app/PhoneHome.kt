@@ -32,6 +32,7 @@ import com.getinfinitary.kit.secretsHome
 import com.getinfinitary.kit.PinnedDialer
 import com.getinfinitary.kit.PhoneRequest
 import com.getinfinitary.kit.PhonePrivateNetwork
+import com.getinfinitary.kit.PhoneKnowledgePlace
 import com.getinfinitary.kit.PhoneSettings
 import com.getinfinitary.kit.PhoneTailscaleBackend
 import com.getinfinitary.kit.PhoneTailscaleController
@@ -158,6 +159,11 @@ class PhoneHome(
     private val onScreen = PhoneOnScreen { (_screen.value as? Screen.Joined)?.session }
     private var google: Pair<PhoneSession, PhoneGoogle>? = null
     private val settings = mutableMapOf<PhoneSession, PhoneSettings>()
+    /**
+     * Where each computer's Settings → Knowledge page is: kept here, beside its session, so a rotation or theme change
+     * that makes the window again finds the browser where it was (docs/android.md, "Knowledge in Settings").
+     */
+    private val knowledge = mutableMapOf<PhoneSession, PhoneKnowledgePlace>()
 
     /**
      * Google's row under Settings, Integrations, kept with the session rather than a window, so a waiting sign-in, its
@@ -176,6 +182,8 @@ class PhoneHome(
      * Settings and a window made again, and show out of reach (docs/android.md, "Settings pages in the computer's
      * words"); the sample answers none of them.
      */
+    fun knowledgePlace(session: PhoneSession): PhoneKnowledgePlace = knowledge.getOrPut(session) { PhoneKnowledgePlace() }
+
     fun settings(session: PhoneSession): PhoneSettings? =
         if (session.isSample) null else settings.getOrPut(session) { PhoneSettings(session.settingsHome, SettingsScript.shared(context)) }
 
@@ -339,7 +347,7 @@ class PhoneHome(
     private fun removed(session: PhoneSession) {
         val mac = session.mac.value
         session.stop()
-        sessions.remove(mac.pin)?.let { secrets.remove(it); settings.remove(it) }
+        sessions.remove(mac.pin)?.let { secrets.remove(it); settings.remove(it); knowledge.remove(it) }
         if (google?.first === session) closeGoogle()
         val next = _kept.value.forget(mac.pin)
         runCatching { store.write(next) }
@@ -544,7 +552,7 @@ class PhoneHome(
                 withContext(Dispatchers.IO) { store.write(next) }
                 _kept.value = next
                 // A computer joined again starts a new session on its new record.
-                sessions.remove(mac.pin)?.let { it.stop(); secrets.remove(it); settings.remove(it) }
+                sessions.remove(mac.pin)?.let { it.stop(); secrets.remove(it); settings.remove(it); knowledge.remove(it) }
                 // The first character a person sees after joining greets them, as on the iPhone.
                 CharacterReactions.greetOnNextSight()
                 open(mac)
@@ -587,7 +595,7 @@ class PhoneHome(
         val next = _kept.value.forget(pin)
         runCatching { store.write(next) }
         _kept.value = next
-        sessions.remove(pin)?.let { it.stop(); secrets.remove(it); settings.remove(it) }
+        sessions.remove(pin)?.let { it.stop(); secrets.remove(it); settings.remove(it); knowledge.remove(it) }
         if (google?.first?.mac?.value?.pin == pin) closeGoogle()
         val shown = (_screen.value as? Screen.Joined)?.session
         if (shown == null || shown.isSample || shown.mac.value.pin == pin) {

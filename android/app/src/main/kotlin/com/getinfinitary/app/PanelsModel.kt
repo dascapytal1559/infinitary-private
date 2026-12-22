@@ -11,6 +11,7 @@ import com.getinfinitary.kit.PhoneCard
 import com.getinfinitary.kit.PhoneCardFileOpening
 import com.getinfinitary.kit.PhoneError
 import com.getinfinitary.kit.PhoneJson
+import com.getinfinitary.kit.PhoneKnowledgePlace
 import com.getinfinitary.kit.PhoneMessages
 import com.getinfinitary.kit.PhonePanel
 import com.getinfinitary.kit.PhonePanelCardEntry
@@ -65,9 +66,15 @@ sealed class PanelStatusPress {
  * a rail would draw. A panel whose own code decides whether it shows (`rail.show`) runs out of sight and counts only once
  * it says it shows, so the tab never opens on an empty column. The model also holds the panels' cards on Home
  * (`PhonePanelCards`), presses their header buttons, and turns a panel's pointing into the phone's own ways of opening a
- * task, a card or Settings, or starting a message.
+ * task, a card or Settings, or starting a message. Settings' Knowledge page draws the Knowledge panel's browser card
+ * through it too.
  */
-class PanelsModel(private val session: PhoneSession, context: Context) {
+class PanelsModel(
+    private val session: PhoneSession,
+    context: Context,
+    /** Where Settings' Knowledge page is, kept with the session so Settings opened again, or a window made again, finds it there. */
+    val knowledgePlace: PhoneKnowledgePlace,
+) {
     /** Every read, ask and page load of the panels; one that fails leaves the others, and [release] stops them all. */
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private val caches = context.cacheDir
@@ -160,7 +167,7 @@ class PanelsModel(private val session: PhoneSession, context: Context) {
     fun release() {
         session.onPanelPush = null; session.onPanelResync = null; session.onPanelGrant = null
         for (page in all()) page.release()
-        pages.clear(); cardPages.clear()
+        pages.clear(); cardPages.clear(); knowledgePage = null
         scope.cancel()
     }
 
@@ -203,8 +210,8 @@ class PanelsModel(private val session: PhoneSession, context: Context) {
         }
     }
 
-    /** Every page the phone runs: each panel's, and the page of the card Home shows, which hear the same pushes. */
-    private fun all(): List<PanelPage> = pages.values.toList() + cardPages.values.toList()
+    /** Every page the phone runs: each panel's, the page of the card Home shows and Knowledge's, which hear the same pushes. */
+    private fun all(): List<PanelPage> = pages.values.toList() + cardPages.values.toList() + listOfNotNull(knowledgePage)
 
     private fun apply(next: List<PhonePanel>, nextApp: List<PhonePanel>, layout: PhonePanelLayout) {
         personal = next; app = nextApp; this.layout = layout
@@ -221,6 +228,50 @@ class PanelsModel(private val session: PhoneSession, context: Context) {
         cards.keepOnly(everyPanel.filter { it.frameVersion != null }.map { it.id }.toSet())
         syncCardPages()
         tellStates()
+        val knowledge = knowledge
+        if (knowledge != null) knowledgePage?.update(knowledge) else closeKnowledge()
+    }
+
+    // Knowledge in Settings
+
+    /** The computer's Knowledge panel, while it serves the panel's browser card view (docs/knowledge.md, "The browser"). */
+    val knowledge: PhonePanel?
+        get() = if (!PanelPage.supported) null
+        else app.firstOrNull { it.id == "knowledge" && it.frameVersion != null && PhoneKnowledgePlace.VIEW in it.cardViews }
+
+    /** The page Settings' Knowledge page draws while it shows (docs/android.md, "Knowledge in Settings"). */
+    var knowledgePage by mutableStateOf<PanelPage?>(null)
+        private set
+
+    /**
+     * The Knowledge page's browser at `entry`, made the first time the page shows: the place it keeps is saved, and an
+     * Escape the browser did not use reaches `escaped`.
+     */
+    fun knowledgePage(entry: PhonePanelCardEntry, escaped: () -> Unit): PanelPage? {
+        val panel = knowledge ?: return null
+        knowledgePage?.let { page ->
+            page.onEscape = escaped
+            page.revise(entry)
+            return page
+        }
+        val page = makePage(panel, entry)
+        page.onCards = { payload ->
+            if (payload["op"].text != "keep") throw PhoneError.Refused(PhoneMessages.`phonePanelWebCannotDo`())
+            val kept = payload["kept"] ?: JsonNull
+            knowledgePlace.keep(kept)
+            knowledgePage?.let { open -> open.card?.let { open.revise(it.copy(kept = kept)) } }
+            JsonNull
+        }
+        page.onEscape = escaped
+        page.setState(collapsed = false, shown = true)
+        knowledgePage = page
+        return page
+    }
+
+    /** The Knowledge page left the screen: its page closes, and the next showing is born again from its kept place. */
+    fun closeKnowledge() {
+        knowledgePage?.release()
+        knowledgePage = null
     }
 
     private fun makePage(panel: PhonePanel, card: PhonePanelCardEntry?): PanelPage {

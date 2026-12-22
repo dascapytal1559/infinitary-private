@@ -284,3 +284,34 @@ data class PhoneRunbooksPage(
     @Serializable data class Apply(val commit: String, val label: String)
     @Serializable data class Group(val id: String, val label: String, val empty: String? = null, val books: List<Book>)
 }
+
+/**
+ * Settings → Features (FORK.md): what the computer's build has that upstream does not, by area as the computer ordered
+ * them, the superseded area last and `quiet`. `noMatch` comes only when Find holds none of them.
+ */
+@Serializable
+data class PhoneFeaturesPage(val find: String, val listed: List<Group>, val noMatch: String? = null) {
+    /** `id` is the feature's id, or its name from a computer that sends no id; `starred` once the computer stars it. */
+    @Serializable data class Row(val id: String, val name: String, val starred: Boolean = false)
+    @Serializable data class Group(val id: String, val label: String, val count: String, val rows: List<Row>, val quiet: Boolean = false)
+}
+
+/** One feature on its own page: its area, what it does and why the fork has it, in FORK.md's own words. */
+@Serializable
+data class PhoneFeaturePage(
+    val id: String,
+    /** The id a message names it by; null from a computer that sends no id. */
+    val item: String? = null,
+    val title: String,
+    val state: String,
+    val words: String,
+    val why: Why? = null,
+    val ask: Ask,
+    /** Whether the computer stars it; null from a computer that sends no stars, which offers no star to press. */
+    val starred: Boolean? = null,
+) {
+    @Serializable data class Why(val title: String, val words: String)
+    @Serializable data class Ask(val label: String, val draft: String)
+    /** The script's answer, which names no feature once the computer's list no longer has it. */
+    @Serializable internal data class Answer(val feature: PhoneFeaturePage? = null)
+}
