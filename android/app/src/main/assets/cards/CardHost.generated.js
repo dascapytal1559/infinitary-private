@@ -143152,6 +143152,107 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Set on ${place} only. ${computer} keeps its own.`;
   }
+  function settingsAppearancePanelSpacing() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تباعد اللوحات`;
+      case "de":
+        return `Panel-Abstand`;
+      case "es":
+        return `Espaciado entre paneles`;
+      case "fr":
+        return `Espacement des panneaux`;
+      case "ja":
+        return `パネルの間隔`;
+      case "ko":
+        return `패널 간격`;
+      case "pl":
+        return `Odstęp między panelami`;
+      case "pt-BR":
+        return `Espaçamento dos painéis`;
+      case "ru":
+        return `Расстояние между панелями`;
+      case "vi":
+        return `Khoảng cách giữa các bảng`;
+      case "zh-Hans":
+        return `面板间距`;
+      case "zh-Hant":
+        return `面板間距`;
+      case "en-XA":
+        return `[Þáñéļ šþáçîñĝ ~~~~~]`;
+      case "ar-XB":
+        return `‮Panel spacing‬`;
+    }
+    return `Panel spacing`;
+  }
+  function settingsAppearancePanelSpacingDescription(input2) {
+    const pixels = input2.pixels;
+    switch (currentLanguage()) {
+      case "ar":
+        return `المسافة بين اللوحات على كل جانب من النافذة. القيمة الافتراضية ${pixels} بكسل.`;
+      case "de":
+        return `Der Abstand zwischen den Panels auf jeder Seite des Fensters. ${pixels} px ist der Standard.`;
+      case "es":
+        return `El espacio entre los paneles a cada lado de la ventana. ${pixels} px es el valor predeterminado.`;
+      case "fr":
+        return `L’espace entre les panneaux de chaque côté de la fenêtre. ${pixels} px est la valeur par défaut.`;
+      case "ja":
+        return `ウインドウの両側にあるパネル同士の間隔を設定します。標準は${pixels} pxです。`;
+      case "ko":
+        return `창 양쪽에 있는 패널 사이의 간격이에요. 기본값은 ${pixels}px이에요.`;
+      case "pl":
+        return `Odstęp między panelami po każdej stronie okna. Domyślnie ${pixels} px.`;
+      case "pt-BR":
+        return `O espaço entre os painéis de cada lado da janela. ${pixels} px é o padrão.`;
+      case "ru":
+        return `Расстояние между панелями по обеим сторонам окна. По умолчанию — ${pixels} px.`;
+      case "vi":
+        return `Khoảng cách giữa các bảng ở mỗi bên cửa sổ. Mặc định là ${pixels} px.`;
+      case "zh-Hans":
+        return `窗口两侧面板之间的间距。默认为 ${pixels} px。`;
+      case "zh-Hant":
+        return `視窗兩側面板之間的間距。預設為 ${pixels} px。`;
+      case "en-XA":
+        return `[Ţĥé šþáçé ƀéţŵééñ þáñéļš öñ éáçĥ šîðé öƒ ţĥé ŵîñðöŵ. ${pixels} þẋ îš ţĥé ðéƒáûļţ. ~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The space between panels on each side of the window. ‬${pixels}‮ px is the default.‬`;
+    }
+    return `The space between panels on each side of the window. ${pixels} px is the default.`;
+  }
+  function settingsAppearancePanelSpacingValue(input2) {
+    const pixels = input2.pixels;
+    switch (currentLanguage()) {
+      case "ar":
+        return `${pixels} بكسل`;
+      case "de":
+        return `${pixels} px`;
+      case "es":
+        return `${pixels} px`;
+      case "fr":
+        return `${pixels} px`;
+      case "ja":
+        return `${pixels} px`;
+      case "ko":
+        return `${pixels}px`;
+      case "pl":
+        return `${pixels} px`;
+      case "pt-BR":
+        return `${pixels} px`;
+      case "ru":
+        return `${pixels} px`;
+      case "vi":
+        return `${pixels} px`;
+      case "zh-Hans":
+        return `${pixels} px`;
+      case "zh-Hant":
+        return `${pixels} px`;
+      case "en-XA":
+        return `[${pixels} þẋ ~]`;
+      case "ar-XB":
+        return `${pixels}‮ px‬`;
+    }
+    return `${pixels} px`;
+  }
   function settingsAppearanceProjectLabels() {
     switch (currentLanguage()) {
       case "ar":
@@ -197353,6 +197454,39 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮notifications, alerts, banners‬`;
     }
     return `notifications, alerts, banners`;
+  }
+  function settingsPlaceWordsPanelSpacing() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `فجوة، هامش، حشوة، كثافة، مضغوط، اللوحات الجانبية`;
+      case "de":
+        return `Lücke, Rand, Abstand, Dichte, kompakt, Seitenpanels`;
+      case "es":
+        return `hueco, margen, relleno, densidad, compacto, paneles laterales`;
+      case "fr":
+        return `écart, marge, densité, compact, panneaux latéraux`;
+      case "ja":
+        return `すき間, 余白, 間隔, 密度, コンパクト, サイドパネル`;
+      case "ko":
+        return `간격, 여백, 밀도, 촘촘하게, 사이드 패널`;
+      case "pl":
+        return `odstęp, margines, gęstość, kompaktowy, panele boczne`;
+      case "pt-BR":
+        return `espaço, margem, densidade, compacto, painéis laterais`;
+      case "ru":
+        return `промежуток, отступ, плотность, компактно, боковые панели`;
+      case "vi":
+        return `khoảng trống, lề, mật độ, gọn, bảng bên`;
+      case "zh-Hans":
+        return `间隙, 边距, 密度, 紧凑, 侧边面板`;
+      case "zh-Hant":
+        return `間隙, 邊距, 密度, 緊湊, 側邊面板`;
+      case "en-XA":
+        return `[ĝáþ, ɱáŕĝîñ, þáððîñĝ, ðéñšîţý, çöɱþáçţ, šîðé þáñéļš ~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮gap, margin, padding, density, compact, side panels‬`;
+    }
+    return `gap, margin, padding, density, compact, side panels`;
   }
   function settingsPlaceWordsProjectLabels() {
     switch (currentLanguage()) {
@@ -279707,6 +279841,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsAppearanceKeepMaximized,
     settingsAppearanceKeepMaximizedDescription,
     settingsAppearanceOwnLook,
+    settingsAppearancePanelSpacing,
+    settingsAppearancePanelSpacingDescription,
+    settingsAppearancePanelSpacingValue,
     settingsAppearanceProjectLabels,
     settingsAppearanceProjectLabelsDescription,
     settingsAppearanceProjectLabelsIcons,
@@ -281238,6 +281375,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsPlaceWordsInbox,
     settingsPlaceWordsKeyboardPreset,
     settingsPlaceWordsNotifications,
+    settingsPlaceWordsPanelSpacing,
     settingsPlaceWordsProjectLabels,
     settingsPlaceWordsPurge,
     settingsPlaceWordsReset,
@@ -287149,6 +287287,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsAppearanceKeepMaximized": [],
     "settingsAppearanceKeepMaximizedDescription": [],
     "settingsAppearanceOwnLook": ["computer", "place"],
+    "settingsAppearancePanelSpacing": [],
+    "settingsAppearancePanelSpacingDescription": ["pixels"],
+    "settingsAppearancePanelSpacingValue": ["pixels"],
     "settingsAppearanceProjectLabels": [],
     "settingsAppearanceProjectLabelsDescription": [],
     "settingsAppearanceProjectLabelsIcons": [],
@@ -288680,6 +288821,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsPlaceWordsInbox": [],
     "settingsPlaceWordsKeyboardPreset": [],
     "settingsPlaceWordsNotifications": [],
+    "settingsPlaceWordsPanelSpacing": [],
     "settingsPlaceWordsProjectLabels": [],
     "settingsPlaceWordsPurge": [],
     "settingsPlaceWordsReset": [],
@@ -300401,6 +300543,7 @@ ${FRAME_KEYBOARD_SCRIPT}
     "crew-motion": true,
     "side-by-side-views": true,
     "settings-place": true,
+    "panel-spacing": true,
     "left-side": true,
     "right-side": true,
     "dependency-arrows": true,

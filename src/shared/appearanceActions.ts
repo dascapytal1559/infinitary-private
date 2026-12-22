@@ -162,6 +162,7 @@ export const appearanceLines = {
     readValue: panelSpacingValue,
     // i18n-exempt: a catalog action's Activity line without doneSaid stays English (docs/i18n.md, "Saved facts")
     done: (v) => `panel spacing ${v.spacing} px`,
+    // i18n-exempt: a catalog action's Activity line without doneSaid stays English (docs/i18n.md, "Saved facts")
     settled: (from, to) => `panel spacing ${from.spacing} px → ${to.spacing} px`,
   },
   "left-side": {
