@@ -40,7 +40,7 @@ import {
   projectGroupsViewSchema,
 } from "../projectGroups";
 import { projectPanelViewSchema } from "../projectPanels";
-import { runbookViewSchema } from "../runbooks";
+import { runbookAboutSchema, runbookViewSchema } from "../runbooks";
 import {
   phoneDiagnosticSchema,
   sharingAskAnswerSchema,
@@ -454,6 +454,14 @@ export const settingsChannels = {
     reach: "views",
     request: z.tuple([]),
     response: z.array(runbookViewSchema),
+  },
+  /** What Settings' open runbook shows beyond its row (docs/runbooks.md, "In Settings"). */
+  "inf:settings:runbooks:about": {
+    effect: "read",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([z.string().min(1)]),
+    response: runbookAboutSchema,
   },
   "inf:runbooks:files": {
     effect: "read",

@@ -307016,6 +307016,15 @@ ${FRAME_KEYBOARD_SCRIPT}
      */
     project: projectRunbookViewSchema().optional()
   });
+  strictObject({
+    firstmate: boolean(),
+    crew: boolean(),
+    /** The first mate's moment, the description where its manifest names none; absent with no first-mate guide. */
+    when: string().optional(),
+    skills: array(string()),
+    /** The first-mate guide, or with none the first crew section written in Markdown. */
+    guide: string().optional()
+  });
   record(string(), boolean());
   strictObject({
     name: string().regex(/^[a-zA-Z0-9_-]+$/),
