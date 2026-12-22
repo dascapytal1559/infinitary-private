@@ -179,7 +179,7 @@ test("runs the fork's track to the right edge when running is local main", () =>
 
 // The captain's ask: "new context is added above the branching graph, which causes a lot of
 // shifting of positions that are unnecessary", so what a save adds goes below the graph.
-test("keeps the graph in place while a save adds its line, Restart later and the work it waits for", () => {
+test("keeps the graph in place while a save adds its line, Cancel restart and the work it waits for", () => {
   const graphTop = (host: HTMLElement) =>
     rect(host.querySelector("[data-fork-track] svg") as Element).top - rect(host).top;
   const built = { ...FORK, built: FORK.main, unbuilt: 0 };

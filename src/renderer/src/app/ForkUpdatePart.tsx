@@ -24,7 +24,7 @@ import type { UpdateStepPresses } from "./updateStep";
  * top-right notice and the Version row alike: one top row (when main was last
  * read with a small Check for updates beside it) over a branching graph.
  * What shows only while a build, save, restart or failure is under way - its
- * line and progress, Restart later and the work a save waits for - sits below
+ * line and progress, Cancel restart and the work a save waits for - sits below
  * the graph, so the graph keeps its place as they come and go. Upstream's dotted
  * line runs along the top; the fork's solid track leaves it at the commit the
  * two last shared and runs to the right edge through the running build, the
