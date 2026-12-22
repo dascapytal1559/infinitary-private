@@ -99,7 +99,10 @@ struct PhoneTaskListTests {
         let list = PhoneTaskList(board: reading.board, cards: [])
         let working = try #require(list.parts.first { $0.section == .group(.working) })
         let starts = working.rows.compactMap { row in working.restStart(of: row).map { (row.task.key, $0) } }
-        #expect(starts.map(\.0) == ["INF-2950", "INF-2951"])
+        // The first row of each rest as the Mac recorded it, which the order test above owns.
+        let recorded = try #require(reading.sections.first { $0.section == "working" }).rows
+        let firsts = recorded.indices.filter { recorded[$0].rest != nil && ($0 == 0 || recorded[$0 - 1].rest != recorded[$0].rest) }
+        #expect(starts.map(\.0) == firsts.map { recorded[$0].key })
         #expect(starts.map(\.1) == [.others, .you])
     }
 }

@@ -1,0 +1,17 @@
+{
+  "entries": [
+    {
+      "id": "fork-show-all-icon",
+      "kind": "improvement",
+      "title": "Show all on Waiting on you",
+      "body": "Show all at the end of the Tasks panel's Waiting on you heading is now a stacked-layers icon button; it keeps its name and what it says on rest.",
+      "area": "fork",
+      "noPicture": "A fork build's note shows no pictures.",
+      "noDocsSite": "This fork publishes no help site.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

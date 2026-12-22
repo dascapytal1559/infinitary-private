@@ -78,7 +78,10 @@ class PhoneTaskListTest {
         val list = PhoneTaskList(reading.board, emptyList())
         val working = list.parts.first { it.section == PhoneTaskList.Section.group(PhoneTaskGroup.working) }
         val starts = working.rows.mapNotNull { row -> working.restStart(row)?.let { row.task.key to it } }
-        assertEquals(listOf("INF-2950", "INF-2951"), starts.map { it.first })
+        // The first row of each rest as the Mac recorded it, which the order test above owns.
+        val recorded = reading.sections.first { it["section"].text == "working" }["rows"].list
+        val firsts = recorded.indices.filter { recorded[it]["rest"].text != null && (it == 0 || recorded[it - 1]["rest"].text != recorded[it]["rest"].text) }
+        assertEquals(firsts.map { recorded[it]["key"].text }, starts.map { it.first })
         assertEquals(listOf(PhoneTaskList.Rest.others, PhoneTaskList.Rest.you), starts.map { it.second })
     }
 }

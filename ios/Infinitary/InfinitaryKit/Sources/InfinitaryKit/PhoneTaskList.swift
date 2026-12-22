@@ -1,7 +1,7 @@
 import Foundation
 
 /// INF-2928 piece 1, the captain's direction A: the phone's Tasks list is the Mac's Tasks panel (src/panels/now/rows.ts),
-/// read from one board in one pass. Pinned tasks list first, each with its parts under it (INF-3127, INF-3512). Only groups with rows show, each in the Mac's order: priority, then oldest first, Backlog's tasks that could not start first (INF-8181), and
+/// read from one board in one pass. Pinned tasks list first, each with its parts under it (INF-3127, INF-3512). Only groups with rows show, each in the Mac's order: priority, then oldest first, Backlog's tasks that could not start first (INF-8181), the top rows of Waiting on you, Working and Backlog newest filed first (INF-665), and
 /// Done newest closed first, with a part under its parent in the same group. A search keeps the groups, narrows them by
 /// title or key as the Mac's does, and adds the computer's older matches as Earlier. A pressed tag chip narrows every
 /// group the same way (the Mac's `tagChipsOf` and `carriesTag`, docs/task-tags.md). The phone's project focus
@@ -249,6 +249,17 @@ public struct PhoneTaskList: Sendable {
                     if let parent = tasks[at].parentId, groupOf[parent] == group { children[parent, default: []].append(at) }
                     else { roots.append(at) }
                 }
+                // INF-665: the Mac's `NEWEST_FIRST`, its parts keeping the order above under their parent. Swift's sort is
+                // not stable, so the board's position breaks a tie as the Mac's stable sort keeps it.
+                if Self.newestFirst.contains(group) {
+                    roots.sort { a, b in
+                        let x = tasks[a], y = tasks[b]
+                        if group == .backlog, (x.startNotice != nil) != (y.startNotice != nil) { return x.startNotice != nil }
+                        let (p, q) = (x.priority ?? 0, y.priority ?? 0)
+                        if p != q { return p < q }
+                        return x.createdAt != y.createdAt ? x.createdAt > y.createdAt : a < b
+                    }
+                }
                 var placed = Set<String>()
                 func place(_ at: Int, _ depth: Int, _ rest: Rest? = nil) {
                     let task = tasks[at]
@@ -295,6 +306,9 @@ public struct PhoneTaskList: Sendable {
     }
 
     public var isEmpty: Bool { parts.isEmpty }
+
+    /// The groups whose top rows list newest filed first, as the Mac's `NEWEST_FIRST`; Queued keeps the start order.
+    static let newestFirst: Set<PhoneTaskGroup> = [.waiting, .working, .backlog]
 
     /// The project whose tags apply (the Mac's `tagProjectOf`): the focused project while it has tags, or with no
     /// focus the only project that is not archived and has tags; otherwise none, and no tag row shows.

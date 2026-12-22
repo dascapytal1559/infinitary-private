@@ -1,9 +1,9 @@
 import type { PanelTaskBoard, PanelTaskRow } from "@infinitary/contracts";
 import {
+  IconButton,
   PanelExpandChevron,
   TaskPriorityGlyph,
   useInPlaceReveal,
-  useRestLabel,
 } from "@infinitary/ui";
 import { useMemo } from "react";
 import * as m from "./messages.generated";
@@ -302,13 +302,35 @@ export function Group({
 /**
  * Show all at the end of Waiting on you's heading (INF-556's plan): every card
  * put aside that the project focus lets through comes back; the Stack or List choice stays. Its own Tab
- * stop, outside the list's arrows, as the heading it sits on is no stop.
+ * stop, outside the list's arrows, as the heading it sits on is no stop. It wears Lucide's layers, for
+ * the cards coming back (INF-665, the captain's pick over expand arrows, which Open task board's
+ * maximize glyph one line above already resembles).
  */
 function ShowAll({ onShowAll }: { onShowAll: () => void }) {
-  const rest = useRestLabel(m.nowPanelShowAllRest());
   return (
-    <button type="button" data-now-show-all="" {...rest} onClick={() => onShowAll()}>
-      {m.nowPanelShowAll()}
-    </button>
+    <IconButton
+      label={m.nowPanelShowAll()}
+      restWords={m.nowPanelShowAllRest()}
+      size={24}
+      tone="quiet"
+      data-now-show-all=""
+      onClick={() => onShowAll()}
+    >
+      <svg
+        width="14"
+        height="14"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth={1.5}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        aria-hidden="true"
+      >
+        <path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z" />
+        <path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65" />
+        <path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65" />
+      </svg>
+    </IconButton>
   );
 }
