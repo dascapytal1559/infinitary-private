@@ -315814,6 +315814,9 @@ svg { ${pinned} }
       case "point.showCard":
         if (typeof arg?.cardId !== "string" || !pressed()) return false;
         return native({ type: "point", op: "card", cardId: arg.cardId });
+      case "point.showAllCards":
+        if (!pressed()) return false;
+        return native({ type: "point", op: "showAll" });
       case "point.peekTask":
       case PANEL_LINE_PEEK_ACTION:
         return void 0;

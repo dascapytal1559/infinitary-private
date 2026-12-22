@@ -11,6 +11,7 @@ import { resizeWindow } from "./layout";
 import { regionShot } from "./pictures";
 import { seedHostedOrigins, seedProject } from "./projectSeed";
 import { expandDock, nowFrame } from "./rails";
+import { pager } from "./stack";
 import { pressKey, pressWindowKey, runFromSearch } from "./windowKeys";
 
 /**
@@ -21,10 +22,12 @@ import { pressKey, pressWindowKey, runFromSearch } from "./windowKeys";
  * Data: two projects, a decision and a note put aside on a task in each,
  * a first mate note put aside about no task, and one decision left out,
  * with the window focused on one project. Signal: every card's saved
- * put-aside state, the list view on the stage, and the row minus putting a
- * card aside again afterwards; the same move from command search (Show
+ * put-aside state, the other project's card staying aside under the focus,
+ * and the saved card view staying Stack (INF-589 row 3, as the captain
+ * settled it: Show all is upstream's bring-back with a button and no longer
+ * opens or saves the List view); the same move from command search (Show
  * every card). Hidden Electron with the mock provider; no sign-in or real
- * data. Pictures of the panel and the list when SHOW_ALL_EVIDENCE names a
+ * data. Pictures of the panel when SHOW_ALL_EVIDENCE names a
  * folder.
  */
 
@@ -137,14 +140,16 @@ function putAside(page: Page): Promise<Record<string, boolean>> {
 }
 
 const everyCard = (aside: boolean) => Object.fromEntries(CARDS.map((card) => [card.id, aside]));
+// Upstream's bring-back leaves the other project's card aside under the window's focus.
+const backInFocus = { ...everyCard(false), "card-web-choice": true };
 const asSeeded = Object.fromEntries(CARDS.map((card) => [card.id, card.aside]));
 const list = (page: Page) => page.locator("[data-card-list-resting]");
-const listRows = (page: Page) => list(page).getByRole("option");
+const litView = (page: Page) => page.locator("[data-card-view-switch] [data-lit]");
 const showAll = (page: Page) => nowFrame(page).locator("[data-now-show-all]");
 const pill = (page: Page) => page.locator("[data-project-focus-pill]");
 const option = (page: Page, key: string) => page.locator(`[data-project-focus-option="${key}"]`);
 
-test("Show all on Waiting on you brings back every card put aside, in every project, in the list", async () => {
+test("Show all on Waiting on you brings back every card the project focus lets through, and keeps the card view", async () => {
   test.setTimeout(180_000);
   const userDataDir = scratchDir("infinitary-show-all-");
   seed(userDataDir);
@@ -170,34 +175,29 @@ test("Show all on Waiting on you brings back every card put aside, in every proj
       }
     });
 
-    await test.step("Enter on Show all brings back every card, the other project's too, and opens the list", async () => {
+    await test.step("Enter on Show all brings back the focused project's cards and keeps the Stack view", async () => {
       await expect(showAll(page)).toHaveAccessibleName("Show all");
       await pressKey(showAll(page), "Enter");
-      await expect.poll(() => putAside(page)).toEqual(everyCard(false));
-      await expect(list(page)).toBeVisible();
-      await expect(list(page).locator("[data-card-list-aside]")).toHaveCount(0);
+      await expect.poll(() => putAside(page)).toEqual(backInFocus);
+      await expect(litView(page)).toHaveAttribute("data-card-view", "stack");
+      await expect(list(page)).toHaveCount(0);
       // The focus still holds the other project's decision back in this window.
-      await expect(listRows(page)).toHaveCount(CARDS.length - 1);
-      await expect(listRows(page).filter({ hasText: "Merge the new pricing page?" })).toHaveCount(
-        0,
-      );
-      if (evidence) await regionShot(list(page), join(evidence, "list-after.png"));
+      await expect(pager(page, CARDS.length - 1)).toBeVisible();
+      if (evidence) await page.screenshot({ path: join(evidence, "stack-after.png") });
     });
 
-    await test.step("a row's minus still puts its card aside afterwards", async () => {
-      const row = listRows(page).filter({ hasText: "Choose the launch window" });
-      await row.hover();
-      await expect(row.locator("[data-list-row-quick]")).toHaveCSS("opacity", "1");
-      await row.locator("[data-list-put-aside]").click();
+    await test.step("putting the shown card aside still works afterwards", async () => {
+      await runFromSearch(app, page, "cards.minimize");
+      // The focus keeps card-web-choice aside, so one more card makes two.
       await expect
-        .poll(() => putAside(page))
-        .toEqual({ ...everyCard(false), "card-inf-choice": true });
+        .poll(async () => Object.values(await putAside(page)).filter(Boolean).length)
+        .toBe(2);
     });
 
     await test.step("Show every card in command search makes the same move", async () => {
       await runFromSearch(app, page, "cards.show-all");
-      await expect.poll(() => putAside(page)).toEqual(everyCard(false));
-      await expect(list(page)).toBeVisible();
+      await expect.poll(() => putAside(page)).toEqual(backInFocus);
+      await expect(litView(page)).toHaveAttribute("data-card-view", "stack");
     });
   } finally {
     await close();

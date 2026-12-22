@@ -294,9 +294,9 @@ export type StackSlice = {
   bringBackEveryCard: () => void;
   /**
    * Show all on the Tasks panel's Waiting on you heading, and Show every card:
-   * brings back every card put aside in every project, the project focus
-   * notwithstanding, and opens the list. Once, so putting cards aside works
-   * as before afterwards.
+   * the window goes home, leaves the conversation, and runs the one bring-back,
+   * which the project focus limits as it limits the shortcut. The saved Stack
+   * or List choice stays.
    */
   showEveryCard: () => void;
   /** The pager's arrows, going round past either end (INF-4541). */
@@ -528,20 +528,15 @@ export async function openCardJustRaised(get: ShellGet, cardId: string): Promise
  * The cards put aside that Put every card aside or bring them back would
  * bring back (INF-4002): on the stage but for being put aside, let through
  * by the project focus, and not being put aside by this window right now.
- * With `everyProject`, the focus holds none back: the cards Show every card
- * brings back.
  */
 export function cardsPutAside(
   s: Pick<ShellState, "cards"> &
     Partial<Pick<ShellState, "letThroughCardIds" | "letThroughFocus" | "goingAsideCardIds">>,
-  { everyProject = false }: { everyProject?: boolean } = {},
 ): Card[] {
-  const holds = everyProject
-    ? () => false
-    : holdOf({
-        letThroughCardIds: s.letThroughCardIds ?? [],
-        letThroughFocus: s.letThroughFocus ?? null,
-      });
+  const holds = holdOf({
+    letThroughCardIds: s.letThroughCardIds ?? [],
+    letThroughFocus: s.letThroughFocus ?? null,
+  });
   const going = s.goingAsideCardIds ?? [];
   return s.cards.filter(
     (card) => card.minimized && onStage(card) && !going.includes(card.id) && !holds(card),
@@ -1064,9 +1059,10 @@ export function stackSlice(set: ShellSet, get: ShellGet): StackSlice {
     showEveryCard: () => {
       const s = get();
       if (s.view !== "home") s.setView("home");
-      get().setCardView("list");
-      if (changesOff(s.thisMac)) return;
-      bringBack(set, get, cardsPutAside(s, { everyProject: true }));
+      // The cards come back where they can be seen: the conversation closes and the list, in List view, rests.
+      if (s.cardView === "list") get().showList();
+      else get().closeConversation();
+      get().bringBackEveryCard();
     },
     prevCard: () => set((s) => pageTo(s, -1)),
     nextCard: () => set((s) => pageTo(s, 1)),
