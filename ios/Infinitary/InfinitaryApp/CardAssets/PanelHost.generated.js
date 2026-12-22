@@ -217752,6 +217752,39 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Give every crewmate a skill for writing release notes in plain words.`;
   }
+  function settingsRunbooksFileClose() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إغلاق`;
+      case "de":
+        return `Schließen`;
+      case "es":
+        return `Cerrar`;
+      case "fr":
+        return `Fermer`;
+      case "ja":
+        return `閉じる`;
+      case "ko":
+        return `닫기`;
+      case "pl":
+        return `Zamknij`;
+      case "pt-BR":
+        return `Fechar`;
+      case "ru":
+        return `Закрыть`;
+      case "vi":
+        return `Đóng`;
+      case "zh-Hans":
+        return `关闭`;
+      case "zh-Hant":
+        return `關閉`;
+      case "en-XA":
+        return `[Çļöšé ~~]`;
+      case "ar-XB":
+        return `‮Close‬`;
+    }
+    return `Close`;
+  }
   function settingsRunbooksFileFailed() {
     switch (currentLanguage()) {
       case "ar":
@@ -283020,6 +283053,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsRunbooksExampleCopy,
     settingsRunbooksExampleShort,
     settingsRunbooksExampleSkill,
+    settingsRunbooksFileClose,
     settingsRunbooksFileFailed,
     settingsRunbooksFilesClose,
     settingsRunbooksFilesEmpty,
@@ -290481,6 +290515,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsRunbooksExampleCopy": ["name"],
     "settingsRunbooksExampleShort": [],
     "settingsRunbooksExampleSkill": [],
+    "settingsRunbooksFileClose": [],
     "settingsRunbooksFileFailed": [],
     "settingsRunbooksFilesClose": [],
     "settingsRunbooksFilesEmpty": [],

@@ -9153,6 +9153,7 @@
     <string name="settingsRunbooksExampleCopy">انسخ %1$s واجعله يخطط دائمًا قبل البناء.</string>
     <string name="settingsRunbooksExampleShort">اصنع دليل تشغيل يخبر نائب القبطان بأنني أفضّل الإجابات القصيرة.</string>
     <string name="settingsRunbooksExampleSkill">امنح كل فرد في الطاقم مهارة لكتابة ملاحظات الإصدار بكلمات بسيطة.</string>
+    <string name="settingsRunbooksFileClose">إغلاق</string>
     <string name="settingsRunbooksFileFailed">تعذّرت قراءة هذا الملف. افتح المجلد من جديد وحاول مرة أخرى.</string>
     <string name="settingsRunbooksFilesClose">إغلاق الملفات</string>
     <string name="settingsRunbooksFilesEmpty">هذا المجلد فارغ.</string>

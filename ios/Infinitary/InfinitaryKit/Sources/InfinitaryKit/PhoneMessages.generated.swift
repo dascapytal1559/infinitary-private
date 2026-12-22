@@ -7188,6 +7188,7 @@ public enum PhoneMessages {
     public static func `settingsRunbooksExampleCopy`(`name`: String) -> String { PhoneWords.format("settingsRunbooksExampleCopy", [`name`]) }
     public static func `settingsRunbooksExampleShort`() -> String { PhoneWords.format("settingsRunbooksExampleShort", []) }
     public static func `settingsRunbooksExampleSkill`() -> String { PhoneWords.format("settingsRunbooksExampleSkill", []) }
+    public static func `settingsRunbooksFileClose`() -> String { PhoneWords.format("settingsRunbooksFileClose", []) }
     public static func `settingsRunbooksFileFailed`() -> String { PhoneWords.format("settingsRunbooksFileFailed", []) }
     public static func `settingsRunbooksFilesClose`() -> String { PhoneWords.format("settingsRunbooksFilesClose", []) }
     public static func `settingsRunbooksFilesEmpty`() -> String { PhoneWords.format("settingsRunbooksFilesEmpty", []) }
@@ -16063,6 +16064,7 @@ extension PhoneWords {
         "settingsRunbooksExampleCopy": ["name"],
         "settingsRunbooksExampleShort": [],
         "settingsRunbooksExampleSkill": [],
+        "settingsRunbooksFileClose": [],
         "settingsRunbooksFileFailed": [],
         "settingsRunbooksFilesClose": [],
         "settingsRunbooksFilesEmpty": [],

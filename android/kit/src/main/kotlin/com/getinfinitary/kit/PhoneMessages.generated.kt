@@ -7188,6 +7188,7 @@ object PhoneMessages {
     fun `settingsRunbooksExampleCopy`(`name`: String): String = PhoneWords.format("settingsRunbooksExampleCopy", listOf(`name`))
     fun `settingsRunbooksExampleShort`(): String = PhoneWords.format("settingsRunbooksExampleShort", listOf())
     fun `settingsRunbooksExampleSkill`(): String = PhoneWords.format("settingsRunbooksExampleSkill", listOf())
+    fun `settingsRunbooksFileClose`(): String = PhoneWords.format("settingsRunbooksFileClose", listOf())
     fun `settingsRunbooksFileFailed`(): String = PhoneWords.format("settingsRunbooksFileFailed", listOf())
     fun `settingsRunbooksFilesClose`(): String = PhoneWords.format("settingsRunbooksFilesClose", listOf())
     fun `settingsRunbooksFilesEmpty`(): String = PhoneWords.format("settingsRunbooksFilesEmpty", listOf())

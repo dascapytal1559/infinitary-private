@@ -8591,6 +8591,7 @@
     <string name="settingsRunbooksExampleCopy">Skopiuj procedurę %1$s i spraw, żeby zawsze planowała przed budowaniem.</string>
     <string name="settingsRunbooksExampleShort">Utwórz procedurę, która mówi pierwszemu oficerowi, że wolę krótkie odpowiedzi.</string>
     <string name="settingsRunbooksExampleSkill">Daj każdemu członkowi załogi umiejętność pisania informacji o wydaniu prostymi słowami.</string>
+    <string name="settingsRunbooksFileClose">Zamknij</string>
     <string name="settingsRunbooksFileFailed">Nie można odczytać tego pliku. Otwórz folder ponownie i spróbuj jeszcze raz.</string>
     <string name="settingsRunbooksFilesClose">Zamknij pliki</string>
     <string name="settingsRunbooksFilesEmpty">Ten folder jest pusty.</string>

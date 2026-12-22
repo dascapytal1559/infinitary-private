@@ -2690,6 +2690,7 @@
   "settingsRunbooksExampleCopy": "انسخ {name} واجعله يخطط دائمًا قبل البناء.",
   "settingsRunbooksExampleShort": "اصنع دليل تشغيل يخبر نائب القبطان بأنني أفضّل الإجابات القصيرة.",
   "settingsRunbooksExampleSkill": "امنح كل فرد في الطاقم مهارة لكتابة ملاحظات الإصدار بكلمات بسيطة.",
+  "settingsRunbooksFileClose": "إغلاق",
   "settingsRunbooksFileFailed": "تعذّرت قراءة هذا الملف. افتح المجلد من جديد وحاول مرة أخرى.",
   "settingsRunbooksFilesClose": "إغلاق الملفات",
   "settingsRunbooksFilesEmpty": "هذا المجلد فارغ.",

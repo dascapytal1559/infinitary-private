@@ -2355,6 +2355,7 @@
   "settingsRunbooksExampleCopy": "复制{name}，让它总是先规划再构建。",
   "settingsRunbooksExampleShort": "做一本操作手册，告诉大副我喜欢简短的回答。",
   "settingsRunbooksExampleSkill": "给每位船员一项用平实语言写发布说明的技能。",
+  "settingsRunbooksFileClose": "关闭",
   "settingsRunbooksFileFailed": "无法读取此文件。请重新打开文件夹后再试。",
   "settingsRunbooksFilesClose": "关闭文件",
   "settingsRunbooksFilesEmpty": "此文件夹为空。",

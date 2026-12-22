@@ -6384,6 +6384,7 @@
   {"said":{"m":"settingsRunbooksExampleCopy","a":{"name":"‹name›"}},"words":"Copy ‹name› and make it always plan before building."},
   {"said":{"m":"settingsRunbooksExampleShort"},"words":"Make a runbook that tells the first mate I prefer short answers."},
   {"said":{"m":"settingsRunbooksExampleSkill"},"words":"Give every crewmate a skill for writing release notes in plain words."},
+  {"said":{"m":"settingsRunbooksFileClose"},"words":"Close"},
   {"said":{"m":"settingsRunbooksFileFailed"},"words":"Could not read this file. Open the folder again and try again."},
   {"said":{"m":"settingsRunbooksFilesClose"},"words":"Close files"},
   {"said":{"m":"settingsRunbooksFilesEmpty"},"words":"This folder is empty."},

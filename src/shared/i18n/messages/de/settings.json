@@ -2422,6 +2422,7 @@
   "settingsRunbooksExampleCopy": "Kopiere {name} und sorge dafür, dass immer vor dem Bauen geplant wird.",
   "settingsRunbooksExampleShort": "Erstelle einen Leitfaden, der dem ersten Offizier sagt, dass ich kurze Antworten mag.",
   "settingsRunbooksExampleSkill": "Gib jedem Crewmitglied einen Skill, Release Notes in einfachen Worten zu schreiben.",
+  "settingsRunbooksFileClose": "Schließen",
   "settingsRunbooksFileFailed": "Die Datei ließ sich nicht lesen. Öffne den Ordner erneut und versuche es noch einmal.",
   "settingsRunbooksFilesClose": "Dateien schließen",
   "settingsRunbooksFilesEmpty": "Dieser Ordner ist leer.",

@@ -8591,6 +8591,7 @@
     <string name="settingsRunbooksExampleCopy">Скопируй руководство «%1$s» и сделай так, чтобы копия всегда составляла план до начала разработки.</string>
     <string name="settingsRunbooksExampleShort">Создай руководство, которое сообщает старпому, что я предпочитаю короткие ответы.</string>
     <string name="settingsRunbooksExampleSkill">Дай каждому члену экипажа навык писать заметки о выпуске простыми словами.</string>
+    <string name="settingsRunbooksFileClose">Закрыть</string>
     <string name="settingsRunbooksFileFailed">Не удалось прочитать файл. Заново откройте папку и повторите попытку.</string>
     <string name="settingsRunbooksFilesClose">Закрыть файлы</string>
     <string name="settingsRunbooksFilesEmpty">Папка пуста.</string>

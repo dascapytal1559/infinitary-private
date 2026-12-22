@@ -2422,6 +2422,7 @@
   "settingsRunbooksExampleCopy": "Copy {name} and make it always plan before building.",
   "settingsRunbooksExampleShort": "Make a runbook that tells the first mate I prefer short answers.",
   "settingsRunbooksExampleSkill": "Give every crewmate a skill for writing release notes in plain words.",
+  "settingsRunbooksFileClose": "Close",
   "settingsRunbooksFileFailed": "Could not read this file. Open the folder again and try again.",
   "settingsRunbooksFilesClose": "Close files",
   "settingsRunbooksFilesEmpty": "This folder is empty.",

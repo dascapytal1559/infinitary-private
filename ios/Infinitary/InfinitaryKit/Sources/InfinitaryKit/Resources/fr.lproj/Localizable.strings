@@ -6902,6 +6902,7 @@
 "settingsRunbooksExampleCopy" = "Copie %1$@ et fais en sorte qu’on planifie toujours avant de construire.";
 "settingsRunbooksExampleShort" = "Crée une procédure qui dit au second que je préfère les réponses courtes.";
 "settingsRunbooksExampleSkill" = "Donne à chaque équipier une compétence pour rédiger des notes de version en mots simples.";
+"settingsRunbooksFileClose" = "Fermer";
 "settingsRunbooksFileFailed" = "Impossible de lire ce fichier. Rouvrez le dossier et réessayez.";
 "settingsRunbooksFilesClose" = "Fermer les fichiers";
 "settingsRunbooksFilesEmpty" = "Ce dossier est vide.";

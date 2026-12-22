@@ -10,6 +10,7 @@ import {
 } from "node:fs";
 import { join } from "node:path";
 import { expect, test } from "@playwright/test";
+import { appPathsFor } from "../../src/core/paths";
 import { runbookIndexEntry } from "../../src/core/runbooks/runbooks";
 import { openDatabase } from "../../src/core/storage/db";
 import { SettingsStore } from "../../src/core/storage/settingsStore";
@@ -246,6 +247,32 @@ test("open Runbooks and its folders by keyboard without exposing built-ins for e
       for (const name of readdirSync(path)) writable(join(path, name));
     };
     writable(temp);
+    await at.close();
+  }
+});
+
+// Intent: INF-589's row 23, the captain's "Run Books should use its own viewer, much like the other
+// registry pages", and the bug it met: a runbook's picture opened at a blob: address, which the
+// window's content policy refuses, so the picture never drew.
+test("a runbook's picture shows as an image in its Settings entry", async () => {
+  const userDataDir = scratchDir("inf-runbook-picture-journey-");
+  const folder = join(appPathsFor(userDataDir).personalWorkspaceDir, "runbooks", "personas");
+  // e2e-fixture: input -- the captain's own Persona registry runbook (tests/fixtures/persona-runbook).
+  cpSync("tests/fixtures/persona-runbook/personas", folder, { recursive: true });
+  // e2e-fixture: input -- a picture the runbook carries: the app's own icon.
+  cpSync("packaging/build/linux-icons/128x128.png", join(folder, "icon.png"));
+  const at = await launchApp({ userDataDir, withMockProvider: true });
+  try {
+    await runFromSearch(at.app, at.page, "settings.runbooks");
+    const files = (await runbookEntry(at.page, "personas")).getByRole("region", { name: /^Files/ });
+    await files.getByRole("button", { name: "icon.png", exact: true }).click();
+    const picture = files
+      .getByRole("region", { name: "icon.png", exact: true })
+      .getByRole("img", { name: "icon.png" });
+    await expect
+      .poll(() => picture.evaluate((image: HTMLImageElement) => image.naturalWidth))
+      .toBeGreaterThan(0);
+  } finally {
     await at.close();
   }
 });

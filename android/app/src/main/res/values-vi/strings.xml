@@ -7748,6 +7748,7 @@
     <string name="settingsRunbooksExampleCopy">Sao chép %1$s và chỉnh để luôn lập kế hoạch trước khi xây dựng.</string>
     <string name="settingsRunbooksExampleShort">Tạo một quy trình báo với thuyền phó rằng tôi thích câu trả lời ngắn gọn.</string>
     <string name="settingsRunbooksExampleSkill">Cấp cho mọi thủy thủ kỹ năng viết ghi chú phát hành bằng lời lẽ dễ hiểu.</string>
+    <string name="settingsRunbooksFileClose">Đóng</string>
     <string name="settingsRunbooksFileFailed">Không đọc được tệp này. Hãy mở lại thư mục rồi thử lại.</string>
     <string name="settingsRunbooksFilesClose">Đóng tệp</string>
     <string name="settingsRunbooksFilesEmpty">Thư mục này trống.</string>

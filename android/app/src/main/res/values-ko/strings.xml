@@ -7748,6 +7748,7 @@
     <string name="settingsRunbooksExampleCopy">%1$s을 복사해서 항상 구현하기 전에 계획하게 해 줘.</string>
     <string name="settingsRunbooksExampleShort">내가 짧은 답을 좋아한다고 일등항해사에게 알려 주는 런북을 만들어 줘.</string>
     <string name="settingsRunbooksExampleSkill">모든 선원에게 릴리스 노트를 쉬운 말로 쓰는 스킬을 줘.</string>
+    <string name="settingsRunbooksFileClose">닫기</string>
     <string name="settingsRunbooksFileFailed">파일을 읽을 수 없어요. 폴더를 다시 열고 시도해 보세요.</string>
     <string name="settingsRunbooksFilesClose">파일 닫기</string>
     <string name="settingsRunbooksFilesEmpty">폴더가 비어 있어요.</string>

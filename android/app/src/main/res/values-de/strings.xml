@@ -8029,6 +8029,7 @@
     <string name="settingsRunbooksExampleCopy">Kopiere %1$s und sorge dafür, dass immer vor dem Bauen geplant wird.</string>
     <string name="settingsRunbooksExampleShort">Erstelle einen Leitfaden, der dem ersten Offizier sagt, dass ich kurze Antworten mag.</string>
     <string name="settingsRunbooksExampleSkill">Gib jedem Crewmitglied einen Skill, Release Notes in einfachen Worten zu schreiben.</string>
+    <string name="settingsRunbooksFileClose">Schließen</string>
     <string name="settingsRunbooksFileFailed">Die Datei ließ sich nicht lesen. Öffne den Ordner erneut und versuche es noch einmal.</string>
     <string name="settingsRunbooksFilesClose">Dateien schließen</string>
     <string name="settingsRunbooksFilesEmpty">Dieser Ordner ist leer.</string>

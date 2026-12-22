@@ -6902,6 +6902,7 @@
 "settingsRunbooksExampleCopy" = "Sao chép %1$@ và chỉnh để luôn lập kế hoạch trước khi xây dựng.";
 "settingsRunbooksExampleShort" = "Tạo một quy trình báo với thuyền phó rằng tôi thích câu trả lời ngắn gọn.";
 "settingsRunbooksExampleSkill" = "Cấp cho mọi thủy thủ kỹ năng viết ghi chú phát hành bằng lời lẽ dễ hiểu.";
+"settingsRunbooksFileClose" = "Đóng";
 "settingsRunbooksFileFailed" = "Không đọc được tệp này. Hãy mở lại thư mục rồi thử lại.";
 "settingsRunbooksFilesClose" = "Đóng tệp";
 "settingsRunbooksFilesEmpty" = "Thư mục này trống.";

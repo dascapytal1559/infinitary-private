@@ -8029,6 +8029,7 @@
     <string name="settingsRunbooksExampleCopy">Copy %1$s and make it always plan before building.</string>
     <string name="settingsRunbooksExampleShort">Make a runbook that tells the first mate I prefer short answers.</string>
     <string name="settingsRunbooksExampleSkill">Give every crewmate a skill for writing release notes in plain words.</string>
+    <string name="settingsRunbooksFileClose">Close</string>
     <string name="settingsRunbooksFileFailed">Could not read this file. Open the folder again and try again.</string>
     <string name="settingsRunbooksFilesClose">Close files</string>
     <string name="settingsRunbooksFilesEmpty">This folder is empty.</string>

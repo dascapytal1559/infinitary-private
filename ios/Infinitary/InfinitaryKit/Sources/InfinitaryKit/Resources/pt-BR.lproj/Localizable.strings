@@ -6902,6 +6902,7 @@
 "settingsRunbooksExampleCopy" = "Copie %1$@ e faça com que sempre planeje antes de construir.";
 "settingsRunbooksExampleShort" = "Crie um manual que diga ao imediato que prefiro respostas curtas.";
 "settingsRunbooksExampleSkill" = "Dê a cada tripulante uma habilidade para escrever notas de versão em palavras simples.";
+"settingsRunbooksFileClose" = "Fechar";
 "settingsRunbooksFileFailed" = "Não foi possível ler este arquivo. Abra a pasta novamente e tente de novo.";
 "settingsRunbooksFilesClose" = "Fechar arquivos";
 "settingsRunbooksFilesEmpty" = "Esta pasta está vazia.";

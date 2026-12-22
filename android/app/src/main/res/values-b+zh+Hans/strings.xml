@@ -7748,6 +7748,7 @@
     <string name="settingsRunbooksExampleCopy">复制%1$s，让它总是先规划再构建。</string>
     <string name="settingsRunbooksExampleShort">做一本操作手册，告诉大副我喜欢简短的回答。</string>
     <string name="settingsRunbooksExampleSkill">给每位船员一项用平实语言写发布说明的技能。</string>
+    <string name="settingsRunbooksFileClose">关闭</string>
     <string name="settingsRunbooksFileFailed">无法读取此文件。请重新打开文件夹后再试。</string>
     <string name="settingsRunbooksFilesClose">关闭文件</string>
     <string name="settingsRunbooksFilesEmpty">此文件夹为空。</string>
