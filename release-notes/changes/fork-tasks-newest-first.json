@@ -1,0 +1,17 @@
+{
+  "entries": [
+    {
+      "id": "fork-tasks-newest-first",
+      "kind": "improvement",
+      "title": "Tasks newest first",
+      "body": "In the Tasks panel and on the phones, Waiting on you, Working and Backlog now list the newest task first within each priority; Queued keeps the order its work starts in.",
+      "area": "fork",
+      "noPicture": "A fork build's note shows no pictures.",
+      "noDocsSite": "This fork publishes no help site.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

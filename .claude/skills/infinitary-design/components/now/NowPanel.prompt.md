@@ -3,6 +3,8 @@ When expanded, it has no waiting/working counts line: the host title row carries
 Their accessible names and tooltips are "Search tasks", "Group tasks" and "Open task board".
 The list starts below that row with rows for "waiting on you", "working" and "queued", and two collapsed groups that show only their count until clicked: "backlog", "done · 7d".
 The order is nearest to happening first: waiting on you, working, queued, backlog, done · 7d.
+Inside a group, rows go by priority; within a priority, waiting on you, working and backlog list the newest filed first, and queued the oldest first, the order its work starts (INF-665, the captain's answer "Working, Waiting on you and Backlog; Queued keeps the start order").
+They read filing time, not last activity, so rows hold still while the crew works; parts under a parent stay oldest first.
 Queued is open work that starts by itself when nothing holds it (start policy when ready), and a task that is starting until its crewmate begins; backlog is open work that waits for the captain's word (start policy on request).
 A blocker or a hold never moves a row between them: it is the row's one dim word and its status reason.
 The task board opened from the panel (`TaskBoard.prompt.md`) names its row and columns with the same five words.
@@ -125,7 +127,7 @@ Where no tags apply (the tag row would not show), By tag stays listed, dim, with
 
 **By tag.**
 With By tag picked, the order is Pinned, one group per tag alphabetically, No tag, then Done · 7d; a tag no listed task carries has no group, and there is no Waiting on you group.
-A tag group lists the tasks waiting on you, working, queued and in the backlog carrying it, by priority first, then in that order, oldest first (INF-11097's plan, the captain's words: "even in other grouping, we should use priority to rank within each group"), each as a flat row reading exactly as in its own group (no indentation, no parts count button), a waiting row's title in `--fg-1` as in Waiting on you; a task with two tags lists under both.
+A tag group lists the tasks waiting on you, working, queued and in the backlog carrying it, by priority first, then in that order, each in its own group's order (INF-11097's plan, the captain's words: "even in other grouping, we should use priority to rank within each group"), each as a flat row reading exactly as in its own group (no indentation, no parts count button), a waiting row's title in `--fg-1` as in Waiting on you; a task with two tags lists under both.
 An untagged task waiting on you, or a put-away card with no task, lists under No tag, and a pinned task stays in Pinned.
 The captain's words: "fold "waiting on you" into the tag groups as well. color of the segments in the preview line can already differentiate them".
 A tag group's header names its tag in the chip's mono type, `--fg-2`, never uppercase; No tag is a tag group's header too.
@@ -139,7 +141,7 @@ While a tag is pressed, grouping by tag shows only that tag's group, open.
 **By priority.**
 INF-11097's plan, the captain's ask: "support grouping by priority", with answer B, every unfinished task, urgent and high open.
 With By priority picked, the order is Pinned, urgent, high, normal, low, then Done · 7d; a level no listed task holds has no group, and there is no Waiting on you, Working, Queued or Backlog group.
-Each level lists every task waiting on you, working, queued or in the backlog at that priority, in that order, oldest first, each as a flat row reading exactly as in its own group, its priority mark included; a part lists in its own level, apart from its parent.
+Each level lists every task waiting on you, working, queued or in the backlog at that priority, in that order, each in its own group's order, each as a flat row reading exactly as in its own group, its priority mark included; a part lists in its own level, apart from its parent.
 A put-away card with no task lists under normal, as its number reads no level, and a pinned task stays in Pinned.
 A level's header is the panel's micro uppercase label after the level's priority mark (`TaskPriorityGlyph`, hidden from assistive technology, since the word names it); normal has no mark, as a normal row has none.
 Urgent and high start open, normal and low folded; each press of a header folds or opens it, and the open levels are kept in the panel's store.

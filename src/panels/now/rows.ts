@@ -153,6 +153,20 @@ export function backlogOrder(a: PanelTaskRow, b: PanelTaskRow): number {
 }
 
 /**
+ * The groups whose top rows list newest filed first (INF-665, the captain's
+ * answer "Working, Waiting on you and Backlog; Queued keeps the start
+ * order"). Queued stays oldest first, the order the app starts its work in.
+ * Filing time, never last activity, so a row holds its place while the crew
+ * writes.
+ */
+const NEWEST_FIRST: ReadonlySet<NowGroup> = new Set<NowGroup>(["working", "waiting", "backlog"]);
+
+/** A newest-first group's top rows: by priority, then newest filed first. */
+function newestFirstOrder(a: PanelTaskRow, b: PanelTaskRow): number {
+  return a.priority - b.priority || b.createdAt - a.createdAt;
+}
+
+/**
  * The one dim word a row may carry. A crew filing reads "found on X"; work
  * waiting on its checks reads "checks", or "batch" for a pending batch status;
  * work resting on someone outside names who, work the captain put off
@@ -347,7 +361,9 @@ export function rowControlsOf(
 /**
  * Rows per group: sorted by priority then age (landed newest first, and
  * Backlog's failed starts first, `backlogOrder`), a child placed under its
- * parent when both are in the same group. A pinned
+ * parent when both are in the same group. Working, Waiting on you and
+ * Backlog list their top rows newest filed first within a priority
+ * (`NEWEST_FIRST`); their parts keep the age order under their parent. A pinned
  * task lists in Pinned, whatever its state or age, by priority, then in the
  * order it was pinned, newest last (INF-3127, INF-11097's question 2), and
  * its parts move there with it, under it (INF-3512, `pinnedRowsOf`); each
@@ -388,6 +404,12 @@ export function rowsOf(board: PanelTaskBoard, filter: NowFilter): Map<PanelGroup
         roots.push(task);
       }
     }
+    if (NEWEST_FIRST.has(group))
+      roots.sort((a, b) =>
+        group === "backlog"
+          ? Number(startFailed(b)) - Number(startFailed(a)) || newestFirstOrder(a, b)
+          : newestFirstOrder(a, b),
+      );
     const ordered: NowRow[] = [];
     const place = (task: PanelTaskRow, depth: number, rest?: WorkingRest) => {
       ordered.push({ task, group, depth: Math.min(depth, MAX_DEPTH), ...(rest ? { rest } : {}) });
