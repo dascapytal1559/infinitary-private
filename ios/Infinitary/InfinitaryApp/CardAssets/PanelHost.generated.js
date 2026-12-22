@@ -6553,8 +6553,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "crew-spotlight": true,
     "side-by-side-views": true,
     "panel-spacing": true,
-    "dependency-arrows": true,
-    "queued-rows": true,
     "ambient-music": true,
     // Saves only: panelChange.ts refuses a panel's `remove`, since a panel never deletes.
     "ambient-own-style": true,
@@ -105845,39 +105843,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Turn off one use of the decision model`;
   }
-  function panelChangeDependencyArrows() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `موضع أسهم المهام`;
-      case "de":
-        return `Wo die Pfeile der Aufgaben stehen`;
-      case "es":
-        return `Dónde van las flechas de Tareas`;
-      case "fr":
-        return `Emplacement des flèches de Tâches`;
-      case "ja":
-        return `タスクの矢印の位置`;
-      case "ko":
-        return `작업 화살표 위치`;
-      case "pl":
-        return `Dokąd prowadzą strzałki w Zadaniach`;
-      case "pt-BR":
-        return `Onde ficam as setas de Tarefas`;
-      case "ru":
-        return `Где проходят стрелки задач`;
-      case "vi":
-        return `Vị trí mũi tên của Tác vụ`;
-      case "zh-Hans":
-        return `任务箭头的位置`;
-      case "zh-Hant":
-        return `任務箭頭的位置`;
-      case "en-XA":
-        return `[Ŵĥéŕé ţĥé Ţášķš áŕŕöŵš ĝö ~~~~~~~~~]`;
-      case "ar-XB":
-        return `‮Where the Tasks arrows go‬`;
-    }
-    return `Where the Tasks arrows go`;
-  }
   function panelChangeDeviceFixWork() {
     switch (currentLanguage()) {
       case "ar":
@@ -107068,39 +107033,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮The projects folder‬`;
     }
     return `The projects folder`;
-  }
-  function panelChangeQueuedRows() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `عدد أسطر المهمة في قائمة الانتظار`;
-      case "de":
-        return `Wie viele Zeilen eine eingereihte Aufgabe belegt`;
-      case "es":
-        return `Cuántas líneas ocupa una tarea en cola`;
-      case "fr":
-        return `Nombre de lignes d’une tâche en attente`;
-      case "ja":
-        return `待機中のタスクの行数`;
-      case "ko":
-        return `대기열 작업의 줄 수`;
-      case "pl":
-        return `Ile linii zajmuje zadanie w kolejce`;
-      case "pt-BR":
-        return `Quantas linhas ocupa uma tarefa na fila`;
-      case "ru":
-        return `Сколько строк занимает задача в очереди`;
-      case "vi":
-        return `Số dòng của một tác vụ đang xếp hàng`;
-      case "zh-Hans":
-        return `排队任务占几行`;
-      case "zh-Hant":
-        return `排入佇列的任務占幾行`;
-      case "en-XA":
-        return `[Ĥöŵ ɱáñý ļîñéš á ǫûéûéð ţášķ ţáķéš ~~~~~~~~~~~~]`;
-      case "ar-XB":
-        return `‮How many lines a queued task takes‬`;
-    }
-    return `How many lines a queued task takes`;
   }
   function panelChangeRefreshUsage() {
     switch (currentLanguage()) {
@@ -193920,171 +193852,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Collapsed`;
   }
-  function settingsPanelsDependencyArrows() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `أسهم الاعتماد`;
-      case "de":
-        return `Abhängigkeitspfeile`;
-      case "es":
-        return `Flechas de dependencia`;
-      case "fr":
-        return `Flèches de dépendance`;
-      case "ja":
-        return `依存関係の矢印`;
-      case "ko":
-        return `의존성 화살표`;
-      case "pl":
-        return `Strzałki zależności`;
-      case "pt-BR":
-        return `Setas de dependência`;
-      case "ru":
-        return `Стрелки зависимостей`;
-      case "vi":
-        return `Mũi tên phụ thuộc`;
-      case "zh-Hans":
-        return `依赖箭头`;
-      case "zh-Hant":
-        return `相依箭頭`;
-      case "en-XA":
-        return `[Ðéþéñðéñçý áŕŕöŵš ~~~~~~]`;
-      case "ar-XB":
-        return `‮Dependency arrows‬`;
-    }
-    return `Dependency arrows`;
-  }
-  function settingsPanelsDependencyArrowsDescription() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `خطوط من المهمة المنتظرة إلى المهمة التي تعيقها، على يمين الصفوف أو يسارها.`;
-      case "de":
-        return `Linien von einer wartenden Aufgabe zu der Aufgabe, die sie blockiert, rechts oder links der Zeilen.`;
-      case "es":
-        return `Líneas de una tarea en espera a la tarea que la bloquea, a la derecha o a la izquierda de las filas.`;
-      case "fr":
-        return `Des traits relient une tâche en attente à la tâche qui la bloque, à droite ou à gauche des lignes.`;
-      case "ja":
-        return `待っているタスクから、ブロックしているタスクへの線です。行の右か左に表示します。`;
-      case "ko":
-        return `기다리는 작업에서 막고 있는 작업으로 이어지는 선을 행의 오른쪽이나 왼쪽에 표시합니다.`;
-      case "pl":
-        return `Linie od czekającego zadania do zadania, które je blokuje, po prawej lub lewej stronie wierszy.`;
-      case "pt-BR":
-        return `Linhas de uma tarefa em espera até a tarefa que a bloqueia, à direita ou à esquerda das linhas.`;
-      case "ru":
-        return `Линии от ожидающей задачи к задаче, которая её блокирует, справа или слева от строк.`;
-      case "vi":
-        return `Đường nối từ tác vụ đang chờ đến tác vụ chặn nó, ở bên phải hoặc bên trái các hàng.`;
-      case "zh-Hans":
-        return `从等待中的任务连到阻挡它的任务的线，显示在行的右侧或左侧。`;
-      case "zh-Hant":
-        return `從等待中的任務連到擋住它的任務的線，顯示在列的右側或左側。`;
-      case "en-XA":
-        return `[Ļîñéš ƒŕöɱ á ŵáîţîñĝ ţášķ ţö ţĥé ţášķ ţĥáţ ƀļöçķš îţ, áţ ţĥé ŕîĝĥţ öŕ ļéƒţ öƒ ţĥé ŕöŵš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
-      case "ar-XB":
-        return `‮Lines from a waiting task to the task that blocks it, at the right or left of the rows.‬`;
-    }
-    return `Lines from a waiting task to the task that blocks it, at the right or left of the rows.`;
-  }
-  function settingsPanelsDependencyArrowsLeft() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `يسار`;
-      case "de":
-        return `Links`;
-      case "es":
-        return `Izquierda`;
-      case "fr":
-        return `Gauche`;
-      case "ja":
-        return `左`;
-      case "ko":
-        return `왼쪽`;
-      case "pl":
-        return `Lewa`;
-      case "pt-BR":
-        return `Esquerda`;
-      case "ru":
-        return `Слева`;
-      case "vi":
-        return `Trái`;
-      case "zh-Hans":
-        return `左侧`;
-      case "zh-Hant":
-        return `左側`;
-      case "en-XA":
-        return `[Ļéƒţ ~~]`;
-      case "ar-XB":
-        return `‮Left‬`;
-    }
-    return `Left`;
-  }
-  function settingsPanelsDependencyArrowsOff() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `متوقف`;
-      case "de":
-        return `Aus`;
-      case "es":
-        return `Desactivado`;
-      case "fr":
-        return `Désactivé`;
-      case "ja":
-        return `オフ`;
-      case "ko":
-        return `꺼짐`;
-      case "pl":
-        return `Wyłączone`;
-      case "pt-BR":
-        return `Desativado`;
-      case "ru":
-        return `Выкл.`;
-      case "vi":
-        return `Tắt`;
-      case "zh-Hans":
-        return `关`;
-      case "zh-Hant":
-        return `關`;
-      case "en-XA":
-        return `[Öƒƒ ~]`;
-      case "ar-XB":
-        return `‮Off‬`;
-    }
-    return `Off`;
-  }
-  function settingsPanelsDependencyArrowsRight() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `يمين`;
-      case "de":
-        return `Rechts`;
-      case "es":
-        return `Derecha`;
-      case "fr":
-        return `Droite`;
-      case "ja":
-        return `右`;
-      case "ko":
-        return `오른쪽`;
-      case "pl":
-        return `Prawa`;
-      case "pt-BR":
-        return `Direita`;
-      case "ru":
-        return `Справа`;
-      case "vi":
-        return `Phải`;
-      case "zh-Hans":
-        return `右侧`;
-      case "zh-Hant":
-        return `右側`;
-      case "en-XA":
-        return `[Ŕîĝĥţ ~~]`;
-      case "ar-XB":
-        return `‮Right‬`;
-    }
-    return `Right`;
-  }
   function settingsPanelsHeading() {
     switch (currentLanguage()) {
       case "ar":
@@ -276958,7 +276725,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     panelChangeCustomConnectionFile,
     panelChangeDecisionModel,
     panelChangeDecisionUseOff,
-    panelChangeDependencyArrows,
     panelChangeDeviceFixWork,
     panelChangeDeviceKeep,
     panelChangeDeviceRename,
@@ -276995,7 +276761,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     panelChangeProjectRunsOn,
     panelChangeProjectSettings,
     panelChangeProjectsFolder,
-    panelChangeQueuedRows,
     panelChangeRefreshUsage,
     panelChangeReleasePage,
     panelChangeRunbook,
@@ -279346,11 +279111,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsPanelsAppOnlyHides,
     settingsPanelsBottom,
     settingsPanelsCollapsed,
-    settingsPanelsDependencyArrows,
-    settingsPanelsDependencyArrowsDescription,
-    settingsPanelsDependencyArrowsLeft,
-    settingsPanelsDependencyArrowsOff,
-    settingsPanelsDependencyArrowsRight,
     settingsPanelsHeading,
     settingsPanelsHidden,
     settingsPanelsIntro,
@@ -284344,7 +284104,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "panelChangeCustomConnectionFile": [],
     "panelChangeDecisionModel": [],
     "panelChangeDecisionUseOff": [],
-    "panelChangeDependencyArrows": [],
     "panelChangeDeviceFixWork": [],
     "panelChangeDeviceKeep": [],
     "panelChangeDeviceRename": [],
@@ -284381,7 +284140,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "panelChangeProjectRunsOn": [],
     "panelChangeProjectSettings": [],
     "panelChangeProjectsFolder": [],
-    "panelChangeQueuedRows": [],
     "panelChangeRefreshUsage": [],
     "panelChangeReleasePage": [],
     "panelChangeRunbook": [],
@@ -286732,11 +286490,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsPanelsAppOnlyHides": [],
     "settingsPanelsBottom": [],
     "settingsPanelsCollapsed": [],
-    "settingsPanelsDependencyArrows": [],
-    "settingsPanelsDependencyArrowsDescription": [],
-    "settingsPanelsDependencyArrowsLeft": [],
-    "settingsPanelsDependencyArrowsOff": [],
-    "settingsPanelsDependencyArrowsRight": [],
     "settingsPanelsHeading": [],
     "settingsPanelsHidden": [],
     "settingsPanelsIntro": [],
@@ -308921,8 +308674,6 @@ ${FRAME_KEYBOARD_SCRIPT}
     "crew-labels",
     "crew-motion",
     "crew-spotlight",
-    "dependency-arrows",
-    "queued-rows",
     "ambient-music",
     "notifications",
     "cost-limit",

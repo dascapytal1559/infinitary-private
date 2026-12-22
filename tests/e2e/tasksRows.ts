@@ -9,10 +9,9 @@ export async function chooseTasksRows(
   page: Page,
   choice: { dependencyArrows?: Arrows; queuedRows?: "one" | "two" },
 ): Promise<void> {
-  const writes = [
-    ...(choice.dependencyArrows ? [[ARROWS_KEY, choice.dependencyArrows]] : []),
-    ...(choice.queuedRows ? [[QUEUED_LINES_KEY, choice.queuedRows]] : []),
-  ];
+  const writes: [string, string][] = [];
+  if (choice.dependencyArrows) writes.push([ARROWS_KEY, choice.dependencyArrows]);
+  if (choice.queuedRows) writes.push([QUEUED_LINES_KEY, choice.queuedRows]);
   await page.evaluate(async (pairs) => {
     for (const [key, value] of pairs)
       await window.infinitary.plugins.db.request({ op: "set", extensionId: "now", key, value });
