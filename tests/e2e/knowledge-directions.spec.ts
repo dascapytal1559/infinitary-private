@@ -143,16 +143,16 @@ test("directions stay distinct from personal facts in the browser and in Firstma
     });
 
     await test.step("read a direction's project, origin and exact history without changing it", async () => {
-      // The browser puts the keyboard where it opens, and an opened row on the
-      // inspector's selected section, a frame after it draws: each wait lets
-      // that land before the next key, or it takes focus back from that key.
+      // The page puts the keyboard where it opens a frame after it draws: the
+      // wait lets that land before the next key, or it takes focus back from that key.
       await runFromSearch(app.app, app.page, OPEN_KNOWLEDGE);
       await expect.poll(() => focusInBrowser(app.page)).not.toBeNull();
       await filterDirections(app.page, HARBOR.id);
       await expect(tab(app.page, "directions")).toHaveAttribute("aria-selected", "true");
       await pressKey(tab(app.page, "directions"), "Enter");
+      // The list keeps the keyboard on the row it opened (docs/renderer.md, "List pages").
       await pressKey(row(app.page, DIRECTION.id), "Enter");
-      await expect.poll(() => focusInBrowser(app.page)).toBe("section:overview");
+      await expect.poll(() => focusInBrowser(app.page)).toBe(`row:${DIRECTION.id}`);
       await expect(inspector(app.page)).toContainText(DIRECTION.text);
       // INF-6987's approved plan, piece P: the inspector says of each revision
       // whether the captain's own words for it were heard, and where.
@@ -321,7 +321,7 @@ test("a direction the captain chose on a crewmate's card is saved without him ty
     await expect.poll(() => focusInBrowser(app.page)).not.toBeNull();
     await pressKey(tab(app.page, "directions"), "Enter");
     await pressKey(row(app.page, saved?.id ?? ""), "Enter");
-    await expect.poll(() => focusInBrowser(app.page)).toBe("section:overview");
+    await expect.poll(() => focusInBrowser(app.page)).toBe(`row:${saved?.id}`);
     await expect(inspector(app.page)).toContainText(RELAYED_DIRECTION);
     await pressKey(section(app.page, "history"), "Enter");
     await expect(inspector(app.page)).toContainText(RELAYED_DIRECTION_REASON);

@@ -7654,8 +7654,34 @@
     <string name="settingsKeyboardWarningOptionTypes">%2$s wpisuje „%1$s”, a gdy ten klawisz stanie się skrótem, żadne pole tekstowe nie przyjmie już z niego tego znaku.</string>
     <string name="settingsKeyboardWhereLabel">Gdzie działa skrót %2$s polecenia %1$s</string>
     <string name="settingsKnowledgeCancel">Anuluj</string>
+    <string name="settingsKnowledgeChangedMost">Zmieniane najczęściej</string>
     <string name="settingsKnowledgeEdit">Edytuj</string>
+    <plurals name="settingsKnowledgeFindConcepts">
+        <item quantity="one">Szukaj w %1$s pojęciu</item>
+        <item quantity="few">Szukaj w %1$s pojęciach</item>
+        <item quantity="many">Szukaj w %1$s pojęciach</item>
+        <item quantity="other">Szukaj w %1$s pojęcia</item>
+    </plurals>
+    <plurals name="settingsKnowledgeFindFindings">
+        <item quantity="one">Szukaj w %1$s ustaleniu</item>
+        <item quantity="few">Szukaj w %1$s ustaleniach</item>
+        <item quantity="many">Szukaj w %1$s ustaleniach</item>
+        <item quantity="other">Szukaj w %1$s ustalenia</item>
+    </plurals>
+    <plurals name="settingsKnowledgeFindRules">
+        <item quantity="one">Szukaj w %1$s regule</item>
+        <item quantity="few">Szukaj w %1$s regułach</item>
+        <item quantity="many">Szukaj w %1$s regułach</item>
+        <item quantity="other">Szukaj w %1$s reguły</item>
+    </plurals>
+    <string name="settingsKnowledgeFromCard">Karta</string>
+    <string name="settingsKnowledgeFromCrewmateTab">Zakładka „Członek załogi”</string>
+    <string name="settingsKnowledgeFromEarlier">Wcześniej</string>
+    <string name="settingsKnowledgeFromMessage">Wiadomość</string>
+    <string name="settingsKnowledgeFromSettings">Ustawienia</string>
+    <string name="settingsKnowledgeFromStanding">Stała odpowiedź</string>
     <string name="settingsKnowledgeKeep">Zachowaj</string>
+    <string name="settingsKnowledgeKeptAbout">Zachowane ze źródeł, które kazałeś zapisać.</string>
     <string name="settingsKnowledgeNewRule">Nowa reguła</string>
     <string name="settingsKnowledgeNote">Notatka do historii</string>
     <string name="settingsKnowledgeNoteDefault">Zapisano w Ustawieniach</string>
@@ -7666,8 +7692,16 @@
     <string name="settingsKnowledgeRefusedOther">Nic nie zapisano. Spróbuj ponownie, a jeśli znów się nie uda, poproś pierwszego oficera o wprowadzenie zmiany.</string>
     <string name="settingsKnowledgeRetire">Wycofaj</string>
     <string name="settingsKnowledgeRetireAsk">Wycofać tę regułę? Załoga przestanie ją czytać; jej historia zostaje.</string>
+    <plurals name="settingsKnowledgeRuleCount">
+        <item quantity="one">%1$s reguła</item>
+        <item quantity="few">%1$s reguły</item>
+        <item quantity="many">%1$s reguł</item>
+        <item quantity="other">%1$s reguły</item>
+    </plurals>
     <string name="settingsKnowledgeRuleText">Reguła (markdown)</string>
     <string name="settingsKnowledgeRuleTitle">Tytuł</string>
+    <string name="settingsKnowledgeRules">Reguły</string>
+    <string name="settingsKnowledgeRulesAbout">Pierwszy oficer i załoga czytają je w każdej turze.</string>
     <string name="settingsKnowledgeSave">Zapisz regułę</string>
     <string name="settingsKnowledgeTitleCount">%1$s / %2$s</string>
     <string name="settingsKnowledgeUntil">Obowiązuje do zamknięcia zadania</string>

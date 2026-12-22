@@ -33,10 +33,6 @@ export function clampListWidth(wantedPx: number, pagePx: number): number {
   return Math.min(Math.max(MIN_LIST_PX, pagePx - MIN_ENTRY_PX), Math.max(MIN_LIST_PX, wantedPx));
 }
 
-/** `clampListWidth` for a grid column, for a page that does not measure itself. */
-export const listWidthCss = (wantedPx: number) =>
-  `clamp(${MIN_LIST_PX}px, ${wantedPx}px, calc(100% - ${MIN_ENTRY_PX}px))`;
-
 /**
  * Where a key puts the edge: ← and → move it that way on the screen, Home and
  * End to its two limits, and Enter back to the first width, which is null. A

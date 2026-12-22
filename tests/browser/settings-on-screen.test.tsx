@@ -73,11 +73,11 @@ test("a message names the Settings page and rule in front of it, and only those"
 
   await openSettings();
   await openTab("Knowledge");
-  await expect.poll(() => one(`[data-knowledge-row="${RULE.id}"]`)).not.toBeNull();
+  await expect.poll(() => one(`[data-list-row="${RULE.id}"]`)).not.toBeNull();
   expect(label(), "an empty box names nothing").toBeNull();
   await userEvent.fill(messageBoxLocator(), "What does this page hold?");
-  await expect.poll(label).toBe("On screen: Knowledge · Directions");
-  await press(`[data-knowledge-row="${RULE.id}"]`);
+  await expect.poll(label).toBe("On screen: Knowledge · Rules");
+  await press(`[data-list-row="${RULE.id}"]`);
   await expect.poll(label).toBe("On screen: Knowledge · Measure before adding a limit");
   await userEvent.fill(messageBoxLocator(), "Make this rule cover timeouts");
   expect(await send("Make this rule cover timeouts")).toEqual({

@@ -3955,6 +3955,70 @@
       <string>The first mate’s computer. Your first mate and your crew on every computer reach %2$@ through these sign-ins.</string>
     </dict>
   </dict>
+  <key>settingsKnowledgeFindConcepts</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>Find in %1$ld concept</string>
+      <key>other</key>
+      <string>Find in %1$ld concepts</string>
+    </dict>
+  </dict>
+  <key>settingsKnowledgeFindFindings</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>Find in %1$ld finding</string>
+      <key>other</key>
+      <string>Find in %1$ld findings</string>
+    </dict>
+  </dict>
+  <key>settingsKnowledgeFindRules</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>Find in %1$ld rule</string>
+      <key>other</key>
+      <string>Find in %1$ld rules</string>
+    </dict>
+  </dict>
+  <key>settingsKnowledgeRuleCount</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>%1$ld rule</string>
+      <key>other</key>
+      <string>%1$ld rules</string>
+    </dict>
+  </dict>
   <key>settingsPhoneAutomationActive</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>

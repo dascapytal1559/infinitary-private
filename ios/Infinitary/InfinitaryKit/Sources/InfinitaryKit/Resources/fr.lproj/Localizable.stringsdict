@@ -4449,6 +4449,78 @@
       <string>L’ordinateur du second. Votre second et votre équipage, sur chaque ordinateur, atteignent %2$@ par ces connexions.</string>
     </dict>
   </dict>
+  <key>settingsKnowledgeFindConcepts</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>Rechercher dans %1$ld concept</string>
+      <key>many</key>
+      <string>Rechercher dans %1$ld concepts</string>
+      <key>other</key>
+      <string>Rechercher dans %1$ld concepts</string>
+    </dict>
+  </dict>
+  <key>settingsKnowledgeFindFindings</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>Rechercher dans %1$ld constat</string>
+      <key>many</key>
+      <string>Rechercher dans %1$ld constats</string>
+      <key>other</key>
+      <string>Rechercher dans %1$ld constats</string>
+    </dict>
+  </dict>
+  <key>settingsKnowledgeFindRules</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>Rechercher dans %1$ld règle</string>
+      <key>many</key>
+      <string>Rechercher dans %1$ld de règles</string>
+      <key>other</key>
+      <string>Rechercher dans %1$ld règles</string>
+    </dict>
+  </dict>
+  <key>settingsKnowledgeRuleCount</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>%1$ld règle</string>
+      <key>many</key>
+      <string>%1$ld de règles</string>
+      <key>other</key>
+      <string>%1$ld règles</string>
+    </dict>
+  </dict>
   <key>settingsPhoneAutomationActive</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>

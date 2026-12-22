@@ -1545,8 +1545,34 @@
   "settingsKeyboardWarningOptionTypes": "{key} escribe «{character}», y ningún campo de texto lo aceptará de esta tecla en cuanto sea un atajo.",
   "settingsKeyboardWhereLabel": "Dónde funciona {key} para {command}",
   "settingsKnowledgeCancel": "Cancelar",
+  "settingsKnowledgeChangedMost": "Cambiadas más a menudo",
   "settingsKnowledgeEdit": "Editar",
+  "settingsKnowledgeFindConcepts": {
+    "plural": "count",
+    "one": "Buscar en {count} concepto",
+    "many": "Buscar en {count} de conceptos",
+    "other": "Buscar en {count} conceptos"
+  },
+  "settingsKnowledgeFindFindings": {
+    "plural": "count",
+    "one": "Buscar en {count} hallazgo",
+    "many": "Buscar en {count} de hallazgos",
+    "other": "Buscar en {count} hallazgos"
+  },
+  "settingsKnowledgeFindRules": {
+    "plural": "count",
+    "one": "Buscar en {count} regla",
+    "many": "Buscar en {count} de reglas",
+    "other": "Buscar en {count} reglas"
+  },
+  "settingsKnowledgeFromCard": "Tarjeta",
+  "settingsKnowledgeFromCrewmateTab": "Pestaña Tripulante",
+  "settingsKnowledgeFromEarlier": "Antes",
+  "settingsKnowledgeFromMessage": "Mensaje",
+  "settingsKnowledgeFromSettings": "Ajustes",
+  "settingsKnowledgeFromStanding": "Respuesta vigente",
   "settingsKnowledgeKeep": "Conservar",
+  "settingsKnowledgeKeptAbout": "Guardado de fuentes que pediste conservar.",
   "settingsKnowledgeNewRule": "Nueva regla",
   "settingsKnowledgeNote": "Nota del historial",
   "settingsKnowledgeNoteDefault": "Escrita en Ajustes",
@@ -1557,8 +1583,16 @@
   "settingsKnowledgeRefusedOther": "No se guardó nada. Inténtalo de nuevo y, si vuelve a fallar, pide a tu primer oficial que haga el cambio.",
   "settingsKnowledgeRetire": "Retirar",
   "settingsKnowledgeRetireAsk": "¿Retirar esta regla? La tripulación deja de leerla; su historial se conserva.",
+  "settingsKnowledgeRuleCount": {
+    "plural": "count",
+    "one": "{count} regla",
+    "many": "{count} de reglas",
+    "other": "{count} reglas"
+  },
   "settingsKnowledgeRuleText": "Regla (markdown)",
   "settingsKnowledgeRuleTitle": "Título",
+  "settingsKnowledgeRules": "Reglas",
+  "settingsKnowledgeRulesAbout": "Tu primer oficial y tu tripulación las leen en cada turno.",
   "settingsKnowledgeSave": "Guardar regla",
   "settingsKnowledgeTitleCount": "{count} / {max}",
   "settingsKnowledgeUntil": "Conservar hasta que se cierre la tarea",

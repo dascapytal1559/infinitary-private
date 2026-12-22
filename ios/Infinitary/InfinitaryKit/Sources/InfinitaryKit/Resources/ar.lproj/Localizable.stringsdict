@@ -5931,6 +5931,102 @@
       <string>حاسوب نائب القبطان. يصل نائب القبطان والطاقم على كل حاسوب إلى %2$@ عبر تسجيلات الدخول هذه.</string>
     </dict>
   </dict>
+  <key>settingsKnowledgeFindConcepts</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>zero</key>
+      <string>بحث في %1$ld مفهوم</string>
+      <key>one</key>
+      <string>بحث في مفهوم واحد</string>
+      <key>two</key>
+      <string>بحث في مفهومين</string>
+      <key>few</key>
+      <string>بحث في %1$ld مفاهيم</string>
+      <key>many</key>
+      <string>بحث في %1$ld مفهومًا</string>
+      <key>other</key>
+      <string>بحث في %1$ld مفهوم</string>
+    </dict>
+  </dict>
+  <key>settingsKnowledgeFindFindings</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>zero</key>
+      <string>بحث في %1$ld نتيجة</string>
+      <key>one</key>
+      <string>بحث في نتيجة واحدة</string>
+      <key>two</key>
+      <string>بحث في نتيجتين</string>
+      <key>few</key>
+      <string>بحث في %1$ld نتائج</string>
+      <key>many</key>
+      <string>بحث في %1$ld نتيجةً</string>
+      <key>other</key>
+      <string>بحث في %1$ld نتيجة</string>
+    </dict>
+  </dict>
+  <key>settingsKnowledgeFindRules</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>zero</key>
+      <string>بحث في %1$ld قاعدة</string>
+      <key>one</key>
+      <string>بحث في قاعدة واحدة</string>
+      <key>two</key>
+      <string>بحث في قاعدتين</string>
+      <key>few</key>
+      <string>بحث في %1$ld قواعد</string>
+      <key>many</key>
+      <string>بحث في %1$ld قاعدةً</string>
+      <key>other</key>
+      <string>بحث في %1$ld قاعدة</string>
+    </dict>
+  </dict>
+  <key>settingsKnowledgeRuleCount</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>zero</key>
+      <string>%1$ld قاعدة</string>
+      <key>one</key>
+      <string>قاعدة واحدة</string>
+      <key>two</key>
+      <string>قاعدتان</string>
+      <key>few</key>
+      <string>%1$ld قواعد</string>
+      <key>many</key>
+      <string>%1$ld قاعدةً</string>
+      <key>other</key>
+      <string>%1$ld قاعدة</string>
+    </dict>
+  </dict>
   <key>settingsPhoneAutomationActive</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>

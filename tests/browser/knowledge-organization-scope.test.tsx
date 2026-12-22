@@ -49,8 +49,8 @@ const one = <T extends Element>(selector: string) => document.querySelector<T>(s
 const options = (select: HTMLSelectElement | null) =>
   [...(select?.options ?? [])].map((option) => option.text);
 const rows = () =>
-  [...document.querySelectorAll("[data-knowledge-row]")].map((row) =>
-    row.getAttribute("data-knowledge-row"),
+  [...document.querySelectorAll("[data-list-pane] [data-list-row]")].map((row) =>
+    row.getAttribute("data-list-row"),
   );
 
 test("the Project filter and the rule editor offer the organization by its group's name, and Save keeps a rule for it", async () => {

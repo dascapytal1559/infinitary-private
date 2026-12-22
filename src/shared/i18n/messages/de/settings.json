@@ -1512,8 +1512,31 @@
   "settingsKeyboardWarningOptionTypes": "{key} tippt „{character}“, doch sobald die Taste ein Tastenkürzel ist, nimmt kein Textfeld dieses Zeichen mehr von ihr an.",
   "settingsKeyboardWhereLabel": "Wo {key} für {command} wirkt",
   "settingsKnowledgeCancel": "Abbrechen",
+  "settingsKnowledgeChangedMost": "Am häufigsten geändert",
   "settingsKnowledgeEdit": "Bearbeiten",
+  "settingsKnowledgeFindConcepts": {
+    "plural": "count",
+    "one": "In {count} Begriff suchen",
+    "other": "In {count} Begriffen suchen"
+  },
+  "settingsKnowledgeFindFindings": {
+    "plural": "count",
+    "one": "In {count} Erkenntnis suchen",
+    "other": "In {count} Erkenntnissen suchen"
+  },
+  "settingsKnowledgeFindRules": {
+    "plural": "count",
+    "one": "In {count} Regel suchen",
+    "other": "In {count} Regeln suchen"
+  },
+  "settingsKnowledgeFromCard": "Karte",
+  "settingsKnowledgeFromCrewmateTab": "Tab „Crewmitglied“",
+  "settingsKnowledgeFromEarlier": "Früher",
+  "settingsKnowledgeFromMessage": "Nachricht",
+  "settingsKnowledgeFromSettings": "Einstellungen",
+  "settingsKnowledgeFromStanding": "Stehende Antwort",
   "settingsKnowledgeKeep": "Behalten",
+  "settingsKnowledgeKeptAbout": "Aus Quellen behalten, die du speichern lassen hast.",
   "settingsKnowledgeNewRule": "Neue Regel",
   "settingsKnowledgeNote": "Verlaufsnotiz",
   "settingsKnowledgeNoteDefault": "In den Einstellungen geschrieben",
@@ -1524,8 +1547,15 @@
   "settingsKnowledgeRefusedOther": "Nichts wurde gespeichert. Versuche es noch einmal, und wenn es wieder fehlschlägt, bitte deinen ersten Offizier, die Änderung vorzunehmen.",
   "settingsKnowledgeRetire": "Zurückziehen",
   "settingsKnowledgeRetireAsk": "Diese Regel zurückziehen? Die Crew liest sie nicht mehr; ihr Verlauf bleibt.",
+  "settingsKnowledgeRuleCount": {
+    "plural": "count",
+    "one": "{count} Regel",
+    "other": "{count} Regeln"
+  },
   "settingsKnowledgeRuleText": "Regel (Markdown)",
   "settingsKnowledgeRuleTitle": "Titel",
+  "settingsKnowledgeRules": "Regeln",
+  "settingsKnowledgeRulesAbout": "Dein erster Offizier und deine Crew lesen sie in jedem Zug.",
   "settingsKnowledgeSave": "Regel speichern",
   "settingsKnowledgeTitleCount": "{count} / {max}",
   "settingsKnowledgeUntil": "Behalten, bis die Aufgabe schließt",

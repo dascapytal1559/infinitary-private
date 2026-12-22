@@ -8,7 +8,7 @@ import { openWindow } from "./window";
 /**
  * The captain: "we got a double scroll-bar situation in settings-as-a-card,
  * in knowledge list view div and settings content div". In the Settings card
- * the Knowledge page fits the card's room, so its Directions list scrolls
+ * the Knowledge page fits the card's room, so its list of rules scrolls
  * and the Settings screen around it does not, at the laptop window and the
  * smallest one.
  *
@@ -34,13 +34,13 @@ test("Settings → Knowledge in the Settings card scrolls its list alone", async
   await userEvent.click(page.getByRole("button", { name: "Settings", exact: true }));
   const tabs = page.getByRole("tablist", { name: "Settings sections" });
   await userEvent.click(tabs.getByRole("tab", { name: "Knowledge", exact: true }));
-  await expect.poll(() => one("[data-knowledge-row]")).not.toBeNull();
+  await expect.poll(() => one("[data-list-pane] [data-list-row]")).not.toBeNull();
 
   for (const { width, height } of SIZES) {
     const size = `${width} x ${height}`;
     await page.viewport(width, height);
     await stageAtRest();
-    expect(scrolls(one('[data-knowledge-pane="directions"]')), `${size}: the list scrolls`).toBe(
+    expect(scrolls(one("[data-list-pane] [data-list-scroll]")), `${size}: the list scrolls`).toBe(
       true,
     );
     expect(

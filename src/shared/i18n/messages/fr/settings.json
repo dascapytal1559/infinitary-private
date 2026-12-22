@@ -1545,8 +1545,34 @@
   "settingsKeyboardWarningOptionTypes": "{key} saisit « {character} » ; une fois cette touche devenue un raccourci, aucun champ de texte ne l’acceptera plus.",
   "settingsKeyboardWhereLabel": "Où {key} fonctionne pour {command}",
   "settingsKnowledgeCancel": "Annuler",
+  "settingsKnowledgeChangedMost": "Modifiées le plus souvent",
   "settingsKnowledgeEdit": "Modifier",
+  "settingsKnowledgeFindConcepts": {
+    "plural": "count",
+    "one": "Rechercher dans {count} concept",
+    "many": "Rechercher dans {count} concepts",
+    "other": "Rechercher dans {count} concepts"
+  },
+  "settingsKnowledgeFindFindings": {
+    "plural": "count",
+    "one": "Rechercher dans {count} constat",
+    "many": "Rechercher dans {count} constats",
+    "other": "Rechercher dans {count} constats"
+  },
+  "settingsKnowledgeFindRules": {
+    "plural": "count",
+    "one": "Rechercher dans {count} règle",
+    "many": "Rechercher dans {count} de règles",
+    "other": "Rechercher dans {count} règles"
+  },
+  "settingsKnowledgeFromCard": "Carte",
+  "settingsKnowledgeFromCrewmateTab": "Onglet Équipier",
+  "settingsKnowledgeFromEarlier": "Avant",
+  "settingsKnowledgeFromMessage": "Message",
+  "settingsKnowledgeFromSettings": "Réglages",
+  "settingsKnowledgeFromStanding": "Réponse permanente",
   "settingsKnowledgeKeep": "Garder",
+  "settingsKnowledgeKeptAbout": "Gardé depuis des sources que vous avez demandé de conserver.",
   "settingsKnowledgeNewRule": "Nouvelle règle",
   "settingsKnowledgeNote": "Note d’historique",
   "settingsKnowledgeNoteDefault": "Écrite dans les réglages",
@@ -1557,8 +1583,16 @@
   "settingsKnowledgeRefusedOther": "Rien n’a été enregistré. Réessayez, et si l’échec se répète, demandez à votre second de faire la modification.",
   "settingsKnowledgeRetire": "Retirer",
   "settingsKnowledgeRetireAsk": "Retirer cette règle ? L’équipage cesse de la lire ; son historique reste.",
+  "settingsKnowledgeRuleCount": {
+    "plural": "count",
+    "one": "{count} règle",
+    "many": "{count} de règles",
+    "other": "{count} règles"
+  },
   "settingsKnowledgeRuleText": "Règle (markdown)",
   "settingsKnowledgeRuleTitle": "Titre",
+  "settingsKnowledgeRules": "Règles",
+  "settingsKnowledgeRulesAbout": "Votre second et l’équipage les lisent à chaque tour.",
   "settingsKnowledgeSave": "Enregistrer la règle",
   "settingsKnowledgeTitleCount": "{count} / {max}",
   "settingsKnowledgeUntil": "Garder jusqu’à la clôture de la tâche",

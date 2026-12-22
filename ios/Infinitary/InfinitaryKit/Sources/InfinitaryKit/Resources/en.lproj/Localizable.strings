@@ -6169,8 +6169,16 @@
 "settingsKeyboardWarningOptionTypes" = "%2$@ types “%1$@”, which no text field will take from this key once it is a shortcut.";
 "settingsKeyboardWhereLabel" = "Where %2$@ for %1$@ works";
 "settingsKnowledgeCancel" = "Cancel";
+"settingsKnowledgeChangedMost" = "Changed most often";
 "settingsKnowledgeEdit" = "Edit";
+"settingsKnowledgeFromCard" = "Card";
+"settingsKnowledgeFromCrewmateTab" = "Crewmate tab";
+"settingsKnowledgeFromEarlier" = "Earlier";
+"settingsKnowledgeFromMessage" = "Message";
+"settingsKnowledgeFromSettings" = "Settings";
+"settingsKnowledgeFromStanding" = "Standing reply";
 "settingsKnowledgeKeep" = "Keep";
+"settingsKnowledgeKeptAbout" = "Kept from sources you asked to save.";
 "settingsKnowledgeNewRule" = "New rule";
 "settingsKnowledgeNote" = "History note";
 "settingsKnowledgeNoteDefault" = "Written in Settings";
@@ -6183,6 +6191,8 @@
 "settingsKnowledgeRetireAsk" = "Retire this rule? Crew stop reading it; its history stays.";
 "settingsKnowledgeRuleText" = "Rule (markdown)";
 "settingsKnowledgeRuleTitle" = "Title";
+"settingsKnowledgeRules" = "Rules";
+"settingsKnowledgeRulesAbout" = "Your first mate and crewmates read these on every turn.";
 "settingsKnowledgeSave" = "Save rule";
 "settingsKnowledgeTitleCount" = "%1$@ / %2$@";
 "settingsKnowledgeUntil" = "Keep until task closes";

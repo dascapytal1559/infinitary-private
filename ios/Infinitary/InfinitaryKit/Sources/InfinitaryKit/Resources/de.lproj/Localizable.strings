@@ -6169,8 +6169,16 @@
 "settingsKeyboardWarningOptionTypes" = "%2$@ tippt „%1$@“, doch sobald die Taste ein Tastenkürzel ist, nimmt kein Textfeld dieses Zeichen mehr von ihr an.";
 "settingsKeyboardWhereLabel" = "Wo %2$@ für %1$@ wirkt";
 "settingsKnowledgeCancel" = "Abbrechen";
+"settingsKnowledgeChangedMost" = "Am häufigsten geändert";
 "settingsKnowledgeEdit" = "Bearbeiten";
+"settingsKnowledgeFromCard" = "Karte";
+"settingsKnowledgeFromCrewmateTab" = "Tab „Crewmitglied“";
+"settingsKnowledgeFromEarlier" = "Früher";
+"settingsKnowledgeFromMessage" = "Nachricht";
+"settingsKnowledgeFromSettings" = "Einstellungen";
+"settingsKnowledgeFromStanding" = "Stehende Antwort";
 "settingsKnowledgeKeep" = "Behalten";
+"settingsKnowledgeKeptAbout" = "Aus Quellen behalten, die du speichern lassen hast.";
 "settingsKnowledgeNewRule" = "Neue Regel";
 "settingsKnowledgeNote" = "Verlaufsnotiz";
 "settingsKnowledgeNoteDefault" = "In den Einstellungen geschrieben";
@@ -6183,6 +6191,8 @@
 "settingsKnowledgeRetireAsk" = "Diese Regel zurückziehen? Die Crew liest sie nicht mehr; ihr Verlauf bleibt.";
 "settingsKnowledgeRuleText" = "Regel (Markdown)";
 "settingsKnowledgeRuleTitle" = "Titel";
+"settingsKnowledgeRules" = "Regeln";
+"settingsKnowledgeRulesAbout" = "Dein erster Offizier und deine Crew lesen sie in jedem Zug.";
 "settingsKnowledgeSave" = "Regel speichern";
 "settingsKnowledgeTitleCount" = "%1$@ / %2$@";
 "settingsKnowledgeUntil" = "Behalten, bis die Aufgabe schließt";

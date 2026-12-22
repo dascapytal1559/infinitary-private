@@ -8148,8 +8148,40 @@
     <string name="settingsKeyboardWarningOptionTypes">يكتب %2$s «%1$s»، ولن يقبله أي حقل نص من هذا المفتاح بعد أن يصبح اختصارًا.</string>
     <string name="settingsKeyboardWhereLabel">أين يعمل %2$s لـ %1$s</string>
     <string name="settingsKnowledgeCancel">إلغاء</string>
+    <string name="settingsKnowledgeChangedMost">الأكثر تغييرًا</string>
     <string name="settingsKnowledgeEdit">تعديل</string>
+    <plurals name="settingsKnowledgeFindConcepts">
+        <item quantity="zero">بحث في %1$s مفهوم</item>
+        <item quantity="one">بحث في مفهوم واحد</item>
+        <item quantity="two">بحث في مفهومين</item>
+        <item quantity="few">بحث في %1$s مفاهيم</item>
+        <item quantity="many">بحث في %1$s مفهومًا</item>
+        <item quantity="other">بحث في %1$s مفهوم</item>
+    </plurals>
+    <plurals name="settingsKnowledgeFindFindings">
+        <item quantity="zero">بحث في %1$s نتيجة</item>
+        <item quantity="one">بحث في نتيجة واحدة</item>
+        <item quantity="two">بحث في نتيجتين</item>
+        <item quantity="few">بحث في %1$s نتائج</item>
+        <item quantity="many">بحث في %1$s نتيجةً</item>
+        <item quantity="other">بحث في %1$s نتيجة</item>
+    </plurals>
+    <plurals name="settingsKnowledgeFindRules">
+        <item quantity="zero">بحث في %1$s قاعدة</item>
+        <item quantity="one">بحث في قاعدة واحدة</item>
+        <item quantity="two">بحث في قاعدتين</item>
+        <item quantity="few">بحث في %1$s قواعد</item>
+        <item quantity="many">بحث في %1$s قاعدةً</item>
+        <item quantity="other">بحث في %1$s قاعدة</item>
+    </plurals>
+    <string name="settingsKnowledgeFromCard">بطاقة</string>
+    <string name="settingsKnowledgeFromCrewmateTab">تبويب فرد الطاقم</string>
+    <string name="settingsKnowledgeFromEarlier">سابقًا</string>
+    <string name="settingsKnowledgeFromMessage">رسالة</string>
+    <string name="settingsKnowledgeFromSettings">الإعدادات</string>
+    <string name="settingsKnowledgeFromStanding">رد قائم</string>
     <string name="settingsKnowledgeKeep">إبقاء</string>
+    <string name="settingsKnowledgeKeptAbout">محفوظة من مصادر طلبت حفظها.</string>
     <string name="settingsKnowledgeNewRule">قاعدة جديدة</string>
     <string name="settingsKnowledgeNote">ملاحظة السجل</string>
     <string name="settingsKnowledgeNoteDefault">كُتبت في الإعدادات</string>
@@ -8160,8 +8192,18 @@
     <string name="settingsKnowledgeRefusedOther">لم يُحفظ شيء. حاول مرة أخرى، وإن فشل ذلك مجددًا فاطلب من نائب القبطان إجراء التغيير.</string>
     <string name="settingsKnowledgeRetire">إيقاف</string>
     <string name="settingsKnowledgeRetireAsk">إيقاف هذه القاعدة؟ يتوقف الطاقم عن قراءتها ويبقى سجلها.</string>
+    <plurals name="settingsKnowledgeRuleCount">
+        <item quantity="zero">%1$s قاعدة</item>
+        <item quantity="one">قاعدة واحدة</item>
+        <item quantity="two">قاعدتان</item>
+        <item quantity="few">%1$s قواعد</item>
+        <item quantity="many">%1$s قاعدةً</item>
+        <item quantity="other">%1$s قاعدة</item>
+    </plurals>
     <string name="settingsKnowledgeRuleText">القاعدة (ماركداون)</string>
     <string name="settingsKnowledgeRuleTitle">العنوان</string>
+    <string name="settingsKnowledgeRules">القواعد</string>
+    <string name="settingsKnowledgeRulesAbout">يقرأ نائب القبطان والطاقم هذه القواعد في كل دور.</string>
     <string name="settingsKnowledgeSave">حفظ القاعدة</string>
     <string name="settingsKnowledgeTitleCount">%1$s / %2$s</string>
     <string name="settingsKnowledgeUntil">الإبقاء حتى تُغلق المهمة</string>

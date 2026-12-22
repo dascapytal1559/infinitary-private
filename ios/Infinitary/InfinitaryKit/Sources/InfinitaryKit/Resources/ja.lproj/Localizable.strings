@@ -6169,8 +6169,16 @@
 "settingsKeyboardWarningOptionTypes" = "%2$@ では「%1$@」が入力されますが、ショートカットにすると、どのテキスト欄でもこのキーからは入力できなくなります。";
 "settingsKeyboardWhereLabel" = "%1$@ の %2$@ が使える場所";
 "settingsKnowledgeCancel" = "キャンセル";
+"settingsKnowledgeChangedMost" = "変更が多い順";
 "settingsKnowledgeEdit" = "編集";
+"settingsKnowledgeFromCard" = "カード";
+"settingsKnowledgeFromCrewmateTab" = "乗組員タブ";
+"settingsKnowledgeFromEarlier" = "以前";
+"settingsKnowledgeFromMessage" = "メッセージ";
+"settingsKnowledgeFromSettings" = "設定";
+"settingsKnowledgeFromStanding" = "有効な返信";
 "settingsKnowledgeKeep" = "残す";
+"settingsKnowledgeKeptAbout" = "保存を頼んだ情報源から残しています。";
 "settingsKnowledgeNewRule" = "新しいルール";
 "settingsKnowledgeNote" = "履歴メモ";
 "settingsKnowledgeNoteDefault" = "設定で記入";
@@ -6183,6 +6191,8 @@
 "settingsKnowledgeRetireAsk" = "このルールを廃止しますか？クルーは読まなくなりますが、履歴は残ります。";
 "settingsKnowledgeRuleText" = "ルール（Markdown）";
 "settingsKnowledgeRuleTitle" = "タイトル";
+"settingsKnowledgeRules" = "ルール";
+"settingsKnowledgeRulesAbout" = "一等航海士と乗組員が毎ターン読みます。";
 "settingsKnowledgeSave" = "ルールを保存";
 "settingsKnowledgeTitleCount" = "%1$@ / %2$@";
 "settingsKnowledgeUntil" = "タスクが終わるまで保持";

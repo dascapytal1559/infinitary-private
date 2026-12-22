@@ -45,8 +45,8 @@ test("New rule while a rule's editor is open opens an empty editor, and Save add
   await userEvent.click(page.getByRole("button", { name: "Settings", exact: true }));
   const tabs = page.getByRole("tablist", { name: "Settings sections" });
   await userEvent.click(tabs.getByRole("tab", { name: "Knowledge", exact: true }));
-  await expect.poll(() => one(`[data-knowledge-row="${RULE.id}"]`)).not.toBeNull();
-  await userEvent.click(page.elementLocator(one(`[data-knowledge-row="${RULE.id}"]`) as Element));
+  await expect.poll(() => one(`[data-list-row="${RULE.id}"]`)).not.toBeNull();
+  await userEvent.click(page.elementLocator(one(`[data-list-row="${RULE.id}"]`) as Element));
   await expect.poll(() => one("[data-knowledge-edit]")).not.toBeNull();
   await userEvent.click(page.elementLocator(one("[data-knowledge-edit]") as Element));
 
@@ -55,7 +55,7 @@ test("New rule while a rule's editor is open opens an empty editor, and Save add
   await expect.element(words).toHaveValue(RULE.text);
   await userEvent.fill(words, "Write every card in plain words, always.");
 
-  await userEvent.click(page.elementLocator(one("[data-knowledge-new-rule]") as Element));
+  await userEvent.click(page.elementLocator(one("[data-list-action] button") as Element));
   const fields = () =>
     [...(one("[data-knowledge-editor]")?.querySelectorAll("input, textarea") ?? [])].map(
       (field) => (field as HTMLInputElement | HTMLTextAreaElement).value,

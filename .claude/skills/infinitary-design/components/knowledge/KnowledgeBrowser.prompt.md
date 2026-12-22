@@ -2,7 +2,8 @@
 
 The knowledge browser shows your standing directions and your knowledge graph - concepts and findings, each with its evidence - as a 3D map of concepts and two structured lists, with one inspector beside them.
 It is the captain's approved design (FI3-1110, with its camera and connection revision) and exists in every build, stable included.
-In the app it is the Knowledge section of Settings (`src/renderer/src/settings/KnowledgeTab.tsx`, drawing `src/panels/knowledge/cards/browser.tsx`); the behavior is the app's `docs/knowledge.md`, "The browser".
+As a card it is the phone's Knowledge page (`src/panels/knowledge/cards/browser.tsx`); in the app the Knowledge section of Settings puts the same graph, inspectors and words on the list page Settings' registries share (`src/renderer/src/settings/KnowledgeTab.tsx`, `../core/ListPage`): Rules, Findings, Concepts and Graph as views under Find, the rows two lines each, the graph in the Graph overview and an opened entry's inspector in its place.
+The behavior is the app's `docs/knowledge.md`, "The browser".
 Browsing reads and never writes: rotating, selecting, filtering and opening evidence change no knowledge, record no use and approve nothing.
 The app's other surfaces open the same inspector: a reference in an answer (`../cards/ResponseCard`, Knowledge references in a body) and a task record's Knowledge used row (`../cards/TaskRecord`).
 
@@ -44,7 +45,7 @@ Under the title row, top to bottom:
 - **The tabs**: Directions, Graph, Concepts and Findings, text buttons in `--text-sm` `--fg-2` as a `tablist`; the selected one is `--accent-dim` with an `--accent` border and `--fg-1`. ← → move between them.
   On Directions, a Project filter at the right offers All projects, Everywhere (read by every crewmate in every project), First mate only (the captain scope, which no crewmate reads), and registered projects.
   It filters only directions and leaves the graph unchanged.
-- **The body**: the tab's pane on the left and the inspector on the right, a `--line-1` rule between them; in Settings → Knowledge the pane takes the list pages' one width, dragged by the same edge (`components/core/ListPage.prompt.md`), and both scroll on their own.
+- **The body**: the tab's pane on the left and the inspector on the right, a `--line-1` rule between them, both scrolling on their own.
 - **The live line** under the body: what the last selection or camera move did, `--text-sm` `--fg-3` (`role="status"`), with no height while empty.
 
 Mono `--text-xs` `--fg-3` carries every count and revision number; sentence case everywhere; no emoji.

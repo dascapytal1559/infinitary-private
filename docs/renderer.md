@@ -516,12 +516,13 @@ Only the desktop window draws it so; the phone apps keep their own Settings.
 
 ## List pages
 
-Settings' pages for a registry, a kind of thing a person has many of and opens one at a time, are one part: `ListPage` (`src/renderer/src/settings/ListPage.tsx`), which Programs and Features fill (the look is the design skill's `components/core/ListPage.prompt.md`).
+Settings' pages for a registry, a kind of thing a person has many of and opens one at a time, are one part: `ListPage` (`src/renderer/src/settings/ListPage.tsx`), which Programs, Features and Knowledge fill (the look is the design skill's `components/core/ListPage.prompt.md`).
 A page gives it groups of rows, the words Find looks for, at most one icon action, the open entry and an overview; the part owns the two sides, their scrolling, the keys and where focus lands, so no page has its own.
+A page may also give one row under Find that chooses which kind of entry the list holds (`views`, Knowledge's Rules, Findings, Concepts and Graph), controls under the last row (`foot`, such as a pager), its own names for the element that holds both sides (`hooks`) and a hold on that element (`root`); a group marked `bare` is the only one and draws no head.
 The page takes back the screen's padding and what a wide window leaves beside the section's column (`--settings-column`, `SettingsScreen.tsx`), so it reaches the card's edges and its first row stands within 110 px of the title bar.
 
 - **Width.**
-  `listWidth.ts` keeps one px width for every list page, Knowledge included, in this window's storage (`infinitary.listWidth`): 284 px until the person moves `ListDivider`, the list never under 240 px nor the entry under 360 px.
+  `listWidth.ts` keeps one px width for every list page in this window's storage (`infinitary.listWidth`): 284 px until the person moves `ListDivider`, the list never under 240 px nor the entry under 360 px.
   A window too narrow for it shows less and saves nothing, so widening gives it back.
 - **One side.**
   Under 720 px of page the open entry takes the list's place, with Back, and the divider goes; the arrows then only move focus.

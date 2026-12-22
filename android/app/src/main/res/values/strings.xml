@@ -7160,8 +7160,28 @@
     <string name="settingsKeyboardWarningOptionTypes">%2$s types “%1$s”, which no text field will take from this key once it is a shortcut.</string>
     <string name="settingsKeyboardWhereLabel">Where %2$s for %1$s works</string>
     <string name="settingsKnowledgeCancel">Cancel</string>
+    <string name="settingsKnowledgeChangedMost">Changed most often</string>
     <string name="settingsKnowledgeEdit">Edit</string>
+    <plurals name="settingsKnowledgeFindConcepts">
+        <item quantity="one">Find in %1$s concept</item>
+        <item quantity="other">Find in %1$s concepts</item>
+    </plurals>
+    <plurals name="settingsKnowledgeFindFindings">
+        <item quantity="one">Find in %1$s finding</item>
+        <item quantity="other">Find in %1$s findings</item>
+    </plurals>
+    <plurals name="settingsKnowledgeFindRules">
+        <item quantity="one">Find in %1$s rule</item>
+        <item quantity="other">Find in %1$s rules</item>
+    </plurals>
+    <string name="settingsKnowledgeFromCard">Card</string>
+    <string name="settingsKnowledgeFromCrewmateTab">Crewmate tab</string>
+    <string name="settingsKnowledgeFromEarlier">Earlier</string>
+    <string name="settingsKnowledgeFromMessage">Message</string>
+    <string name="settingsKnowledgeFromSettings">Settings</string>
+    <string name="settingsKnowledgeFromStanding">Standing reply</string>
     <string name="settingsKnowledgeKeep">Keep</string>
+    <string name="settingsKnowledgeKeptAbout">Kept from sources you asked to save.</string>
     <string name="settingsKnowledgeNewRule">New rule</string>
     <string name="settingsKnowledgeNote">History note</string>
     <string name="settingsKnowledgeNoteDefault">Written in Settings</string>
@@ -7172,8 +7192,14 @@
     <string name="settingsKnowledgeRefusedOther">Nothing was saved. Try again, and if it fails again, ask your first mate to make the change.</string>
     <string name="settingsKnowledgeRetire">Retire</string>
     <string name="settingsKnowledgeRetireAsk">Retire this rule? Crew stop reading it; its history stays.</string>
+    <plurals name="settingsKnowledgeRuleCount">
+        <item quantity="one">%1$s rule</item>
+        <item quantity="other">%1$s rules</item>
+    </plurals>
     <string name="settingsKnowledgeRuleText">Rule (markdown)</string>
     <string name="settingsKnowledgeRuleTitle">Title</string>
+    <string name="settingsKnowledgeRules">Rules</string>
+    <string name="settingsKnowledgeRulesAbout">Your first mate and crewmates read these on every turn.</string>
     <string name="settingsKnowledgeSave">Save rule</string>
     <string name="settingsKnowledgeTitleCount">%1$s / %2$s</string>
     <string name="settingsKnowledgeUntil">Keep until task closes</string>

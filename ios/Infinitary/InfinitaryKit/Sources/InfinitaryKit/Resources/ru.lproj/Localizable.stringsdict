@@ -4943,6 +4943,86 @@
       <string>Компьютер старпома. Старпом и экипаж на каждом компьютере попадают в %2$@ через эти входы.</string>
     </dict>
   </dict>
+  <key>settingsKnowledgeFindConcepts</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>Найти в %1$ld понятии</string>
+      <key>few</key>
+      <string>Найти в %1$ld понятиях</string>
+      <key>many</key>
+      <string>Найти в %1$ld понятиях</string>
+      <key>other</key>
+      <string>Найти в %1$ld понятия</string>
+    </dict>
+  </dict>
+  <key>settingsKnowledgeFindFindings</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>Найти в %1$ld выводе</string>
+      <key>few</key>
+      <string>Найти в %1$ld выводах</string>
+      <key>many</key>
+      <string>Найти в %1$ld выводах</string>
+      <key>other</key>
+      <string>Найти в %1$ld вывода</string>
+    </dict>
+  </dict>
+  <key>settingsKnowledgeFindRules</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>Найти в %1$ld правиле</string>
+      <key>few</key>
+      <string>Найти в %1$ld правилах</string>
+      <key>many</key>
+      <string>Найти в %1$ld правилах</string>
+      <key>other</key>
+      <string>Найти в %1$ld правила</string>
+    </dict>
+  </dict>
+  <key>settingsKnowledgeRuleCount</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>%1$ld правило</string>
+      <key>few</key>
+      <string>%1$ld правила</string>
+      <key>many</key>
+      <string>%1$ld правил</string>
+      <key>other</key>
+      <string>%1$ld правила</string>
+    </dict>
+  </dict>
   <key>settingsPhoneAutomationActive</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>

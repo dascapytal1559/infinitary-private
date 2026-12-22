@@ -6169,8 +6169,16 @@
 "settingsKeyboardWarningOptionTypes" = "%2$@ 키를 누르면 “%1$@” 글자가 입력되지만, 단축키로 정하면 어떤 입력란에서도 이 키로 그 글자를 입력할 수 없게 돼요.";
 "settingsKeyboardWhereLabel" = "%1$@의 %2$@ 키가 작동하는 곳";
 "settingsKnowledgeCancel" = "취소";
+"settingsKnowledgeChangedMost" = "가장 자주 바뀐 규칙";
 "settingsKnowledgeEdit" = "편집";
+"settingsKnowledgeFromCard" = "카드";
+"settingsKnowledgeFromCrewmateTab" = "선원 탭";
+"settingsKnowledgeFromEarlier" = "이전";
+"settingsKnowledgeFromMessage" = "메시지";
+"settingsKnowledgeFromSettings" = "설정";
+"settingsKnowledgeFromStanding" = "유효한 답장";
 "settingsKnowledgeKeep" = "유지";
+"settingsKnowledgeKeptAbout" = "저장해 달라고 한 출처에서 남겨 둔 것이에요.";
 "settingsKnowledgeNewRule" = "새 규칙";
 "settingsKnowledgeNote" = "기록 메모";
 "settingsKnowledgeNoteDefault" = "설정에서 작성";
@@ -6183,6 +6191,8 @@
 "settingsKnowledgeRetireAsk" = "이 규칙을 폐기할까요? 크루가 더 이상 읽지 않으며 기록은 남습니다.";
 "settingsKnowledgeRuleText" = "규칙(마크다운)";
 "settingsKnowledgeRuleTitle" = "제목";
+"settingsKnowledgeRules" = "규칙";
+"settingsKnowledgeRulesAbout" = "일등항해사와 선원들이 매 턴 읽어요.";
 "settingsKnowledgeSave" = "규칙 저장";
 "settingsKnowledgeTitleCount" = "%1$@ / %2$@";
 "settingsKnowledgeUntil" = "작업이 닫힐 때까지 유지";

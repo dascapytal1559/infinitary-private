@@ -1512,8 +1512,31 @@
   "settingsKeyboardWarningOptionTypes": "{key} types “{character}”, which no text field will take from this key once it is a shortcut.",
   "settingsKeyboardWhereLabel": "Where {key} for {command} works",
   "settingsKnowledgeCancel": "Cancel",
+  "settingsKnowledgeChangedMost": "Changed most often",
   "settingsKnowledgeEdit": "Edit",
+  "settingsKnowledgeFindConcepts": {
+    "plural": "count",
+    "one": "Find in {count} concept",
+    "other": "Find in {count} concepts"
+  },
+  "settingsKnowledgeFindFindings": {
+    "plural": "count",
+    "one": "Find in {count} finding",
+    "other": "Find in {count} findings"
+  },
+  "settingsKnowledgeFindRules": {
+    "plural": "count",
+    "one": "Find in {count} rule",
+    "other": "Find in {count} rules"
+  },
+  "settingsKnowledgeFromCard": "Card",
+  "settingsKnowledgeFromCrewmateTab": "Crewmate tab",
+  "settingsKnowledgeFromEarlier": "Earlier",
+  "settingsKnowledgeFromMessage": "Message",
+  "settingsKnowledgeFromSettings": "Settings",
+  "settingsKnowledgeFromStanding": "Standing reply",
   "settingsKnowledgeKeep": "Keep",
+  "settingsKnowledgeKeptAbout": "Kept from sources you asked to save.",
   "settingsKnowledgeNewRule": "New rule",
   "settingsKnowledgeNote": "History note",
   "settingsKnowledgeNoteDefault": "Written in Settings",
@@ -1524,8 +1547,15 @@
   "settingsKnowledgeRefusedOther": "Nothing was saved. Try again, and if it fails again, ask your first mate to make the change.",
   "settingsKnowledgeRetire": "Retire",
   "settingsKnowledgeRetireAsk": "Retire this rule? Crew stop reading it; its history stays.",
+  "settingsKnowledgeRuleCount": {
+    "plural": "count",
+    "one": "{count} rule",
+    "other": "{count} rules"
+  },
   "settingsKnowledgeRuleText": "Rule (markdown)",
   "settingsKnowledgeRuleTitle": "Title",
+  "settingsKnowledgeRules": "Rules",
+  "settingsKnowledgeRulesAbout": "Your first mate and crewmates read these on every turn.",
   "settingsKnowledgeSave": "Save rule",
   "settingsKnowledgeTitleCount": "{count} / {max}",
   "settingsKnowledgeUntil": "Keep until task closes",

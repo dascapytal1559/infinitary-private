@@ -4943,6 +4943,86 @@
       <string>Komputer pierwszego oficera. Twój pierwszy oficer i twoja załoga na każdym komputerze mają dostęp do %2$@ przez te logowania.</string>
     </dict>
   </dict>
+  <key>settingsKnowledgeFindConcepts</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>Szukaj w %1$ld pojęciu</string>
+      <key>few</key>
+      <string>Szukaj w %1$ld pojęciach</string>
+      <key>many</key>
+      <string>Szukaj w %1$ld pojęciach</string>
+      <key>other</key>
+      <string>Szukaj w %1$ld pojęcia</string>
+    </dict>
+  </dict>
+  <key>settingsKnowledgeFindFindings</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>Szukaj w %1$ld ustaleniu</string>
+      <key>few</key>
+      <string>Szukaj w %1$ld ustaleniach</string>
+      <key>many</key>
+      <string>Szukaj w %1$ld ustaleniach</string>
+      <key>other</key>
+      <string>Szukaj w %1$ld ustalenia</string>
+    </dict>
+  </dict>
+  <key>settingsKnowledgeFindRules</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>Szukaj w %1$ld regule</string>
+      <key>few</key>
+      <string>Szukaj w %1$ld regułach</string>
+      <key>many</key>
+      <string>Szukaj w %1$ld regułach</string>
+      <key>other</key>
+      <string>Szukaj w %1$ld reguły</string>
+    </dict>
+  </dict>
+  <key>settingsKnowledgeRuleCount</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>%1$ld reguła</string>
+      <key>few</key>
+      <string>%1$ld reguły</string>
+      <key>many</key>
+      <string>%1$ld reguł</string>
+      <key>other</key>
+      <string>%1$ld reguły</string>
+    </dict>
+  </dict>
   <key>settingsPhoneAutomationActive</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>

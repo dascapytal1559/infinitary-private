@@ -6415,8 +6415,19 @@ settingsKeyboardWarningOption	key
 settingsKeyboardWarningOptionTypes	character,key	
 settingsKeyboardWhereLabel	command,key	
 settingsKnowledgeCancel		
+settingsKnowledgeChangedMost		
 settingsKnowledgeEdit		
+settingsKnowledgeFindConcepts	count	count
+settingsKnowledgeFindFindings	count	count
+settingsKnowledgeFindRules	count	count
+settingsKnowledgeFromCard		
+settingsKnowledgeFromCrewmateTab		
+settingsKnowledgeFromEarlier		
+settingsKnowledgeFromMessage		
+settingsKnowledgeFromSettings		
+settingsKnowledgeFromStanding		
 settingsKnowledgeKeep		
+settingsKnowledgeKeptAbout		
 settingsKnowledgeNewRule		
 settingsKnowledgeNote		
 settingsKnowledgeNoteDefault		
@@ -6427,8 +6438,11 @@ settingsKnowledgeRefusedNoTask	task
 settingsKnowledgeRefusedOther		
 settingsKnowledgeRetire		
 settingsKnowledgeRetireAsk		
+settingsKnowledgeRuleCount	count	count
 settingsKnowledgeRuleText		
 settingsKnowledgeRuleTitle		
+settingsKnowledgeRules		
+settingsKnowledgeRulesAbout		
 settingsKnowledgeSave		
 settingsKnowledgeTitleCount	count,max	
 settingsKnowledgeUntil		

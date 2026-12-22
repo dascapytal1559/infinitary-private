@@ -189183,6 +189183,39 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Cancel`;
   }
+  function settingsKnowledgeChangedMost() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الأكثر تغييرًا`;
+      case "de":
+        return `Am häufigsten geändert`;
+      case "es":
+        return `Cambiadas más a menudo`;
+      case "fr":
+        return `Modifiées le plus souvent`;
+      case "ja":
+        return `変更が多い順`;
+      case "ko":
+        return `가장 자주 바뀐 규칙`;
+      case "pl":
+        return `Zmieniane najczęściej`;
+      case "pt-BR":
+        return `Alteradas com mais frequência`;
+      case "ru":
+        return `Чаще всего менялись`;
+      case "vi":
+        return `Thay đổi nhiều nhất`;
+      case "zh-Hans":
+        return `改动最多`;
+      case "zh-Hant":
+        return `變更最多`;
+      case "en-XA":
+        return `[Çĥáñĝéð ɱöšţ öƒţéñ ~~~~~~]`;
+      case "ar-XB":
+        return `‮Changed most often‬`;
+    }
+    return `Changed most often`;
+  }
   function settingsKnowledgeEdit() {
     switch (currentLanguage()) {
       case "ar":
@@ -189216,6 +189249,567 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Edit`;
   }
+  function settingsKnowledgeFindConcepts(input2) {
+    const count = formatNumber(input2.count);
+    switch (currentLanguage()) {
+      case "ar":
+        switch (pluralCategory(input2.count)) {
+          case "zero":
+            return `بحث في ${count} مفهوم`;
+          case "one":
+            return `بحث في مفهوم واحد`;
+          case "two":
+            return `بحث في مفهومين`;
+          case "few":
+            return `بحث في ${count} مفاهيم`;
+          case "many":
+            return `بحث في ${count} مفهومًا`;
+          default:
+            return `بحث في ${count} مفهوم`;
+        }
+      case "de":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `In ${count} Begriff suchen`;
+          default:
+            return `In ${count} Begriffen suchen`;
+        }
+      case "es":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `Buscar en ${count} concepto`;
+          case "many":
+            return `Buscar en ${count} de conceptos`;
+          default:
+            return `Buscar en ${count} conceptos`;
+        }
+      case "fr":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `Rechercher dans ${count} concept`;
+          case "many":
+            return `Rechercher dans ${count} concepts`;
+          default:
+            return `Rechercher dans ${count} concepts`;
+        }
+      case "ja":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `${count} 件の概念を検索`;
+        }
+      case "ko":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `개념 ${count}개에서 찾기`;
+        }
+      case "pl":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `Szukaj w ${count} pojęciu`;
+          case "few":
+            return `Szukaj w ${count} pojęciach`;
+          case "many":
+            return `Szukaj w ${count} pojęciach`;
+          default:
+            return `Szukaj w ${count} pojęcia`;
+        }
+      case "pt-BR":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `Buscar em ${count} conceito`;
+          case "many":
+            return `Buscar em ${count} de conceitos`;
+          default:
+            return `Buscar em ${count} conceitos`;
+        }
+      case "ru":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `Найти в ${count} понятии`;
+          case "few":
+            return `Найти в ${count} понятиях`;
+          case "many":
+            return `Найти в ${count} понятиях`;
+          default:
+            return `Найти в ${count} понятия`;
+        }
+      case "vi":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `Tìm trong ${count} khái niệm`;
+        }
+      case "zh-Hans":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `在 ${count} 个概念中查找`;
+        }
+      case "zh-Hant":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `在 ${count} 個概念中尋找`;
+        }
+      case "en-XA":
+        switch (pluralCategory(input2.count, "en")) {
+          case "one":
+            return `[Ƒîñð îñ ${count} çöñçéþţ ~~~~~~]`;
+          default:
+            return `[Ƒîñð îñ ${count} çöñçéþţš ~~~~~~]`;
+        }
+      case "ar-XB":
+        switch (pluralCategory(input2.count, "en")) {
+          case "one":
+            return `‮Find in ‬${count}‮ concept‬`;
+          default:
+            return `‮Find in ‬${count}‮ concepts‬`;
+        }
+    }
+    switch (pluralCategory(input2.count)) {
+      case "one":
+        return `Find in ${count} concept`;
+      default:
+        return `Find in ${count} concepts`;
+    }
+  }
+  function settingsKnowledgeFindFindings(input2) {
+    const count = formatNumber(input2.count);
+    switch (currentLanguage()) {
+      case "ar":
+        switch (pluralCategory(input2.count)) {
+          case "zero":
+            return `بحث في ${count} نتيجة`;
+          case "one":
+            return `بحث في نتيجة واحدة`;
+          case "two":
+            return `بحث في نتيجتين`;
+          case "few":
+            return `بحث في ${count} نتائج`;
+          case "many":
+            return `بحث في ${count} نتيجةً`;
+          default:
+            return `بحث في ${count} نتيجة`;
+        }
+      case "de":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `In ${count} Erkenntnis suchen`;
+          default:
+            return `In ${count} Erkenntnissen suchen`;
+        }
+      case "es":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `Buscar en ${count} hallazgo`;
+          case "many":
+            return `Buscar en ${count} de hallazgos`;
+          default:
+            return `Buscar en ${count} hallazgos`;
+        }
+      case "fr":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `Rechercher dans ${count} constat`;
+          case "many":
+            return `Rechercher dans ${count} constats`;
+          default:
+            return `Rechercher dans ${count} constats`;
+        }
+      case "ja":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `${count} 件の知見を検索`;
+        }
+      case "ko":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `발견 ${count}개에서 찾기`;
+        }
+      case "pl":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `Szukaj w ${count} ustaleniu`;
+          case "few":
+            return `Szukaj w ${count} ustaleniach`;
+          case "many":
+            return `Szukaj w ${count} ustaleniach`;
+          default:
+            return `Szukaj w ${count} ustalenia`;
+        }
+      case "pt-BR":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `Buscar em ${count} constatação`;
+          case "many":
+            return `Buscar em ${count} de constatações`;
+          default:
+            return `Buscar em ${count} constatações`;
+        }
+      case "ru":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `Найти в ${count} выводе`;
+          case "few":
+            return `Найти в ${count} выводах`;
+          case "many":
+            return `Найти в ${count} выводах`;
+          default:
+            return `Найти в ${count} вывода`;
+        }
+      case "vi":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `Tìm trong ${count} phát hiện`;
+        }
+      case "zh-Hans":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `在 ${count} 条发现中查找`;
+        }
+      case "zh-Hant":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `在 ${count} 項發現中尋找`;
+        }
+      case "en-XA":
+        switch (pluralCategory(input2.count, "en")) {
+          case "one":
+            return `[Ƒîñð îñ ${count} ƒîñðîñĝ ~~~~~~]`;
+          default:
+            return `[Ƒîñð îñ ${count} ƒîñðîñĝš ~~~~~~]`;
+        }
+      case "ar-XB":
+        switch (pluralCategory(input2.count, "en")) {
+          case "one":
+            return `‮Find in ‬${count}‮ finding‬`;
+          default:
+            return `‮Find in ‬${count}‮ findings‬`;
+        }
+    }
+    switch (pluralCategory(input2.count)) {
+      case "one":
+        return `Find in ${count} finding`;
+      default:
+        return `Find in ${count} findings`;
+    }
+  }
+  function settingsKnowledgeFindRules(input2) {
+    const count = formatNumber(input2.count);
+    switch (currentLanguage()) {
+      case "ar":
+        switch (pluralCategory(input2.count)) {
+          case "zero":
+            return `بحث في ${count} قاعدة`;
+          case "one":
+            return `بحث في قاعدة واحدة`;
+          case "two":
+            return `بحث في قاعدتين`;
+          case "few":
+            return `بحث في ${count} قواعد`;
+          case "many":
+            return `بحث في ${count} قاعدةً`;
+          default:
+            return `بحث في ${count} قاعدة`;
+        }
+      case "de":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `In ${count} Regel suchen`;
+          default:
+            return `In ${count} Regeln suchen`;
+        }
+      case "es":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `Buscar en ${count} regla`;
+          case "many":
+            return `Buscar en ${count} de reglas`;
+          default:
+            return `Buscar en ${count} reglas`;
+        }
+      case "fr":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `Rechercher dans ${count} règle`;
+          case "many":
+            return `Rechercher dans ${count} de règles`;
+          default:
+            return `Rechercher dans ${count} règles`;
+        }
+      case "ja":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `${count} 件のルールを検索`;
+        }
+      case "ko":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `규칙 ${count}개에서 찾기`;
+        }
+      case "pl":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `Szukaj w ${count} regule`;
+          case "few":
+            return `Szukaj w ${count} regułach`;
+          case "many":
+            return `Szukaj w ${count} regułach`;
+          default:
+            return `Szukaj w ${count} reguły`;
+        }
+      case "pt-BR":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `Buscar em ${count} regra`;
+          case "many":
+            return `Buscar em ${count} de regras`;
+          default:
+            return `Buscar em ${count} regras`;
+        }
+      case "ru":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `Найти в ${count} правиле`;
+          case "few":
+            return `Найти в ${count} правилах`;
+          case "many":
+            return `Найти в ${count} правилах`;
+          default:
+            return `Найти в ${count} правила`;
+        }
+      case "vi":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `Tìm trong ${count} quy tắc`;
+        }
+      case "zh-Hans":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `在 ${count} 条规则中查找`;
+        }
+      case "zh-Hant":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `在 ${count} 條規則中尋找`;
+        }
+      case "en-XA":
+        switch (pluralCategory(input2.count, "en")) {
+          case "one":
+            return `[Ƒîñð îñ ${count} ŕûļé ~~~~~]`;
+          default:
+            return `[Ƒîñð îñ ${count} ŕûļéš ~~~~~]`;
+        }
+      case "ar-XB":
+        switch (pluralCategory(input2.count, "en")) {
+          case "one":
+            return `‮Find in ‬${count}‮ rule‬`;
+          default:
+            return `‮Find in ‬${count}‮ rules‬`;
+        }
+    }
+    switch (pluralCategory(input2.count)) {
+      case "one":
+        return `Find in ${count} rule`;
+      default:
+        return `Find in ${count} rules`;
+    }
+  }
+  function settingsKnowledgeFromCard() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `بطاقة`;
+      case "de":
+        return `Karte`;
+      case "es":
+        return `Tarjeta`;
+      case "fr":
+        return `Carte`;
+      case "ja":
+        return `カード`;
+      case "ko":
+        return `카드`;
+      case "pl":
+        return `Karta`;
+      case "pt-BR":
+        return `Cartão`;
+      case "ru":
+        return `Карточка`;
+      case "vi":
+        return `Thẻ`;
+      case "zh-Hans":
+        return `卡片`;
+      case "zh-Hant":
+        return `卡片`;
+      case "en-XA":
+        return `[Çáŕð ~~]`;
+      case "ar-XB":
+        return `‮Card‬`;
+    }
+    return `Card`;
+  }
+  function settingsKnowledgeFromCrewmateTab() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تبويب فرد الطاقم`;
+      case "de":
+        return `Tab „Crewmitglied“`;
+      case "es":
+        return `Pestaña Tripulante`;
+      case "fr":
+        return `Onglet Équipier`;
+      case "ja":
+        return `乗組員タブ`;
+      case "ko":
+        return `선원 탭`;
+      case "pl":
+        return `Zakładka „Członek załogi”`;
+      case "pt-BR":
+        return `Aba Tripulante`;
+      case "ru":
+        return `Вкладка «Член экипажа»`;
+      case "vi":
+        return `Thẻ mục Thủy thủ`;
+      case "zh-Hans":
+        return `船员标签页`;
+      case "zh-Hant":
+        return `船員分頁`;
+      case "en-XA":
+        return `[Çŕéŵɱáţé ţáƀ ~~~~]`;
+      case "ar-XB":
+        return `‮Crewmate tab‬`;
+    }
+    return `Crewmate tab`;
+  }
+  function settingsKnowledgeFromEarlier() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `سابقًا`;
+      case "de":
+        return `Früher`;
+      case "es":
+        return `Antes`;
+      case "fr":
+        return `Avant`;
+      case "ja":
+        return `以前`;
+      case "ko":
+        return `이전`;
+      case "pl":
+        return `Wcześniej`;
+      case "pt-BR":
+        return `Antes`;
+      case "ru":
+        return `Раньше`;
+      case "vi":
+        return `Trước đây`;
+      case "zh-Hans":
+        return `早先`;
+      case "zh-Hant":
+        return `先前`;
+      case "en-XA":
+        return `[Éáŕļîéŕ ~~~]`;
+      case "ar-XB":
+        return `‮Earlier‬`;
+    }
+    return `Earlier`;
+  }
+  function settingsKnowledgeFromMessage() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `رسالة`;
+      case "de":
+        return `Nachricht`;
+      case "es":
+        return `Mensaje`;
+      case "fr":
+        return `Message`;
+      case "ja":
+        return `メッセージ`;
+      case "ko":
+        return `메시지`;
+      case "pl":
+        return `Wiadomość`;
+      case "pt-BR":
+        return `Mensagem`;
+      case "ru":
+        return `Сообщение`;
+      case "vi":
+        return `Tin nhắn`;
+      case "zh-Hans":
+        return `消息`;
+      case "zh-Hant":
+        return `訊息`;
+      case "en-XA":
+        return `[Ṁéššáĝé ~~~]`;
+      case "ar-XB":
+        return `‮Message‬`;
+    }
+    return `Message`;
+  }
+  function settingsKnowledgeFromSettings() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الإعدادات`;
+      case "de":
+        return `Einstellungen`;
+      case "es":
+        return `Ajustes`;
+      case "fr":
+        return `Réglages`;
+      case "ja":
+        return `設定`;
+      case "ko":
+        return `설정`;
+      case "pl":
+        return `Ustawienia`;
+      case "pt-BR":
+        return `Ajustes`;
+      case "ru":
+        return `Настройки`;
+      case "vi":
+        return `Cài đặt`;
+      case "zh-Hans":
+        return `设置`;
+      case "zh-Hant":
+        return `設定`;
+      case "en-XA":
+        return `[Šéţţîñĝš ~~~]`;
+      case "ar-XB":
+        return `‮Settings‬`;
+    }
+    return `Settings`;
+  }
+  function settingsKnowledgeFromStanding() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `رد قائم`;
+      case "de":
+        return `Stehende Antwort`;
+      case "es":
+        return `Respuesta vigente`;
+      case "fr":
+        return `Réponse permanente`;
+      case "ja":
+        return `有効な返信`;
+      case "ko":
+        return `유효한 답장`;
+      case "pl":
+        return `Stała odpowiedź`;
+      case "pt-BR":
+        return `Resposta permanente`;
+      case "ru":
+        return `Постоянный ответ`;
+      case "vi":
+        return `Phản hồi cố định`;
+      case "zh-Hans":
+        return `有效回复`;
+      case "zh-Hant":
+        return `有效回覆`;
+      case "en-XA":
+        return `[Šţáñðîñĝ ŕéþļý ~~~~~]`;
+      case "ar-XB":
+        return `‮Standing reply‬`;
+    }
+    return `Standing reply`;
+  }
   function settingsKnowledgeKeep() {
     switch (currentLanguage()) {
       case "ar":
@@ -189248,6 +189842,39 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Keep‬`;
     }
     return `Keep`;
+  }
+  function settingsKnowledgeKeptAbout() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `محفوظة من مصادر طلبت حفظها.`;
+      case "de":
+        return `Aus Quellen behalten, die du speichern lassen hast.`;
+      case "es":
+        return `Guardado de fuentes que pediste conservar.`;
+      case "fr":
+        return `Gardé depuis des sources que vous avez demandé de conserver.`;
+      case "ja":
+        return `保存を頼んだ情報源から残しています。`;
+      case "ko":
+        return `저장해 달라고 한 출처에서 남겨 둔 것이에요.`;
+      case "pl":
+        return `Zachowane ze źródeł, które kazałeś zapisać.`;
+      case "pt-BR":
+        return `Guardado de fontes que você pediu para salvar.`;
+      case "ru":
+        return `Сохранено из источников, которые вы просили сохранить.`;
+      case "vi":
+        return `Giữ lại từ các nguồn bạn đã nhờ lưu.`;
+      case "zh-Hans":
+        return `从你要求保存的来源中保留。`;
+      case "zh-Hant":
+        return `從你要求儲存的來源中保留。`;
+      case "en-XA":
+        return `[Ķéþţ ƒŕöɱ šöûŕçéš ýöû ášķéð ţö šáṽé. ~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Kept from sources you asked to save.‬`;
+    }
+    return `Kept from sources you asked to save.`;
   }
   function settingsKnowledgeNewRule() {
     switch (currentLanguage()) {
@@ -189581,6 +190208,127 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Retire this rule? Crew stop reading it; its history stays.`;
   }
+  function settingsKnowledgeRuleCount(input2) {
+    const count = formatNumber(input2.count);
+    switch (currentLanguage()) {
+      case "ar":
+        switch (pluralCategory(input2.count)) {
+          case "zero":
+            return `${count} قاعدة`;
+          case "one":
+            return `قاعدة واحدة`;
+          case "two":
+            return `قاعدتان`;
+          case "few":
+            return `${count} قواعد`;
+          case "many":
+            return `${count} قاعدةً`;
+          default:
+            return `${count} قاعدة`;
+        }
+      case "de":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `${count} Regel`;
+          default:
+            return `${count} Regeln`;
+        }
+      case "es":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `${count} regla`;
+          case "many":
+            return `${count} de reglas`;
+          default:
+            return `${count} reglas`;
+        }
+      case "fr":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `${count} règle`;
+          case "many":
+            return `${count} de règles`;
+          default:
+            return `${count} règles`;
+        }
+      case "ja":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `ルール${count}件`;
+        }
+      case "ko":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `규칙 ${count}개`;
+        }
+      case "pl":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `${count} reguła`;
+          case "few":
+            return `${count} reguły`;
+          case "many":
+            return `${count} reguł`;
+          default:
+            return `${count} reguły`;
+        }
+      case "pt-BR":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `${count} regra`;
+          case "many":
+            return `${count} de regras`;
+          default:
+            return `${count} regras`;
+        }
+      case "ru":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `${count} правило`;
+          case "few":
+            return `${count} правила`;
+          case "many":
+            return `${count} правил`;
+          default:
+            return `${count} правила`;
+        }
+      case "vi":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `${count} quy tắc`;
+        }
+      case "zh-Hans":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `${count} 条规则`;
+        }
+      case "zh-Hant":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `${count} 條規則`;
+        }
+      case "en-XA":
+        switch (pluralCategory(input2.count, "en")) {
+          case "one":
+            return `[${count} ŕûļé ~~]`;
+          default:
+            return `[${count} ŕûļéš ~~]`;
+        }
+      case "ar-XB":
+        switch (pluralCategory(input2.count, "en")) {
+          case "one":
+            return `${count}‮ rule‬`;
+          default:
+            return `${count}‮ rules‬`;
+        }
+    }
+    switch (pluralCategory(input2.count)) {
+      case "one":
+        return `${count} rule`;
+      default:
+        return `${count} rules`;
+    }
+  }
   function settingsKnowledgeRuleText() {
     switch (currentLanguage()) {
       case "ar":
@@ -189646,6 +190394,72 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Title‬`;
     }
     return `Title`;
+  }
+  function settingsKnowledgeRules() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `القواعد`;
+      case "de":
+        return `Regeln`;
+      case "es":
+        return `Reglas`;
+      case "fr":
+        return `Règles`;
+      case "ja":
+        return `ルール`;
+      case "ko":
+        return `규칙`;
+      case "pl":
+        return `Reguły`;
+      case "pt-BR":
+        return `Regras`;
+      case "ru":
+        return `Правила`;
+      case "vi":
+        return `Quy tắc`;
+      case "zh-Hans":
+        return `规则`;
+      case "zh-Hant":
+        return `規則`;
+      case "en-XA":
+        return `[Ŕûļéš ~~]`;
+      case "ar-XB":
+        return `‮Rules‬`;
+    }
+    return `Rules`;
+  }
+  function settingsKnowledgeRulesAbout() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يقرأ نائب القبطان والطاقم هذه القواعد في كل دور.`;
+      case "de":
+        return `Dein erster Offizier und deine Crew lesen sie in jedem Zug.`;
+      case "es":
+        return `Tu primer oficial y tu tripulación las leen en cada turno.`;
+      case "fr":
+        return `Votre second et l’équipage les lisent à chaque tour.`;
+      case "ja":
+        return `一等航海士と乗組員が毎ターン読みます。`;
+      case "ko":
+        return `일등항해사와 선원들이 매 턴 읽어요.`;
+      case "pl":
+        return `Pierwszy oficer i załoga czytają je w każdej turze.`;
+      case "pt-BR":
+        return `Seu imediato e a tripulação as leem a cada turno.`;
+      case "ru":
+        return `Старпом и экипаж читают их на каждом ходу.`;
+      case "vi":
+        return `Thuyền phó và thủy thủ đoàn đọc chúng ở mỗi lượt.`;
+      case "zh-Hans":
+        return `大副和船员们每一轮都会读取这些规则。`;
+      case "zh-Hant":
+        return `大副和船員每一輪都會讀取這些規則。`;
+      case "en-XA":
+        return `[Ýöûŕ ƒîŕšţ ɱáţé áñð çŕéŵɱáţéš ŕéáð ţĥéšé öñ éṽéŕý ţûŕñ. ~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Your first mate and crewmates read these on every turn.‬`;
+    }
+    return `Your first mate and crewmates read these on every turn.`;
   }
   function settingsKnowledgeSave() {
     switch (currentLanguage()) {
@@ -281406,8 +282220,19 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsKeyboardWarningOptionTypes,
     settingsKeyboardWhereLabel,
     settingsKnowledgeCancel,
+    settingsKnowledgeChangedMost,
     settingsKnowledgeEdit,
+    settingsKnowledgeFindConcepts,
+    settingsKnowledgeFindFindings,
+    settingsKnowledgeFindRules,
+    settingsKnowledgeFromCard,
+    settingsKnowledgeFromCrewmateTab,
+    settingsKnowledgeFromEarlier,
+    settingsKnowledgeFromMessage,
+    settingsKnowledgeFromSettings,
+    settingsKnowledgeFromStanding,
     settingsKnowledgeKeep,
+    settingsKnowledgeKeptAbout,
     settingsKnowledgeNewRule,
     settingsKnowledgeNote,
     settingsKnowledgeNoteDefault,
@@ -281418,8 +282243,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsKnowledgeRefusedOther,
     settingsKnowledgeRetire,
     settingsKnowledgeRetireAsk,
+    settingsKnowledgeRuleCount,
     settingsKnowledgeRuleText,
     settingsKnowledgeRuleTitle,
+    settingsKnowledgeRules,
+    settingsKnowledgeRulesAbout,
     settingsKnowledgeSave,
     settingsKnowledgeTitleCount,
     settingsKnowledgeUntil,
@@ -288852,8 +289680,19 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsKeyboardWarningOptionTypes": ["character", "key"],
     "settingsKeyboardWhereLabel": ["command", "key"],
     "settingsKnowledgeCancel": [],
+    "settingsKnowledgeChangedMost": [],
     "settingsKnowledgeEdit": [],
+    "settingsKnowledgeFindConcepts": ["count"],
+    "settingsKnowledgeFindFindings": ["count"],
+    "settingsKnowledgeFindRules": ["count"],
+    "settingsKnowledgeFromCard": [],
+    "settingsKnowledgeFromCrewmateTab": [],
+    "settingsKnowledgeFromEarlier": [],
+    "settingsKnowledgeFromMessage": [],
+    "settingsKnowledgeFromSettings": [],
+    "settingsKnowledgeFromStanding": [],
     "settingsKnowledgeKeep": [],
+    "settingsKnowledgeKeptAbout": [],
     "settingsKnowledgeNewRule": [],
     "settingsKnowledgeNote": [],
     "settingsKnowledgeNoteDefault": [],
@@ -288864,8 +289703,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsKnowledgeRefusedOther": [],
     "settingsKnowledgeRetire": [],
     "settingsKnowledgeRetireAsk": [],
+    "settingsKnowledgeRuleCount": ["count"],
     "settingsKnowledgeRuleText": [],
     "settingsKnowledgeRuleTitle": [],
+    "settingsKnowledgeRules": [],
+    "settingsKnowledgeRulesAbout": [],
     "settingsKnowledgeSave": [],
     "settingsKnowledgeTitleCount": ["count", "max"],
     "settingsKnowledgeUntil": [],

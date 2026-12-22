@@ -6169,8 +6169,16 @@
 "settingsKeyboardWarningOptionTypes" = "يكتب %2$@ «%1$@»، ولن يقبله أي حقل نص من هذا المفتاح بعد أن يصبح اختصارًا.";
 "settingsKeyboardWhereLabel" = "أين يعمل %2$@ لـ %1$@";
 "settingsKnowledgeCancel" = "إلغاء";
+"settingsKnowledgeChangedMost" = "الأكثر تغييرًا";
 "settingsKnowledgeEdit" = "تعديل";
+"settingsKnowledgeFromCard" = "بطاقة";
+"settingsKnowledgeFromCrewmateTab" = "تبويب فرد الطاقم";
+"settingsKnowledgeFromEarlier" = "سابقًا";
+"settingsKnowledgeFromMessage" = "رسالة";
+"settingsKnowledgeFromSettings" = "الإعدادات";
+"settingsKnowledgeFromStanding" = "رد قائم";
 "settingsKnowledgeKeep" = "إبقاء";
+"settingsKnowledgeKeptAbout" = "محفوظة من مصادر طلبت حفظها.";
 "settingsKnowledgeNewRule" = "قاعدة جديدة";
 "settingsKnowledgeNote" = "ملاحظة السجل";
 "settingsKnowledgeNoteDefault" = "كُتبت في الإعدادات";
@@ -6183,6 +6191,8 @@
 "settingsKnowledgeRetireAsk" = "إيقاف هذه القاعدة؟ يتوقف الطاقم عن قراءتها ويبقى سجلها.";
 "settingsKnowledgeRuleText" = "القاعدة (ماركداون)";
 "settingsKnowledgeRuleTitle" = "العنوان";
+"settingsKnowledgeRules" = "القواعد";
+"settingsKnowledgeRulesAbout" = "يقرأ نائب القبطان والطاقم هذه القواعد في كل دور.";
 "settingsKnowledgeSave" = "حفظ القاعدة";
 "settingsKnowledgeTitleCount" = "%1$@ / %2$@";
 "settingsKnowledgeUntil" = "الإبقاء حتى تُغلق المهمة";

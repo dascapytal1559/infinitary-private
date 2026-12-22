@@ -1545,8 +1545,34 @@
   "settingsKeyboardWarningOptionTypes": "{key} digita “{character}”, que nenhum campo de texto vai aceitar desta tecla quando ela for um atalho.",
   "settingsKeyboardWhereLabel": "Onde {key} funciona para {command}",
   "settingsKnowledgeCancel": "Cancelar",
+  "settingsKnowledgeChangedMost": "Alteradas com mais frequência",
   "settingsKnowledgeEdit": "Editar",
+  "settingsKnowledgeFindConcepts": {
+    "plural": "count",
+    "one": "Buscar em {count} conceito",
+    "many": "Buscar em {count} de conceitos",
+    "other": "Buscar em {count} conceitos"
+  },
+  "settingsKnowledgeFindFindings": {
+    "plural": "count",
+    "one": "Buscar em {count} constatação",
+    "many": "Buscar em {count} de constatações",
+    "other": "Buscar em {count} constatações"
+  },
+  "settingsKnowledgeFindRules": {
+    "plural": "count",
+    "one": "Buscar em {count} regra",
+    "many": "Buscar em {count} de regras",
+    "other": "Buscar em {count} regras"
+  },
+  "settingsKnowledgeFromCard": "Cartão",
+  "settingsKnowledgeFromCrewmateTab": "Aba Tripulante",
+  "settingsKnowledgeFromEarlier": "Antes",
+  "settingsKnowledgeFromMessage": "Mensagem",
+  "settingsKnowledgeFromSettings": "Ajustes",
+  "settingsKnowledgeFromStanding": "Resposta permanente",
   "settingsKnowledgeKeep": "Manter",
+  "settingsKnowledgeKeptAbout": "Guardado de fontes que você pediu para salvar.",
   "settingsKnowledgeNewRule": "Nova regra",
   "settingsKnowledgeNote": "Nota do histórico",
   "settingsKnowledgeNoteDefault": "Escrita nas Configurações",
@@ -1557,8 +1583,16 @@
   "settingsKnowledgeRefusedOther": "Nada foi salvo. Tente de novo e, se falhar outra vez, peça ao seu imediato para fazer a alteração.",
   "settingsKnowledgeRetire": "Aposentar",
   "settingsKnowledgeRetireAsk": "Aposentar esta regra? A tripulação deixa de lê-la; o histórico permanece.",
+  "settingsKnowledgeRuleCount": {
+    "plural": "count",
+    "one": "{count} regra",
+    "many": "{count} de regras",
+    "other": "{count} regras"
+  },
   "settingsKnowledgeRuleText": "Regra (markdown)",
   "settingsKnowledgeRuleTitle": "Título",
+  "settingsKnowledgeRules": "Regras",
+  "settingsKnowledgeRulesAbout": "Seu imediato e a tripulação as leem a cada turno.",
   "settingsKnowledgeSave": "Salvar regra",
   "settingsKnowledgeTitleCount": "{count} / {max}",
   "settingsKnowledgeUntil": "Manter até a tarefa fechar",

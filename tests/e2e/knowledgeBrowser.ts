@@ -4,11 +4,11 @@ import { bodyIn, frameIn } from "./frames";
 import { holdFrames } from "./heldFrames";
 
 /**
- * The knowledge browser (docs/knowledge.md, "Settings → Knowledge"): the
- * Knowledge panel's browser, drawn in Settings → Knowledge and read by its
- * stable hooks - a concept by its id, a connection by its id, a row, a tab,
- * an inspector section - never by its words. Every spec that reads it goes
- * through here.
+ * Settings → Knowledge (docs/knowledge.md, "Settings → Knowledge"): the list
+ * page Settings' registries share, filled with the Knowledge panel's graph
+ * and inspectors, and read by its stable hooks - a concept by its id, a
+ * connection by its id, a row, a view, an inspector section - never by its
+ * words. Every spec that reads it goes through here.
  */
 
 /** The app's own Knowledge panel, whose rows and header open Settings → Knowledge. */
@@ -71,9 +71,26 @@ export function connection(page: Page, id: string): Locator {
   return browser(page).locator(`[data-knowledge-connection="${id}"]`);
 }
 
-/** A row of a list - the Connections list, Concepts or Findings - by what it names. */
+/**
+ * A row by what it names: the list's rows (a rule, a finding, a concept) and
+ * the graph's Connections list, whose ids start `claim:` or `context:`. The
+ * rules' overview names a few rules again under Changed most often; those
+ * are not the list's.
+ */
 export function row(page: Page, id: string): Locator {
-  return browser(page).locator(`[data-knowledge-row="${id}"]`);
+  return browser(page).locator(
+    `:is([data-list-pane] [data-list-row="${id}"], [data-knowledge-row="${id}"])`,
+  );
+}
+
+/** The list's rows, in the view shown: rules, findings or concepts. */
+export function listRows(page: Page): Locator {
+  return browser(page).locator("[data-list-pane] [data-list-row]");
+}
+
+/** The list's Find field. */
+export function find(page: Page): Locator {
+  return browser(page).locator("[data-list-find]");
 }
 
 export function tab(page: Page, name: "graph" | "concepts" | "findings" | "directions"): Locator {
@@ -124,16 +141,18 @@ export async function focusInBrowser(page: Page): Promise<string | null> {
   return browser(page).evaluate((root) => {
     const active = root.ownerDocument.activeElement;
     if (!active) return null;
+    if (active.matches("[data-list-find]")) return "find";
+    if (active.matches("[data-list-back]")) return "back";
     for (const name of [
+      "data-list-row",
       "data-knowledge-row",
       "data-knowledge-tab",
       "data-knowledge-section",
       "data-knowledge-heading",
-      "data-knowledge-find",
       "data-knowledge-scope-select",
     ]) {
       const value = active.getAttribute(name);
-      if (value !== null) return `${name.replace("data-knowledge-", "")}:${value}`;
+      if (value !== null) return `${name.replace(/^data-(knowledge|list)-/, "")}:${value}`;
     }
     if (active.matches("[data-knowledge-drawing]")) return "graph";
     return active.tagName.toLowerCase();
@@ -277,10 +296,16 @@ export function knowledgeSummary(page: Page): Locator {
   return knowledgePanel(page).locator("[data-panel-summary]");
 }
 
-/** Project applicability filters only Directions; the graph stays captain-owned. */
+/**
+ * Project applicability filters only the rules, in their overview; the graph
+ * stays captain-owned. Esc first puts any open entry away for the overview.
+ */
 export async function filterDirections(page: Page, scope: string): Promise<void> {
   await pressIn(tab(page, "directions"));
-  await browser(page).locator("[data-knowledge-scope-select]").selectOption(scope);
+  const select = browser(page).locator("[data-knowledge-scope-select]");
+  if ((await select.count()) === 0)
+    await browser(page).locator('[data-list-pane] [data-list-row][tabindex="0"]').press("Escape");
+  await select.selectOption(scope);
 }
 
 /** The knowledge references a card body's frame linked, in the order the body writes them. */

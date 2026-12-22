@@ -6169,8 +6169,16 @@
 "settingsKeyboardWarningOptionTypes" = "%2$@ digita “%1$@”, que nenhum campo de texto vai aceitar desta tecla quando ela for um atalho.";
 "settingsKeyboardWhereLabel" = "Onde %2$@ funciona para %1$@";
 "settingsKnowledgeCancel" = "Cancelar";
+"settingsKnowledgeChangedMost" = "Alteradas com mais frequência";
 "settingsKnowledgeEdit" = "Editar";
+"settingsKnowledgeFromCard" = "Cartão";
+"settingsKnowledgeFromCrewmateTab" = "Aba Tripulante";
+"settingsKnowledgeFromEarlier" = "Antes";
+"settingsKnowledgeFromMessage" = "Mensagem";
+"settingsKnowledgeFromSettings" = "Ajustes";
+"settingsKnowledgeFromStanding" = "Resposta permanente";
 "settingsKnowledgeKeep" = "Manter";
+"settingsKnowledgeKeptAbout" = "Guardado de fontes que você pediu para salvar.";
 "settingsKnowledgeNewRule" = "Nova regra";
 "settingsKnowledgeNote" = "Nota do histórico";
 "settingsKnowledgeNoteDefault" = "Escrita nas Configurações";
@@ -6183,6 +6191,8 @@
 "settingsKnowledgeRetireAsk" = "Aposentar esta regra? A tripulação deixa de lê-la; o histórico permanece.";
 "settingsKnowledgeRuleText" = "Regra (markdown)";
 "settingsKnowledgeRuleTitle" = "Título";
+"settingsKnowledgeRules" = "Regras";
+"settingsKnowledgeRulesAbout" = "Seu imediato e a tripulação as leem a cada turno.";
 "settingsKnowledgeSave" = "Salvar regra";
 "settingsKnowledgeTitleCount" = "%1$@ / %2$@";
 "settingsKnowledgeUntil" = "Manter até a tarefa fechar";

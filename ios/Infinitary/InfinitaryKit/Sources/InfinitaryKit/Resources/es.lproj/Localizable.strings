@@ -6169,8 +6169,16 @@
 "settingsKeyboardWarningOptionTypes" = "%2$@ escribe «%1$@», y ningún campo de texto lo aceptará de esta tecla en cuanto sea un atajo.";
 "settingsKeyboardWhereLabel" = "Dónde funciona %2$@ para %1$@";
 "settingsKnowledgeCancel" = "Cancelar";
+"settingsKnowledgeChangedMost" = "Cambiadas más a menudo";
 "settingsKnowledgeEdit" = "Editar";
+"settingsKnowledgeFromCard" = "Tarjeta";
+"settingsKnowledgeFromCrewmateTab" = "Pestaña Tripulante";
+"settingsKnowledgeFromEarlier" = "Antes";
+"settingsKnowledgeFromMessage" = "Mensaje";
+"settingsKnowledgeFromSettings" = "Ajustes";
+"settingsKnowledgeFromStanding" = "Respuesta vigente";
 "settingsKnowledgeKeep" = "Conservar";
+"settingsKnowledgeKeptAbout" = "Guardado de fuentes que pediste conservar.";
 "settingsKnowledgeNewRule" = "Nueva regla";
 "settingsKnowledgeNote" = "Nota del historial";
 "settingsKnowledgeNoteDefault" = "Escrita en Ajustes";
@@ -6183,6 +6191,8 @@
 "settingsKnowledgeRetireAsk" = "¿Retirar esta regla? La tripulación deja de leerla; su historial se conserva.";
 "settingsKnowledgeRuleText" = "Regla (markdown)";
 "settingsKnowledgeRuleTitle" = "Título";
+"settingsKnowledgeRules" = "Reglas";
+"settingsKnowledgeRulesAbout" = "Tu primer oficial y tu tripulación las leen en cada turno.";
 "settingsKnowledgeSave" = "Guardar regla";
 "settingsKnowledgeTitleCount" = "%1$@ / %2$@";
 "settingsKnowledgeUntil" = "Conservar hasta que se cierre la tarea";

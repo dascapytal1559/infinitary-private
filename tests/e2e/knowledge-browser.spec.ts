@@ -5,7 +5,7 @@ import {
   ORBIT_KEY_STEP,
   zoomStep,
 } from "../../src/panels/knowledge/graph";
-import { connectionSentence, counted } from "../../src/panels/knowledge/words";
+import { connectionSentence, counted, STANDING_WORDS } from "../../src/panels/knowledge/words";
 import { scratchDir } from "../helpers/scratchDirs";
 import { leaveSettings } from "./handoverCards";
 import {
@@ -19,6 +19,7 @@ import {
   dragGraph,
   drawnAt,
   filterDirections,
+  find,
   focusInBrowser,
   graph,
   holdBrowserFrames,
@@ -29,6 +30,7 @@ import {
   knowledgeOpen,
   knowledgePanel,
   knowledgeSummary,
+  listRows,
   OPEN_KNOWLEDGE,
   pressIn,
   pressKnowledgeGraph,
@@ -140,8 +142,6 @@ test("Open Knowledge by name, then the keys walk the graph, orbit and zoom it, o
       // By name: Evidence comes first.
       await page.keyboard.press("ArrowRight");
       await expect(concept(page, k.evidence)).toHaveAttribute("aria-selected", "true");
-      await expect(inspector(page)).toHaveAttribute("data-knowledge-inspector", k.evidence);
-      await expect(browser(page).locator("[data-knowledge-explanation]")).toBeVisible();
       for (const id of [
         `claim:${k.pins}`,
         `claim:${k.retains}`,
@@ -153,7 +153,10 @@ test("Open Knowledge by name, then the keys walk the graph, orbit and zoom it, o
       await expect(concept(page, k.reuse)).toHaveAttribute("aria-selected", "true");
       await page.keyboard.press("ArrowLeft");
       await expect(concept(page, k.evidence)).toHaveAttribute("aria-selected", "true");
+      // The inspector takes the graph's place on the entry's side.
       await page.keyboard.press("Enter");
+      await expect(inspector(page)).toHaveAttribute("data-knowledge-inspector", k.evidence);
+      await expect(browser(page).locator("[data-knowledge-explanation]")).toBeVisible();
       await expect.poll(() => focusInBrowser(page)).toBe("section:overview");
       await page.keyboard.press("Escape");
       await expect.poll(() => focusInBrowser(page)).toBe("graph");
@@ -209,7 +212,7 @@ test("Open Knowledge by name, then the keys walk the graph, orbit and zoom it, o
       await expect.poll(() => camera(page)).toEqual(HOME);
     });
 
-    await test.step("the Connections list opens a claim: its line and ends lit, its sentence and standing at once, then its evidence", async () => {
+    await test.step("the Connections list chooses a claim, its line and ends lit, and opens it: its sentence and standing at once, then its evidence", async () => {
       await focusOn(
         browser(page).locator('[data-knowledge-connections] [data-knowledge-row][tabindex="0"]'),
       );
@@ -217,6 +220,15 @@ test("Open Knowledge by name, then the keys walk the graph, orbit and zoom it, o
         await page.keyboard.press("ArrowDown");
       }
       await expect.poll(() => focusInBrowser(page)).toBe(`row:claim:${k.pins}`);
+      await expect(connection(page, `claim:${k.pins}`)).toHaveAttribute("data-lit", "");
+      await expect(connection(page, `claim:${k.retains}`)).not.toHaveAttribute("data-lit", "");
+      await expect(concept(page, k.evidence)).toHaveAttribute("aria-selected", "true");
+      await expect(concept(page, k.versions)).toHaveAttribute("aria-selected", "true");
+      await expect(
+        browser(page).locator(`[data-knowledge-predicate="claim:${k.pins}"]`),
+      ).toHaveCount(1);
+      // Enter opens it in the graph's place, its sentence and standing at once.
+      await page.keyboard.press("Enter");
       await expect(inspector(page)).toHaveAttribute("data-knowledge-inspector", `claim:${k.pins}`);
       await expect(browser(page).locator("[data-knowledge-heading]")).toHaveText(
         connectionSentence({
@@ -228,14 +240,6 @@ test("Open Knowledge by name, then the keys walk the graph, orbit and zoom it, o
       );
       // Its finding's cited file changed after it was kept: that shows at once.
       await expect(inspector(page).locator('[data-knowledge-standing="recheck"]')).toBeVisible();
-      await expect(connection(page, `claim:${k.pins}`)).toHaveAttribute("data-lit", "");
-      await expect(connection(page, `claim:${k.retains}`)).not.toHaveAttribute("data-lit", "");
-      await expect(concept(page, k.evidence)).toHaveAttribute("aria-selected", "true");
-      await expect(concept(page, k.versions)).toHaveAttribute("aria-selected", "true");
-      await expect(
-        browser(page).locator(`[data-knowledge-predicate="claim:${k.pins}"]`),
-      ).toHaveCount(1);
-      await page.keyboard.press("Enter");
       await expect.poll(() => focusInBrowser(page)).toBe("section:overview");
       await page.keyboard.press("ArrowRight");
       await expect.poll(() => focusInBrowser(page)).toBe("section:evidence");
@@ -245,19 +249,18 @@ test("Open Knowledge by name, then the keys walk the graph, orbit and zoom it, o
       await expect(source.locator("pre")).toContainText(PINS_CLAIM.cited);
     });
 
-    await test.step("Concepts keeps the selection, and Find narrows it by an alias", async () => {
-      await pressKey(tab(page, "graph"), "ArrowRight");
+    await test.step("the arrow before Graph is Concepts, which lists every concept, and Find narrows it by an alias", async () => {
+      await pressKey(tab(page, "graph"), "ArrowLeft");
       await expect.poll(() => focusInBrowser(page)).toBe("tab:concepts");
       await expect(tab(page, "concepts")).toHaveAttribute("aria-selected", "true");
-      const rows = browser(page).locator('[data-knowledge-list="concepts"] [data-knowledge-row]');
+      const rows = listRows(page);
       await expect(rows).toHaveCount(k.concepts.length);
-      await expect(inspector(page)).toHaveAttribute("data-knowledge-inspector", `claim:${k.pins}`);
-      await focusOn(browser(page).locator("[data-knowledge-find]"));
-      await typeInto(browser(page).locator("[data-knowledge-find]"), "retries");
+      await focusOn(find(page));
+      await typeInto(find(page), "retries");
       await expect(rows).toHaveCount(1);
       await expect(row(page, k.retry)).toBeVisible();
       await page.keyboard.press("Escape");
-      await expect(browser(page).locator("[data-knowledge-find]")).toHaveValue("");
+      await expect(find(page)).toHaveValue("");
       await expect(rows).toHaveCount(k.concepts.length);
     });
 
@@ -268,25 +271,30 @@ test("Open Knowledge by name, then the keys walk the graph, orbit and zoom it, o
       const frames = await holdBrowserFrames(page);
       // The browser shares the window's page, so the wait for a card at rest
       // would ask for a frame that is held (`cardArrived`).
-      await pressWindowKey(app, "Right", [], { whileArriving: true });
+      await pressWindowKey(app, "Left", [], { whileArriving: true });
       await expect(tab(page, "findings")).toHaveAttribute("aria-selected", "true");
-      const first = browser(page).locator(
-        '[data-knowledge-list="findings"] [data-knowledge-row][tabindex="0"]',
-      );
-      const id = await first.getAttribute("data-knowledge-row");
+      const first = listRows(page).and(browser(page).locator('[tabindex="0"]'));
+      const id = await first.getAttribute("data-list-row");
       await focusOn(first);
       await frames.release();
       expect(await focusInBrowser(page)).toBe(`row:${id}`);
     });
 
-    await test.step("Findings shows each finding's standing, and filters for rechecking and for differing evidence", async () => {
+    await test.step("Findings marks each finding that needs a look with its standing, and filters for rechecking and for differing evidence", async () => {
       await expect(tab(page, "findings")).toHaveAttribute("aria-selected", "true");
-      const rows = browser(page).locator('[data-knowledge-list="findings"] [data-knowledge-row]');
+      const rows = listRows(page);
       await expect(rows).toHaveCount(4);
-      await expect(row(page, k.pins)).toHaveAttribute("data-knowledge-standing", "recheck");
-      await expect(row(page, k.keeps)).toHaveAttribute("data-knowledge-standing", "checked");
-      await expect(row(page, k.returns)).toHaveAttribute("data-knowledge-standing", "differing");
-      await expect(row(page, k.retains)).toHaveAttribute("data-knowledge-standing", "unchecked");
+      const look = (id: string) => row(page, id).locator('[data-list-mark="look"]');
+      await expect(look(k.pins)).toHaveCount(1);
+      await expect(row(page, k.pins).locator("[data-list-line]")).toContainText(
+        STANDING_WORDS.recheck,
+      );
+      await expect(look(k.returns)).toHaveCount(1);
+      await expect(row(page, k.returns).locator("[data-list-line]")).toContainText(
+        STANDING_WORDS.differing,
+      );
+      await expect(look(k.keeps)).toHaveCount(0);
+      await expect(look(k.retains)).toHaveCount(0);
       const filter = browser(page).locator("[data-knowledge-filter]");
       await filter.selectOption("recheck");
       await expect(rows).toHaveCount(1);
@@ -299,17 +307,16 @@ test("Open Knowledge by name, then the keys walk the graph, orbit and zoom it, o
     });
 
     await test.step("the inspector's History and Used in read a revised finding's revisions and its declared use", async () => {
-      await focusOn(
-        browser(page).locator(
-          '[data-knowledge-list="findings"] [data-knowledge-row][tabindex="0"]',
-        ),
-      );
+      await focusOn(listRows(page).and(browser(page).locator('[tabindex="0"]')));
       for (let i = 0; i < 4 && (await focusInBrowser(page)) !== `row:${k.retains}`; i++) {
         await page.keyboard.press("ArrowDown");
       }
       await expect.poll(() => focusInBrowser(page)).toBe(`row:${k.retains}`);
+      // Enter opens it and leaves the keyboard on its row.
       await page.keyboard.press("Enter");
-      await expect.poll(() => focusInBrowser(page)).toBe("section:overview");
+      await expect(inspector(page)).toHaveAttribute("data-knowledge-inspector", k.retains);
+      await expect.poll(() => focusInBrowser(page)).toBe(`row:${k.retains}`);
+      await focusOn(section(page, "overview"));
       await page.keyboard.press("ArrowRight");
       await page.keyboard.press("ArrowRight");
       await expect.poll(() => focusInBrowser(page)).toBe("section:history");
@@ -332,10 +339,10 @@ test("Open Knowledge by name, then the keys walk the graph, orbit and zoom it, o
     await test.step("Esc goes back to the list, then clears Find; browsing wrote no knowledge and filed no task", async () => {
       await page.keyboard.press("Escape");
       await expect.poll(() => focusInBrowser(page)).toBe(`row:${k.retains}`);
-      await focusOn(browser(page).locator("[data-knowledge-find]"));
-      await typeInto(browser(page).locator("[data-knowledge-find]"), "evidence");
+      await focusOn(find(page));
+      await typeInto(find(page), "evidence");
       await page.keyboard.press("Escape");
-      await expect(browser(page).locator("[data-knowledge-find]")).toHaveValue("");
+      await expect(find(page)).toHaveValue("");
       await expect(browsersOnStage(page)).toHaveCount(1);
       expect(await taskCount(page)).toBe(tasksBefore);
     });
@@ -345,7 +352,7 @@ test("Open Knowledge by name, then the keys walk the graph, orbit and zoom it, o
   expect(knowledgeRows(userDataDir)).toEqual(rowsBefore);
 });
 
-test("the graph orbits like a game camera with either button, a drag never selects, and the wheel zooms only while the graph has focus", async () => {
+test("the graph orbits like a game camera with either button, a drag never selects, the wheel zooms only while the graph has focus, and a click opens a concept", async () => {
   const userDataDir = scratchDir("infinitary-knowledge-camera-");
   const k = await seedKnowledge(userDataDir);
   const { app, page } = await launchApp({ userDataDir, withMockProvider: true });
@@ -359,8 +366,10 @@ test("the graph orbits like a game camera with either button, a drag never selec
     await pressIn(tab(page, "graph"));
     await expect(concept(page, k.evidence)).toBeVisible();
 
-    await clickConcept(page, k.evidence);
-    await expect(inspector(page)).toHaveAttribute("data-knowledge-inspector", k.evidence);
+    // The arrows choose Evidence, first by name, without opening it.
+    await focusOn(graph(page));
+    await page.keyboard.press("ArrowRight");
+    await expect(concept(page, k.evidence)).toHaveAttribute("aria-selected", "true");
     const ids = [
       k.evidence,
       k.versions,
@@ -383,7 +392,7 @@ test("the graph orbits like a game camera with either button, a drag never selec
     expect((await drawnAt(page, farthest as string)).x).toBeLessThan(
       before[farthest as string]?.x ?? 0,
     );
-    await expect(inspector(page)).toHaveAttribute("data-knowledge-inspector", k.evidence);
+    await expect(concept(page, k.evidence)).toHaveAttribute("aria-selected", "true");
 
     // The right button orbits the same way.
     await graph(page).press("Home");
@@ -407,7 +416,7 @@ test("the graph orbits like a game camera with either button, a drag never selec
     }, ids);
     if (!pressable) throw new Error("No concept is drawn where a press can reach it");
     await dragGraph(page, -60, 30, 0, { x: pressable.x, y: pressable.y });
-    await expect(inspector(page)).toHaveAttribute("data-knowledge-inspector", k.evidence);
+    await expect(concept(page, k.evidence)).toHaveAttribute("aria-selected", "true");
     await expect(concept(page, pressable.id)).not.toHaveAttribute("aria-selected", "true");
     const tilted = await camera(page);
     expect(tilted.yaw).toBeGreaterThan(HOME.yaw);
@@ -422,7 +431,7 @@ test("the graph orbits like a game camera with either button, a drag never selec
     await expect.poll(async () => (await camera(page)).zoom).toBe(HOME.zoom);
     expect(await wheelOnGraph(page, -100, { ctrlKey: true })).toEqual({ taken: false });
     expect(await wheelOnGraph(page, -100, { metaKey: true })).toEqual({ taken: false });
-    await focusOn(browser(page).locator("[data-knowledge-find]"));
+    await focusOn(find(page));
     expect(await wheelOnGraph(page, -100)).toEqual({ taken: false });
     expect((await camera(page)).zoom).toBe(HOME.zoom);
     const elsewhere = await browser(page).evaluate((root) => {
@@ -431,6 +440,14 @@ test("the graph orbits like a game camera with either button, a drag never selec
       return menu.defaultPrevented;
     });
     expect(elsewhere).toBe(false);
+
+    // A click on a concept opens it in the graph's place, and Esc brings the graph back.
+    await clickConcept(page, k.evidence);
+    await expect(inspector(page)).toHaveAttribute("data-knowledge-inspector", k.evidence);
+    await expect(graph(page)).toHaveCount(0);
+    await page.keyboard.press("Escape");
+    await expect(graph(page)).toBeVisible();
+    await expect.poll(() => focusInBrowser(page)).toBe("graph");
   } finally {
     await app.close();
   }
@@ -453,8 +470,9 @@ test("the panel’s Graph link opens the graph, a narrow page shows detail with 
 
     // A project with no directions remains a readable empty filter.
     await filterDirections(page, WEBSITE.id);
-    await expect(browser(page).locator('[data-knowledge-list="directions"]')).toBeVisible();
-    await expect(browser(page).locator("[data-knowledge-row]")).toHaveCount(0);
+    await expect(tab(page, "directions")).toHaveAttribute("aria-selected", "true");
+    await expect(browser(page).locator("[data-list-empty]")).toBeVisible();
+    await expect(listRows(page)).toHaveCount(0);
 
     await filterDirections(page, "all");
     await pressIn(tab(page, "findings"));
@@ -463,31 +481,38 @@ test("the panel’s Graph link opens the graph, a narrow page shows detail with 
     await pressIn(section(page, "evidence"));
     await expect(inspector(page)).toHaveAttribute("data-knowledge-inspector", k.pins);
 
-    // Under 720 px of page the inspector takes the pane's place, with Back.
+    // Under 720 px of page the open entry takes the list's place, with Back.
     // The smallest window leaves the page about that wide, less any room its
     // scroll bar takes, so a Size up from there puts it well under.
     await resizeWindow(app, page, { width: (await minimumWindowSize(app)).width, height: 1000 });
     await pressWindowKey(app, "=", ["meta"]);
     await expect(browser(page)).toHaveAttribute("data-narrow", "");
-    await expect(browser(page).locator("[data-knowledge-aside]")).toHaveCount(0);
-    await pressKey(row(page, k.pins), "Enter");
-    await expect(browser(page).locator("[data-knowledge-pane]")).toHaveCount(0);
+    await expect(browser(page).locator("[data-list-pane]")).toHaveCount(0);
     await expect(inspector(page)).toHaveAttribute("data-knowledge-inspector", k.pins);
-    await expect.poll(() => focusInBrowser(page)).toBe("section:evidence");
+    await expect(browser(page).locator("[data-list-back]")).toBeVisible();
+    await focusOn(section(page, "evidence"));
     await page.keyboard.press("Escape");
-    await expect(browser(page).locator("[data-knowledge-pane]")).toHaveCount(1);
+    await expect(browser(page).locator("[data-list-pane]")).toHaveCount(1);
+    await expect.poll(() => focusInBrowser(page)).toBe(`row:${k.pins}`);
+    await pressKey(row(page, k.pins), "Enter");
+    await expect(browser(page).locator("[data-list-pane]")).toHaveCount(0);
+    await expect(inspector(page)).toHaveAttribute("data-knowledge-inspector", k.pins);
+    await expect.poll(() => focusInBrowser(page)).toBe("back");
+    await page.keyboard.press("Enter");
+    await expect(browser(page).locator("[data-list-pane]")).toHaveCount(1);
     await expect(browsersOnStage(page)).toHaveCount(1);
 
     // Leaving Settings lets the place go: the next Knowledge page starts on
-    // Directions with the neutral camera and nothing inspected, which a page
-    // wide enough for the inspector beside the pane shows.
+    // the rules with the neutral camera and nothing open, which a page wide
+    // enough for the entry beside the list shows as the rules' overview.
     await resizeWindow(app, page, { width: 1600, height: 1000 });
     await leaveSettings(page);
     await expect(browsersOnStage(page)).toHaveCount(0);
     await runFromSearch(app, page, OPEN_KNOWLEDGE);
     await expect(browser(page)).toHaveAttribute("data-knowledge-scope", "captain");
     await expect(tab(page, "directions")).toHaveAttribute("aria-selected", "true");
-    await expect(inspector(page)).toHaveAttribute("data-knowledge-inspector", "");
+    await expect(browser(page).locator("[data-knowledge-scope-select]")).toBeVisible();
+    await expect(inspector(page)).toHaveCount(0);
     await pressIn(tab(page, "graph"));
     expect(await camera(page)).toEqual(HOME);
   } finally {

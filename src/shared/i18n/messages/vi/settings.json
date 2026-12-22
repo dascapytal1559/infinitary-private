@@ -1479,8 +1479,28 @@
   "settingsKeyboardWarningOptionTypes": "{key} gõ ra “{character}”, nhưng khi phím này đã thành phím tắt, sẽ không ô nhập văn bản nào nhận ký tự đó từ phím này nữa.",
   "settingsKeyboardWhereLabel": "Nơi phím {key} cho {command} hoạt động",
   "settingsKnowledgeCancel": "Hủy",
+  "settingsKnowledgeChangedMost": "Thay đổi nhiều nhất",
   "settingsKnowledgeEdit": "Sửa",
+  "settingsKnowledgeFindConcepts": {
+    "plural": "count",
+    "other": "Tìm trong {count} khái niệm"
+  },
+  "settingsKnowledgeFindFindings": {
+    "plural": "count",
+    "other": "Tìm trong {count} phát hiện"
+  },
+  "settingsKnowledgeFindRules": {
+    "plural": "count",
+    "other": "Tìm trong {count} quy tắc"
+  },
+  "settingsKnowledgeFromCard": "Thẻ",
+  "settingsKnowledgeFromCrewmateTab": "Thẻ mục Thủy thủ",
+  "settingsKnowledgeFromEarlier": "Trước đây",
+  "settingsKnowledgeFromMessage": "Tin nhắn",
+  "settingsKnowledgeFromSettings": "Cài đặt",
+  "settingsKnowledgeFromStanding": "Phản hồi cố định",
   "settingsKnowledgeKeep": "Giữ lại",
+  "settingsKnowledgeKeptAbout": "Giữ lại từ các nguồn bạn đã nhờ lưu.",
   "settingsKnowledgeNewRule": "Quy tắc mới",
   "settingsKnowledgeNote": "Ghi chú lịch sử",
   "settingsKnowledgeNoteDefault": "Viết trong Cài đặt",
@@ -1491,8 +1511,14 @@
   "settingsKnowledgeRefusedOther": "Chưa lưu gì. Hãy thử lại, và nếu vẫn không được, hãy nhờ thuyền phó của bạn thực hiện thay đổi.",
   "settingsKnowledgeRetire": "Ngừng",
   "settingsKnowledgeRetireAsk": "Ngừng quy tắc này? Phi hành đoàn sẽ không đọc nữa; lịch sử vẫn còn.",
+  "settingsKnowledgeRuleCount": {
+    "plural": "count",
+    "other": "{count} quy tắc"
+  },
   "settingsKnowledgeRuleText": "Quy tắc (markdown)",
   "settingsKnowledgeRuleTitle": "Tiêu đề",
+  "settingsKnowledgeRules": "Quy tắc",
+  "settingsKnowledgeRulesAbout": "Thuyền phó và thủy thủ đoàn đọc chúng ở mỗi lượt.",
   "settingsKnowledgeSave": "Lưu quy tắc",
   "settingsKnowledgeTitleCount": "{count} / {max}",
   "settingsKnowledgeUntil": "Giữ đến khi tác vụ đóng",

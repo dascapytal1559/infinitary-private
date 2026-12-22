@@ -6169,8 +6169,16 @@
 "settingsKeyboardWarningOptionTypes" = "%2$@ 会输入“%1$@”，设为快捷键后，任何文本框都无法再通过这个键输入它。";
 "settingsKeyboardWhereLabel" = "%1$@ 的 %2$@ 在哪里生效";
 "settingsKnowledgeCancel" = "取消";
+"settingsKnowledgeChangedMost" = "改动最多";
 "settingsKnowledgeEdit" = "编辑";
+"settingsKnowledgeFromCard" = "卡片";
+"settingsKnowledgeFromCrewmateTab" = "船员标签页";
+"settingsKnowledgeFromEarlier" = "早先";
+"settingsKnowledgeFromMessage" = "消息";
+"settingsKnowledgeFromSettings" = "设置";
+"settingsKnowledgeFromStanding" = "有效回复";
 "settingsKnowledgeKeep" = "保留";
+"settingsKnowledgeKeptAbout" = "从你要求保存的来源中保留。";
 "settingsKnowledgeNewRule" = "新规则";
 "settingsKnowledgeNote" = "历史备注";
 "settingsKnowledgeNoteDefault" = "在设置中编写";
@@ -6183,6 +6191,8 @@
 "settingsKnowledgeRetireAsk" = "停用这条规则？船员将不再读取它，历史记录会保留。";
 "settingsKnowledgeRuleText" = "规则（Markdown）";
 "settingsKnowledgeRuleTitle" = "标题";
+"settingsKnowledgeRules" = "规则";
+"settingsKnowledgeRulesAbout" = "大副和船员们每一轮都会读取这些规则。";
 "settingsKnowledgeSave" = "保存规则";
 "settingsKnowledgeTitleCount" = "%1$@ / %2$@";
 "settingsKnowledgeUntil" = "保留到任务关闭";

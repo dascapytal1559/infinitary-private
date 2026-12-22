@@ -6169,8 +6169,16 @@
 "settingsKeyboardWarningOptionTypes" = "%2$@ печатает «%1$@»; как только это сочетание станет командой, ни одно текстовое поле больше не получит от него этот символ.";
 "settingsKeyboardWhereLabel" = "Где работает %2$@ для команды «%1$@»";
 "settingsKnowledgeCancel" = "Отмена";
+"settingsKnowledgeChangedMost" = "Чаще всего менялись";
 "settingsKnowledgeEdit" = "Изменить";
+"settingsKnowledgeFromCard" = "Карточка";
+"settingsKnowledgeFromCrewmateTab" = "Вкладка «Член экипажа»";
+"settingsKnowledgeFromEarlier" = "Раньше";
+"settingsKnowledgeFromMessage" = "Сообщение";
+"settingsKnowledgeFromSettings" = "Настройки";
+"settingsKnowledgeFromStanding" = "Постоянный ответ";
 "settingsKnowledgeKeep" = "Оставить";
+"settingsKnowledgeKeptAbout" = "Сохранено из источников, которые вы просили сохранить.";
 "settingsKnowledgeNewRule" = "Новое правило";
 "settingsKnowledgeNote" = "Заметка для истории";
 "settingsKnowledgeNoteDefault" = "Записано в настройках";
@@ -6183,6 +6191,8 @@
 "settingsKnowledgeRetireAsk" = "Снять это правило? Экипаж перестанет его читать; история останется.";
 "settingsKnowledgeRuleText" = "Правило (markdown)";
 "settingsKnowledgeRuleTitle" = "Заголовок";
+"settingsKnowledgeRules" = "Правила";
+"settingsKnowledgeRulesAbout" = "Старпом и экипаж читают их на каждом ходу.";
 "settingsKnowledgeSave" = "Сохранить правило";
 "settingsKnowledgeTitleCount" = "%1$@ / %2$@";
 "settingsKnowledgeUntil" = "Хранить, пока задача не закроется";

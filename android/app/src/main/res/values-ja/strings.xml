@@ -6913,8 +6913,25 @@
     <string name="settingsKeyboardWarningOptionTypes">%2$s では「%1$s」が入力されますが、ショートカットにすると、どのテキスト欄でもこのキーからは入力できなくなります。</string>
     <string name="settingsKeyboardWhereLabel">%1$s の %2$s が使える場所</string>
     <string name="settingsKnowledgeCancel">キャンセル</string>
+    <string name="settingsKnowledgeChangedMost">変更が多い順</string>
     <string name="settingsKnowledgeEdit">編集</string>
+    <plurals name="settingsKnowledgeFindConcepts">
+        <item quantity="other">%1$s 件の概念を検索</item>
+    </plurals>
+    <plurals name="settingsKnowledgeFindFindings">
+        <item quantity="other">%1$s 件の知見を検索</item>
+    </plurals>
+    <plurals name="settingsKnowledgeFindRules">
+        <item quantity="other">%1$s 件のルールを検索</item>
+    </plurals>
+    <string name="settingsKnowledgeFromCard">カード</string>
+    <string name="settingsKnowledgeFromCrewmateTab">乗組員タブ</string>
+    <string name="settingsKnowledgeFromEarlier">以前</string>
+    <string name="settingsKnowledgeFromMessage">メッセージ</string>
+    <string name="settingsKnowledgeFromSettings">設定</string>
+    <string name="settingsKnowledgeFromStanding">有効な返信</string>
     <string name="settingsKnowledgeKeep">残す</string>
+    <string name="settingsKnowledgeKeptAbout">保存を頼んだ情報源から残しています。</string>
     <string name="settingsKnowledgeNewRule">新しいルール</string>
     <string name="settingsKnowledgeNote">履歴メモ</string>
     <string name="settingsKnowledgeNoteDefault">設定で記入</string>
@@ -6925,8 +6942,13 @@
     <string name="settingsKnowledgeRefusedOther">何も保存されませんでした。もう一度お試しください。再び失敗する場合は、一等航海士に変更を依頼してください。</string>
     <string name="settingsKnowledgeRetire">廃止</string>
     <string name="settingsKnowledgeRetireAsk">このルールを廃止しますか？クルーは読まなくなりますが、履歴は残ります。</string>
+    <plurals name="settingsKnowledgeRuleCount">
+        <item quantity="other">ルール%1$s件</item>
+    </plurals>
     <string name="settingsKnowledgeRuleText">ルール（Markdown）</string>
     <string name="settingsKnowledgeRuleTitle">タイトル</string>
+    <string name="settingsKnowledgeRules">ルール</string>
+    <string name="settingsKnowledgeRulesAbout">一等航海士と乗組員が毎ターン読みます。</string>
     <string name="settingsKnowledgeSave">ルールを保存</string>
     <string name="settingsKnowledgeTitleCount">%1$s / %2$s</string>
     <string name="settingsKnowledgeUntil">タスクが終わるまで保持</string>

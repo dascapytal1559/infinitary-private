@@ -7407,8 +7407,31 @@
     <string name="settingsKeyboardWarningOptionTypes">%2$s escribe «%1$s», y ningún campo de texto lo aceptará de esta tecla en cuanto sea un atajo.</string>
     <string name="settingsKeyboardWhereLabel">Dónde funciona %2$s para %1$s</string>
     <string name="settingsKnowledgeCancel">Cancelar</string>
+    <string name="settingsKnowledgeChangedMost">Cambiadas más a menudo</string>
     <string name="settingsKnowledgeEdit">Editar</string>
+    <plurals name="settingsKnowledgeFindConcepts">
+        <item quantity="one">Buscar en %1$s concepto</item>
+        <item quantity="many">Buscar en %1$s de conceptos</item>
+        <item quantity="other">Buscar en %1$s conceptos</item>
+    </plurals>
+    <plurals name="settingsKnowledgeFindFindings">
+        <item quantity="one">Buscar en %1$s hallazgo</item>
+        <item quantity="many">Buscar en %1$s de hallazgos</item>
+        <item quantity="other">Buscar en %1$s hallazgos</item>
+    </plurals>
+    <plurals name="settingsKnowledgeFindRules">
+        <item quantity="one">Buscar en %1$s regla</item>
+        <item quantity="many">Buscar en %1$s de reglas</item>
+        <item quantity="other">Buscar en %1$s reglas</item>
+    </plurals>
+    <string name="settingsKnowledgeFromCard">Tarjeta</string>
+    <string name="settingsKnowledgeFromCrewmateTab">Pestaña Tripulante</string>
+    <string name="settingsKnowledgeFromEarlier">Antes</string>
+    <string name="settingsKnowledgeFromMessage">Mensaje</string>
+    <string name="settingsKnowledgeFromSettings">Ajustes</string>
+    <string name="settingsKnowledgeFromStanding">Respuesta vigente</string>
     <string name="settingsKnowledgeKeep">Conservar</string>
+    <string name="settingsKnowledgeKeptAbout">Guardado de fuentes que pediste conservar.</string>
     <string name="settingsKnowledgeNewRule">Nueva regla</string>
     <string name="settingsKnowledgeNote">Nota del historial</string>
     <string name="settingsKnowledgeNoteDefault">Escrita en Ajustes</string>
@@ -7419,8 +7442,15 @@
     <string name="settingsKnowledgeRefusedOther">No se guardó nada. Inténtalo de nuevo y, si vuelve a fallar, pide a tu primer oficial que haga el cambio.</string>
     <string name="settingsKnowledgeRetire">Retirar</string>
     <string name="settingsKnowledgeRetireAsk">¿Retirar esta regla? La tripulación deja de leerla; su historial se conserva.</string>
+    <plurals name="settingsKnowledgeRuleCount">
+        <item quantity="one">%1$s regla</item>
+        <item quantity="many">%1$s de reglas</item>
+        <item quantity="other">%1$s reglas</item>
+    </plurals>
     <string name="settingsKnowledgeRuleText">Regla (markdown)</string>
     <string name="settingsKnowledgeRuleTitle">Título</string>
+    <string name="settingsKnowledgeRules">Reglas</string>
+    <string name="settingsKnowledgeRulesAbout">Tu primer oficial y tu tripulación las leen en cada turno.</string>
     <string name="settingsKnowledgeSave">Guardar regla</string>
     <string name="settingsKnowledgeTitleCount">%1$s / %2$s</string>
     <string name="settingsKnowledgeUntil">Conservar hasta que se cierre la tarea</string>

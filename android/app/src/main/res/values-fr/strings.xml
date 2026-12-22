@@ -7407,8 +7407,31 @@
     <string name="settingsKeyboardWarningOptionTypes">%2$s saisit « %1$s » ; une fois cette touche devenue un raccourci, aucun champ de texte ne l’acceptera plus.</string>
     <string name="settingsKeyboardWhereLabel">Où %2$s fonctionne pour %1$s</string>
     <string name="settingsKnowledgeCancel">Annuler</string>
+    <string name="settingsKnowledgeChangedMost">Modifiées le plus souvent</string>
     <string name="settingsKnowledgeEdit">Modifier</string>
+    <plurals name="settingsKnowledgeFindConcepts">
+        <item quantity="one">Rechercher dans %1$s concept</item>
+        <item quantity="many">Rechercher dans %1$s concepts</item>
+        <item quantity="other">Rechercher dans %1$s concepts</item>
+    </plurals>
+    <plurals name="settingsKnowledgeFindFindings">
+        <item quantity="one">Rechercher dans %1$s constat</item>
+        <item quantity="many">Rechercher dans %1$s constats</item>
+        <item quantity="other">Rechercher dans %1$s constats</item>
+    </plurals>
+    <plurals name="settingsKnowledgeFindRules">
+        <item quantity="one">Rechercher dans %1$s règle</item>
+        <item quantity="many">Rechercher dans %1$s de règles</item>
+        <item quantity="other">Rechercher dans %1$s règles</item>
+    </plurals>
+    <string name="settingsKnowledgeFromCard">Carte</string>
+    <string name="settingsKnowledgeFromCrewmateTab">Onglet Équipier</string>
+    <string name="settingsKnowledgeFromEarlier">Avant</string>
+    <string name="settingsKnowledgeFromMessage">Message</string>
+    <string name="settingsKnowledgeFromSettings">Réglages</string>
+    <string name="settingsKnowledgeFromStanding">Réponse permanente</string>
     <string name="settingsKnowledgeKeep">Garder</string>
+    <string name="settingsKnowledgeKeptAbout">Gardé depuis des sources que vous avez demandé de conserver.</string>
     <string name="settingsKnowledgeNewRule">Nouvelle règle</string>
     <string name="settingsKnowledgeNote">Note d’historique</string>
     <string name="settingsKnowledgeNoteDefault">Écrite dans les réglages</string>
@@ -7419,8 +7442,15 @@
     <string name="settingsKnowledgeRefusedOther">Rien n’a été enregistré. Réessayez, et si l’échec se répète, demandez à votre second de faire la modification.</string>
     <string name="settingsKnowledgeRetire">Retirer</string>
     <string name="settingsKnowledgeRetireAsk">Retirer cette règle ? L’équipage cesse de la lire ; son historique reste.</string>
+    <plurals name="settingsKnowledgeRuleCount">
+        <item quantity="one">%1$s règle</item>
+        <item quantity="many">%1$s de règles</item>
+        <item quantity="other">%1$s règles</item>
+    </plurals>
     <string name="settingsKnowledgeRuleText">Règle (markdown)</string>
     <string name="settingsKnowledgeRuleTitle">Titre</string>
+    <string name="settingsKnowledgeRules">Règles</string>
+    <string name="settingsKnowledgeRulesAbout">Votre second et l’équipage les lisent à chaque tour.</string>
     <string name="settingsKnowledgeSave">Enregistrer la règle</string>
     <string name="settingsKnowledgeTitleCount">%1$s / %2$s</string>
     <string name="settingsKnowledgeUntil">Garder jusqu’à la clôture de la tâche</string>

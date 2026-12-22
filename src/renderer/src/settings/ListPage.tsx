@@ -5,6 +5,7 @@ import {
   Fragment,
   type KeyboardEvent,
   type ReactNode,
+  type RefObject,
   useCallback,
   useEffect,
   useId,
@@ -51,7 +52,13 @@ export type ListEntry = {
   description?: string;
 };
 
-export type ListGroup = { id: string; name: string; entries: ListEntry[] };
+export type ListGroup = {
+  id: string;
+  name: string;
+  entries: ListEntry[];
+  /** The only group, named by what the page shows: its head is left out, and its name labels its rows. */
+  bare?: boolean;
+};
 
 export type ListOverview = {
   title: string;
@@ -100,7 +107,11 @@ export function ListPage({
   empty,
   find,
   action,
+  views,
   status,
+  foot,
+  hooks,
+  root,
   held = false,
   open,
   onOpen,
@@ -126,8 +137,16 @@ export function ListPage({
     busy?: boolean;
     onPress: () => void;
   };
+  /** One row under Find that chooses which kind of entry the list holds. */
+  views?: ReactNode;
   /** A line under Find, such as a read that failed. */
   status?: ReactNode;
+  /** Under the list's last row, such as the controls that turn its page. */
+  foot?: ReactNode;
+  /** The page's own names for the element that holds both sides. */
+  hooks?: { [name: `data-${string}`]: string };
+  /** The page's own hold on that element, to find its parts in. */
+  root?: RefObject<HTMLDivElement | null>;
   /** An answer the person asked for is on its way: the page stays, faint, and takes no press. */
   held?: boolean;
   open: string | null;
@@ -138,6 +157,9 @@ export function ListPage({
   overview: ListOverview | null;
 }) {
   const page = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    if (root) root.current = page.current;
+  });
   const scroller = useRef<HTMLDivElement>(null);
   const findField = useRef<HTMLInputElement>(null);
   const [pageWidth, setPageWidth] = useState(0);
@@ -236,6 +258,7 @@ export function ListPage({
   return (
     // biome-ignore lint/a11y/noStaticElementInteractions: Escape goes from whatever inside has focus to the page
     <div
+      {...hooks}
       ref={page}
       data-list-page={id}
       data-narrow={narrow ? "" : undefined}
@@ -278,6 +301,7 @@ export function ListPage({
               </span>
             )}
           </div>
+          {views}
           <div role="status" data-list-status="">
             {status}
           </div>
@@ -305,6 +329,7 @@ export function ListPage({
                 {empty}
               </p>
             )}
+            {foot}
             {narrow && !find.value && facts}
           </div>
         </section>
@@ -352,6 +377,12 @@ function Group({
   children: ReactNode;
 }) {
   const label = useId();
+  if (group.bare)
+    return (
+      <div data-list-group={group.id}>
+        <ul aria-label={group.name}>{children}</ul>
+      </div>
+    );
   return (
     <div data-list-group={group.id}>
       <div data-list-group-head="">

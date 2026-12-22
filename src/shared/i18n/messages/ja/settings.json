@@ -1479,8 +1479,28 @@
   "settingsKeyboardWarningOptionTypes": "{key} では「{character}」が入力されますが、ショートカットにすると、どのテキスト欄でもこのキーからは入力できなくなります。",
   "settingsKeyboardWhereLabel": "{command} の {key} が使える場所",
   "settingsKnowledgeCancel": "キャンセル",
+  "settingsKnowledgeChangedMost": "変更が多い順",
   "settingsKnowledgeEdit": "編集",
+  "settingsKnowledgeFindConcepts": {
+    "plural": "count",
+    "other": "{count} 件の概念を検索"
+  },
+  "settingsKnowledgeFindFindings": {
+    "plural": "count",
+    "other": "{count} 件の知見を検索"
+  },
+  "settingsKnowledgeFindRules": {
+    "plural": "count",
+    "other": "{count} 件のルールを検索"
+  },
+  "settingsKnowledgeFromCard": "カード",
+  "settingsKnowledgeFromCrewmateTab": "乗組員タブ",
+  "settingsKnowledgeFromEarlier": "以前",
+  "settingsKnowledgeFromMessage": "メッセージ",
+  "settingsKnowledgeFromSettings": "設定",
+  "settingsKnowledgeFromStanding": "有効な返信",
   "settingsKnowledgeKeep": "残す",
+  "settingsKnowledgeKeptAbout": "保存を頼んだ情報源から残しています。",
   "settingsKnowledgeNewRule": "新しいルール",
   "settingsKnowledgeNote": "履歴メモ",
   "settingsKnowledgeNoteDefault": "設定で記入",
@@ -1491,8 +1511,14 @@
   "settingsKnowledgeRefusedOther": "何も保存されませんでした。もう一度お試しください。再び失敗する場合は、一等航海士に変更を依頼してください。",
   "settingsKnowledgeRetire": "廃止",
   "settingsKnowledgeRetireAsk": "このルールを廃止しますか？クルーは読まなくなりますが、履歴は残ります。",
+  "settingsKnowledgeRuleCount": {
+    "plural": "count",
+    "other": "ルール{count}件"
+  },
   "settingsKnowledgeRuleText": "ルール（Markdown）",
   "settingsKnowledgeRuleTitle": "タイトル",
+  "settingsKnowledgeRules": "ルール",
+  "settingsKnowledgeRulesAbout": "一等航海士と乗組員が毎ターン読みます。",
   "settingsKnowledgeSave": "ルールを保存",
   "settingsKnowledgeTitleCount": "{count} / {max}",
   "settingsKnowledgeUntil": "タスクが終わるまで保持",

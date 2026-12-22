@@ -1,5 +1,5 @@
-A list page: how Settings shows a registry, a kind of thing a person has many of and opens one at a time, such as Programs and Features (the captain: "a list plus detail view").
-Knowledge shares its list width and its drag edge, and keeps a body of its own (`components/knowledge/KnowledgeBrowser`).
+A list page: how Settings shows a registry, a kind of thing a person has many of and opens one at a time, such as Programs, Features and Knowledge (the captain: "a list plus detail view").
+Knowledge fills it with its own graph and inspectors (`components/knowledge/KnowledgeBrowser`).
 
 **The two sides.**
 The page fills the Settings card from its title bar to its edges, beside the tab column: the list on the card's own ground, then a `--line-1` edge, then the open entry on `--bg-1`.
@@ -11,6 +11,9 @@ Under 720 px of page there is one side: the open entry takes the list's place, u
 **The head.**
 Find, 32 px tall, names how many it looks through ("Find in 16 programs"), so no count stands anywhere else.
 At most one 28 px icon action stands beside it; a second one belongs in the open entry.
+A page that holds more than one kind of entry, as Knowledge holds rules, findings, concepts and the graph, puts one row of views under Find, its left edge on Find's: each view 26 px tall at `--text-sm` in `--fg-2` with its mono count, the shown one on `--accent-dim` in `--fg-1` at 500, edge to edge.
+When the list is too narrow for every count the counts go, then the row wraps; a view's name is never cut.
+Find then names the shown view ("Find in 27 rules"), and the overview is that view's.
 A line about the whole page, such as a read that failed, stands under them at `--text-sm`.
 
 **The list.**
@@ -26,6 +29,8 @@ A mark may lead a row: a filled `--accent` dot for on, a hollow one for off or w
 No label, badge or time stands at a row's end; only a mark the person set does, such as a star.
 A kept record, such as a superseded feature, has its name in `--fg-2`.
 The open row is on `--accent-dim` with its name at 500; hover is `--bg-3`.
+
+Controls that turn a long list's pages stand under its last row.
 
 **The open entry.**
 Its title at 18 px over one line of state, with its actions at the end of the title's line: "Ask about this" first, then the page's own.

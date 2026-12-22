@@ -7160,8 +7160,28 @@
     <string name="settingsKeyboardWarningOptionTypes">%2$s tippt „%1$s“, doch sobald die Taste ein Tastenkürzel ist, nimmt kein Textfeld dieses Zeichen mehr von ihr an.</string>
     <string name="settingsKeyboardWhereLabel">Wo %2$s für %1$s wirkt</string>
     <string name="settingsKnowledgeCancel">Abbrechen</string>
+    <string name="settingsKnowledgeChangedMost">Am häufigsten geändert</string>
     <string name="settingsKnowledgeEdit">Bearbeiten</string>
+    <plurals name="settingsKnowledgeFindConcepts">
+        <item quantity="one">In %1$s Begriff suchen</item>
+        <item quantity="other">In %1$s Begriffen suchen</item>
+    </plurals>
+    <plurals name="settingsKnowledgeFindFindings">
+        <item quantity="one">In %1$s Erkenntnis suchen</item>
+        <item quantity="other">In %1$s Erkenntnissen suchen</item>
+    </plurals>
+    <plurals name="settingsKnowledgeFindRules">
+        <item quantity="one">In %1$s Regel suchen</item>
+        <item quantity="other">In %1$s Regeln suchen</item>
+    </plurals>
+    <string name="settingsKnowledgeFromCard">Karte</string>
+    <string name="settingsKnowledgeFromCrewmateTab">Tab „Crewmitglied“</string>
+    <string name="settingsKnowledgeFromEarlier">Früher</string>
+    <string name="settingsKnowledgeFromMessage">Nachricht</string>
+    <string name="settingsKnowledgeFromSettings">Einstellungen</string>
+    <string name="settingsKnowledgeFromStanding">Stehende Antwort</string>
     <string name="settingsKnowledgeKeep">Behalten</string>
+    <string name="settingsKnowledgeKeptAbout">Aus Quellen behalten, die du speichern lassen hast.</string>
     <string name="settingsKnowledgeNewRule">Neue Regel</string>
     <string name="settingsKnowledgeNote">Verlaufsnotiz</string>
     <string name="settingsKnowledgeNoteDefault">In den Einstellungen geschrieben</string>
@@ -7172,8 +7192,14 @@
     <string name="settingsKnowledgeRefusedOther">Nichts wurde gespeichert. Versuche es noch einmal, und wenn es wieder fehlschlägt, bitte deinen ersten Offizier, die Änderung vorzunehmen.</string>
     <string name="settingsKnowledgeRetire">Zurückziehen</string>
     <string name="settingsKnowledgeRetireAsk">Diese Regel zurückziehen? Die Crew liest sie nicht mehr; ihr Verlauf bleibt.</string>
+    <plurals name="settingsKnowledgeRuleCount">
+        <item quantity="one">%1$s Regel</item>
+        <item quantity="other">%1$s Regeln</item>
+    </plurals>
     <string name="settingsKnowledgeRuleText">Regel (Markdown)</string>
     <string name="settingsKnowledgeRuleTitle">Titel</string>
+    <string name="settingsKnowledgeRules">Regeln</string>
+    <string name="settingsKnowledgeRulesAbout">Dein erster Offizier und deine Crew lesen sie in jedem Zug.</string>
     <string name="settingsKnowledgeSave">Regel speichern</string>
     <string name="settingsKnowledgeTitleCount">%1$s / %2$s</string>
     <string name="settingsKnowledgeUntil">Behalten, bis die Aufgabe schließt</string>

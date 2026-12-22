@@ -54,7 +54,7 @@ test("one width for every list page, set by dragging or keys, kept across pages 
   expect(kept()).toBe(String(LIST_WIDTH_PX + 120));
 
   await openTab("Knowledge");
-  await near(() => box("[data-knowledge-pane]").width, LIST_WIDTH_PX + 120);
+  await near(list, LIST_WIDTH_PX + 120);
   await openTab("Features");
   await near(list, LIST_WIDTH_PX + 120);
 

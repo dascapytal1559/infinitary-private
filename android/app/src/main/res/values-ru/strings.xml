@@ -7654,8 +7654,34 @@
     <string name="settingsKeyboardWarningOptionTypes">%2$s печатает «%1$s»; как только это сочетание станет командой, ни одно текстовое поле больше не получит от него этот символ.</string>
     <string name="settingsKeyboardWhereLabel">Где работает %2$s для команды «%1$s»</string>
     <string name="settingsKnowledgeCancel">Отмена</string>
+    <string name="settingsKnowledgeChangedMost">Чаще всего менялись</string>
     <string name="settingsKnowledgeEdit">Изменить</string>
+    <plurals name="settingsKnowledgeFindConcepts">
+        <item quantity="one">Найти в %1$s понятии</item>
+        <item quantity="few">Найти в %1$s понятиях</item>
+        <item quantity="many">Найти в %1$s понятиях</item>
+        <item quantity="other">Найти в %1$s понятия</item>
+    </plurals>
+    <plurals name="settingsKnowledgeFindFindings">
+        <item quantity="one">Найти в %1$s выводе</item>
+        <item quantity="few">Найти в %1$s выводах</item>
+        <item quantity="many">Найти в %1$s выводах</item>
+        <item quantity="other">Найти в %1$s вывода</item>
+    </plurals>
+    <plurals name="settingsKnowledgeFindRules">
+        <item quantity="one">Найти в %1$s правиле</item>
+        <item quantity="few">Найти в %1$s правилах</item>
+        <item quantity="many">Найти в %1$s правилах</item>
+        <item quantity="other">Найти в %1$s правила</item>
+    </plurals>
+    <string name="settingsKnowledgeFromCard">Карточка</string>
+    <string name="settingsKnowledgeFromCrewmateTab">Вкладка «Член экипажа»</string>
+    <string name="settingsKnowledgeFromEarlier">Раньше</string>
+    <string name="settingsKnowledgeFromMessage">Сообщение</string>
+    <string name="settingsKnowledgeFromSettings">Настройки</string>
+    <string name="settingsKnowledgeFromStanding">Постоянный ответ</string>
     <string name="settingsKnowledgeKeep">Оставить</string>
+    <string name="settingsKnowledgeKeptAbout">Сохранено из источников, которые вы просили сохранить.</string>
     <string name="settingsKnowledgeNewRule">Новое правило</string>
     <string name="settingsKnowledgeNote">Заметка для истории</string>
     <string name="settingsKnowledgeNoteDefault">Записано в настройках</string>
@@ -7666,8 +7692,16 @@
     <string name="settingsKnowledgeRefusedOther">Ничего не сохранено. Попробуйте ещё раз, а если снова не получится, попросите старпома внести изменение.</string>
     <string name="settingsKnowledgeRetire">Снять</string>
     <string name="settingsKnowledgeRetireAsk">Снять это правило? Экипаж перестанет его читать; история останется.</string>
+    <plurals name="settingsKnowledgeRuleCount">
+        <item quantity="one">%1$s правило</item>
+        <item quantity="few">%1$s правила</item>
+        <item quantity="many">%1$s правил</item>
+        <item quantity="other">%1$s правила</item>
+    </plurals>
     <string name="settingsKnowledgeRuleText">Правило (markdown)</string>
     <string name="settingsKnowledgeRuleTitle">Заголовок</string>
+    <string name="settingsKnowledgeRules">Правила</string>
+    <string name="settingsKnowledgeRulesAbout">Старпом и экипаж читают их на каждом ходу.</string>
     <string name="settingsKnowledgeSave">Сохранить правило</string>
     <string name="settingsKnowledgeTitleCount">%1$s / %2$s</string>
     <string name="settingsKnowledgeUntil">Хранить, пока задача не закроется</string>

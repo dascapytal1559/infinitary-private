@@ -6913,8 +6913,25 @@
     <string name="settingsKeyboardWarningOptionTypes">%2$s gõ ra “%1$s”, nhưng khi phím này đã thành phím tắt, sẽ không ô nhập văn bản nào nhận ký tự đó từ phím này nữa.</string>
     <string name="settingsKeyboardWhereLabel">Nơi phím %2$s cho %1$s hoạt động</string>
     <string name="settingsKnowledgeCancel">Hủy</string>
+    <string name="settingsKnowledgeChangedMost">Thay đổi nhiều nhất</string>
     <string name="settingsKnowledgeEdit">Sửa</string>
+    <plurals name="settingsKnowledgeFindConcepts">
+        <item quantity="other">Tìm trong %1$s khái niệm</item>
+    </plurals>
+    <plurals name="settingsKnowledgeFindFindings">
+        <item quantity="other">Tìm trong %1$s phát hiện</item>
+    </plurals>
+    <plurals name="settingsKnowledgeFindRules">
+        <item quantity="other">Tìm trong %1$s quy tắc</item>
+    </plurals>
+    <string name="settingsKnowledgeFromCard">Thẻ</string>
+    <string name="settingsKnowledgeFromCrewmateTab">Thẻ mục Thủy thủ</string>
+    <string name="settingsKnowledgeFromEarlier">Trước đây</string>
+    <string name="settingsKnowledgeFromMessage">Tin nhắn</string>
+    <string name="settingsKnowledgeFromSettings">Cài đặt</string>
+    <string name="settingsKnowledgeFromStanding">Phản hồi cố định</string>
     <string name="settingsKnowledgeKeep">Giữ lại</string>
+    <string name="settingsKnowledgeKeptAbout">Giữ lại từ các nguồn bạn đã nhờ lưu.</string>
     <string name="settingsKnowledgeNewRule">Quy tắc mới</string>
     <string name="settingsKnowledgeNote">Ghi chú lịch sử</string>
     <string name="settingsKnowledgeNoteDefault">Viết trong Cài đặt</string>
@@ -6925,8 +6942,13 @@
     <string name="settingsKnowledgeRefusedOther">Chưa lưu gì. Hãy thử lại, và nếu vẫn không được, hãy nhờ thuyền phó của bạn thực hiện thay đổi.</string>
     <string name="settingsKnowledgeRetire">Ngừng</string>
     <string name="settingsKnowledgeRetireAsk">Ngừng quy tắc này? Phi hành đoàn sẽ không đọc nữa; lịch sử vẫn còn.</string>
+    <plurals name="settingsKnowledgeRuleCount">
+        <item quantity="other">%1$s quy tắc</item>
+    </plurals>
     <string name="settingsKnowledgeRuleText">Quy tắc (markdown)</string>
     <string name="settingsKnowledgeRuleTitle">Tiêu đề</string>
+    <string name="settingsKnowledgeRules">Quy tắc</string>
+    <string name="settingsKnowledgeRulesAbout">Thuyền phó và thủy thủ đoàn đọc chúng ở mỗi lượt.</string>
     <string name="settingsKnowledgeSave">Lưu quy tắc</string>
     <string name="settingsKnowledgeTitleCount">%1$s / %2$s</string>
     <string name="settingsKnowledgeUntil">Giữ đến khi tác vụ đóng</string>

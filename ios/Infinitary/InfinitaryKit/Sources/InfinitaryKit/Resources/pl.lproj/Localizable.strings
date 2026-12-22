@@ -6169,8 +6169,16 @@
 "settingsKeyboardWarningOptionTypes" = "%2$@ wpisuje „%1$@”, a gdy ten klawisz stanie się skrótem, żadne pole tekstowe nie przyjmie już z niego tego znaku.";
 "settingsKeyboardWhereLabel" = "Gdzie działa skrót %2$@ polecenia %1$@";
 "settingsKnowledgeCancel" = "Anuluj";
+"settingsKnowledgeChangedMost" = "Zmieniane najczęściej";
 "settingsKnowledgeEdit" = "Edytuj";
+"settingsKnowledgeFromCard" = "Karta";
+"settingsKnowledgeFromCrewmateTab" = "Zakładka „Członek załogi”";
+"settingsKnowledgeFromEarlier" = "Wcześniej";
+"settingsKnowledgeFromMessage" = "Wiadomość";
+"settingsKnowledgeFromSettings" = "Ustawienia";
+"settingsKnowledgeFromStanding" = "Stała odpowiedź";
 "settingsKnowledgeKeep" = "Zachowaj";
+"settingsKnowledgeKeptAbout" = "Zachowane ze źródeł, które kazałeś zapisać.";
 "settingsKnowledgeNewRule" = "Nowa reguła";
 "settingsKnowledgeNote" = "Notatka do historii";
 "settingsKnowledgeNoteDefault" = "Zapisano w Ustawieniach";
@@ -6183,6 +6191,8 @@
 "settingsKnowledgeRetireAsk" = "Wycofać tę regułę? Załoga przestanie ją czytać; jej historia zostaje.";
 "settingsKnowledgeRuleText" = "Reguła (markdown)";
 "settingsKnowledgeRuleTitle" = "Tytuł";
+"settingsKnowledgeRules" = "Reguły";
+"settingsKnowledgeRulesAbout" = "Pierwszy oficer i załoga czytają je w każdej turze.";
 "settingsKnowledgeSave" = "Zapisz regułę";
 "settingsKnowledgeTitleCount" = "%1$@ / %2$@";
 "settingsKnowledgeUntil" = "Obowiązuje do zamknięcia zadania";

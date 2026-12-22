@@ -6169,8 +6169,16 @@
 "settingsKeyboardWarningOptionTypes" = "%2$@ 會輸入「%1$@」，設為快速鍵後，任何文字欄位都無法再透過這個鍵輸入它。";
 "settingsKeyboardWhereLabel" = "%1$@ 的 %2$@ 在哪裡有效";
 "settingsKnowledgeCancel" = "取消";
+"settingsKnowledgeChangedMost" = "變更最多";
 "settingsKnowledgeEdit" = "編輯";
+"settingsKnowledgeFromCard" = "卡片";
+"settingsKnowledgeFromCrewmateTab" = "船員分頁";
+"settingsKnowledgeFromEarlier" = "先前";
+"settingsKnowledgeFromMessage" = "訊息";
+"settingsKnowledgeFromSettings" = "設定";
+"settingsKnowledgeFromStanding" = "有效回覆";
 "settingsKnowledgeKeep" = "保留";
+"settingsKnowledgeKeptAbout" = "從你要求儲存的來源中保留。";
 "settingsKnowledgeNewRule" = "新規則";
 "settingsKnowledgeNote" = "歷史備註";
 "settingsKnowledgeNoteDefault" = "在設定中編寫";
@@ -6183,6 +6191,8 @@
 "settingsKnowledgeRetireAsk" = "停用這條規則？船員將不再讀取它，歷史紀錄會保留。";
 "settingsKnowledgeRuleText" = "規則（Markdown）";
 "settingsKnowledgeRuleTitle" = "標題";
+"settingsKnowledgeRules" = "規則";
+"settingsKnowledgeRulesAbout" = "大副和船員每一輪都會讀取這些規則。";
 "settingsKnowledgeSave" = "儲存規則";
 "settingsKnowledgeTitleCount" = "%1$@ / %2$@";
 "settingsKnowledgeUntil" = "保留到任務關閉";

@@ -283,7 +283,7 @@ Recording knowledge never edits a project file.
 
 ## The browser
 
-The captain reads knowledge in Settings → Knowledge, the Knowledge browser: the approved design of FI3-1110 with its camera and connection revision (the design skill's `components/knowledge/KnowledgeBrowser.prompt.md` owns its look).
+The captain reads knowledge in Settings → Knowledge: the list page Settings' registries share, filled with the Knowledge panel's graph, inspectors and words from the approved design of FI3-1110 with its camera and connection revision (the design skill's `components/knowledge/KnowledgeBrowser.prompt.md` owns their look, `components/core/ListPage.prompt.md` the page's).
 Browsing reads and never writes: rotating, selecting, filtering and opening evidence record nothing, declare no use, file no task and approve nothing.
 
 ### The panel and the command
@@ -303,22 +303,40 @@ Collapsed, its header keeps the Knowledge title and says one total beside it as 
 While the collection cannot be read it says so instead.
 That total stays current while the panel is collapsed or the screen is off: a missed ping in that time does not stop the page, and a page the watchdog does stop no longer shows its last total as current.
 A direction line opens Settings → Knowledge on that rule (`point.openSettings("knowledge", "d:<id>")`); lines and links share one Tab stop with arrows, Home, End and Enter, and F6 lands there.
-The header’s Open Knowledge, drawn while the panel is expanded as every header button that names no card is (`PanelHeaderButtons.tsx`), opens Settings → Knowledge on Directions, as All N directions does (`tab:directions`), each time it is pressed (the captain: "when i click the expand button here, it should show the directions tab by default"); the Graph link opens `tab:graph`.
-The command `settings.knowledge` (Open Knowledge, no default key, shown with the Fork mark) opens Settings at the tab with the keyboard on its tabs; it replaces the panel's own command.
+The header’s Open Knowledge, drawn while the panel is expanded as every header button that names no card is (`PanelHeaderButtons.tsx`), opens Settings → Knowledge on its rules, as All N directions does (`tab:directions`), each time it is pressed (the captain: "when i click the expand button here, it should show the directions tab by default"); the Graph link opens `tab:graph`.
+The command `settings.knowledge` (Open Knowledge, no default key, shown with the Fork mark) opens Settings at the tab with the keyboard on its views; it replaces the panel's own command.
 
 ### Settings → Knowledge
 
 The captain: "lets add knowledge as a page in settings".
 The Knowledge section stands in one group with Runbooks, Automation and Features, after Automation (`order` 22 beside Automation, which sorts before it by id), marked Fork in the tab list and in command search, and offered wherever this build keeps knowledge, empty or not (`inf:knowledge:enabled`), on a view too, which reads its first mate's knowledge (`src/renderer/src/settings/KnowledgeTab.tsx`).
-The tab is the panel's one browser, its card view (`src/panels/knowledge/cards/browser.tsx`: Directions, Graph, Concepts and Findings with Find, one inspector and Ask about this) drawn in the window and reading through the window's own read executor, the way a panel's page reads through its frame; a panel's `card` is a stand-in whose place is not kept, so Settings opens on Directions each time.
+The page is the fork's own (`ListPage`, `docs/renderer.md`, "List pages"), built from the panel's parts - `DirectionInspector`, `Inspector`, `GraphView`, `Pager`, `place.ts` and `words.ts` in `src/panels/knowledge/` - and reading through the window's own read executor (`src/renderer/src/settings/knowledgeReads.ts`), the way a panel's page reads through its frame.
+The panel's card view, `src/panels/knowledge/cards/browser.tsx`, stays the phone's Knowledge page and is not drawn in the window; its two optional slots, `split` and `editor` (`browserSlots.ts`), are filled by nothing on the computer.
+Settings opens on the rules, every one, with nothing open, each time.
 It opens at what an item names: `d:<id>` a rule, `tab:<tab>` a tab, and `entry:<id>[@revision]` an entry at a revision, which is what the panel's rows, a card's reference and a Knowledge used row open (`openKnowledgeEntry`).
 The first mate's `show-settings` takes the same section and items.
 Ask about this starts the message in the message box and leaves the Settings card up, so what the question is about stays in view; from Settings over the whole window it goes home first (`docs/renderer.md`, "Where Settings opens").
 
-What Settings adds goes through the browser's two optional slots, `split` and `editor` (`src/panels/knowledge/browserSlots.ts`); a browser given no `split` is the phone's card.
+Under Find, one row chooses what the list holds: Rules, Findings, Concepts and Graph, each with its count (`KnowledgeViews.tsx`); the arrows walk it and choose as they go.
+When the list is too narrow for every count, the counts go, and then the row wraps, so no view's name is cut.
+Find says what it looks in ("Find in 27 rules"), and + beside it starts a new rule.
+Each row has two lines (`knowledgeRows.ts`):
 
-While the page is 720 px or wider, the list pane takes the width every list page of Settings shares, and the divider between it and the inspector sets that width (`ListDivider.tsx`, `listWidth.ts`; `docs/renderer.md`, "List pages").
-When the list pane is 340 px or narrower, Concepts and Findings rows stack their metadata under the title instead of beside it, and the Graph view scales to the pane's width.
+- **A rule**: its title, then who reads it and where it was set from: a card, a message, the Crewmate tab, a standing direction, Settings, or Earlier for a captain's rule with no recorded place; a rule the crew set says the crew's origin.
+  Rules are grouped Everywhere first, then First mate only, then each project group and project in the order `knowledge.collections` lists them, each head with its count, and every page of `knowledge.directions` is read so a group is whole.
+- **A finding**: its statement, then where it holds or what it is about with its source count, or the count alone when that does not fit; a finding that needs rechecking or has differing evidence is marked and says so in place of those.
+- **A concept**: its title, then how many findings it has.
+
+Findings and concepts read twenty a page, with the panel's own page controls under the last row.
+With nothing open, the entry's side is the view's overview:
+
+- **Rules**: how many, "Your first mate and crewmates read these on every turn.", New rule and the Project filter, then Changed most often, the four rules revised most.
+- **Findings**: how many, "Kept from sources you asked to save.", and the Show filter for rechecking or differing evidence.
+- **Concepts**: how many, and the same line.
+- **Graph**: that line and the graph itself, with its Connections list; the list beside it holds the concepts drawn.
+
+Opening an entry from the list, the graph or an arrival puts its inspector in the overview's place; from the graph, Escape brings the graph back with the keyboard on it.
+The divider between the two sides sets the width every list page shares, and under 720 px of page the open entry takes the list's place with Back (`docs/renderer.md`, "List pages").
 
 Directions are edited here: New rule, then per rule Edit and Retire (`KnowledgeDirectionEditor.tsx`).
 The editor takes a title (80 characters, counted), who reads the rule (First mate only, Everywhere, a project group by its name, or a project), an optional task key to keep it until (`until`), the rule in Markdown with Write and Preview, and a history note; Save sends one `inf:knowledge:direction:set` change through `window.infinitary.knowledge.setDirection`, `revise` with the revision the page read as `expectedRevision`, so a rule that moved meanwhile is refused, and `add` with no id of its own.
@@ -327,7 +345,7 @@ A refused Save or Retire shows the window's own words in the person's language, 
 The core stamps a window's change as heard from the captain (`heardFromActor`), as it does for no one else.
 New rule opens an empty editor even while a rule's editor is open, so its Save adds only what was written there.
 Retire asks first, inline, with focus on Keep so a second Enter never retires, and sends `retire` at that revision; Escape closes the editor unsaved.
-Once the editor closes, by Save, Cancel or Escape, focus goes back to the Edit or New rule that opened it; Keep puts it back on Retire, and a retired rule's inspector takes it on its shown section, as Enter on a row does.
+Once the editor closes, by Save, Cancel or Escape, focus goes back to the Edit, the +, or the overview's New rule that opened it; Keep puts it back on Retire, and a retired rule's inspector takes it on its shown section.
 Concepts and findings are read here and retired only by the first mate or a crewmate; Purge stays in Settings → General.
 
 ### The reads
@@ -361,24 +379,24 @@ Labels are placed where they cover no other label or dot, with a leader back to 
 The camera orbits the fixed center (the captain: "follow how popular video games do it - like WoW camera control"): a drag to the right turns it right, so the far side sweeps left, with either mouse button, and a press that moves 5 px or more never selects.
 Orbit left and right, and Shift with the arrows, turn it the same way; + and − zoom from 60% to 145%; Home and Reset view return to the neutral camera.
 The wheel zooms only while the drawing has the keyboard's focus and never with ⌘ or Ctrl; the context menu is suppressed only over the drawing.
-The arrows walk the concepts by name and select each, Enter opens it in the inspector, and the Connections list under the drawing names every connection of the selected concept, one Tab stop that opens a connection in the inspector.
+The arrows walk the concepts by name and select each, Enter or a click opens it in the inspector, and the Connections list under the drawing names every connection of the selected concept, one Tab stop whose arrows select a connection and whose Enter opens it.
 
 ### The lists and the inspector
 
-Concepts and Findings share the collection, Find, the selection and the inspector with the graph.
+Concepts and Findings read the same collection as the graph, each with Find.
 The inspector reads the selected entry (a claim through its finding, a read-together link through the concept that declares it) in four sections: Overview, Evidence, History and Used in.
 It reads an earlier revision too: History's Read revision N opens one, and so does a task record's Knowledge used row (below), and Overview then leads with how it compares to the current revision - what it says, where it holds or its explanation, its kept sources, and the current standing - beside Show the current revision.
 The selection keeps the revision it reads (`Selection.revision`, `src/panels/knowledge/place.ts`), so paging away and back finds the same one.
-Enter on a selection puts the keyboard on the inspector's section; Escape there goes back to the pane (the graph, the list's selected row, or the shown tab when the list has no row), then clears Find, then closes Settings: an Escape the browser used goes no further than the page.
+Enter on a row opens it and leaves the keyboard on the row, as on every list page; a selection on the graph puts it on the inspector's section.
+Escape in the open entry goes back to the list's row, or to the graph when the graph opened it, then clears Find, then closes Settings: an Escape the page used goes no further than the page.
 Every task key the inspector writes outside its rows - a report a source came from, the crewmate who observed, checked or revised an entry, a Used in row, a finding's and a check's own words - is a link to that task (FI3-1271; the design skill's core rule "Task keys"): the browser reads `tasks.board` and `tasks.search` for which keys name tasks, and a rest or a click points at the task as a Tasks row does.
-While the page is narrower than 720 px - at the smallest window, or at a larger Size - the inspector takes the pane's place with Back.
-The browser keeps its place while it pages; leaving Settings lets it go.
+The page keeps its place while it pages; leaving it lets it go.
 
 ### Standing directions
 
-Directions leads the Directions, Graph, Concepts and Findings tabs, not a factual claim in the graph or a search candidate.
+Rules leads the views, not a factual claim in the graph or a search candidate.
 There is one captain-owned graph, with no Collection picker or Older notes.
-Directions lists the Everywhere scope, the captain scope, named "First mate only" because no crewmate reads it, each project group by its name, and all registered projects, with a Project filter listing them in that order after All projects (`knowledge.collections` lists the groups after the captain's collection, holding directions only); the filter, each row and the inspector's Applies to word the two reserved scopes' names from the catalog in the window's language, while the core's `scopeName` stays the English name the first mate reads; removed projects are excluded by identifier, so a same-name replacement cannot inherit their directions.
+The rules list the Everywhere scope, the captain scope, named "First mate only" because no crewmate reads it, each project group by its name, and all registered projects, with a Project filter in the rules' overview listing them in that order after All projects (`knowledge.collections` lists the groups after the captain's collection, holding directions only); the filter, each row and the inspector's Applies to word the two reserved scopes' names from the catalog in the window's language, while the core's `scopeName` stays the English name the first mate reads; removed projects are excluded by identifier, so a same-name replacement cannot inherit their directions.
 Find and keyboard navigation remain; the Project filter never changes the graph.
 The list names each rule by its title.
 The inspector draws it as a rule card: the title, chips for its reach, whether it is heard and its lifecycle, the drawn body and the captain's words, then Details, folded, with applicability, origin, where the words were heard, the task it is kept until and its dates.
@@ -445,7 +463,7 @@ Proactive correction notices, cross-project reads, binary evidence, automatic ex
 - `src/core/knowledge/knowledgeBrowse.test.ts` also covers `knowledge.refs` and `knowledge.uses`: the order asked, standings, a removed project's entries left out, a task's uses each revision once beside the current one, and that reading records nothing; `src/shared/knowledge.test.ts` the ids a body writes; `src/panels/knowledge/place.test.ts` a revision kept and asked for, and Ask about this's words; `src/renderer/src/plugins/builtin/record/record.frame.test.ts` the Knowledge used row; `src/renderer/src/plugins/panelPoint.test.ts` `point.draft`.
 - `tests/e2e/knowledge-references.spec.ts` (application lane): an answer links only the findings it names, each marked as it stands, and a click opens the inspector on that finding; a task record's Knowledge used row opens the revision its work used, compared with the current one, and History goes between them; Ask about this starts a message naming the entry and revision, by keys, and nothing is sent, written or filed.
   `tests/e2e/knowledge-gate.spec.ts` checks the same linked answer in stable and alpha.
-- `tests/e2e/knowledge-browser.spec.ts` (application lane): Open Knowledge by name and from the panel, the graph, its camera and a claim's evidence by keys, the pointer's orbit with either button, the wheel, the lists, Find and the filters, the inspector's sections, the narrow page's Back, Esc in its order inside Settings, and a fresh place after leaving Settings, with no knowledge written and no task filed; its seed records through the real owner with pinned ids, so the graph lays out the same on every run (`tests/e2e/knowledgeSeed.ts`).
+- `tests/e2e/knowledge-browser.spec.ts` (application lane): Open Knowledge by name and from the panel, the graph, its camera and a claim's evidence by keys, the pointer's orbit with either button, the wheel, a click that opens a concept, the lists, Find and the filters, the inspector's sections, the narrow page's Back, Esc in its order inside Settings, and a fresh place after leaving Settings, with no knowledge written and no task filed; its seed records through the real owner with pinned ids, so the graph lays out the same on every run (`tests/e2e/knowledgeSeed.ts`).
 - `tests/e2e/knowledge-directions.spec.ts`: directions stay distinct from personal facts in browsing and the first mate's served context; forty rendered directions arrive on an unrelated ask.
   A direction the captain chose on a crewmate's card is saved by the first mate on that crewmate's report, as the captain's instruction, through `app_change` with one Activity line, and the captain never types it.
   The inspector says of the current revision and each one in its history whether it was heard from the captain and where.

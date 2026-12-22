@@ -6169,8 +6169,16 @@
 "settingsKeyboardWarningOptionTypes" = "%2$@ saisit « %1$@ » ; une fois cette touche devenue un raccourci, aucun champ de texte ne l’acceptera plus.";
 "settingsKeyboardWhereLabel" = "Où %2$@ fonctionne pour %1$@";
 "settingsKnowledgeCancel" = "Annuler";
+"settingsKnowledgeChangedMost" = "Modifiées le plus souvent";
 "settingsKnowledgeEdit" = "Modifier";
+"settingsKnowledgeFromCard" = "Carte";
+"settingsKnowledgeFromCrewmateTab" = "Onglet Équipier";
+"settingsKnowledgeFromEarlier" = "Avant";
+"settingsKnowledgeFromMessage" = "Message";
+"settingsKnowledgeFromSettings" = "Réglages";
+"settingsKnowledgeFromStanding" = "Réponse permanente";
 "settingsKnowledgeKeep" = "Garder";
+"settingsKnowledgeKeptAbout" = "Gardé depuis des sources que vous avez demandé de conserver.";
 "settingsKnowledgeNewRule" = "Nouvelle règle";
 "settingsKnowledgeNote" = "Note d’historique";
 "settingsKnowledgeNoteDefault" = "Écrite dans les réglages";
@@ -6183,6 +6191,8 @@
 "settingsKnowledgeRetireAsk" = "Retirer cette règle ? L’équipage cesse de la lire ; son historique reste.";
 "settingsKnowledgeRuleText" = "Règle (markdown)";
 "settingsKnowledgeRuleTitle" = "Titre";
+"settingsKnowledgeRules" = "Règles";
+"settingsKnowledgeRulesAbout" = "Votre second et l’équipage les lisent à chaque tour.";
 "settingsKnowledgeSave" = "Enregistrer la règle";
 "settingsKnowledgeTitleCount" = "%1$@ / %2$@";
 "settingsKnowledgeUntil" = "Garder jusqu’à la clôture de la tâche";

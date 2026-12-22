@@ -21,7 +21,7 @@ import { scratchDir } from "../helpers/scratchDirs";
 import { cardBody } from "./frames";
 import { type GitHubStub, STUB_OPEN_ISSUE, seedGitHubSignIn, startGitHubStub } from "./githubStub";
 import { answerDecisionsWithJev, type JevStandIn, startJevStandIn } from "./jevStandIn";
-import { browser } from "./knowledgeBrowser";
+import { browser, listRows, tab } from "./knowledgeBrowser";
 import { type LaunchedApp, launchApp } from "./launch";
 import { resizeWindow } from "./layout";
 import { heroShot, regionShot } from "./pictures";
@@ -647,9 +647,9 @@ test("a write to another repository asks on the app's approval card, and after A
     direction.getByRole("button", { name: m.settingsIntegrationsDirectionYesOpen() }),
     "Enter",
   );
-  await expect(browser(page).locator('[data-knowledge-list="directions"]')).toBeVisible({
+  await expect(tab(page, "directions")).toHaveAttribute("aria-selected", "true", {
     timeout: 30_000,
   });
   await expect(browser(page).locator("[data-knowledge-scope-select]")).toHaveValue("repo-meterlab");
-  await expect(browser(page).locator("[data-knowledge-row]")).toHaveCount(1);
+  await expect(listRows(page)).toHaveCount(1);
 });

@@ -6421,8 +6421,19 @@ public enum PhoneMessages {
     public static func `settingsKeyboardWarningOptionTypes`(`character`: String, `key`: String) -> String { PhoneWords.format("settingsKeyboardWarningOptionTypes", [`character`, `key`]) }
     public static func `settingsKeyboardWhereLabel`(`command`: String, `key`: String) -> String { PhoneWords.format("settingsKeyboardWhereLabel", [`command`, `key`]) }
     public static func `settingsKnowledgeCancel`() -> String { PhoneWords.format("settingsKnowledgeCancel", []) }
+    public static func `settingsKnowledgeChangedMost`() -> String { PhoneWords.format("settingsKnowledgeChangedMost", []) }
     public static func `settingsKnowledgeEdit`() -> String { PhoneWords.format("settingsKnowledgeEdit", []) }
+    public static func `settingsKnowledgeFindConcepts`(`count`: Int) -> String { PhoneWords.format("settingsKnowledgeFindConcepts", [`count`]) }
+    public static func `settingsKnowledgeFindFindings`(`count`: Int) -> String { PhoneWords.format("settingsKnowledgeFindFindings", [`count`]) }
+    public static func `settingsKnowledgeFindRules`(`count`: Int) -> String { PhoneWords.format("settingsKnowledgeFindRules", [`count`]) }
+    public static func `settingsKnowledgeFromCard`() -> String { PhoneWords.format("settingsKnowledgeFromCard", []) }
+    public static func `settingsKnowledgeFromCrewmateTab`() -> String { PhoneWords.format("settingsKnowledgeFromCrewmateTab", []) }
+    public static func `settingsKnowledgeFromEarlier`() -> String { PhoneWords.format("settingsKnowledgeFromEarlier", []) }
+    public static func `settingsKnowledgeFromMessage`() -> String { PhoneWords.format("settingsKnowledgeFromMessage", []) }
+    public static func `settingsKnowledgeFromSettings`() -> String { PhoneWords.format("settingsKnowledgeFromSettings", []) }
+    public static func `settingsKnowledgeFromStanding`() -> String { PhoneWords.format("settingsKnowledgeFromStanding", []) }
     public static func `settingsKnowledgeKeep`() -> String { PhoneWords.format("settingsKnowledgeKeep", []) }
+    public static func `settingsKnowledgeKeptAbout`() -> String { PhoneWords.format("settingsKnowledgeKeptAbout", []) }
     public static func `settingsKnowledgeNewRule`() -> String { PhoneWords.format("settingsKnowledgeNewRule", []) }
     public static func `settingsKnowledgeNote`() -> String { PhoneWords.format("settingsKnowledgeNote", []) }
     public static func `settingsKnowledgeNoteDefault`() -> String { PhoneWords.format("settingsKnowledgeNoteDefault", []) }
@@ -6433,8 +6444,11 @@ public enum PhoneMessages {
     public static func `settingsKnowledgeRefusedOther`() -> String { PhoneWords.format("settingsKnowledgeRefusedOther", []) }
     public static func `settingsKnowledgeRetire`() -> String { PhoneWords.format("settingsKnowledgeRetire", []) }
     public static func `settingsKnowledgeRetireAsk`() -> String { PhoneWords.format("settingsKnowledgeRetireAsk", []) }
+    public static func `settingsKnowledgeRuleCount`(`count`: Int) -> String { PhoneWords.format("settingsKnowledgeRuleCount", [`count`]) }
     public static func `settingsKnowledgeRuleText`() -> String { PhoneWords.format("settingsKnowledgeRuleText", []) }
     public static func `settingsKnowledgeRuleTitle`() -> String { PhoneWords.format("settingsKnowledgeRuleTitle", []) }
+    public static func `settingsKnowledgeRules`() -> String { PhoneWords.format("settingsKnowledgeRules", []) }
+    public static func `settingsKnowledgeRulesAbout`() -> String { PhoneWords.format("settingsKnowledgeRulesAbout", []) }
     public static func `settingsKnowledgeSave`() -> String { PhoneWords.format("settingsKnowledgeSave", []) }
     public static func `settingsKnowledgeTitleCount`(`count`: String, `max`: String) -> String { PhoneWords.format("settingsKnowledgeTitleCount", [`count`, `max`]) }
     public static func `settingsKnowledgeUntil`() -> String { PhoneWords.format("settingsKnowledgeUntil", []) }
@@ -15283,8 +15297,19 @@ extension PhoneWords {
         "settingsKeyboardWarningOptionTypes": ["character", "key"],
         "settingsKeyboardWhereLabel": ["command", "key"],
         "settingsKnowledgeCancel": [],
+        "settingsKnowledgeChangedMost": [],
         "settingsKnowledgeEdit": [],
+        "settingsKnowledgeFindConcepts": ["count"],
+        "settingsKnowledgeFindFindings": ["count"],
+        "settingsKnowledgeFindRules": ["count"],
+        "settingsKnowledgeFromCard": [],
+        "settingsKnowledgeFromCrewmateTab": [],
+        "settingsKnowledgeFromEarlier": [],
+        "settingsKnowledgeFromMessage": [],
+        "settingsKnowledgeFromSettings": [],
+        "settingsKnowledgeFromStanding": [],
         "settingsKnowledgeKeep": [],
+        "settingsKnowledgeKeptAbout": [],
         "settingsKnowledgeNewRule": [],
         "settingsKnowledgeNote": [],
         "settingsKnowledgeNoteDefault": [],
@@ -15295,8 +15320,11 @@ extension PhoneWords {
         "settingsKnowledgeRefusedOther": [],
         "settingsKnowledgeRetire": [],
         "settingsKnowledgeRetireAsk": [],
+        "settingsKnowledgeRuleCount": ["count"],
         "settingsKnowledgeRuleText": [],
         "settingsKnowledgeRuleTitle": [],
+        "settingsKnowledgeRules": [],
+        "settingsKnowledgeRulesAbout": [],
         "settingsKnowledgeSave": [],
         "settingsKnowledgeTitleCount": ["count", "max"],
         "settingsKnowledgeUntil": [],
@@ -17974,6 +18002,10 @@ extension PhoneWords {
         "settingsIntegrationsDirectionYesCount": "count",
         "settingsIntegrationsGroupDestructive": "count",
         "settingsIntegrationsHomeLine": "count",
+        "settingsKnowledgeFindConcepts": "count",
+        "settingsKnowledgeFindFindings": "count",
+        "settingsKnowledgeFindRules": "count",
+        "settingsKnowledgeRuleCount": "count",
         "settingsPhoneAutomationActive": "count",
         "settingsPhoneAutomationPaused": "count",
         "settingsPhonePauseAllAsk": "count",

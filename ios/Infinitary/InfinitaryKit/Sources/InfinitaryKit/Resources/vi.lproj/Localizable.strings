@@ -6169,8 +6169,16 @@
 "settingsKeyboardWarningOptionTypes" = "%2$@ gõ ra “%1$@”, nhưng khi phím này đã thành phím tắt, sẽ không ô nhập văn bản nào nhận ký tự đó từ phím này nữa.";
 "settingsKeyboardWhereLabel" = "Nơi phím %2$@ cho %1$@ hoạt động";
 "settingsKnowledgeCancel" = "Hủy";
+"settingsKnowledgeChangedMost" = "Thay đổi nhiều nhất";
 "settingsKnowledgeEdit" = "Sửa";
+"settingsKnowledgeFromCard" = "Thẻ";
+"settingsKnowledgeFromCrewmateTab" = "Thẻ mục Thủy thủ";
+"settingsKnowledgeFromEarlier" = "Trước đây";
+"settingsKnowledgeFromMessage" = "Tin nhắn";
+"settingsKnowledgeFromSettings" = "Cài đặt";
+"settingsKnowledgeFromStanding" = "Phản hồi cố định";
 "settingsKnowledgeKeep" = "Giữ lại";
+"settingsKnowledgeKeptAbout" = "Giữ lại từ các nguồn bạn đã nhờ lưu.";
 "settingsKnowledgeNewRule" = "Quy tắc mới";
 "settingsKnowledgeNote" = "Ghi chú lịch sử";
 "settingsKnowledgeNoteDefault" = "Viết trong Cài đặt";
@@ -6183,6 +6191,8 @@
 "settingsKnowledgeRetireAsk" = "Ngừng quy tắc này? Phi hành đoàn sẽ không đọc nữa; lịch sử vẫn còn.";
 "settingsKnowledgeRuleText" = "Quy tắc (markdown)";
 "settingsKnowledgeRuleTitle" = "Tiêu đề";
+"settingsKnowledgeRules" = "Quy tắc";
+"settingsKnowledgeRulesAbout" = "Thuyền phó và thủy thủ đoàn đọc chúng ở mỗi lượt.";
 "settingsKnowledgeSave" = "Lưu quy tắc";
 "settingsKnowledgeTitleCount" = "%1$@ / %2$@";
 "settingsKnowledgeUntil" = "Giữ đến khi tác vụ đóng";

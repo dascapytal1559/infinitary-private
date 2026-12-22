@@ -32,6 +32,7 @@ const one = <T extends Element>(selector: string) => document.querySelector<T>(s
 function focusName(): string {
   const active = document.activeElement;
   if (!active || active === document.body) return "body";
+  if (active.matches("[data-list-action] button")) return "new-rule";
   for (const hook of [
     "data-knowledge-edit",
     "data-knowledge-new-rule",
@@ -88,15 +89,18 @@ test("the rule editor and Retire's question keep the keyboard's focus on a contr
   await userEvent.click(page.getByRole("button", { name: "Settings", exact: true }));
   const tabs = page.getByRole("tablist", { name: "Settings sections" });
   await userEvent.click(tabs.getByRole("tab", { name: "Knowledge", exact: true }));
-  await expect.poll(() => one(`[data-knowledge-row="${RULE.id}"]`)).not.toBeNull();
-  await pressOn(one(`[data-knowledge-row="${RULE.id}"]`), "{Enter}");
-  await expect.poll(focusName).toBe("section:overview");
+  await expect.poll(() => one(`[data-list-row="${RULE.id}"]`)).not.toBeNull();
+  // The list page keeps focus on the row it opened (docs/renderer.md, "List pages").
+  await pressOn(one(`[data-list-row="${RULE.id}"]`), "{Enter}");
   await expect.poll(() => one("[data-knowledge-edit]")).not.toBeNull();
+  expect(document.activeElement).toBe(one(`[data-list-row="${RULE.id}"]`));
 
-  // Every way out of the editor, from each button that opens it.
+  // Every way out of the editor, from each button that opens it: the rule's
+  // Edit, and the list's + beside Find, which starts a new rule.
+  const openers = { edit: "[data-knowledge-edit]", "new-rule": "[data-list-action] button" };
   for (const opener of ["edit", "new-rule"] as const) {
     for (const close of ["Escape", "Cancel", "Save"] as const) {
-      await pressOn(one(`[data-knowledge-${opener}]`), "{Enter}");
+      await pressOn(one(openers[opener]), "{Enter}");
       await expect.poll(() => one("[data-knowledge-editor]")).not.toBeNull();
       if (close === "Escape") {
         await userEvent.keyboard("{Escape}");
