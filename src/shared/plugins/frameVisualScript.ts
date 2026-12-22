@@ -627,7 +627,7 @@ export const FRAME_VISUAL_SCRIPT = `
           var chosen = opts[Number(key) - 1];
           if (chosen) {
             if (!repeat) {
-              if (kind === "checkbox" || !chosen.checked) chosen.click();
+              pressOption(chosen);
             }
             var dest = cursorControlStart(words, chosen);
             if (isWriteIn(chosen) && chosen.checked) {
@@ -643,7 +643,7 @@ export const FRAME_VISUAL_SCRIPT = `
     var opt = cursorOptionAt(words, c);
     if (key === " " && opt && !form.locked) {
       if (!repeat) {
-        if (opt.kind === "checkbox" || !opt.control.checked) opt.control.click();
+        pressOption(opt.control);
         if (isWriteIn(opt.control) && opt.control.checked) {
           var swf = form.fields.get(opt.control);
           if (swf) { cursorEnterTyping(words, swf, c); return; }

@@ -98,7 +98,7 @@ const press = (value: string) =>
     value,
   );
 
-test("a body born with picks a draft restores shows each pick on its tradeoff mark, and a press there keeps it picked", async () => {
+test("a body born with picks a draft restores shows each pick on its tradeoff mark, where a press clears it and the next picks it again", async () => {
   const home = subscribed(
     await seededHome({
       title: TITLE,
@@ -132,9 +132,15 @@ test("a body born with picks a draft restores shows each pick on its tradeoff ma
     ring: false,
   });
 
-  // Section: a press on the recommended option's mark leaves it picked.
+  // Section: the restored pick's mark takes presses as a picked option's row
+  // does: a press clears it, as a second press on a pick does (INF-597, the
+  // captain's "give me a way to deselect my response"), and the next picks it.
   await press("narrow");
-  expect(await shown("never-fails", "narrow")).toEqual(PICKED);
+  await expect
+    .poll(() => shown("never-fails", "narrow"))
+    .toEqual({ picked: false, markPicked: false, ring: false });
+  await press("narrow");
+  await expect.poll(() => shown("never-fails", "narrow")).toEqual(PICKED);
 
   // Section: the card's revision takes out an option, as in the captain's
   // card, and its new body shows the restored pick on its mark.

@@ -171,15 +171,15 @@ export const FRAME_TAG_SCRIPT = `  // A question the captain may skip (INF-4425)
       if (focused !== mark.hasAttribute("data-inf-tradeoff-focused")) mark.toggleAttribute("data-inf-tradeoff-focused", focused);
     });
   }
-  // A press on an option's mark picks the option, as a press on its row
-  // would; the option's own control stays the keyboard's way to it.
+  // A press on an option's mark picks the option, or clears it once picked,
+  // as a press on its row would; the option's own control stays the
+  // keyboard's way to it.
   function pickTradeoff(event) {
     var mark = event.target && event.target.closest ? event.target.closest("[data-inf-tradeoff-pick]") : null;
     if (!mark || form.locked) return;
     var control = tradeoffChoice(mark);
     if (!control || control.disabled) return;
-    if (control.type === "radio" && control.checked) return;
-    control.click();
+    pressOption(control);
   }
   // The words of the option a skip sends, as a pick of it would read.
   function defaultLabel(group, value) {

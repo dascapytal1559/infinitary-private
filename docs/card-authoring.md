@@ -954,10 +954,15 @@ The form carries the two closed facts the host needs, and the bridge reads them 
   An answer is there when the control is non-empty, or when the question is not `required`.
 - **A question the captain may skip sends its marked option** (INF-4425, INF-4422 direction A).
   On a decision, a question that is not `required` and marks an option may be skipped, so the app tags its marked option Default rather than Recommended: the option a skip sends.
-  While nothing in that question is picked, written in or changed, its Default radio or checkbox is drawn as a hollow `--accent` ring (a rounded square for a checkbox), and any pick in the question removes the ring.
+  While nothing in that question is picked, written in or changed, its Default radio or checkbox is drawn as a hollow `--accent` ring (a rounded square for a checkbox), any pick in the question removes the ring, and clearing a radio pick brings it back.
   The captain's first tick in such a checkbox question ticks its Default rows beside it, so the tick adds to what a skip would send instead of replacing it, and the captain unticks any Default row they do not want (`keepDefaults`, `src/shared/plugins/frameTagScript.ts`; INF-7513's finding 3).
   An author leaves a question optional only when it would act on the marked option without asking; a skippable radio or select question that marks none is refused.
   A checkbox question the captain emptied by hand is changed and sends none.
+- **A second press on a picked radio option clears it** (INF-597, the captain's "give me a way to deselect my response", so they can pick as they go, one click each).
+  A click or tap on the picked option or its label, a press on its tradeoff mark, Space on it or its own number key clears the question; Enter keeps it ("Moving between a card's questions" in `docs/keyboard.md`).
+  The bridge does it (`clearOnSecondPress` in `src/shared/plugins/frameFormScript.ts`), so it works the same in every window and on the phones, and a body script's own `click()` never clears.
+  The cleared question reads as no pick: a required one is unanswered again, and one the captain may skip shows its Default ring and sends its Default.
+  The draft keeps the cleared answer, so every other window and phone clears the pick too ("Unsent picks follow you").
 - **Every question with options has a way out** (FI3-1002, the captain's way B: "each author writes its own row, and the app checks for it").
   The author ends each radio group, select and group of two or more checkboxes with its own row worded Something else and marked `data-inf-write-in`: one more radio or checkbox with the question's name, or the select's last `<option>`.
   A question whose options are the only possible answers carries `data-inf-options-only` on its `<fieldset>` or `<select>` instead.
@@ -1029,6 +1034,7 @@ Its exemption for a preview's controls ended for named controls with INF-8777's 
   The bridge gives each row a text field of its own, after the row's label or under the select, with no `name`: one line that grows to three, at most 500 characters (`CARD_WRITTEN_MAX`), placeholder "Say what you want instead", named "Your own answer to:" and the question's wording.
   It shows only while the row is picked, and picking the row moves focus into it, except when the bridge restores a revision's draft.
   Picking another option hides it and keeps its words, which are sent only with the row.
+  Pressing the picked row again clears the question, hides the field and empties it.
 - **The answer.**
   The row is never an option value: `values` holds only the author's options, and the trimmed words ride the answer as `written`, which makes it `changed`.
   An empty field is no answer, so a required question with only an empty Something else keeps the default waiting, and the default's click focuses the field.
@@ -1134,6 +1140,7 @@ Nothing in a draft is sent to anyone until the captain presses a button or sends
   A reply through the captain's command, or from a view whose hello does not list `card-drafts`, sends words typed elsewhere, so the draft keeps its words and notes.
 - Every accepted change goes to every window as a live frame on `inf:cards:draft`, outside the journal (`docs/connection.md`, "Live pushes"), only to a window whose hello lists the `card-drafts` change.
 - Another window's picks reach a body already on screen through the bridge's `fill` message, which sets each choice by name at once, even one that holds focus; a body born later takes them from the shell's draft, as a revision does.
+  A pick another window cleared arrives as no pick, or as a skip on a question the captain may skip, and clears the pick here too.
   A change to a question being typed in - a text field or a Something else field holding focus in a focused window - waits until focus leaves it, and then shows only if the captain typed nothing there since it arrived; a later change replaces the one waiting, even one back to what the question shows.
   While it waits, the body's reading still shows the words typed before it arrived, and the window counts that reading as no change of its own, even when a change to another question of the card arrived before it, so however long the captain pauses there those words never go back over the waiting change (`src/renderer/src/app/draftSync.ts`; the phones do the same, `docs/ios.md`, "Unsent picks on the phone").
   A preview's staged setting, live or at a birth (after a restart too), goes through the `apply` the preview staged it with, and a press sends only what the preview stages back, so it sends what the preview shows.

@@ -65,6 +65,19 @@ test("cursor answers decisions with {/}, Space, Enter, 1-9, Something else typin
     )
     .toBe(true);
 
+  // Space again on the picked option clears it, as a second press does (INF-597,
+  // the captain's "give me a way to deselect my response").
+  await userEvent.keyboard(" ");
+  await expect
+    .poll(() =>
+      inCardBody(CURSOR_ANSWERS_TITLE, () =>
+        [...document.querySelectorAll<HTMLInputElement>('input[name="cadence"]:checked')].map(
+          (input) => input.value,
+        ),
+      ),
+    )
+    .toEqual([]);
+
   // 1 picks the first option ("night") anywhere in the question.
   await userEvent.keyboard("1");
   await expect

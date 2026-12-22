@@ -153,8 +153,9 @@ export const FRAME_QUESTION_SCRIPT = `  // Moving between the body's questions (
   });
   // After the body's own handlers, on a question's control: Enter takes the
   // option it rests on and goes to the next question, Shift+Enter goes back
-  // and takes nothing, 1 to 9 take that option, and the arrows move between
-  // checkboxes without ticking them. A multi-line field keeps Enter for a
+  // and takes nothing, 1 to 9 take that option, a picked radio option's own
+  // number or Space clears it, and the arrows move between checkboxes
+  // without ticking them. A multi-line field keeps Enter for a
   // new line; Up from a Something else field's first line goes to its row.
   document.addEventListener("keydown", function (event) {
     if (event.defaultPrevented || event.isComposing || event.metaKey || event.ctrlKey || event.altKey || form.locked) return;
@@ -180,6 +181,12 @@ export const FRAME_QUESTION_SCRIPT = `  // Moving between the body's questions (
       return;
     }
     if (event.shiftKey || (kind !== "radio" && kind !== "checkbox")) return;
+    // The browser's Space takes no picked radio, so it is the bridge's to clear.
+    if (event.key === " " && kind === "radio" && target.checked) {
+      event.preventDefault();
+      if (!event.repeat) pressOption(target);
+      return;
+    }
     var options = [];
     var all = document.getElementsByName(target.name);
     for (var i = 0; i < all.length; i++) if (kindOf(all[i]) === kind && reachable(all[i])) options.push(all[i]);
@@ -189,7 +196,7 @@ export const FRAME_QUESTION_SCRIPT = `  // Moving between the body's questions (
       event.preventDefault();
       if (event.repeat) return;
       option.focus();
-      if (kind === "checkbox" || !option.checked) option.click();
+      pressOption(option);
       return;
     }
     var moves = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 };
