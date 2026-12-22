@@ -25,6 +25,11 @@ describe("a Careful change that merges locally, refused by a conflict at its lan
   it.each([
     { clone: "a clone with a GitHub remote", origin: "https://github.com/o/meter.git" },
     { clone: "a project with no remote", origin: undefined },
+    {
+      clone: "a clone with a GitHub remote, approved for pull request 7",
+      origin: "https://github.com/o/meter.git",
+      prNumber: 7,
+    },
   ])(
     "declares its repaired version, shows its merge card again and lands: $clone",
     async (where) => {
@@ -66,6 +71,30 @@ describe("a Careful change that merges locally, refused by a conflict at its lan
         "The repair needs a verified declaration",
       );
 
+      if (where.prNumber !== undefined) {
+        // An approval that named a pull request is a hosted merge's, never a local one's.
+        const [approval] = at.tasks.get(taskId)?.delivery?.carefulApprovals ?? [];
+        if (!approval) throw new Error("the captain's click recorded no approval");
+        seedDelivery(at.tasks, taskId, {
+          prNumber: where.prNumber,
+          carefulApprovals: [
+            { ...approval, target: { ...approval.target, prNumber: where.prNumber } },
+          ],
+        });
+        const refused = await lab.spec.onCheckChange?.({
+          conflictRepair: {
+            fromHead: lab.oldHead,
+            toHead: repaired,
+            newBase: newMain,
+            impact: "none",
+            changedPaths: [],
+            evidence: "The change still sets the meter's one line to the approved value.",
+            validation: "Ran the meter test at the repaired version.",
+          },
+        });
+        expect(refused).not.toContain("Local repair recorded");
+        return;
+      }
       expect(
         await lab.spec.onCheckChange?.({
           conflictRepair: {
