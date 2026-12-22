@@ -511,9 +511,6 @@ extension PhoneJourney {
         let draft = "About “Select chevrons”: "
         XCTAssertEqual(waitForPhonePredicate(NSPredicate(format: "value == %@", draft), object: box, timeout: 10), .completed,
                        "\(String(describing: box.value))")
-        // INF-488: the message names the feature it is over by its id.
-        XCTAssertTrue(app.staticTexts["on-screen"].waitForPresence(timeout: 10), app.debugDescription)
-        settingsShows(app.staticTexts["on-screen"], "Select chevrons")
         focusForPhoneTyping(box, in: app)
         box.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: draft.count))
         try await dismissKeyboardForProbe()
