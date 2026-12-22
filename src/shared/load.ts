@@ -159,7 +159,7 @@ export const loadEndedRunSchema = z.object({
   taskId: z.string().min(1),
   how: z.enum(LOAD_ENDINGS),
   demand: loadDemandSchema,
-  /** The highest summed resident memory its readings measured while it ran; absent when none did. */
+  /** The highest memory its readings measured while it ran, its group's and its machines'; absent when none did. */
   peakBytes: wholeSchema.optional(),
   /** How many readings measured it running; 0 when none did. */
   readings: z.number().int().nonnegative(),

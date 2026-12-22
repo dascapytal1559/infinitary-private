@@ -20,9 +20,9 @@ import type { DiskTaskFolders } from "./diskFolders";
 import type { VolumeRead } from "./diskVolumes";
 import { DiskWatch, type DiskWatchOptions } from "./diskWatch";
 import { type LineDisk, lineDiskOf } from "./lineDisk";
-import { readMachinePrograms } from "./machinePrograms";
+import { readFootprints, readMachinePrograms } from "./machinePrograms";
 import { tiedMachines } from "./machineTies";
-import { machineHoldings } from "./machineTrees";
+import { type MachineProgram, machineHoldings } from "./machineTrees";
 import {
   ProcessAttribution,
   type ProcessPass,
@@ -33,6 +33,20 @@ import { processRoots } from "./processRoots";
 import { folderOwners, prefixesOf, readWorkingFolders } from "./workingFolders";
 
 export type CpuWindow = { epoch: string; start: number; end: number };
+
+/**
+ * Each program counted as a task's only through a machine that task alone ties
+ * (`MachineProgram`), with the memory it holds: an iOS or iPadOS simulator's
+ * programs by their physical footprint, other machines' by resident memory. A
+ * simulator program the last footprint reading did not list is left out.
+ */
+export type MachineMemory = ReadonlyMap<number, MachineProgram & { bytes: number }>;
+
+/**
+ * How often, at most, the reading asks for footprints while a task ties a
+ * simulator: top reads every program for about 0.6 seconds of processor time.
+ */
+export const FOOTPRINT_READ_MS = 10_000;
 
 /**
  * `firstAt` is the wall-clock time the first reading began, which process births
@@ -51,6 +65,8 @@ export type ResourceSamplerOptions = {
   fseventsd?: () => Promise<FseventsdReading | undefined>;
   /** The machine programs and their open files (`readMachinePrograms`), given Linux's program names. */
   machines?: (names?: ReadonlyMap<number, string>) => Promise<Map<number, string[]> | null>;
+  /** Every program's physical footprint (`readFootprints`), read only while a task ties a simulator. */
+  footprints?: () => Promise<Map<number, number> | null>;
   /** Monotonic, so a clock correction cannot make an old reading new. */
   now?: () => number;
   wait?: (ms: number) => Promise<unknown>;
@@ -64,6 +80,7 @@ export type ResourceSamplerOptions = {
     started: number,
     window?: ProcessWindow,
     cpuWindow?: CpuWindow,
+    machines?: MachineMemory,
   ) => void;
   /** Each disk reading, full or disk-only, for the heavy-run line's disk hold (`LoadLine.observeDisk`). */
   diskObserved?: (disk: LineDisk) => void;
@@ -78,6 +95,11 @@ export class ResourceSampler {
   private readonly brake?: DiskBrake;
   private pending: Promise<ResourceObservation> | undefined;
   private lastProcesses: ProcessReading[] | null = null;
+  private lastMachines: MachineMemory | undefined;
+  /** The last footprint reading, by program number and birth, so a reused number takes none. */
+  private footprintsRead:
+    | { at: number; bytes: Map<number, { started: string; bytes: number }> }
+    | undefined;
   private processWindow: ProcessWindow | undefined;
   private cpuWindow: CpuWindow | undefined;
   private baseline:
@@ -141,6 +163,7 @@ export class ResourceSampler {
           started,
           this.processWindow,
           this.cpuWindow,
+          this.lastMachines,
         );
         return observation;
       })
@@ -230,7 +253,48 @@ export class ResourceSampler {
     );
     const tied = tiedMachines(machines, tasks);
     if (tied.length === 0) return none;
-    return machineHoldings(rows, owners, tied);
+    const holdings = machineHoldings(rows, owners, tied);
+    this.lastMachines = await this.machineMemory(rows, holdings.programs, tied);
+    return holdings;
+  }
+
+  /** What each program counted as a task's through a machine holds (`MachineMemory`). */
+  private async machineMemory(
+    rows: readonly ProcessReading[],
+    programs: ReadonlyMap<number, MachineProgram>,
+    tied: readonly { pid: number; kind: string }[],
+  ): Promise<MachineMemory> {
+    const simulators = new Set(
+      tied.filter(({ kind }) => kind === "ios-simulator").map(({ pid }) => pid),
+    );
+    const now = (this.options.now ?? (() => performance.now()))();
+    const due = !this.footprintsRead || now - this.footprintsRead.at >= FOOTPRINT_READ_MS;
+    if (due && [...programs.values()].some(({ machine }) => simulators.has(machine))) {
+      const read = await (this.options.footprints ?? readFootprints)().catch(() => null);
+      this.footprintsRead = {
+        at: now,
+        bytes: new Map(
+          rows.flatMap((row) => {
+            const bytes = read?.get(row.pid);
+            return bytes === undefined ? [] : [[row.pid, { started: row.started, bytes }] as const];
+          }),
+        ),
+      };
+    }
+    const byPid = new Map(rows.map((row) => [row.pid, row]));
+    const memory = new Map<number, MachineProgram & { bytes: number }>();
+    for (const [pid, program] of programs) {
+      const row = byPid.get(pid);
+      if (!row) continue;
+      if (!simulators.has(program.machine)) {
+        memory.set(pid, { ...program, bytes: row.residentBytes });
+        continue;
+      }
+      const footprint = this.footprintsRead?.bytes.get(pid);
+      if (footprint?.started === row.started)
+        memory.set(pid, { ...program, bytes: footprint.bytes });
+    }
+    return memory;
   }
 
   private diskTasks(): readonly DiskTaskFolders[] {
@@ -295,6 +359,7 @@ export class ResourceSampler {
 
   private async sample(): Promise<ResourceObservation> {
     this.lastProcesses = null;
+    this.lastMachines = undefined;
     this.processWindow = undefined;
     this.cpuWindow = undefined;
     const stamp = { epoch: this.epoch, sequence: ++this.sequence };

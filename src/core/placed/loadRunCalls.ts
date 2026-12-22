@@ -82,7 +82,7 @@ export type LoadCancel = {
 };
 /**
  * What a run's wrapper prints when its program ends: the declaration beside the
- * highest summed resident memory the line's readings measured while it ran, absent
+ * highest memory the line's readings measured while it ran (`measureMachines`), absent
  * when no reading measured it. `ended` is false while processes of its group still run.
  * `cancelled` says its task's cancel ended the run while its program still ran: on
  * Windows the cancel ends that program with status 143, which Git Bash reads as 0

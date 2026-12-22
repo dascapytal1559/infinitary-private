@@ -29,8 +29,8 @@ Disposable native checks use the same compiled helper.
 The waiting wrapper prints line facts on standard error, leaving the admitted program's standard output intact.
 They include `waitedMinutes`, the whole minutes since the run joined the line; the wrapper prints the whole answer again only when the rest of it changes, and otherwise one `waitedMinutes` line at each fifth minute, so a long quiet wait still says how long it has waited.
 When a run that waited starts, the wrapper prints one `state: running` line naming the whole minutes it waited, counted to its admission, before the program starts, so a crewmate reading the last line never takes a started run for one still waiting; a run admitted at its first claim prints no start line.
-When a run's program has started and then ends, however it ends, the outer wrapper prints one last line on standard error after everything the program printed: the run's peak memory as the line measured it beside its declaration, such as `peak memory 3994 MiB measured of 2048 MiB declared (summed resident memory of the run's processes, highest of 41 readings, one every 2 seconds)`.
-The line keeps each running hold's highest summed resident memory from every reading that lists its group, the same figure measured Use counts, and how many readings measured it; the figure is in memory only, so after a restart a run counts from its first reading, and its release entry and ended record say so (`countedSinceRestart`, "The journal").
+When a run's program has started and then ends, however it ends, the outer wrapper prints one last line on standard error after everything the program printed: the run's peak memory as the line measured it beside its declaration, such as `peak memory 3994 MiB measured of 2048 MiB declared (summed resident memory of the run's processes, plus any simulator or machine its task started during the run, highest of 41 readings, one every 2 seconds)`.
+The line keeps each running hold's highest measured memory from every reading that lists its group, its group's resident memory and its machines' ("A run's machines"), and how many readings measured it; the figure is in memory only, so after a restart a run counts from its first reading, and its release entry and ended record say so (`countedSinceRestart`, "The journal").
 A run that ended before any reading measured it says `peak memory not measured`, naming its declaration, and never prints a made-up figure.
 The wrapper asks with `peak --caller` and its own process number, the run's recorded caller (on Windows the number it named in its claims), the app answers it without a command process, as it answers claims ([AXI commands](axi-commands.md), "The command process"), and the line answers only the asking task's run.
 A cancelled run's release keeps the cancel as its reason whichever request or pass sees its group end first.
@@ -126,6 +126,7 @@ Later processor bursts may slow running work; admission neither predicts them no
 Memory counts each admitted run once (INF-2165).
 The available-memory reading already lacks a running group's resident memory, so the line adds that measured resident memory back to the headroom and then reserves the larger of the run's declared and resident memory.
 Resident memory comes from the same process-table reading and needs no processor window.
+A run's measured memory also counts each machine its task started during it ("A run's machines").
 A run with no measured memory reserves its declaration with nothing added back.
 Memory a run uses outside its own processes' resident memory, such as a local model server running in another process group or GPU-only buffers, is in the reading but not in the group's measurement (INF-7518).
 So the line remembers, when it first sees each run running with a readable process table, the memory counted as used outside every held group, and credits growth in that figure back to running runs, each up to its declaration less its resident memory.
@@ -298,6 +299,18 @@ The look reads names and sizes only, with no administrator rights: the app's own
 A finished task's folder in Claude's scratch folder is a finished task's leftover, offered and recommended.
 It offers finished tasks' leftovers, recommended, and files a tool makes again, never recommended; anything else large with no established owner, the first mate's record, open tasks' files and personal files are named, never offered.
 It deletes only the captain's explicit picks, after reading each owner's status again and checking the folder is the one it measured, and then measures the free space again against the short figure.
+
+## A run's machines
+
+A simulator, emulator or virtual machine a run starts runs under the system's own launcher, outside the run's group, so its group alone measured a phone check at 7.1 GB while about 22 GB came free when it ended (INF-662).
+The memory reading hands the line each program it counts as a task's only through a machine that task alone ties ([helper.md](helper.md), "A task's machines"), with the memory it holds.
+A machine counts toward a run's measured memory, and so its peak, when its task ties it and that run is the one running run of the task whose group leader was born no later than the machine's program (`measureMachines`, `src/core/placed/loadLine.ts`).
+One born before every such run, such as a simulator kept booted from earlier work, counts for none, and so does one born after two or more of them, since nothing tells which run started it.
+Neither birth readable counts it for none.
+A booted iOS or iPadOS simulator runs hundreds of programs that each map the same shared libraries, so their summed resident memory counts those pages once a program: one idle iPhone 17 read 32 GiB summed resident memory, 11.2 GiB summed physical footprint, and freed about 7 to 8.5 GiB when it shut down.
+So a simulator's programs count by their physical footprint, which the reading takes from `top` at most once every `FOOTPRINT_READ_MS` (10 seconds) while a task ties a simulator, since top reads every program for about 0.6 seconds of processor time (`readFootprints`, `src/core/placed/machinePrograms.ts`).
+A program born since that footprint reading counts nothing until the next one; every other machine's programs count by resident memory.
+On Windows no machine is read, so a run's measured memory is its group's alone.
 
 ## A quiet run
 

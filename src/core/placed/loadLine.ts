@@ -60,7 +60,7 @@ import { type ProcessReading, readProcesses } from "./processResources";
 import { processRoots } from "./processRoots";
 import { nextQuietStretch, type QuietStretch } from "./quietStretch";
 import { emptyCapacity, pressureBlocksAdmission, resourceCapacity } from "./resourceCapacity";
-import type { CpuWindow, ProcessWindow } from "./resourceSampler";
+import type { CpuWindow, MachineMemory, ProcessWindow } from "./resourceSampler";
 import { windowsJobs } from "./windowsProcesses";
 
 export { JOURNAL_FILE, JOURNAL_MAX_BYTES } from "./loadJournal";
@@ -131,7 +131,7 @@ export type LoadJournalEntry = {
   /** A passing admission: the hold first in line that it started ahead of. */
   passed?: string;
   residentBytes?: number;
-  /** A running hold's highest summed resident memory over the readings that measured it. */
+  /** A running hold's highest measured memory, its group's and its machines', over the readings that measured it. */
   peakBytes?: number;
   /** How many readings measured the running hold; 0 when the run ended before the first. */
   readings?: number;
@@ -209,7 +209,7 @@ export class LoadLine {
   private exited = new Map<string, number>();
   private readonly journaledExits = new Set<string>();
   /**
-   * Each running hold's highest summed resident memory, how many readings measured it,
+   * Each running hold's highest measured memory (`measureMachines`), how many readings measured it,
    * and those readings sorted. In memory only: after a restart a run counts from its first reading.
    */
   private readonly peaks = new Map<string, { bytes: number; readings: number; reads: number[] }>();
@@ -520,6 +520,7 @@ export class LoadLine {
     started = this.now(),
     _window?: ProcessWindow,
     cpuWindow?: CpuWindow,
+    machines?: MachineMemory,
   ): void {
     if (this.stopped || this.failure) return;
     // A repeated endpoint is not a new interval. Never let an old lifetime or
@@ -617,6 +618,7 @@ export class LoadLine {
           if (id)
             this.measuredMemory.set(id, (this.measuredMemory.get(id) ?? 0) + row.residentBytes);
         }
+        if (machines) this.measureMachines(processes, machines);
         this.measureQuiet(processes, owners, this.latest.at);
         for (const held of this.held) {
           const bytes = this.measuredMemory.get(held.id);
@@ -649,6 +651,40 @@ export class LoadLine {
     }
     // A reading can change a waiting run's reason without changing the saved line.
     this.notify();
+  }
+
+  /**
+   * Adds each machine its task started during a run to that run's measured memory
+   * (docs/heavy-runs.md, "A run's machines"): a simulator a phone check boots runs
+   * under the system's launcher, outside the run's group. A machine counts for
+   * the one running run of the task that ties it whose group leader was born no
+   * later than the machine's program; one born before every such run, or after
+   * two or more of them, counts for none.
+   */
+  private measureMachines(processes: readonly ProcessReading[], machines: MachineMemory): void {
+    const byPid = new Map(processes.map((row) => [row.pid, row]));
+    const born = (pid: number, started?: string): number | undefined => {
+      const row = byPid.get(pid);
+      return row && (started === undefined || row.started === started) ? row.bornMs : undefined;
+    };
+    const sizes = new Map<number, { taskId: string; bytes: number }>();
+    for (const { machine, taskId, bytes } of machines.values()) {
+      const size = sizes.get(machine) ?? { taskId, bytes: 0 };
+      size.bytes += bytes;
+      sizes.set(machine, size);
+    }
+    for (const [machine, { taskId, bytes }] of sizes) {
+      const at = born(machine);
+      if (at === undefined) continue;
+      const runs = this.held.filter((held) => {
+        if (held.state !== "running" || held.taskId !== taskId) return false;
+        const leader = born(held.pid, held.started);
+        return leader !== undefined && leader <= at;
+      });
+      const [run, ...more] = runs;
+      if (run && more.length === 0)
+        this.measuredMemory.set(run.id, (this.measuredMemory.get(run.id) ?? 0) + bytes);
+    }
   }
 
   /** Moves each running hold's quiet stretch on by one process table (`nextQuietStretch`). */

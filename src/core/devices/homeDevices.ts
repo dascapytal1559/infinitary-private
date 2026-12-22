@@ -318,8 +318,8 @@ export async function startHomeDevices(options: {
             }),
       },
       repeat: restClock.every,
-      observed: (observation, processes, started, window, cpuWindow) =>
-        loadLine.observe(observation, processes, started, window, cpuWindow),
+      observed: (observation, processes, started, window, cpuWindow, machines) =>
+        loadLine.observe(observation, processes, started, window, cpuWindow, machines),
       diskObserved: (disk) => loadLine.observeDisk(disk),
     }),
     fseventsd: options.fseventsdWatched,

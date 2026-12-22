@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "heavy-run-peak-counts-a-runs-simulators",
+      "reason": "Crew-facing accounting: a heavy run's measured memory and the peak line its wrapper prints to the crewmate now count the simulators its task started during the run, by their physical footprint."
+    }
+  ]
+}

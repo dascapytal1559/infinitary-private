@@ -1,6 +1,11 @@
+import { execFile } from "node:child_process";
+import { promisify } from "node:util";
 import { RESOURCE_READ_TIMEOUT_MS } from "@shared/resourceReadTimeout";
+import { hostEnv } from "../hostEnv";
 import { hostPlatform } from "../platform";
 import { procOpenFiles, readLsof } from "./openFiles";
+
+const exec = promisify(execFile);
 
 /**
  * The programs that run a guest system, by their program name as the system
@@ -88,4 +93,54 @@ export async function readMachinePrograms(
   // Hyper-V's machines in worker programs of the system account, whose files
   // this user cannot list.
   return null;
+}
+
+const FOOTPRINT_UNITS: Readonly<Record<string, number>> = {
+  B: 1,
+  K: 1024,
+  M: 1024 ** 2,
+  G: 1024 ** 3,
+  T: 1024 ** 4,
+};
+
+/**
+ * Each program's physical footprint in bytes from `top -l 1 -stats pid,mem`,
+ * whose MEM column is that footprint (what Activity Monitor shows), written
+ * such as `2448K`, `29M` or `1.2G`, with a trailing `+` or `-` for a change
+ * since top's last sample. A line that is no program's row is skipped.
+ */
+export function footprintsFromTop(text: string): Map<number, number> {
+  const footprints = new Map<number, number>();
+  for (const line of text.split("\n")) {
+    const match = /^\s*(\d+)\s+(\d+(?:\.\d+)?)([BKMGT])[+-]?\s*$/.exec(line);
+    const unit = match?.[3] ? FOOTPRINT_UNITS[match[3]] : undefined;
+    if (!match || unit === undefined) continue;
+    footprints.set(Number(match[1]), Math.round(Number(match[2]) * unit));
+  }
+  return footprints;
+}
+
+/**
+ * Every program's physical footprint on a Mac, or null when it could not be
+ * read or elsewhere. A booted simulator's hundreds of programs each map the
+ * same shared libraries, so their summed resident memory counts those pages
+ * once a program: one idle iPhone 17 read 32 GiB summed resident memory and
+ * 11.2 GiB summed footprint, and about 7 to 8.5 GiB came free when it shut
+ * down (INF-662). top reads every program, about 0.6 seconds of processor
+ * time a call.
+ */
+export async function readFootprints(): Promise<Map<number, number> | null> {
+  if (hostPlatform() !== "darwin") return null;
+  try {
+    const { stdout } = await exec("/usr/bin/top", ["-l", "1", "-s", "0", "-stats", "pid,mem"], {
+      env: hostEnv({ LC_ALL: "C" }),
+      encoding: "utf8",
+      timeout: RESOURCE_READ_TIMEOUT_MS,
+      maxBuffer: 16 * 1024 * 1024,
+    });
+    const footprints = footprintsFromTop(stdout);
+    return footprints.size ? footprints : null;
+  } catch {
+    return null;
+  }
 }

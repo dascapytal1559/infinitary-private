@@ -47,6 +47,13 @@ export function machineMembers(
 }
 
 /**
+ * A program the memory reading counts as a task's only through a machine that
+ * task alone ties, by its number: the machine program it belongs to, and that
+ * task. Programs a task's own tree or folder holds are not here.
+ */
+export type MachineProgram = { machine: number; taskId: string };
+
+/**
  * The memory reading's owners and each tied machine's size: a machine one
  * task ties counts as that task's, with its tree; a shared one stays in
  * everything else, and both are listed by kind and size so a memory warning
@@ -56,7 +63,11 @@ export function machineHoldings(
   rows: readonly ProcessReading[],
   owners: ReadonlyMap<number, string>,
   holdings: readonly MachineHolding[],
-): { owners: Map<number, string>; machines: MachineShare[] } {
+): {
+  owners: Map<number, string>;
+  machines: MachineShare[];
+  programs: Map<number, MachineProgram>;
+} {
   const members = machineMembers(
     rows,
     owners,
@@ -64,13 +75,17 @@ export function machineHoldings(
   );
   const byMachine = new Map(holdings.map((holding) => [holding.pid, holding]));
   const widened = new Map(owners);
+  const programs = new Map<number, MachineProgram>();
   const sizes = new Map<number, { processCount: number; residentBytes: number }>();
   for (const row of rows) {
     const machine = members.get(row.pid);
     const holding = machine === undefined ? undefined : byMachine.get(machine);
     if (!holding || machine === undefined) continue;
     const [taskId, ...others] = holding.taskIds;
-    if (taskId && others.length === 0 && !owners.has(row.pid)) widened.set(row.pid, taskId);
+    if (taskId && others.length === 0 && !owners.has(row.pid)) {
+      widened.set(row.pid, taskId);
+      programs.set(row.pid, { machine, taskId });
+    }
     const size = sizes.get(machine) ?? { processCount: 0, residentBytes: 0 };
     size.processCount++;
     size.residentBytes += row.residentBytes;
@@ -80,5 +95,5 @@ export function machineHoldings(
     const size = sizes.get(pid);
     return size ? [{ kind, ...(name ? { name } : {}), taskIds, ...size }] : [];
   });
-  return { owners: widened, machines };
+  return { owners: widened, machines, programs };
 }
