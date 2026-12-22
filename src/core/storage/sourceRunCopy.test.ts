@@ -8,6 +8,7 @@ import {
 } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
+import { forkSchema7Collection } from "../../../tests/helpers/forkSchema7Knowledge";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { seedTask } from "../tasks/seedTask";
 import { TaskService } from "../tasks/taskService";
@@ -120,6 +121,24 @@ describe("the copy a run from source keeps before it opens the person's record",
     expect(formatChangeDue(dir)).toBe(false);
     expect(keepRecordBeforeSourceRun(dir, copyFileSync)).toBeNull();
     expect(appliedIn(join(dir, SOURCE_RUN_COPY_DIR))).toBe(DATABASE_VERSION - 1);
+  });
+
+  // Row 52 of the design pass, as the captain picked it: saved data moves
+  // once, so the record is kept as it stood before the move.
+  it("keeps a copy before a build moves the titles an earlier fork build saved", () => {
+    const dir = installedFolder();
+    recordPersistedFormat(dir);
+    forkSchema7Collection(join(dir, "knowledge"));
+    expect(formatChangeDue(dir)).toBe(true);
+    const kept = keepRecordBeforeSourceRun(dir, copyFileSync) as string;
+    const titled = (folder: string) =>
+      readDatabaseSnapshot(join(folder, "knowledge", "knowledge.db"), (db) =>
+        db.prepare("SELECT title FROM directions WHERE id = 'fridays'").get(),
+      );
+    expect(titled(kept)).toEqual({ title: "Ship nothing on Fridays or weekends" });
+    KnowledgeStore.open(join(dir, "knowledge")).close();
+    expect(formatChangeDue(dir)).toBe(false);
+    expect(keepRecordBeforeSourceRun(dir, copyFileSync)).toBeNull();
   });
 
   // The review of the copy-again rule (NEW-A): a record nothing will migrate,

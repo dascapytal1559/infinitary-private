@@ -2,8 +2,10 @@ import { join } from "node:path";
 import { DIRECTION_TITLE_MAX } from "@shared/knowledge";
 import Database from "better-sqlite3";
 import { describe, expect, it } from "vitest";
+import { forkSchema7Collection } from "../../../tests/helpers/forkSchema7Knowledge";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { pickFrom, seededRandom } from "../../../tests/helpers/seededRandom";
+import { readDatabaseSnapshot } from "../storage/db";
 import type { KnowledgeActor } from "./access";
 import { renderDirections } from "./directions";
 import { KnowledgeService } from "./knowledgeService";
@@ -207,14 +209,9 @@ describe("a readable rule across any order of changes", () => {
       });
     }
     before.close();
-    // The file as the schema before readable rules left it.
+    // The file as upstream saves it: the same schema, without the fork's words table.
     const db = new Database(join(dir, "knowledge.db"));
-    for (const table of ["directions", "direction_history"])
-      for (const column of ["title", "words"])
-        db.exec(`ALTER TABLE ${table} DROP COLUMN ${column}`);
-    db.prepare(
-      "DELETE FROM schema_migrations WHERE version = (SELECT MAX(version) FROM schema_migrations)",
-    ).run();
+    db.exec("DROP TABLE direction_words");
     db.close();
 
     const after = open(dir);
@@ -227,5 +224,89 @@ describe("a readable rule across any order of changes", () => {
       expect.objectContaining({ revision: 1, text: texts.get("old-7") }),
     ]);
     after.close();
+  });
+
+  // Row 52 of the design pass, as the captain picked it: "Nothing on screen
+  // changes; saved data moves once."
+  it("moves a collection the fork saved at its own schema 7 once, reading every rule as before", () => {
+    const dir = scratchDir("readable-fork-7");
+    forkSchema7Collection(dir);
+    const savedTexts = () =>
+      readDatabaseSnapshot(join(dir, "knowledge.db"), (db) => ({
+        versions: (
+          db.prepare("SELECT version FROM schema_migrations ORDER BY version").all() as {
+            version: number;
+          }[]
+        ).map((row) => row.version),
+        columns: (
+          db.prepare("SELECT name FROM pragma_table_info('directions')").all() as {
+            name: string;
+          }[]
+        ).map((row) => row.name),
+        texts: db
+          .prepare("SELECT id, revision, text FROM direction_history ORDER BY id, revision")
+          .all(),
+      }));
+
+    const moved = open(dir);
+    const fridays = read(moved, "fridays");
+    expect({
+      title: fridays.title,
+      text: fridays.text,
+      words: fridays.words,
+      heard: fridays.heard,
+    }).toEqual({
+      title: "Ship nothing on Fridays or weekends",
+      text: "## Why\nNobody is around to watch it.\n\n| Day | Ships |\n| --- | --- |\n| Fri | no |",
+      words: "no merges on friday please",
+      heard: { from: "card", card: "card-x", title: "Weekends too?" },
+    });
+    expect(
+      fridays.history.map(({ revision, title, text, words }) => ({ revision, title, text, words })),
+    ).toEqual([
+      {
+        revision: 2,
+        title: "Ship nothing on Fridays or weekends",
+        text: "## Why\nNobody is around to watch it.\n\n| Day | Ships |\n| --- | --- |\n| Fri | no |",
+        words: "no merges on friday please",
+      },
+      {
+        revision: 1,
+        title: "Ship nothing on Fridays",
+        text: "## Why\nNobody is around to watch it.\n\n## Except\n- a fix for something already broken\n- a change you approve by name",
+        words: "no merges on friday please",
+      },
+    ]);
+    const squash = read(moved, "squash");
+    expect({ title: squash.title, text: squash.text, words: squash.words }).toEqual({
+      title: undefined,
+      text: "Squash-merge every pull request.\nKeep the subject short.",
+      words: undefined,
+    });
+    const quiet = read(moved, "quiet");
+    expect({ title: quiet.title, words: quiet.words, until: quiet.until?.key }).toEqual({
+      title: "Quiet team channel",
+      words: undefined,
+      until: "INF-1",
+    });
+    expect(quiet.history.map(({ revision, words }) => ({ revision, words }))).toEqual([
+      { revision: 2, words: undefined },
+      { revision: 1, words: "don't spam the channel" },
+    ]);
+    const gone = read(moved, "gone");
+    expect({ retired: gone.retired, title: gone.title, words: gone.words }).toEqual({
+      retired: true,
+      title: "Old rule",
+      words: "say it",
+    });
+    moved.close();
+
+    const once = savedTexts();
+    expect(once.versions).toEqual([1, 2, 3, 4, 5, 6]);
+    expect(once.columns).not.toContain("title");
+    expect(once.columns).not.toContain("words");
+    // A second start finds nothing left to move.
+    open(dir).close();
+    expect(savedTexts()).toEqual(once);
   });
 });
