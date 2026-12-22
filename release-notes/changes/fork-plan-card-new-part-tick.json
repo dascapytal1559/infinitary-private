@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "fork-plan-card-new-part-tick",
+      "kind": "fix",
+      "title": "A part added to a plan keeps its proposed tick",
+      "body": "A part a revised plan adds arrives with its recommended careful review ticked until you change a tick, and arrives unticked after that.",
+      "area": "fork",
+      "noPicture": "A fork build's note shows no pictures.",
+      "noDocsSite": "This fork publishes no help site.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

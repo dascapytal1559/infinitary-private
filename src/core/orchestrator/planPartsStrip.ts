@@ -717,31 +717,6 @@ function carefulTick(part: PlanPart, number: string): string {
 }
 
 /**
- * The careful review ticks a card's body offers, by part id, and those it
- * proposes ticked (`carefulTick`); undefined on a body without them.
- */
-export function carefulTicksOf(
-  body: string,
-): { name: string; offered: string[]; proposed: string[] } | undefined {
-  if (!body.includes(`name="${CAREFUL_TICKS_NAME}"`)) return undefined;
-  const offered: string[] = [];
-  const proposed: string[] = [];
-  const walk = (nodes: DomNode[]): void => {
-    for (const node of nodes as LabelNode[]) {
-      if (!ELEMENT_TYPES.has(node.type)) continue;
-      const { type, name, value, checked } = node.attribs ?? {};
-      if (type === "checkbox" && name === CAREFUL_TICKS_NAME && value) {
-        offered.push(value);
-        if (checked !== undefined) proposed.push(value);
-      }
-      walk(node.children ?? []);
-    }
-  };
-  walk(parseDocument(body, { decodeEntities: true }).children as unknown as DomNode[]);
-  return offered.length ? { name: CAREFUL_TICKS_NAME, offered, proposed } : undefined;
-}
-
-/**
  * Why a plan card's own words ask careful review where the app now asks it
  * itself (INF-7994): a part declaring `when.careful`, which offers careful
  * review as one more option of its question, or on a card that declares
