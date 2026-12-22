@@ -168,7 +168,10 @@ describe("when an allowance reading was taken", () => {
     let dated = 0;
     for (const events of sequences(5)) {
       cases++;
-      const last: Record<Provider, number | undefined> = { antigravity: undefined, codex: undefined };
+      const last: Record<Provider, number | undefined> = {
+        antigravity: undefined,
+        codex: undefined,
+      };
       app.empty();
       for (const [index, event] of events.entries()) {
         const now = await app.apply(event);
