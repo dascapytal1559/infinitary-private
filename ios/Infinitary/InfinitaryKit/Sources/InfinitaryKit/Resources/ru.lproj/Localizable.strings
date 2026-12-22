@@ -4908,6 +4908,9 @@
 "settingsAppearanceKeepMaximized" = "Оставлять карточки развёрнутыми";
 "settingsAppearanceKeepMaximizedDescription" = "Если развернуть карточку, все карточки остаются развёрнутыми, пока вы не вернёте одной из них прежний размер.";
 "settingsAppearanceOwnLook" = "Задано только для одного компьютера: %2$@. У компьютера %1$@ своё оформление.";
+"settingsAppearancePanelSpacing" = "Расстояние между панелями";
+"settingsAppearancePanelSpacingDescription" = "Расстояние между панелями по обеим сторонам окна. По умолчанию — %1$@ px.";
+"settingsAppearancePanelSpacingValue" = "%1$@ px";
 "settingsAppearanceProjectLabels" = "Метки проектов";
 "settingsAppearanceProjectLabelsDescription" = "Как проекты отображаются на главном экране, когда экипаж сгруппирован по проектам.";
 "settingsAppearanceProjectLabelsIcons" = "Значки";
@@ -6404,6 +6407,7 @@
 "settingsPlaceWordsInbox" = "входящие, заметки, командная строка, терминал";
 "settingsPlaceWordsKeyboardPreset" = "vim, emacs, tmux, сочетания, клавиши";
 "settingsPlaceWordsNotifications" = "уведомления, оповещения, баннеры";
+"settingsPlaceWordsPanelSpacing" = "промежуток, отступ, плотность, компактно, боковые панели";
 "settingsPlaceWordsProjectLabels" = "значки, названия, названия проектов, анимация экипажа";
 "settingsPlaceWordsPurge" = "удалить, стереть, очистить, место на диске";
 "settingsPlaceWordsReset" = "начать заново, стереть, заводские";

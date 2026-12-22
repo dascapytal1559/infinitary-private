@@ -542,6 +542,35 @@ it("keeps project-labels.json beside the look and removes it on leave unless kee
   expect(new JoinedHome(dir).look()).toBeNull();
 });
 
+// The captain's ask, "Let me adjust the spacing between panels", on a computer
+// controlling another: its own spacing lives beside its look, where an older
+// version's strict read of appearance.json never meets it, and goes on leave.
+it("keeps a window's panel spacing beside its look and removes it on leave", () => {
+  const dir = scratchDir("joined-panel-spacing-");
+  const joined = new JoinedHome(dir);
+  joined.setLook({
+    appearance: { ...DEFAULT_APPEARANCE, panelSpacing: 20 },
+    layout: DEFAULT_LAYOUT,
+  });
+  expect(new JoinedHome(dir).look()?.appearance.panelSpacing).toBe(20);
+  const saved = JSON.parse(readFileSync(join(dir, "appearance.json"), "utf8"));
+  expect(saved.appearance).not.toHaveProperty("panelSpacing");
+
+  joined.setLook({
+    appearance: { ...DEFAULT_APPEARANCE, panelSpacing: 12 },
+    layout: DEFAULT_LAYOUT,
+  });
+  expect(existsSync(join(dir, "panel-spacing.json"))).toBe(false);
+  expect(new JoinedHome(dir).look()?.appearance).not.toHaveProperty("panelSpacing");
+
+  joined.setLook({
+    appearance: { ...DEFAULT_APPEARANCE, panelSpacing: 4 },
+    layout: DEFAULT_LAYOUT,
+  });
+  joined.leave({ name: "MacBook Pro", reason: "left", at: 1 });
+  expect(existsSync(join(dir, "panel-spacing.json"))).toBe(false);
+});
+
 // The captain's words: "let's make the "short title" the default crew label in
 // the animation area (including swapping users who have been on the current
 // default to the new default)". A window showing another computer's first mate

@@ -15,6 +15,7 @@ import {
   DEFAULT_APPEARANCE,
   DEFAULT_CREW_LABELS,
   DEFAULT_CREW_MOTION,
+  DEFAULT_PANEL_SPACING,
   type DefaultCardSize,
   type DependencyArrows,
   type ProjectLabels,
@@ -98,6 +99,8 @@ export type AppearanceSlice = {
   cardView: CardView;
   /** Where Settings opens: a card on the stage or the whole window (docs/renderer.md, "Where Settings opens"). */
   settingsPlace: SettingsPlace;
+  /** The space between rail panels, in pixels at 100% size (docs/renderer.md, "Panel spacing"). */
+  panelSpacing: number;
   /** Whether a wide window shows the views side by side as columns (docs/renderer.md, "Side-by-side views"). */
   sideBySideViews: boolean;
   /**
@@ -157,6 +160,7 @@ export type AppearanceSlice = {
   setProjectLabels: (labels: ProjectLabels) => void;
   setCardView: (view: CardView) => void;
   setSettingsPlace: (place: SettingsPlace) => void;
+  setPanelSpacing: (spacing: number) => void;
   setSideBySideViews: (on: boolean) => void;
   setSide: (side: "left" | "right", on: boolean) => void;
   setAmbientMusic: (on: boolean) => void;
@@ -197,6 +201,7 @@ function lookOf(s: ShellState, appearance: Appearance): Partial<ShellState> {
     // disk, never from these, so the overlay leaves the window's look as it is.
     cardView: overlay ? "stack" : (appearance.cardView ?? "stack"),
     settingsPlace: appearance.settingsPlace ?? "card",
+    panelSpacing: appearance.panelSpacing ?? DEFAULT_PANEL_SPACING,
     sideBySideViews: overlay ? false : (appearance.sideBySideViews ?? true),
     // The overlay draws one card and no panels, so a side is never off there.
     leftSide: overlay ? true : (appearance.leftSide ?? true),
@@ -226,6 +231,16 @@ function lookOf(s: ShellState, appearance: Appearance): Partial<ShellState> {
         : s[key as keyof typeof look] !== value,
     ),
   );
+}
+
+/**
+ * The rails' gap (design/styles.css): the default leaves the stylesheet's own
+ * `--space-3`, so a look that never chose a spacing draws as it always did.
+ */
+function paintPanelSpacing(spacing: number): void {
+  const root = document.documentElement.style;
+  if (spacing === DEFAULT_PANEL_SPACING) root.removeProperty("--panel-spacing");
+  else root.setProperty("--panel-spacing", `${spacing}px`);
 }
 
 const NO_FONTS: FontChoices = {};
@@ -262,8 +277,9 @@ export function appearanceSlice(set: ShellSet, get: ShellGet): AppearanceSlice {
       };
       if (Object.keys(change).length > 0) set(change);
       if (!state.saving && state.value) {
-        const { washStrength } = get();
+        const { washStrength, panelSpacing } = get();
         document.documentElement.style.setProperty("--wash-strength", `${washStrength}%`);
+        paintPanelSpacing(panelSpacing);
       }
     },
   );
@@ -307,6 +323,7 @@ export function appearanceSlice(set: ShellSet, get: ShellGet): AppearanceSlice {
         crewMotion: s.crewMotion,
         cardView: s.cardView,
         settingsPlace: s.settingsPlace,
+        panelSpacing: s.panelSpacing,
         sideBySideViews: s.sideBySideViews,
         leftSide: s.leftSide,
         rightSide: s.rightSide,
@@ -368,6 +385,7 @@ export function appearanceSlice(set: ShellSet, get: ShellGet): AppearanceSlice {
     crewMotion: DEFAULT_CREW_MOTION,
     cardView: "stack",
     settingsPlace: "card",
+    panelSpacing: DEFAULT_PANEL_SPACING,
     sideBySideViews: true,
     leftSide: true,
     rightSide: true,
@@ -485,6 +503,11 @@ export function appearanceSlice(set: ShellSet, get: ShellGet): AppearanceSlice {
     setSettingsPlace: (settingsPlace) => {
       set({ settingsPlace });
       saveAppearance("settingsPlace", { settingsPlace });
+    },
+    setPanelSpacing: (panelSpacing) => {
+      set({ panelSpacing });
+      paintPanelSpacing(panelSpacing);
+      saveAppearance("panelSpacing", { panelSpacing });
     },
     setCardView: (cardView) => {
       if (get().conversation) forgetConversationVisit();

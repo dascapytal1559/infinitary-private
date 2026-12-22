@@ -48,6 +48,8 @@ export const PROJECT_LABELS = contractChange("project-labels");
 export const CARD_VIEW = contractChange("card-view");
 /** Where Settings opens on the desktop in the look (`settings-place.md`). */
 export const SETTINGS_PLACE = contractChange("settings-place");
+/** The space between rail panels in the look (`panel-spacing.md`). */
+export const PANEL_SPACING = contractChange("panel-spacing");
 /** Side-by-side views on wide windows in the look (`side-by-side-views.md`). */
 export const SIDE_BY_SIDE_VIEWS = contractChange("side-by-side-views");
 /** The window's left and right side switches in the look (`side-switches.md`). */

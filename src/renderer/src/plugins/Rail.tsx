@@ -16,6 +16,7 @@ import {
 import { useHeldFocus } from "../app/projectFocus";
 import { FOOT_COUNT, HEADER_COUNT, HEADERS_ONLY } from "../app/promptFoot";
 import { useAtRest } from "../app/stage/atRest";
+import { useShellStore } from "../app/store";
 import { RowMenu } from "../design/core/RowMenu";
 import { focusWithRing } from "../design/focus";
 import { hasShellPainted } from "../design/reveals";
@@ -73,6 +74,8 @@ export function Rail({
   const room = useRailFolds(side);
   useEffect(() => () => railFolds.clear(side), [side]);
   const bodyHeights = useRef(new Map<string, number>());
+  const panelSpacing = useShellStore((s) => s.panelSpacing);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: measure reads the gap Panel spacing sets from the stylesheet, a change no observer here sees
   useLayoutEffect(() => {
     const rail = root.current;
     if (!rail) return;
@@ -169,7 +172,7 @@ export function Rail({
       mutations.disconnect();
       cancelAnimationFrame(frame);
     };
-  }, [panels, layout, side]);
+  }, [panels, layout, side, panelSpacing]);
   const hidden = panels.filter((panel) => room.hidden.has(panel.id));
   const resting = useAtRest(PANEL_LET_GO_MS);
   return (

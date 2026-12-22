@@ -6213,6 +6213,9 @@
     <string name="settingsAppearanceKeepMaximized">Оставлять карточки развёрнутыми</string>
     <string name="settingsAppearanceKeepMaximizedDescription">Если развернуть карточку, все карточки остаются развёрнутыми, пока вы не вернёте одной из них прежний размер.</string>
     <string name="settingsAppearanceOwnLook">Задано только для одного компьютера: %2$s. У компьютера %1$s своё оформление.</string>
+    <string name="settingsAppearancePanelSpacing">Расстояние между панелями</string>
+    <string name="settingsAppearancePanelSpacingDescription">Расстояние между панелями по обеим сторонам окна. По умолчанию — %1$s px.</string>
+    <string name="settingsAppearancePanelSpacingValue">%1$s px</string>
     <string name="settingsAppearanceProjectLabels">Метки проектов</string>
     <string name="settingsAppearanceProjectLabelsDescription">Как проекты отображаются на главном экране, когда экипаж сгруппирован по проектам.</string>
     <string name="settingsAppearanceProjectLabelsIcons">Значки</string>
@@ -7919,6 +7922,7 @@
     <string name="settingsPlaceWordsInbox">входящие, заметки, командная строка, терминал</string>
     <string name="settingsPlaceWordsKeyboardPreset">vim, emacs, tmux, сочетания, клавиши</string>
     <string name="settingsPlaceWordsNotifications">уведомления, оповещения, баннеры</string>
+    <string name="settingsPlaceWordsPanelSpacing">промежуток, отступ, плотность, компактно, боковые панели</string>
     <string name="settingsPlaceWordsProjectLabels">значки, названия, названия проектов, анимация экипажа</string>
     <string name="settingsPlaceWordsPurge">удалить, стереть, очистить, место на диске</string>
     <string name="settingsPlaceWordsReset">начать заново, стереть, заводские</string>

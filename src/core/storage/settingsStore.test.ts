@@ -307,6 +307,26 @@ describe("SettingsStore preferences", () => {
     expect(new SettingsStore(db).getAppearance().queuedRows).toBeUndefined();
   });
 
+  // The captain's ask, "Let me adjust the spacing between panels": a spacing
+  // other than the default is kept in its own row, which an older build's
+  // stricter look never meets, and a later write of the look keeps it.
+  it("keeps the panel spacing only for another spacing, in its own row", () => {
+    const db = openInMemoryDatabase();
+    const settings = new SettingsStore(db);
+    const readRow = (key: string) =>
+      db.prepare("SELECT value FROM settings WHERE key = ?").get(key) as
+        | { value: string }
+        | undefined;
+    expect(settings.getAppearance().panelSpacing).toBeUndefined();
+    settings.setAppearance({ theme: "dark", panelSpacing: 4 });
+    expect(readRow("appearance")?.value).not.toMatch(/panelSpacing/);
+    settings.setAppearance({ theme: "light", washStrength: 30 });
+    expect(new SettingsStore(db).getAppearance().panelSpacing).toBe(4);
+    settings.setAppearance({ theme: "light", panelSpacing: 12 });
+    expect(readRow("panel-spacing")).toBeUndefined();
+    expect(new SettingsStore(db).getAppearance().panelSpacing).toBeUndefined();
+  });
+
   // #430's approved plan: Size gains 90% and 80%, kept in a row of their own
   // while the appearance row keeps 100, because an older build reads that row
   // strictly and would reset the whole look on a size it does not know.

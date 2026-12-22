@@ -12,6 +12,7 @@ import {
   crewMotionSchema,
   DEFAULT_CREW_LABELS,
   defaultCardSizeSchema,
+  panelSpacingSchema,
   projectLabelsSchema,
   settingsPlaceSchema,
   uiSizeSchema,
@@ -24,6 +25,7 @@ import {
   crewMotionValue,
   dependencyArrowsValue,
   leftSideValue,
+  panelSpacingValue,
   projectLabelsValue,
   queuedRowsValue,
   rightSideValue,
@@ -146,6 +148,21 @@ export const appearanceLines = {
     readValue: settingsPlaceValue,
     // i18n-exempt: a catalog action's Activity line without doneSaid stays English (docs/i18n.md, "Saved facts")
     done: (v) => `Settings opens ${v.place === "window" ? "in the whole window" : "as a card"}`,
+  },
+  "panel-spacing": {
+    fields: ["panelSpacing"],
+    area: "appearance",
+    tier: "asked",
+    change: "inf:settings:appearance:set",
+    current: "inf:settings:appearance:get",
+    value: z.strictObject({ spacing: panelSpacingSchema }),
+    // i18n-exempt: served to the first mate, a model, never shown
+    line: "The space between one side panel and the next on both sides of the window, 0–32 pixels, when asked: 12 is the default, smaller fits more panels in a side, and larger spaces them out. It changes no panel's own size or contents, and the Size setting scales it with everything else.",
+    toRequest: (v, current) => [{ ...(current as Appearance), panelSpacing: v.spacing }],
+    readValue: panelSpacingValue,
+    // i18n-exempt: a catalog action's Activity line without doneSaid stays English (docs/i18n.md, "Saved facts")
+    done: (v) => `panel spacing ${v.spacing} px`,
+    settled: (from, to) => `panel spacing ${from.spacing} px → ${to.spacing} px`,
   },
   "left-side": {
     fields: ["leftSide"],

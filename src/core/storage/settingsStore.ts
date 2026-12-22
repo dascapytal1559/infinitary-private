@@ -81,6 +81,7 @@ import {
   DEFAULT_CREW_LABELS,
   DEFAULT_CREW_MOTION,
   DEFAULT_LAYOUT,
+  DEFAULT_PANEL_SPACING,
   DEFAULT_PERSONAL_PANELS,
   foldAmbientPause,
   joinSize,
@@ -90,6 +91,7 @@ import {
   type PersonalPanels,
   panelArrangementSchema,
   panelProjectsSchema,
+  panelSpacingSchema,
   personalPanelsSchema,
   sameCrewMotion,
   splitSize,
@@ -275,6 +277,12 @@ function crewLabelsRow(saved: unknown): { crewLabels?: "key" | "short" } {
 /** The `crew-grouping` row's choice, by project or none; anything else reads as by computer. */
 function crewGroupingRow(saved: unknown): { crewGrouping?: "project" | "none" } {
   return saved === "project" || saved === "none" ? { crewGrouping: saved } : {};
+}
+
+/** A saved space between rail panels; a row a newer build widened past this one's range reads as none. */
+function panelSpacingRow(saved: unknown): { panelSpacing?: number } {
+  const read = panelSpacingSchema.safeParse(saved);
+  return read.success ? { panelSpacing: read.data } : {};
 }
 
 /** Says the look's crew labels had their one move to Short title (`SettingsStore.getAppearance`). */
@@ -729,6 +737,7 @@ export class SettingsStore {
       ...(this.get("project-labels") === "names" ? { projectLabels: "names" as const } : {}),
       ...(this.get("card-view") === "list" ? { cardView: "list" as const } : {}),
       ...(this.get("settings-place") === "window" ? { settingsPlace: "window" as const } : {}),
+      ...panelSpacingRow(this.get("panel-spacing")),
       ...(this.get("side-by-side-views") === false ? { sideBySideViews: false } : {}),
       ...(this.get("left-side") === false ? { leftSide: false } : {}),
       ...(this.get("right-side") === false ? { rightSide: false } : {}),
@@ -796,7 +805,9 @@ export class SettingsStore {
    * and the look keeps `showCrewModelNames` false for Off and true for every
    * other choice, which an older build reads (`crewLabelsOf`). Project names on
    * the home page are `project-labels`, kept only while chosen, as the list view is
-   * `card-view` and Settings over the whole window `settings-place`, and
+   * `card-view` and Settings over the whole window `settings-place`, the
+   * space between rail panels is `panel-spacing`, kept only for another
+   * spacing than the default, and
    * side-by-side views are `side-by-side-views`, kept only
    * while off, as each side switched off is `left-side` or `right-side` and
    * the Tasks arrows
@@ -850,6 +861,7 @@ export class SettingsStore {
       projectLabels,
       cardView,
       settingsPlace,
+      panelSpacing,
       sideBySideViews,
       leftSide,
       rightSide,
@@ -895,6 +907,9 @@ export class SettingsStore {
     else this.remove("card-view");
     if (settingsPlace === "window") this.set("settings-place", "window");
     else this.remove("settings-place");
+    if (panelSpacing !== undefined && panelSpacing !== DEFAULT_PANEL_SPACING)
+      this.set("panel-spacing", panelSpacing);
+    else this.remove("panel-spacing");
     if (sideBySideViews === false) this.set("side-by-side-views", false);
     else this.remove("side-by-side-views");
     if (leftSide === false) this.set("left-side", false);

@@ -112096,6 +112096,11 @@
               "window"
             ]
           },
+          "panelSpacing": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 32
+          },
           "sideBySideViews": {
             "type": "boolean"
           },
@@ -125066,6 +125071,11 @@
                   "window"
                 ]
               },
+              "panelSpacing": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 32
+              },
               "sideBySideViews": {
                 "type": "boolean"
               },
@@ -127172,6 +127182,11 @@
               "card",
               "window"
             ]
+          },
+          "panelSpacing": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 32
           },
           "sideBySideViews": {
             "type": "boolean"
@@ -129936,6 +129951,11 @@
                   "card",
                   "window"
                 ]
+              },
+              "panelSpacing": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 32
               },
               "sideBySideViews": {
                 "type": "boolean"
@@ -153143,6 +153163,7 @@
                       "crew-motion",
                       "side-by-side-views",
                       "settings-place",
+                      "panel-spacing",
                       "left-side",
                       "right-side",
                       "dependency-arrows",
@@ -153859,6 +153880,7 @@
                       "crew-motion",
                       "side-by-side-views",
                       "settings-place",
+                      "panel-spacing",
                       "left-side",
                       "right-side",
                       "dependency-arrows",
@@ -154794,6 +154816,7 @@
                       "crew-motion",
                       "side-by-side-views",
                       "settings-place",
+                      "panel-spacing",
                       "left-side",
                       "right-side",
                       "dependency-arrows",
@@ -188633,6 +188656,7 @@
                       "crew-motion",
                       "side-by-side-views",
                       "settings-place",
+                      "panel-spacing",
                       "left-side",
                       "right-side",
                       "dependency-arrows",
@@ -189349,6 +189373,7 @@
                       "crew-motion",
                       "side-by-side-views",
                       "settings-place",
+                      "panel-spacing",
                       "left-side",
                       "right-side",
                       "dependency-arrows",
@@ -190144,6 +190169,7 @@
                       "crew-motion",
                       "side-by-side-views",
                       "settings-place",
+                      "panel-spacing",
                       "left-side",
                       "right-side",
                       "dependency-arrows",
@@ -190582,6 +190608,11 @@
                   "card",
                   "window"
                 ]
+              },
+              "panelSpacing": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 32
               },
               "sideBySideViews": {
                 "type": "boolean"

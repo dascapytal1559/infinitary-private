@@ -4908,6 +4908,9 @@
 "settingsAppearanceKeepMaximized" = "Karten maximiert lassen";
 "settingsAppearanceKeepMaximizedDescription" = "Nachdem du eine Karte maximiert hast, bleibt jede Karte maximiert, bis du eine wiederherstellst.";
 "settingsAppearanceOwnLook" = "Nur auf %2$@ eingestellt. %1$@ behält seine eigene Einstellung.";
+"settingsAppearancePanelSpacing" = "Panel-Abstand";
+"settingsAppearancePanelSpacingDescription" = "Der Abstand zwischen den Panels auf jeder Seite des Fensters. %1$@ px ist der Standard.";
+"settingsAppearancePanelSpacingValue" = "%1$@ px";
 "settingsAppearanceProjectLabels" = "Projektbeschriftungen";
 "settingsAppearanceProjectLabelsDescription" = "Wie Projekte auf der Startseite erscheinen, wenn du die Crew nach Projekt gruppierst.";
 "settingsAppearanceProjectLabelsIcons" = "Symbole";
@@ -6404,6 +6407,7 @@
 "settingsPlaceWordsInbox" = "Posteingang, Notizen, Befehlszeile, Terminal";
 "settingsPlaceWordsKeyboardPreset" = "vim, emacs, tmux, Tastenkürzel, Tasten";
 "settingsPlaceWordsNotifications" = "Mitteilungen, Benachrichtigungen, Hinweise";
+"settingsPlaceWordsPanelSpacing" = "Lücke, Rand, Abstand, Dichte, kompakt, Seitenpanels";
 "settingsPlaceWordsProjectLabels" = "Symbole, Namen, Projektnamen, Crew-Animation";
 "settingsPlaceWordsPurge" = "löschen, entfernen, aufräumen, Speicherplatz";
 "settingsPlaceWordsReset" = "neu beginnen, löschen, Werkseinstellungen";

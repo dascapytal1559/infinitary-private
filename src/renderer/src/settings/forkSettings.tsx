@@ -13,6 +13,7 @@ export const FORK_SETTINGS: Readonly<Record<string, "row" | "heading">> = {
   // A project page's rows have no Settings place; these name them for the list.
   "project-icon": "row",
   "project-in-groups": "row",
+  "panel-spacing": "row",
   "phone-push-key": "row",
   "project-groups": "heading",
   "project-labels": "row",

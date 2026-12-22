@@ -580,6 +580,13 @@ A computer showing another's first mate keeps the same choice beside its own loo
 The appearance it hands a view carries `settingsPlace` only for a view whose hello lists the `settings-place` change (`unreadLook`), since an older view's strict look refuses a field it does not know.
 The phones keep their own Settings and read nothing of it.
 
+## Panel spacing
+
+Panel spacing (`docs/renderer.md`, "Panel spacing") is the `panel-spacing` settings row, written only for a spacing other than 12, so a profile with nothing chosen needs no migration and an older build ignores the row and draws the rails' own gap.
+A computer showing another's first mate keeps the same choice beside its own look in `panel-spacing.json` (`docs/view.md`), since an older version reads `appearance.json` strictly, and leaving that first mate removes it with the rest of the look.
+The appearance it hands a view carries `panelSpacing` only for a view whose hello lists the `panel-spacing` change (`unreadLook`), since an older view's strict look refuses a field it does not know.
+The phones keep their own look and read nothing of it.
+
 ## Side switches
 
 A side of the window switched off (`docs/renderer.md`, "Sides") is the `left-side` or `right-side` settings row, written only while it is off, so a profile with nothing chosen needs no migration and an older build ignores the row and shows both sides.

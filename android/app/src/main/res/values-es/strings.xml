@@ -5996,6 +5996,9 @@
     <string name="settingsAppearanceKeepMaximized">Mantener las tarjetas maximizadas</string>
     <string name="settingsAppearanceKeepMaximizedDescription">Después de maximizar una tarjeta, todas siguen maximizadas hasta que restaures una.</string>
     <string name="settingsAppearanceOwnLook">Solo se aplica en %2$s. %1$s conserva el suyo.</string>
+    <string name="settingsAppearancePanelSpacing">Espaciado entre paneles</string>
+    <string name="settingsAppearancePanelSpacingDescription">El espacio entre los paneles a cada lado de la ventana. %1$s px es el valor predeterminado.</string>
+    <string name="settingsAppearancePanelSpacingValue">%1$s px</string>
     <string name="settingsAppearanceProjectLabels">Etiquetas de proyecto</string>
     <string name="settingsAppearanceProjectLabelsDescription">Cómo aparecen los proyectos en Inicio cuando agrupas la tripulación por proyecto.</string>
     <string name="settingsAppearanceProjectLabelsIcons">Iconos</string>
@@ -7667,6 +7670,7 @@
     <string name="settingsPlaceWordsInbox">bandeja de entrada, notas, línea de comandos, terminal</string>
     <string name="settingsPlaceWordsKeyboardPreset">vim, emacs, tmux, atajos, teclas</string>
     <string name="settingsPlaceWordsNotifications">notificaciones, alertas, avisos</string>
+    <string name="settingsPlaceWordsPanelSpacing">hueco, margen, relleno, densidad, compacto, paneles laterales</string>
     <string name="settingsPlaceWordsProjectLabels">iconos, nombres, nombres de proyecto, animación de la tripulación</string>
     <string name="settingsPlaceWordsPurge">eliminar, borrar, limpiar, espacio en disco</string>
     <string name="settingsPlaceWordsReset">empezar de nuevo, borrar, fábrica</string>

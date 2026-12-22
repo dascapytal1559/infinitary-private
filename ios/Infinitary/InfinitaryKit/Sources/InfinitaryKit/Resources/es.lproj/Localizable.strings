@@ -4908,6 +4908,9 @@
 "settingsAppearanceKeepMaximized" = "Mantener las tarjetas maximizadas";
 "settingsAppearanceKeepMaximizedDescription" = "Después de maximizar una tarjeta, todas siguen maximizadas hasta que restaures una.";
 "settingsAppearanceOwnLook" = "Solo se aplica en %2$@. %1$@ conserva el suyo.";
+"settingsAppearancePanelSpacing" = "Espaciado entre paneles";
+"settingsAppearancePanelSpacingDescription" = "El espacio entre los paneles a cada lado de la ventana. %1$@ px es el valor predeterminado.";
+"settingsAppearancePanelSpacingValue" = "%1$@ px";
 "settingsAppearanceProjectLabels" = "Etiquetas de proyecto";
 "settingsAppearanceProjectLabelsDescription" = "Cómo aparecen los proyectos en Inicio cuando agrupas la tripulación por proyecto.";
 "settingsAppearanceProjectLabelsIcons" = "Iconos";
@@ -6404,6 +6407,7 @@
 "settingsPlaceWordsInbox" = "bandeja de entrada, notas, línea de comandos, terminal";
 "settingsPlaceWordsKeyboardPreset" = "vim, emacs, tmux, atajos, teclas";
 "settingsPlaceWordsNotifications" = "notificaciones, alertas, avisos";
+"settingsPlaceWordsPanelSpacing" = "hueco, margen, relleno, densidad, compacto, paneles laterales";
 "settingsPlaceWordsProjectLabels" = "iconos, nombres, nombres de proyecto, animación de la tripulación";
 "settingsPlaceWordsPurge" = "eliminar, borrar, limpiar, espacio en disco";
 "settingsPlaceWordsReset" = "empezar de nuevo, borrar, fábrica";

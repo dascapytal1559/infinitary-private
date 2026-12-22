@@ -4908,6 +4908,9 @@
 "settingsAppearanceKeepMaximized" = "保持卡片最大化";
 "settingsAppearanceKeepMaximizedDescription" = "最大化一张卡片后，所有卡片都会保持最大化，直到你还原其中一张。";
 "settingsAppearanceOwnLook" = "仅在 %2$@ 上设置。%1$@ 保留自己的设置。";
+"settingsAppearancePanelSpacing" = "面板间距";
+"settingsAppearancePanelSpacingDescription" = "窗口两侧面板之间的间距。默认为 %1$@ px。";
+"settingsAppearancePanelSpacingValue" = "%1$@ px";
 "settingsAppearanceProjectLabels" = "项目标签";
 "settingsAppearanceProjectLabelsDescription" = "按项目对船员分组时，项目在主页上的显示方式。";
 "settingsAppearanceProjectLabelsIcons" = "图标";
@@ -6404,6 +6407,7 @@
 "settingsPlaceWordsInbox" = "收件箱, 笔记, 命令行, 终端";
 "settingsPlaceWordsKeyboardPreset" = "vim, emacs, tmux, 快捷键, 按键";
 "settingsPlaceWordsNotifications" = "通知, 提醒, 横幅";
+"settingsPlaceWordsPanelSpacing" = "间隙, 边距, 密度, 紧凑, 侧边面板";
 "settingsPlaceWordsProjectLabels" = "图标、名称、项目名称、船员动画";
 "settingsPlaceWordsPurge" = "删除, 清除, 清理, 磁盘空间";
 "settingsPlaceWordsReset" = "重新开始, 清除, 恢复出厂";

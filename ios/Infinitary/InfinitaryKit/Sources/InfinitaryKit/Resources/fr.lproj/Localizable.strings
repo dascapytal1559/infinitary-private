@@ -4908,6 +4908,9 @@
 "settingsAppearanceKeepMaximized" = "Garder les cartes agrandies";
 "settingsAppearanceKeepMaximizedDescription" = "Après avoir agrandi une carte, toutes les cartes restent agrandies jusqu’à ce que vous en restauriez une.";
 "settingsAppearanceOwnLook" = "Réglé sur %2$@ seulement. %1$@ garde le sien.";
+"settingsAppearancePanelSpacing" = "Espacement des panneaux";
+"settingsAppearancePanelSpacingDescription" = "L’espace entre les panneaux de chaque côté de la fenêtre. %1$@ px est la valeur par défaut.";
+"settingsAppearancePanelSpacingValue" = "%1$@ px";
 "settingsAppearanceProjectLabels" = "Étiquettes de projet";
 "settingsAppearanceProjectLabelsDescription" = "Comment les projets apparaissent sur l’accueil quand vous regroupez l’équipage par projet.";
 "settingsAppearanceProjectLabelsIcons" = "Icônes";
@@ -6404,6 +6407,7 @@
 "settingsPlaceWordsInbox" = "boîte de réception, notes, ligne de commande, terminal";
 "settingsPlaceWordsKeyboardPreset" = "vim, emacs, tmux, raccourcis, touches";
 "settingsPlaceWordsNotifications" = "notifications, alertes, bannières";
+"settingsPlaceWordsPanelSpacing" = "écart, marge, densité, compact, panneaux latéraux";
 "settingsPlaceWordsProjectLabels" = "icônes, noms, noms de projet, animation de l’équipage";
 "settingsPlaceWordsPurge" = "supprimer, effacer, nettoyer, espace disque";
 "settingsPlaceWordsReset" = "recommencer, effacer, usine";

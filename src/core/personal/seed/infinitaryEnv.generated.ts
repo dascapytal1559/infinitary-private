@@ -1602,6 +1602,7 @@ declare module "@infinitary/contracts" {
     | "notifications"
     | "panel"
     | "panel-collapse"
+    | "panel-spacing"
     | "personal-resources"
     | "private-site-remove"
     | "project-batch-answer"

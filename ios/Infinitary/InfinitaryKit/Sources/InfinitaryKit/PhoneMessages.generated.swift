@@ -5130,6 +5130,9 @@ public enum PhoneMessages {
     public static func `settingsAppearanceKeepMaximized`() -> String { PhoneWords.format("settingsAppearanceKeepMaximized", []) }
     public static func `settingsAppearanceKeepMaximizedDescription`() -> String { PhoneWords.format("settingsAppearanceKeepMaximizedDescription", []) }
     public static func `settingsAppearanceOwnLook`(`computer`: String, `place`: String) -> String { PhoneWords.format("settingsAppearanceOwnLook", [`computer`, `place`]) }
+    public static func `settingsAppearancePanelSpacing`() -> String { PhoneWords.format("settingsAppearancePanelSpacing", []) }
+    public static func `settingsAppearancePanelSpacingDescription`(`pixels`: String) -> String { PhoneWords.format("settingsAppearancePanelSpacingDescription", [`pixels`]) }
+    public static func `settingsAppearancePanelSpacingValue`(`pixels`: String) -> String { PhoneWords.format("settingsAppearancePanelSpacingValue", [`pixels`]) }
     public static func `settingsAppearanceProjectLabels`() -> String { PhoneWords.format("settingsAppearanceProjectLabels", []) }
     public static func `settingsAppearanceProjectLabelsDescription`() -> String { PhoneWords.format("settingsAppearanceProjectLabelsDescription", []) }
     public static func `settingsAppearanceProjectLabelsIcons`() -> String { PhoneWords.format("settingsAppearanceProjectLabelsIcons", []) }
@@ -6661,6 +6664,7 @@ public enum PhoneMessages {
     public static func `settingsPlaceWordsInbox`() -> String { PhoneWords.format("settingsPlaceWordsInbox", []) }
     public static func `settingsPlaceWordsKeyboardPreset`() -> String { PhoneWords.format("settingsPlaceWordsKeyboardPreset", []) }
     public static func `settingsPlaceWordsNotifications`() -> String { PhoneWords.format("settingsPlaceWordsNotifications", []) }
+    public static func `settingsPlaceWordsPanelSpacing`() -> String { PhoneWords.format("settingsPlaceWordsPanelSpacing", []) }
     public static func `settingsPlaceWordsProjectLabels`() -> String { PhoneWords.format("settingsPlaceWordsProjectLabels", []) }
     public static func `settingsPlaceWordsPurge`() -> String { PhoneWords.format("settingsPlaceWordsPurge", []) }
     public static func `settingsPlaceWordsReset`() -> String { PhoneWords.format("settingsPlaceWordsReset", []) }
@@ -13988,6 +13992,9 @@ extension PhoneWords {
         "settingsAppearanceKeepMaximized": [],
         "settingsAppearanceKeepMaximizedDescription": [],
         "settingsAppearanceOwnLook": ["computer", "place"],
+        "settingsAppearancePanelSpacing": [],
+        "settingsAppearancePanelSpacingDescription": ["pixels"],
+        "settingsAppearancePanelSpacingValue": ["pixels"],
         "settingsAppearanceProjectLabels": [],
         "settingsAppearanceProjectLabelsDescription": [],
         "settingsAppearanceProjectLabelsIcons": [],
@@ -15519,6 +15526,7 @@ extension PhoneWords {
         "settingsPlaceWordsInbox": [],
         "settingsPlaceWordsKeyboardPreset": [],
         "settingsPlaceWordsNotifications": [],
+        "settingsPlaceWordsPanelSpacing": [],
         "settingsPlaceWordsProjectLabels": [],
         "settingsPlaceWordsPurge": [],
         "settingsPlaceWordsReset": [],

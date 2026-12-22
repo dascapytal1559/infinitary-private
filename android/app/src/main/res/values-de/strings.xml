@@ -5779,6 +5779,9 @@
     <string name="settingsAppearanceKeepMaximized">Karten maximiert lassen</string>
     <string name="settingsAppearanceKeepMaximizedDescription">Nachdem du eine Karte maximiert hast, bleibt jede Karte maximiert, bis du eine wiederherstellst.</string>
     <string name="settingsAppearanceOwnLook">Nur auf %2$s eingestellt. %1$s behält seine eigene Einstellung.</string>
+    <string name="settingsAppearancePanelSpacing">Panel-Abstand</string>
+    <string name="settingsAppearancePanelSpacingDescription">Der Abstand zwischen den Panels auf jeder Seite des Fensters. %1$s px ist der Standard.</string>
+    <string name="settingsAppearancePanelSpacingValue">%1$s px</string>
     <string name="settingsAppearanceProjectLabels">Projektbeschriftungen</string>
     <string name="settingsAppearanceProjectLabelsDescription">Wie Projekte auf der Startseite erscheinen, wenn du die Crew nach Projekt gruppierst.</string>
     <string name="settingsAppearanceProjectLabelsIcons">Symbole</string>
@@ -7415,6 +7418,7 @@
     <string name="settingsPlaceWordsInbox">Posteingang, Notizen, Befehlszeile, Terminal</string>
     <string name="settingsPlaceWordsKeyboardPreset">vim, emacs, tmux, Tastenkürzel, Tasten</string>
     <string name="settingsPlaceWordsNotifications">Mitteilungen, Benachrichtigungen, Hinweise</string>
+    <string name="settingsPlaceWordsPanelSpacing">Lücke, Rand, Abstand, Dichte, kompakt, Seitenpanels</string>
     <string name="settingsPlaceWordsProjectLabels">Symbole, Namen, Projektnamen, Crew-Animation</string>
     <string name="settingsPlaceWordsPurge">löschen, entfernen, aufräumen, Speicherplatz</string>
     <string name="settingsPlaceWordsReset">neu beginnen, löschen, Werkseinstellungen</string>

@@ -618,6 +618,16 @@ describe("the core, driven with no Electron in the process", () => {
     });
     const tasksRows = await core.dispatch("inf:settings:appearance:get", []);
     expect([tasksRows.dependencyArrows, tasksRows.queuedRows]).toEqual(["off", undefined]);
+    // The captain's ask, "Let me adjust the spacing between panels", which the
+    // first mate sets too when asked; the default spacing is no saved choice.
+    await change.run({
+      action: "panel-spacing",
+      value: { spacing: 6 },
+      evidence: "tighter panels",
+    });
+    expect((await core.dispatch("inf:settings:appearance:get", [])).panelSpacing).toBe(6);
+    await change.run({ action: "panel-spacing", value: { spacing: 12 }, evidence: "as it was" });
+    expect((await core.dispatch("inf:settings:appearance:get", [])).panelSpacing).toBeUndefined();
     // The approved font plan (INF-3982): a person can ask the first mate for a font.
     const fontLines: string[] = [];
     const detachFonts = core.events.subscribe((channel, payload) => {

@@ -1,4 +1,5 @@
-import { type RefObject, useEffect, useState } from "react";
+import { type RefObject, useEffect, useRef, useState } from "react";
+import { useShellStore } from "./store";
 
 /**
  * What the main message's foot stands on (docs/renderer.md, "Collapsed
@@ -202,6 +203,10 @@ export function usePromptFoot(
   noticesRef: RefObject<HTMLElement | null>,
 ): number {
   const [lift, setLift] = useState(0);
+  const republish = useRef<(() => void) | null>(null);
+  const panelSpacing = useShellStore((s) => s.panelSpacing);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: Panel spacing moves the headers at a rail's foot without resizing a box the observers watch
+  useEffect(() => republish.current?.(), [panelSpacing]);
   useEffect(() => {
     const dock = dockRef.current;
     const notices = noticesRef.current;
@@ -278,7 +283,9 @@ export function usePromptFoot(
     changes.observe(root, { attributeFilter: ["data-card-stack-open"] });
     watch();
     window.addEventListener("resize", publish);
+    republish.current = publish;
     return () => {
+      republish.current = null;
       sizes.disconnect();
       changes.disconnect();
       window.removeEventListener("resize", publish);

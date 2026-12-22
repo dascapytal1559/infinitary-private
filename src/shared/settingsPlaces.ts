@@ -221,6 +221,12 @@ export const SETTINGS_PLACES: readonly SettingsPlace[] = [
     title: m.settingsAppearanceSettingsPlace,
     words: m.settingsPlaceWordsSettingsPlace,
   },
+  {
+    section: "appearance",
+    item: "panel-spacing",
+    title: m.settingsAppearancePanelSpacing,
+    words: m.settingsPlaceWordsPanelSpacing,
+  },
   { section: "panels", item: "left-side", title: m.settingsPanelsLeftSide },
   { section: "panels", item: "right-side", title: m.settingsPanelsRightSide },
   { section: "panels", item: "dependency-arrows", title: m.settingsPanelsDependencyArrows },

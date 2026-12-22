@@ -190,6 +190,15 @@ export const sameCrewMotion = (a: CrewMotion, b: CrewMotion): boolean =>
 export const settingsPlaceSchema = z.enum(["card", "window"]);
 export type SettingsPlace = z.infer<typeof settingsPlaceSchema>;
 
+/**
+ * The space between one rail panel and the next, in CSS pixels at 100% size
+ * (docs/renderer.md, "Panel spacing"). The default is the rail's own
+ * `--space-3`, so a look that never chose one draws as upstream's.
+ */
+export const PANEL_SPACING_MOST = 32;
+export const panelSpacingSchema = z.number().int().min(0).max(PANEL_SPACING_MOST);
+export const DEFAULT_PANEL_SPACING = 12;
+
 /** How the main stage shows the cards that wait: the stack, or the list of them (docs/renderer.md, "The list view"). */
 export const cardViewSchema = z.enum(["stack", "list"]);
 export type CardView = z.infer<typeof cardViewSchema>;
@@ -292,6 +301,13 @@ export const appearanceSchema = z.strictObject({
    * only for the whole window, so an older build never meets it.
    */
   settingsPlace: settingsPlaceSchema.optional(),
+  /**
+   * The space between rail panels (docs/renderer.md, "Panel spacing").
+   * Missing means `DEFAULT_PANEL_SPACING`, on a fresh install and an older
+   * one. The core keeps it in a row of its own, written only for another
+   * spacing, so an older build never meets it.
+   */
+  panelSpacing: panelSpacingSchema.optional(),
   /**
    * Whether a wide window shows the list, the card and the conversation side
    * by side as columns (docs/renderer.md, "Side-by-side views"). Missing means

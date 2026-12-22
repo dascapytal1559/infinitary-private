@@ -5124,6 +5124,9 @@ settingsAppearanceHeading
 settingsAppearanceKeepMaximized		
 settingsAppearanceKeepMaximizedDescription		
 settingsAppearanceOwnLook	computer,place	
+settingsAppearancePanelSpacing		
+settingsAppearancePanelSpacingDescription	pixels	
+settingsAppearancePanelSpacingValue	pixels	
 settingsAppearanceProjectLabels		
 settingsAppearanceProjectLabelsDescription		
 settingsAppearanceProjectLabelsIcons		
@@ -6655,6 +6658,7 @@ settingsPlaceWordsDictation
 settingsPlaceWordsInbox		
 settingsPlaceWordsKeyboardPreset		
 settingsPlaceWordsNotifications		
+settingsPlaceWordsPanelSpacing		
 settingsPlaceWordsProjectLabels		
 settingsPlaceWordsPurge		
 settingsPlaceWordsReset		

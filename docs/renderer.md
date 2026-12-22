@@ -397,6 +397,13 @@ The top bar's project pill and its open row stand on that centre too, over the c
 Cards, threads, maximized views, browser pages, side-by-side columns and the message box keep the widths and the ladder they have with both sides on; a side being off only frees the room the rails would have kept.
 With both sides on, every width and place is what it would be without the switches.
 
+## Panel spacing
+
+Settings → Appearance → Panel spacing is a slider from 0 to 32 px for the gap between one rail panel and the next, on both sides of the window (`settings/PanelSpacingRow.tsx`).
+The choice is the look's `panelSpacing` (missing meaning 12, `DEFAULT_PANEL_SPACING`); the first mate changes it with the `panel-spacing` appearance action, and a computer that controls another keeps its own (`docs/saved-data-compatibility.md`, "Panel spacing").
+`app/appearance.ts` sets `--panel-spacing` on the document for any other spacing and removes it for 12, and a rail's `gap` falls back to `--space-3`, so a look that never chose one draws the rails as they always were; Size scales it with everything else.
+A rail measures its fold and More row again when the spacing changes (`plugins/Rail.tsx`), and the message box's foot reads the headers at a rail's foot again (`app/promptFoot.ts`), since moving the gap resizes no box their observers watch (`tests/browser/panel-spacing.test.tsx`).
+
 ## The list view
 
 The stage shows the waiting cards as a stack or as a list (the captain's INF-8704 plan; the look is the design skill's `CardStack.prompt.md`, "The list view").

@@ -5562,6 +5562,9 @@
     <string name="settingsAppearanceKeepMaximized">カードを最大化したままにする</string>
     <string name="settingsAppearanceKeepMaximizedDescription">カードを最大化すると、どれかを元に戻すまで、すべてのカードが最大化されたままになります。</string>
     <string name="settingsAppearanceOwnLook">%2$s だけの設定です。%1$s は独自の設定を保ちます。</string>
+    <string name="settingsAppearancePanelSpacing">パネルの間隔</string>
+    <string name="settingsAppearancePanelSpacingDescription">ウインドウの両側にあるパネル同士の間隔を設定します。標準は%1$s pxです。</string>
+    <string name="settingsAppearancePanelSpacingValue">%1$s px</string>
     <string name="settingsAppearanceProjectLabels">プロジェクトの表示</string>
     <string name="settingsAppearanceProjectLabelsDescription">クルーをプロジェクトごとにまとめたときの、ホームでのプロジェクトの表示方法です。</string>
     <string name="settingsAppearanceProjectLabelsIcons">アイコン</string>
@@ -7163,6 +7166,7 @@
     <string name="settingsPlaceWordsInbox">受信箱, メモ, コマンドライン, ターミナル</string>
     <string name="settingsPlaceWordsKeyboardPreset">vim, emacs, tmux, ショートカット, キー</string>
     <string name="settingsPlaceWordsNotifications">通知, アラート, バナー</string>
+    <string name="settingsPlaceWordsPanelSpacing">すき間, 余白, 間隔, 密度, コンパクト, サイドパネル</string>
     <string name="settingsPlaceWordsProjectLabels">アイコン、名前、プロジェクト名、クルーのアニメーション</string>
     <string name="settingsPlaceWordsPurge">削除, 消去, 片付け, ディスク容量</string>
     <string name="settingsPlaceWordsReset">やり直す, 消去, 初期化</string>

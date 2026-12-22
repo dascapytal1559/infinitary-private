@@ -5779,6 +5779,9 @@
     <string name="settingsAppearanceKeepMaximized">Keep cards maximized</string>
     <string name="settingsAppearanceKeepMaximizedDescription">After you maximize a card, every card stays maximized until you restore one.</string>
     <string name="settingsAppearanceOwnLook">Set on %2$s only. %1$s keeps its own.</string>
+    <string name="settingsAppearancePanelSpacing">Panel spacing</string>
+    <string name="settingsAppearancePanelSpacingDescription">The space between panels on each side of the window. %1$s px is the default.</string>
+    <string name="settingsAppearancePanelSpacingValue">%1$s px</string>
     <string name="settingsAppearanceProjectLabels">Project labels</string>
     <string name="settingsAppearanceProjectLabelsDescription">How projects appear on Home when you group the crew by project.</string>
     <string name="settingsAppearanceProjectLabelsIcons">Icons</string>
@@ -7415,6 +7418,7 @@
     <string name="settingsPlaceWordsInbox">inbox, notes, command line, terminal</string>
     <string name="settingsPlaceWordsKeyboardPreset">vim, emacs, tmux, shortcuts, keys</string>
     <string name="settingsPlaceWordsNotifications">notifications, alerts, banners</string>
+    <string name="settingsPlaceWordsPanelSpacing">gap, margin, padding, density, compact, side panels</string>
     <string name="settingsPlaceWordsProjectLabels">icons, names, project names, crew animation</string>
     <string name="settingsPlaceWordsPurge">delete, erase, clean up, disk space</string>
     <string name="settingsPlaceWordsReset">start over, erase, factory</string>

@@ -6213,6 +6213,9 @@
     <string name="settingsAppearanceKeepMaximized">Utrzymuj karty zmaksymalizowane</string>
     <string name="settingsAppearanceKeepMaximizedDescription">Po zmaksymalizowaniu karty każda karta pozostaje zmaksymalizowana, dopóki którejś nie przywrócisz.</string>
     <string name="settingsAppearanceOwnLook">Ustawione tylko dla jednego komputera: %2$s. Komputer %1$s zachowuje własny wygląd.</string>
+    <string name="settingsAppearancePanelSpacing">Odstęp między panelami</string>
+    <string name="settingsAppearancePanelSpacingDescription">Odstęp między panelami po każdej stronie okna. Domyślnie %1$s px.</string>
+    <string name="settingsAppearancePanelSpacingValue">%1$s px</string>
     <string name="settingsAppearanceProjectLabels">Podpisy projektów</string>
     <string name="settingsAppearanceProjectLabelsDescription">Jak projekty wyglądają na ekranie głównym, gdy grupujesz załogę według projektów.</string>
     <string name="settingsAppearanceProjectLabelsIcons">Ikony</string>
@@ -7919,6 +7922,7 @@
     <string name="settingsPlaceWordsInbox">skrzynka odbiorcza, notatki, wiersz poleceń, terminal</string>
     <string name="settingsPlaceWordsKeyboardPreset">vim, emacs, tmux, skróty, klawisze</string>
     <string name="settingsPlaceWordsNotifications">powiadomienia, alerty, banery</string>
+    <string name="settingsPlaceWordsPanelSpacing">odstęp, margines, gęstość, kompaktowy, panele boczne</string>
     <string name="settingsPlaceWordsProjectLabels">ikony, nazwy, nazwy projektów, animacja załogi</string>
     <string name="settingsPlaceWordsPurge">usuń, wymaż, wyczyść, miejsce na dysku</string>
     <string name="settingsPlaceWordsReset">zacznij od nowa, wymaż, reset, ustawienia fabryczne</string>

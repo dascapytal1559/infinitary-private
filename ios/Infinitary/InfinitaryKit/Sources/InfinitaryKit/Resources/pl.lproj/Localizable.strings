@@ -4908,6 +4908,9 @@
 "settingsAppearanceKeepMaximized" = "Utrzymuj karty zmaksymalizowane";
 "settingsAppearanceKeepMaximizedDescription" = "Po zmaksymalizowaniu karty każda karta pozostaje zmaksymalizowana, dopóki którejś nie przywrócisz.";
 "settingsAppearanceOwnLook" = "Ustawione tylko dla jednego komputera: %2$@. Komputer %1$@ zachowuje własny wygląd.";
+"settingsAppearancePanelSpacing" = "Odstęp między panelami";
+"settingsAppearancePanelSpacingDescription" = "Odstęp między panelami po każdej stronie okna. Domyślnie %1$@ px.";
+"settingsAppearancePanelSpacingValue" = "%1$@ px";
 "settingsAppearanceProjectLabels" = "Podpisy projektów";
 "settingsAppearanceProjectLabelsDescription" = "Jak projekty wyglądają na ekranie głównym, gdy grupujesz załogę według projektów.";
 "settingsAppearanceProjectLabelsIcons" = "Ikony";
@@ -6404,6 +6407,7 @@
 "settingsPlaceWordsInbox" = "skrzynka odbiorcza, notatki, wiersz poleceń, terminal";
 "settingsPlaceWordsKeyboardPreset" = "vim, emacs, tmux, skróty, klawisze";
 "settingsPlaceWordsNotifications" = "powiadomienia, alerty, banery";
+"settingsPlaceWordsPanelSpacing" = "odstęp, margines, gęstość, kompaktowy, panele boczne";
 "settingsPlaceWordsProjectLabels" = "ikony, nazwy, nazwy projektów, animacja załogi";
 "settingsPlaceWordsPurge" = "usuń, wymaż, wyczyść, miejsce na dysku";
 "settingsPlaceWordsReset" = "zacznij od nowa, wymaż, reset, ustawienia fabryczne";

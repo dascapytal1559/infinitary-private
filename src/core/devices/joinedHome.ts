@@ -18,11 +18,13 @@ import {
   appearanceSchema,
   crewLabelsOf,
   DEFAULT_CREW_LABELS,
+  DEFAULT_PANEL_SPACING,
   joinSize,
   type Layout,
   layoutSchema,
   type PanelProjects,
   panelProjectsSchema,
+  panelSpacingSchema,
   splitSize,
   themeSchema,
 } from "@shared/preferences";
@@ -142,6 +144,12 @@ const SETTINGS_PLACE_FILE = "settings-place.json";
 const settingsPlaceFileSchema = z.strictObject({
   version: z.literal(1),
   place: z.literal("window"),
+});
+/** The space between rail panels when not the default, beside the look for the same reason. */
+const PANEL_SPACING_FILE = "panel-spacing.json";
+const panelSpacingFileSchema = z.strictObject({
+  version: z.literal(1),
+  spacing: panelSpacingSchema,
 });
 /**
  * Says the look's crew labels had their one move to Short title, the default
@@ -548,6 +556,7 @@ export class JoinedHome {
       rmSync(join(this.dir, PANEL_PROJECTS_FILE), { force: true });
       rmSync(join(this.dir, CREW_LABELS_FILE), { force: true });
       rmSync(join(this.dir, PROJECT_LABELS_FILE), { force: true });
+      rmSync(join(this.dir, PANEL_SPACING_FILE), { force: true });
       rmSync(join(this.dir, CREW_LABELS_MOVED_FILE), { force: true });
       rmSync(join(this.dir, CREW_GROUPING_FILE), { force: true });
     }
@@ -682,6 +691,7 @@ export class JoinedHome {
         ...(crewLabels === null ? {} : { crewLabels }),
         ...(this.namesProjects() ? { projectLabels: "names" as const } : {}),
         ...(this.settingsInWindow() ? { settingsPlace: "window" as const } : {}),
+        ...this.panelSpacing(),
         ...(notGrouped ? { crewGrouping: "none" as const } : {}),
         ...(colorTheme === null ? {} : { colorTheme }),
         ...(themeFollow === null ? {} : { themeFollow }),
@@ -703,6 +713,7 @@ export class JoinedHome {
       crewLabels: _crewLabels,
       projectLabels,
       settingsPlace,
+      panelSpacing,
       crewGrouping,
       size: chosenSize,
       ...rest
@@ -730,6 +741,9 @@ export class JoinedHome {
     if (settingsPlace === "window")
       this.write(SETTINGS_PLACE_FILE, { version: 1, place: settingsPlace });
     else rmSync(join(this.dir, SETTINGS_PLACE_FILE), { force: true });
+    if (panelSpacing !== undefined && panelSpacing !== DEFAULT_PANEL_SPACING)
+      this.write(PANEL_SPACING_FILE, { version: 1, spacing: panelSpacing });
+    else rmSync(join(this.dir, PANEL_SPACING_FILE), { force: true });
     if (size.below === undefined) rmSync(join(this.dir, SMALLER_SIZE_FILE), { force: true });
     else this.write(SMALLER_SIZE_FILE, { version: 1, size: size.below });
     // The marker goes first for a 0% look, and its failure fails the save:
@@ -866,6 +880,18 @@ export class JoinedHome {
       return settingsPlaceFileSchema.safeParse(JSON.parse(readFileSync(path, "utf8"))).success;
     } catch {
       return false;
+    }
+  }
+
+  /** The space between rail panels chosen beside the look; a file that cannot be read is the default. */
+  private panelSpacing(): { panelSpacing?: number } {
+    const path = join(this.dir, PANEL_SPACING_FILE);
+    if (!existsSync(path)) return {};
+    try {
+      const read = panelSpacingFileSchema.safeParse(JSON.parse(readFileSync(path, "utf8")));
+      return read.success ? { panelSpacing: read.data.spacing } : {};
+    } catch {
+      return {};
     }
   }
 

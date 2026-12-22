@@ -4908,6 +4908,9 @@
 "settingsAppearanceKeepMaximized" = "إبقاء البطاقات مكبّرة";
 "settingsAppearanceKeepMaximizedDescription" = "بعد تكبير بطاقة، تبقى كل البطاقات مكبّرة حتى تعيد إحداها إلى حجمها.";
 "settingsAppearanceOwnLook" = "مضبوط على %2$@ فقط. يحتفظ %1$@ بإعداده الخاص.";
+"settingsAppearancePanelSpacing" = "تباعد اللوحات";
+"settingsAppearancePanelSpacingDescription" = "المسافة بين اللوحات على كل جانب من النافذة. القيمة الافتراضية %1$@ بكسل.";
+"settingsAppearancePanelSpacingValue" = "%1$@ بكسل";
 "settingsAppearanceProjectLabels" = "تسميات المشاريع";
 "settingsAppearanceProjectLabelsDescription" = "طريقة ظهور المشاريع في الصفحة الرئيسية عند تجميع الطاقم حسب المشروع.";
 "settingsAppearanceProjectLabelsIcons" = "الأيقونات";
@@ -6404,6 +6407,7 @@
 "settingsPlaceWordsInbox" = "صندوق الوارد, ملاحظات, سطر الأوامر, الطرفية";
 "settingsPlaceWordsKeyboardPreset" = "vim, emacs, tmux, اختصارات, مفاتيح";
 "settingsPlaceWordsNotifications" = "إشعارات, تنبيهات, لافتات";
+"settingsPlaceWordsPanelSpacing" = "فجوة، هامش، حشوة، كثافة، مضغوط، اللوحات الجانبية";
 "settingsPlaceWordsProjectLabels" = "أيقونات، أسماء، أسماء المشاريع، حركة الطاقم";
 "settingsPlaceWordsPurge" = "حذف, مسح, تنظيف, مساحة القرص";
 "settingsPlaceWordsReset" = "البدء من جديد, مسح, ضبط المصنع";

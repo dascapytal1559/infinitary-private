@@ -8,6 +8,7 @@ import {
   DEFAULT_AMBIENT_VOLUME,
   DEFAULT_APPEARANCE,
   DEFAULT_CREW_MOTION,
+  DEFAULT_PANEL_SPACING,
   type ShellPreferences,
   type UiSize,
 } from "./preferences";
@@ -76,6 +77,9 @@ export const crewMotionValue = (c: unknown) => look(c).crewMotion ?? DEFAULT_CRE
 export const sideBySideValue = (c: unknown) => ({ on: look(c).sideBySideViews ?? true });
 export const settingsPlaceValue = (c: unknown) => ({
   place: look(c).settingsPlace ?? ("card" as const),
+});
+export const panelSpacingValue = (c: unknown) => ({
+  spacing: look(c).panelSpacing ?? DEFAULT_PANEL_SPACING,
 });
 export const leftSideValue = (c: unknown) => ({ on: look(c).leftSide ?? true });
 export const rightSideValue = (c: unknown) => ({ on: look(c).rightSide ?? true });

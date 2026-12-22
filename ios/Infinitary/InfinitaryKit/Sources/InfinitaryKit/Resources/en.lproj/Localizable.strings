@@ -4908,6 +4908,9 @@
 "settingsAppearanceKeepMaximized" = "Keep cards maximized";
 "settingsAppearanceKeepMaximizedDescription" = "After you maximize a card, every card stays maximized until you restore one.";
 "settingsAppearanceOwnLook" = "Set on %2$@ only. %1$@ keeps its own.";
+"settingsAppearancePanelSpacing" = "Panel spacing";
+"settingsAppearancePanelSpacingDescription" = "The space between panels on each side of the window. %1$@ px is the default.";
+"settingsAppearancePanelSpacingValue" = "%1$@ px";
 "settingsAppearanceProjectLabels" = "Project labels";
 "settingsAppearanceProjectLabelsDescription" = "How projects appear on Home when you group the crew by project.";
 "settingsAppearanceProjectLabelsIcons" = "Icons";
@@ -6404,6 +6407,7 @@
 "settingsPlaceWordsInbox" = "inbox, notes, command line, terminal";
 "settingsPlaceWordsKeyboardPreset" = "vim, emacs, tmux, shortcuts, keys";
 "settingsPlaceWordsNotifications" = "notifications, alerts, banners";
+"settingsPlaceWordsPanelSpacing" = "gap, margin, padding, density, compact, side panels";
 "settingsPlaceWordsProjectLabels" = "icons, names, project names, crew animation";
 "settingsPlaceWordsPurge" = "delete, erase, clean up, disk space";
 "settingsPlaceWordsReset" = "start over, erase, factory";

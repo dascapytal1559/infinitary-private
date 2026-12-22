@@ -6647,6 +6647,9 @@
     <string name="settingsAppearanceKeepMaximized">إبقاء البطاقات مكبّرة</string>
     <string name="settingsAppearanceKeepMaximizedDescription">بعد تكبير بطاقة، تبقى كل البطاقات مكبّرة حتى تعيد إحداها إلى حجمها.</string>
     <string name="settingsAppearanceOwnLook">مضبوط على %2$s فقط. يحتفظ %1$s بإعداده الخاص.</string>
+    <string name="settingsAppearancePanelSpacing">تباعد اللوحات</string>
+    <string name="settingsAppearancePanelSpacingDescription">المسافة بين اللوحات على كل جانب من النافذة. القيمة الافتراضية %1$s بكسل.</string>
+    <string name="settingsAppearancePanelSpacingValue">%1$s بكسل</string>
     <string name="settingsAppearanceProjectLabels">تسميات المشاريع</string>
     <string name="settingsAppearanceProjectLabelsDescription">طريقة ظهور المشاريع في الصفحة الرئيسية عند تجميع الطاقم حسب المشروع.</string>
     <string name="settingsAppearanceProjectLabelsIcons">الأيقونات</string>
@@ -8423,6 +8426,7 @@
     <string name="settingsPlaceWordsInbox">صندوق الوارد, ملاحظات, سطر الأوامر, الطرفية</string>
     <string name="settingsPlaceWordsKeyboardPreset">vim, emacs, tmux, اختصارات, مفاتيح</string>
     <string name="settingsPlaceWordsNotifications">إشعارات, تنبيهات, لافتات</string>
+    <string name="settingsPlaceWordsPanelSpacing">فجوة، هامش، حشوة، كثافة، مضغوط، اللوحات الجانبية</string>
     <string name="settingsPlaceWordsProjectLabels">أيقونات، أسماء، أسماء المشاريع، حركة الطاقم</string>
     <string name="settingsPlaceWordsPurge">حذف, مسح, تنظيف, مساحة القرص</string>
     <string name="settingsPlaceWordsReset">البدء من جديد, مسح, ضبط المصنع</string>
