@@ -418,6 +418,7 @@
 "automationRunAlsoSkipped" = "%1$@ skipped";
 "automationRunByItself" = "This automation handled it by itself, without your first mate.";
 "automationRunFound" = "Found: %1$@";
+"automationRunHeldOpen" = "%1$@ open, so this event went to your first mate.";
 "automationRunSkippedState" = "Skipped";
 "automationScreenedNote" = "Not sent to your first mate: the decision model read these events as plainly not meeting this automation's Only if condition.";
 "automationSourceOneWord" = "A source is one word of letters, digits and . _ : @ / + -, at most 128 characters.";
@@ -438,6 +439,8 @@
 "automationTaskKind" = "Kind of work";
 "automationTaskKindAnswer" = "Answer, changing nothing";
 "automationTaskKindChange" = "Make a change";
+"automationTaskMaxOpen" = "At most open at once";
+"automationTaskMaxOpenBounds" = "At most open at once takes a whole number of %1$@ or more.";
 "automationTaskMissed" = "If Infinitary is closed or the computer is asleep, what arrived meanwhile starts its tasks when it returns.";
 "automationTaskMissedThere" = "If Infinitary is closed on %1$@ or the computer is asleep, what arrived meanwhile starts its tasks when it returns.";
 "automationTaskPrompt" = "Tell the crewmate";
@@ -448,7 +451,7 @@
 "automationThen" = "Then";
 "automationThenFirstMate" = "Wake your first mate";
 "automationThenTask" = "Start a task";
-"automationThenTaskNote" = "Each event starts a task by itself, without your first mate. A later event on the same thread goes to the task still open for it.";
+"automationThenTaskNote" = "Each event starts a task by itself, without your first mate. A later event on the same thread goes to the task still open for it. Once it has its most tasks open, an event goes to your first mate instead.";
 "automationWaitsFor" = "Only if";
 "automationWaitsForNote" = "Your first mate acts only on events that meet this. While the event screen is on in Settings, an event that plainly does not meet this skips your first mate and is still listed in this automation's history.";
 "automationWaitsForPlaceholder" = "Every event";

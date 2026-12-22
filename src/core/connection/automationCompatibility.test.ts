@@ -2,6 +2,7 @@ import {
   AUTOMATION_UNREADABLE,
   type AutomationRule,
   automationListSchema,
+  automationRunSchema,
   automationSpecSchema,
 } from "@shared/automation";
 import { expect, it } from "vitest";
@@ -9,7 +10,7 @@ import { z } from "zod";
 import { connectClient } from "../../../tests/helpers/connectionClient";
 import { home } from "../../../tests/helpers/connectionHome";
 import type { CoreDispatch } from "../dispatcher";
-import { keepSeveralTimes, previewArgsFor } from "./automationCompatibility";
+import { automationFor, keepSeveralTimes, previewArgsFor } from "./automationCompatibility";
 
 // The captain's choice for older devices (`automation-several-times`): a view
 // from before the change keeps every other automation rule, and a rule that
@@ -252,4 +253,79 @@ it("hides a rule that starts a task from a view without the change, and refuses 
   );
   expect(enable(startsTask.id, [...all, "automation-starts-a-task"])).not.toThrow();
   expect(enable(morning.id, all)).not.toThrow();
+});
+
+// A rule's At most open at once (`automation-start-task-cap`), from the captain's choice on Kun's
+// review: a view that reads a rule strictly and knows no cap gets the rule without it, and is refused
+// the save that would carry the rule's ending without the cap it never read.
+const capped: AutomationRule = {
+  ...startsTask,
+  id: "capped-alerts",
+  startTask: { constraints: [{ kind: "read-only" }], priority: 0, maxOpen: 5 },
+};
+
+it("leaves the cap out for a view without the change, and refuses that view's save of a capped rule", async () => {
+  const all = ["automation-several-times", "project-file-rules", "automation-starts-a-task"];
+  const grant = await (await setup({ state: "ready", rules: [startsTask, capped] })).join();
+  const older = await connectClient(grant, { changes: all });
+  const current = await connectClient(grant, { changes: [...all, "automation-start-task-cap"] });
+  expect(await older.invoke("inf:automation:list", [])).toEqual({
+    state: "ready",
+    rules: [
+      startsTask,
+      { ...capped, startTask: { constraints: [{ kind: "read-only" }], priority: 0 } },
+    ],
+  });
+  expect(await current.invoke("inf:automation:list", [])).toEqual({
+    state: "ready",
+    rules: [startsTask, capped],
+  });
+  await older.close();
+  await current.close();
+
+  const saved = (id: string) => [startsTask, capped].find((one) => one.id === id);
+  const save = (id: string, viewChanges: string[]) => () =>
+    keepSeveralTimes(
+      "inf:automation:save",
+      [{ id, name: id, spec: capped.spec, prompt: capped.prompt, startTask: {} }],
+      { kind: "captain", view: "phone-older", viewChanges },
+      saved,
+    );
+  expect(save(capped.id, all)).toThrow(
+    "This automation starts a task, which this version of the app cannot show. Update the app to change it.",
+  );
+  expect(save(capped.id, [...all, "automation-start-task-cap"])).not.toThrow();
+  expect(save(startsTask.id, all)).not.toThrow();
+  expect(() =>
+    keepSeveralTimes(
+      "inf:automation:state",
+      [capped.id, "pause"],
+      { kind: "captain", view: "phone-older", viewChanges: all },
+      saved,
+    ),
+  ).not.toThrow();
+});
+
+it("leaves a held run's open count out of the history a view without the cap reads", () => {
+  const held = automationRunSchema.parse({
+    id: 7,
+    revision: 1,
+    plannedAt: Date.UTC(2026, 11, 22, 3, 0),
+    firedAt: Date.UTC(2026, 11, 22, 3, 0),
+    catchUp: false,
+    missed: 0,
+    events: 1,
+    heldOpen: 3,
+    prompt: "Find the cause of this alert.",
+    delivery: "waiting",
+    settledAt: null,
+    tasks: [],
+    cards: [],
+  });
+  const { heldOpen: _held, ...older } = held;
+  const all = ["automation-several-times", "project-file-rules", "automation-starts-a-task"];
+  expect(automationFor("inf:automation:history", [held], all)).toEqual([older]);
+  expect(
+    automationFor("inf:automation:history", [held], [...all, "automation-start-task-cap"]),
+  ).toEqual([held]);
 });

@@ -166,7 +166,7 @@ describe("a rule that starts a task", () => {
     };
     /** The captain's rule on the alert source, turned on and in its place unless it stays a draft. */
     const rule = async (
-      more: { draft?: boolean; startsTask?: boolean; priority?: number } = {},
+      more: { draft?: boolean; startsTask?: boolean; priority?: number; maxOpen?: number } = {},
     ) => {
       const made = scheduler.create(
         {
@@ -187,6 +187,7 @@ describe("a rule that starts a task", () => {
                 startTask: {
                   constraints: [{ kind: "operation" }, { kind: "free", text: "Change nothing." }],
                   priority: more.priority ?? 0,
+                  ...(more.maxOpen === undefined ? {} : { maxOpen: more.maxOpen }),
                 },
               }),
         },
@@ -404,17 +405,22 @@ describe("a rule that starts a task", () => {
     );
   });
 
-  // The bug: on a busy Mac an incident's agent, priority 0, waited 81 seconds for room.
-  it("starts a priority 0 task at once on a Mac with no room, in a project on Automatic", async () => {
+  // The captain's choice on Kun's review: a rule's cap replaces the priority 0 skip of
+  // Automatic's check, so an urgent start may wait for room on a busy Mac.
+  it("keeps a priority 0 task waiting for room on a Mac with none, in a project on Automatic", async () => {
     const h = await busyAutomatic();
     await h.rule();
     await h.drop(ALERT);
-    expect(h.filed()).toMatchObject([{ status: "active", priority: 0 }]);
-    expect(h.tasks.get(h.filed()[0]?.id ?? "")?.deviceId ?? null).toBeNull();
-    expect(h.crewmate.promptCalls).toHaveLength(1);
+    const [task] = h.filed();
+    expect(task).toMatchObject({ status: "open", priority: 0 });
+    expect(h.tasks.get(task?.id ?? "")?.shape?.runs_on_ask).toBeUndefined();
+    expect(h.tasks.get(task?.id ?? "")?.shape?.placement_wait?.words).toContain(
+      "spare processing capacity",
+    );
+    expect(h.crewmate.promptCalls).toEqual([]);
   });
 
-  // The fix's bound: only priority 0 skips the room check.
+  // A lower priority waits for room on that Mac too.
   it("keeps a lower priority task waiting for room on that Mac", async () => {
     const h = await busyAutomatic();
     await h.rule({ priority: 1 });
@@ -427,7 +433,7 @@ describe("a rule that starts a task", () => {
     expect(h.crewmate.promptCalls).toEqual([]);
   });
 
-  // The fix's bound: a project set to a named computer keeps that choice.
+  // A project set to a named computer keeps that choice.
   it("keeps a priority 0 task on the computer its project names, waiting while that is out of reach", async () => {
     const machines = {
       computers: () => [macMini.id],
@@ -443,6 +449,56 @@ describe("a rule that starts a task", () => {
     expect(task).toMatchObject({ status: "open", priority: 0 });
     expect(h.tasks.get(task?.id ?? "")?.deviceId).toBe(macMini.id);
     expect(h.crewmate.promptCalls).toEqual([]);
+  });
+
+  // The captain's choice on Kun's review: at most N open for each rule, so a runaway source stops at the cap.
+  it("sends an event past the rule's most open tasks to the first mate, still joins a thread's open task, and starts again once one closes", async () => {
+    const h = await automation();
+    const notStarted = () =>
+      h.ops.filter((op) => op.includes("could not start one for this event"));
+    const rule = await h.rule({ maxOpen: 2 });
+    await h.drop(ALERT);
+    const [first] = h.filed();
+    if (!first) throw new Error("no task was started");
+    await endTurn(h.crewmate, first.id, "The database is out of connections.");
+    await h.drop({ ...ALERT, requestId: "alert-5f31", thread: "stock-low" });
+    expect(h.filed()).toHaveLength(2);
+    expect(notStarted()).toEqual([]);
+
+    await h.drop({ ...ALERT, requestId: "alert-5f32", thread: "payments" });
+    expect(h.filed()).toHaveLength(2);
+    expect(notStarted()).toHaveLength(1);
+    expect(notStarted()[0]).toContain(
+      "This automation already has 2 of its tasks open, the most it keeps open at once (2).",
+    );
+    expect(h.scheduler.history(rule.id)[0]).toMatchObject({
+      delivery: "waiting",
+      tasks: [],
+      events: [{ id: expect.any(String), heldOpen: 2 }],
+    });
+
+    const prompts = h.crewmate.promptCalls.length;
+    await h.drop(LATER);
+    expect(h.filed()).toHaveLength(2);
+    expect(h.crewmate.promptCalls).toHaveLength(prompts + 1);
+    expect(h.crewmate.promptCalls.at(-1)).toContain("Event id: alert-5f22");
+    expect(notStarted()).toHaveLength(1);
+
+    h.tasks.close(first.id, { status: "done", reason: "answered", actor: "host" });
+    await h.drop({ ...ALERT, requestId: "alert-5f33", thread: "refunds" });
+    expect(h.filed()).toHaveLength(3);
+    expect(notStarted()).toHaveLength(1);
+  });
+
+  // A rule saved before the cap keeps the default of 3 open.
+  it("keeps 3 open for a rule saved without a cap", async () => {
+    const h = await automation();
+    await h.rule();
+    for (const thread of ["a", "b", "c", "d"])
+      await h.drop({ ...ALERT, requestId: `alert-${thread}`, thread });
+    expect(h.filed()).toHaveLength(3);
+    expect(h.ops).toHaveLength(1);
+    expect(h.ops[0]).toContain("already has 3 of its tasks open");
   });
 
   it("tells the first mate once, with the reason, when the task cannot be filed", async () => {

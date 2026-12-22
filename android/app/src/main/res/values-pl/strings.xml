@@ -487,6 +487,7 @@
     <string name="automationRunAlsoSkipped">pominięto: %1$s</string>
     <string name="automationRunByItself">Ta automatyzacja zajęła się tym sama, bez twojego pierwszego oficera.</string>
     <string name="automationRunFound">Znaleziono: %1$s</string>
+    <string name="automationRunHeldOpen">Otwartych: %1$s, więc to zdarzenie trafiło do twojego pierwszego oficera.</string>
     <plurals name="automationRunSkipped">
         <item quantity="one">%1$s zdarzenie, %2$s</item>
         <item quantity="few">%1$s zdarzenia, %2$s</item>
@@ -513,6 +514,8 @@
     <string name="automationTaskKind">Rodzaj pracy</string>
     <string name="automationTaskKindAnswer">Odpowiedź bez żadnych zmian</string>
     <string name="automationTaskKindChange">Wprowadzenie zmiany</string>
+    <string name="automationTaskMaxOpen">Najwyżej otwartych naraz</string>
+    <string name="automationTaskMaxOpenBounds">Pole Najwyżej otwartych naraz przyjmuje liczbę całkowitą od %1$s wzwyż.</string>
     <string name="automationTaskMissed">Jeśli aplikacja Infinitary jest zamknięta lub komputer jest uśpiony, to, co nadeszło w tym czasie, rozpocznie swoje zadania po wznowieniu pracy.</string>
     <string name="automationTaskMissedThere">Jeśli aplikacja Infinitary na komputerze %1$s jest zamknięta lub komputer jest uśpiony, to, co nadeszło w tym czasie, rozpocznie swoje zadania po wznowieniu pracy.</string>
     <string name="automationTaskPrompt">Powiedz członkowi załogi</string>
@@ -523,7 +526,7 @@
     <string name="automationThen">Potem</string>
     <string name="automationThenFirstMate">Obudź pierwszego oficera</string>
     <string name="automationThenTask">Rozpocznij zadanie</string>
-    <string name="automationThenTaskNote">Każde zdarzenie samo rozpoczyna zadanie, bez twojego pierwszego oficera. Późniejsze zdarzenie z tego samego wątku trafia do zadania, które jest dla niego jeszcze otwarte.</string>
+    <string name="automationThenTaskNote">Każde zdarzenie samo rozpoczyna zadanie, bez twojego pierwszego oficera. Późniejsze zdarzenie z tego samego wątku trafia do zadania, które jest dla niego jeszcze otwarte. Gdy otwartych jest już najwięcej jego zadań, zdarzenie trafia zamiast tego do twojego pierwszego oficera.</string>
     <string name="automationWaitsFor">Tylko jeśli</string>
     <string name="automationWaitsForNote">Twój pierwszy oficer reaguje tylko na zdarzenia, które spełniają ten warunek. Gdy w Ustawieniach włączony jest filtr zdarzeń, zdarzenie, które wyraźnie go nie spełnia, omija twojego pierwszego oficera, ale nadal trafia do historii tej automatyzacji.</string>
     <string name="automationWaitsForPlaceholder">Każde zdarzenie</string>

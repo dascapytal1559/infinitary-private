@@ -454,6 +454,7 @@
     <string name="automationRunAlsoSkipped">đã bỏ qua %1$s</string>
     <string name="automationRunByItself">Tự động hóa này đã tự xử lý, không cần thuyền phó của bạn.</string>
     <string name="automationRunFound">Tìm thấy: %1$s</string>
+    <string name="automationRunHeldOpen">Đang mở %1$s, nên sự kiện này đã được chuyển đến thuyền phó của bạn.</string>
     <plurals name="automationRunSkipped">
         <item quantity="other">%1$s sự kiện, %2$s</item>
     </plurals>
@@ -477,6 +478,8 @@
     <string name="automationTaskKind">Loại công việc</string>
     <string name="automationTaskKindAnswer">Trả lời mà không thay đổi gì</string>
     <string name="automationTaskKindChange">Thực hiện thay đổi</string>
+    <string name="automationTaskMaxOpen">Mở cùng lúc tối đa</string>
+    <string name="automationTaskMaxOpenBounds">Mở cùng lúc tối đa nhận một số nguyên từ %1$s trở lên.</string>
     <string name="automationTaskMissed">Nếu Infinitary đóng hoặc máy tính đang ngủ, các sự kiện đến trong lúc đó sẽ bắt đầu tác vụ của chúng khi máy hoạt động lại.</string>
     <string name="automationTaskMissedThere">Nếu Infinitary trên %1$s đóng hoặc máy tính đang ngủ, các sự kiện đến trong lúc đó sẽ bắt đầu tác vụ của chúng khi máy hoạt động lại.</string>
     <string name="automationTaskPrompt">Yêu cầu gửi thủy thủ</string>
@@ -487,7 +490,7 @@
     <string name="automationThen">Sau đó</string>
     <string name="automationThenFirstMate">Đánh thức thuyền phó của bạn</string>
     <string name="automationThenTask">Bắt đầu một tác vụ</string>
-    <string name="automationThenTaskNote">Mỗi sự kiện tự bắt đầu một tác vụ, không cần thuyền phó của bạn. Sự kiện đến sau trong cùng chuỗi trao đổi sẽ được chuyển đến tác vụ vẫn đang mở cho chuỗi đó.</string>
+    <string name="automationThenTaskNote">Mỗi sự kiện tự bắt đầu một tác vụ, không cần thuyền phó của bạn. Sự kiện đến sau trong cùng chuỗi trao đổi sẽ được chuyển đến tác vụ vẫn đang mở cho chuỗi đó. Khi đã mở đủ số tác vụ tối đa, sự kiện sẽ được chuyển đến thuyền phó của bạn thay vào đó.</string>
     <string name="automationWaitsFor">Chỉ khi</string>
     <string name="automationWaitsForNote">Thuyền phó của bạn chỉ xử lý các sự kiện đáp ứng điều kiện này. Khi bộ lọc sự kiện đang bật trong Cài đặt, sự kiện rõ ràng không đáp ứng sẽ bỏ qua thuyền phó của bạn nhưng vẫn được liệt kê trong lịch sử của tự động hóa này.</string>
     <string name="automationWaitsForPlaceholder">Mọi sự kiện</string>

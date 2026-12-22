@@ -476,6 +476,7 @@
     <string name="automationRunAlsoSkipped">%1$s ignoré(s)</string>
     <string name="automationRunByItself">Cette automatisation l’a traité d’elle-même, sans votre second.</string>
     <string name="automationRunFound">Trouvé : %1$s</string>
+    <string name="automationRunHeldOpen">%1$s ouvertes, donc cet événement est allé à votre second.</string>
     <plurals name="automationRunSkipped">
         <item quantity="one">%1$s événement, %2$s</item>
         <item quantity="many">%1$s d’événements, %2$s</item>
@@ -501,6 +502,8 @@
     <string name="automationTaskKind">Type de travail</string>
     <string name="automationTaskKindAnswer">Répondre sans rien modifier</string>
     <string name="automationTaskKindChange">Faire une modification</string>
+    <string name="automationTaskMaxOpen">Au plus ouvertes à la fois</string>
+    <string name="automationTaskMaxOpenBounds">Au plus ouvertes à la fois accepte un nombre entier de %1$s ou plus.</string>
     <string name="automationTaskMissed">Si Infinitary est fermé ou si l’ordinateur est en veille, ce qui est arrivé entre-temps démarre ses tâches à son retour.</string>
     <string name="automationTaskMissedThere">Si Infinitary est fermé sur %1$s ou si l’ordinateur est en veille, ce qui est arrivé entre-temps démarre ses tâches à son retour.</string>
     <string name="automationTaskPrompt">Dites à l’équipier</string>
@@ -511,7 +514,7 @@
     <string name="automationThen">Ensuite</string>
     <string name="automationThenFirstMate">Réveiller votre second</string>
     <string name="automationThenTask">Démarrer une tâche</string>
-    <string name="automationThenTaskNote">Chaque événement démarre une tâche de lui-même, sans votre second. Un événement ultérieur du même fil va à la tâche encore ouverte pour ce fil.</string>
+    <string name="automationThenTaskNote">Chaque événement démarre une tâche de lui-même, sans votre second. Un événement ultérieur du même fil va à la tâche encore ouverte pour ce fil. Une fois son maximum de tâches ouvertes atteint, un événement va à votre second à la place.</string>
     <string name="automationWaitsFor">Seulement si</string>
     <string name="automationWaitsForNote">Votre second n’agit que sur les événements qui remplissent cette condition. Tant que le tri des événements est activé dans les Réglages, un événement qui ne remplit clairement pas cette condition ne passe pas par votre second et reste listé dans l’historique de cette automatisation.</string>
     <string name="automationWaitsForPlaceholder">Chaque événement</string>

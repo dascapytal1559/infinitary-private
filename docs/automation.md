@@ -87,14 +87,18 @@ A run whose hold already ended, or was replaced, ends nothing.
 An event rule may end by starting a task instead of waking the first mate (`startTask` on the rule, `schedules.start_task`; `RuleStarts` in `src/core/orchestrator/ruleStarts.ts`, `startEventTasks` in `src/core/orchestrator/ruleStartRuns.ts`).
 It is for an event whose work is known before it arrives, so the work begins without waiting for a first mate turn.
 Another rule on the same event, such as the inbox's own, still wakes the first mate, which is told the same event at the same moment.
-The rule saves the task's words as its prompt, its project, the rules the task must keep (`constraints`: `read-only` for an answer, `operation` for an effect, `free` for the owner's own words), and its priority.
+The rule saves the task's words as its prompt, its project, the rules the task must keep (`constraints`: `read-only` for an answer, `operation` for an effect, `free` for the owner's own words), its priority, and its At most open at once (`maxOpen`, 1 or more, 3 when absent; `startTaskMaxOpen`).
 
 - Only a rule with a repository in its project is saved with this ending, and only on an event: a clock rule, a put-off's and a hold's rule are refused.
   It takes no Only if, since only the first mate reads one; the source or another filter says which events it is for.
 - Turning the rule on is the go for every task it starts (`TaskStarts.recordGo`, asked by `rule`), so the ready sweep starts them with no `ready-start` wake (`docs/task-graph.md`, "A queued task's go").
   The first mate makes or changes such a rule through `automation-edit`'s `startTask`, and one it drafts waits for the captain's turn-on as any draft does.
 - Each event is a run of its own, recorded in one transaction with the task it filed and the go (`TaskService.together`), and the cursor moves with the last, so a quit leaves both or neither and the next look takes up the events not yet recorded.
-  The run is handled at once, naming the task, and counts in the rule's history; nothing limits how many it starts.
+  The run is handled at once, naming the task, and counts in the rule's history.
+- While the tasks this rule started that are still open number its At most open at once, an event that would start another wakes the first mate instead, as a start that cannot be filed does, with the reason naming how many are open (`TaskCapture.openRuleTasks`).
+  Its run keeps that count on its event (`heldOpen`), and the history says, for example, "3 open, so this event went to your first mate."
+  A task closes, and the next event starts one again; a task the first mate starts for that event is its own and not counted.
+  So a source that sends without end starts no more than that many crewmates.
 - An event may name its thread, what it is about (`thread`, `--thread` on `infinitary-axi note`).
   While a task this rule started for that thread is open, a later event goes to that task as an `automation-event` steer instead of starting another, whatever the task is doing.
   The thread is matched within the one rule, and a task started again keeps it (`TaskCapture.openThreadTask`).
@@ -103,11 +107,10 @@ The rule saves the task's words as its prompt, its project, the rules the task m
   The brief carries the event after the goal, fenced as data from outside, read from the run as the crewmate starts; the brief's receipt, the timeline and every approval keep only a stand-in for it (`docs/integrations.md`, "Data from outside").
 - A start that cannot be filed, such as when the project's repository was removed, wakes the first mate once with the reason, the event and the words the task would have had, and nothing tries it again.
   A start filed that finds no room waits and begins by itself, as any start with a go does (`docs/task-graph.md`, "A start that found no room").
-- A priority 0 task of a project whose Runs on is Automatic is filed with its own Runs on, this computer (`RUNS_ON_THIS_MAC`), so it starts on the first mate's computer at once, without the check for spare processors and memory that holds every Automatic start (`docs/helper.md`, "Automatic starts").
-  A lower priority keeps that check, and a project set to a named computer keeps that computer.
-  Room in a subscription's allowance is a separate wait, which priority 0 keeps.
+- The task follows its project's Runs on, whatever its priority: on Automatic, it waits for a computer with spare processors and memory, as every Automatic start does (`docs/helper.md`, "Automatic starts").
 - The task's origin is the rule, shown by its name, and its reports go to the first mate ("A run's card").
 - A view from before this ending never sees such a rule and cannot turn it on, since its review would say the first mate is told (`src/core/connection/automationCompatibility.ts`).
+  A view from before At most open at once sees the rule without it and its runs without `heldOpen`, and is refused a save of a rule that has one, which would drop it.
 
 ## A rule that starts a plan's part
 

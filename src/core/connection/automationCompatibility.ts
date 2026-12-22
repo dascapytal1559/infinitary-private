@@ -33,6 +33,14 @@ export const AUTOMATION_STOPPED_BY = contractChange("integration-use-on");
  */
 export const AUTOMATION_STARTS_TASK = contractChange("automation-starts-a-task");
 
+/**
+ * A rule's At most open at once (`automation-start-task-cap.md`): an older
+ * view reads a rule and a run strictly, so it gets the rule without
+ * `maxOpen` and the run without `heldOpen`, and is refused a save of a rule
+ * that has a cap, which would otherwise drop it.
+ */
+export const AUTOMATION_MOST_OPEN = contractChange("automation-start-task-cap");
+
 /** The answers that carry rules: the list, and the one rule a save, a state change or an Apply answers. */
 const RULE_ANSWERS = new Set([
   "inf:automation:list",
@@ -51,8 +59,34 @@ function withoutStoppedBy(rule: unknown): unknown {
   return rest;
 }
 
+function withoutMaxOpen(rule: unknown): unknown {
+  const start =
+    rule && typeof rule === "object" && "startTask" in rule ? rule.startTask : undefined;
+  if (!start || typeof start !== "object" || !("maxOpen" in start)) return rule;
+  const { maxOpen: _most, ...rest } = start as Record<string, unknown>;
+  return { ...(rule as Record<string, unknown>), startTask: rest };
+}
+
+/** Each rule an answer carries, the list's or the one rule's, as `change` leaves it. */
+function eachRule(value: unknown, change: (rule: unknown) => unknown): unknown {
+  const list = value as Listed;
+  return list && Array.isArray(list.rules)
+    ? { ...list, rules: list.rules.map(change) }
+    : change(value);
+}
+
 const severalTimes = (rule: { spec?: object }) =>
   rule.spec !== undefined && "alsoAt" in rule.spec && rule.spec.alsoAt !== undefined;
+
+/** A run's history without `heldOpen`, which a view from before the cap reads as unknown. */
+function withoutHeldOpen(runs: unknown): unknown {
+  if (!Array.isArray(runs)) return runs;
+  return runs.map((run: unknown) => {
+    if (!run || typeof run !== "object" || !("heldOpen" in run)) return run;
+    const { heldOpen: _held, ...rest } = run as Record<string, unknown>;
+    return rest;
+  });
+}
 
 /** The automation list without the rules a view from before the change cannot read. */
 export function automationFor(
@@ -60,14 +94,11 @@ export function automationFor(
   value: unknown,
   changes: readonly string[] | null | undefined,
 ): unknown {
+  if (channel === "inf:automation:history")
+    return listsChange(changes, AUTOMATION_MOST_OPEN) ? value : withoutHeldOpen(value);
   if (!RULE_ANSWERS.has(channel)) return value;
-  if (!listsChange(changes, AUTOMATION_STOPPED_BY)) {
-    const list = value as Listed;
-    value =
-      list && Array.isArray(list.rules)
-        ? { ...list, rules: list.rules.map(withoutStoppedBy) }
-        : withoutStoppedBy(value);
-  }
+  if (!listsChange(changes, AUTOMATION_STOPPED_BY)) value = eachRule(value, withoutStoppedBy);
+  if (!listsChange(changes, AUTOMATION_MOST_OPEN)) value = eachRule(value, withoutMaxOpen);
   if (channel !== "inf:automation:list") return value;
   const times = listsChange(changes, AUTOMATION_SEVERAL_TIMES);
   const files = listsChange(changes, AUTOMATION_PROJECT_FILES);
@@ -100,7 +131,8 @@ const RULE_CHANGES = new Set([
  * show: one from a project's files, one that starts a task, or one that runs
  * at several times a day, read just as the change is made: its save would
  * keep the first time alone. Another device may add times while that view's
- * edit is open, so the list it read proves nothing.
+ * edit is open, so the list it read proves nothing. A save is also refused
+ * for a rule with an At most open at once the view cannot show.
  */
 export function keepSeveralTimes(
   channel: string,
@@ -108,13 +140,14 @@ export function keepSeveralTimes(
   actor: ActionActor,
   saved: (
     id: string,
-  ) => { spec: AutomationSpec; source?: unknown; startTask?: unknown } | undefined,
+  ) => { spec: AutomationSpec; source?: unknown; startTask?: { maxOpen?: number } } | undefined,
 ): void {
   if (!RULE_CHANGES.has(channel) || actor.kind !== "captain" || !actor.view) return;
   const times = listsChange(actor.viewChanges, AUTOMATION_SEVERAL_TIMES);
   const files = listsChange(actor.viewChanges, AUTOMATION_PROJECT_FILES);
   const starts = listsChange(actor.viewChanges, AUTOMATION_STARTS_TASK);
-  if (times && files && starts) return;
+  const cap = listsChange(actor.viewChanges, AUTOMATION_MOST_OPEN);
+  if (times && files && starts && cap) return;
   const first = args[0];
   const id = typeof first === "string" ? first : (first as { id?: string } | undefined)?.id;
   const rule = id === undefined ? undefined : saved(id);
@@ -122,6 +155,9 @@ export function keepSeveralTimes(
   // A file rule is refused first: an older view could not show it at all.
   if (!files && rule.source !== undefined) throw new Error(m.projectFilesUpdateApp());
   if (!starts && rule.startTask !== undefined) throw new Error(m.automationStartTaskUpdateApp());
+  // Its save would carry the task's ending without the cap it never read.
+  if (!cap && channel === "inf:automation:save" && rule.startTask?.maxOpen !== undefined)
+    throw new Error(m.automationStartTaskUpdateApp());
   if (!times && severalTimes(rule)) throw new Error(m.settingsAutomationUpdateForTimes());
 }
 

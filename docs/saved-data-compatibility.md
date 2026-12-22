@@ -1186,10 +1186,12 @@ A view from before the change reads a rule without the answers and saves without
 ## A rule that starts a task
 
 A migration adds the nullable `schedules.start_task` column, empty on every row, which keeps every rule waking the first mate as before (`docs/automation.md`, "A rule that starts a task").
-It holds the started task's constraints and priority as JSON; a value this build cannot read is treated as none, so the rule wakes the first mate.
+It holds the started task's constraints, priority and At most open at once (`maxOpen`) as JSON; a value this build cannot read is treated as none, so the rule wakes the first mate.
+A build from before `maxOpen` reads a value that holds one as none, so that rule wakes the first mate there until it is saved again without one.
 An older build refuses the profile, because its migration history names a migration it does not know ("Before services start").
 Dropping the column and removing the migration's history row reverses it; a rule that started tasks then wakes the first mate, and the tasks it started stay.
 A started task's saved origin may also carry `started`, the event's id, its sender's request id and its thread, inside JSON the timeline already holds; a build that does not know it reads the origin's rule and run as before.
+An event on a rule's run may carry `heldOpen`, how many of the rule's tasks were open when the cap sent it to the first mate, inside the run's events JSON; an older build reads past it and shows the run as handed to the first mate.
 The inbox's log lines may carry `thread` and `follow_up`, which an older build reads past, so such a note wakes the rule's first mate as any note does.
 
 ## Lines carried to a rule's next notes

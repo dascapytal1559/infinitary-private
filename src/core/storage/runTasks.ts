@@ -98,3 +98,21 @@ export function openThreadTask(
     ORDER BY at DESC, id DESC LIMIT 1`;
   return (prepared(db, sql).get(ruleId, thread) as { id: string } | undefined)?.id;
 }
+
+/**
+ * How many open tasks rule `ruleId` started by itself, as each one's saved
+ * start names it (`ruleStartOf`): what its At most open at once is held to.
+ * A task the first mate started for one of the rule's runs names no start,
+ * so it is not counted. One seek of the rule's run notes, as `openThreadTask`.
+ */
+export function openRuleTasks(db: AppDatabase, ruleId: string): number {
+  // i18n-exempt: SQL, never shown to a person
+  const sql = `SELECT COUNT(DISTINCT task_id) AS open FROM task_events ${indexedBy(db, "task_events_run")}
+    WHERE ${RUN_EVENT} AND ${RUN_RULE} = ?
+      AND COALESCE(
+        json_extract(data_json, '$.origin.started.event'),
+        json_extract(data_json, '$.run.started.event')
+      ) IS NOT NULL
+      AND task_id IN (SELECT t.id FROM tasks t WHERE t.status IN ('open', 'active'))`;
+  return (prepared(db, sql).get(ruleId) as { open: number }).open;
+}

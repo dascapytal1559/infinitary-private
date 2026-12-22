@@ -36,5 +36,6 @@ internal object PhoneHello {
         // integration row's Use on, which the settings pages read.
         PhoneContract.integrationUseOn,
         PhoneContract.automationStartsTask,
+        PhoneContract.automationStartTaskCap,
     )
 }

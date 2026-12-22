@@ -418,6 +418,7 @@
 "automationRunAlsoSkipped" = "%1$@ omitidos";
 "automationRunByItself" = "Esta automatización lo atendió por sí sola, sin tu primer oficial.";
 "automationRunFound" = "Encontrado: %1$@";
+"automationRunHeldOpen" = "%1$@ abiertas, así que este evento fue a tu primer oficial.";
 "automationRunSkippedState" = "Omitido";
 "automationScreenedNote" = "No se envió a tu primer oficial: el modelo de decisión leyó estos eventos como claramente fuera de la condición Solo si de esta automatización.";
 "automationSourceOneWord" = "Un origen es una sola palabra con letras latinas, cifras y . _ : @ / + -, de 128 caracteres como máximo.";
@@ -438,6 +439,8 @@
 "automationTaskKind" = "Tipo de trabajo";
 "automationTaskKindAnswer" = "Responder sin cambiar nada";
 "automationTaskKindChange" = "Hacer un cambio";
+"automationTaskMaxOpen" = "Como máximo abiertas a la vez";
+"automationTaskMaxOpenBounds" = "Como máximo abiertas a la vez admite un número entero de %1$@ o más.";
 "automationTaskMissed" = "Si Infinitary está cerrado o la computadora está en reposo, lo que llegó mientras tanto inicia sus tareas cuando vuelve.";
 "automationTaskMissedThere" = "Si Infinitary está cerrado en %1$@ o la computadora está en reposo, lo que llegó mientras tanto inicia sus tareas cuando vuelve.";
 "automationTaskPrompt" = "Dile al tripulante";
@@ -448,7 +451,7 @@
 "automationThen" = "Entonces";
 "automationThenFirstMate" = "Despertar a tu primer oficial";
 "automationThenTask" = "Iniciar una tarea";
-"automationThenTaskNote" = "Cada evento inicia una tarea por sí solo, sin tu primer oficial. Un evento posterior del mismo hilo va a la tarea que sigue abierta para él.";
+"automationThenTaskNote" = "Cada evento inicia una tarea por sí solo, sin tu primer oficial. Un evento posterior del mismo hilo va a la tarea que sigue abierta para él. Cuando ya tiene abiertas el máximo de tareas, un evento va a tu primer oficial en su lugar.";
 "automationWaitsFor" = "Solo si";
 "automationWaitsForNote" = "Tu primer oficial solo actúa ante los eventos que cumplen esto. Mientras el filtro de eventos esté activado en Configuración, un evento que claramente no cumple esto no llega a tu primer oficial y sigue en el historial de esta automatización.";
 "automationWaitsForPlaceholder" = "Cada evento";

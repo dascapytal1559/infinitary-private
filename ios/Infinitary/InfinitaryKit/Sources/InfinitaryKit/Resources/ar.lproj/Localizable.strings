@@ -418,6 +418,7 @@
 "automationRunAlsoSkipped" = "تُخطّي %1$@";
 "automationRunByItself" = "عالجته هذه الأتمتة بنفسها، دون نائب القبطان.";
 "automationRunFound" = "ما وُجد: %1$@";
+"automationRunHeldOpen" = "%1$@ مفتوحة، لذا ذهب هذا الحدث إلى نائب القبطان.";
 "automationRunSkippedState" = "متخطّى";
 "automationScreenedNote" = "لم تُرسل إلى نائب القبطان: قرأ نموذج القرارات هذه الأحداث على أنها بوضوح لا تحقق شرط «فقط إذا» في هذه الأتمتة.";
 "automationSourceOneWord" = "المصدر كلمة واحدة من حروف لاتينية وأرقام و . _ : @ / + -، بحد أقصى 128 حرفًا.";
@@ -438,6 +439,8 @@
 "automationTaskKind" = "نوع العمل";
 "automationTaskKindAnswer" = "الإجابة دون تغيير أي شيء";
 "automationTaskKindChange" = "إجراء تغيير";
+"automationTaskMaxOpen" = "الحد الأقصى المفتوح في وقت واحد";
+"automationTaskMaxOpenBounds" = "يقبل «الحد الأقصى المفتوح في وقت واحد» عددًا صحيحًا من %1$@ فأكثر.";
 "automationTaskMissed" = "إذا كان Infinitary مغلقًا أو كان الحاسوب نائمًا، يبدأ ما وصل في أثناء ذلك مهامه عند عودته.";
 "automationTaskMissedThere" = "إذا كان Infinitary مغلقًا على %1$@ أو كان الحاسوب نائمًا، يبدأ ما وصل في أثناء ذلك مهامه عند عودته.";
 "automationTaskPrompt" = "ما تقوله لفرد الطاقم";
@@ -448,7 +451,7 @@
 "automationThen" = "ثم";
 "automationThenFirstMate" = "إيقاظ نائب القبطان";
 "automationThenTask" = "بدء مهمة";
-"automationThenTaskNote" = "يبدأ كل حدث مهمة بنفسه، دون نائب القبطان. ويذهب الحدث اللاحق في السلسلة نفسها إلى المهمة التي لا تزال مفتوحة لها.";
+"automationThenTaskNote" = "يبدأ كل حدث مهمة بنفسه، دون نائب القبطان. ويذهب الحدث اللاحق في السلسلة نفسها إلى المهمة التي لا تزال مفتوحة لها. وعندما يبلغ عدد مهامه المفتوحة الحد الأقصى، يذهب الحدث إلى نائب القبطان بدلًا من ذلك.";
 "automationWaitsFor" = "فقط إذا";
 "automationWaitsForNote" = "لا يتصرف نائب القبطان إلا في الأحداث التي تحقق هذا الشرط. ما دام فرز الأحداث مفعّلًا في الإعدادات، فإن الحدث الذي لا يحقق هذا الشرط بوضوح لا يصل إلى نائب القبطان ويبقى مدرجًا في سجل هذه الأتمتة.";
 "automationWaitsForPlaceholder" = "كل حدث";

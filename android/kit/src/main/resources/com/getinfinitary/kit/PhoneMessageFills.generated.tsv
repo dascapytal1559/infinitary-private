@@ -428,6 +428,7 @@ automationPanelUnreadableSummary
 automationRunAlsoSkipped	count	
 automationRunByItself		
 automationRunFound	words	
+automationRunHeldOpen	count	
 automationRunSkipped	count,date	count
 automationRunSkippedState		
 automationScreenedNote		
@@ -449,6 +450,8 @@ automationTaskGets
 automationTaskKind		
 automationTaskKindAnswer		
 automationTaskKindChange		
+automationTaskMaxOpen		
+automationTaskMaxOpenBounds	min	
 automationTaskMissed		
 automationTaskMissedThere	where	
 automationTaskPrompt		

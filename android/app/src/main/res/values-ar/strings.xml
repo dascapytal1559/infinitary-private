@@ -509,6 +509,7 @@
     <string name="automationRunAlsoSkipped">تُخطّي %1$s</string>
     <string name="automationRunByItself">عالجته هذه الأتمتة بنفسها، دون نائب القبطان.</string>
     <string name="automationRunFound">ما وُجد: %1$s</string>
+    <string name="automationRunHeldOpen">%1$s مفتوحة، لذا ذهب هذا الحدث إلى نائب القبطان.</string>
     <plurals name="automationRunSkipped">
         <item quantity="zero">لا أحداث، %2$s</item>
         <item quantity="one">حدث واحد، %2$s</item>
@@ -537,6 +538,8 @@
     <string name="automationTaskKind">نوع العمل</string>
     <string name="automationTaskKindAnswer">الإجابة دون تغيير أي شيء</string>
     <string name="automationTaskKindChange">إجراء تغيير</string>
+    <string name="automationTaskMaxOpen">الحد الأقصى المفتوح في وقت واحد</string>
+    <string name="automationTaskMaxOpenBounds">يقبل «الحد الأقصى المفتوح في وقت واحد» عددًا صحيحًا من %1$s فأكثر.</string>
     <string name="automationTaskMissed">إذا كان Infinitary مغلقًا أو كان الحاسوب نائمًا، يبدأ ما وصل في أثناء ذلك مهامه عند عودته.</string>
     <string name="automationTaskMissedThere">إذا كان Infinitary مغلقًا على %1$s أو كان الحاسوب نائمًا، يبدأ ما وصل في أثناء ذلك مهامه عند عودته.</string>
     <string name="automationTaskPrompt">ما تقوله لفرد الطاقم</string>
@@ -547,7 +550,7 @@
     <string name="automationThen">ثم</string>
     <string name="automationThenFirstMate">إيقاظ نائب القبطان</string>
     <string name="automationThenTask">بدء مهمة</string>
-    <string name="automationThenTaskNote">يبدأ كل حدث مهمة بنفسه، دون نائب القبطان. ويذهب الحدث اللاحق في السلسلة نفسها إلى المهمة التي لا تزال مفتوحة لها.</string>
+    <string name="automationThenTaskNote">يبدأ كل حدث مهمة بنفسه، دون نائب القبطان. ويذهب الحدث اللاحق في السلسلة نفسها إلى المهمة التي لا تزال مفتوحة لها. وعندما يبلغ عدد مهامه المفتوحة الحد الأقصى، يذهب الحدث إلى نائب القبطان بدلًا من ذلك.</string>
     <string name="automationWaitsFor">فقط إذا</string>
     <string name="automationWaitsForNote">لا يتصرف نائب القبطان إلا في الأحداث التي تحقق هذا الشرط. ما دام فرز الأحداث مفعّلًا في الإعدادات، فإن الحدث الذي لا يحقق هذا الشرط بوضوح لا يصل إلى نائب القبطان ويبقى مدرجًا في سجل هذه الأتمتة.</string>
     <string name="automationWaitsForPlaceholder">كل حدث</string>

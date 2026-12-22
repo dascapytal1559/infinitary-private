@@ -140,6 +140,9 @@ export function standingStartsKept(answers: AutomationStandingStarts | undefined
   return answers && Object.keys(answers).length > 0 ? { standingStarts: { ...answers } } : {};
 }
 
+/** The bounds of a rule's At most open at once, and the value a rule saved without one keeps. */
+export const AUTOMATION_MAX_OPEN = { min: 1, default: 3 } as const;
+
 /**
  * An event rule that starts a task (docs/automation.md, "A rule that starts
  * a task"): each event files one in the rule's project with the rule's
@@ -160,8 +163,20 @@ export const automationStartTaskSchema = z.strictObject({
     .optional(),
   /** 0 urgent, 1 high, 2 normal, 3 low; absent is normal. */
   priority: z.number().int().min(0).max(3).optional(),
+  /** The most tasks the rule keeps open at once (`startTaskMaxOpen`); absent is the default. */
+  maxOpen: z.number().int().min(AUTOMATION_MAX_OPEN.min).optional(),
 });
 export type AutomationStartTask = z.infer<typeof automationStartTaskSchema>;
+
+/**
+ * How many tasks one rule that starts a task keeps open at once: past it, an
+ * event wakes the first mate instead, so a source that fires without end
+ * starts no more than this many crewmates (docs/automation.md, "A rule that
+ * starts a task").
+ */
+export function startTaskMaxOpen(start: Pick<AutomationStartTask, "maxOpen">): number {
+  return start.maxOpen ?? AUTOMATION_MAX_OPEN.default;
+}
 
 export const automationRuleSchema = z.strictObject({
   id: z.string(),
@@ -343,6 +358,12 @@ export const automationRunSchema = z.strictObject({
    * ended without words, and on a run handled before runs kept them.
    */
   found: z.string().optional(),
+  /**
+   * How many of the rule's tasks were open when its event came, at the rule's
+   * At most open at once, so the event went to the first mate; absent on any
+   * other run.
+   */
+  heldOpen: z.number().int().optional(),
   /** The commit a project file rule's run took its text from; absent on an app rule's run. */
   sourceCommit: z.string().optional(),
 });
@@ -480,6 +501,12 @@ export type AutomationEventItem = {
    * run so it is never looked at again, and the history can show it.
    */
   screened?: true;
+  /**
+   * How many of the rule's tasks were open when it came, at the rule's At
+   * most open at once, so it went to the first mate instead of starting one.
+   * It stays on the run so the history can say so.
+   */
+  heldOpen?: number;
 };
 
 /**

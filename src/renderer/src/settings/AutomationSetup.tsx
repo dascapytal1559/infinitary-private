@@ -1,4 +1,5 @@
 import {
+  AUTOMATION_MAX_OPEN,
   type AutomationRule,
   type AutomationSave,
   type AutomationSpec,
@@ -794,6 +795,19 @@ function Then({
                   </option>
                 ))}
               </select>
+            </div>
+            <div style={FIELD_STYLE}>
+              <label htmlFor="automation-task-max-open" style={LABEL_STYLE}>
+                {m.automationTaskMaxOpen()}
+              </label>
+              <Input
+                id="automation-task-max-open"
+                type="number"
+                min={AUTOMATION_MAX_OPEN.min}
+                value={form.taskMaxOpen}
+                onChange={(event) => set("taskMaxOpen", event.target.value)}
+                style={{ width: 90 }}
+              />
             </div>
           </>
         )}

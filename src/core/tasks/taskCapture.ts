@@ -312,6 +312,11 @@ export class TaskCapture {
     return this.writer.events.openThreadTask(ruleId, thread);
   }
 
+  /** How many tasks this rule started are open, which its At most open at once holds. */
+  openRuleTasks(ruleId: string): number {
+    return this.writer.events.openRuleTasks(ruleId);
+  }
+
   /**
    * The automation run that started this task's work: the newest run that
    * started it after its origin was saved (`saveStartedRun`), else the run

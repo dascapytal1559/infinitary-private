@@ -487,6 +487,7 @@
     <string name="automationRunAlsoSkipped">пропущено: %1$s</string>
     <string name="automationRunByItself">Эта автоматизация обработала это сама, без вашего старпома.</string>
     <string name="automationRunFound">Найдено: %1$s</string>
+    <string name="automationRunHeldOpen">Открыто: %1$s, поэтому это событие ушло вашему старпому.</string>
     <plurals name="automationRunSkipped">
         <item quantity="one">%1$s событие, %2$s</item>
         <item quantity="few">%1$s события, %2$s</item>
@@ -513,6 +514,8 @@
     <string name="automationTaskKind">Вид работы</string>
     <string name="automationTaskKindAnswer">Ответить, ничего не меняя</string>
     <string name="automationTaskKindChange">Внести изменение</string>
+    <string name="automationTaskMaxOpen">Не больше открытых сразу</string>
+    <string name="automationTaskMaxOpenBounds">В поле «Не больше открытых сразу» нужно целое число не меньше %1$s.</string>
     <string name="automationTaskMissed">Если приложение Infinitary закрыто или компьютер спит, всё, что пришло за это время, запустит свои задачи, когда работа возобновится.</string>
     <string name="automationTaskMissedThere">Если приложение Infinitary на компьютере %1$s закрыто или компьютер спит, всё, что пришло за это время, запустит свои задачи, когда работа возобновится.</string>
     <string name="automationTaskPrompt">Сообщение члену экипажа</string>
@@ -523,7 +526,7 @@
     <string name="automationThen">Затем</string>
     <string name="automationThenFirstMate">Разбудить старпома</string>
     <string name="automationThenTask">Запустить задачу</string>
-    <string name="automationThenTaskNote">Каждое событие само запускает задачу, без вашего старпома. Более позднее событие той же переписки попадает в задачу, которая для неё ещё открыта.</string>
+    <string name="automationThenTaskNote">Каждое событие само запускает задачу, без вашего старпома. Более позднее событие той же переписки попадает в задачу, которая для неё ещё открыта. Когда открыто наибольшее число его задач, событие уходит вашему старпому.</string>
     <string name="automationWaitsFor">Только если</string>
     <string name="automationWaitsForNote">Ваш старпом реагирует только на события, которые этому соответствуют. Пока в Настройках включён отбор событий, событие, которое явно этому не соответствует, минует вашего старпома, но всё равно попадает в историю этой автоматизации.</string>
     <string name="automationWaitsForPlaceholder">Любое событие</string>

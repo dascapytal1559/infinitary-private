@@ -434,6 +434,7 @@ public enum PhoneMessages {
     public static func `automationRunAlsoSkipped`(`count`: String) -> String { PhoneWords.format("automationRunAlsoSkipped", [`count`]) }
     public static func `automationRunByItself`() -> String { PhoneWords.format("automationRunByItself", []) }
     public static func `automationRunFound`(`words`: String) -> String { PhoneWords.format("automationRunFound", [`words`]) }
+    public static func `automationRunHeldOpen`(`count`: String) -> String { PhoneWords.format("automationRunHeldOpen", [`count`]) }
     public static func `automationRunSkipped`(`count`: Int, `date`: String) -> String { PhoneWords.format("automationRunSkipped", [`count`, `date`]) }
     public static func `automationRunSkippedState`() -> String { PhoneWords.format("automationRunSkippedState", []) }
     public static func `automationScreenedNote`() -> String { PhoneWords.format("automationScreenedNote", []) }
@@ -455,6 +456,8 @@ public enum PhoneMessages {
     public static func `automationTaskKind`() -> String { PhoneWords.format("automationTaskKind", []) }
     public static func `automationTaskKindAnswer`() -> String { PhoneWords.format("automationTaskKindAnswer", []) }
     public static func `automationTaskKindChange`() -> String { PhoneWords.format("automationTaskKindChange", []) }
+    public static func `automationTaskMaxOpen`() -> String { PhoneWords.format("automationTaskMaxOpen", []) }
+    public static func `automationTaskMaxOpenBounds`(`min`: String) -> String { PhoneWords.format("automationTaskMaxOpenBounds", [`min`]) }
     public static func `automationTaskMissed`() -> String { PhoneWords.format("automationTaskMissed", []) }
     public static func `automationTaskMissedThere`(`where`: String) -> String { PhoneWords.format("automationTaskMissedThere", [`where`]) }
     public static func `automationTaskPrompt`() -> String { PhoneWords.format("automationTaskPrompt", []) }
@@ -9249,6 +9252,7 @@ extension PhoneWords {
         "automationRunAlsoSkipped": ["count"],
         "automationRunByItself": [],
         "automationRunFound": ["words"],
+        "automationRunHeldOpen": ["count"],
         "automationRunSkipped": ["count", "date"],
         "automationRunSkippedState": [],
         "automationScreenedNote": [],
@@ -9270,6 +9274,8 @@ extension PhoneWords {
         "automationTaskKind": [],
         "automationTaskKindAnswer": [],
         "automationTaskKindChange": [],
+        "automationTaskMaxOpen": [],
+        "automationTaskMaxOpenBounds": ["min"],
         "automationTaskMissed": [],
         "automationTaskMissedThere": ["where"],
         "automationTaskPrompt": [],

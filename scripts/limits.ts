@@ -999,6 +999,12 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
       rests: "consent",
       way: "a longer page is refused in words naming both sizes; the crewmate or the captain removes lines and saves again",
     },
+    // The captain chose to build Kun's design pass for a rule that starts a task:
+    // "at most N open" per rule, shown as At most [3] open at once.
+    AUTOMATION_MAX_OPEN: {
+      rests: "consent",
+      way: "an event past the rule's cap wakes the first mate, who starts the work itself when it still matters; the person raises the rule's At most open at once",
+    },
   },
   "src/core/tasks/crewActions.ts": {
     ACTION_TEXT_MAX: physical("clipped with an ellipsis; the session file keeps the whole call"),

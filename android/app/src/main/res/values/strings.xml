@@ -465,6 +465,7 @@
     <string name="automationRunAlsoSkipped">%1$s skipped</string>
     <string name="automationRunByItself">This automation handled it by itself, without your first mate.</string>
     <string name="automationRunFound">Found: %1$s</string>
+    <string name="automationRunHeldOpen">%1$s open, so this event went to your first mate.</string>
     <plurals name="automationRunSkipped">
         <item quantity="one">%1$s event, %2$s</item>
         <item quantity="other">%1$s events, %2$s</item>
@@ -489,6 +490,8 @@
     <string name="automationTaskKind">Kind of work</string>
     <string name="automationTaskKindAnswer">Answer, changing nothing</string>
     <string name="automationTaskKindChange">Make a change</string>
+    <string name="automationTaskMaxOpen">At most open at once</string>
+    <string name="automationTaskMaxOpenBounds">At most open at once takes a whole number of %1$s or more.</string>
     <string name="automationTaskMissed">If Infinitary is closed or the computer is asleep, what arrived meanwhile starts its tasks when it returns.</string>
     <string name="automationTaskMissedThere">If Infinitary is closed on %1$s or the computer is asleep, what arrived meanwhile starts its tasks when it returns.</string>
     <string name="automationTaskPrompt">Tell the crewmate</string>
@@ -499,7 +502,7 @@
     <string name="automationThen">Then</string>
     <string name="automationThenFirstMate">Wake your first mate</string>
     <string name="automationThenTask">Start a task</string>
-    <string name="automationThenTaskNote">Each event starts a task by itself, without your first mate. A later event on the same thread goes to the task still open for it.</string>
+    <string name="automationThenTaskNote">Each event starts a task by itself, without your first mate. A later event on the same thread goes to the task still open for it. Once it has its most tasks open, an event goes to your first mate instead.</string>
     <string name="automationWaitsFor">Only if</string>
     <string name="automationWaitsForNote">Your first mate acts only on events that meet this. While the event screen is on in Settings, an event that plainly does not meet this skips your first mate and is still listed in this automation\'s history.</string>
     <string name="automationWaitsForPlaceholder">Every event</string>

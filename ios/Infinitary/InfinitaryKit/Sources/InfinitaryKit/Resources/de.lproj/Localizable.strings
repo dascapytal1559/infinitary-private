@@ -418,6 +418,7 @@
 "automationRunAlsoSkipped" = "%1$@ übersprungen";
 "automationRunByItself" = "Diese Automatisierung hat es selbst erledigt, ohne deinen ersten Offizier.";
 "automationRunFound" = "Gefunden: %1$@";
+"automationRunHeldOpen" = "%1$@ offen, daher ging dieses Ereignis an deinen ersten Offizier.";
 "automationRunSkippedState" = "Übersprungen";
 "automationScreenedNote" = "Nicht an deinen ersten Offizier gesendet: Das Entscheidungsmodell hat diese Ereignisse als eindeutig nicht passend zur Nur-wenn-Bedingung dieser Automatisierung gelesen.";
 "automationSourceOneWord" = "Eine Quelle ist ein Wort aus lateinischen Buchstaben, Ziffern und . _ : @ / + -, höchstens 128 Zeichen.";
@@ -438,6 +439,8 @@
 "automationTaskKind" = "Art der Arbeit";
 "automationTaskKindAnswer" = "Antworten, ohne etwas zu ändern";
 "automationTaskKindChange" = "Etwas ändern";
+"automationTaskMaxOpen" = "Höchstens gleichzeitig offen";
+"automationTaskMaxOpenBounds" = "Höchstens gleichzeitig offen nimmt eine ganze Zahl ab %1$@.";
 "automationTaskMissed" = "Wenn Infinitary geschlossen ist oder der Computer schläft, startet das in der Zwischenzeit Eingetroffene seine Aufgaben, sobald er zurück ist.";
 "automationTaskMissedThere" = "Wenn Infinitary auf %1$@ geschlossen ist oder der Computer schläft, startet das in der Zwischenzeit Eingetroffene seine Aufgaben, sobald er zurück ist.";
 "automationTaskPrompt" = "Sag dem Crewmitglied";
@@ -448,7 +451,7 @@
 "automationThen" = "Dann";
 "automationThenFirstMate" = "Deinen ersten Offizier wecken";
 "automationThenTask" = "Eine Aufgabe starten";
-"automationThenTaskNote" = "Jedes Ereignis startet von selbst eine Aufgabe, ohne deinen ersten Offizier. Ein späteres Ereignis im selben Verlauf geht an die Aufgabe, die dafür noch offen ist.";
+"automationThenTaskNote" = "Jedes Ereignis startet von selbst eine Aufgabe, ohne deinen ersten Offizier. Ein späteres Ereignis im selben Verlauf geht an die Aufgabe, die dafür noch offen ist. Sobald die Höchstzahl seiner Aufgaben offen ist, geht ein Ereignis stattdessen an deinen ersten Offizier.";
 "automationWaitsFor" = "Nur wenn";
 "automationWaitsForNote" = "Dein erster Offizier handelt nur bei Ereignissen, die dies erfüllen. Solange die Ereignisprüfung in den Einstellungen an ist, überspringt ein Ereignis, das dies eindeutig nicht erfüllt, deinen ersten Offizier und steht weiter im Verlauf dieser Automatisierung.";
 "automationWaitsForPlaceholder" = "Jedes Ereignis";

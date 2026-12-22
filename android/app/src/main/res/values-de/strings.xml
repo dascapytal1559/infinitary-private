@@ -465,6 +465,7 @@
     <string name="automationRunAlsoSkipped">%1$s übersprungen</string>
     <string name="automationRunByItself">Diese Automatisierung hat es selbst erledigt, ohne deinen ersten Offizier.</string>
     <string name="automationRunFound">Gefunden: %1$s</string>
+    <string name="automationRunHeldOpen">%1$s offen, daher ging dieses Ereignis an deinen ersten Offizier.</string>
     <plurals name="automationRunSkipped">
         <item quantity="one">%1$s Ereignis, %2$s</item>
         <item quantity="other">%1$s Ereignisse, %2$s</item>
@@ -489,6 +490,8 @@
     <string name="automationTaskKind">Art der Arbeit</string>
     <string name="automationTaskKindAnswer">Antworten, ohne etwas zu ändern</string>
     <string name="automationTaskKindChange">Etwas ändern</string>
+    <string name="automationTaskMaxOpen">Höchstens gleichzeitig offen</string>
+    <string name="automationTaskMaxOpenBounds">Höchstens gleichzeitig offen nimmt eine ganze Zahl ab %1$s.</string>
     <string name="automationTaskMissed">Wenn Infinitary geschlossen ist oder der Computer schläft, startet das in der Zwischenzeit Eingetroffene seine Aufgaben, sobald er zurück ist.</string>
     <string name="automationTaskMissedThere">Wenn Infinitary auf %1$s geschlossen ist oder der Computer schläft, startet das in der Zwischenzeit Eingetroffene seine Aufgaben, sobald er zurück ist.</string>
     <string name="automationTaskPrompt">Sag dem Crewmitglied</string>
@@ -499,7 +502,7 @@
     <string name="automationThen">Dann</string>
     <string name="automationThenFirstMate">Deinen ersten Offizier wecken</string>
     <string name="automationThenTask">Eine Aufgabe starten</string>
-    <string name="automationThenTaskNote">Jedes Ereignis startet von selbst eine Aufgabe, ohne deinen ersten Offizier. Ein späteres Ereignis im selben Verlauf geht an die Aufgabe, die dafür noch offen ist.</string>
+    <string name="automationThenTaskNote">Jedes Ereignis startet von selbst eine Aufgabe, ohne deinen ersten Offizier. Ein späteres Ereignis im selben Verlauf geht an die Aufgabe, die dafür noch offen ist. Sobald die Höchstzahl seiner Aufgaben offen ist, geht ein Ereignis stattdessen an deinen ersten Offizier.</string>
     <string name="automationWaitsFor">Nur wenn</string>
     <string name="automationWaitsForNote">Dein erster Offizier handelt nur bei Ereignissen, die dies erfüllen. Solange die Ereignisprüfung in den Einstellungen an ist, überspringt ein Ereignis, das dies eindeutig nicht erfüllt, deinen ersten Offizier und steht weiter im Verlauf dieser Automatisierung.</string>
     <string name="automationWaitsForPlaceholder">Jedes Ereignis</string>

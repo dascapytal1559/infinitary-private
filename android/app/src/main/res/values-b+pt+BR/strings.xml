@@ -476,6 +476,7 @@
     <string name="automationRunAlsoSkipped">%1$s ignorados</string>
     <string name="automationRunByItself">Esta automação tratou disso sozinha, sem seu imediato.</string>
     <string name="automationRunFound">Encontrado: %1$s</string>
+    <string name="automationRunHeldOpen">%1$s abertas, então este evento foi para seu imediato.</string>
     <plurals name="automationRunSkipped">
         <item quantity="one">%1$s evento, %2$s</item>
         <item quantity="many">%1$s eventos, %2$s</item>
@@ -501,6 +502,8 @@
     <string name="automationTaskKind">Tipo de trabalho</string>
     <string name="automationTaskKindAnswer">Responder sem alterar nada</string>
     <string name="automationTaskKindChange">Fazer uma alteração</string>
+    <string name="automationTaskMaxOpen">No máximo abertas ao mesmo tempo</string>
+    <string name="automationTaskMaxOpenBounds">No máximo abertas ao mesmo tempo aceita um número inteiro de %1$s ou mais.</string>
     <string name="automationTaskMissed">Se o Infinitary estiver fechado ou o computador estiver em repouso, o que chegou nesse meio-tempo inicia suas tarefas quando ele voltar.</string>
     <string name="automationTaskMissedThere">Se o Infinitary estiver fechado em %1$s ou o computador estiver em repouso, o que chegou nesse meio-tempo inicia suas tarefas quando ele voltar.</string>
     <string name="automationTaskPrompt">Diga ao tripulante</string>
@@ -511,7 +514,7 @@
     <string name="automationThen">Então</string>
     <string name="automationThenFirstMate">Acordar seu imediato</string>
     <string name="automationThenTask">Iniciar uma tarefa</string>
-    <string name="automationThenTaskNote">Cada evento inicia uma tarefa sozinho, sem seu imediato. Um evento posterior da mesma conversa vai para a tarefa que ainda está aberta para ela.</string>
+    <string name="automationThenTaskNote">Cada evento inicia uma tarefa sozinho, sem seu imediato. Um evento posterior da mesma conversa vai para a tarefa que ainda está aberta para ela. Quando já tem o máximo de tarefas abertas, um evento vai para seu imediato no lugar.</string>
     <string name="automationWaitsFor">Somente se</string>
     <string name="automationWaitsForNote">Seu imediato só age nos eventos que atendem a isto. Enquanto o filtro de eventos estiver ativado nos Ajustes, um evento que claramente não atende a isto não chega ao seu imediato e continua no histórico desta automação.</string>
     <string name="automationWaitsForPlaceholder">Todo evento</string>
