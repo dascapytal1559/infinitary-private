@@ -16,7 +16,13 @@ describe("appearance saves", () => {
     // The window's own page: no card overlay mark on it (src/renderer/src/overlay/overlayPage.ts).
     vi.stubGlobal("document", {
       documentElement: {
-        style: { setProperty: (_name: string, value: string) => wash.push(value) },
+        style: {
+          setProperty: (name: string, value: string) => {
+            if (name === "--wash-strength") wash.push(value);
+          },
+          // The saved look keeps the default panel spacing, which clears its property.
+          removeProperty: () => "",
+        },
         hasAttribute: () => false,
       },
     });
