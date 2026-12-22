@@ -81,29 +81,28 @@ describe("crew motion's speed", () => {
     { speed: 0, degrees: 0 },
     { speed: 50, degrees: 9 },
     { speed: 100, degrees: 18 },
-  ])("at $speed percent turns the first mate's ring $degrees degrees in 3.2 s, whatever the groups' speed", ({
-    speed,
-    degrees,
-  }) => {
-    expect(turned("first mate", { firstMateSpeed: speed, groupRingSpeed: 100 - speed })).toBeCloseTo(
-      degrees,
-      0,
-    );
-  });
+  ])(
+    "at $speed percent turns the first mate's ring $degrees degrees in 3.2 s, whatever the groups' speed",
+    ({ speed, degrees }) => {
+      expect(
+        turned("first mate", { firstMateSpeed: speed, groupRingSpeed: 100 - speed }),
+      ).toBeCloseTo(degrees, 0);
+    },
+  );
 
   it.each([
     { speed: 0, degrees: 0 },
     { speed: 50, degrees: 9 },
     { speed: 100, degrees: 18 },
-  ])("at $speed percent turns a group's ring $degrees degrees in 3.2 s, whatever the first mate's speed", ({
-    speed,
-    degrees,
-  }) => {
-    expect(turned("group", { groupRingSpeed: speed, firstMateSpeed: 100 - speed })).toBeCloseTo(
-      degrees,
-      0,
-    );
-  });
+  ])(
+    "at $speed percent turns a group's ring $degrees degrees in 3.2 s, whatever the first mate's speed",
+    ({ speed, degrees }) => {
+      expect(turned("group", { groupRingSpeed: speed, firstMateSpeed: 100 - speed })).toBeCloseTo(
+        degrees,
+        0,
+      );
+    },
+  );
 
   // The ring round the first mate turns 1.5 degrees a second (projectSeats.ts),
   // carrying each project group on it.
@@ -127,7 +126,10 @@ describe("crew motion's speed", () => {
     model.setBox(1200, 800);
     let now = 0;
     const run = (forMs: number) => {
-      for (const end = now + forMs; now < end; ) model.update((now += 16));
+      for (const end = now + forMs; now < end; ) {
+        now += 16;
+        model.update(now);
+      }
     };
     const seats = () =>
       new Map(model.clusters().map((cluster) => [cluster.id, { x: cluster.x, y: cluster.y }]));
@@ -166,28 +168,27 @@ describe("crew motion's ring size", () => {
     { ring: 50, radius: DEFAULT_ORBIT.radius * 0.5 },
     { ring: 100, radius: DEFAULT_ORBIT.radius },
     { ring: 150, radius: DEFAULT_ORBIT.radius * 1.5 },
-  ])("at $ring percent stands the first mate's crew $radius px out, whatever the groups' ring size", ({
-    ring,
-    radius: px,
-  }) => {
-    expect(radius("first mate", { firstMateRingSize: ring, groupRingSize: 200 - ring })).toBeCloseTo(
-      px,
-      6,
-    );
-  });
+  ])(
+    "at $ring percent stands the first mate's crew $radius px out, whatever the groups' ring size",
+    ({ ring, radius: px }) => {
+      expect(
+        radius("first mate", { firstMateRingSize: ring, groupRingSize: 200 - ring }),
+      ).toBeCloseTo(px, 6);
+    },
+  );
 
   it.each([
     { ring: 50, radius: DEFAULT_ORBIT.radius * 0.5 },
     { ring: 150, radius: DEFAULT_ORBIT.radius * 1.5 },
-  ])("at $ring percent stands a group's crew $radius px out on its own plane, whatever the first mate's", ({
-    ring,
-    radius: px,
-  }) => {
-    expect(radius("group", { groupRingSize: ring, firstMateRingSize: 200 - ring })).toBeCloseTo(
-      px,
-      6,
-    );
-  });
+  ])(
+    "at $ring percent stands a group's crew $radius px out on its own plane, whatever the first mate's",
+    ({ ring, radius: px }) => {
+      expect(radius("group", { groupRingSize: ring, firstMateRingSize: 200 - ring })).toBeCloseTo(
+        px,
+        6,
+      );
+    },
+  );
 
   // projectSeats.test.ts's busy fleet and rooms, judged the same way on the
   // seating ring's plane: the first mate's ring and every group at their
@@ -198,7 +199,8 @@ describe("crew motion's ring size", () => {
       const most = crewMotionOf({ size: 100, firstMateRingSize: 150, groupRingSize: 150 });
       const radiusOf = (crew: number) =>
         ringedFormationRadius(crew, most.groupRingSize / 100) * CLUSTER_LAYOUT.sizeShare;
-      const homeEdge = ringedFormationRadius(4, most.firstMateRingSize / 100) + CLUSTER_LAYOUT.glyphPx;
+      const homeEdge =
+        ringedFormationRadius(4, most.firstMateRingSize / 100) + CLUSTER_LAYOUT.glyphPx;
       const fleet: SeatUnit[] = [
         ...[8, 12, 4].map((crew, i) => ({ id: `before-${i}`, radius: radiusOf(crew) })),
         { id: "organization", radius: organizationRing([12, 4, 1].map(radiusOf)).reach },
@@ -222,7 +224,9 @@ describe("crew motion's ring size", () => {
         for (let turn = 0; turn < 360; turn += 5) {
           const placed = fleet.map((unit) => ({
             ...unit,
-            ...flat(onSeating(seating, (seating.angles.get(unit.id) ?? 0) + (turn * Math.PI) / 180)),
+            ...flat(
+              onSeating(seating, (seating.angles.get(unit.id) ?? 0) + (turn * Math.PI) / 180),
+            ),
           }));
           for (const [i, p] of placed.entries()) {
             expect(Math.hypot(p.x, p.y)).toBeGreaterThan(homeEdge + p.radius);
@@ -241,7 +245,12 @@ describe("crew motion's project ring stretch", () => {
     radius: ringedFormationRadius(crew, 1) * CLUSTER_LAYOUT.sizeShare,
   }));
   const room = (stretch: number) =>
-    seatUnits(fleet, { homeEdge: 163, box: { width: 1600, height: 900 }, layout: CLUSTER_LAYOUT, stretch });
+    seatUnits(fleet, {
+      homeEdge: 163,
+      box: { width: 1600, height: 900 },
+      layout: CLUSTER_LAYOUT,
+      stretch,
+    });
 
   it("keeps the packed ring round at 0, fills the room at 100, and goes halfway between at 50", () => {
     const round = room(0);

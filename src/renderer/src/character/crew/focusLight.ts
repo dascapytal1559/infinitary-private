@@ -109,7 +109,9 @@ export function lightFrame(
     return light;
   };
   const crew = frame.crew.map((cm) => {
-    const target = inSpotlight(input.spotlight, cm) ? lightTarget(input, cm.id) : OUT_OF_FOCUS_LIGHT;
+    const target = inSpotlight(input.spotlight, cm)
+      ? lightTarget(input, cm.id)
+      : OUT_OF_FOCUS_LIGHT;
     const light = ease(cm.id, target);
     if (light === 1) return cm;
     changed = true;

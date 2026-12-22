@@ -144,7 +144,11 @@ describe("the spotlight", () => {
   });
 
   it("stays while a crewmate's summary rests on another computer's group", () => {
-    const rested = restedLight({ project: null, projectOf, spotlight: "working" }, "t-app", () => "studio");
+    const rested = restedLight(
+      { project: null, projectOf, spotlight: "working" },
+      "t-app",
+      () => "studio",
+    );
     expect(rested.spotlight).toBe("working");
   });
 });

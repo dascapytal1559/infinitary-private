@@ -991,7 +991,11 @@ export class CrewOrbit {
     const crowded = this.formation === "adaptive" && (n > 0 || this.programs.size > 0);
     if (crowded && !this.crowded) this.spacePlaneSlots(roster);
     this.crowded = crowded;
-    return { ringR: ringRadiusFor(n, this.tuning) * this.motion.ring, glyphK: glyphScaleFor(n), roster };
+    return {
+      ringR: ringRadiusFor(n, this.tuning) * this.motion.ring,
+      glyphK: glyphScaleFor(n),
+      roster,
+    };
   }
 
   private spacePlaneSlots(roster: Crewmate[]): void {
