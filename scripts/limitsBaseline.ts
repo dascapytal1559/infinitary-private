@@ -96,7 +96,6 @@ export const BASELINE: Record<string, Record<string, string>> = {
     SECTION_DATA_MAX: "story refused in words naming 20,000; give less data or split it",
   },
   "src/shared/cardAnswers.ts": {
-    CARD_WRITTEN_MAX: "the field stops typing at 500 (maxlength); a reading is clipped",
     CARD_REPLY_MAX_CHARS: "refused naming the bound; say it shorter, or paste it as a file",
   },
   "src/shared/cards.ts": {

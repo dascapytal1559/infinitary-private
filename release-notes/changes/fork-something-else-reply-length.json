@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "fork-something-else-reply-length",
+      "kind": "improvement",
+      "title": "Something else answers as long as a reply",
+      "body": "A card question's Something else box now takes up to 4,000 characters, as much as the box under the card, instead of stopping at 500.",
+      "area": "fork",
+      "noPicture": "A fork build's note shows no pictures.",
+      "noDocsSite": "This fork publishes no help site.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}
