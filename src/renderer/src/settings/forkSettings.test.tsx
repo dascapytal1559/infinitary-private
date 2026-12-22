@@ -1,5 +1,7 @@
+import type { RepoView } from "@shared/repos";
 import { renderToStaticMarkup } from "react-dom/server";
 import { expect, it } from "vitest";
+import { MoveRepository } from "./MoveRepository";
 import { SettingRow } from "./settingRows";
 
 const row = (id: string, title: string) =>
@@ -16,4 +18,17 @@ it("badges a fork-only row, and neither an upstream row nor a row its section's 
   expect(row("notifications", "Notify me when my first mate needs me")).toContain(">Fork</span>");
   expect(row("crew-labels", "Crew labels")).not.toContain(">Fork</span>");
   expect(row("project-groups", "Project groups")).not.toContain(">Fork</span>");
+});
+
+/** The captain: "Tag Move repository too, since the fork added a rule preview to it." */
+it("badges Move repository, whose rule preview the fork added", () => {
+  const html = renderToStaticMarkup(
+    <MoveRepository
+      repo={{ id: "r1", name: "infinitary-fork" } as RepoView}
+      targets={[]}
+      ownOffered
+      onMoved={() => {}}
+    />,
+  );
+  expect(html).toContain(">Fork</span>");
 });
