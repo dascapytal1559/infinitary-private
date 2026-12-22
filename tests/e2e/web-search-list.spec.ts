@@ -97,7 +97,7 @@ test("the Web search list shows connected plans and Exa Free, and a switch turne
   launched = await launchApp({ userDataDir, withMockProvider: true });
   const { homeDir } = launched;
   let list = await openIntelligence(launched);
-  // It sits after Models; Account juggling (FORK.md) may sit between them.
+  // It sits after Models.
   await expect(
     launched.page.locator(
       "[data-intelligence-block='models'] ~ [data-intelligence-block='web-search']",

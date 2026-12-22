@@ -5026,25 +5026,6 @@ public enum PhoneMessages {
     public static func `sentPictureGone`() -> String { PhoneWords.format("sentPictureGone", []) }
     public static func `sentPictureUnnamed`() -> String { PhoneWords.format("sentPictureUnnamed", []) }
     public static func `sentPicturesViewerTitle`() -> String { PhoneWords.format("sentPicturesViewerTitle", []) }
-    public static func `settingsAccountJugglingArtifacts`(`account`: String) -> String { PhoneWords.format("settingsAccountJugglingArtifacts", [`account`]) }
-    public static func `settingsAccountJugglingAxisDays`(`count`: String) -> String { PhoneWords.format("settingsAccountJugglingAxisDays", [`count`]) }
-    public static func `settingsAccountJugglingAxisHours`(`count`: String) -> String { PhoneWords.format("settingsAccountJugglingAxisHours", [`count`]) }
-    public static func `settingsAccountJugglingAxisReset`() -> String { PhoneWords.format("settingsAccountJugglingAxisReset", []) }
-    public static func `settingsAccountJugglingCarveOuts`() -> String { PhoneWords.format("settingsAccountJugglingCarveOuts", []) }
-    public static func `settingsAccountJugglingClaudeCount`(`count`: Int) -> String { PhoneWords.format("settingsAccountJugglingClaudeCount", [`count`]) }
-    public static func `settingsAccountJugglingCurve`() -> String { PhoneWords.format("settingsAccountJugglingCurve", []) }
-    public static func `settingsAccountJugglingCurveLabel`(`one`: String, `ten`: String, `two`: String) -> String { PhoneWords.format("settingsAccountJugglingCurveLabel", [`one`, `ten`, `two`]) }
-    public static func `settingsAccountJugglingDirect`() -> String { PhoneWords.format("settingsAccountJugglingDirect", []) }
-    public static func `settingsAccountJugglingDirectWhere`() -> String { PhoneWords.format("settingsAccountJugglingDirectWhere", []) }
-    public static func `settingsAccountJugglingDotLabel`(`name`: String, `weight`: String) -> String { PhoneWords.format("settingsAccountJugglingDotLabel", [`name`, `weight`]) }
-    public static func `settingsAccountJugglingHeading`() -> String { PhoneWords.format("settingsAccountJugglingHeading", []) }
-    public static func `settingsAccountJugglingIntro`() -> String { PhoneWords.format("settingsAccountJugglingIntro", []) }
-    public static func `settingsAccountJugglingReserve`(`percent`: String) -> String { PhoneWords.format("settingsAccountJugglingReserve", [`percent`]) }
-    public static func `settingsAccountJugglingRuleFour`() -> String { PhoneWords.format("settingsAccountJugglingRuleFour", []) }
-    public static func `settingsAccountJugglingRuleOne`() -> String { PhoneWords.format("settingsAccountJugglingRuleOne", []) }
-    public static func `settingsAccountJugglingRuleThree`() -> String { PhoneWords.format("settingsAccountJugglingRuleThree", []) }
-    public static func `settingsAccountJugglingRuleTwo`() -> String { PhoneWords.format("settingsAccountJugglingRuleTwo", []) }
-    public static func `settingsAccountJugglingRules`() -> String { PhoneWords.format("settingsAccountJugglingRules", []) }
     public static func `settingsAccountsCount`(`count`: Int) -> String { PhoneWords.format("settingsAccountsCount", [`count`]) }
     public static func `settingsAccountsWaiting`(`accounts`: String, `count`: Int) -> String { PhoneWords.format("settingsAccountsWaiting", [`accounts`, `count`]) }
     public static func `settingsAddProjectAdd`() -> String { PhoneWords.format("settingsAddProjectAdd", []) }
@@ -13866,25 +13847,6 @@ extension PhoneWords {
         "sentPictureGone": [],
         "sentPictureUnnamed": [],
         "sentPicturesViewerTitle": [],
-        "settingsAccountJugglingArtifacts": ["account"],
-        "settingsAccountJugglingAxisDays": ["count"],
-        "settingsAccountJugglingAxisHours": ["count"],
-        "settingsAccountJugglingAxisReset": [],
-        "settingsAccountJugglingCarveOuts": [],
-        "settingsAccountJugglingClaudeCount": ["count"],
-        "settingsAccountJugglingCurve": [],
-        "settingsAccountJugglingCurveLabel": ["one", "ten", "two"],
-        "settingsAccountJugglingDirect": [],
-        "settingsAccountJugglingDirectWhere": [],
-        "settingsAccountJugglingDotLabel": ["name", "weight"],
-        "settingsAccountJugglingHeading": [],
-        "settingsAccountJugglingIntro": [],
-        "settingsAccountJugglingReserve": ["percent"],
-        "settingsAccountJugglingRuleFour": [],
-        "settingsAccountJugglingRuleOne": [],
-        "settingsAccountJugglingRuleThree": [],
-        "settingsAccountJugglingRuleTwo": [],
-        "settingsAccountJugglingRules": [],
         "settingsAccountsCount": ["count"],
         "settingsAccountsWaiting": ["accounts", "count"],
         "settingsAddProjectAdd": [],
@@ -17896,7 +17858,6 @@ extension PhoneWords {
         "secretsRowsConfirmOnce": "count",
         "secretsRowsConfirmTask": "count",
         "secretsRowsTitle": "count",
-        "settingsAccountJugglingClaudeCount": "count",
         "settingsAccountsCount": "count",
         "settingsAccountsWaiting": "count",
         "settingsAutomationCount": "count",

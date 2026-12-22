@@ -2985,20 +2985,6 @@
       <string>Cấp bí mật cho %1$ld chương trình?</string>
     </dict>
   </dict>
-  <key>settingsAccountJugglingClaudeCount</key>
-  <dict>
-    <key>NSStringLocalizedFormatKey</key>
-    <string>%1$#@count@</string>
-    <key>count</key>
-    <dict>
-      <key>NSStringFormatSpecTypeKey</key>
-      <string>NSStringPluralRuleType</string>
-      <key>NSStringFormatValueTypeKey</key>
-      <string>ld</string>
-      <key>other</key>
-      <string>%1$ld tài khoản Claude</string>
-    </dict>
-  </dict>
   <key>settingsAccountsCount</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>

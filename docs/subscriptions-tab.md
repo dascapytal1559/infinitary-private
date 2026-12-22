@@ -99,23 +99,13 @@ From the keyboard, Tab from the model's dropdown reaches the account's, which dr
 It is a setting chosen now and then rather than an action a person repeats, so it adds no command, as First mate model adds none.
 `SubscriptionsTab.test.ts` and `intelligenceBoard.test.tsx` own the choices and the picker's words; `tests/e2e/subscriptions-instruments.spec.ts` owns the journey, driven by keys, and `tests/e2e/phase5-quota.spec.ts` the crew pin's.
 
-## Account juggling
+## Claude account numbers
 
-Settings → Intelligence draws an Account juggling section under Models, marked Fork (`AccountJuggling.tsx`; `FORK.md`).
-It shows the ranking and takes no setting: it has no control and changes no pick.
-It holds the four rules that pick the account that pays for a model, three carve-outs, and the scoring curve in a section of its own, with no line of text above the drawing.
-
-- The rules, one line each: the highest priority goes first; a closer reset counts for more; a model's own limit, such as Fable's, is considered; a used-up account hands over instead of waiting.
-- The carve-outs: Direct preference, with where it is set (Prefer, Pause and Use on, in AI subscriptions); the first mate's account reserves 15%, read from `FLAGSHIP_RESERVE_FLOOR_PERCENT`; Claude artifacts on the saved artifact account, read from the account's `artifactAccount` mark (`docs/claude-client.md`, "Claude artifacts publish from one account"), and left out while none is saved.
-- The curve is one SVG that scales whole, drawn from `expiryWeight` in `src/shared/quotaSignals.ts` through `curveTurns`, `curveCorners` and `jugglingDots` (`src/shared/accountJuggling.ts`): its turns at 7 days, 2 days and 24 hours carry ×1, ×2 and ×10 in one style, and a provider with two or more accounts gets a dot for each account at the reset that comes first, labelled with its weight.
-  There is no list of accounts.
-  Below about 400 pixels its labels are small, since the drawing scales as a whole.
-
-A Claude account is named by its place among the vault's Claude accounts, paused ones counted (`claudeAccountNames` in `src/shared/claudeAccountPlaces.ts`), never by its email: the same "Account N" the panels' quota rows carry (`stampPanelAccountLabels`).
+A Claude account is named by its place among the vault's Claude accounts, paused ones counted (`claudeAccountNames` in `src/shared/claudeAccountPlaces.ts`), never by its email: the same "Account N" the panels' quota rows carry (`stampPanelAccountLabels`), marked Fork (`FORK.md`).
 While there are two or more Claude accounts, the account list shows that number under each email, on a line of its own in muted mono (`data-account-number`), so the two pages can be matched.
 There the firstmate tag leads, above the email, and the other tags (reader, Use on) follow the number.
 On any row a tag and the name take separate lines when one line cannot hold both, so a tag never breaks an email.
-`AccountJuggling.test.tsx` owns the curve's turns and dots on recorded readings and the agreement of the pages.
+`claudeNumbers.test.tsx` owns the number on AI subscriptions, and `panelAccountLabels.test.ts` the panels' rows.
 
 ## Use on
 

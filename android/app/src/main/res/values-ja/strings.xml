@@ -5450,27 +5450,6 @@
     <string name="sentPictureGone">保存したコピーがありません</string>
     <string name="sentPictureUnnamed">画像</string>
     <string name="sentPicturesViewerTitle">送信した画像</string>
-    <string name="settingsAccountJugglingArtifacts">Claude アーティファクトは %1$s で</string>
-    <string name="settingsAccountJugglingAxisDays">%1$s日</string>
-    <string name="settingsAccountJugglingAxisHours">%1$s時間</string>
-    <string name="settingsAccountJugglingAxisReset">リセット</string>
-    <string name="settingsAccountJugglingCarveOuts">例外</string>
-    <plurals name="settingsAccountJugglingClaudeCount">
-        <item quantity="other">Claudeアカウント %1$s件</item>
-    </plurals>
-    <string name="settingsAccountJugglingCurve">スコアの曲線</string>
-    <string name="settingsAccountJugglingCurveLabel">倍率はリセットの7日前で%1$s、2日前で%3$sに上がり、そこから24時間前の%2$sまで直線的に上がり、リセットまで%2$sのままです。</string>
-    <string name="settingsAccountJugglingDirect">直接の指定</string>
-    <string name="settingsAccountJugglingDirectWhere">AI サブスクリプションの「優先」「一時停止」「使用先」</string>
-    <string name="settingsAccountJugglingDotLabel">%1$sは%2$sです。</string>
-    <string name="settingsAccountJugglingHeading">アカウントの切り替え</string>
-    <string name="settingsAccountJugglingIntro">レベルがモデルを選びます。これらのルールが、その料金を負担するアカウントを選びます。</string>
-    <string name="settingsAccountJugglingReserve">一等航海士のアカウントは %1$s%% を確保</string>
-    <string name="settingsAccountJugglingRuleFour">使い切ったアカウントは待たずに引き継ぐ</string>
-    <string name="settingsAccountJugglingRuleOne">優先度が最も高いものが先</string>
-    <string name="settingsAccountJugglingRuleThree">Fable など、モデル自体の上限を考慮する</string>
-    <string name="settingsAccountJugglingRuleTwo">リセットが近いほど重くなります(下の曲線を参照)</string>
-    <string name="settingsAccountJugglingRules">ルール</string>
     <plurals name="settingsAccountsCount">
         <item quantity="other">%1$s件のアカウント</item>
     </plurals>

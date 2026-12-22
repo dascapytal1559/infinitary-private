@@ -382,7 +382,7 @@ Spend priority says how urgently an allowance should be used before it expires, 
 - Each window longer than five hours scores its share left over its share of time left, so 1 is an even pace; the scope takes the lowest score, clamped to 100 either way.
   A scope with no window longer than five hours is scored by all its windows.
 - A non-budget cycle longer than a day weighs its score by how near its reset is (`expiryWeightForDays`): ×1 with seven days or more left, a straight line to ×2 at two days (1 + (7 − days) ÷ 5), a steeper straight line to ×10 at one day, and ×10 from there to the reset.
-  The three turns are `EXPIRY_WEIGHT_START_DAYS`, `EXPIRY_WEIGHT_RAMP_DAYS` and `EXPIRY_WEIGHT_LAST_DAY_DAYS`, so Settings draws the same curve (Account juggling, `docs/subscriptions-tab.md`); 36 hours out weighs ×6.
+  The three turns are `EXPIRY_WEIGHT_START_DAYS`, `EXPIRY_WEIGHT_RAMP_DAYS` and `EXPIRY_WEIGHT_LAST_DAY_DAYS`; 36 hours out weighs ×6.
   A cycle of a day or less, and any spending budget ("A spending budget" above), keep weight 1, so pay-per-use spend is never pulled in on its last day.
 - Past burn is not subtracted: what was spent says nothing about whether the rest will be used.
 - A long window that has not started counts as a full share: a scope with no other scores 1.
@@ -391,7 +391,7 @@ Spend priority says how urgently an allowance should be used before it expires, 
 
 Only a used-up allowance, and a spending budget at 10% left (`CREW_NEAR_FLOOR_PERCENT`, since a budget caps real money), rank after every other allowance.
 An allowance with anything left, for an account or a model on one level, ranks by spend priority alone: no 10% line and no 2% last-day line, so an account with 2% left an hour before its reset goes first.
-The first mate's own 15% reserve (`FLAGSHIP_RESERVE_FLOOR_PERCENT`, defined in `src/shared/quotaSignals.ts` and read by Account juggling too) is separate and stays, and running tasks still lower a score (`PlacedWorkScores`).
+The first mate's own 15% reserve (`FLAGSHIP_RESERVE_FLOOR_PERCENT`, defined in `src/shared/quotaSignals.ts`) is separate and stays, and running tasks still lower a score (`PlacedWorkScores`).
 Saved records that carry a 10% or 2% `floorPercent` still read as written.
 
 ## Which account serves

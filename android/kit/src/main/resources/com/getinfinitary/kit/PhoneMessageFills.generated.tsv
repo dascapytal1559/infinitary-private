@@ -5020,25 +5020,6 @@ sentFilePasted
 sentPictureGone		
 sentPictureUnnamed		
 sentPicturesViewerTitle		
-settingsAccountJugglingArtifacts	account	
-settingsAccountJugglingAxisDays	count	
-settingsAccountJugglingAxisHours	count	
-settingsAccountJugglingAxisReset		
-settingsAccountJugglingCarveOuts		
-settingsAccountJugglingClaudeCount	count	count
-settingsAccountJugglingCurve		
-settingsAccountJugglingCurveLabel	one,ten,two	
-settingsAccountJugglingDirect		
-settingsAccountJugglingDirectWhere		
-settingsAccountJugglingDotLabel	name,weight	
-settingsAccountJugglingHeading		
-settingsAccountJugglingIntro		
-settingsAccountJugglingReserve	percent	
-settingsAccountJugglingRuleFour		
-settingsAccountJugglingRuleOne		
-settingsAccountJugglingRuleThree		
-settingsAccountJugglingRuleTwo		
-settingsAccountJugglingRules		
 settingsAccountsCount	count	count
 settingsAccountsWaiting	accounts,count	count
 settingsAddProjectAdd		

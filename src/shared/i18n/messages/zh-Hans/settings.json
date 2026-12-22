@@ -1,26 +1,4 @@
 {
-  "settingsAccountJugglingArtifacts": "Claude 工件使用{account}",
-  "settingsAccountJugglingAxisDays": "{count} 天",
-  "settingsAccountJugglingAxisHours": "{count} 小时",
-  "settingsAccountJugglingAxisReset": "重置",
-  "settingsAccountJugglingCarveOuts": "例外",
-  "settingsAccountJugglingClaudeCount": {
-    "plural": "count",
-    "other": "{count} 个 Claude 账户"
-  },
-  "settingsAccountJugglingCurve": "评分曲线",
-  "settingsAccountJugglingCurveLabel": "重置前七天的倍数是 {one},两天时升到 {two},之后按直线升到 24 小时时的 {ten},并保持到重置。",
-  "settingsAccountJugglingDirect": "直接指定",
-  "settingsAccountJugglingDirectWhere": "AI 订阅中的“优先”“暂停”和“用于”",
-  "settingsAccountJugglingDotLabel": "{name}为 {weight}。",
-  "settingsAccountJugglingHeading": "账户轮用",
-  "settingsAccountJugglingIntro": "级别选择模型,这些规则选择为它付费的账户。",
-  "settingsAccountJugglingReserve": "大副账户保留 {percent}%",
-  "settingsAccountJugglingRuleFour": "用完的账户交棒,而不是等待",
-  "settingsAccountJugglingRuleOne": "优先级最高的先用",
-  "settingsAccountJugglingRuleThree": "考虑模型自身的额度上限,例如 Fable",
-  "settingsAccountJugglingRuleTwo": "重置越近权重越大,见下方曲线",
-  "settingsAccountJugglingRules": "规则",
   "settingsAccountsCount": {
     "plural": "count",
     "other": "{count} 个账户"

@@ -4263,26 +4263,6 @@
       <string>Передать секреты %1$ld программам?</string>
     </dict>
   </dict>
-  <key>settingsAccountJugglingClaudeCount</key>
-  <dict>
-    <key>NSStringLocalizedFormatKey</key>
-    <string>%1$#@count@</string>
-    <key>count</key>
-    <dict>
-      <key>NSStringFormatSpecTypeKey</key>
-      <string>NSStringPluralRuleType</string>
-      <key>NSStringFormatValueTypeKey</key>
-      <string>ld</string>
-      <key>one</key>
-      <string>%1$ld аккаунт Claude</string>
-      <key>few</key>
-      <string>%1$ld аккаунта Claude</string>
-      <key>many</key>
-      <string>%1$ld аккаунтов Claude</string>
-      <key>other</key>
-      <string>%1$ld аккаунта Claude</string>
-    </dict>
-  </dict>
   <key>settingsAccountsCount</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>

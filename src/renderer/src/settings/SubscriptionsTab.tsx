@@ -29,7 +29,6 @@ import { useCommandKeys } from "../app/keyHints";
 import { useShellStore } from "../app/store";
 import { Button, Switch } from "../design";
 import { type AccountActions, AccountGroup, LABEL_STYLE } from "./AccountGroup";
-import { AccountJuggling } from "./AccountJuggling";
 import { openReaderSheet, useReaderSheet } from "./AllowanceReaderSheet";
 import { HOME_GROUP } from "./accountArrival";
 import { clockOf, rowView } from "./accountRows";
@@ -87,15 +86,12 @@ export { LABEL_STYLE };
 export function IntelligenceBoard({
   firstmateModel,
   models,
-  accountJuggling,
   webSearch,
   imageGeneration,
   additionalSettings,
 }: {
   firstmateModel: React.ReactNode;
   models: React.ReactNode;
-  /** The Account juggling section, under Models. */
-  accountJuggling?: React.ReactNode;
   webSearch?: React.ReactNode;
   imageGeneration?: React.ReactNode;
   additionalSettings?: React.ReactNode;
@@ -112,9 +108,6 @@ export function IntelligenceBoard({
     >
       <div data-intelligence-block="firstmate-model">{firstmateModel}</div>
       {models ? <div data-intelligence-block="models">{models}</div> : null}
-      {accountJuggling ? (
-        <div data-intelligence-block="account-juggling">{accountJuggling}</div>
-      ) : null}
       {webSearch ? <div data-intelligence-block="web-search">{webSearch}</div> : null}
       {/* The list draws its own block, hidden while no Codex plan may make pictures. */}
       {imageGeneration}
@@ -132,7 +125,7 @@ export function IntelligenceBoard({
 
 /**
  * The number under a Claude account's email in the list, as a row's extras:
- * the one Account juggling and the panels give it, and only while there are
+ * the one the panels give it, and only while there are
  * two or more Claude accounts to tell apart.
  */
 export function claudeNumberBeside(
@@ -736,7 +729,6 @@ export function SubscriptionsTab() {
     quotaRowFor,
     Date.now(),
   );
-  const claudeNames = claudeAccountNames(accounts);
   const numberBeside = claudeNumberBeside(accounts);
   const hasModels = (providerId: string) =>
     slots?.models.some((model) => model.provider === providerId) ?? false;
@@ -879,15 +871,6 @@ export function SubscriptionsTab() {
                 onSetDecisionUse={(request) => {
                   void decisionSave.save(() => window.infinitary.models.setDecisionUse(request));
                 }}
-              />
-            ) : null
-          }
-          accountJuggling={
-            claudeNames.size > 0 ? (
-              <AccountJuggling
-                accounts={accounts}
-                rows={snapshot?.providers ?? []}
-                now={Date.now()}
               />
             ) : null
           }

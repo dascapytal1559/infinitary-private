@@ -44,7 +44,7 @@ const reading = (providers: QuotaProviderView[]): QuotaSnapshotView => ({
 const namesOf = (snapshot: QuotaSnapshotView) =>
   snapshot.providers.map((row) => row.panelAccountLabel);
 
-// The captain, SCR-386: Account juggling and AI subscriptions name each Claude
+// The captain, SCR-386: AI subscriptions name each Claude
 // account by the number the panels carry (`claudeAccountNames`).
 describe("the panels' account numbers", () => {
   it("are the numbers Settings gives the same vault, a paused account counted", () => {

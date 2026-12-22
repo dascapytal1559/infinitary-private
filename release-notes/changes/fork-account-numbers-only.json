@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "fork-account-numbers-only",
+      "kind": "improvement",
+      "title": "Numbered Claude accounts",
+      "body": "Settings no longer has the Account juggling section; Claude accounts keep their Account 1, 2, 3 names, and each task still explains why its model and account were picked.",
+      "area": "fork",
+      "noPicture": "A fork build's note shows no pictures.",
+      "noDocsSite": "This fork publishes no help site.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

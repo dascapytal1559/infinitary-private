@@ -29497,8 +29497,7 @@ ${events}` : prompt;
     /**
      * The Claude account saved to publish Claude artifacts
      * (docs/claude-client.md, "Claude artifacts publish from one account"),
-     * which Settings names in Account juggling. Absent on every other account,
-     * and on an older side.
+     * Absent on every other account, and on an older side.
      */
     artifactAccount: literal(true).optional(),
     /**

@@ -280,7 +280,7 @@ export function AccountRow({
   account: AccountView;
   providerName: string;
   quotaRow?: QuotaProviderView;
-  /** The number Account juggling and the panels give this Claude account; absent with one account. */
+  /** The number the panels give this Claude account; absent with one account. */
   claudeNumber?: string;
   isFlagship: boolean;
   hasModels: boolean;

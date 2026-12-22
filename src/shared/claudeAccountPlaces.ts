@@ -4,9 +4,8 @@ import { CLAUDE_PROVIDER_ID } from "@shared/providers";
 /**
  * The number the app gives a Claude account: its place among the vault's
  * Claude accounts, in the order Settings lists them, paused ones counted.
- * The quota rows the panels read (`stampPanelAccountLabels`), the Account
- * juggling section and the emails in AI subscriptions all name an account by
- * it, so the pages agree.
+ * The quota rows the panels read (`stampPanelAccountLabels`) and the emails in
+ * AI subscriptions both name an account by it, so the pages agree.
  */
 export function claudePlaceName(place: number): string {
   return m.accountsPanelPlace({ number: String(place + 1) });

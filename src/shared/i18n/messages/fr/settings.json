@@ -1,28 +1,4 @@
 {
-  "settingsAccountJugglingArtifacts": "Artefacts Claude sur {account}",
-  "settingsAccountJugglingAxisDays": "{count} j",
-  "settingsAccountJugglingAxisHours": "{count} h",
-  "settingsAccountJugglingAxisReset": "réinit.",
-  "settingsAccountJugglingCarveOuts": "Exceptions",
-  "settingsAccountJugglingClaudeCount": {
-    "plural": "count",
-    "one": "{count} compte Claude",
-    "many": "{count} comptes Claude",
-    "other": "{count} comptes Claude"
-  },
-  "settingsAccountJugglingCurve": "Courbe de score",
-  "settingsAccountJugglingCurveLabel": "Le multiplicateur vaut {one} à sept jours de la réinitialisation, monte à {two} à deux jours, puis grimpe en ligne droite jusqu’à {ten} à 24 heures et y reste jusqu’à la réinitialisation.",
-  "settingsAccountJugglingDirect": "Préférence directe",
-  "settingsAccountJugglingDirectWhere": "Privilégier, Pause et Utiliser pour, dans Abonnements d’IA",
-  "settingsAccountJugglingDotLabel": "{name} est à {weight}.",
-  "settingsAccountJugglingHeading": "Jonglage entre comptes",
-  "settingsAccountJugglingIntro": "Le niveau choisit le modèle. Ces règles choisissent le compte qui le paie.",
-  "settingsAccountJugglingReserve": "Le compte du second garde {percent} % en réserve",
-  "settingsAccountJugglingRuleFour": "Un compte épuisé passe la main au lieu d’attendre",
-  "settingsAccountJugglingRuleOne": "La priorité la plus haute passe en premier",
-  "settingsAccountJugglingRuleThree": "Tenir compte de la limite propre d’un modèle, p. ex. Fable",
-  "settingsAccountJugglingRuleTwo": "Une réinitialisation plus proche compte davantage, voir la courbe ci-dessous",
-  "settingsAccountJugglingRules": "Règles",
   "settingsAccountsCount": {
     "plural": "count",
     "one": "{count} compte",

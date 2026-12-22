@@ -1,26 +1,4 @@
 {
-  "settingsAccountJugglingArtifacts": "Claude 아티팩트는 {account}에서",
-  "settingsAccountJugglingAxisDays": "{count}일",
-  "settingsAccountJugglingAxisHours": "{count}시간",
-  "settingsAccountJugglingAxisReset": "초기화",
-  "settingsAccountJugglingCarveOuts": "예외",
-  "settingsAccountJugglingClaudeCount": {
-    "plural": "count",
-    "other": "Claude 계정 {count}개"
-  },
-  "settingsAccountJugglingCurve": "점수 곡선",
-  "settingsAccountJugglingCurveLabel": "배율은 초기화 7일 전에 {one}, 2일 전에 {two}로 오르고, 이후 24시간 전의 {ten}까지 직선으로 올라 초기화까지 유지됩니다.",
-  "settingsAccountJugglingDirect": "직접 지정",
-  "settingsAccountJugglingDirectWhere": "AI 구독의 우선 사용, 일시 정지, 사용 범위",
-  "settingsAccountJugglingDotLabel": "{name}은(는) {weight}입니다.",
-  "settingsAccountJugglingHeading": "계정 돌려쓰기",
-  "settingsAccountJugglingIntro": "레벨이 모델을 고르고, 이 규칙이 그 비용을 낼 계정을 고릅니다.",
-  "settingsAccountJugglingReserve": "일등항해사 계정은 {percent}%를 남겨 둠",
-  "settingsAccountJugglingRuleFour": "다 쓴 계정은 기다리지 않고 넘겨줌",
-  "settingsAccountJugglingRuleOne": "우선순위가 가장 높은 것이 먼저",
-  "settingsAccountJugglingRuleThree": "Fable처럼 모델 자체의 한도를 고려",
-  "settingsAccountJugglingRuleTwo": "초기화가 가까울수록 더 크게 반영(아래 곡선 참고)",
-  "settingsAccountJugglingRules": "규칙",
   "settingsAccountsCount": {
     "plural": "count",
     "other": "계정 {count}개"
