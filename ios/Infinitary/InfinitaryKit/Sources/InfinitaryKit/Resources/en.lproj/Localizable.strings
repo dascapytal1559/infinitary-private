@@ -3014,6 +3014,9 @@
 "noticeReadyToMerge" = "Ready to merge";
 "noticeReply" = "Reply";
 "nowPanelAllTags" = "All tags";
+"nowPanelArrowsLeft" = "Arrows on the left";
+"nowPanelArrowsOff" = "No arrows";
+"nowPanelArrowsRight" = "Arrows on the right";
 "nowPanelBoardAllProjects" = "All projects";
 "nowPanelBoardAnotherTask" = "another task";
 "nowPanelBoardAskQueue" = "Start automatically? %1$@ can begin at once and spends your plan's allowance.";
@@ -3157,6 +3160,7 @@
 "nowPanelTagsChooseProject" = "Choose a project to see its tags";
 "nowPanelTagsNoProject" = "No project has tags yet";
 "nowPanelTagsNoneYet" = "%1$@ has no tags yet";
+"nowPanelWaitReasons" = "Show wait reasons";
 "panelAllow" = "Allow";
 "panelAsksMore" = "A newer version from %1$@ asks to read or do more. This panel keeps showing the version you added until you allow the new one.";
 "panelBackgroundExited" = "This panel's background work stopped.";
@@ -3189,7 +3193,6 @@
 "panelChangeCustomConnectionFile" = "The connection file";
 "panelChangeDecisionModel" = "The decision model";
 "panelChangeDecisionUseOff" = "Turn off one use of the decision model";
-"panelChangeDependencyArrows" = "Where the Tasks arrows go";
 "panelChangeDeviceFixWork" = "Fix a computer that runs work";
 "panelChangeDeviceKeep" = "Keep a computer on the list";
 "panelChangeDeviceRename" = "Rename a device";
@@ -3226,7 +3229,6 @@
 "panelChangeProjectRunsOn" = "Which computer runs a project's tasks";
 "panelChangeProjectSettings" = "A project's settings";
 "panelChangeProjectsFolder" = "The projects folder";
-"panelChangeQueuedRows" = "How many lines a queued task takes";
 "panelChangeRefreshUsage" = "Refresh usage";
 "panelChangeReleasePage" = "Open a version's release page";
 "panelChangeRunbook" = "Which runbooks are on";
@@ -6301,11 +6303,6 @@
 "settingsPanelsAppOnlyHides" = "The app's own panels can only be hidden";
 "settingsPanelsBottom" = "Bottom";
 "settingsPanelsCollapsed" = "Collapsed";
-"settingsPanelsDependencyArrows" = "Dependency arrows";
-"settingsPanelsDependencyArrowsDescription" = "Lines from a waiting task to the task that blocks it, at the right or left of the rows.";
-"settingsPanelsDependencyArrowsLeft" = "Left";
-"settingsPanelsDependencyArrowsOff" = "Off";
-"settingsPanelsDependencyArrowsRight" = "Right";
 "settingsPanelsHeading" = "Panels";
 "settingsPanelsHidden" = "Hidden";
 "settingsPanelsIntro" = "Where each panel sits on your rails, in order.";

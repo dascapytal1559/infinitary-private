@@ -3014,6 +3014,9 @@
 "noticeReadyToMerge" = "Bereit zum Zusammenführen";
 "noticeReply" = "Antwort";
 "nowPanelAllTags" = "Alle Tags";
+"nowPanelArrowsLeft" = "Pfeile links";
+"nowPanelArrowsOff" = "Keine Pfeile";
+"nowPanelArrowsRight" = "Pfeile rechts";
 "nowPanelBoardAllProjects" = "Alle Projekte";
 "nowPanelBoardAnotherTask" = "eine andere Aufgabe";
 "nowPanelBoardAskQueue" = "Automatisch starten? %1$@ kann sofort beginnen und verbraucht das Kontingent deines Tarifs.";
@@ -3157,6 +3160,7 @@
 "nowPanelTagsChooseProject" = "Wähl ein Projekt, um seine Tags zu sehen";
 "nowPanelTagsNoProject" = "Noch kein Projekt hat Tags";
 "nowPanelTagsNoneYet" = "%1$@ hat noch keine Tags";
+"nowPanelWaitReasons" = "Wartegründe zeigen";
 "panelAllow" = "Erlauben";
 "panelAsksMore" = "Eine neuere Version aus %1$@ möchte mehr lesen oder tun. Dieses Panel zeigt die Version, die du hinzugefügt hast, bis du die neue erlaubst.";
 "panelBackgroundExited" = "Die Hintergrundarbeit dieses Panels wurde beendet.";
@@ -3189,7 +3193,6 @@
 "panelChangeCustomConnectionFile" = "Verbindungsdatei";
 "panelChangeDecisionModel" = "Entscheidungsmodell";
 "panelChangeDecisionUseOff" = "Eine Verwendung des Entscheidungsmodells ausschalten";
-"panelChangeDependencyArrows" = "Wo die Pfeile der Aufgaben stehen";
 "panelChangeDeviceFixWork" = "Arbeitscomputer reparieren";
 "panelChangeDeviceKeep" = "Computer auf der Liste behalten";
 "panelChangeDeviceRename" = "Ein Gerät umbenennen";
@@ -3226,7 +3229,6 @@
 "panelChangeProjectRunsOn" = "Welcher Computer die Aufgaben eines Projekts ausführt";
 "panelChangeProjectSettings" = "Einstellungen eines Projekts";
 "panelChangeProjectsFolder" = "Projektordner";
-"panelChangeQueuedRows" = "Wie viele Zeilen eine eingereihte Aufgabe belegt";
 "panelChangeRefreshUsage" = "Nutzung aktualisieren";
 "panelChangeReleasePage" = "Release-Seite einer Version öffnen";
 "panelChangeRunbook" = "Welche Leitfäden aktiv sind";
@@ -6301,11 +6303,6 @@
 "settingsPanelsAppOnlyHides" = "Die eigenen Panels der App lassen sich nur ausblenden";
 "settingsPanelsBottom" = "Unten";
 "settingsPanelsCollapsed" = "Eingeklappt";
-"settingsPanelsDependencyArrows" = "Abhängigkeitspfeile";
-"settingsPanelsDependencyArrowsDescription" = "Linien von einer wartenden Aufgabe zu der Aufgabe, die sie blockiert, rechts oder links der Zeilen.";
-"settingsPanelsDependencyArrowsLeft" = "Links";
-"settingsPanelsDependencyArrowsOff" = "Aus";
-"settingsPanelsDependencyArrowsRight" = "Rechts";
 "settingsPanelsHeading" = "Panels";
 "settingsPanelsHidden" = "Ausgeblendet";
 "settingsPanelsIntro" = "Wo jedes Panel auf deinen Leisten sitzt, der Reihe nach.";

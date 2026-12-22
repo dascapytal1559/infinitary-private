@@ -3365,6 +3365,9 @@
     <string name="noticeReadyToMerge">Sẵn sàng gộp</string>
     <string name="noticeReply">Trả lời</string>
     <string name="nowPanelAllTags">Tất cả nhãn</string>
+    <string name="nowPanelArrowsLeft">Mũi tên bên trái</string>
+    <string name="nowPanelArrowsOff">Không có mũi tên</string>
+    <string name="nowPanelArrowsRight">Mũi tên bên phải</string>
     <string name="nowPanelBoardAllProjects">Tất cả dự án</string>
     <string name="nowPanelBoardAnotherTask">tác vụ khác</string>
     <string name="nowPanelBoardAskQueue">Khởi chạy tự động? %1$s có thể bắt đầu ngay và sẽ dùng hạn mức gói của bạn.</string>
@@ -3541,6 +3544,7 @@
     <string name="nowPanelTagsChooseProject">Chọn một dự án để xem nhãn</string>
     <string name="nowPanelTagsNoProject">Chưa có dự án nào có nhãn</string>
     <string name="nowPanelTagsNoneYet">%1$s chưa có nhãn nào</string>
+    <string name="nowPanelWaitReasons">Hiện lý do chờ</string>
     <string name="panelAllow">Cho phép</string>
     <string name="panelAsksMore">Một phiên bản mới hơn từ %1$s xin đọc hoặc làm nhiều hơn. Bảng này vẫn hiển thị phiên bản bạn đã thêm cho đến khi bạn cho phép phiên bản mới.</string>
     <string name="panelBackgroundExited">Công việc chạy nền của bảng này đã dừng.</string>
@@ -3573,7 +3577,6 @@
     <string name="panelChangeCustomConnectionFile">Tệp kết nối</string>
     <string name="panelChangeDecisionModel">Mô hình quyết định</string>
     <string name="panelChangeDecisionUseOff">Tắt một công dụng của mô hình quyết định</string>
-    <string name="panelChangeDependencyArrows">Vị trí mũi tên của Tác vụ</string>
     <string name="panelChangeDeviceFixWork">Sửa máy tính đang chạy công việc</string>
     <string name="panelChangeDeviceKeep">Giữ máy tính trong danh sách</string>
     <string name="panelChangeDeviceRename">Đổi tên thiết bị</string>
@@ -3610,7 +3613,6 @@
     <string name="panelChangeProjectRunsOn">Máy tính chạy các tác vụ của một dự án</string>
     <string name="panelChangeProjectSettings">Cài đặt của một dự án</string>
     <string name="panelChangeProjectsFolder">Thư mục dự án</string>
-    <string name="panelChangeQueuedRows">Số dòng của một tác vụ đang xếp hàng</string>
     <string name="panelChangeRefreshUsage">Làm mới mức sử dụng</string>
     <string name="panelChangeReleasePage">Mở trang phát hành của một phiên bản</string>
     <string name="panelChangeRunbook">Những quy trình đang bật</string>
@@ -7057,11 +7059,6 @@
     <string name="settingsPanelsAppOnlyHides">Các bảng sẵn có của ứng dụng chỉ có thể ẩn đi</string>
     <string name="settingsPanelsBottom">Dưới</string>
     <string name="settingsPanelsCollapsed">Thu gọn</string>
-    <string name="settingsPanelsDependencyArrows">Mũi tên phụ thuộc</string>
-    <string name="settingsPanelsDependencyArrowsDescription">Đường nối từ tác vụ đang chờ đến tác vụ chặn nó, ở bên phải hoặc bên trái các hàng.</string>
-    <string name="settingsPanelsDependencyArrowsLeft">Trái</string>
-    <string name="settingsPanelsDependencyArrowsOff">Tắt</string>
-    <string name="settingsPanelsDependencyArrowsRight">Phải</string>
     <string name="settingsPanelsHeading">Bảng</string>
     <string name="settingsPanelsHidden">Đang ẩn</string>
     <string name="settingsPanelsIntro">Vị trí theo thứ tự của từng bảng trên các thanh bên của bạn.</string>

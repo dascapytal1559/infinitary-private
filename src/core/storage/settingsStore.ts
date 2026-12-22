@@ -739,7 +739,6 @@ export class SettingsStore {
       ...(this.get("card-view") === "list" ? { cardView: "list" as const } : {}),
       ...panelSpacingRow(this.get("panel-spacing")),
       ...(this.get("side-by-side-views") === false ? { sideBySideViews: false } : {}),
-      ...this.tasksRows(),
       ...this.crewMotion(),
       ...(ambient.success
         ? { ambientMusic: ambient.data.on, ambientVolume: ambient.data.volume }
@@ -786,14 +785,6 @@ export class SettingsStore {
     };
   }
 
-  private tasksRows(): Pick<Appearance, "dependencyArrows" | "queuedRows"> {
-    const arrows = this.get("dependency-arrows");
-    return {
-      ...(arrows === "off" || arrows === "left" ? { dependencyArrows: arrows } : {}),
-      ...(this.get("queued-rows") === "two" ? { queuedRows: "two" as const } : {}),
-    };
-  }
-
   /**
    * Saves the look. Keep cards maximized and whether cards are maximized go
    * to their own row (`card-maximize`), so the `appearance` row stays one an
@@ -816,9 +807,7 @@ export class SettingsStore {
    * `card-view`, the space between rail panels is `panel-spacing`, kept only for another
    * spacing than the default, and
    * side-by-side views are `side-by-side-views`, kept only
-   * while off, and the Tasks arrows
-   * and queued rows are `dependency-arrows` and `queued-rows`, kept only for a
-   * choice other than the default, and the crew's motion is
+   * while off, and the crew's motion is
    * `crew-motion`, kept only while it differs from the default, and the
    * crew's spotlight `crew-spotlight`, kept only while it is not everyone; a
    * look without either, such as an older view's, keeps the saved one. A look saved paused, by this
@@ -868,11 +857,11 @@ export class SettingsStore {
       cardView,
       panelSpacing,
       sideBySideViews,
-      // An older fork view still sends its side switches; nothing keeps them.
+      // An older fork view still sends its side switches and Tasks choices; nothing keeps them.
       leftSide: _leftSide,
       rightSide: _rightSide,
-      dependencyArrows,
-      queuedRows,
+      dependencyArrows: _dependencyArrows,
+      queuedRows: _queuedRows,
       crewMotion,
       crewSpotlight,
       usageWrapped,
@@ -916,11 +905,6 @@ export class SettingsStore {
     else this.remove("panel-spacing");
     if (sideBySideViews === false) this.set("side-by-side-views", false);
     else this.remove("side-by-side-views");
-    if (dependencyArrows === "off" || dependencyArrows === "left")
-      this.set("dependency-arrows", dependencyArrows);
-    else this.remove("dependency-arrows");
-    if (queuedRows === "two") this.set("queued-rows", queuedRows);
-    else this.remove("queued-rows");
     if (crewMotion !== undefined) {
       const motion = crewMotionOf(crewMotion);
       if (sameCrewMotion(motion, DEFAULT_CREW_MOTION)) this.remove("crew-motion");

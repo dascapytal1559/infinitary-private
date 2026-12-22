@@ -1,5 +1,8 @@
 {
   "nowPanelAllTags": "Todas as etiquetas",
+  "nowPanelArrowsLeft": "Setas à esquerda",
+  "nowPanelArrowsOff": "Sem setas",
+  "nowPanelArrowsRight": "Setas à direita",
   "nowPanelBoardAllProjects": "Todos os projetos",
   "nowPanelBoardAnotherTask": "outra tarefa",
   "nowPanelBoardAskQueue": "Iniciar automaticamente? {key} pode começar na hora e gasta a franquia do seu plano.",
@@ -208,5 +211,6 @@
   "nowPanelTags": "Etiquetas",
   "nowPanelTagsChooseProject": "Escolha um projeto para ver as etiquetas dele",
   "nowPanelTagsNoProject": "Nenhum projeto tem etiquetas ainda",
-  "nowPanelTagsNoneYet": "{project} ainda não tem etiquetas"
+  "nowPanelTagsNoneYet": "{project} ainda não tem etiquetas",
+  "nowPanelWaitReasons": "Mostrar motivos da espera"
 }

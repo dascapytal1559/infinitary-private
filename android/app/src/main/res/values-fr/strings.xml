@@ -3597,6 +3597,9 @@
     <string name="noticeReadyToMerge">Prêt à fusionner</string>
     <string name="noticeReply">Réponse</string>
     <string name="nowPanelAllTags">Toutes les étiquettes</string>
+    <string name="nowPanelArrowsLeft">Flèches à gauche</string>
+    <string name="nowPanelArrowsOff">Sans flèches</string>
+    <string name="nowPanelArrowsRight">Flèches à droite</string>
     <string name="nowPanelBoardAllProjects">Tous les projets</string>
     <string name="nowPanelBoardAnotherTask">une autre tâche</string>
     <string name="nowPanelBoardAskQueue">Démarrer automatiquement ? %1$s peut commencer immédiatement et consomme l’allocation de votre forfait.</string>
@@ -3795,6 +3798,7 @@
     <string name="nowPanelTagsChooseProject">Choisissez un projet pour voir ses étiquettes</string>
     <string name="nowPanelTagsNoProject">Aucun projet n’a encore d’étiquettes</string>
     <string name="nowPanelTagsNoneYet">%1$s n’a pas encore d’étiquettes</string>
+    <string name="nowPanelWaitReasons">Afficher les raisons d’attente</string>
     <string name="panelAllow">Autoriser</string>
     <string name="panelAsksMore">Une version plus récente de %1$s demande à lire ou à faire davantage. Ce panneau affiche la version que vous avez ajoutée jusqu’à ce que vous autorisiez la nouvelle.</string>
     <string name="panelBackgroundExited">Le travail en arrière-plan de ce panneau s’est arrêté.</string>
@@ -3827,7 +3831,6 @@
     <string name="panelChangeCustomConnectionFile">Le fichier de connexions</string>
     <string name="panelChangeDecisionModel">Le modèle de décision</string>
     <string name="panelChangeDecisionUseOff">Désactiver un usage du modèle de décision</string>
-    <string name="panelChangeDependencyArrows">Emplacement des flèches de Tâches</string>
     <string name="panelChangeDeviceFixWork">Réparer un ordinateur qui exécute du travail</string>
     <string name="panelChangeDeviceKeep">Garder un ordinateur dans la liste</string>
     <string name="panelChangeDeviceRename">Renommer un appareil</string>
@@ -3864,7 +3867,6 @@
     <string name="panelChangeProjectRunsOn">L’ordinateur qui exécute les tâches d’un projet</string>
     <string name="panelChangeProjectSettings">Les réglages d’un projet</string>
     <string name="panelChangeProjectsFolder">Le dossier des projets</string>
-    <string name="panelChangeQueuedRows">Nombre de lignes d’une tâche en attente</string>
     <string name="panelChangeRefreshUsage">Actualiser l’utilisation</string>
     <string name="panelChangeReleasePage">Ouvrir la page d’une version</string>
     <string name="panelChangeRunbook">Les procédures activées</string>
@@ -7559,11 +7561,6 @@
     <string name="settingsPanelsAppOnlyHides">Les panneaux de l’app ne peuvent qu’être masqués</string>
     <string name="settingsPanelsBottom">Bas</string>
     <string name="settingsPanelsCollapsed">Replié</string>
-    <string name="settingsPanelsDependencyArrows">Flèches de dépendance</string>
-    <string name="settingsPanelsDependencyArrowsDescription">Des traits relient une tâche en attente à la tâche qui la bloque, à droite ou à gauche des lignes.</string>
-    <string name="settingsPanelsDependencyArrowsLeft">Gauche</string>
-    <string name="settingsPanelsDependencyArrowsOff">Désactivé</string>
-    <string name="settingsPanelsDependencyArrowsRight">Droite</string>
     <string name="settingsPanelsHeading">Panneaux</string>
     <string name="settingsPanelsHidden">Masqué</string>
     <string name="settingsPanelsIntro">L’emplacement de chaque panneau dans vos colonnes, dans l’ordre.</string>

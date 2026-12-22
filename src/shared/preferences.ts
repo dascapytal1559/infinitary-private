@@ -256,9 +256,7 @@ export type CardView = z.infer<typeof cardViewSchema>;
 
 /** How the app looks. The default handles records written before the wash control existed. */
 const dependencyArrowsSchema = z.enum(["off", "left", "right"]);
-export type DependencyArrows = z.infer<typeof dependencyArrowsSchema>;
 const queuedRowsSchema = z.enum(["one", "two"]);
-export type QueuedRows = z.infer<typeof queuedRowsSchema>;
 
 export const appearanceSchema = z.strictObject({
   /** Dark or Light; with a color theme chosen, that theme's base (docs/themes.md). */
@@ -367,10 +365,11 @@ export const appearanceSchema = z.strictObject({
   leftSide: z.boolean().optional(),
   rightSide: z.boolean().optional(),
   /**
-   * Where the Tasks panel draws its blocked-by lines, and how many lines a
-   * queued row takes (design skill NowPanel, "Blocked by"). Missing means
-   * right and one line. The core keeps each in a row of its own, written only
-   * for another choice, so an older build never meets them.
+   * The Tasks choices an older fork build kept in the look, which its view
+   * still sends with every look. Accepted so that view's saves are not
+   * refused; no build reads or keeps them, since the Tasks panel keeps them
+   * in its own store (docs/saved-data-compatibility.md, "Tasks arrows and
+   * queued rows").
    */
   dependencyArrows: dependencyArrowsSchema.optional(),
   queuedRows: queuedRowsSchema.optional(),

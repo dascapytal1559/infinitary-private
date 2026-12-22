@@ -9,11 +9,9 @@ import {
   crewModelNamesValue,
   crewMotionValue,
   crewSpotlightValue,
-  dependencyArrowsValue,
   enabledValue,
   fontsValue,
   panelsSwitchValue,
-  queuedRowsValue,
   sizeValue,
   themeValue,
   washValue,
@@ -58,8 +56,6 @@ const readable = {
   "crew-labels": { value: crewLabelsValue },
   "crew-motion": { value: crewMotionValue },
   "crew-spotlight": { value: crewSpotlightValue },
-  "dependency-arrows": { value: dependencyArrowsValue },
-  "queued-rows": { value: queuedRowsValue },
   // A momentary hush stays inside the window; a pause is saved, so it reads.
   "ambient-music": { value: (c) => ({ ...ambientMusicValue(c), ...ambientPausedValue(c) }) },
   // On or off alone: the panel contract names no card choice.

@@ -10,26 +10,6 @@ import type { PanelArrangement } from "@shared/preferences";
  */
 
 export const PANELS_WORDS = {
-  /** The Tasks panel's own choices. */
-  tasks: {
-    arrows: {
-      get title() {
-        return m.settingsPanelsDependencyArrows();
-      },
-      get description() {
-        return m.settingsPanelsDependencyArrowsDescription();
-      },
-      get off() {
-        return m.settingsPanelsDependencyArrowsOff();
-      },
-      get left() {
-        return m.settingsPanelsDependencyArrowsLeft();
-      },
-      get right() {
-        return m.settingsPanelsDependencyArrowsRight();
-      },
-    },
-  },
   get heading() {
     return m.settingsPanelsHeading();
   },

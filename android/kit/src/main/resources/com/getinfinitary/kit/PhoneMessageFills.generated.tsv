@@ -3129,6 +3129,9 @@ noticePriority
 noticeReadyToMerge		
 noticeReply		
 nowPanelAllTags		
+nowPanelArrowsLeft		
+nowPanelArrowsOff		
+nowPanelArrowsRight		
 nowPanelBoardAllProjects		
 nowPanelBoardAnotherTask		
 nowPanelBoardAskQueue	key	
@@ -3283,6 +3286,7 @@ nowPanelTags
 nowPanelTagsChooseProject		
 nowPanelTagsNoProject		
 nowPanelTagsNoneYet	project	
+nowPanelWaitReasons		
 panelAllow		
 panelAsksMore	project	
 panelBackgroundExited		
@@ -3315,7 +3319,6 @@ panelChangeCrewSpotlight
 panelChangeCustomConnectionFile		
 panelChangeDecisionModel		
 panelChangeDecisionUseOff		
-panelChangeDependencyArrows		
 panelChangeDeviceFixWork		
 panelChangeDeviceKeep		
 panelChangeDeviceRename		
@@ -3352,7 +3355,6 @@ panelChangeProjectName
 panelChangeProjectRunsOn		
 panelChangeProjectSettings		
 panelChangeProjectsFolder		
-panelChangeQueuedRows		
 panelChangeRefreshUsage		
 panelChangeReleasePage		
 panelChangeRunbook		
@@ -6551,11 +6553,6 @@ settingsOutsideDataXContent
 settingsPanelsAppOnlyHides		
 settingsPanelsBottom		
 settingsPanelsCollapsed		
-settingsPanelsDependencyArrows		
-settingsPanelsDependencyArrowsDescription		
-settingsPanelsDependencyArrowsLeft		
-settingsPanelsDependencyArrowsOff		
-settingsPanelsDependencyArrowsRight		
 settingsPanelsHeading		
 settingsPanelsHidden		
 settingsPanelsIntro		

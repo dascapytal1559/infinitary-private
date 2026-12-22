@@ -1,5 +1,8 @@
 {
   "nowPanelAllTags": "Все метки",
+  "nowPanelArrowsLeft": "Стрелки слева",
+  "nowPanelArrowsOff": "Без стрелок",
+  "nowPanelArrowsRight": "Стрелки справа",
   "nowPanelBoardAllProjects": "Все проекты",
   "nowPanelBoardAnotherTask": "другой задачи",
   "nowPanelBoardAskQueue": "Запускать автоматически? Задача {key} может начаться сразу и расходует лимит вашего тарифа.",
@@ -219,5 +222,6 @@
   "nowPanelTags": "Метки",
   "nowPanelTagsChooseProject": "Выберите проект, чтобы увидеть его метки",
   "nowPanelTagsNoProject": "Ни в одном проекте пока нет меток",
-  "nowPanelTagsNoneYet": "В проекте {project} пока нет меток"
+  "nowPanelTagsNoneYet": "В проекте {project} пока нет меток",
+  "nowPanelWaitReasons": "Показывать причины ожидания"
 }

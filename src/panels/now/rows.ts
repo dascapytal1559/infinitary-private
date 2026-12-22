@@ -24,6 +24,7 @@ import {
 import * as m from "./messages.generated";
 import type { NavGroup } from "./nav";
 import {
+  type Arrows,
   foundOnWords,
   ROW_CATCHING_UP,
   ROW_REACH_WORDS,
@@ -667,6 +668,16 @@ export const GROUPING_KEY = "grouping";
 
 export function groupingOf(value: unknown): Grouping {
   return value === "tag" || value === "priority" ? value : "status";
+}
+
+/** Where the blocked-by arrows go (`ARROWS_KEY`); missing means right. */
+export function arrowsOf(value: unknown): Arrows {
+  return value === "left" || value === "off" ? value : "right";
+}
+
+/** How many lines a queued row takes (`QUEUED_LINES_KEY`); missing means one. */
+export function queuedLinesOf(value: unknown): "one" | "two" {
+  return value === "two" ? "two" : "one";
 }
 
 /** The panel store's key for the tag groups a press opened; every one starts folded. */

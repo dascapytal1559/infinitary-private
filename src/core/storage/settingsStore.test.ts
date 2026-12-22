@@ -313,32 +313,30 @@ describe("SettingsStore preferences", () => {
     expect(new SettingsStore(db).getAppearance().crewSpotlight).toBeUndefined();
   });
 
-  // Settings → Panels, "Tasks": arrows start on the right and queued rows on one
-  // line, on an older install too; another choice is kept in its own row, which
-  // an older build's stricter look never meets; a later write of the look keeps it.
-  it("keeps the Tasks arrows and queued rows only for another choice, each in its own row", () => {
+  // Kun's design pass, row 48, which the captain chose, moves the Tasks arrows
+  // and queued rows into the Tasks panel's own store; an older fork view still
+  // sends `dependencyArrows` and `queuedRows` with every look
+  // (docs/saved-data-compatibility.md, "Tasks arrows and queued rows"). Its
+  // save passes, keeps neither, and the rows an older build wrote are not read back.
+  it("saves an older fork view's look with its Tasks choices and keeps neither", () => {
     const db = openInMemoryDatabase();
     const settings = new SettingsStore(db);
-    const readRow = (key: string) =>
+    const row = (key: string) =>
       db.prepare("SELECT value FROM settings WHERE key = ?").get(key) as
         | { value: string }
         | undefined;
-    expect(settings.getAppearance().dependencyArrows).toBeUndefined();
-    expect(settings.getAppearance().queuedRows).toBeUndefined();
-    for (const side of ["off", "left"] as const) {
-      settings.setAppearance({ theme: "dark", dependencyArrows: side, queuedRows: "two" });
-      expect(readRow("appearance")?.value).not.toMatch(/dependencyArrows|queuedRows/);
-      settings.setAppearance({ theme: "light", washStrength: 30 });
-      expect(new SettingsStore(db).getAppearance()).toMatchObject({
-        dependencyArrows: side,
-        queuedRows: "two",
-      });
-    }
-    settings.setAppearance({ theme: "light", dependencyArrows: "right", queuedRows: "one" });
-    expect(readRow("dependency-arrows")).toBeUndefined();
-    expect(readRow("queued-rows")).toBeUndefined();
-    expect(new SettingsStore(db).getAppearance().dependencyArrows).toBeUndefined();
-    expect(new SettingsStore(db).getAppearance().queuedRows).toBeUndefined();
+    const sent = { theme: "dark", dependencyArrows: "left", queuedRows: "two" } as const;
+    expect(appearanceSchema.safeParse(sent).success).toBe(true);
+    settings.setAppearance(sent);
+    expect(row("dependency-arrows")).toBeUndefined();
+    expect(row("queued-rows")).toBeUndefined();
+    expect(row("appearance")?.value).not.toMatch(/dependencyArrows|queuedRows/);
+    db.prepare("INSERT INTO settings (key, value) VALUES ('dependency-arrows', '\"off\"')").run();
+    db.prepare("INSERT INTO settings (key, value) VALUES ('queued-rows', '\"two\"')").run();
+    const read = new SettingsStore(db).getAppearance();
+    expect(read.theme).toBe("dark");
+    expect(read).not.toHaveProperty("dependencyArrows");
+    expect(read).not.toHaveProperty("queuedRows");
   });
 
   // The captain's ask, "Let me adjust the spacing between panels": a spacing

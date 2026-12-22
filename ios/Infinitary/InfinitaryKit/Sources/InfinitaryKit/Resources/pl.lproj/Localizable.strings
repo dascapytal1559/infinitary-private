@@ -3014,6 +3014,9 @@
 "noticeReadyToMerge" = "Gotowe do scalenia";
 "noticeReply" = "Odpowiedz";
 "nowPanelAllTags" = "Wszystkie etykiety";
+"nowPanelArrowsLeft" = "Strzałki po lewej";
+"nowPanelArrowsOff" = "Bez strzałek";
+"nowPanelArrowsRight" = "Strzałki po prawej";
 "nowPanelBoardAllProjects" = "Wszystkie projekty";
 "nowPanelBoardAnotherTask" = "inne zadanie";
 "nowPanelBoardAskQueue" = "Uruchamiać automatycznie? Zadanie %1$@ może zacząć od razu i zużywa limit twojego planu.";
@@ -3157,6 +3160,7 @@
 "nowPanelTagsChooseProject" = "Wybierz projekt, aby zobaczyć jego etykiety";
 "nowPanelTagsNoProject" = "Żaden projekt nie ma jeszcze etykiet";
 "nowPanelTagsNoneYet" = "Projekt %1$@ nie ma jeszcze etykiet";
+"nowPanelWaitReasons" = "Pokaż powody czekania";
 "panelAllow" = "Zezwól";
 "panelAsksMore" = "Nowsza wersja z %1$@ prosi o więcej odczytów lub działań. Ten panel pokazuje dodaną przez ciebie wersję, dopóki nie zezwolisz na nową.";
 "panelBackgroundExited" = "Proces w tle tego panelu zatrzymał się.";
@@ -3189,7 +3193,6 @@
 "panelChangeCustomConnectionFile" = "Plik połączeń";
 "panelChangeDecisionModel" = "Model decyzji";
 "panelChangeDecisionUseOff" = "Wyłączenie jednego zastosowania modelu decyzji";
-"panelChangeDependencyArrows" = "Dokąd prowadzą strzałki w Zadaniach";
 "panelChangeDeviceFixWork" = "Naprawa komputera, który wykonuje pracę";
 "panelChangeDeviceKeep" = "Zachowanie komputera na liście";
 "panelChangeDeviceRename" = "Zmiana nazwy urządzenia";
@@ -3226,7 +3229,6 @@
 "panelChangeProjectRunsOn" = "Który komputer wykonuje zadania projektu";
 "panelChangeProjectSettings" = "Ustawienia projektu";
 "panelChangeProjectsFolder" = "Folder projektów";
-"panelChangeQueuedRows" = "Ile linii zajmuje zadanie w kolejce";
 "panelChangeRefreshUsage" = "Odśwież użycie";
 "panelChangeReleasePage" = "Otwórz stronę wydania wersji";
 "panelChangeRunbook" = "Które procedury są włączone";
@@ -6301,11 +6303,6 @@
 "settingsPanelsAppOnlyHides" = "Własne panele aplikacji można tylko ukryć";
 "settingsPanelsBottom" = "Dół";
 "settingsPanelsCollapsed" = "Zwinięty";
-"settingsPanelsDependencyArrows" = "Strzałki zależności";
-"settingsPanelsDependencyArrowsDescription" = "Linie od czekającego zadania do zadania, które je blokuje, po prawej lub lewej stronie wierszy.";
-"settingsPanelsDependencyArrowsLeft" = "Lewa";
-"settingsPanelsDependencyArrowsOff" = "Wyłączone";
-"settingsPanelsDependencyArrowsRight" = "Prawa";
 "settingsPanelsHeading" = "Panele";
 "settingsPanelsHidden" = "Ukryty";
 "settingsPanelsIntro" = "Miejsce każdego panelu na twoich paskach bocznych, po kolei.";

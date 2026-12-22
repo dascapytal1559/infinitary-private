@@ -220,7 +220,6 @@ export const SETTINGS_PLACES: readonly SettingsPlace[] = [
     title: m.settingsAppearancePanelSpacing,
     words: m.settingsPlaceWordsPanelSpacing,
   },
-  { section: "panels", item: "dependency-arrows", title: m.settingsPanelsDependencyArrows },
   {
     section: "appearance",
     item: "crew-labels",

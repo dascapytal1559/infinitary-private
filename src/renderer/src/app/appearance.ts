@@ -19,9 +19,7 @@ import {
   DEFAULT_CREW_MOTION,
   DEFAULT_PANEL_SPACING,
   type DefaultCardSize,
-  type DependencyArrows,
   type ProjectLabels,
-  type QueuedRows,
   type Theme,
   type UiSize,
 } from "@shared/preferences";
@@ -84,8 +82,6 @@ export type AppearanceSlice = {
   washStrength: number;
   /** What each crewmate's label shows (docs/crew-orbits.md, "Crew labels"). */
   crewLabels: CrewLabels;
-  dependencyArrows: DependencyArrows;
-  queuedRows: QueuedRows;
   /** How the crew animation groups the crew (docs/crew-orbits.md, "Grouping the crew"). */
   crewGrouping: CrewGrouping;
   /** What names a project group on the home page (docs/crew-orbits.md, "Project suns"). */
@@ -145,8 +141,6 @@ export type AppearanceSlice = {
   setTheme: (theme: Theme) => void;
   setWashStrength: (strength: number) => void;
   setCrewLabels: (labels: CrewLabels) => void;
-  setDependencyArrows: (side: DependencyArrows) => void;
-  setQueuedRows: (lines: QueuedRows) => void;
   setCrewGrouping: (grouping: CrewGrouping) => void;
   setProjectLabels: (labels: ProjectLabels) => void;
   setCardView: (view: CardView) => void;
@@ -179,8 +173,6 @@ function lookOf(s: ShellState, appearance: Appearance): Partial<ShellState> {
     size: appearance.size ?? 100,
     washStrength: appearance.washStrength ?? DEFAULT_APPEARANCE.washStrength ?? 0,
     crewLabels: crewLabelsOf(appearance),
-    dependencyArrows: appearance.dependencyArrows ?? "right",
-    queuedRows: appearance.queuedRows ?? "one",
     crewGrouping: appearance.crewGrouping ?? "computer",
     projectLabels: appearance.projectLabels ?? "icons",
     crewMotion: crewMotionOf(appearance.crewMotion),
@@ -297,8 +289,6 @@ export function appearanceSlice(set: ShellSet, get: ShellGet): AppearanceSlice {
         washStrength: s.washStrength,
         showCrewModelNames: s.crewLabels !== "off",
         crewLabels: s.crewLabels,
-        dependencyArrows: s.dependencyArrows,
-        queuedRows: s.queuedRows,
         crewGrouping: s.crewGrouping,
         projectLabels: s.projectLabels,
         crewMotion: s.crewMotion,
@@ -356,8 +346,6 @@ export function appearanceSlice(set: ShellSet, get: ShellGet): AppearanceSlice {
     size: 100,
     washStrength: DEFAULT_APPEARANCE.washStrength ?? 0,
     crewLabels: DEFAULT_CREW_LABELS,
-    dependencyArrows: "right",
-    queuedRows: "one",
     crewGrouping: "computer",
     projectLabels: "icons",
     crewMotion: DEFAULT_CREW_MOTION,
@@ -449,14 +437,6 @@ export function appearanceSlice(set: ShellSet, get: ShellGet): AppearanceSlice {
     setCrewLabels: (crewLabels) => {
       set({ crewLabels });
       saveAppearance("crewLabels", { crewLabels, showCrewModelNames: crewLabels !== "off" });
-    },
-    setDependencyArrows: (dependencyArrows) => {
-      set({ dependencyArrows });
-      saveAppearance("dependencyArrows", { dependencyArrows });
-    },
-    setQueuedRows: (queuedRows) => {
-      set({ queuedRows });
-      saveAppearance("queuedRows", { queuedRows });
     },
     setCrewGrouping: (crewGrouping) => {
       set({ crewGrouping });

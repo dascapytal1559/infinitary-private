@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "fork-tasks-choices-in-group-tasks",
+      "kind": "improvement",
+      "title": "Tasks arrows and queued rows",
+      "body": "The Tasks panel's Group tasks menu now chooses where the blocked-by arrows go, right, left or none, and has a Show wait reasons switch that gives queued tasks their second line, in place of the Dependency arrows line in Settings → Panels; a choice made there before shows arrows on the right again.",
+      "area": "fork",
+      "noPicture": "A fork build's note shows no pictures.",
+      "noDocsSite": "This fork publishes no help site.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

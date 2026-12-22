@@ -3014,6 +3014,9 @@
 "noticeReadyToMerge" = "Prêt à fusionner";
 "noticeReply" = "Réponse";
 "nowPanelAllTags" = "Toutes les étiquettes";
+"nowPanelArrowsLeft" = "Flèches à gauche";
+"nowPanelArrowsOff" = "Sans flèches";
+"nowPanelArrowsRight" = "Flèches à droite";
 "nowPanelBoardAllProjects" = "Tous les projets";
 "nowPanelBoardAnotherTask" = "une autre tâche";
 "nowPanelBoardAskQueue" = "Démarrer automatiquement ? %1$@ peut commencer immédiatement et consomme l’allocation de votre forfait.";
@@ -3157,6 +3160,7 @@
 "nowPanelTagsChooseProject" = "Choisissez un projet pour voir ses étiquettes";
 "nowPanelTagsNoProject" = "Aucun projet n’a encore d’étiquettes";
 "nowPanelTagsNoneYet" = "%1$@ n’a pas encore d’étiquettes";
+"nowPanelWaitReasons" = "Afficher les raisons d’attente";
 "panelAllow" = "Autoriser";
 "panelAsksMore" = "Une version plus récente de %1$@ demande à lire ou à faire davantage. Ce panneau affiche la version que vous avez ajoutée jusqu’à ce que vous autorisiez la nouvelle.";
 "panelBackgroundExited" = "Le travail en arrière-plan de ce panneau s’est arrêté.";
@@ -3189,7 +3193,6 @@
 "panelChangeCustomConnectionFile" = "Le fichier de connexions";
 "panelChangeDecisionModel" = "Le modèle de décision";
 "panelChangeDecisionUseOff" = "Désactiver un usage du modèle de décision";
-"panelChangeDependencyArrows" = "Emplacement des flèches de Tâches";
 "panelChangeDeviceFixWork" = "Réparer un ordinateur qui exécute du travail";
 "panelChangeDeviceKeep" = "Garder un ordinateur dans la liste";
 "panelChangeDeviceRename" = "Renommer un appareil";
@@ -3226,7 +3229,6 @@
 "panelChangeProjectRunsOn" = "L’ordinateur qui exécute les tâches d’un projet";
 "panelChangeProjectSettings" = "Les réglages d’un projet";
 "panelChangeProjectsFolder" = "Le dossier des projets";
-"panelChangeQueuedRows" = "Nombre de lignes d’une tâche en attente";
 "panelChangeRefreshUsage" = "Actualiser l’utilisation";
 "panelChangeReleasePage" = "Ouvrir la page d’une version";
 "panelChangeRunbook" = "Les procédures activées";
@@ -6301,11 +6303,6 @@
 "settingsPanelsAppOnlyHides" = "Les panneaux de l’app ne peuvent qu’être masqués";
 "settingsPanelsBottom" = "Bas";
 "settingsPanelsCollapsed" = "Replié";
-"settingsPanelsDependencyArrows" = "Flèches de dépendance";
-"settingsPanelsDependencyArrowsDescription" = "Des traits relient une tâche en attente à la tâche qui la bloque, à droite ou à gauche des lignes.";
-"settingsPanelsDependencyArrowsLeft" = "Gauche";
-"settingsPanelsDependencyArrowsOff" = "Désactivé";
-"settingsPanelsDependencyArrowsRight" = "Droite";
 "settingsPanelsHeading" = "Panneaux";
 "settingsPanelsHidden" = "Masqué";
 "settingsPanelsIntro" = "L’emplacement de chaque panneau dans vos colonnes, dans l’ordre.";

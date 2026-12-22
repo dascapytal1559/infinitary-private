@@ -1,5 +1,8 @@
 {
   "nowPanelAllTags": "所有標籤",
+  "nowPanelArrowsLeft": "箭頭在左側",
+  "nowPanelArrowsOff": "不顯示箭頭",
+  "nowPanelArrowsRight": "箭頭在右側",
   "nowPanelBoardAllProjects": "所有專案",
   "nowPanelBoardAnotherTask": "另一項任務",
   "nowPanelBoardAskQueue": "要自動開始嗎？{key} 可能會立即開始，並使用你的方案額度。",
@@ -186,5 +189,6 @@
   "nowPanelTags": "標籤",
   "nowPanelTagsChooseProject": "選擇一個專案以查看它的標籤",
   "nowPanelTagsNoProject": "還沒有專案有標籤",
-  "nowPanelTagsNoneYet": "{project} 還沒有標籤"
+  "nowPanelTagsNoneYet": "{project} 還沒有標籤",
+  "nowPanelWaitReasons": "顯示等待原因"
 }

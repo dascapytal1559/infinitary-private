@@ -598,10 +598,9 @@ The look still accepts `leftSide` and `rightSide`, since an older fork view send
 
 ## Tasks arrows and queued rows
 
-The Tasks panel's blocked-by lines and queued rows (design skill `NowPanel`, "Blocked by") are the `dependency-arrows` and `queued-rows` settings rows, written only for a choice other than right and one line, so a profile with nothing chosen needs no migration and an older build ignores the rows and draws Tasks as it always did.
-The appearance it hands a view carries `dependencyArrows` and `queuedRows` only for a view whose hello lists the `tasks-rows` change (`unreadLook`), since an older view's strict look refuses a field it does not know.
-
-A computer that controls another keeps the choices in its own `appearance.json`, as it keeps side-by-side views.
+The Tasks panel's blocked-by lines and queued rows (design skill `NowPanel`, "Group tasks") are the `dependencyArrows` and `queuedRows` keys of the panel store's `now` slice, beside `grouping`, written at the first pick in the Group tasks menu; missing means right and one line.
+An older fork build kept them as the `dependency-arrows` and `queued-rows` settings rows: this build reads neither row, so a choice made there shows right and one line again, and it writes neither, so a row an older build wrote stays and is ignored.
+The look still accepts `dependencyArrows` and `queuedRows`, since an older fork view sends both with every look and a strict look would refuse that view's saves; nothing keeps them, and no look this build hands a view carries them.
 
 ## Stars on the fork's features
 

@@ -17,10 +17,6 @@ Its trailing control is a `Switch` named for it ("Show Tasks"), off while it is 
 A hidden row's title drops to `--fg-3`, so the list reads as the rail does.
 The row's height is 40 px, `--space-2` by `--space-3` of padding.
 
-**The Tasks row's choice.**
-The Tasks row carries one more line inside its list box, right under the row and with no hairline between: "Dependency arrows" at `--text-sm` / `--fg-2` with the Fork badge, its line on rest, and a select at the line's end (Off, Left, Right), indented to line up with the title; what it draws is `components/now/NowPanel.prompt.md`.
-The line is no row: it does not drag, and its select is a Tab stop of its own that keeps its keys.
-
 **Moving a row.**
 Rows drag by the whole row as the rail's headers do (`components/panel/Panel.prompt.md`, "Moving a panel"), between rows, to the end of a group, or into an empty group of either rail; the landing line is the same 2 px `--accent`.
 From the keyboard the rows are one roving Tab stop: ↑ and ↓ move focus between rows, crossing groups and rails in reading order, and Home and End go to the first and last; ⌥↑ and ⌥↓ move the focused panel one place, crossing between its rail's top and bottom; ⌥← and ⌥→ move it to the other rail's same group, at the end nearest the middle; Space shows or hides it, Enter opens or collapses it, and P opens or closes its projects picker.

@@ -1,5 +1,8 @@
 {
   "nowPanelAllTags": "Toutes les étiquettes",
+  "nowPanelArrowsLeft": "Flèches à gauche",
+  "nowPanelArrowsOff": "Sans flèches",
+  "nowPanelArrowsRight": "Flèches à droite",
   "nowPanelBoardAllProjects": "Tous les projets",
   "nowPanelBoardAnotherTask": "une autre tâche",
   "nowPanelBoardAskQueue": "Démarrer automatiquement ? {key} peut commencer immédiatement et consomme l’allocation de votre forfait.",
@@ -208,5 +211,6 @@
   "nowPanelTags": "Étiquettes",
   "nowPanelTagsChooseProject": "Choisissez un projet pour voir ses étiquettes",
   "nowPanelTagsNoProject": "Aucun projet n’a encore d’étiquettes",
-  "nowPanelTagsNoneYet": "{project} n’a pas encore d’étiquettes"
+  "nowPanelTagsNoneYet": "{project} n’a pas encore d’étiquettes",
+  "nowPanelWaitReasons": "Afficher les raisons d’attente"
 }

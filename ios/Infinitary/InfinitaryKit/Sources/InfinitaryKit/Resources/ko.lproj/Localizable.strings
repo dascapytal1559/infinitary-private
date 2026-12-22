@@ -3014,6 +3014,9 @@
 "noticeReadyToMerge" = "병합 준비 완료";
 "noticeReply" = "답장";
 "nowPanelAllTags" = "모든 태그";
+"nowPanelArrowsLeft" = "화살표를 왼쪽에";
+"nowPanelArrowsOff" = "화살표 없음";
+"nowPanelArrowsRight" = "화살표를 오른쪽에";
 "nowPanelBoardAllProjects" = "모든 프로젝트";
 "nowPanelBoardAnotherTask" = "다른 작업";
 "nowPanelBoardAskQueue" = "자동으로 시작할까요? %1$@은(는) 바로 시작될 수 있고 사용 한도를 써요.";
@@ -3157,6 +3160,7 @@
 "nowPanelTagsChooseProject" = "프로젝트를 선택하면 태그가 표시됩니다";
 "nowPanelTagsNoProject" = "태그가 있는 프로젝트가 아직 없습니다";
 "nowPanelTagsNoneYet" = "%1$@에는 아직 태그가 없습니다";
+"nowPanelWaitReasons" = "대기 이유 표시";
 "panelAllow" = "허용";
 "panelAsksMore" = "%1$@의 새 버전이 더 많이 읽거나 하려고 해요. 새 버전을 허용할 때까지 이 패널은 추가한 버전을 계속 보여 줘요.";
 "panelBackgroundExited" = "이 패널의 백그라운드 작업이 멈췄어요.";
@@ -3189,7 +3193,6 @@
 "panelChangeCustomConnectionFile" = "연결 파일";
 "panelChangeDecisionModel" = "판단 모델";
 "panelChangeDecisionUseOff" = "판단 모델의 용도 하나 끄기";
-"panelChangeDependencyArrows" = "작업 화살표 위치";
 "panelChangeDeviceFixWork" = "작업 실행 컴퓨터 고치기";
 "panelChangeDeviceKeep" = "목록에 컴퓨터 유지";
 "panelChangeDeviceRename" = "기기 이름 바꾸기";
@@ -3226,7 +3229,6 @@
 "panelChangeProjectRunsOn" = "프로젝트 작업을 실행하는 컴퓨터";
 "panelChangeProjectSettings" = "프로젝트 설정";
 "panelChangeProjectsFolder" = "프로젝트 폴더";
-"panelChangeQueuedRows" = "대기열 작업의 줄 수";
 "panelChangeRefreshUsage" = "사용량 새로 고침";
 "panelChangeReleasePage" = "버전의 릴리스 페이지 열기";
 "panelChangeRunbook" = "켜진 런북";
@@ -6301,11 +6303,6 @@
 "settingsPanelsAppOnlyHides" = "앱 자체 패널은 숨기기만 할 수 있습니다";
 "settingsPanelsBottom" = "아래";
 "settingsPanelsCollapsed" = "접힘";
-"settingsPanelsDependencyArrows" = "의존성 화살표";
-"settingsPanelsDependencyArrowsDescription" = "기다리는 작업에서 막고 있는 작업으로 이어지는 선을 행의 오른쪽이나 왼쪽에 표시합니다.";
-"settingsPanelsDependencyArrowsLeft" = "왼쪽";
-"settingsPanelsDependencyArrowsOff" = "꺼짐";
-"settingsPanelsDependencyArrowsRight" = "오른쪽";
 "settingsPanelsHeading" = "패널";
 "settingsPanelsHidden" = "숨겨짐";
 "settingsPanelsIntro" = "각 패널이 레일의 어디에 어떤 순서로 놓이는지예요.";

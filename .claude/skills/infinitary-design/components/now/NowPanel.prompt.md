@@ -27,7 +27,7 @@ The key's prefix says the project, and the row's summary names both.
 Only while the task's computer cannot take work does the row end with why, in dim mono: `out of reach` or `takes no new work` in `--warn`, `connecting` in `--fg-3` with no warn mark while its connection is being made, `updating` in `--fg-3` with no warn mark while Infinitary there is updated, and `catching up` in `--fg-3` with no warn mark while it is connected and the app is still catching up with the task, its time left to the status reason the row's summary shows (`../devices/RunsOn.prompt.md`).
 Those words name no computer; their track is `auto`, as wide as they are, so a long title gives way and never cuts them, at every panel width.
 Count from the full board, not the visible-task filter.
-Queued rows take one line, as every row does, unless the look's `queuedRows` is `two`, which only the first mate sets, when asked.
+Queued rows take one line, as every row does, unless Group tasks' "Show wait reasons" is on.
 Then only an unstarted row in the Queued section adds one quiet mono line below its title: what it waits for and since when, supplied by the home and shared with the first mate.
 On one line the summary on rest still names the blockers, and the row's accessible label keeps "Blocked by" and their keys.
 Backlog keeps its compact row without that extra line, since it normally waits for an explicit go; the task's record and first-mate reads retain the wait fact.
@@ -119,10 +119,11 @@ Its accessible name is "Tags", and each chip is a toggle reporting pressed.
 
 **Group tasks.**
 Group tasks, the header's list icon between Search tasks and Open task board, opens a row menu (`../core/RowMenu.prompt.md`) under the header at the panel's right end, drawn over the list, with three one-of choices: By status, first and the default, By tag, and By priority; a check marks the current one.
-Its accessible name is "Group tasks", and pressing the button again, Esc or a press outside closes it; ↑ and ↓ move, Enter picks, and a pick closes it.
+After a separator come where the blocked-by arrows go ("Blocked by" below), three one-of choices: Arrows on the right, the default, Arrows on the left and No arrows; after another, one on/off setting, Show wait reasons, off by default.
+Its accessible name is "Group tasks", and pressing the button again, Esc or a press outside closes it; ↑ and ↓ move, Enter picks, and a pick of a choice closes it, while the setting flips with the menu left open.
 It opens with focus on the current choice and gives focus back to the list's stop on Esc or a pick from the keyboard.
 While it shows, the list keeps room under it, so a short Tasks never cuts it; the panel's frame never clips it.
-The choice is kept across restarts in the panel's own store.
+Each choice is kept across restarts in the panel's own store.
 Where no tags apply (the tag row would not show), By tag stays listed, dim, with a line saying why, such as `SCR has no tags yet`, and Tasks lists by status; the choice stays as picked and comes back when tags apply.
 
 **By tag.**
@@ -299,9 +300,9 @@ One task is lit at a time, the last rest winning.
 ## Blocked by (FI3-1680)
 
 Recorded blockers also draw as quiet lines in a 36px gutter after the rows, in addition to the rows' own padding.
-Settings → Panels, on the Tasks row, sets Dependency arrows to Right (the default), Left or Off.
+Group tasks puts the arrows on the right (the default), on the left or nowhere.
 Left puts the gutter before the rows with the paths mirrored, and Off draws no line and keeps no gutter.
-Right and Left are the sides in a left-to-right language; a right-to-left one mirrors both.
+Right and Left are the sides in a left-to-right language; a right-to-left one mirrors both, so its menu words name the rows' end and start.
 The gutter sits inside the panel's own inset and appears only while a line is drawn.
 Each line runs from the waiting row to its blocker, and the arrowhead sits at the blocker: that task finishes first.
 Lines use `--fg-3` at low opacity.

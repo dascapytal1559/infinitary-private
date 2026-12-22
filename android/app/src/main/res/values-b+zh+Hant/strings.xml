@@ -3365,6 +3365,9 @@
     <string name="noticeReadyToMerge">可以合併</string>
     <string name="noticeReply">回覆</string>
     <string name="nowPanelAllTags">所有標籤</string>
+    <string name="nowPanelArrowsLeft">箭頭在左側</string>
+    <string name="nowPanelArrowsOff">不顯示箭頭</string>
+    <string name="nowPanelArrowsRight">箭頭在右側</string>
     <string name="nowPanelBoardAllProjects">所有專案</string>
     <string name="nowPanelBoardAnotherTask">另一項任務</string>
     <string name="nowPanelBoardAskQueue">要自動開始嗎？%1$s 可能會立即開始，並使用你的方案額度。</string>
@@ -3541,6 +3544,7 @@
     <string name="nowPanelTagsChooseProject">選擇一個專案以查看它的標籤</string>
     <string name="nowPanelTagsNoProject">還沒有專案有標籤</string>
     <string name="nowPanelTagsNoneYet">%1$s 還沒有標籤</string>
+    <string name="nowPanelWaitReasons">顯示等待原因</string>
     <string name="panelAllow">允許</string>
     <string name="panelAsksMore">來自 %1$s 的新版本要求讀取或執行更多內容。在你允許新版本之前，這個面板會繼續顯示你加入的版本。</string>
     <string name="panelBackgroundExited">這個面板的背景工作已停止。</string>
@@ -3573,7 +3577,6 @@
     <string name="panelChangeCustomConnectionFile">連線檔案</string>
     <string name="panelChangeDecisionModel">決策模型</string>
     <string name="panelChangeDecisionUseOff">關閉決策模型的一項用途</string>
-    <string name="panelChangeDependencyArrows">任務箭頭的位置</string>
     <string name="panelChangeDeviceFixWork">修復執行工作的電腦</string>
     <string name="panelChangeDeviceKeep">將電腦保留在列表中</string>
     <string name="panelChangeDeviceRename">重新命名裝置</string>
@@ -3610,7 +3613,6 @@
     <string name="panelChangeProjectRunsOn">執行專案任務的電腦</string>
     <string name="panelChangeProjectSettings">專案的設定</string>
     <string name="panelChangeProjectsFolder">專案資料夾</string>
-    <string name="panelChangeQueuedRows">排入佇列的任務占幾行</string>
     <string name="panelChangeRefreshUsage">重新整理用量</string>
     <string name="panelChangeReleasePage">開啟版本的發行頁面</string>
     <string name="panelChangeRunbook">啟用的作業手冊</string>
@@ -7057,11 +7059,6 @@
     <string name="settingsPanelsAppOnlyHides">應用程式內建的面板只能隱藏</string>
     <string name="settingsPanelsBottom">下方</string>
     <string name="settingsPanelsCollapsed">已收合</string>
-    <string name="settingsPanelsDependencyArrows">相依箭頭</string>
-    <string name="settingsPanelsDependencyArrowsDescription">從等待中的任務連到擋住它的任務的線，顯示在列的右側或左側。</string>
-    <string name="settingsPanelsDependencyArrowsLeft">左側</string>
-    <string name="settingsPanelsDependencyArrowsOff">關</string>
-    <string name="settingsPanelsDependencyArrowsRight">右側</string>
     <string name="settingsPanelsHeading">面板</string>
     <string name="settingsPanelsHidden">已隱藏</string>
     <string name="settingsPanelsIntro">每個面板在側欄上的位置，依順序排列。</string>

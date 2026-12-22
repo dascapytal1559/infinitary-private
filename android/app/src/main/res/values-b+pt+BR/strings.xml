@@ -3597,6 +3597,9 @@
     <string name="noticeReadyToMerge">Pronto para mesclar</string>
     <string name="noticeReply">Resposta</string>
     <string name="nowPanelAllTags">Todas as etiquetas</string>
+    <string name="nowPanelArrowsLeft">Setas à esquerda</string>
+    <string name="nowPanelArrowsOff">Sem setas</string>
+    <string name="nowPanelArrowsRight">Setas à direita</string>
     <string name="nowPanelBoardAllProjects">Todos os projetos</string>
     <string name="nowPanelBoardAnotherTask">outra tarefa</string>
     <string name="nowPanelBoardAskQueue">Iniciar automaticamente? %1$s pode começar na hora e gasta a franquia do seu plano.</string>
@@ -3795,6 +3798,7 @@
     <string name="nowPanelTagsChooseProject">Escolha um projeto para ver as etiquetas dele</string>
     <string name="nowPanelTagsNoProject">Nenhum projeto tem etiquetas ainda</string>
     <string name="nowPanelTagsNoneYet">%1$s ainda não tem etiquetas</string>
+    <string name="nowPanelWaitReasons">Mostrar motivos da espera</string>
     <string name="panelAllow">Permitir</string>
     <string name="panelAsksMore">Uma versão mais nova de %1$s pede para ler ou fazer mais. Este painel continua mostrando a versão que você adicionou até você permitir a nova.</string>
     <string name="panelBackgroundExited">O trabalho em segundo plano deste painel parou.</string>
@@ -3827,7 +3831,6 @@
     <string name="panelChangeCustomConnectionFile">O arquivo de conexões</string>
     <string name="panelChangeDecisionModel">O modelo de decisões</string>
     <string name="panelChangeDecisionUseOff">Desativar um uso do modelo de decisões</string>
-    <string name="panelChangeDependencyArrows">Onde ficam as setas de Tarefas</string>
     <string name="panelChangeDeviceFixWork">Corrigir um computador que executa trabalho</string>
     <string name="panelChangeDeviceKeep">Manter um computador na lista</string>
     <string name="panelChangeDeviceRename">Renomear um dispositivo</string>
@@ -3864,7 +3867,6 @@
     <string name="panelChangeProjectRunsOn">Qual computador executa as tarefas de um projeto</string>
     <string name="panelChangeProjectSettings">As configurações de um projeto</string>
     <string name="panelChangeProjectsFolder">A pasta de projetos</string>
-    <string name="panelChangeQueuedRows">Quantas linhas ocupa uma tarefa na fila</string>
     <string name="panelChangeRefreshUsage">Atualizar o uso</string>
     <string name="panelChangeReleasePage">Abrir a página de uma versão</string>
     <string name="panelChangeRunbook">Quais manuais estão ativos</string>
@@ -7559,11 +7561,6 @@
     <string name="settingsPanelsAppOnlyHides">Os painéis do próprio app só podem ser ocultados</string>
     <string name="settingsPanelsBottom">Embaixo</string>
     <string name="settingsPanelsCollapsed">Recolhido</string>
-    <string name="settingsPanelsDependencyArrows">Setas de dependência</string>
-    <string name="settingsPanelsDependencyArrowsDescription">Linhas de uma tarefa em espera até a tarefa que a bloqueia, à direita ou à esquerda das linhas.</string>
-    <string name="settingsPanelsDependencyArrowsLeft">Esquerda</string>
-    <string name="settingsPanelsDependencyArrowsOff">Desativado</string>
-    <string name="settingsPanelsDependencyArrowsRight">Direita</string>
     <string name="settingsPanelsHeading">Painéis</string>
     <string name="settingsPanelsHidden">Oculto</string>
     <string name="settingsPanelsIntro">Onde cada painel fica nas suas barras laterais, em ordem.</string>

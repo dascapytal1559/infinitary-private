@@ -3014,6 +3014,9 @@
 "noticeReadyToMerge" = "Listo para fusionar";
 "noticeReply" = "Respuesta";
 "nowPanelAllTags" = "Todas las etiquetas";
+"nowPanelArrowsLeft" = "Flechas a la izquierda";
+"nowPanelArrowsOff" = "Sin flechas";
+"nowPanelArrowsRight" = "Flechas a la derecha";
 "nowPanelBoardAllProjects" = "Todos los proyectos";
 "nowPanelBoardAnotherTask" = "otra tarea";
 "nowPanelBoardAskQueue" = "¿Iniciar automáticamente? %1$@ puede empezar al instante y gasta la asignación de tu plan.";
@@ -3157,6 +3160,7 @@
 "nowPanelTagsChooseProject" = "Elige un proyecto para ver sus etiquetas";
 "nowPanelTagsNoProject" = "Ningún proyecto tiene etiquetas aún";
 "nowPanelTagsNoneYet" = "%1$@ aún no tiene etiquetas";
+"nowPanelWaitReasons" = "Mostrar motivos de espera";
 "panelAllow" = "Permitir";
 "panelAsksMore" = "Una versión más reciente de %1$@ pide leer o hacer más. Este panel sigue mostrando la versión que agregaste hasta que permitas la nueva.";
 "panelBackgroundExited" = "El trabajo en segundo plano de este panel se detuvo.";
@@ -3189,7 +3193,6 @@
 "panelChangeCustomConnectionFile" = "El archivo de conexiones";
 "panelChangeDecisionModel" = "El modelo de decisiones";
 "panelChangeDecisionUseOff" = "Desactivar un uso del modelo de decisiones";
-"panelChangeDependencyArrows" = "Dónde van las flechas de Tareas";
 "panelChangeDeviceFixWork" = "Arreglar una computadora que ejecuta trabajo";
 "panelChangeDeviceKeep" = "Mantener una computadora en la lista";
 "panelChangeDeviceRename" = "Cambiar el nombre de un dispositivo";
@@ -3226,7 +3229,6 @@
 "panelChangeProjectRunsOn" = "Qué computadora ejecuta las tareas de un proyecto";
 "panelChangeProjectSettings" = "Los ajustes de un proyecto";
 "panelChangeProjectsFolder" = "La carpeta de proyectos";
-"panelChangeQueuedRows" = "Cuántas líneas ocupa una tarea en cola";
 "panelChangeRefreshUsage" = "Actualizar el uso";
 "panelChangeReleasePage" = "Abrir la página de una versión";
 "panelChangeRunbook" = "Qué manuales están activados";
@@ -6301,11 +6303,6 @@
 "settingsPanelsAppOnlyHides" = "Los paneles propios de la app solo se pueden ocultar";
 "settingsPanelsBottom" = "Abajo";
 "settingsPanelsCollapsed" = "Contraído";
-"settingsPanelsDependencyArrows" = "Flechas de dependencia";
-"settingsPanelsDependencyArrowsDescription" = "Líneas de una tarea en espera a la tarea que la bloquea, a la derecha o a la izquierda de las filas.";
-"settingsPanelsDependencyArrowsLeft" = "Izquierda";
-"settingsPanelsDependencyArrowsOff" = "Desactivado";
-"settingsPanelsDependencyArrowsRight" = "Derecha";
 "settingsPanelsHeading" = "Paneles";
 "settingsPanelsHidden" = "Oculto";
 "settingsPanelsIntro" = "Dónde está cada panel en tus barras, en orden.";

@@ -9,7 +9,6 @@ import { Badge } from "../design";
  * fix that leaves its look and choices as upstream has them.
  */
 export const FORK_SETTINGS: Readonly<Record<string, "row" | "heading">> = {
-  "dependency-arrows": "row",
   // Upstream's rows, changed here: a three-way choice for a switch, a follow-the-computer pick, a fork update part.
   notifications: "row",
   theme: "row",

@@ -50,8 +50,6 @@ export const CARD_VIEW = contractChange("card-view");
 export const PANEL_SPACING = contractChange("panel-spacing");
 /** Side-by-side views on wide windows in the look (`side-by-side-views.md`). */
 export const SIDE_BY_SIDE_VIEWS = contractChange("side-by-side-views");
-/** The Tasks arrows and queued rows choices in the look (`tasks-rows.md`). */
-export const TASKS_ROWS = contractChange("tasks-rows");
 /** The crew's orbit size, speed and tilt in the look (`crew-motion.md`). */
 export const CREW_MOTION = contractChange("crew-motion");
 /** The crew motion's speed and ring size for each orbit, in place of one speed and a tilt (`crew-motion-orbits.md`). */

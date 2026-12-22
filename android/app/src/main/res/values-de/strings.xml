@@ -3481,6 +3481,9 @@
     <string name="noticeReadyToMerge">Bereit zum Zusammenführen</string>
     <string name="noticeReply">Antwort</string>
     <string name="nowPanelAllTags">Alle Tags</string>
+    <string name="nowPanelArrowsLeft">Pfeile links</string>
+    <string name="nowPanelArrowsOff">Keine Pfeile</string>
+    <string name="nowPanelArrowsRight">Pfeile rechts</string>
     <string name="nowPanelBoardAllProjects">Alle Projekte</string>
     <string name="nowPanelBoardAnotherTask">eine andere Aufgabe</string>
     <string name="nowPanelBoardAskQueue">Automatisch starten? %1$s kann sofort beginnen und verbraucht das Kontingent deines Tarifs.</string>
@@ -3668,6 +3671,7 @@
     <string name="nowPanelTagsChooseProject">Wähl ein Projekt, um seine Tags zu sehen</string>
     <string name="nowPanelTagsNoProject">Noch kein Projekt hat Tags</string>
     <string name="nowPanelTagsNoneYet">%1$s hat noch keine Tags</string>
+    <string name="nowPanelWaitReasons">Wartegründe zeigen</string>
     <string name="panelAllow">Erlauben</string>
     <string name="panelAsksMore">Eine neuere Version aus %1$s möchte mehr lesen oder tun. Dieses Panel zeigt die Version, die du hinzugefügt hast, bis du die neue erlaubst.</string>
     <string name="panelBackgroundExited">Die Hintergrundarbeit dieses Panels wurde beendet.</string>
@@ -3700,7 +3704,6 @@
     <string name="panelChangeCustomConnectionFile">Verbindungsdatei</string>
     <string name="panelChangeDecisionModel">Entscheidungsmodell</string>
     <string name="panelChangeDecisionUseOff">Eine Verwendung des Entscheidungsmodells ausschalten</string>
-    <string name="panelChangeDependencyArrows">Wo die Pfeile der Aufgaben stehen</string>
     <string name="panelChangeDeviceFixWork">Arbeitscomputer reparieren</string>
     <string name="panelChangeDeviceKeep">Computer auf der Liste behalten</string>
     <string name="panelChangeDeviceRename">Ein Gerät umbenennen</string>
@@ -3737,7 +3740,6 @@
     <string name="panelChangeProjectRunsOn">Welcher Computer die Aufgaben eines Projekts ausführt</string>
     <string name="panelChangeProjectSettings">Einstellungen eines Projekts</string>
     <string name="panelChangeProjectsFolder">Projektordner</string>
-    <string name="panelChangeQueuedRows">Wie viele Zeilen eine eingereihte Aufgabe belegt</string>
     <string name="panelChangeRefreshUsage">Nutzung aktualisieren</string>
     <string name="panelChangeReleasePage">Release-Seite einer Version öffnen</string>
     <string name="panelChangeRunbook">Welche Leitfäden aktiv sind</string>
@@ -7308,11 +7310,6 @@
     <string name="settingsPanelsAppOnlyHides">Die eigenen Panels der App lassen sich nur ausblenden</string>
     <string name="settingsPanelsBottom">Unten</string>
     <string name="settingsPanelsCollapsed">Eingeklappt</string>
-    <string name="settingsPanelsDependencyArrows">Abhängigkeitspfeile</string>
-    <string name="settingsPanelsDependencyArrowsDescription">Linien von einer wartenden Aufgabe zu der Aufgabe, die sie blockiert, rechts oder links der Zeilen.</string>
-    <string name="settingsPanelsDependencyArrowsLeft">Links</string>
-    <string name="settingsPanelsDependencyArrowsOff">Aus</string>
-    <string name="settingsPanelsDependencyArrowsRight">Rechts</string>
     <string name="settingsPanelsHeading">Panels</string>
     <string name="settingsPanelsHidden">Ausgeblendet</string>
     <string name="settingsPanelsIntro">Wo jedes Panel auf deinen Leisten sitzt, der Reihe nach.</string>

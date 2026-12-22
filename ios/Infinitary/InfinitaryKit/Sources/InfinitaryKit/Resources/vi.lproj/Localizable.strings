@@ -3014,6 +3014,9 @@
 "noticeReadyToMerge" = "Sẵn sàng gộp";
 "noticeReply" = "Trả lời";
 "nowPanelAllTags" = "Tất cả nhãn";
+"nowPanelArrowsLeft" = "Mũi tên bên trái";
+"nowPanelArrowsOff" = "Không có mũi tên";
+"nowPanelArrowsRight" = "Mũi tên bên phải";
 "nowPanelBoardAllProjects" = "Tất cả dự án";
 "nowPanelBoardAnotherTask" = "tác vụ khác";
 "nowPanelBoardAskQueue" = "Khởi chạy tự động? %1$@ có thể bắt đầu ngay và sẽ dùng hạn mức gói của bạn.";
@@ -3157,6 +3160,7 @@
 "nowPanelTagsChooseProject" = "Chọn một dự án để xem nhãn";
 "nowPanelTagsNoProject" = "Chưa có dự án nào có nhãn";
 "nowPanelTagsNoneYet" = "%1$@ chưa có nhãn nào";
+"nowPanelWaitReasons" = "Hiện lý do chờ";
 "panelAllow" = "Cho phép";
 "panelAsksMore" = "Một phiên bản mới hơn từ %1$@ xin đọc hoặc làm nhiều hơn. Bảng này vẫn hiển thị phiên bản bạn đã thêm cho đến khi bạn cho phép phiên bản mới.";
 "panelBackgroundExited" = "Công việc chạy nền của bảng này đã dừng.";
@@ -3189,7 +3193,6 @@
 "panelChangeCustomConnectionFile" = "Tệp kết nối";
 "panelChangeDecisionModel" = "Mô hình quyết định";
 "panelChangeDecisionUseOff" = "Tắt một công dụng của mô hình quyết định";
-"panelChangeDependencyArrows" = "Vị trí mũi tên của Tác vụ";
 "panelChangeDeviceFixWork" = "Sửa máy tính đang chạy công việc";
 "panelChangeDeviceKeep" = "Giữ máy tính trong danh sách";
 "panelChangeDeviceRename" = "Đổi tên thiết bị";
@@ -3226,7 +3229,6 @@
 "panelChangeProjectRunsOn" = "Máy tính chạy các tác vụ của một dự án";
 "panelChangeProjectSettings" = "Cài đặt của một dự án";
 "panelChangeProjectsFolder" = "Thư mục dự án";
-"panelChangeQueuedRows" = "Số dòng của một tác vụ đang xếp hàng";
 "panelChangeRefreshUsage" = "Làm mới mức sử dụng";
 "panelChangeReleasePage" = "Mở trang phát hành của một phiên bản";
 "panelChangeRunbook" = "Những quy trình đang bật";
@@ -6301,11 +6303,6 @@
 "settingsPanelsAppOnlyHides" = "Các bảng sẵn có của ứng dụng chỉ có thể ẩn đi";
 "settingsPanelsBottom" = "Dưới";
 "settingsPanelsCollapsed" = "Thu gọn";
-"settingsPanelsDependencyArrows" = "Mũi tên phụ thuộc";
-"settingsPanelsDependencyArrowsDescription" = "Đường nối từ tác vụ đang chờ đến tác vụ chặn nó, ở bên phải hoặc bên trái các hàng.";
-"settingsPanelsDependencyArrowsLeft" = "Trái";
-"settingsPanelsDependencyArrowsOff" = "Tắt";
-"settingsPanelsDependencyArrowsRight" = "Phải";
 "settingsPanelsHeading" = "Bảng";
 "settingsPanelsHidden" = "Đang ẩn";
 "settingsPanelsIntro" = "Vị trí theo thứ tự của từng bảng trên các thanh bên của bạn.";

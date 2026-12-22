@@ -45,7 +45,6 @@ import {
   SIZES_BELOW_100,
   SMALLER_SIZES,
   SYSTEM_PACKAGE_HELLO,
-  TASKS_ROWS,
   THEME_FOLLOW,
   THEME_PICKS,
   UPDATE_LET_GO_CHANGE,
@@ -136,7 +135,6 @@ export function unreadLook(hello: ViewHello): string[] {
     ...(listsChange(hello.changes, CARD_VIEW) ? [] : ["cardView"]),
     ...(listsChange(hello.changes, PANEL_SPACING) ? [] : ["panelSpacing"]),
     ...(listsChange(hello.changes, SIDE_BY_SIDE_VIEWS) ? [] : ["sideBySideViews"]),
-    ...(listsChange(hello.changes, TASKS_ROWS) ? [] : ["dependencyArrows", "queuedRows"]),
     ...(listsChange(hello.changes, CREW_MOTION) && listsChange(hello.changes, CREW_MOTION_ORBITS)
       ? []
       : ["crewMotion"]),

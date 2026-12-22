@@ -3713,6 +3713,9 @@
     <string name="noticeReadyToMerge">Готово к слиянию</string>
     <string name="noticeReply">Ответ</string>
     <string name="nowPanelAllTags">Все метки</string>
+    <string name="nowPanelArrowsLeft">Стрелки слева</string>
+    <string name="nowPanelArrowsOff">Без стрелок</string>
+    <string name="nowPanelArrowsRight">Стрелки справа</string>
     <string name="nowPanelBoardAllProjects">Все проекты</string>
     <string name="nowPanelBoardAnotherTask">другой задачи</string>
     <string name="nowPanelBoardAskQueue">Запускать автоматически? Задача %1$s может начаться сразу и расходует лимит вашего тарифа.</string>
@@ -3922,6 +3925,7 @@
     <string name="nowPanelTagsChooseProject">Выберите проект, чтобы увидеть его метки</string>
     <string name="nowPanelTagsNoProject">Ни в одном проекте пока нет меток</string>
     <string name="nowPanelTagsNoneYet">В проекте %1$s пока нет меток</string>
+    <string name="nowPanelWaitReasons">Показывать причины ожидания</string>
     <string name="panelAllow">Разрешить</string>
     <string name="panelAsksMore">Более новая версия из %1$s просит читать или делать больше. Эта панель показывает добавленную вами версию, пока вы не разрешите новую.</string>
     <string name="panelBackgroundExited">Фоновая работа этой панели остановилась.</string>
@@ -3954,7 +3958,6 @@
     <string name="panelChangeCustomConnectionFile">Файл подключений</string>
     <string name="panelChangeDecisionModel">Модель решений</string>
     <string name="panelChangeDecisionUseOff">Выключить одно из применений модели решений</string>
-    <string name="panelChangeDependencyArrows">Где проходят стрелки задач</string>
     <string name="panelChangeDeviceFixWork">Исправить компьютер, который выполняет работу</string>
     <string name="panelChangeDeviceKeep">Оставить компьютер в списке</string>
     <string name="panelChangeDeviceRename">Переименовать устройство</string>
@@ -3991,7 +3994,6 @@
     <string name="panelChangeProjectRunsOn">Какой компьютер выполняет задачи проекта</string>
     <string name="panelChangeProjectSettings">Настройки проекта</string>
     <string name="panelChangeProjectsFolder">Папка проектов</string>
-    <string name="panelChangeQueuedRows">Сколько строк занимает задача в очереди</string>
     <string name="panelChangeRefreshUsage">Обновить данные об использовании</string>
     <string name="panelChangeReleasePage">Открыть страницу выпуска версии</string>
     <string name="panelChangeRunbook">Какие руководства включены</string>
@@ -7810,11 +7812,6 @@
     <string name="settingsPanelsAppOnlyHides">Собственные панели приложения можно только скрыть</string>
     <string name="settingsPanelsBottom">Внизу</string>
     <string name="settingsPanelsCollapsed">Свёрнута</string>
-    <string name="settingsPanelsDependencyArrows">Стрелки зависимостей</string>
-    <string name="settingsPanelsDependencyArrowsDescription">Линии от ожидающей задачи к задаче, которая её блокирует, справа или слева от строк.</string>
-    <string name="settingsPanelsDependencyArrowsLeft">Слева</string>
-    <string name="settingsPanelsDependencyArrowsOff">Выкл.</string>
-    <string name="settingsPanelsDependencyArrowsRight">Справа</string>
     <string name="settingsPanelsHeading">Панели</string>
     <string name="settingsPanelsHidden">Скрыта</string>
     <string name="settingsPanelsIntro">Где расположена каждая панель в ваших колонках, по порядку.</string>

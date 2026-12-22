@@ -1,5 +1,8 @@
 {
   "nowPanelAllTags": "모든 태그",
+  "nowPanelArrowsLeft": "화살표를 왼쪽에",
+  "nowPanelArrowsOff": "화살표 없음",
+  "nowPanelArrowsRight": "화살표를 오른쪽에",
   "nowPanelBoardAllProjects": "모든 프로젝트",
   "nowPanelBoardAnotherTask": "다른 작업",
   "nowPanelBoardAskQueue": "자동으로 시작할까요? {key}은(는) 바로 시작될 수 있고 사용 한도를 써요.",
@@ -186,5 +189,6 @@
   "nowPanelTags": "태그",
   "nowPanelTagsChooseProject": "프로젝트를 선택하면 태그가 표시됩니다",
   "nowPanelTagsNoProject": "태그가 있는 프로젝트가 아직 없습니다",
-  "nowPanelTagsNoneYet": "{project}에는 아직 태그가 없습니다"
+  "nowPanelTagsNoneYet": "{project}에는 아직 태그가 없습니다",
+  "nowPanelWaitReasons": "대기 이유 표시"
 }

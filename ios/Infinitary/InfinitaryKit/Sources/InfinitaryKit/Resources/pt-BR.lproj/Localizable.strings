@@ -3014,6 +3014,9 @@
 "noticeReadyToMerge" = "Pronto para mesclar";
 "noticeReply" = "Resposta";
 "nowPanelAllTags" = "Todas as etiquetas";
+"nowPanelArrowsLeft" = "Setas à esquerda";
+"nowPanelArrowsOff" = "Sem setas";
+"nowPanelArrowsRight" = "Setas à direita";
 "nowPanelBoardAllProjects" = "Todos os projetos";
 "nowPanelBoardAnotherTask" = "outra tarefa";
 "nowPanelBoardAskQueue" = "Iniciar automaticamente? %1$@ pode começar na hora e gasta a franquia do seu plano.";
@@ -3157,6 +3160,7 @@
 "nowPanelTagsChooseProject" = "Escolha um projeto para ver as etiquetas dele";
 "nowPanelTagsNoProject" = "Nenhum projeto tem etiquetas ainda";
 "nowPanelTagsNoneYet" = "%1$@ ainda não tem etiquetas";
+"nowPanelWaitReasons" = "Mostrar motivos da espera";
 "panelAllow" = "Permitir";
 "panelAsksMore" = "Uma versão mais nova de %1$@ pede para ler ou fazer mais. Este painel continua mostrando a versão que você adicionou até você permitir a nova.";
 "panelBackgroundExited" = "O trabalho em segundo plano deste painel parou.";
@@ -3189,7 +3193,6 @@
 "panelChangeCustomConnectionFile" = "O arquivo de conexões";
 "panelChangeDecisionModel" = "O modelo de decisões";
 "panelChangeDecisionUseOff" = "Desativar um uso do modelo de decisões";
-"panelChangeDependencyArrows" = "Onde ficam as setas de Tarefas";
 "panelChangeDeviceFixWork" = "Corrigir um computador que executa trabalho";
 "panelChangeDeviceKeep" = "Manter um computador na lista";
 "panelChangeDeviceRename" = "Renomear um dispositivo";
@@ -3226,7 +3229,6 @@
 "panelChangeProjectRunsOn" = "Qual computador executa as tarefas de um projeto";
 "panelChangeProjectSettings" = "As configurações de um projeto";
 "panelChangeProjectsFolder" = "A pasta de projetos";
-"panelChangeQueuedRows" = "Quantas linhas ocupa uma tarefa na fila";
 "panelChangeRefreshUsage" = "Atualizar o uso";
 "panelChangeReleasePage" = "Abrir a página de uma versão";
 "panelChangeRunbook" = "Quais manuais estão ativos";
@@ -6301,11 +6303,6 @@
 "settingsPanelsAppOnlyHides" = "Os painéis do próprio app só podem ser ocultados";
 "settingsPanelsBottom" = "Embaixo";
 "settingsPanelsCollapsed" = "Recolhido";
-"settingsPanelsDependencyArrows" = "Setas de dependência";
-"settingsPanelsDependencyArrowsDescription" = "Linhas de uma tarefa em espera até a tarefa que a bloqueia, à direita ou à esquerda das linhas.";
-"settingsPanelsDependencyArrowsLeft" = "Esquerda";
-"settingsPanelsDependencyArrowsOff" = "Desativado";
-"settingsPanelsDependencyArrowsRight" = "Direita";
 "settingsPanelsHeading" = "Painéis";
 "settingsPanelsHidden" = "Oculto";
 "settingsPanelsIntro" = "Onde cada painel fica nas suas barras laterais, em ordem.";

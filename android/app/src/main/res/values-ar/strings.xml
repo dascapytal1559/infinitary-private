@@ -3945,6 +3945,9 @@
     <string name="noticeReadyToMerge">جاهز للدمج</string>
     <string name="noticeReply">رد</string>
     <string name="nowPanelAllTags">كل الوسوم</string>
+    <string name="nowPanelArrowsLeft">الأسهم في بداية الصفوف</string>
+    <string name="nowPanelArrowsOff">بلا أسهم</string>
+    <string name="nowPanelArrowsRight">الأسهم في نهاية الصفوف</string>
     <string name="nowPanelBoardAllProjects">كل المشاريع</string>
     <string name="nowPanelBoardAnotherTask">مهمة أخرى</string>
     <string name="nowPanelBoardAskQueue">البدء تلقائيًا؟ يمكن أن تبدأ %1$s فورًا وتستهلك من رصيد باقتك.</string>
@@ -4176,6 +4179,7 @@
     <string name="nowPanelTagsChooseProject">اختر مشروعًا لترى وسومه</string>
     <string name="nowPanelTagsNoProject">لا يوجد مشروع له وسوم بعد</string>
     <string name="nowPanelTagsNoneYet">ليس لدى %1$s وسوم بعد</string>
+    <string name="nowPanelWaitReasons">إظهار أسباب الانتظار</string>
     <string name="panelAllow">سماح</string>
     <string name="panelAsksMore">نسخة أحدث من %1$s تطلب أن تقرأ أو تفعل أكثر. تبقى هذه اللوحة تعرض النسخة التي أضفتها حتى تسمح بالجديدة.</string>
     <string name="panelBackgroundExited">توقف العمل الخلفي لهذه اللوحة.</string>
@@ -4208,7 +4212,6 @@
     <string name="panelChangeCustomConnectionFile">ملف الاتصالات</string>
     <string name="panelChangeDecisionModel">نموذج القرارات</string>
     <string name="panelChangeDecisionUseOff">إيقاف أحد استخدامات نموذج القرارات</string>
-    <string name="panelChangeDependencyArrows">موضع أسهم المهام</string>
     <string name="panelChangeDeviceFixWork">إصلاح حاسوب ينفّذ العمل</string>
     <string name="panelChangeDeviceKeep">إبقاء حاسوب في القائمة</string>
     <string name="panelChangeDeviceRename">إعادة تسمية جهاز</string>
@@ -4245,7 +4248,6 @@
     <string name="panelChangeProjectRunsOn">الحاسوب الذي ينفّذ مهام مشروع</string>
     <string name="panelChangeProjectSettings">إعدادات مشروع</string>
     <string name="panelChangeProjectsFolder">مجلد المشاريع</string>
-    <string name="panelChangeQueuedRows">عدد أسطر المهمة في قائمة الانتظار</string>
     <string name="panelChangeRefreshUsage">تحديث الاستخدام</string>
     <string name="panelChangeReleasePage">فتح صفحة إصدار</string>
     <string name="panelChangeRunbook">أدلة التشغيل المفعّلة</string>
@@ -8312,11 +8314,6 @@
     <string name="settingsPanelsAppOnlyHides">لوحات التطبيق نفسه يمكن إخفاؤها فقط</string>
     <string name="settingsPanelsBottom">أسفل</string>
     <string name="settingsPanelsCollapsed">مطوية</string>
-    <string name="settingsPanelsDependencyArrows">أسهم الاعتماد</string>
-    <string name="settingsPanelsDependencyArrowsDescription">خطوط من المهمة المنتظرة إلى المهمة التي تعيقها، على يمين الصفوف أو يسارها.</string>
-    <string name="settingsPanelsDependencyArrowsLeft">يسار</string>
-    <string name="settingsPanelsDependencyArrowsOff">متوقف</string>
-    <string name="settingsPanelsDependencyArrowsRight">يمين</string>
     <string name="settingsPanelsHeading">اللوحات</string>
     <string name="settingsPanelsHidden">مخفية</string>
     <string name="settingsPanelsIntro">موضع كل لوحة على أشرطتك، بالترتيب.</string>

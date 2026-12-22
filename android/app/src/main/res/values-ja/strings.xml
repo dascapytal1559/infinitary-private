@@ -3365,6 +3365,9 @@
     <string name="noticeReadyToMerge">マージの準備完了</string>
     <string name="noticeReply">返信</string>
     <string name="nowPanelAllTags">すべてのタグ</string>
+    <string name="nowPanelArrowsLeft">矢印を左に表示</string>
+    <string name="nowPanelArrowsOff">矢印なし</string>
+    <string name="nowPanelArrowsRight">矢印を右に表示</string>
     <string name="nowPanelBoardAllProjects">すべてのプロジェクト</string>
     <string name="nowPanelBoardAnotherTask">別のタスク</string>
     <string name="nowPanelBoardAskQueue">自動で開始しますか？%1$s はすぐに始まる場合があり、プランの利用枠を消費します。</string>
@@ -3541,6 +3544,7 @@
     <string name="nowPanelTagsChooseProject">プロジェクトを選ぶとタグが表示されます</string>
     <string name="nowPanelTagsNoProject">タグのあるプロジェクトはまだありません</string>
     <string name="nowPanelTagsNoneYet">%1$s にはまだタグがありません</string>
+    <string name="nowPanelWaitReasons">待ちの理由を表示</string>
     <string name="panelAllow">許可</string>
     <string name="panelAsksMore">%1$s の新しいバージョンが、より多くの読み取りや操作を求めています。新しいバージョンを許可するまで、このパネルは追加したバージョンを表示します。</string>
     <string name="panelBackgroundExited">このパネルのバックグラウンド処理が停止しました。</string>
@@ -3573,7 +3577,6 @@
     <string name="panelChangeCustomConnectionFile">接続ファイル</string>
     <string name="panelChangeDecisionModel">判断モデル</string>
     <string name="panelChangeDecisionUseOff">判断モデルの用途を一つオフにする</string>
-    <string name="panelChangeDependencyArrows">タスクの矢印の位置</string>
     <string name="panelChangeDeviceFixWork">作業を実行するコンピュータを直す</string>
     <string name="panelChangeDeviceKeep">コンピュータを一覧に残す</string>
     <string name="panelChangeDeviceRename">デバイスの名前を変更</string>
@@ -3610,7 +3613,6 @@
     <string name="panelChangeProjectRunsOn">プロジェクトのタスクを実行するコンピュータ</string>
     <string name="panelChangeProjectSettings">プロジェクトの設定</string>
     <string name="panelChangeProjectsFolder">プロジェクトフォルダ</string>
-    <string name="panelChangeQueuedRows">待機中のタスクの行数</string>
     <string name="panelChangeRefreshUsage">使用量を更新</string>
     <string name="panelChangeReleasePage">バージョンのリリースページを開く</string>
     <string name="panelChangeRunbook">有効なランブック</string>
@@ -7057,11 +7059,6 @@
     <string name="settingsPanelsAppOnlyHides">アプリ自身のパネルは非表示にしかできません</string>
     <string name="settingsPanelsBottom">下</string>
     <string name="settingsPanelsCollapsed">折りたたみ</string>
-    <string name="settingsPanelsDependencyArrows">依存関係の矢印</string>
-    <string name="settingsPanelsDependencyArrowsDescription">待っているタスクから、ブロックしているタスクへの線です。行の右か左に表示します。</string>
-    <string name="settingsPanelsDependencyArrowsLeft">左</string>
-    <string name="settingsPanelsDependencyArrowsOff">オフ</string>
-    <string name="settingsPanelsDependencyArrowsRight">右</string>
     <string name="settingsPanelsHeading">パネル</string>
     <string name="settingsPanelsHidden">非表示</string>
     <string name="settingsPanelsIntro">各パネルがパネル列のどこにあるかを、順番に示します。</string>

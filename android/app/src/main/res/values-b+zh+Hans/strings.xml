@@ -3365,6 +3365,9 @@
     <string name="noticeReadyToMerge">可以合并</string>
     <string name="noticeReply">回复</string>
     <string name="nowPanelAllTags">所有标签</string>
+    <string name="nowPanelArrowsLeft">箭头在左侧</string>
+    <string name="nowPanelArrowsOff">不显示箭头</string>
+    <string name="nowPanelArrowsRight">箭头在右侧</string>
     <string name="nowPanelBoardAllProjects">所有项目</string>
     <string name="nowPanelBoardAnotherTask">另一个任务</string>
     <string name="nowPanelBoardAskQueue">要自动开始吗？%1$s 可能会立即开始，并消耗你的套餐额度。</string>
@@ -3541,6 +3544,7 @@
     <string name="nowPanelTagsChooseProject">选择一个项目以查看它的标签</string>
     <string name="nowPanelTagsNoProject">还没有项目有标签</string>
     <string name="nowPanelTagsNoneYet">%1$s 还没有标签</string>
+    <string name="nowPanelWaitReasons">显示等待原因</string>
     <string name="panelAllow">允许</string>
     <string name="panelAsksMore">来自 %1$s 的新版本要求读取或执行更多内容。在你允许新版本之前，这个面板继续显示你添加的版本。</string>
     <string name="panelBackgroundExited">这个面板的后台工作已停止。</string>
@@ -3573,7 +3577,6 @@
     <string name="panelChangeCustomConnectionFile">连接文件</string>
     <string name="panelChangeDecisionModel">决策模型</string>
     <string name="panelChangeDecisionUseOff">关闭决策模型的一项用途</string>
-    <string name="panelChangeDependencyArrows">任务箭头的位置</string>
     <string name="panelChangeDeviceFixWork">修复运行工作的电脑</string>
     <string name="panelChangeDeviceKeep">将电脑保留在列表中</string>
     <string name="panelChangeDeviceRename">重命名设备</string>
@@ -3610,7 +3613,6 @@
     <string name="panelChangeProjectRunsOn">运行项目任务的电脑</string>
     <string name="panelChangeProjectSettings">项目的设置</string>
     <string name="panelChangeProjectsFolder">项目文件夹</string>
-    <string name="panelChangeQueuedRows">排队任务占几行</string>
     <string name="panelChangeRefreshUsage">刷新用量</string>
     <string name="panelChangeReleasePage">打开版本的发布页面</string>
     <string name="panelChangeRunbook">启用的操作手册</string>
@@ -7057,11 +7059,6 @@
     <string name="settingsPanelsAppOnlyHides">应用自带的面板只能隐藏</string>
     <string name="settingsPanelsBottom">底部</string>
     <string name="settingsPanelsCollapsed">已折叠</string>
-    <string name="settingsPanelsDependencyArrows">依赖箭头</string>
-    <string name="settingsPanelsDependencyArrowsDescription">从等待中的任务连到阻挡它的任务的线，显示在行的右侧或左侧。</string>
-    <string name="settingsPanelsDependencyArrowsLeft">左侧</string>
-    <string name="settingsPanelsDependencyArrowsOff">关</string>
-    <string name="settingsPanelsDependencyArrowsRight">右侧</string>
     <string name="settingsPanelsHeading">面板</string>
     <string name="settingsPanelsHidden">已隐藏</string>
     <string name="settingsPanelsIntro">每个面板在侧栏上的位置，按顺序排列。</string>

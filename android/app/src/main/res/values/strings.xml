@@ -3481,6 +3481,9 @@
     <string name="noticeReadyToMerge">Ready to merge</string>
     <string name="noticeReply">Reply</string>
     <string name="nowPanelAllTags">All tags</string>
+    <string name="nowPanelArrowsLeft">Arrows on the left</string>
+    <string name="nowPanelArrowsOff">No arrows</string>
+    <string name="nowPanelArrowsRight">Arrows on the right</string>
     <string name="nowPanelBoardAllProjects">All projects</string>
     <string name="nowPanelBoardAnotherTask">another task</string>
     <string name="nowPanelBoardAskQueue">Start automatically? %1$s can begin at once and spends your plan\'s allowance.</string>
@@ -3668,6 +3671,7 @@
     <string name="nowPanelTagsChooseProject">Choose a project to see its tags</string>
     <string name="nowPanelTagsNoProject">No project has tags yet</string>
     <string name="nowPanelTagsNoneYet">%1$s has no tags yet</string>
+    <string name="nowPanelWaitReasons">Show wait reasons</string>
     <string name="panelAllow">Allow</string>
     <string name="panelAsksMore">A newer version from %1$s asks to read or do more. This panel keeps showing the version you added until you allow the new one.</string>
     <string name="panelBackgroundExited">This panel\'s background work stopped.</string>
@@ -3700,7 +3704,6 @@
     <string name="panelChangeCustomConnectionFile">The connection file</string>
     <string name="panelChangeDecisionModel">The decision model</string>
     <string name="panelChangeDecisionUseOff">Turn off one use of the decision model</string>
-    <string name="panelChangeDependencyArrows">Where the Tasks arrows go</string>
     <string name="panelChangeDeviceFixWork">Fix a computer that runs work</string>
     <string name="panelChangeDeviceKeep">Keep a computer on the list</string>
     <string name="panelChangeDeviceRename">Rename a device</string>
@@ -3737,7 +3740,6 @@
     <string name="panelChangeProjectRunsOn">Which computer runs a project\'s tasks</string>
     <string name="panelChangeProjectSettings">A project\'s settings</string>
     <string name="panelChangeProjectsFolder">The projects folder</string>
-    <string name="panelChangeQueuedRows">How many lines a queued task takes</string>
     <string name="panelChangeRefreshUsage">Refresh usage</string>
     <string name="panelChangeReleasePage">Open a version\'s release page</string>
     <string name="panelChangeRunbook">Which runbooks are on</string>
@@ -7308,11 +7310,6 @@
     <string name="settingsPanelsAppOnlyHides">The app\'s own panels can only be hidden</string>
     <string name="settingsPanelsBottom">Bottom</string>
     <string name="settingsPanelsCollapsed">Collapsed</string>
-    <string name="settingsPanelsDependencyArrows">Dependency arrows</string>
-    <string name="settingsPanelsDependencyArrowsDescription">Lines from a waiting task to the task that blocks it, at the right or left of the rows.</string>
-    <string name="settingsPanelsDependencyArrowsLeft">Left</string>
-    <string name="settingsPanelsDependencyArrowsOff">Off</string>
-    <string name="settingsPanelsDependencyArrowsRight">Right</string>
     <string name="settingsPanelsHeading">Panels</string>
     <string name="settingsPanelsHidden">Hidden</string>
     <string name="settingsPanelsIntro">Where each panel sits on your rails, in order.</string>

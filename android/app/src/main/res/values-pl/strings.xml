@@ -3713,6 +3713,9 @@
     <string name="noticeReadyToMerge">Gotowe do scalenia</string>
     <string name="noticeReply">Odpowiedz</string>
     <string name="nowPanelAllTags">Wszystkie etykiety</string>
+    <string name="nowPanelArrowsLeft">Strzałki po lewej</string>
+    <string name="nowPanelArrowsOff">Bez strzałek</string>
+    <string name="nowPanelArrowsRight">Strzałki po prawej</string>
     <string name="nowPanelBoardAllProjects">Wszystkie projekty</string>
     <string name="nowPanelBoardAnotherTask">inne zadanie</string>
     <string name="nowPanelBoardAskQueue">Uruchamiać automatycznie? Zadanie %1$s może zacząć od razu i zużywa limit twojego planu.</string>
@@ -3922,6 +3925,7 @@
     <string name="nowPanelTagsChooseProject">Wybierz projekt, aby zobaczyć jego etykiety</string>
     <string name="nowPanelTagsNoProject">Żaden projekt nie ma jeszcze etykiet</string>
     <string name="nowPanelTagsNoneYet">Projekt %1$s nie ma jeszcze etykiet</string>
+    <string name="nowPanelWaitReasons">Pokaż powody czekania</string>
     <string name="panelAllow">Zezwól</string>
     <string name="panelAsksMore">Nowsza wersja z %1$s prosi o więcej odczytów lub działań. Ten panel pokazuje dodaną przez ciebie wersję, dopóki nie zezwolisz na nową.</string>
     <string name="panelBackgroundExited">Proces w tle tego panelu zatrzymał się.</string>
@@ -3954,7 +3958,6 @@
     <string name="panelChangeCustomConnectionFile">Plik połączeń</string>
     <string name="panelChangeDecisionModel">Model decyzji</string>
     <string name="panelChangeDecisionUseOff">Wyłączenie jednego zastosowania modelu decyzji</string>
-    <string name="panelChangeDependencyArrows">Dokąd prowadzą strzałki w Zadaniach</string>
     <string name="panelChangeDeviceFixWork">Naprawa komputera, który wykonuje pracę</string>
     <string name="panelChangeDeviceKeep">Zachowanie komputera na liście</string>
     <string name="panelChangeDeviceRename">Zmiana nazwy urządzenia</string>
@@ -3991,7 +3994,6 @@
     <string name="panelChangeProjectRunsOn">Który komputer wykonuje zadania projektu</string>
     <string name="panelChangeProjectSettings">Ustawienia projektu</string>
     <string name="panelChangeProjectsFolder">Folder projektów</string>
-    <string name="panelChangeQueuedRows">Ile linii zajmuje zadanie w kolejce</string>
     <string name="panelChangeRefreshUsage">Odśwież użycie</string>
     <string name="panelChangeReleasePage">Otwórz stronę wydania wersji</string>
     <string name="panelChangeRunbook">Które procedury są włączone</string>
@@ -7810,11 +7812,6 @@
     <string name="settingsPanelsAppOnlyHides">Własne panele aplikacji można tylko ukryć</string>
     <string name="settingsPanelsBottom">Dół</string>
     <string name="settingsPanelsCollapsed">Zwinięty</string>
-    <string name="settingsPanelsDependencyArrows">Strzałki zależności</string>
-    <string name="settingsPanelsDependencyArrowsDescription">Linie od czekającego zadania do zadania, które je blokuje, po prawej lub lewej stronie wierszy.</string>
-    <string name="settingsPanelsDependencyArrowsLeft">Lewa</string>
-    <string name="settingsPanelsDependencyArrowsOff">Wyłączone</string>
-    <string name="settingsPanelsDependencyArrowsRight">Prawa</string>
     <string name="settingsPanelsHeading">Panele</string>
     <string name="settingsPanelsHidden">Ukryty</string>
     <string name="settingsPanelsIntro">Miejsce każdego panelu na twoich paskach bocznych, po kolei.</string>
