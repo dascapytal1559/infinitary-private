@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "fork-talk-drafts-settings-card-pager",
+      "reason": "Re-type the iPhone talk-drafts journey's Settings step for Settings on a card, which the pager pages past as any card; only how the project is checked changes."
+    }
+  ]
+}

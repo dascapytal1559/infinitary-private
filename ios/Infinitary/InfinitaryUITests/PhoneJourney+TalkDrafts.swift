@@ -198,8 +198,11 @@ extension PhoneJourney {
         XCTAssertTrue(app.buttons["next-card"].isEnabled)
         computerDetails()
         try await pressPhoneKey("]", modifiers: [.command, .shift], in: app)
-        closeComputerDetails()
-        XCTAssertTrue(cardHeading(choice).waitForPresence(timeout: 10), "A sheet keeps its pager shortcut from the stage behind it")
+        // In this fork Settings is no sheet but the last card in Home's row (docs/ios.md, "Settings on Home"), so the
+        // chord pages past it, round to the first card; its minus is drawn only while it is shown. A sheet keeping the
+        // chords from the stage is PhonePagerKeysTests'.
+        XCTAssertTrue(app.buttons["close-phone-settings"].waitForAbsence(timeout: 10), "The pager pages past the Settings card")
+        XCTAssertTrue(cardHeading(choice).waitForPresence(timeout: 10), app.debugDescription)
         try await pressPhoneKey("]", modifiers: [.command, .shift], in: app)
         XCTAssertTrue(cardHeading(chart).waitForPresence(timeout: 10))
         // INF-4241: the first chord after a launch is read once, above; the chords themselves are PhonePagerKeysTests'.
