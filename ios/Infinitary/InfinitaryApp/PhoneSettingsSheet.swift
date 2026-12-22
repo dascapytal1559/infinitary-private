@@ -700,7 +700,10 @@ struct PhoneSettingsSheet: View {
     private func projectLabels(_ appearance: PhoneAppearance) -> some View {
         @Bindable var appearance = appearance
         return VStack(alignment: .leading, spacing: PhoneTheme.space2) {
-            Text(PhoneMessages.phoneSettingsProjectLabels()).font(PhoneFont.headline)
+            HStack(spacing: PhoneTheme.space2) {
+                Text(PhoneMessages.phoneSettingsProjectLabels()).font(PhoneFont.headline)
+                PhoneMark(words: PhoneMessages.settingsForkBadge()).accessibilityIdentifier("phone-project-labels-fork")
+            }
             Picker(PhoneMessages.phoneSettingsProjectLabels(), selection: $appearance.projectLabels) {
                 Text(PhoneMessages.phoneSettingsProjectLabelsIcons()).tag(PhoneProjectLabels.icons)
                 Text(PhoneMessages.phoneSettingsProjectLabelsNames()).tag(PhoneProjectLabels.names)

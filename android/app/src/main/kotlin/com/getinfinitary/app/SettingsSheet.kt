@@ -655,7 +655,10 @@ private fun ProjectLabelsChoice(appearance: PhoneAppearance) {
     val chosen by appearance.projectLabels.collectAsState()
     val device = deviceName(LocalContext.current)
     Column(verticalArrangement = Arrangement.spacedBy(PhoneTheme.space2)) {
-        Text(PhoneMessages.`phoneSettingsProjectLabels`(), style = PhoneFonts.headline, color = palette.text)
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(PhoneTheme.space2)) {
+            Text(PhoneMessages.`phoneSettingsProjectLabels`(), style = PhoneFonts.headline, color = palette.text)
+            PhoneMark(PhoneMessages.`settingsForkBadge`(), tag = "phone-project-labels-fork")
+        }
         Row(Modifier.selectableGroup().testTag("phone-project-labels"), horizontalArrangement = Arrangement.spacedBy(PhoneTheme.space2)) {
             for (labels in PhoneProjectLabels.entries) {
                 val words = if (labels == PhoneProjectLabels.Icons) PhoneMessages.`phoneSettingsProjectLabelsIcons`()
@@ -696,7 +699,10 @@ private fun ThemeFollow(appearance: PhoneAppearance) {
         horizontalArrangement = Arrangement.spacedBy(PhoneTheme.space3),
     ) {
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text(PhoneMessages.`settingsAppearanceFollowSystem`(), style = PhoneFonts.body, color = palette.text)
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(PhoneTheme.space2)) {
+                Text(PhoneMessages.`settingsAppearanceFollowSystem`(), style = PhoneFonts.body, color = palette.text)
+                PhoneMark(PhoneMessages.`settingsForkBadge`(), tag = "phone-theme-follow-fork")
+            }
             Text("${PhoneMessages.`settingsAppearanceFollowDescription`()} $now", style = PhoneFonts.callout, color = palette.secondary)
         }
         Switch(
@@ -1012,13 +1018,7 @@ private fun SettingsRow(
         Column(Modifier.weight(1f)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(PhoneTheme.space2)) {
                 Text(title, style = PhoneFonts.body, color = palette.text)
-                if (mark != null) {
-                    Text(
-                        mark, style = PhoneFonts.micro, color = palette.accent,
-                        modifier = Modifier.background(palette.accent.copy(alpha = 0.14f), RoundedCornerShape(4.dp))
-                            .padding(horizontal = 5.dp, vertical = 1.dp).testTag("$tag-mark"),
-                    )
-                }
+                if (mark != null) PhoneMark(mark, tag = "$tag-mark")
             }
             Text(detail, style = PhoneFonts.caption, color = palette.secondary, maxLines = 2)
         }

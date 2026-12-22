@@ -35,6 +35,7 @@ Colour and fill change over `--dur-fast`; the bar is a cut.
 A setting only this fork has is marked with `Badge` in the accent tone, holding the word Fork, after its name, with 0 5 px padding and a 1.3 line height so the title's line keeps its height.
 Where every row of a section is the fork's, the section's label carries the badge and its rows do not.
 Command search shows it after the name of a fork-only Settings result.
+On the iPhone, iPad and Android, `PhoneMark` draws the same word after a fork section's or a fork setting's name, in the micro type and the accent on a 14% accent fill with a 4-point radius.
 It is not a Tab stop and has no label on rest, and it is the one accent besides the chosen tab's bar that a Settings page draws at rest.
 
 **A landed row.**

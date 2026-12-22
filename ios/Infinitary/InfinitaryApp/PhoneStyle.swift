@@ -360,11 +360,7 @@ struct PhoneRow: View {
             VStack(alignment: .leading, spacing: 2) {
                 HStack(spacing: PhoneTheme.space2) {
                     Text(title).font(PhoneFont.body).foregroundStyle(PhoneTheme.text)
-                    if let mark {
-                        Text(mark).font(PhoneFont.micro).foregroundStyle(PhoneTheme.accent)
-                            .padding(.horizontal, 5).padding(.vertical, 1)
-                            .background(PhoneTheme.accent.opacity(0.14), in: RoundedRectangle(cornerRadius: 4))
-                    }
+                    if let mark { PhoneMark(words: mark) }
                 }
                 Text(line).font(lineFont).foregroundStyle(PhoneTheme.secondary)
             }.multilineTextAlignment(.leading)
@@ -373,6 +369,17 @@ struct PhoneRow: View {
         }
         .padding(.horizontal, PhoneTheme.space4).padding(.vertical, PhoneTheme.space3)
         .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading).contentShape(Rectangle())
+    }
+}
+
+/// A short word after a name, such as Fork on a section or setting only this fork has, as the Mac's badge marks it.
+struct PhoneMark: View {
+    let words: String
+
+    var body: some View {
+        Text(words).font(PhoneFont.micro).foregroundStyle(PhoneTheme.accent)
+            .padding(.horizontal, 5).padding(.vertical, 1)
+            .background(PhoneTheme.accent.opacity(0.14), in: RoundedRectangle(cornerRadius: 4))
     }
 }
 

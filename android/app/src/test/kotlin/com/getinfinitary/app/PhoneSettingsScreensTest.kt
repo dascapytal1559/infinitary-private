@@ -227,6 +227,8 @@ class PhoneSettingsScreensTest : PhoneScreenFixture() {
         compose.onNodeWithTag("settings-appearance").performClick()
         // A new phone starts on Device, the switch on, with plain Light and Dark.
         compose.onNodeWithTag("phone-theme-follow").assertIsOn()
+        // INF-664: System Light/Dark is the fork's own, so it wears the computer's Fork mark after its name.
+        compose.onNodeWithTag("phone-theme-follow-fork", useUnmergedTree = true).assertTextEquals("Fork")
         compose.onNodeWithTag("phone-theme-light-pick").assertExists()
         compose.onNodeWithTag("phone-theme-dark-pick").assertExists()
         compose.onNodeWithTag("phone-theme-rose-pine-dawn").performScrollTo().performClick()

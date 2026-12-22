@@ -164,7 +164,10 @@ struct PhoneThemeFollow: View {
     var body: some View {
         HStack(alignment: .top, spacing: PhoneTheme.space3) {
             VStack(alignment: .leading, spacing: 4) {
-                Text(PhoneMessages.settingsAppearanceFollowSystem()).font(PhoneFont.body).foregroundStyle(PhoneTheme.text)
+                HStack(spacing: PhoneTheme.space2) {
+                    Text(PhoneMessages.settingsAppearanceFollowSystem()).font(PhoneFont.body).foregroundStyle(PhoneTheme.text)
+                    PhoneMark(words: PhoneMessages.settingsForkBadge()).accessibilityIdentifier("phone-theme-follow-fork")
+                }
                 Text(PhoneMessages.settingsAppearanceFollowDescription() + " " + (appearance.deviceDark
                     ? PhoneMessages.settingsAppearanceFollowNowDark() : PhoneMessages.settingsAppearanceFollowNowLight()))
                     .font(PhoneFont.callout).foregroundStyle(PhoneTheme.secondary).fixedSize(horizontal: false, vertical: true)

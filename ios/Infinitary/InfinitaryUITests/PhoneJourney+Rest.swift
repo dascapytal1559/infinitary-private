@@ -250,6 +250,8 @@ extension PhoneJourney {
         let labels = app.segmentedControls["phone-project-labels"]
         XCTAssertTrue(labels.waitForPresence(timeout: 10), app.debugDescription)
         XCTAssertTrue(labels.buttons.element(boundBy: 0).isSelected, "Icons is the default")
+        // INF-664: Project labels is the fork's own, so it wears the Mac's Fork mark after its name.
+        XCTAssertEqual(app.staticTexts["phone-project-labels-fork"].label, "Fork", app.debugDescription)
         tapOnPhone(labels.buttons.element(boundBy: 1))
         picture("native-scene-project-labels-setting")
         closeCrewGrouping()

@@ -281,6 +281,8 @@ extension PhoneJourney {
         // INF-128: a new install follows the device, its picks plain Light and Dark, each tile in its own base's group.
         let follow = app.switches["phone-theme-follow"]
         XCTAssertEqual(follow.value as? String, "1", "A new install matches the device")
+        // INF-664: System Light/Dark is the fork's own, so it wears the Mac's Fork mark after its name.
+        XCTAssertEqual(app.staticTexts["phone-theme-follow-fork"].label, "Fork", app.debugDescription)
         XCTAssertTrue(app.descendants(matching: .any)["phone-theme-light-pick"].exists, app.debugDescription)
         XCTAssertTrue(app.descendants(matching: .any)["phone-theme-dark-pick"].exists, app.debugDescription)
         XCTAssertEqual(theme.buttons["phone-theme-light"].label, "Light, the light pick")
