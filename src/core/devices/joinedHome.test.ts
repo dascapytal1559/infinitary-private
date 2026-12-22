@@ -728,3 +728,23 @@ it("moves this window's look at most once and reads back every later choice, in 
   // 5 starts, each with every order of 3 of the 11 steps.
   expect(orders).toBe(5 * 11 ** 3);
 });
+
+// INF-589's design pass, row 42: stars leave the look for the first mate's
+// panel store. A Mac that controls another saved its stars inside its own
+// appearance.json until now, and that look must still read, without them.
+it("still reads a look an earlier build saved with starred fork features, and drops the stars", () => {
+  const dir = scratchDir("joined-fork-stars-");
+  const joined = new JoinedHome(dir);
+  joined.setLook({ appearance: { ...DEFAULT_APPEARANCE, theme: "light" }, layout: DEFAULT_LAYOUT });
+  const saved = JSON.parse(readFileSync(join(dir, "appearance.json"), "utf8"));
+  writeFileSync(
+    join(dir, "appearance.json"),
+    JSON.stringify({
+      ...saved,
+      appearance: { ...saved.appearance, starredForkFeatures: ["Project suns"] },
+    }),
+  );
+
+  expect(joined.look()?.appearance.theme).toBe("light");
+  expect(joined.look()?.appearance).not.toHaveProperty("starredForkFeatures");
+});

@@ -354,7 +354,7 @@ export const ACTION_EXCEPTIONS: Partial<Record<CoreInvokeChannel, ActionExceptio
   ],
   "inf:fork:star": [
     "window",
-    "The captain's own star on a fork feature in a phone's Settings → Features, the same bookmark as starredForkFeatures; it changes no behavior",
+    "The captain's own star on a fork feature in Settings → Features on any window or phone, kept once on the first mate's computer; it changes no behavior",
   ],
   "inf:task:tags": [
     "window",
@@ -651,10 +651,6 @@ export const ACTION_FIELD_EXCEPTIONS: Partial<
     usageWrappedOpened: [
       "window",
       "The day Wrapped last opened, which the window writes when the person opens it; it only quiets the top bar's December door",
-    ],
-    starredForkFeatures: [
-      "window",
-      "Fork feature bookmarks starred in Settings → Features on this computer or its phone; it changes no behavior",
     ],
   },
   "inf:settings:layout:set": {

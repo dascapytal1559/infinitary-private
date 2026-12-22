@@ -376,13 +376,6 @@ export const appearanceSchema = z.strictObject({
   dependencyArrows: dependencyArrowsSchema.optional(),
   queuedRows: queuedRowsSchema.optional(),
   /**
-   * The fork's features the person starred in Settings → Features, each by its
-   * name in FORK.md's table. The core keeps them in a row of their own, written
-   * only while some are starred. A look without the field keeps the saved ones;
-   * an empty list clears them.
-   */
-  starredForkFeatures: z.array(z.string()).optional(),
-  /**
    * How the crew orbits on the desktop's home page; missing means
    * `DEFAULT_CREW_MOTION`. The core keeps it in a row of its own, written
    * only while it differs from the default, so an older build never meets it.

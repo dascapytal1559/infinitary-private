@@ -403,7 +403,7 @@ export const settingsChannels = {
     request: z.tuple([dictationSettingsSchema]),
     response: dictationSettingsSchema,
   },
-  // The fork's own read: Settings → Features for a phone (FORK.md).
+  // The fork's own read: Settings → Features for every window and phone (FORK.md).
   "inf:fork:features": {
     effect: "read",
     surface: "core",
@@ -411,8 +411,9 @@ export const settingsChannels = {
     request: z.tuple([]),
     response: forkFeatureListSchema,
   },
-  // Stars or unstars one feature by name in the look, as Settings → Features
-  // does on the computer, and answers the list again (`fork-stars-from-the-computer.md`).
+  // Stars or unstars one feature by name on the first mate's computer, for
+  // Settings → Features on any window or phone, and answers the list again
+  // (`fork-stars-from-the-computer.md`).
   "inf:fork:star": {
     effect: "change",
     surface: "core",

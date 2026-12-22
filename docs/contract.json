@@ -110910,12 +110910,6 @@
               "two"
             ]
           },
-          "starredForkFeatures": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          },
           "crewMotion": {
             "type": "object",
             "properties": {
@@ -123914,12 +123908,6 @@
                   "two"
                 ]
               },
-              "starredForkFeatures": {
-                "type": "array",
-                "items": {
-                  "type": "string"
-                }
-              },
               "crewMotion": {
                 "type": "object",
                 "properties": {
@@ -126054,12 +126042,6 @@
               "one",
               "two"
             ]
-          },
-          "starredForkFeatures": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
           },
           "crewMotion": {
             "type": "object",
@@ -128853,12 +128835,6 @@
                   "one",
                   "two"
                 ]
-              },
-              "starredForkFeatures": {
-                "type": "array",
-                "items": {
-                  "type": "string"
-                }
               },
               "crewMotion": {
                 "type": "object",
@@ -189497,12 +189473,6 @@
                   "one",
                   "two"
                 ]
-              },
-              "starredForkFeatures": {
-                "type": "array",
-                "items": {
-                  "type": "string"
-                }
               },
               "crewMotion": {
                 "type": "object",

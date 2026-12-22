@@ -742,7 +742,6 @@ export class SettingsStore {
       ...(this.get("left-side") === false ? { leftSide: false } : {}),
       ...(this.get("right-side") === false ? { rightSide: false } : {}),
       ...this.tasksRows(),
-      ...this.forkFeatureStars(),
       ...this.crewMotion(),
       ...(ambient.success
         ? { ambientMusic: ambient.data.on, ambientVolume: ambient.data.volume }
@@ -766,11 +765,15 @@ export class SettingsStore {
     });
   }
 
-  private forkFeatureStars(): Pick<Appearance, "starredForkFeatures"> {
-    const stars = appearanceSchema.shape.starredForkFeatures.safeParse(
-      this.get("fork-feature-stars"),
-    );
-    return stars.success && stars.data?.length ? { starredForkFeatures: stars.data } : {};
+  /**
+   * The fork features an earlier build starred, from the `fork-feature-stars`
+   * row it kept beside the look, which goes as they are read: the panel store
+   * keeps them now (`forkStarHandlers`).
+   */
+  takeForkFeatureStars(): string[] {
+    const stars = z.array(z.string()).safeParse(this.get("fork-feature-stars"));
+    this.remove("fork-feature-stars");
+    return stars.success ? stars.data : [];
   }
 
   private crewMotion(): Pick<Appearance, "crewMotion" | "crewSpotlight"> {
@@ -818,8 +821,7 @@ export class SettingsStore {
    * while off, as each side switched off is `left-side` or `right-side` and
    * the Tasks arrows
    * and queued rows are `dependency-arrows` and `queued-rows`, kept only for a
-   * choice other than the default, as the starred fork features are
-   * `fork-feature-stars`, kept only while some are, and the crew's motion is
+   * choice other than the default, and the crew's motion is
    * `crew-motion`, kept only while it differs from the default, and the
    * crew's spotlight `crew-spotlight`, kept only while it is not everyone; a
    * look without either, such as an older view's, keeps the saved one. A look saved paused, by this
@@ -873,7 +875,6 @@ export class SettingsStore {
       rightSide,
       dependencyArrows,
       queuedRows,
-      starredForkFeatures,
       crewMotion,
       crewSpotlight,
       usageWrapped,
@@ -926,8 +927,6 @@ export class SettingsStore {
     else this.remove("dependency-arrows");
     if (queuedRows === "two") this.set("queued-rows", queuedRows);
     else this.remove("queued-rows");
-    if (starredForkFeatures?.length) this.set("fork-feature-stars", starredForkFeatures);
-    else this.remove("fork-feature-stars");
     if (crewMotion !== undefined) {
       const motion = crewMotionOf(crewMotion);
       if (sameCrewMotion(motion, DEFAULT_CREW_MOTION)) this.remove("crew-motion");

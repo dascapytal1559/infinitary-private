@@ -24,7 +24,6 @@ import {
   DEVICE_ADDS_BY_ADDRESS,
   DEVICE_SAVED_NAMES,
   FORGE_COMMIT_IDENTITY,
-  FORK_FEATURE_STARS,
   GOOGLE_ACCOUNTS,
   GOOGLE_ACCOUNTS_UNREAD,
   HOME_ADDED_ADDRESSES,
@@ -140,7 +139,6 @@ export function unreadLook(hello: ViewHello): string[] {
     ...(listsChange(hello.changes, SIDE_BY_SIDE_VIEWS) ? [] : ["sideBySideViews"]),
     ...(listsChange(hello.changes, SIDE_SWITCHES) ? [] : ["leftSide", "rightSide"]),
     ...(listsChange(hello.changes, TASKS_ROWS) ? [] : ["dependencyArrows", "queuedRows"]),
-    ...(listsChange(hello.changes, FORK_FEATURE_STARS) ? [] : ["starredForkFeatures"]),
     ...(listsChange(hello.changes, CREW_MOTION) && listsChange(hello.changes, CREW_MOTION_ORBITS)
       ? []
       : ["crewMotion"]),

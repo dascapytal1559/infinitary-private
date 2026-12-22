@@ -44,6 +44,26 @@ test("a star set on an open feature marks its row, lists it in the overview, and
       await expect(page.getByRole("list", { name: m.settingsForkStarred() })).toHaveText(name);
     });
 
+    // INF-589's design pass, row 42: "A star set on one Mac shows on the other
+    // Mac and the phone." Another window or a phone stars a feature through
+    // the request it sends the first mate, and this open page shows it.
+    await test.step("a star set from another window or a phone shows here", async () => {
+      const other = await rows(page).nth(2).locator("[data-list-name]").innerText();
+      await page.evaluate(
+        (feature) => window.infinitary.settings.setForkStar(feature, true),
+        other,
+      );
+      await expect(
+        page.getByRole("list", { name: m.settingsForkStarred() }).getByText(other),
+      ).toBeVisible();
+      await expect(rows(page).nth(2).locator("[data-list-end]")).toBeVisible();
+      await page.evaluate(
+        (feature) => window.infinitary.settings.setForkStar(feature, false),
+        other,
+      );
+      await expect(rows(page).nth(2).locator("[data-list-end]")).toHaveCount(0);
+    });
+
     await test.step("a restart keeps it", async () => {
       await app.close();
       second = await launchApp({

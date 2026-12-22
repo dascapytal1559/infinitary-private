@@ -243,24 +243,20 @@ describe("SettingsStore preferences", () => {
     }
   });
 
-  // The captain: "click a star next to the title or unclick it if it's already
-  // starred". Approved plan for those stars: their own row, written only while
-  // some are starred, so an older build's stricter look never meets them; a look
-  // without them, as an older view saves, keeps them.
-  it("keeps the starred fork features in a row of their own until the last is unstarred", () => {
+  // INF-589's design pass, row 42, which the captain chose: stars are saved
+  // once in the first mate's panel store, out of the look, and "saved data
+  // moves once". The row an earlier build kept is handed over a single time.
+  it("hands over the fork feature stars an earlier build kept beside the look once, and the look carries none", () => {
     const db = openInMemoryDatabase();
+    db.prepare("INSERT INTO settings (key, value) VALUES (?, ?)").run(
+      "fork-feature-stars",
+      JSON.stringify(["Project suns"]),
+    );
     const settings = new SettingsStore(db);
-    const row = (key: string) =>
-      db.prepare("SELECT value FROM settings WHERE key = ?").get(key) as
-        | { value: string }
-        | undefined;
-    settings.setAppearance({ theme: "dark", starredForkFeatures: ["Project suns"] });
-    expect(row("appearance")?.value).not.toContain("starredForkFeatures");
-    settings.setAppearance({ theme: "light", washStrength: 30 });
-    expect(new SettingsStore(db).getAppearance().starredForkFeatures).toEqual(["Project suns"]);
-    settings.setAppearance({ theme: "light", starredForkFeatures: [] });
-    expect(row("fork-feature-stars")).toBeUndefined();
-    expect(new SettingsStore(db).getAppearance().starredForkFeatures).toBeUndefined();
+    expect(settings.getAppearance()).not.toHaveProperty("starredForkFeatures");
+
+    expect(settings.takeForkFeatureStars()).toEqual(["Project suns"]);
+    expect(new SettingsStore(db).takeForkFeatureStars()).toEqual([]);
   });
 
   // The captain's ask: "gimme a panel to tweak infinitary's home animations.

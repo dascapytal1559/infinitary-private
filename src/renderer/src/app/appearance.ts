@@ -86,10 +86,6 @@ export type AppearanceSlice = {
   crewLabels: CrewLabels;
   dependencyArrows: DependencyArrows;
   queuedRows: QueuedRows;
-  /** The fork features starred in Settings → Features, by name. */
-  starredForkFeatures: string[];
-  /** Stars the named fork feature, or unstars it. */
-  toggleForkFeatureStar: (name: string) => void;
   /** How the crew animation groups the crew (docs/crew-orbits.md, "Grouping the crew"). */
   crewGrouping: CrewGrouping;
   /** What names a project group on the home page (docs/crew-orbits.md, "Project suns"). */
@@ -192,7 +188,6 @@ function lookOf(s: ShellState, appearance: Appearance): Partial<ShellState> {
     crewLabels: crewLabelsOf(appearance),
     dependencyArrows: appearance.dependencyArrows ?? "right",
     queuedRows: appearance.queuedRows ?? "one",
-    starredForkFeatures: appearance.starredForkFeatures ?? NO_STARS,
     crewGrouping: appearance.crewGrouping ?? "computer",
     projectLabels: appearance.projectLabels ?? "icons",
     crewMotion: crewMotionOf(appearance.crewMotion),
@@ -224,7 +219,6 @@ function lookOf(s: ShellState, appearance: Appearance): Partial<ShellState> {
       key === "ownColorThemes" ||
       key === "themeFollow" ||
       key === "themePicks" ||
-      key === "starredForkFeatures" ||
       key === "crewMotion" ||
       key === "usageWrapped"
         ? JSON.stringify(s[key]) !== JSON.stringify(value)
@@ -244,8 +238,6 @@ function paintPanelSpacing(spacing: number): void {
 }
 
 const NO_FONTS: FontChoices = {};
-/** No fork feature starred. */
-const NO_STARS: string[] = [];
 /** No own style saved. */
 const NO_OWN_STYLES: SavedOwnStyle[] = [];
 /** No own color theme saved. */
@@ -317,7 +309,6 @@ export function appearanceSlice(set: ShellSet, get: ShellGet): AppearanceSlice {
         crewLabels: s.crewLabels,
         dependencyArrows: s.dependencyArrows,
         queuedRows: s.queuedRows,
-        starredForkFeatures: s.starredForkFeatures,
         crewGrouping: s.crewGrouping,
         projectLabels: s.projectLabels,
         crewMotion: s.crewMotion,
@@ -379,7 +370,6 @@ export function appearanceSlice(set: ShellSet, get: ShellGet): AppearanceSlice {
     crewLabels: DEFAULT_CREW_LABELS,
     dependencyArrows: "right",
     queuedRows: "one",
-    starredForkFeatures: NO_STARS,
     crewGrouping: "computer",
     projectLabels: "icons",
     crewMotion: DEFAULT_CREW_MOTION,
@@ -481,14 +471,6 @@ export function appearanceSlice(set: ShellSet, get: ShellGet): AppearanceSlice {
     setQueuedRows: (queuedRows) => {
       set({ queuedRows });
       saveAppearance("queuedRows", { queuedRows });
-    },
-    toggleForkFeatureStar: (name) => {
-      const before = get().starredForkFeatures;
-      const starredForkFeatures = before.includes(name)
-        ? before.filter((starred) => starred !== name)
-        : [...before, name];
-      set({ starredForkFeatures });
-      saveAppearance("starredForkFeatures", { starredForkFeatures });
     },
     setCrewGrouping: (crewGrouping) => {
       set({ crewGrouping });

@@ -1,6 +1,5 @@
-import { forkFeatureList } from "@shared/forkFeatures";
+import { FORK_STARS, forkFeatureList } from "@shared/forkFeatures";
 import type { CoreInvokeChannel, InvokeRequest, InvokeResponse } from "@shared/ipc";
-import type { Appearance } from "@shared/preferences";
 import type { CoreServices } from "../coreServices";
 
 type ForkStarHandlers = {
@@ -10,23 +9,30 @@ type ForkStarHandlers = {
 };
 
 /**
- * The fork's Settings → Features for a phone (FORK.md): the list says which
- * features the look stars, so the phone shows the computer's stars, and a
- * star the phone sets goes through `setLook`, the look's own dispatched write,
- * so every window hears it as it hears a star set in its own Settings.
+ * The fork's Settings → Features stars (FORK.md), for every window and phone:
+ * the list says which features are starred, and a star set anywhere is saved
+ * once, on the first mate's computer.
  */
 export function forkStarHandlers(
-  services: Pick<CoreServices, "settings">,
-  setLook: (look: Appearance) => Promise<Appearance>,
+  services: Pick<CoreServices, "settings" | "personal">,
 ): ForkStarHandlers {
-  const list = () =>
-    forkFeatureList(undefined, services.settings.getAppearance().starredForkFeatures ?? []);
+  const { personal, settings } = services;
+  const stars = (): string[] => {
+    const { value } = personal.storeRequest({ op: "get", ...FORK_STARS });
+    if (Array.isArray(value)) return value.filter((name) => typeof name === "string");
+    // Stars an earlier build kept in the look's own settings row move here once.
+    const earlier = settings.takeForkFeatureStars();
+    if (earlier.length > 0) personal.storeRequest({ op: "set", ...FORK_STARS, value: earlier });
+    return earlier;
+  };
+  const list = () => forkFeatureList(undefined, stars());
   return {
     "inf:fork:features": list,
-    "inf:fork:star": async (name, starred) => {
-      const look = services.settings.getAppearance();
-      const others = (look.starredForkFeatures ?? []).filter((one) => one !== name);
-      await setLook({ ...look, starredForkFeatures: starred ? [...others, name] : others });
+    "inf:fork:star": (name, starred) => {
+      const others = stars().filter((one) => one !== name);
+      const value = starred ? [...others, name] : others;
+      if (value.length > 0) personal.storeRequest({ op: "set", ...FORK_STARS, value });
+      else personal.storeRequest({ op: "delete", ...FORK_STARS });
       return list();
     },
   };

@@ -1354,7 +1354,7 @@ The phone asks `inf:fork:features`, which a paired view may ask, and `featuresPa
 The list is Find, then each area in the answered order under its count, one line per feature with a star at its end once starred; the features upstream has since built its own way come last, greyed.
 A feature's page shows its area, what it does, and why the fork has it, or for a superseded one how upstream built it, with Ask about this and its star, faint until a tap, Return or Space fills it in the accent color.
 The names, words and area names are the table's own English in every language.
-The stars are the computer's own: each feature in the answer says whether the computer's look stars it, and a press asks `inf:fork:star`, which stars or unstars it there by name and answers the list again, so the star shows on the computer's Settings and every phone of that computer (`fork-stars-from-the-computer.md`).
+The stars are the first mate's computer's own, kept once in its panel store: each feature in the answer says whether it is starred, and a press asks `inf:fork:star`, which stars or unstars it there by name and answers the list again, so the star shows in Settings on every computer's window and every phone (`fork-stars-from-the-computer.md`).
 A computer whose build sends no stars shows none and offers no star to press.
 A computer that refuses the read leaves the row off the list, and out of reach the page keeps its last reading.
 
