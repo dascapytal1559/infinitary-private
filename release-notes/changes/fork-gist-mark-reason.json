@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "fork-gist-mark-reason",
+      "kind": "fix",
+      "title": "A secret approval's notification gives the reason",
+      "body": "The notification for a card asking to bring secrets, or to allow calls a crewmate asked ahead, now ends with the crewmate's reason instead of a label such as From, as a secret approval's already does.",
+      "area": "fork",
+      "noPicture": "A fork build's note shows no pictures.",
+      "noDocsSite": "This fork publishes no help site.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

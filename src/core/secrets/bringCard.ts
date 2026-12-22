@@ -26,6 +26,8 @@ export function commandLine(program: string, args: readonly string[]): string {
  * ticks are not here: the window draws them outside the card's page, from
  * its Bring into Secrets button (`secretBringRows`), and before a read the
  * body says the names come after it. Every word an agent wrote is escaped.
+ * The reason carries `data-inf-gist`, which the card's notification ends
+ * with (`notifications.ts`), since the rows before it open with a label.
  */
 export function bringCardBody(bring: WaitingBring, notice?: string): string {
   const text = escapeCardText;
@@ -75,7 +77,7 @@ export function bringCardBody(bring: WaitingBring, notice?: string): string {
             )
           : ""
       }
-      ${row(words.reason, `“${text(bring.reason)}”<small>${text(words.asked)}</small>`, true)}
+      ${row(words.reason, `<span data-inf-gist>“${text(bring.reason)}”</span><small>${text(words.asked)}</small>`, true)}
     </dl>
     ${bring.rows === null ? `<p class="secret-bring-fine">${text(words.readFirst)}</p>` : ""}
     <p class="secret-bring-fine">${text(words.fine)}</p>

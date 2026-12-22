@@ -834,6 +834,7 @@ An unsafe data reader cannot ask ahead: its calls wait one at a time ("A reader'
 
 The card is titled Allow this task to use GitHub?
 (`integrationAheadCard`, `src/core/orchestrator/integrationAheadCard.ts`): the crewmate's reason once when every row shares it, then The job needs, one ticked line per row saying in the task yes's words what its yes covers, such as Any add or change in octo/meterlab, a removal marked in the warning color, with each row's example request folded.
+The shared reason, or the first row's when the rows give different ones, carries `data-inf-gist`, which the card's notification shows under its title (`docs/phone-push.md`, "What is sealed").
 Its muted line says Your yes covers the ticked lines for this task and any task that takes over its work.
 Anything else still asks.
 Its buttons are Not now and Allow for this task, the default; a view older than major 15 drops Allow for this task, as it does on every card ("The rules"), so it offers only Not now.

@@ -258,7 +258,7 @@ A Never, Ask or exact-run Allow an earlier version saved keeps applying and is l
 The exact-use card's title names the secrets and the program that receives them, such as "Give the App Store Connect key to python3?", and the task that asked stays in the line above the title; a service's use names the secrets and, in quotes, the task that asked.
 Its body is labelled rows, one fact each, at one width of at most 44rem (`secretApprovalBody` in `approvalCard.ts`, words in `SECRET_APPROVAL_CARD_WORDS`).
 The rows are Secret (each secret's name and the variable it goes in as), Runs (the command as a shell reads it, in single quotes and never with backslashes) for a program, with the working folder in the fold, or Sends to and Request for a service, then Crewmate's reason in quotes, or, when no task asked, Its reason with a line saying Infinitary itself asked (INF-7339's approved card).
-The quoted reason carries `data-secret-reason`, which the card's notification shows under its title (`docs/phone-push.md`, "What is sealed").
+The quoted reason carries `data-inf-gist`, which the card's notification shows under its title (`docs/phone-push.md`, "What is sealed").
 On a narrow card, 480 pixels and under, each label sits above its value.
 Every checked fact, reference and version folds under one disclosure, what is not checked among them, ending with the sentence that allowing approves this run and the test a crewmate's reason names, never anything else (`secretsApprovalNever`).
 Last, just above the footer, one line beside each allow button's name says how far it reaches (the design skill's choice line, `inf-asks-buttons`): Only this time "This run", Allow for this task "python3 with this secret, running any script", and Always allow "Any program, any task, any of your computers, until you switch it off in Settings"; then one muted line says what receives a secret can keep it, adds "Always allow suits a key with a spending cap." when Always allow is offered, and says each yes asks for the person's fingerprint or password.
@@ -411,6 +411,7 @@ Without `uses`, unlike `inject`, the program runs where it is installed, never f
 Just before it runs, the press checks every digest again; a program, interpreter, folder or file that changed ends the bring `changed` with nothing run or kept.
 
 The card is Infinitary's own (`bringCard.ts`): its title names how many secrets and the tool, and its body the tool in the asker's word, the exact command line or file, the folder, the asker's reason in quotes, and what the press does and never does.
+The quoted reason carries `data-inf-gist`, which the card's notification shows under its title (`docs/phone-push.md`, "What is sealed").
 The window draws one tick box per secret between the body and the buttons (`SecretBringPicks.tsx`), from the Bring into Secrets button's host effect `secrets-bring`, whose argument names the rows (`SecretBringOffer`) and never a value.
 A name Secrets already keeps under that place arrives unticked and says which version it would replace; a value the source holds as empty, larger than 1 MiB or not UTF-8 text arrives unticked and cannot be ticked.
 Tab reaches the rows, the arrows move between them, Space ticks and Enter brings.

@@ -2,11 +2,15 @@ import { type Card, type CardMessage, PRIORITY_CARD_BAND } from "@shared/cards";
 import type { ChangePresentation } from "@shared/changePresentation";
 import * as m from "@shared/i18n/messages.generated";
 import { RISK_DIMENSIONS, type RiskDeclaration } from "@shared/risk";
+import type { IntegrationAsk } from "@shared/writeAsk";
 import { describe, expect, it, vi } from "vitest";
+import { askingAhead } from "../../tests/helpers/askAheadService";
 import { presentationCardBody } from "./forge/presentation";
 import { authorAnswer, CardNotifier, NOTICE_BODY_LIMIT, type NoticeFacts } from "./notifications";
+import { integrationAheadCard } from "./orchestrator/integrationAheadCard";
 import { placePlanStrips, planPartsStrip, planStepsPanel } from "./orchestrator/planPartsStrip";
 import { pendingMergeLine } from "./orchestrator/settleWords";
+import { bringCardBody, bringCardId, bringCardTitle } from "./secrets/bringCard";
 import { ask, fixture, scriptFolder } from "./secrets/settingsTestKit";
 
 function card(overrides: Partial<Card> & { id: string }): Card {
@@ -35,6 +39,9 @@ function notifier(
   });
   return { instance, show };
 }
+
+/** The task the ask-ahead cards' rows were asked for. */
+const TASK_OF_ASKS = { id: "task-1", title: "File the meter notes" };
 
 function noticeOf(arriving: Card, facts?: (card: Card) => NoticeFacts) {
   const { instance, show } = notifier(facts ? { facts } : {});
@@ -386,6 +393,70 @@ describe("CardNotifier", () => {
       if (!approval) throw new Error("The use raised no approval card.");
       const notice = noticeOf(card({ ...approval, author: "host" }));
       expect(notice.body).toBe("Give the release-key to sh?\n“Upload the signed build”");
+    });
+
+    // INF-589's design pass, row 16, approved: the bring and ask-ahead cards open
+    // with labelled rows too, so their notices ended with a label, "From" or
+    // "Crewmate’s reason", until each marked its requester's reason.
+    it("a bring says the crewmate's reason, not its first row's label", () => {
+      const bring = {
+        key: "task-1:av",
+        task: "task-1",
+        id: "av",
+        reason: "Move the staging keys into Secrets before the deploy",
+        tool: "Automic Vault",
+        at: 1000,
+        reads: "env0" as const,
+        source: {
+          kind: "run" as const,
+          program: { path: "/usr/local/bin/av", sha256: "0".repeat(64) },
+          argv: ["av", "inject", "staging"],
+          folder: "/srv/app",
+        },
+        rows: [
+          { id: "s1", source: "STAGING_TOKEN", name: "STAGING_TOKEN", place: "", ticked: true },
+        ],
+      };
+      const notice = noticeOf(
+        card({
+          id: bringCardId(bring.task, bring.id),
+          author: "host",
+          title: bringCardTitle(bring),
+          body: bringCardBody(bring),
+        }),
+      );
+      expect(notice.body).toBe(
+        "Bring 1 secret from Automic Vault?\n“Move the staging keys into Secrets before the deploy”",
+      );
+    });
+
+    it("an ask-ahead card says the reason its rows share, not its label", async () => {
+      const f = askingAhead();
+      await f.ahead([
+        f.row("POST", "/repos/octo/meterlab/issues"),
+        f.row("POST", "/repos/octo/meterbox/issues"),
+      ]);
+      const notice = noticeOf(integrationAheadCard([...f.kept.values()], TASK_OF_ASKS));
+      expect(notice.body).toBe(
+        "Allow this task to use GitHub?\nRun the live merge check with two scratch projects, then delete both.",
+      );
+    });
+
+    it("an ask-ahead card whose rows give different reasons says its first row's", async () => {
+      const f = askingAhead();
+      await f.ahead([
+        f.row("POST", "/repos/octo/meterlab/issues"),
+        f.row("POST", "/repos/octo/meterbox/issues"),
+      ]);
+      const [first, second] = [...f.kept.values()] as IntegrationAsk[];
+      if (!first || !second) throw new Error("The service kept fewer than two rows.");
+      const notice = noticeOf(
+        integrationAheadCard(
+          [{ ...first, reason: "File the meter notes in meterlab." }, second],
+          TASK_OF_ASKS,
+        ),
+      );
+      expect(notice.body).toBe("Allow this task to use GitHub?\nFile the meter notes in meterlab.");
     });
 
     it("a note that opens with a heading and a drawing shows its first sentence", () => {

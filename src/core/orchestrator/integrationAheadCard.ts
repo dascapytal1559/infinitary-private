@@ -29,7 +29,10 @@ import {
  * folded, one quiet line on how far the yes reaches, and a fold counting
  * the rows on cards waiting behind it. Not now and Allow for this task are
  * its only buttons: a row asked ahead runs nothing, so nothing here could
- * run once or be kept for every task.
+ * run once or be kept for every task. The shared reason, or the first row's
+ * when the rows differ, carries `data-inf-gist`, which the card's
+ * notification ends with (`notifications.ts`), since the body opens with a
+ * label.
  */
 export function integrationAheadCard(
   listed: readonly IntegrationAsk[],
@@ -53,7 +56,9 @@ export function integrationAheadCard(
         : "",
       `<label class="inf-ask-out"><input type="checkbox" name="${text(allowFieldOf(ask.id))}" value="${ALLOW_VALUE}" checked> ${text(AHEAD_CARD_WORDS.allow)}</label>`,
       "</div>",
-      !shared && ask.reason ? `<p class="inf-ask-why">${text(ask.reason)}</p>` : "",
+      !shared && ask.reason
+        ? `<p class="inf-ask-why"${index === 0 ? " data-inf-gist" : ""}>${text(ask.reason)}</p>`
+        : "",
       `<details class="inf-grants-more" data-inf-ask-whole><summary>${text(AHEAD_CARD_WORDS.example)}</summary>`,
       ask.description ? `<p>${text(ask.description)}</p>` : "",
       `<div data-inf-call>${inputLines(ask.input)}</div>`,
@@ -71,7 +76,9 @@ export function integrationAheadCard(
     answeredBy: "crewmate",
     body: [
       '<dl class="inf-grants" data-inf-ask-facts>',
-      shared ? `<dt>${text(INTEGRATION_ASK_WORDS.reason)}</dt><dd>${text(shared)}</dd>` : "",
+      shared
+        ? `<dt>${text(INTEGRATION_ASK_WORDS.reason)}</dt><dd data-inf-gist>${text(shared)}</dd>`
+        : "",
       `<dt>${text(AHEAD_CARD_WORDS.needs)}</dt>`,
       `<dd><ol class="inf-asks" data-inf-ahead>${rows.join("")}</ol></dd>`,
       "</dl>",
