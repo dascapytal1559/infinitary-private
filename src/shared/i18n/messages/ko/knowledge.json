@@ -123,6 +123,12 @@
   "knowledgePanelFindingsColumn": "발견",
   "knowledgePanelFindingsLabel": "발견",
   "knowledgePanelFocusNearby": "주변에 집중",
+  "knowledgePanelFromCard": "카드",
+  "knowledgePanelFromCrewmateTab": "선원 탭",
+  "knowledgePanelFromEarlier": "이전",
+  "knowledgePanelFromMessage": "메시지",
+  "knowledgePanelFromSettings": "설정",
+  "knowledgePanelFromStanding": "유효한 답장",
   "knowledgePanelGraphConceptsOf": {
     "plural": "count",
     "other": "개념 {count}개 중 {shown}개"

@@ -2686,6 +2686,12 @@
 "knowledgePanelFindingsColumn" = "Findings";
 "knowledgePanelFindingsLabel" = "Findings";
 "knowledgePanelFocusNearby" = "Focus nearby";
+"knowledgePanelFromCard" = "Card";
+"knowledgePanelFromCrewmateTab" = "Crewmate tab";
+"knowledgePanelFromEarlier" = "Earlier";
+"knowledgePanelFromMessage" = "Message";
+"knowledgePanelFromSettings" = "Settings";
+"knowledgePanelFromStanding" = "Standing reply";
 "knowledgePanelGraphLabel" = "Concepts in three dimensions";
 "knowledgePanelGraphLegend" = "Solid arrow: recorded claim · Dashed line: read together · Depth is layout only";
 "knowledgePanelHeardCard" = "Heard from you on the card “%1$@”";
@@ -6142,12 +6148,6 @@
 "settingsKnowledgeCancel" = "Cancel";
 "settingsKnowledgeChangedMost" = "Changed most often";
 "settingsKnowledgeEdit" = "Edit";
-"settingsKnowledgeFromCard" = "Card";
-"settingsKnowledgeFromCrewmateTab" = "Crewmate tab";
-"settingsKnowledgeFromEarlier" = "Earlier";
-"settingsKnowledgeFromMessage" = "Message";
-"settingsKnowledgeFromSettings" = "Settings";
-"settingsKnowledgeFromStanding" = "Standing reply";
 "settingsKnowledgeKeep" = "Keep";
 "settingsKnowledgeKeptAbout" = "Kept from sources you asked to save.";
 "settingsKnowledgeNewRule" = "New rule";

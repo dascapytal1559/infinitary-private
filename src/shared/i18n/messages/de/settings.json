@@ -1518,12 +1518,6 @@
     "one": "In {count} Regel suchen",
     "other": "In {count} Regeln suchen"
   },
-  "settingsKnowledgeFromCard": "Karte",
-  "settingsKnowledgeFromCrewmateTab": "Tab „Crewmitglied“",
-  "settingsKnowledgeFromEarlier": "Früher",
-  "settingsKnowledgeFromMessage": "Nachricht",
-  "settingsKnowledgeFromSettings": "Einstellungen",
-  "settingsKnowledgeFromStanding": "Stehende Antwort",
   "settingsKnowledgeKeep": "Behalten",
   "settingsKnowledgeKeptAbout": "Aus Quellen behalten, die du speichern lassen hast.",
   "settingsKnowledgeNewRule": "Neue Regel",

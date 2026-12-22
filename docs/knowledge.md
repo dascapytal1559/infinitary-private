@@ -320,6 +320,7 @@ Find says what it looks in ("Find in 27 rules"), and + beside it starts a new ru
 Each row has two lines (`knowledgeRows.ts`):
 
 - **A rule**: its title, then who reads it and where it was set from: a card, a message, the Crewmate tab, a standing direction, Settings, or Earlier for a captain's rule with no recorded place; a rule the crew set says the crew's origin.
+  That second line comes from `ruleLine` (`src/panels/knowledge/ruleLine.ts`), which the phone's Knowledge page, the panel's browser card, calls for its rule rows too.
   Rules are grouped Everywhere first, then First mate only, then each project group and project in the order `knowledge.collections` lists them, each head with its count, and every page of `knowledge.directions` is read so a group is whole.
 - **A finding**: its statement, then where it holds or what it is about with its source count, or the count alone when that does not fit; a finding that needs rechecking or has differing evidence is marked and says so in place of those.
 - **A concept**: its title, then how many findings it has.

@@ -3013,6 +3013,12 @@
     <string name="knowledgePanelFindingsColumn">발견</string>
     <string name="knowledgePanelFindingsLabel">발견</string>
     <string name="knowledgePanelFocusNearby">주변에 집중</string>
+    <string name="knowledgePanelFromCard">카드</string>
+    <string name="knowledgePanelFromCrewmateTab">선원 탭</string>
+    <string name="knowledgePanelFromEarlier">이전</string>
+    <string name="knowledgePanelFromMessage">메시지</string>
+    <string name="knowledgePanelFromSettings">설정</string>
+    <string name="knowledgePanelFromStanding">유효한 답장</string>
     <plurals name="knowledgePanelGraphConceptsOf">
         <item quantity="other">개념 %1$s개 중 %2$s개</item>
     </plurals>
@@ -6895,12 +6901,6 @@
     <plurals name="settingsKnowledgeFindRules">
         <item quantity="other">규칙 %1$s개에서 찾기</item>
     </plurals>
-    <string name="settingsKnowledgeFromCard">카드</string>
-    <string name="settingsKnowledgeFromCrewmateTab">선원 탭</string>
-    <string name="settingsKnowledgeFromEarlier">이전</string>
-    <string name="settingsKnowledgeFromMessage">메시지</string>
-    <string name="settingsKnowledgeFromSettings">설정</string>
-    <string name="settingsKnowledgeFromStanding">유효한 답장</string>
     <string name="settingsKnowledgeKeep">유지</string>
     <string name="settingsKnowledgeKeptAbout">저장해 달라고 한 출처에서 남겨 둔 것이에요.</string>
     <string name="settingsKnowledgeNewRule">새 규칙</string>

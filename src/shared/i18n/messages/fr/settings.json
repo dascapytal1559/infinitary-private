@@ -1555,12 +1555,6 @@
     "many": "Rechercher dans {count} de règles",
     "other": "Rechercher dans {count} règles"
   },
-  "settingsKnowledgeFromCard": "Carte",
-  "settingsKnowledgeFromCrewmateTab": "Onglet Équipier",
-  "settingsKnowledgeFromEarlier": "Avant",
-  "settingsKnowledgeFromMessage": "Message",
-  "settingsKnowledgeFromSettings": "Réglages",
-  "settingsKnowledgeFromStanding": "Réponse permanente",
   "settingsKnowledgeKeep": "Garder",
   "settingsKnowledgeKeptAbout": "Gardé depuis des sources que vous avez demandé de conserver.",
   "settingsKnowledgeNewRule": "Nouvelle règle",

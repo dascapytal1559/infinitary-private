@@ -2686,6 +2686,12 @@
 "knowledgePanelFindingsColumn" = "النتائج";
 "knowledgePanelFindingsLabel" = "النتائج";
 "knowledgePanelFocusNearby" = "التركيز على المحيط";
+"knowledgePanelFromCard" = "بطاقة";
+"knowledgePanelFromCrewmateTab" = "تبويب فرد الطاقم";
+"knowledgePanelFromEarlier" = "سابقًا";
+"knowledgePanelFromMessage" = "رسالة";
+"knowledgePanelFromSettings" = "الإعدادات";
+"knowledgePanelFromStanding" = "رد قائم";
 "knowledgePanelGraphLabel" = "المفاهيم في ثلاثة أبعاد";
 "knowledgePanelGraphLegend" = "سهم متصل: ادعاء مسجّل · خط متقطع: يُقرآن معًا · العمق للترتيب فقط";
 "knowledgePanelHeardCard" = "سُمع منك على البطاقة «%1$@»";
@@ -6142,12 +6148,6 @@
 "settingsKnowledgeCancel" = "إلغاء";
 "settingsKnowledgeChangedMost" = "الأكثر تغييرًا";
 "settingsKnowledgeEdit" = "تعديل";
-"settingsKnowledgeFromCard" = "بطاقة";
-"settingsKnowledgeFromCrewmateTab" = "تبويب فرد الطاقم";
-"settingsKnowledgeFromEarlier" = "سابقًا";
-"settingsKnowledgeFromMessage" = "رسالة";
-"settingsKnowledgeFromSettings" = "الإعدادات";
-"settingsKnowledgeFromStanding" = "رد قائم";
 "settingsKnowledgeKeep" = "إبقاء";
 "settingsKnowledgeKeptAbout" = "محفوظة من مصادر طلبت حفظها.";
 "settingsKnowledgeNewRule" = "قاعدة جديدة";

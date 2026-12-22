@@ -123,6 +123,12 @@
   "knowledgePanelFindingsColumn": "发现",
   "knowledgePanelFindingsLabel": "发现",
   "knowledgePanelFocusNearby": "聚焦附近",
+  "knowledgePanelFromCard": "卡片",
+  "knowledgePanelFromCrewmateTab": "船员标签页",
+  "knowledgePanelFromEarlier": "早先",
+  "knowledgePanelFromMessage": "消息",
+  "knowledgePanelFromSettings": "设置",
+  "knowledgePanelFromStanding": "有效回复",
   "knowledgePanelGraphConceptsOf": {
     "plural": "count",
     "other": "{count} 个概念中的 {shown} 个"

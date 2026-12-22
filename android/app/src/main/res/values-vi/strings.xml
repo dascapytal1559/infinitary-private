@@ -3013,6 +3013,12 @@
     <string name="knowledgePanelFindingsColumn">Phát hiện</string>
     <string name="knowledgePanelFindingsLabel">Phát hiện</string>
     <string name="knowledgePanelFocusNearby">Tập trung vùng lân cận</string>
+    <string name="knowledgePanelFromCard">Thẻ</string>
+    <string name="knowledgePanelFromCrewmateTab">Thẻ mục Thủy thủ</string>
+    <string name="knowledgePanelFromEarlier">Trước đây</string>
+    <string name="knowledgePanelFromMessage">Tin nhắn</string>
+    <string name="knowledgePanelFromSettings">Cài đặt</string>
+    <string name="knowledgePanelFromStanding">Phản hồi cố định</string>
     <plurals name="knowledgePanelGraphConceptsOf">
         <item quantity="other">%2$s trên %1$s khái niệm</item>
     </plurals>
@@ -6895,12 +6901,6 @@
     <plurals name="settingsKnowledgeFindRules">
         <item quantity="other">Tìm trong %1$s quy tắc</item>
     </plurals>
-    <string name="settingsKnowledgeFromCard">Thẻ</string>
-    <string name="settingsKnowledgeFromCrewmateTab">Thẻ mục Thủy thủ</string>
-    <string name="settingsKnowledgeFromEarlier">Trước đây</string>
-    <string name="settingsKnowledgeFromMessage">Tin nhắn</string>
-    <string name="settingsKnowledgeFromSettings">Cài đặt</string>
-    <string name="settingsKnowledgeFromStanding">Phản hồi cố định</string>
     <string name="settingsKnowledgeKeep">Giữ lại</string>
     <string name="settingsKnowledgeKeptAbout">Giữ lại từ các nguồn bạn đã nhờ lưu.</string>
     <string name="settingsKnowledgeNewRule">Quy tắc mới</string>

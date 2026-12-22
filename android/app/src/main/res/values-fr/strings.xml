@@ -3229,6 +3229,12 @@
     <string name="knowledgePanelFindingsColumn">Constats</string>
     <string name="knowledgePanelFindingsLabel">Constats</string>
     <string name="knowledgePanelFocusNearby">Voisinage</string>
+    <string name="knowledgePanelFromCard">Carte</string>
+    <string name="knowledgePanelFromCrewmateTab">Onglet Équipier</string>
+    <string name="knowledgePanelFromEarlier">Avant</string>
+    <string name="knowledgePanelFromMessage">Message</string>
+    <string name="knowledgePanelFromSettings">Réglages</string>
+    <string name="knowledgePanelFromStanding">Réponse permanente</string>
     <plurals name="knowledgePanelGraphConceptsOf">
         <item quantity="one">%2$s sur %1$s concept</item>
         <item quantity="many">%2$s sur %1$s concepts</item>
@@ -7395,12 +7401,6 @@
         <item quantity="many">Rechercher dans %1$s de règles</item>
         <item quantity="other">Rechercher dans %1$s règles</item>
     </plurals>
-    <string name="settingsKnowledgeFromCard">Carte</string>
-    <string name="settingsKnowledgeFromCrewmateTab">Onglet Équipier</string>
-    <string name="settingsKnowledgeFromEarlier">Avant</string>
-    <string name="settingsKnowledgeFromMessage">Message</string>
-    <string name="settingsKnowledgeFromSettings">Réglages</string>
-    <string name="settingsKnowledgeFromStanding">Réponse permanente</string>
     <string name="settingsKnowledgeKeep">Garder</string>
     <string name="settingsKnowledgeKeptAbout">Gardé depuis des sources que vous avez demandé de conserver.</string>
     <string name="settingsKnowledgeNewRule">Nouvelle règle</string>

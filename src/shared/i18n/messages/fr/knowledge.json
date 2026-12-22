@@ -143,6 +143,12 @@
   "knowledgePanelFindingsColumn": "Constats",
   "knowledgePanelFindingsLabel": "Constats",
   "knowledgePanelFocusNearby": "Voisinage",
+  "knowledgePanelFromCard": "Carte",
+  "knowledgePanelFromCrewmateTab": "Onglet Équipier",
+  "knowledgePanelFromEarlier": "Avant",
+  "knowledgePanelFromMessage": "Message",
+  "knowledgePanelFromSettings": "Réglages",
+  "knowledgePanelFromStanding": "Réponse permanente",
   "knowledgePanelGraphConceptsOf": {
     "plural": "count",
     "one": "{shown} sur {count} concept",

@@ -2686,6 +2686,12 @@
 "knowledgePanelFindingsColumn" = "Constats";
 "knowledgePanelFindingsLabel" = "Constats";
 "knowledgePanelFocusNearby" = "Voisinage";
+"knowledgePanelFromCard" = "Carte";
+"knowledgePanelFromCrewmateTab" = "Onglet Équipier";
+"knowledgePanelFromEarlier" = "Avant";
+"knowledgePanelFromMessage" = "Message";
+"knowledgePanelFromSettings" = "Réglages";
+"knowledgePanelFromStanding" = "Réponse permanente";
 "knowledgePanelGraphLabel" = "Concepts en trois dimensions";
 "knowledgePanelGraphLegend" = "Flèche pleine : affirmation enregistrée · Ligne pointillée : à lire ensemble · La profondeur n’est que de la mise en page";
 "knowledgePanelHeardCard" = "Entendue de vous, sur la carte « %1$@ »";
@@ -6142,12 +6148,6 @@
 "settingsKnowledgeCancel" = "Annuler";
 "settingsKnowledgeChangedMost" = "Modifiées le plus souvent";
 "settingsKnowledgeEdit" = "Modifier";
-"settingsKnowledgeFromCard" = "Carte";
-"settingsKnowledgeFromCrewmateTab" = "Onglet Équipier";
-"settingsKnowledgeFromEarlier" = "Avant";
-"settingsKnowledgeFromMessage" = "Message";
-"settingsKnowledgeFromSettings" = "Réglages";
-"settingsKnowledgeFromStanding" = "Réponse permanente";
 "settingsKnowledgeKeep" = "Garder";
 "settingsKnowledgeKeptAbout" = "Gardé depuis des sources que vous avez demandé de conserver.";
 "settingsKnowledgeNewRule" = "Nouvelle règle";

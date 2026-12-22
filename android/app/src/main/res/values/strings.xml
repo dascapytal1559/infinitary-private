@@ -3121,6 +3121,12 @@
     <string name="knowledgePanelFindingsColumn">Findings</string>
     <string name="knowledgePanelFindingsLabel">Findings</string>
     <string name="knowledgePanelFocusNearby">Focus nearby</string>
+    <string name="knowledgePanelFromCard">Card</string>
+    <string name="knowledgePanelFromCrewmateTab">Crewmate tab</string>
+    <string name="knowledgePanelFromEarlier">Earlier</string>
+    <string name="knowledgePanelFromMessage">Message</string>
+    <string name="knowledgePanelFromSettings">Settings</string>
+    <string name="knowledgePanelFromStanding">Standing reply</string>
     <plurals name="knowledgePanelGraphConceptsOf">
         <item quantity="one">%2$s of %1$s concepts</item>
         <item quantity="other">%2$s of %1$s concepts</item>
@@ -7145,12 +7151,6 @@
         <item quantity="one">Find in %1$s rule</item>
         <item quantity="other">Find in %1$s rules</item>
     </plurals>
-    <string name="settingsKnowledgeFromCard">Card</string>
-    <string name="settingsKnowledgeFromCrewmateTab">Crewmate tab</string>
-    <string name="settingsKnowledgeFromEarlier">Earlier</string>
-    <string name="settingsKnowledgeFromMessage">Message</string>
-    <string name="settingsKnowledgeFromSettings">Settings</string>
-    <string name="settingsKnowledgeFromStanding">Standing reply</string>
     <string name="settingsKnowledgeKeep">Keep</string>
     <string name="settingsKnowledgeKeptAbout">Kept from sources you asked to save.</string>
     <string name="settingsKnowledgeNewRule">New rule</string>

@@ -287,8 +287,10 @@ extension PhoneJourney {
         let knowledge = app.buttons["phone-settings-knowledge"]
         let count = card.webViews.staticTexts["1 direction"]
         let named = NSPredicate(format: "label BEGINSWITH %@", "Ask before merging on Fridays")
+        // The list's row, by the second line it shares with the desktop's rows: the rule is read Everywhere and was set
+        // from Settings (`ruleLine`, src/panels/knowledge/ruleLine.ts).
         let inList = card.webViews.descendants(matching: .any).matching(
-            NSPredicate(format: "label BEGINSWITH %@ AND label CONTAINS %@", "Ask before merging on Fridays", "Your words")).firstMatch
+            NSPredicate(format: "label BEGINSWITH %@ AND label CONTAINS %@", "Ask before merging on Fridays", "Everywhere · Settings")).firstMatch
         try await pressPhoneKey("4", modifiers: .command, in: app)
         let rule = app.webViews.buttons.matching(named).firstMatch
         XCTAssertTrue(rule.waitForPresence(timeout: 60), app.debugDescription)

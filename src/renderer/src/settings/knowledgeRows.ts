@@ -5,10 +5,9 @@ import type {
   PanelKnowledgeFindingRow,
   PanelKnowledgeGraphConcept,
 } from "@infinitary/contracts";
-import * as m from "@shared/i18n/messages.generated";
 import * as panel from "../../../panels/knowledge/messages.generated";
+import { ruleLine } from "../../../panels/knowledge/ruleLine";
 import {
-  directionOrigin,
   directionScopeName,
   directionTitle,
   EVERYWHERE,
@@ -23,33 +22,11 @@ import type { ListEntry, ListGroup } from "./ListPage";
  * it was set from.
  */
 
-/** Where a rule's current revision was set from, in a word or two. */
-export function setFrom(row: Pick<PanelKnowledgeDirectionRow, "heard" | "origin">): string {
-  switch (row.heard?.from) {
-    case "card":
-      return m.settingsKnowledgeFromCard();
-    case "turn":
-      return m.settingsKnowledgeFromMessage();
-    case "crewmate-tab":
-      return m.settingsKnowledgeFromCrewmateTab();
-    case "standing":
-      return m.settingsKnowledgeFromStanding();
-    case "window":
-      return m.settingsKnowledgeFromSettings();
-    default:
-      // The captain's words from before the app kept where it heard them.
-      return row.origin === "captain-turn"
-        ? m.settingsKnowledgeFromEarlier()
-        : directionOrigin(row.origin);
-  }
-}
-
 export function ruleEntry(row: PanelKnowledgeDirectionRow): ListEntry {
-  const who = directionScopeName(row);
   return {
     id: row.id,
     name: directionTitle(row),
-    line: { wordings: [`${who} · ${setFrom(row)}`, who] },
+    line: { wordings: [ruleLine(row), directionScopeName(row)] },
   };
 }
 

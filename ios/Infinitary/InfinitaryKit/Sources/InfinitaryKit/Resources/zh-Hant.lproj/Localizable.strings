@@ -2686,6 +2686,12 @@
 "knowledgePanelFindingsColumn" = "發現";
 "knowledgePanelFindingsLabel" = "發現";
 "knowledgePanelFocusNearby" = "聚焦附近";
+"knowledgePanelFromCard" = "卡片";
+"knowledgePanelFromCrewmateTab" = "船員分頁";
+"knowledgePanelFromEarlier" = "先前";
+"knowledgePanelFromMessage" = "訊息";
+"knowledgePanelFromSettings" = "設定";
+"knowledgePanelFromStanding" = "有效回覆";
 "knowledgePanelGraphLabel" = "立體概念圖";
 "knowledgePanelGraphLegend" = "實線箭頭：已記錄的論斷 · 虛線：一起閱讀 · 深度僅為版面配置";
 "knowledgePanelHeardCard" = "聽你說過，在卡片「%1$@」上";
@@ -6142,12 +6148,6 @@
 "settingsKnowledgeCancel" = "取消";
 "settingsKnowledgeChangedMost" = "變更最多";
 "settingsKnowledgeEdit" = "編輯";
-"settingsKnowledgeFromCard" = "卡片";
-"settingsKnowledgeFromCrewmateTab" = "船員分頁";
-"settingsKnowledgeFromEarlier" = "先前";
-"settingsKnowledgeFromMessage" = "訊息";
-"settingsKnowledgeFromSettings" = "設定";
-"settingsKnowledgeFromStanding" = "有效回覆";
 "settingsKnowledgeKeep" = "保留";
 "settingsKnowledgeKeptAbout" = "從你要求儲存的來源中保留。";
 "settingsKnowledgeNewRule" = "新規則";

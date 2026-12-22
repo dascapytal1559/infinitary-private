@@ -2686,6 +2686,12 @@
 "knowledgePanelFindingsColumn" = "Hallazgos";
 "knowledgePanelFindingsLabel" = "Hallazgos";
 "knowledgePanelFocusNearby" = "Enfocar lo cercano";
+"knowledgePanelFromCard" = "Tarjeta";
+"knowledgePanelFromCrewmateTab" = "Pestaña Tripulante";
+"knowledgePanelFromEarlier" = "Antes";
+"knowledgePanelFromMessage" = "Mensaje";
+"knowledgePanelFromSettings" = "Ajustes";
+"knowledgePanelFromStanding" = "Respuesta vigente";
 "knowledgePanelGraphLabel" = "Conceptos en tres dimensiones";
 "knowledgePanelGraphLegend" = "Flecha continua: afirmación registrada · Línea discontinua: se leen juntos · La profundidad solo es diseño";
 "knowledgePanelHeardCard" = "Lo dijiste tú, en la tarjeta «%1$@»";
@@ -6142,12 +6148,6 @@
 "settingsKnowledgeCancel" = "Cancelar";
 "settingsKnowledgeChangedMost" = "Cambiadas más a menudo";
 "settingsKnowledgeEdit" = "Editar";
-"settingsKnowledgeFromCard" = "Tarjeta";
-"settingsKnowledgeFromCrewmateTab" = "Pestaña Tripulante";
-"settingsKnowledgeFromEarlier" = "Antes";
-"settingsKnowledgeFromMessage" = "Mensaje";
-"settingsKnowledgeFromSettings" = "Ajustes";
-"settingsKnowledgeFromStanding" = "Respuesta vigente";
 "settingsKnowledgeKeep" = "Conservar";
 "settingsKnowledgeKeptAbout" = "Guardado de fuentes que pediste conservar.";
 "settingsKnowledgeNewRule" = "Nueva regla";

@@ -3013,6 +3013,12 @@
     <string name="knowledgePanelFindingsColumn">知見</string>
     <string name="knowledgePanelFindingsLabel">知見</string>
     <string name="knowledgePanelFocusNearby">近くに絞る</string>
+    <string name="knowledgePanelFromCard">カード</string>
+    <string name="knowledgePanelFromCrewmateTab">乗組員タブ</string>
+    <string name="knowledgePanelFromEarlier">以前</string>
+    <string name="knowledgePanelFromMessage">メッセージ</string>
+    <string name="knowledgePanelFromSettings">設定</string>
+    <string name="knowledgePanelFromStanding">有効な返信</string>
     <plurals name="knowledgePanelGraphConceptsOf">
         <item quantity="other">概念%1$s件中%2$s件</item>
     </plurals>
@@ -6895,12 +6901,6 @@
     <plurals name="settingsKnowledgeFindRules">
         <item quantity="other">%1$s 件のルールを検索</item>
     </plurals>
-    <string name="settingsKnowledgeFromCard">カード</string>
-    <string name="settingsKnowledgeFromCrewmateTab">乗組員タブ</string>
-    <string name="settingsKnowledgeFromEarlier">以前</string>
-    <string name="settingsKnowledgeFromMessage">メッセージ</string>
-    <string name="settingsKnowledgeFromSettings">設定</string>
-    <string name="settingsKnowledgeFromStanding">有効な返信</string>
     <string name="settingsKnowledgeKeep">残す</string>
     <string name="settingsKnowledgeKeptAbout">保存を頼んだ情報源から残しています。</string>
     <string name="settingsKnowledgeNewRule">新しいルール</string>

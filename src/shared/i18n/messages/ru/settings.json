@@ -1592,12 +1592,6 @@
     "many": "Найти в {count} правилах",
     "other": "Найти в {count} правила"
   },
-  "settingsKnowledgeFromCard": "Карточка",
-  "settingsKnowledgeFromCrewmateTab": "Вкладка «Член экипажа»",
-  "settingsKnowledgeFromEarlier": "Раньше",
-  "settingsKnowledgeFromMessage": "Сообщение",
-  "settingsKnowledgeFromSettings": "Настройки",
-  "settingsKnowledgeFromStanding": "Постоянный ответ",
   "settingsKnowledgeKeep": "Оставить",
   "settingsKnowledgeKeptAbout": "Сохранено из источников, которые вы просили сохранить.",
   "settingsKnowledgeNewRule": "Новое правило",

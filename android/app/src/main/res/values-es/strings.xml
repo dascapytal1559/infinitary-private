@@ -3229,6 +3229,12 @@
     <string name="knowledgePanelFindingsColumn">Hallazgos</string>
     <string name="knowledgePanelFindingsLabel">Hallazgos</string>
     <string name="knowledgePanelFocusNearby">Enfocar lo cercano</string>
+    <string name="knowledgePanelFromCard">Tarjeta</string>
+    <string name="knowledgePanelFromCrewmateTab">Pestaña Tripulante</string>
+    <string name="knowledgePanelFromEarlier">Antes</string>
+    <string name="knowledgePanelFromMessage">Mensaje</string>
+    <string name="knowledgePanelFromSettings">Ajustes</string>
+    <string name="knowledgePanelFromStanding">Respuesta vigente</string>
     <plurals name="knowledgePanelGraphConceptsOf">
         <item quantity="one">%2$s de %1$s conceptos</item>
         <item quantity="many">%2$s de %1$s de conceptos</item>
@@ -7395,12 +7401,6 @@
         <item quantity="many">Buscar en %1$s de reglas</item>
         <item quantity="other">Buscar en %1$s reglas</item>
     </plurals>
-    <string name="settingsKnowledgeFromCard">Tarjeta</string>
-    <string name="settingsKnowledgeFromCrewmateTab">Pestaña Tripulante</string>
-    <string name="settingsKnowledgeFromEarlier">Antes</string>
-    <string name="settingsKnowledgeFromMessage">Mensaje</string>
-    <string name="settingsKnowledgeFromSettings">Ajustes</string>
-    <string name="settingsKnowledgeFromStanding">Respuesta vigente</string>
     <string name="settingsKnowledgeKeep">Conservar</string>
     <string name="settingsKnowledgeKeptAbout">Guardado de fuentes que pediste conservar.</string>
     <string name="settingsKnowledgeNewRule">Nueva regla</string>

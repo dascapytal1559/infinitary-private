@@ -143,6 +143,12 @@
   "knowledgePanelFindingsColumn": "Constatações",
   "knowledgePanelFindingsLabel": "Constatações",
   "knowledgePanelFocusNearby": "Focar na vizinhança",
+  "knowledgePanelFromCard": "Cartão",
+  "knowledgePanelFromCrewmateTab": "Aba Tripulante",
+  "knowledgePanelFromEarlier": "Antes",
+  "knowledgePanelFromMessage": "Mensagem",
+  "knowledgePanelFromSettings": "Ajustes",
+  "knowledgePanelFromStanding": "Resposta permanente",
   "knowledgePanelGraphConceptsOf": {
     "plural": "count",
     "one": "{shown} de {count} conceito",

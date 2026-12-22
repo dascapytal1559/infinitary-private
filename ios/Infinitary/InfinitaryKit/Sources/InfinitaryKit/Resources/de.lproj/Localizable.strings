@@ -2686,6 +2686,12 @@
 "knowledgePanelFindingsColumn" = "Erkenntnisse";
 "knowledgePanelFindingsLabel" = "Erkenntnisse";
 "knowledgePanelFocusNearby" = "Umgebung zeigen";
+"knowledgePanelFromCard" = "Karte";
+"knowledgePanelFromCrewmateTab" = "Tab „Crewmitglied“";
+"knowledgePanelFromEarlier" = "Früher";
+"knowledgePanelFromMessage" = "Nachricht";
+"knowledgePanelFromSettings" = "Einstellungen";
+"knowledgePanelFromStanding" = "Stehende Antwort";
 "knowledgePanelGraphLabel" = "Begriffe in drei Dimensionen";
 "knowledgePanelGraphLegend" = "Durchgezogener Pfeil: festgehaltene Aussage · Gestrichelte Linie: zusammen lesen · Die Tiefe dient nur der Anordnung";
 "knowledgePanelHeardCard" = "Von dir gehört: auf der Karte „%1$@“";
@@ -6142,12 +6148,6 @@
 "settingsKnowledgeCancel" = "Abbrechen";
 "settingsKnowledgeChangedMost" = "Am häufigsten geändert";
 "settingsKnowledgeEdit" = "Bearbeiten";
-"settingsKnowledgeFromCard" = "Karte";
-"settingsKnowledgeFromCrewmateTab" = "Tab „Crewmitglied“";
-"settingsKnowledgeFromEarlier" = "Früher";
-"settingsKnowledgeFromMessage" = "Nachricht";
-"settingsKnowledgeFromSettings" = "Einstellungen";
-"settingsKnowledgeFromStanding" = "Stehende Antwort";
 "settingsKnowledgeKeep" = "Behalten";
 "settingsKnowledgeKeptAbout" = "Aus Quellen behalten, die du speichern lassen hast.";
 "settingsKnowledgeNewRule" = "Neue Regel";

@@ -3013,6 +3013,12 @@
     <string name="knowledgePanelFindingsColumn">發現</string>
     <string name="knowledgePanelFindingsLabel">發現</string>
     <string name="knowledgePanelFocusNearby">聚焦附近</string>
+    <string name="knowledgePanelFromCard">卡片</string>
+    <string name="knowledgePanelFromCrewmateTab">船員分頁</string>
+    <string name="knowledgePanelFromEarlier">先前</string>
+    <string name="knowledgePanelFromMessage">訊息</string>
+    <string name="knowledgePanelFromSettings">設定</string>
+    <string name="knowledgePanelFromStanding">有效回覆</string>
     <plurals name="knowledgePanelGraphConceptsOf">
         <item quantity="other">%1$s 個概念中的 %2$s 個</item>
     </plurals>
@@ -6895,12 +6901,6 @@
     <plurals name="settingsKnowledgeFindRules">
         <item quantity="other">在 %1$s 條規則中尋找</item>
     </plurals>
-    <string name="settingsKnowledgeFromCard">卡片</string>
-    <string name="settingsKnowledgeFromCrewmateTab">船員分頁</string>
-    <string name="settingsKnowledgeFromEarlier">先前</string>
-    <string name="settingsKnowledgeFromMessage">訊息</string>
-    <string name="settingsKnowledgeFromSettings">設定</string>
-    <string name="settingsKnowledgeFromStanding">有效回覆</string>
     <string name="settingsKnowledgeKeep">保留</string>
     <string name="settingsKnowledgeKeptAbout">從你要求儲存的來源中保留。</string>
     <string name="settingsKnowledgeNewRule">新規則</string>

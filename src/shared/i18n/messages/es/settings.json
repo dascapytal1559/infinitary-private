@@ -1555,12 +1555,6 @@
     "many": "Buscar en {count} de reglas",
     "other": "Buscar en {count} reglas"
   },
-  "settingsKnowledgeFromCard": "Tarjeta",
-  "settingsKnowledgeFromCrewmateTab": "Pestaña Tripulante",
-  "settingsKnowledgeFromEarlier": "Antes",
-  "settingsKnowledgeFromMessage": "Mensaje",
-  "settingsKnowledgeFromSettings": "Ajustes",
-  "settingsKnowledgeFromStanding": "Respuesta vigente",
   "settingsKnowledgeKeep": "Conservar",
   "settingsKnowledgeKeptAbout": "Guardado de fuentes que pediste conservar.",
   "settingsKnowledgeNewRule": "Nueva regla",
