@@ -68,14 +68,10 @@
   color: var(--fg-2);
   background: var(--bg-1);
 }
-/* --bg-3, since the Settings card itself is raised on --bg-2; over the
-   whole window, on the window's own ground, --bg-2. */
+/* --bg-3, since the Settings card itself is raised on --bg-2. */
 [data-settings-tab][aria-selected="true"] {
   color: var(--fg-1);
   background: var(--bg-3);
-}
-[data-settings-whole-window] [data-settings-tab][aria-selected="true"] {
-  background: var(--bg-2);
 }
 [data-settings-tab][aria-selected="true"]::before {
   content: "";

@@ -579,13 +579,6 @@ A card saved that way reads as waiting for its author's close-out, so the next s
 Showing the views side by side on wide windows (`docs/renderer.md`, "Side-by-side views") is the `side-by-side-views` settings row, written only while it is off, so a profile with nothing chosen needs no migration and an older build ignores the row and shows one view.
 The appearance it hands a view carries `sideBySideViews` only for a view whose hello lists the `side-by-side-views` change (`unreadLook`), since an older view's strict look refuses a field it does not know.
 
-## Where Settings opens
-
-Where Settings opens (`docs/renderer.md`, "Where Settings opens") is the `settings-place` settings row, written only while it is `window`, so a profile with nothing chosen needs no migration and an older build ignores the row and opens Settings as it always did.
-A computer showing another's first mate keeps the same choice beside its own look in `settings-place.json` (`docs/view.md`), since an older version reads `appearance.json` strictly.
-The appearance it hands a view carries `settingsPlace` only for a view whose hello lists the `settings-place` change (`unreadLook`), since an older view's strict look refuses a field it does not know.
-The phones keep their own Settings and read nothing of it.
-
 ## Panel spacing
 
 Panel spacing (`docs/renderer.md`, "Panel spacing") is the `panel-spacing` settings row, written only for a spacing other than 12, so a profile with nothing chosen needs no migration and an older build ignores the row and draws the rails' own gap.

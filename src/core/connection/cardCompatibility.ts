@@ -46,8 +46,6 @@ export const CREW_LABELS = contractChange("crew-labels");
 export const PROJECT_LABELS = contractChange("project-labels");
 /** The list view of the main stage in the look (`card-view.md`). */
 export const CARD_VIEW = contractChange("card-view");
-/** Where Settings opens on the desktop in the look (`settings-place.md`). */
-export const SETTINGS_PLACE = contractChange("settings-place");
 /** The space between rail panels in the look (`panel-spacing.md`). */
 export const PANEL_SPACING = contractChange("panel-spacing");
 /** Side-by-side views on wide windows in the look (`side-by-side-views.md`). */

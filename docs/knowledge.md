@@ -309,7 +309,7 @@ The panel's card view, `src/panels/knowledge/cards/browser.tsx`, stays the phone
 Settings opens on the rules, every one, with nothing open, each time.
 It opens at what an item names: `d:<id>` a rule, `tab:<tab>` a tab, and `entry:<id>[@revision]` an entry at a revision, which is what the panel's rows, a card's reference and a Knowledge used row open (`openKnowledgeEntry`).
 The first mate's `show-settings` takes the same section and items.
-Ask about this starts the message in the message box and leaves the Settings card up, so what the question is about stays in view; from Settings over the whole window it goes home first (`docs/renderer.md`, "Where Settings opens").
+Ask about this starts the message in the message box and leaves the Settings card up, so what the question is about stays in view.
 
 Under Find, one row chooses what the list holds: Rules, Findings, Concepts and Graph, each with its count (`KnowledgeViews.tsx`); the arrows walk it and choose as they go.
 When the list is too narrow for every count, the counts go, and then the row wraps, so no view's name is cut.

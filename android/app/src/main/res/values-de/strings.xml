@@ -3741,7 +3741,6 @@
     <string name="panelChangeRightSide">Die rechte Seite des Fensters zeigen</string>
     <string name="panelChangeRunbook">Welche Leitfäden aktiv sind</string>
     <string name="panelChangeRunbookCopy">Eigene Kopie eines Leitfadens anlegen</string>
-    <string name="panelChangeSettingsPlace">Wo sich Einstellungen öffnen</string>
     <string name="panelChangeShowInDock">Im Dock anzeigen</string>
     <string name="panelChangeShowWhatsNew">Neuigkeiten anzeigen</string>
     <string name="panelChangeSideBySideViews">Ansichten in breiten Fenstern nebeneinander zeigen</string>
@@ -5747,10 +5746,6 @@
     <string name="settingsAppearanceProjectLabelsDescription">Wie Projekte auf der Startseite erscheinen, wenn du die Crew nach Projekt gruppierst.</string>
     <string name="settingsAppearanceProjectLabelsIcons">Symbole</string>
     <string name="settingsAppearanceProjectLabelsNames">Namen</string>
-    <string name="settingsAppearanceSettingsPlace">Wo sich Einstellungen öffnen</string>
-    <string name="settingsAppearanceSettingsPlaceCard">Karte</string>
-    <string name="settingsAppearanceSettingsPlaceDescription">Als maximierte Karte über dem Nachrichtenfeld oder über dem ganzen Fenster.</string>
-    <string name="settingsAppearanceSettingsPlaceWindow">Ganzes Fenster</string>
     <string name="settingsAppearanceSideBySide">Ansichten in breiten Fenstern nebeneinander zeigen</string>
     <string name="settingsAppearanceSideBySideDescription">In einem breiten Fenster erscheinen die Liste, die Karte und die Unterhaltung als Spalten.</string>
     <string name="settingsAppearanceSize">Größe</string>
@@ -7421,7 +7416,6 @@
     <string name="settingsPlaceWordsProjectLabels">Symbole, Namen, Projektnamen, Crew-Animation</string>
     <string name="settingsPlaceWordsPurge">löschen, entfernen, aufräumen, Speicherplatz</string>
     <string name="settingsPlaceWordsReset">neu beginnen, löschen, Werkseinstellungen</string>
-    <string name="settingsPlaceWordsSettingsPlace">ganzes Fenster, Vollbild, Einstellungskarte, Einstellungsseite, Zahnrad</string>
     <string name="settingsPlaceWordsSize">Zoom, Skalierung, Schriftgröße, größer, kleiner</string>
     <string name="settingsPlaceWordsSound">Ton, Audio, Musik</string>
     <string name="settingsPlaceWordsStartAtLogin">Systemstart, starten, öffnen, Anmeldung</string>

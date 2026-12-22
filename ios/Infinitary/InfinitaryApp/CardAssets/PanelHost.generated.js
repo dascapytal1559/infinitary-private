@@ -6556,7 +6556,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "crew-motion": true,
     "crew-spotlight": true,
     "side-by-side-views": true,
-    "settings-place": true,
     "panel-spacing": true,
     "left-side": true,
     "right-side": true,
@@ -107407,39 +107406,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Make your own copy of a runbook`;
   }
-  function panelChangeSettingsPlace() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `مكان فتح الإعدادات`;
-      case "de":
-        return `Wo sich Einstellungen öffnen`;
-      case "es":
-        return `Dónde se abre Configuración`;
-      case "fr":
-        return `Où s’ouvrent les Réglages`;
-      case "ja":
-        return `設定を開く場所`;
-      case "ko":
-        return `설정이 열리는 곳`;
-      case "pl":
-        return `Gdzie otwierają się Ustawienia`;
-      case "pt-BR":
-        return `Onde os Ajustes abrem`;
-      case "ru":
-        return `Где открываются настройки`;
-      case "vi":
-        return `Nơi Cài đặt mở ra`;
-      case "zh-Hans":
-        return `设置的打开位置`;
-      case "zh-Hant":
-        return `設定的開啟位置`;
-      case "en-XA":
-        return `[Ŵĥéŕé Šéţţîñĝš öþéñš ~~~~~~~]`;
-      case "ar-XB":
-        return `‮Where Settings opens‬`;
-    }
-    return `Where Settings opens`;
-  }
   function panelChangeShowInDock() {
     switch (currentLanguage()) {
       case "ar":
@@ -142430,138 +142396,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Names‬`;
     }
     return `Names`;
-  }
-  function settingsAppearanceSettingsPlace() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `مكان فتح الإعدادات`;
-      case "de":
-        return `Wo sich Einstellungen öffnen`;
-      case "es":
-        return `Dónde se abre Configuración`;
-      case "fr":
-        return `Où s’ouvrent les Réglages`;
-      case "ja":
-        return `設定を開く場所`;
-      case "ko":
-        return `설정이 열리는 곳`;
-      case "pl":
-        return `Gdzie otwierają się Ustawienia`;
-      case "pt-BR":
-        return `Onde os Ajustes abrem`;
-      case "ru":
-        return `Где открываются настройки`;
-      case "vi":
-        return `Nơi Cài đặt mở ra`;
-      case "zh-Hans":
-        return `设置的打开位置`;
-      case "zh-Hant":
-        return `設定的開啟位置`;
-      case "en-XA":
-        return `[Ŵĥéŕé Šéţţîñĝš öþéñš ~~~~~~~]`;
-      case "ar-XB":
-        return `‮Where Settings opens‬`;
-    }
-    return `Where Settings opens`;
-  }
-  function settingsAppearanceSettingsPlaceCard() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `بطاقة`;
-      case "de":
-        return `Karte`;
-      case "es":
-        return `Tarjeta`;
-      case "fr":
-        return `Carte`;
-      case "ja":
-        return `カード`;
-      case "ko":
-        return `카드`;
-      case "pl":
-        return `Karta`;
-      case "pt-BR":
-        return `Cartão`;
-      case "ru":
-        return `Карточка`;
-      case "vi":
-        return `Thẻ`;
-      case "zh-Hans":
-        return `卡片`;
-      case "zh-Hant":
-        return `卡片`;
-      case "en-XA":
-        return `[Çáŕð ~~]`;
-      case "ar-XB":
-        return `‮Card‬`;
-    }
-    return `Card`;
-  }
-  function settingsAppearanceSettingsPlaceDescription() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `كبطاقة مكبّرة فوق مربع الرسالة، أو على النافذة كلها.`;
-      case "de":
-        return `Als maximierte Karte über dem Nachrichtenfeld oder über dem ganzen Fenster.`;
-      case "es":
-        return `Como una tarjeta maximizada sobre el cuadro de mensaje, o en toda la ventana.`;
-      case "fr":
-        return `En carte agrandie au-dessus de la zone de message, ou sur toute la fenêtre.`;
-      case "ja":
-        return `メッセージ欄の上に最大化したカードとして、またはウインドウ全体に開きます。`;
-      case "ko":
-        return `메시지 상자 위에 최대화된 카드로 열거나, 창 전체에 열어요.`;
-      case "pl":
-        return `Jako zmaksymalizowana karta nad polem wiadomości albo na całe okno.`;
-      case "pt-BR":
-        return `Como um cartão maximizado acima da caixa de mensagem, ou na janela inteira.`;
-      case "ru":
-        return `Развёрнутой карточкой над полем сообщения или на всё окно.`;
-      case "vi":
-        return `Dưới dạng thẻ phóng to hết cỡ phía trên ô tin nhắn, hoặc trên toàn bộ cửa sổ.`;
-      case "zh-Hans":
-        return `以最大化卡片显示在消息框上方，或占满整个窗口。`;
-      case "zh-Hant":
-        return `以最大化卡片顯示在訊息框上方，或佔滿整個視窗。`;
-      case "en-XA":
-        return `[Åš á ɱáẋîɱîžéð çáŕð áƀöṽé ţĥé ɱéššáĝé ƀöẋ, öŕ öṽéŕ ţĥé ŵĥöļé ŵîñðöŵ. ~~~~~~~~~~~~~~~~~~~~~~~]`;
-      case "ar-XB":
-        return `‮As a maximized card above the message box, or over the whole window.‬`;
-    }
-    return `As a maximized card above the message box, or over the whole window.`;
-  }
-  function settingsAppearanceSettingsPlaceWindow() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `النافذة كلها`;
-      case "de":
-        return `Ganzes Fenster`;
-      case "es":
-        return `Toda la ventana`;
-      case "fr":
-        return `Toute la fenêtre`;
-      case "ja":
-        return `ウインドウ全体`;
-      case "ko":
-        return `창 전체`;
-      case "pl":
-        return `Całe okno`;
-      case "pt-BR":
-        return `Janela inteira`;
-      case "ru":
-        return `Всё окно`;
-      case "vi":
-        return `Toàn cửa sổ`;
-      case "zh-Hans":
-        return `整个窗口`;
-      case "zh-Hant":
-        return `整個視窗`;
-      case "en-XA":
-        return `[Ŵĥöļé ŵîñðöŵ ~~~~]`;
-      case "ar-XB":
-        return `‮Whole window‬`;
-    }
-    return `Whole window`;
   }
   function settingsAppearanceSideBySide() {
     switch (currentLanguage()) {
@@ -197820,39 +197654,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮start over, erase, factory‬`;
     }
     return `start over, erase, factory`;
-  }
-  function settingsPlaceWordsSettingsPlace() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `نافذة كاملة، ملء الشاشة، بطاقة الإعدادات، صفحة الإعدادات، الترس`;
-      case "de":
-        return `ganzes Fenster, Vollbild, Einstellungskarte, Einstellungsseite, Zahnrad`;
-      case "es":
-        return `ventana completa, pantalla completa, tarjeta de configuración, página de configuración, engranaje`;
-      case "fr":
-        return `fenêtre entière, plein écran, carte des réglages, page des réglages, engrenage`;
-      case "ja":
-        return `ウインドウ全体、全画面、設定カード、設定ページ、歯車`;
-      case "ko":
-        return `전체 창, 전체 화면, 설정 카드, 설정 페이지, 톱니바퀴`;
-      case "pl":
-        return `całe okno, pełny ekran, karta ustawień, strona ustawień, zębatka`;
-      case "pt-BR":
-        return `janela inteira, tela cheia, cartão de ajustes, página de ajustes, engrenagem`;
-      case "ru":
-        return `всё окно, полный экран, карточка настроек, страница настроек, шестерёнка`;
-      case "vi":
-        return `toàn cửa sổ, toàn màn hình, thẻ cài đặt, trang cài đặt, bánh răng`;
-      case "zh-Hans":
-        return `整个窗口、全屏、设置卡片、设置页面、齿轮`;
-      case "zh-Hant":
-        return `整個視窗、全螢幕、設定卡片、設定頁面、齒輪`;
-      case "en-XA":
-        return `[ƒûļļ ŵîñðöŵ, ƒûļļ šçŕééñ, šéţţîñĝš çáŕð, šéţţîñĝš þáĝé, ĝéáŕ ~~~~~~~~~~~~~~~~~~~~]`;
-      case "ar-XB":
-        return `‮full window, full screen, settings card, settings page, gear‬`;
-    }
-    return `full window, full screen, settings card, settings page, gear`;
   }
   function settingsPlaceWordsSize() {
     switch (currentLanguage()) {
@@ -277703,7 +277504,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     panelChangeRightSide,
     panelChangeRunbook,
     panelChangeRunbookCopy,
-    panelChangeSettingsPlace,
     panelChangeShowInDock,
     panelChangeShowWhatsNew,
     panelChangeSideBySideViews,
@@ -278597,10 +278397,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsAppearanceProjectLabelsDescription,
     settingsAppearanceProjectLabelsIcons,
     settingsAppearanceProjectLabelsNames,
-    settingsAppearanceSettingsPlace,
-    settingsAppearanceSettingsPlaceCard,
-    settingsAppearanceSettingsPlaceDescription,
-    settingsAppearanceSettingsPlaceWindow,
     settingsAppearanceSideBySide,
     settingsAppearanceSideBySideDescription,
     settingsAppearanceSize,
@@ -280148,7 +279944,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsPlaceWordsProjectLabels,
     settingsPlaceWordsPurge,
     settingsPlaceWordsReset,
-    settingsPlaceWordsSettingsPlace,
     settingsPlaceWordsSize,
     settingsPlaceWordsSound,
     settingsPlaceWordsStartAtLogin,
@@ -285110,7 +284905,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "panelChangeRightSide": [],
     "panelChangeRunbook": [],
     "panelChangeRunbookCopy": [],
-    "panelChangeSettingsPlace": [],
     "panelChangeShowInDock": [],
     "panelChangeShowWhatsNew": [],
     "panelChangeSideBySideViews": [],
@@ -286004,10 +285798,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsAppearanceProjectLabelsDescription": [],
     "settingsAppearanceProjectLabelsIcons": [],
     "settingsAppearanceProjectLabelsNames": [],
-    "settingsAppearanceSettingsPlace": [],
-    "settingsAppearanceSettingsPlaceCard": [],
-    "settingsAppearanceSettingsPlaceDescription": [],
-    "settingsAppearanceSettingsPlaceWindow": [],
     "settingsAppearanceSideBySide": [],
     "settingsAppearanceSideBySideDescription": [],
     "settingsAppearanceSize": [],
@@ -287555,7 +287345,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsPlaceWordsProjectLabels": [],
     "settingsPlaceWordsPurge": [],
     "settingsPlaceWordsReset": [],
-    "settingsPlaceWordsSettingsPlace": [],
     "settingsPlaceWordsSize": [],
     "settingsPlaceWordsSound": [],
     "settingsPlaceWordsStartAtLogin": [],

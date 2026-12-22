@@ -3356,7 +3356,6 @@ panelChangeReleasePage
 panelChangeRightSide		
 panelChangeRunbook		
 panelChangeRunbookCopy		
-panelChangeSettingsPlace		
 panelChangeShowInDock		
 panelChangeShowWhatsNew		
 panelChangeSideBySideViews		
@@ -5098,10 +5097,6 @@ settingsAppearanceProjectLabels
 settingsAppearanceProjectLabelsDescription		
 settingsAppearanceProjectLabelsIcons		
 settingsAppearanceProjectLabelsNames		
-settingsAppearanceSettingsPlace		
-settingsAppearanceSettingsPlaceCard		
-settingsAppearanceSettingsPlaceDescription		
-settingsAppearanceSettingsPlaceWindow		
 settingsAppearanceSideBySide		
 settingsAppearanceSideBySideDescription		
 settingsAppearanceSize		
@@ -6649,7 +6644,6 @@ settingsPlaceWordsPanelSpacing
 settingsPlaceWordsProjectLabels		
 settingsPlaceWordsPurge		
 settingsPlaceWordsReset		
-settingsPlaceWordsSettingsPlace		
 settingsPlaceWordsSize		
 settingsPlaceWordsSound		
 settingsPlaceWordsStartAtLogin		

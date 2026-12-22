@@ -78,9 +78,6 @@ export const crewSpotlightValue = (c: unknown) => ({
   spotlight: look(c).crewSpotlight ?? ("everyone" as const),
 });
 export const sideBySideValue = (c: unknown) => ({ on: look(c).sideBySideViews ?? true });
-export const settingsPlaceValue = (c: unknown) => ({
-  place: look(c).settingsPlace ?? ("card" as const),
-});
 export const panelSpacingValue = (c: unknown) => ({
   spacing: look(c).panelSpacing ?? DEFAULT_PANEL_SPACING,
 });

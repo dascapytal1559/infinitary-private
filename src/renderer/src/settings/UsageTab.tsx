@@ -281,14 +281,11 @@ export function UsageTab() {
 }
 
 /**
- * Leaves Settings, its card or the whole window, with focus on the top bar's
- * Wrapped door, when the door opened the view (docs/usage.md, "The December
- * door"). The door stays mounted through Settings, so it draws with the next frame.
+ * Hides the Settings card with focus on the top bar's Wrapped door, when the
+ * door opened the view (docs/usage.md, "The December door").
  */
 function leaveForDoor(): void {
-  const store = useShellStore.getState();
-  if (store.view === "settings") store.setView("home");
-  else store.closeHeldEntry(SETTINGS_ENTRY_ID);
+  useShellStore.getState().closeHeldEntry(SETTINGS_ENTRY_ID);
   requestAnimationFrame(() => {
     const door = document.querySelector<HTMLElement>("[data-wrapped-door]");
     if (door) focusWithRing(door);

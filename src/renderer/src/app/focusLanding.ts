@@ -42,10 +42,10 @@ function typingRest(target: EventTarget | null): boolean {
   return !target.matches(":focus-visible");
 }
 
-/** Settings is open: over the whole window, or as a card, shown or behind another. */
-const settingsUp = (s: ShellState) => s.view === "settings" || s.records.some(isSettingsRecord);
+/** Settings is open as a card, shown or behind another. */
+const settingsUp = (s: ShellState) => s.records.some(isSettingsRecord);
 /** Settings is open and nothing stands before it. */
-const settingsInFront = (s: ShellState) => s.view === "settings" || settingsShown(s);
+const settingsInFront = (s: ShellState) => settingsShown(s);
 
 function trackRest(): () => void {
   const focusIn = (event: FocusEvent) => {
@@ -68,7 +68,7 @@ function trackRest(): () => void {
       // Leaving Settings returns focus where it was: its controls are gone,
       // and the fallback lands by the fact from before it opened. The card
       // leaves the message box in reach, where focus may rest by now.
-      if (previous.view === "settings" || restedInSettings) restedTyping = typingBeforeSettings;
+      if (restedInSettings) restedTyping = typingBeforeSettings;
       typingBeforeSettings = null;
     }
   });
@@ -104,8 +104,7 @@ export function typingWhereFocusRested(): boolean {
 }
 
 /**
- * Whether the shown Settings card gives lost focus its next place itself, as
- * Settings over the whole window does. A row takes focus back after its save
+ * Whether the shown Settings card gives lost focus its next place itself. A row takes focus back after its save
  * or its question, and the row a door named takes it once its control
  * enables (`landOn`, settings/settingsLanding.ts), each only while nothing
  * else holds it.
@@ -122,7 +121,7 @@ export function landLostFocus(): void {
   const overlay = isCardOverlayPage();
   // By its name, never its label, which reads in the app's language.
   const prompt = document.querySelector<HTMLElement>('[name="task-prompt"]');
-  // Settings over the whole window and the first-launch gate have no available main message: nothing to land on.
+  // The first-launch gate has no available main message: nothing to land on.
   if (!overlay && (!prompt || !available(prompt))) {
     waitingForCard = false;
     return;

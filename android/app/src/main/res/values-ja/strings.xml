@@ -3614,7 +3614,6 @@
     <string name="panelChangeRightSide">ウィンドウの右側を表示</string>
     <string name="panelChangeRunbook">有効なランブック</string>
     <string name="panelChangeRunbookCopy">ランブックの自分用コピーを作る</string>
-    <string name="panelChangeSettingsPlace">設定を開く場所</string>
     <string name="panelChangeShowInDock">Dockに表示</string>
     <string name="panelChangeShowWhatsNew">新機能を表示</string>
     <string name="panelChangeSideBySideViews">広いウィンドウでビューを並べて表示</string>
@@ -5532,10 +5531,6 @@
     <string name="settingsAppearanceProjectLabelsDescription">クルーをプロジェクトごとにまとめたときの、ホームでのプロジェクトの表示方法です。</string>
     <string name="settingsAppearanceProjectLabelsIcons">アイコン</string>
     <string name="settingsAppearanceProjectLabelsNames">名前</string>
-    <string name="settingsAppearanceSettingsPlace">設定を開く場所</string>
-    <string name="settingsAppearanceSettingsPlaceCard">カード</string>
-    <string name="settingsAppearanceSettingsPlaceDescription">メッセージ欄の上に最大化したカードとして、またはウインドウ全体に開きます。</string>
-    <string name="settingsAppearanceSettingsPlaceWindow">ウインドウ全体</string>
     <string name="settingsAppearanceSideBySide">広いウィンドウでビューを並べて表示</string>
     <string name="settingsAppearanceSideBySideDescription">広いウィンドウでは、リスト、カード、会話が列として並びます。</string>
     <string name="settingsAppearanceSize">サイズ</string>
@@ -7165,7 +7160,6 @@
     <string name="settingsPlaceWordsProjectLabels">アイコン、名前、プロジェクト名、クルーのアニメーション</string>
     <string name="settingsPlaceWordsPurge">削除, 消去, 片付け, ディスク容量</string>
     <string name="settingsPlaceWordsReset">やり直す, 消去, 初期化</string>
-    <string name="settingsPlaceWordsSettingsPlace">ウインドウ全体、全画面、設定カード、設定ページ、歯車</string>
     <string name="settingsPlaceWordsSize">ズーム, 拡大縮小, 文字サイズ, 大きく, 小さく</string>
     <string name="settingsPlaceWordsSound">サウンド, 音, 音楽</string>
     <string name="settingsPlaceWordsStartAtLogin">起動, 開始, 開く, スタートアップ</string>

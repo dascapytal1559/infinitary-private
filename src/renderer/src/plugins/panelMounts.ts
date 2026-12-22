@@ -43,7 +43,7 @@ import { railStore } from "./railStore";
  * the captain's layout, what each panel's own code said, what refused one,
  * how each of the captain's own bodies fared, what each rail folded or
  * gathered into its More row for room, and whether the rails themselves are
- * folded away or Settings is open. Sent to the core whenever
+ * folded away. Sent to the core whenever
  * it changes, where a crewmate's `place_panel` waits on it and the
  * Firstmate's surfaces list reads it.
  */
@@ -229,13 +229,8 @@ export function readPanelMounts(facts: MountFacts): PanelMount[] {
   return mounts.map((mount) => (ON_RAIL_STATES.has(mount.state) ? { ...mount, away } : mount));
 }
 
-/**
- * Settings over the whole window folds the rails away (App.tsx), which the
- * answer names apart from the other folds; the Settings card folds them as
- * any card does.
- */
+/** Whether the rails are folded away now; the Settings card folds them as any card does. */
 function awayNow(): RailsAway | null {
-  if (useShellStore.getState().view === "settings") return "settings";
   return railsFolded() ? "folded" : null;
 }
 

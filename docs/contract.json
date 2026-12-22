@@ -110946,13 +110946,6 @@
               "list"
             ]
           },
-          "settingsPlace": {
-            "type": "string",
-            "enum": [
-              "card",
-              "window"
-            ]
-          },
           "panelSpacing": {
             "type": "integer",
             "minimum": 0,
@@ -123957,13 +123950,6 @@
                   "list"
                 ]
               },
-              "settingsPlace": {
-                "type": "string",
-                "enum": [
-                  "card",
-                  "window"
-                ]
-              },
               "panelSpacing": {
                 "type": "integer",
                 "minimum": 0,
@@ -126103,13 +126089,6 @@
             "enum": [
               "stack",
               "list"
-            ]
-          },
-          "settingsPlace": {
-            "type": "string",
-            "enum": [
-              "card",
-              "window"
             ]
           },
           "panelSpacing": {
@@ -128909,13 +128888,6 @@
                 "enum": [
                   "stack",
                   "list"
-                ]
-              },
-              "settingsPlace": {
-                "type": "string",
-                "enum": [
-                  "card",
-                  "window"
                 ]
               },
               "panelSpacing": {
@@ -152215,7 +152187,6 @@
                       "crew-motion",
                       "crew-spotlight",
                       "side-by-side-views",
-                      "settings-place",
                       "panel-spacing",
                       "left-side",
                       "right-side",
@@ -152933,7 +152904,6 @@
                       "crew-motion",
                       "crew-spotlight",
                       "side-by-side-views",
-                      "settings-place",
                       "panel-spacing",
                       "left-side",
                       "right-side",
@@ -153870,7 +153840,6 @@
                       "crew-motion",
                       "crew-spotlight",
                       "side-by-side-views",
-                      "settings-place",
                       "panel-spacing",
                       "left-side",
                       "right-side",
@@ -187521,7 +187490,6 @@
                       "crew-motion",
                       "crew-spotlight",
                       "side-by-side-views",
-                      "settings-place",
                       "panel-spacing",
                       "left-side",
                       "right-side",
@@ -188239,7 +188207,6 @@
                       "crew-motion",
                       "crew-spotlight",
                       "side-by-side-views",
-                      "settings-place",
                       "panel-spacing",
                       "left-side",
                       "right-side",
@@ -189036,7 +189003,6 @@
                       "crew-motion",
                       "crew-spotlight",
                       "side-by-side-views",
-                      "settings-place",
                       "panel-spacing",
                       "left-side",
                       "right-side",
@@ -189468,13 +189434,6 @@
                 "enum": [
                   "stack",
                   "list"
-                ]
-              },
-              "settingsPlace": {
-                "type": "string",
-                "enum": [
-                  "card",
-                  "window"
                 ]
               },
               "panelSpacing": {

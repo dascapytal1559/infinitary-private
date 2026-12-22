@@ -242,13 +242,6 @@ export const crewSpotlightSchema = z.enum(["everyone", "working", "needs-you"]);
 export type CrewSpotlight = z.infer<typeof crewSpotlightSchema>;
 
 /**
- * Where Settings opens on the desktop (docs/renderer.md, "Where Settings
- * opens"): as a card on the stage, the default, or over the whole window.
- */
-export const settingsPlaceSchema = z.enum(["card", "window"]);
-export type SettingsPlace = z.infer<typeof settingsPlaceSchema>;
-
-/**
  * The space between one rail panel and the next, in CSS pixels at 100% size
  * (docs/renderer.md, "Panel spacing"). The default is the rail's own
  * `--space-3`, so a look that never chose one draws as upstream's.
@@ -352,13 +345,6 @@ export const appearanceSchema = z.strictObject({
    * row of its own, so an older build never meets it.
    */
   cardView: cardViewSchema.optional(),
-  /**
-   * Where Settings opens (docs/renderer.md, "Where Settings opens"): a card on
-   * the stage, or the whole window. Missing means the card, on a fresh
-   * install and an older one. The core keeps it in a row of its own, written
-   * only for the whole window, so an older build never meets it.
-   */
-  settingsPlace: settingsPlaceSchema.optional(),
   /**
    * The space between rail panels (docs/renderer.md, "Panel spacing").
    * Missing means `DEFAULT_PANEL_SPACING`, on a fresh install and an older

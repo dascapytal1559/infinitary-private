@@ -3230,7 +3230,6 @@
 "panelChangeRightSide" = "Afficher le côté droit de la fenêtre";
 "panelChangeRunbook" = "Les procédures activées";
 "panelChangeRunbookCopy" = "Faire votre copie d’une procédure";
-"panelChangeSettingsPlace" = "Où s’ouvrent les Réglages";
 "panelChangeShowInDock" = "Afficher dans le Dock";
 "panelChangeShowWhatsNew" = "Afficher les nouveautés";
 "panelChangeSideBySideViews" = "Afficher les vues côte à côte dans les fenêtres larges";
@@ -4884,10 +4883,6 @@
 "settingsAppearanceProjectLabelsDescription" = "Comment les projets apparaissent sur l’accueil quand vous regroupez l’équipage par projet.";
 "settingsAppearanceProjectLabelsIcons" = "Icônes";
 "settingsAppearanceProjectLabelsNames" = "Noms";
-"settingsAppearanceSettingsPlace" = "Où s’ouvrent les Réglages";
-"settingsAppearanceSettingsPlaceCard" = "Carte";
-"settingsAppearanceSettingsPlaceDescription" = "En carte agrandie au-dessus de la zone de message, ou sur toute la fenêtre.";
-"settingsAppearanceSettingsPlaceWindow" = "Toute la fenêtre";
 "settingsAppearanceSideBySide" = "Afficher les vues côte à côte dans les fenêtres larges";
 "settingsAppearanceSideBySideDescription" = "Dans une fenêtre large, la liste, la carte et la conversation s’affichent en colonnes.";
 "settingsAppearanceSize" = "Taille";
@@ -6394,7 +6389,6 @@
 "settingsPlaceWordsProjectLabels" = "icônes, noms, noms de projet, animation de l’équipage";
 "settingsPlaceWordsPurge" = "supprimer, effacer, nettoyer, espace disque";
 "settingsPlaceWordsReset" = "recommencer, effacer, usine";
-"settingsPlaceWordsSettingsPlace" = "fenêtre entière, plein écran, carte des réglages, page des réglages, engrenage";
 "settingsPlaceWordsSize" = "zoom, échelle, taille du texte, plus grand, plus petit";
 "settingsPlaceWordsSound" = "son, audio, musique";
 "settingsPlaceWordsStartAtLogin" = "démarrage, lancer, ouvrir, allumer";

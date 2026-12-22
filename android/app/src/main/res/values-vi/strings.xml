@@ -3614,7 +3614,6 @@
     <string name="panelChangeRightSide">Hiển thị bên phải cửa sổ</string>
     <string name="panelChangeRunbook">Những quy trình đang bật</string>
     <string name="panelChangeRunbookCopy">Tạo bản sao quy trình của riêng bạn</string>
-    <string name="panelChangeSettingsPlace">Nơi Cài đặt mở ra</string>
     <string name="panelChangeShowInDock">Hiện trên Dock</string>
     <string name="panelChangeShowWhatsNew">Hiện có gì mới</string>
     <string name="panelChangeSideBySideViews">Hiển thị các chế độ xem cạnh nhau trên cửa sổ rộng</string>
@@ -5532,10 +5531,6 @@
     <string name="settingsAppearanceProjectLabelsDescription">Cách các dự án hiện trên Trang chủ khi bạn nhóm phi hành đoàn theo dự án.</string>
     <string name="settingsAppearanceProjectLabelsIcons">Biểu tượng</string>
     <string name="settingsAppearanceProjectLabelsNames">Tên</string>
-    <string name="settingsAppearanceSettingsPlace">Nơi Cài đặt mở ra</string>
-    <string name="settingsAppearanceSettingsPlaceCard">Thẻ</string>
-    <string name="settingsAppearanceSettingsPlaceDescription">Dưới dạng thẻ phóng to hết cỡ phía trên ô tin nhắn, hoặc trên toàn bộ cửa sổ.</string>
-    <string name="settingsAppearanceSettingsPlaceWindow">Toàn cửa sổ</string>
     <string name="settingsAppearanceSideBySide">Hiển thị các chế độ xem cạnh nhau trên cửa sổ rộng</string>
     <string name="settingsAppearanceSideBySideDescription">Trên cửa sổ rộng, danh sách, thẻ và cuộc trò chuyện hiển thị thành các cột.</string>
     <string name="settingsAppearanceSize">Kích thước</string>
@@ -7165,7 +7160,6 @@
     <string name="settingsPlaceWordsProjectLabels">biểu tượng, tên, tên dự án, hoạt ảnh phi hành đoàn</string>
     <string name="settingsPlaceWordsPurge">xóa, xóa sạch, dọn dẹp, dung lượng ổ đĩa</string>
     <string name="settingsPlaceWordsReset">bắt đầu lại, xóa, khôi phục gốc</string>
-    <string name="settingsPlaceWordsSettingsPlace">toàn cửa sổ, toàn màn hình, thẻ cài đặt, trang cài đặt, bánh răng</string>
     <string name="settingsPlaceWordsSize">thu phóng, tỉ lệ, cỡ chữ, to hơn, nhỏ hơn</string>
     <string name="settingsPlaceWordsSound">âm thanh, nhạc</string>
     <string name="settingsPlaceWordsStartAtLogin">khởi động, mở, chạy, bật máy</string>

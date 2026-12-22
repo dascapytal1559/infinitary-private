@@ -3741,7 +3741,6 @@
     <string name="panelChangeRightSide">Show the right side of the window</string>
     <string name="panelChangeRunbook">Which runbooks are on</string>
     <string name="panelChangeRunbookCopy">Make your own copy of a runbook</string>
-    <string name="panelChangeSettingsPlace">Where Settings opens</string>
     <string name="panelChangeShowInDock">Show in the Dock</string>
     <string name="panelChangeShowWhatsNew">Show what\'s new</string>
     <string name="panelChangeSideBySideViews">Show views side by side on wide windows</string>
@@ -5747,10 +5746,6 @@
     <string name="settingsAppearanceProjectLabelsDescription">How projects appear on Home when you group the crew by project.</string>
     <string name="settingsAppearanceProjectLabelsIcons">Icons</string>
     <string name="settingsAppearanceProjectLabelsNames">Names</string>
-    <string name="settingsAppearanceSettingsPlace">Where Settings opens</string>
-    <string name="settingsAppearanceSettingsPlaceCard">Card</string>
-    <string name="settingsAppearanceSettingsPlaceDescription">As a maximized card above the message box, or over the whole window.</string>
-    <string name="settingsAppearanceSettingsPlaceWindow">Whole window</string>
     <string name="settingsAppearanceSideBySide">Show views side by side on wide windows</string>
     <string name="settingsAppearanceSideBySideDescription">On a wide window, the list, the card and the conversation show as columns.</string>
     <string name="settingsAppearanceSize">Size</string>
@@ -7421,7 +7416,6 @@
     <string name="settingsPlaceWordsProjectLabels">icons, names, project names, crew animation</string>
     <string name="settingsPlaceWordsPurge">delete, erase, clean up, disk space</string>
     <string name="settingsPlaceWordsReset">start over, erase, factory</string>
-    <string name="settingsPlaceWordsSettingsPlace">full window, full screen, settings card, settings page, gear</string>
     <string name="settingsPlaceWordsSize">zoom, scale, text size, bigger, smaller</string>
     <string name="settingsPlaceWordsSound">sound, audio, music</string>
     <string name="settingsPlaceWordsStartAtLogin">startup, launch, open, boot</string>

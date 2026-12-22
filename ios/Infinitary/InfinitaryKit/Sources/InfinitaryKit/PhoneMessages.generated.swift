@@ -3362,7 +3362,6 @@ public enum PhoneMessages {
     public static func `panelChangeRightSide`() -> String { PhoneWords.format("panelChangeRightSide", []) }
     public static func `panelChangeRunbook`() -> String { PhoneWords.format("panelChangeRunbook", []) }
     public static func `panelChangeRunbookCopy`() -> String { PhoneWords.format("panelChangeRunbookCopy", []) }
-    public static func `panelChangeSettingsPlace`() -> String { PhoneWords.format("panelChangeSettingsPlace", []) }
     public static func `panelChangeShowInDock`() -> String { PhoneWords.format("panelChangeShowInDock", []) }
     public static func `panelChangeShowWhatsNew`() -> String { PhoneWords.format("panelChangeShowWhatsNew", []) }
     public static func `panelChangeSideBySideViews`() -> String { PhoneWords.format("panelChangeSideBySideViews", []) }
@@ -5104,10 +5103,6 @@ public enum PhoneMessages {
     public static func `settingsAppearanceProjectLabelsDescription`() -> String { PhoneWords.format("settingsAppearanceProjectLabelsDescription", []) }
     public static func `settingsAppearanceProjectLabelsIcons`() -> String { PhoneWords.format("settingsAppearanceProjectLabelsIcons", []) }
     public static func `settingsAppearanceProjectLabelsNames`() -> String { PhoneWords.format("settingsAppearanceProjectLabelsNames", []) }
-    public static func `settingsAppearanceSettingsPlace`() -> String { PhoneWords.format("settingsAppearanceSettingsPlace", []) }
-    public static func `settingsAppearanceSettingsPlaceCard`() -> String { PhoneWords.format("settingsAppearanceSettingsPlaceCard", []) }
-    public static func `settingsAppearanceSettingsPlaceDescription`() -> String { PhoneWords.format("settingsAppearanceSettingsPlaceDescription", []) }
-    public static func `settingsAppearanceSettingsPlaceWindow`() -> String { PhoneWords.format("settingsAppearanceSettingsPlaceWindow", []) }
     public static func `settingsAppearanceSideBySide`() -> String { PhoneWords.format("settingsAppearanceSideBySide", []) }
     public static func `settingsAppearanceSideBySideDescription`() -> String { PhoneWords.format("settingsAppearanceSideBySideDescription", []) }
     public static func `settingsAppearanceSize`() -> String { PhoneWords.format("settingsAppearanceSize", []) }
@@ -6655,7 +6650,6 @@ public enum PhoneMessages {
     public static func `settingsPlaceWordsProjectLabels`() -> String { PhoneWords.format("settingsPlaceWordsProjectLabels", []) }
     public static func `settingsPlaceWordsPurge`() -> String { PhoneWords.format("settingsPlaceWordsPurge", []) }
     public static func `settingsPlaceWordsReset`() -> String { PhoneWords.format("settingsPlaceWordsReset", []) }
-    public static func `settingsPlaceWordsSettingsPlace`() -> String { PhoneWords.format("settingsPlaceWordsSettingsPlace", []) }
     public static func `settingsPlaceWordsSize`() -> String { PhoneWords.format("settingsPlaceWordsSize", []) }
     public static func `settingsPlaceWordsSound`() -> String { PhoneWords.format("settingsPlaceWordsSound", []) }
     public static func `settingsPlaceWordsStartAtLogin`() -> String { PhoneWords.format("settingsPlaceWordsStartAtLogin", []) }
@@ -12183,7 +12177,6 @@ extension PhoneWords {
         "panelChangeRightSide": [],
         "panelChangeRunbook": [],
         "panelChangeRunbookCopy": [],
-        "panelChangeSettingsPlace": [],
         "panelChangeShowInDock": [],
         "panelChangeShowWhatsNew": [],
         "panelChangeSideBySideViews": [],
@@ -13925,10 +13918,6 @@ extension PhoneWords {
         "settingsAppearanceProjectLabelsDescription": [],
         "settingsAppearanceProjectLabelsIcons": [],
         "settingsAppearanceProjectLabelsNames": [],
-        "settingsAppearanceSettingsPlace": [],
-        "settingsAppearanceSettingsPlaceCard": [],
-        "settingsAppearanceSettingsPlaceDescription": [],
-        "settingsAppearanceSettingsPlaceWindow": [],
         "settingsAppearanceSideBySide": [],
         "settingsAppearanceSideBySideDescription": [],
         "settingsAppearanceSize": [],
@@ -15476,7 +15465,6 @@ extension PhoneWords {
         "settingsPlaceWordsProjectLabels": [],
         "settingsPlaceWordsPurge": [],
         "settingsPlaceWordsReset": [],
-        "settingsPlaceWordsSettingsPlace": [],
         "settingsPlaceWordsSize": [],
         "settingsPlaceWordsSound": [],
         "settingsPlaceWordsStartAtLogin": [],

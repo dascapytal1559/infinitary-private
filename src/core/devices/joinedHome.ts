@@ -139,12 +139,6 @@ const projectLabelsFileSchema = z.strictObject({
   version: z.literal(1),
   labels: z.literal("names"),
 });
-/** Settings over the whole window, beside the look since an older version reads `appearance.json` strictly. */
-const SETTINGS_PLACE_FILE = "settings-place.json";
-const settingsPlaceFileSchema = z.strictObject({
-  version: z.literal(1),
-  place: z.literal("window"),
-});
 /** The space between rail panels when not the default, beside the look for the same reason. */
 const PANEL_SPACING_FILE = "panel-spacing.json";
 const panelSpacingFileSchema = z.strictObject({
@@ -690,7 +684,6 @@ export class JoinedHome {
         ...(size === undefined ? {} : { size }),
         ...(crewLabels === null ? {} : { crewLabels }),
         ...(this.namesProjects() ? { projectLabels: "names" as const } : {}),
-        ...(this.settingsInWindow() ? { settingsPlace: "window" as const } : {}),
         ...this.panelSpacing(),
         ...(notGrouped ? { crewGrouping: "none" as const } : {}),
         ...(colorTheme === null ? {} : { colorTheme }),
@@ -712,7 +705,6 @@ export class JoinedHome {
       ownColorThemes,
       crewLabels: _crewLabels,
       projectLabels,
-      settingsPlace,
       panelSpacing,
       crewGrouping,
       size: chosenSize,
@@ -738,9 +730,6 @@ export class JoinedHome {
     if (projectLabels === "names")
       this.write(PROJECT_LABELS_FILE, { version: 1, labels: projectLabels });
     else rmSync(join(this.dir, PROJECT_LABELS_FILE), { force: true });
-    if (settingsPlace === "window")
-      this.write(SETTINGS_PLACE_FILE, { version: 1, place: settingsPlace });
-    else rmSync(join(this.dir, SETTINGS_PLACE_FILE), { force: true });
     if (panelSpacing !== undefined && panelSpacing !== DEFAULT_PANEL_SPACING)
       this.write(PANEL_SPACING_FILE, { version: 1, spacing: panelSpacing });
     else rmSync(join(this.dir, PANEL_SPACING_FILE), { force: true });
@@ -869,17 +858,6 @@ export class JoinedHome {
       return crewLabelsFileSchema.parse(JSON.parse(readFileSync(path, "utf8"))).labels;
     } catch {
       return null;
-    }
-  }
-
-  /** Whether Settings over the whole window was chosen beside the look; a file that cannot be read is no. */
-  private settingsInWindow(): boolean {
-    const path = join(this.dir, SETTINGS_PLACE_FILE);
-    if (!existsSync(path)) return false;
-    try {
-      return settingsPlaceFileSchema.safeParse(JSON.parse(readFileSync(path, "utf8"))).success;
-    } catch {
-      return false;
     }
   }
 

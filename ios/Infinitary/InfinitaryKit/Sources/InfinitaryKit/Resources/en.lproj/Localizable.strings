@@ -3230,7 +3230,6 @@
 "panelChangeRightSide" = "Show the right side of the window";
 "panelChangeRunbook" = "Which runbooks are on";
 "panelChangeRunbookCopy" = "Make your own copy of a runbook";
-"panelChangeSettingsPlace" = "Where Settings opens";
 "panelChangeShowInDock" = "Show in the Dock";
 "panelChangeShowWhatsNew" = "Show what's new";
 "panelChangeSideBySideViews" = "Show views side by side on wide windows";
@@ -4884,10 +4883,6 @@
 "settingsAppearanceProjectLabelsDescription" = "How projects appear on Home when you group the crew by project.";
 "settingsAppearanceProjectLabelsIcons" = "Icons";
 "settingsAppearanceProjectLabelsNames" = "Names";
-"settingsAppearanceSettingsPlace" = "Where Settings opens";
-"settingsAppearanceSettingsPlaceCard" = "Card";
-"settingsAppearanceSettingsPlaceDescription" = "As a maximized card above the message box, or over the whole window.";
-"settingsAppearanceSettingsPlaceWindow" = "Whole window";
 "settingsAppearanceSideBySide" = "Show views side by side on wide windows";
 "settingsAppearanceSideBySideDescription" = "On a wide window, the list, the card and the conversation show as columns.";
 "settingsAppearanceSize" = "Size";
@@ -6394,7 +6389,6 @@
 "settingsPlaceWordsProjectLabels" = "icons, names, project names, crew animation";
 "settingsPlaceWordsPurge" = "delete, erase, clean up, disk space";
 "settingsPlaceWordsReset" = "start over, erase, factory";
-"settingsPlaceWordsSettingsPlace" = "full window, full screen, settings card, settings page, gear";
 "settingsPlaceWordsSize" = "zoom, scale, text size, bigger, smaller";
 "settingsPlaceWordsSound" = "sound, audio, music";
 "settingsPlaceWordsStartAtLogin" = "startup, launch, open, boot";

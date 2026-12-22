@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "fork-settings-opens-as-card",
+      "kind": "improvement",
+      "title": "Settings opens one way, as the card",
+      "body": "The Where Settings opens choice in Appearance is gone. Settings always opens as one card on the stage above the message box.",
+      "area": "fork",
+      "noPicture": "A fork build's note shows no pictures.",
+      "noDocsSite": "This fork publishes no help site.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

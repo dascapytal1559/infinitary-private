@@ -3868,7 +3868,6 @@
     <string name="panelChangeRightSide">Afficher le côté droit de la fenêtre</string>
     <string name="panelChangeRunbook">Les procédures activées</string>
     <string name="panelChangeRunbookCopy">Faire votre copie d’une procédure</string>
-    <string name="panelChangeSettingsPlace">Où s’ouvrent les Réglages</string>
     <string name="panelChangeShowInDock">Afficher dans le Dock</string>
     <string name="panelChangeShowWhatsNew">Afficher les nouveautés</string>
     <string name="panelChangeSideBySideViews">Afficher les vues côte à côte dans les fenêtres larges</string>
@@ -5962,10 +5961,6 @@
     <string name="settingsAppearanceProjectLabelsDescription">Comment les projets apparaissent sur l’accueil quand vous regroupez l’équipage par projet.</string>
     <string name="settingsAppearanceProjectLabelsIcons">Icônes</string>
     <string name="settingsAppearanceProjectLabelsNames">Noms</string>
-    <string name="settingsAppearanceSettingsPlace">Où s’ouvrent les Réglages</string>
-    <string name="settingsAppearanceSettingsPlaceCard">Carte</string>
-    <string name="settingsAppearanceSettingsPlaceDescription">En carte agrandie au-dessus de la zone de message, ou sur toute la fenêtre.</string>
-    <string name="settingsAppearanceSettingsPlaceWindow">Toute la fenêtre</string>
     <string name="settingsAppearanceSideBySide">Afficher les vues côte à côte dans les fenêtres larges</string>
     <string name="settingsAppearanceSideBySideDescription">Dans une fenêtre large, la liste, la carte et la conversation s’affichent en colonnes.</string>
     <string name="settingsAppearanceSize">Taille</string>
@@ -7677,7 +7672,6 @@
     <string name="settingsPlaceWordsProjectLabels">icônes, noms, noms de projet, animation de l’équipage</string>
     <string name="settingsPlaceWordsPurge">supprimer, effacer, nettoyer, espace disque</string>
     <string name="settingsPlaceWordsReset">recommencer, effacer, usine</string>
-    <string name="settingsPlaceWordsSettingsPlace">fenêtre entière, plein écran, carte des réglages, page des réglages, engrenage</string>
     <string name="settingsPlaceWordsSize">zoom, échelle, taille du texte, plus grand, plus petit</string>
     <string name="settingsPlaceWordsSound">son, audio, musique</string>
     <string name="settingsPlaceWordsStartAtLogin">démarrage, lancer, ouvrir, allumer</string>
