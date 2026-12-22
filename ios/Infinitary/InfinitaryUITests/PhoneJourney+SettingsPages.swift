@@ -258,7 +258,8 @@ extension PhoneJourney {
             XCTAssertEqual(app.buttons["automation-rule-\(id)"].frame.height, first.frame.height, accuracy: 0.5, "Always two lines: \(id)")
         }
         for action in ["pause", "resume", "review"] {
-            XCTAssertEqual(app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "automation-\(action)-")).count, 0,
+            let onRow = NSPredicate(format: "identifier BEGINSWITH %@ AND identifier != %@", "automation-\(action)-", "automation-pause-all")
+            XCTAssertEqual(app.buttons.matching(onRow).count, 0,
                            "No action on a row: \(action)")
         }
         settingsShows(settingsPart("automation-foot"), "Test Mac mini")
