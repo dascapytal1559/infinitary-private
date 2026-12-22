@@ -32494,26 +32494,6 @@ ${events}` : prompt;
   const EARLY_ELAPSED_PERCENT = 10;
   const SPEND_PRIORITY_CLAMP = 100;
   const SESSION_MAX_SECONDS = 5 * 3600;
-  const DAY_SECONDS = 86400;
-  const EXPIRY_WEIGHT_START_DAYS = 7;
-  const EXPIRY_WEIGHT_RAMP_DAYS = 2;
-  const EXPIRY_WEIGHT_LAST_DAY_DAYS = 1;
-  const EXPIRY_WEIGHT_RAMP = 2;
-  const EXPIRY_WEIGHT_LAST_DAY = 10;
-  function expiryWeightForDays(days) {
-    if (days >= EXPIRY_WEIGHT_START_DAYS) return 1;
-    if (days >= EXPIRY_WEIGHT_RAMP_DAYS) {
-      return 1 + (EXPIRY_WEIGHT_START_DAYS - days) / (EXPIRY_WEIGHT_START_DAYS - EXPIRY_WEIGHT_RAMP_DAYS) * (EXPIRY_WEIGHT_RAMP - 1);
-    }
-    if (days > EXPIRY_WEIGHT_LAST_DAY_DAYS) {
-      return EXPIRY_WEIGHT_RAMP + (EXPIRY_WEIGHT_RAMP_DAYS - days) / (EXPIRY_WEIGHT_RAMP_DAYS - EXPIRY_WEIGHT_LAST_DAY_DAYS) * (EXPIRY_WEIGHT_LAST_DAY - EXPIRY_WEIGHT_RAMP);
-    }
-    return EXPIRY_WEIGHT_LAST_DAY;
-  }
-  function expiryWeight(cycleSeconds, remainingSeconds) {
-    if (cycleSeconds <= DAY_SECONDS) return 1;
-    return expiryWeightForDays(remainingSeconds / DAY_SECONDS);
-  }
   function windowSignals(window, nowMs) {
     const remaining = window.percentRemaining;
     if (window.resetsAtMs === void 0) {
@@ -32621,9 +32601,7 @@ ${events}` : prompt;
         const { signals } = entry;
         if (signals.kind !== "measured") return [];
         const remaining = signals.reservePercentPoints + signals.timeRemainingPercent;
-        const remainingSeconds = signals.cycleSeconds * signals.timeRemainingPercent / 100;
-        const weight = isBudgetWindow(entry) ? 1 : expiryWeight(signals.cycleSeconds, remainingSeconds);
-        return [remaining / signals.timeRemainingPercent * weight];
+        return [remaining / signals.timeRemainingPercent];
       });
       let score = scores.length > 0 ? Math.min(...scores) : 1;
       for (const entry of perWindow) {

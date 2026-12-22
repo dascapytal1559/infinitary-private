@@ -275,14 +275,13 @@ describe("AccountSelector", () => {
     expect(await selector.selectForSpawn("task-1", "openai-codex")).toBeUndefined();
   });
 
-  // INF-215, the captain: "if an account is twenty-four hours within expiry
-  // everything tries to go on that account". Its week is under the 10% floor
-  // that holds further out.
-  it("gives a crewmate the week that ends tomorrow, though under 10% of it is left", async () => {
+  // INF-589 row 35: the week that ends tomorrow ranks by its share left over its
+  // share of time left, so half of it left beats a fresh week.
+  it("gives a crewmate the week that ends tomorrow while half of it is left", async () => {
     const at = Date.parse("2026-08-17T12:00:00Z");
     const view = snapshot([
       { accountId: "acct_fresh", percent: 100 },
-      { accountId: "acct_ending", percent: 8 },
+      { accountId: "acct_ending", percent: 50 },
     ]);
     for (const [index, hours] of [165, 18].entries()) {
       const window = view.providers[index]?.windows[0];

@@ -1009,8 +1009,8 @@ describe("route - a projected run-out no longer outranks an expiring week", () =
     const { catalog, decision } = decide(75);
     const claude = catalog.find((model) => model.provider === "claude");
     const codex = catalog.find((model) => model.provider === "codex");
-    // 86% of the week with 5 days 1h 37m of 7 days left (72.4%), weighted 1.3865 (1 + 1.9326 / 5).
-    expect(claude?.spendPriority).toBeCloseTo(1.6474, 3);
+    // 86% of the week with 5 days 1h 37m of 7 days left (72.4%).
+    expect(claude?.spendPriority).toBeCloseTo(1.188, 3);
     expect(claude?.lastsThroughReset).toBe(false);
     expect(codex?.lastsThroughReset).toBe(true);
     expect(decision.choice).toEqual({ provider: "anthropic-claude", id: "claude-opus-5-5" });

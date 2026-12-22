@@ -16,9 +16,8 @@ import type { QuotaProviderView, QuotaWindowView } from "./quota";
  *   rate against the clock.
  * - spendPriority (per scope): how urgently its allowance should be spent
  *   before it expires. For each bounding window longer than a session (all
- *   of them when none is), percentRemaining / timeRemainingPercent, times a
- *   weight that rises as the reset nears (`expiryWeight`); the scope scalar
- *   is the lowest of these, clamped to [-100, +100]. 1 is a share left equal
+ *   of them when none is), percentRemaining / timeRemainingPercent; the
+ *   scope scalar is the lowest of these, clamped to [-100, +100]. 1 is a share left equal
  *   to the share of the cycle left. Past burn is not subtracted: what was
  *   spent says nothing about whether the rest will be used.
  *
@@ -39,48 +38,8 @@ const EARLY_ELAPSED_PERCENT = 10;
 const SPEND_PRIORITY_CLAMP = 100;
 /** A window of five hours or less caps a burst; it is not what expires unused. */
 const SESSION_MAX_SECONDS = 5 * 3600;
-const DAY_SECONDS = 86_400;
-/** Days to the reset at and beyond which an expiring allowance weighs nothing extra (×1). */
-export const EXPIRY_WEIGHT_START_DAYS = 7;
-/** Days to the reset where the weight reaches ×2 and the steeper line begins. */
-export const EXPIRY_WEIGHT_RAMP_DAYS = 2;
-/** Days to the reset at and inside which the weight stays at ×10. */
-export const EXPIRY_WEIGHT_LAST_DAY_DAYS = 1;
-export const EXPIRY_WEIGHT_RAMP = 2;
 /** The share of its allowance the first mate's account keeps from crew work (`accountRouter.ts`); Settings names it too. */
 export const FLAGSHIP_RESERVE_FLOOR_PERCENT = 15;
-export const EXPIRY_WEIGHT_LAST_DAY = 10;
-
-/**
- * The weight of an allowance by days to its reset: 1 at seven days or more,
- * a line to 2 at two days, a steeper line to 10 at one day, 10 inside it.
- * A cycle of a day or less is always inside its last day, so it gets no weight.
- * The slow part divides by 5, not by the week's 6, so it meets the line to 2
- * exactly at the turn.
- */
-export function expiryWeightForDays(days: number): number {
-  if (days >= EXPIRY_WEIGHT_START_DAYS) return 1;
-  if (days >= EXPIRY_WEIGHT_RAMP_DAYS) {
-    return (
-      1 +
-      ((EXPIRY_WEIGHT_START_DAYS - days) / (EXPIRY_WEIGHT_START_DAYS - EXPIRY_WEIGHT_RAMP_DAYS)) *
-        (EXPIRY_WEIGHT_RAMP - 1)
-    );
-  }
-  if (days > EXPIRY_WEIGHT_LAST_DAY_DAYS) {
-    return (
-      EXPIRY_WEIGHT_RAMP +
-      ((EXPIRY_WEIGHT_RAMP_DAYS - days) / (EXPIRY_WEIGHT_RAMP_DAYS - EXPIRY_WEIGHT_LAST_DAY_DAYS)) *
-        (EXPIRY_WEIGHT_LAST_DAY - EXPIRY_WEIGHT_RAMP)
-    );
-  }
-  return EXPIRY_WEIGHT_LAST_DAY;
-}
-
-export function expiryWeight(cycleSeconds: number, remainingSeconds: number): number {
-  if (cycleSeconds <= DAY_SECONDS) return 1;
-  return expiryWeightForDays(remainingSeconds / DAY_SECONDS);
-}
 
 export type WindowSignals =
   | {
@@ -278,14 +237,14 @@ export function scopeSignals(input: {
       : { status: "through_reset", confidence: anyEarly ? "early" : "established" };
   }
 
-  // spendPriority: the lowest expiry score across the bounds longer than a
+  // spendPriority: the lowest share-left score across the bounds longer than a
   // session; any unmeasurable bound makes the whole scope unknown.
   const cycleOf = (entry: (typeof perWindow)[number]) =>
     entry.signals.kind === "measured"
       ? entry.signals.cycleSeconds
       : (entry.window.windowSeconds ?? 0);
   // A spending budget caps real-money pay-per-use spend rather than prepaid
-  // allowance expiring unused, so it keeps pace weight 1 and the 10% near-floor.
+  // allowance expiring unused, so it keeps the 10% near-floor.
   const isBudgetWindow = (entry: (typeof perWindow)[number]) =>
     input.budget === true || entry.window.id === SPEND_WINDOW_ID;
   let spendPriority: number | undefined;
@@ -295,11 +254,7 @@ export function scopeSignals(input: {
       const { signals } = entry;
       if (signals.kind !== "measured") return [];
       const remaining = signals.reservePercentPoints + signals.timeRemainingPercent;
-      const remainingSeconds = (signals.cycleSeconds * signals.timeRemainingPercent) / 100;
-      const weight = isBudgetWindow(entry)
-        ? 1
-        : expiryWeight(signals.cycleSeconds, remainingSeconds);
-      return [(remaining / signals.timeRemainingPercent) * weight];
+      return [remaining / signals.timeRemainingPercent];
     });
     // A scope whose every long cycle has not started is a full share of a full cycle.
     let score = scores.length > 0 ? Math.min(...scores) : 1;

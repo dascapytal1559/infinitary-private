@@ -5,10 +5,6 @@ import {
   CREW_NEAR_FLOOR_PERCENT,
   classifyProviderWindows,
   compareBandRank,
-  EXPIRY_WEIGHT_LAST_DAY_DAYS,
-  EXPIRY_WEIGHT_RAMP_DAYS,
-  EXPIRY_WEIGHT_START_DAYS,
-  expiryWeightForDays,
   formatDurationShort,
   providerScopes,
   scopeSignals,
@@ -151,31 +147,31 @@ describe("windowSignals", () => {
 });
 
 describe("scopeSignals - spendPriority", () => {
-  it("scores claude all_models = 6.4 from the week alone, the session window left out", () => {
-    // 7d: 40 / 25 = 1.6, and 1.75 days out weighs 2 + 0.25 * 8 = 4.
+  it("scores claude all_models = 1.6 from the week alone, the session window left out", () => {
+    // 7d: 40 / 25 = 1.6.
     const scope = scopeSignals({
       scope: "all_models",
       windows: [claudeFiveHour, claudeSevenDay],
       nowMs: NOW,
     });
-    expect(scope.spendPriority).toBeCloseTo(6.4, 3);
+    expect(scope.spendPriority).toBeCloseTo(1.6, 3);
     expect(scope.effectivePercentRemaining).toBe(40);
     expect(scope.limitingWindowId).toBe("seven_day");
     expect(scope.runway.status).toBe("through_reset");
   });
 
   it("takes the tightest week, so a short model window lowers its scope", () => {
-    // fable: 30 / 25 * 4 = 4.8, under the all-models week's 6.4.
+    // fable: 30 / 25 = 1.2, under the all-models week's 1.6.
     const scope = scopeSignals({
       scope: "model:fable",
       windows: [claudeFiveHour, claudeSevenDay, { ...claudeFable, percentRemaining: 30 }],
       nowMs: NOW,
     });
-    expect(scope.spendPriority).toBeCloseTo(4.8, 3);
+    expect(scope.spendPriority).toBeCloseTo(1.2, 3);
   });
 
   it("scores cursor all_models = 1.3 by its lowest monthly window", () => {
-    // 12 of 30 days left (timeRemaining 40, weight 1 past a week):
+    // 12 of 30 days left (timeRemaining 40):
     // the lowest of 70, 52 and 100 over 40 is 1.3.
     const resetsAtMs = Date.parse("2026-10-26T12:00:00.000Z");
     const cycle = 30 * 24 * 3600;
@@ -230,8 +226,8 @@ describe("scopeSignals - spendPriority", () => {
       windows: [claudeSevenDay, { id: "five_hour", label: "session", percentRemaining: 100 }],
       nowMs: NOW,
     });
-    // Only the week counts: 40 / 25 * 4 = 6.4.
-    expect(scope.spendPriority).toBeCloseTo(6.4, 3);
+    // Only the week counts: 40 / 25 = 1.6.
+    expect(scope.spendPriority).toBeCloseTo(1.6, 3);
     expect(scope.unmeasurableWindowIds).toBeUndefined();
   });
 
@@ -276,16 +272,14 @@ describe("scopeSignals - spendPriority", () => {
     expect(scope.runway.status).toBe("projected_exhaustion");
     expect(scope.runway.limitingWindowId).toBe("weekly");
     expect(scope.runway.projectedExhaustedAtMs).toBeGreaterThan(NOW);
-    // Past burn is not subtracted: 9 / (500 / 7) = 0.126, times 1 + 2 / 5.
-    expect(scope.spendPriority).toBeCloseTo(0.1764, 3);
+    // Past burn is not subtracted: 9 / (500 / 7) = 0.126.
+    expect(scope.spendPriority).toBeCloseTo(0.126, 3);
   });
 });
 
-// INF-215, the captain: the old first mate's strategy "was based on like a
-// curve of how close an account is to expiry. And with a cliff of like if an
-// account is twenty-four hours within expiry everything tries to go on that
-// account." The floors are the approved plan's.
-describe("scopeSignals - expiry curve and last-day cliff", () => {
+// INF-589 row 35, the captain's yes to Kun's change: crew work ranks by the
+// share left over the share of time left, with no extra pull as the reset nears.
+describe("scopeSignals - expiring allowance score", () => {
   const HOUR = 3_600_000;
   const week = (percentRemaining: number, hoursLeft: number): QuotaWindowView => ({
     id: "seven_day",
@@ -301,15 +295,15 @@ describe("scopeSignals - expiry curve and last-day cliff", () => {
   const read = (...windows: QuotaWindowView[]) =>
     scopeSignals({ scope: "all_models", windows, nowMs: NOW });
 
-  it("ranks a nearer reset above a fresh week, and the last day above everything", () => {
-    // 38% with 2 days: 38 / (200 / 7) * 2. Fresh, 6.9 days:
-    // 100 / (690 / 7) * (1 + 0.1 / 5). 20% with 18h: 20 / (75 / 7) * 10.
-    expect(read(week(38, 48)).spendPriority).toBeCloseTo(2.66, 3);
-    expect(read(week(100, 165.6)).spendPriority).toBeCloseTo(1.0348, 3);
-    expect(read(week(20, 18)).spendPriority).toBeCloseTo(18.6667, 3);
+  it("ranks a nearer reset above a fresh week by share left over share of time left", () => {
+    // 38% with 2 days: 38 / (200 / 7). Fresh, 6.9 days: 100 / (690 / 7).
+    // 20% with 18h: 20 / (75 / 7).
+    expect(read(week(38, 48)).spendPriority).toBeCloseTo(1.33, 3);
+    expect(read(week(100, 165.6)).spendPriority).toBeCloseTo(1.0145, 3);
+    expect(read(week(20, 18)).spendPriority).toBeCloseTo(1.8667, 3);
   });
 
-  it("gives a one-day cycle no weight, so a daily budget never sits on the cliff", () => {
+  it("scores a one-day cycle by its plain share ratio", () => {
     const daily = { ...week(50, 12), id: "budget", windowSeconds: 86_400 };
     expect(read(daily).spendPriority).toBeCloseTo(1, 3);
   });
@@ -351,27 +345,17 @@ describe("scopeSignals - expiry curve and last-day cliff", () => {
     );
   });
 
-  // The captain, SCR-386: "at two days to twenty-four hours it goes linearly
-  // up to ten, and then at twenty four hours it's ten", ×1, ×2 and ×10 at its turns.
-  it("weighs ×1 at 7 days, ×2 at 48 hours, ×6 at 36 and ×10 at 24 hours and inside it", () => {
-    // 50% left: score = (50 / time-left percent) x weight, so the weight reads out.
-    const at = (hoursLeft: number) =>
-      read(week(50, hoursLeft)).spendPriority! / (50 / ((hoursLeft / 168) * 100));
-    expect(at(120)).toBeCloseTo(1 + 2 / 5, 6);
-    expect(at(48)).toBeCloseTo(2, 6);
-    expect(at(36)).toBeCloseTo(6, 6);
-    expect(at(24)).toBeCloseTo(10, 6);
-    expect(at(12)).toBeCloseTo(10, 6);
-    expect(expiryWeightForDays(EXPIRY_WEIGHT_START_DAYS)).toBe(1);
-    expect(expiryWeightForDays(30)).toBe(1);
-    expect(expiryWeightForDays(EXPIRY_WEIGHT_RAMP_DAYS)).toBe(2);
-    expect(expiryWeightForDays(EXPIRY_WEIGHT_LAST_DAY_DAYS)).toBe(10);
+  it("adds no weight as the reset nears: 36 hours and 12 hours out score the plain share ratio", () => {
+    // 50% left: score = 50 / time-left percent.
+    expect(read(week(50, 120)).spendPriority).toBeCloseTo(50 / ((120 / 168) * 100), 6);
+    expect(read(week(50, 36)).spendPriority).toBeCloseTo(50 / ((36 / 168) * 100), 6);
+    expect(read(week(50, 12)).spendPriority).toBeCloseTo(50 / ((12 / 168) * 100), 6);
   });
 
   // INF-234: spending budgets cap real-money pay-per-use spend rather than
-  // prepaid allowance expiring unused, so they take no expiry weight and keep
+  // prepaid allowance expiring unused, so they keep
   // the regular 10% floor across week, month and 25-hour DST-day periods.
-  it("exempts spending budgets from expiry pull and keeps their 10% line", () => {
+  it("keeps a spending budget's 10% line", () => {
     const budget = (percentRemaining: number, hoursLeft: number, windowSeconds: number) =>
       scopeSignals({
         scope: "all_models",
@@ -388,7 +372,7 @@ describe("scopeSignals - expiry curve and last-day cliff", () => {
         ],
       });
     const weekAt6h = budget(8, 6, 7 * 24 * 3600);
-    // Weight is 1: remaining / timeRemainingPercent = 8 / (6 / 168 * 100) = 2.24, not 22.4.
+    // remaining / timeRemainingPercent = 8 / (6 / 168 * 100) = 2.24.
     expect(weekAt6h.spendPriority).toBeCloseTo(8 / ((6 / 168) * 100), 5);
     expect(weekAt6h.nearFloor).toBe(true);
     expect(weekAt6h.floorPercent).toBe(10);
