@@ -400,7 +400,8 @@ describe("a priority card's push that got no answer", () => {
   it("goes again after a cut, a reset and silence, which are no refusal, under one id Apple shows once", async () => {
     answersFirst = ["cut", "reset", "silent"];
     const problems: string[] = [];
-    const { pushes, client, waits, quiet, nextWait } = sender(() => [direct()], problems);
+    const phone = direct();
+    const { pushes, client, waits, quiet, nextWait } = sender(() => [phone], problems);
     pushes.send(NOTICE);
     await quiet();
     expect([await nextWait(), await nextWait(), await nextWait()]).toEqual([5_000, 10_000, 20_000]);
@@ -431,7 +432,8 @@ describe("a priority card's push that got no answer", () => {
     ];
     for (const [how, broadcast] of ends) {
       received = [];
-      const { pushes, client, waits, quiet, nextWait } = sender(() => [direct()]);
+      const phone = direct();
+      const { pushes, client, waits, quiet, nextWait } = sender(() => [phone]);
       pushes.send(NOTICE);
       const tried = quiet();
       pushes.observe([waitingCard]);
@@ -446,9 +448,30 @@ describe("a priority card's push that got no answer", () => {
     }
   });
 
+  it("stops once the phone hands a new address or a new key, which the sealed tries no longer fit", async () => {
+    answer = "cut";
+    const phone = direct();
+    for (const handed of [
+      { ...phone, token: "0".repeat(64) },
+      { ...phone, key: direct().key },
+    ]) {
+      received = [];
+      let now = phone;
+      const { pushes, client, waits, quiet, nextWait } = sender(() => [now]);
+      pushes.send(NOTICE);
+      await quiet();
+      now = handed;
+      await nextWait();
+      client.close();
+      expect(received).toHaveLength(1);
+      expect(waits).toEqual([]);
+    }
+  });
+
   it("is tried after growing gaps, and no more once its hour is over", async () => {
     answer = "cut";
-    const { pushes, client, clock, waits, quiet, nextWait } = sender(() => [direct()]);
+    const phone = direct();
+    const { pushes, client, clock, waits, quiet, nextWait } = sender(() => [phone]);
     const start = clock.now;
     pushes.send(NOTICE);
     await quiet();

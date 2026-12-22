@@ -517,8 +517,8 @@ export class PhonePushes {
    * token holds that phone's pushes for a minute. A priority card's push, named
    * by `priority`, that Apple did not answer goes again after growing gaps under
    * one id, so the phone shows it once, until Apple answers it, its card is due
-   * (`unanswered`), the phone left this address, or its hour is over. Any other
-   * push goes once.
+   * (`unanswered`), the phone left this address or key, since every try carries
+   * the first try's sealed text, or its hour is over. Any other push goes once.
    */
   private async postDirect(
     deviceId: string,
@@ -570,7 +570,8 @@ export class PhonePushes {
       if (
         this.unanswered.get(priority)?.due ||
         this.now() >= expiresAt ||
-        target?.registration.token !== registration.token
+        target?.registration.token !== registration.token ||
+        target.registration.key !== registration.key
       )
         return false;
     }
