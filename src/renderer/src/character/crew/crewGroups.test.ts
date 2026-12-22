@@ -1073,6 +1073,44 @@ describe("the stage grouped by computer and then project", () => {
     expect(clusterOf(model, "shop-studio")).toBe("studio");
     expect(model.update(0, true).computerRings).toEqual([]);
   });
+
+  // Review of INF-678's build: the captain asked to drop the This computer
+  // name only, so a window on another computer keeps naming the first mate's
+  // computer, under its ring while a wing shows, as before the change.
+  it("names the first mate's computer in a window on another computer, and not as This computer", () => {
+    const names = (model: ComputerOrbits) => {
+      model.update(0, true);
+      return model.labeled().map((c) => c.name);
+    };
+    const here = stage(["web-home", "web-studio"], null, byComputerProject());
+    expect(names(here)).not.toContain("This computer");
+    const view = stage(["web-home", "web-studio"], null, byComputerProject());
+    view.configure([device("studio"), device("away-mac", { inReach: false })], "Office Mac");
+    expect(names(view)).toContain("Office Mac");
+    view.setGrouping(null);
+    expect(names(view)).toEqual(["Office Mac", "Computer studio"]);
+  });
+
+  // Review of INF-678's build: a page holds five seats on the ring and five
+  // wings By computer and project, but five seats in all By project, so
+  // switching between them with the same crew pages anew.
+  it("pages anew when By computer and project follows By project with the same crew", () => {
+    const own = ["a", "b", "c", "d", "e", "f"];
+    const projects: GroupProject[] = [
+      ...own.map((id) => ({ id, name: id, builtIn: false })),
+      { id: "website", name: "website", builtIn: false },
+    ];
+    const projectOf = (id: string) => (id === "web-away" ? "website" : id.replace("-home", ""));
+    const byProject = { grouping: "project" as const, projects, projectOf, focus: null };
+    const model = stage([...own.map((id) => `${id}-home`), "web-away"], null, byProject);
+    const onPage = () => {
+      model.update(0, true);
+      return model.clusters().map((c) => c.id);
+    };
+    expect(onPage()).not.toContain("away-mac");
+    model.setGrouping({ ...byProject, grouping: "computer-project" });
+    expect(onPage()).toContain("wing:away-mac");
+  });
 });
 
 // Formal verification of the captain's rule on INF-14053, "no grouping

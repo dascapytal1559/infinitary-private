@@ -222,8 +222,10 @@ export type OrbitFrame = {
  * A project drawn at its group's seat (docs/crew-orbits.md, "Project suns"):
  * `x` and `y` from the Firstmate's center, px, the project focus's light,
  * absent while full, and its glow, 0 to 1 as it eases in while its project is
- * lit, absent while none. `group` is the group it marks, absent where a project has
- * one group: by computer and project, a project has one on each computer.
+ * lit, absent while none. `group` is the group it marks, which
+ * `ComputerOrbits.suns` always gives, since by computer and project a project
+ * has one on each computer; a frame built without the stage, such as a
+ * test's, may leave it out.
  */
 export type ProjectSun = {
   projectId: string;
