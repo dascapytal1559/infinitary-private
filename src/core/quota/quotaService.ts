@@ -258,16 +258,13 @@ export function mergeStaleProviders(
       if (!last || last.windows.length === 0) return provider;
       const windows = last.windows.filter((window) => stillApplies(window, now));
       if (windows.length === 0) return provider;
-      // Only a fresh row was measured by the fetch that saved it. One already
-      // carried forward with no time has an age nobody knows.
-      const measuredAt = last.measuredAt ?? (last.stale ? undefined : previous.fetchedAt);
       return {
         ...last,
         windows,
         stale: true,
         // The row keeps saying WHY it could not be refreshed, and when the
         // windows it is showing were actually measured.
-        ...(measuredAt !== undefined ? { measuredAt } : {}),
+        measuredAt: last.measuredAt ?? previous.fetchedAt,
         ...(provider.reason ? { reason: provider.reason } : {}),
         ...(provider.retryAfter ? { retryAfter: provider.retryAfter } : {}),
         ...(provider.detail ? { detail: provider.detail } : {}),

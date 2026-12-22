@@ -9,17 +9,16 @@ import { PushedQuotaStore, pushedProviderViews } from "./pushedQuota";
 import { QuotaService } from "./quotaService";
 
 // Intent: the captain's ask of 2026-12-14, after a panel drew an old Antigravity reading with
-// no age: a carried-forward reading keeps its original time as `measuredAt` in `quota.snapshot`
-// and `measured_at` in `v_quota_windows_v1`, or no time when it is truly unknown, never the
-// fetch's. The rule, in one sentence: whatever order good readings, failed ones, waits and
-// restarts come in, both reads date an allowance by its last good reading, and one whose
-// reading's time was never saved has no time in either.
+// no age: a carried-forward reading keeps its original time as `measuredAt` in `quota.snapshot`,
+// never the fetch's. Narrowed to that by INF-589's row 55, which left the published views
+// (`v_quota_windows_v1`) as upstream has them. The rule, in one sentence: whatever order good
+// readings, failed ones, waits and restarts come in, the snapshot dates an allowance by its last
+// good reading.
 //
 // Both kinds of reading are driven: Antigravity's, which its own program reports, and Codex's,
 // which the sensor asks for on every refresh.
 
 const MINUTE = 60_000;
-const HOUR = 60 * MINUTE;
 const START = Date.parse("2026-11-13T04:00:00Z");
 
 const USAGE_REPORT = readFileSync("tests/fixtures/antigravity/usage-report.json", "utf8");
@@ -111,27 +110,6 @@ function install() {
       now = START;
       boot();
     },
-    /**
-     * Starts over as an install updated from a build that saved a stale row with no time: the
-     * snapshot lost both readings' times, and only Antigravity's own store kept one.
-     */
-    async updated(antigravityReadAt: number) {
-      this.empty();
-      now = antigravityReadAt;
-      await read(true);
-      now = START;
-      const saved = quota.latest();
-      if (!saved) throw new Error("nothing was read");
-      const providers = saved.providers.map(({ measuredAt: _lost, ...row }) => ({
-        ...row,
-        stale: true,
-      }));
-      db.prepare("UPDATE quota_snapshots SET fetched_at = ?, json = ?").run(
-        START,
-        JSON.stringify({ ...saved, fetchedAt: START, providers }),
-      );
-      boot();
-    },
     async apply(event: Event) {
       now += MINUTE;
       if (event === "good reading") await read(true);
@@ -145,22 +123,15 @@ function install() {
       }
       return now;
     },
-    /** What the two reads a panel has say of the provider's allowance, stale rows and fresh. */
+    /** What the snapshot a panel reads says of the provider's allowance, stale rows and fresh. */
     reads(provider: Provider) {
       const row = panelQuotaSnapshot(quota.latest() ?? null)?.providers.find(
         (candidate) => candidate.provider === provider,
       );
-      const view = db
-        .prepare("SELECT stale, window_id, measured_at FROM v_quota_windows_v1 WHERE provider = ?")
-        .get(provider) as
-        | { stale: number; window_id: string | null; measured_at: number | null }
-        | undefined;
       return {
         hasReading: (row?.windows.length ?? 0) > 0,
         stale: row?.stale,
-        viewStale: view?.stale,
         measuredAt: row?.measuredAt,
-        measured_at: view?.measured_at,
       };
     },
   };
@@ -173,7 +144,7 @@ function sequences(length: number): Event[][] {
 }
 
 describe("when an allowance reading was taken", () => {
-  it("is the good reading's own time in both reads after a refresh that failed", async () => {
+  it("is the good reading's own time in the snapshot after a refresh that failed", async () => {
     const app = install();
     app.empty();
     await app.apply("good reading");
@@ -185,9 +156,7 @@ describe("when an allowance reading was taken", () => {
       expect(app.reads(provider)).toEqual({
         hasReading: true,
         stale: true,
-        viewStale: 1,
         measuredAt: readAt,
-        measured_at: readAt,
       });
     }
   });
@@ -197,55 +166,34 @@ describe("when an allowance reading was taken", () => {
     const wrong: string[] = [];
     let cases = 0;
     let dated = 0;
-    let undated = 0;
-    for (const start of ["nothing read yet", "updated from a build that lost the times"] as const) {
-      for (const events of sequences(5)) {
-        cases++;
-        // The last good reading's time: undefined with no reading, null with one nobody dated.
-        const last: Record<Provider, number | null | undefined> = {
-          antigravity: undefined,
-          codex: undefined,
-        };
-        if (start === "nothing read yet") app.empty();
-        else {
-          await app.updated(START - 3 * HOUR);
-          last.antigravity = null;
-          last.codex = null;
+    for (const events of sequences(5)) {
+      cases++;
+      const last: Record<Provider, number | undefined> = { antigravity: undefined, codex: undefined };
+      app.empty();
+      for (const [index, event] of events.entries()) {
+        const now = await app.apply(event);
+        if (event === "good reading") {
+          last.antigravity = now;
+          last.codex = now;
         }
-        for (const [index, event] of events.entries()) {
-          const now = await app.apply(event);
-          if (event === "good reading") {
-            last.antigravity = now;
-            last.codex = now;
-          } else if (event !== "restart" && last.antigravity === null) {
-            // The first refresh after the update reads Antigravity's own store, which kept it.
-            last.antigravity = START - 3 * HOUR;
+        for (const provider of ["antigravity", "codex"] as const) {
+          const said = app.reads(provider);
+          const at = last[provider];
+          if (at === undefined) {
+            if (said.hasReading || said.measuredAt !== undefined)
+              wrong.push(`${events.slice(0, index + 1)}: ${provider} has a reading`);
+            continue;
           }
-          for (const provider of ["antigravity", "codex"] as const) {
-            const said = app.reads(provider);
-            const at = last[provider];
-            if (at === undefined) {
-              if (said.hasReading || said.measuredAt !== undefined)
-                wrong.push(`${start}, ${events.slice(0, index + 1)}: ${provider} has a reading`);
-              continue;
-            }
-            if (at === null) undated++;
-            else dated++;
-            if (
-              !said.hasReading ||
-              said.measuredAt !== (at ?? undefined) ||
-              said.measured_at !== at
-            )
-              wrong.push(
-                `${start}, ${events.slice(0, index + 1)}: ${provider} read at ${at}, quota.snapshot says ${said.measuredAt}, the view ${said.measured_at}`,
-              );
-          }
+          dated++;
+          if (!said.hasReading || said.measuredAt !== at)
+            wrong.push(
+              `${events.slice(0, index + 1)}: ${provider} read at ${at}, quota.snapshot says ${said.measuredAt}`,
+            );
         }
       }
     }
     expect(wrong.slice(0, 10)).toEqual([]);
-    expect(cases).toBe(2_048);
+    expect(cases).toBe(1_024);
     expect(dated).toBeGreaterThan(0);
-    expect(undated).toBeGreaterThan(0);
   }, 60_000);
 });
