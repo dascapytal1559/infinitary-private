@@ -294761,17 +294761,17 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   const CARD_ANSWER_TEXT_MAX = 16384;
   const CARD_ANSWERS_MAX_BYTES = 64 * 1024;
   `The card's answers must be JSON no larger than ${servedNumber(CARD_ANSWERS_MAX_BYTES)} bytes.`;
-  const CARD_WRITTEN_MAX = 500;
   const CARD_REPLY_MAX_CHARS = 4e3;
   const ANYTHING_ELSE_MAX_CHARS = CARD_REPLY_MAX_CHARS;
+  const CARD_WRITTEN_MAX = CARD_REPLY_MAX_CHARS;
   const cardAnswerSchema = strictObject({
     name: string().min(1).max(CARD_ANSWER_NAME_MAX),
     values: array(string().max(CARD_ANSWER_TEXT_MAX)).max(CARD_MAX_ANSWER_VALUES),
     labels: array(string().max(CARD_ANSWER_TEXT_MAX)).max(CARD_MAX_ANSWER_VALUES).optional(),
     changed: boolean(),
     json: literal(true).optional(),
-    // The Something else field holds itself to CARD_WRITTEN_MAX; the words
-    // the card's field sends with a choice are the longest written there is.
+    // A Something else field and the card's field write at most the same:
+    // CARD_WRITTEN_MAX is ANYTHING_ELSE_MAX_CHARS.
     written: string().min(1).max(ANYTHING_ELSE_MAX_CHARS).optional(),
     // A question the captain may skip and left untouched (INF-4425,
     // `card-answer-skipped.md`): `values` and `labels` hold the Default the
@@ -301486,7 +301486,7 @@ ${FRAME_KEYBOARD_SCRIPT}
   window.addEventListener("keydown", framePressed, true);
   post({ type: "ready", reuseReads: true });
 })();`;
-  const FRAME_BRIDGE_SHA256 = "sha256-80PMYSlidxG0kALNSVK0IPwEtCz6HsjuajcFPcX+ib4=";
+  const FRAME_BRIDGE_SHA256 = "sha256-6ruO+ToyJGOwizjXZXKhWVcD2w2TZuUn0Rlb+YA80hY=";
   const VOTE_QUESTIONS_MAX = 200;
   const VOTE_OPTIONS_MAX = 64;
   const VOTE_WORD_MAX = 200;

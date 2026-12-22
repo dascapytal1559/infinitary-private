@@ -39,12 +39,6 @@ export const CARD_ANSWERS_TOO_LONG =
 /** What the core says when a footer click's answers exceed the bound. */
 export const CARD_ANSWERS_BOUND_REFUSAL = `The card's answers must be JSON no larger than ${servedNumber(CARD_ANSWERS_MAX_BYTES)} bytes.`;
 /**
- * The most the captain may write in a question's Something else field
- * (FI3-1002): the field's own `maxlength`, and the bound on `written`.
- */
-export const CARD_WRITTEN_MAX = 500;
-
-/**
  * The answer a card's one field rides a footer click as (INF-680; the
  * field and its Chat button, INF-924): the words the captain wrote under
  * the card before he clicked a choice, marked written in. An author may not
@@ -66,6 +60,14 @@ export const CARD_FILES_FIRST = "Send the file as a reply first";
 /** A reply is one message, not a document: longer is refused at the boundary. */
 export const CARD_REPLY_MAX_CHARS = 4_000;
 export const ANYTHING_ELSE_MAX_CHARS = CARD_REPLY_MAX_CHARS;
+/**
+ * The most the captain may write in a question's Something else field
+ * (FI3-1002): the field's own `maxlength`, and the bound on `written`. As
+ * long as a reply, so an answer of the captain's own is never cut shorter
+ * than the words the field under the card takes; the whole click stays
+ * within CARD_ANSWERS_MAX_BYTES.
+ */
+export const CARD_WRITTEN_MAX = CARD_REPLY_MAX_CHARS;
 
 /**
  * One question a card body asks with its own form (inline decisions,
@@ -90,8 +92,8 @@ export const cardAnswerSchema = z.strictObject({
   labels: z.array(z.string().max(CARD_ANSWER_TEXT_MAX)).max(CARD_MAX_ANSWER_VALUES).optional(),
   changed: z.boolean(),
   json: z.literal(true).optional(),
-  // The Something else field holds itself to CARD_WRITTEN_MAX; the words
-  // the card's field sends with a choice are the longest written there is.
+  // A Something else field and the card's field write at most the same:
+  // CARD_WRITTEN_MAX is ANYTHING_ELSE_MAX_CHARS.
   written: z.string().min(1).max(ANYTHING_ELSE_MAX_CHARS).optional(),
   // A question the captain may skip and left untouched (INF-4425,
   // `card-answer-skipped.md`): `values` and `labels` hold the Default the

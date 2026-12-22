@@ -1031,7 +1031,7 @@ Its exemption for a preview's controls ended for named controls with INF-8777's 
   It groups the way the bridge does; a lone checkbox, a text field, a disabled question, a note and a preview's unnamed or staged settings pass, and the row's words are the instruction's, never checked.
   A card stored before the check keeps its body as written.
 - **The field.**
-  The bridge gives each row a text field of its own, after the row's label or under the select, with no `name`: one line that grows to three, at most 500 characters (`CARD_WRITTEN_MAX`), placeholder "Say what you want instead", named "Your own answer to:" and the question's wording.
+  The bridge gives each row a text field of its own, after the row's label or under the select, with no `name`: one line that grows to three, then scrolls, at most a reply's 4,000 characters (`CARD_WRITTEN_MAX`), placeholder "Say what you want instead", named "Your own answer to:" and the question's wording.
   It shows only while the row is picked, and picking the row moves focus into it, except when the bridge restores a revision's draft.
   Picking another option hides it and keeps its words, which are sent only with the row.
   Pressing the picked row again clears the question, hides the field and empties it.
@@ -1084,7 +1084,7 @@ INF-924 made that box and the reply row one field, on the captain's Approve and 
   A read that carries words reaches a crewmate that already reported finished in the same turn as the words, and the first mate is asked to close once that turn ends.
   A view refuses such a press itself, in plain words, while its home lacks the `note-done-words` change.
   The words never count in the footer's picks and never hold up the default; once the click is taken the field is empty.
-  A frame's own answers stay at 500 written characters (`CARD_WRITTEN_MAX`); only the field writes more.
+  A frame's own Something else answers take as many written characters as the field (`CARD_WRITTEN_MAX`).
 - **Files, pictures and notes go with the press.**
   The captain asked that attachments and queued notes in a card's field go along with a button's click, not only as a reply (INF-5608).
   While a file, picture or queued note waits, every button stays lit and takes ⌘1 to ⌘4, and one line at the row's left names what goes with it ("1 picture and 2 notes go with your choice", `carriedWithChoiceWords`).

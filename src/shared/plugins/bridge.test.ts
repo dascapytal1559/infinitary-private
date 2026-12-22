@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { CARD_MEDIA_HOST, cardMediaUrl } from "../cardPictures";
-import { CARD_ANSWERS_MAX_BYTES } from "../cards";
+import { CARD_ANSWERS_MAX_BYTES, CARD_REPLY_MAX_CHARS } from "../cards";
 import { APP_FRAME_SCHEME } from "../csp";
 import {
   ACTION_VALUE_MAX_BYTES,
@@ -83,14 +83,18 @@ describe("bridge v2", () => {
       }).success,
     ).toBe(false);
     // Words written under a Something else row (FI3-1002) ride the answer,
-    // up to the field's own 500 characters.
+    // up to a reply's length, as the field under the card takes (INF-603).
     const written = (text: string) => ({
       ...reading,
       answers: [{ name: "wash", values: [], changed: true, written: text }],
     });
     expect(frameMessageSchema.safeParse(written("A light wash")).success).toBe(true);
-    expect(frameMessageSchema.safeParse(written("x".repeat(500))).success).toBe(true);
-    expect(frameMessageSchema.safeParse(written("x".repeat(501))).success).toBe(false);
+    expect(frameMessageSchema.safeParse(written("x".repeat(CARD_REPLY_MAX_CHARS))).success).toBe(
+      true,
+    );
+    expect(
+      frameMessageSchema.safeParse(written("x".repeat(CARD_REPLY_MAX_CHARS + 1))).success,
+    ).toBe(false);
     expect(frameMessageSchema.safeParse(written("")).success).toBe(false);
     // A linked task key (FI3-594): what happened on it, the key, and where
     // it sits when the pointer rests on it - a key, never free text.

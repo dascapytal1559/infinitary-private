@@ -1188,6 +1188,7 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
     CARD_ANSWER_TEXT_MAX: physical("none yet: the reading is dropped; a click sends an older one or none"),
     CARD_ANSWERS_MAX_BYTES: physical("click refused: shorten the answers and try again; picks stay"),
     ANYTHING_ELSE_MAX_CHARS: record("the box stops at 4,000 with a count from 80 percent"),
+    CARD_WRITTEN_MAX: record("the Something else field stops typing at a reply's 4,000; say the rest in a reply"),
     CARD_QUESTION_LABEL_MAX: physical("clipped; the definition records the gap label-truncated"),
     CARD_QUESTIONS_MAX_BYTES: physical("definitions not sent, gap too-large; the answers still go"),
   },

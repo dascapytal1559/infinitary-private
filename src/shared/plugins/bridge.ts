@@ -295,8 +295,8 @@ const answerCount = z.number().int().nonnegative().max(CARD_MAX_ANSWERS);
  */
 /**
  * One answer as a frame reads it: a Something else field holds at most
- * `CARD_WRITTEN_MAX`. Only the app's own Anything else? box, which is host
- * chrome, writes more (`withAnythingElse`).
+ * `CARD_WRITTEN_MAX`, as much as the app's own field under the card
+ * (`withAnythingElse`).
  */
 export const frameAnswerSchema = cardAnswerSchema.extend({
   written: z.string().min(1).max(CARD_WRITTEN_MAX).optional(),
