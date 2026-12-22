@@ -629,7 +629,7 @@ A panel that reads `tasks.board` gets `PanelProps.point` (`src/renderer/src/plug
 - `showAllCards()` brings back every card put aside, in every project whatever the window's project focus, leaving the saved Stack or List choice as it is, as the window command Show every card does (`showEveryCard`, `src/renderer/src/app/stackActions.ts`).
   It acts once: putting cards aside works as before afterwards.
   It counts only from the captain's own click or key; the Tasks panel's Show all, at the end of Waiting on you's heading, uses it.
-  The phone has no card list, so there it answers false.
+  The phone brings every card put aside back from the Tasks panel's Show all the same way, on the iPhone and Android, and has no card list to open.
 
 The host checks every id against the board it presented (`boardOnScreen`): a task or a card the board does not list does nothing - except a closed task the panel's own `tasks.search` found, which it may open and point at, so a board's Find reaches done and dropped work.
 Opening, bringing forward, aiming, focusing a project, showing every card and drafting move the captain's focus or the captain's words, so they count only from the captain's own click or key in that page - the window's own gesture for a panel of the captain's own (`windowGesture`), the frame holding the window's focus for one from elsewhere - and answer false otherwise; resting, and letting go of an aim with `aim(null)`, need no click.

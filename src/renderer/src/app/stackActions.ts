@@ -297,7 +297,7 @@ export type StackSlice = {
   bringBackEveryCard: (options?: { everyProject?: boolean }) => void;
   /**
    * Show all on the Tasks panel's Waiting on you heading, and Show every card:
-   * the window goes home and the one bring-back runs for every project, the
+   * the window goes home, leaves the conversation, and the one bring-back runs for every project, the
    * project focus notwithstanding. The saved Stack or List choice stays.
    */
   showEveryCard: () => void;
@@ -1066,6 +1066,9 @@ export function stackSlice(set: ShellSet, get: ShellGet): StackSlice {
     showEveryCard: () => {
       const s = get();
       if (s.view !== "home") s.setView("home");
+      // The cards come back where they can be seen: the conversation closes and the list, in List view, rests.
+      if (s.cardView === "list") get().showList();
+      else get().closeConversation();
       get().bringBackEveryCard({ everyProject: true });
     },
     prevCard: () => set((s) => pageTo(s, -1)),

@@ -1167,6 +1167,15 @@ describe("put every card aside or bring them back (INF-4002)", () => {
     ]);
     expect(state().cardView).toBe("stack");
   });
+
+  it("Show every card leaves an open conversation so the cards it brings back are seen", () => {
+    vi.stubGlobal("window", {
+      infinitary: { cards: { minimize: async () => ({ ok: true as const }), list: async () => [] } },
+    });
+    useShellStore.setState({ cardView: "stack", conversation: { opened: 1 } as never });
+    state().showEveryCard();
+    expect(state().conversation).toBeNull();
+  });
 });
 
 describe("task records on the card stack", () => {

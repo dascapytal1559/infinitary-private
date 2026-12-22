@@ -319,6 +319,11 @@ class PanelsModel(private val session: PhoneSession, context: Context) {
             if (id == null || board == null || (board.tasks.none { it.id == id } && board.closedLeftOut == null)) false
             else { onTask(id); true }
         }
+        "showAll" -> {
+            // Show all on Waiting on you: every card put aside comes back, in every project, as the voice move brings them.
+            val aside = session.cards.value.filter { it.minimized && !it.isPast }.map { it.id }
+            if (aside.isEmpty()) false else { for (id in aside) scope.launch { runCatching { session.bringBack(id) } }; true }
+        }
         "card" -> {
             val id = payload["cardId"].text
             if (id == null || session.cards.value.none { it.id == id && !it.isPast }) false else { session.show(id); true }

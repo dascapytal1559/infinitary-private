@@ -176,6 +176,14 @@ test("Show all on Waiting on you brings back every card put aside, in every proj
       await expect.poll(() => putAside(page)).toEqual(everyCard(false));
       await expect(litView(page)).toHaveAttribute("data-card-view", "stack");
       await expect(list(page)).toHaveCount(0);
+      if (evidence) await regionShot(page.locator("body"), join(evidence, "stack-after.png"));
+    });
+
+    await test.step("putting the shown card aside still works afterwards", async () => {
+      await runFromSearch(app, page, "cards.minimize");
+      await expect
+        .poll(async () => Object.values(await putAside(page)).filter(Boolean).length)
+        .toBe(1);
     });
 
     await test.step("Show every card in command search makes the same move", async () => {

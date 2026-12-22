@@ -299,6 +299,12 @@ import SwiftUI
             guard board.tasks.contains(where: { $0.id == id }) || board.closedLeftOut != nil else { return false }
             context.pointTask = PhoneMessageContext.PointTask(id: id, record: payload["op"].text == "record")
             return true
+        case "showAll":
+            // Show all on Waiting on you: every card put aside comes back, in every project, as the voice move brings them.
+            let aside = session.cards.filter { $0.minimized && !$0.isPast }.map(\.id)
+            guard session.canChange, !aside.isEmpty else { return false }
+            for id in aside { Task { try? await session.change(.bringBack(card: id), .minimize, [.string(id), .bool(false)]) } }
+            return true
         case "card":
             guard let id = payload["cardId"].text, session.openStack.contains(where: { $0.id == id }) else { return false }
             context.showOnHome = id
