@@ -183,7 +183,7 @@ test("Show all on Waiting on you brings back every card the project focus lets t
       await expect(list(page)).toHaveCount(0);
       // The focus still holds the other project's decision back in this window.
       await expect(pager(page, CARDS.length - 1)).toBeVisible();
-      if (evidence) await regionShot(page.locator("body"), join(evidence, "stack-after.png"));
+      if (evidence) await page.screenshot({ path: join(evidence, "stack-after.png") });
     });
 
     await test.step("putting the shown card aside still works afterwards", async () => {
