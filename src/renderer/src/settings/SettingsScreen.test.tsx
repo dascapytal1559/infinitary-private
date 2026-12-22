@@ -43,16 +43,16 @@ describe("Settings column", () => {
         "keyboard",
         "projects",
         "subscriptions",
-        // FORK.md: a view keeps the same five sections together before Usage.
+        "usage",
+        "integrations",
+        "secrets", // INF-7970's approved plan, part 1: Secrets at the same bar as there.
+        "devices",
+        // FORK.md: a view keeps the same five sections together at the bottom.
         "runbooks", // INF-1988: the approved dedicated Runbooks tab.
         "automation",
         "jobs-and-programs", // The captain's approved plan: a view reads the home's programs list.
         "knowledge", // The captain: "lets add knowledge as a page in settings"; a view reads it through its reads.
         "fork", // The fork's list is built into the window, so a view reads it too.
-        "usage",
-        "integrations",
-        "secrets", // INF-7970's approved plan, part 1: Secrets at the same bar as there.
-        "devices",
       ]);
     } finally {
       remove();

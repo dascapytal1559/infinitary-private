@@ -19,7 +19,7 @@ import { sectionWaitsForUpdate, showsSection, updateThereWords } from "../device
 import type { SettingsSectionContribution } from "../plugins/contributions";
 import { FrameMount } from "../plugins/frames/FrameMount";
 import { orderSettingsSections, pluginHost, useContributions } from "../plugins/host";
-import { FORK_SECTIONS, ForkBadge } from "./forkSettings";
+import { FORK_SECTIONS, ForkBadge, REGISTRY_SECTIONS } from "./forkSettings";
 import { HomeUpdateRow } from "./HomeUpdateRow";
 import { useReportSettingsPage } from "./reportOnScreen";
 import { SettingsFindField } from "./SettingsFindField";
@@ -273,10 +273,15 @@ export function SettingsScreen({ wholeWindow = false }: { wholeWindow?: boolean 
               data-settings-tabs=""
               onKeyDown={onTabKey}
             >
-              {offered.map((section) => (
+              {offered.map((section, at) => (
                 <SettingsTab
                   key={section.id}
                   id={section.id}
+                  groupStart={
+                    at > 0 &&
+                    REGISTRY_SECTIONS.has(section.id) &&
+                    !REGISTRY_SECTIONS.has(offered[at - 1]?.id ?? "")
+                  }
                   domId={tabDomId(section.id)}
                   label={section.label}
                   selected={tab?.id === section.id}
@@ -353,6 +358,7 @@ const SECTION_COMMANDS: Readonly<Record<string, CommandId>> = {
  */
 function SettingsTab({
   id,
+  groupStart,
   domId,
   label,
   selected,
@@ -360,6 +366,7 @@ function SettingsTab({
   onPick,
 }: {
   id: string;
+  groupStart: boolean;
   domId: string;
   label: string;
   selected: boolean;
@@ -379,6 +386,7 @@ function SettingsTab({
       type="button"
       role="tab"
       data-settings-tab={id}
+      data-settings-group-start={groupStart ? "" : undefined}
       aria-selected={selected}
       aria-controls={controls}
       aria-keyshortcuts={ariaKeys}

@@ -14,6 +14,11 @@ A wheel over the column or its field moves only the column, never the section, w
 The field's top lines up with the section's first label.
 There is no heading over the column and no line beside it: the chosen tab's fill and the room between them part the two.
 
+**The fork's group at the bottom.**
+This fork stands Runbooks, Automation, Programs, Knowledge and Features last in the column, after Devices and Observe, in that order (`REGISTRY_SECTIONS`, `settings/forkSettings.tsx`), so Usage follows Intelligence.
+The room above Runbooks is `--space-4` in all instead of 2 px; it is the group's only mark, with no heading, no line and no word, and it is neither a Tab stop nor a step for the arrows.
+Upstream's column has no group: Runbooks sits right after Intelligence, then Usage and Automation.
+
 **The search field.**
 A plain `Input` at its default size, the column's full width, its placeholder and its name "Find a setting", with no icon and no key hint.
 It is a door, not a filter: it never narrows the tabs.

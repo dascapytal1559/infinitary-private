@@ -66,7 +66,7 @@ describe("the built-in plugin", () => {
     expect(recordTemplate('x"><b>').html).toContain('data-task-id="x&quot;&gt;&lt;b&gt;"');
   });
 
-  it("offers General, Appearance, Panels, Keyboard, Projects, Intelligence, the group of Runbooks, Automation, Programs, Knowledge and the fork's Features, Usage, Secrets, Devices, then the gated Observe tab", () => {
+  it("offers General, Appearance, Panels, Keyboard, Projects, Intelligence, Usage, Integrations, Secrets, Devices, the gated Observe tab, then the group of Runbooks, Automation, Programs, Knowledge and the fork's Features", () => {
     const host = appLikeHost();
     const remove = registerBuiltinPlugin(host);
     const sections = orderSettingsSections(host.settingsSections.list());
@@ -77,18 +77,19 @@ describe("the built-in plugin", () => {
       ["keyboard", "Keyboard", "wide"],
       ["projects", "Projects", "wide"],
       ["subscriptions", "Intelligence", "wide"],
-      // The captain: "Group runbooks, automation, knowledge, and fork features together in settings".
+      ["usage", "Usage", "wide"],
+      ["integrations", "Integrations", "wide"],
+      ["secrets", "Secrets", "wide"],
+      ["devices", "Devices", "wide"],
+      ["observe", "Observe", "wide"],
+      // The captain: "Group runbooks, automation, knowledge, and fork features together in settings",
+      // and INF-570's plan on that group: "Can we reorder it to the bottom with a gap?"
       ["runbooks", "Runbooks", "wide"],
       ["automation", "Automation", "wide"],
       // The captain, on every program in one place: the approved plan's "between Automation and Knowledge".
       ["jobs-and-programs", "Programs", "wide"],
       ["knowledge", "Knowledge", "wide"], // The captain: "lets add knowledge as a page in settings".
       ["fork", "Features", "wide"], // The captain: "add it as a section in settings".
-      ["usage", "Usage", "wide"],
-      ["integrations", "Integrations", "wide"],
-      ["secrets", "Secrets", "wide"],
-      ["devices", "Devices", "wide"],
-      ["observe", "Observe", "wide"],
     ]);
     expect(sections.find((section) => section.id === "observe")?.enabled).toBeTypeOf("function");
     expect(sections.find((section) => section.id === "devices")?.enabled).toBeTypeOf("function");
