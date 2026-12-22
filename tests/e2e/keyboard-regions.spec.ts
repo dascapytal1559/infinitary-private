@@ -142,19 +142,29 @@ test("F6 and Shift+F6 go round the window's parts, and the arrows move through t
       let at = await focusedRegion(page);
       while (at !== "panel:now") at = await regionAfter(app, page, at, "F6");
       await expect.poll(() => focusedRowKey(page)).not.toBeNull();
-      const first = await focusedRowKey(page);
       await expect(rowSummary(page)).toBeVisible();
-      await page.keyboard.press("ArrowDown");
+      // Working lists newest filed first (FORK.md, "Tasks newest first"), so
+      // the walk goes up from the first task's row to the second's, whose
+      // task has no card and so opens its record on Enter. F6 lands on the
+      // row an earlier visit left the stop on, which may be either.
+      await page.keyboard.press("End");
+      const first = await nowFrame(page)
+        .locator('[data-now-group="working"] [data-now-row]')
+        .last()
+        .getAttribute("data-now-key");
+      await expect.poll(() => focusedRowKey(page)).toBe(first);
+      await expect(rowSummary(page)).toBeVisible();
+      await page.keyboard.press("ArrowUp");
       await expect.poll(() => focusedRowKey(page)).not.toBe(first);
       const second = await focusedRowKey(page);
       await expect(rowSummary(page)).toBeVisible();
-      await page.keyboard.press("Home");
+      await page.keyboard.press("End");
       await expect.poll(() => focusedRowKey(page)).toBe(first);
       await page.keyboard.press("Escape");
       await expect(rowSummary(page)).toBeHidden();
 
       // One Tab stop: F6 away and back lands on the row focus was last on.
-      await page.keyboard.press("End");
+      await page.keyboard.press("Home");
       await expect.poll(() => focusedRowKey(page)).toBe(second);
       at = await regionAfter(app, page, "panel:now", "F6");
       while (at !== "panel:now") at = await regionAfter(app, page, at, "F6");
@@ -249,9 +259,10 @@ test("a task the keyboard rests on keeps focus, the Tab stop and its summary as 
       if (test.info().repeatEachIndex === test.info().project.repeatEach - 1) {
         await windowShot(page, test.info().outputPath("compact-backlog-summary.png"));
       }
-      await page.keyboard.press("ArrowDown");
-      await expect(focused('[data-now-row="icons"]')).toHaveCount(1);
+      // Backlog lists newest filed first (FORK.md, "Tasks newest first"): icons above notes.
       await page.keyboard.press("ArrowUp");
+      await expect(focused('[data-now-row="icons"]')).toHaveCount(1);
+      await page.keyboard.press("ArrowDown");
       await expect(focused('[data-now-row="notes"]')).toHaveCount(1);
       const notes = await row("notes").getAttribute("data-now-key");
       await f6AwayAndBack();
