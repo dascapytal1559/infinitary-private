@@ -3213,6 +3213,7 @@
 "panelChangeOwnWindow" = "%1$@は各コンピュータのウインドウごとの設定です。このデバイスの設定で変更してください。何も変更されていません。";
 "panelChangePanel" = "パネルの配置";
 "panelChangePanelCollapse" = "パネルを折りたたむ・開く";
+"panelChangePanelSpacing" = "パネルの間隔";
 "panelChangePersonalResources" = "個人リソース";
 "panelChangePrivateSiteRemove" = "タスクのブラウザが開ける非公開サイトを取り消す";
 "panelChangeProjectBatchAnswer" = "プロジェクトのバッチの質問に答える";
@@ -3229,6 +3230,7 @@
 "panelChangeRightSide" = "ウィンドウの右側を表示";
 "panelChangeRunbook" = "有効なランブック";
 "panelChangeRunbookCopy" = "ランブックの自分用コピーを作る";
+"panelChangeSettingsPlace" = "設定を開く場所";
 "panelChangeShowInDock" = "Dockに表示";
 "panelChangeShowWhatsNew" = "新機能を表示";
 "panelChangeSideBySideViews" = "広いウィンドウでビューを並べて表示";

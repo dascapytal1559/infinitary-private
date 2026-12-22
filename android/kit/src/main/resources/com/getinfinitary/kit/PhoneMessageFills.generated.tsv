@@ -3339,6 +3339,7 @@ panelChangeOrigin
 panelChangeOwnWindow	setting	
 panelChangePanel		
 panelChangePanelCollapse		
+panelChangePanelSpacing		
 panelChangePersonalResources		
 panelChangePrivateSiteRemove		
 panelChangeProjectBatchAnswer		
@@ -3355,6 +3356,7 @@ panelChangeReleasePage
 panelChangeRightSide		
 panelChangeRunbook		
 panelChangeRunbookCopy		
+panelChangeSettingsPlace		
 panelChangeShowInDock		
 panelChangeShowWhatsNew		
 panelChangeSideBySideViews		

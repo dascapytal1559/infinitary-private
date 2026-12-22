@@ -3213,6 +3213,7 @@
 "panelChangeOwnWindow" = "%1$@屬於每台電腦自己的視窗。請在此裝置自己的設定中變更。沒有任何更改。";
 "panelChangePanel" = "面板的位置";
 "panelChangePanelCollapse" = "摺疊或展開面板";
+"panelChangePanelSpacing" = "面板間距";
 "panelChangePersonalResources" = "你的個人資源";
 "panelChangePrivateSiteRemove" = "收回任務瀏覽器可存取的私人網站";
 "panelChangeProjectBatchAnswer" = "回答專案的批次問題";
@@ -3229,6 +3230,7 @@
 "panelChangeRightSide" = "顯示視窗右側";
 "panelChangeRunbook" = "啟用的作業手冊";
 "panelChangeRunbookCopy" = "複製一份自己的作業手冊";
+"panelChangeSettingsPlace" = "設定的開啟位置";
 "panelChangeShowInDock" = "在 Dock 中顯示";
 "panelChangeShowWhatsNew" = "顯示新功能";
 "panelChangeSideBySideViews" = "在寬視窗中並排顯示檢視";

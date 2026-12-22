@@ -3345,6 +3345,7 @@ public enum PhoneMessages {
     public static func `panelChangeOwnWindow`(`setting`: String) -> String { PhoneWords.format("panelChangeOwnWindow", [`setting`]) }
     public static func `panelChangePanel`() -> String { PhoneWords.format("panelChangePanel", []) }
     public static func `panelChangePanelCollapse`() -> String { PhoneWords.format("panelChangePanelCollapse", []) }
+    public static func `panelChangePanelSpacing`() -> String { PhoneWords.format("panelChangePanelSpacing", []) }
     public static func `panelChangePersonalResources`() -> String { PhoneWords.format("panelChangePersonalResources", []) }
     public static func `panelChangePrivateSiteRemove`() -> String { PhoneWords.format("panelChangePrivateSiteRemove", []) }
     public static func `panelChangeProjectBatchAnswer`() -> String { PhoneWords.format("panelChangeProjectBatchAnswer", []) }
@@ -3361,6 +3362,7 @@ public enum PhoneMessages {
     public static func `panelChangeRightSide`() -> String { PhoneWords.format("panelChangeRightSide", []) }
     public static func `panelChangeRunbook`() -> String { PhoneWords.format("panelChangeRunbook", []) }
     public static func `panelChangeRunbookCopy`() -> String { PhoneWords.format("panelChangeRunbookCopy", []) }
+    public static func `panelChangeSettingsPlace`() -> String { PhoneWords.format("panelChangeSettingsPlace", []) }
     public static func `panelChangeShowInDock`() -> String { PhoneWords.format("panelChangeShowInDock", []) }
     public static func `panelChangeShowWhatsNew`() -> String { PhoneWords.format("panelChangeShowWhatsNew", []) }
     public static func `panelChangeSideBySideViews`() -> String { PhoneWords.format("panelChangeSideBySideViews", []) }
@@ -12215,6 +12217,7 @@ extension PhoneWords {
         "panelChangeOwnWindow": ["setting"],
         "panelChangePanel": [],
         "panelChangePanelCollapse": [],
+        "panelChangePanelSpacing": [],
         "panelChangePersonalResources": [],
         "panelChangePrivateSiteRemove": [],
         "panelChangeProjectBatchAnswer": [],
@@ -12231,6 +12234,7 @@ extension PhoneWords {
         "panelChangeRightSide": [],
         "panelChangeRunbook": [],
         "panelChangeRunbookCopy": [],
+        "panelChangeSettingsPlace": [],
         "panelChangeShowInDock": [],
         "panelChangeShowWhatsNew": [],
         "panelChangeSideBySideViews": [],

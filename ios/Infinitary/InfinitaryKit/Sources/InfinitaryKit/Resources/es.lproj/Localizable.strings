@@ -3213,6 +3213,7 @@
 "panelChangeOwnWindow" = "%1$@ pertenece a la ventana propia de cada ordenador. Cámbialo en los Ajustes de este dispositivo. No se cambió nada.";
 "panelChangePanel" = "Dónde están los paneles";
 "panelChangePanelCollapse" = "Plegar o abrir un panel";
+"panelChangePanelSpacing" = "Espaciado entre paneles";
 "panelChangePersonalResources" = "Tus recursos personales";
 "panelChangePrivateSiteRemove" = "Retirar un sitio privado que puede abrir el navegador de una tarea";
 "panelChangeProjectBatchAnswer" = "Responder la pregunta de lote de un proyecto";
@@ -3229,6 +3230,7 @@
 "panelChangeRightSide" = "Mostrar el lado derecho de la ventana";
 "panelChangeRunbook" = "Qué manuales están activados";
 "panelChangeRunbookCopy" = "Hacer tu propia copia de un manual";
+"panelChangeSettingsPlace" = "Dónde se abre Configuración";
 "panelChangeShowInDock" = "Mostrar en el Dock";
 "panelChangeShowWhatsNew" = "Mostrar las novedades";
 "panelChangeSideBySideViews" = "Mostrar las vistas lado a lado en ventanas anchas";

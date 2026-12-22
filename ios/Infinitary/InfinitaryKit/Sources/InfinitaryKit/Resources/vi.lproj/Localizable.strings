@@ -3213,6 +3213,7 @@
 "panelChangeOwnWindow" = "%1$@ thuộc về cửa sổ riêng của từng máy tính. Hãy thay đổi trong Cài đặt của thiết bị này. Không có gì thay đổi.";
 "panelChangePanel" = "Vị trí đặt các bảng";
 "panelChangePanelCollapse" = "Thu gọn hoặc mở một bảng";
+"panelChangePanelSpacing" = "Khoảng cách giữa các bảng";
 "panelChangePersonalResources" = "Tài nguyên cá nhân của bạn";
 "panelChangePrivateSiteRemove" = "Thu hồi một trang riêng tư mà trình duyệt tác vụ được phép truy cập";
 "panelChangeProjectBatchAnswer" = "Trả lời câu hỏi về lô của một dự án";
@@ -3229,6 +3230,7 @@
 "panelChangeRightSide" = "Hiển thị bên phải cửa sổ";
 "panelChangeRunbook" = "Những quy trình đang bật";
 "panelChangeRunbookCopy" = "Tạo bản sao quy trình của riêng bạn";
+"panelChangeSettingsPlace" = "Nơi Cài đặt mở ra";
 "panelChangeShowInDock" = "Hiện trên Dock";
 "panelChangeShowWhatsNew" = "Hiện có gì mới";
 "panelChangeSideBySideViews" = "Hiển thị các chế độ xem cạnh nhau trên cửa sổ rộng";

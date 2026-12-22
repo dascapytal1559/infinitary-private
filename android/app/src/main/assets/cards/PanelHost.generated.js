@@ -106850,6 +106850,39 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Fold or open a panel`;
   }
+  function panelChangePanelSpacing() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تباعد اللوحات`;
+      case "de":
+        return `Panel-Abstand`;
+      case "es":
+        return `Espaciado entre paneles`;
+      case "fr":
+        return `Espacement des panneaux`;
+      case "ja":
+        return `パネルの間隔`;
+      case "ko":
+        return `패널 간격`;
+      case "pl":
+        return `Odstęp między panelami`;
+      case "pt-BR":
+        return `Espaçamento dos painéis`;
+      case "ru":
+        return `Расстояние между панелями`;
+      case "vi":
+        return `Khoảng cách giữa các bảng`;
+      case "zh-Hans":
+        return `面板间距`;
+      case "zh-Hant":
+        return `面板間距`;
+      case "en-XA":
+        return `[Þáñéļ šþáçîñĝ ~~~~~]`;
+      case "ar-XB":
+        return `‮Panel spacing‬`;
+    }
+    return `Panel spacing`;
+  }
   function panelChangePersonalResources() {
     switch (currentLanguage()) {
       case "ar":
@@ -107377,6 +107410,39 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Make your own copy of a runbook‬`;
     }
     return `Make your own copy of a runbook`;
+  }
+  function panelChangeSettingsPlace() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `مكان فتح الإعدادات`;
+      case "de":
+        return `Wo sich Einstellungen öffnen`;
+      case "es":
+        return `Dónde se abre Configuración`;
+      case "fr":
+        return `Où s’ouvrent les Réglages`;
+      case "ja":
+        return `設定を開く場所`;
+      case "ko":
+        return `설정이 열리는 곳`;
+      case "pl":
+        return `Gdzie otwierają się Ustawienia`;
+      case "pt-BR":
+        return `Onde os Ajustes abrem`;
+      case "ru":
+        return `Где открываются настройки`;
+      case "vi":
+        return `Nơi Cài đặt mở ra`;
+      case "zh-Hans":
+        return `设置的打开位置`;
+      case "zh-Hant":
+        return `設定的開啟位置`;
+      case "en-XA":
+        return `[Ŵĥéŕé Šéţţîñĝš öþéñš ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Where Settings opens‬`;
+    }
+    return `Where Settings opens`;
   }
   function panelChangeShowInDock() {
     switch (currentLanguage()) {
@@ -279860,6 +279926,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     panelChangeOwnWindow,
     panelChangePanel,
     panelChangePanelCollapse,
+    panelChangePanelSpacing,
     panelChangePersonalResources,
     panelChangePrivateSiteRemove,
     panelChangeProjectBatchAnswer,
@@ -279876,6 +279943,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     panelChangeRightSide,
     panelChangeRunbook,
     panelChangeRunbookCopy,
+    panelChangeSettingsPlace,
     panelChangeShowInDock,
     panelChangeShowWhatsNew,
     panelChangeSideBySideViews,
@@ -287316,6 +287384,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "panelChangeOwnWindow": ["setting"],
     "panelChangePanel": [],
     "panelChangePanelCollapse": [],
+    "panelChangePanelSpacing": [],
     "panelChangePersonalResources": [],
     "panelChangePrivateSiteRemove": [],
     "panelChangeProjectBatchAnswer": [],
@@ -287332,6 +287401,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "panelChangeRightSide": [],
     "panelChangeRunbook": [],
     "panelChangeRunbookCopy": [],
+    "panelChangeSettingsPlace": [],
     "panelChangeShowInDock": [],
     "panelChangeShowWhatsNew": [],
     "panelChangeSideBySideViews": [],

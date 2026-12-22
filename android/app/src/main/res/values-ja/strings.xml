@@ -3597,6 +3597,7 @@
     <string name="panelChangeOwnWindow">%1$sは各コンピュータのウインドウごとの設定です。このデバイスの設定で変更してください。何も変更されていません。</string>
     <string name="panelChangePanel">パネルの配置</string>
     <string name="panelChangePanelCollapse">パネルを折りたたむ・開く</string>
+    <string name="panelChangePanelSpacing">パネルの間隔</string>
     <string name="panelChangePersonalResources">個人リソース</string>
     <string name="panelChangePrivateSiteRemove">タスクのブラウザが開ける非公開サイトを取り消す</string>
     <string name="panelChangeProjectBatchAnswer">プロジェクトのバッチの質問に答える</string>
@@ -3613,6 +3614,7 @@
     <string name="panelChangeRightSide">ウィンドウの右側を表示</string>
     <string name="panelChangeRunbook">有効なランブック</string>
     <string name="panelChangeRunbookCopy">ランブックの自分用コピーを作る</string>
+    <string name="panelChangeSettingsPlace">設定を開く場所</string>
     <string name="panelChangeShowInDock">Dockに表示</string>
     <string name="panelChangeShowWhatsNew">新機能を表示</string>
     <string name="panelChangeSideBySideViews">広いウィンドウでビューを並べて表示</string>

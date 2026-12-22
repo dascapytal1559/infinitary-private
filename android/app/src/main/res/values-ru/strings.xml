@@ -3978,6 +3978,7 @@
     <string name="panelChangeOwnWindow">%1$s относится к собственному окну каждого компьютера. Измените это в настройках этого устройства. Ничего не изменено.</string>
     <string name="panelChangePanel">Расположение панелей</string>
     <string name="panelChangePanelCollapse">Свернуть или развернуть панель</string>
+    <string name="panelChangePanelSpacing">Расстояние между панелями</string>
     <string name="panelChangePersonalResources">Ваши личные ресурсы</string>
     <string name="panelChangePrivateSiteRemove">Убрать частный сайт, доступный браузеру задачи</string>
     <string name="panelChangeProjectBatchAnswer">Ответить на вопрос проекта о пакетах</string>
@@ -3994,6 +3995,7 @@
     <string name="panelChangeRightSide">Показывать правую сторону окна</string>
     <string name="panelChangeRunbook">Какие руководства включены</string>
     <string name="panelChangeRunbookCopy">Сделать свою копию руководства</string>
+    <string name="panelChangeSettingsPlace">Где открываются настройки</string>
     <string name="panelChangeShowInDock">Показывать в Dock</string>
     <string name="panelChangeShowWhatsNew">Показывать, что нового</string>
     <string name="panelChangeSideBySideViews">Показывать виды рядом в широких окнах</string>

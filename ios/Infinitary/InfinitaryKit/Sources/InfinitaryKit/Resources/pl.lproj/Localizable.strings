@@ -3213,6 +3213,7 @@
 "panelChangeOwnWindow" = "Ustawienie %1$@ należy do okna każdego komputera z osobna. Zmień je w Ustawieniach tego urządzenia. Niczego nie zmieniono.";
 "panelChangePanel" = "Położenie paneli";
 "panelChangePanelCollapse" = "Zwiń lub otwórz panel";
+"panelChangePanelSpacing" = "Odstęp między panelami";
 "panelChangePersonalResources" = "Twoje zasoby osobiste";
 "panelChangePrivateSiteRemove" = "Cofnij dostęp przeglądarki zadania do strony prywatnej";
 "panelChangeProjectBatchAnswer" = "Odpowiedz na pytanie projektu o pakiet";
@@ -3229,6 +3230,7 @@
 "panelChangeRightSide" = "Pokaż prawą stronę okna";
 "panelChangeRunbook" = "Które procedury są włączone";
 "panelChangeRunbookCopy" = "Utwórz własną kopię procedury";
+"panelChangeSettingsPlace" = "Gdzie otwierają się Ustawienia";
 "panelChangeShowInDock" = "Pokazuj w Docku";
 "panelChangeShowWhatsNew" = "Pokaż nowości";
 "panelChangeSideBySideViews" = "Pokazuj widoki obok siebie w szerokich oknach";

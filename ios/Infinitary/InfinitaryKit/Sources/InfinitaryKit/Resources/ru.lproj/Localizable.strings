@@ -3213,6 +3213,7 @@
 "panelChangeOwnWindow" = "%1$@ относится к собственному окну каждого компьютера. Измените это в настройках этого устройства. Ничего не изменено.";
 "panelChangePanel" = "Расположение панелей";
 "panelChangePanelCollapse" = "Свернуть или развернуть панель";
+"panelChangePanelSpacing" = "Расстояние между панелями";
 "panelChangePersonalResources" = "Ваши личные ресурсы";
 "panelChangePrivateSiteRemove" = "Убрать частный сайт, доступный браузеру задачи";
 "panelChangeProjectBatchAnswer" = "Ответить на вопрос проекта о пакетах";
@@ -3229,6 +3230,7 @@
 "panelChangeRightSide" = "Показывать правую сторону окна";
 "panelChangeRunbook" = "Какие руководства включены";
 "panelChangeRunbookCopy" = "Сделать свою копию руководства";
+"panelChangeSettingsPlace" = "Где открываются настройки";
 "panelChangeShowInDock" = "Показывать в Dock";
 "panelChangeShowWhatsNew" = "Показывать, что нового";
 "panelChangeSideBySideViews" = "Показывать виды рядом в широких окнах";

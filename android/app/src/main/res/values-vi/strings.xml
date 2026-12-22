@@ -3597,6 +3597,7 @@
     <string name="panelChangeOwnWindow">%1$s thuộc về cửa sổ riêng của từng máy tính. Hãy thay đổi trong Cài đặt của thiết bị này. Không có gì thay đổi.</string>
     <string name="panelChangePanel">Vị trí đặt các bảng</string>
     <string name="panelChangePanelCollapse">Thu gọn hoặc mở một bảng</string>
+    <string name="panelChangePanelSpacing">Khoảng cách giữa các bảng</string>
     <string name="panelChangePersonalResources">Tài nguyên cá nhân của bạn</string>
     <string name="panelChangePrivateSiteRemove">Thu hồi một trang riêng tư mà trình duyệt tác vụ được phép truy cập</string>
     <string name="panelChangeProjectBatchAnswer">Trả lời câu hỏi về lô của một dự án</string>
@@ -3613,6 +3614,7 @@
     <string name="panelChangeRightSide">Hiển thị bên phải cửa sổ</string>
     <string name="panelChangeRunbook">Những quy trình đang bật</string>
     <string name="panelChangeRunbookCopy">Tạo bản sao quy trình của riêng bạn</string>
+    <string name="panelChangeSettingsPlace">Nơi Cài đặt mở ra</string>
     <string name="panelChangeShowInDock">Hiện trên Dock</string>
     <string name="panelChangeShowWhatsNew">Hiện có gì mới</string>
     <string name="panelChangeSideBySideViews">Hiển thị các chế độ xem cạnh nhau trên cửa sổ rộng</string>

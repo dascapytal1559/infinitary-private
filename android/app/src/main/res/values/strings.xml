@@ -3724,6 +3724,7 @@
     <string name="panelChangeOwnWindow">%1$s belongs to each computer\'s own window. Change it in this device\'s own Settings. Nothing was changed.</string>
     <string name="panelChangePanel">Where panels sit</string>
     <string name="panelChangePanelCollapse">Fold or open a panel</string>
+    <string name="panelChangePanelSpacing">Panel spacing</string>
     <string name="panelChangePersonalResources">Your personal resources</string>
     <string name="panelChangePrivateSiteRemove">Take back a private site a task browser may reach</string>
     <string name="panelChangeProjectBatchAnswer">Answer a project\'s batch question</string>
@@ -3740,6 +3741,7 @@
     <string name="panelChangeRightSide">Show the right side of the window</string>
     <string name="panelChangeRunbook">Which runbooks are on</string>
     <string name="panelChangeRunbookCopy">Make your own copy of a runbook</string>
+    <string name="panelChangeSettingsPlace">Where Settings opens</string>
     <string name="panelChangeShowInDock">Show in the Dock</string>
     <string name="panelChangeShowWhatsNew">Show what\'s new</string>
     <string name="panelChangeSideBySideViews">Show views side by side on wide windows</string>

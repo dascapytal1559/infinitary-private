@@ -3851,6 +3851,7 @@
     <string name="panelChangeOwnWindow">%1$s pertenece a la ventana propia de cada ordenador. Cámbialo en los Ajustes de este dispositivo. No se cambió nada.</string>
     <string name="panelChangePanel">Dónde están los paneles</string>
     <string name="panelChangePanelCollapse">Plegar o abrir un panel</string>
+    <string name="panelChangePanelSpacing">Espaciado entre paneles</string>
     <string name="panelChangePersonalResources">Tus recursos personales</string>
     <string name="panelChangePrivateSiteRemove">Retirar un sitio privado que puede abrir el navegador de una tarea</string>
     <string name="panelChangeProjectBatchAnswer">Responder la pregunta de lote de un proyecto</string>
@@ -3867,6 +3868,7 @@
     <string name="panelChangeRightSide">Mostrar el lado derecho de la ventana</string>
     <string name="panelChangeRunbook">Qué manuales están activados</string>
     <string name="panelChangeRunbookCopy">Hacer tu propia copia de un manual</string>
+    <string name="panelChangeSettingsPlace">Dónde se abre Configuración</string>
     <string name="panelChangeShowInDock">Mostrar en el Dock</string>
     <string name="panelChangeShowWhatsNew">Mostrar las novedades</string>
     <string name="panelChangeSideBySideViews">Mostrar las vistas lado a lado en ventanas anchas</string>

@@ -3597,6 +3597,7 @@
     <string name="panelChangeOwnWindow">%1$s属于每台电脑自己的窗口。请在此设备自己的设置中更改。没有任何更改。</string>
     <string name="panelChangePanel">面板的位置</string>
     <string name="panelChangePanelCollapse">折叠或展开面板</string>
+    <string name="panelChangePanelSpacing">面板间距</string>
     <string name="panelChangePersonalResources">你的个人资源</string>
     <string name="panelChangePrivateSiteRemove">收回任务浏览器可访问的私有站点</string>
     <string name="panelChangeProjectBatchAnswer">回答项目的批次问题</string>
@@ -3613,6 +3614,7 @@
     <string name="panelChangeRightSide">显示窗口右侧</string>
     <string name="panelChangeRunbook">启用的操作手册</string>
     <string name="panelChangeRunbookCopy">复制一份自己的操作手册</string>
+    <string name="panelChangeSettingsPlace">设置的打开位置</string>
     <string name="panelChangeShowInDock">在程序坞中显示</string>
     <string name="panelChangeShowWhatsNew">显示新功能</string>
     <string name="panelChangeSideBySideViews">在宽窗口中并排显示视图</string>
