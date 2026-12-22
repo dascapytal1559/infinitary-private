@@ -111,17 +111,15 @@
       ]
     },
     {
-      "reason": "The fork’s Knowledge, Programs and Features rows in the phone's Settings, with the Knowledge card on Home they open, exist on the iPhone and iPad only (FORK.md); the Android app has none of them yet.",
+      "reason": "The fork's Programs page in the phone's Settings, and the label over the message box naming the open Settings page or item, with the Knowledge tab it names, exist on the iPhone and iPad only (FORK.md); the Android app has none of them yet.",
       "phrases": [
-        "panelSettingsFork",
-        "panelSettingsKnowledge",
-        "panelSettingsPrograms",
-        "phoneSettingsFeaturesSummary",
-        "phoneSettingsKnowledgeSummary",
-        "settingsForkBadge",
-        "settingsForkStar",
-        "settingsForkStarred",
-        "settingsForkUnstar"
+        "composerOnScreen",
+        "composerOnScreenItem",
+        "knowledgePanelTabConcepts",
+        "knowledgePanelTabDirections",
+        "knowledgePanelTabFindings",
+        "knowledgePanelTabGraph",
+        "panelSettingsPrograms"
       ]
     },
     {

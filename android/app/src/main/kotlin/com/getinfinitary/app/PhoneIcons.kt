@@ -10,11 +10,11 @@ import androidx.compose.ui.unit.dp
 
 /** The Lucide symbols the app draws, as the design skill names them: 24-unit strokes, 2 wide, round caps and joins. */
 object PhoneIcons {
-    private fun lucide(name: String, vararg paths: String, mirrored: Boolean = false): ImageVector {
+    private fun lucide(name: String, vararg paths: String, mirrored: Boolean = false, filled: Boolean = false, stroke: Float = 2f): ImageVector {
         val builder = ImageVector.Builder(name, 24.dp, 24.dp, 24f, 24f, autoMirror = mirrored)
         for (path in paths) {
             builder.addPath(
-                pathData = addPathNodes(path), fill = null, stroke = SolidColor(Color.Black), strokeLineWidth = 2f,
+                pathData = addPathNodes(path), fill = if (filled) SolidColor(Color.Black) else null, stroke = SolidColor(Color.Black), strokeLineWidth = stroke,
                 strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeJoin.Round,
             )
         }
@@ -120,6 +120,10 @@ object PhoneIcons {
     val chart = lucide("chart-column", "M3 3v16a2 2 0 0 0 2 2h16", "M18 17V9", "M13 17V5", "M8 17v-3")
     val dot = lucide("dot", "M13 12a1 1 0 1 1-2 0a1 1 0 1 1 2 0z")
     val ellipsis = lucide("ellipsis", "M13 12a1 1 0 1 1-2 0a1 1 0 1 1 2 0z", "M20 12a1 1 0 1 1-2 0a1 1 0 1 1 2 0z", "M6 12a1 1 0 1 1-2 0a1 1 0 1 1 2 0z")
+    /** The desktop's StarGlyph (src/renderer/src/design/core/StarGlyph.tsx): Lucide's star at its 1.5 stroke, filled once starred. */
+    private const val STAR = "M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z"
+    val star = lucide("star", STAR, stroke = 1.5f)
+    val starred = lucide("star-filled", STAR, filled = true, stroke = 1.5f)
     val flag = lucide("flag", "M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z", "M4 22v-7")
 
     /** A panel's header button's icon, the one nearest each desktop icon (`PhonePanelWords.headerIcons`). */

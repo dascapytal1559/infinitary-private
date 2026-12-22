@@ -27,9 +27,10 @@ fun interface PhoneSettingsScript {
 
 /**
  * The pushes the computer's own Settings pages read again on, as the iPhone's `ReadOnlySession` lists them: an allowance
- * reading, a sign-in on a computer that runs work, and with `SETTINGS_EVENTS` an automation or a project.
+ * reading, a sign-in on a computer that runs work, the look, which holds the fork's feature stars, and with
+ * `SETTINGS_EVENTS` an automation or a project.
  */
-internal val SETTINGS_PUSHES = setOf("inf:quota", "inf:models:changed", "inf:devices:sign-ins")
+internal val SETTINGS_PUSHES = setOf("inf:quota", "inf:models:changed", "inf:devices:sign-ins", "inf:shell:preferences")
 internal val SETTINGS_EVENTS = setOf(
     "firstmate_note", "personalized", "repo_setup", "repo_configured", "repo_runs_on", "repo_batch", "repo_queue", "repo_unregistered",
 )
@@ -55,11 +56,12 @@ val PhoneSession.settingsHome: SettingsHome
 
 /**
  * The phone's Settings pages over the computer's own Settings (docs/android.md, "Settings pages in the computer's
- * words"), the iPhone kit's `PhoneSettings`: Intelligence, Automation, Usage, Projects and Runbooks. Each page reads what
- * the computer's page reads, hands it to the computer's own script and keeps the page it answers. A page the computer
- * does not answer stays null and its row stays off Settings; out of reach, the last reading stays. What a page changes
- * goes through the computer's existing actions, only while the computer lets this phone change things; signing in and
- * making things stay on the computer. Every member is used on one thread, as the session's are.
+ * words"), the iPhone kit's `PhoneSettings`: Intelligence, Automation, Usage, Projects, Runbooks and the fork's
+ * Features. Each page reads what the computer's page reads, hands it to the computer's own script and keeps the page it
+ * answers. A page the computer does not answer stays null and its row stays off Settings; out of reach, the last
+ * reading stays. What a page changes goes through the computer's existing actions, only while the computer lets this
+ * phone change things; signing in and making things stay on the computer. Every member is used on one thread, as the
+ * session's are.
  */
 class PhoneSettings(
     private val home: SettingsHome,
@@ -69,7 +71,7 @@ class PhoneSettings(
     unit: String = "tokens",
     private val now: () -> Long = System::currentTimeMillis,
 ) {
-    enum class Section { Intelligence, Automation, Usage, Projects, Runbooks }
+    enum class Section { Intelligence, Automation, Usage, Projects, Runbooks, Features }
 
     private val _intelligence = MutableStateFlow<PhoneIntelligencePage?>(null)
     val intelligence: StateFlow<PhoneIntelligencePage?> = _intelligence.asStateFlow()
@@ -81,6 +83,14 @@ class PhoneSettings(
     val projects: StateFlow<PhoneProjectsPage?> = _projects.asStateFlow()
     private val _runbooks = MutableStateFlow<PhoneRunbooksPage?>(null)
     val runbooks: StateFlow<PhoneRunbooksPage?> = _runbooks.asStateFlow()
+    private val _features = MutableStateFlow<PhoneFeaturesPage?>(null)
+    val features: StateFlow<PhoneFeaturesPage?> = _features.asStateFlow()
+    private val _feature = MutableStateFlow<PhoneFeaturePage?>(null)
+    /** The feature whose page is open. */
+    val feature: StateFlow<PhoneFeaturePage?> = _feature.asStateFlow()
+    private val _featuresFind = MutableStateFlow("")
+    /** The words in Features' Find field, which stay while a feature's page is open. */
+    val featuresFind: StateFlow<String> = _featuresFind.asStateFlow()
     private val _rule = MutableStateFlow<PhoneRulePage?>(null)
     /** The automation whose page is open. */
     val rule: StateFlow<PhoneRulePage?> = _rule.asStateFlow()
@@ -97,7 +107,7 @@ class PhoneSettings(
     val canChange: Boolean get() = home.canChange
 
     private enum class Reading {
-        Accounts, Quota, Providers, Flagship, Devices, Automations, Names, Summary, Repos, Folder, Books, Integrations,
+        Accounts, Quota, Providers, Flagship, Devices, Automations, Names, Summary, Repos, Folder, Books, Integrations, Features,
         /** This computer's accounts as Projects reads them, apart from Intelligence's, which a refusal here must not empty. */
         ProjectAccounts,
     }
@@ -114,6 +124,7 @@ class PhoneSettings(
     private var usageUnit = unit
     private var ruleId: String? = null
     private var ruleAnswers: Triple<String, JsonElement, JsonElement>? = null
+    private var featureId: String? = null
     /** Whether the last `keep` stopped because the computer was out of reach, which keeps the page as last read. */
     private var away = false
 
@@ -131,6 +142,7 @@ class PhoneSettings(
         Section.Usage -> readUsage()
         Section.Projects -> readProjects()
         Section.Runbooks -> readRunbooks()
+        Section.Features -> readFeatures()
     }
 
     // Intelligence
@@ -369,6 +381,54 @@ class PhoneSettings(
     suspend fun applyRunbook(id: String, commit: String): Boolean = change(id) {
         answers[Reading.Books] = home.ask(PhoneRequest.`runbookApply`, listOf(JsonPrimitive(id), JsonPrimitive(commit)))
         buildRunbooks()
+    }
+
+    // Features
+
+    private suspend fun readFeatures() {
+        if (!keep(listOf(Reading.Features to ask(PhoneRequest.`forkFeatures`)))) {
+            if (!away) { _features.value = null; _feature.value = null }
+            return
+        }
+        buildFeatures()
+    }
+
+    suspend fun findFeatures(words: String) {
+        if (words == _featuresFind.value) return
+        _featuresFind.value = words
+        buildFeatures()
+    }
+
+    suspend fun openFeature(id: String) {
+        featureId = id
+        _feature.value = null
+        buildFeature()
+    }
+
+    fun closeFeature() { featureId = null; _feature.value = null }
+
+    /**
+     * Stars or unstars a feature on the computer, as its own Settings → Features does; the computer answers the list
+     * again with its stars, so every window and this phone show the same ones.
+     */
+    suspend fun setStar(feature: PhoneFeaturePage, on: Boolean): Boolean = change(feature.id) {
+        answers[Reading.Features] = home.ask(PhoneRequest.`forkStar`, listOf(JsonPrimitive(feature.title), JsonPrimitive(on)))
+        buildFeatures()
+    }
+
+    private suspend fun buildFeatures() {
+        val areas = answers[Reading.Features] ?: return
+        _features.value = page("features", PhoneJson.obj("areas" to areas, "find" to JsonPrimitive(_featuresFind.value)),
+            PhoneFeaturesPage.serializer(), _features.value)
+        buildFeature()
+    }
+
+    private suspend fun buildFeature() {
+        val id = featureId ?: return
+        val areas = answers[Reading.Features] ?: return
+        val last = _feature.value?.takeIf { it.id == id }?.let { PhoneFeaturePage.Answer(it) }
+        val answer = page("feature", PhoneJson.obj("areas" to areas, "id" to JsonPrimitive(id)), PhoneFeaturePage.Answer.serializer(), last)
+        if (featureId == id) _feature.value = answer?.feature
     }
 
     // Reading and changing

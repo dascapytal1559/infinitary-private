@@ -110,6 +110,8 @@ class PanelPage(
     var onCards: ((JsonElement) -> JsonElement)? = null
     /** The page's pointing at a task, a card, the message or Settings, answered with whether it happened. */
     var onPoint: ((JsonElement) -> Boolean)? = null
+    /** An Escape nothing in its card used, which leaves the card's page where native code has somewhere to go back to. */
+    var onEscape: (() -> Unit)? = null
 
     private val mount = SecureRandom().let { random -> (0 until 16).map { "0123456789abcdef"[random.nextInt(16)] }.joinToString("") }
     private var view: WebView? = null
@@ -288,6 +290,20 @@ class PanelPage(
         call("window.phonePanel?.theme(${PhoneJson.write(JsonPrimitive(if (dark) "dark" else "light"))}, ${PhoneJson.write(colorTheme)})")
     }
 
+    /**
+     * Presses Escape in the page from outside it, such as Settings' Back: its card uses it first, as the desktop's
+     * browser goes back from a rule to its list, and one it leaves comes back as `escape`. A page not drawn has nothing
+     * to use it on. The page takes the focus first, as the iPhone's does: its frame answers a key only while its document
+     * has the focus, which a WebView's document has only while the view itself holds it.
+     */
+    fun escape() {
+        val web = view
+        if (stand != Stand.Drawn || web == null) { onEscape?.invoke(); return }
+        if (web.hasFocus()) { call("window.phonePanel?.escape()"); return }
+        web.requestFocus()
+        call(ESCAPE_ONCE_FOCUSED)
+    }
+
     /** The finger on the panel moved with the column's scroller: the page leaves that press alone. */
     fun pressMoved() {
         if (stand == Stand.Drawn) call("window.phonePanel?.pressMoved()")
@@ -414,6 +430,8 @@ class PanelPage(
             // The page goes after its answer, never inside WebView's own call.
             "unresponsive" -> { answer(null); main.post { if (view === web) stopped() } }
             "steady" -> { reloaded = false; answer(null) }
+            // After its answer, never inside WebView's own call: the page it leaves may go with it.
+            "escape" -> { answer(null); main.post { if (view === web) onEscape?.invoke() } }
             "cards" -> {
                 val cards = onCards ?: return answer(null, PhoneMessages.`phonePanelWebCannotDo`())
                 try { answer(cards(payload ?: JsonNull)) } catch (error: PhoneError.Refused) { answer(null, error.reason) }
@@ -526,6 +544,20 @@ class PanelPage(
     }
 
     companion object {
+        /**
+         * Escape for a page whose view has only just been given the focus. The view's focus reaches its document a
+         * moment after `requestFocus` returns, and a frame drops a key pressed before then, so the press waits for the
+         * document's own focus; one that never comes within a second is dropped, so a later focus presses nothing.
+         */
+        private const val ESCAPE_ONCE_FOCUSED = """(() => {
+            const page = window.phonePanel;
+            if (!page) return;
+            if (document.hasFocus()) { page.escape(); return; }
+            const press = () => { clearTimeout(expiry); page.escape(); };
+            const expiry = setTimeout(() => window.removeEventListener("focus", press), 1000);
+            window.addEventListener("focus", press, { once: true });
+        })()"""
+
         const val ORIGIN = "https://appassets.androidplatform.net"
         private const val ORIGIN_HOST = "appassets.androidplatform.net"
         /** The site every host of the page is served under: `https://<host>.<site>/`. */

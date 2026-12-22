@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material3.AlertDialog
@@ -67,7 +68,14 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTagsAsResourceId
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.intl.LocaleList
+import androidx.compose.ui.text.style.TextDirection
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
@@ -78,6 +86,8 @@ import com.getinfinitary.kit.PhoneAutomationPage
 import com.getinfinitary.kit.PhoneChoice
 import com.getinfinitary.kit.PhoneDotTone
 import com.getinfinitary.kit.PhoneFact
+import com.getinfinitary.kit.PhoneFeaturePage
+import com.getinfinitary.kit.PhoneFeaturesPage
 import com.getinfinitary.kit.PhoneIntelligencePage
 import com.getinfinitary.kit.PhoneJson
 import com.getinfinitary.kit.PhoneMessages
@@ -94,7 +104,8 @@ import kotlinx.serialization.json.JsonPrimitive
 /*
  * The computer's own Settings pages on the phone (docs/android.md, "Settings pages in the computer's words"), the
  * iPhone's `PhoneIntelligenceView`, `PhoneAutomationView`, `PhoneRuleView`, `PhoneRuleReviewView`, `PhoneUsageView`,
- * `PhoneProjectsView`, `PhoneProjectView` and `PhoneRunbooksView`. Every word on them is the script's
+ * `PhoneProjectsView`, `PhoneProjectView`, `PhoneRunbooksView` and the fork's `PhoneFeaturesView` and `PhoneFeatureView`.
+ * Every word on them is the script's
  * (`SettingsScript`); these only draw it. A change goes through `PhoneSettings` only while the computer lets this phone
  * change things, `changes` here, so a phone that may only read sees its buttons and switches off.
  *
@@ -997,4 +1008,99 @@ private fun Dot(tone: PhoneDotTone) {
             if (tone == PhoneDotTone.Ring) Modifier.border(1.dp, palette.secondary, CircleShape) else Modifier.background(color, CircleShape),
         ),
     )
+}
+
+/**
+ * Settings → Features (FORK.md), the iPhone's `PhoneFeaturesView`: what the computer's build has that upstream does not,
+ * by area as the computer ordered them, with Find over them, each area under its head and count, one line per feature,
+ * the superseded ones greyed last, and a star after each feature the computer stars. A feature opens to its own page.
+ */
+@Composable
+internal fun FeaturesPage(page: PhoneFeaturesPage, find: String, onFind: (String) -> Unit, open: (String) -> Unit) {
+    val palette = LocalPalette.current
+    Column(verticalArrangement = Arrangement.spacedBy(PhoneTheme.space4)) {
+        PhoneField(find, onFind, page.find, tag = "fork-find", singleLine = true, label = page.find)
+        page.noMatch?.let { NoteLine(it, palette.muted, tag = "fork-no-match") }
+        for (group in page.listed) {
+            Column(Modifier.testTag("fork-${group.id}"), verticalArrangement = Arrangement.spacedBy(PhoneTheme.space2)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Box(Modifier.weight(1f)) { SectionLabel(group.label) }
+                    Text(group.count, style = PhoneFonts.micro, color = palette.muted)
+                }
+                Rows(group.rows) { feature ->
+                    Row(
+                        Modifier.fillMaxWidth().clickable(role = Role.Button) { open(feature.id) }.heightIn(min = 48.dp)
+                            .padding(horizontal = PhoneTheme.space4, vertical = PhoneTheme.space3).testTag("fork-feature-${feature.id}"),
+                        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(PhoneTheme.space2),
+                    ) {
+                        Text(
+                            feature.name, style = forkWords(PhoneFonts.body), color = if (group.quiet) palette.muted else palette.text,
+                            maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f),
+                        )
+                        if (feature.starred) {
+                            val words = PhoneMessages.`settingsForkStarred`()
+                            Icon(PhoneIcons.starred, contentDescription = words, tint = palette.accent, modifier = Modifier.size(14.dp))
+                        }
+                        RowChevron()
+                    }
+                }
+            }
+        }
+    }
+}
+
+/**
+ * One feature, the iPhone's `PhoneFeatureView`: its area, what it does and why the fork has it, in FORK.md's own words.
+ * Ask about this starts a message about it in the message box, and the star sets the computer's, while the computer lets
+ * this phone change things; a computer that sends no stars offers none.
+ */
+@Composable
+internal fun FeaturePage(page: PhoneFeaturePage, settings: PhoneSettings, changes: Boolean, ask: () -> Unit) {
+    val palette = LocalPalette.current
+    val scope = rememberCoroutineScope()
+    val changing by settings.changing.collectAsState()
+    val problem by settings.problem.collectAsState()
+    Column(verticalArrangement = Arrangement.spacedBy(PhoneTheme.space4)) {
+        Column(verticalArrangement = Arrangement.spacedBy(PhoneTheme.space2)) {
+            Text(page.title, style = forkWords(PhoneFonts.title), color = palette.text,
+                modifier = Modifier.semantics { heading() }.testTag("phone-settings-page-name"))
+            Text(page.state, style = forkWords(PhoneFonts.callout), color = palette.secondary, modifier = Modifier.testTag("fork-feature-area"))
+        }
+        Text(forkSentence(page.words), style = forkWords(PhoneFonts.callout), color = palette.text, modifier = Modifier.testTag("fork-feature-words"))
+        page.why?.let { why ->
+            Column(verticalArrangement = Arrangement.spacedBy(PhoneTheme.space2)) {
+                SectionLabel(why.title)
+                Text(forkSentence(why.words), style = forkWords(PhoneFonts.callout), color = palette.text, modifier = Modifier.testTag("fork-feature-why"))
+            }
+        }
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(PhoneTheme.space2)) {
+            PhoneButton(page.ask.label, tag = "fork-feature-ask", onClick = ask)
+            page.starred?.let { starred ->
+                val words = if (starred) PhoneMessages.`settingsForkUnstar`(`name` = page.title) else PhoneMessages.`settingsForkStar`(`name` = page.title)
+                Box(
+                    Modifier.size(48.dp).clip(RoundedCornerShape(PhoneTheme.controlRadius))
+                        .toggleable(value = starred, enabled = changes && page.id !in changing, role = Role.Checkbox) {
+                            scope.launch { settings.setStar(page, !starred) }
+                        }
+                        .semantics { contentDescription = words; selected = starred }
+                        .testTag("fork-star-${page.title}"),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(if (starred) PhoneIcons.starred else PhoneIcons.star, contentDescription = null,
+                        tint = if (starred) palette.accent else palette.secondary, modifier = Modifier.size(18.dp))
+                }
+            }
+        }
+        ProblemLine(problem)
+    }
+}
+
+/** FORK.md is written in English whatever language the phone speaks, so its words read left to right in English type. */
+private fun forkWords(style: TextStyle): TextStyle = style.copy(textDirection = TextDirection.Ltr, localeList = LocaleList("en"))
+
+/** `code` spans are the only markup FORK.md's sentences keep. */
+internal fun forkSentence(words: String): AnnotatedString = buildAnnotatedString {
+    words.split('`').forEachIndexed { index, part ->
+        if (index % 2 == 1) withStyle(SpanStyle(fontFamily = PhoneFonts.data)) { append(part) } else append(part)
+    }
 }

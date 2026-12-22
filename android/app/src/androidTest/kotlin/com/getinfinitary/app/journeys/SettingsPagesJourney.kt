@@ -98,6 +98,96 @@ class SettingsPagesJourney : TalkJourney() {
     }
 
     /**
+     * Android's part of the captain's "Bring knowledge and fork features to our mobile app" (INF-190's plan, part 3), what
+     * the iPhone's `settingsFeatures` checks: Features lists this build's FORK.md rows in the computer's own words
+     * (docs/android.md, "Settings → Features"). Data: the test home's real core answers `inf:fork:features` from this
+     * checkout's FORK.md. Completion: the row, marked Fork, opens Find and the areas, the superseded rows last; the keys
+     * reach and open a feature, whose page says its area and why; its star, the computer's, is pressed by keys and by a
+     * tap and is there again when the page reads it anew; Find narrows the list; Ask about this starts the message on Home
+     * and closes Settings.
+     */
+    @Test fun showsTheForksFeatures() {
+        launchFresh()
+        join()
+        tap(By.res("settings-button"))
+        val row = settingsReveal(By.res("settings-features"), "the Features row", 30_000)
+        requireThat(wordsIn(row).contains("What this fork adds"), "The Features row reads \"${wordsIn(row)}\"")
+        requireWordsIn(By.res("settings-features-mark"), "Fork")
+        pressRow("features")
+
+        val chevrons = By.res("fork-feature-select-chevrons")
+        val goLive = By.res("fork-feature-go-live-build")
+        settingsReveal(chevrons, "Select chevrons", 30_000)
+        settingsReveal(By.res("fork-find"), "Find")
+        fact("The areas stand in the desktop's order, the superseded rows last") {
+            // The sheet lists only the parts on screen, so the first area is read at the top and the last at the bottom.
+            val top = sheetParts().filter { it.startsWith("fork-") && !it.startsWith("fork-feature-") && it != "fork-find" }
+            requireThat(top.firstOrNull() == "fork-Settings", "The list opens on the areas $top")
+            settingsToBottom()
+            val bottom = sheetParts()
+            val superseded = bottom.indexOf("fork-Superseded by upstream")
+            requireThat(superseded >= 0 && bottom.drop(superseded + 1).none { it.startsWith("fork-") && !it.startsWith("fork-feature-") },
+                "Superseded by upstream is the last area: $bottom")
+            requireThat(bottom.indexOf("fork-feature-crew-work-titles") > superseded, "Crew work titles stands under it: $bottom")
+        }
+        settingsToTop()
+        appearances("settings-features", chevrons, "Features' list")
+
+        // Tab steps from Find to the first feature, and Enter opens it.
+        keyTo(chevrons, KeyEvent.KEYCODE_TAB)
+        key(KeyEvent.KEYCODE_ENTER)
+        val area = requireVisible(By.res("fork-feature-area"), "the feature's area", 20_000)
+        requireThat(wordsIn(area) == "Settings", "The area reads \"${wordsIn(area)}\"")
+        requireWordsIn(By.res("phone-settings-page-name"), "Select chevrons")
+        requireWordsIn(By.res("fork-feature-why"), "padding cannot move it", whole = false)
+        appearances("settings-feature", By.res("fork-feature-area"), "the feature's page")
+
+        // The star: Tab reaches it, Enter stars it and a tap takes it back.
+        val star = By.res("fork-star-Select chevrons")
+        requireThat(!settingsReveal(star, "the star").chosen, "Select chevrons starts unstarred")
+        keyTo(star, KeyEvent.KEYCODE_TAB)
+        key(KeyEvent.KEYCODE_ENTER)
+        requireSoon("Enter never starred Select chevrons", 20_000) { device.findObject(star)?.chosen == true }
+        pressWhenShown(star)
+        requireSoon("A tap never took the star back", 20_000) { device.findObject(star)?.chosen == false }
+        pressCtrl(KeyEvent.KEYCODE_LEFT_BRACKET)
+        settingsReveal(goLive, "Go-live build", 20_000)
+
+        pressWhenShown(goLive)
+        val second = By.res("fork-star-Go-live build")
+        pressWhenShown(second)
+        requireSoon("A tap never starred Go-live build", 20_000) { device.findObject(second)?.chosen == true }
+        pressCtrl(KeyEvent.KEYCODE_LEFT_BRACKET)
+        settingsReveal(goLive, "Go-live build")
+        requireSoon("Go-live build's row never said Starred", 20_000) { device.hasObject(By.copy(goLive).hasDescendant(By.desc("Starred"))) }
+
+        // Find narrows the list to the features whose words hold it.
+        settingsToTop()
+        type(By.res("fork-find"), "padding cannot move")
+        requireThat(waitForGone(goLive, 10_000), "Find left Go-live build on the list")
+        settingsReveal(chevrons, "Select chevrons, which Find keeps")
+        picture("settings-features-find")
+        // An empty field reads as its placeholder, so emptying it is checked by the list it gives back.
+        requireVisible(By.res("fork-find"), "Find").text = ""
+        settingsReveal(goLive, "Go-live build, with Find empty", 10_000)
+
+        // The stars are the computer's: they are there again when the page reads them anew.
+        backToList()
+        pressRow("features")
+        pressWhenShown(goLive)
+        requireThat(settingsReveal(second, "Go-live build's star").chosen, "Go-live build's star is kept")
+
+        // Ask about this starts the message on Home, and Settings makes way for the box.
+        pressWhenShown(By.res("fork-feature-ask"))
+        requireThat(waitForGone(By.res("settings-sheet"), 20_000), "Ask about this closed Settings")
+        requireSoon("The message starts with the feature", 20_000) {
+            wordsIn(device.findObject(By.res("message-input"))) == "About “Go-live build”: "
+        }
+        picture("settings-feature-ask")
+        requireEveryFact()
+    }
+
+    /**
      * The script's two ways give the same page: the page the shared runner last built is built again in a web view of its
      * own, from the same answers, and the two agree word for word. The runner's way follows what the system offers. A
      * process holds one sandbox at a time, so the journey reads only whether the system offers one: every system image the

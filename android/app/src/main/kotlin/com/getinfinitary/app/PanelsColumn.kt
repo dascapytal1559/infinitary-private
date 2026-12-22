@@ -160,7 +160,7 @@ private fun PanelLine(words: String, tag: String, action: String? = null, perfor
  * the tree and comes back the same view, so it leaves its old holder first.
  */
 @Composable
-fun PanelView(page: PanelPage, tag: String, modifier: Modifier) {
+fun PanelView(page: PanelPage, tag: String, modifier: Modifier, fill: Boolean = false) {
     val dark = LocalDark.current
     val colorTheme = LocalColorTheme.current
     val scale = PhoneTextSize.scale(LocalConfiguration.current.fontScale)
@@ -170,7 +170,12 @@ fun PanelView(page: PanelPage, tag: String, modifier: Modifier) {
         AndroidView(
             modifier = modifier.testTag(tag),
             factory = { context ->
-                page.makeView(context, dark, colorTheme, scale).also { (it.parent as? ViewGroup)?.removeView(it) }
+                page.makeView(context, dark, colorTheme, scale).also { web ->
+                    (web.parent as? ViewGroup)?.removeView(web)
+                    // A WebView that wraps its content lays its page out at zero height, so a page that fills its place,
+                    // whose document is `height:100%`, would draw nothing; it takes its place's height instead.
+                    if (fill) web.layoutParams = ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
+                }
             },
             update = {
                 page.updateTheme(dark, colorTheme)
