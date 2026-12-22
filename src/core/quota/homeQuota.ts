@@ -165,8 +165,6 @@ export function startHomeQuota(options: {
   broadcast: (snapshot: QuotaSnapshotView) => void;
   /** The first mate's allowance reader offers, as the home keeps them (`SettingsStore.allowanceReaderOffers`). */
   allowanceReaderOffers?: () => AllowanceReaderOffers;
-  /** `QuotaServiceOptions.ownReading`. */
-  ownReading?: () => void;
   /** Times what each reading sets off on landing, for the freeze recorder. */
   step?: StepRunner;
   /**
@@ -454,7 +452,6 @@ export function startHomeQuota(options: {
       };
     },
     broadcast: options.broadcast,
-    ...(options.ownReading ? { ownReading: options.ownReading } : {}),
     ...(options.step ? { step: options.step } : {}),
   });
   // The captain's Try again on a spent allowance ends the vault's hold and

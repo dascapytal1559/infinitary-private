@@ -124,6 +124,7 @@ export class AntigravityHome {
     quota: {
       latest: () => QuotaSnapshotView | undefined;
       refresh: Pick<QuotaService, "refresh">["refresh"];
+      onScheduled?: Pick<QuotaService, "onScheduled">["onScheduled"];
     },
     noteCutOff: (accountId: string, cutOff: CutOff) => void,
     offers: { served: Pick<ServedModels, "refresh">; accountsDir: string },
@@ -144,6 +145,7 @@ export class AntigravityHome {
         this.movedNow = { label: settled.label, removed: settled.removed, at: Date.now() };
     });
     this.quota = quota;
+    quota.onScheduled?.(() => this.idle());
     this.noteCutOff = noteCutOff;
     this.allowance = new AntigravityAllowance({
       accounts: antigravityAccounts(

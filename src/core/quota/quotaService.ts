@@ -52,12 +52,6 @@ export type QuotaServiceOptions = {
    * `restamp`; the catalog is then marked from those rows (`markCredits`).
    */
   stamp?: (snapshot: QuotaSnapshotView) => QuotaSnapshotView;
-  /**
-   * Runs once a reading the app took on its own has landed (its start, its
-   * timer, a wake or a window focus), for an allowance no refresh reads
-   * (`AntigravityHome.idle`). Nothing waits on it.
-   */
-  ownReading?: () => void;
   /** Times what a reading sets off on landing, for the freeze recorder. */
   step?: StepRunner;
   now?: () => number;
@@ -71,6 +65,7 @@ export class QuotaService {
   /** The forced refresh waiting on the one in flight, by reason. */
   private readonly followUps = new Map<string, Promise<QuotaSnapshotView | undefined>>();
   private interval: ReturnType<typeof setInterval> | undefined;
+  private readonly ownReadingListeners: (() => void)[] = [];
   private readonly now: () => number;
   private readonly snapshots: QuotaSnapshotStore;
 
@@ -124,6 +119,15 @@ export class QuotaService {
     this.options.broadcast(this.latestSnapshot);
   }
 
+  /**
+   * Tells `listener` once a reading the app took on its own has landed (its
+   * start, its timer, a wake or a window focus), for an allowance no refresh
+   * reads (`AntigravityHome.idle`). Nothing waits on it.
+   */
+  onScheduled(listener: () => void): void {
+    this.ownReadingListeners.push(listener);
+  }
+
   start(): void {
     this.interval = setInterval(() => this.readOnOwn("interval"), REFRESH_INTERVAL_MS);
     this.readOnOwn("startup");
@@ -151,7 +155,9 @@ export class QuotaService {
 
   // After the refresh, so the push of a reading taken then is not swallowed into it.
   private readOnOwn(reason: string): void {
-    void this.refresh(reason).then(() => this.options.ownReading?.());
+    void this.refresh(reason).then(() => {
+      for (const listener of this.ownReadingListeners) listener();
+    });
   }
 
   /**

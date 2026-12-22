@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "idle-antigravity-read-one-listener",
+      "reason": "The idle Antigravity allowance read subscribes to the quota service's own readings through one listener, as upstream pull request 1898 does, instead of an option passed through the home quota; nothing a person sees changes."
+    }
+  ]
+}

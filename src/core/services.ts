@@ -466,7 +466,6 @@ export async function createServices(
         emit("inf:quota", snapshot);
       }),
     allowanceReaderOffers: () => settings.allowanceReaderOffers(),
-    ownReading: () => antigravity.idle(),
     step,
     copies: () => budgetCopies(),
     computers: () => workComputers(),

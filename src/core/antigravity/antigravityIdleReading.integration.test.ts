@@ -160,7 +160,6 @@ async function home() {
     const quota = new QuotaService({
       db,
       broadcast: (snapshot) => shown.push(snapshot),
-      ownReading: () => antigravity.idle(),
       refresh: async () => ({
         snapshot: {
           generatedAt: new Date().toISOString(),
