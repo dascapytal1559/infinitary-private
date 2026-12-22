@@ -4960,24 +4960,14 @@
         <item quantity="other">%1$s tasks in %2$s now build locally, without a pull request.</item>
     </plurals>
     <string name="projectsGroupJoinedApply">Let them count</string>
-    <string name="projectsGroupJoinedChoices">Let them count makes any permission in these directions a yes there too. Not now leaves permissions out, and you can change that later in Settings → Projects.</string>
+    <string name="projectsGroupJoinedChoices">Let them count makes any permission in these directions a yes there too. Not now leaves permissions out.</string>
     <string name="projectsGroupJoinedCounts">Permissions in the directions for %1$s now count in %2$s: %3$s.</string>
     <string name="projectsGroupJoinedLater">%2$s reads the directions for %1$s, and no permission in them counts there: %3$s.</string>
     <plurals name="projectsGroupJoinedLead">
-        <item quantity="one">%4$s joined %2$s through %3$s. It already reads this direction, and any permission in it does not count there yet:</item>
-        <item quantity="other">%4$s joined %2$s through %3$s. It already reads these %1$s directions, and any permission in them does not count there yet:</item>
+        <item quantity="one">%3$s joined %2$s. It already reads this direction, and any permission in it does not count there yet:</item>
+        <item quantity="other">%3$s joined %2$s. It already reads these %1$s directions, and any permission in them does not count there yet:</item>
     </plurals>
     <string name="projectsGroupJoinedTitle">Let permissions from %1$s count in %2$s?</string>
-    <string name="projectsGroupLeftApply">Take it out</string>
-    <string name="projectsGroupLeftChoices">Take it out ends these directions there. Keep it in adds the project to the group by hand, and any permission in them counts there.</string>
-    <string name="projectsGroupLeftKeep">Keep it in</string>
-    <string name="projectsGroupLeftKept">%2$s stays in %1$s and goes on reading its directions: %3$s.</string>
-    <plurals name="projectsGroupLeftLead">
-        <item quantity="one">%4$s is no longer in %3$s, which brought it into %2$s. It still reads this direction:</item>
-        <item quantity="other">%4$s is no longer in %3$s, which brought it into %2$s. It still reads these %1$s directions:</item>
-    </plurals>
-    <string name="projectsGroupLeftOut">%2$s is out of %1$s and no longer reads its directions: %3$s.</string>
-    <string name="projectsGroupLeftTitle">Take %2$s out of %1$s?</string>
     <plurals name="projectsGroupShiftCounts">
         <item quantity="one">%2$s already reads %1$s direction, and any permission in it starts to count there.</item>
         <item quantity="other">%2$s already reads %1$s directions, and any permission in them starts to count there.</item>
@@ -7761,52 +7751,11 @@
     <string name="settingsProjectsFolderPickerFailed">Could not open the folder picker. Please try again.</string>
     <string name="settingsProjectsFolderSave">Save</string>
     <string name="settingsProjectsFolderUseDefault">Use default</string>
-    <string name="settingsProjectsGroupAdd">Add group</string>
-    <string name="settingsProjectsGroupAddConfirm">Add</string>
-    <string name="settingsProjectsGroupAddMember">Add to this group</string>
-    <string name="settingsProjectsGroupByHand">Added by hand</string>
-    <string name="settingsProjectsGroupByHandNew">Added by hand, not saved yet</string>
-    <string name="settingsProjectsGroupChoose">Project, organization or group</string>
-    <string name="settingsProjectsGroupCountNamed">Let permissions count in %1$s</string>
-    <string name="settingsProjectsGroupDelete">Delete this group</string>
-    <string name="settingsProjectsGroupDeleteAsk">Delete %1$s?</string>
-    <string name="settingsProjectsGroupDeleteConfirm">Delete</string>
-    <plurals name="settingsProjectsGroupDeleteHolds">
-        <item quantity="one">It holds %1$s direction. Ask your first mate to move or retire it first.</item>
-        <item quantity="other">It holds %1$s directions. Ask your first mate to move or retire them first.</item>
-    </plurals>
-    <string name="settingsProjectsGroupDeleteLine">Its projects stay as they are, without this ring on the home page.</string>
-    <string name="settingsProjectsGroupIconDescription">Shown in the middle of this group\'s ring on the home page when Project labels is set to Icons.</string>
-    <plurals name="settingsProjectsGroupInner">
-        <item quantity="one">Group, %1$s project. What it gains joins too.</item>
-        <item quantity="other">Group, %1$s projects. What it gains joins too.</item>
-    </plurals>
-    <string name="settingsProjectsGroupLeft">No longer in its organization. It reads the directions until you answer the card about it.</string>
     <string name="settingsProjectsGroupNameDescription">Your project keeps its key %1$s and its history. Each repository keeps its own name.</string>
-    <string name="settingsProjectsGroupNameLabel">Group name</string>
-    <string name="settingsProjectsGroupNameTaken">Another group has this name.</string>
-    <string name="settingsProjectsGroupNew">New group</string>
-    <string name="settingsProjectsGroupNotCounting">Joined through its organization. It reads the directions, and no permission in them counts there yet.</string>
-    <string name="settingsProjectsGroupOpen">Open %1$s</string>
-    <plurals name="settingsProjectsGroupOrganization">
-        <item quantity="one">Organization, %1$s project. New ones join.</item>
-        <item quantity="other">Organization, %1$s projects. New ones join.</item>
-    </plurals>
-    <string name="settingsProjectsGroupOrganizations">Organizations</string>
-    <string name="settingsProjectsGroupRemoveNamed">Remove %1$s from this group</string>
-    <plurals name="settingsProjectsGroupRules">
-        <item quantity="one">%1$s direction</item>
-        <item quantity="other">%1$s directions</item>
-    </plurals>
     <plurals name="settingsProjectsGroupShowRules">
         <item quantity="one">Show the direction</item>
         <item quantity="other">Show the %1$s directions</item>
     </plurals>
-    <string name="settingsProjectsGroupStale">The directions this changes are different now. Read them again, then save.</string>
-    <string name="settingsProjectsGroups">Groups</string>
-    <string name="settingsProjectsGroupsIntro">A group is a set of projects you choose. The home page draws its crew in one ring, and a direction can be kept for it.</string>
-    <string name="settingsProjectsGroupsNone">In no group. Add it to one in Settings → Projects.</string>
-    <string name="settingsProjectsGroupsReads">This project reads the directions kept for each group.</string>
     <string name="settingsProjectsIcon">Icon</string>
     <string name="settingsProjectsIconChange">Change</string>
     <string name="settingsProjectsIconDescription">Shown at the center of this project\'s crew on the home page when Project labels is set to Icons.</string>

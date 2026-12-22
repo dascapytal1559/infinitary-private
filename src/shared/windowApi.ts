@@ -163,13 +163,7 @@ import type {
 } from "./preferences";
 import type { PrivateSiteChange, PrivateSitesView } from "./privateSites";
 import type { ProgramsView } from "./programs";
-import type {
-  ProjectGroupAsk,
-  ProjectGroupChange,
-  ProjectGroupChanged,
-  ProjectGroupPreview,
-  ProjectGroupsView,
-} from "./projectGroups";
+import type { ProjectGroupAsk, ProjectGroupPreview } from "./projectGroups";
 import type { ProjectPanelView } from "./projectPanels";
 import type { AuthNotice, AuthPromptView, ProviderView } from "./providers";
 import type {
@@ -1086,12 +1080,8 @@ export type FirstmateApi = {
     icon: (hash: string) => Promise<{ png: string } | null>;
     /** Set a project's icon from a picture's base64 bytes, or clear it with null. */
     setIcon: (projectId: string, data: string | null) => Promise<unknown>;
-    /** Every project group with who is in it, and what one may hold (docs/crew-orbits.md, "Project groups"). */
-    groups: () => Promise<ProjectGroupsView>;
-    /** What a change to the groups, or a repository's move, would do to who reads their rules. */
+    /** What a repository's move would do to who reads its organization's rules (docs/crew-orbits.md, "Project groups"). */
     previewGroups: (ask: ProjectGroupAsk) => Promise<ProjectGroupPreview>;
-    /** Make, change or remove a group; `shown` is the digest of the preview the person saved on. */
-    changeGroup: (change: ProjectGroupChange, shown?: string) => Promise<ProjectGroupChanged>;
   };
   quota: {
     snapshot: () => Promise<QuotaSnapshotView | null>;

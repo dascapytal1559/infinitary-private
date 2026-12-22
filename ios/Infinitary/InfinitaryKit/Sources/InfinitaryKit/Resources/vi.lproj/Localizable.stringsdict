@@ -2296,21 +2296,7 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>other</key>
-      <string>%4$@ đã vào %2$@ qua %3$@. Dự án đã đọc %1$ld chỉ dẫn, nhưng chưa có sự cho phép nào có hiệu lực ở đó:</string>
-    </dict>
-  </dict>
-  <key>projectsGroupLeftLead</key>
-  <dict>
-    <key>NSStringLocalizedFormatKey</key>
-    <string>%1$#@count@</string>
-    <key>count</key>
-    <dict>
-      <key>NSStringFormatSpecTypeKey</key>
-      <string>NSStringPluralRuleType</string>
-      <key>NSStringFormatValueTypeKey</key>
-      <string>ld</string>
-      <key>other</key>
-      <string>%4$@ không còn thuộc %3$@, nơi đã đưa dự án vào %2$@. Dự án vẫn đọc %1$ld chỉ dẫn:</string>
+      <string>%3$@ đã vào %2$@. Dự án đã đọc %1$ld chỉ dẫn, nhưng chưa có sự cho phép nào có hiệu lực ở đó:</string>
     </dict>
   </dict>
   <key>projectsGroupShiftCounts</key>
@@ -3767,62 +3753,6 @@
       <string>ld</string>
       <key>other</key>
       <string>%1$ld dự án</string>
-    </dict>
-  </dict>
-  <key>settingsProjectsGroupDeleteHolds</key>
-  <dict>
-    <key>NSStringLocalizedFormatKey</key>
-    <string>%1$#@count@</string>
-    <key>count</key>
-    <dict>
-      <key>NSStringFormatSpecTypeKey</key>
-      <string>NSStringPluralRuleType</string>
-      <key>NSStringFormatValueTypeKey</key>
-      <string>ld</string>
-      <key>other</key>
-      <string>Nhóm có %1$ld chỉ dẫn. Trước hết hãy nhờ thuyền phó chuyển hoặc ngừng chúng.</string>
-    </dict>
-  </dict>
-  <key>settingsProjectsGroupInner</key>
-  <dict>
-    <key>NSStringLocalizedFormatKey</key>
-    <string>%1$#@count@</string>
-    <key>count</key>
-    <dict>
-      <key>NSStringFormatSpecTypeKey</key>
-      <string>NSStringPluralRuleType</string>
-      <key>NSStringFormatValueTypeKey</key>
-      <string>ld</string>
-      <key>other</key>
-      <string>Nhóm, %1$ld dự án. Dự án mới của nhóm đó cũng vào đây.</string>
-    </dict>
-  </dict>
-  <key>settingsProjectsGroupOrganization</key>
-  <dict>
-    <key>NSStringLocalizedFormatKey</key>
-    <string>%1$#@count@</string>
-    <key>count</key>
-    <dict>
-      <key>NSStringFormatSpecTypeKey</key>
-      <string>NSStringPluralRuleType</string>
-      <key>NSStringFormatValueTypeKey</key>
-      <string>ld</string>
-      <key>other</key>
-      <string>Tổ chức, %1$ld dự án. Dự án mới sẽ tự vào nhóm.</string>
-    </dict>
-  </dict>
-  <key>settingsProjectsGroupRules</key>
-  <dict>
-    <key>NSStringLocalizedFormatKey</key>
-    <string>%1$#@count@</string>
-    <key>count</key>
-    <dict>
-      <key>NSStringFormatSpecTypeKey</key>
-      <string>NSStringPluralRuleType</string>
-      <key>NSStringFormatValueTypeKey</key>
-      <string>ld</string>
-      <key>other</key>
-      <string>%1$ld chỉ dẫn</string>
     </dict>
   </dict>
   <key>settingsProjectsGroupShowRules</key>

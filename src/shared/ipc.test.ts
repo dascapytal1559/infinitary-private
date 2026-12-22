@@ -787,15 +787,12 @@ describe("ipc contract", () => {
       "inf:programs:list",
       // The fork's Project suns, the captain's approved plan (docs/crew-orbits.md, "Project
       // suns"): a phone or another computer's window draws a project's icon by its hash...
-      // The captain's approved plan for project groups (docs/crew-orbits.md, "Project groups"):
-      // Settings -> Projects on any computer makes and changes them, once it has shown the
-      // rules a change moves. A window from before them still names an organization's group.
-      "inf:projects:groups",
+      // Organization groups (docs/crew-orbits.md, "Project groups"):
+      // Settings -> Projects on any computer shows the organization rules a repository's move
+      // hands out or takes away before Move.
       "inf:projects:groups:preview",
-      "inf:projects:groups:set",
       "inf:projects:icon",
       "inf:projects:list",
-      "inf:projects:name-organization",
       "inf:projects:rename",
       // ...and Settings -> Projects there changes it, from the picture's bytes or a path on
       // the first mate's computer, as a view's Settings takes a typed path for the connection file.

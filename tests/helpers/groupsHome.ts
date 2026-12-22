@@ -12,31 +12,18 @@ import { RepoRegistry } from "../../src/core/workspace/repoRegistry";
 import { seedProject } from "../../src/core/workspace/seedProject";
 import { scratchDir } from "./scratchDirs";
 
-/** What GitHub answers about each owner, trimmed to the fields that say who it is. */
-const GITHUB: Record<string, string> = {
-  "/users/acme-labs": '{"login":"Acme-Labs","id":9919,"type":"Organization"}',
-  "/users/orbit-works": '{"login":"orbit-works","id":4412,"type":"Organization"}',
-  "/users/robin": '{"login":"robin","id":583231,"type":"User"}',
-};
-
 /** The person the app's GitHub sign-in is. */
 const SIGNED_IN = "sam";
 
 /**
- * A home's projects, their organizations, its project groups and its
- * Knowledge, wired to each other as `startHomeProjects` wires them, on an
- * in-memory record. acme-labs is an organization with billing and storefront;
- * garden, radio and tides are on the person's own account. Every project has a
- * running task, `t-<name>`.
+ * A home's projects, their organizations and its Knowledge, wired to each
+ * other as `startHomeProjects` wires them, on an in-memory record. acme-labs
+ * owns billing and storefront, whose addresses spell it in two cases; garden,
+ * radio and tides are on the person's own account. Every project has a running
+ * task, `t-<name>`.
  */
-export async function groupsHome({
-  before,
-  knowledgeReads = true,
-}: {
-  before?: (settings: SettingsStore) => void;
-  /** Whether Knowledge can be read while the groups are carried over. */
-  knowledgeReads?: boolean;
-} = {}) {
+export function groupsHome() {
+  let knowledgeReads = true;
   const db = openInMemoryDatabase();
   const root = scratchDir("infinitary-project-groups-");
   const settings = new SettingsStore(db);
@@ -62,13 +49,7 @@ export async function groupsHome({
   const organizations = new ProjectOrganizations({
     projects: tasks.projects,
     repos,
-    store: settings,
     signedInAs: () => SIGNED_IN,
-    reads: () => async (path) => ({
-      status: 200,
-      body: GITHUB[path.toLowerCase()] ?? '{"message":"Not Found"}',
-    }),
-    changed: () => groups.reconcile(),
   });
   const knowledge = startHomeKnowledge({
     db,
@@ -94,13 +75,7 @@ export async function groupsHome({
     note: () => {},
     now: () => clock++,
   });
-  // The organizations were read by the version before this one, which made a group of each.
-  settings.setProjectGroups([]);
-  await organizations.read();
-  db.prepare("DELETE FROM settings WHERE key = 'project-groups'").run();
-  before?.(settings);
-  groups.carry();
-  knowledgeReads = true;
+  groups.reconcile();
   knowledge.onChange(() => groups.reconcile());
 
   const projectId = (name: string) => {
@@ -153,7 +128,7 @@ export async function groupsHome({
     loseKnowledge: () => {
       knowledgeReads = false;
     },
-    /** The one card up about a project that joined or left. */
+    /** The one card up about a project that joined. */
     card: () => {
       const [card, ...more] = cards.values();
       if (more.length) throw new Error(`${cards.size} cards are up.`);

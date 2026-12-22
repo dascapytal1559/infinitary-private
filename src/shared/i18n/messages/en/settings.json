@@ -2142,57 +2142,12 @@
   "settingsProjectsFolderPickerFailed": "Could not open the folder picker. Please try again.",
   "settingsProjectsFolderSave": "Save",
   "settingsProjectsFolderUseDefault": "Use default",
-  "settingsProjectsGroupAdd": "Add group",
-  "settingsProjectsGroupAddConfirm": "Add",
-  "settingsProjectsGroupAddMember": "Add to this group",
-  "settingsProjectsGroupByHand": "Added by hand",
-  "settingsProjectsGroupByHandNew": "Added by hand, not saved yet",
-  "settingsProjectsGroupChoose": "Project, organization or group",
-  "settingsProjectsGroupCountNamed": "Let permissions count in {project}",
-  "settingsProjectsGroupDelete": "Delete this group",
-  "settingsProjectsGroupDeleteAsk": "Delete {group}?",
-  "settingsProjectsGroupDeleteConfirm": "Delete",
-  "settingsProjectsGroupDeleteHolds": {
-    "plural": "count",
-    "one": "It holds {count} direction. Ask your first mate to move or retire it first.",
-    "other": "It holds {count} directions. Ask your first mate to move or retire them first."
-  },
-  "settingsProjectsGroupDeleteLine": "Its projects stay as they are, without this ring on the home page.",
-  "settingsProjectsGroupIconDescription": "Shown in the middle of this group's ring on the home page when Project labels is set to Icons.",
-  "settingsProjectsGroupInner": {
-    "plural": "count",
-    "one": "Group, {count} project. What it gains joins too.",
-    "other": "Group, {count} projects. What it gains joins too."
-  },
-  "settingsProjectsGroupLeft": "No longer in its organization. It reads the directions until you answer the card about it.",
   "settingsProjectsGroupNameDescription": "Your project keeps its key {key} and its history. Each repository keeps its own name.",
-  "settingsProjectsGroupNameLabel": "Group name",
-  "settingsProjectsGroupNameTaken": "Another group has this name.",
-  "settingsProjectsGroupNew": "New group",
-  "settingsProjectsGroupNotCounting": "Joined through its organization. It reads the directions, and no permission in them counts there yet.",
-  "settingsProjectsGroupOpen": "Open {group}",
-  "settingsProjectsGroupOrganization": {
-    "plural": "count",
-    "one": "Organization, {count} project. New ones join.",
-    "other": "Organization, {count} projects. New ones join."
-  },
-  "settingsProjectsGroupOrganizations": "Organizations",
-  "settingsProjectsGroupRemoveNamed": "Remove {name} from this group",
-  "settingsProjectsGroupRules": {
-    "plural": "count",
-    "one": "{count} direction",
-    "other": "{count} directions"
-  },
   "settingsProjectsGroupShowRules": {
     "plural": "count",
     "one": "Show the direction",
     "other": "Show the {count} directions"
   },
-  "settingsProjectsGroupStale": "The directions this changes are different now. Read them again, then save.",
-  "settingsProjectsGroups": "Groups",
-  "settingsProjectsGroupsIntro": "A group is a set of projects you choose. The home page draws its crew in one ring, and a direction can be kept for it.",
-  "settingsProjectsGroupsNone": "In no group. Add it to one in Settings → Projects.",
-  "settingsProjectsGroupsReads": "This project reads the directions kept for each group.",
   "settingsProjectsIcon": "Icon",
   "settingsProjectsIconChange": "Change",
   "settingsProjectsIconDescription": "Shown at the center of this project's crew on the home page when Project labels is set to Icons.",

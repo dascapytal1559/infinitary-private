@@ -7,26 +7,15 @@
     "other": "{count} Aufgaben in {project} werden jetzt lokal erledigt, ohne Pull Request."
   },
   "projectsGroupJoinedApply": "Zählen lassen",
-  "projectsGroupJoinedChoices": "„Zählen lassen“ macht jede Erlaubnis in diesen Vorgaben auch dort zu einem Ja. „Nicht jetzt“ lässt Erlaubnisse außen vor; das kannst du später unter Einstellungen → Projekte ändern.",
+  "projectsGroupJoinedChoices": "„Zählen lassen“ macht jede Erlaubnis in diesen Vorgaben auch dort zu einem Ja. „Nicht jetzt“ lässt Erlaubnisse außen vor.",
   "projectsGroupJoinedCounts": "Erlaubnisse in den Vorgaben für {group} zählen jetzt in {project}: {rules}.",
   "projectsGroupJoinedLater": "{project} liest die Vorgaben für {group}, und keine Erlaubnis daraus zählt dort: {rules}.",
   "projectsGroupJoinedLead": {
     "plural": "count",
-    "one": "{project} ist über {organization} zu {group} gekommen. Es liest bereits {count} Vorgabe, aber noch zählt dort keine Erlaubnis daraus:",
-    "other": "{project} ist über {organization} zu {group} gekommen. Es liest bereits {count} Vorgaben, aber noch zählt dort keine Erlaubnis daraus:"
+    "one": "{project} ist zu {group} gekommen. Es liest bereits {count} Vorgabe, aber noch zählt dort keine Erlaubnis daraus:",
+    "other": "{project} ist zu {group} gekommen. Es liest bereits {count} Vorgaben, aber noch zählt dort keine Erlaubnis daraus:"
   },
   "projectsGroupJoinedTitle": "Erlaubnisse aus {group} in {project} zählen lassen?",
-  "projectsGroupLeftApply": "Herausnehmen",
-  "projectsGroupLeftChoices": "„Herausnehmen“ beendet diese Vorgaben dort. „Drin lassen“ fügt das Projekt der Gruppe von Hand hinzu, und jede Erlaubnis darin zählt dort.",
-  "projectsGroupLeftKeep": "Drin lassen",
-  "projectsGroupLeftKept": "{project} bleibt in {group} und liest ihre Vorgaben weiter: {rules}.",
-  "projectsGroupLeftLead": {
-    "plural": "count",
-    "one": "{project} gehört nicht mehr zu {organization}, wodurch es in {group} kam. Es liest noch {count} Vorgabe:",
-    "other": "{project} gehört nicht mehr zu {organization}, wodurch es in {group} kam. Es liest noch {count} Vorgaben:"
-  },
-  "projectsGroupLeftOut": "{project} ist nicht mehr in {group} und liest ihre Vorgaben nicht mehr: {rules}.",
-  "projectsGroupLeftTitle": "{project} aus {group} herausnehmen?",
   "projectsGroupShiftCounts": {
     "plural": "count",
     "one": "{project} liest bereits {count} Vorgabe, und jede Erlaubnis daraus zählt dort ab dann.",

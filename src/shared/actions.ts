@@ -61,14 +61,6 @@ import { phoneOffer } from "./phoneInviteOffer";
 import { AUTOMATIC_COMPUTER } from "./placement";
 import type { Appearance, Layout } from "./preferences";
 import { normalizePrivateSite, type PrivateSitesView } from "./privateSites";
-import {
-  groupChangeWords,
-  type ProjectGroupChanged,
-  type ProjectGroupsView,
-  projectGroupChangeSchema,
-  shiftWords,
-} from "./projectGroups";
-import { groupIconKey } from "./projectIcon";
 import { projectSettingsRead } from "./projectSettingsRead";
 import { projectSetupProposalSchema } from "./projectSetup";
 import { catalogEntry, speedOffersLine } from "./providers";
@@ -218,13 +210,6 @@ const directionValueSchema = z.discriminatedUnion("op", [
 ]);
 /** Where a direction change cites the captain's words, as its value names them. */
 export type DirectionCitation = { from?: string; task?: string };
-/** A group change as app_change takes it, citing the captain's words as a direction change does. */
-const [addGroup, changeGroup, removeGroup] = projectGroupChangeSchema.options;
-const projectGroupValueSchema = z.discriminatedUnion("op", [
-  addGroup.extend(directionCitation),
-  changeGroup.extend(directionCitation),
-  removeGroup.extend(directionCitation),
-]);
 const DIRECTION_DONE = { add: "saved", revise: "revised", retire: "retired" } as const;
 /**
  * The line a project's Runs on change leaves (`project-runs-on`), as a saved
@@ -292,22 +277,13 @@ const actionLines = {
     tier: "asked",
     change: "inf:projects:set-icon",
     current: "inf:projects:list",
-    value: z
-      .strictObject({
-        projectId: z.string().min(1).optional(),
-        groupId: z.string().min(1).optional(),
-        file: z.string().trim().min(1).nullable(),
-      })
-      .refine((v) => (v.projectId === undefined) !== (v.groupId === undefined), {
-        // i18n-exempt: served to the first mate, a model, never shown
-        message: "Give either projectId or groupId.",
-      }),
+    value: z.strictObject({
+      projectId: z.string().min(1),
+      file: z.string().trim().min(1).nullable(),
+    }),
     // i18n-exempt: served to the first mate, a model, never shown
-    line: "Set or clear a project's icon, shown at the center of its crew on the home page (projectId from the current projects): file is a PNG, JPEG, WebP or SVG picture, a path in the project's repository or the whole path of a picture the captain attached, and null clears it. Do it when the captain asks. Also do it on your own when you set up a project, and once for each project a wake names as having none: use the repository's own app icon or favicon if it has one, and leave the project without one if it has none; never draw or generate one. For a project group's icon, shown in the middle of its ring there, give groupId from the current project groups instead of projectId, only when the captain asks; its file is the whole path of a picture, such as one they attached.",
-    toRequest: (v) => [
-      v.groupId === undefined ? v.projectId : groupIconKey(v.groupId as string),
-      v.file === null ? null : { path: v.file as string },
-    ],
+    line: "Set or clear a project's icon, shown at the center of its crew on the home page (projectId from the current projects): file is a PNG, JPEG, WebP or SVG picture, a path in the project's repository or the whole path of a picture the captain attached, and null clears it. Do it when the captain asks. Also do it on your own when you set up a project, and once for each project a wake names as having none: use the repository's own app icon or favicon if it has one, and leave the project without one if it has none; never draw or generate one.",
+    toRequest: (v) => [v.projectId, v.file === null ? null : { path: v.file as string }],
     readValue: (c) => ({
       projects: (c as ProjectView[])
         .filter((project) => !project.archived && project.repo !== null)
@@ -317,19 +293,12 @@ const actionLines = {
     // The handler's answer names the one project the act changed, which the
     // list read back does not. A line is written only when what the value
     // shows changed, whether the project has an icon, so neither a picture
-    // replaced nor a clear of none writes one. The list does not name every
-    // group, so a group's answer says itself whether it had one.
+    // replaced nor a clear of none writes one.
     trailOf: ([projectId], result, before) => {
-      const { had: groupHad, ...answer } = result as {
-        name: string;
-        cleared: boolean;
-        had?: boolean;
-      };
-      const had =
-        groupHad ??
-        (before as ProjectView[]).some(
-          (project) => project.id === projectId && project.icon !== undefined,
-        );
+      const answer = result as { name: string; cleared: boolean };
+      const had = (before as ProjectView[]).some(
+        (project) => project.id === projectId && project.icon !== undefined,
+      );
       return had === answer.cleared ? answer : null;
     },
     // i18n-exempt: activity trail line matching sibling actions
@@ -413,43 +382,6 @@ const actionLines = {
         })),
     }),
     done: (v) => `Renamed project ${v.was as string} to ${v.name as string}`,
-  },
-  // The groups the person makes of their projects (docs/crew-orbits.md,
-  // "Project groups"), and the rules kept for them.
-  "project-group": {
-    area: "projects",
-    tier: "asked",
-    change: "inf:projects:groups:set",
-    current: "inf:projects:groups",
-    value: projectGroupValueSchema,
-    // i18n-exempt: served to the first mate, a model, never shown
-    line: "Make, change or remove a project group when asked: a named collection of projects that the home page rings together, and that a direction can be kept for (scope from the current groups). add takes name; change and remove take id. projects lists projects added by hand, by id or task key; organizations lists organization ids, each a shortcut that brings all its projects and later ones; groups lists the ids of groups inside this one, whose projects are its own too. A list you give replaces that list whole, and one you leave out stays. A member with counts false reads the group's directions but none is a yes for its crew until the captain confirms it on the app's card, or it is added by hand. Removing a group a direction is still kept for is refused; move or retire those directions first. Any change to a group that directions rest on, its own or a group's around it, needs from, where the captain's own words or click for this change were heard (task names the task for crewmate-tab or standing), and is refused without it, naming the directions. The answer names each project that starts or stops reading a direction; tell the captain those.",
-    toRequest: (v) => {
-      const { from: _from, task: _task, ...change } = v;
-      return [change];
-    },
-    readValue: (c) => {
-      const { groups, organizations, projects } = c as ProjectGroupsView;
-      const keyOf = (id: string) => projects.find((project) => project.id === id)?.key ?? id;
-      return {
-        groups: groups.map(({ icon, ...group }) => ({
-          ...group,
-          hasIcon: icon !== undefined,
-          projects: group.projects.map(keyOf),
-          members: group.members.map((member) => ({ ...member, id: keyOf(member.id) })),
-        })),
-        organizations: organizations.map((organization) => ({
-          ...organization,
-          projects: organization.projects.map(keyOf),
-        })),
-        projects,
-      };
-    },
-    answers: (result) => {
-      const { shifts, ...changed } = result as ProjectGroupChanged;
-      return { ...changed, ...(shifts.length ? { reads: shiftWords(shifts) } : {}) };
-    },
-    done: (v) => groupChangeWords(v as ProjectGroupChanged),
   },
   ...tagLines,
   // Where a project's next task starts (docs/helper.md, "Runs on"): asked,
@@ -1036,7 +968,7 @@ const actionLines = {
     change: "inf:knowledge:direction:set",
     current: "inf:knowledge:directions",
     value: directionValueSchema,
-    line: "Add, revise or retire one of the captain's standing directions on your own judgment of what they want, whatever began the turn: their words, their choice on any card, a click. evidence is the reason its history keeps. add takes title, text and scope, and words when the captain's own words are behind it. title is a short name, at most 80 characters. text is the rule itself in plain imperative words, never quoting the captain, in markdown (paragraphs, lists, **bold**, `code`, tables). words is their exact words; a revise without title or words keeps the current ones, and words null clears them. scope is everywhere (Everywhere: you and every crewmate read it, in every project or none, for how work is done), captain (First mate only: no crewmate reads it, for how you run the work, such as routing, merges and starts), a project group's scope, as project-group's current groups name it, such as group:1a2b3c4d or org:github.com/acme-labs (you and the crewmates of every project in that group, while it is in it) or a project id (you and that project's crewmates). A heard direction is a yes wherever a crewmate reads it, except in a project whose place in the group the captain has not confirmed. revise takes id and text, title when the rule's name changes, and scope to move it, keeping its id and history; widening to everywhere or moving into a project group needs from, the captain's own words or click; retire takes id; expectedRevision is optional. from cites where the captain's own words for this change were heard: turn for words they typed this turn, a card's id for their reply or click there, or crewmate-tab or standing with task naming the task; the host checks them and marks the revision heard there, and refuses a citation it cannot find, saving nothing. Leave from out to save on your judgment alone: the revision is not heard, even when an earlier one was, guides work as an instruction, and is no yes. until {task: a key} on add or revise keeps a rule the captain wants now only until that open task is done: a change task when its change ships, a side-effect task or one assigned to you by closing done after its own waits (a tag holding a build, an outside event). The app retires it then and tells you if the task closes any other way; a revise without until keeps the current one, and until null clears it. While their decision uses are on, the app itself follows directions for which computer a task on automatic starts on and when (by hour, day or whether someone is using a computer), which model reviews a change, whether it merges, and whether a computer stays awake while it works; you apply the rest with your tools, and when neither can do what one asks, tell the captain that nothing follows it.",
+    line: "Add, revise or retire one of the captain's standing directions on your own judgment of what they want, whatever began the turn: their words, their choice on any card, a click. evidence is the reason its history keeps. add takes title, text and scope, and words when the captain's own words are behind it. title is a short name, at most 80 characters. text is the rule itself in plain imperative words, never quoting the captain, in markdown (paragraphs, lists, **bold**, `code`, tables). words is their exact words; a revise without title or words keeps the current ones, and words null clears them. scope is everywhere (Everywhere: you and every crewmate read it, in every project or none, for how work is done), captain (First mate only: no crewmate reads it, for how you run the work, such as routing, merges and starts), org: and the id of the organization a project belongs to, as the board's project names it, such as org:github.com/acme-labs (you and the crewmates of every project in that organization, while it belongs there) or a project id (you and that project's crewmates). A heard direction is a yes wherever a crewmate reads it, except in a project whose place in the organization the captain has not confirmed. revise takes id and text, title when the rule's name changes, and scope to move it, keeping its id and history; widening to everywhere or moving into an organization needs from, the captain's own words or click; retire takes id; expectedRevision is optional. from cites where the captain's own words for this change were heard: turn for words they typed this turn, a card's id for their reply or click there, or crewmate-tab or standing with task naming the task; the host checks them and marks the revision heard there, and refuses a citation it cannot find, saving nothing. Leave from out to save on your judgment alone: the revision is not heard, even when an earlier one was, guides work as an instruction, and is no yes. until {task: a key} on add or revise keeps a rule the captain wants now only until that open task is done: a change task when its change ships, a side-effect task or one assigned to you by closing done after its own waits (a tag holding a build, an outside event). The app retires it then and tells you if the task closes any other way; a revise without until keeps the current one, and until null clears it. While their decision uses are on, the app itself follows directions for which computer a task on automatic starts on and when (by hour, day or whether someone is using a computer), which model reviews a change, whether it merges, and whether a computer stays awake while it works; you apply the rest with your tools, and when neither can do what one asks, tell the captain that nothing follows it.",
     toRequest: (v, _current, _expandHome, evidence) => {
       const { from: _from, task: _task, ...change } = v as Record<string, unknown>;
       return [{ ...change, reason: evidence }];

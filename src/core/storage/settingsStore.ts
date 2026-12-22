@@ -100,7 +100,6 @@ import {
   themeSchema,
 } from "@shared/preferences";
 import { type ProjectGroupRecord, projectGroupRecordsSchema } from "@shared/projectGroups";
-import { type OwnerRecords, ownerRecordsSchema } from "@shared/projectOrganizations";
 import {
   type PiModelRefView,
   piModelRefViewSchema,
@@ -1117,7 +1116,7 @@ export class SettingsStore {
     this.set("release-tracking", releaseTrackingSchema.parse(record));
   }
 
-  /** The project groups the person made (`ProjectGroups` is their one writer); undefined before any were kept. */
+  /** Where each project an organization brought in stands (`ProjectGroups` is their one writer); undefined before any were kept. */
   getProjectGroups(): ProjectGroupRecord[] | undefined {
     const saved = this.get("project-groups");
     if (saved === undefined || saved === null) return undefined;
@@ -1127,16 +1126,6 @@ export class SettingsStore {
 
   setProjectGroups(records: ProjectGroupRecord[]): void {
     this.set("project-groups", projectGroupRecordsSchema.parse(records));
-  }
-
-  /** What each project's owner is where it lives (`ProjectOrganizations`). */
-  getProjectOwners(): OwnerRecords {
-    const parsed = ownerRecordsSchema.safeParse(this.get("project-owners"));
-    return parsed.success ? parsed.data : {};
-  }
-
-  setProjectOwners(records: OwnerRecords): void {
-    this.set("project-owners", ownerRecordsSchema.parse(records));
   }
 
   /**

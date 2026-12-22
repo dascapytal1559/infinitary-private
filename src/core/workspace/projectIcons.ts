@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { lstat, readFile, realpath } from "node:fs/promises";
-import { isAbsolute, resolve } from "node:path";
-import { iconGroupId, PROJECT_ICON_MAX_BYTES, projectIconTypeOf } from "@shared/projectIcon";
+import { resolve } from "node:path";
+import { PROJECT_ICON_MAX_BYTES, projectIconTypeOf } from "@shared/projectIcon";
 import type { WakeFacts } from "../orchestrator/wakes";
 import type { MediaProbe } from "../pi/cardImages";
 import type { ProjectStore } from "../storage/projectStore";
@@ -10,7 +10,7 @@ import type { RepoRegistry } from "./repoRegistry";
 /** What an icon is chosen from: the bytes themselves, or a file on the first mate's computer. */
 export type ProjectIconSource = { data: string } | { path: string };
 
-/** The home's side of a project's and a project group's icon (docs/crew-orbits.md, "Project suns"). */
+/** The home's side of a project's icon (docs/crew-orbits.md, "Project suns"). */
 export class ProjectIcons {
   constructor(
     private readonly options: {
@@ -19,8 +19,6 @@ export class ProjectIcons {
       probe: MediaProbe | undefined;
       /** The board reads its projects again. */
       changed: () => void;
-      /** The project groups: a group's name, refused when it is gone, and that its icon changed. */
-      groups: { nameOf: (id: string) => string; changed: () => void };
       /** Whether the crew are grouped by project, so an icon would be seen on the home page. */
       shown: () => boolean;
       tell: (facts: Extract<WakeFacts, { kind: "project-icons" }>) => void;
@@ -32,43 +30,28 @@ export class ProjectIcons {
     return png ? { png: png.toString("base64") } : null;
   }
 
-  /** Set or clear the icon of the project, or the group (`groupIconKey`), that `key` names. */
   async set(
-    key: string,
+    projectId: string,
     source: ProjectIconSource | null,
-  ): Promise<{ id: string; name: string; cleared: boolean; had?: boolean }> {
-    const { icons } = this.options.projects;
-    const group = iconGroupId(key);
-    this.named(key);
-    const icon = source && (await this.drawn(key, source));
-    // Drawing takes a while, and one deleted meanwhile keeps no icon.
-    const named = this.named(key);
-    const had = icons.hashes().has(key);
-    icons.set(key, icon);
-    if (group === undefined) this.options.changed();
-    else this.options.groups.changed();
-    return { ...named, cleared: icon === null, ...(group === undefined ? {} : { had }) };
-  }
-
-  private named(key: string): { id: string; name: string } {
-    const group = iconGroupId(key);
-    if (group !== undefined) return { id: group, name: this.options.groups.nameOf(group) };
-    const project = this.options.projects.get(key);
+  ): Promise<{ id: string; name: string; cleared: boolean }> {
+    const project = this.options.projects.get(projectId);
     if (!project || project.kind !== "repo" || project.archivedAt !== null)
       throw new Error("Only a project on your list takes an icon.");
-    return { id: project.id, name: project.name };
-  }
-
-  private async drawn(
-    key: string,
-    source: ProjectIconSource,
-  ): Promise<{ hash: string; png: Buffer }> {
+    const named = { id: project.id, name: project.name };
+    if (source === null) {
+      this.options.projects.icons.set(projectId, null);
+      this.options.changed();
+      return { ...named, cleared: true };
+    }
     const bytes =
       "data" in source
         ? Buffer.from(source.data, "base64")
-        : await this.fileBytes(key, source.path);
+        : await this.fileBytes(projectId, source.path);
     const png = await this.draw(bytes);
-    return { hash: createHash("sha256").update(png).digest("hex"), png };
+    const hash = createHash("sha256").update(png).digest("hex");
+    this.options.projects.icons.set(projectId, { hash, png });
+    this.options.changed();
+    return { ...named, cleared: false };
   }
 
   /**
@@ -101,15 +84,9 @@ export class ProjectIcons {
     });
   }
 
-  /**
-   * A path as given when absolute, else the first repository folder that holds
-   * it. A group has no repository of its own, so its picture takes a whole path.
-   */
-  private async fileBytes(key: string, path: string): Promise<Buffer> {
-    const group = iconGroupId(key) !== undefined;
-    if (group && !isAbsolute(path))
-      throw new Error("A group has no repository. Give the whole path of a picture.");
-    const tried = group ? [] : this.folders(key).map((folder) => resolve(folder, path));
+  /** A path as given when absolute, else the first repository folder that holds it. */
+  private async fileBytes(projectId: string, path: string): Promise<Buffer> {
+    const tried = this.folders(projectId).map((folder) => resolve(folder, path));
     for (const each of tried.length > 0 ? tried : [resolve(path)]) {
       const file = await realpath(each).catch(() => null);
       if (!file) continue;
@@ -119,7 +96,7 @@ export class ProjectIcons {
       return readFile(file);
     }
     throw new Error(
-      `No picture of at most ${PROJECT_ICON_MAX_BYTES / 1024 / 1024} MB at ${path}. Give ${group ? "" : "a path in the project's repository, or "}the whole path of an attached picture.`,
+      `No picture of at most ${PROJECT_ICON_MAX_BYTES / 1024 / 1024} MB at ${path}. Give a path in the project's repository, or the whole path of an attached picture.`,
     );
   }
 

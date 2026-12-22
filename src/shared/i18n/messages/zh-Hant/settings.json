@@ -2087,52 +2087,11 @@
   "settingsProjectsFolderPickerFailed": "無法開啟資料夾選擇器。請再試一次。",
   "settingsProjectsFolderSave": "儲存",
   "settingsProjectsFolderUseDefault": "使用預設",
-  "settingsProjectsGroupAdd": "加入群組",
-  "settingsProjectsGroupAddConfirm": "加入",
-  "settingsProjectsGroupAddMember": "加入到這個群組",
-  "settingsProjectsGroupByHand": "手動加入",
-  "settingsProjectsGroupByHandNew": "手動加入，尚未儲存",
-  "settingsProjectsGroupChoose": "專案、組織或群組",
-  "settingsProjectsGroupCountNamed": "讓許可在 {project} 中生效",
-  "settingsProjectsGroupDelete": "刪除這個群組",
-  "settingsProjectsGroupDeleteAsk": "刪除 {group}？",
-  "settingsProjectsGroupDeleteConfirm": "刪除",
-  "settingsProjectsGroupDeleteHolds": {
-    "plural": "count",
-    "other": "其中有 {count} 項指引。請先讓大副移走或撤下。"
-  },
-  "settingsProjectsGroupDeleteLine": "其中的專案保持不變，只是首頁上不再有這個環。",
-  "settingsProjectsGroupIconDescription": "當專案標籤設為圖示時，顯示在首頁上此群組的環中央。",
-  "settingsProjectsGroupInner": {
-    "plural": "count",
-    "other": "群組，{count} 個專案。它新增的專案也會加入。"
-  },
-  "settingsProjectsGroupLeft": "已不在原來的組織中。在你回答相關卡片之前，它仍會讀取這些指引。",
   "settingsProjectsGroupNameDescription": "你的專案會保留它的任務編號前綴 {key} 和歷史。每個存放庫保留自己的名稱。",
-  "settingsProjectsGroupNameLabel": "群組名稱",
-  "settingsProjectsGroupNameTaken": "另一個群組已使用這個名稱。",
-  "settingsProjectsGroupNew": "新群組",
-  "settingsProjectsGroupNotCounting": "透過所屬組織加入。它會讀取這些指引，但其中的許可在那裡尚未生效。",
-  "settingsProjectsGroupOpen": "開啟 {group}",
-  "settingsProjectsGroupOrganization": {
-    "plural": "count",
-    "other": "組織，{count} 個專案。新專案會自動加入。"
-  },
-  "settingsProjectsGroupOrganizations": "組織",
-  "settingsProjectsGroupRemoveNamed": "從這個群組移除 {name}",
-  "settingsProjectsGroupRules": {
-    "plural": "count",
-    "other": "{count} 項指引"
-  },
   "settingsProjectsGroupShowRules": {
     "plural": "count",
     "other": "顯示 {count} 項指引"
   },
-  "settingsProjectsGroupStale": "這項變更涉及的指引已有變化。請重新閱讀後再儲存。",
-  "settingsProjectsGroups": "群組",
-  "settingsProjectsGroupsIntro": "群組是你挑選的一組專案。首頁會把它的船員畫在同一個環裡，也可以為它儲存指引。",
-  "settingsProjectsGroupsNone": "不在任何群組中。可在 設定 → 專案 中把它加入群組。",
-  "settingsProjectsGroupsReads": "這個專案會讀取為每個群組儲存的指引。",
   "settingsProjectsIcon": "圖示",
   "settingsProjectsIconChange": "更換",
   "settingsProjectsIconDescription": "當專案標籤設為圖示時，顯示在首頁上此專案組員的中央。",

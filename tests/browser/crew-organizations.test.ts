@@ -40,7 +40,6 @@ test("Twelve projects share one page, and the keyboard on an organization's name
           ...(i === 0 ? { owner: "sam" } : {}),
         })),
       ],
-      organizations: [{ owner: "acme-labs", name: "Acme Labs" }],
     }),
   );
   const bridge = fakeBridge(home);
@@ -51,9 +50,9 @@ test("Twelve projects share one page, and the keyboard on an organization's name
   bridge.push("inf:tasks", board);
   await expect.poll(suns).toBe(12);
   expect(page.getByRole("button", { name: "Next projects" }).query()).toBeNull();
-  await expect.poll(names).toEqual(["Acme Labs"]);
+  await expect.poll(names).toEqual(["acme-labs"]);
 
-  const name = page.getByRole("button", { name: "Acme Labs", exact: true });
+  const name = page.getByRole("button", { name: "acme-labs", exact: true });
   // The three stand one distance from the group's icon in their ring's middle, along
   // the crew's own plane, which tilts 42 degrees and leans -0.42 rad; every other
   // project stands farther out.

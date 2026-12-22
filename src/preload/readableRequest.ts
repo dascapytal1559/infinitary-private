@@ -67,7 +67,6 @@ export const REQUEST_COPY = {
   "inf:projects:tags": PROJECT_CHANGE,
   "inf:projects:set-icon": PROJECT_CHANGE,
   "inf:projects:groups:preview": PROJECT_CHANGE,
-  "inf:projects:groups:set": PROJECT_CHANGE,
   "inf:forges:projects-listed": {
     fallback: "Could not read your repos. Please try again.",
     prefix: "",

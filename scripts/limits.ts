@@ -962,11 +962,6 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
   "src/shared/projectIcon.ts": {
     PROJECT_ICON_MAX_BYTES: physical("refused in words naming 5 MB; give a smaller picture"),
   },
-  "src/shared/projectGroups.ts": {
-    PROJECT_GROUP_NAME_MAX: physical(
-      "the name stands inside a small ring on Home; Settings stops typing at 64, and a longer name is refused",
-    ),
-  },
   // A project file's schedule takes the app's own repeating floor (`MIN_INTERVAL_MINUTES`, docs/project-files.md).
   "src/shared/projectFiles.ts": {
     FLOOR_MINUTES: record("the rule file is a fault naming the floor; its rule keeps its last applied version"),

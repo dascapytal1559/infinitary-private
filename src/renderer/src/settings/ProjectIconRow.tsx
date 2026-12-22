@@ -19,23 +19,15 @@ function base64Of(file: File): Promise<string> {
   });
 }
 
-/**
- * A project's icon on its page, or a project group's on its own: Change picks
- * a picture, Remove clears it, and both save at once.
- */
+/** A project's icon on its page: Change picks a picture, Remove clears it. */
 export function ProjectIconRow({
-  iconKey,
+  projectId,
   name,
-  letters,
   hash,
-  description = m.settingsProjectsIconDescription(),
 }: {
-  /** The project's id, or `groupIconKey` of the group's. */
-  iconKey: string;
+  projectId: string;
   name: string;
-  letters?: string;
   hash: string | undefined;
-  description?: string;
 }) {
   const input = useRef<HTMLInputElement>(null);
   const [saving, setSaving] = useState(false);
@@ -44,7 +36,7 @@ export function ProjectIconRow({
     setSaving(true);
     setError(null);
     try {
-      await window.infinitary.projects.setIcon(iconKey, file ? await base64Of(file) : null);
+      await window.infinitary.projects.setIcon(projectId, file ? await base64Of(file) : null);
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : String(caught));
     } finally {
@@ -62,13 +54,15 @@ export function ProjectIconRow({
           padding: "10px 0",
         }}
       >
-        <ProjectIcon name={name} letters={letters} hash={hash} size={30} />
+        <ProjectIcon name={name} hash={hash} size={30} />
         <div style={{ minWidth: 0, flex: "1 1 0" }}>
           <div style={{ fontSize: "var(--text-sm)", fontWeight: 500, color: "var(--fg-1)" }}>
             {m.settingsProjectsIcon()}
             <ForkBadge />
           </div>
-          <div style={{ fontSize: "var(--text-xs)", color: "var(--fg-3)" }}>{description}</div>
+          <div style={{ fontSize: "var(--text-xs)", color: "var(--fg-3)" }}>
+            {m.settingsProjectsIconDescription()}
+          </div>
         </div>
         <span style={{ display: "flex", gap: "var(--space-2)" }}>
           <Button

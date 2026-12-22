@@ -186,8 +186,6 @@ export type CrewOrbitProps = {
   projectIcons?: Readonly<Record<string, string | undefined>>;
   /** Each project's key, by project id, which a sun without an icon shows. */
   projectKeys?: Readonly<Record<string, string>>;
-  /** Each project group's icon hash, by the seat its projects share (./crewGroups.ts, `unitOf`). */
-  organizationIcons?: Readonly<Record<string, string | undefined>>;
   /** What names each project's sun and each group: its icon or its name. */
   projectLabels?: ProjectLabels;
   /** The scene's size and each orbit's speed, ring size and stretch (./crewMotion.ts); missing is the app's own look. */
@@ -321,7 +319,6 @@ export function CrewOrbit({
   focus,
   projectIcons,
   projectKeys,
-  organizationIcons,
   projectLabels,
   motion = DEFAULT_CREW_MOTION,
   spotlight = "everyone",
@@ -1509,7 +1506,6 @@ export function CrewOrbit({
           organizations={organizations}
           stage={organizationStage}
           interactive={interactive}
-          icons={organizationIcons}
           labels={projectLabels}
         />
         <div

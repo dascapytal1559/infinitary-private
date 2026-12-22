@@ -3,7 +3,7 @@ import { memo, useEffect, useLayoutEffect, useMemo, useRef, useSyncExternalStore
 import { callOn, useCallStore } from "../call/callController";
 import { setCharacterBehindCards } from "../character/behindCards";
 import { CrewOrbit } from "../character/crew/CrewOrbit";
-import { builtInProject, unitOf } from "../character/crew/crewGroups";
+import { builtInProject } from "../character/crew/crewGroups";
 import { crewOrbit } from "../character/crew/crewSignal";
 import type { SummaryRoom } from "../character/crew/hover";
 import { useBoardProjects, useCrewBoard } from "../character/crew/useCrewBoard";
@@ -186,10 +186,6 @@ export const HomeMate = memo(function HomeMate() {
     () => Object.fromEntries(projects.map((project) => [project.id, project.key])),
     [projects],
   );
-  const organizationIcons = useMemo(
-    () => Object.fromEntries(projects.map((each) => [unitOf(each), each.organization?.icon])),
-    [projects],
-  );
   const openRecord = useShellStore((s) => s.openRecord);
   const theme = useShellStore((s) => s.theme);
   // Naming the colors for someone new (docs/first-launch.md): only once the
@@ -256,7 +252,6 @@ export const HomeMate = memo(function HomeMate() {
           focus={crewFocus}
           projectIcons={projectIcons}
           projectKeys={projectKeys}
-          organizationIcons={organizationIcons}
           projectLabels={projectLabels}
           motion={crewMotion}
           spotlight={crewSpotlight}

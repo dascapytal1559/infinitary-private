@@ -3274,33 +3274,13 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>one</key>
-      <string>Projekt %4$@ dołączył do grupy %2$@ przez organizację %3$@. Czyta już %1$ld wytyczną, ale żadna zgoda jeszcze się tam nie liczy:</string>
+      <string>Projekt %3$@ dołączył do grupy %2$@. Czyta już %1$ld wytyczną, ale żadna zgoda jeszcze się tam nie liczy:</string>
       <key>few</key>
-      <string>Projekt %4$@ dołączył do grupy %2$@ przez organizację %3$@. Czyta już %1$ld wytyczne, ale żadna zgoda jeszcze się tam nie liczy:</string>
+      <string>Projekt %3$@ dołączył do grupy %2$@. Czyta już %1$ld wytyczne, ale żadna zgoda jeszcze się tam nie liczy:</string>
       <key>many</key>
-      <string>Projekt %4$@ dołączył do grupy %2$@ przez organizację %3$@. Czyta już %1$ld wytycznych, ale żadna zgoda jeszcze się tam nie liczy:</string>
+      <string>Projekt %3$@ dołączył do grupy %2$@. Czyta już %1$ld wytycznych, ale żadna zgoda jeszcze się tam nie liczy:</string>
       <key>other</key>
-      <string>Projekt %4$@ dołączył do grupy %2$@ przez organizację %3$@. Czyta już %1$ld wytycznej, ale żadna zgoda jeszcze się tam nie liczy:</string>
-    </dict>
-  </dict>
-  <key>projectsGroupLeftLead</key>
-  <dict>
-    <key>NSStringLocalizedFormatKey</key>
-    <string>%1$#@count@</string>
-    <key>count</key>
-    <dict>
-      <key>NSStringFormatSpecTypeKey</key>
-      <string>NSStringPluralRuleType</string>
-      <key>NSStringFormatValueTypeKey</key>
-      <string>ld</string>
-      <key>one</key>
-      <string>%4$@ nie należy już do organizacji %3$@, przez którą trafił do grupy %2$@. Nadal czyta %1$ld wytyczną:</string>
-      <key>few</key>
-      <string>%4$@ nie należy już do organizacji %3$@, przez którą trafił do grupy %2$@. Nadal czyta %1$ld wytyczne:</string>
-      <key>many</key>
-      <string>%4$@ nie należy już do organizacji %3$@, przez którą trafił do grupy %2$@. Nadal czyta %1$ld wytycznych:</string>
-      <key>other</key>
-      <string>%4$@ nie należy już do organizacji %3$@, przez którą trafił do grupy %2$@. Nadal czyta %1$ld wytycznej:</string>
+      <string>Projekt %3$@ dołączył do grupy %2$@. Czyta już %1$ld wytycznej, ale żadna zgoda jeszcze się tam nie liczy:</string>
     </dict>
   </dict>
   <key>projectsGroupShiftCounts</key>
@@ -5381,86 +5361,6 @@
       <string>%1$ld projektów</string>
       <key>other</key>
       <string>%1$ld projektu</string>
-    </dict>
-  </dict>
-  <key>settingsProjectsGroupDeleteHolds</key>
-  <dict>
-    <key>NSStringLocalizedFormatKey</key>
-    <string>%1$#@count@</string>
-    <key>count</key>
-    <dict>
-      <key>NSStringFormatSpecTypeKey</key>
-      <string>NSStringPluralRuleType</string>
-      <key>NSStringFormatValueTypeKey</key>
-      <string>ld</string>
-      <key>one</key>
-      <string>Zawiera %1$ld wytyczną. Najpierw poproś pierwszego oficera o przeniesienie lub wycofanie.</string>
-      <key>few</key>
-      <string>Zawiera %1$ld wytyczne. Najpierw poproś pierwszego oficera o przeniesienie lub wycofanie.</string>
-      <key>many</key>
-      <string>Zawiera %1$ld wytycznych. Najpierw poproś pierwszego oficera o przeniesienie lub wycofanie.</string>
-      <key>other</key>
-      <string>Zawiera %1$ld wytycznej. Najpierw poproś pierwszego oficera o przeniesienie lub wycofanie.</string>
-    </dict>
-  </dict>
-  <key>settingsProjectsGroupInner</key>
-  <dict>
-    <key>NSStringLocalizedFormatKey</key>
-    <string>%1$#@count@</string>
-    <key>count</key>
-    <dict>
-      <key>NSStringFormatSpecTypeKey</key>
-      <string>NSStringPluralRuleType</string>
-      <key>NSStringFormatValueTypeKey</key>
-      <string>ld</string>
-      <key>one</key>
-      <string>Grupa, %1$ld projekt. Dołącza też to, co do niej dojdzie.</string>
-      <key>few</key>
-      <string>Grupa, %1$ld projekty. Dołącza też to, co do niej dojdzie.</string>
-      <key>many</key>
-      <string>Grupa, %1$ld projektów. Dołącza też to, co do niej dojdzie.</string>
-      <key>other</key>
-      <string>Grupa, %1$ld projektu. Dołącza też to, co do niej dojdzie.</string>
-    </dict>
-  </dict>
-  <key>settingsProjectsGroupOrganization</key>
-  <dict>
-    <key>NSStringLocalizedFormatKey</key>
-    <string>%1$#@count@</string>
-    <key>count</key>
-    <dict>
-      <key>NSStringFormatSpecTypeKey</key>
-      <string>NSStringPluralRuleType</string>
-      <key>NSStringFormatValueTypeKey</key>
-      <string>ld</string>
-      <key>one</key>
-      <string>Organizacja, %1$ld projekt. Nowe dołączają same.</string>
-      <key>few</key>
-      <string>Organizacja, %1$ld projekty. Nowe dołączają same.</string>
-      <key>many</key>
-      <string>Organizacja, %1$ld projektów. Nowe dołączają same.</string>
-      <key>other</key>
-      <string>Organizacja, %1$ld projektu. Nowe dołączają same.</string>
-    </dict>
-  </dict>
-  <key>settingsProjectsGroupRules</key>
-  <dict>
-    <key>NSStringLocalizedFormatKey</key>
-    <string>%1$#@count@</string>
-    <key>count</key>
-    <dict>
-      <key>NSStringFormatSpecTypeKey</key>
-      <string>NSStringPluralRuleType</string>
-      <key>NSStringFormatValueTypeKey</key>
-      <string>ld</string>
-      <key>one</key>
-      <string>%1$ld wytyczna</string>
-      <key>few</key>
-      <string>%1$ld wytyczne</string>
-      <key>many</key>
-      <string>%1$ld wytycznych</string>
-      <key>other</key>
-      <string>%1$ld wytycznej</string>
     </dict>
   </dict>
   <key>settingsProjectsGroupShowRules</key>

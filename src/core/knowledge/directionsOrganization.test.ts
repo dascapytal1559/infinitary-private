@@ -4,14 +4,14 @@
  * to any group; docs/knowledge.md, "Collections and who reads them"). The
  * plans' words, with this test's stand-ins: a member project's task hears
  * such a rule, another project's task does not, and the first mate hears
- * both; "A rule that gives permission works only inside"; a renamed group
- * keeps its rules; and "moving a rule still needs the captain's own yes
- * cited".
+ * both; "A rule that gives permission works only inside"; and "moving a rule
+ * still needs the captain's own yes cited". Kun's change to row 10 of the
+ * design pass (INF-589) groups projects by the GitHub owner in their address
+ * alone, so a group goes by its owner and a project leaves it with its address.
  *
  * Layer: the home's own wiring of Knowledge, groups and organizations
- * (`groupsHome`), with GitHub's answers stood in. acme-labs is the
- * organization whose group was carried over, billing and storefront are its
- * projects, and garden is a project on the person's own account.
+ * (`groupsHome`). acme-labs owns billing and storefront, and garden is a
+ * project on the person's own account.
  */
 import { describe, expect, it } from "vitest";
 import { groupsHome } from "../../../tests/helpers/groupsHome";
@@ -20,15 +20,11 @@ import { keptYeses } from "../tasks/alreadyAllowed";
 import { KnowledgeRefusal } from "./access";
 import { renderDirections } from "./directions";
 
-const ACME_ID = "github.com/acme-labs";
-const ACME = `org:${ACME_ID}`;
+const ACME = "org:github.com/acme-labs";
 
 /** A permission rule in the shape the captain keeps one. */
 const READ_ONLY_CHECKS =
   "Crewmates may run read-only checks against live Acme Labs data without asking first. Anything that writes, restarts or deploys still needs the captain's yes.";
-
-/** Where the captain's words for a change to the group were heard. */
-const HEARD = { from: "card" as const, card: "card-group" };
 
 async function home() {
   const made = await groupsHome();
@@ -50,8 +46,8 @@ async function home() {
 }
 
 describe("a rule kept for one project group", () => {
-  it("reaches its projects' crews and the first mate, under the group's name, and no other project's crew", async () => {
-    const { knowledge, groups, crewOf, firstMate } = await home();
+  it("reaches its projects' crews and the first mate, under its owner's name, and no other project's crew", async () => {
+    const { knowledge, crewOf, firstMate } = await home();
     knowledge.directions.change({
       op: "add",
       id: "acme-no-devlog",
@@ -66,8 +62,6 @@ describe("a rule kept for one project group", () => {
     expect(crewOf("garden")).toEqual([]);
     expect(firstMate()).toEqual(["acme-no-devlog"]);
 
-    // The group goes by its owner's name until it is given one.
-    groups.change({ op: "change", id: ACME_ID, name: "Acme Labs" }, { heard: HEARD });
     const served = knowledge.directions.standing({
       kind: "crewmate",
       taskId: "t-billing",
@@ -76,7 +70,7 @@ describe("a rule kept for one project group", () => {
     expect(JSON.parse(renderDirections(served)?.split("\n").at(-1) ?? "{}")).toMatchObject({
       id: "d:acme-no-devlog",
       scope: ACME,
-      project: "Acme Labs",
+      project: "acme-labs",
     });
   });
 
@@ -116,7 +110,7 @@ describe("a rule kept for one project group", () => {
     });
   });
 
-  it("keeps its rules when the group is renamed, and goes on reaching a project whose address leaves the owner", async () => {
+  it("stops reaching a project whose address leaves the owner, and goes on reaching the rest", async () => {
     const { knowledge, groups, repos, crewOf } = await home();
     knowledge.directions.change({
       op: "add",
@@ -126,19 +120,16 @@ describe("a rule kept for one project group", () => {
       reason: "The captain asked.",
     });
 
-    groups.change({ op: "change", id: ACME_ID, name: "Acme Labs" }, { heard: HEARD });
-    groups.change({ op: "change", id: ACME_ID, name: "Acme" }, { heard: HEARD });
+    expect(crewOf("storefront")).toEqual(["acme-no-devlog"]);
+    repos.configure("repo-storefront", { origin: "git@github.com:robin/storefront.git" });
+    groups.reconcile();
+    expect(crewOf("storefront")).toEqual([]);
     expect(crewOf("billing")).toEqual(["acme-no-devlog"]);
     const read = knowledge.directions.read({ id: "acme-no-devlog" });
     expect(read.state === "ready" && read.direction).toMatchObject({
       scope: ACME,
-      scopeName: "Acme",
+      scopeName: "acme-labs",
     });
-
-    repos.configure("repo-storefront", { origin: "git@github.com:robin/storefront.git" });
-    // "a project it loses keeps them until the person answers"
-    expect(crewOf("storefront")).toEqual(["acme-no-devlog"]);
-    expect(crewOf("billing")).toEqual(["acme-no-devlog"]);
   });
 
   it("moves into a group only with the captain's words cited, and saves nothing without them", async () => {
@@ -196,7 +187,7 @@ describe("a rule kept for one project group", () => {
       state: "ready",
       collections: [
         { scope: "captain", private: true },
-        { scope: ACME, name: "Acme-Labs", private: false, directions: 0 },
+        { scope: ACME, name: "acme-labs", private: false, directions: 0 },
         { scope: "repo-billing", name: "billing" },
         { scope: "repo-garden", name: "garden" },
         { scope: "repo-radio", name: "radio" },

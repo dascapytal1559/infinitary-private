@@ -2948,29 +2948,11 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>one</key>
-      <string>%4$@ entrou em %2$@ por %3$@. Ele já lê %1$ld diretriz, e nenhuma permissão conta ali ainda:</string>
+      <string>%3$@ entrou em %2$@. Ele já lê %1$ld diretriz, e nenhuma permissão conta ali ainda:</string>
       <key>many</key>
-      <string>%4$@ entrou em %2$@ por %3$@. Ele já lê %1$ld diretrizes, e nenhuma permissão conta ali ainda:</string>
+      <string>%3$@ entrou em %2$@. Ele já lê %1$ld diretrizes, e nenhuma permissão conta ali ainda:</string>
       <key>other</key>
-      <string>%4$@ entrou em %2$@ por %3$@. Ele já lê %1$ld diretrizes, e nenhuma permissão conta ali ainda:</string>
-    </dict>
-  </dict>
-  <key>projectsGroupLeftLead</key>
-  <dict>
-    <key>NSStringLocalizedFormatKey</key>
-    <string>%1$#@count@</string>
-    <key>count</key>
-    <dict>
-      <key>NSStringFormatSpecTypeKey</key>
-      <string>NSStringPluralRuleType</string>
-      <key>NSStringFormatValueTypeKey</key>
-      <string>ld</string>
-      <key>one</key>
-      <string>%4$@ não está mais em %3$@, que o trouxe para %2$@. Ele ainda lê %1$ld diretriz:</string>
-      <key>many</key>
-      <string>%4$@ não está mais em %3$@, que o trouxe para %2$@. Ele ainda lê %1$ld diretrizes:</string>
-      <key>other</key>
-      <string>%4$@ não está mais em %3$@, que o trouxe para %2$@. Ele ainda lê %1$ld diretrizes:</string>
+      <string>%3$@ entrou em %2$@. Ele já lê %1$ld diretrizes, e nenhuma permissão conta ali ainda:</string>
     </dict>
   </dict>
   <key>projectsGroupShiftCounts</key>
@@ -4843,78 +4825,6 @@
       <string>%1$ld projetos</string>
       <key>other</key>
       <string>%1$ld projetos</string>
-    </dict>
-  </dict>
-  <key>settingsProjectsGroupDeleteHolds</key>
-  <dict>
-    <key>NSStringLocalizedFormatKey</key>
-    <string>%1$#@count@</string>
-    <key>count</key>
-    <dict>
-      <key>NSStringFormatSpecTypeKey</key>
-      <string>NSStringPluralRuleType</string>
-      <key>NSStringFormatValueTypeKey</key>
-      <string>ld</string>
-      <key>one</key>
-      <string>Ele tem %1$ld diretriz. Peça antes ao seu imediato para mover ou retirar.</string>
-      <key>many</key>
-      <string>Ele tem %1$ld diretrizes. Peça antes ao seu imediato para mover ou retirar.</string>
-      <key>other</key>
-      <string>Ele tem %1$ld diretrizes. Peça antes ao seu imediato para mover ou retirar.</string>
-    </dict>
-  </dict>
-  <key>settingsProjectsGroupInner</key>
-  <dict>
-    <key>NSStringLocalizedFormatKey</key>
-    <string>%1$#@count@</string>
-    <key>count</key>
-    <dict>
-      <key>NSStringFormatSpecTypeKey</key>
-      <string>NSStringPluralRuleType</string>
-      <key>NSStringFormatValueTypeKey</key>
-      <string>ld</string>
-      <key>one</key>
-      <string>Grupo, %1$ld projeto. O que ele ganhar entra também.</string>
-      <key>many</key>
-      <string>Grupo, %1$ld projetos. O que ele ganhar entra também.</string>
-      <key>other</key>
-      <string>Grupo, %1$ld projetos. O que ele ganhar entra também.</string>
-    </dict>
-  </dict>
-  <key>settingsProjectsGroupOrganization</key>
-  <dict>
-    <key>NSStringLocalizedFormatKey</key>
-    <string>%1$#@count@</string>
-    <key>count</key>
-    <dict>
-      <key>NSStringFormatSpecTypeKey</key>
-      <string>NSStringPluralRuleType</string>
-      <key>NSStringFormatValueTypeKey</key>
-      <string>ld</string>
-      <key>one</key>
-      <string>Organização, %1$ld projeto. Os novos entram.</string>
-      <key>many</key>
-      <string>Organização, %1$ld projetos. Os novos entram.</string>
-      <key>other</key>
-      <string>Organização, %1$ld projetos. Os novos entram.</string>
-    </dict>
-  </dict>
-  <key>settingsProjectsGroupRules</key>
-  <dict>
-    <key>NSStringLocalizedFormatKey</key>
-    <string>%1$#@count@</string>
-    <key>count</key>
-    <dict>
-      <key>NSStringFormatSpecTypeKey</key>
-      <string>NSStringPluralRuleType</string>
-      <key>NSStringFormatValueTypeKey</key>
-      <string>ld</string>
-      <key>one</key>
-      <string>%1$ld diretriz</string>
-      <key>many</key>
-      <string>%1$ld diretrizes</string>
-      <key>other</key>
-      <string>%1$ld diretrizes</string>
     </dict>
   </dict>
   <key>settingsProjectsGroupShowRules</key>

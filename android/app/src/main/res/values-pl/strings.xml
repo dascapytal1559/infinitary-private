@@ -5286,28 +5286,16 @@
         <item quantity="other">%1$s zadania w projekcie %2$s jest teraz budowane lokalnie, bez pull requesta.</item>
     </plurals>
     <string name="projectsGroupJoinedApply">Niech się liczą</string>
-    <string name="projectsGroupJoinedChoices">„Niech się liczą” sprawia, że każda zgoda w tych wytycznych jest twoim „tak” także tam. „Nie teraz” pomija zgody i możesz to później zmienić w sekcji Ustawienia → Projekty.</string>
+    <string name="projectsGroupJoinedChoices">„Niech się liczą” sprawia, że każda zgoda w tych wytycznych jest twoim „tak” także tam. „Nie teraz” pomija zgody.</string>
     <string name="projectsGroupJoinedCounts">Zgody z wytycznych grupy %1$s liczą się teraz w projekcie %2$s: %3$s.</string>
     <string name="projectsGroupJoinedLater">%2$s czyta wytyczne grupy %1$s, a żadna zgoda w nich się tam nie liczy: %3$s.</string>
     <plurals name="projectsGroupJoinedLead">
-        <item quantity="one">Projekt %4$s dołączył do grupy %2$s przez organizację %3$s. Czyta już %1$s wytyczną, ale żadna zgoda jeszcze się tam nie liczy:</item>
-        <item quantity="few">Projekt %4$s dołączył do grupy %2$s przez organizację %3$s. Czyta już %1$s wytyczne, ale żadna zgoda jeszcze się tam nie liczy:</item>
-        <item quantity="many">Projekt %4$s dołączył do grupy %2$s przez organizację %3$s. Czyta już %1$s wytycznych, ale żadna zgoda jeszcze się tam nie liczy:</item>
-        <item quantity="other">Projekt %4$s dołączył do grupy %2$s przez organizację %3$s. Czyta już %1$s wytycznej, ale żadna zgoda jeszcze się tam nie liczy:</item>
+        <item quantity="one">Projekt %3$s dołączył do grupy %2$s. Czyta już %1$s wytyczną, ale żadna zgoda jeszcze się tam nie liczy:</item>
+        <item quantity="few">Projekt %3$s dołączył do grupy %2$s. Czyta już %1$s wytyczne, ale żadna zgoda jeszcze się tam nie liczy:</item>
+        <item quantity="many">Projekt %3$s dołączył do grupy %2$s. Czyta już %1$s wytycznych, ale żadna zgoda jeszcze się tam nie liczy:</item>
+        <item quantity="other">Projekt %3$s dołączył do grupy %2$s. Czyta już %1$s wytycznej, ale żadna zgoda jeszcze się tam nie liczy:</item>
     </plurals>
     <string name="projectsGroupJoinedTitle">Czy zgody z grupy %1$s mają się liczyć w projekcie %2$s?</string>
-    <string name="projectsGroupLeftApply">Wyłącz z grupy</string>
-    <string name="projectsGroupLeftChoices">„Wyłącz z grupy” kończy tam działanie tych wytycznych. „Zostaw w grupie” dodaje projekt ręcznie i każda zgoda w nich się tam liczy.</string>
-    <string name="projectsGroupLeftKeep">Zostaw w grupie</string>
-    <string name="projectsGroupLeftKept">%2$s zostaje w grupie %1$s i dalej czyta jej wytyczne: %3$s.</string>
-    <plurals name="projectsGroupLeftLead">
-        <item quantity="one">%4$s nie należy już do organizacji %3$s, przez którą trafił do grupy %2$s. Nadal czyta %1$s wytyczną:</item>
-        <item quantity="few">%4$s nie należy już do organizacji %3$s, przez którą trafił do grupy %2$s. Nadal czyta %1$s wytyczne:</item>
-        <item quantity="many">%4$s nie należy już do organizacji %3$s, przez którą trafił do grupy %2$s. Nadal czyta %1$s wytycznych:</item>
-        <item quantity="other">%4$s nie należy już do organizacji %3$s, przez którą trafił do grupy %2$s. Nadal czyta %1$s wytycznej:</item>
-    </plurals>
-    <string name="projectsGroupLeftOut">%2$s nie jest już w grupie %1$s i nie czyta jej wytycznych: %3$s.</string>
-    <string name="projectsGroupLeftTitle">Wyłączyć %2$s z grupy %1$s?</string>
     <plurals name="projectsGroupShiftCounts">
         <item quantity="one">%2$s czyta już %1$s wytyczną, a każda zgoda zaczyna się tam liczyć.</item>
         <item quantity="few">%2$s czyta już %1$s wytyczne, a każda zgoda zaczyna się tam liczyć.</item>
@@ -8299,62 +8287,13 @@
     <string name="settingsProjectsFolderPickerFailed">Nie udało się otworzyć okna wyboru folderu. Spróbuj ponownie.</string>
     <string name="settingsProjectsFolderSave">Zapisz</string>
     <string name="settingsProjectsFolderUseDefault">Użyj domyślnego</string>
-    <string name="settingsProjectsGroupAdd">Dodaj grupę</string>
-    <string name="settingsProjectsGroupAddConfirm">Dodaj</string>
-    <string name="settingsProjectsGroupAddMember">Dodaj do tej grupy</string>
-    <string name="settingsProjectsGroupByHand">Dodany ręcznie</string>
-    <string name="settingsProjectsGroupByHandNew">Dodany ręcznie, jeszcze niezapisany</string>
-    <string name="settingsProjectsGroupChoose">Projekt, organizacja lub grupa</string>
-    <string name="settingsProjectsGroupCountNamed">Niech zgody liczą się w projekcie %1$s</string>
-    <string name="settingsProjectsGroupDelete">Usuń tę grupę</string>
-    <string name="settingsProjectsGroupDeleteAsk">Usunąć grupę %1$s?</string>
-    <string name="settingsProjectsGroupDeleteConfirm">Usuń</string>
-    <plurals name="settingsProjectsGroupDeleteHolds">
-        <item quantity="one">Zawiera %1$s wytyczną. Najpierw poproś pierwszego oficera o przeniesienie lub wycofanie.</item>
-        <item quantity="few">Zawiera %1$s wytyczne. Najpierw poproś pierwszego oficera o przeniesienie lub wycofanie.</item>
-        <item quantity="many">Zawiera %1$s wytycznych. Najpierw poproś pierwszego oficera o przeniesienie lub wycofanie.</item>
-        <item quantity="other">Zawiera %1$s wytycznej. Najpierw poproś pierwszego oficera o przeniesienie lub wycofanie.</item>
-    </plurals>
-    <string name="settingsProjectsGroupDeleteLine">Jej projekty zostają bez zmian, tylko bez tego pierścienia na ekranie głównym.</string>
-    <string name="settingsProjectsGroupIconDescription">Widoczna pośrodku pierścienia tej grupy na ekranie głównym, gdy Podpisy projektów mają wartość Ikony.</string>
-    <plurals name="settingsProjectsGroupInner">
-        <item quantity="one">Grupa, %1$s projekt. Dołącza też to, co do niej dojdzie.</item>
-        <item quantity="few">Grupa, %1$s projekty. Dołącza też to, co do niej dojdzie.</item>
-        <item quantity="many">Grupa, %1$s projektów. Dołącza też to, co do niej dojdzie.</item>
-        <item quantity="other">Grupa, %1$s projektu. Dołącza też to, co do niej dojdzie.</item>
-    </plurals>
-    <string name="settingsProjectsGroupLeft">Nie należy już do swojej organizacji. Czyta wytyczne, dopóki nie odpowiesz na kartę w tej sprawie.</string>
     <string name="settingsProjectsGroupNameDescription">Twój projekt zachowuje prefiks zadań %1$s i swoją historię. Każde repozytorium zachowuje własną nazwę.</string>
-    <string name="settingsProjectsGroupNameLabel">Nazwa grupy</string>
-    <string name="settingsProjectsGroupNameTaken">Inna grupa ma już tę nazwę.</string>
-    <string name="settingsProjectsGroupNew">Nowa grupa</string>
-    <string name="settingsProjectsGroupNotCounting">Dołączył przez swoją organizację. Czyta wytyczne, ale żadna zgoda w nich jeszcze się tam nie liczy.</string>
-    <string name="settingsProjectsGroupOpen">Otwórz: %1$s</string>
-    <plurals name="settingsProjectsGroupOrganization">
-        <item quantity="one">Organizacja, %1$s projekt. Nowe dołączają same.</item>
-        <item quantity="few">Organizacja, %1$s projekty. Nowe dołączają same.</item>
-        <item quantity="many">Organizacja, %1$s projektów. Nowe dołączają same.</item>
-        <item quantity="other">Organizacja, %1$s projektu. Nowe dołączają same.</item>
-    </plurals>
-    <string name="settingsProjectsGroupOrganizations">Organizacje</string>
-    <string name="settingsProjectsGroupRemoveNamed">Usuń %1$s z tej grupy</string>
-    <plurals name="settingsProjectsGroupRules">
-        <item quantity="one">%1$s wytyczna</item>
-        <item quantity="few">%1$s wytyczne</item>
-        <item quantity="many">%1$s wytycznych</item>
-        <item quantity="other">%1$s wytycznej</item>
-    </plurals>
     <plurals name="settingsProjectsGroupShowRules">
         <item quantity="one">Pokaż wytyczną</item>
         <item quantity="few">Pokaż %1$s wytyczne</item>
         <item quantity="many">Pokaż %1$s wytycznych</item>
         <item quantity="other">Pokaż %1$s wytycznej</item>
     </plurals>
-    <string name="settingsProjectsGroupStale">Wytyczne, których to dotyczy, zmieniły się. Przeczytaj je ponownie, a potem zapisz.</string>
-    <string name="settingsProjectsGroups">Grupy</string>
-    <string name="settingsProjectsGroupsIntro">Grupa to wybrany przez ciebie zestaw projektów. Ekran główny rysuje jej załogę w jednym pierścieniu, a wytyczną można zapisać dla całej grupy.</string>
-    <string name="settingsProjectsGroupsNone">W żadnej grupie. Dodaj go do grupy w sekcji Ustawienia → Projekty.</string>
-    <string name="settingsProjectsGroupsReads">Ten projekt czyta wytyczne zapisane dla każdej z tych grup.</string>
     <string name="settingsProjectsIcon">Ikona</string>
     <string name="settingsProjectsIconChange">Zmień</string>
     <string name="settingsProjectsIconDescription">Widoczna pośrodku załogi tego projektu na ekranie głównym, gdy Podpisy projektów mają wartość Ikony.</string>

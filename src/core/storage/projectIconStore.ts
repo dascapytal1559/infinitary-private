@@ -1,16 +1,14 @@
 import type { AppDatabase } from "./db";
 
 /**
- * Each project's and project group's optional icon (docs/crew-orbits.md,
- * "Project suns"), this store its one writer. A group's row is kept under
- * `groupIconKey`, a project's under its id. A project's row without a picture
- * remembers only that the first mate was already asked for one, so it is asked
- * once per project.
+ * Each project's optional icon (docs/crew-orbits.md, "Project suns"), this
+ * store its one writer. A row without a picture remembers only that the first
+ * mate was already asked for one, so it is asked once per project.
  */
 export class ProjectIconStore {
   constructor(private readonly db: AppDatabase) {}
 
-  /** The picture's hash by project id or group key, for the board. */
+  /** The picture's hash by project id, for the board. */
   hashes(): Map<string, string> {
     const rows = this.db
       // i18n-exempt: SQL, never shown to a person
@@ -27,20 +25,14 @@ export class ProjectIconStore {
     return row ? Buffer.from(row.png) : undefined;
   }
 
-  set(key: string, icon: { hash: string; png: Buffer } | null): void {
+  set(projectId: string, icon: { hash: string; png: Buffer } | null): void {
     this.db
       .prepare(
         // i18n-exempt: SQL, never shown to a person
         `INSERT INTO project_icons (project_id, hash, png) VALUES (?, ?, ?)
          ON CONFLICT (project_id) DO UPDATE SET hash = excluded.hash, png = excluded.png`,
       )
-      .run(key, icon?.hash ?? null, icon?.png ?? null);
-  }
-
-  /** A deleted group keeps no row. */
-  forget(key: string): void {
-    // i18n-exempt: SQL, never shown to a person
-    this.db.prepare("DELETE FROM project_icons WHERE project_id = ?").run(key);
+      .run(projectId, icon?.hash ?? null, icon?.png ?? null);
   }
 
   asked(): Set<string> {

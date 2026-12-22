@@ -2087,52 +2087,11 @@
   "settingsProjectsFolderPickerFailed": "フォルダの選択画面を開けませんでした。もう一度お試しください。",
   "settingsProjectsFolderSave": "保存",
   "settingsProjectsFolderUseDefault": "既定を使う",
-  "settingsProjectsGroupAdd": "グループを追加",
-  "settingsProjectsGroupAddConfirm": "追加",
-  "settingsProjectsGroupAddMember": "このグループに追加",
-  "settingsProjectsGroupByHand": "手動で追加",
-  "settingsProjectsGroupByHandNew": "手動で追加、未保存",
-  "settingsProjectsGroupChoose": "プロジェクト、組織、グループ",
-  "settingsProjectsGroupCountNamed": "{project} で許可を有効にする",
-  "settingsProjectsGroupDelete": "このグループを削除",
-  "settingsProjectsGroupDeleteAsk": "{group} を削除しますか？",
-  "settingsProjectsGroupDeleteConfirm": "削除",
-  "settingsProjectsGroupDeleteHolds": {
-    "plural": "count",
-    "other": "方針{count}件があります。先に一等航海士に移動か取り下げを頼んでください。"
-  },
-  "settingsProjectsGroupDeleteLine": "プロジェクトはそのままで、ホームのこの輪だけがなくなります。",
-  "settingsProjectsGroupIconDescription": "プロジェクトの表示がアイコンのとき、ホームでこのグループの輪の中心に表示されます。",
-  "settingsProjectsGroupInner": {
-    "plural": "count",
-    "other": "グループ、{count}件のプロジェクト。そこに加わるものもここに入ります。"
-  },
-  "settingsProjectsGroupLeft": "もう組織に入っていません。このことを尋ねるカードに答えるまで方針を読みます。",
   "settingsProjectsGroupNameDescription": "プロジェクトのタスクキー {key} と履歴はそのまま残ります。各リポジトリは自分の名前を保ちます。",
-  "settingsProjectsGroupNameLabel": "グループ名",
-  "settingsProjectsGroupNameTaken": "同じ名前のグループがあります。",
-  "settingsProjectsGroupNew": "新しいグループ",
-  "settingsProjectsGroupNotCounting": "組織を通じて加わりました。方針は読みますが、その中の許可はまだここでは有効ではありません。",
-  "settingsProjectsGroupOpen": "{group} を開く",
-  "settingsProjectsGroupOrganization": {
-    "plural": "count",
-    "other": "組織、{count}件のプロジェクト。新しいものも加わります。"
-  },
-  "settingsProjectsGroupOrganizations": "組織",
-  "settingsProjectsGroupRemoveNamed": "{name} をこのグループから外す",
-  "settingsProjectsGroupRules": {
-    "plural": "count",
-    "other": "方針{count}件"
-  },
   "settingsProjectsGroupShowRules": {
     "plural": "count",
     "other": "方針{count}件を表示"
   },
-  "settingsProjectsGroupStale": "この変更に関わる方針が変わりました。読み直してから保存してください。",
-  "settingsProjectsGroups": "グループ",
-  "settingsProjectsGroupsIntro": "グループは、あなたが選んだプロジェクトの集まりです。ホームではその乗組員を 1 つの輪に描き、グループ向けの方針も保存できます。",
-  "settingsProjectsGroupsNone": "どのグループにも入っていません。設定 → プロジェクト で追加できます。",
-  "settingsProjectsGroupsReads": "このプロジェクトは、各グループ向けの方針を読みます。",
   "settingsProjectsIcon": "アイコン",
   "settingsProjectsIconChange": "変更",
   "settingsProjectsIconDescription": "プロジェクトの表示がアイコンのとき、ホームでこのプロジェクトのクルーの中心に表示されます。",

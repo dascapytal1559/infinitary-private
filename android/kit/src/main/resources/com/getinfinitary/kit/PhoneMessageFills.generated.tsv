@@ -4470,15 +4470,8 @@ projectsGroupJoinedApply
 projectsGroupJoinedChoices		
 projectsGroupJoinedCounts	group,project,rules	
 projectsGroupJoinedLater	group,project,rules	
-projectsGroupJoinedLead	count,group,organization,project	count
+projectsGroupJoinedLead	count,group,project	count
 projectsGroupJoinedTitle	group,project	
-projectsGroupLeftApply		
-projectsGroupLeftChoices		
-projectsGroupLeftKeep		
-projectsGroupLeftKept	group,project,rules	
-projectsGroupLeftLead	count,group,organization,project	count
-projectsGroupLeftOut	group,project,rules	
-projectsGroupLeftTitle	group,project	
 projectsGroupShiftCounts	count,project	count
 projectsGroupShiftStarts	count,project	count
 projectsGroupShiftStartsReading	count,project	count
@@ -6950,37 +6943,8 @@ settingsProjectsFolderLine
 settingsProjectsFolderPickerFailed		
 settingsProjectsFolderSave		
 settingsProjectsFolderUseDefault		
-settingsProjectsGroupAdd		
-settingsProjectsGroupAddConfirm		
-settingsProjectsGroupAddMember		
-settingsProjectsGroupByHand		
-settingsProjectsGroupByHandNew		
-settingsProjectsGroupChoose		
-settingsProjectsGroupCountNamed	project	
-settingsProjectsGroupDelete		
-settingsProjectsGroupDeleteAsk	group	
-settingsProjectsGroupDeleteConfirm		
-settingsProjectsGroupDeleteHolds	count	count
-settingsProjectsGroupDeleteLine		
-settingsProjectsGroupIconDescription		
-settingsProjectsGroupInner	count	count
-settingsProjectsGroupLeft		
 settingsProjectsGroupNameDescription	key	
-settingsProjectsGroupNameLabel		
-settingsProjectsGroupNameTaken		
-settingsProjectsGroupNew		
-settingsProjectsGroupNotCounting		
-settingsProjectsGroupOpen	group	
-settingsProjectsGroupOrganization	count	count
-settingsProjectsGroupOrganizations		
-settingsProjectsGroupRemoveNamed	name	
-settingsProjectsGroupRules	count	count
 settingsProjectsGroupShowRules	count	count
-settingsProjectsGroupStale		
-settingsProjectsGroups		
-settingsProjectsGroupsIntro		
-settingsProjectsGroupsNone		
-settingsProjectsGroupsReads		
 settingsProjectsIcon		
 settingsProjectsIconChange		
 settingsProjectsIconDescription		

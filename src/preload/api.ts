@@ -595,14 +595,9 @@ export function createApi(ipc: BridgeIpc, files: BridgeFiles): FirstmateApi {
         readableRequest("inf:projects:set-icon", () =>
           invoke("inf:projects:set-icon", projectId, data === null ? null : { data }),
         ),
-      groups: () => invoke("inf:projects:groups"),
       previewGroups: (ask) =>
         readableRequest("inf:projects:groups:preview", () =>
           invoke("inf:projects:groups:preview", ask),
-        ),
-      changeGroup: (change, shown) =>
-        readableRequest("inf:projects:groups:set", () =>
-          invoke("inf:projects:groups:set", change, { shown }),
         ),
     },
     quota: {
