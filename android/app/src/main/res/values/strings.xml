@@ -1637,6 +1637,8 @@
     <string name="commandCardsShareWords">link, web, publish, url, send</string>
     <string name="commandCardsShowActivity">Show Activity</string>
     <string name="commandCardsShowActivityWords">task, record, tab, timeline, history</string>
+    <string name="commandCardsShowAll">Show every card</string>
+    <string name="commandCardsShowAllWords">show all, put aside, bring back, restore, every project, list, waiting on you</string>
     <string name="commandCardsShowBrowser">Show Browser</string>
     <string name="commandCardsShowBrowserWords">task, page, tab</string>
     <string name="commandCardsShowCards">Show Cards</string>
@@ -3648,6 +3650,8 @@
     <string name="nowPanelRowTryAgain">Try again</string>
     <string name="nowPanelRowUpdating">updating</string>
     <string name="nowPanelRowWaiting">waiting</string>
+    <string name="nowPanelShowAll">Show all</string>
+    <string name="nowPanelShowAllRest">Bring back every card put aside, in every project, and open the list</string>
     <plurals name="nowPanelSummaryFailed">
         <item quantity="one">%1$s could not start</item>
         <item quantity="other">%1$s could not start</item>

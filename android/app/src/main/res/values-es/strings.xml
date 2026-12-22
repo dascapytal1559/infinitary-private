@@ -1712,6 +1712,8 @@
     <string name="commandCardsShareWords">enlace, web, publicar, url, enviar</string>
     <string name="commandCardsShowActivity">Mostrar actividad</string>
     <string name="commandCardsShowActivityWords">tarea, registro, pestaña, cronología, historial</string>
+    <string name="commandCardsShowAll">Mostrar todas las tarjetas</string>
+    <string name="commandCardsShowAllWords">mostrar todo, apartadas, traer de vuelta, restaurar, todos los proyectos, lista</string>
     <string name="commandCardsShowBrowser">Mostrar navegador</string>
     <string name="commandCardsShowBrowserWords">tarea, página, pestaña</string>
     <string name="commandCardsShowCards">Mostrar tarjetas</string>
@@ -3771,6 +3773,8 @@
     <string name="nowPanelRowTryAgain">Volver a intentar</string>
     <string name="nowPanelRowUpdating">actualizándose</string>
     <string name="nowPanelRowWaiting">esperando</string>
+    <string name="nowPanelShowAll">Mostrar todo</string>
+    <string name="nowPanelShowAllRest">Traer de vuelta todas las tarjetas apartadas, de todos los proyectos, y abrir la lista</string>
     <plurals name="nowPanelSummaryFailed">
         <item quantity="one">inicio fallido: %1$s</item>
         <item quantity="many">inicios fallidos: %1$s</item>

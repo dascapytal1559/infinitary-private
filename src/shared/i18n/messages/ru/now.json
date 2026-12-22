@@ -186,6 +186,8 @@
   "nowPanelRowTryAgain": "Повторить",
   "nowPanelRowUpdating": "обновляется",
   "nowPanelRowWaiting": "ждёт",
+  "nowPanelShowAll": "Показать все",
+  "nowPanelShowAllRest": "Вернуть все свёрнутые карточки во всех проектах и открыть список",
   "nowPanelSummaryFailed": {
     "plural": "count",
     "one": "{count} сбой запуска",

@@ -1562,6 +1562,8 @@
     <string name="commandCardsShareWords">liên kết, web, xuất bản, url, gửi</string>
     <string name="commandCardsShowActivity">Hiện Hoạt động</string>
     <string name="commandCardsShowActivityWords">tác vụ, hồ sơ, tab, thẻ mục, dòng thời gian, lịch sử</string>
+    <string name="commandCardsShowAll">Hiện mọi thẻ</string>
+    <string name="commandCardsShowAllWords">hiện tất cả, sang một bên, đưa trở lại, khôi phục, mọi dự án, danh sách</string>
     <string name="commandCardsShowBrowser">Hiện Trình duyệt</string>
     <string name="commandCardsShowBrowserWords">tác vụ, trang, tab, thẻ mục</string>
     <string name="commandCardsShowCards">Hiện Thẻ</string>
@@ -3525,6 +3527,8 @@
     <string name="nowPanelRowTryAgain">Thử lại</string>
     <string name="nowPanelRowUpdating">đang cập nhật</string>
     <string name="nowPanelRowWaiting">đang chờ</string>
+    <string name="nowPanelShowAll">Hiện tất cả</string>
+    <string name="nowPanelShowAllRest">Đưa mọi thẻ đã đặt sang một bên, ở mọi dự án, trở lại và mở danh sách</string>
     <plurals name="nowPanelSummaryFailed">
         <item quantity="other">%1$s không khởi chạy được</item>
     </plurals>

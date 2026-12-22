@@ -1406,6 +1406,8 @@
   {"said":{"m":"commandCardsShareWords"},"words":"link, web, publish, url, send"},
   {"said":{"m":"commandCardsShowActivity"},"words":"Show Activity"},
   {"said":{"m":"commandCardsShowActivityWords"},"words":"task, record, tab, timeline, history"},
+  {"said":{"m":"commandCardsShowAll"},"words":"Show every card"},
+  {"said":{"m":"commandCardsShowAllWords"},"words":"show all, put aside, bring back, restore, every project, list, waiting on you"},
   {"said":{"m":"commandCardsShowBrowser"},"words":"Show Browser"},
   {"said":{"m":"commandCardsShowBrowserWords"},"words":"task, page, tab"},
   {"said":{"m":"commandCardsShowCards"},"words":"Show Cards"},

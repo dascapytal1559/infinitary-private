@@ -1408,6 +1408,8 @@ commandCardsShare
 commandCardsShareWords		
 commandCardsShowActivity		
 commandCardsShowActivityWords		
+commandCardsShowAll		
+commandCardsShowAllWords		
 commandCardsShowBrowser		
 commandCardsShowBrowserWords		
 commandCardsShowCards		
@@ -3275,6 +3277,8 @@ nowPanelRowStarting
 nowPanelRowTryAgain		
 nowPanelRowUpdating		
 nowPanelRowWaiting		
+nowPanelShowAll		
+nowPanelShowAllRest		
 nowPanelSummaryFailed	count	count
 nowPanelSummaryIdle	count	count
 nowPanelSummaryWaiting	count	count

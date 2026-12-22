@@ -734,6 +734,7 @@ export default function TasksPanel({ reads, point, view, asks, rail, tasks, stor
       return next;
     });
   const openTask = useCallback((taskId: string) => void point.openTask(taskId), [point]);
+  const showAllCards = useCallback(() => void point.showAllCards().catch(() => false), [point]);
 
   // The groups as painted: typed words show every match, even in a group
   // the captain left collapsed.
@@ -1207,6 +1208,7 @@ export default function TasksPanel({ reads, point, view, asks, rail, tasks, stor
                   onStart={startTask}
                   onFocusStart={focusStart}
                   onPin={tasks ? pinTask : undefined}
+                  onShowAll={group === "waiting" ? showAllCards : undefined}
                 />
               );
             })}

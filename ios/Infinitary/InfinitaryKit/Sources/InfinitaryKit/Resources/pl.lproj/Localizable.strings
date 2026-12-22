@@ -1334,6 +1334,8 @@
 "commandCardsShareWords" = "link, sieć, web, opublikuj, url, wyślij";
 "commandCardsShowActivity" = "Pokaż Aktywność";
 "commandCardsShowActivityWords" = "zadanie, dziennik, zakładka, oś czasu, historia";
+"commandCardsShowAll" = "Pokaż wszystkie karty";
+"commandCardsShowAllWords" = "pokaż wszystko, odłożone, przywróć, wróć, wszystkie projekty, lista";
 "commandCardsShowBrowser" = "Pokaż Przeglądarkę";
 "commandCardsShowBrowserWords" = "zadanie, strona, zakładka";
 "commandCardsShowCards" = "Pokaż Karty";
@@ -3153,6 +3155,8 @@
 "nowPanelRowTryAgain" = "Spróbuj ponownie";
 "nowPanelRowUpdating" = "aktualizowanie";
 "nowPanelRowWaiting" = "czeka";
+"nowPanelShowAll" = "Pokaż wszystko";
+"nowPanelShowAllRest" = "Przywróć wszystkie odłożone karty ze wszystkich projektów i otwórz listę";
 "nowPanelTags" = "Etykiety";
 "nowPanelTagsChooseProject" = "Wybierz projekt, aby zobaczyć jego etykiety";
 "nowPanelTagsNoProject" = "Żaden projekt nie ma jeszcze etykiet";

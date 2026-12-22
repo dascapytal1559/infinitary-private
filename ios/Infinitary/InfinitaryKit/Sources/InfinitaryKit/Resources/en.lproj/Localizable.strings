@@ -1334,6 +1334,8 @@
 "commandCardsShareWords" = "link, web, publish, url, send";
 "commandCardsShowActivity" = "Show Activity";
 "commandCardsShowActivityWords" = "task, record, tab, timeline, history";
+"commandCardsShowAll" = "Show every card";
+"commandCardsShowAllWords" = "show all, put aside, bring back, restore, every project, list, waiting on you";
 "commandCardsShowBrowser" = "Show Browser";
 "commandCardsShowBrowserWords" = "task, page, tab";
 "commandCardsShowCards" = "Show Cards";
@@ -3153,6 +3155,8 @@
 "nowPanelRowTryAgain" = "Try again";
 "nowPanelRowUpdating" = "updating";
 "nowPanelRowWaiting" = "waiting";
+"nowPanelShowAll" = "Show all";
+"nowPanelShowAllRest" = "Bring back every card put aside, in every project, and open the list";
 "nowPanelTags" = "Tags";
 "nowPanelTagsChooseProject" = "Choose a project to see its tags";
 "nowPanelTagsNoProject" = "No project has tags yet";

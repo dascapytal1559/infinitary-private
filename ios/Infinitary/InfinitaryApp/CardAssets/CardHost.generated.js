@@ -52828,6 +52828,72 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `task, record, tab, timeline, history`;
   }
+  function commandCardsShowAll() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `عرض كل البطاقات`;
+      case "de":
+        return `Alle Karten zeigen`;
+      case "es":
+        return `Mostrar todas las tarjetas`;
+      case "fr":
+        return `Afficher toutes les cartes`;
+      case "ja":
+        return `すべてのカードを表示`;
+      case "ko":
+        return `모든 카드 보기`;
+      case "pl":
+        return `Pokaż wszystkie karty`;
+      case "pt-BR":
+        return `Mostrar todos os cartões`;
+      case "ru":
+        return `Показать все карточки`;
+      case "vi":
+        return `Hiện mọi thẻ`;
+      case "zh-Hans":
+        return `显示所有卡片`;
+      case "zh-Hant":
+        return `顯示所有卡片`;
+      case "en-XA":
+        return `[Šĥöŵ éṽéŕý çáŕð ~~~~~]`;
+      case "ar-XB":
+        return `‮Show every card‬`;
+    }
+    return `Show every card`;
+  }
+  function commandCardsShowAllWords() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `عرض الكل, جانبًا, إعادة, استعادة, كل المشاريع, قائمة`;
+      case "de":
+        return `alle zeigen, beiseitegelegt, zurückholen, wiederherstellen, alle Projekte, Liste`;
+      case "es":
+        return `mostrar todo, apartadas, traer de vuelta, restaurar, todos los proyectos, lista`;
+      case "fr":
+        return `tout afficher, de côté, ramener, restaurer, tous les projets, liste`;
+      case "ja":
+        return `すべて表示, 脇に置いた, 戻す, 元に戻す, すべてのプロジェクト, リスト`;
+      case "ko":
+        return `모두 보기, 치워 둔, 다시 꺼내기, 복원, 모든 프로젝트, 목록`;
+      case "pl":
+        return `pokaż wszystko, odłożone, przywróć, wróć, wszystkie projekty, lista`;
+      case "pt-BR":
+        return `mostrar tudo, de lado, trazer de volta, restaurar, todos os projetos, lista`;
+      case "ru":
+        return `показать все, свёрнутые, вернуть, восстановить, все проекты, список`;
+      case "vi":
+        return `hiện tất cả, sang một bên, đưa trở lại, khôi phục, mọi dự án, danh sách`;
+      case "zh-Hans":
+        return `全部显示, 放到一边, 拿回, 恢复, 所有项目, 列表`;
+      case "zh-Hant":
+        return `全部顯示, 放到一旁, 拿回, 還原, 所有專案, 列表`;
+      case "en-XA":
+        return `[šĥöŵ áļļ, þûţ ášîðé, ƀŕîñĝ ƀáçķ, ŕéšţöŕé, éṽéŕý þŕöĵéçţ, ļîšţ, ŵáîţîñĝ öñ ýöû ~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮show all, put aside, bring back, restore, every project, list, waiting on you‬`;
+    }
+    return `show all, put aside, bring back, restore, every project, list, waiting on you`;
+  }
   function commandCardsShowBrowser() {
     switch (currentLanguage()) {
       case "ar":
@@ -275762,6 +275828,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     commandCardsShareWords,
     commandCardsShowActivity,
     commandCardsShowActivityWords,
+    commandCardsShowAll,
+    commandCardsShowAllWords,
     commandCardsShowBrowser,
     commandCardsShowBrowserWords,
     commandCardsShowCards,
@@ -283178,6 +283246,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "commandCardsShareWords": [],
     "commandCardsShowActivity": [],
     "commandCardsShowActivityWords": [],
+    "commandCardsShowAll": [],
+    "commandCardsShowAllWords": [],
     "commandCardsShowBrowser": [],
     "commandCardsShowBrowserWords": [],
     "commandCardsShowCards": [],
@@ -297353,6 +297423,21 @@ ${FRAME_KEYBOARD_SCRIPT}
       repeat: false,
       risk: "view",
       keys: [{ key: "m", meta: true, alt: true, shift: true }]
+    },
+    // Show all on the Tasks panel's Waiting on you heading, by name: every card
+    // put aside comes back, in every project, and the list opens.
+    "cards.show-all": {
+      get label() {
+        return commandCardsShowAll();
+      },
+      get searchWords() {
+        return searchWords(commandCardsShowAllWords());
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "view",
+      keys: []
     },
     "cards.done": {
       get label() {

@@ -1334,6 +1334,8 @@
 "commandCardsShareWords" = "Link, Web, veröffentlichen, URL, senden";
 "commandCardsShowActivity" = "Aktivität anzeigen";
 "commandCardsShowActivityWords" = "Aufgabe, Protokoll, Tab, Zeitachse, Verlauf";
+"commandCardsShowAll" = "Alle Karten zeigen";
+"commandCardsShowAllWords" = "alle zeigen, beiseitegelegt, zurückholen, wiederherstellen, alle Projekte, Liste";
 "commandCardsShowBrowser" = "Browser anzeigen";
 "commandCardsShowBrowserWords" = "Aufgabe, Seite, Tab";
 "commandCardsShowCards" = "Karten anzeigen";
@@ -3153,6 +3155,8 @@
 "nowPanelRowTryAgain" = "Erneut versuchen";
 "nowPanelRowUpdating" = "wird aktualisiert";
 "nowPanelRowWaiting" = "wartet";
+"nowPanelShowAll" = "Alle zeigen";
+"nowPanelShowAllRest" = "Alle beiseitegelegten Karten aus allen Projekten zurückholen und die Liste öffnen";
 "nowPanelTags" = "Tags";
 "nowPanelTagsChooseProject" = "Wähl ein Projekt, um seine Tags zu sehen";
 "nowPanelTagsNoProject" = "Noch kein Projekt hat Tags";

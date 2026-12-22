@@ -1787,6 +1787,8 @@
     <string name="commandCardsShareWords">ссылка, веб, опубликовать, url, отправить</string>
     <string name="commandCardsShowActivity">Показать вкладку «Активность»</string>
     <string name="commandCardsShowActivityWords">задача, журнал, вкладка, хронология, история</string>
+    <string name="commandCardsShowAll">Показать все карточки</string>
+    <string name="commandCardsShowAllWords">показать все, свёрнутые, вернуть, восстановить, все проекты, список</string>
     <string name="commandCardsShowBrowser">Показать вкладку «Браузер»</string>
     <string name="commandCardsShowBrowserWords">задача, страница, вкладка</string>
     <string name="commandCardsShowCards">Показать вкладку «Карточки»</string>
@@ -3894,6 +3896,8 @@
     <string name="nowPanelRowTryAgain">Повторить</string>
     <string name="nowPanelRowUpdating">обновляется</string>
     <string name="nowPanelRowWaiting">ждёт</string>
+    <string name="nowPanelShowAll">Показать все</string>
+    <string name="nowPanelShowAllRest">Вернуть все свёрнутые карточки во всех проектах и открыть список</string>
     <plurals name="nowPanelSummaryFailed">
         <item quantity="one">%1$s сбой запуска</item>
         <item quantity="few">%1$s сбоя запуска</item>

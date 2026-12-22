@@ -179,6 +179,8 @@
   "nowPanelRowTryAgain": "Réessayer",
   "nowPanelRowUpdating": "mise à jour",
   "nowPanelRowWaiting": "en attente",
+  "nowPanelShowAll": "Tout afficher",
+  "nowPanelShowAllRest": "Ramener toutes les cartes mises de côté, dans tous les projets, et ouvrir la liste",
   "nowPanelSummaryFailed": {
     "plural": "count",
     "one": "{count} démarrage échoué",

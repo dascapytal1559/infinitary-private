@@ -74,6 +74,8 @@
   "commandCardsShareWords": "liên kết, web, xuất bản, url, gửi",
   "commandCardsShowActivity": "Hiện Hoạt động",
   "commandCardsShowActivityWords": "tác vụ, hồ sơ, tab, thẻ mục, dòng thời gian, lịch sử",
+  "commandCardsShowAll": "Hiện mọi thẻ",
+  "commandCardsShowAllWords": "hiện tất cả, sang một bên, đưa trở lại, khôi phục, mọi dự án, danh sách",
   "commandCardsShowBrowser": "Hiện Trình duyệt",
   "commandCardsShowBrowserWords": "tác vụ, trang, tab, thẻ mục",
   "commandCardsShowCards": "Hiện Thẻ",

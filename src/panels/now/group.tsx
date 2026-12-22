@@ -1,6 +1,12 @@
 import type { PanelTaskBoard, PanelTaskRow } from "@infinitary/contracts";
-import { PanelExpandChevron, TaskPriorityGlyph, useInPlaceReveal } from "@infinitary/ui";
+import {
+  PanelExpandChevron,
+  TaskPriorityGlyph,
+  useInPlaceReveal,
+  useRestLabel,
+} from "@infinitary/ui";
 import { useMemo } from "react";
+import * as m from "./messages.generated";
 import { groupNavKey, rowNavKey } from "./nav";
 import { barSegments, barWords, PartsBar, useBarRest } from "./partsBar";
 import { RestSubline, restStartsOf } from "./restSubline";
@@ -59,6 +65,7 @@ export function Group({
   onFocusStart,
   onPin,
   oneLine = false,
+  onShowAll,
 }: {
   group: ListGroup;
   /** A gathered group's name: its tag's or No tag, or its priority's word. */
@@ -111,6 +118,8 @@ export function Group({
   onPin?: ((task: PanelTaskRow) => void) | undefined;
   /** Queued rows leave out what they wait for. */
   oneLine?: boolean;
+  /** Set on Waiting on you: its heading ends with Show all, which calls this. */
+  onShowAll?: (() => void) | undefined;
 }) {
   const tagGroup = isTagGroup(group) ? group : undefined;
   const gathered = isGatheredGroup(group);
@@ -211,62 +220,73 @@ export function Group({
     onLeave: (header) => onLeave?.(header),
     onPress: () => onPeek?.(null),
   });
+  const header = (
+    <button
+      type="button"
+      data-now-group-header={group}
+      data-now-barred={bar ? "" : undefined}
+      // A group that is always open has a label, not a stop.
+      data-now-nav={collapsible ? groupNavKey(group) : undefined}
+      tabIndex={collapsible && stop === groupNavKey(group) ? 0 : -1}
+      aria-expanded={collapsible ? (open ? "true" : "false") : undefined}
+      onClick={
+        collapsible
+          ? (event) => {
+              const part = bar ? barRest.partAt(event.target) : null;
+              if (part) onOpen(part.id);
+              else onToggle();
+            }
+          : undefined
+      }
+      onFocus={collapsible ? () => onStop?.(groupNavKey(group)) : undefined}
+      {...(bar ? barRest.handlers : {})}
+    >
+      {/* Normal has no mark, as a normal row has none; the word names each level. */}
+      {level !== null && level !== "normal" && <TaskPriorityGlyph level={level} />}
+      <span
+        className={tagGroup ? "label tag" : "label"}
+        data-now-group-label=""
+        data-now-tag-group={tagGroup ? "" : undefined}
+        data-now-priority-group={level ?? undefined}
+      >
+        {gathered ? label : PANEL_GROUP_LABELS[group as PanelGroup]}
+      </span>
+      {collapsible && (
+        // A collapsed group is its count; the two open groups show their
+        // label without one.
+        <>
+          <span className="n" data-now-count={group}>
+            {rows.length + leftOut}
+          </span>
+          {group === "backlog" && failedStartCount(rows.map((row) => row.task)) > 0 && (
+            <span className="n" data-now-failed={group}>
+              {failedCountWords(failedStartCount(rows.map((row) => row.task)))}
+            </span>
+          )}
+          {newCount > 0 && (
+            <span className="n" data-now-new={group}>
+              {newCountWords(newCount)}
+            </span>
+          )}
+          <span className="caret" data-now-caret="" aria-hidden="true">
+            <PanelExpandChevron collapsed={!open} />
+          </span>
+        </>
+      )}
+      {bar && <PartsBar segments={segments} restedPart={barRest.restedPart} />}
+    </button>
+  );
   return (
     <div data-now-group={group}>
-      <button
-        type="button"
-        data-now-group-header={group}
-        data-now-barred={bar ? "" : undefined}
-        // A group that is always open has a label, not a stop.
-        data-now-nav={collapsible ? groupNavKey(group) : undefined}
-        tabIndex={collapsible && stop === groupNavKey(group) ? 0 : -1}
-        aria-expanded={collapsible ? (open ? "true" : "false") : undefined}
-        onClick={
-          collapsible
-            ? (event) => {
-                const part = bar ? barRest.partAt(event.target) : null;
-                if (part) onOpen(part.id);
-                else onToggle();
-              }
-            : undefined
-        }
-        onFocus={collapsible ? () => onStop?.(groupNavKey(group)) : undefined}
-        {...(bar ? barRest.handlers : {})}
-      >
-        {/* Normal has no mark, as a normal row has none; the word names each level. */}
-        {level !== null && level !== "normal" && <TaskPriorityGlyph level={level} />}
-        <span
-          className={tagGroup ? "label tag" : "label"}
-          data-now-group-label=""
-          data-now-tag-group={tagGroup ? "" : undefined}
-          data-now-priority-group={level ?? undefined}
-        >
-          {gathered ? label : PANEL_GROUP_LABELS[group as PanelGroup]}
-        </span>
-        {collapsible && (
-          // A collapsed group is its count; the two open groups show their
-          // label without one.
-          <>
-            <span className="n" data-now-count={group}>
-              {rows.length + leftOut}
-            </span>
-            {group === "backlog" && failedStartCount(rows.map((row) => row.task)) > 0 && (
-              <span className="n" data-now-failed={group}>
-                {failedCountWords(failedStartCount(rows.map((row) => row.task)))}
-              </span>
-            )}
-            {newCount > 0 && (
-              <span className="n" data-now-new={group}>
-                {newCountWords(newCount)}
-              </span>
-            )}
-            <span className="caret" data-now-caret="" aria-hidden="true">
-              <PanelExpandChevron collapsed={!open} />
-            </span>
-          </>
-        )}
-        {bar && <PartsBar segments={segments} restedPart={barRest.restedPart} />}
-      </button>
+      {onShowAll ? (
+        // A button cannot sit inside the heading's own button, so the two share a row.
+        <div data-now-group-head="">
+          {header}
+          <ShowAll onShowAll={onShowAll} />
+        </div>
+      ) : (
+        header
+      )}
       {body && (
         <div
           data-in-place-reveal={open && reveal ? "drift" : undefined}
@@ -276,5 +296,19 @@ export function Group({
         </div>
       )}
     </div>
+  );
+}
+
+/**
+ * Show all at the end of Waiting on you's heading (INF-556's plan): every card
+ * put aside comes back, in every project, and the card list opens. Its own Tab
+ * stop, outside the list's arrows, as the heading it sits on is no stop.
+ */
+function ShowAll({ onShowAll }: { onShowAll: () => void }) {
+  const rest = useRestLabel(m.nowPanelShowAllRest());
+  return (
+    <button type="button" data-now-show-all="" {...rest} onClick={() => onShowAll()}>
+      {m.nowPanelShowAll()}
+    </button>
   );
 }

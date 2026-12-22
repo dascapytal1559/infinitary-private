@@ -242,6 +242,13 @@ export function panelPoint(panel: string, page: PointPage): PanelPoint {
       projectFocus.pick(id);
       return true;
     },
+    showAllCards: async () => {
+      need("showAllCards");
+      hearFrameOut(page.frame());
+      if (!(await page.gate())) return false;
+      useShellStore.getState().showEveryCard();
+      return true;
+    },
     openSettings: async (section, item) => {
       const parsed = settingsShowSchema.safeParse({
         section,
@@ -325,6 +332,8 @@ export function framePointAction(
         return point.showCard(arg?.cardId as string);
       case "point.aim":
         return point.aim((arg?.taskId ?? null) as string | null);
+      case "point.showAllCards":
+        return point.showAllCards();
       case "point.focusProject":
         return point.focusProject(
           ((arg as { projectId?: unknown } | null)?.projectId ?? null) as string | null,

@@ -208,6 +208,10 @@ function framePoint(
       need("focusProject");
       return answer("point.focusProject", { projectId });
     },
+    showAllCards: async () => {
+      need("showAllCards");
+      return answer("point.showAllCards", null);
+    },
   };
 }
 

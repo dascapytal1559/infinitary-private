@@ -179,6 +179,8 @@
   "nowPanelRowTryAgain": "Volver a intentar",
   "nowPanelRowUpdating": "actualizándose",
   "nowPanelRowWaiting": "esperando",
+  "nowPanelShowAll": "Mostrar todo",
+  "nowPanelShowAllRest": "Traer de vuelta todas las tarjetas apartadas, de todos los proyectos, y abrir la lista",
   "nowPanelSummaryFailed": {
     "plural": "count",
     "one": "inicio fallido: {count}",

@@ -74,6 +74,8 @@
   "commandCardsShareWords": "链接, 网页, 发布, url, 发送",
   "commandCardsShowActivity": "显示动态",
   "commandCardsShowActivityWords": "任务, 记录, 标签页, 时间线, 历史",
+  "commandCardsShowAll": "显示所有卡片",
+  "commandCardsShowAllWords": "全部显示, 放到一边, 拿回, 恢复, 所有项目, 列表",
   "commandCardsShowBrowser": "显示浏览器",
   "commandCardsShowBrowserWords": "任务, 网页, 标签页",
   "commandCardsShowCards": "显示卡片",

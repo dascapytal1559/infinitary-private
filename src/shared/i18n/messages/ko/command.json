@@ -74,6 +74,8 @@
   "commandCardsShareWords": "링크, 웹, 게시, url, 보내기",
   "commandCardsShowActivity": "활동 보기",
   "commandCardsShowActivityWords": "작업, 기록, 탭, 타임라인, 내역",
+  "commandCardsShowAll": "모든 카드 보기",
+  "commandCardsShowAllWords": "모두 보기, 치워 둔, 다시 꺼내기, 복원, 모든 프로젝트, 목록",
   "commandCardsShowBrowser": "브라우저 보기",
   "commandCardsShowBrowserWords": "작업, 페이지, 탭",
   "commandCardsShowCards": "카드 보기",

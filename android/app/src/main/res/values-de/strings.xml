@@ -1637,6 +1637,8 @@
     <string name="commandCardsShareWords">Link, Web, veröffentlichen, URL, senden</string>
     <string name="commandCardsShowActivity">Aktivität anzeigen</string>
     <string name="commandCardsShowActivityWords">Aufgabe, Protokoll, Tab, Zeitachse, Verlauf</string>
+    <string name="commandCardsShowAll">Alle Karten zeigen</string>
+    <string name="commandCardsShowAllWords">alle zeigen, beiseitegelegt, zurückholen, wiederherstellen, alle Projekte, Liste</string>
     <string name="commandCardsShowBrowser">Browser anzeigen</string>
     <string name="commandCardsShowBrowserWords">Aufgabe, Seite, Tab</string>
     <string name="commandCardsShowCards">Karten anzeigen</string>
@@ -3648,6 +3650,8 @@
     <string name="nowPanelRowTryAgain">Erneut versuchen</string>
     <string name="nowPanelRowUpdating">wird aktualisiert</string>
     <string name="nowPanelRowWaiting">wartet</string>
+    <string name="nowPanelShowAll">Alle zeigen</string>
+    <string name="nowPanelShowAllRest">Alle beiseitegelegten Karten aus allen Projekten zurückholen und die Liste öffnen</string>
     <plurals name="nowPanelSummaryFailed">
         <item quantity="one">%1$s Start gescheitert</item>
         <item quantity="other">%1$s Starts gescheitert</item>

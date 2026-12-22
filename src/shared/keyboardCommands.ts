@@ -518,6 +518,21 @@ export const KEYBOARD_COMMANDS = {
     risk: "view",
     keys: [{ key: "m", meta: true, alt: true, shift: true }],
   },
+  // Show all on the Tasks panel's Waiting on you heading, by name: every card
+  // put aside comes back, in every project, and the list opens.
+  "cards.show-all": {
+    get label() {
+      return m.commandCardsShowAll();
+    },
+    get searchWords() {
+      return searchWords(m.commandCardsShowAllWords());
+    },
+    scope: "window",
+    runs: "shell",
+    repeat: false,
+    risk: "view",
+    keys: [],
+  },
   "cards.done": {
     get label() {
       return m.commandCardsDone();

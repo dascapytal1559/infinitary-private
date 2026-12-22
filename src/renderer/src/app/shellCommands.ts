@@ -499,6 +499,7 @@ const SHELL_COMMANDS: Readonly<Record<ShellCommandId, (via: CommandVia) => void>
     if (shownEntry(shell)) shell.putEveryCardAside();
     else shell.bringBackEveryCard();
   },
+  "cards.show-all": () => useShellStore.getState().showEveryCard(),
   "cards.done": (via) =>
     toShownPart(answerDoneButton, (button) => pressForCommand(button, "cards.done", via)),
   "cards.decline": (via) =>

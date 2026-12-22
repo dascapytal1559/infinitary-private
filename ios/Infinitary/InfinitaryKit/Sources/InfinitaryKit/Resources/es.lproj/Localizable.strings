@@ -1334,6 +1334,8 @@
 "commandCardsShareWords" = "enlace, web, publicar, url, enviar";
 "commandCardsShowActivity" = "Mostrar actividad";
 "commandCardsShowActivityWords" = "tarea, registro, pestaña, cronología, historial";
+"commandCardsShowAll" = "Mostrar todas las tarjetas";
+"commandCardsShowAllWords" = "mostrar todo, apartadas, traer de vuelta, restaurar, todos los proyectos, lista";
 "commandCardsShowBrowser" = "Mostrar navegador";
 "commandCardsShowBrowserWords" = "tarea, página, pestaña";
 "commandCardsShowCards" = "Mostrar tarjetas";
@@ -3153,6 +3155,8 @@
 "nowPanelRowTryAgain" = "Volver a intentar";
 "nowPanelRowUpdating" = "actualizándose";
 "nowPanelRowWaiting" = "esperando";
+"nowPanelShowAll" = "Mostrar todo";
+"nowPanelShowAllRest" = "Traer de vuelta todas las tarjetas apartadas, de todos los proyectos, y abrir la lista";
 "nowPanelTags" = "Etiquetas";
 "nowPanelTagsChooseProject" = "Elige un proyecto para ver sus etiquetas";
 "nowPanelTagsNoProject" = "Ningún proyecto tiene etiquetas aún";

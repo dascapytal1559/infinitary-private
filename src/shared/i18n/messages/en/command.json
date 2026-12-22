@@ -74,6 +74,8 @@
   "commandCardsShareWords": "link, web, publish, url, send",
   "commandCardsShowActivity": "Show Activity",
   "commandCardsShowActivityWords": "task, record, tab, timeline, history",
+  "commandCardsShowAll": "Show every card",
+  "commandCardsShowAllWords": "show all, put aside, bring back, restore, every project, list, waiting on you",
   "commandCardsShowBrowser": "Show Browser",
   "commandCardsShowBrowserWords": "task, page, tab",
   "commandCardsShowCards": "Show Cards",

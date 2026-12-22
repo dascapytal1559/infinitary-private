@@ -200,6 +200,8 @@
   "nowPanelRowTryAgain": "إعادة المحاولة",
   "nowPanelRowUpdating": "قيد التحديث",
   "nowPanelRowWaiting": "تنتظر",
+  "nowPanelShowAll": "عرض الكل",
+  "nowPanelShowAllRest": "إعادة كل البطاقات الموضوعة جانبًا، في كل المشاريع، وفتح القائمة",
   "nowPanelSummaryFailed": {
     "plural": "count",
     "zero": "تعذّر بدؤها: {count}",

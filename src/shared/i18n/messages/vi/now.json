@@ -165,6 +165,8 @@
   "nowPanelRowTryAgain": "Thử lại",
   "nowPanelRowUpdating": "đang cập nhật",
   "nowPanelRowWaiting": "đang chờ",
+  "nowPanelShowAll": "Hiện tất cả",
+  "nowPanelShowAllRest": "Đưa mọi thẻ đã đặt sang một bên, ở mọi dự án, trở lại và mở danh sách",
   "nowPanelSummaryFailed": {
     "plural": "count",
     "other": "{count} không khởi chạy được"

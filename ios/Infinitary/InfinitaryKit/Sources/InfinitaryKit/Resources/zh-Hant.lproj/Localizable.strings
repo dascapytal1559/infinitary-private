@@ -1334,6 +1334,8 @@
 "commandCardsShareWords" = "連結, 網頁, 發布, url, 傳送";
 "commandCardsShowActivity" = "顯示動態";
 "commandCardsShowActivityWords" = "任務, 紀錄, 分頁, 時間軸, 歷史";
+"commandCardsShowAll" = "顯示所有卡片";
+"commandCardsShowAllWords" = "全部顯示, 放到一旁, 拿回, 還原, 所有專案, 列表";
 "commandCardsShowBrowser" = "顯示瀏覽器";
 "commandCardsShowBrowserWords" = "任務, 網頁, 分頁";
 "commandCardsShowCards" = "顯示卡片";
@@ -3153,6 +3155,8 @@
 "nowPanelRowTryAgain" = "再試一次";
 "nowPanelRowUpdating" = "正在更新";
 "nowPanelRowWaiting" = "等待中";
+"nowPanelShowAll" = "全部顯示";
+"nowPanelShowAllRest" = "拿回所有專案中放到一旁的卡片，並打開列表";
 "nowPanelTags" = "標籤";
 "nowPanelTagsChooseProject" = "選擇一個專案以查看它的標籤";
 "nowPanelTagsNoProject" = "還沒有專案有標籤";

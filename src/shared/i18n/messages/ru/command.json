@@ -74,6 +74,8 @@
   "commandCardsShareWords": "ссылка, веб, опубликовать, url, отправить",
   "commandCardsShowActivity": "Показать вкладку «Активность»",
   "commandCardsShowActivityWords": "задача, журнал, вкладка, хронология, история",
+  "commandCardsShowAll": "Показать все карточки",
+  "commandCardsShowAllWords": "показать все, свёрнутые, вернуть, восстановить, все проекты, список",
   "commandCardsShowBrowser": "Показать вкладку «Браузер»",
   "commandCardsShowBrowserWords": "задача, страница, вкладка",
   "commandCardsShowCards": "Показать вкладку «Карточки»",

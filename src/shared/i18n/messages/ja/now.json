@@ -165,6 +165,8 @@
   "nowPanelRowTryAgain": "もう一度試す",
   "nowPanelRowUpdating": "更新中",
   "nowPanelRowWaiting": "待機中",
+  "nowPanelShowAll": "すべて表示",
+  "nowPanelShowAllRest": "すべてのプロジェクトで脇に置いたカードをすべて戻し、リストを開く",
   "nowPanelSummaryFailed": {
     "plural": "count",
     "other": "{count}件が開始できず"

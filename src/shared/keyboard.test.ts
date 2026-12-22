@@ -80,6 +80,7 @@ describe("the command catalog", () => {
       "computers.previous",
       "computers.next",
       "project-focus.clear",
+      "cards.show-all", // INF-556's plan: the Tasks panel's Show all, chosen by name.
       "cards.done",
       "cards.decline",
       "cards.maximize",
@@ -208,6 +209,7 @@ describe("the command catalog", () => {
       "views.right",
       "cards.minimize",
       "cards.minimize-all",
+      "cards.show-all",
       "cards.done",
       "cards.decline",
       "cards.maximize",

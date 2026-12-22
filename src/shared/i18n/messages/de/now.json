@@ -172,6 +172,8 @@
   "nowPanelRowTryAgain": "Erneut versuchen",
   "nowPanelRowUpdating": "wird aktualisiert",
   "nowPanelRowWaiting": "wartet",
+  "nowPanelShowAll": "Alle zeigen",
+  "nowPanelShowAllRest": "Alle beiseitegelegten Karten aus allen Projekten zurückholen und die Liste öffnen",
   "nowPanelSummaryFailed": {
     "plural": "count",
     "one": "{count} Start gescheitert",

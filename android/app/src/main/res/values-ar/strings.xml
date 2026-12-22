@@ -1937,6 +1937,8 @@
     <string name="commandCardsShareWords">رابط, ويب, نشر, url, إرسال</string>
     <string name="commandCardsShowActivity">عرض النشاط</string>
     <string name="commandCardsShowActivityWords">مهمة, سجل, علامة تبويب, خط زمني, تاريخ</string>
+    <string name="commandCardsShowAll">عرض كل البطاقات</string>
+    <string name="commandCardsShowAllWords">عرض الكل, جانبًا, إعادة, استعادة, كل المشاريع, قائمة</string>
     <string name="commandCardsShowBrowser">عرض المتصفح</string>
     <string name="commandCardsShowBrowserWords">مهمة, صفحة, علامة تبويب</string>
     <string name="commandCardsShowCards">عرض البطاقات</string>
@@ -4140,6 +4142,8 @@
     <string name="nowPanelRowTryAgain">إعادة المحاولة</string>
     <string name="nowPanelRowUpdating">قيد التحديث</string>
     <string name="nowPanelRowWaiting">تنتظر</string>
+    <string name="nowPanelShowAll">عرض الكل</string>
+    <string name="nowPanelShowAllRest">إعادة كل البطاقات الموضوعة جانبًا، في كل المشاريع، وفتح القائمة</string>
     <plurals name="nowPanelSummaryFailed">
         <item quantity="zero">تعذّر بدؤها: %1$s</item>
         <item quantity="one">تعذّر بدؤها: %1$s</item>

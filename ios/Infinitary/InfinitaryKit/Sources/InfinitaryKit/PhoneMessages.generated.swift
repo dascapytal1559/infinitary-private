@@ -1414,6 +1414,8 @@ public enum PhoneMessages {
     public static func `commandCardsShareWords`() -> String { PhoneWords.format("commandCardsShareWords", []) }
     public static func `commandCardsShowActivity`() -> String { PhoneWords.format("commandCardsShowActivity", []) }
     public static func `commandCardsShowActivityWords`() -> String { PhoneWords.format("commandCardsShowActivityWords", []) }
+    public static func `commandCardsShowAll`() -> String { PhoneWords.format("commandCardsShowAll", []) }
+    public static func `commandCardsShowAllWords`() -> String { PhoneWords.format("commandCardsShowAllWords", []) }
     public static func `commandCardsShowBrowser`() -> String { PhoneWords.format("commandCardsShowBrowser", []) }
     public static func `commandCardsShowBrowserWords`() -> String { PhoneWords.format("commandCardsShowBrowserWords", []) }
     public static func `commandCardsShowCards`() -> String { PhoneWords.format("commandCardsShowCards", []) }
@@ -3281,6 +3283,8 @@ public enum PhoneMessages {
     public static func `nowPanelRowTryAgain`() -> String { PhoneWords.format("nowPanelRowTryAgain", []) }
     public static func `nowPanelRowUpdating`() -> String { PhoneWords.format("nowPanelRowUpdating", []) }
     public static func `nowPanelRowWaiting`() -> String { PhoneWords.format("nowPanelRowWaiting", []) }
+    public static func `nowPanelShowAll`() -> String { PhoneWords.format("nowPanelShowAll", []) }
+    public static func `nowPanelShowAllRest`() -> String { PhoneWords.format("nowPanelShowAllRest", []) }
     public static func `nowPanelSummaryFailed`(`count`: Int) -> String { PhoneWords.format("nowPanelSummaryFailed", [`count`]) }
     public static func `nowPanelSummaryIdle`(`count`: Int) -> String { PhoneWords.format("nowPanelSummaryIdle", [`count`]) }
     public static func `nowPanelSummaryWaiting`(`count`: Int) -> String { PhoneWords.format("nowPanelSummaryWaiting", [`count`]) }
@@ -10244,6 +10248,8 @@ extension PhoneWords {
         "commandCardsShareWords": [],
         "commandCardsShowActivity": [],
         "commandCardsShowActivityWords": [],
+        "commandCardsShowAll": [],
+        "commandCardsShowAllWords": [],
         "commandCardsShowBrowser": [],
         "commandCardsShowBrowserWords": [],
         "commandCardsShowCards": [],
@@ -12111,6 +12117,8 @@ extension PhoneWords {
         "nowPanelRowTryAgain": [],
         "nowPanelRowUpdating": [],
         "nowPanelRowWaiting": [],
+        "nowPanelShowAll": [],
+        "nowPanelShowAllRest": [],
         "nowPanelSummaryFailed": ["count"],
         "nowPanelSummaryIdle": ["count"],
         "nowPanelSummaryWaiting": ["count"],

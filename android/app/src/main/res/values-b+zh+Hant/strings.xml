@@ -1562,6 +1562,8 @@
     <string name="commandCardsShareWords">連結, 網頁, 發布, url, 傳送</string>
     <string name="commandCardsShowActivity">顯示動態</string>
     <string name="commandCardsShowActivityWords">任務, 紀錄, 分頁, 時間軸, 歷史</string>
+    <string name="commandCardsShowAll">顯示所有卡片</string>
+    <string name="commandCardsShowAllWords">全部顯示, 放到一旁, 拿回, 還原, 所有專案, 列表</string>
     <string name="commandCardsShowBrowser">顯示瀏覽器</string>
     <string name="commandCardsShowBrowserWords">任務, 網頁, 分頁</string>
     <string name="commandCardsShowCards">顯示卡片</string>
@@ -3525,6 +3527,8 @@
     <string name="nowPanelRowTryAgain">再試一次</string>
     <string name="nowPanelRowUpdating">正在更新</string>
     <string name="nowPanelRowWaiting">等待中</string>
+    <string name="nowPanelShowAll">全部顯示</string>
+    <string name="nowPanelShowAllRest">拿回所有專案中放到一旁的卡片，並打開列表</string>
     <plurals name="nowPanelSummaryFailed">
         <item quantity="other">%1$s 項無法開始</item>
     </plurals>

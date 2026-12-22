@@ -411,6 +411,10 @@ const REFUSALS: Readonly<
     if (changesOff(s.thisMac) && isView(s.thisMac)) return changesOffWords(s.thisMac);
     return shownEntry(s) || cardsPutAside(s).length > 0 ? null : m.refuseNoCardIsShownOrPutAside();
   },
+  // It goes home and opens the list wherever it runs; bringing cards back
+  // is a change on the first mate's computer.
+  "cards.show-all": (s) =>
+    changesOff(s.thisMac) && isView(s.thisMac) ? changesOffWords(s.thisMac) : null,
   "cards.done": (s, facts) =>
     cardRefusal(s) ?? (facts.answerDoneReady ? null : m.refuseThisCardHasNoDoneOrGot()),
   "cards.decline": (s, facts) =>

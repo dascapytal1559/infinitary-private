@@ -1334,6 +1334,8 @@
 "commandCardsShareWords" = "رابط, ويب, نشر, url, إرسال";
 "commandCardsShowActivity" = "عرض النشاط";
 "commandCardsShowActivityWords" = "مهمة, سجل, علامة تبويب, خط زمني, تاريخ";
+"commandCardsShowAll" = "عرض كل البطاقات";
+"commandCardsShowAllWords" = "عرض الكل, جانبًا, إعادة, استعادة, كل المشاريع, قائمة";
 "commandCardsShowBrowser" = "عرض المتصفح";
 "commandCardsShowBrowserWords" = "مهمة, صفحة, علامة تبويب";
 "commandCardsShowCards" = "عرض البطاقات";
@@ -3153,6 +3155,8 @@
 "nowPanelRowTryAgain" = "إعادة المحاولة";
 "nowPanelRowUpdating" = "قيد التحديث";
 "nowPanelRowWaiting" = "تنتظر";
+"nowPanelShowAll" = "عرض الكل";
+"nowPanelShowAllRest" = "إعادة كل البطاقات الموضوعة جانبًا، في كل المشاريع، وفتح القائمة";
 "nowPanelTags" = "الوسوم";
 "nowPanelTagsChooseProject" = "اختر مشروعًا لترى وسومه";
 "nowPanelTagsNoProject" = "لا يوجد مشروع له وسوم بعد";

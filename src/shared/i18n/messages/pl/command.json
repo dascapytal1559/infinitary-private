@@ -74,6 +74,8 @@
   "commandCardsShareWords": "link, sieć, web, opublikuj, url, wyślij",
   "commandCardsShowActivity": "Pokaż Aktywność",
   "commandCardsShowActivityWords": "zadanie, dziennik, zakładka, oś czasu, historia",
+  "commandCardsShowAll": "Pokaż wszystkie karty",
+  "commandCardsShowAllWords": "pokaż wszystko, odłożone, przywróć, wróć, wszystkie projekty, lista",
   "commandCardsShowBrowser": "Pokaż Przeglądarkę",
   "commandCardsShowBrowserWords": "zadanie, strona, zakładka",
   "commandCardsShowCards": "Pokaż Karty",

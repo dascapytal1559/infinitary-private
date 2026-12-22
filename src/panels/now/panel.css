@@ -163,6 +163,33 @@
 [data-now-group-header][aria-expanded] {
   cursor: pointer;
 }
+/* Waiting on you's heading and its Show all share one row. */
+[data-now-group-head] {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+[data-now-group-head] > [data-now-group-header] {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+[data-now-show-all] {
+  flex-shrink: 0;
+  margin: 0;
+  padding: 2px 6px;
+  border: none;
+  border-radius: var(--radius-s);
+  background: transparent;
+  color: var(--fg-2);
+  font: inherit;
+  font-size: var(--text-xs);
+  white-space: nowrap;
+  cursor: pointer;
+}
+[data-now-show-all]:hover {
+  background: var(--bg-2);
+  color: var(--fg-1);
+}
 [data-now-group-header][aria-expanded]:hover {
   background: var(--bg-2);
 }

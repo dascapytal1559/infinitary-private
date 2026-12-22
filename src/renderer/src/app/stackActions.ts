@@ -300,6 +300,13 @@ export type StackSlice = {
   putEveryCardAside: () => void;
   /** Brings back every card put aside that the project focus lets through (INF-4002). */
   bringBackEveryCard: () => void;
+  /**
+   * Show all on the Tasks panel's Waiting on you heading, and Show every card:
+   * brings back every card put aside in every project, the project focus
+   * notwithstanding, and opens the list. Once, so putting cards aside works
+   * as before afterwards; cards that wait for work keep their own fold.
+   */
+  showEveryCard: () => void;
   /** The pager's arrows, going round past either end (INF-4541). */
   prevCard: () => void;
   nextCard: () => void;
@@ -529,15 +536,20 @@ export async function openCardJustRaised(get: ShellGet, cardId: string): Promise
  * The cards put aside that Put every card aside or bring them back would
  * bring back (INF-4002): on the stage but for being put aside, let through
  * by the project focus, and not being put aside by this window right now.
+ * With `everyProject`, the focus holds none back: the cards Show every card
+ * brings back.
  */
 export function cardsPutAside(
   s: Pick<ShellState, "cards"> &
     Partial<Pick<ShellState, "letThroughCardIds" | "letThroughFocus" | "goingAsideCardIds">>,
+  { everyProject = false }: { everyProject?: boolean } = {},
 ): Card[] {
-  const holds = holdOf({
-    letThroughCardIds: s.letThroughCardIds ?? [],
-    letThroughFocus: s.letThroughFocus ?? null,
-  });
+  const holds = everyProject
+    ? () => false
+    : holdOf({
+        letThroughCardIds: s.letThroughCardIds ?? [],
+        letThroughFocus: s.letThroughFocus ?? null,
+      });
   const going = s.goingAsideCardIds ?? [];
   return s.cards.filter(
     (card) => card.minimized && onStage(card) && !going.includes(card.id) && !holds(card),
@@ -584,6 +596,21 @@ function withGoingAside(
     ),
     going: still,
   };
+}
+
+/** Brings `back` back on the first mate's computer, which saves it for every computer and phone. */
+function bringBack(set: ShellSet, get: ShellGet, back: readonly Card[]): void {
+  if (back.length === 0) return;
+  void Promise.allSettled(
+    back.map((card) => window.infinitary.cards.minimize(card.id, false)),
+  ).then(async () => {
+    await readCardsAgain(get).catch(() => {});
+    // Unminimizing cards one by one can push count=1 first and flip listOpen
+    // to true; once every card is back in list view, rest on the list again.
+    if (get().cardView === "list" && stackOf(get()).length >= LIST_LEAST) {
+      set({ listOpen: false });
+    }
+  });
 }
 
 export function stackSlice(set: ShellSet, get: ShellGet): StackSlice {
@@ -1084,18 +1111,14 @@ export function stackSlice(set: ShellSet, get: ShellGet): StackSlice {
     bringBackEveryCard: () => {
       const s = get();
       if (changesOff(s.thisMac)) return;
-      const back = cardsPutAside(s);
-      if (back.length === 0) return;
-      void Promise.allSettled(
-        back.map((card) => window.infinitary.cards.minimize(card.id, false)),
-      ).then(async () => {
-        await readCardsAgain(get).catch(() => {});
-        // Unminimizing cards one by one can push count=1 first and flip listOpen
-        // to true; once every card is back in list view, rest on the list again.
-        if (get().cardView === "list" && stackOf(get()).length >= LIST_LEAST) {
-          set({ listOpen: false });
-        }
-      });
+      bringBack(set, get, cardsPutAside(s));
+    },
+    showEveryCard: () => {
+      const s = get();
+      if (s.view !== "home") s.setView("home");
+      get().setCardView("list");
+      if (changesOff(s.thisMac)) return;
+      bringBack(set, get, cardsPutAside(s, { everyProject: true }));
     },
     prevCard: () => set((s) => pageTo(s, -1)),
     nextCard: () => set((s) => pageTo(s, 1)),

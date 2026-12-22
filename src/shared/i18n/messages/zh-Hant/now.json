@@ -165,6 +165,8 @@
   "nowPanelRowTryAgain": "再試一次",
   "nowPanelRowUpdating": "正在更新",
   "nowPanelRowWaiting": "等待中",
+  "nowPanelShowAll": "全部顯示",
+  "nowPanelShowAllRest": "拿回所有專案中放到一旁的卡片，並打開列表",
   "nowPanelSummaryFailed": {
     "plural": "count",
     "other": "{count} 項無法開始"

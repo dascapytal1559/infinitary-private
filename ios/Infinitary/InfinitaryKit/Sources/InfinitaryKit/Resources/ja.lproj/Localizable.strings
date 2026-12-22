@@ -1334,6 +1334,8 @@
 "commandCardsShareWords" = "リンク, Web, 公開, URL, 送信";
 "commandCardsShowActivity" = "アクティビティを表示";
 "commandCardsShowActivityWords" = "タスク, 記録, タブ, タイムライン, 履歴";
+"commandCardsShowAll" = "すべてのカードを表示";
+"commandCardsShowAllWords" = "すべて表示, 脇に置いた, 戻す, 元に戻す, すべてのプロジェクト, リスト";
 "commandCardsShowBrowser" = "ブラウザを表示";
 "commandCardsShowBrowserWords" = "タスク, ページ, タブ";
 "commandCardsShowCards" = "カードを表示";
@@ -3153,6 +3155,8 @@
 "nowPanelRowTryAgain" = "もう一度試す";
 "nowPanelRowUpdating" = "更新中";
 "nowPanelRowWaiting" = "待機中";
+"nowPanelShowAll" = "すべて表示";
+"nowPanelShowAllRest" = "すべてのプロジェクトで脇に置いたカードをすべて戻し、リストを開く";
 "nowPanelTags" = "タグ";
 "nowPanelTagsChooseProject" = "プロジェクトを選ぶとタグが表示されます";
 "nowPanelTagsNoProject" = "タグのあるプロジェクトはまだありません";

@@ -165,6 +165,8 @@
   "nowPanelRowTryAgain": "다시 시도",
   "nowPanelRowUpdating": "업데이트 중",
   "nowPanelRowWaiting": "대기",
+  "nowPanelShowAll": "모두 보기",
+  "nowPanelShowAllRest": "모든 프로젝트에서 치워 둔 카드를 모두 다시 꺼내고 목록 열기",
   "nowPanelSummaryFailed": {
     "plural": "count",
     "other": "{count}개 시작 못 함"

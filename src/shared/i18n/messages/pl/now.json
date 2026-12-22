@@ -186,6 +186,8 @@
   "nowPanelRowTryAgain": "Spróbuj ponownie",
   "nowPanelRowUpdating": "aktualizowanie",
   "nowPanelRowWaiting": "czeka",
+  "nowPanelShowAll": "Pokaż wszystko",
+  "nowPanelShowAllRest": "Przywróć wszystkie odłożone karty ze wszystkich projektów i otwórz listę",
   "nowPanelSummaryFailed": {
     "plural": "count",
     "one": "{count} błąd uruchomienia",

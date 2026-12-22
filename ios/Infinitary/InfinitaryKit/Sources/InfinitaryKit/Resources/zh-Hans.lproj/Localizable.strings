@@ -1334,6 +1334,8 @@
 "commandCardsShareWords" = "链接, 网页, 发布, url, 发送";
 "commandCardsShowActivity" = "显示动态";
 "commandCardsShowActivityWords" = "任务, 记录, 标签页, 时间线, 历史";
+"commandCardsShowAll" = "显示所有卡片";
+"commandCardsShowAllWords" = "全部显示, 放到一边, 拿回, 恢复, 所有项目, 列表";
 "commandCardsShowBrowser" = "显示浏览器";
 "commandCardsShowBrowserWords" = "任务, 网页, 标签页";
 "commandCardsShowCards" = "显示卡片";
@@ -3153,6 +3155,8 @@
 "nowPanelRowTryAgain" = "重试";
 "nowPanelRowUpdating" = "正在更新";
 "nowPanelRowWaiting" = "等待中";
+"nowPanelShowAll" = "全部显示";
+"nowPanelShowAllRest" = "拿回所有项目中放到一边的卡片，并打开列表";
 "nowPanelTags" = "标签";
 "nowPanelTagsChooseProject" = "选择一个项目以查看它的标签";
 "nowPanelTagsNoProject" = "还没有项目有标签";

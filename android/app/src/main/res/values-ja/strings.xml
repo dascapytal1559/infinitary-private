@@ -1562,6 +1562,8 @@
     <string name="commandCardsShareWords">リンク, Web, 公開, URL, 送信</string>
     <string name="commandCardsShowActivity">アクティビティを表示</string>
     <string name="commandCardsShowActivityWords">タスク, 記録, タブ, タイムライン, 履歴</string>
+    <string name="commandCardsShowAll">すべてのカードを表示</string>
+    <string name="commandCardsShowAllWords">すべて表示, 脇に置いた, 戻す, 元に戻す, すべてのプロジェクト, リスト</string>
     <string name="commandCardsShowBrowser">ブラウザを表示</string>
     <string name="commandCardsShowBrowserWords">タスク, ページ, タブ</string>
     <string name="commandCardsShowCards">カードを表示</string>
@@ -3525,6 +3527,8 @@
     <string name="nowPanelRowTryAgain">もう一度試す</string>
     <string name="nowPanelRowUpdating">更新中</string>
     <string name="nowPanelRowWaiting">待機中</string>
+    <string name="nowPanelShowAll">すべて表示</string>
+    <string name="nowPanelShowAllRest">すべてのプロジェクトで脇に置いたカードをすべて戻し、リストを開く</string>
     <plurals name="nowPanelSummaryFailed">
         <item quantity="other">%1$s件が開始できず</item>
     </plurals>

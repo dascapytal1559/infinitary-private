@@ -1334,6 +1334,8 @@
 "commandCardsShareWords" = "liên kết, web, xuất bản, url, gửi";
 "commandCardsShowActivity" = "Hiện Hoạt động";
 "commandCardsShowActivityWords" = "tác vụ, hồ sơ, tab, thẻ mục, dòng thời gian, lịch sử";
+"commandCardsShowAll" = "Hiện mọi thẻ";
+"commandCardsShowAllWords" = "hiện tất cả, sang một bên, đưa trở lại, khôi phục, mọi dự án, danh sách";
 "commandCardsShowBrowser" = "Hiện Trình duyệt";
 "commandCardsShowBrowserWords" = "tác vụ, trang, tab, thẻ mục";
 "commandCardsShowCards" = "Hiện Thẻ";
@@ -3153,6 +3155,8 @@
 "nowPanelRowTryAgain" = "Thử lại";
 "nowPanelRowUpdating" = "đang cập nhật";
 "nowPanelRowWaiting" = "đang chờ";
+"nowPanelShowAll" = "Hiện tất cả";
+"nowPanelShowAllRest" = "Đưa mọi thẻ đã đặt sang một bên, ở mọi dự án, trở lại và mở danh sách";
 "nowPanelTags" = "Nhãn";
 "nowPanelTagsChooseProject" = "Chọn một dự án để xem nhãn";
 "nowPanelTagsNoProject" = "Chưa có dự án nào có nhãn";

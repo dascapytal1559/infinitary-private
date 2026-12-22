@@ -1562,6 +1562,8 @@
     <string name="commandCardsShareWords">링크, 웹, 게시, url, 보내기</string>
     <string name="commandCardsShowActivity">활동 보기</string>
     <string name="commandCardsShowActivityWords">작업, 기록, 탭, 타임라인, 내역</string>
+    <string name="commandCardsShowAll">모든 카드 보기</string>
+    <string name="commandCardsShowAllWords">모두 보기, 치워 둔, 다시 꺼내기, 복원, 모든 프로젝트, 목록</string>
     <string name="commandCardsShowBrowser">브라우저 보기</string>
     <string name="commandCardsShowBrowserWords">작업, 페이지, 탭</string>
     <string name="commandCardsShowCards">카드 보기</string>
@@ -3525,6 +3527,8 @@
     <string name="nowPanelRowTryAgain">다시 시도</string>
     <string name="nowPanelRowUpdating">업데이트 중</string>
     <string name="nowPanelRowWaiting">대기</string>
+    <string name="nowPanelShowAll">모두 보기</string>
+    <string name="nowPanelShowAllRest">모든 프로젝트에서 치워 둔 카드를 모두 다시 꺼내고 목록 열기</string>
     <plurals name="nowPanelSummaryFailed">
         <item quantity="other">%1$s개 시작 못 함</item>
     </plurals>

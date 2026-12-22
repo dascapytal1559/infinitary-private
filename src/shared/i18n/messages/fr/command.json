@@ -74,6 +74,8 @@
   "commandCardsShareWords": "lien, web, publier, url, envoyer",
   "commandCardsShowActivity": "Afficher Activité",
   "commandCardsShowActivityWords": "tâche, fiche, onglet, chronologie, historique",
+  "commandCardsShowAll": "Afficher toutes les cartes",
+  "commandCardsShowAllWords": "tout afficher, de côté, ramener, restaurer, tous les projets, liste",
   "commandCardsShowBrowser": "Afficher Navigateur",
   "commandCardsShowBrowserWords": "tâche, page, onglet",
   "commandCardsShowCards": "Afficher Cartes",

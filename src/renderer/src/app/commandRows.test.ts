@@ -174,6 +174,8 @@ describe("command search's list", () => {
         keys: "⌥⇧⌘M",
         refusal: null,
       },
+      // INF-556's plan: the Tasks panel's Show all, chosen by name.
+      { id: "cards.show-all", label: "Show every card", keys: undefined, refusal: null },
       {
         id: "cards.done",
         label: "Press the note's Done or Got it",
@@ -260,6 +262,7 @@ describe("command search's list", () => {
       ["cards.view", "⇧⌘U"],
       ["cards.minimize", "⇧⌘M"],
       ["cards.minimize-all", "⌥⇧⌘M"],
+      ["cards.show-all", undefined],
       ["cards.done", undefined],
       ["cards.decline", undefined],
       ["cards.maximize", undefined],

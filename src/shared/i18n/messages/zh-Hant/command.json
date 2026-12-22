@@ -74,6 +74,8 @@
   "commandCardsShareWords": "連結, 網頁, 發布, url, 傳送",
   "commandCardsShowActivity": "顯示動態",
   "commandCardsShowActivityWords": "任務, 紀錄, 分頁, 時間軸, 歷史",
+  "commandCardsShowAll": "顯示所有卡片",
+  "commandCardsShowAllWords": "全部顯示, 放到一旁, 拿回, 還原, 所有專案, 列表",
   "commandCardsShowBrowser": "顯示瀏覽器",
   "commandCardsShowBrowserWords": "任務, 網頁, 分頁",
   "commandCardsShowCards": "顯示卡片",
