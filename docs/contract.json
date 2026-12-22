@@ -28264,10 +28264,6 @@
                           "pinned": {
                             "type": "boolean"
                           },
-                          "artifactAccount": {
-                            "type": "boolean",
-                            "const": true
-                          },
                           "keepGoingOnCredits": {
                             "type": "boolean"
                           },
@@ -57361,10 +57357,6 @@
             "pinned": {
               "type": "boolean"
             },
-            "artifactAccount": {
-              "type": "boolean",
-              "const": true
-            },
             "keepGoingOnCredits": {
               "type": "boolean"
             },
@@ -57596,10 +57588,6 @@
               },
               "pinned": {
                 "type": "boolean"
-              },
-              "artifactAccount": {
-                "type": "boolean",
-                "const": true
               },
               "keepGoingOnCredits": {
                 "type": "boolean"
@@ -57837,10 +57825,6 @@
               },
               "pinned": {
                 "type": "boolean"
-              },
-              "artifactAccount": {
-                "type": "boolean",
-                "const": true
               },
               "keepGoingOnCredits": {
                 "type": "boolean"
@@ -58243,35 +58227,6 @@
         "items": false,
         "minItems": 2,
         "maxItems": 2
-      },
-      "response": {
-        "type": "object",
-        "properties": {
-          "ok": {
-            "type": "boolean",
-            "const": true
-          }
-        },
-        "required": [
-          "ok"
-        ]
-      }
-    },
-    "inf:accounts:artifact": {
-      "effect": "change",
-      "reach": "views",
-      "request": {
-        "type": "array",
-        "prefixItems": [
-          {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 256
-          }
-        ],
-        "items": false,
-        "minItems": 1,
-        "maxItems": 1
       },
       "response": {
         "type": "object",
@@ -174363,10 +174318,6 @@
                     "pinned": {
                       "type": "boolean"
                     },
-                    "artifactAccount": {
-                      "type": "boolean",
-                      "const": true
-                    },
                     "keepGoingOnCredits": {
                       "type": "boolean"
                     },
@@ -196402,10 +196353,6 @@
                           "pinned": {
                             "type": "boolean"
                           },
-                          "artifactAccount": {
-                            "type": "boolean",
-                            "const": true
-                          },
                           "keepGoingOnCredits": {
                             "type": "boolean"
                           },
@@ -199186,10 +199133,6 @@
                           },
                           "pinned": {
                             "type": "boolean"
-                          },
-                          "artifactAccount": {
-                            "type": "boolean",
-                            "const": true
                           },
                           "keepGoingOnCredits": {
                             "type": "boolean"
@@ -205235,10 +205178,6 @@
                   },
                   "pinned": {
                     "type": "boolean"
-                  },
-                  "artifactAccount": {
-                    "type": "boolean",
-                    "const": true
                   },
                   "keepGoingOnCredits": {
                     "type": "boolean"

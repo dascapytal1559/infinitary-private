@@ -2,7 +2,6 @@ import { readdirSync, readFileSync } from "node:fs";
 import { mkdir, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import type { HookCallback } from "@anthropic-ai/claude-agent-sdk";
-import type { ArtifactVerdict } from "../session/session";
 
 /**
  * Which of the Claude client's own tools and skills a crewmate's coding
@@ -341,33 +340,5 @@ export function claudeWebSearchResults(onResult: (output: unknown) => void): Hoo
     if (input.hook_event_name === "PostToolUse" && input.tool_name === CLAUDE_WEB_SEARCH_TOOL)
       onResult(input.tool_response);
     return {};
-  };
-}
-
-/** The client's own tool that publishes a Claude artifact. */
-// i18n-exempt: the client's own tool name
-export const CLAUDE_ARTIFACT_TOOL = "Artifact";
-
-/**
- * The gate the client asks before each Artifact call of a crewmate's session
- * (docs/claude-client.md, "Claude artifacts publish from one account"): the
- * call runs only on the account saved to publish them, and any other answer
- * is the model's refusal, which publishes nothing.
- */
-export function claudeArtifactGate(
-  decide: () => ArtifactVerdict | Promise<ArtifactVerdict>,
-): HookCallback {
-  return async (input) => {
-    if (input.hook_event_name !== "PreToolUse" || input.tool_name !== CLAUDE_ARTIFACT_TOOL)
-      return {};
-    const verdict = await decide();
-    if (verdict.allow) return {};
-    return {
-      hookSpecificOutput: {
-        hookEventName: "PreToolUse",
-        permissionDecision: "deny",
-        permissionDecisionReason: verdict.text,
-      },
-    };
   };
 }

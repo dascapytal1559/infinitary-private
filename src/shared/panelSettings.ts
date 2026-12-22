@@ -163,7 +163,6 @@ export const PANEL_SETTINGS: Record<ActionName, PanelSetting> = {
   "account-prefer": { unreadable: "names" },
   "account-use-on": { unreadable: "names" },
   "account-keep-going": { unreadable: "names" },
-  "account-artifact": { unreadable: "names" },
   "account-budget": { unreadable: "names" },
   "account-disconnect": { unreadable: "names" },
   "account-use-reset": { unreadable: "names" },

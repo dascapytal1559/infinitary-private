@@ -32,11 +32,7 @@ const OPUS = { provider: CLAUDE_PROVIDER_ID, id: "claude-opus-5-5" };
 // A move never routes or records a decision, so one store serves every world.
 const decisions = new DecisionStore(openInMemoryDatabase());
 
-function world(
-  accounts: Account[],
-  tasks: Task[],
-  keptOnAccount?: (taskId: string, accountId: string) => boolean,
-) {
+function world(accounts: Account[], tasks: Task[]) {
   const moves: Move[] = [];
   const cards = new Map<string, { id: string; body?: string }>();
   const byId = (id: string) => accounts.find((account) => account.id === id);
@@ -118,7 +114,6 @@ function world(
     tasks: { listActive: records },
     boundAccount: (record) => record.accountId ?? undefined,
     waitsToRun: () => false,
-    ...(keptOnAccount ? { keptOnAccount } : {}),
     servedModel: () => OPUS,
     // The move as `TaskMoves.switchAccount` makes it: a task mid-turn is refused.
     switchAccount: async (taskId, to): Promise<{ ok: boolean; said: Said }> => {
@@ -173,25 +168,6 @@ describe("crew work on a Claude account that ran out", () => {
       ["t1", "c"],
       ["t2", "c"],
     ]);
-    expect(cards.size).toBe(0);
-  });
-
-  // The captain's carve-out on SCR-386's card: a task that asked to publish a
-  // Claude artifact waits for the artifact account's reset and is never
-  // handed to another account.
-  it("leaves a task that asked to publish a Claude artifact waiting on its spent account", async () => {
-    const accounts: Account[] = [
-      { id: "a", label: "Personal A", percent: 0, spent: true },
-      { id: "c", label: "Personal C", percent: 60 },
-    ];
-    const tasks: Task[] = [
-      { id: "t1", title: "Publish the report", accountId: "a", busy: false },
-      { id: "t2", title: "Fix the login timeout", accountId: "a", busy: false },
-    ];
-    const { host, moves, cards } = world(accounts, tasks, (taskId) => taskId === "t1");
-    host.sync();
-    await settle();
-    expect(moves.map((move) => [move.taskId, move.to])).toEqual([["t2", "c"]]);
     expect(cards.size).toBe(0);
   });
 

@@ -178,8 +178,8 @@ b4ed44fff7	a-merge-click-during-a-reports-read-sends-no-re-review	fix(reviews): 
 af1ee8de49	a-task-close-that-leaves-another-apps-programs-running	chore(tasks): regenerate shapes and note the spared-programs contract change
 e886ba5106	a-task-close-that-leaves-another-apps-programs-running	fix(tasks): leave running holders of other macOS app bundles
 4e7e33f448	a-priority-card	feat(cards): pin the first mate's priority card first, with sound and an at-once phone push
-cf58058d06	claude-artifacts-from-one-account	feat(claude): publish Claude artifacts from one saved account only
-4e5b614c70	claude-artifacts-from-one-account	chore(claude): order imports and fix the test stand-in's binding
+cf58058d06	withdrawn	feat(claude): publish Claude artifacts from one saved account only
+4e5b614c70	withdrawn	chore(claude): order imports and fix the test stand-in's binding
 9d9156dbd7	expiring-allowance-goes-first	feat(routing): raise the expiry curve early and drop the low-account lines
 34429e5cb6	expiring-allowance-goes-first	docs(routing): translate the review-allowance sentence and drop the retired floor limit
 bafc3621e9	readable-standing-directions	feat(knowledge): draw headings in a rule's body
@@ -205,7 +205,7 @@ ae2ac7b9b7	a-priority-card	fix(cards): read a raised card sent again unchanged a
 7df5e25b85	the-resource-feeds-round-count-test-in-its-own-worker	test(placed): run the resource feed's round-count test in its own worker
 5d1db83f86	the-resource-feeds-round-count-test-in-its-own-worker	docs(fork): list the round-count test's own worker as a departure from upstream
 5778be2b7b	card-pushes-straight-from-the-computer-to-the-forks-phone	fix(settings): keep a refused Apple push key in its dialog
-ea4e207fac	claude-artifacts-from-one-account	feat(claude): save another artifact account on the captain's word and keep spent-task holds
+ea4e207fac	withdrawn	feat(claude): save another artifact account on the captain's word and keep spent-task holds
 a05b699216	run-with-password-on-an-administrator-step	test(android): check that the Run with password field empties on Android
 a5b2179108	run-with-password-on-an-administrator-step	test(android): record the step password journey's measured time
 5e4bac58df	run-with-password-on-an-administrator-step	docs(fork): name the Android journey that checks Run with password

@@ -294,13 +294,6 @@ export type SessionSpec = {
    */
   providerSearch?: false | (() => boolean | Promise<boolean>);
   /**
-   * Asked before each of Claude's Artifact calls on this Mac: the call runs
-   * only when it answers `allow`, and the text of any other answer is what
-   * the model reads (docs/claude-client.md, "Claude artifacts publish from
-   * one account"). Absent asks nothing.
-   */
-  artifactGate?: () => ArtifactVerdict | Promise<ArtifactVerdict>;
-  /**
    * A one-shot Claude session that searches for the app (docs/web-search.md,
    * "Claude for other crewmates"): its only tool is the client's WebSearch,
    * and each search's output is handed to `onResult`.
