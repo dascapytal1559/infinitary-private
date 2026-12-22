@@ -295287,8 +295287,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   });
   // After the body's own handlers, on a question's control: Enter takes the
   // option it rests on and goes to the next question, Shift+Enter goes back
-  // and takes nothing, 1 to 9 take that option, and the arrows move between
-  // checkboxes without ticking them. A multi-line field keeps Enter for a
+  // and takes nothing, 1 to 9 take that option, a picked radio option's own
+  // number or Space clears it, and the arrows move between checkboxes
+  // without ticking them. A multi-line field keeps Enter for a
   // new line; Up from a Something else field's first line goes to its row.
   document.addEventListener("keydown", function (event) {
     if (event.defaultPrevented || event.isComposing || event.metaKey || event.ctrlKey || event.altKey || form.locked) return;
@@ -295314,6 +295315,12 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       return;
     }
     if (event.shiftKey || (kind !== "radio" && kind !== "checkbox")) return;
+    // The browser's Space takes no picked radio, so it is the bridge's to clear.
+    if (event.key === " " && kind === "radio" && target.checked) {
+      event.preventDefault();
+      if (!event.repeat) pressOption(target);
+      return;
+    }
     var options = [];
     var all = document.getElementsByName(target.name);
     for (var i = 0; i < all.length; i++) if (kindOf(all[i]) === kind && reachable(all[i])) options.push(all[i]);
@@ -295323,7 +295330,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       event.preventDefault();
       if (event.repeat) return;
       option.focus();
-      if (kind === "checkbox" || !option.checked) option.click();
+      pressOption(option);
       return;
     }
     var moves = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 };
@@ -295498,15 +295505,15 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       if (focused !== mark.hasAttribute("data-inf-tradeoff-focused")) mark.toggleAttribute("data-inf-tradeoff-focused", focused);
     });
   }
-  // A press on an option's mark picks the option, as a press on its row
-  // would; the option's own control stays the keyboard's way to it.
+  // A press on an option's mark picks the option, or clears it once picked,
+  // as a press on its row would; the option's own control stays the
+  // keyboard's way to it.
   function pickTradeoff(event) {
     var mark = event.target && event.target.closest ? event.target.closest("[data-inf-tradeoff-pick]") : null;
     if (!mark || form.locked) return;
     var control = tradeoffChoice(mark);
     if (!control || control.disabled) return;
-    if (control.type === "radio" && control.checked) return;
-    control.click();
+    pressOption(control);
   }
   // The words of the option a skip sends, as a pick of it would read.
   function defaultLabel(group, value) {
@@ -295923,8 +295930,15 @@ ${FRAME_QUESTION_SCRIPT}
       delete form.unshown[answer.name];
       // A skip is the card's own proposal: a live form leaves the question
       // untouched, so it still shows and sends its Default; a past card
-      // draws the Default the skip sent.
-      if (answer.skipped && !form.locked) return;
+      // draws the Default the skip sent. Another window's skip over a pick
+      // here is that window clearing it with a second press, so it clears here.
+      if (answer.skipped && !form.locked) {
+        if (live && !untouched(group)) {
+          unpick(group);
+          touched.push.apply(touched, group.controls);
+        }
+        return;
+      }
       // Boxes the author wrote ticked and the captain left so are the card's
       // proposal too: a revised body shows its own, so an option it adds
       // arrives as it proposes rather than unticked by a list that never held it.
@@ -296049,6 +296063,64 @@ ${FRAME_TAG_SCRIPT}
     var field = row && form.fields.get(row);
     if (field && !field.hidden) field.focus();
   }
+  // A second press on a picked radio option clears its question (INF-597's
+  // clear-pick): a click or tap on it or its label, Space on it, its number
+  // key, the cursor's Space or number, or its tradeoff mark; Enter never
+  // clears. The question goes back to untouched, keeping no Something else
+  // words, so a question the captain may skip shows and sends its Default.
+  // A radio reads checked during its click whether or not the click picked
+  // it, so a pointer's own press is read when it goes down (\`armed\`), and
+  // a press the bridge makes for a key or a mark names its option
+  // (\`again\`). A body script's own click() is neither and never clears.
+  var armed = null;
+  var again = null;
+  function armSecondPress(event) {
+    armed = null;
+    if (!event.isTrusted || form.locked) return;
+    var target = event.target;
+    var label = target && target.closest ? target.closest("label") : null;
+    if (label && label.control) target = label.control;
+    if (target && target.tagName === "INPUT" && target.name && kindOf(target) === "radio" && target.checked) armed = target;
+  }
+  function pressOption(control) {
+    if (kindOf(control) !== "radio" || !control.checked) { control.click(); return; }
+    again = control;
+    try {
+      control.click();
+    } finally {
+      again = null;
+    }
+  }
+  function clearOnSecondPress(event) {
+    var control = event.target;
+    if (!control || control.tagName !== "INPUT" || kindOf(control) !== "radio") return;
+    var pressed = control === again || (event.isTrusted && control === armed);
+    armed = null;
+    if (!pressed || event.defaultPrevented || form.locked || control.disabled || !control.checked) return;
+    var group = questions().find(function (group) { return group.name === control.name; });
+    if (!group || group.staged) return;
+    unpick(group);
+    form.filling = true;
+    try {
+      control.dispatchEvent(new Event("input", { bubbles: true }));
+      control.dispatchEvent(new Event("change", { bubbles: true }));
+    } finally {
+      form.filling = false;
+    }
+  }
+  function unpick(group) {
+    group.controls.forEach(function (control) {
+      var kind = kindOf(control);
+      if (kind === "radio" || kind === "checkbox") control.checked = false;
+      else if (kind === "select") control.selectedIndex = Array.prototype.findIndex.call(control.options, function (option) { return option.value === ""; });
+    });
+    writeInRows(group).forEach(function (row) {
+      var field = form.fields.get(row);
+      if (field) field.value = "";
+    });
+    delete form.touched[group.name];
+    delete form.unshown[group.name];
+  }
   // A locked card answers nothing more, but its demo still plays, its
   // starters still start the captain's message and its Copy still copies: a
   // Play button is a viewer, a starter and a copy send nothing, so none is an
@@ -296125,6 +296197,8 @@ ${FRAME_TAG_SCRIPT}
       document.addEventListener("change", watch, true);
       document.addEventListener("change", focusWriteIn);
       document.addEventListener("click", pickTradeoff);
+      document.addEventListener("pointerdown", armSecondPress, true);
+      document.addEventListener("click", clearOnSecondPress);
       // A charted option's control is out of view; its mark shows the focus.
       document.addEventListener("focusin", tagTradeoffs);
       document.addEventListener("focusout", function () { setTimeout(tagTradeoffs, 0); });
@@ -297785,7 +297859,7 @@ ${FRAME_TAG_SCRIPT}
           var chosen = opts[Number(key) - 1];
           if (chosen) {
             if (!repeat) {
-              if (kind === "checkbox" || !chosen.checked) chosen.click();
+              pressOption(chosen);
             }
             var dest = cursorControlStart(words, chosen);
             if (isWriteIn(chosen) && chosen.checked) {
@@ -297801,7 +297875,7 @@ ${FRAME_TAG_SCRIPT}
     var opt = cursorOptionAt(words, c);
     if (key === " " && opt && !form.locked) {
       if (!repeat) {
-        if (opt.kind === "checkbox" || !opt.control.checked) opt.control.click();
+        pressOption(opt.control);
         if (isWriteIn(opt.control) && opt.control.checked) {
           var swf = form.fields.get(opt.control);
           if (swf) { cursorEnterTyping(words, swf, c); return; }
@@ -298794,7 +298868,7 @@ ${FRAME_KEYBOARD_SCRIPT}
   window.addEventListener("keydown", framePressed, true);
   post({ type: "ready", reuseReads: true });
 })();`;
-  const FRAME_BRIDGE_SHA256 = "sha256-tj/62Pp8GYDoaZ0flH980dkoBSGqi992iIMyIp7nL50=";
+  const FRAME_BRIDGE_SHA256 = "sha256-80PMYSlidxG0kALNSVK0IPwEtCz6HsjuajcFPcX+ib4=";
   const VOTE_QUESTIONS_MAX = 200;
   const VOTE_OPTIONS_MAX = 64;
   const VOTE_WORD_MAX = 200;

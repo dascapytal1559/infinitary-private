@@ -439,8 +439,15 @@ ${FRAME_QUESTION_SCRIPT}
       delete form.unshown[answer.name];
       // A skip is the card's own proposal: a live form leaves the question
       // untouched, so it still shows and sends its Default; a past card
-      // draws the Default the skip sent.
-      if (answer.skipped && !form.locked) return;
+      // draws the Default the skip sent. Another window's skip over a pick
+      // here is that window clearing it with a second press, so it clears here.
+      if (answer.skipped && !form.locked) {
+        if (live && !untouched(group)) {
+          unpick(group);
+          touched.push.apply(touched, group.controls);
+        }
+        return;
+      }
       // Boxes the author wrote ticked and the captain left so are the card's
       // proposal too: a revised body shows its own, so an option it adds
       // arrives as it proposes rather than unticked by a list that never held it.
@@ -565,6 +572,64 @@ ${FRAME_TAG_SCRIPT}
     var field = row && form.fields.get(row);
     if (field && !field.hidden) field.focus();
   }
+  // A second press on a picked radio option clears its question (INF-597's
+  // clear-pick): a click or tap on it or its label, Space on it, its number
+  // key, the cursor's Space or number, or its tradeoff mark; Enter never
+  // clears. The question goes back to untouched, keeping no Something else
+  // words, so a question the captain may skip shows and sends its Default.
+  // A radio reads checked during its click whether or not the click picked
+  // it, so a pointer's own press is read when it goes down (\`armed\`), and
+  // a press the bridge makes for a key or a mark names its option
+  // (\`again\`). A body script's own click() is neither and never clears.
+  var armed = null;
+  var again = null;
+  function armSecondPress(event) {
+    armed = null;
+    if (!event.isTrusted || form.locked) return;
+    var target = event.target;
+    var label = target && target.closest ? target.closest("label") : null;
+    if (label && label.control) target = label.control;
+    if (target && target.tagName === "INPUT" && target.name && kindOf(target) === "radio" && target.checked) armed = target;
+  }
+  function pressOption(control) {
+    if (kindOf(control) !== "radio" || !control.checked) { control.click(); return; }
+    again = control;
+    try {
+      control.click();
+    } finally {
+      again = null;
+    }
+  }
+  function clearOnSecondPress(event) {
+    var control = event.target;
+    if (!control || control.tagName !== "INPUT" || kindOf(control) !== "radio") return;
+    var pressed = control === again || (event.isTrusted && control === armed);
+    armed = null;
+    if (!pressed || event.defaultPrevented || form.locked || control.disabled || !control.checked) return;
+    var group = questions().find(function (group) { return group.name === control.name; });
+    if (!group || group.staged) return;
+    unpick(group);
+    form.filling = true;
+    try {
+      control.dispatchEvent(new Event("input", { bubbles: true }));
+      control.dispatchEvent(new Event("change", { bubbles: true }));
+    } finally {
+      form.filling = false;
+    }
+  }
+  function unpick(group) {
+    group.controls.forEach(function (control) {
+      var kind = kindOf(control);
+      if (kind === "radio" || kind === "checkbox") control.checked = false;
+      else if (kind === "select") control.selectedIndex = Array.prototype.findIndex.call(control.options, function (option) { return option.value === ""; });
+    });
+    writeInRows(group).forEach(function (row) {
+      var field = form.fields.get(row);
+      if (field) field.value = "";
+    });
+    delete form.touched[group.name];
+    delete form.unshown[group.name];
+  }
   // A locked card answers nothing more, but its demo still plays, its
   // starters still start the captain's message and its Copy still copies: a
   // Play button is a viewer, a starter and a copy send nothing, so none is an
@@ -641,6 +706,8 @@ ${FRAME_TAG_SCRIPT}
       document.addEventListener("change", watch, true);
       document.addEventListener("change", focusWriteIn);
       document.addEventListener("click", pickTradeoff);
+      document.addEventListener("pointerdown", armSecondPress, true);
+      document.addEventListener("click", clearOnSecondPress);
       // A charted option's control is out of view; its mark shows the focus.
       document.addEventListener("focusin", tagTradeoffs);
       document.addEventListener("focusout", function () { setTimeout(tagTradeoffs, 0); });
