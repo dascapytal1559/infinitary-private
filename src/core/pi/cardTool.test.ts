@@ -1022,7 +1022,7 @@ it("carries a Settings row on a crewmate's and the first mate's open effect, and
     await expect(
       tool.execute("t3", card({ kind: "open", target: "settings", section: "inbox" })),
     ).rejects.toThrow(
-      'section "inbox" names no Settings section: give one of general, appearance, panels, keyboard, projects, subscriptions, runbooks, usage, automation, knowledge, integrations, secrets, devices, jobs-and-programs, fork, observe.',
+      'section "inbox" names no Settings section: give one of general, appearance, panels, keyboard, projects, subscriptions, runbooks, usage, automation, knowledge, integrations, secrets, devices, observe.',
     );
     await expect(
       tool.execute(
