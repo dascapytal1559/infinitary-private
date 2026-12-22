@@ -53,20 +53,35 @@ export function machineMembers(
  */
 export type MachineProgram = { machine: number; taskId: string };
 
+/** Each program's physical footprint from one reading, with the birth it was read at. */
+export type Footprints = ReadonlyMap<number, { started: string; bytes: number }>;
+
 /**
  * The memory reading's owners and each tied machine's size: a machine one
  * task ties counts as that task's, with its tree; a shared one stays in
  * everything else, and both are listed by kind and size so a memory warning
  * can name what each task holds and what several share.
+ *
+ * A booted iOS or iPadOS simulator's hundreds of programs each map the same
+ * shared libraries, so their summed resident memory counts those pages once a
+ * program, several times what the simulator holds. Given a footprint reading,
+ * each program in a simulator's tree counts its physical footprint instead,
+ * in its machine's size, in `memory` for the task shares and in `programs`
+ * for the heavy-run line, so all three agree; one that reading did not list
+ * at its birth, born since, counts nothing until the next.
  */
 export function machineHoldings(
   rows: readonly ProcessReading[],
   owners: ReadonlyMap<number, string>,
   holdings: readonly MachineHolding[],
+  footprints?: Footprints,
 ): {
   owners: Map<number, string>;
   machines: MachineShare[];
-  programs: Map<number, MachineProgram>;
+  /** Each program counted as a task's only through a machine, with the memory it holds. */
+  programs: Map<number, MachineProgram & { bytes: number }>;
+  /** Each program whose memory is not its resident memory: a simulator's, by footprint. */
+  memory: Map<number, number>;
 } {
   const members = machineMembers(
     rows,
@@ -75,25 +90,32 @@ export function machineHoldings(
   );
   const byMachine = new Map(holdings.map((holding) => [holding.pid, holding]));
   const widened = new Map(owners);
-  const programs = new Map<number, MachineProgram>();
+  const programs = new Map<number, MachineProgram & { bytes: number }>();
+  const memory = new Map<number, number>();
   const sizes = new Map<number, { processCount: number; residentBytes: number }>();
   for (const row of rows) {
     const machine = members.get(row.pid);
     const holding = machine === undefined ? undefined : byMachine.get(machine);
     if (!holding || machine === undefined) continue;
+    let bytes = row.residentBytes;
+    if (footprints && holding.kind === "ios-simulator") {
+      const footprint = footprints.get(row.pid);
+      bytes = footprint?.started === row.started ? footprint.bytes : 0;
+      memory.set(row.pid, bytes);
+    }
     const [taskId, ...others] = holding.taskIds;
     if (taskId && others.length === 0 && !owners.has(row.pid)) {
       widened.set(row.pid, taskId);
-      programs.set(row.pid, { machine, taskId });
+      programs.set(row.pid, { machine, taskId, bytes });
     }
     const size = sizes.get(machine) ?? { processCount: 0, residentBytes: 0 };
     size.processCount++;
-    size.residentBytes += row.residentBytes;
+    size.residentBytes += bytes;
     sizes.set(machine, size);
   }
   const machines = holdings.flatMap(({ pid, kind, name, taskIds }) => {
     const size = sizes.get(pid);
     return size ? [{ kind, ...(name ? { name } : {}), taskIds, ...size }] : [];
   });
-  return { owners: widened, machines, programs };
+  return { owners: widened, machines, programs, memory };
 }

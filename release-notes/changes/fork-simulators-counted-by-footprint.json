@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "fork-simulators-counted-by-footprint",
+      "kind": "fix",
+      "title": "Simulators counted at their real memory in memory warnings",
+      "body": "A memory warning and a task's Use row now count a booted iPhone or iPad simulator at the memory it really holds, not several times that.",
+      "area": "fork",
+      "noPicture": "A fork build's note shows no pictures.",
+      "noDocsSite": "This fork publishes no help site.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

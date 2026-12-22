@@ -22,7 +22,7 @@ import { DiskWatch, type DiskWatchOptions } from "./diskWatch";
 import { type LineDisk, lineDiskOf } from "./lineDisk";
 import { readFootprints, readMachinePrograms } from "./machinePrograms";
 import { tiedMachines } from "./machineTies";
-import { type MachineProgram, machineHoldings } from "./machineTrees";
+import { type Footprints, type MachineProgram, machineHoldings } from "./machineTrees";
 import {
   ProcessAttribution,
   type ProcessPass,
@@ -38,7 +38,7 @@ export type CpuWindow = { epoch: string; start: number; end: number };
  * Each program counted as a task's only through a machine that task alone ties
  * (`MachineProgram`), with the memory it holds: an iOS or iPadOS simulator's
  * programs by their physical footprint, other machines' by resident memory. A
- * simulator program the last footprint reading did not list is left out.
+ * simulator program the last footprint reading did not list counts nothing.
  */
 export type MachineMemory = ReadonlyMap<number, MachineProgram & { bytes: number }>;
 
@@ -97,9 +97,7 @@ export class ResourceSampler {
   private lastProcesses: ProcessReading[] | null = null;
   private lastMachines: MachineMemory | undefined;
   /** The last footprint reading, by program number and birth, so a reused number takes none. */
-  private footprintsRead:
-    | { at: number; bytes: Map<number, { started: string; bytes: number }> }
-    | undefined;
+  private footprintsRead: { at: number; bytes: Footprints } | undefined;
   private processWindow: ProcessWindow | undefined;
   private cpuWindow: CpuWindow | undefined;
   private baseline:
@@ -230,15 +228,20 @@ export class ResourceSampler {
   /**
    * The memory reading's owners: each program a task's tree or folder holds,
    * and each machine program outside them that one open task ties
-   * (`machineTies`). The disk reading keeps its own owners, so no disk pause
-   * ever stops a machine by this tie.
+   * (`machineTies`), with the memory each tied machine's program holds
+   * (`machineHoldings`). The disk reading keeps its own owners, so no disk
+   * pause ever stops a machine by this tie.
    */
   private async withMachines(
     rows: readonly ProcessReading[],
     owners: Map<number, string>,
     diskTasks: readonly DiskTaskFolders[],
     names?: ReadonlyMap<number, string>,
-  ): Promise<{ owners: Map<number, string>; machines: MachineShare[] }> {
+  ): Promise<{
+    owners: Map<number, string>;
+    machines: MachineShare[];
+    memory?: ReadonlyMap<number, number>;
+  }> {
     const none = { owners, machines: [] };
     if (diskTasks.length === 0) return none;
     const machines = await (this.options.machines ?? readMachinePrograms)(names).catch(() => null);
@@ -253,48 +256,26 @@ export class ResourceSampler {
     );
     const tied = tiedMachines(machines, tasks);
     if (tied.length === 0) return none;
-    const holdings = machineHoldings(rows, owners, tied);
-    this.lastMachines = await this.machineMemory(rows, holdings.programs, tied);
+    if (tied.some(({ kind }) => kind === "ios-simulator")) await this.readFootprints(rows);
+    const holdings = machineHoldings(rows, owners, tied, this.footprintsRead?.bytes);
+    this.lastMachines = holdings.programs;
     return holdings;
   }
 
-  /** What each program counted as a task's through a machine holds (`MachineMemory`). */
-  private async machineMemory(
-    rows: readonly ProcessReading[],
-    programs: ReadonlyMap<number, MachineProgram>,
-    tied: readonly { pid: number; kind: string }[],
-  ): Promise<MachineMemory> {
-    const simulators = new Set(
-      tied.filter(({ kind }) => kind === "ios-simulator").map(({ pid }) => pid),
-    );
+  /** Reads every program's footprint again once `FOOTPRINT_READ_MS` has passed since the last. */
+  private async readFootprints(rows: readonly ProcessReading[]): Promise<void> {
     const now = (this.options.now ?? (() => performance.now()))();
-    const due = !this.footprintsRead || now - this.footprintsRead.at >= FOOTPRINT_READ_MS;
-    if (due && [...programs.values()].some(({ machine }) => simulators.has(machine))) {
-      const read = await (this.options.footprints ?? readFootprints)().catch(() => null);
-      this.footprintsRead = {
-        at: now,
-        bytes: new Map(
-          rows.flatMap((row) => {
-            const bytes = read?.get(row.pid);
-            return bytes === undefined ? [] : [[row.pid, { started: row.started, bytes }] as const];
-          }),
-        ),
-      };
-    }
-    const byPid = new Map(rows.map((row) => [row.pid, row]));
-    const memory = new Map<number, MachineProgram & { bytes: number }>();
-    for (const [pid, program] of programs) {
-      const row = byPid.get(pid);
-      if (!row) continue;
-      if (!simulators.has(program.machine)) {
-        memory.set(pid, { ...program, bytes: row.residentBytes });
-        continue;
-      }
-      const footprint = this.footprintsRead?.bytes.get(pid);
-      if (footprint?.started === row.started)
-        memory.set(pid, { ...program, bytes: footprint.bytes });
-    }
-    return memory;
+    if (this.footprintsRead && now - this.footprintsRead.at < FOOTPRINT_READ_MS) return;
+    const read = await (this.options.footprints ?? readFootprints)().catch(() => null);
+    this.footprintsRead = {
+      at: now,
+      bytes: new Map(
+        rows.flatMap((row) => {
+          const bytes = read?.get(row.pid);
+          return bytes === undefined ? [] : [[row.pid, { started: row.started, bytes }] as const];
+        }),
+      ),
+    };
   }
 
   private diskTasks(): readonly DiskTaskFolders[] {
@@ -422,7 +403,14 @@ export class ResourceSampler {
           : undefined;
       const sampled =
         firstProcesses && lastProcesses && memoryOwners
-          ? processResources(firstProcesses, lastProcesses, memoryOwners.owners, processMs, firstAt)
+          ? processResources(
+              firstProcesses,
+              lastProcesses,
+              memoryOwners.owners,
+              processMs,
+              firstAt,
+              memoryOwners.memory,
+            )
           : undefined;
       const processes: ProcessResources =
         sampled?.status === "sampled" && memoryOwners?.machines.length

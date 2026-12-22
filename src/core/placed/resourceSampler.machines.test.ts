@@ -47,61 +47,94 @@ afterEach(() => {
   dir = undefined;
 });
 
+/** Reads the fixture's moment once, with the simulator tied to `TASK` by its registered stop. */
+async function readTiedSimulator() {
+  // Off the Mac's disk pause scan, which reads the real computer.
+  vi.spyOn(platform, "hostPlatform").mockReturnValue("linux");
+  dir = mkdtempSync(join(tmpdir(), "inf-machine-footprint-"));
+  const root = join(dir, TASK);
+  taskStopsCommand(root, () => 1_797_946_000_000).add({
+    label: "Delete the phone check's iphone simulator",
+    command: `xcrun simctl shutdown ${simulator.udid}; xcrun simctl delete ${simulator.udid}`,
+  });
+  const pass = (began: number): ProcessPass => ({
+    rows,
+    began,
+    ended: began + 50,
+    beganWall: 1_797_946_600_000 + began,
+    folders: new Map(),
+    names: new Map(),
+  });
+  let clock = 0;
+  let reads = 0;
+  let handed: MachineMemory | undefined;
+  const sampler = new ResourceSampler({
+    memory: () => ({ totalBytes: 64 * 1024 ** 3, freeBytes: 20 * 1024 ** 3, availableBytes: 0 }),
+    cpus: () => [
+      {
+        model: "Recorded CPU",
+        speed: 0,
+        times: { user: ++reads, nice: 0, sys: 1, idle: 1, irq: 0 },
+      },
+    ],
+    processes: async () => pass(clock),
+    machines: async () => new Map([[simulator.launcher, simulator.files]]),
+    footprints: async () => footprintsFromTop(top),
+    disk: {
+      roots: [],
+      tasks: () => [
+        { taskId: TASK, root, temp: join(root, "temp"), evidence: join(root, "evidence") },
+      ],
+      discovery: async (paths) => new Map(paths.map((path) => [path, null])),
+    },
+    now: () => clock,
+    wait: async (ms) => {
+      clock += ms;
+    },
+    observed: (_observation, _processes, _started, _window, _cpuWindow, machines) => {
+      handed = machines;
+    },
+  });
+  const observation = await sampler.read();
+  sampler.dispose();
+  return { observation, handed };
+}
+
 describe("the memory reading hands the line a simulator's programs by their footprint", () => {
   it("counts the programs of a simulator the task's stop names by their physical footprint", async () => {
-    // Off the Mac's disk pause scan, which reads the real computer.
-    vi.spyOn(platform, "hostPlatform").mockReturnValue("linux");
-    dir = mkdtempSync(join(tmpdir(), "inf-machine-footprint-"));
-    const root = join(dir, TASK);
-    taskStopsCommand(root, () => 1_797_946_000_000).add({
-      label: "Delete the phone check's iphone simulator",
-      command: `xcrun simctl shutdown ${simulator.udid}; xcrun simctl delete ${simulator.udid}`,
-    });
-    const pass = (began: number): ProcessPass => ({
-      rows,
-      began,
-      ended: began + 50,
-      beganWall: 1_797_946_600_000 + began,
-      folders: new Map(),
-      names: new Map(),
-    });
-    let clock = 0;
-    let reads = 0;
-    let handed: MachineMemory | undefined;
-    const sampler = new ResourceSampler({
-      memory: () => ({ totalBytes: 64 * 1024 ** 3, freeBytes: 20 * 1024 ** 3, availableBytes: 0 }),
-      cpus: () => [
-        {
-          model: "Recorded CPU",
-          speed: 0,
-          times: { user: ++reads, nice: 0, sys: 1, idle: 1, irq: 0 },
-        },
-      ],
-      processes: async () => pass(clock),
-      machines: async () => new Map([[simulator.launcher, simulator.files]]),
-      footprints: async () => footprintsFromTop(top),
-      disk: {
-        roots: [],
-        tasks: () => [
-          { taskId: TASK, root, temp: join(root, "temp"), evidence: join(root, "evidence") },
-        ],
-        discovery: async (paths) => new Map(paths.map((path) => [path, null])),
-      },
-      now: () => clock,
-      wait: async (ms) => {
-        clock += ms;
-      },
-      observed: (_observation, _processes, _started, _window, _cpuWindow, machines) => {
-        handed = machines;
-      },
-    });
-    await sampler.read();
-    sampler.dispose();
+    const { handed } = await readTiedSimulator();
     const programs = [...(handed?.values() ?? [])];
     expect(programs).toHaveLength(simulator.rows.length);
     expect(
       programs.every(({ machine, taskId }) => machine === simulator.launcher && taskId === TASK),
     ).toBe(true);
     expect(programs.reduce((sum, { bytes }) => sum + bytes, 0)).toBe(FOOTPRINT_BYTES);
+  });
+});
+
+// INF-669: a memory warning's machine sizes and the task record's Use row read the
+// same simulator at its summed resident memory, 24.9 GiB here, so a warning named a
+// phone check's simulator at about twice what the fixture's footprint says it holds.
+describe("a memory warning counts a simulator's programs by their footprint", () => {
+  it("gives the tying task's Use and the simulator's size as its programs' footprint", async () => {
+    const { observation } = await readTiedSimulator();
+    if (observation.status !== "sampled" || observation.processes?.status !== "sampled")
+      throw new Error("the fixture's moment is a sampled reading");
+    expect(observation.processes.tasks).toEqual([
+      expect.objectContaining({
+        taskId: TASK,
+        processCount: simulator.rows.length,
+        residentBytes: FOOTPRINT_BYTES,
+      }),
+    ]);
+    expect(observation.processes.machines).toEqual([
+      {
+        kind: "ios-simulator",
+        name: simulator.udid,
+        taskIds: [TASK],
+        processCount: simulator.rows.length,
+        residentBytes: FOOTPRINT_BYTES,
+      },
+    ]);
   });
 });

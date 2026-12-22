@@ -309,6 +309,7 @@ One born before every such run, such as a simulator kept booted from earlier wor
 Neither birth readable counts it for none.
 A booted iOS or iPadOS simulator runs hundreds of programs that each map the same shared libraries, so their summed resident memory counts those pages once a program: one idle iPhone 17 read 32 GiB summed resident memory, 11.2 GiB summed physical footprint, and freed about 7 to 8.5 GiB when it shut down.
 So a simulator's programs count by their physical footprint, which the reading takes from `top` at most once every `FOOTPRINT_READ_MS` (10 seconds) while a task ties a simulator, since top reads every program for about 0.6 seconds of processor time (`readFootprints`, `src/core/placed/machinePrograms.ts`).
+The memory reading's machine sizes and task shares count them from the same footprint reading ([helper.md](helper.md), "A task's machines").
 A program born since that footprint reading counts nothing until the next one; every other machine's programs count by resident memory.
 On Windows no machine is read, so a run's measured memory is its group's alone.
 
