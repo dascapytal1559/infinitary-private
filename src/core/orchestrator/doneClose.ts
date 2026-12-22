@@ -471,7 +471,7 @@ export class DoneClose {
         // the close was given is resolved here, where it is read.
         if (on)
           read.merged = {
-            commit: (await resolveCommit(repoDir ?? "", named.commit).catch(() => null)) ?? named.commit,
+            commit: (await resolveCommit(repoDir ?? "", named.commit)) ?? named.commit,
           };
         facts.push({
           kind: "commit",
