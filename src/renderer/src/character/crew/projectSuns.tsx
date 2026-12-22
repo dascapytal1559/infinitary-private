@@ -14,7 +14,7 @@ const SUN_GLOW_PX = 46;
 /** A sun's icon, and a project group's in the middle of its ring, screen px. */
 export const SUN_ICON_PX = 30;
 
-/** The glow under each sun, on the far canvas; `scale` is the scene's fit, so it keeps its screen size as the sun does. */
+/** The glow under each lit sun, on the far canvas; `scale` is the scene's fit, so it keeps its screen size as the sun does. */
 export function paintSunGlows(
   ctx: CanvasRenderingContext2D,
   suns: readonly ProjectSun[],
@@ -26,9 +26,10 @@ export function paintSunGlows(
   const radius = SUN_GLOW_PX / scale;
   const accent = colors.accent.join(",");
   for (const sun of suns) {
+    if (!sun.glow) continue;
     const x = cx + sun.x;
     const y = cy + sun.y;
-    const glow = (colors.sunGlow ?? 0.1) * (sun.light ?? 1);
+    const glow = (colors.sunGlow ?? 0.1) * sun.glow;
     const fill = ctx.createRadialGradient(x, y, 0, x, y, radius);
     fill.addColorStop(0, `rgba(${accent},${glow})`);
     fill.addColorStop(0.45, `rgba(${accent},${glow * 0.45})`);

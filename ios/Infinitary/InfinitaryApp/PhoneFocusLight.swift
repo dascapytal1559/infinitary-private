@@ -55,4 +55,22 @@ enum PhoneFocusLight {
         for id in state.keys where !present.contains(id) { state[id] = nil }
         return moving
     }
+
+    /// Each sun's glow by its group id, moved toward full while its project is lit and toward none otherwise by
+    /// `elapsed` of a `duration` move, as the desktop's `lightFrame` eases a sun's glow: no sun glows at rest. Returns
+    /// whether any glow still moves.
+    @discardableResult
+    static func glow(_ suns: [(id: String, lit: Bool)], state: inout [String: Double], elapsed: Double, duration: Double) -> Bool {
+        let move = duration <= 0 ? 1 : min(1, max(0, elapsed) / duration)
+        var present = Set<String>(), moving = false
+        for sun in suns where present.insert(sun.id).inserted {
+            let target = sun.lit ? 1.0 : 0
+            let was = state[sun.id] ?? target
+            let glow = abs(target - was) <= move ? target : was + (target > was ? 1 : -1) * move
+            state[sun.id] = glow
+            if glow != target { moving = true }
+        }
+        for id in state.keys where !present.contains(id) { state[id] = nil }
+        return moving
+    }
 }

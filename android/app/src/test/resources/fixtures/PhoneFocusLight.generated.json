@@ -40,6 +40,10 @@
         "web-studio": 1,
         "shop-studio": 1,
         "unnamed-home": 1
+      },
+      "glow": {
+        "website": 0,
+        "shop": 0
       }
     },
     {
@@ -53,6 +57,10 @@
         "web-studio": 1,
         "shop-studio": 0.75,
         "unnamed-home": 1
+      },
+      "glow": {
+        "website": 0.333333333,
+        "shop": 0
       }
     },
     {
@@ -66,6 +74,10 @@
         "web-studio": 1,
         "shop-studio": 0.25,
         "unnamed-home": 1
+      },
+      "glow": {
+        "website": 1,
+        "shop": 0
       }
     },
     {
@@ -79,6 +91,10 @@
         "web-studio": 0.625,
         "shop-studio": 0.625,
         "unnamed-home": 1
+      },
+      "glow": {
+        "website": 0.5,
+        "shop": 0.5
       }
     },
     {
@@ -92,6 +108,10 @@
         "web-studio": 1,
         "shop-studio": 1,
         "unnamed-home": 1
+      },
+      "glow": {
+        "website": 0,
+        "shop": 0
       }
     },
     {
@@ -105,6 +125,10 @@
         "web-studio": 0.25,
         "shop-studio": 1,
         "unnamed-home": 1
+      },
+      "glow": {
+        "website": 0,
+        "shop": 1
       }
     },
     {
@@ -118,6 +142,10 @@
         "web-studio": 0.4375,
         "shop-studio": 0.8125,
         "unnamed-home": 1
+      },
+      "glow": {
+        "website": 0.25,
+        "shop": 0.75
       }
     },
     {
@@ -131,6 +159,10 @@
         "web-studio": 1,
         "shop-studio": 1,
         "unnamed-home": 1
+      },
+      "glow": {
+        "website": 0,
+        "shop": 0
       }
     },
     {
@@ -144,6 +176,10 @@
         "web-studio": 0.625,
         "shop-studio": 1,
         "unnamed-home": 1
+      },
+      "glow": {
+        "website": 0,
+        "shop": 0
       }
     },
     {
@@ -157,6 +193,10 @@
         "web-studio": 0.25,
         "shop-studio": 1,
         "unnamed-home": 1
+      },
+      "glow": {
+        "website": 0,
+        "shop": 0
       }
     },
     {
@@ -170,6 +210,10 @@
         "web-studio": 0.25,
         "shop-studio": 0.25,
         "unnamed-home": 1
+      },
+      "glow": {
+        "website": 1,
+        "shop": 0
       }
     },
     {
@@ -183,6 +227,10 @@
         "web-studio": 0.25,
         "shop-studio": 0.5,
         "unnamed-home": 0.75
+      },
+      "glow": {
+        "website": 0.666666667,
+        "shop": 0
       }
     },
     {
@@ -196,6 +244,10 @@
         "web-studio": 0.25,
         "shop-studio": 1,
         "unnamed-home": 0.25
+      },
+      "glow": {
+        "website": 0,
+        "shop": 1
       }
     },
     {
@@ -209,6 +261,10 @@
         "web-studio": 1,
         "shop-studio": 1,
         "unnamed-home": 1
+      },
+      "glow": {
+        "website": 0,
+        "shop": 0
       }
     }
   ]

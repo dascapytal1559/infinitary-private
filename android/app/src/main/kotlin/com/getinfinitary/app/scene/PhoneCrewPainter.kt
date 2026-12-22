@@ -26,11 +26,13 @@ object PhoneCrewPainter {
 
     /**
      * The crew at `zoom` screen points to a scene point, with each project's sun at its group's center: its glow under the
-     * far crew, its icon over them and under the near crew. `sunLights` dims a sun, or an organization's mark, out of focus.
+     * far crew, its icon over them and under the near crew. `sunLights` dims a sun, or an organization's mark, out of focus,
+     * and `sunGlows` lights a sun's glow while its project is lit.
      */
     fun draw(
         frame: PhoneSceneMotion.Frame, now: Double, still: Boolean, pen: ScenePen, palette: Palette,
-        suns: PhoneSceneSuns = PhoneSceneSuns.NONE, sunLights: Map<String, Double> = emptyMap(), zoom: Double = 1.0,
+        suns: PhoneSceneSuns = PhoneSceneSuns.NONE, sunLights: Map<String, Double> = emptyMap(),
+        sunGlows: Map<String, Double> = emptyMap(), zoom: Double = 1.0,
         organizations: List<PhoneSceneRoster.Organization> = emptyList(), middle: Double = 0.0,
     ) {
         // The large fleet's star dust lies under everything else, each grain its own mix of the accent and the quiet foreground.
@@ -66,7 +68,10 @@ object PhoneCrewPainter {
             }
         }
         if (suns.at.isEmpty()) crew(frame.glyphs) else {
-            for (sun in suns.at) glow(sun, PhoneSceneSuns.GLOW_POINTS / zoom, suns.glow * (sunLights[sun.id] ?: 1.0), pen, palette)
+            for (sun in suns.at) {
+                val lit = sunGlows[sun.id] ?: 0.0
+                if (lit > 0) glow(sun, PhoneSceneSuns.GLOW_POINTS / zoom, suns.glow * lit, pen, palette)
+            }
             crew(frame.glyphs.filter { it.depth < 0.5 })
             for (sun in suns.at) {
                 val width = PhoneSceneSuns.width(sun.image) / zoom; val height = PhoneSceneSuns.height(sun.image) / zoom

@@ -288,7 +288,10 @@ try {
       return { name, previous, left, ids, unread, comesUp: ids[at] ?? null };
     });
   }
-  /** INF-6951: the desktop's light for one board, two computers and two projects, as summaries open and close, for the phone's to replay. */
+  /**
+   * INF-6951: the desktop's light for one board, two computers and two projects, as summaries open and close, for the
+   * phone's to replay, with each project's sun's glow, which shows only while its project is lit.
+   */
   function focusLightTraces() {
     const projects: Record<string, string> = { "web-home": "website", "shop-home": "shop", "web-studio": "website", "shop-studio": "shop" };
     const projectOf = (id: string) => projects[id];
@@ -306,7 +309,8 @@ try {
       status: working ? "working" : "idle",
       captain: waiting ? 1 : 0,
     }));
-    const frame = { crew } as unknown as Parameters<typeof lightFrame>[0];
+    const suns = ["website", "shop"].map((projectId) => ({ projectId, x: 0, y: 0 }));
+    const frame = { crew, suns } as unknown as Parameters<typeof lightFrame>[0];
     const durationMs = 360;
     const steps: Array<{ held: string | null; rested: string | null; spotlight: CrewSpotlight; elapsedMs: number }> = [
       { held: null, rested: null, spotlight: "everyone", elapsedMs: 0 },
@@ -327,7 +331,11 @@ try {
     const state = new Map<string, number>();
     return { projects, crew: facts, durationMs, steps: steps.map((step) => {
       const lit = lightFrame(frame, restedLight({ project: step.held, projectOf, spotlight: step.spotlight }, step.rested), state, step.elapsedMs, durationMs);
-      return { ...step, light: Object.fromEntries(lit.crew.map((c) => [c.id, Math.round(c.alpha * 1e9) / 1e9])) };
+      return {
+        ...step,
+        light: Object.fromEntries(lit.crew.map((c) => [c.id, Math.round(c.alpha * 1e9) / 1e9])),
+        glow: Object.fromEntries((lit.suns ?? []).map((sun) => [sun.projectId, Math.round((sun.glow ?? 0) * 1e9) / 1e9])),
+      };
     }) };
   }
   /**

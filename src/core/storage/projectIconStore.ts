@@ -2,8 +2,9 @@ import type { AppDatabase } from "./db";
 
 /**
  * Each project's optional icon (docs/crew-orbits.md, "Project suns"), this
- * store its one writer. A row without a picture remembers only that the first
- * mate was already asked for one, so it is asked once per project.
+ * store its one writer. The table's `asked` column, which once marked a
+ * project the first mate had been asked to give an icon, is left unread, so an
+ * earlier build opening the same file still finds it.
  */
 export class ProjectIconStore {
   constructor(private readonly db: AppDatabase) {}
@@ -33,23 +34,5 @@ export class ProjectIconStore {
          ON CONFLICT (project_id) DO UPDATE SET hash = excluded.hash, png = excluded.png`,
       )
       .run(projectId, icon?.hash ?? null, icon?.png ?? null);
-  }
-
-  asked(): Set<string> {
-    const rows = this.db
-      // i18n-exempt: SQL, never shown to a person
-      .prepare("SELECT project_id FROM project_icons WHERE asked = 1")
-      .all() as { project_id: string }[];
-    return new Set(rows.map((row) => row.project_id));
-  }
-
-  markAsked(projectId: string): void {
-    this.db
-      .prepare(
-        // i18n-exempt: SQL, never shown to a person
-        `INSERT INTO project_icons (project_id, asked) VALUES (?, 1)
-         ON CONFLICT (project_id) DO UPDATE SET asked = 1`,
-      )
-      .run(projectId);
   }
 }

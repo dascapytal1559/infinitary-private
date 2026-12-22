@@ -212,10 +212,11 @@ export type OrbitFrame = {
 
 /**
  * A project drawn at its group's seat (docs/crew-orbits.md, "Project suns"):
- * `x` and `y` from the Firstmate's center, px, and the project focus's light,
- * absent while full.
+ * `x` and `y` from the Firstmate's center, px, the project focus's light,
+ * absent while full, and its glow, 0 to 1 as it eases in while its project is
+ * lit, absent while none.
  */
-export type ProjectSun = { projectId: string; x: number; y: number; light?: number };
+export type ProjectSun = { projectId: string; x: number; y: number; light?: number; glow?: number };
 
 /**
  * A project group whose projects' crews share one seat (docs/crew-orbits.md,

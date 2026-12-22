@@ -67,6 +67,8 @@ final class PhoneSceneRenderer: NSObject, @unchecked Sendable {
     /// Each crewmate's light as it eases toward the lit project (`PhoneFocusLight`), and when it last moved, on the
     /// display's clock: the light eases in real time, even while an open summary holds the scene's clock.
     private var lights: [String: Double] = [:]
+    /// Each sun's glow as it eases in while its project is lit (`PhoneFocusLight.glow`), by its group id.
+    private var glows: [String: Double] = [:]
     private var lightAt: Double?
     private var lightMoving = false
     private let cache = CharacterPainter.Cache()
@@ -261,7 +263,7 @@ final class PhoneSceneRenderer: NSObject, @unchecked Sendable {
             CharacterMeteors.drawSky(meteors, at: CGPoint(x: roster.homeX, y: roster.height / 2), scale: PhoneSceneRoster.ringScale, palette: palette, near: false, in: &pen)
         }
         PhoneCrewPainter.draw(frame, roster: roster, now: now, still: still, in: &pen, palette: palette,
-                              suns: input.suns, sunLights: lights, zoom: input.scale)
+                              suns: input.suns, sunLights: lights, sunGlows: glows, zoom: input.scale)
         var firstmate = pen
         firstmate.translateBy(x: roster.homeX - 140, y: roster.height / 2 - 140)
         CharacterPainter.draw(pose, in: &firstmate, size: CGSize(width: 280, height: 280), cache: cache, palette: palette, source: input.source)
@@ -303,8 +305,11 @@ extension PhoneSceneRenderer {
             (glyph.task.id, key(glyph), PhoneFocusLight.inSpotlight(spotlight, working: !glyph.unknown && PhoneSceneRoster.working(glyph.task),
                                                                     waiting: glyph.captain > 0.001))
         }
-        lightMoving = PhoneFocusLight.step(crew + suns + marks, lit: project, state: &lights,
-                                           elapsed: elapsed, duration: duration)
+        let lightsMoving = PhoneFocusLight.step(crew + suns + marks, lit: project, state: &lights,
+                                                elapsed: elapsed, duration: duration)
+        let glowing = suns.map { sun in (id: sun.0, lit: !byComputer && project != nil && sun.1 == project) }
+        let glowsMoving = PhoneFocusLight.glow(glowing, state: &glows, elapsed: elapsed, duration: duration)
+        lightMoving = lightsMoving || glowsMoving
         guard lights.values.contains(where: { $0 != 1 }) else { return frame }
         var drawn = frame
         for i in drawn.glyphs.indices { drawn.glyphs[i].alpha *= lights[drawn.glyphs[i].task.id] ?? 1 }

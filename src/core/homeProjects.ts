@@ -27,7 +27,6 @@ export function startHomeProjects({
   automationsAbout,
   fileRulesOf,
   probe,
-  groupedByProject,
   knowledge,
   store,
   signedInAs,
@@ -50,8 +49,6 @@ export function startHomeProjects({
   fileRulesOf: (repoId: string) => number;
   /** The host's decoder, which draws a chosen icon (`HostCapabilities.mediaProbe`). */
   probe: MediaProbe | undefined;
-  /** Whether Settings groups the crew by project. */
-  groupedByProject: () => boolean;
   /** The rules kept for project groups, and whoever reads them again when a group changes. */
   knowledge: Pick<KnowledgeService, "directions" | "readersChanged" | "onChange">;
   /** Where what the person answered about each project an organization brought in is kept. */
@@ -171,8 +168,6 @@ export function startHomeProjects({
     repos,
     probe,
     changed: () => tasks.invalidatePresentation("projects"),
-    shown: groupedByProject,
-    tell: (facts) => notify({ facts }),
   });
   supervisor.hostOps.setProjectChange({
     apply: (arg) => {
@@ -188,10 +183,6 @@ export function startHomeProjects({
     inspect: (repoId) => projectChanges.inspect(repoId),
   });
   tasks.onChange((change) => {
-    // A new project's first crewmate is when its sun first shows.
-    if (change.events.some((event) => event.kind === "dispatched")) {
-      projectIcons.ask();
-    }
     for (const event of change.events) {
       if (event.kind !== "merged" && event.kind !== "landed") continue;
       const repoId = tasks.get(event.taskId)?.repoId;
