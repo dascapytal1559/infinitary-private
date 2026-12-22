@@ -81,6 +81,26 @@ export async function regionShotAbove(
 }
 
 /**
+ * `regionShotAbove` for a region taller than the window, such as a list
+ * page's open entry with a long guide: the picture runs from the top of
+ * `top` to just above `below`, across `top`'s width, and only those two
+ * parts need to be whole on screen.
+ */
+export async function regionShotBetween(
+  top: Locator,
+  below: Locator,
+  path?: string,
+): Promise<Buffer> {
+  await readyRegion(below);
+  await readyRegion(top);
+  const box = await top.boundingBox();
+  const cut = await below.boundingBox();
+  if (!box?.width || !box.height || !cut || cut.y <= box.y)
+    throw new Error("The parts are not on screen, or `below` is not under `top`");
+  return saved(await clipShot(top.page(), { ...box, height: cut.y - box.y }, "allow"), path);
+}
+
+/**
  * Photograph the whole window at any Size, at the window's own resolution,
  * with the caret hidden (`drawnWindow`); motion keeps playing. Playwright's
  * own `page.screenshot` hands Chromium the page's size in page pixels, which

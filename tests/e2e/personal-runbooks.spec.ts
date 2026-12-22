@@ -4,6 +4,7 @@ import { expect, test } from "@playwright/test";
 import { runbookIndexEntry } from "../../src/core/runbooks/runbooks";
 import { ACTIONS } from "../../src/shared/actions";
 import { runbookManifestSchema } from "../../src/shared/runbooks";
+import { leaveSettings } from "./handoverCards";
 import { askFirstmate } from "./lastTurn";
 import { launchApp } from "./launch";
 import { resizeWindow } from "./layout";
@@ -11,7 +12,7 @@ import { APP_CATALOG_PROMPT_MARKER } from "./mockProvider";
 import { regionShot } from "./pictures";
 import { servedInstructions } from "./providerRequest";
 import { activityFrame, dockRegion, feedLine } from "./rails";
-import { settingRow } from "./settings";
+import { runbookEntry } from "./settings";
 import { pressKey } from "./windowKeys";
 
 // Intent: INF-1177 piece 4. Real bundled guidance, the asked catalog action, isolated
@@ -53,20 +54,21 @@ test("copy a built-in, edit it in place, replace it and restore it", async ({}, 
     writeFileSync(guidePath, original.replace("# Common workflows", "# My workflows"));
     await at.page.getByRole("button", { name: "Settings", exact: true }).click();
     await at.page.getByRole("tab", { name: "Runbooks", exact: true }).click();
-    const control = settingRow(at.page, `runbook-${copy.id}`).getByRole("switch");
+    const control = (await runbookEntry(at.page, copy.id)).getByRole("switch");
     await expect(control).toHaveAttribute("aria-checked", "false");
     await pressKey(control, "Space");
     await expect(control).toHaveAttribute("aria-checked", "true");
-    await expect(settingRow(at.page, `runbook-${builtin.id}`).getByRole("switch")).toHaveAttribute(
+    await expect((await runbookEntry(at.page, builtin.id)).getByRole("switch")).toHaveAttribute(
       "aria-checked",
       "false",
     );
     await resizeWindow(at.app, at.page, { width: 1280, height: 900 });
     await regionShot(
-      at.page.locator('[data-runbooks-group="yours"]'),
+      at.page.locator('[data-list-group="yours"]'),
       testInfo.outputPath("runbooks-after.png"),
     );
-    await at.page.keyboard.press("Escape");
+    // Escape closes the runbook's entry first, then Settings.
+    await leaveSettings(at.page);
     const line = ACTIONS.runbook.done({
       name: copy.name,
       enabled: true,

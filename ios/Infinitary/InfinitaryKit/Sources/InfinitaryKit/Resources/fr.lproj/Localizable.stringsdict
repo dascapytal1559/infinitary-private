@@ -3909,6 +3909,42 @@
       <string>%1$@ · %2$ld nécessitent une connexion</string>
     </dict>
   </dict>
+  <key>settingsAutomationCount</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>%1$ld automatisation</string>
+      <key>many</key>
+      <string>%1$ld d’automatisations</string>
+      <key>other</key>
+      <string>%1$ld automatisations</string>
+    </dict>
+  </dict>
+  <key>settingsAutomationFind</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>Rechercher dans %1$ld automatisation</string>
+      <key>many</key>
+      <string>Rechercher dans %1$ld d’automatisations</string>
+      <key>other</key>
+      <string>Rechercher dans %1$ld automatisations</string>
+    </dict>
+  </dict>
   <key>settingsAutomationRunCatchingUpMissed</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>
@@ -5005,6 +5041,42 @@
       <string>%1$ld de tâches</string>
       <key>other</key>
       <string>%1$ld tâches</string>
+    </dict>
+  </dict>
+  <key>settingsRunbooksCount</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>%1$ld procédure</string>
+      <key>many</key>
+      <string>%1$ld de procédures</string>
+      <key>other</key>
+      <string>%1$ld procédures</string>
+    </dict>
+  </dict>
+  <key>settingsRunbooksFind</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>Rechercher dans %1$ld procédure</string>
+      <key>many</key>
+      <string>Rechercher dans %1$ld de procédures</string>
+      <key>other</key>
+      <string>Rechercher dans %1$ld procédures</string>
     </dict>
   </dict>
   <key>settingsSecretsCountedUses</key>

@@ -4343,6 +4343,46 @@
       <string>%1$@ · %2$ld ждут входа</string>
     </dict>
   </dict>
+  <key>settingsAutomationCount</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>%1$ld автоматизация</string>
+      <key>few</key>
+      <string>%1$ld автоматизации</string>
+      <key>many</key>
+      <string>%1$ld автоматизаций</string>
+      <key>other</key>
+      <string>%1$ld автоматизации</string>
+    </dict>
+  </dict>
+  <key>settingsAutomationFind</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>Найти в %1$ld автоматизации</string>
+      <key>few</key>
+      <string>Найти в %1$ld автоматизациях</string>
+      <key>many</key>
+      <string>Найти в %1$ld автоматизациях</string>
+      <key>other</key>
+      <string>Найти в %1$ld автоматизации</string>
+    </dict>
+  </dict>
   <key>settingsAutomationRunCatchingUpMissed</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>
@@ -5561,6 +5601,46 @@
       <string>%1$ld задач</string>
       <key>other</key>
       <string>%1$ld задачи</string>
+    </dict>
+  </dict>
+  <key>settingsRunbooksCount</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>%1$ld руководство</string>
+      <key>few</key>
+      <string>%1$ld руководства</string>
+      <key>many</key>
+      <string>%1$ld руководств</string>
+      <key>other</key>
+      <string>%1$ld руководства</string>
+    </dict>
+  </dict>
+  <key>settingsRunbooksFind</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>Найти в %1$ld руководстве</string>
+      <key>few</key>
+      <string>Найти в %1$ld руководствах</string>
+      <key>many</key>
+      <string>Найти в %1$ld руководствах</string>
+      <key>other</key>
+      <string>Найти в %1$ld руководства</string>
     </dict>
   </dict>
   <key>settingsSecretsCountedUses</key>

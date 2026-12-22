@@ -14,15 +14,17 @@ The host does not decide which subject an ask belongs to.
 `SettingsStore` owns the saved on/off map; an absent entry is on, so an update's new built-ins start on, unless the manifest declares `startsOff`.
 A runbook that ships as an experiment, or one a new person need not meet while setting up, declares it, and stays off on a fresh install and after the update that brings it until its switch turns it on; turning it on saves the entry like any other switch.
 Settings → Runbooks sits immediately after Intelligence and shares its visibility rules.
-Built in lists the bundled runbooks; Yours lists installed and personal ones, including an unreadable folder with its reason and no switch.
-Each valid row has its manifest's name and description, a keyboard-operable switch and save feedback.
+It is a list page (`docs/renderer.md`, "List pages"): Yours lists installed and personal ones, Built in the bundled runbooks, and From your projects each project's own, every row one line with its name, its mark, and Off at its end when it is off.
+An unreadable folder and one an organization's policy blocks have the amber mark; open, the first says why it cannot be read and the second why it is not used, each with no switch.
+The open runbook has its state, Ask about this, View and its switch, which saves at once, then its description and what its folder says of it, read as it opens through `inf:settings:runbooks:about` (`Runbooks.about`): who reads it, when the first mate reads it, the panels it shows, its crew skills and its guide as read-only text.
+The overview counts how many are on and off, says what a runbook is, carries Make your own with Open folder, and lists the ones that are off.
 A built-in row and its panel titles show catalog words in the window's language (`runbookName`, `runbookDescription` and `runbookPanelTitles`, `src/shared/runbookWords.ts`), whose English `src/shared/runbookWords.test.ts` holds equal to each built-in's manifest; an installed or personal runbook, a copy of a built-in included, shows its own manifest's words.
 Runbook rows carry optional source and error fields (`runbookViewSchema`, `src/shared/runbooks.ts`).
 The View button of a built-in or of a runbook under Yours opens a fresh read-only copy in a private temporary folder, never the signed app's or the runbook's own files.
 An unreadable folder, one an organization's policy bars as a personal resource or by its install source, and a project's runbook have no View.
 Its label on pointer rest or keyboard focus tells the person to ask the first mate to customize it.
 Open folder creates the personal runbooks folder if needed and opens it through a local host request using `shell.openPath`; that request accepts only a listed runbook's identity or the personal folder, never an arbitrary path.
-On a controlling computer, a built-in's View and Open folder instead show a read-only file list in the row (`inf:runbooks:files`) and open a selected file there (`inf:runbooks:read`), without creating a folder, opening a desktop program or running its contents.
+On a controlling computer, a built-in's View and Open folder instead show a read-only file list where the button is, in the open entry or the overview (`inf:runbooks:files`) and open a selected file there (`inf:runbooks:read`), without creating a folder, opening a desktop program or running its contents.
 The first mate selects the built-in by its manifest id or uses the personal runbooks root, lists relative names, and checks each component against its directory's entries on every read.
 It skips links and sends a plain file in pieces; the window displays pictures as images and source, including HTML, as text.
 A controlling window paired with an older first mate still names the computer that can open the folder.
@@ -31,7 +33,7 @@ Make your own gives short examples of what to ask the first mate, not a hand-wri
 The first mate reads the same list and changes it through `app_state` and `app_change runbook`, an asked catalog action.
 The dispatcher owns the attributed feed line, named from the manifest rather than an internal identifier, and does not report unchanged writes as changes.
 The manifest may declare a replacement; enabling it turns the named runbook off in the same saved update.
-An organization's policy can lock a runbook on or off by its id (`runbooks`, `docs/managed-policy.md`, "The runbooks key"): it serves as locked whatever its saved switch says, its row shows On or Off and the sources that set it in place of its switch, and `Runbooks.set` refuses it for Settings, the first mate's `app_change runbook` and every other caller.
+An organization's policy can lock a runbook on or off by its id (`runbooks`, `docs/managed-policy.md`, "The runbooks key"): it serves as locked whatever its saved switch says, its open entry says On or Off under its name, with no switch, and names the sources that set it, and `Runbooks.set` refuses it for Settings, the first mate's `app_change runbook` and every other caller.
 Adding a runbook from elsewhere uses the existing installer; personal copies use the same guidance reader and switches.
 
 Enabled first-mate sections are guides the first mate reads when their moment comes, never text every request carries (`Runbooks.firstmate`, INF-10098).
@@ -56,7 +58,7 @@ A repository's own `.infinitary/runbooks/` folder brings runbooks for the projec
 `ProjectRunbooks` (`src/core/projectFiles/projectRunbooks.ts`) reads them with the project's files and keeps the switches and kept copies of those the captain added; `Runbooks.bindProjects` serves them.
 Each one's id is its folder's name and its repository's id joined by `@`, so it never shares an id with a built-in, added or personal runbook, or with another project's.
 
-Settings → Runbooks lists them under From your projects, after Yours, grouped by project, each row naming its repository and commit.
+Settings → Runbooks lists them under From your projects, after Built in, one group per project, each open entry naming its repository and commit.
 Its switch, or the first mate's `app_change runbook`, puts up the host's add card the first time (`runbookConsentBody`, with Reaches naming the project), and turns a runbook already added in that project back on or off at once.
 A change the captain did not merge shows each changed file Before and After, with Apply, which sends the commit shown (`inf:settings:runbooks:apply`).
 The iPhone, iPad and Android Runbooks pages list the same group per project, with the switch, the waiting change's files Before and After and Apply.
@@ -88,7 +90,7 @@ Removal does not turn the replaced built-in back on or remove a separately insta
 An organization may limit where runbooks are added from with the `allowedInstallSources` policy key (`docs/managed-policy.md`, "Install sources").
 An add from a place no entry allows is refused before anything is fetched, and again at the Add it click.
 An added runbook whose saved source the policy no longer allows serves nowhere, and a built-in it replaced serves in its place.
-Its row in Settings > Runbooks reads Blocked by your organization, with Remove in place of its switch; Remove asks once in the row and removes it as the first mate's remove does (`inf:settings:runbooks:remove`), turning on the built-in it replaced only while that built-in serves in its place (the runbook's own switch on, the built-in neither locked nor replaced by a locked runbook), so removing it changes nothing the crew is served.
+Its entry in Settings > Runbooks reads Blocked by your organization, with Remove in place of its switch; Remove asks once under the entry's name and removes it as the first mate's remove does (`inf:settings:runbooks:remove`), turning on the built-in it replaced only while that built-in serves in its place (the runbook's own switch on, the built-in neither locked nor replaced by a locked runbook), so removing it changes nothing the crew is served.
 Built-in runbooks and the person's own runbooks are never blocked by this key.
 
 An installed manifest uses the bundle's schema and additionally names `author` and `version`.
@@ -114,8 +116,8 @@ The first mate's surfaces name each runbook's panel by its runbook and list the 
 A personal runbook's panel is served what its manifest asks, as your own panels are.
 An added runbook's panels are agreed on its own add card: under Shows panels the card names each panel with one line for what it reads, each integration it uses, whether it moves tasks and each setting it may change, and Add it records those grants on the runbook's record (`plugins.panels_json`).
 The exact names it reads, each integration's rule and reason, the moves and settings fine print and what each panel keeps sit under the card's Full details, as on a panel's own card.
-A panel whose files on disk ask for more than was agreed, or one with no recorded agreement, mounts nothing and says to add its runbook again; a project runbook's panel with no recorded agreement says instead that Allow on its runbook's row in Settings → Runbooks asks, as that row and the phone's Runbooks page offer it.
-Settings → Runbooks names a runbook's panels under its switch.
+A panel whose files on disk ask for more than was agreed, or one with no recorded agreement, mounts nothing and says to add its runbook again; a project runbook's panel with no recorded agreement says instead that Allow on its runbook's entry in Settings → Runbooks asks, as that entry and the phone's Runbooks page offer it.
+Settings → Runbooks names a runbook's panels among its open entry's facts.
 An added runbook is read only under its record's id: files changed to name another runbook are listed as not available, never served under that one's agreement.
 Removing an added runbook clears every slice of saved data its id owns, whatever its files list now; asking the first mate to remove a runbook's panel answers that its runbook's switch takes it away.
 The same folder can still be added as a panel of its own through the installer's separate panel card, with its own record, grant and lifecycle.
@@ -162,7 +164,7 @@ The built-in stays available and unchanged; to restore it, turn the copy off and
 Turning the copy off does not automatically restore the built-in, and turning the built-in on does not turn other runbooks off.
 An invalid personal folder supplies no guidance until repaired; the saved switches remain as they were.
 
-Under an administrator's `disablePersonalResources` key, personal runbooks, copies included, serve nothing: each one's row says why and offers no switch, turning one on and copying a built-in are refused, and a built-in that a turned-on copy replaced serves in its place, unless a runbook the policy locks on replaces it too, while the saved switches stay as they were (`docs/managed-policy.md`, "The skill and personal-resource keys").
+Under an administrator's `disablePersonalResources` key, personal runbooks, copies included, serve nothing: each one's entry says why and offers no switch, turning one on and copying a built-in are refused, and a built-in that a turned-on copy replaced serves in its place, unless a runbook the policy locks on replaces it too, while the saved switches stay as they were (`docs/managed-policy.md`, "The skill and personal-resource keys").
 A task whose computer's own policy sets the key is served the same way, through `Runbooks.crew`'s `personal` option.
 
 ## Card sections

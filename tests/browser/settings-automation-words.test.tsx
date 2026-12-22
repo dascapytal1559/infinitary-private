@@ -111,8 +111,11 @@ test("Settings → Automation says each rule's state and that the rules cannot b
   expect(rowText("rule_draft")).toContain(say(m.automationStateDraft));
   expect(rowText("rule_once")).toContain(say(m.automationStateCompleted));
 
-  // A running rule's sheet says it runs.
-  await userEvent.click(page.getByText("Morning summary", { exact: true }));
+  // A running rule's sheet says it runs. Its row in the list opens it: the
+  // overview names it again under Next to run.
+  await userEvent.click(
+    document.querySelector('[data-automation-row="rule_morning"] button') as HTMLElement,
+  );
   await expect
     .poll(
       () => (document.querySelector("[data-automation-state]") as HTMLElement | null)?.innerText,

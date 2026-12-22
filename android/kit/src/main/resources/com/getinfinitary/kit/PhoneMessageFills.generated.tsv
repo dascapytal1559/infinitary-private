@@ -5170,6 +5170,7 @@ settingsAutomationCancelPaused
 settingsAutomationCard	title	
 settingsAutomationClockHere		
 settingsAutomationClockThere	where	
+settingsAutomationCount	count	count
 settingsAutomationDateAndTime		
 settingsAutomationDelete		
 settingsAutomationDeleteForGood		
@@ -5208,6 +5209,7 @@ settingsAutomationFilterSlackThread
 settingsAutomationFilterTaggedTag		
 settingsAutomationFilterTaggedTasks		
 settingsAutomationFilterXFrom		
+settingsAutomationFind	count	count
 settingsAutomationFirstMateGets		
 settingsAutomationFri		
 settingsAutomationFriday		
@@ -5299,6 +5301,7 @@ settingsAutomationRepeatsAtMost	minutes
 settingsAutomationResume		
 settingsAutomationReviewSends		
 settingsAutomationReviewSendsEvents		
+settingsAutomationRules		
 settingsAutomationRunCatchingUp	planned,sent	
 settingsAutomationRunCatchingUpMissed	count,planned,sent	count
 settingsAutomationRunEvents	count,sent	count
@@ -7174,9 +7177,11 @@ settingsRunbookSequencesDescription
 settingsRunbookSequencesName		
 settingsRunbookTestingDescription		
 settingsRunbookTestingName		
+settingsRunbooksAbout		
 settingsRunbooksAsk		
 settingsRunbooksBlockedPolicy		
 settingsRunbooksBuiltIn		
+settingsRunbooksCount	count	count
 settingsRunbooksExampleAdd		
 settingsRunbooksExampleCopy	name	
 settingsRunbooksExampleShort		
@@ -7185,15 +7190,23 @@ settingsRunbooksFileFailed
 settingsRunbooksFilesClose		
 settingsRunbooksFilesEmpty		
 settingsRunbooksFilesOn	computer	
+settingsRunbooksFind	count	count
 settingsRunbooksFolder		
 settingsRunbooksFolderHere		
 settingsRunbooksFolderRemote	computer	
 settingsRunbooksFromProjectNamed	project	
 settingsRunbooksFromProjects		
+settingsRunbooksGuide		
+settingsRunbooksGuideFailed		
 settingsRunbooksMakeYourOwn		
+settingsRunbooksNoMatch		
+settingsRunbooksOff		
+settingsRunbooksOn		
+settingsRunbooksOnOff	off,on	
 settingsRunbooksOpenFailed		
 settingsRunbooksOpenFolder		
 settingsRunbooksPanels	panels	
+settingsRunbooksPanelsTerm		
 settingsRunbooksPersonalPolicy		
 settingsRunbooksProjectAsking		
 settingsRunbooksProjectAsksMore	commit	
@@ -7207,11 +7220,18 @@ settingsRunbooksProjectPolicy
 settingsRunbooksProjectRemoved	commit	
 settingsRunbooksProjectReplaces	name	
 settingsRunbooksProjectWaiting	commit	
+settingsRunbooksReadBy		
+settingsRunbooksReadByBoth		
+settingsRunbooksReadByCrew		
+settingsRunbooksReadByFirstMate		
+settingsRunbooksReadWhen		
 settingsRunbooksRemoveAsk	name	
 settingsRunbooksRemoveConfirm		
 settingsRunbooksRemoveKeep		
 settingsRunbooksRemoveNamed	name	
 settingsRunbooksReplacedByPolicy	name	
+settingsRunbooksSkills		
+settingsRunbooksUnavailable		
 settingsRunbooksView		
 settingsRunbooksViewLabel	name	
 settingsRunbooksYours		

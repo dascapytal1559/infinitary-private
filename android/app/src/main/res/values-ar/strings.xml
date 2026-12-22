@@ -6693,6 +6693,14 @@
     <string name="settingsAutomationCard">بطاقة: %1$s</string>
     <string name="settingsAutomationClockHere">ساعة هذا الحاسوب</string>
     <string name="settingsAutomationClockThere">ساعة %1$s</string>
+    <plurals name="settingsAutomationCount">
+        <item quantity="zero">%1$s عملية أتمتة</item>
+        <item quantity="one">عملية أتمتة واحدة</item>
+        <item quantity="two">عمليتا أتمتة</item>
+        <item quantity="few">%1$s عمليات أتمتة</item>
+        <item quantity="many">%1$s عملية أتمتة</item>
+        <item quantity="other">%1$s عملية أتمتة</item>
+    </plurals>
     <string name="settingsAutomationDateAndTime">التاريخ والوقت</string>
     <string name="settingsAutomationDelete">حذف</string>
     <string name="settingsAutomationDeleteForGood">حذف نهائي</string>
@@ -6731,6 +6739,14 @@
     <string name="settingsAutomationFilterTaggedTag">نمط اسم الوسم، مثل ^v[0-9]</string>
     <string name="settingsAutomationFilterTaggedTasks">المهام (واحدة أو أكثر، مفصولة بفواصل)</string>
     <string name="settingsAutomationFilterXFrom">من (اسم مستخدم على X، مثل @handle، فارغ لأي شخص)</string>
+    <plurals name="settingsAutomationFind">
+        <item quantity="zero">بحث في %1$s عملية أتمتة</item>
+        <item quantity="one">بحث في عملية أتمتة واحدة</item>
+        <item quantity="two">بحث في عمليتَي أتمتة</item>
+        <item quantity="few">بحث في %1$s عمليات أتمتة</item>
+        <item quantity="many">بحث في %1$s عملية أتمتة</item>
+        <item quantity="other">بحث في %1$s عملية أتمتة</item>
+    </plurals>
     <string name="settingsAutomationFirstMateGets">ما يتلقاه نائب القبطان</string>
     <string name="settingsAutomationFri">جمعة</string>
     <string name="settingsAutomationFriday">الجمعة</string>
@@ -6822,6 +6838,7 @@
     <string name="settingsAutomationResume">استئناف</string>
     <string name="settingsAutomationReviewSends">تذهب هذه الرسالة وتفاصيل جدولها إلى اشتراكك في الذكاء الاصطناعي وتبقى في محادثة نائب القبطان. لا يحصل أي شيء آخر على صلاحية جديدة.</string>
     <string name="settingsAutomationReviewSendsEvents">تذهب هذه الرسالة وملخص قصير لكل حدث إلى اشتراكك في الذكاء الاصطناعي وتبقى في محادثة نائب القبطان. لا يحصل أي شيء آخر على صلاحية جديدة.</string>
+    <string name="settingsAutomationRules">المواعيد والأحداث</string>
     <string name="settingsAutomationRunCatchingUp">المخطط %1$s، الإرسال %2$s، جارٍ التعويض بعد أن كان التطبيق مغلقًا</string>
     <plurals name="settingsAutomationRunCatchingUpMissed">
         <item quantity="zero">المخطط %2$s، الإرسال %3$s، جارٍ تعويض %1$s عملية تشغيل فائتة</item>
@@ -9124,9 +9141,18 @@
     <string name="settingsRunbookSequencesName">سير العمل الشائع</string>
     <string name="settingsRunbookTestingDescription">إرشادات الاختبار لتخطيط تغييرات الشيفرة في المشروع.</string>
     <string name="settingsRunbookTestingName">قواعد الاختبار</string>
+    <string name="settingsRunbooksAbout">دليل التشغيل إرشادات يقرؤها نائب القبطان والطاقم حين يحين وقتها.</string>
     <string name="settingsRunbooksAsk">اطلب من نائب القبطان بكلماتك الخاصة. مثلًا:</string>
     <string name="settingsRunbooksBlockedPolicy">غير مستخدم: لا تسمح مؤسستك بالمكان الذي أُضيف منه دليل التشغيل هذا. يُستخدم دليل التشغيل المضمّن الذي استبدله مكانه.</string>
     <string name="settingsRunbooksBuiltIn">مدمجة</string>
+    <plurals name="settingsRunbooksCount">
+        <item quantity="zero">%1$s دليل تشغيل</item>
+        <item quantity="one">دليل تشغيل واحد</item>
+        <item quantity="two">دليلا تشغيل</item>
+        <item quantity="few">%1$s أدلة تشغيل</item>
+        <item quantity="many">%1$s دليل تشغيل</item>
+        <item quantity="other">%1$s دليل تشغيل</item>
+    </plurals>
     <string name="settingsRunbooksExampleAdd">أضف دليل التشغيل الموجود في عنوان ويب أو مجلد شاركه أحدهم.</string>
     <string name="settingsRunbooksExampleCopy">انسخ %1$s واجعله يخطط دائمًا قبل البناء.</string>
     <string name="settingsRunbooksExampleShort">اصنع دليل تشغيل يخبر نائب القبطان بأنني أفضّل الإجابات القصيرة.</string>
@@ -9135,15 +9161,30 @@
     <string name="settingsRunbooksFilesClose">إغلاق الملفات</string>
     <string name="settingsRunbooksFilesEmpty">هذا المجلد فارغ.</string>
     <string name="settingsRunbooksFilesOn">ملفات على %1$s · للقراءة فقط</string>
+    <plurals name="settingsRunbooksFind">
+        <item quantity="zero">بحث في %1$s دليل تشغيل</item>
+        <item quantity="one">بحث في دليل تشغيل واحد</item>
+        <item quantity="two">بحث في دليلَي تشغيل</item>
+        <item quantity="few">بحث في %1$s أدلة تشغيل</item>
+        <item quantity="many">بحث في %1$s دليل تشغيل</item>
+        <item quantity="other">بحث في %1$s دليل تشغيل</item>
+    </plurals>
     <string name="settingsRunbooksFolder">مجلد أدلة التشغيل الخاص بك</string>
     <string name="settingsRunbooksFolderHere">هنا توجد أدلة التشغيل التي يصنعها لك نائب القبطان أو ينسخها لك.</string>
     <string name="settingsRunbooksFolderRemote">مجلد أدلة التشغيل الخاص بك موجود على %1$s. افتح أدلة التشغيل واعرضها هناك.</string>
     <string name="settingsRunbooksFromProjectNamed">من مشاريعك: %1$s</string>
     <string name="settingsRunbooksFromProjects">من مشاريعك</string>
+    <string name="settingsRunbooksGuide">الدليل</string>
+    <string name="settingsRunbooksGuideFailed">تعذّرت قراءة إرشادات دليل التشغيل هذا.</string>
     <string name="settingsRunbooksMakeYourOwn">اصنع دليلك</string>
+    <string name="settingsRunbooksNoMatch">لا توجد أدلة تشغيل مطابقة.</string>
+    <string name="settingsRunbooksOff">متوقف</string>
+    <string name="settingsRunbooksOn">مفعّل</string>
+    <string name="settingsRunbooksOnOff">المفعّلة: %2$s، المتوقفة: %1$s.</string>
     <string name="settingsRunbooksOpenFailed">تعذّر فتح هذا المجلد. حاول مرة أخرى.</string>
     <string name="settingsRunbooksOpenFolder">فتح المجلد</string>
     <string name="settingsRunbooksPanels">أثناء تشغيله، يعرض %1$s على أشرطتك.</string>
+    <string name="settingsRunbooksPanelsTerm">اللوحات</string>
     <string name="settingsRunbooksPersonalPolicy">غير مستخدم: أوقفت مؤسستك أدلة التشغيل الخاصة بك، بما فيها نسخك من أدلة التشغيل المضمّنة. يُستخدم دليل التشغيل المضمّن الذي استبدلته نسختك مكانها.</string>
     <string name="settingsRunbooksProjectAsking">بطاقة إضافته بانتظار إجابتك.</string>
     <string name="settingsRunbooksProjectAsksMore">تطلب لوحاته عند %1$s أن تقرأ أو تفعل أكثر مما وافقت عليه. تبقى النسخة التي أضفتها تعمل حتى تسمح بها.</string>
@@ -9157,11 +9198,18 @@
     <string name="settingsRunbooksProjectRemoved">أُزيل مجلده عند الإيداع %1$s في تغيير لم تدمجه أنت. التطبيق يوقفه.</string>
     <string name="settingsRunbooksProjectReplaces">ما دام قيد التشغيل، يكون %1$s متوقفًا لمهام هذا المشروع.</string>
     <string name="settingsRunbooksProjectWaiting">تغيّر مجلده عند الإيداع %1$s في تغيير لم تدمجه أنت. تبقى النسخة التي أضفتها مستخدمة حتى تطبّق هذا التغيير.</string>
+    <string name="settingsRunbooksReadBy">يقرؤه</string>
+    <string name="settingsRunbooksReadByBoth">نائب القبطان والطاقم</string>
+    <string name="settingsRunbooksReadByCrew">الطاقم</string>
+    <string name="settingsRunbooksReadByFirstMate">نائب القبطان</string>
+    <string name="settingsRunbooksReadWhen">يُقرأ حين</string>
     <string name="settingsRunbooksRemoveAsk">إزالة %1$s؟ تُزال معه ملفاته والبيانات المحفوظة للوحاته.</string>
     <string name="settingsRunbooksRemoveConfirm">إزالة</string>
     <string name="settingsRunbooksRemoveKeep">إبقاء</string>
     <string name="settingsRunbooksRemoveNamed">إزالة %1$s</string>
     <string name="settingsRunbooksReplacedByPolicy">متوقف: تُبقي مؤسستك دليل التشغيل %1$s قيد التشغيل مكانه. لا يمكن تغيير ذلك هنا.</string>
+    <string name="settingsRunbooksSkills">المهارات</string>
+    <string name="settingsRunbooksUnavailable">غير متاح</string>
     <string name="settingsRunbooksView">عرض</string>
     <string name="settingsRunbooksViewLabel">عرض %1$s</string>
     <string name="settingsRunbooksYours">أدلتك</string>

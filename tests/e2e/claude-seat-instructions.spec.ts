@@ -10,6 +10,7 @@ import { runbookManifestSchema } from "../../src/shared/runbooks";
 import { scratchDir } from "../helpers/scratchDirs";
 import { CLAUDE_SEAT_MODEL, claudeSeatRequests, launchClaudeSeat, say } from "./claudeSeat";
 import { waitForFirstmateIdle } from "./crew";
+import { leaveSettings } from "./handoverCards";
 import type { LaunchedApp } from "./launch";
 import { sdkBundledClaudeClient } from "./mockClaudeClient";
 import {
@@ -20,7 +21,7 @@ import {
 } from "./mockProvider";
 import { servedInstructions } from "./providerRequest";
 import { feedLine } from "./rails";
-import { settingRow } from "./settings";
+import { runbookEntry } from "./settings";
 import { shownCard } from "./stack";
 import { pressKey } from "./windowKeys";
 
@@ -83,14 +84,15 @@ test("changed instructions start a new conversation on Claude that serves them",
   );
   if (!runbooksTab) throw new Error("The built-in Runbooks tab is missing.");
   await pressKey(page.getByRole("tab", { name: runbooksTab.label, exact: true }), "Enter");
-  const control = settingRow(page, `runbook-${workflows.id}`).getByRole("switch", {
+  const control = (await runbookEntry(page, workflows.id)).getByRole("switch", {
     name: workflows.name,
     exact: true,
   });
   await expect(control).toHaveAttribute("aria-checked", "true");
   await pressKey(control, "Space");
   await expect(control).toHaveAttribute("aria-checked", "false");
-  await page.keyboard.press("Escape");
+  // Escape closes the runbook's entry first, then Settings.
+  await leaveSettings(page);
 
   await say(page, `which word was it? ${ANSWER_PROMPT_MARKER}`);
   await expect(

@@ -5608,6 +5608,9 @@
     <string name="settingsAutomationCard">卡片：%1$s</string>
     <string name="settingsAutomationClockHere">这台电脑的时钟</string>
     <string name="settingsAutomationClockThere">%1$s 上的时钟</string>
+    <plurals name="settingsAutomationCount">
+        <item quantity="other">%1$s 个自动化</item>
+    </plurals>
     <string name="settingsAutomationDateAndTime">日期和时间</string>
     <string name="settingsAutomationDelete">删除</string>
     <string name="settingsAutomationDeleteForGood">永久删除</string>
@@ -5646,6 +5649,9 @@
     <string name="settingsAutomationFilterTaggedTag">标签名称模式，例如 ^v[0-9]</string>
     <string name="settingsAutomationFilterTaggedTasks">任务（一个或多个，用逗号分隔）</string>
     <string name="settingsAutomationFilterXFrom">来自（X 用户名，例如 @handle，留空表示任何人）</string>
+    <plurals name="settingsAutomationFind">
+        <item quantity="other">在 %1$s 个自动化中查找</item>
+    </plurals>
     <string name="settingsAutomationFirstMateGets">你的大副会收到</string>
     <string name="settingsAutomationFri">周五</string>
     <string name="settingsAutomationFriday">星期五</string>
@@ -5737,6 +5743,7 @@
     <string name="settingsAutomationResume">恢复</string>
     <string name="settingsAutomationReviewSends">这条提示及其计划详情会发送到你的 AI 订阅，并保留在大副的对话中。不会有其他内容获得新的访问权限。</string>
     <string name="settingsAutomationReviewSendsEvents">这条提示和每个事件的简短摘要会发送到你的 AI 订阅，并保留在大副的对话中。不会有其他内容获得新的访问权限。</string>
+    <string name="settingsAutomationRules">日程和事件</string>
     <string name="settingsAutomationRunCatchingUp">计划于 %1$s，发送于 %2$s，在应用关闭后补上</string>
     <plurals name="settingsAutomationRunCatchingUpMissed">
         <item quantity="other">计划于 %2$s，发送于 %3$s，补上 %1$s 次错过的运行</item>
@@ -7734,9 +7741,13 @@
     <string name="settingsRunbookSequencesName">常用工作流程</string>
     <string name="settingsRunbookTestingDescription">规划和修改项目代码时的测试指南。</string>
     <string name="settingsRunbookTestingName">测试规则</string>
+    <string name="settingsRunbooksAbout">操作手册是你的大副和船员们在合适时机阅读的指引。</string>
     <string name="settingsRunbooksAsk">用你自己的话问大副。例如：</string>
     <string name="settingsRunbooksBlockedPolicy">未使用：你的组织不允许添加此操作手册的位置。被它替换的内置操作手册会代替它使用。</string>
     <string name="settingsRunbooksBuiltIn">内置</string>
+    <plurals name="settingsRunbooksCount">
+        <item quantity="other">%1$s 本操作手册</item>
+    </plurals>
     <string name="settingsRunbooksExampleAdd">添加别人分享的网址或文件夹里的操作手册。</string>
     <string name="settingsRunbooksExampleCopy">复制%1$s，让它总是先规划再构建。</string>
     <string name="settingsRunbooksExampleShort">做一本操作手册，告诉大副我喜欢简短的回答。</string>
@@ -7745,15 +7756,25 @@
     <string name="settingsRunbooksFilesClose">关闭文件</string>
     <string name="settingsRunbooksFilesEmpty">此文件夹为空。</string>
     <string name="settingsRunbooksFilesOn">%1$s 上的文件 · 只读</string>
+    <plurals name="settingsRunbooksFind">
+        <item quantity="other">在 %1$s 本操作手册中查找</item>
+    </plurals>
     <string name="settingsRunbooksFolder">你的操作手册文件夹</string>
     <string name="settingsRunbooksFolderHere">大副为你制作或复制的操作手册存放在这里。</string>
     <string name="settingsRunbooksFolderRemote">你的操作手册文件夹在 %1$s 上。请在那里打开和查看操作手册。</string>
     <string name="settingsRunbooksFromProjectNamed">来自你的项目：%1$s</string>
     <string name="settingsRunbooksFromProjects">来自你的项目</string>
+    <string name="settingsRunbooksGuide">指南</string>
+    <string name="settingsRunbooksGuideFailed">无法读取这本操作手册的指南。</string>
     <string name="settingsRunbooksMakeYourOwn">自己制作</string>
+    <string name="settingsRunbooksNoMatch">没有匹配的操作手册。</string>
+    <string name="settingsRunbooksOff">关闭</string>
+    <string name="settingsRunbooksOn">开启</string>
+    <string name="settingsRunbooksOnOff">%2$s 本开启，%1$s 本关闭。</string>
     <string name="settingsRunbooksOpenFailed">无法打开这个文件夹。请再试一次。</string>
     <string name="settingsRunbooksOpenFolder">打开文件夹</string>
     <string name="settingsRunbooksPanels">开启时，会在侧栏上显示 %1$s。</string>
+    <string name="settingsRunbooksPanelsTerm">面板</string>
     <string name="settingsRunbooksPersonalPolicy">未使用：你的组织关闭了你自己的操作手册，包括你复制的内置操作手册。被你的副本替换的内置操作手册会代替它使用。</string>
     <string name="settingsRunbooksProjectAsking">它的添加卡片正在等你回答。</string>
     <string name="settingsRunbooksProjectAsksMore">它在 %1$s 的面板要求读取或执行超出你同意范围的内容。在你允许之前，仍使用你添加的版本。</string>
@@ -7767,11 +7788,18 @@
     <string name="settingsRunbooksProjectRemoved">它的文件夹在提交 %1$s 中被移除，该更改不是你合并的。应用会关闭它。</string>
     <string name="settingsRunbooksProjectReplaces">它开启期间，%1$s 在此项目的任务中保持关闭。</string>
     <string name="settingsRunbooksProjectWaiting">它的文件夹在提交 %1$s 中被更改，该更改不是你合并的。在你应用此更改之前，仍使用你添加的版本。</string>
+    <string name="settingsRunbooksReadBy">阅读者</string>
+    <string name="settingsRunbooksReadByBoth">你的大副和船员们</string>
+    <string name="settingsRunbooksReadByCrew">船员们</string>
+    <string name="settingsRunbooksReadByFirstMate">你的大副</string>
+    <string name="settingsRunbooksReadWhen">阅读时机</string>
     <string name="settingsRunbooksRemoveAsk">移除 %1$s？它的文件和其面板保存的数据会一并移除。</string>
     <string name="settingsRunbooksRemoveConfirm">移除</string>
     <string name="settingsRunbooksRemoveKeep">保留</string>
     <string name="settingsRunbooksRemoveNamed">移除 %1$s</string>
     <string name="settingsRunbooksReplacedByPolicy">已关闭：你的组织保持“%1$s”操作手册开启以代替它。无法在此更改。</string>
+    <string name="settingsRunbooksSkills">技能</string>
+    <string name="settingsRunbooksUnavailable">不可用</string>
     <string name="settingsRunbooksView">查看</string>
     <string name="settingsRunbooksViewLabel">查看 %1$s</string>
     <string name="settingsRunbooksYours">你的</string>

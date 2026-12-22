@@ -5608,6 +5608,9 @@
     <string name="settingsAutomationCard">Thẻ: %1$s</string>
     <string name="settingsAutomationClockHere">Đồng hồ của máy tính này</string>
     <string name="settingsAutomationClockThere">Đồng hồ trên %1$s</string>
+    <plurals name="settingsAutomationCount">
+        <item quantity="other">%1$s tự động hóa</item>
+    </plurals>
     <string name="settingsAutomationDateAndTime">Ngày và giờ</string>
     <string name="settingsAutomationDelete">Xóa</string>
     <string name="settingsAutomationDeleteForGood">Xóa vĩnh viễn</string>
@@ -5646,6 +5649,9 @@
     <string name="settingsAutomationFilterTaggedTag">Mẫu tên tag, chẳng hạn ^v[0-9]</string>
     <string name="settingsAutomationFilterTaggedTasks">Tác vụ (một hoặc nhiều, cách nhau bằng dấu phẩy)</string>
     <string name="settingsAutomationFilterXFrom">Từ (tên người dùng X, chẳng hạn @handle, để trống cho bất kỳ ai)</string>
+    <plurals name="settingsAutomationFind">
+        <item quantity="other">Tìm trong %1$s tự động hóa</item>
+    </plurals>
     <string name="settingsAutomationFirstMateGets">Thuyền phó của bạn sẽ nhận</string>
     <string name="settingsAutomationFri">Th 6</string>
     <string name="settingsAutomationFriday">Thứ Sáu</string>
@@ -5737,6 +5743,7 @@
     <string name="settingsAutomationResume">Tiếp tục</string>
     <string name="settingsAutomationReviewSends">Yêu cầu này và chi tiết lịch chạy sẽ được gửi đến gói đăng ký AI của bạn và lưu trong cuộc trò chuyện của thuyền phó. Không có gì khác được cấp thêm quyền truy cập.</string>
     <string name="settingsAutomationReviewSendsEvents">Yêu cầu này và bản tóm tắt ngắn của từng sự kiện sẽ được gửi đến gói đăng ký AI của bạn và lưu trong cuộc trò chuyện của thuyền phó. Không có gì khác được cấp thêm quyền truy cập.</string>
+    <string name="settingsAutomationRules">Lịch và sự kiện</string>
     <string name="settingsAutomationRunCatchingUp">Dự kiến %1$s, đã gửi %2$s, chạy bù sau khi ứng dụng đóng</string>
     <plurals name="settingsAutomationRunCatchingUpMissed">
         <item quantity="other">Dự kiến %2$s, đã gửi %3$s, chạy bù %1$s lần chạy bị lỡ</item>
@@ -7734,9 +7741,13 @@
     <string name="settingsRunbookSequencesName">Quy trình làm việc thường gặp</string>
     <string name="settingsRunbookTestingDescription">Hướng dẫn kiểm thử khi lập kế hoạch và thay đổi mã trên dự án.</string>
     <string name="settingsRunbookTestingName">Quy tắc kiểm thử</string>
+    <string name="settingsRunbooksAbout">Quy trình là hướng dẫn mà thuyền phó và thủy thủ đoàn đọc khi đến lúc cần.</string>
     <string name="settingsRunbooksAsk">Hỏi thuyền phó bằng lời của chính bạn. Ví dụ:</string>
     <string name="settingsRunbooksBlockedPolicy">Không dùng: tổ chức của bạn không cho phép nơi đã thêm quy trình này. Quy trình có sẵn mà nó đã thay thế sẽ được dùng thay vào đó.</string>
     <string name="settingsRunbooksBuiltIn">Tích hợp sẵn</string>
+    <plurals name="settingsRunbooksCount">
+        <item quantity="other">%1$s quy trình</item>
+    </plurals>
     <string name="settingsRunbooksExampleAdd">Thêm quy trình tại một địa chỉ web hoặc thư mục có người chia sẻ.</string>
     <string name="settingsRunbooksExampleCopy">Sao chép %1$s và chỉnh để luôn lập kế hoạch trước khi xây dựng.</string>
     <string name="settingsRunbooksExampleShort">Tạo một quy trình báo với thuyền phó rằng tôi thích câu trả lời ngắn gọn.</string>
@@ -7745,15 +7756,25 @@
     <string name="settingsRunbooksFilesClose">Đóng tệp</string>
     <string name="settingsRunbooksFilesEmpty">Thư mục này trống.</string>
     <string name="settingsRunbooksFilesOn">Tệp trên %1$s · Chỉ đọc</string>
+    <plurals name="settingsRunbooksFind">
+        <item quantity="other">Tìm trong %1$s quy trình</item>
+    </plurals>
     <string name="settingsRunbooksFolder">Thư mục quy trình của bạn</string>
     <string name="settingsRunbooksFolderHere">Các quy trình mà thuyền phó tạo hoặc sao chép cho bạn được lưu ở đây.</string>
     <string name="settingsRunbooksFolderRemote">Thư mục quy trình của bạn nằm trên %1$s. Hãy mở và xem các quy trình tại đó.</string>
     <string name="settingsRunbooksFromProjectNamed">Từ các dự án của bạn: %1$s</string>
     <string name="settingsRunbooksFromProjects">Từ các dự án của bạn</string>
+    <string name="settingsRunbooksGuide">Hướng dẫn</string>
+    <string name="settingsRunbooksGuideFailed">Không đọc được hướng dẫn của quy trình này.</string>
     <string name="settingsRunbooksMakeYourOwn">Tự tạo quy trình</string>
+    <string name="settingsRunbooksNoMatch">Không có quy trình nào phù hợp.</string>
+    <string name="settingsRunbooksOff">Tắt</string>
+    <string name="settingsRunbooksOn">Bật</string>
+    <string name="settingsRunbooksOnOff">%2$s đang bật, %1$s đang tắt.</string>
     <string name="settingsRunbooksOpenFailed">Không thể mở thư mục này. Vui lòng thử lại.</string>
     <string name="settingsRunbooksOpenFolder">Mở thư mục</string>
     <string name="settingsRunbooksPanels">Khi đang bật, mục này hiển thị %1$s trên thanh bên của bạn.</string>
+    <string name="settingsRunbooksPanelsTerm">Bảng</string>
     <string name="settingsRunbooksPersonalPolicy">Không dùng: tổ chức của bạn đã tắt các quy trình của riêng bạn, kể cả bản sao quy trình có sẵn. Quy trình có sẵn mà bản sao đã thay thế sẽ được dùng thay vào đó.</string>
     <string name="settingsRunbooksProjectAsking">Thẻ thêm quy trình này đang chờ câu trả lời của bạn.</string>
     <string name="settingsRunbooksProjectAsksMore">Các bảng của nó tại %1$s muốn đọc hoặc làm nhiều hơn những gì bạn đã đồng ý. Phiên bản bạn đã thêm vẫn được dùng cho đến khi bạn cho phép.</string>
@@ -7767,11 +7788,18 @@
     <string name="settingsRunbooksProjectRemoved">Thư mục của quy trình này đã bị xóa tại %1$s trong một thay đổi bạn chưa gộp. Nhấn Áp dụng sẽ tắt quy trình.</string>
     <string name="settingsRunbooksProjectReplaces">Khi quy trình này đang bật, %1$s sẽ tắt với các tác vụ của dự án này.</string>
     <string name="settingsRunbooksProjectWaiting">Thư mục của quy trình này đã thay đổi tại %1$s trong một thay đổi bạn chưa gộp. Phiên bản bạn đã thêm vẫn được dùng cho đến khi bạn áp dụng thay đổi này.</string>
+    <string name="settingsRunbooksReadBy">Người đọc</string>
+    <string name="settingsRunbooksReadByBoth">Thuyền phó và thủy thủ đoàn</string>
+    <string name="settingsRunbooksReadByCrew">Thủy thủ đoàn</string>
+    <string name="settingsRunbooksReadByFirstMate">Thuyền phó</string>
+    <string name="settingsRunbooksReadWhen">Đọc khi</string>
     <string name="settingsRunbooksRemoveAsk">Gỡ bỏ %1$s? Các tệp của nó và dữ liệu đã lưu của các bảng đi kèm sẽ bị gỡ cùng.</string>
     <string name="settingsRunbooksRemoveConfirm">Gỡ bỏ</string>
     <string name="settingsRunbooksRemoveKeep">Giữ lại</string>
     <string name="settingsRunbooksRemoveNamed">Gỡ bỏ %1$s</string>
     <string name="settingsRunbooksReplacedByPolicy">Tắt: tổ chức của bạn giữ quy trình %1$s bật thay cho nó. Không thể thay đổi ở đây.</string>
+    <string name="settingsRunbooksSkills">Kỹ năng</string>
+    <string name="settingsRunbooksUnavailable">Không dùng được</string>
     <string name="settingsRunbooksView">Xem</string>
     <string name="settingsRunbooksViewLabel">Xem %1$s</string>
     <string name="settingsRunbooksYours">Của bạn</string>

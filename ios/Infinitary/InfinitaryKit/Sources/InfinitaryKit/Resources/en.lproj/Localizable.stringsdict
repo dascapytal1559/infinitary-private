@@ -3475,6 +3475,38 @@
       <string>%1$@ · %2$ld need a sign-in</string>
     </dict>
   </dict>
+  <key>settingsAutomationCount</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>%1$ld automation</string>
+      <key>other</key>
+      <string>%1$ld automations</string>
+    </dict>
+  </dict>
+  <key>settingsAutomationFind</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>Find in %1$ld automation</string>
+      <key>other</key>
+      <string>Find in %1$ld automations</string>
+    </dict>
+  </dict>
   <key>settingsAutomationRunCatchingUpMissed</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>
@@ -4449,6 +4481,38 @@
       <string>%1$ld task</string>
       <key>other</key>
       <string>%1$ld tasks</string>
+    </dict>
+  </dict>
+  <key>settingsRunbooksCount</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>%1$ld runbook</string>
+      <key>other</key>
+      <string>%1$ld runbooks</string>
+    </dict>
+  </dict>
+  <key>settingsRunbooksFind</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>Find in %1$ld runbook</string>
+      <key>other</key>
+      <string>Find in %1$ld runbooks</string>
     </dict>
   </dict>
   <key>settingsSecretsCountedUses</key>

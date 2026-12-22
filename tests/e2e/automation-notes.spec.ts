@@ -4,6 +4,7 @@ import { openDatabase } from "../../src/core/storage/db";
 import { ScheduleStore } from "../../src/core/storage/scheduleStore";
 import * as m from "../../src/shared/i18n/messages.generated";
 import { scratchDir } from "../helpers/scratchDirs";
+import { leaveSettings } from "./handoverCards";
 import { launchApp } from "./launch";
 import { feedLineOf } from "./rails";
 import { settingsSection } from "./settings";
@@ -95,8 +96,8 @@ test("a rule's notes are edited, saved, read back and cleared in Settings by key
     await expect(tab.locator("[data-automation-notes-version]")).toHaveCount(3);
 
     // Each save left one Activity line naming the captain, read once Settings
-    // no longer covers the Activity panel.
-    await page.keyboard.press("Escape");
+    // no longer covers the Activity panel; Escape closes the rule's entry first.
+    await leaveSettings(page);
     for (const cleared of [false, true]) {
       await expect(
         feedLineOf(page, {

@@ -13,6 +13,7 @@ import { runbookManifestSchema } from "../../src/shared/runbooks";
 import { scratchDir } from "../helpers/scratchDirs";
 import { waitForFirstmateIdle } from "./crew";
 import { cardBody, panelBody } from "./frames";
+import { leaveSettings } from "./handoverCards";
 import { launchApp } from "./launch";
 import { promptInput } from "./prompt";
 import { servedInstructions } from "./providerRequest";
@@ -22,7 +23,7 @@ import {
   installRunbook,
   REMOVE_RUNBOOK_PROMPT_MARKER,
 } from "./scenarios/installRunbook";
-import { settingRow } from "./settings";
+import { runbookEntry } from "./settings";
 import { expectNoCard, shownCard } from "./stack";
 import { pressKey } from "./windowKeys";
 
@@ -110,26 +111,23 @@ test("add a runbook only on consent, keep its replacement and remove it by talki
     ).toEqual([[panelId, manifest.id, null]]);
     await at.page.getByRole("button", { name: "Settings", exact: true }).click();
     await at.page.getByRole("tab", { name: "Runbooks", exact: true }).click();
-    await expect(settingRow(at.page, `runbook-${manifest.id}`).getByRole("switch")).toHaveAttribute(
-      "aria-checked",
-      "true",
-    );
-    await expect(
-      settingRow(at.page, `runbook-${workflows.id}`).getByRole("switch"),
-    ).toHaveAttribute("aria-checked", "false");
-    await pressKey(settingRow(at.page, `runbook-${workflows.id}`).getByRole("switch"), "Space");
-    await expect(
-      settingRow(at.page, `runbook-${workflows.id}`).getByRole("switch"),
-    ).toHaveAttribute("aria-checked", "true");
-    const added = settingRow(at.page, `runbook-${manifest.id}`).getByRole("switch");
+    const added = (await runbookEntry(at.page, manifest.id)).getByRole("switch");
+    await expect(added).toHaveAttribute("aria-checked", "true");
+    const builtIn = (await runbookEntry(at.page, workflows.id)).getByRole("switch");
+    await expect(builtIn).toHaveAttribute("aria-checked", "false");
+    await pressKey(builtIn, "Space");
+    await expect(builtIn).toHaveAttribute("aria-checked", "true");
+    await runbookEntry(at.page, manifest.id);
     await pressKey(added, "Space");
     await expect(added).toHaveAttribute("aria-checked", "false");
     await pressKey(added, "Space");
     await expect(added).toHaveAttribute("aria-checked", "true");
-    await expect(
-      settingRow(at.page, `runbook-${workflows.id}`).getByRole("switch"),
-    ).toHaveAttribute("aria-checked", "false");
-    await at.page.keyboard.press("Escape");
+    await expect((await runbookEntry(at.page, workflows.id)).getByRole("switch")).toHaveAttribute(
+      "aria-checked",
+      "false",
+    );
+    // Escape closes the runbook's entry first, then Settings.
+    await leaveSettings(at.page);
     await expect(
       feedLine(
         at.page,

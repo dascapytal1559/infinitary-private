@@ -4,6 +4,7 @@ import { automationWords, Scheduler } from "../../src/core/orchestrator/schedule
 import { openDatabase } from "../../src/core/storage/db";
 import { ScheduleStore } from "../../src/core/storage/scheduleStore";
 import { scratchDir } from "../helpers/scratchDirs";
+import { leaveSettings } from "./handoverCards";
 import { askFirstmate } from "./lastTurn";
 import { launchApp } from "./launch";
 import { APP_CATALOG_PROMPT_MARKER } from "./mockProvider";
@@ -84,7 +85,8 @@ test("Settings → Automation's changes and the first mate's take one path and n
     await tab.locator(`[data-automation-row="${audit.id}"]`).getByRole("button").first().click();
     await tab.getByRole("button", { name: "Pause", exact: true }).click();
     await expect(tab.getByRole("button", { name: "Resume", exact: true })).toBeVisible();
-    await page.keyboard.press("Escape");
+    // Escape closes the rule's entry first, then Settings.
+    await leaveSettings(page);
     await expect(
       feedLineOf(page, {
         type: "personalized",

@@ -8,7 +8,7 @@ import { Button } from "../design/core/Button";
 import { Switch } from "../design/core/Switch";
 import { shortCommit } from "./AutomationFileRule";
 import { PolicyLockedLine, PolicyLockedValue, useManagedPolicy } from "./policyLock";
-import { ROW_GAP, SECTION_GAP, SETTINGS_QUIET_TEXT, SectionLabel, SettingRow } from "./settingRows";
+import { ROW_GAP, SETTINGS_QUIET_TEXT } from "./settingRows";
 
 type ProjectBook = RunbookView & { project: ProjectRunbookView };
 
@@ -18,119 +18,81 @@ function bringAddCardForward(id: string): void {
 }
 
 /**
- * Settings, Runbooks' From your projects (docs/runbooks.md, "From a
- * project"): each runbook a repository's own folder brings, grouped by the
- * project it serves, naming its repository and commit. Its switch puts up
- * the add card the first time, and a change the captain did not merge
- * shows each changed file Before and After with Apply, which takes the
- * commit shown.
+ * Settings, Runbooks' open runbook from a project (docs/runbooks.md, "From a
+ * project"): the repository and commit it comes from, what waits on the
+ * captain, and a change the captain did not merge, each changed file Before
+ * and After with Apply, which takes the commit shown.
  */
-export function ProjectRunbookGroup({
-  books,
+export function ProjectRunbookLines({
+  book,
   saving,
   save,
 }: {
-  books: readonly RunbookView[];
+  book: RunbookView;
   saving: boolean;
   save: (run: () => Promise<RunbookView[]>) => Promise<unknown>;
 }) {
   const policy = useManagedPolicy();
-  const own = books.filter((book): book is ProjectBook => book.project !== undefined);
-  if (own.length === 0) return null;
-  const projects = [...new Map(own.map((book) => [book.project.id, book.project.name])).entries()];
+  if (!book.project) return null;
+  const own = book as ProjectBook;
   return (
-    <section
-      data-runbooks-group="projects"
-      aria-label={m.settingsRunbooksFromProjects()}
-      style={{ marginTop: SECTION_GAP }}
-    >
-      <SectionLabel>{m.settingsRunbooksFromProjects()}</SectionLabel>
-      <div style={{ display: "flex", flexDirection: "column", gap: SECTION_GAP }}>
-        {projects.map(([id, name]) => (
-          <section
-            key={id}
-            data-runbooks-project={id}
-            aria-label={name}
-            style={{ display: "flex", flexDirection: "column", gap: ROW_GAP }}
-          >
-            <span style={{ fontSize: "var(--text-sm)", fontWeight: 500, color: "var(--fg-1)" }}>
-              {name}
-            </span>
-            {own
-              .filter((book) => book.project.id === id)
-              .map((book) => (
-                <SettingRow
-                  key={book.id}
-                  id={`runbook-${book.id}`}
-                  title={book.name}
-                  description={book.description}
-                  error={book.error}
-                  detail={
-                    <>
-                      <span data-runbook-from="">
-                        {book.project.commit
-                          ? m.settingsRunbooksProjectFrom({
-                              repository: book.project.repository.name,
-                              commit: shortCommit(book.project.commit),
-                            })
-                          : book.project.repository.name}
-                      </span>
-                      {book.project.asking ? (
-                        <div style={QUIET}>{m.settingsRunbooksProjectAsking()}</div>
-                      ) : null}
-                      {book.project.replaces ? (
-                        <div style={QUIET}>
-                          {m.settingsRunbooksProjectReplaces({ name: book.project.replaces })}
-                        </div>
-                      ) : null}
-                      {book.project.panels?.length ? (
-                        <div style={QUIET} data-runbook-panels="">
-                          {m.settingsRunbooksProjectPanels({
-                            panels: formatList(book.project.panels),
-                          })}
-                        </div>
-                      ) : null}
-                      {book.project.policyOff ? (
-                        <div data-policy-line="" style={QUIET}>
-                          {m.settingsRunbooksProjectPolicy()}
-                          <PolicyLockedLine policy={policy} policyKey="disableRepositorySkills" />
-                        </div>
-                      ) : null}
-                      {book.project.waiting ? (
-                        <Waiting book={book} saving={saving} save={save} />
-                      ) : null}
-                    </>
-                  }
-                  control={
-                    book.error ? null : book.project.policyOff ? (
-                      <PolicyLockedValue>{m.settingsPolicyOff()}</PolicyLockedValue>
-                    ) : (
-                      <Switch
-                        aria-label={book.name}
-                        checked={book.enabled}
-                        disabled={saving}
-                        onChange={(enabled) =>
-                          void save(async () => {
-                            const next = await window.infinitary.settings.setRunbook(
-                              book.id,
-                              enabled,
-                            );
-                            // Settings covers the stage, so the add card this press put up comes forward.
-                            if (next.find((each) => each.id === book.id)?.project?.asking) {
-                              bringAddCardForward(book.id);
-                            }
-                            return next;
-                          })
-                        }
-                      />
-                    )
-                  }
-                />
-              ))}
-          </section>
-        ))}
-      </div>
-    </section>
+    <div style={{ display: "flex", flexDirection: "column", gap: ROW_GAP, marginTop: ROW_GAP }}>
+      <span data-runbook-from="" style={QUIET}>
+        {own.project.commit
+          ? m.settingsRunbooksProjectFrom({
+              repository: own.project.repository.name,
+              commit: shortCommit(own.project.commit),
+            })
+          : own.project.repository.name}
+      </span>
+      {own.project.asking ? <div style={QUIET}>{m.settingsRunbooksProjectAsking()}</div> : null}
+      {own.project.replaces ? (
+        <div style={QUIET}>{m.settingsRunbooksProjectReplaces({ name: own.project.replaces })}</div>
+      ) : null}
+      {own.project.panels?.length ? (
+        <div style={QUIET} data-runbook-panels="">
+          {m.settingsRunbooksProjectPanels({ panels: formatList(own.project.panels) })}
+        </div>
+      ) : null}
+      {own.project.policyOff ? (
+        <div data-policy-line="" style={QUIET}>
+          {m.settingsRunbooksProjectPolicy()}
+          <PolicyLockedLine policy={policy} policyKey="disableRepositorySkills" />
+        </div>
+      ) : null}
+      {own.project.waiting ? <Waiting book={own} saving={saving} save={save} /> : null}
+    </div>
+  );
+}
+
+/** Its switch puts up the add card the first time; the policy that turns projects' runbooks off holds it. */
+export function ProjectRunbookSwitch({
+  book,
+  saving,
+  save,
+}: {
+  book: RunbookView;
+  saving: boolean;
+  save: (run: () => Promise<RunbookView[]>) => Promise<unknown>;
+}) {
+  if (book.project?.policyOff)
+    return <PolicyLockedValue>{m.settingsPolicyOff()}</PolicyLockedValue>;
+  return (
+    <Switch
+      aria-label={book.name}
+      checked={book.enabled}
+      disabled={saving}
+      onChange={(enabled) =>
+        void save(async () => {
+          const next = await window.infinitary.settings.setRunbook(book.id, enabled);
+          // Settings covers the stage, so the add card this press put up comes forward.
+          if (next.find((each) => each.id === book.id)?.project?.asking) {
+            bringAddCardForward(book.id);
+          }
+          return next;
+        })
+      }
+    />
   );
 }
 

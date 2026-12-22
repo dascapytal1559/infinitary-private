@@ -5825,6 +5825,10 @@
     <string name="settingsAutomationCard">Karte: %1$s</string>
     <string name="settingsAutomationClockHere">Die Uhr dieses Computers</string>
     <string name="settingsAutomationClockThere">Die Uhr auf %1$s</string>
+    <plurals name="settingsAutomationCount">
+        <item quantity="one">%1$s Automatisierung</item>
+        <item quantity="other">%1$s Automatisierungen</item>
+    </plurals>
     <string name="settingsAutomationDateAndTime">Datum und Uhrzeit</string>
     <string name="settingsAutomationDelete">Löschen</string>
     <string name="settingsAutomationDeleteForGood">Endgültig löschen</string>
@@ -5863,6 +5867,10 @@
     <string name="settingsAutomationFilterTaggedTag">Muster für den Tag-Namen, etwa ^v[0-9]</string>
     <string name="settingsAutomationFilterTaggedTasks">Aufgaben (eine oder mehrere, durch Kommas getrennt)</string>
     <string name="settingsAutomationFilterXFrom">Von (ein X-Handle, etwa @handle, leer für alle)</string>
+    <plurals name="settingsAutomationFind">
+        <item quantity="one">In %1$s Automatisierung suchen</item>
+        <item quantity="other">In %1$s Automatisierungen suchen</item>
+    </plurals>
     <string name="settingsAutomationFirstMateGets">Dein erster Offizier bekommt</string>
     <string name="settingsAutomationFri">Fr</string>
     <string name="settingsAutomationFriday">Freitag</string>
@@ -5954,6 +5962,7 @@
     <string name="settingsAutomationResume">Fortsetzen</string>
     <string name="settingsAutomationReviewSends">Diese Nachricht und ihre Zeitplanangaben gehen an dein KI-Abo und bleiben in der Unterhaltung deines ersten Offiziers. Sonst bekommt nichts neuen Zugriff.</string>
     <string name="settingsAutomationReviewSendsEvents">Diese Nachricht und eine kurze Zusammenfassung jedes Ereignisses gehen an dein KI-Abo und bleiben in der Unterhaltung deines ersten Offiziers. Sonst bekommt nichts neuen Zugriff.</string>
+    <string name="settingsAutomationRules">Zeitpläne und Ereignisse</string>
     <string name="settingsAutomationRunCatchingUp">Geplant %1$s, gesendet %2$s, nachgeholt, nachdem die App geschlossen war</string>
     <plurals name="settingsAutomationRunCatchingUpMissed">
         <item quantity="one">Geplant %2$s, gesendet %3$s, holt %1$s verpassten Lauf nach</item>
@@ -8012,9 +8021,14 @@
     <string name="settingsRunbookSequencesName">Gängige Abläufe</string>
     <string name="settingsRunbookTestingDescription">Testanleitung für Planung und Codeänderungen in einem Projekt.</string>
     <string name="settingsRunbookTestingName">Testregeln</string>
+    <string name="settingsRunbooksAbout">Ein Leitfaden ist eine Anleitung, die dein erster Offizier und deine Crew lesen, wenn ihr Moment kommt.</string>
     <string name="settingsRunbooksAsk">Frag deinen ersten Offizier, in deinen eigenen Worten. Zum Beispiel:</string>
     <string name="settingsRunbooksBlockedPolicy">Nicht verwendet: Deine Organisation erlaubt den Ort nicht, von dem dieser Leitfaden hinzugefügt wurde. Ein mitgelieferter Leitfaden, den er ersetzt hat, wird stattdessen verwendet.</string>
     <string name="settingsRunbooksBuiltIn">Mitgeliefert</string>
+    <plurals name="settingsRunbooksCount">
+        <item quantity="one">%1$s Leitfaden</item>
+        <item quantity="other">%1$s Leitfäden</item>
+    </plurals>
     <string name="settingsRunbooksExampleAdd">Füge den Leitfaden aus einer Webadresse oder einem Ordner hinzu, den jemand geteilt hat.</string>
     <string name="settingsRunbooksExampleCopy">Kopiere %1$s und sorge dafür, dass immer vor dem Bauen geplant wird.</string>
     <string name="settingsRunbooksExampleShort">Erstelle einen Leitfaden, der dem ersten Offizier sagt, dass ich kurze Antworten mag.</string>
@@ -8023,15 +8037,26 @@
     <string name="settingsRunbooksFilesClose">Dateien schließen</string>
     <string name="settingsRunbooksFilesEmpty">Dieser Ordner ist leer.</string>
     <string name="settingsRunbooksFilesOn">Dateien auf %1$s · Nur lesen</string>
+    <plurals name="settingsRunbooksFind">
+        <item quantity="one">In %1$s Leitfaden suchen</item>
+        <item quantity="other">In %1$s Leitfäden suchen</item>
+    </plurals>
     <string name="settingsRunbooksFolder">Dein Leitfäden-Ordner</string>
     <string name="settingsRunbooksFolderHere">Hier liegen die Leitfäden, die dein erster Offizier für dich erstellt oder kopiert.</string>
     <string name="settingsRunbooksFolderRemote">Dein Leitfäden-Ordner liegt auf %1$s. Öffne und lies die Leitfäden dort.</string>
     <string name="settingsRunbooksFromProjectNamed">Aus deinen Projekten: %1$s</string>
     <string name="settingsRunbooksFromProjects">Aus deinen Projekten</string>
+    <string name="settingsRunbooksGuide">Anleitung</string>
+    <string name="settingsRunbooksGuideFailed">Die Anleitung dieses Leitfadens ließ sich nicht lesen.</string>
     <string name="settingsRunbooksMakeYourOwn">Eigenen erstellen</string>
+    <string name="settingsRunbooksNoMatch">Keine passenden Leitfäden.</string>
+    <string name="settingsRunbooksOff">Aus</string>
+    <string name="settingsRunbooksOn">An</string>
+    <string name="settingsRunbooksOnOff">%2$s an, %1$s aus.</string>
     <string name="settingsRunbooksOpenFailed">Dieser Ordner konnte nicht geöffnet werden. Bitte versuch es noch einmal.</string>
     <string name="settingsRunbooksOpenFolder">Ordner öffnen</string>
     <string name="settingsRunbooksPanels">Solange er an ist, zeigt er %1$s auf deinen Leisten.</string>
+    <string name="settingsRunbooksPanelsTerm">Panels</string>
     <string name="settingsRunbooksPersonalPolicy">Nicht verwendet: Deine Organisation hat deine eigenen Leitfäden ausgeschaltet, auch deine Kopien mitgelieferter Leitfäden. Ein mitgelieferter Leitfaden, den deine Kopie ersetzt hat, wird stattdessen verwendet.</string>
     <string name="settingsRunbooksProjectAsking">Seine Karte zum Hinzufügen wartet auf deine Antwort.</string>
     <string name="settingsRunbooksProjectAsksMore">Seine Panels bei %1$s möchten mehr lesen oder tun, als du erlaubt hast. Die Version, die du hinzugefügt hast, gilt weiter, bis du sie erlaubst.</string>
@@ -8045,11 +8070,18 @@
     <string name="settingsRunbooksProjectRemoved">Sein Ordner wurde bei %1$s in einer Änderung entfernt, die du nicht zusammengeführt hast. Übernehmen schaltet ihn aus.</string>
     <string name="settingsRunbooksProjectReplaces">Solange er an ist, ist %1$s für die Aufgaben dieses Projekts aus.</string>
     <string name="settingsRunbooksProjectWaiting">Sein Ordner hat sich bei %1$s in einer Änderung geändert, die du nicht zusammengeführt hast. Die Version, die du hinzugefügt hast, gilt weiter, bis du diese Änderung übernimmst.</string>
+    <string name="settingsRunbooksReadBy">Gelesen von</string>
+    <string name="settingsRunbooksReadByBoth">Deinem ersten Offizier und deiner Crew</string>
+    <string name="settingsRunbooksReadByCrew">Der Crew</string>
+    <string name="settingsRunbooksReadByFirstMate">Deinem ersten Offizier</string>
+    <string name="settingsRunbooksReadWhen">Gelesen, wenn</string>
     <string name="settingsRunbooksRemoveAsk">%1$s entfernen? Seine Dateien und die gespeicherten Daten seiner Panels werden mit entfernt.</string>
     <string name="settingsRunbooksRemoveConfirm">Entfernen</string>
     <string name="settingsRunbooksRemoveKeep">Behalten</string>
     <string name="settingsRunbooksRemoveNamed">%1$s entfernen</string>
     <string name="settingsRunbooksReplacedByPolicy">Aus: Deine Organisation hält stattdessen den Leitfaden %1$s eingeschaltet. Das lässt sich hier nicht ändern.</string>
+    <string name="settingsRunbooksSkills">Skills</string>
+    <string name="settingsRunbooksUnavailable">Nicht verfügbar</string>
     <string name="settingsRunbooksView">Ansehen</string>
     <string name="settingsRunbooksViewLabel">%1$s ansehen</string>
     <string name="settingsRunbooksYours">Deine</string>

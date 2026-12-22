@@ -50,6 +50,8 @@ export type ListEntry = {
   /** Kept as a record: its name is quiet. */
   quiet?: boolean;
   description?: string;
+  /** A page's own names for the entry's row in the list, which its journeys find it by. */
+  attributes?: Record<`data-${string}`, string>;
 };
 
 export type ListGroup = {
@@ -136,6 +138,7 @@ export function ListPage({
     icon: ReactNode;
     busy?: boolean;
     onPress: () => void;
+    attributes?: Record<`data-${string}`, string>;
   };
   /** One row under Find that chooses which kind of entry the list holds. */
   views?: ReactNode;
@@ -294,6 +297,7 @@ export function ListPage({
                   size={28}
                   aria-busy={action.busy}
                   onClick={action.onPress}
+                  {...action.attributes}
                   style={{ borderRadius: 8 }}
                 >
                   {action.icon}
@@ -315,6 +319,7 @@ export function ListPage({
               <Group key={group.id} group={group} lang={lang}>
                 {group.entries.map((one) =>
                   row(one, {
+                    listed: true,
                     open: !narrow && one.id === open,
                     tabIndex: one.id === stop ? 0 : -1,
                     onFocus: () => setFocused(one.id),
@@ -401,6 +406,8 @@ type RowProps = {
   lang: string | undefined;
   /** How wide the list is, so a line is fitted again when that changes. */
   room: number;
+  /** In the list, not the overview: only there the row carries its page's own names. */
+  listed?: boolean;
   open?: boolean;
   tabIndex?: number;
   onPick: () => void;
@@ -408,13 +415,13 @@ type RowProps = {
   onKeyDown?: (event: KeyboardEvent) => void;
 };
 
-function Row({ entry, lang, room, open, tabIndex, onPick, onFocus, onKeyDown }: RowProps) {
+function Row({ entry, lang, room, listed, open, tabIndex, onPick, onFocus, onKeyDown }: RowProps) {
   const ids = useId();
   const name = useOverflowTitle(entry.name);
   const whole = entry.line?.wordings[0];
   const said = [whole, entry.description].filter(Boolean).join(" · ");
   return (
-    <li>
+    <li {...(listed ? entry.attributes : {})}>
       <button
         type="button"
         data-list-row={entry.id}

@@ -6042,6 +6042,11 @@
     <string name="settingsAutomationCard">Tarjeta: %1$s</string>
     <string name="settingsAutomationClockHere">El reloj de esta computadora</string>
     <string name="settingsAutomationClockThere">El reloj de %1$s</string>
+    <plurals name="settingsAutomationCount">
+        <item quantity="one">%1$s automatización</item>
+        <item quantity="many">%1$s de automatizaciones</item>
+        <item quantity="other">%1$s automatizaciones</item>
+    </plurals>
     <string name="settingsAutomationDateAndTime">Fecha y hora</string>
     <string name="settingsAutomationDelete">Eliminar</string>
     <string name="settingsAutomationDeleteForGood">Eliminar para siempre</string>
@@ -6080,6 +6085,11 @@
     <string name="settingsAutomationFilterTaggedTag">Patrón del nombre del tag, como ^v[0-9]</string>
     <string name="settingsAutomationFilterTaggedTasks">Tareas (una o más, separadas por comas)</string>
     <string name="settingsAutomationFilterXFrom">De (un usuario de X, como @handle, vacío para cualquiera)</string>
+    <plurals name="settingsAutomationFind">
+        <item quantity="one">Buscar en %1$s automatización</item>
+        <item quantity="many">Buscar en %1$s de automatizaciones</item>
+        <item quantity="other">Buscar en %1$s automatizaciones</item>
+    </plurals>
     <string name="settingsAutomationFirstMateGets">Tu primer oficial recibe</string>
     <string name="settingsAutomationFri">Vie</string>
     <string name="settingsAutomationFriday">Viernes</string>
@@ -6171,6 +6181,7 @@
     <string name="settingsAutomationResume">Reanudar</string>
     <string name="settingsAutomationReviewSends">Esta indicación y los datos de su programación van a tu suscripción de IA y quedan en la conversación de tu primer oficial. Nada más obtiene acceso nuevo.</string>
     <string name="settingsAutomationReviewSendsEvents">Esta indicación y un breve resumen de cada evento van a tu suscripción de IA y quedan en la conversación de tu primer oficial. Nada más obtiene acceso nuevo.</string>
+    <string name="settingsAutomationRules">Horarios y eventos</string>
     <string name="settingsAutomationRunCatchingUp">Prevista %1$s, enviada %2$s, recuperando tras el cierre de la app</string>
     <plurals name="settingsAutomationRunCatchingUpMissed">
         <item quantity="one">Prevista %2$s, enviada %3$s, recuperando %1$s ejecución perdida</item>
@@ -8290,9 +8301,15 @@
     <string name="settingsRunbookSequencesName">Flujos de trabajo habituales</string>
     <string name="settingsRunbookTestingDescription">Guía de pruebas para planificar y cambiar el código de un proyecto.</string>
     <string name="settingsRunbookTestingName">Reglas de pruebas</string>
+    <string name="settingsRunbooksAbout">Un manual es una guía que tu primer oficial y tu tripulación leen cuando llega su momento.</string>
     <string name="settingsRunbooksAsk">Pídeselo al primer oficial con tus propias palabras. Por ejemplo:</string>
     <string name="settingsRunbooksBlockedPolicy">Sin usar: tu organización no permite el lugar desde el que se agregó este manual. Se usa en su lugar el manual incluido que reemplazó.</string>
     <string name="settingsRunbooksBuiltIn">Incluidos</string>
+    <plurals name="settingsRunbooksCount">
+        <item quantity="one">%1$s manual</item>
+        <item quantity="many">%1$s de manuales</item>
+        <item quantity="other">%1$s manuales</item>
+    </plurals>
     <string name="settingsRunbooksExampleAdd">Agrega el manual de una dirección web o una carpeta que alguien compartió.</string>
     <string name="settingsRunbooksExampleCopy">Copia %1$s y haz que siempre planifique antes de construir.</string>
     <string name="settingsRunbooksExampleShort">Haz un manual que le diga al primer oficial que prefiero respuestas cortas.</string>
@@ -8301,15 +8318,27 @@
     <string name="settingsRunbooksFilesClose">Cerrar archivos</string>
     <string name="settingsRunbooksFilesEmpty">Esta carpeta está vacía.</string>
     <string name="settingsRunbooksFilesOn">Archivos en %1$s · Solo lectura</string>
+    <plurals name="settingsRunbooksFind">
+        <item quantity="one">Buscar en %1$s manual</item>
+        <item quantity="many">Buscar en %1$s de manuales</item>
+        <item quantity="other">Buscar en %1$s manuales</item>
+    </plurals>
     <string name="settingsRunbooksFolder">Tu carpeta de manuales</string>
     <string name="settingsRunbooksFolderHere">Aquí se guardan los manuales que el primer oficial crea o copia para ti.</string>
     <string name="settingsRunbooksFolderRemote">Tu carpeta de manuales está en %1$s. Abre y consulta los manuales allí.</string>
     <string name="settingsRunbooksFromProjectNamed">De tus proyectos: %1$s</string>
     <string name="settingsRunbooksFromProjects">De tus proyectos</string>
+    <string name="settingsRunbooksGuide">Guía</string>
+    <string name="settingsRunbooksGuideFailed">No se pudo leer la guía de este manual.</string>
     <string name="settingsRunbooksMakeYourOwn">Crea los tuyos</string>
+    <string name="settingsRunbooksNoMatch">Ningún manual coincide.</string>
+    <string name="settingsRunbooksOff">Desactivado</string>
+    <string name="settingsRunbooksOn">Activado</string>
+    <string name="settingsRunbooksOnOff">%2$s activados, %1$s desactivados.</string>
     <string name="settingsRunbooksOpenFailed">No se pudo abrir esta carpeta. Inténtalo de nuevo.</string>
     <string name="settingsRunbooksOpenFolder">Abrir carpeta</string>
     <string name="settingsRunbooksPanels">Mientras está activo, muestra %1$s en tus barras.</string>
+    <string name="settingsRunbooksPanelsTerm">Paneles</string>
     <string name="settingsRunbooksPersonalPolicy">Sin usar: tu organización desactivó tus propios manuales, incluidas tus copias de manuales incluidos. Se usa en su lugar el manual incluido que tu copia reemplazó.</string>
     <string name="settingsRunbooksProjectAsking">Su tarjeta para agregarlo espera tu respuesta.</string>
     <string name="settingsRunbooksProjectAsksMore">Sus paneles en %1$s piden leer o hacer más de lo que aceptaste. La versión que añadiste sigue en uso hasta que los permitas.</string>
@@ -8323,11 +8352,18 @@
     <string name="settingsRunbooksProjectRemoved">Su carpeta se quitó en %1$s con un cambio que no fusionaste tú. Aplicar lo desactiva.</string>
     <string name="settingsRunbooksProjectReplaces">Mientras está activo, %1$s está desactivado para las tareas de este proyecto.</string>
     <string name="settingsRunbooksProjectWaiting">Su carpeta cambió en %1$s con un cambio que no fusionaste tú. La versión que agregaste sigue en uso hasta que apliques este cambio.</string>
+    <string name="settingsRunbooksReadBy">Lo leen</string>
+    <string name="settingsRunbooksReadByBoth">Tu primer oficial y tu tripulación</string>
+    <string name="settingsRunbooksReadByCrew">La tripulación</string>
+    <string name="settingsRunbooksReadByFirstMate">Tu primer oficial</string>
+    <string name="settingsRunbooksReadWhen">Se lee cuando</string>
     <string name="settingsRunbooksRemoveAsk">¿Quitar %1$s? Sus archivos y los datos guardados de sus paneles se quitan con él.</string>
     <string name="settingsRunbooksRemoveConfirm">Quitar</string>
     <string name="settingsRunbooksRemoveKeep">Conservar</string>
     <string name="settingsRunbooksRemoveNamed">Quitar %1$s</string>
     <string name="settingsRunbooksReplacedByPolicy">Desactivado: tu organización mantiene activado el manual %1$s en su lugar. No se puede cambiar aquí.</string>
+    <string name="settingsRunbooksSkills">Habilidades</string>
+    <string name="settingsRunbooksUnavailable">No disponible</string>
     <string name="settingsRunbooksView">Ver</string>
     <string name="settingsRunbooksViewLabel">Ver %1$s</string>
     <string name="settingsRunbooksYours">Tuyos</string>

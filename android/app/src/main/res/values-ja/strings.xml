@@ -5608,6 +5608,9 @@
     <string name="settingsAutomationCard">カード：%1$s</string>
     <string name="settingsAutomationClockHere">このコンピューターの時計</string>
     <string name="settingsAutomationClockThere">%1$s の時計</string>
+    <plurals name="settingsAutomationCount">
+        <item quantity="other">%1$s 件の自動化</item>
+    </plurals>
     <string name="settingsAutomationDateAndTime">日付と時刻</string>
     <string name="settingsAutomationDelete">削除</string>
     <string name="settingsAutomationDeleteForGood">完全に削除</string>
@@ -5646,6 +5649,9 @@
     <string name="settingsAutomationFilterTaggedTag">タグ名のパターン（例：^v[0-9]）</string>
     <string name="settingsAutomationFilterTaggedTasks">タスク（1 つ以上をカンマ区切りで）</string>
     <string name="settingsAutomationFilterXFrom">送信者（X のハンドル。例: @handle。空なら誰でも）</string>
+    <plurals name="settingsAutomationFind">
+        <item quantity="other">%1$s 件の自動化を検索</item>
+    </plurals>
     <string name="settingsAutomationFirstMateGets">一等航海士が受け取る内容</string>
     <string name="settingsAutomationFri">金</string>
     <string name="settingsAutomationFriday">金曜日</string>
@@ -5737,6 +5743,7 @@
     <string name="settingsAutomationResume">再開</string>
     <string name="settingsAutomationReviewSends">このプロンプトとスケジュールの詳細は AI サブスクリプションに送られ、一等航海士の会話に残ります。ほかに新しくアクセスできるようになるものはありません。</string>
     <string name="settingsAutomationReviewSendsEvents">このプロンプトと各イベントの短い要約は AI サブスクリプションに送られ、一等航海士の会話に残ります。ほかに新しくアクセスできるようになるものはありません。</string>
+    <string name="settingsAutomationRules">スケジュールとイベント</string>
     <string name="settingsAutomationRunCatchingUp">%1$s に予定、%2$s に送信、アプリが閉じていた分を取り戻し中</string>
     <plurals name="settingsAutomationRunCatchingUpMissed">
         <item quantity="other">%2$s に予定、%3$s に送信、逃した%1$s回の実行を取り戻し中</item>
@@ -7734,9 +7741,13 @@
     <string name="settingsRunbookSequencesName">一般的なワークフロー</string>
     <string name="settingsRunbookTestingDescription">プロジェクトの計画とコード変更のためのテストの指針。</string>
     <string name="settingsRunbookTestingName">テストのルール</string>
+    <string name="settingsRunbooksAbout">ランブックは、一等航海士と乗組員がその場面になったときに読む手引きです。</string>
     <string name="settingsRunbooksAsk">一等航海士に自分の言葉で頼んでください。たとえば：</string>
     <string name="settingsRunbooksBlockedPolicy">使用されません。このランブックを追加した場所を組織が許可していません。これが置き換えていた組み込みランブックが代わりに使われます。</string>
     <string name="settingsRunbooksBuiltIn">組み込み</string>
+    <plurals name="settingsRunbooksCount">
+        <item quantity="other">%1$s 件のランブック</item>
+    </plurals>
     <string name="settingsRunbooksExampleAdd">誰かが共有した Web アドレスやフォルダーにあるランブックを追加して。</string>
     <string name="settingsRunbooksExampleCopy">%1$sをコピーして、いつも構築の前に計画するようにして。</string>
     <string name="settingsRunbooksExampleShort">一等航海士に、私は短い答えが好きだと伝えるランブックを作って。</string>
@@ -7745,15 +7756,25 @@
     <string name="settingsRunbooksFilesClose">ファイルを閉じる</string>
     <string name="settingsRunbooksFilesEmpty">このフォルダは空です。</string>
     <string name="settingsRunbooksFilesOn">%1$s のファイル · 読み取り専用</string>
+    <plurals name="settingsRunbooksFind">
+        <item quantity="other">%1$s 件のランブックを検索</item>
+    </plurals>
     <string name="settingsRunbooksFolder">ランブックのフォルダ</string>
     <string name="settingsRunbooksFolderHere">一等航海士が作成またはコピーしたランブックはここに保存されます。</string>
     <string name="settingsRunbooksFolderRemote">ランブックのフォルダは %1$s にあります。ランブックはそちらで開いて表示してください。</string>
     <string name="settingsRunbooksFromProjectNamed">プロジェクトから：%1$s</string>
     <string name="settingsRunbooksFromProjects">プロジェクトから</string>
+    <string name="settingsRunbooksGuide">ガイド</string>
+    <string name="settingsRunbooksGuideFailed">このランブックのガイドを読み取れませんでした。</string>
     <string name="settingsRunbooksMakeYourOwn">自分で作る</string>
+    <string name="settingsRunbooksNoMatch">一致するランブックはありません。</string>
+    <string name="settingsRunbooksOff">オフ</string>
+    <string name="settingsRunbooksOn">オン</string>
+    <string name="settingsRunbooksOnOff">オン %2$s 件、オフ %1$s 件。</string>
     <string name="settingsRunbooksOpenFailed">このフォルダを開けませんでした。もう一度お試しください。</string>
     <string name="settingsRunbooksOpenFolder">フォルダを開く</string>
     <string name="settingsRunbooksPanels">オンの間、パネル列に %1$s を表示します。</string>
+    <string name="settingsRunbooksPanelsTerm">パネル</string>
     <string name="settingsRunbooksPersonalPolicy">使用されません。組織があなた自身のランブックをオフにしています。組み込みランブックのコピーも含みます。コピーが置き換えていた組み込みランブックが代わりに使われます。</string>
     <string name="settingsRunbooksProjectAsking">追加の確認カードが回答を待っています。</string>
     <string name="settingsRunbooksProjectAsksMore">%1$s のパネルが、同意した範囲より多くの読み取りや操作を求めています。許可するまで、追加したバージョンが使われます。</string>
@@ -7767,11 +7788,18 @@
     <string name="settingsRunbooksProjectRemoved">あなたがマージしていない変更で、コミット %1$s でフォルダが削除されました。「適用」でオフになります。</string>
     <string name="settingsRunbooksProjectReplaces">オンの間、このプロジェクトのタスクでは %1$s がオフになります。</string>
     <string name="settingsRunbooksProjectWaiting">あなたがマージしていない変更で、コミット %1$s でフォルダが変わりました。この変更を適用するまで、追加したバージョンが使われます。</string>
+    <string name="settingsRunbooksReadBy">読む人</string>
+    <string name="settingsRunbooksReadByBoth">一等航海士と乗組員</string>
+    <string name="settingsRunbooksReadByCrew">乗組員</string>
+    <string name="settingsRunbooksReadByFirstMate">一等航海士</string>
+    <string name="settingsRunbooksReadWhen">読む場面</string>
     <string name="settingsRunbooksRemoveAsk">%1$s を削除しますか？ファイルとパネルの保存データも一緒に削除されます。</string>
     <string name="settingsRunbooksRemoveConfirm">削除</string>
     <string name="settingsRunbooksRemoveKeep">残す</string>
     <string name="settingsRunbooksRemoveNamed">%1$s を削除</string>
     <string name="settingsRunbooksReplacedByPolicy">オフ: 組織が代わりにランブック「%1$s」をオンにしています。ここでは変更できません。</string>
+    <string name="settingsRunbooksSkills">スキル</string>
+    <string name="settingsRunbooksUnavailable">利用できません</string>
     <string name="settingsRunbooksView">表示</string>
     <string name="settingsRunbooksViewLabel">%1$s を表示</string>
     <string name="settingsRunbooksYours">あなたのランブック</string>

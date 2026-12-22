@@ -4,11 +4,12 @@ import { expect, test } from "@playwright/test";
 import { panelCommandId } from "../../src/shared/keyboard";
 import { scratchDir } from "../helpers/scratchDirs";
 import { panelBody } from "./frames";
+import { leaveSettings } from "./handoverCards";
 import { launchApp } from "./launch";
 import { resizeWindow } from "./layout";
 import { shownPanelCard } from "./panelCards";
 import { regionShot, windowShot } from "./pictures";
-import { settingRow } from "./settings";
+import { runbookEntry } from "./settings";
 import { commandSearch, focusOn, pressKey, pressWindowKey, runFromSearch } from "./windowKeys";
 
 /**
@@ -60,7 +61,7 @@ test("a runbook of your own shows its panel only while it is on", async ({}, tes
     const tab = page.locator('[role="tab"][id$="-tab-runbooks"]');
     await focusOn(tab);
     await pressKey(tab, "Enter");
-    const row = settingRow(page, `runbook-${RUNBOOK}`);
+    const row = await runbookEntry(page, RUNBOOK);
     const control = row.getByRole("switch");
     await expect(control).toHaveAttribute("aria-checked", "false");
     // The row names what turning it on will show.
@@ -71,7 +72,8 @@ test("a runbook of your own shows its panel only while it is on", async ({}, tes
     await focusOn(control);
     await pressKey(control, "Space");
     await expect(control).toHaveAttribute("aria-checked", "true");
-    await page.keyboard.press("Escape");
+    // Escape closes the runbook's entry first, then Settings.
+    await leaveSettings(page);
     await expect(panelBody(page, PANEL).locator("[data-fixture]")).toBeVisible({
       timeout: 30_000,
     });

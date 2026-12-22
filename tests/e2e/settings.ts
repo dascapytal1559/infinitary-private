@@ -86,6 +86,23 @@ export function settingRow(page: Page, id: string) {
   return page.locator(`[data-setting="${id}"]`);
 }
 
+/**
+ * Opens an entry on a Settings list page (docs/renderer.md, "List pages") by
+ * pressing its row in the list, as a person does; an entry already open stays.
+ */
+export async function openListEntry(page: Page, section: string, id: string): Promise<void> {
+  const row = settingsSection(page, section).locator(`[data-list-group] [data-list-row="${id}"]`);
+  if ((await row.getAttribute("aria-current")) === "true") return;
+  await row.click();
+  await expect(row).toHaveAttribute("aria-current", "true");
+}
+
+/** A runbook's open entry on Settings → Runbooks, which holds its switch, View and what it adds. */
+export async function runbookEntry(page: Page, id: string): Promise<Locator> {
+  await openListEntry(page, "runbooks", id);
+  return settingRow(page, `runbook-${id}`);
+}
+
 export function settingsFeedback(
   page: Page,
   surface:

@@ -171,9 +171,12 @@ A rule or hold an earlier build saved on "Work ships in a release" (`tasks/task_
 
 ## The automation's page
 
-Settings → Automation lists the rules on the left, with New automation at the list's foot, and shows the picked rule's page on the right in four parts, each holding its own actions (`AutomationTab.tsx` and its parts beside it).
+Settings → Automation is a list page (`docs/renderer.md`, "List pages"): To look at holds the failing rules, Schedules and events the rest, and Kept running the jobs a task left running (`docs/leftover-programs.md`, "Kept running"), with New automation as the plus beside Find (`AutomationTab.tsx` and its parts beside it).
+Every row has two lines: under the name, a failing rule's reason, otherwise its state and its schedule, the longest wording that fits (`fittings`, `programsWords.ts`).
+With nothing open, the overview counts the rules and jobs, says what an automation is, carries New automation and Pause all, and lists the next five to run.
+The open rule's page has four parts, each holding its own actions.
 
-- **The header**: the rule's name as the title, then its state with its dot (Failing in red), its schedule, its next run and who set it up, and Pause or Resume, which acts at once.
+- **The header**: the rule's name as the title, then its state with its dot (Failing in red), its schedule, its next run and who set it up, with Ask about this and Pause or Resume, which acts at once.
   One note under it says why a failing rule gets nothing new, that a stopped rule waits for its integration, that a rule comes with the Heartbeat runbook ("The heartbeat"), or that a draft never runs.
 - **Setup**: Name and Project in one row; one When group holding the kind, its time, the time zone, the weekdays, and an event with its filters and Only if, under one caption that says what is missing, else the next three runs, else how often the app looks; the prompt with one button per schedule detail; Preview, which opens what the rule will do in place; and a foot with Save, lit once something changed, and Discard changes, or a draft's Turn on… and Save draft, with Delete at the far end asking once as Delete for good.
   An event rule's Setup has Then, which says whether the first mate is told or a task starts; a task adds Kind of work, Priority and Rules the task keeps, and takes Only if away.

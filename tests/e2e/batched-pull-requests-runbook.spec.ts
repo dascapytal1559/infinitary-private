@@ -11,7 +11,7 @@ import { launchApp } from "./launch";
 import { seedHostedOrigins, seedProject } from "./projectSeed";
 import { projectLine, projectSettings } from "./projects";
 import { readSavedData } from "./savedData";
-import { settingRow } from "./settings";
+import { runbookEntry, settingRow } from "./settings";
 import { focusOn, pressKey } from "./windowKeys";
 
 /**
@@ -103,6 +103,7 @@ test("batched pull requests appear in a project's settings only once their runbo
       await expect(panel).toHaveCount(count);
       await page.getByRole("button", { name: "Settings", exact: true }).click();
       await page.getByRole("tab", { name: "Runbooks", exact: true }).click();
+      await runbookEntry(page, "batches");
       await focusOn(batches);
     };
     const turn = async (on: boolean) => {
@@ -136,7 +137,7 @@ test("batched pull requests appear in a project's settings only once their runbo
 
     // While the project uses them, the runbook cannot be turned off; Settings says which project.
     await page.getByRole("tab", { name: "Runbooks", exact: true }).click();
-    const again = settingRow(page, "runbook-batches").getByRole("switch");
+    const again = (await runbookEntry(page, "batches")).getByRole("switch");
     await focusOn(again);
     await pressKey(again, "Space");
     await expect(page.locator('[data-settings-error="runbooks"]')).toContainText(
