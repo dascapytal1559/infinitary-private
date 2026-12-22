@@ -175,6 +175,7 @@ Agents are served the title and the whole body, never cut and never the words (`
 A rule with no title is listed by the first line of its body.
 
 The store keeps each revision's rule as upstream's one `text`, its title the first line written as a `# ` heading, so a saved text whose first line is such a heading reads as titled, and one without reads as untitled (`savedText` and `readText`, `src/core/storage/knowledgeStore.ts`).
+An untitled text that opens with a `# ` heading or a line break is saved behind one more line break, which markdown draws the same and reading takes off, so its heading stays part of its wording.
 The words sit in `direction_words`, one row per revision that kept them, beside `direction_heard`; it is this fork's own table, made outside the numbered schema history ("The knowledge collection" in `docs/saved-data-compatibility.md`).
 
 The body is drawn by the Knowledge panel's own renderer (`src/panels/knowledge/markdown.tsx`), which makes only those elements and React text nodes, so HTML in a body shows as the text it is and no character of it is run; a mark that does not pair stays as written.
