@@ -3822,6 +3822,7 @@
     <string name="panelChangeCrewGrouping">Comment l’animation groupe l’équipage</string>
     <string name="panelChangeCrewLabels">Ce qu’affichent les étiquettes de l’équipage</string>
     <string name="panelChangeCrewModelNames">Afficher les étiquettes de l’équipage</string>
+    <string name="panelChangeCrewMotion">La taille, la vitesse et l’inclinaison des orbites de l’animation de l’équipage</string>
     <string name="panelChangeCrewReasoning">La réflexion de l’équipage</string>
     <string name="panelChangeCrewSlots">Les modèles de l’équipage</string>
     <string name="panelChangeCrewSlotsReset">Réinitialiser les modèles de l’équipage</string>

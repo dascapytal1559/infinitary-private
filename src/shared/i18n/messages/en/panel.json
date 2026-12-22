@@ -22,6 +22,7 @@
   "panelChangeCrewGrouping": "How the crew animation groups the crew",
   "panelChangeCrewLabels": "What the crew labels show",
   "panelChangeCrewModelNames": "Show the crew labels",
+  "panelChangeCrewMotion": "The size, speed and tilt of the crew animation's orbits",
   "panelChangeCrewReasoning": "How hard the crew thinks",
   "panelChangeCrewSlots": "The crew's models",
   "panelChangeCrewSlotsReset": "Reset the crew's models",

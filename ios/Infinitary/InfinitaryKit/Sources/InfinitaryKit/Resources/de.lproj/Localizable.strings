@@ -3184,6 +3184,7 @@
 "panelChangeCrewGrouping" = "Wie die Crew-Animation die Crew gruppiert";
 "panelChangeCrewLabels" = "Was die Crew-Beschriftungen zeigen";
 "panelChangeCrewModelNames" = "Crew-Beschriftungen anzeigen";
+"panelChangeCrewMotion" = "Größe, Tempo und Neigung der Umlaufbahnen in der Crew-Animation";
 "panelChangeCrewReasoning" = "Wie gründlich die Crew nachdenkt";
 "panelChangeCrewSlots" = "Modelle der Crew";
 "panelChangeCrewSlotsReset" = "Modelle der Crew zurücksetzen";

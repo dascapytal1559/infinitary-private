@@ -8,11 +8,13 @@ import {
   type CardView,
   type CrewGrouping,
   type CrewLabels,
+  type CrewMotion,
   crewLabelsOf,
   DEFAULT_AMBIENT_STYLE,
   DEFAULT_AMBIENT_VOLUME,
   DEFAULT_APPEARANCE,
   DEFAULT_CREW_LABELS,
+  DEFAULT_CREW_MOTION,
   type DefaultCardSize,
   type DependencyArrows,
   type ProjectLabels,
@@ -90,6 +92,8 @@ export type AppearanceSlice = {
   crewGrouping: CrewGrouping;
   /** What names a project group on the home page (docs/crew-orbits.md, "Project suns"). */
   projectLabels: ProjectLabels;
+  /** The crew orbits' size, speed and tilt on the home page (docs/crew-orbits.md, "Crew motion"). */
+  crewMotion: CrewMotion;
   /** Whether the main stage shows the stack or the list of its cards (docs/renderer.md, "The list view"). */
   cardView: CardView;
   /** Where Settings opens: a card on the stage or the whole window (docs/renderer.md, "Where Settings opens"). */
@@ -187,6 +191,7 @@ function lookOf(s: ShellState, appearance: Appearance): Partial<ShellState> {
     starredForkFeatures: appearance.starredForkFeatures ?? NO_STARS,
     crewGrouping: appearance.crewGrouping ?? "computer",
     projectLabels: appearance.projectLabels ?? "icons",
+    crewMotion: appearance.crewMotion ?? DEFAULT_CREW_MOTION,
     // The card overlay always shows the stack, one card alone, whatever view
     // the window keeps (docs/card-overlay.md). A save starts from the look on
     // disk, never from these, so the overlay leaves the window's look as it is.
@@ -215,6 +220,7 @@ function lookOf(s: ShellState, appearance: Appearance): Partial<ShellState> {
       key === "themeFollow" ||
       key === "themePicks" ||
       key === "starredForkFeatures" ||
+      key === "crewMotion" ||
       key === "usageWrapped"
         ? JSON.stringify(s[key]) !== JSON.stringify(value)
         : s[key as keyof typeof look] !== value,
@@ -298,6 +304,7 @@ export function appearanceSlice(set: ShellSet, get: ShellGet): AppearanceSlice {
         starredForkFeatures: s.starredForkFeatures,
         crewGrouping: s.crewGrouping,
         projectLabels: s.projectLabels,
+        crewMotion: s.crewMotion,
         cardView: s.cardView,
         settingsPlace: s.settingsPlace,
         sideBySideViews: s.sideBySideViews,
@@ -358,6 +365,7 @@ export function appearanceSlice(set: ShellSet, get: ShellGet): AppearanceSlice {
     starredForkFeatures: NO_STARS,
     crewGrouping: "computer",
     projectLabels: "icons",
+    crewMotion: DEFAULT_CREW_MOTION,
     cardView: "stack",
     settingsPlace: "card",
     sideBySideViews: true,

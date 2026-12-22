@@ -2,6 +2,7 @@ import { drawMeteorSky, type MeteorFrame } from "../meteors";
 import { drawSupernovaBlast, type SupernovaFrame } from "../supernova";
 import { drawWarpBackdrop, type WarpFrame } from "../warp";
 import { HOME_COMPUTER } from "./computers";
+import { crewMotion } from "./crewMotion";
 import {
   type CrewColors,
   drawConstellation,
@@ -21,7 +22,8 @@ export type CanvasBox = { width: number; height: number };
 
 export function layerOf(canvas: HTMLCanvasElement | null, box: CanvasBox): Layer | null {
   if (!canvas) return null;
-  const dpr = window.devicePixelRatio || 1;
+  // A scene crew motion draws larger than its natural size keeps its sharpness.
+  const dpr = (window.devicePixelRatio || 1) * Math.max(1, crewMotion.size);
   const w = Math.round(box.width * dpr);
   const h = Math.round(box.height * dpr);
   if (canvas.width !== w || canvas.height !== h) {

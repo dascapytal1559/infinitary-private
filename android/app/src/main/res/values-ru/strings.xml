@@ -3949,6 +3949,7 @@
     <string name="panelChangeCrewGrouping">Как анимация группирует экипаж</string>
     <string name="panelChangeCrewLabels">Что показывают подписи экипажа</string>
     <string name="panelChangeCrewModelNames">Показывать подписи экипажа</string>
+    <string name="panelChangeCrewMotion">Размер, скорость и наклон орбит в анимации экипажа</string>
     <string name="panelChangeCrewReasoning">Глубина рассуждений экипажа</string>
     <string name="panelChangeCrewSlots">Модели экипажа</string>
     <string name="panelChangeCrewSlotsReset">Сбросить модели экипажа</string>

@@ -1,3 +1,5 @@
+import { lean } from "./crewMotion";
+
 // The captain's growing ring (INF-1179's accepted orbit_layout). One orbit
 // widens a notch with every arrival up to its cap; the 25th crewmate opens a
 // second orbit inside it, on another tilt and spinning the other way, which
@@ -111,7 +113,7 @@ export function projectPlane(plane: number, angle: number, radius?: number, flat
   const p = CROWDED_PLANES[plane];
   if (!p) throw new Error("Unknown orbital plane");
   const r = radius ?? p.radius;
-  const inclination = p.inclination * DEG * (1 - flatten);
+  const inclination = lean(p.inclination * DEG) * (1 - flatten);
   const u = r * Math.cos(angle);
   const v = r * Math.sin(angle) * Math.cos(inclination);
   return {
@@ -230,7 +232,7 @@ export function projectGalaxy(arm: number, along: number, turn: number, scale = 
 
 /** The point at `angle` and radius `r` on the galaxy's plane. */
 export function projectOnGalaxy(angle: number, r: number, flatten = 0) {
-  const inclination = LARGE_FLEET.tiltDeg * DEG * (1 - flatten);
+  const inclination = lean(LARGE_FLEET.tiltDeg * DEG) * (1 - flatten);
   const u = r * Math.cos(angle);
   const v = r * Math.sin(angle) * Math.cos(inclination);
   return {
@@ -255,7 +257,7 @@ export function galaxyGlyphShare(
 ): number {
   if (blend <= 0) return 1;
   const room =
-    (GALAXY_ARM.length / Math.max(1, seats)) * share * Math.cos(LARGE_FLEET.tiltDeg * DEG);
+    (GALAXY_ARM.length / Math.max(1, seats)) * share * Math.cos(lean(LARGE_FLEET.tiltDeg * DEG));
   const full = Math.max(
     LARGE_FLEET.minGlyphShare,
     Math.min(1, room / (glyphPx * LARGE_FLEET.roomGlyphs)),

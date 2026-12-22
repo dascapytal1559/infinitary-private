@@ -112126,6 +112126,31 @@
               "type": "string"
             }
           },
+          "crewMotion": {
+            "type": "object",
+            "properties": {
+              "size": {
+                "type": "integer",
+                "minimum": 50,
+                "maximum": 200
+              },
+              "speed": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 400
+              },
+              "tilt": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 150
+              }
+            },
+            "required": [
+              "size",
+              "speed",
+              "tilt"
+            ]
+          },
           "ambientMusic": {
             "type": "boolean"
           },
@@ -125071,6 +125096,32 @@
                   "type": "string"
                 }
               },
+              "crewMotion": {
+                "type": "object",
+                "properties": {
+                  "size": {
+                    "type": "integer",
+                    "minimum": 50,
+                    "maximum": 200
+                  },
+                  "speed": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 400
+                  },
+                  "tilt": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 150
+                  }
+                },
+                "required": [
+                  "size",
+                  "speed",
+                  "tilt"
+                ],
+                "additionalProperties": false
+              },
               "ambientMusic": {
                 "type": "boolean"
               },
@@ -127152,6 +127203,31 @@
               "type": "string"
             }
           },
+          "crewMotion": {
+            "type": "object",
+            "properties": {
+              "size": {
+                "type": "integer",
+                "minimum": 50,
+                "maximum": 200
+              },
+              "speed": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 400
+              },
+              "tilt": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 150
+              }
+            },
+            "required": [
+              "size",
+              "speed",
+              "tilt"
+            ]
+          },
           "ambientMusic": {
             "type": "boolean"
           },
@@ -129036,7 +129112,7 @@
         "prefixItems": [
           {
             "minItems": 1,
-            "maxItems": 14,
+            "maxItems": 15,
             "type": "array",
             "items": {
               "type": "string",
@@ -129047,6 +129123,7 @@
                 "window-size",
                 "crew-model-names",
                 "crew-labels",
+                "crew-motion",
                 "dependency-arrows",
                 "queued-rows",
                 "ambient-music",
@@ -129889,6 +129966,31 @@
                 "items": {
                   "type": "string"
                 }
+              },
+              "crewMotion": {
+                "type": "object",
+                "properties": {
+                  "size": {
+                    "type": "integer",
+                    "minimum": 50,
+                    "maximum": 200
+                  },
+                  "speed": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 400
+                  },
+                  "tilt": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 150
+                  }
+                },
+                "required": [
+                  "size",
+                  "speed",
+                  "tilt"
+                ]
               },
               "ambientMusic": {
                 "type": "boolean"
@@ -153038,6 +153140,7 @@
                       "crew-labels",
                       "crew-grouping",
                       "project-labels",
+                      "crew-motion",
                       "side-by-side-views",
                       "settings-place",
                       "left-side",
@@ -153753,6 +153856,7 @@
                       "crew-labels",
                       "crew-grouping",
                       "project-labels",
+                      "crew-motion",
                       "side-by-side-views",
                       "settings-place",
                       "left-side",
@@ -154687,6 +154791,7 @@
                       "crew-labels",
                       "crew-grouping",
                       "project-labels",
+                      "crew-motion",
                       "side-by-side-views",
                       "settings-place",
                       "left-side",
@@ -188525,6 +188630,7 @@
                       "crew-labels",
                       "crew-grouping",
                       "project-labels",
+                      "crew-motion",
                       "side-by-side-views",
                       "settings-place",
                       "left-side",
@@ -189240,6 +189346,7 @@
                       "crew-labels",
                       "crew-grouping",
                       "project-labels",
+                      "crew-motion",
                       "side-by-side-views",
                       "settings-place",
                       "left-side",
@@ -190034,6 +190141,7 @@
                       "crew-labels",
                       "crew-grouping",
                       "project-labels",
+                      "crew-motion",
                       "side-by-side-views",
                       "settings-place",
                       "left-side",
@@ -190504,6 +190612,31 @@
                 "items": {
                   "type": "string"
                 }
+              },
+              "crewMotion": {
+                "type": "object",
+                "properties": {
+                  "size": {
+                    "type": "integer",
+                    "minimum": 50,
+                    "maximum": 200
+                  },
+                  "speed": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 400
+                  },
+                  "tilt": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 150
+                  }
+                },
+                "required": [
+                  "size",
+                  "speed",
+                  "tilt"
+                ]
               },
               "ambientMusic": {
                 "type": "boolean"

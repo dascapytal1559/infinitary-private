@@ -3568,6 +3568,7 @@
     <string name="panelChangeCrewGrouping">乗組員のアニメーションのまとめ方</string>
     <string name="panelChangeCrewLabels">乗組員のラベルの表示内容</string>
     <string name="panelChangeCrewModelNames">乗組員のラベルを表示</string>
+    <string name="panelChangeCrewMotion">乗組員のアニメーションの軌道の大きさ、速さ、傾き</string>
     <string name="panelChangeCrewReasoning">クルーの思考の深さ</string>
     <string name="panelChangeCrewSlots">クルーのモデル</string>
     <string name="panelChangeCrewSlotsReset">クルーのモデルをリセット</string>

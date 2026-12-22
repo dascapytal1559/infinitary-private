@@ -15,6 +15,7 @@ export const PANEL_SETTING_NAMES = [
   "window-size",
   "crew-model-names",
   "crew-labels",
+  "crew-motion",
   "dependency-arrows",
   "queued-rows",
   "ambient-music",

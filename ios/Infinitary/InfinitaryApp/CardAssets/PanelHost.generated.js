@@ -6557,6 +6557,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "crew-labels": true,
     "crew-grouping": true,
     "project-labels": true,
+    "crew-motion": true,
     "side-by-side-views": true,
     "settings-place": true,
     "left-side": true,
@@ -105891,6 +105892,39 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Show the crew labels‬`;
     }
     return `Show the crew labels`;
+  }
+  function panelChangeCrewMotion() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `حجم مدارات رسوم الطاقم المتحركة وسرعتها وميلها`;
+      case "de":
+        return `Größe, Tempo und Neigung der Umlaufbahnen in der Crew-Animation`;
+      case "es":
+        return `El tamaño, la velocidad y la inclinación de las órbitas de la animación de la tripulación`;
+      case "fr":
+        return `La taille, la vitesse et l’inclinaison des orbites de l’animation de l’équipage`;
+      case "ja":
+        return `乗組員のアニメーションの軌道の大きさ、速さ、傾き`;
+      case "ko":
+        return `선원 애니메이션 궤도의 크기, 속도, 기울기`;
+      case "pl":
+        return `Rozmiar, szybkość i nachylenie orbit w animacji załogi`;
+      case "pt-BR":
+        return `O tamanho, a velocidade e a inclinação das órbitas da animação da tripulação`;
+      case "ru":
+        return `Размер, скорость и наклон орбит в анимации экипажа`;
+      case "vi":
+        return `Kích thước, tốc độ và độ nghiêng của quỹ đạo trong hình động thủy thủ đoàn`;
+      case "zh-Hans":
+        return `船员动画轨道的大小、速度和倾斜`;
+      case "zh-Hant":
+        return `船員動畫軌道的大小、速度和傾斜`;
+      case "en-XA":
+        return `[Ţĥé šîžé, šþééð áñð ţîļţ öƒ ţĥé çŕéŵ áñîɱáţîöñ'š öŕƀîţš ~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The size, speed and tilt of the crew animation's orbits‬`;
+    }
+    return `The size, speed and tilt of the crew animation's orbits`;
   }
   function panelChangeCrewReasoning() {
     switch (currentLanguage()) {
@@ -278366,6 +278400,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     panelChangeCrewGrouping,
     panelChangeCrewLabels,
     panelChangeCrewModelNames,
+    panelChangeCrewMotion,
     panelChangeCrewReasoning,
     panelChangeCrewSlots,
     panelChangeCrewSlotsReset,
@@ -285799,6 +285834,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "panelChangeCrewGrouping": [],
     "panelChangeCrewLabels": [],
     "panelChangeCrewModelNames": [],
+    "panelChangeCrewMotion": [],
     "panelChangeCrewReasoning": [],
     "panelChangeCrewSlots": [],
     "panelChangeCrewSlotsReset": [],
@@ -310449,6 +310485,7 @@ ${FRAME_KEYBOARD_SCRIPT}
     "window-size",
     "crew-model-names",
     "crew-labels",
+    "crew-motion",
     "dependency-arrows",
     "queued-rows",
     "ambient-music",

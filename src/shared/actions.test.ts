@@ -287,6 +287,18 @@ describe("action permissions and channel parity", () => {
     expect(action.done({ ...choice, level: null })).toBe("xai/grok-4 at high: Use level default");
     expect(action.value.safeParse({ ...choice, level: "minimal" }).success).toBe(false);
   });
+  // The captain's ask: "gimme a panel to tweak infinitary's home animations.
+  // orbit size, speed, etc etc". A panel's slider names only its own part.
+  it("changes only the crew motion's named part and reads all three, 100 each before any choice", () => {
+    const motion = ACTIONS["crew-motion"];
+    const look = { theme: "dark" as const, crewMotion: { size: 150, speed: 100, tilt: 50 } };
+    expect(motion.readValue({ theme: "dark" })).toEqual({ size: 100, speed: 100, tilt: 100 });
+    expect(motion.toRequest({ speed: 0 }, look, (path) => path)).toEqual([
+      { ...look, crewMotion: { size: 150, speed: 0, tilt: 50 } },
+    ]);
+    expect(motion.value.safeParse({}).success).toBe(false);
+    expect(motion.value.safeParse({ size: 201 }).success).toBe(false);
+  });
   it("projects the current default wash when a saved appearance predates that field", () => {
     expect(ACTIONS["window-wash"].readValue({ theme: "dark", showCrewModelNames: true })).toEqual({
       strength: DEFAULT_APPEARANCE.washStrength,

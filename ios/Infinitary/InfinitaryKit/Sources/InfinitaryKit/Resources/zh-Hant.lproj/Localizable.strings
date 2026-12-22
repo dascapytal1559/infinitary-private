@@ -3184,6 +3184,7 @@
 "panelChangeCrewGrouping" = "船員動畫如何分組船員";
 "panelChangeCrewLabels" = "船員標籤顯示的內容";
 "panelChangeCrewModelNames" = "顯示船員標籤";
+"panelChangeCrewMotion" = "船員動畫軌道的大小、速度和傾斜";
 "panelChangeCrewReasoning" = "船員的思考深度";
 "panelChangeCrewSlots" = "船員的模型";
 "panelChangeCrewSlotsReset" = "重設船員的模型";

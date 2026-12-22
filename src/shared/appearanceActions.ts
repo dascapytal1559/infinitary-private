@@ -9,6 +9,7 @@ import {
   crewGroupingSchema,
   crewLabelsOf,
   crewLabelsSchema,
+  crewMotionSchema,
   DEFAULT_CREW_LABELS,
   defaultCardSizeSchema,
   projectLabelsSchema,
@@ -20,6 +21,7 @@ import {
   crewGroupingValue,
   crewLabelsValue,
   crewModelNamesValue,
+  crewMotionValue,
   dependencyArrowsValue,
   leftSideValue,
   projectLabelsValue,
@@ -40,6 +42,8 @@ const CREW_LABEL_DONE: Record<CrewLabels, string> = {
   short: "show short titles",
   off: "off",
 };
+
+const CREW_MOTION_PARTS = ["size", "speed", "tilt"] as const;
 
 /**
  * Settings → Appearance's lines past the theme and fonts, and Usage's unit:
@@ -232,6 +236,34 @@ export const appearanceLines = {
     readValue: projectLabelsValue,
     // i18n-exempt: a catalog action's Activity line without doneSaid stays English (docs/i18n.md, "Saved facts")
     done: (v) => `project labels show ${v.labels}`,
+  },
+  "crew-motion": {
+    fields: ["crewMotion"],
+    area: "appearance",
+    tier: "asked",
+    change: "inf:settings:appearance:set",
+    current: "inf:settings:appearance:get",
+    // Any of the three: a slider's change names only its own.
+    value: crewMotionSchema.partial().refine((v) => Object.keys(v).length > 0, {
+      // i18n-exempt: served to the first mate, a model, never shown
+      message: "Name size, speed, tilt or more than one.",
+    }),
+    // i18n-exempt: served to the first mate, a model, never shown
+    line: "How the crew orbits on this computer's home page, when asked, each a percent where 100 (the default) is the app's own look: size 50 to 200 scales the whole scene, first mate included; speed 0 to 400 sets how fast every orbit turns, 0 holding them still while crew still arrive and leave; tilt 0 to 150 leans each orbit from face-on (0) toward edge-on. Name any of the three; the others keep their values. Phones keep their own look.",
+    toRequest: (v, current) => [
+      { ...(current as Appearance), crewMotion: { ...crewMotionValue(current), ...v } },
+    ],
+    readValue: crewMotionValue,
+    // i18n-exempt: a catalog action's Activity line without doneSaid stays English (docs/i18n.md, "Saved facts")
+    done: (v) =>
+      `crew motion ${CREW_MOTION_PARTS.filter((k) => v[k] !== undefined)
+        .map((k) => `${k} ${v[k]}%`)
+        .join(", ")}`,
+    // i18n-exempt: a catalog action's Activity line without doneSaid stays English (docs/i18n.md, "Saved facts")
+    settled: (from, to) =>
+      `crew motion ${CREW_MOTION_PARTS.filter((k) => from[k] !== to[k])
+        .map((k) => `${k} ${from[k]}% → ${to[k]}%`)
+        .join(", ")}`,
   },
   "ambient-away": {
     fields: ["ambientPlaysWhenAway"],

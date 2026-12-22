@@ -3822,6 +3822,7 @@
     <string name="panelChangeCrewGrouping">Cómo agrupa la animación a la tripulación</string>
     <string name="panelChangeCrewLabels">Qué muestran las etiquetas de la tripulación</string>
     <string name="panelChangeCrewModelNames">Mostrar las etiquetas de la tripulación</string>
+    <string name="panelChangeCrewMotion">El tamaño, la velocidad y la inclinación de las órbitas de la animación de la tripulación</string>
     <string name="panelChangeCrewReasoning">Cuánto piensa la tripulación</string>
     <string name="panelChangeCrewSlots">Los modelos de la tripulación</string>
     <string name="panelChangeCrewSlotsReset">Restablecer los modelos de la tripulación</string>

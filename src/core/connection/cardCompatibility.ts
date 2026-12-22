@@ -56,6 +56,8 @@ export const SIDE_SWITCHES = contractChange("side-switches");
 export const TASKS_ROWS = contractChange("tasks-rows");
 /** The fork features starred in the look (`fork-feature-stars.md`). */
 export const FORK_FEATURE_STARS = contractChange("fork-feature-stars");
+/** The crew's orbit size, speed and tilt in the look (`crew-motion.md`). */
+export const CREW_MOTION = contractChange("crew-motion");
 /** Sizes below 100 in the look (`smaller-sizes.md`). */
 export const SMALLER_SIZES = contractChange("smaller-sizes");
 /**

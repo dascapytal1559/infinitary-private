@@ -2988,6 +2988,7 @@
   {"said":{"m":"panelChangeCrewGrouping"},"words":"How the crew animation groups the crew"},
   {"said":{"m":"panelChangeCrewLabels"},"words":"What the crew labels show"},
   {"said":{"m":"panelChangeCrewModelNames"},"words":"Show the crew labels"},
+  {"said":{"m":"panelChangeCrewMotion"},"words":"The size, speed and tilt of the crew animation's orbits"},
   {"said":{"m":"panelChangeCrewReasoning"},"words":"How hard the crew thinks"},
   {"said":{"m":"panelChangeCrewSlots"},"words":"The crew's models"},
   {"said":{"m":"panelChangeCrewSlotsReset"},"words":"Reset the crew's models"},

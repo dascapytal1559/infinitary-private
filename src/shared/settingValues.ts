@@ -7,6 +7,7 @@ import {
   crewLabelsOf,
   DEFAULT_AMBIENT_VOLUME,
   DEFAULT_APPEARANCE,
+  DEFAULT_CREW_MOTION,
   type ShellPreferences,
   type UiSize,
 } from "./preferences";
@@ -71,6 +72,7 @@ export const crewGroupingValue = (c: unknown) => ({
 export const projectLabelsValue = (c: unknown) => ({
   labels: look(c).projectLabels ?? ("icons" as const),
 });
+export const crewMotionValue = (c: unknown) => look(c).crewMotion ?? DEFAULT_CREW_MOTION;
 export const sideBySideValue = (c: unknown) => ({ on: look(c).sideBySideViews ?? true });
 export const settingsPlaceValue = (c: unknown) => ({
   place: look(c).settingsPlace ?? ("card" as const),

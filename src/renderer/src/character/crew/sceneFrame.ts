@@ -29,6 +29,11 @@ export type SceneFrameInput = {
   firstMate?: FirstMatePlace;
   /** Px right of the window's center the first mate stands while the room allows; 0 is the center. */
   prefer?: number;
+  /**
+   * Crew motion's size (./crewMotion.ts), times the fit: 1 fits the room,
+   * and past 1 the scene may reach beyond it, as the person chose.
+   */
+  size?: number;
 };
 
 /** The scene's scale, and how far the first mate sits right of the window's center, px. */
@@ -100,7 +105,7 @@ export function frameScene(input: SceneFrameInput): SceneFrame {
     if (left > 0) widthFit = Math.min(widthFit, Math.max(0, mid - roomLeft) / left);
     if (right > 0) widthFit = Math.min(widthFit, Math.max(0, roomRight - mid) / right);
   }
-  const scale = Math.min(heightFit, Math.max(CLUSTER_LAYOUT.minFit, widthFit));
+  const scale = Math.min(heightFit, Math.max(CLUSTER_LAYOUT.minFit, widthFit)) * (input.size ?? 1);
   if (firstMate === "keep") return { scale, offset: prefer };
   const lo = roomLeft + left * scale - width / 2;
   const hi = roomRight - right * scale - width / 2;
@@ -116,11 +121,12 @@ export function frameScene(input: SceneFrameInput): SceneFrame {
  * still frame under reduced motion keeps fitting as the window or a panel
  * changes. Only the app's own place for the first mate, slide, has a stylesheet form.
  */
-export function frameSceneScaleCss(heightFit: string): string {
+export function frameSceneScaleCss(heightFit: string, size = 1): string {
   const room = "(100vw - var(--crew-room-left) - var(--crew-room-right))";
   // The added hair keeps an empty scene's division finite.
   const across = "(var(--crew-reach-left) + var(--crew-reach-right) + 0.001px)";
-  return `min(${heightFit}, max(${CLUSTER_LAYOUT.minFit}, ${room} / ${across}))`;
+  const fit = `min(${heightFit}, max(${CLUSTER_LAYOUT.minFit}, ${room} / ${across}))`;
+  return size === 1 ? fit : `calc(${fit} * ${size})`;
 }
 
 /** `frameScene`'s slide for the stylesheet, px right of the window's center, from `--crew-rest-scale`. */

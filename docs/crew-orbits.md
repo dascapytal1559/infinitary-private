@@ -599,6 +599,21 @@ The existing crew journey specs retain the motion, formation, lifecycle and tier
 Product captures are written by `crew-model-labels.spec.ts` into the run's own results folder.
 No private prototype code is imported.
 
+## Crew motion
+
+The look's `crewMotion` holds three percents for the desktop's home page, each 100 for the app's own look: size (50 to 200), speed (0 to 400) and tilt (0 to 150).
+It has no Settings row: a panel reads it through `settings.current` and changes it as `crew-motion` (`docs/ui-plugins.md`), naming any of the three, and the first mate changes it through the same line when asked.
+CrewOrbit sets the factors in `crewMotion.ts`, one module ref like the stage clock, at the start of each frame.
+
+- Size multiplies the scene's fit (`frameScene` and its stylesheet form in `sceneFrame.ts`), so the whole scene, first mate and crew alike, draws larger or smaller round the same place, and no radius or clearance in scene px changes; past 100% the scene may reach beyond the room the panels leave, and the camera's zoom stops at the larger of its natural size and that rest.
+  The crew canvases draw at the larger pixel ratio so a scene drawn larger stays sharp.
+- Speed is a lead on the orbit's clock, the same kind the black hole's rush lends, over each whole frame step: every orbit, plane, galaxy, program ring and the rings that seat groups turn at that share of their pace, 0 holds them still, and spawns, departures, packets, a waiting crewmate's circle round its blocker and the character keep their own pace.
+  A change takes effect from where each orbit stands, so a slider's drag never makes the crew jump.
+- Tilt multiplies each orbit's lean from face-on (`lean`): 0 shows every orbit face-on as a circle, and a lean stops at 80 degrees, short of edge-on.
+  The ring, the crowded planes, the galaxy, a program's moons, the ring that seats groups and the marks drawn on its plane read the same lean, so groups keep their clear air at any tilt the setting allows; it stops at 150% because past it the groups overlap one another.
+
+Phones keep their own scenes and constants; a phone's look carries no `crewMotion`, and a view whose hello does not list the `crew-motion` change is not sent it (`docs/saved-data-compatibility.md`, "Crew motion").
+
 ## Slowing near the pointer and the crewmate summary
 
 Captain's ask (FI3-398, plan accepted 2026-10-01): "when user mouse move close to the main view's character + crew animations, the whole animation should slow down drastically, and allow user to mouse hover on each crewmate to see a small HUD-style summary for what the task is and what it's doing"; then "when mouse actually hover on a crewmate, let's pause the animation completely. also, avoid text wrapping in the small popover if possible. we can ellipsis".

@@ -3184,6 +3184,7 @@
 "panelChangeCrewGrouping" = "Como a animação agrupa a tripulação";
 "panelChangeCrewLabels" = "O que os rótulos da tripulação mostram";
 "panelChangeCrewModelNames" = "Mostrar os rótulos da tripulação";
+"panelChangeCrewMotion" = "O tamanho, a velocidade e a inclinação das órbitas da animação da tripulação";
 "panelChangeCrewReasoning" = "Quanto a tripulação pensa";
 "panelChangeCrewSlots" = "Os modelos da tripulação";
 "panelChangeCrewSlotsReset" = "Redefinir os modelos da tripulação";

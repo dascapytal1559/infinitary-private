@@ -7,6 +7,7 @@ import {
   costLimitValue,
   crewLabelsValue,
   crewModelNamesValue,
+  crewMotionValue,
   dependencyArrowsValue,
   enabledValue,
   fontsValue,
@@ -54,6 +55,7 @@ const readable = {
   "window-size": { value: sizeValue },
   "crew-model-names": { value: crewModelNamesValue },
   "crew-labels": { value: crewLabelsValue },
+  "crew-motion": { value: crewMotionValue },
   "dependency-arrows": { value: dependencyArrowsValue },
   "queued-rows": { value: queuedRowsValue },
   // A momentary hush stays inside the window; a pause is saved, so it reads.

@@ -17,6 +17,7 @@ import {
   PROJECT_GROUP,
   unitOf,
 } from "./crewGroups";
+import { crewMotion } from "./crewMotion";
 import {
   CrewOrbit,
   type CrewStatus,
@@ -1043,7 +1044,7 @@ export class ComputerOrbits extends CrewOrbit {
       this.regroup();
     const legacy = super.update(now, settled, rush, warp, supernova, meteors);
     // A still frame, under reduced motion, keeps the rings where they stand.
-    if (this.seating && !settled) this.turned += dt;
+    if (this.seating && !settled) this.turned += dt * crewMotion.speed;
     this.settleSeats(dt, settled);
     const clusters = this.clusters();
     this.positions = new Map(clusters.map((c) => [c.id, c]));

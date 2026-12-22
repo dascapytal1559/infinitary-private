@@ -1,4 +1,5 @@
 import type { CLUSTER_LAYOUT } from "./computers";
+import { lean } from "./crewMotion";
 import { CROWDED_PLANES, GROWING_RING, projectPlane } from "./orbitalPlanes";
 
 /**
@@ -44,15 +45,15 @@ export const CROWDED_PAGE = {
 const ORGANIZATION_GAP_PX = 26;
 const ORGANIZATION_MIDDLE_PX = 28;
 
-/** How far a circle of radius 1 on the plane reaches across and up or down the screen. */
-export const RING_REACH = (() => {
+/** How far a circle of radius 1 on the plane reaches across and up or down the screen, at the chosen tilt. */
+export function ringReach(): { x: number; y: number } {
   const { node, inclination } = CROWDED_PLANES[0];
-  const flat = Math.cos(inclination * DEG);
+  const flat = Math.cos(lean(inclination * DEG));
   return {
     x: Math.hypot(Math.cos(node), flat * Math.sin(node)),
     y: Math.hypot(Math.sin(node), flat * Math.cos(node)),
   };
-})();
+}
 
 /** The point at `angle` on a ring round its own middle, and how near the viewer it is: 0 the far end, 1 the near one. */
 export function onRing(angle: number, radius: number): { x: number; y: number; near: number } {
@@ -117,7 +118,7 @@ export function organizationRing(radii: readonly number[]): {
       ? { ring: 0, angles: radii.map(() => 0) }
       : pack(radii, ORGANIZATION_GAP_PX, widest + ORGANIZATION_MIDDLE_PX);
   const reach = ring + widest;
-  return { ring, reach, below: reach * RING_REACH.y, angles };
+  return { ring, reach, below: reach * ringReach().y, angles };
 }
 
 /** One page's seats on the ring round the first mate. */
@@ -160,10 +161,11 @@ export function seatUnits(
     layout.gapPx + layout.stackPx,
     homeEdge + layout.gapPx + widest,
   );
-  const beside = widest * RING_REACH.x + layout.glyphPx + layout.sideMarginPx;
-  const under = widest * RING_REACH.y + layout.endMarginPx + pager;
-  const x = ring * RING_REACH.x;
-  const y = ring * RING_REACH.y;
+  const reach = ringReach();
+  const beside = widest * reach.x + layout.glyphPx + layout.sideMarginPx;
+  const under = widest * reach.y + layout.endMarginPx + pager;
+  const x = ring * reach.x;
+  const y = ring * reach.y;
   const fit = box ? Math.min(1, box.width / 2 / (x + beside), box.height / 2 / (y + under)) : 1;
   const drawn = Math.max(layout.minFit, fit);
   const halfWidth = Math.max(x + beside, box ? box.width / 2 / drawn : 0);

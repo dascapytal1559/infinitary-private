@@ -22,6 +22,7 @@
   "panelChangeCrewGrouping": "乗組員のアニメーションのまとめ方",
   "panelChangeCrewLabels": "乗組員のラベルの表示内容",
   "panelChangeCrewModelNames": "乗組員のラベルを表示",
+  "panelChangeCrewMotion": "乗組員のアニメーションの軌道の大きさ、速さ、傾き",
   "panelChangeCrewReasoning": "クルーの思考の深さ",
   "panelChangeCrewSlots": "クルーのモデル",
   "panelChangeCrewSlotsReset": "クルーのモデルをリセット",

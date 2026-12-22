@@ -3949,6 +3949,7 @@
     <string name="panelChangeCrewGrouping">Jak animacja załogi grupuje załogę</string>
     <string name="panelChangeCrewLabels">Co pokazują podpisy załogi</string>
     <string name="panelChangeCrewModelNames">Pokazywanie podpisów załogi</string>
+    <string name="panelChangeCrewMotion">Rozmiar, szybkość i nachylenie orbit w animacji załogi</string>
     <string name="panelChangeCrewReasoning">Jak intensywnie załoga myśli</string>
     <string name="panelChangeCrewSlots">Modele załogi</string>
     <string name="panelChangeCrewSlotsReset">Zresetowanie modeli załogi</string>

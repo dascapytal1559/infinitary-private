@@ -3316,6 +3316,7 @@ object PhoneMessages {
     fun `panelChangeCrewGrouping`(): String = PhoneWords.format("panelChangeCrewGrouping", listOf())
     fun `panelChangeCrewLabels`(): String = PhoneWords.format("panelChangeCrewLabels", listOf())
     fun `panelChangeCrewModelNames`(): String = PhoneWords.format("panelChangeCrewModelNames", listOf())
+    fun `panelChangeCrewMotion`(): String = PhoneWords.format("panelChangeCrewMotion", listOf())
     fun `panelChangeCrewReasoning`(): String = PhoneWords.format("panelChangeCrewReasoning", listOf())
     fun `panelChangeCrewSlots`(): String = PhoneWords.format("panelChangeCrewSlots", listOf())
     fun `panelChangeCrewSlotsReset`(): String = PhoneWords.format("panelChangeCrewSlotsReset", listOf())

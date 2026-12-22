@@ -22,6 +22,7 @@
   "panelChangeCrewGrouping": "Jak animacja załogi grupuje załogę",
   "panelChangeCrewLabels": "Co pokazują podpisy załogi",
   "panelChangeCrewModelNames": "Pokazywanie podpisów załogi",
+  "panelChangeCrewMotion": "Rozmiar, szybkość i nachylenie orbit w animacji załogi",
   "panelChangeCrewReasoning": "Jak intensywnie załoga myśli",
   "panelChangeCrewSlots": "Modele załogi",
   "panelChangeCrewSlotsReset": "Zresetowanie modeli załogi",

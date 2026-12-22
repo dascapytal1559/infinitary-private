@@ -3184,6 +3184,7 @@
 "panelChangeCrewGrouping" = "Как анимация группирует экипаж";
 "panelChangeCrewLabels" = "Что показывают подписи экипажа";
 "panelChangeCrewModelNames" = "Показывать подписи экипажа";
+"panelChangeCrewMotion" = "Размер, скорость и наклон орбит в анимации экипажа";
 "panelChangeCrewReasoning" = "Глубина рассуждений экипажа";
 "panelChangeCrewSlots" = "Модели экипажа";
 "panelChangeCrewSlotsReset" = "Сбросить модели экипажа";

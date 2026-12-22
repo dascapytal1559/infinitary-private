@@ -258,6 +258,27 @@ describe("SettingsStore preferences", () => {
     expect(new SettingsStore(db).getAppearance().starredForkFeatures).toBeUndefined();
   });
 
+  // The captain's ask: "gimme a panel to tweak infinitary's home animations.
+  // orbit size, speed, etc etc". The choice is kept in a row of its own, only
+  // while it differs from the app's own look, so an older build's stricter
+  // look never meets it; a look without it, as an older view saves, keeps it.
+  it("keeps the crew motion in a row of its own until it is back to the app's own look", () => {
+    const db = openInMemoryDatabase();
+    const settings = new SettingsStore(db);
+    const row = (key: string) =>
+      db.prepare("SELECT value FROM settings WHERE key = ?").get(key) as
+        | { value: string }
+        | undefined;
+    const chosen = { size: 150, speed: 0, tilt: 50 };
+    settings.setAppearance({ theme: "dark", crewMotion: chosen });
+    expect(row("appearance")?.value).not.toContain("crewMotion");
+    settings.setAppearance({ theme: "light", washStrength: 30 });
+    expect(new SettingsStore(db).getAppearance().crewMotion).toEqual(chosen);
+    settings.setAppearance({ theme: "light", crewMotion: { size: 100, speed: 100, tilt: 100 } });
+    expect(row("crew-motion")).toBeUndefined();
+    expect(new SettingsStore(db).getAppearance().crewMotion).toBeUndefined();
+  });
+
   // Settings → Panels, "Tasks": arrows start on the right and queued rows on one
   // line, on an older install too; another choice is kept in its own row, which
   // an older build's stricter look never meets; a later write of the look keeps it.

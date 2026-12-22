@@ -2,6 +2,7 @@ import type { ProjectLabels } from "@shared/preferences";
 import { groupInitials } from "@shared/projectIcon";
 import { useMemo, useRef, useState } from "react";
 import { ProjectIcon } from "../../app/ProjectIcon";
+import { lean } from "./crewMotion";
 import type { CrewColors } from "./crewmate";
 import { writeStyle } from "./domWrites";
 import { CROWDED_PLANES } from "./orbitalPlanes";
@@ -21,8 +22,8 @@ const WASH = { pastPx: 20, alpha: 0.09 } as const;
 const NAME = { clearPx: 14, halfPx: 15, underPx: 36 } as const;
 
 const { node: LEAN, inclination } = CROWDED_PLANES[0];
-/** How flat the tilt draws a circle. */
-const FLAT = Math.cos((inclination * Math.PI) / 180);
+/** How flat the tilt draws a circle, at the chosen tilt. */
+const flat = () => Math.cos(lean((inclination * Math.PI) / 180));
 
 /** The washes and rings, on the far canvas under the suns, in the order given: the farthest group's first. */
 export function paintOrganizations(
@@ -42,7 +43,7 @@ export function paintOrganizations(
     ctx.save();
     ctx.translate(cx + x, cy + y);
     ctx.rotate(LEAN);
-    ctx.scale(1, FLAT);
+    ctx.scale(1, flat());
     ctx.fillStyle = wash;
     ctx.fillRect(-radius, -radius, radius * 2, radius * 2);
     ctx.restore();
@@ -61,11 +62,12 @@ export function organizationNameDrop(
   scale: number,
 ): number {
   const x = width / 2 + NAME.clearPx;
+  const squash = flat();
   const corner = Math.max(
     ...[NAME.halfPx, -NAME.halfPx].map((y) =>
       Math.hypot(
         x * Math.cos(LEAN) + y * Math.sin(LEAN),
-        (y * Math.cos(LEAN) - x * Math.sin(LEAN)) / FLAT,
+        (y * Math.cos(LEAN) - x * Math.sin(LEAN)) / squash,
       ),
     ),
   );

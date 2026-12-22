@@ -22,6 +22,7 @@
   "panelChangeCrewGrouping": "선원 애니메이션이 선원을 묶는 방식",
   "panelChangeCrewLabels": "선원 라벨에 보여 줄 내용",
   "panelChangeCrewModelNames": "선원 라벨 표시",
+  "panelChangeCrewMotion": "선원 애니메이션 궤도의 크기, 속도, 기울기",
   "panelChangeCrewReasoning": "크루의 사고 수준",
   "panelChangeCrewSlots": "크루의 모델",
   "panelChangeCrewSlotsReset": "크루 모델 초기화",

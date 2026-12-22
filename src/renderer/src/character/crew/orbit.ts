@@ -1,4 +1,5 @@
 import { BATCH_GATE } from "@shared/batchGate";
+import { crewMotion, ringSquash } from "./crewMotion";
 // The crew orbit: where every live crewmate sits around the Firstmate, how
 // it got there, and how it leaves. One DOM-free, time-injected model in the
 // style of the character's machine (../machine.ts): the shell feeds it the
@@ -892,9 +893,10 @@ export class CrewOrbit {
     const mix = this.planeBlend.x;
     const radius = orbitRadius * this.warpShrink;
     const flat = this.warpFlat;
+    const squash = ringSquash(this.tuning.tilt);
     const ring = {
       x: Math.cos(angle) * radius,
-      y: Math.sin(angle) * radius * (this.tuning.tilt + (1 - this.tuning.tilt) * flat),
+      y: Math.sin(angle) * radius * (squash + (1 - squash) * flat),
       z: 0,
       depth: 0.5 + 0.5 * Math.sin(angle),
     };
@@ -1061,7 +1063,8 @@ export class CrewOrbit {
     supernova: SupernovaFrame | null,
     meteors: MeteorFrame | null,
   ): OrbitFrame {
-    const dt = Math.min(Math.max(0, now - this.last) / 1000, 0.05);
+    const stepMs = Math.max(0, now - this.last);
+    const dt = Math.min(stepMs / 1000, 0.05);
     this.last = now;
     // A crewmate whose close waited on its spark leaves once the spark has
     // landed; a settled frame lands every spark at once.
@@ -1085,7 +1088,11 @@ export class CrewOrbit {
       : 1;
     const travel = 1 + (CREW_RUSH.peak - 1) * level + (w ? warpCrewTravel(w.variant, w.sp) - 1 : 0);
     const lead = (travel - 1) * dt * 1000;
-    this.lead += lead;
+    // Crew motion's speed (./crewMotion.ts) is a lead of the same kind, over
+    // the whole step rather than the clamped one, so a speed of 0 holds the
+    // orbits still across a long frame too; at 1 it is nothing.
+    const paced = travel * (crewMotion.speed - 1) * stepMs;
+    this.lead += lead + paced;
     const targetBlend = this.crowded ? 1 : 0;
     follow(this.planeBlend, targetBlend, dt, settled);
     if (Math.abs(this.planeBlend.x - targetBlend) < 0.00001) snap(this.planeBlend, targetBlend);
@@ -1117,6 +1124,7 @@ export class CrewOrbit {
         else idle += 1;
       }
       if (lead > 0) c.angle.x += this.slotRate(c) * lead;
+      if (paced !== 0) c.angle.x += this.slotRate(c) * paced;
       // Working blend and own spin: the rig's dt*4 ease, spin easing over ~0.3s.
       // The rush lends the spin a share of its boost. A background wait
       // keeps it working at an idle pace, banked, on the same ease; a
@@ -1408,7 +1416,7 @@ export class CrewOrbit {
       planeBlend: mix,
       travel,
       ringRadius: ringR,
-      ringTilt: tuning.tilt,
+      ringTilt: ringSquash(tuning.tilt),
       count: working + idle,
       working,
       idle,

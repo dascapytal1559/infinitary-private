@@ -594,6 +594,12 @@ The features starred in Settings → Features are the `fork-feature-stars` setti
 The appearance it hands a view carries `starredForkFeatures` only for a view whose hello lists the `fork-feature-stars` change.
 A computer that controls another keeps the choices in its own `appearance.json`, as it keeps side-by-side views.
 
+## Crew motion
+
+The size, speed and tilt of the crew's orbits on the desktop's home page (`docs/crew-orbits.md`, "Crew motion") are the `crew-motion` settings row, written only while they differ from 100% each, so a profile that never chose them needs no migration and an older build ignores the row and draws the orbits as it always did.
+The appearance it hands a view carries `crewMotion` only for a view whose hello lists the `crew-motion` change (`unreadLook`), since an older view's strict look refuses a field it does not know.
+A computer that controls another keeps it in its own `appearance.json`, as it keeps the starred features.
+
 ## Theme following the computer
 
 The light and dark picks (`docs/themes.md`, "Following the computer") are the `theme-follow` settings row, written only while the window follows, so a profile that never turned it on needs no migration and an older build ignores the row.

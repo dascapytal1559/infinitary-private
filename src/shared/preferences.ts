@@ -167,6 +167,23 @@ export const projectLabelsSchema = z.enum(["icons", "names"]);
 export type ProjectLabels = z.infer<typeof projectLabelsSchema>;
 
 /**
+ * How the crew orbits on the desktop's home page (docs/crew-orbits.md, "Crew
+ * motion"), each a percent of the app's own look, which 100 keeps: size
+ * scales the whole scene's fit, speed every orbit's turn (0 holds them
+ * still) and tilt each orbit's lean from face-on. Tilt stops at 150: past
+ * it the groups seated round the first mate overlap one another.
+ */
+export const crewMotionSchema = z.strictObject({
+  size: z.number().int().min(50).max(200),
+  speed: z.number().int().min(0).max(400),
+  tilt: z.number().int().min(0).max(150),
+});
+export type CrewMotion = z.infer<typeof crewMotionSchema>;
+export const DEFAULT_CREW_MOTION: CrewMotion = { size: 100, speed: 100, tilt: 100 };
+export const sameCrewMotion = (a: CrewMotion, b: CrewMotion): boolean =>
+  a.size === b.size && a.speed === b.speed && a.tilt === b.tilt;
+
+/**
  * Where Settings opens on the desktop (docs/renderer.md, "Where Settings
  * opens"): as a card on the stage, the default, or over the whole window.
  */
@@ -305,6 +322,12 @@ export const appearanceSchema = z.strictObject({
    * an empty list clears them.
    */
   starredForkFeatures: z.array(z.string()).optional(),
+  /**
+   * How the crew orbits on the desktop's home page; missing means
+   * `DEFAULT_CREW_MOTION`. The core keeps it in a row of its own, written
+   * only while it differs from the default, so an older build never meets it.
+   */
+  crewMotion: crewMotionSchema.optional(),
   /**
    * Whether the ambient music plays in this window (docs/ambient-music.md);
    * missing means off, as on a fresh install. The core keeps it and

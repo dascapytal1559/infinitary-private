@@ -1058,6 +1058,12 @@ declare module "@infinitary/contracts" {
     "crew-model-names": { visible: boolean };
     /** What each crewmate's label in the crew animation shows: its model, its task's key, its task's short title, or nothing. */
     "crew-labels": { label: "model" | "key" | "short" | "off" };
+    /**
+     * How the crew orbits on the desktop's home page, each a percent where 100 is the app's own look:
+     * size 50 to 200 scales the whole scene, speed 0 to 400 how fast every orbit turns (0 holds them
+     * still), tilt 0 to 150 each orbit's lean from face-on. A change may name any of the three.
+     */
+    "crew-motion": { size: number; speed: number; tilt: number };
     "dependency-arrows": { side: "off" | "left" | "right" };
     "queued-rows": { lines: "one" | "two" };
     /** Whether the ambient music is on, paused by the captain, its style and its volume in percent. */
@@ -1567,6 +1573,7 @@ declare module "@infinitary/contracts" {
     | "project-labels"
     | "crew-labels"
     | "crew-model-names"
+    | "crew-motion"
     | "crew-reasoning"
     | "crew-slots"
     | "crew-slots-reset"
