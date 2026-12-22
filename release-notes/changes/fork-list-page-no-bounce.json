@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "fork-list-page-no-bounce",
+      "kind": "fix",
+      "title": "List and detail pages in Settings",
+      "body": "In Runbooks, Automation, Programs, Features and Knowledge, the list and the open entry no longer bounce at their ends, so scrolling back up right after reaching the bottom now lands exactly at the top.",
+      "area": "fork",
+      "noPicture": "A fork build's note shows no pictures.",
+      "noDocsSite": "This fork publishes no help site.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

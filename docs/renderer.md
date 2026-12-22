@@ -515,6 +515,9 @@ The page takes back the screen's padding and what a wide window leaves beside th
   `openListOverview` sends the empty item, which closes the entry the page was left on, for a command whose control only the overview holds.
 - **Row lines.**
   `fittingWords.ts` measures a second line's wordings against the row's own room and draws the longest that fits, again when the width or a font changes.
+- **Scrolling.**
+  A wheel over either side moves that side alone, and neither side bounces at its ends (`overscroll-behavior: none`): Chromium bounces an inner scroller that keeps its overscroll, and a wheel back up while that bounce runs would leave the side a few px short of its top.
+  The window's own page does not bounce either, as Electron leaves it.
 - **Waiting.**
   While `held`, the list and the entry stay as they are, faint after 100 ms, `inert`, and the page is `aria-busy`; Find and the action stay usable.
 
