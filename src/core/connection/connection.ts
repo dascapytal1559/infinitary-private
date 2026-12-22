@@ -76,7 +76,6 @@ import {
   CARD_LIVE_READS,
   CARD_NOTE_PLACES,
   CARD_VOICE_PRESSES,
-  CARD_WAITS_FOR_WORK,
   cardPushFor,
   FIRSTMATE_CARD_EFFORT,
   FSEVENTSD_AUTO_RESTART,
@@ -816,9 +815,6 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
         modelEffort:
           isPhoneSystem(hello.system) || listsChange(hello.changes, FIRSTMATE_CARD_EFFORT),
         askedReplied: isPhoneSystem(hello.system) || listsChange(hello.changes, CARD_ASKED_REPLIED),
-        // An older desktop reads what a card awaits as a closed set; a phone reads it as text.
-        waitsForWork:
-          isPhoneSystem(hello.system) || listsChange(hello.changes, CARD_WAITS_FOR_WORK),
       };
       client.sharedCards =
         isPhoneSystem(hello.system) || readsSharedCards(hello.protocolVersion, hello.changes);

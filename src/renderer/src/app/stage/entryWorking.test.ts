@@ -30,30 +30,6 @@ describe("entryWorking", () => {
     expect(entryWorking(approval, true, { t3: "idle" })).toBe(true);
     expect(entryWorking(approval, false, { t3: "running" })).toBe(false);
   });
-
-  /**
-   * INF-396, the captain: "It's now kind of waiting for the workers". What the
-   * card waits for is other work, so its author's own turn is no answer under
-   * way until that work has ended.
-   */
-  it("never reads a card that waits for work as being answered until that work ends", () => {
-    const waiting = {
-      author: "crewmate" as const,
-      taskId: "t4",
-      awaiting: "work" as const,
-      waitsFor: {
-        on: [{ kind: "task" as const, id: "t5", label: "HOS-124" }],
-        since: 1,
-        message: 1,
-      },
-    };
-    expect(entryWorking(waiting, false, { t4: "running" })).toBe(false);
-    expect(
-      entryWorking({ ...waiting, waitsFor: { ...waiting.waitsFor, over: 2 } }, false, {
-        t4: "running",
-      }),
-    ).toBe(true);
-  });
 });
 
 /**

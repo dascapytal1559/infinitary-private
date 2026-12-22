@@ -31,38 +31,10 @@
     "plural": "count",
     "other": "카드 {count}개"
   },
-  "uiCardListCountDecisions": {
-    "plural": "count",
-    "other": "결정 {count}개"
-  },
-  "uiCardListCountNotes": {
-    "plural": "count",
-    "other": "알림 {count}개"
-  },
-  "uiCardListFilter": "필터 및 정렬",
-  "uiCardListHeldBack": {
-    "plural": "count",
-    "other": "카드 {count}개 숨김"
-  },
   "uiCardListLabel": "기다리는 카드",
-  "uiCardListOrderGroup": "순서",
-  "uiCardListOrderNewest": "최신순",
-  "uiCardListOrderNow": "지금처럼",
-  "uiCardListOrderOldest": "오래된순",
   "uiCardListShow": "목록",
-  "uiCardListShowBoth": "모두",
-  "uiCardListShowDecisions": "결정",
-  "uiCardListShowGroup": "표시",
-  "uiCardListShowNotes": "알림",
-  "uiCardListShowTooFew": "목록에는 두 개 이상이 필요함",
   "uiCardListStack": "스택",
   "uiCardListTitle": "선장님을 기다림",
-  "uiCardListTitleDecisions": "선장님을 기다림 · 결정",
-  "uiCardListTitleNotes": "선장님을 기다림 · 알림",
-  "uiCardListWaiting": {
-    "plural": "count",
-    "other": "다른 작업을 기다리는 카드 {count}개"
-  },
   "uiCardListWorking": "선원이 작업 중",
   "uiCardMaximize": "카드 최대화",
   "uiCardNextQuestion": "다음 질문",

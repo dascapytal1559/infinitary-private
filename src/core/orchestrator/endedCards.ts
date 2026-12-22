@@ -129,7 +129,6 @@ function endedView(card: Card): Card {
   const {
     awaiting: _awaiting,
     sentBackAt: _sentBackAt,
-    waitsFor: _waitsFor,
     minimized: _minimized,
     changes: _changes,
     answerDone: _answerDone,

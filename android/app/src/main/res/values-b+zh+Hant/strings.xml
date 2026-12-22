@@ -1463,8 +1463,6 @@
     <string name="cardThreadWaitModelCredits">已儲存，尚未傳送：這個任務的模型需要你 %1$s 方案的額外用量，而它已用完。額外用量重新有餘裕或方案重置後，它會自動傳給 %2$s。</string>
     <string name="cardThreadWaitReworkAuthor">已回答。%1$s 仍在為新版本更新這張卡片，完成後它會回到你面前。</string>
     <string name="cardThreadWaitReworkChecks">已回答。新版本的檢查執行中，檢查結束後這張卡片會回到你面前。</string>
-    <string name="cardThreadWaitWork">%1$s。你現在仍可以選擇。</string>
-    <string name="cardThreadWaitWorkOver">這張卡片等待的工作已結束。等它的作者看過後，卡片會回到你面前。</string>
     <string name="cardThreadWhoCaptain">你</string>
     <string name="cardThreadWhoCrewmate">船員</string>
     <string name="cardThreadWhoFirstmate">大副</string>
@@ -1476,9 +1474,6 @@
     <string name="cardTradeoffTable">以表格檢視取捨</string>
     <string name="cardUseSavedReset">使用已儲存的重設</string>
     <string name="cardUseSavedResets">自動使用已儲存的重設</string>
-    <string name="cardWaitsForAnswer">正在等待你對 %1$s 的回答</string>
-    <string name="cardWaitsForWork">正在等待 %1$s</string>
-    <string name="cardWaitsForWorkAndAnswer">正在等待 %2$s，以及你對 %1$s 的回答</string>
     <string name="cardWhyOnlyYou">為什麼只能由你完成：%1$s</string>
     <string name="cardWordingAfter">建議措辭</string>
     <string name="cardWordingBefore">目前措辭</string>
@@ -9001,7 +8996,6 @@
     <string name="taskQueueWaitTag">正在等待包含 %1$s 的標籤</string>
     <string name="taskQueueWaitTagApart">無法自行開始：沒有一個標籤能包含合併到多個專案中的工作（%1$s；其餘在 %2$s）</string>
     <string name="taskQueueWaitTagApartIn">%2$s 在 %1$s</string>
-    <string name="taskRecordCardWaitGuidance">那項工作結束後，它的卡片會回到你面前。你現在仍可以開啟它並選擇。</string>
     <string name="taskRecordCrashHeldGuidance">可能正是這個回合讓應用程式停止了，所以應用程式不再執行它，並保留它的訊息。你的大副正在選擇是給它指引、在新對話中重新開始，還是換到另一個模型。</string>
     <string name="taskRecordCrashHeldNote">已暫停而未繼續，因為應用程式在它的回合中意外停止了兩次。</string>
     <string name="taskRecordCrewRefusedNote">你的大副把這個任務的報告理解為 %1$s 拒絕了它的帳戶。在你恢復之前，這個帳戶不會開始新的乘組工作，已在其上的乘組工作也會等待。</string>
@@ -9143,34 +9137,10 @@
     <plurals name="uiCardListCount">
         <item quantity="other">%1$s 張卡片</item>
     </plurals>
-    <plurals name="uiCardListCountDecisions">
-        <item quantity="other">%1$s 個決定</item>
-    </plurals>
-    <plurals name="uiCardListCountNotes">
-        <item quantity="other">%1$s 則筆記</item>
-    </plurals>
-    <string name="uiCardListFilter">篩選和排序</string>
-    <plurals name="uiCardListHeldBack">
-        <item quantity="other">已隱藏 %1$s 張</item>
-    </plurals>
     <string name="uiCardListLabel">等你處理的卡片</string>
-    <string name="uiCardListOrderGroup">順序</string>
-    <string name="uiCardListOrderNewest">最新優先</string>
-    <string name="uiCardListOrderNow">維持現狀</string>
-    <string name="uiCardListOrderOldest">最早優先</string>
     <string name="uiCardListShow">清單</string>
-    <string name="uiCardListShowBoth">全部</string>
-    <string name="uiCardListShowDecisions">決定</string>
-    <string name="uiCardListShowGroup">顯示</string>
-    <string name="uiCardListShowNotes">筆記</string>
-    <string name="uiCardListShowTooFew">清單至少需要兩張</string>
     <string name="uiCardListStack">卡片堆</string>
     <string name="uiCardListTitle">等你處理</string>
-    <string name="uiCardListTitleDecisions">等你處理 · 決定</string>
-    <string name="uiCardListTitleNotes">等你處理 · 筆記</string>
-    <plurals name="uiCardListWaiting">
-        <item quantity="other">%1$s 張在等待其他工作</item>
-    </plurals>
     <string name="uiCardListWorking">船員正在工作</string>
     <string name="uiCardMaximize">放大卡片</string>
     <string name="uiCardNextQuestion">下一個問題</string>

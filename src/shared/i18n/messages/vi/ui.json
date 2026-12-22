@@ -31,38 +31,10 @@
     "plural": "count",
     "other": "{count} thẻ"
   },
-  "uiCardListCountDecisions": {
-    "plural": "count",
-    "other": "{count} quyết định"
-  },
-  "uiCardListCountNotes": {
-    "plural": "count",
-    "other": "{count} ghi chú"
-  },
-  "uiCardListFilter": "Lọc và sắp xếp",
-  "uiCardListHeldBack": {
-    "plural": "count",
-    "other": "Đã ẩn {count} thẻ"
-  },
   "uiCardListLabel": "Các thẻ đang chờ bạn",
-  "uiCardListOrderGroup": "Thứ tự",
-  "uiCardListOrderNewest": "Mới nhất trước",
-  "uiCardListOrderNow": "Như hiện tại",
-  "uiCardListOrderOldest": "Cũ nhất trước",
   "uiCardListShow": "Danh sách",
-  "uiCardListShowBoth": "Cả hai",
-  "uiCardListShowDecisions": "Quyết định",
-  "uiCardListShowGroup": "Hiển thị",
-  "uiCardListShowNotes": "Ghi chú",
-  "uiCardListShowTooFew": "Danh sách cần ít nhất hai",
   "uiCardListStack": "Xếp chồng",
   "uiCardListTitle": "Đang chờ bạn",
-  "uiCardListTitleDecisions": "Đang chờ bạn · Quyết định",
-  "uiCardListTitleNotes": "Đang chờ bạn · Ghi chú",
-  "uiCardListWaiting": {
-    "plural": "count",
-    "other": "{count} đang chờ công việc khác"
-  },
   "uiCardListWorking": "Thủy thủ đang làm việc",
   "uiCardMaximize": "Phóng to thẻ",
   "uiCardNextQuestion": "Câu hỏi tiếp theo",

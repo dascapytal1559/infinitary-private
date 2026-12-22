@@ -1309,8 +1309,6 @@ cardThreadSettingsSent	time
 cardThreadWaitModelCredits	provider,who	
 cardThreadWaitReworkAuthor	who	
 cardThreadWaitReworkChecks		
-cardThreadWaitWork	waits	
-cardThreadWaitWorkOver		
 cardThreadWhoCaptain		
 cardThreadWhoCrewmate		
 cardThreadWhoFirstmate		
@@ -1322,9 +1320,6 @@ cardThreadWrittenByAfterClose	label
 cardTradeoffTable		
 cardUseSavedReset		
 cardUseSavedResets		
-cardWaitsForAnswer	cards	
-cardWaitsForWork	on	
-cardWaitsForWorkAndAnswer	cards,on	
 cardWhyOnlyYou	reason	
 cardWordingAfter		
 cardWordingBefore		
@@ -8389,7 +8384,6 @@ taskQueueWaitSinceUnrecorded	wait
 taskQueueWaitTag	tasks	
 taskQueueWaitTagApart	apart,project	
 taskQueueWaitTagApartIn	project,tasks	
-taskRecordCardWaitGuidance		
 taskRecordCrashHeldGuidance		
 taskRecordCrashHeldNote		
 taskRecordCrewRefusedNote	provider	
@@ -8527,26 +8521,10 @@ uiCardKindPriority
 uiCardKindTask		
 uiCardListAside	count	count
 uiCardListCount	count	count
-uiCardListCountDecisions	count	count
-uiCardListCountNotes	count	count
-uiCardListFilter		
-uiCardListHeldBack	count	count
 uiCardListLabel		
-uiCardListOrderGroup		
-uiCardListOrderNewest		
-uiCardListOrderNow		
-uiCardListOrderOldest		
 uiCardListShow		
-uiCardListShowBoth		
-uiCardListShowDecisions		
-uiCardListShowGroup		
-uiCardListShowNotes		
-uiCardListShowTooFew		
 uiCardListStack		
 uiCardListTitle		
-uiCardListTitleDecisions		
-uiCardListTitleNotes		
-uiCardListWaiting	count	count
 uiCardListWorking		
 uiCardMaximize		
 uiCardNextQuestion		

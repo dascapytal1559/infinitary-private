@@ -120,12 +120,6 @@ struct PhoneCardDeckSlot: Identifiable {
 
     /// The thrown choice waiting in the 4-second Undo hold, whose card the deck leaves out.
     var heldEntry: PhoneSwipeHold<PhoneSwipePreparedSend>.Entry? { hold.current }
-    /// The cards with a choice in the deck's hands: `shown` while its throw or tapped fly-off flies, the card held for
-    /// Undo and the ones being sent. A card flying back in has none.
-    func deciding(shown: String?) -> Set<String> {
-        guard inFlight, !flyingIn, let shown else { return hold.hidden }
-        return hold.hidden.union([shown])
-    }
     var menuCardID: String? { menuCardVersion?.cardID }
     /// True while a finger, a flight or the parked menu holds the deck: the depth-1 card is a real pane, and nothing
     /// changes the shown card or the cards underneath.
@@ -775,9 +769,6 @@ extension PhoneCards {
             commitDeckThrow(card: card, side: side, target: .action(action, label: label), label: label, speed: velocity)
         case .pressNote(let label):
             commitDeckThrow(card: card, side: side, target: .noteDone(label: label), label: label, speed: velocity)
-        case .putAside where card.waitsForWork:
-            releaseDeck()
-            session.leaveWaiting(card.id)
         case .putAside:
             let label = card.value["corner"]["label"].text ?? PhoneMessages.cardLeaveAside()
             commitDeckThrow(card: card, side: side, target: .putAside(label: label), label: label, speed: velocity)
@@ -1002,7 +993,6 @@ extension PhoneCards {
     /// comes back on top, flying in, once no finger or flight holds the deck.
     private func bringBack(_ id: String, words: String?) {
         if let words { deck.showNotSent(words) }
-        session.openWaiting(id)
         guard stack.contains(where: { $0.id == id }) else { return }
         if deck.holdsDeck { deck.returning = id } else { flyIn(id) }
     }
@@ -1158,7 +1148,6 @@ extension PhoneCards {
         deck.cancelHoldTimer()
         let effect = deck.hold.undo()
         guard case .undone(let entry) = effect else { return }
-        session.openWaiting(entry.version.cardID)
         releaseDeck()
         deck.clearNotSent()
         flyIn(entry.version.cardID)

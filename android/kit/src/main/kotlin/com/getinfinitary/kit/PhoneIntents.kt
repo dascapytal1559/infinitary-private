@@ -181,8 +181,7 @@ class PhoneIntentLedger {
                 val card = snapshot.cards.firstOrNull { it.id == kind.card }?.takeIf { same(it.lifecycleId, kind.lifecycle) }
                 when {
                     card == null -> IntentEvidence.Holds
-                    // A card that waits for work still takes a choice, as the Mac's `takesChoice` says.
-                    !card.onStage && !card.waitsForWork -> IntentEvidence.Holds
+                    card.awaiting != null && card.sentBackAt == null -> IntentEvidence.Holds
                     same(card.offerId, kind.offer) -> IntentEvidence.Lacks
                     else -> IntentEvidence.Void
                 }

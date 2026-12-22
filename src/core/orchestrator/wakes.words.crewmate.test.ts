@@ -21,43 +21,6 @@ const completedSecret = await secretsReceipt("completed");
 const unknownSecret = await secretsReceipt("unknown");
 
 const CASES: WordsCases<CrewmateOtherWakeKind> = {
-  "card-wait-over": [
-    {
-      // INF-393's plan, part 1: the author gets a turn when what its answer
-      // named ends, and the card returns at that turn's end.
-      name: "the task a crewmate's card waited for closed",
-      wake: {
-        facts: {
-          kind: "card-wait-over",
-          card: { id: "card-harbour", title: "Choose the harbour photo" },
-          on: [{ kind: "task", label: "HOS-124" }],
-          message: 412,
-          since: 1_793_000_000_000,
-          to: "crewmate",
-        },
-      },
-      words:
-        'Card "Choose the harbour photo" (card-harbour) waited for HOS-124, as you answered the captain\'s message 412, and that has ended. The card returns to the captain when this turn ends. Read how it ended, then revise the card with emit_card under the same id if its words or choices changed, or close_card it if nothing is left to decide. Leave it as it is if it still asks the right question.',
-    },
-    {
-      name: "the task and the card a first mate's card waited for both ended",
-      wake: {
-        facts: {
-          kind: "card-wait-over",
-          card: { id: "fm-harbour", title: "Pick the opening date" },
-          on: [
-            { kind: "task", label: "HOS-124" },
-            { kind: "card", label: "LIA-162" },
-          ],
-          message: 87,
-          since: 1_793_000_000_000,
-          to: "firstmate",
-        },
-      },
-      words:
-        '[fm-op] Card "Pick the opening date" (fm-harbour) waited for HOS-124, card LIA-162, as you answered the captain\'s message 87, and that has ended. The card returns to the captain when this turn ends. Read how it ended, then revise the card with emit_card under the same id if its words or choices changed, or close_card it if nothing is left to decide. Leave it as it is if it still asks the right question.',
-    },
-  ],
   "review-handoff": [
     {
       name: "a passed review goes directly to its builder (session audit finding E)",

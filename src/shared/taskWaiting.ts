@@ -1,4 +1,4 @@
-import { type Card, isReadyDecision, onStage } from "./cards";
+import { type Card, isReadyDecision } from "./cards";
 import { heldStep } from "./heldStep";
 import { currentLanguage } from "./i18n/current";
 import { wordSaid } from "./i18n/said";
@@ -51,7 +51,7 @@ export function presentTask<T extends TaskView>(task: T, cards: readonly Card[])
       cards.some((card) => associated(card) && card.awaiting === "answer"));
   const minimized = authorWorking
     ? undefined
-    : cards.find((card) => card.minimized && onStage(card) && associated(card));
+    : cards.find((card) => card.minimized && associated(card));
   if (task.minimizedCardId !== minimized?.id) {
     const { minimizedCardId: _old, ...raw } = task;
     task = { ...raw, ...(minimized ? { minimizedCardId: minimized.id } : {}) } as T;

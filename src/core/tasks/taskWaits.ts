@@ -67,8 +67,6 @@ export function taskWaitsOf(input: {
   posture?: WorkPosture;
   facts?: TaskWaitFacts;
   decision: boolean;
-  /** Its card waits for work instead of the captain (`TaskView.cardWait`). */
-  cardWaits?: boolean;
   /** A step whose own captain gate asks nothing yet (`heldStep`, src/shared/heldStep.ts). */
   stepHeld?: boolean;
   /** It has parts of its own, which do its work; absent counts as none. */
@@ -81,7 +79,6 @@ export function taskWaitsOf(input: {
   stop?: CrewStop;
 }): TaskWait[] {
   const { record, holding, since, posture, facts, decision, parts, handed, filing, stop } = input;
-  const cardWaits = input.cardWaits === true && !decision;
   if (record.status !== "open" && record.status !== "active") return [];
   const waits: TaskWait[] = holding.map((task) => ({
     id: `dependency:${task.id}`,
@@ -174,10 +171,9 @@ export function taskWaitsOf(input: {
       next: { kind: "start", at: gate.until },
     });
   if (
-    !cardWaits &&
-    (decision ||
-      (record.status === "open" && gate?.kind === "captain" && !input.stepHeld) ||
-      (posture?.state === "idle" && posture.reason === "captain"))
+    decision ||
+    (record.status === "open" && gate?.kind === "captain" && !input.stepHeld) ||
+    (posture?.state === "idle" && posture.reason === "captain")
   )
     waits.push({
       id: "decision",
@@ -192,7 +188,6 @@ export function taskWaitsOf(input: {
   if (
     (record.status === "open" &&
       record.startPolicy === "on-request" &&
-      !cardWaits &&
       !parts &&
       !handed &&
       !delivery?.captainAction) ||

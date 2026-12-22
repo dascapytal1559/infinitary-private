@@ -232,8 +232,6 @@ export type EmittedCardInput = {
   contributionReason?: string;
   operationId?: string;
   answersMessage?: number;
-  /** Task keys or card ids the card waits for before it returns (`CardWaits`). */
-  waitsOn?: readonly string[];
 };
 
 /**
@@ -517,8 +515,6 @@ export type CrewmateToolDelegate = {
       answersMessage?: number;
       /** The crewmate judged the captain's message says they are done (INF-2845). */
       signsOff?: boolean;
-      /** Task keys or card ids the card waits for before it returns (`CardWaits`). */
-      waitsOn?: readonly string[];
       /** What the crewmate judged the captain's message decided, settling the card (#454). */
       settles?: string;
       operationId?: string;

@@ -91,8 +91,6 @@ public enum PhoneRowMoves {
             return .refused(task.waitingCardId != nil ? PhoneMessages.phoneRowMoveAnswerCardFirst()
                 : PhoneMessages.phoneRowMoveWaitsForYou())
         }
-        // A question whose card waits for work lists under Queued, and only its card moves it.
-        if task.kind == "decision" && task.cardWait != nil { return .refused(PhoneMessages.phoneRowMoveAnswerCardFirst()) }
         // A held step lists under Queued, and takes no Start and no backlog move.
         if task.requiredAction != nil { return .refused(PhoneMessages.nowPanelBoardMoveHeldStep()) }
         if from == .queued && PhoneTaskFacts.status(task).mark == "starting" { return .refused(PhoneMessages.phoneRowMoveIsStarting()) }
@@ -174,7 +172,7 @@ public enum PhoneRowMoves {
                                                  "underway": effects.underway.map(\.key).sorted()])
     }
 
-    /// The menu (`boardMenuOf`): Open record; Show the card while a decision waits, for the captain or for work; Continue on interrupted work not held; Queue it
+    /// The menu (`boardMenuOf`): Open record; Show the card while a decision waits; Continue on interrupted work not held; Queue it
     /// or Back to backlog and Start now on open work; Back to backlog on started work, and Start now on started work in the
     /// backlog; Pin or Unpin; then Drop task, last, in danger. An entry that cannot run stays, dim, with its reason. Done
     /// and Dropped rows have none.
@@ -184,7 +182,7 @@ public enum PhoneRowMoves {
         }
         guard movable(lane) else { return [] }
         var items: [Item] = [.entry(openEntry)]
-        if task.cardWait != nil || (lane == .waiting && (task.waitingCardId != nil || task.minimizedCardId != nil)) {
+        if lane == .waiting && (task.waitingCardId != nil || task.minimizedCardId != nil) {
             items.append(.entry(Entry(id: .card, label: cardLabel, detail: nil, disabled: false, danger: false, target: nil)))
         }
         // A turn held after the app stopped under it twice offers no Continue, as its record does.

@@ -1463,8 +1463,6 @@
     <string name="cardThreadWaitModelCredits">保存しました（まだ送信していません）。このタスクのモデルには %1$s プランの追加使用量が必要ですが、使い切っています。追加使用量に余裕が戻るか、プランがリセットされると、自動で %2$s に届きます。</string>
     <string name="cardThreadWaitReworkAuthor">回答済みです。%1$s が新しいバージョンに合わせてこのカードを更新中で、終わるとあなたのもとに戻ります。</string>
     <string name="cardThreadWaitReworkChecks">回答済みです。新しいバージョンのチェックが実行中で、終わるとこのカードがあなたのもとに戻ります。</string>
-    <string name="cardThreadWaitWork">%1$sです。今すぐ選ぶこともできます。</string>
-    <string name="cardThreadWaitWorkOver">このカードが待っていた作業が終わりました。カードの作成者が確認すると、あなたのもとに戻ります。</string>
     <string name="cardThreadWhoCaptain">あなた</string>
     <string name="cardThreadWhoCrewmate">乗組員</string>
     <string name="cardThreadWhoFirstmate">航海士</string>
@@ -1476,9 +1474,6 @@
     <string name="cardTradeoffTable">トレードオフを表で見る</string>
     <string name="cardUseSavedReset">保存済みのリセットを使う</string>
     <string name="cardUseSavedResets">保存済みのリセットを自動で使う</string>
-    <string name="cardWaitsForAnswer">%1$s へのあなたの回答待ち</string>
-    <string name="cardWaitsForWork">%1$s 待ち</string>
-    <string name="cardWaitsForWorkAndAnswer">%2$s と、%1$s へのあなたの回答待ち</string>
     <string name="cardWhyOnlyYou">あなたにしかできない理由：%1$s</string>
     <string name="cardWordingAfter">提案する文言</string>
     <string name="cardWordingBefore">現在の文言</string>
@@ -9001,7 +8996,6 @@
     <string name="taskQueueWaitTag">%1$s を含むタグ待ち</string>
     <string name="taskQueueWaitTagApart">自動では開始できません。複数のプロジェクトにマージされた作業をすべて含むタグはありません（%1$s、残りは %2$s）</string>
     <string name="taskQueueWaitTagApartIn">%2$s は %1$s</string>
-    <string name="taskRecordCardWaitGuidance">その作業が終わると、このタスクのカードが戻ります。今すぐ開いて選ぶこともできます。</string>
     <string name="taskRecordCrashHeldGuidance">このターンがアプリを停止させた可能性があるため、アプリはターンの実行をやめ、メッセージを保持しています。一等航海士が、指示を送るか、新しい会話で再開するか、別のモデルに移すかを選んでいます。</string>
     <string name="taskRecordCrashHeldNote">このタスクのターン中にアプリが予期せず2回停止したため、続行せずに保留しています。</string>
     <string name="taskRecordCrewRefusedNote">一等航海士はこのタスクの報告を %1$s によるアカウントの拒否と読み取りました。再開するまで、そのアカウントでは新しい乗組員の作業は始まらず、すでに動いている乗組員の作業も待機します。</string>
@@ -9143,34 +9137,10 @@
     <plurals name="uiCardListCount">
         <item quantity="other">%1$s枚のカード</item>
     </plurals>
-    <plurals name="uiCardListCountDecisions">
-        <item quantity="other">判断 %1$s件</item>
-    </plurals>
-    <plurals name="uiCardListCountNotes">
-        <item quantity="other">お知らせ %1$s件</item>
-    </plurals>
-    <string name="uiCardListFilter">絞り込みと並べ替え</string>
-    <plurals name="uiCardListHeldBack">
-        <item quantity="other">%1$s枚を非表示</item>
-    </plurals>
     <string name="uiCardListLabel">対応を待つカード</string>
-    <string name="uiCardListOrderGroup">順序</string>
-    <string name="uiCardListOrderNewest">新しい順</string>
-    <string name="uiCardListOrderNow">現在の順</string>
-    <string name="uiCardListOrderOldest">古い順</string>
     <string name="uiCardListShow">リスト</string>
-    <string name="uiCardListShowBoth">両方</string>
-    <string name="uiCardListShowDecisions">判断</string>
-    <string name="uiCardListShowGroup">表示</string>
-    <string name="uiCardListShowNotes">お知らせ</string>
-    <string name="uiCardListShowTooFew">リストには2枚以上が必要です</string>
     <string name="uiCardListStack">スタック</string>
     <string name="uiCardListTitle">あなた待ち</string>
-    <string name="uiCardListTitleDecisions">あなた待ち · 判断</string>
-    <string name="uiCardListTitleNotes">あなた待ち · お知らせ</string>
-    <plurals name="uiCardListWaiting">
-        <item quantity="other">他の作業待ちのカード %1$s枚</item>
-    </plurals>
     <string name="uiCardListWorking">乗組員が作業中</string>
     <string name="uiCardMaximize">カードを最大化</string>
     <string name="uiCardNextQuestion">次の質問</string>

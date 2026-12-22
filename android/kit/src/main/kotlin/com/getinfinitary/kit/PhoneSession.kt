@@ -179,10 +179,6 @@ class PhoneSession(
     /** A card another screen showed, which Home turns to; each show is its own value, so the same card shows again. */
     val shownCard: StateFlow<PhoneShown?> = _shownCard.asStateFlow()
     private var shows = 0L
-    private val waiting = PhoneWaitingHome()
-    val waitingOnHome: StateFlow<PhoneWaitingOnHome> get() = waiting.flow
-    /** The card Home shows now, so one whose author's answer makes it wait is not pulled away from under its reader. */
-    var readingCard: String? by waiting::reading
     private var answeredShow = 0L
     private val _taps = MutableSharedFlow<Unit>(extraBufferCapacity = 8)
     /** The one soft tap, on the iPhone's moments: a footer choice or reply the computer accepted, and a return after the words said out of reach. */
@@ -1501,21 +1497,11 @@ class PhoneSession(
         }
     }
 
-    /** Turns Home to a card, as a row of Tasks or a line of Activity asks; one that waits for work opens. */
+    /** Turns Home to a card, as a row of Tasks or a line of Activity asks. */
     fun show(card: String) {
-        openWaiting(card)
         shows += 1
         _shownCard.value = PhoneShown(card, shows)
     }
-
-    /** Opens a card that waits for work: the captain pointed at it, or its choice came back unsent. Any other is left as it is. */
-    fun openWaiting(card: String) = waiting.open(card, _cards.value)
-
-    /** The captain moved on from the card that waits for work, or put it away: it goes back to its Tasks row. */
-    fun leaveWaiting(card: String) = waiting.leave(card)
-
-    /** Swipe to decide's deck says which cards' choices it holds or is sending. */
-    fun deckDecides(cards: Set<String>) = waiting.deciding(cards)
 
     /** True the first time a window answers `ask`; no later window of this app turns to it again. */
     fun answerShow(ask: PhoneShown): Boolean = (ask.id > answeredShow).also { if (it) answeredShow = ask.id }
@@ -1665,7 +1651,6 @@ class PhoneSession(
         syncedCards = emptyList(); syncedThreads = emptyMap(); ledger.clear(); restorers.clear()
         syncedBoard = null
         attention.clear()
-        waiting.reset()
         _cards.value = emptyList(); _threads.value = emptyMap(); _pastCards.value = emptyList(); _taskBoard.value = null; _computers.value = emptyList(); _intents.value = emptyList(); _feed.value = null; _lastTurn.value = null; syncedTurn = null; _firstRun.value = null
         strip.clear()
     }
@@ -1730,11 +1715,7 @@ class PhoneSession(
         // The strip reads the folded turn, so a message taken back shows struck there at the tap too.
         strip.folded(_lastTurn.value)
         if (held != null) return
-        val before = _cards.value
-        val folded = PhoneIntentFold.cards(syncedCards, ledger.intents)
-        // Opened first, so no frame draws the stage without the card its reader holds.
-        waiting.settle(before, folded)
-        _cards.value = folded
+        _cards.value = PhoneIntentFold.cards(syncedCards, ledger.intents)
         _threads.value = PhoneIntentFold.threads(syncedThreads, ledger.intents)
         _taskBoard.value = PhoneIntentFold.board(syncedBoard, ledger.intents)
     }

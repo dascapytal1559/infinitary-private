@@ -1,4 +1,4 @@
-import { type Card, type CardWaitsFor, onStage, waitsForWork } from "@shared/cards";
+import { type Card, onStage } from "@shared/cards";
 import { type CardIntent, cardEvidence, foldCards } from "@shared/intents";
 import type { PanelCardEmit, StoreValue } from "@shared/personal/contracts";
 import {
@@ -36,9 +36,6 @@ import {
   isSettingsRecord,
   isTaskTab,
   LIST_LEAST,
-  type ListOrder,
-  type ListShow,
-  leftOpened,
   listRests,
   type NewPass,
   NO_NEW_PASS,
@@ -46,8 +43,6 @@ import {
   newPassAfter,
   newPassDrawn,
   type OpenRecord,
-  openedAfter,
-  orderCards,
   type PanelCardEntry,
   pagedIndex,
   panelCardEntryId,
@@ -57,15 +52,10 @@ import {
   returnedConversation,
   SETTINGS_ENTRY_ID,
   type StackEntry,
-  type StageCard,
   shownEntry,
-  showsUnder,
   sideBySide,
   stackEntry,
   stackOf,
-  visibleCards,
-  visibleStack,
-  withOpenedHere,
   withoutKey,
   withoutShown,
 } from "./stack";
@@ -92,11 +82,7 @@ export type BrowserPageFocus = {
 
 /** The stack's state in the store and the actions that move it (./stack.ts is its pure model). */
 export type StackSlice = {
-  cards: StageCard[];
-  /** The card that waits for work this window has open (`withOpenedHere`): window memory, cleared as the captain moves on. */
-  openedWaitingCardId: string | null;
-  /** Lets go of that card, back to the list's foot and its Tasks row. */
-  leaveWaitingCard: () => void;
+  cards: Card[];
   /** Open shell-held records, newest opened first (one per task). */
   records: OpenRecord[];
   cardIndex: number;
@@ -114,22 +100,8 @@ export type StackSlice = {
   browserPageFocus: BrowserPageFocus | null;
   /** Current-update news from the owner, with local marks only for legacy or shell-held entries. */
   unreadCardIds: string[];
-  /**
-   * Cards the project focus (docs/project-focus.md "The card stack") or the
-   * list's filter (`listShow`) holds back off the stack.
-   */
+  /** Cards the project focus holds back off the stack (docs/project-focus.md "The card stack"). */
   heldBackCardIds: string[];
-  /**
-   * The list's Filter and sort (docs/renderer.md, "The list view"): which
-   * cards the list and the pager show, and in what order. Window memory,
-   * never saved, so a restart shows every card in the home's order.
-   */
-  listShow: ListShow;
-  listOrder: ListOrder;
-  /** Shows only decisions, only notes or both; a card pointed at under the old choice is held again. */
-  setListShow: (show: ListShow) => void;
-  /** Re-sorts this window's stack; the shown entry stays shown. */
-  setListOrder: (order: ListOrder) => void;
   /** Held-back cards the captain pointed at: on the stack while the focus they were pointed under holds. */
   letThroughCardIds: string[];
   /** The focus `letThroughCardIds` were pointed under. */
@@ -324,7 +296,7 @@ export type StackSlice = {
    * Show all on the Tasks panel's Waiting on you heading, and Show every card:
    * brings back every card put aside in every project, the project focus
    * notwithstanding, and opens the list. Once, so putting cards aside works
-   * as before afterwards; cards that wait for work keep their own fold.
+   * as before afterwards.
    */
   showEveryCard: () => void;
   /** The pager's arrows, going round past either end (INF-4541). */
@@ -403,37 +375,12 @@ function letThroughUnder(s: Pick<ShellState, "letThroughCardIds" | "letThroughFo
     : [];
 }
 
-/**
- * What the project focus and the list's filter hold back now: other
- * projects' cards and the kind the filter leaves out, short of those let
- * through. Without `listShow` it is the focus's hold alone, which the put
- * aside fold's bring-back keeps (⌥⇧⌘M brings back every kind).
- */
+/** What the project focus holds back now: its other projects' cards, short of those let through. */
 function holdOf(
-  s: Pick<ShellState, "letThroughCardIds" | "letThroughFocus"> &
-    Partial<Pick<ShellState, "listShow">>,
+  s: Pick<ShellState, "letThroughCardIds" | "letThroughFocus">,
 ): (card: Card) => boolean {
   const letThrough = letThroughUnder(s);
-  const shows = showsUnder(s.listShow ?? "both");
-  return (card) => !letThrough.includes(card.id) && (focusHoldsBack(card) || !shows(card));
-}
-
-/**
- * The filter that holds over `cards`: the window's own, unless it would
- * leave the list fewer than `LIST_LEAST` entries, which the list cannot
- * draw, so its menu would be out of reach with cards hidden; then it lets
- * go, back to both.
- */
-function showHolding(
-  s: Pick<ShellState, "letThroughCardIds" | "letThroughFocus" | "listShow" | "records">,
-  cards: StageCard[],
-): ListShow {
-  if (s.listShow === "both") return "both";
-  const holds = holdOf(s);
-  const held = visibleCards(cards)
-    .filter(holds)
-    .map((card) => card.id);
-  return visibleStack(cards, held, s.records).length >= LIST_LEAST ? s.listShow : "both";
+  return (card) => !letThrough.includes(card.id) && focusHoldsBack(card);
 }
 
 /** Puts `held` at the front of the stack, shown, in place of the records `replaces` names. */
@@ -601,53 +548,11 @@ export function cardsPutAside(
   );
 }
 
-/**
- * How many entries the list and the pager hold under each choice of the
- * list's filter, held views included: what its menu counts, and a choice
- * that leaves fewer than `LIST_LEAST` cannot hold (`showHolding`).
- */
-export function listShowCounts(
-  s: Pick<ShellState, "cards" | "records" | "letThroughCardIds" | "letThroughFocus">,
-): Record<ListShow, number> {
-  const count = (listShow: ListShow) => {
-    const holds = holdOf({ ...s, listShow });
-    return s.records.length + visibleCards(s.cards).filter((card) => !holds(card)).length;
-  };
-  return { both: count("both"), decisions: count("decisions"), notes: count("notes") };
-}
-
-/**
- * The cards that wait for work their author named, let through by the
- * project focus: the list's foot names each, the one open in this window
- * included, so opening it never moves it out of the foot
- * (docs/card-threads.md, "A card that waits for work").
- */
-export function cardsWaitingForWork(
-  s: Pick<ShellState, "cards"> & Partial<Pick<ShellState, "letThroughCardIds" | "letThroughFocus">>,
-): (Card & { waitsFor: CardWaitsFor })[] {
-  const holds = holdOf({
-    letThroughCardIds: s.letThroughCardIds ?? [],
-    letThroughFocus: s.letThroughFocus ?? null,
-  });
-  return s.cards.filter(waitsForWork).filter((card) => !holds(card));
-}
-
-/** A waiting card stays open here until the captain moves on from it, however they do. */
-export function followWaitingCard(
-  get: ShellGet,
-  subscribe: (listener: () => void) => () => void,
-): () => void {
-  return subscribe(() => {
-    const opened = get().openedWaitingCardId;
-    if (opened !== null && leftOpened(get(), opened)) get().leaveWaitingCard();
-  });
-}
-
 /** `cards` with the ones this window is putting aside drawn put aside, and the ids still waiting. */
 function withGoingAside(
-  cards: StageCard[],
+  cards: Card[],
   going: readonly string[],
-): { cards: StageCard[]; going: string[] } {
+): { cards: Card[]; going: string[] } {
   if (going.length === 0) return { cards, going: [] };
   // A card the owner already shows put aside, or let go, needs no holding.
   const still = going.filter((id) => cards.some((card) => card.id === id && !card.minimized));
@@ -677,11 +582,6 @@ function bringBack(set: ShellSet, get: ShellGet, back: readonly Card[]): void {
 export function stackSlice(set: ShellSet, get: ShellGet): StackSlice {
   return {
     cards: [],
-    openedWaitingCardId: null,
-    leaveWaitingCard: () => {
-      set({ openedWaitingCardId: null });
-      get().applyCards(get().cards, "window");
-    },
     records: [],
     cardIndex: 0,
     cardFocusRequest: 0,
@@ -1029,18 +929,12 @@ export function stackSlice(set: ShellSet, get: ShellGet): StackSlice {
       // focus holds (docs/project-focus.md "The card stack").
       const now = get();
       const heldBackCardIds = now.heldBackCardIds.filter((id) => id !== cardId);
-      const target = now.cards.find((card) => card.id === cardId);
-      const opens = target !== undefined && waitsForWork(target);
-      const cards = opens ? withOpenedHere(now.cards, cardId) : now.cards;
-      const index = stackOf({ ...now, cards, heldBackCardIds }).findIndex(
-        (card) => card.id === cardId,
-      );
+      const index = stackOf({ ...now, heldBackCardIds }).findIndex((card) => card.id === cardId);
       if (index < 0) return false;
       const letThrough = letThroughUnder(now);
       // Pointed at from anywhere, it opens in front of the conversation too, which closes.
       if (conversationShown(now)) forgetConversationVisit();
       set((s) => ({
-        ...(opens ? { cards, openedWaitingCardId: cardId } : {}),
         cardIndex: index,
         // Pointed at from anywhere, it opens in front of the list.
         listOpen: true,
@@ -1070,25 +964,12 @@ export function stackSlice(set: ShellSet, get: ShellGet): StackSlice {
             : s.seenIntents;
         const ownedCards = from === "owner" ? listed : s.ownedCards;
         const owned = foldCards(listed, seenIntents);
-        const openedWaitingCardId = openedAfter(s, s.openedWaitingCardId, owned);
-        const { cards: drawn, going } = withGoingAside(
-          withOpenedHere(owned, openedWaitingCardId),
-          s.goingAsideCardIds,
-        );
-        const cards = orderCards(drawn, s.listOrder);
-        const listShow = showHolding(s, cards);
-        const reconciled = reconcileStack(
-          s,
-          cards,
-          holdOf({ ...s, listShow }),
-          typingInShownCard(),
-        );
+        const { cards, going } = withGoingAside(owned, s.goingAsideCardIds);
+        const reconciled = reconcileStack(s, cards, holdOf(s), typingInShownCard());
         noticed = reconciled.noticed;
         const present = new Set(cards.map((card) => card.id));
         return {
           cards,
-          ...(listShow === s.listShow ? {} : { listShow }),
-          openedWaitingCardId,
           ...reconciled.state,
           ...(going.length === s.goingAsideCardIds.length ? {} : { goingAsideCardIds: going }),
           ...(seenIntents.length === s.seenIntents.length ? {} : { seenIntents }),
@@ -1132,44 +1013,18 @@ export function stackSlice(set: ShellSet, get: ShellGet): StackSlice {
         if (!s.cardsSeeded) return s;
         const letThrough = letThroughUnder(s);
         const held = { letThroughCardIds: letThrough, letThroughFocus: heldProjectFocus() };
-        const listShow = showHolding({ ...s, ...held }, s.cards);
-        const { state } = reconcileStack(s, s.cards, holdOf({ ...held, listShow }));
+        const { state } = reconcileStack(s, s.cards, holdOf(held));
         // The focus store speaks on every rest in the pill row: unchanged, nothing is written.
-        if (
-          state.heldBackCardIds === s.heldBackCardIds &&
-          letThrough === s.letThroughCardIds &&
-          listShow === s.listShow
-        ) {
+        if (state.heldBackCardIds === s.heldBackCardIds && letThrough === s.letThroughCardIds) {
           return s;
         }
-        return { ...state, ...held, listShow };
+        return { ...state, ...held };
       });
-    },
-    listShow: "both",
-    listOrder: "now",
-    setListShow: (show) => {
-      set((s) => {
-        if (!s.cardsSeeded) return { listShow: show };
-        // A card pointed at under the old choice came forward once; the new one holds it again.
-        const held = { letThroughCardIds: [], letThroughFocus: heldProjectFocus() };
-        const listShow = showHolding({ ...s, ...held, listShow: show }, s.cards);
-        const { state } = reconcileStack(s, s.cards, holdOf({ ...held, listShow }));
-        return { ...state, ...held, listShow };
-      });
-    },
-    setListOrder: (order) => {
-      if (order === get().listOrder) return;
-      set({ listOrder: order });
-      if (!get().cardsSeeded) return;
-      // As now is the home's own order, which only its last list still holds.
-      if (order === "now") get().applyCards(get().ownedCards);
-      else get().applyCards(get().cards, "window");
     },
     putEveryCardAside: () => {
       const s = get();
       if (changesOff(s.thisMac)) return;
-      // A card that waits for work is already off the captain's stack, so it only closes here.
-      const cards = stackOf(s).filter((entry) => !isHeldEntry(entry) && !waitsForWork(entry));
+      const cards = stackOf(s).filter((entry) => !isHeldEntry(entry));
       const ids = cards.map((card) => card.id);
       noteCardPress(ids);
       // Each held view hides as its own Hide does, its reading place let go.
@@ -1181,7 +1036,6 @@ export function stackSlice(set: ShellSet, get: ShellGet): StackSlice {
       let cardDrags = s.cardDrags;
       for (const id of heldIds) cardDrags = withoutKey(cardDrags, id);
       set({
-        openedWaitingCardId: null,
         records: [],
         cardIndex: 0,
         listOpen: false,
@@ -1211,7 +1065,6 @@ export function stackSlice(set: ShellSet, get: ShellGet): StackSlice {
       const s = get();
       if (s.view !== "home") s.setView("home");
       get().setCardView("list");
-      if (get().listShow !== "both") get().setListShow("both");
       if (changesOff(s.thisMac)) return;
       bringBack(set, get, cardsPutAside(s, { everyProject: true }));
     },

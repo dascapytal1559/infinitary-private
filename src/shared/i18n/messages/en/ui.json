@@ -33,42 +33,10 @@
     "one": "{count} card",
     "other": "{count} cards"
   },
-  "uiCardListCountDecisions": {
-    "plural": "count",
-    "one": "{count} decision",
-    "other": "{count} decisions"
-  },
-  "uiCardListCountNotes": {
-    "plural": "count",
-    "one": "{count} note",
-    "other": "{count} notes"
-  },
-  "uiCardListFilter": "Filter and sort",
-  "uiCardListHeldBack": {
-    "plural": "count",
-    "one": "{count} card held back",
-    "other": "{count} cards held back"
-  },
   "uiCardListLabel": "Cards waiting on you",
-  "uiCardListOrderGroup": "Order",
-  "uiCardListOrderNewest": "Newest first",
-  "uiCardListOrderNow": "As now",
-  "uiCardListOrderOldest": "Oldest first",
   "uiCardListShow": "List",
-  "uiCardListShowBoth": "Both",
-  "uiCardListShowDecisions": "Decisions",
-  "uiCardListShowGroup": "Show",
-  "uiCardListShowNotes": "Notes",
-  "uiCardListShowTooFew": "Fewer than two to list",
   "uiCardListStack": "Stack",
   "uiCardListTitle": "Waiting on you",
-  "uiCardListTitleDecisions": "Waiting on you · Decisions",
-  "uiCardListTitleNotes": "Waiting on you · Notes",
-  "uiCardListWaiting": {
-    "plural": "count",
-    "one": "{count} waiting for other work",
-    "other": "{count} waiting for other work"
-  },
   "uiCardListWorking": "Crewmate working",
   "uiCardMaximize": "Maximize card",
   "uiCardNextQuestion": "Next question",

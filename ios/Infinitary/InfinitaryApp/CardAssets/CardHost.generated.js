@@ -49548,73 +49548,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Answered. Checks are running on the new version, and this card comes back to you when they finish.`;
   }
-  function cardThreadWaitWork(input2) {
-    const waits = input2.waits;
-    switch (currentLanguage()) {
-      case "ar":
-        return `${waits}. لا يزال بإمكانك الاختيار الآن.`;
-      case "de":
-        return `${waits}. Du kannst trotzdem schon jetzt wählen.`;
-      case "es":
-        return `${waits}. Aún puedes elegir ahora.`;
-      case "fr":
-        return `${waits}. Vous pouvez quand même choisir maintenant.`;
-      case "ja":
-        return `${waits}です。今すぐ選ぶこともできます。`;
-      case "ko":
-        return `${waits}. 지금 바로 선택할 수도 있어요.`;
-      case "pl":
-        return `${waits}. Nadal możesz wybrać już teraz.`;
-      case "pt-BR":
-        return `${waits}. Você ainda pode escolher agora.`;
-      case "ru":
-        return `${waits}. Вы всё ещё можете выбрать сейчас.`;
-      case "vi":
-        return `${waits}. Bạn vẫn có thể chọn ngay bây giờ.`;
-      case "zh-Hans":
-        return `${waits}。你现在仍可以选择。`;
-      case "zh-Hant":
-        return `${waits}。你現在仍可以選擇。`;
-      case "en-XA":
-        return `[${waits}. Ýöû çáñ šţîļļ çĥööšé ñöŵ. ~~~~~~~~~]`;
-      case "ar-XB":
-        return `${waits}‮. You can still choose now.‬`;
-    }
-    return `${waits}. You can still choose now.`;
-  }
-  function cardThreadWaitWorkOver() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `انتهى العمل الذي كانت هذه البطاقة تنتظره. تعود إليك البطاقة بعد أن يراجعها كاتبها.`;
-      case "de":
-        return `Die Arbeit, auf die diese Karte gewartet hat, ist beendet. Die Karte kommt zu dir zurück, sobald ihr Verfasser sie sich angesehen hat.`;
-      case "es":
-        return `El trabajo que esperaba esta tarjeta ha terminado. La tarjeta vuelve a ti cuando su autor la haya revisado.`;
-      case "fr":
-        return `Le travail que cette carte attendait est terminé. La carte vous revient dès que son auteur l’a regardée.`;
-      case "ja":
-        return `このカードが待っていた作業が終わりました。カードの作成者が確認すると、あなたのもとに戻ります。`;
-      case "ko":
-        return `이 카드가 기다리던 작업이 끝났어요. 작성자가 확인하고 나면 카드가 다시 돌아와요.`;
-      case "pl":
-        return `Praca, na którą czekała ta karta, się zakończyła. Karta wróci do ciebie, gdy jej autor ją przejrzy.`;
-      case "pt-BR":
-        return `O trabalho que este cartão aguardava terminou. O cartão volta para você quando o autor dele o revisar.`;
-      case "ru":
-        return `Работа, которую ждала эта карточка, завершилась. Карточка вернётся к вам, когда её автор посмотрит на неё.`;
-      case "vi":
-        return `Công việc mà thẻ này chờ đã kết thúc. Thẻ sẽ quay lại với bạn khi tác giả của nó xem xong.`;
-      case "zh-Hans":
-        return `这张卡片等待的工作已结束。等它的作者看过后，卡片会回到你面前。`;
-      case "zh-Hant":
-        return `這張卡片等待的工作已結束。等它的作者看過後，卡片會回到你面前。`;
-      case "en-XA":
-        return `[Ţĥé ŵöŕķ ţĥîš çáŕð ŵáîţéð ƒöŕ ĥáš éñðéð. Ţĥé çáŕð çöɱéš ƀáçķ ţö ýöû öñçé îţš áûţĥöŕ ĥáš ļööķéð áţ îţ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
-      case "ar-XB":
-        return `‮The work this card waited for has ended. The card comes back to you once its author has looked at it.‬`;
-    }
-    return `The work this card waited for has ended. The card comes back to you once its author has looked at it.`;
-  }
   function cardThreadWhoCaptain() {
     switch (currentLanguage()) {
       case "ar":
@@ -49979,109 +49912,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Use saved resets on their own‬`;
     }
     return `Use saved resets on their own`;
-  }
-  function cardWaitsForAnswer(input2) {
-    const cards = input2.cards;
-    switch (currentLanguage()) {
-      case "ar":
-        return `بانتظار إجابتك على ${cards}`;
-      case "de":
-        return `Wartet auf deine Antwort zu ${cards}`;
-      case "es":
-        return `Esperando tu respuesta en ${cards}`;
-      case "fr":
-        return `Attend votre réponse sur ${cards}`;
-      case "ja":
-        return `${cards} へのあなたの回答待ち`;
-      case "ko":
-        return `${cards}에 대한 선장님의 답변을 기다리는 중`;
-      case "pl":
-        return `Czeka na twoją odpowiedź w ${cards}`;
-      case "pt-BR":
-        return `Aguardando sua resposta em ${cards}`;
-      case "ru":
-        return `Ждёт вашего ответа по ${cards}`;
-      case "vi":
-        return `Đang chờ câu trả lời của bạn ở ${cards}`;
-      case "zh-Hans":
-        return `正在等待你对 ${cards} 的回答`;
-      case "zh-Hant":
-        return `正在等待你對 ${cards} 的回答`;
-      case "en-XA":
-        return `[Ŵáîţîñĝ ƒöŕ ýöûŕ áñšŵéŕ öñ ${cards} ~~~~~~~~~]`;
-      case "ar-XB":
-        return `‮Waiting for your answer on ‬${cards}`;
-    }
-    return `Waiting for your answer on ${cards}`;
-  }
-  function cardWaitsForWork(input2) {
-    const on = input2.on;
-    switch (currentLanguage()) {
-      case "ar":
-        return `بانتظار ${on}`;
-      case "de":
-        return `Wartet auf ${on}`;
-      case "es":
-        return `Esperando a ${on}`;
-      case "fr":
-        return `Attend ${on}`;
-      case "ja":
-        return `${on} 待ち`;
-      case "ko":
-        return `${on} 기다리는 중`;
-      case "pl":
-        return `Czeka na ${on}`;
-      case "pt-BR":
-        return `Aguardando ${on}`;
-      case "ru":
-        return `Ждёт ${on}`;
-      case "vi":
-        return `Đang chờ ${on}`;
-      case "zh-Hans":
-        return `正在等待 ${on}`;
-      case "zh-Hant":
-        return `正在等待 ${on}`;
-      case "en-XA":
-        return `[Ŵáîţîñĝ ƒöŕ ${on} ~~~~]`;
-      case "ar-XB":
-        return `‮Waiting for ‬${on}`;
-    }
-    return `Waiting for ${on}`;
-  }
-  function cardWaitsForWorkAndAnswer(input2) {
-    const cards = input2.cards;
-    const on = input2.on;
-    switch (currentLanguage()) {
-      case "ar":
-        return `بانتظار ${on} وإجابتك على ${cards}`;
-      case "de":
-        return `Wartet auf ${on} und auf deine Antwort zu ${cards}`;
-      case "es":
-        return `Esperando a ${on} y tu respuesta en ${cards}`;
-      case "fr":
-        return `Attend ${on} et votre réponse sur ${cards}`;
-      case "ja":
-        return `${on} と、${cards} へのあなたの回答待ち`;
-      case "ko":
-        return `${on} 및 ${cards}에 대한 선장님의 답변을 기다리는 중`;
-      case "pl":
-        return `Czeka na ${on} i na twoją odpowiedź w ${cards}`;
-      case "pt-BR":
-        return `Aguardando ${on} e sua resposta em ${cards}`;
-      case "ru":
-        return `Ждёт ${on} и вашего ответа по ${cards}`;
-      case "vi":
-        return `Đang chờ ${on} và câu trả lời của bạn ở ${cards}`;
-      case "zh-Hans":
-        return `正在等待 ${on}，以及你对 ${cards} 的回答`;
-      case "zh-Hant":
-        return `正在等待 ${on}，以及你對 ${cards} 的回答`;
-      case "en-XA":
-        return `[Ŵáîţîñĝ ƒöŕ ${on} áñð ƒöŕ ýöûŕ áñšŵéŕ öñ ${cards} ~~~~~~~~~~~~]`;
-      case "ar-XB":
-        return `‮Waiting for ‬${on}‮ and for your answer on ‬${cards}`;
-    }
-    return `Waiting for ${on} and for your answer on ${cards}`;
   }
   function cardWhyOnlyYou(input2) {
     const reason = input2.reason;
@@ -259725,39 +259555,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `${tasks} in ${project}`;
   }
-  function taskRecordCardWaitGuidance() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `تعود إليك بطاقتها عندما ينتهي ذلك. لا يزال بإمكانك فتحها والاختيار الآن.`;
-      case "de":
-        return `Ihre Karte kommt zu dir zurück, sobald das beendet ist. Du kannst sie trotzdem schon jetzt öffnen und wählen.`;
-      case "es":
-        return `Su tarjeta vuelve a ti cuando eso termine. Aún puedes abrirla y elegir ahora.`;
-      case "fr":
-        return `Sa carte vous revient une fois ce travail terminé. Vous pouvez quand même l’ouvrir et choisir maintenant.`;
-      case "ja":
-        return `その作業が終わると、このタスクのカードが戻ります。今すぐ開いて選ぶこともできます。`;
-      case "ko":
-        return `그 작업이 끝나면 카드가 다시 돌아와요. 지금 열어서 선택할 수도 있어요.`;
-      case "pl":
-        return `Jego karta wróci do ciebie, gdy to się zakończy. Nadal możesz ją otworzyć i wybrać już teraz.`;
-      case "pt-BR":
-        return `O cartão dela volta para você quando isso terminar. Você ainda pode abri-lo e escolher agora.`;
-      case "ru":
-        return `Её карточка вернётся к вам, когда это завершится. Вы всё ещё можете открыть её и выбрать сейчас.`;
-      case "vi":
-        return `Thẻ của tác vụ sẽ quay lại với bạn khi việc đó kết thúc. Bạn vẫn có thể mở thẻ và chọn ngay bây giờ.`;
-      case "zh-Hans":
-        return `那项工作结束后，它的卡片会回到你面前。你现在仍可以打开它并选择。`;
-      case "zh-Hant":
-        return `那項工作結束後，它的卡片會回到你面前。你現在仍可以開啟它並選擇。`;
-      case "en-XA":
-        return `[Îţš çáŕð çöɱéš ƀáçķ ţö ýöû öñçé ţĥáţ éñðš. Ýöû çáñ šţîļļ öþéñ îţ áñð çĥööšé ñöŵ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
-      case "ar-XB":
-        return `‮Its card comes back to you once that ends. You can still open it and choose now.‬`;
-    }
-    return `Its card comes back to you once that ends. You can still open it and choose now.`;
-  }
   function taskRecordCrashHeldGuidance() {
     switch (currentLanguage()) {
       case "ar":
@@ -264519,402 +264316,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `${count} cards`;
     }
   }
-  function uiCardListCountDecisions(input2) {
-    const count = formatNumber(input2.count);
-    switch (currentLanguage()) {
-      case "ar":
-        switch (pluralCategory(input2.count)) {
-          case "zero":
-            return `${count} قرار`;
-          case "one":
-            return `قرار واحد`;
-          case "two":
-            return `قراران`;
-          case "few":
-            return `${count} قرارات`;
-          case "many":
-            return `${count} قرارًا`;
-          default:
-            return `${count} قرار`;
-        }
-      case "de":
-        switch (pluralCategory(input2.count)) {
-          case "one":
-            return `${count} Entscheidung`;
-          default:
-            return `${count} Entscheidungen`;
-        }
-      case "es":
-        switch (pluralCategory(input2.count)) {
-          case "one":
-            return `${count} decisión`;
-          case "many":
-            return `${count} decisiones`;
-          default:
-            return `${count} decisiones`;
-        }
-      case "fr":
-        switch (pluralCategory(input2.count)) {
-          case "one":
-            return `${count} décision`;
-          case "many":
-            return `${count} décisions`;
-          default:
-            return `${count} décisions`;
-        }
-      case "ja":
-        switch (pluralCategory(input2.count)) {
-          default:
-            return `判断 ${count}件`;
-        }
-      case "ko":
-        switch (pluralCategory(input2.count)) {
-          default:
-            return `결정 ${count}개`;
-        }
-      case "pl":
-        switch (pluralCategory(input2.count)) {
-          case "one":
-            return `${count} decyzja`;
-          case "few":
-            return `${count} decyzje`;
-          case "many":
-            return `${count} decyzji`;
-          default:
-            return `${count} decyzji`;
-        }
-      case "pt-BR":
-        switch (pluralCategory(input2.count)) {
-          case "one":
-            return `${count} decisão`;
-          case "many":
-            return `${count} decisões`;
-          default:
-            return `${count} decisões`;
-        }
-      case "ru":
-        switch (pluralCategory(input2.count)) {
-          case "one":
-            return `${count} решение`;
-          case "few":
-            return `${count} решения`;
-          case "many":
-            return `${count} решений`;
-          default:
-            return `${count} решения`;
-        }
-      case "vi":
-        switch (pluralCategory(input2.count)) {
-          default:
-            return `${count} quyết định`;
-        }
-      case "zh-Hans":
-        switch (pluralCategory(input2.count)) {
-          default:
-            return `${count} 个决定`;
-        }
-      case "zh-Hant":
-        switch (pluralCategory(input2.count)) {
-          default:
-            return `${count} 個決定`;
-        }
-      case "en-XA":
-        switch (pluralCategory(input2.count, "en")) {
-          case "one":
-            return `[${count} ðéçîšîöñ ~~~]`;
-          default:
-            return `[${count} ðéçîšîöñš ~~~~]`;
-        }
-      case "ar-XB":
-        switch (pluralCategory(input2.count, "en")) {
-          case "one":
-            return `${count}‮ decision‬`;
-          default:
-            return `${count}‮ decisions‬`;
-        }
-    }
-    switch (pluralCategory(input2.count)) {
-      case "one":
-        return `${count} decision`;
-      default:
-        return `${count} decisions`;
-    }
-  }
-  function uiCardListCountNotes(input2) {
-    const count = formatNumber(input2.count);
-    switch (currentLanguage()) {
-      case "ar":
-        switch (pluralCategory(input2.count)) {
-          case "zero":
-            return `${count} ملاحظة`;
-          case "one":
-            return `ملاحظة واحدة`;
-          case "two":
-            return `ملاحظتان`;
-          case "few":
-            return `${count} ملاحظات`;
-          case "many":
-            return `${count} ملاحظة`;
-          default:
-            return `${count} ملاحظة`;
-        }
-      case "de":
-        switch (pluralCategory(input2.count)) {
-          case "one":
-            return `${count} Notiz`;
-          default:
-            return `${count} Notizen`;
-        }
-      case "es":
-        switch (pluralCategory(input2.count)) {
-          case "one":
-            return `${count} nota`;
-          case "many":
-            return `${count} notas`;
-          default:
-            return `${count} notas`;
-        }
-      case "fr":
-        switch (pluralCategory(input2.count)) {
-          case "one":
-            return `${count} note`;
-          case "many":
-            return `${count} notes`;
-          default:
-            return `${count} notes`;
-        }
-      case "ja":
-        switch (pluralCategory(input2.count)) {
-          default:
-            return `お知らせ ${count}件`;
-        }
-      case "ko":
-        switch (pluralCategory(input2.count)) {
-          default:
-            return `알림 ${count}개`;
-        }
-      case "pl":
-        switch (pluralCategory(input2.count)) {
-          case "one":
-            return `${count} notatka`;
-          case "few":
-            return `${count} notatki`;
-          case "many":
-            return `${count} notatek`;
-          default:
-            return `${count} notatki`;
-        }
-      case "pt-BR":
-        switch (pluralCategory(input2.count)) {
-          case "one":
-            return `${count} nota`;
-          case "many":
-            return `${count} notas`;
-          default:
-            return `${count} notas`;
-        }
-      case "ru":
-        switch (pluralCategory(input2.count)) {
-          case "one":
-            return `${count} заметка`;
-          case "few":
-            return `${count} заметки`;
-          case "many":
-            return `${count} заметок`;
-          default:
-            return `${count} заметки`;
-        }
-      case "vi":
-        switch (pluralCategory(input2.count)) {
-          default:
-            return `${count} ghi chú`;
-        }
-      case "zh-Hans":
-        switch (pluralCategory(input2.count)) {
-          default:
-            return `${count} 张便笺`;
-        }
-      case "zh-Hant":
-        switch (pluralCategory(input2.count)) {
-          default:
-            return `${count} 則筆記`;
-        }
-      case "en-XA":
-        switch (pluralCategory(input2.count, "en")) {
-          case "one":
-            return `[${count} ñöţé ~~]`;
-          default:
-            return `[${count} ñöţéš ~~]`;
-        }
-      case "ar-XB":
-        switch (pluralCategory(input2.count, "en")) {
-          case "one":
-            return `${count}‮ note‬`;
-          default:
-            return `${count}‮ notes‬`;
-        }
-    }
-    switch (pluralCategory(input2.count)) {
-      case "one":
-        return `${count} note`;
-      default:
-        return `${count} notes`;
-    }
-  }
-  function uiCardListFilter() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `التصفية والترتيب`;
-      case "de":
-        return `Filtern und sortieren`;
-      case "es":
-        return `Filtrar y ordenar`;
-      case "fr":
-        return `Filtrer et trier`;
-      case "ja":
-        return `絞り込みと並べ替え`;
-      case "ko":
-        return `필터 및 정렬`;
-      case "pl":
-        return `Filtruj i sortuj`;
-      case "pt-BR":
-        return `Filtrar e ordenar`;
-      case "ru":
-        return `Фильтр и сортировка`;
-      case "vi":
-        return `Lọc và sắp xếp`;
-      case "zh-Hans":
-        return `筛选和排序`;
-      case "zh-Hant":
-        return `篩選和排序`;
-      case "en-XA":
-        return `[Ƒîļţéŕ áñð šöŕţ ~~~~~]`;
-      case "ar-XB":
-        return `‮Filter and sort‬`;
-    }
-    return `Filter and sort`;
-  }
-  function uiCardListHeldBack(input2) {
-    const count = formatNumber(input2.count);
-    switch (currentLanguage()) {
-      case "ar":
-        switch (pluralCategory(input2.count)) {
-          case "zero":
-            return `لا بطاقات محجوبة`;
-          case "one":
-            return `بطاقة واحدة محجوبة`;
-          case "two":
-            return `بطاقتان محجوبتان`;
-          case "few":
-            return `${count} بطاقات محجوبة`;
-          case "many":
-            return `${count} بطاقة محجوبة`;
-          default:
-            return `${count} بطاقة محجوبة`;
-        }
-      case "de":
-        switch (pluralCategory(input2.count)) {
-          case "one":
-            return `${count} Karte zurückgehalten`;
-          default:
-            return `${count} Karten zurückgehalten`;
-        }
-      case "es":
-        switch (pluralCategory(input2.count)) {
-          case "one":
-            return `${count} tarjeta retenida`;
-          case "many":
-            return `${count} tarjetas retenidas`;
-          default:
-            return `${count} tarjetas retenidas`;
-        }
-      case "fr":
-        switch (pluralCategory(input2.count)) {
-          case "one":
-            return `${count} carte retenue`;
-          case "many":
-            return `${count} cartes retenues`;
-          default:
-            return `${count} cartes retenues`;
-        }
-      case "ja":
-        switch (pluralCategory(input2.count)) {
-          default:
-            return `${count}枚を非表示`;
-        }
-      case "ko":
-        switch (pluralCategory(input2.count)) {
-          default:
-            return `카드 ${count}개 숨김`;
-        }
-      case "pl":
-        switch (pluralCategory(input2.count)) {
-          case "one":
-            return `${count} karta wstrzymana`;
-          case "few":
-            return `${count} karty wstrzymane`;
-          case "many":
-            return `${count} kart wstrzymanych`;
-          default:
-            return `${count} karty wstrzymanej`;
-        }
-      case "pt-BR":
-        switch (pluralCategory(input2.count)) {
-          case "one":
-            return `${count} cartão retido`;
-          case "many":
-            return `${count} cartões retidos`;
-          default:
-            return `${count} cartões retidos`;
-        }
-      case "ru":
-        switch (pluralCategory(input2.count)) {
-          case "one":
-            return `${count} карточка скрыта`;
-          case "few":
-            return `${count} карточки скрыты`;
-          case "many":
-            return `${count} карточек скрыто`;
-          default:
-            return `${count} карточки скрыто`;
-        }
-      case "vi":
-        switch (pluralCategory(input2.count)) {
-          default:
-            return `Đã ẩn ${count} thẻ`;
-        }
-      case "zh-Hans":
-        switch (pluralCategory(input2.count)) {
-          default:
-            return `已隐藏 ${count} 张`;
-        }
-      case "zh-Hant":
-        switch (pluralCategory(input2.count)) {
-          default:
-            return `已隱藏 ${count} 張`;
-        }
-      case "en-XA":
-        switch (pluralCategory(input2.count, "en")) {
-          case "one":
-            return `[${count} çáŕð ĥéļð ƀáçķ ~~~~~]`;
-          default:
-            return `[${count} çáŕðš ĥéļð ƀáçķ ~~~~~~]`;
-        }
-      case "ar-XB":
-        switch (pluralCategory(input2.count, "en")) {
-          case "one":
-            return `${count}‮ card held back‬`;
-          default:
-            return `${count}‮ cards held back‬`;
-        }
-    }
-    switch (pluralCategory(input2.count)) {
-      case "one":
-        return `${count} card held back`;
-      default:
-        return `${count} cards held back`;
-    }
-  }
   function uiCardListLabel() {
     switch (currentLanguage()) {
       case "ar":
@@ -264948,138 +264349,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Cards waiting on you`;
   }
-  function uiCardListOrderGroup() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `الترتيب`;
-      case "de":
-        return `Reihenfolge`;
-      case "es":
-        return `Orden`;
-      case "fr":
-        return `Ordre`;
-      case "ja":
-        return `順序`;
-      case "ko":
-        return `순서`;
-      case "pl":
-        return `Kolejność`;
-      case "pt-BR":
-        return `Ordem`;
-      case "ru":
-        return `Порядок`;
-      case "vi":
-        return `Thứ tự`;
-      case "zh-Hans":
-        return `顺序`;
-      case "zh-Hant":
-        return `順序`;
-      case "en-XA":
-        return `[Öŕðéŕ ~~]`;
-      case "ar-XB":
-        return `‮Order‬`;
-    }
-    return `Order`;
-  }
-  function uiCardListOrderNewest() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `الأحدث أولًا`;
-      case "de":
-        return `Neueste zuerst`;
-      case "es":
-        return `Más recientes primero`;
-      case "fr":
-        return `Plus récentes d’abord`;
-      case "ja":
-        return `新しい順`;
-      case "ko":
-        return `최신순`;
-      case "pl":
-        return `Najnowsze najpierw`;
-      case "pt-BR":
-        return `Mais recentes primeiro`;
-      case "ru":
-        return `Сначала новые`;
-      case "vi":
-        return `Mới nhất trước`;
-      case "zh-Hans":
-        return `最新优先`;
-      case "zh-Hant":
-        return `最新優先`;
-      case "en-XA":
-        return `[Ñéŵéšţ ƒîŕšţ ~~~~]`;
-      case "ar-XB":
-        return `‮Newest first‬`;
-    }
-    return `Newest first`;
-  }
-  function uiCardListOrderNow() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `كما هو الآن`;
-      case "de":
-        return `Wie bisher`;
-      case "es":
-        return `Como ahora`;
-      case "fr":
-        return `Comme maintenant`;
-      case "ja":
-        return `現在の順`;
-      case "ko":
-        return `지금처럼`;
-      case "pl":
-        return `Jak teraz`;
-      case "pt-BR":
-        return `Como agora`;
-      case "ru":
-        return `Как сейчас`;
-      case "vi":
-        return `Như hiện tại`;
-      case "zh-Hans":
-        return `保持现状`;
-      case "zh-Hant":
-        return `維持現狀`;
-      case "en-XA":
-        return `[Åš ñöŵ ~~]`;
-      case "ar-XB":
-        return `‮As now‬`;
-    }
-    return `As now`;
-  }
-  function uiCardListOrderOldest() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `الأقدم أولًا`;
-      case "de":
-        return `Älteste zuerst`;
-      case "es":
-        return `Más antiguas primero`;
-      case "fr":
-        return `Plus anciennes d’abord`;
-      case "ja":
-        return `古い順`;
-      case "ko":
-        return `오래된순`;
-      case "pl":
-        return `Najstarsze najpierw`;
-      case "pt-BR":
-        return `Mais antigos primeiro`;
-      case "ru":
-        return `Сначала старые`;
-      case "vi":
-        return `Cũ nhất trước`;
-      case "zh-Hans":
-        return `最早优先`;
-      case "zh-Hant":
-        return `最早優先`;
-      case "en-XA":
-        return `[Öļðéšţ ƒîŕšţ ~~~~]`;
-      case "ar-XB":
-        return `‮Oldest first‬`;
-    }
-    return `Oldest first`;
-  }
   function uiCardListShow() {
     switch (currentLanguage()) {
       case "ar":
@@ -265112,171 +264381,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮List‬`;
     }
     return `List`;
-  }
-  function uiCardListShowBoth() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `الكل`;
-      case "de":
-        return `Beides`;
-      case "es":
-        return `Ambas`;
-      case "fr":
-        return `Les deux`;
-      case "ja":
-        return `両方`;
-      case "ko":
-        return `모두`;
-      case "pl":
-        return `Oba rodzaje`;
-      case "pt-BR":
-        return `Ambos`;
-      case "ru":
-        return `Все`;
-      case "vi":
-        return `Cả hai`;
-      case "zh-Hans":
-        return `全部`;
-      case "zh-Hant":
-        return `全部`;
-      case "en-XA":
-        return `[Ɓöţĥ ~~]`;
-      case "ar-XB":
-        return `‮Both‬`;
-    }
-    return `Both`;
-  }
-  function uiCardListShowDecisions() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `القرارات`;
-      case "de":
-        return `Entscheidungen`;
-      case "es":
-        return `Decisiones`;
-      case "fr":
-        return `Décisions`;
-      case "ja":
-        return `判断`;
-      case "ko":
-        return `결정`;
-      case "pl":
-        return `Decyzje`;
-      case "pt-BR":
-        return `Decisões`;
-      case "ru":
-        return `Решения`;
-      case "vi":
-        return `Quyết định`;
-      case "zh-Hans":
-        return `决定`;
-      case "zh-Hant":
-        return `決定`;
-      case "en-XA":
-        return `[Ðéçîšîöñš ~~~]`;
-      case "ar-XB":
-        return `‮Decisions‬`;
-    }
-    return `Decisions`;
-  }
-  function uiCardListShowGroup() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `عرض`;
-      case "de":
-        return `Anzeigen`;
-      case "es":
-        return `Mostrar`;
-      case "fr":
-        return `Afficher`;
-      case "ja":
-        return `表示`;
-      case "ko":
-        return `표시`;
-      case "pl":
-        return `Pokaż`;
-      case "pt-BR":
-        return `Mostrar`;
-      case "ru":
-        return `Показать`;
-      case "vi":
-        return `Hiển thị`;
-      case "zh-Hans":
-        return `显示`;
-      case "zh-Hant":
-        return `顯示`;
-      case "en-XA":
-        return `[Šĥöŵ ~~]`;
-      case "ar-XB":
-        return `‮Show‬`;
-    }
-    return `Show`;
-  }
-  function uiCardListShowNotes() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `الملاحظات`;
-      case "de":
-        return `Notizen`;
-      case "es":
-        return `Notas`;
-      case "fr":
-        return `Notes`;
-      case "ja":
-        return `お知らせ`;
-      case "ko":
-        return `알림`;
-      case "pl":
-        return `Notatki`;
-      case "pt-BR":
-        return `Notas`;
-      case "ru":
-        return `Заметки`;
-      case "vi":
-        return `Ghi chú`;
-      case "zh-Hans":
-        return `便笺`;
-      case "zh-Hant":
-        return `筆記`;
-      case "en-XA":
-        return `[Ñöţéš ~~]`;
-      case "ar-XB":
-        return `‮Notes‬`;
-    }
-    return `Notes`;
-  }
-  function uiCardListShowTooFew() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `تحتاج القائمة إلى اثنتين على الأقل`;
-      case "de":
-        return `Weniger als zwei für die Liste`;
-      case "es":
-        return `Menos de dos para la lista`;
-      case "fr":
-        return `Moins de deux à lister`;
-      case "ja":
-        return `リストには2枚以上が必要です`;
-      case "ko":
-        return `목록에는 두 개 이상이 필요함`;
-      case "pl":
-        return `Mniej niż dwie do listy`;
-      case "pt-BR":
-        return `Menos de dois para listar`;
-      case "ru":
-        return `Для списка нужно не меньше двух`;
-      case "vi":
-        return `Danh sách cần ít nhất hai`;
-      case "zh-Hans":
-        return `列表至少需要两张`;
-      case "zh-Hant":
-        return `清單至少需要兩張`;
-      case "en-XA":
-        return `[Ƒéŵéŕ ţĥáñ ţŵö ţö ļîšţ ~~~~~~~~]`;
-      case "ar-XB":
-        return `‮Fewer than two to list‬`;
-    }
-    return `Fewer than two to list`;
   }
   function uiCardListStack() {
     switch (currentLanguage()) {
@@ -265343,193 +264447,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Waiting on you‬`;
     }
     return `Waiting on you`;
-  }
-  function uiCardListTitleDecisions() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `بانتظارك · القرارات`;
-      case "de":
-        return `Wartet auf dich · Entscheidungen`;
-      case "es":
-        return `Esperándote · Decisiones`;
-      case "fr":
-        return `En attente de vous · Décisions`;
-      case "ja":
-        return `あなた待ち · 判断`;
-      case "ko":
-        return `선장님을 기다림 · 결정`;
-      case "pl":
-        return `Czeka na ciebie · Decyzje`;
-      case "pt-BR":
-        return `Aguardando você · Decisões`;
-      case "ru":
-        return `Ждут вас · Решения`;
-      case "vi":
-        return `Đang chờ bạn · Quyết định`;
-      case "zh-Hans":
-        return `等你处理 · 决定`;
-      case "zh-Hant":
-        return `等你處理 · 決定`;
-      case "en-XA":
-        return `[Ŵáîţîñĝ öñ ýöû · Ðéçîšîöñš ~~~~~~~~~]`;
-      case "ar-XB":
-        return `‮Waiting on you · Decisions‬`;
-    }
-    return `Waiting on you · Decisions`;
-  }
-  function uiCardListTitleNotes() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `بانتظارك · الملاحظات`;
-      case "de":
-        return `Wartet auf dich · Notizen`;
-      case "es":
-        return `Esperándote · Notas`;
-      case "fr":
-        return `En attente de vous · Notes`;
-      case "ja":
-        return `あなた待ち · お知らせ`;
-      case "ko":
-        return `선장님을 기다림 · 알림`;
-      case "pl":
-        return `Czeka na ciebie · Notatki`;
-      case "pt-BR":
-        return `Aguardando você · Notas`;
-      case "ru":
-        return `Ждут вас · Заметки`;
-      case "vi":
-        return `Đang chờ bạn · Ghi chú`;
-      case "zh-Hans":
-        return `等你处理 · 便笺`;
-      case "zh-Hant":
-        return `等你處理 · 筆記`;
-      case "en-XA":
-        return `[Ŵáîţîñĝ öñ ýöû · Ñöţéš ~~~~~~~~]`;
-      case "ar-XB":
-        return `‮Waiting on you · Notes‬`;
-    }
-    return `Waiting on you · Notes`;
-  }
-  function uiCardListWaiting(input2) {
-    const count = formatNumber(input2.count);
-    switch (currentLanguage()) {
-      case "ar":
-        switch (pluralCategory(input2.count)) {
-          case "zero":
-            return `${count} بانتظار عمل آخر`;
-          case "one":
-            return `${count} بانتظار عمل آخر`;
-          case "two":
-            return `${count} بانتظار عمل آخر`;
-          case "few":
-            return `${count} بانتظار عمل آخر`;
-          case "many":
-            return `${count} بانتظار عمل آخر`;
-          default:
-            return `${count} بانتظار عمل آخر`;
-        }
-      case "de":
-        switch (pluralCategory(input2.count)) {
-          case "one":
-            return `${count} wartet auf andere Arbeit`;
-          default:
-            return `${count} warten auf andere Arbeit`;
-        }
-      case "es":
-        switch (pluralCategory(input2.count)) {
-          case "one":
-            return `${count} esperando otro trabajo`;
-          case "many":
-            return `${count} esperando otro trabajo`;
-          default:
-            return `${count} esperando otro trabajo`;
-        }
-      case "fr":
-        switch (pluralCategory(input2.count)) {
-          case "one":
-            return `${count} en attente d’un autre travail`;
-          case "many":
-            return `${count} en attente d’un autre travail`;
-          default:
-            return `${count} en attente d’un autre travail`;
-        }
-      case "ja":
-        switch (pluralCategory(input2.count)) {
-          default:
-            return `他の作業待ちのカード ${count}枚`;
-        }
-      case "ko":
-        switch (pluralCategory(input2.count)) {
-          default:
-            return `다른 작업을 기다리는 카드 ${count}개`;
-        }
-      case "pl":
-        switch (pluralCategory(input2.count)) {
-          case "one":
-            return `${count} czeka na inną pracę`;
-          case "few":
-            return `${count} czekają na inną pracę`;
-          case "many":
-            return `${count} czeka na inną pracę`;
-          default:
-            return `${count} czeka na inną pracę`;
-        }
-      case "pt-BR":
-        switch (pluralCategory(input2.count)) {
-          case "one":
-            return `${count} aguardando outro trabalho`;
-          case "many":
-            return `${count} aguardando outro trabalho`;
-          default:
-            return `${count} aguardando outro trabalho`;
-        }
-      case "ru":
-        switch (pluralCategory(input2.count)) {
-          case "one":
-            return `${count} ждёт другую работу`;
-          case "few":
-            return `${count} ждут другую работу`;
-          case "many":
-            return `${count} ждут другую работу`;
-          default:
-            return `${count} ждёт другую работу`;
-        }
-      case "vi":
-        switch (pluralCategory(input2.count)) {
-          default:
-            return `${count} đang chờ công việc khác`;
-        }
-      case "zh-Hans":
-        switch (pluralCategory(input2.count)) {
-          default:
-            return `${count} 张在等待其他工作`;
-        }
-      case "zh-Hant":
-        switch (pluralCategory(input2.count)) {
-          default:
-            return `${count} 張在等待其他工作`;
-        }
-      case "en-XA":
-        switch (pluralCategory(input2.count, "en")) {
-          case "one":
-            return `[${count} ŵáîţîñĝ ƒöŕ öţĥéŕ ŵöŕķ ~~~~~~~~]`;
-          default:
-            return `[${count} ŵáîţîñĝ ƒöŕ öţĥéŕ ŵöŕķ ~~~~~~~~]`;
-        }
-      case "ar-XB":
-        switch (pluralCategory(input2.count, "en")) {
-          case "one":
-            return `${count}‮ waiting for other work‬`;
-          default:
-            return `${count}‮ waiting for other work‬`;
-        }
-    }
-    switch (pluralCategory(input2.count)) {
-      case "one":
-        return `${count} waiting for other work`;
-      default:
-        return `${count} waiting for other work`;
-    }
   }
   function uiCardListWorking() {
     switch (currentLanguage()) {
@@ -279033,8 +277950,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     cardThreadWaitModelCredits,
     cardThreadWaitReworkAuthor,
     cardThreadWaitReworkChecks,
-    cardThreadWaitWork,
-    cardThreadWaitWorkOver,
     cardThreadWhoCaptain,
     cardThreadWhoCrewmate,
     cardThreadWhoFirstmate,
@@ -279046,9 +277961,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     cardTradeoffTable,
     cardUseSavedReset,
     cardUseSavedResets,
-    cardWaitsForAnswer,
-    cardWaitsForWork,
-    cardWaitsForWorkAndAnswer,
     cardWhyOnlyYou,
     cardWordingAfter,
     cardWordingBefore,
@@ -284870,7 +283782,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     taskQueueWaitTag,
     taskQueueWaitTagApart,
     taskQueueWaitTagApartIn,
-    taskRecordCardWaitGuidance,
     taskRecordCrashHeldGuidance,
     taskRecordCrashHeldNote,
     taskRecordCrewRefusedNote,
@@ -285008,26 +283919,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     uiCardKindTask,
     uiCardListAside,
     uiCardListCount,
-    uiCardListCountDecisions,
-    uiCardListCountNotes,
-    uiCardListFilter,
-    uiCardListHeldBack,
     uiCardListLabel,
-    uiCardListOrderGroup,
-    uiCardListOrderNewest,
-    uiCardListOrderNow,
-    uiCardListOrderOldest,
     uiCardListShow,
-    uiCardListShowBoth,
-    uiCardListShowDecisions,
-    uiCardListShowGroup,
-    uiCardListShowNotes,
-    uiCardListShowTooFew,
     uiCardListStack,
     uiCardListTitle,
-    uiCardListTitleDecisions,
-    uiCardListTitleNotes,
-    uiCardListWaiting,
     uiCardListWorking,
     uiCardMaximize,
     uiCardNextQuestion,
@@ -286511,8 +285406,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "cardThreadWaitModelCredits": ["provider", "who"],
     "cardThreadWaitReworkAuthor": ["who"],
     "cardThreadWaitReworkChecks": [],
-    "cardThreadWaitWork": ["waits"],
-    "cardThreadWaitWorkOver": [],
     "cardThreadWhoCaptain": [],
     "cardThreadWhoCrewmate": [],
     "cardThreadWhoFirstmate": [],
@@ -286524,9 +285417,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "cardTradeoffTable": [],
     "cardUseSavedReset": [],
     "cardUseSavedResets": [],
-    "cardWaitsForAnswer": ["cards"],
-    "cardWaitsForWork": ["on"],
-    "cardWaitsForWorkAndAnswer": ["cards", "on"],
     "cardWhyOnlyYou": ["reason"],
     "cardWordingAfter": [],
     "cardWordingBefore": [],
@@ -292348,7 +291238,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "taskQueueWaitTag": ["tasks"],
     "taskQueueWaitTagApart": ["apart", "project"],
     "taskQueueWaitTagApartIn": ["project", "tasks"],
-    "taskRecordCardWaitGuidance": [],
     "taskRecordCrashHeldGuidance": [],
     "taskRecordCrashHeldNote": [],
     "taskRecordCrewRefusedNote": ["provider"],
@@ -292486,26 +291375,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "uiCardKindTask": [],
     "uiCardListAside": ["count"],
     "uiCardListCount": ["count"],
-    "uiCardListCountDecisions": ["count"],
-    "uiCardListCountNotes": ["count"],
-    "uiCardListFilter": [],
-    "uiCardListHeldBack": ["count"],
     "uiCardListLabel": [],
-    "uiCardListOrderGroup": [],
-    "uiCardListOrderNewest": [],
-    "uiCardListOrderNow": [],
-    "uiCardListOrderOldest": [],
     "uiCardListShow": [],
-    "uiCardListShowBoth": [],
-    "uiCardListShowDecisions": [],
-    "uiCardListShowGroup": [],
-    "uiCardListShowNotes": [],
-    "uiCardListShowTooFew": [],
     "uiCardListStack": [],
     "uiCardListTitle": [],
-    "uiCardListTitleDecisions": [],
-    "uiCardListTitleNotes": [],
-    "uiCardListWaiting": ["count"],
     "uiCardListWorking": [],
     "uiCardMaximize": [],
     "uiCardNextQuestion": [],
@@ -294236,32 +293109,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     if (card.actions.some((action) => settleEffectOf(action) || mergeEffectOf(action))) return true;
     return card.risk !== void 0 && card.actions.length === 0;
   }
-  const cardAwaitingSchema = _enum(["answer", "close-out", "work"]);
-  const cardWaitOnSchema = discriminatedUnion("kind", [
-    strictObject({
-      kind: literal("task"),
-      id: string().max(64),
-      /** The task's key, or its id when it has none. */
-      label: string().max(80),
-      /** The card's own task: the wait ends at that task's next report, not its close. */
-      own: literal(true).optional()
-    }),
-    strictObject({
-      kind: literal("card"),
-      id: string().max(200),
-      /** The card's title, or the key of the task it is on. */
-      label: string().max(200)
-    })
-  ]);
-  const cardWaitsForSchema = strictObject({
-    /** What still holds the wait; the last one stays after it ended, until the card returns. */
-    on: array(cardWaitOnSchema).min(1),
-    since: number().int().nonnegative(),
-    /** The captain's message the answer carried out. */
-    message: number().int(),
-    /** When the last of `on` ended: the author has its turn, and the card returns at that turn's end. */
-    over: number().int().nonnegative().optional()
-  });
+  const cardAwaitingSchema = _enum(["answer", "close-out"]);
   const CARD_CHANGE_MARKS_MAX = 512;
   const cardChangesSchema = strictObject({
     /** When the version on the stage was written. */
@@ -294278,9 +293126,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
      */
     marks: array(number().int().nonnegative()).max(CARD_CHANGE_MARKS_MAX)
   });
-  function onStage(card) {
-    return card.awaiting === void 0 || card.sentBackAt !== void 0;
-  }
   _enum(["chrome", "frame"]);
   const CARD_ASKED_KINDS = [
     "asked",
@@ -294418,13 +293263,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
      * 2026-09-27): `answer` while the captain's reply is the newest line on
      * the thread, `close-out` while its author has written on it - a new
      * card, a revision, a thread answer - and has not yet closed out (a
-     * crewmate's next report or its idle, the Firstmate's turn end), `work`
-     * while what its author's answer named is still open (`waitsFor`). Absent
+     * crewmate's next report or its idle, the Firstmate's turn end). Absent
      * on a card the stage shows. `CardService` is its one writer.
      */
     awaiting: cardAwaitingSchema.optional(),
-    /** What a card with `awaiting: "work"` waits for; absent on every other card. */
-    waitsFor: cardWaitsForSchema.optional(),
     /** Captain-only saved stack visibility, independent of author holds and task gates. */
     minimized: literal(true).optional(),
     /**
@@ -294548,8 +293390,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     alreadyAnswered: object({ messageId: number().int(), by: string(), text: string() }).optional(),
     /** A closed card's dated note. */
     clarification: literal(true).optional(),
-    /** What the line made the card wait for, as the captain reads each name. */
-    waitsOn: array(string()).optional(),
     unchanged: array(string()).optional(),
     display: _enum(["available", "held"]),
     responseId: string().optional(),
@@ -316665,19 +315505,8 @@ ${startersHtml()}`;
     /** Every lane, in `TASK_TIME_LANES` order, empty ones included. */
     lanes: array(taskTimeLaneSchema)
   });
-  function cardWaitWords(on) {
-    const named = (kind) => formatList(on.filter((entry2) => entry2.kind === kind).map((entry2) => entry2.label));
-    const tasks = named("task");
-    const cards = named("card");
-    if (!cards) return cardWaitsForWork({ on: tasks });
-    return tasks ? cardWaitsForWorkAndAnswer({ on: tasks, cards }) : cardWaitsForAnswer({ cards });
-  }
   function heldStep(task) {
     return (task.status === "open" || task.status === "active") && task.requiredAction?.state === "blocked" && !task.waitingCardId && !task.minimizedCardId && !task.answerNoteId;
-  }
-  function cardWaitLineOf(task) {
-    if (!task.cardWait || task.waitingCardId || task.activity === "interrupted") return void 0;
-    return task.status === "open" || task.status === "active" ? cardWaitWords(task.cardWait.on) : void 0;
   }
   const STARTED_BACKLOG_REASON = "Started · its work waits for your Start";
   const words$1 = {
@@ -316721,8 +315550,6 @@ ${startersHtml()}`;
         task.requiredAction?.result ?? (task.closedReason === "failed" ? "Failed" : "")
       );
     }
-    const cardWait = cardWaitLineOf(task);
-    if (task.status === "open" && cardWait) return reading("queued", cardWait);
     if (task.requiredAction) {
       if (!heldStep(task)) return reading("waiting", stepStatusWords(task.requiredAction));
       return reading(
@@ -316774,7 +315601,7 @@ ${startersHtml()}`;
     const waits = task.blockedBy ?? [];
     const dependency = task.workPosture?.reason === "dependency" && waits.length > 0;
     const chain = task.status === "active" && task.waitChain && (dependency ? waits.length === 1 && waits[0] === task.waitChain.on : task.workPosture?.reason === "inactive" && !task.workPosture.atProvider && !task.workPosture.crashHeld) ? task.waitChain : void 0;
-    const reason = cardWait ? cardWait : chain ? waitChainWords(chain, now) : dependency ? dependencyWaitWords(waits) : task.workPosture ? workPostureLabel(task.workPosture) : task.activity === "running" || task.activity === "starting" ? "Working" : task.activity === "interrupted" ? "Work was interrupted" : "No continuing work";
+    const reason = chain ? waitChainWords(chain, now) : dependency ? dependencyWaitWords(waits) : task.workPosture ? workPostureLabel(task.workPosture) : task.activity === "running" || task.activity === "starting" ? "Working" : task.activity === "interrupted" ? "Work was interrupted" : "No continuing work";
     if (task.workPosture?.state === "active" || !task.workPosture && (task.activity === "running" || task.activity === "starting")) {
       if (away) return awayReading("working", null);
       const wait = task.workPosture?.state === "active" ? task.workPosture.reason : void 0;
@@ -317242,11 +316069,6 @@ ${startersHtml()}`;
     /** A stop saved before owners were typed has none. */
     owner: _enum(CREW_STOP_OWNERS).optional()
   });
-  const cardWaitViewSchema = object({
-    cardId: string(),
-    on: array(object({ kind: _enum(["task", "card"]), id: string(), label: string() })),
-    since: number()
-  });
   const taskViewShape = {
     id: string(),
     /** `<PROJECT_KEY>-<seq>`, the conversational handle (D6). */
@@ -317398,12 +316220,6 @@ ${startersHtml()}`;
     answerSince: number().optional(),
     /** Desktop presentation only; not a decision, gate or task status. */
     minimizedCardId: string().optional(),
-    /**
-     * Its card waits for work the card's author named, off the captain's stack
-     * (docs/card-threads.md, "A card that waits for work"): what it waits for
-     * and since when. Absent otherwise, and on an older home.
-     */
-    cardWait: cardWaitViewSchema.optional(),
     /** Its waiting card settles with a merge: only that card's own button merges. Absent otherwise. */
     waitingCardMerges: literal(true).optional(),
     /**
@@ -319290,10 +318106,10 @@ ${startersHtml()}`;
     const backlog = task.status === "active" && task.backlogSince !== void 0;
     const blocked = !backlog && (task.blockedBy.length > 0 || task.flags.blocked);
     const startable = backlog || task.status === "open" && !parent && task.firstmate !== "handed" && (task.startPolicy === "on-request" || blocked);
-    const next2 = mark === "waiting" ? task.waitingCardId || task.requiredAction && task.requiredAction.state !== "blocked" ? "show-card" : null : mark === "starting" ? "starting" : !work ? task.cardWait && task.status === "open" ? "show-card" : null : startable ? task.startNotice ? "try-again" : "start" : (
+    const next2 = mark === "waiting" ? task.waitingCardId || task.requiredAction && task.requiredAction.state !== "blocked" ? "show-card" : null : mark === "starting" ? "starting" : !work ? null : startable ? task.startNotice ? "try-again" : "start" : (
       // A held turn crashed the app twice: Continue would replay it, and the
       // first mate chooses the way on (docs/inbox.md, "A turn the app stops under twice").
-      mark === "interrupted" && !task.workPosture?.crashHeld ? "continue" : task.cardWait ? "show-card" : null
+      mark === "interrupted" && !task.workPosture?.crashHeld ? "continue" : null
     );
     return {
       end: mark === "starting" ? null : end,
@@ -319323,12 +318139,6 @@ ${startersHtml()}`;
         "unqueue-task": captainOwns,
         "show-card": task.requiredAction.state === "blocked" ? no("Its prerequisites have not finished.") : OK
       };
-    }
-    if (task.kind === "decision" && task.status === "open" && task.cardWait && !task.waitingCardId) {
-      const waits = no(`${cardWaitWords(task.cardWait.on)}.`);
-      return Object.fromEntries(
-        TASK_LIFECYCLE_OPS.map((op) => [op, op === "show-card" ? OK : waits])
-      );
     }
     if (task.kind === "decision" && task.status === "open" && task.waitingCardId) {
       const unavailable = no("This question waits for your choice.");
@@ -319369,7 +318179,7 @@ ${startersHtml()}`;
       "drop-task": drop,
       "queue-task": queue,
       "unqueue-task": unqueue,
-      "show-card": task.waitingCardId || task.cardWait ? OK : no("It has no card to show.")
+      "show-card": task.waitingCardId ? OK : no("It has no card to show.")
     };
   }
   function cardMerges(card) {
@@ -319394,7 +318204,7 @@ ${startersHtml()}`;
     task = wordedTaskPlace(task);
     const associated = (card) => card.taskId === task.id || card.id === task.waitingCardId;
     const authorWorking = task.status === "active" && (task.workPosture?.state === "active" || !task.workPosture && task.activity === "running" || cards.some((card) => associated(card) && card.awaiting === "answer"));
-    const minimized = authorWorking ? void 0 : cards.find((card) => card.minimized && onStage(card) && associated(card));
+    const minimized = authorWorking ? void 0 : cards.find((card) => card.minimized && associated(card));
     if (task.minimizedCardId !== minimized?.id) {
       const { minimizedCardId: _old, ...raw } = task;
       task = { ...raw, ...minimized ? { minimizedCardId: minimized.id } : {} };

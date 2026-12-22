@@ -37,9 +37,7 @@ struct PhoneCards<Content: View>: View {
     /// The shown card's scroller and minus, which a call's voice moves reach (`voiceMove`).
     @State var voiceHooks = PhoneVoiceHooks()
     /// The row is still moving to the card the count already names; that card is read once it settles.
-    @State var moving = false
-    /// The card that waits for work the captain just moved on from, let go once the row rests so the slide ends whole.
-    @State var leaving: String?
+    @State private var moving = false
     /// The card a swipe started on; a swipe whose card left the stack meanwhile lets go without paging.
     @State var swipedFrom: String?
     /// The cards built beside the shown one while the row moves; once it stops they are plain edges again.
@@ -54,7 +52,7 @@ struct PhoneCards<Content: View>: View {
     /// INF-3460: moves the row frame by frame through a release, a chevron's slide or a page key's.
     @State var driver = PhoneCardRowDriver()
     /// INF-3460: the bodies of the shown card and the cards beside it, kept loaded while the row is still.
-    @State var bodies = PhoneCardBodies()
+    @State private var bodies = PhoneCardBodies()
     /// INF-4541: with two cards the row's other card sits on one side only, the side the last move came from or the one a
     /// swipe heads to: 1 after the shown card, -1 before it. Nil leaves it on its side in the stack.
     @State private var ringSide: Int?
@@ -123,7 +121,6 @@ struct PhoneCards<Content: View>: View {
             session.call.mover = { move in await voiceMove(move) }
         }
         .onChange(of: stack.map(PhoneSwipeCardVersion.init)) { _, _ in reconcileDeckStack() }
-        .onChange(of: deck.deciding(shown: selected), initial: true) { _, cards in session.deckDecides(cards) }
         .onChange(of: scenePhase) { _, phase in
             if phase != .active { flushHeld(); dismissDeckMenu(glideBack: false) }
         }
@@ -141,7 +138,6 @@ struct PhoneCards<Content: View>: View {
             // A panel's card and Settings are this phone's own: the computer hears no card it does not hold.
             messageContext.card = card?.isPhoneOwn == true ? nil : shown
             messageContext.settingsCardShown = card?.isSettingsCard == true
-            readShown()
             messageContext.cardShown = card != nil
             if card == nil { messageContext.replyTucked = false }
             panels?.shownCard = card?.panelEntryID
@@ -199,10 +195,6 @@ struct PhoneCards<Content: View>: View {
             if let id { session.pointAt(id) }
             showRestored(stack.map(\.id))
         }
-        .onChange(of: messageContext.cardsVisible) { _, visible in
-            readShown()
-            if !visible, let opened = session.waitingOnHome.opened { session.leaveWaiting(opened) }
-        }
         // INF-3830 piece 3: a card a panel brought forward from the captain's tap, or a header button's card.
         .onChange(of: messageContext.showOnHome, initial: true) { _, id in
             guard let id else { return }
@@ -213,13 +205,9 @@ struct PhoneCards<Content: View>: View {
         }
         // INF-3460: a card shown from the count's menu, or by the stack's own rule, leaves the row still: the card that
         // showed before sits beside it again, its body set aside with the rest.
-        .onChange(of: selected) { old, _ in
-            if let old, old == session.waitingOnHome.opened { leaving = old }
-            letGoLeft()
+        .onChange(of: selected) { _, _ in
             if !moving && swipedFrom == nil && !stack.isEmpty { bodies.keep(only: keptCards); bodies.setAside(except: card) }
         }
-        .onChange(of: moving) { _, _ in letGoLeft() }
-        .onChange(of: swipedFrom) { _, _ in letGoLeft() }
         // INF-5531 piece 2: each kept body's live reads follow its card, so one its author ended stops updating at once,
         // shown or loaded beside the shown one.
         .onChange(of: stack.map { CardWebHost.liveReads($0, part: .body) }) { _, _ in bodies.declare(stack) }
@@ -253,7 +241,7 @@ struct PhoneCards<Content: View>: View {
     /// The cards whose bodies stay loaded: the row's neighbours, or with Swipe to decide on the deck's own next cards
     /// (INF-11143), which are the cards a throw brings up, with the card held for Undo, which Undo brings back, and the
     /// card before the shown one, which the back chevron brings up.
-    var keptCards: [PhoneCard] {
+    private var keptCards: [PhoneCard] {
         guard swipeToDecide && past == nil else { return rowCards.map(\.card) }
         var cards = deckSlots.map(\.card)
         let held = deck.heldEntry.flatMap { entry in stack.first { $0.id == entry.version.cardID } }
@@ -261,6 +249,13 @@ struct PhoneCards<Content: View>: View {
             ? visibleStack[PhoneCardRing.index(visibleIndex - 1, count: visibleStack.count)] : nil
         for card in [held, before].compactMap({ $0 }) where !cards.contains(where: { $0.id == card.id }) { cards.append(card) }
         return cards
+    }
+
+    /// INF-11143: the deck's next cards keep their bodies loaded, and the rest are let go, once the deck rests.
+    func keepDeckBodies() {
+        guard !moving, !deck.holdsDeck, !stack.isEmpty else { return }
+        bodies.keep(only: keptCards)
+        bodies.setAside(except: card)
     }
 
     /// The cards beside the shown one are built as the row starts to move, so the one it brings in is the real card.
@@ -1481,7 +1476,7 @@ struct PhoneCardPane: View {
             .onTapGesture { if messageContext.keyboardUp { dismissPhoneKeyboard() } }
             .fixedSize(horizontal: false, vertical: true)
             .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { backHeadHeight = $0 }
-            PhoneThreadScroller(messages: messages, working: working, waiting: card.waitLine, bounce: bounce,
+            PhoneThreadScroller(messages: messages, working: working, bounce: bounce,
                                 onHeight: { threadHeight = $0 }, onPhase: scrolled,
                                 onNote: card.isPast ? nil : { note in await revealNote(note) })
                 .frame(maxHeight: threadHeight > 0 ? threadHeight : nil)
@@ -1512,20 +1507,17 @@ struct PhoneCardPane: View {
     }
 
     /// INF-1919, the Mac's collapsed-thread row at the face's foot: who wrote last in their color and the newest words
-    /// on one line, or what the card waits for, then working while the author is at work, the replies new since the back
-    /// last showed, with a dot on the chevron, or how many messages there are. A tap, or Command-backslash, turns the card over.
+    /// on one line, then working while the author is at work, the replies new since the back last showed, with a dot
+    /// on the chevron, or how many messages there are. A tap, or Command-backslash, turns the card over.
     var latestLine: some View {
         let last = messages.last
-        let waiting = working ? nil : card.waitLine
-        let who = waiting == nil ? last?["who"].text ?? "host" : "host"
+        let who = last?["who"].text ?? "host"
         let state = working ? PhoneCardWords.threadWorking
             : unread > 0 ? PhoneCardWords.newCount(unread) : PhoneCardWords.messageCount(messages.count)
         return Button { turnOver(back: true) } label: {
             HStack(spacing: PhoneTheme.space2) {
-                if waiting == nil {
-                    Text(PhoneCardWords.threadWho[who] ?? who).font(PhoneFont.mono).foregroundStyle(PhoneCardThread.color(who))
-                }
-                Text(waiting ?? last.map(PhoneSentLine.cue) ?? "").font(PhoneFont.caption).lineLimit(1)
+                Text(PhoneCardWords.threadWho[who] ?? who).font(PhoneFont.mono).foregroundStyle(PhoneCardThread.color(who))
+                Text(last.map(PhoneSentLine.cue) ?? "").font(PhoneFont.caption).lineLimit(1)
                     .foregroundStyle(who == "host" ? PhoneTheme.muted : PhoneTheme.secondary)
                     .frame(maxWidth: .infinity, alignment: .leading)
                 Text(state).font(PhoneFont.mono).foregroundStyle(unread > 0 && !working ? PhoneTheme.accent : PhoneTheme.muted)
@@ -1542,7 +1534,7 @@ struct PhoneCardPane: View {
         .buttonStyle(.plain)
         .keyboardShortcut(shown && !showsBack ? KeyboardShortcut("\\", modifiers: .command) : nil)
         .accessibilityLabel(PhoneCardWords.threadCount(messages.count))
-        .accessibilityValue(waiting ?? state)
+        .accessibilityValue(state)
         .accessibilityIdentifier("thread-cue")
     }
 

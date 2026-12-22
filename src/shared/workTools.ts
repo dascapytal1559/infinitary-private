@@ -198,8 +198,6 @@ export const WORK_TOOL_REQUESTS = {
       signsOff: z.boolean().optional(),
       /** What the captain's message decided, settling the card (`reply-settles.md`). */
       settles: z.string().optional(),
-      /** The tasks and cards its card waits for (`card-waits-for-work.md`). */
-      waitsOn: z.array(z.string()).optional(),
       operationId: z.string().optional(),
       response: crewResponseSchema.optional(),
     }),

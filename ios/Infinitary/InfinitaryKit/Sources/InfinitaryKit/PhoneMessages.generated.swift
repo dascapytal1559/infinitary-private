@@ -1315,8 +1315,6 @@ public enum PhoneMessages {
     public static func `cardThreadWaitModelCredits`(`provider`: String, `who`: String) -> String { PhoneWords.format("cardThreadWaitModelCredits", [`provider`, `who`]) }
     public static func `cardThreadWaitReworkAuthor`(`who`: String) -> String { PhoneWords.format("cardThreadWaitReworkAuthor", [`who`]) }
     public static func `cardThreadWaitReworkChecks`() -> String { PhoneWords.format("cardThreadWaitReworkChecks", []) }
-    public static func `cardThreadWaitWork`(`waits`: String) -> String { PhoneWords.format("cardThreadWaitWork", [`waits`]) }
-    public static func `cardThreadWaitWorkOver`() -> String { PhoneWords.format("cardThreadWaitWorkOver", []) }
     public static func `cardThreadWhoCaptain`() -> String { PhoneWords.format("cardThreadWhoCaptain", []) }
     public static func `cardThreadWhoCrewmate`() -> String { PhoneWords.format("cardThreadWhoCrewmate", []) }
     public static func `cardThreadWhoFirstmate`() -> String { PhoneWords.format("cardThreadWhoFirstmate", []) }
@@ -1328,9 +1326,6 @@ public enum PhoneMessages {
     public static func `cardTradeoffTable`() -> String { PhoneWords.format("cardTradeoffTable", []) }
     public static func `cardUseSavedReset`() -> String { PhoneWords.format("cardUseSavedReset", []) }
     public static func `cardUseSavedResets`() -> String { PhoneWords.format("cardUseSavedResets", []) }
-    public static func `cardWaitsForAnswer`(`cards`: String) -> String { PhoneWords.format("cardWaitsForAnswer", [`cards`]) }
-    public static func `cardWaitsForWork`(`on`: String) -> String { PhoneWords.format("cardWaitsForWork", [`on`]) }
-    public static func `cardWaitsForWorkAndAnswer`(`cards`: String, `on`: String) -> String { PhoneWords.format("cardWaitsForWorkAndAnswer", [`cards`, `on`]) }
     public static func `cardWhyOnlyYou`(`reason`: String) -> String { PhoneWords.format("cardWhyOnlyYou", [`reason`]) }
     public static func `cardWordingAfter`() -> String { PhoneWords.format("cardWordingAfter", []) }
     public static func `cardWordingBefore`() -> String { PhoneWords.format("cardWordingBefore", []) }
@@ -8395,7 +8390,6 @@ public enum PhoneMessages {
     public static func `taskQueueWaitTag`(`tasks`: String) -> String { PhoneWords.format("taskQueueWaitTag", [`tasks`]) }
     public static func `taskQueueWaitTagApart`(`apart`: String, `project`: String) -> String { PhoneWords.format("taskQueueWaitTagApart", [`apart`, `project`]) }
     public static func `taskQueueWaitTagApartIn`(`project`: String, `tasks`: String) -> String { PhoneWords.format("taskQueueWaitTagApartIn", [`project`, `tasks`]) }
-    public static func `taskRecordCardWaitGuidance`() -> String { PhoneWords.format("taskRecordCardWaitGuidance", []) }
     public static func `taskRecordCrashHeldGuidance`() -> String { PhoneWords.format("taskRecordCrashHeldGuidance", []) }
     public static func `taskRecordCrashHeldNote`() -> String { PhoneWords.format("taskRecordCrashHeldNote", []) }
     public static func `taskRecordCrewRefusedNote`(`provider`: String) -> String { PhoneWords.format("taskRecordCrewRefusedNote", [`provider`]) }
@@ -8533,26 +8527,10 @@ public enum PhoneMessages {
     public static func `uiCardKindTask`() -> String { PhoneWords.format("uiCardKindTask", []) }
     public static func `uiCardListAside`(`count`: Int) -> String { PhoneWords.format("uiCardListAside", [`count`]) }
     public static func `uiCardListCount`(`count`: Int) -> String { PhoneWords.format("uiCardListCount", [`count`]) }
-    public static func `uiCardListCountDecisions`(`count`: Int) -> String { PhoneWords.format("uiCardListCountDecisions", [`count`]) }
-    public static func `uiCardListCountNotes`(`count`: Int) -> String { PhoneWords.format("uiCardListCountNotes", [`count`]) }
-    public static func `uiCardListFilter`() -> String { PhoneWords.format("uiCardListFilter", []) }
-    public static func `uiCardListHeldBack`(`count`: Int) -> String { PhoneWords.format("uiCardListHeldBack", [`count`]) }
     public static func `uiCardListLabel`() -> String { PhoneWords.format("uiCardListLabel", []) }
-    public static func `uiCardListOrderGroup`() -> String { PhoneWords.format("uiCardListOrderGroup", []) }
-    public static func `uiCardListOrderNewest`() -> String { PhoneWords.format("uiCardListOrderNewest", []) }
-    public static func `uiCardListOrderNow`() -> String { PhoneWords.format("uiCardListOrderNow", []) }
-    public static func `uiCardListOrderOldest`() -> String { PhoneWords.format("uiCardListOrderOldest", []) }
     public static func `uiCardListShow`() -> String { PhoneWords.format("uiCardListShow", []) }
-    public static func `uiCardListShowBoth`() -> String { PhoneWords.format("uiCardListShowBoth", []) }
-    public static func `uiCardListShowDecisions`() -> String { PhoneWords.format("uiCardListShowDecisions", []) }
-    public static func `uiCardListShowGroup`() -> String { PhoneWords.format("uiCardListShowGroup", []) }
-    public static func `uiCardListShowNotes`() -> String { PhoneWords.format("uiCardListShowNotes", []) }
-    public static func `uiCardListShowTooFew`() -> String { PhoneWords.format("uiCardListShowTooFew", []) }
     public static func `uiCardListStack`() -> String { PhoneWords.format("uiCardListStack", []) }
     public static func `uiCardListTitle`() -> String { PhoneWords.format("uiCardListTitle", []) }
-    public static func `uiCardListTitleDecisions`() -> String { PhoneWords.format("uiCardListTitleDecisions", []) }
-    public static func `uiCardListTitleNotes`() -> String { PhoneWords.format("uiCardListTitleNotes", []) }
-    public static func `uiCardListWaiting`(`count`: Int) -> String { PhoneWords.format("uiCardListWaiting", [`count`]) }
     public static func `uiCardListWorking`() -> String { PhoneWords.format("uiCardListWorking", []) }
     public static func `uiCardMaximize`() -> String { PhoneWords.format("uiCardMaximize", []) }
     public static func `uiCardNextQuestion`() -> String { PhoneWords.format("uiCardNextQuestion", []) }
@@ -10207,8 +10185,6 @@ extension PhoneWords {
         "cardThreadWaitModelCredits": ["provider", "who"],
         "cardThreadWaitReworkAuthor": ["who"],
         "cardThreadWaitReworkChecks": [],
-        "cardThreadWaitWork": ["waits"],
-        "cardThreadWaitWorkOver": [],
         "cardThreadWhoCaptain": [],
         "cardThreadWhoCrewmate": [],
         "cardThreadWhoFirstmate": [],
@@ -10220,9 +10196,6 @@ extension PhoneWords {
         "cardTradeoffTable": [],
         "cardUseSavedReset": [],
         "cardUseSavedResets": [],
-        "cardWaitsForAnswer": ["cards"],
-        "cardWaitsForWork": ["on"],
-        "cardWaitsForWorkAndAnswer": ["cards", "on"],
         "cardWhyOnlyYou": ["reason"],
         "cardWordingAfter": [],
         "cardWordingBefore": [],
@@ -17287,7 +17260,6 @@ extension PhoneWords {
         "taskQueueWaitTag": ["tasks"],
         "taskQueueWaitTagApart": ["apart", "project"],
         "taskQueueWaitTagApartIn": ["project", "tasks"],
-        "taskRecordCardWaitGuidance": [],
         "taskRecordCrashHeldGuidance": [],
         "taskRecordCrashHeldNote": [],
         "taskRecordCrewRefusedNote": ["provider"],
@@ -17425,26 +17397,10 @@ extension PhoneWords {
         "uiCardKindTask": [],
         "uiCardListAside": ["count"],
         "uiCardListCount": ["count"],
-        "uiCardListCountDecisions": ["count"],
-        "uiCardListCountNotes": ["count"],
-        "uiCardListFilter": [],
-        "uiCardListHeldBack": ["count"],
         "uiCardListLabel": [],
-        "uiCardListOrderGroup": [],
-        "uiCardListOrderNewest": [],
-        "uiCardListOrderNow": [],
-        "uiCardListOrderOldest": [],
         "uiCardListShow": [],
-        "uiCardListShowBoth": [],
-        "uiCardListShowDecisions": [],
-        "uiCardListShowGroup": [],
-        "uiCardListShowNotes": [],
-        "uiCardListShowTooFew": [],
         "uiCardListStack": [],
         "uiCardListTitle": [],
-        "uiCardListTitleDecisions": [],
-        "uiCardListTitleNotes": [],
-        "uiCardListWaiting": ["count"],
         "uiCardListWorking": [],
         "uiCardMaximize": [],
         "uiCardNextQuestion": [],
@@ -18093,10 +18049,6 @@ extension PhoneWords {
         "taskLeftoversOthers": "count",
         "uiCardListAside": "count",
         "uiCardListCount": "count",
-        "uiCardListCountDecisions": "count",
-        "uiCardListCountNotes": "count",
-        "uiCardListHeldBack": "count",
-        "uiCardListWaiting": "count",
         "uiCardStackNew": "count",
         "uiTaskFactsFoldedDone": "count",
         "uiTaskFactsFoldedMore": "count",

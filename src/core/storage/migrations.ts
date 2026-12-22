@@ -1746,10 +1746,9 @@ export const MIGRATIONS: readonly Migration[] = [
   // writer; no published view reads it. Dropping the column reverses it.
   // Slot 182 is the fork's own: upstream's migrations append after it (FORK.md).
   (db) => addColumn(db, "schedules", "start_task", "TEXT"),
-  // What a card waits for (docs/card-threads.md, "A card that waits for
-  // work"): null on every existing row, which waits for nothing. `CardStore`
-  // is the only writer, on the card service's word; no published view reads
-  // it. Dropping the column reverses it.
+  // A column nothing reads or writes (docs/saved-data-compatibility.md, "A
+  // card's old wait for work"). Kept because a profile that ran it refuses
+  // to open in a build whose list lacks it. Dropping the column reverses it.
   // Slot 183 is the fork's own: upstream's migrations append after it (FORK.md).
   (db) => addColumn(db, "cards", "waits_for_json", "TEXT"),
   // The decision question a ledger row's request answered

@@ -228,8 +228,6 @@ export type CardStackProps = {
    * cards stands where the arrows and number are.
    */
   listing?: boolean;
-  /** The count's words while listing, such as "6 decisions" under the list's filter; "N cards" by default. */
-  countWords?: string | undefined;
 };
 
 export function CardStack({
@@ -254,7 +252,6 @@ export function CardStack({
   envelopeHeight,
   viewSwitch,
   listing = false,
-  countWords,
 }: CardStackProps) {
   const unread = unreadBefore + unreadAfter + Number(unreadCurrent);
   // Once "N new" has shown each new card besides the shown one it goes away,
@@ -333,7 +330,7 @@ export function CardStack({
                     whiteSpace: "nowrap",
                   }}
                 >
-                  {countWords ?? m.uiCardListCount({ count })}
+                  {m.uiCardListCount({ count })}
                 </span>
                 <div
                   style={{

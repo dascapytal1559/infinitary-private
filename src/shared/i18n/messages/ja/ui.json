@@ -31,38 +31,10 @@
     "plural": "count",
     "other": "{count}枚のカード"
   },
-  "uiCardListCountDecisions": {
-    "plural": "count",
-    "other": "判断 {count}件"
-  },
-  "uiCardListCountNotes": {
-    "plural": "count",
-    "other": "お知らせ {count}件"
-  },
-  "uiCardListFilter": "絞り込みと並べ替え",
-  "uiCardListHeldBack": {
-    "plural": "count",
-    "other": "{count}枚を非表示"
-  },
   "uiCardListLabel": "対応を待つカード",
-  "uiCardListOrderGroup": "順序",
-  "uiCardListOrderNewest": "新しい順",
-  "uiCardListOrderNow": "現在の順",
-  "uiCardListOrderOldest": "古い順",
   "uiCardListShow": "リスト",
-  "uiCardListShowBoth": "両方",
-  "uiCardListShowDecisions": "判断",
-  "uiCardListShowGroup": "表示",
-  "uiCardListShowNotes": "お知らせ",
-  "uiCardListShowTooFew": "リストには2枚以上が必要です",
   "uiCardListStack": "スタック",
   "uiCardListTitle": "あなた待ち",
-  "uiCardListTitleDecisions": "あなた待ち · 判断",
-  "uiCardListTitleNotes": "あなた待ち · お知らせ",
-  "uiCardListWaiting": {
-    "plural": "count",
-    "other": "他の作業待ちのカード {count}枚"
-  },
   "uiCardListWorking": "乗組員が作業中",
   "uiCardMaximize": "カードを最大化",
   "uiCardNextQuestion": "次の質問",

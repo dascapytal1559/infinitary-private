@@ -74,7 +74,6 @@ export const HELPER_EXPORTS: readonly string[] = [
   "AUTOMATION_STATE_TONES",
   "AUTOMATION_STATE_WORDS",
   "automationCount",
-  "cardWaitLineOf",
   "automationNextShort",
   "automationNextWords",
   "automationRuleTitle",

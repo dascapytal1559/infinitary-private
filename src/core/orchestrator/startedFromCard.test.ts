@@ -71,8 +71,6 @@ describe("the line naming the work a reply started", () => {
       cardId: card.id,
       text: "start a planning crewmate for this",
     });
-    // An ended card waits for nothing, so nothing asks about it.
-    expect(answer.text).not.toContain("waits_on");
     h.supervisor.cards.flushBroadcast();
     expect(h.cards().find((entry) => entry.id === card.id)?.ended).toBeDefined();
   });
@@ -129,10 +127,6 @@ describe("the line naming the work a reply started", () => {
     const started = tasks.list().find((task) => task.title === "Read the meter in kWh");
     if (!started) throw new Error("nothing was started");
     expect(text).toContain(`naming ${started.key}`);
-    // INF-396's goal: "from_card's result reminds the first mate to name the wait".
-    const reply = supervisor.cards.thread(card.id).messages.at(-2);
-    expect(reply?.who).toBe("captain");
-    expect(text).toContain(`waits_on ${started.key} and answers_message ${reply?.id}`);
     const line = supervisor.cards.thread(card.id).messages.at(-1);
     expect(line?.who).toBe("host");
     expect(line?.text).toBe(startedLineWords(started.key, true));

@@ -1,51 +1,32 @@
 import { CARD_LEAVE, wordedNoteDone } from "@shared/cardLeave";
 import { type Card, cardPresentation, firstmateOwnCard, isPriorityCard } from "@shared/cards";
-import { cardWaitWords } from "@shared/cardWait";
-import { formatDate, formatNumber, formatTime } from "@shared/i18n/format";
+import { formatDate, formatTime } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
-import {
-  type KeyboardEvent,
-  type ReactNode,
-  useCallback,
-  useId,
-  useLayoutEffect,
-  useRef,
-  useState,
-} from "react";
+import { type KeyboardEvent, useId, useLayoutEffect, useRef, useState } from "react";
 import { useCardTask } from "../../cards/cardTask";
 import { HEAD_PROJECTS_SHOWN } from "../../cards/TaskKey";
 import { taskKeyIndex } from "../../cards/taskLinks";
 import { CARD_MAX_HEIGHT, cardKindChip } from "../../design/cards/ResponseCard";
 import { Badge, type BadgeTone } from "../../design/core/Badge";
 import { IconButton } from "../../design/core/IconButton";
-import { type CascadeItem, MenuCascade } from "../../design/core/MenuCascade";
 import { useRestLabel } from "../../design/core/restLabel";
 import { StatusDot } from "../../design/core/StatusDot";
 import { TaskPriorityMark } from "../../design/core/TaskPriorityMark";
 import { TaskKeyText } from "../../design/panel/TaskKey";
 import type { CommandKeys } from "../keyHints";
-import {
-  isHeldEntry,
-  LIST_LEAST,
-  LIST_ORDERS,
-  LIST_SHOWS,
-  type ListOrder,
-  type ListShow,
-  type StackEntry,
-} from "../stack";
+import { isHeldEntry, pagedIndex, type StackEntry } from "../stack";
 import "./cardList.css";
 
 /**
  * The card list (design skill CardStack, "The list view"): a 48 px head with
- * the title, the Filter and sort button and the put-every-card-aside button, the entries the stack holds
- * (one 44 px row each in the pager's order), and, each folded at its foot,
- * the cards waiting for work and the cards put aside. The head's minus is a Tab stop before the listbox; F6 lands on
+ * the title and put-every-card-aside button, the entries the stack holds
+ * (one 44 px row each in the pager's order), and the cards put aside folded
+ * at its foot. The head's minus is a Tab stop before the listbox; F6 lands on
  * the listbox's lit row (`cardIndex`), so the window's card commands act on
  * it, and opening a row shows that entry in front of the list.
  */
 export type CardListProps = {
   entries: readonly StackEntry[];
-  waiting?: readonly Card[];
   aside: readonly Card[];
   lit: number;
   unreadIds: readonly string[];
@@ -60,8 +41,6 @@ export type CardListProps = {
    */
   column?: boolean;
   minimizeAllKeys?: CommandKeys;
-  /** The head's Filter and sort; absent draws the head without it. */
-  filter?: ListFilter;
   onLight: (index: number) => void;
   onOpen: (index: number) => void;
   onPutAside: (entry: StackEntry) => void;
@@ -70,35 +49,12 @@ export type CardListProps = {
   onBringBack: (card: Card) => void;
 };
 
-/**
- * The list's Filter and sort (docs/renderer.md, "The list view"): the
- * window's choices, how many entries each show leaves, and how to change them.
- */
-export type ListFilter = {
-  show: ListShow;
-  order: ListOrder;
-  counts: Record<ListShow, number>;
-  onShow: (show: ListShow) => void;
-  onOrder: (order: ListOrder) => void;
-};
-
 const HEAD_HEIGHT = 48;
 const ROW_HEIGHT = 44;
 /** Two 28 px buttons and their gap: the time and the quick actions share it, so nothing moves. */
 const QUICK_WIDTH = 28 * 2 + 4;
-/** Open, a fold at the foot scrolls past this many rows, so the waiting rows above keep room. */
-const FOOT_ROWS_SHOWN = 4;
-
-/**
- * Where ↓ or ↑ goes among the drawn rows' indexes: the next one past `from`
- * in `dir`, going round past either end as the pager's arrows do (INF-4541).
- * `from` may be a row the fold draws instead, which no step lands on.
- */
-function drawnStep(drawn: readonly number[], from: number, dir: 1 | -1): number | undefined {
-  const ahead =
-    dir === 1 ? drawn.find((index) => index > from) : drawn.findLast((index) => index < from);
-  return ahead ?? (dir === 1 ? drawn[0] : drawn.at(-1));
-}
+/** Open, the cards put aside scroll past this many rows, so the waiting rows above keep room. */
+const ASIDE_ROWS_SHOWN = 4;
 
 /** The note's own acknowledgement, when it is the only thing the card asks. */
 const doneOf = (card: Card) =>
@@ -181,7 +137,6 @@ function WorkingDot({ id }: { id: string }) {
 
 export function CardList({
   entries,
-  waiting = [],
   aside,
   lit,
   unreadIds,
@@ -190,7 +145,6 @@ export function CardList({
   resting,
   column = false,
   minimizeAllKeys,
-  filter,
   onLight,
   onOpen,
   onPutAside,
@@ -199,14 +153,10 @@ export function CardList({
   onBringBack,
 }: CardListProps) {
   const listRef = useRef<HTMLDivElement>(null);
+  const [asideOpen, setAsideOpen] = useState(false);
   const rowId = useId();
   const optionId = (index: number) => `${rowId}-${index}`;
   const litIndex = Math.max(0, Math.min(lit, entries.length - 1));
-  // A waiting card open here is on the stack, so the pager reaches it, but
-  // its row stays in the foot's fold: the rows and the arrows skip it.
-  const folded = new Set(waiting.map((card) => card.id));
-  const drawn = entries.flatMap((entry, index) => (folded.has(entry.id) ? [] : [index]));
-  const litId = entries[litIndex]?.id;
 
   // The list takes the keyboard as it comes forward, unless something
   // outside the stage holds it (the message box, a panel).
@@ -234,19 +184,20 @@ export function CardList({
   // them, dead-ends on the first or last row.
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     if (event.metaKey || event.ctrlKey || event.altKey || event.nativeEvent.isComposing) return;
+    const last = entries.length - 1;
     const to =
       event.key === "ArrowDown"
-        ? drawnStep(drawn, litIndex, 1)
+        ? pagedIndex(litIndex, entries.length, 1)
         : event.key === "ArrowUp"
-          ? drawnStep(drawn, litIndex, -1)
+          ? pagedIndex(litIndex, entries.length, -1)
           : event.key === "Home"
-            ? drawn[0]
+            ? 0
             : event.key === "End"
-              ? drawn.at(-1)
+              ? last
               : null;
     if (to !== null) {
       event.preventDefault();
-      if (to !== undefined && to !== litIndex) onLight(to);
+      if (to !== litIndex) onLight(to);
       return;
     }
     if (event.key === "Enter" || event.key === " ") {
@@ -286,18 +237,14 @@ export function CardList({
         }}
       >
         <div style={SPAN_ALL}>
-          <CardListHead
-            minimizeAllKeys={minimizeAllKeys}
-            filter={filter}
-            onPutAllAside={onPutAllAside}
-          />
+          <CardListHead minimizeAllKeys={minimizeAllKeys} onPutAllAside={onPutAllAside} />
         </div>
         <div
           ref={listRef}
           role="listbox"
           tabIndex={0}
           aria-label={m.uiCardListLabel()}
-          aria-activedescendant={drawn.includes(litIndex) ? optionId(litIndex) : undefined}
+          aria-activedescendant={entries.length > 0 ? optionId(litIndex) : undefined}
           onKeyDown={onKeyDown}
           // The resting list is the window's card part: F6 lands on it, at its lit row.
           data-window-region={resting && !column ? "card" : undefined}
@@ -311,126 +258,84 @@ export function CardList({
             padding: "var(--space-1) 0",
           }}
         >
-          {entries.map((entry, index) =>
-            folded.has(entry.id) ? null : (
-              <ListRow
-                key={entry.id}
-                id={optionId(index)}
-                entry={entry}
-                index={index}
-                lit={index === litIndex}
-                fresh={unreadIds.includes(entry.id)}
-                working={workingIds.includes(entry.id)}
-                onPress={() => onOpen(index)}
-                onPutAside={() => onPutAside(entry)}
-                onDone={onDone}
-              />
-            ),
-          )}
+          {entries.map((entry, index) => (
+            <ListRow
+              key={entry.id}
+              id={optionId(index)}
+              entry={entry}
+              index={index}
+              lit={index === litIndex}
+              fresh={unreadIds.includes(entry.id)}
+              working={workingIds.includes(entry.id)}
+              onPress={() => onOpen(index)}
+              onPutAside={() => onPutAside(entry)}
+              onDone={onDone}
+            />
+          ))}
         </div>
-        {waiting.length > 0 && (
-          <FootFold
-            mark="waiting"
-            label={m.uiCardListWaiting({ count: waiting.length })}
-            rows={waiting}
-          >
-            {(card) => (
-              <FootRow
-                key={card.id}
-                card={card}
-                mark="waiting"
-                said={cardWaitWords(card.waitsFor?.on ?? [])}
-                lit={card.id === litId}
-                working={workingIds.includes(card.id)}
-                onPress={() => onBringBack(card)}
-              />
-            )}
-          </FootFold>
-        )}
         {aside.length > 0 && (
-          <FootFold mark="aside" label={m.uiCardListAside({ count: aside.length })} rows={aside}>
-            {(card) => (
-              <FootRow
-                key={card.id}
-                card={card}
-                mark="aside"
-                working={workingIds.includes(card.id)}
-                onPress={() => onBringBack(card)}
-              />
+          <div
+            data-card-list-aside=""
+            style={{ ...ROWS_OF_COLUMNS, borderTop: "1px solid var(--line-1)" }}
+          >
+            <button
+              type="button"
+              aria-expanded={asideOpen}
+              onClick={() => setAsideOpen((open) => !open)}
+              style={{
+                all: "unset",
+                ...SPAN_ALL,
+                boxSizing: "border-box",
+                display: "flex",
+                alignItems: "center",
+                gap: "var(--space-2)",
+                width: "100%",
+                height: 36,
+                padding: "0 var(--space-4)",
+                cursor: "pointer",
+                fontSize: "var(--text-xs)",
+                color: "var(--fg-3)",
+              }}
+            >
+              <svg
+                width="10"
+                height="10"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.5"
+                aria-hidden="true"
+                style={{
+                  transform: asideOpen ? "rotate(90deg)" : "none",
+                  transition: "transform var(--dur-fast) var(--ease-out)",
+                }}
+              >
+                <path d="m9 6 6 6-6 6" />
+              </svg>
+              {m.uiCardListAside({ count: aside.length })}
+            </button>
+            {asideOpen && (
+              <div
+                data-card-list-aside-rows=""
+                style={{
+                  ...ROWS_OF_COLUMNS,
+                  maxHeight: ASIDE_ROWS_SHOWN * ROW_HEIGHT,
+                  overflowY: "auto",
+                }}
+              >
+                {aside.map((card) => (
+                  <AsideRow
+                    key={card.id}
+                    card={card}
+                    working={workingIds.includes(card.id)}
+                    onPress={() => onBringBack(card)}
+                  />
+                ))}
+              </div>
             )}
-          </FootFold>
+          </div>
         )}
       </div>
-    </div>
-  );
-}
-
-/** Cards off the waiting rows, folded under one line at the list's foot. */
-function FootFold({
-  mark,
-  label,
-  rows,
-  children,
-}: {
-  mark: "waiting" | "aside";
-  label: string;
-  rows: readonly Card[];
-  children: (card: Card) => ReactNode;
-}) {
-  const [open, setOpen] = useState(false);
-  return (
-    <div
-      {...{ [`data-card-list-${mark}`]: "" }}
-      style={{ ...ROWS_OF_COLUMNS, borderTop: "1px solid var(--line-1)" }}
-    >
-      <button
-        type="button"
-        aria-expanded={open}
-        onClick={() => setOpen((was) => !was)}
-        style={{
-          all: "unset",
-          ...SPAN_ALL,
-          boxSizing: "border-box",
-          display: "flex",
-          alignItems: "center",
-          gap: "var(--space-2)",
-          width: "100%",
-          height: 36,
-          padding: "0 var(--space-4)",
-          cursor: "pointer",
-          fontSize: "var(--text-xs)",
-          color: "var(--fg-3)",
-        }}
-      >
-        <svg
-          width="10"
-          height="10"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2.5"
-          aria-hidden="true"
-          style={{
-            transform: open ? "rotate(90deg)" : "none",
-            transition: "transform var(--dur-fast) var(--ease-out)",
-          }}
-        >
-          <path d="m9 6 6 6-6 6" />
-        </svg>
-        {label}
-      </button>
-      {open && (
-        <div
-          {...{ [`data-card-list-${mark}-rows`]: "" }}
-          style={{
-            ...ROWS_OF_COLUMNS,
-            maxHeight: FOOT_ROWS_SHOWN * ROW_HEIGHT,
-            overflowY: "auto",
-          }}
-        >
-          {rows.map(children)}
-        </div>
-      )}
     </div>
   );
 }
@@ -568,140 +473,11 @@ const ellipsis: React.CSSProperties = {
   whiteSpace: "nowrap",
 };
 
-const SHOW_WORDS: Record<ListShow, () => string> = {
-  both: () => m.uiCardListShowBoth(),
-  decisions: () => m.uiCardListShowDecisions(),
-  notes: () => m.uiCardListShowNotes(),
-};
-
-const ORDER_WORDS: Record<ListOrder, () => string> = {
-  now: () => m.uiCardListOrderNow(),
-  newest: () => m.uiCardListOrderNewest(),
-  oldest: () => m.uiCardListOrderOldest(),
-};
-
-/** The list's title: "Waiting on you", naming the filter while one holds. */
-export function listTitle(show: ListShow): string {
-  if (show === "decisions") return m.uiCardListTitleDecisions();
-  if (show === "notes") return m.uiCardListTitleNotes();
-  return m.uiCardListTitle();
-}
-
-/** The menu's two groups, each opening its choices (design skill RowMenu, "A submenu"). */
-export function filterItems(filter: ListFilter): CascadeItem[] {
-  const held = filter.counts.both - filter.counts[filter.show];
-  const value = (words: string, mono = false) => (
-    <span
-      style={{
-        color: "var(--fg-3)",
-        fontSize: "var(--text-xs)",
-        ...(mono ? { fontFamily: "var(--font-mono)" } : {}),
-      }}
-    >
-      {words}
-    </span>
-  );
-  return [
-    {
-      id: "show",
-      label: m.uiCardListShowGroup(),
-      trailing: value(SHOW_WORDS[filter.show]()),
-      ...(held > 0 ? { detail: m.uiCardListHeldBack({ count: held }) } : {}),
-      submenu: {
-        label: m.uiCardListShowGroup(),
-        items: LIST_SHOWS.map((show) => {
-          const left = filter.counts[show];
-          // The list cannot draw fewer than two, so such a filter would let go at once.
-          const tooFew = show !== filter.show && show !== "both" && left < LIST_LEAST;
-          return {
-            id: show,
-            label: SHOW_WORDS[show](),
-            chosen: show === filter.show,
-            trailing: value(formatNumber(left), true),
-            ...(tooFew ? { disabled: true, detail: m.uiCardListShowTooFew() } : {}),
-            onSelect: () => filter.onShow(show),
-          };
-        }),
-      },
-    },
-    {
-      id: "order",
-      label: m.uiCardListOrderGroup(),
-      trailing: value(ORDER_WORDS[filter.order]()),
-      submenu: {
-        label: m.uiCardListOrderGroup(),
-        items: LIST_ORDERS.map((order) => ({
-          id: order,
-          label: ORDER_WORDS[order](),
-          chosen: order === filter.order,
-          onSelect: () => filter.onOrder(order),
-        })),
-      },
-    },
-  ];
-}
-
-const filterIcon = (
-  <svg
-    width="16"
-    height="16"
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="1.5"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-    aria-hidden="true"
-  >
-    <path d="M3 6h18M7 12h10M10 18h4" />
-  </svg>
-);
-
-/**
- * The head's Filter and sort: an icon button, lit while either choice
- * differs from the window's start, opening Show and Order. Esc or a pick
- * gives focus back to the button.
- */
-function FilterButton({ filter }: { filter: ListFilter }) {
-  const [open, setOpen] = useState(false);
-  const trigger = useRef<HTMLButtonElement>(null);
-  const lit = filter.show !== "both" || filter.order !== "now";
-  const close = useCallback(() => {
-    setOpen(false);
-    trigger.current?.focus();
-  }, []);
-  return (
-    <>
-      <IconButton
-        ref={trigger}
-        data-card-list-filter=""
-        data-card-list-filter-lit={lit ? "" : undefined}
-        label={m.uiCardListFilter()}
-        tone={lit ? "accent" : "neutral"}
-        aria-haspopup="menu"
-        aria-expanded={open}
-        onClick={() => (open ? close() : setOpen(true))}
-      >
-        {filterIcon}
-      </IconButton>
-      <MenuCascade
-        open={open}
-        label={m.uiCardListFilter()}
-        items={filterItems(filter)}
-        trigger={trigger}
-        onClose={close}
-      />
-    </>
-  );
-}
-
 export function CardListHead({
   minimizeAllKeys,
-  filter,
   onPutAllAside,
 }: {
   minimizeAllKeys?: CommandKeys;
-  filter?: ListFilter | undefined;
   onPutAllAside: () => void;
 }) {
   return (
@@ -729,35 +505,32 @@ export function CardListHead({
           letterSpacing: "var(--tracking-display)",
         }}
       >
-        {listTitle(filter?.show ?? "both")}
+        {m.uiCardListTitle()}
       </span>
-      <span style={{ display: "inline-flex", alignItems: "center", gap: "var(--space-1)" }}>
-        {filter && <FilterButton filter={filter} />}
-        <IconButton
-          data-card-list-put-all-aside=""
-          label={m.uiCardPutEveryCardAside()}
-          restWords={m.uiCardPutEveryCardAsideRest()}
-          tone="neutral"
-          keys={minimizeAllKeys?.keys}
-          aria-keyshortcuts={minimizeAllKeys?.["aria-keyshortcuts"]}
-          data-key-command={minimizeAllKeys?.["data-key-command"]}
-          onClick={onPutAllAside}
+      <IconButton
+        data-card-list-put-all-aside=""
+        label={m.uiCardPutEveryCardAside()}
+        restWords={m.uiCardPutEveryCardAsideRest()}
+        tone="neutral"
+        keys={minimizeAllKeys?.keys}
+        aria-keyshortcuts={minimizeAllKeys?.["aria-keyshortcuts"]}
+        data-key-command={minimizeAllKeys?.["data-key-command"]}
+        onClick={onPutAllAside}
+      >
+        <svg
+          width="16"
+          height="16"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.5"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          aria-hidden="true"
         >
-          <svg
-            width="16"
-            height="16"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.5"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            aria-hidden="true"
-          >
-            {minusIcon}
-          </svg>
-        </IconButton>
-      </span>
+          {minusIcon}
+        </svg>
+      </IconButton>
     </div>
   );
 }
@@ -932,33 +705,22 @@ function ListRow({
   );
 }
 
-/** A card folded at the list's foot; `said` is what it waits for, in place of its task's title. */
-function FootRow({
+function AsideRow({
   card,
-  mark,
-  said,
-  lit = false,
   working,
   onPress,
 }: {
   card: Card;
-  mark: "waiting" | "aside";
-  said?: string;
-  /** The stack's shown entry: a waiting card open here, whose row stays in the fold. */
-  lit?: boolean;
   working: boolean;
   onPress: () => void;
 }) {
   const row = useCardRow(card);
   const workingId = useId();
-  const second = said ?? row.task;
   return (
     <button
       type="button"
-      {...{ [`data-list-${mark}-row`]: card.id }}
+      data-list-aside-row={card.id}
       data-list-row-working={working ? "" : undefined}
-      data-list-row-lit={lit ? "" : undefined}
-      aria-current={lit ? "true" : undefined}
       aria-describedby={working ? workingId : undefined}
       onClick={onPress}
       style={{
@@ -966,8 +728,6 @@ function FootRow({
         boxSizing: "border-box",
         width: "100%",
         ...rowGrid,
-        // `all: unset` above outranks any stylesheet rule, so the lit fill is set here.
-        background: lit ? "var(--accent-dim)" : undefined,
         opacity: 0.72,
       }}
     >
@@ -991,7 +751,7 @@ function FootRow({
       </span>
       <span style={{ ...ellipsis, fontSize: "var(--text-sm)", color: "var(--fg-2)" }}>
         {row.title}
-        {second && <span style={{ color: "var(--fg-3)" }}>{`  ${second}`}</span>}
+        {row.task && <span style={{ color: "var(--fg-3)" }}>{`  ${row.task}`}</span>}
       </span>
       <span
         style={{

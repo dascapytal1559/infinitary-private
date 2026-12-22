@@ -1041,13 +1041,6 @@ export class InboxStore {
     });
   }
 
-  /** The wake that gives a card's author its turn once the card's wait ended, in flight or not. */
-  waitOverRow(recipient: string, cardId: string): InboxRow | undefined {
-    return [...this.inFlight(recipient), ...this.allFor(recipient)].find(
-      (row) => row.facts?.kind === "card-wait-over" && row.facts.card.id === cardId,
-    );
-  }
-
   /**
    * Boot sweep: rows a dead process left in-flight go back to pending and
    * re-deliver (at-least-once). A quit or crash cut the turn serving them,

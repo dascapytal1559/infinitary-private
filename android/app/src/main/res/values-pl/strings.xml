@@ -1688,8 +1688,6 @@
     <string name="cardThreadWaitModelCredits">Zapisano, jeszcze nie wysłano: model tego zadania wymaga dodatkowego użycia w twoim planie %1$s, a jest ono wyczerpane. %2$s dostanie wiadomość automatycznie, gdy dodatkowe użycie znów będzie dostępne albo plan się zresetuje.</string>
     <string name="cardThreadWaitReworkAuthor">Odpowiedź wysłana. %1$s nadal aktualizuje tę kartę do nowej wersji – karta wróci do ciebie, gdy to się skończy.</string>
     <string name="cardThreadWaitReworkChecks">Odpowiedź wysłana. Kontrole nowej wersji trwają – karta wróci do ciebie, gdy się zakończą.</string>
-    <string name="cardThreadWaitWork">%1$s. Nadal możesz wybrać już teraz.</string>
-    <string name="cardThreadWaitWorkOver">Praca, na którą czekała ta karta, się zakończyła. Karta wróci do ciebie, gdy jej autor ją przejrzy.</string>
     <string name="cardThreadWhoCaptain">ty</string>
     <string name="cardThreadWhoCrewmate">załoga</string>
     <string name="cardThreadWhoFirstmate">oficer</string>
@@ -1701,9 +1699,6 @@
     <string name="cardTradeoffTable">Kompromis w formie tabeli</string>
     <string name="cardUseSavedReset">Użyj zapisanego resetu</string>
     <string name="cardUseSavedResets">Używaj zapisanych resetów samodzielnie</string>
-    <string name="cardWaitsForAnswer">Czeka na twoją odpowiedź w %1$s</string>
-    <string name="cardWaitsForWork">Czeka na %1$s</string>
-    <string name="cardWaitsForWorkAndAnswer">Czeka na %2$s i na twoją odpowiedź w %1$s</string>
     <string name="cardWhyOnlyYou">Dlaczego tylko ty: %1$s</string>
     <string name="cardWordingAfter">Proponowane brzmienie</string>
     <string name="cardWordingBefore">Obecne brzmienie</string>
@@ -9913,7 +9908,6 @@
     <string name="taskQueueWaitTag">Czeka na tag obejmujący: %1$s</string>
     <string name="taskQueueWaitTagApart">Nie uruchomi się samo: żaden pojedynczy tag nie obejmuje pracy scalonej w więcej niż jednym projekcie (%1$s; reszta w %2$s)</string>
     <string name="taskQueueWaitTagApartIn">%2$s w %1$s</string>
-    <string name="taskRecordCardWaitGuidance">Jego karta wróci do ciebie, gdy to się zakończy. Nadal możesz ją otworzyć i wybrać już teraz.</string>
     <string name="taskRecordCrashHeldGuidance">Możliwe, że to jego tura spowodowała awarię aplikacji, więc aplikacja przestała ją wykonywać i zachowuje jej wiadomość. Twój pierwszy oficer wybiera, czy nią pokierować, uruchomić ją ponownie w nowej rozmowie, czy przenieść na inny model.</string>
     <string name="taskRecordCrashHeldNote">Zablokowane, a nie kontynuowane, ponieważ aplikacja dwukrotnie nieoczekiwanie przestała działać podczas jego tury.</string>
     <string name="taskRecordCrewRefusedNote">Twój pierwszy oficer odczytał raport tego zadania jako odmowę obsługi konta przez dostawcę %1$s. To konto nie przyjmuje nowej pracy załogi, a praca załogi, która już na nim jest, czeka, dopóki go nie wznowisz.</string>
@@ -10061,46 +10055,10 @@
         <item quantity="many">%1$s kart</item>
         <item quantity="other">%1$s karty</item>
     </plurals>
-    <plurals name="uiCardListCountDecisions">
-        <item quantity="one">%1$s decyzja</item>
-        <item quantity="few">%1$s decyzje</item>
-        <item quantity="many">%1$s decyzji</item>
-        <item quantity="other">%1$s decyzji</item>
-    </plurals>
-    <plurals name="uiCardListCountNotes">
-        <item quantity="one">%1$s notatka</item>
-        <item quantity="few">%1$s notatki</item>
-        <item quantity="many">%1$s notatek</item>
-        <item quantity="other">%1$s notatki</item>
-    </plurals>
-    <string name="uiCardListFilter">Filtruj i sortuj</string>
-    <plurals name="uiCardListHeldBack">
-        <item quantity="one">%1$s karta wstrzymana</item>
-        <item quantity="few">%1$s karty wstrzymane</item>
-        <item quantity="many">%1$s kart wstrzymanych</item>
-        <item quantity="other">%1$s karty wstrzymanej</item>
-    </plurals>
     <string name="uiCardListLabel">Karty, które czekają na ciebie</string>
-    <string name="uiCardListOrderGroup">Kolejność</string>
-    <string name="uiCardListOrderNewest">Najnowsze najpierw</string>
-    <string name="uiCardListOrderNow">Jak teraz</string>
-    <string name="uiCardListOrderOldest">Najstarsze najpierw</string>
     <string name="uiCardListShow">Lista</string>
-    <string name="uiCardListShowBoth">Oba rodzaje</string>
-    <string name="uiCardListShowDecisions">Decyzje</string>
-    <string name="uiCardListShowGroup">Pokaż</string>
-    <string name="uiCardListShowNotes">Notatki</string>
-    <string name="uiCardListShowTooFew">Mniej niż dwie do listy</string>
     <string name="uiCardListStack">Stos</string>
     <string name="uiCardListTitle">Czeka na ciebie</string>
-    <string name="uiCardListTitleDecisions">Czeka na ciebie · Decyzje</string>
-    <string name="uiCardListTitleNotes">Czeka na ciebie · Notatki</string>
-    <plurals name="uiCardListWaiting">
-        <item quantity="one">%1$s czeka na inną pracę</item>
-        <item quantity="few">%1$s czekają na inną pracę</item>
-        <item quantity="many">%1$s czeka na inną pracę</item>
-        <item quantity="other">%1$s czeka na inną pracę</item>
-    </plurals>
     <string name="uiCardListWorking">Członek załogi pracuje</string>
     <string name="uiCardMaximize">Powiększ kartę</string>
     <string name="uiCardNextQuestion">Następne pytanie</string>

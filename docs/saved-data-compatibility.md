@@ -568,6 +568,12 @@ A phone keeps its own choice on the device (`PhoneProjectLabels`) and sends noth
 The card list view (`docs/renderer.md`, "The list view") is the `card-view` settings row, written only while it is `list`, so a profile with nothing chosen needs no migration and an older build ignores the row and shows the stack.
 The appearance it hands a view carries `cardView` only for a view whose hello lists the `card-view` change (`unreadLook`), since an older view's strict look refuses a field it does not know.
 
+## A card's old wait for work
+
+An earlier build of this fork let a replied card wait for other work, and saved that wait as a close-out with what it waited for in `cards.waits_for_json`, migration slot 183.
+The wait is gone, and nothing reads or writes the column; the slot stays, since a profile that ran it refuses to open in a build whose list lacks it.
+A card saved that way reads as waiting for its author's close-out, so the next start returns it to Waiting on you as an ordinary card, as it returns every such card.
+
 ## Side-by-side views
 
 Showing the views side by side on wide windows (`docs/renderer.md`, "Side-by-side views") is the `side-by-side-views` settings row, written only while it is off, so a profile with nothing chosen needs no migration and an older build ignores the row and shows one view.

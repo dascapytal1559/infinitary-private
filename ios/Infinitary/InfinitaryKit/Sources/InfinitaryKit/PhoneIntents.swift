@@ -170,8 +170,7 @@ public struct PhoneIntentLedger: Sendable {
             return same(card.offerID, offer) ? .lacks : .void
         case let (.choose(id, lifecycle, offer), .cards(cards)):
             guard let card = cards.first(where: { $0.id == id }), same(card.lifecycleID, lifecycle) else { return .holds }
-            // A card that waits for work still takes a choice, as the Mac's `takesChoice` says.
-            if !card.onStage && !card.waitsForWork { return .holds }
+            if card.awaiting != nil && card.sentBackAt == nil { return .holds }
             return same(card.offerID, offer) ? .lacks : .void
         case let (.putAside(id, lifecycle, offer), .cards(cards)):
             guard let card = cards.first(where: { $0.id == id }), same(card.lifecycleID, lifecycle) else { return .holds }

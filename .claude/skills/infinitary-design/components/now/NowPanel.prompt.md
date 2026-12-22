@@ -27,7 +27,6 @@ Those words name no computer; their track is `auto`, as wide as they are, so a l
 Count from the full board, not the visible-task filter.
 Queued rows take one line, as every row does, unless the look's `queuedRows` is `two`, which only the first mate sets, when asked.
 Then only an unstarted row in the Queued section adds one quiet mono line below its title: what it waits for and since when, supplied by the home and shared with the first mate.
-A row whose card waits for work adds that line on one line too, under Queued or Working: "Waiting for" and what its card waits for (`cardWaitLineOf`; `docs/card-threads.md`, "A card that waits for work"), as a failed start's row says why in Backlog.
 On one line the summary on rest still names the blockers, and the row's accessible label keeps "Blocked by" and their keys.
 Backlog keeps its compact row without that extra line, since it normally waits for an explicit go; the task's record and first-mate reads retain the wait fact.
 The Queued line wraps without ellipsis, and carries no control or new status.

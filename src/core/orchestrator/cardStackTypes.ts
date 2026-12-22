@@ -15,7 +15,6 @@ import type { AskEnding } from "./askEnding";
 import type { CardEvidence } from "./cardEvidence";
 import type { CardService } from "./cardService";
 import type { CardStage } from "./cardStage";
-import type { WaitAuthor } from "./cardWaits";
 import type { ReworkVerdict } from "./reworkHold";
 import type { MergeBehind, SettleFactsTarget } from "./settleCardFacts";
 
@@ -103,8 +102,6 @@ export type CardServiceHost = {
    * Absent reads as heard.
    */
   choiceUnheard?(card: Card): boolean;
-  /** How a card that waited for work reaches its author (`CardWaits`). Absent, it returns with no turn of theirs. */
-  waitAuthor?: WaitAuthor;
   broadcastCrewCounts(): void;
   broadcastEvent: (event: FmEvent) => void;
   broadcastCards: (cards: Card[]) => void;
@@ -176,5 +173,4 @@ export type CardStack = {
   ended: Pick<CardService["ended"], "has" | "get">;
   /** Where a card stands for the captain (`CardService.place`). */
   place: CardService["place"];
-  waits: Pick<CardService["waits"], "check">;
 };

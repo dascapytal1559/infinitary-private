@@ -529,7 +529,7 @@ extension PhoneJourney {
     /// Drags the shown card past the 40% / 160 pt decide line toward right (`right: true`) or left (`right: false`).
     /// Uses 150 pt/s and a brief hold before lift so SpringBoard's gesture-decision delay (INF-6231) never trims the drag
     /// short of the decide line on a busy simulator.
-    func throwCard(right: Bool, from title: XCUIElement) {
+    private func throwCard(right: Bool, from title: XCUIElement) {
         let startX: CGFloat = right ? 0.15 : 0.85
         let endX: CGFloat = right ? 0.90 : 0.10
         title.coordinate(withNormalizedOffset: CGVector(dx: startX, dy: 0.5))

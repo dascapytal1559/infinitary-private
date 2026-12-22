@@ -10,8 +10,8 @@ import { cardSchema } from "./cards";
  *
  * - `on_stack`: the stack draws it;
  * - `aside`: the captain put it aside;
- * - `waiting`: held off the stack for a merge, a writer's close-out, its
- *   author's answer to the captain's reply or the work that answer named;
+ * - `waiting`: held off the stack for a merge, a writer's close-out or its
+ *   author's answer to the captain's reply;
  * - `inside`: drawn as a row of an automation card (docs/automation.md,
  *   "A run's card"), so it stands wherever that card stands;
  * - `ended`: closed by its author while the captain had seen it, drawn
@@ -28,8 +28,6 @@ export const cardWaitSchema = z.discriminatedUnion("for", [
   z.object({ for: z.literal("merge") }),
   z.object({ for: z.literal("close-out"), writer: cardWriterSchema }),
   z.object({ for: z.literal("answer") }),
-  /** The tasks or cards its author's answer named (`on`, as their labels), and whether they have ended (`over`). */
-  z.object({ for: z.literal("work"), on: z.array(z.string()), over: z.boolean() }),
 ]);
 export type CardWait = z.infer<typeof cardWaitSchema>;
 
@@ -95,17 +93,6 @@ export function keepsCaptainTurn(place: CardPlace | undefined): boolean {
   return !place || deciding(place).place !== "waiting";
 }
 
-/**
- * Whether an open card still holds its task, so nothing asks what moves it
- * next: the captain has the turn on it, or it waits for the work its author
- * named and returns by itself.
- */
-export function holdsItsTask(place: CardPlace | undefined): boolean {
-  if (keepsCaptainTurn(place)) return true;
-  const decided = place && deciding(place);
-  return decided?.place === "waiting" && decided.wait.for === "work";
-}
-
 /** A wait's words after "held off the captain's stack until"; `key` names a task by its key. */
 function waitWords(wait: CardWait, key: (taskId: string) => string): string {
   // i18n-exempt: served to the first mate, the crew and the command, as their reads are; never drawn in a view
@@ -114,10 +101,6 @@ function waitWords(wait: CardWait, key: (taskId: string) => string): string {
       return "its task's merge has a result, as a story note of a task that merges on its own";
     case "answer":
       return "its author answers the captain's reply";
-    case "work":
-      return wait.over
-        ? `its author's turn on it ends, since ${wait.on.join(", ")}, which it waited for, has ended`
-        : `${wait.on.join(", ")}, which its author's answer to the captain named, ends; its buttons still work`;
     case "close-out":
       switch (wait.writer.kind) {
         case "firstmate":

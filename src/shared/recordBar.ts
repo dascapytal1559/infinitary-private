@@ -118,9 +118,7 @@ export function recordBarOf(task: RecordBarInput): RecordBar | null {
       : mark === "starting"
         ? "starting"
         : !work
-          ? task.cardWait && task.status === "open"
-            ? "show-card"
-            : null
+          ? null
           : startable
             ? task.startNotice
               ? "try-again"
@@ -129,9 +127,7 @@ export function recordBarOf(task: RecordBarInput): RecordBar | null {
               // first mate chooses the way on (docs/inbox.md, "A turn the app stops under twice").
               mark === "interrupted" && !task.workPosture?.crashHeld
               ? "continue"
-              : task.cardWait
-                ? "show-card"
-                : null;
+              : null;
   return {
     end: mark === "starting" ? null : end,
     next,

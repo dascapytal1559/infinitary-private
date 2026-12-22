@@ -31,38 +31,10 @@
     "plural": "count",
     "other": "{count} 张卡片"
   },
-  "uiCardListCountDecisions": {
-    "plural": "count",
-    "other": "{count} 个决定"
-  },
-  "uiCardListCountNotes": {
-    "plural": "count",
-    "other": "{count} 张便笺"
-  },
-  "uiCardListFilter": "筛选和排序",
-  "uiCardListHeldBack": {
-    "plural": "count",
-    "other": "已隐藏 {count} 张"
-  },
   "uiCardListLabel": "等你处理的卡片",
-  "uiCardListOrderGroup": "顺序",
-  "uiCardListOrderNewest": "最新优先",
-  "uiCardListOrderNow": "保持现状",
-  "uiCardListOrderOldest": "最早优先",
   "uiCardListShow": "列表",
-  "uiCardListShowBoth": "全部",
-  "uiCardListShowDecisions": "决定",
-  "uiCardListShowGroup": "显示",
-  "uiCardListShowNotes": "便笺",
-  "uiCardListShowTooFew": "列表至少需要两张",
   "uiCardListStack": "卡片堆",
   "uiCardListTitle": "等你处理",
-  "uiCardListTitleDecisions": "等你处理 · 决定",
-  "uiCardListTitleNotes": "等你处理 · 便笺",
-  "uiCardListWaiting": {
-    "plural": "count",
-    "other": "{count} 张在等待其他工作"
-  },
   "uiCardListWorking": "船员正在工作",
   "uiCardMaximize": "最大化卡片",
   "uiCardNextQuestion": "下一个问题",

@@ -1,6 +1,6 @@
 import type { AttachedFile } from "@shared/attachments";
 import { placeKey, sendNotesLabel } from "@shared/cardNotes";
-import { CARD_REPLY_MAX_CHARS, onStage as cardOnStage, waitsForWork } from "@shared/cards";
+import { CARD_REPLY_MAX_CHARS, onStage as cardOnStage } from "@shared/cards";
 import { limitBand, type PastedText } from "@shared/composer";
 import {
   type CrewLive,
@@ -618,10 +618,7 @@ export function CrewmateView({
   const [opened, setOpened] = useState<ReadonlySet<string>>(() => new Set());
   const stageCards = useShellStore((s) => s.cards);
   const onStage = useMemo(
-    () =>
-      new Set(
-        stageCards.filter((card) => cardOnStage(card) || waitsForWork(card)).map((card) => card.id),
-      ),
+    () => new Set(stageCards.filter(cardOnStage).map((card) => card.id)),
     [stageCards],
   );
   const [stopping, setStopping] = useState(false);

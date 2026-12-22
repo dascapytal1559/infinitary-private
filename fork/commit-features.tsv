@@ -331,35 +331,35 @@ d405c30f3c	an-approving-computer-reads-its-standing-again	fix(secrets): read aga
 7befc65d98	project-labels	test(android): choose By project on the phone in the project names test
 c7d4efd4fb	project-labels	test(android): open Appearance from the This phone side in the project names test
 aa4dc0822d	a-read-a-stop-cut-goes-again	fix(phone): send a read again when a stop cut it
-0f2419cdf2	a-replied-card-waits-for-the-work-it-names	feat(cards): let a replied card wait for the work it named
-b16b3b91a4	a-replied-card-waits-for-the-work-it-names	chore(cards): regenerate the phones' card host with the wait's words
-95bdf1e17a	a-replied-card-waits-for-the-work-it-names	docs(fork): say what the next upstream sync does with a waiting card's hold
-8a4ebada38	a-replied-card-waits-for-the-work-it-names	fix(cards): let go of a waiting card its minus closes
-fd84e0a688	a-replied-card-waits-for-the-work-it-names	fix(phone): say a waiting card's wait on its thread line
-491236fb4f	a-replied-card-waits-for-the-work-it-names	test(cards): cover a card that waits for work on the desktop and the phones
-2e598eec5e	a-replied-card-waits-for-the-work-it-names	test(cards): seed the waiting-card journeys as the card service files them
-69cdcfff10	a-replied-card-waits-for-the-work-it-names	fix(cards): say what a waiting card waits for on its Tasks row's own line
-553f31e7db	a-replied-card-waits-for-the-work-it-names	test(cards): photograph the waiting-card journey once the rows and stage are still
-e5240d07c7	a-replied-card-waits-for-the-work-it-names	chore(phone): record the cards-waiting part's measured time and work
-810ce1836e	a-replied-card-waits-for-the-work-it-names	docs(release-notes): picture a card that waits for the work it named
-43d8a807e4	a-replied-card-waits-for-the-work-it-names	chore(cards): format the waiting card's row and crewmate view lines
-c5df87a15d	a-replied-card-waits-for-the-work-it-names	chore(i18n): mark the card wait's refusals and wake as served to a model
-314e8a828e	a-replied-card-waits-for-the-work-it-names	chore(phone): name the parts that own the phone's card wait file
-7357eeb056	a-replied-card-waits-for-the-work-it-names	chore(phone): regenerate the phones' card and panel hosts with the waiting row's line
-2a6ac3ed12	a-replied-card-waits-for-the-work-it-names	refactor(cards): move the waiting card's code out of files at the size line
-57e4f5bbbd	a-replied-card-waits-for-the-work-it-names	test(phone): photograph the waiting card once its turn and fade-in end
-5bfba0aa0c	a-replied-card-waits-for-the-work-it-names	chore(phone): record the cards-waiting part's screen reads with its waits
-e33c7eece9	a-replied-card-waits-for-the-work-it-names	fix(cards): judge a revised answer's wait by the card it revises into
-985d116c42	a-replied-card-waits-for-the-work-it-names	test(cards): cover a crewmate's waiting card and the revised answer's wait
-0ca79aeffd	a-replied-card-waits-for-the-work-it-names	fix(android): keep a waiting card while Swipe to decide holds its choice
-2d84785e48	a-replied-card-waits-for-the-work-it-names	fix(ios): keep a waiting card while Swipe to decide holds its choice, and read none off Home
-27d58a9ed4	a-replied-card-waits-for-the-work-it-names	test(ios): choose on both waiting cards and start a wait off Home
-a58b170df6	a-replied-card-waits-for-the-work-it-names	refactor(cards): read a card's lanes from one file
-baa52f0079	a-replied-card-waits-for-the-work-it-names	fix(phone): keep every waiting card whose choice the deck still holds
-bb8dde9602	a-replied-card-waits-for-the-work-it-names	test(ios): open another waiting card within a thrown choice's Undo
-d78620fe92	a-replied-card-waits-for-the-work-it-names	docs(ios): name what keeps a waiting card on Home
-d7cc16a3b7	a-replied-card-waits-for-the-work-it-names	fix(cards): start the app when a waited-for task ended while it was closed
-94372ac314	a-replied-card-waits-for-the-work-it-names	test(ios): open Settings as its card in the waiting-card journey
+0f2419cdf2	withdrawn	feat(cards): let a replied card wait for the work it named
+b16b3b91a4	withdrawn	chore(cards): regenerate the phones' card host with the wait's words
+95bdf1e17a	withdrawn	docs(fork): say what the next upstream sync does with a waiting card's hold
+8a4ebada38	withdrawn	fix(cards): let go of a waiting card its minus closes
+fd84e0a688	withdrawn	fix(phone): say a waiting card's wait on its thread line
+491236fb4f	withdrawn	test(cards): cover a card that waits for work on the desktop and the phones
+2e598eec5e	withdrawn	test(cards): seed the waiting-card journeys as the card service files them
+69cdcfff10	withdrawn	fix(cards): say what a waiting card waits for on its Tasks row's own line
+553f31e7db	withdrawn	test(cards): photograph the waiting-card journey once the rows and stage are still
+e5240d07c7	withdrawn	chore(phone): record the cards-waiting part's measured time and work
+810ce1836e	withdrawn	docs(release-notes): picture a card that waits for the work it named
+43d8a807e4	withdrawn	chore(cards): format the waiting card's row and crewmate view lines
+c5df87a15d	withdrawn	chore(i18n): mark the card wait's refusals and wake as served to a model
+314e8a828e	withdrawn	chore(phone): name the parts that own the phone's card wait file
+7357eeb056	withdrawn	chore(phone): regenerate the phones' card and panel hosts with the waiting row's line
+2a6ac3ed12	withdrawn	refactor(cards): move the waiting card's code out of files at the size line
+57e4f5bbbd	withdrawn	test(phone): photograph the waiting card once its turn and fade-in end
+5bfba0aa0c	withdrawn	chore(phone): record the cards-waiting part's screen reads with its waits
+e33c7eece9	withdrawn	fix(cards): judge a revised answer's wait by the card it revises into
+985d116c42	withdrawn	test(cards): cover a crewmate's waiting card and the revised answer's wait
+0ca79aeffd	withdrawn	fix(android): keep a waiting card while Swipe to decide holds its choice
+2d84785e48	withdrawn	fix(ios): keep a waiting card while Swipe to decide holds its choice, and read none off Home
+27d58a9ed4	withdrawn	test(ios): choose on both waiting cards and start a wait off Home
+a58b170df6	withdrawn	refactor(cards): read a card's lanes from one file
+baa52f0079	withdrawn	fix(phone): keep every waiting card whose choice the deck still holds
+bb8dde9602	withdrawn	test(ios): open another waiting card within a thrown choice's Undo
+d78620fe92	withdrawn	docs(ios): name what keeps a waiting card on Home
+d7cc16a3b7	withdrawn	fix(cards): start the app when a waited-for task ended while it was closed
+94372ac314	withdrawn	test(ios): open Settings as its card in the waiting-card journey
 c4e3226fb0	a-priority-card	fix(phone): show the Priority chip on priority cards on iPhone and Android
 f799e0ac9a	organization-groups,organization-rules	test: match the organization trail branch and override refusal
 5c3d30aabb	done-rows-read-through-a-task-change-or-a-cut	fix(phone): keep Done's rows coming through a task change or a reconnect
@@ -379,3 +379,8 @@ f3c1e02e15	settings-as-one-card-on-the-phones-home	fix(ios): go back in the Sett
 a076dd13b3	settings-as-one-card-on-the-phones-home	docs(release-notes): say what Esc and Command-[ do in the phone's Settings card
 70554a3aae	settings-as-one-card-on-the-phones-home	test(ios): read the keys a panel card's page hears after its typing checks
 4084527429	a-card-revised-while-the-apps-local-merge-waits	fix(cards): end a merge card revised while its local merge waits as merged
+73fff4a502	withdrawn	refactor(phone): split the waiting-card reads out of PhoneCards and PhoneSession
+cb2b8ae953	withdrawn	chore(phone): give the split Home row file its part owners
+15212a8b19	withdrawn	feat(cards): filter and sort the Waiting on you list
+ee3dab6d3b	withdrawn	feat(cards): Show every card puts the list's filter back to Both
+0261ccca83	withdrawn	fix(cards): keep an opened waiting card in the list's waiting fold

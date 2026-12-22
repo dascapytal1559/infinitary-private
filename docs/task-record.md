@@ -489,7 +489,6 @@ Only the task record and the phone's record say it, as `Background work · runni
 
 Approved specification: FI3-275, direction A, reachable cards, split waiting children.
 Cancellation and terminal session failure retire task cards at closure through `TaskClosing.closeRecord` (FI3-270); the waiting projection also independently excludes closed tasks.
-`cardWait` is its counterpart for a card that waits for work: that card, what it waits for and since when, present only while no ready decision of the task is up (`docs/card-threads.md`, "A card that waits for work").
 `waitingCardId` is the operational ready-decision fact: the first unresolved shown ready decision associated with a live task, with no `awaiting` and nonempty actions, in `CardService.taskSnapshot()` order.
 Direct associations and captain-gate references use that same test.
 A ready card behind the foreground card still counts; navigation can focus it.

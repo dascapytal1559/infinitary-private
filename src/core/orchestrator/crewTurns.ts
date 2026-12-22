@@ -642,7 +642,6 @@ export class CrewTurns {
       return this.core.reportIntake
         .recordValidationReport(task, text, summary, declared, responseText)
         .then((receipt) => {
-          this.core.cards.waits.reported(task.id, !declared.needsFirstmate);
           this.core.cards.closeOut({ kind: "crewmate", taskId: task.id }, "report");
           this.sorting.noteWorkRuns(task, task.explicitDeclared, false);
           this.relayNow(task);
@@ -658,7 +657,6 @@ export class CrewTurns {
     // The report is the crewmate's close-out for its new cards: they reach
     // the stage now. A card the captain already had waits for the turn's
     // end, so it comes back once, with the crewmate's last word (INF-926).
-    this.core.cards.waits.reported(task.id, !declared?.needsFirstmate);
     this.core.cards.closeOut({ kind: "crewmate", taskId: task.id }, "report");
     // Before the relay, whose wake the first mate may read beside the crew status.
     this.sorting.noteWorkRuns(task, task.explicitDeclared, false);
@@ -1181,7 +1179,6 @@ export class CrewTurns {
     // Going idle is the crewmate's close-out: a card the captain already had
     // comes back or redraws with its last write, and a new card no report
     // released reaches the stage.
-    if (report && closingText) this.core.cards.waits.reported(task.id, false);
     this.core.cards.closeOut({ kind: "crewmate", taskId: task.id }, "idle");
     if (report) {
       const summary = candidateSummary || reportSummary(report);

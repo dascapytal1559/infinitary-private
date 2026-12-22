@@ -1,4 +1,4 @@
-import { type Card, isPriorityCard, onStage, waitsForWork } from "@shared/cards";
+import { type Card, onStage } from "@shared/cards";
 import type { PanelCardHeight, PanelCardWidth, StoreValue } from "@shared/personal/contracts";
 import type { CardView } from "@shared/preferences";
 import { arrivedInBrowser } from "../cards/browserRequest";
@@ -126,14 +126,6 @@ export type StackEntry = Card & {
   /** Settings, the one card the window holds of it (docs/renderer.md, "Settings on the stage"). */
   settings?: true;
 };
-
-/**
- * A card as this window holds it. `openedHere`: it waits for work, off the
- * stack everywhere else, and the captain has it open here
- * (docs/card-threads.md, "A card that waits for work"). Window memory only,
- * stamped by `withOpenedHere`.
- */
-export type StageCard = Card & { openedHere?: true };
 
 export const CONVERSATION_ENTRY_ID = "conversation";
 export const SETTINGS_ENTRY_ID = "settings";
@@ -308,7 +300,7 @@ export function isPanelCard(
   );
 }
 export function visibleStack(
-  cards: StageCard[],
+  cards: Card[],
   aside: readonly string[] = [],
   records: OpenRecord[] = [],
 ): StackEntry[] {
@@ -321,48 +313,10 @@ export function visibleStack(
 /**
  * Cards worth showing: on the stage (not awaiting their author's first
  * close-out - the core says which, docs/card-threads.md), not minimized, and
- * not held back by this window's project filter (`heldBackCardIds`). A card
- * that waits for work shows only while it is open here (`StageCard`).
+ * not held back by this window's project filter (`heldBackCardIds`).
  */
-export function visibleCards(cards: StageCard[], aside: readonly string[] = []): StageCard[] {
-  return cards.filter(
-    (card) => (onStage(card) || card.openedHere) && !card.minimized && !aside.includes(card.id),
-  );
-}
-
-/** `cards` with `openedId` stamped open here while it waits for work, and no other. */
-export function withOpenedHere(cards: StageCard[], openedId: string | null): StageCard[] {
-  return cards.map((card) => {
-    const opened = card.id === openedId && waitsForWork(card);
-    if (opened === (card.openedHere ?? false)) return card;
-    const { openedHere: _was, ...rest } = card;
-    return opened ? { ...rest, openedHere: true as const } : rest;
-  });
-}
-
-/**
- * The waiting card that stays open here once `cards` arrive: the one already
- * open, or the shown card whose author's answer just made it wait, so it is
- * never pulled away from under its reader.
- */
-export function openedAfter(
-  prev: Pick<StackState, "cards" | "cardIndex" | "heldBackCardIds" | "records"> &
-    Partial<StackState>,
-  openedId: string | null,
-  cards: readonly Card[],
-): string | null {
-  const waits = (id: string) => cards.some((card) => card.id === id && waitsForWork(card));
-  if (openedId !== null) return waits(openedId) ? openedId : null;
-  const shown = prev.cardsSeeded && !listRests(prev) ? shownEntry(prev) : undefined;
-  // One that waited already is the card just let go, which must not open again.
-  return shown && !isHeldEntry(shown) && !waitsForWork(shown) && waits(shown.id) ? shown.id : null;
-}
-
-/** Whether the captain moved on from the card that waits for work they had open: another card, the resting list or the conversation shows. */
-export function leftOpened(s: StackState, openedId: string): boolean {
-  if (listRests(s) || conversationShown(s)) return true;
-  const shown = stackEntry(s);
-  return shown?.id !== openedId && !(shown && isHeldEntry(shown));
+export function visibleCards(cards: Card[], aside: readonly string[] = []): Card[] {
+  return cards.filter((card) => onStage(card) && !card.minimized && !aside.includes(card.id));
 }
 
 export function stackOf(
@@ -536,49 +490,13 @@ export function newPassDrawn(pass: NewPass, entry: StackEntry): NewPass {
   return pass.drawn.includes(key) ? pass : { ...pass, drawn: [...pass.drawn, key] };
 }
 
-/**
- * Which cards the list's Filter and sort shows (docs/renderer.md, "The list
- * view"): every card, decisions (cards with buttons, the app's own asks
- * included) or notes (cards with none). Window memory, never saved.
- */
-export type ListShow = "both" | "decisions" | "notes";
-export const LIST_SHOWS: readonly ListShow[] = ["both", "decisions", "notes"];
-
-/** The order the list and the pager draw cards in: the home's own (`compareStack`), newest or oldest first. */
-export type ListOrder = "now" | "newest" | "oldest";
-export const LIST_ORDERS: readonly ListOrder[] = ["now", "newest", "oldest"];
-
-/** Whether `show` lets `card` onto the stack; a held view is no card and always shows. */
-export function showsUnder(show: ListShow): (card: Pick<Card, "actions">) => boolean {
-  if (show === "decisions") return (card) => card.actions.length > 0;
-  if (show === "notes") return (card) => card.actions.length === 0;
-  return () => true;
-}
-
-/**
- * `cards` in `order`: as the home sent them for `now`; otherwise the cards
- * the first mate marked priority first, in the home's order, then the rest
- * by when they arrived. Stable, so one order applied twice moves nothing.
- */
-export function orderCards<C extends Pick<Card, "priority" | "createdAt">>(
-  cards: C[],
-  order: ListOrder,
-): C[] {
-  if (order === "now") return cards;
-  const sign = order === "newest" ? -1 : 1;
-  const ranked = (card: C) => (isPriorityCard(card) ? 0 : 1);
-  return [...cards].sort(
-    (a, b) => ranked(a) - ranked(b) || (ranked(a) === 0 ? 0 : sign * (a.createdAt - b.createdAt)),
-  );
-}
-
 /** The part of the shell state the stack's reconciliation reads and writes. */
 export type StackState = {
-  cards: StageCard[];
+  cards: Card[];
   records: OpenRecord[];
   cardIndex: number;
   unreadCardIds: string[];
-  /** Cards the project focus or the list's filter holds back off the stack (docs/project-focus.md). */
+  /** Cards the project focus holds back off the stack (docs/project-focus.md). */
   heldBackCardIds: string[];
   cardsSeeded: boolean;
   /**
@@ -746,28 +664,23 @@ export function listOpenAfter(
   return false;
 }
 
-/** The lines of the list view: the stack's entries in its order, then the cards waiting for work and those put aside. */
-export type ListLines = { entries: StackEntry[]; waiting: Card[]; aside: Card[] };
+/** The lines of the list view: the stack's entries in its order, then the cards put aside. */
+export type ListLines = { entries: StackEntry[]; aside: Card[] };
 
 /**
  * What the list view draws (docs/renderer.md, "The list view"): every entry
  * of the stack, in the stack's own order and nothing else, so the list and
- * the pager agree; then, folded at its foot, the cards that wait for work
- * and the cards put aside that the project focus lets through, in `order`
- * (`orderCards`), newest first while it is As now.
+ * the pager agree; then, folded at its foot, the cards put aside that the
+ * project focus lets through, newest first.
  */
 export function listLines(
   s: Pick<StackState, "cards" | "heldBackCardIds" | "records">,
   putAside: readonly Card[],
-  waiting: readonly Card[] = [],
-  order: ListOrder = "now",
 ): ListLines {
-  // The folds have no home order of their own: As now keeps them newest first.
-  const folded = (cards: readonly Card[]) =>
-    order === "now"
-      ? [...cards].sort((a, b) => b.createdAt - a.createdAt)
-      : orderCards([...cards], order);
-  return { entries: stackOf(s), waiting: folded(waiting), aside: folded(putAside) };
+  return {
+    entries: stackOf(s),
+    aside: [...putAside].sort((a, b) => b.createdAt - a.createdAt),
+  };
 }
 
 /** Keep local selection and project holds while applying the owner's current-update seen marks.
@@ -776,7 +689,7 @@ export function listLines(
  */
 export function reconcileStack(
   prev: StackState,
-  cards: StageCard[],
+  cards: Card[],
   holdsBack: (card: Card) => boolean = HOLDS_NOTHING,
   typing = false,
 ): {

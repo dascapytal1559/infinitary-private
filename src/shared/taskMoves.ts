@@ -1,5 +1,4 @@
 import { type Card, mergeEffectOf, TASK_LIFECYCLE_OPS, type TaskLifecycleOp } from "./cards";
-import { cardWaitWords } from "./cardWait";
 import * as m from "./i18n/messages.generated.ts";
 import { type RecordBarInput, recordBarOf } from "./recordBar";
 import { isUnstartedWork, type TaskView } from "./tasks";
@@ -48,12 +47,6 @@ export function taskMovesOf(task: TaskMovesInput): TaskMoves | undefined {
       "show-card":
         task.requiredAction.state === "blocked" ? no("Its prerequisites have not finished.") : OK,
     };
-  }
-  if (task.kind === "decision" && task.status === "open" && task.cardWait && !task.waitingCardId) {
-    const waits = no(`${cardWaitWords(task.cardWait.on)}.`);
-    return Object.fromEntries(
-      TASK_LIFECYCLE_OPS.map((op) => [op, op === "show-card" ? OK : waits]),
-    ) as TaskMoves;
   }
   if (task.kind === "decision" && task.status === "open" && task.waitingCardId) {
     const unavailable = no("This question waits for your choice.");
@@ -152,7 +145,7 @@ export function taskMovesOf(task: TaskMovesInput): TaskMoves | undefined {
     "drop-task": drop,
     "queue-task": queue,
     "unqueue-task": unqueue,
-    "show-card": task.waitingCardId || task.cardWait ? OK : no("It has no card to show."),
+    "show-card": task.waitingCardId ? OK : no("It has no card to show."),
   };
 }
 

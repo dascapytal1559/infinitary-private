@@ -41,7 +41,6 @@ import { conversationFocus, projectFocus } from "./projectFocus";
 import { mirrorCardAnswers } from "./savedCardAnswers";
 import { isSettingsRecord, settingsShown, shownEntry, withoutKey } from "./stack";
 import {
-  followWaitingCard,
   openNotifiedCard,
   type StackSlice,
   settingsOffStack,
@@ -640,7 +639,6 @@ const shellStore: StateCreator<ShellState> = (set, get) => ({
     window.infinitary.cards.onThread((thread) => get().applyThread(thread.cardId, thread.messages));
     // Each open card's unsent draft follows every window (./cardDrafts.ts).
     startCardDrafts(get, set, useShellStore.subscribe);
-    followWaitingCard(get, useShellStore.subscribe);
     // The message box's words stay with the first mate they were typed for (./firstMateWords.ts).
     keepWordsByFirstMate(get, set, useShellStore.subscribe);
     // The card overlay's message box borrows the main message and gives it back (./lendDraft.ts).

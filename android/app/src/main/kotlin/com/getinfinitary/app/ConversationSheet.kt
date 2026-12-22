@@ -61,8 +61,6 @@ import com.getinfinitary.kit.PhoneMessages
 import com.getinfinitary.kit.PhoneReach
 import com.getinfinitary.kit.PhoneRequest
 import com.getinfinitary.kit.PhoneSession
-import com.getinfinitary.kit.onStage
-import com.getinfinitary.kit.waitsForWork
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import kotlinx.serialization.json.JsonElement
@@ -135,8 +133,8 @@ fun ConversationKept.openOnHome(id: String, session: PhoneSession, focus: Projec
  */
 fun openCardOnHome(id: String, session: PhoneSession, focus: ProjectFocus, scope: CoroutineScope, before: () -> Unit = {}) {
     fun show() { before(); session.show(id) }
-    // The stage's own rule, and a card that waits for work, which opens where it is.
-    val live = session.cards.value.firstOrNull { it.id == id && !it.isPast && (it.onStage || it.waitsForWork) }
+    // The stage's own rule (`onStage`): a card awaiting its author is off the stage unless it was sent back.
+    val live = session.cards.value.firstOrNull { it.id == id && !it.isPast && (it.awaiting == null || it.sentBackAt != null) }
     if (live != null) {
         if (live.minimized) scope.launch { attempt { session.bringBack(id) } }
         focus.letThrough(id)
