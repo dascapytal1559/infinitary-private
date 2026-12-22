@@ -475,6 +475,15 @@ export function RecordCard({
                   },
                 }
               : {})}
+            {...(shown.effortSwitch
+              ? {
+                  effortSwitch: {
+                    view: shown.effortSwitch,
+                    keep: () => window.infinitary.task.switchEffort(taskId, null),
+                    changeNow: () => window.infinitary.task.switchEffort(taskId, "now"),
+                  },
+                }
+              : {})}
           />
         )
       }

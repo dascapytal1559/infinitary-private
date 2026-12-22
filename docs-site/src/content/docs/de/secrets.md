@@ -3,15 +3,15 @@ source:
   start:
     "db66a3082a8aaf6b"
   "#where-your-secrets-live":
-    "7dbbc8f4356822e8"
+    "c666432f7d2215a6"
   "#keep-a-secret":
     "8e559d5b98643e7a"
   "#when-a-crewmate-needs-one-you-have-not-kept":
     "2d0a0e30b49fc07e"
   "#copy-a-value":
-    "3403d7d7982d8147"
+    "1cc54d3483dc7550"
   "#allow-a-use":
-    "72bddd322b7f969a"
+    "74825bf7aab5dc02"
   "#when-several-runs-wait":
     "93db47a9d10cc745"
   "#saved-decisions":
@@ -19,7 +19,7 @@ source:
   "#always-allowed":
     "65d799da637712b9"
   "#approve-from-your-phone":
-    "ddde47f5f820073b"
+    "bc9823f685084f63"
   "#move-secrets-from-another-tool":
     "7d70b65ca7f3fe05"
   "#keys-for-your-integrations":
@@ -27,13 +27,13 @@ source:
   "#use-history-and-backups":
     "8b1cc02571e16440"
   "#when-your-computer-cannot-confirm-you":
-    "a5da8f79f0d05ef5"
+    "260e35764261a344"
   "#when-secrets-cannot-open":
     "025f8851bf317a6a"
   "#signed-in-sites":
     "f344ddb68beb9138"
   "#when-your-first-mate-moves":
-    "23da1ae6050ce469"
+    "29256653bbb56725"
 title: Geheimnisse
 description: Bewahre die Passwörter und Schlüssel auf, die deine Crew braucht, erlaube jede Nutzung auf einer Karte und sieh, was sie genutzt hat.
 ---
@@ -63,7 +63,7 @@ Dort kannst du ein Geheimnis hinzufügen, ersetzen und vergessen, Zugriff beende
 Ist der Geheimnisspeicher deines ersten Offiziers GNOME Keyring unter Linux, kannst du ihn auch von dort aus entsperren oder einrichten ([Wenn Geheimnisse sich nicht öffnen lassen](#when-secrets-cannot-open)).
 Solange dieser Computer nicht bestätigen kann, dass du es bist, richtest du ein freigebendes Gerät stattdessen von einem Computer aus ein, der ihn steuert ([Wenn dein Computer dich nicht bestätigen kann](#when-your-computer-cannot-confirm-you)).
 **Wert kopieren** funktioniert auch in einem verknüpften Mac-Fenster, das für Freigaben eingerichtet ist, nach Bestätigung mit Touch ID auf diesem Mac.
-In einem verknüpften Fenster eines Macs oder Windows-PCs, das bereits Freigaben erteilt, kannst du mit Touch ID, dem Passwort oder Windows Hello dieses Computers eine gespeicherte Entscheidung entfernen oder die Freigaben eines Geräts beenden. Ein Mac ohne Touch-ID-Sensor akzeptiert dafür kein Passwort.
+In einem verknüpften Fenster eines Macs oder Windows-PCs, das bereits Freigaben erteilt, kannst du mit Touch ID, dem Passwort oder Windows Hello dieses Computers eine gespeicherte Entscheidung entfernen oder die Freigaben eines Geräts beenden.
 Änderungen an Geheimnissen, Zugriff und Nutzungsverlauf erscheinen in **Aktivität** mit dem Namen des Computers.
 
 ## Ein Geheimnis aufbewahren {#keep-a-secret}
@@ -96,7 +96,7 @@ Gib ein Geheimnis nur in ein Feld ein, das Infinitary zeichnet, nie in das Antwo
 ## Einen Wert kopieren {#copy-a-value}
 
 Wenn du einen Wert selbst brauchst, etwa um einen Schlüssel auf einer Website einzufügen, öffne die Zeile des Geheimnisses und wähl **Wert kopieren**.
-Am Computer des ersten Offiziers akzeptiert macOS Touch ID oder dein Passwort, Linux fragt nach deinem Passwort und Windows akzeptiert Windows Hello oder dein Windows-Passwort. Ein Mac ohne Touch-ID-Sensor, etwa ein Mac mini ohne Tastatur mit Touch ID, akzeptiert kein Passwort und kann dich nicht bestätigen.
+Am Computer des ersten Offiziers akzeptiert macOS Touch ID oder dein Passwort, Linux fragt nach deinem Passwort und Windows akzeptiert Windows Hello oder dein Windows-Passwort.
 In einem verknüpften Mac-Fenster, das für Freigaben eingerichtet ist, ist Touch ID auf diesem Mac nötig; ein Passwort bestätigt diese Kopie nicht.
 
 Der Wert landet nur in der Zwischenablage des Computers, auf dem du das Kopieren bestätigt hast.
@@ -137,7 +137,7 @@ Wähl dann:
 
 Eine Zeile über den Schaltflächen sagt, wie weit jede reicht.
 
-Jedes Erlauben bittet dich zuerst um eine Bestätigung: auf einem Mac mit Touch ID oder deinem Passwort, unter Linux mit deinem Passwort und unter Windows mit Windows Hello oder deinem Windows-Passwort. Ein Mac ohne Touch-ID-Sensor bestätigt kein Erlauben mit seinem Passwort.
+Jedes Erlauben bittet dich zuerst um eine Bestätigung: auf einem Mac mit Touch ID oder deinem Passwort, unter Linux mit deinem Passwort und unter Windows mit Windows Hello oder deinem Windows-Passwort.
 Wo Windows Hello eingerichtet ist, fragt Windows nach deinem Gesicht, deinem Fingerabdruck oder deiner PIN statt nach deinem Passwort.
 Was ein Geheimnis erhält, kann es behalten.
 Nennt der Grund des Crewmitglieds einen Test, etwa das Ausprobieren eines Sprachanrufs, gibt Erlauben dieser Aufgabe bis zu ihrem Ende auch dein Ja zu diesem Test, sodass das Crewmitglied dich nur auf dieser Karte fragt.
@@ -204,7 +204,6 @@ Eine Entscheidung, die einen Lauf immer oder für 10 Minuten erlaubt, triffst du
 Ein Mac, der deinen ersten Offizier von woanders aus steuert, kann Nutzungen ebenfalls freigeben, auf dieselbe Weise eingerichtet in seiner Zeile.
 Ein Windows-PC kann das ebenfalls, mit Windows Hello für jedes Erlauben.
 Ist Windows Hello auf diesem PC nicht eingerichtet, sagt seine Zeile, dass du es dort zuerst einrichten sollst; dein Windows-Passwort gibt nie an seiner Stelle frei.
-Hat ein Mac keinen Touch-ID-Sensor, sagt seine Zeile, dass er Touch ID braucht, bevor er freigeben kann.
 
 Zum Beenden schalte den Schalter aus oder wähl **Freigaben beenden** unter **Freigebende Geräte** in **Zugriff, Verlauf & Wiederherstellung**.
 
@@ -254,7 +253,6 @@ Bewahre sie getrennt auf: Wer beides hat, kann die gespeicherten Werte lesen, un
 ## Wenn dein Computer dich nicht bestätigen kann {#when-your-computer-cannot-confirm-you}
 
 Manche Computer können nicht bestätigen, dass du es bist, etwa ein Linux-Computer, der das AppImage ausführt, oder ein Windows-PC ohne Windows Hello, dessen Konto kein Passwort hat.
-Ein Mac ohne Touch-ID-Sensor, etwa ein Mac mini ohne Tastatur mit Touch ID, gehört dazu: Sein Passwort wäre der einzige Weg, dich zu bestätigen, und ein Programm, das es kennt, könnte an deiner Stelle bestätigen. Darauf bestätigt das Passwort weder eine Nutzung von Geheimnissen noch **Neu beginnen**, noch die Freigabe für einen anderen Computer oder die Sperre einer Kopie deines ersten Offiziers. Erlaube stattdessen jede Nutzung von einem Telefon, einem Mac mit Touch-ID-Sensor oder einem Windows-PC, der für Freigaben eingerichtet ist, wie unten beschrieben. Ein Mac mit Apple-Chip akzeptiert auch ein gekoppeltes Magic Keyboard mit Touch ID.
 Dort bewahrt Geheimnisse weiter die Anmeldungen in **Integrationen** auf, aber keine neue Nutzung deiner Crew kann erlaubt werden.
 Ein Hinweis oben im Bereich Geheimnisse sagt das und wie du es änderst, etwa indem du das .deb-, .rpm- oder Arch-Paket installierst.
 Auf einem Linux-Computer mit dem .deb-, .rpm- oder Arch-Paket, der keinen Desktop an seinem eigenen Bildschirm hat oder den du über einen Remote-Desktop oder SSH erreichst, nennt der Hinweis stattdessen, ein Gerät einzurichten, das Geheimnisse freigibt, wie unten beschrieben.
@@ -305,9 +303,10 @@ Siehe [Der Browser der Crew](/de/the-crews-browser/#signed-in-sites).
 
 ## Wenn dein erster Offizier umzieht {#when-your-first-mate-moves}
 
-Wenn dein erster Offizier auf einen anderen Computer umzieht, kommen deine Geheimnisse mit.
-Drücke **Jetzt umziehen** und bestätige einmal auf dem Computer, den er verlässt: auf einem Mac mit Touch ID oder deinem Passwort, unter Linux mit deinem Passwort und unter Windows mit Windows Hello oder deinem Windows-Passwort. Nur der Computer, den dein erster Offizier verlässt, bestätigt. Ist das ein Mac ohne Touch-ID-Sensor, kann er dich nicht bestätigen: Deine Geheimnisse bleiben dann dort, und du fügst sie auf dem neuen Computer neu hinzu. Ein Mac ohne Sensor, zu dem dein erster Offizier umzieht, übernimmt sie trotzdem, kann aber keine Nutzung bestätigen; erlaube jede von einem Telefon oder Mac, der Freigaben erteilt.
-Sie gehen versiegelt hinüber, sodass nur der neue Computer sie öffnen kann, und dort wird nichts gefragt.
+Prüfe vor dem Umzug, ob deine Geheimnisse mitkommen. Wenn du **Jetzt umziehen** drückst, bestätige einmal auf dem Computer, den du gerade benutzt.
+Das kann der bisherige Computer sein oder ein Mac oder Windows-PC, der die Nutzung von Geheimnissen freigeben darf. Nutze auf dem Mac Touch ID oder dein Passwort, unter Windows Windows Hello und auf dem bisherigen Linux-Computer dein Passwort.
+Auch in einem anderen Fenster ohne Freigaberecht kannst du deinen ersten Offizier umziehen. Deine Geheimnisse bleiben zurück, außer der neue Computer hält sie bereits mit seiner Kopie.
+Nach deiner Bestätigung werden die Geheimnisse versiegelt übertragen, sodass nur der neue Computer sie öffnen kann.
 Ist der Schlüsselbund dieses Computers gesperrt, wenn dein erster Offizier dort startet, bittet dich eine Karte dort, ihn zu entsperren und **Erneut versuchen** zu drücken.
 Deine freigebenden Geräte ziehen mit, und ein Mac, den dein erster Offizier verlässt, wird eines davon.
 Gespeicherte Entscheidungen beginnen auf dem neuen Computer leer, und jedes Geheimnis fragt wieder, bis du es dort auf Immer erlaubt setzt.

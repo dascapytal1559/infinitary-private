@@ -454,12 +454,9 @@ struct PhoneSettingsSheet: View {
     /// The switch at the top: First mate, the computer's settings, and This phone or This iPad. The captain named the
     /// computer's side First mate rather than the computer's own name.
     private var sideSwitch: some View {
-        Picker(PhoneMessages.phoneSettingsSides(), selection: Binding(get: { side }, set: { show($0) })) {
-            Text(PhoneMessages.phoneSettingsSideFirstMate()).tag(Side.computer)
-            Text(device).tag(Side.phone)
-        }
-        .pickerStyle(.segmented).labelsHidden()
-        .accessibilityIdentifier("phone-settings-sides")
+        PhoneSegmentedControl(name: PhoneMessages.phoneSettingsSides(), choices: [PhoneMessages.phoneSettingsSideFirstMate(), device],
+                              selected: side == .computer ? 0 : 1) { show($0 == 0 ? .computer : .phone) }
+            .accessibilityIdentifier("phone-settings-sides")
     }
 
     /// INF-570's approved plan, the captain's bottom-gap: the registry pages sit in a box of their own under the rest,
