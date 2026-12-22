@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "version-row-test-fork-badge",
+      "reason": "The Version row's tests read the row without the fork's Fork badge, which its own test checks; nothing changes in the app."
+    }
+  ]
+}
