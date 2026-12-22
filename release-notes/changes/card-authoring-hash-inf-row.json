@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "card-authoring-hash-inf-row",
+      "reason": "Test work: the word-for-word check of the served card rules now pins the wording that says prose goes in a <p> and inf-row is for chips and controls; nothing a person sees changes."
+    }
+  ]
+}
