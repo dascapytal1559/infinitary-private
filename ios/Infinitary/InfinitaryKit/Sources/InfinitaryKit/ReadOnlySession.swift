@@ -1162,6 +1162,7 @@ import Observation
         PhoneContract.sentFiles, PhoneContract.planStepsInBody, PhoneContract.projectFileRules,
         PhoneContract.integrationUseOn,
         PhoneContract.automationStartsTask,
+        PhoneContract.automationStartTaskCap,
         PhoneContract.pastCardFiles, PhoneContract.crewmateTranscriptTails,
         PhoneContract.homeMoveReachPhone,
         PhoneContract.liveVoiceSources, PhoneContract.callVoiceMoves, PhoneContract.callVoiceHeldPresses

@@ -7,7 +7,12 @@ import type {
   AutomationSpec,
   AutomationStartTask,
 } from "@shared/automation";
-import { fillScheduleDetails, startTaskWords } from "@shared/automation";
+import {
+  AUTOMATION_MAX_OPEN,
+  fillScheduleDetails,
+  startTaskMaxOpen,
+  startTaskWords,
+} from "@shared/automation";
 import {
   automationClockWords,
   automationDateWords,
@@ -16,6 +21,7 @@ import {
   automationZoneOf,
   automationZoneWords,
 } from "@shared/automationWords";
+import { formatNumber } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
 import { capitalized, fittings } from "./programsWords";
 
@@ -61,6 +67,8 @@ export type RuleForm = {
   taskKindText?: string;
   /** Its priority as the select holds it, 0 to 3; 2 is normal. */
   taskPriority: string;
+  /** Its At most open at once as the field holds it, which may not be a number yet. */
+  taskMaxOpen: string;
   /** The rules it keeps, one on each line. */
   taskRules: string;
   /** A saved rule that starts a task: waking the first mate instead is then a change the save must say. */
@@ -91,7 +99,13 @@ function taskFormOf(
   start: AutomationStartTask | undefined,
 ): Pick<
   RuleForm,
-  "ending" | "taskKind" | "taskKindText" | "taskPriority" | "taskRules" | "startedTask"
+  | "ending"
+  | "taskKind"
+  | "taskKindText"
+  | "taskPriority"
+  | "taskMaxOpen"
+  | "taskRules"
+  | "startedTask"
 > {
   const typed = start?.constraints?.find((one) => one.kind !== "free");
   const rules = (start?.constraints ?? []).flatMap((one) =>
@@ -102,6 +116,7 @@ function taskFormOf(
     taskKind: typed && typed.kind !== "free" ? typed.kind : "change",
     ...(typed?.text ? { taskKindText: typed.text } : {}),
     taskPriority: String(start?.priority ?? NORMAL_PRIORITY),
+    taskMaxOpen: String(startTaskMaxOpen(start ?? {})),
     taskRules: rules.join("\n"),
     startedTask: start !== undefined,
   };
@@ -120,10 +135,18 @@ export function startTaskOf(form: RuleForm): AutomationStartTask | undefined {
       : [{ kind: form.taskKind, ...(form.taskKindText ? { text: form.taskKindText } : {}) }]),
     ...rules.map((text) => ({ kind: "free" as const, text })),
   ];
+  const most = maxOpenOf(form);
   return {
     ...(constraints.length ? { constraints } : {}),
     ...(form.taskPriority === NORMAL_PRIORITY ? {} : { priority: Number(form.taskPriority) }),
+    ...(most === undefined || most === AUTOMATION_MAX_OPEN.default ? {} : { maxOpen: most }),
   };
+}
+
+/** The form's At most open at once, or undefined when the field holds no whole number of 1 or more. */
+function maxOpenOf(form: RuleForm): number | undefined {
+  const most = Number(form.taskMaxOpen.trim());
+  return Number.isInteger(most) && most >= AUTOMATION_MAX_OPEN.min ? most : undefined;
 }
 
 export function blankForm(): RuleForm {
@@ -142,6 +165,7 @@ export function blankForm(): RuleForm {
     ending: "first-mate",
     taskKind: "change",
     taskPriority: NORMAL_PRIORITY,
+    taskMaxOpen: String(AUTOMATION_MAX_OPEN.default),
     taskRules: "",
     startedTask: false,
     prompt: "",
@@ -270,6 +294,10 @@ export function saveOf(form: RuleForm, enable = false): AutomationSave | string 
   const startTask = startTaskOf(form);
   if (!form.prompt.trim()) return writePromptWords(startTask !== undefined);
   if (startTask && !form.projectId) return m.automationStartTaskNeedsProject();
+  if (startTask && maxOpenOf(form) === undefined)
+    return m.automationTaskMaxOpenBounds({
+      min: formatNumber(AUTOMATION_MAX_OPEN.min),
+    });
   return {
     ...(form.id ? { id: form.id } : {}),
     name: form.name.trim(),
@@ -611,6 +639,7 @@ export function startTaskFacts(start: AutomationStartTask | undefined): ReviewFa
       term: m.uiTaskFactsPriority(),
       value: taskPriorities().find((one) => one.value === form.taskPriority)?.label ?? "",
     },
+    { term: m.automationTaskMaxOpen(), value: formatNumber(startTaskMaxOpen(start)) },
     ...(rules.length
       ? [{ term: m.automationTaskRules(), value: rules.join(" "), lines: rules }]
       : []),

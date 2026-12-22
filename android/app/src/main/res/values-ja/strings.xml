@@ -477,6 +477,8 @@
     <string name="automationTaskKind">仕事の種類</string>
     <string name="automationTaskKindAnswer">何も変更せずに答える</string>
     <string name="automationTaskKindChange">変更を加える</string>
+    <string name="automationTaskMaxOpen">同時に開いておく上限</string>
+    <string name="automationTaskMaxOpenBounds">同時に開いておく上限には%1$s以上の整数を入れてください。</string>
     <string name="automationTaskMissed">Infinitary が閉じているかコンピューターがスリープ中の場合、その間に届いたものは復帰時にタスクを開始します。</string>
     <string name="automationTaskMissedThere">%1$s の Infinitary が閉じているかコンピューターがスリープ中の場合、その間に届いたものは復帰時にタスクを開始します。</string>
     <string name="automationTaskPrompt">乗組員に伝えること</string>
@@ -487,7 +489,7 @@
     <string name="automationThen">そのあと</string>
     <string name="automationThenFirstMate">一等航海士を起こす</string>
     <string name="automationThenTask">タスクを開始する</string>
-    <string name="automationThenTaskNote">イベントごとに、一等航海士を通さずにタスクが始まります。同じスレッドの後のイベントは、まだ開いているタスクに届きます。</string>
+    <string name="automationThenTaskNote">イベントごとに、一等航海士を通さずにタスクが始まります。同じスレッドの後のイベントは、まだ開いているタスクに届きます。開いているタスクが上限に達すると、イベントは代わりに一等航海士に届きます。</string>
     <string name="automationWaitsFor">条件</string>
     <string name="automationWaitsForNote">一等航海士はこの条件に当てはまるイベントにだけ対応します。設定でイベントの選別がオンのあいだ、この条件に明らかに当てはまらないイベントは一等航海士に届かず、この自動化の履歴には残ります。</string>
     <string name="automationWaitsForPlaceholder">すべてのイベント</string>

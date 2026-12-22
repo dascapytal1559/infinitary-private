@@ -1,10 +1,13 @@
 import { randomBytes } from "node:crypto";
-import { type AutomationEventItem, EVENT_WORD, startTaskWords } from "@shared/automation";
+import {
+  type AutomationEventItem,
+  EVENT_WORD,
+  startTaskMaxOpen,
+  startTaskWords,
+} from "@shared/automation";
 import * as m from "@shared/i18n/messages.generated";
 import { said, saidLine } from "@shared/i18n/said";
 import { fenced, fencedListReminder, fencedSpans } from "@shared/outsideData";
-import { AUTOMATIC_COMPUTER } from "@shared/placement";
-import { type RepoView, RUNS_ON_THIS_MAC } from "@shared/repos";
 import { shortTaskTitle } from "@shared/taskTitle";
 import type { RecordedRun, ScheduleRecord } from "../storage/scheduleStore";
 import type { TaskRecord } from "../storage/taskRecords";
@@ -21,7 +24,8 @@ import type { TypedWake } from "./wakes";
  * A rule that starts a task (docs/automation.md): each event of an event
  * rule with this ending files one task from the rule's saved words and
  * starts it, with no first mate turn. While a task the rule started for the
- * event's thread is open, the event goes to that task instead.
+ * event's thread is open, the event goes to that task instead; while it has
+ * its At most open at once open, any other event wakes the first mate.
  *
  * `begin` writes only records, so the Scheduler runs it in the write that
  * records the rule's run: a quit leaves both or neither. `after` does what a
@@ -53,7 +57,6 @@ const KEPT_ON_THE_RUN = "[the event's words, kept on the automation's run]";
 
 type RuleStartsHost = {
   tasks: TaskService;
-  repos: { get(id: string): Pick<RepoView, "runsOn"> | undefined };
   now(): number;
   /** Files the task quietly, inside the caller's write (`Intake.plan`). */
   plan(input: {
@@ -61,7 +64,6 @@ type RuleStartsHost = {
     intent: SpawnIntent;
     repoId: string;
     priority?: number;
-    shape?: { runs_on_ask: string };
     startPolicy: "when-ready";
     origin: { kind: "automation"; ruleId: string; name?: string; run: number; started: StartedBy };
   }): TaskRecord;
@@ -80,14 +82,12 @@ export function ruleStartsFor(
   crew: { intake: TaskIntake; watch: CrewWatch; steer: CrewSteer },
   options: {
     tasks: TaskService;
-    repos: RuleStartsHost["repos"];
     now: () => number;
     integrations?: { noteWords?: (taskId: string, text: string) => void } | undefined;
   },
 ): RuleStarts {
   return new RuleStarts({
     tasks: options.tasks,
-    repos: options.repos,
     now: options.now,
     plan: (input) => crew.intake.plan(input, undefined, true),
     announcePlanned: (records) => crew.intake.announcePlanned(records),
@@ -122,6 +122,9 @@ export class RuleStarts {
       return { did: "joined", task: open, wake };
     }
     if (event.followUp) return { did: "none" };
+    const most = startTaskMaxOpen(rule.startTask ?? {});
+    const count = this.host.tasks.capture.openRuleTasks(rule.id);
+    if (count >= most) return { did: "failed", reason: atMost(count, most) };
     try {
       // A refusal part way takes back its own writes and leaves the run's.
       const filed = this.host.tasks.together(() => this.file(rule, run, event, thread));
@@ -201,17 +204,12 @@ export class RuleStarts {
     });
     const ref = word(event.ref);
     const id = idOf(event);
-    // Automatic holds every start for spare room, whatever its priority, and
-    // never compares computers for a task with a Runs on of its own.
-    const atOnce =
-      rule.startTask?.priority === 0 && this.host.repos.get(repoId)?.runsOn === AUTOMATIC_COMPUTER;
     const filed = this.host.plan({
       title: shortTaskTitle(rule.name ?? words),
       // i18n-exempt: served to the crewmate as the first line of its goal
       intent: intentOf(rule, id ? `Event id: ${id}\n${words}` : words),
       repoId,
       ...(rule.startTask?.priority !== undefined ? { priority: rule.startTask.priority } : {}),
-      ...(atOnce ? { shape: { runs_on_ask: RUNS_ON_THIS_MAC } } : {}),
       startPolicy: "when-ready",
       origin: {
         kind: "automation",
@@ -233,6 +231,12 @@ export class RuleStarts {
     const own = projects.get(projectId)?.repoId;
     return (repositories.find((repo) => repo.id === own) ?? repositories[0])?.id;
   }
+}
+
+/** Why an event past the rule's At most open at once wakes the first mate instead of starting a task. */
+function atMost(count: number, most: number): string {
+  // i18n-exempt: served only to the first mate, in its wake for this event
+  return `This automation already has ${count} of its tasks open, the most it keeps open at once (${most}).`;
 }
 
 /** The task's intent: the rule's words as its goal, since the captain gave none for this one task. */

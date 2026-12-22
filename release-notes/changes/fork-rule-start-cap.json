@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "fork-rule-start-cap",
+      "kind": "improvement",
+      "title": "A rule that starts a task by itself",
+      "body": "An automation that starts a task now keeps at most a number of its tasks open at once, 3 unless you set it, and sends further events to your first mate, while an urgent task waits for room like any other.",
+      "area": "fork",
+      "noPicture": "A fork build's note shows no pictures.",
+      "noDocsSite": "This fork publishes no help site.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

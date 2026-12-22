@@ -449,6 +449,8 @@ automationTaskGets
 automationTaskKind		
 automationTaskKindAnswer		
 automationTaskKindChange		
+automationTaskMaxOpen		
+automationTaskMaxOpenBounds	min	
 automationTaskMissed		
 automationTaskMissedThere	where	
 automationTaskPrompt		

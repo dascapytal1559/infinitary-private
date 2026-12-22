@@ -455,6 +455,8 @@ public enum PhoneMessages {
     public static func `automationTaskKind`() -> String { PhoneWords.format("automationTaskKind", []) }
     public static func `automationTaskKindAnswer`() -> String { PhoneWords.format("automationTaskKindAnswer", []) }
     public static func `automationTaskKindChange`() -> String { PhoneWords.format("automationTaskKindChange", []) }
+    public static func `automationTaskMaxOpen`() -> String { PhoneWords.format("automationTaskMaxOpen", []) }
+    public static func `automationTaskMaxOpenBounds`(`min`: String) -> String { PhoneWords.format("automationTaskMaxOpenBounds", [`min`]) }
     public static func `automationTaskMissed`() -> String { PhoneWords.format("automationTaskMissed", []) }
     public static func `automationTaskMissedThere`(`where`: String) -> String { PhoneWords.format("automationTaskMissedThere", [`where`]) }
     public static func `automationTaskPrompt`() -> String { PhoneWords.format("automationTaskPrompt", []) }
@@ -9270,6 +9272,8 @@ extension PhoneWords {
         "automationTaskKind": [],
         "automationTaskKindAnswer": [],
         "automationTaskKindChange": [],
+        "automationTaskMaxOpen": [],
+        "automationTaskMaxOpenBounds": ["min"],
         "automationTaskMissed": [],
         "automationTaskMissedThere": ["where"],
         "automationTaskPrompt": [],

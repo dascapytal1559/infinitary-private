@@ -438,6 +438,8 @@
 "automationTaskKind" = "Loại công việc";
 "automationTaskKindAnswer" = "Trả lời mà không thay đổi gì";
 "automationTaskKindChange" = "Thực hiện thay đổi";
+"automationTaskMaxOpen" = "Mở cùng lúc tối đa";
+"automationTaskMaxOpenBounds" = "Mở cùng lúc tối đa nhận một số nguyên từ %1$@ trở lên.";
 "automationTaskMissed" = "Nếu Infinitary đóng hoặc máy tính đang ngủ, các sự kiện đến trong lúc đó sẽ bắt đầu tác vụ của chúng khi máy hoạt động lại.";
 "automationTaskMissedThere" = "Nếu Infinitary trên %1$@ đóng hoặc máy tính đang ngủ, các sự kiện đến trong lúc đó sẽ bắt đầu tác vụ của chúng khi máy hoạt động lại.";
 "automationTaskPrompt" = "Yêu cầu gửi thủy thủ";
@@ -448,7 +450,7 @@
 "automationThen" = "Sau đó";
 "automationThenFirstMate" = "Đánh thức thuyền phó của bạn";
 "automationThenTask" = "Bắt đầu một tác vụ";
-"automationThenTaskNote" = "Mỗi sự kiện tự bắt đầu một tác vụ, không cần thuyền phó của bạn. Sự kiện đến sau trong cùng chuỗi trao đổi sẽ được chuyển đến tác vụ vẫn đang mở cho chuỗi đó.";
+"automationThenTaskNote" = "Mỗi sự kiện tự bắt đầu một tác vụ, không cần thuyền phó của bạn. Sự kiện đến sau trong cùng chuỗi trao đổi sẽ được chuyển đến tác vụ vẫn đang mở cho chuỗi đó. Khi đã mở đủ số tác vụ tối đa, sự kiện sẽ được chuyển đến thuyền phó của bạn thay vào đó.";
 "automationWaitsFor" = "Chỉ khi";
 "automationWaitsForNote" = "Thuyền phó của bạn chỉ xử lý các sự kiện đáp ứng điều kiện này. Khi bộ lọc sự kiện đang bật trong Cài đặt, sự kiện rõ ràng không đáp ứng sẽ bỏ qua thuyền phó của bạn nhưng vẫn được liệt kê trong lịch sử của tự động hóa này.";
 "automationWaitsForPlaceholder" = "Mọi sự kiện";

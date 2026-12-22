@@ -147,6 +147,9 @@ export function standingStartsKept(answers: AutomationStandingStarts | undefined
  * the task carries beside those words. `read-only` makes it an answer and
  * `operation` a task that makes an effect; with neither it makes a change.
  */
+/** The bounds of a rule's At most open at once, and the value a rule saved without one keeps. */
+export const AUTOMATION_MAX_OPEN = { min: 1, default: 3 } as const;
+
 export const automationStartTaskSchema = z.strictObject({
   constraints: z
     .array(
@@ -160,8 +163,20 @@ export const automationStartTaskSchema = z.strictObject({
     .optional(),
   /** 0 urgent, 1 high, 2 normal, 3 low; absent is normal. */
   priority: z.number().int().min(0).max(3).optional(),
+  /** The most tasks the rule keeps open at once (`startTaskMaxOpen`); absent is the default. */
+  maxOpen: z.number().int().min(AUTOMATION_MAX_OPEN.min).optional(),
 });
 export type AutomationStartTask = z.infer<typeof automationStartTaskSchema>;
+
+/**
+ * How many tasks one rule that starts a task keeps open at once: past it, an
+ * event wakes the first mate instead, so a source that fires without end
+ * starts no more than this many crewmates (docs/automation.md, "A rule that
+ * starts a task").
+ */
+export function startTaskMaxOpen(start: Pick<AutomationStartTask, "maxOpen">): number {
+  return start.maxOpen ?? AUTOMATION_MAX_OPEN.default;
+}
 
 export const automationRuleSchema = z.strictObject({
   id: z.string(),

@@ -1,7 +1,7 @@
 import type { AppDatabase } from "./db";
 import { feedGroups } from "./feedProjection";
 import { indexedBy } from "./indexReadiness";
-import { openThreadTask, runTaskIds } from "./runTasks";
+import { openRuleTasks, openThreadTask, runTaskIds } from "./runTasks";
 import { prepared } from "./statements";
 import { COMPACTION_CANDIDATE } from "./taskEventCompaction";
 import { taskReadTable } from "./taskRecordFields";
@@ -1029,6 +1029,11 @@ export class TaskEventStore {
   /** The newest open task rule `ruleId` started for `thread` (`openThreadTask`). */
   openThreadTask(ruleId: string, thread: string): string | undefined {
     return openThreadTask(this.db, ruleId, thread);
+  }
+
+  /** How many tasks rule `ruleId` started are open (`openRuleTasks`). */
+  openRuleTasks(ruleId: string): number {
+    return openRuleTasks(this.db, ruleId);
   }
 
   /** The tasks run `run` of rule `ruleId` started, as each one's first run note and program parent say (`runTaskIds`). */

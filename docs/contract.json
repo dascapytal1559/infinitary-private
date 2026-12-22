@@ -144042,6 +144042,11 @@
                           "type": "integer",
                           "minimum": 0,
                           "maximum": 3
+                        },
+                        "maxOpen": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 9007199254740991
                         }
                       }
                     },
@@ -144944,6 +144949,11 @@
                           "type": "integer",
                           "minimum": 0,
                           "maximum": 3
+                        },
+                        "maxOpen": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 9007199254740991
                         }
                       }
                     },
@@ -146240,6 +146250,11 @@
                         "type": "integer",
                         "minimum": 0,
                         "maximum": 3
+                      },
+                      "maxOpen": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 9007199254740991
                       }
                     },
                     "additionalProperties": false
@@ -146528,6 +146543,11 @@
                 "type": "integer",
                 "minimum": 0,
                 "maximum": 3
+              },
+              "maxOpen": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 9007199254740991
               }
             }
           },
@@ -147145,6 +147165,11 @@
                     "type": "integer",
                     "minimum": 0,
                     "maximum": 3
+                  },
+                  "maxOpen": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 9007199254740991
                   }
                 }
               },
@@ -147768,6 +147793,11 @@
                 "type": "integer",
                 "minimum": 0,
                 "maximum": 3
+              },
+              "maxOpen": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 9007199254740991
               }
             }
           },

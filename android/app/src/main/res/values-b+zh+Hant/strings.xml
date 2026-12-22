@@ -477,6 +477,8 @@
     <string name="automationTaskKind">工作類型</string>
     <string name="automationTaskKindAnswer">只回答，不做任何變更</string>
     <string name="automationTaskKindChange">做出變更</string>
+    <string name="automationTaskMaxOpen">未關閉任務上限</string>
+    <string name="automationTaskMaxOpenBounds">未關閉任務上限須為不小於 %1$s 的整數。</string>
     <string name="automationTaskMissed">如果 Infinitary 已關閉或電腦正在睡眠，期間到達的內容會在它恢復後開始各自的任務。</string>
     <string name="automationTaskMissedThere">如果 %1$s 上的 Infinitary 已關閉或電腦正在睡眠，期間到達的內容會在它恢復後開始各自的任務。</string>
     <string name="automationTaskPrompt">告訴船員</string>
@@ -487,7 +489,7 @@
     <string name="automationThen">然後</string>
     <string name="automationThenFirstMate">叫醒你的大副</string>
     <string name="automationThenTask">開始任務</string>
-    <string name="automationThenTaskNote">每個事件都會自行開始一個任務，不經過你的大副。同一討論串的後續事件會送到仍未關閉的那個任務。</string>
+    <string name="automationThenTaskNote">每個事件都會自行開始一個任務，不經過你的大副。同一討論串的後續事件會送到仍未關閉的那個任務。未關閉的任務達到上限後，事件會改為送給你的大副。</string>
     <string name="automationWaitsFor">僅當</string>
     <string name="automationWaitsForNote">你的大副只會處理符合此條件的事件。在設定中開啟事件篩選時，明顯不符合此條件的事件不會交給你的大副，但仍列在此自動化的紀錄中。</string>
     <string name="automationWaitsForPlaceholder">每個事件</string>

@@ -438,6 +438,8 @@
 "automationTaskKind" = "Rodzaj pracy";
 "automationTaskKindAnswer" = "Odpowiedź bez żadnych zmian";
 "automationTaskKindChange" = "Wprowadzenie zmiany";
+"automationTaskMaxOpen" = "Najwyżej otwartych naraz";
+"automationTaskMaxOpenBounds" = "Pole Najwyżej otwartych naraz przyjmuje liczbę całkowitą od %1$@ wzwyż.";
 "automationTaskMissed" = "Jeśli aplikacja Infinitary jest zamknięta lub komputer jest uśpiony, to, co nadeszło w tym czasie, rozpocznie swoje zadania po wznowieniu pracy.";
 "automationTaskMissedThere" = "Jeśli aplikacja Infinitary na komputerze %1$@ jest zamknięta lub komputer jest uśpiony, to, co nadeszło w tym czasie, rozpocznie swoje zadania po wznowieniu pracy.";
 "automationTaskPrompt" = "Powiedz członkowi załogi";
@@ -448,7 +450,7 @@
 "automationThen" = "Potem";
 "automationThenFirstMate" = "Obudź pierwszego oficera";
 "automationThenTask" = "Rozpocznij zadanie";
-"automationThenTaskNote" = "Każde zdarzenie samo rozpoczyna zadanie, bez twojego pierwszego oficera. Późniejsze zdarzenie z tego samego wątku trafia do zadania, które jest dla niego jeszcze otwarte.";
+"automationThenTaskNote" = "Każde zdarzenie samo rozpoczyna zadanie, bez twojego pierwszego oficera. Późniejsze zdarzenie z tego samego wątku trafia do zadania, które jest dla niego jeszcze otwarte. Gdy otwartych jest już najwięcej jego zadań, zdarzenie trafia zamiast tego do twojego pierwszego oficera.";
 "automationWaitsFor" = "Tylko jeśli";
 "automationWaitsForNote" = "Twój pierwszy oficer reaguje tylko na zdarzenia, które spełniają ten warunek. Gdy w Ustawieniach włączony jest filtr zdarzeń, zdarzenie, które wyraźnie go nie spełnia, omija twojego pierwszego oficera, ale nadal trafia do historii tej automatyzacji.";
 "automationWaitsForPlaceholder" = "Każde zdarzenie";

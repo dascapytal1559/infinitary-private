@@ -62,6 +62,7 @@ object PhoneContract {
     const val projectFileRules = "project-file-rules"
     const val integrationUseOn = "integration-use-on"
     const val automationStartsTask = "automation-starts-a-task"
+    const val automationStartTaskCap = "automation-start-task-cap"
     const val sentPictures = "sent-pictures"
     const val sentFiles = "sent-files"
     const val pictureSets = "message-picture-sets"

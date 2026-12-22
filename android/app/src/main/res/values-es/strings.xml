@@ -501,6 +501,8 @@
     <string name="automationTaskKind">Tipo de trabajo</string>
     <string name="automationTaskKindAnswer">Responder sin cambiar nada</string>
     <string name="automationTaskKindChange">Hacer un cambio</string>
+    <string name="automationTaskMaxOpen">Como máximo abiertas a la vez</string>
+    <string name="automationTaskMaxOpenBounds">Como máximo abiertas a la vez admite un número entero de %1$s o más.</string>
     <string name="automationTaskMissed">Si Infinitary está cerrado o la computadora está en reposo, lo que llegó mientras tanto inicia sus tareas cuando vuelve.</string>
     <string name="automationTaskMissedThere">Si Infinitary está cerrado en %1$s o la computadora está en reposo, lo que llegó mientras tanto inicia sus tareas cuando vuelve.</string>
     <string name="automationTaskPrompt">Dile al tripulante</string>
@@ -511,7 +513,7 @@
     <string name="automationThen">Entonces</string>
     <string name="automationThenFirstMate">Despertar a tu primer oficial</string>
     <string name="automationThenTask">Iniciar una tarea</string>
-    <string name="automationThenTaskNote">Cada evento inicia una tarea por sí solo, sin tu primer oficial. Un evento posterior del mismo hilo va a la tarea que sigue abierta para él.</string>
+    <string name="automationThenTaskNote">Cada evento inicia una tarea por sí solo, sin tu primer oficial. Un evento posterior del mismo hilo va a la tarea que sigue abierta para él. Cuando ya tiene abiertas el máximo de tareas, un evento va a tu primer oficial en su lugar.</string>
     <string name="automationWaitsFor">Solo si</string>
     <string name="automationWaitsForNote">Tu primer oficial solo actúa ante los eventos que cumplen esto. Mientras el filtro de eventos esté activado en Configuración, un evento que claramente no cumple esto no llega a tu primer oficial y sigue en el historial de esta automatización.</string>
     <string name="automationWaitsForPlaceholder">Cada evento</string>

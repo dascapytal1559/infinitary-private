@@ -7872,6 +7872,39 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Make a change`;
   }
+  function automationTaskMaxOpen() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الحد الأقصى المفتوح في وقت واحد`;
+      case "de":
+        return `Höchstens gleichzeitig offen`;
+      case "es":
+        return `Como máximo abiertas a la vez`;
+      case "fr":
+        return `Au plus ouvertes à la fois`;
+      case "ja":
+        return `同時に開いておく上限`;
+      case "ko":
+        return `동시에 열어 둘 최대 수`;
+      case "pl":
+        return `Najwyżej otwartych naraz`;
+      case "pt-BR":
+        return `No máximo abertas ao mesmo tempo`;
+      case "ru":
+        return `Не больше открытых сразу`;
+      case "vi":
+        return `Mở cùng lúc tối đa`;
+      case "zh-Hans":
+        return `未关闭任务上限`;
+      case "zh-Hant":
+        return `未關閉任務上限`;
+      case "en-XA":
+        return `[Åţ ɱöšţ öþéñ áţ öñçé ~~~~~~~]`;
+      case "ar-XB":
+        return `‮At most open at once‬`;
+    }
+    return `At most open at once`;
+  }
   function automationTaskMissed() {
     switch (currentLanguage()) {
       case "ar":
@@ -8074,35 +8107,35 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function automationThenTaskNote() {
     switch (currentLanguage()) {
       case "ar":
-        return `يبدأ كل حدث مهمة بنفسه، دون نائب القبطان. ويذهب الحدث اللاحق في السلسلة نفسها إلى المهمة التي لا تزال مفتوحة لها.`;
+        return `يبدأ كل حدث مهمة بنفسه، دون نائب القبطان. ويذهب الحدث اللاحق في السلسلة نفسها إلى المهمة التي لا تزال مفتوحة لها. وعندما يبلغ عدد مهامه المفتوحة الحد الأقصى، يذهب الحدث إلى نائب القبطان بدلًا من ذلك.`;
       case "de":
-        return `Jedes Ereignis startet von selbst eine Aufgabe, ohne deinen ersten Offizier. Ein späteres Ereignis im selben Verlauf geht an die Aufgabe, die dafür noch offen ist.`;
+        return `Jedes Ereignis startet von selbst eine Aufgabe, ohne deinen ersten Offizier. Ein späteres Ereignis im selben Verlauf geht an die Aufgabe, die dafür noch offen ist. Sobald die Höchstzahl seiner Aufgaben offen ist, geht ein Ereignis stattdessen an deinen ersten Offizier.`;
       case "es":
-        return `Cada evento inicia una tarea por sí solo, sin tu primer oficial. Un evento posterior del mismo hilo va a la tarea que sigue abierta para él.`;
+        return `Cada evento inicia una tarea por sí solo, sin tu primer oficial. Un evento posterior del mismo hilo va a la tarea que sigue abierta para él. Cuando ya tiene abiertas el máximo de tareas, un evento va a tu primer oficial en su lugar.`;
       case "fr":
-        return `Chaque événement démarre une tâche de lui-même, sans votre second. Un événement ultérieur du même fil va à la tâche encore ouverte pour ce fil.`;
+        return `Chaque événement démarre une tâche de lui-même, sans votre second. Un événement ultérieur du même fil va à la tâche encore ouverte pour ce fil. Une fois son maximum de tâches ouvertes atteint, un événement va à votre second à la place.`;
       case "ja":
-        return `イベントごとに、一等航海士を通さずにタスクが始まります。同じスレッドの後のイベントは、まだ開いているタスクに届きます。`;
+        return `イベントごとに、一等航海士を通さずにタスクが始まります。同じスレッドの後のイベントは、まだ開いているタスクに届きます。開いているタスクが上限に達すると、イベントは代わりに一等航海士に届きます。`;
       case "ko":
-        return `이벤트마다 일등항해사 없이 작업이 저절로 시작돼요. 같은 스레드의 나중 이벤트는 아직 열려 있는 작업으로 가요.`;
+        return `이벤트마다 일등항해사 없이 작업이 저절로 시작돼요. 같은 스레드의 나중 이벤트는 아직 열려 있는 작업으로 가요. 열린 작업이 최대 수에 이르면 이벤트는 대신 일등항해사에게 가요.`;
       case "pl":
-        return `Każde zdarzenie samo rozpoczyna zadanie, bez twojego pierwszego oficera. Późniejsze zdarzenie z tego samego wątku trafia do zadania, które jest dla niego jeszcze otwarte.`;
+        return `Każde zdarzenie samo rozpoczyna zadanie, bez twojego pierwszego oficera. Późniejsze zdarzenie z tego samego wątku trafia do zadania, które jest dla niego jeszcze otwarte. Gdy otwartych jest już najwięcej jego zadań, zdarzenie trafia zamiast tego do twojego pierwszego oficera.`;
       case "pt-BR":
-        return `Cada evento inicia uma tarefa sozinho, sem seu imediato. Um evento posterior da mesma conversa vai para a tarefa que ainda está aberta para ela.`;
+        return `Cada evento inicia uma tarefa sozinho, sem seu imediato. Um evento posterior da mesma conversa vai para a tarefa que ainda está aberta para ela. Quando já tem o máximo de tarefas abertas, um evento vai para seu imediato no lugar.`;
       case "ru":
-        return `Каждое событие само запускает задачу, без вашего старпома. Более позднее событие той же переписки попадает в задачу, которая для неё ещё открыта.`;
+        return `Каждое событие само запускает задачу, без вашего старпома. Более позднее событие той же переписки попадает в задачу, которая для неё ещё открыта. Когда открыто наибольшее число его задач, событие уходит вашему старпому.`;
       case "vi":
-        return `Mỗi sự kiện tự bắt đầu một tác vụ, không cần thuyền phó của bạn. Sự kiện đến sau trong cùng chuỗi trao đổi sẽ được chuyển đến tác vụ vẫn đang mở cho chuỗi đó.`;
+        return `Mỗi sự kiện tự bắt đầu một tác vụ, không cần thuyền phó của bạn. Sự kiện đến sau trong cùng chuỗi trao đổi sẽ được chuyển đến tác vụ vẫn đang mở cho chuỗi đó. Khi đã mở đủ số tác vụ tối đa, sự kiện sẽ được chuyển đến thuyền phó của bạn thay vào đó.`;
       case "zh-Hans":
-        return `每个事件都会自行开始一个任务，不经过你的大副。同一讨论的后续事件会发送到仍未关闭的那个任务。`;
+        return `每个事件都会自行开始一个任务，不经过你的大副。同一讨论的后续事件会发送到仍未关闭的那个任务。未关闭的任务达到上限后，事件会改为发送给你的大副。`;
       case "zh-Hant":
-        return `每個事件都會自行開始一個任務，不經過你的大副。同一討論串的後續事件會送到仍未關閉的那個任務。`;
+        return `每個事件都會自行開始一個任務，不經過你的大副。同一討論串的後續事件會送到仍未關閉的那個任務。未關閉的任務達到上限後，事件會改為送給你的大副。`;
       case "en-XA":
-        return `[Éáçĥ éṽéñţ šţáŕţš á ţášķ ƀý îţšéļƒ, ŵîţĥöûţ ýöûŕ ƒîŕšţ ɱáţé. Å ļáţéŕ éṽéñţ öñ ţĥé šáɱé ţĥŕéáð ĝöéš ţö ţĥé ţášķ šţîļļ öþéñ ƒöŕ îţ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+        return `[Éáçĥ éṽéñţ šţáŕţš á ţášķ ƀý îţšéļƒ, ŵîţĥöûţ ýöûŕ ƒîŕšţ ɱáţé. Å ļáţéŕ éṽéñţ öñ ţĥé šáɱé ţĥŕéáð ĝöéš ţö ţĥé ţášķ šţîļļ öþéñ ƒöŕ îţ. Öñçé îţ ĥáš îţš ɱöšţ ţášķš öþéñ, áñ éṽéñţ ĝöéš ţö ýöûŕ ƒîŕšţ ɱáţé îñšţéáð. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮Each event starts a task by itself, without your first mate. A later event on the same thread goes to the task still open for it.‬`;
+        return `‮Each event starts a task by itself, without your first mate. A later event on the same thread goes to the task still open for it. Once it has its most tasks open, an event goes to your first mate instead.‬`;
     }
-    return `Each event starts a task by itself, without your first mate. A later event on the same thread goes to the task still open for it.`;
+    return `Each event starts a task by itself, without your first mate. A later event on the same thread goes to the task still open for it. Once it has its most tasks open, an event goes to your first mate instead.`;
   }
   function automationWaitsFor() {
     switch (currentLanguage()) {
@@ -25291,6 +25324,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     // i18n-exempt: a refusal served to the first mate's model
     "A rule keeps at most 16 standing answers."
   );
+  const AUTOMATION_MAX_OPEN = { min: 1, default: 3 };
   const automationStartTaskSchema = strictObject({
     constraints: array(
       strictObject({
@@ -25300,8 +25334,13 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       })
     ).max(16).optional(),
     /** 0 urgent, 1 high, 2 normal, 3 low; absent is normal. */
-    priority: number().int().min(0).max(3).optional()
+    priority: number().int().min(0).max(3).optional(),
+    /** The most tasks the rule keeps open at once (`startTaskMaxOpen`); absent is the default. */
+    maxOpen: number().int().min(AUTOMATION_MAX_OPEN.min).optional()
   });
+  function startTaskMaxOpen(start) {
+    return start.maxOpen ?? AUTOMATION_MAX_OPEN.default;
+  }
   const automationRuleSchema = strictObject({
     id: string(),
     /** Absent when nobody named it. */
@@ -33066,6 +33105,7 @@ ${events}` : prompt;
       taskKind: typed && typed.kind !== "free" ? typed.kind : "change",
       ...typed?.text ? { taskKindText: typed.text } : {},
       taskPriority: String(start?.priority ?? NORMAL_PRIORITY),
+      taskMaxOpen: String(startTaskMaxOpen(start ?? {})),
       taskRules: rules.join("\n"),
       startedTask: start !== void 0
     };
@@ -33264,6 +33304,7 @@ ${AUTOMATION_SHEET_WORDS.taskEventPreview}`;
         term: uiTaskFactsPriority(),
         value: taskPriorities().find((one) => one.value === form.taskPriority)?.label ?? ""
       },
+      { term: automationTaskMaxOpen(), value: formatNumber(startTaskMaxOpen(start)) },
       ...rules.length ? [{ term: automationTaskRules(), value: rules.join(" "), lines: rules }] : []
     ];
   }

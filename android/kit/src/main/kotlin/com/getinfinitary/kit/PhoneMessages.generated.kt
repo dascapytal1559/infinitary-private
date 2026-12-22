@@ -455,6 +455,8 @@ object PhoneMessages {
     fun `automationTaskKind`(): String = PhoneWords.format("automationTaskKind", listOf())
     fun `automationTaskKindAnswer`(): String = PhoneWords.format("automationTaskKindAnswer", listOf())
     fun `automationTaskKindChange`(): String = PhoneWords.format("automationTaskKindChange", listOf())
+    fun `automationTaskMaxOpen`(): String = PhoneWords.format("automationTaskMaxOpen", listOf())
+    fun `automationTaskMaxOpenBounds`(`min`: String): String = PhoneWords.format("automationTaskMaxOpenBounds", listOf(`min`))
     fun `automationTaskMissed`(): String = PhoneWords.format("automationTaskMissed", listOf())
     fun `automationTaskMissedThere`(`where`: String): String = PhoneWords.format("automationTaskMissedThere", listOf(`where`))
     fun `automationTaskPrompt`(): String = PhoneWords.format("automationTaskPrompt", listOf())
