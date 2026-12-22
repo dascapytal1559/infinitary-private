@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "fork-priority-push-retry-direct",
+      "reason": "The fork's iPhone push of a priority card is now tried again inside the sender that posts to Apple, and only while Apple gives no answer; nothing a person sees changes, and the change is in this fork's build only, which the shipped release notes do not cover."
+    }
+  ]
+}

@@ -145,6 +145,7 @@ function sender(registrations: () => DirectPhonePushRegistration[], problems: st
   const forgotten: string[] = [];
   const clock = { now: 5_000_000 };
   const waits: { at: number; run: () => void }[] = [];
+  let waited: (() => void) | undefined;
   const pushes = new PhonePushes({
     targets: () =>
       registrations().map((registration, at) => ({ deviceId: `phone-${at}`, registration })),
@@ -158,9 +159,25 @@ function sender(registrations: () => DirectPhonePushRegistration[], problems: st
       throw new Error("a direct phone is never posted to the relay");
     }) as unknown as typeof fetch,
     now: () => clock.now,
-    later: (run, ms) => waits.push({ at: clock.now + ms, run }),
+    later: (run, ms) => {
+      waits.push({ at: clock.now + ms, run });
+      waited?.();
+    },
     onProblem: (text) => problems.push(text),
   });
+  /**
+   * Resolves once every post in flight was answered, or a try waits for its
+   * next gap: a waiting try is still in flight, so `settled` alone would not.
+   * Call it after the work starts, since `settled` reads only the posts in
+   * flight when called.
+   */
+  const quiet = () =>
+    Promise.race([
+      pushes.settled(),
+      new Promise<void>((resolve) => {
+        waited = resolve;
+      }),
+    ]);
   /** Moves the clock to the next wait and runs it; answers how long that was. */
   const nextWait = async () => {
     waits.sort((a, b) => a.at - b.at);
@@ -168,11 +185,12 @@ function sender(registrations: () => DirectPhonePushRegistration[], problems: st
     if (!wait) throw new Error("nothing waits");
     const ms = wait.at - clock.now;
     clock.now = wait.at;
+    const answered = quiet();
     wait.run();
-    await pushes.settled();
+    await answered;
     return ms;
   };
-  return { pushes, client, forgotten, clock, waits, nextWait };
+  return { pushes, client, forgotten, clock, waits, quiet, nextWait };
 }
 
 describe("a direct card push", () => {
@@ -325,9 +343,11 @@ describe("a direct card push", () => {
 /**
  * The approved plan for incident alerts: a priority card's push that fails
  * for a short time still reaches the phone, once, since the card stands in
- * for a message that was tried again until it went through.
+ * for a message that was tried again until it went through. Kun's design
+ * pass, row 15, as the captain chose it: the retry lives in the direct
+ * transport and goes on until Apple answers, at most an hour.
  */
-describe("a priority card's push that failed for a passing reason", () => {
+describe("a priority card's push that got no answer", () => {
   /** The card as the cards broadcast carries it, unread. */
   const waitingCard: Card = {
     id: NOTICE.cardId,
@@ -344,15 +364,16 @@ describe("a priority card's push that failed for a passing reason", () => {
   const ids = () =>
     received.map(({ headers }) => [headers["apns-id"], headers["apns-collapse-id"]]);
 
-  it("is refused twice, then taken: it reaches the phone once and is withdrawn once seen", async () => {
-    answersFirst = [{ status: 503 }, { status: 429, reason: "TooManyRequests" }];
+  it("goes again twice, then is taken: it reaches the phone once and is withdrawn once seen", async () => {
+    answersFirst = ["cut", "reset"];
     const phone = direct(true);
-    const { pushes, client, clock, waits, nextWait } = sender(() => [phone]);
+    const { pushes, client, clock, waits, quiet, nextWait } = sender(() => [phone]);
     const hourEnds = String((clock.now + 3_600_000) / 1000);
     pushes.send(NOTICE);
+    const tried = quiet();
     pushes.observe([waitingCard]);
-    await pushes.settled();
-    expect([await nextWait(), await nextWait()]).toEqual([60_000, 120_000]);
+    await tried;
+    expect([await nextWait(), await nextWait()]).toEqual([5_000, 10_000]);
 
     expect(received).toHaveLength(3);
     // Taken: nothing more goes.
@@ -379,9 +400,9 @@ describe("a priority card's push that failed for a passing reason", () => {
   it("goes again after a cut, a reset and silence, which are no refusal, under one id Apple shows once", async () => {
     answersFirst = ["cut", "reset", "silent"];
     const problems: string[] = [];
-    const { pushes, client, waits, nextWait } = sender(() => [direct()], problems);
+    const { pushes, client, waits, quiet, nextWait } = sender(() => [direct()], problems);
     pushes.send(NOTICE);
-    await pushes.settled();
+    await quiet();
     expect([await nextWait(), await nextWait(), await nextWait()]).toEqual([5_000, 10_000, 20_000]);
     client.close();
 
@@ -402,7 +423,7 @@ describe("a priority card's push that failed for a passing reason", () => {
   });
 
   it("stops once the card is seen, answered or gone", async () => {
-    answer = { status: 503 };
+    answer = "cut";
     const ends: [string, Card[]][] = [
       ["seen", [{ ...waitingCard, currentUpdateSeen: true }]],
       ["answered", [{ ...waitingCard, awaiting: "answer" }]],
@@ -410,10 +431,11 @@ describe("a priority card's push that failed for a passing reason", () => {
     ];
     for (const [how, broadcast] of ends) {
       received = [];
-      const { pushes, client, waits, nextWait } = sender(() => [direct()]);
+      const { pushes, client, waits, quiet, nextWait } = sender(() => [direct()]);
       pushes.send(NOTICE);
+      const tried = quiet();
       pushes.observe([waitingCard]);
-      await pushes.settled();
+      await tried;
       pushes.observe(broadcast);
       // A newer update waiting unread does not start the old push again.
       pushes.observe([waitingCard]);
@@ -426,10 +448,10 @@ describe("a priority card's push that failed for a passing reason", () => {
 
   it("is tried after growing gaps, and no more once its hour is over", async () => {
     answer = "cut";
-    const { pushes, client, clock, waits, nextWait } = sender(() => [direct()]);
+    const { pushes, client, clock, waits, quiet, nextWait } = sender(() => [direct()]);
     const start = clock.now;
     pushes.send(NOTICE);
-    await pushes.settled();
+    await quiet();
     const gaps: number[] = [];
     let lastTry = 0;
     while (waits.length > 0) {
@@ -443,21 +465,29 @@ describe("a priority card's push that failed for a passing reason", () => {
     expect(lastTry).toBe(3_315_000);
   });
 
-  it("waits out a hold another push met, and its later failures hold no approval", async () => {
-    answersFirst = [{ status: 429 }, { status: 503 }, { status: 503 }];
-    const { pushes, client, clock, nextWait } = sender(() => [direct()]);
-    pushes.send(APPROVAL);
-    await pushes.settled();
-    clock.now += 20_000;
-    pushes.send(NOTICE);
-    await pushes.settled();
-    expect(received).toHaveLength(1);
-    expect([await nextWait(), await nextWait()]).toEqual([40_000, 60_000]);
-    expect(received).toHaveLength(3);
-    pushes.send({ ...APPROVAL, cardId: "card-secrets-use-two" });
-    await pushes.settled();
-    client.close();
-    expect(received).toHaveLength(4);
+  it("ends at Apple's answer, a 503 or a 429 too, and that phone's next minute is held", async () => {
+    for (const refusal of [{ status: 503 }, { status: 429, reason: "TooManyRequests" }]) {
+      answersFirst = [refusal];
+      received = [];
+      const problems: string[] = [];
+      const { pushes, client, clock, waits } = sender(() => [direct()], problems);
+      pushes.send(NOTICE);
+      await pushes.settled();
+      expect(received).toHaveLength(1);
+      expect(waits).toEqual([]);
+      expect(problems).toEqual([
+        `Apple refused a card push with ${refusal.status}${refusal.reason ? ` ${refusal.reason}` : ""}`,
+      ]);
+      clock.now += 59_000;
+      pushes.send({ ...NOTICE, cardId: "card-deploy-failing" });
+      await pushes.settled();
+      expect(received).toHaveLength(1);
+      clock.now += 2_000;
+      pushes.send({ ...NOTICE, cardId: "card-deploy-failing" });
+      await pushes.settled();
+      client.close();
+      expect(received).toHaveLength(2);
+    }
   });
 });
 
