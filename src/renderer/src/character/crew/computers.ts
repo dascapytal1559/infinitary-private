@@ -17,7 +17,7 @@ import {
   PROJECT_GROUP,
   unitOf,
 } from "./crewGroups";
-import { crewMotion } from "./crewMotion";
+import { crewMotion, ringedFormationRadius } from "./crewMotion";
 import {
   CrewOrbit,
   type CrewStatus,
@@ -28,7 +28,6 @@ import {
   type OrbitFrame,
   type PacketDirection,
 } from "./orbit";
-import { formationRadius } from "./orbitalPlanes";
 import type { OrganizationMark, ProjectSun } from "./orbitFrame";
 import {
   onRing,
@@ -506,7 +505,10 @@ export class ComputerOrbits extends CrewOrbit {
   }
   /** The home formation's edge, which every other group clears. */
   private homeEdge(crewed: ReadonlyMap<string, number>): number {
-    return formationRadius(crewed.get(HOME_COMPUTER) ?? 0) + CLUSTER_LAYOUT.glyphPx;
+    return (
+      ringedFormationRadius(crewed.get(HOME_COMPUTER) ?? 0, crewMotion.firstMate.ring) +
+      CLUSTER_LAYOUT.glyphPx
+    );
   }
   /** The seats `peers` take, in order: an organization's crewed members share one ring (`organizationRing`). */
   private units(peers: readonly Peer[], crewed: ReadonlyMap<string, number>) {
@@ -514,15 +516,24 @@ export class ComputerOrbits extends CrewOrbit {
     for (const peer of peers) units.set(peer.unit, [...(units.get(peer.unit) ?? []), peer]);
     return [...units].map(([id, members]) => {
       const held = members.filter((peer) => (crewed.get(peer.id) ?? 0) > 0);
-      const radii = held.map(
-        (peer) => formationRadius(crewed.get(peer.id) ?? 0) * CLUSTER_LAYOUT.sizeShare,
-      );
+      const radii = held.map((peer) => this.groupRadius(crewed, peer.id));
       const ring = organizationRing(radii);
       return { id, members, held, radii, ring, radius: ring.reach };
     });
   }
+  /** How far a group's formation reaches from its seat, at the groups' ring size. */
+  private groupRadius(crewed: ReadonlyMap<string, number>, id: string): number {
+    return (
+      ringedFormationRadius(crewed.get(id) ?? 0, crewMotion.groups.ring) * CLUSTER_LAYOUT.sizeShare
+    );
+  }
   private seatRoom(homeEdge: number): SeatRoom {
-    return { homeEdge, box: this.box, layout: CLUSTER_LAYOUT };
+    return {
+      homeEdge,
+      box: this.box,
+      layout: CLUSTER_LAYOUT,
+      stretch: crewMotion.projectRing.stretch,
+    };
   }
   /** The ids of each page's project groups (`seatPages`). */
   private projectPages(stage: readonly Peer[]): string[][] {
@@ -533,6 +544,8 @@ export class ComputerOrbits extends CrewOrbit {
       crewed.get(HOME_COMPUTER) ?? 0,
       this.box?.width,
       this.box?.height,
+      crewMotion.firstMate.ring,
+      crewMotion.groups.ring,
     ].join("|");
     if (this.pagesOf.key === key) return this.pagesOf.pages;
     const units = this.units(peers, crewed);
@@ -555,8 +568,7 @@ export class ComputerOrbits extends CrewOrbit {
   private targets(): Map<string, Target> {
     const crewed = this.crewed();
     const homeEdge = this.homeEdge(crewed);
-    const radiusOf = (id: string) =>
-      formationRadius(crewed.get(id) ?? 0) * CLUSTER_LAYOUT.sizeShare;
+    const radiusOf = (id: string) => this.groupRadius(crewed, id);
     const stage = this.computers();
     const seated = this.pagePeers(stage).filter((peer) => (crewed.get(peer.id) ?? 0) > 0);
     if (this.plan) {
@@ -627,6 +639,7 @@ export class ComputerOrbits extends CrewOrbit {
       this.box?.width,
       this.box?.height,
       pager,
+      crewMotion.projectRing.stretch,
     ].join("|");
     if (this.seatingOf?.key !== key)
       this.seatingOf = { key, seating: seatUnits(units, this.seatRoom(homeEdge), pager) };
@@ -722,7 +735,7 @@ export class ComputerOrbits extends CrewOrbit {
     const [home, ...peers] = this.computers();
     const out: ComputerCluster[] = [];
     if (home) {
-      const radius = formationRadius(super.present().length);
+      const radius = ringedFormationRadius(super.present().length, crewMotion.firstMate.ring);
       out.push({ ...home, x: 0, y: 0, labelY: 224, radius, near: 0.5, light: 1 });
     }
     for (const peer of peers) {
@@ -1044,7 +1057,7 @@ export class ComputerOrbits extends CrewOrbit {
       this.regroup();
     const legacy = super.update(now, settled, rush, warp, supernova, meteors);
     // A still frame, under reduced motion, keeps the rings where they stand.
-    if (this.seating && !settled) this.turned += dt * crewMotion.speed;
+    if (this.seating && !settled) this.turned += dt * crewMotion.projectRing.speed;
     this.settleSeats(dt, settled);
     const clusters = this.clusters();
     this.positions = new Map(clusters.map((c) => [c.id, c]));

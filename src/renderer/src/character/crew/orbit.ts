@@ -1,5 +1,5 @@
 import { BATCH_GATE } from "@shared/batchGate";
-import { crewMotion, ringSquash } from "./crewMotion";
+import { crewMotion } from "./crewMotion";
 // The crew orbit: where every live crewmate sits around the Firstmate, how
 // it got there, and how it leaves. One DOM-free, time-injected model in the
 // style of the character's machine (../machine.ts): the shell feeds it the
@@ -534,7 +534,7 @@ export class CrewOrbit {
     const spawnAt = settled ? now : Math.max(now, this.lastSpawnAt + this.tuning.staggerMs);
     if (!settled) this.lastSpawnAt = spawnAt;
     const count = this.roster().length + 1;
-    const ringR = ringRadiusFor(count, this.tuning);
+    const ringR = ringRadiusFor(count, this.tuning) * this.motion.ring;
     const counts = CROWDED_PLANES.map((_, i) => this.roster().filter((m) => m.plane === i).length);
     // Fill each orbit's seats before opening the next. Past both, the orbit
     // with fewer crew takes the arrival, the first on a tie.
@@ -893,10 +893,9 @@ export class CrewOrbit {
     const mix = this.planeBlend.x;
     const radius = orbitRadius * this.warpShrink;
     const flat = this.warpFlat;
-    const squash = ringSquash(this.tuning.tilt);
     const ring = {
       x: Math.cos(angle) * radius,
-      y: Math.sin(angle) * radius * (squash + (1 - squash) * flat),
+      y: Math.sin(angle) * radius * (this.tuning.tilt + (1 - this.tuning.tilt) * flat),
       z: 0,
       depth: 0.5 + 0.5 * Math.sin(angle),
     };
@@ -951,7 +950,7 @@ export class CrewOrbit {
     const ringOut = ringR * (1 + this.tuning.idleOffset);
     const traced = mix === 0 ? [...planes].slice(0, 1) : [...planes];
     return traced.map((plane) => {
-      const radius = ringOut + (planeRadius(plane, counts) - ringOut) * mix;
+      const radius = ringOut + (this.planeR(plane, counts) - ringOut) * mix;
       const centre = this.projectScene({ x: 0, y: 0, depth: 0.5 }, radius);
       const along = (angle: number) => {
         const today = this.scenePoint(plane, angle, radius);
@@ -972,6 +971,19 @@ export class CrewOrbit {
     return counts;
   }
 
+  /**
+   * This orbit's share of crew motion (./crewMotion.ts): a group's, whose
+   * scene a projection carries to its seat, or the first mate's own.
+   */
+  private get motion(): { speed: number; ring: number } {
+    return this.projection ? crewMotion.groups : crewMotion.firstMate;
+  }
+
+  /** A plane's radius at this orbit's ring size. */
+  private planeR(plane: number, counts: readonly number[]): number {
+    return planeRadius(plane, counts) * this.motion.ring;
+  }
+
   private layout(): { ringR: number; glyphK: number; roster: Crewmate[] } {
     const roster = this.roster();
     const n = roster.length;
@@ -979,7 +991,7 @@ export class CrewOrbit {
     const crowded = this.formation === "adaptive" && (n > 0 || this.programs.size > 0);
     if (crowded && !this.crowded) this.spacePlaneSlots(roster);
     this.crowded = crowded;
-    return { ringR: ringRadiusFor(n, this.tuning), glyphK: glyphScaleFor(n), roster };
+    return { ringR: ringRadiusFor(n, this.tuning) * this.motion.ring, glyphK: glyphScaleFor(n), roster };
   }
 
   private spacePlaneSlots(roster: Crewmate[]): void {
@@ -1088,10 +1100,10 @@ export class CrewOrbit {
       : 1;
     const travel = 1 + (CREW_RUSH.peak - 1) * level + (w ? warpCrewTravel(w.variant, w.sp) - 1 : 0);
     const lead = (travel - 1) * dt * 1000;
-    // Crew motion's speed (./crewMotion.ts) is a lead of the same kind, over
-    // the whole step rather than the clamped one, so a speed of 0 holds the
-    // orbits still across a long frame too; at 1 it is nothing.
-    const paced = travel * (crewMotion.speed - 1) * stepMs;
+    // This orbit's crew motion speed (./crewMotion.ts) is a lead of the same
+    // kind, over the whole step rather than the clamped one, so a speed of 0
+    // holds the orbits still across a long frame too; at 1 it is nothing.
+    const paced = travel * (this.motion.speed - 1) * stepMs;
     this.lead += lead + paced;
     const targetBlend = this.crowded ? 1 : 0;
     follow(this.planeBlend, targetBlend, dt, settled);
@@ -1149,7 +1161,7 @@ export class CrewOrbit {
       // Slot targets: the ring's slow revolution plus the crewmate's posture.
       const idleOut = 1 + tuning.idleOffset * (1 - c.work);
       const ringTarget = ringR * idleOut;
-      const targetR = ringTarget + (planeRadius(c.plane, counts) - ringTarget) * mix;
+      const targetR = ringTarget + (this.planeR(c.plane, counts) - ringTarget) * mix;
       let a: number;
       let r: number;
       let alpha = 1;
@@ -1416,7 +1428,7 @@ export class CrewOrbit {
       planeBlend: mix,
       travel,
       ringRadius: ringR,
-      ringTilt: ringSquash(tuning.tilt),
+      ringTilt: tuning.tilt,
       count: working + idle,
       working,
       idle,
@@ -1444,7 +1456,7 @@ export class CrewOrbit {
       return c !== undefined && c.phase !== "leaving" && !seats.has(id);
     });
     const orbits = counts.flatMap((n, plane) =>
-      n > 0 ? [{ plane, radius: planeRadius(plane, counts) * (1 + this.tuning.idleOffset) }] : [],
+      n > 0 ? [{ plane, radius: this.planeR(plane, counts) * (1 + this.tuning.idleOffset) }] : [],
     );
     const places = skyPlaces(order.length, orbits);
     const placeOf = new Map(order.map((id, i) => [id, places.points[i]]));

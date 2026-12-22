@@ -172,7 +172,8 @@ describe("the core, driven with no Electron in the process", () => {
         showCrewModelNames: false,
         dependencyArrows: "left",
         queuedRows: "two",
-        crewMotion: { size: 150, speed: 0, tilt: 50 },
+        crewMotion: { size: 150, firstMateSpeed: 45, groupRingSize: 115 },
+        crewSpotlight: "needs-you",
       },
     ]);
     await core.dispatch("inf:settings:notifications:set", [false]);
@@ -187,8 +188,19 @@ describe("the core, driven with no Electron in the process", () => {
       "window-size": { size: 110 },
       "crew-model-names": { visible: false },
       "crew-labels": { label: "off" },
-      // The captain's ask: a panel to tweak the home animations' orbit size and speed.
-      "crew-motion": { size: 150, speed: 0, tilt: 50 },
+      // The captain's ask: a panel to tweak the home animations' orbit size and
+      // speed; the Home orbits panel they approved reads every orbit's part.
+      "crew-motion": {
+        size: 150,
+        firstMateSpeed: 45,
+        firstMateRingSize: 100,
+        projectRingSpeed: 100,
+        projectRingStretch: 100,
+        groupRingSpeed: 100,
+        groupRingSize: 115,
+      },
+      // The same panel's Spotlight.
+      "crew-spotlight": { spotlight: "needs-you" },
       "dependency-arrows": { side: "left" },
       "queued-rows": { lines: "two" },
       "ambient-music": { on: true, paused: false, style: "quiet-cove", volume: 25 },

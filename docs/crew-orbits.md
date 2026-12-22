@@ -601,18 +601,30 @@ No private prototype code is imported.
 
 ## Crew motion
 
-The look's `crewMotion` holds three percents for the desktop's home page, each 100 for the app's own look: size (50 to 200), speed (0 to 400) and tilt (0 to 150).
-It has no Settings row: a panel reads it through `settings.current` and changes it as `crew-motion` (`docs/ui-plugins.md`), naming any of the three, and the first mate changes it through the same line when asked.
-CrewOrbit sets the factors in `crewMotion.ts`, one module ref like the stage clock, at the start of each frame.
+The look's `crewMotion` holds percents for the desktop's home page, each 100 for the app's own look: the scene's size (50 to 200); a speed (0 to 100) for the first mate's ring, the project ring and the group rings; a ring size (50 to 150) for the first mate's ring and the group rings; and the project ring's stretch (0 to 100).
+It has no Settings row: a panel reads it through `settings.current` and changes it as `crew-motion` (`docs/ui-plugins.md`), naming any of its parts, and the first mate changes it through the same line when asked.
+CrewOrbit sets the factors in `crewMotion.ts`, one module ref like the stage clock, at the start of each frame; the first mate's own orbit model reads the first mate's parts, and a group's model, the one a projection carries to its seat, reads the groups' parts.
 
 - Size multiplies the scene's fit (`frameScene` and its stylesheet form in `sceneFrame.ts`), so the whole scene, first mate and crew alike, draws larger or smaller round the same place, and no radius or clearance in scene px changes; past 100% the scene may reach beyond the room the panels leave, and the camera's zoom stops at the larger of its natural size and that rest.
   The crew canvases draw at the larger pixel ratio so a scene drawn larger stays sharp.
-- Speed is a lead on the orbit's clock, the same kind the black hole's rush lends, over each whole frame step: every orbit, plane, galaxy, program ring and the rings that seat groups turn at that share of their pace, 0 holds them still, and spawns, departures, packets, a waiting crewmate's circle round its blocker and the character keep their own pace.
+- Each speed is a lead on its orbit model's clock, the same kind the black hole's rush lends, over each whole frame step: the first mate's speed turns its ring, planes, galaxy and program rings, the groups' speed turns every group's, and the project ring's speed turns the ring the project groups sit on and the organization rings on it.
+  0 holds that orbit still while spawns, departures, packets, a waiting crewmate's circle round its blocker and the character keep their own pace.
+  No orbit turns faster than its own pace, so 100 is the most.
   A change takes effect from where each orbit stands, so a slider's drag never makes the crew jump.
-- Tilt multiplies each orbit's lean from face-on (`lean`): 0 shows every orbit face-on as a circle, and a lean stops at 80 degrees, short of edge-on.
-  The ring, the crowded planes, the galaxy, a program's moons, the ring that seats groups and the marks drawn on its plane read the same lean, so groups keep their clear air at any tilt the setting allows; it stops at 150% because past it the groups overlap one another.
+- Each ring size multiplies the radius its crew stand at, ring and crowded planes alike; the large fleet's galaxy keeps its own size.
+  The first mate's ring size moves the edge every group clears, and the groups' ring size the reach each group's seat is packed by, so the project groups keep their clear air at every size the setting allows.
+- The project ring's stretch takes the ring from the packed round ring (0) to filling the room the scene leaves (100), across and up and down alike; the scene's fit does not change with it.
 
-Phones keep their own scenes and constants; a phone's look carries no `crewMotion`, and a view whose hello does not list the `crew-motion` change is not sent it (`docs/saved-data-compatibility.md`, "Crew motion").
+Every orbit keeps its own lean; the scene has no tilt choice.
+Phones keep their own scenes and constants; a phone's look carries no `crewMotion`, and a view whose hello does not list both the `crew-motion` and `crew-motion-orbits` changes is not sent it (`docs/saved-data-compatibility.md`, "Crew motion").
+
+## Spotlight
+
+The look's `crewSpotlight` chooses which crew the crew animation keeps in full light: everyone (the default), the working crew, or the crew waiting on the captain, the ones the Tasks panel lists under Waiting on you and whose beacon the stage draws.
+Every other crewmate drops to the project focus's quarter of its light (`OUT_OF_FOCUS_LIGHT`), with its model name and state word; nothing hides or moves, and project suns and organization marks keep their light.
+A crewmate the spotlight keeps still follows the project focus and a crewmate's summary ("The project focus"), and the light eases over `--dur-med` as a crewmate starts or stops working or waiting (`inSpotlight`, `src/renderer/src/character/crew/focusLight.ts`).
+It has no Settings row: a panel reads it through `settings.current` and changes it as `crew-spotlight`, and the first mate changes it through the same line when asked.
+The phone's crew scene draws the home computer's spotlight with the same light (`docs/ios.md`, `docs/android.md`).
 
 ## Slowing near the pointer and the crewmate summary
 

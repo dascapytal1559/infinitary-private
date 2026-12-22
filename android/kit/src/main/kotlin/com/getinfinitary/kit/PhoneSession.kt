@@ -233,6 +233,14 @@ class PhoneSession(
     private val _homeGroupsCrew = MutableStateFlow(false)
     /** The computer answers its grouping, so the phone's Appearance offers its own choice. */
     val homeGroupsCrew: StateFlow<Boolean> = _homeGroupsCrew.asStateFlow()
+    private val _crewSpotlight = MutableStateFlow("everyone")
+    /**
+     * Which crew the computer's look keeps in full light (`crew-spotlight`, docs/android.md, "Spotlight"): everyone,
+     * working or needs-you, as heard at each reach or in a look push. The phone has no choice of its own, so a computer
+     * that does not list the change lights everyone.
+     */
+    val crewSpotlight: StateFlow<String> = _crewSpotlight.asStateFlow()
+    private var homeSpotlightsCrew = false
     /** The computer takes the scene's settled level: it lists the Android device kinds and the event's change. */
     private var homeTakesSceneLevel = false
     private val usageWaiting = PhoneDiagnosticsQueue()
@@ -895,6 +903,8 @@ class PhoneSession(
         homeTakesSceneLevel = PhoneContract.androidSystem in changes && PhoneContract.phoneSceneLevel in changes
         _homeGroupsCrew.value = PhoneContract.crewGrouping in changes
         if (!_homeGroupsCrew.value) _crewGrouping.value = null
+        homeSpotlightsCrew = PhoneContract.crewSpotlight in changes
+        if (!homeSpotlightsCrew) _crewSpotlight.value = "everyone"
         _homeTakesTailscale.value = PhoneContract.phoneTailscale in changes
         moveReach.homeKeepsGivenAddresses = PhoneContract.homeAddedAddresses in changes
         _homeTakesPictureSets.value = PhoneContract.pictureSets in changes
@@ -1027,6 +1037,10 @@ class PhoneSession(
             if (_homeGroupsCrew.value && channel == "inf:shell:preferences") (payload["appearance"] as? JsonObject)?.let { look ->
                 _crewGrouping.value = look["crewGrouping"].text ?: "computer"
             }
+            // A computer that lists the spotlight leaves it out of the look only for everyone.
+            if (homeSpotlightsCrew && channel == "inf:shell:preferences") (payload["appearance"] as? JsonObject)?.let { look ->
+                _crewSpotlight.value = look["crewSpotlight"].text ?: "everyone"
+            }
             if ((onPanelPush != null || readPages.isNotEmpty()) && _servesPanels.value && channel != null &&
                 channel in PhonePanelRequest.pushes && payload != null
             ) {
@@ -1128,6 +1142,7 @@ class PhoneSession(
             wakeReachWaiters()
             readDrafts()
             readCrewGrouping()
+            readCrewSpotlight()
             handUsage()
             attention.sendOwedSightings()
             strip.reached()
@@ -1686,6 +1701,16 @@ class PhoneSession(
         scope.launch {
             val value = runCatching { read(PhoneRequest.`crewGrouping`.raw) }.getOrNull() ?: return@launch
             if (_homeGroupsCrew.value) value["grouping"].text?.let { _crewGrouping.value = it }
+        }
+    }
+
+    /** Reads the computer's spotlight at each reach, as Settings reads it; a look push carries each later change. */
+    private fun readCrewSpotlight() {
+        if (!homeSpotlightsCrew || contact != PhoneReach.InReach) return
+        scope.launch {
+            val args = listOf(JsonArray(listOf(JsonPrimitive(PhoneContract.crewSpotlight))))
+            val value = runCatching { read(PhoneRequest.`settingsCurrent`.raw, args) }.getOrNull() ?: return@launch
+            if (homeSpotlightsCrew) _crewSpotlight.value = value[PhoneContract.crewSpotlight]["spotlight"].text ?: "everyone"
         }
     }
 

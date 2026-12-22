@@ -67,6 +67,7 @@ const PLACES: Readonly<Record<PanelChangeName, PanelChangePlace>> = {
   "crew-grouping": "window",
   "project-labels": "window",
   "crew-motion": "window",
+  "crew-spotlight": "window",
   "left-side": "window",
   "right-side": "window",
   "dependency-arrows": "window",

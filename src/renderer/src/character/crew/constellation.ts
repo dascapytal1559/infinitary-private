@@ -1,5 +1,4 @@
 import type { TaskView } from "@shared/tasks";
-import { lean } from "./crewMotion";
 
 /**
  * A program the host runs, drawn on the stage as its running parts circling
@@ -207,7 +206,7 @@ export function moonRings(count: number, gap: number = CONSTELLATION.crewGapPx):
     reach = radius;
     rings.push({
       radius: radius * scale,
-      tilt: lean(Math.max(0, CONSTELLATION.tiltDeg - j * CONSTELLATION.secondTiltDropDeg) * DEG),
+      tilt: Math.max(0, CONSTELLATION.tiltDeg - j * CONSTELLATION.secondTiltDropDeg) * DEG,
       node: j === 0 ? CONSTELLATION.firstNodeRad : CONSTELLATION.secondNodeRad,
       count: n,
     });

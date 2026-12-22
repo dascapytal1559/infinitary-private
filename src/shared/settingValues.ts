@@ -5,9 +5,9 @@ import {
   type Appearance,
   ambientStyleIn,
   crewLabelsOf,
+  crewMotionOf,
   DEFAULT_AMBIENT_VOLUME,
   DEFAULT_APPEARANCE,
-  DEFAULT_CREW_MOTION,
   DEFAULT_PANEL_SPACING,
   type ShellPreferences,
   type UiSize,
@@ -73,7 +73,10 @@ export const crewGroupingValue = (c: unknown) => ({
 export const projectLabelsValue = (c: unknown) => ({
   labels: look(c).projectLabels ?? ("icons" as const),
 });
-export const crewMotionValue = (c: unknown) => look(c).crewMotion ?? DEFAULT_CREW_MOTION;
+export const crewMotionValue = (c: unknown) => crewMotionOf(look(c).crewMotion);
+export const crewSpotlightValue = (c: unknown) => ({
+  spotlight: look(c).crewSpotlight ?? ("everyone" as const),
+});
 export const sideBySideValue = (c: unknown) => ({ on: look(c).sideBySideViews ?? true });
 export const settingsPlaceValue = (c: unknown) => ({
   place: look(c).settingsPlace ?? ("card" as const),

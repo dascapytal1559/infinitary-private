@@ -75,7 +75,9 @@ import {
   ambientVolumeSchema,
   appearanceSchema,
   crewLabelsOf,
+  crewMotionOf,
   crewMotionSchema,
+  crewSpotlightSchema,
   DEFAULT_AMBIENT_VOLUME,
   DEFAULT_APPEARANCE,
   DEFAULT_CREW_LABELS,
@@ -773,9 +775,16 @@ export class SettingsStore {
     return stars.success && stars.data?.length ? { starredForkFeatures: stars.data } : {};
   }
 
-  private crewMotion(): Pick<Appearance, "crewMotion"> {
+  private crewMotion(): Pick<Appearance, "crewMotion" | "crewSpotlight"> {
     const motion = crewMotionSchema.safeParse(this.get("crew-motion"));
-    return motion.success ? { crewMotion: motion.data } : {};
+    const spotlight = crewSpotlightSchema.safeParse(this.get("crew-spotlight"));
+    return {
+      // A row an earlier build wrote reads as this build's parts.
+      ...(motion.success ? { crewMotion: crewMotionOf(motion.data) } : {}),
+      ...(spotlight.success && spotlight.data !== "everyone"
+        ? { crewSpotlight: spotlight.data }
+        : {}),
+    };
   }
 
   private tasksRows(): Pick<Appearance, "dependencyArrows" | "queuedRows"> {
@@ -814,8 +823,9 @@ export class SettingsStore {
    * and queued rows are `dependency-arrows` and `queued-rows`, kept only for a
    * choice other than the default, as the starred fork features are
    * `fork-feature-stars`, kept only while some are, and the crew's motion is
-   * `crew-motion`, kept only while it differs from the default; a look
-   * without it, such as an older view's, keeps the saved one. A look saved paused, by this
+   * `crew-motion`, kept only while it differs from the default, and the
+   * crew's spotlight `crew-spotlight`, kept only while it is not everyone; a
+   * look without either, such as an older view's, keeps the saved one. A look saved paused, by this
    * build's read of the old `ambient-paused` row or by an older view, is
    * saved off and the row removed (`foldAmbientPause`). The person's own
    * styles and color themes are never saved here: they are the one list every
@@ -869,6 +879,7 @@ export class SettingsStore {
       queuedRows,
       starredForkFeatures,
       crewMotion,
+      crewSpotlight,
       usageWrapped,
       usageWrappedOpened,
       size: chosenSize,
@@ -924,9 +935,12 @@ export class SettingsStore {
     if (starredForkFeatures?.length) this.set("fork-feature-stars", starredForkFeatures);
     else this.remove("fork-feature-stars");
     if (crewMotion !== undefined) {
-      if (sameCrewMotion(crewMotion, DEFAULT_CREW_MOTION)) this.remove("crew-motion");
-      else this.set("crew-motion", crewMotion);
+      const motion = crewMotionOf(crewMotion);
+      if (sameCrewMotion(motion, DEFAULT_CREW_MOTION)) this.remove("crew-motion");
+      else this.set("crew-motion", motion);
     }
+    if (crewSpotlight === "everyone") this.remove("crew-spotlight");
+    else if (crewSpotlight !== undefined) this.set("crew-spotlight", crewSpotlight);
     if (colorTheme === undefined) this.remove("color-theme");
     else this.set("color-theme", { theme: colorTheme, base: look.theme });
     if (themeFollow === undefined) this.remove("theme-follow");

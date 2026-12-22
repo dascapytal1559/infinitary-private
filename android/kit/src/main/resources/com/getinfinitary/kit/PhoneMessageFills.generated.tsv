@@ -3313,6 +3313,7 @@ panelChangeCrewReasoning
 panelChangeCrewSlots		
 panelChangeCrewSlotsReset		
 panelChangeCrewSpeed		
+panelChangeCrewSpotlight		
 panelChangeCustomConnectionFile		
 panelChangeDecisionModel		
 panelChangeDecisionUseOff		

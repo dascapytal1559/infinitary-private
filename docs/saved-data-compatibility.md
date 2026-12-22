@@ -603,9 +603,16 @@ A computer that controls another keeps the choices in its own `appearance.json`,
 
 ## Crew motion
 
-The size, speed and tilt of the crew's orbits on the desktop's home page (`docs/crew-orbits.md`, "Crew motion") are the `crew-motion` settings row, written only while they differ from 100% each, so a profile that never chose them needs no migration and an older build ignores the row and draws the orbits as it always did.
-The appearance it hands a view carries `crewMotion` only for a view whose hello lists the `crew-motion` change (`unreadLook`), since an older view's strict look refuses a field it does not know.
+The crew orbits' size and each orbit's speed, ring size and stretch on the desktop's home page (`docs/crew-orbits.md`, "Crew motion") are the `crew-motion` settings row, written only while they differ from 100% each, so a profile that never chose them needs no migration and an older build ignores the row and draws the orbits as it always did.
+A row an earlier build wrote, with one `speed` for every orbit and a `tilt`, still reads: its speed, capped at 100, stands for each orbit's, and its tilt is dropped at the next write.
+The appearance it hands a view carries `crewMotion` only for a view whose hello lists both the `crew-motion` and `crew-motion-orbits` changes (`unreadLook`), since an older view's strict look refuses a field it does not know or needs the `speed` and `tilt` it no longer carries.
 A computer that controls another keeps it in its own `appearance.json`, as it keeps the starred features.
+
+## Crew spotlight
+
+Which crew the crew animation keeps in full light (`docs/crew-orbits.md`, "Spotlight") is the `crew-spotlight` settings row, written only while it is not everyone, so a profile that never chose it needs no migration and an older build ignores the row and lights everyone.
+The appearance it hands a view carries `crewSpotlight` only for a view whose hello lists the `crew-spotlight` change (`unreadLook`).
+A computer that controls another keeps it in its own `appearance.json`, as it keeps the crew motion.
 
 ## Theme following the computer
 

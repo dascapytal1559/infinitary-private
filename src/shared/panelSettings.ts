@@ -8,6 +8,7 @@ import {
   crewLabelsValue,
   crewModelNamesValue,
   crewMotionValue,
+  crewSpotlightValue,
   dependencyArrowsValue,
   enabledValue,
   fontsValue,
@@ -56,6 +57,7 @@ const readable = {
   "crew-model-names": { value: crewModelNamesValue },
   "crew-labels": { value: crewLabelsValue },
   "crew-motion": { value: crewMotionValue },
+  "crew-spotlight": { value: crewSpotlightValue },
   "dependency-arrows": { value: dependencyArrowsValue },
   "queued-rows": { value: queuedRowsValue },
   // A momentary hush stays inside the window; a pause is saved, so it reads.

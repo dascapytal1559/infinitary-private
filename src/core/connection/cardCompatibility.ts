@@ -60,6 +60,10 @@ export const TASKS_ROWS = contractChange("tasks-rows");
 export const FORK_FEATURE_STARS = contractChange("fork-feature-stars");
 /** The crew's orbit size, speed and tilt in the look (`crew-motion.md`). */
 export const CREW_MOTION = contractChange("crew-motion");
+/** The crew motion's speed and ring size for each orbit, in place of one speed and a tilt (`crew-motion-orbits.md`). */
+export const CREW_MOTION_ORBITS = contractChange("crew-motion-orbits");
+/** Which crew Home keeps in full light, in the look (`crew-spotlight.md`). */
+export const CREW_SPOTLIGHT = contractChange("crew-spotlight");
 /** Sizes below 100 in the look (`smaller-sizes.md`). */
 export const SMALLER_SIZES = contractChange("smaller-sizes");
 /**

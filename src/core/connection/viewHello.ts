@@ -19,6 +19,8 @@ import {
   CREW_GROUPING_NONE_UNREAD,
   CREW_LABELS,
   CREW_MOTION,
+  CREW_MOTION_ORBITS,
+  CREW_SPOTLIGHT,
   DEVICE_ADDS_BY_ADDRESS,
   DEVICE_SAVED_NAMES,
   FORGE_COMMIT_IDENTITY,
@@ -141,7 +143,10 @@ export function unreadLook(hello: ViewHello): string[] {
     ...(listsChange(hello.changes, SIDE_SWITCHES) ? [] : ["leftSide", "rightSide"]),
     ...(listsChange(hello.changes, TASKS_ROWS) ? [] : ["dependencyArrows", "queuedRows"]),
     ...(listsChange(hello.changes, FORK_FEATURE_STARS) ? [] : ["starredForkFeatures"]),
-    ...(listsChange(hello.changes, CREW_MOTION) ? [] : ["crewMotion"]),
+    ...(listsChange(hello.changes, CREW_MOTION) && listsChange(hello.changes, CREW_MOTION_ORBITS)
+      ? []
+      : ["crewMotion"]),
+    ...(listsChange(hello.changes, CREW_SPOTLIGHT) ? [] : ["crewSpotlight"]),
     ...(listsChange(hello.changes, SMALLER_SIZES) ? [] : [SIZES_BELOW_100]),
     ...(listsChange(hello.changes, COLOR_THEME) ? [] : ["colorTheme"]),
     ...(listsChange(hello.changes, OWN_COLOR_THEMES) ? [] : ["ownColorThemes"]),

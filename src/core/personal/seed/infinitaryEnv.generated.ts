@@ -1060,10 +1060,26 @@ declare module "@infinitary/contracts" {
     "crew-labels": { label: "model" | "key" | "short" | "off" };
     /**
      * How the crew orbits on the desktop's home page, each a percent where 100 is the app's own look:
-     * size 50 to 200 scales the whole scene, speed 0 to 400 how fast every orbit turns (0 holds them
-     * still), tilt 0 to 150 each orbit's lean from face-on. A change may name any of the three.
+     * size 50 to 200 scales the whole scene; each orbit's speed 0 to 100 is a share of its own pace (0
+     * holds it still): the first mate's ring, the ring the project groups sit on, and every group's
+     * own ring; the first mate's and the groups' ring size 50 to 150 spreads their crew out or pulls
+     * them in; the project ring's stretch 0 to 100 runs from round to filling the window. A change may
+     * name any of them.
      */
-    "crew-motion": { size: number; speed: number; tilt: number };
+    "crew-motion": {
+      size: number;
+      firstMateSpeed: number;
+      firstMateRingSize: number;
+      projectRingSpeed: number;
+      projectRingStretch: number;
+      groupRingSpeed: number;
+      groupRingSize: number;
+    };
+    /**
+     * Which crew the crew animation keeps in full light: everyone, the crew at work, or the crew the
+     * Tasks panel lists under Waiting on you; the rest drop to a quarter of their light.
+     */
+    "crew-spotlight": { spotlight: "everyone" | "working" | "needs-you" };
     "dependency-arrows": { side: "off" | "left" | "right" };
     "queued-rows": { lines: "one" | "two" };
     /** Whether the ambient music is on, paused by the captain, its style and its volume in percent. */
@@ -1574,6 +1590,7 @@ declare module "@infinitary/contracts" {
     | "crew-labels"
     | "crew-model-names"
     | "crew-motion"
+    | "crew-spotlight"
     | "crew-reasoning"
     | "crew-slots"
     | "crew-slots-reset"

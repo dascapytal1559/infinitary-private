@@ -35,6 +35,9 @@ final class PhoneSceneRenderer: NSObject, @unchecked Sendable {
         /// Whether `lit` names a computer: a grouped crewmate's rest lights its computer's crew across every group, while the
         /// held focus still lights a project (the desktop's `restedLight` with `computerOf`).
         var litComputer = false
+        /// The home computer's spotlight (`PhoneFocusLight.inSpotlight`): crew outside it keep a quarter of their light
+        /// whatever is lit.
+        var spotlight = "everyone"
         var suns = PhoneSceneSuns.none
         /// Names the drawing for the DEBUG frame sample (`characterEvidenceSource`).
         var source = ""
@@ -241,7 +244,7 @@ final class PhoneSceneRenderer: NSObject, @unchecked Sendable {
         let frame = lit(crew.frame(roster: roster, now: now, settled: still, warp: CharacterWarp.frame(pose, coreR: 280 * 0.27),
                                    supernova: CharacterSupernova.frame(pose, coreR: 280 * 0.27),
                                    meteors: CharacterMeteors.frame(pose, coreR: 280 * 0.27, home: cache.stormHome)),
-                        roster: roster, project: input.lit, byComputer: input.litComputer, elapsed: lightElapsed, duration: still ? 0 : PhoneTheme.surfaceSeconds)
+                        roster: roster, project: input.lit, byComputer: input.litComputer, spotlight: input.spotlight, elapsed: lightElapsed, duration: still ? 0 : PhoneTheme.surfaceSeconds)
         let palette = input.palette
         // A warp's wormhole and stars lie behind every crewmate and the first mate.
         if let warp = crew.warp {
@@ -274,8 +277,10 @@ final class PhoneSceneRenderer: NSObject, @unchecked Sendable {
 }
 
 extension PhoneSceneRenderer {
-    /// The frame with each crewmate's light eased toward the lit project and folded into its alpha; nothing moves.
-    fileprivate func lit(_ frame: PhoneSceneMotion.Frame, roster: PhoneSceneRoster, project: String?, byComputer: Bool, elapsed: Double, duration: Double) -> PhoneSceneMotion.Frame {
+    /// The frame with each crewmate's light eased toward the lit project, or the quarter outside the spotlight, and folded
+    /// into its alpha; nothing moves.
+    fileprivate func lit(_ frame: PhoneSceneMotion.Frame, roster: PhoneSceneRoster, project: String?, byComputer: Bool, spotlight: String,
+                         elapsed: Double, duration: Double) -> PhoneSceneMotion.Frame {
         let byOrganization = !byComputer && project?.hasPrefix(PhoneCrewGroups.organizationPrefix) == true
         let key = { (glyph: PhoneSceneMotion.Glyph) -> String in
             if byOrganization { return roster.units[glyph.group] ?? glyph.group }
@@ -283,15 +288,22 @@ extension PhoneSceneRenderer {
         }
         // A sun dims with its project's crew, and an organization's mark with all of its own; while a computer is lit, none
         // is out of the light.
-        let suns = PhoneSceneSuns.groups(roster).map { group -> (String, String) in
-            if byOrganization { return (group.id, roster.units[group.id] ?? group.id) }
-            return (group.id, byComputer ? project ?? "" : String(group.id.dropFirst(PhoneCrewGroups.prefix.count)))
+        let suns = PhoneSceneSuns.groups(roster).map { group -> (String, String?, Bool) in
+            if byOrganization { return (group.id, roster.units[group.id] ?? group.id, true) }
+            return (group.id, byComputer ? project ?? "" : String(group.id.dropFirst(PhoneCrewGroups.prefix.count)), true)
         }
-        let marks = roster.organizations.map { organization -> (String, String) in
+        let marks = roster.organizations.map { organization -> (String, String?, Bool) in
             let held = project.map { organization.members.contains(PhoneCrewGroups.prefix + $0) } == true
-            return (organization.id, byComputer || held ? project ?? "" : organization.id)
+            return (organization.id, byComputer || held ? project ?? "" : organization.id, true)
         }
-        lightMoving = PhoneFocusLight.step(frame.glyphs.map { ($0.task.id, key($0)) } + suns + marks, lit: project, state: &lights,
+        // The spotlight reads what the glyph draws: its working, which a computer out of reach never shows, as the
+        // desktop calls its crew idle, and the beacon while it shows (the desktop's frame drops a beacon at a thousandth),
+        // so the light leaves with the fading ring rather than before it.
+        let crew = frame.glyphs.map { glyph -> (String, String?, Bool) in
+            (glyph.task.id, key(glyph), PhoneFocusLight.inSpotlight(spotlight, working: !glyph.unknown && PhoneSceneRoster.working(glyph.task),
+                                                                    waiting: glyph.captain > 0.001))
+        }
+        lightMoving = PhoneFocusLight.step(crew + suns + marks, lit: project, state: &lights,
                                            elapsed: elapsed, duration: duration)
         guard lights.values.contains(where: { $0 != 1 }) else { return frame }
         var drawn = frame
@@ -345,6 +357,7 @@ struct PhoneSceneBackdrop {
     let bracketed: (task: String, computer: String)?
     var lit: String? = nil
     var litComputer = false
+    var spotlight = "everyone"
     var suns = PhoneSceneSuns.none
 
     struct Key: PreferenceKey {
@@ -365,7 +378,7 @@ extension View {
                                       still: backdrop.still, running: backdrop.running,
                                       offset: CGSize(width: backdrop.offset.width + stage.minX, height: backdrop.offset.height + stage.minY),
                                       scale: backdrop.scale, selection: backdrop.selection, bracketed: backdrop.bracketed, lit: backdrop.lit,
-                                      litComputer: backdrop.litComputer, suns: backdrop.suns)
+                                      litComputer: backdrop.litComputer, spotlight: backdrop.spotlight, suns: backdrop.suns)
                         // One surface per renderer: a new scene attaches its own drawing rather than borrowing the last one's.
                         .id(ObjectIdentifier(backdrop.renderer))
                 }
@@ -389,6 +402,7 @@ struct PhoneSceneSurface: UIViewRepresentable {
     var bracketed: (task: String, computer: String)?
     var lit: String?
     var litComputer = false
+    var spotlight = "everyone"
     var suns = PhoneSceneSuns.none
 
     func makeUIView(context: Context) -> PhoneSceneSurfaceView {
@@ -406,7 +420,7 @@ struct PhoneSceneSurface: UIViewRepresentable {
         #endif
         renderer.update(.init(roster: roster, state: state, fold: fold, still: still, running: running, offset: offset, scale: scale,
                               palette: CharacterPainter.Palette(context.environment), selection: selection, bracketed: bracketed, lit: lit,
-                              litComputer: litComputer, suns: suns, source: source))
+                              litComputer: litComputer, spotlight: spotlight, suns: suns, source: source))
     }
 
     static func dismantleUIView(_ view: PhoneSceneSurfaceView, coordinator: ()) {

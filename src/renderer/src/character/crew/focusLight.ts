@@ -1,4 +1,6 @@
+import type { CrewSpotlight } from "@shared/preferences";
 import type { OrbitFrame } from "./orbit";
+import type { CrewmateFrame } from "./orbitFrame";
 
 /**
  * The project focus on the stage (docs/project-focus.md, docs/crew-orbits.md
@@ -9,6 +11,10 @@ import type { OrbitFrame } from "./orbit";
  * keep their slot, speed, colour and solid; nothing is hidden and nothing
  * moves for it. The change eases over the surface move (`--dur-med`) and
  * back when focus clears; zero duration (reduced motion) is a cut.
+ *
+ * The look's spotlight (docs/crew-orbits.md, "Spotlight") dims the same way
+ * every crewmate outside it, whatever the focus; a crewmate it keeps follows
+ * the focus as before.
  */
 
 /** The light a crewmate of another project keeps: the captain's staged level on INF-1091. */
@@ -22,6 +28,8 @@ export type FocusLightInput = {
   computers?: boolean;
   /** The projects of the organization rested on: they alone stay lit, whatever `project` says. */
   among?: ReadonlySet<string>;
+  /** Which crew the look keeps lit; missing lights everyone. */
+  spotlight?: CrewSpotlight;
 };
 
 /** Each crewmate's light as it eases, by task id. */
@@ -42,7 +50,13 @@ export function restedLight(
   computerOf?: (taskId: string) => string,
 ): FocusLightInput {
   if (rested === null) return input;
-  if (computerOf) return { project: computerOf(rested), projectOf: computerOf, computers: true };
+  if (computerOf)
+    return {
+      project: computerOf(rested),
+      projectOf: computerOf,
+      computers: true,
+      ...(input.spotlight ? { spotlight: input.spotlight } : {}),
+    };
   const project = input.projectOf(rested);
   return project === undefined || project === input.project ? input : { ...input, project };
 }
@@ -53,6 +67,20 @@ export function lightTarget(input: FocusLightInput, taskId: string): number {
   if (input.project === null) return 1;
   const project = input.projectOf(taskId);
   return project === undefined || project === input.project ? 1 : OUT_OF_FOCUS_LIGHT;
+}
+
+/**
+ * Whether the spotlight keeps `crewmate` lit: one at work for working, and for
+ * needs-you one wearing the waiting-on-you beacon (the Tasks panel's Waiting
+ * on you), which eases out with the beacon once the wait ends.
+ */
+export function inSpotlight(
+  spotlight: CrewSpotlight | undefined,
+  crewmate: Pick<CrewmateFrame, "status" | "captain">,
+): boolean {
+  if (spotlight === "working") return crewmate.status === "working";
+  if (spotlight === "needs-you") return (crewmate.captain ?? 0) > 0;
+  return true;
 }
 
 /**
@@ -81,7 +109,8 @@ export function lightFrame(
     return light;
   };
   const crew = frame.crew.map((cm) => {
-    const light = ease(cm.id, lightTarget(input, cm.id));
+    const target = inSpotlight(input.spotlight, cm) ? lightTarget(input, cm.id) : OUT_OF_FOCUS_LIGHT;
+    const light = ease(cm.id, target);
     if (light === 1) return cm;
     changed = true;
     return { ...cm, alpha: cm.alpha * light };

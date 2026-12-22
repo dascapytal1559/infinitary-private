@@ -9,7 +9,9 @@ import {
   crewGroupingSchema,
   crewLabelsOf,
   crewLabelsSchema,
+  CREW_MOTION_PARTS,
   crewMotionSchema,
+  crewSpotlightSchema,
   DEFAULT_CREW_LABELS,
   defaultCardSizeSchema,
   panelSpacingSchema,
@@ -23,6 +25,7 @@ import {
   crewLabelsValue,
   crewModelNamesValue,
   crewMotionValue,
+  crewSpotlightValue,
   dependencyArrowsValue,
   leftSideValue,
   panelSpacingValue,
@@ -45,7 +48,17 @@ const CREW_LABEL_DONE: Record<CrewLabels, string> = {
   off: "off",
 };
 
-const CREW_MOTION_PARTS = ["size", "speed", "tilt"] as const;
+/** A crew motion change: any of this build's parts, never an earlier build's speed or tilt. */
+const crewMotionChangeSchema = crewMotionSchema
+  .pick({
+    firstMateSpeed: true,
+    firstMateRingSize: true,
+    projectRingSpeed: true,
+    projectRingStretch: true,
+    groupRingSpeed: true,
+    groupRingSize: true,
+  })
+  .extend({ size: crewMotionSchema.shape.size.optional() });
 
 /**
  * Settings → Appearance's lines past the theme and fonts, and Usage's unit:
@@ -261,13 +274,13 @@ export const appearanceLines = {
     tier: "asked",
     change: "inf:settings:appearance:set",
     current: "inf:settings:appearance:get",
-    // Any of the three: a slider's change names only its own.
-    value: crewMotionSchema.partial().refine((v) => Object.keys(v).length > 0, {
+    // Any part: a slider's change names only its own.
+    value: crewMotionChangeSchema.refine((v) => Object.keys(v).length > 0, {
       // i18n-exempt: served to the first mate, a model, never shown
-      message: "Name size, speed, tilt or more than one.",
+      message: "Name at least one of size, firstMateSpeed, firstMateRingSize, projectRingSpeed, projectRingStretch, groupRingSpeed and groupRingSize.",
     }),
     // i18n-exempt: served to the first mate, a model, never shown
-    line: "How the crew orbits on this computer's home page, when asked, each a percent where 100 (the default) is the app's own look: size 50 to 200 scales the whole scene, first mate included; speed 0 to 400 sets how fast every orbit turns, 0 holding them still while crew still arrive and leave; tilt 0 to 150 leans each orbit from face-on (0) toward edge-on. Name any of the three; the others keep their values. Phones keep their own look.",
+    line: "How the crew orbits on this computer's home page, when asked, each a percent where 100 (the default) is the app's own look. size 50 to 200 scales the whole scene, first mate included. Each orbit has its own speed, 0 to 100, where 0 holds it still while crew still arrive and leave and nothing turns faster than 100: firstMateSpeed for the first mate's ring, projectRingSpeed for the ring the project groups sit on while grouped by project, groupRingSpeed for the crew orbits of every project or computer group. firstMateRingSize and groupRingSize, 50 to 150, spread those orbits' crew out or pull them in. projectRingStretch, 0 to 100, takes the project groups' ring from round (0) to filling the window (100). Name any of them; the others keep their values. Phones keep their own look.",
     toRequest: (v, current) => [
       { ...(current as Appearance), crewMotion: { ...crewMotionValue(current), ...v } },
     ],
@@ -282,6 +295,25 @@ export const appearanceLines = {
       `crew motion ${CREW_MOTION_PARTS.filter((k) => from[k] !== to[k])
         .map((k) => `${k} ${from[k]}% → ${to[k]}%`)
         .join(", ")}`,
+  },
+  "crew-spotlight": {
+    fields: ["crewSpotlight"],
+    area: "appearance",
+    tier: "asked",
+    change: "inf:settings:appearance:set",
+    current: "inf:settings:appearance:get",
+    value: z.strictObject({ spotlight: crewSpotlightSchema }),
+    // i18n-exempt: served to the first mate, a model, never shown
+    line: "Which crew the crew animation keeps in full light, when asked: everyone (the default); working, the crew at work; or needs-you, the crew the Tasks panel lists under Waiting on you. The rest drop to a quarter of their light, as for another project's focus; nothing moves or hides. It applies on this computer's home page and on every phone.",
+    toRequest: (v, current) => [{ ...(current as Appearance), crewSpotlight: v.spotlight }],
+    readValue: crewSpotlightValue,
+    // i18n-exempt: a catalog action's Activity line without doneSaid stays English (docs/i18n.md, "Saved facts")
+    done: (v) =>
+      v.spotlight === "working"
+        ? "crew spotlight on the working crew"
+        : v.spotlight === "needs-you"
+          ? "crew spotlight on the crew waiting on you"
+          : "crew spotlight on everyone",
   },
   "ambient-away": {
     fields: ["ambientPlaysWhenAway"],

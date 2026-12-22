@@ -1,5 +1,10 @@
 import { DEFAULT_DICTATION } from "@shared/dictation";
-import { type Appearance, appearanceSchema, DEFAULT_CREW_LABELS } from "@shared/preferences";
+import {
+  type Appearance,
+  appearanceSchema,
+  DEFAULT_CREW_LABELS,
+  DEFAULT_CREW_MOTION,
+} from "@shared/preferences";
 import { startFollowing, stopFollowing } from "@shared/themeFollow";
 import { describe, expect, it } from "vitest";
 import { openInMemoryDatabase } from "./db";
@@ -269,14 +274,59 @@ describe("SettingsStore preferences", () => {
       db.prepare("SELECT value FROM settings WHERE key = ?").get(key) as
         | { value: string }
         | undefined;
-    const chosen = { size: 150, speed: 0, tilt: 50 };
+    const chosen = {
+      size: 150,
+      firstMateSpeed: 45,
+      firstMateRingSize: 110,
+      projectRingSpeed: 0,
+      projectRingStretch: 30,
+      groupRingSpeed: 100,
+      groupRingSize: 115,
+    };
     settings.setAppearance({ theme: "dark", crewMotion: chosen });
     expect(row("appearance")?.value).not.toContain("crewMotion");
     settings.setAppearance({ theme: "light", washStrength: 30 });
     expect(new SettingsStore(db).getAppearance().crewMotion).toEqual(chosen);
-    settings.setAppearance({ theme: "light", crewMotion: { size: 100, speed: 100, tilt: 100 } });
+    settings.setAppearance({ theme: "light", crewMotion: DEFAULT_CREW_MOTION });
     expect(row("crew-motion")).toBeUndefined();
     expect(new SettingsStore(db).getAppearance().crewMotion).toBeUndefined();
+  });
+
+  // A row an earlier build kept, with one speed for every orbit and a tilt,
+  // reads as each orbit's speed; the Home orbits panel has no tilt.
+  it("reads an earlier build's crew motion row as a speed for every orbit", () => {
+    const db = openInMemoryDatabase();
+    db.prepare("INSERT INTO settings (key, value) VALUES (?, ?)").run(
+      "crew-motion",
+      JSON.stringify({ size: 150, speed: 40, tilt: 50 }),
+    );
+    expect(new SettingsStore(db).getAppearance().crewMotion).toEqual({
+      size: 150,
+      firstMateSpeed: 40,
+      firstMateRingSize: 100,
+      projectRingSpeed: 40,
+      projectRingStretch: 100,
+      groupRingSpeed: 40,
+      groupRingSize: 100,
+    });
+  });
+
+  // The Home orbits panel the captain approved: Spotlight keeps everyone in
+  // full light until a panel chooses otherwise, in a row of its own.
+  it("keeps the crew spotlight in a row of its own until it is back to everyone", () => {
+    const db = openInMemoryDatabase();
+    const settings = new SettingsStore(db);
+    const row = (key: string) =>
+      db.prepare("SELECT value FROM settings WHERE key = ?").get(key) as
+        | { value: string }
+        | undefined;
+    settings.setAppearance({ theme: "dark", crewSpotlight: "working" });
+    expect(row("appearance")?.value).not.toContain("crewSpotlight");
+    settings.setAppearance({ theme: "light", washStrength: 30 });
+    expect(new SettingsStore(db).getAppearance().crewSpotlight).toBe("working");
+    settings.setAppearance({ theme: "light", crewSpotlight: "everyone" });
+    expect(row("crew-spotlight")).toBeUndefined();
+    expect(new SettingsStore(db).getAppearance().crewSpotlight).toBeUndefined();
   });
 
   // Settings → Panels, "Tasks": arrows start on the right and queued rows on one

@@ -9,6 +9,8 @@ import {
   type CrewGrouping,
   type CrewLabels,
   type CrewMotion,
+  type CrewSpotlight,
+  crewMotionOf,
   crewLabelsOf,
   DEFAULT_AMBIENT_STYLE,
   DEFAULT_AMBIENT_VOLUME,
@@ -93,8 +95,10 @@ export type AppearanceSlice = {
   crewGrouping: CrewGrouping;
   /** What names a project group on the home page (docs/crew-orbits.md, "Project suns"). */
   projectLabels: ProjectLabels;
-  /** The crew orbits' size, speed and tilt on the home page (docs/crew-orbits.md, "Crew motion"). */
+  /** The scene's size and each crew orbit's speed, ring size and stretch on the home page (docs/crew-orbits.md, "Crew motion"). */
   crewMotion: CrewMotion;
+  /** Which crew the home page keeps in full light (docs/crew-orbits.md, "Spotlight"). */
+  crewSpotlight: CrewSpotlight;
   /** Whether the main stage shows the stack or the list of its cards (docs/renderer.md, "The list view"). */
   cardView: CardView;
   /** Where Settings opens: a card on the stage or the whole window (docs/renderer.md, "Where Settings opens"). */
@@ -195,7 +199,8 @@ function lookOf(s: ShellState, appearance: Appearance): Partial<ShellState> {
     starredForkFeatures: appearance.starredForkFeatures ?? NO_STARS,
     crewGrouping: appearance.crewGrouping ?? "computer",
     projectLabels: appearance.projectLabels ?? "icons",
-    crewMotion: appearance.crewMotion ?? DEFAULT_CREW_MOTION,
+    crewMotion: crewMotionOf(appearance.crewMotion),
+    crewSpotlight: appearance.crewSpotlight ?? "everyone",
     // The card overlay always shows the stack, one card alone, whatever view
     // the window keeps (docs/card-overlay.md). A save starts from the look on
     // disk, never from these, so the overlay leaves the window's look as it is.
@@ -321,6 +326,7 @@ export function appearanceSlice(set: ShellSet, get: ShellGet): AppearanceSlice {
         crewGrouping: s.crewGrouping,
         projectLabels: s.projectLabels,
         crewMotion: s.crewMotion,
+        crewSpotlight: s.crewSpotlight,
         cardView: s.cardView,
         settingsPlace: s.settingsPlace,
         panelSpacing: s.panelSpacing,
@@ -383,6 +389,7 @@ export function appearanceSlice(set: ShellSet, get: ShellGet): AppearanceSlice {
     crewGrouping: "computer",
     projectLabels: "icons",
     crewMotion: DEFAULT_CREW_MOTION,
+    crewSpotlight: "everyone",
     cardView: "stack",
     settingsPlace: "card",
     panelSpacing: DEFAULT_PANEL_SPACING,

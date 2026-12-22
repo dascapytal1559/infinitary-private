@@ -1,5 +1,4 @@
 import { DEPENDENCY_VISUAL } from "@shared/dependencyVisual";
-import { lean } from "./crewMotion";
 import { CROWDED_PLANES } from "./orbitalPlanes";
 
 /**
@@ -16,7 +15,7 @@ type Vec3 = [number, number, number];
 export function planeAxes(plane: number, angle: number): { radial: Vec3; normal: Vec3 } {
   const p = CROWDED_PLANES[plane];
   if (!p) throw new Error("Unknown orbital plane");
-  const inclination = lean((p.inclination * Math.PI) / 180);
+  const inclination = (p.inclination * Math.PI) / 180;
   const c = Math.cos(p.node);
   const s = Math.sin(p.node);
   const radial: Vec3 = [

@@ -1,5 +1,4 @@
 import type { CLUSTER_LAYOUT } from "./computers";
-import { lean } from "./crewMotion";
 import { CROWDED_PLANES, GROWING_RING, projectPlane } from "./orbitalPlanes";
 
 /**
@@ -45,15 +44,15 @@ export const CROWDED_PAGE = {
 const ORGANIZATION_GAP_PX = 26;
 const ORGANIZATION_MIDDLE_PX = 28;
 
-/** How far a circle of radius 1 on the plane reaches across and up or down the screen, at the chosen tilt. */
-export function ringReach(): { x: number; y: number } {
+/** How far a circle of radius 1 on the plane reaches across and up or down the screen. */
+export const RING_REACH = (() => {
   const { node, inclination } = CROWDED_PLANES[0];
-  const flat = Math.cos(lean(inclination * DEG));
+  const flat = Math.cos(inclination * DEG);
   return {
     x: Math.hypot(Math.cos(node), flat * Math.sin(node)),
     y: Math.hypot(Math.sin(node), flat * Math.cos(node)),
   };
-}
+})();
 
 /** The point at `angle` on a ring round its own middle, and how near the viewer it is: 0 the far end, 1 the near one. */
 export function onRing(angle: number, radius: number): { x: number; y: number; near: number } {
@@ -118,7 +117,7 @@ export function organizationRing(radii: readonly number[]): {
       ? { ring: 0, angles: radii.map(() => 0) }
       : pack(radii, ORGANIZATION_GAP_PX, widest + ORGANIZATION_MIDDLE_PX);
   const reach = ring + widest;
-  return { ring, reach, below: reach * ringReach().y, angles };
+  return { ring, reach, below: reach * RING_REACH.y, angles };
 }
 
 /** One page's seats on the ring round the first mate. */
@@ -141,17 +140,24 @@ export type SeatRoom = {
   /** Null before the stage has measured itself: then nothing shrinks or stretches. */
   box: SeatBox | null;
   layout: Layout;
+  /**
+   * How far the ring stretches into the room, 0 to 1: 0 keeps the packed
+   * ring round, 1 fills the room (crew motion's project ring stretch,
+   * ./crewMotion.ts). Missing is 1.
+   */
+  stretch?: number;
 };
 
 /**
  * Where each unit of one page sits: in order round one ring on the crew's
  * plane. The scene's fit counts the reach of a whole turn, so it never zooms
  * while the ring turns; then the ring alone stretches, across and up and down,
- * into the room that is left, and the groups on it keep their shape.
+ * `stretch` of the way into the room that is left, and the groups on it keep
+ * their shape.
  */
 export function seatUnits(
   units: readonly SeatUnit[],
-  { homeEdge, box, layout }: SeatRoom,
+  { homeEdge, box, layout, stretch = 1 }: SeatRoom,
   pager = 0,
 ): Seating {
   const radii = units.map((unit) => unit.radius);
@@ -161,18 +167,19 @@ export function seatUnits(
     layout.gapPx + layout.stackPx,
     homeEdge + layout.gapPx + widest,
   );
-  const reach = ringReach();
-  const beside = widest * reach.x + layout.glyphPx + layout.sideMarginPx;
-  const under = widest * reach.y + layout.endMarginPx + pager;
-  const x = ring * reach.x;
-  const y = ring * reach.y;
+  const beside = widest * RING_REACH.x + layout.glyphPx + layout.sideMarginPx;
+  const under = widest * RING_REACH.y + layout.endMarginPx + pager;
+  const x = ring * RING_REACH.x;
+  const y = ring * RING_REACH.y;
   const fit = box ? Math.min(1, box.width / 2 / (x + beside), box.height / 2 / (y + under)) : 1;
   const drawn = Math.max(layout.minFit, fit);
   const halfWidth = Math.max(x + beside, box ? box.width / 2 / drawn : 0);
   const halfHeight = Math.max(y + under, box ? box.height / 2 / drawn : 0);
+  // The room never leaves less than the packed ring, so each axis only grows.
+  const into = (room: number) => ring + (room - ring) * stretch;
   return {
-    across: (ring * (halfWidth - beside)) / x,
-    down: (ring * (halfHeight - under)) / y,
+    across: into((ring * (halfWidth - beside)) / x),
+    down: into((ring * (halfHeight - under)) / y),
     angles: new Map(units.map((unit, i) => [unit.id, angles[i] ?? 0])),
     fit,
     halfWidth,

@@ -3,7 +3,9 @@ import type { CrewWord } from "@shared/firstRun";
 import { formatNumber } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
 import {
+  CREW_MOTION_PARTS,
   type CrewMotion,
+  type CrewSpotlight,
   DEFAULT_CREW_MOTION,
   type ProjectLabels,
   type Theme,
@@ -188,8 +190,10 @@ export type CrewOrbitProps = {
   organizationIcons?: Readonly<Record<string, string | undefined>>;
   /** What names each project's sun and each group: its icon or its name. */
   projectLabels?: ProjectLabels;
-  /** The orbits' size, speed and tilt (./crewMotion.ts); missing is the app's own look. */
+  /** The scene's size and each orbit's speed, ring size and stretch (./crewMotion.ts); missing is the app's own look. */
   motion?: CrewMotion;
+  /** Which crew stay in full light (./focusLight.ts, `inSpotlight`); missing is everyone. */
+  spotlight?: CrewSpotlight;
 };
 
 const NO_FOCUS: FocusLightInput = { project: null, projectOf: () => undefined };
@@ -320,6 +324,7 @@ export function CrewOrbit({
   organizationIcons,
   projectLabels,
   motion = DEFAULT_CREW_MOTION,
+  spotlight = "everyone",
 }: CrewOrbitProps) {
   // A command bumps the version: the loop restarts on it, so a reduced-motion
   // still repaints the new roster.
@@ -973,11 +978,11 @@ export function CrewOrbit({
     [focus, shown, leaving, byProject, model],
   );
   const among = organizations.find((mark) => mark.id === restedOrganization)?.projectIds.join(" ");
-  const litWith = useMemo(
-    () =>
-      among === undefined ? lit : { ...(focus ?? NO_FOCUS), among: new Set(among.split(" ")) },
-    [lit, focus, among],
-  );
+  const litWith = useMemo(() => {
+    const held =
+      among === undefined ? lit : { ...(focus ?? NO_FOCUS), among: new Set(among.split(" ")) };
+    return spotlight === "everyone" ? held : { ...held, spotlight };
+  }, [lit, focus, among, spotlight]);
   const focusRef = useRef(litWith);
   focusRef.current = litWith;
   const motionRef = useRef(motion);
@@ -1369,7 +1374,7 @@ export function CrewOrbit({
         scale,
       );
     },
-    `${extent}:${version}:${viewportWidth}:${viewportHeight}:${roomKey}:${labelKey}:${shownColors}:${lit.project ?? ""}:${among ?? ""}:${motion.size}/${motion.speed}/${motion.tilt}`,
+    `${extent}:${version}:${viewportWidth}:${viewportHeight}:${roomKey}:${labelKey}:${shownColors}:${lit.project ?? ""}:${among ?? ""}:${CREW_MOTION_PARTS.map((part) => motion[part]).join("/")}:${spotlight}`,
     { followsCards: true },
   );
   // While the loop is stopped, each change to the crew steps it once, so the

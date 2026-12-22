@@ -112139,6 +112139,36 @@
                 "minimum": 50,
                 "maximum": 200
               },
+              "firstMateSpeed": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 100
+              },
+              "firstMateRingSize": {
+                "type": "integer",
+                "minimum": 50,
+                "maximum": 150
+              },
+              "projectRingSpeed": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 100
+              },
+              "projectRingStretch": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 100
+              },
+              "groupRingSpeed": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 100
+              },
+              "groupRingSize": {
+                "type": "integer",
+                "minimum": 50,
+                "maximum": 150
+              },
               "speed": {
                 "type": "integer",
                 "minimum": 0,
@@ -112151,9 +112181,15 @@
               }
             },
             "required": [
-              "size",
-              "speed",
-              "tilt"
+              "size"
+            ]
+          },
+          "crewSpotlight": {
+            "type": "string",
+            "enum": [
+              "everyone",
+              "working",
+              "needs-you"
             ]
           },
           "ambientMusic": {
@@ -125114,6 +125150,36 @@
                     "minimum": 50,
                     "maximum": 200
                   },
+                  "firstMateSpeed": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 100
+                  },
+                  "firstMateRingSize": {
+                    "type": "integer",
+                    "minimum": 50,
+                    "maximum": 150
+                  },
+                  "projectRingSpeed": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 100
+                  },
+                  "projectRingStretch": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 100
+                  },
+                  "groupRingSpeed": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 100
+                  },
+                  "groupRingSize": {
+                    "type": "integer",
+                    "minimum": 50,
+                    "maximum": 150
+                  },
                   "speed": {
                     "type": "integer",
                     "minimum": 0,
@@ -125126,11 +125192,17 @@
                   }
                 },
                 "required": [
-                  "size",
-                  "speed",
-                  "tilt"
+                  "size"
                 ],
                 "additionalProperties": false
+              },
+              "crewSpotlight": {
+                "type": "string",
+                "enum": [
+                  "everyone",
+                  "working",
+                  "needs-you"
+                ]
               },
               "ambientMusic": {
                 "type": "boolean"
@@ -127226,6 +127298,36 @@
                 "minimum": 50,
                 "maximum": 200
               },
+              "firstMateSpeed": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 100
+              },
+              "firstMateRingSize": {
+                "type": "integer",
+                "minimum": 50,
+                "maximum": 150
+              },
+              "projectRingSpeed": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 100
+              },
+              "projectRingStretch": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 100
+              },
+              "groupRingSpeed": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 100
+              },
+              "groupRingSize": {
+                "type": "integer",
+                "minimum": 50,
+                "maximum": 150
+              },
               "speed": {
                 "type": "integer",
                 "minimum": 0,
@@ -127238,9 +127340,15 @@
               }
             },
             "required": [
-              "size",
-              "speed",
-              "tilt"
+              "size"
+            ]
+          },
+          "crewSpotlight": {
+            "type": "string",
+            "enum": [
+              "everyone",
+              "working",
+              "needs-you"
             ]
           },
           "ambientMusic": {
@@ -129127,7 +129235,7 @@
         "prefixItems": [
           {
             "minItems": 1,
-            "maxItems": 15,
+            "maxItems": 16,
             "type": "array",
             "items": {
               "type": "string",
@@ -129139,6 +129247,7 @@
                 "crew-model-names",
                 "crew-labels",
                 "crew-motion",
+                "crew-spotlight",
                 "dependency-arrows",
                 "queued-rows",
                 "ambient-music",
@@ -129995,6 +130104,36 @@
                     "minimum": 50,
                     "maximum": 200
                   },
+                  "firstMateSpeed": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 100
+                  },
+                  "firstMateRingSize": {
+                    "type": "integer",
+                    "minimum": 50,
+                    "maximum": 150
+                  },
+                  "projectRingSpeed": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 100
+                  },
+                  "projectRingStretch": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 100
+                  },
+                  "groupRingSpeed": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 100
+                  },
+                  "groupRingSize": {
+                    "type": "integer",
+                    "minimum": 50,
+                    "maximum": 150
+                  },
                   "speed": {
                     "type": "integer",
                     "minimum": 0,
@@ -130007,9 +130146,15 @@
                   }
                 },
                 "required": [
-                  "size",
-                  "speed",
-                  "tilt"
+                  "size"
+                ]
+              },
+              "crewSpotlight": {
+                "type": "string",
+                "enum": [
+                  "everyone",
+                  "working",
+                  "needs-you"
                 ]
               },
               "ambientMusic": {
@@ -153205,6 +153350,7 @@
                       "crew-grouping",
                       "project-labels",
                       "crew-motion",
+                      "crew-spotlight",
                       "side-by-side-views",
                       "settings-place",
                       "panel-spacing",
@@ -153922,6 +154068,7 @@
                       "crew-grouping",
                       "project-labels",
                       "crew-motion",
+                      "crew-spotlight",
                       "side-by-side-views",
                       "settings-place",
                       "panel-spacing",
@@ -154858,6 +155005,7 @@
                       "crew-grouping",
                       "project-labels",
                       "crew-motion",
+                      "crew-spotlight",
                       "side-by-side-views",
                       "settings-place",
                       "panel-spacing",
@@ -188698,6 +188846,7 @@
                       "crew-grouping",
                       "project-labels",
                       "crew-motion",
+                      "crew-spotlight",
                       "side-by-side-views",
                       "settings-place",
                       "panel-spacing",
@@ -189415,6 +189564,7 @@
                       "crew-grouping",
                       "project-labels",
                       "crew-motion",
+                      "crew-spotlight",
                       "side-by-side-views",
                       "settings-place",
                       "panel-spacing",
@@ -190211,6 +190361,7 @@
                       "crew-grouping",
                       "project-labels",
                       "crew-motion",
+                      "crew-spotlight",
                       "side-by-side-views",
                       "settings-place",
                       "panel-spacing",
@@ -190696,6 +190847,36 @@
                     "minimum": 50,
                     "maximum": 200
                   },
+                  "firstMateSpeed": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 100
+                  },
+                  "firstMateRingSize": {
+                    "type": "integer",
+                    "minimum": 50,
+                    "maximum": 150
+                  },
+                  "projectRingSpeed": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 100
+                  },
+                  "projectRingStretch": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 100
+                  },
+                  "groupRingSpeed": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 100
+                  },
+                  "groupRingSize": {
+                    "type": "integer",
+                    "minimum": 50,
+                    "maximum": 150
+                  },
                   "speed": {
                     "type": "integer",
                     "minimum": 0,
@@ -190708,9 +190889,15 @@
                   }
                 },
                 "required": [
-                  "size",
-                  "speed",
-                  "tilt"
+                  "size"
+                ]
+              },
+              "crewSpotlight": {
+                "type": "string",
+                "enum": [
+                  "everyone",
+                  "working",
+                  "needs-you"
                 ]
               },
               "ambientMusic": {

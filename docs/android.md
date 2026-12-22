@@ -746,6 +746,12 @@ The row shows while the computer lists `crew-grouping` and has two projects of t
 A phone with no saved choice takes By computer once, whatever the computer's own choice is (FORK.md, "A phone starts on By computer"): it reads the computer's at each reach and from the preferences push, and saves By computer as its own at the first it hears (`PhoneCrewGrouping.seed`), so later readings change nothing it draws; it lists `crew-grouping-none`, so it hears No grouping as it is.
 The crew stage seats each crewmate as the desktop's rule does (`PhoneCrewGroups`, replayed in `PhoneCrewGroupsTest`): with No grouping, every crewmate in reach on the first mate's unnamed ring and an away computer's crew in that computer's group.
 
+### Spotlight
+
+The scene draws the home computer's crew spotlight (`docs/crew-orbits.md`, "Spotlight"): with Working, every crewmate not at work, and with Needs you, every crewmate without the waiting-on-you beacon, drops to the project focus's quarter of its light; nothing moves or hides, and suns and project group rings keep their light (`PhoneFocusLight.inSpotlight`, replayed in `PhoneFocusLightTest`).
+A crewmate the spotlight keeps still follows the project focus and an open summary, and the light eases over the same duration as the focus.
+The phone has no choice of its own: it lists `crew-spotlight` in its hello, reads the setting through `inf:settings:current` at each reach and takes each later change from the look's `crewSpotlight` in the preferences push (`PhoneSession.crewSpotlight`), and lights everyone when the computer does not list the change.
+
 ### Floating surfaces
 
 The iPhone draws Liquid Glass on four surfaces: the top strip, the floating message box, the notices (a change taken back and a new card) and sheets.

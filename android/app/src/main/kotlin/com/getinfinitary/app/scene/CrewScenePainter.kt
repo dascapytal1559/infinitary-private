@@ -29,6 +29,8 @@ class CrewScenePainter : SceneRenderer.ScenePainter {
         val lit: String? = null,
         /** Whether `lit` names a computer rather than a project. */
         val litComputer: Boolean = false,
+        /** Which crew the home's look keeps in full light (`PhoneFocusLight.inSpotlight`); the rest drop as the focus drops them. */
+        val spotlight: String = "everyone",
         /** Each project group's picture by its group id, and the glow's strength. */
         val pictures: PhoneSceneSuns.Pictures = PhoneSceneSuns.Pictures(),
     )
@@ -63,7 +65,7 @@ class CrewScenePainter : SceneRenderer.ScenePainter {
             roster, clock, still, CharacterWarp.frame(pose, coreR), CharacterSupernova.frame(pose, coreR),
             CharacterMeteors.frame(pose, coreR, cache.stormHome.asList()),
         )
-        val (frame, lightMoving) = lit(raw, roster, input.lit, input.litComputer, lightElapsed, if (still) 0.0 else PhoneTheme.surfaceMillis / 1000.0)
+        val (frame, lightMoving) = lit(raw, roster, input.lit, input.litComputer, input.spotlight, lightElapsed, if (still) 0.0 else PhoneTheme.surfaceMillis / 1000.0)
         val palette = input.palette
         pen.translateBy(input.offsetX, input.offsetY)
         pen.scaleBy(input.scale, input.scale)
@@ -84,15 +86,20 @@ class CrewScenePainter : SceneRenderer.ScenePainter {
 
     /**
      * The frame with each crewmate's light eased toward the lit project and folded into its alpha; nothing moves. Each
-     * sun's light eases with its project's crew, and an organization's mark with all of its own.
+     * sun's light eases with its project's crew, and an organization's mark with all of its own. The spotlight reads
+     * the facts the scene already draws, as the desktop's frame does: at work as its record says, except on a computer out
+     * of reach, whose crew the desktop calls idle, and waiting on the captain while the beacon's eased blend is past the
+     * 0.001 below which the desktop leaves it out of its frame, since the blend never quite reaches 0.
      */
     private fun lit(
-        frame: PhoneSceneMotion.Frame, roster: PhoneSceneRoster, project: String?, byComputer: Boolean, elapsed: Double, duration: Double,
+        frame: PhoneSceneMotion.Frame, roster: PhoneSceneRoster, project: String?, byComputer: Boolean, spotlight: String,
+        elapsed: Double, duration: Double,
     ): Pair<PhoneSceneMotion.Frame, Boolean> {
         val byOrganization = !byComputer && project?.startsWith(PhoneCrewGroups.ORGANIZATION_PREFIX) == true
         val members = frame.glyphs.map {
             val key = if (byOrganization) roster.units[it.group] ?: it.group else if (byComputer) PhoneSceneRoster.computerID(it.task) else it.task.projectId
-            PhoneFocusLight.Member(it.task.id, key)
+            val working = !it.unknown && PhoneSceneRoster.working(it.task)
+            PhoneFocusLight.Member(it.task.id, key, PhoneFocusLight.inSpotlight(spotlight, working, waiting = it.captain > 0.001))
         } + PhoneSceneSuns.groups(roster).map {
             val key = if (byOrganization) roster.units[it.id] ?: it.id else if (byComputer) null else it.id.removePrefix(PhoneCrewGroups.PREFIX)
             PhoneFocusLight.Member(it.id, key)

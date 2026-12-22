@@ -6558,6 +6558,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "crew-grouping": true,
     "project-labels": true,
     "crew-motion": true,
+    "crew-spotlight": true,
     "side-by-side-views": true,
     "settings-place": true,
     "panel-spacing": true,
@@ -105831,35 +105832,35 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function panelChangeCrewMotion() {
     switch (currentLanguage()) {
       case "ar":
-        return `حجم مدارات رسوم الطاقم المتحركة وسرعتها وميلها`;
+        return `حجم مدارات رسوم الطاقم المتحركة وسرعتها وحجم حلقاتها، ومدى تمدد حلقة المشاريع`;
       case "de":
-        return `Größe, Tempo und Neigung der Umlaufbahnen in der Crew-Animation`;
+        return `Größe, Tempo und Ringgröße der Umlaufbahnen in der Crew-Animation und wie weit sich ihr Projektring dehnt`;
       case "es":
-        return `El tamaño, la velocidad y la inclinación de las órbitas de la animación de la tripulación`;
+        return `El tamaño, la velocidad y el tamaño de los anillos de las órbitas de la animación de la tripulación, y cuánto se estira su anillo de proyectos`;
       case "fr":
-        return `La taille, la vitesse et l’inclinaison des orbites de l’animation de l’équipage`;
+        return `La taille, la vitesse et la taille des anneaux des orbites de l’animation de l’équipage, et l’étirement de son anneau de projets`;
       case "ja":
-        return `乗組員のアニメーションの軌道の大きさ、速さ、傾き`;
+        return `乗組員のアニメーションの軌道の大きさ、速さ、リングの大きさと、プロジェクトのリングの伸び`;
       case "ko":
-        return `선원 애니메이션 궤도의 크기, 속도, 기울기`;
+        return `선원 애니메이션 궤도의 크기, 속도, 고리 크기와 프로젝트 고리가 늘어나는 정도`;
       case "pl":
-        return `Rozmiar, szybkość i nachylenie orbit w animacji załogi`;
+        return `Rozmiar, szybkość i rozmiar pierścieni orbit w animacji załogi oraz rozciągnięcie jej pierścienia projektów`;
       case "pt-BR":
-        return `O tamanho, a velocidade e a inclinação das órbitas da animação da tripulação`;
+        return `O tamanho, a velocidade e o tamanho dos anéis das órbitas da animação da tripulação, e quanto o anel de projetos se estica`;
       case "ru":
-        return `Размер, скорость и наклон орбит в анимации экипажа`;
+        return `Размер, скорость и размер колец орбит в анимации экипажа и то, насколько растягивается кольцо проектов`;
       case "vi":
-        return `Kích thước, tốc độ và độ nghiêng của quỹ đạo trong hình động thủy thủ đoàn`;
+        return `Kích thước, tốc độ và cỡ vòng của quỹ đạo trong hình động thủy thủ đoàn, và độ kéo giãn của vòng dự án`;
       case "zh-Hans":
-        return `船员动画轨道的大小、速度和倾斜`;
+        return `船员动画轨道的大小、速度和环的大小，以及项目环的拉伸程度`;
       case "zh-Hant":
-        return `船員動畫軌道的大小、速度和傾斜`;
+        return `船員動畫軌道的大小、速度和環的大小，以及專案環的拉伸程度`;
       case "en-XA":
-        return `[Ţĥé šîžé, šþééð áñð ţîļţ öƒ ţĥé çŕéŵ áñîɱáţîöñ'š öŕƀîţš ~~~~~~~~~~~~~~~~~~~]`;
+        return `[Ţĥé šîžé, šþééð áñð ŕîñĝ šîžé öƒ ţĥé çŕéŵ áñîɱáţîöñ'š öŕƀîţš, áñð ĥöŵ ƒáŕ îţš þŕöĵéçţ ŕîñĝ šţŕéţçĥéš ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮The size, speed and tilt of the crew animation's orbits‬`;
+        return `‮The size, speed and ring size of the crew animation's orbits, and how far its project ring stretches‬`;
     }
-    return `The size, speed and tilt of the crew animation's orbits`;
+    return `The size, speed and ring size of the crew animation's orbits, and how far its project ring stretches`;
   }
   function panelChangeCrewReasoning() {
     switch (currentLanguage()) {
@@ -105992,6 +105993,39 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮The crew's speed‬`;
     }
     return `The crew's speed`;
+  }
+  function panelChangeCrewSpotlight() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `أفراد الطاقم الذين تُبقيهم رسوم الطاقم المتحركة في كامل ضوئهم`;
+      case "de":
+        return `Welche Crew die Crew-Animation in vollem Licht zeigt`;
+      case "es":
+        return `Qué tripulantes mantiene la animación de la tripulación con toda su luz`;
+      case "fr":
+        return `Les membres de l’équipage que l’animation de l’équipage garde en pleine lumière`;
+      case "ja":
+        return `乗組員のアニメーションで明るく表示し続ける乗組員`;
+      case "ko":
+        return `선원 애니메이션에서 밝게 보여 줄 선원`;
+      case "pl":
+        return `Którą część załogi animacja załogi pokazuje w pełnym świetle`;
+      case "pt-BR":
+        return `Quais tripulantes a animação da tripulação mantém com toda a luz`;
+      case "ru":
+        return `Какую часть экипажа анимация экипажа показывает в полном свете`;
+      case "vi":
+        return `Những thành viên thủy thủ đoàn được hình động thủy thủ đoàn giữ sáng đầy đủ`;
+      case "zh-Hans":
+        return `船员动画中保持全亮的船员`;
+      case "zh-Hant":
+        return `船員動畫中保持全亮的船員`;
+      case "en-XA":
+        return `[Ŵĥîçĥ çŕéŵ ţĥé çŕéŵ áñîɱáţîöñ ķééþš îñ ƒûļļ ļîĝĥţ ~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Which crew the crew animation keeps in full light‬`;
+    }
+    return `Which crew the crew animation keeps in full light`;
   }
   function panelChangeCustomConnectionFile() {
     switch (currentLanguage()) {
@@ -280850,6 +280884,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     panelChangeCrewSlots,
     panelChangeCrewSlotsReset,
     panelChangeCrewSpeed,
+    panelChangeCrewSpotlight,
     panelChangeCustomConnectionFile,
     panelChangeDecisionModel,
     panelChangeDecisionUseOff,
@@ -288326,6 +288361,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "panelChangeCrewSlots": [],
     "panelChangeCrewSlotsReset": [],
     "panelChangeCrewSpeed": [],
+    "panelChangeCrewSpotlight": [],
     "panelChangeCustomConnectionFile": [],
     "panelChangeDecisionModel": [],
     "panelChangeDecisionUseOff": [],
@@ -313062,6 +313098,7 @@ ${FRAME_KEYBOARD_SCRIPT}
     "crew-model-names",
     "crew-labels",
     "crew-motion",
+    "crew-spotlight",
     "dependency-arrows",
     "queued-rows",
     "ambient-music",

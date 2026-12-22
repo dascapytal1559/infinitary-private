@@ -9,7 +9,6 @@
 // (./orbit.ts) eases each star there, and the painter (./crewmate.ts) draws
 // the glint. The phone reads the same numbers (scripts/generate-phone-scene.ts).
 
-import { lean } from "./crewMotion";
 import { CROWDED_PLANES } from "./orbitalPlanes";
 
 const DEG = Math.PI / 180;
@@ -77,7 +76,7 @@ function orbitReach(plane: number, theta: number, radius: number): number {
   const p = CROWDED_PLANES[plane];
   if (!p) return 0;
   const d = theta - p.node;
-  const b = radius * Math.cos(lean(p.inclination * DEG));
+  const b = radius * Math.cos(p.inclination * DEG);
   return (radius * b) / Math.hypot(b * Math.cos(d), radius * Math.sin(d));
 }
 

@@ -158,6 +158,7 @@ export const HomeMate = memo(function HomeMate() {
   const crewGrouping = useShellStore((s) => s.crewGrouping);
   const projectLabels = useShellStore((s) => s.projectLabels);
   const crewMotion = useShellStore((s) => s.crewMotion);
+  const crewSpotlight = useShellStore((s) => s.crewSpotlight);
   const projects = useBoardProjects();
   const grouping = useMemo(
     () =>
@@ -258,6 +259,7 @@ export const HomeMate = memo(function HomeMate() {
           organizationIcons={organizationIcons}
           projectLabels={projectLabels}
           motion={crewMotion}
+          spotlight={crewSpotlight}
         >
           <Firstmate
             listening={listening}

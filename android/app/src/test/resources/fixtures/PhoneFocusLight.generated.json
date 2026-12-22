@@ -5,11 +5,34 @@
     "web-studio": "website",
     "shop-studio": "shop"
   },
+  "crew": {
+    "web-home": {
+      "working": true,
+      "waiting": false
+    },
+    "shop-home": {
+      "working": false,
+      "waiting": true
+    },
+    "web-studio": {
+      "working": false,
+      "waiting": false
+    },
+    "shop-studio": {
+      "working": true,
+      "waiting": true
+    },
+    "unnamed-home": {
+      "working": true,
+      "waiting": false
+    }
+  },
   "durationMs": 360,
   "steps": [
     {
       "held": null,
       "rested": null,
+      "spotlight": "everyone",
       "elapsedMs": 0,
       "light": {
         "web-home": 1,
@@ -22,6 +45,7 @@
     {
       "held": null,
       "rested": "web-home",
+      "spotlight": "everyone",
       "elapsedMs": 120,
       "light": {
         "web-home": 1,
@@ -34,6 +58,7 @@
     {
       "held": null,
       "rested": "web-home",
+      "spotlight": "everyone",
       "elapsedMs": 300,
       "light": {
         "web-home": 1,
@@ -46,6 +71,7 @@
     {
       "held": null,
       "rested": "shop-studio",
+      "spotlight": "everyone",
       "elapsedMs": 180,
       "light": {
         "web-home": 0.625,
@@ -58,6 +84,7 @@
     {
       "held": null,
       "rested": "unnamed-home",
+      "spotlight": "everyone",
       "elapsedMs": 400,
       "light": {
         "web-home": 1,
@@ -70,6 +97,7 @@
     {
       "held": "website",
       "rested": "shop-home",
+      "spotlight": "everyone",
       "elapsedMs": 400,
       "light": {
         "web-home": 0.25,
@@ -82,6 +110,7 @@
     {
       "held": "website",
       "rested": null,
+      "spotlight": "everyone",
       "elapsedMs": 90,
       "light": {
         "web-home": 0.4375,
@@ -94,6 +123,85 @@
     {
       "held": null,
       "rested": null,
+      "spotlight": "everyone",
+      "elapsedMs": 400,
+      "light": {
+        "web-home": 1,
+        "shop-home": 1,
+        "web-studio": 1,
+        "shop-studio": 1,
+        "unnamed-home": 1
+      }
+    },
+    {
+      "held": null,
+      "rested": null,
+      "spotlight": "working",
+      "elapsedMs": 180,
+      "light": {
+        "web-home": 1,
+        "shop-home": 0.625,
+        "web-studio": 0.625,
+        "shop-studio": 1,
+        "unnamed-home": 1
+      }
+    },
+    {
+      "held": null,
+      "rested": null,
+      "spotlight": "working",
+      "elapsedMs": 400,
+      "light": {
+        "web-home": 1,
+        "shop-home": 0.25,
+        "web-studio": 0.25,
+        "shop-studio": 1,
+        "unnamed-home": 1
+      }
+    },
+    {
+      "held": "website",
+      "rested": null,
+      "spotlight": "working",
+      "elapsedMs": 400,
+      "light": {
+        "web-home": 1,
+        "shop-home": 0.25,
+        "web-studio": 0.25,
+        "shop-studio": 0.25,
+        "unnamed-home": 1
+      }
+    },
+    {
+      "held": null,
+      "rested": null,
+      "spotlight": "needs-you",
+      "elapsedMs": 120,
+      "light": {
+        "web-home": 0.75,
+        "shop-home": 0.5,
+        "web-studio": 0.25,
+        "shop-studio": 0.5,
+        "unnamed-home": 0.75
+      }
+    },
+    {
+      "held": null,
+      "rested": "shop-home",
+      "spotlight": "needs-you",
+      "elapsedMs": 400,
+      "light": {
+        "web-home": 0.25,
+        "shop-home": 1,
+        "web-studio": 0.25,
+        "shop-studio": 1,
+        "unnamed-home": 0.25
+      }
+    },
+    {
+      "held": null,
+      "rested": null,
+      "spotlight": "everyone",
       "elapsedMs": 400,
       "light": {
         "web-home": 1,
