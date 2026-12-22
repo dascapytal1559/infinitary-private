@@ -1,0 +1,7 @@
+{
+  "entries": [],
+  "exclusions": [{
+    "id": "card-cursor-chart-spider-walk",
+    "reason": "Tests: the card cursor test's expected word steps now match the two-arm spider that draws two-heading tradeoffs; the app is unchanged."
+  }]
+}
