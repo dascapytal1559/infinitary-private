@@ -56,7 +56,7 @@ export type TradeoffRow = {
    * the author wrote them: the chart shows each option once, in those words,
    * and the label leaves view while its control stays the keyboard's way in.
    */
-  placed?: { label: number; control: number; words: string };
+  placed?: { label: number; control: number; words: string; titleEnd: number };
 };
 
 export type TradeoffTable = {
@@ -162,13 +162,33 @@ function labelOf(choice: Node, root: Node): Node | undefined {
   return descendants(root, (each) => tagOf(each) === "label" && each.attribs?.for === id)[0];
 }
 
-/** A label's own markup, its control left out: the option's words as written. */
-function labelWords(label: Node, html: string): string {
-  return (label.children ?? [])
-    .filter((child) => tagOf(child) !== "input")
-    .map((child) => html.slice(child.startIndex ?? 0, (child.endIndex ?? -1) + 1))
-    .join("")
-    .trim();
+/**
+ * What ends an option's title, the words its pills follow: a line break or a
+ * block, such as a description under it, as the frame's tag script reads a
+ * label (frameTagScript.ts, `titleEnd`).
+ */
+const TITLE_ENDS = new Set([
+  "br", "p", "div", "ul", "ol", "li", "dl", "dt", "dd", "table", "blockquote", "pre", "figure",
+  "figcaption", "details", "section", "article", "aside", "header", "footer", "nav", "hr",
+  "h1", "h2", "h3", "h4", "h5", "h6",
+]);
+
+/**
+ * A label's own markup, its control left out: the option's words as written,
+ * and where in them its title ends.
+ */
+function labelWords(label: Node, html: string): { words: string; titleEnd: number } {
+  let words = "";
+  let titleEnd: number | undefined;
+  for (const child of label.children ?? []) {
+    if (tagOf(child) === "input") continue;
+    if (titleEnd === undefined && TITLE_ENDS.has(tagOf(child))) titleEnd = words.length;
+    words += html.slice(child.startIndex ?? 0, (child.endIndex ?? -1) + 1);
+  }
+  const lead = words.length - words.trimStart().length;
+  const trimmed = words.trim();
+  const end = (titleEnd ?? words.length) - lead;
+  return { words: trimmed, titleEnd: Math.min(Math.max(end, 0), trimmed.length) };
 }
 
 function readTable(table: Node, root: Node, html: string): Read {
@@ -256,7 +276,7 @@ function readTable(table: Node, root: Node, html: string): Read {
       levels.push(level as TradeoffLevel);
     }
     const label = labelOf(choice, root);
-    const written = label ? labelWords(label, html) : "";
+    const { words: written, titleEnd } = label ? labelWords(label, html) : { words: "", titleEnd: 0 };
     if (label && written) labels.push(label);
     rows.push({
       option,
@@ -271,6 +291,7 @@ function readTable(table: Node, root: Node, html: string): Read {
               label: label.startIndex ?? 0,
               control: choice.startIndex ?? 0,
               words: written,
+              titleEnd,
             },
           }
         : {}),
@@ -361,9 +382,18 @@ function pickAttributes(row: TradeoffRow): string {
   return ` data-inf-tradeoff-pick="${escapeHtml(row.option)}"${row.current ? " data-inf-tradeoff-current" : ""}${row.recommended ? " data-inf-tradeoff-recommended" : ""}`;
 }
 
+/**
+ * A mark's ring and words. A mark tagged As built, Recommended or Default
+ * carries an empty span at its title's end whose ::before and ::after the
+ * frame stylesheet draws as those pills, so they follow the title's words
+ * and stand above any description, as on the option's own row.
+ */
 function optionWords(row: TradeoffRow, own: boolean): string {
-  const shown = own && row.placed ? row.placed.words : escapeHtml(row.words);
-  return `<i data-inf-tradeoff-ring${row.multiple ? '="box"' : ""}></i><span data-inf-tradeoff-words>${shown}</span>`;
+  const placed = own ? row.placed : undefined;
+  const shown = placed ? placed.words : escapeHtml(row.words);
+  const titleEnd = placed ? placed.titleEnd : shown.length;
+  const tags = row.current || row.recommended ? "<span data-inf-tradeoff-tags></span>" : "";
+  return `<i data-inf-tradeoff-ring${row.multiple ? '="box"' : ""}></i><span data-inf-tradeoff-words>${shown.slice(0, titleEnd)}${tags}${shown.slice(titleEnd)}</span>`;
 }
 
 /** The radar's outer ring, in drawing units. */

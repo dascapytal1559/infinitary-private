@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "fork-chart-pills-after-the-words",
+      "kind": "improvement",
+      "title": "Option pills after the words, dots centered",
+      "body": "On a card's tradeoff chart, the As built pill now follows an option's title instead of leading it, with Recommended after it and both above the description, as on a plain list of options.",
+      "area": "fork",
+      "noPicture": "A fork build's note shows no pictures.",
+      "noDocsSite": "This fork publishes no help site.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

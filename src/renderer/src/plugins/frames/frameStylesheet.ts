@@ -580,17 +580,21 @@ export const FRAME_BASE_STYLE = `
     content: ""; position: absolute; inset-inline-start: 2.5px; inset-block-start: 0.5px; width: 3px; height: 5.5px;
     border: solid var(--bg-0); border-width: 0 1.5px 1.5px 0; transform: rotate(45deg);
   }
-  [data-inf-tradeoff-current] [data-inf-tradeoff-words]::before {
-    content: "${AS_BUILT_WORDS}"; display: inline-block; margin-inline-end: var(--space-1); white-space: nowrap;
+  /* A mark's pills ride the chart's span at the end of its title
+     (tradeoffChart.ts), as an option's own do: As built its ::before,
+     Recommended or Default its ::after, so both follow the words. */
+  [data-inf-tradeoff-current] [data-inf-tradeoff-tags]::before {
+    content: "${AS_BUILT_WORDS}"; display: inline-block; margin-inline-start: var(--space-2); white-space: nowrap;
     color: var(--fg-2); border: 1px solid var(--line-2); border-radius: var(--radius-pill);
     padding: 0 var(--space-2); font-family: var(--font-mono); font-size: var(--text-xs);
   }
-  :is([data-inf-tradeoff-recommended], [data-inf-tradeoff-default]) [data-inf-tradeoff-words]::after {
+  :is([data-inf-tradeoff-recommended], [data-inf-tradeoff-default]) [data-inf-tradeoff-tags]::after {
     content: "Recommended"; display: inline-block; margin-inline-start: var(--space-2); white-space: nowrap;
     color: var(--accent); background: var(--accent-dim); border-radius: var(--radius-pill);
     padding: 0 var(--space-2); font-family: var(--font-mono); font-size: var(--text-xs);
   }
-  [data-inf-tradeoff-default] [data-inf-tradeoff-words]::after { content: "${DEFAULT_WORDS}"; }
+  [data-inf-tradeoff-current] [data-inf-tradeoff-tags]::after { margin-inline-start: var(--space-1); }
+  [data-inf-tradeoff-default] [data-inf-tradeoff-tags]::after { content: "${DEFAULT_WORDS}"; }
   [data-inf-tradeoff-chart="radar"] {
     display: grid; gap: var(--space-2);
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr));

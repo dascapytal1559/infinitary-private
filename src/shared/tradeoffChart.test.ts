@@ -95,9 +95,10 @@ describe("a review question's tradeoff table", () => {
     expect(html.indexOf('value="something-else"')).toBeLessThan(
       html.indexOf("<details data-inf-tradeoff-table>"),
     );
-    // Each mark carries its label's words as written, the rough size included.
+    // Each mark carries its label's words as written, the rough size included,
+    // then the empty span its Recommended pill rides.
     expect(html).toContain(
-      '<span data-inf-tradeoff-words>Keep only pages the site sent you through, not ones you opened <span class="inf-muted">medium</span></span>',
+      '<span data-inf-tradeoff-words>Keep only pages the site sent you through, not ones you opened <span class="inf-muted">medium</span><span data-inf-tradeoff-tags></span></span>',
     );
   });
 
