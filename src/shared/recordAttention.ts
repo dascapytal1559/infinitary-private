@@ -263,17 +263,24 @@ export function partsDoTheWork(
 /**
  * The status word a backlog parent reads from its open parts: the most
  * pressing among them (INF-6805's plan, piece 2, the captain's answer
- * status_word: parts). Undefined for any other task, for a parent a blocker
- * holds (its blocker leads, as in its sentence), and with no open part.
- * The host sets it as the row's `partsStatus`; each part is read as its own
- * row reads, its own `partsStatus` included, and a finished part is passed
- * as the open work under it (`settlePartsStatus`).
+ * status_word: parts). A plan answered with its parts filed under it reads
+ * them too, rather than a tick, by INF-13436's rule that "the mark reads the
+ * same work as the bar". Undefined for any other task, for a parent a
+ * blocker holds (its blocker leads, as in its sentence), and with no open
+ * part. The host sets it as the row's `partsStatus`; each part is read as
+ * its own row reads, its own `partsStatus` included, and a finished part is
+ * passed as the open work under it (`settlePartsStatus`).
  */
 export function partsStatusOf(
-  parent: Pick<TaskView, "status" | "children" | "startPolicy" | "program" | "blockedBy" | "flags">,
+  parent: Pick<
+    TaskView,
+    "status" | "closedReason" | "children" | "startPolicy" | "program" | "blockedBy" | "flags"
+  >,
   parts: readonly TaskView[],
 ): NonNullable<TaskView["partsStatus"]> | undefined {
-  if (!partsDoTheWork(parent) || parent.blockedBy.length > 0 || parent.flags.blocked)
+  const answered =
+    parent.status === "done" && parent.closedReason === "answered" && parent.children.total > 0;
+  if ((!answered && !partsDoTheWork(parent)) || parent.blockedBy.length > 0 || parent.flags.blocked)
     return undefined;
   const marks = new Set(
     parts

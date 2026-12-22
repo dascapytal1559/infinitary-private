@@ -152,8 +152,9 @@ class PhoneTaskFacts(task: PhoneTask, modelName: (String) -> String, unreadable:
             // Updating and connecting keep the mark as it was: only out of reach draws it in warn.
             fun awayReading(mark: String, reason: String?): Status = reading(mark, reason ?: awayWords, outOfReach = !connecting && !updating)
             val onRequest = task.startPolicy == "on-request"
+            // A plan answered with parts still open reads their most pressing word, its reason Answered (`taskStatusOf`).
             if (task.status == "done") {
-                return reading("done", task.requiredAction?.result ?: (if (task.closedReason == "answered") PhoneMessages.phoneTaskFactsClosedAnswered() else ""))
+                return reading((if (followParts) task.partsStatus else null) ?: "done", task.requiredAction?.result ?: (if (task.closedReason == "answered") PhoneMessages.phoneTaskFactsClosedAnswered() else ""))
             }
             if (task.status == "dropped") {
                 return reading("dropped", task.requiredAction?.result ?: (if (task.closedReason == "failed") PhoneMessages.phoneTaskFactsClosedFailed() else ""))
