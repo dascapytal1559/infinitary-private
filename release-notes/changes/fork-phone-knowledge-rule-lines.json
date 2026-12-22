@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "fork-phone-knowledge-rule-lines",
+      "kind": "improvement",
+      "title": "Knowledge's rules on the phone say who reads them and where they were set",
+      "body": "On the iPhone and iPad, each rule in Settings → Knowledge now reads its title, then who reads it and where it was set from, as on the desktop.",
+      "area": "fork",
+      "noPicture": "A fork build's note shows no pictures.",
+      "noDocsSite": "This fork publishes no help site.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}
