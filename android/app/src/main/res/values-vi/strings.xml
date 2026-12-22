@@ -454,6 +454,7 @@
     <string name="automationRunAlsoSkipped">đã bỏ qua %1$s</string>
     <string name="automationRunByItself">Tự động hóa này đã tự xử lý, không cần thuyền phó của bạn.</string>
     <string name="automationRunFound">Tìm thấy: %1$s</string>
+    <string name="automationRunHeldOpen">Đang mở %1$s, nên sự kiện này đã được chuyển đến thuyền phó của bạn.</string>
     <plurals name="automationRunSkipped">
         <item quantity="other">%1$s sự kiện, %2$s</item>
     </plurals>

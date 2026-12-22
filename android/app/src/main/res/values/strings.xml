@@ -465,6 +465,7 @@
     <string name="automationRunAlsoSkipped">%1$s skipped</string>
     <string name="automationRunByItself">This automation handled it by itself, without your first mate.</string>
     <string name="automationRunFound">Found: %1$s</string>
+    <string name="automationRunHeldOpen">%1$s open, so this event went to your first mate.</string>
     <plurals name="automationRunSkipped">
         <item quantity="one">%1$s event, %2$s</item>
         <item quantity="other">%1$s events, %2$s</item>

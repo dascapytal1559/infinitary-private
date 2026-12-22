@@ -509,6 +509,7 @@
     <string name="automationRunAlsoSkipped">تُخطّي %1$s</string>
     <string name="automationRunByItself">عالجته هذه الأتمتة بنفسها، دون نائب القبطان.</string>
     <string name="automationRunFound">ما وُجد: %1$s</string>
+    <string name="automationRunHeldOpen">%1$s مفتوحة، لذا ذهب هذا الحدث إلى نائب القبطان.</string>
     <plurals name="automationRunSkipped">
         <item quantity="zero">لا أحداث، %2$s</item>
         <item quantity="one">حدث واحد، %2$s</item>

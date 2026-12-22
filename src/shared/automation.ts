@@ -140,6 +140,9 @@ export function standingStartsKept(answers: AutomationStandingStarts | undefined
   return answers && Object.keys(answers).length > 0 ? { standingStarts: { ...answers } } : {};
 }
 
+/** The bounds of a rule's At most open at once, and the value a rule saved without one keeps. */
+export const AUTOMATION_MAX_OPEN = { min: 1, default: 3 } as const;
+
 /**
  * An event rule that starts a task (docs/automation.md, "A rule that starts
  * a task"): each event files one in the rule's project with the rule's
@@ -147,9 +150,6 @@ export function standingStartsKept(answers: AutomationStandingStarts | undefined
  * the task carries beside those words. `read-only` makes it an answer and
  * `operation` a task that makes an effect; with neither it makes a change.
  */
-/** The bounds of a rule's At most open at once, and the value a rule saved without one keeps. */
-export const AUTOMATION_MAX_OPEN = { min: 1, default: 3 } as const;
-
 export const automationStartTaskSchema = z.strictObject({
   constraints: z
     .array(
@@ -358,6 +358,12 @@ export const automationRunSchema = z.strictObject({
    * ended without words, and on a run handled before runs kept them.
    */
   found: z.string().optional(),
+  /**
+   * How many of the rule's tasks were open when its event came, at the rule's
+   * At most open at once, so the event went to the first mate; absent on any
+   * other run.
+   */
+  heldOpen: z.number().int().optional(),
   /** The commit a project file rule's run took its text from; absent on an app rule's run. */
   sourceCommit: z.string().optional(),
 });
@@ -495,6 +501,12 @@ export type AutomationEventItem = {
    * run so it is never looked at again, and the history can show it.
    */
   screened?: true;
+  /**
+   * How many of the rule's tasks were open when it came, at the rule's At
+   * most open at once, so it went to the first mate instead of starting one.
+   * It stays on the run so the history can say so.
+   */
+  heldOpen?: number;
 };
 
 /**

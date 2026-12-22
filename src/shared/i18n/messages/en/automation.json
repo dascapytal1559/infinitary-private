@@ -40,6 +40,7 @@
   "automationRunAlsoSkipped": "{count} skipped",
   "automationRunByItself": "This automation handled it by itself, without your first mate.",
   "automationRunFound": "Found: {words}",
+  "automationRunHeldOpen": "{count} open, so this event went to your first mate.",
   "automationRunSkipped": {
     "plural": "count",
     "one": "{count} event, {date}",

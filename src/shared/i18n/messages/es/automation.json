@@ -43,6 +43,7 @@
   "automationRunAlsoSkipped": "{count} omitidos",
   "automationRunByItself": "Esta automatización lo atendió por sí sola, sin tu primer oficial.",
   "automationRunFound": "Encontrado: {words}",
+  "automationRunHeldOpen": "{count} abiertas, así que este evento fue a tu primer oficial.",
   "automationRunSkipped": {
     "plural": "count",
     "one": "{count} evento, {date}",

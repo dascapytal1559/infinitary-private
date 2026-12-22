@@ -418,6 +418,7 @@
 "automationRunAlsoSkipped" = "%1$@ ignorados";
 "automationRunByItself" = "Esta automação tratou disso sozinha, sem seu imediato.";
 "automationRunFound" = "Encontrado: %1$@";
+"automationRunHeldOpen" = "%1$@ abertas, então este evento foi para seu imediato.";
 "automationRunSkippedState" = "Ignorado";
 "automationScreenedNote" = "Não enviado ao seu imediato: o modelo de decisão leu estes eventos como claramente fora da condição Somente se desta automação.";
 "automationSourceOneWord" = "Uma origem é uma só palavra com letras latinas, números e . _ : @ / + -, com no máximo 128 caracteres.";

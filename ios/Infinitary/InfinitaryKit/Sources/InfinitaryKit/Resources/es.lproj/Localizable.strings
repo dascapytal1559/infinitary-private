@@ -418,6 +418,7 @@
 "automationRunAlsoSkipped" = "%1$@ omitidos";
 "automationRunByItself" = "Esta automatización lo atendió por sí sola, sin tu primer oficial.";
 "automationRunFound" = "Encontrado: %1$@";
+"automationRunHeldOpen" = "%1$@ abiertas, así que este evento fue a tu primer oficial.";
 "automationRunSkippedState" = "Omitido";
 "automationScreenedNote" = "No se envió a tu primer oficial: el modelo de decisión leyó estos eventos como claramente fuera de la condición Solo si de esta automatización.";
 "automationSourceOneWord" = "Un origen es una sola palabra con letras latinas, cifras y . _ : @ / + -, de 128 caracteres como máximo.";

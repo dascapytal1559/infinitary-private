@@ -52,6 +52,7 @@
   "automationRunAlsoSkipped": "تُخطّي {count}",
   "automationRunByItself": "عالجته هذه الأتمتة بنفسها، دون نائب القبطان.",
   "automationRunFound": "ما وُجد: {words}",
+  "automationRunHeldOpen": "{count} مفتوحة، لذا ذهب هذا الحدث إلى نائب القبطان.",
   "automationRunSkipped": {
     "plural": "count",
     "zero": "لا أحداث، {date}",

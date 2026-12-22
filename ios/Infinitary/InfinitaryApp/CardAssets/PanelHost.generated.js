@@ -21499,6 +21499,40 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Found: ${words2}`;
   }
+  function automationRunHeldOpen(input2) {
+    const count = input2.count;
+    switch (currentLanguage()) {
+      case "ar":
+        return `${count} مفتوحة، لذا ذهب هذا الحدث إلى نائب القبطان.`;
+      case "de":
+        return `${count} offen, daher ging dieses Ereignis an deinen ersten Offizier.`;
+      case "es":
+        return `${count} abiertas, así que este evento fue a tu primer oficial.`;
+      case "fr":
+        return `${count} ouvertes, donc cet événement est allé à votre second.`;
+      case "ja":
+        return `${count}件が開いていたため、このイベントは一等航海士に届きました。`;
+      case "ko":
+        return `${count}개가 열려 있어서 이 이벤트는 일등항해사에게 갔어요.`;
+      case "pl":
+        return `Otwartych: ${count}, więc to zdarzenie trafiło do twojego pierwszego oficera.`;
+      case "pt-BR":
+        return `${count} abertas, então este evento foi para seu imediato.`;
+      case "ru":
+        return `Открыто: ${count}, поэтому это событие ушло вашему старпому.`;
+      case "vi":
+        return `Đang mở ${count}, nên sự kiện này đã được chuyển đến thuyền phó của bạn.`;
+      case "zh-Hans":
+        return `已有 ${count} 个未关闭，所以此事件发送给了你的大副。`;
+      case "zh-Hant":
+        return `已有 ${count} 個未關閉，所以此事件送給了你的大副。`;
+      case "en-XA":
+        return `[${count} öþéñ, šö ţĥîš éṽéñţ ŵéñţ ţö ýöûŕ ƒîŕšţ ɱáţé. ~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${count}‮ open, so this event went to your first mate.‬`;
+    }
+    return `${count} open, so this event went to your first mate.`;
+  }
   function automationRunSkipped(input2) {
     const count = formatNumber(input2.count);
     const date2 = input2.date;
@@ -275192,6 +275226,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     automationRunAlsoSkipped,
     automationRunByItself,
     automationRunFound,
+    automationRunHeldOpen,
     automationRunSkipped,
     automationRunSkippedState,
     automationScreenedNote,
@@ -282595,6 +282630,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "automationRunAlsoSkipped": ["count"],
     "automationRunByItself": [],
     "automationRunFound": ["words"],
+    "automationRunHeldOpen": ["count"],
     "automationRunSkipped": ["count", "date"],
     "automationRunSkippedState": [],
     "automationScreenedNote": [],

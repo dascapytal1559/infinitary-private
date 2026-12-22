@@ -1,4 +1,8 @@
-import { AUTOMATION_UNREADABLE, automationRuleSchema } from "@shared/automation";
+import {
+  AUTOMATION_UNREADABLE,
+  automationRuleSchema,
+  automationRunSchema,
+} from "@shared/automation";
 import { inLanguage } from "@shared/i18n/current";
 import * as m from "@shared/i18n/messages.generated";
 import type { IntegrationsView } from "@shared/integrations";
@@ -198,10 +202,11 @@ describe("the phone's page of a rule that starts a task", () => {
       {
         term: "Then",
         value:
-          "Start a task. Each event starts a task by itself, without your first mate. A later event on the same thread goes to the task still open for it.",
+          "Start a task. Each event starts a task by itself, without your first mate. A later event on the same thread goes to the task still open for it. Once it has its most tasks open, an event goes to your first mate instead.",
       },
       { term: "Kind of work", value: "Answer, changing nothing" },
       { term: "Priority", value: "Urgent" },
+      { term: "At most open at once", value: "3" },
       { term: "Rules the task keeps", value: "Name the file." },
     ];
     for (const facts of [page.facts, page.review?.facts ?? []]) {
@@ -212,5 +217,48 @@ describe("the phone's page of a rule that starts a task", () => {
       );
       expect(facts.map((fact) => fact.term)).not.toContain("Your first mate gets");
     }
+  });
+
+  // Kun's sketch for a rule's At most open at once, which the captain chose to build:
+  // the run history says "3 open, so this event went to your first mate".
+  it("says on a held run why its event went to the first mate", () => {
+    const rule = automationRuleSchema.parse({
+      id: "order-alerts",
+      name: "Order alerts",
+      state: "enabled",
+      spec: { kind: "event", integration: "inbox", event: "event_arrived" },
+      prompt: "Find the cause of this alert.",
+      projectId: "orders",
+      revision: 1,
+      nextFire: null,
+      lastFired: NOW,
+      captainRequested: true,
+      startTask: {},
+    });
+    const held = automationRunSchema.parse({
+      id: 7,
+      revision: 1,
+      plannedAt: NOW,
+      firedAt: NOW,
+      catchUp: false,
+      missed: 0,
+      events: 1,
+      heldOpen: 3,
+      prompt: "Find the cause of this alert.",
+      delivery: "waiting",
+      settledAt: null,
+      tasks: [],
+      cards: [],
+    });
+    const page = automationRulePage({
+      rule,
+      dates: [],
+      runs: [held],
+      projects: [{ id: "orders", name: "Orders", archived: false }],
+      integrations: { integrations: [] } as unknown as IntegrationsView,
+      home: "Studio",
+      now: NOW,
+    });
+    expect(page.history.runs[0]?.note).toBe("3 open, so this event went to your first mate.");
   });
 });

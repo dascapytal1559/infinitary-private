@@ -418,6 +418,7 @@
 "automationRunAlsoSkipped" = "%1$@ skipped";
 "automationRunByItself" = "This automation handled it by itself, without your first mate.";
 "automationRunFound" = "Found: %1$@";
+"automationRunHeldOpen" = "%1$@ open, so this event went to your first mate.";
 "automationRunSkippedState" = "Skipped";
 "automationScreenedNote" = "Not sent to your first mate: the decision model read these events as plainly not meeting this automation's Only if condition.";
 "automationSourceOneWord" = "A source is one word of letters, digits and . _ : @ / + -, at most 128 characters.";

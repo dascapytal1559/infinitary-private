@@ -40,6 +40,7 @@
   "automationRunAlsoSkipped": "{count} übersprungen",
   "automationRunByItself": "Diese Automatisierung hat es selbst erledigt, ohne deinen ersten Offizier.",
   "automationRunFound": "Gefunden: {words}",
+  "automationRunHeldOpen": "{count} offen, daher ging dieses Ereignis an deinen ersten Offizier.",
   "automationRunSkipped": {
     "plural": "count",
     "one": "{count} Ereignis, {date}",

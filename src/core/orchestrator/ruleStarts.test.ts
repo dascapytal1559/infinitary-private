@@ -471,7 +471,11 @@ describe("a rule that starts a task", () => {
     expect(notStarted()[0]).toContain(
       "This automation already has 2 of its tasks open, the most it keeps open at once (2).",
     );
-    expect(h.scheduler.history(rule.id)[0]).toMatchObject({ delivery: "waiting", tasks: [] });
+    expect(h.scheduler.history(rule.id)[0]).toMatchObject({
+      delivery: "waiting",
+      tasks: [],
+      events: [{ id: expect.any(String), heldOpen: 2 }],
+    });
 
     const prompts = h.crewmate.promptCalls.length;
     await h.drop(LATER);

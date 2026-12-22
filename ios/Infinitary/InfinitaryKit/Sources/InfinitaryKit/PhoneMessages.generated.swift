@@ -434,6 +434,7 @@ public enum PhoneMessages {
     public static func `automationRunAlsoSkipped`(`count`: String) -> String { PhoneWords.format("automationRunAlsoSkipped", [`count`]) }
     public static func `automationRunByItself`() -> String { PhoneWords.format("automationRunByItself", []) }
     public static func `automationRunFound`(`words`: String) -> String { PhoneWords.format("automationRunFound", [`words`]) }
+    public static func `automationRunHeldOpen`(`count`: String) -> String { PhoneWords.format("automationRunHeldOpen", [`count`]) }
     public static func `automationRunSkipped`(`count`: Int, `date`: String) -> String { PhoneWords.format("automationRunSkipped", [`count`, `date`]) }
     public static func `automationRunSkippedState`() -> String { PhoneWords.format("automationRunSkippedState", []) }
     public static func `automationScreenedNote`() -> String { PhoneWords.format("automationScreenedNote", []) }
@@ -9251,6 +9252,7 @@ extension PhoneWords {
         "automationRunAlsoSkipped": ["count"],
         "automationRunByItself": [],
         "automationRunFound": ["words"],
+        "automationRunHeldOpen": ["count"],
         "automationRunSkipped": ["count", "date"],
         "automationRunSkippedState": [],
         "automationScreenedNote": [],

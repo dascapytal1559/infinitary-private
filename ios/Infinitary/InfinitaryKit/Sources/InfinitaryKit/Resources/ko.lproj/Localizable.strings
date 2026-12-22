@@ -418,6 +418,7 @@
 "automationRunAlsoSkipped" = "%1$@개 건너뜀";
 "automationRunByItself" = "이 자동화가 일등항해사 없이 스스로 처리했어요.";
 "automationRunFound" = "찾은 내용: %1$@";
+"automationRunHeldOpen" = "%1$@개가 열려 있어서 이 이벤트는 일등항해사에게 갔어요.";
 "automationRunSkippedState" = "건너뜀";
 "automationScreenedNote" = "일등항해사에게 보내지 않았어요. 결정 모델이 이 이벤트들은 이 자동화의 조건에 분명히 맞지 않는다고 판단했어요.";
 "automationSourceOneWord" = "출처는 영문자, 숫자, . _ : @ / + -로 된 한 단어이고 최대 128자예요.";

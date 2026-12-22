@@ -46,6 +46,7 @@
   "automationRunAlsoSkipped": "pominięto: {count}",
   "automationRunByItself": "Ta automatyzacja zajęła się tym sama, bez twojego pierwszego oficera.",
   "automationRunFound": "Znaleziono: {words}",
+  "automationRunHeldOpen": "Otwartych: {count}, więc to zdarzenie trafiło do twojego pierwszego oficera.",
   "automationRunSkipped": {
     "plural": "count",
     "one": "{count} zdarzenie, {date}",

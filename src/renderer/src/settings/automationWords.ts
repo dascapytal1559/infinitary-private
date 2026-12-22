@@ -371,6 +371,13 @@ export function runPromptTitle(run: AutomationRun): string {
   return sentNothing(run) ? m.automationEventsSkipped() : m.settingsAutomationPromptAsSent();
 }
 
+/** Why a run's event went to the first mate: the rule's At most open at once was reached. */
+export function heldOpenNote(run: AutomationRun): string | null {
+  return run.heldOpen === undefined
+    ? null
+    : m.automationRunHeldOpen({ count: formatNumber(run.heldOpen) });
+}
+
 export function deliveryNote(run: AutomationRun): string | null {
   switch (run.delivery) {
     case "waiting":

@@ -2,6 +2,7 @@ import {
   AUTOMATION_UNREADABLE,
   type AutomationRule,
   automationListSchema,
+  automationRunSchema,
   automationSpecSchema,
 } from "@shared/automation";
 import { expect, it } from "vitest";
@@ -9,7 +10,7 @@ import { z } from "zod";
 import { connectClient } from "../../../tests/helpers/connectionClient";
 import { home } from "../../../tests/helpers/connectionHome";
 import type { CoreDispatch } from "../dispatcher";
-import { keepSeveralTimes, previewArgsFor } from "./automationCompatibility";
+import { automationFor, keepSeveralTimes, previewArgsFor } from "./automationCompatibility";
 
 // The captain's choice for older devices (`automation-several-times`): a view
 // from before the change keeps every other automation rule, and a rule that
@@ -303,4 +304,28 @@ it("leaves the cap out for a view without the change, and refuses that view's sa
       saved,
     ),
   ).not.toThrow();
+});
+
+it("leaves a held run's open count out of the history a view without the cap reads", () => {
+  const held = automationRunSchema.parse({
+    id: 7,
+    revision: 1,
+    plannedAt: Date.UTC(2026, 11, 22, 3, 0),
+    firedAt: Date.UTC(2026, 11, 22, 3, 0),
+    catchUp: false,
+    missed: 0,
+    events: 1,
+    heldOpen: 3,
+    prompt: "Find the cause of this alert.",
+    delivery: "waiting",
+    settledAt: null,
+    tasks: [],
+    cards: [],
+  });
+  const { heldOpen: _held, ...older } = held;
+  const all = ["automation-several-times", "project-file-rules", "automation-starts-a-task"];
+  expect(automationFor("inf:automation:history", [held], all)).toEqual([older]);
+  expect(
+    automationFor("inf:automation:history", [held], [...all, "automation-start-task-cap"]),
+  ).toEqual([held]);
 });

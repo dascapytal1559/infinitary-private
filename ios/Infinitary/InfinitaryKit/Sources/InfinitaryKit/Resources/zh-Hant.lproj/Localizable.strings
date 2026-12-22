@@ -418,6 +418,7 @@
 "automationRunAlsoSkipped" = "已略過 %1$@ 個";
 "automationRunByItself" = "此自動化已自行處理，沒有經過你的大副。";
 "automationRunFound" = "發現：%1$@";
+"automationRunHeldOpen" = "已有 %1$@ 個未關閉，所以此事件送給了你的大副。";
 "automationRunSkippedState" = "已略過";
 "automationScreenedNote" = "未傳送給你的大副：判斷模型認為這些事件明顯不符合此自動化的「僅當」條件。";
 "automationSourceOneWord" = "來源是一個詞，只含英文字母、數字和 . _ : @ / + -，最多 128 個字元。";

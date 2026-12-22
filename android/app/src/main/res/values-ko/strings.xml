@@ -454,6 +454,7 @@
     <string name="automationRunAlsoSkipped">%1$s개 건너뜀</string>
     <string name="automationRunByItself">이 자동화가 일등항해사 없이 스스로 처리했어요.</string>
     <string name="automationRunFound">찾은 내용: %1$s</string>
+    <string name="automationRunHeldOpen">%1$s개가 열려 있어서 이 이벤트는 일등항해사에게 갔어요.</string>
     <plurals name="automationRunSkipped">
         <item quantity="other">이벤트 %1$s개, %2$s</item>
     </plurals>

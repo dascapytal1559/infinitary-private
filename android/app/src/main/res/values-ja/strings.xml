@@ -454,6 +454,7 @@
     <string name="automationRunAlsoSkipped">%1$s件スキップ</string>
     <string name="automationRunByItself">この自動化が、一等航海士を通さずに対応しました。</string>
     <string name="automationRunFound">見つかったこと: %1$s</string>
+    <string name="automationRunHeldOpen">%1$s件が開いていたため、このイベントは一等航海士に届きました。</string>
     <plurals name="automationRunSkipped">
         <item quantity="other">%1$s件のイベント、%2$s</item>
     </plurals>

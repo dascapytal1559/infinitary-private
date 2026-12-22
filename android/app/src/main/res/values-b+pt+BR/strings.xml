@@ -476,6 +476,7 @@
     <string name="automationRunAlsoSkipped">%1$s ignorados</string>
     <string name="automationRunByItself">Esta automação tratou disso sozinha, sem seu imediato.</string>
     <string name="automationRunFound">Encontrado: %1$s</string>
+    <string name="automationRunHeldOpen">%1$s abertas, então este evento foi para seu imediato.</string>
     <plurals name="automationRunSkipped">
         <item quantity="one">%1$s evento, %2$s</item>
         <item quantity="many">%1$s eventos, %2$s</item>

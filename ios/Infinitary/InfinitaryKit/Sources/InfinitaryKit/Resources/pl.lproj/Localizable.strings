@@ -418,6 +418,7 @@
 "automationRunAlsoSkipped" = "pominięto: %1$@";
 "automationRunByItself" = "Ta automatyzacja zajęła się tym sama, bez twojego pierwszego oficera.";
 "automationRunFound" = "Znaleziono: %1$@";
+"automationRunHeldOpen" = "Otwartych: %1$@, więc to zdarzenie trafiło do twojego pierwszego oficera.";
 "automationRunSkippedState" = "Pominięto";
 "automationScreenedNote" = "Nie wysłano do twojego pierwszego oficera: model decyzji uznał, że te zdarzenia wyraźnie nie spełniają warunku „Tylko jeśli” tej automatyzacji.";
 "automationSourceOneWord" = "Źródło to jedno słowo z liter łacińskich, cyfr i znaków . _ : @ / + -, najwyżej 128 znaków.";

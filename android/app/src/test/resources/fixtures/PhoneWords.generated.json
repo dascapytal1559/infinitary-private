@@ -443,6 +443,7 @@
   {"said":{"m":"automationRunAlsoSkipped","a":{"count":"‹count›"}},"words":"‹count› skipped"},
   {"said":{"m":"automationRunByItself"},"words":"This automation handled it by itself, without your first mate."},
   {"said":{"m":"automationRunFound","a":{"words":"‹words›"}},"words":"Found: ‹words›"},
+  {"said":{"m":"automationRunHeldOpen","a":{"count":"‹count›"}},"words":"‹count› open, so this event went to your first mate."},
   {"said":{"m":"automationRunSkipped","a":{"count":0,"date":"‹date›"}},"words":"0 events, ‹date›"},
   {"said":{"m":"automationRunSkipped","a":{"count":1,"date":"‹date›"}},"words":"1 event, ‹date›"},
   {"said":{"m":"automationRunSkipped","a":{"count":2,"date":"‹date›"}},"words":"2 events, ‹date›"},

@@ -418,6 +418,7 @@
 "automationRunAlsoSkipped" = "%1$@ übersprungen";
 "automationRunByItself" = "Diese Automatisierung hat es selbst erledigt, ohne deinen ersten Offizier.";
 "automationRunFound" = "Gefunden: %1$@";
+"automationRunHeldOpen" = "%1$@ offen, daher ging dieses Ereignis an deinen ersten Offizier.";
 "automationRunSkippedState" = "Übersprungen";
 "automationScreenedNote" = "Nicht an deinen ersten Offizier gesendet: Das Entscheidungsmodell hat diese Ereignisse als eindeutig nicht passend zur Nur-wenn-Bedingung dieser Automatisierung gelesen.";
 "automationSourceOneWord" = "Eine Quelle ist ein Wort aus lateinischen Buchstaben, Ziffern und . _ : @ / + -, höchstens 128 Zeichen.";

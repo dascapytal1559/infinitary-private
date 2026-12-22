@@ -37,6 +37,7 @@
   "automationRunAlsoSkipped": "đã bỏ qua {count}",
   "automationRunByItself": "Tự động hóa này đã tự xử lý, không cần thuyền phó của bạn.",
   "automationRunFound": "Tìm thấy: {words}",
+  "automationRunHeldOpen": "Đang mở {count}, nên sự kiện này đã được chuyển đến thuyền phó của bạn.",
   "automationRunSkipped": {
     "plural": "count",
     "other": "{count} sự kiện, {date}"

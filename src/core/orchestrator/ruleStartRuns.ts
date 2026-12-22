@@ -124,8 +124,11 @@ export function startEventTasks(
         firedAt,
         (run) => {
           outcome = start.begin(rule, run, event);
-          if (outcome.did === "failed")
+          if (outcome.did === "failed") {
+            if (outcome.heldOpen !== undefined)
+              host.store.keepEvents(run, [{ ...event, heldOpen: outcome.heldOpen }]);
             return host.wake(notStarted(host, rule, run, event, found, outcome.reason));
+          }
           host.store.settle(run, {
             delivery: "handled",
             at: firedAt,

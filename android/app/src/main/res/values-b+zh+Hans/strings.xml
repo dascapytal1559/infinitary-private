@@ -454,6 +454,7 @@
     <string name="automationRunAlsoSkipped">已跳过 %1$s 个</string>
     <string name="automationRunByItself">此自动化已自行处理，没有经过你的大副。</string>
     <string name="automationRunFound">发现：%1$s</string>
+    <string name="automationRunHeldOpen">已有 %1$s 个未关闭，所以此事件发送给了你的大副。</string>
     <plurals name="automationRunSkipped">
         <item quantity="other">%1$s 个事件，%2$s</item>
     </plurals>

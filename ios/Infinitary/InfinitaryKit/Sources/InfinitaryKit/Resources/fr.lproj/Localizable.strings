@@ -418,6 +418,7 @@
 "automationRunAlsoSkipped" = "%1$@ ignoré(s)";
 "automationRunByItself" = "Cette automatisation l’a traité d’elle-même, sans votre second.";
 "automationRunFound" = "Trouvé : %1$@";
+"automationRunHeldOpen" = "%1$@ ouvertes, donc cet événement est allé à votre second.";
 "automationRunSkippedState" = "Ignoré";
 "automationScreenedNote" = "Non envoyé à votre second : le modèle de décision a lu ces événements comme ne remplissant clairement pas la condition Seulement si de cette automatisation.";
 "automationSourceOneWord" = "Une source est un seul mot fait de lettres latines, de chiffres et de . _ : @ / + -, de 128 caractères au plus.";

@@ -487,6 +487,7 @@
     <string name="automationRunAlsoSkipped">pominięto: %1$s</string>
     <string name="automationRunByItself">Ta automatyzacja zajęła się tym sama, bez twojego pierwszego oficera.</string>
     <string name="automationRunFound">Znaleziono: %1$s</string>
+    <string name="automationRunHeldOpen">Otwartych: %1$s, więc to zdarzenie trafiło do twojego pierwszego oficera.</string>
     <plurals name="automationRunSkipped">
         <item quantity="one">%1$s zdarzenie, %2$s</item>
         <item quantity="few">%1$s zdarzenia, %2$s</item>

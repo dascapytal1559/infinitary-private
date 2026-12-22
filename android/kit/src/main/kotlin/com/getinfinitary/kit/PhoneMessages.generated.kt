@@ -434,6 +434,7 @@ object PhoneMessages {
     fun `automationRunAlsoSkipped`(`count`: String): String = PhoneWords.format("automationRunAlsoSkipped", listOf(`count`))
     fun `automationRunByItself`(): String = PhoneWords.format("automationRunByItself", listOf())
     fun `automationRunFound`(`words`: String): String = PhoneWords.format("automationRunFound", listOf(`words`))
+    fun `automationRunHeldOpen`(`count`: String): String = PhoneWords.format("automationRunHeldOpen", listOf(`count`))
     fun `automationRunSkipped`(`count`: Int, `date`: String): String = PhoneWords.format("automationRunSkipped", listOf(`count`, `date`), count = `count`)
     fun `automationRunSkippedState`(): String = PhoneWords.format("automationRunSkippedState", listOf())
     fun `automationScreenedNote`(): String = PhoneWords.format("automationScreenedNote", listOf())

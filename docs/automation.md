@@ -96,6 +96,7 @@ The rule saves the task's words as its prompt, its project, the rules the task m
 - Each event is a run of its own, recorded in one transaction with the task it filed and the go (`TaskService.together`), and the cursor moves with the last, so a quit leaves both or neither and the next look takes up the events not yet recorded.
   The run is handled at once, naming the task, and counts in the rule's history.
 - While the tasks this rule started that are still open number its At most open at once, an event that would start another wakes the first mate instead, as a start that cannot be filed does, with the reason naming how many are open (`TaskCapture.openRuleTasks`).
+  Its run keeps that count on its event (`heldOpen`), and the history says, for example, "3 open, so this event went to your first mate."
   A task closes, and the next event starts one again; a task the first mate starts for that event is its own and not counted.
   So a source that sends without end starts no more than that many crewmates.
 - An event may name its thread, what it is about (`thread`, `--thread` on `infinitary-axi note`).
@@ -109,7 +110,7 @@ The rule saves the task's words as its prompt, its project, the rules the task m
 - The task follows its project's Runs on, whatever its priority: on Automatic, it waits for a computer with spare processors and memory, as every Automatic start does (`docs/helper.md`, "Automatic starts").
 - The task's origin is the rule, shown by its name, and its reports go to the first mate ("A run's card").
 - A view from before this ending never sees such a rule and cannot turn it on, since its review would say the first mate is told (`src/core/connection/automationCompatibility.ts`).
-  A view from before At most open at once sees the rule without it, and is refused a save of a rule that has one, which would drop it.
+  A view from before At most open at once sees the rule without it and its runs without `heldOpen`, and is refused a save of a rule that has one, which would drop it.
 
 ## A rule that starts a plan's part
 

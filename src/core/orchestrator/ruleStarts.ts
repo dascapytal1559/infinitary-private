@@ -46,7 +46,7 @@ export type RuleStartOutcome =
   /** A follow-up with no open task for its thread. */
   | { did: "none" }
   /** Nothing was filed, so the first mate hears the event with the reason. */
-  | { did: "failed"; reason: string };
+  | { did: "failed"; reason: string; heldOpen?: number };
 
 /** The label an event's words are fenced under when its integration fences none. */
 const EVENT_DATA_FENCE = "event-data";
@@ -124,7 +124,7 @@ export class RuleStarts {
     if (event.followUp) return { did: "none" };
     const most = startTaskMaxOpen(rule.startTask ?? {});
     const count = this.host.tasks.capture.openRuleTasks(rule.id);
-    if (count >= most) return { did: "failed", reason: atMost(count, most) };
+    if (count >= most) return { did: "failed", reason: atMost(count, most), heldOpen: count };
     try {
       // A refusal part way takes back its own writes and leaves the run's.
       const filed = this.host.tasks.together(() => this.file(rule, run, event, thread));

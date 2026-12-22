@@ -37,6 +37,7 @@
   "automationRunAlsoSkipped": "已跳过 {count} 个",
   "automationRunByItself": "此自动化已自行处理，没有经过你的大副。",
   "automationRunFound": "发现：{words}",
+  "automationRunHeldOpen": "已有 {count} 个未关闭，所以此事件发送给了你的大副。",
   "automationRunSkipped": {
     "plural": "count",
     "other": "{count} 个事件，{date}"

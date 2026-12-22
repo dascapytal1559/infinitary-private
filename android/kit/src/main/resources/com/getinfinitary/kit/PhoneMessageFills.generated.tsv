@@ -428,6 +428,7 @@ automationPanelUnreadableSummary
 automationRunAlsoSkipped	count	
 automationRunByItself		
 automationRunFound	words	
+automationRunHeldOpen	count	
 automationRunSkipped	count,date	count
 automationRunSkippedState		
 automationScreenedNote		

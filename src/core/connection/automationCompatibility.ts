@@ -35,8 +35,9 @@ export const AUTOMATION_STARTS_TASK = contractChange("automation-starts-a-task")
 
 /**
  * A rule's At most open at once (`automation-start-task-cap.md`): an older
- * view reads a rule strictly, so it gets the rule without `maxOpen`, and is
- * refused a save of a rule that has one, which would otherwise drop it.
+ * view reads a rule and a run strictly, so it gets the rule without
+ * `maxOpen` and the run without `heldOpen`, and is refused a save of a rule
+ * that has a cap, which would otherwise drop it.
  */
 export const AUTOMATION_MOST_OPEN = contractChange("automation-start-task-cap");
 
@@ -77,12 +78,24 @@ function eachRule(value: unknown, change: (rule: unknown) => unknown): unknown {
 const severalTimes = (rule: { spec?: object }) =>
   rule.spec !== undefined && "alsoAt" in rule.spec && rule.spec.alsoAt !== undefined;
 
+/** A run's history without `heldOpen`, which a view from before the cap reads as unknown. */
+function withoutHeldOpen(runs: unknown): unknown {
+  if (!Array.isArray(runs)) return runs;
+  return runs.map((run: unknown) => {
+    if (!run || typeof run !== "object" || !("heldOpen" in run)) return run;
+    const { heldOpen: _held, ...rest } = run as Record<string, unknown>;
+    return rest;
+  });
+}
+
 /** The automation list without the rules a view from before the change cannot read. */
 export function automationFor(
   channel: string,
   value: unknown,
   changes: readonly string[] | null | undefined,
 ): unknown {
+  if (channel === "inf:automation:history")
+    return listsChange(changes, AUTOMATION_MOST_OPEN) ? value : withoutHeldOpen(value);
   if (!RULE_ANSWERS.has(channel)) return value;
   if (!listsChange(changes, AUTOMATION_STOPPED_BY)) value = eachRule(value, withoutStoppedBy);
   if (!listsChange(changes, AUTOMATION_MOST_OPEN)) value = eachRule(value, withoutMaxOpen);

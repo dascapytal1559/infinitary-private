@@ -7387,6 +7387,40 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `This automation handled it by itself, without your first mate.`;
   }
+  function automationRunHeldOpen(input) {
+    const count = input.count;
+    switch (currentLanguage()) {
+      case "ar":
+        return `${count} مفتوحة، لذا ذهب هذا الحدث إلى نائب القبطان.`;
+      case "de":
+        return `${count} offen, daher ging dieses Ereignis an deinen ersten Offizier.`;
+      case "es":
+        return `${count} abiertas, así que este evento fue a tu primer oficial.`;
+      case "fr":
+        return `${count} ouvertes, donc cet événement est allé à votre second.`;
+      case "ja":
+        return `${count}件が開いていたため、このイベントは一等航海士に届きました。`;
+      case "ko":
+        return `${count}개가 열려 있어서 이 이벤트는 일등항해사에게 갔어요.`;
+      case "pl":
+        return `Otwartych: ${count}, więc to zdarzenie trafiło do twojego pierwszego oficera.`;
+      case "pt-BR":
+        return `${count} abertas, então este evento foi para seu imediato.`;
+      case "ru":
+        return `Открыто: ${count}, поэтому это событие ушло вашему старпому.`;
+      case "vi":
+        return `Đang mở ${count}, nên sự kiện này đã được chuyển đến thuyền phó của bạn.`;
+      case "zh-Hans":
+        return `已有 ${count} 个未关闭，所以此事件发送给了你的大副。`;
+      case "zh-Hant":
+        return `已有 ${count} 個未關閉，所以此事件送給了你的大副。`;
+      case "en-XA":
+        return `[${count} öþéñ, šö ţĥîš éṽéñţ ŵéñţ ţö ýöûŕ ƒîŕšţ ɱáţé. ~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${count}‮ open, so this event went to your first mate.‬`;
+    }
+    return `${count} open, so this event went to your first mate.`;
+  }
   function automationRunSkipped(input) {
     const count = formatNumber(input.count);
     const date2 = input.date;
@@ -25482,6 +25516,12 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
      * ended without words, and on a run handled before runs kept them.
      */
     found: string().optional(),
+    /**
+     * How many of the rule's tasks were open when its event came, at the rule's
+     * At most open at once, so the event went to the first mate; absent on any
+     * other run.
+     */
+    heldOpen: number().int().optional(),
     /** The commit a project file rule's run took its text from; absent on an app rule's run. */
     sourceCommit: string().optional()
   });
@@ -33158,6 +33198,9 @@ ${events}` : prompt;
   function runPromptTitle(run) {
     return sentNothing(run) ? automationEventsSkipped() : settingsAutomationPromptAsSent();
   }
+  function heldOpenNote(run) {
+    return run.heldOpen === void 0 ? null : automationRunHeldOpen({ count: formatNumber(run.heldOpen) });
+  }
   function deliveryNote(run) {
     switch (run.delivery) {
       case "waiting":
@@ -34163,7 +34206,7 @@ ${AUTOMATION_SHEET_WORDS.taskEventPreview}`;
         ledTo: settingsAutomationLedTo(),
         read: input.runs !== null,
         runs: (input.runs ?? []).map((run) => {
-          const note = deliveryNote(run);
+          const note = heldOpenNote(run) ?? deliveryNote(run);
           return {
             id: run.id,
             tone: DELIVERY_TONES[run.delivery],

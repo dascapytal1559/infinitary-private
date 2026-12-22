@@ -58,6 +58,7 @@ import {
   automationStoppedWhen,
   DELIVERY_TONES,
   deliveryNote,
+  heldOpenNote,
   type ListenedEvent,
   localClockWords,
   previewPrompt,
@@ -780,7 +781,7 @@ export function automationRulePage(input: RuleInput): PhoneRule {
       ledTo: m.settingsAutomationLedTo(),
       read: input.runs !== null,
       runs: (input.runs ?? []).map((run) => {
-        const note = deliveryNote(run);
+        const note = heldOpenNote(run) ?? deliveryNote(run);
         return {
           id: run.id,
           tone: DELIVERY_TONES[run.delivery],

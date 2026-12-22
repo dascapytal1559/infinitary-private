@@ -487,6 +487,7 @@
     <string name="automationRunAlsoSkipped">пропущено: %1$s</string>
     <string name="automationRunByItself">Эта автоматизация обработала это сама, без вашего старпома.</string>
     <string name="automationRunFound">Найдено: %1$s</string>
+    <string name="automationRunHeldOpen">Открыто: %1$s, поэтому это событие ушло вашему старпому.</string>
     <plurals name="automationRunSkipped">
         <item quantity="one">%1$s событие, %2$s</item>
         <item quantity="few">%1$s события, %2$s</item>

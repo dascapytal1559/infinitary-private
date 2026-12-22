@@ -11,6 +11,7 @@ import { NOTE_STYLE, PromptBox } from "./automationParts";
 import {
   DELIVERY_TONES,
   deliveryNote,
+  heldOpenNote,
   runPromptTitle,
   runStateWords,
   runWords,
@@ -18,9 +19,10 @@ import {
 
 /**
  * A rule's runs, newest first (docs/automation.md, "Deliveries"): each leads
- * with when it was sent and where its delivery stands, then what it found or
- * why it stands so, then the tasks and cards it led to; Details folds its
- * planned and sent times, its version and the prompt as sent.
+ * with when it was sent and where its delivery stands, then why its event
+ * went to the first mate when the rule's At most open at once sent it, what
+ * it found or why it stands so, then the tasks and cards it led to; Details
+ * folds its planned and sent times, its version and the prompt as sent.
  */
 export function AutomationHistory({ id, file }: { id: string; file?: string }) {
   const [runs, setRuns] = useState<AutomationRun[] | null>(null);
@@ -64,6 +66,7 @@ function HistoryRow({
   file: string | undefined;
 }) {
   const note = deliveryNote(run);
+  const held = heldOpenNote(run);
   const state = runStateWords(run);
   return (
     <li
@@ -91,6 +94,11 @@ function HistoryRow({
           </span>{" "}
           · {state}
         </div>
+        {held && (
+          <div data-automation-run-held style={{ color: "var(--fg-2)" }}>
+            {held}
+          </div>
+        )}
         {run.found ? (
           <div data-automation-run-found style={{ color: "var(--fg-1)", whiteSpace: "pre-wrap" }}>
             {m.automationRunFound({ words: run.found })}

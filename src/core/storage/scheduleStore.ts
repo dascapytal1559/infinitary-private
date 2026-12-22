@@ -539,6 +539,18 @@ export class ScheduleStore {
   }
 
   /**
+   * Writes a run's events again, inside the write that recorded it: an event
+   * a rule's At most open at once sent to the first mate keeps that fact
+   * (`heldOpen`) for the history.
+   */
+  keepEvents(runId: number, events: readonly AutomationEventItem[]): void {
+    // i18n-exempt: SQL, never shown to a person
+    this.db
+      .prepare("UPDATE schedule_runs SET events = ? WHERE id = ?")
+      .run(JSON.stringify(events), runId);
+  }
+
+  /**
    * A look whose every new event the event screen kept from the first mate
    * (docs/automation.md, "The event screen"): one settled run listing them,
    * with no delivery, and the rule's new cursor, in one transaction. Its
@@ -978,9 +990,18 @@ function notesOf(row: NotesRow): RuleNotesVersion {
   };
 }
 
-/** A run's delivered events, and how many the event screen skipped when it skipped any. */
-export function eventCounts(events: readonly { screened?: true }[] | undefined) {
+/**
+ * A run's delivered events, how many the event screen skipped when it
+ * skipped any, and how many of the rule's tasks were open when its At most
+ * open at once sent its event to the first mate.
+ */
+export function eventCounts(events: readonly { screened?: true; heldOpen?: number }[] | undefined) {
   if (!events) return {};
   const screened = events.filter((event) => event.screened).length;
-  return { events: events.length - screened, ...(screened ? { screened } : {}) };
+  const heldOpen = events.find((event) => event.heldOpen !== undefined)?.heldOpen;
+  return {
+    events: events.length - screened,
+    ...(screened ? { screened } : {}),
+    ...(heldOpen !== undefined ? { heldOpen } : {}),
+  };
 }

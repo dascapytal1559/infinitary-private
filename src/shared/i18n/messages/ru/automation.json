@@ -46,6 +46,7 @@
   "automationRunAlsoSkipped": "пропущено: {count}",
   "automationRunByItself": "Эта автоматизация обработала это сама, без вашего старпома.",
   "automationRunFound": "Найдено: {words}",
+  "automationRunHeldOpen": "Открыто: {count}, поэтому это событие ушло вашему старпому.",
   "automationRunSkipped": {
     "plural": "count",
     "one": "{count} событие, {date}",
