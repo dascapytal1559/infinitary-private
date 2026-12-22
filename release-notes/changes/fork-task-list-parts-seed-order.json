@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "fork-task-list-parts-seed-order",
+      "reason": "The phone check's task-list parts now file their seeded tasks so this fork's newest first lists them in the order each part needs; only the test home's fixture changes, and nothing a person sees changes."
+    }
+  ]
+}
