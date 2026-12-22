@@ -692,20 +692,23 @@ struct PhoneSettingsSheet: View {
         if let next = PhonePills.step(Self.groupingChoices, from: value, by: offset) { appearance.crewGrouping = next }
     }
 
+    private static var projectLabelChoices: [PhoneChoice] {
+        [PhoneChoice(value: PhoneProjectLabels.icons.rawValue, label: PhoneMessages.phoneSettingsProjectLabelsIcons()),
+         PhoneChoice(value: PhoneProjectLabels.names.rawValue, label: PhoneMessages.phoneSettingsProjectLabelsNames())]
+    }
+
     /// Which mark a project's group wears on Home (`PhoneProjectLabels`), shown with the grouping switch and kept while
     /// grouping is off.
     private func projectLabels(_ appearance: PhoneAppearance) -> some View {
-        @Bindable var appearance = appearance
-        return VStack(alignment: .leading, spacing: PhoneTheme.space2) {
+        VStack(alignment: .leading, spacing: PhoneTheme.space2) {
             HStack(spacing: PhoneTheme.space2) {
                 Text(PhoneMessages.phoneSettingsProjectLabels()).font(PhoneFont.headline)
                 PhoneMark(words: PhoneMessages.settingsForkBadge()).accessibilityIdentifier("phone-project-labels-fork")
             }
-            Picker(PhoneMessages.phoneSettingsProjectLabels(), selection: $appearance.projectLabels) {
-                Text(PhoneMessages.phoneSettingsProjectLabelsIcons()).tag(PhoneProjectLabels.icons)
-                Text(PhoneMessages.phoneSettingsProjectLabelsNames()).tag(PhoneProjectLabels.names)
+            PhonePills(name: PhoneMessages.phoneSettingsProjectLabels(), choices: Self.projectLabelChoices,
+                       value: appearance.projectLabels.rawValue) {
+                if let labels = PhoneProjectLabels(rawValue: $0) { appearance.projectLabels = labels }
             }
-            .pickerStyle(.segmented).labelsHidden()
             .accessibilityIdentifier("phone-project-labels")
             Text(PhoneMessages.phoneSettingsProjectLabelsDeviceScope(device: label))
                 .font(PhoneFont.callout).foregroundStyle(PhoneTheme.secondary).fixedSize(horizontal: false, vertical: true)

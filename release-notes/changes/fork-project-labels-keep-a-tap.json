@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "fork-project-labels-keep-a-tap",
+      "kind": "fix",
+      "title": "Project labels",
+      "body": "On an iPhone or iPad, a tap on Icons or Names under Project labels in Settings now always takes, even when a card arrives at the same moment.",
+      "area": "fork",
+      "noPicture": "A fork build's note shows no pictures.",
+      "noDocsSite": "This fork publishes no help site.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}
