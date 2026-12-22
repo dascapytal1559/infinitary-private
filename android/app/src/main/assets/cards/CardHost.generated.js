@@ -302373,17 +302373,13 @@ ${FRAME_KEYBOARD_SCRIPT}
     if (!id2) return void 0;
     return descendants(root2, (each) => tagOf$1(each) === "label" && each.attribs?.for === id2)[0];
   }
-  const TITLE_ENDS = new Set(
-    "br p div ul ol li dl dt dd table blockquote pre figure figcaption details section article aside header footer nav hr h1 h2 h3 h4 h5 h6".split(
-      " "
-    )
-  );
+  const TITLE_END = /^(?:br|p|div|ul|ol|li|dl|dt|dd|table|blockquote|pre|figure|figcaption|details|section|article|aside|header|footer|nav|hr|h[1-6])$/;
   function labelWords(label, html) {
     let words2 = "";
     let titleEnd;
     for (const child of label.children ?? []) {
       if (tagOf$1(child) === "input") continue;
-      if (titleEnd === void 0 && TITLE_ENDS.has(tagOf$1(child))) titleEnd = words2.length;
+      if (titleEnd === void 0 && TITLE_END.test(tagOf$1(child))) titleEnd = words2.length;
       words2 += html.slice(child.startIndex ?? 0, (child.endIndex ?? -1) + 1);
     }
     const lead = words2.length - words2.trimStart().length;

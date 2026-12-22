@@ -167,11 +167,8 @@ function labelOf(choice: Node, root: Node): Node | undefined {
  * block, such as a description under it, as the frame's tag script reads a
  * label (frameTagScript.ts, `titleEnd`).
  */
-const TITLE_ENDS = new Set(
-  "br p div ul ol li dl dt dd table blockquote pre figure figcaption details section article aside header footer nav hr h1 h2 h3 h4 h5 h6".split(
-    " ",
-  ),
-);
+const TITLE_END =
+  /^(?:br|p|div|ul|ol|li|dl|dt|dd|table|blockquote|pre|figure|figcaption|details|section|article|aside|header|footer|nav|hr|h[1-6])$/;
 
 /**
  * A label's own markup, its control left out: the option's words as written,
@@ -182,7 +179,7 @@ function labelWords(label: Node, html: string): { words: string; titleEnd: numbe
   let titleEnd: number | undefined;
   for (const child of label.children ?? []) {
     if (tagOf(child) === "input") continue;
-    if (titleEnd === undefined && TITLE_ENDS.has(tagOf(child))) titleEnd = words.length;
+    if (titleEnd === undefined && TITLE_END.test(tagOf(child))) titleEnd = words.length;
     words += html.slice(child.startIndex ?? 0, (child.endIndex ?? -1) + 1);
   }
   const lead = words.length - words.trimStart().length;
