@@ -55,6 +55,28 @@ test("a disposable home publishes the scene facts without device-management data
   }
 });
 
+// INF-710: the account that runs the phone check on a Mac mini is uid 502, and the scene's stand-in Mac
+// must still pair there as another user, so this home runs as uid 502.
+test("the scene's stand-in Mac pairs with a home that runs as uid 502", async () => {
+  vi.stubEnv("PI_OFFLINE", "1");
+  for (const name of ["INFINITARY_CONNECTION_LOOPBACK_PORT", "INFINITARY_DNS_SD"])
+    vi.stubEnv(name, process.env[name]);
+  vi.spyOn(process, "getuid").mockReturnValue(502);
+  const home = await startPhoneHome(scratchDir("infinitary-phone-scene-uid-"));
+  try {
+    const response = await fetch(`${home.url}/scene-fixture`, { method: "POST" });
+    const scene = await response.json();
+    expect(response.ok, JSON.stringify(scene)).toBe(true);
+    expect(scene.computers).toEqual([{ id: scene.computer, name: "Scene Mac", inReach: false }]);
+    const cleanup = await fetch(`${home.url}/scene-cleanup`, { method: "POST" });
+    expect(cleanup.ok).toBe(true);
+  } finally {
+    await home.close();
+    vi.restoreAllMocks();
+    vi.unstubAllEnvs();
+  }
+});
+
 // Approved batch gate: the native painter receives current batch facts through the existing public board.
 // Disposable TLS home, real delivery/task owners, no provider or external forge. The board is the completion signal.
 test("the phone scene receives each pending batch posture and the shared status words", async () => {
