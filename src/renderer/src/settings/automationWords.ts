@@ -500,8 +500,7 @@ export function automationStoppedWhen(rule: Pick<AutomationRule, "stoppedBy">): 
 /** Its schedule, alone: a stopped rule says what it waits for instead. */
 export const automationScheduleWords = (
   rule: Pick<AutomationRule, "stopped" | "stoppedBy" | "spec" | "when">,
-) =>
-  rule.stopped ? automationStoppedWhen(rule) : automationWhenWords(rule.spec, rule.when);
+) => (rule.stopped ? automationStoppedWhen(rule) : automationWhenWords(rule.spec, rule.when));
 
 /**
  * A rule's second line in a list, in wordings from the longest, for a row that

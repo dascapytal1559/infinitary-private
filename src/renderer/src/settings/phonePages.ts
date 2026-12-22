@@ -1371,8 +1371,7 @@ function withMark(
   view: RunbookView,
   book: Omit<PhoneRunbook, "mark" | "state" | "end">,
 ): PhoneRunbook {
-  const serves =
-    view.enabled && !view.policyOff && !view.policyBlocked && !view.project?.policyOff;
+  const serves = view.enabled && !view.policyOff && !view.policyBlocked && !view.project?.policyOff;
   const look = Boolean(view.error || view.policyBlocked);
   return {
     ...book,

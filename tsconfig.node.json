@@ -68,6 +68,8 @@
     "src/renderer/src/settings/projectCostWords.ts",
     // Settings' automation form, which a core test runs against the real Scheduler.
     "src/renderer/src/settings/automationWords.ts",
+    // The list wordings automationWords.ts shares with Programs.
+    "src/renderer/src/settings/programsWords.ts",
     "src/renderer/src/devices/viewWords.ts",
     // The card words the card e2e specs read: the revised line, the answers
     // line and the picture viewer's.
