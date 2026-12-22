@@ -38,9 +38,15 @@ export const LOCAL_RUN_MAX_PROCESSORS = 4;
 /** INF-10863 captain choice (`vitest-two`): a busy shared load line starts 2-processor asks far sooner than 4. */
 export const VITEST_RUN_MAX_PROCESSORS = 2;
 
-/** Measured on the 14-core Mac mini: a 1-file Vitest run took 1.04 avg processors and 1.76 GiB RSS. */
-const VITEST_WORKER_MIB = 1024;
-const VITEST_RUNNER_MIB = 1024;
+/**
+ * Vitest's own process and its Vite servers' esbuild service hold most of a short run's memory before any worker,
+ * so a second worker adds little. On 22 December, runs as the line counts them (summed resident memory of the run's
+ * processes) peaked at a median 5452 MiB on one worker (55 runs, 2.8 to 6.8 GiB) and 5408 MiB on two (65 runs, up to
+ * 7.8 GiB); a run declares about a quarter more than that median, since a run past its declaration lets the line
+ * admit other runs beside it. A direct `vitest run` holds its place with a stand-in program, whose peak reads near zero.
+ */
+const VITEST_WORKER_MIB = 512;
+const VITEST_RUNNER_MIB = 6144;
 
 /**
  * The most files a full `check:changed` lints and still asks the small place.
@@ -51,6 +57,9 @@ const VITEST_RUNNER_MIB = 1024;
  */
 export const FEW_LINT_FILES = 40;
 
+const CHECK_CHANGED_ONE_LANE: HeavyRunNeeds = { processors: 2, memoryMib: 4096 };
+const CHECK_CHANGED_TWO_LANES: HeavyRunNeeds = { processors: LOCAL_RUN_MAX_PROCESSORS, memoryMib: 5376 };
+
 /**
  * Needs for `scripts/check-changed.ts` after choosing its scope (INF-9271 part 1):
  * - `none`: nothing runs, asks nothing.
@@ -59,12 +68,14 @@ export const FEW_LINT_FILES = 40;
  *   processors were rarely free beside the runs a batch merge starts, so such a check waited a
  *   median 3.9 minutes in the Mac mini's line for a run of under a minute.
  * - `full` linting more: 2 lanes within 4 processors (measured 30.75 s at 2.86 avg processors on
- *   the Mac mini, 19.6 s at 3.8 on the MacBook Pro), 2 GiB per lane.
+ *   the Mac mini, 19.6 s at 3.8 on the MacBook Pro).
+ * Memory is about a quarter above the median peak such checks measured on 22 December, in whole 256 MiB steps:
+ * 3110 MiB for the 1-lane place (54 runs, 2.1 to 4.0 GiB) and 4171 MiB for the 2-lane place (18 runs, up to 4.5 GiB).
  */
 export function checkChangedNeeds(scope: CheckChangedScope, lintFiles: number): HeavyRunNeeds | undefined {
   if (scope === "none") return undefined;
-  if (scope === "typecheck" || lintFiles <= FEW_LINT_FILES) return { processors: 2, memoryMib: 2048 };
-  return { processors: LOCAL_RUN_MAX_PROCESSORS, memoryMib: 4096 };
+  if (scope === "typecheck" || lintFiles <= FEW_LINT_FILES) return { ...CHECK_CHANGED_ONE_LANE };
+  return { ...CHECK_CHANGED_TWO_LANES };
 }
 
 /** Each `check:changed` lane uses ~2 processors; derive lane count from the granted place, not `jobCores()`. */
@@ -166,22 +177,24 @@ export function phoneRunNeeds(simulators: number) {
 
 /**
  * `pnpm typecheck` (`scripts/typecheck.ts`): the same warm incremental `tsrs -b` that
- * `check:changed` asks 2 processors and 2 GiB for (measured 1.38 avg processors on the Mac mini).
- * A wrapper declaring 4 waited a median 7.7 minutes in the line for a run of 0.1 minutes.
+ * `check:changed` runs in its typecheck scope, so it asks that place (measured 1.38 avg processors on the Mac mini;
+ * runs that checked something peaked at 2.0 to 3.6 GiB on 22 December).
+ * A wrapper declaring 4 processors waited a median 7.7 minutes in the line for a run of 0.1 minutes.
  */
-export const TYPECHECK_NEEDS: HeavyRunNeeds = { processors: 2, memoryMib: 2048 };
+export const TYPECHECK_NEEDS: HeavyRunNeeds = { ...CHECK_CHANGED_ONE_LANE };
 
 /**
- * `pnpm build` (`scripts/build.ts`): a warm build measured 1.41 avg processors (83 s of CPU in 59 s) and a
- * peak of 5611 MiB summed over its processes on the Mac mini, under the 4 GiB heap bound each worker keeps.
+ * `pnpm build` (`scripts/build.ts`): a warm build measured 1.41 avg processors (83 s of CPU in 59 s) on the Mac mini,
+ * and on 22 December a median peak of 6087 MiB summed over its processes (16 runs, 5.1 to 6.3 GiB), under the 4 GiB
+ * heap bound each worker keeps; it declares about a quarter more, in whole 256 MiB steps.
  */
-export const BUILD_NEEDS: HeavyRunNeeds = { processors: 2, memoryMib: 6144 };
+export const BUILD_NEEDS: HeavyRunNeeds = { processors: 2, memoryMib: 7680 };
 
 /** Default needs per kind; journeys, phone, check-changed, unit-repeats and vitest size to their actual scope/workers. */
 export const HEAVY_RUN_NEEDS: Record<HeavyRunKind, HeavyRunNeeds> = {
   phone: phoneRunNeeds(1),
   journeys: journeyRunNeeds(LOCAL_JOURNEY_WORKERS),
-  "check-changed": { processors: LOCAL_RUN_MAX_PROCESSORS, memoryMib: 4096 },
+  "check-changed": { ...CHECK_CHANGED_TWO_LANES },
   "unit-repeats": unitRepeatsNeeds(Number.POSITIVE_INFINITY).needs,
   vitest: vitestRunNeeds(VITEST_RUN_MAX_PROCESSORS).needs,
   typecheck: TYPECHECK_NEEDS,

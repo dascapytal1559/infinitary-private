@@ -5,6 +5,7 @@ import { pathToFileURL } from "node:url";
 import { promisify } from "node:util";
 import { describe, expect, it, vi } from "vitest";
 import {
+  BUILD_NEEDS,
   checkChangedLanes,
   checkChangedNeeds,
   ciJourneyWorkers,
@@ -13,6 +14,7 @@ import {
   heavyRunWords,
   journeyRunNeeds,
   LOCAL_RUN_MAX_PROCESSORS,
+  TYPECHECK_NEEDS,
   takeHeavyRunPlace,
   vitestRunNeeds,
 } from "../scripts/heavy-run-place";
@@ -407,42 +409,47 @@ function checkChangedRepo() {
 // ask the load line themselves within 4 processors, Vitest runs within 2 (INF-10863,
 // captain choice `vitest-two`), ride an outer hold without asking,
 // and leave CI, BORROWED_PLACE and no-line shells unchanged.
+// Their memory is about a quarter above the median peak each measured on 22 December, in whole
+// 256 MiB steps: check:changed 3110 MiB on 1 lane and 4171 MiB on 2, Vitest 5452 MiB on one worker
+// and 5408 MiB on two, a build 6087 MiB (scripts/heavy-run-place.ts).
 describe("repo checks and local Vitest runs in this computer's load line", () => {
   it("sizes check:changed scopes within 4 processors and Vitest workers within 2", () => {
     expect(LOCAL_RUN_MAX_PROCESSORS).toBe(4);
     expect(checkChangedNeeds("none", 0)).toBeUndefined();
-    expect(checkChangedNeeds("typecheck", 0)).toEqual({ processors: 2, memoryMib: 2048 });
+    expect(checkChangedNeeds("typecheck", 0)).toEqual({ processors: 2, memoryMib: 4096 });
     // INF-10790 (INF-10719 fix 1): a full check linting few files asks one lane's place, so it
     // fits beside the runs a batch merge starts; a wide change keeps the 2-lane place.
     expect(FEW_LINT_FILES).toBe(40);
-    expect(checkChangedNeeds("full", 1)).toEqual({ processors: 2, memoryMib: 2048 });
-    expect(checkChangedNeeds("full", 40)).toEqual({ processors: 2, memoryMib: 2048 });
-    expect(checkChangedNeeds("full", 41)).toEqual({ processors: 4, memoryMib: 4096 });
-    expect(checkChangedLanes({ processors: 2, memoryMib: 2048 })).toBe(1);
-    expect(checkChangedLanes({ processors: 4, memoryMib: 4096 })).toBe(2);
+    expect(checkChangedNeeds("full", 1)).toEqual({ processors: 2, memoryMib: 4096 });
+    expect(checkChangedNeeds("full", 40)).toEqual({ processors: 2, memoryMib: 4096 });
+    expect(checkChangedNeeds("full", 41)).toEqual({ processors: 4, memoryMib: 5376 });
+    expect(checkChangedLanes({ processors: 2, memoryMib: 4096 })).toBe(1);
+    expect(checkChangedLanes({ processors: 4, memoryMib: 5376 })).toBe(2);
+    expect(TYPECHECK_NEEDS).toEqual({ processors: 2, memoryMib: 4096 });
+    expect(BUILD_NEEDS).toEqual({ processors: 2, memoryMib: 7680 });
     expect(vitestRunNeeds(1)).toEqual({
       workers: 1,
-      needs: { processors: 1, memoryMib: 2048 },
+      needs: { processors: 1, memoryMib: 6656 },
     });
     expect(vitestRunNeeds(2)).toEqual({
       workers: 2,
-      needs: { processors: 2, memoryMib: 3072 },
+      needs: { processors: 2, memoryMib: 7168 },
     });
     expect(vitestRunNeeds(3)).toEqual({
       workers: 2,
-      needs: { processors: 2, memoryMib: 3072 },
+      needs: { processors: 2, memoryMib: 7168 },
     });
     expect(vitestRunNeeds(12)).toEqual({
       workers: 2,
-      needs: { processors: 2, memoryMib: 3072 },
+      needs: { processors: 2, memoryMib: 7168 },
     });
     expect(vitestRunNeeds(12, 1)).toEqual({
       workers: 1,
-      needs: { processors: 1, memoryMib: 2048 },
+      needs: { processors: 1, memoryMib: 6656 },
     });
     expect(vitestRunNeeds(12, 8)).toEqual({
       workers: 2,
-      needs: { processors: 2, memoryMib: 3072 },
+      needs: { processors: 2, memoryMib: 7168 },
     });
   });
 
@@ -470,7 +477,7 @@ describe("repo checks and local Vitest runs in this computer's load line", () =>
     repo.commit("chore: main moves");
     repo.git("checkout", "-q", "work");
     repo.git("rebase", "-q", "main");
-    const needs = { processors: 2, memoryMib: 2048 };
+    const needs = { processors: 2, memoryMib: 4096 };
     const run = start(
       process.execPath,
       [join(repoRoot, "scripts", "check-changed.ts")],
@@ -528,8 +535,8 @@ describe("repo checks and local Vitest runs in this computer's load line", () =>
 
   // INF-10790 (INF-10719 fix 1): the place follows the files the check lints, counted by the script.
   it.each([
-    { branchFiles: 1, needs: { processors: 2, memoryMib: 2048 } },
-    { branchFiles: 41, needs: { processors: 4, memoryMib: 4096 } },
+    { branchFiles: 1, needs: { processors: 2, memoryMib: 4096 } },
+    { branchFiles: 41, needs: { processors: 4, memoryMib: 5376 } },
   ])(
     "check:changed --full linting $branchFiles file(s) asks $needs.processors processors and leaves the line when stopped",
     async ({ branchFiles, needs }) => {
@@ -809,7 +816,7 @@ vitest.close();
         .split("\n")
         .filter((text) => text.includes("takes its own place"));
       expect(said).toEqual([
-        "pnpm check:changed takes its own place in this computer's load line (2 processors and 2048 MiB at most); " +
+        "pnpm check:changed takes its own place in this computer's load line (2 processors and 4096 MiB at most); " +
           `run it directly, without ${LOAD_COMMAND} run, whose hold it rides now and which declares more than it needs.`,
       ]);
       expect(run.output()).not.toContain("Asking this computer's load line");

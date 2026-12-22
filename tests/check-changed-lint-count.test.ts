@@ -35,7 +35,7 @@ describe("lintedFiles", () => {
     const wide = Array.from({ length: FEW_LINT_FILES * 3 }, (_, i) => `docs/page-${i}.md`);
     expect(checkChangedNeeds("full", lintedFiles(wide, includes).length)).toEqual({
       processors: 2,
-      memoryMib: 2048,
+      memoryMib: 4096,
     });
   });
 });

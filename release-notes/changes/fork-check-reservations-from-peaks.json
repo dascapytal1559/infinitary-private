@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "fork-check-reservations-from-peaks",
+      "reason": "The project's own checks and test runs ask the load line for memory sized from their measured peaks; only how the project is checked changes."
+    }
+  ]
+}
