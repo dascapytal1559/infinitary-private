@@ -230,7 +230,6 @@ export const SETTINGS_PLACES: readonly SettingsPlace[] = [
   { section: "panels", item: "left-side", title: m.settingsPanelsLeftSide },
   { section: "panels", item: "right-side", title: m.settingsPanelsRightSide },
   { section: "panels", item: "dependency-arrows", title: m.settingsPanelsDependencyArrows },
-  { section: "panels", item: "queued-rows", title: m.settingsPanelsQueuedRows },
   {
     section: "appearance",
     item: "crew-labels",

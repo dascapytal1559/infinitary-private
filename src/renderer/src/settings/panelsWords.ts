@@ -10,9 +10,6 @@ import type { PanelArrangement } from "@shared/preferences";
  */
 
 export const PANELS_WORDS = {
-  get sides() {
-    return m.settingsPanelsSides();
-  },
   /** Each side's switch: its name and what it says under it. */
   side: {
     left: {
@@ -34,9 +31,6 @@ export const PANELS_WORDS = {
   },
   /** The Tasks panel's own choices. */
   tasks: {
-    get heading() {
-      return m.settingsPanelsTasks();
-    },
     arrows: {
       get title() {
         return m.settingsPanelsDependencyArrows();
@@ -52,20 +46,6 @@ export const PANELS_WORDS = {
       },
       get right() {
         return m.settingsPanelsDependencyArrowsRight();
-      },
-    },
-    queued: {
-      get title() {
-        return m.settingsPanelsQueuedRows();
-      },
-      get description() {
-        return m.settingsPanelsQueuedRowsDescription();
-      },
-      get one() {
-        return m.settingsPanelsQueuedRowsOne();
-      },
-      get two() {
-        return m.settingsPanelsQueuedRowsTwo();
       },
     },
   },

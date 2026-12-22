@@ -13,5 +13,5 @@ const row = (id: string, title: string) =>
 it("badges a fork-only row, and neither an upstream row nor a row its section's heading marks", () => {
   expect(row("theme-follow", "System Light/Dark")).toContain(">Fork</span>");
   expect(row("crew-labels", "Crew labels")).not.toContain(">Fork</span>");
-  expect(row("left-side", "Left side")).not.toContain(">Fork</span>");
+  expect(row("project-groups", "Project groups")).not.toContain(">Fork</span>");
 });

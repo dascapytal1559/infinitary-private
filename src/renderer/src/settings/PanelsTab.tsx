@@ -2,7 +2,7 @@ import { chordLabel } from "@shared/keyboard";
 import { arrangePanels, RAIL_SLOTS, resetChangesLayout } from "@shared/panelArrangement";
 import { offForFocus } from "@shared/panelProjects";
 import type { RailSide, RailY } from "@shared/plugins/manifest";
-import { type DependencyArrows, isPanelHidden, type QueuedRows } from "@shared/preferences";
+import { type DependencyArrows, isPanelHidden } from "@shared/preferences";
 import { builtinSurface } from "@shared/surfaces";
 import type React from "react";
 import { useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState } from "react";
@@ -45,7 +45,7 @@ import {
   rowStep,
   stateWords,
 } from "./panelsWords";
-import { ROW_GAP, SECTION_GAP, SectionLabel, SettingRow } from "./settingRows";
+import { ROW_GAP, SECTION_GAP, SectionLabel, SettingError, SettingRow } from "./settingRows";
 
 /**
  * Settings → Panels (INF-2344; design skill
@@ -173,9 +173,7 @@ export function PanelsTab() {
   const appearanceError = useShellStore((s) => s.appearanceError);
   const dependencyArrows = useShellStore((s) => s.dependencyArrows);
   const setDependencyArrows = useShellStore((s) => s.setDependencyArrows);
-  const queuedRows = useShellStore((s) => s.queuedRows);
-  const setQueuedRows = useShellStore((s) => s.setQueuedRows);
-  const choiceError = (choice: "leftSide" | "rightSide" | "dependencyArrows" | "queuedRows") =>
+  const choiceError = (choice: "leftSide" | "rightSide" | "dependencyArrows") =>
     appearanceError?.choice === choice ? appearanceError.message : null;
 
   const byId = new Map(registered.map((panel) => [panel.id, panel]));
@@ -309,88 +307,92 @@ export function PanelsTab() {
     });
   };
 
+  // Each side's switch heads its own rail's block.
+  const sideRows: Record<RailSide, React.ReactNode> = {
+    left: (
+      <SettingRow
+        id="left-side"
+        error={choiceError("leftSide")}
+        title={PANELS_WORDS.side.left.title}
+        description={PANELS_WORDS.side.left.description}
+        control={
+          <Switch
+            checked={sideOn.left}
+            aria-label={PANELS_WORDS.side.left.title}
+            onChange={(on) => setSide("left", on)}
+          />
+        }
+      />
+    ),
+    right: (
+      <SettingRow
+        id="right-side"
+        error={choiceError("rightSide")}
+        title={PANELS_WORDS.side.right.title}
+        description={PANELS_WORDS.side.right.description}
+        control={
+          <Switch
+            checked={sideOn.right}
+            aria-label={PANELS_WORDS.side.right.title}
+            onChange={(on) => setSide("right", on)}
+          />
+        }
+      />
+    ),
+  };
+
+  // The Tasks panel's own choice, on a line inside its row's box, under the
+  // row: not the row itself, so pressing the select neither drags the row nor
+  // reaches the row's keys.
+  const tasksChoices = (
+    <li
+      key="now:choices"
+      data-panels-row-choices="now"
+      style={{
+        paddingBlock: "0 var(--space-2)",
+        // The title's start: the row's padding, its grip and their gap.
+        paddingInlineStart: "calc(var(--space-6) + var(--space-2))",
+        paddingInlineEnd: "var(--space-3)",
+      }}
+    >
+      <div
+        data-setting="dependency-arrows"
+        title={PANELS_WORDS.tasks.arrows.description}
+        style={{ display: "flex", alignItems: "center", gap: "var(--space-3)" }}
+      >
+        <span style={{ display: "flex", alignItems: "center" }}>
+          <label
+            htmlFor="panels-dependency-arrows"
+            style={{ fontSize: "var(--text-sm)", color: "var(--fg-2)" }}
+          >
+            {PANELS_WORDS.tasks.arrows.title}
+          </label>
+          <ForkBadge />
+        </span>
+        <select
+          id="panels-dependency-arrows"
+          value={dependencyArrows}
+          onChange={(event) => setDependencyArrows(event.target.value as DependencyArrows)}
+          style={{
+            ...FIRSTMATE_SELECT_STYLE,
+            fontFamily: "var(--font-ui)",
+            marginInlineStart: "auto",
+          }}
+        >
+          <option value="off">{PANELS_WORDS.tasks.arrows.off}</option>
+          <option value="left">{PANELS_WORDS.tasks.arrows.left}</option>
+          <option value="right">{PANELS_WORDS.tasks.arrows.right}</option>
+        </select>
+      </div>
+      <SettingError error={choiceError("dependencyArrows")} />
+    </li>
+  );
+
   const keys = thisDesktop().keys;
   const alt = (key: string) => chordLabel({ key, alt: true }, keys);
 
   return (
     <div data-panels-settings="">
-      <div style={{ marginBottom: SECTION_GAP }}>
-        <SectionLabel>
-          {PANELS_WORDS.sides}
-          <ForkBadge />
-        </SectionLabel>
-        <div style={{ display: "flex", flexDirection: "column", gap: ROW_GAP }}>
-          <SettingRow
-            id="left-side"
-            error={choiceError("leftSide")}
-            title={PANELS_WORDS.side.left.title}
-            description={PANELS_WORDS.side.left.description}
-            control={
-              <Switch
-                checked={sideOn.left}
-                aria-label={PANELS_WORDS.side.left.title}
-                onChange={(on) => setSide("left", on)}
-              />
-            }
-          />
-          <SettingRow
-            id="right-side"
-            error={choiceError("rightSide")}
-            title={PANELS_WORDS.side.right.title}
-            description={PANELS_WORDS.side.right.description}
-            control={
-              <Switch
-                checked={sideOn.right}
-                aria-label={PANELS_WORDS.side.right.title}
-                onChange={(on) => setSide("right", on)}
-              />
-            }
-          />
-        </div>
-      </div>
-      <div style={{ marginBottom: SECTION_GAP }}>
-        <SectionLabel>
-          {PANELS_WORDS.tasks.heading}
-          <ForkBadge />
-        </SectionLabel>
-        <div style={{ display: "flex", flexDirection: "column", gap: ROW_GAP }}>
-          <SettingRow
-            id="dependency-arrows"
-            error={choiceError("dependencyArrows")}
-            title={PANELS_WORDS.tasks.arrows.title}
-            description={PANELS_WORDS.tasks.arrows.description}
-            control={
-              <select
-                aria-label={PANELS_WORDS.tasks.arrows.title}
-                value={dependencyArrows}
-                onChange={(event) => setDependencyArrows(event.target.value as DependencyArrows)}
-                style={{ ...FIRSTMATE_SELECT_STYLE, fontFamily: "var(--font-ui)" }}
-              >
-                <option value="off">{PANELS_WORDS.tasks.arrows.off}</option>
-                <option value="left">{PANELS_WORDS.tasks.arrows.left}</option>
-                <option value="right">{PANELS_WORDS.tasks.arrows.right}</option>
-              </select>
-            }
-          />
-          <SettingRow
-            id="queued-rows"
-            error={choiceError("queuedRows")}
-            title={PANELS_WORDS.tasks.queued.title}
-            description={PANELS_WORDS.tasks.queued.description}
-            control={
-              <select
-                aria-label={PANELS_WORDS.tasks.queued.title}
-                value={queuedRows}
-                onChange={(event) => setQueuedRows(event.target.value as QueuedRows)}
-                style={{ ...FIRSTMATE_SELECT_STYLE, fontFamily: "var(--font-ui)" }}
-              >
-                <option value="one">{PANELS_WORDS.tasks.queued.one}</option>
-                <option value="two">{PANELS_WORDS.tasks.queued.two}</option>
-              </select>
-            }
-          />
-        </div>
-      </div>
       <SectionLabel>{PANELS_WORDS.heading}</SectionLabel>
       <p
         style={{
@@ -416,6 +418,7 @@ export function PanelsTab() {
             style={{ display: "flex", flexDirection: "column", gap: "var(--space-3)" }}
           >
             <MicroLabel>{RAIL_WORDS[side]}</MicroLabel>
+            {sideRows[side]}
             {ENDS.map((y) => {
               const group = groups.find((one) => one.slot.x === side && one.slot.y === y);
               const ids = group?.ids ?? [];
@@ -592,9 +595,11 @@ export function PanelsTab() {
                           )}
                         </li>
                       );
-                      if (picking !== id) return [row];
+                      const choices = id === "now" ? [tasksChoices] : [];
+                      if (picking !== id) return [row, ...choices];
                       return [
                         row,
+                        ...choices,
                         <li
                           key={`${id}:projects`}
                           data-panels-picker={id}

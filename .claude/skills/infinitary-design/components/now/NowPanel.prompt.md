@@ -25,7 +25,7 @@ The key's prefix says the project, and the row's summary names both.
 Only while the task's computer cannot take work does the row end with why, in dim mono: `out of reach` or `takes no new work` in `--warn`, `connecting` in `--fg-3` with no warn mark while its connection is being made, `updating` in `--fg-3` with no warn mark while Infinitary there is updated, and `catching up` in `--fg-3` with no warn mark while it is connected and the app is still catching up with the task, its time left to the status reason the row's summary shows (`../devices/RunsOn.prompt.md`).
 Those words name no computer; their track is `auto`, as wide as they are, so a long title gives way and never cuts them, at every panel width.
 Count from the full board, not the visible-task filter.
-Queued rows take one line, as every row does, unless Settings → Panels, "Tasks", sets Queued rows to Two lines.
+Queued rows take one line, as every row does, unless the look's `queuedRows` is `two`, which only the first mate sets, when asked.
 Then only an unstarted row in the Queued section adds one quiet mono line below its title: what it waits for and since when, supplied by the home and shared with the first mate.
 A row whose card waits for work adds that line on one line too, under Queued or Working: "Waiting for" and what its card waits for (`cardWaitLineOf`; `docs/card-threads.md`, "A card that waits for work"), as a failed start's row says why in Backlog.
 On one line the summary on rest still names the blockers, and the row's accessible label keeps "Blocked by" and their keys.
@@ -298,7 +298,7 @@ One task is lit at a time, the last rest winning.
 ## Blocked by (FI3-1680)
 
 Recorded blockers also draw as quiet lines in a 36px gutter after the rows, in addition to the rows' own padding.
-Settings → Panels, "Tasks", sets Dependency arrows to Right (the default), Left or Off.
+Settings → Panels, on the Tasks row, sets Dependency arrows to Right (the default), Left or Off.
 Left puts the gutter before the rows with the paths mirrored, and Off draws no line and keeps no gutter.
 Right and Left are the sides in a left-to-right language; a right-to-left one mirrors both.
 The gutter sits inside the panel's own inset and appears only while a line is drawn.
