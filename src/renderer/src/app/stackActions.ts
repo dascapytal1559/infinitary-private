@@ -618,7 +618,8 @@ export function listShowCounts(
 
 /**
  * The cards that wait for work their author named, let through by the
- * project focus and not open in this window: the list's foot names each
+ * project focus: the list's foot names each, the one open in this window
+ * included, so opening it never moves it out of the foot
  * (docs/card-threads.md, "A card that waits for work").
  */
 export function cardsWaitingForWork(
@@ -628,7 +629,7 @@ export function cardsWaitingForWork(
     letThroughCardIds: s.letThroughCardIds ?? [],
     letThroughFocus: s.letThroughFocus ?? null,
   });
-  return s.cards.filter(waitsForWork).filter((card) => !card.openedHere && !holds(card));
+  return s.cards.filter(waitsForWork).filter((card) => !holds(card));
 }
 
 /** A waiting card stays open here until the captain moves on from it, however they do. */

@@ -15,7 +15,7 @@ import { launchApp } from "./launch";
 import { atRest, resizeWindow } from "./layout";
 import { MOCK_MODEL_ID, MOCK_PROVIDER_ID } from "./mockModels";
 import { startMockProvider } from "./mockProvider";
-import { heroShot, windowShot } from "./pictures";
+import { heroShot, regionShot, windowShot } from "./pictures";
 import { seedProject } from "./projectSeed";
 import { promptInput } from "./prompt";
 import { expandDock, nowFrame, nowRow, nowRowGroup, pressRow, rowAtRest } from "./rails";
@@ -316,6 +316,55 @@ test("a choice on a waiting card opened from the card list's foot ends its wait,
     expect(
       (await page.evaluate((id) => window.infinitary.tasks.detail(id), WORK.id))?.status,
     ).not.toBe("done");
+  } finally {
+    await launched.close();
+  }
+});
+
+// The captain: "if I click on a card inside waiting for other work section it
+// automatically moves that card up to the main section ... It should stay in
+// the original section". Two columns stand the list beside the card, as they
+// did when it was seen.
+test("a waiting card opened from the card list's foot stays in the foot beside it", async () => {
+  test.setTimeout(120_000);
+  const [card, other] = CREW;
+  const launched = await launchApp({
+    userDataDir: fixture(),
+    withMockProvider: true,
+    scenarios: [cardWaits({ first: FIRST, others: CREW, work: WORK })],
+  });
+  try {
+    const { page, app } = launched;
+    await resizeWindow(app, page, { width: 1920, height: 1040 });
+    const list = page.locator('[data-view-column="list"]');
+    await expect(list).toBeVisible();
+    await showCard(page, card.title);
+    await replyUnder(page, CREW_CONCERN);
+    await expect.poll(async () => (await openCard(page, card.id))?.awaiting).toBe("work");
+    await expect(shownEntry(page)).toContainText(CREW_ANSWER);
+
+    // Lighting another row moves on from it, and it folds at the list's foot.
+    const rows = list.locator("[data-card-list-rows]");
+    await rows.locator(`[data-list-row-id="${other.id}"]`).click();
+    await expect(shownCard(page, other.title)).toBeVisible();
+    const foot = list.locator("[data-card-list-waiting]");
+    await expect(foot).toContainText(m.uiCardListWaiting({ count: 1 }));
+    await expect(rows.locator(`[data-list-row-id="${card.id}"]`)).toHaveCount(0);
+    await foot.getByRole("button", { expanded: false }).click();
+    const row = foot.locator(`[data-list-waiting-row="${card.id}"]`);
+    await atRest(row);
+    await stageAtRest(page);
+    if (evidence) await regionShot(list, join(evidence, "8-card-list-foot-beside.png"));
+    await row.click();
+
+    // It opens beside the list and its row stays in the foot, lit, under the same count.
+    await expect(shownCard(page, card.title)).toBeVisible();
+    await stageAtRest(page);
+    if (evidence) await regionShot(list, join(evidence, "9-opened-from-the-foot.png"));
+    await expect(foot).toContainText(m.uiCardListWaiting({ count: 1 }));
+    await expect(row).toHaveAttribute("data-list-row-lit", "");
+    await expect(rows.locator(`[data-list-row-id="${card.id}"]`)).toHaveCount(0);
+    await expect(rows.getByRole("option")).toHaveCount(2);
   } finally {
     await launched.close();
   }

@@ -31,7 +31,6 @@ import {
   LIST_SHOWS,
   type ListOrder,
   type ListShow,
-  pagedIndex,
   type StackEntry,
 } from "../stack";
 import "./cardList.css";
@@ -89,6 +88,17 @@ const ROW_HEIGHT = 44;
 const QUICK_WIDTH = 28 * 2 + 4;
 /** Open, a fold at the foot scrolls past this many rows, so the waiting rows above keep room. */
 const FOOT_ROWS_SHOWN = 4;
+
+/**
+ * Where ↓ or ↑ goes among the drawn rows' indexes: the next one past `from`
+ * in `dir`, going round past either end as the pager's arrows do (INF-4541).
+ * `from` may be a row the fold draws instead, which no step lands on.
+ */
+function drawnStep(drawn: readonly number[], from: number, dir: 1 | -1): number | undefined {
+  const ahead =
+    dir === 1 ? drawn.find((index) => index > from) : drawn.findLast((index) => index < from);
+  return ahead ?? (dir === 1 ? drawn[0] : drawn.at(-1));
+}
 
 /** The note's own acknowledgement, when it is the only thing the card asks. */
 const doneOf = (card: Card) =>
@@ -192,6 +202,11 @@ export function CardList({
   const rowId = useId();
   const optionId = (index: number) => `${rowId}-${index}`;
   const litIndex = Math.max(0, Math.min(lit, entries.length - 1));
+  // A waiting card open here is on the stack, so the pager reaches it, but
+  // its row stays in the foot's fold: the rows and the arrows skip it.
+  const folded = new Set(waiting.map((card) => card.id));
+  const drawn = entries.flatMap((entry, index) => (folded.has(entry.id) ? [] : [index]));
+  const litId = entries[litIndex]?.id;
 
   // The list takes the keyboard as it comes forward, unless something
   // outside the stage holds it (the message box, a panel).
@@ -219,20 +234,19 @@ export function CardList({
   // them, dead-ends on the first or last row.
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     if (event.metaKey || event.ctrlKey || event.altKey || event.nativeEvent.isComposing) return;
-    const last = entries.length - 1;
     const to =
       event.key === "ArrowDown"
-        ? pagedIndex(litIndex, entries.length, 1)
+        ? drawnStep(drawn, litIndex, 1)
         : event.key === "ArrowUp"
-          ? pagedIndex(litIndex, entries.length, -1)
+          ? drawnStep(drawn, litIndex, -1)
           : event.key === "Home"
-            ? 0
+            ? drawn[0]
             : event.key === "End"
-              ? last
+              ? drawn.at(-1)
               : null;
     if (to !== null) {
       event.preventDefault();
-      if (to !== litIndex) onLight(to);
+      if (to !== undefined && to !== litIndex) onLight(to);
       return;
     }
     if (event.key === "Enter" || event.key === " ") {
@@ -283,7 +297,7 @@ export function CardList({
           role="listbox"
           tabIndex={0}
           aria-label={m.uiCardListLabel()}
-          aria-activedescendant={entries.length > 0 ? optionId(litIndex) : undefined}
+          aria-activedescendant={drawn.includes(litIndex) ? optionId(litIndex) : undefined}
           onKeyDown={onKeyDown}
           // The resting list is the window's card part: F6 lands on it, at its lit row.
           data-window-region={resting && !column ? "card" : undefined}
@@ -297,20 +311,22 @@ export function CardList({
             padding: "var(--space-1) 0",
           }}
         >
-          {entries.map((entry, index) => (
-            <ListRow
-              key={entry.id}
-              id={optionId(index)}
-              entry={entry}
-              index={index}
-              lit={index === litIndex}
-              fresh={unreadIds.includes(entry.id)}
-              working={workingIds.includes(entry.id)}
-              onPress={() => onOpen(index)}
-              onPutAside={() => onPutAside(entry)}
-              onDone={onDone}
-            />
-          ))}
+          {entries.map((entry, index) =>
+            folded.has(entry.id) ? null : (
+              <ListRow
+                key={entry.id}
+                id={optionId(index)}
+                entry={entry}
+                index={index}
+                lit={index === litIndex}
+                fresh={unreadIds.includes(entry.id)}
+                working={workingIds.includes(entry.id)}
+                onPress={() => onOpen(index)}
+                onPutAside={() => onPutAside(entry)}
+                onDone={onDone}
+              />
+            ),
+          )}
         </div>
         {waiting.length > 0 && (
           <FootFold
@@ -324,6 +340,7 @@ export function CardList({
                 card={card}
                 mark="waiting"
                 said={cardWaitWords(card.waitsFor?.on ?? [])}
+                lit={card.id === litId}
                 working={workingIds.includes(card.id)}
                 onPress={() => onBringBack(card)}
               />
@@ -920,12 +937,15 @@ function FootRow({
   card,
   mark,
   said,
+  lit = false,
   working,
   onPress,
 }: {
   card: Card;
   mark: "waiting" | "aside";
   said?: string;
+  /** The stack's shown entry: a waiting card open here, whose row stays in the fold. */
+  lit?: boolean;
   working: boolean;
   onPress: () => void;
 }) {
@@ -937,6 +957,8 @@ function FootRow({
       type="button"
       {...{ [`data-list-${mark}-row`]: card.id }}
       data-list-row-working={working ? "" : undefined}
+      data-list-row-lit={lit ? "" : undefined}
+      aria-current={lit ? "true" : undefined}
       aria-describedby={working ? workingId : undefined}
       onClick={onPress}
       style={{
@@ -944,6 +966,8 @@ function FootRow({
         boxSizing: "border-box",
         width: "100%",
         ...rowGrid,
+        // `all: unset` above outranks any stylesheet rule, so the lit fill is set here.
+        background: lit ? "var(--accent-dim)" : undefined,
         opacity: 0.72,
       }}
     >
