@@ -5811,6 +5811,9 @@
 "settingsGeneralNotifyOff" = "オフ";
 "settingsGeneralNotifyPriority" = "最優先カードのみ";
 "settingsGeneralNotifyRefused" = "macOS がこのコンピューターで Infinitary の通知をブロックしています。システム設定の「通知」>「Infinitary」で「通知を許可」をオンにしてください。";
+"settingsGeneralNotifyRefusedWindows" = "Windows がこのコンピューターで Infinitary の通知をブロックしています。Windows の設定の「システム」>「通知」でオンにしてください。";
+"settingsGeneralNotifyUnread" = "macOS がこのコンピューターで Infinitary の通知を表示するかどうかを読み取れませんでした。システム設定の「通知」>「Infinitary」で「通知を許可」を確認してください。";
+"settingsGeneralNotifyUnreadWindows" = "Windows がこのコンピューターで Infinitary の通知を表示するかどうかを読み取れませんでした。Windows の設定の「システム」>「通知」で確認してください。";
 "settingsGeneralPurge" = "タスクのデータを消去";
 "settingsGeneralPurgeButton" = "消去";
 "settingsGeneralPurgeConfirm" = "消去を確定";

@@ -6762,6 +6762,9 @@
     <string name="settingsGeneralNotifyOff">Aus</string>
     <string name="settingsGeneralNotifyPriority">Nur Karten mit Priorität</string>
     <string name="settingsGeneralNotifyRefused">macOS blockiert die Mitteilungen von Infinitary auf diesem Computer. Schalte in den Systemeinstellungen unter Mitteilungen, Infinitary die Option „Mitteilungen erlauben“ ein.</string>
+    <string name="settingsGeneralNotifyRefusedWindows">Windows blockiert die Mitteilungen von Infinitary auf diesem Computer. Schalte sie in den Windows-Einstellungen unter System, Benachrichtigungen ein.</string>
+    <string name="settingsGeneralNotifyUnread">Infinitary konnte nicht lesen, ob macOS seine Mitteilungen auf diesem Computer zeigt. Prüfe in den Systemeinstellungen unter Mitteilungen, Infinitary die Option „Mitteilungen erlauben“.</string>
+    <string name="settingsGeneralNotifyUnreadWindows">Infinitary konnte nicht lesen, ob Windows seine Mitteilungen auf diesem Computer zeigt. Prüfe sie in den Windows-Einstellungen unter System, Benachrichtigungen.</string>
     <string name="settingsGeneralPurge">Aufgabendaten endgültig löschen</string>
     <string name="settingsGeneralPurgeButton">Endgültig löschen</string>
     <string name="settingsGeneralPurgeConfirm">Löschen bestätigen</string>

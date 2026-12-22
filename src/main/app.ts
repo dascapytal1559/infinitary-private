@@ -910,6 +910,7 @@ export async function startApp(
         });
       const host = createElectronHost({
         resetForController: resets.forController,
+        windowsAppId: windowsAppUserModelId(isRelease),
         // Beside a command's first mate, that first mate ends first, with its
         // crew's work saved, before this window's update replaces the copy.
         prepareUpdateRestart: async () => {

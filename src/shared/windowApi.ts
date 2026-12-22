@@ -302,9 +302,9 @@ export type FirstmateApi = {
     noteCrewWord: (word: CrewWord) => Promise<FirstRunView>;
     /** Open an https (or http loopback) URL in the system browser; reports refusal when the gate declines the address. */
     openExternal: (url: string) => Promise<OpenExternalResult>;
-    /** Whether macOS refuses the notifications this computer posts; false where nothing says so. */
-    notificationsRefused: () => Promise<{ refused: boolean }>;
-    /** Opens this app's page in macOS's System Settings → Notifications. */
+    /** Whether macOS or Windows refuses the notifications this computer posts; false where nothing says so, null when it could not be read. */
+    notificationsRefused: () => Promise<{ refused: boolean | null }>;
+    /** Opens this app's page in macOS's System Settings → Notifications, or Windows Settings → System → Notifications. */
     openNotificationSettings: () => Promise<{ ok: true }>;
     /** The system's folder picker: the chosen folder, or null when cancelled. */
     chooseFolder: (startAt?: string) => Promise<string | null>;

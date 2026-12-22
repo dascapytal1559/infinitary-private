@@ -7710,6 +7710,9 @@
     <string name="settingsGeneralNotifyOff">متوقف</string>
     <string name="settingsGeneralNotifyPriority">البطاقات ذات الأولوية فقط</string>
     <string name="settingsGeneralNotifyRefused">يحظر macOS إشعارات Infinitary على هذا الحاسوب. شغّل «السماح بالإشعارات» في إعدادات النظام، ضمن الإشعارات، Infinitary.</string>
+    <string name="settingsGeneralNotifyRefusedWindows">يحظر Windows إشعارات Infinitary على هذا الحاسوب. شغّلها في إعدادات Windows، ضمن النظام، الإشعارات.</string>
+    <string name="settingsGeneralNotifyUnread">تعذّر على Infinitary قراءة ما إذا كان macOS يعرض إشعاراته على هذا الحاسوب. تحقّق من «السماح بالإشعارات» في إعدادات النظام، ضمن الإشعارات، Infinitary.</string>
+    <string name="settingsGeneralNotifyUnreadWindows">تعذّر على Infinitary قراءة ما إذا كان Windows يعرض إشعاراته على هذا الحاسوب. تحقّق منها في إعدادات Windows، ضمن النظام، الإشعارات.</string>
     <string name="settingsGeneralPurge">محو بيانات المهام</string>
     <string name="settingsGeneralPurgeButton">محو</string>
     <string name="settingsGeneralPurgeConfirm">تأكيد المحو</string>

@@ -1,15 +1,16 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 // Intent: INF-338, from what INF-337 found - macOS refused every notification
-// while Settings showed them as on, since nothing read macOS's own answer.
+// while Settings showed them as on, since nothing read macOS's own answer;
+// and INF-589, row 7 - a read that fails shows as unknown, never as allowed.
 
 const RUN = { isolated: false, packaged: true };
 
 describe.skipIf(process.platform !== "darwin")("macOS's own notification settings", () => {
   // UserNotifications ends a process that is no app bundle, as this one is not.
-  it("a program that is no app reads as not refused, and stays up", async () => {
+  it("a program that is no app reads as unknown, and stays up", async () => {
     const { notificationsRefused } = await import("./darwinNotificationSettings");
-    expect(await notificationsRefused(RUN)).toBe(false);
+    expect(await notificationsRefused(RUN)).toBeNull();
   });
 });
 
@@ -75,6 +76,21 @@ describe("what macOS answers", () => {
     const answer = notificationsRefused(RUN);
     mac.reply();
     expect(await answer).toBe(refused);
+  });
+
+  it("a Mac whose UserNotifications cannot be loaded reads as unknown", async () => {
+    vi.doMock("koffi", () => ({
+      default: {
+        ...mac.koffi,
+        load: (path: string) => {
+          if (path.includes("UserNotifications"))
+            throw new Error(`dlopen(${path}): image not found`);
+          return mac.koffi.load();
+        },
+      },
+    }));
+    const { notificationsRefused } = await import("./darwinNotificationSettings");
+    expect(await notificationsRefused(RUN)).toBeNull();
   });
 
   it("readings at once share one request, so no reply is left to land as the app quits", async () => {

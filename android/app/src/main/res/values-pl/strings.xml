@@ -7236,6 +7236,9 @@
     <string name="settingsGeneralNotifyOff">Wyłączone</string>
     <string name="settingsGeneralNotifyPriority">Tylko karty priorytetowe</string>
     <string name="settingsGeneralNotifyRefused">macOS blokuje powiadomienia Infinitary na tym komputerze. Włącz opcję „Włącz powiadomienia” w Ustawieniach systemowych, w sekcji Powiadomienia, Infinitary.</string>
+    <string name="settingsGeneralNotifyRefusedWindows">Windows blokuje powiadomienia Infinitary na tym komputerze. Włącz je w Ustawieniach systemu Windows, w sekcji System, Powiadomienia.</string>
+    <string name="settingsGeneralNotifyUnread">Nie udało się odczytać, czy macOS pokazuje powiadomienia Infinitary na tym komputerze. Sprawdź opcję „Włącz powiadomienia” w Ustawieniach systemowych, w sekcji Powiadomienia, Infinitary.</string>
+    <string name="settingsGeneralNotifyUnreadWindows">Nie udało się odczytać, czy Windows pokazuje powiadomienia Infinitary na tym komputerze. Sprawdź je w Ustawieniach systemu Windows, w sekcji System, Powiadomienia.</string>
     <string name="settingsGeneralPurge">Usuń trwale dane zadań</string>
     <string name="settingsGeneralPurgeButton">Usuń trwale</string>
     <string name="settingsGeneralPurgeConfirm">Potwierdź trwałe usunięcie</string>

@@ -9,19 +9,18 @@ import { focusOn, pressWindowKey } from "./windowKeys";
  * A Mac that refuses the app's notifications says so beside the notification
  * choice in Settings → General (docs/view.md, "Notifications"). Intent:
  * INF-338, from what INF-337 found: macOS refused every notification while
- * Settings showed them as on. INFINITARY_NOTIFICATIONS_REFUSED stands in for
+ * Settings showed them as on; and INF-589, row 7: a read that fails shows as
+ * unknown, never as allowed. INFINITARY_NOTIFICATIONS_REFUSED stands in for
  * macOS's answer.
  */
 
 test.skip(process.platform !== "darwin", "the Allow notifications switch is macOS's");
 
-function setMacRefuses(launched: LaunchedApp, refuses: boolean): Promise<void> {
-  return launched.app.evaluate(
-    (_electron, value) => {
-      process.env.INFINITARY_NOTIFICATIONS_REFUSED = value;
-    },
-    refuses ? "1" : "0",
-  );
+/** macOS's answer as the shell reads it next: refused, allowed, or a read that failed. */
+function setMacAnswer(launched: LaunchedApp, answer: "1" | "0" | "unknown"): Promise<void> {
+  return launched.app.evaluate((_electron, value) => {
+    process.env.INFINITARY_NOTIFICATIONS_REFUSED = value;
+  }, answer);
 }
 
 /** The window coming back to the front, as from System Settings. */
@@ -71,7 +70,7 @@ test("a Mac that refuses notifications is named beside the choice, which leads t
     });
 
     await test.step("turned on in System Settings, the line goes as the window comes back", async () => {
-      await setMacRefuses(launched, false);
+      await setMacAnswer(launched, "0");
       await returnToWindow(page);
       await expect(refused).toHaveCount(0);
       await expect(openSettings).toHaveCount(0);
@@ -79,9 +78,21 @@ test("a Mac that refuses notifications is named beside the choice, which leads t
     });
 
     await test.step("turned off there again, it is back", async () => {
-      await setMacRefuses(launched, true);
+      await setMacAnswer(launched, "1");
       await returnToWindow(page);
       await expect(refused).toBeVisible();
+    });
+
+    await test.step("a read macOS does not answer says so, never that all is well", async () => {
+      await setMacAnswer(launched, "unknown");
+      await returnToWindow(page);
+      await expect(
+        row.getByText(
+          "Infinitary could not read whether macOS shows its notifications on this computer. Check Allow notifications in System Settings, under Notifications, Infinitary.",
+        ),
+      ).toBeVisible();
+      await expect(refused).toHaveCount(0);
+      await expect(openSettings).toBeVisible();
     });
   } finally {
     await launched.close();

@@ -6999,6 +6999,9 @@
     <string name="settingsGeneralNotifyOff">Désactivé</string>
     <string name="settingsGeneralNotifyPriority">Cartes prioritaires uniquement</string>
     <string name="settingsGeneralNotifyRefused">macOS bloque les notifications d’Infinitary sur cet ordinateur. Activez « Autoriser les notifications » dans Réglages Système, sous Notifications, Infinitary.</string>
+    <string name="settingsGeneralNotifyRefusedWindows">Windows bloque les notifications d’Infinitary sur cet ordinateur. Activez-les dans les Paramètres Windows, sous Système, Notifications.</string>
+    <string name="settingsGeneralNotifyUnread">Infinitary n’a pas pu lire si macOS affiche ses notifications sur cet ordinateur. Vérifiez « Autoriser les notifications » dans Réglages Système, sous Notifications, Infinitary.</string>
+    <string name="settingsGeneralNotifyUnreadWindows">Infinitary n’a pas pu lire si Windows affiche ses notifications sur cet ordinateur. Vérifiez-les dans les Paramètres Windows, sous Système, Notifications.</string>
     <string name="settingsGeneralPurge">Effacer les données des tâches</string>
     <string name="settingsGeneralPurgeButton">Effacer</string>
     <string name="settingsGeneralPurgeConfirm">Confirmer l’effacement</string>

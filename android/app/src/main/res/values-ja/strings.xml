@@ -6525,6 +6525,9 @@
     <string name="settingsGeneralNotifyOff">オフ</string>
     <string name="settingsGeneralNotifyPriority">最優先カードのみ</string>
     <string name="settingsGeneralNotifyRefused">macOS がこのコンピューターで Infinitary の通知をブロックしています。システム設定の「通知」&gt;「Infinitary」で「通知を許可」をオンにしてください。</string>
+    <string name="settingsGeneralNotifyRefusedWindows">Windows がこのコンピューターで Infinitary の通知をブロックしています。Windows の設定の「システム」&gt;「通知」でオンにしてください。</string>
+    <string name="settingsGeneralNotifyUnread">macOS がこのコンピューターで Infinitary の通知を表示するかどうかを読み取れませんでした。システム設定の「通知」&gt;「Infinitary」で「通知を許可」を確認してください。</string>
+    <string name="settingsGeneralNotifyUnreadWindows">Windows がこのコンピューターで Infinitary の通知を表示するかどうかを読み取れませんでした。Windows の設定の「システム」&gt;「通知」で確認してください。</string>
     <string name="settingsGeneralPurge">タスクのデータを消去</string>
     <string name="settingsGeneralPurgeButton">消去</string>
     <string name="settingsGeneralPurgeConfirm">消去を確定</string>

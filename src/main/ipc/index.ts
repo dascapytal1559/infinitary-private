@@ -44,6 +44,7 @@ import type { SystemMode } from "../followSystemMode";
 import type { FileViews } from "../frames/fileViews";
 import type { FrameMountRegistry } from "../frames/frameMounts";
 import { notificationSettingsUrl } from "../host/darwinNotificationSettings";
+import { WINDOWS_NOTIFICATION_SETTINGS_URL } from "../host/windowsNotificationSettings";
 import {
   focusedFrameName,
   offerWindowKey,
@@ -688,13 +689,14 @@ export function registerIpc(options: IpcOptions): void {
     await host.openExternal(micSettingsUrl());
     return { ok: true as const };
   });
-  // Whether macOS refuses this computer's notifications, for the line in
-  // Settings → General (docs/view.md, "Notifications"); reading never asks.
+  // Whether macOS or Windows refuses this computer's notifications, for the
+  // line in Settings → General (docs/view.md, "Notifications"); reading never asks.
   handleInvoke("inf:app:notifications-refused", rendererSource, async () => ({
-    refused: (await host.notifications.refused?.()) ?? false,
+    refused: host.notifications.refused ? await host.notifications.refused() : false,
   }));
   handleInvoke("inf:app:open-notification-settings", rendererSource, async () => {
-    if (hostPlatform() === "darwin")
+    if (hostPlatform() === "win32") await host.openExternal(WINDOWS_NOTIFICATION_SETTINGS_URL);
+    else if (hostPlatform() === "darwin")
       await host.openExternal(
         notificationSettingsUrl(
           appIdOf(host.app.flavor ?? (host.app.packaged ? "release" : "dev")),

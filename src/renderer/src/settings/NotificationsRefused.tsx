@@ -1,13 +1,15 @@
 import * as m from "@shared/i18n/messages.generated";
 import { useEffect, useState } from "react";
 import { Button, StatusDot } from "../design";
+import { thisDesktop } from "../design/core/desktop";
 
 /**
- * Whether macOS refuses this computer's notifications, read again each time
- * the window comes back to the front, as from System Settings.
+ * Whether macOS or Windows refuses this computer's notifications, null when
+ * it could not be read, read again each time the window comes back to the
+ * front, as from System Settings.
  */
-export function useNotificationsRefused(): boolean {
-  const [refused, setRefused] = useState(false);
+export function useNotificationsRefused(): boolean | null {
+  const [refused, setRefused] = useState<boolean | null>(false);
   useEffect(() => {
     let live = true;
     const read = () =>
@@ -25,12 +27,22 @@ export function useNotificationsRefused(): boolean {
   return refused;
 }
 
-/** What stands under the notification choice while macOS shows none of what it posts (docs/view.md, "Notifications"). */
-export function NotificationsRefused() {
-  const line = m.settingsGeneralNotifyRefused();
+/**
+ * What stands under the notification choice while macOS or Windows shows
+ * none of what it posts, or could not be read (docs/view.md, "Notifications").
+ */
+export function NotificationsRefused({ unread }: { unread: boolean }) {
+  const { windows } = thisDesktop();
+  const line = windows
+    ? unread
+      ? m.settingsGeneralNotifyUnreadWindows()
+      : m.settingsGeneralNotifyRefusedWindows()
+    : unread
+      ? m.settingsGeneralNotifyUnread()
+      : m.settingsGeneralNotifyRefused();
   return (
     <div
-      data-notifications-refused=""
+      data-notifications-refused={unread ? "unread" : "refused"}
       style={{
         flexBasis: "100%",
         display: "flex",
@@ -44,7 +56,7 @@ export function NotificationsRefused() {
       <span style={{ fontSize: "var(--text-sm)", color: "var(--fg-1)" }}>
         <span aria-hidden="true">
           <StatusDot
-            tone="warn"
+            tone={unread ? "idle" : "warn"}
             label={line}
             nativeTitle={false}
             style={{ marginInlineEnd: "var(--space-2)", verticalAlign: "middle" }}
@@ -58,7 +70,7 @@ export function NotificationsRefused() {
         style={{ flexShrink: 0 }}
         onClick={() => void window.infinitary.app.openNotificationSettings().catch(() => {})}
       >
-        {m.shellVoiceOpenSettings()}
+        {windows ? m.shellVoiceOpenWindowsSettings() : m.shellVoiceOpenSettings()}
       </Button>
     </div>
   );

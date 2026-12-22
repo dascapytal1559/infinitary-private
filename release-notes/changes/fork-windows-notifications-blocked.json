@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "fork-windows-notifications-blocked",
+      "kind": "improvement",
+      "title": "A Mac that blocks notifications says so in Settings",
+      "body": "Settings now also says when Windows is blocking Infinitary's notifications, and says when it could not read whether macOS or Windows shows them.",
+      "area": "fork",
+      "noPicture": "A fork build's note shows no pictures.",
+      "noDocsSite": "This fork publishes no help site.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

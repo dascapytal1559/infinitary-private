@@ -7236,6 +7236,9 @@
     <string name="settingsGeneralNotifyOff">Выкл.</string>
     <string name="settingsGeneralNotifyPriority">Только приоритетные карточки</string>
     <string name="settingsGeneralNotifyRefused">macOS блокирует уведомления Infinitary на этом компьютере. Включите «Допуск уведомлений» в Системных настройках › Уведомления › Infinitary.</string>
+    <string name="settingsGeneralNotifyRefusedWindows">Windows блокирует уведомления Infinitary на этом компьютере. Включите их в Параметрах Windows › Система › Уведомления.</string>
+    <string name="settingsGeneralNotifyUnread">Infinitary не удалось прочитать, показывает ли macOS его уведомления на этом компьютере. Проверьте «Допуск уведомлений» в Системных настройках › Уведомления › Infinitary.</string>
+    <string name="settingsGeneralNotifyUnreadWindows">Infinitary не удалось прочитать, показывает ли Windows его уведомления на этом компьютере. Проверьте их в Параметрах Windows › Система › Уведомления.</string>
     <string name="settingsGeneralPurge">Безвозвратно удалить данные задач</string>
     <string name="settingsGeneralPurgeButton">Удалить безвозвратно</string>
     <string name="settingsGeneralPurgeConfirm">Подтвердить удаление</string>

@@ -5811,6 +5811,9 @@
 "settingsGeneralNotifyOff" = "Выкл.";
 "settingsGeneralNotifyPriority" = "Только приоритетные карточки";
 "settingsGeneralNotifyRefused" = "macOS блокирует уведомления Infinitary на этом компьютере. Включите «Допуск уведомлений» в Системных настройках › Уведомления › Infinitary.";
+"settingsGeneralNotifyRefusedWindows" = "Windows блокирует уведомления Infinitary на этом компьютере. Включите их в Параметрах Windows › Система › Уведомления.";
+"settingsGeneralNotifyUnread" = "Infinitary не удалось прочитать, показывает ли macOS его уведомления на этом компьютере. Проверьте «Допуск уведомлений» в Системных настройках › Уведомления › Infinitary.";
+"settingsGeneralNotifyUnreadWindows" = "Infinitary не удалось прочитать, показывает ли Windows его уведомления на этом компьютере. Проверьте их в Параметрах Windows › Система › Уведомления.";
 "settingsGeneralPurge" = "Безвозвратно удалить данные задач";
 "settingsGeneralPurgeButton" = "Удалить безвозвратно";
 "settingsGeneralPurgeConfirm" = "Подтвердить удаление";

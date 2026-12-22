@@ -5811,6 +5811,9 @@
 "settingsGeneralNotifyOff" = "Wyłączone";
 "settingsGeneralNotifyPriority" = "Tylko karty priorytetowe";
 "settingsGeneralNotifyRefused" = "macOS blokuje powiadomienia Infinitary na tym komputerze. Włącz opcję „Włącz powiadomienia” w Ustawieniach systemowych, w sekcji Powiadomienia, Infinitary.";
+"settingsGeneralNotifyRefusedWindows" = "Windows blokuje powiadomienia Infinitary na tym komputerze. Włącz je w Ustawieniach systemu Windows, w sekcji System, Powiadomienia.";
+"settingsGeneralNotifyUnread" = "Nie udało się odczytać, czy macOS pokazuje powiadomienia Infinitary na tym komputerze. Sprawdź opcję „Włącz powiadomienia” w Ustawieniach systemowych, w sekcji Powiadomienia, Infinitary.";
+"settingsGeneralNotifyUnreadWindows" = "Nie udało się odczytać, czy Windows pokazuje powiadomienia Infinitary na tym komputerze. Sprawdź je w Ustawieniach systemu Windows, w sekcji System, Powiadomienia.";
 "settingsGeneralPurge" = "Usuń trwale dane zadań";
 "settingsGeneralPurgeButton" = "Usuń trwale";
 "settingsGeneralPurgeConfirm" = "Potwierdź trwałe usunięcie";

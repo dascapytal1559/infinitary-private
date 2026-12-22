@@ -6047,6 +6047,9 @@ settingsGeneralNotifyEvery
 settingsGeneralNotifyOff		
 settingsGeneralNotifyPriority		
 settingsGeneralNotifyRefused		
+settingsGeneralNotifyRefusedWindows		
+settingsGeneralNotifyUnread		
+settingsGeneralNotifyUnreadWindows		
 settingsGeneralPurge		
 settingsGeneralPurgeButton		
 settingsGeneralPurgeConfirm		

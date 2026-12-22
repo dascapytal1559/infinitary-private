@@ -100,6 +100,8 @@ export type ElectronHostOptions = {
   flavor?: BuildFlavor | undefined;
   /** A run from source on the person's own data folder (`HostAppInfo.sourceOnOwnData`). */
   sourceOnOwnData?: boolean | undefined;
+  /** The AppUserModelID the app set at start (../windowsStartup.ts), which Windows files its notification switch under. */
+  windowsAppId?: string | undefined;
   /**
    * Opens the window again where closing it kept Firstmate working with
    * none (./trayIcon.ts): a notification's click reopens it.
@@ -306,6 +308,7 @@ export function createElectronHost(options: ElectronHostOptions = {}): HostCapab
         notificationsRefused({
           isolated: Boolean(isolatedUserDataDir),
           packaged: app.isPackaged,
+          windowsAppId: options.windowsAppId,
         }),
       focused: () => appWindows().some((win) => win.isFocused()),
       show: ({ title, subtitle, body, cardId, priority, opening }) => {

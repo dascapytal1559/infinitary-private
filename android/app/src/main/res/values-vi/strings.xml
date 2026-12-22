@@ -6525,6 +6525,9 @@
     <string name="settingsGeneralNotifyOff">Tắt</string>
     <string name="settingsGeneralNotifyPriority">Chỉ thẻ ưu tiên</string>
     <string name="settingsGeneralNotifyRefused">macOS đang chặn thông báo của Infinitary trên máy tính này. Hãy bật Cho phép thông báo trong Cài đặt hệ thống, mục Thông báo, Infinitary.</string>
+    <string name="settingsGeneralNotifyRefusedWindows">Windows đang chặn thông báo của Infinitary trên máy tính này. Hãy bật trong Cài đặt Windows, mục Hệ thống, Thông báo.</string>
+    <string name="settingsGeneralNotifyUnread">Infinitary không đọc được macOS có hiện thông báo của nó trên máy tính này hay không. Hãy kiểm tra Cho phép thông báo trong Cài đặt hệ thống, mục Thông báo, Infinitary.</string>
+    <string name="settingsGeneralNotifyUnreadWindows">Infinitary không đọc được Windows có hiện thông báo của nó trên máy tính này hay không. Hãy kiểm tra trong Cài đặt Windows, mục Hệ thống, Thông báo.</string>
     <string name="settingsGeneralPurge">Xóa sạch dữ liệu tác vụ</string>
     <string name="settingsGeneralPurgeButton">Xóa sạch</string>
     <string name="settingsGeneralPurgeConfirm">Xác nhận xóa sạch</string>

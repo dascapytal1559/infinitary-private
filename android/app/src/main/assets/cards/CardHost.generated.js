@@ -175783,6 +175783,105 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `macOS is blocking Infinitary's notifications on this computer. Turn on Allow notifications in System Settings, under Notifications, Infinitary.`;
   }
+  function settingsGeneralNotifyRefusedWindows() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يحظر Windows إشعارات Infinitary على هذا الحاسوب. شغّلها في إعدادات Windows، ضمن النظام، الإشعارات.`;
+      case "de":
+        return `Windows blockiert die Mitteilungen von Infinitary auf diesem Computer. Schalte sie in den Windows-Einstellungen unter System, Benachrichtigungen ein.`;
+      case "es":
+        return `Windows bloquea las notificaciones de Infinitary en esta computadora. Actívalas en Configuración de Windows, en Sistema, Notificaciones.`;
+      case "fr":
+        return `Windows bloque les notifications d’Infinitary sur cet ordinateur. Activez-les dans les Paramètres Windows, sous Système, Notifications.`;
+      case "ja":
+        return `Windows がこのコンピューターで Infinitary の通知をブロックしています。Windows の設定の「システム」>「通知」でオンにしてください。`;
+      case "ko":
+        return `Windows가 이 컴퓨터에서 Infinitary의 알림을 막고 있어요. Windows 설정의 시스템 › 알림에서 켜세요.`;
+      case "pl":
+        return `Windows blokuje powiadomienia Infinitary na tym komputerze. Włącz je w Ustawieniach systemu Windows, w sekcji System, Powiadomienia.`;
+      case "pt-BR":
+        return `O Windows está bloqueando as notificações do Infinitary neste computador. Ative-as nas Configurações do Windows, em Sistema, Notificações.`;
+      case "ru":
+        return `Windows блокирует уведомления Infinitary на этом компьютере. Включите их в Параметрах Windows › Система › Уведомления.`;
+      case "vi":
+        return `Windows đang chặn thông báo của Infinitary trên máy tính này. Hãy bật trong Cài đặt Windows, mục Hệ thống, Thông báo.`;
+      case "zh-Hans":
+        return `Windows 正在这台电脑上阻止 Infinitary 的通知。请在 Windows“设置”的“系统”›“通知”中开启。`;
+      case "zh-Hant":
+        return `Windows 正在這台電腦上封鎖 Infinitary 的通知。請到 Windows「設定」的「系統」›「通知」開啟。`;
+      case "en-XA":
+        return `[Ŵîñðöŵš îš ƀļöçķîñĝ Îñƒîñîţáŕý'š ñöţîƒîçáţîöñš öñ ţĥîš çöɱþûţéŕ. Ţûŕñ ţĥéɱ öñ îñ Ŵîñðöŵš Šéţţîñĝš, ûñðéŕ Šýšţéɱ, Ñöţîƒîçáţîöñš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Windows is blocking Infinitary's notifications on this computer. Turn them on in Windows Settings, under System, Notifications.‬`;
+    }
+    return `Windows is blocking Infinitary's notifications on this computer. Turn them on in Windows Settings, under System, Notifications.`;
+  }
+  function settingsGeneralNotifyUnread() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعذّر على Infinitary قراءة ما إذا كان macOS يعرض إشعاراته على هذا الحاسوب. تحقّق من «السماح بالإشعارات» في إعدادات النظام، ضمن الإشعارات، Infinitary.`;
+      case "de":
+        return `Infinitary konnte nicht lesen, ob macOS seine Mitteilungen auf diesem Computer zeigt. Prüfe in den Systemeinstellungen unter Mitteilungen, Infinitary die Option „Mitteilungen erlauben“.`;
+      case "es":
+        return `Infinitary no pudo leer si macOS muestra sus notificaciones en esta computadora. Revisa Permitir notificaciones en Configuración del Sistema, en Notificaciones, Infinitary.`;
+      case "fr":
+        return `Infinitary n’a pas pu lire si macOS affiche ses notifications sur cet ordinateur. Vérifiez « Autoriser les notifications » dans Réglages Système, sous Notifications, Infinitary.`;
+      case "ja":
+        return `macOS がこのコンピューターで Infinitary の通知を表示するかどうかを読み取れませんでした。システム設定の「通知」>「Infinitary」で「通知を許可」を確認してください。`;
+      case "ko":
+        return `macOS가 이 컴퓨터에서 Infinitary의 알림을 보여 주는지 읽지 못했어요. 시스템 설정의 알림 › Infinitary에서 알림 허용을 확인하세요.`;
+      case "pl":
+        return `Nie udało się odczytać, czy macOS pokazuje powiadomienia Infinitary na tym komputerze. Sprawdź opcję „Włącz powiadomienia” w Ustawieniach systemowych, w sekcji Powiadomienia, Infinitary.`;
+      case "pt-BR":
+        return `O Infinitary não conseguiu ler se o macOS mostra as notificações dele neste computador. Confira Permitir notificações em Ajustes do Sistema, em Notificações, Infinitary.`;
+      case "ru":
+        return `Infinitary не удалось прочитать, показывает ли macOS его уведомления на этом компьютере. Проверьте «Допуск уведомлений» в Системных настройках › Уведомления › Infinitary.`;
+      case "vi":
+        return `Infinitary không đọc được macOS có hiện thông báo của nó trên máy tính này hay không. Hãy kiểm tra Cho phép thông báo trong Cài đặt hệ thống, mục Thông báo, Infinitary.`;
+      case "zh-Hans":
+        return `Infinitary 无法读取 macOS 是否在这台电脑上显示它的通知。请在“系统设置”的“通知”›“Infinitary”中查看“允许通知”。`;
+      case "zh-Hant":
+        return `Infinitary 無法讀取 macOS 是否在這台電腦上顯示它的通知。請到「系統設定」的「通知」›「Infinitary」查看「允許通知」。`;
+      case "en-XA":
+        return `[Îñƒîñîţáŕý çöûļð ñöţ ŕéáð ŵĥéţĥéŕ ɱáçÖŠ šĥöŵš îţš ñöţîƒîçáţîöñš öñ ţĥîš çöɱþûţéŕ. Çĥéçķ Åļļöŵ ñöţîƒîçáţîöñš îñ Šýšţéɱ Šéţţîñĝš, ûñðéŕ Ñöţîƒîçáţîöñš, Îñƒîñîţáŕý. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Infinitary could not read whether macOS shows its notifications on this computer. Check Allow notifications in System Settings, under Notifications, Infinitary.‬`;
+    }
+    return `Infinitary could not read whether macOS shows its notifications on this computer. Check Allow notifications in System Settings, under Notifications, Infinitary.`;
+  }
+  function settingsGeneralNotifyUnreadWindows() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعذّر على Infinitary قراءة ما إذا كان Windows يعرض إشعاراته على هذا الحاسوب. تحقّق منها في إعدادات Windows، ضمن النظام، الإشعارات.`;
+      case "de":
+        return `Infinitary konnte nicht lesen, ob Windows seine Mitteilungen auf diesem Computer zeigt. Prüfe sie in den Windows-Einstellungen unter System, Benachrichtigungen.`;
+      case "es":
+        return `Infinitary no pudo leer si Windows muestra sus notificaciones en esta computadora. Revísalas en Configuración de Windows, en Sistema, Notificaciones.`;
+      case "fr":
+        return `Infinitary n’a pas pu lire si Windows affiche ses notifications sur cet ordinateur. Vérifiez-les dans les Paramètres Windows, sous Système, Notifications.`;
+      case "ja":
+        return `Windows がこのコンピューターで Infinitary の通知を表示するかどうかを読み取れませんでした。Windows の設定の「システム」>「通知」で確認してください。`;
+      case "ko":
+        return `Windows가 이 컴퓨터에서 Infinitary의 알림을 보여 주는지 읽지 못했어요. Windows 설정의 시스템 › 알림에서 확인하세요.`;
+      case "pl":
+        return `Nie udało się odczytać, czy Windows pokazuje powiadomienia Infinitary na tym komputerze. Sprawdź je w Ustawieniach systemu Windows, w sekcji System, Powiadomienia.`;
+      case "pt-BR":
+        return `O Infinitary não conseguiu ler se o Windows mostra as notificações dele neste computador. Confira nas Configurações do Windows, em Sistema, Notificações.`;
+      case "ru":
+        return `Infinitary не удалось прочитать, показывает ли Windows его уведомления на этом компьютере. Проверьте их в Параметрах Windows › Система › Уведомления.`;
+      case "vi":
+        return `Infinitary không đọc được Windows có hiện thông báo của nó trên máy tính này hay không. Hãy kiểm tra trong Cài đặt Windows, mục Hệ thống, Thông báo.`;
+      case "zh-Hans":
+        return `Infinitary 无法读取 Windows 是否在这台电脑上显示它的通知。请在 Windows“设置”的“系统”›“通知”中查看。`;
+      case "zh-Hant":
+        return `Infinitary 無法讀取 Windows 是否在這台電腦上顯示它的通知。請到 Windows「設定」的「系統」›「通知」查看。`;
+      case "en-XA":
+        return `[Îñƒîñîţáŕý çöûļð ñöţ ŕéáð ŵĥéţĥéŕ Ŵîñðöŵš šĥöŵš îţš ñöţîƒîçáţîöñš öñ ţĥîš çöɱþûţéŕ. Çĥéçķ ţĥéɱ îñ Ŵîñðöŵš Šéţţîñĝš, ûñðéŕ Šýšţéɱ, Ñöţîƒîçáţîöñš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Infinitary could not read whether Windows shows its notifications on this computer. Check them in Windows Settings, under System, Notifications.‬`;
+    }
+    return `Infinitary could not read whether Windows shows its notifications on this computer. Check them in Windows Settings, under System, Notifications.`;
+  }
   function settingsGeneralPurge() {
     switch (currentLanguage()) {
       case "ar":
@@ -281511,6 +281610,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsGeneralNotifyOff,
     settingsGeneralNotifyPriority,
     settingsGeneralNotifyRefused,
+    settingsGeneralNotifyRefusedWindows,
+    settingsGeneralNotifyUnread,
+    settingsGeneralNotifyUnreadWindows,
     settingsGeneralPurge,
     settingsGeneralPurgeButton,
     settingsGeneralPurgeConfirm,
@@ -288969,6 +289071,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsGeneralNotifyOff": [],
     "settingsGeneralNotifyPriority": [],
     "settingsGeneralNotifyRefused": [],
+    "settingsGeneralNotifyRefusedWindows": [],
+    "settingsGeneralNotifyUnread": [],
+    "settingsGeneralNotifyUnreadWindows": [],
     "settingsGeneralPurge": [],
     "settingsGeneralPurgeButton": [],
     "settingsGeneralPurgeConfirm": [],

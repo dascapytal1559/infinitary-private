@@ -6999,6 +6999,9 @@
     <string name="settingsGeneralNotifyOff">Desactivado</string>
     <string name="settingsGeneralNotifyPriority">Solo tarjetas con prioridad</string>
     <string name="settingsGeneralNotifyRefused">macOS bloquea las notificaciones de Infinitary en esta computadora. Activa Permitir notificaciones en Configuración del Sistema, en Notificaciones, Infinitary.</string>
+    <string name="settingsGeneralNotifyRefusedWindows">Windows bloquea las notificaciones de Infinitary en esta computadora. Actívalas en Configuración de Windows, en Sistema, Notificaciones.</string>
+    <string name="settingsGeneralNotifyUnread">Infinitary no pudo leer si macOS muestra sus notificaciones en esta computadora. Revisa Permitir notificaciones en Configuración del Sistema, en Notificaciones, Infinitary.</string>
+    <string name="settingsGeneralNotifyUnreadWindows">Infinitary no pudo leer si Windows muestra sus notificaciones en esta computadora. Revísalas en Configuración de Windows, en Sistema, Notificaciones.</string>
     <string name="settingsGeneralPurge">Eliminar los datos de las tareas</string>
     <string name="settingsGeneralPurgeButton">Eliminar</string>
     <string name="settingsGeneralPurgeConfirm">Confirmar la eliminación</string>

@@ -1,6 +1,7 @@
 import { settingFrom } from "@shared/envSettings";
 import koffi from "koffi";
 import { hostPlatform } from "../../core/platform";
+import { windowsNotificationsRefused } from "./windowsNotificationSettings";
 
 /** UNAuthorizationStatusDenied */
 const DENIED = 1;
@@ -11,29 +12,42 @@ export function notificationSettingsUrl(appId: string): string {
 }
 
 /**
- * Whether macOS refuses this app's notifications (docs/view.md,
- * "Notifications"), read from UserNotifications' own settings: Electron
- * reads no permission, and `Notification.isSupported()` stays true while
- * macOS shows nothing. Reading never asks the person. False off macOS, and
- * wherever macOS does not say it refuses, such as before its first ask.
+ * Whether macOS or Windows refuses this app's notifications (docs/view.md,
+ * "Notifications"). On a Mac it reads UserNotifications' own settings:
+ * Electron reads no permission, and `Notification.isSupported()` stays true
+ * while macOS shows nothing. Windows answers from its Notifications
+ * switches (`windowsNotificationsRefused`), for the AppUserModelID the app
+ * set at start. Reading never asks the person. False on Linux, which keeps
+ * no one such switch, and wherever the system does not say it refuses, such
+ * as before macOS's first ask; null when the system could not be read, so
+ * a failed read never passes for an allowed one.
  *
  * An isolated run posts nothing, so it reads nothing either. A development
- * or test run stands in the refusal with INFINITARY_NOTIFICATIONS_REFUSED=1,
- * read on every call so a test can change it the way a person changes
+ * or test run stands in the system's answer with
+ * INFINITARY_NOTIFICATIONS_REFUSED, 1 for a refusal and unknown for a failed
+ * read, read on every call so a test can change it the way a person changes
  * System Settings.
  */
 export async function notificationsRefused(run: {
   isolated: boolean;
   packaged: boolean;
-}): Promise<boolean> {
-  if (!run.packaged && settingFrom(process.env, "NOTIFICATIONS_REFUSED")?.trim() === "1")
-    return true;
-  if (run.isolated || hostPlatform() !== "darwin") return false;
+  windowsAppId?: string | undefined;
+}): Promise<boolean | null> {
+  if (!run.packaged) {
+    const standIn = settingFrom(process.env, "NOTIFICATIONS_REFUSED")?.trim();
+    if (standIn === "1") return true;
+    if (standIn === "unknown") return null;
+  }
+  if (run.isolated) return false;
+  if (hostPlatform() === "win32")
+    return run.windowsAppId ? windowsNotificationsRefused(run.windowsAppId) : null;
+  if (hostPlatform() !== "darwin") return false;
   try {
     readStatus ??= bindUserNotifications();
-    return (await readStatus()) === DENIED;
+    const status = await readStatus();
+    return status === undefined ? null : status === DENIED;
   } catch {
-    return false;
+    return null;
   }
 }
 

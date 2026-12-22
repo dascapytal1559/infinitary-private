@@ -722,7 +722,12 @@ export function GeneralTab() {
             />
           }
           // After the choice, which stays the control Settings lands on (settingsLanding.ts).
-          below={notificationsRefused && notifications?.enabled && <NotificationsRefused />}
+          below={
+            notificationsRefused !== false &&
+            notifications?.enabled && (
+              <NotificationsRefused unread={notificationsRefused === null} />
+            )
+          }
         />
         {!remote && <PhonePushKeyRow />}
         <CrewActionsRow />

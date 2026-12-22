@@ -6762,6 +6762,9 @@
     <string name="settingsGeneralNotifyOff">Off</string>
     <string name="settingsGeneralNotifyPriority">Priority cards only</string>
     <string name="settingsGeneralNotifyRefused">macOS is blocking Infinitary\'s notifications on this computer. Turn on Allow notifications in System Settings, under Notifications, Infinitary.</string>
+    <string name="settingsGeneralNotifyRefusedWindows">Windows is blocking Infinitary\'s notifications on this computer. Turn them on in Windows Settings, under System, Notifications.</string>
+    <string name="settingsGeneralNotifyUnread">Infinitary could not read whether macOS shows its notifications on this computer. Check Allow notifications in System Settings, under Notifications, Infinitary.</string>
+    <string name="settingsGeneralNotifyUnreadWindows">Infinitary could not read whether Windows shows its notifications on this computer. Check them in Windows Settings, under System, Notifications.</string>
     <string name="settingsGeneralPurge">Purge task data</string>
     <string name="settingsGeneralPurgeButton">Purge</string>
     <string name="settingsGeneralPurgeConfirm">Confirm purge</string>

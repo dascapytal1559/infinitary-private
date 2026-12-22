@@ -5811,6 +5811,9 @@
 "settingsGeneralNotifyOff" = "关闭";
 "settingsGeneralNotifyPriority" = "仅优先卡片";
 "settingsGeneralNotifyRefused" = "macOS 正在这台电脑上阻止 Infinitary 的通知。请在“系统设置”的“通知”›“Infinitary”中开启“允许通知”。";
+"settingsGeneralNotifyRefusedWindows" = "Windows 正在这台电脑上阻止 Infinitary 的通知。请在 Windows“设置”的“系统”›“通知”中开启。";
+"settingsGeneralNotifyUnread" = "Infinitary 无法读取 macOS 是否在这台电脑上显示它的通知。请在“系统设置”的“通知”›“Infinitary”中查看“允许通知”。";
+"settingsGeneralNotifyUnreadWindows" = "Infinitary 无法读取 Windows 是否在这台电脑上显示它的通知。请在 Windows“设置”的“系统”›“通知”中查看。";
 "settingsGeneralPurge" = "清除任务数据";
 "settingsGeneralPurgeButton" = "清除";
 "settingsGeneralPurgeConfirm" = "确认清除";
