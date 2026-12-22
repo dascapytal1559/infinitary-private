@@ -374,6 +374,7 @@ extension PhoneJourney {
         app.typeKey(XCUIKeyboardKey.downArrow.rawValue, modifierFlags: [])
         app.typeKey("\n", modifierFlags: [])
         XCTAssertTrue(app.buttons["rule-pause"].waitForPresence(timeout: 20), app.debugDescription)
+        XCTAssertEqual(name.label, "Friday wrap-up", "Turn on returns to the rule's own page")
         try await settingsKeeps("rules.draft.state", "enabled")
         // Making, changing and deleting a rule stay on the computer.
         for words in ["New automation", "Edit", "Delete"] { XCTAssertFalse(app.buttons[words].exists, words) }

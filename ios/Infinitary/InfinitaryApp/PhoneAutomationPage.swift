@@ -153,6 +153,8 @@ struct PhoneRuleReviewView: View {
     let review: PhoneRulePage.Review
     let settings: PhoneSettings
     let back: () -> Void
+    /// Closes the review alone: once the rule is on its review is gone, so Back would also leave the rule's page.
+    let turnedOn: () -> Void
 
     private var canTurnOn: Bool { review.canTurnOn && settings.canChange && !settings.changing.contains(page.id) }
 
@@ -176,6 +178,6 @@ struct PhoneRuleReviewView: View {
 
     private func turnOn() {
         guard canTurnOn else { return }
-        Task { if await settings.turnOn() { back() } }
+        Task { if await settings.turnOn() { turnedOn() } }
     }
 }

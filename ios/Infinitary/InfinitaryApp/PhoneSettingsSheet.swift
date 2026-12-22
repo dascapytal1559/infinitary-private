@@ -349,7 +349,9 @@ struct PhoneSettingsSheet: View {
             }
         case .automation:
             if case .review = detail, let rule = settings.rule, let review = rule.review {
-                PhoneRuleReviewView(page: rule, review: review, settings: settings, back: back)
+                PhoneRuleReviewView(page: rule, review: review, settings: settings, back: back, turnedOn: {
+                    path.removeAll { if case .review = $0 { true } else { false } }
+                })
             } else if case .rule = detail, let rule = settings.rule {
                 PhoneRuleView(page: rule, settings: settings, review: { open(.review(rule.id), over: true) }, back: back)
             } else if let page = settings.automation {

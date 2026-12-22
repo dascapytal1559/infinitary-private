@@ -1315,7 +1315,7 @@ A look that sent nothing because every event was kept from the first mate reads 
 A rule that runs once fills its prompt with that one time, whether it is still to come or has passed, so a finished rule shows no placeholder.
 Turn on… opens the computer's review of the draft (`reviewFacts`): when it runs, what an event rule waits for, where, its next runs one a line, the prompt and what it sends, or for a rule that starts a task what each event starts, which the phone's hello lists as `automation-starts-a-task`.
 A page under a section leads with its own name (`PhonePageName`) and the top bar names only where Back goes, because the bar would cut a long name short.
-Turn on saves the draft through `inf:automation:save` with the save the review showed, and Back leaves it a draft.
+Turn on saves the draft through `inf:automation:save` with the save the review showed and returns to the rule's page, now showing Pause; Back leaves it a draft.
 
 Usage only shows: the period's total in tokens or estimated dollars, the tasks finished and the milestone, a bar a day, each model's share and where it went, for all work.
 Its period and unit are its only controls and change nothing on the computer; recent tasks and each model's detail stay in the computer's Usage.
