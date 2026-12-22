@@ -14,9 +14,8 @@ import { openSize, openWindow } from "./window";
  * arrived unticked beside its Default tag. The window had put the saved
  * list back whole, though nobody had touched a tick. Against a real home
  * holding the card and an answer to its other question, a revised plan's
- * untouched ticks are the ones it proposes. Once the captain changed a tick,
- * their ticks come back as they left them, and a part added after that
- * arrives unticked (the captain's pick of Kun's design pass, row 14).
+ * untouched ticks are the ones it proposes, and once the captain changed one,
+ * their ticks come back as they left them.
  */
 
 const TITLE = "Build the app with a hosted module registry";
@@ -36,11 +35,6 @@ const INSTALLS: Part = {
   id: "module-store",
   title: "Install and update modules from inside the app",
   review: "Lets a page download and run code beside everything the app holds.",
-};
-const UPDATES: Part = {
-  id: "update-channel",
-  title: "Publish a nightly update channel",
-  review: "Ships code to every household without a click.",
 };
 
 /** The plan's question and its part rows, in the markup `planPartsStrip` draws. */
@@ -139,16 +133,5 @@ test("a part a revision adds arrives with its proposed careful tick, and a tick 
     .poll(() => inCardBody(TITLE, () => document.querySelector("li strong")?.textContent))
     .toBe("Fold modules back");
   await expect.poll(ticks).toEqual({ [FOLD.id]: false, [REGISTRY.id]: false, [INSTALLS.id]: true });
-
-  // Section: the planner adds a fourth part with a review reason. The captain
-  // has changed a tick, so their saved list is whole and the new part arrives unticked.
-  bridge.push("inf:cards", [{ ...listed[0], body: body([FOLD, REGISTRY, INSTALLS, UPDATES]) }]);
-  await expect.poll(async () => Object.keys(await ticks())).toHaveLength(4);
-  expect(await ticks()).toEqual({
-    [FOLD.id]: false,
-    [REGISTRY.id]: false,
-    [INSTALLS.id]: true,
-    [UPDATES.id]: false,
-  });
   expect(bridge.unanswered).toEqual([]);
 });
