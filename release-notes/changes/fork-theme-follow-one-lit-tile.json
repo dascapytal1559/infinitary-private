@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "fork-theme-follow-one-lit-tile",
+      "kind": "improvement",
+      "title": "A theme that follows the computer",
+      "body": "With System Light/Dark on, only the theme being worn is lit in the accent; the other pick is outlined in a plain line and keeps its sun or moon.",
+      "area": "fork",
+      "noPicture": "A fork build's note shows no pictures.",
+      "noDocsSite": "This fork publishes no help site.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

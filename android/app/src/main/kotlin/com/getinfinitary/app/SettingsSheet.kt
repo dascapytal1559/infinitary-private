@@ -716,7 +716,8 @@ private fun ThemeFollow(appearance: PhoneAppearance) {
  *
  * Under Device, the switch above turned on, the tiles take the computer's shape: a Light theme group, then a Dark theme
  * group, whatever Android's mode, then Yours. A tap sets the pick of the tile's own base. The worn pick's tile is filled
- * with the accent and the other pick's outlined in it, each with its sun or moon, and Now marks Android's mode. With the
+ * and outlined with the accent and the other pick's outlined in the neutral strong line, so one tile is lit, each with
+ * its sun or moon, and Now marks Android's mode. With the
  * tiles focused, the left and right arrows move the ringed pick and the up and down arrows move the ring between them.
  */
 @Composable
@@ -842,7 +843,11 @@ private fun TileGrid(choices: List<LookChoice>, tile: TileLook) {
                         Column(
                             Modifier.width(width).clip(RoundedCornerShape(PhoneTheme.controlRadius))
                                 .background(if (worn) palette.accentDim else palette.panel.copy(alpha = 0f))
-                                .border(1.dp, if (picked) palette.accent else palette.line, RoundedCornerShape(PhoneTheme.controlRadius))
+                                .border(
+                                    1.dp,
+                                    if (worn) palette.accent else if (picked) palette.lineStrong else palette.line,
+                                    RoundedCornerShape(PhoneTheme.controlRadius),
+                                )
                                 .clickable(role = Role.RadioButton) { tile.choose(choice) }
                                 .semantics { contentDescription = spoken; selected = picked }
                                 .padding(PhoneTheme.space2).testTag("phone-theme-${choice.raw}"),

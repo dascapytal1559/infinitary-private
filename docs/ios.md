@@ -610,7 +610,7 @@ Theme is this device's own (`PhoneLook`, `PhoneAppearance`): one group of tiles 
 Above the tiles sits the computer's System Light/Dark switch, in the computer's words (`PhoneThemeFollow`; `docs/themes.md`, "Following the computer"), with a line saying whether the device is in Light or Dark now.
 It starts on, which is the choice Device: the device wears a light pick while iOS is in Light and a dark pick while it is in Dark, plain Light and Dark until either is set, so iOS's Automatic switching moves it too (`PhoneThemePicks`).
 While it is on, the tiles show as the computer's do: a Light theme group holding every theme on Light's base, then a Dark theme group holding every theme on Dark's, whatever the device's mode, then Yours, with Now beside the group of the device's mode.
-A tap on a tile sets the pick of the tile's own base; the worn pick's tile is filled with the accent and the other pick's outlined in it, each with its sun or moon, and each says which pick it is to VoiceOver.
+A tap on a tile sets the pick of the tile's own base; the worn pick's tile is filled and outlined with the accent and the other pick's outlined in the neutral strong line, each with its sun or moon, and each says which pick it is to VoiceOver.
 Turned on with no picks kept, the theme worn goes in its base's pick and the other is plain; turned off, the device keeps wearing what it wore and keeps both picks, which come back when it is turned on again.
 The window reads the device's mode from its scene, which the window's own style never changes, and lets iOS draw its own style while the worn pick's base matches it.
 Dark or Light sets the window's interface style, so every screen, sheet, the keyboard, the crew, card bodies and the picture viewer follow it at once.
