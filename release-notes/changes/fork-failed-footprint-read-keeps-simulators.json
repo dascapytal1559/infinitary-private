@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "fork-failed-footprint-read-keeps-simulators",
+      "reason": "Fixes the unreleased change that counts a simulator by its footprint, whose own note already says what people notice: a failed footprint read no longer counts a simulator at nothing."
+    }
+  ]
+}

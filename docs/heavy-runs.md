@@ -311,6 +311,7 @@ A booted iOS or iPadOS simulator runs hundreds of programs that each map the sam
 So a simulator's programs count by their physical footprint, which the reading takes from `top` at most once every `FOOTPRINT_READ_MS` (10 seconds) while a task ties a simulator, since top reads every program for about 0.6 seconds of processor time (`readFootprints`, `src/core/placed/machinePrograms.ts`).
 The memory reading's machine sizes and task shares count them from the same footprint reading ([helper.md](helper.md), "A task's machines").
 A program born since that footprint reading counts nothing until the next one; every other machine's programs count by resident memory.
+When top fails or times out, as it does most under memory pressure, each program keeps the footprint of the last reading that succeeded, or counts its resident memory where that reading did not list it, so a simulator never counts nothing; top is asked again `FOOTPRINT_READ_MS` after the failed try.
 On Windows no machine is read, so a run's measured memory is its group's alone.
 
 ## A quiet run
