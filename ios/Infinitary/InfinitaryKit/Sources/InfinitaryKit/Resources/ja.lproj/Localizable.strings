@@ -6905,6 +6905,7 @@
 "settingsRunbooksFileFailed" = "ファイルを読み取れませんでした。フォルダを開き直して、もう一度お試しください。";
 "settingsRunbooksFilesClose" = "ファイルを閉じる";
 "settingsRunbooksFilesEmpty" = "このフォルダは空です。";
+"settingsRunbooksFilesHere" = "ファイル · 読み取り専用";
 "settingsRunbooksFilesOn" = "%1$@ のファイル · 読み取り専用";
 "settingsRunbooksFolder" = "ランブックのフォルダ";
 "settingsRunbooksFolderHere" = "一等航海士が作成またはコピーしたランブックはここに保存されます。";

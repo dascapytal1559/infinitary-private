@@ -7751,6 +7751,7 @@
     <string name="settingsRunbooksFileFailed">ファイルを読み取れませんでした。フォルダを開き直して、もう一度お試しください。</string>
     <string name="settingsRunbooksFilesClose">ファイルを閉じる</string>
     <string name="settingsRunbooksFilesEmpty">このフォルダは空です。</string>
+    <string name="settingsRunbooksFilesHere">ファイル · 読み取り専用</string>
     <string name="settingsRunbooksFilesOn">%1$s のファイル · 読み取り専用</string>
     <plurals name="settingsRunbooksFind">
         <item quantity="other">%1$s 件のランブックを検索</item>

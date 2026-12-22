@@ -6387,6 +6387,7 @@
   {"said":{"m":"settingsRunbooksFileFailed"},"words":"Could not read this file. Open the folder again and try again."},
   {"said":{"m":"settingsRunbooksFilesClose"},"words":"Close files"},
   {"said":{"m":"settingsRunbooksFilesEmpty"},"words":"This folder is empty."},
+  {"said":{"m":"settingsRunbooksFilesHere"},"words":"Files · Read only"},
   {"said":{"m":"settingsRunbooksFilesOn","a":{"computer":"‹computer›"}},"words":"Files on ‹computer› · Read only"},
   {"said":{"m":"settingsRunbooksFind","a":{"count":0}},"words":"Find in 0 runbooks"},
   {"said":{"m":"settingsRunbooksFind","a":{"count":1}},"words":"Find in 1 runbook"},

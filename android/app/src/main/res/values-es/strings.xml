@@ -8313,6 +8313,7 @@
     <string name="settingsRunbooksFileFailed">No se pudo leer este archivo. Vuelve a abrir la carpeta e inténtalo de nuevo.</string>
     <string name="settingsRunbooksFilesClose">Cerrar archivos</string>
     <string name="settingsRunbooksFilesEmpty">Esta carpeta está vacía.</string>
+    <string name="settingsRunbooksFilesHere">Archivos · Solo lectura</string>
     <string name="settingsRunbooksFilesOn">Archivos en %1$s · Solo lectura</string>
     <plurals name="settingsRunbooksFind">
         <item quantity="one">Buscar en %1$s manual</item>

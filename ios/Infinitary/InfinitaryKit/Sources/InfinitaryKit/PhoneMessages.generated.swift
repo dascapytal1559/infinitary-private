@@ -7191,6 +7191,7 @@ public enum PhoneMessages {
     public static func `settingsRunbooksFileFailed`() -> String { PhoneWords.format("settingsRunbooksFileFailed", []) }
     public static func `settingsRunbooksFilesClose`() -> String { PhoneWords.format("settingsRunbooksFilesClose", []) }
     public static func `settingsRunbooksFilesEmpty`() -> String { PhoneWords.format("settingsRunbooksFilesEmpty", []) }
+    public static func `settingsRunbooksFilesHere`() -> String { PhoneWords.format("settingsRunbooksFilesHere", []) }
     public static func `settingsRunbooksFilesOn`(`computer`: String) -> String { PhoneWords.format("settingsRunbooksFilesOn", [`computer`]) }
     public static func `settingsRunbooksFind`(`count`: Int) -> String { PhoneWords.format("settingsRunbooksFind", [`count`]) }
     public static func `settingsRunbooksFolder`() -> String { PhoneWords.format("settingsRunbooksFolder", []) }
@@ -16082,6 +16083,7 @@ extension PhoneWords {
         "settingsRunbooksFileFailed": [],
         "settingsRunbooksFilesClose": [],
         "settingsRunbooksFilesEmpty": [],
+        "settingsRunbooksFilesHere": [],
         "settingsRunbooksFilesOn": ["computer"],
         "settingsRunbooksFind": ["count"],
         "settingsRunbooksFolder": [],

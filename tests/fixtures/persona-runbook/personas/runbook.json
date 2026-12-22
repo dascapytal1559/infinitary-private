@@ -1,0 +1,10 @@
+{
+  "id": "personas",
+  "name": "Persona registry",
+  "description": "People and roles the captain calls on by name, one file each with who they are, their taste, standards, instincts, voice and sources, so any crewmate can take their view or give their review.",
+  "author": "You",
+  "version": "1.1.0",
+  "firstmate": "guide.md",
+  "firstmateWhen": "the captain names a person or role to consult or channel, or asks to add or change a persona.",
+  "skills": "skills"
+}

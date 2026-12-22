@@ -441,8 +441,8 @@ export class Runbooks {
     const root =
       id === undefined
         ? this.personalRoot
-        : this.bundled.find((entry) => entry.manifest.id === id)?.dir;
-    if (!root) throw new Error("Choose a built-in runbook or your runbooks folder.");
+        : this.entries.find((entry) => entry.manifest.id === id)?.dir;
+    if (!root) throw new Error("Choose a runbook Settings lists or your runbooks folder.");
     return root;
   }
   async files(id?: string): Promise<string[]> {

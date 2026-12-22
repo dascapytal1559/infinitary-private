@@ -8594,6 +8594,7 @@
     <string name="settingsRunbooksFileFailed">Nie można odczytać tego pliku. Otwórz folder ponownie i spróbuj jeszcze raz.</string>
     <string name="settingsRunbooksFilesClose">Zamknij pliki</string>
     <string name="settingsRunbooksFilesEmpty">Ten folder jest pusty.</string>
+    <string name="settingsRunbooksFilesHere">Pliki · Tylko do odczytu</string>
     <string name="settingsRunbooksFilesOn">Pliki na komputerze %1$s · Tylko do odczytu</string>
     <plurals name="settingsRunbooksFind">
         <item quantity="one">Szukaj w %1$s procedurze</item>

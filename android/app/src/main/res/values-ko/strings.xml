@@ -7751,6 +7751,7 @@
     <string name="settingsRunbooksFileFailed">파일을 읽을 수 없어요. 폴더를 다시 열고 시도해 보세요.</string>
     <string name="settingsRunbooksFilesClose">파일 닫기</string>
     <string name="settingsRunbooksFilesEmpty">폴더가 비어 있어요.</string>
+    <string name="settingsRunbooksFilesHere">파일 · 읽기 전용</string>
     <string name="settingsRunbooksFilesOn">%1$s의 파일 · 읽기 전용</string>
     <plurals name="settingsRunbooksFind">
         <item quantity="other">런북 %1$s개에서 찾기</item>

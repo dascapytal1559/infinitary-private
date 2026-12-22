@@ -7751,6 +7751,7 @@
     <string name="settingsRunbooksFileFailed">Không đọc được tệp này. Hãy mở lại thư mục rồi thử lại.</string>
     <string name="settingsRunbooksFilesClose">Đóng tệp</string>
     <string name="settingsRunbooksFilesEmpty">Thư mục này trống.</string>
+    <string name="settingsRunbooksFilesHere">Tệp · Chỉ đọc</string>
     <string name="settingsRunbooksFilesOn">Tệp trên %1$s · Chỉ đọc</string>
     <plurals name="settingsRunbooksFind">
         <item quantity="other">Tìm trong %1$s quy trình</item>

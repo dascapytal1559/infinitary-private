@@ -6905,6 +6905,7 @@
 "settingsRunbooksFileFailed" = "Não foi possível ler este arquivo. Abra a pasta novamente e tente de novo.";
 "settingsRunbooksFilesClose" = "Fechar arquivos";
 "settingsRunbooksFilesEmpty" = "Esta pasta está vazia.";
+"settingsRunbooksFilesHere" = "Arquivos · Somente leitura";
 "settingsRunbooksFilesOn" = "Arquivos em %1$@ · Somente leitura";
 "settingsRunbooksFolder" = "Sua pasta de manuais";
 "settingsRunbooksFolderHere" = "Os manuais que o imediato cria ou copia para você ficam aqui.";

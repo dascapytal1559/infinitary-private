@@ -2355,6 +2355,7 @@
   "settingsRunbooksFileFailed": "Không đọc được tệp này. Hãy mở lại thư mục rồi thử lại.",
   "settingsRunbooksFilesClose": "Đóng tệp",
   "settingsRunbooksFilesEmpty": "Thư mục này trống.",
+  "settingsRunbooksFilesHere": "Tệp · Chỉ đọc",
   "settingsRunbooksFilesOn": "Tệp trên {computer} · Chỉ đọc",
   "settingsRunbooksFind": {
     "plural": "count",

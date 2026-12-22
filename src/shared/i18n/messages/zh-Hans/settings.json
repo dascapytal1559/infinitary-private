@@ -2355,6 +2355,7 @@
   "settingsRunbooksFileFailed": "无法读取此文件。请重新打开文件夹后再试。",
   "settingsRunbooksFilesClose": "关闭文件",
   "settingsRunbooksFilesEmpty": "此文件夹为空。",
+  "settingsRunbooksFilesHere": "文件 · 只读",
   "settingsRunbooksFilesOn": "{computer} 上的文件 · 只读",
   "settingsRunbooksFind": {
     "plural": "count",

@@ -2556,6 +2556,7 @@
   "settingsRunbooksFileFailed": "Не удалось прочитать файл. Заново откройте папку и повторите попытку.",
   "settingsRunbooksFilesClose": "Закрыть файлы",
   "settingsRunbooksFilesEmpty": "Папка пуста.",
+  "settingsRunbooksFilesHere": "Файлы · Только чтение",
   "settingsRunbooksFilesOn": "Файлы на компьютере {computer} · Только чтение",
   "settingsRunbooksFind": {
     "plural": "count",

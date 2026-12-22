@@ -6905,6 +6905,7 @@
 "settingsRunbooksFileFailed" = "Die Datei ließ sich nicht lesen. Öffne den Ordner erneut und versuche es noch einmal.";
 "settingsRunbooksFilesClose" = "Dateien schließen";
 "settingsRunbooksFilesEmpty" = "Dieser Ordner ist leer.";
+"settingsRunbooksFilesHere" = "Dateien · Nur lesen";
 "settingsRunbooksFilesOn" = "Dateien auf %1$@ · Nur lesen";
 "settingsRunbooksFolder" = "Dein Leitfäden-Ordner";
 "settingsRunbooksFolderHere" = "Hier liegen die Leitfäden, die dein erster Offizier für dich erstellt oder kopiert.";

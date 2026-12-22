@@ -2489,6 +2489,7 @@
   "settingsRunbooksFileFailed": "Não foi possível ler este arquivo. Abra a pasta novamente e tente de novo.",
   "settingsRunbooksFilesClose": "Fechar arquivos",
   "settingsRunbooksFilesEmpty": "Esta pasta está vazia.",
+  "settingsRunbooksFilesHere": "Arquivos · Somente leitura",
   "settingsRunbooksFilesOn": "Arquivos em {computer} · Somente leitura",
   "settingsRunbooksFind": {
     "plural": "count",

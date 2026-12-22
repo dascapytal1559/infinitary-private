@@ -2489,6 +2489,7 @@
   "settingsRunbooksFileFailed": "Impossible de lire ce fichier. Rouvrez le dossier et réessayez.",
   "settingsRunbooksFilesClose": "Fermer les fichiers",
   "settingsRunbooksFilesEmpty": "Ce dossier est vide.",
+  "settingsRunbooksFilesHere": "Fichiers · Lecture seule",
   "settingsRunbooksFilesOn": "Fichiers sur {computer} · Lecture seule",
   "settingsRunbooksFind": {
     "plural": "count",

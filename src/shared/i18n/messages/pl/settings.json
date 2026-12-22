@@ -2556,6 +2556,7 @@
   "settingsRunbooksFileFailed": "Nie można odczytać tego pliku. Otwórz folder ponownie i spróbuj jeszcze raz.",
   "settingsRunbooksFilesClose": "Zamknij pliki",
   "settingsRunbooksFilesEmpty": "Ten folder jest pusty.",
+  "settingsRunbooksFilesHere": "Pliki · Tylko do odczytu",
   "settingsRunbooksFilesOn": "Pliki na komputerze {computer} · Tylko do odczytu",
   "settingsRunbooksFind": {
     "plural": "count",

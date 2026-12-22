@@ -6905,6 +6905,7 @@
 "settingsRunbooksFileFailed" = "Impossible de lire ce fichier. Rouvrez le dossier et réessayez.";
 "settingsRunbooksFilesClose" = "Fermer les fichiers";
 "settingsRunbooksFilesEmpty" = "Ce dossier est vide.";
+"settingsRunbooksFilesHere" = "Fichiers · Lecture seule";
 "settingsRunbooksFilesOn" = "Fichiers sur %1$@ · Lecture seule";
 "settingsRunbooksFolder" = "Votre dossier de procédures";
 "settingsRunbooksFolderHere" = "Les procédures que le second crée ou copie pour vous se trouvent ici.";

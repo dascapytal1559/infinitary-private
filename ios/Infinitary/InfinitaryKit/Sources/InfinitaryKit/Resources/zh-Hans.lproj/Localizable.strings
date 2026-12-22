@@ -6905,6 +6905,7 @@
 "settingsRunbooksFileFailed" = "无法读取此文件。请重新打开文件夹后再试。";
 "settingsRunbooksFilesClose" = "关闭文件";
 "settingsRunbooksFilesEmpty" = "此文件夹为空。";
+"settingsRunbooksFilesHere" = "文件 · 只读";
 "settingsRunbooksFilesOn" = "%1$@ 上的文件 · 只读";
 "settingsRunbooksFolder" = "你的操作手册文件夹";
 "settingsRunbooksFolderHere" = "大副为你制作或复制的操作手册存放在这里。";

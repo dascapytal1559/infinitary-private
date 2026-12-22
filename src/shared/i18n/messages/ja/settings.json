@@ -2355,6 +2355,7 @@
   "settingsRunbooksFileFailed": "ファイルを読み取れませんでした。フォルダを開き直して、もう一度お試しください。",
   "settingsRunbooksFilesClose": "ファイルを閉じる",
   "settingsRunbooksFilesEmpty": "このフォルダは空です。",
+  "settingsRunbooksFilesHere": "ファイル · 読み取り専用",
   "settingsRunbooksFilesOn": "{computer} のファイル · 読み取り専用",
   "settingsRunbooksFind": {
     "plural": "count",

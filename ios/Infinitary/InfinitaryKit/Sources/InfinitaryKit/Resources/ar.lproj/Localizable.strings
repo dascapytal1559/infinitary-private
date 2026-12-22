@@ -6905,6 +6905,7 @@
 "settingsRunbooksFileFailed" = "تعذّرت قراءة هذا الملف. افتح المجلد من جديد وحاول مرة أخرى.";
 "settingsRunbooksFilesClose" = "إغلاق الملفات";
 "settingsRunbooksFilesEmpty" = "هذا المجلد فارغ.";
+"settingsRunbooksFilesHere" = "الملفات · للقراءة فقط";
 "settingsRunbooksFilesOn" = "ملفات على %1$@ · للقراءة فقط";
 "settingsRunbooksFolder" = "مجلد أدلة التشغيل الخاص بك";
 "settingsRunbooksFolderHere" = "هنا توجد أدلة التشغيل التي يصنعها لك نائب القبطان أو ينسخها لك.";

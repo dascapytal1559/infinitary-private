@@ -2690,6 +2690,7 @@
   "settingsRunbooksFileFailed": "تعذّرت قراءة هذا الملف. افتح المجلد من جديد وحاول مرة أخرى.",
   "settingsRunbooksFilesClose": "إغلاق الملفات",
   "settingsRunbooksFilesEmpty": "هذا المجلد فارغ.",
+  "settingsRunbooksFilesHere": "الملفات · للقراءة فقط",
   "settingsRunbooksFilesOn": "ملفات على {computer} · للقراءة فقط",
   "settingsRunbooksFind": {
     "plural": "count",

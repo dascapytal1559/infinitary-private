@@ -80,7 +80,8 @@ export function RunbookFiles({ id, computer }: { id: string | undefined; compute
     setShown(null);
     opener.current?.focus();
   };
-  const title = m.settingsRunbooksFilesOn({ computer });
+  // A window on the first mate's own computer has no other computer to name.
+  const title = computer ? m.settingsRunbooksFilesOn({ computer }) : m.settingsRunbooksFilesHere();
   return (
     <section
       data-runbook-files=""

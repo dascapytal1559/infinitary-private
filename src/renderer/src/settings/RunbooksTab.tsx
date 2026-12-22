@@ -50,8 +50,8 @@ export function RunbooksTab() {
   const computer = remote ? thisMac.name : "";
   const [find, setFind] = useState("");
   const [open, setOpen] = useOpenEntry("runbooks");
-  // The folder whose files a window on another computer lists: the personal one, or a runbook's.
-  const [folder, setFolder] = useState<{ id: string | undefined } | null>(null);
+  // Whether a window on another computer lists the files of the personal folder.
+  const [personalShown, setPersonalShown] = useState(false);
   const [opening, setOpening] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   useEffect(() => {
@@ -71,7 +71,7 @@ export function RunbooksTab() {
 
   const viewFolder = async (id?: string) => {
     if (remote) {
-      setFolder(folder !== null && folder.id === id ? null : { id });
+      setPersonalShown(!personalShown);
       return;
     }
     setOpening(id ?? "personal");
@@ -85,7 +85,6 @@ export function RunbooksTab() {
       setOpening(null);
     }
   };
-  const folderShown = (id?: string) => remote && folder !== null && folder.id === id;
 
   const words = find.toLocaleLowerCase().split(/\s+/).filter(Boolean);
   const found = books.filter((one) => {
@@ -144,17 +143,15 @@ export function RunbooksTab() {
             saving={saved.saving}
             save={saved.save}
             view={
-              (book.source === "builtin" ? canOpen : !remote) && !book.project
+              !remote && !book.project
                 ? {
                     pending: opening === book.id,
                     disabled: opening !== null,
-                    remote,
-                    shown: folderShown(book.id),
-                    computer: computer,
                     onPress: () => void viewFolder(book.id),
                   }
                 : null
             }
+            files={canOpen && !book.project ? { computer } : null}
           />
         ) : null
       }
@@ -178,7 +175,7 @@ export function RunbooksTab() {
                     computer={computer}
                     pending={opening === "personal"}
                     disabled={opening !== null}
-                    shown={folderShown()}
+                    shown={remote && personalShown}
                     onPress={() => void viewFolder()}
                   />
                 </>
@@ -241,13 +238,10 @@ const GUIDE: CSSProperties = {
   userSelect: "text",
 };
 
+/** View opens a read-only copy in a desktop program, so only the first mate's own computer has it. */
 type ViewAction = {
   pending: boolean;
   disabled: boolean;
-  /** On a window of another computer View lists the files here instead of opening the folder. */
-  remote: boolean;
-  shown: boolean;
-  computer: string;
   onPress: () => void;
 };
 
@@ -256,11 +250,14 @@ function OpenRunbook({
   saving,
   save,
   view,
+  files,
 }: {
   book: RunbookView;
   saving: boolean;
   save: (run: () => Promise<RunbookView[]>) => Promise<unknown>;
   view: ViewAction | null;
+  /** The computer whose files the list names, empty on the first mate's own. */
+  files: { computer: string } | null;
 }) {
   const policy = useManagedPolicy();
   const name = runbookName(book);
@@ -335,24 +332,13 @@ function OpenRunbook({
               <Button
                 size="sm"
                 variant="secondary"
-                note={
-                  view.remote
-                    ? view.shown
-                      ? undefined
-                      : m.settingsRunbooksFilesOn({ computer: view.computer })
-                    : RUNBOOK_VIEW_NOTE
-                }
-                aria-expanded={view.remote ? view.shown : undefined}
-                aria-label={
-                  view.shown
-                    ? m.settingsRunbooksFilesClose()
-                    : m.settingsRunbooksViewLabel({ name })
-                }
+                note={RUNBOOK_VIEW_NOTE}
+                aria-label={m.settingsRunbooksViewLabel({ name })}
                 pending={view.pending}
                 disabled={view.disabled}
                 onClick={view.onPress}
               >
-                {view.shown ? m.settingsRunbooksFilesClose() : m.settingsRunbooksView()}
+                {m.settingsRunbooksView()}
               </Button>
             )}
             {control}
@@ -382,7 +368,9 @@ function OpenRunbook({
       ) : null}
       <p data-entry-words="">{runbookDescription(book)}</p>
       {book.project && <ProjectRunbookLines book={book} saving={saving} save={save} />}
-      {view?.shown && <RunbookFiles id={book.id} computer={view.computer} />}
+      {files && !blocked && !book.error && !book.policyOff && (
+        <RunbookFiles id={book.id} computer={files.computer} />
+      )}
       {!book.error && (
         <>
           <EntryFacts

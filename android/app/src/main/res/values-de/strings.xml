@@ -8032,6 +8032,7 @@
     <string name="settingsRunbooksFileFailed">Die Datei ließ sich nicht lesen. Öffne den Ordner erneut und versuche es noch einmal.</string>
     <string name="settingsRunbooksFilesClose">Dateien schließen</string>
     <string name="settingsRunbooksFilesEmpty">Dieser Ordner ist leer.</string>
+    <string name="settingsRunbooksFilesHere">Dateien · Nur lesen</string>
     <string name="settingsRunbooksFilesOn">Dateien auf %1$s · Nur lesen</string>
     <plurals name="settingsRunbooksFind">
         <item quantity="one">In %1$s Leitfaden suchen</item>

@@ -9156,6 +9156,7 @@
     <string name="settingsRunbooksFileFailed">تعذّرت قراءة هذا الملف. افتح المجلد من جديد وحاول مرة أخرى.</string>
     <string name="settingsRunbooksFilesClose">إغلاق الملفات</string>
     <string name="settingsRunbooksFilesEmpty">هذا المجلد فارغ.</string>
+    <string name="settingsRunbooksFilesHere">الملفات · للقراءة فقط</string>
     <string name="settingsRunbooksFilesOn">ملفات على %1$s · للقراءة فقط</string>
     <plurals name="settingsRunbooksFind">
         <item quantity="zero">بحث في %1$s دليل تشغيل</item>

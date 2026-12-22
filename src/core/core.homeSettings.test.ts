@@ -26,6 +26,9 @@ import { openDatabase } from "./storage/db";
 import { SettingsStore } from "./storage/settingsStore";
 
 // docs/view.md, Settings on a view: the command has no window, not even for recovery.
+/** A copy of the Persona registry runbook's shape (tests/fixtures/persona-runbook/README.md). */
+const PERSONA_RUNBOOK = "tests/fixtures/persona-runbook/personas";
+
 describe("a paired window controls the first mate's settings after a safe-mode boot", () => {
   let core: Core;
   let connection: Awaited<ReturnType<typeof serveConnection>>["connection"];
@@ -191,6 +194,30 @@ describe("a paired window controls the first mate's settings after a safe-mode b
     await expect(view.invoke("inf:runbooks:read", [builtin, file, 0])).rejects.toThrow();
     await expect(
       view.invoke("inf:runbooks:files", [{ kind: "builtin", id: "../field-notes" }]),
+    ).rejects.toThrow();
+  }, 30_000);
+
+  // INF-570's approved plan, the captain's answer on where personas show: "Files list in its
+  // Runbooks entry ... personas are one click below Runbooks". A runbook of the captain's own is
+  // read by its id, as a built-in is, from the first mate's computer and one that controls it.
+  it("lists and reads the files of one runbook of the captain's own by its id", async () => {
+    cpSync(PERSONA_RUNBOOK, join(core.paths.personalWorkspaceDir, "runbooks", "personas"), {
+      recursive: true,
+    });
+    const personas = { kind: "builtin", id: "personas" } as const;
+    expect(await view.invoke("inf:runbooks:files", [personas])).toEqual([
+      "guide.md",
+      "runbook.json",
+      "skills/persona/SKILL.md",
+      "skills/persona/personas/TEMPLATE.md",
+      "skills/persona/personas/jane-street-vp.md",
+      "skills/persona/personas/kun.md",
+    ]);
+    const kun = "skills/persona/personas/kun.md";
+    const read = await view.invoke("inf:runbooks:read", [personas, kun, 0]);
+    expect(Buffer.from(read.data, "base64")).toEqual(readFileSync(join(PERSONA_RUNBOOK, kun)));
+    await expect(
+      view.invoke("inf:runbooks:read", [personas, "../field-notes/guides/notes.md", 0]),
     ).rejects.toThrow();
   }, 30_000);
 });

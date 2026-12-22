@@ -8032,6 +8032,7 @@
     <string name="settingsRunbooksFileFailed">Could not read this file. Open the folder again and try again.</string>
     <string name="settingsRunbooksFilesClose">Close files</string>
     <string name="settingsRunbooksFilesEmpty">This folder is empty.</string>
+    <string name="settingsRunbooksFilesHere">Files · Read only</string>
     <string name="settingsRunbooksFilesOn">Files on %1$s · Read only</string>
     <plurals name="settingsRunbooksFind">
         <item quantity="one">Find in %1$s runbook</item>

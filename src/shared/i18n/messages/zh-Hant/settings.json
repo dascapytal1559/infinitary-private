@@ -2355,6 +2355,7 @@
   "settingsRunbooksFileFailed": "無法讀取此檔案。請重新開啟資料夾後再試。",
   "settingsRunbooksFilesClose": "關閉檔案",
   "settingsRunbooksFilesEmpty": "此資料夾是空的。",
+  "settingsRunbooksFilesHere": "檔案 · 唯讀",
   "settingsRunbooksFilesOn": "{computer} 上的檔案 · 唯讀",
   "settingsRunbooksFind": {
     "plural": "count",

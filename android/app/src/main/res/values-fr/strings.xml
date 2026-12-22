@@ -8313,6 +8313,7 @@
     <string name="settingsRunbooksFileFailed">Impossible de lire ce fichier. Rouvrez le dossier et réessayez.</string>
     <string name="settingsRunbooksFilesClose">Fermer les fichiers</string>
     <string name="settingsRunbooksFilesEmpty">Ce dossier est vide.</string>
+    <string name="settingsRunbooksFilesHere">Fichiers · Lecture seule</string>
     <string name="settingsRunbooksFilesOn">Fichiers sur %1$s · Lecture seule</string>
     <plurals name="settingsRunbooksFind">
         <item quantity="one">Rechercher dans %1$s procédure</item>

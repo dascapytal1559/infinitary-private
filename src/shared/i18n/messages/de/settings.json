@@ -2422,6 +2422,7 @@
   "settingsRunbooksFileFailed": "Die Datei ließ sich nicht lesen. Öffne den Ordner erneut und versuche es noch einmal.",
   "settingsRunbooksFilesClose": "Dateien schließen",
   "settingsRunbooksFilesEmpty": "Dieser Ordner ist leer.",
+  "settingsRunbooksFilesHere": "Dateien · Nur lesen",
   "settingsRunbooksFilesOn": "Dateien auf {computer} · Nur lesen",
   "settingsRunbooksFind": {
     "plural": "count",

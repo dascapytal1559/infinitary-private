@@ -8594,6 +8594,7 @@
     <string name="settingsRunbooksFileFailed">Не удалось прочитать файл. Заново откройте папку и повторите попытку.</string>
     <string name="settingsRunbooksFilesClose">Закрыть файлы</string>
     <string name="settingsRunbooksFilesEmpty">Папка пуста.</string>
+    <string name="settingsRunbooksFilesHere">Файлы · Только чтение</string>
     <string name="settingsRunbooksFilesOn">Файлы на компьютере %1$s · Только чтение</string>
     <plurals name="settingsRunbooksFind">
         <item quantity="one">Найти в %1$s руководстве</item>

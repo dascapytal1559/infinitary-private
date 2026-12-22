@@ -7751,6 +7751,7 @@
     <string name="settingsRunbooksFileFailed">无法读取此文件。请重新打开文件夹后再试。</string>
     <string name="settingsRunbooksFilesClose">关闭文件</string>
     <string name="settingsRunbooksFilesEmpty">此文件夹为空。</string>
+    <string name="settingsRunbooksFilesHere">文件 · 只读</string>
     <string name="settingsRunbooksFilesOn">%1$s 上的文件 · 只读</string>
     <plurals name="settingsRunbooksFind">
         <item quantity="other">在 %1$s 本操作手册中查找</item>

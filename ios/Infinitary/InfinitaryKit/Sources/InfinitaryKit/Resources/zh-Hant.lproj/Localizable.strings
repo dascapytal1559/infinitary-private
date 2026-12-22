@@ -6905,6 +6905,7 @@
 "settingsRunbooksFileFailed" = "無法讀取此檔案。請重新開啟資料夾後再試。";
 "settingsRunbooksFilesClose" = "關閉檔案";
 "settingsRunbooksFilesEmpty" = "此資料夾是空的。";
+"settingsRunbooksFilesHere" = "檔案 · 唯讀";
 "settingsRunbooksFilesOn" = "%1$@ 上的檔案 · 唯讀";
 "settingsRunbooksFolder" = "你的作業手冊資料夾";
 "settingsRunbooksFolderHere" = "大副為你製作或複製的作業手冊都放在這裡。";

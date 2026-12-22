@@ -6907,6 +6907,7 @@
 "settingsRunbooksFileFailed" = "파일을 읽을 수 없어요. 폴더를 다시 열고 시도해 보세요.";
 "settingsRunbooksFilesClose" = "파일 닫기";
 "settingsRunbooksFilesEmpty" = "폴더가 비어 있어요.";
+"settingsRunbooksFilesHere" = "파일 · 읽기 전용";
 "settingsRunbooksFilesOn" = "%1$@의 파일 · 읽기 전용";
 "settingsRunbooksFolder" = "내 런북 폴더";
 "settingsRunbooksFolderHere" = "일등항해사가 만들거나 복사해 준 런북이 여기에 있어요.";

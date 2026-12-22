@@ -217581,6 +217581,39 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `This folder is empty.`;
   }
+  function settingsRunbooksFilesHere() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الملفات · للقراءة فقط`;
+      case "de":
+        return `Dateien · Nur lesen`;
+      case "es":
+        return `Archivos · Solo lectura`;
+      case "fr":
+        return `Fichiers · Lecture seule`;
+      case "ja":
+        return `ファイル · 読み取り専用`;
+      case "ko":
+        return `파일 · 읽기 전용`;
+      case "pl":
+        return `Pliki · Tylko do odczytu`;
+      case "pt-BR":
+        return `Arquivos · Somente leitura`;
+      case "ru":
+        return `Файлы · Только чтение`;
+      case "vi":
+        return `Tệp · Chỉ đọc`;
+      case "zh-Hans":
+        return `文件 · 只读`;
+      case "zh-Hant":
+        return `檔案 · 唯讀`;
+      case "en-XA":
+        return `[Ƒîļéš · Ŕéáð öñļý ~~~~~~]`;
+      case "ar-XB":
+        return `‮Files · Read only‬`;
+    }
+    return `Files · Read only`;
+  }
   function settingsRunbooksFilesOn(input2) {
     const computer = input2.computer;
     switch (currentLanguage()) {
@@ -283633,6 +283666,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsRunbooksFileFailed,
     settingsRunbooksFilesClose,
     settingsRunbooksFilesEmpty,
+    settingsRunbooksFilesHere,
     settingsRunbooksFilesOn,
     settingsRunbooksFind,
     settingsRunbooksFolder,
@@ -291110,6 +291144,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsRunbooksFileFailed": [],
     "settingsRunbooksFilesClose": [],
     "settingsRunbooksFilesEmpty": [],
+    "settingsRunbooksFilesHere": [],
     "settingsRunbooksFilesOn": ["computer"],
     "settingsRunbooksFind": ["count"],
     "settingsRunbooksFolder": [],

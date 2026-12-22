@@ -6905,6 +6905,7 @@
 "settingsRunbooksFileFailed" = "Could not read this file. Open the folder again and try again.";
 "settingsRunbooksFilesClose" = "Close files";
 "settingsRunbooksFilesEmpty" = "This folder is empty.";
+"settingsRunbooksFilesHere" = "Files · Read only";
 "settingsRunbooksFilesOn" = "Files on %1$@ · Read only";
 "settingsRunbooksFolder" = "Your runbooks folder";
 "settingsRunbooksFolderHere" = "Runbooks the first mate makes or copies for you live here.";

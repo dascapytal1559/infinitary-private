@@ -6905,6 +6905,7 @@
 "settingsRunbooksFileFailed" = "Не удалось прочитать файл. Заново откройте папку и повторите попытку.";
 "settingsRunbooksFilesClose" = "Закрыть файлы";
 "settingsRunbooksFilesEmpty" = "Папка пуста.";
+"settingsRunbooksFilesHere" = "Файлы · Только чтение";
 "settingsRunbooksFilesOn" = "Файлы на компьютере %1$@ · Только чтение";
 "settingsRunbooksFolder" = "Ваша папка руководств";
 "settingsRunbooksFolderHere" = "Здесь хранятся руководства, которые старпом создаёт или копирует для вас.";
