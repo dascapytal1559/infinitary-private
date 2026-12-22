@@ -22,6 +22,8 @@ const INPUTS = [
   "scripts/phone-pin.json",
   // INF-1596: the sweep of earlier runs' simulators and scratch folders at the gate's start.
   "scripts/phone-leftovers.ts",
+  // The stop each gate simulator gets in a crewmate's shell, by which a memory reading counts it as the task's.
+  "scripts/phone-task-stops.ts",
   // INF-5387 piece 1: the deadline of every command the gate runs.
   "scripts/phone-deadlines.ts",
   // INF-6039's plan, part 1: the build a check's first job shares with its other jobs, and the gate's check of it.

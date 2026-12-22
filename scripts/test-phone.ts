@@ -23,6 +23,7 @@ import { keepPhonePasses, phonePassesLeft, readPhonePasses, readPhonePlan } from
 import { finishPhoneCheck, joinPhoneObserver, keepPhoneDiagnostic, runEveryCheck } from "./phone-checks.ts";
 import { keepPhoneFailureLogs, runPhoneLog } from "./phone-failure-logs.ts";
 import { GATE_SIMULATOR, removePhoneLeftovers, SCRATCH_PREFIX } from "./phone-leftovers.ts";
+import { simulatorStops, stopsCommand } from "./phone-task-stops.ts";
 import { buildPhoneHinge, type PhoneHinge, type PhoneKey, type PhoneTurn, pressPhoneKey, setPhoneHinge, turnPhone } from "./phone-hinge.ts";
 import { phoneRecording } from "./phone-recording.ts";
 import { phoneBuildArguments, readPhoneBuildIdentity, useSharedPhoneBuild } from "./phone-build.ts";
@@ -181,6 +182,8 @@ if (!onePartOnly) await removeLeftovers(async (command, args) =>
 const runPlace = onePartOnly ? { close() {} } : await takeHeavyRunPlace("phone", { simulators: Math.min(simulators, lanePlan.lanes.length) });
 // Capture the account home before the disposable app/test HOME replaces it.
 const invokingHome = userInfo().homedir;
+// Before the swap too: the task channel the simulators' stops are registered through belongs to the invoking shell.
+const taskStops = simulatorStops(stopsCommand({ ...process.env }, PHONE_COMMAND_BUDGET_MS));
 const root = scratchDir(SCRATCH_PREFIX);
 const home = join(root, "home");
 mkdirSync(home);
@@ -522,6 +525,8 @@ const startSimulator = async (device: PhoneDevice): Promise<Lane> => {
   await sharedCaches.get(runtime.identifier);
   const owned = (await run("xcrun", ["simctl", "create", GATE_SIMULATOR, kind.identifier, runtime.identifier])).trim();
   ownedSimulators.add(owned);
+  // Before its first boot, so a memory reading counts the simulator's programs as this task's from its start.
+  await taskStops.register(owned, device);
   // Before its first boot, so SpringBoard starts in English whatever this Mac speaks.
   await phoneSimulatorInEnglish(owned, (command, args) => run(command, args));
   // Before its first boot, so PosterBoard skips the runtime's wallpaper extensions and never raises its crash dialog.
@@ -547,6 +552,8 @@ const deleteSimulator = async (owned: string) => {
   try {
     await run("xcrun", ["simctl", "shutdown", owned], true).catch(() => {});
     await run("xcrun", ["simctl", "delete", owned], true);
+    // A simulator whose delete failed keeps its stop, which deletes it at the task's close.
+    await taskStops.drop(owned);
   } finally { ownedSimulators.delete(owned); }
 };
 const simulatorState = async (owned: string): Promise<string> => {

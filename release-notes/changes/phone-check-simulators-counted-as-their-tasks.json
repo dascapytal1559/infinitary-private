@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "phone-check-simulators-counted-as-their-tasks",
+      "reason": "Internal test tooling: this project's phone check registers a stop for each simulator it makes in a crewmate's shell, so memory readings count the simulators as that task's."
+    }
+  ]
+}
