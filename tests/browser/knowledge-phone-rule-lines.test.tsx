@@ -112,9 +112,8 @@ function mountPhonePage(): HTMLElement {
 }
 
 const lines = (host: HTMLElement) =>
-  [...host.querySelectorAll("[data-knowledge-list='directions'] [data-knowledge-row]")].map(
-    (row) =>
-      [...row.querySelectorAll(".fm-kb-row-main > span")].map((line) => line.textContent ?? ""),
+  [...host.querySelectorAll("[data-knowledge-list='directions'] [data-knowledge-row]")].map((row) =>
+    [...row.querySelectorAll(".fm-kb-row-main > span")].map((line) => line.textContent ?? ""),
   );
 
 test("each rule on the phone's page reads its title, then who reads it and where it was set from", async () => {

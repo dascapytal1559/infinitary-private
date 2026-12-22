@@ -8,13 +8,7 @@ import { type KeyboardEvent as ReactKeyboardEvent, type ReactNode, useRef } from
 import * as m from "./messages.generated";
 import type { Filter, Selection } from "./place";
 import { ruleLine } from "./ruleLine";
-import {
-  directionTitle,
-  rangeOf,
-  STANDING_WORDS,
-  standingWarns,
-  whenOf,
-} from "./words";
+import { directionTitle, rangeOf, STANDING_WORDS, standingWarns, whenOf } from "./words";
 
 /**
  * The knowledge browser's two lists (the design skill's
