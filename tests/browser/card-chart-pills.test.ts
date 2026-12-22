@@ -108,7 +108,10 @@ const readMarks = () =>
         const lines: DOMRect[] = [];
         const walker = document.createTreeWalker(words, NodeFilter.SHOW_TEXT);
         for (let text = walker.nextNode(); text; text = walker.nextNode()) {
-          if (lineBreak && lineBreak.compareDocumentPosition(text) & Node.DOCUMENT_POSITION_FOLLOWING)
+          if (
+            lineBreak &&
+            lineBreak.compareDocumentPosition(text) & Node.DOCUMENT_POSITION_FOLLOWING
+          )
             break;
           const range = document.createRange();
           range.selectNodeContents(text);

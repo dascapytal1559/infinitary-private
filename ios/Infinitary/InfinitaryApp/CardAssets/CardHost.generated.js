@@ -302373,36 +302373,11 @@ ${FRAME_KEYBOARD_SCRIPT}
     if (!id2) return void 0;
     return descendants(root2, (each) => tagOf$1(each) === "label" && each.attribs?.for === id2)[0];
   }
-  const TITLE_ENDS = /* @__PURE__ */ new Set([
-    "br",
-    "p",
-    "div",
-    "ul",
-    "ol",
-    "li",
-    "dl",
-    "dt",
-    "dd",
-    "table",
-    "blockquote",
-    "pre",
-    "figure",
-    "figcaption",
-    "details",
-    "section",
-    "article",
-    "aside",
-    "header",
-    "footer",
-    "nav",
-    "hr",
-    "h1",
-    "h2",
-    "h3",
-    "h4",
-    "h5",
-    "h6"
-  ]);
+  const TITLE_ENDS = new Set(
+    "br p div ul ol li dl dt dd table blockquote pre figure figcaption details section article aside header footer nav hr h1 h2 h3 h4 h5 h6".split(
+      " "
+    )
+  );
   function labelWords(label, html) {
     let words2 = "";
     let titleEnd;

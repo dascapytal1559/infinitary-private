@@ -167,11 +167,11 @@ function labelOf(choice: Node, root: Node): Node | undefined {
  * block, such as a description under it, as the frame's tag script reads a
  * label (frameTagScript.ts, `titleEnd`).
  */
-const TITLE_ENDS = new Set([
-  "br", "p", "div", "ul", "ol", "li", "dl", "dt", "dd", "table", "blockquote", "pre", "figure",
-  "figcaption", "details", "section", "article", "aside", "header", "footer", "nav", "hr",
-  "h1", "h2", "h3", "h4", "h5", "h6",
-]);
+const TITLE_ENDS = new Set(
+  "br p div ul ol li dl dt dd table blockquote pre figure figcaption details section article aside header footer nav hr h1 h2 h3 h4 h5 h6".split(
+    " ",
+  ),
+);
 
 /**
  * A label's own markup, its control left out: the option's words as written,
@@ -276,7 +276,9 @@ function readTable(table: Node, root: Node, html: string): Read {
       levels.push(level as TradeoffLevel);
     }
     const label = labelOf(choice, root);
-    const { words: written, titleEnd } = label ? labelWords(label, html) : { words: "", titleEnd: 0 };
+    const { words: written, titleEnd } = label
+      ? labelWords(label, html)
+      : { words: "", titleEnd: 0 };
     if (label && written) labels.push(label);
     rows.push({
       option,
