@@ -1,6 +1,7 @@
 import { mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
 import {
+  exitStatusSchema,
   LOAD_ENDINGS,
   type LoadDemand,
   type LoadEndedRun,
@@ -29,6 +30,8 @@ const endedSchema = z.object({
   readings: z.number().int().nonnegative(),
   /** The app restarted while it ran (`LoadEndedRun.countedSinceRestart`). */
   countedSinceRestart: z.literal(true).optional(),
+  /** The status its wrapper exited with (`LoadEndedRun.exitCode`). */
+  exitCode: exitStatusSchema.optional(),
   joined: z.number().int().nonnegative().optional(),
   admitted: z.number().int().nonnegative().optional(),
   /** When it left the line, on this computer's wall clock, as `joined` and `admitted` are. */
@@ -58,6 +61,7 @@ export function lineEndedOf(
   ran: boolean,
   peak: LinePeak,
   ended: number,
+  exitCode?: number,
 ): LineEnded {
   return {
     id: held.id,
@@ -67,6 +71,7 @@ export function lineEndedOf(
     ...(peak.peakBytes === undefined ? {} : { peakBytes: peak.peakBytes }),
     readings: peak.readings ?? 0,
     ...(peak.countedSinceRestart ? { countedSinceRestart: true } : {}),
+    ...(exitCode === undefined ? {} : { exitCode }),
     ...(held.joined === undefined ? {} : { joined: held.joined }),
     ...(ran && held.admitted !== undefined ? { admitted: held.admitted } : {}),
     ended,
@@ -93,6 +98,7 @@ export function endedRunOf(ended: LineEnded, now: number): LoadEndedRun {
     ...(ended.peakBytes === undefined ? {} : { peakBytes: ended.peakBytes }),
     readings: ended.readings,
     ...(ended.countedSinceRestart ? { countedSinceRestart: true } : {}),
+    ...(ended.exitCode === undefined ? {} : { exitCode: ended.exitCode }),
     endedAgoMs: Math.max(0, now - ended.ended),
     ...(waitedMs === undefined ? {} : { waitedMs }),
     ...(ranMs === undefined ? {} : { ranMs }),
@@ -121,9 +127,27 @@ export class EndedRuns {
     this.save();
   }
 
-  /** The oldest `ENDED_PER_ANSWER`, each built by `endedRunOf` at `now`. */
-  read(now: number): LoadEndedRun[] {
-    return this.list.slice(0, ENDED_PER_ANSWER).map((ended) => endedRunOf(ended, now));
+  /**
+   * The oldest `ENDED_PER_ANSWER`, each built by `endedRunOf` at `now`, leaving
+   * out the runs in `held`, whose exit status may still arrive (`exited`).
+   */
+  read(now: number, held: ReadonlySet<string> = new Set()): LoadEndedRun[] {
+    return this.list
+      .filter((ended) => !held.has(ended.id))
+      .slice(0, ENDED_PER_ANSWER)
+      .map((ended) => endedRunOf(ended, now));
+  }
+
+  /**
+   * Its wrapper's exit status for a run already in the list: false when the
+   * run is not there, because the home already kept it or it never left.
+   */
+  exited(id: string, exitCode: number): boolean {
+    const ended = this.list.find((each) => each.id === id);
+    if (!ended) return false;
+    ended.exitCode = exitCode;
+    this.save();
+    return true;
   }
 
   /** The home kept these: they leave the list for good. */

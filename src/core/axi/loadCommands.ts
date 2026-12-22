@@ -1,4 +1,10 @@
-import { LOAD_COMMAND, type LoadRun, type LoadSnapshot, loadDemandSchema } from "@shared/load";
+import {
+  isExitStatus,
+  LOAD_COMMAND,
+  type LoadRun,
+  type LoadSnapshot,
+  loadDemandSchema,
+} from "@shared/load";
 import { RESOURCE_REFRESH_MS } from "@shared/resources";
 import { encode } from "@toon-format/toon";
 import { AxiError } from "axi-sdk-js";
@@ -19,7 +25,12 @@ export type LoadConnection = {
   call: (
     command: string,
     op: LoadOp,
-    input: LoadClaim | LoadReceipt | { hold: string } | { caller: number } | Record<string, never>,
+    input:
+      | LoadClaim
+      | LoadReceipt
+      | { hold: string }
+      | { caller: number; exit?: number }
+      | Record<string, never>,
   ) => Promise<ChannelReply<IntegrationChannelAnswer>>;
 };
 
@@ -181,10 +192,10 @@ export function loadAxi(
       },
       // i18n-exempt: command help served to a model in English
       peak: {
-        usage: "peak --caller <pid>",
+        usage: "peak --caller <pid> [--exit <status>]",
         description:
-          "The run wrapper's request, once its program ends, for the run's measured peak memory beside its declaration, which it prints as its last line. A first line `cancelled: true` tells the wrapper its task's cancel ended the run while its program ran; the wrapper does not print it.",
-        flags: { "--caller": "value" },
+          "The run wrapper's request, once its program ends, for the run's measured peak memory beside its declaration, which it prints as its last line. `--exit` names the status the wrapper exits with, which the run's ended record keeps. A first line `cancelled: true` tells the wrapper its task's cancel ended the run while its program ran; the wrapper does not print it.",
+        flags: { "--caller": "value", "--exit": "value" },
         run: async (args, connection) => {
           const caller = Number(args.flags["--caller"]);
           if (args.positional.length || !Number.isSafeInteger(caller) || caller <= 0)
@@ -192,8 +203,15 @@ export function loadAxi(
               "Name the run's caller by its positive process number.",
               "VALIDATION_ERROR",
             );
+          const exitFlag = args.flags["--exit"];
+          const exit = exitFlag === undefined ? undefined : Number(exitFlag);
+          if (exit !== undefined && !isExitStatus(exit))
+            throw new AxiError("Name the program's exit status, 0 to 255.", "VALIDATION_ERROR");
           const peak = answered(
-            await connection.call(`peak:${caller}`, "load.peak", { caller }),
+            await connection.call(`peak:${caller}`, "load.peak", {
+              caller,
+              ...(exit === undefined ? {} : { exit }),
+            }),
           ) as LoadPeak;
           // i18n-exempt: a marker line the run wrapper reads and never prints
           return `${peak.cancelled ? "cancelled: true\n" : ""}${peakLine(peak)}\n`;

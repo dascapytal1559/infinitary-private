@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "fork-heavy-run-exit-status",
+      "reason": "A heavy run's ended record and the copy kept on its task now carry its program's exit status, so failed runs can be counted from the record. Nothing on any screen changes."
+    }
+  ]
+}

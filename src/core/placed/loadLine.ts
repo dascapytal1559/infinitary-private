@@ -147,8 +147,12 @@ export type TaskLoad = {
   read: () => LoadSnapshot;
   groups: () => LoadGroup[];
   cancel: (hold: string) => Promise<LoadCancel>;
-  /** The peak of this task's run whose recorded caller is this live process. */
-  peak: (caller: number) => Promise<LoadPeak>;
+  /**
+   * The peak of this task's run whose recorded caller is this live process,
+   * which keeps `exitCode`, the status the caller exited its program with, on
+   * the run's ended record.
+   */
+  peak: (caller: number, exitCode?: number) => Promise<LoadPeak>;
   /**
    * Stops one of this task's own background jobs by its id
    * (`JobManager.stopOwned`), on the computer whose shell runs it; none
@@ -215,6 +219,20 @@ export class LoadLine {
   private readonly peaks = new Map<string, { bytes: number; readings: number; reads: number[] }>();
   /** Each running hold's quiet stretch; in memory only, so a restart starts each again. */
   private readonly quiet = new Map<string, QuietStretch>();
+  /**
+   * Exit statuses wrappers sent for runs still in the line, each written to the
+   * run's ended record as it leaves. In memory only.
+   */
+  private readonly exitCodes = new Map<string, number>();
+  /**
+   * Ended runs whose wrapper still lived as they left, so it may yet send its
+   * program's exit status: no home reads their record until it comes, `until`
+   * passes or a table shows that wrapper gone. In memory only.
+   */
+  private readonly awaitingExit = new Map<
+    string,
+    { caller: { pid: number; started: string }; until: number }
+  >();
   /** Running holds that left the line, kept until `until` so their wrapper can read their peak. */
   private leftRuns: (LoadPeak & {
     taskId: string;
@@ -395,6 +413,7 @@ export class LoadLine {
       peaks: this.peaks,
       verified: this.verified,
       leftRuns: () => this.leftRuns,
+      exited: (id, exitCode) => this.exitStatus(id, exitCode),
     });
     this.claims = new LoadClaims({
       options,
@@ -509,7 +528,7 @@ export class LoadLine {
           .map((held) => ({ id: held.id, state: held.state, pid: held.pid }));
       },
       cancel: (hold) => this.runCalls.cancel(taskId, hold),
-      peak: (caller) => this.runCalls.peak(taskId, caller),
+      peak: (caller, exitCode) => this.runCalls.peak(taskId, caller, exitCode),
     };
   }
 
@@ -1414,6 +1433,18 @@ export class LoadLine {
       // the cancel then finds nothing left to release: the reason stays the cancel.
       const reason = this.cancelling.has(held.id) ? CANCELLED_WHY : why;
       const peak = this.peakOf(held);
+      const exitCode = this.exitCodes.get(held.id);
+      this.exitCodes.delete(held.id);
+      // The wrapper asks for its peak only after its program ended, so a pass can see the
+      // group end first. A wrapper from before a restart holds refused keys and never asks.
+      if (
+        exitCode === undefined &&
+        ran &&
+        held.caller &&
+        !this.restoredRunning.has(held.id) &&
+        this.callerLives(held.caller)
+      )
+        this.awaitingExit.set(held.id, { caller: held.caller, until: now + ENDED_KEPT_MS });
       this.peaks.delete(held.id);
       this.restoredRunning.delete(held.id);
       this.startTold.delete(held.id);
@@ -1437,7 +1468,7 @@ export class LoadLine {
         ...peak,
         why: held.state === "waiting" ? `it left the line: ${reason}` : reason,
       });
-      const record = lineEndedOf(held, how, ran, peak, this.wallNow());
+      const record = lineEndedOf(held, how, ran, peak, this.wallNow(), exitCode);
       if (moving?.has(held.id)) {
         const used = this.windowUsed(held);
         record.place = used === undefined ? {} : { windowUsedMs: Math.round(used) };
@@ -1460,9 +1491,28 @@ export class LoadLine {
       : peak;
   }
 
-  /** The runs that left this line that no home has kept yet (`EndedRuns.read`). */
+  /**
+   * The runs that left this line that no home has kept yet (`EndedRuns.read`),
+   * but for those whose exit status may still come (`awaitingExit`).
+   */
   endedRuns(): LoadEndedRun[] {
-    return this.unkept.read(this.wallNow());
+    const now = this.now();
+    for (const [id, awaiting] of this.awaitingExit)
+      if (awaiting.until <= now || !this.callerLives(awaiting.caller)) this.awaitingExit.delete(id);
+    return this.unkept.read(this.wallNow(), new Set(this.awaitingExit.keys()));
+  }
+
+  /** A wrapper's exit status for its run, still in the line or just ended. */
+  private exitStatus(id: string, exitCode: number): void {
+    if (this.unkept.exited(id, exitCode)) this.awaitingExit.delete(id);
+    else if (this.held.some((held) => held.id === id)) this.exitCodes.set(id, exitCode);
+  }
+
+  /** Whether the newest table lists this caller living; with no readable table it may. */
+  private callerLives(caller: { pid: number; started: string }): boolean {
+    if (!this.table) return true;
+    const row = this.table.rows.find((row) => row.pid === caller.pid);
+    return row !== undefined && row.started === caller.started && row.exited !== true;
   }
 
   /** The home kept these ended runs: they leave this line's list for good. */

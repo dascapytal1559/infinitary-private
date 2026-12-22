@@ -297,13 +297,14 @@ if [ -z "$group" ] && [ -z "${INFINITARY_LOAD_HOLD:-}" ]; then
     # A run whose program started ends with the line's measured peak beside
     # its declaration, after everything the program printed. The line finds
     # the run by its recorded caller, this wrapper: on Windows by the number
-    # it named in its claims. A request that fails prints nothing.
+    # it named in its claims. The request carries the program's status for the
+    # run's ended record. A request that fails prints nothing.
     if [ -n "$started" ]; then
       asker=$$
       windows=
       if [ -r "/proc/$$/winpid" ]; then read -r asker < "/proc/$$/winpid"; windows=1; fi
       peak=$(INFINITARY_SHELL_CAP_MS= FM3000_SHELL_CAP_MS= INFINITARY_SHELL_ID= \
-        /bin/sh "${0%/*}/infinitary-load-axi" peak --caller "$asker" 2>/dev/null) || peak=
+        /bin/sh "${0%/*}/infinitary-load-axi" peak --caller "$asker" --exit "$code" 2>/dev/null) || peak=
       case $peak in
         cancelled:*)
           peak=${peak#*$'\n'}

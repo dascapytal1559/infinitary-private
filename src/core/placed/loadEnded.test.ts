@@ -3,7 +3,7 @@ import { join } from "node:path";
 import type { ResourceObservation } from "@shared/resources";
 import { afterEach, describe, expect, it } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
-import { keptLoadRunOf } from "../tasks/keptLoadRuns";
+import { keptLoadRunOf, keptLoadRunSchema } from "../tasks/keptLoadRuns";
 import { ComputerLoads } from "./computerLoads";
 import {
   ENDED_FILE,
@@ -12,7 +12,7 @@ import {
   EndedRuns,
   type LineEnded,
 } from "./loadEnded";
-import { JOURNAL_FILE, LoadLine, workLoadLine } from "./loadLine";
+import { ENDED_KEPT_MS, JOURNAL_FILE, LoadLine, workLoadLine } from "./loadLine";
 import { type ProcessReading, processesFromPs } from "./processResources";
 
 // The plan for outside request #457, part heavy-runs-kept: when a run ends,
@@ -79,8 +79,13 @@ function setup(pids: number[], folder = scratchDir("load-ended-")) {
     live.delete(pid);
     rows = rows.filter((row) => row.group !== pid && row.pid !== pid - 1);
   };
+  /** Only the group ends: its wrapper, in its caller's group, lives on to ask for its peak. */
+  const endGroup = (pid: number) => {
+    live.delete(pid);
+    rows = rows.filter((row) => row.group !== pid);
+  };
   pass();
-  return { line, pass, end, clock, folder, options };
+  return { line, pass, end, endGroup, clock, folder, options };
 }
 
 describe("a run that ended", () => {
@@ -281,6 +286,54 @@ describe("a run that ended", () => {
     expect(answer([{ overrides: [], endedKept: [] }]).ended).toHaveLength(1);
     expect(answer([{ overrides: [], endedKept: [run.id as string] }]).ended).toEqual([]);
     expect(JSON.parse(readFileSync(join(f.folder, ENDED_FILE), "utf8"))).toEqual([]);
+  });
+});
+
+// INF-672's finding 1: the line kept no pass or fail, so failed runs could be counted only
+// from transcripts. Each run whose program started now keeps the status its wrapper exited
+// with, sent on the wrapper's peak request, which comes only after the program ended, so a
+// pass can see the group end first. Fixture: the recorded wrapper (4301) of run 4302 still
+// listed after its group's end; a wrapper ending with its group, as `end` does, sends nothing.
+// Failure: a home reads the record before its status arrives, a missing status reads as 0,
+// or a record waits on a wrapper that is gone or past ENDED_KEPT_MS.
+describe("a run's exit status", () => {
+  it("keeps the status its wrapper sends after a pass saw the group end, and holds the record until then", async () => {
+    const f = setup([4302]);
+    const run = await f.line.forTask("INF-2413").claim({ pid: 4302, demand: small });
+    f.pass(10_000);
+    const wrapper = leader(4302)[0];
+    if (!wrapper) throw new Error("The recorded wrapper is missing");
+    // The group ends while its wrapper lives; the pass releases the run before any request.
+    f.endGroup(4302);
+    f.pass();
+    expect(f.line.snapshot().runs).toEqual([]);
+    expect(f.line.endedRuns()).toEqual([]);
+    await f.line.forTask("INF-2413").peak(wrapper.pid, 1);
+    const [ended] = f.line.endedRuns();
+    expect(ended).toMatchObject({ id: run.id, how: "released", exitCode: 1 });
+    if (!ended) throw new Error("The ended record is missing");
+    expect(keptLoadRunSchema.parse(keptLoadRunOf(ended, "mac-mini", WALL))).toMatchObject({
+      exitCode: 1,
+    });
+  });
+
+  it("answers a run whose wrapper sends nothing without a status, once the wrapper is gone or ENDED_KEPT_MS passed", async () => {
+    const f = setup([4302, 4403]);
+    const gone = await f.line.forTask("INF-2413").claim({ pid: 4302, demand: small });
+    f.pass(10_000);
+    // Its wrapper ends with its group, as when a signal ends the whole command.
+    f.end(4302);
+    f.pass();
+    expect(f.line.endedRuns()).toMatchObject([{ id: gone.id, how: "released" }]);
+    expect(f.line.endedRuns()[0]).not.toHaveProperty("exitCode");
+    const silent = await f.line.forTask("INF-2225").claim({ pid: 4403, demand: small });
+    f.pass(10_000);
+    f.endGroup(4403);
+    f.pass();
+    expect(f.line.endedRuns().map((each) => each.id)).toEqual([gone.id]);
+    f.pass(ENDED_KEPT_MS);
+    expect(f.line.endedRuns()).toMatchObject([{ id: gone.id }, { id: silent.id, how: "released" }]);
+    expect(f.line.endedRuns()[1]).not.toHaveProperty("exitCode");
   });
 });
 

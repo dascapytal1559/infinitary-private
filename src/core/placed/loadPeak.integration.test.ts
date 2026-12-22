@@ -118,7 +118,7 @@ async function setup(readings: boolean) {
       )
       .toBe(true);
   };
-  return { dir, shell, journal, groups, measure };
+  return { dir, line, shell, journal, groups, measure };
 }
 
 /** Starts LONG, cancels it from its task once it runs, and returns what its wrapper printed. */
@@ -233,5 +233,18 @@ describe("a declared run's end line", () => {
     const release = f.journal().find((each) => each.event === "release");
     expect(release).toMatchObject({ readings: 0 });
     expect(release).not.toHaveProperty("peakBytes");
+  });
+});
+
+// INF-672's finding 1: failed runs could be counted only from transcripts. The real wrapper
+// sends the status it exits with on its peak request, and the run's ended record keeps it.
+// Failure: no status on the record, or one other than the program's own 3.
+describe("a declared run's ended record", () => {
+  it("keeps the status the program exited with", async () => {
+    const f = await setup(true);
+    const program = run(f.shell, f.dir, [process.execPath, "-e", HOLDS]);
+    program.child.stdin.end();
+    expect(await program.ended).toBe(3);
+    expect(f.line.endedRuns()).toMatchObject([{ how: "released", exitCode: 3 }]);
   });
 });

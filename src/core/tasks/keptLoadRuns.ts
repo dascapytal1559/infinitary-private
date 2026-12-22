@@ -1,4 +1,9 @@
-import { LOAD_ENDINGS, type LoadEndedRun, loadDemandSchema } from "@shared/load";
+import {
+  exitStatusSchema,
+  LOAD_ENDINGS,
+  type LoadEndedRun,
+  loadDemandSchema,
+} from "@shared/load";
 import type { LinePlace } from "@shared/placement";
 import { RUNS_ON_THIS_MAC } from "@shared/repos";
 import { z } from "zod";
@@ -21,6 +26,8 @@ export const keptLoadRunSchema = z.object({
   readings: z.number().int().nonnegative(),
   /** The app restarted while it ran (`LoadEndedRun.countedSinceRestart`). */
   countedSinceRestart: z.literal(true).optional(),
+  /** The status its wrapper exited with (`LoadEndedRun.exitCode`); absent is unknown. */
+  exitCode: exitStatusSchema.optional(),
   joined: wholeMs.optional(),
   admitted: wholeMs.optional(),
   ended: wholeMs,
@@ -47,6 +54,7 @@ export function keptLoadRunOf(run: LoadEndedRun, computer: string | null, at: nu
     ...(run.peakBytes === undefined ? {} : { peakBytes: run.peakBytes }),
     readings: run.readings,
     ...(run.countedSinceRestart ? { countedSinceRestart: true } : {}),
+    ...(run.exitCode === undefined ? {} : { exitCode: run.exitCode }),
     ...(joined !== undefined && joined >= 0 ? { joined } : {}),
     ...(admitted !== undefined && admitted >= 0 ? { admitted } : {}),
     ended,

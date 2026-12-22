@@ -14,7 +14,7 @@ import { isAbsolute, join, resolve } from "node:path";
 import { FEEDBACK_COMMAND, GITHUB_ISSUE_BODY_MAX } from "@shared/feedback";
 import { FILES_COMMAND, type FilesAnswer } from "@shared/files";
 import { STOPS_COMMAND } from "@shared/leftoverPrograms";
-import { LOAD_COMMAND } from "@shared/load";
+import { isExitStatus, LOAD_COMMAND } from "@shared/load";
 import { RESOURCE_REFRESH_MS } from "@shared/resources";
 import { HERE } from "../../shared/deviceNames";
 import { browserPolicyRefusal } from "../browser/browserPolicy";
@@ -913,11 +913,16 @@ export class AxiChannel {
         return { data: await load.cancel(hold) };
       }
       if (message.op === "load.peak") {
-        const caller = (message.input as { caller?: unknown } | undefined)?.caller;
+        const input = message.input as { caller?: unknown; exit?: unknown } | undefined;
+        const caller = input?.caller;
         if (typeof caller !== "number" || !Number.isSafeInteger(caller) || caller <= 0)
           // i18n-exempt: a refusal the crewmate's command reads, served to a model in English
           return { text: "Name the run's caller by its process number.", refused: "invalid" };
-        return { data: await load.peak(caller) };
+        const exit = input?.exit;
+        if (exit !== undefined && !isExitStatus(exit))
+          // i18n-exempt: a refusal the crewmate's command reads, served to a model in English
+          return { text: "Name the program's exit status, 0 to 255.", refused: "invalid" };
+        return { data: await load.peak(caller, exit) };
       }
       if (message.op === "load.receipt") {
         await load.receipt(

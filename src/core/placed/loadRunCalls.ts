@@ -130,6 +130,8 @@ export type LoadRunHost = {
     caller?: { pid: number; started: string };
     until: number;
   })[];
+  /** Keeps a wrapper's exit status on its run's ended record (`LoadLine.exitStatus`). */
+  exited: (id: string, exitCode: number) => void;
 };
 
 export class LoadRunCalls {
@@ -213,8 +215,9 @@ export class LoadRunCalls {
    * The peak of the task's running or just-ended run whose recorded caller is the
    * asking wrapper. A group that has ended leaves the line here rather than at the
    * next pass, so the answer and the release entry carry one figure.
+   * `exitCode`, the status the wrapper exits with, goes to the run's ended record.
    */
-  async peak(taskId: string, caller: number): Promise<LoadPeak> {
+  async peak(taskId: string, caller: number, exitCode?: number): Promise<LoadPeak> {
     this.host.check();
     const rows = await this.host.rowsFor(caller);
     this.host.check();
@@ -227,6 +230,7 @@ export class LoadRunCalls {
       .held()
       .find((held) => held.taskId === taskId && held.state === "running" && asked(held.caller));
     if (held) {
+      if (exitCode !== undefined) this.host.exited(held.id, exitCode);
       const gone = await this.ended(held.pid, PEAK_WAIT_MS);
       this.host.check();
       if (gone && this.host.held().some((each) => each.id === held.id))
@@ -253,6 +257,7 @@ export class LoadRunCalls {
     if (!run)
       // i18n-exempt: a refusal the crewmate's command reads, served to a model in English
       throw new Error("This task has no run started by that process in this computer's line.");
+    if (!held && exitCode !== undefined) this.host.exited(run.id, exitCode);
     return {
       id: run.id,
       demand: run.demand,

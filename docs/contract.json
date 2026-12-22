@@ -217464,6 +217464,11 @@
                     "type": "boolean",
                     "const": true
                   },
+                  "exitCode": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 255
+                  },
                   "endedAgoMs": {
                     "type": "integer",
                     "minimum": 0,

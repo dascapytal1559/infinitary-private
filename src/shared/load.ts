@@ -147,6 +147,13 @@ export type LoadEnding = (typeof LOAD_ENDINGS)[number];
 
 const wholeSchema = z.number().int().nonnegative().max(Number.MAX_SAFE_INTEGER);
 
+/** A status a shell reads for an ended program: 0 to 255, 128 plus the signal's number for a signal. */
+export const exitStatusSchema = z.number().int().min(0).max(255);
+
+export function isExitStatus(value: unknown): value is number {
+  return exitStatusSchema.safeParse(value).success;
+}
+
 /**
  * A run that left its line, as the computer that owns the line answers it to
  * the home (`load-ended-runs.md`). Every time is a length on that computer's
@@ -169,6 +176,13 @@ export const loadEndedRunSchema = z.object({
    * Absent for a run read from its start, and from an older computer.
    */
   countedSinceRestart: z.literal(true).optional(),
+  /**
+   * The status its wrapper exited with once its program ended, 128 plus the
+   * signal's number for a signal (`load-ended-exit.md`). Absent when its
+   * program never started, when its wrapper sent none, and from an older
+   * computer: an absent status is unknown, never a pass.
+   */
+  exitCode: exitStatusSchema.optional(),
   /** Milliseconds since it left the line. */
   endedAgoMs: wholeSchema,
   /** From joining the line to its admission or, when its wrapper was never told to start it, to its end; absent when its join time was never saved. */
