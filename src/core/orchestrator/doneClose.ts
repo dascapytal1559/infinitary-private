@@ -11,6 +11,7 @@ import type { TaskRecord } from "../storage/taskRecords";
 import { FIRSTMATE_TASK_CLOSE_WORDS } from "../tasks/firstmateTasks";
 import { type SettleRefusal, TaskGraphRefusal } from "../tasks/taskGraph";
 import { carriedOnClose, TaskService } from "../tasks/taskService";
+import { resolveCommit } from "../workspace/changeReading";
 import { holdsUnmergedWork, type UnmergedWork } from "../workspace/unmergedWork";
 import { cardEmitter } from "./cardEmit";
 import type { DeclaredCloses } from "./declaredCloses";
@@ -466,7 +467,12 @@ export class DoneClose {
       if (on === null)
         facts.push({ kind: "commit", basis: "unread", text: `Commit ${short} could not be found` });
       else {
-        if (on) read.merged = { commit: named.commit };
+        // The folder check downstream reads only a full id, so the short form
+        // the close was given is resolved here, where it is read.
+        if (on)
+          read.merged = {
+            commit: (await resolveCommit(repoDir ?? "", named.commit).catch(() => null)) ?? named.commit,
+          };
         facts.push({
           kind: "commit",
           basis: "checked",
