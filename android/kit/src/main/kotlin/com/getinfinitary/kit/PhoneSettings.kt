@@ -27,10 +27,9 @@ fun interface PhoneSettingsScript {
 
 /**
  * The pushes the computer's own Settings pages read again on, as the iPhone's `ReadOnlySession` lists them: an allowance
- * reading, a sign-in on a computer that runs work, the look, which holds the fork's feature stars, and with
- * `SETTINGS_EVENTS` an automation or a project.
+ * reading, a sign-in on a computer that runs work, and with `SETTINGS_EVENTS` an automation or a project.
  */
-internal val SETTINGS_PUSHES = setOf("inf:quota", "inf:models:changed", "inf:devices:sign-ins", "inf:shell:preferences")
+internal val SETTINGS_PUSHES = setOf("inf:quota", "inf:models:changed", "inf:devices:sign-ins")
 internal val SETTINGS_EVENTS = setOf(
     "firstmate_note", "personalized", "repo_setup", "repo_configured", "repo_runs_on", "repo_batch", "repo_queue", "repo_unregistered",
 )

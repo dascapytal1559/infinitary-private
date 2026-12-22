@@ -476,7 +476,7 @@ Where either is missing it runs the same script in a web view of its own that lo
 A sandbox or renderer that dies is started again for the next page, and the page that met its death is built once more there.
 The script speaks the app's language (`catalog_language`), set before the first page and again after the person picks another.
 Settings reads all five as it opens, and a page the computer refuses stays off the list; out of reach each keeps its last reading.
-The open page reads again when the computer comes into reach and once the computer's words about accounts, allowance, projects, runbooks or its look settle (`PhoneSession.settingsRevision`), and Usage on new work too; Intelligence also reads every ten seconds and Automation every thirty.
+The open page reads again when the computer comes into reach and once the computer's words about accounts, allowance, projects or runbooks settle (`PhoneSession.settingsRevision`), and Usage on new work too; Intelligence also reads every ten seconds and Automation every thirty.
 On a phone the computer lets only read, and out of reach, every page shows with its switches and buttons off.
 Signing in, and making, changing or deleting, stay on the computer, and each page's last line says where.
 Intelligence and Usage only show; Automation's rows, each its name ending in the row's arrow over its schedule and next run, with its one button at those lines' end as on the iPhone, offer Pause, Resume and Turn on… with the computer's review, and Pause all asks first; Projects opens a project to where its changes go, whether merging asks first, its decision cards, its rigor and its cost limit; Runbooks has the computer's switch for each, and Apply beside a project runbook's waiting change, as on the iPhone.
@@ -497,7 +497,7 @@ Ctrl+[ and Back bring the list back where an entry took its place, as the browse
 Features is the iPhone's Features page (`docs/ios.md`, "Settings → Features"): the phone asks `inf:fork:features`, and the computer's own script words the list and each feature's page (`featuresPage`, `featurePage`), as it words the computer's pages.
 The list is Find, then each area under its count, one line per feature with a star at its end once starred, the superseded ones last and greyed; a feature's page shows its area, what it does and why the fork has it, with Ask about this, which starts the message on Home unsent and closes Settings, and its star.
 FORK.md's names and words read left to right in English in every language.
-The stars are the computer's own, as on the iPhone (`docs/ios.md`, "Settings → Features"): each feature in the answer says whether the computer's look stars it, and a press asks `inf:fork:star`, which stars or unstars it there by name and answers the list again (`PhoneSettings.setStar`), while the computer lets this phone change things.
+The stars are the first mate's computer's own, as on the iPhone (`docs/ios.md`, "Settings → Features"): each feature in the answer says whether it is starred, and a press asks `inf:fork:star`, which stars or unstars it there by name and answers the list again (`PhoneSettings.setStar`), while the computer lets this phone change things.
 A computer whose build sends no stars shows none and offers no star to press.
 A computer that refuses the read leaves the row off the list, and out of reach the page keeps its last reading.
 

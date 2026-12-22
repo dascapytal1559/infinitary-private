@@ -14,7 +14,7 @@
       "id": "fork-android-features-in-settings",
       "kind": "feature",
       "title": "Fork features in the phone's Settings",
-      "body": "On Android, Settings now has a Features page that lists what this fork adds, opens each one to say what it does and why, and shows and sets your computer's stars.",
+      "body": "On Android, Settings now has a Features page that lists what this fork adds, opens each one to say what it does and why, and shows and sets the stars your first mate's computer keeps.",
       "area": "fork",
       "noPicture": "A fork build's note shows no pictures.",
       "noDocsSite": "This fork publishes no help site.",
