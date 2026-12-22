@@ -7,16 +7,16 @@ import { commands, page } from "vitest/browser";
  * built chip being at the start of a title annoys" them. On a tradeoff chart,
  * as on an option's own row (card-option-pills.test.tsx), each mark's As built
  * pill follows its title's words on the title's line, ahead of Recommended,
- * and above any description: on the spider tiles and on the two-heading grid,
- * at an iPad's width and at an iPhone's, where the grid's slim cells draw the
- * pills as small words. Where a cell has no room for both on that line,
- * Recommended wraps under the title, still above the description.
+ * and above any description: on the spider tiles of three headings and of
+ * two, at an iPad's width and at an iPhone's. Where a tile has no room for
+ * both on that line, Recommended wraps under the title, still above the
+ * description.
  *
  * The phone's own card page (`cardHost.ts`) draws the body with the desktop's
  * chart and frame stylesheet, beside a stand-in for the phone's native code.
  */
 
-/** A review card's two charted questions: three headings draw spider tiles, two the grid. */
+/** A review card's two charted questions: three headings and two, each drawing spider tiles. */
 const BODY = `
   <fieldset><legend>1. How should a question with a tradeoff table look on a narrow card?</legend>
     <label><input type="radio" name="form" value="keep" required data-inf-current> Keep the switch<br><small class="inf-muted">Three forms to try; one more control on every card.</small></label>
@@ -43,21 +43,19 @@ const BODY = `
     </table>
   </fieldset>`;
 
-/** The pills each mark carries, its option's own tags, in the chart's order: the grid's top row first. */
+/** The pills each mark carries, its option's own tags, in the chart's order. */
 const PILLS = [
   ["keep", [AS_BUILT_WORDS]],
   ["drop", ["Recommended"]],
   ["list", []],
-  ["move", []],
   ["as-built", [AS_BUILT_WORDS, "Recommended"]],
+  ["move", []],
   ["delete", []],
 ];
 
 type Box = { left: number; right: number; top: number; bottom: number };
 type Mark = {
   value: string;
-  /** Whether the mark sits in a grid cell the slim-cell rules draw (frameStylesheet.ts, max-width 480px). */
-  slim: boolean;
   title: Box;
   description: Box | null;
   pills: { words: string; box: Box }[];
@@ -120,7 +118,6 @@ const readMarks = () =>
         const last = lines.reduce((a, b) => (b.bottom > a.bottom ? b : a));
         const onLast = lines.filter((rect) => rect.top === last.top);
         const small = words.querySelector("small");
-        const plane = mark.closest("[data-inf-tradeoff-plane]");
         const pills = [mark, ...mark.querySelectorAll("*")].flatMap((element) =>
           (["::before", "::after"] as const).flatMap((which) => {
             const said = getComputedStyle(element, which).content;
@@ -131,7 +128,6 @@ const readMarks = () =>
         );
         return {
           value: mark.getAttribute("data-inf-tradeoff-pick"),
-          slim: Boolean(plane && plane.getBoundingClientRect().width <= 480),
           title: {
             left: Math.min(...onLast.map((rect) => rect.left)),
             right: Math.max(...onLast.map((rect) => rect.right)),
@@ -145,6 +141,12 @@ const readMarks = () =>
     }).toString(),
   ) as Promise<Mark[]>;
 
+const frameWidth = () =>
+  commands.evaluateInFrame(
+    { title: "Card body" },
+    (() => document.documentElement.clientWidth).toString(),
+  ) as Promise<number>;
+
 function expectAfterTitles(marks: Mark[], width: string): void {
   expect(
     marks.map((mark) => [mark.value, mark.pills.map((pill) => pill.words)]),
@@ -156,7 +158,7 @@ function expectAfterTitles(marks: Mark[], width: string): void {
       const middle = (box.top + box.bottom) / 2;
       const onTitleLine = middle > mark.title.top && middle < mark.title.bottom;
       // As built always ends the title's line; Recommended follows it there,
-      // or under the title where a cell has no room left on that line.
+      // or under the title where a tile has no room left on that line.
       if (words === AS_BUILT_WORDS || onTitleLine) {
         expect(onTitleLine, `${where} on the title's line`).toBe(true);
         expect(box.left, `${where} after the title's words`).toBeGreaterThanOrEqual(
@@ -173,7 +175,7 @@ function expectAfterTitles(marks: Mark[], width: string): void {
   }
 }
 
-test("a charted option's As built pill follows its title on the title's line, on spider tiles and the grid, at iPad and iPhone widths", async () => {
+test("a charted option's As built pill follows its title on the title's line, on spider tiles of three and two headings, at iPad and iPhone widths", async () => {
   window.webkit = {
     messageHandlers: {
       cardHost: {
@@ -184,7 +186,7 @@ test("a charted option's As built pill follows its title on the title's line, on
       },
     },
   };
-  // An iPad Air's portrait width, in points, where the grid is wide enough for whole pills.
+  // An iPad Air's portrait width, in points, where a question's tiles sit three across.
   await page.viewport(820, 700);
   await import("../../ios/Infinitary/CardRuntime/cardHost");
   await window.phoneCard.mount({
@@ -196,12 +198,10 @@ test("a charted option's As built pill follows its title on the title's line, on
     width: "regular",
   });
   await expect.poll(async () => (await readMarks()).length).toBe(PILLS.length);
-  const wide = await readMarks();
-  expect(wide.some((mark) => mark.slim)).toBe(false);
-  expectAfterTitles(wide, "iPad");
+  expectAfterTitles(await readMarks(), "iPad");
 
-  // An iPhone 17's width, in points, where the grid's cells are slim.
+  // An iPhone 17's width, in points, where the tiles stack in one column.
   await page.viewport(402, 700);
-  await expect.poll(async () => (await readMarks()).some((mark) => mark.slim)).toBe(true);
+  await expect.poll(frameWidth).toBeLessThanOrEqual(402);
   expectAfterTitles(await readMarks(), "iPhone");
 });
