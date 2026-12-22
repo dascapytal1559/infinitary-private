@@ -381,9 +381,6 @@ Spend priority says how urgently an allowance should be used before it expires, 
 
 - Each window longer than five hours scores its share left over its share of time left, so 1 is an even pace; the scope takes the lowest score, clamped to 100 either way.
   A scope with no window longer than five hours is scored by all its windows.
-- A non-budget cycle longer than a day weighs its score by how near its reset is (`expiryWeightForDays`): ×1 with seven days or more left, a straight line to ×2 at two days (1 + (7 − days) ÷ 5), a steeper straight line to ×10 at one day, and ×10 from there to the reset.
-  The three turns are `EXPIRY_WEIGHT_START_DAYS`, `EXPIRY_WEIGHT_RAMP_DAYS` and `EXPIRY_WEIGHT_LAST_DAY_DAYS`; 36 hours out weighs ×6.
-  A cycle of a day or less, and any spending budget ("A spending budget" above), keep weight 1, so pay-per-use spend is never pulled in on its last day.
 - Past burn is not subtracted: what was spent says nothing about whether the rest will be used.
 - A long window that has not started counts as a full share: a scope with no other scores 1.
 - A window of five hours or less joins the score only when work already running is charged past what it has left (`docs/routing.md`, "Placed work in the ranking"): the score is then capped at that remainder, 0 or below.

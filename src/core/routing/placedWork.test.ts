@@ -79,7 +79,7 @@ beforeEach(() => {
 });
 afterEach(() => vi.useRealTimers());
 describe("INF-443 learned placed-work ranking", () => {
-  it("replays the twelve-task burst through Router commits: four Grok, then eight Codex; the raw meter is unchanged", () => {
+  it("replays the twelve-task burst through Router commits: all Codex, Grok placed none and charged nothing; the raw meter is unchanged", () => {
     vi.useFakeTimers();
     vi.setSystemTime(AT);
     const w = world();
@@ -120,10 +120,10 @@ describe("INF-443 learned placed-work ranking", () => {
         )!.choice!.provider,
       );
     }
-    // Grok's week is 33.9 hours from its reset, so it weighs 6.7 on the steep
-    // part of the curve and takes four tasks before its charged share falls
-    // under Codex's.
-    expect(picked).toEqual(["xai", "xai", "xai", "xai", ...Array<string>(8).fill("openai-codex")]);
+    // Grok's 19% over the 20% of its week left scores 0.94, under Codex's 84%
+    // over its 87% left (0.96), so Codex takes every task and Grok, placed
+    // none, is charged nothing.
+    expect(picked).toEqual(Array<string>(12).fill("openai-codex"));
     const facts = w.db
       .prepare("SELECT facts_json FROM decisions WHERE task_id = 'audit-1' AND kind = 'routing'")
       .get() as { facts_json: string };
@@ -132,7 +132,7 @@ describe("INF-443 learned placed-work ranking", () => {
     );
     expect(grok.percentRemaining).toBe(19);
     expect(grok.charge.windows[0].pointsPerDollar).toBeCloseTo(38 / 290.21);
-    expect(grok.charge.windows[0].points).toBeGreaterThan(4);
+    expect(grok.charge.windows[0].points).toBe(0);
     expect(catalog.models.find((m) => m.provider === "grok")!.effectivePercentRemaining).toBe(19);
     console.log(
       JSON.stringify({
@@ -299,13 +299,7 @@ describe("INF-443 learned placed-work ranking", () => {
           ),
         ),
       );
-      expect(routed.map((route) => route?.choice?.provider)).toEqual([
-        GROK.provider,
-        GROK.provider,
-        GROK.provider,
-        GROK.provider,
-        ...ids.slice(4).map(() => CODEX.provider),
-      ]);
+      expect(routed.map((route) => route?.choice?.provider)).toEqual(ids.map(() => CODEX.provider));
       const failed = h.router.inOrder(async () => {
         throw new Error("placement refused");
       });
@@ -407,7 +401,7 @@ describe("INF-443 learned placed-work ranking", () => {
         placement.choose(first, repo, first.title, shape),
         placement.choose(second, repo, second.title, shape),
       ]);
-      expect(w.decisions.latestRouting(first.id)?.provider).toBe("xai");
+      expect(w.decisions.latestRouting(first.id)?.provider).toBe("openai-codex");
       expect(w.decisions.latestRouting(second.id)?.provider).toBe("openai-codex");
       expect(w.tasks.get(first.id)?.accountId).toBeNull();
       console.log(
@@ -687,7 +681,7 @@ describe("INF-443 learned placed-work ranking", () => {
     expect(JSON.parse(saved.reasons_json).join(" ")).toContain("after placed work (19% read)");
     w.db.close();
   });
-  it("a fresh unpriced allowance keeps the old twelve-task order, without a one-task restriction", () => {
+  it("a fresh unpriced allowance ranks by its score for all twelve tasks, without a one-task restriction", () => {
     vi.useFakeTimers();
     vi.setSystemTime(AT);
     const w = world();
@@ -711,7 +705,7 @@ describe("INF-443 learned placed-work ranking", () => {
           { kind: "implement", basis_verified: true },
           { placed: w.scores.data(AT) },
         )?.choice?.provider,
-      ).toBe("xai");
+      ).toBe("openai-codex");
     }
     expect(w.settings.getAllowancePrices()).toEqual({});
     w.db.close();

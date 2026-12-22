@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "fork-expiring-allowance-plain-score",
+      "kind": "improvement",
+      "title": "Expiring allowance goes first",
+      "body": "Crew work still goes first to the allowance nearest its reset, ranked by how much is left against how much of the week is left, with no extra pull in the last days. Your first mate's account still keeps its 15% reserve.",
+      "area": "fork",
+      "noPicture": "A fork build's note shows no pictures.",
+      "noDocsSite": "This fork publishes no help site.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}
