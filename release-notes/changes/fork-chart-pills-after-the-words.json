@@ -8,7 +8,21 @@
       "area": "fork",
       "noPicture": "A fork build's note shows no pictures.",
       "noDocsSite": "This fork publishes no help site.",
-      "provenance": { "origin": "change" }
+      "provenance": {
+        "origin": "change"
+      }
+    },
+    {
+      "id": "fork-chart-titles-over-muted-descriptions",
+      "kind": "improvement",
+      "title": "Chart titles over muted descriptions",
+      "body": "On a card's tradeoff chart, each option's title is now bright and its description under it muted, so the two are easy to tell apart.",
+      "area": "fork",
+      "noPicture": "A fork build's note shows no pictures.",
+      "noDocsSite": "This fork publishes no help site.",
+      "provenance": {
+        "origin": "change"
+      }
     }
   ],
   "exclusions": []

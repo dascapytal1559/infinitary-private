@@ -618,6 +618,11 @@ export const FRAME_BASE_STYLE = `
   :is([data-inf-tradeoff-recommended], [data-inf-tradeoff-default]) [data-inf-tradeoff-dot] { fill: var(--accent); }
   [data-inf-tradeoff-recommended][data-inf-tradeoff-pick], [data-inf-tradeoff-default][data-inf-tradeoff-pick] { border-color: var(--accent-dim); }
   [data-inf-tradeoff-pick][data-inf-tradeoff-picked] { border-color: var(--accent); color: var(--fg-1); }
+  /* A mark's title in the primary color over its description muted, since
+     the mark's own --fg-2 and a muted description are too close to tell
+     apart; a pick still shows by the accent border and filled ring. */
+  [data-inf-tradeoff-words] { color: var(--fg-1); }
+  [data-inf-tradeoff-description] { color: var(--fg-3); }
   details[data-inf-tradeoff-table] { margin: var(--space-1) 0 var(--space-2); }
   textarea { width: 100%; min-height: 64px; resize: vertical; }
   /* A question's Something else row (FI3-1002): the field the bridge opens

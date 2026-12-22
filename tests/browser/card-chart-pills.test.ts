@@ -12,6 +12,11 @@ import { commands, page } from "vitest/browser";
  * both on that line, Recommended wraps under the title, still above the
  * description.
  *
+ * Intent: the captain's words on the same tiles, "we need color disintction
+ * between title and description": a mark's title is drawn in the primary
+ * text color and its description muted, whether or not the author marked the
+ * description inf-muted.
+ *
  * The phone's own card page (`cardHost.ts`) draws the body with the desktop's
  * chart and frame stylesheet, beside a stand-in for the phone's native code.
  */
@@ -20,7 +25,7 @@ import { commands, page } from "vitest/browser";
 const BODY = `
   <fieldset><legend>1. How should a question with a tradeoff table look on a narrow card?</legend>
     <label><input type="radio" name="form" value="keep" required data-inf-current> Keep the switch<br><small class="inf-muted">Three forms to try; one more control on every card.</small></label>
-    <label><input type="radio" name="form" value="drop" required data-inf-recommended> Drop the switch<br><small class="inf-muted">One look everywhere; the chart stays as upstream draws it.</small></label>
+    <label><input type="radio" name="form" value="drop" required data-inf-recommended> Drop the switch<br><small>One look everywhere; the chart stays as upstream draws it.</small></label>
     <label><input type="radio" name="form" value="list" required> List on phones</label>
     <label><input type="radio" name="form" value="other" required data-inf-write-in> Something else</label>
     <table data-inf-tradeoff>
@@ -101,7 +106,7 @@ const readMarks = () =>
       };
       return [...document.querySelectorAll("[data-inf-tradeoff-pick]")].map((mark) => {
         const words = mark.querySelector("[data-inf-tradeoff-words]") as HTMLElement;
-        const lineBreak = words.querySelector(":scope > br");
+        const lineBreak = words.querySelector("br");
         // The title's own text, never a pill: a range over an element would take in its generated boxes.
         const lines: DOMRect[] = [];
         const walker = document.createTreeWalker(words, NodeFilter.SHOW_TEXT);
@@ -175,33 +180,87 @@ function expectAfterTitles(marks: Mark[], width: string): void {
   }
 }
 
-test("a charted option's As built pill follows its title on the title's line, on spider tiles of three and two headings, at iPad and iPhone widths", async () => {
-  window.webkit = {
-    messageHandlers: {
-      cardHost: {
-        postMessage: async (message) => {
-          const asked = message as { type: string; scripts?: string[] };
-          return asked.type === "hash" ? Promise.all((asked.scripts ?? []).map(scriptHash)) : null;
+/** The body on the phone's card page, mounted once for the file's tests. */
+let mounted: Promise<void> | undefined;
+const mountBody = () =>
+  (mounted ??= (async () => {
+    window.webkit = {
+      messageHandlers: {
+        cardHost: {
+          postMessage: async (message) => {
+            const asked = message as { type: string; scripts?: string[] };
+            return asked.type === "hash"
+              ? Promise.all((asked.scripts ?? []).map(scriptHash))
+              : null;
+          },
         },
       },
-    },
-  };
-  // An iPad Air's portrait width, in points, where a question's tiles sit three across.
+    };
+    // An iPad Air's portrait width, in points, where a question's tiles sit three across.
+    await page.viewport(820, 700);
+    await import("../../ios/Infinitary/CardRuntime/cardHost");
+    await window.phoneCard.mount({
+      body: BODY,
+      theme: "dark",
+      fill: [],
+      readOnly: false,
+      actions: [],
+      width: "regular",
+    });
+    await expect.poll(async () => (await readMarks()).length).toBe(PILLS.length);
+  })());
+
+test("a charted option's As built pill follows its title on the title's line, on spider tiles of three and two headings, at iPad and iPhone widths", async () => {
+  await mountBody();
   await page.viewport(820, 700);
-  await import("../../ios/Infinitary/CardRuntime/cardHost");
-  await window.phoneCard.mount({
-    body: BODY,
-    theme: "dark",
-    fill: [],
-    readOnly: false,
-    actions: [],
-    width: "regular",
-  });
-  await expect.poll(async () => (await readMarks()).length).toBe(PILLS.length);
+  await expect.poll(frameWidth).toBeGreaterThan(402);
   expectAfterTitles(await readMarks(), "iPad");
 
   // An iPhone 17's width, in points, where the tiles stack in one column.
   await page.viewport(402, 700);
   await expect.poll(frameWidth).toBeLessThanOrEqual(402);
   expectAfterTitles(await readMarks(), "iPhone");
+});
+
+test("a charted option's title is drawn in the primary text color and its description muted", async () => {
+  await mountBody();
+  const colors = (await commands.evaluateInFrame(
+    { title: "Card body" },
+    (() => {
+      const resolve = (token: string) => {
+        const probe = document.createElement("span");
+        probe.style.color = `var(${token})`;
+        document.body.append(probe);
+        const color = getComputedStyle(probe).color;
+        probe.remove();
+        return color;
+      };
+      const primary = resolve("--fg-1");
+      const muted = resolve("--fg-3");
+      return [...document.querySelectorAll("[data-inf-tradeoff-pick]")].flatMap((mark) => {
+        const small = mark.querySelector("small");
+        const words = mark.querySelector("[data-inf-tradeoff-words]");
+        const title =
+          words &&
+          [...words.childNodes].find(
+            (node) => node.nodeType === Node.TEXT_NODE && node.textContent?.trim(),
+          );
+        if (!small || !title?.parentElement) return [];
+        return [
+          {
+            value: mark.getAttribute("data-inf-tradeoff-pick"),
+            title: getComputedStyle(title.parentElement).color === primary,
+            description: getComputedStyle(small).color === muted,
+          },
+        ];
+      });
+    }).toString(),
+  )) as { value: string; title: boolean; description: boolean }[];
+  expect(colors).toEqual(
+    ["keep", "drop", "as-built", "move"].map((value) => ({
+      value,
+      title: true,
+      description: true,
+    })),
+  );
 });

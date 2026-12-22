@@ -302541,7 +302541,9 @@ ${FRAME_KEYBOARD_SCRIPT}
     const shown = placed ? placed.words : escapeHtml(row.words);
     const titleEnd = placed ? placed.titleEnd : shown.length;
     const tags = row.current || row.recommended ? "<span data-inf-tradeoff-tags></span>" : "";
-    return `<i data-inf-tradeoff-ring${row.multiple ? '="box"' : ""}></i><span data-inf-tradeoff-words>${shown.slice(0, titleEnd)}${tags}${shown.slice(titleEnd)}</span>`;
+    const rest = shown.slice(titleEnd);
+    const description = rest ? `<span data-inf-tradeoff-description>${rest}</span>` : "";
+    return `<i data-inf-tradeoff-ring${row.multiple ? '="box"' : ""}></i><span data-inf-tradeoff-words>${shown.slice(0, titleEnd)}${tags}${description}</span>`;
   }
   const RADAR_RADIUS = 46;
   const LABEL_GAP = 8;
@@ -303664,6 +303666,11 @@ a:hover {
   :is([data-inf-tradeoff-recommended], [data-inf-tradeoff-default]) [data-inf-tradeoff-dot] { fill: var(--accent); }
   [data-inf-tradeoff-recommended][data-inf-tradeoff-pick], [data-inf-tradeoff-default][data-inf-tradeoff-pick] { border-color: var(--accent-dim); }
   [data-inf-tradeoff-pick][data-inf-tradeoff-picked] { border-color: var(--accent); color: var(--fg-1); }
+  /* A mark's title in the primary color over its description muted, since
+     the mark's own --fg-2 and a muted description are too close to tell
+     apart; a pick still shows by the accent border and filled ring. */
+  [data-inf-tradeoff-words] { color: var(--fg-1); }
+  [data-inf-tradeoff-description] { color: var(--fg-3); }
   details[data-inf-tradeoff-table] { margin: var(--space-1) 0 var(--space-2); }
   textarea { width: 100%; min-height: 64px; resize: vertical; }
   /* A question's Something else row (FI3-1002): the field the bridge opens

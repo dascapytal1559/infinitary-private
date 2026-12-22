@@ -386,14 +386,18 @@ function pickAttributes(row: TradeoffRow): string {
  * A mark tagged As built, Recommended or Default carries an empty span at its
  * title's end whose ::before and ::after the frame stylesheet draws as those
  * pills, so they follow the title's words and stand above any description,
- * as on the option's own row.
+ * as on the option's own row. What follows the title, from its line break
+ * on, is the option's description, in a span of its own so the stylesheet
+ * can draw it muted under a title in the primary color.
  */
 function optionWords(row: TradeoffRow, own: boolean): string {
   const placed = own ? row.placed : undefined;
   const shown = placed ? placed.words : escapeHtml(row.words);
   const titleEnd = placed ? placed.titleEnd : shown.length;
   const tags = row.current || row.recommended ? "<span data-inf-tradeoff-tags></span>" : "";
-  return `<i data-inf-tradeoff-ring${row.multiple ? '="box"' : ""}></i><span data-inf-tradeoff-words>${shown.slice(0, titleEnd)}${tags}${shown.slice(titleEnd)}</span>`;
+  const rest = shown.slice(titleEnd);
+  const description = rest ? `<span data-inf-tradeoff-description>${rest}</span>` : "";
+  return `<i data-inf-tradeoff-ring${row.multiple ? '="box"' : ""}></i><span data-inf-tradeoff-words>${shown.slice(0, titleEnd)}${tags}${description}</span>`;
 }
 
 /** The radar's outer ring, in drawing units. */
