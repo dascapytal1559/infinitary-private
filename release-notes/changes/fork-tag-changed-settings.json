@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "fork-tag-changed-settings",
+      "reason": "Settings rows the fork changed from upstream, such as Notify me when my first mate needs me, Theme and Version, now carry the Fork tag; it appears only in this fork's build, which the shipped release notes do not cover."
+    }
+  ]
+}
