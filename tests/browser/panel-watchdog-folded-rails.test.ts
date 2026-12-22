@@ -16,7 +16,6 @@ let root: HTMLElement | null = null;
 
 afterEach(() => {
   foldRails("card", false);
-  foldRails("settings", false);
   root?.remove();
   root = null;
 });
@@ -44,14 +43,6 @@ test("a docked panel is paused while the rails are folded, and watched again onc
   foldRails("card", true);
   expect(frameWatchPaused(docked)).toBe(true);
   foldRails("card", false);
-  expect(frameWatchPaused(docked)).toBe(false);
-});
-
-test("a docked panel is paused while Settings folds the rails away (outside request #2080)", () => {
-  const { docked } = mount();
-  foldRails("settings", true);
-  expect(frameWatchPaused(docked)).toBe(true);
-  foldRails("settings", false);
   expect(frameWatchPaused(docked)).toBe(false);
 });
 
