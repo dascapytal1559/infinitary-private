@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "fork-side-rails-settings-card-journey",
+      "reason": "Re-type the side rails journey's Settings case for Settings on a card, where the rails fold as for any maximized card that needs their room; only how the project is checked changes."
+    }
+  ]
+}

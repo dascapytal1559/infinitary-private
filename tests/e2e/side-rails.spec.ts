@@ -11,6 +11,7 @@ import {
   startedLine,
   taskKey,
 } from "./rails";
+import { settingsGone } from "./settings";
 import { focusOn, pressKey, untilFocused } from "./windowKeys";
 
 /**
@@ -110,7 +111,7 @@ test("collapse is host chrome: the header stays, the body goes out of sight, the
   await expect(title).toContainText(dockTitle("activity"));
 });
 
-test("settings folds the rails away out of reach, and the dock survives the trip", async () => {
+test("the Settings card folds the rails out of sight, and the dock survives the trip", async () => {
   const { page } = launched;
   const key = await commissionFirstTask(page);
   await page.getByRole("button", { name: "Settings" }).click();
@@ -118,16 +119,19 @@ test("settings folds the rails away out of reach, and the dock survives the trip
     "data-screen-label",
     "Settings",
   );
-  // Outside request #2080: Settings keeps both rails and their panels'
-  // pages, folded away, hidden and inert, so nothing on them is in reach.
-  await expect(page.locator("[data-rail][inert]")).toHaveCount(2);
+  // Settings is a card that opens maximized (FORK.md, "Settings on a card";
+  // docs/renderer.md, "Settings on the stage"), and in the 1200px window
+  // the rails leave it under a Full card's room, so they fold as for any
+  // maximized card: out of sight and out of Tab's reach. Outside request
+  // #2080 still holds: both rails keep their panels' pages behind it.
   await expect(page.locator("[data-side-panel]:visible")).toHaveCount(0);
+  await expect(page.locator("[data-rail]")).toHaveCount(2);
+  await expect(dockFrameElement(page, "activity")).toHaveCount(1);
+  await expect(dockFrameElement(page, "now")).toHaveCount(1);
   await page.keyboard.press("Escape");
-  await expect(page.locator("[data-screen-label]")).toHaveAttribute(
-    "data-screen-label",
-    "Null state",
-  );
-  expect(await page.locator("[data-rail]:not([inert])").count()).toBe(2);
+  await settingsGone(page);
+  await expect(dockRegion(page, "activity")).toBeVisible();
+  await expect(dockRegion(page, "now")).toBeVisible();
   // Back home, the rail is open at once, with the feed's lines as they were.
   await expect(startedLine(page, key)).toBeVisible({ timeout: 10_000 });
   await expect(nowFrame(page).locator("[data-now-group]").first()).toBeVisible({ timeout: 10_000 });
