@@ -35,7 +35,7 @@
   "updateForkNotInMain": "main にない {count} 件",
   "updateForkNotInstalled": "{commit} はインストールされなかったため、何も変わっていません。",
   "updateForkReady": "{commit} のビルドができました。「Restart」を選ぶとインストールします。",
-  "updateForkRestartLater": "あとで再起動",
+  "updateForkRestartLater": "再起動をキャンセル",
   "updateForkRestartTo": "{commit} で再起動",
   "updateForkRolledBack": "{commit} が起動しなかったため、前のバージョンに戻しました。",
   "updateForkSynced": "同期済み",

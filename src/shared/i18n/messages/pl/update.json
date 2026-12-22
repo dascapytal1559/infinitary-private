@@ -41,7 +41,7 @@
   "updateForkNotInMain": "{count} spoza main",
   "updateForkNotInstalled": "Nie zainstalowano {commit}, więc nic się nie zmieniło.",
   "updateForkReady": "Kompilacja {commit} jest gotowa. Wybierz „Uruchom ponownie”, by ją zainstalować.",
-  "updateForkRestartLater": "Uruchom ponownie później",
+  "updateForkRestartLater": "Anuluj ponowne uruchomienie",
   "updateForkRestartTo": "Uruchom ponownie na {commit}",
   "updateForkRolledBack": "{commit} się nie uruchomił, więc wróciła poprzednia wersja.",
   "updateForkSynced": "zsynchronizowano",

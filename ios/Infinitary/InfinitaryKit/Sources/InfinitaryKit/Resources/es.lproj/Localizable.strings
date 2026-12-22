@@ -8360,7 +8360,7 @@
 "updateForkNotInMain" = "%1$@ que main no tiene";
 "updateForkNotInstalled" = "%1$@ no se instaló, así que nada cambió.";
 "updateForkReady" = "Hay una compilación de %1$@ lista. Elige «Restart» para instalarla.";
-"updateForkRestartLater" = "Reiniciar más tarde";
+"updateForkRestartLater" = "Cancelar reinicio";
 "updateForkRestartTo" = "Reiniciar con %1$@";
 "updateForkRolledBack" = "%1$@ no arrancó, así que ha vuelto la versión anterior.";
 "updateForkSynced" = "sincronizado";

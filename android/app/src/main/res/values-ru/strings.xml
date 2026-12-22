@@ -10229,7 +10229,7 @@
     <string name="updateForkNotInMain">%1$s нет в main</string>
     <string name="updateForkNotInstalled">%1$s не установлен, поэтому ничего не изменилось.</string>
     <string name="updateForkReady">Сборка %1$s готова. Нажмите «Restart», чтобы установить её.</string>
-    <string name="updateForkRestartLater">Перезапустить позже</string>
+    <string name="updateForkRestartLater">Отменить перезапуск</string>
     <string name="updateForkRestartTo">Перезапустить на %1$s</string>
     <string name="updateForkRolledBack">%1$s не запустился, поэтому вернулась предыдущая версия.</string>
     <string name="updateForkSynced">синхронизировано</string>

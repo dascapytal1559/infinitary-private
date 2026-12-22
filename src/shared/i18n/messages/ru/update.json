@@ -41,7 +41,7 @@
   "updateForkNotInMain": "{count} нет в main",
   "updateForkNotInstalled": "{commit} не установлен, поэтому ничего не изменилось.",
   "updateForkReady": "Сборка {commit} готова. Нажмите «Restart», чтобы установить её.",
-  "updateForkRestartLater": "Перезапустить позже",
+  "updateForkRestartLater": "Отменить перезапуск",
   "updateForkRestartTo": "Перезапустить на {commit}",
   "updateForkRolledBack": "{commit} не запустился, поэтому вернулась предыдущая версия.",
   "updateForkSynced": "синхронизировано",

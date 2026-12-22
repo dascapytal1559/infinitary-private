@@ -9296,7 +9296,7 @@
     <string name="updateForkNotInMain">%1$s chưa có trong main</string>
     <string name="updateForkNotInstalled">%1$s chưa được cài đặt nên không có gì thay đổi.</string>
     <string name="updateForkReady">Bản dựng của %1$s đã sẵn sàng. Chọn \"Restart\" để cài đặt.</string>
-    <string name="updateForkRestartLater">Khởi động lại sau</string>
+    <string name="updateForkRestartLater">Hủy khởi động lại</string>
     <string name="updateForkRestartTo">Khởi động lại với %1$s</string>
     <string name="updateForkRolledBack">%1$s không khởi động được nên đã quay lại phiên bản trước.</string>
     <string name="updateForkSynced">đã đồng bộ</string>

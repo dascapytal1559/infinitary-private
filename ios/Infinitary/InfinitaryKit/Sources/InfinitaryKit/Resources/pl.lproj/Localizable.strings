@@ -8360,7 +8360,7 @@
 "updateForkNotInMain" = "%1$@ spoza main";
 "updateForkNotInstalled" = "Nie zainstalowano %1$@, więc nic się nie zmieniło.";
 "updateForkReady" = "Kompilacja %1$@ jest gotowa. Wybierz „Uruchom ponownie”, by ją zainstalować.";
-"updateForkRestartLater" = "Uruchom ponownie później";
+"updateForkRestartLater" = "Anuluj ponowne uruchomienie";
 "updateForkRestartTo" = "Uruchom ponownie na %1$@";
 "updateForkRolledBack" = "%1$@ się nie uruchomił, więc wróciła poprzednia wersja.";
 "updateForkSynced" = "zsynchronizowano";

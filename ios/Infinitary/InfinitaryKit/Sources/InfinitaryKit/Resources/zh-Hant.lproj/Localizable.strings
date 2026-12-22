@@ -8360,7 +8360,7 @@
 "updateForkNotInMain" = "%1$@ 個不在 main 中";
 "updateForkNotInstalled" = "%1$@ 未安裝，因此沒有任何變更。";
 "updateForkReady" = "%1$@ 的建置已就緒。選擇「Restart」即可安裝。";
-"updateForkRestartLater" = "稍後重新啟動";
+"updateForkRestartLater" = "取消重新啟動";
 "updateForkRestartTo" = "重新啟動到 %1$@";
 "updateForkRolledBack" = "%1$@ 無法啟動，已回到先前的版本。";
 "updateForkSynced" = "已同步";

@@ -8360,7 +8360,7 @@
 "updateForkNotInMain" = "%1$@ ليست في main";
 "updateForkNotInstalled" = "لم يُثبَّت %1$@، فلم يتغير شيء.";
 "updateForkReady" = "بناء %1$@ جاهز. اختر «Restart» لتثبيته.";
-"updateForkRestartLater" = "أعد التشغيل لاحقًا";
+"updateForkRestartLater" = "إلغاء إعادة التشغيل";
 "updateForkRestartTo" = "أعد التشغيل على %1$@";
 "updateForkRolledBack" = "لم يبدأ %1$@، فعاد الإصدار السابق.";
 "updateForkSynced" = "متزامن";

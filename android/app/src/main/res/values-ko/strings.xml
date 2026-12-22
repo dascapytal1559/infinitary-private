@@ -9296,7 +9296,7 @@
     <string name="updateForkNotInMain">main에 없는 %1$s개</string>
     <string name="updateForkNotInstalled">%1$s이(가) 설치되지 않아 아무것도 바뀌지 않았습니다.</string>
     <string name="updateForkReady">%1$s 빌드가 준비되었습니다. 설치하려면 “Restart”를 선택하세요.</string>
-    <string name="updateForkRestartLater">나중에 재시작</string>
+    <string name="updateForkRestartLater">다시 시작 취소</string>
     <string name="updateForkRestartTo">%1$s(으)로 재시작</string>
     <string name="updateForkRolledBack">%1$s이(가) 시작되지 않아 이전 버전으로 되돌렸습니다.</string>
     <string name="updateForkSynced">동기화됨</string>

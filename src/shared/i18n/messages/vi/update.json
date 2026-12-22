@@ -35,7 +35,7 @@
   "updateForkNotInMain": "{count} chưa có trong main",
   "updateForkNotInstalled": "{commit} chưa được cài đặt nên không có gì thay đổi.",
   "updateForkReady": "Bản dựng của {commit} đã sẵn sàng. Chọn \"Restart\" để cài đặt.",
-  "updateForkRestartLater": "Khởi động lại sau",
+  "updateForkRestartLater": "Hủy khởi động lại",
   "updateForkRestartTo": "Khởi động lại với {commit}",
   "updateForkRolledBack": "{commit} không khởi động được nên đã quay lại phiên bản trước.",
   "updateForkSynced": "đã đồng bộ",

@@ -39,7 +39,7 @@
   "updateForkNotInMain": "{count} absents de main",
   "updateForkNotInstalled": "{commit} n’a pas été installé, rien n’a donc changé.",
   "updateForkReady": "Une compilation de {commit} est prête. Choisissez « Restart » pour l’installer.",
-  "updateForkRestartLater": "Redémarrer plus tard",
+  "updateForkRestartLater": "Annuler le redémarrage",
   "updateForkRestartTo": "Redémarrer sur {commit}",
   "updateForkRolledBack": "{commit} n’a pas démarré, la version précédente est donc revenue.",
   "updateForkSynced": "synchronisé",

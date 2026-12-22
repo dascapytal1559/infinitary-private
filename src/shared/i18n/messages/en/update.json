@@ -37,7 +37,7 @@
   "updateForkNotInMain": "{count} not in main",
   "updateForkNotInstalled": "{commit} was not installed, so nothing changed.",
   "updateForkReady": "A build of {commit} is ready. Choose Restart to install it.",
-  "updateForkRestartLater": "Restart later",
+  "updateForkRestartLater": "Cancel restart",
   "updateForkRestartTo": "Restart to {commit}",
   "updateForkRolledBack": "{commit} did not start, so the previous version is back.",
   "updateForkSynced": "synced",

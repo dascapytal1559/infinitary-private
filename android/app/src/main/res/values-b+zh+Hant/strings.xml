@@ -9296,7 +9296,7 @@
     <string name="updateForkNotInMain">%1$s 個不在 main 中</string>
     <string name="updateForkNotInstalled">%1$s 未安裝，因此沒有任何變更。</string>
     <string name="updateForkReady">%1$s 的建置已就緒。選擇「Restart」即可安裝。</string>
-    <string name="updateForkRestartLater">稍後重新啟動</string>
+    <string name="updateForkRestartLater">取消重新啟動</string>
     <string name="updateForkRestartTo">重新啟動到 %1$s</string>
     <string name="updateForkRolledBack">%1$s 無法啟動，已回到先前的版本。</string>
     <string name="updateForkSynced">已同步</string>

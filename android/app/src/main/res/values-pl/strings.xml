@@ -10229,7 +10229,7 @@
     <string name="updateForkNotInMain">%1$s spoza main</string>
     <string name="updateForkNotInstalled">Nie zainstalowano %1$s, więc nic się nie zmieniło.</string>
     <string name="updateForkReady">Kompilacja %1$s jest gotowa. Wybierz „Uruchom ponownie”, by ją zainstalować.</string>
-    <string name="updateForkRestartLater">Uruchom ponownie później</string>
+    <string name="updateForkRestartLater">Anuluj ponowne uruchomienie</string>
     <string name="updateForkRestartTo">Uruchom ponownie na %1$s</string>
     <string name="updateForkRolledBack">%1$s się nie uruchomił, więc wróciła poprzednia wersja.</string>
     <string name="updateForkSynced">zsynchronizowano</string>

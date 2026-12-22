@@ -9296,7 +9296,7 @@
     <string name="updateForkNotInMain">main にない %1$s 件</string>
     <string name="updateForkNotInstalled">%1$s はインストールされなかったため、何も変わっていません。</string>
     <string name="updateForkReady">%1$s のビルドができました。「Restart」を選ぶとインストールします。</string>
-    <string name="updateForkRestartLater">あとで再起動</string>
+    <string name="updateForkRestartLater">再起動をキャンセル</string>
     <string name="updateForkRestartTo">%1$s で再起動</string>
     <string name="updateForkRolledBack">%1$s が起動しなかったため、前のバージョンに戻しました。</string>
     <string name="updateForkSynced">同期済み</string>

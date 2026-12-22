@@ -7960,7 +7960,7 @@
   {"said":{"m":"updateForkNotInMain","a":{"count":"‹count›"}},"words":"‹count› not in main"},
   {"said":{"m":"updateForkNotInstalled","a":{"commit":"‹commit›"}},"words":"‹commit› was not installed, so nothing changed."},
   {"said":{"m":"updateForkReady","a":{"commit":"‹commit›"}},"words":"A build of ‹commit› is ready. Choose Restart to install it."},
-  {"said":{"m":"updateForkRestartLater"},"words":"Restart later"},
+  {"said":{"m":"updateForkRestartLater"},"words":"Cancel restart"},
   {"said":{"m":"updateForkRestartTo","a":{"commit":"‹commit›"}},"words":"Restart to ‹commit›"},
   {"said":{"m":"updateForkRolledBack","a":{"commit":"‹commit›"}},"words":"‹commit› did not start, so the previous version is back."},
   {"said":{"m":"updateForkSynced"},"words":"synced"},

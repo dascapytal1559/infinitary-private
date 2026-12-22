@@ -8360,7 +8360,7 @@
 "updateForkNotInMain" = "%1$@ нет в main";
 "updateForkNotInstalled" = "%1$@ не установлен, поэтому ничего не изменилось.";
 "updateForkReady" = "Сборка %1$@ готова. Нажмите «Restart», чтобы установить её.";
-"updateForkRestartLater" = "Перезапустить позже";
+"updateForkRestartLater" = "Отменить перезапуск";
 "updateForkRestartTo" = "Перезапустить на %1$@";
 "updateForkRolledBack" = "%1$@ не запустился, поэтому вернулась предыдущая версия.";
 "updateForkSynced" = "синхронизировано";

@@ -10851,7 +10851,7 @@
     <string name="updateForkNotInMain">%1$s ليست في main</string>
     <string name="updateForkNotInstalled">لم يُثبَّت %1$s، فلم يتغير شيء.</string>
     <string name="updateForkReady">بناء %1$s جاهز. اختر «Restart» لتثبيته.</string>
-    <string name="updateForkRestartLater">أعد التشغيل لاحقًا</string>
+    <string name="updateForkRestartLater">إلغاء إعادة التشغيل</string>
     <string name="updateForkRestartTo">أعد التشغيل على %1$s</string>
     <string name="updateForkRolledBack">لم يبدأ %1$s، فعاد الإصدار السابق.</string>
     <string name="updateForkSynced">متزامن</string>

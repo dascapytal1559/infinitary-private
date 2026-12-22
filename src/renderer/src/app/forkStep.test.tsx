@@ -88,7 +88,7 @@ describe("the fork's update step", () => {
     expect(step?.secondary).toBeUndefined();
   });
 
-  it("puts Restart later beside Restart while it saves running work", () => {
+  it("puts Cancel restart beside Restart while it saves running work", () => {
     const built = { ...MOVED, built: { commit: "326c2e7" }, unbuilt: 0 };
     const step = forkStep(
       status(built, { work: { state: "saving", tasks: ["Fix login"] } }),
@@ -244,8 +244,8 @@ describe("the fork's update part", () => {
     expect(done).not.toContain('data-update-action="build"');
   });
 
-  // "Restart later button should also be in its own row, preferably above all of the conditional worker statuses."
-  it("puts Restart later in its own row below the graph, above the waiting lines", () => {
+  // "Cancel restart button should also be in its own row, preferably above all of the conditional worker statuses."
+  it("puts Cancel restart in its own row below the graph, above the waiting lines", () => {
     const saving = html(
       <ForkUpdatePart
         status={status(

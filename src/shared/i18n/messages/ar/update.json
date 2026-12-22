@@ -45,7 +45,7 @@
   "updateForkNotInMain": "{count} ليست في main",
   "updateForkNotInstalled": "لم يُثبَّت {commit}، فلم يتغير شيء.",
   "updateForkReady": "بناء {commit} جاهز. اختر «Restart» لتثبيته.",
-  "updateForkRestartLater": "أعد التشغيل لاحقًا",
+  "updateForkRestartLater": "إلغاء إعادة التشغيل",
   "updateForkRestartTo": "أعد التشغيل على {commit}",
   "updateForkRolledBack": "لم يبدأ {commit}، فعاد الإصدار السابق.",
   "updateForkSynced": "متزامن",

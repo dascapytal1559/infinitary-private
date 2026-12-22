@@ -8360,7 +8360,7 @@
 "updateForkNotInMain" = "main にない %1$@ 件";
 "updateForkNotInstalled" = "%1$@ はインストールされなかったため、何も変わっていません。";
 "updateForkReady" = "%1$@ のビルドができました。「Restart」を選ぶとインストールします。";
-"updateForkRestartLater" = "あとで再起動";
+"updateForkRestartLater" = "再起動をキャンセル";
 "updateForkRestartTo" = "%1$@ で再起動";
 "updateForkRolledBack" = "%1$@ が起動しなかったため、前のバージョンに戻しました。";
 "updateForkSynced" = "同期済み";

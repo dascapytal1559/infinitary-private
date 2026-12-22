@@ -39,7 +39,7 @@
   "updateForkNotInMain": "{count} que main no tiene",
   "updateForkNotInstalled": "{commit} no se instaló, así que nada cambió.",
   "updateForkReady": "Hay una compilación de {commit} lista. Elige «Restart» para instalarla.",
-  "updateForkRestartLater": "Reiniciar más tarde",
+  "updateForkRestartLater": "Cancelar reinicio",
   "updateForkRestartTo": "Reiniciar con {commit}",
   "updateForkRolledBack": "{commit} no arrancó, así que ha vuelto la versión anterior.",
   "updateForkSynced": "sincronizado",

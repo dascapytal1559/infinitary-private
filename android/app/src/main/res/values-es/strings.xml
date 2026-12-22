@@ -9918,7 +9918,7 @@
     <string name="updateForkNotInMain">%1$s que main no tiene</string>
     <string name="updateForkNotInstalled">%1$s no se instaló, así que nada cambió.</string>
     <string name="updateForkReady">Hay una compilación de %1$s lista. Elige «Restart» para instalarla.</string>
-    <string name="updateForkRestartLater">Reiniciar más tarde</string>
+    <string name="updateForkRestartLater">Cancelar reinicio</string>
     <string name="updateForkRestartTo">Reiniciar con %1$s</string>
     <string name="updateForkRolledBack">%1$s no arrancó, así que ha vuelto la versión anterior.</string>
     <string name="updateForkSynced">sincronizado</string>

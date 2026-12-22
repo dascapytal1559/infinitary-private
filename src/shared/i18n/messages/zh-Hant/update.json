@@ -35,7 +35,7 @@
   "updateForkNotInMain": "{count} 個不在 main 中",
   "updateForkNotInstalled": "{commit} 未安裝，因此沒有任何變更。",
   "updateForkReady": "{commit} 的建置已就緒。選擇「Restart」即可安裝。",
-  "updateForkRestartLater": "稍後重新啟動",
+  "updateForkRestartLater": "取消重新啟動",
   "updateForkRestartTo": "重新啟動到 {commit}",
   "updateForkRolledBack": "{commit} 無法啟動，已回到先前的版本。",
   "updateForkSynced": "已同步",

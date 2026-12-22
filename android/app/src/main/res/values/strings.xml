@@ -9607,7 +9607,7 @@
     <string name="updateForkNotInMain">%1$s not in main</string>
     <string name="updateForkNotInstalled">%1$s was not installed, so nothing changed.</string>
     <string name="updateForkReady">A build of %1$s is ready. Choose Restart to install it.</string>
-    <string name="updateForkRestartLater">Restart later</string>
+    <string name="updateForkRestartLater">Cancel restart</string>
     <string name="updateForkRestartTo">Restart to %1$s</string>
     <string name="updateForkRolledBack">%1$s did not start, so the previous version is back.</string>
     <string name="updateForkSynced">synced</string>

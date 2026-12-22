@@ -9607,7 +9607,7 @@
     <string name="updateForkNotInMain">%1$s nicht in main</string>
     <string name="updateForkNotInstalled">%1$s wurde nicht installiert, daher hat sich nichts geändert.</string>
     <string name="updateForkReady">Ein Build von %1$s ist bereit. Wähle „Restart“, um ihn zu installieren.</string>
-    <string name="updateForkRestartLater">Später neu starten</string>
+    <string name="updateForkRestartLater">Neustart abbrechen</string>
     <string name="updateForkRestartTo">Mit %1$s neu starten</string>
     <string name="updateForkRolledBack">%1$s ist nicht gestartet, daher ist die vorherige Version zurück.</string>
     <string name="updateForkSynced">synchronisiert</string>
