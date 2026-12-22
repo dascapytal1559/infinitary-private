@@ -14,12 +14,14 @@ import { join } from "node:path";
  * Prepares a home with an `agy` in `~/.local/bin` (`resolveAgyExecutable`)
  * at `installed`, after `before` prepared it. Only shell built-ins, so it
  * needs no PATH. `kept.versionFile` names the file holding its version once
- * the home is prepared.
+ * the home is prepared. With `failsWith`, `agy update` says those words on
+ * stderr and exits 1, as an updater that cannot reach its server does.
  */
 export function updatingAgyHome(
   kept: { versionFile: string },
   versions: { installed: string; newest: string },
   before: (home: string) => void = () => {},
+  failsWith?: string,
 ): (home: string) => void {
   return (home) => {
     before(home);
@@ -35,7 +37,9 @@ export function updatingAgyHome(
         `kept=${JSON.stringify(kept.versionFile)}`,
         'case "$1" in',
         '  --version) read -r v < "$kept"; echo "$v";;',
-        `  update) echo "${versions.newest}" > "$kept"; echo "Updated to ${versions.newest}";;`,
+        failsWith === undefined
+          ? `  update) echo "${versions.newest}" > "$kept"; echo "Updated to ${versions.newest}";;`
+          : `  update) echo ${JSON.stringify(failsWith)} >&2; exit 1;;`,
         "  *) exit 1;;",
         "esac",
         "",
