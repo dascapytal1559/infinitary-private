@@ -8,10 +8,12 @@ const row = (id: string, title: string) =>
 /**
  * The ask: "a little fork badge next to settings that belong to our fork only",
  * with a section that is all the fork's marked once on its heading, not on each
- * row.
+ * row. The captain then asked for the same on an upstream row the fork changed,
+ * starting with "Notify me when first mate needs me".
  */
 it("badges a fork-only row, and neither an upstream row nor a row its section's heading marks", () => {
   expect(row("theme-follow", "System Light/Dark")).toContain(">Fork</span>");
+  expect(row("notifications", "Notify me when my first mate needs me")).toContain(">Fork</span>");
   expect(row("crew-labels", "Crew labels")).not.toContain(">Fork</span>");
   expect(row("project-groups", "Project groups")).not.toContain(">Fork</span>");
 });

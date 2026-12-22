@@ -2,14 +2,19 @@ import * as m from "@shared/i18n/messages.generated";
 import { Badge } from "../design";
 
 /**
- * The Settings places only this fork has, by the place's id, and where each is
- * marked: on its own row, or once on the heading of a section whose rows are
- * all the fork's. A new fork-only row joins this list (FORK.md). Upstream rows
- * the fork only reshaped are not listed.
+ * The Settings places this fork added or changed, by the place's id, and where
+ * each is marked: on its own row, or once on the heading of a section whose rows
+ * are all the fork's. A new or changed row joins this list (FORK.md); a row
+ * that is upstream's own stays off it, and so does one whose only change is a
+ * fix that leaves its look and choices as upstream has them.
  */
 export const FORK_SETTINGS: Readonly<Record<string, "row" | "heading">> = {
   "dependency-arrows": "row",
   "left-side": "row",
+  // Upstream's rows, changed here: a three-way choice for a switch, a follow-the-computer pick, a fork update part.
+  notifications: "row",
+  theme: "row",
+  version: "row",
   // A project page's rows have no Settings place; these name them for the list.
   "project-icon": "row",
   "project-in-groups": "row",
