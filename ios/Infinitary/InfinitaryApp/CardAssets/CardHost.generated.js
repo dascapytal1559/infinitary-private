@@ -269670,35 +269670,35 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function updateForkRestartLater() {
     switch (currentLanguage()) {
       case "ar":
-        return `أعد التشغيل لاحقًا`;
+        return `إلغاء إعادة التشغيل`;
       case "de":
-        return `Später neu starten`;
+        return `Neustart abbrechen`;
       case "es":
-        return `Reiniciar más tarde`;
+        return `Cancelar reinicio`;
       case "fr":
-        return `Redémarrer plus tard`;
+        return `Annuler le redémarrage`;
       case "ja":
-        return `あとで再起動`;
+        return `再起動をキャンセル`;
       case "ko":
-        return `나중에 재시작`;
+        return `다시 시작 취소`;
       case "pl":
-        return `Uruchom ponownie później`;
+        return `Anuluj ponowne uruchomienie`;
       case "pt-BR":
-        return `Reiniciar depois`;
+        return `Cancelar reinício`;
       case "ru":
-        return `Перезапустить позже`;
+        return `Отменить перезапуск`;
       case "vi":
-        return `Khởi động lại sau`;
+        return `Hủy khởi động lại`;
       case "zh-Hans":
-        return `稍后重启`;
+        return `取消重启`;
       case "zh-Hant":
-        return `稍後重新啟動`;
+        return `取消重新啟動`;
       case "en-XA":
-        return `[Ŕéšţáŕţ ļáţéŕ ~~~~~]`;
+        return `[Çáñçéļ ŕéšţáŕţ ~~~~~]`;
       case "ar-XB":
-        return `‮Restart later‬`;
+        return `‮Cancel restart‬`;
     }
-    return `Restart later`;
+    return `Cancel restart`;
   }
   function updateForkRestartTo(input2) {
     const commit = input2.commit;
