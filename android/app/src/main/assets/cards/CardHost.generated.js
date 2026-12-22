@@ -295495,6 +295495,53 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     var text = options.length ? word + ": " + options.map(words).join(", ") : "";
     if (tag.textContent !== text) tag.textContent = text;
   }
+  // A tag is generated text in the label wrapping its control, part of the
+  // control's accessible name. Chromium (Android System WebView 133 at least)
+  // does not name a control again when that text changes, so a tag landing
+  // after the frame's first accessibility pass stays out of what a screen
+  // reader hears until something else touches the control. An attribute
+  // change on the control itself makes Chromium name it again; aria-busy,
+  // flipped and put back in one task, leaves it as it was.
+  function rename(control) {
+    var busy = control.getAttribute("aria-busy");
+    control.setAttribute("aria-busy", busy === "true" ? "false" : "true");
+    if (busy === null) control.removeAttribute("aria-busy");
+    else control.setAttribute("aria-busy", busy);
+  }
+  // An option's tags follow its title, the words before its first line break
+  // or block, such as a description under it. A label's own ::before and
+  // ::after sit at its very start and end, so the tags ride a span of the
+  // app's own at the title's end: As built its ::before, Recommended or
+  // Default its ::after. A span already in place is left alone, since moving
+  // it would wake the form's watch, which places it again.
+  var OPTION_TAGS = ["data-inf-current-label", "data-inf-recommended-label", "data-inf-default-label"];
+  function titleEnd(owner, control) {
+    for (var child = owner.firstChild; child; child = child.nextSibling) {
+      if (child.nodeType !== 1 || child === control || child.hasAttribute("data-inf-option-tags")) continue;
+      if (child.tagName === "BR") return child;
+      // The control floats, which makes it a block; anything out of the flow
+      // is no line of the label's.
+      var style = getComputedStyle(child);
+      if (style.float !== "none" || style.position === "absolute" || style.position === "fixed") continue;
+      if (!/^(inline|contents|none)/.test(style.display)) return child;
+    }
+    return null;
+  }
+  function placeTags(owner, control) {
+    var tags = owner.querySelector(":scope > [data-inf-option-tags]");
+    if (!OPTION_TAGS.some(function (mark) { return owner.hasAttribute(mark); })) {
+      if (tags) { tags.remove(); rename(control); }
+      return;
+    }
+    if (!tags) {
+      tags = document.createElement("span");
+      tags.setAttribute("data-inf-option-tags", "");
+    }
+    var end = titleEnd(owner, control);
+    if (tags.parentNode === owner && tags.nextSibling === end) return;
+    owner.insertBefore(tags, end);
+    rename(control);
+  }
   // Recommended is the author's pick; As built (data-inf-current) is what the
   // code does now. Both only tag: neither picks an option nor joins the
   // answer. On a question the captain may skip, the author's pick is its
@@ -295512,19 +295559,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         rename(control);
       });
     }
-    // A tag is its label's ::after text, part of the control's accessible
-    // name. Chromium (Android System WebView 133 at least) does not name a
-    // control again when the ::after of a label wrapping it changes, so a tag
-    // landing after the frame's first accessibility pass stays out of what a
-    // screen reader hears until something else touches the control. An
-    // attribute change on the control itself makes Chromium name it again;
-    // aria-busy, flipped and put back in one task, leaves it as it was.
-    function rename(control) {
-      var busy = control.getAttribute("aria-busy");
-      control.setAttribute("aria-busy", busy === "true" ? "false" : "true");
-      if (busy === null) control.removeAttribute("aria-busy");
-      else control.setAttribute("aria-busy", busy);
-    }
     document.querySelectorAll("input[data-inf-current]:is([type=radio], [type=checkbox])").forEach(function (control) {
       label(control, "data-inf-current-label", true);
     });
@@ -295536,6 +295570,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       label(control, "data-inf-default-label", asDefault);
       var ring = asDefault && !form.locked && untouched(group);
       if (ring !== control.hasAttribute("data-inf-default-ring")) control.toggleAttribute("data-inf-default-ring", ring);
+    });
+    document.querySelectorAll("input:is([type=radio], [type=checkbox])").forEach(function (control) {
+      Array.from(control.labels || []).forEach(function (owner) { placeTags(owner, control); });
     });
     document.querySelectorAll("select").forEach(function (select) {
       var group = groups[select.name];
@@ -298863,7 +298900,7 @@ ${FRAME_KEYBOARD_SCRIPT}
   window.addEventListener("keydown", framePressed, true);
   post({ type: "ready", reuseReads: true });
 })();`;
-  const FRAME_BRIDGE_SHA256 = "sha256-mzBpxFUzW5gzlfczqNJhyWsKDwSx55ym6aTUTc+ncyA=";
+  const FRAME_BRIDGE_SHA256 = "sha256-tj/62Pp8GYDoaZ0flH980dkoBSGqi992iIMyIp7nL50=";
   const VOTE_QUESTIONS_MAX = 200;
   const VOTE_OPTIONS_MAX = 64;
   const VOTE_WORD_MAX = 200;
@@ -306001,7 +306038,12 @@ a:hover {
   label > textarea, label > select, label > input:not([type="radio"], [type="checkbox"], [type="range"]) {
     display: block; margin-top: var(--space-1);
   }
-  label[data-inf-recommended-label]::after, label[data-inf-default-label]::after, [data-inf-recommendation] {
+  /* An option's pills ride the app's span at the end of its title, the
+     words before any description (frameTagScript.ts): As built its ::before,
+     Recommended or Default its ::after, so both follow the words. */
+  label[data-inf-recommended-label] > [data-inf-option-tags]::after,
+  label[data-inf-default-label] > [data-inf-option-tags]::after,
+  [data-inf-recommendation] {
     content: "Recommended"; display: inline-block; color: var(--accent);
     background: var(--accent-dim); border: 1px solid var(--accent-dim); border-radius: var(--radius-pill);
     padding: 0 var(--space-2); font-family: var(--font-mono); font-size: var(--text-xs);
@@ -306012,27 +306054,23 @@ a:hover {
      untouched its radio or checkbox drawn as a hollow ring in the pill's
      color, the control's own size - a square for a checkbox. Any pick in
      the question takes the ring away. */
-  label[data-inf-default-label]::after { content: "${DEFAULT_WORDS}"; }
+  label[data-inf-default-label] > [data-inf-option-tags]::after { content: "${DEFAULT_WORDS}"; }
   input[data-inf-default-ring]:is([type="radio"], [type="checkbox"]) {
     appearance: none; box-sizing: border-box; width: 13px; height: 13px;
     border: 1.5px solid var(--accent); border-radius: 50%; background: transparent;
   }
   input[data-inf-default-ring][type="checkbox"] { border-radius: 3px; }
   /* What the code does now (data-inf-current, INF-3598): the same pill in
-     outline only, following the option's words as Recommended does; each
-     pill stays whole on its line. A label has one ::after, so an option that
-     is both As built and Recommended leads with As built. */
-  label[data-inf-current-label]:not([data-inf-recommended-label], [data-inf-default-label])::after,
-  label[data-inf-current-label]:is([data-inf-recommended-label], [data-inf-default-label])::before,
+     outline only, after the option's words and before its Recommended; each
+     pill stays whole on its line. */
+  label[data-inf-current-label] > [data-inf-option-tags]::before,
   [data-inf-as-built] {
     content: "${AS_BUILT_WORDS}"; display: inline-block; color: var(--fg-2);
     border: 1px solid var(--line-2); border-radius: var(--radius-pill);
     padding: 0 var(--space-2); font-family: var(--font-mono); font-size: var(--text-xs);
   }
-  label[data-inf-current-label]::before { margin-inline-end: var(--space-1); white-space: nowrap; }
-  label:is([data-inf-current-label], [data-inf-recommended-label], [data-inf-default-label])::after {
-    margin-inline-start: var(--space-2); white-space: nowrap;
-  }
+  [data-inf-option-tags]::before, [data-inf-option-tags]::after { margin-inline-start: var(--space-2); white-space: nowrap; }
+  label[data-inf-current-label] > [data-inf-option-tags]::after { margin-inline-start: var(--space-1); }
   [data-inf-as-built] { margin-top: var(--space-1); margin-inline-end: var(--space-1); }
   /* The tradeoff chart (docs/card-authoring.md, "The tradeoff chart"),
      drawn from the author's table marked data-inf-tradeoff: each option one

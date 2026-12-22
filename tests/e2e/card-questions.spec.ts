@@ -729,12 +729,14 @@ test("tagged recommendations need explicit picks, waiting approval focuses the q
     await expect(frame.locator("[data-inf-current-label]")).toHaveCount(1);
     await expect(frame.locator("[data-inf-as-built]")).toHaveText(`${AS_BUILT_WORDS}: Daily`);
     await expect(frame.locator("[data-inf-as-built] + [data-inf-recommendation]")).toHaveCount(1);
-    const pills = await frame.locator("[data-inf-current-label]").evaluate((label) => {
-      const before = getComputedStyle(label, "::before");
-      const after = getComputedStyle(label, "::after");
-      // Neither pill is reordered, so ::before draws first, ahead of the words.
-      return { asBuilt: before.content, first: Number(before.order) <= Number(after.order) };
-    });
+    const pills = await frame
+      .locator("[data-inf-current-label] > [data-inf-option-tags]")
+      .evaluate((tags) => {
+        const before = getComputedStyle(tags, "::before");
+        const after = getComputedStyle(tags, "::after");
+        // Neither pill is reordered, so ::before draws first, ahead of Recommended.
+        return { asBuilt: before.content, first: Number(before.order) <= Number(after.order) };
+      });
     expect(pills).toEqual({ asBuilt: JSON.stringify(AS_BUILT_WORDS), first: true });
     const approve = page.getByRole("button", { name: "Approve", exact: true });
     await expect(approve).toHaveAttribute("aria-disabled", "true");
@@ -924,9 +926,9 @@ test("a question the captain may skip tags its Default, rings it until touched, 
     await expect(ringed).toHaveCount(3);
     await expect(frame.locator("input:checked")).toHaveCount(0);
     const pill = await frame
-      .locator("[data-inf-default-label]")
+      .locator("[data-inf-default-label] > [data-inf-option-tags]")
       .first()
-      .evaluate((label) => getComputedStyle(label, "::after").content);
+      .evaluate((tags) => getComputedStyle(tags, "::after").content);
     expect(pill).toBe(JSON.stringify(DEFAULT_WORDS));
     await expect(answersLine(page)).toHaveText(pickedLine(0, 4, 0, { unanswered: 1, defaults: 3 }));
 

@@ -297984,6 +297984,53 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     var text = options.length ? word + ": " + options.map(words).join(", ") : "";
     if (tag.textContent !== text) tag.textContent = text;
   }
+  // A tag is generated text in the label wrapping its control, part of the
+  // control's accessible name. Chromium (Android System WebView 133 at least)
+  // does not name a control again when that text changes, so a tag landing
+  // after the frame's first accessibility pass stays out of what a screen
+  // reader hears until something else touches the control. An attribute
+  // change on the control itself makes Chromium name it again; aria-busy,
+  // flipped and put back in one task, leaves it as it was.
+  function rename(control) {
+    var busy = control.getAttribute("aria-busy");
+    control.setAttribute("aria-busy", busy === "true" ? "false" : "true");
+    if (busy === null) control.removeAttribute("aria-busy");
+    else control.setAttribute("aria-busy", busy);
+  }
+  // An option's tags follow its title, the words before its first line break
+  // or block, such as a description under it. A label's own ::before and
+  // ::after sit at its very start and end, so the tags ride a span of the
+  // app's own at the title's end: As built its ::before, Recommended or
+  // Default its ::after. A span already in place is left alone, since moving
+  // it would wake the form's watch, which places it again.
+  var OPTION_TAGS = ["data-inf-current-label", "data-inf-recommended-label", "data-inf-default-label"];
+  function titleEnd(owner, control) {
+    for (var child = owner.firstChild; child; child = child.nextSibling) {
+      if (child.nodeType !== 1 || child === control || child.hasAttribute("data-inf-option-tags")) continue;
+      if (child.tagName === "BR") return child;
+      // The control floats, which makes it a block; anything out of the flow
+      // is no line of the label's.
+      var style = getComputedStyle(child);
+      if (style.float !== "none" || style.position === "absolute" || style.position === "fixed") continue;
+      if (!/^(inline|contents|none)/.test(style.display)) return child;
+    }
+    return null;
+  }
+  function placeTags(owner, control) {
+    var tags = owner.querySelector(":scope > [data-inf-option-tags]");
+    if (!OPTION_TAGS.some(function (mark) { return owner.hasAttribute(mark); })) {
+      if (tags) { tags.remove(); rename(control); }
+      return;
+    }
+    if (!tags) {
+      tags = document.createElement("span");
+      tags.setAttribute("data-inf-option-tags", "");
+    }
+    var end = titleEnd(owner, control);
+    if (tags.parentNode === owner && tags.nextSibling === end) return;
+    owner.insertBefore(tags, end);
+    rename(control);
+  }
   // Recommended is the author's pick; As built (data-inf-current) is what the
   // code does now. Both only tag: neither picks an option nor joins the
   // answer. On a question the captain may skip, the author's pick is its
@@ -298001,19 +298048,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         rename(control);
       });
     }
-    // A tag is its label's ::after text, part of the control's accessible
-    // name. Chromium (Android System WebView 133 at least) does not name a
-    // control again when the ::after of a label wrapping it changes, so a tag
-    // landing after the frame's first accessibility pass stays out of what a
-    // screen reader hears until something else touches the control. An
-    // attribute change on the control itself makes Chromium name it again;
-    // aria-busy, flipped and put back in one task, leaves it as it was.
-    function rename(control) {
-      var busy = control.getAttribute("aria-busy");
-      control.setAttribute("aria-busy", busy === "true" ? "false" : "true");
-      if (busy === null) control.removeAttribute("aria-busy");
-      else control.setAttribute("aria-busy", busy);
-    }
     document.querySelectorAll("input[data-inf-current]:is([type=radio], [type=checkbox])").forEach(function (control) {
       label(control, "data-inf-current-label", true);
     });
@@ -298025,6 +298059,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       label(control, "data-inf-default-label", asDefault);
       var ring = asDefault && !form.locked && untouched(group);
       if (ring !== control.hasAttribute("data-inf-default-ring")) control.toggleAttribute("data-inf-default-ring", ring);
+    });
+    document.querySelectorAll("input:is([type=radio], [type=checkbox])").forEach(function (control) {
+      Array.from(control.labels || []).forEach(function (owner) { placeTags(owner, control); });
     });
     document.querySelectorAll("select").forEach(function (select) {
       var group = groups[select.name];
@@ -301341,7 +301378,7 @@ ${FRAME_KEYBOARD_SCRIPT}
   window.addEventListener("keydown", framePressed, true);
   post({ type: "ready", reuseReads: true });
 })();`;
-  const FRAME_BRIDGE_SHA256 = "sha256-mzBpxFUzW5gzlfczqNJhyWsKDwSx55ym6aTUTc+ncyA=";
+  const FRAME_BRIDGE_SHA256 = "sha256-tj/62Pp8GYDoaZ0flH980dkoBSGqi992iIMyIp7nL50=";
   const VOTE_QUESTIONS_MAX = 200;
   const VOTE_OPTIONS_MAX = 64;
   const VOTE_WORD_MAX = 200;
