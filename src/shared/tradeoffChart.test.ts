@@ -4,8 +4,9 @@ import { cardBodyMarkup } from "./cardBodyMarkup";
 import { tradeoffProblem, tradeoffTables, withTradeoffCharts } from "./tradeoffChart";
 
 // INF-5510's approved plan, piece 2: the app draws a review question's
-// tradeoff table as a chart - a scatter for two headings, a small radar on
-// each option for three or more (the captain's chart_layout radar-each) - and
+// tradeoff table as a chart - a small radar on each option (the captain's
+// chart_layout radar-each), two headings as two arms in place of upstream's
+// grid (the fork captain's pick on INF-651's review) - and
 // the card check refuses a chart missing the row of the option a question
 // marks as built (INF-6293: a question need not offer one). The question below is
 // a real one the captain answered on November 20 (which pages a kept browser
@@ -36,27 +37,18 @@ function parse(html: string) {
   return parseDocument(html) as unknown as { children: unknown[] };
 }
 
-function marks(
-  html: string,
-): { pick: string; current: boolean; recommended: boolean; x?: string; y?: string }[] {
-  const found: { pick: string; current: boolean; recommended: boolean; x?: string; y?: string }[] =
-    [];
-  const walk = (
-    node: { attribs?: Record<string, string>; children?: unknown[] },
-    cell?: Record<string, string>,
-  ) => {
+function marks(html: string): { pick: string; current: boolean; recommended: boolean }[] {
+  const found: { pick: string; current: boolean; recommended: boolean }[] = [];
+  const walk = (node: { attribs?: Record<string, string>; children?: unknown[] }) => {
     const attribs = node.attribs ?? {};
-    const here = "data-inf-tradeoff-cell" in attribs ? attribs : cell;
     if ("data-inf-tradeoff-pick" in attribs) {
       found.push({
         pick: attribs["data-inf-tradeoff-pick"] ?? "",
         current: "data-inf-tradeoff-current" in attribs,
         recommended: "data-inf-tradeoff-recommended" in attribs,
-        x: here?.["data-inf-tradeoff-x"],
-        y: here?.["data-inf-tradeoff-y"],
       });
     }
-    for (const child of node.children ?? []) walk(child as typeof node, here);
+    for (const child of node.children ?? []) walk(child as typeof node);
   };
   walk(parse(html));
   return found;
@@ -68,9 +60,9 @@ describe("a review question's tradeoff table", () => {
     const html = withTradeoffCharts(body);
     expect(html).toContain('<div data-inf-tradeoff-chart="radar" aria-hidden="true">');
     expect(marks(html)).toEqual([
-      { pick: "as-built", current: true, recommended: false, x: undefined, y: undefined },
-      { pick: "redirects-only", current: false, recommended: true, x: undefined, y: undefined },
-      { pick: "site-only", current: false, recommended: false, x: undefined, y: undefined },
+      { pick: "as-built", current: true, recommended: false },
+      { pick: "redirects-only", current: false, recommended: true },
+      { pick: "site-only", current: false, recommended: false },
     ]);
     // One radar per option, each naming the three headings as written.
     expect(html.match(/<svg /g)).toHaveLength(3);
@@ -142,16 +134,42 @@ describe("a review question's tradeoff table", () => {
     expect(shapes[1]?.map((r) => Math.round((3 * r) / outer))).toEqual([3, 3, 2]);
   });
 
-  it("draws one plane for two headings, the first up and the second across, each option in the cell its levels name", () => {
+  it("draws two arms on each option for two headings, the first up and the second across, each named", () => {
+    // INF-651's review: the captain kept upstream's labelled radar on each
+    // option and asked only that two headings draw one too, as two arms.
     const html = withTradeoffCharts(question(TWO));
-    expect(html).toContain('<div data-inf-tradeoff-chart="scatter" aria-hidden="true">');
-    expect(html).toContain('<div data-inf-tradeoff-axis="up">Security</div>');
-    expect(html).toContain('<div data-inf-tradeoff-axis="across">Ship fast</div>');
-    // y 3 is high security and x 3 high ship fast; cells read top row first.
-    expect(marks(html)).toEqual([
-      { pick: "redirects-only", current: false, recommended: true, x: "2", y: "3" },
-      { pick: "site-only", current: false, recommended: false, x: "3", y: "3" },
-      { pick: "as-built", current: true, recommended: false, x: "3", y: "1" },
+    expect(html).toContain('<div data-inf-tradeoff-chart="radar" aria-hidden="true">');
+    expect(marks(html).map((mark) => mark.pick)).toEqual([
+      "as-built",
+      "redirects-only",
+      "site-only",
+    ]);
+    expect(html.match(/<svg /g)).toHaveLength(3);
+    expect(html.match(/>Security<\/text>/g)).toHaveLength(3);
+    expect(html.match(/>Ship fast<\/text>/g)).toHaveLength(3);
+    // Each shape closes at the centre, then reaches up for Security and
+    // across for Ship fast, in thirds of the outer ring.
+    const arms = [...html.matchAll(/data-inf-tradeoff-shape points="([^"]+)"/g)].map((match) => {
+      const [centre, up, across] = (match[1] ?? "")
+        .split(" ")
+        .map((pair) => pair.split(",").map(Number));
+      return { centre, up, across };
+    });
+    const outer = Math.max(
+      ...arms.flatMap(({ up, across }) => [-(up?.[1] ?? 0), across?.[0] ?? 0]),
+    );
+    const thirds = arms.map(({ centre, up, across }) => ({
+      centre,
+      up: [up?.[0], Math.round((-3 * (up?.[1] ?? 0)) / outer)],
+      across: [Math.round((3 * (across?.[0] ?? 0)) / outer), across?.[1]],
+    }));
+    expect(thirds).toEqual([
+      // As built: low security, ship fast high.
+      { centre: [0, 0], up: [0, 1], across: [3, 0] },
+      // The recommended way: high security, ship fast medium.
+      { centre: [0, 0], up: [0, 3], across: [2, 0] },
+      // The site only: high security, ship fast high.
+      { centre: [0, 0], up: [0, 3], across: [3, 0] },
     ]);
   });
 
@@ -199,8 +217,8 @@ describe("a review question's tradeoff table", () => {
 </fieldset>`;
     expect(tradeoffProblem(body)).toBeUndefined();
     expect(marks(withTradeoffCharts(body))).toEqual([
-      { pick: "delete", current: false, recommended: true, x: "1", y: "3" },
-      { pick: "keep-7-days", current: false, recommended: false, x: "3", y: "2" },
+      { pick: "delete", current: false, recommended: true },
+      { pick: "keep-7-days", current: false, recommended: false },
     ]);
   });
 

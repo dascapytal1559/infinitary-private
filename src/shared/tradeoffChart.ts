@@ -10,10 +10,10 @@ import { formatRefusalList } from "./refusalList";
  * plan, piece 2): a question's options weighed under a few headings, which the
  * author writes as a plain table marked `data-inf-tradeoff` and every reader -
  * the window, a view of another computer and the phone - draws when it builds
- * the body's markup (`withTradeoffCharts`, from `cardBodyMarkup`). Two
- * headings draw as one scatter; three or more draw a small radar on each
- * option. Up, right and outward are always more of a heading, so High is the
- * outer ring. Each option appears once on the chart, and a press on it picks
+ * the body's markup (`withTradeoffCharts`, from `cardBodyMarkup`). Each
+ * option draws a small radar of its own: two headings as two arms, the first
+ * up and the second across, three or more spread evenly. Up, right and
+ * outward are always more of a heading, so High is the outer ring. Each option appears once on the chart, and a press on it picks
  * the question's own option, which stays the keyboard's way to pick. The
  * table the author wrote stays under the chart, folded.
  *
@@ -379,14 +379,22 @@ function round(n: number): string {
 
 function radarSvg(headings: string[], levels: TradeoffLevel[]): string {
   const count = headings.length;
-  const angle = (i: number) => -Math.PI / 2 + (i * 2 * Math.PI) / count;
+  // Two arms spread evenly would lie on one line and enclose nothing, so two
+  // headings take a right angle, up and across, and their shape closes at the
+  // centre.
+  const twoArms = count === 2;
+  const step = twoArms ? Math.PI / 2 : (2 * Math.PI) / count;
+  const angle = (i: number) => -Math.PI / 2 + i * step;
   const point = (i: number, r: number) => [Math.cos(angle(i)) * r, Math.sin(angle(i)) * r] as const;
   const polygon = (r: (i: number) => number) =>
-    headings.map((_, i) => point(i, r(i)).map(round).join(",")).join(" ");
-  let minX = -RADAR_RADIUS;
+    [
+      ...(twoArms ? ["0,0"] : []),
+      ...headings.map((_, i) => point(i, r(i)).map(round).join(",")),
+    ].join(" ");
+  let minX = twoArms ? 0 : -RADAR_RADIUS;
   let maxX = RADAR_RADIUS;
   let minY = -RADAR_RADIUS;
-  let maxY = RADAR_RADIUS;
+  let maxY = twoArms ? 0 : RADAR_RADIUS;
   const labels = headings.map((heading, i) => {
     const [x, y] = point(i, RADAR_RADIUS + LABEL_GAP);
     const cos = Math.cos(angle(i));
@@ -434,30 +442,6 @@ function radarChart(table: TradeoffTable, own: boolean): string {
   return `<div data-inf-tradeoff-chart="radar" aria-hidden="true">${tiles}</div>`;
 }
 
-/**
- * Two headings: one plane, the first heading up and the second across, each
- * option a mark in the cell its two levels name - a scatter on the three
- * levels the author gives. Cells are HTML so an option's words wrap.
- */
-function scatterChart(table: TradeoffTable, own: boolean): string {
-  const [up = "", across = ""] = table.headings;
-  const cells: string[] = [];
-  for (const y of [3, 2, 1]) {
-    for (const x of [1, 2, 3]) {
-      const here = table.rows.filter(
-        (row) => rank(row.levels[0] ?? "low") === y && rank(row.levels[1] ?? "low") === x,
-      );
-      const marks = here
-        .map((row) => `<div${pickAttributes(row)}>${optionWords(row, own)}</div>`)
-        .join("");
-      cells.push(
-        `<div data-inf-tradeoff-cell data-inf-tradeoff-x="${x}" data-inf-tradeoff-y="${y}">${marks}</div>`,
-      );
-    }
-  }
-  return `<div data-inf-tradeoff-chart="scatter" aria-hidden="true"><div data-inf-tradeoff-axis="up">${escapeHtml(up)}</div><div data-inf-tradeoff-plane>${cells.join("")}</div><div data-inf-tradeoff-axis="across">${escapeHtml(across)}</div></div>`;
-}
-
 /** The mark that takes a charted option's label and control out of view. */
 const CHARTED = " data-inf-tradeoff-charted";
 
@@ -475,7 +459,7 @@ export function withTradeoffCharts(html: string): string {
   const edits: { at: number; end: number; put: string }[] = [];
   for (const table of tables) {
     const own = table.rows.every((row) => row.placed);
-    const chart = table.headings.length === 2 ? scatterChart(table, own) : radarChart(table, own);
+    const chart = radarChart(table, own);
     const written = html.slice(table.start, table.end);
     // i18n-exempt: markup around the catalog's words, not shown as typed
     const fold = `<details data-inf-tradeoff-table><summary>${escapeHtml(m.cardTradeoffTable())}</summary>${written}</details>`;

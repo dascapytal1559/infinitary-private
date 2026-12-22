@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "fork-two-arm-spiders",
+      "kind": "improvement",
+      "title": "Two-arm spiders for two headings",
+      "body": "A card question weighed under two headings now gives each option its own labelled spider with two arms, in place of the 3 by 3 grid, on the desktop and the phones.",
+      "area": "fork",
+      "noPicture": "A fork build's note shows no pictures.",
+      "noDocsSite": "This fork publishes no help site.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

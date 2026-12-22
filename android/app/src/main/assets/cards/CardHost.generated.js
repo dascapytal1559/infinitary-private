@@ -302536,13 +302536,18 @@ ${FRAME_KEYBOARD_SCRIPT}
   }
   function radarSvg(headings, levels) {
     const count = headings.length;
-    const angle = (i) => -Math.PI / 2 + i * 2 * Math.PI / count;
+    const twoArms = count === 2;
+    const step = twoArms ? Math.PI / 2 : 2 * Math.PI / count;
+    const angle = (i) => -Math.PI / 2 + i * step;
     const point = (i, r) => [Math.cos(angle(i)) * r, Math.sin(angle(i)) * r];
-    const polygon = (r) => headings.map((_, i) => point(i, r(i)).map(round$1).join(",")).join(" ");
-    let minX = -RADAR_RADIUS;
+    const polygon = (r) => [
+      ...twoArms ? ["0,0"] : [],
+      ...headings.map((_, i) => point(i, r(i)).map(round$1).join(","))
+    ].join(" ");
+    let minX = twoArms ? 0 : -RADAR_RADIUS;
     let maxX = RADAR_RADIUS;
     let minY = -RADAR_RADIUS;
-    let maxY = RADAR_RADIUS;
+    let maxY = twoArms ? 0 : RADAR_RADIUS;
     const labels2 = headings.map((heading, i) => {
       const [x, y] = point(i, RADAR_RADIUS + LABEL_GAP);
       const cos = Math.cos(angle(i));
@@ -302579,22 +302584,6 @@ ${FRAME_KEYBOARD_SCRIPT}
     ).join("");
     return `<div data-inf-tradeoff-chart="radar" aria-hidden="true">${tiles}</div>`;
   }
-  function scatterChart(table, own2) {
-    const [up = "", across = ""] = table.headings;
-    const cells = [];
-    for (const y of [3, 2, 1]) {
-      for (const x of [1, 2, 3]) {
-        const here = table.rows.filter(
-          (row) => rank(row.levels[0] ?? "low") === y && rank(row.levels[1] ?? "low") === x
-        );
-        const marks = here.map((row) => `<div${pickAttributes(row)}>${optionWords(row, own2)}</div>`).join("");
-        cells.push(
-          `<div data-inf-tradeoff-cell data-inf-tradeoff-x="${x}" data-inf-tradeoff-y="${y}">${marks}</div>`
-        );
-      }
-    }
-    return `<div data-inf-tradeoff-chart="scatter" aria-hidden="true"><div data-inf-tradeoff-axis="up">${escapeHtml(up)}</div><div data-inf-tradeoff-plane>${cells.join("")}</div><div data-inf-tradeoff-axis="across">${escapeHtml(across)}</div></div>`;
-  }
   const CHARTED = " data-inf-tradeoff-charted";
   function withTradeoffCharts(html) {
     const tables = tradeoffTables(html);
@@ -302602,7 +302591,7 @@ ${FRAME_KEYBOARD_SCRIPT}
     const edits = [];
     for (const table of tables) {
       const own2 = table.rows.every((row) => row.placed);
-      const chart = table.headings.length === 2 ? scatterChart(table, own2) : radarChart(table, own2);
+      const chart = radarChart(table, own2);
       const written = html.slice(table.start, table.end);
       const fold = `<details data-inf-tradeoff-table><summary>${escapeHtml(cardTradeoffTable())}</summary>${written}</details>`;
       if (!own2) {
@@ -303592,11 +303581,11 @@ a:hover {
   [data-inf-as-built] { margin-top: var(--space-1); margin-inline-end: var(--space-1); }
   /* The tradeoff chart (docs/card-authoring.md, "The tradeoff chart"),
      drawn from the author's table marked data-inf-tradeoff: each option one
-     mark that a press picks, the question's own option picked with it. Two
-     headings are one plane, the first up and the second across; three or
-     more are a small radar on each option. Outward, up and right are always
-     more of a heading. The recommended option's mark takes the accent, and
-     the picked one its ring filled and an accent border. */
+     mark that a press picks, the question's own option picked with it, and
+     each mark a small radar: two headings are two arms, the first up and the
+     second across; three or more spread evenly. Outward, up and right are
+     always more of a heading. The recommended option's mark takes the
+     accent, and the picked one its ring filled and an accent border. */
   [data-inf-tradeoff-chart] { margin: var(--space-2) 0; }
   /* A charted option shows once, on the chart: its label and control leave
      view but stay in the form, so the keyboard still reaches and picks it,
@@ -303654,44 +303643,8 @@ a:hover {
     fill: var(--accent-dim); fill-opacity: 1; stroke: var(--accent); stroke-width: 2;
   }
   :is([data-inf-tradeoff-recommended], [data-inf-tradeoff-default]) [data-inf-tradeoff-dot] { fill: var(--accent); }
-  [data-inf-tradeoff-axis] {
-    font-family: var(--font-mono); font-size: var(--text-xs); text-transform: uppercase; color: var(--fg-3);
-  }
-  [data-inf-tradeoff-axis="up"]::before { content: "\\2191\\00a0"; }
-  [data-inf-tradeoff-axis="across"] { text-align: end; }
-  [data-inf-tradeoff-axis="across"]::after { content: "\\00a0\\2192"; }
-  [data-inf-tradeoff-plane] {
-    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: var(--space-1) 0;
-    border-inline-start: 1.5px solid var(--fg-3); border-block-end: 1.5px solid var(--fg-3);
-  }
-  [data-inf-tradeoff-cell] {
-    display: flex; flex-direction: column; justify-content: center; gap: var(--space-1);
-    min-height: calc(2lh + var(--space-3)); padding: var(--space-1);
-    border-inline-end: 1px dashed var(--line-1); border-block-start: 1px dashed var(--line-1);
-  }
-  [data-inf-tradeoff-cell] > [data-inf-tradeoff-pick] {
-    padding: var(--space-1) var(--space-2); font-size: var(--text-sm); overflow-wrap: break-word;
-  }
-  [data-inf-tradeoff-cell] [data-inf-tradeoff-words]::before, [data-inf-tradeoff-cell] [data-inf-tradeoff-words]::after {
-    white-space: normal; max-width: 100%;
-  }
-  /* A narrow plane's cells are too slim for a pill or a ring: a tag becomes
-     small words beside the option's, broken only between words, and a pick
-     shows by its accent border alone. */
-  [data-inf-tradeoff-plane] { container-type: inline-size; }
-  @container (max-width: 480px) {
-    [data-inf-tradeoff-cell] > [data-inf-tradeoff-pick] { padding: var(--space-1); }
-    [data-inf-tradeoff-cell] [data-inf-tradeoff-words]::before, [data-inf-tradeoff-cell] [data-inf-tradeoff-words]::after {
-      padding: 0; border: 0; background: none; font-size: 10px;
-    }
-    [data-inf-tradeoff-cell] [data-inf-tradeoff-words]::before { display: inline; white-space: nowrap; }
-    [data-inf-tradeoff-cell] [data-inf-tradeoff-ring] { display: none; }
-    [data-inf-tradeoff-cell] [data-inf-tradeoff-words]::after { display: block; margin: 0; }
-  }
   [data-inf-tradeoff-recommended][data-inf-tradeoff-pick], [data-inf-tradeoff-default][data-inf-tradeoff-pick] { border-color: var(--accent-dim); }
   [data-inf-tradeoff-pick][data-inf-tradeoff-picked] { border-color: var(--accent); color: var(--fg-1); }
-  [data-inf-tradeoff-x="1"] { grid-column: 1; } [data-inf-tradeoff-x="2"] { grid-column: 2; } [data-inf-tradeoff-x="3"] { grid-column: 3; }
-  [data-inf-tradeoff-y="3"] { grid-row: 1; } [data-inf-tradeoff-y="2"] { grid-row: 2; } [data-inf-tradeoff-y="1"] { grid-row: 3; }
   details[data-inf-tradeoff-table] { margin: var(--space-1) 0 var(--space-2); }
   textarea { width: 100%; min-height: 64px; resize: vertical; }
   /* A question's Something else row (FI3-1002): the field the bridge opens

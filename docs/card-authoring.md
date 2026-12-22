@@ -620,7 +620,7 @@ Each row names a different option, and none names the write-in, so each mark on 
 High is always better: high is the most of what the heading names, so a heading is named positively for what the person wants more of: save cost, never cost; easy to undo, never hard to undo; ship fast, never work now.
 
 Every reader - the window, a view of another computer and the phone - draws the table when it builds the body's markup (`withTradeoffCharts`, `src/shared/tradeoffChart.ts`, from `cardBodyMarkup`), so a revision's refresh keeps the drawing and the core measures the drawn size.
-Two headings draw one plane, the first heading up and the second across, with each option a mark in the cell its two levels name; three or more draw a small radar on each option, its outer ring high.
+Each option draws a small labelled radar, its outer ring high: two headings as two arms at a right angle, the first heading up and the second across, and three or more spread evenly.
 Each option shows once, on the chart: when every row's option has a label, the chart stands where the first option's row stood (the label itself, or the element around it such as a `div.inf-row`, so a flex row never narrows the chart), each mark in its label's own words, and the labels and their controls leave view (`data-inf-tradeoff-charted`) while staying in the form.
 A write-in or any option without a row keeps its own row, after the chart.
 The As built pill sits on the option marked `data-inf-current` and the Recommended pill, or Default on a question the captain may skip, on the one marked `data-inf-recommended`, whose shape takes the accent.
