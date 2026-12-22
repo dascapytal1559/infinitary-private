@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "stale-allowance-time-five-lines",
+      "reason": "A stale Antigravity reading keeps its time through the few lines in the pushed-reading view alone, and the published quota view and the quota service's carry-forward are upstream's again; nothing a person sees changes."
+    }
+  ]
+}
