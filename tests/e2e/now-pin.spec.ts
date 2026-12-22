@@ -40,9 +40,11 @@ function seeded(): string {
   tasks.create({ id: "pn-old", title: OLD_TITLE, prompt: "p", repoId: null });
   tasks.close("pn-old", { status: "done", reason: "settled", actor: "host" });
   clock = now - 60_000;
+  // Backlog lists newest filed first (FORK.md, "Tasks newest first"), so
+  // pn-first is filed last to lead it.
   for (const [id, title] of [
-    ["pn-first", "Chart the harbour"],
     ["pn-second", "Survey the reef"],
+    ["pn-first", "Chart the harbour"],
   ] as const) {
     clock += 1_000;
     seedTask(tasks, {

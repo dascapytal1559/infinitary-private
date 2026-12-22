@@ -45,10 +45,12 @@ function seeded(): string {
       status: "queued",
       createdAt: next(),
     });
-  seed("rs-keys", "Chart the harbour");
-  seed("rs-first", "Survey the reef");
+  // Backlog lists newest filed first (FORK.md, "Tasks newest first"), so the
+  // rows are filed in reverse of the order the keys walk them.
   seed("rs-blocked", "Sound the channel");
+  seed("rs-first", "Survey the reef");
   tasks.graph.link("rs-first", "rs-blocked", "blocks", "host");
+  seed("rs-keys", "Chart the harbour");
   seed("rs-again", "Sound the shoal");
   tasks.starts.returnStart("rs-again", {
     kind: "failed",

@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "fork-tasks-journeys-newest-first",
+      "reason": "Test work: the Tasks pin and Start keyboard journeys file their backlog tasks so the newest-first Backlog order lists them in the order their keys walk; the app does not change."
+    }
+  ]
+}
