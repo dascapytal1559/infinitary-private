@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "fork-google-journey-notice-steady",
+      "reason": "The phone's google journey waits for Google's notice sheet to arrive before tapping Accept; no app behavior changes."
+    }
+  ]
+}

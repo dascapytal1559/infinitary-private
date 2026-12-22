@@ -58,6 +58,11 @@ extension PhoneJourney {
 
         // The notice comes next; nothing is asked of the computer until it is accepted.
         let accept = app.buttons["google-accept"]
+        // Accept sits below the notice's fold, where no pixels show the sheet still sliding in, so its own steady read
+        // passes at once and XCTest's scroll-and-tap can land before the sheet arrives, when UIKit drops the touch: on
+        // the iOS 27.3 simulator the second account's Accept fell 0.52 s into the slide and the notice stayed. The
+        // notice's title bar is on the screen and moves with the sheet.
+        let notice = app.navigationBars["Before you connect Google"]
         XCTAssertTrue(accept.waitForPresence(timeout: 10), app.debugDescription)
         XCTAssertTrue(app.staticTexts["Before you connect Google"].exists)
         let unasked = try await home("google-state", method: "GET")
@@ -67,6 +72,7 @@ extension PhoneJourney {
         // INF-7009, the captain's answer 2a ("Keep Gmail and Calendar; Drive waits for a new sign-in"): this first
         // sign-in leaves Drive unticked on Google's page.
         _ = try await home("google-without-drive")
+        waitForSteadyTarget(notice)
         waitForSteadyTarget(accept)
         tapOnPhone(accept, repeatDiscarded: false)
 
@@ -117,6 +123,7 @@ extension PhoneJourney {
         _ = try await home("google-every-box")
         tapOnPhone(next, repeatDiscarded: false)
         XCTAssertTrue(accept.waitForPresence(timeout: 10), app.debugDescription)
+        waitForSteadyTarget(notice)
         waitForSteadyTarget(accept)
         tapOnPhone(accept, repeatDiscarded: false)
         XCTAssertTrue(paste.waitForPresence(timeout: 20), app.debugDescription)
@@ -211,6 +218,7 @@ extension PhoneJourney {
         file.typeText(try XCTUnwrap(second["file"] as? String))
         tapOnPhone(keep, repeatDiscarded: false)
         XCTAssertTrue(accept.waitForPresence(timeout: 10), app.debugDescription)
+        waitForSteadyTarget(notice)
         waitForSteadyTarget(accept)
         tapOnPhone(accept, repeatDiscarded: false)
         XCTAssertTrue(paste.waitForPresence(timeout: 20), app.debugDescription)
