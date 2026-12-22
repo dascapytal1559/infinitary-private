@@ -140,6 +140,17 @@ internal fun BackChevron(size: Dp, tint: Color) {
     Icon(PhoneIcons.backChevron, contentDescription = null, tint = tint, modifier = Modifier.size(size).testTag("back-chevron"))
 }
 
+/** A short word after a name, such as Fork on a setting only this fork has, as the computer's badge marks it. */
+@Composable
+internal fun PhoneMark(words: String, tag: String) {
+    val palette = LocalPalette.current
+    Text(
+        words, style = PhoneFonts.micro, color = palette.accent,
+        modifier = Modifier.background(palette.accent.copy(alpha = 0.14f), RoundedCornerShape(4.dp))
+            .padding(horizontal = 5.dp, vertical = 1.dp).testTag(tag),
+    )
+}
+
 /** The app's plain field: the panel fill, a hairline and the control radius. */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable

@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "fork-phone-fork-marks",
+      "kind": "improvement",
+      "title": "A Fork badge on the fork's own settings",
+      "body": "On the iPhone, iPad and Android, Settings → Appearance now marks Project labels and System Light/Dark with Fork, as the desktop does.",
+      "area": "fork",
+      "noPicture": "A fork build's note shows no pictures.",
+      "noDocsSite": "This fork publishes no help site.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

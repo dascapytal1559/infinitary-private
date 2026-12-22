@@ -7,6 +7,7 @@ import android.graphics.Typeface
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -130,6 +131,9 @@ class PhoneProjectLabelsTest : PhoneScreenFixture() {
         compose.onNodeWithTag("settings-appearance").performClick()
         compose.onNodeWithTag("phone-project-labels-names").performScrollTo().performClick()
         compose.waitForIdle()
+        // INF-664: Project labels is the fork's own, so it wears the computer's Fork mark after its name.
+        compose.onNodeWithTag("phone-project-labels-fork").assertTextEquals("Fork")
+        picture("settings-project-labels")
         assertEquals(PhoneProjectLabels.Names, PhoneProjectLabels.saved(saved))
         assertEquals(PhoneProjectLabels.Names, PhoneAppearance(PreferencesSaved(context)).projectLabels.value)
         compose.onNodeWithTag("phone-project-labels-names").assertIsDisplayed()

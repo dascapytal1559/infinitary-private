@@ -655,7 +655,10 @@ private fun ProjectLabelsChoice(appearance: PhoneAppearance) {
     val chosen by appearance.projectLabels.collectAsState()
     val device = deviceName(LocalContext.current)
     Column(verticalArrangement = Arrangement.spacedBy(PhoneTheme.space2)) {
-        Text(PhoneMessages.`phoneSettingsProjectLabels`(), style = PhoneFonts.headline, color = palette.text)
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(PhoneTheme.space2)) {
+            Text(PhoneMessages.`phoneSettingsProjectLabels`(), style = PhoneFonts.headline, color = palette.text)
+            PhoneMark(PhoneMessages.`settingsForkBadge`(), tag = "phone-project-labels-fork")
+        }
         Row(Modifier.selectableGroup().testTag("phone-project-labels"), horizontalArrangement = Arrangement.spacedBy(PhoneTheme.space2)) {
             for (labels in PhoneProjectLabels.entries) {
                 val words = if (labels == PhoneProjectLabels.Icons) PhoneMessages.`phoneSettingsProjectLabelsIcons`()
@@ -696,7 +699,10 @@ private fun ThemeFollow(appearance: PhoneAppearance) {
         horizontalArrangement = Arrangement.spacedBy(PhoneTheme.space3),
     ) {
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text(PhoneMessages.`settingsAppearanceFollowSystem`(), style = PhoneFonts.body, color = palette.text)
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(PhoneTheme.space2)) {
+                Text(PhoneMessages.`settingsAppearanceFollowSystem`(), style = PhoneFonts.body, color = palette.text)
+                PhoneMark(PhoneMessages.`settingsForkBadge`(), tag = "phone-theme-follow-fork")
+            }
             Text("${PhoneMessages.`settingsAppearanceFollowDescription`()} $now", style = PhoneFonts.callout, color = palette.secondary)
         }
         Switch(
