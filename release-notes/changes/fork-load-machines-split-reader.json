@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "fork-load-machines-split-reader",
+      "reason": "The unit test selector now counts the test of a heavy run's measured simulators among the tests an edit to the run claims selects, so the repeat check reaches its rounds again. No app behavior changes."
+    }
+  ]
+}
