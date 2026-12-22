@@ -103,6 +103,25 @@ describe("the list's filter", () => {
     expect(state().listShow).toBe("both");
     expect(stackIds()).toEqual(["share-access", "deploy-guide", "login-alert"]);
   });
+
+  // The approved plan's part show-all: Show all opens the list "with nothing
+  // put aside", so the window's filter goes back to Both with it.
+  it("goes back to Both when Show every card runs", () => {
+    state().applyCards(home);
+    state().setListShow("notes");
+    expect(stackIds()).toEqual(["deploy-guide", "login-alert"]);
+    state().showEveryCard();
+    expect(state().listShow).toBe("both");
+    expect(state().heldBackCardIds).toEqual([]);
+    expect(stackIds()).toEqual([
+      "share-access",
+      "move-mail",
+      "sign-build",
+      "reconnect",
+      "deploy-guide",
+      "login-alert",
+    ]);
+  });
 });
 
 describe("the list's order", () => {

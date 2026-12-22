@@ -1210,6 +1210,7 @@ export function stackSlice(set: ShellSet, get: ShellGet): StackSlice {
       const s = get();
       if (s.view !== "home") s.setView("home");
       get().setCardView("list");
+      if (get().listShow !== "both") get().setListShow("both");
       if (changesOff(s.thisMac)) return;
       bringBack(set, get, cardsPutAside(s, { everyProject: true }));
     },
