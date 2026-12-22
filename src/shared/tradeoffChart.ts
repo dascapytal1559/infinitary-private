@@ -52,9 +52,10 @@ export type TradeoffRow = {
    */
   multiple: boolean;
   /**
-   * Where the option's own label and control stand, and the label's words as
-   * the author wrote them: the chart shows each option once, in those words,
-   * and the label leaves view while its control stays the keyboard's way in.
+   * Where the option's own label and control stand, the label's words as
+   * the author wrote them, and where in them its title ends: the chart shows
+   * each option once, in those words, and the label leaves view while its
+   * control stays the keyboard's way in.
    */
   placed?: { label: number; control: number; words: string; titleEnd: number };
 };
@@ -382,10 +383,10 @@ function pickAttributes(row: TradeoffRow): string {
 }
 
 /**
- * A mark's ring and words. A mark tagged As built, Recommended or Default
- * carries an empty span at its title's end whose ::before and ::after the
- * frame stylesheet draws as those pills, so they follow the title's words
- * and stand above any description, as on the option's own row.
+ * A mark tagged As built, Recommended or Default carries an empty span at its
+ * title's end whose ::before and ::after the frame stylesheet draws as those
+ * pills, so they follow the title's words and stand above any description,
+ * as on the option's own row.
  */
 function optionWords(row: TradeoffRow, own: boolean): string {
   const placed = own ? row.placed : undefined;
