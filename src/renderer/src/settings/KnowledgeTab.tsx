@@ -22,7 +22,6 @@ import {
   knowledgeAsk,
   type Place,
   type Selection,
-  selectionItem,
   startOf,
   type Tab,
 } from "../../../panels/knowledge/place";

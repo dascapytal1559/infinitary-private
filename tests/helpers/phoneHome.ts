@@ -3056,10 +3056,9 @@ export async function startPhoneHome(
           };
           break;
         case "POST talk-sent":
-          result = await talk.sent();
-          break;
         case "POST talk-ask":
-          result = await talk.ask(await controlBody(request));
+          result =
+            command === "talk-ask" ? await talk.ask(await controlBody(request)) : await talk.sent();
           break;
         case "POST talk-started":
           await until(() =>
