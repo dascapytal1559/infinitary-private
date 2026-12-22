@@ -21,10 +21,10 @@ import { pressKey, pressWindowKey, runFromSearch } from "./windowKeys";
  * Data: two projects, a decision and a note put aside on a task in each,
  * a first mate note put aside about no task, and one decision left out,
  * with the window focused on one project. Signal: every card's saved
- * put-aside state, the list view on the stage, and the row minus putting a
- * card aside again afterwards; the same move from command search (Show
- * every card). Hidden Electron with the mock provider; no sign-in or real
- * data. Pictures of the panel and the list when SHOW_ALL_EVIDENCE names a
+ * put-aside state and the saved card view staying Stack (INF-589 row 3: Show
+ * all no longer opens or saves the List view); the same move from command
+ * search (Show every card). Hidden Electron with the mock provider; no sign-in or real
+ * data. Pictures of the panel when SHOW_ALL_EVIDENCE names a
  * folder.
  */
 
@@ -139,12 +139,12 @@ function putAside(page: Page): Promise<Record<string, boolean>> {
 const everyCard = (aside: boolean) => Object.fromEntries(CARDS.map((card) => [card.id, aside]));
 const asSeeded = Object.fromEntries(CARDS.map((card) => [card.id, card.aside]));
 const list = (page: Page) => page.locator("[data-card-list-resting]");
-const listRows = (page: Page) => list(page).getByRole("option");
+const litView = (page: Page) => page.locator("[data-card-view-switch] [data-lit]");
 const showAll = (page: Page) => nowFrame(page).locator("[data-now-show-all]");
 const pill = (page: Page) => page.locator("[data-project-focus-pill]");
 const option = (page: Page, key: string) => page.locator(`[data-project-focus-option="${key}"]`);
 
-test("Show all on Waiting on you brings back every card put aside, in every project, in the list", async () => {
+test("Show all on Waiting on you brings back every card put aside, in every project, and keeps the card view", async () => {
   test.setTimeout(180_000);
   const userDataDir = scratchDir("infinitary-show-all-");
   seed(userDataDir);
@@ -170,34 +170,18 @@ test("Show all on Waiting on you brings back every card put aside, in every proj
       }
     });
 
-    await test.step("Enter on Show all brings back every card, the other project's too, and opens the list", async () => {
+    await test.step("Enter on Show all brings back every card, the other project's too, and keeps the Stack view", async () => {
       await expect(showAll(page)).toHaveAccessibleName("Show all");
       await pressKey(showAll(page), "Enter");
       await expect.poll(() => putAside(page)).toEqual(everyCard(false));
-      await expect(list(page)).toBeVisible();
-      await expect(list(page).locator("[data-card-list-aside]")).toHaveCount(0);
-      // The focus still holds the other project's decision back in this window.
-      await expect(listRows(page)).toHaveCount(CARDS.length - 1);
-      await expect(listRows(page).filter({ hasText: "Merge the new pricing page?" })).toHaveCount(
-        0,
-      );
-      if (evidence) await regionShot(list(page), join(evidence, "list-after.png"));
-    });
-
-    await test.step("a row's minus still puts its card aside afterwards", async () => {
-      const row = listRows(page).filter({ hasText: "Choose the launch window" });
-      await row.hover();
-      await expect(row.locator("[data-list-row-quick]")).toHaveCSS("opacity", "1");
-      await row.locator("[data-list-put-aside]").click();
-      await expect
-        .poll(() => putAside(page))
-        .toEqual({ ...everyCard(false), "card-inf-choice": true });
+      await expect(litView(page)).toHaveAttribute("data-card-view", "stack");
+      await expect(list(page)).toHaveCount(0);
     });
 
     await test.step("Show every card in command search makes the same move", async () => {
       await runFromSearch(app, page, "cards.show-all");
       await expect.poll(() => putAside(page)).toEqual(everyCard(false));
-      await expect(list(page)).toBeVisible();
+      await expect(litView(page)).toHaveAttribute("data-card-view", "stack");
     });
   } finally {
     await close();

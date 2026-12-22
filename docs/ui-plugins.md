@@ -332,7 +332,7 @@ The task key also stays on hover, search, and the row locator; project chips kee
 **A row's gestures are pointing.**
 The panel points with the calls every panel that reads the board gets ("Pointing and the view" below), which the host checks like any input from across the frame boundary.
 A click on a row is `point.openTask`: put-aside cards return first, then the waiting decision, deferred required action or newest showable card comes forward; only with none does the task's record open.
-Show all, at the end of Waiting on you's heading and its own Tab stop, is `point.showAllCards`: every card put aside comes back, in every project, and the card list opens.
+Show all, at the end of Waiting on you's heading and its own Tab stop, is `point.showAllCards`: every card put aside comes back, in every project, and the card view stays as set.
 Resting on a row is `point.peekTask` with the row's box in the panel's page, or `null`; the host adds the frame's rect and opens the crew summary beside that row (FI3-565 piece 3, `docs/crew-orbits.md` "From a Tasks row").
 A panel that reads `feed.recent` may also send `point.peekLine` with the line exactly as read and its box, or `null` to let go.
 The host checks the line against the feed it presented, the app's own or a panel's with its accounts named, and opens its full recorded words and time in the same window-wide summary layer, with the task title and project when known.
@@ -626,7 +626,7 @@ A panel that reads `tasks.board` gets `PanelProps.point` (`src/renderer/src/plug
   On the phone both `draft` and `openSettings` work the same way from the captain's own tap, over the phone's own message box and Settings (`docs/ios.md`, "Panels").
 - `focusProject(projectId)` focuses the window on a project the board lists, or on every project with null: the same focus as the top bar's project pill, saved with this computer's layout (`docs/project-focus.md`).
   It counts only from the captain's own click or key; the Tasks panel's and the board's project chips use it.
-- `showAllCards()` brings back every card put aside, in every project whatever the window's project focus, and opens the card list, as the window command Show every card does (`showEveryCard`, `src/renderer/src/app/stackActions.ts`).
+- `showAllCards()` brings back every card put aside, in every project whatever the window's project focus, leaving the saved Stack or List choice as it is, as the window command Show every card does (`showEveryCard`, `src/renderer/src/app/stackActions.ts`).
   It acts once: putting cards aside works as before afterwards.
   It counts only from the captain's own click or key; the Tasks panel's Show all, at the end of Waiting on you's heading, uses it.
   The phone has no card list, so there it answers false.

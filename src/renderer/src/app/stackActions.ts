@@ -290,13 +290,15 @@ export type StackSlice = {
    * hides - in one move. Cards the project focus holds back stay as they are.
    */
   putEveryCardAside: () => void;
-  /** Brings back every card put aside that the project focus lets through (INF-4002). */
-  bringBackEveryCard: () => void;
+  /**
+   * Brings back every card put aside that the project focus lets through
+   * (INF-4002); with `everyProject`, the focus holds none back.
+   */
+  bringBackEveryCard: (options?: { everyProject?: boolean }) => void;
   /**
    * Show all on the Tasks panel's Waiting on you heading, and Show every card:
-   * brings back every card put aside in every project, the project focus
-   * notwithstanding, and opens the list. Once, so putting cards aside works
-   * as before afterwards.
+   * the window goes home and the one bring-back runs for every project, the
+   * project focus notwithstanding. The saved Stack or List choice stays.
    */
   showEveryCard: () => void;
   /** The pager's arrows, going round past either end (INF-4541). */
@@ -1056,17 +1058,15 @@ export function stackSlice(set: ShellSet, get: ShellGet): StackSlice {
         return readCardsAgain(get).catch(() => {});
       });
     },
-    bringBackEveryCard: () => {
+    bringBackEveryCard: ({ everyProject = false } = {}) => {
       const s = get();
       if (changesOff(s.thisMac)) return;
-      bringBack(set, get, cardsPutAside(s));
+      bringBack(set, get, cardsPutAside(s, { everyProject }));
     },
     showEveryCard: () => {
       const s = get();
       if (s.view !== "home") s.setView("home");
-      get().setCardView("list");
-      if (changesOff(s.thisMac)) return;
-      bringBack(set, get, cardsPutAside(s, { everyProject: true }));
+      get().bringBackEveryCard({ everyProject: true });
     },
     prevCard: () => set((s) => pageTo(s, -1)),
     nextCard: () => set((s) => pageTo(s, 1)),

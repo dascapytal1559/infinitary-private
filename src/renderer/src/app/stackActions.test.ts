@@ -1140,6 +1140,33 @@ describe("put every card aside or bring them back (INF-4002)", () => {
     await vi.waitFor(() => expect(stackIds()).toEqual(["first", "second"]));
     await vi.waitFor(() => expect(state().listOpen).toBe(false));
   });
+
+  // INF-589 row 3, Kun's change: Show all is the one bring-back reached for every project,
+  // and it leaves the saved Stack or List choice as the person set it.
+  it("Show every card brings back every project's cards and keeps the saved card view", () => {
+    focus.on = "repo-inf";
+    const inf = ready("inf", { taskId: "inf-1", minimized: true });
+    const web = ready("web", { taskId: "web-1", minimized: true });
+    const owned: Card[] = [inf, web];
+    const minimize = vi.fn(async () => ({ ok: true as const }));
+    vi.stubGlobal("window", {
+      infinitary: { cards: { minimize, list: async () => owned } },
+    });
+    useShellStore.setState({ cardView: "stack", listOpen: false });
+    state().applyCards(owned);
+    state().applyHold();
+
+    state().bringBackEveryCard();
+    expect(minimize.mock.calls).toEqual([["inf", false]]);
+
+    minimize.mockClear();
+    state().showEveryCard();
+    expect(minimize.mock.calls).toEqual([
+      ["inf", false],
+      ["web", false],
+    ]);
+    expect(state().cardView).toBe("stack");
+  });
 });
 
 describe("task records on the card stack", () => {
