@@ -424,9 +424,6 @@ extension PhoneJourney {
         let draft = "About “Jellyfin”: "
         XCTAssertEqual(waitForPhonePredicate(NSPredicate(format: "value == %@", draft), object: box, timeout: 10), .completed,
                        "\(String(describing: box.value))")
-        // INF-485's approved plan, part 2: the message names the program it is over.
-        XCTAssertTrue(app.staticTexts["on-screen"].waitForPresence(timeout: 10), app.debugDescription)
-        XCTAssertEqual(app.staticTexts["on-screen"].label, "On screen: Programs · Jellyfin")
         focusForPhoneTyping(box, in: app)
         box.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: draft.count))
         try await dismissKeyboardForProbe()

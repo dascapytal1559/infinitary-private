@@ -1535,8 +1535,6 @@
 "composerHintFeedback" = "%1$@: рассказать создателю Infinitary о проблеме или идее";
 "composerHintReplaces" = "заменяет ·";
 "composerHintSendsAsNew" = "отправляет как новое";
-"composerOnScreen" = "На экране: %1$@";
-"composerOnScreenItem" = "На экране: %1$@ · %2$@";
 "composerPictureOpen" = "Открыть %1$@";
 "composerPicturePeekHint" = "Клик или Enter — открыть";
 "composerPictureTooBig" = "Это изображение слишком большое, поэтому оно не добавлено. Каждое изображение может занимать до %1$@ МБ.";

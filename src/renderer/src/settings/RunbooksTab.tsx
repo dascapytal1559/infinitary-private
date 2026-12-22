@@ -29,7 +29,6 @@ import {
 import { ProjectRunbookLines, ProjectRunbookSwitch } from "./ProjectRunbookRows";
 import { PolicyLockedLine, PolicySourcesLine, useManagedPolicy } from "./policyLock";
 import { RunbookFiles } from "./RunbookFiles";
-import { useReportOpenItem } from "./reportOnScreen";
 import { ROW_GAP, SettingError } from "./settingRows";
 import { useSettingSave } from "./useSettingSave";
 
@@ -63,11 +62,6 @@ export function RunbooksTab() {
 
   const books = saved.value ?? [];
   const book = books.find((one) => one.id === open);
-  useReportOpenItem(
-    "runbooks",
-    // An unreadable folder's id is its path, which no message names.
-    book && !book.error ? { id: book.id, title: runbookName(book) } : null,
-  );
 
   const viewFolder = async (id?: string) => {
     if (remote) {

@@ -1352,7 +1352,6 @@ Features, marked Fork, is the fork's own page: the features of `FORK.md` that th
 The phone asks `inf:fork:features`, which a paired view may ask, and `featuresPage` and `featurePage` (`phonePages.ts`) word the list and each feature's page from the answer; `src/shared/forkFeatures.ts` owns the grouping and the order for both screens.
 The list is Find, then each area in the answered order under its count, one line per feature with a star at its end once starred; the features upstream has since built its own way come last, greyed.
 A feature's page shows its area, what it does, and why the fork has it, or for a superseded one how upstream built it, with Ask about this and its star, faint until a tap, Return or Space fills it in the accent color.
-A message sent from the page names the feature by its row id (`docs/composer.md`, "What is on screen"); a computer whose build sends no ids opens the page by the feature's name and names no feature.
 The names, words and area names are the table's own English in every language.
 Stars are the device's own, saved in the app's defaults by feature name and never sent, as each computer keeps its own (`PhoneForkStars`).
 A computer that refuses the read leaves the row off the list, and out of reach the page keeps its last reading.

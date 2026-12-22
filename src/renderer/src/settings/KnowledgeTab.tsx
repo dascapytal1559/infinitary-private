@@ -32,7 +32,6 @@ import {
   directionTitle,
   EVERYWHERE,
 } from "../../../panels/knowledge/words";
-import type { OpenItem } from "../app/onScreen";
 import { useShellStore } from "../app/store";
 import { Button, focusWithRing, usePanelTaskKeys } from "../design";
 import { panelPoint } from "../plugins/panelPoint";
@@ -43,7 +42,6 @@ import { knowledgeReads, useAllDirections, useKnowledgeRead } from "./knowledgeR
 import { conceptEntry, findingEntry, ruleEntry, ruleGroups } from "./knowledgeRows";
 import { type ListGroup, type ListOverview, ListPage } from "./ListPage";
 import { useListWidth } from "./listWidth";
-import { useReportOpenItem } from "./reportOnScreen";
 import "../../../panels/knowledge/browser.css";
 import "./knowledgePage.css";
 
@@ -609,26 +607,6 @@ export function KnowledgeTab() {
                     </div>
                   ) : null,
               };
-
-  // -- what the message box sends ---------------------------------------------------
-  const onScreen = ((): OpenItem | null => {
-    if (editing)
-      return editing.mode === "new"
-        ? null
-        : { id: `d:${editing.note.id}`, title: directionTitle(editing.note) };
-    if (!detail) return { id: `tab:${tab}`, title: VIEW_WORDS[tab]() };
-    const id = selectionItem(selection);
-    const title =
-      selection.kind === "direction"
-        ? directionRead?.state === "ready"
-          ? directionTitle(directionRead.direction)
-          : null
-        : entryRead?.state === "ready"
-          ? entryRead.entry.title
-          : null;
-    return id === null || title === null ? null : { id, title };
-  })();
-  useReportOpenItem("knowledge", onScreen);
 
   return (
     <ListPage

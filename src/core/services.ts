@@ -1286,7 +1286,6 @@ export async function createServices(
     repos,
   });
   const tagging = startTaskTagger({ ...decisionUses, broadcastEvent });
-  const programs = programsListAt();
   // The first mate's allowance line names every computer's accounts; the port is built after it.
   const firstmate = startHomeFirstmate({
     step,
@@ -1329,7 +1328,6 @@ export async function createServices(
     knowledge,
     scheduler,
     keptJobs: placed.keptJobs,
-    programs,
     selfSourceDir,
     source,
     sourceLocation,
@@ -1744,7 +1742,7 @@ export async function createServices(
     computerDirections,
     placed,
     keptRunning,
-    programs,
+    programs: programsListAt(),
     leftovers: leftoverPrograms,
     deviceSignIns,
     webSearchKeys,

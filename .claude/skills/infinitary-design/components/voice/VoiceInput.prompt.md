@@ -31,7 +31,7 @@ The radius stays `--prompt-radius` at every height: a pill at one line, a rounde
 The shell stays clear at every height - its hairline alone, never acrylic, never blur.
 In the card overlay (`docs/card-overlay.md`) the same input hangs 12px under the pager, typed only, no wider than the card or 560px, on the overlay's pill surface (`--bg-1`, `--line-1`, `--shadow-2`) so it reads over any scene; the newest round above it stands on the same surface at `--radius-m`.
 
-Rows, top to bottom: the chip row (only when something is attached, or the on-screen label shows), the text, and the foot row (only when the draft is multi-line - it holds a line break, wraps, or carries a chip - or while recording).
+Rows, top to bottom: the chip row (only when something is attached), the text, and the foot row (only when the draft is multi-line - it holds a line break, wraps, or carries a chip - or while recording).
 The foot row carries the key hint on the left (`--text-sm`, `--fg-3`, keys as `KeyCap` at the kbd style (`--text-sm`): "⏎ send · ⇧⏎ new line"; inside an open code block "in a code block ⏎ adds a line · ⌘⏎ sends"), then the count, then the send control on the right.
 The text keeps the send control's column clear at every height, so no line re-wraps when the control moves down to the foot row.
 
@@ -99,8 +99,6 @@ Tab is never captured.
 There is no setting for the Enter key.
 
 Chips live in the chip row inside the shell, never above it.
-The on-screen label comes first in the row while Settings is in front and there is a message for it to go with: one line at `--text-xs` in `--fg-2`, "On screen: Knowledge · Measure before adding a limit", and a 24px Remove from message.
-It ends in an ellipsis rather than wrapping, at the row's width alone and at half of it beside other chips; it brings no foot row and is nothing to send by itself.
 Every paste over 20 lines or 2,000 characters becomes a file chip: mono thumbnail, first non-blank line, “file · N lines · N KB”, and Remove (“Remove file, N lines”).
 The chip's icon and words are one button named "Open" and the paste's first line, or a text file's name: a press, Enter or Space opens the whole text read-only over the window ([PictureViewer](../cards/PictureViewer.prompt.md), "Text not sent yet"), with Remove from message in its header; Esc returns the focus to the button.
 The focus ring goes around the button, inside the chip, with `--space-1` between the words and the ring.

@@ -40,7 +40,6 @@ import {
   Mark,
   useOpenEntry,
 } from "./ListPage";
-import { useReportOpenItem } from "./reportOnScreen";
 import { SettingError } from "./settingRows";
 
 /** The parts of a saved automation's page past its header, one at a time. */
@@ -128,10 +127,6 @@ export function AutomationTab() {
   const job = open?.startsWith(KEPT_ITEM_PREFIX)
     ? kept.jobs?.find((one) => `${KEPT_ITEM_PREFIX}${one.id}` === open)
     : undefined;
-  useReportOpenItem(
-    "automation",
-    current ? { id: current.id, title: automationRuleTitle(current) } : null,
-  );
 
   // A rule lands in its Setup, a kept job on its Check, once the list read holds it.
   useEffect(() => {

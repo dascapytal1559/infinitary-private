@@ -1535,8 +1535,6 @@
 "composerHintFeedback" = "%1$@: báo cho người tạo Infinitary về một vấn đề hoặc ý tưởng";
 "composerHintReplaces" = "thay thế ·";
 "composerHintSendsAsNew" = "gửi như tin mới";
-"composerOnScreen" = "Trên màn hình: %1$@";
-"composerOnScreenItem" = "Trên màn hình: %1$@ · %2$@";
 "composerPictureOpen" = "Mở %1$@";
 "composerPicturePeekHint" = "Nhấp hoặc nhấn Enter để mở";
 "composerPictureTooBig" = "Ảnh đó quá lớn nên chưa được thêm. Mỗi ảnh tối đa %1$@ MB.";

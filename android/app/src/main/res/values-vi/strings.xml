@@ -1766,8 +1766,6 @@
     <plurals name="composerLines">
         <item quantity="other">%1$s dòng</item>
     </plurals>
-    <string name="composerOnScreen">Trên màn hình: %1$s</string>
-    <string name="composerOnScreenItem">Trên màn hình: %1$s · %2$s</string>
     <string name="composerPictureOpen">Mở %1$s</string>
     <string name="composerPicturePeekHint">Nhấp hoặc nhấn Enter để mở</string>
     <string name="composerPictureTooBig">Ảnh đó quá lớn nên chưa được thêm. Mỗi ảnh tối đa %1$s MB.</string>

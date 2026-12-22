@@ -513,8 +513,6 @@ The page takes back the screen's padding and what a wide window leaves beside th
 - **The open entry.**
   `useOpenEntry` keeps the entry each page was left on while the app runs, in the module's own memory, and takes the item a card, a panel or the first mate opened Settings at.
   An id that names no entry draws the overview, as before the page's first read.
-- **What the message box sends.**
-  A page reports its open entry (`useReportOpenItem`), and an overview the page alone (`docs/composer.md`, "What is on screen").
 - **Row lines.**
   `fittingWords.ts` measures a second line's wordings against the row's own room and draws the longest that fits, again when the width or a font changes.
 - **Waiting.**

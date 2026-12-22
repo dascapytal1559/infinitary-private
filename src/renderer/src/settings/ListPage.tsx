@@ -14,7 +14,6 @@ import {
   useState,
 } from "react";
 import { mainMessageRefusal } from "../app/composer";
-import type { SectionWithItems } from "../app/onScreen";
 import { useShellStore } from "../app/store";
 import { Button, IconButton, Input } from "../design";
 import { useOverflowTitle } from "../design/core/overflowTitle";
@@ -79,7 +78,7 @@ const left = new Map<string, string>();
  * panel or the first mate opened Settings at.
  */
 export function useOpenEntry(
-  section: SectionWithItems,
+  section: string,
 ): [open: string | null, setOpen: (id: string | null) => void] {
   const [open, show] = useState<string | null>(() => left.get(section) ?? null);
   const setOpen = useCallback(

@@ -1918,8 +1918,6 @@
         <item quantity="many">%1$s lignes</item>
         <item quantity="other">%1$s lignes</item>
     </plurals>
-    <string name="composerOnScreen">À l’écran : %1$s</string>
-    <string name="composerOnScreenItem">À l’écran : %1$s · %2$s</string>
     <string name="composerPictureOpen">Ouvrir %1$s</string>
     <string name="composerPicturePeekHint">Cliquez ou appuyez sur Entrée pour ouvrir</string>
     <string name="composerPictureTooBig">Cette image est trop volumineuse, elle n’a donc pas été ajoutée. Chaque image peut faire jusqu’à %1$s Mo.</string>

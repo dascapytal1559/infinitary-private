@@ -9,7 +9,6 @@ import { useEffect, useState } from "react";
 import { useShellStore } from "../app/store";
 import { IconButton, StarGlyph } from "../design";
 import { AskAboutThis, EntryHead, type ListEntry, ListPage, useOpenEntry } from "./ListPage";
-import { useReportOpenItem } from "./reportOnScreen";
 import { SettingError } from "./settingRows";
 
 // FORK.md is written in English whatever language the window speaks.
@@ -41,7 +40,6 @@ export function ForkTab() {
   }, []);
 
   const open = features.find((feature) => feature.id === openId);
-  useReportOpenItem("fork", open ? { id: open.id, title: open.name } : null);
 
   const entryOf = (feature: ForkFeature): ListEntry => {
     const star = starred.includes(feature.name);

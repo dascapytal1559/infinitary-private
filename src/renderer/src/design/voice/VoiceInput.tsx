@@ -238,12 +238,6 @@ export type VoiceInputProps = {
    * names Enter and Esc.
    */
   replacing?: boolean;
-  /**
-   * What is on screen that the message will name (docs/composer.md, "What is
-   * on screen"): a label among the chips once there is a message for it to go
-   * with. It adds nothing to send, and an empty box never shows it.
-   */
-  onScreen?: { words: string; onRemove: () => void } | null;
   /** Dropping and choosing files (`docs/composer.md`, "Files"); absent, the input takes none. */
   files?: FileIntake;
   /**
@@ -414,51 +408,6 @@ function FileChip({
         <div style={CHIP_FACE}>{face}</div>
       )}
       <IconButton label={removeLabel} disabled={removeOff} onClick={onRemove}>
-        {VIco.x}
-      </IconButton>
-    </div>
-  );
-}
-
-/** One line, so a long title ends in an ellipsis rather than growing the box again. */
-function OnScreenChip({
-  id,
-  words,
-  beside,
-  onRemove,
-}: {
-  id: string;
-  words: string;
-  /** Other chips share the row, and stay in sight. */
-  beside: boolean;
-  onRemove: () => void;
-}) {
-  return (
-    <div
-      data-voice-input-on-screen=""
-      style={{
-        ...chipStyle,
-        boxSizing: "border-box",
-        // Clear of the shell's corner, where the replacing line starts too.
-        marginInlineStart: FIELD_PAD,
-        maxWidth: beside ? "50%" : `calc(100% - ${2 * FIELD_PAD}px)`,
-      }}
-    >
-      <span
-        id={id}
-        title={words}
-        style={{
-          minWidth: 0,
-          paddingInlineStart: "var(--space-1)",
-          overflow: "hidden",
-          textOverflow: "ellipsis",
-          whiteSpace: "nowrap",
-          color: "var(--fg-2)",
-        }}
-      >
-        {words}
-      </span>
-      <IconButton label={m.uiPictureViewerRemove()} size={24} onClick={onRemove}>
         {VIco.x}
       </IconButton>
     </div>
@@ -651,7 +600,6 @@ export function VoiceInput({
   onRecall,
   onScrollCard,
   replacing = false,
-  onScreen,
   files,
   call,
 }: VoiceInputProps) {
@@ -663,7 +611,6 @@ export function VoiceInput({
   const inputId = useId();
   const hintId = useId();
   const markId = useId();
-  const onScreenId = useId();
   // An empty field's placeholder already says how to start writing, so the
   // mark covers only a draft to come back to.
   const showMark = typingMark !== undefined && text !== "" && !disabled && !recording && !focus;
@@ -680,7 +627,6 @@ export function VoiceInput({
   const over = limitBand(length, CONVERSE_TEXT_MAX_CHARS) === "over";
   const hasChips =
     attachments.length > 0 || pastes.length > 0 || attachedFiles.length > 0 || preparing;
-  const named = !disabled && (length > 0 || hasChips || recording) ? onScreen : null;
   const drop = useFileDrop(files);
   const multiLine = text.includes("\n") || wrapped || hasChips;
   // A slash command being typed shows the foot row, whose hint names it.
@@ -788,7 +734,7 @@ export function VoiceInput({
           {m.composerReplacesLast()}
         </div>
       )}
-      {(hasChips || named) && (
+      {hasChips && (
         <div
           data-voice-input-chips=""
           style={{
@@ -798,17 +744,6 @@ export function VoiceInput({
             overflowX: "auto",
           }}
         >
-          {named && (
-            <OnScreenChip
-              id={onScreenId}
-              words={named.words}
-              beside={hasChips}
-              onRemove={() => {
-                named.onRemove();
-                fieldRef.current?.focus();
-              }}
-            />
-          )}
           <WaitingPictures
             images={attachments}
             marker="data-voice-input-attachment"
@@ -856,9 +791,8 @@ export function VoiceInput({
           name="task-prompt"
           aria-label={m.uiVoiceTaskPrompt()}
           aria-describedby={
-            [named && onScreenId, foot && !recording && hintId, showMark && markId]
-              .filter(Boolean)
-              .join(" ") || undefined
+            [foot && !recording && hintId, showMark && markId].filter(Boolean).join(" ") ||
+            undefined
           }
           messageField="main-message"
           disabled={disabled}
