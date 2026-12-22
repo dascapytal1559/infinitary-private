@@ -29,17 +29,8 @@ export const ringTurn = {
     turned * FIRST_ORBIT_DEG_PER_SEC * (1 + GROWING_RING.innerFasterShare) * DEG,
 } as const;
 
-/** The most seats one page holds, whatever the room. */
-export const SEATS_PER_PAGE = 16;
-/** A page goes past eight seats only while the scene keeps at least this share of its size. */
-export const CROWDED_PAGE = {
-  past: 8,
-  /**
-   * Names keep their size while the scene shrinks, and much below this the
-   * names of a project's own crew cover each other.
-   */
-  minFit: 0.5,
-} as const;
+/** The most seats one page holds: upstream's five other computers a page (`COMPUTERS_PER_PAGE` less the first mate), whatever the room. */
+export const SEATS_PER_PAGE = 5;
 
 /** Between two crews in an organization's ring, and between the widest and the icon's seat in its middle, scene px. */
 const ORGANIZATION_GAP_PX = 26;
@@ -197,30 +188,10 @@ export function onSeating(
   return { x: x * across, y: y * down, near };
 }
 
-/**
- * The units of each page, in order. A page takes as many as fit its rules:
- * up to eight while the scene keeps `minFit` of its size, below which a seat
- * would leave the window, and up to sixteen while it keeps
- * `CROWDED_PAGE.minFit`. Before the stage has measured its room, only the
- * count bounds a page.
- */
-export function seatPages(units: readonly SeatUnit[], room: SeatRoom): SeatUnit[][] {
-  const take = (from: number, pager: number): SeatUnit[] => {
-    for (let n = Math.min(SEATS_PER_PAGE, units.length - from); n > 1; n--) {
-      const page = units.slice(from, from + n);
-      const floor = n > CROWDED_PAGE.past ? CROWDED_PAGE.minFit : room.layout.minFit;
-      if (seatUnits(page, room, pager).fit >= floor) return page;
-    }
-    return units.slice(from, from + 1);
-  };
-  const whole = take(0, 0);
-  if (whole.length === units.length) return [whole];
-  // The page controls take room of their own once there is a second page.
+/** The units of each page, in order, `SEATS_PER_PAGE` to a page. */
+export function seatPages(units: readonly SeatUnit[]): SeatUnit[][] {
   const pages: SeatUnit[][] = [];
-  for (let from = 0; from < units.length; ) {
-    const page = take(from, room.layout.pagerPx);
-    pages.push(page);
-    from += page.length;
-  }
+  for (let from = 0; from < units.length; from += SEATS_PER_PAGE)
+    pages.push(units.slice(from, from + SEATS_PER_PAGE));
   return pages;
 }

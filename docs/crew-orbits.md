@@ -226,7 +226,7 @@ A project group whose last crewmate is leaving stays on the stage until its fall
 With one group of the person's own, or No grouping, and nothing away, everyone sits on the first mate's ring and the stage is the single-computer one.
 Until the board names any project, as before the first board or with an older home, By project stays grouped by computer.
 By project, while a crewmate's summary is open, the light falls on its computer's crew across every group (the captain's answer: "Its computer's crew, across every group"; `restedLight` with the stage's `computerOf`), in place of its project's.
-`crewGroups.test.ts` holds the rule and the stage: one project across two computers in one group, twelve groups on one page and a second page only in a window too small for them, a seat for an organization, an away computer's frozen group, a starting crewmate seated in its project's group from its start's change, a crewmate whose project is not named yet and its late placement, one the board stops naming as it closes in a project group or on the first mate's ring, a stage of one group, a program drawn once, a leaving group's fall home, switching off, the rest light, No grouping's single unnamed ring beside an away computer's group, and a seeded check of No grouping's rule over generated rosters on the real stage, a project joining or leaving that moves only its own wing's stack or takes the next page, and paging away and back, which finds every group in its seat.
+`crewGroups.test.ts` holds the rule and the stage: one project across two computers in one group, twelve groups paged five at a time in any window, a seat for an organization, an away computer's frozen group, a starting crewmate seated in its project's group from its start's change, a crewmate whose project is not named yet and its late placement, one the board stops naming as it closes in a project group or on the first mate's ring, a stage of one group, a program drawn once, a leaving group's fall home, switching off, the rest light, No grouping's single unnamed ring beside an away computer's group, and a seeded check of No grouping's rule over generated rosters on the real stage, a project joining or leaving that moves only its own wing's stack or takes the next page, and paging away and back, which finds every group in its seat.
 
 ## Project seats
 
@@ -248,19 +248,14 @@ Grouped by computer, the stage keeps its two wings of at most five other compute
 - **Near and far.**
   A group on the ring's far side draws its crew smaller and fainter by the amounts the first crew orbit uses, and nearer groups draw over farther ones.
   Suns, group marks and names keep their size and their light at every depth.
-- **One page while it stays readable.**
-  The scene shrinks to hold every group on one page before it takes a second (the captain's ask on INF-387: "instead of this needing two pages, I wonder if we can just scale things down and fit more objects on the screen").
-  Its fit counts the whole ring, so it never zooms while a group glides round it to a new seat.
-  A page holds up to eight seats down to the scene's smallest size (`CLUSTER_LAYOUT.minFit`), and up to 16 (`SEATS_PER_PAGE`) while the scene keeps half its full size (`CROWDED_PAGE`).
-  Names, suns and press targets keep their screen size while the orbits and shapes shrink, so below half size the names of a project's own crew would cover each other.
-  A sun stands over the names its crew carry across it, so its key or icon always reads.
-  Twelve projects with the crew of a busy home share one page in a window of 1200 by 800 and larger.
+- **Five seats a page.**
+  A page holds five seats (`SEATS_PER_PAGE`), upstream's five other computers, and the scene never shrinks to hold more.
   Next projects then Previous projects bring every group back to its page and its order.
 
 **The line** of the ring round the first mate, of each group's ring and of a program's own is one line (`ringLine.ts`, `ringLight`): short strokes, one screen pixel wide at any scene scale, that brighten evenly from 0.13 at the far end to 0.3 at the near one.
 Their ends are round on the desktop and flat in the iPhone, iPad and Android apps, where round ones overlap into a row of dots.
 
-`projectSeats.test.ts` holds a busy home on one page at three window sizes, every group clear of the others over a whole turn, the stretch into the room, and the second page past 16 seats.
+`projectSeats.test.ts` holds a busy home at three window sizes, every group clear of the others over a whole turn, the stretch into the room, and the second page past five seats.
 `ringLine.test.ts` holds the lines, and `tests/browser/crew-project-rest.test.ts` a rest by the pointer or Tab stopping the rings.
 
 ## Project groups

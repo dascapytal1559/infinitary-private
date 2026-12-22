@@ -39,8 +39,7 @@ describe("the seats of a busy fleet", () => {
     // short window draws it smaller than the still ellipse it replaced.
     [1440, 676, 0.59],
     [1200, 576, 0.5],
-  ])("fit one page of a %i by %i room at %f of their size or more", (width, height, share) => {
-    expect(seatPages(FLEET, roomOf(width, height))).toEqual([FLEET]);
+  ])("fit a %i by %i room at %f of their size or more", (width, height, share) => {
     expect(seat(FLEET, width, height).fit).toBeGreaterThanOrEqual(share);
   });
 
@@ -92,9 +91,11 @@ describe("the seats of a busy fleet", () => {
     },
   );
 
-  it("go to another page past sixteen, however large the room", () => {
-    const many = Array.from({ length: 17 }, (_, i) => ({ id: `p${i}`, radius: radiusOf(1) }));
-    expect(seatPages(many, roomOf(4000, 3000)).map((page) => page.length)).toEqual([16, 1]);
+  // The captain, on INF-589's row 32: "let's just keep it simple and upstream",
+  // whose crew animation shows five other computers a page.
+  it("go to another page past five, however large the room", () => {
+    const many = Array.from({ length: 6 }, (_, i) => ({ id: `p${i}`, radius: radiusOf(1) }));
+    expect(seatPages(many).map((page) => page.length)).toEqual([5, 1]);
   });
 });
 

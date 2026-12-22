@@ -90,14 +90,14 @@ ef8fcc71f0	knowledge-in-settings	feat(settings): add a Knowledge page to Setting
 93509e211a	scratch-center-orbit-on-top	fix(crew): draw center Scratch workers above other projects
 00c1d379f0	scratch-center-orbit-on-top	fix(crew): avoid nullish computerId comparison in hover and sun hit checks
 dc62dbcaf9	knowledge-in-settings	feat(settings): default Knowledge page to resizable 3-9 split
-f755592041	more-projects-on-a-page	feat(crew): show up to eight projects on a page of the crew animation
+f755592041	withdrawn	feat(crew): show up to eight projects on a page of the crew animation
 1fa6233a6b	project-groups-hold-their-wings	fix(crew): keep project groups on their side when a project joins
-e2b1bdef72	more-projects-on-a-page	feat(crew): seat project groups on an ellipse shaped like the crew box
-2865a30dfd	more-projects-on-a-page	docs(crew): describe the ellipse layout and add its release note
-a94ef57fe1	more-projects-on-a-page	fix(crew): satisfy the typechecker on the slot table
-0536e8538c	more-projects-on-a-page	feat(crew): draw the ellipse the project groups sit on and keep each group's slot
-a4f63ae812	more-projects-on-a-page	docs(crew): add the ellipse release note picture
-549ca5e5c3	more-projects-on-a-page	fix(crew): leave room for the page controls under the project ellipse
+e2b1bdef72	withdrawn	feat(crew): seat project groups on an ellipse shaped like the crew box
+2865a30dfd	withdrawn	docs(crew): describe the ellipse layout and add its release note
+a94ef57fe1	withdrawn	fix(crew): satisfy the typechecker on the slot table
+0536e8538c	withdrawn	feat(crew): draw the ellipse the project groups sit on and keep each group's slot
+a4f63ae812	withdrawn	docs(crew): add the ellipse release note picture
+549ca5e5c3	withdrawn	fix(crew): leave room for the page controls under the project ellipse
 459895c956	checks-by-day	chore(release-notes): cover ten fork commits that merged without a note
 1f32f5fdd1	the-forks-own-updater	fix(fork): keep Restart at the kept build when a build of main fails
 779d919f83	held-steps-read-queued	fix(tasks): count a step held by other work as waiting on nobody
@@ -276,7 +276,7 @@ e441522752	programs-in-settings	fix(settings): say which tabs carry the fork's m
 9886edc856	programs-in-settings	test(settings): give the stand-in programs list its own owner
 bc8f4d5843	touch-id-only-on-a-mac-without-a-sensor	fix(secrets): ask Touch ID alone on a Mac without a sensor
 7ad36596e7	touch-id-only-on-a-mac-without-a-sensor	fix(reset): ask Touch ID alone on a Mac without a sensor
-da2c4cba97	organization-groups,more-projects-on-a-page	feat(home): group projects by organization and fit a full ring on one page
+da2c4cba97	organization-groups	feat(home): group projects by organization and fit a full ring on one page
 9688d2540d	organization-groups	chore(phone): regenerate the card hosts with the organization setting
 2a9b6a3c4b	organization-groups	fix(home): keep project keys over the crew names a shrunk ring brings across them
 2e84496a2d	organization-groups	docs(release-notes): add the organization groups picture

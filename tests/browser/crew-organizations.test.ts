@@ -4,10 +4,8 @@ import { fakeBridge } from "./bridge";
 import { seededHome, subscribed } from "./freshHome";
 import { openSize, openWindow } from "./window";
 
-// The captain's asks: "the home animations to group projects by their
-// organization", and "instead of this needing two pages, I wonder if we can
-// just scale things down and fit more objects on the screen"
-// (docs/crew-orbits.md, "Project groups" and "Project seats").
+// The captain's ask: "the home animations to group projects by their
+// organization" (docs/crew-orbits.md, "Project groups").
 
 const sun = (project: string) =>
   document.querySelector<HTMLElement>(`[data-project-sun][aria-label="${project}"]`);
@@ -21,9 +19,9 @@ const middle = (element: Element | null) => {
   return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
 };
 
-test("Twelve projects share one page, and the keyboard on an organization's name lights the three round it", async () => {
+test("Seven projects share one page, and the keyboard on an organization's name lights the three round it", async () => {
   const members = ["billing", "support", "storefront"];
-  const others = Array.from({ length: 9 }, (_, i) => `project-${i + 1}`);
+  const others = Array.from({ length: 4 }, (_, i) => `project-${i + 1}`);
   const home = subscribed(
     await seededHome({
       projects: [
@@ -48,7 +46,7 @@ test("Twelve projects share one page, and the keyboard on an organization's name
   const board = home["inf:tasks:board"];
   if (!board || typeof board === "function") throw new Error("The seeded home read no board");
   bridge.push("inf:tasks", board);
-  await expect.poll(suns).toBe(12);
+  await expect.poll(suns).toBe(7);
   expect(page.getByRole("button", { name: "Next projects" }).query()).toBeNull();
   await expect.poll(names).toEqual(["acme-labs"]);
 

@@ -246,11 +246,10 @@ describe("the stage grouped by project", () => {
     expect(clusterOf(model, "web-away")).toBe("away-mac");
   });
 
-  // The captain's ask: "Instead of this needing two pages, I wonder if we can
-  // just scale things down and fit more objects on the screen." Twelve
-  // projects took two pages. A laptop's window now holds them on one, and a
-  // window too small to draw them readably still pages, losing nobody.
-  it("draws twelve project groups on one page, and pages them only in a window too small for them", () => {
+  // The captain, on INF-589's row 32: "let's just keep it simple and upstream".
+  // Upstream's crew animation shows five other computers a page, so twelve
+  // projects take three pages in any window, losing nobody.
+  it("pages twelve project groups five at a time in any window", () => {
     const names = [
       "website",
       "shop",
@@ -279,15 +278,17 @@ describe("the stage grouped by project", () => {
       const crew = model.update(0, true).crew.map((c) => c.id);
       return { groups: model.clusters().map((c) => c.name), crew };
     };
-    model.setBox(1440, 676);
-    expect(model.pages).toBe(1);
-    expect(onPage(0).groups.slice(1)).toEqual(names);
-
-    model.setBox(640, 400);
-    expect(model.pages).toBe(2);
-    expect(onPage(0).groups.slice(1)).toEqual(names.slice(0, 9));
-    expect(onPage(1).groups.slice(1)).toEqual(names.slice(9));
-    const drawn = new Set([...onPage(0).crew, ...onPage(1).crew]);
+    for (const [width, height] of [
+      [1440, 676],
+      [640, 400],
+    ] as const) {
+      model.setBox(width, height);
+      expect(model.pages).toBe(3);
+      expect(onPage(0).groups.slice(1)).toEqual(names.slice(0, 5));
+      expect(onPage(1).groups.slice(1)).toEqual(names.slice(5, 10));
+      expect(onPage(2).groups.slice(1)).toEqual(names.slice(10));
+    }
+    const drawn = new Set([0, 1, 2].flatMap((page) => onPage(page).crew));
     expect([...drawn].sort()).toEqual(names.map((name) => `${name}-home`).sort());
   });
 
@@ -733,13 +734,13 @@ describe("a project joining the stage grouped by project", () => {
     const stayed = round(model, "website").filter((id) => id !== "docs");
     model.setPage(1);
     settledAt = settle(model, settledAt);
-    expect(groups(model).map(({ id }) => id)).toEqual(["analytics", "calendar", "photos"]);
+    expect(groups(model).map(({ id }) => id)).toEqual(["notes", "mail", "search", "maps", "music"]);
 
     model.leave("docs-1", "home", settledAt);
     settledAt = settle(model, settledAt);
     model.setPage(0);
     settledAt = settle(model, settledAt);
-    expect(round(model, "website")).toEqual([...stayed, "analytics"]);
+    expect(round(model, "website")).toEqual([...stayed, "notes"]);
   });
 
   // The captain's order for the ring: a slow travel that never jumps. A glide

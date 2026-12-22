@@ -550,7 +550,7 @@ export class ComputerOrbits extends CrewOrbit {
     if (this.pagesOf.key === key) return this.pagesOf.pages;
     const units = this.units(peers, crewed);
     const members = new Map(units.map((unit) => [unit.id, unit.members.map((peer) => peer.id)]));
-    const pages = seatPages(units, this.seatRoom(this.homeEdge(crewed))).map((page) =>
+    const pages = seatPages(units).map((page) =>
       page.flatMap((unit) => members.get(unit.id) ?? []),
     );
     this.pagesOf = { key, pages: pages.length > 0 ? pages : [[]] };

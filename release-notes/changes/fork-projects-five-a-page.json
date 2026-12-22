@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "fork-projects-five-a-page",
+      "reason": "Internal: Home's project groups page five at a time, as upstream's crew animation does, in place of the fork's one-page fit up to 16."
+    }
+  ]
+}
