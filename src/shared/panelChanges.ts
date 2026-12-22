@@ -170,7 +170,6 @@ export const PANEL_CHANGES = {
   "crew-motion": true,
   "crew-spotlight": true,
   "side-by-side-views": true,
-  "settings-place": true,
   "panel-spacing": true,
   "left-side": true,
   "right-side": true,

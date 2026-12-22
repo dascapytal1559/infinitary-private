@@ -26,7 +26,7 @@ import { type LaunchedApp, launchApp } from "./launch";
 import { recordTab } from "./rails";
 import { readSavedData } from "./savedData";
 import { cardScroller, cardThread, shownCard, stagePrepared } from "./stack";
-import { focusOn, pressKey, runFromSearch } from "./windowKeys";
+import { focusOn, pressKey } from "./windowKeys";
 
 /**
  * INF-15533's approved plan, part voice-card-moves, from the captain's words:
@@ -143,7 +143,7 @@ test("a call's voice moves through the cards, puts one aside and brings it back,
     withMockProvider: true,
     env: { INFINITARY_LIVE_VOICE_GROK_URL: url },
   });
-  const { page, app } = launched;
+  const { page } = launched;
   await keepFirstmateOnStandIn(page);
   await voiceSettled(page);
   const box = page.locator("[data-prompt-dock]");
@@ -267,29 +267,7 @@ test("a call's voice moves through the cards, puts one aside and brings it back,
     await expect(recordTab(page, "timeline")).toHaveAttribute("aria-selected", "true");
   });
 
-  await test.step("a move with Settings open returns the window to its cards", async () => {
-    // Upstream's Settings is the whole window, which draws no cards; the fork's
-    // default Settings card sits in the stack, so a move would start from it.
-    await page.evaluate(async () => {
-      const look = await window.infinitary.settings.getAppearance();
-      await window.infinitary.settings.setAppearance({ ...look, settingsPlace: "window" });
-    });
-    const general = page.locator("[data-settings-column]");
-    await runFromSearch(app, page, "settings.open");
-    await expect(general).toBeVisible();
-    const go = voice.press("cards.go-to", "launch checklist");
-    await expect(general).toHaveCount(0);
-    await expect(shownCard(page, LONG)).toBeVisible();
-    await expect.poll(() => resultOf(voice, go)).toBe(movedResult("cards.go-to", LONG));
-    await runFromSearch(app, page, "settings.open");
-    await expect(general).toBeVisible();
-    const previous = voice.press("cards.previous");
-    await expect(general).toHaveCount(0);
-    // The card before the checklist on the stack, by priority.
-    await expect(shownCard(page, PICTURE)).toBeVisible();
-    await expect.poll(() => resultOf(voice, previous)).toBe(movedResult("cards.previous", PICTURE));
-    expect(spokenMessages(userDataDir)).toBe(asksBefore);
-  });
+  expect(spokenMessages(userDataDir)).toBe(asksBefore);
 });
 
 /**

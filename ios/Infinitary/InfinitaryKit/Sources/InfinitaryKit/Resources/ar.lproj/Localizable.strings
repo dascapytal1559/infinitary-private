@@ -3230,7 +3230,6 @@
 "panelChangeRightSide" = "إظهار الجانب الأيمن من النافذة";
 "panelChangeRunbook" = "أدلة التشغيل المفعّلة";
 "panelChangeRunbookCopy" = "إنشاء نسختك من دليل تشغيل";
-"panelChangeSettingsPlace" = "مكان فتح الإعدادات";
 "panelChangeShowInDock" = "العرض في Dock";
 "panelChangeShowWhatsNew" = "عرض الجديد";
 "panelChangeSideBySideViews" = "عرض طرق العرض جنبًا إلى جنب في النوافذ العريضة";
@@ -4902,10 +4901,6 @@
 "settingsAppearanceProjectLabelsDescription" = "طريقة ظهور المشاريع في الصفحة الرئيسية عند تجميع الطاقم حسب المشروع.";
 "settingsAppearanceProjectLabelsIcons" = "الأيقونات";
 "settingsAppearanceProjectLabelsNames" = "الأسماء";
-"settingsAppearanceSettingsPlace" = "مكان فتح الإعدادات";
-"settingsAppearanceSettingsPlaceCard" = "بطاقة";
-"settingsAppearanceSettingsPlaceDescription" = "كبطاقة مكبّرة فوق مربع الرسالة، أو على النافذة كلها.";
-"settingsAppearanceSettingsPlaceWindow" = "النافذة كلها";
 "settingsAppearanceSideBySide" = "عرض طرق العرض جنبًا إلى جنب في النوافذ العريضة";
 "settingsAppearanceSideBySideDescription" = "في نافذة عريضة، تظهر القائمة والبطاقة والمحادثة كأعمدة.";
 "settingsAppearanceSize" = "الحجم";
@@ -6412,7 +6407,6 @@
 "settingsPlaceWordsProjectLabels" = "أيقونات، أسماء، أسماء المشاريع، حركة الطاقم";
 "settingsPlaceWordsPurge" = "حذف, مسح, تنظيف, مساحة القرص";
 "settingsPlaceWordsReset" = "البدء من جديد, مسح, ضبط المصنع";
-"settingsPlaceWordsSettingsPlace" = "نافذة كاملة، ملء الشاشة، بطاقة الإعدادات، صفحة الإعدادات، الترس";
 "settingsPlaceWordsSize" = "تكبير, مقياس, حجم النص, أكبر, أصغر";
 "settingsPlaceWordsSound" = "صوت, صوتيات, موسيقى";
 "settingsPlaceWordsStartAtLogin" = "بدء التشغيل, تشغيل, فتح, إقلاع";

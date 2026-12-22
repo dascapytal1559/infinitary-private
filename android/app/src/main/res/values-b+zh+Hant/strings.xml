@@ -3614,7 +3614,6 @@
     <string name="panelChangeRightSide">顯示視窗右側</string>
     <string name="panelChangeRunbook">啟用的作業手冊</string>
     <string name="panelChangeRunbookCopy">複製一份自己的作業手冊</string>
-    <string name="panelChangeSettingsPlace">設定的開啟位置</string>
     <string name="panelChangeShowInDock">在 Dock 中顯示</string>
     <string name="panelChangeShowWhatsNew">顯示新功能</string>
     <string name="panelChangeSideBySideViews">在寬視窗中並排顯示檢視</string>
@@ -5553,10 +5552,6 @@
     <string name="settingsAppearanceProjectLabelsDescription">依專案將組員分組時，專案在首頁上的顯示方式。</string>
     <string name="settingsAppearanceProjectLabelsIcons">圖示</string>
     <string name="settingsAppearanceProjectLabelsNames">名稱</string>
-    <string name="settingsAppearanceSettingsPlace">設定的開啟位置</string>
-    <string name="settingsAppearanceSettingsPlaceCard">卡片</string>
-    <string name="settingsAppearanceSettingsPlaceDescription">以最大化卡片顯示在訊息框上方，或佔滿整個視窗。</string>
-    <string name="settingsAppearanceSettingsPlaceWindow">整個視窗</string>
     <string name="settingsAppearanceSideBySide">在寬視窗中並排顯示檢視</string>
     <string name="settingsAppearanceSideBySideDescription">在寬視窗中，清單、卡片和對話會以欄的形式並排顯示。</string>
     <string name="settingsAppearanceSize">大小</string>
@@ -7186,7 +7181,6 @@
     <string name="settingsPlaceWordsProjectLabels">圖示、名稱、專案名稱、組員動畫</string>
     <string name="settingsPlaceWordsPurge">刪除, 清除, 清理, 磁碟空間</string>
     <string name="settingsPlaceWordsReset">重新開始, 清除, 回復原廠</string>
-    <string name="settingsPlaceWordsSettingsPlace">整個視窗、全螢幕、設定卡片、設定頁面、齒輪</string>
     <string name="settingsPlaceWordsSize">縮放, 比例, 文字大小, 放大, 縮小</string>
     <string name="settingsPlaceWordsSound">聲音, 音訊, 音樂</string>
     <string name="settingsPlaceWordsStartAtLogin">開機, 啟動, 開啟, 自動啟動</string>

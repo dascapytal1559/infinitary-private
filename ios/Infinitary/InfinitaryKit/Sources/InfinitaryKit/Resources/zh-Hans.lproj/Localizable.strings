@@ -3230,7 +3230,6 @@
 "panelChangeRightSide" = "显示窗口右侧";
 "panelChangeRunbook" = "启用的操作手册";
 "panelChangeRunbookCopy" = "复制一份自己的操作手册";
-"panelChangeSettingsPlace" = "设置的打开位置";
 "panelChangeShowInDock" = "在程序坞中显示";
 "panelChangeShowWhatsNew" = "显示新功能";
 "panelChangeSideBySideViews" = "在宽窗口中并排显示视图";
@@ -4902,10 +4901,6 @@
 "settingsAppearanceProjectLabelsDescription" = "按项目对船员分组时，项目在主页上的显示方式。";
 "settingsAppearanceProjectLabelsIcons" = "图标";
 "settingsAppearanceProjectLabelsNames" = "名称";
-"settingsAppearanceSettingsPlace" = "设置的打开位置";
-"settingsAppearanceSettingsPlaceCard" = "卡片";
-"settingsAppearanceSettingsPlaceDescription" = "以最大化卡片显示在消息框上方，或占满整个窗口。";
-"settingsAppearanceSettingsPlaceWindow" = "整个窗口";
 "settingsAppearanceSideBySide" = "在宽窗口中并排显示视图";
 "settingsAppearanceSideBySideDescription" = "在宽窗口中，列表、卡片和对话以列的形式并排显示。";
 "settingsAppearanceSize" = "大小";
@@ -6412,7 +6407,6 @@
 "settingsPlaceWordsProjectLabels" = "图标、名称、项目名称、船员动画";
 "settingsPlaceWordsPurge" = "删除, 清除, 清理, 磁盘空间";
 "settingsPlaceWordsReset" = "重新开始, 清除, 恢复出厂";
-"settingsPlaceWordsSettingsPlace" = "整个窗口、全屏、设置卡片、设置页面、齿轮";
 "settingsPlaceWordsSize" = "缩放, 比例, 文字大小, 放大, 缩小";
 "settingsPlaceWordsSound" = "声音, 音频, 音乐";
 "settingsPlaceWordsStartAtLogin" = "开机, 启动, 打开, 自启动";

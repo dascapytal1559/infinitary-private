@@ -29,9 +29,7 @@ import { SECTION_FILLS_CARD, SETTINGS_TOP_PAD_PX } from "./settingRows";
 import { useSettingsLanding } from "./settingsLanding";
 
 /**
- * Settings, drawn inside its card on the stage (./SettingsCard.tsx) or over
- * the whole window under the top bar (`wholeWindow`), as Where Settings
- * opens chooses (docs/renderer.md, "Where Settings opens"). The tabs are the
+ * Settings, drawn inside its card on the stage (./SettingsCard.tsx). The tabs are the
  * `settings-section` registry in display order (docs/ui-plugins.md): the
  * app's own General, Appearance, Panels, Keyboard, Projects, Intelligence
  * and the rest, and gated Observe, arrive through the built-in manifest
@@ -170,7 +168,7 @@ function useKeptScroll(
   return { restoring, stop };
 }
 
-export function SettingsScreen({ wholeWindow = false }: { wholeWindow?: boolean }) {
+export function SettingsScreen() {
   const thisMac = useShellStore((s) => s.thisMac);
   const offered = sectionsFor(
     useOfferedSections(useContributions(pluginHost.settingsSections)),
@@ -187,9 +185,7 @@ export function SettingsScreen({ wholeWindow = false }: { wholeWindow?: boolean 
   const changed = useRef(hasShellPainted());
   const tab = offered.find((section) => section.id === tabId) ?? offered[0];
   if (previousTab.current !== undefined && previousTab.current !== tab?.id) changed.current = true;
-  // Over the whole window Settings covers the message box, so it names nothing there.
-  const inCard = wholeWindow ? undefined : tab;
-  useReportSettingsPage(inCard?.id, inCard?.label);
+  useReportSettingsPage(tab?.id, tab?.label);
   const screen = useRef<HTMLDivElement>(null);
   const column = useRef<HTMLDivElement>(null);
   const { restoring, stop: stopRestoring } = useKeptScroll(screen, column);
@@ -230,18 +226,15 @@ export function SettingsScreen({ wholeWindow = false }: { wholeWindow?: boolean 
     <div
       ref={screen}
       data-screen-label="Settings"
-      data-settings-whole-window={wholeWindow ? "" : undefined}
       onScroll={(event) => {
         if (!restoring.current) kept.scrollTop = event.currentTarget.scrollTop;
       }}
       style={{
-        // The scroll region fills the card's body under its chrome, or the
-        // window from where the top bar ends (52px), so a row never slides
-        // under the title. A size container, so the tab column and a frame
-        // section read its height (settingsScreen.css).
+        // The scroll region fills the card's body under its chrome, so a
+        // row never slides under the title. A size container, so the tab
+        // column and a frame section read its height (settingsScreen.css).
         position: "absolute",
         inset: 0,
-        top: wholeWindow ? 52 : 0,
         containerType: "size",
         paddingTop: SETTINGS_TOP_PAD_PX,
         display: "flex",

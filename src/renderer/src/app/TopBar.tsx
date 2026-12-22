@@ -6,13 +6,11 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react
 import { AmbientSoundControl } from "../ambient/AmbientSoundControl";
 import { IconButton } from "../design";
 import { thisDesktop, WINDOW_CONTROLS, WINDOW_CONTROLS_CLEARANCE } from "../design/core/desktop";
-import { fixedKeys } from "../design/core/fixedKeys";
 import { FirstMateLine } from "../devices/FirstMateSwitcher";
 import { CoveredCall } from "./CoveredCall";
 import { useCommandKeys } from "./keyHints";
 import { type BarRoom, ProjectFocusControl } from "./ProjectFocusControl";
 import { ReducedMotionIndicator } from "./ReducedMotionIndicator";
-import type { ShellView } from "./store";
 import { UpdateIndicator } from "./UpdateIndicator";
 import { WorkSetupLine } from "./WorkSetupNotice";
 import { WrappedDoor } from "./WrappedDoor";
@@ -30,11 +28,6 @@ const Ico = {
     <svg width="16" height="16" viewBox="0 0 24 24" {...icoS} aria-hidden="true">
       <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z" />
       <circle cx="12" cy="12" r="3" />
-    </svg>
-  ),
-  back: (
-    <svg width="16" height="16" viewBox="0 0 24 24" {...icoS} aria-hidden="true">
-      <path d="m15 18-6-6 6-6" />
     </svg>
   ),
   // The window's own buttons where the app draws them: Lucide minus,
@@ -63,11 +56,8 @@ const Ico = {
 };
 
 export type TopBarProps = {
-  view: ShellView;
+  /** Puts Settings up at the front of the stage (docs/renderer.md, "Settings on the stage"). */
   onSettings: () => void;
-  onBack: () => void;
-  /** Ref target for initial focus when settings opens. */
-  backButtonRef?: React.Ref<HTMLButtonElement>;
 };
 
 /** The room kept between the bar's left part and the centred project pill, px: `--space-3`. */
@@ -200,7 +190,7 @@ function WindowControls() {
   );
 }
 
-export function TopBar({ view, onSettings, onBack, backButtonRef }: TopBarProps) {
+export function TopBar({ onSettings }: TopBarProps) {
   const noDrag = { WebkitAppRegion: "no-drag" } as React.CSSProperties;
   const settingsKeys = useCommandKeys("settings.open");
   // A Mac's own buttons sit inset at the left; where the app draws them,
@@ -253,29 +243,13 @@ export function TopBar({ view, onSettings, onBack, backButtonRef }: TopBarProps)
           maxWidth: startRoom ?? undefined,
         }}
       >
-        {view === "settings" && (
-          <IconButton
-            label={m.shellTopBarBack()}
-            {...fixedKeys("Escape")}
-            onClick={onBack}
-            ref={backButtonRef}
-            style={noDrag}
-          >
-            {Ico.back}
-          </IconButton>
-        )}
-        {view === "settings" && (
-          <span style={{ fontSize: "var(--text-base)", color: "var(--fg-1)", fontWeight: 500 }}>
-            {m.shellTopBarSettings()}
-          </span>
-        )}
         {/* Which first mate the window shows, and the switcher while several are kept (docs/view.md). */}
-        {view !== "settings" && <FirstMateLine />}
+        <FirstMateLine />
         {/* The work notice put away with Not now, which reopens it (WorkSetupNotice). */}
-        {view !== "settings" && <WorkSetupLine style={noDrag} />}
+        <WorkSetupLine style={noDrag} />
       </div>
       {/* The project pill, over the stage's middle: focus the window on one project (docs/project-focus.md). */}
-      {view !== "settings" && <ProjectFocusControl room={room} />}
+      <ProjectFocusControl room={room} />
       {/* The bar up to the stage's middle, where the pill stands, for useRoomBeforePill. */}
       <span
         data-topbar-middle=""
@@ -295,22 +269,20 @@ export function TopBar({ view, onSettings, onBack, backButtonRef }: TopBarProps)
         data-topbar-actions
       >
         {/* In December, Wrapped's door, first in the group (docs/usage.md, "The December door"). */}
-        <WrappedDoor style={noDrag} hidden={view === "settings"} />
+        <WrappedDoor style={noDrag} />
         <UpdateIndicator />
-        {view !== "settings" && <ReducedMotionIndicator />}
-        {/* The call, while this view covers its row in the message box (docs/live-voice.md, "The look"). */}
-        <CoveredCall style={noDrag} covered={view === "settings"} />
-        {view !== "settings" && <AmbientSoundControl />}
-        {view !== "settings" && (
-          <IconButton
-            label={m.shellTopBarSettings()}
-            onClick={onSettings}
-            style={noDrag}
-            {...settingsKeys}
-          >
-            {Ico.gear}
-          </IconButton>
-        )}
+        <ReducedMotionIndicator />
+        {/* The call, while a maximized card covers its row in the message box (docs/live-voice.md, "The look"). */}
+        <CoveredCall style={noDrag} />
+        <AmbientSoundControl />
+        <IconButton
+          label={m.shellTopBarSettings()}
+          onClick={onSettings}
+          style={noDrag}
+          {...settingsKeys}
+        >
+          {Ico.gear}
+        </IconButton>
       </div>
       {appControls && <WindowControls />}
     </div>

@@ -3868,7 +3868,6 @@
     <string name="panelChangeRightSide">Mostrar o lado direito da janela</string>
     <string name="panelChangeRunbook">Quais manuais estão ativos</string>
     <string name="panelChangeRunbookCopy">Fazer sua própria cópia de um manual</string>
-    <string name="panelChangeSettingsPlace">Onde os Ajustes abrem</string>
     <string name="panelChangeShowInDock">Mostrar no Dock</string>
     <string name="panelChangeShowWhatsNew">Mostrar as novidades</string>
     <string name="panelChangeSideBySideViews">Mostrar as visualizações lado a lado em janelas largas</string>
@@ -5985,10 +5984,6 @@
     <string name="settingsAppearanceProjectLabelsDescription">Como os projetos aparecem no Início quando você agrupa a tripulação por projeto.</string>
     <string name="settingsAppearanceProjectLabelsIcons">Ícones</string>
     <string name="settingsAppearanceProjectLabelsNames">Nomes</string>
-    <string name="settingsAppearanceSettingsPlace">Onde os Ajustes abrem</string>
-    <string name="settingsAppearanceSettingsPlaceCard">Cartão</string>
-    <string name="settingsAppearanceSettingsPlaceDescription">Como um cartão maximizado acima da caixa de mensagem, ou na janela inteira.</string>
-    <string name="settingsAppearanceSettingsPlaceWindow">Janela inteira</string>
     <string name="settingsAppearanceSideBySide">Mostrar as visualizações lado a lado em janelas largas</string>
     <string name="settingsAppearanceSideBySideDescription">Em uma janela larga, a lista, o cartão e a conversa aparecem como colunas.</string>
     <string name="settingsAppearanceSize">Tamanho</string>
@@ -7700,7 +7695,6 @@
     <string name="settingsPlaceWordsProjectLabels">ícones, nomes, nomes de projetos, animação da tripulação</string>
     <string name="settingsPlaceWordsPurge">apagar, excluir, limpar, espaço em disco</string>
     <string name="settingsPlaceWordsReset">começar de novo, apagar, fábrica</string>
-    <string name="settingsPlaceWordsSettingsPlace">janela inteira, tela cheia, cartão de ajustes, página de ajustes, engrenagem</string>
     <string name="settingsPlaceWordsSize">zoom, escala, tamanho do texto, maior, menor</string>
     <string name="settingsPlaceWordsSound">som, áudio, música</string>
     <string name="settingsPlaceWordsStartAtLogin">inicialização, iniciar, abrir, ligar</string>

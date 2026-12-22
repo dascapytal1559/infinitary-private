@@ -4249,7 +4249,6 @@
     <string name="panelChangeRightSide">إظهار الجانب الأيمن من النافذة</string>
     <string name="panelChangeRunbook">أدلة التشغيل المفعّلة</string>
     <string name="panelChangeRunbookCopy">إنشاء نسختك من دليل تشغيل</string>
-    <string name="panelChangeSettingsPlace">مكان فتح الإعدادات</string>
     <string name="panelChangeShowInDock">العرض في Dock</string>
     <string name="panelChangeShowWhatsNew">عرض الجديد</string>
     <string name="panelChangeSideBySideViews">عرض طرق العرض جنبًا إلى جنب في النوافذ العريضة</string>
@@ -6633,10 +6632,6 @@
     <string name="settingsAppearanceProjectLabelsDescription">طريقة ظهور المشاريع في الصفحة الرئيسية عند تجميع الطاقم حسب المشروع.</string>
     <string name="settingsAppearanceProjectLabelsIcons">الأيقونات</string>
     <string name="settingsAppearanceProjectLabelsNames">الأسماء</string>
-    <string name="settingsAppearanceSettingsPlace">مكان فتح الإعدادات</string>
-    <string name="settingsAppearanceSettingsPlaceCard">بطاقة</string>
-    <string name="settingsAppearanceSettingsPlaceDescription">كبطاقة مكبّرة فوق مربع الرسالة، أو على النافذة كلها.</string>
-    <string name="settingsAppearanceSettingsPlaceWindow">النافذة كلها</string>
     <string name="settingsAppearanceSideBySide">عرض طرق العرض جنبًا إلى جنب في النوافذ العريضة</string>
     <string name="settingsAppearanceSideBySideDescription">في نافذة عريضة، تظهر القائمة والبطاقة والمحادثة كأعمدة.</string>
     <string name="settingsAppearanceSize">الحجم</string>
@@ -8471,7 +8466,6 @@
     <string name="settingsPlaceWordsProjectLabels">أيقونات، أسماء، أسماء المشاريع، حركة الطاقم</string>
     <string name="settingsPlaceWordsPurge">حذف, مسح, تنظيف, مساحة القرص</string>
     <string name="settingsPlaceWordsReset">البدء من جديد, مسح, ضبط المصنع</string>
-    <string name="settingsPlaceWordsSettingsPlace">نافذة كاملة، ملء الشاشة، بطاقة الإعدادات، صفحة الإعدادات، الترس</string>
     <string name="settingsPlaceWordsSize">تكبير, مقياس, حجم النص, أكبر, أصغر</string>
     <string name="settingsPlaceWordsSound">صوت, صوتيات, موسيقى</string>
     <string name="settingsPlaceWordsStartAtLogin">بدء التشغيل, تشغيل, فتح, إقلاع</string>

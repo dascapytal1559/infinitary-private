@@ -3995,7 +3995,6 @@
     <string name="panelChangeRightSide">Показывать правую сторону окна</string>
     <string name="panelChangeRunbook">Какие руководства включены</string>
     <string name="panelChangeRunbookCopy">Сделать свою копию руководства</string>
-    <string name="panelChangeSettingsPlace">Где открываются настройки</string>
     <string name="panelChangeShowInDock">Показывать в Dock</string>
     <string name="panelChangeShowWhatsNew">Показывать, что нового</string>
     <string name="panelChangeSideBySideViews">Показывать виды рядом в широких окнах</string>
@@ -6201,10 +6200,6 @@
     <string name="settingsAppearanceProjectLabelsDescription">Как проекты отображаются на главном экране, когда экипаж сгруппирован по проектам.</string>
     <string name="settingsAppearanceProjectLabelsIcons">Значки</string>
     <string name="settingsAppearanceProjectLabelsNames">Названия</string>
-    <string name="settingsAppearanceSettingsPlace">Где открываются настройки</string>
-    <string name="settingsAppearanceSettingsPlaceCard">Карточка</string>
-    <string name="settingsAppearanceSettingsPlaceDescription">Развёрнутой карточкой над полем сообщения или на всё окно.</string>
-    <string name="settingsAppearanceSettingsPlaceWindow">Всё окно</string>
     <string name="settingsAppearanceSideBySide">Показывать виды рядом в широких окнах</string>
     <string name="settingsAppearanceSideBySideDescription">В широком окне список, карточка и разговор показываются колонками.</string>
     <string name="settingsAppearanceSize">Размер</string>
@@ -7957,7 +7952,6 @@
     <string name="settingsPlaceWordsProjectLabels">значки, названия, названия проектов, анимация экипажа</string>
     <string name="settingsPlaceWordsPurge">удалить, стереть, очистить, место на диске</string>
     <string name="settingsPlaceWordsReset">начать заново, стереть, заводские</string>
-    <string name="settingsPlaceWordsSettingsPlace">всё окно, полный экран, карточка настроек, страница настроек, шестерёнка</string>
     <string name="settingsPlaceWordsSize">масштаб, увеличение, размер текста, больше, меньше</string>
     <string name="settingsPlaceWordsSound">звук, аудио, музыка</string>
     <string name="settingsPlaceWordsStartAtLogin">автозапуск, запуск, открыть, загрузка</string>

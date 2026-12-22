@@ -18,7 +18,6 @@ export const FORK_SETTINGS: Readonly<Record<string, "row" | "heading">> = {
   "project-groups": "heading",
   "project-labels": "row",
   "right-side": "row",
-  "settings-place": "row",
   "theme-follow": "row",
 };
 

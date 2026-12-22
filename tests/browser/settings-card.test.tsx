@@ -197,8 +197,7 @@ test("Settings is one card on the stage above the message box", async () => {
   await expect.element(restore()).toBeVisible();
   await expect.poll(selectedTab).toBe("Usage");
 
-  // Section: focus lost inside Settings stays Settings' own to give back, as
-  // over the whole window: a row that asks a question disables its controls,
+  // Section: focus lost inside Settings stays Settings' own to give back: a row that asks a question disables its controls,
   // then takes focus back only while nothing else holds it (INF-459: Forget's
   // Keep secret left the keyboard in the message box).
   const find = nav()?.querySelector<HTMLInputElement>("input");

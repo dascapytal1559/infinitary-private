@@ -315,9 +315,9 @@ The main process's own commands, the size keys, are never refused by the page.
 
 - `focus.main-message`, Go to the main message, is the way back from wherever focus is.
   It focuses the main message through the store's `focusMainMessage`, the same focus request a closing card uses, so the words, pictures, pastes and caret wait as they were.
-  The Settings card stays up over it (`docs/renderer.md`, "Settings on the stage"); from Settings over the whole window it goes home first.
+  The Settings card stays up over it (`docs/renderer.md`, "Settings on the stage").
   It does nothing while a recording runs, while Settings picks the dictation key, or while the main message is held by the first-launch gate (`mainMessageRefusal`).
-- `focus.card-reply`, Go to the card's reply, focuses the shown card's one field (`docs/card-authoring.md`, "The card's one field"), its words and caret as they were; from Settings over the whole window it goes home first and focuses the reply once that card finishes appearing.
+- `focus.card-reply`, Go to the card's reply, focuses the shown card's one field (`docs/card-authoring.md`, "The card's one field"), its words and caret as they were.
   In the Browser tab it focuses a docked card's reply field or, with no card docked, opens the Crewmate column and focuses its message box.
   `browser.address`, Go to the browser's address (⌥⌘L), focuses the shown browser's address field while you hold its page, and refuses in words otherwise; Escape there hands the keys back to the page.
   `browser.page`, Go to the browser page, takes focus back to the page while you hold control; a request card's open-browser click puts focus there by itself once the page is yours (`docs/task-browser.md`, "Asking for help").
@@ -326,7 +326,7 @@ The main process's own commands, the size keys, are never refused by the page.
   It focuses the reply of the card that was shown when it ran, never another one shown since.
 - `focus.card-body`, Go to the card's body, puts focus in the shown entry's body, a card's, a task's record or a past card, ringed inside its edge: the reading keys scroll it, and Tab goes on to its first control ("Cards and frames").
   The body takes focus only from this command, never from a click, so a click on a card's words never takes focus from the main message.
-  On the Settings card it puts focus in Settings, where Tab goes on to its Find field; from Settings over the whole window it goes home first; it refuses when nothing is shown and while a recording runs.
+  On the Settings card it puts focus in Settings, where Tab goes on to its Find field; it refuses when nothing is shown and while a recording runs.
 - `focus.card-actions`, Go to the card's buttons, focuses the shown card's default button, or its first that can be pressed; it never presses one.
   It refuses when the shown entry has no buttons (a note, a task's record, a past card), while the card is still being written and while a recording runs.
   Like the reply, both act on the entry shown when they ran, never another one shown since.
@@ -336,7 +336,7 @@ The main process's own commands, the size keys, are never refused by the page.
   On a merge card, the key for Discard opens the same inline question as a click, with focus on Cancel.
   Neither button in the question has a choice key, and Enter never confirms: Tab to Discard and press Space to confirm.
   The press is that button's click: an unanswered required question on the default focuses the question and sends nothing, and a pending or disabled button does not run.
-  They refuse in Settings over the whole window, while a recording runs, while the card is still being written, when nothing is shown, when that place has no button, and while the other Mac is out of reach.
+  They refuse while a recording runs, while the card is still being written, when nothing is shown, when that place has no button, and while the other Mac is out of reach.
   A held key presses once.
   The button shows the installed key, and a person may change it in Keyboard settings.
 - `regions.next` and `regions.previous`, Go to the next or previous part of the window, move focus between the window's parts ("Parts of the window"); they refuse only while a recording runs.
@@ -355,7 +355,7 @@ The main process's own commands, the size keys, are never refused by the page.
 - `cards.minimize`, Put card aside (⇧⌘M), puts a decision aside, reads a note or hides a window panel through its shared corner; it never ends work.
 - `cards.minimize-all`, Put every card aside or bring them back (⌥⇧⌘M, INF-4002), puts every card in the stack aside in one move while a card is shown, each through its own corner as `cards.minimize` would, and lands focus in the main message.
   On an empty stage it brings back every card put aside; cards the project focus holds back are neither put aside nor brought back.
-  It refuses while Settings is open over the whole window, in a view with changes off, and when no card is shown or put aside.
+  It refuses in a view with changes off, and when no card is shown or put aside.
   A ⌥-click on a card's minus or a click on the resting list title bar's minus puts every card aside too, and the minus's label says so.
 - `cards.show-all`, Show every card (no default key), does what the Tasks panel's Show all on Waiting on you does: every card put aside that the project focus lets through comes back, as ⌥⇧⌘M brings them, and the Stack or List choice stays as set (`docs/renderer.md`, "The list view").
   It refuses only in a view with changes off; Show all itself is its own Tab stop at the end of the heading, drawing the focus ring, and Enter or Space presses it.
@@ -386,7 +386,7 @@ The main process's own commands, the size keys, are never refused by the page.
   It refuses on a card that takes no reply or has no thread yet, and while a recording runs; a focused reply field keeps the focus, and otherwise focus lands, ringed, on what undoes it.
 - `cards.thread-new`, Go to the thread's new messages, presses the shown card's jump down in its thread (`docs/card-threads.md`, "Keeping your place"); it is refused while the thread shows its foot.
 - `cards.sound`, Play or pause the card's sound, presses the shown card's sound strip's Play, Pause or Replay; it is refused until a clip's Listen draws the strip ("This card is not playing a sound").
-- `settings.open`, Open Settings, is the gear's own step: it opens Settings where Where Settings opens says (`docs/renderer.md`, "Where Settings opens"), putting the Settings card at the front or Settings over the whole window, and refuses only while that card is shown or Settings is over the whole window.
+- `settings.open`, Open Settings, is the gear's own step: it puts the Settings card at the front, and refuses only while that card is shown.
   The app menu's Settings… item shows its key and tells the page the same command when clicked.
 - `settings.keyboard`, Open Keyboard settings, opens Settings at its Keyboard tab, with the caret in the tab's search; it works from Settings too.
   The app menu's Keyboard Settings… item tells the page the same command.
@@ -430,13 +430,13 @@ The main process's own commands, the size keys, are never refused by the page.
   Tab and Shift-Tab move among crewmates and bring the focused crewmate into view; Escape leaves browsing.
 - `usage.unit`, Switch Usage units, switches every amount in Usage between tokens and estimated dollars, which the core keeps, and opens Usage the same way.
 - `usage.wrapped`, Open Wrapped, opens Settings at Usage's Wrapped view with focus on its Look, the picture's numbers and options all reachable by Tab (`docs/usage.md`, "Keys").
-  In December the top bar's Wrapped door, a Tab stop, does the same with Enter or Space, and Escape from the view it opened hides the Settings card or leaves Settings over the whole window, with focus back on the door (`docs/usage.md`, "The December door").
+  In December the top bar's Wrapped door, a Tab stop, does the same with Enter or Space, and Escape from the view it opened hides the Settings card with focus back on the door (`docs/usage.md`, "The December door").
 - `allowance.recheck`, Recheck allowance, reads which login each account's store names and its allowance again, the way the spent-allowance card's button does, so a switched Claude login is heard at once (`docs/quota.md`, "A changed login").
 - `allowance.reader`, Set an allowance reader, opens Subscriptions with the allowance reader sheet on this Mac's first Claude Code access row and focus on its command, as the row's Allowance reader item does (`docs/quota.md`, "An allowance reader"); with no such row it opens Subscriptions on its rows.
 - `allowance.budget`, Set a spending budget, opens Subscriptions with the spending budget sheet on the first pay-per-use account of the first mate's computer that has a budget, else the first that takes one, with focus on its amount, as the row's Spending budget item and a custom connection's Budget button do (`docs/quota.md`, "A spending budget"); with no such account it opens Subscriptions on its rows.
 - `models.check`, Check for new models, reads the model list of every account of this Mac's whose row offers Check for new models, as that item does, and opens Subscriptions so each row says how its check ended (`docs/model-lists.md`, "Checking one account now").
 - `devices.try-again`, Try again to reach your computers, opens Settings at Devices and tries this Mac's own SSH connection once more to every Mac it stopped trying (`docs/devices.md`, "Through the home's SSH").
-- `project-focus.open`, Focus on a project, opens the top bar's project pill into its row with focus on the checked pill, where the arrows, Home and End move and Enter picks (`docs/project-focus.md`); it refuses in Settings over the whole window and while there is only one project.
+- `project-focus.open`, Focus on a project, opens the top bar's project pill into its row with focus on the checked pill, where the arrows, Home and End move and Enter picks (`docs/project-focus.md`); it refuses while there is only one project.
 - `project-focus.clear`, Show all projects, lets the window's project focus go; it refuses while every project is shown.
 - `first-mates.open`, Switch first mate, opens the top line's menu of the first mates this computer keeps with focus on the shown one, where the arrows move, Return or Space shows the one picked and Escape closes (`docs/view.md`, "Several first mates"); it refuses in Settings over the whole window and while only one first mate is kept.
   Command search also lists Show your first mate on each kept one by its computer's name.
@@ -560,7 +560,7 @@ A list is one Tab stop, and the arrows move through it, as lists do on a Mac.
   On the chevrons of the app's own panels and a runbook's it does nothing.
 - Settings → Projects' list is one line per project, each its own Tab stop; Enter or Space on a line opens that project's page with focus on Back (`ProjectsTab.tsx`, `ProjectPage.tsx`).
   The page's strip of repository tabs is one Tab stop, the chosen tab: ← and → move between the tabs, wrapping round, Home and End go to the ends, and Enter or Space chooses one; Tab goes on to Add a repository.
-  Escape on a page goes back to the list with focus on that project's line, and Escape on the list hides the Settings card or leaves Settings over the whole window.
+  Escape on a page goes back to the list with focus on that project's line, and Escape on the list hides the Settings card.
 - Settings → Intelligence, a one-active provider's group (`docs/subscriptions-tab.md`): a hollow stop is a button of its own; Enter or Space arms the switch question under the group with focus on its Make {to} active, as the row menu's Make active does, and Escape closes the question alone, changing nothing, with focus back on the stop.
   The lit stop is a fact shown on rest (below).
 - Settings → Integrations, an open connection's actions (`IntegrationGroups.tsx`; `docs/integrations.md`, "Group rules"): Tab goes through Find an action where it shows, then each group line's name, which Enter or Space folds and opens (`aria-expanded`), then its rule button, which Enter or Space presses as a click does, then the group's actions' own rule buttons and switches; typing in Find an action opens every group with a match, and emptying it folds them back.
@@ -745,7 +745,7 @@ One finding runs at a time, in whichever entry the stage shows: a card, a past c
   An Esc nothing else used, from the field's buttons, Maximize, the card, the card's body or a task record's page, closes the field before it would restore or put away the card or leave the body (`App.tsx`, `PrototypeBody.tsx`, `RecordCard.tsx`).
   While new words are being read the count is blank and Next and Previous wait, so no step lands on a match of the words before.
 - Every match is drawn with the CSS Custom Highlight API in `--accent-dim` and the current one in `--accent`, never written into the page, so it never mixes with Point at's marks.
-- The commands are refused, with the reason command search shows, while no card is shown or Settings is over the whole window, on a panel's card or the Settings card, on a task's Browser tab (a picture of a page), and Next and Previous while the field is closed (`commandRefusals.ts`); Find in this card or a task is refused only when Find a task is refused too.
+- The commands are refused, with the reason command search shows, while no card is shown, on a panel's card or the Settings card, on a task's Browser tab (a picture of a page), and Next and Previous while the field is closed (`commandRefusals.ts`); Find in this card or a task is refused only when Find a task is refused too.
 
 The window's own words are matched in the window (`cardFind.ts`).
 A card's page never receives the words typed: its bridge hands out the words it shows on `find-read`, the window matches them, and `find-mark` sends back only where the matches are, as offsets into those words; the bridge draws them, opens the folded section holding the current one and answers `found` with its box (`frameFindScript.ts`, `bridge.ts`; `docs/live-prototype-security.md`, "Finding in a card").
@@ -798,7 +798,7 @@ When the control holding focus goes away, as when the shown card pages, is answe
 3. Not typing and no card left, as when a key answers or puts aside the last card: the main message, in every preset, plain keys installed or not.
    Escape in the main message still leaves it for the empty card area, where plain keys work ("Keys used when not typing").
 
-The shown Settings card gives focus back itself, as Settings over the whole window does, so the fallback stays out of its way (`settingsGivesFocus`, `src/renderer/src/app/focusLanding.ts`): a row whose controls held focus takes it back after its save or its question, such as Forget after Keep secret, and a row a door named takes it once its setting is read.
+The shown Settings card gives focus back itself, so the fallback stays out of its way (`settingsGivesFocus`, `src/renderer/src/app/focusLanding.ts`): a row whose controls held focus takes it back after its save or its question, such as Forget after Keep secret, and a row a door named takes it once its setting is read.
 
 The card overlay's panel runs the same fallback (`docs/card-overlay.md`): focus lands on the shown card whole, typing or not, and its message box takes focus when no card is left, its caret at the end of its words, or when the panel opened with no card.
 
@@ -945,7 +945,7 @@ Enter saves the keys in place of the command's others, ⇧Enter adds them beside
 A window command's key that holds ⌘ or ⌃, or a plain key that works when not typing, waits for a second key, which makes it two keys; another key after two starts over.
 On tmux the prefix always waits for a second key, and alone it says so instead of saving ("⌃B is the prefix; press the key that follows it").
 A key recorded with ⌘, ⌃ or ⌥, or a function key, works anywhere; any other works only when not typing.
-Recording stops when the window loses focus, the page navigates, the row is saved or cancelled, or Settings leaves: its card leaves the front, or Settings over the whole window closes.
+Recording stops when the window loses focus, the page navigates, the row is saved or cancelled, or the Settings card leaves the front.
 
 ### The installed map
 

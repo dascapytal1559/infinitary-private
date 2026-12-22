@@ -3230,7 +3230,6 @@
 "panelChangeRightSide" = "ウィンドウの右側を表示";
 "panelChangeRunbook" = "有効なランブック";
 "panelChangeRunbookCopy" = "ランブックの自分用コピーを作る";
-"panelChangeSettingsPlace" = "設定を開く場所";
 "panelChangeShowInDock" = "Dockに表示";
 "panelChangeShowWhatsNew" = "新機能を表示";
 "panelChangeSideBySideViews" = "広いウィンドウでビューを並べて表示";
@@ -4902,10 +4901,6 @@
 "settingsAppearanceProjectLabelsDescription" = "クルーをプロジェクトごとにまとめたときの、ホームでのプロジェクトの表示方法です。";
 "settingsAppearanceProjectLabelsIcons" = "アイコン";
 "settingsAppearanceProjectLabelsNames" = "名前";
-"settingsAppearanceSettingsPlace" = "設定を開く場所";
-"settingsAppearanceSettingsPlaceCard" = "カード";
-"settingsAppearanceSettingsPlaceDescription" = "メッセージ欄の上に最大化したカードとして、またはウインドウ全体に開きます。";
-"settingsAppearanceSettingsPlaceWindow" = "ウインドウ全体";
 "settingsAppearanceSideBySide" = "広いウィンドウでビューを並べて表示";
 "settingsAppearanceSideBySideDescription" = "広いウィンドウでは、リスト、カード、会話が列として並びます。";
 "settingsAppearanceSize" = "サイズ";
@@ -6412,7 +6407,6 @@
 "settingsPlaceWordsProjectLabels" = "アイコン、名前、プロジェクト名、クルーのアニメーション";
 "settingsPlaceWordsPurge" = "削除, 消去, 片付け, ディスク容量";
 "settingsPlaceWordsReset" = "やり直す, 消去, 初期化";
-"settingsPlaceWordsSettingsPlace" = "ウインドウ全体、全画面、設定カード、設定ページ、歯車";
 "settingsPlaceWordsSize" = "ズーム, 拡大縮小, 文字サイズ, 大きく, 小さく";
 "settingsPlaceWordsSound" = "サウンド, 音, 音楽";
 "settingsPlaceWordsStartAtLogin" = "起動, 開始, 開く, スタートアップ";

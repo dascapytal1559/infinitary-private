@@ -3230,7 +3230,6 @@
 "panelChangeRightSide" = "Die rechte Seite des Fensters zeigen";
 "panelChangeRunbook" = "Welche Leitfäden aktiv sind";
 "panelChangeRunbookCopy" = "Eigene Kopie eines Leitfadens anlegen";
-"panelChangeSettingsPlace" = "Wo sich Einstellungen öffnen";
 "panelChangeShowInDock" = "Im Dock anzeigen";
 "panelChangeShowWhatsNew" = "Neuigkeiten anzeigen";
 "panelChangeSideBySideViews" = "Ansichten in breiten Fenstern nebeneinander zeigen";
@@ -4902,10 +4901,6 @@
 "settingsAppearanceProjectLabelsDescription" = "Wie Projekte auf der Startseite erscheinen, wenn du die Crew nach Projekt gruppierst.";
 "settingsAppearanceProjectLabelsIcons" = "Symbole";
 "settingsAppearanceProjectLabelsNames" = "Namen";
-"settingsAppearanceSettingsPlace" = "Wo sich Einstellungen öffnen";
-"settingsAppearanceSettingsPlaceCard" = "Karte";
-"settingsAppearanceSettingsPlaceDescription" = "Als maximierte Karte über dem Nachrichtenfeld oder über dem ganzen Fenster.";
-"settingsAppearanceSettingsPlaceWindow" = "Ganzes Fenster";
 "settingsAppearanceSideBySide" = "Ansichten in breiten Fenstern nebeneinander zeigen";
 "settingsAppearanceSideBySideDescription" = "In einem breiten Fenster erscheinen die Liste, die Karte und die Unterhaltung als Spalten.";
 "settingsAppearanceSize" = "Größe";
@@ -6412,7 +6407,6 @@
 "settingsPlaceWordsProjectLabels" = "Symbole, Namen, Projektnamen, Crew-Animation";
 "settingsPlaceWordsPurge" = "löschen, entfernen, aufräumen, Speicherplatz";
 "settingsPlaceWordsReset" = "neu beginnen, löschen, Werkseinstellungen";
-"settingsPlaceWordsSettingsPlace" = "ganzes Fenster, Vollbild, Einstellungskarte, Einstellungsseite, Zahnrad";
 "settingsPlaceWordsSize" = "Zoom, Skalierung, Schriftgröße, größer, kleiner";
 "settingsPlaceWordsSound" = "Ton, Audio, Musik";
 "settingsPlaceWordsStartAtLogin" = "Systemstart, starten, öffnen, Anmeldung";

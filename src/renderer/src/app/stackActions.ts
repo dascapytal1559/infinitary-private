@@ -425,14 +425,6 @@ export function settingsToFront(s: ShellState): Partial<ShellState> {
 }
 
 /**
- * Settings' card off the stack, as its Hide takes it: what a move to Settings
- * over the whole window leaves (docs/renderer.md, "Where Settings opens").
- */
-export function settingsOffStack(s: ShellState): Partial<ShellState> {
-  return closeHeld(s, isSettingsRecord);
-}
-
-/**
  * Takes shell-held entries (a task record, a past card, a browser view, a
  * panel's cards) off the stack: every one `match` names. The shown entry
  * stays shown unless it is one that left; then the first card comes up.

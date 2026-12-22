@@ -22,7 +22,6 @@ import {
   type DependencyArrows,
   type ProjectLabels,
   type QueuedRows,
-  type SettingsPlace,
   type Theme,
   type UiSize,
 } from "@shared/preferences";
@@ -101,8 +100,6 @@ export type AppearanceSlice = {
   crewSpotlight: CrewSpotlight;
   /** Whether the main stage shows the stack or the list of its cards (docs/renderer.md, "The list view"). */
   cardView: CardView;
-  /** Where Settings opens: a card on the stage or the whole window (docs/renderer.md, "Where Settings opens"). */
-  settingsPlace: SettingsPlace;
   /** The space between rail panels, in pixels at 100% size (docs/renderer.md, "Panel spacing"). */
   panelSpacing: number;
   /** Whether a wide window shows the views side by side as columns (docs/renderer.md, "Side-by-side views"). */
@@ -163,7 +160,6 @@ export type AppearanceSlice = {
   setCrewGrouping: (grouping: CrewGrouping) => void;
   setProjectLabels: (labels: ProjectLabels) => void;
   setCardView: (view: CardView) => void;
-  setSettingsPlace: (place: SettingsPlace) => void;
   setPanelSpacing: (spacing: number) => void;
   setSideBySideViews: (on: boolean) => void;
   setSide: (side: "left" | "right", on: boolean) => void;
@@ -205,7 +201,6 @@ function lookOf(s: ShellState, appearance: Appearance): Partial<ShellState> {
     // the window keeps (docs/card-overlay.md). A save starts from the look on
     // disk, never from these, so the overlay leaves the window's look as it is.
     cardView: overlay ? "stack" : (appearance.cardView ?? "stack"),
-    settingsPlace: appearance.settingsPlace ?? "card",
     panelSpacing: appearance.panelSpacing ?? DEFAULT_PANEL_SPACING,
     sideBySideViews: overlay ? false : (appearance.sideBySideViews ?? true),
     // The overlay draws one card and no panels, so a side is never off there.
@@ -328,7 +323,6 @@ export function appearanceSlice(set: ShellSet, get: ShellGet): AppearanceSlice {
         crewMotion: s.crewMotion,
         crewSpotlight: s.crewSpotlight,
         cardView: s.cardView,
-        settingsPlace: s.settingsPlace,
         panelSpacing: s.panelSpacing,
         sideBySideViews: s.sideBySideViews,
         leftSide: s.leftSide,
@@ -391,7 +385,6 @@ export function appearanceSlice(set: ShellSet, get: ShellGet): AppearanceSlice {
     crewMotion: DEFAULT_CREW_MOTION,
     crewSpotlight: "everyone",
     cardView: "stack",
-    settingsPlace: "card",
     panelSpacing: DEFAULT_PANEL_SPACING,
     sideBySideViews: true,
     leftSide: true,
@@ -507,10 +500,6 @@ export function appearanceSlice(set: ShellSet, get: ShellGet): AppearanceSlice {
     },
     // A switch to the list shows it, whatever was open in front of it,
     // the conversation included, sliding by the views' row order.
-    setSettingsPlace: (settingsPlace) => {
-      set({ settingsPlace });
-      saveAppearance("settingsPlace", { settingsPlace });
-    },
     setPanelSpacing: (panelSpacing) => {
       set({ panelSpacing });
       paintPanelSpacing(panelSpacing);
