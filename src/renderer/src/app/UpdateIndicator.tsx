@@ -71,7 +71,7 @@ function OwnUpdateIndicator() {
   useEffect(() => {
     if (open && drawn) {
       // The step's first button; the version's link in the line comes after them by Shift+Tab.
-      // The fork's part puts its buttons at their commits, after Check for updates in its top row.
+      // The fork's part puts its buttons at their commits, after Check for updates at the left of their row.
       const first = panelRef.current?.querySelector<HTMLButtonElement>(
         "[data-update-buttons] button:not([disabled]), [data-fork-part] [data-update-action]:not([data-update-check]):not([disabled])",
       );

@@ -166,6 +166,11 @@ const text = (markup: string) => markup.replace(/<[^>]+>/g, " ").replace(/\s+/g,
 /** One point's list item, from its opening to the next point's or the end of the track. */
 const pointHtml = (markup: string, keys: string) =>
   markup.match(new RegExp(`<li data-fork-point="${keys}"[\\s\\S]*?</li>`))?.[0] ?? "";
+/** The buttons standing under one point, from their group's opening to its last button's end. */
+const actionsHtml = (markup: string, keys: string) =>
+  markup.match(
+    new RegExp(`<div data-fork-actions-at="${keys}"[^>]*>(<button[\\s\\S]*?</button>)+`),
+  )?.[0] ?? "";
 
 describe("the fork's update part", () => {
   const markup = html(<ForkUpdatePart status={status(MOVED)} now={NOW} />);
@@ -193,12 +198,12 @@ describe("the fork's update part", () => {
     expect(trackPoints(built).map((p) => p.keys)).toEqual([["running"], ["built", "main"]]);
   });
 
-  // "Replace idle headline and footer with one left-aligned top row (Checked <time> + refresh icon beside it".
-  it("has one top row: when main was read, then Check for updates beside it, and no footer", () => {
-    const top = markup.match(/data-update-top=""[\s\S]*?<\/button>/)?.[0] ?? "";
+  // "Replace idle headline and footer with one left-aligned top row (Checked <time> + refresh icon beside it";
+  // its place on Build's row is the browser test's (tests/browser/fork-update-graph.test.tsx).
+  it("says when main was read, then Check for updates beside it, and has no footer", () => {
+    const top = markup.match(/data-update-check-row=""[\s\S]*?<\/button>/)?.[0] ?? "";
     expect(text(top)).toContain(m.updateForkChecked({ time: "4:59 PM" }));
     expect(top).toMatch(/<button[^>]*aria-label="Check for updates"[^>]*data-update-check=""/);
-    expect(top).toContain("justify-content:flex-start");
     expect(markup.match(/data-update-check=""/g)).toHaveLength(1);
     expect(markup).not.toContain(m.shellUpdateInstalled({ version: "0.8.18" }));
     expect(markup).not.toContain(m.updateForkHeadlineMoved({ count: 31 }));
@@ -217,7 +222,7 @@ describe("the fork's update part", () => {
         now={NOW}
       />,
     );
-    const top = building.match(/data-update-top=""[\s\S]*?<\/button>/)?.[0] ?? "";
+    const top = building.match(/data-update-check-row=""[\s\S]*?<\/button>/)?.[0] ?? "";
     expect(text(top)).toContain(m.updateForkChecked({ time: "4:59 PM" }));
     expect(text(top)).not.toContain("Building.");
     expect(building).toMatch(/data-fork-track=""[\s\S]*data-update-line=""[^>]*>Building\./);
@@ -226,21 +231,21 @@ describe("the fork's update part", () => {
   });
 
   // "Put actions at their commit (Build at Local main, Restart at Built)".
-  it("puts Build at local main and Restart at the kept build, with no row of buttons", () => {
-    expect(pointHtml(markup, "main")).toContain('data-update-action="build"');
-    expect(pointHtml(markup, "running")).not.toContain("data-update-action");
+  it("puts Build under local main and Restart under the kept build, not upstream's row of buttons", () => {
+    expect(actionsHtml(markup, "main")).toContain('data-update-action="build"');
+    expect(actionsHtml(markup, "running")).toBe("");
     expect(markup).not.toContain("data-update-buttons");
     const older = { ...MOVED, built: { commit: "f4ba5ed", at: NOW - 3_600_000 }, unbuilt: 2 };
     const kept = html(<ForkUpdatePart status={status(older)} now={NOW} />);
-    expect(pointHtml(kept, "built")).toContain('data-update-action="install"');
-    expect(pointHtml(kept, "built")).toContain(
+    expect(actionsHtml(kept, "built")).toContain('data-update-action="install"');
+    expect(actionsHtml(kept, "built")).toContain(
       `aria-label="${m.updateForkRestartTo({ commit: "f4ba5ed" })}"`,
     );
-    expect(pointHtml(kept, "main")).toContain('data-update-action="build"');
+    expect(actionsHtml(kept, "main")).toContain('data-update-action="build"');
     const done = html(
       <ForkUpdatePart status={status({ ...MOVED, built: MOVED.main, unbuilt: 0 })} now={NOW} />,
     );
-    expect(pointHtml(done, "built main")).toContain('data-update-action="install"');
+    expect(actionsHtml(done, "built main")).toContain('data-update-action="install"');
     expect(done).not.toContain('data-update-action="build"');
   });
 

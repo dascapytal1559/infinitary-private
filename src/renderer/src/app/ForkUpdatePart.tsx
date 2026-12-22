@@ -21,17 +21,17 @@ import type { UpdateStepPresses } from "./updateStep";
 
 /**
  * The fork's one update part (FORK.md, "Updating itself"), drawn by the
- * top-right notice and the Version row alike: one top row (when main was last
- * read with a small Check for updates beside it) over a branching graph.
- * What shows only while a build, save, restart or failure is under way - its
- * line and progress, Cancel restart and the work a save waits for - sits below
- * the graph, so the graph keeps its place as they come and go. Upstream's dotted
- * line runs along the top; the fork's solid track leaves it at the commit the
- * two last shared and runs to the right edge through the running build, the
- * kept build and local main. Each action sits at its commit, Build at local
- * main and Restart at the kept build; "+N" over a stretch opens the commits in
- * it. The buttons follow the build (./forkStep.ts), the geometry is
- * ./forkGraph.ts.
+ * top-right notice and the Version row alike: a branching graph whose last row
+ * holds, at its left, when main was last read with a small Check for updates
+ * beside it, and the step's buttons, each under its commit: Build at local
+ * main and Restart at the kept build. What shows only while a build, save,
+ * restart or failure is under way - its line and progress, Cancel restart and
+ * the work a save waits for - sits below the graph, so the graph keeps its
+ * place as they come and go. Upstream's dotted line runs along the top; the
+ * fork's solid track leaves it at the commit the two last shared and runs to
+ * the right edge through the running build, the kept build and local main.
+ * "+N" over a stretch opens the commits in it. The buttons follow the build
+ * (./forkStep.ts), the geometry is ./forkGraph.ts.
  */
 
 const NOTHING_PRESSED: Omit<UpdateStepPresses, "now"> = {
@@ -332,6 +332,7 @@ function Graph({
   step,
   cutout,
   onAction,
+  checked,
 }: {
   fork: ForkUpdate;
   now: number;
@@ -339,6 +340,8 @@ function Graph({
   step: { primary?: ForkStepButton | undefined; secondary?: ForkStepButton | undefined };
   cutout: string;
   onAction: (action: ForkStepAction) => void;
+  /** When main was last read and Check for updates, at the left of the buttons' row. */
+  checked: React.ReactNode;
 }) {
   const [ref, measured] = useWidth();
   const points = trackPoints(fork);
@@ -438,7 +441,8 @@ function Graph({
       : align === "end"
         ? width
         : (xs[index] ?? 0);
-  const hasButtons = placed.some((buttons) => buttons.length > 0);
+  const shift = (align: GraphAlign) =>
+    align === "end" ? "translateX(-100%)" : align === "mid" ? "translateX(-50%)" : "none";
   const status =
     up === null
       ? ""
@@ -507,7 +511,7 @@ function Graph({
           listStyle: "none",
           margin: 0,
           padding: 0,
-          minHeight: hasButtons ? 78 : 46,
+          minHeight: 46,
         }}
       >
         {points.map((point, index) => {
@@ -527,12 +531,7 @@ function Graph({
                 alignItems:
                   align === "start" ? "flex-start" : align === "end" ? "flex-end" : "center",
                 textAlign: align === "start" ? "start" : align === "end" ? "end" : "center",
-                transform:
-                  align === "end"
-                    ? "translateX(-100%)"
-                    : align === "mid"
-                      ? "translateX(-50%)"
-                      : "none",
+                transform: shift(align),
               }}
             >
               <span style={TITLE}>{point.labels.join(" · ")}</span>
@@ -540,20 +539,43 @@ function Graph({
                 {nameOf(point)}
               </span>
               <span style={TIME}>{when(point.at)}</span>
-              {placed[index]?.map(({ button, variant }) => (
-                <span key={button.action} style={{ marginTop: 7 }}>
-                  <StepButton
-                    button={button}
-                    variant={variant}
-                    onAction={onAction}
-                    shortLabel={SHORT_LABEL[button.action]?.()}
-                  />
-                </span>
-              ))}
             </li>
           );
         })}
       </ol>
+      {/* Every child shares one grid cell, so the row takes its tallest child's height and centres the rest on it. */}
+      <div
+        data-update-actions=""
+        style={{ display: "grid", alignItems: "center", justifyItems: "left", marginTop: 3 }}
+      >
+        <div style={{ gridArea: "1 / 1" }}>{checked}</div>
+        {placed.map((buttons, index) =>
+          buttons.length === 0 ? null : (
+            <div
+              key={points[index]?.keys.join("+")}
+              data-fork-actions-at={points[index]?.keys.join(" ")}
+              style={{
+                gridArea: "1 / 1",
+                display: "flex",
+                gap: 6,
+                // physical: the graph's x coordinates run from its left and do not mirror, as its points' left does.
+                marginLeft: anchor(aligns[index] ?? "start", index),
+                transform: shift(aligns[index] ?? "start"),
+              }}
+            >
+              {buttons.map(({ button, variant }) => (
+                <StepButton
+                  key={button.action}
+                  button={button}
+                  variant={variant}
+                  onAction={onAction}
+                  shortLabel={SHORT_LABEL[button.action]?.()}
+                />
+              ))}
+            </div>
+          ),
+        )}
+      </div>
     </div>
   );
 }
@@ -759,45 +781,6 @@ export function ForkUpdatePart({
       data-fork-part=""
       style={{ display: "flex", flexDirection: "column", gap: "var(--space-3)" }}
     >
-      <div
-        data-update-top=""
-        style={{ display: "flex", alignItems: "center", justifyContent: "flex-start", gap: 3 }}
-      >
-        <div
-          data-update-checked=""
-          role="status"
-          style={{ minWidth: 0, fontSize: "var(--text-sm)", color: "var(--fg-3)" }}
-        >
-          {checked}
-        </div>
-        <IconButton
-          label={UPDATE_WORDS.check}
-          tone="quiet"
-          size={22}
-          data-update-action="check"
-          data-update-check=""
-          disabled={presses.checking || fork.building}
-          {...checkKeys}
-          onClick={() => onAction("check")}
-        >
-          <svg
-            width="13"
-            height="13"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.75"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            aria-hidden="true"
-          >
-            <path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8" />
-            <path d="M21 3v5h-5" />
-            <path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16" />
-            <path d="M8 16H3v5" />
-          </svg>
-        </IconButton>
-      </div>
       <Graph
         fork={fork}
         now={now}
@@ -805,6 +788,47 @@ export function ForkUpdatePart({
         step={step}
         cutout={cutout}
         onAction={onAction}
+        checked={
+          <div
+            data-update-check-row=""
+            style={{ display: "flex", alignItems: "center", justifyContent: "flex-start", gap: 3 }}
+          >
+            <div
+              data-update-checked=""
+              role="status"
+              style={{ minWidth: 0, fontSize: "var(--text-sm)", color: "var(--fg-3)" }}
+            >
+              {checked}
+            </div>
+            <IconButton
+              label={UPDATE_WORDS.check}
+              tone="quiet"
+              size={22}
+              data-update-action="check"
+              data-update-check=""
+              disabled={presses.checking || fork.building}
+              {...checkKeys}
+              onClick={() => onAction("check")}
+            >
+              <svg
+                width="13"
+                height="13"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.75"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8" />
+                <path d="M21 3v5h-5" />
+                <path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16" />
+                <path d="M8 16H3v5" />
+              </svg>
+            </IconButton>
+          </div>
+        }
       />
       {later && (
         <div data-update-later-row="" style={{ display: "flex", justifyContent: "flex-end" }}>

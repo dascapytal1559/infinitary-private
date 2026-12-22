@@ -155,7 +155,9 @@ test.each([380, 520])("sits on the panel grid at %s px", (width) => {
   expect(rect(caption).right).toBeCloseTo(right, 0);
   const main = host.querySelector("[data-fork-point=main]") as HTMLElement;
   expect(rect(main).right).toBeCloseTo(right, 0);
-  const build = main.querySelector("[data-update-action=build]") as HTMLElement;
+  const build = host.querySelector(
+    "[data-fork-actions-at=main] [data-update-action=build]",
+  ) as HTMLElement;
   expect(rect(build).right).toBeCloseTo(right, 0);
   expect(rect(build).left).toBeGreaterThan(left);
   // Both stretches' counts sit on one vertical axis.
@@ -176,6 +178,26 @@ test("runs the fork's track to the right edge when running is local main", () =>
   const point = host.querySelector("[data-fork-point='running main']") as HTMLElement;
   expect(rect(point).right).toBeCloseTo(right, 0);
 });
+
+// The captain's ask: "Move the checked button to the same row as building button aligned to the left."
+test.each([380, 520])(
+  "puts Checked and its refresh icon on Building…'s row, at the left, at %s px",
+  (width) => {
+    const host = draw({ ...FORK, building: true }, width, {
+      phase: "checking",
+      percent: 40,
+      notice: "Installing packages.",
+    });
+    const checked = host.querySelector("[data-update-check-row]") as HTMLElement;
+    const building = host.querySelector("[data-update-action=build]") as HTMLElement;
+    expect(building.textContent).toContain("Building…");
+    const centre = (element: Element) => rect(element).top + rect(element).height / 2;
+    expect(Math.abs(centre(checked) - centre(building))).toBeLessThanOrEqual(1);
+    expect(rect(checked).left).toBeCloseTo(inner(host).left, 0);
+    const captions = [...host.querySelectorAll("li[data-fork-point]")].map((li) => rect(li).bottom);
+    expect(rect(checked).top).toBeGreaterThanOrEqual(Math.max(...captions));
+  },
+);
 
 // The captain's ask: "new context is added above the branching graph, which causes a lot of
 // shifting of positions that are unnecessary", so what a save adds goes below the graph.
