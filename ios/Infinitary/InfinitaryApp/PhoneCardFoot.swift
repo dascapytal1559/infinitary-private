@@ -55,7 +55,7 @@ extension PhoneCardPane {
                 replyField(.face).modifier(PhoneFaceOnly(angle: turnAngle))
                     // INF-3468: the field and the margin under it, the place a typing field in a scrolling card rests.
                     .background(alignment: .top) {
-                        Color.clear.frame(height: replyHeight + PhoneTyping.margin).allowsHitTesting(false).id(Self.replyRest)
+                        Color.clear.frame(height: replyHeight + replyRestMargin).allowsHitTesting(false).id(Self.replyRest)
                     }
                     .onGeometryChange(for: CGRect.self) { $0.frame(in: .named(Self.paneSpace)) } action: { frame in
                         if pinsFrame { faceReplyFrame = frame }

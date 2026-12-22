@@ -1241,6 +1241,13 @@ struct PhoneCardPane: View {
             && scrollFrame > 0
     }
 
+    /// The margin under a resting reply gives way before the reply's top does: on an iPhone on its side the card shows
+    /// about 83 points above the keyboard, and three lines of reply take 82 of them, so the full margin cut the reply's
+    /// top under the bar. A reply taller than the room keeps none, its foot, where the caret types, at the room's foot.
+    var replyRestMargin: CGFloat {
+        scrollRoom > 0 ? min(PhoneTyping.margin, max(scrollRoom - replyHeight, 0)) : PhoneTyping.margin
+    }
+
     var restsWithChoices: Bool {
         guard let field = replyInContent, scrollRoom > 0 else { return false }
         let end = contentHeight - (typingOverflows ? PhoneTyping.margin : 0)
