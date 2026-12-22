@@ -75,6 +75,7 @@ object PhoneContract {
     const val androidSystem = "android-system"
     const val phoneSceneLevel = "phone-scene-level"
     const val outputReport = "output-report"
+    const val programUpdates = "program-updates"
     const val cardLinks = "card-links"
     const val cardLinkInput = "card-link-input"
     const val shareLinks = 10
@@ -211,6 +212,8 @@ enum class PhoneRequest(val raw: String) {
     `homeUpdateInstall`("inf:home-update:install"),
     `homeUpdateLater`("inf:home-update:later"),
     `homeUpdateCheck`("inf:home-update:check"),
+    `programUpdates`("inf:program-updates:status"),
+    `programUpdatesUpdate`("inf:program-updates:update"),
     `devicesPush`("inf:devices:push"),
     `devicesPhoneTailscale`("inf:devices:phone-tailscale"),
     `takeBack`("inf:conversation:take-back"),
@@ -248,7 +251,7 @@ enum class PhoneRequest(val raw: String) {
 
     val changes: Boolean
         get() = when (this) {
-            `converse`, `run`, `pin`, `steer`, `interrupt`, `secretEnroll`, `secretDecide`, `secretKeep`, `stepPassword`, `secretBring`, `signIn`, `signInReturn`, `signInCancel`, `integrationRemove`, `keepClient`, `integrationCheck`, `otherAccount`, `automationApply`, `automationState`, `automationPauseAll`, `automationSave`, `projectConfigure`, `runbookSet`, `runbookApply`, `homeUpdateInstall`, `homeUpdateLater`, `homeUpdateCheck`, `devicesPush`, `takeBack`, `callStart`, `callAudio`, `callCard`, `callEnd`, `callMoved`, `viewAnswer`, `devicesAddedAddressAdd`, `forkStar`, `report`, `cardLinkCreate`, `cardLinkUpdate`, `cardLinkEnd`, `cardLinkDecision`, `cardLinkRemove` -> true
+            `converse`, `run`, `pin`, `steer`, `interrupt`, `secretEnroll`, `secretDecide`, `secretKeep`, `stepPassword`, `secretBring`, `signIn`, `signInReturn`, `signInCancel`, `integrationRemove`, `keepClient`, `integrationCheck`, `otherAccount`, `automationApply`, `automationState`, `automationPauseAll`, `automationSave`, `projectConfigure`, `runbookSet`, `runbookApply`, `homeUpdateInstall`, `homeUpdateLater`, `homeUpdateCheck`, `programUpdatesUpdate`, `devicesPush`, `takeBack`, `callStart`, `callAudio`, `callCard`, `callEnd`, `callMoved`, `viewAnswer`, `devicesAddedAddressAdd`, `forkStar`, `report`, `cardLinkCreate`, `cardLinkUpdate`, `cardLinkEnd`, `cardLinkDecision`, `cardLinkRemove` -> true
             else -> false
         }
 

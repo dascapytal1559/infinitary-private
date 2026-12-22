@@ -518,6 +518,10 @@ The computer's page in Settings shows Infinitary on the computer, with where its
 Update checks first where the computer answers a check, then asks in a dialog whose open lines carry only counts, the computers that follow and that it cannot be undone, with the names closed under What stops in a box at most 200dp tall; a phone that only reads still sends Update, Update later and Check for updates.
 While the computer saves work, the line counts the running tasks it waits for, and the row keeps their names closed under Running tasks in the same box (`HomeUpdateNames`).
 
+#### Updating the programs the crew runs
+
+The line under the message box and the computer's page in Settings show the programs the crew runs and their updates, and Update opens "Update N computers?" in a dialog, as on the iPhone (`docs/ios.md`, "Updating the programs the crew runs"; `PhoneProgramUpdates`, `ProgramUpdateControls.kt`).
+
 ### Card alerts
 
 A new card or reply on a kept computer reaches the phone as an alert while the app is closed, sealed end to end as the iPhone's card pushes are (`docs/phone-push.md`, "An Android phone"; `docs/ios.md`, "Card pushes").

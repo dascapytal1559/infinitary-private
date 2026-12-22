@@ -1064,6 +1064,13 @@ Update checks first where the computer answers a check, then asks in a sheet as 
 While it moves the phone reads again every few seconds; a computer silent for a few minutes after it began restarting says someone needs to check it at the computer.
 A refused or unconfirmed press says so on the line and is never repeated on its own.
 
+### Updating the programs the crew runs
+
+The phone reads and updates the programs the crew runs on every computer through the same requests as the desktop's notice (`docs/devices.md`, "Updating the programs the crew runs"), where the computer's welcome lists `program-updates` (`homeProgramUpdates`).
+The line under the message box counts the program updates while any is offered or one runs, with Update; the computer's page in Settings always shows the Programs the crew runs row, with Update while any computer lists a program (`PhoneProgramUpdatesControls`, `PhoneProgramUpdatesViews.swift`).
+Update opens "Update 2 computers?" in a sheet as tall as its content: a row per computer with each listed program's versions and where its update stands, a computer too old to say which it runs asking for Infinitary there first, then Not now and Update, which are Escape and Return from a keyboard (`PhoneProgramUpdates`, `PhoneProgramUpdates.swift`).
+The phone reads the list once a minute, and every second while an update runs.
+
 ### Changes show at the tap
 
 Every change the captain makes on the phone shows at once and settles on the computer's own evidence (INF-2553, the captain's direction B).

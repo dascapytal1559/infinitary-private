@@ -249,6 +249,10 @@ import Observation
     public private(set) var homeUpdateChecks = false
     public private(set) var homeUpdateChecking = false
     public private(set) var homeUpdateCheckFailed = false
+    /// INF-623: the computer answers the programs the crew runs and their updates (`program-updates` in its welcome);
+    /// `programUpdates` is its last answer (docs/ios.md, "Updating the programs the crew runs").
+    public private(set) var homeProgramUpdates = false
+    public private(set) var programUpdates: PhoneProgramUpdates?
     /// INF-6888's part 3: the person's own color themes as the computer last worked them out, read from a computer whose
     /// welcome lists `own-themes-worked` and again whenever its look changes; a computer without it leaves the list
     /// this phone last read from it (`PhoneOwnThemes`), which the app's appearance keeps.
@@ -497,6 +501,17 @@ import Observation
     private func readCallsOffered() async throws {
         let answer = try await request(.callShown, as: PhoneCallsShown.self)
         homeOffersCalls = answer.shown
+    }
+
+    public func readProgramUpdates() async throws {
+        guard homeProgramUpdates else { return }
+        programUpdates = try await request(.programUpdates, as: PhoneProgramUpdates.self)
+    }
+
+    /// Update for every program offered on every computer that can take it; the answer is the list with their steps.
+    public func updatePrograms() async throws {
+        guard homeProgramUpdates, let asked = programUpdates?.request else { throw PhoneError.unavailable }
+        programUpdates = try await request(.programUpdatesUpdate, args: [asked], as: PhoneProgramUpdates.self)
     }
 
     public func readHomeUpdate() async throws {
@@ -1367,6 +1382,8 @@ import Observation
             homeUpdateChecks = homeUpdates && PhoneHomeUpdate.checks(homeVersion: frame["protocolVersion"] as? String,
                                                                      changes: homeChanges)
             if !homeUpdates { homeUpdate = nil }
+            homeProgramUpdates = homeChanges.contains(PhoneContract.programUpdates)
+            if !homeProgramUpdates { programUpdates = nil }
             homeHearsWhileReading = folded
                 || homeChanges.contains(PhoneContract.messagesWhileReading)
             // Tasks asks for the closed rows once, so an ask no read has answered yet carries over to this connection.

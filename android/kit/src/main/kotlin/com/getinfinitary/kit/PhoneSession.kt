@@ -329,6 +329,13 @@ class PhoneSession(
      */
     val homeUpdates: Boolean get() = update.homeUpdates
     val homeUpdate: StateFlow<PhoneHomeUpdate?> = update.homeUpdate
+    /**
+     * INF-623: the computer answers the programs the crew runs and their updates (`program-updates` in its welcome);
+     * `programUpdates` is its last answer (docs/android.md, "Updating the programs the crew runs").
+     */
+    var homeProgramUpdates = false; private set
+    private val _programUpdates = MutableStateFlow<PhoneProgramUpdates?>(null)
+    val programUpdates: StateFlow<PhoneProgramUpdates?> = _programUpdates.asStateFlow()
     val homeUpdateChecks: Boolean get() = update.homeUpdateChecks
     val homeUpdateChecking: StateFlow<Boolean> = update.homeUpdateChecking
     val homeUpdateCheckFailed: StateFlow<Boolean> = update.homeUpdateCheckFailed
@@ -776,6 +783,19 @@ class PhoneSession(
         if (value == PhoneReach.InReach && was != value && (homeSharesCards || homeCountsLinkInput)) scope.launch { readCardLinks() }
     }
 
+    /** Reads the programs the crew runs on every computer; a computer that does not answer them leaves nothing to read. */
+    suspend fun readProgramUpdates() {
+        if (!homeProgramUpdates) return
+        _programUpdates.value = PhoneProgramUpdates.read(ask(PhoneRequest.`programUpdates`))
+    }
+
+    /** Update for every program offered on every computer that can take it; the answer is the list with their steps. */
+    suspend fun updatePrograms() {
+        val asked = _programUpdates.value?.request
+        if (!homeProgramUpdates || asked == null) throw PhoneError.Unavailable
+        _programUpdates.value = PhoneProgramUpdates.read(ask(PhoneRequest.`programUpdatesUpdate`, listOf(asked)))
+    }
+
     /** Reads the computer's own update; a computer that does not answer it leaves nothing to read. */
     suspend fun readHomeUpdate() = update.readHomeUpdate()
 
@@ -910,6 +930,8 @@ class PhoneSession(
         if (catchUp == "reload") resyncOnReach = true
         homeTakesSignInReturn = folded || PhoneGoogleWords.signInReturn in changes
         update.welcomed(frame["protocolVersion"].text, changes)
+        homeProgramUpdates = PhoneContract.programUpdates in changes
+        if (!homeProgramUpdates) _programUpdates.value = null
         _homeTakesPushes.value = PhoneContract.phonePushFcm in changes
         homeTakesWithdrawals = PhoneContract.phonePushWithdraw in changes
         homeTakesPushCards = PhoneContract.phonePushCards in changes

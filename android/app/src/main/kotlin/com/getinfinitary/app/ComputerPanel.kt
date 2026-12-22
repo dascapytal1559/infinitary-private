@@ -210,6 +210,10 @@ internal fun ComputerPanel(home: PhoneHome, session: PhoneSession, onClose: () -
                 Spacer(Modifier.height(PhoneTheme.space2))
                 HomeUpdateControls(session, row = true)
             }
+            if (session.homeProgramUpdates) {
+                Spacer(Modifier.height(PhoneTheme.space2))
+                ProgramUpdateControls(session, row = true)
+            }
             TailscaleSection(home)
     }
     if (asking) {

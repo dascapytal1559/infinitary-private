@@ -70,6 +70,7 @@ public enum PhoneContract {
     public static let homeAddedAddresses = "home-added-addresses"
     public static let planStepsInBody = "plan-steps-in-body"
     public static let outputReport = "output-report"
+    public static let programUpdates = "program-updates"
     public static let cardLinks = "card-links"
     public static let cardLinkInput = "card-link-input"
     public static let shareLinks = 10
@@ -193,6 +194,8 @@ public enum PhoneRequest: String, Sendable {
     case homeUpdateInstall = "inf:home-update:install"
     case homeUpdateLater = "inf:home-update:later"
     case homeUpdateCheck = "inf:home-update:check"
+    case programUpdates = "inf:program-updates:status"
+    case programUpdatesUpdate = "inf:program-updates:update"
     case devicesPush = "inf:devices:push"
     case devicesPhoneTailscale = "inf:devices:phone-tailscale"
     case takeBack = "inf:conversation:take-back"
@@ -227,7 +230,7 @@ public enum PhoneRequest: String, Sendable {
     case cardLinkInput = "inf:card-link-input:card"
     case cardLinkRemove = "inf:card-link-input:remove"
     public var changes: Bool {
-        switch self { case .converse, .run, .pin, .steer, .interrupt, .secretEnroll, .secretDecide, .secretKeep, .stepPassword, .secretBring, .signIn, .signInReturn, .signInCancel, .integrationRemove, .keepClient, .integrationCheck, .otherAccount, .automationApply, .automationState, .automationPauseAll, .automationSave, .projectConfigure, .runbookSet, .runbookApply, .homeUpdateInstall, .homeUpdateLater, .homeUpdateCheck, .devicesPush, .takeBack, .callStart, .callAudio, .callCard, .callEnd, .callMoved, .viewAnswer, .devicesAddedAddressAdd, .forkStar, .report, .cardLinkCreate, .cardLinkUpdate, .cardLinkEnd, .cardLinkDecision, .cardLinkRemove: true; default: false }
+        switch self { case .converse, .run, .pin, .steer, .interrupt, .secretEnroll, .secretDecide, .secretKeep, .stepPassword, .secretBring, .signIn, .signInReturn, .signInCancel, .integrationRemove, .keepClient, .integrationCheck, .otherAccount, .automationApply, .automationState, .automationPauseAll, .automationSave, .projectConfigure, .runbookSet, .runbookApply, .homeUpdateInstall, .homeUpdateLater, .homeUpdateCheck, .programUpdatesUpdate, .devicesPush, .takeBack, .callStart, .callAudio, .callCard, .callEnd, .callMoved, .viewAnswer, .devicesAddedAddressAdd, .forkStar, .report, .cardLinkCreate, .cardLinkUpdate, .cardLinkEnd, .cardLinkDecision, .cardLinkRemove: true; default: false }
     }
 }
 

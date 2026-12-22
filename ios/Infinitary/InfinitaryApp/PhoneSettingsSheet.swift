@@ -214,6 +214,7 @@ struct PhoneSettingsSheet: View {
                 Text(PhoneMessages.phoneSettingsConversationStays(computer: session.mac.name)).font(PhoneFont.callout).foregroundStyle(PhoneTheme.secondary)
             }
             if session.homeUpdates { PhoneHomeUpdateControls(session: session, row: true) }
+            if session.homeProgramUpdates { PhoneProgramUpdatesControls(session: session, row: true) }
             if !session.isSample { PhoneTailscaleSection(tailscale: model.tailscale) }
         case .about:
             VStack(alignment: .leading, spacing: PhoneTheme.space2) {

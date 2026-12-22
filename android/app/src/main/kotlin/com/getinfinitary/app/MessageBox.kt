@@ -422,6 +422,8 @@ fun MessageBox(
         line?.let { Text(it, style = PhoneFonts.caption, color = if (problem != null) palette.warning else palette.secondary, modifier = Modifier.testTag("message-line")) }
         // The computer's own update, while the versions differ or it moves on (docs/android.md, "Updating the computer").
         if (!session.isSample && !short) HomeUpdateControls(session)
+        // The programs the crew runs, while any has an update offered or one runs ("Updating the programs the crew runs").
+        if (!session.isSample && !short) ProgramUpdateControls(session)
     }
     if (reportingReply) ReportSheet(session, PhoneOutputReport.Target.Reply) { reportingReply = false }
 }
