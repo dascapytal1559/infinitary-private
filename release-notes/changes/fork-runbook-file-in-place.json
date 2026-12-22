@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "fork-runbook-file-in-place",
+      "kind": "improvement",
+      "title": "A runbook's files open right in its Settings page",
+      "body": "In Settings, Runbooks, picking one of a runbook's files now shows it under the list instead of over the whole window, and its pictures now show as images. Close or Esc puts the file away.",
+      "area": "fork",
+      "noPicture": "A fork build's note shows no pictures.",
+      "noDocsSite": "This fork publishes no help site.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}
