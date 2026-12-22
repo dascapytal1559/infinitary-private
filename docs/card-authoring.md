@@ -630,9 +630,7 @@ Each mark's ring takes its control's shape: round for a radio, and a box with 3p
 A press on an option's mark picks the question's own option, and the mark shows it picked (`FRAME_TAG_SCRIPT`); the option's own control stays the keyboard's way to reach and pick it, its mark drawing the focus, so the chart adds no stop to the Tab order and is hidden from screen readers, which read the controls and the table.
 Under Vim or tmux keys, the card cursor treats a mark's words as its option: `{`, `}` and 1 to 9 land on them, and Space and Enter pick the option (`docs/keyboard.md`, "Selecting words by keys").
 The table as written stays where the author put it, folded as The tradeoff as a table.
-The radar tiles wrap to one column and the plane's words wrap in a narrow card, so neither scrolls sideways.
-In a plane too narrow for a pill, the As built and Recommended tags become small words beside the option's, broken only between words.
-There the ring is left out and a picked option shows by its accent border.
+The radar tiles wrap to one column and the marks' words wrap in a narrow card, so neither scrolls sideways.
 The app reads no heading's or option's words: at the `emit_card` boundary the card checks refuse only a table it could not draw (`tradeoffProblem`): fewer than two headings, a row naming no option of its question (a bare or empty `data-inf-option` names none), a row naming the question's write-in, two rows naming one option, a row without a level in every heading's cell, or no row for the option marked `data-inf-current`, or that mark on anything but an option's own input.
 A saved card whose table the check now refuses, such as one whose rows name no option, shows its options and its table as written.
 A question need not offer what the project does now: a table in a question with no option marked `data-inf-current` is sound, whatever kind of card holds it.
