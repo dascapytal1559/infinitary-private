@@ -1,5 +1,6 @@
 import { lstatSync, readdirSync, readFileSync } from "node:fs";
 import { extname, join, relative, resolve, sep } from "node:path";
+import { FINDER_METADATA } from "../../shared/finderMetadata";
 import { crewSectionsOf, type RunbookManifest, runbookManifestSchema } from "../../shared/runbooks";
 import { findUnknownAppToolPlaceholders } from "../axi/appToolWords";
 import { readCardSections } from "./cardSections";
@@ -29,9 +30,6 @@ export const GUIDANCE_FILES = new Set([
   ".avif",
   ".bmp",
 ]);
-
-/** Finder writes this view-settings file into any folder a person opens; it is no part of a runbook. */
-export const FINDER_FILE = ".DS_Store";
 
 /** Admission and every subsequent read share the guidance-only boundary. A panel folder holds
  * panel source, which the panel service checks and compiles as an added panel's while the runbook
@@ -66,7 +64,7 @@ export function checkRunbookFiles(
       const stat = lstatSync(path);
       if (stat.isSymbolicLink()) throw new Error("A runbook cannot hold symbolic links.");
       if (stat.isDirectory()) walk(path);
-      else if (stat.isFile() && name === FINDER_FILE) continue;
+      else if (stat.isFile() && name === FINDER_METADATA) continue;
       else if (
         !stat.isFile() ||
         (!inPanel(path) && !GUIDANCE_FILES.has(extname(name).toLowerCase()))

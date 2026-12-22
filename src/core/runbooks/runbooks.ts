@@ -23,6 +23,7 @@ import {
   type PolicyLocks,
 } from "@shared/managedPolicy";
 import { runbookName } from "@shared/runbookWords";
+import { FINDER_METADATA } from "../../shared/finderMetadata";
 import {
   crewSectionsOf,
   projectRunbookOf,
@@ -46,7 +47,7 @@ import type { SettingsStore } from "../storage/settingsStore";
 import { readRunbookPiece, runbookFiles } from "./browse";
 import { type CardSectionDefinition, readCardSections } from "./cardSections";
 import { type ReaderOfferDefinition, readReaderOffers } from "./readerOffers";
-import { checkRunbookFiles, FINDER_FILE } from "./runbookFiles";
+import { checkRunbookFiles } from "./runbookFiles";
 
 /**
  * How the runbook guide index opens. It names the read the first mate's
@@ -405,6 +406,8 @@ export class Runbooks {
     ];
     for (const { dir, source } of folders) {
       try {
+        // Checked here, not in the listing, so an entry that cannot be read fails alone.
+        if (basename(dir) === FINDER_METADATA && lstatSync(dir).isFile()) continue;
         const manifest = checkRunbookFiles(dir);
         // An added runbook is its record's, whose folder bears its id: files
         // changed to name another never borrow that one's grants or data.
@@ -464,7 +467,8 @@ export class Runbooks {
   }
   /**
    * A read-only copy of any runbook Settings lists outside a project: a built-in's keeps the
-   * signed bundle from an editor, and your own keeps a look in Finder from changing its folder.
+   * signed bundle from an editor, and your own keeps Finder's hidden files out of a folder
+   * `checkRunbookFiles` would then refuse.
    */
   view(id: string, temporaryRoot: string): string {
     const source = this.entries.find((entry) => entry.manifest.id === id);
@@ -517,7 +521,6 @@ export class Runbooks {
       return [];
     }
     return readdirSync(root)
-      .filter((name) => name !== FINDER_FILE)
       .sort()
       .map((name) => join(root, name));
   }
@@ -1165,7 +1168,7 @@ function textFiles(root: string, prefix = ""): Record<string, string> {
     const stat = lstatSync(join(root, file));
     if (stat.isSymbolicLink()) throw new Error("A runbook cannot link outside its folder.");
     if (stat.isDirectory()) Object.assign(files, textFiles(root, file));
-    else if (stat.isFile()) {
+    else if (stat.isFile() && name !== FINDER_METADATA) {
       const full = join(root, file);
       if (extname(name).toLowerCase() === ".md") {
         const rendered = renderAppToolMentions(readFileSync(full, "utf8"));

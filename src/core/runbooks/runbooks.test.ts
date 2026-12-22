@@ -6,6 +6,7 @@ import {
   mkdirSync,
   readdirSync,
   readFileSync,
+  rmSync,
   symlinkSync,
   writeFileSync,
 } from "node:fs";
@@ -205,45 +206,6 @@ describe("runbooks over existing prompt and skill doors", () => {
     expect(
       runbookGuidesRead(books).endsWith(readFileSync(join(dir, manifest.firstmate), "utf8").trim()),
     ).toBe(true);
-  });
-  // Intent: PERS-15. Finder wrote .DS_Store into three personal runbooks opened there, and each one
-  // stopped being available; the rest of the file rule stays as it is.
-  it("keeps a runbook on when Finder leaves .DS_Store in its folders, and still refuses any other stray file", () => {
-    const personal = join(scratchDir("inf-finder-runbook-"), "runbooks");
-    const dir = join(personal, "my-checks");
-    cpSync(join(root, "formal-verification"), dir, { recursive: true });
-    const path = join(dir, "runbook.json");
-    const { startsOff: _, ...manifest } = JSON.parse(readFileSync(path, "utf8"));
-    writeFileSync(
-      path,
-      JSON.stringify({ ...manifest, id: "my-checks", author: "You", version: "1.0.0" }),
-    );
-    const folders = ["", "skills", "skills/formal-verification", "messages"];
-    for (const folder of folders)
-      writeFileSync(join(dir, folder, ".DS_Store"), Buffer.from("\0\0\0\x01Bud1", "latin1"));
-    const listed = () =>
-      new Runbooks(root, fixture().settings, () => [], personal)
-        .list()
-        .find((book) => book.path === dir);
-    expect(listed()?.error).toBeUndefined();
-    expect(listed()).toMatchObject({ id: "my-checks", enabled: true });
-    writeFileSync(join(dir, "skills", "run.sh"), "echo hi\n");
-    expect(listed()).toMatchObject({
-      enabled: false,
-      error: expect.stringContaining("skills/run.sh is not one of those files"),
-    });
-  });
-  // Intent: INF-369. Open folder opens the folder that holds every personal runbook, so Finder can
-  // write .DS_Store beside them; it showed there as a runbook that is not available.
-  it("lists no runbook for Finder's .DS_Store beside personal runbooks, and still shows any other stray file", () => {
-    const personal = join(scratchDir("inf-finder-root-"), "runbooks");
-    mkdirSync(personal);
-    writeFileSync(join(personal, ".DS_Store"), Buffer.from("\0\0\0\x01Bud1", "latin1"));
-    writeFileSync(join(personal, "notes.md"), "Ideas for later.\n");
-    const listed = new Runbooks(root, fixture().settings, () => [], personal)
-      .list()
-      .filter((book) => book.source === "personal");
-    expect(listed.map((book) => book.name)).toEqual(["notes.md"]);
   });
   it("starts every bundled runbook but an experiment on and persists an individual switch without taking programs away", () => {
     const { db, books } = fixture();
@@ -1722,5 +1684,43 @@ describe("the first mate's explainer rules for a quick answer's replies", () => 
     const listed = books.list().find((entry) => entry.name === "bad-placeholder");
     expect(listed?.error).toContain("{{tool:not_a_real_tool}}");
     expect(() => books.crew(code)).not.toThrow();
+  });
+  // Intent: issue #751, the .DS_Store Finder writes into any folder it opens breaks no runbook.
+  it("ignores Finder's .DS_Store in the personal folder and in a runbook, and serves none of it", () => {
+    const personal = join(scratchDir("inf-finder-runbook-"), "runbooks");
+    const books = new Runbooks(root, fixture().settings, () => [], personal);
+    books.copy("formal-verification", "my-checks", "My checks");
+    const dir = join(personal, "my-checks");
+    for (const folder of [".", "messages", "skills/formal-verification"])
+      writeFileSync(join(dir, folder, ".DS_Store"), "Bud1");
+    writeFileSync(join(personal, ".DS_Store"), "Bud1");
+    const yours = books.list().filter((book) => book.source !== "builtin");
+    expect(yours.map((book) => [book.name, book.error])).toEqual([["My checks", undefined]]);
+    books.set("my-checks", true);
+    const skill = books.crew(code).skills.find((skill) => skill.name === "formal-verification");
+    expect(Object.keys(skill?.files ?? {})).toContain("SKILL.md");
+    expect(Object.keys(skill?.files ?? {})).not.toContain(".DS_Store");
+  });
+  // Intent: issue #751 asks that Finder's own file be ignored; anything else keeps its diagnosis.
+  it("still reports a link or folder named .DS_Store, and reads no declared content from the file", () => {
+    const personal = join(scratchDir("inf-finder-lookalike-"), "runbooks");
+    const books = new Runbooks(root, fixture().settings, () => [], personal);
+    books.copy("formal-verification", "my-checks", "My checks");
+    const dir = join(personal, "my-checks");
+    const error = () => books.list().find((book) => book.path === dir)?.error;
+    symlinkSync(dir, join(personal, ".DS_Store"), "dir");
+    expect(books.list().find((book) => book.name === ".DS_Store")?.error).toBe(
+      "A runbook must be a plain folder.",
+    );
+    mkdirSync(join(dir, "messages", ".DS_Store"));
+    expect(error()).toContain("messages/.DS_Store names no language");
+    rmSync(join(dir, "messages", ".DS_Store"), { recursive: true });
+    expect(error()).toBeUndefined();
+    const path = join(dir, "runbook.json");
+    const manifest = JSON.parse(readFileSync(path, "utf8"));
+    manifest.cardSections[0].partials.count = "sections/.DS_Store";
+    writeFileSync(path, JSON.stringify(manifest));
+    writeFileSync(join(dir, "sections", ".DS_Store"), "Bud1");
+    expect(error()).toContain("sections/.DS_Store is not a file in the runbook's folder");
   });
 });

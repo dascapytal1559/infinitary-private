@@ -5,6 +5,7 @@ import {
   type SavedCardSection,
   savedCardSectionSchema,
 } from "@shared/cardSections";
+import { FINDER_METADATA } from "@shared/finderMetadata";
 import { inLanguage } from "@shared/i18n/current";
 import { formatNumber, pluralCategory } from "@shared/i18n/format";
 import { isPseudoLanguage, languageFormatTag } from "@shared/i18n/languages";
@@ -19,7 +20,7 @@ import {
 import { zodRefusal } from "@shared/zodRefusal";
 import { type ZodType, z } from "zod";
 import { presentationHtmlText, presentationMarkdownText } from "../forge/presentationText";
-import { FINDER_FILE, runbookPath } from "./runbookFiles";
+import { runbookPath } from "./runbookFiles";
 
 /**
  * The languages a runbook's foot words may come in: the app's catalog
@@ -78,7 +79,14 @@ export function folderFiles(root: string): SectionFiles {
   return {
     text(file, what) {
       const path = runbookPath(root, file);
-      if (!existsSync(path) || !lstatSync(path).isFile() || lstatSync(path).isSymbolicLink())
+      // Admission skips Finder's file unchecked, so it never supplies content, under any case a
+      // case-insensitive disk would resolve to it.
+      if (
+        basename(path).toLowerCase() === FINDER_METADATA.toLowerCase() ||
+        !existsSync(path) ||
+        !lstatSync(path).isFile() ||
+        lstatSync(path).isSymbolicLink()
+      )
         throw new Error(`${what} ${file} is not a file in the runbook's folder.`);
       return readFileSync(path, "utf8");
     },
@@ -87,7 +95,7 @@ export function folderFiles(root: string): SectionFiles {
       if (!existsSync(dir)) return undefined;
       if (!lstatSync(dir).isDirectory()) throw new Error("A runbook's messages must be a folder.");
       return readdirSync(dir)
-        .filter((name) => name !== FINDER_FILE)
+        .filter((name) => !(name === FINDER_METADATA && lstatSync(join(dir, name)).isFile()))
         .sort();
     },
   };
