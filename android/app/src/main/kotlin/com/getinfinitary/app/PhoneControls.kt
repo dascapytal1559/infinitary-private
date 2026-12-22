@@ -140,7 +140,7 @@ internal fun BackChevron(size: Dp, tint: Color) {
     Icon(PhoneIcons.backChevron, contentDescription = null, tint = tint, modifier = Modifier.size(size).testTag("back-chevron"))
 }
 
-/** A short word after a name, such as Fork on a setting only this fork has, as the computer's badge marks it. */
+/** A short word after a name, such as Fork on a section or setting only this fork has, as the computer's badge marks it. */
 @Composable
 internal fun PhoneMark(words: String, tag: String) {
     val palette = LocalPalette.current

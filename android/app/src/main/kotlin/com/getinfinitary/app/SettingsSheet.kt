@@ -1018,13 +1018,7 @@ private fun SettingsRow(
         Column(Modifier.weight(1f)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(PhoneTheme.space2)) {
                 Text(title, style = PhoneFonts.body, color = palette.text)
-                if (mark != null) {
-                    Text(
-                        mark, style = PhoneFonts.micro, color = palette.accent,
-                        modifier = Modifier.background(palette.accent.copy(alpha = 0.14f), RoundedCornerShape(4.dp))
-                            .padding(horizontal = 5.dp, vertical = 1.dp).testTag("$tag-mark"),
-                    )
-                }
+                if (mark != null) PhoneMark(mark, tag = "$tag-mark")
             }
             Text(detail, style = PhoneFonts.caption, color = palette.secondary, maxLines = 2)
         }
