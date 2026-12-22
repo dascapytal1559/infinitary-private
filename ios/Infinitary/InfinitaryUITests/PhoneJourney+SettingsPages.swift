@@ -539,6 +539,8 @@ extension PhoneJourney {
         XCTAssertTrue(goLive.waitForPresence(timeout: 10), app.debugDescription)
         settingsShows(goLive, "Starred")
 
+        // Go-live build sits far down the list, and Back keeps the list where it was.
+        for _ in 0..<20 where !find.isHittable { app.swipeDown(velocity: .fast) }
         focusForPhoneTyping(find, in: app)
         find.typeText("padding cannot move")
         XCTAssertTrue(goLive.waitForAbsence(timeout: 10), app.debugDescription)
