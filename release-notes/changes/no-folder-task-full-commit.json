@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "no-folder-task-full-commit",
+      "reason": "Resolve a short commit id to the full one where a merged close is read, instead of widening the folder check; nothing a person sees changes."
+    }
+  ]
+}
