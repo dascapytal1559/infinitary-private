@@ -113,6 +113,69 @@ describe.runIf(process.platform === "darwin")(
       expect(readFileSync(join(f.root, "opened"), "utf8")).toBe(`-a ${f.installPath}\n`);
     });
 
+    // A program whose app was updated ended failed, "the program's process
+    // ended before its script did", instead of running again from its record
+    // at the next start: the script signalled the program's helper process
+    // beside the app, so it ended before the app's quit stopped it.
+    it("lets the app stop its own helpers before it signals what is left", async () => {
+      const f = install();
+      f.opens(says(f.builds));
+      const helper = spawn(
+        "bash",
+        [
+          "-c",
+          'exec -a "$1" sleep 60',
+          "_",
+          join(
+            f.installPath,
+            "Contents/Frameworks/Infinitary Helper.app/Contents/MacOS/Infinitary Helper",
+          ),
+        ],
+        { env: hostEnv() },
+      );
+      running.push(helper.pid as number);
+      const seen = join(f.root, "helper-at-quit");
+      const quit = join(f.root, "quit");
+      // The app's quit takes a moment before it stops its children, as the
+      // core's disposal runs on the next turn of the main loop.
+      program(
+        quit,
+        `sleep 60 &
+sleeper=$!
+on_term() {
+  sleep 0.5
+  # A helper that ended and was not yet reaped still answers kill -0.
+  case "$(ps -o stat= -p "$1")" in
+    "" | Z*) echo gone >"$2" ;;
+    *) echo running >"$2" ;;
+  esac
+  kill -KILL "$1" "$sleeper" 2>/dev/null
+  exit 0
+}
+trap 'on_term "$1" "$2"' TERM
+wait "$sleeper"`,
+      );
+      const app = spawn(
+        "bash",
+        [
+          "-c",
+          'exec -a "$1" bash "$2" "$3" "$4"',
+          "_",
+          join(f.installPath, "Contents/MacOS/Infinitary"),
+          quit,
+          String(helper.pid),
+          seen,
+        ],
+        { env: hostEnv() },
+      );
+      running.push(app.pid as number);
+
+      await f.run();
+
+      expect(readFileSync(seen, "utf8")).toBe("running\n");
+      expect(f.installed()).toBe("new");
+    });
+
     it("stops a copy opened meanwhile before it replaces the app", async () => {
       const f = install();
       f.opens(says(f.builds));

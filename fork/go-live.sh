@@ -101,14 +101,19 @@ done
 
 [ "$(uname -s)" = Darwin ] || fail "this builds the macOS app and runs only on a Mac"
 
+# Whether a process runs whose command line starts with this path.
+runs_from() {
+  ps -axo command= | awk -v prefix="$1" \
+    'substr($0, 1, length(prefix)) == prefix { found = 1 } END { exit !found }'
+}
+
 # Whether Infinitary runs: any process from the installed bundle (the window,
 # its helpers, or the background copy launchd keeps after the window quits;
 # a process's command line starts with its executable's path, which a search
 # never does), or any copy anywhere holding the data folder's single-instance
 # lock, Chromium's `SingletonLock` link to `<host>-<pid>`.
 infinitary_running() {
-  if ps -axo command= | awk -v prefix="${INSTALL_PATH}/Contents/" \
-    'substr($0, 1, length(prefix)) == prefix { found = 1 } END { exit !found }'; then
+  if runs_from "${INSTALL_PATH}/Contents/"; then
     return 0
   fi
   local lock
@@ -259,9 +264,11 @@ run_loaded() {
   launchctl print "gui/$(id -u)/$RUN_LABEL" >/dev/null 2>&1
 }
 
+# Signals every process of the installed app, or only those whose command
+# line starts with the path given after the signal.
 signal_app() {
-  local pid
-  for pid in $(ps -axo pid=,command= | awk -v prefix="${INSTALL_PATH}/Contents/" \
+  local pid prefix=${2:-${INSTALL_PATH}/Contents/}
+  for pid in $(ps -axo pid=,command= | awk -v prefix="$prefix" \
     '{ pid = $1; sub(/^ *[0-9]+ /, ""); if (index($0, prefix) == 1) print pid }'); do
     kill "-$1" "$pid" 2>/dev/null || true
   done
@@ -269,11 +276,22 @@ signal_app() {
 
 # Lets go of the background copy's job, ends every process of the installed
 # app, and waits for them: up to a minute, as a clean stop may take.
+# The app's own executables go first, and its helpers only once they have
+# ended: a quit stops each program's helper process itself and leaves the
+# program to run again from its record at the next start, while a helper
+# ended beside its app records the program as failed. `launchctl bootout`
+# returns before the background copy has ended, so it is no wait for this.
 stop_app() {
   if run_loaded; then
     launchctl bootout "gui/$(id -u)/$RUN_LABEL" 2>/dev/null || true
   fi
   local waited=0
+  signal_app TERM "${INSTALL_PATH}/Contents/MacOS/"
+  while runs_from "${INSTALL_PATH}/Contents/MacOS/"; do
+    [ "$waited" -lt 60 ] || return 1
+    sleep 1
+    waited=$((waited + 1))
+  done
   signal_app TERM
   while infinitary_running; do
     [ "$waited" -lt 60 ] || return 1
