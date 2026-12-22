@@ -130,9 +130,9 @@ struct PhoneSettingsSheet: View {
         .onChange(of: shown && typing, initial: shown) { was, typing in
             if shown || was { messageContext.panelCardTyping = typing }
         }
-        .onDisappear { if shown { messageContext.panelCardTyping = false; card.inFront = false } }
+        .onDisappear { if shown { messageContext.panelCardTyping = false; card.inFront = false; messageContext.onScreen.show(nil) } }
         .onChange(of: onScreen, initial: shown) { was, now in if was != nil || now != nil { messageContext.onScreen.show(now) } }
-        .onChange(of: shown ? knowledgeShown : nil, initial: true) { _, open in if let open { card.readTitle(of: open, from: session) } }
+        .task(id: shown ? knowledgeShown : nil) { if shown { await readKnowledgeTitle() } }
         // INF-3454: Integrations shows once the computer answered its connections; one that cannot hides it.
         .task(id: shown ? session.contact : nil) { if shown { await google?.refresh() } }
         .task(id: shown ? watch : nil) { if shown { await follow() } }
@@ -188,6 +188,14 @@ struct PhoneSettingsSheet: View {
 
     private var knowledgeShown: PhoneKnowledgeOpen? {
         section == .knowledge ? card.state.knowledgeShown(width: card.knowledgeWidth) : nil
+    }
+
+    /// Reads what the computer calls the rule, concept or finding open in Knowledge: the browser keeps its place by id
+    /// alone. Until the answer the page goes without an item, so a message carries what its label says.
+    private func readKnowledgeTitle() async {
+        guard let open = knowledgeShown, let read = open.read,
+              let answer = try? await session.panelAsk(read.channel, read.args) else { return }
+        card.knowledgeTitle = (open, PhoneKnowledgeOpen.title(in: answer))
     }
 
     /// The card's title row, as a panel's card draws one: Back once a section is open, the page's name, and while it

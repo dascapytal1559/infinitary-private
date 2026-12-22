@@ -22,8 +22,7 @@ extension EnvironmentValues {
     /// The Knowledge page's width in points, which decides whether its list and its inspector show side by side.
     var knowledgeWidth: Double = 0
     /// What the computer calls the rule, concept or finding the Knowledge page last had open.
-    private(set) var knowledgeTitle: (open: PhoneKnowledgeOpen, title: String?)?
-    @ObservationIgnored private var titleRead: Task<Void, Never>?
+    var knowledgeTitle: (open: PhoneKnowledgeOpen, title: String?)?
 
     func ask(_ ask: PhoneSettingsCard.Ask) { state.ask(ask, inFront: inFront) }
     func hide() { state.hide() }
@@ -31,19 +30,6 @@ extension EnvironmentValues {
     func open(_ page: PhoneSettingsCard.Page, over: Bool = false) { state.open(page, over: over) }
     func keepKnowledge(_ kept: PhoneJSON) { state.keepKnowledge(kept) }
     func keepScroll(_ offset: Double, at key: String) { state.scrolls[key] = offset }
-
-    /// Reads what the computer calls the rule, concept or finding open in Knowledge: the browser keeps its place by id
-    /// alone. Until the answer the page goes without an item, so a message carries what its label says. The read is held
-    /// here and not by the page's view, whose `task` ends for good when SwiftUI says the page disappeared as it comes to
-    /// the front (`PhoneKnowledgePage`).
-    func readTitle(of open: PhoneKnowledgeOpen, from session: ReadOnlySession) {
-        titleRead?.cancel()
-        guard let read = open.read else { return }
-        titleRead = Task {
-            guard let answer = try? await session.panelAsk(read.channel, read.args), !Task.isCancelled else { return }
-            knowledgeTitle = (open, PhoneKnowledgeOpen.title(in: answer))
-        }
-    }
 
     var section: PhoneSettingsCard.Section? {
         get { state.section }

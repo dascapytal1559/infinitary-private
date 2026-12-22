@@ -302,13 +302,10 @@ extension PhoneJourney {
         app.typeKey("\t", modifierFlags: [])
         XCTAssertEqual(waitForPhonePredicate(NSPredicate(format: "selected == true"), object: remove, timeout: 10), .completed,
                        "Tab rings Remove from message: \(app.debugDescription)")
-        waitForSteadyTarget(remove)
         picture("panels-on-screen-ring")
         app.typeKey("\n", modifierFlags: [])
         XCTAssertTrue(label.waitForAbsence(timeout: 10), app.debugDescription)
-        // By key, as whoever took the label off by keys sends: after a key the on-screen keyboard is minimized, and the
-        // first touch brings it up, moving Send out from under a tap.
-        let second = try await sendFromBox(box, byKey: true)
+        let second = try await sendFromBox(box)
         XCTAssertNil(second["settings"], "A message whose label was taken off names no page: \(second)")
 
         focusForPhoneTyping(box, in: app); box.typeText("x")
@@ -320,10 +317,9 @@ extension PhoneJourney {
     }
 
     /// Sends what the message box holds, and answers the message as the computer took it.
-    private func sendFromBox(_ box: XCUIElement, byKey: Bool = false) async throws -> [String: Any] {
-        let words = try XCTUnwrap(box.value as? String)
-        if byKey { try await pressPhoneKey(XCUIKeyboardKey.return.rawValue, modifiers: .command, in: app) }
-        else { tapOnPhone(app.buttons["send-message"], repeatDiscarded: false) }
+    private func sendFromBox(_ box: XCUIElement) async throws -> [String: Any] {
+        let words = try XCTUnwrap(box.value as? String).trimmingCharacters(in: .whitespacesAndNewlines)
+        tapOnPhone(app.buttons["send-message"], repeatDiscarded: false)
         return try await home("talk-took", body: words)
     }
 

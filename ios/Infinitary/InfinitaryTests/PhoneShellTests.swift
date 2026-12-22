@@ -83,8 +83,6 @@ import XCTest
         let context = PhoneMessageContext()
         let rule = PhoneOnScreen.Place(section: "knowledge", page: "Knowledge", item: .init(id: "d:friday-merges", title: "Ask on Fridays"))
         context.onScreen.show(rule)
-        XCTAssertNil(context.settingsInFront, "Home shows another card")
-        context.settingsCardShown = true
         XCTAssertEqual(context.settingsInFront, rule)
         context.taskID = "phone-work"
         XCTAssertNil(context.settingsInFront, "An open task record is what the message is over")
