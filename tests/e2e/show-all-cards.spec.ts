@@ -11,6 +11,7 @@ import { resizeWindow } from "./layout";
 import { regionShot } from "./pictures";
 import { seedHostedOrigins, seedProject } from "./projectSeed";
 import { expandDock, nowFrame } from "./rails";
+import { pager } from "./stack";
 import { pressKey, pressWindowKey, runFromSearch } from "./windowKeys";
 
 /**
@@ -176,6 +177,8 @@ test("Show all on Waiting on you brings back every card put aside, in every proj
       await expect.poll(() => putAside(page)).toEqual(everyCard(false));
       await expect(litView(page)).toHaveAttribute("data-card-view", "stack");
       await expect(list(page)).toHaveCount(0);
+      // The focus still holds the other project's decision back in this window.
+      await expect(pager(page, CARDS.length - 1)).toBeVisible();
       if (evidence) await regionShot(page.locator("body"), join(evidence, "stack-after.png"));
     });
 
