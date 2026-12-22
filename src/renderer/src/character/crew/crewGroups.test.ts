@@ -291,11 +291,12 @@ describe("the stage grouped by project", () => {
     expect([...drawn].sort()).toEqual(names.map((name) => `${name}-home`).sort());
   });
 
-  // The approved plan for the tilted ring: it turns once in four minutes, 1.5
-  // degrees a second the way the crew's own orbit does, a group's ring against
-  // it 1.75 times as fast, the scene's size counts the whole turn "so no zoom
-  // while moving", and reduced motion is one still frame.
-  it("turns the ring at its own pace without zooming, a group's ring against it, and holds still under reduced motion", () => {
+  // The captain's pick on INF-589, Kun's change to the tilted ring: "Stop the
+  // ring of project seats turning; each group's crew still turns". A group's
+  // ring keeps the approved plan's pace, 1.75 times the crew's own 1.5 degrees
+  // a second; the scene's size holds "so no zoom while moving", and reduced
+  // motion is one still frame.
+  it("rests the ring round the first mate, turns a group's ring at its own pace without zooming, and holds still under reduced motion", () => {
     const names = ["a", "b", "c", "d", "e"];
     const pair = { id: "github.com/pair", name: "Pair" };
     const model = stage(
@@ -342,7 +343,7 @@ describe("the stage grouped by project", () => {
     const end = read(20_000);
     expect(scenes.size).toBe(1);
     const turned = (from: number, to: number) => ((to - from + 540) % 360) - 180;
-    expect(turned(start.ring, end.ring)).toBeCloseTo(-30, 6);
+    expect(turned(start.ring, end.ring)).toBeCloseTo(0, 6);
     expect(turned(start.group, end.group)).toBeCloseTo(52.5, 6);
     const still = read(30_000, true);
     expect(still.ring).toBeCloseTo(end.ring, 9);
@@ -652,7 +653,7 @@ describe("a project joining the stage grouped by project", () => {
     model.spawn(`${project}-1`, "working", now);
   }
   // Four seconds for a spark to land or a crewmate to fall home, then a still
-  // frame, in which every group stands exactly on the ring as it has turned.
+  // frame, in which every group stands exactly on its seat.
   function settle(model: ComputerOrbits, from: number): number {
     for (let now = from; now <= from + 4000; now += 16) model.update(now);
     model.update(from + 4016, true);
@@ -742,7 +743,7 @@ describe("a project joining the stage grouped by project", () => {
   });
 
   // The captain's order for the ring: a slow travel that never jumps. A glide
-  // to a new place carries on from where the group stood, the ring turning on.
+  // to a new place carries on from where the group stood.
   it("glides each group to its new place when another joins, never jumping", () => {
     const model = crewed(["website", "shop", "studio", "billing"]);
     let now = settle(model, 16);

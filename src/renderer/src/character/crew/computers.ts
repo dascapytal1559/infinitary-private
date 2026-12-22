@@ -187,7 +187,7 @@ export class ComputerOrbits extends CrewOrbit {
   private seatingOf: { key: string; seating: Seating } | null = null;
   /** Grouped by computer, each cluster's wing, kept while it has crew (`targets`). */
   private wings = new Map<string, Side>();
-  /** How long the projects' rings have turned, seconds of the stage's clock. */
+  /** How long the organizations' rings have turned, seconds of the stage's clock. */
   private turned = 0;
   /** The page's seating while the crew sit round the first mate's ring; null with no group seated on it. */
   private seating: Seating | null = null;
@@ -621,8 +621,8 @@ export class ComputerOrbits extends CrewOrbit {
   /**
    * Each project group's target: its seat on the ring round the first mate
    * (`seatUnits`), or its place on its organization's ring, whose middle holds
-   * that seat. The ring travels as the crew's first orbit does, and an
-   * organization's turns against it and faster (`ringTurn`).
+   * that seat. The ring round the first mate rests, and an organization's
+   * turns (`ringTurn`).
    */
   private projectTargets(
     units: ReturnType<ComputerOrbits["units"]>,
@@ -646,11 +646,9 @@ export class ComputerOrbits extends CrewOrbit {
     const { seating } = this.seatingOf;
     this.seating = seating;
     for (const unit of units) {
-      const seat = seating.angles.get(unit.id) ?? 0;
-      const middle: PlaceAt = (turned) => {
-        const { x, y, near } = onSeating(seating, seat + ringTurn.top(turned));
-        return { x, y, near, light: lightAt(near) };
-      };
+      const { x, y, near } = onSeating(seating, seating.angles.get(unit.id) ?? 0);
+      const seat = { x, y, near, light: lightAt(near) };
+      const middle: PlaceAt = () => seat;
       unit.held.forEach((peer, i) => {
         const angle = unit.ring.angles[i] ?? 0;
         const at: PlaceAt = (turned) => {
@@ -1056,7 +1054,7 @@ export class ComputerOrbits extends CrewOrbit {
     if (this.grouping?.grouping === "project" && this.present().join() !== this.rosterKey)
       this.regroup();
     const legacy = super.update(now, settled, rush, warp, supernova, meteors);
-    // A still frame, under reduced motion, keeps the rings where they stand.
+    // A still frame, under reduced motion, keeps the organizations' rings where they stand.
     if (this.seating && !settled) this.turned += dt * crewMotion.projectRing.speed;
     this.settleSeats(dt, settled);
     const clusters = this.clusters();

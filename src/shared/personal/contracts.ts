@@ -718,8 +718,8 @@ export type PanelSettingValues = {
   /**
    * How the crew orbits on the desktop's home page, each a percent where 100 is the app's own look:
    * size 50 to 200 scales the whole scene; each orbit's speed 0 to 100 is a share of its own pace (0
-   * holds it still): the first mate's ring, the ring the project groups sit on, and every group's
-   * own ring; the first mate's and the groups' ring size 50 to 150 spreads their crew out or pulls
+   * holds it still): the first mate's ring, the organizations' rings on the ring the project groups
+   * sit on, which itself rests, and every group's own ring; the first mate's and the groups' ring size 50 to 150 spreads their crew out or pulls
    * them in; the project ring's stretch 0 to 100 runs from round to filling the window. A change may
    * name any of them.
    */

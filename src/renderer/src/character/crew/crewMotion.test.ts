@@ -104,9 +104,10 @@ describe("crew motion's speed", () => {
     },
   );
 
-  // The ring round the first mate turns 1.5 degrees a second (projectSeats.ts),
-  // carrying each project group on it.
-  it("turns the project ring at its own speed, 0 holding every group where it stands", () => {
+  // The ring round the first mate rests (Kun's change the captain picked on
+  // INF-589), so the project ring's speed turns the organizations' rings on it,
+  // 2.625 degrees a second (projectSeats.ts).
+  it("turns the organizations' rings on the project ring at its own speed, 0 holding every group where it stands", () => {
     const model = new ComputerOrbits(0, () => 0.5);
     const projects = ["website", "shop", "docs"];
     for (const project of projects) {
@@ -118,7 +119,12 @@ describe("crew motion's speed", () => {
       grouping: "project",
       projects: [
         { id: "scratch", name: "Scratch", builtIn: true },
-        ...projects.map((id) => ({ id, name: id, builtIn: false })),
+        ...projects.map((id) => ({
+          id,
+          name: id,
+          builtIn: false,
+          ...(id === "docs" ? {} : { organization: { id: "github.com/acme", name: "Acme" } }),
+        })),
       ],
       projectOf: (id) => id.split("-")[0],
       focus: null,

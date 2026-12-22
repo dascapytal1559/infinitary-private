@@ -15,17 +15,18 @@ export type SeatUnit = { id: string; radius: number };
 export type SeatBox = { width: number; height: number };
 
 const DEG = Math.PI / 180;
-/** The ring round the first mate turns this fast, degrees a second: once in four minutes. */
-const TOP_DEG_PER_SEC = 1.5;
+/** The crew's first orbit turns this fast, degrees a second: once in four minutes. */
+const FIRST_ORBIT_DEG_PER_SEC = 1.5;
 
 /**
- * How far each ring has turned after `turned` seconds of travel, radians: the
- * ring round the first mate the way the crew's first orbit does, and a ring
- * inside it against it and faster, by the crew orbits' own rule.
+ * How far an organization's ring has turned after `turned` seconds of travel,
+ * radians: faster than the crew's first orbit and the other way, by the crew
+ * orbits' own rule for a ring inside another. The ring round the first mate
+ * rests, since each project's sun on it is a button a person aims at.
  */
 export const ringTurn = {
-  top: (turned: number) => -turned * TOP_DEG_PER_SEC * DEG,
-  group: (turned: number) => turned * TOP_DEG_PER_SEC * (1 + GROWING_RING.innerFasterShare) * DEG,
+  group: (turned: number) =>
+    turned * FIRST_ORBIT_DEG_PER_SEC * (1 + GROWING_RING.innerFasterShare) * DEG,
 } as const;
 
 /** The most seats one page holds, whatever the room. */
@@ -125,11 +126,11 @@ export type Seating = {
   /** The ring's radius across and up and down the screen, px: the packed ring's, each stretched to fill the room. */
   across: number;
   down: number;
-  /** Each unit's angle on the ring, before it turns. */
+  /** Each unit's angle on the ring. */
   angles: Map<string, number>;
   /** The share of its size the scene keeps. */
   fit: number;
-  /** How far the scene reaches over a whole turn, clear air included, px. */
+  /** How far the scene reaches at any angle round the ring, clear air included, px. */
   halfWidth: number;
   halfHeight: number;
 };
@@ -150,8 +151,8 @@ export type SeatRoom = {
 
 /**
  * Where each unit of one page sits: in order round one ring on the crew's
- * plane. The scene's fit counts the reach of a whole turn, so it never zooms
- * while the ring turns; then the ring alone stretches, across and up and down,
+ * plane. The scene's fit counts the reach of the whole ring, so it never zooms
+ * while a group glides round it to a new seat; then the ring alone stretches, across and up and down,
  * `stretch` of the way into the room that is left, and the groups on it keep
  * their shape.
  */

@@ -240,16 +240,17 @@ Grouped by computer, the stage keeps its two wings of at most five other compute
 - **Seats share the ring.**
   `pack` finds the smallest ring on which neighbours keep today's gaps and none covers the first mate's own crew, then shares the spare room evenly.
   Groups keep their order round it, the first at the top, so one joining or leaving glides the others along the ring and passes none.
-- **It travels.**
-  The ring turns 1.5 degrees a second, once in four minutes, the way the first crew orbit turns, and the ring inside each project group turns against it 1.75 times as fast (`ringTurn`), the crew orbits' own rule (`GROWING_RING.innerFasterShare`).
-  A group holds its exact place on the turning ring and glides only when the place it is given changes (`seatGlide.ts`).
+- **It rests; the rings on it turn.**
+  The ring round the first mate holds still, so each project's sun, a button, keeps its place (the captain's pick: "Stop the ring of project seats turning; each group's crew still turns").
+  Each group's own crew keep turning, and the ring inside a project group turns 2.625 degrees a second, 1.75 times the first crew orbit's 1.5 (`ringTurn`), the crew orbits' own rule for a ring inside another (`GROWING_RING.innerFasterShare`), as it does on the phones.
+  A group glides only when the place it is given changes (`seatGlide.ts`).
   The turn runs on the stage's clock, so it slows near the pointer and stops while one rests on a crewmate, a project's sun or a group's icon ("Slowing near the pointer and the crewmate summary"); reduced motion paints one still frame.
 - **Near and far.**
   A group on the ring's far side draws its crew smaller and fainter by the amounts the first crew orbit uses, and nearer groups draw over farther ones.
   Suns, group icons and names keep their size and their light at every depth.
 - **One page while it stays readable.**
   The scene shrinks to hold every group on one page before it takes a second (the captain's ask on INF-387: "instead of this needing two pages, I wonder if we can just scale things down and fit more objects on the screen").
-  Its fit counts a whole turn, so it never zooms while the ring travels.
+  Its fit counts the whole ring, so it never zooms while a group glides round it to a new seat.
   A page holds up to eight seats down to the scene's smallest size (`CLUSTER_LAYOUT.minFit`), and up to 16 (`SEATS_PER_PAGE`) while the scene keeps half its full size (`CROWDED_PAGE`).
   Names, suns and press targets keep their screen size while the orbits and shapes shrink, so below half size the names of a project's own crew would cover each other.
   A sun stands over the names its crew carry across it, so its key or icon always reads.
@@ -607,7 +608,7 @@ CrewOrbit sets the factors in `crewMotion.ts`, one module ref like the stage clo
 
 - Size multiplies the scene's fit (`frameScene` and its stylesheet form in `sceneFrame.ts`), so the whole scene, first mate and crew alike, draws larger or smaller round the same place, and no radius or clearance in scene px changes; past 100% the scene may reach beyond the room the panels leave, and the camera's zoom stops at the larger of its natural size and that rest.
   The crew canvases draw at the larger pixel ratio so a scene drawn larger stays sharp.
-- Each speed is a lead on its orbit model's clock, the same kind the black hole's rush lends, over each whole frame step: the first mate's speed turns its ring, planes, galaxy and program rings, the groups' speed turns every group's, and the project ring's speed turns the ring the project groups sit on and the organization rings on it.
+- Each speed is a lead on its orbit model's clock, the same kind the black hole's rush lends, over each whole frame step: the first mate's speed turns its ring, planes, galaxy and program rings, the groups' speed turns every group's, and the project ring's speed turns the organization rings on the ring the project groups sit on, which itself rests.
   0 holds that orbit still while spawns, departures, packets, a waiting crewmate's circle round its blocker and the character keep their own pace.
   No orbit turns faster than its own pace, so 100 is the most.
   A change takes effect from where each orbit stands, so a slider's drag never makes the crew jump.

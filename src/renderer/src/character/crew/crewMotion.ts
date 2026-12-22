@@ -12,7 +12,7 @@ export const crewMotion = {
   size: 1,
   /** The first mate's own ring and planes: how fast they turn and how far out they stand. */
   firstMate: { speed: 1, ring: 1 },
-  /** The ring the project groups sit on: how fast it turns and how far it stretches, 0 round and 1 filling the room. */
+  /** The ring the project groups sit on, which rests: how fast the organizations' rings on it turn, and how far it stretches, 0 round and 1 filling the room. */
   projectRing: { speed: 1, stretch: 1 },
   /** Every group's own ring and planes, a computer's or a project's. */
   groups: { speed: 1, ring: 1 },
