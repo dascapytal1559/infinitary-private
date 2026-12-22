@@ -9076,10 +9076,31 @@
     <plurals name="uiCardListCount">
         <item quantity="other">카드 %1$s개</item>
     </plurals>
+    <plurals name="uiCardListCountDecisions">
+        <item quantity="other">결정 %1$s개</item>
+    </plurals>
+    <plurals name="uiCardListCountNotes">
+        <item quantity="other">알림 %1$s개</item>
+    </plurals>
+    <string name="uiCardListFilter">필터 및 정렬</string>
+    <plurals name="uiCardListHeldBack">
+        <item quantity="other">카드 %1$s개 숨김</item>
+    </plurals>
     <string name="uiCardListLabel">기다리는 카드</string>
+    <string name="uiCardListOrderGroup">순서</string>
+    <string name="uiCardListOrderNewest">최신순</string>
+    <string name="uiCardListOrderNow">지금처럼</string>
+    <string name="uiCardListOrderOldest">오래된순</string>
     <string name="uiCardListShow">목록</string>
+    <string name="uiCardListShowBoth">모두</string>
+    <string name="uiCardListShowDecisions">결정</string>
+    <string name="uiCardListShowGroup">표시</string>
+    <string name="uiCardListShowNotes">알림</string>
+    <string name="uiCardListShowTooFew">목록에는 두 개 이상이 필요함</string>
     <string name="uiCardListStack">스택</string>
     <string name="uiCardListTitle">선장님을 기다림</string>
+    <string name="uiCardListTitleDecisions">선장님을 기다림 · 결정</string>
+    <string name="uiCardListTitleNotes">선장님을 기다림 · 알림</string>
     <plurals name="uiCardListWaiting">
         <item quantity="other">다른 작업을 기다리는 카드 %1$s개</item>
     </plurals>

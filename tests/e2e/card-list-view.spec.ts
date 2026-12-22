@@ -369,4 +369,72 @@ test("the Mac’s default view shortcuts reach all three views", { tag: MAC_ONLY
   }
 });
 
+// INF-556's approved plan, from the captain's ask: "i can filter cards by
+// decision or note or both", and a sort (As now, newest first, oldest first),
+// from the list's head by keys alone; the list, its title and the pager's
+// count follow the filter, and Esc gives focus back to the button.
+// biome-ignore lint/correctness/noEmptyPattern: Playwright fixture signature.
+test("the list's Filter and sort shows decisions only and newest first, by keys", async ({}) => {
+  const userDataDir = scratchDir("infinitary-card-list-filter-");
+  seed(userDataDir);
+  const launched = await launchApp({ userDataDir, withMockProvider: true });
+  try {
+    const { page } = launched;
+    await expect(shownCard(page, seeds[0].title)).toBeVisible();
+    await viewSwitch(page, "list").click();
+    await expect(rows(page)).toHaveCount(seeds.length);
+    const filter = list(page).locator("[data-card-list-filter]");
+    const decisions = seeds.filter((row) => !("note" in row));
+
+    // Tab order: the filter, the minus, then the listbox.
+    await expect(list(page).getByRole("listbox")).toBeFocused();
+    await page.keyboard.press("Shift+Tab");
+    await page.keyboard.press("Shift+Tab");
+    await expect(filter).toBeFocused();
+
+    // Show › Decisions.
+    await page.keyboard.press("Enter");
+    await expect(page.getByRole("menuitem", { name: m.uiCardListShowGroup() })).toBeFocused();
+    await page.keyboard.press("ArrowRight");
+    await page.keyboard.press("ArrowDown");
+    await expect(
+      page.getByRole("menuitemradio", { name: m.uiCardListShowDecisions() }),
+    ).toBeFocused();
+    await page.keyboard.press("Enter");
+    await expect(page.getByRole("menu")).toHaveCount(0);
+    await expect(filter).toBeFocused();
+    await expect(rows(page)).toHaveText(decisions.map((row) => new RegExp(literal(row.title))));
+    await expect(list(page).locator("[data-card-list-title]")).toHaveText(
+      m.uiCardListTitleDecisions(),
+    );
+    await expect(page.locator("[data-card-list-count]")).toHaveText(
+      m.uiCardListCountDecisions({ count: decisions.length }),
+    );
+    await expect(filter).toHaveAttribute("data-card-list-filter-lit", "");
+
+    // Order › Newest first: the seeds arrived oldest first.
+    await page.keyboard.press("Enter");
+    await page.keyboard.press("ArrowDown");
+    await page.keyboard.press("ArrowRight");
+    await page.keyboard.press("ArrowDown");
+    await expect(
+      page.getByRole("menuitemradio", { name: m.uiCardListOrderNewest() }),
+    ).toBeFocused();
+    await page.keyboard.press("Enter");
+    await expect(rows(page)).toHaveText(
+      [...decisions].reverse().map((row) => new RegExp(literal(row.title))),
+    );
+
+    // Esc closes the menu and gives focus back to the button.
+    await page.keyboard.press("Enter");
+    await expect(page.getByRole("menu")).toHaveCount(1);
+    await page.keyboard.press("Escape");
+    await expect(page.getByRole("menu")).toHaveCount(0);
+    await expect(filter).toBeFocused();
+    await expect(rows(page)).toHaveCount(decisions.length);
+  } finally {
+    await launched.close();
+  }
+});
+
 const literal = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");

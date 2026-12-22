@@ -37,10 +37,43 @@
     "many": "{count} kart",
     "other": "{count} karty"
   },
+  "uiCardListCountDecisions": {
+    "plural": "count",
+    "one": "{count} decyzja",
+    "few": "{count} decyzje",
+    "many": "{count} decyzji",
+    "other": "{count} decyzji"
+  },
+  "uiCardListCountNotes": {
+    "plural": "count",
+    "one": "{count} notatka",
+    "few": "{count} notatki",
+    "many": "{count} notatek",
+    "other": "{count} notatki"
+  },
+  "uiCardListFilter": "Filtruj i sortuj",
+  "uiCardListHeldBack": {
+    "plural": "count",
+    "one": "{count} karta wstrzymana",
+    "few": "{count} karty wstrzymane",
+    "many": "{count} kart wstrzymanych",
+    "other": "{count} karty wstrzymanej"
+  },
   "uiCardListLabel": "Karty, które czekają na ciebie",
+  "uiCardListOrderGroup": "Kolejność",
+  "uiCardListOrderNewest": "Najnowsze najpierw",
+  "uiCardListOrderNow": "Jak teraz",
+  "uiCardListOrderOldest": "Najstarsze najpierw",
   "uiCardListShow": "Lista",
+  "uiCardListShowBoth": "Oba rodzaje",
+  "uiCardListShowDecisions": "Decyzje",
+  "uiCardListShowGroup": "Pokaż",
+  "uiCardListShowNotes": "Notatki",
+  "uiCardListShowTooFew": "Mniej niż dwie do listy",
   "uiCardListStack": "Stos",
   "uiCardListTitle": "Czeka na ciebie",
+  "uiCardListTitleDecisions": "Czeka na ciebie · Decyzje",
+  "uiCardListTitleNotes": "Czeka na ciebie · Notatki",
   "uiCardListWaiting": {
     "plural": "count",
     "one": "{count} czeka na inną pracę",

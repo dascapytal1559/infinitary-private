@@ -9958,10 +9958,40 @@
         <item quantity="many">%1$s карточек</item>
         <item quantity="other">%1$s карточки</item>
     </plurals>
+    <plurals name="uiCardListCountDecisions">
+        <item quantity="one">%1$s решение</item>
+        <item quantity="few">%1$s решения</item>
+        <item quantity="many">%1$s решений</item>
+        <item quantity="other">%1$s решения</item>
+    </plurals>
+    <plurals name="uiCardListCountNotes">
+        <item quantity="one">%1$s заметка</item>
+        <item quantity="few">%1$s заметки</item>
+        <item quantity="many">%1$s заметок</item>
+        <item quantity="other">%1$s заметки</item>
+    </plurals>
+    <string name="uiCardListFilter">Фильтр и сортировка</string>
+    <plurals name="uiCardListHeldBack">
+        <item quantity="one">%1$s карточка скрыта</item>
+        <item quantity="few">%1$s карточки скрыты</item>
+        <item quantity="many">%1$s карточек скрыто</item>
+        <item quantity="other">%1$s карточки скрыто</item>
+    </plurals>
     <string name="uiCardListLabel">Карточки, которые ждут вас</string>
+    <string name="uiCardListOrderGroup">Порядок</string>
+    <string name="uiCardListOrderNewest">Сначала новые</string>
+    <string name="uiCardListOrderNow">Как сейчас</string>
+    <string name="uiCardListOrderOldest">Сначала старые</string>
     <string name="uiCardListShow">Список</string>
+    <string name="uiCardListShowBoth">Все</string>
+    <string name="uiCardListShowDecisions">Решения</string>
+    <string name="uiCardListShowGroup">Показать</string>
+    <string name="uiCardListShowNotes">Заметки</string>
+    <string name="uiCardListShowTooFew">Для списка нужно не меньше двух</string>
     <string name="uiCardListStack">Стопка</string>
     <string name="uiCardListTitle">Ждут вас</string>
+    <string name="uiCardListTitleDecisions">Ждут вас · Решения</string>
+    <string name="uiCardListTitleNotes">Ждут вас · Заметки</string>
     <plurals name="uiCardListWaiting">
         <item quantity="one">%1$s ждёт другую работу</item>
         <item quantity="few">%1$s ждут другую работу</item>

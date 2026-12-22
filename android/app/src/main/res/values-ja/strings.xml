@@ -9076,10 +9076,31 @@
     <plurals name="uiCardListCount">
         <item quantity="other">%1$s枚のカード</item>
     </plurals>
+    <plurals name="uiCardListCountDecisions">
+        <item quantity="other">判断 %1$s件</item>
+    </plurals>
+    <plurals name="uiCardListCountNotes">
+        <item quantity="other">お知らせ %1$s件</item>
+    </plurals>
+    <string name="uiCardListFilter">絞り込みと並べ替え</string>
+    <plurals name="uiCardListHeldBack">
+        <item quantity="other">%1$s枚を非表示</item>
+    </plurals>
     <string name="uiCardListLabel">対応を待つカード</string>
+    <string name="uiCardListOrderGroup">順序</string>
+    <string name="uiCardListOrderNewest">新しい順</string>
+    <string name="uiCardListOrderNow">現在の順</string>
+    <string name="uiCardListOrderOldest">古い順</string>
     <string name="uiCardListShow">リスト</string>
+    <string name="uiCardListShowBoth">両方</string>
+    <string name="uiCardListShowDecisions">判断</string>
+    <string name="uiCardListShowGroup">表示</string>
+    <string name="uiCardListShowNotes">お知らせ</string>
+    <string name="uiCardListShowTooFew">リストには2枚以上が必要です</string>
     <string name="uiCardListStack">スタック</string>
     <string name="uiCardListTitle">あなた待ち</string>
+    <string name="uiCardListTitleDecisions">あなた待ち · 判断</string>
+    <string name="uiCardListTitleNotes">あなた待ち · お知らせ</string>
     <plurals name="uiCardListWaiting">
         <item quantity="other">他の作業待ちのカード %1$s枚</item>
     </plurals>

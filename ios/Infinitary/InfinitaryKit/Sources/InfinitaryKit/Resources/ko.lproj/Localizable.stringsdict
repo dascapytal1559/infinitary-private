@@ -4091,6 +4091,48 @@
       <string>카드 %1$ld개</string>
     </dict>
   </dict>
+  <key>uiCardListCountDecisions</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>other</key>
+      <string>결정 %1$ld개</string>
+    </dict>
+  </dict>
+  <key>uiCardListCountNotes</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>other</key>
+      <string>알림 %1$ld개</string>
+    </dict>
+  </dict>
+  <key>uiCardListHeldBack</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>other</key>
+      <string>카드 %1$ld개 숨김</string>
+    </dict>
+  </dict>
   <key>uiCardListWaiting</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>

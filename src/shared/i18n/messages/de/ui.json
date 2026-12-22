@@ -33,10 +33,37 @@
     "one": "{count} Karte",
     "other": "{count} Karten"
   },
+  "uiCardListCountDecisions": {
+    "plural": "count",
+    "one": "{count} Entscheidung",
+    "other": "{count} Entscheidungen"
+  },
+  "uiCardListCountNotes": {
+    "plural": "count",
+    "one": "{count} Notiz",
+    "other": "{count} Notizen"
+  },
+  "uiCardListFilter": "Filtern und sortieren",
+  "uiCardListHeldBack": {
+    "plural": "count",
+    "one": "{count} Karte zurückgehalten",
+    "other": "{count} Karten zurückgehalten"
+  },
   "uiCardListLabel": "Karten, die auf dich warten",
+  "uiCardListOrderGroup": "Reihenfolge",
+  "uiCardListOrderNewest": "Neueste zuerst",
+  "uiCardListOrderNow": "Wie bisher",
+  "uiCardListOrderOldest": "Älteste zuerst",
   "uiCardListShow": "Liste",
+  "uiCardListShowBoth": "Beides",
+  "uiCardListShowDecisions": "Entscheidungen",
+  "uiCardListShowGroup": "Anzeigen",
+  "uiCardListShowNotes": "Notizen",
+  "uiCardListShowTooFew": "Weniger als zwei für die Liste",
   "uiCardListStack": "Stapel",
   "uiCardListTitle": "Wartet auf dich",
+  "uiCardListTitleDecisions": "Wartet auf dich · Entscheidungen",
+  "uiCardListTitleNotes": "Wartet auf dich · Notizen",
   "uiCardListWaiting": {
     "plural": "count",
     "one": "{count} wartet auf andere Arbeit",

@@ -5295,6 +5295,60 @@
       <string>%1$ld cartes</string>
     </dict>
   </dict>
+  <key>uiCardListCountDecisions</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>%1$ld décision</string>
+      <key>many</key>
+      <string>%1$ld décisions</string>
+      <key>other</key>
+      <string>%1$ld décisions</string>
+    </dict>
+  </dict>
+  <key>uiCardListCountNotes</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>%1$ld note</string>
+      <key>many</key>
+      <string>%1$ld notes</string>
+      <key>other</key>
+      <string>%1$ld notes</string>
+    </dict>
+  </dict>
+  <key>uiCardListHeldBack</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>%1$ld carte retenue</string>
+      <key>many</key>
+      <string>%1$ld cartes retenues</string>
+      <key>other</key>
+      <string>%1$ld cartes retenues</string>
+    </dict>
+  </dict>
   <key>uiCardListWaiting</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>

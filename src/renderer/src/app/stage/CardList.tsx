@@ -1,11 +1,12 @@
 import { CARD_LEAVE, wordedNoteDone } from "@shared/cardLeave";
 import { type Card, cardPresentation, firstmateOwnCard, isPriorityCard } from "@shared/cards";
 import { cardWaitWords } from "@shared/cardWait";
-import { formatDate, formatTime } from "@shared/i18n/format";
+import { formatDate, formatNumber, formatTime } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
 import {
   type KeyboardEvent,
   type ReactNode,
+  useCallback,
   useId,
   useLayoutEffect,
   useRef,
@@ -17,17 +18,27 @@ import { taskKeyIndex } from "../../cards/taskLinks";
 import { CARD_MAX_HEIGHT, cardKindChip } from "../../design/cards/ResponseCard";
 import { Badge, type BadgeTone } from "../../design/core/Badge";
 import { IconButton } from "../../design/core/IconButton";
+import { type CascadeItem, MenuCascade } from "../../design/core/MenuCascade";
 import { useRestLabel } from "../../design/core/restLabel";
 import { StatusDot } from "../../design/core/StatusDot";
 import { TaskPriorityMark } from "../../design/core/TaskPriorityMark";
 import { TaskKeyText } from "../../design/panel/TaskKey";
 import type { CommandKeys } from "../keyHints";
-import { isHeldEntry, pagedIndex, type StackEntry } from "../stack";
+import {
+  isHeldEntry,
+  LIST_LEAST,
+  LIST_ORDERS,
+  LIST_SHOWS,
+  type ListOrder,
+  type ListShow,
+  pagedIndex,
+  type StackEntry,
+} from "../stack";
 import "./cardList.css";
 
 /**
  * The card list (design skill CardStack, "The list view"): a 48 px head with
- * the title and put-every-card-aside button, the entries the stack holds
+ * the title, the Filter and sort button and the put-every-card-aside button, the entries the stack holds
  * (one 44 px row each in the pager's order), and, each folded at its foot,
  * the cards waiting for work and the cards put aside. The head's minus is a Tab stop before the listbox; F6 lands on
  * the listbox's lit row (`cardIndex`), so the window's card commands act on
@@ -50,12 +61,26 @@ export type CardListProps = {
    */
   column?: boolean;
   minimizeAllKeys?: CommandKeys;
+  /** The head's Filter and sort; absent draws the head without it. */
+  filter?: ListFilter;
   onLight: (index: number) => void;
   onOpen: (index: number) => void;
   onPutAside: (entry: StackEntry) => void;
   onPutAllAside: () => void;
   onDone: (card: Card) => void;
   onBringBack: (card: Card) => void;
+};
+
+/**
+ * The list's Filter and sort (docs/renderer.md, "The list view"): the
+ * window's choices, how many entries each show leaves, and how to change them.
+ */
+export type ListFilter = {
+  show: ListShow;
+  order: ListOrder;
+  counts: Record<ListShow, number>;
+  onShow: (show: ListShow) => void;
+  onOrder: (order: ListOrder) => void;
 };
 
 const HEAD_HEIGHT = 48;
@@ -155,6 +180,7 @@ export function CardList({
   resting,
   column = false,
   minimizeAllKeys,
+  filter,
   onLight,
   onOpen,
   onPutAside,
@@ -246,7 +272,11 @@ export function CardList({
         }}
       >
         <div style={SPAN_ALL}>
-          <CardListHead minimizeAllKeys={minimizeAllKeys} onPutAllAside={onPutAllAside} />
+          <CardListHead
+            minimizeAllKeys={minimizeAllKeys}
+            filter={filter}
+            onPutAllAside={onPutAllAside}
+          />
         </div>
         <div
           ref={listRef}
@@ -521,11 +551,140 @@ const ellipsis: React.CSSProperties = {
   whiteSpace: "nowrap",
 };
 
+const SHOW_WORDS: Record<ListShow, () => string> = {
+  both: () => m.uiCardListShowBoth(),
+  decisions: () => m.uiCardListShowDecisions(),
+  notes: () => m.uiCardListShowNotes(),
+};
+
+const ORDER_WORDS: Record<ListOrder, () => string> = {
+  now: () => m.uiCardListOrderNow(),
+  newest: () => m.uiCardListOrderNewest(),
+  oldest: () => m.uiCardListOrderOldest(),
+};
+
+/** The list's title: "Waiting on you", naming the filter while one holds. */
+export function listTitle(show: ListShow): string {
+  if (show === "decisions") return m.uiCardListTitleDecisions();
+  if (show === "notes") return m.uiCardListTitleNotes();
+  return m.uiCardListTitle();
+}
+
+/** The menu's two groups, each opening its choices (design skill RowMenu, "A submenu"). */
+export function filterItems(filter: ListFilter): CascadeItem[] {
+  const held = filter.counts.both - filter.counts[filter.show];
+  const value = (words: string, mono = false) => (
+    <span
+      style={{
+        color: "var(--fg-3)",
+        fontSize: "var(--text-xs)",
+        ...(mono ? { fontFamily: "var(--font-mono)" } : {}),
+      }}
+    >
+      {words}
+    </span>
+  );
+  return [
+    {
+      id: "show",
+      label: m.uiCardListShowGroup(),
+      trailing: value(SHOW_WORDS[filter.show]()),
+      ...(held > 0 ? { detail: m.uiCardListHeldBack({ count: held }) } : {}),
+      submenu: {
+        label: m.uiCardListShowGroup(),
+        items: LIST_SHOWS.map((show) => {
+          const left = filter.counts[show];
+          // The list cannot draw fewer than two, so such a filter would let go at once.
+          const tooFew = show !== filter.show && show !== "both" && left < LIST_LEAST;
+          return {
+            id: show,
+            label: SHOW_WORDS[show](),
+            chosen: show === filter.show,
+            trailing: value(formatNumber(left), true),
+            ...(tooFew ? { disabled: true, detail: m.uiCardListShowTooFew() } : {}),
+            onSelect: () => filter.onShow(show),
+          };
+        }),
+      },
+    },
+    {
+      id: "order",
+      label: m.uiCardListOrderGroup(),
+      trailing: value(ORDER_WORDS[filter.order]()),
+      submenu: {
+        label: m.uiCardListOrderGroup(),
+        items: LIST_ORDERS.map((order) => ({
+          id: order,
+          label: ORDER_WORDS[order](),
+          chosen: order === filter.order,
+          onSelect: () => filter.onOrder(order),
+        })),
+      },
+    },
+  ];
+}
+
+const filterIcon = (
+  <svg
+    width="16"
+    height="16"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="1.5"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden="true"
+  >
+    <path d="M3 6h18M7 12h10M10 18h4" />
+  </svg>
+);
+
+/**
+ * The head's Filter and sort: an icon button, lit while either choice
+ * differs from the window's start, opening Show and Order. Esc or a pick
+ * gives focus back to the button.
+ */
+function FilterButton({ filter }: { filter: ListFilter }) {
+  const [open, setOpen] = useState(false);
+  const trigger = useRef<HTMLButtonElement>(null);
+  const lit = filter.show !== "both" || filter.order !== "now";
+  const close = useCallback(() => {
+    setOpen(false);
+    trigger.current?.focus();
+  }, []);
+  return (
+    <>
+      <IconButton
+        ref={trigger}
+        data-card-list-filter=""
+        data-card-list-filter-lit={lit ? "" : undefined}
+        label={m.uiCardListFilter()}
+        tone={lit ? "accent" : "neutral"}
+        aria-haspopup="menu"
+        aria-expanded={open}
+        onClick={() => (open ? close() : setOpen(true))}
+      >
+        {filterIcon}
+      </IconButton>
+      <MenuCascade
+        open={open}
+        label={m.uiCardListFilter()}
+        items={filterItems(filter)}
+        trigger={trigger}
+        onClose={close}
+      />
+    </>
+  );
+}
+
 export function CardListHead({
   minimizeAllKeys,
+  filter,
   onPutAllAside,
 }: {
   minimizeAllKeys?: CommandKeys;
+  filter?: ListFilter | undefined;
   onPutAllAside: () => void;
 }) {
   return (
@@ -553,32 +712,35 @@ export function CardListHead({
           letterSpacing: "var(--tracking-display)",
         }}
       >
-        {m.uiCardListTitle()}
+        {listTitle(filter?.show ?? "both")}
       </span>
-      <IconButton
-        data-card-list-put-all-aside=""
-        label={m.uiCardPutEveryCardAside()}
-        restWords={m.uiCardPutEveryCardAsideRest()}
-        tone="neutral"
-        keys={minimizeAllKeys?.keys}
-        aria-keyshortcuts={minimizeAllKeys?.["aria-keyshortcuts"]}
-        data-key-command={minimizeAllKeys?.["data-key-command"]}
-        onClick={onPutAllAside}
-      >
-        <svg
-          width="16"
-          height="16"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="1.5"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          aria-hidden="true"
+      <span style={{ display: "inline-flex", alignItems: "center", gap: "var(--space-1)" }}>
+        {filter && <FilterButton filter={filter} />}
+        <IconButton
+          data-card-list-put-all-aside=""
+          label={m.uiCardPutEveryCardAside()}
+          restWords={m.uiCardPutEveryCardAsideRest()}
+          tone="neutral"
+          keys={minimizeAllKeys?.keys}
+          aria-keyshortcuts={minimizeAllKeys?.["aria-keyshortcuts"]}
+          data-key-command={minimizeAllKeys?.["data-key-command"]}
+          onClick={onPutAllAside}
         >
-          {minusIcon}
-        </svg>
-      </IconButton>
+          <svg
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.5"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+          >
+            {minusIcon}
+          </svg>
+        </IconButton>
+      </span>
     </div>
   );
 }

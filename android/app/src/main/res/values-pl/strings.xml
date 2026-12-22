@@ -9958,10 +9958,40 @@
         <item quantity="many">%1$s kart</item>
         <item quantity="other">%1$s karty</item>
     </plurals>
+    <plurals name="uiCardListCountDecisions">
+        <item quantity="one">%1$s decyzja</item>
+        <item quantity="few">%1$s decyzje</item>
+        <item quantity="many">%1$s decyzji</item>
+        <item quantity="other">%1$s decyzji</item>
+    </plurals>
+    <plurals name="uiCardListCountNotes">
+        <item quantity="one">%1$s notatka</item>
+        <item quantity="few">%1$s notatki</item>
+        <item quantity="many">%1$s notatek</item>
+        <item quantity="other">%1$s notatki</item>
+    </plurals>
+    <string name="uiCardListFilter">Filtruj i sortuj</string>
+    <plurals name="uiCardListHeldBack">
+        <item quantity="one">%1$s karta wstrzymana</item>
+        <item quantity="few">%1$s karty wstrzymane</item>
+        <item quantity="many">%1$s kart wstrzymanych</item>
+        <item quantity="other">%1$s karty wstrzymanej</item>
+    </plurals>
     <string name="uiCardListLabel">Karty, które czekają na ciebie</string>
+    <string name="uiCardListOrderGroup">Kolejność</string>
+    <string name="uiCardListOrderNewest">Najnowsze najpierw</string>
+    <string name="uiCardListOrderNow">Jak teraz</string>
+    <string name="uiCardListOrderOldest">Najstarsze najpierw</string>
     <string name="uiCardListShow">Lista</string>
+    <string name="uiCardListShowBoth">Oba rodzaje</string>
+    <string name="uiCardListShowDecisions">Decyzje</string>
+    <string name="uiCardListShowGroup">Pokaż</string>
+    <string name="uiCardListShowNotes">Notatki</string>
+    <string name="uiCardListShowTooFew">Mniej niż dwie do listy</string>
     <string name="uiCardListStack">Stos</string>
     <string name="uiCardListTitle">Czeka na ciebie</string>
+    <string name="uiCardListTitleDecisions">Czeka na ciebie · Decyzje</string>
+    <string name="uiCardListTitleNotes">Czeka na ciebie · Notatki</string>
     <plurals name="uiCardListWaiting">
         <item quantity="one">%1$s czeka na inną pracę</item>
         <item quantity="few">%1$s czekają na inną pracę</item>

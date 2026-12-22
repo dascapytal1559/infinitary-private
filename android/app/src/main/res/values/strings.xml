@@ -9370,10 +9370,34 @@
         <item quantity="one">%1$s card</item>
         <item quantity="other">%1$s cards</item>
     </plurals>
+    <plurals name="uiCardListCountDecisions">
+        <item quantity="one">%1$s decision</item>
+        <item quantity="other">%1$s decisions</item>
+    </plurals>
+    <plurals name="uiCardListCountNotes">
+        <item quantity="one">%1$s note</item>
+        <item quantity="other">%1$s notes</item>
+    </plurals>
+    <string name="uiCardListFilter">Filter and sort</string>
+    <plurals name="uiCardListHeldBack">
+        <item quantity="one">%1$s card held back</item>
+        <item quantity="other">%1$s cards held back</item>
+    </plurals>
     <string name="uiCardListLabel">Cards waiting on you</string>
+    <string name="uiCardListOrderGroup">Order</string>
+    <string name="uiCardListOrderNewest">Newest first</string>
+    <string name="uiCardListOrderNow">As now</string>
+    <string name="uiCardListOrderOldest">Oldest first</string>
     <string name="uiCardListShow">List</string>
+    <string name="uiCardListShowBoth">Both</string>
+    <string name="uiCardListShowDecisions">Decisions</string>
+    <string name="uiCardListShowGroup">Show</string>
+    <string name="uiCardListShowNotes">Notes</string>
+    <string name="uiCardListShowTooFew">Fewer than two to list</string>
     <string name="uiCardListStack">Stack</string>
     <string name="uiCardListTitle">Waiting on you</string>
+    <string name="uiCardListTitleDecisions">Waiting on you · Decisions</string>
+    <string name="uiCardListTitleNotes">Waiting on you · Notes</string>
     <plurals name="uiCardListWaiting">
         <item quantity="one">%1$s waiting for other work</item>
         <item quantity="other">%1$s waiting for other work</item>

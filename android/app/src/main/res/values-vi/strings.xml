@@ -9076,10 +9076,31 @@
     <plurals name="uiCardListCount">
         <item quantity="other">%1$s thẻ</item>
     </plurals>
+    <plurals name="uiCardListCountDecisions">
+        <item quantity="other">%1$s quyết định</item>
+    </plurals>
+    <plurals name="uiCardListCountNotes">
+        <item quantity="other">%1$s ghi chú</item>
+    </plurals>
+    <string name="uiCardListFilter">Lọc và sắp xếp</string>
+    <plurals name="uiCardListHeldBack">
+        <item quantity="other">Đã ẩn %1$s thẻ</item>
+    </plurals>
     <string name="uiCardListLabel">Các thẻ đang chờ bạn</string>
+    <string name="uiCardListOrderGroup">Thứ tự</string>
+    <string name="uiCardListOrderNewest">Mới nhất trước</string>
+    <string name="uiCardListOrderNow">Như hiện tại</string>
+    <string name="uiCardListOrderOldest">Cũ nhất trước</string>
     <string name="uiCardListShow">Danh sách</string>
+    <string name="uiCardListShowBoth">Cả hai</string>
+    <string name="uiCardListShowDecisions">Quyết định</string>
+    <string name="uiCardListShowGroup">Hiển thị</string>
+    <string name="uiCardListShowNotes">Ghi chú</string>
+    <string name="uiCardListShowTooFew">Danh sách cần ít nhất hai</string>
     <string name="uiCardListStack">Xếp chồng</string>
     <string name="uiCardListTitle">Đang chờ bạn</string>
+    <string name="uiCardListTitleDecisions">Đang chờ bạn · Quyết định</string>
+    <string name="uiCardListTitleNotes">Đang chờ bạn · Ghi chú</string>
     <plurals name="uiCardListWaiting">
         <item quantity="other">%1$s đang chờ công việc khác</item>
     </plurals>

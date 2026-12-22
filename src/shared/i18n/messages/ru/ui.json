@@ -37,10 +37,43 @@
     "many": "{count} карточек",
     "other": "{count} карточки"
   },
+  "uiCardListCountDecisions": {
+    "plural": "count",
+    "one": "{count} решение",
+    "few": "{count} решения",
+    "many": "{count} решений",
+    "other": "{count} решения"
+  },
+  "uiCardListCountNotes": {
+    "plural": "count",
+    "one": "{count} заметка",
+    "few": "{count} заметки",
+    "many": "{count} заметок",
+    "other": "{count} заметки"
+  },
+  "uiCardListFilter": "Фильтр и сортировка",
+  "uiCardListHeldBack": {
+    "plural": "count",
+    "one": "{count} карточка скрыта",
+    "few": "{count} карточки скрыты",
+    "many": "{count} карточек скрыто",
+    "other": "{count} карточки скрыто"
+  },
   "uiCardListLabel": "Карточки, которые ждут вас",
+  "uiCardListOrderGroup": "Порядок",
+  "uiCardListOrderNewest": "Сначала новые",
+  "uiCardListOrderNow": "Как сейчас",
+  "uiCardListOrderOldest": "Сначала старые",
   "uiCardListShow": "Список",
+  "uiCardListShowBoth": "Все",
+  "uiCardListShowDecisions": "Решения",
+  "uiCardListShowGroup": "Показать",
+  "uiCardListShowNotes": "Заметки",
+  "uiCardListShowTooFew": "Для списка нужно не меньше двух",
   "uiCardListStack": "Стопка",
   "uiCardListTitle": "Ждут вас",
+  "uiCardListTitleDecisions": "Ждут вас · Решения",
+  "uiCardListTitleNotes": "Ждут вас · Заметки",
   "uiCardListWaiting": {
     "plural": "count",
     "one": "{count} ждёт другую работу",
