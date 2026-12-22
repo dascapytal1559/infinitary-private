@@ -30,15 +30,7 @@ import {
   shellPreferencesSchema,
 } from "../preferences";
 import { programsViewSchema } from "../programs";
-import {
-  PROJECT_GROUP_NAME_MAX,
-  projectGroupAskSchema,
-  projectGroupAuthoritySchema,
-  projectGroupChangedSchema,
-  projectGroupChangeSchema,
-  projectGroupPreviewSchema,
-  projectGroupsViewSchema,
-} from "../projectGroups";
+import { projectGroupAskSchema, projectGroupPreviewSchema } from "../projectGroups";
 import { projectPanelViewSchema } from "../projectPanels";
 import { runbookAboutSchema, runbookViewSchema } from "../runbooks";
 import {
@@ -108,9 +100,7 @@ export const settingsChannels = {
   },
   // A project's icon (docs/crew-orbits.md, "Project suns",
   // `project-icons.md`): read by the hash the board names, and set or cleared
-  // from the picture's bytes or a file on the first mate's computer. A group's
-  // is set the same way under `groupIconKey` (`group-icons.md`), and its answer
-  // says whether it had one, since the projects list does not name every group.
+  // from the picture's bytes or a file on the first mate's computer.
   "inf:projects:icon": {
     effect: "read",
     surface: "core",
@@ -131,48 +121,16 @@ export const settingsChannels = {
         ])
         .nullable(),
     ]),
-    response: z.object({
-      id: z.string(),
-      name: z.string(),
-      cleared: z.boolean(),
-      had: z.boolean().optional(),
-    }),
+    response: z.object({ id: z.string(), name: z.string(), cleared: z.boolean() }),
   },
-  // Project groups (docs/crew-orbits.md, "Project groups", `project-groups.md`):
-  // every group with who is in it, what a change would do to who reads its
-  // rules, and one change. Settings sends the digest of what it showed.
-  "inf:projects:groups": {
-    effect: "read",
-    surface: "core",
-    reach: "views",
-    request: z.tuple([]),
-    response: projectGroupsViewSchema,
-  },
+  // What moving repositories to another project would do to who reads which
+  // rules (docs/crew-orbits.md, "Project groups", `project-groups.md`).
   "inf:projects:groups:preview": {
     effect: "read",
     surface: "core",
     reach: "views",
     request: z.tuple([projectGroupAskSchema]),
     response: projectGroupPreviewSchema,
-  },
-  "inf:projects:groups:set": {
-    effect: "change",
-    surface: "core",
-    reach: "views",
-    request: z.tuple([projectGroupChangeSchema, projectGroupAuthoritySchema.optional()]),
-    response: projectGroupChangedSchema,
-  },
-  // How a window from before project groups names an organization's group,
-  // now the group carried over from it; null gives it its owner's name.
-  "inf:projects:name-organization": {
-    effect: "change",
-    surface: "core",
-    reach: "views",
-    request: z.tuple([
-      z.string().min(1),
-      z.string().trim().min(1).max(PROJECT_GROUP_NAME_MAX).nullable(),
-    ]),
-    response: z.object({ id: z.string(), name: z.string(), was: z.string() }),
   },
   // A project's own tags (docs/task-tags.md, `project-tags.md`): add one,
   // edit its name or description, or remove it from every task. Settings

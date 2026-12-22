@@ -6421,10 +6421,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "project-settings": true,
     "project-move": true,
     "project-name": true,
-    "project-group": [
-      "ruling",
-      "A group's rules may give permission, so only Settings, which lists them first, or the captain's cited words change who reads them"
-    ],
     "project-icon": [
       "not-a-setting",
       "Takes a picture file from the computer; an icon is set in Settings → Projects"
@@ -116784,35 +116780,35 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function projectsGroupJoinedChoices() {
     switch (currentLanguage()) {
       case "ar":
-        return `«اجعلها تسري» يجعل أي إذن في هذه التوجيهات موافقة منك هناك أيضًا. «ليس الآن» يستثني الأذونات، ويمكنك تغيير ذلك لاحقًا من الإعدادات ← المشاريع.`;
+        return `«اجعلها تسري» يجعل أي إذن في هذه التوجيهات موافقة منك هناك أيضًا. «ليس الآن» يستثني الأذونات.`;
       case "de":
-        return `„Zählen lassen“ macht jede Erlaubnis in diesen Vorgaben auch dort zu einem Ja. „Nicht jetzt“ lässt Erlaubnisse außen vor; das kannst du später unter Einstellungen → Projekte ändern.`;
+        return `„Zählen lassen“ macht jede Erlaubnis in diesen Vorgaben auch dort zu einem Ja. „Nicht jetzt“ lässt Erlaubnisse außen vor.`;
       case "es":
-        return `Dejar que cuenten hace que cualquier permiso de estas directrices valga como un sí también allí. Ahora no deja fuera los permisos, y puedes cambiarlo después en Configuración → Proyectos.`;
+        return `Dejar que cuenten hace que cualquier permiso de estas directrices valga como un sí también allí. Ahora no deja fuera los permisos.`;
       case "fr":
-        return `Les faire compter donne à toute autorisation de ces consignes la valeur d’un oui là-bas aussi. Pas maintenant laisse les autorisations de côté, et vous pourrez changer cela plus tard dans Réglages → Projets.`;
+        return `Les faire compter donne à toute autorisation de ces consignes la valeur d’un oui là-bas aussi. Pas maintenant laisse les autorisations de côté.`;
       case "ja":
-        return `「有効にする」を選ぶと、これらの方針にある許可がそこでもあなたの承諾になります。「今はしない」では許可は含まれず、後で 設定 → プロジェクト で変更できます。`;
+        return `「有効にする」を選ぶと、これらの方針にある許可がそこでもあなたの承諾になります。「今はしない」では許可は含まれません。`;
       case "ko":
-        return `효력 갖게 하기를 누르면 이 지침들의 허락이 그곳에서도 선장님의 동의가 돼요. 나중에를 누르면 허락은 빠지고, 설정 → 프로젝트에서 나중에 바꿀 수 있어요.`;
+        return `효력 갖게 하기를 누르면 이 지침들의 허락이 그곳에서도 선장님의 동의가 돼요. 나중에를 누르면 허락은 빠져요.`;
       case "pl":
-        return `„Niech się liczą” sprawia, że każda zgoda w tych wytycznych jest twoim „tak” także tam. „Nie teraz” pomija zgody i możesz to później zmienić w sekcji Ustawienia → Projekty.`;
+        return `„Niech się liczą” sprawia, że każda zgoda w tych wytycznych jest twoim „tak” także tam. „Nie teraz” pomija zgody.`;
       case "pt-BR":
-        return `Deixar contarem faz qualquer permissão destas diretrizes valer como um sim ali também. Agora não deixa as permissões de fora, e você pode mudar isso depois em Ajustes → Projetos.`;
+        return `Deixar contarem faz qualquer permissão destas diretrizes valer como um sim ali também. Agora não deixa as permissões de fora.`;
       case "ru":
-        return `«Пусть действуют» делает каждое разрешение в этих указаниях вашим «да» и там. «Не сейчас» оставляет разрешения в стороне, и позже это можно изменить в разделе «Настройки → Проекты».`;
+        return `«Пусть действуют» делает каждое разрешение в этих указаниях вашим «да» и там. «Не сейчас» оставляет разрешения в стороне.`;
       case "vi":
-        return `Cho có hiệu lực khiến mọi sự cho phép trong các chỉ dẫn này cũng là lời đồng ý của bạn ở đó. Để sau bỏ qua các sự cho phép, và bạn có thể đổi lại trong Cài đặt → Dự án.`;
+        return `Cho có hiệu lực khiến mọi sự cho phép trong các chỉ dẫn này cũng là lời đồng ý của bạn ở đó. Để sau bỏ qua các sự cho phép.`;
       case "zh-Hans":
-        return `“让许可生效”会使这些指引中的许可在那里也算作你的同意。“暂不”则不含许可，之后可在 设置 → 项目 中更改。`;
+        return `“让许可生效”会使这些指引中的许可在那里也算作你的同意。“暂不”则不含许可。`;
       case "zh-Hant":
-        return `「讓許可生效」會使這些指引中的許可在那裡也算作你的同意。「暫時不要」則不含許可，之後可在 設定 → 專案 中變更。`;
+        return `「讓許可生效」會使這些指引中的許可在那裡也算作你的同意。「暫時不要」則不含許可。`;
       case "en-XA":
-        return `[Ļéţ ţĥéɱ çöûñţ ɱáķéš áñý þéŕɱîššîöñ îñ ţĥéšé ðîŕéçţîöñš á ýéš ţĥéŕé ţöö. Ñöţ ñöŵ ļéáṽéš þéŕɱîššîöñš öûţ, áñð ýöû çáñ çĥáñĝé ţĥáţ ļáţéŕ îñ Šéţţîñĝš → Þŕöĵéçţš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+        return `[Ļéţ ţĥéɱ çöûñţ ɱáķéš áñý þéŕɱîššîöñ îñ ţĥéšé ðîŕéçţîöñš á ýéš ţĥéŕé ţöö. Ñöţ ñöŵ ļéáṽéš þéŕɱîššîöñš öûţ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮Let them count makes any permission in these directions a yes there too. Not now leaves permissions out, and you can change that later in Settings → Projects.‬`;
+        return `‮Let them count makes any permission in these directions a yes there too. Not now leaves permissions out.‬`;
     }
-    return `Let them count makes any permission in these directions a yes there too. Not now leaves permissions out, and you can change that later in Settings → Projects.`;
+    return `Let them count makes any permission in these directions a yes there too. Not now leaves permissions out.`;
   }
   function projectsGroupJoinedCounts(input2) {
     const group = input2.group;
@@ -116889,125 +116885,124 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function projectsGroupJoinedLead(input2) {
     const count = formatNumber(input2.count);
     const group = input2.group;
-    const organization = input2.organization;
     const project = input2.project;
     switch (currentLanguage()) {
       case "ar":
         switch (pluralCategory(input2.count)) {
           case "zero":
-            return `انضم ${project} إلى ${group} عبر ${organization}. يقرأ بالفعل ${count} توجيه، ولا يسري هناك أي إذن بعد:`;
+            return `انضم ${project} إلى ${group}. يقرأ بالفعل ${count} توجيه، ولا يسري هناك أي إذن بعد:`;
           case "one":
-            return `انضم ${project} إلى ${group} عبر ${organization}. يقرأ بالفعل ${count} توجيه، ولا يسري هناك أي إذن بعد:`;
+            return `انضم ${project} إلى ${group}. يقرأ بالفعل ${count} توجيه، ولا يسري هناك أي إذن بعد:`;
           case "two":
-            return `انضم ${project} إلى ${group} عبر ${organization}. يقرأ بالفعل ${count} توجيهين، ولا يسري هناك أي إذن بعد:`;
+            return `انضم ${project} إلى ${group}. يقرأ بالفعل ${count} توجيهين، ولا يسري هناك أي إذن بعد:`;
           case "few":
-            return `انضم ${project} إلى ${group} عبر ${organization}. يقرأ بالفعل ${count} توجيهات، ولا يسري هناك أي إذن بعد:`;
+            return `انضم ${project} إلى ${group}. يقرأ بالفعل ${count} توجيهات، ولا يسري هناك أي إذن بعد:`;
           case "many":
-            return `انضم ${project} إلى ${group} عبر ${organization}. يقرأ بالفعل ${count} توجيهًا، ولا يسري هناك أي إذن بعد:`;
+            return `انضم ${project} إلى ${group}. يقرأ بالفعل ${count} توجيهًا، ولا يسري هناك أي إذن بعد:`;
           default:
-            return `انضم ${project} إلى ${group} عبر ${organization}. يقرأ بالفعل ${count} توجيه، ولا يسري هناك أي إذن بعد:`;
+            return `انضم ${project} إلى ${group}. يقرأ بالفعل ${count} توجيه، ولا يسري هناك أي إذن بعد:`;
         }
       case "de":
         switch (pluralCategory(input2.count)) {
           case "one":
-            return `${project} ist über ${organization} zu ${group} gekommen. Es liest bereits ${count} Vorgabe, aber noch zählt dort keine Erlaubnis daraus:`;
+            return `${project} ist zu ${group} gekommen. Es liest bereits ${count} Vorgabe, aber noch zählt dort keine Erlaubnis daraus:`;
           default:
-            return `${project} ist über ${organization} zu ${group} gekommen. Es liest bereits ${count} Vorgaben, aber noch zählt dort keine Erlaubnis daraus:`;
+            return `${project} ist zu ${group} gekommen. Es liest bereits ${count} Vorgaben, aber noch zählt dort keine Erlaubnis daraus:`;
         }
       case "es":
         switch (pluralCategory(input2.count)) {
           case "one":
-            return `${project} se unió a ${group} por ${organization}. Ya lee ${count} directriz, y ningún permiso que den cuenta allí todavía:`;
+            return `${project} se unió a ${group}. Ya lee ${count} directriz, y ningún permiso que den cuenta allí todavía:`;
           case "many":
-            return `${project} se unió a ${group} por ${organization}. Ya lee ${count} de directrices, y ningún permiso que den cuenta allí todavía:`;
+            return `${project} se unió a ${group}. Ya lee ${count} de directrices, y ningún permiso que den cuenta allí todavía:`;
           default:
-            return `${project} se unió a ${group} por ${organization}. Ya lee ${count} directrices, y ningún permiso que den cuenta allí todavía:`;
+            return `${project} se unió a ${group}. Ya lee ${count} directrices, y ningún permiso que den cuenta allí todavía:`;
         }
       case "fr":
         switch (pluralCategory(input2.count)) {
           case "one":
-            return `${project} a rejoint ${group} par ${organization}. Il lit déjà ${count} consigne, et aucune autorisation donnée n’y compte encore :`;
+            return `${project} a rejoint ${group}. Il lit déjà ${count} consigne, et aucune autorisation donnée n’y compte encore :`;
           case "many":
-            return `${project} a rejoint ${group} par ${organization}. Il lit déjà ${count} consignes, et aucune autorisation donnée n’y compte encore :`;
+            return `${project} a rejoint ${group}. Il lit déjà ${count} consignes, et aucune autorisation donnée n’y compte encore :`;
           default:
-            return `${project} a rejoint ${group} par ${organization}. Il lit déjà ${count} consignes, et aucune autorisation donnée n’y compte encore :`;
+            return `${project} a rejoint ${group}. Il lit déjà ${count} consignes, et aucune autorisation donnée n’y compte encore :`;
         }
       case "ja":
         switch (pluralCategory(input2.count)) {
           default:
-            return `${project} は ${organization} を通じて ${group} に加わりました。すでに方針${count}件を読んでいますが、その中の許可はまだそこでは有効ではありません:`;
+            return `${project} は ${group} に加わりました。すでに方針${count}件を読んでいますが、その中の許可はまだそこでは有効ではありません:`;
         }
       case "ko":
         switch (pluralCategory(input2.count)) {
           default:
-            return `${project}이(가) ${organization}을(를) 통해 ${group}에 들어왔어요. 이미 지침 ${count}개를 읽지만, 그 안의 허락은 아직 그곳에서 효력이 없어요:`;
+            return `${project}이(가) ${group}에 들어왔어요. 이미 지침 ${count}개를 읽지만, 그 안의 허락은 아직 그곳에서 효력이 없어요:`;
         }
       case "pl":
         switch (pluralCategory(input2.count)) {
           case "one":
-            return `Projekt ${project} dołączył do grupy ${group} przez organizację ${organization}. Czyta już ${count} wytyczną, ale żadna zgoda jeszcze się tam nie liczy:`;
+            return `Projekt ${project} dołączył do grupy ${group}. Czyta już ${count} wytyczną, ale żadna zgoda jeszcze się tam nie liczy:`;
           case "few":
-            return `Projekt ${project} dołączył do grupy ${group} przez organizację ${organization}. Czyta już ${count} wytyczne, ale żadna zgoda jeszcze się tam nie liczy:`;
+            return `Projekt ${project} dołączył do grupy ${group}. Czyta już ${count} wytyczne, ale żadna zgoda jeszcze się tam nie liczy:`;
           case "many":
-            return `Projekt ${project} dołączył do grupy ${group} przez organizację ${organization}. Czyta już ${count} wytycznych, ale żadna zgoda jeszcze się tam nie liczy:`;
+            return `Projekt ${project} dołączył do grupy ${group}. Czyta już ${count} wytycznych, ale żadna zgoda jeszcze się tam nie liczy:`;
           default:
-            return `Projekt ${project} dołączył do grupy ${group} przez organizację ${organization}. Czyta już ${count} wytycznej, ale żadna zgoda jeszcze się tam nie liczy:`;
+            return `Projekt ${project} dołączył do grupy ${group}. Czyta już ${count} wytycznej, ale żadna zgoda jeszcze się tam nie liczy:`;
         }
       case "pt-BR":
         switch (pluralCategory(input2.count)) {
           case "one":
-            return `${project} entrou em ${group} por ${organization}. Ele já lê ${count} diretriz, e nenhuma permissão conta ali ainda:`;
+            return `${project} entrou em ${group}. Ele já lê ${count} diretriz, e nenhuma permissão conta ali ainda:`;
           case "many":
-            return `${project} entrou em ${group} por ${organization}. Ele já lê ${count} diretrizes, e nenhuma permissão conta ali ainda:`;
+            return `${project} entrou em ${group}. Ele já lê ${count} diretrizes, e nenhuma permissão conta ali ainda:`;
           default:
-            return `${project} entrou em ${group} por ${organization}. Ele já lê ${count} diretrizes, e nenhuma permissão conta ali ainda:`;
+            return `${project} entrou em ${group}. Ele já lê ${count} diretrizes, e nenhuma permissão conta ali ainda:`;
         }
       case "ru":
         switch (pluralCategory(input2.count)) {
           case "one":
-            return `Проект ${project} попал в группу ${group} через ${organization}. Он уже читает ${count} указание, но ни одно разрешение там пока не действует:`;
+            return `Проект ${project} попал в группу ${group}. Он уже читает ${count} указание, но ни одно разрешение там пока не действует:`;
           case "few":
-            return `Проект ${project} попал в группу ${group} через ${organization}. Он уже читает ${count} указания, но ни одно разрешение там пока не действует:`;
+            return `Проект ${project} попал в группу ${group}. Он уже читает ${count} указания, но ни одно разрешение там пока не действует:`;
           case "many":
-            return `Проект ${project} попал в группу ${group} через ${organization}. Он уже читает ${count} указаний, но ни одно разрешение там пока не действует:`;
+            return `Проект ${project} попал в группу ${group}. Он уже читает ${count} указаний, но ни одно разрешение там пока не действует:`;
           default:
-            return `Проект ${project} попал в группу ${group} через ${organization}. Он уже читает ${count} указания, но ни одно разрешение там пока не действует:`;
+            return `Проект ${project} попал в группу ${group}. Он уже читает ${count} указания, но ни одно разрешение там пока не действует:`;
         }
       case "vi":
         switch (pluralCategory(input2.count)) {
           default:
-            return `${project} đã vào ${group} qua ${organization}. Dự án đã đọc ${count} chỉ dẫn, nhưng chưa có sự cho phép nào có hiệu lực ở đó:`;
+            return `${project} đã vào ${group}. Dự án đã đọc ${count} chỉ dẫn, nhưng chưa có sự cho phép nào có hiệu lực ở đó:`;
         }
       case "zh-Hans":
         switch (pluralCategory(input2.count)) {
           default:
-            return `${project} 通过 ${organization} 加入了 ${group}。它已在读取 ${count} 条指引，但其中的许可在那里尚未生效：`;
+            return `${project} 加入了 ${group}。它已在读取 ${count} 条指引，但其中的许可在那里尚未生效：`;
         }
       case "zh-Hant":
         switch (pluralCategory(input2.count)) {
           default:
-            return `${project} 透過 ${organization} 加入了 ${group}。它已在讀取 ${count} 項指引，但其中的許可在那裡尚未生效：`;
+            return `${project} 加入了 ${group}。它已在讀取 ${count} 項指引，但其中的許可在那裡尚未生效：`;
         }
       case "en-XA":
         switch (pluralCategory(input2.count, "en")) {
           case "one":
-            return `[${project} ĵöîñéð ${group} ţĥŕöûĝĥ ${organization}. Îţ áļŕéáðý ŕéáðš ţĥîš ðîŕéçţîöñ, áñð áñý þéŕɱîššîöñ îñ îţ ðöéš ñöţ çöûñţ ţĥéŕé ýéţ: ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+            return `[${project} ĵöîñéð ${group}. Îţ áļŕéáðý ŕéáðš ţĥîš ðîŕéçţîöñ, áñð áñý þéŕɱîššîöñ îñ îţ ðöéš ñöţ çöûñţ ţĥéŕé ýéţ: ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
           default:
-            return `[${project} ĵöîñéð ${group} ţĥŕöûĝĥ ${organization}. Îţ áļŕéáðý ŕéáðš ţĥéšé ${count} ðîŕéçţîöñš, áñð áñý þéŕɱîššîöñ îñ ţĥéɱ ðöéš ñöţ çöûñţ ţĥéŕé ýéţ: ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+            return `[${project} ĵöîñéð ${group}. Îţ áļŕéáðý ŕéáðš ţĥéšé ${count} ðîŕéçţîöñš, áñð áñý þéŕɱîššîöñ îñ ţĥéɱ ðöéš ñöţ çöûñţ ţĥéŕé ýéţ: ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
         }
       case "ar-XB":
         switch (pluralCategory(input2.count, "en")) {
           case "one":
-            return `${project}‮ joined ‬${group}‮ through ‬${organization}‮. It already reads this direction, and any permission in it does not count there yet:‬`;
+            return `${project}‮ joined ‬${group}‮. It already reads this direction, and any permission in it does not count there yet:‬`;
           default:
-            return `${project}‮ joined ‬${group}‮ through ‬${organization}‮. It already reads these ‬${count}‮ directions, and any permission in them does not count there yet:‬`;
+            return `${project}‮ joined ‬${group}‮. It already reads these ‬${count}‮ directions, and any permission in them does not count there yet:‬`;
         }
     }
     switch (pluralCategory(input2.count)) {
       case "one":
-        return `${project} joined ${group} through ${organization}. It already reads this direction, and any permission in it does not count there yet:`;
+        return `${project} joined ${group}. It already reads this direction, and any permission in it does not count there yet:`;
       default:
-        return `${project} joined ${group} through ${organization}. It already reads these ${count} directions, and any permission in them does not count there yet:`;
+        return `${project} joined ${group}. It already reads these ${count} directions, and any permission in them does not count there yet:`;
     }
   }
   function projectsGroupJoinedTitle(input2) {
@@ -117044,336 +117039,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Let permissions from ‬${group}‮ count in ‬${project}‮?‬`;
     }
     return `Let permissions from ${group} count in ${project}?`;
-  }
-  function projectsGroupLeftApply() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `أخرجه`;
-      case "de":
-        return `Herausnehmen`;
-      case "es":
-        return `Sacarlo`;
-      case "fr":
-        return `Le retirer`;
-      case "ja":
-        return `外す`;
-      case "ko":
-        return `빼기`;
-      case "pl":
-        return `Wyłącz z grupy`;
-      case "pt-BR":
-        return `Tirar`;
-      case "ru":
-        return `Убрать из группы`;
-      case "vi":
-        return `Đưa ra khỏi nhóm`;
-      case "zh-Hans":
-        return `移出`;
-      case "zh-Hant":
-        return `移出`;
-      case "en-XA":
-        return `[Ţáķé îţ öûţ ~~~~]`;
-      case "ar-XB":
-        return `‮Take it out‬`;
-    }
-    return `Take it out`;
-  }
-  function projectsGroupLeftChoices() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `«أخرجه» ينهي هذه التوجيهات هناك. «أبقه» يضيف المشروع إلى المجموعة يدويًا، ويسري هناك أي إذن فيها.`;
-      case "de":
-        return `„Herausnehmen“ beendet diese Vorgaben dort. „Drin lassen“ fügt das Projekt der Gruppe von Hand hinzu, und jede Erlaubnis darin zählt dort.`;
-      case "es":
-        return `Sacarlo pone fin a estas directrices allí. Dejarlo dentro agrega el proyecto al grupo a mano, y cualquier permiso que den cuenta allí.`;
-      case "fr":
-        return `Le retirer met fin à ces consignes là-bas. Le garder ajoute le projet au groupe à la main, et toute autorisation qu’elles donnent y compte.`;
-      case "ja":
-        return `「外す」を選ぶと、そこでこれらの方針は終わります。「残す」を選ぶと、プロジェクトを手動でグループに追加し、方針にある許可がそこで有効になります。`;
-      case "ko":
-        return `빼기를 누르면 그곳에서 이 지침들이 끝나요. 남겨 두기를 누르면 프로젝트를 그룹에 직접 추가하고, 지침의 허락이 그곳에서 효력을 가져요.`;
-      case "pl":
-        return `„Wyłącz z grupy” kończy tam działanie tych wytycznych. „Zostaw w grupie” dodaje projekt ręcznie i każda zgoda w nich się tam liczy.`;
-      case "pt-BR":
-        return `Tirar encerra estas diretrizes ali. Manter adiciona o projeto ao grupo à mão, e qualquer permissão delas conta ali.`;
-      case "ru":
-        return `«Убрать из группы» прекращает там действие этих указаний. «Оставить в группе» добавляет проект вручную, и каждое разрешение в них там действует.`;
-      case "vi":
-        return `Đưa ra khỏi nhóm chấm dứt các chỉ dẫn này ở đó. Giữ trong nhóm thêm dự án vào nhóm theo cách thủ công, và mọi sự cho phép trong đó có hiệu lực.`;
-      case "zh-Hans":
-        return `“移出”会让这些指引在那里失效。“保留”会把项目手动加入该组，指引中的许可在那里生效。`;
-      case "zh-Hant":
-        return `「移出」會讓這些指引在那裡失效。「保留」會把專案手動加入該群組，指引中的許可在那裡生效。`;
-      case "en-XA":
-        return `[Ţáķé îţ öûţ éñðš ţĥéšé ðîŕéçţîöñš ţĥéŕé. Ķééþ îţ îñ áððš ţĥé þŕöĵéçţ ţö ţĥé ĝŕöûþ ƀý ĥáñð, áñð áñý þéŕɱîššîöñ îñ ţĥéɱ çöûñţš ţĥéŕé. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
-      case "ar-XB":
-        return `‮Take it out ends these directions there. Keep it in adds the project to the group by hand, and any permission in them counts there.‬`;
-    }
-    return `Take it out ends these directions there. Keep it in adds the project to the group by hand, and any permission in them counts there.`;
-  }
-  function projectsGroupLeftKeep() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `أبقه`;
-      case "de":
-        return `Drin lassen`;
-      case "es":
-        return `Dejarlo dentro`;
-      case "fr":
-        return `Le garder`;
-      case "ja":
-        return `残す`;
-      case "ko":
-        return `남겨 두기`;
-      case "pl":
-        return `Zostaw w grupie`;
-      case "pt-BR":
-        return `Manter`;
-      case "ru":
-        return `Оставить в группе`;
-      case "vi":
-        return `Giữ trong nhóm`;
-      case "zh-Hans":
-        return `保留`;
-      case "zh-Hant":
-        return `保留`;
-      case "en-XA":
-        return `[Ķééþ îţ îñ ~~~~]`;
-      case "ar-XB":
-        return `‮Keep it in‬`;
-    }
-    return `Keep it in`;
-  }
-  function projectsGroupLeftKept(input2) {
-    const group = input2.group;
-    const project = input2.project;
-    const rules = input2.rules;
-    switch (currentLanguage()) {
-      case "ar":
-        return `يبقى ${project} في ${group} ويواصل قراءة توجيهاتها: ${rules}.`;
-      case "de":
-        return `${project} bleibt in ${group} und liest ihre Vorgaben weiter: ${rules}.`;
-      case "es":
-        return `${project} sigue en ${group} y sigue leyendo sus directrices: ${rules}.`;
-      case "fr":
-        return `${project} reste dans ${group} et continue de lire ses consignes : ${rules}.`;
-      case "ja":
-        return `${project} は ${group} に残り、その方針を読み続けます: ${rules}。`;
-      case "ko":
-        return `${project}은(는) ${group}에 남아 계속 지침을 읽어요: ${rules}.`;
-      case "pl":
-        return `${project} zostaje w grupie ${group} i dalej czyta jej wytyczne: ${rules}.`;
-      case "pt-BR":
-        return `${project} continua em ${group} e continua lendo as diretrizes dele: ${rules}.`;
-      case "ru":
-        return `${project} остаётся в группе ${group} и продолжает читать её указания: ${rules}.`;
-      case "vi":
-        return `${project} ở lại ${group} và tiếp tục đọc các chỉ dẫn của nhóm: ${rules}.`;
-      case "zh-Hans":
-        return `${project} 留在 ${group} 中，继续读取它的指引：${rules}。`;
-      case "zh-Hant":
-        return `${project} 留在 ${group} 中，繼續讀取它的指引：${rules}。`;
-      case "en-XA":
-        return `[${project} šţáýš îñ ${group} áñð ĝöéš öñ ŕéáðîñĝ îţš ðîŕéçţîöñš: ${rules}. ~~~~~~~~~~~~~~~~]`;
-      case "ar-XB":
-        return `${project}‮ stays in ‬${group}‮ and goes on reading its directions: ‬${rules}‮.‬`;
-    }
-    return `${project} stays in ${group} and goes on reading its directions: ${rules}.`;
-  }
-  function projectsGroupLeftLead(input2) {
-    const count = formatNumber(input2.count);
-    const group = input2.group;
-    const organization = input2.organization;
-    const project = input2.project;
-    switch (currentLanguage()) {
-      case "ar":
-        switch (pluralCategory(input2.count)) {
-          case "zero":
-            return `لم يعد ${project} في ${organization} التي أدخلته إلى ${group}. ما زال يقرأ ${count} توجيه:`;
-          case "one":
-            return `لم يعد ${project} في ${organization} التي أدخلته إلى ${group}. ما زال يقرأ ${count} توجيه:`;
-          case "two":
-            return `لم يعد ${project} في ${organization} التي أدخلته إلى ${group}. ما زال يقرأ ${count} توجيهين:`;
-          case "few":
-            return `لم يعد ${project} في ${organization} التي أدخلته إلى ${group}. ما زال يقرأ ${count} توجيهات:`;
-          case "many":
-            return `لم يعد ${project} في ${organization} التي أدخلته إلى ${group}. ما زال يقرأ ${count} توجيهًا:`;
-          default:
-            return `لم يعد ${project} في ${organization} التي أدخلته إلى ${group}. ما زال يقرأ ${count} توجيه:`;
-        }
-      case "de":
-        switch (pluralCategory(input2.count)) {
-          case "one":
-            return `${project} gehört nicht mehr zu ${organization}, wodurch es in ${group} kam. Es liest noch ${count} Vorgabe:`;
-          default:
-            return `${project} gehört nicht mehr zu ${organization}, wodurch es in ${group} kam. Es liest noch ${count} Vorgaben:`;
-        }
-      case "es":
-        switch (pluralCategory(input2.count)) {
-          case "one":
-            return `${project} ya no está en ${organization}, que lo había traído a ${group}. Todavía lee ${count} directriz:`;
-          case "many":
-            return `${project} ya no está en ${organization}, que lo había traído a ${group}. Todavía lee ${count} de directrices:`;
-          default:
-            return `${project} ya no está en ${organization}, que lo había traído a ${group}. Todavía lee ${count} directrices:`;
-        }
-      case "fr":
-        switch (pluralCategory(input2.count)) {
-          case "one":
-            return `${project} n’est plus dans ${organization}, qui l’avait amené dans ${group}. Il lit encore ${count} consigne :`;
-          case "many":
-            return `${project} n’est plus dans ${organization}, qui l’avait amené dans ${group}. Il lit encore ${count} consignes :`;
-          default:
-            return `${project} n’est plus dans ${organization}, qui l’avait amené dans ${group}. Il lit encore ${count} consignes :`;
-        }
-      case "ja":
-        switch (pluralCategory(input2.count)) {
-          default:
-            return `${project} は、${group} に入るもとになった ${organization} にもう入っていません。まだ方針${count}件を読んでいます:`;
-        }
-      case "ko":
-        switch (pluralCategory(input2.count)) {
-          default:
-            return `${project}은(는) ${group}에 들어오게 한 ${organization}에 더 이상 속하지 않아요. 아직 지침 ${count}개를 읽어요:`;
-        }
-      case "pl":
-        switch (pluralCategory(input2.count)) {
-          case "one":
-            return `${project} nie należy już do organizacji ${organization}, przez którą trafił do grupy ${group}. Nadal czyta ${count} wytyczną:`;
-          case "few":
-            return `${project} nie należy już do organizacji ${organization}, przez którą trafił do grupy ${group}. Nadal czyta ${count} wytyczne:`;
-          case "many":
-            return `${project} nie należy już do organizacji ${organization}, przez którą trafił do grupy ${group}. Nadal czyta ${count} wytycznych:`;
-          default:
-            return `${project} nie należy już do organizacji ${organization}, przez którą trafił do grupy ${group}. Nadal czyta ${count} wytycznej:`;
-        }
-      case "pt-BR":
-        switch (pluralCategory(input2.count)) {
-          case "one":
-            return `${project} não está mais em ${organization}, que o trouxe para ${group}. Ele ainda lê ${count} diretriz:`;
-          case "many":
-            return `${project} não está mais em ${organization}, que o trouxe para ${group}. Ele ainda lê ${count} diretrizes:`;
-          default:
-            return `${project} não está mais em ${organization}, que o trouxe para ${group}. Ele ainda lê ${count} diretrizes:`;
-        }
-      case "ru":
-        switch (pluralCategory(input2.count)) {
-          case "one":
-            return `${project} больше не входит в ${organization}, через которую попал в группу ${group}. Он всё ещё читает ${count} указание:`;
-          case "few":
-            return `${project} больше не входит в ${organization}, через которую попал в группу ${group}. Он всё ещё читает ${count} указания:`;
-          case "many":
-            return `${project} больше не входит в ${organization}, через которую попал в группу ${group}. Он всё ещё читает ${count} указаний:`;
-          default:
-            return `${project} больше не входит в ${organization}, через которую попал в группу ${group}. Он всё ещё читает ${count} указания:`;
-        }
-      case "vi":
-        switch (pluralCategory(input2.count)) {
-          default:
-            return `${project} không còn thuộc ${organization}, nơi đã đưa dự án vào ${group}. Dự án vẫn đọc ${count} chỉ dẫn:`;
-        }
-      case "zh-Hans":
-        switch (pluralCategory(input2.count)) {
-          default:
-            return `${project} 已不在 ${organization} 中，它当初因此加入 ${group}。它仍在读取 ${count} 条指引：`;
-        }
-      case "zh-Hant":
-        switch (pluralCategory(input2.count)) {
-          default:
-            return `${project} 已不在 ${organization} 中，它當初因此加入 ${group}。它仍在讀取 ${count} 項指引：`;
-        }
-      case "en-XA":
-        switch (pluralCategory(input2.count, "en")) {
-          case "one":
-            return `[${project} îš ñö ļöñĝéŕ îñ ${organization}, ŵĥîçĥ ƀŕöûĝĥţ îţ îñţö ${group}. Îţ šţîļļ ŕéáðš ţĥîš ðîŕéçţîöñ: ~~~~~~~~~~~~~~~~~~~~~~~~~]`;
-          default:
-            return `[${project} îš ñö ļöñĝéŕ îñ ${organization}, ŵĥîçĥ ƀŕöûĝĥţ îţ îñţö ${group}. Îţ šţîļļ ŕéáðš ţĥéšé ${count} ðîŕéçţîöñš: ~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
-        }
-      case "ar-XB":
-        switch (pluralCategory(input2.count, "en")) {
-          case "one":
-            return `${project}‮ is no longer in ‬${organization}‮, which brought it into ‬${group}‮. It still reads this direction:‬`;
-          default:
-            return `${project}‮ is no longer in ‬${organization}‮, which brought it into ‬${group}‮. It still reads these ‬${count}‮ directions:‬`;
-        }
-    }
-    switch (pluralCategory(input2.count)) {
-      case "one":
-        return `${project} is no longer in ${organization}, which brought it into ${group}. It still reads this direction:`;
-      default:
-        return `${project} is no longer in ${organization}, which brought it into ${group}. It still reads these ${count} directions:`;
-    }
-  }
-  function projectsGroupLeftOut(input2) {
-    const group = input2.group;
-    const project = input2.project;
-    const rules = input2.rules;
-    switch (currentLanguage()) {
-      case "ar":
-        return `خرج ${project} من ${group} ولم يعد يقرأ توجيهاتها: ${rules}.`;
-      case "de":
-        return `${project} ist nicht mehr in ${group} und liest ihre Vorgaben nicht mehr: ${rules}.`;
-      case "es":
-        return `${project} salió de ${group} y ya no lee sus directrices: ${rules}.`;
-      case "fr":
-        return `${project} est sorti de ${group} et ne lit plus ses consignes : ${rules}.`;
-      case "ja":
-        return `${project} は ${group} から外れ、その方針を読まなくなりました: ${rules}。`;
-      case "ko":
-        return `${project}은(는) ${group}에서 빠져 더 이상 지침을 읽지 않아요: ${rules}.`;
-      case "pl":
-        return `${project} nie jest już w grupie ${group} i nie czyta jej wytycznych: ${rules}.`;
-      case "pt-BR":
-        return `${project} saiu de ${group} e não lê mais as diretrizes dele: ${rules}.`;
-      case "ru":
-        return `${project} больше не в группе ${group} и не читает её указания: ${rules}.`;
-      case "vi":
-        return `${project} đã ra khỏi ${group} và không còn đọc các chỉ dẫn của nhóm: ${rules}.`;
-      case "zh-Hans":
-        return `${project} 已移出 ${group}，不再读取它的指引：${rules}。`;
-      case "zh-Hant":
-        return `${project} 已移出 ${group}，不再讀取它的指引：${rules}。`;
-      case "en-XA":
-        return `[${project} îš öûţ öƒ ${group} áñð ñö ļöñĝéŕ ŕéáðš îţš ðîŕéçţîöñš: ${rules}. ~~~~~~~~~~~~~~~~~]`;
-      case "ar-XB":
-        return `${project}‮ is out of ‬${group}‮ and no longer reads its directions: ‬${rules}‮.‬`;
-    }
-    return `${project} is out of ${group} and no longer reads its directions: ${rules}.`;
-  }
-  function projectsGroupLeftTitle(input2) {
-    const group = input2.group;
-    const project = input2.project;
-    switch (currentLanguage()) {
-      case "ar":
-        return `هل تخرج ${project} من ${group}؟`;
-      case "de":
-        return `${project} aus ${group} herausnehmen?`;
-      case "es":
-        return `¿Sacar ${project} de ${group}?`;
-      case "fr":
-        return `Retirer ${project} de ${group} ?`;
-      case "ja":
-        return `${project} を ${group} から外しますか？`;
-      case "ko":
-        return `${project}을(를) ${group}에서 뺄까요?`;
-      case "pl":
-        return `Wyłączyć ${project} z grupy ${group}?`;
-      case "pt-BR":
-        return `Tirar ${project} de ${group}?`;
-      case "ru":
-        return `Убрать ${project} из группы ${group}?`;
-      case "vi":
-        return `Đưa ${project} ra khỏi ${group}?`;
-      case "zh-Hans":
-        return `将 ${project} 移出 ${group}？`;
-      case "zh-Hant":
-        return `將 ${project} 移出 ${group}？`;
-      case "en-XA":
-        return `[Ţáķé ${project} öûţ öƒ ${group}? ~~~~~]`;
-      case "ar-XB":
-        return `‮Take ‬${project}‮ out of ‬${group}‮?‬`;
-    }
-    return `Take ${project} out of ${group}?`;
   }
   function projectsGroupShiftCounts(input2) {
     const count = formatNumber(input2.count);
@@ -209098,679 +208763,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Use default`;
   }
-  function settingsProjectsGroupAdd() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `إضافة مجموعة`;
-      case "de":
-        return `Gruppe hinzufügen`;
-      case "es":
-        return `Agregar grupo`;
-      case "fr":
-        return `Ajouter un groupe`;
-      case "ja":
-        return `グループを追加`;
-      case "ko":
-        return `그룹 추가`;
-      case "pl":
-        return `Dodaj grupę`;
-      case "pt-BR":
-        return `Adicionar grupo`;
-      case "ru":
-        return `Добавить группу`;
-      case "vi":
-        return `Thêm nhóm`;
-      case "zh-Hans":
-        return `添加组`;
-      case "zh-Hant":
-        return `加入群組`;
-      case "en-XA":
-        return `[Åðð ĝŕöûþ ~~~]`;
-      case "ar-XB":
-        return `‮Add group‬`;
-    }
-    return `Add group`;
-  }
-  function settingsProjectsGroupAddConfirm() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `إضافة`;
-      case "de":
-        return `Hinzufügen`;
-      case "es":
-        return `Agregar`;
-      case "fr":
-        return `Ajouter`;
-      case "ja":
-        return `追加`;
-      case "ko":
-        return `추가`;
-      case "pl":
-        return `Dodaj`;
-      case "pt-BR":
-        return `Adicionar`;
-      case "ru":
-        return `Добавить`;
-      case "vi":
-        return `Thêm`;
-      case "zh-Hans":
-        return `添加`;
-      case "zh-Hant":
-        return `加入`;
-      case "en-XA":
-        return `[Åðð ~]`;
-      case "ar-XB":
-        return `‮Add‬`;
-    }
-    return `Add`;
-  }
-  function settingsProjectsGroupAddMember() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `الإضافة إلى هذه المجموعة`;
-      case "de":
-        return `Zu dieser Gruppe hinzufügen`;
-      case "es":
-        return `Agregar a este grupo`;
-      case "fr":
-        return `Ajouter à ce groupe`;
-      case "ja":
-        return `このグループに追加`;
-      case "ko":
-        return `이 그룹에 추가`;
-      case "pl":
-        return `Dodaj do tej grupy`;
-      case "pt-BR":
-        return `Adicionar a este grupo`;
-      case "ru":
-        return `Добавить в эту группу`;
-      case "vi":
-        return `Thêm vào nhóm này`;
-      case "zh-Hans":
-        return `添加到此组`;
-      case "zh-Hant":
-        return `加入到這個群組`;
-      case "en-XA":
-        return `[Åðð ţö ţĥîš ĝŕöûþ ~~~~~~]`;
-      case "ar-XB":
-        return `‮Add to this group‬`;
-    }
-    return `Add to this group`;
-  }
-  function settingsProjectsGroupByHand() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `أُضيف يدويًا`;
-      case "de":
-        return `Von Hand hinzugefügt`;
-      case "es":
-        return `Agregado a mano`;
-      case "fr":
-        return `Ajouté à la main`;
-      case "ja":
-        return `手動で追加`;
-      case "ko":
-        return `직접 추가함`;
-      case "pl":
-        return `Dodany ręcznie`;
-      case "pt-BR":
-        return `Adicionado à mão`;
-      case "ru":
-        return `Добавлен вручную`;
-      case "vi":
-        return `Đã thêm thủ công`;
-      case "zh-Hans":
-        return `手动添加`;
-      case "zh-Hant":
-        return `手動加入`;
-      case "en-XA":
-        return `[Åððéð ƀý ĥáñð ~~~~~]`;
-      case "ar-XB":
-        return `‮Added by hand‬`;
-    }
-    return `Added by hand`;
-  }
-  function settingsProjectsGroupByHandNew() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `أُضيف يدويًا، ولم يُحفظ بعد`;
-      case "de":
-        return `Von Hand hinzugefügt, noch nicht gespeichert`;
-      case "es":
-        return `Agregado a mano, aún sin guardar`;
-      case "fr":
-        return `Ajouté à la main, pas encore enregistré`;
-      case "ja":
-        return `手動で追加、未保存`;
-      case "ko":
-        return `직접 추가함, 아직 저장 안 됨`;
-      case "pl":
-        return `Dodany ręcznie, jeszcze niezapisany`;
-      case "pt-BR":
-        return `Adicionado à mão, ainda não salvo`;
-      case "ru":
-        return `Добавлен вручную, ещё не сохранено`;
-      case "vi":
-        return `Đã thêm thủ công, chưa lưu`;
-      case "zh-Hans":
-        return `手动添加，尚未保存`;
-      case "zh-Hant":
-        return `手動加入，尚未儲存`;
-      case "en-XA":
-        return `[Åððéð ƀý ĥáñð, ñöţ šáṽéð ýéţ ~~~~~~~~~~]`;
-      case "ar-XB":
-        return `‮Added by hand, not saved yet‬`;
-    }
-    return `Added by hand, not saved yet`;
-  }
-  function settingsProjectsGroupChoose() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `مشروع أو مؤسسة أو مجموعة`;
-      case "de":
-        return `Projekt, Organisation oder Gruppe`;
-      case "es":
-        return `Proyecto, organización o grupo`;
-      case "fr":
-        return `Projet, organisation ou groupe`;
-      case "ja":
-        return `プロジェクト、組織、グループ`;
-      case "ko":
-        return `프로젝트, 조직 또는 그룹`;
-      case "pl":
-        return `Projekt, organizacja lub grupa`;
-      case "pt-BR":
-        return `Projeto, organização ou grupo`;
-      case "ru":
-        return `Проект, организация или группа`;
-      case "vi":
-        return `Dự án, tổ chức hoặc nhóm`;
-      case "zh-Hans":
-        return `项目、组织或组`;
-      case "zh-Hant":
-        return `專案、組織或群組`;
-      case "en-XA":
-        return `[Þŕöĵéçţ, öŕĝáñîžáţîöñ öŕ ĝŕöûþ ~~~~~~~~~~]`;
-      case "ar-XB":
-        return `‮Project, organization or group‬`;
-    }
-    return `Project, organization or group`;
-  }
-  function settingsProjectsGroupCountNamed(input2) {
-    const project = input2.project;
-    switch (currentLanguage()) {
-      case "ar":
-        return `جعل الأذونات تسري في ${project}`;
-      case "de":
-        return `Erlaubnisse in ${project} zählen lassen`;
-      case "es":
-        return `Dejar que los permisos cuenten en ${project}`;
-      case "fr":
-        return `Faire compter les autorisations dans ${project}`;
-      case "ja":
-        return `${project} で許可を有効にする`;
-      case "ko":
-        return `${project}에서 허락이 효력을 갖게 하기`;
-      case "pl":
-        return `Niech zgody liczą się w projekcie ${project}`;
-      case "pt-BR":
-        return `Deixar as permissões contarem em ${project}`;
-      case "ru":
-        return `Пусть разрешения действуют в проекте ${project}`;
-      case "vi":
-        return `Cho sự cho phép có hiệu lực trong ${project}`;
-      case "zh-Hans":
-        return `让许可在 ${project} 中生效`;
-      case "zh-Hant":
-        return `讓許可在 ${project} 中生效`;
-      case "en-XA":
-        return `[Ļéţ þéŕɱîššîöñš çöûñţ îñ ${project} ~~~~~~~~~]`;
-      case "ar-XB":
-        return `‮Let permissions count in ‬${project}`;
-    }
-    return `Let permissions count in ${project}`;
-  }
-  function settingsProjectsGroupDelete() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `حذف هذه المجموعة`;
-      case "de":
-        return `Diese Gruppe löschen`;
-      case "es":
-        return `Eliminar este grupo`;
-      case "fr":
-        return `Supprimer ce groupe`;
-      case "ja":
-        return `このグループを削除`;
-      case "ko":
-        return `이 그룹 삭제`;
-      case "pl":
-        return `Usuń tę grupę`;
-      case "pt-BR":
-        return `Excluir este grupo`;
-      case "ru":
-        return `Удалить эту группу`;
-      case "vi":
-        return `Xóa nhóm này`;
-      case "zh-Hans":
-        return `删除此组`;
-      case "zh-Hant":
-        return `刪除這個群組`;
-      case "en-XA":
-        return `[Ðéļéţé ţĥîš ĝŕöûþ ~~~~~~]`;
-      case "ar-XB":
-        return `‮Delete this group‬`;
-    }
-    return `Delete this group`;
-  }
-  function settingsProjectsGroupDeleteAsk(input2) {
-    const group = input2.group;
-    switch (currentLanguage()) {
-      case "ar":
-        return `حذف ${group}؟`;
-      case "de":
-        return `${group} löschen?`;
-      case "es":
-        return `¿Eliminar ${group}?`;
-      case "fr":
-        return `Supprimer ${group} ?`;
-      case "ja":
-        return `${group} を削除しますか？`;
-      case "ko":
-        return `${group} 그룹을 삭제할까요?`;
-      case "pl":
-        return `Usunąć grupę ${group}?`;
-      case "pt-BR":
-        return `Excluir ${group}?`;
-      case "ru":
-        return `Удалить группу ${group}?`;
-      case "vi":
-        return `Xóa ${group}?`;
-      case "zh-Hans":
-        return `删除 ${group}？`;
-      case "zh-Hant":
-        return `刪除 ${group}？`;
-      case "en-XA":
-        return `[Ðéļéţé ${group}? ~~~]`;
-      case "ar-XB":
-        return `‮Delete ‬${group}‮?‬`;
-    }
-    return `Delete ${group}?`;
-  }
-  function settingsProjectsGroupDeleteConfirm() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `حذف`;
-      case "de":
-        return `Löschen`;
-      case "es":
-        return `Eliminar`;
-      case "fr":
-        return `Supprimer`;
-      case "ja":
-        return `削除`;
-      case "ko":
-        return `삭제`;
-      case "pl":
-        return `Usuń`;
-      case "pt-BR":
-        return `Excluir`;
-      case "ru":
-        return `Удалить`;
-      case "vi":
-        return `Xóa`;
-      case "zh-Hans":
-        return `删除`;
-      case "zh-Hant":
-        return `刪除`;
-      case "en-XA":
-        return `[Ðéļéţé ~~]`;
-      case "ar-XB":
-        return `‮Delete‬`;
-    }
-    return `Delete`;
-  }
-  function settingsProjectsGroupDeleteHolds(input2) {
-    const count = formatNumber(input2.count);
-    switch (currentLanguage()) {
-      case "ar":
-        switch (pluralCategory(input2.count)) {
-          case "zero":
-            return `فيها ${count} توجيه. اطلب من نائب القبطان نقلها أو سحبها أولًا.`;
-          case "one":
-            return `فيها ${count} توجيه. اطلب من نائب القبطان نقلها أو سحبها أولًا.`;
-          case "two":
-            return `فيها ${count} توجيهين. اطلب من نائب القبطان نقلها أو سحبها أولًا.`;
-          case "few":
-            return `فيها ${count} توجيهات. اطلب من نائب القبطان نقلها أو سحبها أولًا.`;
-          case "many":
-            return `فيها ${count} توجيهًا. اطلب من نائب القبطان نقلها أو سحبها أولًا.`;
-          default:
-            return `فيها ${count} توجيه. اطلب من نائب القبطان نقلها أو سحبها أولًا.`;
-        }
-      case "de":
-        switch (pluralCategory(input2.count)) {
-          case "one":
-            return `Sie enthält ${count} Vorgabe. Bitte zuerst deinen ersten Offizier, das zu verschieben oder zurückzuziehen.`;
-          default:
-            return `Sie enthält ${count} Vorgaben. Bitte zuerst deinen ersten Offizier, das zu verschieben oder zurückzuziehen.`;
-        }
-      case "es":
-        switch (pluralCategory(input2.count)) {
-          case "one":
-            return `Contiene ${count} directriz. Pide antes a tu primer oficial que las mueva o las retire.`;
-          case "many":
-            return `Contiene ${count} de directrices. Pide antes a tu primer oficial que las mueva o las retire.`;
-          default:
-            return `Contiene ${count} directrices. Pide antes a tu primer oficial que las mueva o las retire.`;
-        }
-      case "fr":
-        switch (pluralCategory(input2.count)) {
-          case "one":
-            return `Il contient ${count} consigne. Demandez d’abord à votre second de les déplacer ou de les retirer.`;
-          case "many":
-            return `Il contient ${count} consignes. Demandez d’abord à votre second de les déplacer ou de les retirer.`;
-          default:
-            return `Il contient ${count} consignes. Demandez d’abord à votre second de les déplacer ou de les retirer.`;
-        }
-      case "ja":
-        switch (pluralCategory(input2.count)) {
-          default:
-            return `方針${count}件があります。先に一等航海士に移動か取り下げを頼んでください。`;
-        }
-      case "ko":
-        switch (pluralCategory(input2.count)) {
-          default:
-            return `지침 ${count}개가 있어요. 먼저 일등항해사에게 옮기거나 거두어 달라고 하세요.`;
-        }
-      case "pl":
-        switch (pluralCategory(input2.count)) {
-          case "one":
-            return `Zawiera ${count} wytyczną. Najpierw poproś pierwszego oficera o przeniesienie lub wycofanie.`;
-          case "few":
-            return `Zawiera ${count} wytyczne. Najpierw poproś pierwszego oficera o przeniesienie lub wycofanie.`;
-          case "many":
-            return `Zawiera ${count} wytycznych. Najpierw poproś pierwszego oficera o przeniesienie lub wycofanie.`;
-          default:
-            return `Zawiera ${count} wytycznej. Najpierw poproś pierwszego oficera o przeniesienie lub wycofanie.`;
-        }
-      case "pt-BR":
-        switch (pluralCategory(input2.count)) {
-          case "one":
-            return `Ele tem ${count} diretriz. Peça antes ao seu imediato para mover ou retirar.`;
-          case "many":
-            return `Ele tem ${count} diretrizes. Peça antes ao seu imediato para mover ou retirar.`;
-          default:
-            return `Ele tem ${count} diretrizes. Peça antes ao seu imediato para mover ou retirar.`;
-        }
-      case "ru":
-        switch (pluralCategory(input2.count)) {
-          case "one":
-            return `В ней ${count} указание. Сначала попросите старпома перенести или отозвать их.`;
-          case "few":
-            return `В ней ${count} указания. Сначала попросите старпома перенести или отозвать их.`;
-          case "many":
-            return `В ней ${count} указаний. Сначала попросите старпома перенести или отозвать их.`;
-          default:
-            return `В ней ${count} указания. Сначала попросите старпома перенести или отозвать их.`;
-        }
-      case "vi":
-        switch (pluralCategory(input2.count)) {
-          default:
-            return `Nhóm có ${count} chỉ dẫn. Trước hết hãy nhờ thuyền phó chuyển hoặc ngừng chúng.`;
-        }
-      case "zh-Hans":
-        switch (pluralCategory(input2.count)) {
-          default:
-            return `其中有 ${count} 条指引。请先让大副移走或撤下。`;
-        }
-      case "zh-Hant":
-        switch (pluralCategory(input2.count)) {
-          default:
-            return `其中有 ${count} 項指引。請先讓大副移走或撤下。`;
-        }
-      case "en-XA":
-        switch (pluralCategory(input2.count, "en")) {
-          case "one":
-            return `[Îţ ĥöļðš ${count} ðîŕéçţîöñ. Åšķ ýöûŕ ƒîŕšţ ɱáţé ţö ɱöṽé öŕ ŕéţîŕé îţ ƒîŕšţ. ~~~~~~~~~~~~~~~~~~~~~~~]`;
-          default:
-            return `[Îţ ĥöļðš ${count} ðîŕéçţîöñš. Åšķ ýöûŕ ƒîŕšţ ɱáţé ţö ɱöṽé öŕ ŕéţîŕé ţĥéɱ ƒîŕšţ. ~~~~~~~~~~~~~~~~~~~~~~~~]`;
-        }
-      case "ar-XB":
-        switch (pluralCategory(input2.count, "en")) {
-          case "one":
-            return `‮It holds ‬${count}‮ direction. Ask your first mate to move or retire it first.‬`;
-          default:
-            return `‮It holds ‬${count}‮ directions. Ask your first mate to move or retire them first.‬`;
-        }
-    }
-    switch (pluralCategory(input2.count)) {
-      case "one":
-        return `It holds ${count} direction. Ask your first mate to move or retire it first.`;
-      default:
-        return `It holds ${count} directions. Ask your first mate to move or retire them first.`;
-    }
-  }
-  function settingsProjectsGroupDeleteLine() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `تبقى مشاريعها كما هي، من دون هذه الحلقة في الصفحة الرئيسية.`;
-      case "de":
-        return `Ihre Projekte bleiben, wie sie sind, nur ohne diesen Ring auf der Startseite.`;
-      case "es":
-        return `Sus proyectos quedan como están, sin este anillo en la página de inicio.`;
-      case "fr":
-        return `Ses projets restent tels quels, sans cet anneau sur la page d’accueil.`;
-      case "ja":
-        return `プロジェクトはそのままで、ホームのこの輪だけがなくなります。`;
-      case "ko":
-        return `프로젝트는 그대로 남고, 홈의 이 고리만 없어져요.`;
-      case "pl":
-        return `Jej projekty zostają bez zmian, tylko bez tego pierścienia na ekranie głównym.`;
-      case "pt-BR":
-        return `Os projetos ficam como estão, sem este anel na página inicial.`;
-      case "ru":
-        return `Её проекты останутся как есть, только без этого кольца на главной странице.`;
-      case "vi":
-        return `Các dự án của nhóm vẫn giữ nguyên, chỉ không còn vòng này trên trang chủ.`;
-      case "zh-Hans":
-        return `其中的项目保持不变，只是主页上不再有这个环。`;
-      case "zh-Hant":
-        return `其中的專案保持不變，只是首頁上不再有這個環。`;
-      case "en-XA":
-        return `[Îţš þŕöĵéçţš šţáý áš ţĥéý áŕé, ŵîţĥöûţ ţĥîš ŕîñĝ öñ ţĥé ĥöɱé þáĝé. ~~~~~~~~~~~~~~~~~~~~~~]`;
-      case "ar-XB":
-        return `‮Its projects stay as they are, without this ring on the home page.‬`;
-    }
-    return `Its projects stay as they are, without this ring on the home page.`;
-  }
-  function settingsProjectsGroupIconDescription() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `تظهر في وسط حلقة هذه المجموعة في الصفحة الرئيسية عند ضبط تسميات المشاريع على الأيقونات.`;
-      case "de":
-        return `Wird auf der Startseite in der Mitte des Rings dieser Gruppe angezeigt, wenn Projektbeschriftungen auf Symbole steht.`;
-      case "es":
-        return `Se muestra en el centro del anillo de este grupo en la página de inicio cuando Etiquetas de proyecto está en Iconos.`;
-      case "fr":
-        return `Affichée au milieu de l’anneau de ce groupe sur la page d’accueil quand Étiquettes de projet est réglé sur Icônes.`;
-      case "ja":
-        return `プロジェクトの表示がアイコンのとき、ホームでこのグループの輪の中心に表示されます。`;
-      case "ko":
-        return `프로젝트 라벨이 아이콘일 때 홈에서 이 그룹의 고리 한가운데에 표시돼요.`;
-      case "pl":
-        return `Widoczna pośrodku pierścienia tej grupy na ekranie głównym, gdy Podpisy projektów mają wartość Ikony.`;
-      case "pt-BR":
-        return `Aparece no meio do anel deste grupo na página inicial quando Rótulos de projeto está em Ícones.`;
-      case "ru":
-        return `Показывается в центре кольца этой группы на главной странице, когда для меток проектов выбраны значки.`;
-      case "vi":
-        return `Hiện ở giữa vòng của nhóm này trên trang chủ khi Nhãn dự án đặt là Biểu tượng.`;
-      case "zh-Hans":
-        return `当项目标签设为图标时，显示在主页上此组的环中央。`;
-      case "zh-Hant":
-        return `當專案標籤設為圖示時，顯示在首頁上此群組的環中央。`;
-      case "en-XA":
-        return `[Šĥöŵñ îñ ţĥé ɱîððļé öƒ ţĥîš ĝŕöûþ'š ŕîñĝ öñ ţĥé ĥöɱé þáĝé ŵĥéñ Þŕöĵéçţ ļáƀéļš îš šéţ ţö Îçöñš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
-      case "ar-XB":
-        return `‮Shown in the middle of this group's ring on the home page when Project labels is set to Icons.‬`;
-    }
-    return `Shown in the middle of this group's ring on the home page when Project labels is set to Icons.`;
-  }
-  function settingsProjectsGroupInner(input2) {
-    const count = formatNumber(input2.count);
-    switch (currentLanguage()) {
-      case "ar":
-        switch (pluralCategory(input2.count)) {
-          case "zero":
-            return `مجموعة، ${count} مشروع. ما ينضم إليها ينضم هنا أيضًا.`;
-          case "one":
-            return `مجموعة، ${count} مشروع. ما ينضم إليها ينضم هنا أيضًا.`;
-          case "two":
-            return `مجموعة، ${count} مشروعان. ما ينضم إليها ينضم هنا أيضًا.`;
-          case "few":
-            return `مجموعة، ${count} مشاريع. ما ينضم إليها ينضم هنا أيضًا.`;
-          case "many":
-            return `مجموعة، ${count} مشروعًا. ما ينضم إليها ينضم هنا أيضًا.`;
-          default:
-            return `مجموعة، ${count} مشروع. ما ينضم إليها ينضم هنا أيضًا.`;
-        }
-      case "de":
-        switch (pluralCategory(input2.count)) {
-          case "one":
-            return `Gruppe, ${count} Projekt. Neue Projekte darin kommen auch hier dazu.`;
-          default:
-            return `Gruppe, ${count} Projekte. Neue Projekte darin kommen auch hier dazu.`;
-        }
-      case "es":
-        switch (pluralCategory(input2.count)) {
-          case "one":
-            return `Grupo, ${count} proyecto. Lo que gane se une también.`;
-          case "many":
-            return `Grupo, ${count} de proyectos. Lo que gane se une también.`;
-          default:
-            return `Grupo, ${count} proyectos. Lo que gane se une también.`;
-        }
-      case "fr":
-        switch (pluralCategory(input2.count)) {
-          case "one":
-            return `Groupe, ${count} projet. Ce qu’il gagne arrive ici aussi.`;
-          case "many":
-            return `Groupe, ${count} projets. Ce qu’il gagne arrive ici aussi.`;
-          default:
-            return `Groupe, ${count} projets. Ce qu’il gagne arrive ici aussi.`;
-        }
-      case "ja":
-        switch (pluralCategory(input2.count)) {
-          default:
-            return `グループ、${count}件のプロジェクト。そこに加わるものもここに入ります。`;
-        }
-      case "ko":
-        switch (pluralCategory(input2.count)) {
-          default:
-            return `그룹, 프로젝트 ${count}개. 그곳에 더해지는 것도 들어와요.`;
-        }
-      case "pl":
-        switch (pluralCategory(input2.count)) {
-          case "one":
-            return `Grupa, ${count} projekt. Dołącza też to, co do niej dojdzie.`;
-          case "few":
-            return `Grupa, ${count} projekty. Dołącza też to, co do niej dojdzie.`;
-          case "many":
-            return `Grupa, ${count} projektów. Dołącza też to, co do niej dojdzie.`;
-          default:
-            return `Grupa, ${count} projektu. Dołącza też to, co do niej dojdzie.`;
-        }
-      case "pt-BR":
-        switch (pluralCategory(input2.count)) {
-          case "one":
-            return `Grupo, ${count} projeto. O que ele ganhar entra também.`;
-          case "many":
-            return `Grupo, ${count} projetos. O que ele ganhar entra também.`;
-          default:
-            return `Grupo, ${count} projetos. O que ele ganhar entra também.`;
-        }
-      case "ru":
-        switch (pluralCategory(input2.count)) {
-          case "one":
-            return `Группа, ${count} проект. То, что войдёт в неё, войдёт и сюда.`;
-          case "few":
-            return `Группа, ${count} проекта. То, что войдёт в неё, войдёт и сюда.`;
-          case "many":
-            return `Группа, ${count} проектов. То, что войдёт в неё, войдёт и сюда.`;
-          default:
-            return `Группа, ${count} проекта. То, что войдёт в неё, войдёт и сюда.`;
-        }
-      case "vi":
-        switch (pluralCategory(input2.count)) {
-          default:
-            return `Nhóm, ${count} dự án. Dự án mới của nhóm đó cũng vào đây.`;
-        }
-      case "zh-Hans":
-        switch (pluralCategory(input2.count)) {
-          default:
-            return `组，${count} 个项目。它新增的项目也会加入。`;
-        }
-      case "zh-Hant":
-        switch (pluralCategory(input2.count)) {
-          default:
-            return `群組，${count} 個專案。它新增的專案也會加入。`;
-        }
-      case "en-XA":
-        switch (pluralCategory(input2.count, "en")) {
-          case "one":
-            return `[Ĝŕöûþ, ${count} þŕöĵéçţ. Ŵĥáţ îţ ĝáîñš ĵöîñš ţöö. ~~~~~~~~~~~~~~]`;
-          default:
-            return `[Ĝŕöûþ, ${count} þŕöĵéçţš. Ŵĥáţ îţ ĝáîñš ĵöîñš ţöö. ~~~~~~~~~~~~~~]`;
-        }
-      case "ar-XB":
-        switch (pluralCategory(input2.count, "en")) {
-          case "one":
-            return `‮Group, ‬${count}‮ project. What it gains joins too.‬`;
-          default:
-            return `‮Group, ‬${count}‮ projects. What it gains joins too.‬`;
-        }
-    }
-    switch (pluralCategory(input2.count)) {
-      case "one":
-        return `Group, ${count} project. What it gains joins too.`;
-      default:
-        return `Group, ${count} projects. What it gains joins too.`;
-    }
-  }
-  function settingsProjectsGroupLeft() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `لم يعد في مؤسسته. يقرأ التوجيهات حتى تجيب عن البطاقة الخاصة به.`;
-      case "de":
-        return `Nicht mehr in seiner Organisation. Es liest die Vorgaben, bis du die Karte dazu beantwortest.`;
-      case "es":
-        return `Ya no está en su organización. Lee las directrices hasta que respondas la tarjeta sobre él.`;
-      case "fr":
-        return `N’est plus dans son organisation. Il lit les consignes jusqu’à votre réponse à la carte à son sujet.`;
-      case "ja":
-        return `もう組織に入っていません。このことを尋ねるカードに答えるまで方針を読みます。`;
-      case "ko":
-        return `더 이상 조직에 속하지 않아요. 이 일을 묻는 카드에 답할 때까지 지침을 읽어요.`;
-      case "pl":
-        return `Nie należy już do swojej organizacji. Czyta wytyczne, dopóki nie odpowiesz na kartę w tej sprawie.`;
-      case "pt-BR":
-        return `Não está mais na organização. Ele lê as diretrizes até você responder ao cartão sobre isso.`;
-      case "ru":
-        return `Больше не входит в свою организацию. Он читает указания, пока вы не ответите на карточку о нём.`;
-      case "vi":
-        return `Không còn thuộc tổ chức của nó. Dự án vẫn đọc các chỉ dẫn cho đến khi bạn trả lời thẻ về việc này.`;
-      case "zh-Hans":
-        return `已不在原来的组织中。在你回答相关卡片之前，它仍会读取这些指引。`;
-      case "zh-Hant":
-        return `已不在原來的組織中。在你回答相關卡片之前，它仍會讀取這些指引。`;
-      case "en-XA":
-        return `[Ñö ļöñĝéŕ îñ îţš öŕĝáñîžáţîöñ. Îţ ŕéáðš ţĥé ðîŕéçţîöñš ûñţîļ ýöû áñšŵéŕ ţĥé çáŕð áƀöûţ îţ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
-      case "ar-XB":
-        return `‮No longer in its organization. It reads the directions until you answer the card about it.‬`;
-    }
-    return `No longer in its organization. It reads the directions until you answer the card about it.`;
-  }
   function settingsProjectsGroupNameDescription(input2) {
     const key = input2.key;
     switch (currentLanguage()) {
@@ -209804,481 +208796,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Your project keeps its key ‬${key}‮ and its history. Each repository keeps its own name.‬`;
     }
     return `Your project keeps its key ${key} and its history. Each repository keeps its own name.`;
-  }
-  function settingsProjectsGroupNameLabel() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `اسم المجموعة`;
-      case "de":
-        return `Name der Gruppe`;
-      case "es":
-        return `Nombre del grupo`;
-      case "fr":
-        return `Nom du groupe`;
-      case "ja":
-        return `グループ名`;
-      case "ko":
-        return `그룹 이름`;
-      case "pl":
-        return `Nazwa grupy`;
-      case "pt-BR":
-        return `Nome do grupo`;
-      case "ru":
-        return `Название группы`;
-      case "vi":
-        return `Tên nhóm`;
-      case "zh-Hans":
-        return `组名`;
-      case "zh-Hant":
-        return `群組名稱`;
-      case "en-XA":
-        return `[Ĝŕöûþ ñáɱé ~~~~]`;
-      case "ar-XB":
-        return `‮Group name‬`;
-    }
-    return `Group name`;
-  }
-  function settingsProjectsGroupNameTaken() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `تحمل مجموعة أخرى هذا الاسم.`;
-      case "de":
-        return `Eine andere Gruppe heißt schon so.`;
-      case "es":
-        return `Otro grupo tiene este nombre.`;
-      case "fr":
-        return `Un autre groupe porte ce nom.`;
-      case "ja":
-        return `同じ名前のグループがあります。`;
-      case "ko":
-        return `다른 그룹이 이 이름을 쓰고 있어요.`;
-      case "pl":
-        return `Inna grupa ma już tę nazwę.`;
-      case "pt-BR":
-        return `Outro grupo já tem este nome.`;
-      case "ru":
-        return `Так уже называется другая группа.`;
-      case "vi":
-        return `Một nhóm khác đã có tên này.`;
-      case "zh-Hans":
-        return `另一个组已使用此名称。`;
-      case "zh-Hant":
-        return `另一個群組已使用這個名稱。`;
-      case "en-XA":
-        return `[Åñöţĥéŕ ĝŕöûþ ĥáš ţĥîš ñáɱé. ~~~~~~~~~~]`;
-      case "ar-XB":
-        return `‮Another group has this name.‬`;
-    }
-    return `Another group has this name.`;
-  }
-  function settingsProjectsGroupNew() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `مجموعة جديدة`;
-      case "de":
-        return `Neue Gruppe`;
-      case "es":
-        return `Grupo nuevo`;
-      case "fr":
-        return `Nouveau groupe`;
-      case "ja":
-        return `新しいグループ`;
-      case "ko":
-        return `새 그룹`;
-      case "pl":
-        return `Nowa grupa`;
-      case "pt-BR":
-        return `Novo grupo`;
-      case "ru":
-        return `Новая группа`;
-      case "vi":
-        return `Nhóm mới`;
-      case "zh-Hans":
-        return `新建组`;
-      case "zh-Hant":
-        return `新群組`;
-      case "en-XA":
-        return `[Ñéŵ ĝŕöûþ ~~~]`;
-      case "ar-XB":
-        return `‮New group‬`;
-    }
-    return `New group`;
-  }
-  function settingsProjectsGroupNotCounting() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `انضم عبر مؤسسته. يقرأ التوجيهات، ولا يسري هناك أي إذن فيها بعد.`;
-      case "de":
-        return `Über die Organisation dazugekommen. Es liest die Vorgaben, aber noch zählt dort keine Erlaubnis daraus.`;
-      case "es":
-        return `Se unió por su organización. Lee las directrices, y ningún permiso que den cuenta allí todavía.`;
-      case "fr":
-        return `Arrivé par son organisation. Il lit les consignes, et aucune autorisation qu’elles donnent n’y compte encore.`;
-      case "ja":
-        return `組織を通じて加わりました。方針は読みますが、その中の許可はまだここでは有効ではありません。`;
-      case "ko":
-        return `조직을 통해 들어왔어요. 지침은 읽지만, 그 안의 허락은 아직 여기서 효력이 없어요.`;
-      case "pl":
-        return `Dołączył przez swoją organizację. Czyta wytyczne, ale żadna zgoda w nich jeszcze się tam nie liczy.`;
-      case "pt-BR":
-        return `Entrou pela organização. Ele lê as diretrizes, e nenhuma permissão delas conta ali ainda.`;
-      case "ru":
-        return `Присоединился через свою организацию. Он читает указания, но ни одно разрешение в них там пока не действует.`;
-      case "vi":
-        return `Vào nhóm qua tổ chức của nó. Dự án đọc các chỉ dẫn, nhưng chưa có sự cho phép nào trong đó có hiệu lực ở đấy.`;
-      case "zh-Hans":
-        return `通过所属组织加入。它会读取这些指引，但其中的许可在那里尚未生效。`;
-      case "zh-Hant":
-        return `透過所屬組織加入。它會讀取這些指引，但其中的許可在那裡尚未生效。`;
-      case "en-XA":
-        return `[Ĵöîñéð ţĥŕöûĝĥ îţš öŕĝáñîžáţîöñ. Îţ ŕéáðš ţĥé ðîŕéçţîöñš, áñð ñö þéŕɱîššîöñ îñ ţĥéɱ çöûñţš ţĥéŕé ýéţ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
-      case "ar-XB":
-        return `‮Joined through its organization. It reads the directions, and no permission in them counts there yet.‬`;
-    }
-    return `Joined through its organization. It reads the directions, and no permission in them counts there yet.`;
-  }
-  function settingsProjectsGroupOpen(input2) {
-    const group = input2.group;
-    switch (currentLanguage()) {
-      case "ar":
-        return `فتح ${group}`;
-      case "de":
-        return `${group} öffnen`;
-      case "es":
-        return `Abrir ${group}`;
-      case "fr":
-        return `Ouvrir ${group}`;
-      case "ja":
-        return `${group} を開く`;
-      case "ko":
-        return `${group} 열기`;
-      case "pl":
-        return `Otwórz: ${group}`;
-      case "pt-BR":
-        return `Abrir ${group}`;
-      case "ru":
-        return `Открыть ${group}`;
-      case "vi":
-        return `Mở ${group}`;
-      case "zh-Hans":
-        return `打开 ${group}`;
-      case "zh-Hant":
-        return `開啟 ${group}`;
-      case "en-XA":
-        return `[Öþéñ ${group} ~~]`;
-      case "ar-XB":
-        return `‮Open ‬${group}`;
-    }
-    return `Open ${group}`;
-  }
-  function settingsProjectsGroupOrganization(input2) {
-    const count = formatNumber(input2.count);
-    switch (currentLanguage()) {
-      case "ar":
-        switch (pluralCategory(input2.count)) {
-          case "zero":
-            return `مؤسسة، ${count} مشروع. تنضم المشاريع الجديدة إليها.`;
-          case "one":
-            return `مؤسسة، ${count} مشروع. تنضم المشاريع الجديدة إليها.`;
-          case "two":
-            return `مؤسسة، ${count} مشروعان. تنضم المشاريع الجديدة إليها.`;
-          case "few":
-            return `مؤسسة، ${count} مشاريع. تنضم المشاريع الجديدة إليها.`;
-          case "many":
-            return `مؤسسة، ${count} مشروعًا. تنضم المشاريع الجديدة إليها.`;
-          default:
-            return `مؤسسة، ${count} مشروع. تنضم المشاريع الجديدة إليها.`;
-        }
-      case "de":
-        switch (pluralCategory(input2.count)) {
-          case "one":
-            return `Organisation, ${count} Projekt. Neue kommen dazu.`;
-          default:
-            return `Organisation, ${count} Projekte. Neue kommen dazu.`;
-        }
-      case "es":
-        switch (pluralCategory(input2.count)) {
-          case "one":
-            return `Organización, ${count} proyecto. Los nuevos se unen.`;
-          case "many":
-            return `Organización, ${count} de proyectos. Los nuevos se unen.`;
-          default:
-            return `Organización, ${count} proyectos. Los nuevos se unen.`;
-        }
-      case "fr":
-        switch (pluralCategory(input2.count)) {
-          case "one":
-            return `Organisation, ${count} projet. Les nouveaux la rejoignent ici.`;
-          case "many":
-            return `Organisation, ${count} projets. Les nouveaux la rejoignent ici.`;
-          default:
-            return `Organisation, ${count} projets. Les nouveaux la rejoignent ici.`;
-        }
-      case "ja":
-        switch (pluralCategory(input2.count)) {
-          default:
-            return `組織、${count}件のプロジェクト。新しいものも加わります。`;
-        }
-      case "ko":
-        switch (pluralCategory(input2.count)) {
-          default:
-            return `조직, 프로젝트 ${count}개. 새 프로젝트도 들어와요.`;
-        }
-      case "pl":
-        switch (pluralCategory(input2.count)) {
-          case "one":
-            return `Organizacja, ${count} projekt. Nowe dołączają same.`;
-          case "few":
-            return `Organizacja, ${count} projekty. Nowe dołączają same.`;
-          case "many":
-            return `Organizacja, ${count} projektów. Nowe dołączają same.`;
-          default:
-            return `Organizacja, ${count} projektu. Nowe dołączają same.`;
-        }
-      case "pt-BR":
-        switch (pluralCategory(input2.count)) {
-          case "one":
-            return `Organização, ${count} projeto. Os novos entram.`;
-          case "many":
-            return `Organização, ${count} projetos. Os novos entram.`;
-          default:
-            return `Organização, ${count} projetos. Os novos entram.`;
-        }
-      case "ru":
-        switch (pluralCategory(input2.count)) {
-          case "one":
-            return `Организация, ${count} проект. Новые присоединяются сами.`;
-          case "few":
-            return `Организация, ${count} проекта. Новые присоединяются сами.`;
-          case "many":
-            return `Организация, ${count} проектов. Новые присоединяются сами.`;
-          default:
-            return `Организация, ${count} проекта. Новые присоединяются сами.`;
-        }
-      case "vi":
-        switch (pluralCategory(input2.count)) {
-          default:
-            return `Tổ chức, ${count} dự án. Dự án mới sẽ tự vào nhóm.`;
-        }
-      case "zh-Hans":
-        switch (pluralCategory(input2.count)) {
-          default:
-            return `组织，${count} 个项目。新项目会自动加入。`;
-        }
-      case "zh-Hant":
-        switch (pluralCategory(input2.count)) {
-          default:
-            return `組織，${count} 個專案。新專案會自動加入。`;
-        }
-      case "en-XA":
-        switch (pluralCategory(input2.count, "en")) {
-          case "one":
-            return `[Öŕĝáñîžáţîöñ, ${count} þŕöĵéçţ. Ñéŵ öñéš ĵöîñ. ~~~~~~~~~~~~~]`;
-          default:
-            return `[Öŕĝáñîžáţîöñ, ${count} þŕöĵéçţš. Ñéŵ öñéš ĵöîñ. ~~~~~~~~~~~~~]`;
-        }
-      case "ar-XB":
-        switch (pluralCategory(input2.count, "en")) {
-          case "one":
-            return `‮Organization, ‬${count}‮ project. New ones join.‬`;
-          default:
-            return `‮Organization, ‬${count}‮ projects. New ones join.‬`;
-        }
-    }
-    switch (pluralCategory(input2.count)) {
-      case "one":
-        return `Organization, ${count} project. New ones join.`;
-      default:
-        return `Organization, ${count} projects. New ones join.`;
-    }
-  }
-  function settingsProjectsGroupOrganizations() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `المؤسسات`;
-      case "de":
-        return `Organisationen`;
-      case "es":
-        return `Organizaciones`;
-      case "fr":
-        return `Organisations`;
-      case "ja":
-        return `組織`;
-      case "ko":
-        return `조직`;
-      case "pl":
-        return `Organizacje`;
-      case "pt-BR":
-        return `Organizações`;
-      case "ru":
-        return `Организации`;
-      case "vi":
-        return `Tổ chức`;
-      case "zh-Hans":
-        return `组织`;
-      case "zh-Hant":
-        return `組織`;
-      case "en-XA":
-        return `[Öŕĝáñîžáţîöñš ~~~~~]`;
-      case "ar-XB":
-        return `‮Organizations‬`;
-    }
-    return `Organizations`;
-  }
-  function settingsProjectsGroupRemoveNamed(input2) {
-    const name = input2.name;
-    switch (currentLanguage()) {
-      case "ar":
-        return `إزالة ${name} من هذه المجموعة`;
-      case "de":
-        return `${name} aus dieser Gruppe entfernen`;
-      case "es":
-        return `Quitar ${name} de este grupo`;
-      case "fr":
-        return `Retirer ${name} de ce groupe`;
-      case "ja":
-        return `${name} をこのグループから外す`;
-      case "ko":
-        return `이 그룹에서 ${name} 제거`;
-      case "pl":
-        return `Usuń ${name} z tej grupy`;
-      case "pt-BR":
-        return `Remover ${name} deste grupo`;
-      case "ru":
-        return `Удалить ${name} из этой группы`;
-      case "vi":
-        return `Gỡ bỏ ${name} khỏi nhóm này`;
-      case "zh-Hans":
-        return `从此组中移除 ${name}`;
-      case "zh-Hant":
-        return `從這個群組移除 ${name}`;
-      case "en-XA":
-        return `[Ŕéɱöṽé ${name} ƒŕöɱ ţĥîš ĝŕöûþ ~~~~~~~~]`;
-      case "ar-XB":
-        return `‮Remove ‬${name}‮ from this group‬`;
-    }
-    return `Remove ${name} from this group`;
-  }
-  function settingsProjectsGroupRules(input2) {
-    const count = formatNumber(input2.count);
-    switch (currentLanguage()) {
-      case "ar":
-        switch (pluralCategory(input2.count)) {
-          case "zero":
-            return `${count} توجيه`;
-          case "one":
-            return `${count} توجيه`;
-          case "two":
-            return `${count} توجيهان`;
-          case "few":
-            return `${count} توجيهات`;
-          case "many":
-            return `${count} توجيهًا`;
-          default:
-            return `${count} توجيه`;
-        }
-      case "de":
-        switch (pluralCategory(input2.count)) {
-          case "one":
-            return `${count} Vorgabe`;
-          default:
-            return `${count} Vorgaben`;
-        }
-      case "es":
-        switch (pluralCategory(input2.count)) {
-          case "one":
-            return `${count} directriz`;
-          case "many":
-            return `${count} de directrices`;
-          default:
-            return `${count} directrices`;
-        }
-      case "fr":
-        switch (pluralCategory(input2.count)) {
-          case "one":
-            return `${count} consigne`;
-          case "many":
-            return `${count} consignes`;
-          default:
-            return `${count} consignes`;
-        }
-      case "ja":
-        switch (pluralCategory(input2.count)) {
-          default:
-            return `方針${count}件`;
-        }
-      case "ko":
-        switch (pluralCategory(input2.count)) {
-          default:
-            return `지침 ${count}개`;
-        }
-      case "pl":
-        switch (pluralCategory(input2.count)) {
-          case "one":
-            return `${count} wytyczna`;
-          case "few":
-            return `${count} wytyczne`;
-          case "many":
-            return `${count} wytycznych`;
-          default:
-            return `${count} wytycznej`;
-        }
-      case "pt-BR":
-        switch (pluralCategory(input2.count)) {
-          case "one":
-            return `${count} diretriz`;
-          case "many":
-            return `${count} diretrizes`;
-          default:
-            return `${count} diretrizes`;
-        }
-      case "ru":
-        switch (pluralCategory(input2.count)) {
-          case "one":
-            return `${count} указание`;
-          case "few":
-            return `${count} указания`;
-          case "many":
-            return `${count} указаний`;
-          default:
-            return `${count} указания`;
-        }
-      case "vi":
-        switch (pluralCategory(input2.count)) {
-          default:
-            return `${count} chỉ dẫn`;
-        }
-      case "zh-Hans":
-        switch (pluralCategory(input2.count)) {
-          default:
-            return `${count} 条指引`;
-        }
-      case "zh-Hant":
-        switch (pluralCategory(input2.count)) {
-          default:
-            return `${count} 項指引`;
-        }
-      case "en-XA":
-        switch (pluralCategory(input2.count, "en")) {
-          case "one":
-            return `[${count} ðîŕéçţîöñ ~~~~]`;
-          default:
-            return `[${count} ðîŕéçţîöñš ~~~~]`;
-        }
-      case "ar-XB":
-        switch (pluralCategory(input2.count, "en")) {
-          case "one":
-            return `${count}‮ direction‬`;
-          default:
-            return `${count}‮ directions‬`;
-        }
-    }
-    switch (pluralCategory(input2.count)) {
-      case "one":
-        return `${count} direction`;
-      default:
-        return `${count} directions`;
-    }
   }
   function settingsProjectsGroupShowRules(input2) {
     const count = formatNumber(input2.count);
@@ -210400,171 +208917,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       default:
         return `Show the ${count} directions`;
     }
-  }
-  function settingsProjectsGroupStale() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `تغيّرت التوجيهات التي يمسّها هذا. اقرأها مرة أخرى ثم احفظ.`;
-      case "de":
-        return `Die betroffenen Vorgaben haben sich geändert. Lies sie noch einmal und speichere dann.`;
-      case "es":
-        return `Las directrices que esto cambia ya no son las mismas. Léelas de nuevo y luego guarda.`;
-      case "fr":
-        return `Les consignes concernées ont changé. Relisez-les, puis enregistrez.`;
-      case "ja":
-        return `この変更に関わる方針が変わりました。読み直してから保存してください。`;
-      case "ko":
-        return `이 변경이 다루는 지침이 달라졌어요. 다시 읽고 저장하세요.`;
-      case "pl":
-        return `Wytyczne, których to dotyczy, zmieniły się. Przeczytaj je ponownie, a potem zapisz.`;
-      case "pt-BR":
-        return `As diretrizes que isto muda agora são outras. Leia de novo e depois salve.`;
-      case "ru":
-        return `Указания, которых это касается, изменились. Прочитайте их ещё раз и сохраните.`;
-      case "vi":
-        return `Các chỉ dẫn mà thay đổi này tác động đã khác. Hãy đọc lại rồi lưu.`;
-      case "zh-Hans":
-        return `此更改涉及的指引已有变化。请重新阅读后再保存。`;
-      case "zh-Hant":
-        return `這項變更涉及的指引已有變化。請重新閱讀後再儲存。`;
-      case "en-XA":
-        return `[Ţĥé ðîŕéçţîöñš ţĥîš çĥáñĝéš áŕé ðîƒƒéŕéñţ ñöŵ. Ŕéáð ţĥéɱ áĝáîñ, ţĥéñ šáṽé. ~~~~~~~~~~~~~~~~~~~~~~~~~]`;
-      case "ar-XB":
-        return `‮The directions this changes are different now. Read them again, then save.‬`;
-    }
-    return `The directions this changes are different now. Read them again, then save.`;
-  }
-  function settingsProjectsGroups() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `المجموعات`;
-      case "de":
-        return `Gruppen`;
-      case "es":
-        return `Grupos`;
-      case "fr":
-        return `Groupes`;
-      case "ja":
-        return `グループ`;
-      case "ko":
-        return `그룹`;
-      case "pl":
-        return `Grupy`;
-      case "pt-BR":
-        return `Grupos`;
-      case "ru":
-        return `Группы`;
-      case "vi":
-        return `Nhóm`;
-      case "zh-Hans":
-        return `组`;
-      case "zh-Hant":
-        return `群組`;
-      case "en-XA":
-        return `[Ĝŕöûþš ~~]`;
-      case "ar-XB":
-        return `‮Groups‬`;
-    }
-    return `Groups`;
-  }
-  function settingsProjectsGroupsIntro() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `المجموعة هي مشاريع تختارها أنت. ترسم الصفحة الرئيسية طاقمها في حلقة واحدة، ويمكن حفظ توجيه لها.`;
-      case "de":
-        return `Eine Gruppe ist eine Auswahl deiner Projekte. Die Startseite zeichnet ihre Crew in einem Ring, und eine Vorgabe kann für die Gruppe gelten.`;
-      case "es":
-        return `Un grupo es un conjunto de proyectos que eliges. La página de inicio dibuja su tripulación en un anillo, y se puede guardar una directriz para él.`;
-      case "fr":
-        return `Un groupe est un ensemble de projets que vous choisissez. La page d’accueil dessine son équipage dans un anneau, et une consigne peut être gardée pour lui.`;
-      case "ja":
-        return `グループは、あなたが選んだプロジェクトの集まりです。ホームではその乗組員を 1 つの輪に描き、グループ向けの方針も保存できます。`;
-      case "ko":
-        return `그룹은 직접 고른 프로젝트 모음이에요. 홈에서는 그 선원들을 한 고리에 그리고, 그룹을 위한 지침도 저장할 수 있어요.`;
-      case "pl":
-        return `Grupa to wybrany przez ciebie zestaw projektów. Ekran główny rysuje jej załogę w jednym pierścieniu, a wytyczną można zapisać dla całej grupy.`;
-      case "pt-BR":
-        return `Um grupo é um conjunto de projetos que você escolhe. A página inicial desenha a tripulação dele em um anel, e uma diretriz pode ser guardada para ele.`;
-      case "ru":
-        return `Группа — это набор проектов по вашему выбору. Главная страница рисует её экипаж в одном кольце, а указание можно сохранить для всей группы.`;
-      case "vi":
-        return `Nhóm là một tập hợp dự án do bạn chọn. Trang chủ vẽ thủy thủ đoàn của nhóm trong một vòng, và bạn có thể lưu chỉ dẫn cho cả nhóm.`;
-      case "zh-Hans":
-        return `组是你挑选的一组项目。主页会把它的船员画在同一个环里，也可以为它保存指引。`;
-      case "zh-Hant":
-        return `群組是你挑選的一組專案。首頁會把它的船員畫在同一個環裡，也可以為它儲存指引。`;
-      case "en-XA":
-        return `[Å ĝŕöûþ îš á šéţ öƒ þŕöĵéçţš ýöû çĥööšé. Ţĥé ĥöɱé þáĝé ðŕáŵš îţš çŕéŵ îñ öñé ŕîñĝ, áñð á ðîŕéçţîöñ çáñ ƀé ķéþţ ƒöŕ îţ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
-      case "ar-XB":
-        return `‮A group is a set of projects you choose. The home page draws its crew in one ring, and a direction can be kept for it.‬`;
-    }
-    return `A group is a set of projects you choose. The home page draws its crew in one ring, and a direction can be kept for it.`;
-  }
-  function settingsProjectsGroupsNone() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `ليس في أي مجموعة. أضفه إلى واحدة من الإعدادات ← المشاريع.`;
-      case "de":
-        return `In keiner Gruppe. Nimm es unter Einstellungen → Projekte in eine auf.`;
-      case "es":
-        return `En ningún grupo. Agrégalo a uno en Configuración → Proyectos.`;
-      case "fr":
-        return `Dans aucun groupe. Ajoutez-le à un groupe dans Réglages → Projets.`;
-      case "ja":
-        return `どのグループにも入っていません。設定 → プロジェクト で追加できます。`;
-      case "ko":
-        return `속한 그룹이 없어요. 설정 → 프로젝트에서 그룹에 추가하세요.`;
-      case "pl":
-        return `W żadnej grupie. Dodaj go do grupy w sekcji Ustawienia → Projekty.`;
-      case "pt-BR":
-        return `Em nenhum grupo. Adicione-o a um em Ajustes → Projetos.`;
-      case "ru":
-        return `Не входит ни в одну группу. Добавить его можно в разделе «Настройки → Проекты».`;
-      case "vi":
-        return `Không thuộc nhóm nào. Thêm dự án vào một nhóm trong Cài đặt → Dự án.`;
-      case "zh-Hans":
-        return `不在任何组中。可在 设置 → 项目 中把它加入一个组。`;
-      case "zh-Hant":
-        return `不在任何群組中。可在 設定 → 專案 中把它加入群組。`;
-      case "en-XA":
-        return `[Îñ ñö ĝŕöûþ. Åðð îţ ţö öñé îñ Šéţţîñĝš → Þŕöĵéçţš. ~~~~~~~~~~~~~~~~~]`;
-      case "ar-XB":
-        return `‮In no group. Add it to one in Settings → Projects.‬`;
-    }
-    return `In no group. Add it to one in Settings → Projects.`;
-  }
-  function settingsProjectsGroupsReads() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `يقرأ هذا المشروع التوجيهات المحفوظة لكل مجموعة.`;
-      case "de":
-        return `Dieses Projekt liest die Vorgaben jeder dieser Gruppen.`;
-      case "es":
-        return `Este proyecto lee las directrices guardadas para cada grupo.`;
-      case "fr":
-        return `Ce projet lit les consignes gardées pour chaque groupe.`;
-      case "ja":
-        return `このプロジェクトは、各グループ向けの方針を読みます。`;
-      case "ko":
-        return `이 프로젝트는 각 그룹에 저장된 지침을 읽어요.`;
-      case "pl":
-        return `Ten projekt czyta wytyczne zapisane dla każdej z tych grup.`;
-      case "pt-BR":
-        return `Este projeto lê as diretrizes guardadas para cada grupo.`;
-      case "ru":
-        return `Этот проект читает указания, сохранённые для каждой из этих групп.`;
-      case "vi":
-        return `Dự án này đọc các chỉ dẫn được lưu cho từng nhóm.`;
-      case "zh-Hans":
-        return `此项目会读取为每个组保存的指引。`;
-      case "zh-Hant":
-        return `這個專案會讀取為每個群組儲存的指引。`;
-      case "en-XA":
-        return `[Ţĥîš þŕöĵéçţ ŕéáðš ţĥé ðîŕéçţîöñš ķéþţ ƒöŕ éáçĥ ĝŕöûþ. ~~~~~~~~~~~~~~~~~~]`;
-      case "ar-XB":
-        return `‮This project reads the directions kept for each group.‬`;
-    }
-    return `This project reads the directions kept for each group.`;
   }
   function settingsProjectsIcon() {
     switch (currentLanguage()) {
@@ -280343,13 +278695,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     projectsGroupJoinedLater,
     projectsGroupJoinedLead,
     projectsGroupJoinedTitle,
-    projectsGroupLeftApply,
-    projectsGroupLeftChoices,
-    projectsGroupLeftKeep,
-    projectsGroupLeftKept,
-    projectsGroupLeftLead,
-    projectsGroupLeftOut,
-    projectsGroupLeftTitle,
     projectsGroupShiftCounts,
     projectsGroupShiftStarts,
     projectsGroupShiftStartsReading,
@@ -282824,37 +281169,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsProjectsFolderPickerFailed,
     settingsProjectsFolderSave,
     settingsProjectsFolderUseDefault,
-    settingsProjectsGroupAdd,
-    settingsProjectsGroupAddConfirm,
-    settingsProjectsGroupAddMember,
-    settingsProjectsGroupByHand,
-    settingsProjectsGroupByHandNew,
-    settingsProjectsGroupChoose,
-    settingsProjectsGroupCountNamed,
-    settingsProjectsGroupDelete,
-    settingsProjectsGroupDeleteAsk,
-    settingsProjectsGroupDeleteConfirm,
-    settingsProjectsGroupDeleteHolds,
-    settingsProjectsGroupDeleteLine,
-    settingsProjectsGroupIconDescription,
-    settingsProjectsGroupInner,
-    settingsProjectsGroupLeft,
     settingsProjectsGroupNameDescription,
-    settingsProjectsGroupNameLabel,
-    settingsProjectsGroupNameTaken,
-    settingsProjectsGroupNew,
-    settingsProjectsGroupNotCounting,
-    settingsProjectsGroupOpen,
-    settingsProjectsGroupOrganization,
-    settingsProjectsGroupOrganizations,
-    settingsProjectsGroupRemoveNamed,
-    settingsProjectsGroupRules,
     settingsProjectsGroupShowRules,
-    settingsProjectsGroupStale,
-    settingsProjectsGroups,
-    settingsProjectsGroupsIntro,
-    settingsProjectsGroupsNone,
-    settingsProjectsGroupsReads,
     settingsProjectsIcon,
     settingsProjectsIconChange,
     settingsProjectsIconDescription,
@@ -287803,15 +286119,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "projectsGroupJoinedChoices": [],
     "projectsGroupJoinedCounts": ["group", "project", "rules"],
     "projectsGroupJoinedLater": ["group", "project", "rules"],
-    "projectsGroupJoinedLead": ["count", "group", "organization", "project"],
+    "projectsGroupJoinedLead": ["count", "group", "project"],
     "projectsGroupJoinedTitle": ["group", "project"],
-    "projectsGroupLeftApply": [],
-    "projectsGroupLeftChoices": [],
-    "projectsGroupLeftKeep": [],
-    "projectsGroupLeftKept": ["group", "project", "rules"],
-    "projectsGroupLeftLead": ["count", "group", "organization", "project"],
-    "projectsGroupLeftOut": ["group", "project", "rules"],
-    "projectsGroupLeftTitle": ["group", "project"],
     "projectsGroupShiftCounts": ["count", "project"],
     "projectsGroupShiftStarts": ["count", "project"],
     "projectsGroupShiftStartsReading": ["count", "project"],
@@ -290286,37 +288595,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsProjectsFolderPickerFailed": [],
     "settingsProjectsFolderSave": [],
     "settingsProjectsFolderUseDefault": [],
-    "settingsProjectsGroupAdd": [],
-    "settingsProjectsGroupAddConfirm": [],
-    "settingsProjectsGroupAddMember": [],
-    "settingsProjectsGroupByHand": [],
-    "settingsProjectsGroupByHandNew": [],
-    "settingsProjectsGroupChoose": [],
-    "settingsProjectsGroupCountNamed": ["project"],
-    "settingsProjectsGroupDelete": [],
-    "settingsProjectsGroupDeleteAsk": ["group"],
-    "settingsProjectsGroupDeleteConfirm": [],
-    "settingsProjectsGroupDeleteHolds": ["count"],
-    "settingsProjectsGroupDeleteLine": [],
-    "settingsProjectsGroupIconDescription": [],
-    "settingsProjectsGroupInner": ["count"],
-    "settingsProjectsGroupLeft": [],
     "settingsProjectsGroupNameDescription": ["key"],
-    "settingsProjectsGroupNameLabel": [],
-    "settingsProjectsGroupNameTaken": [],
-    "settingsProjectsGroupNew": [],
-    "settingsProjectsGroupNotCounting": [],
-    "settingsProjectsGroupOpen": ["group"],
-    "settingsProjectsGroupOrganization": ["count"],
-    "settingsProjectsGroupOrganizations": [],
-    "settingsProjectsGroupRemoveNamed": ["name"],
-    "settingsProjectsGroupRules": ["count"],
     "settingsProjectsGroupShowRules": ["count"],
-    "settingsProjectsGroupStale": [],
-    "settingsProjectsGroups": [],
-    "settingsProjectsGroupsIntro": [],
-    "settingsProjectsGroupsNone": [],
-    "settingsProjectsGroupsReads": [],
     "settingsProjectsIcon": [],
     "settingsProjectsIconChange": [],
     "settingsProjectsIconDescription": [],
@@ -309852,12 +308132,9 @@ ${FRAME_KEYBOARD_SCRIPT}
     personalVersionSchema.extend({ home: literal(true) }),
     personalVersionSchema.extend({ computer: string().min(1).max(256) })
   ]);
-  const PROJECT_GROUP_NAME_MAX = 64;
   const projectGroupRefSchema = object({
     id: string().min(1),
-    name: string().min(1),
-    /** The content hash of the group's icon, read through `inf:projects:icon`; absent while it has none. */
-    icon: string().optional()
+    name: string().min(1)
   });
   const joinedSchema = object({
     id: string().min(1),
@@ -309871,34 +308148,10 @@ ${FRAME_KEYBOARD_SCRIPT}
     state: _enum(["new", "confirmed", "not-now"])
   });
   object({
-    /**
-     * A group carried over from an organization keeps that organization's id,
-     * such as `github.com/acme-labs`; one made by hand has a short id with no
-     * slash, so the two never clash and `groupScope` tells them apart.
-     */
+    /** The organization's id, such as `github.com/acme-labs`. */
     id: string().min(1),
-    name: string().min(1),
-    projects: array(object({ id: string().min(1), at: number() })),
-    organizations: array(string().min(1)),
-    groups: array(string().min(1)),
     joined: array(joinedSchema)
   });
-  const memberIds = array(string().trim().min(1).max(200));
-  const lists = {
-    /** Projects added by hand, by id or task key. */
-    projects: memberIds.optional(),
-    /** Organizations, by id. */
-    organizations: memberIds.optional(),
-    /** Groups inside this one, by id. */
-    groups: memberIds.optional()
-  };
-  const groupName = string().trim().min(1).max(PROJECT_GROUP_NAME_MAX);
-  const groupId = string().trim().min(1).max(200);
-  const projectGroupChangeSchema = discriminatedUnion("op", [
-    strictObject({ op: literal("add"), name: groupName, ...lists }),
-    strictObject({ op: literal("change"), id: groupId, name: groupName.optional(), ...lists }),
-    strictObject({ op: literal("remove"), id: groupId })
-  ]);
   const groupRuleSchema = object({ id: string(), title: string() });
   const RULE_SHIFTS = [
     "starts",
@@ -309917,58 +308170,11 @@ ${FRAME_KEYBOARD_SCRIPT}
     shifts: array(ruleShiftSchema),
     digest: string()
   });
-  union([
-    strictObject({ change: projectGroupChangeSchema }),
-    strictObject({
-      move: strictObject({
-        repoIds: array(string().min(1)).min(1).max(200),
-        target: repoMoveTargetSchema
-      })
-    })
-  ]);
   strictObject({
-    shown: string().min(1).max(200).optional(),
-    /** The host alone sets it (`heardFromActor`); one a request claims is dropped. */
-    heard: knowledgeDirectionHeardSchema.optional()
-  });
-  object({
-    op: _enum(["add", "change", "remove"]),
-    id: string(),
-    name: string(),
-    /** The name before, when this change renamed the group. */
-    was: string().optional(),
-    shifts: array(ruleShiftSchema)
-  });
-  const memberSchema = object({
-    /** The project's id. */
-    id: string(),
-    /** How it is in the group: by hand, through an organization, or only through a group inside. */
-    through: _enum(["hand", "organization", "group"]),
-    /** Whether a rule's permission counts for it here (`joinedSchema`). */
-    counts: boolean(),
-    /** It is no longer in the organization that brought it, and waits for the person's answer. */
-    left: literal(true).optional()
-  });
-  const projectGroupViewSchema = object({
-    id: string(),
-    name: string(),
-    projects: array(string()),
-    organizations: array(string()),
-    groups: array(string()),
-    members: array(memberSchema),
-    /** The rules kept for this group itself, never those of a group around it. */
-    rules: array(groupRuleSchema),
-    /** The scope a rule for this group is saved under; absent when its id is too long for one. */
-    scope: string().optional(),
-    /** The content hash of its icon, as `projectGroupRefSchema` carries it. */
-    icon: string().optional()
-  });
-  object({
-    groups: array(projectGroupViewSchema),
-    organizations: array(
-      object({ id: string(), name: string(), projects: array(string()) })
-    ),
-    projects: array(object({ id: string(), key: string(), name: string() }))
+    move: strictObject({
+      repoIds: array(string().min(1)).min(1).max(200),
+      target: repoMoveTargetSchema
+    })
   });
   const tagName = string().trim().min(1);
   const tagDescription = string().trim().min(1);

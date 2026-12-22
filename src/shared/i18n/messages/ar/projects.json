@@ -11,34 +11,19 @@
     "other": "{count} مهمة في {project} تُنفَّذ الآن محليًا، دون طلب سحب."
   },
   "projectsGroupJoinedApply": "اجعلها تسري",
-  "projectsGroupJoinedChoices": "«اجعلها تسري» يجعل أي إذن في هذه التوجيهات موافقة منك هناك أيضًا. «ليس الآن» يستثني الأذونات، ويمكنك تغيير ذلك لاحقًا من الإعدادات ← المشاريع.",
+  "projectsGroupJoinedChoices": "«اجعلها تسري» يجعل أي إذن في هذه التوجيهات موافقة منك هناك أيضًا. «ليس الآن» يستثني الأذونات.",
   "projectsGroupJoinedCounts": "تسري الآن أذونات توجيهات {group} في {project}: {rules}.",
   "projectsGroupJoinedLater": "يقرأ {project} توجيهات {group}، ولا يسري هناك أي إذن فيها: {rules}.",
   "projectsGroupJoinedLead": {
     "plural": "count",
-    "zero": "انضم {project} إلى {group} عبر {organization}. يقرأ بالفعل {count} توجيه، ولا يسري هناك أي إذن بعد:",
-    "one": "انضم {project} إلى {group} عبر {organization}. يقرأ بالفعل {count} توجيه، ولا يسري هناك أي إذن بعد:",
-    "two": "انضم {project} إلى {group} عبر {organization}. يقرأ بالفعل {count} توجيهين، ولا يسري هناك أي إذن بعد:",
-    "few": "انضم {project} إلى {group} عبر {organization}. يقرأ بالفعل {count} توجيهات، ولا يسري هناك أي إذن بعد:",
-    "many": "انضم {project} إلى {group} عبر {organization}. يقرأ بالفعل {count} توجيهًا، ولا يسري هناك أي إذن بعد:",
-    "other": "انضم {project} إلى {group} عبر {organization}. يقرأ بالفعل {count} توجيه، ولا يسري هناك أي إذن بعد:"
+    "zero": "انضم {project} إلى {group}. يقرأ بالفعل {count} توجيه، ولا يسري هناك أي إذن بعد:",
+    "one": "انضم {project} إلى {group}. يقرأ بالفعل {count} توجيه، ولا يسري هناك أي إذن بعد:",
+    "two": "انضم {project} إلى {group}. يقرأ بالفعل {count} توجيهين، ولا يسري هناك أي إذن بعد:",
+    "few": "انضم {project} إلى {group}. يقرأ بالفعل {count} توجيهات، ولا يسري هناك أي إذن بعد:",
+    "many": "انضم {project} إلى {group}. يقرأ بالفعل {count} توجيهًا، ولا يسري هناك أي إذن بعد:",
+    "other": "انضم {project} إلى {group}. يقرأ بالفعل {count} توجيه، ولا يسري هناك أي إذن بعد:"
   },
   "projectsGroupJoinedTitle": "هل تسري أذونات {group} في {project}؟",
-  "projectsGroupLeftApply": "أخرجه",
-  "projectsGroupLeftChoices": "«أخرجه» ينهي هذه التوجيهات هناك. «أبقه» يضيف المشروع إلى المجموعة يدويًا، ويسري هناك أي إذن فيها.",
-  "projectsGroupLeftKeep": "أبقه",
-  "projectsGroupLeftKept": "يبقى {project} في {group} ويواصل قراءة توجيهاتها: {rules}.",
-  "projectsGroupLeftLead": {
-    "plural": "count",
-    "zero": "لم يعد {project} في {organization} التي أدخلته إلى {group}. ما زال يقرأ {count} توجيه:",
-    "one": "لم يعد {project} في {organization} التي أدخلته إلى {group}. ما زال يقرأ {count} توجيه:",
-    "two": "لم يعد {project} في {organization} التي أدخلته إلى {group}. ما زال يقرأ {count} توجيهين:",
-    "few": "لم يعد {project} في {organization} التي أدخلته إلى {group}. ما زال يقرأ {count} توجيهات:",
-    "many": "لم يعد {project} في {organization} التي أدخلته إلى {group}. ما زال يقرأ {count} توجيهًا:",
-    "other": "لم يعد {project} في {organization} التي أدخلته إلى {group}. ما زال يقرأ {count} توجيه:"
-  },
-  "projectsGroupLeftOut": "خرج {project} من {group} ولم يعد يقرأ توجيهاتها: {rules}.",
-  "projectsGroupLeftTitle": "هل تخرج {project} من {group}؟",
   "projectsGroupShiftCounts": {
     "plural": "count",
     "zero": "يقرأ {project} بالفعل {count} توجيه، ويبدأ أي إذن فيها بالسريان هناك.",

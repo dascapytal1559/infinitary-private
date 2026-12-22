@@ -1,7 +1,6 @@
 import { type Card, isReadyDecision } from "@shared/cards";
 import { overridePasses } from "@shared/holds";
 import type { Slot } from "@shared/modelSlots";
-import { groupIconKey } from "@shared/projectIcon";
 import { captainActionResult } from "@shared/requiredActions";
 import { assignedToFirstmate } from "@shared/routingPolicy";
 import type { ProjectTagView } from "@shared/tags";
@@ -521,7 +520,6 @@ function projectView(
       : [];
   });
   const group = options.groupOf?.(project.id);
-  const groupIcon = group && icons.get(groupIconKey(group.id));
   return {
     id: project.id,
     key: project.key,
@@ -530,7 +528,7 @@ function projectView(
     ...(repos.length > 0 ? { repos } : {}),
     archived: project.archivedAt !== null,
     ...(icon ? { icon } : {}),
-    ...(group ? { organization: { ...group, ...(groupIcon ? { icon: groupIcon } : {}) } } : {}),
+    ...(group ? { organization: group } : {}),
     ...tagsOf(tags),
     counts: counts.get(project.id) ?? NO_COUNTS,
   };

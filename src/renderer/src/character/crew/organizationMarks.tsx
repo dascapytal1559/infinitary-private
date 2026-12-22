@@ -104,28 +104,26 @@ export function useOrganizationNames() {
 }
 
 /**
- * Each organization's icon, or its name while Project labels is on Names: a
- * stop for the keyboard that lights its projects while it is rested on. An
- * icon shows its name under it then.
+ * Each organization's letters, or its name while Project labels is on Names: a
+ * stop for the keyboard that lights its projects while it is rested on. The
+ * letters show its name under them then.
  */
 export function OrganizationNames({
   organizations,
   stage,
   interactive,
-  icons,
   labels,
 }: {
   organizations: readonly OrganizationMark[];
   stage: ReturnType<typeof useOrganizationNames>["stage"];
   interactive: boolean;
-  icons: Readonly<Record<string, string | undefined>> | undefined;
   labels: ProjectLabels | undefined;
 }) {
   const named = labels === "names";
   return organizations.map(({ id, name }) => (
     <button
       // The mark's width is read as its element arrives, so whatever may change it makes a new element.
-      key={[id, name, named ? "names" : (icons?.[id] ?? "")].join("\n")}
+      key={[id, name, named ? "names" : ""].join("\n")}
       ref={(element) => stage.hold(id, element)}
       type="button"
       className={named ? "fm-organization-name" : "fm-organization-icon"}
@@ -147,7 +145,7 @@ export function OrganizationNames({
           <ProjectIcon
             name={name}
             letters={groupInitials(name)}
-            hash={icons?.[id]}
+            hash={undefined}
             size={SUN_ICON_PX}
           />
           <span className="fm-organization-icon-name">{name}</span>

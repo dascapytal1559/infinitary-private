@@ -20,8 +20,6 @@ export function projectHandlers(
     | "firstmate"
     | "captainPlaces"
     | "projectIcons"
-    | "projectGroups"
-    | "projectOrganizations"
     | "scheduler"
     | "projectRunbooks"
     | "projectPanels"
@@ -32,21 +30,8 @@ export function projectHandlers(
     "inf:projects:rename": (projectId, name) => renameProject(services, projectId, name),
     "inf:projects:icon": (hash) => services.projectIcons.read(hash),
     "inf:projects:set-icon": (projectId, source) => services.projectIcons.set(projectId, source),
-    "inf:projects:groups": () => services.projectGroups.view(),
     "inf:projects:groups:preview": (ask) =>
-      "change" in ask
-        ? services.projectGroups.preview(ask.change)
-        : previewMove(services, ask.move.repoIds, ask.move.target),
-    "inf:projects:groups:set": (change, authority) =>
-      services.projectGroups.change(change, authority),
-    "inf:projects:name-organization": (id, name) => {
-      const was = services.projectGroups.nameOf(id);
-      const changed = services.projectGroups.change(
-        { op: "change", id, name: name ?? services.projectOrganizations.loginOf(id) ?? was },
-        { heard: { from: "window" } },
-      );
-      return { id, name: changed.name, was };
-    },
+      previewMove(services, ask.move.repoIds, ask.move.target),
     "inf:projects:tags": (change) => services.tasks.changeProjectTags(change),
     // Automatic tagging starts after the record opens; until then no check has counts.
     "inf:projects:tag-checks": (read) => services.tagging?.tagger.views(read) ?? [],

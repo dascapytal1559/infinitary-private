@@ -216,49 +216,6 @@ describe("where the captain's words for a direction were heard", () => {
   });
 });
 
-// INF-486's approved plan: "the first mate's change to a group holding rules
-// needs the person's cited words or click", so a citation is checked against
-// the record before the groups' owner hears of it.
-describe("where the captain's words for a project group's change were heard", () => {
-  it("hands on a card the captain answered, and refuses one that is not there", async () => {
-    const h = setup({ silent: true });
-    const sent: unknown[] = [];
-    h.agent.bindAppDispatch(async (channel, args, actor) => {
-      if (channel === "inf:projects:groups")
-        return { groups: [], organizations: [], projects: [] } as never;
-      if (actor?.kind !== "firstmate") throw new Error("The first mate asked.");
-      sent.push(...heardFromActor(channel, args as readonly unknown[], actor));
-      h.agent.appActionRecorded("op-1", "project-group", {});
-      return { op: "change", id: "1a2b3c4d", name: "Hobby", shifts: [] } as never;
-    });
-    await h.agent.converse("hello");
-    const asked = card(h, "Take radio out of Hobby?");
-    h.supervisor.cardActions.replyToCard(asked, "Yes, take it out.");
-    await tick();
-
-    const change = { op: "change", id: "1a2b3c4d", projects: ["GAR"] };
-    const group = async (from: string) =>
-      (
-        await toolsOf(h.specs)
-          .get("app_change")
-          ?.execute(`group-${from}`, {
-            action: "project-group",
-            value: { ...change, from },
-            evidence: "The captain replied on the card.",
-          })
-      )?.content[0]?.text;
-    expect(await group("card-nope")).toContain(
-      'Project group refused: nothing was saved. There is no card "card-nope"',
-    );
-    expect(sent).toEqual([]);
-    await group(asked);
-    expect(sent).toEqual([
-      change,
-      { heard: { from: "card", card: asked, title: "Take radio out of Hobby?" } },
-    ]);
-  });
-});
-
 describe("what a change that cites none of the turn's words is told first", () => {
   // INF-9366 finding 1, the captain's pick "Start a task now to build it": a
   // direction widened after the captain's click was saved unheard, and only

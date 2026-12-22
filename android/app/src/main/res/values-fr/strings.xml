@@ -5123,26 +5123,15 @@
         <item quantity="other">%1$s tâches de %2$s se font désormais en local, sans demande de tirage.</item>
     </plurals>
     <string name="projectsGroupJoinedApply">Les faire compter</string>
-    <string name="projectsGroupJoinedChoices">Les faire compter donne à toute autorisation de ces consignes la valeur d’un oui là-bas aussi. Pas maintenant laisse les autorisations de côté, et vous pourrez changer cela plus tard dans Réglages → Projets.</string>
+    <string name="projectsGroupJoinedChoices">Les faire compter donne à toute autorisation de ces consignes la valeur d’un oui là-bas aussi. Pas maintenant laisse les autorisations de côté.</string>
     <string name="projectsGroupJoinedCounts">Les autorisations des consignes de %1$s comptent maintenant dans %2$s : %3$s.</string>
     <string name="projectsGroupJoinedLater">%2$s lit les consignes de %1$s, et aucune autorisation qu’elles donnent n’y compte : %3$s.</string>
     <plurals name="projectsGroupJoinedLead">
-        <item quantity="one">%4$s a rejoint %2$s par %3$s. Il lit déjà %1$s consigne, et aucune autorisation donnée n’y compte encore :</item>
-        <item quantity="many">%4$s a rejoint %2$s par %3$s. Il lit déjà %1$s consignes, et aucune autorisation donnée n’y compte encore :</item>
-        <item quantity="other">%4$s a rejoint %2$s par %3$s. Il lit déjà %1$s consignes, et aucune autorisation donnée n’y compte encore :</item>
+        <item quantity="one">%3$s a rejoint %2$s. Il lit déjà %1$s consigne, et aucune autorisation donnée n’y compte encore :</item>
+        <item quantity="many">%3$s a rejoint %2$s. Il lit déjà %1$s consignes, et aucune autorisation donnée n’y compte encore :</item>
+        <item quantity="other">%3$s a rejoint %2$s. Il lit déjà %1$s consignes, et aucune autorisation donnée n’y compte encore :</item>
     </plurals>
     <string name="projectsGroupJoinedTitle">Faire compter les autorisations de %1$s dans %2$s ?</string>
-    <string name="projectsGroupLeftApply">Le retirer</string>
-    <string name="projectsGroupLeftChoices">Le retirer met fin à ces consignes là-bas. Le garder ajoute le projet au groupe à la main, et toute autorisation qu’elles donnent y compte.</string>
-    <string name="projectsGroupLeftKeep">Le garder</string>
-    <string name="projectsGroupLeftKept">%2$s reste dans %1$s et continue de lire ses consignes : %3$s.</string>
-    <plurals name="projectsGroupLeftLead">
-        <item quantity="one">%4$s n’est plus dans %3$s, qui l’avait amené dans %2$s. Il lit encore %1$s consigne :</item>
-        <item quantity="many">%4$s n’est plus dans %3$s, qui l’avait amené dans %2$s. Il lit encore %1$s consignes :</item>
-        <item quantity="other">%4$s n’est plus dans %3$s, qui l’avait amené dans %2$s. Il lit encore %1$s consignes :</item>
-    </plurals>
-    <string name="projectsGroupLeftOut">%2$s est sorti de %1$s et ne lit plus ses consignes : %3$s.</string>
-    <string name="projectsGroupLeftTitle">Retirer %2$s de %1$s ?</string>
     <plurals name="projectsGroupShiftCounts">
         <item quantity="one">%2$s lit déjà %1$s consigne, et toute autorisation donnée commence à y compter.</item>
         <item quantity="many">%2$s lit déjà %1$s consignes, et toute autorisation donnée commence à y compter.</item>
@@ -8033,57 +8022,12 @@
     <string name="settingsProjectsFolderPickerFailed">Impossible d’ouvrir le sélecteur de dossier. Veuillez réessayer.</string>
     <string name="settingsProjectsFolderSave">Enregistrer</string>
     <string name="settingsProjectsFolderUseDefault">Utiliser le dossier par défaut</string>
-    <string name="settingsProjectsGroupAdd">Ajouter un groupe</string>
-    <string name="settingsProjectsGroupAddConfirm">Ajouter</string>
-    <string name="settingsProjectsGroupAddMember">Ajouter à ce groupe</string>
-    <string name="settingsProjectsGroupByHand">Ajouté à la main</string>
-    <string name="settingsProjectsGroupByHandNew">Ajouté à la main, pas encore enregistré</string>
-    <string name="settingsProjectsGroupChoose">Projet, organisation ou groupe</string>
-    <string name="settingsProjectsGroupCountNamed">Faire compter les autorisations dans %1$s</string>
-    <string name="settingsProjectsGroupDelete">Supprimer ce groupe</string>
-    <string name="settingsProjectsGroupDeleteAsk">Supprimer %1$s ?</string>
-    <string name="settingsProjectsGroupDeleteConfirm">Supprimer</string>
-    <plurals name="settingsProjectsGroupDeleteHolds">
-        <item quantity="one">Il contient %1$s consigne. Demandez d’abord à votre second de les déplacer ou de les retirer.</item>
-        <item quantity="many">Il contient %1$s consignes. Demandez d’abord à votre second de les déplacer ou de les retirer.</item>
-        <item quantity="other">Il contient %1$s consignes. Demandez d’abord à votre second de les déplacer ou de les retirer.</item>
-    </plurals>
-    <string name="settingsProjectsGroupDeleteLine">Ses projets restent tels quels, sans cet anneau sur la page d’accueil.</string>
-    <string name="settingsProjectsGroupIconDescription">Affichée au milieu de l’anneau de ce groupe sur la page d’accueil quand Étiquettes de projet est réglé sur Icônes.</string>
-    <plurals name="settingsProjectsGroupInner">
-        <item quantity="one">Groupe, %1$s projet. Ce qu’il gagne arrive ici aussi.</item>
-        <item quantity="many">Groupe, %1$s projets. Ce qu’il gagne arrive ici aussi.</item>
-        <item quantity="other">Groupe, %1$s projets. Ce qu’il gagne arrive ici aussi.</item>
-    </plurals>
-    <string name="settingsProjectsGroupLeft">N’est plus dans son organisation. Il lit les consignes jusqu’à votre réponse à la carte à son sujet.</string>
     <string name="settingsProjectsGroupNameDescription">Votre projet garde sa clé %1$s et son historique. Chaque dépôt garde son propre nom.</string>
-    <string name="settingsProjectsGroupNameLabel">Nom du groupe</string>
-    <string name="settingsProjectsGroupNameTaken">Un autre groupe porte ce nom.</string>
-    <string name="settingsProjectsGroupNew">Nouveau groupe</string>
-    <string name="settingsProjectsGroupNotCounting">Arrivé par son organisation. Il lit les consignes, et aucune autorisation qu’elles donnent n’y compte encore.</string>
-    <string name="settingsProjectsGroupOpen">Ouvrir %1$s</string>
-    <plurals name="settingsProjectsGroupOrganization">
-        <item quantity="one">Organisation, %1$s projet. Les nouveaux la rejoignent ici.</item>
-        <item quantity="many">Organisation, %1$s projets. Les nouveaux la rejoignent ici.</item>
-        <item quantity="other">Organisation, %1$s projets. Les nouveaux la rejoignent ici.</item>
-    </plurals>
-    <string name="settingsProjectsGroupOrganizations">Organisations</string>
-    <string name="settingsProjectsGroupRemoveNamed">Retirer %1$s de ce groupe</string>
-    <plurals name="settingsProjectsGroupRules">
-        <item quantity="one">%1$s consigne</item>
-        <item quantity="many">%1$s consignes</item>
-        <item quantity="other">%1$s consignes</item>
-    </plurals>
     <plurals name="settingsProjectsGroupShowRules">
         <item quantity="one">Afficher la consigne</item>
         <item quantity="many">Afficher les %1$s consignes</item>
         <item quantity="other">Afficher les %1$s consignes</item>
     </plurals>
-    <string name="settingsProjectsGroupStale">Les consignes concernées ont changé. Relisez-les, puis enregistrez.</string>
-    <string name="settingsProjectsGroups">Groupes</string>
-    <string name="settingsProjectsGroupsIntro">Un groupe est un ensemble de projets que vous choisissez. La page d’accueil dessine son équipage dans un anneau, et une consigne peut être gardée pour lui.</string>
-    <string name="settingsProjectsGroupsNone">Dans aucun groupe. Ajoutez-le à un groupe dans Réglages → Projets.</string>
-    <string name="settingsProjectsGroupsReads">Ce projet lit les consignes gardées pour chaque groupe.</string>
     <string name="settingsProjectsIcon">Icône</string>
     <string name="settingsProjectsIconChange">Changer</string>
     <string name="settingsProjectsIconDescription">Affichée au centre de l’équipage de ce projet sur la page d’accueil quand Étiquettes de projet est réglé sur Icônes.</string>

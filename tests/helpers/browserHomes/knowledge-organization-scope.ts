@@ -1,14 +1,13 @@
 import { join } from "node:path";
 import { openDatabase } from "../../../src/core/storage/db";
 import { KnowledgeStore } from "../../../src/core/storage/knowledgeStore";
-import { SettingsStore } from "../../../src/core/storage/settingsStore";
 import { seedProject } from "../../../src/core/workspace/seedProject";
 import type { HomeRead } from "../browserFreshHome";
 
 /** What the organization-scope story keeps, and the organization its filter narrows to. */
 export type Input = {
-  /** The organization, by its GitHub owner, and the name its group goes by. */
-  organization: { owner: string; name: string };
+  /** The organization, by its GitHub owner, which is the name its group goes by. */
+  organization: { owner: string };
   /** Projects by name, each under a GitHub owner, or none for one kept on this computer. */
   projects: { name: string; owner?: string }[];
   /** Rules by id, each kept for the organization or for Everywhere. */
@@ -22,17 +21,14 @@ export const asked: HomeRead[] = [
 ];
 
 /**
- * Projects under one GitHub organization the home already knows, one on the
- * person's own account and one with no address, with rules kept for the
- * organization and for Everywhere, written through the core's own stores.
+ * Projects under one GitHub organization, one under another owner and one
+ * with no address, with rules kept for the organization and for Everywhere,
+ * written through the core's own stores.
  */
 export default function seed(userDataDir: string, input: Input): void {
-  const { owner, name } = input.organization;
+  const { owner } = input.organization;
   const db = openDatabase(userDataDir);
   try {
-    new SettingsStore(db).setProjectOwners({
-      [`github.com/${owner}`]: { kind: "organization", login: owner, name },
-    });
     for (const [index, project] of input.projects.entries())
       seedProject(db, {
         id: `repo-${project.name}`,

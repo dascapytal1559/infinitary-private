@@ -32,7 +32,6 @@ import {
 } from "@shared/panelArrangement";
 import { AUTOMATIC_COMPUTER } from "@shared/placement";
 import type { Layout } from "@shared/preferences";
-import type { ProjectGroupAuthority } from "@shared/projectGroups";
 import type { RepoPolicyPatch, RepoSetupResult, RepoView } from "@shared/repos";
 import type { RunbookView } from "@shared/runbooks";
 import { devicePlace } from "@shared/signIns";
@@ -72,14 +71,10 @@ export function heardFromActor<A extends readonly unknown[]>(
   args: A,
   actor: ActionActor,
 ): A {
-  const heard: KnowledgeDirectionHeard | undefined =
-    actor.kind === "captain" ? { from: "window" } : actor.heard;
-  if (channel === "inf:projects:groups:set") {
-    const { shown } = (args[1] ?? {}) as ProjectGroupAuthority;
-    return [args[0], { ...(shown ? { shown } : {}), ...(heard ? { heard } : {}) }] as unknown as A;
-  }
   if (channel !== "inf:knowledge:direction:set") return args;
   const { heard: _claimed, ...change } = args[0] as KnowledgeDirectionChange;
+  const heard: KnowledgeDirectionHeard | undefined =
+    actor.kind === "captain" ? { from: "window" } : actor.heard;
   return [heard ? { ...change, heard } : change, ...args.slice(1)] as unknown as A;
 }
 
@@ -439,7 +434,7 @@ export function createCatalogDispatch({
         trail(name, { repo, ...(description ? { description } : {}) }, actor);
       } else if (name === "project-file-apply") {
         trail(name, { repo: result }, actor);
-      } else if (name === "project-name" || name === "project-move" || name === "project-group") {
+      } else if (name === "project-name" || name === "project-move") {
         trail(name, result as Record<string, unknown>, actor);
       } else if (name === "project-batch-answer") {
         // An answer names what was asked, which the held batches read back no longer show.

@@ -6,24 +6,14 @@
     "other": "{project} 中的 {count} 个任务现在改为在本地构建，不创建拉取请求。"
   },
   "projectsGroupJoinedApply": "让许可生效",
-  "projectsGroupJoinedChoices": "“让许可生效”会使这些指引中的许可在那里也算作你的同意。“暂不”则不含许可，之后可在 设置 → 项目 中更改。",
+  "projectsGroupJoinedChoices": "“让许可生效”会使这些指引中的许可在那里也算作你的同意。“暂不”则不含许可。",
   "projectsGroupJoinedCounts": "{group} 指引中的许可现已在 {project} 中生效：{rules}。",
   "projectsGroupJoinedLater": "{project} 会读取 {group} 的指引，但其中的许可在那里不生效：{rules}。",
   "projectsGroupJoinedLead": {
     "plural": "count",
-    "other": "{project} 通过 {organization} 加入了 {group}。它已在读取 {count} 条指引，但其中的许可在那里尚未生效："
+    "other": "{project} 加入了 {group}。它已在读取 {count} 条指引，但其中的许可在那里尚未生效："
   },
   "projectsGroupJoinedTitle": "让 {group} 的许可在 {project} 中生效？",
-  "projectsGroupLeftApply": "移出",
-  "projectsGroupLeftChoices": "“移出”会让这些指引在那里失效。“保留”会把项目手动加入该组，指引中的许可在那里生效。",
-  "projectsGroupLeftKeep": "保留",
-  "projectsGroupLeftKept": "{project} 留在 {group} 中，继续读取它的指引：{rules}。",
-  "projectsGroupLeftLead": {
-    "plural": "count",
-    "other": "{project} 已不在 {organization} 中，它当初因此加入 {group}。它仍在读取 {count} 条指引："
-  },
-  "projectsGroupLeftOut": "{project} 已移出 {group}，不再读取它的指引：{rules}。",
-  "projectsGroupLeftTitle": "将 {project} 移出 {group}？",
   "projectsGroupShiftCounts": {
     "plural": "count",
     "other": "{project} 已在读取 {count} 条指引，其中的许可将开始在那里生效。"

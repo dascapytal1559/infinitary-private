@@ -126,11 +126,6 @@ export const ACTION_EXCEPTIONS: Partial<Record<CoreInvokeChannel, ActionExceptio
   ],
   "inf:converse": ["not-a-setting", "Conversation, not an app setting"],
   "inf:conversation:take-back": ["not-a-setting", "Conversation, not an app setting"],
-  "inf:projects:name-organization": [
-    "window",
-    // i18n-exempt: an inventory reason the channel parity test reads, never shown
-    "Only a window from before project groups asks it; the first mate names a group through the project-group action",
-  ],
   "inf:projects:suggest-tags": [
     "not-a-setting",
     "Conversation: the captain's Suggest tags press asks the first mate for tags, not an app setting",

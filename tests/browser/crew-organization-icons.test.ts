@@ -7,9 +7,10 @@ import { seededHome, subscribed } from "./freshHome";
 import { openSize, openWindow } from "./window";
 
 // The captain: "Can we get project groups an icon as well?", and their answers
-// on its plan: the icon alone in the ring's middle, its name under it only
-// while it is rested on, letters while the group has no picture, and Names as
-// it was (docs/crew-orbits.md, "Project groups").
+// on its plan: the mark alone in the ring's middle, its name under it only
+// while it is rested on, and Names as it was. Kun's change to row 10 of the
+// design pass (INF-589) took the picture away, so the mark is the group's
+// letters (docs/crew-orbits.md, "Project groups").
 
 const sun = (project: string) =>
   document.querySelector<HTMLElement>(`[data-project-sun][aria-label="${project}"]`);
@@ -24,7 +25,7 @@ const middle = (element: Element | null) => {
   return { x: x + width / 2, y: y + height / 2 };
 };
 
-test("A group's ring holds its icon, its letters without one, and its name on Names", async () => {
+test("A group's ring holds its letters, its name under them on rest, and its name on Names", async () => {
   const home = subscribed(
     await seededHome({
       projects: [
@@ -32,7 +33,6 @@ test("A group's ring holds its icon, its letters without one, and its name on Na
         { name: "support", key: "SUP", crew: 2, owner: "acme-labs" },
         { name: "storefront", key: "SHOP", crew: 1 },
       ],
-      organizations: [{ owner: "acme-labs", name: "Acme Labs", icon: true }],
     }),
   );
   const bridge = fakeBridge(home);
@@ -51,7 +51,7 @@ test("A group's ring holds its icon, its letters without one, and its name on Na
     });
   bridge.push("inf:tasks", board);
 
-  await expect.poll(() => tile()?.tagName).toBe("IMG");
+  await expect.poll(() => tile()?.textContent).toBe("A");
   await expect
     .poll(() => {
       const [icon, a, b] = [tile(), sun("billing"), sun("support")].map(middle);
@@ -60,7 +60,7 @@ test("A group's ring holds its icon, its letters without one, and its name on Na
     })
     .toBeLessThan(1);
 
-  const name = page.getByText("Acme Labs", { exact: true });
+  const name = page.getByText("acme-labs", { exact: true });
   const shown = () => Number(getComputedStyle(name.element()).opacity);
   expect(shown()).toBe(0);
   mark()?.focus();

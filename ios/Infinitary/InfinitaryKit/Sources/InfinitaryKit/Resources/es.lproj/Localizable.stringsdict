@@ -2948,29 +2948,11 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>one</key>
-      <string>%4$@ se unió a %2$@ por %3$@. Ya lee %1$ld directriz, y ningún permiso que den cuenta allí todavía:</string>
+      <string>%3$@ se unió a %2$@. Ya lee %1$ld directriz, y ningún permiso que den cuenta allí todavía:</string>
       <key>many</key>
-      <string>%4$@ se unió a %2$@ por %3$@. Ya lee %1$ld de directrices, y ningún permiso que den cuenta allí todavía:</string>
+      <string>%3$@ se unió a %2$@. Ya lee %1$ld de directrices, y ningún permiso que den cuenta allí todavía:</string>
       <key>other</key>
-      <string>%4$@ se unió a %2$@ por %3$@. Ya lee %1$ld directrices, y ningún permiso que den cuenta allí todavía:</string>
-    </dict>
-  </dict>
-  <key>projectsGroupLeftLead</key>
-  <dict>
-    <key>NSStringLocalizedFormatKey</key>
-    <string>%1$#@count@</string>
-    <key>count</key>
-    <dict>
-      <key>NSStringFormatSpecTypeKey</key>
-      <string>NSStringPluralRuleType</string>
-      <key>NSStringFormatValueTypeKey</key>
-      <string>ld</string>
-      <key>one</key>
-      <string>%4$@ ya no está en %3$@, que lo había traído a %2$@. Todavía lee %1$ld directriz:</string>
-      <key>many</key>
-      <string>%4$@ ya no está en %3$@, que lo había traído a %2$@. Todavía lee %1$ld de directrices:</string>
-      <key>other</key>
-      <string>%4$@ ya no está en %3$@, que lo había traído a %2$@. Todavía lee %1$ld directrices:</string>
+      <string>%3$@ se unió a %2$@. Ya lee %1$ld directrices, y ningún permiso que den cuenta allí todavía:</string>
     </dict>
   </dict>
   <key>projectsGroupShiftCounts</key>
@@ -4843,78 +4825,6 @@
       <string>%1$ld de proyectos</string>
       <key>other</key>
       <string>%1$ld proyectos</string>
-    </dict>
-  </dict>
-  <key>settingsProjectsGroupDeleteHolds</key>
-  <dict>
-    <key>NSStringLocalizedFormatKey</key>
-    <string>%1$#@count@</string>
-    <key>count</key>
-    <dict>
-      <key>NSStringFormatSpecTypeKey</key>
-      <string>NSStringPluralRuleType</string>
-      <key>NSStringFormatValueTypeKey</key>
-      <string>ld</string>
-      <key>one</key>
-      <string>Contiene %1$ld directriz. Pide antes a tu primer oficial que las mueva o las retire.</string>
-      <key>many</key>
-      <string>Contiene %1$ld de directrices. Pide antes a tu primer oficial que las mueva o las retire.</string>
-      <key>other</key>
-      <string>Contiene %1$ld directrices. Pide antes a tu primer oficial que las mueva o las retire.</string>
-    </dict>
-  </dict>
-  <key>settingsProjectsGroupInner</key>
-  <dict>
-    <key>NSStringLocalizedFormatKey</key>
-    <string>%1$#@count@</string>
-    <key>count</key>
-    <dict>
-      <key>NSStringFormatSpecTypeKey</key>
-      <string>NSStringPluralRuleType</string>
-      <key>NSStringFormatValueTypeKey</key>
-      <string>ld</string>
-      <key>one</key>
-      <string>Grupo, %1$ld proyecto. Lo que gane se une también.</string>
-      <key>many</key>
-      <string>Grupo, %1$ld de proyectos. Lo que gane se une también.</string>
-      <key>other</key>
-      <string>Grupo, %1$ld proyectos. Lo que gane se une también.</string>
-    </dict>
-  </dict>
-  <key>settingsProjectsGroupOrganization</key>
-  <dict>
-    <key>NSStringLocalizedFormatKey</key>
-    <string>%1$#@count@</string>
-    <key>count</key>
-    <dict>
-      <key>NSStringFormatSpecTypeKey</key>
-      <string>NSStringPluralRuleType</string>
-      <key>NSStringFormatValueTypeKey</key>
-      <string>ld</string>
-      <key>one</key>
-      <string>Organización, %1$ld proyecto. Los nuevos se unen.</string>
-      <key>many</key>
-      <string>Organización, %1$ld de proyectos. Los nuevos se unen.</string>
-      <key>other</key>
-      <string>Organización, %1$ld proyectos. Los nuevos se unen.</string>
-    </dict>
-  </dict>
-  <key>settingsProjectsGroupRules</key>
-  <dict>
-    <key>NSStringLocalizedFormatKey</key>
-    <string>%1$#@count@</string>
-    <key>count</key>
-    <dict>
-      <key>NSStringFormatSpecTypeKey</key>
-      <string>NSStringPluralRuleType</string>
-      <key>NSStringFormatValueTypeKey</key>
-      <string>ld</string>
-      <key>one</key>
-      <string>%1$ld directriz</string>
-      <key>many</key>
-      <string>%1$ld de directrices</string>
-      <key>other</key>
-      <string>%1$ld directrices</string>
     </dict>
   </dict>
   <key>settingsProjectsGroupShowRules</key>

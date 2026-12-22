@@ -8,28 +8,16 @@
     "other": "{count} tarefas em {project} agora são feitas localmente, sem solicitação de pull."
   },
   "projectsGroupJoinedApply": "Deixar contarem",
-  "projectsGroupJoinedChoices": "Deixar contarem faz qualquer permissão destas diretrizes valer como um sim ali também. Agora não deixa as permissões de fora, e você pode mudar isso depois em Ajustes → Projetos.",
+  "projectsGroupJoinedChoices": "Deixar contarem faz qualquer permissão destas diretrizes valer como um sim ali também. Agora não deixa as permissões de fora.",
   "projectsGroupJoinedCounts": "As permissões das diretrizes de {group} agora contam em {project}: {rules}.",
   "projectsGroupJoinedLater": "{project} lê as diretrizes de {group}, e nenhuma permissão delas conta ali: {rules}.",
   "projectsGroupJoinedLead": {
     "plural": "count",
-    "one": "{project} entrou em {group} por {organization}. Ele já lê {count} diretriz, e nenhuma permissão conta ali ainda:",
-    "many": "{project} entrou em {group} por {organization}. Ele já lê {count} diretrizes, e nenhuma permissão conta ali ainda:",
-    "other": "{project} entrou em {group} por {organization}. Ele já lê {count} diretrizes, e nenhuma permissão conta ali ainda:"
+    "one": "{project} entrou em {group}. Ele já lê {count} diretriz, e nenhuma permissão conta ali ainda:",
+    "many": "{project} entrou em {group}. Ele já lê {count} diretrizes, e nenhuma permissão conta ali ainda:",
+    "other": "{project} entrou em {group}. Ele já lê {count} diretrizes, e nenhuma permissão conta ali ainda:"
   },
   "projectsGroupJoinedTitle": "Deixar as permissões de {group} contarem em {project}?",
-  "projectsGroupLeftApply": "Tirar",
-  "projectsGroupLeftChoices": "Tirar encerra estas diretrizes ali. Manter adiciona o projeto ao grupo à mão, e qualquer permissão delas conta ali.",
-  "projectsGroupLeftKeep": "Manter",
-  "projectsGroupLeftKept": "{project} continua em {group} e continua lendo as diretrizes dele: {rules}.",
-  "projectsGroupLeftLead": {
-    "plural": "count",
-    "one": "{project} não está mais em {organization}, que o trouxe para {group}. Ele ainda lê {count} diretriz:",
-    "many": "{project} não está mais em {organization}, que o trouxe para {group}. Ele ainda lê {count} diretrizes:",
-    "other": "{project} não está mais em {organization}, que o trouxe para {group}. Ele ainda lê {count} diretrizes:"
-  },
-  "projectsGroupLeftOut": "{project} saiu de {group} e não lê mais as diretrizes dele: {rules}.",
-  "projectsGroupLeftTitle": "Tirar {project} de {group}?",
   "projectsGroupShiftCounts": {
     "plural": "count",
     "one": "{project} já lê {count} diretriz, e qualquer permissão passa a contar ali.",

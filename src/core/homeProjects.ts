@@ -31,7 +31,6 @@ export function startHomeProjects({
   knowledge,
   store,
   signedInAs,
-  ownerReads,
   runbooksOf,
   runbooksIn,
   panelsOf,
@@ -55,11 +54,9 @@ export function startHomeProjects({
   groupedByProject: () => boolean;
   /** The rules kept for project groups, and whoever reads them again when a group changes. */
   knowledge: Pick<KnowledgeService, "directions" | "readersChanged" | "onChange">;
-  /** Where each project owner's kind, and the project groups, are kept. */
-  store: ConstructorParameters<typeof ProjectOrganizations>[0]["store"] &
-    ConstructorParameters<typeof ProjectGroups>[0]["store"];
+  /** Where what the person answered about each project an organization brought in is kept. */
+  store: ConstructorParameters<typeof ProjectGroups>[0]["store"];
   signedInAs: ConstructorParameters<typeof ProjectOrganizations>[0]["signedInAs"];
-  ownerReads: ConstructorParameters<typeof ProjectOrganizations>[0]["reads"];
   /** How many runbooks a repository's own folder brings, which arrive off where it moves. */
   runbooksOf?: (repoId: string) => number;
   /** How many runbooks a folder about to be added brings, for its setup card. */
@@ -93,10 +90,7 @@ export function startHomeProjects({
   const projectOrganizations = new ProjectOrganizations({
     projects: tasks.projects,
     repos,
-    store,
     signedInAs,
-    reads: ownerReads,
-    changed: () => projectGroups.reconcile(),
   });
   const groupsChanged = () => {
     tasks.invalidatePresentation("projects");
@@ -119,12 +113,10 @@ export function startHomeProjects({
       notify({ facts: { kind: "project-change", outcome, title: line.text } });
     },
   });
-  projectGroups.carry();
   knowledge.onChange(() => projectGroups.reconcile());
   repos.onProjects(() =>
     // The write that says so may still be inside its transaction.
     queueMicrotask(() => {
-      void projectOrganizations.read();
       projectGroups.reconcile();
       // A repository that moved reads its new project's rules, whether or not a group changed.
       knowledge.readersChanged();
@@ -179,7 +171,6 @@ export function startHomeProjects({
     repos,
     probe,
     changed: () => tasks.invalidatePresentation("projects"),
-    groups: { nameOf: (id) => projectGroups.nameOf(id), changed: groupsChanged },
     shown: groupedByProject,
     tell: (facts) => notify({ facts }),
   });
@@ -200,7 +191,6 @@ export function startHomeProjects({
     // A new project's first crewmate is when its sun first shows.
     if (change.events.some((event) => event.kind === "dispatched")) {
       projectIcons.ask();
-      void projectOrganizations.read();
     }
     for (const event of change.events) {
       if (event.kind !== "merged" && event.kind !== "landed") continue;
@@ -214,7 +204,11 @@ export function startHomeProjects({
     projectChanges,
     teamQueueLeft,
     projectIcons,
-    projectOrganizations,
     projectGroups,
+    /** A sign-in changed, so which owner is the person's own may have. */
+    ownersChanged: () => {
+      projectGroups.reconcile();
+      groupsChanged();
+    },
   };
 }

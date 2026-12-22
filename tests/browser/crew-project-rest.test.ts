@@ -24,7 +24,6 @@ test("The turning rings stand still while the pointer or the keyboard rests on a
         { name: "support", key: "SUP", crew: 2, owner: "acme-labs" },
         { name: "storefront", key: "SHOP", crew: 1 },
       ],
-      organizations: [{ owner: "acme-labs", name: "Acme Labs" }],
     }),
   );
   const bridge = fakeBridge(home);
@@ -55,7 +54,7 @@ test("The turning rings stand still while the pointer or the keyboard rests on a
     await expect.poll(travel).toBeGreaterThan(1);
   }
   sun("storefront")?.focus();
-  for (const rested of ["storefront", "Acme Labs"]) {
+  for (const rested of ["storefront", "acme-labs"]) {
     for (let stop = 0; stop < 8 && document.activeElement?.ariaLabel !== rested; stop++)
       await userEvent.keyboard("{Tab}");
     expect(document.activeElement?.ariaLabel).toBe(rested);

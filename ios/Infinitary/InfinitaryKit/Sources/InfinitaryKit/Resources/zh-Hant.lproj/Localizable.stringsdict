@@ -2296,21 +2296,7 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>other</key>
-      <string>%4$@ 透過 %3$@ 加入了 %2$@。它已在讀取 %1$ld 項指引，但其中的許可在那裡尚未生效：</string>
-    </dict>
-  </dict>
-  <key>projectsGroupLeftLead</key>
-  <dict>
-    <key>NSStringLocalizedFormatKey</key>
-    <string>%1$#@count@</string>
-    <key>count</key>
-    <dict>
-      <key>NSStringFormatSpecTypeKey</key>
-      <string>NSStringPluralRuleType</string>
-      <key>NSStringFormatValueTypeKey</key>
-      <string>ld</string>
-      <key>other</key>
-      <string>%4$@ 已不在 %3$@ 中，它當初因此加入 %2$@。它仍在讀取 %1$ld 項指引：</string>
+      <string>%3$@ 加入了 %2$@。它已在讀取 %1$ld 項指引，但其中的許可在那裡尚未生效：</string>
     </dict>
   </dict>
   <key>projectsGroupShiftCounts</key>
@@ -3767,62 +3753,6 @@
       <string>ld</string>
       <key>other</key>
       <string>%1$ld 個專案</string>
-    </dict>
-  </dict>
-  <key>settingsProjectsGroupDeleteHolds</key>
-  <dict>
-    <key>NSStringLocalizedFormatKey</key>
-    <string>%1$#@count@</string>
-    <key>count</key>
-    <dict>
-      <key>NSStringFormatSpecTypeKey</key>
-      <string>NSStringPluralRuleType</string>
-      <key>NSStringFormatValueTypeKey</key>
-      <string>ld</string>
-      <key>other</key>
-      <string>其中有 %1$ld 項指引。請先讓大副移走或撤下。</string>
-    </dict>
-  </dict>
-  <key>settingsProjectsGroupInner</key>
-  <dict>
-    <key>NSStringLocalizedFormatKey</key>
-    <string>%1$#@count@</string>
-    <key>count</key>
-    <dict>
-      <key>NSStringFormatSpecTypeKey</key>
-      <string>NSStringPluralRuleType</string>
-      <key>NSStringFormatValueTypeKey</key>
-      <string>ld</string>
-      <key>other</key>
-      <string>群組，%1$ld 個專案。它新增的專案也會加入。</string>
-    </dict>
-  </dict>
-  <key>settingsProjectsGroupOrganization</key>
-  <dict>
-    <key>NSStringLocalizedFormatKey</key>
-    <string>%1$#@count@</string>
-    <key>count</key>
-    <dict>
-      <key>NSStringFormatSpecTypeKey</key>
-      <string>NSStringPluralRuleType</string>
-      <key>NSStringFormatValueTypeKey</key>
-      <string>ld</string>
-      <key>other</key>
-      <string>組織，%1$ld 個專案。新專案會自動加入。</string>
-    </dict>
-  </dict>
-  <key>settingsProjectsGroupRules</key>
-  <dict>
-    <key>NSStringLocalizedFormatKey</key>
-    <string>%1$#@count@</string>
-    <key>count</key>
-    <dict>
-      <key>NSStringFormatSpecTypeKey</key>
-      <string>NSStringPluralRuleType</string>
-      <key>NSStringFormatValueTypeKey</key>
-      <string>ld</string>
-      <key>other</key>
-      <string>%1$ld 項指引</string>
     </dict>
   </dict>
   <key>settingsProjectsGroupShowRules</key>

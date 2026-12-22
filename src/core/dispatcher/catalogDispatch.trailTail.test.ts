@@ -25,7 +25,6 @@ const OWN_BRANCH: readonly ActionName[] = [
   "private-site-allow",
   "project-batch-answer",
   "project-file-apply",
-  "project-group",
   "project-move",
   "project-name",
   "project-remove",

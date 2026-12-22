@@ -4797,22 +4797,13 @@
         <item quantity="other">%2$s のタスク%1$s件は、プルリクエストを作らずにローカルで作業するようになりました。</item>
     </plurals>
     <string name="projectsGroupJoinedApply">有効にする</string>
-    <string name="projectsGroupJoinedChoices">「有効にする」を選ぶと、これらの方針にある許可がそこでもあなたの承諾になります。「今はしない」では許可は含まれず、後で 設定 → プロジェクト で変更できます。</string>
+    <string name="projectsGroupJoinedChoices">「有効にする」を選ぶと、これらの方針にある許可がそこでもあなたの承諾になります。「今はしない」では許可は含まれません。</string>
     <string name="projectsGroupJoinedCounts">%1$s 向けの方針にある許可が %2$s で有効になりました: %3$s。</string>
     <string name="projectsGroupJoinedLater">%2$s は %1$s 向けの方針を読みますが、その中の許可はそこでは有効ではありません: %3$s。</string>
     <plurals name="projectsGroupJoinedLead">
-        <item quantity="other">%4$s は %3$s を通じて %2$s に加わりました。すでに方針%1$s件を読んでいますが、その中の許可はまだそこでは有効ではありません:</item>
+        <item quantity="other">%3$s は %2$s に加わりました。すでに方針%1$s件を読んでいますが、その中の許可はまだそこでは有効ではありません:</item>
     </plurals>
     <string name="projectsGroupJoinedTitle">%1$s の許可を %2$s で有効にしますか？</string>
-    <string name="projectsGroupLeftApply">外す</string>
-    <string name="projectsGroupLeftChoices">「外す」を選ぶと、そこでこれらの方針は終わります。「残す」を選ぶと、プロジェクトを手動でグループに追加し、方針にある許可がそこで有効になります。</string>
-    <string name="projectsGroupLeftKeep">残す</string>
-    <string name="projectsGroupLeftKept">%2$s は %1$s に残り、その方針を読み続けます: %3$s。</string>
-    <plurals name="projectsGroupLeftLead">
-        <item quantity="other">%4$s は、%2$s に入るもとになった %3$s にもう入っていません。まだ方針%1$s件を読んでいます:</item>
-    </plurals>
-    <string name="projectsGroupLeftOut">%2$s は %1$s から外れ、その方針を読まなくなりました: %3$s。</string>
-    <string name="projectsGroupLeftTitle">%2$s を %1$s から外しますか？</string>
     <plurals name="projectsGroupShiftCounts">
         <item quantity="other">%2$s はすでに方針%1$s件を読んでいて、その中の許可がそこで有効になります。</item>
     </plurals>
@@ -7495,47 +7486,10 @@
     <string name="settingsProjectsFolderPickerFailed">フォルダの選択画面を開けませんでした。もう一度お試しください。</string>
     <string name="settingsProjectsFolderSave">保存</string>
     <string name="settingsProjectsFolderUseDefault">既定を使う</string>
-    <string name="settingsProjectsGroupAdd">グループを追加</string>
-    <string name="settingsProjectsGroupAddConfirm">追加</string>
-    <string name="settingsProjectsGroupAddMember">このグループに追加</string>
-    <string name="settingsProjectsGroupByHand">手動で追加</string>
-    <string name="settingsProjectsGroupByHandNew">手動で追加、未保存</string>
-    <string name="settingsProjectsGroupChoose">プロジェクト、組織、グループ</string>
-    <string name="settingsProjectsGroupCountNamed">%1$s で許可を有効にする</string>
-    <string name="settingsProjectsGroupDelete">このグループを削除</string>
-    <string name="settingsProjectsGroupDeleteAsk">%1$s を削除しますか？</string>
-    <string name="settingsProjectsGroupDeleteConfirm">削除</string>
-    <plurals name="settingsProjectsGroupDeleteHolds">
-        <item quantity="other">方針%1$s件があります。先に一等航海士に移動か取り下げを頼んでください。</item>
-    </plurals>
-    <string name="settingsProjectsGroupDeleteLine">プロジェクトはそのままで、ホームのこの輪だけがなくなります。</string>
-    <string name="settingsProjectsGroupIconDescription">プロジェクトの表示がアイコンのとき、ホームでこのグループの輪の中心に表示されます。</string>
-    <plurals name="settingsProjectsGroupInner">
-        <item quantity="other">グループ、%1$s件のプロジェクト。そこに加わるものもここに入ります。</item>
-    </plurals>
-    <string name="settingsProjectsGroupLeft">もう組織に入っていません。このことを尋ねるカードに答えるまで方針を読みます。</string>
     <string name="settingsProjectsGroupNameDescription">プロジェクトのタスクキー %1$s と履歴はそのまま残ります。各リポジトリは自分の名前を保ちます。</string>
-    <string name="settingsProjectsGroupNameLabel">グループ名</string>
-    <string name="settingsProjectsGroupNameTaken">同じ名前のグループがあります。</string>
-    <string name="settingsProjectsGroupNew">新しいグループ</string>
-    <string name="settingsProjectsGroupNotCounting">組織を通じて加わりました。方針は読みますが、その中の許可はまだここでは有効ではありません。</string>
-    <string name="settingsProjectsGroupOpen">%1$s を開く</string>
-    <plurals name="settingsProjectsGroupOrganization">
-        <item quantity="other">組織、%1$s件のプロジェクト。新しいものも加わります。</item>
-    </plurals>
-    <string name="settingsProjectsGroupOrganizations">組織</string>
-    <string name="settingsProjectsGroupRemoveNamed">%1$s をこのグループから外す</string>
-    <plurals name="settingsProjectsGroupRules">
-        <item quantity="other">方針%1$s件</item>
-    </plurals>
     <plurals name="settingsProjectsGroupShowRules">
         <item quantity="other">方針%1$s件を表示</item>
     </plurals>
-    <string name="settingsProjectsGroupStale">この変更に関わる方針が変わりました。読み直してから保存してください。</string>
-    <string name="settingsProjectsGroups">グループ</string>
-    <string name="settingsProjectsGroupsIntro">グループは、あなたが選んだプロジェクトの集まりです。ホームではその乗組員を 1 つの輪に描き、グループ向けの方針も保存できます。</string>
-    <string name="settingsProjectsGroupsNone">どのグループにも入っていません。設定 → プロジェクト で追加できます。</string>
-    <string name="settingsProjectsGroupsReads">このプロジェクトは、各グループ向けの方針を読みます。</string>
     <string name="settingsProjectsIcon">アイコン</string>
     <string name="settingsProjectsIconChange">変更</string>
     <string name="settingsProjectsIconDescription">プロジェクトの表示がアイコンのとき、ホームでこのプロジェクトのクルーの中心に表示されます。</string>

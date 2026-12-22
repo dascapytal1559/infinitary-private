@@ -1124,8 +1124,8 @@ export async function createServices(
     projectChanges,
     teamQueueLeft,
     projectIcons,
-    projectOrganizations,
     projectGroups,
+    ownersChanged,
   } = startHomeProjects({
     repos,
     tasks,
@@ -1142,11 +1142,8 @@ export async function createServices(
     groupedByProject: () => settings.getAppearance().crewGrouping === "project",
     knowledge,
     store: settings,
-    signedInAs: (host) => forgeSignIns.loginOf(host),
-    ownerReads: (host) => {
-      const api = forgeSignIns.stateOf(host) === "ok" ? forges.accountForge(host).api : undefined;
-      return api ? (path) => api.call("GET", path) : null;
-    },
+    // The kept sign-in names its login before its first health read, so the person's own projects never ring together at start.
+    signedInAs: (host) => forgeSignIns.signInOn(host)?.login ?? null,
     runbooksOf: (repoId) => projectRunbooks.countOf(repoId),
     runbooksIn: async (path) =>
       (await listRunbookFolders(path, await workspace.projectFilesHead(path, false))).trees.size,
@@ -1164,7 +1161,7 @@ export async function createServices(
     broadcastEvent,
     settings,
     resumeProjectSetups: (host) => projectSetups.resumeAfterSignIn(host),
-    signInReads: () => void projectOrganizations.read(),
+    signInReads: ownersChanged,
   });
   // The quiet-crewmate watchdog (P4): a stalled turn surfaces instead of
   // spinning forever; escalation only, never an automatic interrupt.
@@ -1712,7 +1709,6 @@ export async function createServices(
     projectChanges,
     teamQueueLeft,
     projectIcons,
-    projectOrganizations,
     projectGroups,
     batches,
     workspace,

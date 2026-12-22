@@ -1,6 +1,6 @@
 /**
- * A project's icon (docs/crew-orbits.md, "Project suns"), and a project
- * group's: the pictures it can be chosen from, and the square PNG it is kept as.
+ * A project's icon (docs/crew-orbits.md, "Project suns"): the pictures it can
+ * be chosen from, and the square PNG it is kept as.
  */
 export const PROJECT_ICON_PX = 256;
 
@@ -26,22 +26,7 @@ export function projectIconTypeOf(bytes: Uint8Array): ProjectIconType | null {
   return head.startsWith("<") && head.includes("<svg") ? "image/svg+xml" : null;
 }
 
-const GROUP_ICON = "group:";
-
-/**
- * What a group's icon is kept and set under, beside the projects' own ids. A
- * project id is eight hex characters, so no project's icon answers to it.
- */
-export function groupIconKey(groupId: string): string {
-  return `${GROUP_ICON}${groupId}`;
-}
-
-/** The group an icon's key names, or undefined for a project's. */
-export function iconGroupId(key: string): string | undefined {
-  return key.startsWith(GROUP_ICON) ? key.slice(GROUP_ICON.length) : undefined;
-}
-
-/** The letters a group without an icon shows on its tile: its first two words' first letters. */
+/** The letters a group shows on its tile: its first two words' first letters. */
 export function groupInitials(name: string): string {
   const words = name.trim().split(/\s+/u).slice(0, 2);
   return words.map(projectInitial).join("");

@@ -5123,26 +5123,15 @@
         <item quantity="other">%1$s tarefas em %2$s agora são feitas localmente, sem solicitação de pull.</item>
     </plurals>
     <string name="projectsGroupJoinedApply">Deixar contarem</string>
-    <string name="projectsGroupJoinedChoices">Deixar contarem faz qualquer permissão destas diretrizes valer como um sim ali também. Agora não deixa as permissões de fora, e você pode mudar isso depois em Ajustes → Projetos.</string>
+    <string name="projectsGroupJoinedChoices">Deixar contarem faz qualquer permissão destas diretrizes valer como um sim ali também. Agora não deixa as permissões de fora.</string>
     <string name="projectsGroupJoinedCounts">As permissões das diretrizes de %1$s agora contam em %2$s: %3$s.</string>
     <string name="projectsGroupJoinedLater">%2$s lê as diretrizes de %1$s, e nenhuma permissão delas conta ali: %3$s.</string>
     <plurals name="projectsGroupJoinedLead">
-        <item quantity="one">%4$s entrou em %2$s por %3$s. Ele já lê %1$s diretriz, e nenhuma permissão conta ali ainda:</item>
-        <item quantity="many">%4$s entrou em %2$s por %3$s. Ele já lê %1$s diretrizes, e nenhuma permissão conta ali ainda:</item>
-        <item quantity="other">%4$s entrou em %2$s por %3$s. Ele já lê %1$s diretrizes, e nenhuma permissão conta ali ainda:</item>
+        <item quantity="one">%3$s entrou em %2$s. Ele já lê %1$s diretriz, e nenhuma permissão conta ali ainda:</item>
+        <item quantity="many">%3$s entrou em %2$s. Ele já lê %1$s diretrizes, e nenhuma permissão conta ali ainda:</item>
+        <item quantity="other">%3$s entrou em %2$s. Ele já lê %1$s diretrizes, e nenhuma permissão conta ali ainda:</item>
     </plurals>
     <string name="projectsGroupJoinedTitle">Deixar as permissões de %1$s contarem em %2$s?</string>
-    <string name="projectsGroupLeftApply">Tirar</string>
-    <string name="projectsGroupLeftChoices">Tirar encerra estas diretrizes ali. Manter adiciona o projeto ao grupo à mão, e qualquer permissão delas conta ali.</string>
-    <string name="projectsGroupLeftKeep">Manter</string>
-    <string name="projectsGroupLeftKept">%2$s continua em %1$s e continua lendo as diretrizes dele: %3$s.</string>
-    <plurals name="projectsGroupLeftLead">
-        <item quantity="one">%4$s não está mais em %3$s, que o trouxe para %2$s. Ele ainda lê %1$s diretriz:</item>
-        <item quantity="many">%4$s não está mais em %3$s, que o trouxe para %2$s. Ele ainda lê %1$s diretrizes:</item>
-        <item quantity="other">%4$s não está mais em %3$s, que o trouxe para %2$s. Ele ainda lê %1$s diretrizes:</item>
-    </plurals>
-    <string name="projectsGroupLeftOut">%2$s saiu de %1$s e não lê mais as diretrizes dele: %3$s.</string>
-    <string name="projectsGroupLeftTitle">Tirar %2$s de %1$s?</string>
     <plurals name="projectsGroupShiftCounts">
         <item quantity="one">%2$s já lê %1$s diretriz, e qualquer permissão passa a contar ali.</item>
         <item quantity="many">%2$s já lê %1$s diretrizes, e qualquer permissão passa a contar ali.</item>
@@ -8033,57 +8022,12 @@
     <string name="settingsProjectsFolderPickerFailed">Não foi possível abrir o seletor de pastas. Tente de novo.</string>
     <string name="settingsProjectsFolderSave">Salvar</string>
     <string name="settingsProjectsFolderUseDefault">Usar a padrão</string>
-    <string name="settingsProjectsGroupAdd">Adicionar grupo</string>
-    <string name="settingsProjectsGroupAddConfirm">Adicionar</string>
-    <string name="settingsProjectsGroupAddMember">Adicionar a este grupo</string>
-    <string name="settingsProjectsGroupByHand">Adicionado à mão</string>
-    <string name="settingsProjectsGroupByHandNew">Adicionado à mão, ainda não salvo</string>
-    <string name="settingsProjectsGroupChoose">Projeto, organização ou grupo</string>
-    <string name="settingsProjectsGroupCountNamed">Deixar as permissões contarem em %1$s</string>
-    <string name="settingsProjectsGroupDelete">Excluir este grupo</string>
-    <string name="settingsProjectsGroupDeleteAsk">Excluir %1$s?</string>
-    <string name="settingsProjectsGroupDeleteConfirm">Excluir</string>
-    <plurals name="settingsProjectsGroupDeleteHolds">
-        <item quantity="one">Ele tem %1$s diretriz. Peça antes ao seu imediato para mover ou retirar.</item>
-        <item quantity="many">Ele tem %1$s diretrizes. Peça antes ao seu imediato para mover ou retirar.</item>
-        <item quantity="other">Ele tem %1$s diretrizes. Peça antes ao seu imediato para mover ou retirar.</item>
-    </plurals>
-    <string name="settingsProjectsGroupDeleteLine">Os projetos ficam como estão, sem este anel na página inicial.</string>
-    <string name="settingsProjectsGroupIconDescription">Aparece no meio do anel deste grupo na página inicial quando Rótulos de projeto está em Ícones.</string>
-    <plurals name="settingsProjectsGroupInner">
-        <item quantity="one">Grupo, %1$s projeto. O que ele ganhar entra também.</item>
-        <item quantity="many">Grupo, %1$s projetos. O que ele ganhar entra também.</item>
-        <item quantity="other">Grupo, %1$s projetos. O que ele ganhar entra também.</item>
-    </plurals>
-    <string name="settingsProjectsGroupLeft">Não está mais na organização. Ele lê as diretrizes até você responder ao cartão sobre isso.</string>
     <string name="settingsProjectsGroupNameDescription">Seu projeto mantém a chave %1$s e o histórico. Cada repositório mantém o próprio nome.</string>
-    <string name="settingsProjectsGroupNameLabel">Nome do grupo</string>
-    <string name="settingsProjectsGroupNameTaken">Outro grupo já tem este nome.</string>
-    <string name="settingsProjectsGroupNew">Novo grupo</string>
-    <string name="settingsProjectsGroupNotCounting">Entrou pela organização. Ele lê as diretrizes, e nenhuma permissão delas conta ali ainda.</string>
-    <string name="settingsProjectsGroupOpen">Abrir %1$s</string>
-    <plurals name="settingsProjectsGroupOrganization">
-        <item quantity="one">Organização, %1$s projeto. Os novos entram.</item>
-        <item quantity="many">Organização, %1$s projetos. Os novos entram.</item>
-        <item quantity="other">Organização, %1$s projetos. Os novos entram.</item>
-    </plurals>
-    <string name="settingsProjectsGroupOrganizations">Organizações</string>
-    <string name="settingsProjectsGroupRemoveNamed">Remover %1$s deste grupo</string>
-    <plurals name="settingsProjectsGroupRules">
-        <item quantity="one">%1$s diretriz</item>
-        <item quantity="many">%1$s diretrizes</item>
-        <item quantity="other">%1$s diretrizes</item>
-    </plurals>
     <plurals name="settingsProjectsGroupShowRules">
         <item quantity="one">Mostrar a diretriz</item>
         <item quantity="many">Mostrar as %1$s diretrizes</item>
         <item quantity="other">Mostrar as %1$s diretrizes</item>
     </plurals>
-    <string name="settingsProjectsGroupStale">As diretrizes que isto muda agora são outras. Leia de novo e depois salve.</string>
-    <string name="settingsProjectsGroups">Grupos</string>
-    <string name="settingsProjectsGroupsIntro">Um grupo é um conjunto de projetos que você escolhe. A página inicial desenha a tripulação dele em um anel, e uma diretriz pode ser guardada para ele.</string>
-    <string name="settingsProjectsGroupsNone">Em nenhum grupo. Adicione-o a um em Ajustes → Projetos.</string>
-    <string name="settingsProjectsGroupsReads">Este projeto lê as diretrizes guardadas para cada grupo.</string>
     <string name="settingsProjectsIcon">Ícone</string>
     <string name="settingsProjectsIconChange">Alterar</string>
     <string name="settingsProjectsIconDescription">Aparece no centro da tripulação deste projeto na página inicial quando Rótulos de projeto está em Ícones.</string>

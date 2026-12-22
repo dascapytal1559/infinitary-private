@@ -1,113 +1,56 @@
 import { join } from "node:path";
-import type { OwnerRecords } from "@shared/projectOrganizations";
 import { describe, expect, it } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { openInMemoryDatabase } from "../storage/db";
 import { ProjectStore } from "../storage/projectStore";
-import { SettingsStore } from "../storage/settingsStore";
 import { ProjectOrganizations } from "./projectOrganizations";
 import { RepoRegistry } from "./repoRegistry";
 import { seedProject } from "./seedProject";
 
-/** What GitHub answers about each owner, trimmed to the fields that say who it is. */
-const GITHUB: Record<string, string> = {
-  "/users/acme-labs": '{"login":"Acme-Labs","id":9919,"type":"Organization"}',
-  "/users/robin": '{"login":"robin","id":583231,"type":"User"}',
-};
-
 /** Projects by name, each with its origin address, or none for one kept on this computer. */
-function home(origins: Record<string, string | null>, { signedIn = true } = {}) {
+function home(origins: Record<string, string | null>) {
   const db = openInMemoryDatabase();
   const root = scratchDir("infinitary-organizations-");
   for (const [name, origin] of Object.entries(origins))
     seedProject(db, { id: `repo-${name}`, name, path: join(root, name), origin });
   const projects = new ProjectStore(db);
-  const settings = new SettingsStore(db);
-  const asked: string[] = [];
-  const state = { signedIn, told: 0 };
+  const state: { signedIn: string | null } = { signedIn: "Sam" };
   const organizations = new ProjectOrganizations({
     projects,
     repos: new RepoRegistry(db, root),
-    store: settings,
-    signedInAs: () => (state.signedIn ? "Sam" : null),
-    reads: () =>
-      state.signedIn
-        ? async (path) => {
-            // GitHub answers an owner's name in any case.
-            const owner = path.toLowerCase();
-            asked.push(owner);
-            return { status: 200, body: GITHUB[owner] ?? '{"message":"Not Found"}' };
-          }
-        : null,
-    changed: () => {
-      state.told++;
-    },
+    signedInAs: () => state.signedIn,
   });
   const of = (name: string) => {
     const project = projects.list().find((each) => each.name === name);
     if (!project) throw new Error(`no project called ${name}`);
     return organizations.of(project.id);
   };
-  return {
-    organizations,
-    of,
-    asked,
-    state,
-    records: (): OwnerRecords => settings.getProjectOwners(),
-  };
+  return { of, state };
 }
 
-// The captain: "I guess this is also reflected in GitHub as ... the
-// organization. Maybe that's an easy way to do that for now." Their accepted
-// plan (docs/crew-orbits.md, "Project groups"): the owner in a project's
-// address names its organization, and a person's own account is none.
+// Kun's change to row 10 of the design pass (INF-589): "Draw projects together
+// by the GitHub owner in their address. No hand-made or nested groups, no
+// Groups page, no GitHub owner lookup." The captain's earlier ask kept with it:
+// a person's own account is none (docs/crew-orbits.md, "Project groups").
 describe("the organization a project belongs to", () => {
-  it("is the owner both address forms name, when GitHub calls it an organization", async () => {
-    const { organizations, of, asked } = home({
+  it("is the owner its address names, in either form and any case, read from the address alone", () => {
+    const { of } = home({
       ledger: "git@github.com:acme-labs/ledger.git",
       radar: "https://github.com/Acme-Labs/radar",
-      diary: "git@github.com:sam/diary.git",
       camera: "https://github.com/robin/camera",
-      lens: "https://github.com/robin/lens",
       notes: null,
     });
-    expect(of("ledger")).toBeUndefined();
-
-    await organizations.read();
-    expect(of("ledger")).toEqual({ id: "github.com/acme-labs", name: "Acme-Labs" });
+    expect(of("ledger")).toEqual({ id: "github.com/acme-labs", name: "acme-labs" });
     expect(of("radar")).toEqual(of("ledger"));
-    expect(of("diary")).toBeUndefined();
-    expect([of("camera"), of("lens")]).toEqual([undefined, undefined]);
+    expect(of("camera")).toEqual({ id: "github.com/robin", name: "robin" });
     expect(of("notes")).toBeUndefined();
-
-    // The person's own account, `sam`, is known from the sign-in, so GitHub is never asked about it.
-    await organizations.read();
-    expect(asked.sort()).toEqual(["/users/acme-labs", "/users/robin"]);
   });
 
-  it("is read once the sign-in is back, after a start without one", async () => {
-    const { organizations, of, state } = home(
-      { ledger: "git@github.com:acme-labs/ledger.git" },
-      { signedIn: false },
-    );
-    await organizations.read();
-    expect(of("ledger")).toBeUndefined();
-    expect(state.told).toBe(0);
+  it("is none for the account the app is signed in as, and comes back when that sign-in goes", () => {
+    const { of, state } = home({ diary: "git@github.com:sam/diary.git" });
+    expect(of("diary")).toBeUndefined();
 
-    state.signedIn = true;
-    await organizations.read();
-    expect(of("ledger")?.name).toBe("Acme-Labs");
-    expect(state.told).toBe(1);
-  });
-
-  it("stays unknown, and is asked about again, when GitHub does not know the owner", async () => {
-    const { organizations, of, asked, records } = home({
-      gone: "git@github.com:renamed-away/gone.git",
-    });
-    await organizations.read();
-    await organizations.read();
-    expect(of("gone")).toBeUndefined();
-    expect(records()).toEqual({});
-    expect(asked).toEqual(["/users/renamed-away", "/users/renamed-away"]);
+    state.signedIn = null;
+    expect(of("diary")).toEqual({ id: "github.com/sam", name: "sam" });
   });
 });

@@ -8,7 +8,8 @@ import { openSize, openWindow } from "./window";
  * INF-381's approved plan, "Keep a rule for one organization": "offer the
  * choice under the group's name in the rule editor, the Knowledge panel",
  * and done when the editor lists the organization's group, here the
- * stand-in Acme Labs. Settings → Knowledge's
+ * stand-in acme-labs, named by its GitHub owner since Kun's change to row 10
+ * of the design pass (INF-589). Settings → Knowledge's
  * Project filter and its rule editor list an organization a project belongs
  * to by its group's name, after Everywhere and First mate only and before
  * the single projects; the filter narrows to its rules, and Save keeps a
@@ -21,7 +22,7 @@ import { openSize, openWindow } from "./window";
  */
 
 const INPUT = {
-  organization: { owner: "acme-labs", name: "Acme Labs" },
+  organization: { owner: "acme-labs" },
   projects: [
     { name: "billing", owner: "acme-labs" },
     { name: "storefront", owner: "acme-labs" },
@@ -63,7 +64,7 @@ test("the Project filter and the rule editor offer the organization by its group
       kind: "direction",
       text: change.op === "retire" ? "" : change.text,
       scope: SCOPE,
-      scopeName: INPUT.organization.name,
+      scopeName: INPUT.organization.owner,
       origin: "captain-turn",
       authority: "instruction",
       revision: 1,
@@ -78,12 +79,12 @@ test("the Project filter and the rule editor offer the organization by its group
 
   const filter = () => one<HTMLSelectElement>("[data-knowledge-scope-select]");
   const listed = options(filter());
-  const named = listed.indexOf(INPUT.organization.name);
+  const named = listed.indexOf(INPUT.organization.owner);
   expect(listed.slice(0, 4)).toEqual([
     "All projects",
     "Everywhere",
     "First mate only",
-    INPUT.organization.name,
+    INPUT.organization.owner,
   ]);
   expect(listed.slice(named + 1)).toEqual(
     expect.arrayContaining(["billing", "garden", "notes", "storefront"]),
@@ -95,7 +96,7 @@ test("the Project filter and the rule editor offer the organization by its group
   const scope = () => one<HTMLSelectElement>("[data-knowledge-editor-scope]");
   await expect
     .poll(() => options(scope()).slice(0, 3))
-    .toEqual(["First mate only", "Everywhere", INPUT.organization.name]);
+    .toEqual(["First mate only", "Everywhere", INPUT.organization.owner]);
   expect(options(scope()).slice(3)).toEqual(
     expect.arrayContaining(["billing", "garden", "notes", "storefront"]),
   );

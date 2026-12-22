@@ -5612,32 +5612,18 @@
         <item quantity="other">%1$s مهمة في %2$s تُنفَّذ الآن محليًا، دون طلب سحب.</item>
     </plurals>
     <string name="projectsGroupJoinedApply">اجعلها تسري</string>
-    <string name="projectsGroupJoinedChoices">«اجعلها تسري» يجعل أي إذن في هذه التوجيهات موافقة منك هناك أيضًا. «ليس الآن» يستثني الأذونات، ويمكنك تغيير ذلك لاحقًا من الإعدادات ← المشاريع.</string>
+    <string name="projectsGroupJoinedChoices">«اجعلها تسري» يجعل أي إذن في هذه التوجيهات موافقة منك هناك أيضًا. «ليس الآن» يستثني الأذونات.</string>
     <string name="projectsGroupJoinedCounts">تسري الآن أذونات توجيهات %1$s في %2$s: %3$s.</string>
     <string name="projectsGroupJoinedLater">يقرأ %2$s توجيهات %1$s، ولا يسري هناك أي إذن فيها: %3$s.</string>
     <plurals name="projectsGroupJoinedLead">
-        <item quantity="zero">انضم %4$s إلى %2$s عبر %3$s. يقرأ بالفعل %1$s توجيه، ولا يسري هناك أي إذن بعد:</item>
-        <item quantity="one">انضم %4$s إلى %2$s عبر %3$s. يقرأ بالفعل %1$s توجيه، ولا يسري هناك أي إذن بعد:</item>
-        <item quantity="two">انضم %4$s إلى %2$s عبر %3$s. يقرأ بالفعل %1$s توجيهين، ولا يسري هناك أي إذن بعد:</item>
-        <item quantity="few">انضم %4$s إلى %2$s عبر %3$s. يقرأ بالفعل %1$s توجيهات، ولا يسري هناك أي إذن بعد:</item>
-        <item quantity="many">انضم %4$s إلى %2$s عبر %3$s. يقرأ بالفعل %1$s توجيهًا، ولا يسري هناك أي إذن بعد:</item>
-        <item quantity="other">انضم %4$s إلى %2$s عبر %3$s. يقرأ بالفعل %1$s توجيه، ولا يسري هناك أي إذن بعد:</item>
+        <item quantity="zero">انضم %3$s إلى %2$s. يقرأ بالفعل %1$s توجيه، ولا يسري هناك أي إذن بعد:</item>
+        <item quantity="one">انضم %3$s إلى %2$s. يقرأ بالفعل %1$s توجيه، ولا يسري هناك أي إذن بعد:</item>
+        <item quantity="two">انضم %3$s إلى %2$s. يقرأ بالفعل %1$s توجيهين، ولا يسري هناك أي إذن بعد:</item>
+        <item quantity="few">انضم %3$s إلى %2$s. يقرأ بالفعل %1$s توجيهات، ولا يسري هناك أي إذن بعد:</item>
+        <item quantity="many">انضم %3$s إلى %2$s. يقرأ بالفعل %1$s توجيهًا، ولا يسري هناك أي إذن بعد:</item>
+        <item quantity="other">انضم %3$s إلى %2$s. يقرأ بالفعل %1$s توجيه، ولا يسري هناك أي إذن بعد:</item>
     </plurals>
     <string name="projectsGroupJoinedTitle">هل تسري أذونات %1$s في %2$s؟</string>
-    <string name="projectsGroupLeftApply">أخرجه</string>
-    <string name="projectsGroupLeftChoices">«أخرجه» ينهي هذه التوجيهات هناك. «أبقه» يضيف المشروع إلى المجموعة يدويًا، ويسري هناك أي إذن فيها.</string>
-    <string name="projectsGroupLeftKeep">أبقه</string>
-    <string name="projectsGroupLeftKept">يبقى %2$s في %1$s ويواصل قراءة توجيهاتها: %3$s.</string>
-    <plurals name="projectsGroupLeftLead">
-        <item quantity="zero">لم يعد %4$s في %3$s التي أدخلته إلى %2$s. ما زال يقرأ %1$s توجيه:</item>
-        <item quantity="one">لم يعد %4$s في %3$s التي أدخلته إلى %2$s. ما زال يقرأ %1$s توجيه:</item>
-        <item quantity="two">لم يعد %4$s في %3$s التي أدخلته إلى %2$s. ما زال يقرأ %1$s توجيهين:</item>
-        <item quantity="few">لم يعد %4$s في %3$s التي أدخلته إلى %2$s. ما زال يقرأ %1$s توجيهات:</item>
-        <item quantity="many">لم يعد %4$s في %3$s التي أدخلته إلى %2$s. ما زال يقرأ %1$s توجيهًا:</item>
-        <item quantity="other">لم يعد %4$s في %3$s التي أدخلته إلى %2$s. ما زال يقرأ %1$s توجيه:</item>
-    </plurals>
-    <string name="projectsGroupLeftOut">خرج %2$s من %1$s ولم يعد يقرأ توجيهاتها: %3$s.</string>
-    <string name="projectsGroupLeftTitle">هل تخرج %2$s من %1$s؟</string>
     <plurals name="projectsGroupShiftCounts">
         <item quantity="zero">يقرأ %2$s بالفعل %1$s توجيه، ويبدأ أي إذن فيها بالسريان هناك.</item>
         <item quantity="one">يقرأ %2$s بالفعل %1$s توجيه، ويبدأ أي إذن فيها بالسريان هناك.</item>
@@ -8840,59 +8826,7 @@
     <string name="settingsProjectsFolderPickerFailed">تعذّر فتح منتقي المجلدات. يُرجى المحاولة مجددًا.</string>
     <string name="settingsProjectsFolderSave">حفظ</string>
     <string name="settingsProjectsFolderUseDefault">استخدام الافتراضي</string>
-    <string name="settingsProjectsGroupAdd">إضافة مجموعة</string>
-    <string name="settingsProjectsGroupAddConfirm">إضافة</string>
-    <string name="settingsProjectsGroupAddMember">الإضافة إلى هذه المجموعة</string>
-    <string name="settingsProjectsGroupByHand">أُضيف يدويًا</string>
-    <string name="settingsProjectsGroupByHandNew">أُضيف يدويًا، ولم يُحفظ بعد</string>
-    <string name="settingsProjectsGroupChoose">مشروع أو مؤسسة أو مجموعة</string>
-    <string name="settingsProjectsGroupCountNamed">جعل الأذونات تسري في %1$s</string>
-    <string name="settingsProjectsGroupDelete">حذف هذه المجموعة</string>
-    <string name="settingsProjectsGroupDeleteAsk">حذف %1$s؟</string>
-    <string name="settingsProjectsGroupDeleteConfirm">حذف</string>
-    <plurals name="settingsProjectsGroupDeleteHolds">
-        <item quantity="zero">فيها %1$s توجيه. اطلب من نائب القبطان نقلها أو سحبها أولًا.</item>
-        <item quantity="one">فيها %1$s توجيه. اطلب من نائب القبطان نقلها أو سحبها أولًا.</item>
-        <item quantity="two">فيها %1$s توجيهين. اطلب من نائب القبطان نقلها أو سحبها أولًا.</item>
-        <item quantity="few">فيها %1$s توجيهات. اطلب من نائب القبطان نقلها أو سحبها أولًا.</item>
-        <item quantity="many">فيها %1$s توجيهًا. اطلب من نائب القبطان نقلها أو سحبها أولًا.</item>
-        <item quantity="other">فيها %1$s توجيه. اطلب من نائب القبطان نقلها أو سحبها أولًا.</item>
-    </plurals>
-    <string name="settingsProjectsGroupDeleteLine">تبقى مشاريعها كما هي، من دون هذه الحلقة في الصفحة الرئيسية.</string>
-    <string name="settingsProjectsGroupIconDescription">تظهر في وسط حلقة هذه المجموعة في الصفحة الرئيسية عند ضبط تسميات المشاريع على الأيقونات.</string>
-    <plurals name="settingsProjectsGroupInner">
-        <item quantity="zero">مجموعة، %1$s مشروع. ما ينضم إليها ينضم هنا أيضًا.</item>
-        <item quantity="one">مجموعة، %1$s مشروع. ما ينضم إليها ينضم هنا أيضًا.</item>
-        <item quantity="two">مجموعة، %1$s مشروعان. ما ينضم إليها ينضم هنا أيضًا.</item>
-        <item quantity="few">مجموعة، %1$s مشاريع. ما ينضم إليها ينضم هنا أيضًا.</item>
-        <item quantity="many">مجموعة، %1$s مشروعًا. ما ينضم إليها ينضم هنا أيضًا.</item>
-        <item quantity="other">مجموعة، %1$s مشروع. ما ينضم إليها ينضم هنا أيضًا.</item>
-    </plurals>
-    <string name="settingsProjectsGroupLeft">لم يعد في مؤسسته. يقرأ التوجيهات حتى تجيب عن البطاقة الخاصة به.</string>
     <string name="settingsProjectsGroupNameDescription">يحتفظ مشروعك برمزه %1$s وسجله. ويحتفظ كل مستودع باسمه.</string>
-    <string name="settingsProjectsGroupNameLabel">اسم المجموعة</string>
-    <string name="settingsProjectsGroupNameTaken">تحمل مجموعة أخرى هذا الاسم.</string>
-    <string name="settingsProjectsGroupNew">مجموعة جديدة</string>
-    <string name="settingsProjectsGroupNotCounting">انضم عبر مؤسسته. يقرأ التوجيهات، ولا يسري هناك أي إذن فيها بعد.</string>
-    <string name="settingsProjectsGroupOpen">فتح %1$s</string>
-    <plurals name="settingsProjectsGroupOrganization">
-        <item quantity="zero">مؤسسة، %1$s مشروع. تنضم المشاريع الجديدة إليها.</item>
-        <item quantity="one">مؤسسة، %1$s مشروع. تنضم المشاريع الجديدة إليها.</item>
-        <item quantity="two">مؤسسة، %1$s مشروعان. تنضم المشاريع الجديدة إليها.</item>
-        <item quantity="few">مؤسسة، %1$s مشاريع. تنضم المشاريع الجديدة إليها.</item>
-        <item quantity="many">مؤسسة، %1$s مشروعًا. تنضم المشاريع الجديدة إليها.</item>
-        <item quantity="other">مؤسسة، %1$s مشروع. تنضم المشاريع الجديدة إليها.</item>
-    </plurals>
-    <string name="settingsProjectsGroupOrganizations">المؤسسات</string>
-    <string name="settingsProjectsGroupRemoveNamed">إزالة %1$s من هذه المجموعة</string>
-    <plurals name="settingsProjectsGroupRules">
-        <item quantity="zero">%1$s توجيه</item>
-        <item quantity="one">%1$s توجيه</item>
-        <item quantity="two">%1$s توجيهان</item>
-        <item quantity="few">%1$s توجيهات</item>
-        <item quantity="many">%1$s توجيهًا</item>
-        <item quantity="other">%1$s توجيه</item>
-    </plurals>
     <plurals name="settingsProjectsGroupShowRules">
         <item quantity="zero">عرض %1$s توجيه</item>
         <item quantity="one">عرض التوجيه</item>
@@ -8901,11 +8835,6 @@
         <item quantity="many">عرض %1$s توجيهًا</item>
         <item quantity="other">عرض %1$s توجيه</item>
     </plurals>
-    <string name="settingsProjectsGroupStale">تغيّرت التوجيهات التي يمسّها هذا. اقرأها مرة أخرى ثم احفظ.</string>
-    <string name="settingsProjectsGroups">المجموعات</string>
-    <string name="settingsProjectsGroupsIntro">المجموعة هي مشاريع تختارها أنت. ترسم الصفحة الرئيسية طاقمها في حلقة واحدة، ويمكن حفظ توجيه لها.</string>
-    <string name="settingsProjectsGroupsNone">ليس في أي مجموعة. أضفه إلى واحدة من الإعدادات ← المشاريع.</string>
-    <string name="settingsProjectsGroupsReads">يقرأ هذا المشروع التوجيهات المحفوظة لكل مجموعة.</string>
     <string name="settingsProjectsIcon">الأيقونة</string>
     <string name="settingsProjectsIconChange">تغيير</string>
     <string name="settingsProjectsIconDescription">تظهر في وسط طاقم هذا المشروع في الصفحة الرئيسية عند ضبط تسميات المشاريع على الأيقونات.</string>

@@ -6,24 +6,14 @@
     "other": "{count} tác vụ trong {project} hiện xây dựng cục bộ, không tạo pull request."
   },
   "projectsGroupJoinedApply": "Cho có hiệu lực",
-  "projectsGroupJoinedChoices": "Cho có hiệu lực khiến mọi sự cho phép trong các chỉ dẫn này cũng là lời đồng ý của bạn ở đó. Để sau bỏ qua các sự cho phép, và bạn có thể đổi lại trong Cài đặt → Dự án.",
+  "projectsGroupJoinedChoices": "Cho có hiệu lực khiến mọi sự cho phép trong các chỉ dẫn này cũng là lời đồng ý của bạn ở đó. Để sau bỏ qua các sự cho phép.",
   "projectsGroupJoinedCounts": "Sự cho phép trong các chỉ dẫn của {group} nay có hiệu lực trong {project}: {rules}.",
   "projectsGroupJoinedLater": "{project} đọc các chỉ dẫn của {group}, và không có sự cho phép nào trong đó có hiệu lực ở đấy: {rules}.",
   "projectsGroupJoinedLead": {
     "plural": "count",
-    "other": "{project} đã vào {group} qua {organization}. Dự án đã đọc {count} chỉ dẫn, nhưng chưa có sự cho phép nào có hiệu lực ở đó:"
+    "other": "{project} đã vào {group}. Dự án đã đọc {count} chỉ dẫn, nhưng chưa có sự cho phép nào có hiệu lực ở đó:"
   },
   "projectsGroupJoinedTitle": "Cho sự cho phép của {group} có hiệu lực trong {project}?",
-  "projectsGroupLeftApply": "Đưa ra khỏi nhóm",
-  "projectsGroupLeftChoices": "Đưa ra khỏi nhóm chấm dứt các chỉ dẫn này ở đó. Giữ trong nhóm thêm dự án vào nhóm theo cách thủ công, và mọi sự cho phép trong đó có hiệu lực.",
-  "projectsGroupLeftKeep": "Giữ trong nhóm",
-  "projectsGroupLeftKept": "{project} ở lại {group} và tiếp tục đọc các chỉ dẫn của nhóm: {rules}.",
-  "projectsGroupLeftLead": {
-    "plural": "count",
-    "other": "{project} không còn thuộc {organization}, nơi đã đưa dự án vào {group}. Dự án vẫn đọc {count} chỉ dẫn:"
-  },
-  "projectsGroupLeftOut": "{project} đã ra khỏi {group} và không còn đọc các chỉ dẫn của nhóm: {rules}.",
-  "projectsGroupLeftTitle": "Đưa {project} ra khỏi {group}?",
   "projectsGroupShiftCounts": {
     "plural": "count",
     "other": "{project} đã đọc {count} chỉ dẫn, và mọi sự cho phép trong đó bắt đầu có hiệu lực."

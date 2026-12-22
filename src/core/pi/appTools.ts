@@ -31,7 +31,7 @@ import { seatTool, seatWords } from "../axi/appToolWords";
 import { LOCAL_CLIENT } from "../connection/connection";
 import type { CoreDispatch } from "../dispatcher";
 import { renderSignInRefusal, SignInRequiredError } from "../forge";
-import { DIRECTION_HEARD_FIELD_REFUSAL, DIRECTION_REFUSED } from "../orchestrator/captainOverrides";
+import { DIRECTION_HEARD_FIELD_REFUSAL } from "../orchestrator/captainOverrides";
 import { boundTool, stringEnum } from "../session/tools";
 import { appReadList, type ReadHost, runAppRead, windowComputer } from "./appReads";
 import { listSurfaces } from "./personalizeTool";
@@ -95,23 +95,6 @@ function heardOf(
   return delegate.heard
     ? delegate.heard(change)
     : { ok: false, text: "Nothing was saved: this seat cannot check the captain's words." };
-}
-
-/** The same check for a project group's change, whose id is a group's and never a direction's. */
-function groupHeardOf(delegate: AppToolsDelegate, value: unknown): ReturnType<typeof heardOf> {
-  const { from, task } = heardChange(value);
-  const cited = heardOf(delegate, {
-    op: "group",
-    ...(from === undefined ? {} : { from }),
-    ...(task === undefined ? {} : { task }),
-  });
-  return cited.ok
-    ? cited
-    : {
-        ok: false,
-        // i18n-exempt: a refusal served to the first mate, never shown to a person
-        text: cited.text.replace(DIRECTION_REFUSED, "Project group refused: nothing was saved."),
-      };
 }
 
 /**
@@ -431,11 +414,7 @@ export function createAppTools(delegate: AppToolsDelegate) {
             params.computer as string | undefined,
           );
           const cited =
-            action === "direction"
-              ? heardOf(delegate, params.value)
-              : action === "project-group"
-                ? groupHeardOf(delegate, params.value)
-                : { ok: true as const };
+            action === "direction" ? heardOf(delegate, params.value) : { ok: true as const };
           if (!cited.ok) return { text: cited.text };
           const unheard =
             action === "direction" && !cited.heard

@@ -2622,25 +2622,9 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>one</key>
-      <string>%4$@ ist über %3$@ zu %2$@ gekommen. Es liest bereits %1$ld Vorgabe, aber noch zählt dort keine Erlaubnis daraus:</string>
+      <string>%3$@ ist zu %2$@ gekommen. Es liest bereits %1$ld Vorgabe, aber noch zählt dort keine Erlaubnis daraus:</string>
       <key>other</key>
-      <string>%4$@ ist über %3$@ zu %2$@ gekommen. Es liest bereits %1$ld Vorgaben, aber noch zählt dort keine Erlaubnis daraus:</string>
-    </dict>
-  </dict>
-  <key>projectsGroupLeftLead</key>
-  <dict>
-    <key>NSStringLocalizedFormatKey</key>
-    <string>%1$#@count@</string>
-    <key>count</key>
-    <dict>
-      <key>NSStringFormatSpecTypeKey</key>
-      <string>NSStringPluralRuleType</string>
-      <key>NSStringFormatValueTypeKey</key>
-      <string>ld</string>
-      <key>one</key>
-      <string>%4$@ gehört nicht mehr zu %3$@, wodurch es in %2$@ kam. Es liest noch %1$ld Vorgabe:</string>
-      <key>other</key>
-      <string>%4$@ gehört nicht mehr zu %3$@, wodurch es in %2$@ kam. Es liest noch %1$ld Vorgaben:</string>
+      <string>%3$@ ist zu %2$@ gekommen. Es liest bereits %1$ld Vorgaben, aber noch zählt dort keine Erlaubnis daraus:</string>
     </dict>
   </dict>
   <key>projectsGroupShiftCounts</key>
@@ -4305,70 +4289,6 @@
       <string>%1$ld Projekt</string>
       <key>other</key>
       <string>%1$ld Projekte</string>
-    </dict>
-  </dict>
-  <key>settingsProjectsGroupDeleteHolds</key>
-  <dict>
-    <key>NSStringLocalizedFormatKey</key>
-    <string>%1$#@count@</string>
-    <key>count</key>
-    <dict>
-      <key>NSStringFormatSpecTypeKey</key>
-      <string>NSStringPluralRuleType</string>
-      <key>NSStringFormatValueTypeKey</key>
-      <string>ld</string>
-      <key>one</key>
-      <string>Sie enthält %1$ld Vorgabe. Bitte zuerst deinen ersten Offizier, das zu verschieben oder zurückzuziehen.</string>
-      <key>other</key>
-      <string>Sie enthält %1$ld Vorgaben. Bitte zuerst deinen ersten Offizier, das zu verschieben oder zurückzuziehen.</string>
-    </dict>
-  </dict>
-  <key>settingsProjectsGroupInner</key>
-  <dict>
-    <key>NSStringLocalizedFormatKey</key>
-    <string>%1$#@count@</string>
-    <key>count</key>
-    <dict>
-      <key>NSStringFormatSpecTypeKey</key>
-      <string>NSStringPluralRuleType</string>
-      <key>NSStringFormatValueTypeKey</key>
-      <string>ld</string>
-      <key>one</key>
-      <string>Gruppe, %1$ld Projekt. Neue Projekte darin kommen auch hier dazu.</string>
-      <key>other</key>
-      <string>Gruppe, %1$ld Projekte. Neue Projekte darin kommen auch hier dazu.</string>
-    </dict>
-  </dict>
-  <key>settingsProjectsGroupOrganization</key>
-  <dict>
-    <key>NSStringLocalizedFormatKey</key>
-    <string>%1$#@count@</string>
-    <key>count</key>
-    <dict>
-      <key>NSStringFormatSpecTypeKey</key>
-      <string>NSStringPluralRuleType</string>
-      <key>NSStringFormatValueTypeKey</key>
-      <string>ld</string>
-      <key>one</key>
-      <string>Organisation, %1$ld Projekt. Neue kommen dazu.</string>
-      <key>other</key>
-      <string>Organisation, %1$ld Projekte. Neue kommen dazu.</string>
-    </dict>
-  </dict>
-  <key>settingsProjectsGroupRules</key>
-  <dict>
-    <key>NSStringLocalizedFormatKey</key>
-    <string>%1$#@count@</string>
-    <key>count</key>
-    <dict>
-      <key>NSStringFormatSpecTypeKey</key>
-      <string>NSStringPluralRuleType</string>
-      <key>NSStringFormatValueTypeKey</key>
-      <string>ld</string>
-      <key>one</key>
-      <string>%1$ld Vorgabe</string>
-      <key>other</key>
-      <string>%1$ld Vorgaben</string>
     </dict>
   </dict>
   <key>settingsProjectsGroupShowRules</key>

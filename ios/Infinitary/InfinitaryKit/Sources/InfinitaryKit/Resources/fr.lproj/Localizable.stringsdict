@@ -2948,29 +2948,11 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>one</key>
-      <string>%4$@ a rejoint %2$@ par %3$@. Il lit déjà %1$ld consigne, et aucune autorisation donnée n’y compte encore :</string>
+      <string>%3$@ a rejoint %2$@. Il lit déjà %1$ld consigne, et aucune autorisation donnée n’y compte encore :</string>
       <key>many</key>
-      <string>%4$@ a rejoint %2$@ par %3$@. Il lit déjà %1$ld consignes, et aucune autorisation donnée n’y compte encore :</string>
+      <string>%3$@ a rejoint %2$@. Il lit déjà %1$ld consignes, et aucune autorisation donnée n’y compte encore :</string>
       <key>other</key>
-      <string>%4$@ a rejoint %2$@ par %3$@. Il lit déjà %1$ld consignes, et aucune autorisation donnée n’y compte encore :</string>
-    </dict>
-  </dict>
-  <key>projectsGroupLeftLead</key>
-  <dict>
-    <key>NSStringLocalizedFormatKey</key>
-    <string>%1$#@count@</string>
-    <key>count</key>
-    <dict>
-      <key>NSStringFormatSpecTypeKey</key>
-      <string>NSStringPluralRuleType</string>
-      <key>NSStringFormatValueTypeKey</key>
-      <string>ld</string>
-      <key>one</key>
-      <string>%4$@ n’est plus dans %3$@, qui l’avait amené dans %2$@. Il lit encore %1$ld consigne :</string>
-      <key>many</key>
-      <string>%4$@ n’est plus dans %3$@, qui l’avait amené dans %2$@. Il lit encore %1$ld consignes :</string>
-      <key>other</key>
-      <string>%4$@ n’est plus dans %3$@, qui l’avait amené dans %2$@. Il lit encore %1$ld consignes :</string>
+      <string>%3$@ a rejoint %2$@. Il lit déjà %1$ld consignes, et aucune autorisation donnée n’y compte encore :</string>
     </dict>
   </dict>
   <key>projectsGroupShiftCounts</key>
@@ -4843,78 +4825,6 @@
       <string>%1$ld projets</string>
       <key>other</key>
       <string>%1$ld projets</string>
-    </dict>
-  </dict>
-  <key>settingsProjectsGroupDeleteHolds</key>
-  <dict>
-    <key>NSStringLocalizedFormatKey</key>
-    <string>%1$#@count@</string>
-    <key>count</key>
-    <dict>
-      <key>NSStringFormatSpecTypeKey</key>
-      <string>NSStringPluralRuleType</string>
-      <key>NSStringFormatValueTypeKey</key>
-      <string>ld</string>
-      <key>one</key>
-      <string>Il contient %1$ld consigne. Demandez d’abord à votre second de les déplacer ou de les retirer.</string>
-      <key>many</key>
-      <string>Il contient %1$ld consignes. Demandez d’abord à votre second de les déplacer ou de les retirer.</string>
-      <key>other</key>
-      <string>Il contient %1$ld consignes. Demandez d’abord à votre second de les déplacer ou de les retirer.</string>
-    </dict>
-  </dict>
-  <key>settingsProjectsGroupInner</key>
-  <dict>
-    <key>NSStringLocalizedFormatKey</key>
-    <string>%1$#@count@</string>
-    <key>count</key>
-    <dict>
-      <key>NSStringFormatSpecTypeKey</key>
-      <string>NSStringPluralRuleType</string>
-      <key>NSStringFormatValueTypeKey</key>
-      <string>ld</string>
-      <key>one</key>
-      <string>Groupe, %1$ld projet. Ce qu’il gagne arrive ici aussi.</string>
-      <key>many</key>
-      <string>Groupe, %1$ld projets. Ce qu’il gagne arrive ici aussi.</string>
-      <key>other</key>
-      <string>Groupe, %1$ld projets. Ce qu’il gagne arrive ici aussi.</string>
-    </dict>
-  </dict>
-  <key>settingsProjectsGroupOrganization</key>
-  <dict>
-    <key>NSStringLocalizedFormatKey</key>
-    <string>%1$#@count@</string>
-    <key>count</key>
-    <dict>
-      <key>NSStringFormatSpecTypeKey</key>
-      <string>NSStringPluralRuleType</string>
-      <key>NSStringFormatValueTypeKey</key>
-      <string>ld</string>
-      <key>one</key>
-      <string>Organisation, %1$ld projet. Les nouveaux la rejoignent ici.</string>
-      <key>many</key>
-      <string>Organisation, %1$ld projets. Les nouveaux la rejoignent ici.</string>
-      <key>other</key>
-      <string>Organisation, %1$ld projets. Les nouveaux la rejoignent ici.</string>
-    </dict>
-  </dict>
-  <key>settingsProjectsGroupRules</key>
-  <dict>
-    <key>NSStringLocalizedFormatKey</key>
-    <string>%1$#@count@</string>
-    <key>count</key>
-    <dict>
-      <key>NSStringFormatSpecTypeKey</key>
-      <string>NSStringPluralRuleType</string>
-      <key>NSStringFormatValueTypeKey</key>
-      <string>ld</string>
-      <key>one</key>
-      <string>%1$ld consigne</string>
-      <key>many</key>
-      <string>%1$ld consignes</string>
-      <key>other</key>
-      <string>%1$ld consignes</string>
     </dict>
   </dict>
   <key>settingsProjectsGroupShowRules</key>
