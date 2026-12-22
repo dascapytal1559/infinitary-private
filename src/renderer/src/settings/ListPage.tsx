@@ -73,6 +73,17 @@ export type ListOverview = {
 /** The entry each page was left on, while the app runs (docs/renderer.md, "List pages"). */
 const left = new Map<string, string>();
 
+/** The arrival item that names no entry: the page shows its overview, whatever it was left on. */
+const OVERVIEW = "";
+
+/**
+ * Opens a list page's overview on its next draw, closing the entry it was
+ * left on, for a command whose control only the overview holds.
+ */
+export function openListOverview(section: string): void {
+  useShellStore.setState({ settingsItem: { section, item: OVERVIEW } });
+}
+
 /**
  * The entry open on a page: the one it was left on, or the one a card, a
  * panel or the first mate opened Settings at.
@@ -95,7 +106,7 @@ export function useOpenEntry(
   useEffect(() => {
     if (arrival === null) return;
     useShellStore.getState().clearSettingsItem();
-    setOpen(arrival);
+    setOpen(arrival === OVERVIEW ? null : arrival);
   }, [arrival, setOpen]);
   return [open, setOpen];
 }

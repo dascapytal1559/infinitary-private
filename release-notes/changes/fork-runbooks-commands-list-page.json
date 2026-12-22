@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "fork-runbooks-commands-list-page",
+      "kind": "fix",
+      "title": "List and detail pages in Settings",
+      "body": "Open Runbooks puts focus on the Runbooks list again, and Open your runbooks folder opens the folder even while a runbook is open.",
+      "area": "fork",
+      "noPicture": "A fork build's note shows no pictures.",
+      "noDocsSite": "This fork publishes no help site.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}
