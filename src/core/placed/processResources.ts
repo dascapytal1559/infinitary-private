@@ -433,6 +433,8 @@ function bornInWindow(row: ProcessReading, firstAt: number | undefined): boolean
  * A process born at or after the first reading (`firstAt`, wall-clock ms) did all its
  * work inside the window, so its whole processor time counts. One missing from the first
  * reading that was born earlier, or with no readable birth, leaves its task's use unknown.
+ * A process in `memory` counts that memory instead of its RSS, as a simulator's programs
+ * count their physical footprint (`machineHoldings`).
  */
 export function processResources(
   first: ProcessReading[],
@@ -440,6 +442,7 @@ export function processResources(
   owners: ReadonlyMap<number, string>,
   elapsedMs: number,
   firstAt?: number,
+  memory?: ReadonlyMap<number, number>,
 ): ProcessResources {
   const before = new Map(first.map((row) => [row.pid, row]));
   const groups = new Map<
@@ -451,7 +454,7 @@ export function processResources(
     const owner = owners.get(row.pid) ?? "";
     const group = groups.get(owner) ?? { processCount: 0, residentBytes: 0, cpuCores: 0 };
     group.processCount++;
-    group.residentBytes += row.residentBytes;
+    group.residentBytes += memory?.get(row.pid) ?? row.residentBytes;
     const previous = before.get(row.pid);
     const delta =
       row.cpuMs === undefined
