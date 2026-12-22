@@ -211,7 +211,11 @@ export class PhonePushes {
   private readonly inFlight = new Set<Promise<void>>();
   /** A phone whose pushes wait after a 429, until when. */
   private readonly waiting = new Map<string, number>();
-  /** Every push waits after a 503, until when: the relay itself is not ready. */
+  /**
+   * Every push through the relay waits after a 503, until when: the relay
+   * itself is not ready. A direct phone's pushes never reach the relay, so
+   * they go on.
+   */
   private relayWaitsUntil = 0;
   /** Each phone that takes withdrawals, by device id. */
   private readonly withdrawals = new Map<string, PhoneWithdrawals>();
@@ -253,7 +257,6 @@ export class PhonePushes {
    */
   send(notice: CardNotice): void {
     const now = this.now();
-    if (now < this.relayWaitsUntil) return;
     const push = randomBytes(PUSH_NAME_BYTES).toString("base64url");
     const words: PhonePushCard = {
       v: 1,
@@ -276,6 +279,7 @@ export class PhonePushes {
       // of priority cards and secret approvals alone, so routine decisions
       // never interrupt the phone; relay phones keep upstream's rule (FORK.md).
       if ("direct" in target.registration && !goesAtOnce(notice)) continue;
+      if (now < this.relayWaitFor(target.registration)) continue;
       if (now < (this.waiting.get(deviceId) ?? 0)) continue;
       this.waiting.delete(deviceId);
       posts.push(this.pushCard(target, card, true, notice.priority === true));
@@ -312,6 +316,11 @@ export class PhonePushes {
       priority ? card.push : undefined,
     );
     if (sent && registration.withdrawals) this.pushedTo(target, card.cardId, card.push ?? "");
+  }
+
+  /** Until when a 503 holds a phone's pushes: only those that go through the relay. */
+  private relayWaitFor(registration: PhonePushRegistration): number {
+    return "direct" in registration ? 0 : this.relayWaitsUntil;
   }
 
   /** The card the relay refused goes once more, to the registration a letter renewed. */
@@ -453,7 +462,7 @@ export class PhonePushes {
     const at = Math.max(
       phone.lastAt === undefined ? now : phone.lastAt + spacing,
       this.waiting.get(deviceId) ?? 0,
-      this.relayWaitsUntil,
+      registered ? this.relayWaitFor(registered) : this.relayWaitsUntil,
     );
     if (at > now) {
       phone.waitingToSend = true;
