@@ -8,16 +8,15 @@ import { Badge } from "../design";
  * the fork only reshaped are not listed.
  */
 export const FORK_SETTINGS: Readonly<Record<string, "row" | "heading">> = {
-  "dependency-arrows": "heading",
-  "left-side": "heading",
+  "dependency-arrows": "row",
+  "left-side": "row",
   // A project page's rows have no Settings place; these name them for the list.
   "project-icon": "row",
   "project-in-groups": "row",
   "phone-push-key": "row",
   "project-groups": "heading",
   "project-labels": "row",
-  "queued-rows": "heading",
-  "right-side": "heading",
+  "right-side": "row",
   "settings-place": "row",
   "theme-follow": "row",
 };

@@ -98,7 +98,8 @@
 [data-panels-group] {
   border: 1px solid var(--line-1);
 }
-[data-panels-row] + [data-panels-row] {
+[data-panels-row] + [data-panels-row],
+[data-panels-row-choices] + [data-panels-row] {
   border-top: 1px solid var(--line-1);
 }
 

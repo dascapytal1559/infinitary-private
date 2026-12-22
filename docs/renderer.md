@@ -387,7 +387,7 @@ How the keyboard moves among the columns is in `docs/keyboard.md`, "Side-by-side
 
 ## Sides
 
-Settings → Panels → Sides holds a switch per side of the window, both on by default (`appearance.leftSide`, `appearance.rightSide`), with the commands `left-side.toggle` and `right-side.toggle`; the card overlay reads both as on.
+Settings → Panels holds a switch per side of the window at the top of that side's rail block, both on by default (`appearance.leftSide`, `appearance.rightSide`), with the commands `left-side.toggle` and `right-side.toggle`; the card overlay reads both as on.
 `app/sides.ts` marks the document (`data-left-side-off`, `data-right-side-off`), and `design/styles.css` gives an off rail no width and hides it, so F6 and Tab pass it by; its panels keep their places and state.
 A panel's command that presses a button or asks the panel turns its side on first (`runPanelCommand`); a command that only puts up a card leaves the sides alone.
 A side that is off asks for no room: the docked-rail rules skip it, so `--rail-docked-left` or `--rail-docked-right` is 0 there, and `readShellLayout` reads 0 for it.
