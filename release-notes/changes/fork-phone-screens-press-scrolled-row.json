@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "fork-phone-screens-press-scrolled-row",
+      "reason": "The Android screen tests scroll Tasks to each task row they press, since this fork's newest first can place that row past the window's end; only the tests change, and nothing a person sees changes."
+    }
+  ]
+}
