@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "duo-fold-closed-turn-ios-27-3",
+      "reason": "The phone check's fold part expects the layout for the window the iOS 27.3 simulator gives a closed iPhone Duo turned onto its side. Only a test changes; the app is unchanged."
+    }
+  ]
+}

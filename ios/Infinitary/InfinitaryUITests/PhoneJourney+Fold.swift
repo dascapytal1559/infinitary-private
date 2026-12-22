@@ -3,8 +3,9 @@ import XCTest
 /// The fold part (scripts/phone-test-plan.ts): its test and the steps only it takes.
 extension PhoneJourney {
     /// INF-4241 piece 8: INF-4210's promises in the iPhone Duo's four flat sizes, with the hinge the phone check moves
-    /// (scripts/phone-hinge.ts). Closed the Duo shows the one column, upright and on its side alike, since its outer
-    /// screen keeps the app upright as it turns; open like a book the sidebar beside the stage reaching the fold. INF-4539:
+    /// (scripts/phone-hinge.ts). Closed the Duo shows the strip and no sidebar, upright and on its side alike: the one
+    /// column while its outer screen keeps the app upright as it turns, and the strip in the bar when it turns the app
+    /// (`turnClosedDuo`); open like a book the sidebar beside the stage reaching the fold. INF-4539:
     /// the open Duo turns onto its side and back like a book, each way in turn, and Home's card, and INF-4838 the message
     /// box, come back to the same place and width each time; the hinge helper turns it, since the simulated Duo ignores XCUIDevice's turns when open.
     /// Split at the fold shows in Settings → Appearance once the Duo has opened, with no launch setting, and turned off
@@ -25,8 +26,7 @@ extension PhoneJourney {
             foldLayout(.onItsSide, "on its side")
             turnForProbe(.portrait)
         } else {
-            turnClosedDuo(.landscapeLeft)
-            foldLayout(.column, "closed on its side")
+            foldLayout(turnClosedDuo(.landscapeLeft), "closed on its side")
             turnClosedDuo(.portrait)
         }
         foldLayout(.column, "upright again")
@@ -80,8 +80,7 @@ extension PhoneJourney {
         _ = try await home("hinge-closed")
         app.activate()
         foldLayout(.column, "closed")
-        turnClosedDuo(.landscapeLeft)
-        foldLayout(.column, "closed on its side again")
+        foldLayout(turnClosedDuo(.landscapeLeft), "closed on its side again")
         turnClosedDuo(.portrait)
         try await recordWayBackInArabic()
     }
@@ -415,13 +414,22 @@ extension PhoneJourney {
         }
     }
 
-    /// Turns a closed Duo. SpringBoard keeps the app's scene upright on the Duo's outer screen, so nothing on the screen
-    /// moves; the turn is read back from the device, and the app is read once it holds still.
-    private func turnClosedDuo(_ orientation: UIDeviceOrientation) {
+    /// Turns a closed Duo and returns the layout the app should then show. Whether the app turns with it is SpringBoard's
+    /// choice and differs by simulator: iOS 27.1's keeps the app's scene upright on the Duo's outer screen, so nothing on
+    /// the screen moves and the layout stays; iOS 27.3's turns the scene as an iPhone's, from 466 x 678 points to
+    /// 678 x 466, so the app shows what a quarter turn shows, the strip in the bar. XCUIDevice's turn returns after
+    /// SpringBoard has turned the scene, so the window's shape once the app holds still says which; the turn itself is
+    /// read back from the device.
+    @discardableResult
+    private func turnClosedDuo(_ orientation: UIDeviceOrientation) -> PhoneShownLayout {
+        let kept = phoneShownLayout(app), turned = phoneTurnedLayout(app)
+        let tall = app.windows.firstMatch.frame.height > app.windows.firstMatch.frame.width
         XCUIDevice.shared.orientation = orientation
         app.activate()
         XCTAssertEqual(XCUIDevice.shared.orientation, orientation, "The closed Duo reports the turn")
         waitForSteadyTarget(settingsButton)
+        let window = app.windows.firstMatch.frame
+        return (window.height > window.width) == tall ? kept : turned
     }
 
     /// Waits for the app to show `layout`, which a turn or a hinge move changes a moment after it is asked for.
