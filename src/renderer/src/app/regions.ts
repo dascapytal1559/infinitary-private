@@ -12,11 +12,11 @@ import { useShellStore } from "./store";
  * code that draws it, so this module reads the window as it stands and
  * never keeps a list of its own.
  *
- * Home: each side panel on the left rail, the shown card - side by side,
- * the list's column, the card's and the conversation's, each a part of its
- * own - each side panel on the right rail, then the main message. Settings: its tabs, then the
- * open section. A part that is hidden, inert, held transparent or not
- * drawn yet is skipped.
+ * Each side panel on the left rail, the shown card - side by side, the
+ * list's column, the card's and the conversation's, each a part of its own;
+ * the Settings card, its tabs then its open section - each side panel on
+ * the right rail, then the main message. A part that is hidden, inert, held
+ * transparent or not drawn yet is skipped.
  */
 
 /** The kinds of part, as `data-window-region` names them. */
@@ -136,7 +136,7 @@ function kindOf(root: Element): WindowRegion | null {
 }
 
 export function windowRegions(): HTMLElement[] {
-  return [...document.querySelectorAll<HTMLElement>(`[${REGION_ATTRIBUTE}]`)].filter(
+  const regions = [...document.querySelectorAll<HTMLElement>(`[${REGION_ATTRIBUTE}]`)].filter(
     (root) =>
       kindOf(root) !== null &&
       available(root) &&
@@ -145,6 +145,11 @@ export function windowRegions(): HTMLElement[] {
       root.style.opacity !== "0" &&
       (kindOf(root) !== "main-message" || mainMessageField(root) !== null),
   );
+  // A part drawn around other parts, as the Settings card is around its tabs
+  // and open section (docs/renderer.md, "Settings on the stage"), gives way
+  // to them: kept, it would come first in document order and claim focus
+  // that is inside one of them (`regionAt`), so F6 would never leave it.
+  return regions.filter((root) => !regions.some((inner) => inner !== root && root.contains(inner)));
 }
 
 /** The part that holds focus now, or -1: a frame's focus is its iframe's in this document. */

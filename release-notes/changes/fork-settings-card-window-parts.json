@@ -1,0 +1,17 @@
+{
+  "entries": [
+    {
+      "id": "fork-settings-card-window-parts",
+      "kind": "fix",
+      "title": "Settings on a card",
+      "body": "With Settings open, F6 and Shift-F6 move between its tabs and its open section again, instead of stopping on the Settings card.",
+      "area": "fork",
+      "noPicture": "A fork build's note shows no pictures.",
+      "noDocsSite": "This fork publishes no help site.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}
