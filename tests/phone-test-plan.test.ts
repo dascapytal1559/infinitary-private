@@ -87,7 +87,10 @@ describe("the phone check's built test plan", () => {
   });
   // INF-11497: the iPhone and iPad stalls of TestFlight runs 48508254089 and 48521035203 came while XCTest's automatic
   // screen recording ran through the host's SimRenderServer. The test home has the shape `startPhoneHome` serves.
-  it("writes each target's test home, budgets and site visit, and turns XCTest's automatic screen capture off", () => {
+  // A settings-pages part on the iPhone on iOS 27.2: the app's StandardOutputAndStandardError file in phone.xcresult
+  // reached 148 MB in 3.6 minutes, nearly all XCTest's element query lines, which xcodebuild copies there from the app's
+  // log while OS_ACTIVITY_DT_MODE is on. Only the UI test target launches an app under test.
+  it("writes each target's test home, budgets and site visit, turns XCTest's automatic screen capture off, and turns the app under test's log copy off", () => {
     const home = "http://127.0.0.1:51573/3f0c9e2a7d4b4c61a8e5f1b2c3d4e5f60718293a4b5c6d7e";
     expect(partPlanEdits(built, { home, budgets: true, siteVisit: false })).toEqual(
       ["InfinitaryUITests", "InfinitaryTests"].flatMap((target) => [
@@ -95,6 +98,9 @@ describe("the phone check's built test plan", () => {
         [`${target}.EnvironmentVariables.INFINITARY_PERF_BUDGETS`, "1"],
         [`${target}.EnvironmentVariables.INFINITARY_PHONE_SITE_VISIT`, "0"],
         [`${target}.SystemAttachmentLifetime`, "keepNever"],
+        ...(target === "InfinitaryUITests"
+          ? [["InfinitaryUITests.UITargetAppEnvironmentVariables", { OS_ACTIVITY_DT_MODE: "NO" }]]
+          : []),
       ]),
     );
   });

@@ -26,7 +26,8 @@ export function testHomeKeys(plan: Record<string, unknown>): string[] {
   return keys;
 }
 
-/** The string values a part writes into each test target of its copy of the built test plan, as plutil key paths.
+/** The values a part writes into each test target of its copy of the built test plan, as plutil key paths: a string,
+ * or a dictionary plutil reads as JSON.
  * INF-11497: Xcode builds the plan with XCTest's automatic screen recording on, so every test records the screen
  * through the host's SimRenderServer and deletes the recording when it passes. Each iPhone and iPad stall of phone run
  * 47994199415 and TestFlight runs 48508254089 and 48521035203 came while that recording ran: backboardd's IOSurface
@@ -34,9 +35,10 @@ export function testHomeKeys(plan: Record<string, unknown>): string[] {
  * the part once the app's main thread was busy for 30 seconds. `keepNever` keeps no automatic capture, so XCTest
  * starts none; the tests' own pictures are user attachments and keep their own lifetime. */
 export function partPlanEdits(plan: Record<string, unknown>, { home, budgets, siteVisit }:
-  { home: string; budgets: boolean; siteVisit: boolean }): [key: string, value: string][] {
+  { home: string; budgets: boolean; siteVisit: boolean }): [key: string, value: string | Record<string, string>][] {
   return testHomeKeys(plan).flatMap((key) => {
     const target = key.slice(0, -".EnvironmentVariables.PHONE_TEST_HOME".length);
+    const built = plan[target] as { IsUITestBundle?: boolean; UITargetAppEnvironmentVariables?: Record<string, string> };
     return [
       [key, home],
       // Xcode does not inherit the launcher's environment into its test targets.
@@ -44,7 +46,13 @@ export function partPlanEdits(plan: Record<string, unknown>, { home, budgets, si
       // Only a run that asks for it lets the sample part visit the public privacy policy page.
       [`${target}.EnvironmentVariables.INFINITARY_PHONE_SITE_VISIT`, siteVisit ? "1" : "0"],
       [`${target}.SystemAttachmentLifetime`, "keepNever"],
-    ] satisfies [string, string][];
+      // xcodebuild launches the app under test with OS_ACTIVITY_DT_MODE=YES, which copies every unified log line the
+      // app's process writes into its standard output, kept in phone.xcresult. XCTest's accessibility server writes
+      // one or more for each element query from inside the app, so on iOS 27.2 that file reached 148 MB in one
+      // 3.6-minute settings-pages part on the iPhone. The app's own lines stay in the gate's simulator-live.log.
+      ...(built.IsUITestBundle ? [[`${target}.UITargetAppEnvironmentVariables`,
+        { ...built.UITargetAppEnvironmentVariables, OS_ACTIVITY_DT_MODE: "NO" }]] satisfies [string, Record<string, string>][] : []),
+    ] satisfies [string, string | Record<string, string>][];
   });
 }
 

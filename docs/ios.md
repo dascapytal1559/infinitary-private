@@ -1745,6 +1745,7 @@ The address journey dismisses the iPad number-pad popover on the sheet's title a
 A choice after paging waits for the restored native form reading as well as its enabled action.
 The gate starts `simulator-live.log` before XCTest starts, so a failed test that tears down the simulator domain cannot erase the earlier app, WebKit and system log.
 From the app's own process it leaves out the lines XCTest logs for every element query, its "Automation type mismatch" errors among them, and keeps XCTest's other errors, one of which starts the stuck-app sample below (INF-333).
+Each part's copy of the test plan launches the app under test with `OS_ACTIVITY_DT_MODE=NO`, so xcodebuild no longer copies the app's log into its standard output in `phone.xcresult`, where XCTest's element queries had grown it by tens of MB a minute; the app's own log lines are in `simulator-live.log` (`partPlanEdits`, INF-569).
 CI keeps each part's `simulator-live.log` in an artifact of its own, `phone-simulator-logs`, under `<device>/<part>`, never in `phone-logs`.
 On failure it also prints the native wait's budget and cap, and the app's own WebContent launch requests and WebKit-measured startup durations, with their timestamps and app PIDs (`tests/helpers/phoneWebContent.ts`, INF-1888).
 It reads both the live stream and the same simulator's kept log, deduplicates their witnesses, and keeps them in `webcontent-startup.log` beside the original test failure.

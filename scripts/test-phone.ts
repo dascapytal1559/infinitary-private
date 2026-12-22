@@ -770,7 +770,7 @@ const planFor = async (built: string, url: string, owned: string) => {
   copyFileSync(built, plan);
   for (const [key, value] of partPlanEdits(JSON.parse(await run("plutil", ["-convert", "json", "-o", "-", built])),
     { home: url, budgets: GRADES_BUDGETS, siteVisit: process.env.INFINITARY_PHONE_SITE_VISIT === "1" }))
-    await run("plutil", ["-replace", key, "-string", value, plan]);
+    await run("plutil", ["-replace", key, ...(typeof value === "string" ? ["-string", value] : ["-json", JSON.stringify(value)]), plan]);
   return plan;
 };
 // One part on the simulator the gate started for its device, with its own test home; the gate made the
