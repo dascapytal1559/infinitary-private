@@ -93,11 +93,25 @@ const STEP_WORDS: Record<string, (words: { commit: string; branch: string }) => 
  * `--build-only` kept, never updates itself.
  */
 export function readForkBuild(resourcesDir: string): ForkBuild | null {
+  const build = forkBuildIn(resourcesDir);
+  if (!build) return null;
+  // i18n-exempt: a folder's name inside the app bundle
+  const resources = join(build.installPath, "Contents", "Resources");
+  return resourcesDir === resources ? build : null;
+}
+
+/**
+ * Whether the bundle at `resourcesDir` is a build of this fork, wherever it
+ * runs: its version names upstream's release, but its code and signature are
+ * not that release's (FORK.md, "Other Macs get the fork's own build").
+ */
+export function isForkBuild(resourcesDir: string): boolean {
+  return forkBuildIn(resourcesDir) !== null;
+}
+
+function forkBuildIn(resourcesDir: string): ForkBuild | null {
   try {
-    const build = forkBuildSchema.parse(JSON.parse(readFileSync(join(resourcesDir, FILE), "utf8")));
-    // i18n-exempt: a folder's name inside the app bundle
-    const resources = join(build.installPath, "Contents", "Resources");
-    return resourcesDir === resources ? build : null;
+    return forkBuildSchema.parse(JSON.parse(readFileSync(join(resourcesDir, FILE), "utf8")));
   } catch {
     return null;
   }

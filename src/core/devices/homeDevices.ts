@@ -92,7 +92,7 @@ import { DeviceSignIns, type DeviceSignInsOptions } from "./deviceSignIns";
 import { DeviceUpdateNudge } from "./deviceUpdateNudge";
 import { thisDeviceUser } from "./deviceUser";
 import { runDnsSd, runDnsSdHeld, SYSTEM_DNS_SD } from "./dnsSd";
-import { type FarBuild, FarBuilds } from "./farBuilds";
+import { type FarBuild, FarBuilds, releaseReadsPublished } from "./farBuilds";
 import { farSystemNamed } from "./farSystems";
 import { ownFirewallLook } from "./firewall";
 import { appBundleOf, joinCommand } from "./joinCommand";
@@ -499,7 +499,7 @@ export async function startHomeDevices(options: {
   const farBuilds = new FarBuilds({
     own: () => appBundle,
     published:
-      (packaged && flavor === "release") || tapStandIn
+      releaseReadsPublished({ packaged, flavor, resourcesDir: host.app.resourcesDir }) || tapStandIn
         ? new PublishedBuilds({
             version: host.app.version,
             dir: join(paths.devicesDir, "builds"),

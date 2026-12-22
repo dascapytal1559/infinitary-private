@@ -2,7 +2,9 @@ import { createReadStream } from "node:fs";
 import type { Readable, Writable } from "node:stream";
 import type { DeviceChip } from "@shared/devices";
 import type { RemoteLoginRefusal } from "@shared/remoteLogin";
+import type { BuildFlavor } from "@shared/userDataFolders";
 import type { SystemPackageKind } from "@shared/workUpdate";
+import { isForkBuild } from "../update/forkUpdates";
 import { packApp } from "./appArchive";
 import type { CopyForm, FarSystem } from "./farSystems";
 import {
@@ -48,6 +50,21 @@ export function ownBuildOf(path: string | null): OwnBuild | null {
   if (path.endsWith(".app")) return { system: "macos", path };
   if (path.endsWith(".AppImage")) return { system: "linux", path };
   return null;
+}
+
+/**
+ * Whether this app reads the published builds: only an installed release
+ * does (docs/devices.md, "Infinitary for another system"). A build of the
+ * fork names upstream's release version but is no release, so it reads none
+ * and another Mac gets its own bundle, signed by the fork's team (FORK.md,
+ * "Other Macs get the fork's own build").
+ */
+export function releaseReadsPublished(app: {
+  packaged: boolean;
+  flavor: BuildFlavor;
+  resourcesDir: string;
+}): boolean {
+  return app.packaged && app.flavor === "release" && !isForkBuild(app.resourcesDir);
 }
 
 export type FarBuildsOptions = {
