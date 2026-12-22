@@ -6,6 +6,7 @@
  * and a message that waits keeps the place it was sent from.
  */
 
+import { listedForkFeatures } from "@shared/forkFeatures";
 import type { SettingsShow } from "@shared/showActions";
 import { describe, expect, it, vi } from "vitest";
 import { setupWithFlagship } from "../../../tests/helpers/firstmateFlagship";
@@ -44,6 +45,7 @@ const lookup = (knowledge: KnowledgeService) =>
     repos: { get: () => undefined },
     devices: () => [],
     programs: () => ({}) as never,
+    forkFeatures: listedForkFeatures,
   });
 
 async function hintFor(settings: SettingsShow): Promise<unknown> {
