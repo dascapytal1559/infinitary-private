@@ -947,7 +947,8 @@ The form carries the two closed facts the host needs, and the bridge reads them 
   The `emit_card` tool refuses a part declaring `when.careful` and, on such a card, a part or step whose `when` names the ticks' answer or a careful question written in the body (`carefulAskRefusal`); a card saved with `when.careful` before the ticks was carried into them once (`docs/saved-data-compatibility.md`, "Plan chains saved before the careful review ticks").
   A plan card that builds work without declaring parts still writes that list itself, as an optional checkbox question, even for a lone piece.
   A plan of one part or one piece offers careful review as a plan of more does (the captain on INF-9056: "one part still needs to offer that option, cuz otherwise how would i ask for a careful build?").
-  A part a revision adds, or brings back under a new id, arrives with its proposed tick while the captain has changed no tick: an untouched list is the revised body's own (`fillForm` in `src/shared/plugins/frameFormScript.ts`). Once they change a tick, their saved list is whole and a part added later arrives unticked.
+  A part a revision adds, or brings back under a new id, arrives with its proposed tick while the captain has changed no tick: an untouched list is the revised body's own (`fillForm` in `src/shared/plugins/frameFormScript.ts`).
+  Once they change a tick, their saved list is whole and a part added later arrives unticked.
   The ticks are optional, so an untouched list reads `as proposed`; the first mate files each ticked part at Careful and each unticked one at the project's default (the handoff text in `src/core/prompts/cardContract.ts`).
   Review carefully stays on merge cards.
 - **`required` marks a question the captain must answer.**
