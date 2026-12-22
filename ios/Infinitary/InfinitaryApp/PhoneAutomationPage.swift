@@ -1,53 +1,28 @@
 import InfinitaryKit
 import SwiftUI
 
-/// Settings → Automation on the phone: each rule with its state, schedule and next run in the computer's words, and
-/// the computer's own Pause, Resume and Pause all. A rule opens to what it is and what it ran; a draft turns on after
-/// the computer's review. Making, changing and deleting a rule stay on the computer.
+/// Settings → Automation on the phone: each rule in two lines, its schedule and state in the computer's words, those
+/// to look at first. A rule opens to its own page, which keeps its one action; Pause all stays under the list. Making,
+/// changing and deleting a rule stay on the computer.
 struct PhoneAutomationView: View {
     let page: PhoneAutomationPage
     let settings: PhoneSettings
     let open: (String) -> Void
-    let review: (String) -> Void
     let back: () -> Void
     @State private var confirmingPauseAll = false
-
-    private var stops: [PhoneStop] {
-        page.rules.flatMap { rule in
-            [PhoneStop(id: "rule-\(rule.id)", press: { open(rule.id) })]
-                + (rule.action.map { action in [PhoneStop(id: "rule-action-\(rule.id)", press: { act(rule.id, action) })] } ?? [])
-        } + (page.rules.isEmpty ? [] : [PhoneStop(id: "pause-all", press: { if canPauseAll { confirmingPauseAll = true } })])
-    }
 
     private var canPauseAll: Bool { page.pauseAll.enabled && settings.canChange && !settings.changing.contains("pause-all") }
 
     var body: some View {
-        PhoneStopsPage(stops: stops, back: back) { ring in
-            PhoneNoteLine(page.lead)
-            if let unreadable = page.unreadable {
-                PhoneNoteLine(unreadable, color: PhoneTheme.warning).accessibilityIdentifier("automation-unreadable")
-            }
-            if let empty = page.empty {
-                PhoneNoteLine(empty, color: PhoneTheme.muted).accessibilityIdentifier("automation-empty")
-            }
+        PhoneListPage(name: "automation", entry: "automation-rule", find: page.rules.isEmpty ? nil : page.find,
+                      finding: Binding(get: { settings.automationFind }, set: { settings.findAutomation($0) }),
+                      warning: page.unreadable, groups: page.listed, empty: page.empty ?? page.noMatch,
+                      after: page.rules.isEmpty ? [] : [PhoneStop(id: "pause-all", press: { if canPauseAll { confirmingPauseAll = true } })],
+                      open: open, back: back) { row in
+            // A paused rule's name goes faint, as its dot does.
+            PhoneListLines(row: row, quiet: row.mark == .idle)
+        } foot: { ring in
             if !page.rules.isEmpty {
-                PhoneList {
-                    ForEach(page.rules) { rule in
-                        Button { open(rule.id) } label: { label(rule) }
-                            .buttonStyle(PhoneRowStyle()).phoneStop("rule-\(rule.id)", ring)
-                            .accessibilityIdentifier("automation-rule-\(rule.id)")
-                            // The rule's one action is drawn over the room its row keeps for it, so the rest of the
-                            // row still opens the rule.
-                            .overlay(alignment: .bottomTrailing) {
-                                if let action = rule.action {
-                                    choice(rule, action)
-                                        .phoneStop("rule-action-\(rule.id)", ring)
-                                        .accessibilityIdentifier("automation-\(action.id)-\(rule.id)")
-                                        .padding(.trailing, PhoneTheme.space4).padding(.bottom, PhoneTheme.space3 - Self.touchMargin)
-                                }
-                            }
-                    }
-                }
                 PhoneChoiceRow {
                     Button(page.pauseAll.label) { confirmingPauseAll = true }
                         .buttonStyle(PhoneChoiceStyle(.secondary)).disabled(!canPauseAll)
@@ -60,74 +35,9 @@ struct PhoneAutomationView: View {
                 }
             }
             PhoneProblemLine(problem: settings.problem)
+            PhoneNoteLine(page.lead)
             PhoneNoteLine(page.foot).accessibilityIdentifier("automation-foot")
         }
-    }
-
-    /// How far a choice's touch area reaches past its drawn shape, above and below.
-    private static let touchMargin = (44 - PhoneChoiceRow.drawnHeight) / 2
-
-    /// A rule's row: its name across the whole width, then its schedule over its next run or its state, with room
-    /// beside those two lines for its one action.
-    private func label(_ rule: PhoneAutomationPage.Rule) -> some View {
-        VStack(alignment: .leading, spacing: PhoneTheme.space2 / 2) {
-            HStack(alignment: .firstTextBaseline, spacing: PhoneTheme.space2) {
-                PhoneDot(tone: rule.tone).alignmentGuide(.firstTextBaseline) { $0[.bottom] + 3 }
-                Text(rule.title).font(PhoneFont.body).foregroundStyle(PhoneTheme.text)
-                    .fixedSize(horizontal: false, vertical: true)
-                Spacer(minLength: PhoneTheme.space2)
-                // The chevron sits level with the middle of the name's capitals.
-                PhoneSymbol.rowChevron.foregroundStyle(PhoneTheme.muted).accessibilityHidden(true)
-                    .alignmentGuide(.firstTextBaseline) { $0[VerticalAlignment.center] + 6 }
-            }
-            HStack(alignment: .center, spacing: PhoneTheme.space3) {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(rule.when).foregroundStyle(PhoneTheme.secondary)
-                    next(rule.next)
-                }
-                .font(PhoneFont.caption).fixedSize(horizontal: false, vertical: true)
-                Spacer(minLength: 0)
-                // The room the action's drawn shape takes, so every row keeps one gap under its name; the action
-                // itself is drawn over it, outside this button, with its touch area reaching past that room.
-                if let action = rule.action {
-                    choice(rule, action).hidden().allowsHitTesting(false).accessibilityHidden(true)
-                        .padding(.vertical, -Self.touchMargin)
-                }
-            }
-            // The two lines start under the name, past the dot.
-            .padding(.leading, 8 + PhoneTheme.space2)
-        }
-        .multilineTextAlignment(.leading)
-        .padding(.horizontal, PhoneTheme.space4).padding(.vertical, PhoneTheme.space3)
-        .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading).contentShape(Rectangle())
-    }
-
-    /// The next run beside its term, or under it when a date with its time zone is too long for the line; a rule
-    /// with no next run says its state alone.
-    @ViewBuilder private func next(_ next: PhoneAutomationPage.Next) -> some View {
-        let value = Text(next.value).foregroundStyle(PhoneTheme.secondary)
-        if let term = next.term {
-            let term = Text(term).foregroundStyle(PhoneTheme.muted)
-            ViewThatFits(in: .horizontal) {
-                HStack(alignment: .firstTextBaseline, spacing: PhoneTheme.space2 / 2) { term; value }.lineLimit(1)
-                VStack(alignment: .leading, spacing: 2) { term; value }
-            }
-        } else {
-            value
-        }
-    }
-
-    private func choice(_ rule: PhoneAutomationPage.Rule, _ action: PhoneRuleAction) -> some View {
-        Button(action.label) { act(rule.id, action) }
-            .buttonStyle(PhoneChoiceStyle(action.id == "review" || action.id == "apply" ? .primary : .secondary))
-            .disabled(!settings.canChange || settings.changing.contains(rule.id))
-    }
-
-    private func act(_ id: String, _ action: PhoneRuleAction) {
-        guard settings.canChange, !settings.changing.contains(id) else { return }
-        if action.id == "review" { review(id) }
-        else if action.id == "apply", let commit = action.commit { Task { await settings.applyRule(id, commit) } }
-        else { Task { await settings.setRule(id, action.id) } }
     }
 }
 

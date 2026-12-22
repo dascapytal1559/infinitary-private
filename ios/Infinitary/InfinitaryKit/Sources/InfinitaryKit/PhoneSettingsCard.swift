@@ -21,8 +21,10 @@ public struct PhoneSettingsCard: Sendable, Equatable {
     /// Whose settings the list shows: the computer's, under the switch's First mate, or this device's own.
     public enum Side: Hashable, Sendable { case computer, phone }
 
-    /// A page opened inside a section: an automation, its review, a project, a program.
-    public enum Page: Hashable, Sendable { case rule(String), review(String), project(String), program(String) }
+    /// A page opened inside a section: an automation, its review, a project, a program, a runbook, a feature.
+    public enum Page: Hashable, Sendable {
+        case rule(String), review(String), project(String), program(String), runbook(String), feature(String)
+    }
 
     /// What a door asks of Settings.
     public enum Ask: Equatable, Sendable {
@@ -128,6 +130,8 @@ public struct PhoneSettingsCard: Sendable, Equatable {
         case .review(let id)?: return "\(section.rawValue)/review/\(id)"
         case .project(let id)?: return "\(section.rawValue)/project/\(id)"
         case .program(let id)?: return "\(section.rawValue)/program/\(id)"
+        case .runbook(let id)?: return "\(section.rawValue)/runbook/\(id)"
+        case .feature(let id)?: return "\(section.rawValue)/feature/\(id)"
         case nil: return section.rawValue
         }
     }

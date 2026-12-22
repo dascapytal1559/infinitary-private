@@ -436,7 +436,15 @@ export const settingsChannels = {
       z.object({
         area: z.string(),
         superseded: z.boolean(),
-        features: z.array(z.object({ name: z.string(), summary: z.string() })),
+        features: z.array(
+          z.object({
+            // The row's id and why the fork has it (`fork-feature-pages.md`).
+            id: z.string().optional(),
+            name: z.string(),
+            summary: z.string(),
+            why: z.string().optional(),
+          }),
+        ),
       }),
     ),
   },

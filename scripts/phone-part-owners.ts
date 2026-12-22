@@ -392,6 +392,7 @@ const GROUPS: { parts: readonly string[]; files: readonly string[] }[] = [
     "ios/Infinitary/InfinitaryApp/PhoneAutomationPage.swift",
     "ios/Infinitary/InfinitaryApp/PhoneFeaturesPage.swift",
     "ios/Infinitary/InfinitaryApp/PhoneIntelligencePage.swift",
+    "ios/Infinitary/InfinitaryApp/PhoneListPage.swift",
     "ios/Infinitary/InfinitaryApp/PhoneProgramsPage.swift",
     "ios/Infinitary/InfinitaryApp/PhoneProjectsPage.swift",
     "ios/Infinitary/InfinitaryApp/PhoneRunbooksPage.swift",

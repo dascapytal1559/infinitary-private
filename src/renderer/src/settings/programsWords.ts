@@ -97,6 +97,13 @@ export function nextToRun(
 
 export type ProgramGroup = { id: string; name: string; programs: Program[]; cannotRead?: string };
 
+/** Whether the texts hold every word of a list's Find, whatever their case; an empty Find holds all. */
+export function holdsEveryWord(find: string, ...texts: (string | null | undefined)[]): boolean {
+  const words = find.toLocaleLowerCase().split(/\s+/).filter(Boolean);
+  const text = texts.join("\n").toLocaleLowerCase();
+  return words.every((word) => text.includes(word));
+}
+
 /**
  * The reading as the section draws it: what there is to look at first, then
  * each computer's other programs, so a program stands in one place. With
@@ -107,11 +114,7 @@ export function programsShown(
   filter: string,
 ): { unread: ProgramsReading["computers"]; look: Program[]; groups: ProgramGroup[] } {
   const computers = new Map(reading.computers.map((computer) => [computer.id, computer]));
-  const words = filter.toLocaleLowerCase().split(/\s+/).filter(Boolean);
-  const holds = (...texts: (string | null | undefined)[]) => {
-    const text = texts.join("\n").toLocaleLowerCase();
-    return words.every((word) => text.includes(word));
-  };
+  const holds = (...texts: (string | null | undefined)[]) => holdsEveryWord(filter, ...texts);
   const byId = new Map(
     reading.programs
       .filter((program) =>
@@ -138,7 +141,7 @@ export function programsShown(
         id: group.id,
         name: group.name,
         programs: programs.filter((program) => program.problems.length === 0),
-        cannotRead: words.length ? undefined : (computers.get(group.id)?.cannot_read ?? undefined),
+        cannotRead: filter.trim() ? undefined : (computers.get(group.id)?.cannot_read ?? undefined),
       }))
       .filter((group) => group.programs.length > 0),
   };

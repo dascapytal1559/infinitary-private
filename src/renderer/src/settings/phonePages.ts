@@ -22,6 +22,7 @@ import { COST_LIMIT_DEFAULT_USD, type CostLimit } from "@shared/costLimit";
 import { isCustomApiProvider } from "@shared/customApi";
 import { DECISION_CARDS, DECISION_CARDS_WORDS, decisionCardsOf } from "@shared/decisionCards";
 import { hereAs } from "@shared/deviceNames";
+import type { ForkFeatureArea } from "@shared/forkFeatures";
 import { formatList, formatNumber } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
 import type { IntegrationsView } from "@shared/integrations";
@@ -53,6 +54,8 @@ import { quotaMicroMeterLook } from "../design/quota/quotaMeterLook";
 import { accountsSummary, awayNote, clockOf, DEVICE_SIGN_INS_WORDS, rowView } from "./accountRows";
 import {
   AUTOMATION_SHEET_WORDS,
+  automationNeedsLook,
+  automationRowLines,
   automationStoppedWhen,
   DELIVERY_TONES,
   deliveryNote,
@@ -76,6 +79,7 @@ import {
 import {
   ageWords,
   capitalized,
+  holdsEveryWord,
   partsWords,
   programState,
   programsShown,
@@ -433,12 +437,25 @@ export type PhoneRuleRow = {
   action?: PhoneRuleAction;
 };
 
+/** A row of a phone list page (Programs' shape): its mark, its name, and its second line longest wording first. */
+export type PhoneListRow = { id: string; name: string; mark: DotTone; lines: string[] };
+
+/** A group of a phone list page, with how many it holds as the page's numbers are written. */
+export type PhoneListGroup<Row> = { id: string; label: string; count: string; rows: Row[] };
+
 export type PhoneAutomation = {
   summary: string;
   lead: string;
   unreadable?: string;
+  /** Every rule in the computer's order, each with its one action, as Android's page draws them. */
   rules: PhoneRuleRow[];
   empty?: string;
+  /** The Find field's words, with how many rules it looks through. */
+  find: string;
+  /** The rules Find holds: those to look at first, then the rest; a group with none is left out. */
+  listed: PhoneListGroup<PhoneListRow>[];
+  /** What stands in the list's place when Find holds none. */
+  noMatch?: string;
   pauseAll: { label: string; ask: string; enabled: boolean };
   foot: string;
 };
@@ -464,14 +481,44 @@ function ruleAction(rule: AutomationRule): PhoneRuleAction | undefined {
 }
 
 /** Settings → Automation on the phone: every rule with its state, schedule and next run. */
-export function automationPage(input: { list: AutomationList; home: string }): PhoneAutomation {
-  const { list, home } = input;
+export function automationPage(input: {
+  list: AutomationList;
+  home: string;
+  find?: string;
+}): PhoneAutomation {
+  const { list, home, find = "" } = input;
   const unreadable = list.state === "unavailable";
   const running = list.rules.filter((rule) => rule.state === "enabled").length;
+  const found = list.rules.filter((rule) =>
+    holdsEveryWord(find, rule.name, rule.prompt, automationWhenWords(rule.spec, rule.when)),
+  );
+  const row = (rule: AutomationRule): PhoneListRow => ({
+    id: rule.id,
+    name: automationRuleTitle(rule),
+    mark: automationNeedsLook(rule) ? "warn" : automationStateTone(rule),
+    lines: automationRowLines(rule),
+  });
+  const listed = [
+    {
+      id: "to-look-at",
+      label: m.settingsAutomationToLookAt(),
+      rows: found.filter(automationNeedsLook).map(row),
+    },
+    {
+      id: "scheduled",
+      label: m.settingsAutomationScheduled(),
+      rows: found.filter((rule) => !automationNeedsLook(rule)).map(row),
+    },
+  ].filter((group) => group.rows.length > 0);
   return {
     summary: automationSummary(list.rules, unreadable),
     lead: m.settingsPhoneAutomationLead(),
     ...(unreadable ? { unreadable: m.settingsAutomationUnreadable() } : {}),
+    find: m.settingsAutomationFind({ count: list.rules.length }),
+    listed: listed.map((group) => ({ ...group, count: formatNumber(group.rows.length) })),
+    ...(list.rules.length > 0 && found.length === 0
+      ? { noMatch: m.settingsAutomationNoMatch() }
+      : {}),
     rules: list.rules.map((rule) => {
       const action = ruleAction(rule);
       return {
@@ -1131,6 +1178,12 @@ export type PhoneRunbook = {
   name: string;
   description: string;
   enabled: boolean;
+  /** Its mark: one with a reason to look at it, on, or off. */
+  mark: DotTone;
+  /** On or Off, as its page's state line says it. */
+  state: string;
+  /** What its one-line row says at its end: Off for one turned off, else nothing. */
+  end?: string;
   error?: string;
   /** A project's runbook: the repository and commit it comes from. */
   from?: string;
@@ -1143,8 +1196,17 @@ export type PhoneRunbook = {
 export type PhoneRunbooks = {
   summary: string;
   lead: string;
-  /** Built-in, yours, then one group per project whose own files bring runbooks (`project-<id>`). */
+  /** Built-in, yours, then one group per project whose own files bring runbooks (`project-<id>`), as Android draws them. */
   groups: { id: string; label: string; empty?: string; books: PhoneRunbook[] }[];
+  /** The Find field's words, with how many runbooks it looks through. */
+  find: string;
+  /**
+   * The runbooks Find holds, in the desktop list's order: yours, built in, then each project's. Yours keeps its
+   * place with `empty` while you have none; another group Find leaves empty is left out.
+   */
+  listed: (PhoneListGroup<PhoneRunbook> & { empty?: string })[];
+  /** What stands in the list's place when Find holds none. */
+  noMatch?: string;
   foot: string;
 };
 
@@ -1199,40 +1261,45 @@ function projectRunbookLines(
 }
 
 /** Settings → Runbooks on the phone: the built-in ones and the person's own, each with its switch. */
-export function runbooksPage(input: { books: RunbookView[]; home: string }): PhoneRunbooks {
-  const { books, home } = input;
-  const row = (book: RunbookView): PhoneRunbook => ({
-    id: book.id,
-    name: book.name,
-    description: book.description,
-    enabled: book.enabled,
-    ...(book.error ? { error: book.error } : {}),
-    // The phone's row has one line beside a runbook it cannot switch: the policy's words ride it.
-    ...(book.policyOff && !book.error ? { error: m.settingsRunbooksPersonalPolicy() } : {}),
-    ...(book.policyBlocked && !book.error ? { error: m.settingsRunbooksBlockedPolicy() } : {}),
-    // The policy is the first mate's computer's, and a phone is never that computer, so it names it.
-    ...(book.policyLocked && !book.error
-      ? {
-          error: hereAs(
-            m.settingsPolicyRefused({
-              setting: m.settingsPolicyRunbook({ name: runbookName(book) }),
-            }),
-            home,
-          ),
-        }
-      : {}),
-    ...(book.policyReplacedBy && !book.error
-      ? { error: m.settingsRunbooksReplacedByPolicy({ name: book.policyReplacedBy }) }
-      : {}),
-    ...(book.project
-      ? {
-          ...projectRunbookLines(book.project),
-          ...(book.project.policyOff && !book.error
-            ? { error: m.settingsRunbooksProjectPolicy() }
-            : {}),
-        }
-      : {}),
-  });
+export function runbooksPage(input: {
+  books: RunbookView[];
+  home: string;
+  find?: string;
+}): PhoneRunbooks {
+  const { books, home, find = "" } = input;
+  const row = (book: RunbookView): PhoneRunbook =>
+    withMark({
+      id: book.id,
+      name: book.name,
+      description: book.description,
+      enabled: book.enabled,
+      ...(book.error ? { error: book.error } : {}),
+      // The phone's row has one line beside a runbook it cannot switch: the policy's words ride it.
+      ...(book.policyOff && !book.error ? { error: m.settingsRunbooksPersonalPolicy() } : {}),
+      ...(book.policyBlocked && !book.error ? { error: m.settingsRunbooksBlockedPolicy() } : {}),
+      // The policy is the first mate's computer's, and a phone is never that computer, so it names it.
+      ...(book.policyLocked && !book.error
+        ? {
+            error: hereAs(
+              m.settingsPolicyRefused({
+                setting: m.settingsPolicyRunbook({ name: runbookName(book) }),
+              }),
+              home,
+            ),
+          }
+        : {}),
+      ...(book.policyReplacedBy && !book.error
+        ? { error: m.settingsRunbooksReplacedByPolicy({ name: book.policyReplacedBy }) }
+        : {}),
+      ...(book.project
+        ? {
+            ...projectRunbookLines(book.project),
+            ...(book.project.policyOff && !book.error
+              ? { error: m.settingsRunbooksProjectPolicy() }
+              : {}),
+          }
+        : {}),
+    });
   const builtin = books.filter((book) => book.source === "builtin");
   // A project's runbook carries no source; it has a group of its project's own.
   const yours = books.filter((book) => book.source !== "builtin" && !book.project);
@@ -1246,24 +1313,58 @@ export function runbooksPage(input: { books: RunbookView[]; home: string }): Pho
     group.books.push(book);
     projects.set(book.project.id, group);
   }
+  const groups = [
+    { id: "builtin", label: m.settingsRunbooksBuiltIn(), books: builtin.map(row) },
+    {
+      id: "yours",
+      label: m.settingsRunbooksYours(),
+      ...(yours.length === 0 ? { empty: m.settingsRunbooksYoursEmpty() } : {}),
+      books: yours.map(row),
+    },
+    ...[...projects.entries()].map(([id, group]) => ({
+      id: `project-${id}`,
+      label: group.label,
+      books: group.books.map(row),
+    })),
+  ];
+  const [builtinGroup, yoursGroup, ...projectGroups] = groups;
+  const listed = [yoursGroup, builtinGroup, ...projectGroups].flatMap((group) => {
+    if (!group) return [];
+    const rows = group.books.filter((book) => holdsEveryWord(find, book.name, book.description));
+    // Yours says where yours appear while you have none, unless Find is what empties it.
+    const kept = rows.length > 0 || (group.empty !== undefined && !find.trim());
+    return kept
+      ? [
+          {
+            id: group.id,
+            label: group.label,
+            count: formatNumber(rows.length),
+            rows,
+            ...(group.empty ? { empty: group.empty } : {}),
+          },
+        ]
+      : [];
+  });
   return {
     summary: runbooksSummary(books),
     lead: PHONE_SETTINGS_WORDS.runbooksLead,
-    groups: [
-      { id: "builtin", label: m.settingsRunbooksBuiltIn(), books: builtin.map(row) },
-      {
-        id: "yours",
-        label: m.settingsRunbooksYours(),
-        ...(yours.length === 0 ? { empty: m.settingsRunbooksYoursEmpty() } : {}),
-        books: yours.map(row),
-      },
-      ...[...projects.entries()].map(([id, group]) => ({
-        id: `project-${id}`,
-        label: group.label,
-        books: group.books.map(row),
-      })),
-    ],
+    groups,
+    find: m.settingsRunbooksFind({ count: books.length }),
+    listed,
+    ...(books.length > 0 && listed.every((group) => group.rows.length === 0)
+      ? { noMatch: m.settingsRunbooksNoMatch() }
+      : {}),
     foot: m.settingsRunbooksFolderRemote({ computer: home }),
+  };
+}
+
+/** A runbook's mark and state words, from what its row says: an error or policy line is a reason to look at it. */
+function withMark(book: Omit<PhoneRunbook, "mark" | "state" | "end">): PhoneRunbook {
+  return {
+    ...book,
+    mark: book.error ? "warn" : book.enabled ? "ok" : "ring",
+    state: book.enabled ? m.settingsRunbooksStateOn() : m.settingsRunbooksStateOff(),
+    ...(book.enabled ? {} : { end: m.settingsRunbooksStateOff() }),
   };
 }
 
@@ -1460,6 +1561,97 @@ export function programPage(input: { view: ProgramsView; id: string }): {
   };
 }
 
+/**
+ * Settings → Features as the computer answered it. A computer from before a
+ * feature's id and why were sent answers neither.
+ */
+type FeatureAreas = (Omit<ForkFeatureArea, "features"> & {
+  features: (Pick<ForkFeatureArea["features"][number], "name" | "summary"> &
+    Partial<Pick<ForkFeatureArea["features"][number], "id" | "why">>)[];
+})[];
+
+/** A feature's row: its name alone on one line. Its id is its name where the computer sent none. */
+export type PhoneFeatureRow = { id: string; name: string };
+
+export type PhoneFeatures = {
+  /** The Find field's words, with how many features it looks through. */
+  find: string;
+  /** The features Find holds, by area as the computer ordered them; the superseded area last and `quiet`. */
+  listed: (PhoneListGroup<PhoneFeatureRow> & { quiet: boolean })[];
+  noMatch?: string;
+};
+
+/** FORK.md is written in English whatever language the phone speaks, so its words are matched and shown as written. */
+export function featuresPage(input: { areas: FeatureAreas; find: string }): PhoneFeatures {
+  const { areas, find } = input;
+  const count = areas.reduce((sum, area) => sum + area.features.length, 0);
+  const listed = areas.flatMap((area) => {
+    const rows = area.features
+      .filter((feature) => holdsEveryWord(find, feature.name, feature.summary, feature.why))
+      .map((feature) => ({ id: feature.id ?? feature.name, name: feature.name }));
+    return rows.length > 0
+      ? [
+          {
+            id: area.area,
+            label: area.area,
+            count: formatNumber(rows.length),
+            rows,
+            quiet: area.superseded,
+          },
+        ]
+      : [];
+  });
+  return {
+    find: m.settingsForkFind({ count }),
+    listed,
+    ...(count > 0 && listed.length === 0 ? { noMatch: m.settingsForkNoMatch() } : {}),
+  };
+}
+
+/** One feature on its own page: its area, what it does and why the fork has it. */
+export type PhoneFeature = {
+  id: string;
+  /** The id a message names it by (`fork`'s item, docs/composer.md); none from a computer that sent no id. */
+  item?: string;
+  title: string;
+  state: string;
+  words: string;
+  why?: { title: string; words: string };
+  ask: { label: string; draft: string };
+};
+
+/** Null once the computer's list no longer names it. */
+export function featurePage(input: { areas: FeatureAreas; id: string }): {
+  feature: PhoneFeature | null;
+} {
+  for (const area of input.areas) {
+    const feature = area.features.find((one) => (one.id ?? one.name) === input.id);
+    if (!feature) continue;
+    return {
+      feature: {
+        id: input.id,
+        ...(feature.id ? { item: feature.id } : {}),
+        title: feature.name,
+        state: area.area,
+        words: feature.summary,
+        ...(feature.why
+          ? {
+              why: {
+                title: area.superseded ? m.settingsForkUpstreamBuilt() : m.cardHeadingWhy(),
+                words: feature.why,
+              },
+            }
+          : {}),
+        ask: {
+          label: m.settingsListAskAboutThis(),
+          draft: m.settingsProgramsAbout({ name: feature.name }),
+        },
+      },
+    };
+  }
+  return { feature: null };
+}
+
 /** Every page by the name the phone asks for it. */
 export const PHONE_PAGES = {
   intelligence: intelligencePage,
@@ -1470,6 +1662,8 @@ export const PHONE_PAGES = {
   runbooks: runbooksPage,
   programs: programsPage,
   program: programPage,
+  features: featuresPage,
+  feature: featurePage,
 } as const;
 
 export type PhonePageName = keyof typeof PHONE_PAGES;

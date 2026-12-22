@@ -11,6 +11,7 @@ import { fillScheduleDetails, startTaskWords } from "@shared/automation";
 import {
   automationClockWords,
   automationDateWords,
+  automationStateWords,
   automationWhenWords,
   automationZoneOf,
   automationZoneWords,
@@ -493,6 +494,41 @@ export function automationStoppedWhen(rule: Pick<AutomationRule, "stoppedBy">): 
   return rule.stoppedBy === "use-on"
     ? AUTOMATION_SHEET_WORDS.useOnWhen
     : AUTOMATION_SHEET_WORDS.stoppedWhen;
+}
+
+/**
+ * A rule a person should look at: every look fails, its integration has to be
+ * picked again, or a change to its files waits for Apply.
+ */
+export function automationNeedsLook(
+  rule: Pick<AutomationRule, "failing" | "stopped" | "pending">,
+): boolean {
+  return Boolean(rule.failing || rule.stopped || rule.pending);
+}
+
+/**
+ * A rule's second line in a list, longest wording first, for a row that shows
+ * the first that fits (INF-489's plan, "Lines per row"): the reason on a rule
+ * to look at, else its schedule, led by its state unless it is running.
+ */
+export function automationRowLines(
+  rule: Pick<
+    AutomationRule,
+    "state" | "failing" | "stopped" | "stoppedBy" | "pending" | "spec" | "when"
+  >,
+): string[] {
+  if (rule.failing) {
+    const state = automationStateWords(rule);
+    // A reason the integration answered can run to several lines; the row keeps one.
+    const reason = rule.failing.reason.replace(/\s+/g, " ").trim();
+    return reason ? [`${state} · ${reason}`, state] : [state];
+  }
+  if (rule.stopped) return [automationStoppedWhen(rule)];
+  if (rule.pending) return [m.settingsAutomationChangeWaiting()];
+  const when = automationWhenWords(rule.spec, rule.when);
+  if (rule.state === "enabled") return [when];
+  const state = automationStateWords(rule);
+  return [`${state} · ${when}`, state];
 }
 
 /** What an event rule listens for, as its integration declares it: its words, cadence and filters. */

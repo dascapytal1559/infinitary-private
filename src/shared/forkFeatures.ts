@@ -60,6 +60,9 @@ export function forkFeatureList(page: string = forkPage) {
   return forkFeaturesByArea(listedForkFeatures(page)).map(([area, features]) => ({
     area,
     superseded: area === SUPERSEDED,
-    features: features.map(({ name, summary }) => ({ name, summary })),
+    features: features.map(({ id, name, summary, why }) => ({ id, name, summary, why })),
   }));
 }
+
+/** One area of Settings → Features as the computer answers it to a phone. */
+export type ForkFeatureArea = ReturnType<typeof forkFeatureList>[number];

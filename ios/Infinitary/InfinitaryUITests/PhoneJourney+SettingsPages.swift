@@ -7,7 +7,9 @@ extension PhoneJourney {
     /// computer's review), Usage (read only), Projects and Runbooks, in the computer's own words, and signing in stays
     /// on the computer. INF-190's approved plan adds Features: the computer's build's FORK.md, superseded rows last,
     /// with this device's own stars. INF-489's approved plan adds Programs, read only: what there is to look at, then each
-    /// computer's programs, one program's page, Find, Refresh, a read that fails and the computer out of reach.
+    /// computer's programs, one program's page, Find, Refresh, a read that fails and the computer out of reach. Its final
+    /// rows bring Runbooks, Automation and Features to the same list: Find with its count, groups with counts, and one
+    /// page per entry, which keeps the entry's switch, action or star.
     /// Data: this part's computer starts with four accounts, the allowance readings of three, two projects, a few weeks
     /// of recorded usage, four automations and an installed programs list (tests/helpers/phoneSettings.ts), each written by the app's own writers.
     /// Completion: each page shows what the computer holds; each change asked here is the computer's own afterwards
@@ -137,6 +139,7 @@ extension PhoneJourney {
         XCTAssertEqual(waitForPhonePredicate(above, object: nil, timeout: 10), .completed,
                        "The card shrinks above the box and the keyboard: card \(card.frame) box \(box.frame) keyboard \(keyboard.frame)")
         XCTAssertEqual(control.value as? String, was, "Typing in the box presses nothing on the page")
+        XCTAssertTrue(control.exists, "Typing in the box opens nothing on the page: \(app.debugDescription)")
         waitForSteadyTarget(card)
         picture("settings-page-box-keyboard")
         box.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: words.count))
@@ -147,7 +150,7 @@ extension PhoneJourney {
     /// it was, and the gear pressed with the card in front goes to the list.
     private func settingsHideAndReturn() async throws {
         let card = settingsCard, close = app.buttons["close-phone-settings"]
-        let offered = app.switches["runbook-review@phone-website"]
+        let offered = app.buttons["runbook-row-review@phone-website"]
         XCTAssertTrue(offered.waitForPresence(timeout: 10), "Runbooks is still open, scrolled to its projects' runbooks: \(app.debugDescription)")
         try await typeInBoxOverPage(showing: offered)
         waitForSteadyTarget(offered)
@@ -236,35 +239,57 @@ extension PhoneJourney {
         picture("settings-intelligence")
     }
 
+    /// INF-489's approved plan with its final rows: Find with its count, then each rule in two lines, its schedule or
+    /// its state and schedule, with no action on the row; a rule's one action is on its own page.
     private func settingsAutomation(morning: String, weekly: String, draft: String, once: String) async throws {
-        let pauseAll = app.buttons["automation-pause-all"]
+        let pauseAll = app.buttons["automation-pause-all"], find = app.textFields["automation-find"]
         XCTAssertTrue(pauseAll.waitForPresence(timeout: 10), app.debugDescription)
-        // Each row: its name, its schedule, then its next run under its term, or its state alone when it has none.
+        XCTAssertEqual(find.placeholderValue, "Find in 4 automations")
+        settingsShows(settingsPart("automation-scheduled"), "Schedules and events")
         let rows = [
-            (morning, ["Morning summary", "Every day at 8:00 AM", "Next run"]),
-            (weekly, ["Check for outdated packages", "Mondays at 9:30 AM", "Paused"]),
-            (draft, ["Friday wrap-up", "Fridays at 4:00 PM", "Draft"]),
-            (once, ["Release notes reminder", "Once, ", "Done"]),
+            (morning, ["Morning summary", "Every day at 8:00 AM"]),
+            (weekly, ["Check for outdated packages", "Paused · Mondays at 9:30 AM"]),
+            (draft, ["Friday wrap-up", "Draft · Fridays at 4:00 PM"]),
+            (once, ["Release notes reminder", "Done · Once, "]),
         ]
         for (id, words) in rows { for said in words { settingsShows(app.buttons["automation-rule-\(id)"], said) } }
-        XCTAssertTrue(app.buttons["automation-pause-\(morning)"].exists)
-        XCTAssertTrue(app.buttons["automation-resume-\(weekly)"].exists)
-        XCTAssertTrue(app.buttons["automation-review-\(draft)"].exists)
-        for action in ["pause", "resume", "review"] { XCTAssertFalse(app.buttons["automation-\(action)-\(once)"].exists, "A finished rule has nothing to do") }
+        let first = app.buttons["automation-rule-\(morning)"]
+        for (id, _) in rows {
+            XCTAssertEqual(app.buttons["automation-rule-\(id)"].frame.height, first.frame.height, accuracy: 0.5, "Always two lines: \(id)")
+        }
+        for action in ["pause", "resume", "review"] {
+            XCTAssertEqual(app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "automation-\(action)-")).count, 0,
+                           "No action on a row: \(action)")
+        }
         settingsShows(settingsPart("automation-foot"), "Test Mac mini")
-        try await appearances("settings-automation", showing: pauseAll)
+        try await appearances("settings-automation", showing: first)
 
-        // Down rests on the first rule, Down again on its Pause, and Return presses it.
-        waitForSteadyTarget(pauseAll)
+        // Down rests on Find, Down again on the first rule, and Return opens it; there Down rests on Pause and Return presses it.
+        let state = app.staticTexts["rule-state"], name = app.staticTexts["phone-settings-page-name"]
+        waitForSteadyTarget(first)
         app.typeKey(XCUIKeyboardKey.downArrow.rawValue, modifierFlags: [])
         app.typeKey(XCUIKeyboardKey.downArrow.rawValue, modifierFlags: [])
         app.typeKey("\n", modifierFlags: [])
-        XCTAssertTrue(app.buttons["automation-resume-\(morning)"].waitForPresence(timeout: 20), app.debugDescription)
+        XCTAssertTrue(app.buttons["rule-pause"].waitForPresence(timeout: 10), app.debugDescription)
+        XCTAssertEqual(name.label, "Morning summary")
+        waitUntilEnabled(app.buttons["rule-pause"])
+        app.typeKey(XCUIKeyboardKey.downArrow.rawValue, modifierFlags: [])
+        app.typeKey("\n", modifierFlags: [])
+        XCTAssertTrue(app.buttons["rule-resume"].waitForPresence(timeout: 20), app.debugDescription)
         try await settingsKeeps("rules.morning.state", "paused")
+        try await pressPhoneKey("[", modifiers: .command, in: app)
+        XCTAssertTrue(pauseAll.waitForPresence(timeout: 10), app.debugDescription)
 
-        tapOnPhone(app.buttons["automation-resume-\(weekly)"], repeatDiscarded: false)
-        XCTAssertTrue(app.buttons["automation-pause-\(weekly)"].waitForPresence(timeout: 20), app.debugDescription)
+        waitForSteadyTarget(app.buttons["automation-rule-\(weekly)"])
+        tapOnPhone(app.buttons["automation-rule-\(weekly)"], repeatDiscarded: false)
+        XCTAssertTrue(app.buttons["rule-resume"].waitForPresence(timeout: 10), app.debugDescription)
+        waitUntilEnabled(app.buttons["rule-resume"])
+        tapOnPhone(app.buttons["rule-resume"], repeatDiscarded: false)
+        XCTAssertTrue(app.buttons["rule-pause"].waitForPresence(timeout: 20), app.debugDescription)
         try await settingsKeeps("rules.weekly.state", "enabled")
+        try await pressPhoneKey("[", modifiers: .command, in: app)
+        XCTAssertTrue(pauseAll.waitForPresence(timeout: 10), app.debugDescription)
+        settingsShows(app.buttons["automation-rule-\(weekly)"], "Mondays at 9:30 AM")
 
         waitForSteadyTarget(pauseAll)
         tapOnPhone(pauseAll, repeatDiscarded: false)
@@ -273,11 +298,22 @@ extension PhoneJourney {
         try await settingsKeeps("rules.weekly.state", "enabled")
         waitForSteadyTarget(confirm)
         tapOnPhone(confirm, repeatDiscarded: false)
-        XCTAssertTrue(app.buttons["automation-resume-\(weekly)"].waitForPresence(timeout: 20), app.debugDescription)
+        settingsShows(app.buttons["automation-rule-\(weekly)"], "Paused · Mondays at 9:30 AM")
         try await settingsKeeps("rules.weekly.state", "paused")
         try await settingsKeeps("rules.morning.state", "paused")
 
-        let state = app.staticTexts["rule-state"], name = app.staticTexts["phone-settings-page-name"]
+        // Find keeps the rules whose name, prompt or schedule holds every word, and says so when none does.
+        focusForPhoneTyping(find, in: app)
+        find.typeText("friday")
+        XCTAssertTrue(first.waitForAbsence(timeout: 10), app.debugDescription)
+        XCTAssertTrue(app.buttons["automation-rule-\(draft)"].exists, app.debugDescription)
+        picture("settings-automation-find")
+        find.typeText(" harvest")
+        settingsShows(settingsPart("automation-empty"), "Nothing matches.")
+        find.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: "friday harvest".count))
+        XCTAssertTrue(first.waitForPresence(timeout: 10), app.debugDescription)
+        try await dismissKeyboardForProbe()
+
         waitForSteadyTarget(app.buttons["automation-rule-\(morning)"])
         tapOnPhone(app.buttons["automation-rule-\(morning)"], repeatDiscarded: false)
         XCTAssertTrue(state.waitForPresence(timeout: 10), app.debugDescription)
@@ -290,7 +326,7 @@ extension PhoneJourney {
         XCTAssertFalse(settingsEveryWord(prompt).contains("{{"), "The prompt names its time, as the first mate gets it")
         XCTAssertTrue(app.buttons["rule-resume"].exists)
         XCTAssertTrue(settingsPart("rule-history-empty").waitForPresence(timeout: 20), app.debugDescription)
-        picture("settings-rule")
+        try await appearances("settings-rule", showing: state)
         try await pressPhoneKey("[", modifiers: .command, in: app)
         XCTAssertTrue(pauseAll.waitForPresence(timeout: 10), app.debugDescription)
 
@@ -315,9 +351,14 @@ extension PhoneJourney {
         try await pressPhoneKey("[", modifiers: .command, in: app)
         XCTAssertTrue(pauseAll.waitForPresence(timeout: 10), app.debugDescription)
 
-        // A draft turns on only from the computer's review: Down rests on Back, Down again on Turn on, Return presses it.
-        waitForSteadyTarget(app.buttons["automation-review-\(draft)"])
-        tapOnPhone(app.buttons["automation-review-\(draft)"], repeatDiscarded: false)
+        // A draft turns on only from the computer's review, which its page opens: there Down rests on Back, Down
+        // again on Turn on, and Return presses it.
+        waitForSteadyTarget(app.buttons["automation-rule-\(draft)"])
+        tapOnPhone(app.buttons["automation-rule-\(draft)"], repeatDiscarded: false)
+        let review = app.buttons["rule-review"]
+        XCTAssertTrue(review.waitForPresence(timeout: 10), app.debugDescription)
+        waitForSteadyTarget(review)
+        tapOnPhone(review, repeatDiscarded: false)
         let turnOn = app.buttons["review-turn-on"]
         XCTAssertTrue(turnOn.waitForPresence(timeout: 10), app.debugDescription)
         XCTAssertEqual(name.label, "Turn on this automation?")
@@ -331,10 +372,12 @@ extension PhoneJourney {
         app.typeKey(XCUIKeyboardKey.downArrow.rawValue, modifierFlags: [])
         app.typeKey(XCUIKeyboardKey.downArrow.rawValue, modifierFlags: [])
         app.typeKey("\n", modifierFlags: [])
-        XCTAssertTrue(app.buttons["automation-pause-\(draft)"].waitForPresence(timeout: 20), app.debugDescription)
+        XCTAssertTrue(app.buttons["rule-pause"].waitForPresence(timeout: 20), app.debugDescription)
         try await settingsKeeps("rules.draft.state", "enabled")
         // Making, changing and deleting a rule stay on the computer.
         for words in ["New automation", "Edit", "Delete"] { XCTAssertFalse(app.buttons[words].exists, words) }
+        try await pressPhoneKey("[", modifiers: .command, in: app)
+        XCTAssertTrue(pauseAll.waitForPresence(timeout: 10), app.debugDescription)
     }
 
     /// INF-489's approved plan, part iphone-programs, with its final rows: always two lines, the reason on a program to look
@@ -431,30 +474,87 @@ extension PhoneJourney {
         picture("settings-programs-end")
     }
 
-    /// Data: the computer's own build, so the rows are this repository's FORK.md.
+    /// INF-489's approved plan with its final rows: Find with its count, each area under its head and count, one line
+    /// per feature, the superseded ones last; a feature opens to its words, why the fork has it, Ask about this and its
+    /// star. Data: the computer's own build, so the rows are this repository's FORK.md.
     private func settingsFeatures() async throws {
-        let first = app.buttons["fork-star-Select chevrons"], second = app.buttons["fork-star-Go-live build"]
-        XCTAssertTrue(second.waitForPresence(timeout: 10), app.debugDescription)
-        XCTAssertFalse(first.isSelected)
-        XCTAssertFalse(second.isSelected)
-        XCTAssertTrue(settingsPart("fork-area-Superseded by upstream").exists, app.debugDescription)
-        let superseded = app.staticTexts["fork-feature-Crew work titles"]
-        XCTAssertLessThan(app.staticTexts["fork-feature-Go-live build"].frame.maxY, superseded.frame.minY, "Superseded rows are last")
-        waitForSteadyTarget(second)
-        picture("settings-features")
-        tapOnPhone(second, repeatDiscarded: false)
-        XCTAssertEqual(waitForPhonePredicate(NSPredicate { _, _ in second.isSelected }, object: nil, timeout: 20), .completed, app.debugDescription)
-        // Down rests on the first feature, and Return stars it, then Space takes the star back.
+        let chevrons = app.buttons["fork-feature-select-chevrons"], goLive = app.buttons["fork-feature-go-live-build"]
+        let superseded = app.buttons["fork-feature-crew-work-titles"], find = app.textFields["fork-find"]
+        XCTAssertTrue(chevrons.waitForPresence(timeout: 10), app.debugDescription)
+        XCTAssertTrue(find.placeholderValue?.hasPrefix("Find in ") == true, String(describing: find.placeholderValue))
+        settingsShows(settingsPart("fork-Settings"), "Settings")
+        for _ in 0..<20 where !superseded.exists || superseded.frame.maxY > app.frame.maxY - 40 { app.swipeUp(velocity: .slow) }
+        XCTAssertTrue(settingsPart("fork-Superseded by upstream").exists, app.debugDescription)
+        XCTAssertLessThan(goLive.frame.maxY, superseded.frame.minY, "Superseded rows are last")
+        XCTAssertEqual(superseded.frame.height, chevrons.frame.height, accuracy: 0.5, "Always one line")
+        for _ in 0..<20 where !chevrons.isHittable { app.swipeDown(velocity: .fast) }
+        try await appearances("settings-features", showing: chevrons)
+
+        // Down rests on Find, Down again on the first feature, and Return opens it.
+        waitForSteadyTarget(chevrons)
+        app.typeKey(XCUIKeyboardKey.downArrow.rawValue, modifierFlags: [])
         app.typeKey(XCUIKeyboardKey.downArrow.rawValue, modifierFlags: [])
         app.typeKey("\n", modifierFlags: [])
-        XCTAssertEqual(waitForPhonePredicate(NSPredicate { _, _ in first.isSelected }, object: nil, timeout: 20), .completed, app.debugDescription)
+        let area = app.staticTexts["fork-feature-area"], name = app.staticTexts["phone-settings-page-name"]
+        XCTAssertTrue(area.waitForPresence(timeout: 10), app.debugDescription)
+        XCTAssertEqual(name.label, "Select chevrons")
+        XCTAssertEqual(area.label, "Settings")
+        settingsShows(settingsPart("fork-feature-why"), "padding cannot move it")
+        try await appearances("settings-feature", showing: area)
+        let ask = app.buttons["fork-feature-ask"], box = keyboardInput("message-box")
+        tapOnPhone(ask, repeatDiscarded: false)
+        let draft = "About “Select chevrons”: "
+        XCTAssertEqual(waitForPhonePredicate(NSPredicate(format: "value == %@", draft), object: box, timeout: 10), .completed,
+                       "\(String(describing: box.value))")
+        // INF-488: the message names the feature it is over by its id.
+        XCTAssertTrue(app.staticTexts["on-screen"].waitForPresence(timeout: 10), app.debugDescription)
+        settingsShows(app.staticTexts["on-screen"], "Select chevrons")
+        focusForPhoneTyping(box, in: app)
+        box.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: draft.count))
+        try await dismissKeyboardForProbe()
+
+        // The star: Down rests on Ask about this, Down again on the star, Return stars it, then Space takes it back.
+        let star = app.buttons["fork-star-Select chevrons"]
+        XCTAssertFalse(star.isSelected)
+        waitForSteadyTarget(star)
+        app.typeKey(XCUIKeyboardKey.downArrow.rawValue, modifierFlags: [])
+        app.typeKey(XCUIKeyboardKey.downArrow.rawValue, modifierFlags: [])
+        app.typeKey("\n", modifierFlags: [])
+        XCTAssertEqual(waitForPhonePredicate(NSPredicate { _, _ in star.isSelected }, object: nil, timeout: 20), .completed, app.debugDescription)
         app.typeKey(" ", modifierFlags: [])
-        XCTAssertEqual(waitForPhonePredicate(NSPredicate { _, _ in !first.isSelected }, object: nil, timeout: 20), .completed, app.debugDescription)
+        XCTAssertEqual(waitForPhonePredicate(NSPredicate { _, _ in !star.isSelected }, object: nil, timeout: 20), .completed, app.debugDescription)
+        try await pressPhoneKey("[", modifiers: .command, in: app)
+        XCTAssertTrue(goLive.waitForPresence(timeout: 10), app.debugDescription)
+
+        waitForSteadyTarget(goLive)
+        tapOnPhone(goLive, repeatDiscarded: false)
+        let second = app.buttons["fork-star-Go-live build"]
+        XCTAssertTrue(second.waitForPresence(timeout: 10), app.debugDescription)
+        waitForSteadyTarget(second)
+        tapOnPhone(second, repeatDiscarded: false)
+        XCTAssertEqual(waitForPhonePredicate(NSPredicate { _, _ in second.isSelected }, object: nil, timeout: 20), .completed, app.debugDescription)
+        try await pressPhoneKey("[", modifiers: .command, in: app)
+        XCTAssertTrue(goLive.waitForPresence(timeout: 10), app.debugDescription)
+        settingsShows(goLive, "Starred")
+
+        focusForPhoneTyping(find, in: app)
+        find.typeText("padding cannot move")
+        XCTAssertTrue(goLive.waitForAbsence(timeout: 10), app.debugDescription)
+        XCTAssertTrue(chevrons.exists, app.debugDescription)
+        picture("settings-features-find")
+        find.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: "padding cannot move".count))
+        XCTAssertTrue(goLive.waitForPresence(timeout: 10), app.debugDescription)
+        try await dismissKeyboardForProbe()
+
         // The stars are the device's own: they are there again when the page opens anew.
         try await settingsBackToList()
         tapOnPhone(app.buttons["phone-settings-features"], repeatDiscarded: false)
+        XCTAssertTrue(goLive.waitForPresence(timeout: 10), app.debugDescription)
+        tapOnPhone(goLive, repeatDiscarded: false)
         XCTAssertTrue(second.waitForPresence(timeout: 10), app.debugDescription)
         XCTAssertTrue(second.isSelected)
+        try await pressPhoneKey("[", modifiers: .command, in: app)
+        XCTAssertTrue(goLive.waitForPresence(timeout: 10), app.debugDescription)
     }
 
     private func settingsUsage() async throws {
@@ -560,45 +660,79 @@ extension PhoneJourney {
         XCTAssertTrue(settingsPart("phone-composer-aside").waitForAbsence(timeout: 10), "The message box comes back once the field is gone")
     }
 
+    /// INF-489's approved plan with its final rows: Find with its count, then yours, built in and each project's, one
+    /// line each with Off at the end of one turned off; a runbook's switch is on its own page.
     private func settingsRunbooks() async throws {
-        let first = app.switches["runbook-sequences"], second = app.switches["runbook-delivery"]
-        XCTAssertTrue(second.waitForPresence(timeout: 10), app.debugDescription)
-        XCTAssertEqual(second.value as? String, "1")
+        let delivery = app.buttons["runbook-row-delivery"], sequences = app.buttons["runbook-row-sequences"]
+        let find = app.textFields["runbooks-find"]
+        XCTAssertTrue(delivery.waitForPresence(timeout: 10), app.debugDescription)
+        XCTAssertTrue(find.placeholderValue?.hasPrefix("Find in ") == true, String(describing: find.placeholderValue))
+        settingsShows(settingsPart("runbooks-builtin"), "Built in")
+        XCTAssertFalse(settingsEveryWord(delivery).contains("Off"), settingsEveryWord(delivery))
+        XCTAssertEqual(delivery.frame.height, sequences.frame.height, accuracy: 0.5, "Always one line")
         settingsShows(settingsPart("runbooks-foot"), "Test Mac mini")
-        waitForSteadyTarget(second)
-        picture("settings-runbooks")
-        tapOnPhone(second, repeatDiscarded: false)
-        XCTAssertEqual(waitForPhonePredicate(NSPredicate { _, _ in second.value as? String == "0" }, object: nil, timeout: 20), .completed, app.debugDescription)
+        try await appearances("settings-runbooks", showing: delivery)
+
+        waitForSteadyTarget(delivery)
+        tapOnPhone(delivery, repeatDiscarded: false)
+        let on = app.switches["runbook-delivery"], state = settingsPart("runbook-state")
+        XCTAssertTrue(on.waitForPresence(timeout: 10), app.debugDescription)
+        XCTAssertEqual(on.value as? String, "1")
+        settingsShows(state, "On")
+        try await appearances("settings-runbook", showing: on)
+        tapOnPhone(on, repeatDiscarded: false)
+        XCTAssertEqual(waitForPhonePredicate(NSPredicate { _, _ in on.value as? String == "0" }, object: nil, timeout: 20), .completed, app.debugDescription)
+        settingsShows(state, "Off")
         try await settingsKeeps("runbooks.delivery", "false")
-        // Down rests on the first runbook, and Return turns its switch.
+        // Down rests on the switch, and Return turns it.
+        waitUntilEnabled(on)
         app.typeKey(XCUIKeyboardKey.downArrow.rawValue, modifierFlags: [])
         app.typeKey("\n", modifierFlags: [])
-        XCTAssertEqual(waitForPhonePredicate(NSPredicate { _, _ in first.value as? String == "0" }, object: nil, timeout: 20), .completed, app.debugDescription)
-        try await settingsKeeps("runbooks.sequences", "false")
+        XCTAssertEqual(waitForPhonePredicate(NSPredicate { _, _ in on.value as? String == "1" }, object: nil, timeout: 20), .completed, app.debugDescription)
+        try await settingsKeeps("runbooks.delivery", "true")
         // A runbook's switch waits for its own change's answer as a project's controls do.
-        waitUntilEnabled(first)
+        waitUntilEnabled(on)
         app.typeKey("\n", modifierFlags: [])
-        XCTAssertEqual(waitForPhonePredicate(NSPredicate { _, _ in first.value as? String == "1" }, object: nil, timeout: 20), .completed, app.debugDescription)
-        try await settingsKeeps("runbooks.sequences", "true")
+        XCTAssertEqual(waitForPhonePredicate(NSPredicate { _, _ in on.value as? String == "0" }, object: nil, timeout: 20), .completed, app.debugDescription)
+        try await settingsKeeps("runbooks.delivery", "false")
+        try await pressPhoneKey("[", modifiers: .command, in: app)
+        XCTAssertTrue(delivery.waitForPresence(timeout: 10), app.debugDescription)
+        settingsShows(delivery, "Off")
+
+        focusForPhoneTyping(find, in: app)
+        find.typeText("zzzz")
+        settingsShows(settingsPart("runbooks-empty"), "No runbooks match.")
+        find.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: 4))
+        XCTAssertTrue(delivery.waitForPresence(timeout: 10), app.debugDescription)
+        try await dismissKeyboardForProbe()
         try await settingsProjectRunbooks()
     }
 
-    /// INF-14675's approved plan, part 1, done-when 7: From your projects lists the runbooks the website's own files
-    /// bring, one only offered, off, and one whose change waits for Apply.
+    /// INF-14675's approved plan, part 1, done-when 7: the website's own files bring runbooks under its own group, one
+    /// only offered, off, and one whose change waits for Apply on its page.
     private func settingsProjectRunbooks() async throws {
         let release = "release@phone-website", review = "review@phone-website"
-        let apply = app.buttons["runbook-apply-\(release)"], offered = app.switches["runbook-\(review)"]
+        let offered = app.buttons["runbook-row-\(review)"], released = app.buttons["runbook-row-\(release)"]
         for _ in 0..<12 where !offered.exists || offered.frame.maxY > app.frame.maxY - 40 { app.swipeUp(velocity: .slow) }
         XCTAssertTrue(offered.waitForPresence(timeout: 10), app.debugDescription)
-        XCTAssertEqual(offered.value as? String, "0")
+        settingsShows(offered, "Off")
+        XCTAssertFalse(settingsEveryWord(released).contains("Off"), settingsEveryWord(released))
+        waitForSteadyTarget(offered)
+        picture("settings-runbooks-projects")
+
+        tapOnPhone(released, repeatDiscarded: false)
+        let apply = app.buttons["runbook-apply-\(release)"]
+        XCTAssertTrue(apply.waitForPresence(timeout: 10), app.debugDescription)
         XCTAssertEqual(app.switches["runbook-\(release)"].value as? String, "1")
         settingsShows(settingsPart("runbook-from-\(release)"), "From Website at")
         waitForSteadyTarget(apply)
-        picture("settings-runbooks-projects")
+        picture("settings-runbook-project")
         try await settingsKeeps("runbookChanges.release", "waiting")
         tapOnPhone(apply, repeatDiscarded: false)
         XCTAssertEqual(waitForPhonePredicate(NSPredicate { _, _ in !apply.exists }, object: nil, timeout: 20), .completed, app.debugDescription)
         try await settingsKeeps("runbookChanges.release", "none")
+        try await pressPhoneKey("[", modifiers: .command, in: app)
+        XCTAssertTrue(offered.waitForPresence(timeout: 10), app.debugDescription)
     }
 
     private func settingsBackToList() async throws {

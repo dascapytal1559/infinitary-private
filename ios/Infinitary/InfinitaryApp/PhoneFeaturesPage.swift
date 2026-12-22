@@ -2,76 +2,98 @@ import InfinitaryKit
 import SwiftUI
 
 /// Settings → Features on the phone (FORK.md): what the computer's build has that upstream does not, by area as the
-/// desktop draws it, the superseded ones greyed out at the bottom. The stars are this device's own.
+/// desktop draws it, the superseded ones greyed out at the bottom, one line each. A feature opens to its own page with
+/// its words, why the fork has it, and its star, which is this device's own.
 struct PhoneFeaturesView: View {
-    let areas: [PhoneForkArea]
+    let page: PhoneFeaturesPage
+    let settings: PhoneSettings
+    let open: (String) -> Void
     let back: () -> Void
     @State private var starred = PhoneForkStars.saved()
 
-    private var stops: [PhoneStop] {
-        areas.flatMap { area in
-            area.features.map { feature in PhoneStop(id: stop(feature), press: { toggle(feature) }) }
+    var body: some View {
+        PhoneListPage(name: "fork", entry: "fork-feature", find: page.find,
+                      finding: Binding(get: { settings.featuresFind }, set: { settings.findFeatures($0) }),
+                      groups: page.listed, empty: page.noMatch, open: open, back: back) { feature in
+            let quiet = page.listed.first { $0.rows.contains(feature) }?.quiet == true
+            HStack(alignment: .center, spacing: PhoneTheme.space2) {
+                Text(feature.name).font(PhoneFont.body).foregroundStyle(quiet ? PhoneTheme.muted : PhoneTheme.text)
+                    .lineLimit(1)
+                Spacer(minLength: PhoneTheme.space2)
+                if starred.contains(feature.name) {
+                    PhoneSymbol.starred.image.resizable().frame(width: 14, height: 14).foregroundStyle(PhoneTheme.accent)
+                        .accessibilityLabel(PhoneMessages.settingsForkStarred())
+                }
+            }
+            .modifier(PhoneForkWords())
         }
+        // A star set on a feature's page shows here once the list is back.
+        .onAppear { starred = PhoneForkStars.saved() }
     }
+}
 
-    private func stop(_ feature: PhoneForkArea.Feature) -> String { "fork-feature-\(feature.name)" }
+/// One feature: its area, what it does and why the fork has it, in FORK.md's own words. Asking the first mate about it
+/// and starring it are the page's choices.
+struct PhoneFeatureView: View {
+    let page: PhoneFeaturePage
+    let back: () -> Void
+    @State private var starred = PhoneForkStars.saved()
+    @Environment(PhoneMessageContext.self) private var messageContext
+
+    private var on: Bool { starred.contains(page.title) }
 
     var body: some View {
-        PhoneStopsPage(stops: stops, back: back) { ring in
-            // FORK.md is written in English whatever language the phone speaks.
-            ForEach(areas) { area in
+        PhoneStopsPage(stops: [PhoneStop(id: "ask", press: ask), PhoneStop(id: "star", press: toggle)], back: back) { ring in
+            VStack(alignment: .leading, spacing: PhoneTheme.space2) {
+                PhonePageName(page.title)
+                Text(page.state).font(PhoneFont.callout).foregroundStyle(PhoneTheme.secondary)
+                    .accessibilityIdentifier("fork-feature-area")
+            }
+            .modifier(PhoneForkWords())
+            Text(Self.sentence(page.words)).font(PhoneFont.callout).foregroundStyle(PhoneTheme.text)
+                .fixedSize(horizontal: false, vertical: true).modifier(PhoneForkWords())
+                .accessibilityIdentifier("fork-feature-words")
+            if let why = page.why {
                 VStack(alignment: .leading, spacing: PhoneTheme.space2) {
-                    PhoneSectionLabel(area.area)
-                    PhoneList {
-                        ForEach(area.features) { feature in row(feature, quiet: area.superseded).phoneStop(stop(feature), ring) }
-                    }
+                    PhoneSectionLabel(why.title)
+                    Text(Self.sentence(why.words)).font(PhoneFont.callout).foregroundStyle(PhoneTheme.text)
+                        .fixedSize(horizontal: false, vertical: true).modifier(PhoneForkWords())
+                        .accessibilityIdentifier("fork-feature-why")
                 }
-                .environment(\.layoutDirection, .leftToRight)
-                .typesettingLanguage(Locale.Language(identifier: "en"))
-                .accessibilityElement(children: .contain).accessibilityIdentifier("fork-area-\(area.area)")
+            }
+            PhoneChoiceRow {
+                Button(page.ask.label, action: ask).buttonStyle(PhoneChoiceStyle(.secondary))
+                    .phoneStop("ask", ring).accessibilityIdentifier("fork-feature-ask")
+                Button(action: toggle) {
+                    (on ? PhoneSymbol.starred : .star).image.resizable().frame(width: 18, height: 18)
+                        .foregroundStyle(on ? PhoneTheme.accent : PhoneTheme.secondary)
+                        .frame(width: 44, height: 44).contentShape(Rectangle())
+                }
+                .buttonStyle(.plain).phoneStop("star", ring)
+                .accessibilityLabel(on ? PhoneMessages.settingsForkUnstar(name: page.title) : PhoneMessages.settingsForkStar(name: page.title))
+                .accessibilityAddTraits(on ? .isSelected : [])
+                .accessibilityIdentifier("fork-star-\(page.title)")
             }
         }
     }
 
-    private func row(_ feature: PhoneForkArea.Feature, quiet: Bool) -> some View {
-        VStack(alignment: .leading, spacing: 2) {
-            HStack(spacing: 0) {
-                Text(feature.name).font(PhoneFont.body).foregroundStyle(quiet ? PhoneTheme.muted : PhoneTheme.text)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .accessibilityIdentifier(stop(feature))
-                star(feature)
-                Spacer(minLength: 0)
-            }
-            Text(sentence(feature.summary)).font(PhoneFont.caption)
-                .foregroundStyle(quiet ? PhoneTheme.muted : PhoneTheme.secondary)
-                .fixedSize(horizontal: false, vertical: true)
-        }
-        .padding(.horizontal, PhoneTheme.space4).padding(.vertical, PhoneTheme.space3)
-        .frame(maxWidth: .infinity, alignment: .leading)
-    }
+    private func ask() { messageContext.draft = page.ask.draft }
 
-    private func star(_ feature: PhoneForkArea.Feature) -> some View {
-        let on = starred.contains(feature.name)
-        return Button { toggle(feature) } label: {
-            (on ? PhoneSymbol.starred : .star).image.resizable().frame(width: 18, height: 18)
-                .foregroundStyle(on ? PhoneTheme.accent : PhoneTheme.muted.opacity(0.5))
-                // The touch area is a finger's, without stretching the name's line.
-                .frame(width: 44, height: 44).contentShape(Rectangle()).padding(.vertical, -11)
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel(on ? PhoneMessages.settingsForkUnstar(name: feature.name) : PhoneMessages.settingsForkStar(name: feature.name))
-        .accessibilityAddTraits(on ? .isSelected : [])
-        .accessibilityIdentifier("fork-star-\(feature.name)")
-    }
-
-    private func toggle(_ feature: PhoneForkArea.Feature) { starred = PhoneForkStars.toggle(feature.name) }
+    private func toggle() { starred = PhoneForkStars.toggle(page.title) }
 
     /// `code` spans are the only markup FORK.md's sentences keep.
-    private func sentence(_ words: String) -> AttributedString {
+    static func sentence(_ words: String) -> AttributedString {
         words.split(separator: "`", omittingEmptySubsequences: false).enumerated().reduce(into: AttributedString()) { line, part in
             var run = AttributedString(part.element)
             if part.offset % 2 == 1 { run.font = PhoneFont.data }
             line += run
         }
+    }
+}
+
+/// FORK.md is written in English whatever language the phone speaks, so its words read left to right in English type.
+private struct PhoneForkWords: ViewModifier {
+    func body(content: Content) -> some View {
+        content.environment(\.layoutDirection, .leftToRight).typesettingLanguage(Locale.Language(identifier: "en"))
     }
 }

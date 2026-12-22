@@ -133098,10 +133098,16 @@
               "items": {
                 "type": "object",
                 "properties": {
+                  "id": {
+                    "type": "string"
+                  },
                   "name": {
                     "type": "string"
                   },
                   "summary": {
+                    "type": "string"
+                  },
+                  "why": {
                     "type": "string"
                   }
                 },

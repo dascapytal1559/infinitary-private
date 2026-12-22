@@ -8581,6 +8581,39 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `${days} at ${times}`;
   }
+  function cardHeadingWhy() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `السبب`;
+      case "de":
+        return `Warum`;
+      case "es":
+        return `Por qué`;
+      case "fr":
+        return `Pourquoi`;
+      case "ja":
+        return `理由`;
+      case "ko":
+        return `이유`;
+      case "pl":
+        return `Dlaczego`;
+      case "pt-BR":
+        return `Por quê`;
+      case "ru":
+        return `Зачем`;
+      case "vi":
+        return `Lý do`;
+      case "zh-Hans":
+        return `原因`;
+      case "zh-Hant":
+        return `原因`;
+      case "en-XA":
+        return `[Ŵĥý ~]`;
+      case "ar-XB":
+        return `‮Why‬`;
+    }
+    return `Why`;
+  }
   function devicesAwayRestarting() {
     switch (currentLanguage()) {
       case "ar":
@@ -10057,6 +10090,39 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Card: ${title}`;
   }
+  function settingsAutomationChangeWaiting() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تغيير على ملفاتها ينتظر «تطبيق»`;
+      case "de":
+        return `Eine Änderung an ihren Dateien wartet auf Übernehmen`;
+      case "es":
+        return `Un cambio en sus archivos espera a Aplicar`;
+      case "fr":
+        return `Une modification de ses fichiers attend Appliquer`;
+      case "ja":
+        return `ファイルの変更が「適用」を待っています`;
+      case "ko":
+        return `파일 변경이 적용을 기다리고 있어요`;
+      case "pl":
+        return `Zmiana w jej plikach czeka na Zastosuj`;
+      case "pt-BR":
+        return `Uma alteração nos arquivos aguarda Aplicar`;
+      case "ru":
+        return `Изменение в её файлах ждёт «Применить»`;
+      case "vi":
+        return `Một thay đổi trong tệp của nó đang chờ Áp dụng`;
+      case "zh-Hans":
+        return `文件有改动，等待应用`;
+      case "zh-Hant":
+        return `檔案有變更，等待套用`;
+      case "en-XA":
+        return `[Å çĥáñĝé ţö îţš ƒîļéš ŵáîţš ƒöŕ Åþþļý ~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮A change to its files waits for Apply‬`;
+    }
+    return `A change to its files waits for Apply`;
+  }
   function settingsAutomationClockHere() {
     switch (currentLanguage()) {
       case "ar":
@@ -10387,6 +10453,127 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮- (a summary of each event that arrived)‬`;
     }
     return `- (a summary of each event that arrived)`;
+  }
+  function settingsAutomationFind(input) {
+    const count = formatNumber(input.count);
+    switch (currentLanguage()) {
+      case "ar":
+        switch (pluralCategory(input.count)) {
+          case "zero":
+            return `بحث في ${count} عملية أتمتة`;
+          case "one":
+            return `بحث في عملية أتمتة واحدة`;
+          case "two":
+            return `بحث في عمليتي أتمتة`;
+          case "few":
+            return `بحث في ${count} عمليات أتمتة`;
+          case "many":
+            return `بحث في ${count} عملية أتمتة`;
+          default:
+            return `بحث في ${count} عملية أتمتة`;
+        }
+      case "de":
+        switch (pluralCategory(input.count)) {
+          case "one":
+            return `In ${count} Automatisierung suchen`;
+          default:
+            return `In ${count} Automatisierungen suchen`;
+        }
+      case "es":
+        switch (pluralCategory(input.count)) {
+          case "one":
+            return `Buscar en ${count} automatización`;
+          case "many":
+            return `Buscar en ${count} de automatizaciones`;
+          default:
+            return `Buscar en ${count} automatizaciones`;
+        }
+      case "fr":
+        switch (pluralCategory(input.count)) {
+          case "one":
+            return `Rechercher dans ${count} automatisation`;
+          case "many":
+            return `Rechercher dans ${count} d’automatisations`;
+          default:
+            return `Rechercher dans ${count} automatisations`;
+        }
+      case "ja":
+        switch (pluralCategory(input.count)) {
+          default:
+            return `${count} 件の自動化を検索`;
+        }
+      case "ko":
+        switch (pluralCategory(input.count)) {
+          default:
+            return `자동화 ${count}개에서 찾기`;
+        }
+      case "pl":
+        switch (pluralCategory(input.count)) {
+          case "one":
+            return `Szukaj w ${count} automatyzacji`;
+          case "few":
+            return `Szukaj w ${count} automatyzacjach`;
+          case "many":
+            return `Szukaj w ${count} automatyzacjach`;
+          default:
+            return `Szukaj w ${count} automatyzacji`;
+        }
+      case "pt-BR":
+        switch (pluralCategory(input.count)) {
+          case "one":
+            return `Buscar em ${count} automação`;
+          case "many":
+            return `Buscar em ${count} de automações`;
+          default:
+            return `Buscar em ${count} automações`;
+        }
+      case "ru":
+        switch (pluralCategory(input.count)) {
+          case "one":
+            return `Найти в ${count} автоматизации`;
+          case "few":
+            return `Найти в ${count} автоматизациях`;
+          case "many":
+            return `Найти в ${count} автоматизациях`;
+          default:
+            return `Найти в ${count} автоматизации`;
+        }
+      case "vi":
+        switch (pluralCategory(input.count)) {
+          default:
+            return `Tìm trong ${count} tự động hóa`;
+        }
+      case "zh-Hans":
+        switch (pluralCategory(input.count)) {
+          default:
+            return `在 ${count} 项自动化中查找`;
+        }
+      case "zh-Hant":
+        switch (pluralCategory(input.count)) {
+          default:
+            return `在 ${count} 項自動化中尋找`;
+        }
+      case "en-XA":
+        switch (pluralCategory(input.count, "en")) {
+          case "one":
+            return `[Ƒîñð îñ ${count} áûţöɱáţîöñ ~~~~~~~]`;
+          default:
+            return `[Ƒîñð îñ ${count} áûţöɱáţîöñš ~~~~~~~]`;
+        }
+      case "ar-XB":
+        switch (pluralCategory(input.count, "en")) {
+          case "one":
+            return `‮Find in ‬${count}‮ automation‬`;
+          default:
+            return `‮Find in ‬${count}‮ automations‬`;
+        }
+    }
+    switch (pluralCategory(input.count)) {
+      case "one":
+        return `Find in ${count} automation`;
+      default:
+        return `Find in ${count} automations`;
+    }
   }
   function settingsAutomationFirstMateGets() {
     switch (currentLanguage()) {
@@ -11018,6 +11205,39 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Next runs‬`;
     }
     return `Next runs`;
+  }
+  function settingsAutomationNoMatch() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا شيء يطابق.`;
+      case "de":
+        return `Nichts gefunden.`;
+      case "es":
+        return `No hay coincidencias.`;
+      case "fr":
+        return `Aucun résultat.`;
+      case "ja":
+        return `一致するものはありません。`;
+      case "ko":
+        return `일치하는 항목이 없어요.`;
+      case "pl":
+        return `Nic nie pasuje.`;
+      case "pt-BR":
+        return `Nada corresponde.`;
+      case "ru":
+        return `Ничего не найдено.`;
+      case "vi":
+        return `Không có mục nào khớp.`;
+      case "zh-Hans":
+        return `没有匹配项。`;
+      case "zh-Hant":
+        return `沒有符合的項目。`;
+      case "en-XA":
+        return `[Ñöţĥîñĝ ɱáţçĥéš. ~~~~~~]`;
+      case "ar-XB":
+        return `‮Nothing matches.‬`;
+    }
+    return `Nothing matches.`;
   }
   function settingsAutomationNoProject() {
     switch (currentLanguage()) {
@@ -12184,6 +12404,39 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Sat`;
   }
+  function settingsAutomationScheduled() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الجداول والأحداث`;
+      case "de":
+        return `Zeitpläne und Ereignisse`;
+      case "es":
+        return `Horarios y eventos`;
+      case "fr":
+        return `Horaires et événements`;
+      case "ja":
+        return `スケジュールとイベント`;
+      case "ko":
+        return `일정과 이벤트`;
+      case "pl":
+        return `Harmonogramy i zdarzenia`;
+      case "pt-BR":
+        return `Agendamentos e eventos`;
+      case "ru":
+        return `Расписания и события`;
+      case "vi":
+        return `Lịch và sự kiện`;
+      case "zh-Hans":
+        return `计划与事件`;
+      case "zh-Hant":
+        return `排程與事件`;
+      case "en-XA":
+        return `[Šçĥéðûļéš áñð éṽéñţš ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Schedules and events‬`;
+    }
+    return `Schedules and events`;
+  }
   function settingsAutomationStoppedWhen() {
     switch (currentLanguage()) {
       case "ar":
@@ -12348,6 +12601,39 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Time zone‬`;
     }
     return `Time zone`;
+  }
+  function settingsAutomationToLookAt() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يحتاج إلى نظر`;
+      case "de":
+        return `Zu prüfen`;
+      case "es":
+        return `Para revisar`;
+      case "fr":
+        return `À vérifier`;
+      case "ja":
+        return `要確認`;
+      case "ko":
+        return `확인할 것`;
+      case "pl":
+        return `Do sprawdzenia`;
+      case "pt-BR":
+        return `Para verificar`;
+      case "ru":
+        return `Нужно проверить`;
+      case "vi":
+        return `Cần xem`;
+      case "zh-Hans":
+        return `需要查看`;
+      case "zh-Hant":
+        return `需要查看`;
+      case "en-XA":
+        return `[Ţö ļööķ áţ ~~~~]`;
+      case "ar-XB":
+        return `‮To look at‬`;
+    }
+    return `To look at`;
   }
   function settingsAutomationTue() {
     switch (currentLanguage()) {
@@ -12850,6 +13136,193 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `${who} did not say what it is signed in to. It may need ${home}'s version of Infinitary.`;
   }
+  function settingsForkFind(input) {
+    const count = formatNumber(input.count);
+    switch (currentLanguage()) {
+      case "ar":
+        switch (pluralCategory(input.count)) {
+          case "zero":
+            return `بحث في ${count} ميزة`;
+          case "one":
+            return `بحث في ميزة واحدة`;
+          case "two":
+            return `بحث في ميزتين`;
+          case "few":
+            return `بحث في ${count} ميزات`;
+          case "many":
+            return `بحث في ${count} ميزة`;
+          default:
+            return `بحث في ${count} ميزة`;
+        }
+      case "de":
+        switch (pluralCategory(input.count)) {
+          case "one":
+            return `In ${count} Funktion suchen`;
+          default:
+            return `In ${count} Funktionen suchen`;
+        }
+      case "es":
+        switch (pluralCategory(input.count)) {
+          case "one":
+            return `Buscar en ${count} función`;
+          case "many":
+            return `Buscar en ${count} de funciones`;
+          default:
+            return `Buscar en ${count} funciones`;
+        }
+      case "fr":
+        switch (pluralCategory(input.count)) {
+          case "one":
+            return `Rechercher dans ${count} fonction`;
+          case "many":
+            return `Rechercher dans ${count} de fonctions`;
+          default:
+            return `Rechercher dans ${count} fonctions`;
+        }
+      case "ja":
+        switch (pluralCategory(input.count)) {
+          default:
+            return `${count} 件の機能を検索`;
+        }
+      case "ko":
+        switch (pluralCategory(input.count)) {
+          default:
+            return `기능 ${count}개에서 찾기`;
+        }
+      case "pl":
+        switch (pluralCategory(input.count)) {
+          case "one":
+            return `Szukaj w ${count} funkcji`;
+          case "few":
+            return `Szukaj w ${count} funkcjach`;
+          case "many":
+            return `Szukaj w ${count} funkcjach`;
+          default:
+            return `Szukaj w ${count} funkcji`;
+        }
+      case "pt-BR":
+        switch (pluralCategory(input.count)) {
+          case "one":
+            return `Buscar em ${count} recurso`;
+          case "many":
+            return `Buscar em ${count} de recursos`;
+          default:
+            return `Buscar em ${count} recursos`;
+        }
+      case "ru":
+        switch (pluralCategory(input.count)) {
+          case "one":
+            return `Найти в ${count} функции`;
+          case "few":
+            return `Найти в ${count} функциях`;
+          case "many":
+            return `Найти в ${count} функциях`;
+          default:
+            return `Найти в ${count} функции`;
+        }
+      case "vi":
+        switch (pluralCategory(input.count)) {
+          default:
+            return `Tìm trong ${count} tính năng`;
+        }
+      case "zh-Hans":
+        switch (pluralCategory(input.count)) {
+          default:
+            return `在 ${count} 项功能中查找`;
+        }
+      case "zh-Hant":
+        switch (pluralCategory(input.count)) {
+          default:
+            return `在 ${count} 項功能中尋找`;
+        }
+      case "en-XA":
+        switch (pluralCategory(input.count, "en")) {
+          case "one":
+            return `[Ƒîñð îñ ${count} ƒéáţûŕé ~~~~~~]`;
+          default:
+            return `[Ƒîñð îñ ${count} ƒéáţûŕéš ~~~~~~]`;
+        }
+      case "ar-XB":
+        switch (pluralCategory(input.count, "en")) {
+          case "one":
+            return `‮Find in ‬${count}‮ feature‬`;
+          default:
+            return `‮Find in ‬${count}‮ features‬`;
+        }
+    }
+    switch (pluralCategory(input.count)) {
+      case "one":
+        return `Find in ${count} feature`;
+      default:
+        return `Find in ${count} features`;
+    }
+  }
+  function settingsForkNoMatch() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا توجد ميزات مطابقة.`;
+      case "de":
+        return `Keine passenden Funktionen.`;
+      case "es":
+        return `Ninguna función coincide.`;
+      case "fr":
+        return `Aucune fonction correspondante.`;
+      case "ja":
+        return `一致する機能はありません。`;
+      case "ko":
+        return `일치하는 기능이 없어요.`;
+      case "pl":
+        return `Brak pasujących funkcji.`;
+      case "pt-BR":
+        return `Nenhum recurso encontrado.`;
+      case "ru":
+        return `Подходящих функций нет.`;
+      case "vi":
+        return `Không có tính năng nào phù hợp.`;
+      case "zh-Hans":
+        return `没有匹配的功能。`;
+      case "zh-Hant":
+        return `沒有相符的功能。`;
+      case "en-XA":
+        return `[Ñö ƒéáţûŕéš ɱáţçĥ. ~~~~~~]`;
+      case "ar-XB":
+        return `‮No features match.‬`;
+    }
+    return `No features match.`;
+  }
+  function settingsForkUpstreamBuilt() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `ما بناه التطبيق الأصلي`;
+      case "de":
+        return `Was die Original-App stattdessen hat`;
+      case "es":
+        return `Lo que creó la app original`;
+      case "fr":
+        return `Ce que l’app d’origine a créé`;
+      case "ja":
+        return `元のアプリが作ったもの`;
+      case "ko":
+        return `원래 앱이 만든 것`;
+      case "pl":
+        return `Co zbudowała oryginalna aplikacja`;
+      case "pt-BR":
+        return `O que o app original criou`;
+      case "ru":
+        return `Что сделано в исходном приложении`;
+      case "vi":
+        return `Những gì ứng dụng gốc đã làm`;
+      case "zh-Hans":
+        return `原应用的做法`;
+      case "zh-Hant":
+        return `原應用程式的做法`;
+      case "en-XA":
+        return `[Ŵĥáţ ţĥé öŕîĝîñáļ áþþ ƀûîļţ ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮What the original app built‬`;
+    }
+    return `What the original app built`;
+  }
   function settingsGeneralCustomApi() {
     switch (currentLanguage()) {
       case "ar":
@@ -12882,6 +13355,39 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Custom API‬`;
     }
     return `Custom API`;
+  }
+  function settingsListAskAboutThis() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `السؤال عن هذا`;
+      case "de":
+        return `Danach fragen`;
+      case "es":
+        return `Preguntar sobre esto`;
+      case "fr":
+        return `Poser une question à ce sujet`;
+      case "ja":
+        return `これについて質問`;
+      case "ko":
+        return `이것에 대해 묻기`;
+      case "pl":
+        return `Zapytaj o to`;
+      case "pt-BR":
+        return `Perguntar sobre isto`;
+      case "ru":
+        return `Спросить об этом`;
+      case "vi":
+        return `Hỏi về mục này`;
+      case "zh-Hans":
+        return `就此提问`;
+      case "zh-Hant":
+        return `詢問這項`;
+      case "en-XA":
+        return `[Åšķ áƀöûţ ţĥîš ~~~~~]`;
+      case "ar-XB":
+        return `‮Ask about this‬`;
+    }
+    return `Ask about this`;
   }
   function settingsPhoneAccountsThere(input) {
     const home = input.home;
@@ -18627,6 +19133,127 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Built in`;
   }
+  function settingsRunbooksFind(input) {
+    const count = formatNumber(input.count);
+    switch (currentLanguage()) {
+      case "ar":
+        switch (pluralCategory(input.count)) {
+          case "zero":
+            return `بحث في ${count} دليل تشغيل`;
+          case "one":
+            return `بحث في دليل تشغيل واحد`;
+          case "two":
+            return `بحث في دليلَي تشغيل`;
+          case "few":
+            return `بحث في ${count} أدلة تشغيل`;
+          case "many":
+            return `بحث في ${count} دليل تشغيل`;
+          default:
+            return `بحث في ${count} دليل تشغيل`;
+        }
+      case "de":
+        switch (pluralCategory(input.count)) {
+          case "one":
+            return `In ${count} Leitfaden suchen`;
+          default:
+            return `In ${count} Leitfäden suchen`;
+        }
+      case "es":
+        switch (pluralCategory(input.count)) {
+          case "one":
+            return `Buscar en ${count} manual`;
+          case "many":
+            return `Buscar en ${count} de manuales`;
+          default:
+            return `Buscar en ${count} manuales`;
+        }
+      case "fr":
+        switch (pluralCategory(input.count)) {
+          case "one":
+            return `Rechercher dans ${count} procédure`;
+          case "many":
+            return `Rechercher dans ${count} de procédures`;
+          default:
+            return `Rechercher dans ${count} procédures`;
+        }
+      case "ja":
+        switch (pluralCategory(input.count)) {
+          default:
+            return `${count} 件のランブックを検索`;
+        }
+      case "ko":
+        switch (pluralCategory(input.count)) {
+          default:
+            return `런북 ${count}개에서 찾기`;
+        }
+      case "pl":
+        switch (pluralCategory(input.count)) {
+          case "one":
+            return `Szukaj w ${count} procedurze`;
+          case "few":
+            return `Szukaj w ${count} procedurach`;
+          case "many":
+            return `Szukaj w ${count} procedurach`;
+          default:
+            return `Szukaj w ${count} procedury`;
+        }
+      case "pt-BR":
+        switch (pluralCategory(input.count)) {
+          case "one":
+            return `Buscar em ${count} manual`;
+          case "many":
+            return `Buscar em ${count} de manuais`;
+          default:
+            return `Buscar em ${count} manuais`;
+        }
+      case "ru":
+        switch (pluralCategory(input.count)) {
+          case "one":
+            return `Найти в ${count} руководстве`;
+          case "few":
+            return `Найти в ${count} руководствах`;
+          case "many":
+            return `Найти в ${count} руководствах`;
+          default:
+            return `Найти в ${count} руководства`;
+        }
+      case "vi":
+        switch (pluralCategory(input.count)) {
+          default:
+            return `Tìm trong ${count} quy trình`;
+        }
+      case "zh-Hans":
+        switch (pluralCategory(input.count)) {
+          default:
+            return `在 ${count} 本操作手册中查找`;
+        }
+      case "zh-Hant":
+        switch (pluralCategory(input.count)) {
+          default:
+            return `在 ${count} 本作業手冊中尋找`;
+        }
+      case "en-XA":
+        switch (pluralCategory(input.count, "en")) {
+          case "one":
+            return `[Ƒîñð îñ ${count} ŕûñƀööķ ~~~~~~]`;
+          default:
+            return `[Ƒîñð îñ ${count} ŕûñƀööķš ~~~~~~]`;
+        }
+      case "ar-XB":
+        switch (pluralCategory(input.count, "en")) {
+          case "one":
+            return `‮Find in ‬${count}‮ runbook‬`;
+          default:
+            return `‮Find in ‬${count}‮ runbooks‬`;
+        }
+    }
+    switch (pluralCategory(input.count)) {
+      case "one":
+        return `Find in ${count} runbook`;
+      default:
+        return `Find in ${count} runbooks`;
+    }
+  }
   function settingsRunbooksFolderRemote(input) {
     const computer = input.computer;
     switch (currentLanguage()) {
@@ -18694,6 +19321,39 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮From your projects: ‬${project}`;
     }
     return `From your projects: ${project}`;
+  }
+  function settingsRunbooksNoMatch() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا توجد أدلة تشغيل مطابقة.`;
+      case "de":
+        return `Keine passenden Leitfäden.`;
+      case "es":
+        return `Ningún manual coincide.`;
+      case "fr":
+        return `Aucune procédure correspondante.`;
+      case "ja":
+        return `一致するランブックはありません。`;
+      case "ko":
+        return `일치하는 런북이 없어요.`;
+      case "pl":
+        return `Brak pasujących procedur.`;
+      case "pt-BR":
+        return `Nenhum manual encontrado.`;
+      case "ru":
+        return `Подходящих руководств нет.`;
+      case "vi":
+        return `Không có quy trình nào phù hợp.`;
+      case "zh-Hans":
+        return `没有匹配的操作手册。`;
+      case "zh-Hant":
+        return `沒有相符的作業手冊。`;
+      case "en-XA":
+        return `[Ñö ŕûñƀööķš ɱáţçĥ. ~~~~~~]`;
+      case "ar-XB":
+        return `‮No runbooks match.‬`;
+    }
+    return `No runbooks match.`;
   }
   function settingsRunbooksPersonalPolicy() {
     switch (currentLanguage()) {
@@ -19134,6 +19794,72 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Off: your organization keeps the ‬${name}‮ runbook on in its place. It cannot be changed here.‬`;
     }
     return `Off: your organization keeps the ${name} runbook on in its place. It cannot be changed here.`;
+  }
+  function settingsRunbooksStateOff() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `متوقف`;
+      case "de":
+        return `Aus`;
+      case "es":
+        return `Desactivado`;
+      case "fr":
+        return `Désactivé`;
+      case "ja":
+        return `オフ`;
+      case "ko":
+        return `꺼짐`;
+      case "pl":
+        return `Wyłączone`;
+      case "pt-BR":
+        return `Desativado`;
+      case "ru":
+        return `Выкл.`;
+      case "vi":
+        return `Tắt`;
+      case "zh-Hans":
+        return `关`;
+      case "zh-Hant":
+        return `關`;
+      case "en-XA":
+        return `[Öƒƒ ~]`;
+      case "ar-XB":
+        return `‮Off‬`;
+    }
+    return `Off`;
+  }
+  function settingsRunbooksStateOn() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `مفعّل`;
+      case "de":
+        return `An`;
+      case "es":
+        return `Activado`;
+      case "fr":
+        return `Activé`;
+      case "ja":
+        return `オン`;
+      case "ko":
+        return `켜짐`;
+      case "pl":
+        return `Włączone`;
+      case "pt-BR":
+        return `Ativado`;
+      case "ru":
+        return `Вкл.`;
+      case "vi":
+        return `Bật`;
+      case "zh-Hans":
+        return `开`;
+      case "zh-Hant":
+        return `開`;
+      case "en-XA":
+        return `[Öñ ~]`;
+      case "ar-XB":
+        return `‮On‬`;
+    }
+    return `On`;
   }
   function settingsRunbooksYours() {
     switch (currentLanguage()) {
@@ -32474,6 +33200,22 @@ ${events}` : prompt;
   function automationStoppedWhen(rule) {
     return rule.stoppedBy === "use-on" ? AUTOMATION_SHEET_WORDS.useOnWhen : AUTOMATION_SHEET_WORDS.stoppedWhen;
   }
+  function automationNeedsLook(rule) {
+    return Boolean(rule.failing || rule.stopped || rule.pending);
+  }
+  function automationRowLines(rule) {
+    if (rule.failing) {
+      const state2 = automationStateWords(rule);
+      const reason = rule.failing.reason.replace(/\s+/g, " ").trim();
+      return reason ? [`${state2} · ${reason}`, state2] : [state2];
+    }
+    if (rule.stopped) return [automationStoppedWhen(rule)];
+    if (rule.pending) return [settingsAutomationChangeWaiting()];
+    const when = automationWhenWords(rule.spec, rule.when);
+    if (rule.state === "enabled") return [when];
+    const state = automationStateWords(rule);
+    return [`${state} · ${when}`, state];
+  }
   function previewPrompt(spec, prompt, dates, now, startsTask = false) {
     if (startsTask)
       return `${startTaskWords(prompt.trim(), { plannedAt: now, timeZone: hereZone() })}
@@ -32634,13 +33376,14 @@ ${AUTOMATION_SHEET_WORDS.taskEventPreview}`;
     const [first = ""] = program2.schedule.split(/[;,]/);
     return fittings(lead(program2.schedule), lead(first.trim()));
   }
+  function holdsEveryWord(find, ...texts) {
+    const words = find.toLocaleLowerCase().split(/\s+/).filter(Boolean);
+    const text = texts.join("\n").toLocaleLowerCase();
+    return words.every((word) => text.includes(word));
+  }
   function programsShown(reading, filter) {
     const computers = new Map(reading.computers.map((computer) => [computer.id, computer]));
-    const words = filter.toLocaleLowerCase().split(/\s+/).filter(Boolean);
-    const holds = (...texts) => {
-      const text = texts.join("\n").toLocaleLowerCase();
-      return words.every((word) => text.includes(word));
-    };
+    const holds = (...texts) => holdsEveryWord(filter, ...texts);
     const byId = new Map(
       reading.programs.filter(
         (program2) => holds(
@@ -32664,7 +33407,7 @@ ${AUTOMATION_SHEET_WORDS.taskEventPreview}`;
         id: group.id,
         name: group.name,
         programs: programs.filter((program2) => program2.problems.length === 0),
-        cannotRead: words.length ? void 0 : computers.get(group.id)?.cannot_read ?? void 0
+        cannotRead: filter.trim() ? void 0 : computers.get(group.id)?.cannot_read ?? void 0
       })).filter((group) => group.programs.length > 0)
     };
   }
@@ -33265,13 +34008,37 @@ ${AUTOMATION_SHEET_WORDS.taskEventPreview}`;
     return void 0;
   }
   function automationPage(input) {
-    const { list, home } = input;
+    const { list, home, find = "" } = input;
     const unreadable = list.state === "unavailable";
     const running = list.rules.filter((rule) => rule.state === "enabled").length;
+    const found = list.rules.filter(
+      (rule) => holdsEveryWord(find, rule.name, rule.prompt, automationWhenWords(rule.spec, rule.when))
+    );
+    const row = (rule) => ({
+      id: rule.id,
+      name: automationRuleTitle(rule),
+      mark: automationNeedsLook(rule) ? "warn" : automationStateTone(rule),
+      lines: automationRowLines(rule)
+    });
+    const listed = [
+      {
+        id: "to-look-at",
+        label: settingsAutomationToLookAt(),
+        rows: found.filter(automationNeedsLook).map(row)
+      },
+      {
+        id: "scheduled",
+        label: settingsAutomationScheduled(),
+        rows: found.filter((rule) => !automationNeedsLook(rule)).map(row)
+      }
+    ].filter((group) => group.rows.length > 0);
     return {
       summary: automationSummary(list.rules, unreadable),
       lead: settingsPhoneAutomationLead(),
       ...unreadable ? { unreadable: settingsAutomationUnreadable() } : {},
+      find: settingsAutomationFind({ count: list.rules.length }),
+      listed: listed.map((group) => ({ ...group, count: formatNumber(group.rows.length) })),
+      ...list.rules.length > 0 && found.length === 0 ? { noMatch: settingsAutomationNoMatch() } : {},
       rules: list.rules.map((rule) => {
         const action = ruleAction(rule);
         return {
@@ -33692,8 +34459,8 @@ ${file.after}`);
     };
   }
   function runbooksPage(input) {
-    const { books, home } = input;
-    const row = (book) => ({
+    const { books, home, find = "" } = input;
+    const row = (book) => withMark({
       id: book.id,
       name: book.name,
       description: book.description,
@@ -33729,24 +34496,51 @@ ${file.after}`);
       group.books.push(book);
       projects.set(book.project.id, group);
     }
+    const groups = [
+      { id: "builtin", label: settingsRunbooksBuiltIn(), books: builtin.map(row) },
+      {
+        id: "yours",
+        label: settingsRunbooksYours(),
+        ...yours.length === 0 ? { empty: settingsRunbooksYoursEmpty() } : {},
+        books: yours.map(row)
+      },
+      ...[...projects.entries()].map(([id, group]) => ({
+        id: `project-${id}`,
+        label: group.label,
+        books: group.books.map(row)
+      }))
+    ];
+    const [builtinGroup, yoursGroup, ...projectGroups] = groups;
+    const listed = [yoursGroup, builtinGroup, ...projectGroups].flatMap((group) => {
+      if (!group) return [];
+      const rows = group.books.filter((book) => holdsEveryWord(find, book.name, book.description));
+      const kept = rows.length > 0 || group.empty !== void 0 && !find.trim();
+      return kept ? [
+        {
+          id: group.id,
+          label: group.label,
+          count: formatNumber(rows.length),
+          rows,
+          ...group.empty ? { empty: group.empty } : {}
+        }
+      ] : [];
+    });
     return {
       summary: runbooksSummary(books),
       lead: PHONE_SETTINGS_WORDS.runbooksLead,
-      groups: [
-        { id: "builtin", label: settingsRunbooksBuiltIn(), books: builtin.map(row) },
-        {
-          id: "yours",
-          label: settingsRunbooksYours(),
-          ...yours.length === 0 ? { empty: settingsRunbooksYoursEmpty() } : {},
-          books: yours.map(row)
-        },
-        ...[...projects.entries()].map(([id, group]) => ({
-          id: `project-${id}`,
-          label: group.label,
-          books: group.books.map(row)
-        }))
-      ],
+      groups,
+      find: settingsRunbooksFind({ count: books.length }),
+      listed,
+      ...books.length > 0 && listed.every((group) => group.rows.length === 0) ? { noMatch: settingsRunbooksNoMatch() } : {},
       foot: settingsRunbooksFolderRemote({ computer: home })
+    };
+  }
+  function withMark(book) {
+    return {
+      ...book,
+      mark: book.error ? "warn" : book.enabled ? "ok" : "ring",
+      state: book.enabled ? settingsRunbooksStateOn() : settingsRunbooksStateOff(),
+      ...book.enabled ? {} : { end: settingsRunbooksStateOff() }
     };
   }
   const programMark = (program2) => program2.problems.length > 0 ? "warn" : program2.running && program2.last_seen === null ? "ok" : "ring";
@@ -33861,6 +34655,53 @@ ${file.after}`);
       }
     };
   }
+  function featuresPage(input) {
+    const { areas, find } = input;
+    const count = areas.reduce((sum, area) => sum + area.features.length, 0);
+    const listed = areas.flatMap((area) => {
+      const rows = area.features.filter((feature) => holdsEveryWord(find, feature.name, feature.summary, feature.why)).map((feature) => ({ id: feature.id ?? feature.name, name: feature.name }));
+      return rows.length > 0 ? [
+        {
+          id: area.area,
+          label: area.area,
+          count: formatNumber(rows.length),
+          rows,
+          quiet: area.superseded
+        }
+      ] : [];
+    });
+    return {
+      find: settingsForkFind({ count }),
+      listed,
+      ...count > 0 && listed.length === 0 ? { noMatch: settingsForkNoMatch() } : {}
+    };
+  }
+  function featurePage(input) {
+    for (const area of input.areas) {
+      const feature = area.features.find((one) => (one.id ?? one.name) === input.id);
+      if (!feature) continue;
+      return {
+        feature: {
+          id: input.id,
+          ...feature.id ? { item: feature.id } : {},
+          title: feature.name,
+          state: area.area,
+          words: feature.summary,
+          ...feature.why ? {
+            why: {
+              title: area.superseded ? settingsForkUpstreamBuilt() : cardHeadingWhy(),
+              words: feature.why
+            }
+          } : {},
+          ask: {
+            label: settingsListAskAboutThis(),
+            draft: settingsProgramsAbout({ name: feature.name })
+          }
+        }
+      };
+    }
+    return { feature: null };
+  }
   const PHONE_PAGES = {
     intelligence: intelligencePage,
     automation: automationPage,
@@ -33869,7 +34710,9 @@ ${file.after}`);
     projects: projectsPage,
     runbooks: runbooksPage,
     programs: programsPage,
-    program: programPage
+    program: programPage,
+    features: featuresPage,
+    feature: featurePage
   };
   function phonePage(name, input) {
     const page2 = PHONE_PAGES[name];

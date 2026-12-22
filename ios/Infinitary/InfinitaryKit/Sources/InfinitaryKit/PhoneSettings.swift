@@ -3,9 +3,8 @@ import Observation
 
 /// The phone's Settings pages over the computer's own Settings (docs/ios.md, "Settings pages in the computer's
 /// words"): Intelligence, Automation, Usage, Projects, Runbooks and Programs. Each page reads what the computer's page reads,
-/// hands it to the computer's own row rules (`PhoneSettingsWords`) and keeps the rows they answer; the fork's
-/// Features comes ready from the computer (`PhoneForkArea`). A page the
-/// computer does not answer stays nil and its row stays off Settings; out of reach, the last reading stays. What a
+/// hands it to the computer's own row rules (`PhoneSettingsWords`) and keeps the rows they answer, the fork's
+/// Features among them. A page the computer does not answer stays nil and its row stays off Settings; out of reach, the last reading stays. What a
 /// page changes goes through the computer's existing actions, and signing in stays on the computer.
 @MainActor @Observable public final class PhoneSettings {
     public enum Section: String, CaseIterable, Sendable { case intelligence, automation, usage, projects, runbooks, programs, features }
@@ -24,7 +23,13 @@ import Observation
     public private(set) var refreshingPrograms = false
     /// The words in Programs' Find field, which stay while a program's page is open.
     public private(set) var programsFind = ""
-    public private(set) var features: [PhoneForkArea]?
+    /// The words in Runbooks', Automation's and Features' Find fields, which stay while an entry's page is open.
+    public private(set) var runbooksFind = ""
+    public private(set) var automationFind = ""
+    public private(set) var featuresFind = ""
+    public private(set) var features: PhoneFeaturesPage?
+    /// The feature whose page is open.
+    public private(set) var feature: PhoneFeaturePage?
     /// The automation whose page is open.
     public private(set) var rule: PhoneRulePage?
     /// Whether every page has been asked for once, so Settings can show its rows together.
@@ -42,6 +47,7 @@ import Observation
     @ObservationIgnored private var usageUnit: String
     @ObservationIgnored private var ruleID: String?
     @ObservationIgnored private var programID: String?
+    @ObservationIgnored private var featureID: String?
     @ObservationIgnored private var programsFailedAt: Date?
     @ObservationIgnored private var ruleAnswers: (id: String, dates: PhoneJSON, runs: PhoneJSON)?
     /// Whether the last `keep` stopped because the computer was out of reach, which keeps the page as last read.
@@ -142,8 +148,15 @@ import Observation
 
     private func buildAutomation() {
         guard let list = answers[.automations] else { return }
-        automation = page("automation", ["list": list, "home": .string(session.mac.name)], keeping: automation)
+        automation = page("automation", ["list": list, "home": .string(session.mac.name), "find": .string(automationFind)],
+                          keeping: automation)
         buildRule()
+    }
+
+    public func findAutomation(_ words: String) {
+        guard words != automationFind else { return }
+        automationFind = words
+        buildAutomation()
     }
 
     /// Opens one automation's page with what the list already says; reading Automation again adds what needs its
@@ -302,7 +315,14 @@ import Observation
 
     private func buildRunbooks() {
         guard let books = answers[.books] else { return }
-        runbooks = page("runbooks", ["books": books, "home": .string(session.mac.name)], keeping: runbooks)
+        runbooks = page("runbooks", ["books": books, "home": .string(session.mac.name), "find": .string(runbooksFind)],
+                        keeping: runbooks)
+    }
+
+    public func findRunbooks(_ words: String) {
+        guard words != runbooksFind else { return }
+        runbooksFind = words
+        buildRunbooks()
     }
 
     public func setRunbook(_ id: String, on: Bool) async {
@@ -392,10 +412,32 @@ import Observation
 
     private func readFeatures() async {
         guard keep([(.features, await ask(.forkFeatures))]) else {
-            if !away { features = nil }
+            if !away { features = nil; feature = nil }
             return
         }
-        features = answers[.features].map(PhoneForkArea.list)
+        buildFeatures()
+    }
+
+    public func findFeatures(_ words: String) {
+        guard words != featuresFind else { return }
+        featuresFind = words
+        buildFeatures()
+    }
+
+    public func openFeature(_ id: String) { featureID = id; feature = nil; buildFeature() }
+
+    public func closeFeature() { featureID = nil; feature = nil }
+
+    private func buildFeatures() {
+        guard let areas = answers[.features] else { return }
+        features = page("features", ["areas": areas, "find": .string(featuresFind)], keeping: features)
+        buildFeature()
+    }
+
+    private func buildFeature() {
+        guard let featureID, let areas = answers[.features] else { return }
+        let last = feature?.id == featureID ? PhoneFeaturePage.Answer(feature: feature) : nil
+        feature = page("feature", ["areas": areas, "id": .string(featureID)], keeping: last)?.feature
     }
 
     // MARK: - Reading and changing

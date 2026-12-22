@@ -138,7 +138,9 @@ struct PhoneSettingsSheet: View {
         .task(id: shown ? watch : nil) { if shown { await follow() } }
         // A page the computer stopped answering leaves the list.
         .onChange(of: shown ? listed : nil) { _, listed in
-            if let listed, let section, !listed.contains(section), !waiting(section) { path = []; settings?.closeRule(); settings?.closeProgram(); self.section = nil }
+            if let listed, let section, !listed.contains(section), !waiting(section) {
+                path = []; settings?.closeRule(); settings?.closeProgram(); settings?.closeFeature(); self.section = nil
+            }
         }
         .onChange(of: card.state.asks, initial: true) { _, _ in arrived() }
         .font(PhoneFont.body).foregroundStyle(PhoneTheme.text).tint(PhoneTheme.accent)
@@ -169,10 +171,17 @@ struct PhoneSettingsSheet: View {
             // (`COMPUTER_ID` in src/renderer/src/settings/phonePages.ts), so there the page goes alone.
             guard case .program = detail, let program = settings?.program, !program.id.hasPrefix("computer:") else { return nil }
             return .init(id: program.id, title: program.title)
+        case .runbooks:
+            guard case .runbook(let id) = detail, let book = settings?.runbooks?.book(id) else { return nil }
+            return .init(id: book.id, title: book.name)
+        case .features:
+            // A computer that sends no feature ids names no feature, so there the page goes alone.
+            guard case .feature = detail, let feature = settings?.feature, let item = feature.item else { return nil }
+            return .init(id: item, title: feature.title)
         case .knowledge:
             guard let open = knowledgeShown else { return nil }
             return (open.tabWord ?? (card.knowledgeTitle?.open == open ? card.knowledgeTitle?.title : nil)).map { .init(id: open.item, title: $0) }
-        case .computer, .intelligence, .runbooks, .usage, .features, .integrations, .notifications, .appearance, .approvals, .about:
+        case .computer, .intelligence, .usage, .integrations, .notifications, .appearance, .approvals, .about:
             return nil
         }
     }
@@ -310,9 +319,17 @@ struct PhoneSettingsSheet: View {
         case .usage:
             if let page = settings.usage { PhoneUsageView(page: page, settings: settings, back: back) }
         case .runbooks:
-            if let page = settings.runbooks { PhoneRunbooksView(page: page, settings: settings, back: back) }
+            if case .runbook(let id) = detail, let book = settings.runbooks?.book(id) {
+                PhoneRunbookView(book: book, settings: settings, back: back)
+            } else if let page = settings.runbooks {
+                PhoneRunbooksView(page: page, settings: settings, open: { open(.runbook($0)) }, back: back)
+            }
         case .features:
-            if let areas = settings.features { PhoneFeaturesView(areas: areas, back: back) }
+            if case .feature = detail, let feature = settings.feature {
+                PhoneFeatureView(page: feature, back: back)
+            } else if let page = settings.features {
+                PhoneFeaturesView(page: page, settings: settings, open: { open(.feature($0)) }, back: back)
+            }
         case .programs:
             ZStack {
                 if case .program = detail, let program = settings.program {
@@ -336,7 +353,7 @@ struct PhoneSettingsSheet: View {
             } else if case .rule = detail, let rule = settings.rule {
                 PhoneRuleView(page: rule, settings: settings, review: { open(.review(rule.id), over: true) }, back: back)
             } else if let page = settings.automation {
-                PhoneAutomationView(page: page, settings: settings, open: { open(.rule($0)) }, review: { open(.review($0)) }, back: back)
+                PhoneAutomationView(page: page, settings: settings, open: { open(.rule($0)) }, back: back)
             }
         case .computer, .integrations, .notifications, .appearance, .approvals, .about, .knowledge:
             EmptyView()
@@ -352,6 +369,8 @@ struct PhoneSettingsSheet: View {
             case .review(let id): settings?.rule?.id == id && settings?.rule?.review != nil
             case .project(let id): settings?.projects?.projects.contains(where: { $0.id == id }) == true
             case .program(let id): settings?.program?.id == id
+            case .runbook(let id): settings?.runbooks?.book(id) != nil
+            case .feature(let id): settings?.feature?.id == id
             }
         }
     }
@@ -398,7 +417,7 @@ struct PhoneSettingsSheet: View {
         } else {
             section = nil
         }
-        if path.isEmpty { settings?.closeProgram() }
+        if path.isEmpty { settings?.closeProgram(); settings?.closeFeature() }
         if !path.contains(where: { if case .project = $0 { false } else { true } }) { settings?.closeRule() }
     }
 
@@ -433,7 +452,8 @@ struct PhoneSettingsSheet: View {
         switch detail {
         case .rule(let id), .review(let id): if !over { settings?.openRule(id) }
         case .program(let id): settings?.openProgram(id)
-        case .project: break
+        case .feature(let id): settings?.openFeature(id)
+        case .project, .runbook: break
         }
         card.open(detail, over: over)
     }
@@ -603,7 +623,8 @@ struct PhoneSettingsSheet: View {
         switch path.first {
         case .rule(let id)?, .review(let id)?: if settings?.rule?.id != id { settings?.openRule(id) }
         case .program(let id)?: if settings?.program?.id != id { settings?.openProgram(id) }
-        case .project?, nil: settings?.closeRule(); settings?.closeProgram()
+        case .feature(let id)?: if settings?.feature?.id != id { settings?.openFeature(id) }
+        case .project?, .runbook?, nil: settings?.closeRule(); settings?.closeProgram(); settings?.closeFeature()
         }
     }
 

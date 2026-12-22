@@ -1231,7 +1231,7 @@ The minus and Shift-Command-M take it off Home, and it keeps its section, the pa
 Typing in the message box shrinks the card to the room above the box and the keyboard; a field on one of its pages, such as a project's own cost amount, lifts the card above the keyboard while the message box and pager step aside, as a panel card's field does.
 An iPad on its side shows it on the stage beside the sidebar with Maximize card, as any card.
 System dialogs, such as Leave and Forget on Your computer, Add another computer's ways, a sign-in's browser and Tailscale's, present over it; Leave, Forget and a chosen way take the card off Home.
-While it is in front, a message carries the page it shows and the id of the automation, project, program, rule, concept or finding open on it, as the desktop's does (`settings` on `inf:converse`; `docs/composer.md`, "What is on screen"; `PhoneOnScreen` in the kit).
+While it is in front, a message carries the page it shows and the id of the automation, project, program, runbook, feature, rule, concept or finding open on it, as the desktop's does (`settings` on `inf:converse`; `docs/composer.md`, "What is on screen"; `PhoneOnScreen` in the kit).
 Settings' list and this device's own sections (Notifications, Appearance, Secrets approvals and About) carry nothing; Integrations and every other page of the computer's carry the page alone, by the desktop's id for it (Your computer is `devices`).
 Knowledge's item comes from the browser's kept place and the page's width, which decides whether its inspector shows, and its title from the inspector's own read; until that answers the page goes alone.
 The message box names what will go, On screen: and the page and item, over the photos once there are words or a photo, or beside them on an iPhone on its side (`PhoneOnScreenLabel`); its cross takes it off that message, and from a keyboard Tab in the field rings the cross, Return or Space presses it, and Tab goes on to the photos.
@@ -1301,9 +1301,14 @@ A reading the computer could not refresh is drawn dim, and a computer out of rea
 A row that waits for a sign-in says where to sign in, by the computer's name; the phone starts no sign-in and offers no pause, rename or remove.
 The computer's Web search list (`docs/web-search.md`) is not on it: the page lists accounts only.
 
-Automation lists each rule with its name and two lines: its schedule, then its next run in the rule's own time zone (`automationNextWords`) beside its term, or its state where it has none (Paused, Draft, Done).
-A row's one button is what the phone may do to it: Pause, Resume, or Turn on… on a draft; Pause all asks once and names how many it pauses.
-Pause, Resume and Pause all are the computer's own actions (`inf:automation:state`, `inf:automation:pause-all`).
+Automation, Runbooks, Features and Programs read alike (INF-489's approved plan, Split): a Find field whose hint counts what it looks through, then each group under its head and count, one 44 pt row per entry, and one page per entry with its state line, words and facts (`PhoneListPage`).
+`phonePages.ts` words every row, group and count (`automationPage`, `runbooksPage`, `featuresPage`), and Find keeps the entries holding every word typed, as `holdsEveryWord` reads them for Programs too.
+A row's mark is a diamond on an entry to look at and otherwise its status dot; the row presses nothing but its page, which holds the entry's switch, action or star.
+
+Automation's rows are always two lines: the name, then the schedule (`automationRowLines`, which the desktop's list reads too), led by the state where it is not on (Paused, Draft, Done), and on a failing rule its state and reason in the warning color.
+A rule to look at, one failing, stopped or waiting for Apply, sits first under To look at; the rest sit under Schedules and events.
+Pause all sits under the list, asks once and names how many it pauses.
+A rule's page holds its one action, Pause, Resume, Apply, or Turn on… on a draft; Pause, Resume and Pause all are the computer's own actions (`inf:automation:state`, `inf:automation:pause-all`).
 A row opens the rule: its name, state, schedule, what an event rule listens to alone (its filters) and waits for (Only if), what it starts when it starts a task (`startTaskFacts`; `docs/automation.md`, "A rule that starts a task"), project, its next run while it is on, the prompt as the first mate gets it, and its runs, each with what it led to and the prompt as sent.
 The prompt's schedule details are filled for the first date the computer previews for that rule, which the phone asks with the rule's id beside its schedule when the computer lists `automation-preview-rule`, so an interval's prompt names its own next run (`docs/automation.md`, "Running").
 A look that sent nothing because every event was kept from the first mate reads Skipped and names the events it skipped in place of a prompt, by the rules the computer's history reads (`runStateWords`, `runPromptTitle`; `docs/automation.md`, "The event screen").
@@ -1322,7 +1327,8 @@ Choosing an amount of its own for the cost limit uncovers the amount at the page
 An iPhone types the amount on the decimal pad and an iPad on its full keyboard's numbers, since an iPad shows a decimal pad as a popover beside the field and a tap outside a popover only closes it: the first tap on Save would save nothing.
 Adding or removing a project, its folder and where it runs stay on the computer.
 
-Runbooks lists the built-in runbooks and the person's own, each with the computer's switch (`inf:settings:runbooks:set`), then one group per project whose own files bring runbooks, each row naming its repository and commit, what waits on the person, and Apply for a change the person did not merge (`inf:settings:runbooks:apply`; `docs/runbooks.md`, "From a project").
+Runbooks lists the person's own, the built-in ones, then one group per project whose own files bring runbooks, one line each: its mark and name, with Off at the end of one turned off.
+A runbook's page holds the computer's switch (`inf:settings:runbooks:set`) beside its state, what it is for, a project runbook's repository and commit and what waits on the person, and Apply for a change the person did not merge (`inf:settings:runbooks:apply`; `docs/runbooks.md`, "From a project").
 Writing a runbook and opening its folder stay on the computer.
 
 Every row and control on these pages is a keyboard stop (`PhoneStopsPage`): the up and down arrows and Tab walk them and keep the one under the ring in view, Return or Space presses it, the left and right arrows step a choice, and Esc or Command-[ goes back one page.
@@ -1331,7 +1337,7 @@ Every row and control on these pages is a keyboard stop (`PhoneStopsPage`): the 
 ## Settings → Programs
 
 Programs, marked Fork, is Settings → Programs of the computer the phone controls, read only (`docs/programs-list.md`).
-It reads `inf:programs:list`, and `programsPage` and `programPage` (`phonePages.ts`) word it from the rules the desktop's section uses, so both show the same programs, times and reasons (`PhoneSettings`, `PhoneProgramsPage.swift`).
+It reads `inf:programs:list`, and `programsPage` and `programPage` (`phonePages.ts`) word it from the rules the desktop's section uses, so both show the same programs, times and reasons (`PhoneSettings`, `PhoneProgramsPage.swift` on `PhoneListPage`).
 As Settings opens, the phone reads what the computer already holds, which runs nothing there; opening Programs, and the computer coming back into reach while it is open, has the computer run its list once.
 Until the computer has a reading the section's line says Not read yet, and a computer with no list installed leaves the section off Settings.
 
@@ -1350,10 +1356,11 @@ Android has no such page.
 ## Settings → Features
 
 Features, marked Fork, is the fork's own page: the features of `FORK.md` that the computer's build holds, as the desktop's Settings → Features lists them.
-The phone asks `inf:fork:features`, which a paired view may ask, and draws the areas in the answered order with each feature's name and summary; `src/shared/forkFeatures.ts` owns the grouping and the order for both screens.
-The features upstream has since built its own way come last, greyed.
-The names, summaries and area names are the table's own English in every language.
-Each row has a star after its name, faint until a tap, Return or Space fills it in the accent color.
+The phone asks `inf:fork:features`, which a paired view may ask, and `featuresPage` and `featurePage` (`phonePages.ts`) word the list and each feature's page from the answer; `src/shared/forkFeatures.ts` owns the grouping and the order for both screens.
+The list is Find, then each area in the answered order under its count, one line per feature with a star at its end once starred; the features upstream has since built its own way come last, greyed.
+A feature's page shows its area, what it does, and why the fork has it, or for a superseded one how upstream built it, with Ask about this and its star, faint until a tap, Return or Space fills it in the accent color.
+A message sent from the page names the feature by its row id (`docs/composer.md`, "What is on screen"); a computer whose build sends no ids opens the page by the feature's name and names no feature.
+The names, words and area names are the table's own English in every language.
 Stars are the device's own, saved in the app's defaults by feature name and never sent, as each computer keeps its own (`PhoneForkStars`).
 A computer that refuses the read leaves the row off the list, and out of reach the page keeps its last reading.
 

@@ -148,6 +148,12 @@ public struct PhoneAutomationPage: Decodable, Sendable, Equatable {
     public let unreadable: String?
     public let rules: [Rule]
     public let empty: String?
+    /// The Find field's words, with how many rules it looks through.
+    public let find: String
+    /// The rules Find holds: those to look at first, then the rest.
+    public let listed: [PhoneListGroup<PhoneListRow>]
+    /// What stands in the list's place when Find holds none.
+    public let noMatch: String?
     public let pauseAll: PauseAll
     public let foot: String
 }
@@ -350,23 +356,33 @@ public struct PhoneProjectsPage: Decodable, Sendable, Equatable {
     public let foot: String
 }
 
+/// A row of a Settings list page (INF-489's plan, Split on the phone): its mark, its name, and its second line in its
+/// wordings, longest first, of which a row shows the first that fits.
+public struct PhoneListRow: Decodable, Sendable, Equatable, Identifiable {
+    public let id: String
+    public let name: String
+    public let mark: PhoneDotTone
+    public let lines: [String]
+}
+
+/// A group of a Settings list page under its head, with how many it holds.
+public struct PhoneListGroup<Row: Decodable & Sendable & Equatable & Identifiable>: Decodable, Sendable, Equatable, Identifiable {
+    public let id: String
+    public let label: String
+    public let count: String
+    public let rows: [Row]
+    /// What the list says it never covers there, such as a computer's programs it cannot read.
+    public let note: String?
+    /// What the group says while it holds none, such as where your own runbooks appear.
+    public let empty: String?
+    /// Drawn faint, as the features upstream has since built its own way.
+    public let quiet: Bool?
+}
+
 /// Settings → Programs as the script answers it (docs/programs-list.md): the programs the person's computers run.
 public struct PhoneProgramsPage: Decodable, Sendable, Equatable {
-    public struct Row: Decodable, Sendable, Equatable, Identifiable {
-        public let id: String
-        public let name: String
-        public let mark: PhoneDotTone
-        /// The second line in its wordings, longest first: a row shows the first that fits.
-        public let lines: [String]
-    }
-    public struct Group: Decodable, Sendable, Equatable, Identifiable {
-        public let id: String
-        public let label: String
-        public let count: String
-        public let rows: [Row]
-        /// What the list says it never covers on that computer.
-        public let note: String?
-    }
+    public typealias Row = PhoneListRow
+    public typealias Group = PhoneListGroup<PhoneListRow>
     public let summary: String
     /// The Find field's words; nil before the computer's first reading.
     public let find: String?
@@ -400,6 +416,12 @@ public struct PhoneRunbooksPage: Decodable, Sendable, Equatable {
         public let name: String
         public let description: String
         public let enabled: Bool
+        /// One with a reason to look at it, on, or off.
+        public let mark: PhoneDotTone
+        /// On or Off, as its page's state line says it.
+        public let state: String
+        /// What its one-line row says at its end: Off for one turned off.
+        public let end: String?
         public let error: String?
         /// A project's runbook: the repository and commit it comes from.
         public let from: String?
@@ -421,5 +443,42 @@ public struct PhoneRunbooksPage: Decodable, Sendable, Equatable {
     public let summary: String
     public let lead: String
     public let groups: [Group]
+    /// The Find field's words, with how many runbooks it looks through.
+    public let find: String
+    /// The runbooks Find holds: yours, built in, then each project's.
+    public let listed: [PhoneListGroup<Book>]
+    public let noMatch: String?
     public let foot: String
+
+    /// A runbook by its id, wherever it is listed.
+    public func book(_ id: String) -> Book? { groups.lazy.flatMap(\.books).first { $0.id == id } }
+}
+
+/// Settings → Features as the script answers it: what the computer's build has that upstream does not, by area.
+public struct PhoneFeaturesPage: Decodable, Sendable, Equatable {
+    public struct Row: Decodable, Sendable, Equatable, Identifiable {
+        /// The feature's id, or its name from a computer that sends no id.
+        public let id: String
+        public let name: String
+    }
+    public let find: String
+    public let listed: [PhoneListGroup<Row>]
+    public let noMatch: String?
+}
+
+/// One feature on its own page: its area, what it does and why the fork has it.
+public struct PhoneFeaturePage: Decodable, Sendable, Equatable, Identifiable {
+    public struct Why: Decodable, Sendable, Equatable {
+        public let title: String
+        public let words: String
+    }
+    struct Answer: Decodable { let feature: PhoneFeaturePage? }
+    public let id: String
+    /// The id a message names it by; nil from a computer that sends no id.
+    public let item: String?
+    public let title: String
+    public let state: String
+    public let words: String
+    public let why: Why?
+    public let ask: PhoneProgramPage.Ask
 }
