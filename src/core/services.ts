@@ -1134,7 +1134,6 @@ export async function createServices(
       scheduler.rules().filter((rule) => rule.projectId === projectId).length,
     fileRulesOf: (repoId) => scheduler.fileRules(repoId).length,
     probe: host.mediaProbe,
-    groupedByProject: () => settings.getAppearance().crewGrouping === "project",
     knowledge,
     store: settings,
     // The kept sign-in names its login before its first health read, so the person's own projects never ring together at start.

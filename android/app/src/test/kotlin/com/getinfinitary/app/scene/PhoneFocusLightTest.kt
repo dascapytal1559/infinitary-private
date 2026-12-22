@@ -15,7 +15,9 @@ import org.junit.Test
  * that crewmate's project on every computer with the desktop's own light, and the home's look spotlight (the Home
  * orbits panel the captain approved, INF-571) keeps only working crew, or only crew waiting on the captain, in full
  * light. The readings are the desktop's focusLight.ts for one board of two computers and two projects, as summaries
- * open, move and close under each spotlight.
+ * open, move and close under each spotlight. Kun's design pass on the fork's features, row 46, which the captain
+ * answered yes, drops a sun's resting glow: each step also holds each project's sun's glow, which shows only while it is
+ * lit.
  */
 class PhoneFocusLightTest {
     @Test
@@ -26,6 +28,8 @@ class PhoneFocusLightTest {
         val steps = readings["steps"].list
         val duration = readings["durationMs"].numeric!! / 1000
         val state = HashMap<String, Double>()
+        val suns = (steps[0]["glow"] as JsonObject).keys.sorted()
+        val glows = HashMap<String, Double>()
         for ((index, step) in steps.withIndex()) {
             val spotlight = step["spotlight"].text
             val crew = facts.keys.sorted().map {
@@ -39,6 +43,11 @@ class PhoneFocusLightTest {
             for ((id, value) in light) {
                 assertNotNull("step $index, $id", state[id])
                 assertEquals("step $index ($spotlight), $id", value.numeric!!, state[id]!!, 0.000001)
+            }
+            PhoneFocusLight.glow(suns.map { it to (it == lit) }, glows, step["elapsedMs"].numeric!! / 1000, duration)
+            for ((id, value) in step["glow"] as JsonObject) {
+                assertNotNull("step $index, the sun of $id", glows[id])
+                assertEquals("step $index, the sun of $id", value.numeric!!, glows[id]!!, 0.000001)
             }
         }
     }

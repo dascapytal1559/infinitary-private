@@ -7,7 +7,8 @@ enum PhoneCrewPainter {
     }
     static func draw(_ frame: PhoneSceneMotion.Frame, roster: PhoneSceneRoster, now: Double, still: Bool,
                      in context: inout ScenePen, palette: CharacterPainter.Palette,
-                     suns: PhoneSceneSuns = .none, sunLights: [String: Double] = [:], zoom: CGFloat = 1) {
+                     suns: PhoneSceneSuns = .none, sunLights: [String: Double] = [:], sunGlows: [String: Double] = [:],
+                     zoom: CGFloat = 1) {
         // The large fleet's star dust lies under everything else, each grain its own mix of the accent and the quiet foreground.
         for grain in frame.dust where grain.alpha > 0.005 {
             context.fill(circle(grain.point, grain.size), with: .color(palette.acc.mix(palette.quiet, grain.tint).color(grain.alpha * palette.boost)))
@@ -33,7 +34,10 @@ enum PhoneCrewPainter {
         // the farthest group on its ring to the nearest, as the frame lists the crew.
         let groups = suns.images.isEmpty ? [] : PhoneSceneSuns.groups(roster).compactMap { group in frame.places[group.id].map { (id: group.id, at: $0) } }
             .sorted { $0.at.near < $1.at.near }
-        for group in groups { glow(at: group.at.center, suns: suns, light: sunLights[group.id] ?? 1, zoom: zoom, in: &context, palette: palette) }
+        for group in groups {
+            guard let lit = sunGlows[group.id], lit > 0 else { continue }
+            glow(at: group.at.center, suns: suns, light: lit, zoom: zoom, in: &context, palette: palette)
+        }
         let near = groups.isEmpty ? frame.glyphs : frame.glyphs.filter { $0.depth >= 0.5 }
         if !groups.isEmpty {
             for glyph in frame.glyphs where glyph.depth < 0.5 {

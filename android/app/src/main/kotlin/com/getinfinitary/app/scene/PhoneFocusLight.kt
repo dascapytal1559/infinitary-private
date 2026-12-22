@@ -63,4 +63,24 @@ object PhoneFocusLight {
         state.keys.retainAll(present)
         return moving
     }
+
+    /**
+     * Each sun's glow by its group id, moved toward full while its project is lit and toward none otherwise by `elapsed`
+     * of a `duration` move, as the desktop's `lightFrame` eases a sun's glow: no sun glows at rest. Returns whether any
+     * glow still moves.
+     */
+    fun glow(suns: List<Pair<String, Boolean>>, state: MutableMap<String, Double>, elapsed: Double, duration: Double): Boolean {
+        val move = if (duration <= 0) 1.0 else min(1.0, max(0.0, elapsed) / duration)
+        val present = HashSet<String>(); var moving = false
+        for ((id, lit) in suns) {
+            if (!present.add(id)) continue
+            val target = if (lit) 1.0 else 0.0
+            val was = state[id] ?: target
+            val glow = if (abs(target - was) <= move) target else was + (if (target > was) 1 else -1) * move
+            state[id] = glow
+            if (glow != target) moving = true
+        }
+        state.keys.retainAll(present)
+        return moving
+    }
 }

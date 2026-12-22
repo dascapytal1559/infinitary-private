@@ -282,7 +282,7 @@ const actionLines = {
       file: z.string().trim().min(1).nullable(),
     }),
     // i18n-exempt: served to the first mate, a model, never shown
-    line: "Set or clear a project's icon, shown at the center of its crew on the home page (projectId from the current projects): file is a PNG, JPEG, WebP or SVG picture, a path in the project's repository or the whole path of a picture the captain attached, and null clears it. Do it when the captain asks. Also do it on your own when you set up a project, and once for each project a wake names as having none: use the repository's own app icon or favicon if it has one, and leave the project without one if it has none; never draw or generate one.",
+    line: "Set or clear a project's icon, shown at the center of its crew on the home page (projectId from the current projects): file is a PNG, JPEG, WebP or SVG picture, a path in the project's repository or the whole path of a picture the captain attached, and null clears it. Do it only when the captain asks, from the picture they name or the repository's own app icon or favicon; a project without one shows its key. Never draw or generate one.",
     toRequest: (v) => [v.projectId, v.file === null ? null : { path: v.file as string }],
     readValue: (c) => ({
       projects: (c as ProjectView[])

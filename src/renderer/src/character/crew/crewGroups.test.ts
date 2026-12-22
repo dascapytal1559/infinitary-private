@@ -552,6 +552,26 @@ describe("the stage grouped by project", () => {
     expect(alpha(lit, "shop-home")).toBeCloseTo(alpha(frame, "shop-home") * OUT_OF_FOCUS_LIGHT);
   });
 
+  // Kun's design pass on the fork's features, row 46, which the captain
+  // answered yes: "Drop the resting glow ... A sun glows only while its
+  // project is lit".
+  it("glows no sun at rest, and only the lit project's, easing in and out with its light", () => {
+    const frame = stage(["web-home", "shop-home"]).update(0, true);
+    const projectOf = (id: string) => PROJECT_OF[id];
+    const state = new Map<string, number>();
+    const glows = (project: string | null, elapsed: number, duration: number) =>
+      Object.fromEntries(
+        (lightFrame(frame, { project, projectOf }, state, elapsed, duration).suns ?? []).map(
+          (sun) => [sun.projectId, sun.glow ?? 0],
+        ),
+      );
+    expect(glows(null, 0, 360)).toEqual({ website: 0, shop: 0 });
+    expect(glows("shop", 180, 360)).toEqual({ website: 0, shop: 0.5 });
+    expect(glows("shop", 180, 360)).toEqual({ website: 0, shop: 1 });
+    expect(glows(null, 180, 360)).toEqual({ website: 0, shop: 0.5 });
+    expect(glows(null, 1, 0)).toEqual({ website: 0, shop: 0 });
+  });
+
   // The captain's ask: Scratch workers orbiting in the center sit above other projects.
   it("orders center (Scratch) crew and programs after other projects' regardless of depth", () => {
     const model = stage([

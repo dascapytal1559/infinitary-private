@@ -291,14 +291,16 @@ The board's project carries the group that rings it as `organization`, its id an
 While the crew is grouped by project, each project group shows a sun at its seat in place of a name under the group (the captain's INF-20 plan: the icon alone, the worker words kept where they are).
 The first mate's ring keeps its middle project's name under the formation, and groups by computer keep theirs.
 
-- **Settings → Appearance → Project labels** chooses the sun's mark: **Icons**, the default, or **Names**, which puts the project's name where the icon was, inside the same button over the same glow.
+- **Settings → Appearance → Project labels** chooses the sun's mark: **Icons**, the default, or **Names**, which puts the project's name where the icon was, inside the same button.
   A name is one line of 14 px medium, at most 150 px wide and no wider than the room to the next group on its line less 8 px, cut with an ellipsis; the summary and the accessible name keep it whole.
   Each computer and each phone keeps its own choice, and it is kept while grouping is off.
 - The sun is the project's icon at 30 px with a 7 px corner radius, drawn between the far and near crew layers, so a worker on the near half of the orbit passes in front of it and one on the far half behind it.
   The center orbit holding Scratch and built-in workers comes last in each of those two layers, over the other groups' workers there, on the desktop, iOS and Android apps (`byLayer` in `computers.ts`, `PhoneSceneRoster.swift`, `PhoneSceneMotion.kt`), and its labels are in front of theirs ("Crew labels").
   At rest every group's orbits stand clear of the center orbit; while the groups glide to new seats, or where a program in Scratch circles out to a neighboring group, another project's near-half wires may briefly cross over a Scratch shape on the far half.
   It follows the seat's spring every frame and keeps its size at every scene scale, as labels do.
-- A glow in the wire accent sits behind it, painted on the far canvas: 46 px in radius, 0.10 opacity at the center (0.12 in light themes), 45% of that at 0.45 of the radius and none at the edge.
+- A sun glows only while its project is lit: while the window is focused on it, the sun or its pill is rested on or focused, one of its crew's summaries is open, or its organization's name is rested on.
+  At rest no sun glows, since glow marks what is active (Kun's design pass on the fork's features, row 46).
+  The glow, in the wire accent behind the sun and painted on the far canvas, is 46 px in radius, 0.10 opacity at the center (0.12 in light themes), 45% of that at 0.45 of the radius and none at the edge; it eases in and out over the light's own move (`lightFrame`'s `glow`, `PhoneFocusLight.glow`).
 - The sun is a button and one Tab stop, named by the project.
   Resting on it or focusing it opens the Project summary and lights that project's crew; Enter or a click focuses the window on the project, as its project pill does, and Esc releases that focus.
   A near-half worker over the sun takes the pointer; otherwise the sun does.
@@ -311,12 +313,12 @@ The home draws the chosen picture to PNG (`ProjectIcons`, `src/main/mediaProbe.t
 The board's project view carries that hash, `inf:projects:icon` reads the picture by it, and `inf:projects:set-icon` sets or clears it, so a phone and a Windows computer read a picture once and keep it.
 Both reach every paired view (`reach: "views"`): a window on another computer sends the bytes of the picture chosen there, and a path names a file on the first mate's computer whichever device asks, as a whole path typed in a view's Settings does (`docs/custom-api.md`, "Connection file").
 Settings → Projects shows the icon beside each project and offers Change and Remove on the project's page.
-The first mate sets or clears one with `app_change`'s `project-icon`: when asked, when it sets up a project, and once for each project a `project-icons` wake names while the crew are grouped by project.
-It sets a group's under `groupId`, from the whole path of a picture, only when asked: no wake names a group.
+The first mate sets or clears one with `app_change`'s `project-icon` only when asked, so a new project shows its key until someone asks for an icon.
+It sets a group's under `groupId` the same way, from the whole path of a picture.
 A project without an icon shows its key on a tile on the home page, on the desktop, iPhone, iPad and Android apps: `--bg-3`, a 1 px `--line-2` border, the letters in `--fg-2` at weight 500.
 The tile is the picture's own 30 px square, and its letters shrink to fit it: one or two are 14 px, three 11 px and four 8.5 px at -0.06em, each smaller still when a wide set such as `WWW` would come within 4 px of the border (`ProjectIcon`, `PhoneSceneSuns.picture`; the captain's "smaller text to accommodate the same size icon").
 Settings → Projects' tiles, which sit beside the printed key, keep the project's initial, as a phone does for a home that sends no key.
-`projectIcons.test.ts` holds the setting, the reading and the asking, and `tests/browser/crew-project-keys.test.ts` the key inside the home page's square tile, as `PhoneCrewGroupsTests` and `PhoneProjectLabelsTest` do on the phones.
+`projectIcons.test.ts` holds the setting and the reading, and `tests/browser/crew-project-keys.test.ts` the key inside the home page's square tile, as `PhoneCrewGroupsTests` and `PhoneProjectLabelsTest` do on the phones.
 
 ## Visible seats
 

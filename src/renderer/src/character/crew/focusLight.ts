@@ -98,13 +98,12 @@ export function lightFrame(
   const present = new Set<string>();
   let changed = false;
   const step = durationMs <= 0 ? 1 : Math.min(1, Math.max(0, elapsedMs) / durationMs);
-  const ease = (key: string, target: number): number => {
+  // `span` is the whole move's distance, so every value crosses it in one `durationMs`.
+  const ease = (key: string, target: number, span = 1 - OUT_OF_FOCUS_LIGHT): number => {
     present.add(key);
     const was = state.get(key) ?? target;
     const light =
-      Math.abs(target - was) <= step * (1 - OUT_OF_FOCUS_LIGHT)
-        ? target
-        : was + Math.sign(target - was) * step * (1 - OUT_OF_FOCUS_LIGHT);
+      Math.abs(target - was) <= step * span ? target : was + Math.sign(target - was) * step * span;
     state.set(key, light);
     return light;
   };
@@ -122,13 +121,16 @@ export function lightFrame(
     if (among) return !ids.some((id) => among.has(id));
     return !input.computers && project !== null && !ids.includes(project);
   };
+  const projectLit = (id: string): boolean =>
+    input.among ? input.among.has(id) : !input.computers && input.project === id;
   const suns = frame.suns?.map((sun) => {
     const out = projectsOut([sun.projectId]);
     // A project id never collides with a task id's key.
     const light = ease(`sun:${sun.projectId}`, out ? OUT_OF_FOCUS_LIGHT : 1);
-    if (light === 1) return sun;
+    const glow = ease(`glow:${sun.projectId}`, projectLit(sun.projectId) ? 1 : 0, 1);
+    if (light === 1 && glow === 0) return sun;
     changed = true;
-    return { ...sun, light };
+    return { ...sun, ...(light === 1 ? {} : { light }), ...(glow === 0 ? {} : { glow }) };
   });
   const organizations = frame.organizations?.map((mark) => {
     const light = ease(

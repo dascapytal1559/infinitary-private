@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "fork-project-suns-glow-when-lit",
+      "kind": "improvement",
+      "title": "Project suns",
+      "body": "On Home, a project's sun now glows only while its project is lit, such as while you rest on it or focus the window on it, and the first mate gives a project an icon only when you ask, so a new project shows its key.",
+      "area": "fork",
+      "noPicture": "A fork build's note shows no pictures.",
+      "noDocsSite": "This fork publishes no help site.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

@@ -2,7 +2,6 @@ import { createHash } from "node:crypto";
 import { lstat, readFile, realpath } from "node:fs/promises";
 import { resolve } from "node:path";
 import { PROJECT_ICON_MAX_BYTES, projectIconTypeOf } from "@shared/projectIcon";
-import type { WakeFacts } from "../orchestrator/wakes";
 import type { MediaProbe } from "../pi/cardImages";
 import type { ProjectStore } from "../storage/projectStore";
 import type { RepoRegistry } from "./repoRegistry";
@@ -19,9 +18,6 @@ export class ProjectIcons {
       probe: MediaProbe | undefined;
       /** The board reads its projects again. */
       changed: () => void;
-      /** Whether the crew are grouped by project, so an icon would be seen on the home page. */
-      shown: () => boolean;
-      tell: (facts: Extract<WakeFacts, { kind: "project-icons" }>) => void;
     },
   ) {}
 
@@ -52,28 +48,6 @@ export class ProjectIcons {
     this.options.projects.icons.set(projectId, { hash, png });
     this.options.changed();
     return { ...named, cleared: false };
-  }
-
-  /**
-   * Ask the first mate, once per project, to set the icon of each project
-   * that has none, while the icons would be seen.
-   */
-  ask(): void {
-    if (!this.options.shown()) return;
-    const { icons } = this.options.projects;
-    const have = icons.hashes();
-    const asked = icons.asked();
-    const projects = this.options.projects
-      .list()
-      .filter((project) => project.kind === "repo" && project.archivedAt === null)
-      .filter((project) => !have.has(project.id) && !asked.has(project.id))
-      .flatMap((project) => {
-        const folders = this.folders(project.id);
-        return folders.length > 0 ? [{ id: project.id, name: project.name, folders }] : [];
-      });
-    if (projects.length === 0) return;
-    for (const project of projects) icons.markAsked(project.id);
-    this.options.tell({ kind: "project-icons", projects });
   }
 
   /** A project's own repository folders; none for the personal workspace's. */
