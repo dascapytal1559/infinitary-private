@@ -17,7 +17,7 @@ source:
   "#add-a-computer-that-only-takes-work":
     "5984b9c3f468ad3f"
   "#a-computer-that-runs-work":
-    "c918b32c4789e214"
+    "c2802d2ce6edc68b"
   "#keep-a-computer-awake-while-it-works":
     "b15bd2620c0aef19"
   "#disk-space-on-a-computer-that-runs-work":
@@ -201,7 +201,7 @@ Linux 컴퓨터는 누가 쓰고 있는지 알 수 없어요.
 일을 실행하는 컴퓨터를 제거하면 먼저 병합되지 않은 일을 되가져와요.
 
 컴퓨터 행의 **Infinitary 다시 시작**은 그곳의 Infinitary를 종료했다가 여는 것처럼 다시 시작하고, 그곳의 다른 것은 바꾸지 않아요.
-먼저 크루의 일을 최대 1분 동안 저장하고, 저장하는 동안 **나중에 다시 시작**으로 다시 시작을 그만둘 수 있어요.
+먼저 크루의 일을 최대 1분 동안 저장하고, 저장하는 동안 **다시 시작 취소**으로 다시 시작을 그만둘 수 있어요.
 주소로 추가한 컴퓨터는 내 SSH로 다시 시작해서, 그곳의 Infinitary가 멈춰 있어도 돼요.
 부탁하면 일등항해사도 다시 시작할 수 있어요.
 

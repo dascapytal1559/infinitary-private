@@ -17,7 +17,7 @@ source:
   "#add-a-computer-that-only-takes-work":
     "5984b9c3f468ad3f"
   "#a-computer-that-runs-work":
-    "c918b32c4789e214"
+    "c2802d2ce6edc68b"
   "#keep-a-computer-awake-while-it-works":
     "b15bd2620c0aef19"
   "#disk-space-on-a-computer-that-runs-work":
@@ -204,7 +204,7 @@ Gói cài đặt và lệnh `infinitary` vẫn ở phiên bản đã cài; gỡ 
 Một máy tính không giữ được bản sao riêng vẫn cần một cú nhấp và mật khẩu tài khoản để cập nhật gói Ubuntu.
 
 **Khởi động lại Infinitary** trên hàng của một máy tính sẽ khởi động lại Infinitary ở đó, như khi thoát rồi mở lại, mà không thay đổi gì ở đó.
-Công việc của thủy thủ đoàn máy đó được lưu trước, tối đa một phút, và **Khởi động lại sau** để việc khởi động lại diễn ra trong lúc lưu.
+Công việc của thủy thủ đoàn máy đó được lưu trước, tối đa một phút, và **Hủy khởi động lại** để việc khởi động lại diễn ra trong lúc lưu.
 Một máy tính bạn đã thêm bằng địa chỉ sẽ khởi động lại qua SSH của bạn, cách này vẫn hoạt động ngay cả khi Infinitary ở đó bị treo.
 Thuyền phó cũng có thể khởi động lại một máy khi bạn yêu cầu.
 

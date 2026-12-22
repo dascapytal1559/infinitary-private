@@ -17,7 +17,7 @@ source:
   "#add-a-computer-that-only-takes-work":
     "5984b9c3f468ad3f"
   "#a-computer-that-runs-work":
-    "c918b32c4789e214"
+    "c2802d2ce6edc68b"
   "#keep-a-computer-awake-while-it-works":
     "b15bd2620c0aef19"
   "#disk-space-on-a-computer-that-runs-work":
@@ -199,7 +199,7 @@ Linux 電腦無法判斷是否有人在使用它。
 移除一台執行工作的電腦時，會先把它尚未合併的工作帶回來。
 
 電腦那一列的 **重新啟動 Infinitary** 會讓那裡的 Infinitary 重新啟動，就像結束後再打開一樣，那裡什麼都不變。
-它的船員的工作會先儲存，最多一分鐘，儲存期間 **稍後重新啟動** 可以取消這次重新啟動。
+它的船員的工作會先儲存，最多一分鐘，儲存期間 **取消重新啟動** 可以取消這次重新啟動。
 你用位址加入的電腦會透過你的 SSH 重新啟動，即使那裡的 Infinitary 卡住了也可以。
 你請大副重新啟動時，它也可以重新啟動。
 

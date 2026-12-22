@@ -17,7 +17,7 @@ source:
   "#add-a-computer-that-only-takes-work":
     "5984b9c3f468ad3f"
   "#a-computer-that-runs-work":
-    "c918b32c4789e214"
+    "c2802d2ce6edc68b"
   "#keep-a-computer-awake-while-it-works":
     "b15bd2620c0aef19"
   "#disk-space-on-a-computer-that-runs-work":
@@ -199,7 +199,7 @@ Pressione **+ Rodando como outro usuário** para criar o comando dele.
 Remover um computador que roda trabalho traz de volta primeiro o trabalho não mesclado dele.
 
 **Reiniciar o Infinitary** na linha de um computador inicia o Infinitary lá de novo, como fechar e abrir, sem mudar nada lá.
-O trabalho da tripulação dele é salvo primeiro, por no máximo um minuto, e **Reiniciar mais tarde** desiste do reinício enquanto salva.
+O trabalho da tripulação dele é salvo primeiro, por no máximo um minuto, e **Cancelar reinício** desiste do reinício enquanto salva.
 Um computador que você adicionou pelo endereço reinicia pelo seu SSH, o que funciona mesmo quando o Infinitary lá está travado.
 Seu imediato também pode reiniciar um quando você pede.
 
