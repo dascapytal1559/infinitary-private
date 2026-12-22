@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "fork-dispatcher-channels-in-one-file",
+      "reason": "Moves the fork's own channels out of the dispatcher into one file under the size check's warning line; no channel changes."
+    }
+  ]
+}

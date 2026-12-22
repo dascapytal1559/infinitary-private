@@ -57,7 +57,7 @@ import {
   createCatalogDispatch,
 } from "./dispatcher/catalogDispatch";
 import { crewGroupingHandlers } from "./dispatcher/crewGroupingHandlers";
-import { forkStarHandlers } from "./dispatcher/forkStarHandlers";
+import { forkChannels } from "./dispatcher/forkChannels";
 import { integrationHandlers } from "./dispatcher/integrationHandlers";
 import { knowledgeHandlers } from "./dispatcher/knowledgeHandlers";
 import { localYesHandlers } from "./dispatcher/localYesHandlers";
@@ -88,7 +88,6 @@ import {
   readPanelLibrary,
 } from "./personal/panelLibrary";
 import { answerPhoneAsk, isPhoneAsk, phoneOnly } from "./phoneAsks";
-import { phonePushKeyChannels } from "./phonePushKey";
 import type { CustomApiFileSource } from "./pi/customApiFileSource";
 import type { AuthInteractionBridge } from "./pi/piAuth";
 import { releaseNotesView } from "./releaseNotes/shown";
@@ -899,8 +898,6 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
       return { ...note, open };
     },
 
-    "inf:cards:step-password": (input) => services.supervisor.hostOps.runStepPassword(input),
-
     "inf:cards:seen": (cardId, offerId) => {
       services.supervisor.cards.seen(cardId, offerId);
       return { ok: true as const };
@@ -1147,7 +1144,7 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
 
     ...appearanceHandlers(services),
     ...crewGroupingHandlers(services, (look) => outer("inf:settings:appearance:set", [look])),
-    ...forkStarHandlers(services),
+    ...forkChannels(services),
 
     // What a panel reads of each named setting (`settings.current`): the
     // line's own current answer, cut to its panel value (src/shared/panelSettings.ts).
@@ -1220,8 +1217,6 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
     },
     ...plainSettingsChannels(services),
     "inf:settings:notifications:get": () => services.settings.getNotificationsEnabled(),
-
-    "inf:settings:notifications:cards": () => services.settings.getNotifications(),
 
     "inf:settings:notifications:set": (enabled, cards) => {
       services.settings.setNotifications(enabled, cards);
@@ -1352,8 +1347,6 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
     "inf:live-voice:key:set": (key) => services.liveVoice.setKey(key),
     "inf:live-voice:key:remove": () => services.liveVoice.removeKey(),
     "inf:call:shown": () => ({ shown: true }),
-
-    ...phonePushKeyChannels(services),
 
     "inf:decisions:use:set": (request) => {
       const view = services.decisions.setUse(request);
