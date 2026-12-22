@@ -22,8 +22,10 @@ import type { UpdateStepPresses } from "./updateStep";
 /**
  * The fork's one update part (FORK.md, "Updating itself"), drawn by the
  * top-right notice and the Version row alike: one top row (when main was last
- * read with a small Check for updates beside it, or what the build, save or
- * restart is doing while one is) over a branching graph. Upstream's dotted
+ * read with a small Check for updates beside it) over a branching graph.
+ * What shows only while a build, save, restart or failure is under way - its
+ * line and progress, Restart later and the work a save waits for - sits below
+ * the graph, so the graph keeps its place as they come and go. Upstream's dotted
  * line runs along the top; the fork's solid track leaves it at the commit the
  * two last shared and runs to the right edge through the running build, the
  * kept build and local main. Each action sits at its commit, Build at local
@@ -735,7 +737,7 @@ export function ForkUpdatePart({
   const checkKeys = useCommandKeys("updates.check");
   if (!step) return null;
   const { fork } = step;
-  // Idle, the top row says when main was last read; it says what is happening only while something is.
+  // Below the graph, a line says what is happening only while something is.
   const active =
     step.state === "building" ||
     step.state === "failed" ||
@@ -762,21 +764,11 @@ export function ForkUpdatePart({
         style={{ display: "flex", alignItems: "center", justifyContent: "flex-start", gap: 3 }}
       >
         <div
-          data-update-line=""
-          role={step.problem ? "alert" : "status"}
-          style={{
-            minWidth: 0,
-            fontSize: "var(--text-sm)",
-            color: step.problem ? "var(--warn)" : active ? "var(--fg-1)" : "var(--fg-3)",
-          }}
+          data-update-checked=""
+          role="status"
+          style={{ minWidth: 0, fontSize: "var(--text-sm)", color: "var(--fg-3)" }}
         >
-          {active ? step.headline : checked}
-          {active && step.percent !== undefined && (
-            <>
-              {" "}
-              <span style={{ fontFamily: "var(--font-mono)" }}>{Math.round(step.percent)}%</span>
-            </>
-          )}
+          {checked}
         </div>
         <IconButton
           label={UPDATE_WORDS.check}
@@ -806,30 +798,6 @@ export function ForkUpdatePart({
           </svg>
         </IconButton>
       </div>
-      {step.percent !== undefined && (
-        <progress
-          aria-label={step.headline}
-          value={step.percent}
-          max={100}
-          style={{ width: "100%", accentColor: "var(--accent)" }}
-        />
-      )}
-      {(step.waiting?.length ?? 0) > 0 || later ? (
-        <div style={{ display: "flex", alignItems: "center", gap: "var(--space-2)" }}>
-          <div style={{ flex: 1, minWidth: 0 }}>
-            {step.waiting?.map((task) => (
-              <div
-                key={task}
-                data-update-waiting=""
-                style={{ fontSize: "var(--text-sm)", color: "var(--fg-3)" }}
-              >
-                {UPDATE_WORK_WORDS.waitingFor(task)}
-              </div>
-            ))}
-          </div>
-          {later && <StepButton button={later} variant="ghost" onAction={onAction} />}
-        </div>
-      ) : null}
       <Graph
         fork={fork}
         now={now}
@@ -838,6 +806,50 @@ export function ForkUpdatePart({
         cutout={cutout}
         onAction={onAction}
       />
+      {later && (
+        <div data-update-later-row="" style={{ display: "flex", justifyContent: "flex-end" }}>
+          <StepButton button={later} variant="ghost" onAction={onAction} />
+        </div>
+      )}
+      {active && (
+        <div
+          data-update-line=""
+          role={step.problem ? "alert" : "status"}
+          style={{
+            fontSize: "var(--text-sm)",
+            color: step.problem ? "var(--warn)" : "var(--fg-1)",
+          }}
+        >
+          {step.headline}
+          {step.percent !== undefined && (
+            <>
+              {" "}
+              <span style={{ fontFamily: "var(--font-mono)" }}>{Math.round(step.percent)}%</span>
+            </>
+          )}
+        </div>
+      )}
+      {step.percent !== undefined && (
+        <progress
+          aria-label={step.headline}
+          value={step.percent}
+          max={100}
+          style={{ width: "100%", accentColor: "var(--accent)" }}
+        />
+      )}
+      {(step.waiting?.length ?? 0) > 0 && (
+        <div>
+          {step.waiting?.map((task) => (
+            <div
+              key={task}
+              data-update-waiting=""
+              style={{ fontSize: "var(--text-sm)", color: "var(--fg-3)" }}
+            >
+              {UPDATE_WORK_WORDS.waitingFor(task)}
+            </div>
+          ))}
+        </div>
+      )}
     </div>
   );
 }

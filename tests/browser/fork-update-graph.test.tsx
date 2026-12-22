@@ -43,7 +43,7 @@ const FORK: ForkUpdate = {
     base: { commit: "260ee2d" },
   },
 };
-const status = (fork: ForkUpdate): UpdateStatus => ({
+const status = (fork: ForkUpdate, over: Partial<UpdateStatus> = {}): UpdateStatus => ({
   currentVersion: "0.8.18",
   channel: "stable",
   latestVersion: fork.main.commit,
@@ -53,6 +53,7 @@ const status = (fork: ForkUpdate): UpdateStatus => ({
   checkedAt: NOW - 60_000,
   source: { branch: "main", behind: fork.behind },
   fork,
+  ...over,
 });
 
 beforeEach(openSize);
@@ -65,12 +66,12 @@ afterEach(() => {
   }
 });
 
-function draw(fork: ForkUpdate, width: number): HTMLElement {
+function draw(fork: ForkUpdate, width: number, over: Partial<UpdateStatus> = {}): HTMLElement {
   const host = document.createElement("div");
   host.style.cssText = `width:${width}px;box-sizing:border-box;padding:14px 16px;background:var(--bg-2);margin:40px`;
   document.body.append(host);
   const root = createRoot(host);
-  flushSync(() => root.render(<ForkUpdatePart status={status(fork)} now={NOW} />));
+  flushSync(() => root.render(<ForkUpdatePart status={status(fork, over)} now={NOW} />));
   roots.push({ unmount: () => root.unmount(), host });
   return host;
 }
@@ -142,7 +143,7 @@ test.each([380, 520])("keeps every popup inside a %s px part's own padding", asy
 test.each([380, 520])("sits on the panel grid at %s px", (width) => {
   const host = draw(FORK, width);
   const { left, right } = inner(host);
-  const line = host.querySelector("[data-update-line]") as HTMLElement;
+  const line = host.querySelector("[data-update-checked]") as HTMLElement;
   const stem = host.querySelector("svg line") as SVGLineElement;
   // The stem starts flush with the Checked text: its round cap reaches the text's own edge.
   expect(Math.abs(rect(stem).left - rect(line).left)).toBeLessThanOrEqual(1);
@@ -174,4 +175,25 @@ test("runs the fork's track to the right edge when running is local main", () =>
   expect(Math.max(...track.map((element) => rect(element).right))).toBeCloseTo(right - 5, 0);
   const point = host.querySelector("[data-fork-point='running main']") as HTMLElement;
   expect(rect(point).right).toBeCloseTo(right, 0);
+});
+
+// The captain's ask: "new context is added above the branching graph, which causes a lot of
+// shifting of positions that are unnecessary", so what a save adds goes below the graph.
+test("keeps the graph in place while a save adds its line, Restart later and the work it waits for", () => {
+  const graphTop = (host: HTMLElement) =>
+    rect(host.querySelector("[data-fork-track] svg") as Element).top - rect(host).top;
+  const built = { ...FORK, built: FORK.main, unbuilt: 0 };
+  const idle = draw(built, 380);
+  const saving = draw(built, 380, {
+    work: {
+      state: "saving",
+      tasks: [
+        "Send Apple Health workouts from the location recorder",
+        "Show a scannable barcode and the attachment on gift cards",
+      ],
+      until: NOW + 300_000,
+    },
+  });
+  expect(saving.querySelectorAll("[data-update-waiting]")).toHaveLength(2);
+  expect(graphTop(saving)).toBe(graphTop(idle));
 });

@@ -195,6 +195,12 @@ export function UpdatePanel({
     >
       {status.fork ? (
         <>
+          <ForkUpdatePart
+            status={status}
+            presses={presses}
+            now={now}
+            {...(onAction ? { onAction } : {})}
+          />
           {status.askedFrom && (
             <div
               data-update-asked-from
@@ -203,12 +209,6 @@ export function UpdatePanel({
               {m.viewHomeUpdateAskedFrom({ name: status.askedFrom })}
             </div>
           )}
-          <ForkUpdatePart
-            status={status}
-            presses={presses}
-            now={now}
-            {...(onAction ? { onAction } : {})}
-          />
         </>
       ) : (
         <>

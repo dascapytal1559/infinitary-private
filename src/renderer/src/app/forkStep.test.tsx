@@ -205,7 +205,9 @@ describe("the fork's update part", () => {
     expect(markup).not.toContain("data-update-installed");
   });
 
-  it("says what a build, a save or a failure is doing in the top row only while it does", () => {
+  // "move the conditional content to below the branching graph".
+  it("says what a build, a save or a failure is doing below the graph only while it does", () => {
+    expect(markup).not.toContain("data-update-line");
     const building = html(
       <ForkUpdatePart
         status={status(
@@ -216,8 +218,9 @@ describe("the fork's update part", () => {
       />,
     );
     const top = building.match(/data-update-top=""[\s\S]*?<\/button>/)?.[0] ?? "";
-    expect(text(top)).toContain("Building.");
-    expect(text(top)).not.toContain("Checked");
+    expect(text(top)).toContain(m.updateForkChecked({ time: "4:59 PM" }));
+    expect(text(top)).not.toContain("Building.");
+    expect(building).toMatch(/data-fork-track=""[\s\S]*data-update-line=""[^>]*>Building\./);
     const failed = html(<ForkUpdatePart status={status({ ...MOVED, failed: true })} now={NOW} />);
     expect(failed).toMatch(/role="alert"[^>]*>[^<]*did not build/);
   });
@@ -241,7 +244,8 @@ describe("the fork's update part", () => {
     expect(done).not.toContain('data-update-action="build"');
   });
 
-  it("puts Restart later beside the waiting line while work is saved", () => {
+  // "Restart later button should also be in its own row, preferably above all of the conditional worker statuses."
+  it("puts Restart later in its own row below the graph, above the waiting lines", () => {
     const saving = html(
       <ForkUpdatePart
         status={status(
@@ -251,8 +255,11 @@ describe("the fork's update part", () => {
         now={NOW}
       />,
     );
-    expect(saving).toMatch(/data-update-waiting[\s\S]*data-update-action="later"/);
-    expect(saving).not.toMatch(/data-fork-point[^>]*>[\s\S]*data-update-action="later"/);
+    const row = saving.match(/<div data-update-later-row=""[^>]*>[\s\S]*?<\/button><\/div>/)?.[0];
+    expect(text(row ?? "").trim()).toBe(m.updateForkRestartLater());
+    expect(saving).toMatch(
+      /data-fork-track=""[\s\S]*data-update-later-row=""[\s\S]*data-update-line=""[\s\S]*data-update-waiting=""/,
+    );
   });
 
   // "+N badges as clamped hover/focus/click popups": each stretch's count sits on its own line.
