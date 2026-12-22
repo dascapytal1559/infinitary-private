@@ -109,10 +109,11 @@ import Observation
     /// restart when its id moves twice in one frame, and the last of several changes that arrived together went unread.
     @ObservationIgnored public var onSecretsChanged: (() -> Void)?
     /// Bumps when the computer says something a Settings page shows changed: an allowance reading, a sign-in on a
-    /// computer that runs work, an automation or a project. The page that is open reads again.
+    /// computer that runs work, an automation, a project or the look, which holds the fork's feature stars. The page
+    /// that is open reads again.
     public private(set) var settingsRevision = 0
     /// The pushes and events the computer's own Settings pages read again on.
-    private static let settingsPushes: Set<String> = ["inf:quota", "inf:models:changed", "inf:devices:sign-ins"]
+    private static let settingsPushes: Set<String> = ["inf:quota", "inf:models:changed", "inf:devices:sign-ins", "inf:shell:preferences"]
     private static let settingsEvents: Set<String> = [
         "firstmate_note", "personalized", "repo_setup", "repo_configured", "repo_runs_on", "repo_batch", "repo_queue", "repo_unregistered",
     ]

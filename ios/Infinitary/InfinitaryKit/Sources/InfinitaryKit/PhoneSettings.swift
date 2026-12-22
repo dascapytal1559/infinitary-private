@@ -426,6 +426,16 @@ import Observation
 
     public func openFeature(_ id: String) { featureID = id; feature = nil; buildFeature() }
 
+    /// Stars or unstars a feature on the computer, as its own Settings → Features does; the computer answers the list
+    /// again with its stars, so every window and this phone show the same ones.
+    public func setStar(_ feature: PhoneFeaturePage, on: Bool) async {
+        await change(feature.id) {
+            let areas = try await self.session.request(.forkStar, args: [feature.title, on], as: PhoneJSON.self)
+            self.answers[.features] = areas
+            self.buildFeatures()
+        }
+    }
+
     public func closeFeature() { featureID = nil; feature = nil }
 
     private func buildFeatures() {

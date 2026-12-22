@@ -201,4 +201,17 @@ describe("the phone's Features list and a feature's page", () => {
     expect(feature?.item).toBeUndefined();
     expect(feature?.why).toBeUndefined();
   });
+
+  // INF-589's design pass, row 39, which the captain chose: "The phone shows and
+  // sets the computer's stars. A star set anywhere shows everywhere."
+  it("marks what the computer stars, and offers a star only where the computer sends stars", () => {
+    const areas = forkFeatureList(undefined, ["Select chevrons"]);
+    expect(featuresPage({ areas, find: "padding cannot move" }).listed[0]?.rows).toEqual([
+      { id: "select-chevrons", name: "Select chevrons", starred: true },
+    ]);
+    expect(featurePage({ areas, id: "select-chevrons" }).feature?.starred).toBe(true);
+    expect(featurePage({ areas, id: "project-suns" }).feature?.starred).toBe(false);
+    const older = featurePage({ areas: forkFeatureList(), id: "select-chevrons" }).feature;
+    expect(older).not.toHaveProperty("starred");
+  });
 });

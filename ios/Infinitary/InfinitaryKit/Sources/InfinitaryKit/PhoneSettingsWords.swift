@@ -460,6 +460,8 @@ public struct PhoneFeaturesPage: Decodable, Sendable, Equatable {
         /// The feature's id, or its name from a computer that sends no id.
         public let id: String
         public let name: String
+        /// True when the computer stars it.
+        public let starred: Bool?
     }
     public let find: String
     public let listed: [PhoneListGroup<Row>]
@@ -481,4 +483,6 @@ public struct PhoneFeaturePage: Decodable, Sendable, Equatable, Identifiable {
     public let words: String
     public let why: Why?
     public let ask: PhoneProgramPage.Ask
+    /// Whether the computer stars it; nil from a computer that sends no stars, which offers none to press.
+    public let starred: Bool?
 }

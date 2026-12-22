@@ -85,6 +85,7 @@ const requests = {
   devicesAddedAddressAdd: "inf:devices:added-address:add",
   // The fork's own: Settings → Features (FORK.md) and Settings → Programs (docs/programs-list.md).
   forkFeatures: "inf:fork:features",
+  forkStar: "inf:fork:star",
   programs: "inf:programs:list",
   // A Report sheet's facts and its Send (docs/sharing.md, "A report of a model's words").
   reportPreview: "inf:settings:sharing:report-preview", report: "inf:settings:sharing:report",

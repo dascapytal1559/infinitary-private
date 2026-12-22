@@ -352,6 +352,10 @@ export const ACTION_EXCEPTIONS: Partial<Record<CoreInvokeChannel, ActionExceptio
     "window",
     "The captain's own pin in Tasks, on the task board or on the record; what the Tasks panel lists first, never an app setting",
   ],
+  "inf:fork:star": [
+    "window",
+    "The captain's own star on a fork feature in a phone's Settings → Features, the same bookmark as starredForkFeatures; it changes no behavior",
+  ],
   "inf:task:tags": [
     "window",
     "The captain's own Edit tags on a task's record; the first mate sets a task's tags with update_task, never an app setting",
@@ -650,7 +654,7 @@ export const ACTION_FIELD_EXCEPTIONS: Partial<
     ],
     starredForkFeatures: [
       "window",
-      "Fork feature bookmarks starred in Settings → Features on this computer; it changes no behavior",
+      "Fork feature bookmarks starred in Settings → Features on this computer or its phone; it changes no behavior",
     ],
   },
   "inf:settings:layout:set": {

@@ -1284,7 +1284,7 @@ A sentence the computer's own Settings says too has one owner both read, and the
 `pnpm check` refuses a script that is not current (`generate-phone-settings.ts --check`), so a change to a rule or a word on the computer reaches the phone in the same pull request.
 Where the computer's sentence says this computer, the phone's names the computer, as a computer that controls a first mate does (`docs/view.md`, "Settings on a view").
 `PhoneSettings` holds the pages: Settings reads all five as it opens, a page the computer refuses stays off the list, and out of reach each keeps its last reading.
-The open page reads again when the computer comes into reach and once the computer's words about accounts, allowance, projects or runbooks settle (`ReadOnlySession.settingsRevision`); Intelligence also reads every ten seconds and Automation every thirty.
+The open page reads again when the computer comes into reach and once the computer's words about accounts, allowance, projects, runbooks or its look settle (`ReadOnlySession.settingsRevision`); Intelligence also reads every ten seconds and Automation every thirty.
 On a phone the computer lets only read, every page shows with its switches and buttons off.
 Signing in, and making, changing or deleting, stay on the computer, and each page's last line says where.
 
@@ -1353,7 +1353,8 @@ The phone asks `inf:fork:features`, which a paired view may ask, and `featuresPa
 The list is Find, then each area in the answered order under its count, one line per feature with a star at its end once starred; the features upstream has since built its own way come last, greyed.
 A feature's page shows its area, what it does, and why the fork has it, or for a superseded one how upstream built it, with Ask about this and its star, faint until a tap, Return or Space fills it in the accent color.
 The names, words and area names are the table's own English in every language.
-Stars are the device's own, saved in the app's defaults by feature name and never sent, as each computer keeps its own (`PhoneForkStars`).
+The stars are the computer's own: each feature in the answer says whether the computer's look stars it, and a press asks `inf:fork:star`, which stars or unstars it there by name and answers the list again, so the star shows on the computer's Settings and every phone of that computer (`fork-stars-from-the-computer.md`).
+A computer whose build sends no stars shows none and offers no star to press.
 A computer that refuses the read leaves the row off the list, and out of reach the page keeps its last reading.
 
 ## Installing on a phone
