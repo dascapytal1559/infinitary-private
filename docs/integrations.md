@@ -134,6 +134,7 @@ A forge's change (GitHub, GitHub Enterprise, GitLab, Bitbucket and Bitbucket Dat
 A project is a repository (`/repos/{owner}/{repo}`, `/repositories/{workspace}/{repo}`, `projects/{KEY}/repos/{slug}`, in lower case) or a GitLab project (`/projects/{id}`); a read keeps one method in one project.
 The keys inside a project begin with a word no older key has (`changes`, `removals`, `project`), so a yes kept before them covers no call it did not cover then.
 A crewmate's card that offers Allow for this task is drawn in the captain's language with its answer beside the footer (the captain's pick "Answer in the footer"): rows name the project, the request in plain words (Add or change and the path inside the project) and the crewmate's reason; the exact call, the action's description and the sign-in line fold under The whole request, so no method or request text shows until it opens.
+The reason carries `data-inf-gist`, which the card's notification shows under its title (`docs/phone-push.md`, "What is sealed").
 A list under the rows gives each yes one line on how far it reaches, in the order of a change card's keys (⌘1 to ⌘3): Only this time, this one request; Allow for this task, any add or change in this project, or any removal, the same kind of request to the project itself, or to this address; Always allow here, the same from any task until removed in Settings, or Always allow, every use of the action, on an ask whose card keeps the whole action.
 One muted line names what the task's yes leaves asking, such as Deleting anything in it still asks; a removal's card is titled apart (Allow a removal on GitHub?).
 Calendar's `create_event` and `update_event` use the calendar, primary when omitted, and whom `send_updates` notifies; Gmail's `send_message` uses its recipients, to and cc together in any order.
@@ -834,6 +835,7 @@ An unsafe data reader cannot ask ahead: its calls wait one at a time ("A reader'
 
 The card is titled Allow this task to use GitHub?
 (`integrationAheadCard`, `src/core/orchestrator/integrationAheadCard.ts`): the crewmate's reason once when every row shares it, then The job needs, one ticked line per row saying in the task yes's words what its yes covers, such as Any add or change in octo/meterlab, a removal marked in the warning color, with each row's example request folded.
+The shared reason, or the first row's when the rows give different ones, carries `data-inf-gist`, which the card's notification shows under its title (`docs/phone-push.md`, "What is sealed").
 Its muted line says Your yes covers the ticked lines for this task and any task that takes over its work.
 Anything else still asks.
 Its buttons are Not now and Allow for this task, the default; a view older than major 15 drops Allow for this task, as it does on every card ("The rules"), so it offers only Not now.

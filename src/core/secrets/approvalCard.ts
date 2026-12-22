@@ -265,8 +265,8 @@ export function secretAllowLinesHidden(offers: "task" | "once" | "none"): string
  * label, since this computer cannot. `forTask` adds Allow for this task's
  * line, which this computer's window and an approving device offer; `always`
  * false leaves out Always allow, which the administrator's policy turned off.
- * The card's notification reads the reason by its `data-secret-reason` mark
- * (`notifications.ts`), since the rows before it open with a label.
+ * The reason carries `data-inf-gist`, which the card's notification ends
+ * with (`notifications.ts`), since the rows before it open with a label.
  */
 export function secretApprovalBody(
   use: Use,
@@ -378,7 +378,7 @@ export function secretApprovalBody(
     <dl aria-label="${text(words.listRequest)}">
       ${row(many ? words.secrets : words.secret, secrets)}
       ${what}
-      ${row(words.reason(ask.task), `<span data-secret-reason>“${text(use.reason)}”</span>${ask.task ? "" : `<small>${text(words.askedApp)}</small>`}`, true)}
+      ${row(words.reason(ask.task), `<span data-inf-gist>“${text(use.reason)}”</span>${ask.task ? "" : `<small>${text(words.askedApp)}</small>`}`, true)}
     </dl>
     <details><summary>${text(words.checked)}</summary>
       <dl class="secret-request-deep" aria-label="${text(words.listChecked)}">${checked}</dl>

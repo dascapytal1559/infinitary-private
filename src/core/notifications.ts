@@ -184,19 +184,6 @@ function asksForSecretUse(card: Card): boolean {
   return card.author === "host" && card.id.startsWith(SECRET_USE_CARD);
 }
 
-/**
- * The requester's quoted reason on a card asking for one secret use, whose body
- * is labelled rows with no sentence to open on. Undefined on a card listing
- * several uses, which opens with its own sentence, and on a body from a
- * computer whose version does not mark the reason.
- */
-function secretUseReason(card: Card): string | undefined {
-  if (!asksForSecretUse(card)) return undefined;
-  const { children } = parseDocument(card.body, { decodeEntities: true });
-  const reason = DomUtils.findOne((node) => "data-secret-reason" in node.attribs, children);
-  return reason ? DomUtils.textContent(reason) : undefined;
-}
-
 /** The ask line, the name and the gist, in arrangement A. */
 function noticeWords(
   card: Card,
@@ -207,9 +194,7 @@ function noticeWords(
   const ask = askWord(card, kind);
   const title = facts.project ? m.noticeAskInProject({ ask, project: facts.project }) : ask;
   const name = oneLine(facts.storyName || card.title);
-  const gist = oneLine(
-    (kind === "reply" && facts.answer) || secretUseReason(card) || bodyGist(card.body),
-  );
+  const gist = oneLine((kind === "reply" && facts.answer) || bodyGist(card.body));
   return { title, body: cutAtWord(gist ? `${name}\n${gist}` : name, NOTICE_BODY_LIMIT) };
 }
 
@@ -300,18 +285,31 @@ const INLINE = new Set([
 type Element = DomNode & { attribs?: Record<string, string> };
 
 /**
- * The body's gist, found by its structure, never its words: on a body with
- * the completion headings, the first prose block under What changed;
- * otherwise the first prose block. Empty when the body has none.
+ * The mark a card puts on the words its notification ends with, where its
+ * body opens with a label instead of a sentence, as the app's cards of
+ * labelled rows do: a secret approval, a bring and an ask-ahead card mark
+ * their requester's reason. The notifier reads the mark on any card, so it
+ * never learns which card set it.
+ */
+const GIST_MARK = "data-inf-gist";
+
+/**
+ * The body's gist, found by its structure, never its words: the first
+ * element marked `GIST_MARK`; else, on a body with the completion headings,
+ * the first prose block under What changed; otherwise the first prose
+ * block. Empty when the body has none.
  */
 export function bodyGist(body: string): string {
-  const blocks = proseBlocks(body);
+  const document = parseDocument(body, { decodeEntities: true });
+  const marked = DomUtils.findOne((node) => GIST_MARK in node.attribs, document.children);
+  const markedText = marked ? oneLine(proseOf(marked as Element)) : "";
+  if (markedText) return markedText;
+  const blocks = proseBlocks(document.children as unknown as Element[]);
   const underWhatChanged = blocks.find((block) => block.heading === COMPLETION_CARD_HEADINGS[1]);
   return (underWhatChanged ?? blocks[0])?.text ?? "";
 }
 
-function proseBlocks(body: string): { heading: string | undefined; text: string }[] {
-  const document = parseDocument(body, { decodeEntities: true });
+function proseBlocks(nodes: Element[]): { heading: string | undefined; text: string }[] {
   const blocks: { heading: string | undefined; text: string }[] = [];
   let heading: string | undefined;
   const add = (text: string) => {
@@ -340,7 +338,7 @@ function proseBlocks(body: string): { heading: string | undefined; text: string 
     }
     add(run);
   };
-  walk(document.children as unknown as Element[]);
+  walk(nodes);
   return blocks;
 }
 

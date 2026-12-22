@@ -228,7 +228,9 @@ describe("the approval card's Allow for this task (INF-2993, INF-7339)", () => {
     expect(body).toContain(
       '<dt>Request</dt><dd>Add or change <span class="inf-mono">contents/total.txt</span>',
     );
-    expect(body).toContain("<dt>Crewmate’s reason</dt><dd>Write the total the task asks for.</dd>");
+    expect(body).toContain(
+      "<dt>Crewmate’s reason</dt><dd data-inf-gist>Write the total the task asks for.</dd>",
+    );
     expect(body).toContain(
       '<dl class="inf-asks-buttons" data-inf-ask-reach><dt>Only this time</dt><dd>This one request</dd><dt>Allow for this task</dt><dd>Any add or change in this project</dd><dt>Always allow</dt><dd>Every use of this action, from any task, until removed in Settings</dd></dl>',
     );
