@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "phone-pin-ios-27-3",
+      "reason": "Adds a fork pin file for a Mac holding Xcode 27.3 with only the iOS 27.3 simulator, for local phone checks. No app behavior changes."
+    }
+  ]
+}
