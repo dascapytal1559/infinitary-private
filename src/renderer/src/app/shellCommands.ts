@@ -42,6 +42,7 @@ import { budgetSheetField, offersBudget, openBudgetSheet } from "../settings/Bud
 import { startFirstmateMove } from "../settings/firstmateMove";
 import { HOME_UPDATE_CHECK, HOME_UPDATE_ROW } from "../settings/HomeUpdateRow";
 import { homeNoticeParts } from "../settings/homeUpdateWords";
+import { openListOverview } from "../settings/ListPage";
 import { checkModels, offersModelCheck } from "../settings/modelChecks";
 import { startSecretsMove } from "../settings/secretsMove";
 import { askWrapped } from "../settings/wrappedAsk";
@@ -87,6 +88,12 @@ import { markWindowKeys } from "./windowKeysMark";
 
 /** Keyboard settings' search field, which Open Keyboard settings gives the caret. */
 const KEYBOARD_SEARCH = "[data-keyboard-settings] [data-keyboard-search] input";
+/**
+ * Settings → Runbooks' Tab stop among its rows (ListPage.tsx), or Back where a
+ * narrow window shows the open runbook in the list's place.
+ */
+const RUNBOOKS_STOP =
+  '[data-list-page="runbooks"] [data-list-row][tabindex="0"], [data-list-page="runbooks"] [data-list-back]';
 /** Settings → Panels' one Tab stop among its rows (PanelsTab.tsx). */
 const PANELS_ROW = '[data-panels-settings] [data-panels-row][tabindex="0"]';
 
@@ -612,9 +619,12 @@ const SHELL_COMMANDS: Readonly<Record<ShellCommandId, (via: CommandVia) => void>
     s.showView("conversation");
   },
   "message.take-back": () => void useShellStore.getState().takeBackLast(),
-  "settings.runbooks": () => openSettingsAt("runbooks", "[data-runbooks] button"),
-  "runbooks.open-folder": () =>
-    openSettingsAt("runbooks", "[data-runbooks-open-folder]", (button) => button.click()),
+  "settings.runbooks": () => openSettingsAt("runbooks", RUNBOOKS_STOP),
+  // The folder's button is on the page's overview, which an open runbook takes the place of.
+  "runbooks.open-folder": () => {
+    openListOverview("runbooks");
+    openSettingsAt("runbooks", "[data-runbooks-open-folder]", (button) => button.click());
+  },
   "settings.usage": openUsage,
   "settings.automation": openAutomation,
   "settings.knowledge": () => openSettingsAt("knowledge", "[data-knowledge-tab]"),

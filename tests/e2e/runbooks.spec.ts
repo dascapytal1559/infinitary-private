@@ -24,7 +24,7 @@ import { launchApp } from "./launch";
 import { APP_CATALOG_PROMPT_MARKER } from "./mockProvider";
 import { servedInstructions } from "./providerRequest";
 import { feedLine } from "./rails";
-import { runbookEntry, settingRow } from "./settings";
+import { runbookEntry, settingRow, settingsSection } from "./settings";
 import { pressKey, runFromSearch } from "./windowKeys";
 
 // Intent: INF-1177's accepted six runbooks, individually switchable through Settings or the first mate.
@@ -188,6 +188,10 @@ test("open Runbooks and its folders by keyboard without exposing built-ins for e
       "aria-selected",
       "true",
     );
+    // Intent: INF-701. Open Runbooks puts focus on the list page's first row, with none open yet.
+    await expect(
+      settingsSection(at.page, "runbooks").locator("[data-list-group] [data-list-row]").first(),
+    ).toBeFocused();
     const unreadable = (
       await at.page.evaluate(() => window.infinitary.settings.getRunbooks())
     ).find((book) => book.path === unfinished);
@@ -239,6 +243,11 @@ test("open Runbooks and its folders by keyboard without exposing built-ins for e
     expect(ownCopy.startsWith(temp)).toBe(true);
     expect(lstatSync(ownCopy).mode & 0o222).toBe(0);
     expect(JSON.parse(readFileSync(join(ownCopy, "runbook.json"), "utf8")).name).toBe(own.name);
+    // Intent: INF-701. With a runbook open, Open your runbooks folder still opens the folder,
+    // whose button only the page's overview holds.
+    await runFromSearch(at.app, at.page, "runbooks.open-folder");
+    await expect.poll(paths).toHaveLength(5);
+    expect((await paths())[4]).toBe(join(at.userDataDir, "fleet/personal/runbooks"));
   } finally {
     // The files remain read-only for the whole journey; restore only to dispose the fixture.
     const writable = (path: string) => {
