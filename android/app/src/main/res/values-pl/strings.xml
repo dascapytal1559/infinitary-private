@@ -1842,8 +1842,6 @@
     <string name="commandMessageDeleteToLineEnd">Usuń do końca wiersza</string>
     <string name="commandMessageDeleteToLineStart">Usuń wstecz do początku wiersza</string>
     <string name="commandMessageDeleteWordBefore">Usuń słowo przed kursorem</string>
-    <string name="commandMessageFold">Zwiń lub pokaż całe wiadomości</string>
-    <string name="commandMessageFoldWords">zwiń, zwinięcie, całe, długie, wiadomości, odpowiedź</string>
     <string name="commandMessagePutBackDeleted">Wstaw z powrotem ostatnio usunięty tekst</string>
     <string name="commandMessageRecall">Przywróć ostatnio wysłaną wiadomość</string>
     <string name="commandMessageScrollCardDown">Przewiń kartę w dół</string>
@@ -4290,14 +4288,12 @@
     <string name="phoneComposerAddingPhotos">Dodawanie zdjęć…</string>
     <string name="phoneComposerConversationHint">Otwiera rozmowę</string>
     <string name="phoneComposerEditLast">Edytuj swoją ostatnią wiadomość</string>
-    <string name="phoneComposerMinimize">Zwiń</string>
     <string name="phoneComposerPhotoFailed">Nie udało się dodać tego zdjęcia. Wybierz inne.</string>
     <string name="phoneComposerPhotoTooLarge">To zdjęcie jest za duże. Wybierz mniejsze.</string>
     <string name="phoneComposerPhotos">Zdjęcia</string>
     <string name="phoneComposerPictureOnly">Obraz</string>
     <string name="phoneComposerPlaceholder">Daj zadanie swojemu pierwszemu oficerowi</string>
     <string name="phoneComposerSendAsNew">Wyślij jako nowe</string>
-    <string name="phoneComposerShowWhole">Pokaż całe wiadomości</string>
     <string name="phoneComposerTooLong">Ta wiadomość jest za długa. Skróć ją przed wysłaniem.</string>
     <string name="phoneComposerWorking">Pracuje…</string>
     <string name="phoneComputerAddLine">Połącz się z jeszcze jednym i zachowaj ten.</string>
@@ -5771,7 +5767,6 @@
     <string name="refuseNoCardIsShownOrPutAside">Żadna karta nie jest pokazana ani odłożona na bok</string>
     <string name="refuseNoCardThreadIsReadAboveIts">Żaden wątek karty nie jest czytany powyżej najnowszej wiadomości</string>
     <string name="refuseNoCardsAreOpen">Żadna karta nie jest otwarta</string>
-    <string name="refuseNoMessageToFold">Nad polem wiadomości nie ma wiadomości do zwinięcia</string>
     <string name="refuseNoMessageToRevert">Nie ma wiadomości do cofnięcia: ma ponad minutę albo już ją cofnięto</string>
     <string name="refuseNoOtherCardIsNew">Żadna inna karta nie jest nowa</string>
     <string name="refuseNoPageToPointAt">Nie jest pokazana żadna strona, na której można coś wskazać</string>
@@ -9717,7 +9712,6 @@
     <string name="shellLastTurnRevert">Cofnij swoją ostatnią wiadomość</string>
     <string name="shellLastTurnReverted">Cofnięto</string>
     <string name="shellLastTurnRevertedUnread">Cofnięto, zanim twój pierwszy oficer ją przeczytał</string>
-    <string name="shellLastTurnShowWhole">Pokaż całe wiadomości</string>
     <string name="shellLastTurnWorking">Pracuje…</string>
     <string name="shellMainMessageConnectFirst">Najpierw połącz subskrypcję</string>
     <string name="shellMainMessagePickingKey">Ustawienia czekają na klawisz dyktowania</string>

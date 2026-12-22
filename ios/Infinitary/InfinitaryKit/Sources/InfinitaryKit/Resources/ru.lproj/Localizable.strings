@@ -1389,8 +1389,6 @@
 "commandMessageDeleteToLineEnd" = "Удалить до конца строки";
 "commandMessageDeleteToLineStart" = "Удалить до начала строки";
 "commandMessageDeleteWordBefore" = "Удалить слово перед курсором";
-"commandMessageFold" = "Свернуть сообщения или показать целиком";
-"commandMessageFoldWords" = "свернуть, развернуть, целиком, длинное, сообщения, ответ";
 "commandMessagePutBackDeleted" = "Вернуть последнее удалённое";
 "commandMessageRecall" = "Вернуть последнее отправленное сообщение";
 "commandMessageScrollCardDown" = "Прокрутить карточку вниз";
@@ -3489,14 +3487,12 @@
 "phoneComposerAddingPhotos" = "Добавление фото…";
 "phoneComposerConversationHint" = "Открывает разговор";
 "phoneComposerEditLast" = "Изменить последнее сообщение";
-"phoneComposerMinimize" = "Свернуть";
 "phoneComposerPhotoFailed" = "Не удалось добавить это фото. Выберите другое.";
 "phoneComposerPhotoTooLarge" = "Это фото слишком большое. Выберите фото поменьше.";
 "phoneComposerPhotos" = "Фото";
 "phoneComposerPictureOnly" = "Изображение";
 "phoneComposerPlaceholder" = "Дайте старпому задачу";
 "phoneComposerSendAsNew" = "Отправить как новое";
-"phoneComposerShowWhole" = "Показать сообщения целиком";
 "phoneComposerTooLong" = "Сообщение слишком длинное. Сократите его перед отправкой.";
 "phoneComposerWorking" = "Работает…";
 "phoneComputerAddLine" = "Подключитесь ещё к одному компьютеру, не покидая этот.";
@@ -4556,7 +4552,6 @@
 "refuseNoCardIsShownOrPutAside" = "Нет показанных или убранных в сторону карточек";
 "refuseNoCardThreadIsReadAboveIts" = "Ни одна переписка карточки не прокручена выше последнего сообщения";
 "refuseNoCardsAreOpen" = "Открытых карточек нет";
-"refuseNoMessageToFold" = "Над полем ввода нет сообщения, которое можно свернуть";
 "refuseNoMessageToRevert" = "Нет сообщения, которое можно отозвать: прошло больше минуты или его уже отозвали";
 "refuseNoOtherCardIsNew" = "Других новых карточек нет";
 "refuseNoPageToPointAt" = "Не показана страница, на которую можно указать";
@@ -7908,7 +7903,6 @@
 "shellLastTurnRevert" = "Отменить ваше последнее сообщение";
 "shellLastTurnReverted" = "Отменено";
 "shellLastTurnRevertedUnread" = "Отменено до того, как старпом его прочитал";
-"shellLastTurnShowWhole" = "Показать сообщения целиком";
 "shellLastTurnWorking" = "Работает…";
 "shellMainMessageConnectFirst" = "Сначала подключите подписку";
 "shellMainMessagePickingKey" = "Настройки ждут выбора клавиши диктовки";

@@ -1389,8 +1389,6 @@
 "commandMessageDeleteToLineEnd" = "줄 끝까지 지우기";
 "commandMessageDeleteToLineStart" = "줄 처음까지 지우기";
 "commandMessageDeleteWordBefore" = "커서 앞 단어 지우기";
-"commandMessageFold" = "메시지 최소화 또는 전체 보기";
-"commandMessageFoldWords" = "최소화, 접기, 펼치기, 전체, 긴, 메시지, 답장";
 "commandMessagePutBackDeleted" = "마지막으로 지운 내용 되돌리기";
 "commandMessageRecall" = "마지막으로 보낸 메시지 다시 불러오기";
 "commandMessageScrollCardDown" = "카드를 아래로 스크롤";
@@ -3489,14 +3487,12 @@
 "phoneComposerAddingPhotos" = "사진 추가하는 중…";
 "phoneComposerConversationHint" = "대화를 열어요";
 "phoneComposerEditLast" = "마지막 메시지 편집";
-"phoneComposerMinimize" = "최소화";
 "phoneComposerPhotoFailed" = "이 사진을 추가할 수 없어요. 다른 사진을 고르세요.";
 "phoneComposerPhotoTooLarge" = "사진이 너무 커요. 더 작은 사진을 고르세요.";
 "phoneComposerPhotos" = "사진";
 "phoneComposerPictureOnly" = "사진";
 "phoneComposerPlaceholder" = "일등항해사에게 작업 맡기기";
 "phoneComposerSendAsNew" = "새로 보내기";
-"phoneComposerShowWhole" = "메시지 전체 보기";
 "phoneComposerTooLong" = "메시지가 너무 길어요. 줄인 다음 보내세요.";
 "phoneComposerWorking" = "처리 중…";
 "phoneComputerAddLine" = "이 컴퓨터는 그대로 두고 하나 더 연결해요.";
@@ -4556,7 +4552,6 @@
 "refuseNoCardIsShownOrPutAside" = "표시된 카드도 치워 둔 카드도 없어요";
 "refuseNoCardThreadIsReadAboveIts" = "최신 메시지보다 위를 읽고 있는 카드 스레드가 없어요";
 "refuseNoCardsAreOpen" = "열린 카드가 없습니다";
-"refuseNoMessageToFold" = "입력창 위에 접을 메시지가 없어요";
 "refuseNoMessageToRevert" = "되돌릴 메시지가 없어요. 1분이 지났거나 이미 되돌렸어요";
 "refuseNoOtherCardIsNew" = "다른 새 카드가 없어요";
 "refuseNoPageToPointAt" = "가리킬 페이지가 표시되어 있지 않아요";
@@ -7910,7 +7905,6 @@
 "shellLastTurnRevert" = "마지막 메시지 되돌리기";
 "shellLastTurnReverted" = "되돌림";
 "shellLastTurnRevertedUnread" = "일등항해사가 읽기 전에 되돌렸어요";
-"shellLastTurnShowWhole" = "메시지 전체 보기";
 "shellLastTurnWorking" = "처리 중…";
 "shellMainMessageConnectFirst" = "먼저 구독을 연결하세요";
 "shellMainMessagePickingKey" = "설정에서 받아쓰기 키를 기다리는 중이에요";

@@ -54918,72 +54918,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Delete the word before the cursor`;
   }
-  function commandMessageFold() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `تصغير الرسائل أو إظهارها كاملة`;
-      case "de":
-        return `Nachrichten minimieren oder ganz zeigen`;
-      case "es":
-        return `Minimizar o mostrar los mensajes completos`;
-      case "fr":
-        return `Réduire les messages ou les afficher en entier`;
-      case "ja":
-        return `メッセージを最小化、または全文表示`;
-      case "ko":
-        return `메시지 최소화 또는 전체 보기`;
-      case "pl":
-        return `Zwiń lub pokaż całe wiadomości`;
-      case "pt-BR":
-        return `Minimizar ou mostrar as mensagens inteiras`;
-      case "ru":
-        return `Свернуть сообщения или показать целиком`;
-      case "vi":
-        return `Thu nhỏ tin nhắn hoặc hiện đầy đủ`;
-      case "zh-Hans":
-        return `最小化消息或显示完整消息`;
-      case "zh-Hant":
-        return `最小化訊息或顯示完整訊息`;
-      case "en-XA":
-        return `[Ṁîñîɱîžé öŕ šĥöŵ ŵĥöļé ɱéššáĝéš ~~~~~~~~~~~]`;
-      case "ar-XB":
-        return `‮Minimize or show whole messages‬`;
-    }
-    return `Minimize or show whole messages`;
-  }
-  function commandMessageFoldWords() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `تصغير, طي, تقليص, توسيع, كاملة, طويلة, رسائل, رد`;
-      case "de":
-        return `minimieren, einklappen, zuklappen, aufklappen, ganz, lang, Nachrichten, Antwort`;
-      case "es":
-        return `minimizar, plegar, contraer, expandir, completo, largo, mensajes, respuesta`;
-      case "fr":
-        return `réduire, replier, masquer, développer, entier, long, messages, réponse`;
-      case "ja":
-        return `最小化, 折りたたむ, 展開, 全文, 長い, メッセージ, 返信`;
-      case "ko":
-        return `최소화, 접기, 펼치기, 전체, 긴, 메시지, 답장`;
-      case "pl":
-        return `zwiń, zwinięcie, całe, długie, wiadomości, odpowiedź`;
-      case "pt-BR":
-        return `minimizar, recolher, expandir, inteira, longa, mensagens, resposta`;
-      case "ru":
-        return `свернуть, развернуть, целиком, длинное, сообщения, ответ`;
-      case "vi":
-        return `thu nhỏ, thu gọn, mở rộng, đầy đủ, dài, tin nhắn, trả lời`;
-      case "zh-Hans":
-        return `最小化, 折叠, 收起, 展开, 完整, 很长, 消息, 回复`;
-      case "zh-Hant":
-        return `最小化, 摺疊, 收合, 展開, 完整, 很長, 訊息, 回覆`;
-      case "en-XA":
-        return `[ɱîñîɱîžé, ƒöļð, ŵĥöļé, ļöñĝ, ɱéššáĝéš, ŕéþļý ~~~~~~~~~~~~~~~]`;
-      case "ar-XB":
-        return `‮minimize, fold, whole, long, messages, reply‬`;
-    }
-    return `minimize, fold, whole, long, messages, reply`;
-  }
   function commandMessagePutBackDeleted() {
     switch (currentLanguage()) {
       case "ar":
@@ -129884,39 +129818,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮No cards are open‬`;
     }
     return `No cards are open`;
-  }
-  function refuseNoMessageToFold() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `لا توجد رسالة فوق حقل الإدخال لطيّها`;
-      case "de":
-        return `Keine Nachricht über dem Eingabefeld zum Einklappen`;
-      case "es":
-        return `No hay mensaje sobre el campo para plegar`;
-      case "fr":
-        return `Aucun message au-dessus du champ à replier`;
-      case "ja":
-        return `折りたたむメッセージが入力欄の上にありません`;
-      case "ko":
-        return `입력창 위에 접을 메시지가 없어요`;
-      case "pl":
-        return `Nad polem wiadomości nie ma wiadomości do zwinięcia`;
-      case "pt-BR":
-        return `Não há mensagem acima do campo para recolher`;
-      case "ru":
-        return `Над полем ввода нет сообщения, которое можно свернуть`;
-      case "vi":
-        return `Không có tin nhắn phía trên ô nhập để thu gọn`;
-      case "zh-Hans":
-        return `输入框上方没有可折叠的消息`;
-      case "zh-Hant":
-        return `輸入框上方沒有可摺疊的訊息`;
-      case "en-XA":
-        return `[Ñö ɱéššáĝé áƀöṽé ţĥé îñþûţ ţö ƒöļð ~~~~~~~~~~~~]`;
-      case "ar-XB":
-        return `‮No message above the input to fold‬`;
-    }
-    return `No message above the input to fold`;
   }
   function refuseNoMessageToRevert() {
     switch (currentLanguage()) {
@@ -253612,39 +253513,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Reverted before your first mate read it`;
   }
-  function shellLastTurnShowWhole() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `إظهار الرسائل كاملة`;
-      case "de":
-        return `Nachrichten ganz zeigen`;
-      case "es":
-        return `Mostrar los mensajes completos`;
-      case "fr":
-        return `Afficher les messages en entier`;
-      case "ja":
-        return `メッセージを全文表示`;
-      case "ko":
-        return `메시지 전체 보기`;
-      case "pl":
-        return `Pokaż całe wiadomości`;
-      case "pt-BR":
-        return `Mostrar as mensagens inteiras`;
-      case "ru":
-        return `Показать сообщения целиком`;
-      case "vi":
-        return `Hiện đầy đủ tin nhắn`;
-      case "zh-Hans":
-        return `显示完整消息`;
-      case "zh-Hant":
-        return `顯示完整訊息`;
-      case "en-XA":
-        return `[Šĥöŵ ŵĥöļé ɱéššáĝéš ~~~~~~~]`;
-      case "ar-XB":
-        return `‮Show whole messages‬`;
-    }
-    return `Show whole messages`;
-  }
   function shellLastTurnWorking() {
     switch (currentLanguage()) {
       case "ar":
@@ -279527,8 +279395,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     commandMessageDeleteToLineEnd,
     commandMessageDeleteToLineStart,
     commandMessageDeleteWordBefore,
-    commandMessageFold,
-    commandMessageFoldWords,
     commandMessagePutBackDeleted,
     commandMessageRecall,
     commandMessageScrollCardDown,
@@ -281576,7 +281442,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     refuseNoCardIsShownOrPutAside,
     refuseNoCardThreadIsReadAboveIts,
     refuseNoCardsAreOpen,
-    refuseNoMessageToFold,
     refuseNoMessageToRevert,
     refuseNoOtherCardIsNew,
     refuseNoPageToPointAt,
@@ -285027,7 +284892,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     shellLastTurnRevert,
     shellLastTurnReverted,
     shellLastTurnRevertedUnread,
-    shellLastTurnShowWhole,
     shellLastTurnWorking,
     shellMainMessageConnectFirst,
     shellMainMessagePickingKey,
@@ -287007,8 +286871,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "commandMessageDeleteToLineEnd": [],
     "commandMessageDeleteToLineStart": [],
     "commandMessageDeleteWordBefore": [],
-    "commandMessageFold": [],
-    "commandMessageFoldWords": [],
     "commandMessagePutBackDeleted": [],
     "commandMessageRecall": [],
     "commandMessageScrollCardDown": [],
@@ -289056,7 +288918,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "refuseNoCardIsShownOrPutAside": [],
     "refuseNoCardThreadIsReadAboveIts": [],
     "refuseNoCardsAreOpen": [],
-    "refuseNoMessageToFold": [],
     "refuseNoMessageToRevert": [],
     "refuseNoOtherCardIsNew": [],
     "refuseNoPageToPointAt": [],
@@ -292507,7 +292368,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "shellLastTurnRevert": [],
     "shellLastTurnReverted": [],
     "shellLastTurnRevertedUnread": [],
-    "shellLastTurnShowWhole": [],
     "shellLastTurnWorking": [],
     "shellMainMessageConnectFirst": [],
     "shellMainMessagePickingKey": [],
@@ -294446,7 +294306,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return searchWords(commandMessageTakeBackWords());
       }
     },
-    "message.fold": chosenByName(commandMessageFold, commandMessageFoldWords, "view"),
     "settings.runbooks": {
       get label() {
         return commandSettingsRunbooks();

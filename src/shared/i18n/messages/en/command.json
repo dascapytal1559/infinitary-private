@@ -129,8 +129,6 @@
   "commandMessageDeleteToLineEnd": "Delete to the end of the line",
   "commandMessageDeleteToLineStart": "Delete back to the start of the line",
   "commandMessageDeleteWordBefore": "Delete the word before the cursor",
-  "commandMessageFold": "Minimize or show whole messages",
-  "commandMessageFoldWords": "minimize, fold, whole, long, messages, reply",
   "commandMessagePutBackDeleted": "Put back what was last deleted",
   "commandMessageRecall": "Bring back the last message sent",
   "commandMessageScrollCardDown": "Scroll the card down",

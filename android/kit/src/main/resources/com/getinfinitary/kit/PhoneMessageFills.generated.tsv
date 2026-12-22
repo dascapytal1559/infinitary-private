@@ -1463,8 +1463,6 @@ commandLeftSideToggleWords
 commandMessageDeleteToLineEnd		
 commandMessageDeleteToLineStart		
 commandMessageDeleteWordBefore		
-commandMessageFold		
-commandMessageFoldWords		
 commandMessagePutBackDeleted		
 commandMessageRecall		
 commandMessageScrollCardDown		
@@ -3621,14 +3619,12 @@ phoneCommonTryAgain
 phoneComposerAddingPhotos		
 phoneComposerConversationHint		
 phoneComposerEditLast		
-phoneComposerMinimize		
 phoneComposerPhotoFailed		
 phoneComposerPhotoTooLarge		
 phoneComposerPhotos		
 phoneComposerPictureOnly		
 phoneComposerPlaceholder		
 phoneComposerSendAsNew		
-phoneComposerShowWhole		
 phoneComposerTooLong		
 phoneComposerWorking		
 phoneComputerAddLine		
@@ -4757,7 +4753,6 @@ refuseNoCardIsShown
 refuseNoCardIsShownOrPutAside		
 refuseNoCardThreadIsReadAboveIts		
 refuseNoCardsAreOpen		
-refuseNoMessageToFold		
 refuseNoMessageToRevert		
 refuseNoOtherCardIsNew		
 refuseNoPageToPointAt		
@@ -8208,7 +8203,6 @@ shellLastTurnPictureOnly
 shellLastTurnRevert		
 shellLastTurnReverted		
 shellLastTurnRevertedUnread		
-shellLastTurnShowWhole		
 shellLastTurnWorking		
 shellMainMessageConnectFirst		
 shellMainMessagePickingKey		

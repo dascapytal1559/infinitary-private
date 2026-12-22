@@ -129,8 +129,6 @@
   "commandMessageDeleteToLineEnd": "Удалить до конца строки",
   "commandMessageDeleteToLineStart": "Удалить до начала строки",
   "commandMessageDeleteWordBefore": "Удалить слово перед курсором",
-  "commandMessageFold": "Свернуть сообщения или показать целиком",
-  "commandMessageFoldWords": "свернуть, развернуть, целиком, длинное, сообщения, ответ",
   "commandMessagePutBackDeleted": "Вернуть последнее удалённое",
   "commandMessageRecall": "Вернуть последнее отправленное сообщение",
   "commandMessageScrollCardDown": "Прокрутить карточку вниз",

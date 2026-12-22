@@ -1250,7 +1250,6 @@ export const KEYBOARD_COMMANDS = {
       return searchWords(m.commandMessageTakeBackWords());
     },
   },
-  "message.fold": chosenByName(m.commandMessageFold, m.commandMessageFoldWords, "view"),
   "settings.runbooks": {
     get label() {
       return m.commandSettingsRunbooks();

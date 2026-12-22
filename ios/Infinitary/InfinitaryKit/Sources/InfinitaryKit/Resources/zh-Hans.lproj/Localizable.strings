@@ -1389,8 +1389,6 @@
 "commandMessageDeleteToLineEnd" = "删除到行尾";
 "commandMessageDeleteToLineStart" = "删除到行首";
 "commandMessageDeleteWordBefore" = "删除光标前的词";
-"commandMessageFold" = "最小化消息或显示完整消息";
-"commandMessageFoldWords" = "最小化, 折叠, 收起, 展开, 完整, 很长, 消息, 回复";
 "commandMessagePutBackDeleted" = "恢复上次删除的内容";
 "commandMessageRecall" = "找回上一条发送的消息";
 "commandMessageScrollCardDown" = "向下滚动卡片";
@@ -3489,14 +3487,12 @@
 "phoneComposerAddingPhotos" = "正在添加照片…";
 "phoneComposerConversationHint" = "打开对话";
 "phoneComposerEditLast" = "编辑你的上一条消息";
-"phoneComposerMinimize" = "最小化";
 "phoneComposerPhotoFailed" = "无法添加这张照片。请换一张。";
 "phoneComposerPhotoTooLarge" = "这张照片太大了。请选择一张更小的照片。";
 "phoneComposerPhotos" = "照片";
 "phoneComposerPictureOnly" = "一张图片";
 "phoneComposerPlaceholder" = "给你的大副一个任务";
 "phoneComposerSendAsNew" = "作为新消息发送";
-"phoneComposerShowWhole" = "显示完整消息";
 "phoneComposerTooLong" = "这条消息太长了。请先缩短再发送。";
 "phoneComposerWorking" = "处理中…";
 "phoneComputerAddLine" = "再加入一台，并保留这一台。";
@@ -4556,7 +4552,6 @@
 "refuseNoCardIsShownOrPutAside" = "没有显示或放到一边的卡片";
 "refuseNoCardThreadIsReadAboveIts" = "没有哪张卡片的讨论停在最新消息之上";
 "refuseNoCardsAreOpen" = "没有打开的卡片";
-"refuseNoMessageToFold" = "输入框上方没有可折叠的消息";
 "refuseNoMessageToRevert" = "没有可撤回的消息：已超过一分钟或已经撤回";
 "refuseNoOtherCardIsNew" = "没有其他新卡片";
 "refuseNoPageToPointAt" = "没有可指向的页面";
@@ -7908,7 +7903,6 @@
 "shellLastTurnRevert" = "撤回你的上一条消息";
 "shellLastTurnReverted" = "已撤回";
 "shellLastTurnRevertedUnread" = "在你的大副读到之前已撤回";
-"shellLastTurnShowWhole" = "显示完整消息";
 "shellLastTurnWorking" = "处理中…";
 "shellMainMessageConnectFirst" = "请先连接一个订阅";
 "shellMainMessagePickingKey" = "设置正在等待听写按键";

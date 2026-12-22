@@ -129,8 +129,6 @@
   "commandMessageDeleteToLineEnd": "Bis zum Zeilenende löschen",
   "commandMessageDeleteToLineStart": "Bis zum Zeilenanfang löschen",
   "commandMessageDeleteWordBefore": "Wort vor dem Cursor löschen",
-  "commandMessageFold": "Nachrichten minimieren oder ganz zeigen",
-  "commandMessageFoldWords": "minimieren, einklappen, zuklappen, aufklappen, ganz, lang, Nachrichten, Antwort",
   "commandMessagePutBackDeleted": "Zuletzt Gelöschtes wiederherstellen",
   "commandMessageRecall": "Zuletzt gesendete Nachricht zurückholen",
   "commandMessageScrollCardDown": "Karte nach unten scrollen",

@@ -129,8 +129,6 @@
   "commandMessageDeleteToLineEnd": "行末まで削除",
   "commandMessageDeleteToLineStart": "行頭まで削除",
   "commandMessageDeleteWordBefore": "カーソルの前の単語を削除",
-  "commandMessageFold": "メッセージを最小化、または全文表示",
-  "commandMessageFoldWords": "最小化, 折りたたむ, 展開, 全文, 長い, メッセージ, 返信",
   "commandMessagePutBackDeleted": "最後に削除したものを元に戻す",
   "commandMessageRecall": "最後に送ったメッセージを呼び戻す",
   "commandMessageScrollCardDown": "カードを下にスクロール",

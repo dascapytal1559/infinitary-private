@@ -1692,8 +1692,6 @@
     <string name="commandMessageDeleteToLineEnd">Delete to the end of the line</string>
     <string name="commandMessageDeleteToLineStart">Delete back to the start of the line</string>
     <string name="commandMessageDeleteWordBefore">Delete the word before the cursor</string>
-    <string name="commandMessageFold">Minimize or show whole messages</string>
-    <string name="commandMessageFoldWords">minimize, fold, whole, long, messages, reply</string>
     <string name="commandMessagePutBackDeleted">Put back what was last deleted</string>
     <string name="commandMessageRecall">Bring back the last message sent</string>
     <string name="commandMessageScrollCardDown">Scroll the card down</string>
@@ -4024,14 +4022,12 @@
     <string name="phoneComposerAddingPhotos">Adding photos…</string>
     <string name="phoneComposerConversationHint">Opens the conversation</string>
     <string name="phoneComposerEditLast">Edit your last message</string>
-    <string name="phoneComposerMinimize">Minimize</string>
     <string name="phoneComposerPhotoFailed">Could not add this photo. Choose another.</string>
     <string name="phoneComposerPhotoTooLarge">This photo is too large. Choose a smaller photo.</string>
     <string name="phoneComposerPhotos">Photos</string>
     <string name="phoneComposerPictureOnly">A picture</string>
     <string name="phoneComposerPlaceholder">Give your first mate a task</string>
     <string name="phoneComposerSendAsNew">Send as new</string>
-    <string name="phoneComposerShowWhole">Show whole messages</string>
     <string name="phoneComposerTooLong">This message is too long. Shorten it before sending.</string>
     <string name="phoneComposerWorking">Working…</string>
     <string name="phoneComputerAddLine">Join one more, and keep this one.</string>
@@ -5367,7 +5363,6 @@
     <string name="refuseNoCardIsShownOrPutAside">No card is shown or put aside</string>
     <string name="refuseNoCardThreadIsReadAboveIts">No card thread is read above its latest message</string>
     <string name="refuseNoCardsAreOpen">No cards are open</string>
-    <string name="refuseNoMessageToFold">No message above the input to fold</string>
     <string name="refuseNoMessageToRevert">No message to revert: it is past a minute old or already reverted</string>
     <string name="refuseNoOtherCardIsNew">No other card is new</string>
     <string name="refuseNoPageToPointAt">No page is shown to point at</string>
@@ -9115,7 +9110,6 @@
     <string name="shellLastTurnRevert">Revert your last message</string>
     <string name="shellLastTurnReverted">Reverted</string>
     <string name="shellLastTurnRevertedUnread">Reverted before your first mate read it</string>
-    <string name="shellLastTurnShowWhole">Show whole messages</string>
     <string name="shellLastTurnWorking">Working…</string>
     <string name="shellMainMessageConnectFirst">Connect a subscription first</string>
     <string name="shellMainMessagePickingKey">Settings is waiting for a dictation key</string>

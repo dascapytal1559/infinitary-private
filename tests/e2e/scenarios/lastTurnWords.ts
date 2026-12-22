@@ -35,16 +35,6 @@ export const WRITING_PROMPT_MARKER = "and say it as you write it";
 
 export const WRITING_LEAD = "Reading the crew's work now.";
 
-/**
- * A captain turn carrying this phrase is answered with LONG_REPLY, which runs
- * well past three lines at the app's window, so the strip's whole-message
- * rule and its Minimize button have words to show (INF-271's plan).
- */
-export const LONG_REPLY_PROMPT_MARKER = "and answer at length";
-
-export const LONG_REPLY =
-  "I read the panels and the phone's scene code and found that the iPhone asks the home computer for its panels over the paired connection, so a panel you build on the desktop reaches the phone only while the home computer is awake, and it shows read only there. Nothing about it needs a window open on the computer.";
-
 export const lastTurnWords: Scenario =
   () =>
   ({ isFirstmate, wantsStream, latestUserTail, hasToolResults }) => {
@@ -55,9 +45,6 @@ export const lastTurnWords: Scenario =
       return latestUserTail.includes(SLOW_CLOSE_PROMPT_MARKER)
         ? { text, lead: salute, afterMs: MOCK_SLOW_CLOSE_MS }
         : { text };
-    }
-    if (!hasToolResults && latestUserTail.includes(LONG_REPLY_PROMPT_MARKER)) {
-      return { text: `${LONG_REPLY}\n${emoteMark("nod")}` };
     }
     if (!hasToolResults && latestUserTail.includes(WRITING_PROMPT_MARKER)) {
       return {

@@ -35,8 +35,8 @@ import UIKit
     private(set) var pencilSeen: Bool
     /// INF-9611: Swipe to decide (`PhoneSwipeToDecide`), off by default, saved on this device only.
     var swipeToDecide: Bool { didSet { PhoneSwipeToDecide.save(swipeToDecide) } }
-    /// INF-14053: Group crew animation (`PhoneCrewGrouping`), saved on this device only; nil until this device chooses,
-    /// which draws By computer whatever the computer's own choice.
+    /// INF-14053: Group crew animation (`PhoneCrewGrouping`), saved on this device only; nil until this device chooses
+    /// or first hears the computer's own choice.
     var crewGrouping: String? { didSet { if let crewGrouping { PhoneCrewGrouping.save(crewGrouping) } } }
     /// Project labels (`PhoneProjectLabels`), icons by default, saved on this device only.
     var projectLabels: PhoneProjectLabels { didSet { PhoneProjectLabels.save(projectLabels) } }

@@ -29,16 +29,8 @@ import {
   subscribeFade,
   syncFade,
 } from "./lastTurnFade";
-import {
-  setNewestHeight,
-  toggleMinimized,
-  useMinimized,
-  useNewestHeight,
-  useWindowHeight,
-} from "./lastTurnFold";
-import { exchangeMost, messageRoundHeight, olderFits, stripLane } from "./lastTurnRoom";
 import { conversationFocus, useProjectFocus } from "./projectFocus";
-import { LAST_TURN_GAP, LAST_TURN_ROUND, lastTurnLane } from "./promptGeometry";
+import { LAST_TURN_GAP, lastTurnLane } from "./promptGeometry";
 import { type ConversationEntry, conversationShown, stackOf } from "./stack";
 import { useCardMaximized } from "./stage/cardMaximized";
 import { conversationOnScreen } from "./stage/viewColumns";
@@ -57,9 +49,7 @@ import "./lastTurn.css";
  * card's glyph and title, then the filled bubble (Chose “…” for a press of
  * the card's button, INF-9586's plan, or the typed words), with no reply
  * line. The older round sits above at half strength; while a
- * card is up only the newest shows. The newest message shows whole, card up
- * or not, scrolling past a quarter of the window, and the older round draws
- * only when it still fits (./lastTurnRoom).
+ * card is up only the newest shows.
  *
  * While the Firstmate works, the newest round's mark turns ember and spins
  * (INF-2483's plan, the captain's Approve and build: "turn the mark to
@@ -75,7 +65,7 @@ import "./lastTurn.css";
  * not drawn: the conversation holds the same rounds whole. During a call the
  * words heard and said stand as the newest round until a recorded one takes
  * their place (../call/callCaption, docs/live-voice.md "The words"); the
- * conversation does not hold them, so they are drawn beside it too. Words too long for their one line end on their last whole word
+ * conversation does not hold them, so they are drawn beside it too. A line too long for its row ends on its last whole word
  * and an ellipsis, never part way through a word (../design/core/wholeWords);
  * resting on a cut line shows its whole text and pauses the count.
  *
@@ -169,40 +159,6 @@ function RevertControl({ onRevert }: { onRevert: () => void }) {
       }}
     >
       {REVERT_GLYPH}
-    </IconButton>
-  );
-}
-
-/**
- * The button at the end of the newest reply's last line: Minimize folds the
- * exchange to one line each and the arrow in its place opens it again. It is
- * outside the round, so its press opens no conversation.
- */
-function FoldControl({ minimized }: { minimized: boolean }) {
-  const keys = useCommandKeys("message.fold");
-  return (
-    <IconButton
-      label={minimized ? m.shellLastTurnShowWhole() : m.shellTopBarMinimize()}
-      keys={keys.keys}
-      aria-keyshortcuts={keys["aria-keyshortcuts"]}
-      size={20}
-      className="fold"
-      data-last-turn-fold=""
-      onClick={toggleMinimized}
-    >
-      <svg
-        width="16"
-        height="16"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.5"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        aria-hidden="true"
-      >
-        {minimized ? <path d="m18 15-6-6-6 6" /> : <path d="M5 12h14" />}
-      </svg>
     </IconButton>
   );
 }
@@ -332,8 +288,6 @@ function MateLine({
   announce,
   older,
   opens,
-  tall,
-  onLines,
 }: {
   target: Mate | null;
   /** The Firstmate works: the mark spins beside the working words or the reply. */
@@ -342,9 +296,6 @@ function MateLine({
   older: boolean;
   /** Where the reply's press opens the conversation; null where the reply is plain words. */
   opens: ConversationEntry | null | undefined;
-  /** The reply wraps and shows whole. */
-  tall: boolean;
-  onLines: (lines: number) => void;
 }) {
   const [shown, setShown] = useState<Mate | null>(target);
   const [leaving, setLeaving] = useState(false);
@@ -398,8 +349,7 @@ function MateLine({
         ? `reply:${reply.text}`
         : "working";
   const mateFit = useOverflowTitle(shown ? mateWords : undefined);
-  const { ref: mateCut, lines } = useWholeWords(shown ? mateWords : undefined, LANE, tall);
-  useLayoutEffect(() => onLines(lines), [lines, onLines]);
+  const mateCut = useWholeWords(shown ? mateWords : undefined, LANE);
   const mateRef = useCuttingRef(mateFit.ref, mateCut);
   // A reply is a button that opens it whole; the working words, and a reply that opens nothing, are not.
   const Bubble = reply && opens !== null ? "button" : "span";
@@ -474,7 +424,7 @@ function CardName({
   opens?: ConversationEntry;
 }) {
   const fit = useOverflowTitle(leaving ? undefined : card.title);
-  const { ref: cut } = useWholeWords(card.title, LANE);
+  const cut = useWholeWords(card.title, LANE);
   const ref = useCuttingRef(fit.ref, cut);
   const { rest, button } = useOpensConversation(opens, {
     older,
@@ -519,8 +469,6 @@ export function LastTurnRound({
   caption,
   opens = {},
   onRevert,
-  tall = false,
-  onHeight,
 }: {
   round: LastRound;
   /** The Firstmate works on the newest round. */
@@ -553,10 +501,6 @@ export function LastTurnRound({
   opens?: ConversationEntry | null;
   /** The newest message may still be taken back: the revert control stands beside it. */
   onRevert?: () => void;
-  /** The newest message unless minimized: its words and reply wrap (./lastTurnRoom). */
-  tall?: boolean;
-  /** Told a tall round's height as its lines change. */
-  onHeight?: (height: number) => void;
 }) {
   const writing = useShellStore((s) => s.firstmateWriting);
   const said = (round.words ?? round.you).trim();
@@ -565,13 +509,8 @@ export function LastTurnRound({
     said || (file ? (file.pasted ? m.sentFilePasted() : file.name) : m.shellLastTurnPictureOnly());
   const you = act === "choice" ? m.shellConversationChose({ label: base }) : base;
   const youFit = useOverflowTitle(leaving ? undefined : you);
-  const { ref: youCut, lines: youLines } = useWholeWords(you, LANE, tall);
+  const youCut = useWholeWords(you, LANE);
   const youRef = useCuttingRef(youFit.ref, youCut);
-  const [replyLines, setReplyLines] = useState(1);
-  const height = tall ? messageRoundHeight(youLines, replyLines) : null;
-  useLayoutEffect(() => {
-    if (height !== null) onHeight?.(height);
-  }, [height, onHeight]);
   return (
     <div
       data-last-turn-pair=""
@@ -586,7 +525,6 @@ export function LastTurnRound({
       data-leaving={leaving ? "" : undefined}
       data-fading={fading ? "" : undefined}
       data-card-round={act}
-      data-tall={tall ? "" : undefined}
       data-taken-back={round.takenBack ? "" : undefined}
       inert={leaving || fading}
       aria-hidden={leaving || undefined}
@@ -642,8 +580,6 @@ export function LastTurnRound({
           announce={announce && !older}
           older={older}
           opens={opens}
-          tall={tall}
-          onLines={setReplyLines}
         />
       )}
     </div>
@@ -689,8 +625,6 @@ function StripRoundView({
   fading = false,
   announce = false,
   onRevert,
-  tall = false,
-  onHeight,
 }: {
   shown: Shown;
   busy: boolean;
@@ -698,8 +632,6 @@ function StripRoundView({
   fading?: boolean;
   announce?: boolean;
   onRevert?: () => void;
-  tall?: boolean;
-  onHeight?: (height: number) => void;
 }) {
   const { strip, older } = shown;
   const common = {
@@ -726,8 +658,6 @@ function StripRoundView({
         busy={busy}
         {...common}
         {...(onRevert ? { onRevert } : {})}
-        tall={tall}
-        {...(onHeight ? { onHeight } : {})}
       />
     );
   return (
@@ -787,36 +717,14 @@ export function LastTurn() {
     () => shownStrip({ lastTurn: turn, lastTurnSeq: seq, stripPage: page }, false, caption),
     [turn, seq, page, caption],
   );
-  const minimized = useMinimized();
-  const strip = useMemo(
-    () => (cardUp || minimized ? fullStrip.slice(-1) : fullStrip),
-    [fullStrip, cardUp, minimized],
-  );
+  const strip = useMemo(() => (cardUp ? fullStrip.slice(-1) : fullStrip), [fullStrip, cardUp]);
   const key = fadeKey(fullStrip);
   const newestKey = fullStrip.at(-1)?.key;
-  // The newest message shows whole, and may leave the older round no room.
-  const tall = !minimized && strip.at(-1)?.kind === "message";
-  const newestHeight = useNewestHeight();
-  const windowHeight = useWindowHeight();
-  const lane = stripLane(strip, { cardUp, minimized, newest: newestHeight, windowHeight });
-  const scrolls = tall && newestHeight > exchangeMost(windowHeight);
-  const olderRound = strip.length > 1 ? strip[0] : undefined;
-  const crowded =
-    tall &&
-    olderRound !== undefined &&
-    !olderFits(lane, stripRoundHeight(olderRound), newestHeight);
   // Only a message's reply is read out, and only while that message is the newest round.
   const announcement =
     fullStrip.at(-1)?.kind === "message" ? replyAnnouncementKey(turn, replySeq) : null;
   const readable =
-    view === "home" &&
-    !cardUp &&
-    !crowded &&
-    !hovering &&
-    !selecting &&
-    !focused &&
-    awake &&
-    !covered;
+    view === "home" && !cardUp && !hovering && !selecting && !focused && awake && !covered;
 
   // The page of the conversation the strip draws its rounds from, read
   // again whenever a message, a reply, a card or a card's thread may have
@@ -875,12 +783,7 @@ export function LastTurn() {
   const hidden = key !== null && fade.key === key && fade.phase === "hidden";
   const fading = key !== null && fade.key === key && fade.phase === "fading";
   const rounds = shownOf(strip);
-  const drawn = rounds.filter((shown) => !(shown.older && (hidden || crowded)));
-  // Room above the rounds drawn, where the older one dissolved or never fit.
-  const heights = drawn.map((shown) =>
-    tall && !shown.older ? newestHeight : stripRoundHeight(shown.strip),
-  );
-  const spare = lastTurnLane(heights) < lane;
+  const lane = lastTurnLane(rounds.map((shown) => stripRoundHeight(shown.strip)));
 
   // A new round pushes the oldest out: it leaves over --dur-fast from where
   // it stood while the rest glide up. Only a new newest round pushes; a card
@@ -928,8 +831,7 @@ export function LastTurn() {
       data-last-turn=""
       data-last-turn-rounds={rounds.length}
       data-last-turn-fade={hidden ? "hidden" : fading ? "fading" : "shown"}
-      data-last-turn-spare={spare ? "" : undefined}
-      // The slot hangs from the input's top edge.
+      // The rounds' own heights and the gaps between them; the slot hangs from the input's top edge.
       style={{ height: lane - LAST_TURN_GAP }}
       ref={rootRef}
       onPointerEnter={() => setHovering(true)}
@@ -942,31 +844,23 @@ export function LastTurn() {
           <StripRoundView shown={outgoing} busy={false} leaving />
         </div>
       )}
-      {drawn.map((shown) => (
-        <div
-          key={shown.strip.key}
-          data-round={shown.strip.key}
-          className="slot"
-          data-scrolls={scrolls && !shown.older ? "" : undefined}
-          style={scrolls && !shown.older ? { maxHeight: exchangeMost(windowHeight) } : undefined}
-        >
-          <StripRoundView
-            shown={shown}
-            busy={busy && shown.strip.key === newestKey}
-            fading={shown.older && fading}
-            announce={!shown.older && spoken.current === announcement}
-            {...(revertAsk &&
-            shown.strip.kind === "message" &&
-            shown.strip.round.askId === revertAsk
-              ? { onRevert: () => void takeBackLast() }
-              : {})}
-            {...(!shown.older && tall ? { tall, onHeight: setNewestHeight } : {})}
-          />
-        </div>
-      ))}
-      {strip.at(-1)?.kind === "message" && (minimized || newestHeight > LAST_TURN_ROUND) ? (
-        <FoldControl minimized={minimized} />
-      ) : null}
+      {rounds.map((shown) =>
+        shown.older && hidden ? null : (
+          <div key={shown.strip.key} data-round={shown.strip.key} className="slot">
+            <StripRoundView
+              shown={shown}
+              busy={busy && shown.strip.key === newestKey}
+              fading={shown.older && fading}
+              announce={!shown.older && spoken.current === announcement}
+              {...(revertAsk &&
+              shown.strip.kind === "message" &&
+              shown.strip.round.askId === revertAsk
+                ? { onRevert: () => void takeBackLast() }
+                : {})}
+            />
+          </div>
+        ),
+      )}
     </div>
   );
 }

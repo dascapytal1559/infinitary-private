@@ -21,15 +21,13 @@ import { DiagnosticsNotice } from "./DiagnosticsNotice";
 import { focusTakenElsewhere } from "./focusRecovery";
 import { useCommandKeys } from "./keyHints";
 import { LastTurn, useCardUp } from "./LastTurn";
-import { useMinimized, useNewestHeight, useWindowHeight } from "./lastTurnFold";
-import { stripLane } from "./lastTurnRoom";
 import { labelledPlace } from "./onScreen";
 import { usePromptFoot } from "./promptFoot";
-import { lastTurnRise, promptFoldsRails, promptShellMax } from "./promptGeometry";
+import { lastTurnLane, lastTurnRise, promptFoldsRails, promptShellMax } from "./promptGeometry";
 import { foldRails, useShellLayout } from "./shellLayout";
 import { shownEntry } from "./stack";
 import { useShellStore } from "./store";
-import { shownStrip } from "./strip";
+import { shownStrip, stripRoundHeight } from "./strip";
 import { useTypingMark } from "./typingMarkState";
 import { useMessageBoxCall } from "./useCallFace";
 import { VoiceNotice } from "./VoiceNotice";
@@ -181,24 +179,19 @@ export const HomePrompt = memo(function HomePrompt() {
   const recording = useShellStore((s) => s.recording);
   const recordingHere = useShellStore(recordingIntoMain);
   // The last turn above the input takes room the stage gives it the way it
-  // gives the composer's growth (./promptGeometry `lastTurnRise`,
-  // ./lastTurnRoom `stripLane`).
+  // gives the composer's growth (./promptGeometry `lastTurnRise`): two
+  // rounds, or only the newest while a card is up (./LastTurn).
   const cardUp = useCardUp();
   const caption = useCallStore((s) => s.caption);
   const onCall = useCallStore(callOn);
   const call = useMessageBoxCall();
-  const minimized = useMinimized();
-  const newest = useNewestHeight();
-  const lastTurnWindowHeight = useWindowHeight();
-  const lane = useShellStore((s) =>
-    stripLane(shownStrip(s, cardUp || minimized, caption), {
-      cardUp,
-      minimized,
-      newest,
-      windowHeight: lastTurnWindowHeight,
-    }),
+  // The rounds' heights as one value, so the lane reads again only when they change.
+  const lastTurnHeights = useShellStore((s) =>
+    shownStrip(s, cardUp, caption).map(stripRoundHeight).join(","),
   );
-  const laneRise = lastTurnRise(lane);
+  const heights = lastTurnHeights ? lastTurnHeights.split(",").map(Number) : [];
+  const laneRise = lastTurnRise(heights);
+  const lane = lastTurnLane(heights);
   // The whole lane, for what sits above the input and must clear it (the gate).
   useEffect(() => {
     const root = document.documentElement;

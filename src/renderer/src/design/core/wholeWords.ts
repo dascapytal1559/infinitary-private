@@ -12,8 +12,6 @@ import { useCallback, useLayoutEffect, useState } from "react";
  * next character, so the browser's own ellipsis falls right after the last
  * whole word. A first word too wide for the line keeps the browser's cut,
  * part way through it.
- *
- * Words that wrap show whole, so they are only counted in lines.
  */
 
 /** No-break spaces join their words, so a cut never falls before one. */
@@ -106,51 +104,32 @@ export function cutAtWholeWord(node: HTMLElement): void {
   }
 }
 
-/** How many lines a node's wrapped words take. */
-function wrappedLines(node: HTMLElement): number {
-  const height = Number.parseFloat(getComputedStyle(node).lineHeight);
-  return height > 0 ? Math.max(1, Math.round(node.scrollHeight / height)) : 1;
-}
-
 /**
  * Keeps a one-line node cut at a whole word as its words, its box's width or
- * the type's loaded font change; a node whose words wrap (`wraps`) is not
- * cut, and `lines` says how many lines it takes. `frame` names the ancestor
- * whose width bounds the text and which the text's own words never size, such
- * as the lane a row sits in; it is watched for width, so the cut follows the
- * window and anything beside it.
+ * the type's loaded font change. `frame` names the ancestor whose width
+ * bounds the line and which the line's own words never size, such as the
+ * lane a row sits in; it is watched for width, so the cut follows the window
+ * and anything beside it.
  */
 export function useWholeWords(
   text: string | undefined,
   frame: string,
-  wraps = false,
-): { ref: (node: HTMLElement | null) => void; lines: number } {
+): (node: HTMLElement | null) => void {
   const [node, setNode] = useState<HTMLElement | null>(null);
-  const [lines, setLines] = useState(1);
   const ref = useCallback((next: HTMLElement | null) => setNode(next), []);
   useLayoutEffect(() => {
-    if (!node || !text) {
-      setLines(1);
-      return;
-    }
-    const measure = () => {
-      if (!wraps) cutAtWholeWord(node);
-      setLines(wraps ? wrappedLines(node) : 1);
-    };
-    measure();
+    if (!node || !text) return;
+    const cut = () => cutAtWholeWord(node);
+    cut();
     const bound = node.closest(frame);
-    const observer =
-      typeof ResizeObserver === "function" && bound ? new ResizeObserver(measure) : null;
+    const observer = typeof ResizeObserver === "function" && bound ? new ResizeObserver(cut) : null;
     if (bound) observer?.observe(bound);
-    // Wrapped words also break anew when something beside them leaves their
-    // row. Counting never resizes the node, so watching it cannot loop.
-    if (wraps) observer?.observe(node);
-    document.fonts?.addEventListener("loadingdone", measure);
+    document.fonts?.addEventListener("loadingdone", cut);
     return () => {
       observer?.disconnect();
-      document.fonts?.removeEventListener("loadingdone", measure);
+      document.fonts?.removeEventListener("loadingdone", cut);
       node.style.maxWidth = "";
     };
-  }, [node, text, frame, wraps]);
-  return { ref, lines };
+  }, [node, text, frame]);
+  return ref;
 }

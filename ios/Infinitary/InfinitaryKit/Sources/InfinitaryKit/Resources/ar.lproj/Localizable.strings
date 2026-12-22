@@ -1389,8 +1389,6 @@
 "commandMessageDeleteToLineEnd" = "الحذف حتى نهاية السطر";
 "commandMessageDeleteToLineStart" = "الحذف حتى بداية السطر";
 "commandMessageDeleteWordBefore" = "حذف الكلمة التي قبل المؤشر";
-"commandMessageFold" = "تصغير الرسائل أو إظهارها كاملة";
-"commandMessageFoldWords" = "تصغير, طي, تقليص, توسيع, كاملة, طويلة, رسائل, رد";
 "commandMessagePutBackDeleted" = "إرجاع آخر ما حُذف";
 "commandMessageRecall" = "استعادة آخر رسالة مُرسلة";
 "commandMessageScrollCardDown" = "تمرير البطاقة لأسفل";
@@ -3489,14 +3487,12 @@
 "phoneComposerAddingPhotos" = "جارٍ إضافة الصور…";
 "phoneComposerConversationHint" = "يفتح المحادثة";
 "phoneComposerEditLast" = "تعديل آخر رسالة لك";
-"phoneComposerMinimize" = "تصغير";
 "phoneComposerPhotoFailed" = "تعذّرت إضافة هذه الصورة. اختر صورة أخرى.";
 "phoneComposerPhotoTooLarge" = "هذه الصورة كبيرة جدًا. اختر صورة أصغر.";
 "phoneComposerPhotos" = "الصور";
 "phoneComposerPictureOnly" = "صورة";
 "phoneComposerPlaceholder" = "كلّف نائب القبطان بمهمة";
 "phoneComposerSendAsNew" = "إرسال كرسالة جديدة";
-"phoneComposerShowWhole" = "إظهار الرسائل كاملة";
 "phoneComposerTooLong" = "هذه الرسالة طويلة جدًا. اختصرها قبل الإرسال.";
 "phoneComposerWorking" = "جارٍ العمل…";
 "phoneComputerAddLine" = "انضم إلى حاسوب آخر واحتفظ بهذا الحاسوب.";
@@ -4556,7 +4552,6 @@
 "refuseNoCardIsShownOrPutAside" = "لا توجد بطاقة معروضة أو موضوعة جانبًا";
 "refuseNoCardThreadIsReadAboveIts" = "لا توجد سلسلة بطاقة مقروءة حتى ما قبل أحدث رسائلها";
 "refuseNoCardsAreOpen" = "لا توجد بطاقات مفتوحة";
-"refuseNoMessageToFold" = "لا توجد رسالة فوق حقل الإدخال لطيّها";
 "refuseNoMessageToRevert" = "لا توجد رسالة للتراجع عنها: مرّت عليها أكثر من دقيقة أو تم التراجع عنها";
 "refuseNoOtherCardIsNew" = "لا توجد بطاقة جديدة أخرى";
 "refuseNoPageToPointAt" = "لا توجد صفحة معروضة للإشارة إليها";
@@ -7908,7 +7903,6 @@
 "shellLastTurnRevert" = "التراجع عن آخر رسالة لك";
 "shellLastTurnReverted" = "تم التراجع";
 "shellLastTurnRevertedUnread" = "تم التراجع قبل أن يقرأها نائب القبطان";
-"shellLastTurnShowWhole" = "إظهار الرسائل كاملة";
 "shellLastTurnWorking" = "جارٍ العمل…";
 "shellMainMessageConnectFirst" = "اربط اشتراكًا أولًا";
 "shellMainMessagePickingKey" = "الإعدادات بانتظار مفتاح الإملاء";

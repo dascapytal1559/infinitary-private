@@ -24,7 +24,6 @@ import { fileSizeWords } from "../../src/shared/attachments";
 import { cardFileTask } from "../../src/shared/cardFiles";
 import { cardBody } from "./frames";
 import { type LaunchedApp, launchApp } from "./launch";
-import { resizeWindow } from "./layout";
 import { SPAWN_PROMPT_MARKER } from "./mockProvider";
 import { promptInput } from "./prompt";
 import { readSavedData } from "./savedData";
@@ -160,9 +159,6 @@ test("saves every file of a folded card into one new Downloads folder named for 
   try {
     const { app, page, userDataDir } = launched;
     await recordOpens(launched);
-    // At 800 px the last turn shows this prompt's two lines whole, which leaves
-    // the card room for the counting row alone (FORK.md, "Longer latest turn").
-    await resizeWindow(app, page, { width: 1200, height: 900 });
     const downloads = await app.evaluate(({ app: electron }) => electron.getPath("downloads"));
     const input = promptInput(page);
     await input.fill(`${SPAWN_PROMPT_MARKER} ${CARD_FILES_PACK_PROMPT_MARKER}`);

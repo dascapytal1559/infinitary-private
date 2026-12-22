@@ -1767,8 +1767,6 @@
     <string name="commandMessageDeleteToLineEnd">Apagar até o fim da linha</string>
     <string name="commandMessageDeleteToLineStart">Apagar até o início da linha</string>
     <string name="commandMessageDeleteWordBefore">Apagar a palavra antes do cursor</string>
-    <string name="commandMessageFold">Minimizar ou mostrar as mensagens inteiras</string>
-    <string name="commandMessageFoldWords">minimizar, recolher, expandir, inteira, longa, mensagens, resposta</string>
     <string name="commandMessagePutBackDeleted">Restaurar o que foi apagado por último</string>
     <string name="commandMessageRecall">Recuperar a última mensagem enviada</string>
     <string name="commandMessageScrollCardDown">Rolar o cartão para baixo</string>
@@ -4157,14 +4155,12 @@
     <string name="phoneComposerAddingPhotos">Adicionando fotos…</string>
     <string name="phoneComposerConversationHint">Abre a conversa</string>
     <string name="phoneComposerEditLast">Editar sua última mensagem</string>
-    <string name="phoneComposerMinimize">Minimizar</string>
     <string name="phoneComposerPhotoFailed">Não foi possível adicionar esta foto. Escolha outra.</string>
     <string name="phoneComposerPhotoTooLarge">Esta foto é grande demais. Escolha uma foto menor.</string>
     <string name="phoneComposerPhotos">Fotos</string>
     <string name="phoneComposerPictureOnly">Uma imagem</string>
     <string name="phoneComposerPlaceholder">Dê uma tarefa ao seu imediato</string>
     <string name="phoneComposerSendAsNew">Enviar como nova</string>
-    <string name="phoneComposerShowWhole">Mostrar mensagens inteiras</string>
     <string name="phoneComposerTooLong">Esta mensagem é longa demais. Encurte-a antes de enviar.</string>
     <string name="phoneComposerWorking">Trabalhando…</string>
     <string name="phoneComputerAddLine">Conecte-se a mais um e mantenha este.</string>
@@ -5569,7 +5565,6 @@
     <string name="refuseNoCardIsShownOrPutAside">Nenhum cartão está sendo mostrado nem foi deixado de lado</string>
     <string name="refuseNoCardThreadIsReadAboveIts">Nenhuma conversa de cartão está sendo lida acima da última mensagem</string>
     <string name="refuseNoCardsAreOpen">Não há cartões abertos</string>
-    <string name="refuseNoMessageToFold">Não há mensagem acima do campo para recolher</string>
     <string name="refuseNoMessageToRevert">Nenhuma mensagem para reverter: já passou de um minuto ou já foi revertida</string>
     <string name="refuseNoOtherCardIsNew">Nenhum outro cartão é novo</string>
     <string name="refuseNoPageToPointAt">Nenhuma página está sendo mostrada para apontar</string>
@@ -9416,7 +9411,6 @@
     <string name="shellLastTurnRevert">Reverter sua última mensagem</string>
     <string name="shellLastTurnReverted">Revertida</string>
     <string name="shellLastTurnRevertedUnread">Revertida antes que seu imediato a lesse</string>
-    <string name="shellLastTurnShowWhole">Mostrar as mensagens inteiras</string>
     <string name="shellLastTurnWorking">Trabalhando…</string>
     <string name="shellMainMessageConnectFirst">Conecte uma assinatura primeiro</string>
     <string name="shellMainMessagePickingKey">Ajustes está aguardando uma tecla de ditado</string>

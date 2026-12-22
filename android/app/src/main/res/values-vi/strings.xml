@@ -1617,8 +1617,6 @@
     <string name="commandMessageDeleteToLineEnd">Xóa đến cuối dòng</string>
     <string name="commandMessageDeleteToLineStart">Xóa ngược về đầu dòng</string>
     <string name="commandMessageDeleteWordBefore">Xóa từ trước con trỏ</string>
-    <string name="commandMessageFold">Thu nhỏ tin nhắn hoặc hiện đầy đủ</string>
-    <string name="commandMessageFoldWords">thu nhỏ, thu gọn, mở rộng, đầy đủ, dài, tin nhắn, trả lời</string>
     <string name="commandMessagePutBackDeleted">Khôi phục phần vừa xóa</string>
     <string name="commandMessageRecall">Đưa lại tin nhắn gửi gần nhất</string>
     <string name="commandMessageScrollCardDown">Cuộn thẻ xuống</string>
@@ -3891,14 +3889,12 @@
     <string name="phoneComposerAddingPhotos">Đang thêm ảnh…</string>
     <string name="phoneComposerConversationHint">Mở cuộc trò chuyện</string>
     <string name="phoneComposerEditLast">Sửa tin nhắn gần nhất</string>
-    <string name="phoneComposerMinimize">Thu nhỏ</string>
     <string name="phoneComposerPhotoFailed">Không thể thêm ảnh này. Hãy chọn ảnh khác.</string>
     <string name="phoneComposerPhotoTooLarge">Ảnh này quá lớn. Hãy chọn ảnh nhỏ hơn.</string>
     <string name="phoneComposerPhotos">Ảnh</string>
     <string name="phoneComposerPictureOnly">Một ảnh</string>
     <string name="phoneComposerPlaceholder">Giao tác vụ cho thuyền phó của bạn</string>
     <string name="phoneComposerSendAsNew">Gửi như tin mới</string>
-    <string name="phoneComposerShowWhole">Hiện toàn bộ tin nhắn</string>
     <string name="phoneComposerTooLong">Tin nhắn này quá dài. Hãy rút ngắn trước khi gửi.</string>
     <string name="phoneComposerWorking">Đang làm…</string>
     <string name="phoneComputerAddLine">Tham gia thêm một máy tính và giữ nguyên máy này.</string>
@@ -5165,7 +5161,6 @@
     <string name="refuseNoCardIsShownOrPutAside">Không có thẻ nào đang hiển thị hoặc được gác lại</string>
     <string name="refuseNoCardThreadIsReadAboveIts">Không có chuỗi trao đổi nào của thẻ đang được xem phía trên tin nhắn mới nhất</string>
     <string name="refuseNoCardsAreOpen">Không có thẻ nào đang mở</string>
-    <string name="refuseNoMessageToFold">Không có tin nhắn phía trên ô nhập để thu gọn</string>
     <string name="refuseNoMessageToRevert">Không có tin nhắn nào để hoàn tác: tin nhắn đã quá một phút hoặc đã được hoàn tác rồi</string>
     <string name="refuseNoOtherCardIsNew">Không có thẻ mới nào khác</string>
     <string name="refuseNoPageToPointAt">Không có trang nào đang hiển thị để chỉ vào</string>
@@ -8814,7 +8809,6 @@
     <string name="shellLastTurnRevert">Hoàn tác tin nhắn gần nhất của bạn</string>
     <string name="shellLastTurnReverted">Đã hoàn tác</string>
     <string name="shellLastTurnRevertedUnread">Đã hoàn tác trước khi thuyền phó của bạn đọc</string>
-    <string name="shellLastTurnShowWhole">Hiện đầy đủ tin nhắn</string>
     <string name="shellLastTurnWorking">Đang làm…</string>
     <string name="shellMainMessageConnectFirst">Hãy kết nối gói đăng ký trước</string>
     <string name="shellMainMessagePickingKey">Cài đặt đang chờ phím nhập giọng nói</string>

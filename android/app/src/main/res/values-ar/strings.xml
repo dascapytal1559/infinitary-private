@@ -1992,8 +1992,6 @@
     <string name="commandMessageDeleteToLineEnd">الحذف حتى نهاية السطر</string>
     <string name="commandMessageDeleteToLineStart">الحذف حتى بداية السطر</string>
     <string name="commandMessageDeleteWordBefore">حذف الكلمة التي قبل المؤشر</string>
-    <string name="commandMessageFold">تصغير الرسائل أو إظهارها كاملة</string>
-    <string name="commandMessageFoldWords">تصغير, طي, تقليص, توسيع, كاملة, طويلة, رسائل, رد</string>
     <string name="commandMessagePutBackDeleted">إرجاع آخر ما حُذف</string>
     <string name="commandMessageRecall">استعادة آخر رسالة مُرسلة</string>
     <string name="commandMessageScrollCardDown">تمرير البطاقة لأسفل</string>
@@ -4556,14 +4554,12 @@
     <string name="phoneComposerAddingPhotos">جارٍ إضافة الصور…</string>
     <string name="phoneComposerConversationHint">يفتح المحادثة</string>
     <string name="phoneComposerEditLast">تعديل آخر رسالة لك</string>
-    <string name="phoneComposerMinimize">تصغير</string>
     <string name="phoneComposerPhotoFailed">تعذّرت إضافة هذه الصورة. اختر صورة أخرى.</string>
     <string name="phoneComposerPhotoTooLarge">هذه الصورة كبيرة جدًا. اختر صورة أصغر.</string>
     <string name="phoneComposerPhotos">الصور</string>
     <string name="phoneComposerPictureOnly">صورة</string>
     <string name="phoneComposerPlaceholder">كلّف نائب القبطان بمهمة</string>
     <string name="phoneComposerSendAsNew">إرسال كرسالة جديدة</string>
-    <string name="phoneComposerShowWhole">إظهار الرسائل كاملة</string>
     <string name="phoneComposerTooLong">هذه الرسالة طويلة جدًا. اختصرها قبل الإرسال.</string>
     <string name="phoneComposerWorking">جارٍ العمل…</string>
     <string name="phoneComputerAddLine">انضم إلى حاسوب آخر واحتفظ بهذا الحاسوب.</string>
@@ -6175,7 +6171,6 @@
     <string name="refuseNoCardIsShownOrPutAside">لا توجد بطاقة معروضة أو موضوعة جانبًا</string>
     <string name="refuseNoCardThreadIsReadAboveIts">لا توجد سلسلة بطاقة مقروءة حتى ما قبل أحدث رسائلها</string>
     <string name="refuseNoCardsAreOpen">لا توجد بطاقات مفتوحة</string>
-    <string name="refuseNoMessageToFold">لا توجد رسالة فوق حقل الإدخال لطيّها</string>
     <string name="refuseNoMessageToRevert">لا توجد رسالة للتراجع عنها: مرّت عليها أكثر من دقيقة أو تم التراجع عنها</string>
     <string name="refuseNoOtherCardIsNew">لا توجد بطاقة جديدة أخرى</string>
     <string name="refuseNoPageToPointAt">لا توجد صفحة معروضة للإشارة إليها</string>
@@ -10319,7 +10314,6 @@
     <string name="shellLastTurnRevert">التراجع عن آخر رسالة لك</string>
     <string name="shellLastTurnReverted">تم التراجع</string>
     <string name="shellLastTurnRevertedUnread">تم التراجع قبل أن يقرأها نائب القبطان</string>
-    <string name="shellLastTurnShowWhole">إظهار الرسائل كاملة</string>
     <string name="shellLastTurnWorking">جارٍ العمل…</string>
     <string name="shellMainMessageConnectFirst">اربط اشتراكًا أولًا</string>
     <string name="shellMainMessagePickingKey">الإعدادات بانتظار مفتاح الإملاء</string>

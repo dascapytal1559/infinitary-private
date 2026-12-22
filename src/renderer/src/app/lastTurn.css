@@ -8,9 +8,8 @@
  * 20 px, 2 px apart, so a round is 44 px; rounds are 10 px apart and the
  * newest 10 px above the input's top edge, in the slot hung from that edge,
  * so it never moves the input. Each line is one line, cut after its last
- * whole word with an ellipsis (LastTurn's useWholeWords cuts .words), except
- * in the newest message unless minimized (data-tall), whose words and reply
- * wrap onto as many 18 px lines as they need. The captain's words are plain text: no underline or focus ring. A
+ * whole word with an ellipsis (LastTurn's useWholeWords narrows .words to
+ * it). The captain's words are plain text: no underline or focus ring. A
  * press anywhere on a round opens the conversation there, so the round
  * takes the pointer, and resting on the strip or focusing its button lays
  * one --bg-3 fill behind the whole strip (INF-6623's plan, the captain's
@@ -37,7 +36,7 @@
   flex-direction: column;
   justify-content: flex-end;
   gap: 10px;
-  /* LastTurn sets the height (lastTurnRoom's stripLane). */
+  /* LastTurn sets the height: each round's own (44 px, a card row 22) and the 10 px between. */
   margin: 0 14px 10px;
   color: var(--fg-1);
   font-size: var(--text-sm);
@@ -45,16 +44,16 @@
   pointer-events: none;
 }
 /* While the lines are up, the slot takes the pointer so resting on them pauses the fade. */
-[data-last-turn][data-last-turn-fade="shown"]:not([data-last-turn-spare]),
-[data-last-turn][data-last-turn-fade="fading"]:not([data-last-turn-spare]) {
+[data-last-turn][data-last-turn-fade="shown"],
+[data-last-turn][data-last-turn-fade="fading"] {
   pointer-events: auto;
 }
-/* Where the older round has dissolved or never fit, the slot lets the pointer
-   through its empty room, and the newest round alone takes it across its whole width,
+/* Once the older round has dissolved, the slot lets the pointer through its
+   empty room, and the newest round alone takes it across its whole width,
    so its fill stays on and any press on it opens the conversation (the
    captain's choice on INF-6624's review: "Light the whole newest row and
    open on any click there"). */
-[data-last-turn][data-last-turn-spare] [data-last-turn-pair] {
+[data-last-turn][data-last-turn-fade="hidden"] [data-last-turn-pair] {
   pointer-events: auto;
 }
 /* The round a new message pushes out leaves from where it stood. */
@@ -83,10 +82,11 @@
 /* The whole strip lights as one area while it is read, so a press reads as
    the strip's, not one line's (the captain's "highlight the whole area"):
    one fill 6 px past the strip on every side, inside its 14 px side margin
-   and 10 px above the input, moving nothing. Where the older round's room
-   is empty, the fill covers the newest round alone. */
+   and 10 px above the input, moving nothing. Once the older round has
+   dissolved, its reserved room stays empty, so the fill covers the newest
+   round alone. */
 [data-last-turn]::before,
-[data-last-turn][data-last-turn-spare] [data-last-turn-pair]::before {
+[data-last-turn][data-last-turn-fade="hidden"] [data-last-turn-pair]::before {
   content: "";
   position: absolute;
   inset: -6px;
@@ -97,8 +97,8 @@
   pointer-events: none;
   transition: opacity var(--dur-fast) var(--ease-out);
 }
-[data-last-turn]:not([data-last-turn-spare]):is(:hover, :has(button:focus))::before,
-[data-last-turn][data-last-turn-spare]
+[data-last-turn]:not([data-last-turn-fade="hidden"]):is(:hover, :has(button:focus))::before,
+[data-last-turn][data-last-turn-fade="hidden"]
   [data-last-turn-pair]:is(:hover, :has(button:focus))::before {
   opacity: 1;
 }
@@ -302,40 +302,6 @@ button[data-last-turn-bubble] {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-/* The newest message's rows unless minimized: their words wrap, so a row
-   grows 18 px a line and what stands beside it, the mark, the card's name and
-   the revert control, stays beside the first line. */
-[data-last-turn] [data-tall] .row {
-  align-items: flex-start;
-  height: auto;
-}
-[data-last-turn] [data-tall] .row.you {
-  min-height: 22px;
-}
-[data-last-turn] [data-tall] .row.mate {
-  box-sizing: border-box;
-  min-height: 20px;
-  padding-block: 1px;
-}
-[data-last-turn] [data-tall] [data-last-turn-bubble] {
-  height: auto;
-}
-[data-last-turn] [data-tall] .line {
-  align-items: flex-start;
-}
-[data-last-turn] [data-tall] .mark {
-  margin-block-start: 2px;
-}
-[data-last-turn] [data-tall] .row.you > :is(.card-name, .revert, .through, .reverted) {
-  margin-block-start: 2px;
-}
-[data-last-turn] [data-tall] .row:is(.you, .mate) [data-last-turn-bubble] .words {
-  display: block;
-  overflow-wrap: anywhere;
-  text-overflow: clip;
-  white-space: normal;
-}
-
 [data-last-turn-bubble="firstmate"] .said {
   transition:
     opacity var(--dur-med) var(--ease-out),
@@ -411,28 +377,4 @@ button[data-last-turn-bubble] {
 }
 [data-last-turn-pair][data-taken-back] [data-last-turn-bubble="you"] .words {
   text-decoration: line-through;
-}
-
-/* The newest exchange past a quarter of the window's height scrolls in place
-   from its first line (LastTurn sets the slot's max-height); the fold button
-   stands outside it, at the end of the reply's last line, and moves aside for
-   the scrollbar. */
-[data-last-turn] > [data-scrolls] {
-  overflow: hidden auto;
-  pointer-events: auto;
-  scrollbar-width: thin;
-}
-[data-last-turn] > .fold {
-  position: absolute;
-  inset-block-end: 0;
-  inset-inline-end: 0;
-  padding: 0;
-  color: var(--fg-2);
-  pointer-events: auto;
-}
-[data-last-turn] > [data-scrolls] ~ .fold {
-  inset-inline-end: 12px;
-}
-[data-last-turn] > .fold:is(:hover, :focus-visible) {
-  color: var(--fg-1);
 }

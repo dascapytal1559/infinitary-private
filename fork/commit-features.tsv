@@ -155,16 +155,16 @@ eee4fdbfef	quiet-posterboard-on-phone-test-simulators	fix(phone): ignore wallpap
 09e8af8e5b	expiring-allowance-goes-first	test(routing): a crewmate takes the week ending tomorrow
 9bdfba67d3	expiring-allowance-goes-first	test(routing): name the reserved-floor cases plainly
 c7aa6493d6	expiring-allowance-goes-first	docs(routing): the first mate's account serves a question above its floor
-95196b868c	longer-latest-turn	feat(phone): show more of the latest turn above the message box
-3bc7cd65a7	longer-latest-turn	chore(phone): name the strip rule's owning phone parts
+95196b868c	withdrawn	feat(phone): show more of the latest turn above the message box
+3bc7cd65a7	withdrawn	chore(phone): name the strip rule's owning phone parts
 2c60355f44	expiring-allowance-goes-first	fix(routing): keep a stale reset off the last-day floor and correct the why sentence
-40d66857d3	longer-latest-turn	feat(composer): show more of the newest turn above the message box
+40d66857d3	withdrawn	feat(composer): show more of the newest turn above the message box
 6e24496c12	project-labels	feat(home): name project groups or show their icons
 51da4bfadd	project-labels	chore(phone): name the project labels rule's owning phone part
 548555e5b3	knowledge-in-settings	docs(knowledge): say an unused Escape is left for Settings in browser comments
 4cd92aa9ad	project-labels	fix(devices): remove project-labels.json when leaving a joined home
 3c2d7fbf74	run-with-password-on-an-administrator-step	test(browser): read MAP_PART in a Node-only helper
-02a2adcdcb	longer-latest-turn	fix(phone): keep strip height steady on a conversation's first round
+02a2adcdcb	withdrawn	fix(phone): keep strip height steady on a conversation's first round
 b008f35e9b	quiet-posterboard-on-phone-test-simulators,local-phone-check-on-installed-xcode	fix(phone): support installed runtimes and standalone PosterBoard quieting
 77d0fd9218	expiring-allowance-goes-first	fix(routing): keep expiry ranking off the reserve, questions and budgets
 ad20f6232d	withdrawn	fix(phone): keep local helpers out of global dependency traversal
@@ -193,15 +193,15 @@ a1a2b0930e	iphone-app-on-testflight,card-pushes-straight-from-the-computer-to-th
 afa5262e4a	project-suns	feat(crew): show a project's key on its home tile when it has no icon
 cc92f200a3	project-suns	style(crew): format the project-key tile test
 566dc4d62a	card-pushes-straight-from-the-computer-to-the-forks-phone	fix(phone): push the fork's iPhone only for priority cards
-d366a4e2b5	longer-latest-turn	feat(phone): show both latest messages whole on Home, with a minimize button
+d366a4e2b5	withdrawn	feat(phone): show both latest messages whole on Home, with a minimize button
 5ba5a6f251	antigravitys-allowance-read-while-idle,card-pushes-straight-from-the-computer-to-the-forks-phone	fix(fork): stamp the translated docs pages and add the stand-ins the merged tests need
 8b6759a317	card-pushes-straight-from-the-computer-to-the-forks-phone	fix(fork): give the merged push test the direct-push stand-in
-99c3544345	run-with-password-on-an-administrator-step,longer-latest-turn	style(fork): format the merged connection and strip files
-194ef6d47a	longer-latest-turn	feat(home): show both latest messages whole on the desktop, with a Minimize button
+99c3544345	run-with-password-on-an-administrator-step	style(fork): format the merged connection and strip files
+194ef6d47a	withdrawn	feat(home): show both latest messages whole on the desktop, with a Minimize button
 72c485a7da	a-priority-card	test(fork): account for the fork's phone phrases and the priority card field after the sync
-56cb5fb022	longer-latest-turn	docs(fork): say what each platform's longer latest turn does now
+56cb5fb022	withdrawn	docs(fork): say what each platform's longer latest turn does now
 ae2ac7b9b7	a-priority-card	fix(cards): read a raised card sent again unchanged as no change
-80d8b6a9ba	longer-latest-turn	test(last-turn): check the unfolded reply's box through the layout helpers
+80d8b6a9ba	withdrawn	test(last-turn): check the unfolded reply's box through the layout helpers
 7df5e25b85	the-resource-feeds-round-count-test-in-its-own-worker	test(placed): run the resource feed's round-count test in its own worker
 5d1db83f86	the-resource-feeds-round-count-test-in-its-own-worker	docs(fork): list the round-count test's own worker as a departure from upstream
 5778be2b7b	card-pushes-straight-from-the-computer-to-the-forks-phone	fix(settings): keep a refused Apple push key in its dialog
@@ -210,7 +210,7 @@ a05b699216	run-with-password-on-an-administrator-step	test(android): check that 
 a5b2179108	run-with-password-on-an-administrator-step	test(android): record the step password journey's measured time
 5e4bac58df	run-with-password-on-an-administrator-step	docs(fork): name the Android journey that checks Run with password
 f811f44389	settings-as-one-card-on-the-phones-home	feat(ios): show Knowledge as a card on Home on iPhone and iPad
-63905c618c	the-last-turn-steps-aside-while-typing-on-the-phones-home	feat(ios): hide the last messages while the Home message box types
+63905c618c	withdrawn	feat(ios): hide the last messages while the Home message box types
 d4f089a2aa	the-message-boxs-accessibility-frame-on-the-phone	fix(ios): keep the message box inside its accessibility frame on iOS 27.2
 ba82dd9992	a-dropped-handshake-reads-as-refused-in-the-phones-reach-check	fix(ios): read a dropped reach handshake as refused
 7568fab7c7	the-forks-own-updater,crew-label-readability,knowledge-in-settings,antigravitys-allowance-read-while-idle,run-with-password-on-an-administrator-step	fix(fork): adapt fork tests and the knowledge points to the upstream sync
@@ -219,7 +219,7 @@ f92cba3290	crew-label-readability,account-juggling-in-settings	fix(fork): retype
 255c13b8a5	a-phone-starts-on-by-computer	fix(ios): finish merging the phone crew grouping into the app and its tests
 a3121ca374	a-phone-starts-on-by-computer	feat(ios): start a phone on By computer instead of copying its computer's grouping
 15d27db929	card-pushes-straight-from-the-computer-to-the-forks-phone	fix(settings): list the Apple push key only where Secrets is offered
-e210486edd	longer-latest-turn	test(cards): give the folded card files journey room beside the whole latest turn
+e210486edd	withdrawn	test(cards): give the folded card files journey room beside the whole latest turn
 61a7dbeaf2	crew-label-readability	test(crew): aim the under-rail hover at a label drawn in front
 18403ffdcc	line-counts-for-local-only-work	refactor(workspace): move kept-ref helpers out of workspaceService.ts
 9c3c786a68	line-counts-for-local-only-work	refactor(workspace): classify keptRefs.ts beside workspaceService.ts in the old-name and raw-word ledgers
@@ -261,8 +261,8 @@ da3ecd3142	a-part-added-to-a-plan-keeps-its-proposed-tick	test(cards): name the 
 fe9ea77eb2	a-part-added-to-a-plan-keeps-its-proposed-tick	style(cards): format the new part tick test
 ff3d9c10d1	a-secret-approvals-notification-gives-the-reason	fix(notifications): end a secret approval's notice with the crewmate's reason
 653ce8bf50	line-counts-for-local-only-work	fix(cards): count local-only work done on another computer from the home's branch
-bf575a12b0	longer-latest-turn	fix(ios): close the last turn strip's measures so the app compiles
-bcb48907db	longer-latest-turn	docs(release-notes): exclude the phone composer's brace repair
+bf575a12b0	withdrawn	fix(ios): close the last turn strip's measures so the app compiles
+bcb48907db	withdrawn	docs(release-notes): exclude the phone composer's brace repair
 bdb02e402a	upstream-sync-runbook	docs(fork): compile the phone app before merging a sync that touches it
 5c0b19ab09	a-priority-cards-push-tried-again	feat(phone): try a priority card's failed push to the fork's iPhone again
 a9504ac07f	a-priority-cards-push-tried-again	refactor(phone): name a card push once for the logs

@@ -1389,8 +1389,6 @@
 "commandMessageDeleteToLineEnd" = "Bis zum Zeilenende löschen";
 "commandMessageDeleteToLineStart" = "Bis zum Zeilenanfang löschen";
 "commandMessageDeleteWordBefore" = "Wort vor dem Cursor löschen";
-"commandMessageFold" = "Nachrichten minimieren oder ganz zeigen";
-"commandMessageFoldWords" = "minimieren, einklappen, zuklappen, aufklappen, ganz, lang, Nachrichten, Antwort";
 "commandMessagePutBackDeleted" = "Zuletzt Gelöschtes wiederherstellen";
 "commandMessageRecall" = "Zuletzt gesendete Nachricht zurückholen";
 "commandMessageScrollCardDown" = "Karte nach unten scrollen";
@@ -3489,14 +3487,12 @@
 "phoneComposerAddingPhotos" = "Fotos werden hinzugefügt …";
 "phoneComposerConversationHint" = "Öffnet die Unterhaltung";
 "phoneComposerEditLast" = "Deine letzte Nachricht bearbeiten";
-"phoneComposerMinimize" = "Minimieren";
 "phoneComposerPhotoFailed" = "Dieses Foto konnte nicht hinzugefügt werden. Wähl ein anderes.";
 "phoneComposerPhotoTooLarge" = "Dieses Foto ist zu groß. Wähl ein kleineres Foto.";
 "phoneComposerPhotos" = "Fotos";
 "phoneComposerPictureOnly" = "Ein Bild";
 "phoneComposerPlaceholder" = "Gib deinem ersten Offizier eine Aufgabe";
 "phoneComposerSendAsNew" = "Als neue senden";
-"phoneComposerShowWhole" = "Ganze Nachrichten zeigen";
 "phoneComposerTooLong" = "Diese Nachricht ist zu lang. Kürze sie vor dem Senden.";
 "phoneComposerWorking" = "Arbeitet …";
 "phoneComputerAddLine" = "Verbinde dich mit einem weiteren und behalte diesen.";
@@ -4556,7 +4552,6 @@
 "refuseNoCardIsShownOrPutAside" = "Keine Karte wird angezeigt oder liegt beiseite";
 "refuseNoCardThreadIsReadAboveIts" = "Kein Kartenverlauf ist oberhalb seiner neuesten Nachricht gelesen";
 "refuseNoCardsAreOpen" = "Keine Karten sind offen";
-"refuseNoMessageToFold" = "Keine Nachricht über dem Eingabefeld zum Einklappen";
 "refuseNoMessageToRevert" = "Keine Nachricht zum Zurücknehmen: Sie ist älter als eine Minute oder schon zurückgenommen";
 "refuseNoOtherCardIsNew" = "Keine andere Karte ist neu";
 "refuseNoPageToPointAt" = "Es wird keine Seite angezeigt, auf die du zeigen kannst";
@@ -7908,7 +7903,6 @@
 "shellLastTurnRevert" = "Deine letzte Nachricht zurücknehmen";
 "shellLastTurnReverted" = "Zurückgenommen";
 "shellLastTurnRevertedUnread" = "Zurückgenommen, bevor dein erster Offizier sie gelesen hat";
-"shellLastTurnShowWhole" = "Nachrichten ganz zeigen";
 "shellLastTurnWorking" = "Arbeitet …";
 "shellMainMessageConnectFirst" = "Verbinde zuerst ein Abo";
 "shellMainMessagePickingKey" = "Die Einstellungen warten auf eine Diktiertaste";

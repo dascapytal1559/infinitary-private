@@ -1389,8 +1389,6 @@
 "commandMessageDeleteToLineEnd" = "行末まで削除";
 "commandMessageDeleteToLineStart" = "行頭まで削除";
 "commandMessageDeleteWordBefore" = "カーソルの前の単語を削除";
-"commandMessageFold" = "メッセージを最小化、または全文表示";
-"commandMessageFoldWords" = "最小化, 折りたたむ, 展開, 全文, 長い, メッセージ, 返信";
 "commandMessagePutBackDeleted" = "最後に削除したものを元に戻す";
 "commandMessageRecall" = "最後に送ったメッセージを呼び戻す";
 "commandMessageScrollCardDown" = "カードを下にスクロール";
@@ -3489,14 +3487,12 @@
 "phoneComposerAddingPhotos" = "写真を追加中…";
 "phoneComposerConversationHint" = "会話を開きます";
 "phoneComposerEditLast" = "最後のメッセージを編集";
-"phoneComposerMinimize" = "最小化";
 "phoneComposerPhotoFailed" = "この写真を追加できませんでした。別の写真を選んでください。";
 "phoneComposerPhotoTooLarge" = "この写真は大きすぎます。もっと小さい写真を選んでください。";
 "phoneComposerPhotos" = "写真";
 "phoneComposerPictureOnly" = "画像";
 "phoneComposerPlaceholder" = "一等航海士にタスクを依頼";
 "phoneComposerSendAsNew" = "新しく送信";
-"phoneComposerShowWhole" = "メッセージを全文表示";
 "phoneComposerTooLong" = "このメッセージは長すぎます。短くしてから送信してください。";
 "phoneComposerWorking" = "作業中…";
 "phoneComputerAddLine" = "このコンピューターはそのままで、もう1台に接続します。";
@@ -4556,7 +4552,6 @@
 "refuseNoCardIsShownOrPutAside" = "表示中のカードも脇に置いたカードもありません";
 "refuseNoCardThreadIsReadAboveIts" = "最新メッセージより上を読んでいるカードのスレッドはありません";
 "refuseNoCardsAreOpen" = "開いているカードはありません";
-"refuseNoMessageToFold" = "折りたたむメッセージが入力欄の上にありません";
 "refuseNoMessageToRevert" = "取り消せるメッセージがありません。送信から 1 分を過ぎたか、すでに取り消しています";
 "refuseNoOtherCardIsNew" = "ほかに新着カードはありません";
 "refuseNoPageToPointAt" = "指し示せるページが表示されていません";
@@ -7908,7 +7903,6 @@
 "shellLastTurnRevert" = "最後のメッセージを取り消す";
 "shellLastTurnReverted" = "取り消し済み";
 "shellLastTurnRevertedUnread" = "一等航海士が読む前に取り消しました";
-"shellLastTurnShowWhole" = "メッセージを全文表示";
 "shellLastTurnWorking" = "作業中…";
 "shellMainMessageConnectFirst" = "先にサブスクリプションを接続してください";
 "shellMainMessagePickingKey" = "設定が音声入力のキーを待っています";

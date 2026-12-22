@@ -1389,8 +1389,6 @@
 "commandMessageDeleteToLineEnd" = "Xóa đến cuối dòng";
 "commandMessageDeleteToLineStart" = "Xóa ngược về đầu dòng";
 "commandMessageDeleteWordBefore" = "Xóa từ trước con trỏ";
-"commandMessageFold" = "Thu nhỏ tin nhắn hoặc hiện đầy đủ";
-"commandMessageFoldWords" = "thu nhỏ, thu gọn, mở rộng, đầy đủ, dài, tin nhắn, trả lời";
 "commandMessagePutBackDeleted" = "Khôi phục phần vừa xóa";
 "commandMessageRecall" = "Đưa lại tin nhắn gửi gần nhất";
 "commandMessageScrollCardDown" = "Cuộn thẻ xuống";
@@ -3489,14 +3487,12 @@
 "phoneComposerAddingPhotos" = "Đang thêm ảnh…";
 "phoneComposerConversationHint" = "Mở cuộc trò chuyện";
 "phoneComposerEditLast" = "Sửa tin nhắn gần nhất";
-"phoneComposerMinimize" = "Thu nhỏ";
 "phoneComposerPhotoFailed" = "Không thể thêm ảnh này. Hãy chọn ảnh khác.";
 "phoneComposerPhotoTooLarge" = "Ảnh này quá lớn. Hãy chọn ảnh nhỏ hơn.";
 "phoneComposerPhotos" = "Ảnh";
 "phoneComposerPictureOnly" = "Một ảnh";
 "phoneComposerPlaceholder" = "Giao tác vụ cho thuyền phó của bạn";
 "phoneComposerSendAsNew" = "Gửi như tin mới";
-"phoneComposerShowWhole" = "Hiện toàn bộ tin nhắn";
 "phoneComposerTooLong" = "Tin nhắn này quá dài. Hãy rút ngắn trước khi gửi.";
 "phoneComposerWorking" = "Đang làm…";
 "phoneComputerAddLine" = "Tham gia thêm một máy tính và giữ nguyên máy này.";
@@ -4556,7 +4552,6 @@
 "refuseNoCardIsShownOrPutAside" = "Không có thẻ nào đang hiển thị hoặc được gác lại";
 "refuseNoCardThreadIsReadAboveIts" = "Không có chuỗi trao đổi nào của thẻ đang được xem phía trên tin nhắn mới nhất";
 "refuseNoCardsAreOpen" = "Không có thẻ nào đang mở";
-"refuseNoMessageToFold" = "Không có tin nhắn phía trên ô nhập để thu gọn";
 "refuseNoMessageToRevert" = "Không có tin nhắn nào để hoàn tác: tin nhắn đã quá một phút hoặc đã được hoàn tác rồi";
 "refuseNoOtherCardIsNew" = "Không có thẻ mới nào khác";
 "refuseNoPageToPointAt" = "Không có trang nào đang hiển thị để chỉ vào";
@@ -7908,7 +7903,6 @@
 "shellLastTurnRevert" = "Hoàn tác tin nhắn gần nhất của bạn";
 "shellLastTurnReverted" = "Đã hoàn tác";
 "shellLastTurnRevertedUnread" = "Đã hoàn tác trước khi thuyền phó của bạn đọc";
-"shellLastTurnShowWhole" = "Hiện đầy đủ tin nhắn";
 "shellLastTurnWorking" = "Đang làm…";
 "shellMainMessageConnectFirst" = "Hãy kết nối gói đăng ký trước";
 "shellMainMessagePickingKey" = "Cài đặt đang chờ phím nhập giọng nói";

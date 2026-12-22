@@ -1692,8 +1692,6 @@
     <string name="commandMessageDeleteToLineEnd">Bis zum Zeilenende löschen</string>
     <string name="commandMessageDeleteToLineStart">Bis zum Zeilenanfang löschen</string>
     <string name="commandMessageDeleteWordBefore">Wort vor dem Cursor löschen</string>
-    <string name="commandMessageFold">Nachrichten minimieren oder ganz zeigen</string>
-    <string name="commandMessageFoldWords">minimieren, einklappen, zuklappen, aufklappen, ganz, lang, Nachrichten, Antwort</string>
     <string name="commandMessagePutBackDeleted">Zuletzt Gelöschtes wiederherstellen</string>
     <string name="commandMessageRecall">Zuletzt gesendete Nachricht zurückholen</string>
     <string name="commandMessageScrollCardDown">Karte nach unten scrollen</string>
@@ -4024,14 +4022,12 @@
     <string name="phoneComposerAddingPhotos">Fotos werden hinzugefügt …</string>
     <string name="phoneComposerConversationHint">Öffnet die Unterhaltung</string>
     <string name="phoneComposerEditLast">Deine letzte Nachricht bearbeiten</string>
-    <string name="phoneComposerMinimize">Minimieren</string>
     <string name="phoneComposerPhotoFailed">Dieses Foto konnte nicht hinzugefügt werden. Wähl ein anderes.</string>
     <string name="phoneComposerPhotoTooLarge">Dieses Foto ist zu groß. Wähl ein kleineres Foto.</string>
     <string name="phoneComposerPhotos">Fotos</string>
     <string name="phoneComposerPictureOnly">Ein Bild</string>
     <string name="phoneComposerPlaceholder">Gib deinem ersten Offizier eine Aufgabe</string>
     <string name="phoneComposerSendAsNew">Als neue senden</string>
-    <string name="phoneComposerShowWhole">Ganze Nachrichten zeigen</string>
     <string name="phoneComposerTooLong">Diese Nachricht ist zu lang. Kürze sie vor dem Senden.</string>
     <string name="phoneComposerWorking">Arbeitet …</string>
     <string name="phoneComputerAddLine">Verbinde dich mit einem weiteren und behalte diesen.</string>
@@ -5367,7 +5363,6 @@
     <string name="refuseNoCardIsShownOrPutAside">Keine Karte wird angezeigt oder liegt beiseite</string>
     <string name="refuseNoCardThreadIsReadAboveIts">Kein Kartenverlauf ist oberhalb seiner neuesten Nachricht gelesen</string>
     <string name="refuseNoCardsAreOpen">Keine Karten sind offen</string>
-    <string name="refuseNoMessageToFold">Keine Nachricht über dem Eingabefeld zum Einklappen</string>
     <string name="refuseNoMessageToRevert">Keine Nachricht zum Zurücknehmen: Sie ist älter als eine Minute oder schon zurückgenommen</string>
     <string name="refuseNoOtherCardIsNew">Keine andere Karte ist neu</string>
     <string name="refuseNoPageToPointAt">Es wird keine Seite angezeigt, auf die du zeigen kannst</string>
@@ -9115,7 +9110,6 @@
     <string name="shellLastTurnRevert">Deine letzte Nachricht zurücknehmen</string>
     <string name="shellLastTurnReverted">Zurückgenommen</string>
     <string name="shellLastTurnRevertedUnread">Zurückgenommen, bevor dein erster Offizier sie gelesen hat</string>
-    <string name="shellLastTurnShowWhole">Nachrichten ganz zeigen</string>
     <string name="shellLastTurnWorking">Arbeitet …</string>
     <string name="shellMainMessageConnectFirst">Verbinde zuerst ein Abo</string>
     <string name="shellMainMessagePickingKey">Die Einstellungen warten auf eine Diktiertaste</string>

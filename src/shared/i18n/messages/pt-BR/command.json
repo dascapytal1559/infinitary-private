@@ -129,8 +129,6 @@
   "commandMessageDeleteToLineEnd": "Apagar até o fim da linha",
   "commandMessageDeleteToLineStart": "Apagar até o início da linha",
   "commandMessageDeleteWordBefore": "Apagar a palavra antes do cursor",
-  "commandMessageFold": "Minimizar ou mostrar as mensagens inteiras",
-  "commandMessageFoldWords": "minimizar, recolher, expandir, inteira, longa, mensagens, resposta",
   "commandMessagePutBackDeleted": "Restaurar o que foi apagado por último",
   "commandMessageRecall": "Recuperar a última mensagem enviada",
   "commandMessageScrollCardDown": "Rolar o cartão para baixo",
