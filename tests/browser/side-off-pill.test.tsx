@@ -1,9 +1,9 @@
 import type { ThisMac } from "@shared/devices";
 import * as m from "@shared/i18n/messages.generated";
+import type { InvokeResponse } from "@shared/ipc";
 import { SMALLEST_WINDOW } from "@shared/smallestWindow";
 import { expect, test } from "vitest";
 import { page, userEvent } from "vitest/browser";
-import { useShellStore } from "../../src/renderer/src/app/store";
 import { railStore } from "../../src/renderer/src/plugins/railStore";
 import { fakeBridge } from "./bridge";
 import { seededHome, subscribed } from "./freshHome";
@@ -11,8 +11,9 @@ import { stageAtRest } from "./stack";
 import { openWindow } from "./window";
 
 // The captain's ask: "move this panel ... such that it is center to the
-// animation box". With a side of the window switched off, the crew stands
-// in the middle of the room the other side leaves (docs/renderer.md,
+// animation box". With every panel on one side of the window hidden (Kun's
+// design pass, row 47), the crew stands in the middle of the room the other
+// side leaves (docs/renderer.md,
 // "Sides"); the top bar's project pill, and the row it opens into, stand
 // over the crew there too. The bar's left part still stops short of the pill
 // once a side moves it (the design skill's ProjectFocus), with this
@@ -57,11 +58,21 @@ const clearOfStart = () => {
 };
 const railWidth = (side: "left" | "right") => box(`[data-rail="${side}"]`)?.width ?? 0;
 
+/** The panels each rail shows now, as the person sees them there. */
+const panelsOn = (side: "left" | "right") =>
+  [
+    ...document.querySelectorAll<HTMLElement>(
+      `[data-rail="${side}"] > [data-side-panel]:not([hidden])`,
+    ),
+  ].map((panel) => panel.dataset.sidePanel ?? "");
+
 /** A roomy window, where the open row fits between the bar's two groups. */
 const ROOMY = { width: 1512, height: 982 };
 
-test("the project pill and its row stand over the crew with either side off, and the bar's left part stops short of it", async () => {
-  const bridge = fakeBridge(subscribed(await seededHome({ projects: PROJECTS })));
+test("the project pill and its row stand over the crew with either side showing nothing, and the bar's left part stops short of it", async () => {
+  const home = subscribed(await seededHome({ projects: PROJECTS }));
+  const preferences = home["inf:shell:preferences"] as InvokeResponse<"inf:shell:preferences">;
+  const bridge = fakeBridge(home);
   bridge.answer("inf:devices:this-mac", CONTROLLING);
   await page.viewport(ROOMY.width, ROOMY.height);
   await openWindow(bridge);
@@ -72,15 +83,20 @@ test("the project pill and its row stand over the crew with either side off, and
     .toBeVisible();
   await userEvent.click(page.getByRole("button", { name: m.viewWorkNotNow(), exact: true }));
   await expect.poll(() => box("[data-work-setup-line]")).not.toBeNull();
+  // Tasks draws nothing in a page (its frame's code is empty here), so the
+  // right rail shows nothing from the start and Activity is the left's only panel.
+  expect(panelsOn("left")).toEqual(["activity"]);
+  expect(panelsOn("right")).toEqual([]);
 
-  // Section: the right side off, a panel open on the left, as the captain's window had it.
+  // Section: nothing on the right, a panel open on the left, as the captain's window had it.
   railStore.expand("activity");
-  useShellStore.setState({ leftSide: true, rightSide: false });
   await stageAtRest();
   // The crew moved right of the window's middle by half the left rail.
+  // Polled as one reading, since the rail is still opening while the crew moves.
   await expect
-    .poll(() => (middleOf("[data-crew-scene]") ?? 0) - ROOMY.width / 2)
-    .toBeCloseTo(railWidth("left") / 2, 0);
+    .poll(() => (middleOf("[data-crew-scene]") ?? 0) - ROOMY.width / 2 - railWidth("left") / 2)
+    .toBeCloseTo(0, 0);
+  expect(railWidth("left")).toBeGreaterThan(0);
   await expect.poll(() => offCrew("[data-project-focus-pill]")).toBeLessThan(1);
 
   // Section: the row opens around the same middle.
@@ -98,15 +114,27 @@ test("the project pill and its row stand over the crew with either side off, and
   await expect.poll(() => offCrew("[data-project-focus-pill]")).toBeLessThan(1);
   await expect.poll(() => clearOfStart()).toBeGreaterThanOrEqual(0);
 
-  // Section: the left side off instead, the Tasks panel open on the right.
-  // The pill moves left of the window's middle with nothing in the bar
-  // resized, and the bar's left part gives up the room it loses.
-  railStore.expand("now");
-  useShellStore.setState({ leftSide: false, rightSide: true });
+  // Section: the left side showing nothing instead, Activity open on the
+  // right, moved there by the core's push of the layout a person's drag
+  // writes. The pill moves left of the window's middle with nothing in the
+  // bar resized, and the bar's left part gives up the room it loses.
+  bridge.push("inf:shell:preferences", {
+    ...preferences,
+    layout: {
+      ...railStore.layout(),
+      arrangement: { left: { top: [], bottom: [] }, right: { top: [], bottom: ["activity"] } },
+    },
+  });
+  await expect.poll(() => panelsOn("right")).toEqual(["activity"]);
+  expect(panelsOn("left")).toEqual([]);
   await stageAtRest();
   await expect
-    .poll(() => SMALLEST_WINDOW.width / 2 - (middleOf("[data-crew-scene]") ?? 0))
-    .toBeCloseTo(railWidth("right") / 2, 0);
+    .poll(
+      () =>
+        SMALLEST_WINDOW.width / 2 - (middleOf("[data-crew-scene]") ?? 0) - railWidth("right") / 2,
+    )
+    .toBeCloseTo(0, 0);
+  expect(railWidth("right")).toBeGreaterThan(0);
   await expect.poll(() => offCrew("[data-project-focus-pill]")).toBeLessThan(1);
   await expect.poll(() => clearOfStart()).toBeGreaterThanOrEqual(0);
 });

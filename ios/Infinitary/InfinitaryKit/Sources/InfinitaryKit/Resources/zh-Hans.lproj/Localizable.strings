@@ -1382,8 +1382,6 @@
 "commandFocusMainMessage" = "前往主消息框";
 "commandHomeUpdate" = "更新大副所在的电脑";
 "commandHomeUpdateWords" = "更新, 电脑, 远程, 重启, 版本";
-"commandLeftSideToggle" = "显示或隐藏左侧";
-"commandLeftSideToggleWords" = "左, 侧, 列, 标签页, 侧边栏, 面板, 侧栏";
 "commandMessageDeleteToLineEnd" = "删除到行尾";
 "commandMessageDeleteToLineStart" = "删除到行首";
 "commandMessageDeleteWordBefore" = "删除光标前的词";
@@ -1476,8 +1474,6 @@
 "commandRegionsRightWords" = "窗格, 面板, 右";
 "commandRegionsUp" = "前往窗口上方的部分";
 "commandRegionsUpWords" = "窗格, 面板, 上";
-"commandRightSideToggle" = "显示或隐藏右侧";
-"commandRightSideToggleWords" = "右, 侧, 列, 标签页, 侧边栏, 面板, 侧栏";
 "commandRunbooksOpenFolder" = "打开你的操作手册文件夹";
 "commandRunbooksOpenFolderWords" = "目录, 指南, 自定义";
 "commandSecretsMove" = "从其他工具迁入机密";
@@ -3209,7 +3205,6 @@
 "panelChangeIntegrationSettings" = "集成的设置";
 "panelChangeKeptJobCheck" = "检查保留的作业";
 "panelChangeLanguage" = "语言";
-"panelChangeLeftSide" = "显示窗口左侧";
 "panelChangeModelPins" = "每类任务使用的模型";
 "panelChangeModelsCheck" = "检查新模型";
 "panelChangeNoDelete" = "面板从不删除你的任何内容。没有任何更改。";
@@ -3234,7 +3229,6 @@
 "panelChangeQueuedRows" = "排队任务占几行";
 "panelChangeRefreshUsage" = "刷新用量";
 "panelChangeReleasePage" = "打开版本的发布页面";
-"panelChangeRightSide" = "显示窗口右侧";
 "panelChangeRunbook" = "启用的操作手册";
 "panelChangeRunbookCopy" = "复制一份自己的操作手册";
 "panelChangeShowInDock" = "在程序坞中显示";
@@ -6323,8 +6317,6 @@
 "settingsPanelsKeysShowOrHide" = "显示或隐藏 ·";
 "settingsPanelsLeftBottom" = "左侧栏，底部";
 "settingsPanelsLeftRail" = "左侧栏";
-"settingsPanelsLeftSide" = "左侧";
-"settingsPanelsLeftSideDescription" = "这一侧的面板。关闭后会隐藏，卡片和消息框的宽度不变。";
 "settingsPanelsLeftTop" = "左侧栏，顶部";
 "settingsPanelsMore" = "在“更多”一行中";
 "settingsPanelsNone" = "没有面板";
@@ -6345,15 +6337,11 @@
 "settingsPanelsResetConfirm" = "确认重置";
 "settingsPanelsRightBottom" = "右侧栏，底部";
 "settingsPanelsRightRail" = "右侧栏";
-"settingsPanelsRightSide" = "右侧";
-"settingsPanelsRightSideDescription" = "这一侧的面板。关闭后会隐藏，卡片和消息框的宽度不变。";
 "settingsPanelsRightTop" = "右侧栏，顶部";
 "settingsPanelsRunbookOnly" = "随操作手册而来：关闭该操作手册即可移除";
 "settingsPanelsRunbooks" = "操作手册";
 "settingsPanelsShow" = "显示 %1$@";
 "settingsPanelsShown" = "已显示";
-"settingsPanelsSideOff" = "此侧已关闭";
-"settingsPanelsSides" = "两侧";
 "settingsPanelsTasks" = "任务";
 "settingsPanelsTop" = "顶部";
 "settingsPanelsWaitsForKnowledge" = "有知识后显示";

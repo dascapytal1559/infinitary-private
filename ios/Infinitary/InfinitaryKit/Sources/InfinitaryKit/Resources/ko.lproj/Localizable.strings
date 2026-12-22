@@ -1382,8 +1382,6 @@
 "commandFocusMainMessage" = "메인 메시지 칸으로 이동";
 "commandHomeUpdate" = "일등항해사의 컴퓨터 업데이트";
 "commandHomeUpdateWords" = "업데이트, 컴퓨터, 원격, 다시 시작, 버전";
-"commandLeftSideToggle" = "왼쪽 표시 또는 숨기기";
-"commandLeftSideToggleWords" = "왼쪽, 옆, 열, 탭, 사이드바, 패널, 레일";
 "commandMessageDeleteToLineEnd" = "줄 끝까지 지우기";
 "commandMessageDeleteToLineStart" = "줄 처음까지 지우기";
 "commandMessageDeleteWordBefore" = "커서 앞 단어 지우기";
@@ -1476,8 +1474,6 @@
 "commandRegionsRightWords" = "창, 패널, 오른쪽";
 "commandRegionsUp" = "창의 위 부분으로 이동";
 "commandRegionsUpWords" = "창, 패널, 위";
-"commandRightSideToggle" = "오른쪽 표시 또는 숨기기";
-"commandRightSideToggleWords" = "오른쪽, 옆, 열, 탭, 사이드바, 패널, 레일";
 "commandRunbooksOpenFolder" = "런북 폴더 열기";
 "commandRunbooksOpenFolderWords" = "디렉터리, 안내, 사용자화";
 "commandSecretsMove" = "다른 도구에서 비밀 정보 옮기기";
@@ -3209,7 +3205,6 @@
 "panelChangeIntegrationSettings" = "연동 설정";
 "panelChangeKeptJobCheck" = "유지 중인 작업 확인";
 "panelChangeLanguage" = "언어";
-"panelChangeLeftSide" = "창의 왼쪽 표시";
 "panelChangeModelPins" = "작업 종류별 모델";
 "panelChangeModelsCheck" = "새 모델 확인";
 "panelChangeNoDelete" = "패널은 내 것을 절대 삭제하지 않아요. 아무것도 바뀌지 않았어요.";
@@ -3234,7 +3229,6 @@
 "panelChangeQueuedRows" = "대기열 작업의 줄 수";
 "panelChangeRefreshUsage" = "사용량 새로 고침";
 "panelChangeReleasePage" = "버전의 릴리스 페이지 열기";
-"panelChangeRightSide" = "창의 오른쪽 표시";
 "panelChangeRunbook" = "켜진 런북";
 "panelChangeRunbookCopy" = "런북의 내 사본 만들기";
 "panelChangeShowInDock" = "Dock에 표시";
@@ -6323,8 +6317,6 @@
 "settingsPanelsKeysShowOrHide" = "표시 또는 숨기기 ·";
 "settingsPanelsLeftBottom" = "왼쪽 레일, 아래";
 "settingsPanelsLeftRail" = "왼쪽 레일";
-"settingsPanelsLeftSide" = "왼쪽";
-"settingsPanelsLeftSideDescription" = "이쪽의 패널이에요. 끄면 숨겨지고, 카드와 메시지 입력란의 너비는 그대로예요.";
 "settingsPanelsLeftTop" = "왼쪽 레일, 위";
 "settingsPanelsMore" = "‘더 보기’ 줄에 있음";
 "settingsPanelsNone" = "패널 없음";
@@ -6345,15 +6337,11 @@
 "settingsPanelsResetConfirm" = "재설정 확인";
 "settingsPanelsRightBottom" = "오른쪽 레일, 아래";
 "settingsPanelsRightRail" = "오른쪽 레일";
-"settingsPanelsRightSide" = "오른쪽";
-"settingsPanelsRightSideDescription" = "이쪽의 패널이에요. 끄면 숨겨지고, 카드와 메시지 입력란의 너비는 그대로예요.";
 "settingsPanelsRightTop" = "오른쪽 레일, 위";
 "settingsPanelsRunbookOnly" = "런북에 포함됨: 런북을 끄면 제거됩니다";
 "settingsPanelsRunbooks" = "런북";
 "settingsPanelsShow" = "%1$@ 표시";
 "settingsPanelsShown" = "표시됨";
-"settingsPanelsSideOff" = "이쪽 꺼짐";
-"settingsPanelsSides" = "양쪽";
 "settingsPanelsTasks" = "작업";
 "settingsPanelsTop" = "위";
 "settingsPanelsWaitsForKnowledge" = "지식이 생기면 나타나요";

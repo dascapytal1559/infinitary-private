@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "fork-sides-give-room-when-hidden",
+      "kind": "improvement",
+      "title": "Switches for the two sides of the window",
+      "body": "Settings → Panels no longer has a switch for each side of the window: hide every panel on a side by its own switch and that side gives its room to the cards, the message box and the crew, which stand in the middle of the room left; a side an earlier build switched off shows its panels again.",
+      "area": "fork",
+      "noPicture": "A fork build's note shows no pictures.",
+      "noDocsSite": "This fork publishes no help site.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

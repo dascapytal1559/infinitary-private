@@ -169,30 +169,34 @@ html {
   --crew-stage-rail-left: var(--rail-docked-left);
   --crew-stage-rail-right: var(--rail-docked-right);
 }
-/* Sides (docs/renderer.md, "Sides"): a side that is switched off asks for no
-   room (the docked-rail rules below skip it), so the stage is the window less
-   what the side still on occupies, which is nothing while its panels are
-   collapsed, as with both sides on. What is centred on the window moves by
+/* Sides (docs/renderer.md, "Sides"): a side whose rail shows nothing (every
+   panel hidden, so the rail below is zero-wide) stops mirroring the other, so
+   the stage is the window less what the other side occupies, which is nothing
+   while its panels are collapsed. What is centred on the window moves by
    --stage-shift to the middle of that stage, and --stage-insets is the room
-   the two sides occupy together. With both sides on nothing here applies.
-   The fold rules below still win, as they come later. */
+   the two sides occupy together. While both rails show something nothing here
+   applies. The fold rules below still win, as they come later. The selector
+   is RAIL_CONTENTS_SELECTOR (plugins/railRoom.ts), which `readShellLayout`
+   reads the same way. */
 @property --stage-shift {
   syntax: "<length>";
   inherits: true;
   initial-value: 0px;
 }
-html[data-left-side-off],
-html[data-right-side-off] {
+html:not(
+  :has(
+    [data-rail="left"]
+      > :is([data-side-panel], [data-create-panel-slot], [data-rail-more]):not([hidden])
+  )
+),
+html:not(
+  :has(
+    [data-rail="right"]
+      > :is([data-side-panel], [data-create-panel-slot], [data-rail-more]):not([hidden])
+  )
+) {
   --stage-shift: calc((var(--occupied-rail-left) - var(--occupied-rail-right)) / 2);
   --stage-insets: calc(var(--occupied-rail-left) + var(--occupied-rail-right));
-}
-/* A side that is off keeps its panels mounted, out of sight and out of
-   reach of F6 and Tab. */
-html[data-left-side-off] [data-rail="left"],
-html[data-right-side-off] [data-rail="right"] {
-  width: 0;
-  padding: 0;
-  visibility: hidden;
 }
 /* The text cursor holds steady 10 s after the last key, press or move of
    focus (app/caretBlink.ts); the property is inherited by every field. */
@@ -226,7 +230,7 @@ html[data-rails-folded-for-prompt] {
    header-only fallback) still counts as expanded: this ask sets the input's width, so its lines and the
    rail's room, and an ask the fold changed would fold and unfold the panel
    without end. One that left its rail counts for nothing. */
-html:not([data-left-side-off]):has(
+html:has(
   [data-rail="left"]
     > :is(
       [data-side-panel]:not([data-side-panel-off-rail]):is(
@@ -238,7 +242,7 @@ html:not([data-left-side-off]):has(
 ) {
   --rail-docked-left: var(--rail-width);
 }
-html:not([data-right-side-off]):has(
+html:has(
   [data-rail="right"]
     > [data-side-panel]:not([data-side-panel-off-rail]):is(
       :not([data-side-panel-collapsed], [hidden]),

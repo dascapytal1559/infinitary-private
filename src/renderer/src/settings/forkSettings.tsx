@@ -10,7 +10,6 @@ import { Badge } from "../design";
  */
 export const FORK_SETTINGS: Readonly<Record<string, "row" | "heading">> = {
   "dependency-arrows": "row",
-  "left-side": "row",
   // Upstream's rows, changed here: a three-way choice for a switch, a follow-the-computer pick, a fork update part.
   notifications: "row",
   theme: "row",
@@ -23,7 +22,6 @@ export const FORK_SETTINGS: Readonly<Record<string, "row" | "heading">> = {
   "phone-push-key": "row",
   "project-groups": "heading",
   "project-labels": "row",
-  "right-side": "row",
   "theme-follow": "row",
 };
 

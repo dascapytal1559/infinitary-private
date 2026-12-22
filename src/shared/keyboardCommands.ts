@@ -1455,13 +1455,6 @@ export const KEYBOARD_COMMANDS = {
       return searchWords(m.commandCrewGroupingNoneWords());
     },
   },
-  // Flip Settings → Panels' side switches (docs/renderer.md, "Sides").
-  "left-side.toggle": chosenByName(m.commandLeftSideToggle, m.commandLeftSideToggleWords, "view"),
-  "right-side.toggle": chosenByName(
-    m.commandRightSideToggle,
-    m.commandRightSideToggleWords,
-    "view",
-  ),
   // Tokens or estimated dollars, everywhere in Usage at once; it opens
   // Usage, so the switch is seen, and the core remembers the choice.
   "usage.unit": {

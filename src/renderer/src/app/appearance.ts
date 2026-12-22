@@ -101,12 +101,6 @@ export type AppearanceSlice = {
   /** Whether a wide window shows the views side by side as columns (docs/renderer.md, "Side-by-side views"). */
   sideBySideViews: boolean;
   /**
-   * Whether each side of the window shows its panels; a side that is off gives
-   * its room to the stage (docs/renderer.md, "Sides").
-   */
-  leftSide: boolean;
-  rightSide: boolean;
-  /**
    * Whether the ambient music plays, and how loud, 0-100 (docs/ambient-music.md):
    * one on/off for the sound button, its key and Settings' switch.
    */
@@ -158,7 +152,6 @@ export type AppearanceSlice = {
   setCardView: (view: CardView) => void;
   setPanelSpacing: (spacing: number) => void;
   setSideBySideViews: (on: boolean) => void;
-  setSide: (side: "left" | "right", on: boolean) => void;
   setAmbientMusic: (on: boolean) => void;
   setAmbientPlaysWhenAway: (plays: boolean) => void;
   setAmbientVolume: (volume: number) => void;
@@ -198,9 +191,6 @@ function lookOf(s: ShellState, appearance: Appearance): Partial<ShellState> {
     cardView: overlay ? "stack" : (appearance.cardView ?? "stack"),
     panelSpacing: appearance.panelSpacing ?? DEFAULT_PANEL_SPACING,
     sideBySideViews: overlay ? false : (appearance.sideBySideViews ?? true),
-    // The overlay draws one card and no panels, so a side is never off there.
-    leftSide: overlay ? true : (appearance.leftSide ?? true),
-    rightSide: overlay ? true : (appearance.rightSide ?? true),
     ambientMusic: appearance.ambientMusic ?? false,
     ambientPlaysWhenAway: appearance.ambientPlaysWhenAway ?? false,
     ambientVolume: appearance.ambientVolume ?? DEFAULT_AMBIENT_VOLUME,
@@ -316,8 +306,6 @@ export function appearanceSlice(set: ShellSet, get: ShellGet): AppearanceSlice {
         cardView: s.cardView,
         panelSpacing: s.panelSpacing,
         sideBySideViews: s.sideBySideViews,
-        leftSide: s.leftSide,
-        rightSide: s.rightSide,
         ambientMusic: s.ambientMusic,
         ambientPlaysWhenAway: s.ambientPlaysWhenAway,
         ambientVolume: s.ambientVolume,
@@ -377,8 +365,6 @@ export function appearanceSlice(set: ShellSet, get: ShellGet): AppearanceSlice {
     cardView: "stack",
     panelSpacing: DEFAULT_PANEL_SPACING,
     sideBySideViews: true,
-    leftSide: true,
-    rightSide: true,
     ambientMusic: false,
     ambientPlaysWhenAway: false,
     ambientVolume: DEFAULT_AMBIENT_VOLUME,
@@ -505,11 +491,6 @@ export function appearanceSlice(set: ShellSet, get: ShellGet): AppearanceSlice {
     setSideBySideViews: (sideBySideViews) => {
       set({ sideBySideViews });
       saveAppearance("sideBySideViews", { sideBySideViews });
-    },
-    setSide: (side, on) => {
-      const key = side === "left" ? "leftSide" : "rightSide";
-      set({ [key]: on });
-      saveAppearance(key, { [key]: on });
     },
     setAmbientMusic: (ambientMusic) => {
       set({ ambientMusic });

@@ -1610,8 +1610,6 @@
     <string name="commandFocusMainMessage">メインのメッセージ欄へ移動</string>
     <string name="commandHomeUpdate">一等航海士のコンピューターをアップデート</string>
     <string name="commandHomeUpdateWords">アップデート, コンピューター, リモート, 再起動, バージョン</string>
-    <string name="commandLeftSideToggle">左側の表示を切り替え</string>
-    <string name="commandLeftSideToggleWords">左, 側, 列, タブ, サイドバー, パネル, パネル列</string>
     <string name="commandMessageDeleteToLineEnd">行末まで削除</string>
     <string name="commandMessageDeleteToLineStart">行頭まで削除</string>
     <string name="commandMessageDeleteWordBefore">カーソルの前の単語を削除</string>
@@ -1704,8 +1702,6 @@
     <string name="commandRegionsRightWords">ペイン, パネル, 右</string>
     <string name="commandRegionsUp">ウインドウの上の部分へ移動</string>
     <string name="commandRegionsUpWords">ペイン, パネル, 上</string>
-    <string name="commandRightSideToggle">右側の表示を切り替え</string>
-    <string name="commandRightSideToggleWords">右, 側, 列, タブ, サイドバー, パネル, パネル列</string>
     <string name="commandRunbooksOpenFolder">ランブックのフォルダを開く</string>
     <string name="commandRunbooksOpenFolderWords">ディレクトリ, 手引き, カスタマイズ</string>
     <string name="commandSecretsMove">別のツールからシークレットを移す</string>
@@ -3593,7 +3589,6 @@
     <string name="panelChangeIntegrationSettings">連携の設定</string>
     <string name="panelChangeKeptJobCheck">保持中のジョブを確認</string>
     <string name="panelChangeLanguage">言語</string>
-    <string name="panelChangeLeftSide">ウィンドウの左側を表示</string>
     <string name="panelChangeModelPins">タスクの種類ごとのモデル</string>
     <string name="panelChangeModelsCheck">新しいモデルを確認</string>
     <string name="panelChangeNoDelete">パネルがあなたのものを削除することはありません。何も変更されていません。</string>
@@ -3618,7 +3613,6 @@
     <string name="panelChangeQueuedRows">待機中のタスクの行数</string>
     <string name="panelChangeRefreshUsage">使用量を更新</string>
     <string name="panelChangeReleasePage">バージョンのリリースページを開く</string>
-    <string name="panelChangeRightSide">ウィンドウの右側を表示</string>
     <string name="panelChangeRunbook">有効なランブック</string>
     <string name="panelChangeRunbookCopy">ランブックの自分用コピーを作る</string>
     <string name="panelChangeShowInDock">Dockに表示</string>
@@ -7079,8 +7073,6 @@
     <string name="settingsPanelsKeysShowOrHide">表示/非表示 ·</string>
     <string name="settingsPanelsLeftBottom">左のパネル列、下</string>
     <string name="settingsPanelsLeftRail">左のパネル列</string>
-    <string name="settingsPanelsLeftSide">左側</string>
-    <string name="settingsPanelsLeftSideDescription">こちら側のパネルです。オフにすると隠れ、カードとメッセージ欄の幅は変わりません。</string>
     <string name="settingsPanelsLeftTop">左のパネル列、上</string>
     <string name="settingsPanelsMore">「その他」の行にあります</string>
     <string name="settingsPanelsNone">パネルなし</string>
@@ -7101,15 +7093,11 @@
     <string name="settingsPanelsResetConfirm">リセットを確定</string>
     <string name="settingsPanelsRightBottom">右のパネル列、下</string>
     <string name="settingsPanelsRightRail">右のパネル列</string>
-    <string name="settingsPanelsRightSide">右側</string>
-    <string name="settingsPanelsRightSideDescription">こちら側のパネルです。オフにすると隠れ、カードとメッセージ欄の幅は変わりません。</string>
     <string name="settingsPanelsRightTop">右のパネル列、上</string>
     <string name="settingsPanelsRunbookOnly">ランブックに付属：ランブックをオフにすると削除されます</string>
     <string name="settingsPanelsRunbooks">ランブック</string>
     <string name="settingsPanelsShow">%1$s を表示</string>
     <string name="settingsPanelsShown">表示</string>
-    <string name="settingsPanelsSideOff">この側はオフ</string>
-    <string name="settingsPanelsSides">左右の表示</string>
     <string name="settingsPanelsTasks">タスク</string>
     <string name="settingsPanelsTop">上</string>
     <string name="settingsPanelsWaitsForKnowledge">ナレッジができると表示されます</string>

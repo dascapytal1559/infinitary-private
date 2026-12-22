@@ -1610,8 +1610,6 @@
     <string name="commandFocusMainMessage">메인 메시지 칸으로 이동</string>
     <string name="commandHomeUpdate">일등항해사의 컴퓨터 업데이트</string>
     <string name="commandHomeUpdateWords">업데이트, 컴퓨터, 원격, 다시 시작, 버전</string>
-    <string name="commandLeftSideToggle">왼쪽 표시 또는 숨기기</string>
-    <string name="commandLeftSideToggleWords">왼쪽, 옆, 열, 탭, 사이드바, 패널, 레일</string>
     <string name="commandMessageDeleteToLineEnd">줄 끝까지 지우기</string>
     <string name="commandMessageDeleteToLineStart">줄 처음까지 지우기</string>
     <string name="commandMessageDeleteWordBefore">커서 앞 단어 지우기</string>
@@ -1704,8 +1702,6 @@
     <string name="commandRegionsRightWords">창, 패널, 오른쪽</string>
     <string name="commandRegionsUp">창의 위 부분으로 이동</string>
     <string name="commandRegionsUpWords">창, 패널, 위</string>
-    <string name="commandRightSideToggle">오른쪽 표시 또는 숨기기</string>
-    <string name="commandRightSideToggleWords">오른쪽, 옆, 열, 탭, 사이드바, 패널, 레일</string>
     <string name="commandRunbooksOpenFolder">런북 폴더 열기</string>
     <string name="commandRunbooksOpenFolderWords">디렉터리, 안내, 사용자화</string>
     <string name="commandSecretsMove">다른 도구에서 비밀 정보 옮기기</string>
@@ -3593,7 +3589,6 @@
     <string name="panelChangeIntegrationSettings">연동 설정</string>
     <string name="panelChangeKeptJobCheck">유지 중인 작업 확인</string>
     <string name="panelChangeLanguage">언어</string>
-    <string name="panelChangeLeftSide">창의 왼쪽 표시</string>
     <string name="panelChangeModelPins">작업 종류별 모델</string>
     <string name="panelChangeModelsCheck">새 모델 확인</string>
     <string name="panelChangeNoDelete">패널은 내 것을 절대 삭제하지 않아요. 아무것도 바뀌지 않았어요.</string>
@@ -3618,7 +3613,6 @@
     <string name="panelChangeQueuedRows">대기열 작업의 줄 수</string>
     <string name="panelChangeRefreshUsage">사용량 새로 고침</string>
     <string name="panelChangeReleasePage">버전의 릴리스 페이지 열기</string>
-    <string name="panelChangeRightSide">창의 오른쪽 표시</string>
     <string name="panelChangeRunbook">켜진 런북</string>
     <string name="panelChangeRunbookCopy">런북의 내 사본 만들기</string>
     <string name="panelChangeShowInDock">Dock에 표시</string>
@@ -7079,8 +7073,6 @@
     <string name="settingsPanelsKeysShowOrHide">표시 또는 숨기기 ·</string>
     <string name="settingsPanelsLeftBottom">왼쪽 레일, 아래</string>
     <string name="settingsPanelsLeftRail">왼쪽 레일</string>
-    <string name="settingsPanelsLeftSide">왼쪽</string>
-    <string name="settingsPanelsLeftSideDescription">이쪽의 패널이에요. 끄면 숨겨지고, 카드와 메시지 입력란의 너비는 그대로예요.</string>
     <string name="settingsPanelsLeftTop">왼쪽 레일, 위</string>
     <string name="settingsPanelsMore">‘더 보기’ 줄에 있음</string>
     <string name="settingsPanelsNone">패널 없음</string>
@@ -7101,15 +7093,11 @@
     <string name="settingsPanelsResetConfirm">재설정 확인</string>
     <string name="settingsPanelsRightBottom">오른쪽 레일, 아래</string>
     <string name="settingsPanelsRightRail">오른쪽 레일</string>
-    <string name="settingsPanelsRightSide">오른쪽</string>
-    <string name="settingsPanelsRightSideDescription">이쪽의 패널이에요. 끄면 숨겨지고, 카드와 메시지 입력란의 너비는 그대로예요.</string>
     <string name="settingsPanelsRightTop">오른쪽 레일, 위</string>
     <string name="settingsPanelsRunbookOnly">런북에 포함됨: 런북을 끄면 제거됩니다</string>
     <string name="settingsPanelsRunbooks">런북</string>
     <string name="settingsPanelsShow">%1$s 표시</string>
     <string name="settingsPanelsShown">표시됨</string>
-    <string name="settingsPanelsSideOff">이쪽 꺼짐</string>
-    <string name="settingsPanelsSides">양쪽</string>
     <string name="settingsPanelsTasks">작업</string>
     <string name="settingsPanelsTop">위</string>
     <string name="settingsPanelsWaitsForKnowledge">지식이 생기면 나타나요</string>

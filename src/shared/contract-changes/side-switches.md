@@ -1,2 +1,2 @@
-The look may carry `leftSide` and `rightSide`, whether that side of the window shows its panels; without one the side is on.
-Views without this change are not sent either field.
+The look may carry `leftSide` and `rightSide`, which a fork build with side switches sends with every look.
+A build without the switches accepts both and keeps neither, so that build's saves are not refused.

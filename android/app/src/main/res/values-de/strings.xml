@@ -1685,8 +1685,6 @@
     <string name="commandFocusMainMessage">Zur Hauptnachricht gehen</string>
     <string name="commandHomeUpdate">Computer des ersten Offiziers aktualisieren</string>
     <string name="commandHomeUpdateWords">aktualisieren, Computer, Fernzugriff, Neustart, Version</string>
-    <string name="commandLeftSideToggle">Linke Seite ein- oder ausblenden</string>
-    <string name="commandLeftSideToggleWords">links, Seite, Spalte, Tab, Seitenleiste, Panel, Panels, Leiste</string>
     <string name="commandMessageDeleteToLineEnd">Bis zum Zeilenende löschen</string>
     <string name="commandMessageDeleteToLineStart">Bis zum Zeilenanfang löschen</string>
     <string name="commandMessageDeleteWordBefore">Wort vor dem Cursor löschen</string>
@@ -1779,8 +1777,6 @@
     <string name="commandRegionsRightWords">Bereich, Panel, rechts</string>
     <string name="commandRegionsUp">Zum Teil des Fensters darüber gehen</string>
     <string name="commandRegionsUpWords">Bereich, Panel, oben, hoch</string>
-    <string name="commandRightSideToggle">Rechte Seite ein- oder ausblenden</string>
-    <string name="commandRightSideToggleWords">rechts, Seite, Spalte, Tab, Seitenleiste, Panel, Panels, Leiste</string>
     <string name="commandRunbooksOpenFolder">Deinen Leitfäden-Ordner öffnen</string>
     <string name="commandRunbooksOpenFolderWords">Ordner, Verzeichnis, Anleitungen, anpassen</string>
     <string name="commandSecretsMove">Geheimnisse aus einem anderen Werkzeug übernehmen</string>
@@ -3720,7 +3716,6 @@
     <string name="panelChangeIntegrationSettings">Einstellungen einer Integration</string>
     <string name="panelChangeKeptJobCheck">Behaltenen Auftrag prüfen</string>
     <string name="panelChangeLanguage">Sprache</string>
-    <string name="panelChangeLeftSide">Die linke Seite des Fensters zeigen</string>
     <string name="panelChangeModelPins">Welches Modell jede Art von Aufgabe nutzt</string>
     <string name="panelChangeModelsCheck">Nach neuen Modellen suchen</string>
     <string name="panelChangeNoDelete">Ein Panel löscht nie etwas von dir. Nichts wurde geändert.</string>
@@ -3745,7 +3740,6 @@
     <string name="panelChangeQueuedRows">Wie viele Zeilen eine eingereihte Aufgabe belegt</string>
     <string name="panelChangeRefreshUsage">Nutzung aktualisieren</string>
     <string name="panelChangeReleasePage">Release-Seite einer Version öffnen</string>
-    <string name="panelChangeRightSide">Die rechte Seite des Fensters zeigen</string>
     <string name="panelChangeRunbook">Welche Leitfäden aktiv sind</string>
     <string name="panelChangeRunbookCopy">Eigene Kopie eines Leitfadens anlegen</string>
     <string name="panelChangeShowInDock">Im Dock anzeigen</string>
@@ -7330,8 +7324,6 @@
     <string name="settingsPanelsKeysShowOrHide">anzeigen oder ausblenden ·</string>
     <string name="settingsPanelsLeftBottom">Linke Leiste, unten</string>
     <string name="settingsPanelsLeftRail">Linke Leiste</string>
-    <string name="settingsPanelsLeftSide">Linke Seite</string>
-    <string name="settingsPanelsLeftSideDescription">Ihre Panels. Aus blendet sie aus; Karten und Nachrichtenfeld behalten ihre Breite.</string>
     <string name="settingsPanelsLeftTop">Linke Leiste, oben</string>
     <string name="settingsPanelsMore">In der Zeile „Mehr“</string>
     <string name="settingsPanelsNone">Keine Panels</string>
@@ -7352,15 +7344,11 @@
     <string name="settingsPanelsResetConfirm">Zurücksetzen bestätigen</string>
     <string name="settingsPanelsRightBottom">Rechte Leiste, unten</string>
     <string name="settingsPanelsRightRail">Rechte Leiste</string>
-    <string name="settingsPanelsRightSide">Rechte Seite</string>
-    <string name="settingsPanelsRightSideDescription">Ihre Panels. Aus blendet sie aus; Karten und Nachrichtenfeld behalten ihre Breite.</string>
     <string name="settingsPanelsRightTop">Rechte Leiste, oben</string>
     <string name="settingsPanelsRunbookOnly">Gehört zu einem Leitfaden: Schalte den Leitfaden aus, um es zu entfernen</string>
     <string name="settingsPanelsRunbooks">Leitfäden</string>
     <string name="settingsPanelsShow">%1$s anzeigen</string>
     <string name="settingsPanelsShown">Angezeigt</string>
-    <string name="settingsPanelsSideOff">Seite aus</string>
-    <string name="settingsPanelsSides">Seiten</string>
     <string name="settingsPanelsTasks">Aufgaben</string>
     <string name="settingsPanelsTop">Oben</string>
     <string name="settingsPanelsWaitsForKnowledge">Erscheint, sobald es Wissen gibt</string>

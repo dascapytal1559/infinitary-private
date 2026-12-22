@@ -167,8 +167,6 @@ export const PANEL_CHANGES = {
   "crew-spotlight": true,
   "side-by-side-views": true,
   "panel-spacing": true,
-  "left-side": true,
-  "right-side": true,
   "dependency-arrows": true,
   "queued-rows": true,
   "ambient-music": true,

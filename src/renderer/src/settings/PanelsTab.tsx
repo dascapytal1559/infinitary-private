@@ -45,7 +45,7 @@ import {
   rowStep,
   stateWords,
 } from "./panelsWords";
-import { ROW_GAP, SECTION_GAP, SectionLabel, SettingError, SettingRow } from "./settingRows";
+import { ROW_GAP, SECTION_GAP, SectionLabel, SettingError } from "./settingRows";
 
 /**
  * Settings → Panels (INF-2344; design skill
@@ -165,15 +165,10 @@ export function PanelsTab() {
   const [picking, setPicking] = useState<string | null>(null);
   const pickerProjects = usePickerProjects();
   const { focus, projectNames } = useProjectFocus();
-  const sideOn = {
-    left: useShellStore((s) => s.leftSide),
-    right: useShellStore((s) => s.rightSide),
-  };
-  const setSide = useShellStore((s) => s.setSide);
   const appearanceError = useShellStore((s) => s.appearanceError);
   const dependencyArrows = useShellStore((s) => s.dependencyArrows);
   const setDependencyArrows = useShellStore((s) => s.setDependencyArrows);
-  const choiceError = (choice: "leftSide" | "rightSide" | "dependencyArrows") =>
+  const choiceError = (choice: "dependencyArrows") =>
     appearanceError?.choice === choice ? appearanceError.message : null;
 
   const byId = new Map(registered.map((panel) => [panel.id, panel]));
@@ -236,7 +231,6 @@ export function PanelsTab() {
     const said = panelRail.get(id);
     return panelRowState({
       hidden: isPanelHidden(layout, id),
-      sideOff: !sideOn[side],
       offInFocus: offForFocus(layout, id, focus),
       present: waiting(id) ?? true,
       empty:
@@ -305,40 +299,6 @@ export function PanelsTab() {
         setFocused(id);
       },
     });
-  };
-
-  // Each side's switch heads its own rail's block.
-  const sideRows: Record<RailSide, React.ReactNode> = {
-    left: (
-      <SettingRow
-        id="left-side"
-        error={choiceError("leftSide")}
-        title={PANELS_WORDS.side.left.title}
-        description={PANELS_WORDS.side.left.description}
-        control={
-          <Switch
-            checked={sideOn.left}
-            aria-label={PANELS_WORDS.side.left.title}
-            onChange={(on) => setSide("left", on)}
-          />
-        }
-      />
-    ),
-    right: (
-      <SettingRow
-        id="right-side"
-        error={choiceError("rightSide")}
-        title={PANELS_WORDS.side.right.title}
-        description={PANELS_WORDS.side.right.description}
-        control={
-          <Switch
-            checked={sideOn.right}
-            aria-label={PANELS_WORDS.side.right.title}
-            onChange={(on) => setSide("right", on)}
-          />
-        }
-      />
-    ),
   };
 
   // The Tasks panel's own choice, on a line inside its row's box, under the
@@ -418,7 +378,6 @@ export function PanelsTab() {
             style={{ display: "flex", flexDirection: "column", gap: "var(--space-3)" }}
           >
             <MicroLabel>{RAIL_WORDS[side]}</MicroLabel>
-            {sideRows[side]}
             {ENDS.map((y) => {
               const group = groups.find((one) => one.slot.x === side && one.slot.y === y);
               const ids = group?.ids ?? [];

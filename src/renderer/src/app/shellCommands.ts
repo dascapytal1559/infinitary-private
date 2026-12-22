@@ -702,14 +702,6 @@ const SHELL_COMMANDS: Readonly<Record<ShellCommandId, (via: CommandVia) => void>
   "crew-grouping.computer": () => useShellStore.getState().setCrewGrouping("computer"),
   "crew-grouping.project": () => useShellStore.getState().setCrewGrouping("project"),
   "crew-grouping.none": () => useShellStore.getState().setCrewGrouping("none"),
-  "left-side.toggle": () => {
-    const s = useShellStore.getState();
-    s.setSide("left", !s.leftSide);
-  },
-  "right-side.toggle": () => {
-    const s = useShellStore.getState();
-    s.setSide("right", !s.rightSide);
-  },
   // The other unit, saved by the core, seen in Usage.
   "usage.unit": () => {
     const s = useShellStore.getState();

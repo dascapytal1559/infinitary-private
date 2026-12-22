@@ -1382,8 +1382,6 @@
 "commandFocusMainMessage" = "Ir al mensaje principal";
 "commandHomeUpdate" = "Actualizar la computadora del primer oficial";
 "commandHomeUpdateWords" = "actualizar, computadora, remoto, reiniciar, versión";
-"commandLeftSideToggle" = "Mostrar u ocultar el lado izquierdo";
-"commandLeftSideToggleWords" = "izquierda, lado, columna, pestaña, barra lateral, panel, paneles, barra";
 "commandMessageDeleteToLineEnd" = "Borrar hasta el final de la línea";
 "commandMessageDeleteToLineStart" = "Borrar hasta el inicio de la línea";
 "commandMessageDeleteWordBefore" = "Borrar la palabra antes del cursor";
@@ -1476,8 +1474,6 @@
 "commandRegionsRightWords" = "sección, panel, derecha";
 "commandRegionsUp" = "Ir a la parte de la ventana de arriba";
 "commandRegionsUpWords" = "sección, panel, arriba";
-"commandRightSideToggle" = "Mostrar u ocultar el lado derecho";
-"commandRightSideToggleWords" = "derecha, lado, columna, pestaña, barra lateral, panel, paneles, barra";
 "commandRunbooksOpenFolder" = "Abrir tu carpeta de manuales";
 "commandRunbooksOpenFolderWords" = "directorio, guía, personalizar";
 "commandSecretsMove" = "Traer secretos de otra herramienta";
@@ -3209,7 +3205,6 @@
 "panelChangeIntegrationSettings" = "Los ajustes de una integración";
 "panelChangeKeptJobCheck" = "Comprobar un trabajo conservado";
 "panelChangeLanguage" = "Idioma";
-"panelChangeLeftSide" = "Mostrar el lado izquierdo de la ventana";
 "panelChangeModelPins" = "Qué modelo usa cada tipo de tarea";
 "panelChangeModelsCheck" = "Buscar modelos nuevos";
 "panelChangeNoDelete" = "Un panel nunca borra nada tuyo. No se cambió nada.";
@@ -3234,7 +3229,6 @@
 "panelChangeQueuedRows" = "Cuántas líneas ocupa una tarea en cola";
 "panelChangeRefreshUsage" = "Actualizar el uso";
 "panelChangeReleasePage" = "Abrir la página de una versión";
-"panelChangeRightSide" = "Mostrar el lado derecho de la ventana";
 "panelChangeRunbook" = "Qué manuales están activados";
 "panelChangeRunbookCopy" = "Hacer tu propia copia de un manual";
 "panelChangeShowInDock" = "Mostrar en el Dock";
@@ -6323,8 +6317,6 @@
 "settingsPanelsKeysShowOrHide" = "mostrar u ocultar ·";
 "settingsPanelsLeftBottom" = "Barra izquierda, abajo";
 "settingsPanelsLeftRail" = "Barra izquierda";
-"settingsPanelsLeftSide" = "Lado izquierdo";
-"settingsPanelsLeftSideDescription" = "Sus paneles. Al desactivarlo se ocultan; las tarjetas y el cuadro de mensaje conservan su ancho.";
 "settingsPanelsLeftTop" = "Barra izquierda, arriba";
 "settingsPanelsMore" = "En la fila Más";
 "settingsPanelsNone" = "Sin paneles";
@@ -6345,15 +6337,11 @@
 "settingsPanelsResetConfirm" = "Confirmar el restablecimiento";
 "settingsPanelsRightBottom" = "Barra derecha, abajo";
 "settingsPanelsRightRail" = "Barra derecha";
-"settingsPanelsRightSide" = "Lado derecho";
-"settingsPanelsRightSideDescription" = "Sus paneles. Al desactivarlo se ocultan; las tarjetas y el cuadro de mensaje conservan su ancho.";
 "settingsPanelsRightTop" = "Barra derecha, arriba";
 "settingsPanelsRunbookOnly" = "Viene con un manual: desactiva el manual para quitarlo";
 "settingsPanelsRunbooks" = "Manuales";
 "settingsPanelsShow" = "Mostrar %1$@";
 "settingsPanelsShown" = "Visible";
-"settingsPanelsSideOff" = "Lado desactivado";
-"settingsPanelsSides" = "Lados";
 "settingsPanelsTasks" = "Tareas";
 "settingsPanelsTop" = "Arriba";
 "settingsPanelsWaitsForKnowledge" = "Aparece cuando haya conocimiento";

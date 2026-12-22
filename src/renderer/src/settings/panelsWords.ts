@@ -10,25 +10,6 @@ import type { PanelArrangement } from "@shared/preferences";
  */
 
 export const PANELS_WORDS = {
-  /** Each side's switch: its name and what it says under it. */
-  side: {
-    left: {
-      get title() {
-        return m.settingsPanelsLeftSide();
-      },
-      get description() {
-        return m.settingsPanelsLeftSideDescription();
-      },
-    },
-    right: {
-      get title() {
-        return m.settingsPanelsRightSide();
-      },
-      get description() {
-        return m.settingsPanelsRightSideDescription();
-      },
-    },
-  },
   /** The Tasks panel's own choices. */
   tasks: {
     arrows: {
@@ -123,7 +104,6 @@ export type PanelRowState =
   | "shown"
   | "collapsed"
   | "hidden"
-  | "side-off"
   | "off-in-focus"
   | "nothing"
   | "more"
@@ -139,9 +119,6 @@ export const PANEL_STATE_WORDS: Record<Exclude<PanelRowState, "off-in-focus">, s
   },
   get hidden() {
     return m.settingsPanelsHidden();
-  },
-  get "side-off"() {
-    return m.settingsPanelsSideOff();
   },
   get nothing() {
     return m.settingsPanelsNothing();
@@ -171,8 +148,6 @@ export function stateWords(state: PanelRowState, focusName: string | undefined):
 export type PanelRowFacts = {
   /** Kept off the rails by the captain's Hide. */
   hidden: boolean;
-  /** The side its rail is on is switched off. */
-  sideOff?: boolean;
   /** Off its rail because the window is focused on a project it is not set to. */
   offInFocus?: boolean;
   /**
@@ -188,13 +163,12 @@ export type PanelRowFacts = {
 };
 
 /**
- * A row's state, the captain's Hide first, then its side's switch, then why the rail does not show
+ * A row's state, the captain's Hide first, then why the rail does not show
  * it - a gate it waits on, the window's project focus, its own code, room -
  * then its collapse.
  */
 export function panelRowState(facts: PanelRowFacts): PanelRowState {
   if (facts.hidden) return "hidden";
-  if (facts.sideOff) return "side-off";
   if (facts.present === "automation") return "waits-for-rule";
   if (facts.present === "knowledge") return "waits-for-knowledge";
   if (facts.offInFocus) return "off-in-focus";

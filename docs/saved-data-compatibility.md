@@ -592,8 +592,9 @@ The phones keep their own look and read nothing of it.
 
 ## Side switches
 
-A side of the window switched off (`docs/renderer.md`, "Sides") is the `left-side` or `right-side` settings row, written only while it is off, so a profile with nothing chosen needs no migration and an older build ignores the row and shows both sides.
-The appearance it hands a view carries `leftSide` and `rightSide` only for a view whose hello lists the `side-switches` change (`unreadLook`), since an older view's strict look refuses a field it does not know.
+An older fork build kept a side of the window switched off as the `left-side` or `right-side` settings row, written only while it was off.
+This build has no side switches (`docs/renderer.md`, "Sides"): it reads neither row, so a side left off shows its panels again, and it writes neither, so a row an older build wrote stays and is ignored.
+The look still accepts `leftSide` and `rightSide`, since an older fork view sends both with every look and a strict look would refuse that view's saves; nothing keeps them, and no look this build hands a view carries them.
 
 ## Tasks arrows and queued rows
 

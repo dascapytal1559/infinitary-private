@@ -92,7 +92,7 @@ export function frameScene(input: SceneFrameInput): SceneFrame {
   const left = Math.max(0, reach.left);
   const right = Math.max(0, reach.right);
   // Where the first mate stands while the room allows: the window's center,
-  // or the stage's with a side off (docs/renderer.md, "Sides").
+  // or the stage's while a side shows nothing (docs/renderer.md, "Sides").
   const prefer = input.prefer ?? 0;
   const mid = width / 2 + prefer;
   const roomLeft = rails.left;

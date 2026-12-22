@@ -1610,8 +1610,6 @@
     <string name="commandFocusMainMessage">Đi tới tin nhắn chính</string>
     <string name="commandHomeUpdate">Cập nhật máy tính của thuyền phó</string>
     <string name="commandHomeUpdateWords">cập nhật, máy tính, từ xa, khởi động lại, phiên bản</string>
-    <string name="commandLeftSideToggle">Hiện hoặc ẩn bên trái</string>
-    <string name="commandLeftSideToggleWords">trái, bên, cột, tab, thanh bên, bảng</string>
     <string name="commandMessageDeleteToLineEnd">Xóa đến cuối dòng</string>
     <string name="commandMessageDeleteToLineStart">Xóa ngược về đầu dòng</string>
     <string name="commandMessageDeleteWordBefore">Xóa từ trước con trỏ</string>
@@ -1704,8 +1702,6 @@
     <string name="commandRegionsRightWords">khung, bảng, phải</string>
     <string name="commandRegionsUp">Đi tới phần cửa sổ bên trên</string>
     <string name="commandRegionsUpWords">khung, bảng, lên</string>
-    <string name="commandRightSideToggle">Hiện hoặc ẩn bên phải</string>
-    <string name="commandRightSideToggleWords">phải, bên, cột, tab, thanh bên, bảng</string>
     <string name="commandRunbooksOpenFolder">Mở thư mục quy trình của bạn</string>
     <string name="commandRunbooksOpenFolderWords">thư mục, hướng dẫn, tùy chỉnh</string>
     <string name="commandSecretsMove">Chuyển bí mật từ công cụ khác</string>
@@ -3593,7 +3589,6 @@
     <string name="panelChangeIntegrationSettings">Cài đặt của một tích hợp</string>
     <string name="panelChangeKeptJobCheck">Kiểm tra một công việc đã lưu</string>
     <string name="panelChangeLanguage">Ngôn ngữ</string>
-    <string name="panelChangeLeftSide">Hiển thị bên trái cửa sổ</string>
     <string name="panelChangeModelPins">Mô hình mà từng loại tác vụ sử dụng</string>
     <string name="panelChangeModelsCheck">Kiểm tra mô hình mới</string>
     <string name="panelChangeNoDelete">Bảng không bao giờ xóa bất kỳ dữ liệu nào của bạn. Không có gì thay đổi.</string>
@@ -3618,7 +3613,6 @@
     <string name="panelChangeQueuedRows">Số dòng của một tác vụ đang xếp hàng</string>
     <string name="panelChangeRefreshUsage">Làm mới mức sử dụng</string>
     <string name="panelChangeReleasePage">Mở trang phát hành của một phiên bản</string>
-    <string name="panelChangeRightSide">Hiển thị bên phải cửa sổ</string>
     <string name="panelChangeRunbook">Những quy trình đang bật</string>
     <string name="panelChangeRunbookCopy">Tạo bản sao quy trình của riêng bạn</string>
     <string name="panelChangeShowInDock">Hiện trên Dock</string>
@@ -7079,8 +7073,6 @@
     <string name="settingsPanelsKeysShowOrHide">hiện hoặc ẩn ·</string>
     <string name="settingsPanelsLeftBottom">Thanh bên trái, phía dưới</string>
     <string name="settingsPanelsLeftRail">Thanh bên trái</string>
-    <string name="settingsPanelsLeftSide">Bên trái</string>
-    <string name="settingsPanelsLeftSideDescription">Các bảng ở bên này. Khi tắt, chúng bị ẩn; thẻ và ô tin nhắn giữ nguyên độ rộng.</string>
     <string name="settingsPanelsLeftTop">Thanh bên trái, phía trên</string>
     <string name="settingsPanelsMore">Trong hàng Thêm</string>
     <string name="settingsPanelsNone">Không có bảng nào</string>
@@ -7101,15 +7093,11 @@
     <string name="settingsPanelsResetConfirm">Xác nhận đặt lại</string>
     <string name="settingsPanelsRightBottom">Thanh bên phải, phía dưới</string>
     <string name="settingsPanelsRightRail">Thanh bên phải</string>
-    <string name="settingsPanelsRightSide">Bên phải</string>
-    <string name="settingsPanelsRightSideDescription">Các bảng ở bên này. Khi tắt, chúng bị ẩn; thẻ và ô tin nhắn giữ nguyên độ rộng.</string>
     <string name="settingsPanelsRightTop">Thanh bên phải, phía trên</string>
     <string name="settingsPanelsRunbookOnly">Đi kèm một quy trình: tắt quy trình đó để gỡ bảng này</string>
     <string name="settingsPanelsRunbooks">Quy trình</string>
     <string name="settingsPanelsShow">Hiện %1$s</string>
     <string name="settingsPanelsShown">Đang hiện</string>
-    <string name="settingsPanelsSideOff">Bên này đang tắt</string>
-    <string name="settingsPanelsSides">Hai bên</string>
     <string name="settingsPanelsTasks">Tác vụ</string>
     <string name="settingsPanelsTop">Trên</string>
     <string name="settingsPanelsWaitsForKnowledge">Hiện ra khi đã có kiến thức</string>

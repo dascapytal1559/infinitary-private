@@ -190,8 +190,6 @@ export const PANEL_SETTINGS: Record<ActionName, PanelSetting> = {
   "project-labels": { unreadable: "later" },
   "side-by-side-views": { unreadable: "later" },
   "panel-spacing": { unreadable: "later" },
-  "left-side": { unreadable: "later" },
-  "right-side": { unreadable: "later" },
   "card-size": { unreadable: "later" },
   "crew-actions": { unreadable: "later" },
   language: { unreadable: "later" },

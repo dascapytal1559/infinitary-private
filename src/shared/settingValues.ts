@@ -81,8 +81,6 @@ export const sideBySideValue = (c: unknown) => ({ on: look(c).sideBySideViews ??
 export const panelSpacingValue = (c: unknown) => ({
   spacing: look(c).panelSpacing ?? DEFAULT_PANEL_SPACING,
 });
-export const leftSideValue = (c: unknown) => ({ on: look(c).leftSide ?? true });
-export const rightSideValue = (c: unknown) => ({ on: look(c).rightSide ?? true });
 export const dependencyArrowsValue = (c: unknown) => ({
   side: look(c).dependencyArrows ?? ("right" as const),
 });

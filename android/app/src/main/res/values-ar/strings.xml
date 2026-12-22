@@ -1985,8 +1985,6 @@
     <string name="commandFocusMainMessage">الانتقال إلى الرسالة الرئيسية</string>
     <string name="commandHomeUpdate">تحديث حاسوب نائب القبطان</string>
     <string name="commandHomeUpdateWords">تحديث, حاسوب, عن بعد, إعادة تشغيل, نسخة</string>
-    <string name="commandLeftSideToggle">إظهار الجانب الأيسر أو إخفاؤه</string>
-    <string name="commandLeftSideToggleWords">يسار, أيسر, جانب, عمود, تبويب, شريط جانبي, لوحة, لوحات, شريط</string>
     <string name="commandMessageDeleteToLineEnd">الحذف حتى نهاية السطر</string>
     <string name="commandMessageDeleteToLineStart">الحذف حتى بداية السطر</string>
     <string name="commandMessageDeleteWordBefore">حذف الكلمة التي قبل المؤشر</string>
@@ -2079,8 +2077,6 @@
     <string name="commandRegionsRightWords">جزء, لوحة, يمين</string>
     <string name="commandRegionsUp">الانتقال إلى الجزء العلوي من النافذة</string>
     <string name="commandRegionsUpWords">جزء, لوحة, أعلى</string>
-    <string name="commandRightSideToggle">إظهار الجانب الأيمن أو إخفاؤه</string>
-    <string name="commandRightSideToggleWords">يمين, أيمن, جانب, عمود, تبويب, شريط جانبي, لوحة, لوحات, شريط</string>
     <string name="commandRunbooksOpenFolder">فتح مجلد أدلة التشغيل</string>
     <string name="commandRunbooksOpenFolderWords">مجلد, إرشادات, تخصيص</string>
     <string name="commandSecretsMove">نقل الأسرار من أداة أخرى</string>
@@ -4228,7 +4224,6 @@
     <string name="panelChangeIntegrationSettings">إعدادات تكامل</string>
     <string name="panelChangeKeptJobCheck">فحص مهمة محفوظة</string>
     <string name="panelChangeLanguage">اللغة</string>
-    <string name="panelChangeLeftSide">إظهار الجانب الأيسر من النافذة</string>
     <string name="panelChangeModelPins">النموذج لكل نوع من المهام</string>
     <string name="panelChangeModelsCheck">التحقق من نماذج جديدة</string>
     <string name="panelChangeNoDelete">لا تحذف اللوحة أي شيء يخصك أبدًا. لم يتغير شيء.</string>
@@ -4253,7 +4248,6 @@
     <string name="panelChangeQueuedRows">عدد أسطر المهمة في قائمة الانتظار</string>
     <string name="panelChangeRefreshUsage">تحديث الاستخدام</string>
     <string name="panelChangeReleasePage">فتح صفحة إصدار</string>
-    <string name="panelChangeRightSide">إظهار الجانب الأيمن من النافذة</string>
     <string name="panelChangeRunbook">أدلة التشغيل المفعّلة</string>
     <string name="panelChangeRunbookCopy">إنشاء نسختك من دليل تشغيل</string>
     <string name="panelChangeShowInDock">العرض في Dock</string>
@@ -8334,8 +8328,6 @@
     <string name="settingsPanelsKeysShowOrHide">إظهار أو إخفاء ·</string>
     <string name="settingsPanelsLeftBottom">الشريط الأيسر، أسفل</string>
     <string name="settingsPanelsLeftRail">الشريط الأيسر</string>
-    <string name="settingsPanelsLeftSide">الجانب الأيسر</string>
-    <string name="settingsPanelsLeftSideDescription">لوحاته. عند إيقافه تُخفى، وتحتفظ البطاقات ومربع الرسائل بعرضها.</string>
     <string name="settingsPanelsLeftTop">الشريط الأيسر، أعلى</string>
     <string name="settingsPanelsMore">في صف «المزيد»</string>
     <string name="settingsPanelsNone">لا توجد لوحات</string>
@@ -8356,15 +8348,11 @@
     <string name="settingsPanelsResetConfirm">تأكيد إعادة التعيين</string>
     <string name="settingsPanelsRightBottom">الشريط الأيمن، أسفل</string>
     <string name="settingsPanelsRightRail">الشريط الأيمن</string>
-    <string name="settingsPanelsRightSide">الجانب الأيمن</string>
-    <string name="settingsPanelsRightSideDescription">لوحاته. عند إيقافه تُخفى، وتحتفظ البطاقات ومربع الرسائل بعرضها.</string>
     <string name="settingsPanelsRightTop">الشريط الأيمن، أعلى</string>
     <string name="settingsPanelsRunbookOnly">تأتي مع دليل تشغيل: أوقف الدليل لإزالتها</string>
     <string name="settingsPanelsRunbooks">أدلة التشغيل</string>
     <string name="settingsPanelsShow">إظهار %1$s</string>
     <string name="settingsPanelsShown">ظاهرة</string>
-    <string name="settingsPanelsSideOff">الجانب متوقف</string>
-    <string name="settingsPanelsSides">الجانبان</string>
     <string name="settingsPanelsTasks">المهام</string>
     <string name="settingsPanelsTop">أعلى</string>
     <string name="settingsPanelsWaitsForKnowledge">تظهر عند وجود معرفة</string>

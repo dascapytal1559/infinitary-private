@@ -739,8 +739,6 @@ export class SettingsStore {
       ...(this.get("card-view") === "list" ? { cardView: "list" as const } : {}),
       ...panelSpacingRow(this.get("panel-spacing")),
       ...(this.get("side-by-side-views") === false ? { sideBySideViews: false } : {}),
-      ...(this.get("left-side") === false ? { leftSide: false } : {}),
-      ...(this.get("right-side") === false ? { rightSide: false } : {}),
       ...this.tasksRows(),
       ...this.crewMotion(),
       ...(ambient.success
@@ -818,8 +816,7 @@ export class SettingsStore {
    * `card-view`, the space between rail panels is `panel-spacing`, kept only for another
    * spacing than the default, and
    * side-by-side views are `side-by-side-views`, kept only
-   * while off, as each side switched off is `left-side` or `right-side` and
-   * the Tasks arrows
+   * while off, and the Tasks arrows
    * and queued rows are `dependency-arrows` and `queued-rows`, kept only for a
    * choice other than the default, and the crew's motion is
    * `crew-motion`, kept only while it differs from the default, and the
@@ -871,8 +868,9 @@ export class SettingsStore {
       cardView,
       panelSpacing,
       sideBySideViews,
-      leftSide,
-      rightSide,
+      // An older fork view still sends its side switches; nothing keeps them.
+      leftSide: _leftSide,
+      rightSide: _rightSide,
       dependencyArrows,
       queuedRows,
       crewMotion,
@@ -918,10 +916,6 @@ export class SettingsStore {
     else this.remove("panel-spacing");
     if (sideBySideViews === false) this.set("side-by-side-views", false);
     else this.remove("side-by-side-views");
-    if (leftSide === false) this.set("left-side", false);
-    else this.remove("left-side");
-    if (rightSide === false) this.set("right-side", false);
-    else this.remove("right-side");
     if (dependencyArrows === "off" || dependencyArrows === "left")
       this.set("dependency-arrows", dependencyArrows);
     else this.remove("dependency-arrows");

@@ -1835,8 +1835,6 @@
     <string name="commandFocusMainMessage">Перейти к главному сообщению</string>
     <string name="commandHomeUpdate">Обновить компьютер старпома</string>
     <string name="commandHomeUpdateWords">обновить, компьютер, удалённый, перезапустить, версия</string>
-    <string name="commandLeftSideToggle">Показать или скрыть левую сторону</string>
-    <string name="commandLeftSideToggleWords">левая, слева, сторона, колонка, вкладка, боковая панель, панель, панели</string>
     <string name="commandMessageDeleteToLineEnd">Удалить до конца строки</string>
     <string name="commandMessageDeleteToLineStart">Удалить до начала строки</string>
     <string name="commandMessageDeleteWordBefore">Удалить слово перед курсором</string>
@@ -1929,8 +1927,6 @@
     <string name="commandRegionsRightWords">область, панель, вправо</string>
     <string name="commandRegionsUp">Перейти к части окна выше</string>
     <string name="commandRegionsUpWords">область, панель, вверх</string>
-    <string name="commandRightSideToggle">Показать или скрыть правую сторону</string>
-    <string name="commandRightSideToggleWords">правая, справа, сторона, колонка, вкладка, боковая панель, панель, панели</string>
     <string name="commandRunbooksOpenFolder">Открыть папку руководств</string>
     <string name="commandRunbooksOpenFolderWords">каталог, рекомендации, настроить</string>
     <string name="commandSecretsMove">Перенести секреты из другой программы</string>
@@ -3974,7 +3970,6 @@
     <string name="panelChangeIntegrationSettings">Настройки интеграции</string>
     <string name="panelChangeKeptJobCheck">Проверить оставленное задание</string>
     <string name="panelChangeLanguage">Язык</string>
-    <string name="panelChangeLeftSide">Показывать левую сторону окна</string>
     <string name="panelChangeModelPins">Какую модель использует каждый вид задач</string>
     <string name="panelChangeModelsCheck">Проверить наличие новых моделей</string>
     <string name="panelChangeNoDelete">Панель никогда не удаляет ваши данные. Ничего не изменено.</string>
@@ -3999,7 +3994,6 @@
     <string name="panelChangeQueuedRows">Сколько строк занимает задача в очереди</string>
     <string name="panelChangeRefreshUsage">Обновить данные об использовании</string>
     <string name="panelChangeReleasePage">Открыть страницу выпуска версии</string>
-    <string name="panelChangeRightSide">Показывать правую сторону окна</string>
     <string name="panelChangeRunbook">Какие руководства включены</string>
     <string name="panelChangeRunbookCopy">Сделать свою копию руководства</string>
     <string name="panelChangeShowInDock">Показывать в Dock</string>
@@ -7832,8 +7826,6 @@
     <string name="settingsPanelsKeysShowOrHide">показать или скрыть ·</string>
     <string name="settingsPanelsLeftBottom">Левая колонка, внизу</string>
     <string name="settingsPanelsLeftRail">Левая колонка</string>
-    <string name="settingsPanelsLeftSide">Левая сторона</string>
-    <string name="settingsPanelsLeftSideDescription">Панели этой стороны. Если выключить, они скрываются; ширина карточек и поля сообщения не меняется.</string>
     <string name="settingsPanelsLeftTop">Левая колонка, вверху</string>
     <string name="settingsPanelsMore">В строке «Ещё»</string>
     <string name="settingsPanelsNone">Нет панелей</string>
@@ -7854,15 +7846,11 @@
     <string name="settingsPanelsResetConfirm">Подтвердить сброс</string>
     <string name="settingsPanelsRightBottom">Правая колонка, внизу</string>
     <string name="settingsPanelsRightRail">Правая колонка</string>
-    <string name="settingsPanelsRightSide">Правая сторона</string>
-    <string name="settingsPanelsRightSideDescription">Панели этой стороны. Если выключить, они скрываются; ширина карточек и поля сообщения не меняется.</string>
     <string name="settingsPanelsRightTop">Правая колонка, вверху</string>
     <string name="settingsPanelsRunbookOnly">Входит в руководство: чтобы удалить её, выключите руководство</string>
     <string name="settingsPanelsRunbooks">Руководства</string>
     <string name="settingsPanelsShow">Показать панель «%1$s»</string>
     <string name="settingsPanelsShown">Показана</string>
-    <string name="settingsPanelsSideOff">Сторона выключена</string>
-    <string name="settingsPanelsSides">Стороны</string>
     <string name="settingsPanelsTasks">Задачи</string>
     <string name="settingsPanelsTop">Вверху</string>
     <string name="settingsPanelsWaitsForKnowledge">Появится, когда будут знания</string>

@@ -360,10 +360,9 @@ export const appearanceSchema = z.strictObject({
    */
   sideBySideViews: z.boolean().optional(),
   /**
-   * Whether the window's left and right sides show their panels; a side that
-   * is off hides its panels and asks for no room, while cards and the message box
-   * keep their widths (docs/renderer.md, "Sides"). Missing means on. The core keeps each in a row of its own,
-   * written only while off, so an older build never meets them.
+   * The side switches an older fork build had, which its view still sends
+   * with every look. Accepted so that view's saves are not refused; no build
+   * reads or keeps them (docs/saved-data-compatibility.md, "Side switches").
    */
   leftSide: z.boolean().optional(),
   rightSide: z.boolean().optional(),

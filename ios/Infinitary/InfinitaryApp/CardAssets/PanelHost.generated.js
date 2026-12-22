@@ -6553,8 +6553,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "crew-spotlight": true,
     "side-by-side-views": true,
     "panel-spacing": true,
-    "left-side": true,
-    "right-side": true,
     "dependency-arrows": true,
     "queued-rows": true,
     "ambient-music": true,
@@ -54676,72 +54674,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `update, computer, remote, restart, version`;
   }
-  function commandLeftSideToggle() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `إظهار الجانب الأيسر أو إخفاؤه`;
-      case "de":
-        return `Linke Seite ein- oder ausblenden`;
-      case "es":
-        return `Mostrar u ocultar el lado izquierdo`;
-      case "fr":
-        return `Afficher ou masquer le côté gauche`;
-      case "ja":
-        return `左側の表示を切り替え`;
-      case "ko":
-        return `왼쪽 표시 또는 숨기기`;
-      case "pl":
-        return `Pokaż lub ukryj lewą stronę`;
-      case "pt-BR":
-        return `Mostrar ou ocultar o lado esquerdo`;
-      case "ru":
-        return `Показать или скрыть левую сторону`;
-      case "vi":
-        return `Hiện hoặc ẩn bên trái`;
-      case "zh-Hans":
-        return `显示或隐藏左侧`;
-      case "zh-Hant":
-        return `顯示或隱藏左側`;
-      case "en-XA":
-        return `[Šĥöŵ öŕ ĥîðé ţĥé ļéƒţ šîðé ~~~~~~~~~]`;
-      case "ar-XB":
-        return `‮Show or hide the left side‬`;
-    }
-    return `Show or hide the left side`;
-  }
-  function commandLeftSideToggleWords() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `يسار, أيسر, جانب, عمود, تبويب, شريط جانبي, لوحة, لوحات, شريط`;
-      case "de":
-        return `links, Seite, Spalte, Tab, Seitenleiste, Panel, Panels, Leiste`;
-      case "es":
-        return `izquierda, lado, columna, pestaña, barra lateral, panel, paneles, barra`;
-      case "fr":
-        return `gauche, côté, colonne, onglet, barre latérale, panneau, panneaux, barre`;
-      case "ja":
-        return `左, 側, 列, タブ, サイドバー, パネル, パネル列`;
-      case "ko":
-        return `왼쪽, 옆, 열, 탭, 사이드바, 패널, 레일`;
-      case "pl":
-        return `lewa, strona, kolumna, zakładka, pasek boczny, panel, panele`;
-      case "pt-BR":
-        return `esquerda, lado, coluna, aba, barra lateral, painel, painéis, barra`;
-      case "ru":
-        return `левая, слева, сторона, колонка, вкладка, боковая панель, панель, панели`;
-      case "vi":
-        return `trái, bên, cột, tab, thanh bên, bảng`;
-      case "zh-Hans":
-        return `左, 侧, 列, 标签页, 侧边栏, 面板, 侧栏`;
-      case "zh-Hant":
-        return `左, 側, 欄, 分頁, 側邊欄, 面板, 側欄`;
-      case "en-XA":
-        return `[ļéƒţ, šîðé, çöļûɱñ, ţáƀ, šîðéƀáŕ, þáñéļ, þáñéļš, ŕáîļ ~~~~~~~~~~~~~~~~~~]`;
-      case "ar-XB":
-        return `‮left, side, column, tab, sidebar, panel, panels, rail‬`;
-    }
-    return `left, side, column, tab, sidebar, panel, panels, rail`;
-  }
   function commandMessageDeleteToLineEnd() {
     switch (currentLanguage()) {
       case "ar":
@@ -57778,72 +57710,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮pane, panel, up‬`;
     }
     return `pane, panel, up`;
-  }
-  function commandRightSideToggle() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `إظهار الجانب الأيمن أو إخفاؤه`;
-      case "de":
-        return `Rechte Seite ein- oder ausblenden`;
-      case "es":
-        return `Mostrar u ocultar el lado derecho`;
-      case "fr":
-        return `Afficher ou masquer le côté droit`;
-      case "ja":
-        return `右側の表示を切り替え`;
-      case "ko":
-        return `오른쪽 표시 또는 숨기기`;
-      case "pl":
-        return `Pokaż lub ukryj prawą stronę`;
-      case "pt-BR":
-        return `Mostrar ou ocultar o lado direito`;
-      case "ru":
-        return `Показать или скрыть правую сторону`;
-      case "vi":
-        return `Hiện hoặc ẩn bên phải`;
-      case "zh-Hans":
-        return `显示或隐藏右侧`;
-      case "zh-Hant":
-        return `顯示或隱藏右側`;
-      case "en-XA":
-        return `[Šĥöŵ öŕ ĥîðé ţĥé ŕîĝĥţ šîðé ~~~~~~~~~]`;
-      case "ar-XB":
-        return `‮Show or hide the right side‬`;
-    }
-    return `Show or hide the right side`;
-  }
-  function commandRightSideToggleWords() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `يمين, أيمن, جانب, عمود, تبويب, شريط جانبي, لوحة, لوحات, شريط`;
-      case "de":
-        return `rechts, Seite, Spalte, Tab, Seitenleiste, Panel, Panels, Leiste`;
-      case "es":
-        return `derecha, lado, columna, pestaña, barra lateral, panel, paneles, barra`;
-      case "fr":
-        return `droite, côté, colonne, onglet, barre latérale, panneau, panneaux, barre`;
-      case "ja":
-        return `右, 側, 列, タブ, サイドバー, パネル, パネル列`;
-      case "ko":
-        return `오른쪽, 옆, 열, 탭, 사이드바, 패널, 레일`;
-      case "pl":
-        return `prawa, strona, kolumna, zakładka, pasek boczny, panel, panele`;
-      case "pt-BR":
-        return `direita, lado, coluna, aba, barra lateral, painel, painéis, barra`;
-      case "ru":
-        return `правая, справа, сторона, колонка, вкладка, боковая панель, панель, панели`;
-      case "vi":
-        return `phải, bên, cột, tab, thanh bên, bảng`;
-      case "zh-Hans":
-        return `右, 侧, 列, 标签页, 侧边栏, 面板, 侧栏`;
-      case "zh-Hant":
-        return `右, 側, 欄, 分頁, 側邊欄, 面板, 側欄`;
-      case "en-XA":
-        return `[ŕîĝĥţ, šîðé, çöļûɱñ, ţáƀ, šîðéƀáŕ, þáñéļ, þáñéļš, ŕáîļ ~~~~~~~~~~~~~~~~~~]`;
-      case "ar-XB":
-        return `‮right, side, column, tab, sidebar, panel, panels, rail‬`;
-    }
-    return `right, side, column, tab, sidebar, panel, panels, rail`;
   }
   function commandRunbooksOpenFolder() {
     switch (currentLanguage()) {
@@ -106508,39 +106374,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Language`;
   }
-  function panelChangeLeftSide() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `إظهار الجانب الأيسر من النافذة`;
-      case "de":
-        return `Die linke Seite des Fensters zeigen`;
-      case "es":
-        return `Mostrar el lado izquierdo de la ventana`;
-      case "fr":
-        return `Afficher le côté gauche de la fenêtre`;
-      case "ja":
-        return `ウィンドウの左側を表示`;
-      case "ko":
-        return `창의 왼쪽 표시`;
-      case "pl":
-        return `Pokaż lewą stronę okna`;
-      case "pt-BR":
-        return `Mostrar o lado esquerdo da janela`;
-      case "ru":
-        return `Показывать левую сторону окна`;
-      case "vi":
-        return `Hiển thị bên trái cửa sổ`;
-      case "zh-Hans":
-        return `显示窗口左侧`;
-      case "zh-Hant":
-        return `顯示視窗左側`;
-      case "en-XA":
-        return `[Šĥöŵ ţĥé ļéƒţ šîðé öƒ ţĥé ŵîñðöŵ ~~~~~~~~~~~]`;
-      case "ar-XB":
-        return `‮Show the left side of the window‬`;
-    }
-    return `Show the left side of the window`;
-  }
   function panelChangeModelPins() {
     switch (currentLanguage()) {
       case "ar":
@@ -107334,39 +107167,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Open a version's release page‬`;
     }
     return `Open a version's release page`;
-  }
-  function panelChangeRightSide() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `إظهار الجانب الأيمن من النافذة`;
-      case "de":
-        return `Die rechte Seite des Fensters zeigen`;
-      case "es":
-        return `Mostrar el lado derecho de la ventana`;
-      case "fr":
-        return `Afficher le côté droit de la fenêtre`;
-      case "ja":
-        return `ウィンドウの右側を表示`;
-      case "ko":
-        return `창의 오른쪽 표시`;
-      case "pl":
-        return `Pokaż prawą stronę okna`;
-      case "pt-BR":
-        return `Mostrar o lado direito da janela`;
-      case "ru":
-        return `Показывать правую сторону окна`;
-      case "vi":
-        return `Hiển thị bên phải cửa sổ`;
-      case "zh-Hans":
-        return `显示窗口右侧`;
-      case "zh-Hant":
-        return `顯示視窗右側`;
-      case "en-XA":
-        return `[Šĥöŵ ţĥé ŕîĝĥţ šîðé öƒ ţĥé ŵîñðöŵ ~~~~~~~~~~~]`;
-      case "ar-XB":
-        return `‮Show the right side of the window‬`;
-    }
-    return `Show the right side of the window`;
   }
   function panelChangeRunbook() {
     switch (currentLanguage()) {
@@ -194648,72 +194448,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Left rail`;
   }
-  function settingsPanelsLeftSide() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `الجانب الأيسر`;
-      case "de":
-        return `Linke Seite`;
-      case "es":
-        return `Lado izquierdo`;
-      case "fr":
-        return `Côté gauche`;
-      case "ja":
-        return `左側`;
-      case "ko":
-        return `왼쪽`;
-      case "pl":
-        return `Lewa strona`;
-      case "pt-BR":
-        return `Lado esquerdo`;
-      case "ru":
-        return `Левая сторона`;
-      case "vi":
-        return `Bên trái`;
-      case "zh-Hans":
-        return `左侧`;
-      case "zh-Hant":
-        return `左側`;
-      case "en-XA":
-        return `[Ļéƒţ šîðé ~~~]`;
-      case "ar-XB":
-        return `‮Left side‬`;
-    }
-    return `Left side`;
-  }
-  function settingsPanelsLeftSideDescription() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `لوحاته. عند إيقافه تُخفى، وتحتفظ البطاقات ومربع الرسائل بعرضها.`;
-      case "de":
-        return `Ihre Panels. Aus blendet sie aus; Karten und Nachrichtenfeld behalten ihre Breite.`;
-      case "es":
-        return `Sus paneles. Al desactivarlo se ocultan; las tarjetas y el cuadro de mensaje conservan su ancho.`;
-      case "fr":
-        return `Ses panneaux. Désactivé, ils sont masqués ; les cartes et la zone de message gardent leur largeur.`;
-      case "ja":
-        return `こちら側のパネルです。オフにすると隠れ、カードとメッセージ欄の幅は変わりません。`;
-      case "ko":
-        return `이쪽의 패널이에요. 끄면 숨겨지고, 카드와 메시지 입력란의 너비는 그대로예요.`;
-      case "pl":
-        return `Jej panele. Wyłączenie ukrywa je; karty i pole wiadomości zachowują szerokość.`;
-      case "pt-BR":
-        return `Os painéis deste lado. Desativado, eles ficam ocultos; os cartões e a caixa de mensagem mantêm a largura.`;
-      case "ru":
-        return `Панели этой стороны. Если выключить, они скрываются; ширина карточек и поля сообщения не меняется.`;
-      case "vi":
-        return `Các bảng ở bên này. Khi tắt, chúng bị ẩn; thẻ và ô tin nhắn giữ nguyên độ rộng.`;
-      case "zh-Hans":
-        return `这一侧的面板。关闭后会隐藏，卡片和消息框的宽度不变。`;
-      case "zh-Hant":
-        return `這一側的面板。關閉後會隱藏，卡片和訊息框的寬度不變。`;
-      case "en-XA":
-        return `[Îţš þáñéļš. Öƒƒ ĥîðéš ţĥéɱ; çáŕðš áñð ţĥé ɱéššáĝé ƀöẋ ķééþ ţĥéîŕ ŵîðţĥ. ~~~~~~~~~~~~~~~~~~~~~~~~]`;
-      case "ar-XB":
-        return `‮Its panels. Off hides them; cards and the message box keep their width.‬`;
-    }
-    return `Its panels. Off hides them; cards and the message box keep their width.`;
-  }
   function settingsPanelsLeftTop() {
     switch (currentLanguage()) {
       case "ar":
@@ -195379,72 +195113,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Right rail`;
   }
-  function settingsPanelsRightSide() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `الجانب الأيمن`;
-      case "de":
-        return `Rechte Seite`;
-      case "es":
-        return `Lado derecho`;
-      case "fr":
-        return `Côté droit`;
-      case "ja":
-        return `右側`;
-      case "ko":
-        return `오른쪽`;
-      case "pl":
-        return `Prawa strona`;
-      case "pt-BR":
-        return `Lado direito`;
-      case "ru":
-        return `Правая сторона`;
-      case "vi":
-        return `Bên phải`;
-      case "zh-Hans":
-        return `右侧`;
-      case "zh-Hant":
-        return `右側`;
-      case "en-XA":
-        return `[Ŕîĝĥţ šîðé ~~~~]`;
-      case "ar-XB":
-        return `‮Right side‬`;
-    }
-    return `Right side`;
-  }
-  function settingsPanelsRightSideDescription() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `لوحاته. عند إيقافه تُخفى، وتحتفظ البطاقات ومربع الرسائل بعرضها.`;
-      case "de":
-        return `Ihre Panels. Aus blendet sie aus; Karten und Nachrichtenfeld behalten ihre Breite.`;
-      case "es":
-        return `Sus paneles. Al desactivarlo se ocultan; las tarjetas y el cuadro de mensaje conservan su ancho.`;
-      case "fr":
-        return `Ses panneaux. Désactivé, ils sont masqués ; les cartes et la zone de message gardent leur largeur.`;
-      case "ja":
-        return `こちら側のパネルです。オフにすると隠れ、カードとメッセージ欄の幅は変わりません。`;
-      case "ko":
-        return `이쪽의 패널이에요. 끄면 숨겨지고, 카드와 메시지 입력란의 너비는 그대로예요.`;
-      case "pl":
-        return `Jej panele. Wyłączenie ukrywa je; karty i pole wiadomości zachowują szerokość.`;
-      case "pt-BR":
-        return `Os painéis deste lado. Desativado, eles ficam ocultos; os cartões e a caixa de mensagem mantêm a largura.`;
-      case "ru":
-        return `Панели этой стороны. Если выключить, они скрываются; ширина карточек и поля сообщения не меняется.`;
-      case "vi":
-        return `Các bảng ở bên này. Khi tắt, chúng bị ẩn; thẻ và ô tin nhắn giữ nguyên độ rộng.`;
-      case "zh-Hans":
-        return `这一侧的面板。关闭后会隐藏，卡片和消息框的宽度不变。`;
-      case "zh-Hant":
-        return `這一側的面板。關閉後會隱藏，卡片和訊息框的寬度不變。`;
-      case "en-XA":
-        return `[Îţš þáñéļš. Öƒƒ ĥîðéš ţĥéɱ; çáŕðš áñð ţĥé ɱéššáĝé ƀöẋ ķééþ ţĥéîŕ ŵîðţĥ. ~~~~~~~~~~~~~~~~~~~~~~~~]`;
-      case "ar-XB":
-        return `‮Its panels. Off hides them; cards and the message box keep their width.‬`;
-    }
-    return `Its panels. Off hides them; cards and the message box keep their width.`;
-  }
   function settingsPanelsRightTop() {
     switch (currentLanguage()) {
       case "ar":
@@ -195610,72 +195278,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Shown‬`;
     }
     return `Shown`;
-  }
-  function settingsPanelsSideOff() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `الجانب متوقف`;
-      case "de":
-        return `Seite aus`;
-      case "es":
-        return `Lado desactivado`;
-      case "fr":
-        return `Côté désactivé`;
-      case "ja":
-        return `この側はオフ`;
-      case "ko":
-        return `이쪽 꺼짐`;
-      case "pl":
-        return `Strona wyłączona`;
-      case "pt-BR":
-        return `Lado desativado`;
-      case "ru":
-        return `Сторона выключена`;
-      case "vi":
-        return `Bên này đang tắt`;
-      case "zh-Hans":
-        return `此侧已关闭`;
-      case "zh-Hant":
-        return `此側已關閉`;
-      case "en-XA":
-        return `[Šîðé öƒƒ ~~~]`;
-      case "ar-XB":
-        return `‮Side off‬`;
-    }
-    return `Side off`;
-  }
-  function settingsPanelsSides() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `الجانبان`;
-      case "de":
-        return `Seiten`;
-      case "es":
-        return `Lados`;
-      case "fr":
-        return `Côtés`;
-      case "ja":
-        return `左右の表示`;
-      case "ko":
-        return `양쪽`;
-      case "pl":
-        return `Strony`;
-      case "pt-BR":
-        return `Lados`;
-      case "ru":
-        return `Стороны`;
-      case "vi":
-        return `Hai bên`;
-      case "zh-Hans":
-        return `两侧`;
-      case "zh-Hant":
-        return `兩側`;
-      case "en-XA":
-        return `[Šîðéš ~~]`;
-      case "ar-XB":
-        return `‮Sides‬`;
-    }
-    return `Sides`;
   }
   function settingsPanelsTasks() {
     switch (currentLanguage()) {
@@ -275898,8 +275500,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     commandFocusMainMessage,
     commandHomeUpdate,
     commandHomeUpdateWords,
-    commandLeftSideToggle,
-    commandLeftSideToggleWords,
     commandMessageDeleteToLineEnd,
     commandMessageDeleteToLineStart,
     commandMessageDeleteWordBefore,
@@ -275992,8 +275592,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     commandRegionsRightWords,
     commandRegionsUp,
     commandRegionsUpWords,
-    commandRightSideToggle,
-    commandRightSideToggleWords,
     commandRunbooksOpenFolder,
     commandRunbooksOpenFolderWords,
     commandSecretsMove,
@@ -277376,7 +276974,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     panelChangeIntegrationSettings,
     panelChangeKeptJobCheck,
     panelChangeLanguage,
-    panelChangeLeftSide,
     panelChangeModelPins,
     panelChangeModelsCheck,
     panelChangeNoDelete,
@@ -277401,7 +276998,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     panelChangeQueuedRows,
     panelChangeRefreshUsage,
     panelChangeReleasePage,
-    panelChangeRightSide,
     panelChangeRunbook,
     panelChangeRunbookCopy,
     panelChangeShowInDock,
@@ -279766,8 +279362,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsPanelsKeysShowOrHide,
     settingsPanelsLeftBottom,
     settingsPanelsLeftRail,
-    settingsPanelsLeftSide,
-    settingsPanelsLeftSideDescription,
     settingsPanelsLeftTop,
     settingsPanelsMore,
     settingsPanelsNone,
@@ -279788,15 +279382,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsPanelsResetConfirm,
     settingsPanelsRightBottom,
     settingsPanelsRightRail,
-    settingsPanelsRightSide,
-    settingsPanelsRightSideDescription,
     settingsPanelsRightTop,
     settingsPanelsRunbookOnly,
     settingsPanelsRunbooks,
     settingsPanelsShow,
     settingsPanelsShown,
-    settingsPanelsSideOff,
-    settingsPanelsSides,
     settingsPanelsTasks,
     settingsPanelsTop,
     settingsPanelsWaitsForKnowledge,
@@ -283296,8 +282886,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "commandFocusMainMessage": [],
     "commandHomeUpdate": [],
     "commandHomeUpdateWords": [],
-    "commandLeftSideToggle": [],
-    "commandLeftSideToggleWords": [],
     "commandMessageDeleteToLineEnd": [],
     "commandMessageDeleteToLineStart": [],
     "commandMessageDeleteWordBefore": [],
@@ -283390,8 +282978,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "commandRegionsRightWords": [],
     "commandRegionsUp": [],
     "commandRegionsUpWords": [],
-    "commandRightSideToggle": [],
-    "commandRightSideToggleWords": [],
     "commandRunbooksOpenFolder": [],
     "commandRunbooksOpenFolderWords": [],
     "commandSecretsMove": [],
@@ -284774,7 +284360,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "panelChangeIntegrationSettings": [],
     "panelChangeKeptJobCheck": [],
     "panelChangeLanguage": [],
-    "panelChangeLeftSide": [],
     "panelChangeModelPins": [],
     "panelChangeModelsCheck": [],
     "panelChangeNoDelete": [],
@@ -284799,7 +284384,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "panelChangeQueuedRows": [],
     "panelChangeRefreshUsage": [],
     "panelChangeReleasePage": [],
-    "panelChangeRightSide": [],
     "panelChangeRunbook": [],
     "panelChangeRunbookCopy": [],
     "panelChangeShowInDock": [],
@@ -287164,8 +286748,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsPanelsKeysShowOrHide": [],
     "settingsPanelsLeftBottom": [],
     "settingsPanelsLeftRail": [],
-    "settingsPanelsLeftSide": [],
-    "settingsPanelsLeftSideDescription": [],
     "settingsPanelsLeftTop": [],
     "settingsPanelsMore": [],
     "settingsPanelsNone": [],
@@ -287186,15 +286768,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsPanelsResetConfirm": [],
     "settingsPanelsRightBottom": [],
     "settingsPanelsRightRail": [],
-    "settingsPanelsRightSide": [],
-    "settingsPanelsRightSideDescription": [],
     "settingsPanelsRightTop": [],
     "settingsPanelsRunbookOnly": [],
     "settingsPanelsRunbooks": [],
     "settingsPanelsShow": ["title"],
     "settingsPanelsShown": [],
-    "settingsPanelsSideOff": [],
-    "settingsPanelsSides": [],
     "settingsPanelsTasks": [],
     "settingsPanelsTop": [],
     "settingsPanelsWaitsForKnowledge": [],
@@ -290865,13 +290443,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return searchWords(commandCrewGroupingNoneWords());
       }
     },
-    // Flip Settings → Panels' side switches (docs/renderer.md, "Sides").
-    "left-side.toggle": chosenByName(commandLeftSideToggle, commandLeftSideToggleWords, "view"),
-    "right-side.toggle": chosenByName(
-      commandRightSideToggle,
-      commandRightSideToggleWords,
-      "view"
-    ),
     // Tokens or estimated dollars, everywhere in Usage at once; it opens
     // Usage, so the switch is seen, and the core remembers the choice.
     "usage.unit": {

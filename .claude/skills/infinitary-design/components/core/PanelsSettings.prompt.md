@@ -5,9 +5,7 @@ It is its own tab after Appearance; Arrange panels in command search opens it.
 The `SectionLabel` "Panels", then one intro line at `--text-sm` / `--fg-3`: "Where each panel sits on your rails, in order."
 
 **The rails.**
-Two blocks, "Left rail" then "Right rail", each a `MicroLabel` over its side's switch and its two groups.
-The switch is a Settings row (`settingRows.tsx`'s `SettingRow`), "Left side" or "Right side", with the Fork badge, its line under it and a `Switch` at its end; off hides that side (`docs/renderer.md`, "Sides").
-Then the groups, "Top" and "Bottom", each group a quiet `--text-xs` / `--fg-3` label over one list box: a `--bg-1` panel with a `--line-1` hairline and `--radius-m`, rows parted by `--line-1` hairlines.
+Two blocks, "Left rail" then "Right rail", each a `MicroLabel` over its two groups, "Top" and "Bottom", each group a quiet `--text-xs` / `--fg-3` label over one list box: a `--bg-1` panel with a `--line-1` hairline and `--radius-m`, rows parted by `--line-1` hairlines.
 The blocks sit side by side when the section has room for two 300 px columns, and stack otherwise.
 A group with no panel shows "No panels" at `--text-sm` / `--fg-3` inside its box.
 

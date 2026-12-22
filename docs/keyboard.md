@@ -484,9 +484,6 @@ Focus enters a part where a person starts in it:
 The main process hears F6, so the page never sees the key, and a focus a script moves shows no ring unless it is asked to: every landing goes through `focusWithRing` (`src/renderer/src/design/focus.ts`), which asks Chromium for the ring (`focusVisible`).
 A panel's page counts an ask for focus it was born with as an earlier one, never a new one.
 
-A side switched off (`docs/renderer.md`, "Sides") is hidden, so F6 and Tab pass its panels by.
-`left-side.toggle` and `right-side.toggle`, Show or hide the left or right side, ship with no key; command search finds them by left, right, side, column, tab, sidebar, panel and rail.
-
 ## Side-by-side views
 
 Where the stage's views stand side by side (`docs/renderer.md`, "Side-by-side views"), one column at a time holds the keyboard and takes ↑, ↓ and Enter.

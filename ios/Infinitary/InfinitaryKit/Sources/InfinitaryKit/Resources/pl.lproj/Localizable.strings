@@ -1382,8 +1382,6 @@
 "commandFocusMainMessage" = "Przejdź do głównej wiadomości";
 "commandHomeUpdate" = "Zaktualizuj komputer pierwszego oficera";
 "commandHomeUpdateWords" = "aktualizacja, komputer, zdalny, uruchom ponownie, wersja";
-"commandLeftSideToggle" = "Pokaż lub ukryj lewą stronę";
-"commandLeftSideToggleWords" = "lewa, strona, kolumna, zakładka, pasek boczny, panel, panele";
 "commandMessageDeleteToLineEnd" = "Usuń do końca wiersza";
 "commandMessageDeleteToLineStart" = "Usuń wstecz do początku wiersza";
 "commandMessageDeleteWordBefore" = "Usuń słowo przed kursorem";
@@ -1476,8 +1474,6 @@
 "commandRegionsRightWords" = "okienko, panel, w prawo";
 "commandRegionsUp" = "Przejdź do części okna powyżej";
 "commandRegionsUpWords" = "okienko, panel, w górę";
-"commandRightSideToggle" = "Pokaż lub ukryj prawą stronę";
-"commandRightSideToggleWords" = "prawa, strona, kolumna, zakładka, pasek boczny, panel, panele";
 "commandRunbooksOpenFolder" = "Otwórz swój folder procedur";
 "commandRunbooksOpenFolderWords" = "katalog, folder, wskazówki, dostosuj";
 "commandSecretsMove" = "Przenieś sekrety z innego narzędzia";
@@ -3209,7 +3205,6 @@
 "panelChangeIntegrationSettings" = "Ustawienia integracji";
 "panelChangeKeptJobCheck" = "Sprawdzenie zachowanego procesu";
 "panelChangeLanguage" = "Język";
-"panelChangeLeftSide" = "Pokaż lewą stronę okna";
 "panelChangeModelPins" = "Którego modelu używa każdy rodzaj zadania";
 "panelChangeModelsCheck" = "Sprawdzenie nowych modeli";
 "panelChangeNoDelete" = "Panel nigdy nie usuwa niczego, co należy do ciebie. Niczego nie zmieniono.";
@@ -3234,7 +3229,6 @@
 "panelChangeQueuedRows" = "Ile linii zajmuje zadanie w kolejce";
 "panelChangeRefreshUsage" = "Odśwież użycie";
 "panelChangeReleasePage" = "Otwórz stronę wydania wersji";
-"panelChangeRightSide" = "Pokaż prawą stronę okna";
 "panelChangeRunbook" = "Które procedury są włączone";
 "panelChangeRunbookCopy" = "Utwórz własną kopię procedury";
 "panelChangeShowInDock" = "Pokazuj w Docku";
@@ -6323,8 +6317,6 @@
 "settingsPanelsKeysShowOrHide" = "pokaż lub ukryj ·";
 "settingsPanelsLeftBottom" = "Lewy pasek boczny, dół";
 "settingsPanelsLeftRail" = "Lewy pasek boczny";
-"settingsPanelsLeftSide" = "Lewa strona";
-"settingsPanelsLeftSideDescription" = "Jej panele. Wyłączenie ukrywa je; karty i pole wiadomości zachowują szerokość.";
 "settingsPanelsLeftTop" = "Lewy pasek boczny, góra";
 "settingsPanelsMore" = "W wierszu „Więcej”";
 "settingsPanelsNone" = "Brak paneli";
@@ -6345,15 +6337,11 @@
 "settingsPanelsResetConfirm" = "Potwierdź przywrócenie";
 "settingsPanelsRightBottom" = "Prawy pasek boczny, dół";
 "settingsPanelsRightRail" = "Prawy pasek boczny";
-"settingsPanelsRightSide" = "Prawa strona";
-"settingsPanelsRightSideDescription" = "Jej panele. Wyłączenie ukrywa je; karty i pole wiadomości zachowują szerokość.";
 "settingsPanelsRightTop" = "Prawy pasek boczny, góra";
 "settingsPanelsRunbookOnly" = "Należy do procedury: wyłącz procedurę, aby go usunąć";
 "settingsPanelsRunbooks" = "Procedury";
 "settingsPanelsShow" = "Pokaż panel %1$@";
 "settingsPanelsShown" = "Widoczny";
-"settingsPanelsSideOff" = "Strona wyłączona";
-"settingsPanelsSides" = "Strony";
 "settingsPanelsTasks" = "Zadania";
 "settingsPanelsTop" = "Góra";
 "settingsPanelsWaitsForKnowledge" = "Pojawi się, gdy będzie jakaś wiedza";

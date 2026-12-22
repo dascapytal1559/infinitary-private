@@ -41,7 +41,6 @@ import {
   REMOTE_ALLOW_LIST,
   SETTINGS_CURRENT,
   SIDE_BY_SIDE_VIEWS,
-  SIDE_SWITCHES,
   SIGN_IN_ATTEMPTS,
   SIZES_BELOW_100,
   SMALLER_SIZES,
@@ -137,7 +136,6 @@ export function unreadLook(hello: ViewHello): string[] {
     ...(listsChange(hello.changes, CARD_VIEW) ? [] : ["cardView"]),
     ...(listsChange(hello.changes, PANEL_SPACING) ? [] : ["panelSpacing"]),
     ...(listsChange(hello.changes, SIDE_BY_SIDE_VIEWS) ? [] : ["sideBySideViews"]),
-    ...(listsChange(hello.changes, SIDE_SWITCHES) ? [] : ["leftSide", "rightSide"]),
     ...(listsChange(hello.changes, TASKS_ROWS) ? [] : ["dependencyArrows", "queuedRows"]),
     ...(listsChange(hello.changes, CREW_MOTION) && listsChange(hello.changes, CREW_MOTION_ORBITS)
       ? []

@@ -1,8 +1,8 @@
 import { useLayoutEffect, useState } from "react";
 import { centeredRailsWidth } from "../cards/cardGeometry";
 import { useCreatePanelSlotShown } from "../plugins/createPanelSlotStore";
+import { RAIL_CONTENTS_SELECTOR } from "../plugins/railRoom";
 import { useRailLayout } from "../plugins/railStore";
-import { useShellStore } from "./store";
 
 /**
  * What the shell measures for the thread ladder (cards-as-threads phase 1):
@@ -21,8 +21,8 @@ export type ShellLayout = {
   left: number;
   right: number;
   /**
-   * What the stage gives up: twice the larger rail ask, or with a side off
-   * (docs/renderer.md, "Sides") the two asks added, the off side's being 0.
+   * What the stage gives up: twice the larger rail ask, or while a rail shows
+   * nothing (docs/renderer.md, "Sides") the two asks added, its own being 0.
    */
   railsWidth: number;
 };
@@ -32,19 +32,27 @@ function readPx(styles: CSSStyleDeclaration, name: string): number {
   return Number.isFinite(value) ? value : 0;
 }
 
+/** A rail with nothing on it, as design/styles.css's "Sides" rule reads it. */
+function showsNothing(side: "left" | "right"): boolean {
+  const rail = document.querySelector(`[data-rail="${side}"]`);
+  return !rail?.querySelector(RAIL_CONTENTS_SELECTOR);
+}
+
 export function readShellLayout(): ShellLayout {
   if (typeof window === "undefined" || typeof document === "undefined") {
     return { windowWidth: 0, left: 0, right: 0, railsWidth: 0 };
   }
   const styles = getComputedStyle(document.documentElement);
-  const { leftSide, rightSide } = useShellStore.getState();
-  const left = leftSide ? readPx(styles, "--rail-docked-left") : 0;
-  const right = rightSide ? readPx(styles, "--rail-docked-right") : 0;
+  const left = readPx(styles, "--rail-docked-left");
+  const right = readPx(styles, "--rail-docked-right");
   return {
     windowWidth: window.innerWidth,
     left,
     right,
-    railsWidth: !leftSide || !rightSide ? left + right : centeredRailsWidth(left, right),
+    railsWidth:
+      showsNothing("left") || showsNothing("right")
+        ? left + right
+        : centeredRailsWidth(left, right),
   };
 }
 
@@ -58,9 +66,6 @@ export function useShellLayout(): ShellLayout {
   // The create-your-own-panel slot reserves clearance as an expanded panel
   // does, and comes and goes with no resize and no layout record of its own.
   useCreatePanelSlotShown();
-  // A side switched off or on changes the stage with no resize.
-  useShellStore((s) => s.leftSide);
-  useShellStore((s) => s.rightSide);
   const [layout, setLayout] = useState<ShellLayout>(readShellLayout);
   useLayoutEffect(() => {
     const measure = () => {

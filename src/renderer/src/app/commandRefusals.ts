@@ -537,8 +537,6 @@ const REFUSALS: Readonly<
   "settings.keyboard": () => null,
   // On a Mac that controls another, its own arrangement (docs/view.md).
   "settings.panels": () => null,
-  "left-side.toggle": () => null,
-  "right-side.toggle": () => null,
   // From anywhere, Settings included: it goes home to the note.
   "updates.show": (_s, facts) =>
     facts.updateAvailable
