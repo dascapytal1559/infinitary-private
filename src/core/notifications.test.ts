@@ -8,6 +8,7 @@ import { askingAhead } from "../../tests/helpers/askAheadService";
 import { presentationCardBody } from "./forge/presentation";
 import { authorAnswer, CardNotifier, NOTICE_BODY_LIMIT, type NoticeFacts } from "./notifications";
 import { integrationAheadCard } from "./orchestrator/integrationAheadCard";
+import { integrationApprovalCard } from "./orchestrator/integrationApprovalCard";
 import { placePlanStrips, planPartsStrip, planStepsPanel } from "./orchestrator/planPartsStrip";
 import { pendingMergeLine } from "./orchestrator/settleWords";
 import { bringCardBody, bringCardId, bringCardTitle } from "./secrets/bringCard";
@@ -395,9 +396,7 @@ describe("CardNotifier", () => {
       expect(notice.body).toBe("Give the release-key to sh?\n“Upload the signed build”");
     });
 
-    // INF-589's design pass, row 16, approved: the bring and ask-ahead cards open
-    // with labelled rows too, so their notices ended with a label, "From" or
-    // "Crewmate’s reason", until each marked its requester's reason.
+    // The bring, ask-ahead and single write cards open with labelled rows too, so an unmarked body's first prose is a label.
     it("a bring says the crewmate's reason, not its first row's label", () => {
       const bring = {
         key: "task-1:av",
@@ -457,6 +456,17 @@ describe("CardNotifier", () => {
         ),
       );
       expect(notice.body).toBe("Allow this task to use GitHub?\nFile the meter notes in meterlab.");
+    });
+
+    it("a crewmate's single write says its reason, not its first row's label", async () => {
+      const f = askingAhead();
+      await f.call("POST", "/repos/octo/meterlab/issues");
+      const [ask] = [...f.kept.values()];
+      if (!ask?.scope) throw new Error("The call kept no scoped ask.");
+      const notice = noticeOf(integrationApprovalCard(ask, TASK_OF_ASKS));
+      expect(notice.body).toBe(
+        "Allow a change on GitHub?\nRun the live merge check with two scratch projects, then delete both.",
+      );
     });
 
     it("a note that opens with a heading and a drawing shows its first sentence", () => {

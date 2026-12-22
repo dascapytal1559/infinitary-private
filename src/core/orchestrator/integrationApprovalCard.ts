@@ -188,7 +188,9 @@ export function moreWaitingFold(more: number | undefined): string {
  * folded; then one line beside each yes saying how far it reaches, in the
  * order of a change card's keys (⌘1 to ⌘3), and one quiet line naming what the
  * task's yes leaves asking. No method or path text shows until the fold
- * opens, except the path inside the plain words.
+ * opens, except the path inside the plain words. The reason carries
+ * `data-inf-gist`, which the card's notification ends with (`notifications.ts`),
+ * since the rows before it open with a label.
  */
 function scopedAskBody(ask: IntegrationAsk, scope: SavedScope): string {
   const text = escapeCardText;
@@ -224,7 +226,7 @@ function scopedAskBody(ask: IntegrationAsk, scope: SavedScope): string {
     ask.description ? `<p>${text(ask.description)}</p>` : "",
     writeAskStrip(ask),
     "</details></dd>",
-    ask.reason ? `<dt>${text(words.reason)}</dt><dd>${text(ask.reason)}</dd>` : "",
+    ask.reason ? `<dt>${text(words.reason)}</dt><dd data-inf-gist>${text(ask.reason)}</dd>` : "",
     "</dl>",
     '<dl class="inf-asks-buttons" data-inf-ask-reach>',
     `<dt>${text(integrationApprovalLabel("once"))}</dt><dd>${text(words.onceLine)}</dd>`,
