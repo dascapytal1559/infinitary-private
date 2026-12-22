@@ -223,24 +223,13 @@ class PhoneSession(
     private var homeHearsWhileReading = false
     private var homeHoldsTranscripts = false
     private var sceneObservations = false
-    private val _crewGrouping = MutableStateFlow<String?>(null)
-    /**
-     * How the computer's own crew animation groups the crew (`crew-grouping`, docs/android.md, "Grouping the crew"), as
-     * heard at each reach or in a look push; null until heard. A phone that has not chosen its own starts from it, once
-     * (`PhoneCrewGrouping`); this phone's choice is never sent to the computer.
-     */
-    val crewGrouping: StateFlow<String?> = _crewGrouping.asStateFlow()
-    private val _homeGroupsCrew = MutableStateFlow(false)
+    private val look = PhoneSessionLook(scope, { contact == PhoneReach.InReach }, { channel, args -> read(channel, args) })
+    /** The computer's crew grouping as heard (`PhoneSessionLook.crewGrouping`); null until heard. */
+    val crewGrouping: StateFlow<String?> = look.crewGrouping
     /** The computer answers its grouping, so the phone's Appearance offers its own choice. */
-    val homeGroupsCrew: StateFlow<Boolean> = _homeGroupsCrew.asStateFlow()
-    private val _crewSpotlight = MutableStateFlow("everyone")
-    /**
-     * Which crew the computer's look keeps in full light (`crew-spotlight`, docs/android.md, "Spotlight"): everyone,
-     * working or needs-you, as heard at each reach or in a look push. The phone has no choice of its own, so a computer
-     * that does not list the change lights everyone.
-     */
-    val crewSpotlight: StateFlow<String> = _crewSpotlight.asStateFlow()
-    private var homeSpotlightsCrew = false
+    val homeGroupsCrew: StateFlow<Boolean> = look.homeGroupsCrew
+    /** Which crew the computer's look keeps in full light (`PhoneSessionLook.crewSpotlight`). */
+    val crewSpotlight: StateFlow<String> = look.crewSpotlight
     /** The computer takes the scene's settled level: it lists the Android device kinds and the event's change. */
     private var homeTakesSceneLevel = false
     private val usageWaiting = PhoneDiagnosticsQueue()
@@ -901,10 +890,7 @@ class PhoneSession(
         homeKeepsDrafts = PhoneContract.cardDrafts in changes
         homeHearsShown = PhoneContract.catchUpShown in changes
         homeTakesSceneLevel = PhoneContract.androidSystem in changes && PhoneContract.phoneSceneLevel in changes
-        _homeGroupsCrew.value = PhoneContract.crewGrouping in changes
-        if (!_homeGroupsCrew.value) _crewGrouping.value = null
-        homeSpotlightsCrew = PhoneContract.crewSpotlight in changes
-        if (!homeSpotlightsCrew) _crewSpotlight.value = "everyone"
+        look.welcomed(changes)
         _homeTakesTailscale.value = PhoneContract.phoneTailscale in changes
         moveReach.homeKeepsGivenAddresses = PhoneContract.homeAddedAddresses in changes
         _homeTakesPictureSets.value = PhoneContract.pictureSets in changes
@@ -1033,14 +1019,7 @@ class PhoneSession(
             }
             // A replay ends in reach, where the open page reads again anyway.
             if (!replayed && (channel in SETTINGS_PUSHES || (channel == "inf:event" && payload["type"].text in SETTINGS_EVENTS))) _settingsRevision.value += 1
-            // The look, pushed whole whenever a screen changes it; a computer that lists the change always names its grouping's absence.
-            if (_homeGroupsCrew.value && channel == "inf:shell:preferences") (payload["appearance"] as? JsonObject)?.let { look ->
-                _crewGrouping.value = look["crewGrouping"].text ?: "computer"
-            }
-            // A computer that lists the spotlight leaves it out of the look only for everyone.
-            if (homeSpotlightsCrew && channel == "inf:shell:preferences") (payload["appearance"] as? JsonObject)?.let { look ->
-                _crewSpotlight.value = look["crewSpotlight"].text ?: "everyone"
-            }
+            if (channel == "inf:shell:preferences") (payload["appearance"] as? JsonObject)?.let(look::pushed)
             if ((onPanelPush != null || readPages.isNotEmpty()) && _servesPanels.value && channel != null &&
                 channel in PhonePanelRequest.pushes && payload != null
             ) {
@@ -1141,8 +1120,7 @@ class PhoneSession(
             onSecretsChanged?.invoke()
             wakeReachWaiters()
             readDrafts()
-            readCrewGrouping()
-            readCrewSpotlight()
+            look.reached()
             handUsage()
             attention.sendOwedSightings()
             strip.reached()
@@ -1690,28 +1668,6 @@ class PhoneSession(
         waiting.reset()
         _cards.value = emptyList(); _threads.value = emptyMap(); _pastCards.value = emptyList(); _taskBoard.value = null; _computers.value = emptyList(); _intents.value = emptyList(); _feed.value = null; _lastTurn.value = null; syncedTurn = null; _firstRun.value = null
         strip.clear()
-    }
-
-    /**
-     * Reads the computer's crew grouping at each reach; a look push carries each later change. This phone keeps only the
-     * first it hears, while it has no choice of its own (`PhoneCrewGrouping.seed`).
-     */
-    private fun readCrewGrouping() {
-        if (!_homeGroupsCrew.value || contact != PhoneReach.InReach) return
-        scope.launch {
-            val value = runCatching { read(PhoneRequest.`crewGrouping`.raw) }.getOrNull() ?: return@launch
-            if (_homeGroupsCrew.value) value["grouping"].text?.let { _crewGrouping.value = it }
-        }
-    }
-
-    /** Reads the computer's spotlight at each reach, as Settings reads it; a look push carries each later change. */
-    private fun readCrewSpotlight() {
-        if (!homeSpotlightsCrew || contact != PhoneReach.InReach) return
-        scope.launch {
-            val args = listOf(JsonArray(listOf(JsonPrimitive(PhoneContract.crewSpotlight))))
-            val value = runCatching { read(PhoneRequest.`settingsCurrent`.raw, args) }.getOrNull() ?: return@launch
-            if (homeSpotlightsCrew) _crewSpotlight.value = value[PhoneContract.crewSpotlight]["spotlight"].text ?: "everyone"
-        }
     }
 
     private fun readDrafts() {
