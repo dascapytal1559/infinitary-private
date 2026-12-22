@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "cancel-restart-label",
+      "reason": "Renames one button label on the Devices tab from Restart later to Cancel restart in every language; the button does what it did before and the docs pages already carry the new word."
+    }
+  ]
+}
