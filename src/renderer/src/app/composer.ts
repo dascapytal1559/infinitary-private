@@ -20,7 +20,6 @@ import type { ImageAttachment } from "../design";
 import { changesOff, isView, messagesWhileReading } from "../devices/viewWords";
 import { voiceController } from "../voice/voiceController";
 import { insertVoiceTranscript } from "../voice/voiceInput";
-import { sentPlace, withLabelRemoved } from "./onScreen";
 import { messageProjectFilter } from "./projectFocus";
 import { isHeldEntry, shownEntry } from "./stack";
 import type { ShellGet, ShellSet, ShellState } from "./store";
@@ -130,8 +129,6 @@ export type ComposerSlice = {
   recallLastSent: () => void;
   /** Esc on a replacing draft: the mark goes and the words stay. Answers whether there was one. */
   dropReplacing: () => boolean;
-  /** Takes what is on screen off the message being written (./onScreen). */
-  removeOnScreen: () => void;
   /**
    * Takes back the newest message while it may be (`revertible`): the core
    * withdraws, stops or undoes it, and the round draws taken back.
@@ -388,7 +385,6 @@ export function composerSlice(set: ShellSet, get: ShellGet): ComposerSlice {
           focusCaret: { request: s.focusRequest + 1, at: text.length },
         };
       }),
-    removeOnScreen: () => set((s) => ({ onScreen: withLabelRemoved(s.onScreen) })),
     dropReplacing: () => {
       if (!get().replacing) return false;
       set({ replacing: null });
@@ -497,8 +493,6 @@ export function composerSlice(set: ShellSet, get: ShellGet): ComposerSlice {
           entry?.panelCard?.aim ??
           undefined;
         const pastCardId = entry?.pastCardId;
-        const settings = sentPlace(get());
-        const removedPlace = get().onScreen.removed;
         // The window's project filter (docs/project-focus.md, "The first mate").
         const filter = messageProjectFilter();
         // A plain-words send to a first mate two versions apart replaces nothing.
@@ -514,7 +508,6 @@ export function composerSlice(set: ShellSet, get: ShellGet): ComposerSlice {
           composerNotice: null,
           lastSent: sent,
           replacing: null,
-          onScreen: { ...s.onScreen, removed: null },
           submitted: s.submitted + 1,
           focusRequest: s.focusRequest + 1,
         }));
@@ -529,7 +522,6 @@ export function composerSlice(set: ShellSet, get: ShellGet): ComposerSlice {
             visibleCardId ||
             taskId ||
             pastCardId ||
-            settings ||
             filter.focusedProjectId ||
             filter.allProjects ||
             replaces)
@@ -543,7 +535,6 @@ export function composerSlice(set: ShellSet, get: ShellGet): ComposerSlice {
                 visibleCardId,
                 taskId,
                 pastCardId,
-                ...(settings ? { settings } : {}),
                 ...filter,
                 ...(replaces ? { replaces } : {}),
               }
@@ -579,8 +570,6 @@ export function composerSlice(set: ShellSet, get: ShellGet): ComposerSlice {
                 pastes,
                 attachedFiles,
                 attachments,
-                // The message comes back as it was sent, its label still off.
-                onScreen: { ...s.onScreen, removed: s.onScreen.removed ?? removedPlace },
                 inputCaret: draft.length,
                 composerNotice,
                 focusRequest: s.focusRequest + 1,

@@ -1535,8 +1535,6 @@
 "composerHintFeedback" = "%1$@：向 Infinitary 的開發者回報問題或提出想法";
 "composerHintReplaces" = "取代 ·";
 "composerHintSendsAsNew" = "作為新訊息送出";
-"composerOnScreen" = "目前顯示：%1$@";
-"composerOnScreenItem" = "目前顯示：%1$@ · %2$@";
 "composerPictureOpen" = "開啟 %1$@";
 "composerPicturePeekHint" = "按一下或按 Enter 開啟";
 "composerPictureTooBig" = "該圖片太大，未新增。每張圖片最大 %1$@ MB。";

@@ -3,7 +3,6 @@ import { type FirstRunView, isFirstRunHint } from "@shared/firstRun";
 import * as m from "@shared/i18n/messages.generated";
 import { hasNotTypingKeys } from "@shared/keyboard";
 import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { useShallow } from "zustand/react/shallow";
 import { mainDestination } from "../attachments/destinations";
 import { useFileIntake } from "../attachments/useFileIntake";
 import { callOn, useCallStore } from "../call/callController";
@@ -11,7 +10,6 @@ import { CARD_SIZES } from "../cards/cardGeometry";
 import { VoiceInput } from "../design";
 import { thisDesktop } from "../design/core/desktop";
 import { useInstalledKeymap } from "../design/core/installedKeys";
-import { messagesWhileReading } from "../devices/viewWords";
 import { CallNotice } from "./CallNotice";
 import { ComposerNotice } from "./ComposerNotice";
 import { ControlOffNotice } from "./ControlOffNotice";
@@ -21,7 +19,6 @@ import { DiagnosticsNotice } from "./DiagnosticsNotice";
 import { focusTakenElsewhere } from "./focusRecovery";
 import { useCommandKeys } from "./keyHints";
 import { LastTurn, useCardUp } from "./LastTurn";
-import { labelledPlace } from "./onScreen";
 import { usePromptFoot } from "./promptFoot";
 import { lastTurnLane, lastTurnRise, promptFoldsRails, promptShellMax } from "./promptGeometry";
 import { foldRails, useShellLayout } from "./shellLayout";
@@ -162,10 +159,6 @@ export const HomePrompt = memo(function HomePrompt() {
   const removeAttachedFile = useShellStore((s) => s.removeAttachedFile);
   const recallLastSent = useShellStore((s) => s.recallLastSent);
   const replacing = useShellStore((s) => s.replacing !== null);
-  const place = useShellStore(
-    useShallow((s) => (messagesWhileReading(s.thisMac) ? null : labelledPlace(s))),
-  );
-  const removeOnScreen = useShellStore((s) => s.removeOnScreen);
   const showComposerNotice = useShellStore((s) => s.showComposerNotice);
   const dictation = useShellStore((s) => s.dictation);
   const voiceSupported = useShellStore((s) => s.voiceSupported);
@@ -374,15 +367,6 @@ export const HomePrompt = memo(function HomePrompt() {
           onRecall={recallLastSent}
           onScrollCard={scrollShownCard}
           replacing={replacing}
-          onScreen={
-            place && {
-              words:
-                place.title === null
-                  ? m.composerOnScreen({ page: place.page })
-                  : m.composerOnScreenItem({ page: place.page, title: place.title }),
-              onRemove: removeOnScreen,
-            }
-          }
           onChange={(e) => setInputText(e.target.value)}
           onKeystroke={keystroke}
           onAbandon={abandonRecording}

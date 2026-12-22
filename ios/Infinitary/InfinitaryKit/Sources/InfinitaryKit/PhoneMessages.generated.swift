@@ -1616,8 +1616,6 @@ public enum PhoneMessages {
     public static func `composerHintReplaces`() -> String { PhoneWords.format("composerHintReplaces", []) }
     public static func `composerHintSendsAsNew`() -> String { PhoneWords.format("composerHintSendsAsNew", []) }
     public static func `composerLines`(`count`: Int) -> String { PhoneWords.format("composerLines", [`count`]) }
-    public static func `composerOnScreen`(`page`: String) -> String { PhoneWords.format("composerOnScreen", [`page`]) }
-    public static func `composerOnScreenItem`(`page`: String, `title`: String) -> String { PhoneWords.format("composerOnScreenItem", [`page`, `title`]) }
     public static func `composerPictureOpen`(`name`: String) -> String { PhoneWords.format("composerPictureOpen", [`name`]) }
     public static func `composerPicturePeekHint`() -> String { PhoneWords.format("composerPicturePeekHint", []) }
     public static func `composerPictureTooBig`(`max`: String) -> String { PhoneWords.format("composerPictureTooBig", [`max`]) }
@@ -10434,8 +10432,6 @@ extension PhoneWords {
         "composerHintReplaces": [],
         "composerHintSendsAsNew": [],
         "composerLines": ["count"],
-        "composerOnScreen": ["page"],
-        "composerOnScreenItem": ["page", "title"],
         "composerPictureOpen": ["name"],
         "composerPicturePeekHint": [],
         "composerPictureTooBig": ["max"],

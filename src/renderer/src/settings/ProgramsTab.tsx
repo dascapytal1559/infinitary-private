@@ -28,7 +28,6 @@ import {
   reasonFittings,
   scheduleFittings,
 } from "./programsWords";
-import { useReportOpenItem } from "./reportOnScreen";
 
 type Computer = ProgramsReading["computers"][number];
 
@@ -83,7 +82,6 @@ export function ProgramsTab() {
   const shown = list && programsShown(list, find);
   const program = list?.programs.find((one) => one.id === open);
   const computer = list?.computers.find((one) => one.error && computerId(one) === open);
-  useReportOpenItem("jobs-and-programs", program ? { id: program.id, title: program.name } : null);
 
   const look: ListEntry[] = shown
     ? [

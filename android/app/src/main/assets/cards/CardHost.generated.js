@@ -59583,75 +59583,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `${count} lines`;
     }
   }
-  function composerOnScreen(input2) {
-    const page = input2.page;
-    switch (currentLanguage()) {
-      case "ar":
-        return `على الشاشة: ${page}`;
-      case "de":
-        return `Auf dem Bildschirm: ${page}`;
-      case "es":
-        return `En pantalla: ${page}`;
-      case "fr":
-        return `À l’écran : ${page}`;
-      case "ja":
-        return `表示中：${page}`;
-      case "ko":
-        return `현재 화면: ${page}`;
-      case "pl":
-        return `Na ekranie: ${page}`;
-      case "pt-BR":
-        return `Na tela: ${page}`;
-      case "ru":
-        return `На экране: ${page}`;
-      case "vi":
-        return `Trên màn hình: ${page}`;
-      case "zh-Hans":
-        return `当前显示：${page}`;
-      case "zh-Hant":
-        return `目前顯示：${page}`;
-      case "en-XA":
-        return `[Öñ šçŕééñ: ${page} ~~~~]`;
-      case "ar-XB":
-        return `‮On screen: ‬${page}`;
-    }
-    return `On screen: ${page}`;
-  }
-  function composerOnScreenItem(input2) {
-    const page = input2.page;
-    const title = input2.title;
-    switch (currentLanguage()) {
-      case "ar":
-        return `على الشاشة: ${page} · ${title}`;
-      case "de":
-        return `Auf dem Bildschirm: ${page} · ${title}`;
-      case "es":
-        return `En pantalla: ${page} · ${title}`;
-      case "fr":
-        return `À l’écran : ${page} · ${title}`;
-      case "ja":
-        return `表示中：${page} · ${title}`;
-      case "ko":
-        return `현재 화면: ${page} · ${title}`;
-      case "pl":
-        return `Na ekranie: ${page} · ${title}`;
-      case "pt-BR":
-        return `Na tela: ${page} · ${title}`;
-      case "ru":
-        return `На экране: ${page} · ${title}`;
-      case "vi":
-        return `Trên màn hình: ${page} · ${title}`;
-      case "zh-Hans":
-        return `当前显示：${page} · ${title}`;
-      case "zh-Hant":
-        return `目前顯示：${page} · ${title}`;
-      case "en-XA":
-        return `[Öñ šçŕééñ: ${page} · ${title} ~~~~~]`;
-      case "ar-XB":
-        return `‮On screen: ‬${page}‮ · ‬${title}`;
-    }
-    return `On screen: ${page} · ${title}`;
-  }
   function composerPictureOpen(input2) {
     const name = input2.name;
     switch (currentLanguage()) {
@@ -275984,8 +275915,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     composerHintReplaces,
     composerHintSendsAsNew,
     composerLines,
-    composerOnScreen,
-    composerOnScreenItem,
     composerPictureOpen,
     composerPicturePeekHint,
     composerPictureTooBig,
@@ -283388,8 +283317,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "composerHintReplaces": [],
     "composerHintSendsAsNew": [],
     "composerLines": ["count"],
-    "composerOnScreen": ["page"],
-    "composerOnScreenItem": ["page", "title"],
     "composerPictureOpen": ["name"],
     "composerPicturePeekHint": [],
     "composerPictureTooBig": ["max"],

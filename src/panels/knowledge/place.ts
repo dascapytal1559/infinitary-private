@@ -198,18 +198,6 @@ export function entryIdOf(selection: Selection | null): string | null {
 }
 
 /**
- * The item that opens Settings → Knowledge on this selection, read back by
- * `knowledgeAsk`: a claim is its finding, and a link between two concepts is
- * no entry of its own, so it has none.
- */
-export function selectionItem(selection: Selection | null): string | null {
-  if (!selection) return null;
-  if (selection.kind === "direction") return `d:${selection.id}`;
-  if (selection.kind === "connection" && !selection.id.startsWith("claim:")) return null;
-  return `entry:${entryIdOf(selection)}${selection.revision ? `@${selection.revision}` : ""}`;
-}
-
-/**
  * What an item Settings → Knowledge is opened with names, as the browser's own ask (the Mac's page and the phone's): `d:<id>` a rule,
  * `tab:<tab>` a tab, `directions:<scope>` the Directions tab filtered to a
  * project or `all`, `entry:<id>[@revision]` an entry at a revision.

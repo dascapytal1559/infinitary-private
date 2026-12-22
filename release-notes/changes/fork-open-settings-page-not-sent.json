@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "fork-open-settings-page-not-sent",
+      "kind": "removal",
+      "title": "A message no longer carries the open Settings page",
+      "body": "A message you write with Settings open no longer tells the first mate which page and item is in front, and the On screen label in the message box is gone, on the computer and the iPhone and iPad.",
+      "area": "fork",
+      "noPicture": "A fork build's note shows no pictures.",
+      "noDocsSite": "This fork publishes no help site.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

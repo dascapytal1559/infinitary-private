@@ -29,7 +29,6 @@ import type { RunningComputerVersion } from "./computerFacts";
 import type { CrewSupervisor } from "./crewSupervisor";
 import type { Flagship } from "./flagship";
 import type { LocalOrchestratorSeat } from "./localOrchestrator";
-import type { OpenSettingsLookup } from "./openSettings";
 
 export type FirstmateAgentOptions = {
   paths: AppPaths;
@@ -154,11 +153,6 @@ export type FirstmateAgentOptions = {
   knowledge?: KnowledgeService;
   /** The cron-prompt scheduler (R3); absent = no scheduling tools. */
   scheduler?: import("./scheduler").Scheduler;
-  /**
-   * What the Settings item a message names as open is called here
-   * (`openSettingsLookup`); absent names its page alone.
-   */
-  openSettings?: OpenSettingsLookup;
   /** Injectable project lookup (G-2); defaults to the real disk locator. */
   locateProject?: (name: string) => string | Promise<string>;
   /**

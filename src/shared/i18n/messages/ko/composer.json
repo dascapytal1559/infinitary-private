@@ -11,8 +11,6 @@
     "plural": "count",
     "other": "{count}줄"
   },
-  "composerOnScreen": "현재 화면: {page}",
-  "composerOnScreenItem": "현재 화면: {page} · {title}",
   "composerPictureOpen": "{name} 열기",
   "composerPicturePeekHint": "클릭하거나 Enter를 눌러 열기",
   "composerPictureTooBig": "이 사진은 너무 커서 추가하지 않았어요. 사진은 한 장에 {max}MB까지 넣을 수 있어요.",

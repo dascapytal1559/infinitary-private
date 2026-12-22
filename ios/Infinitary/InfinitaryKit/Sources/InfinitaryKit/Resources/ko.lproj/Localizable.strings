@@ -1535,8 +1535,6 @@
 "composerHintFeedback" = "%1$@: Infinitary 제작자에게 문제나 아이디어를 알립니다";
 "composerHintReplaces" = "대신 보내기 ·";
 "composerHintSendsAsNew" = "새로 보내기";
-"composerOnScreen" = "현재 화면: %1$@";
-"composerOnScreenItem" = "현재 화면: %1$@ · %2$@";
 "composerPictureOpen" = "%1$@ 열기";
 "composerPicturePeekHint" = "클릭하거나 Enter를 눌러 열기";
 "composerPictureTooBig" = "이 사진은 너무 커서 추가하지 않았어요. 사진은 한 장에 %1$@MB까지 넣을 수 있어요.";

@@ -307,7 +307,6 @@ const isolatedUnit = [
   "src/core/orchestrator/firstmateRunout.test.ts",
   // Each loads the Claude SDK through the first mate's harness.
   "src/core/orchestrator/firstmateAgent.appToolWords.test.ts",
-  "src/core/orchestrator/firstmateAgent.openSettings.test.ts",
   "src/core/orchestrator/firstmateAgent.summaryPoint.test.ts",
 ];
 

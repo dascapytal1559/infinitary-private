@@ -21,7 +21,6 @@ import { FrameMount } from "../plugins/frames/FrameMount";
 import { orderSettingsSections, pluginHost, useContributions } from "../plugins/host";
 import { FORK_SECTIONS, ForkBadge, REGISTRY_SECTIONS } from "./forkSettings";
 import { HomeUpdateRow } from "./HomeUpdateRow";
-import { useReportSettingsPage } from "./reportOnScreen";
 import { SettingsFindField } from "./SettingsFindField";
 import { SharingAsk } from "./SharingSection";
 import "./settingsScreen.css";
@@ -185,7 +184,6 @@ export function SettingsScreen() {
   const changed = useRef(hasShellPainted());
   const tab = offered.find((section) => section.id === tabId) ?? offered[0];
   if (previousTab.current !== undefined && previousTab.current !== tab?.id) changed.current = true;
-  useReportSettingsPage(tab?.id, tab?.label);
   const screen = useRef<HTMLDivElement>(null);
   const column = useRef<HTMLDivElement>(null);
   const { restoring, stop: stopRestoring } = useKeptScroll(screen, column);

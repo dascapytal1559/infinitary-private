@@ -1766,8 +1766,6 @@
     <plurals name="composerLines">
         <item quantity="other">%1$s行</item>
     </plurals>
-    <string name="composerOnScreen">表示中：%1$s</string>
-    <string name="composerOnScreenItem">表示中：%1$s · %2$s</string>
     <string name="composerPictureOpen">%1$s を開く</string>
     <string name="composerPicturePeekHint">クリックまたは Enter で開く</string>
     <string name="composerPictureTooBig">この画像は大きすぎるため、追加されませんでした。画像は 1 枚 %1$s MB までです。</string>

@@ -27,47 +27,6 @@ export function phoneTalkControls(
 ) {
   const asks = () => core.services.tasks.capture.listAsks();
   const lastTurn = () => core.dispatch("inf:conversation:last-turn", []);
-  /** The message with these words, as the computer took it from the phone. */
-  const took = async (text: string) => {
-    const message = () =>
-      writes
-        .filter((write) => write.channel === "inf:converse")
-        .map((write) => write.args[0] as { text?: string } | undefined)
-        .findLast((payload) => payload?.text === text);
-    await until(() => message() !== undefined);
-    return structuredClone(message());
-  };
-  /** The harbour ask's turn ended on the computer. */
-  const sent = async () => {
-    await until(() =>
-      asks().some((ask) => ask.text.includes(ANSWER_PROMPT_MARKER) && ask.turnState !== "open"),
-    );
-    const result = { writes, lastTurn: await lastTurn(), asks: asks() };
-    observe({ check: "captain-turn-from-phone", result });
-    return result;
-  };
-  /**
-   * INF-6763's plan, part 3: the message with these words is saved, and taken back or not. With `answered`, its
-   * answer is also judged (docs/task-capture.md, "Answer delivery") and the notice it got, if any, is up as a card,
-   * whose title the answer names: INF-7085's take-back step presses the message only once its own answer has landed.
-   */
-  const ask = async (body: string) => {
-    const want = JSON.parse(body) as { text: string; takenBack: boolean; answered?: boolean };
-    const saved = () =>
-      asks().find(
-        (ask) => ask.text === want.text && (ask.takenBackAt !== undefined) === want.takenBack,
-      );
-    const notice = (ask: AskRecord | undefined) =>
-      core.services.supervisor.cards.snapshot().find((card) => card.id === ask?.noticeCardId);
-    const landed = (ask: AskRecord) =>
-      !JUDGEABLE_DELIVERY.includes(ask.delivery) &&
-      (ask.noticeCardId === null || notice(ask) !== undefined);
-    await until(() => {
-      const ask = saved();
-      return ask !== undefined && (!want.answered || landed(ask));
-    });
-    return { writes, lastTurn: await lastTurn(), notice: notice(saved())?.title ?? null };
-  };
   return {
     async contextSent() {
       await until(
@@ -85,8 +44,36 @@ export function phoneTalkControls(
         writer: m.cardModelAndEffort({ model: MOCK_MODEL_LABEL, level: m.settingsReasoningNone() }),
       };
     },
-    /** One of the three message controls above, by its name in the test home's commands. */
-    message: (command: string | undefined, body: string) =>
-      command === "talk-took" ? took(body) : command === "talk-ask" ? ask(body) : sent(),
+    /** The harbour ask's turn ended on the computer. */
+    async sent() {
+      await until(() =>
+        asks().some((ask) => ask.text.includes(ANSWER_PROMPT_MARKER) && ask.turnState !== "open"),
+      );
+      const result = { writes, lastTurn: await lastTurn(), asks: asks() };
+      observe({ check: "captain-turn-from-phone", result });
+      return result;
+    },
+    /**
+     * INF-6763's plan, part 3: the message with these words is saved, and taken back or not. With `answered`, its
+     * answer is also judged (docs/task-capture.md, "Answer delivery") and the notice it got, if any, is up as a card,
+     * whose title the answer names: INF-7085's take-back step presses the message only once its own answer has landed.
+     */
+    async ask(body: string) {
+      const want = JSON.parse(body) as { text: string; takenBack: boolean; answered?: boolean };
+      const saved = () =>
+        asks().find(
+          (ask) => ask.text === want.text && (ask.takenBackAt !== undefined) === want.takenBack,
+        );
+      const notice = (ask: AskRecord | undefined) =>
+        core.services.supervisor.cards.snapshot().find((card) => card.id === ask?.noticeCardId);
+      const landed = (ask: AskRecord) =>
+        !JUDGEABLE_DELIVERY.includes(ask.delivery) &&
+        (ask.noticeCardId === null || notice(ask) !== undefined);
+      await until(() => {
+        const ask = saved();
+        return ask !== undefined && (!want.answered || landed(ask));
+      });
+      return { writes, lastTurn: await lastTurn(), notice: notice(saved())?.title ?? null };
+    },
   };
 }

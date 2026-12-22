@@ -1766,8 +1766,6 @@
     <plurals name="composerLines">
         <item quantity="other">%1$s 行</item>
     </plurals>
-    <string name="composerOnScreen">当前显示：%1$s</string>
-    <string name="composerOnScreenItem">当前显示：%1$s · %2$s</string>
     <string name="composerPictureOpen">打开 %1$s</string>
     <string name="composerPicturePeekHint">点击或按 Enter 打开</string>
     <string name="composerPictureTooBig">该图片太大，未添加。每张图片最大 %1$s MB。</string>

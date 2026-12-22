@@ -29,7 +29,6 @@ import { ATTACHMENTS_DROPPED_NOTE, TURN_IMAGES_MAX } from "@shared/cards";
 import { isFeedbackRequest } from "@shared/feedback";
 import { ridingAndMore } from "@shared/pictureSets";
 import { SERVED_WORDS_MARK, type ServedOrigin, typedWords } from "@shared/servedFrame";
-import type { SettingsShow } from "@shared/showActions";
 import type { Through } from "@shared/through";
 import { type AppToolWordsMode, appTool, seatTool } from "../axi/appToolWords";
 import type { CaptainInputPlace } from "../devices/captainPlaces";
@@ -153,8 +152,6 @@ type CarrierFacts =
       tagSuggestion?: TagSuggestionFacts;
       /** Where the captain wrote from (docs/devices.md, "Where the captain is"); absent with one computer. */
       place?: CaptainInputPlace;
-      /** The Settings place in front as the captain wrote (docs/composer.md, "What is on screen"). */
-      settings?: SettingsShow;
       /** Spoken on a call with the first mate (docs/live-voice.md). */
       spoken?: true;
     }
@@ -312,7 +309,6 @@ export function captainTurn(
   tagSuggestion?: TagSuggestionFacts,
   place?: CaptainInputPlace,
   spoken?: true,
-  settings?: SettingsShow,
 ): TypedWake {
   return {
     facts: {
@@ -325,7 +321,6 @@ export function captainTurn(
       ...(tagSuggestion ? { tagSuggestion } : {}),
       ...(place ? { place } : {}),
       ...(spoken ? { spoken } : {}),
-      ...(settings ? { settings } : {}),
     },
   };
 }

@@ -14,8 +14,6 @@
     "many": "{count} wierszy",
     "other": "{count} wiersza"
   },
-  "composerOnScreen": "Na ekranie: {page}",
-  "composerOnScreenItem": "Na ekranie: {page} · {title}",
   "composerPictureOpen": "Otwórz {name}",
   "composerPicturePeekHint": "Kliknij lub naciśnij Enter, aby otworzyć",
   "composerPictureTooBig": "Ten obraz jest za duży, więc nie został dodany. Każdy obraz może mieć do {max} MB.",

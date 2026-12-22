@@ -16,7 +16,6 @@ import {
   type ServedSegmentInput,
   type ServedWakeOrigin,
 } from "@shared/servedFrame";
-import type { SettingsShow } from "@shared/showActions";
 import type { TakeBackResult } from "@shared/takeBack";
 import { AttachmentUnavailableError, keepImages, loadImages } from "../attachments";
 import { withSeatWords } from "../axi/appToolWords";
@@ -26,7 +25,7 @@ import type { MessageFile } from "../overflow";
 import { FIRSTMATE_CONTRACT_VERSION, firstmatePromptSha } from "../pi/piResources";
 import type { ModelSession } from "../session/session";
 import { type AskRecord, askReceipt, FEEDBACK_FROM_APP_VIA } from "../storage/askStore";
-import { FIRSTMATE_RECIPIENT, INBOX_ATTEMPT_MAX, type InboxRow } from "../storage/inboxStore";
+import { FIRSTMATE_RECIPIENT, INBOX_ATTEMPT_MAX } from "../storage/inboxStore";
 import type { DeliveryNote } from "./answerDelivery";
 import { AnswerDeliveryCheck, cardLookups } from "./answerDeliveryCheck";
 import { AskCapture } from "./askCapture";
@@ -59,7 +58,6 @@ export type { FirstmateTurn } from "./firstmateTurn";
 import { unstepped } from "../freeze/passSteps";
 import { FIRSTMATE_FAILURE_CARD_ID, FIRSTMATE_SIGN_IN_CARD_ID } from "./hostCards";
 import type { LocalOrchestratorSeat } from "./localOrchestrator";
-import { settingsInFront } from "./openSettings";
 import type { ProjectFilter } from "./projectFilter";
 import { replyLine, replyWords, startedReply } from "./replyLine";
 import {
@@ -133,8 +131,6 @@ type TurnPayload =
        * reading as history. Context like the visible card, never the topic.
        */
       pastCardId?: string;
-      /** The Settings place in front as the captain sent it; a hint like the card. */
-      settings?: SettingsShow;
       /** The message this one sends again: Ask again on the answer-delivery notice. */
       retryOf?: string;
       /** The newest message, which this one replaces and takes back (docs/task-capture.md). */
@@ -592,7 +588,6 @@ export class FirstmateAgent {
           : undefined;
     const tagSuggestion = typeof turn === "string" ? undefined : turn.tagSuggestion;
     const captainPlace = typeof turn === "string" ? undefined : turn.captainPlace;
-    const settings = typeof turn === "string" ? undefined : turn.settings;
     // The ask row exists before anything runs (capture, P1): the open card
     // or the record card is the hint the fallback prefers.
     const hintTaskId = this.resolveHint(turn, visibleCardId, pastCardId);
@@ -643,7 +638,6 @@ export class FirstmateAgent {
       askId: ask.id,
       ...(tagSuggestion ? { tagSuggestion } : {}),
       ...(captainPlace ? { place: captainPlace } : {}),
-      ...(settings ? { settings } : {}),
     };
     this.witnessAcceptance();
     const unavailable = this.options.knowledge?.availability();
@@ -683,7 +677,7 @@ export class FirstmateAgent {
     // Built for the session that reads it: admission may replace the
     // session and renewed instructions may start it over, and either makes
     // the next context complete.
-    const contextNow = (carried: readonly InboxRow[] = []) =>
+    const contextNow = () =>
       this.context.forTurn(
         visibleCardId,
         hintTaskId,
@@ -691,7 +685,6 @@ export class FirstmateAgent {
         pastCardId,
         sourceFacts,
         captainPlace,
-        settingsInFront(carried, accepted),
       );
     // Only the first pictures ride to the model; the words say how many more came.
     const riding = images ? ridingAndMore(images).riding : undefined;
@@ -781,7 +774,7 @@ export class FirstmateAgent {
     );
     const pending = served.rows;
     const turnImages = [...(riding ?? []), ...(served.images ?? [])];
-    const context = contextNow(pending);
+    const context = contextNow();
     const input =
       pending.length > 0 ? servedTurn(context, pending, userSegment) : captainOnly(context);
     this.options.inbox.markDelivered(pending.map((row) => row.id));
@@ -873,7 +866,6 @@ export class FirstmateAgent {
     askId,
     tagSuggestion,
     place,
-    settings,
   }: AcceptedSteer): number {
     const saved = askId ? this.options.tasks.capture.getAsk(askId) : undefined;
     return this.options.inbox.enqueue(
@@ -887,7 +879,6 @@ export class FirstmateAgent {
         tagSuggestion,
         place,
         saved?.spoken,
-        settings,
       ),
       captainTurnRef(aboutCardId),
       "captain",
