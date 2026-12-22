@@ -6,6 +6,7 @@ import { forkSchema7Collection } from "../../../tests/helpers/forkSchema7Knowled
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { pickFrom, seededRandom } from "../../../tests/helpers/seededRandom";
 import { readDatabaseSnapshot } from "../storage/db";
+import { KnowledgeStore } from "../storage/knowledgeStore";
 import type { KnowledgeActor } from "./access";
 import { renderDirections } from "./directions";
 import { KnowledgeService } from "./knowledgeService";
@@ -39,6 +40,9 @@ const WORDS = [
   "“quoted”",
 ];
 const PREFIXES = ["", "- ", "1. ", "**", "| "];
+// A rule's own heading, which an untitled rule once lost into its title
+// (INF-703).
+const RULE_PREFIXES = [...PREFIXES, "# "];
 
 /** The kept form of one revision, worked out from what was asked alone. */
 type Kept = {
@@ -54,10 +58,10 @@ function phrase(next: () => number, count: number): string {
   );
 }
 
-/** A body shaped as markdown rules are: a few lines, some listed, bold or tabled. */
-function body(next: () => number): string {
+/** A body shaped as markdown rules are: a few lines, some listed, bold, tabled or headed. */
+function body(next: () => number, prefixes = PREFIXES): string {
   const lines = Array.from({ length: 1 + Math.floor(next() * 5) }, () => {
-    const prefix = pickFrom(next, PREFIXES);
+    const prefix = pickFrom(next, prefixes);
     return `${prefix}${phrase(next, 6)}${prefix === "**" ? "**" : ""}`;
   });
   return lines.join(pickFrom(next, ["\n", "\n\n"]));
@@ -100,7 +104,7 @@ describe("a readable rule across any order of changes", () => {
         const title =
           next() < 0.5 ? phrase(next, 5).slice(0, DIRECTION_TITLE_MAX).trim() : undefined;
         const words = pickFrom(next, [undefined, null, `VERBATIM ${run}.${step} ${body(next)}`]);
-        const text = next() < 0.05 ? LONG : body(next);
+        const text = next() < 0.05 ? LONG : body(next, RULE_PREFIXES);
         let id: string;
         let kept: Kept;
         if (op === "add") {
@@ -162,11 +166,14 @@ describe("a readable rule across any order of changes", () => {
         expect(
           saved.history.map((entry) => ({
             title: entry.title,
+            text: entry.text,
             words: entry.words,
           })),
           `${label} d:${id} history`,
         ).toEqual(
-          [...(history.get(id) ?? [])].reverse().map(({ title, words }) => ({ title, words })),
+          [...(history.get(id) ?? [])]
+            .reverse()
+            .map(({ title, text, words }) => ({ title, text, words })),
         );
       }
       const served = renderDirections(knowledge.directions.standing(FIRSTMATE)) ?? "";
@@ -226,6 +233,71 @@ describe("a readable rule across any order of changes", () => {
     after.close();
   });
 
+  // INF-703: upstream saves a rule's text as written, so one opening with a
+  // heading read as titled once the fork kept titles as first lines.
+  it("keeps the heading an upstream rule's text opens with, as its wording and no title", () => {
+    const dir = scratchDir("readable-upstream-heading");
+    KnowledgeStore.open(dir).close();
+    const text = "# Release checklist\n- run the checks\n- tag the build";
+    const revised = "# Release checklist\n\nRun the checks, then tag the build.";
+    // The file as upstream saves it: no words table, and each text as written.
+    const db = new Database(join(dir, "knowledge.db"));
+    db.exec("DROP TABLE direction_words");
+    db.prepare("INSERT INTO directions VALUES (?, ?, ?, ?, ?, ?, ?, ?)").run(
+      "release",
+      HARBOR.id,
+      revised,
+      "captain-turn",
+      2,
+      0,
+      1_797_000_001_000,
+      1_797_000_002_000,
+    );
+    const history = db.prepare("INSERT INTO direction_history VALUES (?, ?, ?, ?, ?, ?, ?, ?)");
+    history.run(
+      "release",
+      1,
+      text,
+      "captain-turn",
+      HARBOR.id,
+      "publish",
+      "Saved.",
+      1_797_000_001_000,
+    );
+    history.run(
+      "release",
+      2,
+      revised,
+      "captain-turn",
+      HARBOR.id,
+      "revise",
+      "Reworded.",
+      1_797_000_002_000,
+    );
+    db.close();
+
+    for (let start = 1; start <= 2; start++) {
+      const after = open(dir);
+      const release = read(after, "release");
+      expect(
+        {
+          title: release.title,
+          text: release.text,
+          history: release.history.map((entry) => ({ title: entry.title, text: entry.text })),
+        },
+        `start ${start}`,
+      ).toEqual({
+        title: undefined,
+        text: revised,
+        history: [
+          { title: undefined, text: revised },
+          { title: undefined, text },
+        ],
+      });
+      after.close();
+    }
+  });
+
   // Row 52 of the design pass, as the captain picked it: "Nothing on screen
   // changes; saved data moves once."
   it("moves a collection the fork saved at its own schema 7 once, reading every rule as before", () => {
@@ -282,6 +354,19 @@ describe("a readable rule across any order of changes", () => {
       title: undefined,
       text: "Squash-merge every pull request.\nKeep the subject short.",
       words: undefined,
+    });
+    // INF-703: an untitled rule's own heading stays its wording.
+    const checklist = read(moved, "checklist");
+    expect({
+      title: checklist.title,
+      text: checklist.text,
+      history: checklist.history.map(({ title, text }) => ({ title, text })),
+    }).toEqual({
+      title: undefined,
+      text: "# Release checklist\n- run the checks\n- tag the build",
+      history: [
+        { title: undefined, text: "# Release checklist\n- run the checks\n- tag the build" },
+      ],
     });
     const quiet = read(moved, "quiet");
     expect({ title: quiet.title, words: quiet.words, until: quiet.until?.key }).toEqual({

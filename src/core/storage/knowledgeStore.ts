@@ -244,13 +244,25 @@ const FORK_TITLES_VERSION = 7;
  */
 const TITLE_MARK = "# ";
 
+/**
+ * An untitled text that opens with `TITLE_MARK` or a line break is saved
+ * behind one more line break, so its own heading never reads as a title.
+ * Markdown draws the text the same with it, and a change saves its text
+ * trimmed, so a saved text opens with a line break only when marked.
+ */
+const UNTITLED_MARK = "\n";
+
 /** The text a revision is saved as: its title, when it has one, as the first line. */
 function savedText(row: { title?: string; text: string }): string {
-  return row.title ? `${TITLE_MARK}${row.title}\n\n${row.text}` : row.text;
+  if (row.title) return `${TITLE_MARK}${row.title}\n\n${row.text}`;
+  return row.text.startsWith(TITLE_MARK) || row.text.startsWith(UNTITLED_MARK)
+    ? `${UNTITLED_MARK}${row.text}`
+    : row.text;
 }
 
-/** A saved text read back as its title, when its first line is one, and its body. */
+/** A saved text read back as its title, when its first line is one, and its body, unmarked. */
 function readText(saved: string): { title?: string; text: string } {
+  if (saved.startsWith(UNTITLED_MARK)) return { text: saved.slice(UNTITLED_MARK.length) };
   if (!saved.startsWith(TITLE_MARK)) return { text: saved };
   const end = saved.indexOf("\n");
   if (end < 0) return { title: saved.slice(TITLE_MARK.length), text: "" };
@@ -1217,8 +1229,9 @@ export function forkTitlesMoveDue(path: string): boolean {
 
 /**
  * Moves an earlier fork build's schema 7 once, in one transaction: each
- * revision's title becomes its text's first line (`savedText`), its words a
- * `direction_words` row, both columns go and version 7 leaves the history.
+ * revision's title becomes its text's first line and each untitled text is
+ * marked as `savedText` marks it, its words become a `direction_words` row,
+ * both columns go and version 7 leaves the history.
  * It runs before the numbered migrations, so an upstream migration 7 then
  * applies to the collection as to any other.
  */
@@ -1245,7 +1258,8 @@ function moveForkTitles(db: AppDatabase): void {
       // i18n-exempt: SQL, never shown to a person
       const keep = db.prepare("INSERT OR IGNORE INTO direction_words VALUES (?, ?, ?)");
       for (const row of rows) {
-        if (row.title) retext.run(savedText({ title: row.title, text: row.text }), row.rowid);
+        const text = savedText({ ...(row.title ? { title: row.title } : {}), text: row.text });
+        if (text !== row.text) retext.run(text, row.rowid);
         if (row.words) keep.run(row.id, row.revision, row.words);
       }
       // i18n-exempt: SQL, never shown to a person
@@ -1272,7 +1286,37 @@ function migrate(db: AppDatabase): void {
       db.prepare("INSERT INTO schema_migrations (version) VALUES (?)").run(version);
     })();
   });
-  db.exec(DIRECTION_WORDS);
+  markUpstreamTexts(db);
+}
+
+/**
+ * Marks once, as `savedText` does, every text a collection holds from before
+ * a build that saves titles as first lines opened it. Such a collection has
+ * no `direction_words` table, which that build makes at every open (and
+ * `moveForkTitles` makes for a fork schema 7 one), and only that build saves
+ * a title as a first line, so every text it holds is untitled.
+ */
+function markUpstreamTexts(db: AppDatabase): void {
+  // i18n-exempt: SQL, never shown to a person
+  const has = db.prepare(
+    "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'direction_words'",
+  );
+  if (has.get() !== undefined) return;
+  db.transaction(() => {
+    for (const table of ["directions", "direction_history"]) {
+      const rows = db
+        // i18n-exempt: SQL, never shown to a person
+        .prepare(`SELECT rowid, text FROM ${table}`)
+        .all() as { rowid: number; text: string }[];
+      // i18n-exempt: SQL, never shown to a person
+      const retext = db.prepare(`UPDATE ${table} SET text = ? WHERE rowid = ?`);
+      for (const row of rows) {
+        const text = savedText({ text: row.text });
+        if (text !== row.text) retext.run(text, row.rowid);
+      }
+    }
+    db.exec(DIRECTION_WORDS);
+  })();
 }
 
 /** How many schema versions this build knows, for tests that write a newer one. */

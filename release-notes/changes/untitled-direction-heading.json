@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "untitled-direction-heading",
+      "reason": "Keeps the heading an untitled standing direction's text opens with as part of its wording, where a build not yet released read it as the title; directions saved before then are marked once on open."
+    }
+  ]
+}
