@@ -26,6 +26,14 @@
       "phrases": ["phonePushAskLine"]
     },
     {
+      "reason": "The fork's direct iPhone build starts on Priority cards only, so its notification ask and its Notifications line before notifications are on name priority cards (FORK.md, Choose which cards notify). Android is pushed through the relay, which sends every card until its person picks, and it shows the pick only once notifications are on.",
+      "phrases": [
+        "phonePushAskLinePriority",
+        "phonePushAskTitlePriority",
+        "phoneSettingsNotificationsNotAskedPriority"
+      ]
+    },
+    {
       "reason": "iOS and iPadOS name Apple Pencil, iPad, Control Center and the App Store in their own settings and help.",
       "phrases": [
         "phoneSettingsAppStore",
