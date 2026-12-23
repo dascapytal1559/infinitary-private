@@ -2,6 +2,7 @@ import { type SentFile, type SentPictures, shownLineText } from "@shared/attachm
 import { withoutSkipped } from "@shared/cardAnswerLines";
 import { CARD_DRAFTS } from "@shared/cardDrafts";
 import { type CardNote, markNumbers, noteText, noteTexts } from "@shared/cardNotes";
+import { EARLIER_PRIORITY_CARD_NUMBER } from "@shared/cards";
 import { CHOICE_ATTACHMENTS } from "@shared/choiceCarried";
 import type { Spelling } from "@shared/codeNames";
 import {
@@ -705,7 +706,11 @@ export function legacyCardSnapshot(value: unknown, reads: CardReads): unknown {
     }) => ({
       ...card,
       ...(reads.modelEffort && modelEffort !== undefined ? { modelEffort } : {}),
-      ...(reads.priorityCard && priorityCard !== undefined ? { priorityCard } : {}),
+      ...(priorityCard === undefined
+        ? {}
+        : reads.priorityCard
+          ? { priorityCard }
+          : { priority: EARLIER_PRIORITY_CARD_NUMBER }),
       ...(asked !== undefined ? { asked: askedFor(asked, reads.askedReplied === true) } : {}),
       ...(!reads.planSteps && typeof card.body === "string"
         ? { body: withoutPlanStepsPanel(card.body) }

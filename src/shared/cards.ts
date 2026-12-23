@@ -552,6 +552,14 @@ export function onStage(card: Pick<Card, "awaiting" | "sentBackAt">): boolean {
   return card.awaiting === undefined || card.sentBackAt !== undefined;
 }
 
+/**
+ * The sort number an earlier build of this fork gave a priority card in place
+ * of `Card.priorityCard`: the saved move finds such cards by it
+ * (`priorityCardColumn.ts`), and a desktop view built before the mark still
+ * reads it (`legacyCardSnapshot`).
+ */
+export const EARLIER_PRIORITY_CARD_NUMBER = 1_000_000;
+
 /** Whether its first-mate author marked the card priority (`Card.priorityCard`). */
 export function isPriorityCard(card: Pick<Card, "priorityCard">): boolean {
   return card.priorityCard === true;

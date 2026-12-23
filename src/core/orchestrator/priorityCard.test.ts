@@ -57,8 +57,8 @@ describe("a priority card", () => {
     expect(cards.get(priority)?.holdsPlace).toBeUndefined();
   });
 
-  // Kun's row 31: a number standing in for the mark let a Not until return
-  // overwrite it, so the card came back unpinned.
+  // Kun's row 31: the mark is the card's own, so a Not until return, which
+  // gives the card a new number, leaves it marked and first.
   it("keeps its mark through a Not until return, and sent again unchanged after an answer is no change", () => {
     const { tasks, make } = setup();
     seedTask(tasks, { id: "t1", title: "Build it", status: "idle" });

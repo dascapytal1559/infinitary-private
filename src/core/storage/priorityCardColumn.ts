@@ -1,12 +1,6 @@
+import { EARLIER_PRIORITY_CARD_NUMBER } from "@shared/cards";
 import { addColumn } from "./addColumn";
 import type { AppDatabase } from "./db";
-
-/**
- * The sort number an earlier build of this fork saved a priority card at,
- * kept only to find such cards here: a priority card is now
- * `cards.priority_card` beside its ordinary priority (`Card.priorityCard`).
- */
-export const EARLIER_PRIORITY_CARD_NUMBER = 1_000_000;
 
 /**
  * This fork's `cards.priority_card` (FORK.md, "A priority card"), 1 on a card
