@@ -50,7 +50,7 @@ describe("ZM4's phone power check", () => {
     expect(run.status).toBe(0);
     const args = run.stdout
       .match(/<array>([\s\S]*?)<\/array>/)?.[1]
-      .match(/<string>[^<]*<\/string>/g)
+      ?.match(/<string>[^<]*<\/string>/g)
       ?.map((tag) => tag.slice("<string>".length, -"</string>".length));
     expect(args).toEqual([
       "/opt/ru/runner-up",
