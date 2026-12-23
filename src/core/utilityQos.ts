@@ -16,10 +16,10 @@ import { hostPlatform } from "./platform";
  * app-started CPU load clamped to utility). `taskpolicy` execs the program
  * in its own process, so the pid, signals, exit status and output are the
  * program's own. Elsewhere, and on a Mac without the tool, the command is
- * returned unchanged. A separate Mac that runs work draws no character, so
- * its crewmates' shell jobs run at its own priority there, while another
- * user's work on the home's own Mac keeps them below the UI
- * (`JobManagerOptions.belowUi`).
+ * returned unchanged. Every crewmate's client and shell jobs run here too,
+ * on a separate Mac that runs work as well as the home's own, so the
+ * person's services, which launchd starts as apps at priority 31, answer
+ * before crew work at utility's 20.
  */
 
 const TASKPOLICY = "/usr/sbin/taskpolicy";

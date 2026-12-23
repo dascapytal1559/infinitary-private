@@ -125,7 +125,7 @@ import { leftBehindHere } from "../tasks/leftoverPrograms";
 import { keptRoot } from "../tasks/taskStops";
 import { runAsAdministrator, takeAdministratorOrder } from "../terminalStep/administratorRun";
 import { runInTerminal } from "../terminalStep/opener";
-import { readAutomaticStartup, retireStrays, separateMac } from "./background";
+import { readAutomaticStartup, retireStrays } from "./background";
 import { type CleanUpResult, LEFT_CLAUDE_ACCOUNTS, signOutLeftClaude } from "./cleanUp";
 import type { Conversations } from "./conversations";
 import { computerGitSource, holdsForgeSignIn } from "./forges";
@@ -719,7 +719,9 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
           // The changes its home listed, which decide whether a report hands files on.
           homeChanges: () => link.state().homeChanges,
           ...(runNote.endedUnexpectedly ? { lastRunEndedUnexpectedly: true as const } : {}),
-          belowUi: !separateMac(dataDir, options.interfaces),
+          // A separate Mac that runs work keeps its crewmates' builds and tests
+          // below the person's services too, as the home's own Mac does.
+          belowUi: true,
           // Read off an unpackaged app only, as Exa Free's address (`exaFreeUrl`).
           packaged,
         }),

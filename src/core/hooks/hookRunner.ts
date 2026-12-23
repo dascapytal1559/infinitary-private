@@ -6,6 +6,7 @@ import { processRoots } from "../placed/processRoots";
 import { hostPlatform } from "../platform";
 import { asTaskProgram } from "../taskPrograms";
 import { endWindowsTree } from "../tasks/windowsTree";
+import { atUtilityQos } from "../utilityQos";
 import { keptCopyPath, runLine } from "./hookCommand";
 import type { HookEnd } from "./hookWire";
 import { missingWindowsProgram } from "./windowsProgram";
@@ -95,10 +96,12 @@ export async function runHook(
         windowsHide: true,
       };
       // Elsewhere the system shell is `/bin/sh -c`, as Node's `shell: true`
-      // runs it, started first for Linux's out-of-memory killer (../taskPrograms.ts).
-      const command = windows
-        ? undefined
-        : asTaskProgram("/bin/sh", ["-c", line], platform, { owner: context.owner, label: line });
+      // runs it, started first for Linux's out-of-memory killer (../taskPrograms.ts),
+      // and on a Mac at utility QoS, as its crewmate's own commands run (../utilityQos.ts).
+      const below = windows ? undefined : atUtilityQos("/bin/sh", ["-c", line]);
+      const command = below
+        ? asTaskProgram(below.file, below.args, platform, { owner: context.owner, label: line })
+        : undefined;
       child = command
         ? spawn(command.file, command.args, options)
         : spawn(line, { ...options, shell: true });

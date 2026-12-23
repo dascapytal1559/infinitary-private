@@ -1218,6 +1218,13 @@ describe("a conversation held on a computer that runs work", () => {
     expect(at.belowUi()).toBe(true);
   });
 
+  it("keeps a crewmate's builds and tests below the person's services on a separate Mac that runs work", async () => {
+    // The captain on HOS-239: "move crew builds down to twenty" on both Macs, the Mac mini included.
+    const at = await placed({ separateMac: true });
+    await at.open();
+    expect(at.belowUi()).toBe(true);
+  });
+
   // A user's report: crew conversations summarized far past their model's
   // 272,000-token price step. INF-6693: one held on a computer that runs work
   // opens with the one summary rule the first mate and a crewmate at home carry.

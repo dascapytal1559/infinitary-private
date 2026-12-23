@@ -16,11 +16,12 @@ import type { CutOff } from "@shared/authFailure";
 import { PolicyLocked } from "@shared/managedPolicy";
 import { runAntigravityMultiAccount } from "@shared/providers";
 import { Type } from "typebox";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import type { AgyScenario } from "../../../tests/helpers/agyStandIn";
 import { belowTaskScore } from "../../../tests/helpers/belowTaskScore";
 import { codingSpec } from "../../../tests/helpers/codingSession";
 import { crewmateToolDelegate } from "../../../tests/helpers/crewmateToolDelegate";
+import { CLAMP_PROBE, probed, UTILITY_PRIORITY } from "../../../tests/helpers/markedQos";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { CREWMATE_TOOLS } from "../pi/crewmateTaskTools";
 import { actionKey } from "../policy/actionOrder";
@@ -43,6 +44,10 @@ import { createAntigravitySessionFactory } from "./session";
  * (`tests/helpers/agyStandIn.ts`) speaks the program's protocol over a
  * real child process; no Google sign-in or network service is used.
  */
+
+vi.mock("../utilityQos", async (importOriginal) =>
+  (await import("../../../tests/helpers/markedQos")).markedQos(importOriginal),
+);
 
 const STAND_IN = join(import.meta.dirname, "../../../tests/helpers/agyStandIn.ts");
 const GEMINI = { id: "gemini-3-pro", name: "Gemini 3 Pro" };
@@ -368,6 +373,29 @@ describe.runIf(process.platform === "linux")("an Antigravity crewmate's program 
     expect(readFileSync(`/proc/${programs[0]}/oom_score_adj`, "utf8").trim()).toBe(
       String(TASK_OOM_SCORE_ADJ),
     );
+  });
+});
+
+// The captain on HOS-239: "move crew builds down to twenty", every crew agent's program, and
+// each command it runs itself, below the services they run. The program's own command reads
+// the clamp's mark and the priority it can rise to (`CLAMP_PROBE`, tests/helpers/markedQos.ts).
+describe.runIf(process.platform === "darwin")("an Antigravity crewmate's program on a Mac", () => {
+  it("runs below the UI at utility priority, with every command it runs", async () => {
+    const run = setUp({
+      version: "1.5.4",
+      models: [GEMINI],
+      currentModel: GEMINI.id,
+      turns: [[{ run: CLAMP_PROBE }, { say: "Done." }]],
+    });
+    const session = await run.start();
+    await session.prompt("Check the priority.");
+    const ran = run
+      .log()
+      .flatMap((entry) => ("ran" in entry ? [entry.ran as { output: string }] : []));
+    expect(ran).toHaveLength(1);
+    const program = probed(ran[0]?.output ?? "");
+    expect(program.clamp).toBe("utility");
+    expect(program.risesTo).toBeLessThanOrEqual(UTILITY_PRIORITY);
   });
 });
 

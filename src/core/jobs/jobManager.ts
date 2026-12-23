@@ -160,9 +160,7 @@ export type JobManagerOptions = {
   now?: () => number;
   /**
    * Whether its commands run below the UI (`atUtilityQos`), as they do on
-   * the Mac whose window draws the character: the home's own, and another
-   * user's work there. A separate Mac that runs work draws none, so its
-   * crewmates' builds and tests run at the run's own priority instead
+   * every Mac that runs work, so the person's services there answer first
    * (docs/helper.md, "Holding a conversation"). Absent means below.
    */
   belowUi?: boolean;
