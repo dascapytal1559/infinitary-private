@@ -1,0 +1,8 @@
+{
+  "exclusions": [
+    {
+      "id": "fork-turned-iphone-reply-room",
+      "reason": "Corrects the room the unreleased fork note fork-turned-iphone-reply-shows-whole measures, so a one-line reply on an iPhone on its side keeps its 16-point margin again. No released build had the lost margin, and that note still describes the change."
+    }
+  ]
+}

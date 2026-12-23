@@ -1241,11 +1241,11 @@ struct PhoneCardPane: View {
             && scrollFrame > 0
     }
 
-    /// The margin under a resting reply gives way before the reply's top does: on an iPhone on its side the card shows
-    /// about 83 points above the keyboard, and three lines of reply take 82 of them, so the full margin cut the reply's
-    /// top under the bar. A reply taller than the room keeps none, its foot, where the caret types, at the room's foot.
+    /// The margin under a resting reply gives way before the reply's top does, so a three-line reply on an iPhone on its side
+    /// shows whole. The room is the scroller's container, which on iOS 27.2 already leaves out the 78 points under the bar
+    /// (its visible rect is the container plus the insets); `scrollRoom` takes them out again and reads 5 points there.
     var replyRestMargin: CGFloat {
-        scrollRoom > 0 ? min(PhoneTyping.margin, max(scrollRoom - replyHeight, 0)) : PhoneTyping.margin
+        scrollFrame > 0 ? min(PhoneTyping.margin, max(scrollFrame - replyHeight, 0)) : PhoneTyping.margin
     }
 
     var restsWithChoices: Bool {
