@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "fork-phone-priority-words-parity",
+      "reason": "Record why the iPhone's priority-card notification words have no Android counterpart, so the phone phrase parity check passes; only how the project is checked changes."
+    }
+  ]
+}
