@@ -84,12 +84,19 @@ function sameChange(left: TaskRecord, right: TaskRecord): boolean {
   );
 }
 
-function namedDelivery(
-  words: string | undefined,
-): { pull: number } | { commit: string } | { invalid: string } | undefined {
+/**
+ * Bare digits as long as git's shortest commit id name a pull request and a
+ * short commit alike, since a short commit id is digits alone about one time
+ * in 27: `readFacts` reads which.
+ */
+type NamedDelivery = { pull: number } | { commit: string } | { pull: number; commit: string };
+
+function namedDelivery(words: string | undefined): NamedDelivery | { invalid: string } | undefined {
   const named = words?.trim();
   if (!named) return undefined;
   const pull = /^#?(\d+)$/.exec(named);
+  if (pull && named.length >= 7 && !named.startsWith("#"))
+    return { pull: Number(named), commit: named };
   if (pull) return { pull: Number(pull[1]) };
   if (/^[0-9a-f]{7,64}$/i.test(named)) return { commit: named };
   return {
@@ -419,7 +426,7 @@ export class DoneClose {
   /** Every delivery fact the close can read, before it closes. */
   private async readFacts(
     record: TaskRecord,
-    named: { pull: number } | { commit: string } | undefined,
+    named: NamedDelivery | undefined,
     carrier: TaskRecord | undefined,
     why: DoneWhy | undefined,
     evidence: string | undefined,
@@ -432,8 +439,19 @@ export class DoneClose {
       work: undefined,
       held: undefined,
     };
+    const repoDir =
+      record.repoDir || (record.repoId ? this.host.repos.get(record.repoId)?.path : "");
+    const on =
+      named && "commit" in named
+        ? await this.host.workspace
+            .commitOnMain(repoDir ?? "", named.commit, record.id)
+            .catch(() => null)
+        : null;
+    // Digits the folder finds no commit by name the pull request alone.
+    const namedCommit =
+      named && "commit" in named && !(on === null && "pull" in named) ? named.commit : undefined;
     const namedPull =
-      named && "pull" in named
+      named && "pull" in named && namedCommit === undefined
         ? named.pull
         : why === "merged" && !named
           ? record.delivery?.prNumber
@@ -457,13 +475,8 @@ export class DoneClose {
           text: `Pull request ${name} is ${pull.state === "open" ? "open" : "closed"}, not merged`,
         });
     }
-    if (named && "commit" in named) {
-      const repoDir =
-        record.repoDir || (record.repoId ? this.host.repos.get(record.repoId)?.path : "");
-      const on = await this.host.workspace
-        .commitOnMain(repoDir ?? "", named.commit, record.id)
-        .catch(() => null);
-      const short = named.commit.slice(0, 12);
+    if (namedCommit !== undefined) {
+      const short = namedCommit.slice(0, 12);
       if (on === null)
         facts.push({ kind: "commit", basis: "unread", text: `Commit ${short} could not be found` });
       else {
@@ -471,7 +484,7 @@ export class DoneClose {
         // the close was given is resolved here, where it is read.
         if (on)
           read.merged = {
-            commit: (await resolveCommit(repoDir ?? "", named.commit)) ?? named.commit,
+            commit: (await resolveCommit(repoDir ?? "", namedCommit)) ?? namedCommit,
           };
         facts.push({
           kind: "commit",

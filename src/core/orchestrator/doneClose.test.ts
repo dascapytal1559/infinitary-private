@@ -531,6 +531,28 @@ describe("why the work is done", () => {
     );
   });
 
+  // INF-695: a short commit id is digits alone about one time in 27, and the
+  // close read it as a pull request number, so work merged in it was held as not merged.
+  it("merged reads a short commit of digits alone as that commit, and as a pull request when no commit has it", async () => {
+    const digits = "1842665";
+    const world = settleWorld();
+    world.live.pull = { ...merged(PR), merged: false, headSha: HEAD };
+    world.live.onMain = true;
+    const closed = await world.done.close(TASK, { why: "merged", deliveredIn: digits });
+    expect(closed).toMatchObject({ ok: true });
+    expect(recorded(world).facts).toContainEqual(
+      expect.objectContaining({ kind: "commit", text: "Commit 1842665 is on the main branch" }),
+    );
+
+    const pulled = settleWorld();
+    seedDelivery(pulled.tasks, TASK, { prNumber: undefined, headSha: undefined });
+    pulled.live.onMain = null;
+    pulled.live.pull = merged(1842665);
+    const byPull = await pulled.done.close(TASK, { why: "merged", deliveredIn: digits });
+    expect(byPull).toMatchObject({ ok: true });
+    expect(byPull.text).toContain("Merged in pull request #1842665");
+  });
+
   // Review finding (INF-11366's plan, part copy-shape): a task whose working
   // copy is already gone holds nothing to save, and no reading calls it clean.
   it("names no work and no change for a task whose working copy is already gone, read through the computer port", async () => {

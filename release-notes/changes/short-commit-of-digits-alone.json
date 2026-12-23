@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "short-commit-of-digits-alone",
+      "reason": "A merged close that names a short commit id of digits alone reads it as that commit when the folder finds one, instead of as a pull request number; the first mate's close stops being held, and nothing a person sees changes."
+    }
+  ]
+}
