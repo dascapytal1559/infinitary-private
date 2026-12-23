@@ -1,10 +1,12 @@
 import type { ForkUpdate, UpdateStatus } from "@shared/update";
+import { useRef } from "react";
 import { flushSync } from "react-dom";
 import { createRoot } from "react-dom/client";
 import { afterEach, beforeEach, expect, test } from "vitest";
 import { userEvent } from "vitest/browser";
 import "../../src/renderer/src/design/styles.css";
 import { ForkUpdatePart } from "../../src/renderer/src/app/ForkUpdatePart";
+import { usePopoverPresence } from "../../src/renderer/src/design/motion";
 import { openSize } from "./window";
 
 /**
@@ -218,4 +220,83 @@ test("keeps the graph in place while a save adds its line, Cancel restart and th
   });
   expect(saving.querySelectorAll("[data-update-waiting]")).toHaveLength(2);
   expect(graphTop(saving)).toBe(graphTop(idle));
+});
+
+/** The notice as it opens: the part inside a panel that grows from `--scale-pop`, as the update indicator's does. */
+function Opening({ status: drawn }: { status: UpdateStatus }) {
+  const panel = useRef<HTMLDivElement>(null);
+  const trigger = useRef<HTMLButtonElement>(null);
+  usePopoverPresence(true, panel, trigger);
+  return (
+    <>
+      <button ref={trigger} type="button" aria-label="Updates" />
+      <div
+        ref={panel}
+        data-opening=""
+        style={{
+          width: 380,
+          boxSizing: "border-box",
+          padding: "14px 16px",
+          background: "var(--bg-2)",
+        }}
+      >
+        <ForkUpdatePart status={drawn} now={NOW} />
+      </div>
+    </>
+  );
+}
+
+// The approved restyle of the update panel (INF-808): the graph, measured while the notice
+// still grows, kept 357 px of 380, so Local main and Build stopped 23 px short of the edge.
+test("sits flush right once the notice has grown open", async () => {
+  const container = document.createElement("div");
+  container.style.margin = "40px";
+  document.body.append(container);
+  const root = createRoot(container);
+  flushSync(() => root.render(<Opening status={status({ ...FORK, building: false })} />));
+  roots.push({ unmount: () => root.unmount(), host: container });
+  const host = container.querySelector("[data-opening]") as HTMLElement;
+  const growing = host.getAnimations();
+  expect(growing, "the notice grows open").toHaveLength(1);
+  await Promise.all(growing.map((animation) => animation.finished));
+  await new Promise(requestAnimationFrame);
+  const { right } = inner(host);
+  const main = host.querySelector("[data-fork-point=main]") as HTMLElement;
+  expect(rect(main).right).toBeCloseTo(right, 0);
+  const build = host.querySelector(
+    "[data-fork-actions-at=main] [data-update-action=build]",
+  ) as HTMLElement;
+  expect(rect(build).right).toBeCloseTo(right, 0);
+  const caption = host.querySelector("[data-fork-point=upstream] span") as HTMLElement;
+  expect(rect(caption).right).toBeCloseTo(right, 0);
+});
+
+// The approved restyle of the update panel (INF-808): the build's progress is the first mate
+// move panel's bar, drawn in the panel's tokens, not the system's grey <progress>.
+test("draws a build's progress as a 6 px bar in the panel's tokens", () => {
+  const host = draw({ ...FORK, building: true }, 380, {
+    phase: "checking",
+    percent: 25,
+    notice: "Building 9ad20ec from main: installing packages.",
+  });
+  const bar = host.querySelector("[role=progressbar]") as HTMLElement;
+  expect(host.querySelector("progress")).toBeNull();
+  expect(bar.getAttribute("aria-valuenow")).toBe("25");
+  expect(bar.getAttribute("aria-label")).toBe(
+    host.querySelector("[data-update-line]")?.firstChild?.textContent,
+  );
+  expect(rect(bar).height).toBe(6);
+  expect(rect(bar).width).toBeCloseTo(inner(host).right - inner(host).left, 0);
+  const fill = bar.querySelector("[data-update-progress-fill]") as HTMLElement;
+  expect(rect(fill).width).toBeCloseTo(rect(bar).width * 0.25, 0);
+  const colour = (token: string) => {
+    const probe = document.createElement("div");
+    probe.style.background = `var(${token})`;
+    host.append(probe);
+    const value = getComputedStyle(probe).backgroundColor;
+    probe.remove();
+    return value;
+  };
+  expect(getComputedStyle(bar).backgroundColor).toBe(colour("--bg-3"));
+  expect(getComputedStyle(fill).backgroundColor).toBe(colour("--accent"));
 });

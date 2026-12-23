@@ -105,14 +105,19 @@ const TIME: CSSProperties = {
   whiteSpace: "nowrap",
 };
 
-/** The part's own width in pixels, read after layout and on every resize; the notice's width before. */
+/**
+ * The part's own width in pixels, read after layout and on every resize; the notice's width before.
+ * It is the layout width, which a transform leaves alone: the notice opens grown from
+ * `--scale-pop`, and a ResizeObserver never fires again when that transform ends, so a
+ * scaled read would keep the graph short of the right edge.
+ */
 function useWidth(): [React.RefObject<HTMLDivElement | null>, number] {
   const ref = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(348);
   useLayoutEffect(() => {
     const element = ref.current;
     if (!element) return;
-    const read = () => setWidth(element.getBoundingClientRect().width || 348);
+    const read = () => setWidth(element.offsetWidth || 348);
     read();
     if (typeof ResizeObserver === "undefined") return;
     const observer = new ResizeObserver(read);
@@ -853,13 +858,35 @@ export function ForkUpdatePart({
           )}
         </div>
       )}
+      {/* Not the native <progress>, which draws the system's grey track: this is the
+          first mate move panel's bar (settings/movePanel.css), drawn in the panel's tokens. */}
       {step.percent !== undefined && (
-        <progress
+        <div
+          role="progressbar"
           aria-label={step.headline}
-          value={step.percent}
-          max={100}
-          style={{ width: "100%", accentColor: "var(--accent)" }}
-        />
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-valuenow={Math.round(step.percent)}
+          style={{
+            position: "relative",
+            height: 6,
+            borderRadius: 2,
+            background: "var(--bg-3)",
+            boxShadow: "inset 0 0 0 1px var(--line-1)",
+            overflow: "hidden",
+          }}
+        >
+          <i
+            data-update-progress-fill=""
+            style={{
+              position: "absolute",
+              inset: "0 auto 0 0",
+              width: `${step.percent}%`,
+              background: "var(--accent)",
+              transition: "width var(--dur-slow) var(--ease-out)",
+            }}
+          />
+        </div>
       )}
       {(step.waiting?.length ?? 0) > 0 && (
         <div>

@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "fork-update-panel-flush-right-token-bar",
+      "kind": "fix",
+      "title": "The update panel's graph reaches its right edge",
+      "body": "In the update notice, Local main, its dot and the Build button now reach the panel's right edge as they do in Settings, and a build's progress bar is drawn in Infinitary's own colours instead of the computer's grey bar.",
+      "area": "fork",
+      "noPicture": "A fork build's note shows no pictures.",
+      "noDocsSite": "This fork publishes no help site.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}
