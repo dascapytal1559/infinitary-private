@@ -1084,13 +1084,13 @@ struct PhoneCardPane: View {
     var edgeHeight: CGFloat? { shown ? (showsBack ? backHeight : faceHeight) : nil }
 
     var measuredBar: some View {
-        bar.fixedSize(horizontal: false, vertical: true)
+        AnyView(bar).fixedSize(horizontal: false, vertical: true)
             .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { barHeight = $0 }
     }
 
     /// INF-6136: only the face's measure reaches the frame's shape; the blanks drawn while the back shows or turns never do.
     var measuredFoot: some View {
-        foot.fixedSize(horizontal: false, vertical: true)
+        AnyView(foot).fixedSize(horizontal: false, vertical: true)
             .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { height in
                 footMeasured = height
                 if !backMounted { footHeight = height }
@@ -1099,8 +1099,8 @@ struct PhoneCardPane: View {
 
     var body: some View {
         ZStack(alignment: .top) {
-            front.modifier(PhoneCardTurn(angle: turnAngle, back: false))
-            if backMounted && hasBack { back.modifier(PhoneCardTurn(angle: turnAngle, back: true)) }
+            AnyView(front).modifier(PhoneCardTurn(angle: turnAngle, back: false))
+            if backMounted && hasBack { AnyView(back).modifier(PhoneCardTurn(angle: turnAngle, back: true)) }
         }
         // INF-3106 direction B: a pull down that starts anywhere on the card, its head included, puts the keyboard away.
         .simultaneousGesture(DragGesture(minimumDistance: 16).onEnded { value in
@@ -1352,7 +1352,9 @@ struct PhoneCardPane: View {
         }
     }
 
-    /// The card's face: everything a choice needs, with the thread's latest line at its foot.
+    /// The card's face: everything a choice needs, with the thread's latest line at its foot. Its parts, and each side in `body`, sit
+    /// behind `AnyView`: Swift decodes a view type recursively on first use, here deep in the iPhone column's layout, and the face
+    /// inlined whole nested 66 levels, which used up the phone's 1 MB main-thread stack at launch. `fork/phone-type-depth.ts` bounds it.
     var front: some View {
         let shape = RoundedRectangle(cornerRadius: PhoneTheme.cardRadius, style: .continuous)
         // INF-944 items 1 and 2, the Mac's shape, with INF-6136's top bar: the one-line bar stays in the frame, and the
@@ -1364,8 +1366,8 @@ struct PhoneCardPane: View {
                 ScrollView {
                     VStack(alignment: .leading, spacing: 0) {
                         if !barStays { measuredBar }
-                        headRest
-                        content.padding([.horizontal], PhoneTheme.space4).padding(.bottom, PhoneTheme.space4)
+                        AnyView(headRest)
+                        AnyView(content).padding([.horizontal], PhoneTheme.space4).padding(.bottom, PhoneTheme.space4)
                             .frame(maxWidth: .infinity, alignment: .leading)
                         if hasFoot && !pinsFrame { measuredFoot }
                         Color.clear.frame(height: 0).id(Self.contentEnd)
@@ -1487,7 +1489,7 @@ struct PhoneCardPane: View {
                                 onNote: card.isPast ? nil : { note in await revealNote(note) })
                 .frame(maxHeight: threadHeight > 0 ? threadHeight : nil)
             Spacer(minLength: 0)
-            backFoot.fixedSize(horizontal: false, vertical: true)
+            AnyView(backFoot).fixedSize(horizontal: false, vertical: true)
                 .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { backFootHeight = $0 }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
