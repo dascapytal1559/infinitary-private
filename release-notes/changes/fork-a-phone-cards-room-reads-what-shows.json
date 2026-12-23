@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "fork-a-phone-cards-room-reads-what-shows",
+      "kind": "fix",
+      "title": "A phone card's room reads what shows",
+      "body": "On the fork's iPhone and iPad app turned on its side, a call's voice scrolls a card by most of what shows and stops at its end, and a reply you type rests with the card's choices under it wherever they fit.",
+      "area": "fork",
+      "noPicture": "A fork build's note shows no pictures.",
+      "noDocsSite": "This fork publishes no help site.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

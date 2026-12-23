@@ -1242,10 +1242,9 @@ struct PhoneCardPane: View {
     }
 
     /// The margin under a resting reply gives way before the reply's top does, so a three-line reply on an iPhone on its side
-    /// shows whole. The room is the scroller's container, which on iOS 27.2 already leaves out the 78 points under the bar
-    /// (its visible rect is the container plus the insets); `scrollRoom` takes them out again and reads 5 points there.
+    /// shows whole.
     var replyRestMargin: CGFloat {
-        scrollFrame > 0 ? min(PhoneTyping.margin, max(scrollFrame - replyHeight, 0)) : PhoneTyping.margin
+        scrollRoom > 0 ? min(PhoneTyping.margin, max(scrollRoom - replyHeight, 0)) : PhoneTyping.margin
     }
 
     var restsWithChoices: Bool {
@@ -1384,9 +1383,9 @@ struct PhoneCardPane: View {
                 .scrollPosition($voicePosition)
                 .onScrollGeometryChange(for: PhoneVoiceScroll.self) { geometry in
                     PhoneVoiceScroll(offset: geometry.contentOffset.y, top: -geometry.contentInsets.top,
-                                     end: max(geometry.contentSize.height + geometry.contentInsets.bottom - geometry.containerSize.height,
+                                     end: max(geometry.contentSize.height + geometry.contentInsets.bottom - geometry.visibleRect.height,
                                               -geometry.contentInsets.top),
-                                     room: geometry.containerSize.height - geometry.contentInsets.top - geometry.contentInsets.bottom)
+                                     room: geometry.visibleRect.height - geometry.contentInsets.top - geometry.contentInsets.bottom)
                 } action: { _, at in voiceScroll = at }
                 .scrollBounceBehavior(bounce)
                 // A body that fits and is pulled down past its top, as it bounces, still has nothing below the choices.
@@ -1399,11 +1398,12 @@ struct PhoneCardPane: View {
                 // INF-2568: SwiftUI scrolls a field into view as it takes the focus, but only its top line, and not as it
                 // grows or as the keyboard shortens the scroller, so a reply inside the scroller keeps its foot, where the
                 // caret types, in view.
-                // The room is what shows: the scroller runs under the top bar, which its insets leave out.
+                // The room is what shows: the scroller runs under the top bar, which its insets leave out. Its visible rect
+                // is the whole frame, while on iOS 27.2 its container already leaves the insets out.
                 .onScrollGeometryChange(for: [CGFloat].self) { geometry in
-                    [geometry.containerSize.height, geometry.contentInsets.top]
+                    [geometry.containerSize.height, geometry.visibleRect.height - geometry.contentInsets.top]
                 } action: { _, frame in
-                    scrollFrame = frame[0]; scrollRoom = frame[0] - frame[1]; followCaret(); followNote()
+                    scrollFrame = frame[0]; scrollRoom = frame[1]; followCaret(); followNote()
                 }
                 .onChange(of: replyFocus) { followCaret() }
                 .onChange(of: noteFocus) { followNote() }
