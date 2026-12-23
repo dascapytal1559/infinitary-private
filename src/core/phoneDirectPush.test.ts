@@ -146,6 +146,17 @@ function forkPhone(withdrawals = false): PhonePushRegistration {
   };
 }
 
+/** An Android phone's registration, with the relay's grant: its pushes go through FCM. */
+function androidPhone(): PhonePushRegistration {
+  return {
+    service: "fcm",
+    token: `dQw4w9WgXcQ:APA91b${"F3kq9Zr2Lm7Tx0Vb5Nc8Hj1Pw4Ys6Ud".repeat(4)}`,
+    environment: "production",
+    grant: `1797811200.${randomBytes(32).toString("base64url")}`,
+    key: randomBytes(32).toString("base64url"),
+  };
+}
+
 /** An App Store phone's registration, with the relay's grant; its address is not the fork's app's. */
 function appStorePhone(): PhonePushRegistration {
   return {
@@ -403,14 +414,16 @@ describe("a direct card push", () => {
   });
 
   // A defect: a relay 503 held every push, so a relay phone paired beside the
-  // fork's phone muted its priority cards, approvals and withdrawals for a minute.
-  it("keeps going to Apple while a relay 503 holds the relay's phone for its minute", async () => {
+  // fork's phone, an App Store iPhone or an Android phone, muted its priority
+  // cards, approvals and withdrawals for a minute.
+  it("keeps going to Apple while a relay 503 holds the relay's phones for their minute", async () => {
     const phone = forkPhone(true);
     const relayPhone = appStorePhone();
+    const android = androidPhone();
     answerFor.set(relayPhone.token, { status: 400, reason: "DeviceTokenNotForTopic" });
     const problems: string[] = [];
     const { pushes, client, forgotten, relayPosts, clock, waits } = sender(
-      () => [relayPhone, phone],
+      () => [relayPhone, android, phone],
       problems,
       { relayStatus: 503 },
     );
@@ -426,12 +439,14 @@ describe("a direct card push", () => {
     await pushes.settled();
     client.close();
 
-    expect(relayPosts.map(({ url }) => url)).toEqual([RELAY]);
-    expect(JSON.parse(relayPosts[0]?.body ?? "")).toMatchObject({
-      token: relayPhone.token,
-      grant: relayPhone.grant,
-    });
-    expect(problems).toContain("the push relay refused a card push with 503");
+    expect(relayPosts.map(({ url }) => url)).toEqual([RELAY, RELAY]);
+    expect(relayPosts.map(({ body }) => JSON.parse(body).grant).sort()).toEqual(
+      [relayPhone.grant, android.grant].sort(),
+    );
+    expect(problems.filter((line) => line.includes("with 503"))).toEqual([
+      "the push relay refused a card push with 503",
+      "the push relay refused a card push with 503",
+    ]);
     expect(forgotten).toEqual([]);
     const alerts = received.filter(
       (post) =>
@@ -456,15 +471,9 @@ describe("a direct card push", () => {
   // Kun's design pass, row 28: the phone registers like any phone, so a relay phone's push is the relay's as before.
   it("passes a relay phone's push to the relay unchanged, after Apple says its address is another app's, and an Android phone's without asking Apple", async () => {
     const relayPhone = appStorePhone();
-    const androidPhone: PhonePushRegistration = {
-      service: "fcm",
-      token: `dQw4w9WgXcQ:APA91b${"F3kq9Zr2Lm7Tx0Vb5Nc8Hj1Pw4Ys6Ud".repeat(4)}`,
-      environment: "production",
-      grant: `1797811200.${randomBytes(32).toString("base64url")}`,
-      key: randomBytes(32).toString("base64url"),
-    };
+    const android = androidPhone();
     answerFor.set(relayPhone.token, { status: 400, reason: "DeviceTokenNotForTopic" });
-    const { pushes, client, relayPosts } = sender(() => [relayPhone, androidPhone], [], {
+    const { pushes, client, relayPosts } = sender(() => [relayPhone, android], [], {
       relayStatus: 204,
     });
     pushes.send(NOTICE);
@@ -494,6 +503,35 @@ describe("a direct card push", () => {
       service: "apns",
     });
     expect(openAsThePhone(relayPhone.key, body.sealed).cardId).toBe(NOTICE.cardId);
+  });
+
+  // Every other phone keeps upstream's relay path: once Apple called an address another app's, its pushes no longer wait on Apple.
+  it("sends a relay phone's later pushes and withdrawals straight to the relay, even while Apple fails or stays silent", async () => {
+    const relayPhone = { ...appStorePhone(), withdrawals: true as const };
+    answerFor.set(relayPhone.token, { status: 400, reason: "DeviceTokenNotForTopic" });
+    const { pushes, client, relayPosts, waits } = sender(() => [relayPhone], [], {
+      relayStatus: 204,
+    });
+    pushes.send(APPROVAL);
+    await pushes.settled();
+    for (const failing of [{ status: 403, reason: "InvalidProviderToken" }, "silent"] as const) {
+      answerFor.set(relayPhone.token, failing);
+      pushes.send({ ...NOTICE, cardId: `card-after-${received.length}-${relayPosts.length}` });
+      await pushes.settled();
+    }
+    pushes.observe([]);
+    await pushes.settled();
+    client.close();
+
+    expect(received).toHaveLength(1);
+    expect(waits).toEqual([]);
+    expect(relayPosts.map(({ url }) => url)).toEqual([
+      RELAY,
+      RELAY,
+      RELAY,
+      "https://relay.test/v1/withdraw",
+    ]);
+    for (const post of relayPosts) expect(post.headers.get(PRIORITY_PUSH_HEADER)).toBeNull();
   });
 
   it("is built to the relay's payload, so a phone opens either alike", () => {

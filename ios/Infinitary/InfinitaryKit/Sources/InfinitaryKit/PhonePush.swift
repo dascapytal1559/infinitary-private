@@ -118,7 +118,7 @@ public enum PhonePush {
     /// asks the relay for no grant and leaves it no letter. `fork/release-phone.sh` sets this in the build copy only,
     /// so upstream's build, which reads false, is unchanged.
     public static let direct = false
-    /// The computer lists this contract change when it pushes straight to Apple with a key it keeps.
+    /// The computer lists this contract change when its build can push straight to Apple once a key is kept.
     public static let directChange = "phone-push-direct"
     /// How long a grant a direct build makes itself lasts, as the relay's (`GRANT_DAYS`).
     static let ownGrantLife: TimeInterval = 30 * 86_400

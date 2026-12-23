@@ -11,9 +11,10 @@ import { APNS_UNANSWERED, type ApnsOutcome, type ApnsRequest } from "./apnsClien
  * a `fetch` the push sender posts through as it posts to the relay. While
  * the computer keeps an Apple push key, it posts an iPhone's push straight
  * to Apple, signed with that key, for the fork's own app, and answers the
- * sender in the relay's words; a push Apple says is for another app, and
- * every push while no key is kept, goes on to the relay unchanged. So the
- * fork's phone registers like any phone, and the sender stays upstream's.
+ * sender in the relay's words; a push to an address Apple says is another
+ * app's, from then on, an Android phone's push, and every push while no key
+ * is kept, goes on to the relay unchanged. So the fork's phone registers
+ * like any phone, and the sender stays upstream's.
  */
 
 /**
@@ -87,6 +88,10 @@ export function directPushFetch(options: DirectPushFetchOptions): typeof fetch {
       .targets()
       .find((target) => target.registration.token === token && target.registration.grant === grant)
       ?.registration.key;
+  // A relay phone's address stays another app's, so after Apple says so once, its pushes skip
+  // Apple and wait on no refusal, outage or retry of Apple's.
+  const relayAddresses = new Set<string>();
+  const addressOf = (token: string, environment: string) => `${environment}:${token}`;
 
   const direct = async (input: string | URL | Request, init?: RequestInit): Promise<Response> => {
     const headers = new Headers(init?.headers);
@@ -108,13 +113,27 @@ export function directPushFetch(options: DirectPushFetchOptions): typeof fetch {
     const url = typeof input === "string" ? input : input instanceof URL ? input.href : input.url;
     const withdrawal = url === withdrawUrl;
     if ((url !== options.relay && !withdrawal) || !options.appleKey.has()) return toRelay();
+    // i18n-exempt: names the push in a log line for whoever reads the computer's logs, as the sender's do
+    const what = withdrawal ? "a withdrawal" : "a card push";
+    const passOn = async () => {
+      const relayed = await toRelay();
+      if (relayed.status !== 503) return relayed;
+      // The relay's 503 would hold every phone's pushes, the fork's phone's too, which never
+      // need the relay: it holds this phone alone, as a 429 does.
+      // i18n-exempt: a log line for whoever reads the computer's logs
+      options.onProblem(`the push relay refused ${what} with 503`);
+      return new Response(null, { status: 429 });
+    };
     const parsed = phonePushRelayRequestSchema.safeParse(
       typeof init?.body === "string" ? JSON.parse(init.body) : undefined,
     );
-    if (!parsed.success || parsed.data.service !== "apns") return toRelay();
+    if (
+      !parsed.success ||
+      parsed.data.service !== "apns" ||
+      relayAddresses.has(addressOf(parsed.data.token, parsed.data.environment))
+    )
+      return passOn();
     const { token, environment, grant, sealed } = parsed.data;
-    // i18n-exempt: names the push in a log line for whoever reads the computer's logs, as the sender's do
-    const what = withdrawal ? "a withdrawal" : "a card push";
     const expiresAt = now() + ALERT_KEEP_MS;
     // Every try carries the first try's sealed text, which only the key it was sealed under opens.
     const sealedFor = priority ? keyOf(token, grant) : undefined;
@@ -136,13 +155,8 @@ export function directPushFetch(options: DirectPushFetchOptions): typeof fetch {
         const { status, reason } = outcome;
         if (status === 200) return new Response(null, { status: 204 });
         if (status === 400 && reason !== undefined && NOT_THIS_APP.has(reason)) {
-          const relayed = await toRelay();
-          if (relayed.status !== 503) return relayed;
-          // The relay's 503 would hold every phone's pushes, the fork's phone's too, which never
-          // need the relay: it holds this phone alone, as a 429 does.
-          // i18n-exempt: a log line for whoever reads the computer's logs
-          options.onProblem(`the push relay refused ${what} with 503`);
-          return new Response(null, { status: 429 });
+          relayAddresses.add(addressOf(token, environment));
+          return passOn();
         }
         // i18n-exempt: a log line for whoever reads the computer's logs
         options.onProblem(`Apple refused ${what} with ${status}${reason ? ` ${reason}` : ""}`);
