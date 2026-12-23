@@ -21,11 +21,11 @@ import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 
 /**
- * The deepest the app's types may nest: the deepest type of the build that put the card's parts behind `AnyView`, the
- * message box's, so no view grows deeper than one the phone already runs. The card face nests 29 levels there. About
- * 200 types still nest deeper than 40 levels, the depth to bring the limit down to as their views are split.
+ * The deepest the app's types may nest: about 52 KB of stack for one type's first decoding, where the card face that
+ * closed the phone at launch took 66 levels. A view past it puts a large part behind `AnyView` with `eraseToAnyView()`
+ * (PhoneShallowTypes.swift).
  */
-export const PHONE_TYPE_DEPTH_LIMIT = 72;
+export const PHONE_TYPE_DEPTH_LIMIT = 40;
 
 export type TypeDepth = { symbol: string; depth: number };
 
@@ -133,8 +133,8 @@ async function main() {
       + shown.map(({ depth }, index) => `  ${depth} levels: ${names[index]}`).join("\n")
       + (over.length > shown.length ? `\n  and ${over.length - shown.length} more` : "")
       + `\nA type this deep can use up the phone's 1 MB main-thread stack as Swift first decodes it. Put a large part of`
-      + ` the view behind AnyView at its use, as the card face in PhoneCards.swift does, or into a View of its own,`
-      + ` until every type nests at most ${limit} levels.`,
+      + ` the view behind AnyView with eraseToAnyView(), or break its long modifier chain with it, or move the part into`
+      + ` a View of its own, until every type nests at most ${limit} levels.`,
   );
   process.exitCode = 1;
 }

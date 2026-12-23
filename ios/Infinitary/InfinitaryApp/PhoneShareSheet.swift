@@ -48,7 +48,7 @@ struct PhoneShareSheet: View {
                     foot
                 }
                 .padding(PhoneTheme.space5).frame(maxWidth: 560).frame(maxWidth: .infinity)
-                .accessibilityElement(children: .contain).accessibilityIdentifier("share-sheet")
+                .accessibilityElement(children: .contain).accessibilityIdentifier("share-sheet").eraseToAnyView()
             }
             .phoneTitle(PhoneMessages.cardShareTitle())
             .toolbar {

@@ -179,7 +179,7 @@ struct MessageComposer: View {
             if let problem = problem ?? (compact ? session.takenBack[PhoneIntent.messagePlace] : nil) {
                 Text(problem).foregroundStyle(PhoneTheme.warning).accessibilityIdentifier("message-problem")
             }
-        }.font(PhoneFont.callout).padding(.top, compact ? PhoneTheme.space2 : PhoneTheme.space3)
+        }.eraseToAnyView().font(PhoneFont.callout).padding(.top, compact ? PhoneTheme.space2 : PhoneTheme.space3)
             // INF-589 item 15: the message box lines up with the card above it, inside the gutters the footer keeps.
             .frame(maxWidth: PhoneColumn.inside).frame(maxWidth: .infinity)
             .photoLibrary(isPresented: $libraryOpen,
@@ -361,7 +361,7 @@ struct MessageComposer: View {
             } else if round.card == nil {
                 Text(verbatim: " ").frame(minHeight: 24).accessibilityHidden(true)
             }
-        }
+        }.eraseToAnyView()
     }
 
     /// The captain's words in the filled bubble: typed words, or Chose “…” for a press of a card's button (INF-9586's

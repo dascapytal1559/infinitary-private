@@ -53,7 +53,7 @@ struct PhoneReportSheet: View {
                     }
                     foot
                 }
-                .padding(PhoneTheme.space5).frame(maxWidth: 560).frame(maxWidth: .infinity)
+                .padding(PhoneTheme.space5).frame(maxWidth: 560).frame(maxWidth: .infinity).eraseToAnyView()
             }
             .phoneTitle(opening.target == .reply ? PhoneMessages.phoneReportReply() : PhoneMessages.phoneReportCard())
             .toolbar {

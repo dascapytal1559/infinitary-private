@@ -75,9 +75,9 @@ struct PhoneTaskRecord: View {
                     }
                     case "activity": activityContent
                     case "crewmate": crewContent
-                    default: TimelineView(.periodic(from: .now, by: 60)) { clock in infoContent(now: clock.date.timeIntervalSince1970 * 1000) }
+                    default: TimelineView(.periodic(from: .now, by: 60)) { clock in infoContent(now: clock.date.timeIntervalSince1970 * 1000).eraseToAnyView() }
                     }
-                }.padding().frame(maxWidth: PhoneColumn.width).frame(maxWidth: .infinity)
+                }.padding().frame(maxWidth: PhoneColumn.width).frame(maxWidth: .infinity).eraseToAnyView()
             }
             .scrollPosition($position)
             .onScrollGeometryChange(for: Bool.self) { geometry in
@@ -89,7 +89,7 @@ struct PhoneTaskRecord: View {
             .onChange(of: crewNewest) { followEnd(shown) }
             // The Crewmate tab opens at its end; the other tabs open at their top.
             .onChange(of: shown) { _, now in following = true; position.scrollTo(edge: now == "crewmate" ? .bottom : .top) }
-            foot(crewmate: shown == "crewmate")
+            foot(crewmate: shown == "crewmate").eraseToAnyView()
         }.background(PhoneTheme.background).navigationBarTitleDisplayMode(.inline)
             // INF-1208's direction C: each record page asks for the one-row bar, a related task's pushed page included.
             .phoneOneRowBar()
@@ -636,7 +636,7 @@ struct PhoneTaskRecord: View {
                 if crewmate {
                     crewStatus
                     if closed { Text(PhoneRecordWords.crewClosed).font(PhoneFont.callout).foregroundStyle(PhoneTheme.muted).accessibilityIdentifier("crew-closed") }
-                    else { steerBox }
+                    else { steerBox.eraseToAnyView() }
                 } else if let bar, showsBar { recordBar(bar) }
             }.padding(PhoneTheme.space4).frame(maxWidth: PhoneColumn.width).frame(maxWidth: .infinity)
                 .background(PhoneTheme.panel)

@@ -106,7 +106,7 @@ struct PhoneSettingsSheet: View {
             VStack(alignment: .leading, spacing: 0) {
                 head
                 if shown {
-                    ZStack { content }
+                    ZStack { content.eraseToAnyView() }
                         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
                 }
             }
@@ -122,7 +122,7 @@ struct PhoneSettingsSheet: View {
             // The card takes the stage's room before the space under it, which only fills what the card leaves.
             .layoutPriority(1)
             Spacer(minLength: 0)
-        }
+        }.eraseToAnyView()
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .onChange(of: shown ? cardHeight : nil, initial: true) { _, height in if let height { row.height = height } }
         .onChange(of: shown, initial: true) { _, shown in card.inFront = shown }

@@ -49,7 +49,7 @@ struct PhoneFilterSheet: View {
                 VStack(alignment: .leading, spacing: PhoneTheme.space5) {
                     projects
                 }.padding(PhoneTheme.space5).frame(maxWidth: .infinity, alignment: .leading)
-                    .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { rows = $0 }
+                    .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { rows = $0 }.eraseToAnyView()
             }
             .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { shown = $0 }
             .phoneTitle(PhoneMessages.phoneFilterTitle())

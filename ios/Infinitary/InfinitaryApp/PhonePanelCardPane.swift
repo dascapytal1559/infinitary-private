@@ -36,7 +36,7 @@ struct PhonePanelCardPane: View {
             if let entry {
                 VStack(alignment: .leading, spacing: 0) {
                     if !headScrolls { head(entry) }
-                    page(entry)
+                    page(entry).eraseToAnyView()
                 }
                 .frame(maxWidth: .infinity, alignment: .topLeading)
                 .phoneCardSurface()

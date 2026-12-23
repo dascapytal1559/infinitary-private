@@ -15,14 +15,15 @@ import { scratchDir } from "./helpers/scratchDirs";
 const LOADS = resolve("tests/fixtures/phone-bundle-loads");
 // A fork phone build closed at launch on a main-thread stack overflow while Swift first decoded its card face's view
 // type, 66 levels deep. Each file lists the type metadata demangling cache variables of a real archive's app dSYM: the
-// deepest types and the card face's, from the build before the face went behind AnyView and the build after.
+// deepest types and the card face's, from the build before the face went behind AnyView and the build after, whose
+// message box still nested 72 levels; and the deepest types of the build whose views all nest at most 40 ("shallow").
 const TYPES = resolve("tests/fixtures/phone-type-depth");
 
 /**
  * Runs the fork's release script to the end of an unsigned archive, whose app holds the load commands of a real `build`
  * and whose dSYM names the types of a real phone build, `types`.
  */
-async function archive(build: "fixed" | "unfixed", types: "before" | "after" = "after") {
+async function archive(build: "fixed" | "unfixed", types: "before" | "after" | "shallow" = "shallow") {
   const root = scratchDir("fork-phone-");
   const [bin, repo, temp] = ["bin", "repo", "temp"].map((name) => join(root, name)) as [
     string,
@@ -117,6 +118,14 @@ describe.runIf(process.platform === "darwin")(
     it("stops at an archive whose view types nest past the limit", async () => {
       await expect(archive("fixed", "before")).rejects.toMatchObject({
         stderr: expect.stringContaining(`nest deeper than ${PHONE_TYPE_DEPTH_LIMIT} levels`),
+      });
+    });
+
+    // The goal of the follow-up to the card face's fix: every type at most 40 levels, so the build that fixed only the
+    // face, whose message box nests 72, is stopped too.
+    it("stops at the build whose message box still nested 72 levels", async () => {
+      await expect(archive("fixed", "after")).rejects.toMatchObject({
+        stderr: expect.stringContaining("72 levels: <<opaque return type of View.onChange"),
       });
     });
 

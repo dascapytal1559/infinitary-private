@@ -139,7 +139,7 @@ struct PhoneTasks: View {
                             // A rest sub-line rides in the item of the row that starts its run, so the item list needs no case for it.
                             VStack(alignment: .leading, spacing: 0) {
                                 if let rest = part.restStart(of: row) { restSubline(rest) }
-                                taskRow(row, in: part, list: list, last: part.aside.isEmpty && row.id == part.rows.last?.id)
+                                taskRow(row, in: part, list: list, last: part.aside.isEmpty && row.id == part.rows.last?.id).eraseToAnyView()
                             }
                         case .aside(let card, let last):
                             // A card put aside with no task is a row of its own under Waiting on you.
@@ -150,7 +150,7 @@ struct PhoneTasks: View {
             }.frame(maxWidth: .infinity, alignment: .leading)
                 // The reading column the list sits in, for the journeys to find Tasks by when no group has rows.
                 .accessibilityElement(children: .contain).accessibilityIdentifier("tasks-column")
-                .padding(PhoneTheme.space4).frame(maxWidth: PhoneColumn.width).frame(maxWidth: .infinity)
+                .padding(PhoneTheme.space4).frame(maxWidth: PhoneColumn.width).frame(maxWidth: .infinity).eraseToAnyView()
         }
         .scrollBounceBehavior(.always, axes: .vertical)
         .scrollPosition($position)

@@ -41,7 +41,7 @@ struct PhoneLinkInputSheet: View {
                     }
                 }
                 .padding(PhoneTheme.space5).frame(maxWidth: 560).frame(maxWidth: .infinity, alignment: .leading)
-                .accessibilityElement(children: .contain).accessibilityIdentifier("link-input-sheet")
+                .accessibilityElement(children: .contain).accessibilityIdentifier("link-input-sheet").eraseToAnyView()
             }
             .phoneTitle(PhoneMessages.cardLinkInputTitle())
             .toolbar {
@@ -97,7 +97,7 @@ struct PhoneLinkInputSheet: View {
         if !notes.isEmpty {
             VStack(alignment: .leading, spacing: PhoneTheme.space3) {
                 if let heading { PhoneSectionLabel(heading) }
-                ForEach(notes) { note in noteRow(note) }
+                ForEach(notes) { note in noteRow(note).eraseToAnyView() }
             }
             .accessibilityElement(children: .contain)
         }

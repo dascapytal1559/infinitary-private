@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "fork-phone-view-types-under-40-levels",
+      "kind": "fix",
+      "title": "Card faces kept shallow on the phone",
+      "body": "The fork's iPhone and iPad app no longer risks closing as it first shows the message box, Tasks, a task's record, Settings or one of its sheets.",
+      "area": "fork",
+      "noPicture": "A fork build's note shows no pictures.",
+      "noDocsSite": "This fork publishes no help site.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

@@ -32,7 +32,7 @@ struct PhoneTaskTimelineView: View {
                 .padding(.leading, trackStart).padding(.trailing, trackEnd)
                 .accessibilityHidden(true)
             VStack(spacing: 0) {
-                ForEach(time.lanes, id: \.lane) { lane in row(lane) }
+                ForEach(time.lanes, id: \.lane) { lane in row(lane).eraseToAnyView() }
             }.accessibilityElement(children: .contain).accessibilityLabel(PhoneMessages.taskTimeTitle())
             if let lane = time.lanes.first(where: { $0.lane == picked }) {
                 Text(time.stretches(lane)).font(PhoneFont.micro).foregroundStyle(PhoneTheme.muted)

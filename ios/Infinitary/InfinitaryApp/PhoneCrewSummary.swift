@@ -74,7 +74,7 @@ struct PhoneCrewSummary: View {
             }
             .font(PhoneFont.summary).foregroundStyle(PhoneTheme.secondary)
             .accessibilityElement(children: .contain).accessibilityIdentifier("crew-preview")
-            .frame(maxWidth: PhoneColumn.width, alignment: .leading).frame(maxWidth: .infinity)
+            .frame(maxWidth: PhoneColumn.width, alignment: .leading).frame(maxWidth: .infinity).eraseToAnyView()
         }
         .padding(.horizontal, 20).padding(.top, PhoneTheme.space5).padding(.bottom, PhoneTheme.space4)
     }

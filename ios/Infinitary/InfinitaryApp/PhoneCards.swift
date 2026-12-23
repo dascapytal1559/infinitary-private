@@ -1149,7 +1149,7 @@ struct PhoneCardPane: View {
         .onChange(of: visible) { _, visible in connectHost(); if visible { markSeen() } }
         // The card's sound stops when the card leaves the front: another card shows, it is answered, or it goes.
         .onChange(of: shown) { _, shown in if !shown { CardSound.shared.stop(card: card.id) } }
-        .onChange(of: card.isPast) { _, past in if past { CardSound.shared.stop(card: card.id) } }
+        .onChange(of: card.isPast) { _, past in if past { CardSound.shared.stop(card: card.id) } }.eraseToAnyView()
         // Use in my reply from this card's From the link: the quote goes after what is typed, unsent, and the field takes
         // the focus once the sheet has gone.
         .onChange(of: messageContext.cardQuote) { _, quote in
