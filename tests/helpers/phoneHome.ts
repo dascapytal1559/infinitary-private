@@ -85,6 +85,7 @@ import { raiseMoveCard, showMoveCardPast } from "./phoneMoveCard";
 import { phoneMoveReachControls } from "./phoneMoveReach";
 import { phoneNewCards } from "./phoneNewCards";
 import { phonePanelControls } from "./phonePanels";
+import { phoneProgramUpdatesStandIn } from "./phoneProgramUpdates";
 import { projectFilterCommand } from "./phoneProjectFilter";
 import {
   holdsPushCards,
@@ -551,6 +552,7 @@ export async function startPhoneHome(
   // first, so it never takes it (INF-2553); a number: it takes it and holds the answer that many ms (INF-7418's stall).
   let loseNextReply: "after" | "before" | number | undefined;
   const homeUpdate = phoneHomeUpdateStandIn();
+  const programUpdates = phoneProgramUpdatesStandIn(homeName);
   // The core's own id for the hero card (a first mate card's id is the core's, not the one asked for).
   let heroId = "";
   let sceneObservationReads = 0;
@@ -628,7 +630,7 @@ export async function startPhoneHome(
           refuseNext = undefined;
           throw new Error(words);
         }
-        const update = homeUpdate.answer(channel);
+        const update = homeUpdate.answer(channel) ?? programUpdates.answer(channel, args);
         if (update) return update as Awaited<ReturnType<typeof core.dispatch<typeof channel>>>;
         moveReach.heard(channel, args, actor);
         const result = await core.dispatch(channel, args, actor, viewer);
@@ -2881,13 +2883,6 @@ export async function startPhoneHome(
           result = { ok: true };
           break;
         }
-        case "POST home-update":
-          homeUpdate.set(await controlBody(request));
-          result = { ok: true };
-          break;
-        case "GET home-update-state":
-          result = homeUpdate.state();
-          break;
         case "POST lose-reply": {
           const said = await controlBody(request);
           const ask: { before?: boolean; holdMs?: number } = JSON.parse(said || "{}");
@@ -3127,10 +3122,12 @@ export async function startPhoneHome(
           result = { ok: true, before: { ...readings } };
           await removeEveryDevice(core, await controlBody(request));
           break;
-        // The stand-in Google (tests/helpers/phoneGoogle.ts) answers first; the heavy cards, the catch-up commands, the appearance commands, the take-over, the brings, a computer that cannot confirm, the secret uses, the project filter, the tasks-rest part, the run card, the launch pictures, the panels' runbook, app panel and press controls and the new cards answer every other request.
+        // The stand-in Google (tests/helpers/phoneGoogle.ts) answers first; the heavy cards, the catch-up commands, the appearance commands, the take-over, the brings, the computer's and its programs' updates, a computer that cannot confirm, the secret uses, the project filter, the tasks-rest part, the run card, the launch pictures, the panels' runbook, app panel and press controls and the new cards answer every other request.
         default:
           result = await phoneCrewCardCommand(core, `${request.method} ${command}`);
           result ??= await moveReach.command(`${request.method} ${command}`);
+          result ??= await homeUpdate.command(`${request.method} ${command}`, request);
+          result ??= await programUpdates.command(`${request.method} ${command}`, request);
           result ??= await heavyCards.command(`${request.method} ${command}`);
           result ??= await catchUp.command(`${request.method} ${command}`);
           result ??= await ssh.command(`${request.method} ${command}`, request);

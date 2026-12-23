@@ -1070,6 +1070,8 @@ The phone reads and updates the programs the crew runs on every computer through
 The line under the message box counts the program updates while any is offered or one runs, with Update; the computer's page in Settings always shows the Programs the crew runs row, with Update while any computer lists a program (`PhoneProgramUpdatesControls`, `PhoneProgramUpdatesViews.swift`).
 Update opens "Update 2 computers?" in a sheet as tall as its content: a row per computer with each listed program's versions and where its update stands, a computer too old to say which it runs asking for Infinitary there first, then Not now and Update, which are Escape and Return from a keyboard (`PhoneProgramUpdates`, `PhoneProgramUpdates.swift`).
 The message box holds that reading, so the line appears without a visit to Settings: the phone reads the list as it reaches the computer, then once a minute, and every second while an update runs (`readingProgramUpdates`).
+The phone test home answers every `inf:program-updates:*` request itself (`tests/helpers/phoneProgramUpdates.ts`), so a phone check never reads the release sites or runs the updaters of the programs its Mac has installed; it answers a computer with no program installed until a part asks for its list of offered updates.
+The `talk-drafts` part opens the phone on that list and reads the line under the message box, opens the list from the computer's row, updates both computers with one failing, and reads the line again after (`PhoneJourney+ProgramUpdates.swift`).
 
 ### Changes show at the tap
 

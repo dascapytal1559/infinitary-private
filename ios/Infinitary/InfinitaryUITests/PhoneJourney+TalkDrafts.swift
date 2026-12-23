@@ -182,6 +182,8 @@ extension PhoneJourney {
         let newerViewWrites = try XCTUnwrap(newerView["writes"] as? [[String: Any]])
         XCTAssertEqual(newerViewWrites.count, readingWrites.count + 1, "A newer view changes things on an older home its floor reaches")
         XCTAssertEqual((newerViewWrites.last?["args"] as? [[String: Any]])?.first?["text"] as? String, "Sent to an older computer")
+        // INF-623: with full contact again, the programs the crew runs are updated from the phone.
+        try await programUpdatesChecks()
 
         // INF-355: exercise first-after-relaunch paging and Send after the original journey.
         // Earlier relaunches here would erase that journey's in-session past-card prerequisite.
