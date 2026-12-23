@@ -16,8 +16,8 @@ import type { CardEvidence } from "./cardEvidence";
 import type { CardService } from "./cardService";
 import type { CardStage } from "./cardStage";
 import type { ReworkVerdict } from "./reworkHold";
-import type { TypedWake } from "./wakes";
 import type { MergeBehind, SettleFactsTarget } from "./settleCardFacts";
+import type { TypedWake } from "./wakes";
 
 /** Who resolved a card: `host` is the app's own choice under a Decision cards setting. */
 export type CardActor = "captain" | "firstmate" | "crewmate" | "host";

@@ -191,7 +191,11 @@ export class CardService {
         ? {
             wakeFirst: {
               raiseHeld: ({ minimized: _aside, ...card }) =>
-                this.put({ ...card, awaiting: "close-out", priority: this.topPriority(card.priority) }),
+                this.put({
+                  ...card,
+                  awaiting: "close-out",
+                  priority: this.topPriority(card.priority),
+                }),
               held: (cardId) => this.cards.get(cardId)?.awaiting === "close-out",
               showNow: (cardId) => this.releases.now(cardId),
               wakeAuthor: host.wakeAuthor,

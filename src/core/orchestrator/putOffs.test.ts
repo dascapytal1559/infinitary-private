@@ -447,7 +447,8 @@ describe("a put-off choice the app keeps (Not until…)", () => {
     expect(told.split("which the captain put off, comes back now")).toHaveLength(2);
     expect(h.supervisor.cards.putOffs.forTask(h.taskId)).toEqual([]);
 
-    const updated = "<p>The secrets settings change closed, so protected storage can go on now.</p>";
+    const updated =
+      "<p>The secrets settings change closed, so protected storage can go on now.</p>";
     // The awaited task closed, so its Not until goes with the update.
     await h.emitCard.run({
       ...STORAGE_QUESTION,
@@ -458,9 +459,9 @@ describe("a put-off choice the app keeps (Not until…)", () => {
         { id: "keep-off", label: "Leave it off" },
       ],
     });
-    expect(onStage(h.supervisor.cards.snapshot().find((shown) => shown.id === card.id) as Card)).toBe(
-      false,
-    );
+    expect(
+      onStage(h.supervisor.cards.snapshot().find((shown) => shown.id === card.id) as Card),
+    ).toBe(false);
     await h.endTurn();
     const stage = h.supervisor.cards.snapshot().filter(onStage);
     expect(stage.map((shown) => shown.id)).toEqual([card.id, plan.id]);
@@ -510,9 +511,9 @@ describe("a put-off choice the app keeps (Not until…)", () => {
     await h.endTurn();
     // Only the captain's word now brings the other card back, and the wake
     // that the first one came back was no move of the task's own.
-    expect(onStage(h.supervisor.cards.snapshot().find((card) => card.id === storage.id) as Card)).toBe(
-      true,
-    );
+    expect(
+      onStage(h.supervisor.cards.snapshot().find((card) => card.id === storage.id) as Card),
+    ).toBe(true);
     expect(h.supervisor.cards.putOffs.witness(h.taskId)).toBe("word");
   });
 
