@@ -53,7 +53,14 @@ export function startHomeAutomation({
   decisions: DecisionModels;
   supervisor: Pick<
     CrewSupervisor,
-    "askEnding" | "cards" | "hostOps" | "bindRuleNotes" | "holdRules" | "ruleStarts" | "waits" | "inPlaceWork"
+    | "askEnding"
+    | "cards"
+    | "hostOps"
+    | "bindRuleNotes"
+    | "holdRules"
+    | "ruleStarts"
+    | "waits"
+    | "inPlaceWork"
   >;
   broadcastEvent: (event: FmEvent) => void;
   /** Late-bound: the first mate is built after Automation. */
