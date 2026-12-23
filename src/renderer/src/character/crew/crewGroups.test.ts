@@ -2,7 +2,7 @@ import type { DeviceView } from "@shared/devices";
 import type { FmEvent } from "@shared/events";
 import { describe, expect, it } from "vitest";
 import { pickFrom, seededRandom } from "../../../../../tests/helpers/seededRandom";
-import { ComputerOrbits, HOME_COMPUTER } from "./computers";
+import { CLUSTER_LAYOUT, ComputerOrbits, HOME_COMPUTER } from "./computers";
 import {
   builtInProject,
   type CrewGroupingInput,
@@ -1002,6 +1002,10 @@ describe("the stage grouped by computer and then project", () => {
         wing.radius + 1e-9,
       );
     expect(frame.computerRings).toEqual([{ x: wing.x, y: wing.y, ring: expect.any(Number) }]);
+    // The captain's minimum-ring answer on INF-678's review: crew orbits stand clear of the wing's picture and name.
+    const ring = frame.computerRings?.[0]?.ring ?? 0;
+    for (const id of [STUDIO_WEB, STUDIO_SHOP])
+      expect(ring - at(id).radius).toBeGreaterThanOrEqual(CLUSTER_LAYOUT.middleClearPx);
   });
 
   it("draws a sun for a project on each computer that runs it", () => {

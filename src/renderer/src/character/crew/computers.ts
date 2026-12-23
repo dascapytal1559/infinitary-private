@@ -576,7 +576,12 @@ export class ComputerOrbits extends CrewOrbit {
     return [...units].map(([id, members]) => {
       const held = members.filter((peer) => (crewed.get(peer.id) ?? 0) > 0);
       const radii = held.map((peer) => this.groupRadius(crewed, peer.id));
-      const ring = organizationRing(radii);
+      // A wing's middle holds its computer's picture and name, kept clear as
+      // a computer's own cluster keeps them.
+      const ring = organizationRing(
+        radii,
+        this.isWing(members) ? CLUSTER_LAYOUT.middleClearPx : undefined,
+      );
       return { id, members, held, radii, ring, radius: ring.reach };
     });
   }

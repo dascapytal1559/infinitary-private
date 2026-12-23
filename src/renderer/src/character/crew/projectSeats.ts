@@ -95,9 +95,13 @@ function pack(
  * The ring an organization's crews share: how far each center stands from the
  * middle, how far the whole reaches along the plane, how far straight down the
  * screen it does over a whole turn, and each crew's angle. One crew alone sits
- * in the middle.
+ * in the middle. `middle` is the room, px, kept between the middle and the
+ * widest crew's orbit.
  */
-export function organizationRing(radii: readonly number[]): {
+export function organizationRing(
+  radii: readonly number[],
+  middle = ORGANIZATION_MIDDLE_PX,
+): {
   ring: number;
   reach: number;
   below: number;
@@ -107,7 +111,7 @@ export function organizationRing(radii: readonly number[]): {
   const { ring, angles } =
     radii.length < 2
       ? { ring: 0, angles: radii.map(() => 0) }
-      : pack(radii, ORGANIZATION_GAP_PX, widest + ORGANIZATION_MIDDLE_PX);
+      : pack(radii, ORGANIZATION_GAP_PX, widest + middle);
   const reach = ring + widest;
   return { ring, reach, below: reach * RING_REACH.y, angles };
 }
