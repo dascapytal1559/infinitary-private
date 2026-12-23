@@ -14,27 +14,35 @@ import {
 } from "node:http2";
 import type { AddressInfo } from "node:net";
 import { type Card, PRIORITY_CARD_BAND } from "@shared/cards";
-import {
-  DIRECT_PUSH_TOPIC,
-  type DirectPhonePushRegistration,
-  phonePushWithdrawalSchema,
-} from "@shared/phonePush";
+import { type PhonePushRegistration, phonePushWithdrawalSchema } from "@shared/phonePush";
 import { SECRETS_WORDS } from "@shared/secrets";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ApnsClient, type ApnsKey, type ApnsRequest } from "./apnsClient";
-import { cardNotifiers, directPayload, PhonePushes } from "./phonePush";
+import { cardNotifiers, PhonePushes } from "./phonePush";
+import {
+  DIRECT_PUSH_TOPIC,
+  directPayload,
+  directPushFetch,
+  PRIORITY_PUSH_HEADER,
+} from "./phonePushDirect";
 import { ask, fixture, scriptFolder } from "./secrets/settingsTestKit";
 import { SomeoneHere } from "./someoneHere";
 
 /**
  * A computer posting card pushes straight to Apple (docs/phone-push.md,
- * "Direct pushes"). Apple is a local HTTP/2 server that keeps each request
- * it gets and answers with the status a test names, or cuts the connection,
- * resets the push or stays silent as a failing network does; the key is a
- * real P-256 key, so the token's signature is checked with its public half,
- * as Apple does. The phone's side opens the sealed text as the page says a
- * phone does.
+ * "Direct pushes"): upstream's push sender posts through the fork's
+ * transport (`directPushFetch`), and the fork's phone registers as any phone
+ * does, with a grant it made itself (Kun's design pass, row 28, as the
+ * captain approved it). Apple is a local HTTP/2 server that keeps each
+ * request it gets and answers with the status a test names, or cuts the
+ * connection, resets the push or stays silent as a failing network does; the
+ * key is a real P-256 key, so the token's signature is checked with its
+ * public half, as Apple does. The relay is a stand-in that refuses the fork
+ * phone's grant with 403, as the real relay refuses a grant it did not sign.
+ * The phone's side opens the sealed text as the page says a phone does.
  */
+
+const RELAY = "https://relay.test/v1/push";
 
 type Received = {
   headers: IncomingHttpHeaders;
@@ -46,6 +54,8 @@ let apple: Http2Server;
 let received: Received[];
 type Answer = { status: number; reason?: string } | "cut" | "reset" | "silent";
 let answer: Answer;
+/** What Apple answers for one push address, before `answersFirst` and `answer`. */
+let answerFor: Map<string, Answer>;
 /** What Apple answers first, one each, before `answer`. */
 let answersFirst: Answer[];
 let connections: Set<Http2Session>;
@@ -82,6 +92,7 @@ beforeEach(async () => {
   received = [];
   answer = { status: 200 };
   answersFirst = [];
+  answerFor = new Map();
   connections = new Set();
   apple = createServer();
   apple.on("session", (session) => {
@@ -94,7 +105,8 @@ beforeEach(async () => {
     stream.on("end", () => {
       const connection = stream.session;
       received.push({ headers, body: Buffer.concat(chunks).toString("utf8"), connection });
-      const now = answersFirst.shift() ?? answer;
+      const token = String(headers[":path"]).replace("/3/device/", "");
+      const now = answerFor.get(token) ?? answersFirst.shift() ?? answer;
       if (now === "silent") return;
       if (now === "cut") {
         connection?.destroy();
@@ -118,13 +130,29 @@ afterEach(async () => {
   await new Promise<void>((resolve) => apple.close(() => resolve()));
 });
 
-function direct(withdrawals = false): DirectPhonePushRegistration {
+/**
+ * The fork's phone's registration, as its direct build hands it: an ordinary
+ * one, with a grant it made itself in the relay's shape, and the Priority
+ * cards only choice the build starts on.
+ */
+function forkPhone(withdrawals = false): PhonePushRegistration {
   return {
-    direct: true,
     token: "5f3c8e1a9b2d4c6e8f0a1b3c5d7e9f1a2b4c6d8e0f1a3b5c7d9e1f2a4b6c8d0e",
     environment: "production",
+    grant: `1797811200.${randomBytes(32).toString("base64url")}`,
     key: randomBytes(32).toString("base64url"),
+    cards: "priority",
     ...(withdrawals ? { withdrawals: true as const } : {}),
+  };
+}
+
+/** An App Store phone's registration, with the relay's grant; its address is not the fork's app's. */
+function appStorePhone(): PhonePushRegistration {
+  return {
+    token: "9a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f9",
+    environment: "production",
+    grant: `1797811200.${randomBytes(32).toString("base64url")}`,
+    key: randomBytes(32).toString("base64url"),
   };
 }
 
@@ -144,29 +172,46 @@ function openAsThePhone(keyText: string, sealed: string): { title: string; cardI
   return JSON.parse(text.toString("utf8"));
 }
 
-function sender(registrations: () => DirectPhonePushRegistration[], problems: string[] = []) {
+function sender(
+  registrations: () => PhonePushRegistration[],
+  problems: string[] = [],
+  { keyKept = true, relayStatus = 403 } = {},
+) {
   const client = new ApnsClient({ ...authorities, timeoutMs: 200 });
   const forgotten: string[] = [];
+  const relayPosts: { url: string; body: string; headers: Headers }[] = [];
   const clock = { now: 5_000_000 };
   const waits: { at: number; run: () => void }[] = [];
   let waited: (() => void) | undefined;
-  const pushes = new PhonePushes({
-    targets: () =>
-      registrations().map((registration, at) => ({ deviceId: `phone-${at}`, registration })),
-    forget: () => {
-      throw new Error("a direct phone has no relay grant to forget");
-    },
-    forgetDirect: (_deviceId, token) => forgotten.push(token),
-    direct: (request) => client.send(key, request),
-    relay: "https://relay.test/v1/push",
-    fetch: (() => {
-      throw new Error("a direct phone is never posted to the relay");
-    }) as unknown as typeof fetch,
+  const later = (run: () => void, ms: number) => {
+    waits.push({ at: clock.now + ms, run });
+    waited?.();
+  };
+  const targets = () =>
+    registrations().map((registration, at) => ({ deviceId: `phone-${at}`, registration }));
+  const pushes: PhonePushes = new PhonePushes({
+    targets,
+    forget: (_deviceId, grant) => forgotten.push(grant),
+    relay: RELAY,
+    fetch: directPushFetch({
+      relay: RELAY,
+      appleKey: { has: () => keyKept, send: (request) => client.send(key, request) },
+      targets,
+      wanted: (push) => pushes.wanted(push),
+      fetch: (async (url: string | URL | Request, init?: RequestInit) => {
+        relayPosts.push({
+          url: String(url),
+          body: String(init?.body),
+          headers: new Headers(init?.headers),
+        });
+        return new Response(null, { status: relayStatus });
+      }) as typeof fetch,
+      now: () => clock.now,
+      later,
+      onProblem: (text) => problems.push(text),
+    }),
     now: () => clock.now,
-    later: (run, ms) => {
-      waits.push({ at: clock.now + ms, run });
-      waited?.();
-    },
+    later,
     onProblem: (text) => problems.push(text),
   });
   /**
@@ -194,12 +239,12 @@ function sender(registrations: () => DirectPhonePushRegistration[], problems: st
     await answered;
     return ms;
   };
-  return { pushes, client, forgotten, clock, waits, quiet, nextWait };
+  return { pushes, client, forgotten, relayPosts, clock, waits, quiet, nextWait };
 }
 
 describe("a direct card push", () => {
   it("reaches Apple signed with the key, for the fork's app, carrying the relay's words and the card sealed under the phone's key", async () => {
-    const phone = direct();
+    const phone = forkPhone();
     const { pushes, client, clock } = sender(() => [phone]);
     pushes.send(NOTICE);
     await pushes.settled();
@@ -252,7 +297,7 @@ describe("a direct card push", () => {
 
   // The captain's ask: the fork's phone is notified of priority cards alone, not of every decision.
   it("goes only for a priority card, never an ordinary decision or reply", async () => {
-    const phone = direct();
+    const phone = forkPhone();
     const { pushes, client } = sender(() => [phone]);
     pushes.send({
       kind: "card",
@@ -277,7 +322,7 @@ describe("a direct card push", () => {
 
   // Kun's design pass, row 19 (approved by the captain): each phone picks which cards it is pushed.
   it("goes for every card and reply once the phone chose Every card", async () => {
-    const phone = { ...direct(), cards: "every" as const };
+    const phone = { ...forkPhone(), cards: "every" as const };
     const { pushes, client } = sender(() => [phone]);
     pushes.send({
       kind: "card",
@@ -300,7 +345,7 @@ describe("a direct card push", () => {
   });
 
   it("withdraws quietly: a background push that wakes the app, delivered once", async () => {
-    const phone = direct(true);
+    const phone = forkPhone(true);
     const { pushes, client } = sender(() => [phone]);
     pushes.send(NOTICE);
     await pushes.settled();
@@ -316,16 +361,17 @@ describe("a direct card push", () => {
     expect(body.aps.alert).toBeUndefined();
   });
 
+  // BadDeviceToken goes on to the relay, which refuses the fork phone's own grant, as for any address it cannot use.
   it("forgets a phone Apple no longer knows, on 410 and on BadDeviceToken", async () => {
     for (const refusal of [{ status: 410 }, { status: 400, reason: "BadDeviceToken" }]) {
       answer = refusal;
-      const phone = direct();
+      const phone = forkPhone();
       received = [];
       const { pushes, client, forgotten, waits } = sender(() => [phone]);
       pushes.send(NOTICE);
       await pushes.settled();
       client.close();
-      expect(forgotten).toEqual([phone.token]);
+      expect(forgotten).toEqual([phone.grant]);
       // The approved plan for incident alerts: a dead address is not tried again.
       expect(received).toHaveLength(1);
       expect(waits).toEqual([]);
@@ -336,7 +382,7 @@ describe("a direct card push", () => {
   it("holds a phone's approvals for a minute after Apple answers 429, tries none again, and does not forget it", async () => {
     answer = { status: 429, reason: "TooManyRequests" };
     const problems: string[] = [];
-    const { pushes, client, forgotten, clock, waits } = sender(() => [direct()], problems);
+    const { pushes, client, forgotten, clock, waits } = sender(() => [forkPhone()], problems);
     pushes.send(APPROVAL);
     await pushes.settled();
     pushes.send({ ...APPROVAL, cardId: "card-secrets-use-two" });
@@ -358,41 +404,20 @@ describe("a direct card push", () => {
 
   // A defect: a relay 503 held every push, so a relay phone paired beside the
   // fork's phone muted its priority cards, approvals and withdrawals for a minute.
-  it("keeps going to Apple while a relay 503 holds the relay's phones for its minute", async () => {
-    const phone = direct(true);
-    const relayPhone = {
-      token: "9a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f9",
-      environment: "production" as const,
-      grant: `1797811200.${randomBytes(32).toString("base64url")}`,
-      key: randomBytes(32).toString("base64url"),
-    };
-    const relayPosts: string[] = [];
-    const client = new ApnsClient({ ...authorities, timeoutMs: 200 });
+  it("keeps going to Apple while a relay 503 holds the relay's phone for its minute", async () => {
+    const phone = forkPhone(true);
+    const relayPhone = appStorePhone();
+    answerFor.set(relayPhone.token, { status: 400, reason: "DeviceTokenNotForTopic" });
     const problems: string[] = [];
-    const held: number[] = [];
-    let now = 5_000_000;
-    const pushes = new PhonePushes({
-      targets: () => [
-        { deviceId: "relay-phone", registration: relayPhone },
-        { deviceId: "fork-phone", registration: phone },
-      ],
-      forget: () => {
-        throw new Error("a 503 forgets nothing");
-      },
-      direct: (request) => client.send(key, request),
-      relay: "https://relay.test/v1/push",
-      fetch: (async (url: string | URL | Request) => {
-        relayPosts.push(String(url));
-        return new Response(null, { status: 503 });
-      }) as typeof fetch,
-      now: () => now,
-      later: (_run, ms) => held.push(ms),
-      onProblem: (text) => problems.push(text),
-    });
+    const { pushes, client, forgotten, relayPosts, clock, waits } = sender(
+      () => [relayPhone, phone],
+      problems,
+      { relayStatus: 503 },
+    );
 
     pushes.send(NOTICE);
     await pushes.settled();
-    now += 30_000;
+    clock.now += 30_000;
     const second = { ...NOTICE, cardId: "card-launch-venue", title: "Book the launch venue" };
     pushes.send(second);
     pushes.send(APPROVAL);
@@ -401,14 +426,23 @@ describe("a direct card push", () => {
     await pushes.settled();
     client.close();
 
-    expect(relayPosts).toEqual(["https://relay.test/v1/push"]);
-    expect(problems).toEqual(["the push relay refused a card push with 503"]);
-    const alerts = received.filter((post) => post.headers["apns-push-type"] === "alert");
+    expect(relayPosts.map(({ url }) => url)).toEqual([RELAY]);
+    expect(JSON.parse(relayPosts[0]?.body ?? "")).toMatchObject({
+      token: relayPhone.token,
+      grant: relayPhone.grant,
+    });
+    expect(problems).toContain("the push relay refused a card push with 503");
+    expect(forgotten).toEqual([]);
+    const alerts = received.filter(
+      (post) =>
+        post.headers["apns-push-type"] === "alert" &&
+        post.headers[":path"] === `/3/device/${phone.token}`,
+    );
     expect(
       alerts.map((post) => openAsThePhone(phone.key, JSON.parse(post.body).sealed).cardId).sort(),
     ).toEqual([NOTICE.cardId, second.cardId, APPROVAL.cardId].sort());
     // The fork's phone's first withdrawal goes at once, waiting for nothing.
-    expect(held).toEqual([]);
+    expect(waits).toEqual([]);
     const withdrawals = received.filter((post) => post.headers["apns-push-type"] === "background");
     expect(withdrawals).toHaveLength(1);
     const withdrawal = phonePushWithdrawalSchema.parse(
@@ -417,6 +451,49 @@ describe("a direct card push", () => {
     expect(withdrawal.cards.map((card) => card.cardId).sort()).toEqual(
       [NOTICE.cardId, second.cardId, APPROVAL.cardId].sort(),
     );
+  });
+
+  // Kun's design pass, row 28: the phone registers like any phone, so a relay phone's push is the relay's as before.
+  it("passes a relay phone's push to the relay unchanged, after Apple says its address is another app's, and an Android phone's without asking Apple", async () => {
+    const relayPhone = appStorePhone();
+    const androidPhone: PhonePushRegistration = {
+      service: "fcm",
+      token: `dQw4w9WgXcQ:APA91b${"F3kq9Zr2Lm7Tx0Vb5Nc8Hj1Pw4Ys6Ud".repeat(4)}`,
+      environment: "production",
+      grant: `1797811200.${randomBytes(32).toString("base64url")}`,
+      key: randomBytes(32).toString("base64url"),
+    };
+    answerFor.set(relayPhone.token, { status: 400, reason: "DeviceTokenNotForTopic" });
+    const { pushes, client, relayPosts } = sender(() => [relayPhone, androidPhone], [], {
+      relayStatus: 204,
+    });
+    pushes.send(NOTICE);
+    await pushes.settled();
+    client.close();
+
+    expect(received.map((post) => post.headers[":path"])).toEqual([
+      `/3/device/${relayPhone.token}`,
+    ]);
+    expect(relayPosts.map(({ url }) => url)).toEqual([RELAY, RELAY]);
+    expect(relayPosts.map(({ body }) => JSON.parse(body).service).sort()).toEqual(["apns", "fcm"]);
+    const post = relayPosts.find(({ body }) => JSON.parse(body).service === "apns");
+    expect(post?.headers.get(PRIORITY_PUSH_HEADER)).toBeNull();
+    expect(post?.headers.get("content-type")).toBe("application/json");
+    const body = JSON.parse(post?.body ?? "");
+    expect(Object.keys(body).sort()).toEqual([
+      "environment",
+      "grant",
+      "sealed",
+      "service",
+      "token",
+    ]);
+    expect(body).toMatchObject({
+      token: relayPhone.token,
+      grant: relayPhone.grant,
+      environment: "production",
+      service: "apns",
+    });
+    expect(openAsThePhone(relayPhone.key, body.sealed).cardId).toBe(NOTICE.cardId);
   });
 
   it("is built to the relay's payload, so a phone opens either alike", () => {
@@ -457,7 +534,7 @@ describe("a priority card's push that got no answer", () => {
 
   it("goes again twice, then is taken: it reaches the phone once and is withdrawn once seen", async () => {
     answersFirst = ["cut", "reset"];
-    const phone = direct(true);
+    const phone = forkPhone(true);
     const { pushes, client, clock, waits, quiet, nextWait } = sender(() => [phone]);
     const hourEnds = String((clock.now + 3_600_000) / 1000);
     pushes.send(NOTICE);
@@ -491,7 +568,7 @@ describe("a priority card's push that got no answer", () => {
   it("goes again after a cut, a reset and silence, which are no refusal, under one id Apple shows once", async () => {
     answersFirst = ["cut", "reset", "silent"];
     const problems: string[] = [];
-    const phone = direct();
+    const phone = forkPhone();
     const { pushes, client, waits, quiet, nextWait } = sender(() => [phone], problems);
     pushes.send(NOTICE);
     await quiet();
@@ -523,7 +600,7 @@ describe("a priority card's push that got no answer", () => {
     ];
     for (const [how, broadcast] of ends) {
       received = [];
-      const phone = direct();
+      const phone = forkPhone();
       const { pushes, client, waits, quiet, nextWait } = sender(() => [phone]);
       pushes.send(NOTICE);
       const tried = quiet();
@@ -541,10 +618,10 @@ describe("a priority card's push that got no answer", () => {
 
   it("stops once the phone hands a new address or a new key, which the sealed tries no longer fit", async () => {
     answer = "cut";
-    const phone = direct();
+    const phone = forkPhone();
     for (const handed of [
       { ...phone, token: "0".repeat(64) },
-      { ...phone, key: direct().key },
+      { ...phone, key: forkPhone().key },
     ]) {
       received = [];
       let now = phone;
@@ -561,7 +638,7 @@ describe("a priority card's push that got no answer", () => {
 
   it("is tried after growing gaps, and no more once its hour is over", async () => {
     answer = "cut";
-    const phone = direct();
+    const phone = forkPhone();
     const { pushes, client, clock, waits, quiet, nextWait } = sender(() => [phone]);
     const start = clock.now;
     pushes.send(NOTICE);
@@ -584,13 +661,15 @@ describe("a priority card's push that got no answer", () => {
       answersFirst = [refusal];
       received = [];
       const problems: string[] = [];
-      const { pushes, client, clock, waits } = sender(() => [direct()], problems);
+      const { pushes, client, clock, waits } = sender(() => [forkPhone()], problems);
       pushes.send(NOTICE);
       await pushes.settled();
       expect(received).toHaveLength(1);
       expect(waits).toEqual([]);
+      // The sender's own line follows, in the relay's words the transport answered it in.
       expect(problems).toEqual([
         `Apple refused a card push with ${refusal.status}${refusal.reason ? ` ${refusal.reason}` : ""}`,
+        "the push relay refused a card push with 429",
       ]);
       clock.now += 59_000;
       pushes.send({ ...NOTICE, cardId: "card-deploy-failing" });
@@ -619,7 +698,7 @@ describe("the home's notifiers", () => {
     currentUpdateSeen: false,
   };
   function homeNotifiers(
-    phone: DirectPhonePushRegistration,
+    phone: PhonePushRegistration,
     sent: ApnsRequest[],
     { keyKept = true, someoneHere = new SomeoneHere() } = {},
   ) {
@@ -627,7 +706,7 @@ describe("the home's notifiers", () => {
       notifications: { supported: () => false, focused: () => false, show: () => {} },
       someoneHere,
       switchedOn: () => true,
-      direct: {
+      appleKey: {
         has: () => keyKept,
         send: async (request: ApnsRequest) => {
           sent.push(request);
@@ -637,7 +716,6 @@ describe("the home's notifiers", () => {
       phones: {
         pushTargets: () => [{ deviceId: "phone-0", registration: phone }],
         forgetPush: () => {},
-        forgetDirectPush: () => {},
         letterBoxes: () => [],
         noteLetterRead: () => {},
         takeLetter: () => "ignored",
@@ -649,7 +727,7 @@ describe("the home's notifiers", () => {
   }
   async function homeWith(keyKept: boolean) {
     const sent: ApnsRequest[] = [];
-    const phone = direct();
+    const phone = forkPhone();
     const notifier = homeNotifiers(phone, sent, { keyKept });
     // The first broadcast is the stage as it stood; a card is new from the second.
     notifier.observe([]);
@@ -658,17 +736,17 @@ describe("the home's notifiers", () => {
     return { sent: sent.map(({ token }) => token), phone };
   }
 
-  it("send a direct phone its push while the key is kept", async () => {
+  it("send the fork's phone its push through the key while the key is kept", async () => {
     const { sent, phone } = await homeWith(true);
     expect(sent).toEqual([phone.token]);
   });
 
   // The captain's pick on HOS-68's plan: "Alert me for secret approvals too", as approvals can be given on the phone.
-  it("send a direct phone a secret approval at once and withdraw it once answered, and no other decision", async () => {
+  it("send the fork's phone a secret approval at once and withdraw it once answered, and no other decision", async () => {
     const secrets = fixture();
     await secrets.put("release-key");
     const script = await scriptFolder();
-    const phone = direct(true);
+    const phone = forkPhone(true);
     const sent: ApnsRequest[] = [];
     const someoneHere = new SomeoneHere();
     someoneHere.own(true);
@@ -724,8 +802,19 @@ describe("the home's notifiers", () => {
     expect(sent).toHaveLength(2);
   });
 
-  it("send a direct phone nothing while no key is kept", async () => {
-    const { sent } = await homeWith(false);
-    expect(sent).toEqual([]);
+  // Kun's design pass, row 28: with no key kept, the push goes to the relay as upstream's sender posts it.
+  it("send the fork's phone's push to the relay and none through the key while no key is kept", async () => {
+    const relayed: string[] = [];
+    vi.stubGlobal("fetch", async (url: string | URL | Request) => {
+      relayed.push(String(url));
+      return new Response(null, { status: 403 });
+    });
+    try {
+      const { sent } = await homeWith(false);
+      expect(sent).toEqual([]);
+      expect(relayed).toEqual(["https://relay.test/v1/push"]);
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 });

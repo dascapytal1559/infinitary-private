@@ -57,31 +57,12 @@ const fcmPushesFileSchema = z.strictObject({
     }),
   ),
 });
-/**
- * Where each phone's cards are pushed straight to Apple (contract change
- * `phone-push-direct`), in a file of its own for the same reason: a direct
- * registration has no grant, which `pushes.json` requires of every record.
- */
-const DIRECT_PUSHES_FILE = "push-direct.json";
-const directPushesFileSchema = z.strictObject({
-  version: z.literal(1),
-  devices: z.record(
-    z.string(),
-    z.strictObject({
-      token: apnsTokenSchema,
-      environment: phonePushEnvironmentSchema,
-      key: phonePushKeySchema,
-      at: z.number().int().nonnegative(),
-    }),
-  ),
-});
-/** One phone's kept registration, from any file, with the stamp it was handed at. */
+/** One phone's kept registration, from either file, with the stamp it was handed at. */
 type PushRecord = {
-  service: PhonePushService | "direct";
+  service: PhonePushService;
   token: string;
   environment: PhonePushEnvironment;
-  /** The relay's grant; a direct registration has none. */
-  grant?: string;
+  grant: string;
   key: string;
   at: number;
 };
@@ -249,14 +230,6 @@ export class PairingPushRecords {
           if (kept.at > (pushes.get(id)?.at ?? -1))
             pushes.set(id, { service: "fcm", environment: "production", ...kept });
       }
-      const directPath = join(this.dir, DIRECT_PUSHES_FILE);
-      if (existsSync(directPath)) {
-        const { devices } = directPushesFileSchema.parse(
-          JSON.parse(readFileSync(directPath, "utf8")),
-        );
-        for (const [id, kept] of Object.entries(devices))
-          if (kept.at > (pushes.get(id)?.at ?? -1)) pushes.set(id, { service: "direct", ...kept });
-      }
       this.pushes = pushes;
     } catch {
       this.pushesUnreadable = true;
@@ -347,17 +320,11 @@ export class PairingPushRecords {
       this.dropKeptKey(deviceId, before, undefined);
       return { kept: false };
     }
-    const { withdrawals, cards, token, environment, key } = registration;
+    if (this.refusedGrants.get(deviceId) === registration.grant) return { kept: false };
+    const { withdrawals, cards, service, token, environment, grant, key } = registration;
     const at = Math.max(this.now(), this.lastStamp + 1);
-    if ("direct" in registration) {
-      this.lastStamp = at;
-      this.pushes.set(deviceId, { service: "direct", token, environment, key, at });
-    } else {
-      if (this.refusedGrants.get(deviceId) === registration.grant) return { kept: false };
-      this.lastStamp = at;
-      const { service, grant } = registration;
-      this.pushes.set(deviceId, { service: service ?? "apns", token, environment, grant, key, at });
-    }
+    this.lastStamp = at;
+    this.pushes.set(deviceId, { service: service ?? "apns", token, environment, grant, key, at });
     this.savePushes();
     this.setWithdrawals(deviceId, withdrawals === true ? at : undefined);
     this.setCards(deviceId, cards);
@@ -432,7 +399,7 @@ export class PairingPushRecords {
    */
   forget(deviceId: string, grant: string): void {
     const kept = this.pushes.get(deviceId);
-    if (this.pushesUnreadable || kept?.service === "direct" || kept?.grant !== grant) return;
+    if (this.pushesUnreadable || kept?.grant !== grant) return;
     // The key stays in the letter file, so its box is still read and a
     // letter with a newer grant renews the registration (INF-5275).
     const withdrawals = !this.withdrawalsUnreadable && this.withdrawals.get(deviceId) === kept.at;
@@ -455,19 +422,6 @@ export class PairingPushRecords {
   }
 
   /**
-   * Apple said a direct phone's push address no longer works: the registration
-   * is forgotten unless the phone handed another address since, and the phone
-   * hands its new one at its next welcome.
-   */
-  forgetDirect(deviceId: string, token: string): void {
-    const kept = this.pushes.get(deviceId);
-    if (this.pushesUnreadable || kept?.service !== "direct" || kept.token !== token) return;
-    this.pushes.delete(deviceId);
-    this.setWithdrawals(deviceId, undefined);
-    this.savePushesOrSay();
-  }
-
-  /**
    * Each phone on the list whose box the computer reads (docs/phone-push.md,
    * "Letters"): one with a registration, by its key, or one whose grant the
    * relay refused, by the key kept then until 30 days after that grant would
@@ -481,8 +435,6 @@ export class PairingPushRecords {
       const state = this.letters.get(entry.id);
       const read = state?.read !== undefined ? { read: state.read } : {};
       const kept = this.pushes.get(entry.id);
-      // A direct phone leaves no letters: nothing of it waits at the relay.
-      if (kept?.service === "direct") return [];
       if (kept) return [{ deviceId: entry.id, key: kept.key, ...read }];
       if (!state?.key || !state.grant) return [];
       if (now > grantExpiry(state.grant) + LETTER_KEY_LAPSE_MS) {
@@ -514,7 +466,6 @@ export class PairingPushRecords {
     if (this.pushesUnreadable || this.lettersUnreadable || !this.matchesHome(deviceId))
       return "ignored";
     const kept = this.pushes.get(deviceId);
-    if (kept?.service === "direct") return "ignored";
     const state = this.letters.get(deviceId) ?? {};
     if ((kept?.key ?? state.key) !== key) return "ignored";
     if (state.at !== undefined && letter.at <= state.at) return "ignored";
@@ -629,17 +580,13 @@ export class PairingPushRecords {
   private savePushes(): void {
     const apns: Record<string, Omit<PushRecord, "service">> = {};
     const fcm: Record<string, Omit<PushRecord, "service" | "environment">> = {};
-    const direct: Record<string, Omit<PushRecord, "service" | "grant">> = {};
     for (const [id, { service, environment, ...kept }] of this.pushes) {
       if (service === "fcm") fcm[id] = kept;
-      else if (service === "direct") direct[id] = { ...kept, environment };
       else apns[id] = { ...kept, environment };
     }
     this.writeFile(PUSHES_FILE, { version: 1, devices: apns });
     if (Object.keys(fcm).length > 0 || existsSync(join(this.dir, FCM_PUSHES_FILE)))
       this.writeFile(FCM_PUSHES_FILE, { version: 1, devices: fcm });
-    if (Object.keys(direct).length > 0 || existsSync(join(this.dir, DIRECT_PUSHES_FILE)))
-      this.writeFile(DIRECT_PUSHES_FILE, { version: 1, devices: direct });
   }
 }
 
@@ -654,8 +601,6 @@ function registrationOf(
     ...(withdrawals ? { withdrawals: true as const } : {}),
     ...(cards ? { cards } : {}),
   };
-  if (kept.service === "direct" || grant === undefined)
-    return { direct: true, token, environment: kept.environment, key, ...also };
   return kept.service === "fcm"
     ? { service: "fcm", token, environment: "production", grant, key, ...also }
     : { token, environment: kept.environment, grant, key, ...also };

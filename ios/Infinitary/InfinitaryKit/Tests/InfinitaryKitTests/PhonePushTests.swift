@@ -202,9 +202,10 @@ struct PhonePushTests {
         #expect(outside.handed.last??.key == key)
     }
 
-    /// The captain's ask for the fork's phone (INF-243): a card push while the app is closed, straight from the Mac. A
-    /// direct build asks the relay for no grant, leaves it no letter, and hands its computer the address with no grant.
-    @MainActor @Test func aDirectBuildHandsItsAddressWithNoGrantAndAsksTheRelayForNothing() async throws {
+    /// The captain's ask for the fork's phone (INF-243): a card push while the app is closed, straight from the Mac. Kun's
+    /// design pass, row 28, as the captain approved it: the phone registers like any phone, so a direct build hands an
+    /// ordinary registration with a grant it made itself in the relay's shape, and asks the relay for nothing.
+    @MainActor @Test func aDirectBuildHandsAnOrdinaryRegistrationWithAGrantItMadeAndAsksTheRelayForNothing() async throws {
         let outside = Outside()
         let pushes = outside.pushes(direct: true)
         await pushes.kept([studio])?.value
@@ -212,15 +213,26 @@ struct PhonePushTests {
         await pushes.tokenArrived(address)
         await pushes.reached(computer: studio.pin, takesPushes: true, takesWithdrawals: true, hand: outside.hand)
         let key = try #require(outside.held?.computers?.first?.key)
-        var expected = PhonePushRegistration(token: token, environment: .production, grant: nil, key: key)
+        let handed = try #require(outside.handed.last ?? nil)
+        // The relay's own grant shape and life: ten digits of expiry, thirty days on, a dot and 43 base64url characters.
+        let grant = handed.grant
+        #expect(grant.wholeMatch(of: /\d{10}\.[A-Za-z0-9_-]{43}/) != nil)
+        #expect(grant.split(separator: ".").first == "\(Int(now.timeIntervalSince1970) + 30 * 86_400)")
+        var expected = PhonePushRegistration(token: token, environment: .production, grant: grant, key: key)
         expected.withdrawals = true
-        #expect(outside.handed.last == expected)
-        let argument = try #require(outside.handed.last??.argument)
-        #expect(argument["grant"] == nil)
-        #expect(argument["direct"] as? Bool == true)
-        #expect(argument["token"] as? String == token)
+        #expect(handed == expected)
+        let argument = handed.argument
+        #expect(argument["grant"] as? String == grant)
+        #expect(argument["direct"] == nil)
         #expect(outside.posts.isEmpty)
         #expect(outside.letters.isEmpty)
+        // The next run hands the same grant, which still lasts.
+        let next = outside.pushes(direct: true)
+        await next.kept([studio])?.value
+        await next.opened()
+        await next.tokenArrived(address)
+        await next.reached(computer: studio.pin, takesPushes: true, takesWithdrawals: true, hand: outside.hand)
+        #expect(outside.handed.last??.grant == grant)
     }
 
     /// A record that still holds a relay grant, as one kept before the build turned direct would, leaves the relay no letter.
@@ -240,12 +252,13 @@ struct PhonePushTests {
         await pushes.opened()
         await pushes.tokenArrived(address)
         await pushes.reached(computer: studio.pin, takesPushes: true, hand: outside.hand)
-        #expect(outside.handed.last??.grant == nil)
+        #expect(outside.handed.last??.grant == grant(expiring: 30))
         #expect(outside.letters.isEmpty)
         #expect(outside.posts.isEmpty)
     }
 
-    /// A computer without the push key answers kept: false; the phone then still asks the relay for nothing.
+    /// A computer that did not keep the registration answers kept: false; the phone then still asks the relay for nothing,
+    /// and makes a new grant at most once an hour, as a relay build asks the relay at most once an hour.
     @MainActor @Test func aDirectBuildNeverFallsBackToTheRelayWhenItsComputerRefuses() async throws {
         let outside = Outside()
         outside.keeps = false
@@ -254,7 +267,20 @@ struct PhonePushTests {
         await pushes.opened()
         await pushes.tokenArrived(address)
         await pushes.reached(computer: studio.pin, takesPushes: true, hand: outside.hand)
-        #expect(outside.handed.count >= 1)
+        #expect(outside.handed.count == 1)
+        let first = try #require(outside.handed.last ?? nil).grant
+        let again = outside.pushes(direct: true)
+        await again.opened()
+        await again.tokenArrived(address)
+        await again.reached(computer: studio.pin, takesPushes: true, hand: outside.hand)
+        #expect(outside.handed.count == 1)
+        outside.now = outside.now.addingTimeInterval(PhonePush.askEvery)
+        let later = outside.pushes(direct: true)
+        await later.opened()
+        await later.tokenArrived(address)
+        await later.reached(computer: studio.pin, takesPushes: true, hand: outside.hand)
+        #expect(outside.handed.count == 2)
+        #expect(outside.handed.last??.grant != first)
         #expect(outside.posts.isEmpty)
         #expect(outside.letters.isEmpty)
     }
