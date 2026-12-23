@@ -1,7 +1,7 @@
 import { existsSync, mkdirSync, readFileSync, utimesSync, writeFileSync } from "node:fs";
 import { delimiter, join } from "node:path";
 import { describe, expect, it, vi } from "vitest";
-import { heavyRunWords, phoneRunNeeds } from "../scripts/heavy-run-place";
+import { heavyRunWords, oneRunMostMib, phoneRunNeeds } from "../scripts/heavy-run-place";
 import { computerLines, declared, start } from "./helpers/heavyRunLine";
 import { scratchDir } from "./helpers/scratchDirs";
 
@@ -119,7 +119,8 @@ describe.runIf(process.platform === "darwin")(
 
     // The captain on INF-758: "We want one simulator per Mac to match upstreams." A gate of the iPhone and the iPad
     // that names no count asks for one simulator, measured on a 16-core, 64 GiB Mac at 15.0 GiB at the 90th
-    // percentile of the line's readings, and not for as many as the Mac's processors and memory would hold.
+    // percentile of the line's readings, and not for as many as the Mac's processors and memory would hold; a Mac
+    // whose line gives one run less memory than that gets its most instead.
     it("a local phone gate that names no simulator count asks the line for one simulator's needs", async () => {
       const { shell, runs } = await computerLine();
       const evidence = scratchDir("infinitary-heavy-phone-evidence-");
@@ -136,7 +137,10 @@ describe.runIf(process.platform === "darwin")(
           {
             taskId: "phone",
             state: "waiting",
-            demand: declared("phone", { processors: 4, memoryMib: 16_384 }),
+            demand: declared("phone", {
+              processors: 4,
+              memoryMib: Math.min(16_384, oneRunMostMib()),
+            }),
           },
         ]);
       } finally {

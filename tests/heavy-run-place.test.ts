@@ -14,6 +14,8 @@ import {
   heavyRunWords,
   journeyRunNeeds,
   LOCAL_RUN_MAX_PROCESSORS,
+  oneRunMostMib,
+  phoneRunNeeds,
   TYPECHECK_NEEDS,
   takeHeavyRunPlace,
   vitestRunNeeds,
@@ -442,6 +444,22 @@ function waitingProcess(pid: number): { waiter: boolean; esbuild: boolean } {
 // 256 MiB steps: check:changed 3110 MiB on 1 lane and 4171 MiB on 2, Vitest 5452 MiB on one worker
 // and 5408 MiB on two, a build 6087 MiB (scripts/heavy-run-place.ts).
 describe("repo checks and local Vitest runs in this computer's load line", () => {
+  // A one-simulator phone gate asks 16 GiB (scripts/heavy-run-place.ts), more than a 16 GiB Mac's line gives one
+  // run: 16,384 MiB less its margin of a tenth, in whole 256 MiB steps, is 14,592 MiB. The line refuses an ask past
+  // that as one that could never start, so the gate asks that most instead and runs.
+  it("a phone gate on a 16 GiB Mac asks no more memory than its line gives one run", () => {
+    const GIB = 1024 ** 3;
+    const noGroupLimit = Number.POSITIVE_INFINITY;
+    expect(phoneRunNeeds(1, oneRunMostMib(16 * GIB, noGroupLimit))).toEqual({
+      processors: 4,
+      memoryMib: 14_592,
+    });
+    expect(phoneRunNeeds(1, oneRunMostMib(64 * GIB, noGroupLimit))).toEqual({
+      processors: 4,
+      memoryMib: 16_384,
+    });
+  });
+
   it("sizes check:changed scopes within 4 processors and Vitest workers within 2", () => {
     expect(LOCAL_RUN_MAX_PROCESSORS).toBe(4);
     expect(checkChangedNeeds("none", 0)).toBeUndefined();
