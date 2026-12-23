@@ -3866,7 +3866,7 @@
         {
           "from": "in-sync",
           "to": "catching-up",
-          "why": "the home saved changes not yet sent",
+          "why": "a change the home saved has not reached it for two seconds",
           "by": "standby"
         },
         {

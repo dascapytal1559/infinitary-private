@@ -173,6 +173,7 @@ function stream(
 ) {
   const listeners = new Set<(deviceId: string) => void>();
   let views: StandbyView[] = [];
+  const told: StandbyView[][] = [];
   let gone = false;
   const underWay = new Set<Promise<unknown>>();
   const stagingDir = join(scratchDir("infinitary-standby-staging-"), "standby-stream");
@@ -236,6 +237,7 @@ function stream(
     },
     emit: (next) => {
       views = next;
+      told.push(next);
     },
     log: (line) => process.env.STANDBY_DEBUG && console.log(line),
     ...takeOver,
@@ -247,6 +249,20 @@ function stream(
     state: (deviceId: string) => {
       if (process.env.STANDBY_DEBUG) console.log(JSON.stringify(views));
       return views.find((view) => view.deviceId === deviceId);
+    },
+    /** Each line a computer's row read, in the order the windows were told, a line told twice in a row once. */
+    lines: (deviceId: string) => {
+      const lines: string[] = [];
+      for (const each of told) {
+        const view = each.find((one) => one.deviceId === deviceId);
+        const line = !view
+          ? "none"
+          : view.state === "catching-up"
+            ? `catching-up ${view.behind}`
+            : view.state;
+        if (lines.at(-1) !== line) lines.push(line);
+      }
+      return lines;
     },
     reach: (there: Computer, reach: boolean) => {
       there.reach = reach;
@@ -297,7 +313,7 @@ describe("keeping a copy on other computers", () => {
     writeFileSync(join(at.userData, "crewmates", "t2", "card.html"), "<p>hello</p>");
     rmSync(join(at.userData, "devices", "devices.json"));
     await s.rescan();
-    s.flush();
+    await s.settled();
     await until(
       () => state("one")?.state === "in-sync" && state("two")?.state === "in-sync",
       "in sync again",
@@ -440,7 +456,7 @@ describe("keeping a copy on other computers", () => {
     // Back to what the home last heard the copy held.
     writeFileSync(card, "<p>first</p>");
     await s.rescan();
-    s.flush();
+    await s.settled();
     await until(() => state("one")?.state === "in-sync", "in sync again");
     expect(recordDigest(copyOf(one))).toEqual(recordDigest(at.userData));
   });
@@ -774,7 +790,7 @@ describe("listing the record without holding the home", () => {
     expect(one.asks.filter((ask) => ask === STANDBY_APPLY_ORDER)).toEqual([]);
     writeFileSync(join(at.userData, "crewmates", "t1", "many", "0.jsonl"), '{"line":2}\n');
     await s.rescan();
-    s.flush();
+    await s.settled();
     await until(() => state("one")?.state === "in-sync", "in sync after the change");
     expect(one.asks.filter((ask) => ask === STANDBY_APPLY_ORDER)).toHaveLength(1);
     expect(recordDigest(copyOf(one))).toEqual(recordDigest(at.userData));
@@ -1065,7 +1081,7 @@ describe("a file that only grew", () => {
     s.name("two", true);
     const looked = async () => {
       await s.rescan();
-      s.flush();
+      await s.settled();
       await until(
         () => state("one")?.state === "in-sync" && state("two")?.state === "in-sync",
         "in sync",
@@ -1681,5 +1697,55 @@ describe("turning a copy off while its full copy crosses", () => {
       await there.keeper.answer(STANDBY_HELLO_ORDER, []);
       expect(await there.keeper.answer(channel, await args()), channel).toEqual(taken);
     }
+  });
+});
+
+describe("where a copy stands while the home saves", () => {
+  // The reported fault: on a busy home whose copy was healthy, the line
+  // under Can run your first mate changed between in sync and catching up
+  // several times a second (docs/devices.md, "Where each copy stands").
+  // Seconds between saves, read from a busy home's record database log.
+  const BUSY_HOME_GAPS_MS = [260, 270, 310, 260, 1090, 490, 130, 1990, 160, 250, 850, 20, 20, 140, 20];
+
+  it("a copy that keeps up with a busy home reads in sync from the first save to the last", async () => {
+    const at = home();
+    const one = computer("one");
+    const { s, state, lines } = stream(at, [one]);
+    s.start();
+    s.name("one", true);
+    await until(() => state("one")?.state === "in-sync", "in sync");
+    // A quiet moment first, as before a turn's saves: longer than a lag may read in sync.
+    await new Promise((resolve) => setTimeout(resolve, 2_500));
+    const before = lines("one").length;
+    for (const [index, gap] of BUSY_HOME_GAPS_MS.entries()) {
+      seedTask(at.tasks, { id: `busy-${index}`, title: `Busy ${index}`, status: "queued" });
+      await new Promise((resolve) => setTimeout(resolve, gap));
+    }
+    await s.settled();
+    expect(recordDigest(copyOf(one))).toEqual(recordDigest(at.userData));
+    expect(lines("one").slice(before - 1)).toEqual(["in-sync"]);
+  });
+
+  it("a copy whose change stays on its way reads catching up, then in sync once it lands", async () => {
+    const at = home();
+    const one = computer("one");
+    unwatched();
+    const { s, state } = stream(at, [one]);
+    s.start();
+    s.name("one", true);
+    await until(() => state("one")?.state === "in-sync", "in sync");
+    let release = () => {};
+    one.gate = new Promise((resolve) => {
+      release = resolve;
+    });
+    seedTask(at.tasks, { id: "slow", title: "Slow", status: "queued" });
+    s.flush();
+    await until(() => one.inFlight === 1, "the change on its way");
+    await until(() => state("one")?.state === "catching-up", "catching up");
+    expect(state("one")?.behind).toBe(1);
+    one.gate = undefined;
+    release();
+    await until(() => state("one")?.state === "in-sync", "in sync again");
+    expect(recordDigest(copyOf(one))).toEqual(recordDigest(at.userData));
   });
 });
