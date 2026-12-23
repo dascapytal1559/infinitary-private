@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "mac-lane-crew-priority-tests",
+      "reason": "List the three crew test files whose macOS-only priority cases ran nowhere in CI in the full check's Mac lane; only how the project is checked changes."
+    }
+  ]
+}

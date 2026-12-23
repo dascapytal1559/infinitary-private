@@ -49,6 +49,10 @@ export const MAC_UNIT_FILES = [
   "src/core/placed/fseventsdAutoRestart.integration.test.ts",
   // Native same-group fork/exec, macOS birth identities and receipt cancellation.
   "src/core/placed/loadLine.integration.test.ts",
+  // The fork's crew programs at utility QoS, read through macOS's taskpolicy and ps.
+  "src/core/antigravity/antigravitySession.integration.test.ts",
+  "src/core/claude/claudeClientProcess.integration.test.ts",
+  "src/core/hooks/hookRunner.integration.test.ts",
   // The disk floor reads native descriptors and process stops.
   "src/core/placed/diskBrake.integration.test.ts",
   // macOS's own record of which app a program was started for, which the task close reads.
