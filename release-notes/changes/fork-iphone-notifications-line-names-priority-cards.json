@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "fork-iphone-notifications-line-names-priority-cards",
+      "kind": "fix",
+      "title": "Choose which cards notify",
+      "body": "Before you turn on notifications, the fork's iPhone Notifications page now says they bring each priority card and each ask to use a secret, what it gets until you pick Every card, instead of every card and reply.",
+      "area": "fork",
+      "noPicture": "A fork build's note shows no pictures.",
+      "noDocsSite": "This fork publishes no help site.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

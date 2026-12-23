@@ -748,6 +748,7 @@
   "phoneSettingsNotificationsChosenOff": "Desactivadas en este {device}, así que {computer} no le envía ninguna.",
   "phoneSettingsNotificationsNeedPlay": "Desactivadas: las notificaciones necesitan los servicios de Google Play, que este {device} no tiene.",
   "phoneSettingsNotificationsNotAsked": "Desactivadas. Actívalas para ver cada tarjeta y respuesta nuevas de {computer} mientras Infinitary está cerrado.",
+  "phoneSettingsNotificationsNotAskedPriority": "Desactivadas. Actívalas para ver cada tarjeta con prioridad nueva de {computer}, y cada petición para usar un secreto, mientras Infinitary está cerrado.",
   "phoneSettingsNotificationsOff": "Desactivadas en los Ajustes de este {device}, así que {computer} no le envía ninguna.",
   "phoneSettingsNotificationsOn": "Activadas. Cada tarjeta y respuesta nuevas de {computer} llegan a este {device} mientras Infinitary está cerrado.",
   "phoneSettingsNotificationsOpen": "Cambiar en Ajustes",

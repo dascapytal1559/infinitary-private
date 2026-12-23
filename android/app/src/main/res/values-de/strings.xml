@@ -4569,6 +4569,7 @@
     <string name="phoneSettingsNotificationsChosenOff">Auf diesem %2$s aus, daher sendet %1$s ihm keine.</string>
     <string name="phoneSettingsNotificationsNeedPlay">Aus: Mitteilungen brauchen die Google Play-Dienste, die dieses %1$s nicht hat.</string>
     <string name="phoneSettingsNotificationsNotAsked">Aus. Schalte sie ein, um jede neue Karte und Antwort von %1$s zu sehen, während Infinitary geschlossen ist.</string>
+    <string name="phoneSettingsNotificationsNotAskedPriority">Aus. Schalte sie ein, um jede neue Karte mit Priorität von %1$s und jede Anfrage, ein Geheimnis zu verwenden, zu sehen, während Infinitary geschlossen ist.</string>
     <string name="phoneSettingsNotificationsOff">In den Einstellungen dieses %2$s aus, daher sendet %1$s ihm keine.</string>
     <string name="phoneSettingsNotificationsOn">Ein. Jede neue Karte und Antwort von %1$s erreicht dieses %2$s, während Infinitary geschlossen ist.</string>
     <string name="phoneSettingsNotificationsOpen">In den Einstellungen ändern</string>

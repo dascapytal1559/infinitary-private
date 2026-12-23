@@ -4721,6 +4721,7 @@
     <string name="phoneSettingsNotificationsChosenOff">Desativadas neste %2$s, então %1$s não envia nenhuma para ele.</string>
     <string name="phoneSettingsNotificationsNeedPlay">Desativadas: as notificações precisam dos serviços do Google Play, que este %1$s não tem.</string>
     <string name="phoneSettingsNotificationsNotAsked">Desativadas. Ative para ver cada cartão e resposta novos de %1$s enquanto o Infinitary está fechado.</string>
+    <string name="phoneSettingsNotificationsNotAskedPriority">Desativadas. Ative para ver cada cartão com prioridade novo de %1$s, e cada pedido para usar um segredo, enquanto o Infinitary está fechado.</string>
     <string name="phoneSettingsNotificationsOff">Desativadas nos Ajustes deste %2$s, então %1$s não envia nenhuma para ele.</string>
     <string name="phoneSettingsNotificationsOn">Ativadas. Cada cartão e resposta novos de %1$s chegam a este %2$s enquanto o Infinitary está fechado.</string>
     <string name="phoneSettingsNotificationsOpen">Mudar nos Ajustes</string>

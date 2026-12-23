@@ -702,6 +702,7 @@
   "phoneSettingsNotificationsChosenOff": "Đang tắt trên {device} này, nên {computer} không gửi thông báo nào.",
   "phoneSettingsNotificationsNeedPlay": "Đang tắt: thông báo cần dịch vụ Google Play, mà {device} này không có.",
   "phoneSettingsNotificationsNotAsked": "Đang tắt. Bật lên để xem từng thẻ mới và phản hồi từ {computer} khi Infinitary đang đóng.",
+  "phoneSettingsNotificationsNotAskedPriority": "Đang tắt. Bật lên để xem từng thẻ ưu tiên mới và yêu cầu dùng bí mật từ {computer} khi Infinitary đang đóng.",
   "phoneSettingsNotificationsOff": "Đang tắt trong Cài đặt của {device} này, nên {computer} không gửi thông báo nào.",
   "phoneSettingsNotificationsOn": "Đang bật. Từng thẻ mới và phản hồi từ {computer} sẽ đến {device} này khi Infinitary đang đóng.",
   "phoneSettingsNotificationsOpen": "Thay đổi trong Cài đặt",

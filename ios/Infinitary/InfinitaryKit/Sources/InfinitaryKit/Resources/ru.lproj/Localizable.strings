@@ -3958,6 +3958,7 @@
 "phoneSettingsNotificationsChosenOff" = "Выключены на этом %2$@, поэтому компьютер %1$@ не отправляет сюда уведомления.";
 "phoneSettingsNotificationsNeedPlay" = "Выключены: для уведомлений нужны сервисы Google Play, которых нет на этом %1$@.";
 "phoneSettingsNotificationsNotAsked" = "Выключены. Включите их, чтобы видеть каждую новую карточку и ответ с компьютера %1$@, пока приложение Infinitary закрыто.";
+"phoneSettingsNotificationsNotAskedPriority" = "Выключены. Включите их, чтобы видеть каждую новую приоритетную карточку с компьютера %1$@ и каждый запрос на использование секрета, пока приложение Infinitary закрыто.";
 "phoneSettingsNotificationsOff" = "Выключены в Настройках этого %2$@, поэтому компьютер %1$@ не отправляет сюда уведомления.";
 "phoneSettingsNotificationsOn" = "Включены. Каждая новая карточка и ответ с компьютера %1$@ приходят на этот %2$@, пока приложение Infinitary закрыто.";
 "phoneSettingsNotificationsOpen" = "Изменить в Настройках";

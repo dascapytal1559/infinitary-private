@@ -4873,6 +4873,7 @@
     <string name="phoneSettingsNotificationsChosenOff">Выключены на этом %2$s, поэтому компьютер %1$s не отправляет сюда уведомления.</string>
     <string name="phoneSettingsNotificationsNeedPlay">Выключены: для уведомлений нужны сервисы Google Play, которых нет на этом %1$s.</string>
     <string name="phoneSettingsNotificationsNotAsked">Выключены. Включите их, чтобы видеть каждую новую карточку и ответ с компьютера %1$s, пока приложение Infinitary закрыто.</string>
+    <string name="phoneSettingsNotificationsNotAskedPriority">Выключены. Включите их, чтобы видеть каждую новую приоритетную карточку с компьютера %1$s и каждый запрос на использование секрета, пока приложение Infinitary закрыто.</string>
     <string name="phoneSettingsNotificationsOff">Выключены в Настройках этого %2$s, поэтому компьютер %1$s не отправляет сюда уведомления.</string>
     <string name="phoneSettingsNotificationsOn">Включены. Каждая новая карточка и ответ с компьютера %1$s приходят на этот %2$s, пока приложение Infinitary закрыто.</string>
     <string name="phoneSettingsNotificationsOpen">Изменить в Настройках</string>

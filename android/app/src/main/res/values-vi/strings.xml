@@ -4417,6 +4417,7 @@
     <string name="phoneSettingsNotificationsChosenOff">Đang tắt trên %2$s này, nên %1$s không gửi thông báo nào.</string>
     <string name="phoneSettingsNotificationsNeedPlay">Đang tắt: thông báo cần dịch vụ Google Play, mà %1$s này không có.</string>
     <string name="phoneSettingsNotificationsNotAsked">Đang tắt. Bật lên để xem từng thẻ mới và phản hồi từ %1$s khi Infinitary đang đóng.</string>
+    <string name="phoneSettingsNotificationsNotAskedPriority">Đang tắt. Bật lên để xem từng thẻ ưu tiên mới và yêu cầu dùng bí mật từ %1$s khi Infinitary đang đóng.</string>
     <string name="phoneSettingsNotificationsOff">Đang tắt trong Cài đặt của %2$s này, nên %1$s không gửi thông báo nào.</string>
     <string name="phoneSettingsNotificationsOn">Đang bật. Từng thẻ mới và phản hồi từ %1$s sẽ đến %2$s này khi Infinitary đang đóng.</string>
     <string name="phoneSettingsNotificationsOpen">Thay đổi trong Cài đặt</string>

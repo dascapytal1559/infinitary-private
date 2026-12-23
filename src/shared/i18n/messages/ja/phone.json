@@ -702,6 +702,7 @@
   "phoneSettingsNotificationsChosenOff": "この {device} でオフにしているため、{computer} からは何も送られません。",
   "phoneSettingsNotificationsNeedPlay": "オフ：通知には Google Play 開発者サービスが必要ですが、この {device} にはありません。",
   "phoneSettingsNotificationsNotAsked": "オフです。オンにすると、Infinitary を閉じている間も {computer} からの新しいカードと返信が表示されます。",
+  "phoneSettingsNotificationsNotAskedPriority": "オフです。オンにすると、Infinitary を閉じている間も {computer} からの新しい最優先カードとシークレットの使用依頼が表示されます。",
   "phoneSettingsNotificationsOff": "この {device} の設定でオフになっているため、{computer} からは何も送られません。",
   "phoneSettingsNotificationsOn": "オンです。Infinitary を閉じている間も、{computer} からの新しいカードと返信がこの {device} に届きます。",
   "phoneSettingsNotificationsOpen": "設定で変更",

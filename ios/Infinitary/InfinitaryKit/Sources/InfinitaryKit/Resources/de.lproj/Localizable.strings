@@ -3958,6 +3958,7 @@
 "phoneSettingsNotificationsChosenOff" = "Auf diesem %2$@ aus, daher sendet %1$@ ihm keine.";
 "phoneSettingsNotificationsNeedPlay" = "Aus: Mitteilungen brauchen die Google Play-Dienste, die dieses %1$@ nicht hat.";
 "phoneSettingsNotificationsNotAsked" = "Aus. Schalte sie ein, um jede neue Karte und Antwort von %1$@ zu sehen, während Infinitary geschlossen ist.";
+"phoneSettingsNotificationsNotAskedPriority" = "Aus. Schalte sie ein, um jede neue Karte mit Priorität von %1$@ und jede Anfrage, ein Geheimnis zu verwenden, zu sehen, während Infinitary geschlossen ist.";
 "phoneSettingsNotificationsOff" = "In den Einstellungen dieses %2$@ aus, daher sendet %1$@ ihm keine.";
 "phoneSettingsNotificationsOn" = "Ein. Jede neue Karte und Antwort von %1$@ erreicht dieses %2$@, während Infinitary geschlossen ist.";
 "phoneSettingsNotificationsOpen" = "In den Einstellungen ändern";

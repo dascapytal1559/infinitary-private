@@ -4417,6 +4417,7 @@
     <string name="phoneSettingsNotificationsChosenOff">已在这台 %2$s 上关闭，所以 %1$s 不会给它发送任何通知。</string>
     <string name="phoneSettingsNotificationsNeedPlay">已关闭：通知需要 Google Play 服务，而这台 %1$s 没有。</string>
     <string name="phoneSettingsNotificationsNotAsked">已关闭。打开后，即使 Infinitary 没有打开，也能看到来自 %1$s 的每张新卡片和回复。</string>
+    <string name="phoneSettingsNotificationsNotAskedPriority">已关闭。打开后，即使 Infinitary 没有打开，也能看到来自 %1$s 的每张新优先卡片和每个使用机密的请求。</string>
     <string name="phoneSettingsNotificationsOff">已在这台 %2$s 的“设置”中关闭，所以 %1$s 不会给它发送任何通知。</string>
     <string name="phoneSettingsNotificationsOn">已打开。即使 Infinitary 没有打开，来自 %1$s 的每张新卡片和回复也会送到这台 %2$s。</string>
     <string name="phoneSettingsNotificationsOpen">在设置中更改</string>

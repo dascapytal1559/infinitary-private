@@ -817,6 +817,7 @@
   "phoneSettingsNotificationsChosenOff": "متوقفة على جهاز {device} هذا، لذا لا يرسل إليه {computer} شيئًا.",
   "phoneSettingsNotificationsNeedPlay": "متوقفة: تحتاج الإشعارات إلى خدمات Google Play، وجهاز {device} هذا لا يحتوي عليها.",
   "phoneSettingsNotificationsNotAsked": "متوقفة. شغّلها لترى كل بطاقة ورد جديدين من {computer} وInfinitary مغلق.",
+  "phoneSettingsNotificationsNotAskedPriority": "متوقفة. شغّلها لترى كل بطاقة جديدة ذات أولوية من {computer}، وكل طلب لاستخدام سر، وInfinitary مغلق.",
   "phoneSettingsNotificationsOff": "متوقفة في إعدادات جهاز {device} هذا، لذا لا يرسل إليه {computer} شيئًا.",
   "phoneSettingsNotificationsOn": "مشغّلة. تصل كل بطاقة ورد جديدين من {computer} إلى جهاز {device} هذا وInfinitary مغلق.",
   "phoneSettingsNotificationsOpen": "التغيير في الإعدادات",

@@ -3958,6 +3958,7 @@
 "phoneSettingsNotificationsChosenOff" = "已在這台 %2$@ 上關閉，所以 %1$@ 不會傳送任何通知給它。";
 "phoneSettingsNotificationsNeedPlay" = "已關閉：通知需要 Google Play 服務，而這台 %1$@ 沒有。";
 "phoneSettingsNotificationsNotAsked" = "已關閉。開啟後，即使 Infinitary 沒有開著，也能看到來自 %1$@ 的每張新卡片和回覆。";
+"phoneSettingsNotificationsNotAskedPriority" = "已關閉。開啟後，即使 Infinitary 沒有開著，也能看到來自 %1$@ 的每張新優先卡片和每個使用機密的請求。";
 "phoneSettingsNotificationsOff" = "已在這台 %2$@ 的「設定」中關閉，所以 %1$@ 不會傳送任何通知給它。";
 "phoneSettingsNotificationsOn" = "已開啟。即使 Infinitary 沒有開著，來自 %1$@ 的每張新卡片和回覆也會送到這台 %2$@。";
 "phoneSettingsNotificationsOpen" = "在設定中更改";

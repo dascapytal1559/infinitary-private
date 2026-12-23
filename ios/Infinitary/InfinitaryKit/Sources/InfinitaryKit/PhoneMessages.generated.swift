@@ -4115,6 +4115,7 @@ public enum PhoneMessages {
     public static func `phoneSettingsNotificationsChosenOff`(`computer`: String, `device`: String) -> String { PhoneWords.format("phoneSettingsNotificationsChosenOff", [`computer`, `device`]) }
     public static func `phoneSettingsNotificationsNeedPlay`(`device`: String) -> String { PhoneWords.format("phoneSettingsNotificationsNeedPlay", [`device`]) }
     public static func `phoneSettingsNotificationsNotAsked`(`computer`: String) -> String { PhoneWords.format("phoneSettingsNotificationsNotAsked", [`computer`]) }
+    public static func `phoneSettingsNotificationsNotAskedPriority`(`computer`: String) -> String { PhoneWords.format("phoneSettingsNotificationsNotAskedPriority", [`computer`]) }
     public static func `phoneSettingsNotificationsOff`(`computer`: String, `device`: String) -> String { PhoneWords.format("phoneSettingsNotificationsOff", [`computer`, `device`]) }
     public static func `phoneSettingsNotificationsOn`(`computer`: String, `device`: String) -> String { PhoneWords.format("phoneSettingsNotificationsOn", [`computer`, `device`]) }
     public static func `phoneSettingsNotificationsOpen`() -> String { PhoneWords.format("phoneSettingsNotificationsOpen", []) }
@@ -12954,6 +12955,7 @@ extension PhoneWords {
         "phoneSettingsNotificationsChosenOff": ["computer", "device"],
         "phoneSettingsNotificationsNeedPlay": ["device"],
         "phoneSettingsNotificationsNotAsked": ["computer"],
+        "phoneSettingsNotificationsNotAskedPriority": ["computer"],
         "phoneSettingsNotificationsOff": ["computer", "device"],
         "phoneSettingsNotificationsOn": ["computer", "device"],
         "phoneSettingsNotificationsOpen": [],

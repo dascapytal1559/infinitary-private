@@ -4115,6 +4115,7 @@ object PhoneMessages {
     fun `phoneSettingsNotificationsChosenOff`(`computer`: String, `device`: String): String = PhoneWords.format("phoneSettingsNotificationsChosenOff", listOf(`computer`, `device`))
     fun `phoneSettingsNotificationsNeedPlay`(`device`: String): String = PhoneWords.format("phoneSettingsNotificationsNeedPlay", listOf(`device`))
     fun `phoneSettingsNotificationsNotAsked`(`computer`: String): String = PhoneWords.format("phoneSettingsNotificationsNotAsked", listOf(`computer`))
+    fun `phoneSettingsNotificationsNotAskedPriority`(`computer`: String): String = PhoneWords.format("phoneSettingsNotificationsNotAskedPriority", listOf(`computer`))
     fun `phoneSettingsNotificationsOff`(`computer`: String, `device`: String): String = PhoneWords.format("phoneSettingsNotificationsOff", listOf(`computer`, `device`))
     fun `phoneSettingsNotificationsOn`(`computer`: String, `device`: String): String = PhoneWords.format("phoneSettingsNotificationsOn", listOf(`computer`, `device`))
     fun `phoneSettingsNotificationsOpen`(): String = PhoneWords.format("phoneSettingsNotificationsOpen", listOf())
