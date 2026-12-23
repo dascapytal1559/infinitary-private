@@ -102,7 +102,7 @@ extension PhoneCardPane {
     /// the command runs and raises it again with its outcome; a run it cannot start keeps the card and says why.
     func runStepPassword(_ press: PhoneStepPassword) {
         // The button's own guards: a Return in the field passes no other check, and the field empties only for a send.
-        guard !card.isPast, !host.changing, session.canChange, host.revealed else { return }
+        guard !card.isPast, !host.changing, session.canChange, host.cardReady else { return }
         let computer = (press.computers.first { $0.id == stepComputer } ?? press.computers[0]).id
         switch PhoneStepPassword.typed(stepPassword) {
         case .nothing: stepFocus = true
