@@ -490,9 +490,10 @@ describe("a put-off choice the app keeps (Not until…)", () => {
       ],
     });
     await h.endTurn();
-    const [storage, rotation] = ["Turn protected storage", "Rotate the integration"].map(
-      (title) => h.supervisor.cards.snapshot().find((card) => card.title.startsWith(title)) as Card,
-    );
+    const titled = (title: string) =>
+      h.supervisor.cards.snapshot().find((card) => card.title.startsWith(title)) as Card;
+    const storage = titled("Turn protected storage");
+    const rotation = titled("Rotate the integration");
     h.supervisor.cardActions.act(storage.id, "after-settings");
     await settle();
     await h.scheduler.settled();

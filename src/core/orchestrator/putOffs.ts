@@ -49,13 +49,18 @@ type PutOffsHost = {
   cardStore: CardStore;
   /** Raise the stored card again under its own id (`CardService.put`, which reopens its row). */
   raise(card: Card): void;
+  /** How a card comes back held for its author; absent, no author can be woken and every card comes back at once. */
+  wakeFirst?: WakeFirst;
+};
+
+type WakeFirst = {
   /** Raise it again held off the stage until its author closes out (`Card.awaiting`). */
   raiseHeld(card: Card): void;
   /** Whether the open card is still held off the stage for its author's close-out. */
   held(cardId: string): boolean;
   /** A card held for its author's close-out reaches the stage now, as that close-out would show it. */
   showNow(cardId: string): void;
-  wakeAuthor?: CardServiceHost["wakeAuthor"];
+  wakeAuthor: NonNullable<CardServiceHost["wakeAuthor"]>;
 };
 
 /**
@@ -290,22 +295,22 @@ export class PutOffs {
     this.host.cardStore.keepPutOff(cardId, undefined);
     const author = wake ? this.authorOf(card) : undefined;
     const moment = this.momentOf(putOff.until);
-    const wakeAuthor = this.host.wakeAuthor;
-    if (!author || !moment || !wakeAuthor) {
+    const first = this.host.wakeFirst;
+    if (!author || !moment || !first) {
       this.host.raise(card);
       return true;
     }
     this.back.set(cardId, putOff.task);
-    this.host.raiseHeld(card);
+    first.raiseHeld(card);
     const facts = {
       kind: "put-off-back" as const,
       to: author.kind,
       card: { id: card.id, title: card.title },
       moment,
     };
-    void wakeAuthor(author, { facts }, cardId).catch((caught: unknown) => {
+    void first.wakeAuthor(author, { facts }, cardId).catch((caught: unknown) => {
       console.warn("[cards] a put-off card's author could not be woken:", caught);
-      this.host.showNow(cardId);
+      first.showNow(cardId);
     });
     return true;
   }
@@ -341,7 +346,7 @@ export class PutOffs {
 
   /** Whether the card is held off the stage for its author since its put-off's moment came. */
   heldBack(cardId: string): boolean {
-    if (this.back.has(cardId) && this.host.held(cardId)) return true;
+    if (this.back.has(cardId) && this.host.wakeFirst?.held(cardId)) return true;
     this.back.delete(cardId);
     return false;
   }
@@ -363,7 +368,7 @@ export class PutOffs {
     const entries = this.forTask(taskId);
     const held = this.heldFor(taskId);
     for (const { card, putOff } of entries) this.raise(card, putOff);
-    for (const cardId of held) this.host.showNow(cardId);
+    for (const cardId of held) this.host.wakeFirst?.showNow(cardId);
     return entries.length + held.length;
   }
 

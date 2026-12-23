@@ -929,6 +929,34 @@ const CASES: WordsCases<CrewmateOtherWakeKind> = {
       words: 'The captain closed your card "Coverage measured" (card-n) without choosing.',
     },
   ],
+  "put-off-back": [
+    {
+      name: "a crewmate's card back at the task it waited on closing (the put-off refresh plan)",
+      wake: {
+        facts: {
+          kind: "put-off-back",
+          to: "crewmate",
+          card: { id: "card-p", title: "Turn on protected storage?" },
+          moment: { kind: "close", task: "INF-758" },
+        },
+      },
+      words:
+        'Your card "Turn on protected storage?" (card-p), which the captain put off, comes back now: INF-758 closed. It reaches them on top of the stack when your turn ends. First bring its facts up to date with emit_card under the same id, or leave it as it is.',
+    },
+    {
+      name: "the first mate's own card back at an event (the put-off refresh plan)",
+      wake: {
+        facts: {
+          kind: "put-off-back",
+          to: "firstmate",
+          card: { id: "card-fm-line", title: "Move the line home?" },
+          moment: { kind: "event", integration: "github", event: "pull_request.closed" },
+        },
+      },
+      words:
+        '[fm-op] Your card "Move the line home?" (card-fm-line), which the captain put off, comes back now: "pull_request.closed" came from github. It reaches them on top of the stack when this turn ends. First bring its facts up to date with emit_card under the same id, or leave it as it is.',
+    },
+  ],
   "thread-reply": [
     {
       name: "a reply naming its message, with answers",
