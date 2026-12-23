@@ -1,3 +1,4 @@
+import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import {
   existsSync,
@@ -368,6 +369,29 @@ describe.runIf(process.platform === "linux")("an Antigravity crewmate's program 
     expect(readFileSync(`/proc/${programs[0]}/oom_score_adj`, "utf8").trim()).toBe(
       String(TASK_OOM_SCORE_ADJ),
     );
+  });
+});
+
+// The captain on HOS-239: "move crew builds down to twenty", every crew agent's program below
+// the services they run. `ps` reads the scheduler's current priority, which the clamp caps
+// at utility's (INF-723).
+describe.runIf(process.platform === "darwin")("an Antigravity crewmate's program on a Mac", () => {
+  it("runs at utility priority or under it", async () => {
+    // macOS's base priority for utility QoS (xnu's BASEPRI_UTILITY).
+    const UTILITY = 20;
+    const run = setUp({
+      version: "1.5.4",
+      models: [GEMINI],
+      currentModel: GEMINI.id,
+      turns: [[{ say: "Done." }]],
+    });
+    await run.start();
+    const scenarioPath = join(dirname(run.cwd), "scenario.json");
+    const programs = execFileSync("ps", ["-axww", "-o", "pri=,args="], { encoding: "utf8" })
+      .split("\n")
+      .filter((line) => line.includes(scenarioPath));
+    expect(programs).toHaveLength(1);
+    expect(Number(programs[0]?.trim().split(/\s+/)[0])).toBeLessThanOrEqual(UTILITY);
   });
 });
 

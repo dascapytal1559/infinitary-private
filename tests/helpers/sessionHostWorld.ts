@@ -346,6 +346,8 @@ export async function placed(
     grok?: ModelRuntime;
     /** The computer's own administrator policy (`SessionHostOptions.policy`). */
     policy?: SessionHostOptions["policy"];
+    /** The home takes it for a separate Mac that runs work, as the Mac mini is. */
+    separateMac?: true;
   } = {},
 ) {
   const home = standInHome();
@@ -354,6 +356,7 @@ export async function placed(
     onProblem: () => {},
     interfaces: () => ({}),
     ownUid: 501,
+    ...(options.separateMac ? { joinsFromAnotherMac: true } : {}),
   });
   pairings.push(pairing);
   const port = await claimedPort();

@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "fork-crew-work-below-your-services",
+      "kind": "improvement",
+      "title": "Crew work below your services",
+      "body": "On both Macs, every crewmate's agent, shell, build and test now runs at a lower priority than your own services, so your pages stay quick while the crew is busy; the first mate keeps the app's priority.",
+      "area": "fork",
+      "noPicture": "A fork build's note shows no pictures.",
+      "noDocsSite": "This fork publishes no help site.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

@@ -301,8 +301,8 @@ export async function startConversations(options: {
   /** The last run of the work here ended without its stop (src/core/runNote.ts). */
   lastRunEndedUnexpectedly?: true;
   /**
-   * Whether a crewmate's builds and tests here stay below the UI: on the
-   * home's own Mac, whose window draws the character (`separateMac`).
+   * Whether a crewmate's builds and tests here stay below the UI and the
+   * person's services, as they do on every Mac that runs work.
    */
   belowUi: boolean;
   /** Whether it runs from a packaged app: an unpackaged one may name its own Exa Free (`exaFreeUrl`). */
@@ -357,8 +357,6 @@ export async function startConversations(options: {
     onExit: (exit) => host?.jobExit(exit),
     now: ticker.now,
     ...(options.shellGroups ? { shellGroups: options.shellGroups } : {}),
-    // Below the UI on the home's own Mac, where its window draws the
-    // character; on a separate Mac, at the run's own priority.
     belowUi: options.belowUi,
   });
   // Each task's own browser, here beside its shell (docs/task-browser.md,

@@ -2,6 +2,7 @@ import { type ChildProcess, spawn } from "node:child_process";
 import type { Options } from "@anthropic-ai/claude-agent-sdk";
 import { processRoots } from "../placed/processRoots";
 import { asTaskProgram } from "../taskPrograms";
+import { atUtilityQos } from "../utilityQos";
 
 /**
  * The Claude client a session's query runs, spawned by the app through the
@@ -50,7 +51,10 @@ const CLAUDE_CLIENT_LABEL = "Claude Code";
  * The client's stderr goes to the host log. With an owner, the client's PID
  * is that task's process root until it exits (docs/helper.md, "Running
  * tasks' resource use"), and it starts as a task's program, which Linux's
- * out-of-memory killer picks before the app (`asTaskProgram`).
+ * out-of-memory killer picks before the app (`asTaskProgram`). On a Mac a
+ * client with an owner, and every shell, build and test it starts, runs at
+ * utility QoS on every Mac, below the person's services (`atUtilityQos`);
+ * the first mate's own client has no owner and keeps the app's priority.
  */
 export function claudeClientSpawn(input: {
   stderr?: (data: string) => void;
@@ -58,13 +62,14 @@ export function claudeClientSpawn(input: {
   exit?: ClaudeClientExit;
 }): NonNullable<Options["spawnClaudeCodeProcess"]> {
   return (options) => {
-    const command =
-      input.owner !== undefined
-        ? asTaskProgram(options.command, options.args, undefined, {
-            owner: input.owner,
-            label: CLAUDE_CLIENT_LABEL,
-          })
-        : { file: options.command, args: options.args };
+    let command = { file: options.command, args: options.args };
+    if (input.owner !== undefined) {
+      const below = atUtilityQos(options.command, options.args);
+      command = asTaskProgram(below.file, below.args, undefined, {
+        owner: input.owner,
+        label: CLAUDE_CLIENT_LABEL,
+      });
+    }
     const child = spawn(command.file, command.args, {
       cwd: options.cwd,
       // The SDK received the session’s already-filtered hostEnv; do not re-add ambient switches or credentials.

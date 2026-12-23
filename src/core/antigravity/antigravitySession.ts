@@ -27,6 +27,7 @@ import { ShellCalls } from "../session/shellCalls";
 import { claimStagingFolder, type StagingFolder } from "../session/stagingFolders";
 import { CLAUDE_SEAT_TOOL_SERVER } from "../storage/sessionReader";
 import { asTaskProgram } from "../taskPrograms";
+import { atUtilityQos } from "../utilityQos";
 import { ACP_AUTH_REQUIRED, AcpConnection, AcpError, AcpTimeout, isRecord } from "./acpConnection";
 import {
   antigravityModelRefusal,
@@ -569,15 +570,19 @@ export class AntigravitySession implements ModelSession {
       programsOnLink.set(ownSignInLink, (programsOnLink.get(ownSignInLink) ?? 0) + 1);
     let acp: AcpConnection;
     try {
-      // A crewmate's program is a task's program for Linux's out-of-memory killer (../taskPrograms.ts).
+      // A crewmate's program is a task's program for Linux's out-of-memory killer
+      // (../taskPrograms.ts), and on a Mac runs at utility QoS with everything it
+      // starts (../utilityQos.ts). The first mate's own client stays in the app's
+      // group, at the app's priority.
+      const firstMate = this.spec.owner === FIRSTMATE_SESSION_ID;
+      const below = firstMate
+        ? { file: launch.command, args: [...launch.args] }
+        : atUtilityQos(launch.command, launch.args);
       const program = asTaskProgram(
-        launch.command,
-        launch.args,
+        below.file,
+        below.args,
         this.deps.platform ?? hostPlatform(),
-        // The first mate's own client stays in the app's group.
-        this.spec.owner === FIRSTMATE_SESSION_ID
-          ? undefined
-          : { owner: this.spec.owner, label: ANTIGRAVITY_PROGRAM_LABEL },
+        firstMate ? undefined : { owner: this.spec.owner, label: ANTIGRAVITY_PROGRAM_LABEL },
       );
       acp = new AcpConnection(
         { command: program.file, args: program.args, cwd: this.spec.cwd, env: launchEnv },

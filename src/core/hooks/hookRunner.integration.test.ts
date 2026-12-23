@@ -168,6 +168,24 @@ describe.skipIf(windows)("a hook under sh", () => {
     },
   );
 
+  // The captain on HOS-239: "move crew builds down to twenty", every crew program below the
+  // services they run. As in jobManager.test.ts (INF-723), the hook asks for an app's priority
+  // (`taskpolicy -a`) and stays at utility's or under it below the clamp.
+  it.runIf(process.platform === "darwin")(
+    "runs the hook at utility priority or under it",
+    async () => {
+      // macOS's base priority for utility QoS (xnu's BASEPRI_UTILITY).
+      const UTILITY = 20;
+      const pre = await before(
+        `cat >/dev/null; echo "priority $(/usr/sbin/taskpolicy -a /bin/sh -c 'ps -o pri= -p $$')" >&2; exit 1`,
+      );
+      const said = pre.notes.join("\n");
+      const priority = /priority\s+(\d+)/.exec(said)?.[1];
+      expect(priority, said).toBeDefined();
+      expect(Number(priority)).toBeLessThanOrEqual(UTILITY);
+    },
+  );
+
   it("still stops the call on exit 2", async () => {
     const pre = await before(`echo "no bulk deletes" >&2; exit 2`);
     expect(pre.stop).toMatchObject({ answer: "deny" });

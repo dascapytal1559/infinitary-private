@@ -227,10 +227,8 @@ describe("JobManager (R2: the exit is the wake)", () => {
     );
   });
 
-  // INF-247: a crewmate placed on a separate Mac that runs work starved
-  // behind that Mac's other work at utility priority, so its commands run at
-  // the run's own priority there; the home's, and another user's work on the
-  // home's own Mac, stay below the UI (captain on INF-255).
+  // A crewmate's commands run below the UI on every Mac that runs work (captain
+  // on INF-255 and HOS-239); `belowUi: false` runs them at the run's own priority.
   // INF-723: `ps` reads the scheduler's current priority, which sinks below
   // its base under load, so two readings taken apart need not match. The
   // clamp is read as the ceiling it is instead: a shell that asks for an
