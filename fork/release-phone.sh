@@ -217,6 +217,9 @@ step "checking that the app finds every library its archive carries, as upstream
 # an import, checks nothing and ends well.
 run node "$(cd "$src" && pwd -P)/scripts/phone-bundle-loads.ts" "$APP_BUNDLE"
 
+step "checking how deeply the app's view types nest, which the phone's 1 MB main-thread stack bounds"
+run node "$(cd "$src" && pwd -P)/fork/phone-type-depth.ts" "$ARCHIVE"
+
 if [[ "$MODE" == release ]]; then
   step "checking the signed parts' entitlements"
   # The keychain groups the phone's code names, which the app must hold.

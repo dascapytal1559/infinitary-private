@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "fork-card-faces-kept-shallow-on-the-phone",
+      "kind": "fix",
+      "title": "Card faces kept shallow on the phone",
+      "body": "The fork's iPhone and iPad app no longer risks closing as it opens while it draws the first card on Home.",
+      "area": "fork",
+      "noPicture": "A fork build's note shows no pictures.",
+      "noDocsSite": "This fork publishes no help site.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}
