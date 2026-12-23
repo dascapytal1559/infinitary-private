@@ -1,6 +1,8 @@
+import { resolve } from "node:path";
 import * as m from "@shared/i18n/messages.generated";
 import { defaultBranchName, resolveCommit } from "./changeReading";
 import { git } from "./git";
+import { commonDir } from "./worktreePool";
 
 /**
  * What a local land wrote: the commit the branch it went into stands at
@@ -81,6 +83,65 @@ export async function landBesideFolder(input: {
   ]);
   await git(repoDir, ["update-ref", "-m", reason, ref, commit, target]);
   return { mode: "merge", landed: { sha: commit, from: target } };
+}
+
+/** The landing each repository runs now or last queued, by its shared git directory. */
+const landings = new Map<string, Promise<unknown>>();
+
+/**
+ * Runs `land` after every earlier land into the same repository settles, as
+ * every local land must from its first read of the branches: a merge that
+ * read the folder's HEAD while another land was fast-forwarding it takes that
+ * land's new files for local changes, and git's own retreat from the merge
+ * puts the folder's files back to the HEAD it read, leaving the other land's
+ * work staged as a revert. A land that waits says so in the log, which is how
+ * often two lands meet.
+ */
+export async function oneLandAtATime<T>(
+  workspace: { repoDir: string; branch: string },
+  land: () => Promise<T>,
+): Promise<T> {
+  const key = await commonDir(workspace.repoDir).catch(() => resolve(workspace.repoDir));
+  const previous = landings.get(key);
+  if (previous)
+    console.info(
+      `[workspace] landing ${workspace.branch} waits for the landing before it in ${key}`,
+    );
+  const run = (previous ?? Promise.resolve()).catch(() => {}).then(land);
+  landings.set(key, run);
+  try {
+    return await run;
+  } finally {
+    if (landings.get(key) === run) landings.delete(key);
+  }
+}
+
+export async function mergeInFolder(input: {
+  repoDir: string;
+  branch: string;
+  into: string;
+  head: string;
+  message: string;
+}): Promise<void> {
+  const { repoDir, branch, into, head, message } = input;
+  try {
+    await git(repoDir, ["merge", "--no-ff", "-m", message, head]);
+  } catch (caught) {
+    await git(repoDir, ["merge", "--abort"]).catch(() => {});
+    const said = caught instanceof Error ? caught.message : String(caught);
+    throw new Error(
+      `Merging ${branch} into ${into} hit a conflict; resolve it manually. ${firstGitError(said)}`,
+    );
+  }
+}
+
+/** The first stderr-ish line of a git failure, for a card-sized reason. */
+function firstGitError(message: string): string {
+  const line = message
+    .split("\n")
+    .map((entry) => entry.trim())
+    .find((entry) => entry.startsWith("CONFLICT") || entry.startsWith("error:"));
+  return line ?? "";
 }
 
 /**

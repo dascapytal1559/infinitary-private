@@ -47,6 +47,8 @@ import {
   type LocalLanding,
   landBesideFolder,
   landingBranch,
+  mergeInFolder,
+  oneLandAtATime,
   requireFolderTakesMerge,
 } from "./localLand";
 import { homeReviewBase, localReviewBase } from "./localReviewBase";
@@ -1226,6 +1228,13 @@ export class WorkspaceService {
     workspace: TaskWorkspace & { authored?: { head: string; subject: string; body: string } },
     beforeDispatch?: (head?: string) => string | undefined,
   ): Promise<{ mode: "fast-forward" | "merge"; into: string; landed?: LocalLanding }> {
+    return oneLandAtATime(workspace, () => this.landNow(workspace, beforeDispatch));
+  }
+
+  private async landNow(
+    workspace: TaskWorkspace & { authored?: { head: string; subject: string; body: string } },
+    beforeDispatch?: (head?: string) => string | undefined,
+  ): Promise<{ mode: "fast-forward" | "merge"; into: string; landed?: LocalLanding }> {
     const { repoDir, branch, authored } = workspace;
     const head = await git(repoDir, ["rev-parse", `${branch}^{commit}`]);
     const current = await git(repoDir, ["symbolic-ref", "--quiet", "--short", "HEAD"]).catch(
@@ -1268,15 +1277,7 @@ export class WorkspaceService {
         // Fall through to a real merge commit.
       }
       check();
-      try {
-        await git(repoDir, ["merge", "--no-ff", "-m", message, head]);
-      } catch (caught) {
-        await git(repoDir, ["merge", "--abort"]).catch(() => {});
-        const said = caught instanceof Error ? caught.message : String(caught);
-        throw new Error(
-          `Merging ${branch} into ${into} hit a conflict; resolve it manually. ${firstGitError(said)}`,
-        );
-      }
+      await mergeInFolder({ repoDir, branch, into, head, message });
       return {
         mode: "merge",
         into,
@@ -1856,13 +1857,4 @@ function installError(caught: unknown): string {
     .filter(Boolean);
   const reason = lines.find((line) => /ERR_|error/i.test(line)) ?? lines.at(-1) ?? "unknown error";
   return reason.length > 200 ? `${cutText(reason, 200)}...` : reason;
-}
-
-/** The first stderr-ish line of a git failure, for a card-sized reason. */
-function firstGitError(message: string): string {
-  const line = message
-    .split("\n")
-    .map((entry) => entry.trim())
-    .find((entry) => entry.startsWith("CONFLICT") || entry.startsWith("error:"));
-  return line ?? "";
 }

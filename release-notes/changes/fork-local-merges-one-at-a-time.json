@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "fork-local-merges-one-at-a-time",
+      "kind": "fix",
+      "title": "Local merges into one folder one at a time",
+      "body": "Two tasks that finish at the same moment now merge into your project's folder one after the other, so both land and the folder no longer ends up holding an older version with the first task's work undone.",
+      "area": "fork",
+      "noPicture": "A fork build's note shows no pictures.",
+      "noDocsSite": "This fork publishes no help site.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

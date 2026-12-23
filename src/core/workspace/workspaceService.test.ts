@@ -1251,6 +1251,84 @@ describe("landTaskWork (forge-agnostic local landing)", () => {
     expect(subjects).toContain("chore: mainline moved");
   });
 
+  // The bug: two tasks that finished a second apart both landed into the
+  // checked-out main at once, and the second's failed merge reset the folder
+  // to the main it had read, leaving the first's work staged as a revert.
+  it("lands two tasks finishing together one after the other into the checked-out folder", async () => {
+    const { paths } = await service();
+    // How many other lands had read the repository's branches and not yet
+    // returned when each land read them.
+    const othersReading: number[] = [];
+    const reading = new Set<string>();
+    let watching = false;
+    const workspace = new WorkspaceService(paths, {
+      workingBranch: (_repo, taskId) => {
+        if (!watching || !taskId) return undefined;
+        othersReading.push(reading.size);
+        reading.add(taskId);
+        // Another land is still running: let the held fast-forward go on,
+        // so the overlap plays out as it did for real.
+        if (reading.size > 1) release();
+        return undefined;
+      },
+    });
+    const first = await workspace.createTaskWorktree("pair1111");
+    const second = await workspace.createTaskWorktree("pair2222");
+    writeFileSync(join(first.cwd, "README.md"), "# Project\n\nNow with a feature.\n");
+    writeFileSync(join(first.cwd, "feature.txt"), "done\n");
+    await git(first.cwd, ["add", "-A"]);
+    await git(first.cwd, ["commit", "-m", "feat: the first task's work"]);
+    writeFileSync(join(second.cwd, "other.txt"), "also done\n");
+    await git(second.cwd, ["add", "-A"]);
+    await git(second.cwd, ["commit", "-m", "fix: the second task's work"]);
+    const repoDir = first.repoDir;
+    const before = await git(repoDir, ["rev-parse", "main"]);
+
+    // Whichever land reaches main's ref first waits there on a lock git
+    // retries, with its files already written, until another land reads
+    // the branch or waits its turn.
+    const mainLock = join(repoDir, ".git", "refs", "heads", "main.lock");
+    await git(repoDir, ["config", "core.filesRefLockTimeout", "10000"]);
+    writeFileSync(mainLock, "");
+    const release = () => rmSync(mainLock, { force: true });
+    const info = vi.spyOn(console, "info").mockImplementation((line: string) => {
+      if (String(line).includes("waits for the landing before it")) release();
+    });
+    const land = async (task: typeof first) => {
+      try {
+        return await workspace.landTaskWork(task);
+      } finally {
+        reading.delete(task.taskId);
+      }
+    };
+    watching = true;
+    try {
+      const results = await Promise.allSettled([land(first), land(second)]);
+      expect(results.map((result) => result.status)).toEqual(["fulfilled", "fulfilled"]);
+      const modes = results.map((result) =>
+        result.status === "fulfilled" ? result.value.mode : result.reason,
+      );
+      expect(modes.sort()).toEqual(["fast-forward", "merge"]);
+    } finally {
+      watching = false;
+      release();
+      info.mockRestore();
+    }
+
+    expect(othersReading).toEqual([0, 0]);
+    expect(await git(repoDir, ["status", "--porcelain"])).toBe("");
+    expect(await git(repoDir, ["log", "--format=%s", `${before}..main`, "--no-merges"])).toContain(
+      "feat: the first task's work",
+    );
+    expect(await git(repoDir, ["log", "--format=%s", `${before}..main`, "--no-merges"])).toContain(
+      "fix: the second task's work",
+    );
+    expect(readFileSync(join(repoDir, "README.md"), "utf8")).toBe(
+      "# Project\n\nNow with a feature.\n",
+    );
+    expect(readFileSync(join(repoDir, "other.txt"), "utf8")).toBe("also done\n");
+  });
+
   it("refuses a conflict and leaves the repo exactly as found", async () => {
     const { workspace } = await service();
     const task = await workspace.createTaskWorktree("land3333");
