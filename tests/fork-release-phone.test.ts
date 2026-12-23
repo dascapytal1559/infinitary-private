@@ -23,7 +23,10 @@ const TYPES = resolve("tests/fixtures/phone-type-depth");
  * Runs the fork's release script to the end of an unsigned archive, whose app holds the load commands of a real `build`
  * and whose dSYM names the types of a real phone build, `types`.
  */
-async function archive(build: "fixed" | "unfixed", types: "before" | "after" | "shallow" = "shallow") {
+async function archive(
+  build: "fixed" | "unfixed",
+  types: "before" | "after" | "shallow" = "shallow",
+) {
   const root = scratchDir("fork-phone-");
   const [bin, repo, temp] = ["bin", "repo", "temp"].map((name) => join(root, name)) as [
     string,

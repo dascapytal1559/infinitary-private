@@ -37,6 +37,8 @@ const GROUPS: { parts: readonly string[]; files: readonly string[] }[] = [
     "ios/Infinitary/InfinitaryApp/zh-Hant.lproj/",
     "ios/Infinitary/InfinitaryApp/InfinitaryApp.swift",
     "ios/Infinitary/InfinitaryApp/MessageComposer.swift",
+    // The AnyView cut that views in every part use to keep their types shallow.
+    "ios/Infinitary/InfinitaryApp/PhoneShallowTypes.swift",
     // What every part's message box, card field and steer box takes from the photo picker, and the photos waiting in it.
     "ios/Infinitary/InfinitaryApp/PhonePhotoPicking.swift",
     "ios/Infinitary/InfinitaryApp/PhoneWaitingPhotos.swift",
