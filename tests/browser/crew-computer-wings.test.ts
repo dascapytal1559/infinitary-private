@@ -60,6 +60,11 @@ const sunsNamed = (key: string) =>
     (sun) => sun.textContent === key,
   );
 const light = (sun: HTMLElement) => Number(sun.style.opacity || 1);
+const taskNames = () =>
+  [...document.querySelectorAll<HTMLElement>(".fm-crew-label-words")].map(
+    (words) => words.textContent,
+  );
+const miniTasks = crew.filter((c) => c.device === "mini").map((c) => c.title);
 
 test("choosing By computer and project from the keyboard seats the Mac mini's crew in its own named wing, with a sun for each project on each computer", async () => {
   const home = subscribed(
@@ -105,6 +110,10 @@ test("choosing By computer and project from the keyboard seats the Mac mini's cr
     .toBe("Mac mini");
   expect(named("mini"), "the Mac mini's own cluster is gone").toBeNull();
   expect(pictured("wing:mini"), "its wing rings its picture").toBe(true);
+  // Each cluster names its crew by the home rule (docs/crew-orbits.md), a wing's project groups too.
+  await expect
+    .poll(taskNames, { message: "the Mac mini's crew show their task names" })
+    .toEqual(expect.arrayContaining(miniTasks));
   await expect.poll(() => sunsOf("WEB").length).toBe(2);
   expect(new Set(sunsOf("WEB")).size, "one Website sun on each computer").toBe(2);
   expect(sunsOf("DOC"), "Docs runs only on the Mac mini").toHaveLength(1);

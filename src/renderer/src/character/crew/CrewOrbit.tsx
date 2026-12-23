@@ -390,9 +390,10 @@ export function CrewOrbit({
   const singleOrbitRef = useRef(false);
   const [singleOrbit, setSingleOrbit] = useState(false);
   // The clusters whose crew show their labels, each by the home rule:
-  // one orbit shows them, a second hides them (./modelLabels.ts).
-  const namedRef = useRef("");
-  const [named, setNamed] = useState("");
+  // one orbit shows them, a second hides them (./modelLabels.ts). Kept as
+  // JSON, since a project group on another computer has commas in its id.
+  const namedRef = useRef("[]");
+  const [named, setNamed] = useState("[]");
   // The crewmate the pointer is on, and the one whose name has the keyboard.
   const [hovered, setHoveredState] = useState<string | null>(null);
   const hoveredRef = useRef<string | null>(null);
@@ -1085,7 +1086,7 @@ export function CrewOrbit({
             namedClusters.add(cluster.id);
         }
       }
-      const namedKey = [...namedClusters].sort().join(",");
+      const namedKey = JSON.stringify([...namedClusters].sort());
       if (namedRef.current !== namedKey) {
         namedRef.current = namedKey;
         setNamed(namedKey);
@@ -1439,7 +1440,7 @@ export function CrewOrbit({
     display: "block",
     pointerEvents: "none",
   };
-  const namedClusters = new Set(named.split(",").filter(Boolean));
+  const namedClusters = new Set<string>(JSON.parse(named));
   // One mounted summary, brackets and hairline move with their container.
   // Only a no-clear-placement summary uses the root beside PeekSummary.
   const summaryLayer =
