@@ -358,7 +358,11 @@ export function taskStatusLabel(reading: TaskStatusReading): string {
  * its card up, or that nothing is set to (docs/required-actions.md, "A step's
  * way back"). An older home sends no way back and keeps its old words.
  */
-function stepStatusWords({ state, wayBack }: RequiredActionStatus): string {
+function stepStatusWords({ state, wayBack, opened }: RequiredActionStatus): string {
+  if (state === "deferred" && opened)
+    return opened.password
+      ? m.taskStatusStepRunningAsAdministrator()
+      : m.taskStatusStepOpenInTerminal();
   if (state !== "deferred" || !wayBack) return "";
   return stepWayBackWords(wayBack) ?? m.taskStatusStepPutOff();
 }

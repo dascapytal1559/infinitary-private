@@ -420,6 +420,9 @@ export function viewOf(
             state: record.delivery.captainAction.state,
             result: captainActionResult(record.delivery.captainAction),
             ...(open ? { wayBack: stepWayBack(options.tasks.graph, record) } : {}),
+            ...(open && record.delivery.captainAction.opened
+              ? { opened: record.delivery.captainAction.opened.password ? { password: true } : {} }
+              : {}),
           },
         }
       : {}),

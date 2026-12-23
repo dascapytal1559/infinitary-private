@@ -56,7 +56,7 @@ export type TerminalStepsHost = {
     password: string,
   ) => Promise<AdministratorStepResult>;
   /** Keeps the run still out on the step, or drops it once heard (`CaptainAction.opened`). */
-  opened: (id: string, run: { runId: string; computer: string } | undefined) => void;
+  opened: (id: string, run: CaptainAction["opened"]) => void;
   /** Offers the step's card again, as It failed does. */
   offerAgain: (id: string) => void;
   /** A host line in the card's thread. */
@@ -196,7 +196,7 @@ export class TerminalSteps {
     if (unsendable) return { started: false, words: unsendable };
     this.running.set(taskId, { computer: computerId, password: true });
     this.host.takeDown(taskId);
-    this.host.opened(taskId, { runId: run.runId, computer: computerId });
+    this.host.opened(taskId, { runId: run.runId, computer: computerId, password: true });
     this.host.say(action.cardId, m.cardRequiredActionPasswordStarted({ computer: computer.name }));
     void this.host
       .administer(computerId, run, input.password)

@@ -404,7 +404,10 @@ data class PhoneTask(
             }
         }
     }
-    data class RequiredAction(val state: String?, val result: String?, val wayBack: WayBack? = null)
+    /** A run from the step's card still out (`requiredActionStatusSchema.opened`); absent from an older home. */
+    data class Opened(val password: Boolean?)
+
+    data class RequiredAction(val state: String?, val result: String?, val wayBack: WayBack? = null, val opened: Opened? = null)
 
     data class Place(
         val where: String,
@@ -553,10 +556,10 @@ data class PhoneTask(
 
     /**
      * The Mac's `putOffStep` (src/shared/heldStep.ts): a step put off with Not now, with no other card or answer of it
-     * for the captain to act on, which lists under Backlog.
+     * for the captain to act on and no run from its card still out, which lists under Backlog.
      */
     internal val putOffStep: Boolean
-        get() = stepIn("deferred")
+        get() = stepIn("deferred") && requiredAction?.opened == null
 
     private fun stepIn(state: String): Boolean =
         (status == "open" || status == "active") && requiredAction?.state == state &&
@@ -601,7 +604,10 @@ data class PhoneTask(
                 startAttempt = f.objOr("startAttempt") { val s = PhoneFields.of(it); StartAttempt(s.string("phase"), s.doubleOr("since")) },
                 requiredAction = f.objOr("requiredAction") {
                     val r = PhoneFields.of(it)
-                    RequiredAction(r.stringOr("state"), r.stringOr("result"), r.objOr("wayBack", WayBack::read))
+                    RequiredAction(
+                        r.stringOr("state"), r.stringOr("result"), r.objOr("wayBack", WayBack::read),
+                        r.objOr("opened") { Opened(PhoneFields.of(it).boolOr("password")) },
+                    )
                 },
                 activity = f.stringOr("activity"),
                 tier = f.stringOr("tier"),

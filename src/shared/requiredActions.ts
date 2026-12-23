@@ -228,7 +228,14 @@ export const captainActionSchema = z.object({
    * A run from the card, in a terminal or with a password, whose result the home still waits for. One left at a
    * start can no longer arrive, so that start offers the step again.
    */
-  opened: z.object({ runId: z.string(), computer: z.string() }).optional(),
+  opened: z
+    .object({
+      runId: z.string(),
+      computer: z.string(),
+      /** Run with password on the card, rather than in their terminal. */
+      password: z.literal(true).optional(),
+    })
+    .optional(),
 });
 export type CaptainAction = z.infer<typeof captainActionSchema>;
 export type RequiredActionOffer = {
@@ -292,5 +299,11 @@ export const requiredActionStatusSchema = z.object({
   result: z.string(),
   /** Absent from an older home and on a closed step. */
   wayBack: stepWayBackSchema.optional(),
+  /**
+   * A run from the step's card whose result the home still waits for (`CaptainAction.opened`):
+   * the step waits on the captain's terminal or password run, not on their word to bring its
+   * card back (`step-run-out.md`). Absent from an older home and on a closed step.
+   */
+  opened: z.object({ password: z.literal(true).optional() }).optional(),
 });
 export type RequiredActionStatus = z.infer<typeof requiredActionStatusSchema>;

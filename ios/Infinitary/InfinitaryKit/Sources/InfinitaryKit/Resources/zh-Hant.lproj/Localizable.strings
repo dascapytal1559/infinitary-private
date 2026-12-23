@@ -8104,7 +8104,9 @@
 "taskStatusStepBackOnEvent" = "%1$@ 之後會顯示它的卡片";
 "taskStatusStepBackOnTag" = "符合 %1$@ 的標籤包含它的工作後會顯示它的卡片";
 "taskStatusStepBackOnWork" = "這項工作完成後會顯示它的卡片：%1$@";
+"taskStatusStepOpenInTerminal" = "已在終端機中開啟";
 "taskStatusStepPutOff" = "已延後 · 沒有設定任何內容讓卡片回來";
+"taskStatusStepRunningAsAdministrator" = "正在以管理員身分執行";
 "taskStatusStoppedByCrewmate" = "由它的船員停止 · %1$@";
 "taskStatusStoppedByReview" = "由它的審查 %1$@ 停止 · %2$@";
 "taskStatusSwitchingModel" = "正在切換模型";

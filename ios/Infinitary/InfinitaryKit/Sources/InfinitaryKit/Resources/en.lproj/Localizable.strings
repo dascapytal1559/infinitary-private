@@ -8104,7 +8104,9 @@
 "taskStatusStepBackOnEvent" = "Its card comes up after %1$@";
 "taskStatusStepBackOnTag" = "Its card comes up once a tag matching %1$@ holds its work";
 "taskStatusStepBackOnWork" = "Its card comes up once this work is done: %1$@";
+"taskStatusStepOpenInTerminal" = "Open in your terminal";
 "taskStatusStepPutOff" = "Put off · nothing is set to bring its card back";
+"taskStatusStepRunningAsAdministrator" = "Running as administrator";
 "taskStatusStoppedByCrewmate" = "Stopped by its crewmate · %1$@";
 "taskStatusStoppedByReview" = "Stopped by its review %1$@ · %2$@";
 "taskStatusSwitchingModel" = "Switching model";

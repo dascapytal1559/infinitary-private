@@ -88811,6 +88811,10 @@
                                 },
                                 "computer": {
                                   "type": "string"
+                                },
+                                "password": {
+                                  "type": "boolean",
+                                  "const": true
                                 }
                               },
                               "required": [
@@ -89741,6 +89745,15 @@
                           ]
                         }
                       ]
+                    },
+                    "opened": {
+                      "type": "object",
+                      "properties": {
+                        "password": {
+                          "type": "boolean",
+                          "const": true
+                        }
+                      }
                     }
                   },
                   "required": [
@@ -91285,6 +91298,10 @@
                           },
                           "computer": {
                             "type": "string"
+                          },
+                          "password": {
+                            "type": "boolean",
+                            "const": true
                           }
                         },
                         "required": [
@@ -92215,6 +92232,15 @@
                     ]
                   }
                 ]
+              },
+              "opened": {
+                "type": "object",
+                "properties": {
+                  "password": {
+                    "type": "boolean",
+                    "const": true
+                  }
+                }
               }
             },
             "required": [
@@ -93663,6 +93689,10 @@
                                 },
                                 "computer": {
                                   "type": "string"
+                                },
+                                "password": {
+                                  "type": "boolean",
+                                  "const": true
                                 }
                               },
                               "required": [
@@ -94593,6 +94623,15 @@
                           ]
                         }
                       ]
+                    },
+                    "opened": {
+                      "type": "object",
+                      "properties": {
+                        "password": {
+                          "type": "boolean",
+                          "const": true
+                        }
+                      }
                     }
                   },
                   "required": [
@@ -96017,6 +96056,10 @@
                                 },
                                 "computer": {
                                   "type": "string"
+                                },
+                                "password": {
+                                  "type": "boolean",
+                                  "const": true
                                 }
                               },
                               "required": [
@@ -96947,6 +96990,15 @@
                           ]
                         }
                       ]
+                    },
+                    "opened": {
+                      "type": "object",
+                      "properties": {
+                        "password": {
+                          "type": "boolean",
+                          "const": true
+                        }
+                      }
                     }
                   },
                   "required": [
@@ -104010,6 +104062,10 @@
                             },
                             "computer": {
                               "type": "string"
+                            },
+                            "password": {
+                              "type": "boolean",
+                              "const": true
                             }
                           },
                           "required": [
@@ -104940,6 +104996,15 @@
                       ]
                     }
                   ]
+                },
+                "opened": {
+                  "type": "object",
+                  "properties": {
+                    "password": {
+                      "type": "boolean",
+                      "const": true
+                    }
+                  }
                 }
               },
               "required": [
@@ -106386,6 +106451,10 @@
                             },
                             "computer": {
                               "type": "string"
+                            },
+                            "password": {
+                              "type": "boolean",
+                              "const": true
                             }
                           },
                           "required": [
@@ -107316,6 +107385,15 @@
                       ]
                     }
                   ]
+                },
+                "opened": {
+                  "type": "object",
+                  "properties": {
+                    "password": {
+                      "type": "boolean",
+                      "const": true
+                    }
+                  }
                 }
               },
               "required": [
@@ -183911,6 +183989,10 @@
                                 },
                                 "computer": {
                                   "type": "string"
+                                },
+                                "password": {
+                                  "type": "boolean",
+                                  "const": true
                                 }
                               },
                               "required": [
@@ -184841,6 +184923,15 @@
                           ]
                         }
                       ]
+                    },
+                    "opened": {
+                      "type": "object",
+                      "properties": {
+                        "password": {
+                          "type": "boolean",
+                          "const": true
+                        }
+                      }
                     }
                   },
                   "required": [
@@ -186336,6 +186427,10 @@
                                 },
                                 "computer": {
                                   "type": "string"
+                                },
+                                "password": {
+                                  "type": "boolean",
+                                  "const": true
                                 }
                               },
                               "required": [
@@ -187266,6 +187361,15 @@
                           ]
                         }
                       ]
+                    },
+                    "opened": {
+                      "type": "object",
+                      "properties": {
+                        "password": {
+                          "type": "boolean",
+                          "const": true
+                        }
+                      }
                     }
                   },
                   "required": [

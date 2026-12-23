@@ -8104,7 +8104,9 @@
 "taskStatusStepBackOnEvent" = "Thẻ hiện ra sau %1$@";
 "taskStatusStepBackOnTag" = "Thẻ hiện ra khi một tag khớp %1$@ chứa công việc của nó";
 "taskStatusStepBackOnWork" = "Thẻ hiện ra khi công việc này xong: %1$@";
+"taskStatusStepOpenInTerminal" = "Đang mở trong terminal của bạn";
 "taskStatusStepPutOff" = "Đã hoãn · chưa đặt gì để đưa thẻ trở lại";
+"taskStatusStepRunningAsAdministrator" = "Đang chạy với quyền quản trị";
 "taskStatusStoppedByCrewmate" = "Thủy thủ của tác vụ đã dừng · %1$@";
 "taskStatusStoppedByReview" = "Lượt rà soát %1$@ đã dừng · %2$@";
 "taskStatusSwitchingModel" = "Đang chuyển mô hình";

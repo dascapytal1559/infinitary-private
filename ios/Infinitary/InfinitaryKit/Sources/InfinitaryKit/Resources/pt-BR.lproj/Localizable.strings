@@ -8104,7 +8104,9 @@
 "taskStatusStepBackOnEvent" = "O cartão aparece depois de %1$@";
 "taskStatusStepBackOnTag" = "O cartão aparece quando uma tag que corresponda a %1$@ contiver o trabalho";
 "taskStatusStepBackOnWork" = "O cartão aparece quando este trabalho terminar: %1$@";
+"taskStatusStepOpenInTerminal" = "Aberta no seu terminal";
 "taskStatusStepPutOff" = "Adiado · nada está configurado para trazer o cartão de volta";
+"taskStatusStepRunningAsAdministrator" = "Executando como administrador";
 "taskStatusStoppedByCrewmate" = "Parada pelo tripulante dela · %1$@";
 "taskStatusStoppedByReview" = "Parada pela revisão %1$@ · %2$@";
 "taskStatusSwitchingModel" = "Trocando de modelo";

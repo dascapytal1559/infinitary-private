@@ -9013,7 +9013,9 @@
     <string name="taskStatusStepBackOnEvent">Thẻ hiện ra sau %1$s</string>
     <string name="taskStatusStepBackOnTag">Thẻ hiện ra khi một tag khớp %1$s chứa công việc của nó</string>
     <string name="taskStatusStepBackOnWork">Thẻ hiện ra khi công việc này xong: %1$s</string>
+    <string name="taskStatusStepOpenInTerminal">Đang mở trong terminal của bạn</string>
     <string name="taskStatusStepPutOff">Đã hoãn · chưa đặt gì để đưa thẻ trở lại</string>
+    <string name="taskStatusStepRunningAsAdministrator">Đang chạy với quyền quản trị</string>
     <string name="taskStatusStoppedByCrewmate">Thủy thủ của tác vụ đã dừng · %1$s</string>
     <string name="taskStatusStoppedByReview">Lượt rà soát %1$s đã dừng · %2$s</string>
     <string name="taskStatusSwitchingModel">Đang chuyển mô hình</string>

@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "fork-run-out-step-reads-waiting",
+      "kind": "fix",
+      "title": "A step running from its card stays under Waiting on you",
+      "body": "While a step's Run in Terminal or Run with password is still out, its row stays under Waiting on you and reads Open in your terminal or Running as administrator, on the desktop and both phone apps, instead of Backlog, Put off.",
+      "area": "fork",
+      "noPicture": "A fork build's note shows no pictures.",
+      "noDocsSite": "This fork publishes no help site.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

@@ -1,4 +1,5 @@
 import type { Card } from "@shared/cards";
+import { taskStatusLabel, taskStatusOf } from "@shared/taskPresentation";
 import { describe, expect, it } from "vitest";
 import { seedDelivery } from "../../../tests/helpers/taskDelivery";
 import { openInMemoryDatabase } from "../storage/db";
@@ -487,6 +488,89 @@ it("counts a step put off with Not now for nobody until its card is shown again"
       waitingOnYou: 1,
       needsYou: true,
       projectsNeedYou: 1,
+    });
+  } finally {
+    protocol.dispose();
+    db.close();
+  }
+});
+
+// Run in Terminal from the card records the step as deferred until the run's result comes back,
+// and the board sent no mark of the run, so the step read "Backlog · Put off" and counted for
+// nobody while the captain's terminal still held it. The run's own end puts it off again.
+it("counts a step for the captain while a run from its card is still out", () => {
+  const db = openInMemoryDatabase();
+  const tasks = new TaskService({ db, strict: true, now: () => 1_000_000 });
+  const protocol = new TaskProtocol({
+    tasks,
+    repos: { get: () => undefined },
+    cards: { listOpen: () => [], snapshot: () => [] },
+    broadcastEvent: () => {},
+    emit: () => {},
+    waitFacts: () => ({ job: false, timerOwned: false }),
+  });
+  try {
+    seedTask(tasks, { id: "change", title: "Add a flake input", status: "queued" });
+    tasks.delivery.declareRequiredActions("change", {
+      cardId: "card-change",
+      offerId: "offer-change",
+      actions: [
+        {
+          id: "rebuild",
+          target: "this Mac",
+          title: "Rebuild this Mac's system",
+          consequence: "Until then this Mac keeps its old system.",
+          instructions: ["Read the command in your terminal, then press Return."],
+          criterion: "darwin-rebuild exits with status 0.",
+          prerequisites: [],
+          completion: { kind: "terminal" },
+          terminal: { command: "darwin-rebuild switch --flake .", on: ["this-mac"] },
+        },
+      ],
+    });
+    tasks.close("change", { status: "done", reason: "merged", actor: "host" });
+    const read = () => {
+      const board = protocol.board();
+      const step = board.tasks.find((row) => row.requiredAction);
+      if (!step) throw new Error("The required action filed no step");
+      return {
+        id: step.id,
+        state: step.requiredAction?.state,
+        opened: step.requiredAction?.opened,
+        status: taskStatusLabel(taskStatusOf(step)),
+        waitingOnYou: board.projects.reduce((sum, p) => sum + p.counts.waitingOnYou, 0),
+        needsYou: step.flags.needsYou,
+      };
+    };
+    const step = read();
+    tasks.delivery.presentCaptainAction(step.id);
+    tasks.delivery.deferCaptainAction(step.id, {
+      state: "deferred",
+      opened: { runId: "run-1", computer: "this-mac" },
+    });
+    expect(read()).toMatchObject({
+      state: "deferred",
+      opened: {},
+      status: "Waiting on you · Open in your terminal",
+      waitingOnYou: 1,
+      needsYou: true,
+    });
+    tasks.delivery.dropTerminalRun(step.id);
+    expect(read()).toMatchObject({
+      state: "deferred",
+      opened: undefined,
+      status: "Backlog · Put off · nothing is set to bring its card back",
+      waitingOnYou: 0,
+      needsYou: false,
+    });
+    tasks.delivery.deferCaptainAction(step.id, {
+      state: "deferred",
+      opened: { runId: "run-2", computer: "this-mac", password: true },
+    });
+    expect(read()).toMatchObject({
+      opened: { password: true },
+      status: "Waiting on you · Running as administrator",
+      waitingOnYou: 1,
     });
   } finally {
     protocol.dispose();

@@ -498,6 +498,9 @@ public struct PhoneTaskFacts: Sendable {
 
 /// A step's reason beside Waiting on you, as the Mac's `stepStatusWords` reads it (src/shared/taskPresentation.ts).
 func stepStatusWords(_ required: PhoneTask.RequiredAction) -> String {
+    if required.state == "deferred", let opened = required.opened {
+        return opened.password == true ? PhoneMessages.taskStatusStepRunningAsAdministrator() : PhoneMessages.taskStatusStepOpenInTerminal()
+    }
     guard required.state == "deferred", let wayBack = required.wayBack else { return "" }
     return stepWayBackWords(wayBack) ?? PhoneMessages.taskStatusStepPutOff()
 }

@@ -8104,7 +8104,9 @@
 "taskStatusStepBackOnEvent" = "Su tarjeta aparece después de %1$@";
 "taskStatusStepBackOnTag" = "Su tarjeta aparece cuando un tag que coincida con %1$@ contenga su trabajo";
 "taskStatusStepBackOnWork" = "Su tarjeta aparece cuando este trabajo termine: %1$@";
+"taskStatusStepOpenInTerminal" = "Abierto en tu terminal";
 "taskStatusStepPutOff" = "Pospuesto · nada está configurado para traer su tarjeta de vuelta";
+"taskStatusStepRunningAsAdministrator" = "Ejecutándose como administrador";
 "taskStatusStoppedByCrewmate" = "Detenida por su tripulante · %1$@";
 "taskStatusStoppedByReview" = "Detenida por su revisión %1$@ · %2$@";
 "taskStatusSwitchingModel" = "Cambiando de modelo";
