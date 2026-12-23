@@ -133386,35 +133386,35 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function secretsApprovalCannotConfirmNoSensor() {
     switch (currentLanguage()) {
       case "ar":
-        return `لا يستطيع هذا الحاسوب التأكد من أنك أنت، لذا لا يعرض السماح، ولا يوجد هاتف أو Mac أو حاسوب Windows يوافق على استخدام الأسرار. لا يحتوي جهاز Mac هذا على مستشعر Touch ID: إذا كان بشريحة Apple، فاربط به Magic Keyboard مع Touch ID لتؤكد به.`;
+        return `لا يستطيع هذا الحاسوب التأكد من أنك أنت، لذا لا يعرض السماح، ولا يوجد هاتف أو Mac أو حاسوب Windows يوافق على استخدام الأسرار. لا يقبل جهاز Mac هذا كلمة مروره أبدًا ولا يحتوي على مستشعر Touch ID: إذا كان بشريحة Apple، فاربط به Magic Keyboard مع Touch ID لتؤكد به.`;
       case "de":
-        return `Dieser Computer kann nicht bestätigen, dass du es bist, darum bietet er kein Erlauben an, und kein Telefon, Mac oder Windows-PC gibt Geheimnisse frei. Dieser Mac hat keinen Touch ID-Sensor: Wenn er einen Apple Chip hat, kopple ein Magic Keyboard mit Touch ID, um damit zu bestätigen.`;
+        return `Dieser Computer kann nicht bestätigen, dass du es bist, darum bietet er kein Erlauben an, und kein Telefon, Mac oder Windows-PC gibt Geheimnisse frei. Dieser Mac akzeptiert nie sein Passwort und hat keinen Touch ID-Sensor: Wenn er einen Apple Chip hat, kopple ein Magic Keyboard mit Touch ID, um damit zu bestätigen.`;
       case "es":
-        return `Esta computadora no puede confirmar que eres tú, así que no ofrece Permitir, y ningún teléfono, Mac ni PC con Windows aprueba usos de secretos. Esta Mac no tiene sensor de Touch ID: si tiene chip de Apple, enlaza un Magic Keyboard con Touch ID para confirmar con él.`;
+        return `Esta computadora no puede confirmar que eres tú, así que no ofrece Permitir, y ningún teléfono, Mac ni PC con Windows aprueba usos de secretos. Esta Mac nunca acepta su contraseña y no tiene sensor de Touch ID: si tiene chip de Apple, enlaza un Magic Keyboard con Touch ID para confirmar con él.`;
       case "fr":
-        return `Cet ordinateur ne peut pas confirmer que c’est vous : il ne propose donc aucune autorisation, et aucun téléphone, Mac ni PC Windows n’approuve l’utilisation des secrets. Ce Mac n’a pas de capteur Touch ID : s’il a une puce Apple, jumelez un Magic Keyboard avec Touch ID pour confirmer avec celui-ci.`;
+        return `Cet ordinateur ne peut pas confirmer que c’est vous : il ne propose donc aucune autorisation, et aucun téléphone, Mac ni PC Windows n’approuve l’utilisation des secrets. Ce Mac n’accepte jamais son mot de passe et n’a pas de capteur Touch ID : s’il a une puce Apple, jumelez un Magic Keyboard avec Touch ID pour confirmer avec celui-ci.`;
       case "ja":
-        return `このコンピューターではご本人の確認ができないため、許可は表示されません。また、シークレットの使用を承認するスマートフォン、Mac、Windows PCもありません。この Mac には Touch ID センサーがありません。Appleシリコン搭載の Mac なら、Touch ID 搭載 Magic Keyboard をペアリングすると、それで確認できます。`;
+        return `このコンピューターではご本人の確認ができないため、許可は表示されません。また、シークレットの使用を承認するスマートフォン、Mac、Windows PCもありません。この Mac はパスワードを受け付けず、Touch ID センサーもありません。Appleシリコン搭載の Mac なら、Touch ID 搭載 Magic Keyboard をペアリングすると、それで確認できます。`;
       case "ko":
-        return `이 컴퓨터는 본인인지 확인할 수 없어서 허용을 제공하지 않고, 비밀 정보 사용을 승인하는 휴대폰, Mac 또는 Windows PC도 없어요. 이 Mac에는 Touch ID 센서가 없어요. Apple 실리콘 Mac이라면 Touch ID 탑재 Magic Keyboard를 페어링해 그것으로 확인할 수 있어요.`;
+        return `이 컴퓨터는 본인인지 확인할 수 없어서 허용을 제공하지 않고, 비밀 정보 사용을 승인하는 휴대폰, Mac 또는 Windows PC도 없어요. 이 Mac은 암호를 받지 않고 Touch ID 센서도 없어요. Apple 실리콘 Mac이라면 Touch ID 탑재 Magic Keyboard를 페어링해 그것으로 확인할 수 있어요.`;
       case "pl":
-        return `Ten komputer nie może potwierdzić, że to ty, więc nie oferuje przycisku „Zezwól”, a żaden telefon, Mac ani komputer z Windows nie zatwierdza użyć sekretów. Ten Mac nie ma czytnika Touch ID: jeśli ma czip Apple, sparuj Magic Keyboard z Touch ID, aby potwierdzać za jego pomocą.`;
+        return `Ten komputer nie może potwierdzić, że to ty, więc nie oferuje przycisku „Zezwól”, a żaden telefon, Mac ani komputer z Windows nie zatwierdza użyć sekretów. Ten Mac nigdy nie przyjmuje swojego hasła i nie ma czytnika Touch ID: jeśli ma czip Apple, sparuj Magic Keyboard z Touch ID, aby potwierdzać za jego pomocą.`;
       case "pt-BR":
-        return `Este computador não consegue confirmar que é você, então não oferece Permitir, e nenhum celular, Mac ou PC com Windows aprova usos de segredos. Este Mac não tem sensor de Touch ID: se ele tiver chip da Apple, pareie um Magic Keyboard com Touch ID para confirmar com ele.`;
+        return `Este computador não consegue confirmar que é você, então não oferece Permitir, e nenhum celular, Mac ou PC com Windows aprova usos de segredos. Este Mac nunca aceita a senha dele e não tem sensor de Touch ID: se ele tiver chip da Apple, pareie um Magic Keyboard com Touch ID para confirmar com ele.`;
       case "ru":
-        return `Этот компьютер не может подтвердить, что это вы, поэтому кнопки «Разрешить» здесь нет, и ни один телефон, Mac или ПК с Windows не одобряет использование секретов. У этого Mac нет датчика Touch ID: если он с чипом Apple, подключите Magic Keyboard с Touch ID, чтобы подтверждать с его помощью.`;
+        return `Этот компьютер не может подтвердить, что это вы, поэтому кнопки «Разрешить» здесь нет, и ни один телефон, Mac или ПК с Windows не одобряет использование секретов. Этот Mac никогда не принимает свой пароль и не имеет датчика Touch ID: если он с чипом Apple, подключите Magic Keyboard с Touch ID, чтобы подтверждать с его помощью.`;
       case "vi":
-        return `Máy tính này không thể xác nhận đó là bạn nên không hiện nút Cho phép, và cũng không có điện thoại, máy Mac hay máy tính Windows nào duyệt việc dùng bí mật. Máy Mac này không có cảm biến Touch ID: nếu máy dùng chip Apple, hãy ghép nối Magic Keyboard có Touch ID để xác nhận bằng bàn phím đó.`;
+        return `Máy tính này không thể xác nhận đó là bạn nên không hiện nút Cho phép, và cũng không có điện thoại, máy Mac hay máy tính Windows nào duyệt việc dùng bí mật. Máy Mac này không bao giờ nhận mật khẩu của nó và không có cảm biến Touch ID: nếu máy dùng chip Apple, hãy ghép nối Magic Keyboard có Touch ID để xác nhận bằng bàn phím đó.`;
       case "zh-Hans":
-        return `这台电脑无法确认是你本人，因此不提供允许，也没有手机、Mac 或 Windows 电脑批准机密使用。这台 Mac 没有触控 ID 传感器：如果它搭载 Apple 芯片，请配对带有触控 ID 的妙控键盘，即可用它确认。`;
+        return `这台电脑无法确认是你本人，因此不提供允许，也没有手机、Mac 或 Windows 电脑批准机密使用。这台 Mac 从不接受它的密码，也没有触控 ID 传感器：如果它搭载 Apple 芯片，请配对带有触控 ID 的妙控键盘，即可用它确认。`;
       case "zh-Hant":
-        return `這台電腦無法確認是你本人，因此不提供允許，也沒有手機、Mac 或 Windows 電腦核准使用機密。這台 Mac 沒有 Touch ID 感應器：如果它搭載 Apple 晶片，請配對具備 Touch ID 的巧控鍵盤，即可用它確認。`;
+        return `這台電腦無法確認是你本人，因此不提供允許，也沒有手機、Mac 或 Windows 電腦核准使用機密。這台 Mac 從不接受它的密碼，也沒有 Touch ID 感應器：如果它搭載 Apple 晶片，請配對具備 Touch ID 的巧控鍵盤，即可用它確認。`;
       case "en-XA":
-        return `[Ţĥîš çöɱþûţéŕ çáññöţ çöñƒîŕɱ îţ îš ýöû, šö îţ öƒƒéŕš ñö Åļļöŵ, áñð ñö þĥöñé, Ṁáç öŕ Ŵîñðöŵš ÞÇ áþþŕöṽéš šéçŕéţ ûšéš. Ţĥîš Ṁáç ĥáš ñö Ţöûçĥ ÎÐ šéñšöŕ: îƒ îţ ĥáš Åþþļé šîļîçöñ, þáîŕ á Ṁáĝîç Ķéýƀöáŕð ŵîţĥ Ţöûçĥ ÎÐ ţö çöñƒîŕɱ ŵîţĥ îţ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+        return `[Ţĥîš çöɱþûţéŕ çáññöţ çöñƒîŕɱ îţ îš ýöû, šö îţ öƒƒéŕš ñö Åļļöŵ, áñð ñö þĥöñé, Ṁáç öŕ Ŵîñðöŵš ÞÇ áþþŕöṽéš šéçŕéţ ûšéš. Ţĥîš Ṁáç ñéṽéŕ áççéþţš îţš þáššŵöŕð áñð ĥáš ñö Ţöûçĥ ÎÐ šéñšöŕ: îƒ îţ ĥáš Åþþļé šîļîçöñ, þáîŕ á Ṁáĝîç Ķéýƀöáŕð ŵîţĥ Ţöûçĥ ÎÐ ţö çöñƒîŕɱ ŵîţĥ îţ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮This computer cannot confirm it is you, so it offers no Allow, and no phone, Mac or Windows PC approves secret uses. This Mac has no Touch ID sensor: if it has Apple silicon, pair a Magic Keyboard with Touch ID to confirm with it.‬`;
+        return `‮This computer cannot confirm it is you, so it offers no Allow, and no phone, Mac or Windows PC approves secret uses. This Mac never accepts its password and has no Touch ID sensor: if it has Apple silicon, pair a Magic Keyboard with Touch ID to confirm with it.‬`;
     }
-    return `This computer cannot confirm it is you, so it offers no Allow, and no phone, Mac or Windows PC approves secret uses. This Mac has no Touch ID sensor: if it has Apple silicon, pair a Magic Keyboard with Touch ID to confirm with it.`;
+    return `This computer cannot confirm it is you, so it offers no Allow, and no phone, Mac or Windows PC approves secret uses. This Mac never accepts its password and has no Touch ID sensor: if it has Apple silicon, pair a Magic Keyboard with Touch ID to confirm with it.`;
   }
   function secretsApprovalChanged() {
     switch (currentLanguage()) {
@@ -137288,35 +137288,35 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const name = input2.name;
     switch (currentLanguage()) {
       case "ar":
-        return `يحتاج ${name} إلى Touch ID قبل أن يستطيع الموافقة. على Mac بشريحة Apple، اربط Magic Keyboard مع Touch ID.`;
+        return `لا يقبل ${name} كلمة مروره أبدًا ولا يحتوي على مستشعر Touch ID، لذا لا يستطيع الموافقة بعد. على Mac بشريحة Apple، اربط Magic Keyboard مع Touch ID.`;
       case "de":
-        return `${name} braucht Touch ID, bevor er freigeben kann. Kopple an einem Mac mit Apple Chip ein Magic Keyboard mit Touch ID.`;
+        return `${name} akzeptiert nie sein Passwort und hat keinen Touch ID-Sensor, darum kann er noch nicht freigeben. Kopple an einem Mac mit Apple Chip ein Magic Keyboard mit Touch ID.`;
       case "es":
-        return `${name} necesita Touch ID para poder aprobar. En una Mac con chip de Apple, enlaza un Magic Keyboard con Touch ID.`;
+        return `${name} nunca acepta su contraseña y no tiene sensor de Touch ID, así que aún no puede aprobar. En una Mac con chip de Apple, enlaza un Magic Keyboard con Touch ID.`;
       case "fr":
-        return `${name} a besoin de Touch ID pour pouvoir approuver. Sur un Mac avec puce Apple, jumelez un Magic Keyboard avec Touch ID.`;
+        return `${name} n’accepte jamais son mot de passe et n’a pas de capteur Touch ID : il ne peut donc pas encore approuver. Sur un Mac avec puce Apple, jumelez un Magic Keyboard avec Touch ID.`;
       case "ja":
-        return `${name}で承認するには Touch ID が必要です。Appleシリコン搭載の Mac なら、Touch ID 搭載 Magic Keyboard をペアリングしてください。`;
+        return `${name}はパスワードを受け付けず、Touch ID センサーもないため、まだ承認できません。Appleシリコン搭載の Mac なら、Touch ID 搭載 Magic Keyboard をペアリングしてください。`;
       case "ko":
-        return `${name}에서 승인하려면 Touch ID가 필요해요. Apple 실리콘 Mac이라면 Touch ID 탑재 Magic Keyboard를 페어링하세요.`;
+        return `${name}은(는) 암호를 받지 않고 Touch ID 센서도 없어서 아직 승인할 수 없어요. Apple 실리콘 Mac이라면 Touch ID 탑재 Magic Keyboard를 페어링하세요.`;
       case "pl":
-        return `Komputer ${name} wymaga Touch ID, zanim będzie mógł zatwierdzać. Na Macu z czipem Apple sparuj Magic Keyboard z Touch ID.`;
+        return `Komputer ${name} nigdy nie przyjmuje swojego hasła i nie ma czytnika Touch ID, więc nie może jeszcze zatwierdzać. Na Macu z czipem Apple sparuj Magic Keyboard z Touch ID.`;
       case "pt-BR":
-        return `${name} precisa do Touch ID para poder aprovar. Em um Mac com chip da Apple, emparelhe um Magic Keyboard com Touch ID.`;
+        return `${name} nunca aceita a senha dele e não tem sensor de Touch ID, então ainda não pode aprovar. Em um Mac com chip da Apple, emparelhe um Magic Keyboard com Touch ID.`;
       case "ru":
-        return `${name} сможет одобрять только с Touch ID. На Mac с чипом Apple подключите Magic Keyboard с Touch ID.`;
+        return `${name} никогда не принимает свой пароль и не имеет датчика Touch ID, поэтому пока не может одобрять. На Mac с чипом Apple подключите Magic Keyboard с Touch ID.`;
       case "vi":
-        return `${name} cần Touch ID thì mới duyệt được. Trên máy Mac dùng chip Apple, hãy ghép nối Magic Keyboard có Touch ID.`;
+        return `${name} không bao giờ nhận mật khẩu của nó và không có cảm biến Touch ID, nên chưa duyệt được. Trên máy Mac dùng chip Apple, hãy ghép nối Magic Keyboard có Touch ID.`;
       case "zh-Hans":
-        return `${name} 需要有触控 ID 才能批准。在搭载 Apple 芯片的 Mac 上，请配对带有触控 ID 的妙控键盘。`;
+        return `${name} 从不接受它的密码，也没有触控 ID 传感器，因此还不能批准。在搭载 Apple 芯片的 Mac 上，请配对带有触控 ID 的妙控键盘。`;
       case "zh-Hant":
-        return `${name} 需要有 Touch ID 才能核准。在搭載 Apple 晶片的 Mac 上，請配對具備 Touch ID 的巧控鍵盤。`;
+        return `${name} 從不接受它的密碼，也沒有 Touch ID 感應器，因此還不能核准。在搭載 Apple 晶片的 Mac 上，請配對具備 Touch ID 的巧控鍵盤。`;
       case "en-XA":
-        return `[${name} ñééðš Ţöûçĥ ÎÐ ƀéƒöŕé îţ çáñ áþþŕöṽé. Öñ á Ṁáç ŵîţĥ Åþþļé šîļîçöñ, þáîŕ á Ṁáĝîç Ķéýƀöáŕð ŵîţĥ Ţöûçĥ ÎÐ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+        return `[${name} ñéṽéŕ áççéþţš îţš þáššŵöŕð áñð ĥáš ñö Ţöûçĥ ÎÐ šéñšöŕ, šö îţ çáññöţ áþþŕöṽé ýéţ. Öñ á Ṁáç ŵîţĥ Åþþļé šîļîçöñ, þáîŕ á Ṁáĝîç Ķéýƀöáŕð ŵîţĥ Ţöûçĥ ÎÐ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `${name}‮ needs Touch ID before it can approve. On a Mac with Apple silicon, pair a Magic Keyboard with Touch ID.‬`;
+        return `${name}‮ never accepts its password and has no Touch ID sensor, so it cannot approve yet. On a Mac with Apple silicon, pair a Magic Keyboard with Touch ID.‬`;
     }
-    return `${name} needs Touch ID before it can approve. On a Mac with Apple silicon, pair a Magic Keyboard with Touch ID.`;
+    return `${name} never accepts its password and has no Touch ID sensor, so it cannot approve yet. On a Mac with Apple silicon, pair a Magic Keyboard with Touch ID.`;
   }
   function secretsDevicesNeedsWindowsHello(input2) {
     const name = input2.name;
@@ -137938,35 +137938,35 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const home = input2.home;
     switch (currentLanguage()) {
       case "ar":
-        return `لا يستطيع هذا الـ Mac الموافقة على استخدام الأسرار حتى يتوفّر فيه Touch ID. على Mac بشريحة Apple، اربط Magic Keyboard مع Touch ID، أو اسمح بهذا الاستخدام على ${home}.`;
+        return `لا يقبل هذا الـ Mac كلمة مروره أبدًا ولا يحتوي على مستشعر Touch ID، لذا لا يستطيع الموافقة على استخدام الأسرار. على Mac بشريحة Apple، اربط Magic Keyboard مع Touch ID، أو اسمح بهذا الاستخدام على ${home}.`;
       case "de":
-        return `Dieser Mac kann erst Geheimnisse freigeben, wenn er Touch ID hat. Kopple an einem Mac mit Apple Chip ein Magic Keyboard mit Touch ID, oder erlaube diese Verwendung auf ${home}.`;
+        return `Dieser Mac akzeptiert nie sein Passwort und hat keinen Touch ID-Sensor, darum kann er keine Geheimnisse freigeben. Kopple an einem Mac mit Apple Chip ein Magic Keyboard mit Touch ID, oder erlaube diese Verwendung auf ${home}.`;
       case "es":
-        return `Esta Mac no puede aprobar usos de secretos hasta que tenga Touch ID. En una Mac con chip de Apple, enlaza un Magic Keyboard con Touch ID, o permite este uso en ${home}.`;
+        return `Esta Mac nunca acepta su contraseña y no tiene sensor de Touch ID, así que no puede aprobar usos de secretos. En una Mac con chip de Apple, enlaza un Magic Keyboard con Touch ID, o permite este uso en ${home}.`;
       case "fr":
-        return `Ce Mac ne peut pas approuver l’utilisation des secrets tant qu’il n’a pas Touch ID. Sur un Mac avec puce Apple, jumelez un Magic Keyboard avec Touch ID, ou autorisez cette utilisation sur ${home}.`;
+        return `Ce Mac n’accepte jamais son mot de passe et n’a pas de capteur Touch ID : il ne peut donc pas approuver l’utilisation des secrets. Sur un Mac avec puce Apple, jumelez un Magic Keyboard avec Touch ID, ou autorisez cette utilisation sur ${home}.`;
       case "ja":
-        return `この Mac は Touch ID が使えるようになるまで、シークレットの使用を承認できません。Appleシリコン搭載の Mac なら Touch ID 搭載 Magic Keyboard をペアリングするか、${home}でこの使用を許可してください。`;
+        return `この Mac はパスワードを受け付けず、Touch ID センサーもないため、シークレットの使用を承認できません。Appleシリコン搭載の Mac なら Touch ID 搭載 Magic Keyboard をペアリングするか、${home}でこの使用を許可してください。`;
       case "ko":
-        return `이 Mac에 Touch ID가 없으면 비밀 정보 사용을 승인할 수 없어요. Apple 실리콘 Mac이라면 Touch ID 탑재 Magic Keyboard를 페어링하거나, ${home}에서 이 사용을 허용하세요.`;
+        return `이 Mac은 암호를 받지 않고 Touch ID 센서도 없어서 비밀 정보 사용을 승인할 수 없어요. Apple 실리콘 Mac이라면 Touch ID 탑재 Magic Keyboard를 페어링하거나, ${home}에서 이 사용을 허용하세요.`;
       case "pl":
-        return `Ten Mac nie może zatwierdzać użyć sekretów, dopóki nie będzie miał Touch ID. Na Macu z czipem Apple sparuj Magic Keyboard z Touch ID albo zezwól na to użycie na komputerze ${home}.`;
+        return `Ten Mac nigdy nie przyjmuje swojego hasła i nie ma czytnika Touch ID, więc nie może zatwierdzać użyć sekretów. Na Macu z czipem Apple sparuj Magic Keyboard z Touch ID albo zezwól na to użycie na komputerze ${home}.`;
       case "pt-BR":
-        return `Este Mac não pode aprovar usos de segredos até ter o Touch ID. Em um Mac com chip da Apple, emparelhe um Magic Keyboard com Touch ID, ou permita este uso em ${home}.`;
+        return `Este Mac nunca aceita a senha dele e não tem sensor de Touch ID, então não pode aprovar usos de segredos. Em um Mac com chip da Apple, emparelhe um Magic Keyboard com Touch ID, ou permita este uso em ${home}.`;
       case "ru":
-        return `Этот Mac не может одобрять использование секретов, пока у него нет Touch ID. На Mac с чипом Apple подключите Magic Keyboard с Touch ID или разрешите это использование на ${home}.`;
+        return `Этот Mac никогда не принимает свой пароль и не имеет датчика Touch ID, поэтому не может одобрять использование секретов. На Mac с чипом Apple подключите Magic Keyboard с Touch ID или разрешите это использование на ${home}.`;
       case "vi":
-        return `Máy Mac này chưa thể duyệt việc dùng bí mật cho đến khi có Touch ID. Trên máy Mac dùng chip Apple, hãy ghép nối Magic Keyboard có Touch ID, hoặc cho phép lần dùng này trên ${home}.`;
+        return `Máy Mac này không bao giờ nhận mật khẩu của nó và không có cảm biến Touch ID, nên không thể duyệt việc dùng bí mật. Trên máy Mac dùng chip Apple, hãy ghép nối Magic Keyboard có Touch ID, hoặc cho phép lần dùng này trên ${home}.`;
       case "zh-Hans":
-        return `这台 Mac 需要有触控 ID 才能批准机密使用。在搭载 Apple 芯片的 Mac 上，请配对带有触控 ID 的妙控键盘，或在 ${home} 上允许这次使用。`;
+        return `这台 Mac 从不接受它的密码，也没有触控 ID 传感器，因此无法批准机密使用。在搭载 Apple 芯片的 Mac 上，请配对带有触控 ID 的妙控键盘，或在 ${home} 上允许这次使用。`;
       case "zh-Hant":
-        return `這台 Mac 需要有 Touch ID 才能核准使用機密。在搭載 Apple 晶片的 Mac 上，請配對具備 Touch ID 的巧控鍵盤，或在 ${home} 上允許這次使用。`;
+        return `這台 Mac 從不接受它的密碼，也沒有 Touch ID 感應器，因此無法核准使用機密。在搭載 Apple 晶片的 Mac 上，請配對具備 Touch ID 的巧控鍵盤，或在 ${home} 上允許這次使用。`;
       case "en-XA":
-        return `[Ţĥîš Ṁáç çáññöţ áþþŕöṽé Šéçŕéţš ûšéš ûñţîļ îţ ĥáš Ţöûçĥ ÎÐ. Öñ á Ṁáç ŵîţĥ Åþþļé šîļîçöñ, þáîŕ á Ṁáĝîç Ķéýƀöáŕð ŵîţĥ Ţöûçĥ ÎÐ, öŕ áļļöŵ ţĥîš ûšé öñ ${home}. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+        return `[Ţĥîš Ṁáç ñéṽéŕ áççéþţš îţš þáššŵöŕð áñð ĥáš ñö Ţöûçĥ ÎÐ šéñšöŕ, šö îţ çáññöţ áþþŕöṽé Šéçŕéţš ûšéš. Öñ á Ṁáç ŵîţĥ Åþþļé šîļîçöñ, þáîŕ á Ṁáĝîç Ķéýƀöáŕð ŵîţĥ Ţöûçĥ ÎÐ, öŕ áļļöŵ ţĥîš ûšé öñ ${home}. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮This Mac cannot approve Secrets uses until it has Touch ID. On a Mac with Apple silicon, pair a Magic Keyboard with Touch ID, or allow this use on ‬${home}‮.‬`;
+        return `‮This Mac never accepts its password and has no Touch ID sensor, so it cannot approve Secrets uses. On a Mac with Apple silicon, pair a Magic Keyboard with Touch ID, or allow this use on ‬${home}‮.‬`;
     }
-    return `This Mac cannot approve Secrets uses until it has Touch ID. On a Mac with Apple silicon, pair a Magic Keyboard with Touch ID, or allow this use on ${home}.`;
+    return `This Mac never accepts its password and has no Touch ID sensor, so it cannot approve Secrets uses. On a Mac with Apple silicon, pair a Magic Keyboard with Touch ID, or allow this use on ${home}.`;
   }
   function secretsMacSaveOnHomeTask(input2) {
     const home = input2.home;
@@ -219330,35 +219330,35 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function settingsSecretsCrewOffNoSensor() {
     switch (currentLanguage()) {
       case "ar":
-        return `لا يحتوي هذا الحاسوب على مستشعر Touch ID، والأسرار لا تقبل إلا Touch ID للتأكد من أنك أنت، ولا تقبل كلمة المرور أبدًا. على Mac بشريحة Apple، اربط Magic Keyboard مع Touch ID لتؤكد به.`;
+        return `لا يقبل هذا الـ Mac كلمة مروره أبدًا ولا يحتوي على مستشعر Touch ID، لذا لا يستطيع التأكد من أنك أنت. على Mac بشريحة Apple، اربط Magic Keyboard مع Touch ID لتؤكد هنا.`;
       case "de":
-        return `Dieser Computer hat keinen Touch ID-Sensor, und Geheimnisse bestätigt nur mit Touch ID, dass du es bist, nie mit dem Passwort. Kopple an einem Mac mit Apple Chip ein Magic Keyboard mit Touch ID, um damit zu bestätigen.`;
+        return `Dieser Mac akzeptiert nie sein Passwort und hat keinen Touch ID-Sensor, darum kann er nicht bestätigen, dass du es bist. Kopple an einem Mac mit Apple Chip ein Magic Keyboard mit Touch ID, um hier zu bestätigen.`;
       case "es":
-        return `Esta computadora no tiene sensor de Touch ID, y Secretos solo acepta Touch ID para confirmar que eres tú, nunca la contraseña. En una Mac con chip de Apple, enlaza un Magic Keyboard con Touch ID para confirmar con él.`;
+        return `Esta Mac nunca acepta su contraseña y no tiene sensor de Touch ID, así que no puede confirmar que eres tú. En una Mac con chip de Apple, enlaza un Magic Keyboard con Touch ID para confirmar aquí.`;
       case "fr":
-        return `Cet ordinateur n’a pas de capteur Touch ID, et Secrets n’accepte que Touch ID pour confirmer que c’est vous, jamais le mot de passe. Sur un Mac avec puce Apple, jumelez un Magic Keyboard avec Touch ID pour confirmer avec celui-ci.`;
+        return `Ce Mac n’accepte jamais son mot de passe et n’a pas de capteur Touch ID : il ne peut donc pas confirmer que c’est vous. Sur un Mac avec puce Apple, jumelez un Magic Keyboard avec Touch ID pour confirmer ici.`;
       case "ja":
-        return `このコンピューターには Touch ID センサーがなく、シークレットはご本人の確認に Touch ID だけを使い、パスワードは使いません。Appleシリコン搭載の Mac なら、Touch ID 搭載 Magic Keyboard をペアリングすると、それで確認できます。`;
+        return `この Mac はパスワードを受け付けず、Touch ID センサーもないため、ご本人の確認ができません。Appleシリコン搭載の Mac なら、Touch ID 搭載 Magic Keyboard をペアリングすると、ここで確認できます。`;
       case "ko":
-        return `이 컴퓨터에는 Touch ID 센서가 없고, 비밀 정보는 본인 확인에 Touch ID만 받으며 암호는 받지 않아요. Apple 실리콘 Mac이라면 Touch ID 탑재 Magic Keyboard를 페어링해 그것으로 확인할 수 있어요.`;
+        return `이 Mac은 암호를 받지 않고 Touch ID 센서도 없어서 본인인지 확인할 수 없어요. Apple 실리콘 Mac이라면 Touch ID 탑재 Magic Keyboard를 페어링해 여기서 확인할 수 있어요.`;
       case "pl":
-        return `Ten komputer nie ma czytnika Touch ID, a Sekrety przyjmują tylko Touch ID jako potwierdzenie, że to ty, nigdy hasło. Na Macu z czipem Apple sparuj Magic Keyboard z Touch ID, aby potwierdzać za jego pomocą.`;
+        return `Ten Mac nigdy nie przyjmuje swojego hasła i nie ma czytnika Touch ID, więc nie może potwierdzić, że to ty. Na Macu z czipem Apple sparuj Magic Keyboard z Touch ID, aby potwierdzać tutaj.`;
       case "pt-BR":
-        return `Este computador não tem sensor de Touch ID, e Segredos só aceita o Touch ID para confirmar que é você, nunca a senha. Em um Mac com chip da Apple, emparelhe um Magic Keyboard com Touch ID para confirmar com ele.`;
+        return `Este Mac nunca aceita a senha dele e não tem sensor de Touch ID, então não consegue confirmar que é você. Em um Mac com chip da Apple, emparelhe um Magic Keyboard com Touch ID para confirmar aqui.`;
       case "ru":
-        return `У этого компьютера нет датчика Touch ID, а Секреты принимают только Touch ID как подтверждение, что это вы, и никогда пароль. На Mac с чипом Apple подключите Magic Keyboard с Touch ID, чтобы подтверждать с его помощью.`;
+        return `Этот Mac никогда не принимает свой пароль и не имеет датчика Touch ID, поэтому не может подтвердить, что это вы. На Mac с чипом Apple подключите Magic Keyboard с Touch ID, чтобы подтверждать здесь.`;
       case "vi":
-        return `Máy tính này không có cảm biến Touch ID, và Bí mật chỉ nhận Touch ID để xác nhận đó là bạn, không bao giờ nhận mật khẩu. Trên máy Mac dùng chip Apple, hãy ghép nối Magic Keyboard có Touch ID để xác nhận bằng bàn phím đó.`;
+        return `Máy Mac này không bao giờ nhận mật khẩu của nó và không có cảm biến Touch ID, nên không thể xác nhận đó là bạn. Trên máy Mac dùng chip Apple, hãy ghép nối Magic Keyboard có Touch ID để xác nhận tại đây.`;
       case "zh-Hans":
-        return `这台电脑没有触控 ID 传感器，机密只接受触控 ID 来确认是你本人，从不接受密码。在搭载 Apple 芯片的 Mac 上，配对带有触控 ID 的妙控键盘，即可用它确认。`;
+        return `这台 Mac 从不接受它的密码，也没有触控 ID 传感器，因此无法确认是你本人。在搭载 Apple 芯片的 Mac 上，配对带有触控 ID 的妙控键盘，即可在这里确认。`;
       case "zh-Hant":
-        return `這台電腦沒有 Touch ID 感應器，機密只接受 Touch ID 來確認是你本人，從不接受密碼。在搭載 Apple 晶片的 Mac 上，配對具備 Touch ID 的巧控鍵盤，即可用它確認。`;
+        return `這台 Mac 從不接受它的密碼，也沒有 Touch ID 感應器，因此無法確認是你本人。在搭載 Apple 晶片的 Mac 上，配對具備 Touch ID 的巧控鍵盤，即可在這裡確認。`;
       case "en-XA":
-        return `[Ţĥîš çöɱþûţéŕ ĥáš ñö Ţöûçĥ ÎÐ šéñšöŕ, áñð Šéçŕéţš ţáķéš öñļý Ţöûçĥ ÎÐ ţö çöñƒîŕɱ îţ îš ýöû, ñéṽéŕ ţĥé þáššŵöŕð. Öñ á Ṁáç ŵîţĥ Åþþļé šîļîçöñ, þáîŕ á Ṁáĝîç Ķéýƀöáŕð ŵîţĥ Ţöûçĥ ÎÐ ţö çöñƒîŕɱ ŵîţĥ îţ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+        return `[Ţĥîš Ṁáç ñéṽéŕ áççéþţš îţš þáššŵöŕð áñð ĥáš ñö Ţöûçĥ ÎÐ šéñšöŕ, šö îţ çáññöţ çöñƒîŕɱ îţ îš ýöû. Öñ á Ṁáç ŵîţĥ Åþþļé šîļîçöñ, þáîŕ á Ṁáĝîç Ķéýƀöáŕð ŵîţĥ Ţöûçĥ ÎÐ ţö çöñƒîŕɱ ĥéŕé. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮This computer has no Touch ID sensor, and Secrets takes only Touch ID to confirm it is you, never the password. On a Mac with Apple silicon, pair a Magic Keyboard with Touch ID to confirm with it.‬`;
+        return `‮This Mac never accepts its password and has no Touch ID sensor, so it cannot confirm it is you. On a Mac with Apple silicon, pair a Magic Keyboard with Touch ID to confirm here.‬`;
     }
-    return `This computer has no Touch ID sensor, and Secrets takes only Touch ID to confirm it is you, never the password. On a Mac with Apple silicon, pair a Magic Keyboard with Touch ID to confirm with it.`;
+    return `This Mac never accepts its password and has no Touch ID sensor, so it cannot confirm it is you. On a Mac with Apple silicon, pair a Magic Keyboard with Touch ID to confirm here.`;
   }
   function settingsSecretsCrewOffNote() {
     switch (currentLanguage()) {
@@ -220954,6 +220954,337 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮For example, Website deployment‬`;
     }
     return `For example, Website deployment`;
+  }
+  function settingsSecretsNeverPassword() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `عدم قبول كلمة مرور هذا الـ Mac أبدًا`;
+      case "de":
+        return `Passwort dieses Mac nie akzeptieren`;
+      case "es":
+        return `No aceptar nunca la contraseña de esta Mac`;
+      case "fr":
+        return `Ne jamais accepter le mot de passe de ce Mac`;
+      case "ja":
+        return `この Mac のパスワードを受け付けない`;
+      case "ko":
+        return `이 Mac의 암호를 받지 않기`;
+      case "pl":
+        return `Nigdy nie przyjmuj hasła tego Maca`;
+      case "pt-BR":
+        return `Nunca aceitar a senha deste Mac`;
+      case "ru":
+        return `Никогда не принимать пароль этого Mac`;
+      case "vi":
+        return `Không bao giờ nhận mật khẩu của máy Mac này`;
+      case "zh-Hans":
+        return `从不接受这台 Mac 的密码`;
+      case "zh-Hant":
+        return `從不接受這台 Mac 的密碼`;
+      case "en-XA":
+        return `[Ñéṽéŕ áççéþţ ţĥîš Ṁáç'š þáššŵöŕð ~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Never accept this Mac's password‬`;
+    }
+    return `Never accept this Mac's password`;
+  }
+  function settingsSecretsNeverPasswordOff() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `توافق كلمة مرور هذا الـ Mac على استخدام الأسرار، كما يفعل Touch ID. فعّل هذا لجهاز Mac لا يجلس أمامه أحد، لتتم الموافقة على استخداماته من هاتفك أو من حاسوب آخر.`;
+      case "de":
+        return `Das Passwort dieses Mac gibt Geheimnis-Verwendungen frei, wie Touch ID. Schalte das für einen Mac ein, an dem niemand sitzt, damit seine Verwendungen auf deinem Telefon oder einem anderen Computer freigegeben werden.`;
+      case "es":
+        return `La contraseña de esta Mac aprueba usos de secretos, igual que Touch ID. Activa esto en una Mac que nadie usa en persona, para que sus usos se aprueben desde tu teléfono u otra computadora.`;
+      case "fr":
+        return `Le mot de passe de ce Mac approuve l’utilisation des secrets, comme Touch ID. Activez cette option sur un Mac devant lequel personne ne se trouve, pour que ses utilisations soient approuvées depuis votre téléphone ou un autre ordinateur.`;
+      case "ja":
+        return `この Mac のパスワードでも、Touch ID と同じようにシークレットの使用を承認できます。誰も前にいない Mac ではオンにすると、その使用をスマートフォンや別のコンピューターで承認するようになります。`;
+      case "ko":
+        return `이 Mac의 암호로도 Touch ID처럼 비밀 정보 사용을 승인해요. 아무도 앞에 없는 Mac이라면 이 설정을 켜서 사용을 휴대폰이나 다른 컴퓨터에서 승인하세요.`;
+      case "pl":
+        return `Hasło tego Maca zatwierdza użycia sekretów, tak jak Touch ID. Włącz to na Macu, przy którym nikt nie siedzi, aby jego użycia były zatwierdzane na twoim telefonie lub innym komputerze.`;
+      case "pt-BR":
+        return `A senha deste Mac aprova usos de segredos, como o Touch ID. Ative isto em um Mac que ninguém usa pessoalmente, para que seus usos sejam aprovados pelo seu celular ou por outro computador.`;
+      case "ru":
+        return `Пароль этого Mac одобряет использование секретов, как и Touch ID. Включите это на Mac, за которым никто не сидит, чтобы его использование одобрялось на вашем телефоне или другом компьютере.`;
+      case "vi":
+        return `Mật khẩu của máy Mac này duyệt việc dùng bí mật, như Touch ID. Hãy bật mục này cho máy Mac không có ai ngồi trước, để việc dùng bí mật trên đó được duyệt trên điện thoại hoặc máy tính khác của bạn.`;
+      case "zh-Hans":
+        return `这台 Mac 的密码和触控 ID 一样可以批准机密使用。对于没人坐在前面的 Mac，请打开此项，让它的使用改由你的手机或另一台电脑批准。`;
+      case "zh-Hant":
+        return `這台 Mac 的密碼和 Touch ID 一樣可以核准使用機密。對於沒人坐在前面的 Mac，請開啟此項，讓它的使用改由你的手機或另一台電腦核准。`;
+      case "en-XA":
+        return `[Ţĥîš Ṁáç'š þáššŵöŕð áþþŕöṽéš šéçŕéţ ûšéš, áš Ţöûçĥ ÎÐ ðöéš. Ţûŕñ ţĥîš öñ ƒöŕ á Ṁáç ñöƀöðý šîţš áţ, šö îţš ûšéš áŕé áþþŕöṽéð ƒŕöɱ ýöûŕ þĥöñé öŕ áñöţĥéŕ çöɱþûţéŕ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮This Mac's password approves secret uses, as Touch ID does. Turn this on for a Mac nobody sits at, so its uses are approved from your phone or another computer.‬`;
+    }
+    return `This Mac's password approves secret uses, as Touch ID does. Turn this on for a Mac nobody sits at, so its uses are approved from your phone or another computer.`;
+  }
+  function settingsSecretsNeverPasswordOffNote() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يتطلب إيقاف هذا Touch ID على هذا الـ Mac.`;
+      case "de":
+        return `Zum Ausschalten braucht es Touch ID an diesem Mac.`;
+      case "es":
+        return `Para desactivarlo hace falta Touch ID en esta Mac.`;
+      case "fr":
+        return `La désactiver demande Touch ID sur ce Mac.`;
+      case "ja":
+        return `オフにするには、この Mac で Touch ID が必要です。`;
+      case "ko":
+        return `끄려면 이 Mac에서 Touch ID가 필요해요.`;
+      case "pl":
+        return `Wyłączenie wymaga Touch ID na tym Macu.`;
+      case "pt-BR":
+        return `Para desativar, é preciso o Touch ID neste Mac.`;
+      case "ru":
+        return `Чтобы выключить это, нужен Touch ID на этом Mac.`;
+      case "vi":
+        return `Muốn tắt mục này cần Touch ID trên máy Mac này.`;
+      case "zh-Hans":
+        return `关闭此项需要在这台 Mac 上使用触控 ID。`;
+      case "zh-Hant":
+        return `關閉此項需要在這台 Mac 上使用 Touch ID。`;
+      case "en-XA":
+        return `[Ţûŕñîñĝ ţĥîš öƒƒ ñééðš Ţöûçĥ ÎÐ áţ ţĥîš Ṁáç. ~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Turning this off needs Touch ID at this Mac.‬`;
+    }
+    return `Turning this off needs Touch ID at this Mac.`;
+  }
+  function settingsSecretsNeverPasswordOffNoteThere(input2) {
+    const mac = input2.mac;
+    switch (currentLanguage()) {
+      case "ar":
+        return `يتطلب إيقاف هذا Touch ID على ${mac}.`;
+      case "de":
+        return `Zum Ausschalten braucht es Touch ID an ${mac}.`;
+      case "es":
+        return `Para desactivarlo hace falta Touch ID en ${mac}.`;
+      case "fr":
+        return `La désactiver demande Touch ID sur ${mac}.`;
+      case "ja":
+        return `オフにするには、${mac}で Touch ID が必要です。`;
+      case "ko":
+        return `끄려면 ${mac}에서 Touch ID가 필요해요.`;
+      case "pl":
+        return `Wyłączenie wymaga Touch ID na komputerze ${mac}.`;
+      case "pt-BR":
+        return `Para desativar, é preciso o Touch ID em ${mac}.`;
+      case "ru":
+        return `Чтобы выключить это, нужен Touch ID на ${mac}.`;
+      case "vi":
+        return `Muốn tắt mục này cần Touch ID trên ${mac}.`;
+      case "zh-Hans":
+        return `关闭此项需要在 ${mac} 上使用触控 ID。`;
+      case "zh-Hant":
+        return `關閉此項需要在 ${mac} 上使用 Touch ID。`;
+      case "en-XA":
+        return `[Ţûŕñîñĝ ţĥîš öƒƒ ñééðš Ţöûçĥ ÎÐ áţ ${mac}. ~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Turning this off needs Touch ID at ‬${mac}‮.‬`;
+    }
+    return `Turning this off needs Touch ID at ${mac}.`;
+  }
+  function settingsSecretsNeverPasswordOn() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تتم الموافقة على استخدام الأسرار هنا من هاتفك أو من حاسوب آخر، أو باستخدام Touch ID على هذا الـ Mac. لا تُقبل كلمة مرور هذا الـ Mac أبدًا، لذا لا يستطيع برنامج يعرفها الموافقة عليها.`;
+      case "de":
+        return `Geheimnis-Verwendungen hier werden auf deinem Telefon oder einem anderen Computer freigegeben, oder mit Touch ID an diesem Mac. Das Passwort dieses Mac wird nie akzeptiert, darum kann ein Programm, das es kennt, nichts freigeben.`;
+      case "es":
+        return `Los usos de secretos aquí se aprueban desde tu teléfono u otra computadora, o con Touch ID en esta Mac. La contraseña de esta Mac nunca se acepta, así que un programa que la conozca no puede aprobarlos.`;
+      case "fr":
+        return `Les utilisations des secrets ici sont approuvées depuis votre téléphone ou un autre ordinateur, ou avec Touch ID sur ce Mac. Le mot de passe de ce Mac n’est jamais accepté : un programme qui le connaît ne peut donc pas les approuver.`;
+      case "ja":
+        return `ここでのシークレットの使用は、スマートフォンや別のコンピューター、またはこの Mac の Touch ID で承認します。この Mac のパスワードは受け付けないため、パスワードを知っているプログラムでも承認できません。`;
+      case "ko":
+        return `여기의 비밀 정보 사용은 휴대폰이나 다른 컴퓨터에서, 또는 이 Mac의 Touch ID로 승인해요. 이 Mac의 암호는 받지 않으므로, 암호를 아는 프로그램도 승인할 수 없어요.`;
+      case "pl":
+        return `Użycia sekretów tutaj są zatwierdzane na twoim telefonie lub innym komputerze albo przez Touch ID na tym Macu. Hasło tego Maca nigdy nie jest przyjmowane, więc program, który je zna, nie może ich zatwierdzić.`;
+      case "pt-BR":
+        return `Os usos de segredos aqui são aprovados pelo seu celular ou por outro computador, ou com o Touch ID neste Mac. A senha deste Mac nunca é aceita, então um programa que a conheça não consegue aprová-los.`;
+      case "ru":
+        return `Использование секретов здесь одобряется на вашем телефоне или другом компьютере либо с Touch ID на этом Mac. Пароль этого Mac никогда не принимается, поэтому программа, которая его знает, не может их одобрить.`;
+      case "vi":
+        return `Việc dùng bí mật ở đây được duyệt trên điện thoại hoặc máy tính khác của bạn, hoặc bằng Touch ID trên máy Mac này. Mật khẩu của máy Mac này không bao giờ được nhận, nên chương trình biết mật khẩu cũng không duyệt được.`;
+      case "zh-Hans":
+        return `这里的机密使用由你的手机或另一台电脑批准，或在这台 Mac 上用触控 ID 批准。这台 Mac 的密码从不被接受，因此知道密码的程序也无法批准。`;
+      case "zh-Hant":
+        return `這裡的機密使用由你的手機或另一台電腦核准，或在這台 Mac 上用 Touch ID 核准。這台 Mac 的密碼從不被接受，因此知道密碼的程式也無法核准。`;
+      case "en-XA":
+        return `[Šéçŕéţ ûšéš ĥéŕé áŕé áþþŕöṽéð ƒŕöɱ ýöûŕ þĥöñé öŕ áñöţĥéŕ çöɱþûţéŕ, öŕ ŵîţĥ Ţöûçĥ ÎÐ áţ ţĥîš Ṁáç. Ţĥîš Ṁáç'š þáššŵöŕð îš ñéṽéŕ áççéþţéð, šö á þŕöĝŕáɱ ţĥáţ ķñöŵš îţ çáññöţ áþþŕöṽé ţĥéɱ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Secret uses here are approved from your phone or another computer, or with Touch ID at this Mac. This Mac's password is never accepted, so a program that knows it cannot approve them.‬`;
+    }
+    return `Secret uses here are approved from your phone or another computer, or with Touch ID at this Mac. This Mac's password is never accepted, so a program that knows it cannot approve them.`;
+  }
+  function settingsSecretsNeverPasswordReason() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `قبول كلمة مرور هذا الـ Mac لاستخدام الأسرار من جديد`;
+      case "de":
+        return `das Passwort dieses Mac wieder für Geheimnis-Verwendungen zu akzeptieren`;
+      case "es":
+        return `volver a aceptar la contraseña de esta Mac para usos de secretos`;
+      case "fr":
+        return `accepter de nouveau le mot de passe de ce Mac pour l’utilisation des secrets`;
+      case "ja":
+        return `シークレットの使用にこの Mac のパスワードを再び受け付ける`;
+      case "ko":
+        return `비밀 정보 사용에 이 Mac의 암호를 다시 받기`;
+      case "pl":
+        return `ponownie przyjmować hasło tego Maca przy użyciach sekretów`;
+      case "pt-BR":
+        return `voltar a aceitar a senha deste Mac para usos de segredos`;
+      case "ru":
+        return `снова принимать пароль этого Mac для использования секретов`;
+      case "vi":
+        return `nhận lại mật khẩu của máy Mac này cho việc dùng bí mật`;
+      case "zh-Hans":
+        return `重新接受这台 Mac 的密码来批准机密使用`;
+      case "zh-Hant":
+        return `重新接受這台 Mac 的密碼來核准使用機密`;
+      case "en-XA":
+        return `[áççéþţ ţĥîš Ṁáç'š þáššŵöŕð ƒöŕ šéçŕéţ ûšéš áĝáîñ ~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮accept this Mac's password for secret uses again‬`;
+    }
+    return `accept this Mac's password for secret uses again`;
+  }
+  function settingsSecretsNeverPasswordRefused() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لم يؤكد Touch ID أنك أنت، لذا لا يزال هذا الـ Mac لا يقبل كلمة مروره أبدًا.`;
+      case "de":
+        return `Touch ID hat nicht bestätigt, dass du es bist, darum akzeptiert dieser Mac sein Passwort weiterhin nie.`;
+      case "es":
+        return `Touch ID no confirmó que eres tú, así que esta Mac sigue sin aceptar nunca su contraseña.`;
+      case "fr":
+        return `Touch ID n’a pas confirmé que c’est vous : ce Mac n’accepte donc toujours jamais son mot de passe.`;
+      case "ja":
+        return `Touch ID でご本人と確認できなかったため、この Mac は引き続きパスワードを受け付けません。`;
+      case "ko":
+        return `Touch ID로 본인임을 확인하지 못해서, 이 Mac은 계속 암호를 받지 않아요.`;
+      case "pl":
+        return `Touch ID nie potwierdził, że to ty, więc ten Mac nadal nigdy nie przyjmuje swojego hasła.`;
+      case "pt-BR":
+        return `O Touch ID não confirmou que é você, então este Mac continua sem aceitar a senha dele.`;
+      case "ru":
+        return `Touch ID не подтвердил, что это вы, поэтому этот Mac по-прежнему никогда не принимает свой пароль.`;
+      case "vi":
+        return `Touch ID không xác nhận được đó là bạn, nên máy Mac này vẫn không bao giờ nhận mật khẩu của nó.`;
+      case "zh-Hans":
+        return `触控 ID 没有确认是你本人，因此这台 Mac 仍然从不接受它的密码。`;
+      case "zh-Hant":
+        return `Touch ID 沒有確認是你本人，因此這台 Mac 仍然從不接受它的密碼。`;
+      case "en-XA":
+        return `[Ţöûçĥ ÎÐ ðîð ñöţ çöñƒîŕɱ îţ îš ýöû, šö ţĥîš Ṁáç šţîļļ ñéṽéŕ áççéþţš îţš þáššŵöŕð. ~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Touch ID did not confirm it is you, so this Mac still never accepts its password.‬`;
+    }
+    return `Touch ID did not confirm it is you, so this Mac still never accepts its password.`;
+  }
+  function settingsSecretsNeverPasswordSavedOff() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `عاد هذا الـ Mac يقبل كلمة مروره لاستخدام الأسرار.`;
+      case "de":
+        return `Dieser Mac akzeptiert sein Passwort wieder für Geheimnis-Verwendungen.`;
+      case "es":
+        return `Esta Mac vuelve a aceptar su contraseña para usos de secretos.`;
+      case "fr":
+        return `Ce Mac accepte de nouveau son mot de passe pour l’utilisation des secrets.`;
+      case "ja":
+        return `この Mac は、シークレットの使用に再びパスワードを受け付けます。`;
+      case "ko":
+        return `이 Mac은 비밀 정보 사용에 다시 암호를 받아요.`;
+      case "pl":
+        return `Ten Mac znowu przyjmuje swoje hasło przy użyciach sekretów.`;
+      case "pt-BR":
+        return `Este Mac voltou a aceitar a senha dele para usos de segredos.`;
+      case "ru":
+        return `Этот Mac снова принимает свой пароль для использования секретов.`;
+      case "vi":
+        return `Máy Mac này lại nhận mật khẩu của nó cho việc dùng bí mật.`;
+      case "zh-Hans":
+        return `这台 Mac 重新接受它的密码来批准机密使用。`;
+      case "zh-Hant":
+        return `這台 Mac 重新接受它的密碼來核准使用機密。`;
+      case "en-XA":
+        return `[Ţĥîš Ṁáç áççéþţš îţš þáššŵöŕð ƒöŕ šéçŕéţ ûšéš áĝáîñ. ~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮This Mac accepts its password for secret uses again.‬`;
+    }
+    return `This Mac accepts its password for secret uses again.`;
+  }
+  function settingsSecretsNeverPasswordSavedOn() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لم يعد هذا الـ Mac يقبل كلمة مروره لاستخدام الأسرار.`;
+      case "de":
+        return `Dieser Mac akzeptiert sein Passwort nicht mehr für Geheimnis-Verwendungen.`;
+      case "es":
+        return `Esta Mac ya no acepta su contraseña para usos de secretos.`;
+      case "fr":
+        return `Ce Mac n’accepte plus son mot de passe pour l’utilisation des secrets.`;
+      case "ja":
+        return `この Mac は、シークレットの使用にパスワードを受け付けなくなりました。`;
+      case "ko":
+        return `이제 이 Mac은 비밀 정보 사용에 암호를 받지 않아요.`;
+      case "pl":
+        return `Ten Mac nie przyjmuje już swojego hasła przy użyciach sekretów.`;
+      case "pt-BR":
+        return `Este Mac não aceita mais a senha dele para usos de segredos.`;
+      case "ru":
+        return `Этот Mac больше не принимает свой пароль для использования секретов.`;
+      case "vi":
+        return `Máy Mac này không còn nhận mật khẩu của nó cho việc dùng bí mật.`;
+      case "zh-Hans":
+        return `这台 Mac 不再接受它的密码来批准机密使用。`;
+      case "zh-Hant":
+        return `這台 Mac 不再接受它的密碼來核准使用機密。`;
+      case "en-XA":
+        return `[Ţĥîš Ṁáç ñö ļöñĝéŕ áççéþţš îţš þáššŵöŕð ƒöŕ šéçŕéţ ûšéš. ~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮This Mac no longer accepts its password for secret uses.‬`;
+    }
+    return `This Mac no longer accepts its password for secret uses.`;
+  }
+  function settingsSecretsNeverPasswordUnsaved() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعذّر على هذا الـ Mac حفظ هذا التغيير. حاول مرة أخرى.`;
+      case "de":
+        return `Dieser Mac konnte die Änderung nicht speichern. Versuche es noch einmal.`;
+      case "es":
+        return `Esta Mac no pudo guardar ese cambio. Inténtalo de nuevo.`;
+      case "fr":
+        return `Ce Mac n’a pas pu enregistrer ce changement. Réessayez.`;
+      case "ja":
+        return `この Mac はその変更を保存できませんでした。もう一度お試しください。`;
+      case "ko":
+        return `이 Mac이 그 변경을 저장하지 못했어요. 다시 시도하세요.`;
+      case "pl":
+        return `Ten Mac nie mógł zapisać tej zmiany. Spróbuj ponownie.`;
+      case "pt-BR":
+        return `Este Mac não conseguiu salvar essa mudança. Tente de novo.`;
+      case "ru":
+        return `Этот Mac не смог сохранить это изменение. Попробуйте ещё раз.`;
+      case "vi":
+        return `Máy Mac này không lưu được thay đổi đó. Hãy thử lại.`;
+      case "zh-Hans":
+        return `这台 Mac 无法保存这项更改。请再试一次。`;
+      case "zh-Hant":
+        return `這台 Mac 無法儲存這項變更。請再試一次。`;
+      case "en-XA":
+        return `[Ţĥîš Ṁáç çöûļð ñöţ šáṽé ţĥáţ çĥáñĝé. Ţŕý áĝáîñ. ~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮This Mac could not save that change. Try again.‬`;
+    }
+    return `This Mac could not save that change. Try again.`;
   }
   function settingsSecretsNewRefused() {
     switch (currentLanguage()) {
@@ -280689,6 +281020,16 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsSecretsMove,
     settingsSecretsMoveDraft,
     settingsSecretsNamePlaceholder,
+    settingsSecretsNeverPassword,
+    settingsSecretsNeverPasswordOff,
+    settingsSecretsNeverPasswordOffNote,
+    settingsSecretsNeverPasswordOffNoteThere,
+    settingsSecretsNeverPasswordOn,
+    settingsSecretsNeverPasswordReason,
+    settingsSecretsNeverPasswordRefused,
+    settingsSecretsNeverPasswordSavedOff,
+    settingsSecretsNeverPasswordSavedOn,
+    settingsSecretsNeverPasswordUnsaved,
     settingsSecretsNewRefused,
     settingsSecretsNoExport,
     settingsSecretsNoHistory,
@@ -288100,6 +288441,16 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsSecretsMove": [],
     "settingsSecretsMoveDraft": [],
     "settingsSecretsNamePlaceholder": [],
+    "settingsSecretsNeverPassword": [],
+    "settingsSecretsNeverPasswordOff": [],
+    "settingsSecretsNeverPasswordOffNote": [],
+    "settingsSecretsNeverPasswordOffNoteThere": ["mac"],
+    "settingsSecretsNeverPasswordOn": [],
+    "settingsSecretsNeverPasswordReason": [],
+    "settingsSecretsNeverPasswordRefused": [],
+    "settingsSecretsNeverPasswordSavedOff": [],
+    "settingsSecretsNeverPasswordSavedOn": [],
+    "settingsSecretsNeverPasswordUnsaved": [],
     "settingsSecretsNewRefused": [],
     "settingsSecretsNoExport": [],
     "settingsSecretsNoHistory": [],
