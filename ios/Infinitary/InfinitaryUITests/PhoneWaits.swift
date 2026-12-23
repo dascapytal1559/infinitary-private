@@ -136,6 +136,14 @@ struct PhoneSteadyTarget {
     _ = waitForTarget(moved, timeout: 10) { $0.frame != before }
 }
 
+/// A target that a move carries away and then brings back, such as a card that glides home once a menu closes, waits
+/// until it holds still at `rest`, the frame read before the move. Until the move back starts it holds still where it
+/// was carried, so a steady reading alone can come before the move: the Swipe to decide card stays parked until its
+/// menu's popover has finished closing, which lasts about 0.6 seconds after the tap.
+@MainActor func waitForReturn(_ element: XCUIElement, to rest: CGRect, timeout: TimeInterval = 10) {
+    _ = waitForTarget(element, timeout: timeout) { $0.frame == rest }
+}
+
 /// INF-4241: the layouts the app shows, each by the app's own rule, which follows the window's room and never the kind
 /// of device (`PhoneLayout.wide`, `phoneOnItsSide`), so an open iPhone Duo takes the sidebar's steps as an iPad does.
 enum PhoneShownLayout: Equatable {
