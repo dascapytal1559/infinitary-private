@@ -103,6 +103,12 @@ export type IntegrationsServiceOptions = {
     note: (taskId: string, text: string) => void;
   };
   /**
+   * The task's timeline, which names each change or send of the task's that
+   * ran without a card on Always allow here: that yes was given on another
+   * card, so nothing else in the task's record says why it ran.
+   */
+  note?: (taskId: string, text: string) => void;
+  /**
    * The crew's mode on the computer a task runs on, and the action gate's
    * reviewer for a crewmate's write under Automatic review, which the one
    * check reads (`coverReviewed`, docs/action-gate.md). Absent, every

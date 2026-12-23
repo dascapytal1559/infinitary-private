@@ -63,7 +63,7 @@ import {
   callOutcome,
   takenApproval,
 } from "./callAudit";
-import { CallConsent } from "./callConsent";
+import { CallConsent, placeLine } from "./callConsent";
 import { IntegrationConnectionNames, type IntegrationRow as Row } from "./connectionNames";
 import {
   checkGrant,
@@ -362,6 +362,7 @@ export class IntegrationsService {
           name: spec.name,
           effect: spec.effect,
           rule: integrationRule(this.allowed(row, spec, reads), enabled),
+          ...(enabled && caller ? this.consent.atOnce(caller, row, spec) : {}),
           ...(mcpToolDenied(policy, row.connection, spec) ? { denied: DENIED_TOOL_WORDS } : {}),
           description: spec.offers ? `${spec.description} ${spec.offers}` : spec.description,
           input: spec.schema ?? spec.input.toJSONSchema(),
@@ -482,6 +483,8 @@ export class IntegrationsService {
     audit(answer, at, yes ?? "job", callOutcome(answer, unknown));
     if (placed && caller.kind === "task")
       this.options.jobs?.note(caller.taskId, placedLine(placed, answer, unknown));
+    if (yes === "place" && caller.kind === "task" && !answer.confirm)
+      this.options.note?.(caller.taskId, placeLine(view.name, spec, parsed, answer, unknown));
     if (answer.confirm)
       return keepConfirm(
         {

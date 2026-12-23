@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "fork-place-named-when-it-sends",
+      "kind": "fix",
+      "title": "Always allow here named where it sends a call",
+      "body": "A task's change that runs without a card because you chose Always allow here on another card now leaves a line on the task's timeline naming that place, and a crewmate can see those places before it calls.",
+      "area": "fork",
+      "noPicture": "A fork build's note shows no pictures.",
+      "noDocsSite": "This fork publishes no help site.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

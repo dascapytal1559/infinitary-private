@@ -223,8 +223,13 @@ export class IntegrationYeses {
   placeAllows(ref: string, spec: IntegrationActionSpec, input: unknown): boolean {
     const scope = scopeOf(spec, input);
     if (lastingYes(spec, scope) !== "place") return false;
-    return (this.store.places()[ref]?.[spec.name] ?? []).some(
-      (grant) => grant.scope === scope.key && this.live(ref, spec, grant),
+    return this.placesFor(ref, spec).some((grant) => grant.scope === scope.key);
+  }
+
+  /** The places Always allow here keeps for this action that still hold, oldest first. */
+  placesFor(ref: string, spec: IntegrationActionSpec): IntegrationPlaceGrant[] {
+    return (this.store.places()[ref]?.[spec.name] ?? []).filter((grant) =>
+      this.live(ref, spec, grant),
     );
   }
 

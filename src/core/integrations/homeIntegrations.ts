@@ -288,6 +288,8 @@ export function startHomeIntegrations(options: {
       models: () => options.decisions(),
       note: (taskId, text) => tasks.note(taskId, text, { news: false, feed: true, actor: "host" }),
     },
+    // A call Always allow here sent without a card names that yes on its task (docs/integrations.md, "The rules").
+    note: (taskId, text) => tasks.note(taskId, text, { news: false, actor: "host" }),
     // Settings lists each open task's yeses by task (INF-7339 piece 2).
     openAllowances: () =>
       tasks.listLive().flatMap((record) => {

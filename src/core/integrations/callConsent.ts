@@ -1,13 +1,13 @@
 import type { ReviewVerdict } from "@shared/actionGate";
 import type { ApprovalMode } from "@shared/approvalMode";
-import type { IntegrationYeses } from "../yeses/integrationYeses";
+import { type IntegrationYeses, scopeOf } from "../yeses/integrationYeses";
 import {
   type ActionCover,
   type ActionWrite,
   cover,
   type OutsideCaller,
 } from "../yeses/outsideYeses";
-import type { IntegrationActionSpec, IntegrationCaller } from "./binding";
+import type { IntegrationActionSpec, IntegrationAnswer, IntegrationCaller } from "./binding";
 import { INTEGRATIONS_COMMAND } from "./commandWords";
 import type { IntegrationRow as Row } from "./connectionNames";
 import { placeAsks } from "./placeAsks";
@@ -70,6 +70,37 @@ export class CallConsent {
     };
   }
 
+  /**
+   * The smaller yeses that run this caller's call of an action without a
+   * card whatever its rule says, in their own words, for a crewmate's show:
+   * each place Always allow here keeps, then a task's own Allow for this
+   * task. The rule alone does not say these run at once. Under Ask first
+   * neither runs a task's change or send, and an unsafe data reader runs on
+   * neither.
+   */
+  atOnce(
+    caller: IntegrationCaller,
+    row: Row,
+    spec: IntegrationActionSpec,
+  ): { runsAtOnce?: string[] } {
+    if (this.isReader(caller)) return {};
+    const task = caller.kind === "task" ? caller.taskId : undefined;
+    if (task !== undefined && spec.effect !== "reads" && this.mode(task) === "ask") return {};
+    const words = [
+      ...this.yeses
+        .placesFor(row.ref, spec)
+        // i18n-exempt: words served to the crew, which stay English
+        .map((grant) => `${grant.words}, from any task (Always allow here)`),
+      ...(task === undefined
+        ? []
+        : this.yeses
+            .taskYeses(task, row.ref, spec)
+            // i18n-exempt: words served to the crew, which stay English
+            .map((allowance) => `${allowance.words}, for this task (Allow for this task)`)),
+    ];
+    return words.length ? { runsAtOnce: words } : {};
+  }
+
   /** The one check's answer that cannot wait for the reviewer (`cover`). */
   cover(caller: OutsideCaller, row: Row, spec: IntegrationActionSpec, input: unknown): ActionCover {
     return cover(this.write(row, spec, input), caller);
@@ -107,4 +138,26 @@ export class CallConsent {
       input: JSON.stringify({ name, action: spec.name, input, reason: reason ?? "" }),
     });
   }
+}
+
+/**
+ * The task's timeline line for a call that Always allow here sent without a
+ * card (`IntegrationsServiceOptions.note`): that yes was given on another
+ * card, so nothing else in the task's record says why the call ran.
+ */
+export function placeLine(
+  name: string,
+  spec: IntegrationActionSpec,
+  input: unknown,
+  answer: IntegrationAnswer,
+  unknown: true | undefined,
+): string {
+  // i18n-exempt: a timeline line in the record's English, as the allowance's own line is
+  const sent = unknown
+    ? "was sent once without a card and its outcome is unknown; it is not sent again"
+    : answer.refused
+      ? "was sent without a card and refused"
+      : "ran without a card";
+  // i18n-exempt: a timeline line in the record's English, as the allowance's own line is
+  return `${name}'s ${spec.name} ${sent}: Always allow here covers ${scopeOf(spec, input).words} from any task, until the captain removes it in Settings → Integrations.`;
 }
