@@ -296126,6 +296126,13 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     author: cardAuthorSchema,
     /** Higher shows first in the stack; the task rank orders one priority (`compareStack`). */
     priority: number(),
+    /**
+     * The first mate declared the card needs the captain within minutes
+     * (`emit_card`'s `priority`; `cards.priority_card`): it sits ahead of every
+     * card without it whatever their `priority`, carries the Priority chip,
+     * sounds on the Mac and pushes to phones at once. Absent on every other card.
+     */
+    priorityCard: literal(true).optional(),
     title: string(),
     meta: string(),
     /**

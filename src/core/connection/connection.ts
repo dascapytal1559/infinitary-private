@@ -82,6 +82,7 @@ import {
   FSEVENTSD_RESOURCE_READING,
   MERGE_CARD_FILES,
   PLAN_STEPS_IN_BODY,
+  PRIORITY_CARD_MARK,
   SENT_FILES,
   SENT_PICTURES,
 } from "./cardCompatibility";
@@ -815,6 +816,7 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
         modelEffort:
           isPhoneSystem(hello.system) || listsChange(hello.changes, FIRSTMATE_CARD_EFFORT),
         askedReplied: isPhoneSystem(hello.system) || listsChange(hello.changes, CARD_ASKED_REPLIED),
+        priorityCard: isPhoneSystem(hello.system) || listsChange(hello.changes, PRIORITY_CARD_MARK),
       };
       client.sharedCards =
         isPhoneSystem(hello.system) || readsSharedCards(hello.protocolVersion, hello.changes);

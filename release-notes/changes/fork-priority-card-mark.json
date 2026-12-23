@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "fork-priority-card-mark",
+      "kind": "fix",
+      "title": "A priority card",
+      "body": "A priority card you put off with Not until comes back above every other card, with its Priority chip, instead of returning as an ordinary card.",
+      "area": "fork",
+      "noPicture": "A fork build's note shows no pictures.",
+      "noDocsSite": "This fork publishes no help site.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

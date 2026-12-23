@@ -253,6 +253,9 @@ export const PAST_CARD_TASK_KEY = contractChange("past-card-task-key");
 export const PAST_CARD_FILES = contractChange("past-card-files");
 export const FIRSTMATE_CARD_EFFORT = contractChange("firstmate-card-effort");
 
+/** A first mate card's priority mark (`priority-card-mark.md`). */
+export const PRIORITY_CARD_MARK = contractChange("priority-card-mark");
+
 /**
  * A past card for its reader, which reads it strictly: one whose hello does not list
  * `choice-attachments` gets it without what its closing choice carried, one that lists it but not
@@ -667,6 +670,8 @@ export type CardReads = {
   /** Whether the view reads `kind: "replied"` and `cardId` on `Card.asked` (`CARD_ASKED_REPLIED`). */
   askedReplied?: boolean;
   modelEffort?: boolean;
+  /** Whether the view reads `Card.priorityCard` (`PRIORITY_CARD_MARK`). */
+  priorityCard?: boolean;
 };
 
 function askedFor(asked: unknown, readsAskedReplied: boolean): unknown {
@@ -693,12 +698,14 @@ export function legacyCardSnapshot(value: unknown, reads: CardReads): unknown {
       sql,
       answeredBy,
       modelEffort,
+      priorityCard,
       actions,
       asked,
       ...card
     }) => ({
       ...card,
       ...(reads.modelEffort && modelEffort !== undefined ? { modelEffort } : {}),
+      ...(reads.priorityCard && priorityCard !== undefined ? { priorityCard } : {}),
       ...(asked !== undefined ? { asked: askedFor(asked, reads.askedReplied === true) } : {}),
       ...(!reads.planSteps && typeof card.body === "string"
         ? { body: withoutPlanStepsPanel(card.body) }
@@ -743,7 +750,8 @@ function readsEveryCardField(reads: CardReads): boolean {
     reads.fseventsd === true &&
     reads.fseventsdAutomatic === true &&
     reads.askedReplied === true &&
-    reads.modelEffort === true
+    reads.modelEffort === true &&
+    reads.priorityCard === true
   );
 }
 

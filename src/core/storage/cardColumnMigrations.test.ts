@@ -21,6 +21,7 @@ import {
   REVERSE_MIGRATION_88,
   REVERSE_MIGRATION_93,
   REVERSE_MIGRATION_101,
+  REVERSE_PRIORITY_CARD,
   tmpUserData,
 } from "../../../tests/helpers/migrations";
 import { CardStore } from "./cardStore";
@@ -517,8 +518,8 @@ function checkCardColumn(row: CardColumnCase): void {
   row.readBack(new CardStore(db), old);
 
   if (row.dropViews) dropViews(db);
-  // The newest card column goes first: no row's own reversal reaches it.
-  db.exec(`ALTER TABLE cards DROP COLUMN waits_for_json;\n${row.reverse}`);
+  // The newest card columns go first: no row's own reversal reaches them.
+  db.exec(`${REVERSE_PRIORITY_CARD}ALTER TABLE cards DROP COLUMN waits_for_json;\n${row.reverse}`);
   expect(columnNames(db, "cards")).toEqual(columns);
   if (row.rows === "older card")
     expect(db.prepare("SELECT id, status FROM cards").all()).toEqual([

@@ -1,11 +1,12 @@
-import { type Card, compareStack, isPriorityCard, PRIORITY_CARD_BAND } from "@shared/cards";
+import { type Card, compareStack, isPriorityCard } from "@shared/cards";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { setup } from "../../../tests/helpers/cardServiceHarness";
 import { seedTask } from "../tasks/seedTask";
 
 // The captain's ask (the priority-card plan): a first-mate card marked
-// `priority` is "always on top", in a band above every other, and the
-// host's own raises (Not until, the first-launch note) stay below it.
+// `priority` is "always on top", and the host's own raises (Not until, the
+// first-launch note) stay below it. Kun's design pass, row 31, as the
+// captain chose it: the mark is the card's own yes or no, not a sort number.
 
 const decision = {
   title: "Which way?",
@@ -35,21 +36,60 @@ describe("a priority card", () => {
     seedTask(tasks, { id: "t1", title: "Build it", status: "idle" });
     const cards = make();
     const priority = cards.addFirstmateCard({ ...incident, id: "incident", priority: true });
-    expect(cards.get(priority)).toMatchObject({ priority: PRIORITY_CARD_BAND, holdsPlace: true });
+    expect(cards.get(priority)).toMatchObject({
+      priority: 30,
+      priorityCard: true,
+      holdsPlace: true,
+    });
     expect(isPriorityCard(cards.get(priority) as Card)).toBe(true);
 
     const later = cards.emitCrewmateCard("t1", decision, "m");
     cards.putOffs.keep(cards.get(later) as Card, "left", { kind: "word" });
     cards.putOffs.raiseCard(later);
-    // The raise lands one above the highest card below the band, never in it.
-    expect(cards.get(later)?.priority).toBeLessThan(PRIORITY_CARD_BAND);
+    expect(cards.get(later)?.priority).toBe(31);
     expect(titles(cards)).toEqual([incident.title, decision.title]);
     const order = cards.snapshot().map((card) => card.id);
     expect(order[0]).toBe(priority);
 
     cards.addFirstmateCard({ ...incident, id: "incident" });
     expect(cards.get(priority)).toMatchObject({ priority: 30 });
+    expect(cards.get(priority)?.priorityCard).toBeUndefined();
     expect(cards.get(priority)?.holdsPlace).toBeUndefined();
+  });
+
+  // Kun's row 31: a number standing in for the mark let a Not until return
+  // overwrite it, so the card came back unpinned.
+  it("keeps its mark through a Not until return, and sent again unchanged after an answer is no change", () => {
+    const { tasks, make } = setup();
+    seedTask(tasks, { id: "t1", title: "Build it", status: "idle" });
+    const cards = make();
+    const later = cards.emitCrewmateCard("t1", decision, "m");
+    const priority = cards.addFirstmateCard({ ...incident, id: "incident", priority: true });
+    cards.putOffs.keep(cards.get(priority) as Card, "restart", { kind: "word" });
+    cards.putOffs.raiseCard(priority);
+    expect(cards.get(priority)).toMatchObject({ priority: 31, priorityCard: true });
+    expect(titles(cards)).toEqual([incident.title, decision.title]);
+    expect(cards.get(later)?.priority).toBe(30);
+
+    const asked = cards.addMessage(priority, "captain", "Is it still down?");
+    cards.addMessage(
+      priority,
+      "firstmate",
+      "Yes, still down.",
+      undefined,
+      undefined,
+      undefined,
+      false,
+      {
+        answersMessage: asked.id,
+      },
+    );
+    expect(() =>
+      cards.addFirstmateCard({ ...incident, id: "incident", priority: true }),
+    ).not.toThrow();
+    expect(() => cards.addFirstmateCard({ ...incident, id: "incident" })).toThrow(
+      /changes the card again without saying how/,
+    );
   });
 
   // A Not until return lifts the card above its base 30, which a revision
@@ -74,17 +114,18 @@ describe("a priority card", () => {
     ).toThrow(/changes the card again without saying how/);
   });
 
-  it("is the first mate's alone: a crewmate's card never takes the band", () => {
+  it("is the first mate's alone: a crewmate's card never takes the mark", () => {
     const { tasks, make } = setup();
     seedTask(tasks, { id: "t1", title: "Build it", status: "idle" });
     const cards = make();
     const id = cards.emitCrewmateCard("t1", { ...decision, priority: true }, "m");
     expect(cards.get(id)?.priority).toBe(30);
+    expect(cards.get(id)?.priorityCard).toBeUndefined();
     expect(cards.get(id)?.holdsPlace).toBeUndefined();
   });
 
   it("orders ahead by compareStack alone, so every surface that sorts by it shows it first", () => {
-    const first = { priority: PRIORITY_CARD_BAND, createdAt: 9 };
+    const first = { priority: 30, priorityCard: true as const, createdAt: 9 };
     const urgent = { priority: 40, createdAt: 1 };
     expect([urgent, first].sort((a, b) => compareStack(a, b))).toEqual([first, urgent]);
   });

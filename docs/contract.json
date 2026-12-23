@@ -34229,6 +34229,10 @@
             "priority": {
               "type": "number"
             },
+            "priorityCard": {
+              "type": "boolean",
+              "const": true
+            },
             "title": {
               "type": "string"
             },
@@ -36305,6 +36309,10 @@
               },
               "priority": {
                 "type": "number"
+              },
+              "priorityCard": {
+                "type": "boolean",
+                "const": true
               },
               "title": {
                 "type": "string"
@@ -42634,6 +42642,10 @@
                 },
                 "priority": {
                   "type": "number"
+                },
+                "priorityCard": {
+                  "type": "boolean",
+                  "const": true
                 },
                 "title": {
                   "type": "string"
@@ -179717,6 +179729,10 @@
             },
             "priority": {
               "type": "number"
+            },
+            "priorityCard": {
+              "type": "boolean",
+              "const": true
             },
             "title": {
               "type": "string"

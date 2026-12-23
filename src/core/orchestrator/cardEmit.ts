@@ -13,7 +13,6 @@ import {
   mergeEffectOf,
   onStage,
   type PastCard,
-  PRIORITY_CARD_BAND,
   settleEffectOf,
 } from "@shared/cards";
 import { readyPresentation } from "@shared/changePresentation";
@@ -47,11 +46,7 @@ import { emittedSettleFacts, settleFactsTargetOf } from "./settleCardFacts";
 export { cardEmitter, FIRSTMATE_CARD_PREFIX } from "./cardIds";
 
 /** A decision (a card with actions) shows before a note; the host's own cards sit above both. */
-function cardPriority(
-  input: Pick<EmittedCardInput, "actions" | "priority">,
-  author: Card["author"],
-): number {
-  if (input.priority && author === "firstmate") return PRIORITY_CARD_BAND;
+function cardPriority(input: Pick<EmittedCardInput, "actions">): number {
   return input.actions.length > 0 ? 30 : 15;
 }
 
@@ -816,7 +811,8 @@ export function buildEmittedCard(
     ...(context.taskId ? { taskId: context.taskId } : {}),
     author: context.author,
     ...(input.reviewTaskId ? { reviewTaskId: input.reviewTaskId } : {}),
-    priority: cardPriority(input, context.author),
+    priority: cardPriority(input),
+    ...(input.priority && context.author === "firstmate" ? { priorityCard: true as const } : {}),
     title: input.title,
     meta: context.meta,
     ...(context.model ? { model: context.model } : {}),

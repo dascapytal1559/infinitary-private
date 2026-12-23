@@ -23,6 +23,7 @@ import {
   MIGRATIONS,
 } from "./migrations";
 import { stampPlanChainTicks } from "./planChainTicks";
+import { addPriorityCardColumn } from "./priorityCardColumn";
 import { privateCopy } from "./privateCopy";
 import { createQueryIndexes, markDeferredQueryIndexes } from "./queryIndexes";
 import { moveReleaseWaitsToTags } from "./releaseWaitMigration";
@@ -266,6 +267,7 @@ function migrate(db: AppDatabase, throughVersion?: number, deferQueryIndexes = f
     // are reconciled, since `v_computer_readings_v1` reads it once it exists.
     createComputerReadingsTable(db);
     createTaskFrontCardsTable(db);
+    addPriorityCardColumn(db);
   }
   // An edit to views.ts reaches an existing database without a migration of
   // its own: the views are derived, so a drift is re-created, never altered.

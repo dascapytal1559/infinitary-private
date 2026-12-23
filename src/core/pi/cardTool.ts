@@ -756,7 +756,7 @@ type EmitCardParams = Omit<Static<typeof crewmateCardParams>, "actions" | "risk"
   /** As the call carried it: the host reads it again (`riskDeclarationOf`). */
   risk?: unknown;
   task_id?: string;
-  /** The first mate's alone: `PRIORITY_CARD_BAND` (`src/shared/cards.ts`). */
+  /** The first mate's alone: `Card.priorityCard` (`src/shared/cards.ts`). */
   priority?: boolean;
   review_task_id?: string;
   related?: string[];

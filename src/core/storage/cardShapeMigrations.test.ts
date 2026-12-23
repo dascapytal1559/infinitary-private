@@ -12,6 +12,7 @@ import {
   REVERSE_MIGRATION_69,
   REVERSE_MIGRATION_70,
   REVERSE_MIGRATION_71,
+  REVERSE_PRIORITY_CARD,
   tmpUserData,
 } from "../../../tests/helpers/migrations";
 import {
@@ -72,6 +73,7 @@ describe("migrations 24-25 (card lineage and the duplicate label, interaction P1
       "live_reads_json",
       "model_effort",
       "waits_for_json",
+      "priority_card",
     ]);
     expect(columnNames(upgraded, "card_revisions")).toEqual([
       "id",
@@ -106,6 +108,7 @@ describe("migrations 24-25 (card lineage and the duplicate label, interaction P1
     // restores the version-23 shape and rows.
     upgraded.exec(`
       DROP TABLE card_effect_backfill;
+      ALTER TABLE cards DROP COLUMN priority_card;
       ALTER TABLE cards DROP COLUMN waits_for_json;
       ALTER TABLE cards DROP COLUMN author;
       ALTER TABLE cards DROP COLUMN duplicate_of;
@@ -554,7 +557,9 @@ it("upgrades and reverses an older first mate card and its history without infer
       expect(saved).not.toHaveProperty("model");
       expect(saved).not.toHaveProperty("modelEffort");
     }
-    upgraded.exec(`ALTER TABLE cards DROP COLUMN waits_for_json;\n${REVERSE_CARD_WRITER}`);
+    upgraded.exec(
+      `${REVERSE_PRIORITY_CARD}ALTER TABLE cards DROP COLUMN waits_for_json;\n${REVERSE_CARD_WRITER}`,
+    );
     expect(columnNames(upgraded, "cards")).toEqual(columns);
     expect(columnNames(upgraded, "card_revisions")).toEqual(revisionColumns);
     expect(upgraded.prepare("SELECT title FROM cards").all()).toEqual([

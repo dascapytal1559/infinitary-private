@@ -942,3 +942,60 @@ describe("what a card file's bytes said it is", () => {
     expect(withoutFileKinds(thread)).toBe(thread);
   });
 });
+
+// Kun's design pass row 31 (`priority-card-mark.md`): an older desktop view reads
+// a card strictly, so it gets a priority card without the mark and keeps it in
+// priority order, as it drew the earlier build's cards before its band.
+describe("a priority card's mark", () => {
+  const card = cardSchema.parse({
+    id: "card-fm-engine",
+    author: "firstmate",
+    priority: 30,
+    priorityCard: true,
+    holdsPlace: true,
+    title: "Engine down",
+    meta: "now",
+    body: "<p>The build machine stopped answering.</p>",
+    actions: [{ id: "look", label: "Look now" }],
+    status: "ready",
+    createdAt: 1,
+  });
+  const reads = {
+    updates: true,
+    ended: true,
+    annotations: true,
+    files: true,
+    fileOrigins: true,
+    fileKinds: true,
+    through: true,
+    skipped: true,
+    places: true,
+    liveReads: true,
+    answeredByCrewmate: true,
+    sent: true,
+    planSteps: true,
+    fseventsd: true,
+    fseventsdAutomatic: true,
+    askedReplied: true,
+    modelEffort: true,
+  };
+
+  it("leaves the mark out of a snapshot for a view without the change", () => {
+    const older = legacyCardSnapshot([card], reads) as unknown[];
+    const { priorityCard: _priorityCard, ...rest } = card;
+    expect(cardSchema.omit({ priorityCard: true }).parse(older[0])).toEqual(rest);
+    expect(legacyCardSnapshot([card], { ...reads, priorityCard: true })).toEqual([card]);
+  });
+
+  it("does the same to a pushed card list", () => {
+    const entry = {
+      seq: 1,
+      channel: "inf:cards",
+      frame: JSON.stringify({ t: "push", seq: 1, channel: "inf:cards", payload: [card] }),
+    };
+    const sent = (priorityCard: boolean) =>
+      JSON.parse(cardPushFor(entry, OWN_SPELLING, { ...reads, priorityCard })).payload;
+    expect(sent(false)[0]).not.toHaveProperty("priorityCard");
+    expect(sent(true)).toEqual([card]);
+  });
+});

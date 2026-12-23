@@ -47,6 +47,8 @@ export const ONE_TIME_CALLERS: Record<string, string> = {
   "src/core/tasks/taskArchive.ts TaskArchive.purge": "the D-13 purge deletes every task at once",
   "src/core/homeMove/handOver.ts handOverWork":
     "runs once per move, when a first mate arrives over a computer's work service and takes its tasks over",
+  "src/core/storage/priorityCardColumn.ts addPriorityCardColumn":
+    "moves an earlier fork build's priority cards once, in the transaction that adds cards.priority_card",
   "src/core/storage/knowledgeStore.ts moveForkTitles":
     "moves an earlier fork build's direction titles and words once, then drops the columns it reads",
   "src/core/knowledge/directions.ts StandingDirections.carry":

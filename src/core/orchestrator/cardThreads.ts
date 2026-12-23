@@ -911,13 +911,14 @@ export class CardThreads {
       },
       card.createdAt,
     );
-    const { pictures: _pictures, width: _width, ...kept } = card;
+    const { pictures: _pictures, width: _width, priorityCard: _priorityCard, ...kept } = card;
     const revised: Card = {
       ...kept,
       title: declared.title,
       body: declared.body,
       actions: declared.actions,
       priority: declared.priority,
+      ...(declared.priorityCard ? { priorityCard: true as const } : {}),
       ...(declared.pictures ? { pictures: declared.pictures } : {}),
       ...(declared.width ? { width: declared.width } : {}),
     };

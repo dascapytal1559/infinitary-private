@@ -18,7 +18,7 @@ import org.robolectric.annotation.GraphicsMode
 /**
  * The captain's report on a real priority card: "when I opened the card, it does not say priority. It just says
  * decision". The Mac's chip reads Priority on such a card, and Ended once its author ends it.
- * Data: the fixture's first mate decision under the priority number the computer saves for each kind of card.
+ * Data: the fixture's first mate decision with and without the mark the computer saves on a priority card.
  */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -32,12 +32,12 @@ class PriorityCardKindTest : PhoneScreenFixture() {
     }
 
     @Test fun aPriorityCardReadsPriority() =
-        reads("Priority", "card-kind-priority", "title" to "The harbour lights are out", "priority" to 1_000_000)
+        reads("Priority", "card-kind-priority", "title" to "The harbour lights are out", "priorityCard" to true)
 
-    @Test fun anOrdinaryDecisionReadsDecision() = reads("Decision", "card-kind-decision", "priority" to 30)
+    @Test fun anOrdinaryDecisionReadsDecision() = reads("Decision", "card-kind-decision")
 
     @Test fun anEndedPriorityCardReadsEnded() = reads(
-        "Ended", "card-kind-priority-ended", "title" to "The harbour lights are out", "priority" to 1_000_000,
+        "Ended", "card-kind-priority-ended", "title" to "The harbour lights are out", "priorityCard" to true,
         "ended" to mapOf("line" to "The first mate closed this card", "at" to 1_797_199_000_000),
     )
 }

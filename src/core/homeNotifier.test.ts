@@ -1,4 +1,4 @@
-import { type Card, PRIORITY_CARD_BAND } from "@shared/cards";
+import type { Card } from "@shared/cards";
 import { describe, expect, it } from "vitest";
 import { startHomeNotifier } from "./homeNotifier";
 import type { HostNotifications } from "./host";
@@ -26,7 +26,7 @@ describe("which cards this computer notifies for", () => {
   const incident: Card = {
     ...decision,
     id: "incident",
-    priority: PRIORITY_CARD_BAND,
+    priorityCard: true,
     title: "The trading engine stopped",
   };
 
