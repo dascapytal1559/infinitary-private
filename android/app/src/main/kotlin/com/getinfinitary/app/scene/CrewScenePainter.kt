@@ -22,17 +22,10 @@ class CrewScenePainter : SceneRenderer.ScenePainter {
         val selection: String? = null,
         /** The crewmate whose summary is open, by task id and the group it was opened in, which the brackets mark. */
         val bracketed: Pair<String, String>? = null,
-        /**
-         * The project in light (`PhoneFocusLight`), or the organization whose name was pressed, by its place's id; null
-         * lights all.
-         */
+        /** The project in light (`PhoneFocusLight`); null lights all. */
         val lit: String? = null,
         /** Whether `lit` names a computer rather than a project. */
         val litComputer: Boolean = false,
-        /** Which crew the home's look keeps in full light (`PhoneFocusLight.inSpotlight`); the rest drop as the focus drops them. */
-        val spotlight: String = "everyone",
-        /** Each project group's picture by its group id, and the glow's strength. */
-        val pictures: PhoneSceneSuns.Pictures = PhoneSceneSuns.Pictures(),
     )
 
     /**
@@ -52,8 +45,6 @@ class CrewScenePainter : SceneRenderer.ScenePainter {
     // The render thread's own.
     private val cache = CharacterPainter.Cache()
     private val lights = HashMap<String, Double>()
-    /** Each sun's glow as it eases in while its project is lit (`PhoneFocusLight.glow`), by its group id. */
-    private val glows = HashMap<String, Double>()
 
     override fun paint(pen: ScenePen, now: Double, still: Boolean, lightElapsed: Double): Boolean {
         val input = input ?: return false
@@ -67,7 +58,7 @@ class CrewScenePainter : SceneRenderer.ScenePainter {
             roster, clock, still, CharacterWarp.frame(pose, coreR), CharacterSupernova.frame(pose, coreR),
             CharacterMeteors.frame(pose, coreR, cache.stormHome.asList()),
         )
-        val (frame, lightMoving) = lit(raw, roster, input.lit, input.litComputer, input.spotlight, lightElapsed, if (still) 0.0 else PhoneTheme.surfaceMillis / 1000.0)
+        val (frame, lightMoving) = lit(raw, input.lit, input.litComputer, lightElapsed, if (still) 0.0 else PhoneTheme.surfaceMillis / 1000.0)
         val palette = input.palette
         pen.translateBy(input.offsetX, input.offsetY)
         pen.scaleBy(input.scale, input.scale)
@@ -77,7 +68,7 @@ class CrewScenePainter : SceneRenderer.ScenePainter {
         crew.supernova?.let { CharacterSupernova.drawBlast(it, home, ring, palette, pen) }
         val meteors = crew.meteors
         meteors?.let { CharacterMeteors.drawSky(it, home, ring, palette, false, pen) }
-        PhoneCrewPainter.draw(frame, clock, still, pen, palette, input.pictures.at(roster, frame), lights, glows, input.scale, roster.organizations, home.y)
+        PhoneCrewPainter.draw(frame, clock, still, pen, palette, input.bracketed)
         val firstmate = pen.copy()
         firstmate.translateBy(roster.homeX - FIRSTMATE / 2, roster.height / 2 - FIRSTMATE / 2)
         CharacterPainter.draw(pose, firstmate, PenSize(FIRSTMATE, FIRSTMATE), cache, palette, "scene")
@@ -86,38 +77,13 @@ class CrewScenePainter : SceneRenderer.ScenePainter {
         return lightMoving
     }
 
-    /**
-     * The frame with each crewmate's light eased toward the lit project and folded into its alpha; nothing moves. Each
-     * sun's light eases with its project's crew, and its glow in while its project is lit; an organization's mark eases
-     * with all of its own. The spotlight reads the facts the scene already draws, as the desktop's frame does: at work as
-     * its record says, except on a computer out of reach, whose crew the desktop calls idle, and waiting on the captain
-     * while the beacon's eased blend is past the 0.001 below which the desktop leaves it out of its frame, since the blend
-     * never quite reaches 0.
-     */
-    private fun lit(
-        frame: PhoneSceneMotion.Frame, roster: PhoneSceneRoster, project: String?, byComputer: Boolean, spotlight: String,
-        elapsed: Double, duration: Double,
-    ): Pair<PhoneSceneMotion.Frame, Boolean> {
-        val byOrganization = !byComputer && project?.startsWith(PhoneCrewGroups.ORGANIZATION_PREFIX) == true
-        val members = frame.glyphs.map {
-            val key = if (byOrganization) roster.units[it.group] ?: it.group else if (byComputer) PhoneSceneRoster.computerID(it.task) else it.task.projectId
-            val working = !it.unknown && PhoneSceneRoster.working(it.task)
-            PhoneFocusLight.Member(it.task.id, key, PhoneFocusLight.inSpotlight(spotlight, working, waiting = it.captain > 0.001))
-        }
-        val suns = PhoneSceneSuns.groups(roster).map {
-            val key = if (byOrganization) roster.units[it.id] ?: it.id else if (byComputer) null else it.id.removePrefix(PhoneCrewGroups.PREFIX)
-            PhoneFocusLight.Member(it.id, key)
-        }
-        val marks = roster.organizations.map {
-            val held = project != null && PhoneCrewGroups.PREFIX + project in it.members
-            PhoneFocusLight.Member(it.id, if (byComputer) null else if (held) project else it.id)
-        }
-        val lightsMoving = PhoneFocusLight.step(members + suns + marks, project, lights, elapsed, duration)
-        val glowsMoving = PhoneFocusLight.glow(suns.map { it.id to (project != null && it.project == project) }, glows, elapsed, duration)
-        val moving = lightsMoving || glowsMoving
+    /** The frame with each crewmate's light eased toward the lit project and folded into its alpha; nothing moves. */
+    private fun lit(frame: PhoneSceneMotion.Frame, project: String?, byComputer: Boolean, elapsed: Double, duration: Double): Pair<PhoneSceneMotion.Frame, Boolean> {
+        val members = frame.glyphs.map { PhoneFocusLight.Member(it.task.id, if (byComputer) PhoneSceneRoster.computerID(it.task) else it.task.projectId) }
+        val moving = PhoneFocusLight.step(members, project, lights, elapsed, duration)
         if (lights.values.all { it == 1.0 }) return frame to moving
         val glyphs = frame.glyphs.map { glyph -> glyph.copy().also { it.alpha *= lights[it.task.id] ?: 1.0 } }
-        return PhoneSceneMotion.Frame(glyphs, frame.marks, frame.packets, frame.links, frame.starJoins, frame.dust, frame.places) to moving
+        return PhoneSceneMotion.Frame(glyphs, frame.marks, frame.packets, frame.links, frame.starJoins, frame.dust, frame.webs) to moving
     }
 
     companion object {

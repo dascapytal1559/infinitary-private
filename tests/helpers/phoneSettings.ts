@@ -311,10 +311,43 @@ export function seedPhoneSettings(root: string, userData: string): void {
   process.env.INFINITARY_QUOTA_FIXTURE_DIR = seedAllowance(allowanceDir(root), now);
   seedWork(userData, now);
   installProgramsList(phoneProgramsHome(root));
+  seedOtherComputer(userData, now);
 }
 
 /** The home folder a computer started on `root` must run with, so its programs list is this fixture's. */
 export const phoneProgramsHome = (root: string) => join(root, "home");
+
+/** The computer that runs work beside the phone check's computer, by its id and name. */
+export const PHONE_SETTINGS_COMPUTER = { id: "dev_phone_builder", name: "Builder Mac" } as const;
+
+/**
+ * A Mac that runs work, paired a week ago and out of reach since this
+ * computer started, so Intelligence offers a pick of two computers and marks
+ * the one it cannot reach (INF-16373's phone tabs). It has said nothing of its
+ * sign-ins, as a computer this one has not reached since starting.
+ */
+function seedOtherComputer(userData: string, now: number): void {
+  const dir = join(userData, "devices");
+  mkdirSync(dir, { recursive: true });
+  writeFileSync(
+    join(dir, "devices.json"),
+    JSON.stringify({
+      version: 1,
+      devices: [
+        {
+          id: PHONE_SETTINGS_COMPUTER.id,
+          kind: "mac",
+          name: PHONE_SETTINGS_COMPUTER.name,
+          pairedAt: now - 7 * DAY,
+          onThisMac: false,
+          // An invented key pin of the saved list's shape; no computer holds it.
+          keyPin: "phone-builder-invented-key-pin-000000000000",
+        },
+      ],
+    }),
+    { mode: 0o600 },
+  );
+}
 
 /** Jellyfin runs well again, so one program and the computer out of reach are left to look at. */
 function mendPhonePrograms(root: string) {

@@ -1318,7 +1318,7 @@ export class CrewmateCards {
         .then((result) => {
           const last = this.mergingNow.get(cardId) ?? shown;
           this.mergingNow.delete(cardId);
-          if (!result.ok) this.restoreButtons(taskId, last);
+          if (!result.ok && !result.localConflict) this.restoreButtons(taskId, last);
         });
       return true;
     };

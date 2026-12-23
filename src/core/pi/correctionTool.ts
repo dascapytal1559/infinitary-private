@@ -23,12 +23,9 @@ export function createCorrectionTool(handle: (request: CorrectionCaseRequest) =>
             "On offer, where the instruction applies, named on the card's question and its default Keep: a project's id, a project group's scope, \"everywhere\" or \"captain\" (First mate only). A replacement keeps its kept direction's reach unless this names another.",
         }),
       ),
-      secondReach: Type.Optional(
-        // i18n-exempt: a parameter description served only to the first mate's model
-        Type.String({
-          description: "On offer, a second Keep button's reach, same wording.",
-        }),
-      ),
+      // The flagged correction-review wake says what secondReach, directionId and untilTask
+      // carry on an offer, so they are served bare.
+      secondReach: Type.Optional(Type.String()),
       projectId: Type.Optional(
         // i18n-exempt: a parameter description served only to the first mate's model
         Type.String({ description: "The older name of reach." }),
@@ -41,19 +38,8 @@ export function createCorrectionTool(handle: (request: CorrectionCaseRequest) =>
         }),
       ),
       text: Type.Optional(Type.String()),
-      directionId: Type.Optional(
-        // i18n-exempt: a parameter description served only to the first mate's model
-        Type.String({
-          description: "On offer, the kept direction from inspect's keptDirections this rewords.",
-        }),
-      ),
-      untilTask: Type.Optional(
-        Type.String({
-          description:
-            // i18n-exempt: served to the first mate, stays English
-            "On offer, the key of the open task whose finish retires the rule.",
-        }),
-      ),
+      directionId: Type.Optional(Type.String()),
+      untilTask: Type.Optional(Type.String()),
       expectedRevision: Type.Optional(
         // i18n-exempt: a parameter description served only to the first mate's model
         Type.Integer({ description: "On offer, that kept direction's current revision." }),

@@ -5,6 +5,7 @@
     "plural": "count",
     "other": "{project} 中的 {count} 个任务现在改为在本地构建，不创建拉取请求。"
   },
+  "projectsForgeAccountUpdate": "必须先更新 {name}，它才能处理在代码托管平台上使用多个账户之一的项目。",
   "projectsGroupJoinedApply": "让许可生效",
   "projectsGroupJoinedChoices": "“让许可生效”会使这些指引中的许可在那里也算作你的同意。“暂不”则不含许可。",
   "projectsGroupJoinedCounts": "{group} 指引中的许可现已在 {project} 中生效：{rules}。",

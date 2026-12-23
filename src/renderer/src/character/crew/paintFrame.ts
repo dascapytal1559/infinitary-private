@@ -12,6 +12,7 @@ import {
   drawPacket,
   drawStarJoin,
 } from "./crewmate";
+import { drawWebCrewmate, drawWebLinks, drawWebPulses, drawWebSpokes } from "./crewWebPaint";
 import type { OrbitFrame } from "./orbit";
 import { paintOrganizations } from "./organizationMarks";
 import { paintComputerRings, paintProjectPath, paintSunGlows, paintTwinArcs } from "./projectSuns";
@@ -94,8 +95,13 @@ export function paintFrame(
   paintSunGlows(far.ctx, frame.suns ?? [], cx, cy, scale, colors);
   const byId = new Map(frame.crew.map((cm) => [cm.id, cm]));
   // A constellation lies flat at its mark's depth, under the crew it seats.
-  for (const program of frame.programs)
-    drawConstellation(program.depth >= 0.5 ? near.ctx : far.ctx, program, cx, cy, colors);
+  for (const program of frame.programs) {
+    const ctx = program.depth >= 0.5 ? near.ctx : far.ctx;
+    drawConstellation(ctx, program, cx, cy, colors);
+    if (frame.web) drawWebSpokes(ctx, program, frame.web.blend, cx, cy, colors);
+  }
+  // The crew web's links lie under its lights (./crewWebPaint.ts).
+  if (frame.web) drawWebLinks(near.ctx, far.ctx, frame.web, byId, cx, cy, colors, inspected);
   // The hairline joining the fixed stars lies under them (INF-3634).
   for (const join of frame.starJoins ?? []) {
     const from = byId.get(join.fromId);
@@ -122,8 +128,10 @@ export function paintFrame(
     // core (early travel) stays in front, where the eyes' light lives.
     const inFront = cm.depth >= 0.5 || cm.spark > 0.7;
     const ctx = inFront ? near.ctx : far.ctx;
-    drawCrewmate(ctx, cm, cx, cy, colors, now);
+    if (cm.web) drawWebCrewmate(ctx, cm, cx, cy, colors, now, inspected === cm.id);
+    else drawCrewmate(ctx, cm, cx, cy, colors, now);
   }
+  if (frame.web) drawWebPulses(near.ctx, frame.web, byId, cx, cy, colors);
   for (const p of frame.packets) drawPacket(near.ctx, p, cx, cy, colors);
   // The storm's nearest streaks fall in front of the crew and the first mate.
   if (meteors) drawMeteorSky(near.ctx, meteors, cx, cy, lightOf(meteors.heat), true);

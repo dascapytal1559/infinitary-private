@@ -44,6 +44,7 @@ import "./scene.css";
 import { CrewSummary } from "./CrewSummary";
 import { ComputerPicture } from "./computerPicture";
 import type { CrewColors } from "./crewmate";
+import { publishWebHooks } from "./crewWebPaint";
 import { parseRgb, writeStyle } from "./domWrites";
 import { type FocusLightInput, type FocusLightState, lightFrame, restedLight } from "./focusLight";
 import {
@@ -1282,6 +1283,8 @@ export function CrewOrbit({
         moving = [...gliding].sort().join(" ");
       if (near.canvas.dataset.largeFleet !== galaxies) near.canvas.dataset.largeFleet = galaxies;
       if (near.canvas.dataset.glidingFleets !== moving) near.canvas.dataset.glidingFleets = moving;
+      // The same for the crew web, each computer's formation by its own count.
+      publishWebHooks(near.canvas, frame.crew, HOME_COMPUTER);
       // Every crewmate on the stage counts on its plane; one names it only once
       // it has arrived and orbits there.
       const planeCounts = CROWDED_PLANES.map(() => 0);

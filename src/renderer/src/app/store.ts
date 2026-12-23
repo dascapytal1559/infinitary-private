@@ -172,6 +172,12 @@ type ShellCore = {
    */
   pendingUseSavedResets: string | null;
   /**
+   * The computer whose accounts Settings -> Intelligence shows on its tab
+   * strip (`HOME_GROUP` or a computer's id), kept while Settings stays open;
+   * null shows the first mate's computer.
+   */
+  subscriptionsComputer: string | null;
+  /**
    * A sign-in where projects live to start on arrival (git integration PR
    * 1.2): Projects starts the host's sign-in, so the code is on screen.
    */
@@ -293,6 +299,7 @@ type ShellCore = {
   clearAccountArrival: () => void;
   clearPendingUseSavedReset: () => void;
   clearPendingUseSavedResets: () => void;
+  setSubscriptionsComputer: (id: string | null) => void;
   clearPendingForgeSignIn: () => void;
   clearPendingDeviceArrival: () => void;
   clearPendingDeviceForgeSignIn: () => void;
@@ -475,6 +482,7 @@ const shellStore: StateCreator<ShellState> = (set, get) => ({
   accountArrival: null,
   pendingUseSavedReset: null,
   pendingUseSavedResets: null,
+  subscriptionsComputer: null,
   pendingForgeSignIn: null,
   pendingDeviceArrival: null,
   pendingPrivateSite: null,
@@ -767,6 +775,7 @@ const shellStore: StateCreator<ShellState> = (set, get) => ({
   clearAccountArrival: () => set({ accountArrival: null }),
   clearPendingUseSavedReset: () => set({ pendingUseSavedReset: null }),
   clearPendingUseSavedResets: () => set({ pendingUseSavedResets: null }),
+  setSubscriptionsComputer: (id) => set({ subscriptionsComputer: id }),
   clearPendingForgeSignIn: () => set({ pendingForgeSignIn: null }),
   clearPendingDeviceArrival: () => set({ pendingDeviceArrival: null }),
   clearPendingDeviceForgeSignIn: () => set({ pendingDeviceForgeSignIn: null }),
@@ -920,4 +929,10 @@ useShellStore.subscribe((state, previous) => {
   const open = (s: ShellState) => s.records.some(isSettingsRecord);
   if (open(previous) && !open(state) && state.accountArrival)
     useShellStore.setState({ accountArrival: null });
+});
+
+// Settings opens on the first mate's computer's accounts; the pick lasts while it stays open.
+useShellStore.subscribe((state, previous) => {
+  if (previous.view === "settings" && state.view !== "settings" && state.subscriptionsComputer)
+    useShellStore.setState({ subscriptionsComputer: null });
 });

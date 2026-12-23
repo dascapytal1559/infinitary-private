@@ -9,7 +9,6 @@ import kotlin.math.floor
 import kotlin.math.hypot
 import kotlin.math.max
 import kotlin.math.min
-import kotlin.math.roundToInt
 import kotlin.math.sin
 
 /** Solids share the desktop's vertices, edges, depth projection, heat, the banked background-wait ring and the waiting-on-you beacon. */
@@ -25,21 +24,14 @@ object PhoneCrewPainter {
     private fun solid(color: PenColor): Shading = Shading.Color(color)
 
     /**
-     * The crew at `zoom` screen points to a scene point, with each project's sun at its group's center: its glow under the
-     * far crew, its icon over them and under the near crew. `sunLights` dims a sun, or an organization's mark, out of focus,
-     * and `sunGlows` lights a sun's glow while its project is lit.
+     * `inspected` is the crewmate whose summary is open, by task id and the group it was opened in: in the crew web its
+     * solid opens whole and its links brighten.
      */
-    fun draw(
-        frame: PhoneSceneMotion.Frame, now: Double, still: Boolean, pen: ScenePen, palette: Palette,
-        suns: PhoneSceneSuns = PhoneSceneSuns.NONE, sunLights: Map<String, Double> = emptyMap(),
-        sunGlows: Map<String, Double> = emptyMap(), zoom: Double = 1.0,
-        organizations: List<PhoneSceneRoster.Organization> = emptyList(), middle: Double = 0.0,
-    ) {
+    fun draw(frame: PhoneSceneMotion.Frame, now: Double, still: Boolean, pen: ScenePen, palette: Palette, inspected: Pair<String, String>? = null) {
         // The large fleet's star dust lies under everything else, each grain its own mix of the accent and the quiet foreground.
         for (grain in frame.dust) if (grain.alpha > 0.005) {
             pen.fill(circle(grain.point, grain.size), solid(palette.acc.mix(palette.quiet, grain.tint).color(grain.alpha * palette.boost)))
         }
-        for (organization in organizations) mark(organization, middle, sunLights[organization.id] ?: 1.0, zoom, pen, palette)
         // As on the desktop, no orbit is outlined and another computer's group has no ring at its center.
         for (link in frame.links) {
             val from = link.from; val to = link.to
@@ -52,71 +44,39 @@ object PhoneCrewPainter {
                 StrokeStyle(lineWidth = 1.0, dash = if (link.review) emptyList() else listOf(3.0, 4.0)),
             )
         }
-        for (mark in frame.marks) program(mark, pen, palette)
+        val byId = HashMap<String, SceneGlyph>(); for (glyph in frame.glyphs) byId.putIfAbsent(glyph.taskId, glyph)
+        for (mark in frame.marks) {
+            program(mark, pen, palette)
+            if (mark.web > 0) PhoneCrewWebPainter.spokes(pen, mark, byId, palette)
+        }
+        // The crew web's links lie under its lights (PhoneCrewWebPainter).
+        for (web in frame.webs) {
+            PhoneCrewWebPainter.links(pen, web, byId, palette, inspected?.takeIf { it.second == web.group }?.first)
+        }
         // The hairline joining the fixed stars lies under them.
         if (frame.starJoins.isNotEmpty()) {
-            val byId = HashMap<String, SceneGlyph>(); for (glyph in frame.glyphs) byId.putIfAbsent(glyph.taskId, glyph)
             for ((fromId, toId) in frame.starJoins) {
                 val from = byId[fromId]; val to = byId[toId]
                 if (from != null && to != null) starJoin(from, to, pen, palette)
             }
         }
-        fun crew(glyphs: List<SceneGlyph>) {
-            for (glyph in glyphs) {
-                streak(glyph, pen, palette)
-                draw(glyph, now, still, pen, palette)
+        for (glyph in frame.glyphs) {
+            if (glyph.web > 0) {
+                val open = inspected != null && inspected.first == glyph.taskId && inspected.second == glyph.group
+                PhoneCrewWebPainter.crewmate(pen, glyph, now, still, palette, open) { solid, spark ->
+                    streak(solid, pen, palette)
+                    draw(solid, now, still, pen, palette, spark)
+                }
+                continue
             }
+            streak(glyph, pen, palette)
+            draw(glyph, now, still, pen, palette)
         }
-        if (suns.at.isEmpty()) crew(frame.glyphs) else {
-            for (sun in suns.at) {
-                val lit = sunGlows[sun.id] ?: 0.0
-                if (lit > 0) glow(sun, PhoneSceneSuns.GLOW_POINTS / zoom, suns.glow * lit, pen, palette)
-            }
-            crew(frame.glyphs.filter { it.depth < 0.5 })
-            for (sun in suns.at) {
-                val width = PhoneSceneSuns.width(sun.image) / zoom; val height = PhoneSceneSuns.height(sun.image) / zoom
-                val picture = pen.copy()
-                picture.opacity *= sunLights[sun.id] ?: 1.0
-                picture.image(sun.image, Rect(sun.center.x - width / 2, sun.center.y - height / 2, width, height))
-            }
-            crew(frame.glyphs.filter { it.depth >= 0.5 })
-        }
+        for (web in frame.webs) PhoneCrewWebPainter.pulses(pen, web, byId, palette)
         for (packet in frame.packets) {
             pen.fill(circle(packet.point, 5.0), fade(palette.acc, 0.6 * packet.strength, packet.point, 5.0))
             pen.fill(circle(packet.point, 2.0), solid(palette.acc.color(packet.strength)))
         }
-    }
-
-    /**
-     * The mark round an organization's projects (the desktop's `paintOrganizations`): a wash of light behind them and the
-     * tilted ring their centers travel, drawn as a program's own.
-     */
-    private fun mark(organization: PhoneSceneRoster.Organization, middle: Double, light: Double, zoom: Double, pen: ScenePen, palette: Palette) {
-        val center = Pt(organization.x, middle); val radius = organization.reach + 20 * PhoneSceneRoster.ringScale
-        pen.fill(circle(center, radius), fade(palette.acc, 0.09 * light, center, radius))
-        val stroke = 2 * PI * CharacterCatalog.shared.program["ringPx"]!! / 48
-        val strokes = max(48, (2 * PI * organization.ring * zoom / stroke).roundToInt())
-        ringLine((0..strokes).map { i ->
-            val at = PhoneCrewGroups.onRing(2 * PI * i / strokes, organization.ring)
-            PhoneSceneMotion.RingPoint(center + at.point, at.near)
-        }, light, 1 / zoom, pen, palette)
-    }
-
-    /**
-     * A tilted ring's line (the desktop's `paintRingLine`): short strokes that brighten evenly from the far end to
-     * the near one. Their ends are flat, since round ones overlap into a row of dots on a phone's screen.
-     */
-    private fun ringLine(line: List<PhoneSceneMotion.RingPoint>, light: Double, width: Double, pen: ScenePen, palette: Palette) {
-        val tuning = CharacterCatalog.shared.program; val far = tuning["ringLineFar"]!!; val near = tuning["ringLineNear"]!!
-        for ((from, to) in line.zipWithNext()) pen.stroke(
-            PenPath.line(from.point, to.point),
-            solid(palette.dim.color((far + (near - far) * (from.near + to.near) / 2) * light)), width,
-        )
-    }
-
-    private fun glow(sun: PhoneSceneSuns.Sun, radius: Double, alpha: Double, pen: ScenePen, palette: Palette) {
-        val gradient = PenGradient(listOf(0.0 to 1.0, 0.45 to 0.45, 1.0 to 0.0).map { (at, share) -> PenGradient.Stop(palette.acc.color(alpha * share), at) })
-        pen.fill(circle(sun.center, radius), Shading.Radial(gradient, sun.center, 0.0, radius))
     }
 
     /**
@@ -125,7 +85,14 @@ object PhoneCrewPainter {
      */
     private fun program(mark: PhoneSceneMotion.Mark, pen: ScenePen, palette: Palette) {
         val tuning = CharacterCatalog.shared.program
-        for (line in mark.rings) ringLine(line, 1.0, 1.0, pen, palette)
+        for (line in mark.rings) {
+            for (i in 1 until line.size) {
+                pen.stroke(
+                    PenPath.line(line[i - 1].point, line[i].point),
+                    solid(palette.dim.color(if (line[i - 1].near) tuning["ringLineNear"]!! else tuning["ringLineFar"]!!)), 1.0,
+                )
+            }
+        }
         pen.stroke(circle(mark.point, tuning["rootMarkPx"]!!), solid(palette.acc.color(0.8)), 1.2)
         if (mark.gem <= 0) return
         val solidShape = CharacterCatalog.shared.solids["high"]!!; val px = tuning["gemPx"]!!
@@ -231,7 +198,8 @@ object PhoneCrewPainter {
         }
     }
 
-    private fun draw(glyph: SceneGlyph, now: Double, still: Boolean, pen: ScenePen, palette: Palette) {
+    /** `spark` draws the spark of a crewmate still arriving; the crew web draws its own under a folding solid. */
+    private fun draw(glyph: SceneGlyph, now: Double, still: Boolean, pen: ScenePen, palette: Palette, spark: Boolean = true) {
         val solids = CharacterCatalog.shared.solids
         val shape = solids[glyph.task.tier ?: "low"] ?: solids["low"]!!
         val work = if (glyph.unknown) 0.0 else glyph.work
@@ -267,7 +235,7 @@ object PhoneCrewPainter {
             val halo = glyph.size * (0.95 + 0.2 * spill); val alpha = (0.14 * work + 0.5 * spill) * glyph.alpha * glyph.unfold
             pen.fill(circle(at, halo), fade(color, alpha, at, halo))
         }
-        if (glyph.unfold < 1) pen.fill(circle(at, 2.8 * (1 - glyph.unfold)), solid(palette.acc.color(glyph.alpha)))
+        if (spark && glyph.unfold < 1) pen.fill(circle(at, 2.8 * (1 - glyph.unfold)), solid(palette.acc.color(glyph.alpha)))
         // The wait ring: dashed, never the beacon's full ring, with a brighter arc travelling round it; a still frame holds it whole.
         val ringK = wait * glyph.alpha * glyph.unfold
         if (ringK > 0.01 && glyph.batch) {

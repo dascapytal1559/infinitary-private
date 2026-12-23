@@ -41,14 +41,23 @@ export const LOCAL_RUN_MAX_PROCESSORS = 4;
 export const VITEST_RUN_MAX_PROCESSORS = 2;
 
 /**
- * Vitest's own process and its Vite servers' esbuild service hold most of a short run's memory before any worker,
- * so a second worker adds little. On 22 December, runs as the line counts them (summed resident memory of the run's
- * processes) peaked at a median 5452 MiB on one worker (55 runs, 2.8 to 6.8 GiB) and 5408 MiB on two (65 runs, up to
- * 7.8 GiB); a run declares about a quarter more than that median, since a run past its declaration lets the line
- * admit other runs beside it. A direct `vitest run` holds its place with a stand-in program, whose peak reads near zero.
+ * What `pnpm test` (`scripts/vitest-run.ts`) measured on the 14-core Mac mini, as the line counts it (summed resident
+ * memory of the run's processes, INF-15404, INF-16170 and INF-11954): 4.2 to 8.6 GiB for one file on one worker, most
+ * runs 5.2 to 5.8 GiB and one in ten past 6.3, 6.5 and 7.5 GiB for 7 or 8 files on two, 7.2 to 9.3 GiB for 32 or 33
+ * files on two and 7 to 12.6 GiB for 64 to 323 files on two, by which files ran. Browser files measured less on the
+ * MacBook Pro: 4.2 GiB for one and 6.2 GiB for 16 on two. Vitest's own process and the esbuild service its projects'
+ * Vite servers share hold most of it before any worker; the workers' figures below carry the runner's growth with the
+ * files too, leaning to the heavier runs, since a run past its declaration lets the line admit other runs beside it.
+ * One Vitest run is flatter than a `pnpm test:repeats` place (`unitRepeatsNeeds`), which holds the highest of several
+ * rounds.
  */
-const VITEST_WORKER_MIB = 512;
-const VITEST_RUNNER_MIB = 6144;
+const VITEST_RUNNER_MIB = 5632;
+/** A worker's share after one file, */
+const VITEST_WORKER_MIB = 1024;
+/** what each doubling of the files it runs adds, */
+const VITEST_WORKER_DOUBLING_MIB = 512;
+/** and the most it reaches, which keeps the widest run within what a 16 GiB computer gives one run. */
+const VITEST_WORKER_MOST_MIB = 3584;
 
 /**
  * The most files a full `check:changed` lints and still asks the small place.
@@ -59,11 +68,25 @@ const VITEST_RUNNER_MIB = 6144;
  */
 export const FEW_LINT_FILES = 40;
 
-const CHECK_CHANGED_ONE_LANE: HeavyRunNeeds = { processors: 2, memoryMib: 4096 };
-const CHECK_CHANGED_TWO_LANES: HeavyRunNeeds = { processors: LOCAL_RUN_MAX_PROCESSORS, memoryMib: 5376 };
+/**
+ * What `pnpm check:changed` measured on the 14-core Mac mini from 16 to 20 December 2026, as the line's end line
+ * named it (summed resident memory of the run's processes) in 430 crew runs: a rebase's typecheck alone a median
+ * 3.5 GiB and at most 4 GiB over 22 runs, a full check in one lane a median 3 GiB, 3.7 GiB in 19 runs of 20 and
+ * 4 GiB in 99 of 100 over 373, and a full check in two lanes a median 3.9 GiB and at most 4.6 GiB over 35. The
+ * typecheck holds most of it, so one lane needs about what the typecheck alone does, and a second lane adds the
+ * step it runs beside the typecheck, about 0.9 GiB at the median. A check past its declaration lets the line admit
+ * other runs into memory it already uses, as 2 GiB for one lane did beside a check of 3.5 GiB (INF-16200), so the
+ * figures below lean to the high end: one lane asks what 99 checks in 100 stayed within, and two lanes the most.
+ */
+const CHECK_CHANGED_ONE_LANE_MIB = 4096;
+const CHECK_CHANGED_SECOND_LANE_MIB = 1024;
+const CHECK_CHANGED_TWO_LANES: HeavyRunNeeds = {
+  processors: LOCAL_RUN_MAX_PROCESSORS,
+  memoryMib: CHECK_CHANGED_ONE_LANE_MIB + CHECK_CHANGED_SECOND_LANE_MIB,
+};
 
 /**
- * Needs for `scripts/check-changed.ts` after choosing its scope (INF-9271 part 1):
+ * Needs for `scripts/check-changed.ts` after choosing its scope (INF-9271 part 1), memory as measured above:
  * - `none`: nothing runs, asks nothing.
  * - `typecheck`: warm incremental `tsrs -b` (measured 0.71 s at 1.38 avg processors on the Mac mini), 1 lane.
  * - `full` linting at most `FEW_LINT_FILES` files: 1 lane in 2 processors (INF-10790). Four idle
@@ -71,12 +94,11 @@ const CHECK_CHANGED_TWO_LANES: HeavyRunNeeds = { processors: LOCAL_RUN_MAX_PROCE
  *   median 3.9 minutes in the Mac mini's line for a run of under a minute.
  * - `full` linting more: 2 lanes within 4 processors (measured 30.75 s at 2.86 avg processors on
  *   the Mac mini, 19.6 s at 3.8 on the MacBook Pro).
- * Memory is about a quarter above the median peak such checks measured on 22 December, in whole 256 MiB steps:
- * 3110 MiB for the 1-lane place (54 runs, 2.1 to 4.0 GiB) and 4171 MiB for the 2-lane place (18 runs, up to 4.5 GiB).
  */
 export function checkChangedNeeds(scope: CheckChangedScope, lintFiles: number): HeavyRunNeeds | undefined {
   if (scope === "none") return undefined;
-  if (scope === "typecheck" || lintFiles <= FEW_LINT_FILES) return { ...CHECK_CHANGED_ONE_LANE };
+  if (scope === "typecheck" || lintFiles <= FEW_LINT_FILES)
+    return { processors: 2, memoryMib: CHECK_CHANGED_ONE_LANE_MIB };
   return { ...CHECK_CHANGED_TWO_LANES };
 }
 
@@ -86,22 +108,27 @@ export function checkChangedLanes(needs: HeavyRunNeeds): number {
 }
 
 /**
- * Worker count and load-line needs for a local Vitest or `unit-repeats --run` run,
- * bounded to the file count, any caller limit, and `VITEST_RUN_MAX_PROCESSORS`.
+ * Worker count and load-line needs for a local Vitest run of `files` test files: its workers bounded to the file
+ * count, any caller limit and `VITEST_RUN_MAX_PROCESSORS`, and memory close to what such a run measured, but never
+ * more than `mostMib`, the most this computer's line gives one run (`oneRunMostMib`), since the line refuses a run that
+ * asks more as one that could never start. `measuredMib` names what such a run asks where it fits.
  */
 export function vitestRunNeeds(
   files: number,
   maxWorkers?: number,
-): { workers: number; needs: HeavyRunNeeds } {
+  mostMib = Number.POSITIVE_INFINITY,
+): { workers: number; needs: HeavyRunNeeds; measuredMib?: number } {
   const limit =
     maxWorkers !== undefined && maxWorkers > 0
       ? Math.min(maxWorkers, VITEST_RUN_MAX_PROCESSORS)
       : VITEST_RUN_MAX_PROCESSORS;
   const workers = Math.max(1, Math.min(Math.max(1, files), limit));
-  return {
-    workers,
-    needs: { processors: workers, memoryMib: workers * VITEST_WORKER_MIB + VITEST_RUNNER_MIB },
-  };
+  const doublings = Math.log2(Math.max(1, files / workers));
+  const worker = Math.min(VITEST_WORKER_MOST_MIB, VITEST_WORKER_MIB + VITEST_WORKER_DOUBLING_MIB * doublings);
+  // Whole 256 MiB steps, so the line's words name a round figure.
+  const memoryMib = Math.ceil((VITEST_RUNNER_MIB + workers * worker) / 256) * 256;
+  if (memoryMib <= mostMib) return { workers, needs: { processors: workers, memoryMib } };
+  return { workers, needs: { processors: workers, memoryMib: mostMib }, measuredMib: memoryMib };
 }
 
 /**
@@ -231,11 +258,13 @@ export function phoneRunNeeds(simulators: number, mostMib = oneRunMostMib()) {
 
 /**
  * `pnpm typecheck` (`scripts/typecheck.ts`): the same warm incremental `tsrs -b` that
- * `check:changed` runs in its typecheck scope, so it asks that place (measured 1.38 avg processors on the Mac mini;
- * runs that checked something peaked at 2.0 to 3.6 GiB on 22 December).
- * A wrapper declaring 4 processors waited a median 7.7 minutes in the line for a run of 0.1 minutes.
+ * `check:changed` asks 2 processors for (measured 1.38 avg processors on the Mac mini).
+ * A wrapper declaring 4 waited a median 7.7 minutes in the line for a run of 0.1 minutes.
+ * Its memory is one `check:changed` lane's, whose typecheck it is: 15 bare runs in crew sessions on the Mac mini
+ * from 16 to 20 December 2026 measured a median 2.5 GiB and at most 3.4 GiB as the line counts it, where 2 GiB
+ * let the line admit other runs beside it, and the same typecheck after a rebase up to 4 GiB (INF-16200).
  */
-export const TYPECHECK_NEEDS: HeavyRunNeeds = { ...CHECK_CHANGED_ONE_LANE };
+export const TYPECHECK_NEEDS: HeavyRunNeeds = { processors: 2, memoryMib: CHECK_CHANGED_ONE_LANE_MIB };
 
 /**
  * `pnpm build` (`scripts/build.ts`): a warm build measured 1.41 avg processors (83 s of CPU in 59 s) on the Mac mini,
@@ -248,7 +277,7 @@ export const BUILD_NEEDS: HeavyRunNeeds = { processors: 2, memoryMib: 7680 };
 export const HEAVY_RUN_NEEDS: Record<HeavyRunKind, HeavyRunNeeds> = {
   phone: phoneRunNeeds(1),
   journeys: journeyRunNeeds(LOCAL_JOURNEY_WORKERS),
-  "check-changed": { ...CHECK_CHANGED_TWO_LANES },
+  "check-changed": CHECK_CHANGED_TWO_LANES,
   "unit-repeats": unitRepeatsNeeds(Number.POSITIVE_INFINITY).needs,
   vitest: vitestRunNeeds(VITEST_RUN_MAX_PROCESSORS).needs,
   typecheck: TYPECHECK_NEEDS,

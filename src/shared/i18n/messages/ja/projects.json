@@ -5,6 +5,7 @@
     "plural": "count",
     "other": "{project} のタスク{count}件は、プルリクエストを作らずにローカルで作業するようになりました。"
   },
+  "projectsForgeAccountUpdate": "コードのホストで複数あるアカウントの 1 つを使うプロジェクトで作業する前に、{name} を更新する必要があります。",
   "projectsGroupJoinedApply": "有効にする",
   "projectsGroupJoinedChoices": "「有効にする」を選ぶと、これらの方針にある許可がそこでもあなたの承諾になります。「今はしない」では許可は含まれません。",
   "projectsGroupJoinedCounts": "{group} 向けの方針にある許可が {project} で有効になりました: {rules}。",

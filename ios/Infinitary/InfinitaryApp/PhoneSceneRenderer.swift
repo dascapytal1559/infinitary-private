@@ -263,7 +263,8 @@ final class PhoneSceneRenderer: NSObject, @unchecked Sendable {
             CharacterMeteors.drawSky(meteors, at: CGPoint(x: roster.homeX, y: roster.height / 2), scale: PhoneSceneRoster.ringScale, palette: palette, near: false, in: &pen)
         }
         PhoneCrewPainter.draw(frame, roster: roster, now: now, still: still, in: &pen, palette: palette,
-                              suns: input.suns, sunLights: lights, sunGlows: glows, zoom: input.scale)
+                              suns: input.suns, sunLights: lights, sunGlows: glows, zoom: input.scale,
+                              inspected: input.bracketed?.task)
         var firstmate = pen
         firstmate.translateBy(x: roster.homeX - 140, y: roster.height / 2 - 140)
         CharacterPainter.draw(pose, in: &firstmate, size: CGSize(width: 280, height: 280), cache: cache, palette: palette, source: input.source)

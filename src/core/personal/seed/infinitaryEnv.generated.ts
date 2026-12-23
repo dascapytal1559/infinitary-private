@@ -1572,6 +1572,7 @@ declare module "@infinitary/contracts" {
     | "automation-pause-all"
     | "automation-state"
     | "card-size"
+    | "card-view"
     | "copy-stop"
     | "cost-limit"
     | "crew-grouping"

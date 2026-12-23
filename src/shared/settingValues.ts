@@ -77,6 +77,7 @@ export const crewMotionValue = (c: unknown) => crewMotionOf(look(c).crewMotion);
 export const crewSpotlightValue = (c: unknown) => ({
   spotlight: look(c).crewSpotlight ?? ("everyone" as const),
 });
+export const cardViewValue = (c: unknown) => ({ view: look(c).cardView ?? "stack" });
 export const sideBySideValue = (c: unknown) => ({ on: look(c).sideBySideViews ?? true });
 export const panelSpacingValue = (c: unknown) => ({
   spacing: look(c).panelSpacing ?? DEFAULT_PANEL_SPACING,

@@ -6,6 +6,7 @@
     "one": "{count} Aufgabe in {project} wird jetzt lokal erledigt, ohne Pull Request.",
     "other": "{count} Aufgaben in {project} werden jetzt lokal erledigt, ohne Pull Request."
   },
+  "projectsForgeAccountUpdate": "{name} muss aktualisiert werden, bevor er an einem Projekt arbeiten kann, das eines von mehreren Konten auf seinem Code-Host verwendet.",
   "projectsGroupJoinedApply": "Zählen lassen",
   "projectsGroupJoinedChoices": "„Zählen lassen“ macht jede Erlaubnis in diesen Vorgaben auch dort zu einem Ja. „Nicht jetzt“ lässt Erlaubnisse außen vor.",
   "projectsGroupJoinedCounts": "Erlaubnisse in den Vorgaben für {group} zählen jetzt in {project}: {rules}.",

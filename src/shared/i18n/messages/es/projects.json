@@ -7,6 +7,7 @@
     "many": "{count} tareas de {project} ahora se hacen en local, sin solicitud de incorporación de cambios.",
     "other": "{count} tareas de {project} ahora se hacen en local, sin solicitud de incorporación de cambios."
   },
+  "projectsForgeAccountUpdate": "{name} debe actualizarse antes de poder trabajar en un proyecto que usa una de varias cuentas en el sitio que aloja su código.",
   "projectsGroupJoinedApply": "Dejar que cuenten",
   "projectsGroupJoinedChoices": "Dejar que cuenten hace que cualquier permiso de estas directrices valga como un sí también allí. Ahora no deja fuera los permisos.",
   "projectsGroupJoinedCounts": "Los permisos de las directrices de {group} ahora cuentan en {project}: {rules}.",

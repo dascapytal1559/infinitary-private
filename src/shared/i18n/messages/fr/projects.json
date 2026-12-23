@@ -7,6 +7,7 @@
     "many": "{count} tâches de {project} se font désormais en local, sans demande de tirage.",
     "other": "{count} tâches de {project} se font désormais en local, sans demande de tirage."
   },
+  "projectsForgeAccountUpdate": "{name} doit être mis à jour avant de pouvoir travailler sur un projet qui utilise l’un de plusieurs comptes sur son hébergeur de code.",
   "projectsGroupJoinedApply": "Les faire compter",
   "projectsGroupJoinedChoices": "Les faire compter donne à toute autorisation de ces consignes la valeur d’un oui là-bas aussi. Pas maintenant laisse les autorisations de côté.",
   "projectsGroupJoinedCounts": "Les autorisations des consignes de {group} comptent maintenant dans {project} : {rules}.",

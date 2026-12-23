@@ -1288,12 +1288,13 @@ export class Reviews {
     if (reported.status === "active" && reported.backlogSince != null) return "backlog";
     const facts = await this.reviewFacts(reported);
     this.lostReturns.delete(reported.id);
-    // The read awaits git, and the captain's merge click, a new verdict or
-    // the review's close can land meanwhile: what follows decides on the
-    // record as it stands now, since the record from before the read would
-    // send the version being merged back to its reviewer.
+    // The read waits on git, and the captain's merge click, a new verdict or
+    // the review's close can land meanwhile: the click takes the merge card
+    // down and keeps its approval on the record, so what follows decides on
+    // the record as it stands now, since the record from before the read
+    // would send the version being merged back to its reviewer.
     const builder = this.options.tasks.get(reported.id);
-    const review = builder && this.openReviewOf(builder.id);
+    const review = builder ? this.openReviewOf(builder.id) : undefined;
     if (!builder || !review || !builder.delivery?.reviewedAt) return "none";
     if (builder.status === "active" && builder.backlogSince != null) return "backlog";
     const approval = currentCarefulApproval(builder);

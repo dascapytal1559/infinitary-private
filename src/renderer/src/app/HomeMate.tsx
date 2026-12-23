@@ -186,6 +186,13 @@ export const HomeMate = memo(function HomeMate() {
     () => Object.fromEntries(projects.map((project) => [project.id, project.key])),
     [projects],
   );
+  // The crew web places a massive fleet by project (docs/crew-orbits.md, "The massive fleet").
+  useEffect(() => {
+    const projectOf = new Map<string, string>();
+    for (const [taskId, fact] of Object.entries(facts))
+      if (fact?.task.projectId) projectOf.set(taskId, fact.task.projectId);
+    orbit.setProjectOf(projectOf);
+  }, [orbit, facts]);
   const openRecord = useShellStore((s) => s.openRecord);
   const theme = useShellStore((s) => s.theme);
   // Naming the colors for someone new (docs/first-launch.md): only once the

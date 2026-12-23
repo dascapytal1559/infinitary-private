@@ -5,6 +5,7 @@
     "plural": "count",
     "other": "{project}의 작업 {count}개는 이제 끌어오기 요청 없이 로컬에서 진행됩니다."
   },
+  "projectsForgeAccountUpdate": "코드 호스트에서 여러 계정 중 하나를 쓰는 프로젝트에서 작업하려면 먼저 {name}을(를) 업데이트해야 해요.",
   "projectsGroupJoinedApply": "효력 갖게 하기",
   "projectsGroupJoinedChoices": "효력 갖게 하기를 누르면 이 지침들의 허락이 그곳에서도 선장님의 동의가 돼요. 나중에를 누르면 허락은 빠져요.",
   "projectsGroupJoinedCounts": "{group} 지침의 허락이 이제 {project}에서 효력을 가져요: {rules}.",
