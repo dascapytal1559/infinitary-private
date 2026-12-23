@@ -11,6 +11,7 @@ extension PhoneJourney {
     /// the phone's registration, the notification arrives with the relay's words, its tap brings Infinitary back, and after
     /// a reconnect the welcome hands the held grant again with no new relay ask and no second question. With the grant the
     /// phone leaves the computer a letter in its box at the stand-in relay (INF-5275); `PhonePushTests` owns what it says.
+    /// On the Notifications page each of the three choices of cards reaches the home as it is picked.
     func testCardPushes() async throws {
         let standIn = try await home("push-state", method: "GET")
         let relay = try XCTUnwrap(standIn["relay"] as? String)
@@ -56,6 +57,26 @@ extension PhoneJourney {
         XCTAssertTrue(state.isHittable, app.debugDescription)
         // Both appearances of the Notifications page supply the release note's hero pair.
         try await appearances("push-settings-on", showing: state)
+        // Kun's design pass, row 19, approved by the captain: the phone picks which cards it is pushed from the computer's
+        // three choices, in the computer's words. A relay build starts on Every card; each pick reaches the home at once,
+        // and Off hands it no registration.
+        let every = app.buttons["push-cards-every"], priority = app.buttons["push-cards-priority"], off = app.buttons["push-cards-off"]
+        XCTAssertEqual([priority.label, every.label, off.label], ["Priority cards only", "Every card", "Off"], app.debugDescription)
+        XCTAssertTrue(every.isSelected, app.debugDescription)
+        tapOnPhone(priority, repeatDiscarded: false)
+        let chosePriority = try await home("push-cards", body: #"{"cards":"priority"}"#)
+        XCTAssertEqual(chosePriority["reached"] as? Bool, true, "\(chosePriority)")
+        XCTAssertTrue(state.label.contains("priority card"), state.label)
+        try await appearances("push-settings-priority", showing: state)
+        tapOnPhone(off, repeatDiscarded: false)
+        let choseOff = try await home("push-cards", body: #"{"cards":"off"}"#)
+        XCTAssertEqual(choseOff["reached"] as? Bool, true, "\(choseOff)")
+        XCTAssertTrue(state.label.hasPrefix("Off on this"), state.label)
+        picture("push-settings-off")
+        tapOnPhone(every, repeatDiscarded: false)
+        let choseEvery = try await home("push-cards", body: #"{"cards":"every"}"#)
+        XCTAssertEqual(choseEvery["reached"] as? Bool, true, "\(choseEvery)")
+        XCTAssertTrue(state.label.hasPrefix("On."), state.label)
         let close = app.buttons["close-phone-settings"]
         tapOnPhone(close, repeatDiscarded: false)
         XCTAssertTrue(close.waitForAbsence(timeout: 10))

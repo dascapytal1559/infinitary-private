@@ -4564,11 +4564,13 @@
         <item quantity="other">%2$s · %1$s weitere Computer</item>
     </plurals>
     <string name="phoneSettingsNotifications">Mitteilungen</string>
+    <string name="phoneSettingsNotificationsChosenOff">Auf diesem %2$s aus, daher sendet %1$s ihm keine.</string>
     <string name="phoneSettingsNotificationsNeedPlay">Aus: Mitteilungen brauchen die Google Play-Dienste, die dieses %1$s nicht hat.</string>
     <string name="phoneSettingsNotificationsNotAsked">Aus. Schalte sie ein, um jede neue Karte und Antwort von %1$s zu sehen, während Infinitary geschlossen ist.</string>
     <string name="phoneSettingsNotificationsOff">In den Einstellungen dieses %2$s aus, daher sendet %1$s ihm keine.</string>
     <string name="phoneSettingsNotificationsOn">Ein. Jede neue Karte und Antwort von %1$s erreicht dieses %2$s, während Infinitary geschlossen ist.</string>
     <string name="phoneSettingsNotificationsOpen">In den Einstellungen ändern</string>
+    <string name="phoneSettingsNotificationsPriority">Ein. Jede neue Karte mit Priorität von %1$s und jede Anfrage, ein Geheimnis zu verwenden, erreicht dieses %2$s, während Infinitary geschlossen ist.</string>
     <string name="phoneSettingsNotificationsUpdate">Aktualisiere Infinitary auf %1$s, um hier für jede Karte eine Mitteilung zu erhalten.</string>
     <string name="phoneSettingsPencilTop">Nachrichtenfeld für den Apple Pencil verschieben</string>
     <string name="phoneSettingsPencilTopScope">Mit dem Apple Pencil verschiebt dieses iPad das Nachrichtenfeld nach oben, mit Platz zum Schreiben. Ein Finger oder die Tastatur setzt es zurück. Nur auf diesem iPad eingestellt.</string>

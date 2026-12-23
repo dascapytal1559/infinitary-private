@@ -917,7 +917,7 @@ internal fun Pills(choices: List<PhoneChoice>, value: String, enabled: Boolean =
 }
 
 @Composable
-private fun Radio(on: Boolean) {
+internal fun Radio(on: Boolean) {
     val palette = LocalPalette.current
     Box(Modifier.size(20.dp).border(1.5.dp, if (on) palette.accent else palette.lineStrong, CircleShape), contentAlignment = Alignment.Center) {
         if (on) Box(Modifier.size(11.dp).background(palette.accent, CircleShape))
@@ -946,7 +946,7 @@ private fun Facts(facts: List<PhoneFact>, name: String) {
 
 /** Rows in one rounded group with a hairline between each, as the rest of Settings draws its groups. */
 @Composable
-private fun <T> Rows(items: List<T>, row: @Composable (T) -> Unit) {
+internal fun <T> Rows(items: List<T>, row: @Composable (T) -> Unit) {
     val palette = LocalPalette.current
     val shape = RoundedCornerShape(PhoneTheme.cardRadius)
     Column(Modifier.fillMaxWidth().clip(shape).background(palette.raised).border(1.dp, palette.line, shape)) {

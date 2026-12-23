@@ -4564,11 +4564,13 @@
         <item quantity="other">%2$s · %1$s more computers</item>
     </plurals>
     <string name="phoneSettingsNotifications">Notifications</string>
+    <string name="phoneSettingsNotificationsChosenOff">Off on this %2$s, so %1$s sends it none.</string>
     <string name="phoneSettingsNotificationsNeedPlay">Off: notifications need Google Play services, which this %1$s does not have.</string>
     <string name="phoneSettingsNotificationsNotAsked">Off. Turn them on to see each new card and reply from %1$s while Infinitary is closed.</string>
     <string name="phoneSettingsNotificationsOff">Off in this %2$s’s Settings, so %1$s sends it none.</string>
     <string name="phoneSettingsNotificationsOn">On. Each new card and reply from %1$s reaches this %2$s while Infinitary is closed.</string>
     <string name="phoneSettingsNotificationsOpen">Change in Settings</string>
+    <string name="phoneSettingsNotificationsPriority">On. Each new priority card from %1$s, and each ask to use a secret, reaches this %2$s while Infinitary is closed.</string>
     <string name="phoneSettingsNotificationsUpdate">Update Infinitary on %1$s to get a notification here for each card.</string>
     <string name="phoneSettingsPencilTop">Move the message box for Apple Pencil</string>
     <string name="phoneSettingsPencilTopScope">With Apple Pencil, this iPad moves the message box to the top with room to write. A finger or keyboard puts it back. Set on this iPad only.</string>

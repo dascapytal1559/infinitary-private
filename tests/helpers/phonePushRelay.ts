@@ -1,6 +1,8 @@
-import { randomBytes } from "node:crypto";
+import { createHash, randomBytes } from "node:crypto";
 import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
+import type { PhonePushTarget } from "@shared/phonePush";
+import { letterBox } from "../../src/core/phoneLetters";
 
 /** The relay's own words on each card push (docs/phone-push.md), which a push the phone does not open keeps. */
 const RELAY_WORDS = "A card is ready";
@@ -182,4 +184,37 @@ export async function startPhonePushRelay(
  */
 export function pointSenderAtRelay(url: string): void {
   if (process.env.INFINITARY_LIVE_PUSH_RELAY !== "1") process.env.INFINITARY_PUSH_RELAY_URL = url;
+}
+
+/**
+ * What a part reads of a test home's pushes (INF-4794): the stand-in relay's state, whether the home keeps the phone's
+ * registration, whether the phone left each kept registration's computer a letter (INF-5275), each kept key as a short
+ * digest, so a part compares two homes' keys and one home's key across a relaunch without reading the key (INF-5265),
+ * and which cards each registration says its phone chose (`phone-push-cards`), null where it names none.
+ */
+export function homePushReading(
+  relay: Pick<Awaited<ReturnType<typeof startPhonePushRelay>>, "state" | "holds">,
+  targets: readonly PhonePushTarget[],
+) {
+  return {
+    ...relay.state(),
+    registered: targets.length > 0,
+    lettered:
+      targets.length > 0 &&
+      targets.every((target) => relay.holds(letterBox(target.registration.key))),
+    keys: targets.map((target) =>
+      createHash("sha256").update(target.registration.key).digest("hex").slice(0, 16),
+    ),
+    cards: targets.map((target) => target.registration.cards ?? null),
+  };
+}
+
+/**
+ * Whether a home holds a phone's pick of cards (Kun's design pass, row 19): `priority` or `every` named by a kept
+ * registration, or `off` as no registration kept, since Off hands none.
+ */
+export function holdsPushCards(targets: readonly PhonePushTarget[], cards: string): boolean {
+  return cards === "off"
+    ? targets.length === 0
+    : targets.some((target) => target.registration.cards === cards);
 }

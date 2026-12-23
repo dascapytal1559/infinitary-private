@@ -750,3 +750,74 @@ describe("an Android phone's registration (phone-push-fcm)", () => {
     rmSync(dir, { recursive: true, force: true });
   });
 });
+
+// Kun's design pass, row 19 (approved by the captain): each phone picks which cards it is pushed.
+describe("each phone's choice of cards (phone-push-cards)", () => {
+  it("keeps a phone's choice through a restart and a letter's renewal, outside pushes.json, and forgets it on a hand-over without one, on null and on removal", () => {
+    const dir = scratchDir("infinitary-push-cards-");
+    const clock = { now: 1_795_000_000_000 };
+    const entries = [{ id: PHONE_1 }, { id: PHONE_2 }];
+    const chose = registration({ cards: "priority" });
+    const plain = registration();
+    const home = openRecords(dir, "computer-a", clock);
+    home.records.set(PHONE_1, chose);
+    home.records.set(PHONE_2, plain);
+    expect(home.file("push-cards.json")).toEqual({
+      version: 1,
+      devices: { [PHONE_1]: "priority" },
+    });
+    // An older app reads pushes.json strictly, so the choice never enters it.
+    const kept = home.file("pushes.json") as { devices: Record<string, object> };
+    expect(kept.devices[PHONE_1]).toBeDefined();
+    expect(kept.devices[PHONE_1]).not.toHaveProperty("cards");
+
+    const again = openRecords(dir, "computer-a", clock);
+    expect(again.records.targets(entries)).toEqual([
+      { deviceId: PHONE_1, registration: chose },
+      { deviceId: PHONE_2, registration: plain },
+    ]);
+    const renew: PhonePushLetter = {
+      v: 1,
+      kind: "renew",
+      token: randomBytes(32).toString("hex"),
+      environment: "production",
+      grant: grantUntil(1_798_000_000),
+      at: 1,
+    };
+    expect(again.records.takeLetter(PHONE_1, chose.key, renew)).toBe("renewed");
+    expect(again.records.targets([{ id: PHONE_1 }])[0]?.registration).toMatchObject({
+      grant: renew.grant,
+      cards: "priority",
+    });
+
+    again.records.set(PHONE_1, { ...chose, cards: "every" });
+    expect(again.file("push-cards.json")).toEqual({ version: 1, devices: { [PHONE_1]: "every" } });
+    again.records.set(PHONE_1, registration());
+    expect(again.file("push-cards.json")).toEqual({ version: 1, devices: {} });
+    again.records.set(PHONE_1, chose);
+    again.records.set(PHONE_2, { ...plain, cards: "every" });
+    again.records.set(PHONE_1, null);
+    again.records.remove(PHONE_2);
+    expect(again.file("push-cards.json")).toEqual({ version: 1, devices: {} });
+    rmSync(dir, { recursive: true, force: true });
+  });
+
+  it("pushes each phone what naming no choice means while push-cards.json cannot be read, and never writes over it", () => {
+    const dir = scratchDir("infinitary-push-cards-unreadable-");
+    const home = openRecords(dir, "computer-a");
+    const phone = registration({ cards: "priority" });
+    home.records.set(PHONE_1, phone);
+    writeFileSync(join(dir, "push-cards.json"), "{ not valid json");
+    const broken = openRecords(dir, "computer-a");
+    expect(broken.problems).toEqual([
+      "Which cards each phone chose cannot be read; each phone is pushed what naming none means until it is moved away.",
+    ]);
+    const { cards: _cards, ...named } = phone;
+    expect(broken.records.targets([{ id: PHONE_1 }])).toEqual([
+      { deviceId: PHONE_1, registration: named },
+    ]);
+    broken.records.set(PHONE_1, { ...phone, cards: "every" });
+    expect(readFileSync(join(dir, "push-cards.json"), "utf8")).toBe("{ not valid json");
+    rmSync(dir, { recursive: true, force: true });
+  });
+});

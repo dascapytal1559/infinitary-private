@@ -961,13 +961,16 @@ private fun SideSwitch(phoneSide: Boolean, choose: (Boolean) -> Unit) {
     }
 }
 
-/** Notifications' row in a word: On while this phone gets a notification for each card, Off otherwise. */
+/** Notifications' row in a word: On while this phone gets notifications for cards, Off otherwise. */
 @Composable
 private fun notificationsState(pushes: com.getinfinitary.kit.PhonePushes, session: PhoneSession): String {
     val permission by pushes.permission.collectAsState()
     val available by pushes.available.collectAsState()
     val takes by session.homeTakesPushes.collectAsState()
-    return if (available && takes != false && permission == PhonePushPermission.On) PhoneMessages.`phoneSettingsStateOn`()
+    val takesCards by pushes.takesCards.collectAsState()
+    val chosen by pushes.choice.collectAsState()
+    val chosenOff = takesCards && chosen == com.getinfinitary.kit.PhonePushChoice.Off
+    return if (available && takes != false && permission == PhonePushPermission.On && !chosenOff) PhoneMessages.`phoneSettingsStateOn`()
     else PhoneMessages.`phoneSettingsStateOff`()
 }
 

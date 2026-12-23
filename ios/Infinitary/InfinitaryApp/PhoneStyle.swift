@@ -383,6 +383,16 @@ struct PhoneMark: View {
     }
 }
 
+/// The mark of one choice among a few in a `PhoneList`, filled in the accent when it is the one picked.
+struct PhoneRadio: View {
+    let on: Bool
+    var body: some View {
+        Circle().strokeBorder(on ? PhoneTheme.accent : PhoneTheme.lineStrong, lineWidth: 1.5)
+            .overlay { if on { Circle().fill(PhoneTheme.accent).padding(4.5) } }
+            .frame(width: 20, height: 20).accessibilityHidden(true)
+    }
+}
+
 struct PhoneRowStyle: ButtonStyle {
     @Environment(\.isEnabled) private var enabled
     func makeBody(configuration: Configuration) -> some View {

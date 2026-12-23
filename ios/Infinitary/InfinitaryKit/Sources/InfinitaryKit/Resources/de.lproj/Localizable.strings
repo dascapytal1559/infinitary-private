@@ -3953,11 +3953,13 @@
 "phoneSettingsLanguageOpen" = "In den Einstellungen ändern";
 "phoneSettingsLanguageScope" = "Wird auf der Seite von Infinitary in den Einstellungen dieses %2$@ eingestellt. %1$@ behält seine eigene Sprache, und die Crew schreibt in ihr.";
 "phoneSettingsNotifications" = "Mitteilungen";
+"phoneSettingsNotificationsChosenOff" = "Auf diesem %2$@ aus, daher sendet %1$@ ihm keine.";
 "phoneSettingsNotificationsNeedPlay" = "Aus: Mitteilungen brauchen die Google Play-Dienste, die dieses %1$@ nicht hat.";
 "phoneSettingsNotificationsNotAsked" = "Aus. Schalte sie ein, um jede neue Karte und Antwort von %1$@ zu sehen, während Infinitary geschlossen ist.";
 "phoneSettingsNotificationsOff" = "In den Einstellungen dieses %2$@ aus, daher sendet %1$@ ihm keine.";
 "phoneSettingsNotificationsOn" = "Ein. Jede neue Karte und Antwort von %1$@ erreicht dieses %2$@, während Infinitary geschlossen ist.";
 "phoneSettingsNotificationsOpen" = "In den Einstellungen ändern";
+"phoneSettingsNotificationsPriority" = "Ein. Jede neue Karte mit Priorität von %1$@ und jede Anfrage, ein Geheimnis zu verwenden, erreicht dieses %2$@, während Infinitary geschlossen ist.";
 "phoneSettingsNotificationsUpdate" = "Aktualisiere Infinitary auf %1$@, um hier für jede Karte eine Mitteilung zu erhalten.";
 "phoneSettingsPencilTop" = "Nachrichtenfeld für den Apple Pencil verschieben";
 "phoneSettingsPencilTopScope" = "Mit dem Apple Pencil verschiebt dieses iPad das Nachrichtenfeld nach oben, mit Platz zum Schreiben. Ein Finger oder die Tastatur setzt es zurück. Nur auf diesem iPad eingestellt.";

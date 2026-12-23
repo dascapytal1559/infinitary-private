@@ -4716,11 +4716,13 @@
         <item quantity="other">%2$s · %1$s computadoras más</item>
     </plurals>
     <string name="phoneSettingsNotifications">Notificaciones</string>
+    <string name="phoneSettingsNotificationsChosenOff">Desactivadas en este %2$s, así que %1$s no le envía ninguna.</string>
     <string name="phoneSettingsNotificationsNeedPlay">Desactivadas: las notificaciones necesitan los servicios de Google Play, que este %1$s no tiene.</string>
     <string name="phoneSettingsNotificationsNotAsked">Desactivadas. Actívalas para ver cada tarjeta y respuesta nuevas de %1$s mientras Infinitary está cerrado.</string>
     <string name="phoneSettingsNotificationsOff">Desactivadas en los Ajustes de este %2$s, así que %1$s no le envía ninguna.</string>
     <string name="phoneSettingsNotificationsOn">Activadas. Cada tarjeta y respuesta nuevas de %1$s llegan a este %2$s mientras Infinitary está cerrado.</string>
     <string name="phoneSettingsNotificationsOpen">Cambiar en Ajustes</string>
+    <string name="phoneSettingsNotificationsPriority">Activadas. Cada tarjeta con prioridad nueva de %1$s, y cada petición para usar un secreto, llega a este %2$s mientras Infinitary está cerrado.</string>
     <string name="phoneSettingsNotificationsUpdate">Actualiza Infinitary en %1$s para recibir aquí una notificación por cada tarjeta.</string>
     <string name="phoneSettingsPencilTop">Mover el cuadro de mensaje para el Apple Pencil</string>
     <string name="phoneSettingsPencilTopScope">Con el Apple Pencil, este iPad sube el cuadro de mensaje y le da espacio para escribir. Un dedo o el teclado lo devuelven a su sitio. Solo se aplica en este iPad.</string>

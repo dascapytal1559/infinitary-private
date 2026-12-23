@@ -3953,11 +3953,13 @@
 "phoneSettingsLanguageOpen" = "Modifier dans Réglages";
 "phoneSettingsLanguageScope" = "Se règle sur la page d’Infinitary dans les Réglages de cet %2$@. %1$@ garde sa propre langue, dans laquelle l’équipage écrit.";
 "phoneSettingsNotifications" = "Notifications";
+"phoneSettingsNotificationsChosenOff" = "Désactivées sur cet %2$@, donc %1$@ ne lui en envoie aucune.";
 "phoneSettingsNotificationsNeedPlay" = "Désactivées : les notifications nécessitent les services Google Play, absents de cet %1$@.";
 "phoneSettingsNotificationsNotAsked" = "Désactivées. Activez-les pour voir chaque nouvelle carte et réponse de %1$@ quand Infinitary est fermé.";
 "phoneSettingsNotificationsOff" = "Désactivées dans les Réglages de cet %2$@, donc %1$@ ne lui en envoie aucune.";
 "phoneSettingsNotificationsOn" = "Activées. Chaque nouvelle carte et réponse de %1$@ arrive sur cet %2$@ quand Infinitary est fermé.";
 "phoneSettingsNotificationsOpen" = "Modifier dans Réglages";
+"phoneSettingsNotificationsPriority" = "Activées. Chaque nouvelle carte prioritaire de %1$@, et chaque demande d’utiliser un secret, arrive sur cet %2$@ quand Infinitary est fermé.";
 "phoneSettingsNotificationsUpdate" = "Mettez à jour Infinitary sur %1$@ pour recevoir ici une notification pour chaque carte.";
 "phoneSettingsPencilTop" = "Déplacer la zone de message pour l’Apple Pencil";
 "phoneSettingsPencilTopScope" = "Avec l’Apple Pencil, cet iPad place la zone de message en haut, avec de la place pour écrire. Un doigt ou le clavier la remet en place. Réglé sur cet iPad uniquement.";

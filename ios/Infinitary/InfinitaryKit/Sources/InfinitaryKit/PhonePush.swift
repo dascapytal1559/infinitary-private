@@ -18,13 +18,23 @@ public struct PhonePushRegistration: Equatable, Sendable {
     /// The phone removes the notifications a withdrawal names; set only toward a computer that lists
     /// `phone-push-withdraw`, since an older computer's registration refuses any field it does not know.
     public var withdrawals = false
+    /// Which cards this phone is pushed, `priority` or `every`; set only toward a computer that lists
+    /// `phone-push-cards`, for the same reason. Off hands no registration.
+    public var cards: PhonePushChoice?
 
     public var argument: [String: Any] {
         var argument: [String: Any] = ["token": token, "environment": environment.rawValue, "key": key]
         if let grant { argument["grant"] = grant } else { argument["direct"] = true }
         if withdrawals { argument["withdrawals"] = true }
+        if let cards, cards != .off { argument["cards"] = cards.rawValue }
         return argument
     }
+}
+
+/// Which cards this phone is pushed (docs/phone-push.md, "Each phone's choice"): the same three choices as a computer's
+/// Notify me, kept on the phone and handed to each computer that lists `phone-push-cards`.
+public enum PhonePushChoice: String, CaseIterable, Sendable {
+    case priority, every, off
 }
 
 /// What one sealed withdrawal says once opened (`phonePushWithdrawalSchema`): the cards whose notifications go.
@@ -243,6 +253,9 @@ public struct PhonePushEffects {
     public var save: @MainActor (PhonePushHeld) throws -> Void
     public var askedPerson: @MainActor () -> Bool
     public var noteAskedPerson: @MainActor () -> Void
+    /// The person's choice of cards on this phone, nil until they made one, and keeping a new one.
+    public var chosen: @MainActor () -> PhonePushChoice?
+    public var choose: @MainActor (PhonePushChoice) -> Void
     /// The notifications shown now, each with the card it opens, which push of it this is and the pin of its
     /// computer, and removing some by their ids.
     public var delivered: @MainActor () async -> [(id: String, cardID: String?, push: String?, computer: String?)]
@@ -261,12 +274,14 @@ public struct PhonePushEffects {
                 remove: @escaping @MainActor ([String]) -> Void,
                 now: @escaping @MainActor () -> Date = { Date() },
                 wait: @escaping @Sendable (TimeInterval) async -> Void = { try? await Task.sleep(for: .seconds($0)) },
-                glance: @escaping @MainActor (PhoneGlance) -> Void = { _ in }) {
+                glance: @escaping @MainActor (PhoneGlance) -> Void = { _ in },
+                chosen: @escaping @MainActor () -> PhonePushChoice? = { nil },
+                choose: @escaping @MainActor (PhonePushChoice) -> Void = { _ in }) {
         self.permission = permission; self.askPermission = askPermission; self.registerForPushes = registerForPushes
         self.unregisterForPushes = unregisterForPushes
         self.post = post; self.load = load; self.save = save; self.askedPerson = askedPerson
         self.noteAskedPerson = noteAskedPerson; self.delivered = delivered; self.remove = remove; self.now = now
-        self.wait = wait; self.glance = glance
+        self.wait = wait; self.glance = glance; self.chosen = chosen; self.choose = choose
     }
 }
 
@@ -280,6 +295,12 @@ public struct PhonePushEffects {
     public private(set) var homeTakesPushes = false
     /// The computer's welcome lists `phone-push-withdraw`, so the registration says this phone takes withdrawals.
     @ObservationIgnored private var homeTakesWithdrawals = false
+    /// The computer's welcome lists `phone-push-cards`, so it takes this phone's choice of cards; an older computer is
+    /// handed what it was before the choice.
+    public private(set) var homeTakesCards = false
+    /// Which cards this phone is pushed: the person's choice, else priority cards alone on a direct build and every
+    /// card on a relay build, what each was pushed before the choice.
+    public private(set) var choice: PhonePushChoice
     /// The one-sentence ask before iOS's own question shows now.
     public private(set) var asking = false
 
@@ -304,6 +325,15 @@ public struct PhonePushEffects {
         self.effects = effects
         self.environment = environment
         self.direct = direct
+        choice = effects.chosen() ?? (direct ? .priority : .every)
+    }
+
+    /// The person picked which cards this phone is pushed: it is kept and handed to the computer in reach.
+    public func choose(_ choice: PhonePushChoice) async {
+        guard choice != self.choice else { return }
+        self.choice = choice
+        effects.choose(choice)
+        await handOver()
     }
 
     /// Infinitary came to the front: iOS's setting is read again, since iOS tells no app when it changes.
@@ -364,9 +394,11 @@ public struct PhonePushEffects {
     /// The computer's welcome reached In reach: `hand` asks `inf:devices:push` on this connection, and hands the key
     /// kept for `computer`.
     public func reached(computer: String? = nil, takesPushes: Bool, takesWithdrawals: Bool = false,
+                        takesCards: Bool = false,
                         hand: @escaping (PhonePushRegistration?) async throws -> Bool) async {
         homeTakesPushes = takesPushes
         homeTakesWithdrawals = takesWithdrawals
+        homeTakesCards = takesCards
         reaching = computer
         self.hand = takesPushes ? hand : nil
         if permission == nil { permission = await effects.permission() }
@@ -676,12 +708,15 @@ public struct PhonePushEffects {
         case .notAsked: return
         case .off: _ = try? await hand(nil)
         case .on:
+            let cards = homeTakesCards ? choice : nil
+            if cards == .off { _ = try? await hand(nil); return }
             if direct {
                 // The computer answers kept: false while it holds no push key; the next welcome hands it again.
                 guard let held = keep(), let token = token ?? held.token,
                       var registration = PhonePush.directRegistration(held, token: token, environment: environment,
                                                                       computer: reaching) else { return }
                 registration.withdrawals = homeTakesWithdrawals
+                registration.cards = cards
                 _ = try? await hand(registration)
                 return
             }
@@ -689,6 +724,7 @@ public struct PhonePushEffects {
                   var registration = PhonePush.registration(held, token: token, environment: environment, now: effects.now(),
                                                             computer: reaching) else { return }
             registration.withdrawals = homeTakesWithdrawals
+            registration.cards = cards
             guard let kept = try? await hand(registration), !kept else { return }
             // The computer did not keep the grant: the relay refused it this run, so the phone asks for a new one. The
             // record is read again after the wait, and only that grant goes, so a key kept or forgotten meanwhile stays.

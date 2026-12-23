@@ -331,7 +331,9 @@ class PhoneHome(
         if ((_screen.value as? Screen.Joined)?.session !== session) return
         val pin = session.mac.value.pin
         scope.launch {
-            alerts.pushes.reached(pin, session.homeTakesPushes.value == true, session.homeTakesWithdrawals) { registration ->
+            alerts.pushes.reached(
+                pin, session.homeTakesPushes.value == true, session.homeTakesWithdrawals, session.homeTakesPushCards,
+            ) { registration ->
                 session.handPush(registration)
             }
             if ((_screen.value as? Screen.Joined)?.session !== session) return@launch

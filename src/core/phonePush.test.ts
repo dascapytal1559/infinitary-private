@@ -175,6 +175,61 @@ describe("PhonePushes", () => {
     expect(forgotten).toEqual([]);
   });
 
+  // Kun's design pass, row 19 (approved by the captain): each phone picks which cards it is pushed.
+  it("pushes a phone that chose Priority cards only its priority cards and secret approvals, and every moment to a phone that chose or named no choice", async () => {
+    const chose = { ...androidRegistration(), cards: "priority" as const };
+    const every = { ...androidRegistration(), cards: "every" as const };
+    const named = registration();
+    const relay = relayStandIn();
+    const pushes = new PhonePushes({
+      targets: () => [
+        { deviceId: PHONE, registration: chose },
+        { deviceId: "pixel", registration: every },
+        { deviceId: "tablet", registration: named },
+      ],
+      forget: () => {},
+      relay: "https://relay.test/v1/push",
+      fetch: relay.fetch,
+      onProblem: (text) => {
+        throw new Error(text);
+      },
+    });
+    pushes.send(NOTICE);
+    pushes.send({ kind: "reply", cardId: "card-venue-answer", title: "Reply", body: "Done." });
+    pushes.send({ ...NOTICE, cardId: "card-ship-date", priority: true });
+    pushes.send({
+      kind: "card",
+      cardId: "card-secrets-use-one",
+      title: "Decision",
+      body: "Use release-key with deploy.sh",
+      approval: true,
+    });
+    await pushes.settled();
+
+    const keys = new Map([
+      [chose.grant, ["phone", chose.key]],
+      [every.grant, ["pixel", every.key]],
+      [named.grant, ["tablet", named.key]],
+    ] as const);
+    const opened = relay.posts.map((post) => {
+      const { grant, sealed } = phonePushRelayRequestSchema.parse(JSON.parse(post.body));
+      const [device, key] = keys.get(grant) ?? ["unknown", ""];
+      return `${device} ${openAsThePhone(key, sealed).cardId}`;
+    });
+    expect(opened.sort()).toEqual([
+      "phone card-secrets-use-one",
+      "phone card-ship-date",
+      "pixel card-launch-week",
+      "pixel card-secrets-use-one",
+      "pixel card-ship-date",
+      "pixel card-venue-answer",
+      "tablet card-launch-week",
+      "tablet card-secrets-use-one",
+      "tablet card-ship-date",
+      "tablet card-venue-answer",
+    ]);
+  });
+
   it("cuts a long title so a push stays inside Apple's payload, and keeps a reply a reply", async () => {
     const phone = registration();
     const relay = relayStandIn();

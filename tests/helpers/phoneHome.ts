@@ -40,7 +40,6 @@ import { pastEndingWords } from "@shared/pastCard";
 import { RISK_WORDS } from "@shared/risk";
 import { SECRET_ASK_CARD_WORDS, SECRET_DEVICE_WORDS } from "@shared/secrets";
 import { CONTRACT_CHANGES } from "../../src/core/connection/contractChanges";
-import { letterBox } from "../../src/core/phoneLetters";
 import { REQUIRED_ACTIONS_LEAD } from "../../src/renderer/src/cards/requiredActionsWords";
 import { contributorWords, THREAD_WHO_LABELS } from "../../src/renderer/src/cards/threadWords";
 import { CLAUDE_STEER_MARKER, MOCK_CLAUDE_STEERED_REPORT } from "../e2e/crewScripts";
@@ -87,7 +86,12 @@ import { phoneMoveReachControls } from "./phoneMoveReach";
 import { phoneNewCards } from "./phoneNewCards";
 import { phonePanelControls } from "./phonePanels";
 import { projectFilterCommand } from "./phoneProjectFilter";
-import { pointSenderAtRelay, startPhonePushRelay } from "./phonePushRelay";
+import {
+  holdsPushCards,
+  homePushReading,
+  pointSenderAtRelay,
+  startPhonePushRelay,
+} from "./phonePushRelay";
 import { CARD_RECORDINGS } from "./phoneRecordings";
 import { removeEveryDevice } from "./phoneRemove";
 import { raiseRevisedCard, reviseRevisedCard } from "./phoneRevisedCard";
@@ -168,22 +172,7 @@ export async function startPhoneHome(
   const googleStandIn = await startPhoneGoogle();
   // INF-4794: the home's phone sender posts to a stand-in relay, which pushes to the part's simulator.
   const pushRelay = await startPhonePushRelay(controls?.push?.bind(controls));
-  // INF-5265: the key the phone handed this home, as a short digest, so a part compares two homes' keys and one home's
-  // key across a relaunch without reading the key.
-  const pushReading = () => {
-    const targets = core.services.devices.pushTargets();
-    return {
-      ...pushRelay.state(),
-      registered: targets.length > 0,
-      // INF-5275: whether the phone left each kept registration's computer a letter at this stand-in relay.
-      lettered:
-        targets.length > 0 &&
-        targets.every((target) => pushRelay.holds(letterBox(target.registration.key))),
-      keys: targets.map((target) =>
-        createHash("sha256").update(target.registration.key).digest("hex").slice(0, 16),
-      ),
-    };
-  };
+  const pushReading = () => homePushReading(pushRelay, core.services.devices.pushTargets());
   pointSenderAtRelay(pushRelay.url);
   const shareStandIn = await startPhoneShare();
   const userData = join(root, "app");
@@ -2659,6 +2648,15 @@ export async function startPhoneHome(
           while (core.services.devices.pushTargets().length === 0 && Date.now() < deadline)
             await new Promise((resolve) => setTimeout(resolve, 250));
           result = pushReading();
+          break;
+        }
+        // Kun's design pass, row 19: waits up to half a minute for the phone's pick of cards to reach this home.
+        case "POST push-cards": {
+          const { cards } = JSON.parse(await controlBody(request)) as { cards: string };
+          const deadline = Date.now() + 30_000;
+          const reached = () => holdsPushCards(core.services.devices.pushTargets(), cards);
+          while (!reached() && Date.now() < deadline) await new Promise((r) => setTimeout(r, 250));
+          result = { ...pushReading(), reached: reached() };
           break;
         }
         // INF-5275: waits up to half a minute for the phone's letter to this home to reach the stand-in relay.

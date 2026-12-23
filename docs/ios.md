@@ -1104,7 +1104,7 @@ While Infinitary is closed, the same moments reach the phone as notifications, b
 ## Card pushes
 
 The fork's TestFlight build is pushed straight from its computer instead of through the relay: it asks the relay for no grant, writes no letter and hands its computer `{ direct: true, token, environment, key }`, and its computer accepts that only while it holds an Apple push key (`docs/phone-push.md`, "Direct pushes").
-Its computer pushes it only a new priority card or a new card asking to approve a use of a secret, and its entitlements add Time Sensitive Notifications for the priority card's push.
+It starts on Priority cards only, so its computer pushes it only a new priority card or a new card asking to approve a use of a secret until the person picks Every card, and its entitlements add Time Sensitive Notifications for the priority card's push.
 The rest of this section describes the relay path, which upstream's build keeps.
 
 The phone shows a notification for each new card and each answered reply while Infinitary is closed there (INF-4774's approved plan, INF-4794).
@@ -1114,6 +1114,9 @@ The computer seals each one for this phone alone and posts it to Infinitary's re
 Once after joining a computer whose welcome lists `phone-push`, the phone asks whether to get a notification for each card, saying the computer sends this device one for each new card and reply, that they are end-to-end encrypted so only this device can read them, and that Infinitary Labs and Apple can tell one arrived but never what it says.
 Turn on goes on to iOS's own question; Not now is kept, so the phone does not ask again, and Settings → This phone → Notifications offers Turn on later.
 That row says whether notifications are on, or off in the device's own Settings with Change in Settings opening Infinitary's page there; a computer without the change is named for an update, as the Google row does.
+While notifications are on and the computer lists `phone-push-cards`, the page also offers the computer's three choices of cards in its own words, Priority cards only, Every card and Off, as a list of radio rows (`PhoneRadio`), and its line names what the pick sends (`docs/phone-push.md`, "Each phone's choice").
+The pick is kept in the app's defaults (`phonePushCards`) and handed to the computer in reach at once; Off hands null, and the row on the This phone list then says Off.
+A relay build starts on Every card, the fork's build on Priority cards only.
 
 The phone keeps one record in a push keychain group it shares with its notification part (`PhonePushStore`), apart from the app's own group, so the part reaches no other key the phone keeps, on this device only and readable after the first unlock: a sealing key for each kept computer with its pin and name, its push address and service, the relay's grant and when it last asked for one.
 One push address and grant serve every kept computer, and each computer gets its own sealing key, handed at its welcome, so no computer can open another's pushes (INF-5265).
@@ -1125,7 +1128,7 @@ It asks the relay's `POST /v1/register` only when it holds no unexpired grant fo
 The grant arrives as a background push (`UIBackgroundModes` `remote-notification`), and the phone keeps it and hands it on.
 Its service is read from the build's provisioning profile: a development build names `development`, and a TestFlight or App Store build, which carries none, is `production`.
 
-On each welcome, and each time Infinitary opens, the phone hands its computer `inf:devices:push`: its registration while notifications are on and it holds a grant, or null while they are off in the device's Settings, so its computer forgets the address and sends nothing (the captain's pick on INF-4792's review, "Phone tells its computer to stop sending when notifications are off").
+On each welcome, and each time Infinitary opens, the phone hands its computer `inf:devices:push`: its registration while notifications are on and it holds a grant, or null while they are off in the device's Settings or by its own pick, so its computer forgets the address and sends nothing (the captain's pick on INF-4792's review, "Phone tells its computer to stop sending when notifications are off").
 
 The notification part (`InfinitaryNotifications`, a notification service extension) opens each push with each kept computer's key from the push keychain group in turn, and shows its title and body as the computer wrote them: in bold what the card asks and its project, then the work's name and, on the next line, what it does (`docs/phone-push.md`, "What is sealed").
 It links only `InfinitaryPush`, the small library that opens a push (`PhonePushSeal`), so it stays well inside iOS's memory limit for the part.

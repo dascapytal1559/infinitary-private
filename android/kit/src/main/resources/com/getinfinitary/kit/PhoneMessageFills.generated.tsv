@@ -4104,11 +4104,13 @@ phoneSettingsLanguageOpen
 phoneSettingsLanguageScope	computer,device	
 phoneSettingsMoreComputers	count,reach	count
 phoneSettingsNotifications		
+phoneSettingsNotificationsChosenOff	computer,device	
 phoneSettingsNotificationsNeedPlay	device	
 phoneSettingsNotificationsNotAsked	computer	
 phoneSettingsNotificationsOff	computer,device	
 phoneSettingsNotificationsOn	computer,device	
 phoneSettingsNotificationsOpen		
+phoneSettingsNotificationsPriority	computer,device	
 phoneSettingsNotificationsUpdate	computer	
 phoneSettingsPencilTop		
 phoneSettingsPencilTopScope		

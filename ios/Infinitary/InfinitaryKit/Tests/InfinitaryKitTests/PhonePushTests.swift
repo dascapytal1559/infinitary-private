@@ -132,6 +132,8 @@ struct PhonePushTests {
         var waits: [TimeInterval] = []
         /// INF-7419: each widget record a withdrawal handed on.
         var glances: [PhoneGlance] = []
+        /// The person's kept choice of cards on this phone.
+        var chosen: PhonePushChoice?
 
         func pushes(_ environment: PhonePushEnvironment = .production, direct: Bool = false) -> PhonePushes {
             let posted: @Sendable (URL, Data) async -> Int? = { [weak self] url, body in
@@ -164,7 +166,8 @@ struct PhonePushTests {
                 delivered: { self.delivered }, remove: { self.removed += $0 },
                 now: { self.now },
                 wait: { [weak self] seconds in await MainActor.run { self?.waits.append(seconds) } },
-                glance: { self.glances.append($0) }), environment: environment, direct: direct)
+                glance: { self.glances.append($0) },
+                chosen: { self.chosen }, choose: { self.chosen = $0 }), environment: environment, direct: direct)
         }
 
         func hand(_ registration: PhonePushRegistration?) async throws -> Bool {
@@ -492,6 +495,51 @@ struct PhonePushTests {
         await pushes.reached(takesPushes: true, takesWithdrawals: true, hand: outside.hand)
         #expect(outside.handed.last??.withdrawals == true)
         #expect(outside.handed.last??.argument["withdrawals"] as? Bool == true)
+    }
+
+    /// Kun's design pass, row 19, approved by the captain: each phone picks which cards it is pushed, from the
+    /// computer's three choices, and the fork's iPhone starts on priority cards alone. Only a computer that lists
+    /// `phone-push-cards` is handed the choice, since an older one's registration refuses a field it does not know.
+    @MainActor @Test func handsItsChoiceOfCardsOnlyToAComputerThatListsIt() async throws {
+        let outside = Outside()
+        let pushes = outside.pushes(direct: true)
+        #expect(pushes.choice == .priority)
+        #expect(outside.pushes().choice == .every)
+        await pushes.kept([studio])?.value
+        await pushes.opened()
+        await pushes.tokenArrived(address)
+        await pushes.reached(computer: studio.pin, takesPushes: true, hand: outside.hand)
+        #expect(outside.handed.last??.argument["cards"] == nil)
+        await pushes.reached(computer: studio.pin, takesPushes: true, takesCards: true, hand: outside.hand)
+        #expect(outside.handed.last??.argument["cards"] as? String == "priority")
+    }
+
+    /// The same ask: a new pick is kept, handed at once to the computer in reach, and read again on the next open; Off
+    /// hands no registration, as Off in iOS's Settings does, except to an older computer, which never had the choice.
+    @MainActor @Test func keepsANewChoiceAndHandsItAtOnceWithOffHandingNone() async throws {
+        let outside = Outside()
+        let pushes = outside.pushes(direct: true)
+        await pushes.kept([studio])?.value
+        await pushes.opened()
+        await pushes.tokenArrived(address)
+        await pushes.reached(computer: studio.pin, takesPushes: true, takesCards: true, hand: outside.hand)
+        let before = outside.handed.count
+        await pushes.choose(.every)
+        #expect(outside.chosen == .every)
+        #expect(outside.handed.count == before + 1)
+        #expect(outside.handed.last??.argument["cards"] as? String == "every")
+        await pushes.choose(.off)
+        #expect(outside.handed.count == before + 2)
+        #expect(outside.handed.last == .some(nil))
+        let next = outside.pushes(direct: true)
+        #expect(next.choice == .off)
+        await next.kept([studio])?.value
+        await next.opened()
+        await next.tokenArrived(address)
+        await next.reached(computer: studio.pin, takesPushes: true, takesCards: true, hand: outside.hand)
+        #expect(outside.handed.last == .some(nil))
+        await next.reached(computer: studio.pin, takesPushes: true, hand: outside.hand)
+        #expect(outside.handed.last??.token == token)
     }
 
     /// INF-5209's plan, piece 1: a card whose newest version was seen anywhere needs no notification left on the phone.

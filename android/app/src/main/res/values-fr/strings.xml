@@ -4716,11 +4716,13 @@
         <item quantity="other">%2$s · %1$s autres ordinateurs</item>
     </plurals>
     <string name="phoneSettingsNotifications">Notifications</string>
+    <string name="phoneSettingsNotificationsChosenOff">Désactivées sur cet %2$s, donc %1$s ne lui en envoie aucune.</string>
     <string name="phoneSettingsNotificationsNeedPlay">Désactivées : les notifications nécessitent les services Google Play, absents de cet %1$s.</string>
     <string name="phoneSettingsNotificationsNotAsked">Désactivées. Activez-les pour voir chaque nouvelle carte et réponse de %1$s quand Infinitary est fermé.</string>
     <string name="phoneSettingsNotificationsOff">Désactivées dans les Réglages de cet %2$s, donc %1$s ne lui en envoie aucune.</string>
     <string name="phoneSettingsNotificationsOn">Activées. Chaque nouvelle carte et réponse de %1$s arrive sur cet %2$s quand Infinitary est fermé.</string>
     <string name="phoneSettingsNotificationsOpen">Modifier dans Réglages</string>
+    <string name="phoneSettingsNotificationsPriority">Activées. Chaque nouvelle carte prioritaire de %1$s, et chaque demande d’utiliser un secret, arrive sur cet %2$s quand Infinitary est fermé.</string>
     <string name="phoneSettingsNotificationsUpdate">Mettez à jour Infinitary sur %1$s pour recevoir ici une notification pour chaque carte.</string>
     <string name="phoneSettingsPencilTop">Déplacer la zone de message pour l’Apple Pencil</string>
     <string name="phoneSettingsPencilTopScope">Avec l’Apple Pencil, cet iPad place la zone de message en haut, avec de la place pour écrire. Un doigt ou le clavier la remet en place. Réglé sur cet iPad uniquement.</string>

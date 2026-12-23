@@ -4868,11 +4868,13 @@
         <item quantity="other">%2$s · ещё %1$s компьютера</item>
     </plurals>
     <string name="phoneSettingsNotifications">Уведомления</string>
+    <string name="phoneSettingsNotificationsChosenOff">Выключены на этом %2$s, поэтому компьютер %1$s не отправляет сюда уведомления.</string>
     <string name="phoneSettingsNotificationsNeedPlay">Выключены: для уведомлений нужны сервисы Google Play, которых нет на этом %1$s.</string>
     <string name="phoneSettingsNotificationsNotAsked">Выключены. Включите их, чтобы видеть каждую новую карточку и ответ с компьютера %1$s, пока приложение Infinitary закрыто.</string>
     <string name="phoneSettingsNotificationsOff">Выключены в Настройках этого %2$s, поэтому компьютер %1$s не отправляет сюда уведомления.</string>
     <string name="phoneSettingsNotificationsOn">Включены. Каждая новая карточка и ответ с компьютера %1$s приходят на этот %2$s, пока приложение Infinitary закрыто.</string>
     <string name="phoneSettingsNotificationsOpen">Изменить в Настройках</string>
+    <string name="phoneSettingsNotificationsPriority">Включены. Каждая новая приоритетная карточка с компьютера %1$s и каждый запрос на использование секрета приходят на этот %2$s, пока приложение Infinitary закрыто.</string>
     <string name="phoneSettingsNotificationsUpdate">Чтобы получать здесь уведомление о каждой карточке, обновите Infinitary на компьютере %1$s.</string>
     <string name="phoneSettingsPencilTop">Перемещать поле сообщения для Apple Pencil</string>
     <string name="phoneSettingsPencilTopScope">С Apple Pencil этот iPad переносит поле сообщения наверх, оставляя место для письма. Касание пальцем или клавиатура возвращают его на место. Действует только на этом iPad.</string>

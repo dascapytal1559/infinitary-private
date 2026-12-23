@@ -275,6 +275,30 @@ describe("a direct card push", () => {
     ).toEqual([NOTICE.cardId]);
   });
 
+  // Kun's design pass, row 19 (approved by the captain): each phone picks which cards it is pushed.
+  it("goes for every card and reply once the phone chose Every card", async () => {
+    const phone = { ...direct(), cards: "every" as const };
+    const { pushes, client } = sender(() => [phone]);
+    pushes.send({
+      kind: "card",
+      cardId: "card-pick-venue",
+      title: "Decision",
+      body: "Pick the venue\nTwo halls are free that week.",
+    });
+    pushes.send({
+      kind: "reply",
+      cardId: "card-venue-answer",
+      title: "Reply",
+      body: "Pick the venue\nThe east hall holds 200.",
+    });
+    await pushes.settled();
+    client.close();
+
+    expect(
+      received.map((post) => openAsThePhone(phone.key, JSON.parse(post.body).sealed).cardId),
+    ).toEqual(["card-pick-venue", "card-venue-answer"]);
+  });
+
   it("withdraws quietly: a background push that wakes the app, delivered once", async () => {
     const phone = direct(true);
     const { pushes, client } = sender(() => [phone]);

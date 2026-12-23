@@ -22425,6 +22425,13 @@
                       "withdrawals": {
                         "type": "boolean",
                         "const": true
+                      },
+                      "cards": {
+                        "type": "string",
+                        "enum": [
+                          "priority",
+                          "every"
+                        ]
                       }
                     },
                     "required": [
@@ -22464,6 +22471,13 @@
                       "withdrawals": {
                         "type": "boolean",
                         "const": true
+                      },
+                      "cards": {
+                        "type": "string",
+                        "enum": [
+                          "priority",
+                          "every"
+                        ]
                       }
                     },
                     "required": [
@@ -22500,6 +22514,13 @@
                       "withdrawals": {
                         "type": "boolean",
                         "const": true
+                      },
+                      "cards": {
+                        "type": "string",
+                        "enum": [
+                          "priority",
+                          "every"
+                        ]
                       }
                     },
                     "required": [

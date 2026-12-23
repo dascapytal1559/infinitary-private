@@ -66,8 +66,17 @@ data class PhonePushWithdrawal(val cards: List<Card>, val glance: PhoneGlance.Pu
     fun names(cardId: String, push: String?): Boolean = push != null && cards.any { it.cardId == cardId && push in it.pushes }
 }
 
-/** What the phone hands its computer (`inf:devices:push` with `service: "fcm"`, `phonePushRegistrationSchema`). */
-data class PhonePushRegistration(val token: String, val grant: String, val key: String, val withdrawals: Boolean = false) {
+/**
+ * What the phone hands its computer (`inf:devices:push` with `service: "fcm"`, `phonePushRegistrationSchema`). `cards`
+ * is set only toward a computer that lists `phone-push-cards`, since an older one refuses a field it does not know.
+ */
+data class PhonePushRegistration(
+    val token: String,
+    val grant: String,
+    val key: String,
+    val withdrawals: Boolean = false,
+    val cards: PhonePushChoice? = null,
+) {
     val argument: JsonObject
         get() = PhoneJson.obj(
             "service" to JsonPrimitive("fcm"),
@@ -76,6 +85,7 @@ data class PhonePushRegistration(val token: String, val grant: String, val key: 
             "grant" to JsonPrimitive(grant),
             "key" to JsonPrimitive(key),
             "withdrawals" to if (withdrawals) JsonPrimitive(true) else null,
+            "cards" to cards?.takeIf { it != PhonePushChoice.Off }?.let { JsonPrimitive(it.wire) },
         )
 }
 
