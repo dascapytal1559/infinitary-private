@@ -90,6 +90,7 @@
   "nowPanelBoardMoveParentStart": "أجزاؤها مخطط لها بالفعل. ابدأ جزءًا، لا المهمة الحاوية.",
   "nowPanelBoardMoveParentToBacklog": "أجزاؤها هي العمل. انقل جزءًا، لا المهمة الحاوية.",
   "nowPanelBoardMoveParentToQueue": "أجزاؤها هي العمل. أضف جزءًا إلى قائمة الانتظار، لا المهمة الحاوية.",
+  "nowPanelBoardMovePutOffStep": "اضغطها لتظهر بطاقتها من جديد. وحدها بطاقتها تُنهيها.",
   "nowPanelBoardMoveQueuedBlocked": "أُضيفت إلى قائمة الانتظار فورًا. ستبدأ تلقائيًا بعد انتهاء {waitsOn}.",
   "nowPanelBoardMoveQueuedHeld": "أُضيفت إلى قائمة الانتظار فورًا. ستبدأ تلقائيًا بعد رفع تعليقها.",
   "nowPanelBoardMoveShowsMergeCard": "يُظهر بطاقة الدمج الخاصة بها. البطاقة هي التي تدمج، والإفلات لا يدمج أبدًا.",

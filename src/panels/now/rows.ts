@@ -223,11 +223,12 @@ export type RowStart = { label: string; reason: string | null };
  * A on INF-1662): the record's own Start, read from the move the row already
  * carries (`moves`, the record's rule), so the row starts exactly what the
  * record would, and says the record's reason where it cannot. Null on a row
- * with no moves: a decision, a question, or an older home.
+ * with no moves: a decision, a question, or an older home; and on a step put
+ * off under Backlog, which no Start ever takes (its press shows its card).
  */
 export function rowStartOf(task: PanelTaskRow): RowStart | null {
   const allowance = task.moves?.["start-task"];
-  if (!allowance) return null;
+  if (!allowance || task.requiredAction) return null;
   return {
     label: startMarks(task).startNotice ? ROW_TRY_AGAIN_LABEL : ROW_START_LABEL,
     reason: allowance.ok ? null : allowance.text,

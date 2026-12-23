@@ -541,7 +541,7 @@ data class PhoneTask(
             status = status, work = kind == "work", required = requiredAction != null, waiting = waitingCardId != null,
             starting = startAttempt?.phase == "preparing" || startAttempt?.phase == "checking" || (status == "active" && activity == "starting"),
             onRequest = startPolicy == "on-request", minimized = minimizedCardId != null || answerNoteId != null,
-            backlog = backlogSince != null, handed = firstmate == "handed", held = heldStep,
+            backlog = backlogSince != null, handed = firstmate == "handed", held = heldStep, putOff = putOffStep,
         )
 
     /**
@@ -549,7 +549,17 @@ data class PhoneTask(
      * or answer of it for the captain to act on.
      */
     internal val heldStep: Boolean
-        get() = (status == "open" || status == "active") && requiredAction?.state == "blocked" &&
+        get() = stepIn("blocked")
+
+    /**
+     * The Mac's `putOffStep` (src/shared/heldStep.ts): a step put off with Not now, with no other card or answer of it
+     * for the captain to act on, which lists under Backlog.
+     */
+    internal val putOffStep: Boolean
+        get() = stepIn("deferred")
+
+    private fun stepIn(state: String): Boolean =
+        (status == "open" || status == "active") && requiredAction?.state == state &&
             waitingCardId == null && minimizedCardId == null && answerNoteId == null
 
     val state: String

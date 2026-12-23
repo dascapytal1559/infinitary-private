@@ -3456,6 +3456,7 @@
     <string name="nowPanelBoardMoveParentStart">パートはすでに計画されています。親タスクではなく、パートを開始してください。</string>
     <string name="nowPanelBoardMoveParentToBacklog">作業の実体はパートです。親タスクではなく、パートを移動してください。</string>
     <string name="nowPanelBoardMoveParentToQueue">作業の実体はパートです。親タスクではなく、パートを待機させてください。</string>
+    <string name="nowPanelBoardMovePutOffStep">押すとカードがもう一度表示されます。完了できるのはカードだけです。</string>
     <string name="nowPanelBoardMoveQueuedBlocked">すぐに待機中にしました。%1$s が終わると自動で開始します。</string>
     <string name="nowPanelBoardMoveQueuedHeld">すぐに待機中にしました。保留が解けると自動で開始します。</string>
     <string name="nowPanelBoardMoveShowsMergeCard">マージカードを前面に表示します。マージするのはカードで、ドロップではマージされません。</string>

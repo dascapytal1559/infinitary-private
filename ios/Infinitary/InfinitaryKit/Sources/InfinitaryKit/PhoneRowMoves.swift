@@ -91,8 +91,10 @@ public enum PhoneRowMoves {
             return .refused(task.waitingCardId != nil ? PhoneMessages.phoneRowMoveAnswerCardFirst()
                 : PhoneMessages.phoneRowMoveWaitsForYou())
         }
-        // A held step lists under Queued, and takes no Start and no backlog move.
-        if task.requiredAction != nil { return .refused(PhoneMessages.nowPanelBoardMoveHeldStep()) }
+        // A held step lists under Queued and a put-off one under Backlog; neither takes a Start or a move.
+        if let required = task.requiredAction {
+            return .refused(required.state == "deferred" ? PhoneMessages.nowPanelBoardMovePutOffStep() : PhoneMessages.nowPanelBoardMoveHeldStep())
+        }
         if from == .queued && PhoneTaskFacts.status(task).mark == "starting" { return .refused(PhoneMessages.phoneRowMoveIsStarting()) }
         if task.status == "active" { return startedMove(task, from: from, to: target) }
         if from == .working || !PhoneRecord.unstartedWork(task) { return .refused(PhoneMessages.phoneRowMoveAlreadyStarted()) }
@@ -223,14 +225,14 @@ public enum PhoneRowMoves {
     private static func refusal(_ move: Move) -> String? { if case .refused(let why) = move { why } else { nil } }
 
     /// A backlog row's Start (`rowStartOf`): the record's own Start, Try again after a start that failed, and why it
-    /// cannot start now; nil on a row with no moves.
+    /// cannot start now; nil on a row with no moves, and on a step, which no Start takes.
     public struct Start: Equatable, Sendable {
         public let label: String
         public let reason: String?
     }
 
     public static func rowStart(_ task: PhoneTask) -> Start? {
-        guard let allowance = task.moves?["start-task"] else { return nil }
+        guard let allowance = task.moves?["start-task"], task.requiredAction == nil else { return nil }
         return Start(label: task.startNotice != nil ? PhoneTaskRowWords.tryAgain : PhoneTaskRowWords.start,
                      reason: allowance.ok ? nil : allowance.text)
     }

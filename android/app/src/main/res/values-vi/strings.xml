@@ -3456,6 +3456,7 @@
     <string name="nowPanelBoardMoveParentStart">Các phần của tác vụ đã được lập kế hoạch. Hãy khởi chạy một phần, không phải tác vụ gốc.</string>
     <string name="nowPanelBoardMoveParentToBacklog">Các phần mới là công việc cần làm. Hãy di chuyển một phần, không phải tác vụ gốc.</string>
     <string name="nowPanelBoardMoveParentToQueue">Các phần mới là công việc cần làm. Hãy xếp hàng một phần, không phải tác vụ gốc.</string>
+    <string name="nowPanelBoardMovePutOffStep">Bấm vào để hiện lại thẻ của tác vụ. Chỉ thẻ đó mới hoàn tất được tác vụ.</string>
     <string name="nowPanelBoardMoveQueuedBlocked">Đã xếp hàng ngay. Tác vụ sẽ tự bắt đầu khi %1$s xong.</string>
     <string name="nowPanelBoardMoveQueuedHeld">Đã xếp hàng ngay. Tác vụ sẽ tự bắt đầu khi hết tạm giữ.</string>
     <string name="nowPanelBoardMoveShowsMergeCard">Đưa thẻ gộp lên phía trước. Thẻ mới thực hiện gộp; thao tác thả không bao giờ gộp.</string>

@@ -3810,6 +3810,7 @@
     <string name="nowPanelBoardMoveParentStart">Её части уже запланированы. Запустите часть, а не родительскую задачу.</string>
     <string name="nowPanelBoardMoveParentToBacklog">Работа — в её частях. Переместите часть, а не родительскую задачу.</string>
     <string name="nowPanelBoardMoveParentToQueue">Работа — в её частях. Поставьте в очередь часть, а не родительскую задачу.</string>
+    <string name="nowPanelBoardMovePutOffStep">Нажмите, чтобы снова показать её карточку. Завершить её можно только карточкой.</string>
     <string name="nowPanelBoardMoveQueuedBlocked">Сразу поставлена в очередь. Запустится сама после завершения %1$s.</string>
     <string name="nowPanelBoardMoveQueuedHeld">Сразу поставлена в очередь. Запустится сама, когда задержка закончится.</string>
     <string name="nowPanelBoardMoveShowsMergeCard">Выводит вперёд её карточку слияния. Сливает карточка, а не перенос.</string>

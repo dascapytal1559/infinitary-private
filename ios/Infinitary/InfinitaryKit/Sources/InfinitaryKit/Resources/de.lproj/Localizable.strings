@@ -3099,6 +3099,7 @@
 "nowPanelBoardMoveParentStart" = "Ihre Teile sind schon geplant. Starte einen Teil, nicht den Container.";
 "nowPanelBoardMoveParentToBacklog" = "Ihre Teile sind die Arbeit. Verschieb einen Teil, nicht den Container.";
 "nowPanelBoardMoveParentToQueue" = "Ihre Teile sind die Arbeit. Reih einen Teil ein, nicht den Container.";
+"nowPanelBoardMovePutOffStep" = "Drück darauf, um ihre Karte wieder zu zeigen. Nur ihre Karte kann sie abschließen.";
 "nowPanelBoardMoveQueuedBlocked" = "Sofort eingereiht. Sie startet von selbst, sobald %1$@ fertig ist.";
 "nowPanelBoardMoveQueuedHeld" = "Sofort eingereiht. Sie startet von selbst, sobald sie nicht mehr zurückgehalten wird.";
 "nowPanelBoardMoveShowsMergeCard" = "Holt ihre Karte zum Zusammenführen nach vorn. Die Karte führt zusammen, das Ablegen nie.";

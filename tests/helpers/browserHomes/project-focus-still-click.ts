@@ -59,7 +59,7 @@ export default function seed(userDataDir: string, { projects, work, waitsOn }: I
         model: { provider: "fm-mock", id: "mock-1" },
       });
     }
-    // A step only the captain can take, set aside: its row waits on the captain.
+    // A step only the captain can take, put off with Not now: its row lists under Backlog.
     for (const source of waitsOn)
       tasks.delivery.declareRequiredActions(
         source,

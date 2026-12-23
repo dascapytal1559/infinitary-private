@@ -127,6 +127,7 @@ function repo(dir: string): string {
 function seed(
   userDataDir: string,
   projects: readonly (typeof PROJECTS)[number][] = PROJECTS,
+  { stepCardsAside = false } = {},
 ): void {
   const db = openDatabase(userDataDir);
   const now = Date.now();
@@ -156,7 +157,8 @@ function seed(
       model: { provider: MOCK_PROVIDER_ID, id: MOCK_MODEL_ID },
     });
   }
-  // A step only the captain can take, set aside: its row waits on the captain.
+  // A step only the captain can take, put off with Not now: its row lists under Backlog. With
+  // its card put aside instead, it waits on the captain off the stage.
   for (const source of WAITS_ON.filter((id) =>
     WORK.some((w) => w.id === id && repoIds.has(w.repoId)),
   )) {
@@ -181,9 +183,25 @@ function seed(
       true,
     );
   }
+  const cards = new CardStore(db);
   for (const row of tasks.listOpen().filter((r) => r.delivery?.captainAction)) {
     tasks.delivery.presentCaptainAction(row.id);
     tasks.delivery.deferCaptainAction(row.id);
+    const cardId = row.delivery?.captainAction?.cardId;
+    if (stepCardsAside && cardId)
+      cards.upsert({
+        id: cardId,
+        taskId: row.id,
+        title: row.title,
+        author: "firstmate",
+        priority: 40,
+        meta: "Firstmate",
+        body: `<p>${row.title}</p>`,
+        actions: [{ id: "done", label: "I installed it", default: true }],
+        status: "ready",
+        createdAt: now,
+        minimized: true,
+      });
   }
   db.close();
 }
@@ -241,7 +259,8 @@ const option = (page: Page, key: string): Locator =>
 test("the top bar's pill focuses the window on one project by keys, keeps it across a restart, and lets it go", async () => {
   test.setTimeout(180_000);
   const userDataDir = scratchDir("infinitary-project-focus-");
-  seed(userDataDir);
+  // Each project's step waits on the captain with its card put aside, so a focus counts the other's.
+  seed(userDataDir, PROJECTS, { stepCardsAside: true });
   let launched = await launchApp({ userDataDir, withMockProvider: true });
   try {
     let { app, page } = launched;

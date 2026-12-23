@@ -1460,7 +1460,7 @@ function indexStatus(record: TaskRecord, cards: StepCards): string {
   return record.closedReason ?? record.status;
 }
 
-/** An open decision or captain gate, but not a held step (`heldStep`). */
+/** An open decision or captain gate, but not a held or put-off step (`stepOffYou`). */
 function waitsOnCaptain(record: TaskRecord, cards: StepCards): boolean {
   return (
     record.status === "open" &&

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { heldStep } from "./heldStep";
+import { heldStep, putOffStep } from "./heldStep";
 import { nowGroupOf } from "./nowPanel";
 import { recordAttentionOf } from "./recordAttention";
 import { taskStatusOf } from "./taskPresentation";
@@ -38,6 +38,7 @@ function readings(task: TaskDetail) {
   ] as ProjectView[];
   return {
     held: heldStep(task),
+    putOff: putOffStep(task),
     panel: nowGroupOf(task),
     page: taskStatusOf(task).mark,
     waitingOnYou: presentProjects(projects, [task])[0]?.counts.waitingOnYou,
@@ -52,6 +53,7 @@ describe("one step reads the same on every screen", () => {
   it("is queued everywhere while only other work can move it", () => {
     expect(readings(step())).toEqual({
       held: true,
+      putOff: false,
       panel: "queued",
       page: "queued",
       waitingOnYou: 0,
@@ -66,10 +68,52 @@ describe("one step reads the same on every screen", () => {
   ])("waits on the captain everywhere while %s", (_when, changes) => {
     expect(readings(step(changes))).toEqual({
       held: false,
+      putOff: false,
       panel: "waiting",
       page: "waiting",
       waitingOnYou: 1,
       record: "This task is blocked by other work.",
+    });
+  });
+});
+
+/** "Share Kat's PC with you and open the setup access": its card put off with Not now, nothing set to bring it back. */
+const putOff = (changes: Partial<TaskDetail> = {}) =>
+  step({
+    title: "Share Kat's PC with you and open the setup access",
+    flags: { blocked: false, held: false, needsYou: false, ready: false },
+    blockedBy: [],
+    requiredAction: {
+      cardId: "card-fm-required-action-3ea9202e",
+      state: "deferred",
+      result: "",
+      wayBack: { kind: "none" },
+    },
+    ...changes,
+  });
+
+// The captain, on a step they pressed Not now on: "I consider waiting on me section to be your
+// focus and backlog as like you know back of mine".
+describe("a step put off with Not now", () => {
+  it("lists under Backlog everywhere, outside Waiting on you", () => {
+    expect(readings(putOff())).toMatchObject({
+      held: false,
+      putOff: true,
+      panel: "backlog",
+      page: "backlog",
+      waitingOnYou: 0,
+    });
+  });
+
+  it.each([
+    ["its card is shown again", { waitingCardId: "card-fm-required-action-3ea9202e" }],
+    ["its card is put aside", { minimizedCardId: "card-fm-required-action-3ea9202e" }],
+  ])("waits on the captain again once %s", (_when, changes) => {
+    expect(readings(putOff(changes))).toMatchObject({
+      putOff: false,
+      panel: "waiting",
+      page: "waiting",
+      waitingOnYou: 1,
     });
   });
 });

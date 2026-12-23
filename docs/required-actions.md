@@ -116,8 +116,10 @@ A merge card's, a step filed now or the first mate's step takes `waits_for` too,
 A cleared wait only raises the step's card: a step never starts a crewmate.
 While its card is held the step reads Queued in Tasks, naming the task that holds it, and counts in no Waiting on you number; its record says its card comes up once that work is done, and names no decision or Start.
 Its captain gate is then no captain hold (`heldRecord`, `src/core/tasks/heldRecord.ts`): its `flags.needsYou` and its project's `counts.needsYou` leave it out, the first mate's backlog counts it in no `waiting_on_you`, and its `tasks` row's `waiting` names the work that holds it.
-It reads Waiting on you while its card is up or put off, and while a card or answer on it is otherwise yours to act on.
-One rule says which, `heldStep` (`src/shared/heldStep.ts`): the Tasks panel, the task's own page, the counts and the first mate's backlog all call it, and each phone kit keeps one copy, `PhoneTask.heldStep`.
+A step put off with Not now reads Backlog in Tasks and counts in no Waiting on you number either, since it waits on the captain's word as backlog work does; it reads Waiting on you again once its card is shown.
+Its captain gate is no captain hold either, and its `tasks` row names no wait; a Run in Terminal still out from its card keeps it there too, since that run's start puts the card away as deferred.
+It reads Waiting on you while its card is up, and while a card of it is put aside or an answer on it is otherwise yours to act on.
+Two rules say which, `heldStep` and `putOffStep` (`src/shared/heldStep.ts`): the Tasks panel, the task's own page, the counts and the first mate's backlog all call them, and each phone kit keeps one copy of each, `PhoneTask.heldStep` and `PhoneTask.putOffStep`.
 
 ## A step's moment
 
@@ -250,7 +252,7 @@ A submitted stale or remounted offer refuses confirmation, a step's Decline or c
 The captain's own completion reads “Confirmed by you”, a terminal step's included; only a run's exit 0 reads “Ran in your terminal”.
 Instructions are inert text; a confirmation runs nothing.
 Not now, the close control, navigation, replies and opening Devices do not complete the action.
-Deferred actions stay under Waiting on you in Tasks, with Show the card on the record.
+Deferred actions list under Backlog in Tasks, out of every Waiting on you count; pressing the row or the record's Show the card puts the card up again.
 Words typed in the card's field with Not now, the completion button or Open Devices reach the first mate in one card-choice wake marked carried out.
 The card marks none of its actions as its way to say no, so it carries the app's Decline (`docs/card-authoring.md`).
 Decline is the captain's no: in the closing interaction's transaction it drops the task as cancelled, with the captain as its actor, marking the action cancelled, and closes the card.
@@ -289,7 +291,7 @@ The captain's Not now and Decline are never refused.
 
 A wait recorded after Not now ends the deferral, a link as a tag or an event already does (`holdRequiredAction`), so the line below never names a wait that would not bring the card back; a Run in Terminal still out keeps its deferral until its result.
 After Not now, the step's timeline gets the app's own line saying what brings its card back, or that nothing is set to and Show the card puts it up again (`TaskDeliveries.deferCaptainAction`).
-The task's row says the same beside Waiting on you (`requiredAction.wayBack`, `taskStatusOf`), on the desktop and both phone apps: "Its card comes up once a tag matching … holds its work", "… after …" an event, "… once this work is done: …", or "Put off · nothing is set to bring its card back"; an older home sends no way back and keeps "Waiting for prerequisites".
+The task's row says the same beside Backlog (`requiredAction.wayBack`, `taskStatusOf`), on the desktop and both phone apps: "Its card comes up once a tag matching … holds its work", "… after …" an event, "… once this work is done: …", or "Put off · nothing is set to bring its card back"; an older home sends no way back and keeps "Waiting for prerequisites".
 The wait clears to the same card: no second step and no automation rule.
 
 ## Correcting the words

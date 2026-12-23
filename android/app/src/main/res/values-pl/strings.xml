@@ -3810,6 +3810,7 @@
     <string name="nowPanelBoardMoveParentStart">Jego części są już zaplanowane. Uruchom część, a nie zadanie nadrzędne.</string>
     <string name="nowPanelBoardMoveParentToBacklog">Pracą są jego części. Przenieś część, a nie zadanie nadrzędne.</string>
     <string name="nowPanelBoardMoveParentToQueue">Pracą są jego części. Dodaj do kolejki część, a nie zadanie nadrzędne.</string>
+    <string name="nowPanelBoardMovePutOffStep">Naciśnij, aby znów pokazać jego kartę. Tylko jego karta może je zakończyć.</string>
     <string name="nowPanelBoardMoveQueuedBlocked">Od razu dodane do kolejki. Uruchomi się samo po zakończeniu %1$s.</string>
     <string name="nowPanelBoardMoveQueuedHeld">Od razu dodane do kolejki. Uruchomi się samo, gdy skończy się jego blokada.</string>
     <string name="nowPanelBoardMoveShowsMergeCard">Wysuwa na wierzch jego kartę scalenia. Scala karta, nigdy upuszczenie.</string>

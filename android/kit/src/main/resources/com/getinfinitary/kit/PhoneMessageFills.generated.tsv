@@ -3216,6 +3216,7 @@ nowPanelBoardMoveNotWaiting
 nowPanelBoardMoveParentStart		
 nowPanelBoardMoveParentToBacklog		
 nowPanelBoardMoveParentToQueue		
+nowPanelBoardMovePutOffStep		
 nowPanelBoardMoveQueuedBlocked	waitsOn	
 nowPanelBoardMoveQueuedHeld		
 nowPanelBoardMoveShowsMergeCard		

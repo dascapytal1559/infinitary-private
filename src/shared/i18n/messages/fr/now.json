@@ -84,6 +84,7 @@
   "nowPanelBoardMoveParentStart": "Ses parties sont déjà planifiées. Démarrez une partie, pas le conteneur.",
   "nowPanelBoardMoveParentToBacklog": "Ses parties sont le travail. Déplacez une partie, pas le conteneur.",
   "nowPanelBoardMoveParentToQueue": "Ses parties sont le travail. Mettez en file une partie, pas le conteneur.",
+  "nowPanelBoardMovePutOffStep": "Appuyez dessus pour afficher de nouveau sa carte. Seule sa carte peut la terminer.",
   "nowPanelBoardMoveQueuedBlocked": "Mise en file immédiatement. Elle démarre d’elle-même une fois {waitsOn} terminé.",
   "nowPanelBoardMoveQueuedHeld": "Mise en file immédiatement. Elle démarre d’elle-même à la fin de sa retenue.",
   "nowPanelBoardMoveShowsMergeCard": "Fait passer sa carte de fusion au premier plan. La carte fusionne ; le dépôt, jamais.",

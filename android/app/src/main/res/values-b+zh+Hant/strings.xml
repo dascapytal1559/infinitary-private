@@ -3456,6 +3456,7 @@
     <string name="nowPanelBoardMoveParentStart">它的各個部分已經計畫好了。請開始某個部分，而不是上層任務。</string>
     <string name="nowPanelBoardMoveParentToBacklog">真正的工作在各個部分裡。請移動某個部分，而不是上層任務。</string>
     <string name="nowPanelBoardMoveParentToQueue">真正的工作在各個部分裡。請把某個部分排入佇列，而不是上層任務。</string>
+    <string name="nowPanelBoardMovePutOffStep">按下它即可再次顯示它的卡片。只有它的卡片能完成它。</string>
     <string name="nowPanelBoardMoveQueuedBlocked">已立即排入佇列。%1$s 完成後它會自動開始。</string>
     <string name="nowPanelBoardMoveQueuedHeld">已立即排入佇列。暫緩結束後它會自動開始。</string>
     <string name="nowPanelBoardMoveShowsMergeCard">把它的合併卡片帶到前面。合併由卡片完成，放下絕不會合併。</string>

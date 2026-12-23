@@ -3099,6 +3099,7 @@
 "nowPanelBoardMoveParentStart" = "Jego części są już zaplanowane. Uruchom część, a nie zadanie nadrzędne.";
 "nowPanelBoardMoveParentToBacklog" = "Pracą są jego części. Przenieś część, a nie zadanie nadrzędne.";
 "nowPanelBoardMoveParentToQueue" = "Pracą są jego części. Dodaj do kolejki część, a nie zadanie nadrzędne.";
+"nowPanelBoardMovePutOffStep" = "Naciśnij, aby znów pokazać jego kartę. Tylko jego karta może je zakończyć.";
 "nowPanelBoardMoveQueuedBlocked" = "Od razu dodane do kolejki. Uruchomi się samo po zakończeniu %1$@.";
 "nowPanelBoardMoveQueuedHeld" = "Od razu dodane do kolejki. Uruchomi się samo, gdy skończy się jego blokada.";
 "nowPanelBoardMoveShowsMergeCard" = "Wysuwa na wierzch jego kartę scalenia. Scala karta, nigdy upuszczenie.";

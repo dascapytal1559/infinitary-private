@@ -80,6 +80,7 @@
   "nowPanelBoardMoveParentStart": "부분들이 이미 계획되어 있어요. 상위 작업이 아니라 부분을 시작하세요.",
   "nowPanelBoardMoveParentToBacklog": "실제 작업은 부분들이에요. 상위 작업이 아니라 부분을 옮기세요.",
   "nowPanelBoardMoveParentToQueue": "실제 작업은 부분들이에요. 상위 작업이 아니라 부분을 대기열에 넣으세요.",
+  "nowPanelBoardMovePutOffStep": "누르면 카드가 다시 올라와요. 카드로만 끝낼 수 있어요.",
   "nowPanelBoardMoveQueuedBlocked": "바로 대기열에 넣었어요. {waitsOn}이(가) 끝나면 알아서 시작해요.",
   "nowPanelBoardMoveQueuedHeld": "바로 대기열에 넣었어요. 보류가 풀리면 알아서 시작해요.",
   "nowPanelBoardMoveShowsMergeCard": "병합 카드를 앞으로 가져와요. 병합은 카드가 하고, 끌어다 놓기로는 절대 병합되지 않아요.",

@@ -179,9 +179,15 @@ export function boardMoveOf(
         : m.nowPanelBoardMoveWaitsForYou(),
     };
   }
-  // A held step lists under Queued, and takes no Start and no backlog move.
+  // A held step lists under Queued and a put-off one under Backlog; neither takes a Start or a move.
   if (task.requiredAction) {
-    return { kind: "refused", text: m.nowPanelBoardMoveHeldStep() };
+    return {
+      kind: "refused",
+      text:
+        task.requiredAction.state === "deferred"
+          ? m.nowPanelBoardMovePutOffStep()
+          : m.nowPanelBoardMoveHeldStep(),
+    };
   }
   if (from === "queued" && taskStatusOf(task).mark === "starting") {
     return { kind: "refused", text: m.nowPanelBoardMoveStarting() };

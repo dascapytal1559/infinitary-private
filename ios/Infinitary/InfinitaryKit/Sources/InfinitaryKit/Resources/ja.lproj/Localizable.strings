@@ -3099,6 +3099,7 @@
 "nowPanelBoardMoveParentStart" = "パートはすでに計画されています。親タスクではなく、パートを開始してください。";
 "nowPanelBoardMoveParentToBacklog" = "作業の実体はパートです。親タスクではなく、パートを移動してください。";
 "nowPanelBoardMoveParentToQueue" = "作業の実体はパートです。親タスクではなく、パートを待機させてください。";
+"nowPanelBoardMovePutOffStep" = "押すとカードがもう一度表示されます。完了できるのはカードだけです。";
 "nowPanelBoardMoveQueuedBlocked" = "すぐに待機中にしました。%1$@ が終わると自動で開始します。";
 "nowPanelBoardMoveQueuedHeld" = "すぐに待機中にしました。保留が解けると自動で開始します。";
 "nowPanelBoardMoveShowsMergeCard" = "マージカードを前面に表示します。マージするのはカードで、ドロップではマージされません。";

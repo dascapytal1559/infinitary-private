@@ -3099,6 +3099,7 @@
 "nowPanelBoardMoveParentStart" = "As partes dela já estão planejadas. Inicie uma parte, não o contêiner.";
 "nowPanelBoardMoveParentToBacklog" = "As partes dela são o trabalho. Mova uma parte, não o contêiner.";
 "nowPanelBoardMoveParentToQueue" = "As partes dela são o trabalho. Ponha uma parte na fila, não o contêiner.";
+"nowPanelBoardMovePutOffStep" = "Toque nela para mostrar o cartão de novo. Só o cartão pode concluí-la.";
 "nowPanelBoardMoveQueuedBlocked" = "Na fila na hora. Ela inicia sozinha quando %1$@ terminar.";
 "nowPanelBoardMoveQueuedHeld" = "Na fila na hora. Ela inicia sozinha quando a retenção acabar.";
 "nowPanelBoardMoveShowsMergeCard" = "Traz o cartão de mesclagem dela para a frente. O cartão mescla; soltar nunca mescla.";

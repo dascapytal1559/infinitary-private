@@ -24,12 +24,14 @@ import { cardReply, shownCard, shownEntry } from "./stack";
 import { focusOn, pressKey } from "./windowKeys";
 
 /**
- * A Waiting on you row for a required action the captain put off with Not
- * now (INF-358; the captain's "clicking on a task row in the 'waiting on
- * you' section of the tasks panel ... should directly open the decision card
- * that's waiting on the user, not the task card"): the row has no open card,
- * and its click shows the required action card again, as the record's Show
- * the card does, with the row's key in the card's head.
+ * A row for a required action the captain put off with Not now (INF-358;
+ * the captain's "clicking on a task row in the 'waiting on you' section of
+ * the tasks panel ... should directly open the decision card that's waiting
+ * on the user, not the task card"): the row has no open card, and its click
+ * shows the required action card again, as the record's Show the card does,
+ * with the row's key in the card's head. The row lists under Backlog (the
+ * captain: "I consider waiting on me section to be your focus and backlog
+ * as like you know back of mine").
  */
 
 const ACTION_TITLE = "Install the new version on the Mac mini";
@@ -74,7 +76,7 @@ function seed(userDataDir: string): { key: string; id: string } {
   }
 }
 
-test("a Waiting on you row for a deferred required action shows its card again, not the record", async () => {
+test("a Backlog row for a deferred required action shows its card again, not the record", async () => {
   const userDataDir = scratchDir("infinitary-required-action-row-");
   const row = seed(userDataDir);
   const launched = await launchApp({ userDataDir });
@@ -82,9 +84,9 @@ test("a Waiting on you row for a deferred required action shows its card again, 
     const { app, page } = launched;
     await resizeWindow(app, page, { width: 1280, height: 820 });
     await expandDock(page, "now");
-    await openGroup(page, "waiting");
+    await openGroup(page, "backlog");
     await expect(nowRow(page, row.key)).toBeVisible();
-    expect(await nowRowGroup(page, row.key)).toBe("waiting");
+    expect(await nowRowGroup(page, row.key)).toBe("backlog");
     // No card is open for it: the row carries no shortcut to one.
     expect(
       await page.evaluate(
@@ -123,7 +125,7 @@ test("a failed required action sends its output to the first mate on the same ca
     const { app, page } = launched;
     await resizeWindow(app, page, { width: 1280, height: 820 });
     await expandDock(page, "now");
-    await openGroup(page, "waiting");
+    await openGroup(page, "backlog");
     await pressRow(page, row.key);
     const card = shownCard(page, ACTION_TITLE);
     await expect(card).toBeVisible();

@@ -496,7 +496,19 @@ it("reads a step held by other work as Queued until the captain can act on it", 
   // A tag wait or a dropped prerequisite holds it with no open task to name.
   expect(step("blocked")).toBe("Queued · Waiting for prerequisites");
   expect(step("ready")).toBe("Waiting on you");
-  expect(step("deferred")).toBe("Waiting on you");
+  // The captain put off steps to Backlog: "backlog as like you know back of mine".
+  expect(step("deferred")).toBe("Backlog");
+  expect(
+    step("deferred", {
+      requiredAction: {
+        cardId: "card-fm-required-action-8753ac20",
+        state: "deferred",
+        result: "",
+        wayBack: { kind: "none" },
+      },
+    }),
+  ).toBe("Backlog · Put off · nothing is set to bring its card back");
+  expect(step("deferred", { waitingCardId: "card-1" })).toBe("Waiting on you");
   // Held again with a card still up or put aside: the captain can act, so it waits on them.
   expect(step("blocked", { blockedBy: ["INF-110"], waitingCardId: "card-1" })).toBe(
     "Waiting on you",

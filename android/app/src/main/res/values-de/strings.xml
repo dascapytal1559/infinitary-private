@@ -3574,6 +3574,7 @@
     <string name="nowPanelBoardMoveParentStart">Ihre Teile sind schon geplant. Starte einen Teil, nicht den Container.</string>
     <string name="nowPanelBoardMoveParentToBacklog">Ihre Teile sind die Arbeit. Verschieb einen Teil, nicht den Container.</string>
     <string name="nowPanelBoardMoveParentToQueue">Ihre Teile sind die Arbeit. Reih einen Teil ein, nicht den Container.</string>
+    <string name="nowPanelBoardMovePutOffStep">Drück darauf, um ihre Karte wieder zu zeigen. Nur ihre Karte kann sie abschließen.</string>
     <string name="nowPanelBoardMoveQueuedBlocked">Sofort eingereiht. Sie startet von selbst, sobald %1$s fertig ist.</string>
     <string name="nowPanelBoardMoveQueuedHeld">Sofort eingereiht. Sie startet von selbst, sobald sie nicht mehr zurückgehalten wird.</string>
     <string name="nowPanelBoardMoveShowsMergeCard">Holt ihre Karte zum Zusammenführen nach vorn. Die Karte führt zusammen, das Ablegen nie.</string>

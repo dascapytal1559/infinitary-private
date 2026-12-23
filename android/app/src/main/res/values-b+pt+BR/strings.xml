@@ -3692,6 +3692,7 @@
     <string name="nowPanelBoardMoveParentStart">As partes dela já estão planejadas. Inicie uma parte, não o contêiner.</string>
     <string name="nowPanelBoardMoveParentToBacklog">As partes dela são o trabalho. Mova uma parte, não o contêiner.</string>
     <string name="nowPanelBoardMoveParentToQueue">As partes dela são o trabalho. Ponha uma parte na fila, não o contêiner.</string>
+    <string name="nowPanelBoardMovePutOffStep">Toque nela para mostrar o cartão de novo. Só o cartão pode concluí-la.</string>
     <string name="nowPanelBoardMoveQueuedBlocked">Na fila na hora. Ela inicia sozinha quando %1$s terminar.</string>
     <string name="nowPanelBoardMoveQueuedHeld">Na fila na hora. Ela inicia sozinha quando a retenção acabar.</string>
     <string name="nowPanelBoardMoveShowsMergeCard">Traz o cartão de mesclagem dela para a frente. O cartão mescla; soltar nunca mescla.</string>

@@ -1,13 +1,14 @@
 import { type Card, isReadyDecision, onStage } from "@shared/cards";
-import { heldStep } from "@shared/heldStep";
+import { stepOffYou } from "@shared/heldStep";
 import type { TaskRecord } from "../storage/taskRecords";
 
 /** The card stack, as far as a held step reads it. */
 export type StepCards = { snapshot(): readonly Card[] };
 
 /**
- * `heldStep` for a saved record, whose cards the stack holds. It passes no
- * answer note: only started work has one (`CardService.answerNoteForTask`).
+ * `stepOffYou` (a held or put-off step) for a saved record, whose cards the
+ * stack holds. It passes no answer note: only started work has one
+ * (`CardService.answerNoteForTask`).
  */
 export function heldRecord(
   record: Pick<TaskRecord, "id" | "status" | "delivery" | "gate">,
@@ -19,7 +20,7 @@ export function heldRecord(
   const cards =
     stack?.snapshot().filter((card) => card.taskId === record.id || card.id === record.gate?.ref) ??
     [];
-  return heldStep({
+  return stepOffYou({
     status: record.status,
     requiredAction,
     waitingCardId: cards.find(isReadyDecision)?.id ?? null,

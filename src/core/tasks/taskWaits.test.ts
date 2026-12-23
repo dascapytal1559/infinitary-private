@@ -423,6 +423,77 @@ it("gives a held step only the wait on the work that holds it, and counts it for
   }
 });
 
+// The captain, on a step they pressed Not now on: "I consider waiting on me section to be your
+// focus and backlog as like you know back of mine". The first mate's count and the needs-you
+// flags read this board's rule, so a put-off step waits on nobody here until its card is back.
+it("counts a step put off with Not now for nobody until its card is shown again", () => {
+  const db = openInMemoryDatabase();
+  const tasks = new TaskService({ db, strict: true, now: () => 1_000_000 });
+  const protocol = new TaskProtocol({
+    tasks,
+    repos: { get: () => undefined },
+    cards: { listOpen: () => [], snapshot: () => [] },
+    broadcastEvent: () => {},
+    emit: () => {},
+    waitFacts: () => ({ job: false, timerOwned: false }),
+  });
+  try {
+    seedTask(tasks, { id: "change", title: "Set up the Windows PC", status: "queued" });
+    tasks.delivery.declareRequiredActions("change", {
+      cardId: "card-change",
+      offerId: "offer-change",
+      actions: [
+        {
+          id: "share-pc",
+          target: "the Windows PC",
+          title: "Share Kat's PC with you and open the setup access",
+          consequence: "Until then the setup cannot reach the PC.",
+          instructions: ["Open Settings on the PC.", "Turn on remote access."],
+          criterion: "The PC answers a remote sign-in.",
+          prerequisites: [],
+          completion: { kind: "manual", label: "I shared it" },
+        },
+      ],
+    });
+    tasks.close("change", { status: "done", reason: "merged", actor: "host" });
+    const read = () => {
+      const board = protocol.board();
+      const step = board.tasks.find((row) => row.requiredAction);
+      if (!step) throw new Error("The required action filed no step");
+      return {
+        id: step.id,
+        state: step.requiredAction?.state,
+        waits: step.waits?.map((wait) => wait.kind),
+        waitingOnYou: board.projects.reduce((sum, p) => sum + p.counts.waitingOnYou, 0),
+        needsYou: step.flags.needsYou,
+        projectsNeedYou: board.projects.reduce((sum, p) => sum + p.counts.needsYou, 0),
+      };
+    };
+    const step = read();
+    tasks.delivery.presentCaptainAction(step.id);
+    expect(read()).toMatchObject({ state: "ready", waitingOnYou: 1, needsYou: true });
+    tasks.delivery.deferCaptainAction(step.id);
+    expect(read()).toMatchObject({
+      state: "deferred",
+      waits: [],
+      waitingOnYou: 0,
+      needsYou: false,
+      projectsNeedYou: 0,
+    });
+    tasks.delivery.presentCaptainAction(step.id);
+    expect(read()).toMatchObject({
+      state: "ready",
+      waits: ["decision"],
+      waitingOnYou: 1,
+      needsYou: true,
+      projectsNeedYou: 1,
+    });
+  } finally {
+    protocol.dispose();
+    db.close();
+  }
+});
+
 // The captain asked for one held-step rule, with the fullest set of conditions its readers had: the
 // Tasks panel gave a step back to them for a note of it put aside, and this board still called it held.
 it("gives a held step back to the captain once a note of it is put aside", () => {

@@ -85,7 +85,7 @@ async function open(command: string, on: string[]) {
   const { app, page } = launched;
   await resizeWindow(app, page, { width: 1280, height: 900 });
   await expandDock(page, "now");
-  await openGroup(page, "waiting");
+  await openGroup(page, "backlog");
   await expect(nowRow(page, row.key)).toBeVisible();
   await pressRow(page, row.key);
   const card = shownCard(page, TITLE);

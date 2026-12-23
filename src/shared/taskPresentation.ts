@@ -1,5 +1,5 @@
 import { answerWaitWords } from "./cardLeave.ts";
-import { heldStep } from "./heldStep.ts";
+import { heldStep, putOffStep } from "./heldStep.ts";
 import { formatDate, formatTime } from "./i18n/format.ts";
 import * as m from "./i18n/messages.generated.ts";
 import { type RequiredActionStatus, stepWayBackWords } from "./requiredActions.ts";
@@ -188,6 +188,7 @@ export function taskStatusOf(task: TaskStatusInput, now = Date.now()): TaskStatu
     );
   }
   if (task.requiredAction) {
+    if (putOffStep(task)) return reading("backlog", stepStatusWords(task.requiredAction));
     if (!heldStep(task)) return reading("waiting", stepStatusWords(task.requiredAction));
     return reading(
       "queued",
@@ -353,7 +354,7 @@ export function taskStatusLabel(reading: TaskStatusReading): string {
 }
 
 /**
- * A step's reason beside Waiting on you once put off with Not now: what brings
+ * A step's reason once put off with Not now, beside Backlog: what brings
  * its card up, or that nothing is set to (docs/required-actions.md, "A step's
  * way back"). An older home sends no way back and keeps its old words.
  */

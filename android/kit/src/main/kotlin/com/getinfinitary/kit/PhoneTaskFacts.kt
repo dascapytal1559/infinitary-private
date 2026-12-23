@@ -160,6 +160,7 @@ class PhoneTaskFacts(task: PhoneTask, modelName: (String) -> String, unreadable:
                 return reading("dropped", task.requiredAction?.result ?: (if (task.closedReason == "failed") PhoneMessages.phoneTaskFactsClosedFailed() else ""))
             }
             task.requiredAction?.let { required ->
+                if (task.putOffStep) return reading("backlog", stepStatusWords(required))
                 if (!task.heldStep) return reading("waiting", stepStatusWords(required))
                 return reading("queued", if (task.blockedBy.isEmpty()) heldStepWords(required) else dependencyWaitWords(task.blockedBy))
             }

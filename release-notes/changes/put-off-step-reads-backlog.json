@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "fork-put-off-step-reads-backlog",
+      "kind": "improvement",
+      "title": "Put-off steps read Backlog",
+      "body": "A step you put off with Not now now lists under Backlog and counts in no Waiting on you number, on the desktop and both phone apps, until its card is shown again.",
+      "area": "fork",
+      "noPicture": "A fork build's note shows no pictures.",
+      "noDocsSite": "This fork publishes no help site.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

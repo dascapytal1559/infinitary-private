@@ -106,8 +106,12 @@ object PhoneRowMoves {
         if (from == Lane.waiting) {
             return Move.refused(if (task.waitingCardId != null) PhoneMessages.phoneRowMoveAnswerCardFirst() else PhoneMessages.phoneRowMoveWaitsForYou())
         }
-        // A held step lists under Queued, and takes no Start and no backlog move.
-        if (task.requiredAction != null) return Move.refused(PhoneMessages.nowPanelBoardMoveHeldStep())
+        // A held step lists under Queued and a put-off one under Backlog; neither takes a Start or a move.
+        task.requiredAction?.let { required ->
+            return Move.refused(
+                if (required.state == "deferred") PhoneMessages.nowPanelBoardMovePutOffStep() else PhoneMessages.nowPanelBoardMoveHeldStep(),
+            )
+        }
         if (from == Lane.queued && PhoneTaskFacts.status(task).mark == "starting") return Move.refused(PhoneMessages.phoneRowMoveIsStarting())
         if (task.status == "active") return startedMove(task, from, to)
         if (from == Lane.working || !PhoneRecord.unstartedWork(task)) return Move.refused(PhoneMessages.phoneRowMoveAlreadyStarted())
@@ -244,12 +248,13 @@ object PhoneRowMoves {
 
     /**
      * A backlog row's Start (`rowStartOf`): the record's own Start, Try again after a start that failed, and why it cannot
-     * start now; null on a row with no moves.
+     * start now; null on a row with no moves, and on a step, which no Start takes.
      */
     data class Start(val label: String, val reason: String?)
 
     fun rowStart(task: PhoneTask): Start? {
         val allowance = task.moves?.get("start-task") ?: return null
+        if (task.requiredAction != null) return null
         return Start(if (task.startNotice != null) PhoneTaskRowWords.tryAgain else PhoneTaskRowWords.start,
             if (allowance.ok) null else allowance.text)
     }

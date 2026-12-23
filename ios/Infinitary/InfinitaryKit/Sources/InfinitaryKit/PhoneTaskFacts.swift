@@ -147,6 +147,7 @@ public struct PhoneTaskFacts: Sendable {
         if task.status == "done" { return reading((followParts ? task.partsStatus : nil) ?? "done", task.requiredAction?.result ?? (task.closedReason == "answered" ? PhoneMessages.phoneTaskFactsClosedAnswered() : "")) }
         if task.status == "dropped" { return reading("dropped", task.requiredAction?.result ?? (task.closedReason == "failed" ? PhoneMessages.phoneTaskFactsClosedFailed() : "")) }
         if let required = task.requiredAction {
+            if task.putOffStep { return reading("backlog", stepStatusWords(required)) }
             guard task.heldStep else { return reading("waiting", stepStatusWords(required)) }
             return reading("queued", task.blockedBy.isEmpty ? heldStepWords(required) : dependencyWaitWords(task.blockedBy))
         }

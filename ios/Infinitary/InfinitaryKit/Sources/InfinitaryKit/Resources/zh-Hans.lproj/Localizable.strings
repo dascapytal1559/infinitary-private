@@ -3099,6 +3099,7 @@
 "nowPanelBoardMoveParentStart" = "它的各个部分已经计划好了。请开始某个部分，而不是上层任务。";
 "nowPanelBoardMoveParentToBacklog" = "真正的工作在各个部分里。请移动某个部分，而不是上层任务。";
 "nowPanelBoardMoveParentToQueue" = "真正的工作在各个部分里。请把某个部分加入排队，而不是上层任务。";
+"nowPanelBoardMovePutOffStep" = "按下它即可再次显示它的卡片。只有它的卡片能完成它。";
 "nowPanelBoardMoveQueuedBlocked" = "已立即排队。%1$@ 完成后它会自动开始。";
 "nowPanelBoardMoveQueuedHeld" = "已立即排队。暂缓结束后它会自动开始。";
 "nowPanelBoardMoveShowsMergeCard" = "把它的合并卡片调到前面。合并由卡片完成，放下永远不会合并。";

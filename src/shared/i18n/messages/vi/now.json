@@ -80,6 +80,7 @@
   "nowPanelBoardMoveParentStart": "Các phần của tác vụ đã được lập kế hoạch. Hãy khởi chạy một phần, không phải tác vụ gốc.",
   "nowPanelBoardMoveParentToBacklog": "Các phần mới là công việc cần làm. Hãy di chuyển một phần, không phải tác vụ gốc.",
   "nowPanelBoardMoveParentToQueue": "Các phần mới là công việc cần làm. Hãy xếp hàng một phần, không phải tác vụ gốc.",
+  "nowPanelBoardMovePutOffStep": "Bấm vào để hiện lại thẻ của tác vụ. Chỉ thẻ đó mới hoàn tất được tác vụ.",
   "nowPanelBoardMoveQueuedBlocked": "Đã xếp hàng ngay. Tác vụ sẽ tự bắt đầu khi {waitsOn} xong.",
   "nowPanelBoardMoveQueuedHeld": "Đã xếp hàng ngay. Tác vụ sẽ tự bắt đầu khi hết tạm giữ.",
   "nowPanelBoardMoveShowsMergeCard": "Đưa thẻ gộp lên phía trước. Thẻ mới thực hiện gộp; thao tác thả không bao giờ gộp.",

@@ -84,6 +84,7 @@
   "nowPanelBoardMoveParentStart": "Sus partes ya están planificadas. Inicia una parte, no el contenedor.",
   "nowPanelBoardMoveParentToBacklog": "Sus partes son el trabajo. Mueve una parte, no el contenedor.",
   "nowPanelBoardMoveParentToQueue": "Sus partes son el trabajo. Pon en cola una parte, no el contenedor.",
+  "nowPanelBoardMovePutOffStep": "Púlsala para volver a mostrar su tarjeta. Solo su tarjeta puede terminarla.",
   "nowPanelBoardMoveQueuedBlocked": "En cola al instante. Se inicia por su cuenta cuando {waitsOn} termine.",
   "nowPanelBoardMoveQueuedHeld": "En cola al instante. Se inicia por su cuenta cuando termine su retención.",
   "nowPanelBoardMoveShowsMergeCard": "Trae al frente su tarjeta de fusión. La tarjeta fusiona; soltarla nunca lo hace.",

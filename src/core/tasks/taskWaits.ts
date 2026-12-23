@@ -67,7 +67,7 @@ export function taskWaitsOf(input: {
   posture?: WorkPosture;
   facts?: TaskWaitFacts;
   decision: boolean;
-  /** A step whose own captain gate asks nothing yet (`heldStep`, src/shared/heldStep.ts). */
+  /** A step whose own captain gate asks nothing yet (`stepOffYou`, src/shared/heldStep.ts). */
   stepHeld?: boolean;
   /** It has parts of its own, which do its work; absent counts as none. */
   parts?: boolean;

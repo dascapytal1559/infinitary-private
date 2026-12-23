@@ -1150,6 +1150,20 @@ describe("a backlog row's Start (INF-1663)", () => {
   it("offers nothing on a row with no moves", () => {
     expect(rowStartOf(task({ kind: "decision", status: "open" }))).toBeNull();
   });
+
+  // The captain moved a step put off with Not now to Backlog; no Start takes it, so its row offers none.
+  it("offers nothing on a step put off under Backlog", () => {
+    const putOff = backlog({
+      kind: "operation",
+      requiredAction: {
+        cardId: "card-fm-required-action-8753ac20",
+        state: "deferred",
+        result: "",
+      },
+    });
+    expect(putOff.moves?.["start-task"]?.ok).toBe(false);
+    expect(rowStartOf(putOff)).toBeNull();
+  });
 });
 
 // Approved batch gate: the existing Working group keeps the row and the dim word is batch, never Queued.

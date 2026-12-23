@@ -4046,6 +4046,7 @@
     <string name="nowPanelBoardMoveParentStart">أجزاؤها مخطط لها بالفعل. ابدأ جزءًا، لا المهمة الحاوية.</string>
     <string name="nowPanelBoardMoveParentToBacklog">أجزاؤها هي العمل. انقل جزءًا، لا المهمة الحاوية.</string>
     <string name="nowPanelBoardMoveParentToQueue">أجزاؤها هي العمل. أضف جزءًا إلى قائمة الانتظار، لا المهمة الحاوية.</string>
+    <string name="nowPanelBoardMovePutOffStep">اضغطها لتظهر بطاقتها من جديد. وحدها بطاقتها تُنهيها.</string>
     <string name="nowPanelBoardMoveQueuedBlocked">أُضيفت إلى قائمة الانتظار فورًا. ستبدأ تلقائيًا بعد انتهاء %1$s.</string>
     <string name="nowPanelBoardMoveQueuedHeld">أُضيفت إلى قائمة الانتظار فورًا. ستبدأ تلقائيًا بعد رفع تعليقها.</string>
     <string name="nowPanelBoardMoveShowsMergeCard">يُظهر بطاقة الدمج الخاصة بها. البطاقة هي التي تدمج، والإفلات لا يدمج أبدًا.</string>

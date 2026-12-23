@@ -110,7 +110,7 @@ export type TaskQueryReach = {
   sessionFolderOf?: (record: TaskRecord) => { dir: string; computer: string };
   /** The words of a task's newest card, served as its body is (`servedNewestWords`). */
   cardWords?: (taskId: string) => string | undefined;
-  /** The cards that hand a held step back to the captain (`heldStep`). */
+  /** The cards that hand a held or put-off step back to the captain (`stepOffYou`). */
   stepCards?: StepCards;
   /** Where a task's time went, as its record's Timeline tab reads it (`taskTimeFrom`). */
   time?: (record: TaskRecord) => TaskTime;

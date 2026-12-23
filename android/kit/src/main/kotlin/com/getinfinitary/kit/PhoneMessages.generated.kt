@@ -3222,6 +3222,7 @@ object PhoneMessages {
     fun `nowPanelBoardMoveParentStart`(): String = PhoneWords.format("nowPanelBoardMoveParentStart", listOf())
     fun `nowPanelBoardMoveParentToBacklog`(): String = PhoneWords.format("nowPanelBoardMoveParentToBacklog", listOf())
     fun `nowPanelBoardMoveParentToQueue`(): String = PhoneWords.format("nowPanelBoardMoveParentToQueue", listOf())
+    fun `nowPanelBoardMovePutOffStep`(): String = PhoneWords.format("nowPanelBoardMovePutOffStep", listOf())
     fun `nowPanelBoardMoveQueuedBlocked`(`waitsOn`: String): String = PhoneWords.format("nowPanelBoardMoveQueuedBlocked", listOf(`waitsOn`))
     fun `nowPanelBoardMoveQueuedHeld`(): String = PhoneWords.format("nowPanelBoardMoveQueuedHeld", listOf())
     fun `nowPanelBoardMoveShowsMergeCard`(): String = PhoneWords.format("nowPanelBoardMoveShowsMergeCard", listOf())

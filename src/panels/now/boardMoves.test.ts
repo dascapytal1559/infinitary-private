@@ -355,3 +355,19 @@ it("refuses every move on a held step with what brings its card up", () => {
   expect(move(step, "backlog")).toEqual({ kind: "refused", text: why });
   expect(move(step, "working")).toEqual({ kind: "refused", text: why });
 });
+
+// The captain moved a step put off with Not now to Backlog; it still finishes only through its card.
+it("refuses every move on a put-off step with how its card comes back", () => {
+  const step = task({
+    kind: "operation",
+    requiredAction: {
+      cardId: "card-fm-required-action-8753ac20",
+      state: "deferred",
+      result: "",
+    },
+  });
+  const why = "Press it to show its card again. Only its card can finish it.";
+  expect(lane(step)).toBe("backlog");
+  expect(move(step, "queued")).toEqual({ kind: "refused", text: why });
+  expect(move(step, "working")).toEqual({ kind: "refused", text: why });
+});

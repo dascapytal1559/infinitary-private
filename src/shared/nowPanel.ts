@@ -1,4 +1,4 @@
-import { heldStep } from "./heldStep";
+import { heldStep, putOffStep } from "./heldStep";
 import * as m from "./i18n/messages.generated.ts";
 import { taskStatusOf } from "./taskPresentation";
 import type { TaskView } from "./tasks";
@@ -24,8 +24,9 @@ import type { TaskView } from "./tasks";
  *               policy when-ready), blocked or held included, and a task
  *               that is starting until its crewmate begins.
  * - `backlog` - open work that waits for the captain's word (start policy
- *               on-request), blocked or held included, and started work
- *               that went back to the backlog (INF-2062) with its work kept.
+ *               on-request), blocked or held included, started work
+ *               that went back to the backlog (INF-2062) with its work kept,
+ *               and a step the captain put off with Not now (`putOffStep`).
  * - `landed`  - done work within the board's recent window.
  *
  * Deliberately outside the panel: dropped rows (history, one detail read
@@ -94,7 +95,7 @@ export type NowGroupInput = Pick<
 export function nowGroupOf(task: NowGroupInput): NowGroup | null {
   if (task.answerNoteId || task.minimizedCardId) return "waiting";
   if (task.requiredAction && (task.status === "open" || task.status === "active"))
-    return heldStep(task) ? "queued" : "waiting";
+    return heldStep(task) ? "queued" : putOffStep(task) ? "backlog" : "waiting";
   // A task that is starting (a start attempt preparing or checking, or a
   // claimed row whose crewmate has not begun) is queued until it begins; a
   // ready decision still outranks that.

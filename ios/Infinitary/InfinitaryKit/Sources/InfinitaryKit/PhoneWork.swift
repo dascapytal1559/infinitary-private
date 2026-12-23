@@ -258,12 +258,16 @@ public struct PhoneTask: Decodable, Identifiable, Sendable {
                  waiting: waitingCardId != nil,
                  starting: startAttempt?.phase == "preparing" || startAttempt?.phase == "checking" || (status == "active" && activity == "starting"),
                  onRequest: startPolicy == "on-request", minimized: minimizedCardId != nil || answerNoteId != nil,
-                 backlog: backlogSince != nil, handed: firstmate == "handed", held: heldStep)
+                 backlog: backlogSince != nil, handed: firstmate == "handed", held: heldStep, putOff: putOffStep)
     }
     /// The Mac's `heldStep` (src/shared/heldStep.ts): a step whose card waits for the work it needs, with no other card
     /// or answer of it for the captain to act on.
-    var heldStep: Bool {
-        (status == "open" || status == "active") && requiredAction?.state == "blocked"
+    var heldStep: Bool { stepIn("blocked") }
+    /// The Mac's `putOffStep` (src/shared/heldStep.ts): a step put off with Not now, with no other card or answer of
+    /// it for the captain to act on, which lists under Backlog.
+    var putOffStep: Bool { stepIn("deferred") }
+    private func stepIn(_ state: String) -> Bool {
+        (status == "open" || status == "active") && requiredAction?.state == state
             && waitingCardId == nil && minimizedCardId == nil && answerNoteId == nil
     }
     public struct StartAttempt: Decodable, Sendable {

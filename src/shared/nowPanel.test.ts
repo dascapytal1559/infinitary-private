@@ -383,8 +383,8 @@ it("lists a held step under Queued, outside every Waiting on you count", () => {
       ...changes,
     });
   const tasks = [step("held", "blocked"), step("ready", "ready"), step("later", "deferred")];
-  expect(tasks.map(nowGroupOf)).toEqual(["queued", "waiting", "waiting"]);
-  expect(workingCountsOf(tasks).waiting).toBe(2);
+  expect(tasks.map(nowGroupOf)).toEqual(["queued", "waiting", "backlog"]);
+  expect(workingCountsOf(tasks).waiting).toBe(1);
   expect(nowGroupOf(step("held", "blocked", { waitingCardId: "card-1" }))).toBe("waiting");
   const projects = [
     {
@@ -392,5 +392,5 @@ it("lists a held step under Queued, outside every Waiting on you count", () => {
       counts: { needsYou: 0, waitingOnYou: 0, open: 3, active: 0, doneRecent: 0 },
     },
   ] as ProjectView[];
-  expect(presentProjects(projects, tasks)[0]?.counts.waitingOnYou).toBe(2);
+  expect(presentProjects(projects, tasks)[0]?.counts.waitingOnYou).toBe(1);
 });

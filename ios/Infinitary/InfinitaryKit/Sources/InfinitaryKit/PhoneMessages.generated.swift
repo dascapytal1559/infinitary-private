@@ -3222,6 +3222,7 @@ public enum PhoneMessages {
     public static func `nowPanelBoardMoveParentStart`() -> String { PhoneWords.format("nowPanelBoardMoveParentStart", []) }
     public static func `nowPanelBoardMoveParentToBacklog`() -> String { PhoneWords.format("nowPanelBoardMoveParentToBacklog", []) }
     public static func `nowPanelBoardMoveParentToQueue`() -> String { PhoneWords.format("nowPanelBoardMoveParentToQueue", []) }
+    public static func `nowPanelBoardMovePutOffStep`() -> String { PhoneWords.format("nowPanelBoardMovePutOffStep", []) }
     public static func `nowPanelBoardMoveQueuedBlocked`(`waitsOn`: String) -> String { PhoneWords.format("nowPanelBoardMoveQueuedBlocked", [`waitsOn`]) }
     public static func `nowPanelBoardMoveQueuedHeld`() -> String { PhoneWords.format("nowPanelBoardMoveQueuedHeld", []) }
     public static func `nowPanelBoardMoveShowsMergeCard`() -> String { PhoneWords.format("nowPanelBoardMoveShowsMergeCard", []) }
@@ -12077,6 +12078,7 @@ extension PhoneWords {
         "nowPanelBoardMoveParentStart": [],
         "nowPanelBoardMoveParentToBacklog": [],
         "nowPanelBoardMoveParentToQueue": [],
+        "nowPanelBoardMovePutOffStep": [],
         "nowPanelBoardMoveQueuedBlocked": ["waitsOn"],
         "nowPanelBoardMoveQueuedHeld": [],
         "nowPanelBoardMoveShowsMergeCard": [],

@@ -1234,8 +1234,8 @@
       "facts": {
         "key": "INF-1887",
         "status": {
-          "mark": "waiting",
-          "word": "Waiting on you",
+          "mark": "backlog",
+          "word": "Backlog",
           "reason": "Put off · nothing is set to bring its card back"
         },
         "title": "Show the crewmate's checks on the phone",
@@ -1246,7 +1246,7 @@
         "delivery": null,
         "browser": null,
         "priority": "Urgent",
-        "label": "Waiting on you · Put off · nothing is set to bring its card back"
+        "label": "Backlog · Put off · nothing is set to bring its card back"
       }
     },
     {

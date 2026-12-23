@@ -313990,7 +313990,16 @@ ${startersHtml()}`;
     lanes: array(taskTimeLaneSchema)
   });
   function heldStep(task) {
-    return (task.status === "open" || task.status === "active") && task.requiredAction?.state === "blocked" && !task.waitingCardId && !task.minimizedCardId && !task.answerNoteId;
+    return stepIn(task, "blocked");
+  }
+  function putOffStep(task) {
+    return stepIn(task, "deferred");
+  }
+  function stepOffYou(task) {
+    return heldStep(task) || putOffStep(task);
+  }
+  function stepIn(task, state) {
+    return (task.status === "open" || task.status === "active") && task.requiredAction?.state === state && !task.waitingCardId && !task.minimizedCardId && !task.answerNoteId;
   }
   const STARTED_BACKLOG_REASON = "Started · its work waits for your Start";
   const words$1 = {
@@ -314035,6 +314044,7 @@ ${startersHtml()}`;
       );
     }
     if (task.requiredAction) {
+      if (putOffStep(task)) return reading("backlog", stepStatusWords(task.requiredAction));
       if (!heldStep(task)) return reading("waiting", stepStatusWords(task.requiredAction));
       return reading(
         "queued",
@@ -316716,7 +316726,7 @@ ${startersHtml()}`;
   function presentProjects(projects, tasks) {
     const counts = /* @__PURE__ */ new Map();
     for (const task of tasks) {
-      if (task.answerNoteId || task.waitingCardId || task.minimizedCardId || task.requiredAction && !heldStep(task) && (task.status === "open" || task.status === "active")) {
+      if (task.answerNoteId || task.waitingCardId || task.minimizedCardId || task.requiredAction && !stepOffYou(task) && (task.status === "open" || task.status === "active")) {
         counts.set(task.projectId, (counts.get(task.projectId) ?? 0) + 1);
       }
     }

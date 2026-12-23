@@ -82,6 +82,7 @@
   "nowPanelBoardMoveParentStart": "Its parts are already planned. Start a part, not the container.",
   "nowPanelBoardMoveParentToBacklog": "Its parts are the work. Move a part, not the container.",
   "nowPanelBoardMoveParentToQueue": "Its parts are the work. Queue a part, not the container.",
+  "nowPanelBoardMovePutOffStep": "Press it to show its card again. Only its card can finish it.",
   "nowPanelBoardMoveQueuedBlocked": "Queued at once. It starts on its own once {waitsOn} is done.",
   "nowPanelBoardMoveQueuedHeld": "Queued at once. It starts on its own once its hold ends.",
   "nowPanelBoardMoveShowsMergeCard": "Brings its merge card forward. The card merges; the drop never does.",
