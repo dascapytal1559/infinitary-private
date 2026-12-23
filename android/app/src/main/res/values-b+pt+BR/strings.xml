@@ -4326,7 +4326,9 @@
     <string name="phonePromptPhotosAdd">O Infinitary salva nas suas fotos uma imagem ou um vídeo do arquivo de um cartão quando você escolhe.</string>
     <string name="phonePushAskLine">%1$s envia a este %2$s uma notificação para cada cartão e resposta novos. Elas são criptografadas de ponta a ponta, então só este %2$s consegue lê-las. A Infinitary Labs e a Apple podem ver que uma notificação chegou, mas nunca o que ela diz.</string>
     <string name="phonePushAskLineGoogle">%1$s envia a este celular uma notificação para cada cartão e resposta novos. Elas são criptografadas de ponta a ponta, então só este celular consegue lê-las. A Infinitary Labs e a Google podem ver que uma notificação chegou, mas nunca o que ela diz.</string>
+    <string name="phonePushAskLinePriority">%1$s envia a este %2$s uma notificação para cada cartão com prioridade novo e cada pedido para usar um segredo. Elas são criptografadas de ponta a ponta, então só este %2$s consegue lê-las. A Infinitary Labs e a Apple podem ver que uma notificação chegou, mas nunca o que ela diz.</string>
     <string name="phonePushAskTitle">Receber uma notificação para cada cartão?</string>
+    <string name="phonePushAskTitlePriority">Receber uma notificação para cada cartão com prioridade?</string>
     <string name="phonePushCardReady">Há um cartão pronto</string>
     <string name="phonePushChannel">Cartões</string>
     <string name="phonePushNotNow">Agora não</string>

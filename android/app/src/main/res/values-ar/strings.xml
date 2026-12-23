@@ -4731,7 +4731,9 @@
     <string name="phonePromptPhotosAdd">يحفظ Infinitary صورة أو فيديو من ملف بطاقة في صورك عندما تختار ذلك.</string>
     <string name="phonePushAskLine">يرسل %1$s إلى جهاز %2$s هذا إشعارًا لكل بطاقة ورد جديدين. الإشعارات مشفّرة تمامًا بين الطرفين، فلا يقرؤها إلا جهاز %2$s هذا. تعرف Infinitary Labs و Apple أن إشعارًا وصل، لكنهما لا تعرفان محتواه أبدًا.</string>
     <string name="phonePushAskLineGoogle">يرسل %1$s إلى هذا الهاتف إشعارًا لكل بطاقة ورد جديدين. الإشعارات مشفّرة تمامًا بين الطرفين، فلا يقرؤها إلا هذا الهاتف. تعرف Infinitary Labs و Google أن إشعارًا وصل، لكنهما لا تعرفان محتواه أبدًا.</string>
+    <string name="phonePushAskLinePriority">يرسل %1$s إلى جهاز %2$s هذا إشعارًا لكل بطاقة جديدة ذات أولوية ولكل طلب لاستخدام سر. الإشعارات مشفّرة تمامًا بين الطرفين، فلا يقرؤها إلا جهاز %2$s هذا. تعرف Infinitary Labs و Apple أن إشعارًا وصل، لكنهما لا تعرفان محتواه أبدًا.</string>
     <string name="phonePushAskTitle">هل تريد إشعارًا لكل بطاقة؟</string>
+    <string name="phonePushAskTitlePriority">هل تريد إشعارًا لكل بطاقة ذات أولوية؟</string>
     <string name="phonePushCardReady">هناك بطاقة جاهزة</string>
     <string name="phonePushChannel">البطاقات</string>
     <string name="phonePushNotNow">ليس الآن</string>

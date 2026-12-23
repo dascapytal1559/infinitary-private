@@ -542,6 +542,26 @@ struct PhonePushTests {
         #expect(outside.handed.last??.token == token)
     }
 
+    /// INF-740, from row 19's review: the one-time ask named each new card and reply while the fork's iPhone starts on
+    /// priority cards alone. What the phone says it is pushed is its choice where the computer takes one, and otherwise
+    /// what that computer pushes a phone naming none: priority cards alone to a direct build, every card through the relay.
+    @MainActor @Test func saysItIsPushedWhatItsComputerSendsIt() async throws {
+        let outside = Outside()
+        let direct = outside.pushes(direct: true)
+        await direct.reached(computer: studio.pin, takesPushes: true, takesCards: true, hand: outside.hand)
+        #expect(direct.pushed == .priority)
+        await direct.choose(.every)
+        #expect(direct.pushed == .every)
+        await direct.reached(computer: studio.pin, takesPushes: true, hand: outside.hand)
+        #expect(direct.pushed == .priority)
+        let relay = Outside().pushes()
+        await relay.reached(computer: studio.pin, takesPushes: true, hand: outside.hand)
+        #expect(relay.pushed == .every)
+        await relay.reached(computer: studio.pin, takesPushes: true, takesCards: true, hand: outside.hand)
+        await relay.choose(.priority)
+        #expect(relay.pushed == .priority)
+    }
+
     /// INF-5209's plan, piece 1: a card whose newest version was seen anywhere needs no notification left on the phone.
     @MainActor @Test func clearsNotificationsForCardsSeenOrNoLongerOnTheStage() async throws {
         func card(_ id: String, title: String, seen: Bool) throws -> PhoneCard {

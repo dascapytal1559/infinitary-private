@@ -4191,7 +4191,9 @@
     <string name="phonePromptPhotosAdd">Infinitary saves a picture or video from a card’s file to your photos when you choose to.</string>
     <string name="phonePushAskLine">%1$s sends this %2$s a notification for each new card and reply. They are end-to-end encrypted, so only this %2$s can read them. Infinitary Labs and Apple can tell a notification arrived, but never what it says.</string>
     <string name="phonePushAskLineGoogle">%1$s sends this phone a notification for each new card and reply. They are end-to-end encrypted, so only this phone can read them. Infinitary Labs and Google can tell a notification arrived, but never what it says.</string>
+    <string name="phonePushAskLinePriority">%1$s sends this %2$s a notification for each new priority card and each ask to use a secret. They are end-to-end encrypted, so only this %2$s can read them. Infinitary Labs and Apple can tell a notification arrived, but never what it says.</string>
     <string name="phonePushAskTitle">Get a notification for each card?</string>
+    <string name="phonePushAskTitlePriority">Get a notification for each priority card?</string>
     <string name="phonePushCardReady">A card is ready</string>
     <string name="phonePushChannel">Cards</string>
     <string name="phonePushNotNow">Not now</string>

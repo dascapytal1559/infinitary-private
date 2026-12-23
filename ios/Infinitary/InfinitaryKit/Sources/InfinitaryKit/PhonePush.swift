@@ -301,6 +301,10 @@ public struct PhonePushEffects {
     /// Which cards this phone is pushed: the person's choice, else priority cards alone on a direct build and every
     /// card on a relay build, what each was pushed before the choice.
     public private(set) var choice: PhonePushChoice
+    /// Which cards this phone is pushed now, what its one-time ask and its Notifications line say: its choice where the
+    /// computer takes one, else what that computer pushes a phone that names none, priority cards alone to a direct
+    /// build and every card through the relay (docs/phone-push.md, "Each phone's choice").
+    public var pushed: PhonePushChoice { homeTakesCards ? choice : direct ? .priority : .every }
     /// The one-sentence ask before iOS's own question shows now.
     public private(set) var asking = false
 

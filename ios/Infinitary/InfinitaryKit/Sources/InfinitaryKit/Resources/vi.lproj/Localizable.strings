@@ -3648,7 +3648,9 @@
 "phonePromptPhotosAdd" = "Infinitary lưu ảnh hoặc video từ tệp của thẻ vào ảnh của bạn khi bạn chọn lưu.";
 "phonePushAskLine" = "%1$@ gửi thông báo đến %2$@ này cho mỗi thẻ và phản hồi mới. Thông báo được mã hóa đầu cuối, nên chỉ %2$@ này đọc được. Infinitary Labs và Apple chỉ biết có thông báo đến, không bao giờ biết nội dung.";
 "phonePushAskLineGoogle" = "%1$@ gửi thông báo đến điện thoại này cho mỗi thẻ và phản hồi mới. Thông báo được mã hóa đầu cuối, nên chỉ điện thoại này đọc được. Infinitary Labs và Google chỉ biết có thông báo đến, không bao giờ biết nội dung.";
+"phonePushAskLinePriority" = "%1$@ gửi thông báo đến %2$@ này cho mỗi thẻ ưu tiên mới và mỗi yêu cầu dùng bí mật. Thông báo được mã hóa đầu cuối, nên chỉ %2$@ này đọc được. Infinitary Labs và Apple chỉ biết có thông báo đến, không bao giờ biết nội dung.";
 "phonePushAskTitle" = "Nhận thông báo cho mỗi thẻ?";
+"phonePushAskTitlePriority" = "Nhận thông báo cho mỗi thẻ ưu tiên?";
 "phonePushCardReady" = "Có một thẻ đã sẵn sàng";
 "phonePushChannel" = "Thẻ";
 "phonePushNotNow" = "Để sau";

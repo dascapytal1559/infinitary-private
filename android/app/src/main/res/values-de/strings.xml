@@ -4191,7 +4191,9 @@
     <string name="phonePromptPhotosAdd">Infinitary sichert ein Bild oder Video aus der Datei einer Karte in deinen Fotos, wenn du das auswählst.</string>
     <string name="phonePushAskLine">%1$s schickt diesem %2$s für jede neue Karte und Antwort eine Mitteilung. Sie sind Ende-zu-Ende-verschlüsselt, daher kann nur dieses %2$s sie lesen. Infinitary Labs und Apple sehen, dass eine Mitteilung ankam, aber nie, was darin steht.</string>
     <string name="phonePushAskLineGoogle">%1$s schickt diesem Telefon für jede neue Karte und Antwort eine Mitteilung. Sie sind Ende-zu-Ende-verschlüsselt, daher kann nur dieses Telefon sie lesen. Infinitary Labs und Google sehen, dass eine Mitteilung ankam, aber nie, was darin steht.</string>
+    <string name="phonePushAskLinePriority">%1$s schickt diesem %2$s für jede neue Karte mit Priorität und jede Anfrage, ein Geheimnis zu verwenden, eine Mitteilung. Sie sind Ende-zu-Ende-verschlüsselt, daher kann nur dieses %2$s sie lesen. Infinitary Labs und Apple sehen, dass eine Mitteilung ankam, aber nie, was darin steht.</string>
     <string name="phonePushAskTitle">Für jede Karte eine Mitteilung erhalten?</string>
+    <string name="phonePushAskTitlePriority">Für jede Karte mit Priorität eine Mitteilung erhalten?</string>
     <string name="phonePushCardReady">Eine Karte ist bereit</string>
     <string name="phonePushChannel">Karten</string>
     <string name="phonePushNotNow">Nicht jetzt</string>

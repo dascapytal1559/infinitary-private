@@ -4056,7 +4056,9 @@
     <string name="phonePromptPhotosAdd">카드 파일의 사진이나 동영상을 선택하면 Infinitary가 사진에 저장해요.</string>
     <string name="phonePushAskLine">%1$s은(는) 새 카드와 답장마다 이 %2$s에 알림을 보내요. 알림은 종단간 암호화되어 이 %2$s만 읽을 수 있어요. Infinitary Labs와 Apple은 알림이 왔다는 것만 알 수 있고, 내용은 절대 알 수 없어요.</string>
     <string name="phonePushAskLineGoogle">%1$s은(는) 새 카드와 답장마다 이 휴대폰에 알림을 보내요. 알림은 종단간 암호화되어 이 휴대폰만 읽을 수 있어요. Infinitary Labs와 Google은 알림이 왔다는 것만 알 수 있고, 내용은 절대 알 수 없어요.</string>
+    <string name="phonePushAskLinePriority">%1$s은(는) 새 우선 카드와 비밀 정보 사용 요청마다 이 %2$s에 알림을 보내요. 알림은 종단간 암호화되어 이 %2$s만 읽을 수 있어요. Infinitary Labs와 Apple은 알림이 왔다는 것만 알 수 있고, 내용은 절대 알 수 없어요.</string>
     <string name="phonePushAskTitle">카드마다 알림을 받을까요?</string>
+    <string name="phonePushAskTitlePriority">우선 카드마다 알림을 받을까요?</string>
     <string name="phonePushCardReady">카드가 준비됐어요</string>
     <string name="phonePushChannel">카드</string>
     <string name="phonePushNotNow">나중에</string>

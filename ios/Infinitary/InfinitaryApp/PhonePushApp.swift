@@ -200,20 +200,23 @@ enum PhonePushRelay {
     }
 }
 
-/// The one-sentence ask before iOS's own question, shown once after joining a computer that pushes.
+/// The one-sentence ask before iOS's own question, shown once after joining a computer that pushes, naming the cards
+/// this phone is pushed (`PhonePushes.pushed`).
 struct PhonePushAsk: ViewModifier {
     let pushes: PhonePushes?
     let computer: String
 
     func body(content: Content) -> some View {
-        content.alert(PhoneMessages.phonePushAskTitle(), isPresented: Binding(
+        let priority = pushes?.pushed == .priority
+        return content.alert(priority ? PhoneMessages.phonePushAskTitlePriority() : PhoneMessages.phonePushAskTitle(), isPresented: Binding(
             get: { pushes?.asking == true },
             set: { if !$0, pushes?.asking == true { Task { await pushes?.answer(false) } } }
         )) {
             Button(PhoneMessages.phonePushTurnOn()) { Task { await pushes?.answer(true) } }.accessibilityIdentifier("push-turn-on")
             Button(PhoneMessages.phonePushNotNow(), role: .cancel) { Task { await pushes?.answer(false) } }
         } message: {
-            Text(PhoneMessages.phonePushAskLine(computer: computer, device: phoneDeviceName))
+            Text(priority ? PhoneMessages.phonePushAskLinePriority(computer: computer, device: phoneDeviceName)
+                          : PhoneMessages.phonePushAskLine(computer: computer, device: phoneDeviceName))
         }
     }
 }

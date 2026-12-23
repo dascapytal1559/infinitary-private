@@ -4056,7 +4056,9 @@
     <string name="phonePromptPhotosAdd">カードのファイルの画像やビデオを、選んだときに Infinitary が写真に保存します。</string>
     <string name="phonePushAskLine">%1$s は、新しいカードと返信のたびにこの %2$s へ通知を送ります。通知はエンドツーエンドで暗号化されるため、読めるのはこの %2$s だけです。Infinitary Labs と Apple にわかるのは通知が届いたことだけで、内容はわかりません。</string>
     <string name="phonePushAskLineGoogle">%1$s は、新しいカードと返信のたびにこのスマートフォンへ通知を送ります。通知はエンドツーエンドで暗号化されるため、読めるのはこのスマートフォンだけです。Infinitary Labs と Google にわかるのは通知が届いたことだけで、内容はわかりません。</string>
+    <string name="phonePushAskLinePriority">%1$s は、新しい最優先カードとシークレットの使用依頼のたびにこの %2$s へ通知を送ります。通知はエンドツーエンドで暗号化されるため、読めるのはこの %2$s だけです。Infinitary Labs と Apple にわかるのは通知が届いたことだけで、内容はわかりません。</string>
     <string name="phonePushAskTitle">カードごとに通知を受け取りますか？</string>
+    <string name="phonePushAskTitlePriority">最優先カードごとに通知を受け取りますか？</string>
     <string name="phonePushCardReady">カードが届いています</string>
     <string name="phonePushChannel">カード</string>
     <string name="phonePushNotNow">今はしない</string>

@@ -3648,7 +3648,9 @@
 "phonePromptPhotosAdd" = "Infinitary sichert ein Bild oder Video aus der Datei einer Karte in deinen Fotos, wenn du das auswählst.";
 "phonePushAskLine" = "%1$@ schickt diesem %2$@ für jede neue Karte und Antwort eine Mitteilung. Sie sind Ende-zu-Ende-verschlüsselt, daher kann nur dieses %2$@ sie lesen. Infinitary Labs und Apple sehen, dass eine Mitteilung ankam, aber nie, was darin steht.";
 "phonePushAskLineGoogle" = "%1$@ schickt diesem Telefon für jede neue Karte und Antwort eine Mitteilung. Sie sind Ende-zu-Ende-verschlüsselt, daher kann nur dieses Telefon sie lesen. Infinitary Labs und Google sehen, dass eine Mitteilung ankam, aber nie, was darin steht.";
+"phonePushAskLinePriority" = "%1$@ schickt diesem %2$@ für jede neue Karte mit Priorität und jede Anfrage, ein Geheimnis zu verwenden, eine Mitteilung. Sie sind Ende-zu-Ende-verschlüsselt, daher kann nur dieses %2$@ sie lesen. Infinitary Labs und Apple sehen, dass eine Mitteilung ankam, aber nie, was darin steht.";
 "phonePushAskTitle" = "Für jede Karte eine Mitteilung erhalten?";
+"phonePushAskTitlePriority" = "Für jede Karte mit Priorität eine Mitteilung erhalten?";
 "phonePushCardReady" = "Eine Karte ist bereit";
 "phonePushChannel" = "Karten";
 "phonePushNotNow" = "Nicht jetzt";

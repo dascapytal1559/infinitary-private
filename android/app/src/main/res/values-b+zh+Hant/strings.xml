@@ -4056,7 +4056,9 @@
     <string name="phonePromptPhotosAdd">在你選擇時，Infinitary 會把卡片檔案中的圖片或影片儲存到你的照片中。</string>
     <string name="phonePushAskLine">每當有新卡片或回覆，%1$s 都會傳一則通知到這台 %2$s。通知經過端對端加密，只有這台 %2$s 能讀取。Infinitary Labs 和 Apple 只能知道有通知送達，永遠看不到內容。</string>
     <string name="phonePushAskLineGoogle">每當有新卡片或回覆，%1$s 都會傳一則通知到這支手機。通知經過端對端加密，只有這支手機能讀取。Infinitary Labs 和 Google 只能知道有通知送達，永遠看不到內容。</string>
+    <string name="phonePushAskLinePriority">每當有新的優先卡片或使用機密的請求，%1$s 都會傳一則通知到這台 %2$s。通知經過端對端加密，只有這台 %2$s 能讀取。Infinitary Labs 和 Apple 只能知道有通知送達，永遠看不到內容。</string>
     <string name="phonePushAskTitle">每張卡片都要發通知嗎？</string>
+    <string name="phonePushAskTitlePriority">每張優先卡片都要發通知嗎？</string>
     <string name="phonePushCardReady">有一張卡片已就緒</string>
     <string name="phonePushChannel">卡片</string>
     <string name="phonePushNotNow">暫時不要</string>

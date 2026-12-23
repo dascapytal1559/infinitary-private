@@ -4461,7 +4461,9 @@
     <string name="phonePromptPhotosAdd">Infinitary сохраняет изображение или видео из файла карточки в Фото, когда вы это выбираете.</string>
     <string name="phonePushAskLine">Компьютер %1$s присылает на этот %2$s уведомление о каждой новой карточке и ответе. Они защищены сквозным шифрованием, поэтому прочитать их может только этот %2$s. Infinitary Labs и Apple видят, что уведомление пришло, но никогда — что в нём.</string>
     <string name="phonePushAskLineGoogle">Компьютер %1$s присылает на этот телефон уведомление о каждой новой карточке и ответе. Они защищены сквозным шифрованием, поэтому прочитать их может только этот телефон. Infinitary Labs и Google видят, что уведомление пришло, но никогда — что в нём.</string>
+    <string name="phonePushAskLinePriority">Компьютер %1$s присылает на этот %2$s уведомление о каждой новой приоритетной карточке и каждом запросе на использование секрета. Они защищены сквозным шифрованием, поэтому прочитать их может только этот %2$s. Infinitary Labs и Apple видят, что уведомление пришло, но никогда — что в нём.</string>
     <string name="phonePushAskTitle">Получать уведомление о каждой карточке?</string>
+    <string name="phonePushAskTitlePriority">Получать уведомление о каждой приоритетной карточке?</string>
     <string name="phonePushCardReady">Карточка готова</string>
     <string name="phonePushChannel">Карточки</string>
     <string name="phonePushNotNow">Не сейчас</string>

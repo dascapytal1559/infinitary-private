@@ -3648,7 +3648,9 @@
 "phonePromptPhotosAdd" = "在你选择时，Infinitary 会把卡片文件中的图片或视频存储到你的照片中。";
 "phonePushAskLine" = "每有新卡片或回复，%1$@ 都会给这台 %2$@ 发一条通知。通知经过端到端加密，只有这台 %2$@ 能读取。Infinitary Labs 和 Apple 只能知道有通知送达，永远看不到内容。";
 "phonePushAskLineGoogle" = "每有新卡片或回复，%1$@ 都会给这台手机发一条通知。通知经过端到端加密，只有这台手机能读取。Infinitary Labs 和 Google 只能知道有通知送达，永远看不到内容。";
+"phonePushAskLinePriority" = "每有新的优先卡片或使用机密的请求，%1$@ 都会给这台 %2$@ 发一条通知。通知经过端到端加密，只有这台 %2$@ 能读取。Infinitary Labs 和 Apple 只能知道有通知送达，永远看不到内容。";
 "phonePushAskTitle" = "每张卡片都发通知吗？";
+"phonePushAskTitlePriority" = "每张优先卡片都发通知吗？";
 "phonePushCardReady" = "有一张卡片已就绪";
 "phonePushChannel" = "卡片";
 "phonePushNotNow" = "暂不";

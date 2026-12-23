@@ -4326,7 +4326,9 @@
     <string name="phonePromptPhotosAdd">Infinitary enregistre dans vos photos une image ou une vidéo provenant du fichier d’une carte quand vous le choisissez.</string>
     <string name="phonePushAskLine">%1$s envoie à cet %2$s une notification pour chaque nouvelle carte et réponse. Elles sont chiffrées de bout en bout, donc seul cet %2$s peut les lire. Infinitary Labs et Apple voient qu’une notification est arrivée, jamais ce qu’elle dit.</string>
     <string name="phonePushAskLineGoogle">%1$s envoie à ce téléphone une notification pour chaque nouvelle carte et réponse. Elles sont chiffrées de bout en bout, donc seul ce téléphone peut les lire. Infinitary Labs et Google voient qu’une notification est arrivée, jamais ce qu’elle dit.</string>
+    <string name="phonePushAskLinePriority">%1$s envoie à cet %2$s une notification pour chaque nouvelle carte prioritaire et chaque demande d’utiliser un secret. Elles sont chiffrées de bout en bout, donc seul cet %2$s peut les lire. Infinitary Labs et Apple voient qu’une notification est arrivée, jamais ce qu’elle dit.</string>
     <string name="phonePushAskTitle">Recevoir une notification pour chaque carte ?</string>
+    <string name="phonePushAskTitlePriority">Recevoir une notification pour chaque carte prioritaire ?</string>
     <string name="phonePushCardReady">Une carte est prête</string>
     <string name="phonePushChannel">Cartes</string>
     <string name="phonePushNotNow">Pas maintenant</string>

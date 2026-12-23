@@ -3788,7 +3788,9 @@ public enum PhoneMessages {
     public static func `phonePromptPhotosAdd`() -> String { PhoneWords.format("phonePromptPhotosAdd", []) }
     public static func `phonePushAskLine`(`computer`: String, `device`: String) -> String { PhoneWords.format("phonePushAskLine", [`computer`, `device`]) }
     public static func `phonePushAskLineGoogle`(`computer`: String) -> String { PhoneWords.format("phonePushAskLineGoogle", [`computer`]) }
+    public static func `phonePushAskLinePriority`(`computer`: String, `device`: String) -> String { PhoneWords.format("phonePushAskLinePriority", [`computer`, `device`]) }
     public static func `phonePushAskTitle`() -> String { PhoneWords.format("phonePushAskTitle", []) }
+    public static func `phonePushAskTitlePriority`() -> String { PhoneWords.format("phonePushAskTitlePriority", []) }
     public static func `phonePushCardReady`() -> String { PhoneWords.format("phonePushCardReady", []) }
     public static func `phonePushChannel`() -> String { PhoneWords.format("phonePushChannel", []) }
     public static func `phonePushNotNow`() -> String { PhoneWords.format("phonePushNotNow", []) }
@@ -12625,7 +12627,9 @@ extension PhoneWords {
         "phonePromptPhotosAdd": [],
         "phonePushAskLine": ["computer", "device"],
         "phonePushAskLineGoogle": ["computer"],
+        "phonePushAskLinePriority": ["computer", "device"],
         "phonePushAskTitle": [],
+        "phonePushAskTitlePriority": [],
         "phonePushCardReady": [],
         "phonePushChannel": [],
         "phonePushNotNow": [],

@@ -3782,7 +3782,9 @@ phonePromptMicrophone
 phonePromptPhotosAdd		
 phonePushAskLine	computer,device	
 phonePushAskLineGoogle	computer	
+phonePushAskLinePriority	computer,device	
 phonePushAskTitle		
+phonePushAskTitlePriority		
 phonePushCardReady		
 phonePushChannel		
 phonePushNotNow		

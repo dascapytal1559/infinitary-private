@@ -61,9 +61,9 @@ struct PhonePushSection: View {
     private var line: String {
         guard session.homeTakesPushes else { return PhoneMessages.phoneSettingsNotificationsUpdate(computer: mac) }
         switch pushes.permission {
-        case .on where pushes.homeTakesCards && pushes.choice == .off:
+        case .on where pushes.pushed == .off:
             return PhoneMessages.phoneSettingsNotificationsChosenOff(computer: mac, device: phoneDeviceName)
-        case .on where pushes.homeTakesCards && pushes.choice == .priority:
+        case .on where pushes.pushed == .priority:
             return PhoneMessages.phoneSettingsNotificationsPriority(computer: mac, device: phoneDeviceName)
         case .on: return PhoneMessages.phoneSettingsNotificationsOn(computer: mac, device: phoneDeviceName)
         case .off: return PhoneMessages.phoneSettingsNotificationsOff(computer: mac, device: phoneDeviceName)

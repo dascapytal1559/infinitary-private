@@ -3648,7 +3648,9 @@
 "phonePromptPhotosAdd" = "カードのファイルの画像やビデオを、選んだときに Infinitary が写真に保存します。";
 "phonePushAskLine" = "%1$@ は、新しいカードと返信のたびにこの %2$@ へ通知を送ります。通知はエンドツーエンドで暗号化されるため、読めるのはこの %2$@ だけです。Infinitary Labs と Apple にわかるのは通知が届いたことだけで、内容はわかりません。";
 "phonePushAskLineGoogle" = "%1$@ は、新しいカードと返信のたびにこのスマートフォンへ通知を送ります。通知はエンドツーエンドで暗号化されるため、読めるのはこのスマートフォンだけです。Infinitary Labs と Google にわかるのは通知が届いたことだけで、内容はわかりません。";
+"phonePushAskLinePriority" = "%1$@ は、新しい最優先カードとシークレットの使用依頼のたびにこの %2$@ へ通知を送ります。通知はエンドツーエンドで暗号化されるため、読めるのはこの %2$@ だけです。Infinitary Labs と Apple にわかるのは通知が届いたことだけで、内容はわかりません。";
 "phonePushAskTitle" = "カードごとに通知を受け取りますか？";
+"phonePushAskTitlePriority" = "最優先カードごとに通知を受け取りますか？";
 "phonePushCardReady" = "カードが届いています";
 "phonePushChannel" = "カード";
 "phonePushNotNow" = "今はしない";

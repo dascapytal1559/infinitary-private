@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "fork-iphone-ask-names-priority-cards",
+      "kind": "fix",
+      "title": "Choose which cards notify",
+      "body": "The fork's iPhone now asks to turn on notifications for each priority card and each ask to use a secret, what it gets until you pick Every card, instead of naming every card and reply.",
+      "area": "fork",
+      "noPicture": "A fork build's note shows no pictures.",
+      "noDocsSite": "This fork publishes no help site.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}
