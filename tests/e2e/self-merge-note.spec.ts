@@ -25,7 +25,7 @@ import {
   SELF_MERGE_NOTE_PROMPT_MARKER,
   selfMergeNote,
 } from "./scenarios/selfMergeNote";
-import { noteDone, shownCard } from "./stack";
+import { clickInBody, noteDone, shownCard } from "./stack";
 
 /**
  * INF-1219, the captain's words: "this card UI in infinitary needs an UX
@@ -157,7 +157,7 @@ test("a merge card the app merges on its own shows once, after the merge, as a L
     await expect(opener).toContainText(MOCK_SELF_MERGE_CHANGE_TITLE);
     if (pictures) await regionShot(card, join(pictures, "self-merge-note-landed.png"));
     // Pressing the line opens the change's story.
-    await opener.click();
+    await clickInBody(opener);
     const line = entry.locator(`[${MERGE_LINE_MARK}]`);
     await expect(line).toBeVisible();
     // No first mate turn merged it, so the line carries no closing sentence.

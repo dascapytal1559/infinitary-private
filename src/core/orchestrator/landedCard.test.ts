@@ -63,7 +63,7 @@ function landing() {
       id,
       title,
       status: "idle",
-      ...(options.upkeep ? { shape: { internal_step: true } } : {}),
+      ...(options.upkeep ? { shape: { kind: "implement", internal_step: true } } : {}),
     });
     if (options.mergedOnItsOwn !== false)
       merged.set(id, MERGED_AT + (options.minutes ?? 0) * 60_000);

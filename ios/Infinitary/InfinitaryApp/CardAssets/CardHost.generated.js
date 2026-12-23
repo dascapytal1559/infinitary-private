@@ -35174,6 +35174,659 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Retired`;
   }
+  function cardLandedAsked(input2) {
+    const count = input2.count;
+    switch (currentLanguage()) {
+      case "ar":
+        return `ما طلبته · ${count}`;
+      case "de":
+        return `Von dir erbeten · ${count}`;
+      case "es":
+        return `Lo que pediste · ${count}`;
+      case "fr":
+        return `Ce que tu as demandé · ${count}`;
+      case "ja":
+        return `あなたが頼んだもの · ${count}`;
+      case "ko":
+        return `요청하신 작업 · ${count}`;
+      case "pl":
+        return `O co prosiłeś · ${count}`;
+      case "pt-BR":
+        return `O que você pediu · ${count}`;
+      case "ru":
+        return `Вы просили · ${count}`;
+      case "vi":
+        return `Bạn đã yêu cầu · ${count}`;
+      case "zh-Hans":
+        return `你要求的 · ${count}`;
+      case "zh-Hant":
+        return `你要求的 · ${count}`;
+      case "en-XA":
+        return `[Ýöû ášķéð ƒöŕ · ${count} ~~~~~~]`;
+      case "ar-XB":
+        return `‮You asked for · ‬${count}`;
+    }
+    return `You asked for · ${count}`;
+  }
+  function cardLandedClears(input2) {
+    const count = formatNumber(input2.count);
+    switch (currentLanguage()) {
+      case "ar":
+        switch (pluralCategory(input2.count)) {
+          case "zero":
+            return `لا شيء فوق الخط`;
+          case "one":
+            return `«فهمت» يزيل التغيير الذي فوق الخط`;
+          case "two":
+            return `«فهمت» يزيل التغييرين اللذين فوق الخط`;
+          case "few":
+            return `«فهمت» يزيل ${count} تغييرات فوق الخط`;
+          case "many":
+            return `«فهمت» يزيل ${count} تغييرًا فوق الخط`;
+          default:
+            return `«فهمت» يزيل ${count} تغيير فوق الخط`;
+        }
+      case "de":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `Verstanden räumt die 1 über der Linie ab`;
+          default:
+            return `Verstanden räumt die ${count} über der Linie ab`;
+        }
+      case "es":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `Entendido quita el 1 de encima de la línea`;
+          case "many":
+            return `Entendido quita los ${count} de encima de la línea`;
+          default:
+            return `Entendido quita los ${count} de encima de la línea`;
+        }
+      case "fr":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `Compris retire celui au-dessus de la ligne`;
+          case "many":
+            return `Compris retire les ${count} au-dessus de la ligne`;
+          default:
+            return `Compris retire les ${count} au-dessus de la ligne`;
+        }
+      case "ja":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `「了解」で線より上の ${count} 件が消えます`;
+        }
+      case "ko":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `확인을 누르면 선 위의 ${count}개가 사라집니다`;
+        }
+      case "pl":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `Rozumiem usuwa 1 nad linią`;
+          case "few":
+            return `Rozumiem usuwa ${count} nad linią`;
+          case "many":
+            return `Rozumiem usuwa ${count} nad linią`;
+          default:
+            return `Rozumiem usuwa ${count} nad linią`;
+        }
+      case "pt-BR":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `Entendi limpa o 1 acima da linha`;
+          case "many":
+            return `Entendi limpa os ${count} acima da linha`;
+          default:
+            return `Entendi limpa os ${count} acima da linha`;
+        }
+      case "ru":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `«Понятно» убирает ${count} над линией`;
+          case "few":
+            return `«Понятно» убирает ${count} над линией`;
+          case "many":
+            return `«Понятно» убирает ${count} над линией`;
+          default:
+            return `«Понятно» убирает ${count} над линией`;
+        }
+      case "vi":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `Đã hiểu sẽ xóa ${count} mục phía trên đường kẻ`;
+        }
+      case "zh-Hans":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `“知道了”会清除线上方的 ${count} 项`;
+        }
+      case "zh-Hant":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `「知道了」會清除線上方的 ${count} 項`;
+        }
+      case "en-XA":
+        switch (pluralCategory(input2.count, "en")) {
+          case "one":
+            return `[Ĝöţ îţ çļéáŕš ţĥé 1 áƀöṽé ţĥé ļîñé ~~~~~~~~~~~~]`;
+          default:
+            return `[Ĝöţ îţ çļéáŕš ţĥé ${count} áƀöṽé ţĥé ļîñé ~~~~~~~~~~~]`;
+        }
+      case "ar-XB":
+        switch (pluralCategory(input2.count, "en")) {
+          case "one":
+            return `‮Got it clears the 1 above the line‬`;
+          default:
+            return `‮Got it clears the ‬${count}‮ above the line‬`;
+        }
+    }
+    switch (pluralCategory(input2.count)) {
+      case "one":
+        return `Got it clears the 1 above the line`;
+      default:
+        return `Got it clears the ${count} above the line`;
+    }
+  }
+  function cardLandedHow() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `اضغط على تغيير لقراءة قصته.`;
+      case "de":
+        return `Drück auf eine Änderung, um ihre Geschichte zu lesen.`;
+      case "es":
+        return `Pulsa un cambio para leer su historia.`;
+      case "fr":
+        return `Appuie sur une modification pour lire son récit.`;
+      case "ja":
+        return `変更を押すと、そのストーリーを読めます。`;
+      case "ko":
+        return `변경을 누르면 그 스토리를 읽을 수 있습니다.`;
+      case "pl":
+        return `Naciśnij zmianę, aby przeczytać jej opis zmiany.`;
+      case "pt-BR":
+        return `Toque em uma alteração para ler a história dela.`;
+      case "ru":
+        return `Нажмите на изменение, чтобы прочитать его историю.`;
+      case "vi":
+        return `Nhấn vào một thay đổi để đọc bản mô tả của nó.`;
+      case "zh-Hans":
+        return `点按一项改动即可阅读它的改动说明。`;
+      case "zh-Hant":
+        return `點按一項變更即可閱讀它的變更說明。`;
+      case "en-XA":
+        return `[Þŕéšš á çĥáñĝé ţö ŕéáð îţš šţöŕý. ~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Press a change to read its story.‬`;
+    }
+    return `Press a change to read its story.`;
+  }
+  function cardLandedMeta() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تغييرات مدموجة`;
+      case "de":
+        return `Zusammengeführte Änderungen`;
+      case "es":
+        return `Cambios fusionados`;
+      case "fr":
+        return `Modifications fusionnées`;
+      case "ja":
+        return `マージ済みの変更`;
+      case "ko":
+        return `병합된 변경`;
+      case "pl":
+        return `Scalone zmiany`;
+      case "pt-BR":
+        return `Alterações mescladas`;
+      case "ru":
+        return `Слитые изменения`;
+      case "vi":
+        return `Thay đổi đã gộp`;
+      case "zh-Hans":
+        return `已合并的改动`;
+      case "zh-Hant":
+        return `已合併的變更`;
+      case "en-XA":
+        return `[Ṁéŕĝéð çĥáñĝéš ~~~~~]`;
+      case "ar-XB":
+        return `‮Merged changes‬`;
+    }
+    return `Merged changes`;
+  }
+  function cardLandedMore(input2) {
+    const count = formatNumber(input2.count);
+    switch (currentLanguage()) {
+      case "ar":
+        switch (pluralCategory(input2.count)) {
+          case "zero":
+            return `لا مزيد`;
+          case "one":
+            return `واحد آخر`;
+          case "two":
+            return `اثنان آخران`;
+          case "few":
+            return `${count} أخرى`;
+          case "many":
+            return `${count} آخر`;
+          default:
+            return `${count} آخر`;
+        }
+      case "de":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `1 weitere`;
+          default:
+            return `${count} weitere`;
+        }
+      case "es":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `1 más`;
+          case "many":
+            return `${count} más`;
+          default:
+            return `${count} más`;
+        }
+      case "fr":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `1 de plus`;
+          case "many":
+            return `${count} de plus`;
+          default:
+            return `${count} de plus`;
+        }
+      case "ja":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `ほか ${count} 件`;
+        }
+      case "ko":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `${count}개 더`;
+        }
+      case "pl":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `Jeszcze 1`;
+          case "few":
+            return `Jeszcze ${count}`;
+          case "many":
+            return `Jeszcze ${count}`;
+          default:
+            return `Jeszcze ${count}`;
+        }
+      case "pt-BR":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `Mais 1`;
+          case "many":
+            return `Mais ${count}`;
+          default:
+            return `Mais ${count}`;
+        }
+      case "ru":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `Ещё ${count}`;
+          case "few":
+            return `Ещё ${count}`;
+          case "many":
+            return `Ещё ${count}`;
+          default:
+            return `Ещё ${count}`;
+        }
+      case "vi":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `Thêm ${count}`;
+        }
+      case "zh-Hans":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `还有 ${count} 项`;
+        }
+      case "zh-Hant":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `還有 ${count} 項`;
+        }
+      case "en-XA":
+        switch (pluralCategory(input2.count, "en")) {
+          case "one":
+            return `[1 ɱöŕé ~~]`;
+          default:
+            return `[${count} ɱöŕé ~~]`;
+        }
+      case "ar-XB":
+        switch (pluralCategory(input2.count, "en")) {
+          case "one":
+            return `‮1 more‬`;
+          default:
+            return `${count}‮ more‬`;
+        }
+    }
+    switch (pluralCategory(input2.count)) {
+      case "one":
+        return `1 more`;
+      default:
+        return `${count} more`;
+    }
+  }
+  function cardLandedTitle(input2) {
+    const count = formatNumber(input2.count);
+    const time2 = input2.time;
+    switch (currentLanguage()) {
+      case "ar":
+        switch (pluralCategory(input2.count)) {
+          case "zero":
+            return `لم يُدمج أي تغيير تلقائيًا منذ ${time2}`;
+          case "one":
+            return `دُمج تغيير واحد تلقائيًا في ${time2}`;
+          case "two":
+            return `دُمج تغييران تلقائيًا منذ ${time2}`;
+          case "few":
+            return `دُمجت ${count} تغييرات تلقائيًا منذ ${time2}`;
+          case "many":
+            return `دُمج ${count} تغييرًا تلقائيًا منذ ${time2}`;
+          default:
+            return `دُمج ${count} تغيير تلقائيًا منذ ${time2}`;
+        }
+      case "de":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `1 Änderung um ${time2} selbst zusammengeführt`;
+          default:
+            return `${count} Änderungen seit ${time2} selbst zusammengeführt`;
+        }
+      case "es":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `1 cambio se fusionó por su cuenta a las ${time2}`;
+          case "many":
+            return `${count} cambios se fusionaron por su cuenta desde las ${time2}`;
+          default:
+            return `${count} cambios se fusionaron por su cuenta desde las ${time2}`;
+        }
+      case "fr":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `1 modification fusionnée seule à ${time2}`;
+          case "many":
+            return `${count} modifications fusionnées seules depuis ${time2}`;
+          default:
+            return `${count} modifications fusionnées seules depuis ${time2}`;
+        }
+      case "ja":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `${time2} 以降に ${count} 件の変更が自動でマージ`;
+        }
+      case "ko":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `${time2} 이후 변경 ${count}개가 알아서 병합됨`;
+        }
+      case "pl":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `1 zmiana scalona samodzielnie o ${time2}`;
+          case "few":
+            return `${count} zmiany scalone samodzielnie od ${time2}`;
+          case "many":
+            return `${count} zmian scalonych samodzielnie od ${time2}`;
+          default:
+            return `${count} zmiany scalone samodzielnie od ${time2}`;
+        }
+      case "pt-BR":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `1 alteração mesclada por conta própria às ${time2}`;
+          case "many":
+            return `${count} alterações mescladas por conta própria desde as ${time2}`;
+          default:
+            return `${count} alterações mescladas por conta própria desde as ${time2}`;
+        }
+      case "ru":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `${count} изменение слито автоматически в ${time2}`;
+          case "few":
+            return `${count} изменения слиты автоматически с ${time2}`;
+          case "many":
+            return `${count} изменений слиты автоматически с ${time2}`;
+          default:
+            return `${count} изменения слиты автоматически с ${time2}`;
+        }
+      case "vi":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `${count} thay đổi đã tự động gộp từ ${time2}`;
+        }
+      case "zh-Hans":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `自 ${time2} 起有 ${count} 项改动已自动合并`;
+        }
+      case "zh-Hant":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `自 ${time2} 起有 ${count} 項變更已自行合併`;
+        }
+      case "en-XA":
+        switch (pluralCategory(input2.count, "en")) {
+          case "one":
+            return `[1 çĥáñĝé ɱéŕĝéð öñ îţš öŵñ áţ ${time2} ~~~~~~~~~~]`;
+          default:
+            return `[${count} çĥáñĝéš ɱéŕĝéð öñ ţĥéîŕ öŵñ šîñçé ${time2} ~~~~~~~~~~~~]`;
+        }
+      case "ar-XB":
+        switch (pluralCategory(input2.count, "en")) {
+          case "one":
+            return `‮1 change merged on its own at ‬${time2}`;
+          default:
+            return `${count}‮ changes merged on their own since ‬${time2}`;
+        }
+    }
+    switch (pluralCategory(input2.count)) {
+      case "one":
+        return `1 change merged on its own at ${time2}`;
+      default:
+        return `${count} changes merged on their own since ${time2}`;
+    }
+  }
+  function cardLandedUpkeep(input2) {
+    const count = input2.count;
+    switch (currentLanguage()) {
+      case "ar":
+        return `صيانة بدأها الطاقم · ${count}`;
+      case "de":
+        return `Pflege, die die Crew begonnen hat · ${count}`;
+      case "es":
+        return `Mantenimiento que empezó la tripulación · ${count}`;
+      case "fr":
+        return `Entretien lancé par l’équipage · ${count}`;
+      case "ja":
+        return `乗組員が始めた保守 · ${count}`;
+      case "ko":
+        return `선원들이 시작한 유지 관리 · ${count}`;
+      case "pl":
+        return `Porządki rozpoczęte przez załogę · ${count}`;
+      case "pt-BR":
+        return `Manutenção que a tripulação começou · ${count}`;
+      case "ru":
+        return `Обслуживание, начатое экипажем · ${count}`;
+      case "vi":
+        return `Việc bảo trì thủy thủ đoàn tự bắt đầu · ${count}`;
+      case "zh-Hans":
+        return `船员们自行开始的维护 · ${count}`;
+      case "zh-Hant":
+        return `船員自行開始的維護 · ${count}`;
+      case "en-XA":
+        return `[Ûþķééþ ţĥé çŕéŵ šţáŕţéð · ${count} ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Upkeep the crew started · ‬${count}`;
+    }
+    return `Upkeep the crew started · ${count}`;
+  }
+  function cardLandedUpkeepFold(input2) {
+    const count = formatNumber(input2.count);
+    const title = input2.title;
+    switch (currentLanguage()) {
+      case "ar":
+        switch (pluralCategory(input2.count)) {
+          case "zero":
+            return `${title}`;
+          case "one":
+            return `${title} وواحد آخر`;
+          case "two":
+            return `${title} واثنان آخران`;
+          case "few":
+            return `${title} و${count} أخرى`;
+          case "many":
+            return `${title} و${count} آخر`;
+          default:
+            return `${title} و${count} آخر`;
+        }
+      case "de":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `${title} und 1 weitere`;
+          default:
+            return `${title} und ${count} weitere`;
+        }
+      case "es":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `${title} y 1 más`;
+          case "many":
+            return `${title} y ${count} más`;
+          default:
+            return `${title} y ${count} más`;
+        }
+      case "fr":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `${title} et 1 autre`;
+          case "many":
+            return `${title} et ${count} autres`;
+          default:
+            return `${title} et ${count} autres`;
+        }
+      case "ja":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `${title} ほか ${count} 件`;
+        }
+      case "ko":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `${title} 외 ${count}개`;
+        }
+      case "pl":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `${title} i jeszcze 1`;
+          case "few":
+            return `${title} i jeszcze ${count}`;
+          case "many":
+            return `${title} i jeszcze ${count}`;
+          default:
+            return `${title} i jeszcze ${count}`;
+        }
+      case "pt-BR":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `${title} e mais 1`;
+          case "many":
+            return `${title} e mais ${count}`;
+          default:
+            return `${title} e mais ${count}`;
+        }
+      case "ru":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `${title} и ещё ${count}`;
+          case "few":
+            return `${title} и ещё ${count}`;
+          case "many":
+            return `${title} и ещё ${count}`;
+          default:
+            return `${title} и ещё ${count}`;
+        }
+      case "vi":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `${title} và ${count} mục khác`;
+        }
+      case "zh-Hans":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `${title} 等另外 ${count} 项`;
+        }
+      case "zh-Hant":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `${title} 等另外 ${count} 項`;
+        }
+      case "en-XA":
+        switch (pluralCategory(input2.count, "en")) {
+          case "one":
+            return `[${title} áñð 1 ɱöŕé ~~~~]`;
+          default:
+            return `[${title} áñð ${count} ɱöŕé ~~~~]`;
+        }
+      case "ar-XB":
+        switch (pluralCategory(input2.count, "en")) {
+          case "one":
+            return `${title}‮ and 1 more‬`;
+          default:
+            return `${title}‮ and ‬${count}‮ more‬`;
+        }
+    }
+    switch (pluralCategory(input2.count)) {
+      case "one":
+        return `${title} and 1 more`;
+      default:
+        return `${title} and ${count} more`;
+    }
+  }
+  function cardLandedWhileYouRead() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `دُمج أثناء قراءتك · يبقى للمرة القادمة`;
+      case "de":
+        return `Beim Lesen zusammengeführt · bleibt fürs nächste Mal`;
+      case "es":
+        return `Fusionado mientras leías · se queda para la próxima vez`;
+      case "fr":
+        return `Fusionnée pendant ta lecture · reste pour la prochaine fois`;
+      case "ja":
+        return `読んでいる間にマージ · 次回まで残ります`;
+      case "ko":
+        return `읽는 동안 병합됨 · 다음까지 남아 있습니다`;
+      case "pl":
+        return `Scalone podczas czytania · zostaje na następny raz`;
+      case "pt-BR":
+        return `Mesclada enquanto você lia · fica para a próxima vez`;
+      case "ru":
+        return `Слито, пока вы читали · останется до следующего раза`;
+      case "vi":
+        return `Đã gộp trong lúc bạn đọc · giữ lại cho lần sau`;
+      case "zh-Hans":
+        return `在你阅读时合并 · 留到下次`;
+      case "zh-Hant":
+        return `在你閱讀時合併 · 留到下次`;
+      case "en-XA":
+        return `[Ṁéŕĝéð ŵĥîļé ýöû ŕéáð · šţáýš ƒöŕ ñéẋţ ţîɱé ~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Merged while you read · stays for next time‬`;
+    }
+    return `Merged while you read · stays for next time`;
+  }
   function cardLastPartBacklog() {
     switch (currentLanguage()) {
       case "ar":
@@ -276079,6 +276732,15 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     cardKnowledgeConceptRef,
     cardKnowledgeFindingRef,
     cardKnowledgeRetired,
+    cardLandedAsked,
+    cardLandedClears,
+    cardLandedHow,
+    cardLandedMeta,
+    cardLandedMore,
+    cardLandedTitle,
+    cardLandedUpkeep,
+    cardLandedUpkeepFold,
+    cardLandedWhileYouRead,
     cardLastPartBacklog,
     cardLastPartDone,
     cardLastPartDropped,
@@ -283505,6 +284167,15 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "cardKnowledgeConceptRef": ["id", "title"],
     "cardKnowledgeFindingRef": ["id", "title"],
     "cardKnowledgeRetired": [],
+    "cardLandedAsked": ["count"],
+    "cardLandedClears": ["count"],
+    "cardLandedHow": [],
+    "cardLandedMeta": [],
+    "cardLandedMore": ["count"],
+    "cardLandedTitle": ["count", "time"],
+    "cardLandedUpkeep": ["count"],
+    "cardLandedUpkeepFold": ["count", "title"],
+    "cardLandedWhileYouRead": [],
     "cardLastPartBacklog": [],
     "cardLastPartDone": ["count"],
     "cardLastPartDropped": ["count"],
