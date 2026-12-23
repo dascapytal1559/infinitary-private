@@ -219,7 +219,13 @@ describe("the slow zone", () => {
     expect(inCrewZone(frame, cluster.x, cluster.y)).toBe(true);
     // Straight above the character, as far out as the cluster, and above the cluster's own orbit.
     expect(inCrewZone(frame, 0, -Math.abs(cluster.x))).toBe(false);
-    const top = topOf(0, planeRadius(0, [6])) * CLUSTER_LAYOUT.sizeShare;
+    // A computer's orbit keeps its middle clear for its picture and name (the
+    // captain's answer on the review of INF-678), so it draws past half size.
+    const share = Math.max(
+      CLUSTER_LAYOUT.sizeShare,
+      CLUSTER_LAYOUT.middleClearPx / planeRadius(0, [6]),
+    );
+    const top = topOf(0, planeRadius(0, [6])) * share;
     expect(inCrewZone(frame, cluster.x, cluster.y - (top + MARGIN + 1))).toBe(false);
   });
   it("follows an unreachable computer's cluster as it moves aside for home", () => {

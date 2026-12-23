@@ -68,6 +68,13 @@ export const CLUSTER_LAYOUT = {
   gapPx: 40,
   /** A remote cluster's orbits, as a share of home's. */
   sizeShare: 0.5,
+  /**
+   * The least a computer's own orbit reaches from its middle, px, so the
+   * crew and their labels pass clear of its picture and name there (the
+   * captain's answer on the review of INF-678: a minimum size for small
+   * computer rings on the desktop).
+   */
+  middleClearPx: 120,
   /** A cluster crewmate's glyph, px, before the depth cue... */
   crewGlyphPx: 23,
   /** ...and once the cluster holds more crew than `crowdedCrew`. */
@@ -579,9 +586,19 @@ export class ComputerOrbits extends CrewOrbit {
   }
   /** How far a group's formation reaches from its seat, at the groups' ring size. */
   private groupRadius(crewed: ReadonlyMap<string, number>, id: string): number {
-    return (
-      ringedFormationRadius(crewed.get(id) ?? 0, crewMotion.groups.ring) * CLUSTER_LAYOUT.sizeShare
-    );
+    const count = crewed.get(id) ?? 0;
+    return ringedFormationRadius(count, crewMotion.groups.ring) * this.shareOf(id, count);
+  }
+  /**
+   * A group's share of the home formation's size: half, or for a computer's
+   * own group, whose middle holds its picture and name, at least what keeps
+   * its orbit `middleClearPx` out. A project's group keeps half, its sun in
+   * the middle.
+   */
+  private shareOf(id: string, count: number): number {
+    if (id.startsWith(PROJECT_GROUP)) return CLUSTER_LAYOUT.sizeShare;
+    const formation = ringedFormationRadius(count, crewMotion.groups.ring);
+    return Math.max(CLUSTER_LAYOUT.sizeShare, CLUSTER_LAYOUT.middleClearPx / formation);
   }
   private seatRoom(homeEdge: number, aside: number): SeatRoom {
     return {
@@ -1066,9 +1083,10 @@ export class ComputerOrbits extends CrewOrbit {
         // ONE Firstmate (orbit.ts), never to an invisible remote character.
         (point) => {
           const cluster = this.positions.get(id);
+          const share = this.shareOf(id, this.locals.get(id)?.model.present().length ?? 0);
           return {
-            x: point.x * CLUSTER_LAYOUT.sizeShare + (cluster?.x ?? 0),
-            y: point.y * CLUSTER_LAYOUT.sizeShare + (cluster?.y ?? 0),
+            x: point.x * share + (cluster?.x ?? 0),
+            y: point.y * share + (cluster?.y ?? 0),
             depth: point.depth,
           };
         },

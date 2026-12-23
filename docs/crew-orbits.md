@@ -114,6 +114,7 @@ The home orbit keeps its original owner, radius, glyph size, motion, expressions
 The first mate stays at its original 300 px size.
 
 **Every cluster is the home formation at half its size** (`CLUSTER_LAYOUT.sizeShare`): the same growing ring, tilts, seats, directions and degrees per second, only scaled, so one orbit widens from 75 px to 128 px over its first 24 crew and a second opens inside it from the 25th, growing to 105 px, as home does.
+A computer's own cluster never reaches less than 120 px from its middle (`CLUSTER_LAYOUT.middleClearPx`), so with few crew its orbit stands wider than half size and its crew and their labels pass clear of its picture and name (the captain's answer on the review of INF-678); a project's group keeps half size round its sun.
 Remote glyphs start at 23 px (18 px past twelve crew) with home's depth cue, nearer larger; in the galaxy they scale with their arm.
 Crew labels follow the home rule cluster by cluster, under the same Appearance choice: shown while that cluster has one occupied orbit with twelve crew or fewer, hidden past that (`crewModelLabelsVisible` over that cluster's frames); a hidden name stays readable to the keyboard.
 
@@ -125,7 +126,7 @@ A wing stands beyond the home formation's edge - its outer occupied orbit or gal
 A computer with no crew keeps no seat, so the others close up; its first crewmate seats it.
 A seat glides on a spring when the formations around it grow or shrink (each of home's first 24 crew moves both wings about 4.6 px out), a new seat appears in place, and reduced motion settles seats at once.
 A computer's name stands in its cluster's middle under a small wireframe computer, 44 by 23 px, drawn in the name's quiet color with a dot of accent light (`ComputerPicture`), so its crew orbit something (the captain on INF-678: "It just feels odd that it circles nothing"); both follow the seat at every scene scale, and an away computer's picture dims.
-The iPhone, iPad and Android scenes keep each name under its cluster and the first mate's computer's name (the captain: "just desktop").
+The iPhone, iPad and Android scenes keep each name under its cluster, the first mate's computer's name and half-size orbits: the captain chose to keep the picture, the centred name and the wider small orbits on the desktop only, in every grouping.
 A project's group shows its sun in its middle instead, and its name 20 px under its edge ("Project suns" below).
 
 **The crew layer is the window.**

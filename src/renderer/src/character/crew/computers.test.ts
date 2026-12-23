@@ -610,7 +610,10 @@ describe("a program running parts on two computers", () => {
 
 describe("the multi-computer stage (FI3-1519)", () => {
   const gap = CLUSTER_LAYOUT.gapPx;
-  const remoteRadius = (count: number) => outerPlaneRadius(count) * CLUSTER_LAYOUT.sizeShare;
+  // Half the home formation, but never closer to its middle than its picture
+  // and name need (the captain's answer on the review of INF-678).
+  const remoteRadius = (count: number) =>
+    Math.max(outerPlaneRadius(count) * CLUSTER_LAYOUT.sizeShare, CLUSTER_LAYOUT.middleClearPx);
   function fleet(counts: Record<string, number>, home = 6) {
     const model = new ComputerOrbits(0, () => 0.5);
     model.configure(
@@ -660,6 +663,14 @@ describe("the multi-computer stage (FI3-1519)", () => {
     // orbit, under its picture, and no name for the first mate's computer.
     expect(by.a).toMatchObject({ centered: true, labelY: by.a?.y });
     expect(model.labeled().map((c) => c.id)).toEqual(["a", "b", "c"]);
+    // Its crew are drawn on the orbit its seat measures, past half size.
+    const reach = Math.max(
+      ...frame.crew
+        .filter((c) => c.computerId === "a")
+        .map((c) => Math.hypot(c.x - (by.a?.x ?? 0), c.y - (by.a?.y ?? 0))),
+    );
+    expect(reach).toBeGreaterThan(outerPlaneRadius(6) * CLUSTER_LAYOUT.sizeShare + 1);
+    expect(reach).toBeLessThanOrEqual(remoteRadius(6) + 1);
     for (const c of frame.crew.filter((c) => c.computerId !== HOME_COMPUTER))
       expect(Math.hypot(c.x, c.y)).toBeGreaterThanOrEqual(homeEdge + gap - 1);
     // The scene reaches as far as its widest wing and its lowest cluster, clear air included.
