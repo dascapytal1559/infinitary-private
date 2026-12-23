@@ -30,6 +30,12 @@ export type SceneFrameInput = {
   /** Px right of the window's center the first mate stands while the room allows; 0 is the center. */
   prefer?: number;
   /**
+   * With two computers on the stage, the scene point, px right of the first
+   * mate's center, that stands where the first mate otherwise would (the
+   * scene's `middle`, ./orbitFrame.ts).
+   */
+  middle?: number;
+  /**
    * Crew motion's size (./crewMotion.ts), times the fit: 1 fits the room,
    * and past 1 the scene may reach beyond it, as the person chose.
    */
@@ -73,7 +79,13 @@ export function sceneReach(frame: Pick<OrbitFrame, "orbits" | "crew" | "scene">)
     left = Math.max(left, -c.x);
   }
   const pad = GLYPH_REACH_PX + CLUSTER_LAYOUT.sideMarginPx;
-  if (frame.scene?.turning) left = right = Math.max(left, right, frame.scene.halfWidth - pad);
+  if (frame.scene?.turning) {
+    // The far side reaches halfWidth; the near side as far short of it as the middle is off center.
+    const far = Math.max(left, right, frame.scene.halfWidth - pad);
+    const middle = frame.scene.middle ?? 0;
+    left = far - Math.max(0, 2 * middle);
+    right = far + Math.min(0, 2 * middle);
+  }
   if (left === 0 && right === 0) return { left: 0, right: 0 };
   // Whole px, as the stylesheet is given them, so the loop and a still frame agree.
   return { left: Math.ceil(left + pad), right: Math.ceil(right + pad) };
@@ -83,8 +95,9 @@ export function sceneReach(frame: Pick<OrbitFrame, "orbits" | "crew" | "scene">)
  * The scene's scale and the first mate's place in the room. The scale is the
  * smallest of the height fit and the room's width over the scene's,
  * never under the floor from the width; then `slide` moves the first mate
- * from the window's center only as far as keeps the whole scene inside the
- * room, and centers the scene in the room when even the floor cannot fit it.
+ * from the window's center, or with two computers their middle there, only
+ * as far as keeps the whole scene inside the room, and centers the scene in
+ * the room when even the floor cannot fit it.
  */
 export function frameScene(input: SceneFrameInput): SceneFrame {
   const { width, rails, reach, heightFit } = input;
@@ -109,7 +122,8 @@ export function frameScene(input: SceneFrameInput): SceneFrame {
   if (firstMate === "keep") return { scale, offset: prefer };
   const lo = roomLeft + left * scale - width / 2;
   const hi = roomRight - right * scale - width / 2;
-  const offset = lo <= hi ? Math.min(Math.max(prefer, lo), hi) : (lo + hi) / 2;
+  const want = prefer - (input.middle ?? 0) * scale;
+  const offset = lo <= hi ? Math.min(Math.max(want, lo), hi) : (lo + hi) / 2;
   return { scale, offset };
 }
 
@@ -129,12 +143,13 @@ export function frameSceneScaleCss(heightFit: string, size = 1): string {
   return size === 1 ? fit : `calc(${fit} * ${size})`;
 }
 
-/** `frameScene`'s slide for the stylesheet, px right of the window's center, from `--crew-rest-scale`. */
+/** `frameScene`'s slide for the stylesheet, px right of the window's center, from `--crew-rest-scale` and `--crew-middle`. */
 export const FRAME_SCENE_OFFSET_CSS = (() => {
   const lo = "(var(--crew-room-left) + var(--crew-reach-left) * var(--crew-rest-scale) - 50vw)";
   const hi = "(50vw - var(--crew-room-right) - var(--crew-reach-right) * var(--crew-rest-scale))";
   const middle = `((${lo} + ${hi}) / 2)`;
+  const want = "(var(--stage-shift, 0px) - var(--crew-middle, 0px) * var(--crew-rest-scale))";
   // CSS clamp lets its lower bound win when the bounds cross; widening both
   // to the middle makes the crossed case the room's middle, as frameScene does.
-  return `clamp(min(${lo}, ${middle}), var(--stage-shift, 0px), max(${hi}, ${middle}))`;
+  return `clamp(min(${lo}, ${middle}), ${want}, max(${hi}, ${middle}))`;
 })();

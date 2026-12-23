@@ -257,8 +257,10 @@ function sceneGlide(wrap: HTMLElement | null): {
   rails: SceneReach;
   reach: SceneReach;
   prefer: number;
+  middle: number;
 } {
-  if (!wrap) return { rails: { left: 0, right: 0 }, reach: { left: 0, right: 0 }, prefer: 0 };
+  if (!wrap)
+    return { rails: { left: 0, right: 0 }, reach: { left: 0, right: 0 }, prefer: 0, middle: 0 };
   const styles = getComputedStyle(wrap);
   const read = (name: string) => {
     const value = Number.parseFloat(styles.getPropertyValue(name));
@@ -268,6 +270,7 @@ function sceneGlide(wrap: HTMLElement | null): {
     rails: { left: read("--crew-room-left"), right: read("--crew-room-right") },
     reach: { left: read("--crew-reach-left"), right: read("--crew-reach-right") },
     prefer: read("--stage-shift"),
+    middle: read("--crew-middle"),
   };
 }
 
@@ -1103,6 +1106,7 @@ export function CrewOrbit({
           const reach = sceneReach(frame);
           writeStyle(wrapNow, "--crew-reach-left", `${reach.left}px`);
           writeStyle(wrapNow, "--crew-reach-right", `${reach.right}px`);
+          writeStyle(wrapNow, "--crew-middle", `${Math.round(frame.scene?.middle ?? 0)}px`);
         }
         writeStyle(
           wrapNow,
@@ -1125,6 +1129,7 @@ export function CrewOrbit({
         rails: glide.rails,
         reach: glide.reach,
         prefer: glide.prefer,
+        middle: glide.middle,
         heightFit: sceneHeightFit(frame, viewportHeight, extent),
         size,
       });
@@ -1482,6 +1487,7 @@ export function CrewOrbit({
           "--crew-room-right": "var(--crew-stage-rail-right)",
           "--crew-reach-left": "0px",
           "--crew-reach-right": "0px",
+          "--crew-middle": "0px",
           "--crew-rest-scale": frameSceneScaleCss(sceneHeightFitCss(undefined, extent), size),
           "--crew-fit-scale": "var(--crew-camera-scale, var(--crew-rest-scale))",
           translate: `var(--crew-camera-x, ${FRAME_SCENE_OFFSET_CSS})`,

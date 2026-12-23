@@ -1,6 +1,6 @@
 import type { DeviceView } from "@shared/devices";
 import { describe, expect, it } from "vitest";
-import { sceneHeightFit } from "./CrewOrbit";
+import { CREW_FIT, sceneHeightFit } from "./CrewOrbit";
 import { CLUSTER_LAYOUT, ComputerOrbits } from "./computers";
 import { frameScene, sceneReach } from "./sceneFrame";
 
@@ -74,7 +74,8 @@ const device = (id: string, pairedAt: number): DeviceView => ({
  * rail open (max(300 px, 20% of the window), as the stylesheet's
  * --rail-width) or folded, 1 to 6 computers on the page, and 0 to 48 crew on
  * each, working or idle; it reads the still frame and frames while the crew
- * circle.
+ * circle. Two computers spread over the room they are given (the captain's
+ * ask on INF-747).
  */
 describe("the framed scene's rule", () => {
   const CASES = Number(process.env.SCENE_FRAME_CASES ?? 60);
@@ -101,6 +102,7 @@ describe("the framed scene's rule", () => {
           model.spawn(id, random() < 0.5 ? "working" : "idle", 0, true, "high");
         }
       });
+      model.setBox(width - rails.left - rails.right, windowHeight - CREW_FIT.reservePx);
       model.settleBootRoster(0);
       const frames = [model.update(0, true)];
       for (let now = 16; now <= 2400; now += 16) {
@@ -113,6 +115,7 @@ describe("the framed scene's rule", () => {
           rails,
           reach: sceneReach(frame),
           heightFit: sceneHeightFit(frame, windowHeight),
+          middle: frame.scene?.middle,
         });
         if (scale <= CLUSTER_LAYOUT.minFit + 1e-9) continue;
         const center = width / 2 + offset;

@@ -232,6 +232,8 @@ export class ComputerOrbits extends CrewOrbit {
   private path: { across: Spring; down: Spring } | null = null;
   /** The scene's half height last frame: what it reached, what it was drawn at, and the seating it came from. */
   private height: { reach: number; off: Spring; from: Seating | null } | null = null;
+  /** With two computers on the stage, the middle of what the two draw, px right of the first mate's center; 0 otherwise (`spread`). */
+  private middle = 0;
   private rosterKey = "";
   constructor(now: number, random: () => number = Math.random) {
     super(now, undefined, random, "adaptive");
@@ -654,6 +656,7 @@ export class ComputerOrbits extends CrewOrbit {
    * widest cluster needs.
    */
   private targets(): Map<string, Target> {
+    this.middle = 0;
     const crewed = this.crewed();
     const homeEdge = this.homeEdge(crewed);
     const radiusOf = (id: string) => this.groupRadius(crewed, id);
@@ -677,7 +680,11 @@ export class ComputerOrbits extends CrewOrbit {
       if (list.length === 0) return;
       const widest = Math.max(...list.map((peer) => radiusOf(peer.id)));
       const step = 2 * widest + CLUSTER_LAYOUT.gapPx + CLUSTER_LAYOUT.stackPx;
-      const x = side * (homeEdge + CLUSTER_LAYOUT.gapPx + widest);
+      const x =
+        side *
+        (seated.length === 1
+          ? this.spread(homeEdge, widest, side)
+          : homeEdge + CLUSTER_LAYOUT.gapPx + widest);
       list.forEach((peer, j) => {
         const place = { x, y: (j - (list.length - 1) / 2) * step, near: 0.5, light: 1 };
         targets.set(peer.id, { at: () => place, radius: radiusOf(peer.id) });
@@ -692,6 +699,22 @@ export class ComputerOrbits extends CrewOrbit {
       -1,
     );
     return targets;
+  }
+  /**
+   * Grouped by computer with one other computer on the stage, how far its
+   * seat stands from the first mate's center, px: the room's width shared
+   * evenly between the gap and the two sides beyond the scene's clear air,
+   * never nearer than its usual seat; and the two formations' middle, which
+   * the scene keeps at the room's middle (the captain's ask on INF-747).
+   */
+  private spread(homeEdge: number, radius: number, side: Side): number {
+    const edge = radius + CLUSTER_LAYOUT.glyphPx;
+    const spare = this.box
+      ? this.box.width - 2 * (homeEdge + edge + CLUSTER_LAYOUT.sideMarginPx)
+      : 0;
+    const x = Math.max(homeEdge + CLUSTER_LAYOUT.gapPx + radius, homeEdge + spare / 3 + edge);
+    this.middle = (side * (x + edge - homeEdge)) / 2;
+    return x;
   }
   /**
    * Each seat's wing. A cluster joining or leaving moves only its own wing's
@@ -750,7 +773,12 @@ export class ComputerOrbits extends CrewOrbit {
         widestOf(side) > 0 ? CLUSTER_LAYOUT.gapPx + 2 * widestOf(side) : 0,
       ),
     );
-    const targets = this.projectTargets(ringUnits, homeEdge, wingRoom);
+    // One other computer's wing: the ring keeps half the wing's room on each
+    // side, so the ring and the wing together fill the room, their middle at
+    // its middle (the captain's ask on INF-747).
+    const lone = wingUnits.length === 1;
+    const targets = this.projectTargets(ringUnits, homeEdge, lone ? wingRoom / 2 : wingRoom);
+    if (lone) this.middle = ((sides.get(wingUnits[0]?.id ?? "") ?? 1) * wingRoom) / 2;
     const ringWidest = Math.max(0, ...ringUnits.map((unit) => unit.radius));
     const edge = this.seating
       ? (this.seating.across + ringWidest) * RING_REACH.x + CLUSTER_LAYOUT.glyphPx
@@ -1067,7 +1095,12 @@ export class ComputerOrbits extends CrewOrbit {
     settleTo(off, 0, dt, settled);
     this.height = { reach, off, from: this.seating };
     const turning = this.seating !== null || this.split;
-    return { halfWidth, halfHeight: reach + off.x, ...(turning ? { turning: true } : {}) };
+    return {
+      halfWidth,
+      halfHeight: reach + off.x,
+      ...(turning ? { turning: true } : {}),
+      ...(this.middle ? { middle: this.middle } : {}),
+    };
   }
   private localTime(id: string): number {
     return this.locals.get(id)?.time ?? this.clock;
