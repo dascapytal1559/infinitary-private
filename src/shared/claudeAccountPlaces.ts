@@ -1,3 +1,4 @@
+import { formatNumber } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
 import { CLAUDE_PROVIDER_ID } from "@shared/providers";
 
@@ -8,7 +9,7 @@ import { CLAUDE_PROVIDER_ID } from "@shared/providers";
  * AI subscriptions both name an account by it, so the pages agree.
  */
 export function claudePlaceName(place: number): string {
-  return m.accountsPanelPlace({ number: String(place + 1) });
+  return m.accountsPanelPlace({ number: formatNumber(place + 1) });
 }
 
 /** The name of each Claude account of `accounts` (the vault's list order), by account id. */

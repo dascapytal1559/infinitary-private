@@ -1,4 +1,5 @@
 import type { PanelKnowledgeCollections } from "@infinitary/contracts";
+import { formatNumber } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
 import type { KnowledgeDirectionChange } from "@shared/knowledge";
 import { DIRECTION_TITLE_MAX } from "@shared/knowledge";
@@ -157,8 +158,8 @@ export function DirectionEditor({
           {m.settingsKnowledgeRuleTitle()}{" "}
           <span data-knowledge-title-count="">
             {m.settingsKnowledgeTitleCount({
-              count: String(title.length),
-              max: String(DIRECTION_TITLE_MAX),
+              count: formatNumber(title.length),
+              max: formatNumber(DIRECTION_TITLE_MAX),
             })}
           </span>
         </span>
