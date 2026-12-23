@@ -138906,6 +138906,9 @@
             "type": "boolean",
             "const": true
           },
+          "neverPassword": {
+            "type": "boolean"
+          },
           "setup": {
             "type": "string",
             "enum": [
@@ -139940,6 +139943,9 @@
             "type": "boolean",
             "const": true
           },
+          "neverPassword": {
+            "type": "boolean"
+          },
           "setup": {
             "type": "string",
             "enum": [
@@ -140359,6 +140365,23 @@
                 "required": [
                   "kind",
                   "ref"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "const": "never-password"
+                  },
+                  "on": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "kind",
+                  "on"
                 ],
                 "additionalProperties": false
               },
@@ -141488,6 +141511,9 @@
           "noSensor": {
             "type": "boolean",
             "const": true
+          },
+          "neverPassword": {
+            "type": "boolean"
           },
           "setup": {
             "type": "string",

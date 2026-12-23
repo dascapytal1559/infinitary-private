@@ -69,7 +69,8 @@ export type ApproverSigner = {
  * What this computer approves with (`nativeApprover`): none on a run that
  * keeps no Secrets. A Mac keeps its key in its own custody, under a name of
  * its own (`SECRET_APPROVER_NAMES`), and asks Touch ID or its password before
- * each signature, or keeps none with no Touch ID sensor (`lacksSensor`); a
+ * each signature, or keeps none when it never accepts its password and has no
+ * Touch ID sensor (`lacksSensor`); a
  * Windows PC brings Windows Hello's signer.
  */
 export type MacApproverHost =

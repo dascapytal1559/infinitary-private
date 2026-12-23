@@ -231,8 +231,8 @@ export const secretPhoneSetupSchema = z.strictObject({
    */
   needs: z.enum(["windows-hello"]).optional(),
   /**
-   * The same, for a Mac with no Touch ID sensor
-   * (`secret-approver-touch-id.md`). A field of its own, since a new member
+   * The same, for a Mac that never accepts its password and has no Touch ID
+   * sensor (`secret-approver-touch-id.md`). A field of its own, since a new member
    * of `needs` would break the contract's major.
    */
   needsTouchId: z.literal(true).optional(),
@@ -375,6 +375,13 @@ export const secretsViewSchema = z.strictObject({
    */
   noSensor: z.literal(true).optional(),
   /**
+   * Never accept this Mac's password (docs/secrets.md, the section of that name):
+   * true where only Touch ID confirms the person on the first mate's Mac, so
+   * its login password approves nothing. Only a Mac answers it; absent
+   * otherwise, or from an older home.
+   */
+  neverPassword: z.boolean().optional(),
+  /**
    * What this computer's secret store lacks before Secrets can keep anything
    * (docs/secrets.md, "When the store needs setting up"): `no-keyring` where
    * the store runs with no default keyring, `no-store` where nothing serves
@@ -502,6 +509,9 @@ export const secretActionSchema = z.discriminatedUnion("kind", [
   // in this computer's own window, under its fresh confirmation; off asks on its row.
   z.strictObject({ kind: z.literal("always-on"), ref: secretRefSchema }),
   z.strictObject({ kind: z.literal("always-off"), ref: secretRefSchema }),
+  // Never accept this Mac's password: on from any window; off only in this
+  // Mac's own window, under Touch ID (docs/secrets.md, the section of that name).
+  z.strictObject({ kind: z.literal("never-password"), on: z.boolean() }),
   z.strictObject({ kind: z.literal("forget"), ref: secretRefSchema }),
   z.strictObject({ kind: z.literal("delete-history") }),
   z.strictObject({ kind: z.literal("backup-recovery") }),
@@ -679,7 +689,7 @@ export const secretEnrollInputSchema = z
      * Windows Hello is not set up, so its row says to set it up.
      */
     cannot: z.enum(["windows-hello"]).optional(),
-    /** The same, for a Mac with no Touch ID sensor (`secret-approver-touch-id.md`). */
+    /** The same, for a Mac that never accepts its password and has no Touch ID sensor (`secret-approver-touch-id.md`). */
     needsTouchId: z.literal(true).optional(),
   })
   .refine(
@@ -884,7 +894,7 @@ export const SECRETS_CREW_OFF_WORDS = {
   get noPassword() {
     return m.settingsSecretsCrewOffNoPassword();
   },
-  /** The way out on a Mac with no Touch ID sensor, whatever the install. */
+  /** The way out on a Mac that never accepts its password and has no Touch ID sensor, whatever the install. */
   get noSensor() {
     return m.settingsSecretsCrewOffNoSensor();
   },
@@ -908,6 +918,47 @@ export const SECRETS_CREW_OFF_WORDS = {
   get refused() {
     return m.settingsSecretsNewRefused();
   },
+};
+
+/** Settings -> Secrets' Never accept this Mac's password (docs/secrets.md, the section of that name). */
+export const SECRETS_PASSWORD_WORDS = {
+  /** `there` names the first mate's Mac in a window on another computer; null in its own window. */
+  title: (there: string | null) =>
+    there === null
+      ? m.settingsSecretsNeverPassword()
+      : m.settingsSecretsNeverPasswordThere({ mac: there }),
+  /** The row's line, saying what the switch does as it stands now. */
+  description: (on: boolean, there: string | null) =>
+    there === null
+      ? on
+        ? m.settingsSecretsNeverPasswordOn()
+        : m.settingsSecretsNeverPasswordOff()
+      : on
+        ? m.settingsSecretsNeverPasswordOnThere({ mac: there })
+        : m.settingsSecretsNeverPasswordOffThere({ mac: there }),
+  /** Beside the switch while it is on and cannot be turned off from here. */
+  offNote: (there: string | null) =>
+    there === null
+      ? m.settingsSecretsNeverPasswordOffNote()
+      : m.settingsSecretsNeverPasswordOffNoteThere({ mac: there }),
+  /** The system confirmation's reason for turning it off. */
+  get reason() {
+    return m.settingsSecretsNeverPasswordReason();
+  },
+  /** Only the first mate's own window turns it off, so off has no wording for another computer's window. */
+  saved: (on: boolean, there: string | null) =>
+    !on
+      ? m.settingsSecretsNeverPasswordSavedOff()
+      : there === null
+        ? m.settingsSecretsNeverPasswordSavedOn()
+        : m.settingsSecretsNeverPasswordSavedOnThere({ mac: there }),
+  get refused() {
+    return m.settingsSecretsNeverPasswordRefused();
+  },
+  unsaved: (there: string | null) =>
+    there === null
+      ? m.settingsSecretsNeverPasswordUnsaved()
+      : m.settingsSecretsNeverPasswordUnsavedThere({ mac: there }),
 };
 
 /**
@@ -1146,7 +1197,7 @@ export const SECRET_DEVICE_WORDS = {
   waiting: (name: string) => `Waiting for ${name}. Open Infinitary there to show its code.`,
   /** A Windows PC asked to approve whose Windows Hello is not set up, so it keeps no key. */
   needsWindowsHello: (name: string) => m.secretsDevicesNeedsWindowsHello({ name }),
-  /** A Mac asked to approve that has no Touch ID sensor, so it keeps no key. */
+  /** A Mac asked to approve that never accepts its password and has no Touch ID sensor, so it keeps no key. */
   needsTouchId: (name: string) => m.secretsDevicesNeedsTouchId({ name }),
   comparing: (name: string) =>
     `${name} offered its key. Check that the card's code matches the one ${name} shows.`,
@@ -1176,7 +1227,7 @@ export const SECRET_MAC_WORDS = {
   code: (code: string) => `This Mac shows the code ${code}.`,
   notSetUp: (home: string) =>
     `This Mac does not approve Secrets uses. To set it up, turn on Approves secret uses on its row in Settings, Devices, then confirm it on ${home}.`,
-  /** A Mac with no Touch ID sensor keeps no key, so it says what it needs. */
+  /** A Mac that never accepts its password and has no Touch ID sensor keeps no key, so it says what it needs. */
   noTouchId: (home: string) => m.secretsMacNoTouchId({ home }),
   /** Where this window cannot keep an approval key at all, as on Linux. */
   cannotApprove: (home: string) =>

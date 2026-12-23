@@ -6302,7 +6302,7 @@
     <string name="secretsApprovalAskedApp">طلبه Infinitary نفسه، لا مهمة.</string>
     <string name="secretsApprovalCannotConfirm">لا يستطيع هذا الحاسوب التأكد من أنك أنت، لذا لا يعرض السماح، ولا يوجد هاتف أو Mac أو حاسوب Windows يوافق على استخدام الأسرار. على Linux، تثبّت حزمة ‎.deb أو ‎.rpm هذا التأكيد، ولا تستطيع AppImage ذلك.</string>
     <string name="secretsApprovalCannotConfirmNoPassword">لا يستطيع هذا الحاسوب التأكد من أنك أنت، لذا لا يعرض السماح، ولا يوجد هاتف أو Mac أو حاسوب Windows يوافق على استخدام الأسرار. ليس لحسابك في Windows كلمة مرور: عيّن واحدة من إعدادات Windows، الحسابات، خيارات تسجيل الدخول.</string>
-    <string name="secretsApprovalCannotConfirmNoSensor">لا يستطيع هذا الحاسوب التأكد من أنك أنت، لذا لا يعرض السماح، ولا يوجد هاتف أو Mac أو حاسوب Windows يوافق على استخدام الأسرار. لا يحتوي جهاز Mac هذا على مستشعر Touch ID: إذا كان بشريحة Apple، فاربط به Magic Keyboard مع Touch ID لتؤكد به.</string>
+    <string name="secretsApprovalCannotConfirmNoSensor">لا يستطيع هذا الحاسوب التأكد من أنك أنت، لذا لا يعرض السماح، ولا يوجد هاتف أو Mac أو حاسوب Windows يوافق على استخدام الأسرار. لا يقبل جهاز Mac هذا كلمة مروره أبدًا ولا يحتوي على مستشعر Touch ID: إذا كان بشريحة Apple، فاربط به Magic Keyboard مع Touch ID لتؤكد به.</string>
     <string name="secretsApprovalChanged">تغيّر شيء سيستخدمه هذا الطلب، لذلك لم يُشغَّل أي شيء. يمكن لفرد الطاقم أن يطلب مرة أخرى.</string>
     <string name="secretsApprovalChecked">كل ما جرى فحصه</string>
     <string name="secretsApprovalComputer">على الحاسوب</string>
@@ -6441,7 +6441,7 @@
     <string name="secretsBringPicks">حدِّد كل سر تريد جلبه</string>
     <string name="secretsBringReplaces">موجود بالفعل في الأسرار، النسخة %1$s. حدِّده لاستبداله.</string>
     <string name="secretsDeny">ليس الآن</string>
-    <string name="secretsDevicesNeedsTouchId">يحتاج %1$s إلى Touch ID قبل أن يستطيع الموافقة. على Mac بشريحة Apple، اربط Magic Keyboard مع Touch ID.</string>
+    <string name="secretsDevicesNeedsTouchId">لا يقبل %1$s كلمة مروره أبدًا ولا يحتوي على مستشعر Touch ID، لذا لا يستطيع الموافقة بعد. على Mac بشريحة Apple، اربط Magic Keyboard مع Touch ID.</string>
     <string name="secretsDevicesNeedsWindowsHello">يحتاج %1$s إلى Windows Hello قبل أن يستطيع الموافقة. على %1$s، اضبط رقم PIN أو بصمة أو الوجه من إعدادات Windows، الحسابات، خيارات تسجيل الدخول.</string>
     <string name="secretsEnrollConfirmHere">سيطلب منك النظام التأكيد.</string>
     <string name="secretsEnrollConfirmOn">لا يستطيع %2$s التأكد من أنك أنت، لذا أكّد هذا على %1$s، الذي يطلب تأكيده الخاص.</string>
@@ -6469,7 +6469,7 @@
         <item quantity="other">السماح بـ %1$s استخدام للأسرار لمهامها على %2$s</item>
     </plurals>
     <string name="secretsMacHomeCannotConfirm">لا يستطيع %2$s التأكد من أنك أنت، لذا اسمح بهذا الاستخدام على %1$s.</string>
-    <string name="secretsMacNoTouchId">لا يستطيع هذا الـ Mac الموافقة على استخدام الأسرار حتى يتوفّر فيه Touch ID. على Mac بشريحة Apple، اربط Magic Keyboard مع Touch ID، أو اسمح بهذا الاستخدام على %1$s.</string>
+    <string name="secretsMacNoTouchId">لا يقبل هذا الـ Mac كلمة مروره أبدًا ولا يحتوي على مستشعر Touch ID، لذا لا يستطيع الموافقة على استخدام الأسرار. على Mac بشريحة Apple، اربط Magic Keyboard مع Touch ID، أو اسمح بهذا الاستخدام على %1$s.</string>
     <string name="secretsMacSaveOnHomeTask">احفظ قرارًا على %1$s. يستطيع هذا الحاسوب السماح لهذه المرة فقط أو لهذه المهمة.</string>
     <string name="secretsMoveReasonApprovers">نقل أسرار نائب القبطان والأجهزة التي توافق إلى %1$s، مختومة بحيث لا يفتحها إلا %1$s.</string>
     <string name="secretsMoveReplaceReason">استخدام الأسرار التي أحضرها نائب القبطان من حاسوبه السابق، واستبدال القيم المخزنة على هذا الحاسوب، وإعادة ضبط كل الأذونات المحفوظة، والاحتفاظ بالأجهزة التي توافق التي أحضرها.</string>
@@ -9205,7 +9205,7 @@
     <string name="settingsSecretsCrewOffNix">ثبّت Infinitary في إعدادات نظام NixOS بدلًا من ملف تعريف المستخدم: هذا يثبّت التأكيد.</string>
     <string name="settingsSecretsCrewOffNoDesktop">لا يوجد في هذا الحاسوب سطح مكتب على شاشته نفسها حيث يستطيع polkit أن يسألك. فبدلًا من ذلك، أعدّ هاتفًا أو Mac أو حاسوب Windows ليوافق على استخدام الأسرار: على حاسوب يتحكم في نائب القبطان، شغّل «يوافق على استخدام الأسرار» في صف ذلك الجهاز ضمن الإعدادات ← الأجهزة.</string>
     <string name="settingsSecretsCrewOffNoPassword">ليس لحسابك في Windows كلمة مرور، لذا لا يجد Windows ما يسألك عنه. عيّن كلمة مرور من إعدادات Windows، الحسابات، خيارات تسجيل الدخول، حيث يمكنك أيضًا ضبط Windows Hello.</string>
-    <string name="settingsSecretsCrewOffNoSensor">لا يحتوي هذا الحاسوب على مستشعر Touch ID، والأسرار لا تقبل إلا Touch ID للتأكد من أنك أنت، ولا تقبل كلمة المرور أبدًا. على Mac بشريحة Apple، اربط Magic Keyboard مع Touch ID لتؤكد به.</string>
+    <string name="settingsSecretsCrewOffNoSensor">لا يقبل هذا الـ Mac كلمة مروره أبدًا ولا يحتوي على مستشعر Touch ID، لذا لا يستطيع التأكد من أنك أنت. على Mac بشريحة Apple، اربط Magic Keyboard مع Touch ID لتؤكد هنا.</string>
     <string name="settingsSecretsCrewOffNote">متوقف حتى يستطيع هذا الحاسوب التأكد من أنك أنت</string>
     <string name="settingsSecretsCrewOffNoteThere">متوقف حتى يستطيع %1$s التأكد من أنك أنت</string>
     <string name="settingsSecretsCrewOffOther">شغّل Infinitary من جلسة سطح المكتب التي سجّلت الدخول إليها بنفسك، حيث يستطيع التأكد من أنك أنت.</string>
@@ -9254,6 +9254,21 @@
     <string name="settingsSecretsMove">النقل من أداة أخرى</string>
     <string name="settingsSecretsMoveDraft">بفرد طاقم واحد على حاسوبك أنت، انقل أسراري إلى Infinitary من\u0020</string>
     <string name="settingsSecretsNamePlaceholder">مثلًا، نشر الموقع الإلكتروني</string>
+    <string name="settingsSecretsNeverPassword">عدم قبول كلمة مرور هذا الـ Mac أبدًا</string>
+    <string name="settingsSecretsNeverPasswordOff">توافق كلمة مرور هذا الـ Mac على استخدام الأسرار، كما يفعل Touch ID. فعّل هذا لجهاز Mac لا يجلس أمامه أحد، لتتم الموافقة على استخداماته من هاتفك أو من حاسوب آخر.</string>
+    <string name="settingsSecretsNeverPasswordOffNote">يتطلب إيقاف هذا Touch ID على هذا الـ Mac.</string>
+    <string name="settingsSecretsNeverPasswordOffNoteThere">يتطلب إيقاف هذا Touch ID على %1$s.</string>
+    <string name="settingsSecretsNeverPasswordOffThere">توافق كلمة المرور على %1$s على استخدام الأسرار، كما يفعل Touch ID. فعّل هذا لجهاز Mac لا يجلس أمامه أحد، لتتم الموافقة على استخداماته من هاتفك أو من حاسوب آخر.</string>
+    <string name="settingsSecretsNeverPasswordOn">تتم الموافقة على استخدام الأسرار هنا من هاتفك أو من حاسوب آخر، أو باستخدام Touch ID على هذا الـ Mac. لا تُقبل كلمة مرور هذا الـ Mac أبدًا، لذا لا يستطيع برنامج يعرفها الموافقة عليها.</string>
+    <string name="settingsSecretsNeverPasswordOnThere">تتم الموافقة على استخدام الأسرار على %1$s من هاتفك أو من حاسوب آخر، أو باستخدام Touch ID على %1$s. لا تُقبل كلمة مروره أبدًا، لذا لا يستطيع برنامج يعرفها الموافقة عليها.</string>
+    <string name="settingsSecretsNeverPasswordReason">قبول كلمة مرور هذا الـ Mac لاستخدام الأسرار من جديد</string>
+    <string name="settingsSecretsNeverPasswordRefused">لم يؤكد Touch ID أنك أنت، لذا لا يزال هذا الـ Mac لا يقبل كلمة مروره أبدًا.</string>
+    <string name="settingsSecretsNeverPasswordSavedOff">عاد هذا الـ Mac يقبل كلمة مروره لاستخدام الأسرار.</string>
+    <string name="settingsSecretsNeverPasswordSavedOn">لم يعد هذا الـ Mac يقبل كلمة مروره لاستخدام الأسرار.</string>
+    <string name="settingsSecretsNeverPasswordSavedOnThere">لم يعد %1$s يقبل كلمة مروره لاستخدام الأسرار.</string>
+    <string name="settingsSecretsNeverPasswordThere">عدم قبول كلمة المرور على %1$s أبدًا</string>
+    <string name="settingsSecretsNeverPasswordUnsaved">تعذّر على هذا الـ Mac حفظ هذا التغيير. حاول مرة أخرى.</string>
+    <string name="settingsSecretsNeverPasswordUnsavedThere">تعذّر على %1$s حفظ هذا التغيير. حاول مرة أخرى.</string>
     <string name="settingsSecretsNewRefused">لا يستطيع هذا الحاسوب التأكد من أنك أنت، لذا لن يستطيع أي فرد من الطاقم استخدام سر جديد. لم يُحفظ شيء.</string>
     <string name="settingsSecretsNoExport">لم يُحفظ أي تصدير.</string>
     <string name="settingsSecretsNoHistory">لا يوجد سجل مدوَّن.</string>

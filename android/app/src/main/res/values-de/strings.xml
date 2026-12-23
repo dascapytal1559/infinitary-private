@@ -5494,7 +5494,7 @@
     <string name="secretsApprovalAskedApp">Von Infinitary selbst erbeten, nicht von einer Aufgabe.</string>
     <string name="secretsApprovalCannotConfirm">Dieser Computer kann nicht bestätigen, dass du es bist, darum bietet er kein Erlauben an, und kein Telefon, Mac oder Windows-PC gibt Geheimnisse frei. Unter Linux installiert das .deb- oder .rpm-Paket diese Bestätigung; ein AppImage kann das nicht.</string>
     <string name="secretsApprovalCannotConfirmNoPassword">Dieser Computer kann nicht bestätigen, dass du es bist, darum bietet er kein Erlauben an, und kein Telefon, Mac oder Windows-PC gibt Geheimnisse frei. Dein Windows-Konto hat kein Passwort: Lege eines unter Windows-Einstellungen, Konten, Anmeldeoptionen fest.</string>
-    <string name="secretsApprovalCannotConfirmNoSensor">Dieser Computer kann nicht bestätigen, dass du es bist, darum bietet er kein Erlauben an, und kein Telefon, Mac oder Windows-PC gibt Geheimnisse frei. Dieser Mac hat keinen Touch ID-Sensor: Wenn er einen Apple Chip hat, kopple ein Magic Keyboard mit Touch ID, um damit zu bestätigen.</string>
+    <string name="secretsApprovalCannotConfirmNoSensor">Dieser Computer kann nicht bestätigen, dass du es bist, darum bietet er kein Erlauben an, und kein Telefon, Mac oder Windows-PC gibt Geheimnisse frei. Dieser Mac akzeptiert nie sein Passwort und hat keinen Touch ID-Sensor: Wenn er einen Apple Chip hat, kopple ein Magic Keyboard mit Touch ID, um damit zu bestätigen.</string>
     <string name="secretsApprovalChanged">Etwas, das diese Anfrage nutzen würde, hat sich geändert, deshalb lief nichts. Das Crewmitglied kann erneut fragen.</string>
     <string name="secretsApprovalChecked">Alles, was überprüft wurde</string>
     <string name="secretsApprovalComputer">Auf Computer</string>
@@ -5613,7 +5613,7 @@
     <string name="secretsBringPicks">Hake jedes Geheimnis an, das übernommen werden soll</string>
     <string name="secretsBringReplaces">Schon in Geheimnisse, Version %1$s. Anhaken, um es zu ersetzen.</string>
     <string name="secretsDeny">Nicht jetzt</string>
-    <string name="secretsDevicesNeedsTouchId">%1$s braucht Touch ID, bevor er freigeben kann. Kopple an einem Mac mit Apple Chip ein Magic Keyboard mit Touch ID.</string>
+    <string name="secretsDevicesNeedsTouchId">%1$s akzeptiert nie sein Passwort und hat keinen Touch ID-Sensor, darum kann er noch nicht freigeben. Kopple an einem Mac mit Apple Chip ein Magic Keyboard mit Touch ID.</string>
     <string name="secretsDevicesNeedsWindowsHello">%1$s braucht Windows Hello, bevor er freigeben kann. Richte auf %1$s eine PIN, einen Fingerabdruck oder die Gesichtserkennung ein: Windows-Einstellungen, Konten, Anmeldeoptionen.</string>
     <string name="secretsEnrollConfirmHere">Das System bittet dich um eine Bestätigung.</string>
     <string name="secretsEnrollConfirmOn">%2$s kann nicht bestätigen, dass du es bist. Bestätige das darum auf %1$s, das nach seiner eigenen Bestätigung fragt.</string>
@@ -5633,7 +5633,7 @@
         <item quantity="other">%1$s Nutzungen der Geheimnisse auf %2$s für ihre Aufgaben erlauben</item>
     </plurals>
     <string name="secretsMacHomeCannotConfirm">%2$s kann nicht bestätigen, dass du es bist. Erlaube diese Nutzung darum auf %1$s.</string>
-    <string name="secretsMacNoTouchId">Dieser Mac kann erst Geheimnisse freigeben, wenn er Touch ID hat. Kopple an einem Mac mit Apple Chip ein Magic Keyboard mit Touch ID, oder erlaube diese Verwendung auf %1$s.</string>
+    <string name="secretsMacNoTouchId">Dieser Mac akzeptiert nie sein Passwort und hat keinen Touch ID-Sensor, darum kann er keine Geheimnisse freigeben. Kopple an einem Mac mit Apple Chip ein Magic Keyboard mit Touch ID, oder erlaube diese Verwendung auf %1$s.</string>
     <string name="secretsMacSaveOnHomeTask">Speichere eine Entscheidung auf %1$s. Dieser Computer kann nur für dieses Mal oder für diese Aufgabe erlauben.</string>
     <string name="secretsMoveReasonApprovers">Die Geheimnisse und freigebenden Geräte deines ersten Offiziers auf %1$s übertragen, so versiegelt, dass nur %1$s sie öffnen kann.</string>
     <string name="secretsMoveReplaceReason">Die Geheimnisse verwenden, die dein erster Offizier von seinem früheren Computer mitgebracht hat, die auf diesem Computer gespeicherten Werte ersetzen, alle gespeicherten Berechtigungen zurücksetzen und die mitgebrachten freigebenden Geräte behalten.</string>
@@ -8097,7 +8097,7 @@
     <string name="settingsSecretsCrewOffNix">Installiere Infinitary in deiner NixOS-Systemkonfiguration statt in einem Benutzerprofil: Das installiert die Bestätigung.</string>
     <string name="settingsSecretsCrewOffNoDesktop">Dieser Computer hat keinen Desktop an seinem eigenen Bildschirm, wo polkit dich fragen könnte. Richte stattdessen ein Telefon, einen Mac oder einen Windows-PC ein, der Geheimnisse freigibt: Schalte auf einem Computer, der deinen ersten Offizier steuert, unter Einstellungen → Geräte in der Zeile dieses Geräts die Option Gibt Geheimnisse frei ein.</string>
     <string name="settingsSecretsCrewOffNoPassword">Dein Windows-Konto hat kein Passwort, darum hat Windows nichts, wonach es dich fragen kann. Lege unter Windows-Einstellungen, Konten, Anmeldeoptionen ein Passwort fest; dort kannst du auch Windows Hello einrichten.</string>
-    <string name="settingsSecretsCrewOffNoSensor">Dieser Computer hat keinen Touch ID-Sensor, und Geheimnisse bestätigt nur mit Touch ID, dass du es bist, nie mit dem Passwort. Kopple an einem Mac mit Apple Chip ein Magic Keyboard mit Touch ID, um damit zu bestätigen.</string>
+    <string name="settingsSecretsCrewOffNoSensor">Dieser Mac akzeptiert nie sein Passwort und hat keinen Touch ID-Sensor, darum kann er nicht bestätigen, dass du es bist. Kopple an einem Mac mit Apple Chip ein Magic Keyboard mit Touch ID, um hier zu bestätigen.</string>
     <string name="settingsSecretsCrewOffNote">Aus, bis dieser Computer bestätigen kann, dass du es bist</string>
     <string name="settingsSecretsCrewOffNoteThere">Aus, bis %1$s bestätigen kann, dass du es bist</string>
     <string name="settingsSecretsCrewOffOther">Starte Infinitary aus deiner eigenen angemeldeten Desktop-Sitzung, wo es bestätigen kann, dass du es bist.</string>
@@ -8146,6 +8146,21 @@
     <string name="settingsSecretsMove">Aus einem anderen Werkzeug übernehmen</string>
     <string name="settingsSecretsMoveDraft">Übernimm mit einem Crewmitglied auf deinem eigenen Computer meine Geheimnisse in Infinitary aus\u0020</string>
     <string name="settingsSecretsNamePlaceholder">Zum Beispiel: Website-Veröffentlichung</string>
+    <string name="settingsSecretsNeverPassword">Passwort dieses Mac nie akzeptieren</string>
+    <string name="settingsSecretsNeverPasswordOff">Das Passwort dieses Mac gibt Geheimnis-Verwendungen frei, wie Touch ID. Schalte das für einen Mac ein, an dem niemand sitzt, damit seine Verwendungen auf deinem Telefon oder einem anderen Computer freigegeben werden.</string>
+    <string name="settingsSecretsNeverPasswordOffNote">Zum Ausschalten braucht es Touch ID an diesem Mac.</string>
+    <string name="settingsSecretsNeverPasswordOffNoteThere">Zum Ausschalten braucht es Touch ID an %1$s.</string>
+    <string name="settingsSecretsNeverPasswordOffThere">Das Passwort auf %1$s gibt Geheimnis-Verwendungen frei, wie Touch ID. Schalte das für einen Mac ein, an dem niemand sitzt, damit seine Verwendungen auf deinem Telefon oder einem anderen Computer freigegeben werden.</string>
+    <string name="settingsSecretsNeverPasswordOn">Geheimnis-Verwendungen hier werden auf deinem Telefon oder einem anderen Computer freigegeben, oder mit Touch ID an diesem Mac. Das Passwort dieses Mac wird nie akzeptiert, darum kann ein Programm, das es kennt, nichts freigeben.</string>
+    <string name="settingsSecretsNeverPasswordOnThere">Geheimnis-Verwendungen auf %1$s werden auf deinem Telefon oder einem anderen Computer freigegeben, oder mit Touch ID an %1$s. Sein Passwort wird nie akzeptiert, darum kann ein Programm, das es kennt, nichts freigeben.</string>
+    <string name="settingsSecretsNeverPasswordReason">das Passwort dieses Mac wieder für Geheimnis-Verwendungen zu akzeptieren</string>
+    <string name="settingsSecretsNeverPasswordRefused">Touch ID hat nicht bestätigt, dass du es bist, darum akzeptiert dieser Mac sein Passwort weiterhin nie.</string>
+    <string name="settingsSecretsNeverPasswordSavedOff">Dieser Mac akzeptiert sein Passwort wieder für Geheimnis-Verwendungen.</string>
+    <string name="settingsSecretsNeverPasswordSavedOn">Dieser Mac akzeptiert sein Passwort nicht mehr für Geheimnis-Verwendungen.</string>
+    <string name="settingsSecretsNeverPasswordSavedOnThere">%1$s akzeptiert sein Passwort nicht mehr für Geheimnis-Verwendungen.</string>
+    <string name="settingsSecretsNeverPasswordThere">Passwort auf %1$s nie akzeptieren</string>
+    <string name="settingsSecretsNeverPasswordUnsaved">Dieser Mac konnte die Änderung nicht speichern. Versuche es noch einmal.</string>
+    <string name="settingsSecretsNeverPasswordUnsavedThere">%1$s konnte die Änderung nicht speichern. Versuche es noch einmal.</string>
     <string name="settingsSecretsNewRefused">Dieser Computer kann nicht bestätigen, dass du es bist, darum könnte kein Crewmitglied ein neues Geheimnis nutzen. Nichts wurde aufbewahrt.</string>
     <string name="settingsSecretsNoExport">Kein Export gespeichert.</string>
     <string name="settingsSecretsNoHistory">Kein Verlauf aufgezeichnet.</string>

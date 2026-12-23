@@ -5292,7 +5292,7 @@
     <string name="secretsApprovalAskedApp">由 Infinitary 自己提出，不是某項任務。</string>
     <string name="secretsApprovalCannotConfirm">這台電腦無法確認是你本人，因此不提供允許，也沒有手機、Mac 或 Windows 電腦核准使用機密。在 Linux 上，.deb 或 .rpm 安裝套件會安裝這項確認；AppImage 無法安裝。</string>
     <string name="secretsApprovalCannotConfirmNoPassword">這台電腦無法確認是你本人，因此不提供允許，也沒有手機、Mac 或 Windows 電腦核准使用機密。你的 Windows 帳戶沒有密碼：請在 Windows 設定、帳戶、登入選項中設定一個。</string>
-    <string name="secretsApprovalCannotConfirmNoSensor">這台電腦無法確認是你本人，因此不提供允許，也沒有手機、Mac 或 Windows 電腦核准使用機密。這台 Mac 沒有 Touch ID 感應器：如果它搭載 Apple 晶片，請配對具備 Touch ID 的巧控鍵盤，即可用它確認。</string>
+    <string name="secretsApprovalCannotConfirmNoSensor">這台電腦無法確認是你本人，因此不提供允許，也沒有手機、Mac 或 Windows 電腦核准使用機密。這台 Mac 從不接受它的密碼，也沒有 Touch ID 感應器：如果它搭載 Apple 晶片，請配對具備 Touch ID 的巧控鍵盤，即可用它確認。</string>
     <string name="secretsApprovalChanged">此請求要用到的內容已變更，因此沒有執行任何內容。船員可以再次請求。</string>
     <string name="secretsApprovalChecked">檢查過的全部內容</string>
     <string name="secretsApprovalComputer">所在電腦</string>
@@ -5406,7 +5406,7 @@
     <string name="secretsBringPicks">勾選要匯入的每項機密</string>
     <string name="secretsBringReplaces">已在機密中，版本 %1$s。勾選即可取代。</string>
     <string name="secretsDeny">暫時不要</string>
-    <string name="secretsDevicesNeedsTouchId">%1$s 需要有 Touch ID 才能核准。在搭載 Apple 晶片的 Mac 上，請配對具備 Touch ID 的巧控鍵盤。</string>
+    <string name="secretsDevicesNeedsTouchId">%1$s 從不接受它的密碼，也沒有 Touch ID 感應器，因此還不能核准。在搭載 Apple 晶片的 Mac 上，請配對具備 Touch ID 的巧控鍵盤。</string>
     <string name="secretsDevicesNeedsWindowsHello">%1$s 需要先設定 Windows Hello 才能核准。請在 %1$s 的 Windows 設定、帳戶、登入選項中設定 PIN、指紋或臉部辨識。</string>
     <string name="secretsEnrollConfirmHere">系統會請你確認。</string>
     <string name="secretsEnrollConfirmOn">%2$s 無法確認是你本人，請在 %1$s 上確認，它會請你在那台電腦上確認。</string>
@@ -5424,7 +5424,7 @@
         <item quantity="other">在 %2$s 上於各自任務中允許 %1$s 次機密使用</item>
     </plurals>
     <string name="secretsMacHomeCannotConfirm">%2$s 無法確認是你本人，請在 %1$s 上允許這次使用。</string>
-    <string name="secretsMacNoTouchId">這台 Mac 需要有 Touch ID 才能核准使用機密。在搭載 Apple 晶片的 Mac 上，請配對具備 Touch ID 的巧控鍵盤，或在 %1$s 上允許這次使用。</string>
+    <string name="secretsMacNoTouchId">這台 Mac 從不接受它的密碼，也沒有 Touch ID 感應器，因此無法核准使用機密。在搭載 Apple 晶片的 Mac 上，請配對具備 Touch ID 的巧控鍵盤，或在 %1$s 上允許這次使用。</string>
     <string name="secretsMacSaveOnHomeTask">請在 %1$s 上儲存決定。這台電腦只能允許僅此一次或在此任務中允許。</string>
     <string name="secretsMoveReasonApprovers">把你的大副的機密和核准裝置搬到 %1$s，密封後只有 %1$s 能打開。</string>
     <string name="secretsMoveReplaceReason">使用大副從之前的電腦帶來的機密，取代這台電腦上儲存的值，重設所有已儲存的權限，並保留它帶來的核准裝置。</string>
@@ -7820,7 +7820,7 @@
     <string name="settingsSecretsCrewOffNix">請把 Infinitary 安裝在 NixOS 系統設定中，而不是使用者設定檔中：這樣會安裝這項確認。</string>
     <string name="settingsSecretsCrewOffNoDesktop">這台電腦本機的螢幕上沒有可供 polkit 詢問你的桌面。請改為設定一支手機、Mac 或 Windows 電腦來核准使用機密：在控制你的大副的電腦上，打開設定 → 裝置，在那台裝置的那一列開啟「核准使用機密」。</string>
     <string name="settingsSecretsCrewOffNoPassword">你的 Windows 帳戶沒有密碼，因此 Windows 沒有可向你確認的內容。請在 Windows 設定、帳戶、登入選項中設定密碼，也可以在那裡設定 Windows Hello。</string>
-    <string name="settingsSecretsCrewOffNoSensor">這台電腦沒有 Touch ID 感應器，機密只接受 Touch ID 來確認是你本人，從不接受密碼。在搭載 Apple 晶片的 Mac 上，配對具備 Touch ID 的巧控鍵盤，即可用它確認。</string>
+    <string name="settingsSecretsCrewOffNoSensor">這台 Mac 從不接受它的密碼，也沒有 Touch ID 感應器，因此無法確認是你本人。在搭載 Apple 晶片的 Mac 上，配對具備 Touch ID 的巧控鍵盤，即可在這裡確認。</string>
     <string name="settingsSecretsCrewOffNote">在這台電腦能確認是你本人之前保持關閉</string>
     <string name="settingsSecretsCrewOffNoteThere">在 %1$s 能確認是你本人之前保持關閉</string>
     <string name="settingsSecretsCrewOffOther">請從你自己已登入的桌面工作階段啟動 Infinitary，在那裡它可以確認是你本人。</string>
@@ -7869,6 +7869,21 @@
     <string name="settingsSecretsMove">從其他工具移入</string>
     <string name="settingsSecretsMoveDraft">請在你自己的電腦上派一位船員，把我的機密從這個工具移入 Infinitary：</string>
     <string name="settingsSecretsNamePlaceholder">例如：網站部署</string>
+    <string name="settingsSecretsNeverPassword">從不接受這台 Mac 的密碼</string>
+    <string name="settingsSecretsNeverPasswordOff">這台 Mac 的密碼和 Touch ID 一樣可以核准使用機密。對於沒人坐在前面的 Mac，請開啟此項，讓它的使用改由你的手機或另一台電腦核准。</string>
+    <string name="settingsSecretsNeverPasswordOffNote">關閉此項需要在這台 Mac 上使用 Touch ID。</string>
+    <string name="settingsSecretsNeverPasswordOffNoteThere">關閉此項需要在 %1$s 上使用 Touch ID。</string>
+    <string name="settingsSecretsNeverPasswordOffThere">%1$s 的密碼和 Touch ID 一樣可以核准使用機密。對於沒人坐在前面的 Mac，請開啟此項，讓它的使用改由你的手機或另一台電腦核准。</string>
+    <string name="settingsSecretsNeverPasswordOn">這裡的機密使用由你的手機或另一台電腦核准，或在這台 Mac 上用 Touch ID 核准。這台 Mac 的密碼從不被接受，因此知道密碼的程式也無法核准。</string>
+    <string name="settingsSecretsNeverPasswordOnThere">%1$s 上的機密使用由你的手機或另一台電腦核准，或在 %1$s 上用 Touch ID 核准。它的密碼從不被接受，因此知道密碼的程式也無法核准。</string>
+    <string name="settingsSecretsNeverPasswordReason">重新接受這台 Mac 的密碼來核准使用機密</string>
+    <string name="settingsSecretsNeverPasswordRefused">Touch ID 沒有確認是你本人，因此這台 Mac 仍然從不接受它的密碼。</string>
+    <string name="settingsSecretsNeverPasswordSavedOff">這台 Mac 重新接受它的密碼來核准使用機密。</string>
+    <string name="settingsSecretsNeverPasswordSavedOn">這台 Mac 不再接受它的密碼來核准使用機密。</string>
+    <string name="settingsSecretsNeverPasswordSavedOnThere">%1$s 不再接受它的密碼來核准使用機密。</string>
+    <string name="settingsSecretsNeverPasswordThere">從不接受 %1$s 的密碼</string>
+    <string name="settingsSecretsNeverPasswordUnsaved">這台 Mac 無法儲存這項變更。請再試一次。</string>
+    <string name="settingsSecretsNeverPasswordUnsavedThere">%1$s 無法儲存這項變更。請再試一次。</string>
     <string name="settingsSecretsNewRefused">這台電腦無法確認是你本人，所以船員都無法使用新的機密。沒有保存任何內容。</string>
     <string name="settingsSecretsNoExport">沒有儲存匯出檔案。</string>
     <string name="settingsSecretsNoHistory">沒有歷史紀錄。</string>

@@ -54,6 +54,7 @@ import { useFirstMatePlace } from "../devices/useFirstMatePlace";
 import { isView } from "../devices/viewWords";
 import { ActionRule } from "./IntegrationRule";
 import { KeyringPasswordForm } from "./KeyringPasswordForm";
+import { NeverPasswordRow } from "./NeverPasswordRow";
 import { PolicyLockedLine, useManagedPolicy } from "./policyLock";
 import { SecretQuestion } from "./SecretQuestion";
 import { startSecretsMove } from "./secretsMove";
@@ -747,6 +748,9 @@ function SecretsPage() {
                     <ApprovalDevices asking={{ view, asked, ask, answer, busy }} />
                   </QuietRow>
                 </div>
+                {view.neverPassword !== undefined && (
+                  <NeverPasswordRow on={view.neverPassword} there={there} busy={busy} act={act} />
+                )}
               </div>
               <div className="fm-secrets-group">
                 <SectionLabel>{SECRETS_WORDS.historyAndRecovery}</SectionLabel>

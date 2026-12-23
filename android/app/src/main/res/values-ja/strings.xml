@@ -5292,7 +5292,7 @@
     <string name="secretsApprovalAskedApp">タスクではなく、Infinitary 自身が頼んでいます。</string>
     <string name="secretsApprovalCannotConfirm">このコンピュータではご本人の確認ができないため、許可は表示されません。また、シークレットの使用を承認する電話、Mac、Windows PC もありません。Linuxでは、.debまたは.rpmパッケージがこの確認を入れます。AppImageでは入れられません。</string>
     <string name="secretsApprovalCannotConfirmNoPassword">このコンピューターではご本人の確認ができないため、許可は表示されません。また、シークレットの使用を承認するスマートフォン、Mac、Windows PCもありません。お使いの Windows アカウントにはパスワードがありません。Windows の設定、アカウント、サインイン オプションで設定してください。</string>
-    <string name="secretsApprovalCannotConfirmNoSensor">このコンピューターではご本人の確認ができないため、許可は表示されません。また、シークレットの使用を承認するスマートフォン、Mac、Windows PCもありません。この Mac には Touch ID センサーがありません。Appleシリコン搭載の Mac なら、Touch ID 搭載 Magic Keyboard をペアリングすると、それで確認できます。</string>
+    <string name="secretsApprovalCannotConfirmNoSensor">このコンピューターではご本人の確認ができないため、許可は表示されません。また、シークレットの使用を承認するスマートフォン、Mac、Windows PCもありません。この Mac はパスワードを受け付けず、Touch ID センサーもありません。Appleシリコン搭載の Mac なら、Touch ID 搭載 Magic Keyboard をペアリングすると、それで確認できます。</string>
     <string name="secretsApprovalChanged">このリクエストが使うものが変わったため、何も実行されませんでした。乗組員はもう一度依頼できます。</string>
     <string name="secretsApprovalChecked">確認したことすべて</string>
     <string name="secretsApprovalComputer">コンピューター</string>
@@ -5406,7 +5406,7 @@
     <string name="secretsBringPicks">取り込むシークレットにチェックを入れてください</string>
     <string name="secretsBringReplaces">すでにシークレットにあります（バージョン %1$s）。置き換えるにはチェックを入れてください。</string>
     <string name="secretsDeny">今はしない</string>
-    <string name="secretsDevicesNeedsTouchId">%1$sで承認するには Touch ID が必要です。Appleシリコン搭載の Mac なら、Touch ID 搭載 Magic Keyboard をペアリングしてください。</string>
+    <string name="secretsDevicesNeedsTouchId">%1$sはパスワードを受け付けず、Touch ID センサーもないため、まだ承認できません。Appleシリコン搭載の Mac なら、Touch ID 搭載 Magic Keyboard をペアリングしてください。</string>
     <string name="secretsDevicesNeedsWindowsHello">%1$sで承認するには Windows Hello が必要です。%1$sの Windows の設定、アカウント、サインイン オプションで、PIN、指紋、または顔認証を設定してください。</string>
     <string name="secretsEnrollConfirmHere">システムが確認を求めます。</string>
     <string name="secretsEnrollConfirmOn">%2$s ではご本人の確認ができません。%1$s で確認してください。%1$s が自身の確認を求めます。</string>
@@ -5424,7 +5424,7 @@
         <item quantity="other">%2$s でシークレットの使用 %1$s 件をそれぞれのタスクで許可する</item>
     </plurals>
     <string name="secretsMacHomeCannotConfirm">%2$s ではご本人の確認ができません。%1$s でこの使用を許可してください。</string>
-    <string name="secretsMacNoTouchId">この Mac は Touch ID が使えるようになるまで、シークレットの使用を承認できません。Appleシリコン搭載の Mac なら Touch ID 搭載 Magic Keyboard をペアリングするか、%1$sでこの使用を許可してください。</string>
+    <string name="secretsMacNoTouchId">この Mac はパスワードを受け付けず、Touch ID センサーもないため、シークレットの使用を承認できません。Appleシリコン搭載の Mac なら Touch ID 搭載 Magic Keyboard をペアリングするか、%1$sでこの使用を許可してください。</string>
     <string name="secretsMacSaveOnHomeTask">%1$sで決定を保存してください。このコンピューターで許可できるのは今回のみか、このタスクでの許可です。</string>
     <string name="secretsMoveReasonApprovers">一等航海士のシークレットと承認するデバイスを %1$s へ移し、%1$s だけが開けるように封をします。</string>
     <string name="secretsMoveReplaceReason">一等航海士が以前のコンピューターから持ってきたシークレットを使い、このコンピューターに保存された値を置き換え、保存されたすべての許可をリセットし、持ってきた承認するデバイスを残します。</string>
@@ -7820,7 +7820,7 @@
     <string name="settingsSecretsCrewOffNix">ユーザープロファイルではなく、NixOSのシステム設定にInfinitaryを入れてください。そうすると確認が入ります。</string>
     <string name="settingsSecretsCrewOffNoDesktop">このコンピューター自体の画面には、polkitが確認を求められるデスクトップがありません。代わりに、シークレットの使用を承認するスマートフォン、Mac、Windows PCを設定してください。一等航海士の操作を行うコンピューターで「設定 → デバイス」を開き、そのデバイスの行にある「シークレットの使用を承認」をオンにします。</string>
     <string name="settingsSecretsCrewOffNoPassword">お使いの Windows アカウントにはパスワードがないため、Windows が確認を求められるものがありません。Windows の設定、アカウント、サインイン オプションでパスワードを設定してください。Windows Hello もそこで設定できます。</string>
-    <string name="settingsSecretsCrewOffNoSensor">このコンピューターには Touch ID センサーがなく、シークレットはご本人の確認に Touch ID だけを使い、パスワードは使いません。Appleシリコン搭載の Mac なら、Touch ID 搭載 Magic Keyboard をペアリングすると、それで確認できます。</string>
+    <string name="settingsSecretsCrewOffNoSensor">この Mac はパスワードを受け付けず、Touch ID センサーもないため、ご本人の確認ができません。Appleシリコン搭載の Mac なら、Touch ID 搭載 Magic Keyboard をペアリングすると、ここで確認できます。</string>
     <string name="settingsSecretsCrewOffNote">このコンピュータでご本人の確認ができるまでオフです</string>
     <string name="settingsSecretsCrewOffNoteThere">%1$s でご本人の確認ができるまでオフです</string>
     <string name="settingsSecretsCrewOffOther">ご本人の確認ができるよう、サインイン済みのご自身のデスクトップセッションからInfinitaryを起動してください。</string>
@@ -7869,6 +7869,21 @@
     <string name="settingsSecretsMove">別のツールから移す</string>
     <string name="settingsSecretsMoveDraft">あなた自身のコンピューターで乗組員を1人つけて、次のツールからシークレットを Infinitary に移してください：</string>
     <string name="settingsSecretsNamePlaceholder">例：Web サイトのデプロイ</string>
+    <string name="settingsSecretsNeverPassword">この Mac のパスワードを受け付けない</string>
+    <string name="settingsSecretsNeverPasswordOff">この Mac のパスワードでも、Touch ID と同じようにシークレットの使用を承認できます。誰も前にいない Mac ではオンにすると、その使用をスマートフォンや別のコンピューターで承認するようになります。</string>
+    <string name="settingsSecretsNeverPasswordOffNote">オフにするには、この Mac で Touch ID が必要です。</string>
+    <string name="settingsSecretsNeverPasswordOffNoteThere">オフにするには、%1$sで Touch ID が必要です。</string>
+    <string name="settingsSecretsNeverPasswordOffThere">%1$sのパスワードでも、Touch ID と同じようにシークレットの使用を承認できます。誰も前にいない Mac ではオンにすると、その使用をスマートフォンや別のコンピューターで承認するようになります。</string>
+    <string name="settingsSecretsNeverPasswordOn">ここでのシークレットの使用は、スマートフォンや別のコンピューター、またはこの Mac の Touch ID で承認します。この Mac のパスワードは受け付けないため、パスワードを知っているプログラムでも承認できません。</string>
+    <string name="settingsSecretsNeverPasswordOnThere">%1$sでのシークレットの使用は、スマートフォンや別のコンピューター、または%1$sの Touch ID で承認します。そのパスワードは受け付けないため、パスワードを知っているプログラムでも承認できません。</string>
+    <string name="settingsSecretsNeverPasswordReason">シークレットの使用にこの Mac のパスワードを再び受け付ける</string>
+    <string name="settingsSecretsNeverPasswordRefused">Touch ID でご本人と確認できなかったため、この Mac は引き続きパスワードを受け付けません。</string>
+    <string name="settingsSecretsNeverPasswordSavedOff">この Mac は、シークレットの使用に再びパスワードを受け付けます。</string>
+    <string name="settingsSecretsNeverPasswordSavedOn">この Mac は、シークレットの使用にパスワードを受け付けなくなりました。</string>
+    <string name="settingsSecretsNeverPasswordSavedOnThere">%1$sは、シークレットの使用にパスワードを受け付けなくなりました。</string>
+    <string name="settingsSecretsNeverPasswordThere">%1$sのパスワードを受け付けない</string>
+    <string name="settingsSecretsNeverPasswordUnsaved">この Mac はその変更を保存できませんでした。もう一度お試しください。</string>
+    <string name="settingsSecretsNeverPasswordUnsavedThere">%1$sはその変更を保存できませんでした。もう一度お試しください。</string>
     <string name="settingsSecretsNewRefused">このコンピュータではご本人の確認ができないため、新しいシークレットはどの乗組員も使えません。何も保管していません。</string>
     <string name="settingsSecretsNoExport">書き出したファイルは保存されませんでした。</string>
     <string name="settingsSecretsNoHistory">記録された履歴はありません。</string>

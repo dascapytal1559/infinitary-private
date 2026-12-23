@@ -1,6 +1,11 @@
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import type { PasswordChoice } from "../../core/secrets/approvals";
 import { STANDBY_LOCK_REASON } from "../../core/standby/lock";
 import { createDarwinFreshAuthentication } from "./darwinFreshAuthentication";
+import { PASSWORD_CHOICE_FILE } from "./passwordChoice";
 
 // Intent: INF-1105 - fresh system authentication for a human Allow: the macOS
 // binding reaches LocalAuthentication, and a confirmation the system could not
@@ -110,6 +115,22 @@ describe("macOS fresh authentication after a failed confirmation", () => {
 
 type StandInMac = { biometryType: number; touchIdUsable: boolean };
 
+const appFolders: string[] = [];
+afterEach(() => {
+  for (const dir of appFolders.splice(0)) rmSync(dir, { recursive: true, force: true });
+});
+
+/**
+ * An app data folder holding the person's answer to Never accept this Mac's
+ * password, as Settings saves it, or none before they answer.
+ */
+function appFolder(choice?: PasswordChoice): string {
+  const dir = mkdtempSync(join(tmpdir(), "inf-password-choice-"));
+  appFolders.push(dir);
+  if (choice) writeFileSync(join(dir, PASSWORD_CHOICE_FILE), `{"choice":"${choice}"}\n`);
+  return dir;
+}
+
 /** Mocks koffi with this Mac's LocalAuthentication; the next import composes on it. */
 function standInMac(mac: StandInMac) {
   const { koffi, state } = fakeObjectiveC();
@@ -148,7 +169,7 @@ describe("the home's Secrets confirmation on a Mac without Touch ID", () => {
     vi.resetModules();
   });
 
-  async function homeSecrets(mac: StandInMac) {
+  async function homeSecrets(mac: StandInMac, dataDir = "/nowhere/Infinitary") {
     const state = standInMac(mac);
     shutKeychain();
     const { NATIVE_SECRETS } = await import("./nativeSecrets");
@@ -158,6 +179,7 @@ describe("the home's Secrets confirmation on a Mac without Touch ID", () => {
         unlock: async () => ({ kind: "failed", message: "not opened" }),
       },
       keychainPath: "/nowhere/login.keychain-db",
+      dataDir,
     });
     return { authentication: secrets?.authentication, state };
   }
@@ -186,6 +208,62 @@ describe("the home's Secrets confirmation on a Mac without Touch ID", () => {
     expect(await authentication?.confirm("Allow reading GITHUB_TOKEN for this task")).toBe(true);
     expect(state.policies).toEqual([2]);
   });
+
+  // Intent: INF-605 - Kun's design pass on this rule: "Replace the sensor test
+  // with a per-computer choice in Settings → Secrets, 'Never accept this
+  // computer's password'", and the captain's call that a Mac without a sensor,
+  // such as the headless Mac mini, keeps never accepting its password.
+  it("reads the switch as on where a Mac with no sensor has no answer, and off where one with a sensor has none", async () => {
+    const without = await homeSecrets({ biometryType: 0, touchIdUsable: false }, appFolder());
+    expect(without.authentication?.passwordSwitch?.on()).toBe(true);
+    const sensor = await homeSecrets({ biometryType: 1, touchIdUsable: true }, appFolder());
+    expect(sensor.authentication?.passwordSwitch?.on()).toBe(false);
+  });
+
+  // Intent: INF-605 - with the switch off, a Mac with no sensor accepts its
+  // password again: the person chose to, so it confirms with the password prompt.
+  it("asks Touch ID or the password on a Mac with no sensor whose switch is off", async () => {
+    const { authentication, state } = await homeSecrets(
+      { biometryType: 0, touchIdUsable: false },
+      appFolder("accept"),
+    );
+    expect(authentication?.passwordSwitch?.on()).toBe(false);
+    expect(await authentication?.available()).toBe(true);
+    expect(await authentication?.lacksSensor?.()).toBe(false);
+    expect(await authentication?.confirm("Allow reading GITHUB_TOKEN for this task")).toBe(true);
+    expect(state.policies).toEqual([2]);
+  });
+
+  // Intent: INF-605 - with the switch on, a Mac with a sensor asks Touch ID
+  // alone, so its password, which a program can hold, approves nothing.
+  it("asks Touch ID alone on a Mac with a sensor whose switch is on", async () => {
+    const { authentication, state } = await homeSecrets(
+      { biometryType: 1, touchIdUsable: true },
+      appFolder("never"),
+    );
+    expect(authentication?.passwordSwitch?.on()).toBe(true);
+    expect(await authentication?.lacksSensor?.()).toBe(false);
+    expect(await authentication?.confirm("Allow reading GITHUB_TOKEN for this task")).toBe(true);
+    expect(state.policies).toEqual([1]);
+  });
+
+  // Intent: INF-605 - the answer stays with this Mac's app folder and counts
+  // at the next confirmation, with no restart.
+  it("saves a turned switch in the app folder, and the next confirmation follows it", async () => {
+    const dir = appFolder();
+    const { authentication, state } = await homeSecrets(
+      { biometryType: 1, touchIdUsable: true },
+      dir,
+    );
+    expect(await authentication?.passwordSwitch?.set(true)).toBe(true);
+    expect(JSON.parse(readFileSync(join(dir, PASSWORD_CHOICE_FILE), "utf8"))).toEqual({
+      choice: "never",
+    });
+    expect(await authentication?.confirm("Allow reading GITHUB_TOKEN for this task")).toBe(true);
+    expect(await authentication?.passwordSwitch?.set(false)).toBe(true);
+    expect(await authentication?.confirm("Allow reading GITHUB_TOKEN for this task")).toBe(true);
+    expect(state.policies).toEqual([1, 2]);
+  });
 });
 
 describe("Reset Infinitary's own confirmation on a Mac without Touch ID", () => {
@@ -195,11 +273,11 @@ describe("Reset Infinitary's own confirmation on a Mac without Touch ID", () => 
     vi.resetModules();
   });
 
-  async function resetConfirmation(mac: StandInMac) {
+  async function resetConfirmation(mac: StandInMac, dir = "/nowhere/Infinitary") {
     const state = standInMac(mac);
     const { freshAuthenticationFor } = await import("../reset/freshAuthentication");
     const authentication = freshAuthenticationFor(
-      { kind: "flavor", flavor: "release", dir: "/nowhere/Infinitary" },
+      { kind: "flavor", flavor: "release", dir },
       "darwin",
     );
     return { authentication, state };
@@ -231,6 +309,17 @@ describe("Reset Infinitary's own confirmation on a Mac without Touch ID", () => 
     expect(await authentication?.confirm("reset Infinitary")).toBe(true);
     expect(state.policies).toEqual([2]);
   });
+
+  // Intent: INF-605 - the reset follows the app folder's Never accept this
+  // Mac's password, as Secrets do: turned on, a Mac with a sensor asks Touch ID alone.
+  it("asks Touch ID alone where the app folder's switch is on", async () => {
+    const { authentication, state } = await resetConfirmation(
+      { biometryType: 1, touchIdUsable: true },
+      appFolder("never"),
+    );
+    expect(await authentication?.confirm("reset Infinitary")).toBe(true);
+    expect(state.policies).toEqual([1]);
+  });
 });
 
 describe("approving for another computer on a Mac without Touch ID", () => {
@@ -241,14 +330,14 @@ describe("approving for another computer on a Mac without Touch ID", () => {
     vi.resetModules();
   });
 
-  async function approver(mac: StandInMac) {
+  async function approver(mac: StandInMac, dir = "/nowhere/Infinitary") {
     const state = standInMac(mac);
     shutKeychain();
     const { nativeApprover } = await import("./nativeSecrets");
     const { softwareSigner } = await import("../view/macApprover");
     const host = nativeApprover({
       platform: "darwin",
-      choice: { kind: "flavor", flavor: "release", dir: "/nowhere/Infinitary" },
+      choice: { kind: "flavor", flavor: "release", dir },
     });
     return {
       authentication: host && "authentication" in host ? host.authentication : undefined,
@@ -289,6 +378,19 @@ describe("approving for another computer on a Mac without Touch ID", () => {
     expect(await authentication?.confirm("Allow reading GITHUB_TOKEN for this task")).toBe(true);
     expect(state.policies).toEqual([2]);
   });
+
+  // Intent: INF-605 - an approving Mac follows its own app folder's Never
+  // accept this Mac's password: turned off on a Mac with no sensor, it keeps a
+  // key and signs with the password prompt.
+  it("needs nothing and asks Touch ID or the password where the switch is off on a Mac with no sensor", async () => {
+    const { authentication, signer, state } = await approver(
+      { biometryType: 0, touchIdUsable: false },
+      appFolder("accept"),
+    );
+    expect(await signer?.needs?.()).toBeUndefined();
+    expect(await authentication?.confirm("Allow reading GITHUB_TOKEN for this task")).toBe(true);
+    expect(state.policies).toEqual([2]);
+  });
 });
 
 describe("a copy's lock on a Mac without Touch ID", () => {
@@ -300,13 +402,13 @@ describe("a copy's lock on a Mac without Touch ID", () => {
   });
 
   /** The home's Keep Secrets there, as this Mac's lock keeper answers it. */
-  async function keepSecretsHere(mac: StandInMac) {
+  async function keepSecretsHere(mac: StandInMac, dataDir = "/nowhere/Infinitary") {
     const state = standInMac(mac);
     shutKeychain();
     const { nativeStandbyLock } = await import("./nativeSecrets");
     const { StandbyLockKeeper } = await import("../../core/standby/lock");
     const keeper = new StandbyLockKeeper(
-      nativeStandbyLock({ platform: "darwin", flavor: "release" }),
+      nativeStandbyLock({ platform: "darwin", flavor: "release", dataDir }),
       () => undefined,
     );
     const answer = await keeper.answer([
@@ -332,5 +434,17 @@ describe("a copy's lock on a Mac without Touch ID", () => {
     expect(answer.state).toBe("asking");
     await vi.waitFor(() => expect(state.evaluated).toEqual([STANDBY_LOCK_REASON]));
     expect(state.policies).toEqual([2]);
+  });
+
+  // Intent: INF-605 - a copy's lock follows the app folder's Never accept
+  // this Mac's password: turned on, a Mac with a sensor asks Touch ID alone.
+  it("asks Touch ID alone where the app folder's switch is on", async () => {
+    const { answer, state } = await keepSecretsHere(
+      { biometryType: 1, touchIdUsable: true },
+      appFolder("never"),
+    );
+    expect(answer.state).toBe("asking");
+    await vi.waitFor(() => expect(state.evaluated).toEqual([STANDBY_LOCK_REASON]));
+    expect(state.policies).toEqual([1]);
   });
 });

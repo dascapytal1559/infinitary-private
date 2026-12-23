@@ -4683,7 +4683,7 @@
 "secretsApprovalAskedApp" = "Von Infinitary selbst erbeten, nicht von einer Aufgabe.";
 "secretsApprovalCannotConfirm" = "Dieser Computer kann nicht bestätigen, dass du es bist, darum bietet er kein Erlauben an, und kein Telefon, Mac oder Windows-PC gibt Geheimnisse frei. Unter Linux installiert das .deb- oder .rpm-Paket diese Bestätigung; ein AppImage kann das nicht.";
 "secretsApprovalCannotConfirmNoPassword" = "Dieser Computer kann nicht bestätigen, dass du es bist, darum bietet er kein Erlauben an, und kein Telefon, Mac oder Windows-PC gibt Geheimnisse frei. Dein Windows-Konto hat kein Passwort: Lege eines unter Windows-Einstellungen, Konten, Anmeldeoptionen fest.";
-"secretsApprovalCannotConfirmNoSensor" = "Dieser Computer kann nicht bestätigen, dass du es bist, darum bietet er kein Erlauben an, und kein Telefon, Mac oder Windows-PC gibt Geheimnisse frei. Dieser Mac hat keinen Touch ID-Sensor: Wenn er einen Apple Chip hat, kopple ein Magic Keyboard mit Touch ID, um damit zu bestätigen.";
+"secretsApprovalCannotConfirmNoSensor" = "Dieser Computer kann nicht bestätigen, dass du es bist, darum bietet er kein Erlauben an, und kein Telefon, Mac oder Windows-PC gibt Geheimnisse frei. Dieser Mac akzeptiert nie sein Passwort und hat keinen Touch ID-Sensor: Wenn er einen Apple Chip hat, kopple ein Magic Keyboard mit Touch ID, um damit zu bestätigen.";
 "secretsApprovalChanged" = "Etwas, das diese Anfrage nutzen würde, hat sich geändert, deshalb lief nichts. Das Crewmitglied kann erneut fragen.";
 "secretsApprovalChecked" = "Alles, was überprüft wurde";
 "secretsApprovalComputer" = "Auf Computer";
@@ -4782,7 +4782,7 @@
 "secretsBringPicks" = "Hake jedes Geheimnis an, das übernommen werden soll";
 "secretsBringReplaces" = "Schon in Geheimnisse, Version %1$@. Anhaken, um es zu ersetzen.";
 "secretsDeny" = "Nicht jetzt";
-"secretsDevicesNeedsTouchId" = "%1$@ braucht Touch ID, bevor er freigeben kann. Kopple an einem Mac mit Apple Chip ein Magic Keyboard mit Touch ID.";
+"secretsDevicesNeedsTouchId" = "%1$@ akzeptiert nie sein Passwort und hat keinen Touch ID-Sensor, darum kann er noch nicht freigeben. Kopple an einem Mac mit Apple Chip ein Magic Keyboard mit Touch ID.";
 "secretsDevicesNeedsWindowsHello" = "%1$@ braucht Windows Hello, bevor er freigeben kann. Richte auf %1$@ eine PIN, einen Fingerabdruck oder die Gesichtserkennung ein: Windows-Einstellungen, Konten, Anmeldeoptionen.";
 "secretsEnrollConfirmHere" = "Das System bittet dich um eine Bestätigung.";
 "secretsEnrollConfirmOn" = "%2$@ kann nicht bestätigen, dass du es bist. Bestätige das darum auf %1$@, das nach seiner eigenen Bestätigung fragt.";
@@ -4794,7 +4794,7 @@
 "secretsKeySaveTitle" = "Separaten Wiederherstellungsschlüssel sichern";
 "secretsMacConfirmBring" = "einem Programm einmal aufbewahrte Schlüssel geben, um Geheimnisse auf %1$@ zu übernehmen";
 "secretsMacHomeCannotConfirm" = "%2$@ kann nicht bestätigen, dass du es bist. Erlaube diese Nutzung darum auf %1$@.";
-"secretsMacNoTouchId" = "Dieser Mac kann erst Geheimnisse freigeben, wenn er Touch ID hat. Kopple an einem Mac mit Apple Chip ein Magic Keyboard mit Touch ID, oder erlaube diese Verwendung auf %1$@.";
+"secretsMacNoTouchId" = "Dieser Mac akzeptiert nie sein Passwort und hat keinen Touch ID-Sensor, darum kann er keine Geheimnisse freigeben. Kopple an einem Mac mit Apple Chip ein Magic Keyboard mit Touch ID, oder erlaube diese Verwendung auf %1$@.";
 "secretsMacSaveOnHomeTask" = "Speichere eine Entscheidung auf %1$@. Dieser Computer kann nur für dieses Mal oder für diese Aufgabe erlauben.";
 "secretsMoveReasonApprovers" = "Die Geheimnisse und freigebenden Geräte deines ersten Offiziers auf %1$@ übertragen, so versiegelt, dass nur %1$@ sie öffnen kann.";
 "secretsMoveReplaceReason" = "Die Geheimnisse verwenden, die dein erster Offizier von seinem früheren Computer mitgebracht hat, die auf diesem Computer gespeicherten Werte ersetzen, alle gespeicherten Berechtigungen zurücksetzen und die mitgebrachten freigebenden Geräte behalten.";
@@ -6986,7 +6986,7 @@
 "settingsSecretsCrewOffNix" = "Installiere Infinitary in deiner NixOS-Systemkonfiguration statt in einem Benutzerprofil: Das installiert die Bestätigung.";
 "settingsSecretsCrewOffNoDesktop" = "Dieser Computer hat keinen Desktop an seinem eigenen Bildschirm, wo polkit dich fragen könnte. Richte stattdessen ein Telefon, einen Mac oder einen Windows-PC ein, der Geheimnisse freigibt: Schalte auf einem Computer, der deinen ersten Offizier steuert, unter Einstellungen → Geräte in der Zeile dieses Geräts die Option Gibt Geheimnisse frei ein.";
 "settingsSecretsCrewOffNoPassword" = "Dein Windows-Konto hat kein Passwort, darum hat Windows nichts, wonach es dich fragen kann. Lege unter Windows-Einstellungen, Konten, Anmeldeoptionen ein Passwort fest; dort kannst du auch Windows Hello einrichten.";
-"settingsSecretsCrewOffNoSensor" = "Dieser Computer hat keinen Touch ID-Sensor, und Geheimnisse bestätigt nur mit Touch ID, dass du es bist, nie mit dem Passwort. Kopple an einem Mac mit Apple Chip ein Magic Keyboard mit Touch ID, um damit zu bestätigen.";
+"settingsSecretsCrewOffNoSensor" = "Dieser Mac akzeptiert nie sein Passwort und hat keinen Touch ID-Sensor, darum kann er nicht bestätigen, dass du es bist. Kopple an einem Mac mit Apple Chip ein Magic Keyboard mit Touch ID, um hier zu bestätigen.";
 "settingsSecretsCrewOffNote" = "Aus, bis dieser Computer bestätigen kann, dass du es bist";
 "settingsSecretsCrewOffNoteThere" = "Aus, bis %1$@ bestätigen kann, dass du es bist";
 "settingsSecretsCrewOffOther" = "Starte Infinitary aus deiner eigenen angemeldeten Desktop-Sitzung, wo es bestätigen kann, dass du es bist.";
@@ -7035,6 +7035,21 @@
 "settingsSecretsMove" = "Aus einem anderen Werkzeug übernehmen";
 "settingsSecretsMoveDraft" = "Übernimm mit einem Crewmitglied auf deinem eigenen Computer meine Geheimnisse in Infinitary aus ";
 "settingsSecretsNamePlaceholder" = "Zum Beispiel: Website-Veröffentlichung";
+"settingsSecretsNeverPassword" = "Passwort dieses Mac nie akzeptieren";
+"settingsSecretsNeverPasswordOff" = "Das Passwort dieses Mac gibt Geheimnis-Verwendungen frei, wie Touch ID. Schalte das für einen Mac ein, an dem niemand sitzt, damit seine Verwendungen auf deinem Telefon oder einem anderen Computer freigegeben werden.";
+"settingsSecretsNeverPasswordOffNote" = "Zum Ausschalten braucht es Touch ID an diesem Mac.";
+"settingsSecretsNeverPasswordOffNoteThere" = "Zum Ausschalten braucht es Touch ID an %1$@.";
+"settingsSecretsNeverPasswordOffThere" = "Das Passwort auf %1$@ gibt Geheimnis-Verwendungen frei, wie Touch ID. Schalte das für einen Mac ein, an dem niemand sitzt, damit seine Verwendungen auf deinem Telefon oder einem anderen Computer freigegeben werden.";
+"settingsSecretsNeverPasswordOn" = "Geheimnis-Verwendungen hier werden auf deinem Telefon oder einem anderen Computer freigegeben, oder mit Touch ID an diesem Mac. Das Passwort dieses Mac wird nie akzeptiert, darum kann ein Programm, das es kennt, nichts freigeben.";
+"settingsSecretsNeverPasswordOnThere" = "Geheimnis-Verwendungen auf %1$@ werden auf deinem Telefon oder einem anderen Computer freigegeben, oder mit Touch ID an %1$@. Sein Passwort wird nie akzeptiert, darum kann ein Programm, das es kennt, nichts freigeben.";
+"settingsSecretsNeverPasswordReason" = "das Passwort dieses Mac wieder für Geheimnis-Verwendungen zu akzeptieren";
+"settingsSecretsNeverPasswordRefused" = "Touch ID hat nicht bestätigt, dass du es bist, darum akzeptiert dieser Mac sein Passwort weiterhin nie.";
+"settingsSecretsNeverPasswordSavedOff" = "Dieser Mac akzeptiert sein Passwort wieder für Geheimnis-Verwendungen.";
+"settingsSecretsNeverPasswordSavedOn" = "Dieser Mac akzeptiert sein Passwort nicht mehr für Geheimnis-Verwendungen.";
+"settingsSecretsNeverPasswordSavedOnThere" = "%1$@ akzeptiert sein Passwort nicht mehr für Geheimnis-Verwendungen.";
+"settingsSecretsNeverPasswordThere" = "Passwort auf %1$@ nie akzeptieren";
+"settingsSecretsNeverPasswordUnsaved" = "Dieser Mac konnte die Änderung nicht speichern. Versuche es noch einmal.";
+"settingsSecretsNeverPasswordUnsavedThere" = "%1$@ konnte die Änderung nicht speichern. Versuche es noch einmal.";
 "settingsSecretsNewRefused" = "Dieser Computer kann nicht bestätigen, dass du es bist, darum könnte kein Crewmitglied ein neues Geheimnis nutzen. Nichts wurde aufbewahrt.";
 "settingsSecretsNoExport" = "Kein Export gespeichert.";
 "settingsSecretsNoHistory" = "Kein Verlauf aufgezeichnet.";

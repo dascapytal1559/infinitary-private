@@ -15,6 +15,7 @@ import {
   SECRET_ROWS_WORDS,
   SECRET_USE_CARD,
   SECRETS_CREW_OFF_WORDS,
+  SECRETS_PASSWORD_WORDS,
   SECRETS_WORDS,
   type SecretAction,
   type SecretApprovals,
@@ -592,6 +593,7 @@ export class SecretsSettings {
         : undefined;
     const noPassword = allows !== "here" && (await owner.protected.lacksPassword());
     const noSensor = allows !== "here" && (await owner.protected.lacksSensor());
+    const neverPassword = owner.protected.passwordSwitch()?.on();
     const removalMac =
       allows === "elsewhere" && (!fromAnotherWindow() || askingViewLists(SIGNED_SECRET_REMOVALS))
         ? this.authorityChanges.removalMac(authority?.devices)?.label
@@ -671,6 +673,7 @@ export class SecretsSettings {
       ...(desktop ? { desktop } : {}),
       ...(noPassword ? { noPassword: true as const } : {}),
       ...(noSensor ? { noSensor: true as const } : {}),
+      ...(neverPassword !== undefined ? { neverPassword } : {}),
       ...(setup ? { setup } : {}),
       ...(owner.protected.needsRestart() ? { restart: true as const } : {}),
       ...((await keyringPasswordHere(this.options.keyringPassword, availability, setup))
@@ -1086,6 +1089,23 @@ export class SecretsSettings {
       case "always-on":
         await this.alwaysOn(owner, action.ref);
         break;
+      case "never-password": {
+        const words = SECRETS_PASSWORD_WORDS;
+        const there = remote ? (this.options.homeName?.() ?? HOME.the) : null;
+        // Off asks Touch ID at the first mate's Mac, which no other window can give.
+        if (there !== null && !action.on) {
+          this.message = words.offNote(there);
+          break;
+        }
+        const saved = await owner.protected.setPasswordSwitch(action.on, words.reason);
+        this.message =
+          saved === "saved"
+            ? words.saved(action.on, there)
+            : saved === "refused"
+              ? words.refused
+              : words.unsaved(there);
+        break;
+      }
       case "always-off": {
         const entries = await owner.protected.metadata();
         if (entries.some((entry) => entry.ref === action.ref && entry.discoverable))

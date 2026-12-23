@@ -7311,6 +7311,21 @@ settingsSecretsManagement
 settingsSecretsMove		
 settingsSecretsMoveDraft		
 settingsSecretsNamePlaceholder		
+settingsSecretsNeverPassword		
+settingsSecretsNeverPasswordOff		
+settingsSecretsNeverPasswordOffNote		
+settingsSecretsNeverPasswordOffNoteThere	mac	
+settingsSecretsNeverPasswordOffThere	mac	
+settingsSecretsNeverPasswordOn		
+settingsSecretsNeverPasswordOnThere	mac	
+settingsSecretsNeverPasswordReason		
+settingsSecretsNeverPasswordRefused		
+settingsSecretsNeverPasswordSavedOff		
+settingsSecretsNeverPasswordSavedOn		
+settingsSecretsNeverPasswordSavedOnThere	mac	
+settingsSecretsNeverPasswordThere	mac	
+settingsSecretsNeverPasswordUnsaved		
+settingsSecretsNeverPasswordUnsavedThere	mac	
 settingsSecretsNewRefused		
 settingsSecretsNoExport		
 settingsSecretsNoHistory		

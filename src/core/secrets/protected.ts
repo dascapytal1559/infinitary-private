@@ -7,6 +7,7 @@ import {
   type FreshAuthentication,
   LocalApprovals,
   type LocalProof,
+  type PasswordSwitch,
   RemoteApprovals,
   type RemoteDecision,
   type RowsDecision,
@@ -1519,6 +1520,34 @@ export class ProtectedSecrets implements SecretsBackend {
     } catch {
       return false;
     }
+  }
+
+  /** This Mac's Never accept its password switch (`FreshAuthentication.passwordSwitch`); none elsewhere. */
+  passwordSwitch(): PasswordSwitch | undefined {
+    return this.options.authentication?.passwordSwitch;
+  }
+
+  /**
+   * Turns Never accept this Mac's password on, or off once the person
+   * confirms here now. Turning it off asks under the switch, so Touch ID
+   * alone: the password it refuses never turns it off.
+   */
+  async setPasswordSwitch(
+    on: boolean,
+    reason: string,
+  ): Promise<"saved" | "refused" | "unavailable"> {
+    const choice = this.passwordSwitch();
+    if (!choice) return "unavailable";
+    if (!on) {
+      let confirmed = false;
+      try {
+        confirmed = (await this.options.authentication?.confirm(reason)) === true;
+      } catch {
+        /* No fresh confirmation leaves the switch on. */
+      }
+      if (!confirmed) return "refused";
+    }
+    return (await choice.set(on).catch(() => false)) ? "saved" : "unavailable";
   }
 
   copyValue(

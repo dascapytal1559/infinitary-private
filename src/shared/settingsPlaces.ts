@@ -69,6 +69,7 @@ export const SETTINGS_ROWS_WITHOUT_PLACES = [
   "delete-outside-data",
   "device-address",
   "home-update",
+  "never-password",
   "policy-address",
   "policy-held",
   "policy-local-yes",

@@ -11,6 +11,7 @@ import { createDarwinSecretCustody, loadDarwinCustodyApi } from "./darwinSecretC
 import type { KeychainFile } from "./keychainProcess";
 import { createLinuxFreshAuthentication, linuxDesktop } from "./linuxFreshAuthentication";
 import { createLinuxSecretCustody, loadLibsecretApi } from "./linuxSecretCustody";
+import { passwordChoiceIn } from "./passwordChoice";
 import { createWindowsFreshAuthentication, type WindowHandle } from "./windowsFreshAuthentication";
 import { createWindowsHelloSigner, loadWindowsHelloApi } from "./windowsHelloKey";
 import { createWindowsSecretCustody, loadWindowsCustodyApi } from "./windowsSecretCustody";
@@ -67,14 +68,17 @@ export const SECRET_STANDBY_NAMES: Readonly<Record<BuildFlavor, string>> = {
  * This computer's lock for the secrets kept with its copy: on macOS, Linux
  * and Windows, only on the person's own data folder, as Secrets are, and only
  * where the computer can confirm the person. The work mode keeps it; the
- * first mate reads it when it starts here from the copy. A Mac with no Touch
- * ID sensor asks Touch ID alone, as its Secrets do, so it keeps no lock: its
- * login password, which a program there can hold, would otherwise hand a
- * home a lock that opens every secret kept with the copy.
+ * first mate reads it when it starts here from the copy. A Mac that never
+ * accepts its password asks Touch ID alone, as its Secrets do, so without a
+ * sensor it keeps no lock: its login password, which a program there can
+ * hold, would otherwise hand a home a lock that opens every secret kept with
+ * the copy.
  */
 export function nativeStandbyLock(input: {
   platform: NodeJS.Platform;
   flavor: BuildFlavor | undefined;
+  /** The flavor's own data folder, which keeps a Mac's answer to Never accept this Mac's password. */
+  dataDir: string;
   /** The window a Windows confirmation belongs to; absent in a run with no window. */
   window?: () => WindowHandle | undefined;
 }): StandbyLockHost | undefined {
@@ -82,7 +86,9 @@ export function nativeStandbyLock(input: {
   const name = SECRET_STANDBY_NAMES[input.flavor];
   if (input.platform === "darwin") {
     const api = loadDarwinCustodyApi(accountKeychainPath());
-    const authentication = createDarwinFreshAuthentication({ touchIdOnlyWithoutSensor: true });
+    const authentication = createDarwinFreshAuthentication({
+      password: passwordChoiceIn(input.dataDir),
+    });
     if (!api || !authentication) return undefined;
     return { custody: createDarwinSecretCustody(api, { service: name }), authentication };
   }
@@ -111,9 +117,10 @@ export type NativeApprover = MacApproverHost;
  * This computer's approver, made when its window becomes a view of another
  * computer: only on macOS and Windows, only on the person's own data folder,
  * as Secrets are. A Mac's needs Touch ID or the password to confirm the
- * person, and Touch ID alone on a Mac with no sensor, as its Secrets do: there
- * the login password, which a program can hold, would sign for another
- * computer's asks, so that Mac keeps no key and says it needs Touch ID. A
+ * person, and Touch ID alone on a Mac that never accepts its password, as its
+ * Secrets do: there the login password, which a program can hold, would sign
+ * for another computer's asks, so without a sensor that Mac keeps no key and
+ * says it needs Touch ID. A
  * Windows PC's key is Windows Hello's, and where Windows Hello is not set up
  * the PC keeps none and says so.
  */
@@ -133,7 +140,9 @@ export function nativeApprover(input: {
   }
   if (input.platform !== "darwin") return undefined;
   const api = loadDarwinCustodyApi(accountKeychainPath());
-  const authentication = createDarwinFreshAuthentication({ touchIdOnlyWithoutSensor: true });
+  const authentication = createDarwinFreshAuthentication({
+    password: passwordChoiceIn(input.choice.dir),
+  });
   if (!api || !authentication) return undefined;
   const touchId = createDarwinFreshAuthentication({ touchIdOnly: true });
   return {
@@ -179,6 +188,8 @@ export type DarwinSecretsHost = {
   keychainFile: KeychainFile;
   /** The keychain file custody opens: the account's own login keychain unless a check names another. */
   keychainPath?: string;
+  /** The flavor's own data folder, which keeps the answer to Never accept this Mac's password. */
+  dataDir: string;
 };
 
 export type LinuxSecretsHost = {
@@ -212,7 +223,10 @@ export function nativeSecrets(
   if (input.choice.kind !== "flavor") return undefined;
   const name = SECRETS_CUSTODY_NAMES[input.choice.flavor];
   if (input.platform === "darwin")
-    return platforms.darwin(name, { keychainFile: input.keychainFile });
+    return platforms.darwin(name, {
+      keychainFile: input.keychainFile,
+      dataDir: input.choice.dir,
+    });
   if (input.platform === "linux")
     return platforms.linux(name, { screen: input.screen ?? (async () => true) });
   if (input.platform === "win32") return platforms.win32(name, { window: input.window });
@@ -276,7 +290,9 @@ export const NATIVE_SECRETS: NativeSecretsPlatforms = {
     const keychainPath = host.keychainPath ?? accountKeychainPath();
     const api = loadDarwinCustodyApi(keychainPath);
     if (!api) return undefined;
-    const authentication = createDarwinFreshAuthentication({ touchIdOnlyWithoutSensor: true });
+    const authentication = createDarwinFreshAuthentication({
+      password: passwordChoiceIn(host.dataDir),
+    });
     const custody = createDarwinSecretCustody(api, { service: name });
     return {
       custody,

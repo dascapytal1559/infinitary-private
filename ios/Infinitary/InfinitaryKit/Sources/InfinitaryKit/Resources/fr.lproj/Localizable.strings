@@ -4683,7 +4683,7 @@
 "secretsApprovalAskedApp" = "Demandé par Infinitary lui-même, pas par une tâche.";
 "secretsApprovalCannotConfirm" = "Cet ordinateur ne peut pas confirmer que c’est vous : il ne propose donc aucune autorisation, et aucun téléphone, Mac ni PC Windows n’approuve l’utilisation des secrets. Sous Linux, le paquet .deb ou .rpm installe cette confirmation ; une AppImage ne le peut pas.";
 "secretsApprovalCannotConfirmNoPassword" = "Cet ordinateur ne peut pas confirmer que c’est vous : il ne propose donc aucune autorisation, et aucun téléphone, Mac ni PC Windows n’approuve l’utilisation des secrets. Votre compte Windows n’a pas de mot de passe : définissez-en un dans Paramètres Windows, Comptes, Options de connexion.";
-"secretsApprovalCannotConfirmNoSensor" = "Cet ordinateur ne peut pas confirmer que c’est vous : il ne propose donc aucune autorisation, et aucun téléphone, Mac ni PC Windows n’approuve l’utilisation des secrets. Ce Mac n’a pas de capteur Touch ID : s’il a une puce Apple, jumelez un Magic Keyboard avec Touch ID pour confirmer avec celui-ci.";
+"secretsApprovalCannotConfirmNoSensor" = "Cet ordinateur ne peut pas confirmer que c’est vous : il ne propose donc aucune autorisation, et aucun téléphone, Mac ni PC Windows n’approuve l’utilisation des secrets. Ce Mac n’accepte jamais son mot de passe et n’a pas de capteur Touch ID : s’il a une puce Apple, jumelez un Magic Keyboard avec Touch ID pour confirmer avec celui-ci.";
 "secretsApprovalChanged" = "Quelque chose que cette demande utiliserait a changé, donc rien n’a été exécuté. L’équipier peut redemander.";
 "secretsApprovalChecked" = "Tout ce qui a été vérifié";
 "secretsApprovalComputer" = "Sur l’ordinateur";
@@ -4782,7 +4782,7 @@
 "secretsBringPicks" = "Cochez chaque secret à importer";
 "secretsBringReplaces" = "Déjà dans Secrets, version %1$@. Cochez pour le remplacer.";
 "secretsDeny" = "Pas maintenant";
-"secretsDevicesNeedsTouchId" = "%1$@ a besoin de Touch ID pour pouvoir approuver. Sur un Mac avec puce Apple, jumelez un Magic Keyboard avec Touch ID.";
+"secretsDevicesNeedsTouchId" = "%1$@ n’accepte jamais son mot de passe et n’a pas de capteur Touch ID : il ne peut donc pas encore approuver. Sur un Mac avec puce Apple, jumelez un Magic Keyboard avec Touch ID.";
 "secretsDevicesNeedsWindowsHello" = "%1$@ a besoin de Windows Hello pour pouvoir approuver. Sur %1$@, configurez un code PIN, une empreinte ou la reconnaissance faciale dans Paramètres Windows, Comptes, Options de connexion.";
 "secretsEnrollConfirmHere" = "Le système vous demandera de confirmer.";
 "secretsEnrollConfirmOn" = "%2$@ ne peut pas confirmer que c’est vous : confirmez donc ceci sur %1$@, qui demande sa propre confirmation.";
@@ -4794,7 +4794,7 @@
 "secretsKeySaveTitle" = "Enregistrer la clé de récupération séparée";
 "secretsMacConfirmBring" = "donner une fois des clés conservées à un programme pour importer des secrets sur %1$@";
 "secretsMacHomeCannotConfirm" = "%2$@ ne peut pas confirmer que c’est vous : autorisez donc cette utilisation sur %1$@.";
-"secretsMacNoTouchId" = "Ce Mac ne peut pas approuver l’utilisation des secrets tant qu’il n’a pas Touch ID. Sur un Mac avec puce Apple, jumelez un Magic Keyboard avec Touch ID, ou autorisez cette utilisation sur %1$@.";
+"secretsMacNoTouchId" = "Ce Mac n’accepte jamais son mot de passe et n’a pas de capteur Touch ID : il ne peut donc pas approuver l’utilisation des secrets. Sur un Mac avec puce Apple, jumelez un Magic Keyboard avec Touch ID, ou autorisez cette utilisation sur %1$@.";
 "secretsMacSaveOnHomeTask" = "Enregistrez une décision sur %1$@. Cet ordinateur ne peut autoriser que cette fois ou pour cette tâche.";
 "secretsMoveReasonApprovers" = "Déplacer les Secrets et les appareils d’approbation de votre second vers %1$@, scellés pour que seul %1$@ puisse les ouvrir.";
 "secretsMoveReplaceReason" = "Utiliser les Secrets que votre second a apportés de son ancien ordinateur, remplacer les valeurs stockées sur cet ordinateur, réinitialiser toutes les autorisations enregistrées et garder les appareils d’approbation qu’il a apportés.";
@@ -6986,7 +6986,7 @@
 "settingsSecretsCrewOffNix" = "Installez Infinitary dans la configuration système de NixOS plutôt que dans un profil utilisateur : cela installe la confirmation.";
 "settingsSecretsCrewOffNoDesktop" = "Cet ordinateur n’a pas de bureau sur son propre écran, où polkit pourrait vous le demander. Configurez plutôt un téléphone, un Mac ou un PC Windows pour approuver l’utilisation des secrets : sur un ordinateur qui contrôle votre second, activez Approuve l’utilisation des secrets sur la ligne de cet appareil dans Réglages → Appareils.";
 "settingsSecretsCrewOffNoPassword" = "Votre compte Windows n’a pas de mot de passe : Windows n’a donc rien à vous demander. Définissez un mot de passe dans Paramètres Windows, Comptes, Options de connexion, où vous pouvez aussi configurer Windows Hello.";
-"settingsSecretsCrewOffNoSensor" = "Cet ordinateur n’a pas de capteur Touch ID, et Secrets n’accepte que Touch ID pour confirmer que c’est vous, jamais le mot de passe. Sur un Mac avec puce Apple, jumelez un Magic Keyboard avec Touch ID pour confirmer avec celui-ci.";
+"settingsSecretsCrewOffNoSensor" = "Ce Mac n’accepte jamais son mot de passe et n’a pas de capteur Touch ID : il ne peut donc pas confirmer que c’est vous. Sur un Mac avec puce Apple, jumelez un Magic Keyboard avec Touch ID pour confirmer ici.";
 "settingsSecretsCrewOffNote" = "Désactivé tant que cet ordinateur ne peut pas confirmer que c’est vous";
 "settingsSecretsCrewOffNoteThere" = "Désactivé tant que %1$@ ne peut pas confirmer que c’est vous";
 "settingsSecretsCrewOffOther" = "Lancez Infinitary depuis votre propre session de bureau ouverte, où il peut confirmer que c’est vous.";
@@ -7035,6 +7035,21 @@
 "settingsSecretsMove" = "Importer d’un autre outil";
 "settingsSecretsMoveDraft" = "Avec un seul équipier sur votre propre ordinateur, importez mes secrets dans Infinitary depuis ";
 "settingsSecretsNamePlaceholder" = "Par exemple, Déploiement du site web";
+"settingsSecretsNeverPassword" = "Ne jamais accepter le mot de passe de ce Mac";
+"settingsSecretsNeverPasswordOff" = "Le mot de passe de ce Mac approuve l’utilisation des secrets, comme Touch ID. Activez cette option sur un Mac devant lequel personne ne se trouve, pour que ses utilisations soient approuvées depuis votre téléphone ou un autre ordinateur.";
+"settingsSecretsNeverPasswordOffNote" = "La désactiver demande Touch ID sur ce Mac.";
+"settingsSecretsNeverPasswordOffNoteThere" = "La désactiver demande Touch ID sur %1$@.";
+"settingsSecretsNeverPasswordOffThere" = "Le mot de passe sur %1$@ approuve l’utilisation des secrets, comme Touch ID. Activez cette option sur un Mac devant lequel personne ne se trouve, pour que ses utilisations soient approuvées depuis votre téléphone ou un autre ordinateur.";
+"settingsSecretsNeverPasswordOn" = "Les utilisations des secrets ici sont approuvées depuis votre téléphone ou un autre ordinateur, ou avec Touch ID sur ce Mac. Le mot de passe de ce Mac n’est jamais accepté : un programme qui le connaît ne peut donc pas les approuver.";
+"settingsSecretsNeverPasswordOnThere" = "Les utilisations des secrets sur %1$@ sont approuvées depuis votre téléphone ou un autre ordinateur, ou avec Touch ID sur %1$@. Son mot de passe n’est jamais accepté : un programme qui le connaît ne peut donc pas les approuver.";
+"settingsSecretsNeverPasswordReason" = "accepter de nouveau le mot de passe de ce Mac pour l’utilisation des secrets";
+"settingsSecretsNeverPasswordRefused" = "Touch ID n’a pas confirmé que c’est vous : ce Mac n’accepte donc toujours jamais son mot de passe.";
+"settingsSecretsNeverPasswordSavedOff" = "Ce Mac accepte de nouveau son mot de passe pour l’utilisation des secrets.";
+"settingsSecretsNeverPasswordSavedOn" = "Ce Mac n’accepte plus son mot de passe pour l’utilisation des secrets.";
+"settingsSecretsNeverPasswordSavedOnThere" = "%1$@ n’accepte plus son mot de passe pour l’utilisation des secrets.";
+"settingsSecretsNeverPasswordThere" = "Ne jamais accepter le mot de passe sur %1$@";
+"settingsSecretsNeverPasswordUnsaved" = "Ce Mac n’a pas pu enregistrer ce changement. Réessayez.";
+"settingsSecretsNeverPasswordUnsavedThere" = "%1$@ n’a pas pu enregistrer ce changement. Réessayez.";
 "settingsSecretsNewRefused" = "Cet ordinateur ne peut pas confirmer que c’est vous, donc aucun équipier ne pourrait utiliser un nouveau secret. Rien n’a été conservé.";
 "settingsSecretsNoExport" = "Aucune exportation enregistrée.";
 "settingsSecretsNoHistory" = "Aucun historique enregistré.";

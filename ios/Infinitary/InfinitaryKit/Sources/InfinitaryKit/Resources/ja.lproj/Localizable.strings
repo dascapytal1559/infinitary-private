@@ -4683,7 +4683,7 @@
 "secretsApprovalAskedApp" = "タスクではなく、Infinitary 自身が頼んでいます。";
 "secretsApprovalCannotConfirm" = "このコンピュータではご本人の確認ができないため、許可は表示されません。また、シークレットの使用を承認する電話、Mac、Windows PC もありません。Linuxでは、.debまたは.rpmパッケージがこの確認を入れます。AppImageでは入れられません。";
 "secretsApprovalCannotConfirmNoPassword" = "このコンピューターではご本人の確認ができないため、許可は表示されません。また、シークレットの使用を承認するスマートフォン、Mac、Windows PCもありません。お使いの Windows アカウントにはパスワードがありません。Windows の設定、アカウント、サインイン オプションで設定してください。";
-"secretsApprovalCannotConfirmNoSensor" = "このコンピューターではご本人の確認ができないため、許可は表示されません。また、シークレットの使用を承認するスマートフォン、Mac、Windows PCもありません。この Mac には Touch ID センサーがありません。Appleシリコン搭載の Mac なら、Touch ID 搭載 Magic Keyboard をペアリングすると、それで確認できます。";
+"secretsApprovalCannotConfirmNoSensor" = "このコンピューターではご本人の確認ができないため、許可は表示されません。また、シークレットの使用を承認するスマートフォン、Mac、Windows PCもありません。この Mac はパスワードを受け付けず、Touch ID センサーもありません。Appleシリコン搭載の Mac なら、Touch ID 搭載 Magic Keyboard をペアリングすると、それで確認できます。";
 "secretsApprovalChanged" = "このリクエストが使うものが変わったため、何も実行されませんでした。乗組員はもう一度依頼できます。";
 "secretsApprovalChecked" = "確認したことすべて";
 "secretsApprovalComputer" = "コンピューター";
@@ -4782,7 +4782,7 @@
 "secretsBringPicks" = "取り込むシークレットにチェックを入れてください";
 "secretsBringReplaces" = "すでにシークレットにあります（バージョン %1$@）。置き換えるにはチェックを入れてください。";
 "secretsDeny" = "今はしない";
-"secretsDevicesNeedsTouchId" = "%1$@で承認するには Touch ID が必要です。Appleシリコン搭載の Mac なら、Touch ID 搭載 Magic Keyboard をペアリングしてください。";
+"secretsDevicesNeedsTouchId" = "%1$@はパスワードを受け付けず、Touch ID センサーもないため、まだ承認できません。Appleシリコン搭載の Mac なら、Touch ID 搭載 Magic Keyboard をペアリングしてください。";
 "secretsDevicesNeedsWindowsHello" = "%1$@で承認するには Windows Hello が必要です。%1$@の Windows の設定、アカウント、サインイン オプションで、PIN、指紋、または顔認証を設定してください。";
 "secretsEnrollConfirmHere" = "システムが確認を求めます。";
 "secretsEnrollConfirmOn" = "%2$@ ではご本人の確認ができません。%1$@ で確認してください。%1$@ が自身の確認を求めます。";
@@ -4794,7 +4794,7 @@
 "secretsKeySaveTitle" = "アーカイブとは別の復元キーを保存";
 "secretsMacConfirmBring" = "%1$@ でシークレットを取り込むため、保管中のキーをプログラムに一度だけ渡す";
 "secretsMacHomeCannotConfirm" = "%2$@ ではご本人の確認ができません。%1$@ でこの使用を許可してください。";
-"secretsMacNoTouchId" = "この Mac は Touch ID が使えるようになるまで、シークレットの使用を承認できません。Appleシリコン搭載の Mac なら Touch ID 搭載 Magic Keyboard をペアリングするか、%1$@でこの使用を許可してください。";
+"secretsMacNoTouchId" = "この Mac はパスワードを受け付けず、Touch ID センサーもないため、シークレットの使用を承認できません。Appleシリコン搭載の Mac なら Touch ID 搭載 Magic Keyboard をペアリングするか、%1$@でこの使用を許可してください。";
 "secretsMacSaveOnHomeTask" = "%1$@で決定を保存してください。このコンピューターで許可できるのは今回のみか、このタスクでの許可です。";
 "secretsMoveReasonApprovers" = "一等航海士のシークレットと承認するデバイスを %1$@ へ移し、%1$@ だけが開けるように封をします。";
 "secretsMoveReplaceReason" = "一等航海士が以前のコンピューターから持ってきたシークレットを使い、このコンピューターに保存された値を置き換え、保存されたすべての許可をリセットし、持ってきた承認するデバイスを残します。";
@@ -6986,7 +6986,7 @@
 "settingsSecretsCrewOffNix" = "ユーザープロファイルではなく、NixOSのシステム設定にInfinitaryを入れてください。そうすると確認が入ります。";
 "settingsSecretsCrewOffNoDesktop" = "このコンピューター自体の画面には、polkitが確認を求められるデスクトップがありません。代わりに、シークレットの使用を承認するスマートフォン、Mac、Windows PCを設定してください。一等航海士の操作を行うコンピューターで「設定 → デバイス」を開き、そのデバイスの行にある「シークレットの使用を承認」をオンにします。";
 "settingsSecretsCrewOffNoPassword" = "お使いの Windows アカウントにはパスワードがないため、Windows が確認を求められるものがありません。Windows の設定、アカウント、サインイン オプションでパスワードを設定してください。Windows Hello もそこで設定できます。";
-"settingsSecretsCrewOffNoSensor" = "このコンピューターには Touch ID センサーがなく、シークレットはご本人の確認に Touch ID だけを使い、パスワードは使いません。Appleシリコン搭載の Mac なら、Touch ID 搭載 Magic Keyboard をペアリングすると、それで確認できます。";
+"settingsSecretsCrewOffNoSensor" = "この Mac はパスワードを受け付けず、Touch ID センサーもないため、ご本人の確認ができません。Appleシリコン搭載の Mac なら、Touch ID 搭載 Magic Keyboard をペアリングすると、ここで確認できます。";
 "settingsSecretsCrewOffNote" = "このコンピュータでご本人の確認ができるまでオフです";
 "settingsSecretsCrewOffNoteThere" = "%1$@ でご本人の確認ができるまでオフです";
 "settingsSecretsCrewOffOther" = "ご本人の確認ができるよう、サインイン済みのご自身のデスクトップセッションからInfinitaryを起動してください。";
@@ -7035,6 +7035,21 @@
 "settingsSecretsMove" = "別のツールから移す";
 "settingsSecretsMoveDraft" = "あなた自身のコンピューターで乗組員を1人つけて、次のツールからシークレットを Infinitary に移してください：";
 "settingsSecretsNamePlaceholder" = "例：Web サイトのデプロイ";
+"settingsSecretsNeverPassword" = "この Mac のパスワードを受け付けない";
+"settingsSecretsNeverPasswordOff" = "この Mac のパスワードでも、Touch ID と同じようにシークレットの使用を承認できます。誰も前にいない Mac ではオンにすると、その使用をスマートフォンや別のコンピューターで承認するようになります。";
+"settingsSecretsNeverPasswordOffNote" = "オフにするには、この Mac で Touch ID が必要です。";
+"settingsSecretsNeverPasswordOffNoteThere" = "オフにするには、%1$@で Touch ID が必要です。";
+"settingsSecretsNeverPasswordOffThere" = "%1$@のパスワードでも、Touch ID と同じようにシークレットの使用を承認できます。誰も前にいない Mac ではオンにすると、その使用をスマートフォンや別のコンピューターで承認するようになります。";
+"settingsSecretsNeverPasswordOn" = "ここでのシークレットの使用は、スマートフォンや別のコンピューター、またはこの Mac の Touch ID で承認します。この Mac のパスワードは受け付けないため、パスワードを知っているプログラムでも承認できません。";
+"settingsSecretsNeverPasswordOnThere" = "%1$@でのシークレットの使用は、スマートフォンや別のコンピューター、または%1$@の Touch ID で承認します。そのパスワードは受け付けないため、パスワードを知っているプログラムでも承認できません。";
+"settingsSecretsNeverPasswordReason" = "シークレットの使用にこの Mac のパスワードを再び受け付ける";
+"settingsSecretsNeverPasswordRefused" = "Touch ID でご本人と確認できなかったため、この Mac は引き続きパスワードを受け付けません。";
+"settingsSecretsNeverPasswordSavedOff" = "この Mac は、シークレットの使用に再びパスワードを受け付けます。";
+"settingsSecretsNeverPasswordSavedOn" = "この Mac は、シークレットの使用にパスワードを受け付けなくなりました。";
+"settingsSecretsNeverPasswordSavedOnThere" = "%1$@は、シークレットの使用にパスワードを受け付けなくなりました。";
+"settingsSecretsNeverPasswordThere" = "%1$@のパスワードを受け付けない";
+"settingsSecretsNeverPasswordUnsaved" = "この Mac はその変更を保存できませんでした。もう一度お試しください。";
+"settingsSecretsNeverPasswordUnsavedThere" = "%1$@はその変更を保存できませんでした。もう一度お試しください。";
 "settingsSecretsNewRefused" = "このコンピュータではご本人の確認ができないため、新しいシークレットはどの乗組員も使えません。何も保管していません。";
 "settingsSecretsNoExport" = "書き出したファイルは保存されませんでした。";
 "settingsSecretsNoHistory" = "記録された履歴はありません。";
