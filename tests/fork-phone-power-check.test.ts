@@ -4,7 +4,7 @@ import { join, resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { scratchDir } from "./helpers/scratchDirs";
 
-// INF-763's approved plan, part phone-line-script, as its review's answer moved it onto runner-up:
+// INF-763's approved plan, part phone-line-script:
 // ZM4's phone line takes a phone.yml job only while pmset reads AC Power. fork/phone-power-check.sh
 // is the machine check runner-up's `agent record-check` runs; it exits 0 to pass, and its first line
 // is the reason runner-up shows. pmset is a stand-in on PATH printing real readings.
