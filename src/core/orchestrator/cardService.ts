@@ -64,6 +64,7 @@ import {
 } from "./cardThreads";
 import { costCardId } from "./costLimits";
 import { ENDED_STAYS, EndedCards } from "./endedCards";
+import { withFrontWaiting } from "./frontCard";
 import { HostCardStack } from "./hostCardStack";
 import { withHostAnswerer } from "./hostCards";
 import { LANDED_CARD_ID, LandedCard } from "./landedCard";
@@ -502,7 +503,8 @@ export class CardService {
    * a live note. Only Got it acknowledges the note to its author.
    */
   pressNote(card: Card, submission?: unknown): "done" | "got-it" | undefined {
-    if (!this.cards.has(card.id) || cardPresentation(card) !== "note") return undefined;
+    if (!this.cards.has(card.id) || cardPresentation(card) !== "note" || this.isFront(card))
+      return undefined;
     if (card.id === LANDED_CARD_ID) {
       this.pressLanded(card, submission);
       return "got-it";
@@ -680,7 +682,7 @@ export class CardService {
   private snapshotInProjection(): Card[] {
     const asked = new Map<string, CardAsked | undefined>();
     this.evidence.pruneChanges();
-    return this.stagedVersions().map((staged) => {
+    const cards = this.stagedVersions().map((staged) => {
       const shown = {
         // Corner words and Done belong to the public view, not graph-free task flags;
         // Decline joins after the change marks, which compare the author's versions.
@@ -697,6 +699,7 @@ export class CardService {
         ...cardHostMarks(this.host.tasks, shown),
       };
     });
+    return withFrontWaiting(cards);
   }
 
   /** Accept only the released update actually drawn, never an old lifecycle or prepared successor. */
@@ -791,6 +794,10 @@ export class CardService {
   private onTheStage(card: Card): Card {
     const shown = this.stageVersion(card);
     const kind = cardPresentation(shown);
+    // A front card is put away by the minus and closed only by its author or
+    // its task's end (docs/card-threads.md, "A task's front card"), so it draws no button.
+    if (kind === "note" && this.isFront(card))
+      return { ...shown, corner: cardCornerOf(kind), front: {} };
     const record = card.taskId ? this.host.tasks.get(card.taskId) : undefined;
     const answer = record && this.answerNoteForTask(record.id);
     return {
@@ -811,6 +818,22 @@ export class CardService {
     };
   }
 
+  /** The open note its task's crewmate marked as the task's front card. */
+  isFront(card: Pick<Card, "id" | "taskId">): boolean {
+    return card.taskId !== undefined && this.host.cardStore.frontOf(card.taskId) === card.id;
+  }
+
+  /** The task's open front card's id (docs/card-threads.md, "A task's front card"). */
+  frontOf(taskId: string): string | undefined {
+    return this.host.cardStore.frontOf(taskId);
+  }
+
+  /** Marks the task's own open card as its front card; `undefined` unmarks the task's. */
+  markFront(taskId: string, cardId: string | undefined): void {
+    this.host.cardStore.markFront(taskId, cardId);
+    this.scheduleBroadcast();
+  }
+
   /** Saved note eligibility survives reading it, a restart and the author leaving. */
   answerNoteForTask(taskId: string): Card | undefined {
     const record = this.host.tasks.get(taskId);
@@ -823,6 +846,7 @@ export class CardService {
     const head = this.host.cardStore.newestHeadForTask(taskId, "crewmate");
     return head?.answering &&
       head.actions === 0 &&
+      this.host.cardStore.frontOf(taskId) !== head.id &&
       !head.continues &&
       head.awaiting === undefined &&
       head.status === "ready" &&
@@ -1558,7 +1582,8 @@ export class CardService {
       if (card.taskId !== taskId && asks !== taskId) continue;
       if (card.taskId === taskId && asks && options.keepNotes) continue;
       const crewNote = card.author !== "host" || card.answeredBy === "crewmate";
-      if (options.keepNotes && crewNote && card.actions.length === 0) {
+      // A front card is its task's own place to talk, so it ends with its task.
+      if (options.keepNotes && crewNote && card.actions.length === 0 && !this.isFront(card)) {
         // A crewmate's note, or the app's note of its automatic choice, outlives
         // the close; one waiting on the gone crewmate shows (`releaseNotes`).
         this.stage.release(card, "shown", "aside");

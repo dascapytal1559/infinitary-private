@@ -35711,6 +35711,26 @@
               "type": "boolean",
               "const": true
             },
+            "front": {
+              "type": "object",
+              "properties": {
+                "waiting": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "title"
+                  ]
+                }
+              }
+            },
             "asking": {
               "type": "boolean",
               "const": true
@@ -37767,6 +37787,26 @@
               "holdsPlace": {
                 "type": "boolean",
                 "const": true
+              },
+              "front": {
+                "type": "object",
+                "properties": {
+                  "waiting": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string"
+                      },
+                      "title": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "title"
+                    ]
+                  }
+                }
               },
               "asking": {
                 "type": "boolean",
@@ -44076,6 +44116,26 @@
                 "holdsPlace": {
                   "type": "boolean",
                   "const": true
+                },
+                "front": {
+                  "type": "object",
+                  "properties": {
+                    "waiting": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "title": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "title"
+                      ]
+                    }
+                  }
                 },
                 "asking": {
                   "type": "boolean",
@@ -158754,6 +158814,9 @@
                   "continues": {
                     "type": "boolean"
                   },
+                  "front": {
+                    "type": "boolean"
+                  },
                   "answering": {
                     "type": "boolean"
                   },
@@ -181136,6 +181199,26 @@
             "holdsPlace": {
               "type": "boolean",
               "const": true
+            },
+            "front": {
+              "type": "object",
+              "properties": {
+                "waiting": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "title"
+                  ]
+                }
+              }
             },
             "asking": {
               "type": "boolean",

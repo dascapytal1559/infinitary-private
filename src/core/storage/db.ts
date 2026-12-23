@@ -13,6 +13,7 @@ import {
 } from "./cardMigrations";
 import { createComputerReadingsTable } from "./computerReadingsTable";
 import { addOriginalCaptainText } from "./correctionMigrations";
+import { createTaskFrontCardsTable } from "./frontCardsTable";
 import { addCrewResponses } from "./inboxMigrations";
 import { migrateChanges } from "./migrateChanges";
 import {
@@ -261,9 +262,10 @@ function migrate(db: AppDatabase, throughVersion?: number, deferQueryIndexes = f
   if (through === DATABASE_VERSION) {
     if (deferQueryIndexes && !fresh) markDeferredQueryIndexes(db);
     else createQueryIndexes(db);
-    // The fork's own table, made outside the ledger and before the views
+    // The fork's own tables, made outside the ledger and before the views
     // are reconciled, since `v_computer_readings_v1` reads it once it exists.
     createComputerReadingsTable(db);
+    createTaskFrontCardsTable(db);
   }
   // An edit to views.ts reaches an existing database without a migration of
   // its own: the views are derived, so a drift is re-created, never altered.

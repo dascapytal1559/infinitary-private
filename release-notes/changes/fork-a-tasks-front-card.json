@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "fork-a-tasks-front-card",
+      "kind": "feature",
+      "title": "A task's front card",
+      "body": "A crewmate that owns ongoing work can keep one dashboard card: its Tasks row opens that card with its thread beside it, a decision waiting on you shows as a line on it, and it stays up until its crewmate or its task closes it.",
+      "area": "fork",
+      "noPicture": "A fork build's note shows no pictures.",
+      "noDocsSite": "This fork publishes no help site.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}
