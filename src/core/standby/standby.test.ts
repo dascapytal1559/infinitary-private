@@ -1705,7 +1705,9 @@ describe("where a copy stands while the home saves", () => {
   // under Can run your first mate changed between in sync and catching up
   // several times a second (docs/devices.md, "Where each copy stands").
   // Seconds between saves, read from a busy home's record database log.
-  const BUSY_HOME_GAPS_MS = [260, 270, 310, 260, 1090, 490, 130, 1990, 160, 250, 850, 20, 20, 140, 20];
+  const BUSY_HOME_GAPS_MS = [
+    260, 270, 310, 260, 1090, 490, 130, 1990, 160, 250, 850, 20, 20, 140, 20,
+  ];
 
   it("a copy that keeps up with a busy home reads in sync from the first save to the last", async () => {
     const at = home();

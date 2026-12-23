@@ -50,6 +50,7 @@ import type { AppDatabase } from "../storage/db";
 import { type CopyFile, CopySender, CopyStopped } from "./copyPacks";
 import { packPages } from "./keeper";
 import { Endings, type Known, knownFile } from "./known";
+import { liveLagEnds } from "./liveLag";
 import { LookThread, recordPlaces, type SeenFile } from "./lookThread";
 import { STANDBYS_FILE, type Standbys, standbysSchema } from "./named";
 import { copyPinned, pinRead } from "./pinnedCopy";
@@ -167,15 +168,6 @@ const RESCAN_MS = 60_000;
 const ASK_AGAIN_MS = 2_000;
 
 /**
- * How long a copy following the stream live may lack a change after it was
- * saved and still read in sync. Each save leaves every copy behind until its
- * answer comes back, a round trip later; on a busy home that is several
- * times a second, and the line read catching up for a few tens of
- * milliseconds at each one (docs/devices.md, "Where each copy stands").
- */
-const LIVE_LAG_MS = 2_000;
-
-/**
  * The home's side of keeping copies (docs/devices.md, "Keeping a copy on
  * another computer"). Every change the home saves becomes the next change
  * of one numbered stream, right after the save: each database's committed
@@ -243,7 +235,7 @@ export class StandbyStream {
   private readonly endings = new Endings();
   private flushing = false;
   private rescanTimer: ReturnType<typeof setTimeout> | null = null;
-  /** The next telling of the windows, for a lag that will stop reading as in sync then (`LIVE_LAG_MS`). */
+  /** The next telling of the windows, for a lag that will stop reading as in sync then (`LIVE_LAG_MS` in `liveLag.ts`). */
   private lagTimer: ReturnType<typeof setTimeout> | null = null;
   /** The look over now running, and the one asked for since, which starts once it ends. */
   private lookingOver: Promise<void> = Promise.resolve();
@@ -625,21 +617,11 @@ export class StandbyStream {
       default: {
         if (follower.ack === null) return { ...base, state: "copying" };
         const behind = this.seq - follower.ack;
-        return behind > 0 && this.liveLagEnds(follower) === null
+        return behind > 0 && liveLagEnds(follower, this.entries, this.now()) === null
           ? { ...base, state: "catching-up", behind }
           : { ...base, state: "in-sync" };
       }
     }
-  }
-
-  /** When a live copy's lag stops reading as in sync, while it still does. */
-  private liveLagEnds(follower: Follower): number | null {
-    const ack = follower.ack;
-    if (!follower.live || ack === null) return null;
-    const oldest = this.entries.find((entry) => entry.seq > ack);
-    if (!oldest) return null;
-    const ends = oldest.at + LIVE_LAG_MS;
-    return ends > this.now() ? ends : null;
   }
 
   private emit(): void {
@@ -655,7 +637,7 @@ export class StandbyStream {
     this.lagTimer = null;
     let first: number | null = null;
     for (const follower of this.followers.values()) {
-      const ends = this.liveLagEnds(follower);
+      const ends = liveLagEnds(follower, this.entries, this.now());
       if (ends !== null && (first === null || ends < first)) first = ends;
     }
     if (first === null) return;
