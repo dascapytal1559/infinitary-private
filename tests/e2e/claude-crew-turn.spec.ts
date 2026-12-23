@@ -241,9 +241,39 @@ test("a Claude crew turn shows its card, takes a mid-turn steer, and remains rea
     await crew.locator("[data-observe-session]").first().dispatchEvent("click");
     const detail = frame.locator("[data-observe-detail]");
     await expect(detail.locator("[data-observe-detail-header]")).toContainText("claude");
-    await expect(
-      detail.locator('[data-observe-turn="tool"]').filter({ hasText: "emit_card" }).first(),
-    ).toBeVisible();
+    // The transcript mounts only the rows within about a screen of where it is
+    // scrolled, and follows its newest row. The card's call sits between the
+    // brief, taller than that screen, and the turn's tail, which pushes it out
+    // of reach once the copy holds the report's result and closing words. So
+    // the reader scrolls through the transcript, as a person would, until the
+    // call is in the page.
+    const card = detail.locator('[data-observe-turn="tool"]').filter({ hasText: "emit_card" });
+    const transcript = detail.locator("[data-observe-transcript]");
+    await expect
+      .poll(
+        async () => {
+          const { height, view } = await transcript.evaluate((el) => ({
+            height: el.scrollHeight,
+            view: el.clientHeight,
+          }));
+          for (let top = 0; top < height; top += view / 2) {
+            // Resolves once the window has drawn the rows at this offset.
+            await transcript.evaluate(
+              (el, y) =>
+                new Promise((drawn) => {
+                  el.scrollTop = y;
+                  requestAnimationFrame(() => requestAnimationFrame(drawn));
+                }),
+              top,
+            );
+            if ((await card.count()) > 0) return true;
+          }
+          return false;
+        },
+        { timeout: 15_000 },
+      )
+      .toBe(true);
+    await expect(card.first()).toBeVisible();
     await expect(detail.locator("[data-observe-transcript-note]")).toHaveCount(0);
     await page.screenshot({ path: test.info().outputPath("observe-app-copy.png") });
     await test.info().attach("transcript-copy-state", {
