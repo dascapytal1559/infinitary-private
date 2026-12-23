@@ -4417,6 +4417,7 @@
     <string name="phoneSettingsNotificationsChosenOff">この %2$s でオフにしているため、%1$s からは何も送られません。</string>
     <string name="phoneSettingsNotificationsNeedPlay">オフ：通知には Google Play 開発者サービスが必要ですが、この %1$s にはありません。</string>
     <string name="phoneSettingsNotificationsNotAsked">オフです。オンにすると、Infinitary を閉じている間も %1$s からの新しいカードと返信が表示されます。</string>
+    <string name="phoneSettingsNotificationsNotAskedPriority">オフです。オンにすると、Infinitary を閉じている間も %1$s からの新しい最優先カードとシークレットの使用依頼が表示されます。</string>
     <string name="phoneSettingsNotificationsOff">この %2$s の設定でオフになっているため、%1$s からは何も送られません。</string>
     <string name="phoneSettingsNotificationsOn">オンです。Infinitary を閉じている間も、%1$s からの新しいカードと返信がこの %2$s に届きます。</string>
     <string name="phoneSettingsNotificationsOpen">設定で変更</string>

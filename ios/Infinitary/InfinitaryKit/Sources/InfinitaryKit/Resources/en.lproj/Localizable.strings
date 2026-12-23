@@ -3958,6 +3958,7 @@
 "phoneSettingsNotificationsChosenOff" = "Off on this %2$@, so %1$@ sends it none.";
 "phoneSettingsNotificationsNeedPlay" = "Off: notifications need Google Play services, which this %1$@ does not have.";
 "phoneSettingsNotificationsNotAsked" = "Off. Turn them on to see each new card and reply from %1$@ while Infinitary is closed.";
+"phoneSettingsNotificationsNotAskedPriority" = "Off. Turn them on to see each new priority card from %1$@, and each ask to use a secret, while Infinitary is closed.";
 "phoneSettingsNotificationsOff" = "Off in this %2$@’s Settings, so %1$@ sends it none.";
 "phoneSettingsNotificationsOn" = "On. Each new card and reply from %1$@ reaches this %2$@ while Infinitary is closed.";
 "phoneSettingsNotificationsOpen" = "Change in Settings";

@@ -3958,6 +3958,7 @@
 "phoneSettingsNotificationsChosenOff" = "この %2$@ でオフにしているため、%1$@ からは何も送られません。";
 "phoneSettingsNotificationsNeedPlay" = "オフ：通知には Google Play 開発者サービスが必要ですが、この %1$@ にはありません。";
 "phoneSettingsNotificationsNotAsked" = "オフです。オンにすると、Infinitary を閉じている間も %1$@ からの新しいカードと返信が表示されます。";
+"phoneSettingsNotificationsNotAskedPriority" = "オフです。オンにすると、Infinitary を閉じている間も %1$@ からの新しい最優先カードとシークレットの使用依頼が表示されます。";
 "phoneSettingsNotificationsOff" = "この %2$@ の設定でオフになっているため、%1$@ からは何も送られません。";
 "phoneSettingsNotificationsOn" = "オンです。Infinitary を閉じている間も、%1$@ からの新しいカードと返信がこの %2$@ に届きます。";
 "phoneSettingsNotificationsOpen" = "設定で変更";

@@ -5177,6 +5177,7 @@
     <string name="phoneSettingsNotificationsChosenOff">متوقفة على جهاز %2$s هذا، لذا لا يرسل إليه %1$s شيئًا.</string>
     <string name="phoneSettingsNotificationsNeedPlay">متوقفة: تحتاج الإشعارات إلى خدمات Google Play، وجهاز %1$s هذا لا يحتوي عليها.</string>
     <string name="phoneSettingsNotificationsNotAsked">متوقفة. شغّلها لترى كل بطاقة ورد جديدين من %1$s وInfinitary مغلق.</string>
+    <string name="phoneSettingsNotificationsNotAskedPriority">متوقفة. شغّلها لترى كل بطاقة جديدة ذات أولوية من %1$s، وكل طلب لاستخدام سر، وInfinitary مغلق.</string>
     <string name="phoneSettingsNotificationsOff">متوقفة في إعدادات جهاز %2$s هذا، لذا لا يرسل إليه %1$s شيئًا.</string>
     <string name="phoneSettingsNotificationsOn">مشغّلة. تصل كل بطاقة ورد جديدين من %1$s إلى جهاز %2$s هذا وInfinitary مغلق.</string>
     <string name="phoneSettingsNotificationsOpen">التغيير في الإعدادات</string>

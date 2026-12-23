@@ -67,7 +67,9 @@ struct PhonePushSection: View {
             return PhoneMessages.phoneSettingsNotificationsPriority(computer: mac, device: phoneDeviceName)
         case .on: return PhoneMessages.phoneSettingsNotificationsOn(computer: mac, device: phoneDeviceName)
         case .off: return PhoneMessages.phoneSettingsNotificationsOff(computer: mac, device: phoneDeviceName)
-        case .notAsked, nil: return PhoneMessages.phoneSettingsNotificationsNotAsked(computer: mac)
+        case .notAsked, nil:
+            return pushes.pushed == .priority ? PhoneMessages.phoneSettingsNotificationsNotAskedPriority(computer: mac)
+                                              : PhoneMessages.phoneSettingsNotificationsNotAsked(computer: mac)
         }
     }
 }

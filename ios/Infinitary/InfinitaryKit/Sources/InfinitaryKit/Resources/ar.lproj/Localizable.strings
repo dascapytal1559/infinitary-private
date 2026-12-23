@@ -3958,6 +3958,7 @@
 "phoneSettingsNotificationsChosenOff" = "متوقفة على جهاز %2$@ هذا، لذا لا يرسل إليه %1$@ شيئًا.";
 "phoneSettingsNotificationsNeedPlay" = "متوقفة: تحتاج الإشعارات إلى خدمات Google Play، وجهاز %1$@ هذا لا يحتوي عليها.";
 "phoneSettingsNotificationsNotAsked" = "متوقفة. شغّلها لترى كل بطاقة ورد جديدين من %1$@ وInfinitary مغلق.";
+"phoneSettingsNotificationsNotAskedPriority" = "متوقفة. شغّلها لترى كل بطاقة جديدة ذات أولوية من %1$@، وكل طلب لاستخدام سر، وInfinitary مغلق.";
 "phoneSettingsNotificationsOff" = "متوقفة في إعدادات جهاز %2$@ هذا، لذا لا يرسل إليه %1$@ شيئًا.";
 "phoneSettingsNotificationsOn" = "مشغّلة. تصل كل بطاقة ورد جديدين من %1$@ إلى جهاز %2$@ هذا وInfinitary مغلق.";
 "phoneSettingsNotificationsOpen" = "التغيير في الإعدادات";

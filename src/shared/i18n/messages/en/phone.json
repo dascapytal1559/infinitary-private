@@ -725,6 +725,7 @@
   "phoneSettingsNotificationsChosenOff": "Off on this {device}, so {computer} sends it none.",
   "phoneSettingsNotificationsNeedPlay": "Off: notifications need Google Play services, which this {device} does not have.",
   "phoneSettingsNotificationsNotAsked": "Off. Turn them on to see each new card and reply from {computer} while Infinitary is closed.",
+  "phoneSettingsNotificationsNotAskedPriority": "Off. Turn them on to see each new priority card from {computer}, and each ask to use a secret, while Infinitary is closed.",
   "phoneSettingsNotificationsOff": "Off in this {device}’s Settings, so {computer} sends it none.",
   "phoneSettingsNotificationsOn": "On. Each new card and reply from {computer} reaches this {device} while Infinitary is closed.",
   "phoneSettingsNotificationsOpen": "Change in Settings",
