@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "android-one-computer-panel",
+      "reason": "Remove the Android app's second copy of the computer's sheet and panel, which an upstream sync kept beside upstream's own and which stopped the app compiling; the screens are unchanged."
+    }
+  ]
+}
