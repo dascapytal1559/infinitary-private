@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "fork-computer-readings-week",
+      "kind": "feature",
+      "title": "A week of each computer's readings",
+      "body": "A card or a personal panel can now chart each computer's processor and memory use over the last week, minute by minute, from the readings taken while the crew works or a screen shows them.",
+      "area": "fork",
+      "noPicture": "A fork build's note shows no pictures.",
+      "noDocsSite": "This fork publishes no help site.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

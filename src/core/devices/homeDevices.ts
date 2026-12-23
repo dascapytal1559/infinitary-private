@@ -225,6 +225,8 @@ export async function startHomeDevices(options: {
   fseventsdWatched?: () => boolean;
   tasks: TaskService;
   emit: CoreEventSink;
+  /** Handed every view the shared resource feed publishes, for the week of readings it keeps (`ComputerReadings`). */
+  readings?: (view: ComputerResourcesView) => void;
   broadcastEvent: (event: FmEvent) => void;
   /** The ids this Mac's rail protects for a provider: a computer's Codex and Grok lists are judged by it. */
   protectedIds: DeviceSignInsOptions["protectedIds"];
@@ -461,6 +463,7 @@ export async function startHomeDevices(options: {
     emit: (view) => {
       emit("inf:computers:resources", view);
       observePressure(view);
+      options.readings?.(view);
     },
     ...(options.step ? { step: options.step } : {}),
   });

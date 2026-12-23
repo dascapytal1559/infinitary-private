@@ -3,6 +3,7 @@ import { type PanelSignInName, panelNamer, panelSignInNameSchema } from "@shared
 import { type SQL_VIEWS, SQL_VIEWS_MAJOR, SQL_VIEWS_MINOR } from "@shared/sql";
 import { z } from "zod";
 import { taskFeedLine } from "../tasks/taskFeed";
+import { PRESSURE_RANK } from "./computerReadingsTable";
 import type { TaskEvent } from "./taskEventStore";
 import type { TaskRecord } from "./taskRecords";
 
@@ -112,6 +113,23 @@ const TIME_TABLE = "/* task time totals */";
 const NO_TIME_TOTALS =
   // i18n-exempt: SQL, never shown
   "(SELECT NULL AS task_id, NULL AS lane, NULL AS total_ms, NULL AS from_at, NULL AS to_at WHERE 0)";
+
+/**
+ * `v_computer_readings_v1`'s source, written in place of this marker when
+ * the views are made: the fork's own table, or, on a database opened at an
+ * older version or still migrating, before `openDatabase` makes the table,
+ * an empty row set with its columns.
+ */
+// i18n-exempt: SQL, never shown
+const READINGS_TABLE = "/* computer readings */";
+const NO_COMPUTER_READINGS =
+  // i18n-exempt: SQL, never shown
+  "(SELECT NULL AS minute, NULL AS computer_id, NULL AS computer_label, NULL AS readings, NULL AS cpu_busy_sum, NULL AS cpu_busy_max, NULL AS logical_cpus, NULL AS memory_readings, NULL AS memory_used_sum, NULL AS memory_used_max, NULL AS memory_total, NULL AS memory_pressure_worst WHERE 0)";
+
+/** The table keeps the worst pressure as its rank, which the view names. */
+const PRESSURE_NAMES = Object.entries(PRESSURE_RANK)
+  .map(([name, rank]) => `WHEN ${rank} THEN '${name}'`)
+  .join(" ");
 
 export const PUBLISHED_VIEWS: readonly PublishedView[] = [
   {
@@ -394,6 +412,43 @@ FROM ${TIME_TABLE} k
 JOIN tasks t ON t.id = k.task_id
 LEFT JOIN projects p ON p.id = t.project_id`,
   },
+  {
+    // A week of each computer's readings (FORK.md): one row per computer
+    // per minute that held a reading the shared feed took, while crew work
+    // went on or a screen asked; a minute with none has no row. `minute` is
+    // the minute's start on the home's clock; `computer_id` is null for the
+    // home. Busy shares run from 0 to 1, memory is in bytes, and the memory
+    // figures are null when no reading that minute had them, as is
+    // `memory_pressure_worst` off a Mac.
+    name: "v_computer_readings_v1",
+    columns: [
+      "minute",
+      "computer_id",
+      "computer_label",
+      "readings",
+      "cpu_busy_mean",
+      "cpu_busy_max",
+      "logical_cpus",
+      "memory_used_mean",
+      "memory_used_max",
+      "memory_total",
+      "memory_pressure_worst",
+    ],
+    // i18n-exempt: SQL, never shown
+    select: `SELECT
+  r.minute AS minute,
+  NULLIF(r.computer_id, '') AS computer_id,
+  r.computer_label AS computer_label,
+  r.readings AS readings,
+  r.cpu_busy_sum / r.readings AS cpu_busy_mean,
+  r.cpu_busy_max AS cpu_busy_max,
+  r.logical_cpus AS logical_cpus,
+  CASE WHEN r.memory_readings > 0 THEN CAST(ROUND(1.0 * r.memory_used_sum / r.memory_readings) AS INTEGER) END AS memory_used_mean,
+  r.memory_used_max AS memory_used_max,
+  r.memory_total AS memory_total,
+  CASE r.memory_pressure_worst ${PRESSURE_NAMES} END AS memory_pressure_worst
+FROM ${READINGS_TABLE} r`,
+  },
 ];
 
 /**
@@ -608,6 +663,10 @@ function publishedViews(db: SchemaReader): PublishedView[] {
           : "json_extract(t.shape_json, '$.rigor')",
       )
       .replace(TIME_TABLE, hasTable(db, "task_time_totals") ? "task_time_totals" : NO_TIME_TOTALS)
+      .replace(
+        READINGS_TABLE,
+        hasTable(db, "computer_readings") ? "computer_readings" : NO_COMPUTER_READINGS,
+      )
       .replace(PLACEMENT_TABLE, executing ? "task_execution" : "tasks")
       .replace(PLACEMENT_TASK, executing ? "task_id" : "id")
       .replace(REPO_RIGOR, hasColumn(db, "repos", "file_settings_json") ? RIGOR_WITH_FILE : "rigor")

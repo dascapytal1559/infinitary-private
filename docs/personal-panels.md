@@ -121,6 +121,7 @@ Show the figure as RAM used, and installed memory minus the figure as free.
 A missing figure is unknown, never zero and never a panel's own math.
 Render unknown as unavailable, never zero usage or spare capacity.
 The values are physical-system facts rather than process limits or scheduling capacity, and must not be written into the panel store as live history.
+In this fork, a panel that draws them over time declares `v_computer_readings_v1` and reads the app's own week of minute rows through `sql` instead (`docs/ui-plugins.md`, "The record, through SQL").
 
 `batches.list` reads each project on batched pull requests from the app's own record: its line, its open batch with the checks the batch pass last read, the changes left out and the batches that ended in the last day (`PanelBatchRepo`; `docs/forge.md`, "The Batches panel").
 A panel declares it like any read; nothing in it asks where the project lives.

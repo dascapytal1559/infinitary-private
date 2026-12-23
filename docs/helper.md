@@ -777,6 +777,8 @@ A fresh reading carries receiver-owned `ageMs`, the one memory-used figure when 
 A panel is handed installed memory, that figure and Mac pressure, not the raw counts (`docs/personal-panels.md`).
 A failed refresh retains its refusal in memory, so a cached reader sees the same unknown reason as the reader that requested it.
 An expired refusal or observation reads stale; no raw history is kept.
+In this fork, each fresh reading the feed publishes also reaches `ComputerReadings` (`src/core/placed/computerReadings.ts`), which keeps one row per computer per minute for a week, published as `v_computer_readings_v1` (FORK.md, "A week of each computer's readings").
+It counts a reading once by its sampler's stamp, samples nothing itself, and writes each minute once it is over, so a minute the feed took no reading in has no row.
 
 `ComputerResourceFeed` (`src/core/placed/computerResourceFeed.ts`) owns one demand-leased loop for all those consumers, over the existing `ComputerResources` receiver and sampler.
 It requests at most one sample per computer per two-second cadence, with the receiver's existing single-flight timeout boundary, and publishes completed readings as whole snapshots.

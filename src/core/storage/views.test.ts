@@ -102,6 +102,19 @@ const PINNED: Record<(typeof SQL_VIEWS)[number], string[]> = {
     "minutes",
     "whole_minutes",
   ],
+  v_computer_readings_v1: [
+    "minute",
+    "computer_id",
+    "computer_label",
+    "readings",
+    "cpu_busy_mean",
+    "cpu_busy_max",
+    "logical_cpus",
+    "memory_used_mean",
+    "memory_used_max",
+    "memory_total",
+    "memory_pressure_worst",
+  ],
 };
 
 const MIN = 60_000;

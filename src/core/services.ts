@@ -80,6 +80,7 @@ import { standInCatalog } from "./pi/modelRuntime";
 import { PiAuthService } from "./pi/piAuth";
 import { standInProviders } from "./pi/providerAddress";
 import { attachComputerNotices } from "./placed/computerNotices";
+import { ComputerReadings } from "./placed/computerReadings";
 import { startHomeAutomaticPlacement } from "./placed/homeAutomaticPlacement";
 import { startHomeAwake } from "./placed/homeAwake";
 import { startHomeFseventsd } from "./placed/homeFseventsd";
@@ -536,6 +537,8 @@ export async function createServices(
   const starter = starterDir ? readStarterSession(starterDir.trim()) : null;
   startTimings.mark("stores-quota");
   const sourceComputer = await ownComputerName({ packaged: host.app.packaged, env: process.env });
+  // A week of each computer's readings, kept from the shared feed's pushes (FORK.md).
+  const computerReadings = new ComputerReadings({ db });
   // The home's devices, each named where they are taken apart below (docs/devices.md).
   const homeDevices = await startHomeDevices({
     ownName: sourceComputer,
@@ -547,6 +550,7 @@ export async function createServices(
     keepsStable: (deviceId) => saidPolicies.of(deviceId)?.effective.updateChannel === "stable",
     tasks,
     emit,
+    readings: (view) => computerReadings.observe(view),
     broadcastEvent,
     // A computer's Codex and Grok lists are judged by this Mac's rail.
     protectedIds: (providerId) => slots.protectedIds(providerId),
@@ -1657,6 +1661,8 @@ export async function createServices(
       notifier.stop();
       // A build of the fork stops any build it is making (FORK.md).
       updateChecker.dispose?.();
+      // The minute under way is kept as far as it went (FORK.md).
+      computerReadings.dispose();
       // Each shared card's owner connection to the share service.
       cardLinkInput.stop();
       return usageRoutes.stop(() => usage.usageReporter.stop().then(() => org.telemetry.stop()));

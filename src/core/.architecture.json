@@ -1280,7 +1280,7 @@
     {
       "from": "placed",
       "to": "storage",
-      "why": "reads timelines and session calls, keeps resource warnings from repeating, and saves the one wake a moved task's crewmate is owed"
+      "why": "reads timelines and session calls, keeps resource warnings from repeating, saves the one wake a moved task's crewmate is owed, and keeps a week of each computer's readings"
     },
     {
       "from": "placed",

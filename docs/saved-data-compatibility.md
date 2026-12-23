@@ -1138,6 +1138,14 @@ An older build refuses the profile, because its migration history names a migrat
 An export this build writes carries no totals, so an imported closed task keeps none.
 Undoing it drops the published views first (`docs/ui-plugins.md`), then the table, and removes the migration's history row; the next open re-creates the views that build publishes.
 
+## A week of each computer's readings
+
+`firstmate.db` gains `computer_readings`, one row per computer per minute holding a reading of the shared resource feed (FORK.md, "A week of each computer's readings"), made by `openDatabase` after the migrations rather than by a migration of its own, so no migration number is taken.
+It starts empty: nothing is filled in for the time before, and no existing row changes, and nothing asks the person for a step.
+`ComputerReadings` alone writes it, and drops each row a week after its minute; the published `v_computer_readings_v1` reads it.
+An older build opens the profile and leaves the table unread, and its own views replace the fork's at its open.
+Undoing it, in a build without the table, drops the published views first (`docs/ui-plugins.md`), then the table; the next open re-creates the views that build publishes.
+
 ## A decision model from any provider
 
 The `decisions` settings row saves a provider's decision model as `{ kind: "provider", provider, model }` (`docs/decision-models.md`, "Decision models from a provider"), and its egress approvals stay keyed by provider id.
