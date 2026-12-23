@@ -76,7 +76,7 @@ it("follows a changed card view like the switch, without writing it back", async
   const next = seededRandom(16229);
   const write = vi.fn(async (look: Appearance) => look);
   vi.stubGlobal("document", {
-    documentElement: { style: { setProperty: vi.fn() }, hasAttribute: () => false },
+    documentElement: { style: { setProperty: vi.fn(), removeProperty: vi.fn() }, hasAttribute: () => false },
   });
   vi.stubGlobal("window", { infinitary: { settings: { setAppearance: write } } });
   const result = () => {
