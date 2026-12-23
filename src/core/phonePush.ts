@@ -1,10 +1,8 @@
-import { createCipheriv, randomBytes, randomUUID } from "node:crypto";
+import { createCipheriv, randomBytes } from "node:crypto";
 import { type Card, onStage } from "@shared/cards";
 import { hereAs } from "@shared/deviceNames";
 import { postsNotice } from "@shared/notificationsSetting";
 import {
-  DIRECT_PUSH_TOPIC,
-  type DirectPhonePushRegistration,
   type PhonePushCard,
   type PhonePushGlance,
   type PhonePushRegistration,
@@ -16,7 +14,7 @@ import {
 } from "@shared/phonePush";
 import type { TaskBoard } from "@shared/tasks";
 import { cutText } from "@shared/textCut";
-import { APNS_UNANSWERED, type ApnsOutcome, type ApnsRequest } from "./apnsClient";
+import type { ApnsOutcome, ApnsRequest } from "./apnsClient";
 import type { DevicePairing } from "./devices/pairing";
 import type { HostNotifications } from "./host";
 import {
@@ -28,6 +26,7 @@ import {
 import { fittedGlance, glanceOf } from "./phoneGlance";
 import { PhoneHold } from "./phoneHold";
 import { PhoneLetters } from "./phoneLetters";
+import { directPushFetch, PRIORITY_PUSH_HEADER } from "./phonePushDirect";
 import type { SomeoneHere } from "./someoneHere";
 
 /**
@@ -59,25 +58,13 @@ export type PhonePushesOptions = {
   /** Where to post: Infinitary's relay, or a development run's stand-in. */
   relay: string;
   /**
-   * Posts to Apple with the kept push key (`PhonePushKeys.send`), for a phone
-   * that handed a direct registration (docs/phone-push.md, "Direct pushes").
-   * Without it a direct registration is skipped, never sent to the relay.
-   */
-  direct?: (request: ApnsRequest) => Promise<ApnsOutcome>;
-  /** Apple no longer takes this direct push address (`DevicePairing.forgetDirectPush`). */
-  forgetDirect?: (deviceId: string, token: string) => void;
-  /**
    * What the phone's Home Screen widget shows of this computer now, read as
    * each card push and withdrawal goes and fitted into it (`fittedGlance`).
    */
   glance?: () => PhonePushGlance | undefined;
   fetch?: typeof fetch;
   now?: () => number;
-  /**
-   * Runs `run` after `ms`: a withdrawal waiting for its phone's spacing
-   * (`WITHDRAW_SPACING_MS`), or a priority card's next try straight to
-   * Apple (`postDirect`).
-   */
+  /** Runs `run` after `ms`: a withdrawal waiting for its phone's spacing (`WITHDRAW_SPACING_MS`). */
   later?: (run: () => void, ms: number) => void;
   /** One line for what could not be sent; it never carries a card's words. */
   onProblem: (text: string) => void;
@@ -102,14 +89,6 @@ const NONCE_BYTES = 12;
  * "Answers").
  */
 const RELAY_WAIT_MS = 60_000;
-
-/**
- * The gaps between the tries of a priority card's direct push Apple did not
- * answer: from the first gap each doubles, up to the longest, so a dropped
- * connection costs seconds and a long outage only a few tries.
- */
-const RETRY_FIRST_GAP_MS = 5_000;
-const RETRY_LONGEST_GAP_MS = 5 * 60_000;
 
 /**
  * How long after one withdrawal to a phone the next may go. Apple asks for
@@ -213,11 +192,7 @@ export class PhonePushes {
   private readonly inFlight = new Set<Promise<void>>();
   /** A phone whose pushes wait after a 429, until when. */
   private readonly waiting = new Map<string, number>();
-  /**
-   * Every push through the relay waits after a 503, until when: the relay
-   * itself is not ready. A direct phone's pushes never reach the relay, so
-   * they go on.
-   */
+  /** Every push waits after a 503, until when: the relay itself is not ready. */
   private relayWaitsUntil = 0;
   /** Each phone that takes withdrawals, by device id. */
   private readonly withdrawals = new Map<string, PhoneWithdrawals>();
@@ -229,9 +204,7 @@ export class PhonePushes {
   /**
    * Each push the relay has not yet answered, by name, and whether its card
    * was seen or left the stage since: a later unread update of the card does
-   * not keep this push's notification (`pushedTo`). A direct phone's priority
-   * push stays here until Apple answers it, and goes no more once due
-   * (`postDirect`).
+   * not keep this push's notification (`pushedTo`).
    */
   private readonly unanswered = new Map<string, { cardId: string; due: boolean }>();
   private readonly later: (run: () => void, ms: number) => void;
@@ -251,13 +224,24 @@ export class PhonePushes {
   }
 
   /**
+   * Whether a priority card's push named `push` is still worth trying again:
+   * no phone answered it yet and its card was not seen, answered or ended
+   * (`directPushFetch`, docs/phone-push.md, "Direct pushes").
+   */
+  wanted(push: string): boolean {
+    return this.unanswered.get(push)?.due === false;
+  }
+
+  /**
    * Sends one card-worthy moment to every phone whose own choice lets it
-   * through (`phonePushCards`); never waits for the relay. A phone the relay asked to wait is skipped until the wait ends:
-   * Apple keeps only an app's newest push, and the card stays on the stage
-   * for when the phone opens.
+   * through (`phonePushCards`); never waits for the relay. A phone the
+   * relay asked to wait is skipped until the wait ends: Apple keeps only an
+   * app's newest push, and the card stays on the stage for when the phone
+   * opens.
    */
   send(notice: CardNotice): void {
     const now = this.now();
+    if (now < this.relayWaitsUntil) return;
     const push = randomBytes(PUSH_NAME_BYTES).toString("base64url");
     const words: PhonePushCard = {
       v: 1,
@@ -278,7 +262,6 @@ export class PhonePushes {
       const { deviceId } = target;
       if (!postsNotice({ enabled: true, cards: phonePushCards(target.registration) }, notice))
         continue;
-      if (now < this.relayWaitFor(target.registration)) continue;
       if (now < (this.waiting.get(deviceId) ?? 0)) continue;
       this.waiting.delete(deviceId);
       posts.push(this.pushCard(target, card, true, notice.priority === true));
@@ -315,11 +298,6 @@ export class PhonePushes {
       priority ? card.push : undefined,
     );
     if (sent && registration.withdrawals) this.pushedTo(target, card.cardId, card.push ?? "");
-  }
-
-  /** Until when a 503 holds a phone's pushes: only those that go through the relay. */
-  private relayWaitFor(registration: PhonePushRegistration): number {
-    return "direct" in registration ? 0 : this.relayWaitsUntil;
   }
 
   /** The card the relay refused goes once more, to the registration a letter renewed. */
@@ -451,17 +429,15 @@ export class PhonePushes {
     const phone = this.withdrawals.get(deviceId);
     if (!phone?.fresh.size || phone.waitingToSend) return;
     const now = this.now();
-    const registered = this.options
-      .targets()
-      .find((entry) => entry.deviceId === deviceId)?.registration;
     const spacing =
-      registered && "service" in registered && registered.service === "fcm"
+      this.options.targets().find((entry) => entry.deviceId === deviceId)?.registration.service ===
+      "fcm"
         ? FCM_WITHDRAW_SPACING_MS
         : WITHDRAW_SPACING_MS;
     const at = Math.max(
       phone.lastAt === undefined ? now : phone.lastAt + spacing,
       this.waiting.get(deviceId) ?? 0,
-      registered ? this.relayWaitFor(registered) : this.relayWaitsUntil,
+      this.relayWaitsUntil,
     );
     if (at > now) {
       phone.waitingToSend = true;
@@ -510,86 +486,16 @@ export class PhonePushes {
         phoneWithdrawRelay(this.options.relay),
         seal(key, withdrawal),
         "a withdrawal",
-        undefined,
-        undefined,
-        true,
       ).then(() => undefined),
     );
     this.sendWithdrawal(deviceId);
   }
 
   /**
-   * Posts one sealed push straight to Apple with the kept key (docs/phone-push.md,
-   * "Direct pushes"); true when Apple took it. Apple's 410, and its 400 for an
-   * address it does not know, forget the registration; a 429, a 5xx or a refused
-   * token holds that phone's pushes for a minute. A priority card's push, named
-   * by `priority`, that Apple did not answer goes again after growing gaps under
-   * one id, so the phone shows it once, until Apple answers it, its card is due
-   * (`unanswered`), the phone left this address or key, since every try carries
-   * the first try's sealed text, or its hour is over. Any other push goes once.
-   */
-  private async postDirect(
-    deviceId: string,
-    registration: DirectPhonePushRegistration,
-    sealed: string,
-    what: string,
-    withdrawal: boolean,
-    priority?: string,
-  ): Promise<boolean> {
-    const { direct, forgetDirect } = this.options;
-    if (!direct) return false;
-    const expiresAt = this.now() + DIRECT_ALERT_KEEP_MS;
-    const id = priority === undefined ? undefined : randomUUID();
-    let gap = RETRY_FIRST_GAP_MS;
-    for (;;) {
-      const policySignal = this.options.remoteAccessSignal?.();
-      if (policySignal?.aborted) return false;
-      const outcome = await direct({
-        token: registration.token,
-        environment: registration.environment,
-        topic: DIRECT_PUSH_TOPIC,
-        pushType: withdrawal ? "background" : "alert",
-        body: directPayload(sealed, withdrawal, priority !== undefined),
-        expiration: withdrawal ? 0 : Math.floor(expiresAt / 1000),
-        ...(id ? { id } : {}),
-      });
-      if (policySignal?.aborted) return false;
-      if (!("failed" in outcome)) {
-        if (outcome.status === 200) return true;
-        const { status, reason } = outcome;
-        if (status === 410 || (status === 400 && reason === "BadDeviceToken")) {
-          forgetDirect?.(deviceId, registration.token);
-          return false;
-        }
-        if (status === 429 || status >= 500 || status === 403)
-          this.waiting.set(deviceId, this.now() + RELAY_WAIT_MS);
-        // i18n-exempt: a log line for whoever reads the computer's logs
-        this.options.onProblem(`Apple refused ${what} with ${status}${reason ? ` ${reason}` : ""}`);
-        return false;
-      }
-      const unanswered = APNS_UNANSWERED.has(outcome.failed);
-      // i18n-exempt: a log line for whoever reads the computer's logs
-      const came = unanswered ? "got no answer from Apple" : "did not reach Apple";
-      this.options.onProblem(`${what} ${came}: ${outcome.failed}`);
-      if (!unanswered || priority === undefined) return false;
-      await new Promise<void>((resolve) => this.later(resolve, gap));
-      gap = Math.min(gap * 2, RETRY_LONGEST_GAP_MS);
-      const target = this.options.targets().find((entry) => entry.deviceId === deviceId);
-      if (
-        this.unanswered.get(priority)?.due ||
-        this.now() >= expiresAt ||
-        target?.registration.token !== registration.token ||
-        target.registration.key !== registration.key
-      )
-        return false;
-    }
-  }
-
-  /**
    * Posts one sealed push; true when the relay took it. `again` runs when the
    * relay refused the grant and the phone's box held a newer letter.
-   * `priority` names a priority card's push, which a direct phone is sent
-   * again until Apple answers (`postDirect`).
+   * `priority` names a priority card's push for the transport alone
+   * (`PRIORITY_PUSH_HEADER`), which may try it for longer than one post.
    */
   private async post(
     deviceId: string,
@@ -599,10 +505,7 @@ export class PhonePushes {
     what: string,
     again?: () => void,
     priority?: string,
-    withdrawal = false,
   ): Promise<boolean> {
-    if ("direct" in registration)
-      return this.postDirect(deviceId, registration, sealed, what, withdrawal, priority);
     const request: PhonePushRelayRequest = {
       token: registration.token,
       environment: registration.environment,
@@ -615,11 +518,14 @@ export class PhonePushes {
       if (policySignal?.aborted) return false;
       const response = await this.fetchImpl(url, {
         method: "POST",
-        headers: { "content-type": "application/json" },
+        headers: {
+          "content-type": "application/json",
+          ...(priority ? { [PRIORITY_PUSH_HEADER]: priority } : {}),
+        },
         body: JSON.stringify(request),
         redirect: "error",
         signal: AbortSignal.any([
-          AbortSignal.timeout(POST_TIMEOUT_MS),
+          ...(priority ? [] : [AbortSignal.timeout(POST_TIMEOUT_MS)]),
           ...(policySignal ? [policySignal] : []),
         ]),
       });
@@ -651,31 +557,6 @@ export class PhonePushes {
   }
 }
 
-/** How long Apple keeps an undelivered alert for a phone that is off or out of reach. */
-const DIRECT_ALERT_KEEP_MS = 60 * 60_000;
-
-/**
- * What Apple delivers for a card push or a withdrawal: the words the relay
- * wraps around the sealed text (docs/phone-push.md, "What the relay
- * receives"), with the time-sensitive level on a priority card's alert.
- */
-export function directPayload(sealed: string, withdrawal: boolean, timeSensitive: boolean): string {
-  return JSON.stringify(
-    withdrawal
-      ? { aps: { "content-available": 1 }, sealed }
-      : {
-          aps: {
-            // i18n-exempt: the relay's own fallback words, replaced once the phone opens the sealed text
-            alert: { body: "A card is ready" },
-            sound: "default",
-            "mutable-content": 1,
-            ...(timeSensitive ? { "interruption-level": "time-sensitive" } : {}),
-          },
-          sealed,
-        },
-  );
-}
-
 /**
  * The home's notifiers on the cards broadcast seam: the Mac's own
  * Notification Center, which needs a host that can show them and stays
@@ -696,19 +577,14 @@ export function cardNotifiers(options: {
   switchedOn: (notice: CardNotice) => boolean;
   phones: Pick<
     DevicePairing,
-    | "pushTargets"
-    | "forgetPush"
-    | "forgetDirectPush"
-    | "letterBoxes"
-    | "noteLetterRead"
-    | "takeLetter"
+    "pushTargets" | "forgetPush" | "letterBoxes" | "noteLetterRead" | "takeLetter"
   >;
   relay: string;
   /**
-   * The Apple push key a direct phone is pushed with: a direct registration
-   * is pushed to only while it is kept (docs/phone-push.md, "Direct pushes").
+   * The Apple push key kept on this computer, which the transport signs a
+   * push to Apple with while it is kept (docs/phone-push.md, "Direct pushes").
    */
-  direct: { has: () => boolean; send: (request: ApnsRequest) => Promise<ApnsOutcome> };
+  appleKey: { has: () => boolean; send: (request: ApnsRequest) => Promise<ApnsOutcome> };
   /** What the record knows about a card, for both notifiers' words. */
   facts?: CardNotifierOptions["facts"];
   /**
@@ -730,7 +606,7 @@ export function cardNotifiers(options: {
   start: () => void;
   stop: () => void;
 } {
-  const { notifications, switchedOn, phones, facts, direct } = options;
+  const { notifications, switchedOn, phones, facts, appleKey } = options;
   const mac = new CardNotifier({
     enabled: () => notifications.supported(),
     focused: () => notifications.focused(),
@@ -769,15 +645,17 @@ export function cardNotifiers(options: {
         }
       }
     : undefined;
-  const pushes = new PhonePushes({
+  const pushes: PhonePushes = new PhonePushes({
     ...relayAccess,
-    targets: () =>
-      phones
-        .pushTargets()
-        .filter(({ registration }) => !("direct" in registration) || direct.has()),
+    targets: () => phones.pushTargets(),
     forget: (deviceId, grant) => phones.forgetPush(deviceId, grant),
-    direct: direct.send,
-    forgetDirect: (deviceId, token) => phones.forgetDirectPush(deviceId, token),
+    fetch: directPushFetch({
+      relay: options.relay,
+      appleKey,
+      targets: () => phones.pushTargets(),
+      wanted: (push) => pushes.wanted(push),
+      onProblem,
+    }),
     refused: (deviceId) => letters.readNow(deviceId),
     relay: options.relay,
     ...(glance ? { glance } : {}),

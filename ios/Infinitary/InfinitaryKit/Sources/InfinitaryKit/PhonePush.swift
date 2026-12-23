@@ -12,8 +12,7 @@ import Observation
 public struct PhonePushRegistration: Equatable, Sendable {
     public let token: String
     public let environment: PhonePushEnvironment
-    /// The relay's grant; nil in a direct registration, which has none (docs/phone-push.md, "Direct pushes").
-    public let grant: String?
+    public let grant: String
     public let key: String
     /// The phone removes the notifications a withdrawal names; set only toward a computer that lists
     /// `phone-push-withdraw`, since an older computer's registration refuses any field it does not know.
@@ -23,8 +22,7 @@ public struct PhonePushRegistration: Equatable, Sendable {
     public var cards: PhonePushChoice?
 
     public var argument: [String: Any] {
-        var argument: [String: Any] = ["token": token, "environment": environment.rawValue, "key": key]
-        if let grant { argument["grant"] = grant } else { argument["direct"] = true }
+        var argument: [String: Any] = ["token": token, "environment": environment.rawValue, "grant": grant, "key": key]
         if withdrawals { argument["withdrawals"] = true }
         if let cards, cards != .off { argument["cards"] = cards.rawValue }
         return argument
@@ -120,17 +118,17 @@ public enum PhonePush {
     /// asks the relay for no grant and leaves it no letter. `fork/release-phone.sh` sets this in the build copy only,
     /// so upstream's build, which reads false, is unchanged.
     public static let direct = false
-    /// The computer lists this contract change when it takes a direct registration.
+    /// The computer lists this contract change when its build can push straight to Apple once a key is kept.
     public static let directChange = "phone-push-direct"
+    /// How long a grant a direct build makes itself lasts, as the relay's (`GRANT_DAYS`).
+    static let ownGrantLife: TimeInterval = 30 * 86_400
 
-    /// The registration a direct build hands: the address and the key kept for `computer`, with no grant.
-    public static func directRegistration(_ held: PhonePushHeld, token: String, environment: PhonePushEnvironment,
-                                          computer: String? = nil) -> PhonePushRegistration? {
-        guard token.wholeMatch(of: tokenShape) != nil else { return nil }
-        let key: String? = if let computer { held.computers?.first { $0.pin == computer }?.key }
-            else if held.computers == nil { held.key } else { nil }
-        guard let key else { return nil }
-        return PhonePushRegistration(token: token, environment: environment, grant: nil, key: key)
+    /// A grant in the relay's shape that a direct build makes for itself, since no relay grant reaches it: its expiry
+    /// and 32 random bytes. The computer keeps it as it keeps any grant and never checks it; only the relay would, and
+    /// refuse it (docs/phone-push.md, "Direct pushes").
+    public static func ownGrant(now: Date) -> String {
+        let expiry = Int((now.timeIntervalSince1970 + ownGrantLife).rounded(.down))
+        return "\(expiry).\(PhonePushSeal.base64url(SymmetricKey(size: .bits256).withUnsafeBytes { Data($0) }))"
     }
 
     /// The push address Apple gave, as the relay and the computer take it: lowercase hexadecimal.
@@ -322,7 +320,7 @@ public struct PhonePushEffects {
     @ObservationIgnored private var lettering = false
     @ObservationIgnored private var letterAgain = false
 
-    /// A direct build keeps no grant and asks the relay for none (`PhonePush.direct`).
+    /// A direct build makes its own grant and asks the relay for none (`PhonePush.direct`).
     @ObservationIgnored private let direct: Bool
 
     public init(effects: PhonePushEffects, environment: PhonePushEnvironment, direct: Bool = PhonePush.direct) {
@@ -532,16 +530,7 @@ public struct PhonePushEffects {
     public func tokenArrived(_ data: Data) async {
         let token = PhonePush.token(data)
         self.token = token
-        guard var held = keep() else { return }
-        if direct {
-            // The computer pushes straight to this address, so it is kept for the notification part and handed on.
-            if held.token != token || held.environment != environment {
-                held.token = token; held.environment = environment
-                guard commit(held) else { return }
-            }
-            await handOver()
-            return
-        }
+        guard let held = keep() else { return }
         if PhonePush.needsGrant(held, token: token, environment: environment, now: effects.now()) { await askRelay() }
         else { await handOver() }
     }
@@ -714,16 +703,6 @@ public struct PhonePushEffects {
         case .on:
             let cards = homeTakesCards ? choice : nil
             if cards == .off { _ = try? await hand(nil); return }
-            if direct {
-                // The computer answers kept: false while it holds no push key; the next welcome hands it again.
-                guard let held = keep(), let token = token ?? held.token,
-                      var registration = PhonePush.directRegistration(held, token: token, environment: environment,
-                                                                      computer: reaching) else { return }
-                registration.withdrawals = homeTakesWithdrawals
-                registration.cards = cards
-                _ = try? await hand(registration)
-                return
-            }
             guard let held = keep(), let token = token ?? held.token,
                   var registration = PhonePush.registration(held, token: token, environment: environment, now: effects.now(),
                                                             computer: reaching) else { return }
@@ -744,6 +723,14 @@ public struct PhonePushEffects {
         let now = effects.now()
         if let asked = held.asked, now.timeIntervalSince(asked) < PhonePush.askEvery { return }
         held.asked = now
+        if direct {
+            // No relay grant reaches this build, so it makes its own and hands it on at once; the hour between asks
+            // still holds, so a computer that keeps refusing is not handed a new grant in a loop.
+            held.token = token; held.environment = environment; held.grant = PhonePush.ownGrant(now: now)
+            guard commit(held) else { return }
+            await handOver()
+            return
+        }
         // An ask the phone could not note waits, so a failing write never asks the relay more than once an hour.
         guard commit(held) else { return }
         askedFor = (token, environment)

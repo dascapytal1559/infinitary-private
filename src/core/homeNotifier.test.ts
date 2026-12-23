@@ -43,7 +43,6 @@ describe("which cards this computer notifies for", () => {
       devices: {
         pushTargets: () => [],
         forgetPush: () => {},
-        forgetDirectPush: () => {},
         letterBoxes: () => [],
         noteLetterRead: () => {},
         takeLetter: () => {},

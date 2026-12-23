@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "fork-phone-push-adapter",
+      "reason": "Internal: the fork's iPhone now registers for card pushes as any phone does, and the computer posts its pushes to Apple through a transport behind the existing push sender instead of a second kind of registration. The pushes the phone gets, its Notifications page and Settings stay as they were."
+    }
+  ]
+}

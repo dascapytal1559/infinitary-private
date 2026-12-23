@@ -2,10 +2,10 @@ import { createDecipheriv, randomBytes } from "node:crypto";
 import { type Card, PRIORITY_CARD_BAND } from "@shared/cards";
 import {
   type PhonePushGlance,
+  type PhonePushRegistration,
   phonePushCardSchema,
   phonePushRelayRequestSchema,
   phonePushWithdrawalSchema,
-  type RelayPhonePushRegistration,
 } from "@shared/phonePush";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { NOTICE_BODY_LIMIT } from "./notifications";
@@ -43,7 +43,7 @@ function registration() {
  * registration token in the form FCM hands one, an instance id, a colon and
  * the APA91 token, always production.
  */
-function androidRegistration(): RelayPhonePushRegistration {
+function androidRegistration(): PhonePushRegistration {
   return {
     service: "fcm",
     token: `dGhpc2lzYW5pZDpB:APA91b${randomBytes(105).toString("base64url")}`,
@@ -611,11 +611,11 @@ function withdrawing(
   status = 204,
   options: { tabletWithdraws?: boolean; android?: boolean; glance?: PhonePushGlance } = {},
 ) {
-  let phone: RelayPhonePushRegistration = {
+  let phone: PhonePushRegistration = {
     ...(options.android ? androidRegistration() : registration()),
     withdrawals: true as const,
   };
-  const tablet: RelayPhonePushRegistration = {
+  const tablet: PhonePushRegistration = {
     ...registration(),
     token: "a".repeat(64),
     ...(options.tabletWithdraws ? { withdrawals: true as const } : {}),
@@ -666,7 +666,7 @@ function withdrawing(
     for (const id of ids) pushes.send({ ...NOTICE, cardId: id });
     await pushes.settled();
   };
-  const withdrawalsTo = (to: RelayPhonePushRegistration) =>
+  const withdrawalsTo = (to: PhonePushRegistration) =>
     relay.posts
       .filter((post) => post.url === "https://relay.test/v1/withdraw")
       .map((post) => phonePushRelayRequestSchema.parse(JSON.parse(post.body)))
@@ -1185,11 +1185,10 @@ describe("each phone's box of letters", () => {
       notifications: { supported: () => false, focused: () => false, show: () => {} },
       someoneHere: new SomeoneHere(),
       switchedOn: () => true,
-      direct: { has: () => false, send: async () => ({ failed: "off" }) },
+      appleKey: { has: () => false, send: async () => ({ failed: "off" }) },
       phones: {
         pushTargets: () => [],
         forgetPush: () => {},
-        forgetDirectPush: () => {},
         letterBoxes: () => {
           reads.push("read");
           return [];
@@ -1234,11 +1233,10 @@ describe("the phone sender beside a window that has the focus", () => {
       notifications: { supported: () => true, focused: () => true, show: () => {} },
       someoneHere,
       switchedOn: () => true,
-      direct: { has: () => false, send: async () => ({ failed: "off" }) },
+      appleKey: { has: () => false, send: async () => ({ failed: "off" }) },
       phones: {
         pushTargets: () => [{ deviceId: PHONE, registration: phone }],
         forgetPush: () => {},
-        forgetDirectPush: () => {},
         letterBoxes: () => [],
         noteLetterRead: () => {},
         takeLetter: () => "ignored",
@@ -1309,13 +1307,12 @@ describe("the push of a card the first mate's computer wrote itself", () => {
       phones: {
         pushTargets: () => [{ deviceId: PHONE, registration: phone }],
         forgetPush: () => {},
-        forgetDirectPush: () => {},
         letterBoxes: () => [],
         noteLetterRead: () => {},
         takeLetter: () => "ignored",
       },
       relay: "https://push.getinfinitary.com/v1/push",
-      direct: { has: () => false, send: async () => ({ failed: "off" }) },
+      appleKey: { has: () => false, send: async () => ({ failed: "off" }) },
       every: () => () => {},
       homeName: () => "Mac mini",
     });

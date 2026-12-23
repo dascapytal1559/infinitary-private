@@ -36,7 +36,7 @@ export function startHomeNotifier({
   devices: Parameters<typeof cardNotifiers>[0]["phones"];
   /** A stand-in relay for development and end-to-end runs; absent, Infinitary's own. */
   relayUrl: string | undefined;
-  /** The Apple push key a direct phone is pushed with (docs/phone-push.md, "Direct pushes"). */
+  /** The Apple push key the transport signs a direct push with (docs/phone-push.md, "Direct pushes"). */
   phonePushKeys: Pick<PhonePushKeys, "has" | "send">;
   remoteAccessSignal?: () => AbortSignal;
   tasks: Pick<TaskService, "get">;
@@ -54,7 +54,7 @@ export function startHomeNotifier({
     switchedOn: (notice) => postsNotice(settings.getNotifications(), notice),
     phones: devices,
     relay: relayUrl ?? PHONE_PUSH_RELAY,
-    direct: phonePushKeys,
+    appleKey: phonePushKeys,
     ...(remoteAccessSignal ? { remoteAccessSignal } : {}),
     board,
     homeName,

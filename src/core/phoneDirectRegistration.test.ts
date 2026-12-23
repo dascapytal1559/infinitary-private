@@ -1,29 +1,32 @@
 import { randomBytes } from "node:crypto";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import type { DirectPhonePushRegistration, PhonePushRegistration } from "@shared/phonePush";
+import type { PhonePushRegistration } from "@shared/phonePush";
 import { describe, expect, it } from "vitest";
 import { scratchDir } from "../../tests/helpers/scratchDirs";
 import { PairingPushRecords } from "./devices/pairingPushRecords";
 import { answerPhoneAsk } from "./phoneAsks";
 
 /**
- * A phone that hands the computer its push address with no relay grant
- * (docs/phone-push.md, "Direct pushes"): the computer keeps it in its own
- * file beside the relay's, and accepts it only while it holds the Apple push
- * key to sign for it.
+ * The fork's phone hands its computer an ordinary registration, with a grant
+ * it made itself in the relay's shape (docs/phone-push.md, "Direct pushes"):
+ * Kun's design pass, row 28, as the captain approved it, "the phone
+ * registers like any phone", so the computer keeps it as it keeps every
+ * phone's and needs no second kind of registration.
  */
 
 const PHONE = "phone-1";
 
-function direct(overrides: Partial<DirectPhonePushRegistration> = {}): DirectPhonePushRegistration {
+/** The fork's phone's registration, as its direct build hands it. */
+function forkPhone(overrides: Partial<PhonePushRegistration> = {}): PhonePushRegistration {
   return {
-    direct: true,
     token: "5f3c8e1a9b2d4c6e8f0a1b3c5d7e9f1a2b4c6d8e0f1a3b5c7d9e1f2a4b6c8d0e",
     environment: "production",
+    grant: `1797811200.${randomBytes(32).toString("base64url")}`,
     key: randomBytes(32).toString("base64url"),
+    cards: "priority",
     ...overrides,
-  };
+  } as PhonePushRegistration;
 }
 
 function open(dir: string, clock = { now: 1_795_000_000_000 }) {
@@ -39,100 +42,86 @@ function open(dir: string, clock = { now: 1_795_000_000_000 }) {
   return { records, file: (name: string) => JSON.parse(readFileSync(join(dir, name), "utf8")) };
 }
 
-describe("a direct registration's record", () => {
-  it("is kept in push-direct.json, leaves pushes.json to older apps, and comes back whole after a restart", () => {
+describe("the fork's phone's registration record", () => {
+  it("is kept in pushes.json like any phone's, with no second file, and comes back whole after a restart", () => {
     const dir = scratchDir("infinitary-push-direct-");
     const { records, file } = open(dir);
-    const phone = direct({ withdrawals: true });
+    const phone = forkPhone({ withdrawals: true });
     expect(records.set(PHONE, phone)).toEqual({ kept: true });
-    expect(Object.keys(file("push-direct.json").devices[PHONE]).sort()).toEqual([
-      "at",
-      "environment",
-      "key",
-      "token",
-    ]);
-    expect(file("pushes.json").devices[PHONE]).toBeUndefined();
+    expect(file("pushes.json").devices[PHONE]).toMatchObject({
+      token: phone.token,
+      grant: phone.grant,
+      key: phone.key,
+    });
+    expect(() => file("push-direct.json")).toThrow();
     const [target] = open(dir).records.targets([{ id: PHONE }]);
     expect(target).toEqual({ deviceId: PHONE, registration: phone });
   });
 
-  it("leaves no letters, which a relay box would hold", () => {
+  it("has its box of letters read, as any phone's is", () => {
     const { records } = open(scratchDir("infinitary-push-direct-"));
-    records.set(PHONE, direct());
-    expect(records.letterBoxes([{ id: PHONE }])).toEqual([]);
+    const phone = forkPhone();
+    records.set(PHONE, phone);
+    expect(records.letterBoxes([{ id: PHONE }])).toEqual([{ deviceId: PHONE, key: phone.key }]);
   });
 
-  it("is forgotten when Apple refuses its address, but not for another address", () => {
+  it("is forgotten when its grant is refused, but not for another grant", () => {
     const dir = scratchDir("infinitary-push-direct-");
     const { records } = open(dir);
-    const phone = direct();
+    const phone = forkPhone();
     records.set(PHONE, phone);
-    records.forgetDirect(PHONE, "b".repeat(64));
+    records.forget(PHONE, forkPhone().grant);
     expect(records.targets([{ id: PHONE }])).toHaveLength(1);
-    records.forgetDirect(PHONE, phone.token);
+    records.forget(PHONE, phone.grant);
     expect(records.targets([{ id: PHONE }])).toEqual([]);
     expect(open(dir).records.targets([{ id: PHONE }])).toEqual([]);
   });
 
-  it("is replaced by a relay registration the phone hands later, and the reverse", () => {
+  it("is replaced by a registration the phone hands later", () => {
     const { records } = open(scratchDir("infinitary-push-direct-"));
-    const relay: PhonePushRegistration = {
-      token: "a".repeat(64),
-      environment: "production",
-      grant: `1797000000.${randomBytes(32).toString("base64url")}`,
-      key: randomBytes(32).toString("base64url"),
-    };
-    records.set(PHONE, direct());
-    records.set(PHONE, relay);
-    expect(records.targets([{ id: PHONE }])[0]?.registration).toEqual(relay);
-    const again = direct();
+    records.set(PHONE, forkPhone());
+    const again = forkPhone({ token: "a".repeat(64) });
     records.set(PHONE, again);
     expect(records.targets([{ id: PHONE }])[0]?.registration).toEqual(again);
   });
 });
 
-describe("a computer asked for a direct registration", () => {
-  function ask(keyKept: boolean, registration: PhonePushRegistration) {
+describe("a computer handed the fork's phone's registration", () => {
+  function ask(registration: unknown) {
     const kept: unknown[] = [];
-    const answered = answerPhoneAsk(
-      {
-        sharing: { recordPhone: () => {} },
-        devices: {
-          setPush: (_view: string, value: unknown) => {
-            kept.push(value);
-            return { kept: true };
+    const answered = (async () =>
+      answerPhoneAsk(
+        {
+          sharing: { recordPhone: () => {} },
+          devices: {
+            setPush: (_view: string, value: unknown) => {
+              kept.push(value);
+              return { kept: true };
+            },
+            setPhoneTailscale: () => {},
           },
-          setPhoneTailscale: () => {},
-        },
-        phonePushKeys: { has: () => keyKept },
-      } as unknown as Parameters<typeof answerPhoneAsk>[0],
-      "inf:devices:push",
-      [registration],
-      { kind: "captain", view: PHONE },
-    );
+        } as unknown as Parameters<typeof answerPhoneAsk>[0],
+        "inf:devices:push",
+        [registration],
+        { kind: "captain", view: PHONE },
+      ))();
     return { answered, kept };
   }
 
-  it("keeps it while it holds the key", async () => {
-    const { answered, kept } = ask(true, direct());
+  it("keeps it as it keeps any phone's, and asks for no Apple push key", async () => {
+    const { answered, kept } = ask(forkPhone());
     expect(await answered).toEqual({ kept: true });
     expect(kept).toHaveLength(1);
   });
 
-  it("answers kept: false and keeps nothing while it holds no key", async () => {
-    const { answered, kept } = ask(false, direct());
-    expect(await answered).toEqual({ kept: false });
-    expect(kept).toEqual([]);
-  });
-
-  it("keeps a relay registration with no key, as every phone's was before", async () => {
-    const { answered, kept } = ask(false, {
-      token: "a".repeat(64),
+  it("refuses the second kind of registration an earlier fork phone handed, with no grant", async () => {
+    const { answered, kept } = ask({
+      direct: true,
+      token: "5f3c8e1a9b2d4c6e8f0a1b3c5d7e9f1a2b4c6d8e0f1a3b5c7d9e1f2a4b6c8d0e",
       environment: "production",
-      grant: `1797000000.${randomBytes(32).toString("base64url")}`,
       key: randomBytes(32).toString("base64url"),
     });
-    expect(await answered).toEqual({ kept: true });
-    expect(kept).toHaveLength(1);
+    await expect(answered).rejects.toThrow();
+    expect(kept).toEqual([]);
   });
 });

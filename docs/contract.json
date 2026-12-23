@@ -22403,48 +22403,6 @@
                   {
                     "type": "object",
                     "properties": {
-                      "direct": {
-                        "type": "boolean",
-                        "const": true
-                      },
-                      "token": {
-                        "type": "string",
-                        "pattern": "^(?:[0-9a-f]{2}){32,100}$"
-                      },
-                      "environment": {
-                        "type": "string",
-                        "enum": [
-                          "production",
-                          "development"
-                        ]
-                      },
-                      "key": {
-                        "type": "string",
-                        "pattern": "^[A-Za-z0-9_-]{43}$"
-                      },
-                      "withdrawals": {
-                        "type": "boolean",
-                        "const": true
-                      },
-                      "cards": {
-                        "type": "string",
-                        "enum": [
-                          "priority",
-                          "every"
-                        ]
-                      }
-                    },
-                    "required": [
-                      "direct",
-                      "token",
-                      "environment",
-                      "key"
-                    ],
-                    "additionalProperties": false
-                  },
-                  {
-                    "type": "object",
-                    "properties": {
                       "service": {
                         "type": "string",
                         "const": "apns"

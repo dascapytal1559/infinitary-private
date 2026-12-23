@@ -597,11 +597,6 @@ export class DevicePairing implements PairedDevices {
     this.phonePushRecords.forget(deviceId, grant);
   }
 
-  /** Apple no longer takes a direct phone's push address (docs/phone-push.md, "Direct pushes"). */
-  forgetDirectPush(deviceId: string, token: string): void {
-    this.phonePushRecords.forgetDirect(deviceId, token);
-  }
-
   /** Each paired phone whose box of letters is read (docs/phone-push.md, "Letters"). */
   letterBoxes(): PhoneLetterBox[] {
     return !this.allows("phones") || this.unreadable

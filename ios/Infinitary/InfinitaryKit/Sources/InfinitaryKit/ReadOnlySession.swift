@@ -1360,7 +1360,7 @@ import Observation
             homeLightsSpotlight = homeChanges.contains(PhoneContract.crewSpotlight)
             if !homeLightsSpotlight { crewSpotlight = "everyone" }
             homeWorksOutOwnThemes = homeChanges.contains(PhoneContract.ownThemesWorked)
-            // A direct build is pushed only by a computer that lists the direct registration, never by the relay's grant.
+            // A direct build is pushed only by a computer that posts straight to Apple, since the relay refuses the grant the phone made itself.
             homeTakesPushes = homeChanges.contains(PhoneContract.phonePush)
                 && (!PhonePush.direct || homeChanges.contains(PhonePush.directChange))
             homeTakesReports = homeChanges.contains(PhoneContract.outputReport)

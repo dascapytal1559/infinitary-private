@@ -1,9 +1,8 @@
 # Pushing cards to a phone straight from the computer
 
-A phone's registration for `inf:devices:push` may be the new shape `{direct: true, token, environment, key, withdrawals?}`, with no `grant`.
-It asks the computer to post each card push and withdrawal itself to Apple's push service, signed with a push key the person keeps on that computer (docs/phone-push.md, "Direct pushes").
-The computer keeps such a registration in `devices/push-direct.json`, beside `devices/pushes.json`, which keeps the shape an older app reads.
-A computer answers `{kept: false}` to a direct registration while it holds no push key, and the phone never asks the relay on its behalf.
-The channels `inf:devices:push-key`, `inf:devices:push-key:set` and `inf:devices:push-key:remove` read, keep and forget that key; its value is never returned.
+The channels `inf:devices:push-key`, `inf:devices:push-key:set` and `inf:devices:push-key:remove` read, keep and forget a push key the person keeps on that computer; its value is never returned.
+While it keeps that key, the computer posts each card push and withdrawal for the fork's own iPhone app straight to Apple's push service, signed with that key (docs/phone-push.md, "Direct pushes").
+The phone hands an ordinary `inf:devices:push` registration, with a grant it made itself in the relay's shape, and the computer keeps it as it keeps any phone's.
 The key sits in Secrets under the new consumer `phone-push`, so a computer without this change lists it as an unknown consumer and keeps the entry hidden.
 A computer without this change does not list `phone-push-direct`, so a direct phone hands it no registration and says that computer needs an update.
+A computer built while this change named a second registration shape, `{direct: true, token, environment, key}`, keeps a new phone's registration but posts it to the relay, which refuses the phone's own grant, so it pushes that phone nothing until it updates.
