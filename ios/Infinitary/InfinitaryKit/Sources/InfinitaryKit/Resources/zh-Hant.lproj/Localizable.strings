@@ -7039,12 +7039,17 @@
 "settingsSecretsNeverPasswordOff" = "這台 Mac 的密碼和 Touch ID 一樣可以核准使用機密。對於沒人坐在前面的 Mac，請開啟此項，讓它的使用改由你的手機或另一台電腦核准。";
 "settingsSecretsNeverPasswordOffNote" = "關閉此項需要在這台 Mac 上使用 Touch ID。";
 "settingsSecretsNeverPasswordOffNoteThere" = "關閉此項需要在 %1$@ 上使用 Touch ID。";
+"settingsSecretsNeverPasswordOffThere" = "%1$@ 的密碼和 Touch ID 一樣可以核准使用機密。對於沒人坐在前面的 Mac，請開啟此項，讓它的使用改由你的手機或另一台電腦核准。";
 "settingsSecretsNeverPasswordOn" = "這裡的機密使用由你的手機或另一台電腦核准，或在這台 Mac 上用 Touch ID 核准。這台 Mac 的密碼從不被接受，因此知道密碼的程式也無法核准。";
+"settingsSecretsNeverPasswordOnThere" = "%1$@ 上的機密使用由你的手機或另一台電腦核准，或在 %1$@ 上用 Touch ID 核准。它的密碼從不被接受，因此知道密碼的程式也無法核准。";
 "settingsSecretsNeverPasswordReason" = "重新接受這台 Mac 的密碼來核准使用機密";
 "settingsSecretsNeverPasswordRefused" = "Touch ID 沒有確認是你本人，因此這台 Mac 仍然從不接受它的密碼。";
 "settingsSecretsNeverPasswordSavedOff" = "這台 Mac 重新接受它的密碼來核准使用機密。";
 "settingsSecretsNeverPasswordSavedOn" = "這台 Mac 不再接受它的密碼來核准使用機密。";
+"settingsSecretsNeverPasswordSavedOnThere" = "%1$@ 不再接受它的密碼來核准使用機密。";
+"settingsSecretsNeverPasswordThere" = "從不接受 %1$@ 的密碼";
 "settingsSecretsNeverPasswordUnsaved" = "這台 Mac 無法儲存這項變更。請再試一次。";
+"settingsSecretsNeverPasswordUnsavedThere" = "%1$@ 無法儲存這項變更。請再試一次。";
 "settingsSecretsNewRefused" = "這台電腦無法確認是你本人，所以船員都無法使用新的機密。沒有保存任何內容。";
 "settingsSecretsNoExport" = "沒有儲存匯出檔案。";
 "settingsSecretsNoHistory" = "沒有歷史紀錄。";

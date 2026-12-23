@@ -8704,12 +8704,17 @@
     <string name="settingsSecretsNeverPasswordOff">Hasło tego Maca zatwierdza użycia sekretów, tak jak Touch ID. Włącz to na Macu, przy którym nikt nie siedzi, aby jego użycia były zatwierdzane na twoim telefonie lub innym komputerze.</string>
     <string name="settingsSecretsNeverPasswordOffNote">Wyłączenie wymaga Touch ID na tym Macu.</string>
     <string name="settingsSecretsNeverPasswordOffNoteThere">Wyłączenie wymaga Touch ID na komputerze %1$s.</string>
+    <string name="settingsSecretsNeverPasswordOffThere">Hasło na komputerze %1$s zatwierdza użycia sekretów, tak jak Touch ID. Włącz to na Macu, przy którym nikt nie siedzi, aby jego użycia były zatwierdzane na twoim telefonie lub innym komputerze.</string>
     <string name="settingsSecretsNeverPasswordOn">Użycia sekretów tutaj są zatwierdzane na twoim telefonie lub innym komputerze albo przez Touch ID na tym Macu. Hasło tego Maca nigdy nie jest przyjmowane, więc program, który je zna, nie może ich zatwierdzić.</string>
+    <string name="settingsSecretsNeverPasswordOnThere">Użycia sekretów na komputerze %1$s są zatwierdzane na twoim telefonie lub innym komputerze albo przez Touch ID na komputerze %1$s. Jego hasło nigdy nie jest przyjmowane, więc program, który je zna, nie może ich zatwierdzić.</string>
     <string name="settingsSecretsNeverPasswordReason">ponownie przyjmować hasło tego Maca przy użyciach sekretów</string>
     <string name="settingsSecretsNeverPasswordRefused">Touch ID nie potwierdził, że to ty, więc ten Mac nadal nigdy nie przyjmuje swojego hasła.</string>
     <string name="settingsSecretsNeverPasswordSavedOff">Ten Mac znowu przyjmuje swoje hasło przy użyciach sekretów.</string>
     <string name="settingsSecretsNeverPasswordSavedOn">Ten Mac nie przyjmuje już swojego hasła przy użyciach sekretów.</string>
+    <string name="settingsSecretsNeverPasswordSavedOnThere">Komputer %1$s nie przyjmuje już swojego hasła przy użyciach sekretów.</string>
+    <string name="settingsSecretsNeverPasswordThere">Nigdy nie przyjmuj hasła na komputerze %1$s</string>
     <string name="settingsSecretsNeverPasswordUnsaved">Ten Mac nie mógł zapisać tej zmiany. Spróbuj ponownie.</string>
+    <string name="settingsSecretsNeverPasswordUnsavedThere">Komputer %1$s nie mógł zapisać tej zmiany. Spróbuj ponownie.</string>
     <string name="settingsSecretsNewRefused">Ten komputer nie może potwierdzić, że to ty, więc żaden członek załogi nie mógłby użyć nowego sekretu. Niczego nie zachowano.</string>
     <string name="settingsSecretsNoExport">Nie zapisano eksportu.</string>
     <string name="settingsSecretsNoHistory">Brak zapisanej historii.</string>

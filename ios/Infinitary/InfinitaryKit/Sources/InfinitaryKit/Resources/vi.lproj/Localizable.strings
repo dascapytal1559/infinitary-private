@@ -7039,12 +7039,17 @@
 "settingsSecretsNeverPasswordOff" = "Mật khẩu của máy Mac này duyệt việc dùng bí mật, như Touch ID. Hãy bật mục này cho máy Mac không có ai ngồi trước, để việc dùng bí mật trên đó được duyệt trên điện thoại hoặc máy tính khác của bạn.";
 "settingsSecretsNeverPasswordOffNote" = "Muốn tắt mục này cần Touch ID trên máy Mac này.";
 "settingsSecretsNeverPasswordOffNoteThere" = "Muốn tắt mục này cần Touch ID trên %1$@.";
+"settingsSecretsNeverPasswordOffThere" = "Mật khẩu trên %1$@ duyệt việc dùng bí mật, như Touch ID. Hãy bật mục này cho máy Mac không có ai ngồi trước, để việc dùng bí mật trên đó được duyệt trên điện thoại hoặc máy tính khác của bạn.";
 "settingsSecretsNeverPasswordOn" = "Việc dùng bí mật ở đây được duyệt trên điện thoại hoặc máy tính khác của bạn, hoặc bằng Touch ID trên máy Mac này. Mật khẩu của máy Mac này không bao giờ được nhận, nên chương trình biết mật khẩu cũng không duyệt được.";
+"settingsSecretsNeverPasswordOnThere" = "Việc dùng bí mật trên %1$@ được duyệt trên điện thoại hoặc máy tính khác của bạn, hoặc bằng Touch ID trên %1$@. Mật khẩu của máy đó không bao giờ được nhận, nên chương trình biết mật khẩu cũng không duyệt được.";
 "settingsSecretsNeverPasswordReason" = "nhận lại mật khẩu của máy Mac này cho việc dùng bí mật";
 "settingsSecretsNeverPasswordRefused" = "Touch ID không xác nhận được đó là bạn, nên máy Mac này vẫn không bao giờ nhận mật khẩu của nó.";
 "settingsSecretsNeverPasswordSavedOff" = "Máy Mac này lại nhận mật khẩu của nó cho việc dùng bí mật.";
 "settingsSecretsNeverPasswordSavedOn" = "Máy Mac này không còn nhận mật khẩu của nó cho việc dùng bí mật.";
+"settingsSecretsNeverPasswordSavedOnThere" = "%1$@ không còn nhận mật khẩu của nó cho việc dùng bí mật.";
+"settingsSecretsNeverPasswordThere" = "Không bao giờ nhận mật khẩu trên %1$@";
 "settingsSecretsNeverPasswordUnsaved" = "Máy Mac này không lưu được thay đổi đó. Hãy thử lại.";
+"settingsSecretsNeverPasswordUnsavedThere" = "%1$@ không lưu được thay đổi đó. Hãy thử lại.";
 "settingsSecretsNewRefused" = "Máy tính này không thể xác nhận đó là bạn, nên không thủy thủ nào dùng được bí mật mới. Chưa có gì được lưu.";
 "settingsSecretsNoExport" = "Chưa có bản xuất nào được lưu.";
 "settingsSecretsNoHistory" = "Chưa có lịch sử nào được ghi nhận.";

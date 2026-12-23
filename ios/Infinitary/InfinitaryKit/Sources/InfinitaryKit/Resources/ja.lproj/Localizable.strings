@@ -7039,12 +7039,17 @@
 "settingsSecretsNeverPasswordOff" = "この Mac のパスワードでも、Touch ID と同じようにシークレットの使用を承認できます。誰も前にいない Mac ではオンにすると、その使用をスマートフォンや別のコンピューターで承認するようになります。";
 "settingsSecretsNeverPasswordOffNote" = "オフにするには、この Mac で Touch ID が必要です。";
 "settingsSecretsNeverPasswordOffNoteThere" = "オフにするには、%1$@で Touch ID が必要です。";
+"settingsSecretsNeverPasswordOffThere" = "%1$@のパスワードでも、Touch ID と同じようにシークレットの使用を承認できます。誰も前にいない Mac ではオンにすると、その使用をスマートフォンや別のコンピューターで承認するようになります。";
 "settingsSecretsNeverPasswordOn" = "ここでのシークレットの使用は、スマートフォンや別のコンピューター、またはこの Mac の Touch ID で承認します。この Mac のパスワードは受け付けないため、パスワードを知っているプログラムでも承認できません。";
+"settingsSecretsNeverPasswordOnThere" = "%1$@でのシークレットの使用は、スマートフォンや別のコンピューター、または%1$@の Touch ID で承認します。そのパスワードは受け付けないため、パスワードを知っているプログラムでも承認できません。";
 "settingsSecretsNeverPasswordReason" = "シークレットの使用にこの Mac のパスワードを再び受け付ける";
 "settingsSecretsNeverPasswordRefused" = "Touch ID でご本人と確認できなかったため、この Mac は引き続きパスワードを受け付けません。";
 "settingsSecretsNeverPasswordSavedOff" = "この Mac は、シークレットの使用に再びパスワードを受け付けます。";
 "settingsSecretsNeverPasswordSavedOn" = "この Mac は、シークレットの使用にパスワードを受け付けなくなりました。";
+"settingsSecretsNeverPasswordSavedOnThere" = "%1$@は、シークレットの使用にパスワードを受け付けなくなりました。";
+"settingsSecretsNeverPasswordThere" = "%1$@のパスワードを受け付けない";
 "settingsSecretsNeverPasswordUnsaved" = "この Mac はその変更を保存できませんでした。もう一度お試しください。";
+"settingsSecretsNeverPasswordUnsavedThere" = "%1$@はその変更を保存できませんでした。もう一度お試しください。";
 "settingsSecretsNewRefused" = "このコンピュータではご本人の確認ができないため、新しいシークレットはどの乗組員も使えません。何も保管していません。";
 "settingsSecretsNoExport" = "書き出したファイルは保存されませんでした。";
 "settingsSecretsNoHistory" = "記録された履歴はありません。";

@@ -8427,12 +8427,17 @@
     <string name="settingsSecretsNeverPasswordOff">A senha deste Mac aprova usos de segredos, como o Touch ID. Ative isto em um Mac que ninguém usa pessoalmente, para que seus usos sejam aprovados pelo seu celular ou por outro computador.</string>
     <string name="settingsSecretsNeverPasswordOffNote">Para desativar, é preciso o Touch ID neste Mac.</string>
     <string name="settingsSecretsNeverPasswordOffNoteThere">Para desativar, é preciso o Touch ID em %1$s.</string>
+    <string name="settingsSecretsNeverPasswordOffThere">A senha em %1$s aprova usos de segredos, como o Touch ID. Ative isto em um Mac que ninguém usa pessoalmente, para que seus usos sejam aprovados pelo seu celular ou por outro computador.</string>
     <string name="settingsSecretsNeverPasswordOn">Os usos de segredos aqui são aprovados pelo seu celular ou por outro computador, ou com o Touch ID neste Mac. A senha deste Mac nunca é aceita, então um programa que a conheça não consegue aprová-los.</string>
+    <string name="settingsSecretsNeverPasswordOnThere">Os usos de segredos em %1$s são aprovados pelo seu celular ou por outro computador, ou com o Touch ID em %1$s. A senha dele nunca é aceita, então um programa que a conheça não consegue aprová-los.</string>
     <string name="settingsSecretsNeverPasswordReason">voltar a aceitar a senha deste Mac para usos de segredos</string>
     <string name="settingsSecretsNeverPasswordRefused">O Touch ID não confirmou que é você, então este Mac continua sem aceitar a senha dele.</string>
     <string name="settingsSecretsNeverPasswordSavedOff">Este Mac voltou a aceitar a senha dele para usos de segredos.</string>
     <string name="settingsSecretsNeverPasswordSavedOn">Este Mac não aceita mais a senha dele para usos de segredos.</string>
+    <string name="settingsSecretsNeverPasswordSavedOnThere">%1$s não aceita mais a senha dele para usos de segredos.</string>
+    <string name="settingsSecretsNeverPasswordThere">Nunca aceitar a senha em %1$s</string>
     <string name="settingsSecretsNeverPasswordUnsaved">Este Mac não conseguiu salvar essa mudança. Tente de novo.</string>
+    <string name="settingsSecretsNeverPasswordUnsavedThere">%1$s não conseguiu salvar essa mudança. Tente de novo.</string>
     <string name="settingsSecretsNewRefused">Este computador não consegue confirmar que é você, então nenhum tripulante poderia usar um segredo novo. Nada foi guardado.</string>
     <string name="settingsSecretsNoExport">Nenhuma exportação salva.</string>
     <string name="settingsSecretsNoHistory">Nenhum histórico registrado.</string>

@@ -8427,12 +8427,17 @@
     <string name="settingsSecretsNeverPasswordOff">La contraseña de esta Mac aprueba usos de secretos, igual que Touch ID. Activa esto en una Mac que nadie usa en persona, para que sus usos se aprueben desde tu teléfono u otra computadora.</string>
     <string name="settingsSecretsNeverPasswordOffNote">Para desactivarlo hace falta Touch ID en esta Mac.</string>
     <string name="settingsSecretsNeverPasswordOffNoteThere">Para desactivarlo hace falta Touch ID en %1$s.</string>
+    <string name="settingsSecretsNeverPasswordOffThere">La contraseña en %1$s aprueba usos de secretos, igual que Touch ID. Activa esto en una Mac que nadie usa en persona, para que sus usos se aprueben desde tu teléfono u otra computadora.</string>
     <string name="settingsSecretsNeverPasswordOn">Los usos de secretos aquí se aprueban desde tu teléfono u otra computadora, o con Touch ID en esta Mac. La contraseña de esta Mac nunca se acepta, así que un programa que la conozca no puede aprobarlos.</string>
+    <string name="settingsSecretsNeverPasswordOnThere">Los usos de secretos en %1$s se aprueban desde tu teléfono u otra computadora, o con Touch ID en %1$s. Su contraseña nunca se acepta, así que un programa que la conozca no puede aprobarlos.</string>
     <string name="settingsSecretsNeverPasswordReason">volver a aceptar la contraseña de esta Mac para usos de secretos</string>
     <string name="settingsSecretsNeverPasswordRefused">Touch ID no confirmó que eres tú, así que esta Mac sigue sin aceptar nunca su contraseña.</string>
     <string name="settingsSecretsNeverPasswordSavedOff">Esta Mac vuelve a aceptar su contraseña para usos de secretos.</string>
     <string name="settingsSecretsNeverPasswordSavedOn">Esta Mac ya no acepta su contraseña para usos de secretos.</string>
+    <string name="settingsSecretsNeverPasswordSavedOnThere">%1$s ya no acepta su contraseña para usos de secretos.</string>
+    <string name="settingsSecretsNeverPasswordThere">No aceptar nunca la contraseña en %1$s</string>
     <string name="settingsSecretsNeverPasswordUnsaved">Esta Mac no pudo guardar ese cambio. Inténtalo de nuevo.</string>
+    <string name="settingsSecretsNeverPasswordUnsavedThere">%1$s no pudo guardar ese cambio. Inténtalo de nuevo.</string>
     <string name="settingsSecretsNewRefused">Esta computadora no puede confirmar que eres tú, así que ningún tripulante podría usar un secreto nuevo. No se guardó nada.</string>
     <string name="settingsSecretsNoExport">No se guardó ninguna exportación.</string>
     <string name="settingsSecretsNoHistory">No hay historial registrado.</string>

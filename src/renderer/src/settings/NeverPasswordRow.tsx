@@ -5,8 +5,8 @@ import { SettingRow } from "./settingRows";
 /**
  * Never accept this Mac's password (docs/secrets.md, "Never accept this Mac's
  * password"). On turns from any window, since it only narrows what approves a
- * use; Off asks Touch ID at the first mate's Mac, so its note says so wherever
- * this window cannot give that.
+ * use. Off asks Touch ID at the first mate's Mac, so while the switch is on its
+ * note says so, and a window on another computer also locks it.
  */
 export function NeverPasswordRow({
   on,
@@ -24,12 +24,12 @@ export function NeverPasswordRow({
   return (
     <SettingRow
       id="never-password"
-      title={words.title}
-      description={words.description(on)}
+      title={words.title(there)}
+      description={words.description(on, there)}
       control={
         <Switch
           checked={on}
-          aria-label={words.title}
+          aria-label={words.title(there)}
           disabled={busy}
           off={on && there !== null}
           note={on ? words.offNote(there) : undefined}

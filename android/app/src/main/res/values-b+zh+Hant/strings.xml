@@ -7873,12 +7873,17 @@
     <string name="settingsSecretsNeverPasswordOff">這台 Mac 的密碼和 Touch ID 一樣可以核准使用機密。對於沒人坐在前面的 Mac，請開啟此項，讓它的使用改由你的手機或另一台電腦核准。</string>
     <string name="settingsSecretsNeverPasswordOffNote">關閉此項需要在這台 Mac 上使用 Touch ID。</string>
     <string name="settingsSecretsNeverPasswordOffNoteThere">關閉此項需要在 %1$s 上使用 Touch ID。</string>
+    <string name="settingsSecretsNeverPasswordOffThere">%1$s 的密碼和 Touch ID 一樣可以核准使用機密。對於沒人坐在前面的 Mac，請開啟此項，讓它的使用改由你的手機或另一台電腦核准。</string>
     <string name="settingsSecretsNeverPasswordOn">這裡的機密使用由你的手機或另一台電腦核准，或在這台 Mac 上用 Touch ID 核准。這台 Mac 的密碼從不被接受，因此知道密碼的程式也無法核准。</string>
+    <string name="settingsSecretsNeverPasswordOnThere">%1$s 上的機密使用由你的手機或另一台電腦核准，或在 %1$s 上用 Touch ID 核准。它的密碼從不被接受，因此知道密碼的程式也無法核准。</string>
     <string name="settingsSecretsNeverPasswordReason">重新接受這台 Mac 的密碼來核准使用機密</string>
     <string name="settingsSecretsNeverPasswordRefused">Touch ID 沒有確認是你本人，因此這台 Mac 仍然從不接受它的密碼。</string>
     <string name="settingsSecretsNeverPasswordSavedOff">這台 Mac 重新接受它的密碼來核准使用機密。</string>
     <string name="settingsSecretsNeverPasswordSavedOn">這台 Mac 不再接受它的密碼來核准使用機密。</string>
+    <string name="settingsSecretsNeverPasswordSavedOnThere">%1$s 不再接受它的密碼來核准使用機密。</string>
+    <string name="settingsSecretsNeverPasswordThere">從不接受 %1$s 的密碼</string>
     <string name="settingsSecretsNeverPasswordUnsaved">這台 Mac 無法儲存這項變更。請再試一次。</string>
+    <string name="settingsSecretsNeverPasswordUnsavedThere">%1$s 無法儲存這項變更。請再試一次。</string>
     <string name="settingsSecretsNewRefused">這台電腦無法確認是你本人，所以船員都無法使用新的機密。沒有保存任何內容。</string>
     <string name="settingsSecretsNoExport">沒有儲存匯出檔案。</string>
     <string name="settingsSecretsNoHistory">沒有歷史紀錄。</string>

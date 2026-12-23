@@ -7873,12 +7873,17 @@
     <string name="settingsSecretsNeverPasswordOff">Mật khẩu của máy Mac này duyệt việc dùng bí mật, như Touch ID. Hãy bật mục này cho máy Mac không có ai ngồi trước, để việc dùng bí mật trên đó được duyệt trên điện thoại hoặc máy tính khác của bạn.</string>
     <string name="settingsSecretsNeverPasswordOffNote">Muốn tắt mục này cần Touch ID trên máy Mac này.</string>
     <string name="settingsSecretsNeverPasswordOffNoteThere">Muốn tắt mục này cần Touch ID trên %1$s.</string>
+    <string name="settingsSecretsNeverPasswordOffThere">Mật khẩu trên %1$s duyệt việc dùng bí mật, như Touch ID. Hãy bật mục này cho máy Mac không có ai ngồi trước, để việc dùng bí mật trên đó được duyệt trên điện thoại hoặc máy tính khác của bạn.</string>
     <string name="settingsSecretsNeverPasswordOn">Việc dùng bí mật ở đây được duyệt trên điện thoại hoặc máy tính khác của bạn, hoặc bằng Touch ID trên máy Mac này. Mật khẩu của máy Mac này không bao giờ được nhận, nên chương trình biết mật khẩu cũng không duyệt được.</string>
+    <string name="settingsSecretsNeverPasswordOnThere">Việc dùng bí mật trên %1$s được duyệt trên điện thoại hoặc máy tính khác của bạn, hoặc bằng Touch ID trên %1$s. Mật khẩu của máy đó không bao giờ được nhận, nên chương trình biết mật khẩu cũng không duyệt được.</string>
     <string name="settingsSecretsNeverPasswordReason">nhận lại mật khẩu của máy Mac này cho việc dùng bí mật</string>
     <string name="settingsSecretsNeverPasswordRefused">Touch ID không xác nhận được đó là bạn, nên máy Mac này vẫn không bao giờ nhận mật khẩu của nó.</string>
     <string name="settingsSecretsNeverPasswordSavedOff">Máy Mac này lại nhận mật khẩu của nó cho việc dùng bí mật.</string>
     <string name="settingsSecretsNeverPasswordSavedOn">Máy Mac này không còn nhận mật khẩu của nó cho việc dùng bí mật.</string>
+    <string name="settingsSecretsNeverPasswordSavedOnThere">%1$s không còn nhận mật khẩu của nó cho việc dùng bí mật.</string>
+    <string name="settingsSecretsNeverPasswordThere">Không bao giờ nhận mật khẩu trên %1$s</string>
     <string name="settingsSecretsNeverPasswordUnsaved">Máy Mac này không lưu được thay đổi đó. Hãy thử lại.</string>
+    <string name="settingsSecretsNeverPasswordUnsavedThere">%1$s không lưu được thay đổi đó. Hãy thử lại.</string>
     <string name="settingsSecretsNewRefused">Máy tính này không thể xác nhận đó là bạn, nên không thủy thủ nào dùng được bí mật mới. Chưa có gì được lưu.</string>
     <string name="settingsSecretsNoExport">Chưa có bản xuất nào được lưu.</string>
     <string name="settingsSecretsNoHistory">Chưa có lịch sử nào được ghi nhận.</string>

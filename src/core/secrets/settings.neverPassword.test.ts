@@ -65,7 +65,7 @@ describe("Never accept this Mac's password in Settings → Secrets", () => {
       view: STUDIO,
     });
     expect(view.neverPassword).toBe(true);
-    expect(view.message).toBe("This Mac no longer accepts its password for secret uses.");
+    expect(view.message).toBe("Studio Mac mini no longer accepts its password for secret uses.");
     expect(f.asked).toEqual([]);
   });
 

@@ -7873,12 +7873,17 @@
     <string name="settingsSecretsNeverPasswordOff">这台 Mac 的密码和触控 ID 一样可以批准机密使用。对于没人坐在前面的 Mac，请打开此项，让它的使用改由你的手机或另一台电脑批准。</string>
     <string name="settingsSecretsNeverPasswordOffNote">关闭此项需要在这台 Mac 上使用触控 ID。</string>
     <string name="settingsSecretsNeverPasswordOffNoteThere">关闭此项需要在 %1$s 上使用触控 ID。</string>
+    <string name="settingsSecretsNeverPasswordOffThere">%1$s 的密码和触控 ID 一样可以批准机密使用。对于没人坐在前面的 Mac，请打开此项，让它的使用改由你的手机或另一台电脑批准。</string>
     <string name="settingsSecretsNeverPasswordOn">这里的机密使用由你的手机或另一台电脑批准，或在这台 Mac 上用触控 ID 批准。这台 Mac 的密码从不被接受，因此知道密码的程序也无法批准。</string>
+    <string name="settingsSecretsNeverPasswordOnThere">%1$s 上的机密使用由你的手机或另一台电脑批准，或在 %1$s 上用触控 ID 批准。它的密码从不被接受，因此知道密码的程序也无法批准。</string>
     <string name="settingsSecretsNeverPasswordReason">重新接受这台 Mac 的密码来批准机密使用</string>
     <string name="settingsSecretsNeverPasswordRefused">触控 ID 没有确认是你本人，因此这台 Mac 仍然从不接受它的密码。</string>
     <string name="settingsSecretsNeverPasswordSavedOff">这台 Mac 重新接受它的密码来批准机密使用。</string>
     <string name="settingsSecretsNeverPasswordSavedOn">这台 Mac 不再接受它的密码来批准机密使用。</string>
+    <string name="settingsSecretsNeverPasswordSavedOnThere">%1$s 不再接受它的密码来批准机密使用。</string>
+    <string name="settingsSecretsNeverPasswordThere">从不接受 %1$s 的密码</string>
     <string name="settingsSecretsNeverPasswordUnsaved">这台 Mac 无法保存这项更改。请再试一次。</string>
+    <string name="settingsSecretsNeverPasswordUnsavedThere">%1$s 无法保存这项更改。请再试一次。</string>
     <string name="settingsSecretsNewRefused">这台电脑无法确认是你本人，所以船员都无法使用新的机密。没有保存任何内容。</string>
     <string name="settingsSecretsNoExport">未保存导出文件。</string>
     <string name="settingsSecretsNoHistory">没有历史记录。</string>

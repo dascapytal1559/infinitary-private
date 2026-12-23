@@ -9258,12 +9258,17 @@
     <string name="settingsSecretsNeverPasswordOff">توافق كلمة مرور هذا الـ Mac على استخدام الأسرار، كما يفعل Touch ID. فعّل هذا لجهاز Mac لا يجلس أمامه أحد، لتتم الموافقة على استخداماته من هاتفك أو من حاسوب آخر.</string>
     <string name="settingsSecretsNeverPasswordOffNote">يتطلب إيقاف هذا Touch ID على هذا الـ Mac.</string>
     <string name="settingsSecretsNeverPasswordOffNoteThere">يتطلب إيقاف هذا Touch ID على %1$s.</string>
+    <string name="settingsSecretsNeverPasswordOffThere">توافق كلمة المرور على %1$s على استخدام الأسرار، كما يفعل Touch ID. فعّل هذا لجهاز Mac لا يجلس أمامه أحد، لتتم الموافقة على استخداماته من هاتفك أو من حاسوب آخر.</string>
     <string name="settingsSecretsNeverPasswordOn">تتم الموافقة على استخدام الأسرار هنا من هاتفك أو من حاسوب آخر، أو باستخدام Touch ID على هذا الـ Mac. لا تُقبل كلمة مرور هذا الـ Mac أبدًا، لذا لا يستطيع برنامج يعرفها الموافقة عليها.</string>
+    <string name="settingsSecretsNeverPasswordOnThere">تتم الموافقة على استخدام الأسرار على %1$s من هاتفك أو من حاسوب آخر، أو باستخدام Touch ID على %1$s. لا تُقبل كلمة مروره أبدًا، لذا لا يستطيع برنامج يعرفها الموافقة عليها.</string>
     <string name="settingsSecretsNeverPasswordReason">قبول كلمة مرور هذا الـ Mac لاستخدام الأسرار من جديد</string>
     <string name="settingsSecretsNeverPasswordRefused">لم يؤكد Touch ID أنك أنت، لذا لا يزال هذا الـ Mac لا يقبل كلمة مروره أبدًا.</string>
     <string name="settingsSecretsNeverPasswordSavedOff">عاد هذا الـ Mac يقبل كلمة مروره لاستخدام الأسرار.</string>
     <string name="settingsSecretsNeverPasswordSavedOn">لم يعد هذا الـ Mac يقبل كلمة مروره لاستخدام الأسرار.</string>
+    <string name="settingsSecretsNeverPasswordSavedOnThere">لم يعد %1$s يقبل كلمة مروره لاستخدام الأسرار.</string>
+    <string name="settingsSecretsNeverPasswordThere">عدم قبول كلمة المرور على %1$s أبدًا</string>
     <string name="settingsSecretsNeverPasswordUnsaved">تعذّر على هذا الـ Mac حفظ هذا التغيير. حاول مرة أخرى.</string>
+    <string name="settingsSecretsNeverPasswordUnsavedThere">تعذّر على %1$s حفظ هذا التغيير. حاول مرة أخرى.</string>
     <string name="settingsSecretsNewRefused">لا يستطيع هذا الحاسوب التأكد من أنك أنت، لذا لن يستطيع أي فرد من الطاقم استخدام سر جديد. لم يُحفظ شيء.</string>
     <string name="settingsSecretsNoExport">لم يُحفظ أي تصدير.</string>
     <string name="settingsSecretsNoHistory">لا يوجد سجل مدوَّن.</string>

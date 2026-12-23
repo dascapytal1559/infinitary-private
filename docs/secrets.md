@@ -834,6 +834,7 @@ A human Allow needs the operating system to confirm the person now, for that one
 On macOS, [`../src/main/host/darwinFreshAuthentication.ts`](../src/main/host/darwinFreshAuthentication.ts) asks LocalAuthentication's device-owner policy (Touch ID, a paired watch or the login password) through a new context every time.
 A Mac whose Never accept this Mac's password is on asks Touch ID alone for the first mate's Secrets and Reset Infinitary's own confirmation (`docs/reset.md`, "The row"), so its login password, which a program can hold, approves nothing; without a sensor, such as a Mac mini with no Touch ID keyboard, that Mac cannot confirm the person ("On a computer that cannot confirm you"), and its uses are approved from an approving phone or computer.
 The same Mac's approver for another computer ("Remote decisions") and its lock for the Secrets kept with a copy (`docs/devices.md`, "Secrets on a computer that keeps a copy") follow the same switch, so with it on its password signs no Allow for another computer and makes no lock.
+A Mac that only views another home shows that home's switch in its window, never its own, so its approver and lock follow the answer it saved while it was a home, or its hardware when it never saved one.
 
 ### Never accept this Mac's password
 

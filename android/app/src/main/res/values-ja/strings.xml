@@ -7873,12 +7873,17 @@
     <string name="settingsSecretsNeverPasswordOff">この Mac のパスワードでも、Touch ID と同じようにシークレットの使用を承認できます。誰も前にいない Mac ではオンにすると、その使用をスマートフォンや別のコンピューターで承認するようになります。</string>
     <string name="settingsSecretsNeverPasswordOffNote">オフにするには、この Mac で Touch ID が必要です。</string>
     <string name="settingsSecretsNeverPasswordOffNoteThere">オフにするには、%1$sで Touch ID が必要です。</string>
+    <string name="settingsSecretsNeverPasswordOffThere">%1$sのパスワードでも、Touch ID と同じようにシークレットの使用を承認できます。誰も前にいない Mac ではオンにすると、その使用をスマートフォンや別のコンピューターで承認するようになります。</string>
     <string name="settingsSecretsNeverPasswordOn">ここでのシークレットの使用は、スマートフォンや別のコンピューター、またはこの Mac の Touch ID で承認します。この Mac のパスワードは受け付けないため、パスワードを知っているプログラムでも承認できません。</string>
+    <string name="settingsSecretsNeverPasswordOnThere">%1$sでのシークレットの使用は、スマートフォンや別のコンピューター、または%1$sの Touch ID で承認します。そのパスワードは受け付けないため、パスワードを知っているプログラムでも承認できません。</string>
     <string name="settingsSecretsNeverPasswordReason">シークレットの使用にこの Mac のパスワードを再び受け付ける</string>
     <string name="settingsSecretsNeverPasswordRefused">Touch ID でご本人と確認できなかったため、この Mac は引き続きパスワードを受け付けません。</string>
     <string name="settingsSecretsNeverPasswordSavedOff">この Mac は、シークレットの使用に再びパスワードを受け付けます。</string>
     <string name="settingsSecretsNeverPasswordSavedOn">この Mac は、シークレットの使用にパスワードを受け付けなくなりました。</string>
+    <string name="settingsSecretsNeverPasswordSavedOnThere">%1$sは、シークレットの使用にパスワードを受け付けなくなりました。</string>
+    <string name="settingsSecretsNeverPasswordThere">%1$sのパスワードを受け付けない</string>
     <string name="settingsSecretsNeverPasswordUnsaved">この Mac はその変更を保存できませんでした。もう一度お試しください。</string>
+    <string name="settingsSecretsNeverPasswordUnsavedThere">%1$sはその変更を保存できませんでした。もう一度お試しください。</string>
     <string name="settingsSecretsNewRefused">このコンピュータではご本人の確認ができないため、新しいシークレットはどの乗組員も使えません。何も保管していません。</string>
     <string name="settingsSecretsNoExport">書き出したファイルは保存されませんでした。</string>
     <string name="settingsSecretsNoHistory">記録された履歴はありません。</string>

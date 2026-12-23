@@ -8704,12 +8704,17 @@
     <string name="settingsSecretsNeverPasswordOff">Пароль этого Mac одобряет использование секретов, как и Touch ID. Включите это на Mac, за которым никто не сидит, чтобы его использование одобрялось на вашем телефоне или другом компьютере.</string>
     <string name="settingsSecretsNeverPasswordOffNote">Чтобы выключить это, нужен Touch ID на этом Mac.</string>
     <string name="settingsSecretsNeverPasswordOffNoteThere">Чтобы выключить это, нужен Touch ID на %1$s.</string>
+    <string name="settingsSecretsNeverPasswordOffThere">Пароль на %1$s одобряет использование секретов, как и Touch ID. Включите это на Mac, за которым никто не сидит, чтобы его использование одобрялось на вашем телефоне или другом компьютере.</string>
     <string name="settingsSecretsNeverPasswordOn">Использование секретов здесь одобряется на вашем телефоне или другом компьютере либо с Touch ID на этом Mac. Пароль этого Mac никогда не принимается, поэтому программа, которая его знает, не может их одобрить.</string>
+    <string name="settingsSecretsNeverPasswordOnThere">Использование секретов на %1$s одобряется на вашем телефоне или другом компьютере либо с Touch ID на %1$s. Его пароль никогда не принимается, поэтому программа, которая его знает, не может их одобрить.</string>
     <string name="settingsSecretsNeverPasswordReason">снова принимать пароль этого Mac для использования секретов</string>
     <string name="settingsSecretsNeverPasswordRefused">Touch ID не подтвердил, что это вы, поэтому этот Mac по-прежнему никогда не принимает свой пароль.</string>
     <string name="settingsSecretsNeverPasswordSavedOff">Этот Mac снова принимает свой пароль для использования секретов.</string>
     <string name="settingsSecretsNeverPasswordSavedOn">Этот Mac больше не принимает свой пароль для использования секретов.</string>
+    <string name="settingsSecretsNeverPasswordSavedOnThere">%1$s больше не принимает свой пароль для использования секретов.</string>
+    <string name="settingsSecretsNeverPasswordThere">Никогда не принимать пароль на %1$s</string>
     <string name="settingsSecretsNeverPasswordUnsaved">Этот Mac не смог сохранить это изменение. Попробуйте ещё раз.</string>
+    <string name="settingsSecretsNeverPasswordUnsavedThere">%1$s не смог сохранить это изменение. Попробуйте ещё раз.</string>
     <string name="settingsSecretsNewRefused">Этот компьютер не может подтвердить, что это вы, поэтому ни один член экипажа не смог бы использовать новый секрет. Ничего не сохранено.</string>
     <string name="settingsSecretsNoExport">Экспорт не сохранён.</string>
     <string name="settingsSecretsNoHistory">Записанной истории нет.</string>

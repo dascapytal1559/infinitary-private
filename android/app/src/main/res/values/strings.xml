@@ -8150,12 +8150,17 @@
     <string name="settingsSecretsNeverPasswordOff">This Mac\'s password approves secret uses, as Touch ID does. Turn this on for a Mac nobody sits at, so its uses are approved from your phone or another computer.</string>
     <string name="settingsSecretsNeverPasswordOffNote">Turning this off needs Touch ID at this Mac.</string>
     <string name="settingsSecretsNeverPasswordOffNoteThere">Turning this off needs Touch ID at %1$s.</string>
+    <string name="settingsSecretsNeverPasswordOffThere">The password on %1$s approves secret uses, as Touch ID does. Turn this on for a Mac nobody sits at, so its uses are approved from your phone or another computer.</string>
     <string name="settingsSecretsNeverPasswordOn">Secret uses here are approved from your phone or another computer, or with Touch ID at this Mac. This Mac\'s password is never accepted, so a program that knows it cannot approve them.</string>
+    <string name="settingsSecretsNeverPasswordOnThere">Secret uses on %1$s are approved from your phone or another computer, or with Touch ID at %1$s. Its password is never accepted, so a program that knows it cannot approve them.</string>
     <string name="settingsSecretsNeverPasswordReason">accept this Mac\'s password for secret uses again</string>
     <string name="settingsSecretsNeverPasswordRefused">Touch ID did not confirm it is you, so this Mac still never accepts its password.</string>
     <string name="settingsSecretsNeverPasswordSavedOff">This Mac accepts its password for secret uses again.</string>
     <string name="settingsSecretsNeverPasswordSavedOn">This Mac no longer accepts its password for secret uses.</string>
+    <string name="settingsSecretsNeverPasswordSavedOnThere">%1$s no longer accepts its password for secret uses.</string>
+    <string name="settingsSecretsNeverPasswordThere">Never accept the password on %1$s</string>
     <string name="settingsSecretsNeverPasswordUnsaved">This Mac could not save that change. Try again.</string>
+    <string name="settingsSecretsNeverPasswordUnsavedThere">%1$s could not save that change. Try again.</string>
     <string name="settingsSecretsNewRefused">This computer cannot confirm it is you, so no crewmate could use a new secret. Nothing was kept.</string>
     <string name="settingsSecretsNoExport">No export saved.</string>
     <string name="settingsSecretsNoHistory">No history recorded.</string>

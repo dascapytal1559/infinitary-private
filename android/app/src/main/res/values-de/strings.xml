@@ -8150,12 +8150,17 @@
     <string name="settingsSecretsNeverPasswordOff">Das Passwort dieses Mac gibt Geheimnis-Verwendungen frei, wie Touch ID. Schalte das für einen Mac ein, an dem niemand sitzt, damit seine Verwendungen auf deinem Telefon oder einem anderen Computer freigegeben werden.</string>
     <string name="settingsSecretsNeverPasswordOffNote">Zum Ausschalten braucht es Touch ID an diesem Mac.</string>
     <string name="settingsSecretsNeverPasswordOffNoteThere">Zum Ausschalten braucht es Touch ID an %1$s.</string>
+    <string name="settingsSecretsNeverPasswordOffThere">Das Passwort auf %1$s gibt Geheimnis-Verwendungen frei, wie Touch ID. Schalte das für einen Mac ein, an dem niemand sitzt, damit seine Verwendungen auf deinem Telefon oder einem anderen Computer freigegeben werden.</string>
     <string name="settingsSecretsNeverPasswordOn">Geheimnis-Verwendungen hier werden auf deinem Telefon oder einem anderen Computer freigegeben, oder mit Touch ID an diesem Mac. Das Passwort dieses Mac wird nie akzeptiert, darum kann ein Programm, das es kennt, nichts freigeben.</string>
+    <string name="settingsSecretsNeverPasswordOnThere">Geheimnis-Verwendungen auf %1$s werden auf deinem Telefon oder einem anderen Computer freigegeben, oder mit Touch ID an %1$s. Sein Passwort wird nie akzeptiert, darum kann ein Programm, das es kennt, nichts freigeben.</string>
     <string name="settingsSecretsNeverPasswordReason">das Passwort dieses Mac wieder für Geheimnis-Verwendungen zu akzeptieren</string>
     <string name="settingsSecretsNeverPasswordRefused">Touch ID hat nicht bestätigt, dass du es bist, darum akzeptiert dieser Mac sein Passwort weiterhin nie.</string>
     <string name="settingsSecretsNeverPasswordSavedOff">Dieser Mac akzeptiert sein Passwort wieder für Geheimnis-Verwendungen.</string>
     <string name="settingsSecretsNeverPasswordSavedOn">Dieser Mac akzeptiert sein Passwort nicht mehr für Geheimnis-Verwendungen.</string>
+    <string name="settingsSecretsNeverPasswordSavedOnThere">%1$s akzeptiert sein Passwort nicht mehr für Geheimnis-Verwendungen.</string>
+    <string name="settingsSecretsNeverPasswordThere">Passwort auf %1$s nie akzeptieren</string>
     <string name="settingsSecretsNeverPasswordUnsaved">Dieser Mac konnte die Änderung nicht speichern. Versuche es noch einmal.</string>
+    <string name="settingsSecretsNeverPasswordUnsavedThere">%1$s konnte die Änderung nicht speichern. Versuche es noch einmal.</string>
     <string name="settingsSecretsNewRefused">Dieser Computer kann nicht bestätigen, dass du es bist, darum könnte kein Crewmitglied ein neues Geheimnis nutzen. Nichts wurde aufbewahrt.</string>
     <string name="settingsSecretsNoExport">Kein Export gespeichert.</string>
     <string name="settingsSecretsNoHistory">Kein Verlauf aufgezeichnet.</string>

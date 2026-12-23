@@ -221088,6 +221088,40 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Turning this off needs Touch ID at ${mac}.`;
   }
+  function settingsSecretsNeverPasswordOffThere(input2) {
+    const mac = input2.mac;
+    switch (currentLanguage()) {
+      case "ar":
+        return `توافق كلمة المرور على ${mac} على استخدام الأسرار، كما يفعل Touch ID. فعّل هذا لجهاز Mac لا يجلس أمامه أحد، لتتم الموافقة على استخداماته من هاتفك أو من حاسوب آخر.`;
+      case "de":
+        return `Das Passwort auf ${mac} gibt Geheimnis-Verwendungen frei, wie Touch ID. Schalte das für einen Mac ein, an dem niemand sitzt, damit seine Verwendungen auf deinem Telefon oder einem anderen Computer freigegeben werden.`;
+      case "es":
+        return `La contraseña en ${mac} aprueba usos de secretos, igual que Touch ID. Activa esto en una Mac que nadie usa en persona, para que sus usos se aprueben desde tu teléfono u otra computadora.`;
+      case "fr":
+        return `Le mot de passe sur ${mac} approuve l’utilisation des secrets, comme Touch ID. Activez cette option sur un Mac devant lequel personne ne se trouve, pour que ses utilisations soient approuvées depuis votre téléphone ou un autre ordinateur.`;
+      case "ja":
+        return `${mac}のパスワードでも、Touch ID と同じようにシークレットの使用を承認できます。誰も前にいない Mac ではオンにすると、その使用をスマートフォンや別のコンピューターで承認するようになります。`;
+      case "ko":
+        return `${mac}의 암호로도 Touch ID처럼 비밀 정보 사용을 승인해요. 아무도 앞에 없는 Mac이라면 이 설정을 켜서 사용을 휴대폰이나 다른 컴퓨터에서 승인하세요.`;
+      case "pl":
+        return `Hasło na komputerze ${mac} zatwierdza użycia sekretów, tak jak Touch ID. Włącz to na Macu, przy którym nikt nie siedzi, aby jego użycia były zatwierdzane na twoim telefonie lub innym komputerze.`;
+      case "pt-BR":
+        return `A senha em ${mac} aprova usos de segredos, como o Touch ID. Ative isto em um Mac que ninguém usa pessoalmente, para que seus usos sejam aprovados pelo seu celular ou por outro computador.`;
+      case "ru":
+        return `Пароль на ${mac} одобряет использование секретов, как и Touch ID. Включите это на Mac, за которым никто не сидит, чтобы его использование одобрялось на вашем телефоне или другом компьютере.`;
+      case "vi":
+        return `Mật khẩu trên ${mac} duyệt việc dùng bí mật, như Touch ID. Hãy bật mục này cho máy Mac không có ai ngồi trước, để việc dùng bí mật trên đó được duyệt trên điện thoại hoặc máy tính khác của bạn.`;
+      case "zh-Hans":
+        return `${mac} 的密码和触控 ID 一样可以批准机密使用。对于没人坐在前面的 Mac，请打开此项，让它的使用改由你的手机或另一台电脑批准。`;
+      case "zh-Hant":
+        return `${mac} 的密碼和 Touch ID 一樣可以核准使用機密。對於沒人坐在前面的 Mac，請開啟此項，讓它的使用改由你的手機或另一台電腦核准。`;
+      case "en-XA":
+        return `[Ţĥé þáššŵöŕð öñ ${mac} áþþŕöṽéš šéçŕéţ ûšéš, áš Ţöûçĥ ÎÐ ðöéš. Ţûŕñ ţĥîš öñ ƒöŕ á Ṁáç ñöƀöðý šîţš áţ, šö îţš ûšéš áŕé áþþŕöṽéð ƒŕöɱ ýöûŕ þĥöñé öŕ áñöţĥéŕ çöɱþûţéŕ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The password on ‬${mac}‮ approves secret uses, as Touch ID does. Turn this on for a Mac nobody sits at, so its uses are approved from your phone or another computer.‬`;
+    }
+    return `The password on ${mac} approves secret uses, as Touch ID does. Turn this on for a Mac nobody sits at, so its uses are approved from your phone or another computer.`;
+  }
   function settingsSecretsNeverPasswordOn() {
     switch (currentLanguage()) {
       case "ar":
@@ -221120,6 +221154,40 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Secret uses here are approved from your phone or another computer, or with Touch ID at this Mac. This Mac's password is never accepted, so a program that knows it cannot approve them.‬`;
     }
     return `Secret uses here are approved from your phone or another computer, or with Touch ID at this Mac. This Mac's password is never accepted, so a program that knows it cannot approve them.`;
+  }
+  function settingsSecretsNeverPasswordOnThere(input2) {
+    const mac = input2.mac;
+    switch (currentLanguage()) {
+      case "ar":
+        return `تتم الموافقة على استخدام الأسرار على ${mac} من هاتفك أو من حاسوب آخر، أو باستخدام Touch ID على ${mac}. لا تُقبل كلمة مروره أبدًا، لذا لا يستطيع برنامج يعرفها الموافقة عليها.`;
+      case "de":
+        return `Geheimnis-Verwendungen auf ${mac} werden auf deinem Telefon oder einem anderen Computer freigegeben, oder mit Touch ID an ${mac}. Sein Passwort wird nie akzeptiert, darum kann ein Programm, das es kennt, nichts freigeben.`;
+      case "es":
+        return `Los usos de secretos en ${mac} se aprueban desde tu teléfono u otra computadora, o con Touch ID en ${mac}. Su contraseña nunca se acepta, así que un programa que la conozca no puede aprobarlos.`;
+      case "fr":
+        return `Les utilisations des secrets sur ${mac} sont approuvées depuis votre téléphone ou un autre ordinateur, ou avec Touch ID sur ${mac}. Son mot de passe n’est jamais accepté : un programme qui le connaît ne peut donc pas les approuver.`;
+      case "ja":
+        return `${mac}でのシークレットの使用は、スマートフォンや別のコンピューター、または${mac}の Touch ID で承認します。そのパスワードは受け付けないため、パスワードを知っているプログラムでも承認できません。`;
+      case "ko":
+        return `${mac}의 비밀 정보 사용은 휴대폰이나 다른 컴퓨터에서, 또는 ${mac}의 Touch ID로 승인해요. 그 암호는 받지 않으므로, 암호를 아는 프로그램도 승인할 수 없어요.`;
+      case "pl":
+        return `Użycia sekretów na komputerze ${mac} są zatwierdzane na twoim telefonie lub innym komputerze albo przez Touch ID na komputerze ${mac}. Jego hasło nigdy nie jest przyjmowane, więc program, który je zna, nie może ich zatwierdzić.`;
+      case "pt-BR":
+        return `Os usos de segredos em ${mac} são aprovados pelo seu celular ou por outro computador, ou com o Touch ID em ${mac}. A senha dele nunca é aceita, então um programa que a conheça não consegue aprová-los.`;
+      case "ru":
+        return `Использование секретов на ${mac} одобряется на вашем телефоне или другом компьютере либо с Touch ID на ${mac}. Его пароль никогда не принимается, поэтому программа, которая его знает, не может их одобрить.`;
+      case "vi":
+        return `Việc dùng bí mật trên ${mac} được duyệt trên điện thoại hoặc máy tính khác của bạn, hoặc bằng Touch ID trên ${mac}. Mật khẩu của máy đó không bao giờ được nhận, nên chương trình biết mật khẩu cũng không duyệt được.`;
+      case "zh-Hans":
+        return `${mac} 上的机密使用由你的手机或另一台电脑批准，或在 ${mac} 上用触控 ID 批准。它的密码从不被接受，因此知道密码的程序也无法批准。`;
+      case "zh-Hant":
+        return `${mac} 上的機密使用由你的手機或另一台電腦核准，或在 ${mac} 上用 Touch ID 核准。它的密碼從不被接受，因此知道密碼的程式也無法核准。`;
+      case "en-XA":
+        return `[Šéçŕéţ ûšéš öñ ${mac} áŕé áþþŕöṽéð ƒŕöɱ ýöûŕ þĥöñé öŕ áñöţĥéŕ çöɱþûţéŕ, öŕ ŵîţĥ Ţöûçĥ ÎÐ áţ ${mac}. Îţš þáššŵöŕð îš ñéṽéŕ áççéþţéð, šö á þŕöĝŕáɱ ţĥáţ ķñöŵš îţ çáññöţ áþþŕöṽé ţĥéɱ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Secret uses on ‬${mac}‮ are approved from your phone or another computer, or with Touch ID at ‬${mac}‮. Its password is never accepted, so a program that knows it cannot approve them.‬`;
+    }
+    return `Secret uses on ${mac} are approved from your phone or another computer, or with Touch ID at ${mac}. Its password is never accepted, so a program that knows it cannot approve them.`;
   }
   function settingsSecretsNeverPasswordReason() {
     switch (currentLanguage()) {
@@ -221253,6 +221321,74 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `This Mac no longer accepts its password for secret uses.`;
   }
+  function settingsSecretsNeverPasswordSavedOnThere(input2) {
+    const mac = input2.mac;
+    switch (currentLanguage()) {
+      case "ar":
+        return `لم يعد ${mac} يقبل كلمة مروره لاستخدام الأسرار.`;
+      case "de":
+        return `${mac} akzeptiert sein Passwort nicht mehr für Geheimnis-Verwendungen.`;
+      case "es":
+        return `${mac} ya no acepta su contraseña para usos de secretos.`;
+      case "fr":
+        return `${mac} n’accepte plus son mot de passe pour l’utilisation des secrets.`;
+      case "ja":
+        return `${mac}は、シークレットの使用にパスワードを受け付けなくなりました。`;
+      case "ko":
+        return `이제 ${mac}은(는) 비밀 정보 사용에 암호를 받지 않아요.`;
+      case "pl":
+        return `Komputer ${mac} nie przyjmuje już swojego hasła przy użyciach sekretów.`;
+      case "pt-BR":
+        return `${mac} não aceita mais a senha dele para usos de segredos.`;
+      case "ru":
+        return `${mac} больше не принимает свой пароль для использования секретов.`;
+      case "vi":
+        return `${mac} không còn nhận mật khẩu của nó cho việc dùng bí mật.`;
+      case "zh-Hans":
+        return `${mac} 不再接受它的密码来批准机密使用。`;
+      case "zh-Hant":
+        return `${mac} 不再接受它的密碼來核准使用機密。`;
+      case "en-XA":
+        return `[${mac} ñö ļöñĝéŕ áççéþţš îţš þáššŵöŕð ƒöŕ šéçŕéţ ûšéš. ~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${mac}‮ no longer accepts its password for secret uses.‬`;
+    }
+    return `${mac} no longer accepts its password for secret uses.`;
+  }
+  function settingsSecretsNeverPasswordThere(input2) {
+    const mac = input2.mac;
+    switch (currentLanguage()) {
+      case "ar":
+        return `عدم قبول كلمة المرور على ${mac} أبدًا`;
+      case "de":
+        return `Passwort auf ${mac} nie akzeptieren`;
+      case "es":
+        return `No aceptar nunca la contraseña en ${mac}`;
+      case "fr":
+        return `Ne jamais accepter le mot de passe sur ${mac}`;
+      case "ja":
+        return `${mac}のパスワードを受け付けない`;
+      case "ko":
+        return `${mac}의 암호를 받지 않기`;
+      case "pl":
+        return `Nigdy nie przyjmuj hasła na komputerze ${mac}`;
+      case "pt-BR":
+        return `Nunca aceitar a senha em ${mac}`;
+      case "ru":
+        return `Никогда не принимать пароль на ${mac}`;
+      case "vi":
+        return `Không bao giờ nhận mật khẩu trên ${mac}`;
+      case "zh-Hans":
+        return `从不接受 ${mac} 的密码`;
+      case "zh-Hant":
+        return `從不接受 ${mac} 的密碼`;
+      case "en-XA":
+        return `[Ñéṽéŕ áççéþţ ţĥé þáššŵöŕð öñ ${mac} ~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Never accept the password on ‬${mac}`;
+    }
+    return `Never accept the password on ${mac}`;
+  }
   function settingsSecretsNeverPasswordUnsaved() {
     switch (currentLanguage()) {
       case "ar":
@@ -221285,6 +221421,40 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮This Mac could not save that change. Try again.‬`;
     }
     return `This Mac could not save that change. Try again.`;
+  }
+  function settingsSecretsNeverPasswordUnsavedThere(input2) {
+    const mac = input2.mac;
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعذّر على ${mac} حفظ هذا التغيير. حاول مرة أخرى.`;
+      case "de":
+        return `${mac} konnte die Änderung nicht speichern. Versuche es noch einmal.`;
+      case "es":
+        return `${mac} no pudo guardar ese cambio. Inténtalo de nuevo.`;
+      case "fr":
+        return `${mac} n’a pas pu enregistrer ce changement. Réessayez.`;
+      case "ja":
+        return `${mac}はその変更を保存できませんでした。もう一度お試しください。`;
+      case "ko":
+        return `${mac}이(가) 그 변경을 저장하지 못했어요. 다시 시도하세요.`;
+      case "pl":
+        return `Komputer ${mac} nie mógł zapisać tej zmiany. Spróbuj ponownie.`;
+      case "pt-BR":
+        return `${mac} não conseguiu salvar essa mudança. Tente de novo.`;
+      case "ru":
+        return `${mac} не смог сохранить это изменение. Попробуйте ещё раз.`;
+      case "vi":
+        return `${mac} không lưu được thay đổi đó. Hãy thử lại.`;
+      case "zh-Hans":
+        return `${mac} 无法保存这项更改。请再试一次。`;
+      case "zh-Hant":
+        return `${mac} 無法儲存這項變更。請再試一次。`;
+      case "en-XA":
+        return `[${mac} çöûļð ñöţ šáṽé ţĥáţ çĥáñĝé. Ţŕý áĝáîñ. ~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${mac}‮ could not save that change. Try again.‬`;
+    }
+    return `${mac} could not save that change. Try again.`;
   }
   function settingsSecretsNewRefused() {
     switch (currentLanguage()) {
@@ -281024,12 +281194,17 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsSecretsNeverPasswordOff,
     settingsSecretsNeverPasswordOffNote,
     settingsSecretsNeverPasswordOffNoteThere,
+    settingsSecretsNeverPasswordOffThere,
     settingsSecretsNeverPasswordOn,
+    settingsSecretsNeverPasswordOnThere,
     settingsSecretsNeverPasswordReason,
     settingsSecretsNeverPasswordRefused,
     settingsSecretsNeverPasswordSavedOff,
     settingsSecretsNeverPasswordSavedOn,
+    settingsSecretsNeverPasswordSavedOnThere,
+    settingsSecretsNeverPasswordThere,
     settingsSecretsNeverPasswordUnsaved,
+    settingsSecretsNeverPasswordUnsavedThere,
     settingsSecretsNewRefused,
     settingsSecretsNoExport,
     settingsSecretsNoHistory,
@@ -288445,12 +288620,17 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsSecretsNeverPasswordOff": [],
     "settingsSecretsNeverPasswordOffNote": [],
     "settingsSecretsNeverPasswordOffNoteThere": ["mac"],
+    "settingsSecretsNeverPasswordOffThere": ["mac"],
     "settingsSecretsNeverPasswordOn": [],
+    "settingsSecretsNeverPasswordOnThere": ["mac"],
     "settingsSecretsNeverPasswordReason": [],
     "settingsSecretsNeverPasswordRefused": [],
     "settingsSecretsNeverPasswordSavedOff": [],
     "settingsSecretsNeverPasswordSavedOn": [],
+    "settingsSecretsNeverPasswordSavedOnThere": ["mac"],
+    "settingsSecretsNeverPasswordThere": ["mac"],
     "settingsSecretsNeverPasswordUnsaved": [],
+    "settingsSecretsNeverPasswordUnsavedThere": ["mac"],
     "settingsSecretsNewRefused": [],
     "settingsSecretsNoExport": [],
     "settingsSecretsNoHistory": [],

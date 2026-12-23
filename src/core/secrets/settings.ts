@@ -1091,18 +1091,19 @@ export class SecretsSettings {
         break;
       case "never-password": {
         const words = SECRETS_PASSWORD_WORDS;
+        const there = remote ? (this.options.homeName?.() ?? HOME.the) : null;
         // Off asks Touch ID at the first mate's Mac, which no other window can give.
-        if (remote && !action.on) {
-          this.message = words.offNote(this.options.homeName?.() ?? HOME.the);
+        if (there !== null && !action.on) {
+          this.message = words.offNote(there);
           break;
         }
         const saved = await owner.protected.setPasswordSwitch(action.on, words.reason);
         this.message =
           saved === "saved"
-            ? words.saved(action.on)
+            ? words.saved(action.on, there)
             : saved === "refused"
               ? words.refused
-              : words.unsaved;
+              : words.unsaved(there);
         break;
       }
       case "always-off": {

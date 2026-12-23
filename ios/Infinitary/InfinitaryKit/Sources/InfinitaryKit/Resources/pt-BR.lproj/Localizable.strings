@@ -7039,12 +7039,17 @@
 "settingsSecretsNeverPasswordOff" = "A senha deste Mac aprova usos de segredos, como o Touch ID. Ative isto em um Mac que ninguém usa pessoalmente, para que seus usos sejam aprovados pelo seu celular ou por outro computador.";
 "settingsSecretsNeverPasswordOffNote" = "Para desativar, é preciso o Touch ID neste Mac.";
 "settingsSecretsNeverPasswordOffNoteThere" = "Para desativar, é preciso o Touch ID em %1$@.";
+"settingsSecretsNeverPasswordOffThere" = "A senha em %1$@ aprova usos de segredos, como o Touch ID. Ative isto em um Mac que ninguém usa pessoalmente, para que seus usos sejam aprovados pelo seu celular ou por outro computador.";
 "settingsSecretsNeverPasswordOn" = "Os usos de segredos aqui são aprovados pelo seu celular ou por outro computador, ou com o Touch ID neste Mac. A senha deste Mac nunca é aceita, então um programa que a conheça não consegue aprová-los.";
+"settingsSecretsNeverPasswordOnThere" = "Os usos de segredos em %1$@ são aprovados pelo seu celular ou por outro computador, ou com o Touch ID em %1$@. A senha dele nunca é aceita, então um programa que a conheça não consegue aprová-los.";
 "settingsSecretsNeverPasswordReason" = "voltar a aceitar a senha deste Mac para usos de segredos";
 "settingsSecretsNeverPasswordRefused" = "O Touch ID não confirmou que é você, então este Mac continua sem aceitar a senha dele.";
 "settingsSecretsNeverPasswordSavedOff" = "Este Mac voltou a aceitar a senha dele para usos de segredos.";
 "settingsSecretsNeverPasswordSavedOn" = "Este Mac não aceita mais a senha dele para usos de segredos.";
+"settingsSecretsNeverPasswordSavedOnThere" = "%1$@ não aceita mais a senha dele para usos de segredos.";
+"settingsSecretsNeverPasswordThere" = "Nunca aceitar a senha em %1$@";
 "settingsSecretsNeverPasswordUnsaved" = "Este Mac não conseguiu salvar essa mudança. Tente de novo.";
+"settingsSecretsNeverPasswordUnsavedThere" = "%1$@ não conseguiu salvar essa mudança. Tente de novo.";
 "settingsSecretsNewRefused" = "Este computador não consegue confirmar que é você, então nenhum tripulante poderia usar um segredo novo. Nada foi guardado.";
 "settingsSecretsNoExport" = "Nenhuma exportação salva.";
 "settingsSecretsNoHistory" = "Nenhum histórico registrado.";
