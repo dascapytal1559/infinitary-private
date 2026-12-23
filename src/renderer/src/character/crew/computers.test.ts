@@ -687,6 +687,42 @@ describe("the multi-computer stage (FI3-1519)", () => {
     expect(single.update(0, true).scene).toBeUndefined();
   });
 
+  // The captain's ask on INF-747: "i expect to see two computer orbits spread
+  // out on both sides to make max use of the stage instead of main computer
+  // center when we only have two computers, which makes it look lopsided".
+  it("spreads two computers' orbits over the room, the gap between them as wide as the room beyond each, their middle at its middle", () => {
+    const model = fleet({ a: 3 });
+    model.setBox(1200, 576);
+    const frame = model.update(3016, true);
+    const a = model.clusters().find((c) => c.id === "a");
+    const homeEdge = outerPlaneRadius(6) + CLUSTER_LAYOUT.glyphPx;
+    const aEdge = remoteRadius(3) + CLUSTER_LAYOUT.glyphPx;
+    const middle = frame.scene?.middle ?? 0;
+    // At full size, the first mate stands `middle` left of the room's middle, 600 px in.
+    const firstMate = 600 - middle;
+    const left = firstMate - homeEdge - CLUSTER_LAYOUT.sideMarginPx;
+    const between = (a?.x ?? 0) - aEdge - homeEdge;
+    const right = 1200 - CLUSTER_LAYOUT.sideMarginPx - (firstMate + (a?.x ?? 0) + aEdge);
+    expect(between).toBeGreaterThan(gap);
+    expect(left).toBeCloseTo(between, 6);
+    expect(right).toBeCloseTo(between, 6);
+    expect(firstMate).toBeLessThan(600);
+    expect(firstMate + (a?.x ?? 0)).toBeGreaterThan(600);
+    // A room too narrow to spread keeps the usual seat.
+    model.setBox(704, 576);
+    model.update(6032, true);
+    expect(model.clusters().find((c) => c.id === "a")?.x).toBeCloseTo(
+      homeEdge + gap + remoteRadius(3),
+      6,
+    );
+    // Three computers keep their wings and the first mate in the middle.
+    const three = fleet({ a: 3, b: 3 });
+    three.setBox(1200, 576);
+    const byThree = Object.fromEntries(three.clusters().map((c) => [c.id, c]));
+    expect(three.update(3016, true).scene?.middle).toBeUndefined();
+    expect(byThree.a?.x).toBeCloseTo(homeEdge + gap + remoteRadius(3), 6);
+  });
+
   // FORK.md's "Project groups hold their wings": a computer cluster keeps the
   // side it sits on, and one whose crew all left rejoins the side holding
   // fewer. Next computers takes every first-page cluster off the page, so

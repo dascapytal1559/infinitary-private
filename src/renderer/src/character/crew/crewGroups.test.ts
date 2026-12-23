@@ -14,7 +14,7 @@ import { applyCrewEvent } from "./crewSignal";
 import { lightFrame, OUT_OF_FOCUS_LIGHT, restedLight } from "./focusLight";
 import type { OrbitFrame } from "./orbit";
 import { SEATS_PER_PAGE } from "./projectSeats";
-import { sceneReach } from "./sceneFrame";
+import { frameScene, sceneReach } from "./sceneFrame";
 
 // Grouping the crew animation (docs/crew-orbits.md, "Grouping the crew"), as
 // the captain approved it on INF-6955: the middle ring holds the only project
@@ -1006,6 +1006,38 @@ describe("the stage grouped by computer and then project", () => {
     const ring = frame.computerRings?.[0]?.ring ?? 0;
     for (const id of [STUDIO_WEB, STUDIO_SHOP])
       expect(ring - at(id).radius).toBeGreaterThanOrEqual(CLUSTER_LAYOUT.middleClearPx);
+  });
+
+  // The captain's ask on INF-747: "i expect to see two computer orbits spread
+  // out on both sides to make max use of the stage instead of main computer
+  // center when we only have two computers, which makes it look lopsided".
+  it("fills the room with the first mate's ring and the one other computer's wing, their middle at the room's middle", () => {
+    const model = stage(
+      ["web-home", "shop-home", "web-studio", "shop-studio"],
+      null,
+      byComputerProject(),
+    );
+    model.setBox(1200, 576);
+    const frame = model.update(0, true);
+    const wing = model.clusters().find((c) => c.id === "wing:studio");
+    const middle = frame.scene?.middle ?? 0;
+    expect(middle).toBeCloseTo((CLUSTER_LAYOUT.gapPx + 2 * (wing?.radius ?? 0)) / 2, 6);
+    const reach = sceneReach(frame);
+    const { scale, offset } = frameScene({
+      width: 1200,
+      rails: { left: 0, right: 0 },
+      reach,
+      heightFit: 1,
+      middle,
+    });
+    const firstMate = 600 + offset;
+    expect(firstMate + middle * scale).toBeCloseTo(600, 6);
+    // The scene keeps the same room to the window's edges on both sides.
+    const left = firstMate - reach.left * scale;
+    const right = 1200 - (firstMate + reach.right * scale);
+    expect(left).toBeGreaterThanOrEqual(-1);
+    expect(Math.abs(left - right)).toBeLessThanOrEqual(1);
+    expect(firstMate + ((wing?.x ?? 0) + (wing?.radius ?? 0)) * scale).toBeLessThan(1200 - right);
   });
 
   it("draws a sun for a project on each computer that runs it", () => {

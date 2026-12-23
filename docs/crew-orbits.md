@@ -126,6 +126,8 @@ A cluster keeps its wing while it has crew, on another page too, so Next compute
 A wing stands beyond the home formation's edge - its outer occupied orbit or galaxy rim, plus half a glyph - by a 40 px gap plus its widest cluster's radius, and stacked clusters keep that gap plus room for a name between them.
 A computer with no crew keeps no seat, so the others close up; its first crewmate seats it.
 A seat glides on a spring when the formations around it grow or shrink (each of home's first 24 crew moves both wings about 4.6 px out), a new seat appears in place, and reduced motion settles seats at once.
+With one other computer seated on the page, its cluster stands where the room is shared evenly: the gap between its formation and the home formation is as wide as the room beyond each, past the scene's 24 px of clear air, and never narrower than its usual seat, and the scene keeps the middle of the two at the room's middle instead of the first mate (`ComputerOrbits.spread`, `OrbitFrame.scene.middle`; the captain on INF-747: "two computer orbits spread out on both sides to make max use of the stage").
+The iPhone, iPad and Android scenes keep the first mate in the middle and the usual seat.
 A computer's name stands in its cluster's middle under a small wireframe computer, 44 by 23 px, drawn in the name's quiet color with a dot of accent light (`ComputerPicture`), so its crew orbit something (the captain on INF-678: "It just feels odd that it circles nothing"); both follow the seat at every scene scale, and an away computer's picture dims.
 The iPhone, iPad and Android scenes keep each name under its cluster, the first mate's computer's name and half-size orbits: the captain chose to keep the picture, the centred name and the wider small orbits on the desktop only, in every grouping.
 A project's group shows its sun in its middle instead, and its name 20 px under its edge ("Project suns" below).
@@ -144,7 +146,8 @@ A rail with an expanded or held panel, or the create-your-own-panel slot, reserv
 A card can fold a rail out of sight to borrow its space without changing the crew room (INF-8767's approved plan, the captain's "Fit to the open panels" and "Slide the scene into the room").
 A rail whose collapsed headers hold no held panel reserves nothing without that slot, and neither rail does while both fold to give the message box its width.
 The scene's reach is kept per side from the first mate's center, read from its orbits rather than its circling crew so it holds still while they circle, an idle crewmate's share further out, each fixed star where it stands, half the largest glyph and 24 px of clear air (`sceneReach` in `sceneFrame.ts`).
-The scale is the smaller of the height fit and the room's width over the scene's, never under the floor from the width; then the first mate moves from the window's center the least distance that keeps the whole scene inside the room, and the scene centers in the room when even the floor cannot fit it (`frameScene`).
+The scale is the smaller of the height fit and the room's width over the scene's, never under the floor from the width; then the first mate moves from the window's center, or with two computers from where their middle stands there, the least distance that keeps the whole scene inside the room, and the scene centers in the room when even the floor cannot fit it (`frameScene`).
+With two computers the scene's reach is read on each side of their middle (`sceneReach`), and the stylesheet glides that middle as it glides the reach (`--crew-middle`).
 While neither rail reserves room, the rails inset nothing: the room is the whole window.
 At 960 by 640, 12 crew here and 8 on a second computer, both panels expanded, the scene fits at about 50 percent with the first mate about 60 px left of the window's center; with only Tasks expanded it keeps the height fit and the first mate moves about 175 px left.
 Panels, cards and the message box never move for it; only the scene does.
@@ -200,7 +203,7 @@ Every crew glyph on the page remains keyboard-inspectable even when model names 
 Such a glyph's keyboard target is at least 24 px, which can cover a neighbour drawn closer than that, as a crowded galaxy draws them, so the pointer over one reads, focuses and opens the nearest painted crewmate (`crewHit`), which is the target's own unless a neighbour's target covers it (`tests/browser/crew-galaxy-hover.test.tsx`).
 Enter opens its existing task record; Esc releases the summary.
 All clusters and their controls hide with the character frame under cards.
-`computers.test.ts` holds single-computer frame equivalence, local capacities, identity, same-Mac grouping, frozen uncertainty, paging, reviews, directed lifecycle effects, and the stage's rules: the wings' seats and the scene's reach, every cluster back on its side after paging away and back, a seat's glide, the rush boundary, the remote spark's path and trip, the fall home's and a packet's trip, the unit cue, and a late placement.
+`computers.test.ts` holds single-computer frame equivalence, local capacities, identity, same-Mac grouping, frozen uncertainty, paging, reviews, directed lifecycle effects, and the stage's rules: the wings' seats and the scene's reach, two computers spread over the room, every cluster back on its side after paging away and back, a seat's glide, the rush boundary, the remote spark's path and trip, the fall home's and a packet's trip, the unit cue, and a late placement.
 `tests/e2e/computer-clusters.spec.ts` drives actual saved placement through boot, keyboard inspection and record opening, minimum-width fitting and overflow paging, with every remote crewmate clear of the home crew and, at the minimum width, inside the window.
 `src/renderer/src/character/crew/computers.test.ts` holds the single-computer boundary: one computer draws the stage it drew before, with no names or paging.
 
@@ -299,6 +302,7 @@ By computer and project (the captain's Design C on INF-675: computer wings with 
 - A crewmate on another computer sits in that computer's group for its project, `project:` and the JSON pair of the project's and the computer's ids (`projectGroupOn`), so a project on two computers has a group, and a sun, on each.
 - Each other computer's groups share one seat, its wing: a small ring of their own on the crew's plane that turns as an organization's does, left or right beyond the ring round the first mate, by the same rule as a computer's cluster By computer (`sidesOf`), stacked within a side.
   The ring round the first mate keeps each side the room its widest wing takes (`SeatRoom.aside`), so the whole scene still fits the room.
+  With one other computer's wing, the ring keeps half that room on each side, so the ring and the wing together fill the room, their middle at its middle ("Seats" above).
   A wing of two or more groups draws its ring's line (`computerRings`), and the computer's picture and name stand in its middle, `wing:` and the computer's id; a wing of one project group seats it in the middle, where its sun stands, so the name goes 20 px under its reach; in a window on another computer, the first mate's computer's name stands under its ring while any wing shows.
 - An away computer's crew keep its frozen group, dimmed, round its picture in its wing, which is named for it with the away word.
 - The page controls read Previous computers and Next computers; a page holds five seats on the ring round the first mate and five wings.
@@ -306,7 +310,7 @@ By computer and project (the captain's Design C on INF-675: computer wings with 
 - Resting on a sun, or focusing it, joins it to the same project's sun on each other computer with a dashed arc in the wire accent at 0.72 opacity, one screen pixel wide, its middle lifted by 0.22 of the distance (`twinsOf`, `paintTwinArcs`); nothing joins them otherwise.
 
 The iPhone, iPad and Android scenes are unchanged: a phone never lists the change, so it reads By computer.
-`crewGroups.test.ts` holds the rule and the stage: a group per project on each computer in reach, the built-in ones with the first mate, a wing clear of the ring and inside the scene, a sun on each computer, the suns dimming at one pace, an away computer's frozen wing, and By computer again; `projectSuns.test.ts` the arc, and `tests/browser/crew-computer-wings.test.ts` the choice from the keyboard reaching the stage.
+`crewGroups.test.ts` holds the rule and the stage: a group per project on each computer in reach, the built-in ones with the first mate, a wing clear of the ring and inside the scene, the ring and one wing filling the room, a sun on each computer, the suns dimming at one pace, an away computer's frozen wing, and By computer again; `projectSuns.test.ts` the arc, and `tests/browser/crew-computer-wings.test.ts` the choice from the keyboard reaching the stage.
 
 ## Project suns
 

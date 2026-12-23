@@ -171,8 +171,11 @@ export type OrbitFrame = {
    * included; the view fits the scene to the window's height from it, and
    * the width to the room the panels leave (./sceneFrame.ts). `turning` says
    * its groups travel a ring, and both count that ring's whole turn.
+   * `middle`, with two computers on the stage, is the middle of what the two
+   * draw, px right of the Firstmate's center: the scene reaches `halfWidth`
+   * on its far side and keeps that middle at the room's middle.
    */
-  scene?: { halfWidth: number; halfHeight: number; turning?: true };
+  scene?: { halfWidth: number; halfHeight: number; turning?: true; middle?: number };
   crew: CrewmateFrame[];
   /**
    * The occupied orbits: one for each plane a crewmate that is not leaving
