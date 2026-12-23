@@ -1,4 +1,4 @@
-import type { Card } from "@shared/cards";
+import { type Card, cardAnswerer } from "@shared/cards";
 import type { KeptPutOff, PutOffUntil } from "@shared/putOff";
 import { cutText } from "@shared/textCut";
 import { appEventSource } from "../integrations/appEvents";
@@ -7,7 +7,9 @@ import type { InboxRow } from "../storage/inboxStore";
 import type { ScheduleRecord, ScheduleSpec } from "../storage/scheduleStore";
 import type { TaskRecord } from "../storage/taskRecords";
 import { closedIn } from "../tasks/taskCloses";
-import type { TaskService } from "../tasks/taskService";
+import { TaskService } from "../tasks/taskService";
+import type { PutOffMoment } from "./captainWakes";
+import type { CardAuthorRef, CardServiceHost } from "./cardStackTypes";
 import { isStandingNotice } from "./crewFacts";
 import { lookOnClose, TASK_CLOSED_EVENT, TASK_EVENTS_ID } from "./taskEvents";
 
@@ -47,6 +49,18 @@ type PutOffsHost = {
   cardStore: CardStore;
   /** Raise the stored card again under its own id (`CardService.put`, which reopens its row). */
   raise(card: Card): void;
+  /** How a card comes back held for its author; absent, no author can be woken and every card comes back at once. */
+  wakeFirst?: WakeFirst;
+};
+
+type WakeFirst = {
+  /** Raise it again held off the stage until its author closes out (`Card.awaiting`). */
+  raiseHeld(card: Card): void;
+  /** Whether the open card is still held off the stage for its author's close-out. */
+  held(cardId: string): boolean;
+  /** A card held for its author's close-out reaches the stage now, as that close-out would show it. */
+  showNow(cardId: string): void;
+  wakeAuthor: NonNullable<CardServiceHost["wakeAuthor"]>;
 };
 
 /**
@@ -91,6 +105,12 @@ const ruleWords = (card: Card) => `Show the card "${cutText(card.title, 80)}" ag
  */
 export class PutOffs {
   private rules: PutOffRules | undefined;
+  /**
+   * The cards a rule raised held for their author, each with the task its
+   * put-off belonged to. Memory only: a restart closes every author out and
+   * shows them (`CardService`'s constructor).
+   */
+  private readonly back = new Map<string, string | undefined>();
 
   constructor(private readonly host: PutOffsHost) {
     // A put-off whose own task closed has no one left to answer it.
@@ -137,7 +157,7 @@ export class PutOffs {
     if (rule && spec?.kind === "event")
       void this.rules?.placed(rule.id).then((placed) => {
         if (!placed && this.host.cardStore.putOffOf(card.id)?.rule === rule.id)
-          this.raiseCard(card.id);
+          this.bringBack(card.id, false);
       });
   }
 
@@ -168,9 +188,9 @@ export class PutOffs {
    * put-off card's choice or reply (the first mate's, the captain's on a
    * card not put off, a check-back's time coming, a turn that ended with its
    * job still running), or another lane row that reached the task since
-   * (`moved`). The turns that hear the put-off choices themselves move
-   * nothing, so a crewmate that only answers them leaves the put-offs
-   * holding. A put-off that stops holding is still kept: its card comes
+   * (`moved`). The turns that hear the put-off choices themselves, or that
+   * another put-off card came back, move nothing, so a crewmate that only
+   * answers them leaves the put-offs holding. A put-off that stops holding is still kept: its card comes
    * back at its moment.
    */
   private holding(taskId: string): { card: Card; putOff: KeptPutOff }[] {
@@ -184,8 +204,9 @@ export class PutOffs {
 
   /**
    * Lane rows go out to the task (`CrewTurns.deliverRows`): any but a put-off
-   * card's own choice or a thread reply under one, a standing notice, or a
-   * row carrying on an earlier turn or conversation - so a job's end, a
+   * card's own choice or a thread reply under one, word that a put-off card
+   * came back, a standing notice, or a row carrying on an earlier turn or
+   * conversation - so a job's end, a
    * batch's or a pull request's news, another's steer - is a move of the
    * task's own, kept on each of the task's put-offs clicked before now,
    * since a row no steer sent leaves nothing else on the record.
@@ -196,6 +217,7 @@ export class PutOffs {
     const cards = new Set(entries.map(({ card }) => card.id));
     const moves = (row: InboxRow) =>
       !cards.has(rowCardId(row) ?? "") &&
+      row.facts?.kind !== "put-off-back" &&
       !isStandingNotice(row) &&
       !CARRIES_ON_KINDS.has(row.facts?.kind ?? "");
     if (!rows.some(moves)) return;
@@ -256,23 +278,98 @@ export class PutOffs {
    * came back.
    */
   raiseCard(cardId: string): boolean {
+    return this.bringBack(cardId, true);
+  }
+
+  /**
+   * Raise a put-off card again. When its moment came (`wake`), the card's
+   * author hears it once and the card waits off the stage for that author's
+   * close-out, so it comes back on top with facts as they are now; a card no
+   * author can be woken for comes back at once, as one does whose rule could
+   * never run.
+   */
+  private bringBack(cardId: string, wake: boolean): boolean {
     const putOff = this.host.cardStore.putOffOf(cardId);
     const card = putOff ? this.host.cardStore.get(cardId) : undefined;
-    if (!card) return false;
+    if (!card || !putOff) return false;
     this.host.cardStore.keepPutOff(cardId, undefined);
-    this.host.raise(card);
+    const author = wake ? this.authorOf(card) : undefined;
+    const moment = this.momentOf(putOff.until);
+    const first = this.host.wakeFirst;
+    if (!author || !moment || !first) {
+      this.host.raise(card);
+      return true;
+    }
+    this.back.set(cardId, putOff.task);
+    first.raiseHeld(card);
+    const facts = {
+      kind: "put-off-back" as const,
+      to: author.kind,
+      card: { id: card.id, title: card.title },
+      moment,
+    };
+    void first.wakeAuthor(author, { facts }, cardId).catch((caught: unknown) => {
+      console.warn("[cards] a put-off card's author could not be woken:", caught);
+      first.showNow(cardId);
+    });
     return true;
   }
 
   /**
+   * Who brings a put-off card up to date before it shows: the first mate on
+   * its own card, the crewmate on its card while its task is open. A card
+   * the app wrote has no author to wake.
+   */
+  private authorOf(card: Card): CardAuthorRef | undefined {
+    const answerer = cardAnswerer(card);
+    if (card.author === "firstmate" && answerer === "firstmate") return { kind: "firstmate" };
+    if (card.author !== "crewmate" || answerer !== "crewmate" || !card.taskId) return undefined;
+    const task = this.host.tasks.get(card.taskId);
+    return task && !TaskService.isClosed(task) ? { kind: "crewmate", taskId: task.id } : undefined;
+  }
+
+  /** What came, in the author's words: a task's close by its key, a time, or an event. */
+  private momentOf(until: PutOffUntil): PutOffMoment | undefined {
+    switch (until.kind) {
+      case "close": {
+        const task = this.host.tasks.resolve(until.task);
+        return { kind: "close", task: task?.key || until.task };
+      }
+      case "date":
+        return { kind: "date", at: until.at };
+      case "event":
+        return { kind: "event", integration: until.integration, event: until.event };
+      case "word":
+        return undefined;
+    }
+  }
+
+  /** Whether the card is held off the stage for its author since its put-off's moment came. */
+  heldBack(cardId: string): boolean {
+    if (this.back.has(cardId) && this.host.wakeFirst?.held(cardId)) return true;
+    this.back.delete(cardId);
+    return false;
+  }
+
+  /** The task's cards held for their crewmate since their put-off's moment came. */
+  private heldFor(taskId: string): string[] {
+    return [...this.back]
+      .filter(([cardId, task]) => task === taskId && this.heldBack(cardId))
+      .map(([cardId]) => cardId);
+  }
+
+  /**
    * The captain's word (the first mate's `update_task raise_put_off` on
-   * their words): raise the task's put-off
-   * cards now, whatever they wait for. Returns how many came back.
+   * their words): raise the task's put-off cards now, whatever they wait
+   * for, and show now any held for their author since their moment came.
+   * Returns how many came back.
    */
   raiseForTask(taskId: string): number {
     const entries = this.forTask(taskId);
+    const held = this.heldFor(taskId);
     for (const { card, putOff } of entries) this.raise(card, putOff);
-    return entries.length;
+    for (const cardId of held) this.host.wakeFirst?.showNow(cardId);
+    return entries.length + held.length;
   }
 
   private raise(card: Card, putOff: KeptPutOff): void {

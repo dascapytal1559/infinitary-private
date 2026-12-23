@@ -16,8 +16,8 @@
  * captain clicks it, and the test reads the stack, the rules, the record
  * and what the crewmate and first mate heard.
  */
-import type { Card } from "@shared/cards";
-import { describe, expect, it } from "vitest";
+import { type Card, onStage } from "@shared/cards";
+import { describe, expect, it, vi } from "vitest";
 import { fakeCrewmate, fakeCrewTimersEachTest, intentOf } from "../../../tests/helpers/crewHarness";
 import {
   idleLadderHarness,
@@ -35,6 +35,7 @@ import type { CrewmateSpec } from "./crewSession";
 import { waitThroughAutomation } from "./putOffs";
 import { Scheduler } from "./scheduler";
 import { TASK_CLOSED_EVENT, TASK_EVENTS_ID, withTaskEvents } from "./taskEvents";
+import { renderWake } from "./wakes";
 
 fakeCrewTimersEachTest();
 
@@ -208,10 +209,12 @@ describe("a put-off choice the app keeps (Not until…)", () => {
     expect(h.shown()).toBeUndefined();
 
     // The awaited task closes, here dropped without merging: any close brings
-    // the same card back at once, waiting on the captain, before any tick.
+    // the same card back before any tick, waiting on the captain once its
+    // crewmate's turn has ended.
     h.tasks.close(h.settings.id, { status: "dropped", reason: "cancelled", actor: "captain" });
     await h.scheduler.settled();
     await settle();
+    await h.endTurn();
     const back = h.shown() as Card;
     expect(back).toMatchObject({ id: card.id, title: STORAGE_QUESTION.title, body: card.body });
     expect(back.actions.map((action) => action.id)).toEqual(
@@ -390,6 +393,197 @@ describe("a put-off choice the app keeps (Not until…)", () => {
     await settle();
     expect(h.shown()?.id).toBe(card.id);
     expect(h.supervisor.cards.putOffs.kept(card.id)).toBeUndefined();
+  });
+
+  /*
+   * INF-764's approved plan, from the captain's words: "if something is
+   * waiting on something else, when that something else finishes, this
+   * should get updated before I get a chance to see it, because otherwise
+   * I'd be looking at stale information." Every return a rule makes wakes
+   * the card's author first and shows the card at that author's close-out.
+   */
+  it("holds a crewmate's card off the stage when its moment comes, wakes the crewmate once, and shows its update on top at its turn's end", async () => {
+    const h = await crewmateWithQuestion();
+    await h.emitCard.run({
+      ...STORAGE_QUESTION,
+      actions: [
+        { id: "yes", label: "Turn it on", default: true },
+        {
+          id: "after-settings",
+          label: `Not until ${h.settings.key} closes`,
+          until: { kind: "close", task: h.settings.key },
+        },
+      ],
+    });
+    await h.endTurn();
+    const card = h.shown() as Card;
+    h.supervisor.cardActions.act(card.id, "after-settings");
+    await settle();
+    await h.scheduler.settled();
+    await h.emitCard.run({
+      id: "migration-plan",
+      title: "Moving the secrets in three steps",
+      body: "<p>I am writing the migration while the storage question waits.</p>",
+    });
+    await h.endTurn();
+    const plan = h.supervisor.cards
+      .snapshot()
+      .find((shown) => shown.title === "Moving the secrets in three steps") as Card;
+    const prompts = h.crewmate.promptCalls.length;
+
+    h.tasks.close(h.settings.id, { status: "done", reason: "merged", actor: "captain" });
+    await h.scheduler.settled();
+    await settle();
+    // Back on the stack under its own id, but off the stage until its
+    // crewmate closes out, and nothing the captain can choose on yet.
+    const held = h.supervisor.cards.snapshot().find((shown) => shown.id === card.id) as Card;
+    expect(held).toMatchObject({ awaiting: "close-out", body: STORAGE_QUESTION.body });
+    expect(onStage(held)).toBe(false);
+    expect(() => h.supervisor.cardActions.act(card.id, "yes")).toThrow("not ready");
+    const told = h.crewmate.promptCalls.slice(prompts).join("\n");
+    expect(told).toContain(
+      `Your card "${STORAGE_QUESTION.title}" (${card.id}), which the captain put off, comes back now: ${h.settings.key} closed.`,
+    );
+    expect(told.split("which the captain put off, comes back now")).toHaveLength(2);
+    expect(h.supervisor.cards.putOffs.forTask(h.taskId)).toEqual([]);
+
+    const updated =
+      "<p>The secrets settings change closed, so protected storage can go on now.</p>";
+    // The awaited task closed, so its Not until goes with the update.
+    await h.emitCard.run({
+      ...STORAGE_QUESTION,
+      id: card.id,
+      body: updated,
+      actions: [
+        { id: "yes", label: "Turn it on", default: true },
+        { id: "keep-off", label: "Leave it off" },
+      ],
+    });
+    expect(
+      onStage(h.supervisor.cards.snapshot().find((shown) => shown.id === card.id) as Card),
+    ).toBe(false);
+    await h.endTurn();
+    const stage = h.supervisor.cards.snapshot().filter(onStage);
+    expect(stage.map((shown) => shown.id)).toEqual([card.id, plan.id]);
+    expect(stage[0]).toMatchObject({ body: updated, status: "ready" });
+  });
+
+  it("leaves the task's other put-off holding it after one card comes back and its crewmate is woken", async () => {
+    const h = await crewmateWithQuestion();
+    await h.emitCard.run({
+      ...STORAGE_QUESTION,
+      actions: [
+        { id: "yes", label: "Turn it on", default: true },
+        {
+          id: "after-settings",
+          label: `Not until ${h.settings.key} closes`,
+          until: { kind: "close", task: h.settings.key },
+        },
+      ],
+    });
+    await h.emitCard.run({
+      id: "rotation",
+      title: "Rotate the integration keys after the move?",
+      body: "<p>Rotating them after the move takes ten minutes and logs every integration out once.</p>",
+      actions: [
+        { id: "rotate", label: "Rotate them", default: true },
+        { id: "ask-me", label: "Not until I say", until: { kind: "word" } },
+      ],
+    });
+    await h.endTurn();
+    const titled = (title: string) =>
+      h.supervisor.cards.snapshot().find((card) => card.title.startsWith(title)) as Card;
+    const storage = titled("Turn protected storage");
+    const rotation = titled("Rotate the integration");
+    h.supervisor.cardActions.act(storage.id, "after-settings");
+    await settle();
+    await h.scheduler.settled();
+    clock.now += minutes(1);
+    h.supervisor.cardActions.act(rotation.id, "ask-me");
+    await settle();
+    await h.endTurn();
+    expect(h.supervisor.cards.putOffs.witness(h.taskId)).toBe("wait");
+
+    clock.now += minutes(1);
+    h.tasks.close(h.settings.id, { status: "done", reason: "merged", actor: "captain" });
+    await h.scheduler.settled();
+    await settle();
+    await h.endTurn();
+    // Only the captain's word now brings the other card back, and the wake
+    // that the first one came back was no move of the task's own.
+    expect(
+      onStage(h.supervisor.cards.snapshot().find((card) => card.id === storage.id) as Card),
+    ).toBe(true);
+    expect(h.supervisor.cards.putOffs.witness(h.taskId)).toBe("word");
+  });
+
+  it("shows the first mate's own put-off card at the end of the turn its moment wakes", async () => {
+    const h = await crewmateWithQuestion();
+    const served: string[] = [];
+    h.supervisor.setFirstmateHooks({
+      notifyOp: (wake) => void served.push(renderWake(wake)),
+      retryConverse: vi.fn(),
+    });
+    const at = clock.now + minutes(90);
+    const id = h.supervisor.cards.addFirstmateCard({
+      ...STORAGE_QUESTION,
+      actions: [
+        { id: "yes", label: "Turn it on", default: true },
+        { id: "later", label: "Not until later today", until: { kind: "date", at } },
+      ],
+    });
+    h.supervisor.cardActions.act(id, "later");
+    await settle();
+    served.length = 0;
+
+    clock.now += minutes(90);
+    await h.tick();
+    expect(h.supervisor.cards.snapshot().find((card) => card.id === id)).toMatchObject({
+      awaiting: "close-out",
+    });
+    expect(served).toEqual([
+      expect.stringContaining(
+        `[fm-op] Your card "${STORAGE_QUESTION.title}" (${id}), which the captain put off, comes back now: its time came`,
+      ),
+    ]);
+
+    h.supervisor.cards.closeOut({ kind: "firstmate" }, "turn-end");
+    const back = h.supervisor.cards.snapshot().find((card) => card.id === id) as Card;
+    expect(onStage(back)).toBe(true);
+    expect(back.awaiting).toBeUndefined();
+  });
+
+  it("shows a put-off card at once when its moment comes and its author cannot be woken", async () => {
+    const h = await crewmateWithQuestion();
+    const served: string[] = [];
+    h.supervisor.setFirstmateHooks({
+      notifyOp: (wake) => void served.push(renderWake(wake)),
+      retryConverse: vi.fn(),
+      firstmateCannotAnswer: () => "The first mate is paused until its account's reset.",
+    });
+    const id = h.supervisor.cards.addFirstmateCard({
+      ...STORAGE_QUESTION,
+      actions: [
+        { id: "yes", label: "Turn it on", default: true },
+        {
+          id: "after-settings",
+          label: `Not until ${h.settings.key} closes`,
+          until: { kind: "close", task: h.settings.key },
+        },
+      ],
+    });
+    h.supervisor.cardActions.act(id, "after-settings");
+    await settle();
+    await h.scheduler.settled();
+    served.length = 0;
+
+    h.tasks.close(h.settings.id, { status: "done", reason: "merged", actor: "captain" });
+    await h.scheduler.settled();
+    await settle();
+    const back = h.supervisor.cards.snapshot().find((card) => card.id === id) as Card;
+    expect(onStage(back)).toBe(true);
+    expect(back.awaiting).toBeUndefined();
+    expect(served.filter((line) => line.includes("comes back now"))).toEqual([]);
   });
 
   it("does not close an answer task: its answer is only put off", async () => {

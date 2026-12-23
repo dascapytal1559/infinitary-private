@@ -23,6 +23,8 @@ export type CardReleaseOps = {
   /** Whether the card holds an answer from the Firstmate or the crewmate (`CardThreads`). */
   firstmateAnswers(card: Card): boolean;
   crewmateAnswers(card: Card, taskId: string): boolean;
+  /** Whether a rule raised the card held for its author when its put-off's moment came (`PutOffs.heldBack`). */
+  putOffBack(cardId: string): boolean;
 };
 
 /**
@@ -183,6 +185,7 @@ export class CardRelease {
    * captain's reply says so, so the replay can count a late return.
    */
   release(card: Card, reason: CloseOut): boolean {
+    const putOffBack = this.ops.putOffBack(card.id);
     // A story note waits for its task's merge, not its author (INF-2533):
     // `releaseMerged` shows it once a settle merged it.
     if (card.awaiting === "close-out" && this.host.holdsUntilMerge?.(card)) {
@@ -226,7 +229,9 @@ export class CardRelease {
     // released at boot reaches the stage before the supervisor
     // that would resolve it exists and its crewmate's process is gone
     // (docs/fleet.md, "Decision cards").
-    if (!returned && reason !== "restart") this.host.chooseAutomatically?.(shown);
+    // A put-off card coming back is no first arrival either: the captain
+    // already chose to see it again.
+    if (!returned && !putOffBack && reason !== "restart") this.host.chooseAutomatically?.(shown);
     return true;
   }
 
@@ -249,6 +254,19 @@ export class CardRelease {
       ? card.awaiting === undefined && this.stage.of(card).shown !== undefined
       : card.awaiting === "close-out";
     if (!held) return;
+    const released: string[] = [];
+    this.releaseWrites(card, "idle", released);
+    this.broadcastReleased(released);
+  }
+
+  /**
+   * A card held for its author's close-out reaches the stage now, whoever
+   * its author is, as that close-out would show it: a put-off card whose
+   * author the app could not wake, or one the captain's word brings back.
+   */
+  now(cardId: string): void {
+    const card = this.cards.get(cardId);
+    if (card?.awaiting !== "close-out") return;
     const released: string[] = [];
     this.releaseWrites(card, "idle", released);
     this.broadcastReleased(released);

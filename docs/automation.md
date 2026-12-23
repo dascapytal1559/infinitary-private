@@ -62,7 +62,7 @@ A rule `schedule_prompt` makes, and a one-time rule leaving once it ran, say the
 
 A card's Not until choice waits through a rule (`docs/card-authoring.md`, "Not until"; `PutOffs` in `src/core/orchestrator/putOffs.ts`).
 The captain's click saves it turned on, with `card` naming the card (`schedules.card_id`) and a prompt that names the card, so Automation lists it like any rule.
-When it runs, its run raises that card through the put-offs (`raise` on the Scheduler) instead of waking the first mate, and is handled at once naming the card; the rule is then `completed` and leaves Automation on the next tick, whether it was a one-time or an event rule.
+When it runs, its run raises that card through the put-offs (`raise` on the Scheduler) instead of waking the first mate with its prompt, and is handled at once naming the card; the put-offs wake the card's author to bring it up to date before it shows (`docs/card-authoring.md`, "Not until"); the rule is then `completed` and leaves Automation on the next tick, whether it was a one-time or an event rule.
 Raising the card early on the captain's word, or the close of the card's own task, deletes the rule; a rule whose card was raised already runs and raises nothing.
 
 ## A rule that ends a hold

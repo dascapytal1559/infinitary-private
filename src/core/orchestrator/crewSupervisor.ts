@@ -474,6 +474,13 @@ export class CrewSupervisor {
       },
       chooseAutomatically: (card) => this.cardActions.chooseAutomatically(card.id),
       recommendAgain: (card) => this.cardActions.recommendAgain(card.id),
+      wakeAuthor: async (author, wake, cardId) => {
+        if (author.kind === "crewmate")
+          return this.steer.steerInternal(author.taskId, wake, { ...SUPERVISOR_STEER, cardId });
+        const cannot = this.hooks.firstmateCannotAnswer?.();
+        if (cannot) throw new Error(cannot);
+        this.hooks.notifyOp(wake, "scheduled");
+      },
       checkCardResponse: (_taskId, response, card) =>
         this.reportIntake.checkCardResponse(response, card),
       submitCardResponse: (taskId, response, text, line) => {

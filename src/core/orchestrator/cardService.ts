@@ -178,6 +178,7 @@ export class CardService {
       saveCard: (card) => this.saveCard(card),
       firstmateAnswers: (card) => this.threads.firstmateAnswers(card),
       crewmateAnswers: (card, taskId) => this.threads.crewmateAnswers(card, taskId),
+      putOffBack: (cardId) => this.putOffs.heldBack(cardId),
     });
     this.putOffs = new PutOffs({
       now: host.now,
@@ -186,6 +187,21 @@ export class CardService {
       // The same card, back on top: its answer was only put off.
       raise: ({ minimized: _aside, awaiting: _held, ...card }) =>
         this.put({ ...card, priority: this.topPriority(card.priority) }),
+      ...(host.wakeAuthor
+        ? {
+            wakeFirst: {
+              raiseHeld: ({ minimized: _aside, ...card }) =>
+                this.put({
+                  ...card,
+                  awaiting: "close-out",
+                  priority: this.topPriority(card.priority),
+                }),
+              held: (cardId) => this.cards.get(cardId)?.awaiting === "close-out",
+              showNow: (cardId) => this.releases.now(cardId),
+              wakeAuthor: host.wakeAuthor,
+            },
+          }
+        : {}),
     });
     this.order = new StackOrder(host, this.cards, this, {
       staged: (card) => this.stageVersion(card),

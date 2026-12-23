@@ -17,6 +17,7 @@ import type { CardService } from "./cardService";
 import type { CardStage } from "./cardStage";
 import type { ReworkVerdict } from "./reworkHold";
 import type { MergeBehind, SettleFactsTarget } from "./settleCardFacts";
+import type { TypedWake } from "./wakes";
 
 /** Who resolved a card: `host` is the app's own choice under a Decision cards setting. */
 export type CardActor = "captain" | "firstmate" | "crewmate" | "host";
@@ -130,6 +131,13 @@ export type CardServiceHost = {
    * recommendation (`CardActions.recommendAgain`).
    */
   recommendAgain?: (card: Card) => void;
+  /**
+   * Tell a put-off card's author that its moment came, so it brings the card
+   * up to date before its close-out shows it (`PutOffs.raiseCard`): a
+   * crewmate through its task's lane, the first mate through its inbox.
+   * Rejects when the wake cannot reach the author; absent, no author can be woken.
+   */
+  wakeAuthor?: (author: CardAuthorRef, wake: TypedWake, cardId: string) => Promise<unknown>;
   /** The app build every observation is stamped with (docs/card-evidence.md). */
   build?: string;
   /**

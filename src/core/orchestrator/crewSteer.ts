@@ -1512,8 +1512,11 @@ export class CrewSteer {
   ): void {
     // A quiet look leaves the task as it was (docs/report-sort.md, "The quiet
     // look"): a steered event would show on its timeline, touch its record's
-    // time and count as the first mate acting for the idle ladder.
-    if (this.core.options.inbox.get(inboxId)?.facts?.kind === "quiet-look") return;
+    // time and count as the first mate acting for the idle ladder. Word that
+    // a put-off card came back leaves it as it was too: a steer is a move of
+    // the task's own, which would end its other put-offs' hold (`PutOffs`).
+    const kind = this.core.options.inbox.get(inboxId)?.facts?.kind;
+    if (kind === "quiet-look" || kind === "put-off-back") return;
     // The files block sits after the captain's words, so their span stands without it.
     const filesAt = source.filesBlock ? message.indexOf(`\n${source.filesBlock}`) : -1;
     const text =

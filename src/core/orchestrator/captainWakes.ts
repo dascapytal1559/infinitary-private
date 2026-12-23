@@ -45,6 +45,7 @@ import {
   CARRIED_WITH_CHOICE_LEAD,
 } from "../prompts/choiceCarried";
 import { pageUnansweredWords } from "../prompts/pageUnanswered";
+import { formatServedLocalTime } from "../prompts/timeZone";
 import { morePicturesOnChoiceHint } from "./handedPictures";
 import { readerSavedLine, withReaderDataReminder } from "./readerData";
 import type { KindWords, TypedWake, WakeFacts, WakeLane } from "./wakes";
@@ -54,6 +55,37 @@ import type { KindWords, TypedWake, WakeFacts, WakeLane } from "./wakes";
  * block that names them as `crewmateFiles` (messageHandover.ts) takes it.
  */
 export type ReplyFilesCrossing = { block: string; files: MessageFile[] };
+
+/** What came that a put-off card waited for: a task's close by its key, a time, or an event. */
+export type PutOffMoment =
+  | { kind: "close"; task: string }
+  | { kind: "date"; at: number }
+  | { kind: "event"; integration: string; event: string };
+
+function putOffMomentWords(moment: PutOffMoment, timeZone: string | undefined): string {
+  // i18n-exempt: part of a wake served to the card's author, never shown to a person
+  switch (moment.kind) {
+    case "close":
+      return `${moment.task} closed`;
+    case "date":
+      return `its time came, ${formatServedLocalTime(moment.at, timeZone)}`;
+    case "event":
+      return `"${moment.event}" came from ${moment.integration}`;
+  }
+}
+
+function renderPutOffBack(
+  facts: Extract<WakeFacts, { kind: "put-off-back" }>,
+  timeZone: string | undefined,
+): string {
+  const card = `"${facts.card.title}" (${facts.card.id})`;
+  const moment = putOffMomentWords(facts.moment, timeZone);
+  if (facts.to === "firstmate")
+    // i18n-exempt: a wake served to the card's author, never shown to a person
+    return `[fm-op] Your card ${card}, which the captain put off, comes back now: ${moment}. It reaches them on top of the stack when this turn ends. First bring its facts up to date with ${seatTool("emit_card")} under the same id, or leave it as it is.`;
+  // i18n-exempt: a wake served to the card's author, never shown to a person
+  return `Your card ${card}, which the captain put off, comes back now: ${moment}. It reaches them on top of the stack when your turn ends. First bring its facts up to date with ${appTool("emit_card")} under the same id, or leave it as it is.`;
+}
 
 export type CaptainFacts =
   | {
@@ -174,6 +206,17 @@ export type CaptainFacts =
       read?: true;
       /** The earlier card it repeats, when the captain closed it as a duplicate (INF-759). */
       duplicateOf?: { id: string; title: string };
+    }
+  | {
+      /**
+       * The moment a card the captain put off waited for came
+       * (docs/card-authoring.md, "Not until"): the app holds the card off the
+       * stage until its author closes out, so it comes back with current facts.
+       */
+      kind: "put-off-back";
+      to: WakeLane;
+      card: { id: string; title: string };
+      moment: PutOffMoment;
     }
   | {
       /**
@@ -1044,6 +1087,7 @@ export const CAPTAIN_WORDS: KindWords<CaptainFacts> = {
       : facts.read
         ? `${NOTE_GOT_IT_STEER_PREFIX}"${facts.card.title}" (${facts.card.id}). ${ordinaryNoteReadGuidance()}`
         : `${CARD_CLOSED_STEER_PREFIX}"${facts.card.title}" (${facts.card.id}) without choosing.`,
+  "put-off-back": (facts, _wake, options) => renderPutOffBack(facts, options?.timeZone),
   "project-change": (facts) =>
     `The captain answered the app’s project change card “${facts.title}”: ${facts.outcome}.${facts.reason ? ` ${facts.reason}` : ""} Read the current project values before starting work. This is an outcome, not permission for another change.`,
   "project-setup": (facts) => renderProjectSetup(facts),
