@@ -1,8 +1,9 @@
 import { execFile } from "node:child_process";
-import { copyFileSync, mkdirSync, symlinkSync, writeFileSync } from "node:fs";
+import { copyFileSync, mkdirSync, readFileSync, symlinkSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { promisify } from "node:util";
 import { describe, expect, it } from "vitest";
+import { demangledDepths, PHONE_TYPE_DEPTH_LIMIT } from "../fork/phone-type-depth";
 import { hostEnv } from "../src/core/hostEnv";
 import { git } from "../src/core/workspace/git";
 import { writeNodeStandIn } from "./helpers/nodeStandIn";
@@ -12,9 +13,16 @@ import { scratchDir } from "./helpers/scratchDirs";
 // after outside issue #1308, an app that closed at launch because it could not find a
 // library its own bundle carried.
 const LOADS = resolve("tests/fixtures/phone-bundle-loads");
+// A fork phone build closed at launch on a main-thread stack overflow while Swift first decoded its card face's view
+// type, 66 levels deep. Each file lists the type metadata demangling cache variables of a real archive's app dSYM: the
+// deepest types and the card face's, from the build before the face went behind AnyView and the build after.
+const TYPES = resolve("tests/fixtures/phone-type-depth");
 
-/** Runs the fork's release script to the end of an unsigned archive, whose app holds the load commands of a real `build`. */
-async function archive(build: "fixed" | "unfixed") {
+/**
+ * Runs the fork's release script to the end of an unsigned archive, whose app holds the load commands of a real `build`
+ * and whose dSYM names the types of a real phone build, `types`.
+ */
+async function archive(build: "fixed" | "unfixed", types: "before" | "after" = "after") {
   const root = scratchDir("fork-phone-");
   const [bin, repo, temp] = ["bin", "repo", "temp"].map((name) => join(root, name)) as [
     string,
@@ -28,6 +36,7 @@ async function archive(build: "fixed" | "unfixed") {
   symlinkSync(temp, join(root, "linked"));
   for (const file of [
     "fork/release-phone.sh",
+    "fork/phone-type-depth.ts",
     "scripts/phone-bundle-loads.ts",
     "ios/Infinitary/Info.plist",
     "ios/Infinitary/Infinitary.entitlements",
@@ -48,7 +57,10 @@ async function archive(build: "fixed" | "unfixed") {
     `const { mkdirSync, writeFileSync } = require("node:fs");
 const args = process.argv.slice(2);
 const setting = (name) => args.find((arg) => arg.startsWith(name + "=")).slice(name.length + 1);
-const app = args[args.indexOf("-archivePath") + 1] + "/Products/Applications/Infinitary.app";
+const archive = args[args.indexOf("-archivePath") + 1];
+const app = archive + "/Products/Applications/Infinitary.app";
+mkdirSync(archive + "/dSYMs/Infinitary.app.dSYM/Contents/Resources/DWARF", { recursive: true });
+writeFileSync(archive + "/dSYMs/Infinitary.app.dSYM/Contents/Resources/DWARF/Infinitary", "");
 mkdirSync(app + "/Frameworks", { recursive: true });
 writeFileSync(app + "/Frameworks/libswiftCompatibilitySpan.dylib", "");
 for (const [folder, name, id] of [["", "Infinitary", ""], ["/PlugIns/InfinitaryNotifications.appex", "InfinitaryNotifications", ".notifications"],
@@ -68,6 +80,10 @@ const part = { Infinitary: "app", InfinitaryWidget: "widget", InfinitaryNotifica
 const read = (build) => ${JSON.stringify(LOADS)} + "/" + build + "-" + part + ".txt";
 // The notification part needed no fix, so only its fixed reading was kept.
 process.stdout.write(readFileSync(existsSync(read("${build}")) ? read("${build}") : read("fixed"), "utf8"));`,
+  );
+  writeNodeStandIn(
+    join(bin, "nm"),
+    `process.stdout.write(require("node:fs").readFileSync(${JSON.stringify(join(TYPES, `${types}-symbols.txt`))}, "utf8"));`,
   );
   writeNodeStandIn(join(bin, "go"), "");
 
@@ -96,6 +112,20 @@ describe.runIf(process.platform === "darwin")(
 
     it("goes on with one whose app finds its libraries", async () => {
       expect((await archive("fixed")).stdout).toContain("check passed");
+    });
+
+    it("stops at an archive whose view types nest past the limit", async () => {
+      await expect(archive("fixed", "before")).rejects.toMatchObject({
+        stderr: expect.stringContaining(`nest deeper than ${PHONE_TYPE_DEPTH_LIMIT} levels`),
+      });
+    });
+
+    it("reads the card face's type as deep as it was when the phone closed at launch", async () => {
+      // The face's symbol in the build that closed at launch, and in the build after it went behind AnyView.
+      const faces = ["before", "after"].map((types) =>
+        readFileSync(join(TYPES, `${types}-face.txt`), "utf8").trim(),
+      );
+      expect((await demangledDepths(faces)).map(({ depth }) => depth)).toEqual([66, 29]);
     });
   },
 );
