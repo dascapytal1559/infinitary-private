@@ -34,6 +34,10 @@
       ]
     },
     {
+      "reason": "The fork's Priority chip on a card is built for the iPhone and iPad only (FORK.md, A priority card); the fork leaves upstream's Android app as upstream has it, and upstream's Android card bar has no Priority chip.",
+      "phrases": ["uiCardKindPriority"]
+    },
+    {
       "reason": "iOS and iPadOS name Apple Pencil, iPad, Control Center and the App Store in their own settings and help.",
       "phrases": [
         "phoneSettingsAppStore",
