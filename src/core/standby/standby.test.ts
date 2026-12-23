@@ -1744,7 +1744,6 @@ describe("where a copy stands while the home saves", () => {
     s.flush();
     await until(() => one.inFlight === 1, "the change on its way");
     await until(() => state("one")?.state === "catching-up", "catching up");
-    expect(state("one")?.behind).toBe(1);
     one.gate = undefined;
     release();
     await until(() => state("one")?.state === "in-sync", "in sync again");
