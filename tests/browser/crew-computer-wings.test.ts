@@ -60,6 +60,10 @@ const sunsNamed = (key: string) =>
     (sun) => sun.textContent === key,
   );
 const light = (sun: HTMLElement) => Number(sun.style.opacity || 1);
+const inWindow = (sun: HTMLElement) => {
+  const { left, top, right, bottom } = sun.getBoundingClientRect();
+  return left >= 0 && top >= 0 && right <= innerWidth && bottom <= innerHeight;
+};
 const taskNames = () =>
   [...document.querySelectorAll<HTMLElement>(".fm-crew-label-words")].map(
     (words) => words.textContent,
@@ -119,6 +123,12 @@ test("choosing By computer and project from the keyboard seats the Mac mini's cr
   expect(sunsOf("DOC"), "Docs runs only on the Mac mini").toHaveLength(1);
   expect(sunsOf("SHP"), "Shop runs only here").toEqual(["project:proj-repo-shop"]);
 
+  // The new seats appear before the stage has eased into its new fit, with
+  // the Mac mini's suns still past the window's edge: focusing one then
+  // scrolls the stage, and a scroll lets a rest go (src/renderer/src/plugins/point/PeekSummary.tsx).
+  await expect
+    .poll(() => sunsNamed("WEB").every(inWindow), { message: "the stage has eased into its fit" })
+    .toBe(true);
   // A focused sun rests as a pointed one does (tests/browser/crew-project-rest.test.ts owns reaching it by Tab).
   sunsNamed("WEB")[0]?.focus();
   await expect
