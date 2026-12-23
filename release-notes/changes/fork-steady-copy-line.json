@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "fork-steady-copy-line",
+      "kind": "fix",
+      "title": "A steady copy line in Devices",
+      "body": "A computer keeping a copy of your first mate now reads Copy in sync steadily while the first mate saves, instead of flickering to Copy catching up at every save and moving the Ready to take over button beside it.",
+      "area": "fork",
+      "noPicture": "A fork build's note shows no pictures.",
+      "noDocsSite": "This fork publishes no help site.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

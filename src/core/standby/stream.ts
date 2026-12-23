@@ -50,6 +50,7 @@ import type { AppDatabase } from "../storage/db";
 import { type CopyFile, CopySender, CopyStopped } from "./copyPacks";
 import { packPages } from "./keeper";
 import { Endings, type Known, knownFile } from "./known";
+import { liveLagEnds } from "./liveLag";
 import { LookThread, recordPlaces, type SeenFile } from "./lookThread";
 import { STANDBYS_FILE, type Standbys, standbysSchema } from "./named";
 import { copyPinned, pinRead } from "./pinnedCopy";
@@ -137,6 +138,8 @@ type Follower = {
   done?: number;
   total?: number;
   copyAt: number | null;
+  /** Whether it held every change since it last asked where it stood, went away or took a full copy. */
+  live: boolean;
   /** What it holds of each plain file, so a file that only grew sends what it added (`Endings.grown`). */
   sent: Map<string, Known>;
   /** How long to wait after the next failure: it doubles each time, and a copy in sync starts it over. */
@@ -232,6 +235,8 @@ export class StandbyStream {
   private readonly endings = new Endings();
   private flushing = false;
   private rescanTimer: ReturnType<typeof setTimeout> | null = null;
+  /** The next telling of the windows, for a lag that will stop reading as in sync then (`LIVE_LAG_MS` in `liveLag.ts`). */
+  private lagTimer: ReturnType<typeof setTimeout> | null = null;
   /** The look over now running, and the one asked for since, which starts once it ends. */
   private lookingOver: Promise<void> = Promise.resolve();
   private nextLook: Promise<void> | null = null;
@@ -612,7 +617,7 @@ export class StandbyStream {
       default: {
         if (follower.ack === null) return { ...base, state: "copying" };
         const behind = this.seq - follower.ack;
-        return behind > 0
+        return behind > 0 && liveLagEnds(follower, this.entries, this.now()) === null
           ? { ...base, state: "catching-up", behind }
           : { ...base, state: "in-sync" };
       }
@@ -621,7 +626,26 @@ export class StandbyStream {
 
   private emit(): void {
     this.checkSettled();
-    if (!this.disposed) this.host.emit(this.views());
+    if (this.disposed) return;
+    this.host.emit(this.views());
+    this.emitWhenLagShows();
+  }
+
+  /** Tells the windows again once a lag read as in sync has lasted too long to. */
+  private emitWhenLagShows(): void {
+    if (this.lagTimer) clearTimeout(this.lagTimer);
+    this.lagTimer = null;
+    let first: number | null = null;
+    for (const follower of this.followers.values()) {
+      const ends = liveLagEnds(follower, this.entries, this.now());
+      if (ends !== null && (first === null || ends < first)) first = ends;
+    }
+    if (first === null) return;
+    const timer = setTimeout(() => {
+      if (this.lagTimer === timer) this.emit();
+    }, first - this.now());
+    timer.unref?.();
+    this.lagTimer = timer;
   }
 
   /** Begins watching the record and reading the logs, once any computer is named. */
@@ -679,6 +703,8 @@ export class StandbyStream {
     for (const path of [...this.logWatchers.keys()]) this.unwatchLog(path);
     if (this.rescanTimer) clearTimeout(this.rescanTimer);
     this.rescanTimer = null;
+    if (this.lagTimer) clearTimeout(this.lagTimer);
+    this.lagTimer = null;
     this.looks?.close();
     this.looks = null;
     // SQLite folds its log back by itself again.
@@ -856,6 +882,7 @@ export class StandbyStream {
     for (const follower of this.followers.values()) {
       follower.ack = null;
       follower.phase = "hello";
+      follower.live = false;
       follower.wake?.();
     }
   }
@@ -1112,6 +1139,7 @@ export class StandbyStream {
       ackAt: null,
       phase: "hello",
       copyAt,
+      live: false,
       sent: new Map(),
       retryMs: ASK_AGAIN_MS,
       reachChanged: false,
@@ -1179,6 +1207,7 @@ export class StandbyStream {
     if (follower.phase === phase) return;
     const was = follower.phase;
     follower.phase = phase;
+    if (phase !== "idle" && phase !== "sending") follower.live = false;
     if (phase === "away" && was !== "away") this.keepCopyAt(follower.deviceId, follower.copyAt);
     this.emit();
     // The other copies hear that this one went or came back.
@@ -1248,6 +1277,7 @@ export class StandbyStream {
       if (ack >= this.seq) {
         follower.retryMs = ASK_AGAIN_MS;
         follower.copyAt = this.now();
+        follower.live = true;
         this.setPhase(follower, "idle");
         this.emit();
         await this.tellHome(follower);
