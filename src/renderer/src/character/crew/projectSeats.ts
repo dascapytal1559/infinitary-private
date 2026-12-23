@@ -29,8 +29,22 @@ export const ringTurn = {
     turned * FIRST_ORBIT_DEG_PER_SEC * (1 + GROWING_RING.innerFasterShare) * DEG,
 } as const;
 
-/** The most seats one page holds: upstream's five other computers a page (`COMPUTERS_PER_PAGE` less the first mate), whatever the room. */
+/** The most seats one page holds By project: upstream's five other computers a page (`COMPUTERS_PER_PAGE` less the first mate), whatever the room. */
 export const SEATS_PER_PAGE = 5;
+/**
+ * By computer and project, the ring round the first mate shrinks to hold
+ * every seat on one page: up to `most`, and past `past` only while the scene
+ * keeps `minFit` of its size.
+ */
+export const FITTED_PAGE = {
+  most: 16,
+  past: 8,
+  /**
+   * Names keep their size while the scene shrinks, and much below this the
+   * names of a project's own crew cover each other.
+   */
+  minFit: 0.5,
+} as const;
 
 /** Between two crews in an organization's ring, and between the widest and the icon's seat in its middle, scene px. */
 const ORGANIZATION_GAP_PX = 26;
@@ -202,5 +216,37 @@ export function seatPages(units: readonly SeatUnit[]): SeatUnit[][] {
   const pages: SeatUnit[][] = [];
   for (let from = 0; from < units.length; from += SEATS_PER_PAGE)
     pages.push(units.slice(from, from + SEATS_PER_PAGE));
+  return pages;
+}
+
+/**
+ * The units of each page of the ring round the first mate By computer and
+ * project, in order. A page takes as many as fit: up to `FITTED_PAGE.past`
+ * while the scene keeps the layout's `minFit` of its size, below which a seat
+ * would leave the window, and up to `FITTED_PAGE.most` while it keeps
+ * `FITTED_PAGE.minFit`. Before the stage has measured its room, only the
+ * count bounds a page.
+ */
+export function fittedPages<Unit extends SeatUnit>(
+  units: readonly Unit[],
+  room: SeatRoom,
+): Unit[][] {
+  const take = (from: number, pager: number): Unit[] => {
+    for (let n = Math.min(FITTED_PAGE.most, units.length - from); n > 1; n--) {
+      const page = units.slice(from, from + n);
+      const floor = n > FITTED_PAGE.past ? FITTED_PAGE.minFit : room.layout.minFit;
+      if (seatUnits(page, room, pager).fit >= floor) return page;
+    }
+    return units.slice(from, from + 1);
+  };
+  const whole = take(0, 0);
+  if (whole.length === units.length) return [whole];
+  // The page controls take room of their own once there is a second page.
+  const pages: Unit[][] = [];
+  for (let from = 0; from < units.length; ) {
+    const page = take(from, room.layout.pagerPx);
+    pages.push(page);
+    from += page.length;
+  }
   return pages;
 }

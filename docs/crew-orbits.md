@@ -305,12 +305,13 @@ By computer and project (the captain's Design C on INF-675: computer wings with 
   With one other computer's wing, the ring keeps half that room on each side, so the ring and the wing together fill the room, their middle at its middle ("Seats" above).
   A wing of two or more groups draws its ring's line (`computerRings`), and the computer's picture and name stand in its middle, `wing:` and the computer's id; a wing of one project group seats it in the middle, where its sun stands, so the name goes 20 px under its reach; in a window on another computer, the first mate's computer's name stands under its ring while any wing shows.
 - An away computer's crew keep its frozen group, dimmed, round its picture in its wing, which is named for it with the away word.
-- The page controls read Previous computers and Next computers; a page holds five seats on the ring round the first mate and five wings.
+- Every project on the first mate's computer shares one page while it stays readable (the captain's ask on INF-801: "We liked our one page"; `fittedPages`): the ring round the first mate shrinks to hold up to eight seats down to the scene's smallest size (`CLUSTER_LAYOUT.minFit`), and up to 16 (`FITTED_PAGE`) while the scene keeps half its full size, beside the room its widest wing takes.
+  Past that the page controls read Previous computers and Next computers, and a page holds five wings.
 - Resting on a crewmate lights its project on every computer (`restedLight` without `computerOf`), and each sun eases its own light (`sun:` and its group).
 - Resting on a sun, or focusing it, joins it to the same project's sun on each other computer with a dashed arc in the wire accent at 0.72 opacity, one screen pixel wide, its middle lifted by 0.22 of the distance (`twinsOf`, `paintTwinArcs`); nothing joins them otherwise.
 
 The iPhone, iPad and Android scenes are unchanged: a phone never lists the change, so it reads By computer.
-`crewGroups.test.ts` holds the rule and the stage: a group per project on each computer in reach, the built-in ones with the first mate, a wing clear of the ring and inside the scene, the ring and one wing filling the room, a sun on each computer, the suns dimming at one pace, an away computer's frozen wing, and By computer again; `projectSuns.test.ts` the arc, and `tests/browser/crew-computer-wings.test.ts` the choice from the keyboard reaching the stage.
+`crewGroups.test.ts` holds the rule and the stage: a group per project on each computer in reach, the built-in ones with the first mate, a wing clear of the ring and inside the scene, the ring and one wing filling the room, eight projects and a wing on one page, a sun on each computer, the suns dimming at one pace, an away computer's frozen wing, and By computer again; `projectSuns.test.ts` the arc, and `tests/browser/crew-computer-wings.test.ts` the choice from the keyboard reaching the stage.
 
 ## Project suns
 

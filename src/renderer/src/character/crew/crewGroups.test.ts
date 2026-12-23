@@ -1040,6 +1040,38 @@ describe("the stage grouped by computer and then project", () => {
     expect(firstMate + ((wing?.x ?? 0) + (wing?.radius ?? 0)) * scale).toBeLessThan(1200 - right);
   });
 
+  // The captain's ask on INF-801: "We are somehow back to having two pages
+  // again. Let's revert that. We liked our one page."
+  it("seats eight projects of the first mate's computer and the other computer's wing on one page", () => {
+    const names = ["website", "shop", "docs", "billing", "mobile-app", "search", "mail", "notes"];
+    const model = stage(
+      [...names.map((name) => `${name}-home`), "website-studio", "docs-studio"],
+      null,
+      {
+        ...byComputerProject(),
+        projects: names.map((name) => ({ id: name, name, builtIn: false })),
+        projectOf: (id) => id.replace(/-(home|studio)$/, ""),
+      },
+    );
+    model.setBox(1200, 576);
+    model.update(0, true);
+    expect(model.pages).toBe(1);
+    expect(
+      model
+        .clusters()
+        .map((c) => c.id)
+        .sort(),
+    ).toEqual(
+      [
+        ...names.map((name) => `project:${name}`),
+        `project:${JSON.stringify(["website", "studio"])}`,
+        `project:${JSON.stringify(["docs", "studio"])}`,
+        "wing:studio",
+        HOME_COMPUTER,
+      ].sort(),
+    );
+  });
+
   it("draws a sun for a project on each computer that runs it", () => {
     const model = stage(["web-home", "web-studio", "shop-studio"], null, byComputerProject());
     const frame = model.update(0, true);

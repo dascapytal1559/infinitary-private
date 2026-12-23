@@ -31,6 +31,7 @@ import {
 } from "./orbit";
 import type { OrganizationMark, ProjectSun } from "./orbitFrame";
 import {
+  fittedPages,
   onRing,
   onSeating,
   organizationRing,
@@ -39,6 +40,7 @@ import {
   type SeatBox,
   type Seating,
   type SeatRoom,
+  type SeatUnit,
   seatPages,
   seatUnits,
 } from "./projectSeats";
@@ -634,10 +636,17 @@ export class ComputerOrbits extends CrewOrbit {
     const members = new Map(units.map((unit) => [unit.id, unit.members.map((peer) => peer.id)]));
     const paged = (list: readonly (typeof units)[number][]) =>
       seatPages(list).map((page) => page.flatMap((unit) => members.get(unit.id) ?? []));
-    // By computer and project, a page holds five of the ring's seats round
-    // the first mate and five other computers' wings, each paged in its order.
+    // By computer and project, a page holds as many of the ring's seats round
+    // the first mate as fit the room the wings leave it (`fittedPages`), and
+    // five other computers' wings, each paged in its order.
     const wing = (unit: (typeof units)[number]) => this.isWing(unit.members);
-    const seats = paged(this.split ? units.filter((unit) => !wing(unit)) : units);
+    const seats = this.split
+      ? this.fittedSeats(
+          units.filter((unit) => !wing(unit)),
+          units.filter((unit) => wing(unit) && unit.held.length > 0),
+          crewed,
+        ).map((page) => page.flatMap((unit) => members.get(unit.id) ?? []))
+      : paged(units);
     const wings = this.split ? paged(units.filter(wing)) : [];
     const pages = Array.from({ length: Math.max(seats.length, wings.length) }, (_, i) => [
       ...(seats[i] ?? []),
@@ -645,6 +654,21 @@ export class ComputerOrbits extends CrewOrbit {
     ]);
     this.pagesOf = { key, pages: pages.length > 0 ? pages : [[]] };
     return this.pagesOf.pages;
+  }
+  /**
+   * The pages of the ring round the first mate By computer and project. Each
+   * side keeps the room the widest crewed wing takes, or half of it beside
+   * one wing alone, as `wingTargets` seats them.
+   */
+  private fittedSeats<Unit extends SeatUnit>(
+    ringUnits: readonly Unit[],
+    wingUnits: readonly SeatUnit[],
+    crewed: ReadonlyMap<string, number>,
+  ): Unit[][] {
+    const widest = Math.max(0, ...wingUnits.map((unit) => unit.radius));
+    const wingRoom = widest > 0 ? CLUSTER_LAYOUT.gapPx + 2 * widest : 0;
+    const aside = wingUnits.length === 1 ? wingRoom / 2 : wingRoom;
+    return fittedPages(ringUnits, this.seatRoom(this.homeEdge(crewed), aside));
   }
   /**
    * Where each crewed computer on the page is headed: the wings. A cluster

@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "fork-computer-wings-one-page",
+      "kind": "improvement",
+      "title": "Computer wings with project suns",
+      "body": "Grouped by computer and project, every project on the first mate's computer shares one page again, the ring round the first mate shrinking to fit up to 16, so Previous computers and Next computers no longer appear with a handful of projects.",
+      "area": "fork",
+      "noPicture": "A fork build's note shows no pictures.",
+      "noDocsSite": "This fork publishes no help site.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}
