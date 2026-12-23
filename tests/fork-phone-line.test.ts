@@ -1,6 +1,15 @@
 import { spawn } from "node:child_process";
 import { createHash } from "node:crypto";
-import { chmodSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import {
+  chmodSync,
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  symlinkSync,
+  writeFileSync,
+} from "node:fs";
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
 import type { AddressInfo } from "node:net";
 import { join, resolve } from "node:path";
@@ -21,7 +30,8 @@ const TOKEN = "github_pat_11STANDIN0000000000000000";
 const IMAGE = "infinitary-lane";
 
 // `pmset -g ps` as ZM4 printed it on AC power, and the line it prints first on battery.
-const ON_AC = "Now drawing from 'AC Power'\n -InternalBattery-0 (id=23199843)\t78%; AC attached; not charging present: true\n";
+const ON_AC =
+  "Now drawing from 'AC Power'\n -InternalBattery-0 (id=23199843)\t78%; AC attached; not charging present: true\n";
 const ON_BATTERY =
   "Now drawing from 'Battery Power'\n -InternalBattery-0 (id=23199843)\t78%; discharging; 4:37 remaining present: true\n";
 
@@ -34,7 +44,15 @@ type Job = {
   labels: string[];
   runner_name: string | null;
 };
-type Runner = { id: number; name: string; status: string; busy: boolean; labels: { name: string }[]; jit: string };
+type Reply = { status: number; json?: unknown } | { status: number; raw: string | Buffer };
+type Runner = {
+  id: number;
+  name: string;
+  status: string;
+  busy: boolean;
+  labels: { name: string }[];
+  jit: string;
+};
 
 // Two jobs from real phone.yml runs (a queued request dealt into three jobs, and a small one), with
 // the labels the fork's MAC_QUEUES names in place of upstream's mini-mac-phone and mini-mac-phone-small.
@@ -92,11 +110,6 @@ class GitHubStandIn {
       .map((call) => JSON.parse(call.body));
   }
 
-  private send(res: ServerResponse, status: number, value?: unknown): void {
-    res.writeHead(status, { "content-type": "application/json" });
-    res.end(value === undefined ? "" : JSON.stringify(value));
-  }
-
   private runOf(id: number): { id: number; status: string } {
     const jobs = this.jobs.filter((job) => job.run_id === id);
     const status = jobs.every((job) => job.status === "completed")
@@ -109,43 +122,59 @@ class GitHubStandIn {
 
   private answer(req: IncomingMessage, res: ServerResponse, body: string): void {
     const url = new URL(req.url ?? "/", this.url);
+    this.calls.push({
+      method: req.method ?? "",
+      path: url.pathname,
+      body,
+      auth: req.headers.authorization,
+    });
+    const reply = this.reply(req.method ?? "", url, body);
+    if ("raw" in reply) {
+      res.writeHead(reply.status);
+      res.end(reply.raw);
+    } else {
+      res.writeHead(reply.status, { "content-type": "application/json" });
+      res.end(reply.json === undefined ? "" : JSON.stringify(reply.json));
+    }
+  }
+
+  private reply(method: string, url: URL, body: string): Reply {
     const path = url.pathname;
-    this.calls.push({ method: req.method ?? "", path, body, auth: req.headers.authorization });
     const repo = `/repos/${REPO}`;
-    let match: RegExpMatchArray | null;
+    const runJobs = path.match(/\/actions\/runs\/(\d+)\/jobs$/);
+    const oneJob = path.match(/\/actions\/jobs\/(\d+)$/);
+    const oneRunner = path.match(/\/actions\/runners\/(\d+)$/);
 
     if (path === "/repos/actions/runner/releases/latest") {
       const name = "actions-runner-osx-arm64-2.339.1.tar.gz";
-      return this.send(res, 200, {
-        tag_name: "v2.339.1",
-        assets: [
-          {
-            name,
-            digest: `sha256:${createHash("sha256").update(runnerTarball).digest("hex")}`,
-            browser_download_url: `${this.url}/download/${name}`,
-          },
-        ],
-      });
+      return {
+        status: 200,
+        json: {
+          tag_name: "v2.339.1",
+          assets: [
+            {
+              name,
+              digest: `sha256:${createHash("sha256").update(runnerTarball).digest("hex")}`,
+              browser_download_url: `${this.url}/download/${name}`,
+            },
+          ],
+        },
+      };
     }
-    if (path.startsWith("/download/")) {
-      res.writeHead(200);
-      return res.end(runnerTarball);
-    }
+    if (path.startsWith("/download/")) return { status: 200, raw: runnerTarball };
     if (path === `${repo}/actions/workflows/phone.yml/runs`) {
       const wanted = url.searchParams.get("status");
       const runs = [...new Set(this.jobs.map((job) => job.run_id))]
         .map((id) => this.runOf(id))
         .filter((run) => !wanted || run.status === wanted);
-      return this.send(res, 200, { total_count: runs.length, workflow_runs: runs });
+      return { status: 200, json: { total_count: runs.length, workflow_runs: runs } };
     }
-    if ((match = path.match(/\/actions\/runs\/(\d+)\/jobs$/))) {
-      const jobs = this.jobs.filter((job) => job.run_id === Number(match?.[1]));
-      return this.send(res, 200, { total_count: jobs.length, jobs });
+    if (runJobs) {
+      const jobs = this.jobs.filter((job) => job.run_id === Number(runJobs[1]));
+      return { status: 200, json: { total_count: jobs.length, jobs } };
     }
-    if ((match = path.match(/\/actions\/jobs\/(\d+)$/))) {
-      return this.send(res, 200, this.jobs.find((job) => job.id === Number(match?.[1])));
-    }
-    if (path === `${repo}/actions/runners/generate-jitconfig` && req.method === "POST") {
+    if (oneJob) return { status: 200, json: this.jobs.find((job) => job.id === Number(oneJob[1])) };
+    if (path === `${repo}/actions/runners/generate-jitconfig` && method === "POST") {
       const asked = JSON.parse(body) as { name: string; labels: string[] };
       const id = this.nextRunner++;
       const runner: Runner = {
@@ -158,54 +187,56 @@ class GitHubStandIn {
       };
       this.runners.set(id, runner);
       const { jit, ...shown } = runner;
-      return this.send(res, 201, { runner: shown, encoded_jit_config: jit });
+      return { status: 201, json: { runner: shown, encoded_jit_config: jit } };
     }
     if (path === `${repo}/actions/runners`) {
       const runners = [...this.runners.values()].map(({ jit: _jit, ...shown }) => shown);
-      return this.send(res, 200, { total_count: runners.length, runners });
+      return { status: 200, json: { total_count: runners.length, runners } };
     }
-    if ((match = path.match(/\/actions\/runners\/(\d+)$/))) {
-      const runner = this.runners.get(Number(match[1]));
-      if (!runner) return this.send(res, 404, { message: "Not Found" });
-      if (req.method === "DELETE") {
-        if (runner.busy) return this.send(res, 422, { message: "Bad request - Runner is currently running a job" });
+    if (oneRunner) {
+      const runner = this.runners.get(Number(oneRunner[1]));
+      if (!runner) return { status: 404, json: { message: "Not Found" } };
+      if (method === "DELETE") {
+        if (runner.busy)
+          return {
+            status: 422,
+            json: { message: "Bad request - Runner is currently running a job" },
+          };
         this.runners.delete(runner.id);
-        return this.send(res, 204);
+        return { status: 204 };
       }
       const { jit: _jit, ...shown } = runner;
-      return this.send(res, 200, shown);
+      return { status: 200, json: shown };
     }
     // The runner inside the virtual Mac, as the stand-in tart drives it.
     if (path === "/_standin/start" || path === "/_standin/finish") {
       const runner = [...this.runners.values()].find((one) => one.jit === body.trim());
-      if (!runner) return this.send(res, 401, "unknown jit");
-      const label = runner.labels[0]?.name;
-      if (path === "/_standin/start") {
-        runner.status = "online";
-        const waiting = this.jobs.find((job) => job.status === "queued" && job.labels.includes(label ?? ""));
-        if (waiting && this.otherLineTakes) {
-          waiting.status = "in_progress";
-          waiting.runner_name = "phone-zm4-1766000000";
-        } else if (waiting) {
-          waiting.status = "in_progress";
-          waiting.runner_name = runner.name;
-          runner.busy = true;
-          res.writeHead(200);
-          return res.end("job");
+      if (!runner) return { status: 401, raw: "unknown jit" };
+      if (path === "/_standin/finish") {
+        const job = this.jobs.find((one) => one.runner_name === runner.name);
+        if (job) {
+          job.status = "completed";
+          job.conclusion = "success";
         }
-        res.writeHead(200);
-        return res.end("idle");
+        this.runners.delete(runner.id);
+        return { status: 200, raw: "done" };
       }
-      const job = this.jobs.find((one) => one.runner_name === runner.name);
-      if (job) {
-        job.status = "completed";
-        job.conclusion = "success";
+      runner.status = "online";
+      const label = runner.labels[0]?.name ?? "";
+      const waiting = this.jobs.find(
+        (job) => job.status === "queued" && job.labels.includes(label),
+      );
+      if (!waiting) return { status: 200, raw: "idle" };
+      waiting.status = "in_progress";
+      if (this.otherLineTakes) {
+        waiting.runner_name = "phone-zm4-1766000000";
+        return { status: 200, raw: "idle" };
       }
-      this.runners.delete(runner.id);
-      res.writeHead(200);
-      return res.end("done");
+      waiting.runner_name = runner.name;
+      runner.busy = true;
+      return { status: 200, raw: "job" };
     }
-    this.send(res, 404, { message: `stand-in has no ${req.method} ${path}` });
+    return { status: 404, json: { message: `stand-in has no ${method} ${path}` } };
   }
 }
 
@@ -228,7 +259,10 @@ case "$1" in
       while ! [ -e "$stopped/$3" ]; do sleep 0.05; done
       exit 143
     fi
-    while [ -e "$TART_STATE/hold" ]; do sleep 0.05; done
+    while [ -e "$TART_STATE/hold" ]; do
+      if [ -e "$stopped/$3" ]; then echo "the job was cut off" >> "$TART_RECORD"; exit 143; fi
+      sleep 0.05
+    done
     echo "the job ended" >> "$TART_RECORD"
     printf '%s' "$jit" | curl -s --data-binary @- "$STANDIN_URL/_standin/finish" > /dev/null ;;
 esac
@@ -334,7 +368,8 @@ function runLine(
 
 const tartCalls = (line: Line): string[] =>
   existsSync(line.tartRecord) ? readFileSync(line.tartRecord, "utf8").trim().split("\n") : [];
-const clones = (line: Line): string[] => readdirSync(join(line.tartState, "vms")).filter((name) => name !== IMAGE);
+const clones = (line: Line): string[] =>
+  readdirSync(join(line.tartState, "vms")).filter((name) => name !== IMAGE);
 
 describe("fork/phone-line.sh", () => {
   // Approved plan: "A waiting phone_small job is taken before a phone job, as upstream's placement service does."
@@ -369,13 +404,17 @@ describe("fork/phone-line.sh", () => {
     const calls = tartCalls(line);
     expect(calls).toContain(`clone ${IMAGE} ${clone}`);
     expect(calls).toContain(`set ${clone} --cpu 4 --memory 8192`);
-    expect(calls.find((call) => call.startsWith(`run ${clone} `))).toMatch(/ --dir=in:.*:ro --net-softnet$/);
+    expect(calls.find((call) => call.startsWith(`run ${clone} `))).toMatch(
+      / --dir=in:.*:ro --net-softnet$/,
+    );
     expect(calls.indexOf("the job ended")).toBeLessThan(calls.indexOf(`delete ${clone}`));
     expect(clones(line)).toEqual([]);
     expect(run.out).toMatch(/mini job 158569337366 ended success after 0 minutes/);
     // The token reaches GitHub's API and not the runner's download, and neither it nor the runner's credential is
     // on a command line.
-    const api = github.calls.filter((call) => !call.path.startsWith("/_standin") && !call.path.startsWith("/download/"));
+    const api = github.calls.filter(
+      (call) => !call.path.startsWith("/_standin") && !call.path.startsWith("/download/"),
+    );
     expect(new Set(api.map((call) => call.auth))).toEqual(new Set([`Bearer ${TOKEN}`]));
     expect(github.calls.find((call) => call.path.startsWith("/download/"))?.auth).toBeUndefined();
     const commandLines = `${readFileSync(line.tartRecord, "utf8")}${readFileSync(line.curlRecord, "utf8")}`;
@@ -394,19 +433,36 @@ describe("fork/phone-line.sh", () => {
     expect(run.code).toBe(0);
     expect(github.mints()).toEqual([]);
     expect(tartCalls(line).filter((call) => call.startsWith("clone"))).toEqual([]);
-    expect(run.out).toMatch(/zm4 declined job 158573949583 "[^"]+" of run 51329566491: on battery power/);
-    expect(run.out).toMatch(/zm4 declined job 158569337366 "[^"]+" of run 51328229211: on battery power/);
+    expect(run.out).toMatch(
+      /zm4 declined job 158573949583 "[^"]+" of run 51329566491: on battery power/,
+    );
+    expect(run.out).toMatch(
+      /zm4 declined job 158569337366 "[^"]+" of run 51328229211: on battery power/,
+    );
   });
 
   // The goal: ZM4's line runs at 6 processors and 16 GiB, and "never stops a running job".
   it("lets ZM4's running job finish when it is unplugged, and takes no other", async () => {
     const line = await makeLine();
-    github.jobs = [phoneJob(), { ...phoneJob(), id: 158569337367, name: "Manual request · Phone checks (job 2 of 3: iPhone)" }];
+    github.jobs = [
+      phoneJob(),
+      {
+        ...phoneJob(),
+        id: 158569337367,
+        name: "Manual request · Phone checks (job 2 of 3: iPhone)",
+      },
+    ];
     writeFileSync(join(line.tartState, "hold"), "");
 
     const first = runLine(line, "once", "zm4");
     await vi.waitFor(() => expect(github.jobs[0]?.status).toBe("in_progress"), { interval: 50 });
     writeFileSync(line.pmset, ON_BATTERY);
+    // The job keeps running while the line reads its runner twice more on battery.
+    const unplugged = github.calls.length;
+    const runnerReads = () =>
+      github.calls.slice(unplugged).filter((call) => /\/actions\/runners\/\d+$/.test(call.path))
+        .length;
+    await vi.waitFor(() => expect(runnerReads()).toBeGreaterThanOrEqual(2), { interval: 50 });
     rmSync(join(line.tartState, "hold"));
     const took = await first;
     const next = await runLine(line, "once", "zm4");
@@ -414,9 +470,15 @@ describe("fork/phone-line.sh", () => {
     expect(took.code).toBe(0);
     const calls = tartCalls(line);
     expect(calls.find((call) => call.startsWith("set "))).toMatch(/ --cpu 6 --memory 16384$/);
-    expect(calls.indexOf("the job ended")).toBeLessThan(calls.findIndex((call) => call.startsWith("stop ")));
+    expect(calls).toContain("the job ended");
+    expect(calls).not.toContain("the job was cut off");
+    expect(calls.indexOf("the job ended")).toBeLessThan(
+      calls.findIndex((call) => call.startsWith("stop ")),
+    );
     expect(github.jobs.map((job) => job.status)).toEqual(["completed", "queued"]);
-    expect(next.out).toMatch(/zm4 declined job 158569337367 "[^"]+" of run 51328229211: on battery power/);
+    expect(next.out).toMatch(
+      /zm4 declined job 158569337367 "[^"]+" of run 51328229211: on battery power/,
+    );
     expect(github.mints()).toHaveLength(1);
   });
 
@@ -430,7 +492,9 @@ describe("fork/phone-line.sh", () => {
     const serve = await runLine(line, "serve", "mini", ["--unisolated-network"]);
 
     expect(run.code).toBe(0);
-    expect(run.out).toMatch(/mini declined job 158569337366 "[^"]+" of run 51328229211: softnet is not set up as root/);
+    expect(run.out).toMatch(
+      /mini declined job 158569337366 "[^"]+" of run 51328229211: softnet is not set up as root/,
+    );
     expect(serve.code).toBe(2);
     expect(serve.err).toMatch(/--unisolated-network runs one test request only/);
     expect(github.mints()).toEqual([]);
@@ -462,6 +526,8 @@ describe("fork/phone-line.sh", () => {
     expect(github.runners.size).toBe(0);
     expect(github.calls.filter((call) => call.method === "DELETE")).toHaveLength(1);
     expect(clones(line)).toEqual([]);
-    expect(run.out).toMatch(/mini removed runner phone-mini-\d+ and phone-line-mini-\d+: another runner took the job/);
+    expect(run.out).toMatch(
+      /mini removed runner phone-mini-\d+ and phone-line-mini-\d+: another runner took the job/,
+    );
   });
 });
