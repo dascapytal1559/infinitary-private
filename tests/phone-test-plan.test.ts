@@ -46,7 +46,6 @@ import {
   phoneJobMs,
   phoneJobs,
   phoneLanePlan,
-  phoneLanes,
   phonePasses,
   phonePassesLeft,
   phonePassMs,
@@ -430,16 +429,7 @@ describe("running each device's parts on one started device", () => {
 // INF-4241 piece 3 (INF-4308, the captain's "Build on two at once"): a Mac with room runs several simulated devices
 // of one device from one build, each started once, sharing the device's parts by their recorded times.
 describe("several simulated devices of one device", () => {
-  const GiB = 1024 ** 3;
   const recorded = partTimes(readFileSync(PHONE_PART_TIMES, "utf8"))!;
-  it("runs as many as the Mac's processors and memory hold, and always one", () => {
-    // INF-4308's reading of a compute Mac VM (sysctl hw.ncpu and hw.memsize), where two passed and three swapped.
-    expect(phoneLanes({ processors: 10, memoryBytes: 9_663_676_416 })).toBe(2);
-    // The rented Mac's VM gives a job 5 cores and 10,240 MB; INF-2101's 4-core VMs could not hold two.
-    expect(phoneLanes({ processors: 5, memoryBytes: 10_240 * 1024 ** 2 })).toBe(1);
-    expect(phoneLanes({ processors: 4, memoryBytes: 16 * GiB })).toBe(1);
-    expect(phoneLanes({ processors: 2, memoryBytes: 2 * GiB })).toBe(1);
-  });
   it("has a recorded time for every part", () => {
     expect([...recorded.keys()].sort()).toEqual(PHONE_PARTS.map(({ name }) => name).sort());
   });

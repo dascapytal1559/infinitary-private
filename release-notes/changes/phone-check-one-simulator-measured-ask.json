@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "phone-check-one-simulator-measured-ask",
+      "reason": "Only how the project checks itself changes: a local phone check runs one simulator unless it names more, and asks the load line for the processors and memory one simulator measured; nothing in the app changes."
+    }
+  ]
+}

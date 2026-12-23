@@ -219,11 +219,14 @@ export function ciJourneyWorkers({
   return Math.max(1, Math.min(most, cores, byMemory));
 }
 
-/** INF-4241 piece 3: a phone gate holds 4 processors and 8 GiB with one simulated device, and 4 processors and
- * 4 GiB more for each further one it runs at once (`PHONE_LANE_NEEDS`), so one simulated device asks what it did. */
-export function phoneRunNeeds(simulators: number) {
+/** INF-4241 piece 3: a phone gate asks `PHONE_LANE_NEEDS` for each simulated device it runs at once and 4 GiB more
+ * for the gate's own programs: 4 processors and 16 GiB with one, which measured 15.0 GiB at the 90th percentile of the
+ * line's readings and 15.8 GiB at most on a 64 GiB Mac. It never asks more than `mostMib`, the most this computer's
+ * line gives one run (`oneRunMostMib`), since the line refuses a larger ask as one that could never start: simulators
+ * take what memory is free, and two ran in 9 GiB (`PHONE_LANE_NEEDS`). */
+export function phoneRunNeeds(simulators: number, mostMib = oneRunMostMib()) {
   const { processors, memoryMib } = PHONE_LANE_NEEDS;
-  return { processors: processors * simulators, memoryMib: memoryMib * simulators + 4096 };
+  return { processors: processors * simulators, memoryMib: Math.min(memoryMib * simulators + 4096, mostMib) };
 }
 
 /**

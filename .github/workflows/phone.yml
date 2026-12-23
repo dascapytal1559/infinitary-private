@@ -461,10 +461,9 @@ jobs:
       # of a wait-clock or tool request (INF-4241 piece 8). The release call runs every part each device's rows of
       # PHONE_PARTS name (INF-4241 piece 6), the Duo's with the hinge its row names.
       # INF-5387's plan, piece 2: a manual request's dealt job, and the release call's (INF-7079's fix 5), runs the
-      # passes the chooser dealt it, of one device or several, from one build. INF-4241 piece 3 (INF-4308, the captain's "Build on two
-      # at once"): the gate runs as many simulated devices as the Mac's processors and
-      # memory hold, two on a 10-core, 9 GB compute VM, and shares a device's parts among its simulators by their
-      # recorded times (scripts/phone-part-times.json); INF-2101's one at a time came from 4-core VMs.
+      # passes the chooser dealt it, of one device or several, from one build. INF-4241 piece 3: the gate runs one
+      # simulated device unless --simulators names more (PHONE_SIMULATORS, the captain's "one simulator per Mac"),
+      # and shares a device's parts among its simulators by their recorded times (scripts/phone-part-times.json).
       # INF-2582 direction A, as INF-4241 piece 9 amends it: on an affected request a part the change only
       # reaches runs on the iPhone, a part whose test code changed runs on every device its row names, and
       # a change to the phone app's screens adds the iPad's and the Duo's short passes; an edited part then
