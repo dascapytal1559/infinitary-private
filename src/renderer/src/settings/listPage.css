@@ -107,7 +107,10 @@
   flex: 1;
   min-height: 0;
   overflow-y: auto;
-  overscroll-behavior: contain;
+  /* Neither side passes a wheel on or bounces: Chromium bounces a scroller
+     that contains its overscroll, and a wheel back up while that bounce runs
+     leaves the side a few px short of its top (docs/renderer.md, "List pages"). */
+  overscroll-behavior: none;
   padding: 0 var(--space-2) 10px;
   /* A row scrolled into sight stops under its group's head. */
   scroll-padding-block: 30px 10px;
@@ -229,7 +232,7 @@
   min-width: 0;
   min-height: 0;
   overflow-y: auto;
-  overscroll-behavior: contain;
+  overscroll-behavior: none;
   background: var(--bg-1);
   container-type: inline-size;
 }

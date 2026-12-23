@@ -10,11 +10,13 @@ import { openWindow } from "./window";
 /**
  * The captain: "the left menu scrolls slightly when we scroll the right
  * content ... Make sure it's really polished please." In the Settings card a
- * wheel moves only the part under the pointer. Over a section, the section
- * scrolls, to its top and bottom edges and past them, and the tab column
- * stays where it rests. Over the tab column or its Find field, the section
- * stays where it is, whether or not the column is tall enough to scroll.
- * At the smallest window, the laptop window, a large window and maximized.
+ * wheel moves only the part under the pointer. Over a section, the part under
+ * the pointer scrolls, to its top and bottom edges and past them, and the tab
+ * column stays where it rests: the section itself, or on a list page
+ * (ListPage.tsx) its list or open entry, which each scroll on their own. Over
+ * the tab column or its Find field, the section stays where it is, whether
+ * or not the column is tall enough to scroll. At the smallest window, the
+ * laptop window, a large window and maximized.
  *
  * Layer: the real window on the fresh home, scrolled by real wheel events.
  */
@@ -98,17 +100,34 @@ async function wheel(
 }
 
 /**
- * Strokes the shown section: over it down past its bottom edge and back up
- * past its top, then over the tab column and its Find field with the section
- * half way down. Says whether the section scrolls at all.
+ * The box a wheel at the screen's centre scrolls: the nearest box under that
+ * point, inside the screen, with room to scroll, or else the screen itself.
+ * The centre stands over the section, right of the tab column.
+ */
+function partUnderCentre(): HTMLElement {
+  const box = screen().getBoundingClientRect();
+  let element = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2);
+  while (element instanceof HTMLElement && element !== screen()) {
+    const { overflowY } = getComputedStyle(element);
+    if (/auto|scroll/.test(overflowY) && element.scrollHeight > element.clientHeight)
+      return element;
+    element = element.parentElement;
+  }
+  return screen();
+}
+
+/**
+ * Strokes the shown section's part under the screen's centre: over it down
+ * past its bottom edge and back up past its top, then over the tab column and
+ * its Find field with that part half way down. Says whether it scrolls at all.
  */
 async function strokeSection(where: string): Promise<boolean> {
   await drawnOut(screen());
   await scrollsSettled();
-  const scroller = screen();
+  const scroller = partUnderCentre();
+  await drawnOut(scroller);
   const room = scroller.scrollHeight - scroller.clientHeight;
 
-  // The screen's centre stands over the section, right of the tab column.
   const downs = Math.min(3, Math.ceil(room / scroller.clientHeight)) + 1;
   for (let step = 0; step < downs; step += 1) {
     const stroke = await wheel(scroller, scroller.clientHeight, scroller);
