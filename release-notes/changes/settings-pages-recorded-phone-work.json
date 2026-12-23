@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "settings-pages-recorded-phone-work",
+      "reason": "Record the settings-pages phone part's screen reads from a full gate's part-work.json so the gate stops warning that it grew; no app behavior changes."
+    }
+  ]
+}
