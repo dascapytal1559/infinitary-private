@@ -8107,7 +8107,9 @@
 "taskStatusStepBackOnEvent" = "Карточка появится после %1$@";
 "taskStatusStepBackOnTag" = "Карточка появится, когда тег, подходящий под %1$@, будет содержать её работу";
 "taskStatusStepBackOnWork" = "Карточка появится, когда эта работа будет готова: %1$@";
+"taskStatusStepOpenInTerminal" = "Открыт в вашем терминале";
 "taskStatusStepPutOff" = "Отложено · ничего не настроено, чтобы вернуть карточку";
+"taskStatusStepRunningAsAdministrator" = "Выполняется с правами администратора";
 "taskStatusStoppedByCrewmate" = "Остановлена членом экипажа · %1$@";
 "taskStatusStoppedByReview" = "Остановлена ревью %1$@ · %2$@";
 "taskStatusSwitchingModel" = "Смена модели";

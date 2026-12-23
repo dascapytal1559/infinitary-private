@@ -513,6 +513,10 @@ class PhoneTaskFacts(task: PhoneTask, modelName: (String) -> String, unreadable:
 
 /** A step's reason beside Waiting on you, as the Mac's `stepStatusWords` reads it (src/shared/taskPresentation.ts). */
 internal fun stepStatusWords(required: PhoneTask.RequiredAction): String {
+    val opened = required.opened?.takeIf { required.state == "deferred" }
+    if (opened != null) {
+        return if (opened.password == true) PhoneMessages.taskStatusStepRunningAsAdministrator() else PhoneMessages.taskStatusStepOpenInTerminal()
+    }
     val wayBack = required.wayBack?.takeIf { required.state == "deferred" } ?: return ""
     return stepWayBackWords(wayBack) ?: PhoneMessages.taskStatusStepPutOff()
 }

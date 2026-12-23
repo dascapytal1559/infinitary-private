@@ -259675,6 +259675,39 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Its card comes up once this work is done: ${tasks}`;
   }
+  function taskStatusStepOpenInTerminal() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `مفتوحة في الطرفية`;
+      case "de":
+        return `In deinem Terminal geöffnet`;
+      case "es":
+        return `Abierto en tu terminal`;
+      case "fr":
+        return `Ouverte dans votre terminal`;
+      case "ja":
+        return `ターミナルで開いています`;
+      case "ko":
+        return `터미널에서 열려 있어요`;
+      case "pl":
+        return `Otwarte w twoim terminalu`;
+      case "pt-BR":
+        return `Aberta no seu terminal`;
+      case "ru":
+        return `Открыт в вашем терминале`;
+      case "vi":
+        return `Đang mở trong terminal của bạn`;
+      case "zh-Hans":
+        return `已在终端中打开`;
+      case "zh-Hant":
+        return `已在終端機中開啟`;
+      case "en-XA":
+        return `[Öþéñ îñ ýöûŕ ţéŕɱîñáļ ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Open in your terminal‬`;
+    }
+    return `Open in your terminal`;
+  }
   function taskStatusStepPutOff() {
     switch (currentLanguage()) {
       case "ar":
@@ -259707,6 +259740,39 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Put off · nothing is set to bring its card back‬`;
     }
     return `Put off · nothing is set to bring its card back`;
+  }
+  function taskStatusStepRunningAsAdministrator() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعمل بصلاحيات المسؤول`;
+      case "de":
+        return `Läuft mit Administratorrechten`;
+      case "es":
+        return `Ejecutándose como administrador`;
+      case "fr":
+        return `Exécution en administrateur`;
+      case "ja":
+        return `管理者として実行しています`;
+      case "ko":
+        return `관리자로 실행 중이에요`;
+      case "pl":
+        return `Uruchamianie jako administrator`;
+      case "pt-BR":
+        return `Executando como administrador`;
+      case "ru":
+        return `Выполняется с правами администратора`;
+      case "vi":
+        return `Đang chạy với quyền quản trị`;
+      case "zh-Hans":
+        return `正在以管理员身份运行`;
+      case "zh-Hant":
+        return `正在以管理員身分執行`;
+      case "en-XA":
+        return `[Ŕûññîñĝ áš áðɱîñîšţŕáţöŕ ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Running as administrator‬`;
+    }
+    return `Running as administrator`;
   }
   function taskStatusStoppedByCrewmate(input2) {
     const why = input2.why;
@@ -284005,7 +284071,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     taskStatusStepBackOnEvent,
     taskStatusStepBackOnTag,
     taskStatusStepBackOnWork,
+    taskStatusStepOpenInTerminal,
     taskStatusStepPutOff,
+    taskStatusStepRunningAsAdministrator,
     taskStatusStoppedByCrewmate,
     taskStatusStoppedByReview,
     taskStatusSwitchingModel,
@@ -291464,7 +291532,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "taskStatusStepBackOnEvent": ["event"],
     "taskStatusStepBackOnTag": ["tag"],
     "taskStatusStepBackOnWork": ["tasks"],
+    "taskStatusStepOpenInTerminal": [],
     "taskStatusStepPutOff": [],
+    "taskStatusStepRunningAsAdministrator": [],
     "taskStatusStoppedByCrewmate": ["why"],
     "taskStatusStoppedByReview": ["review", "why"],
     "taskStatusSwitchingModel": [],
@@ -293116,7 +293186,12 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
      * A run from the card, in a terminal or with a password, whose result the home still waits for. One left at a
      * start can no longer arrive, so that start offers the step again.
      */
-    opened: object({ runId: string(), computer: string() }).optional()
+    opened: object({
+      runId: string(),
+      computer: string(),
+      /** Run with password on the card, rather than in their terminal. */
+      password: literal(true).optional()
+    }).optional()
   });
   const stepWayBackSchema = discriminatedUnion("kind", [
     object({ kind: literal("event"), event: string() }),
@@ -293141,7 +293216,13 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     state: _enum(["blocked", "ready", "deferred", "confirmed", "checked", "cancelled"]),
     result: string(),
     /** Absent from an older home and on a closed step. */
-    wayBack: stepWayBackSchema.optional()
+    wayBack: stepWayBackSchema.optional(),
+    /**
+     * A run from the step's card whose result the home still waits for (`CaptainAction.opened`):
+     * the step waits on the captain's terminal or password run, not on their word to bring its
+     * card back (`step-run-out.md`). Absent from an older home and on a closed step.
+     */
+    opened: object({ password: literal(true).optional() }).optional()
   });
   const rigorSchema = _enum(["quick", "standard", "reviewed"]);
   const reviewVerdictSchema = _enum(["pass", "findings", "blocked"]);
@@ -315793,7 +315874,7 @@ ${startersHtml()}`;
     return stepIn(task, "blocked");
   }
   function putOffStep(task) {
-    return stepIn(task, "deferred");
+    return stepIn(task, "deferred") && !task.requiredAction?.opened;
   }
   function stepOffYou(task) {
     return heldStep(task) || putOffStep(task);
@@ -315927,7 +316008,9 @@ ${startersHtml()}`;
     if (date2.toDateString() === new Date(now).toDateString()) return time2;
     return `${formatDate(date2, { month: "short", day: "numeric" })}, ${time2}`;
   }
-  function stepStatusWords({ state, wayBack }) {
+  function stepStatusWords({ state, wayBack, opened }) {
+    if (state === "deferred" && opened)
+      return opened.password ? taskStatusStepRunningAsAdministrator() : taskStatusStepOpenInTerminal();
     if (state !== "deferred" || !wayBack) return "";
     return stepWayBackWords(wayBack) ?? taskStatusStepPutOff();
   }

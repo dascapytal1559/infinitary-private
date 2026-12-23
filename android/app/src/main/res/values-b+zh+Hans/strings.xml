@@ -9016,7 +9016,9 @@
     <string name="taskStatusStepBackOnEvent">%1$s 之后会显示它的卡片</string>
     <string name="taskStatusStepBackOnTag">匹配 %1$s 的标签包含它的工作后会显示它的卡片</string>
     <string name="taskStatusStepBackOnWork">这项工作完成后会显示它的卡片：%1$s</string>
+    <string name="taskStatusStepOpenInTerminal">已在终端中打开</string>
     <string name="taskStatusStepPutOff">已推迟 · 没有设置任何内容让卡片回来</string>
+    <string name="taskStatusStepRunningAsAdministrator">正在以管理员身份运行</string>
     <string name="taskStatusStoppedByCrewmate">由它的船员停止 · %1$s</string>
     <string name="taskStatusStoppedByReview">由它的审查 %1$s 停止 · %2$s</string>
     <string name="taskStatusSwitchingModel">正在切换模型</string>

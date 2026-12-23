@@ -117,3 +117,24 @@ describe("a step put off with Not now", () => {
     });
   });
 });
+
+// A Run in Terminal or Run with password from the card records the step as deferred until the
+// run's result comes back, and it read "Backlog · Put off" while the captain's terminal still held
+// it. It waits on the captain's run, so it stays where upstream lists every deferred step.
+describe("a step whose run from its card is still out", () => {
+  it.each([
+    ["in the captain's terminal", {}],
+    ["with the captain's password", { password: true as const }],
+  ])("waits on the captain everywhere while it runs %s", (_how, opened) => {
+    const running = putOff();
+    const action = running.requiredAction;
+    if (!action) throw new Error("The put-off step has no required action");
+    expect(readings({ ...running, requiredAction: { ...action, opened } })).toMatchObject({
+      held: false,
+      putOff: false,
+      panel: "waiting",
+      page: "waiting",
+      waitingOnYou: 1,
+    });
+  });
+});

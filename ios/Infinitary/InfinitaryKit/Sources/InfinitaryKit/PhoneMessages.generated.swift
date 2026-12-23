@@ -8414,7 +8414,9 @@ public enum PhoneMessages {
     public static func `taskStatusStepBackOnEvent`(`event`: String) -> String { PhoneWords.format("taskStatusStepBackOnEvent", [`event`]) }
     public static func `taskStatusStepBackOnTag`(`tag`: String) -> String { PhoneWords.format("taskStatusStepBackOnTag", [`tag`]) }
     public static func `taskStatusStepBackOnWork`(`tasks`: String) -> String { PhoneWords.format("taskStatusStepBackOnWork", [`tasks`]) }
+    public static func `taskStatusStepOpenInTerminal`() -> String { PhoneWords.format("taskStatusStepOpenInTerminal", []) }
     public static func `taskStatusStepPutOff`() -> String { PhoneWords.format("taskStatusStepPutOff", []) }
+    public static func `taskStatusStepRunningAsAdministrator`() -> String { PhoneWords.format("taskStatusStepRunningAsAdministrator", []) }
     public static func `taskStatusStoppedByCrewmate`(`why`: String) -> String { PhoneWords.format("taskStatusStoppedByCrewmate", [`why`]) }
     public static func `taskStatusStoppedByReview`(`review`: String, `why`: String) -> String { PhoneWords.format("taskStatusStoppedByReview", [`review`, `why`]) }
     public static func `taskStatusSwitchingModel`() -> String { PhoneWords.format("taskStatusSwitchingModel", []) }
@@ -17303,7 +17305,9 @@ extension PhoneWords {
         "taskStatusStepBackOnEvent": ["event"],
         "taskStatusStepBackOnTag": ["tag"],
         "taskStatusStepBackOnWork": ["tasks"],
+        "taskStatusStepOpenInTerminal": [],
         "taskStatusStepPutOff": [],
+        "taskStatusStepRunningAsAdministrator": [],
         "taskStatusStoppedByCrewmate": ["why"],
         "taskStatusStoppedByReview": ["review", "why"],
         "taskStatusSwitchingModel": [],

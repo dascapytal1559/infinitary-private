@@ -9016,7 +9016,9 @@
     <string name="taskStatusStepBackOnEvent">%1$s 후에 카드가 표시돼요</string>
     <string name="taskStatusStepBackOnTag">%1$s에 맞는 태그에 작업이 포함되면 카드가 표시돼요</string>
     <string name="taskStatusStepBackOnWork">이 작업이 끝나면 카드가 표시돼요: %1$s</string>
+    <string name="taskStatusStepOpenInTerminal">터미널에서 열려 있어요</string>
     <string name="taskStatusStepPutOff">미룸 · 카드를 다시 띄울 설정이 없어요</string>
+    <string name="taskStatusStepRunningAsAdministrator">관리자로 실행 중이에요</string>
     <string name="taskStatusStoppedByCrewmate">담당 선원이 중지함 · %1$s</string>
     <string name="taskStatusStoppedByReview">검토 %1$s이(가) 중지함 · %2$s</string>
     <string name="taskStatusSwitchingModel">모델 전환 중</string>

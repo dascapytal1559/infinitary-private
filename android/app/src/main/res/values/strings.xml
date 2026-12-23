@@ -9318,7 +9318,9 @@
     <string name="taskStatusStepBackOnEvent">Its card comes up after %1$s</string>
     <string name="taskStatusStepBackOnTag">Its card comes up once a tag matching %1$s holds its work</string>
     <string name="taskStatusStepBackOnWork">Its card comes up once this work is done: %1$s</string>
+    <string name="taskStatusStepOpenInTerminal">Open in your terminal</string>
     <string name="taskStatusStepPutOff">Put off · nothing is set to bring its card back</string>
+    <string name="taskStatusStepRunningAsAdministrator">Running as administrator</string>
     <string name="taskStatusStoppedByCrewmate">Stopped by its crewmate · %1$s</string>
     <string name="taskStatusStoppedByReview">Stopped by its review %1$s · %2$s</string>
     <string name="taskStatusSwitchingModel">Switching model</string>

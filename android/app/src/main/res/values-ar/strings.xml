@@ -10526,7 +10526,9 @@
     <string name="taskStatusStepBackOnEvent">تظهر بطاقتها بعد %1$s</string>
     <string name="taskStatusStepBackOnTag">تظهر بطاقتها عندما يتضمن وسم يطابق %1$s عملها</string>
     <string name="taskStatusStepBackOnWork">تظهر بطاقتها عند انتهاء هذا العمل: %1$s</string>
+    <string name="taskStatusStepOpenInTerminal">مفتوحة في الطرفية</string>
     <string name="taskStatusStepPutOff">مؤجَّلة · لم يُضبط شيء لإعادة بطاقتها</string>
+    <string name="taskStatusStepRunningAsAdministrator">تعمل بصلاحيات المسؤول</string>
     <string name="taskStatusStoppedByCrewmate">أوقفها فرد الطاقم · %1$s</string>
     <string name="taskStatusStoppedByReview">أوقفتها المراجعة %1$s · %2$s</string>
     <string name="taskStatusSwitchingModel">جارٍ تبديل النموذج</string>

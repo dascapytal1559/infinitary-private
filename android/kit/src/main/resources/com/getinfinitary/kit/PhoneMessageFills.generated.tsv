@@ -8408,7 +8408,9 @@ taskStatusStepBackOnAnyTag
 taskStatusStepBackOnEvent	event	
 taskStatusStepBackOnTag	tag	
 taskStatusStepBackOnWork	tasks	
+taskStatusStepOpenInTerminal		
 taskStatusStepPutOff		
+taskStatusStepRunningAsAdministrator		
 taskStatusStoppedByCrewmate	why	
 taskStatusStoppedByReview	review,why	
 taskStatusSwitchingModel		

@@ -264,8 +264,8 @@ public struct PhoneTask: Decodable, Identifiable, Sendable {
     /// or answer of it for the captain to act on.
     var heldStep: Bool { stepIn("blocked") }
     /// The Mac's `putOffStep` (src/shared/heldStep.ts): a step put off with Not now, with no other card or answer of
-    /// it for the captain to act on, which lists under Backlog.
-    var putOffStep: Bool { stepIn("deferred") }
+    /// it for the captain to act on and no run from its card still out, which lists under Backlog.
+    var putOffStep: Bool { stepIn("deferred") && requiredAction?.opened == nil }
     private func stepIn(_ state: String) -> Bool {
         (status == "open" || status == "active") && requiredAction?.state == state
             && waitingCardId == nil && minimizedCardId == nil && answerNoteId == nil
@@ -277,7 +277,9 @@ public struct PhoneTask: Decodable, Identifiable, Sendable {
     }
     /// What brings a step's card up (`stepWayBackSchema`, src/shared/requiredActions.ts); absent from an older home.
     public struct WayBack: Decodable, Sendable { public let kind: String; public let event: String?; public let work: [String]?; public let tag: String? }
-    public struct RequiredAction: Decodable, Sendable { public let state: String?; public let result: String?; public let wayBack: WayBack? }
+    /// A run from the step's card still out (`requiredActionStatusSchema.opened`); absent from an older home.
+    public struct Opened: Decodable, Sendable { public let password: Bool? }
+    public struct RequiredAction: Decodable, Sendable { public let state: String?; public let result: String?; public let wayBack: WayBack?; public let opened: Opened? }
     public var state: String {
         if status == "done" { return PhoneMessages.phoneWorkStateDone() }
         if status == "dropped" { return PhoneMessages.phoneWorkStateDropped() }

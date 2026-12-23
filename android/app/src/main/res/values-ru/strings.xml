@@ -9922,7 +9922,9 @@
     <string name="taskStatusStepBackOnEvent">Карточка появится после %1$s</string>
     <string name="taskStatusStepBackOnTag">Карточка появится, когда тег, подходящий под %1$s, будет содержать её работу</string>
     <string name="taskStatusStepBackOnWork">Карточка появится, когда эта работа будет готова: %1$s</string>
+    <string name="taskStatusStepOpenInTerminal">Открыт в вашем терминале</string>
     <string name="taskStatusStepPutOff">Отложено · ничего не настроено, чтобы вернуть карточку</string>
+    <string name="taskStatusStepRunningAsAdministrator">Выполняется с правами администратора</string>
     <string name="taskStatusStoppedByCrewmate">Остановлена членом экипажа · %1$s</string>
     <string name="taskStatusStoppedByReview">Остановлена ревью %1$s · %2$s</string>
     <string name="taskStatusSwitchingModel">Смена модели</string>

@@ -9620,7 +9620,9 @@
     <string name="taskStatusStepBackOnEvent">Su tarjeta aparece después de %1$s</string>
     <string name="taskStatusStepBackOnTag">Su tarjeta aparece cuando un tag que coincida con %1$s contenga su trabajo</string>
     <string name="taskStatusStepBackOnWork">Su tarjeta aparece cuando este trabajo termine: %1$s</string>
+    <string name="taskStatusStepOpenInTerminal">Abierto en tu terminal</string>
     <string name="taskStatusStepPutOff">Pospuesto · nada está configurado para traer su tarjeta de vuelta</string>
+    <string name="taskStatusStepRunningAsAdministrator">Ejecutándose como administrador</string>
     <string name="taskStatusStoppedByCrewmate">Detenida por su tripulante · %1$s</string>
     <string name="taskStatusStoppedByReview">Detenida por su revisión %1$s · %2$s</string>
     <string name="taskStatusSwitchingModel">Cambiando de modelo</string>

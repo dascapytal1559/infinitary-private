@@ -12,7 +12,7 @@ Empty groups are absent.
 When collapsed, the host header draws what the panel says it holds, in order of who moves next, `N waiting · N could not start · N working`, the middle part only while a task could not start and `0 waiting` then said only on rest, so "1 could not start" shows whole on the narrowest rail (`Panel.prompt.md`, "The collapsed summary"), and Open task board beside the chevron; Search tasks and Group tasks are drawn only while the panel is expanded.
 
 Waiting on you means a live task has a reachable ready decision: `waitingCardId`, not the broader `flags.needsYou` attention flag.
-A required step is the captain's while its card is up or put aside; while other work holds its card it lists under Queued, reads `Waiting on <key>` and counts in no waiting number, and once put off with Not now it lists under Backlog beside what brings its card back, counts in no waiting number either, and its press shows the card again.
+A required step is the captain's while its card is up or put aside; while other work holds its card it lists under Queued, reads `Waiting on <key>` and counts in no waiting number, and once put off with Not now it lists under Backlog beside what brings its card back, counts in no waiting number either, and its press shows the card again; while a run from its card is out it stays under Waiting on you, reading `Open in your terminal` or `Running as administrator`.
 Hidden replies, Working cards, ordinary notes, no-card holds, dead dependencies and closed tasks do not create a waiting row or compact count unless they have a minimized card.
 A ready decision behind another card counts because its task can bring it forward.
 Count each task once.

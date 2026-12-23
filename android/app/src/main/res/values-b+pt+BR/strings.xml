@@ -9620,7 +9620,9 @@
     <string name="taskStatusStepBackOnEvent">O cartão aparece depois de %1$s</string>
     <string name="taskStatusStepBackOnTag">O cartão aparece quando uma tag que corresponda a %1$s contiver o trabalho</string>
     <string name="taskStatusStepBackOnWork">O cartão aparece quando este trabalho terminar: %1$s</string>
+    <string name="taskStatusStepOpenInTerminal">Aberta no seu terminal</string>
     <string name="taskStatusStepPutOff">Adiado · nada está configurado para trazer o cartão de volta</string>
+    <string name="taskStatusStepRunningAsAdministrator">Executando como administrador</string>
     <string name="taskStatusStoppedByCrewmate">Parada pelo tripulante dela · %1$s</string>
     <string name="taskStatusStoppedByReview">Parada pela revisão %1$s · %2$s</string>
     <string name="taskStatusSwitchingModel">Trocando de modelo</string>

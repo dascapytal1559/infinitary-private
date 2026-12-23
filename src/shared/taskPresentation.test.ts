@@ -509,6 +509,19 @@ it("reads a step held by other work as Queued until the captain can act on it", 
     }),
   ).toBe("Backlog · Put off · nothing is set to bring its card back");
   expect(step("deferred", { waitingCardId: "card-1" })).toBe("Waiting on you");
+  // A run from its card still out is no Not now: the row names where it runs.
+  const running = (opened: { password?: true }) =>
+    step("deferred", {
+      requiredAction: {
+        cardId: "card-fm-required-action-8753ac20",
+        state: "deferred",
+        result: "",
+        wayBack: { kind: "none" },
+        opened,
+      },
+    });
+  expect(running({})).toBe("Waiting on you · Open in your terminal");
+  expect(running({ password: true })).toBe("Waiting on you · Running as administrator");
   // Held again with a card still up or put aside: the captain can act, so it waits on them.
   expect(step("blocked", { blockedBy: ["INF-110"], waitingCardId: "card-1" })).toBe(
     "Waiting on you",

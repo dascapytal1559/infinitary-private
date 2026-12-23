@@ -1250,6 +1250,154 @@
       }
     },
     {
+      "name": "a step open in your terminal",
+      "row": {
+        "id": "t-1887",
+        "key": "INF-1887",
+        "projectId": "p-inf",
+        "parentId": null,
+        "kind": "work",
+        "title": "Show the crewmate's checks on the phone",
+        "goal": "Show the crewmate's checks on the phone",
+        "priority": 0,
+        "status": "active",
+        "activity": "running",
+        "workPosture": {
+          "state": "active",
+          "reason": "turn"
+        },
+        "closedReason": null,
+        "startPolicy": "when-ready",
+        "flags": {
+          "blocked": false,
+          "held": false,
+          "needsYou": false,
+          "ready": false
+        },
+        "blockedBy": [],
+        "blocks": [],
+        "children": {
+          "total": 0,
+          "closed": 0
+        },
+        "assignee": "crewmate",
+        "model": "openai-codex/gpt-6.1-terra",
+        "tier": "high",
+        "repo": {
+          "name": "infinitary",
+          "branch": "fm/task-1887"
+        },
+        "delivery": null,
+        "outcomeSummary": null,
+        "waitingCardId": null,
+        "createdAt": 1793287800000,
+        "updatedAt": 1793293080000,
+        "startedAt": 1793288400000,
+        "closedAt": null,
+        "requiredAction": {
+          "cardId": "card-3",
+          "state": "deferred",
+          "result": "Waiting on you",
+          "wayBack": {
+            "kind": "none"
+          },
+          "opened": {}
+        }
+      },
+      "facts": {
+        "key": "INF-1887",
+        "status": {
+          "mark": "waiting",
+          "word": "Waiting on you",
+          "reason": "Open in your terminal"
+        },
+        "title": "Show the crewmate's checks on the phone",
+        "model": "GPT-6.1 Terra",
+        "tier": "high",
+        "reasoning": null,
+        "reason": null,
+        "delivery": null,
+        "browser": null,
+        "priority": "Urgent",
+        "label": "Waiting on you · Open in your terminal"
+      }
+    },
+    {
+      "name": "a step running as administrator",
+      "row": {
+        "id": "t-1887",
+        "key": "INF-1887",
+        "projectId": "p-inf",
+        "parentId": null,
+        "kind": "work",
+        "title": "Show the crewmate's checks on the phone",
+        "goal": "Show the crewmate's checks on the phone",
+        "priority": 0,
+        "status": "active",
+        "activity": "running",
+        "workPosture": {
+          "state": "active",
+          "reason": "turn"
+        },
+        "closedReason": null,
+        "startPolicy": "when-ready",
+        "flags": {
+          "blocked": false,
+          "held": false,
+          "needsYou": false,
+          "ready": false
+        },
+        "blockedBy": [],
+        "blocks": [],
+        "children": {
+          "total": 0,
+          "closed": 0
+        },
+        "assignee": "crewmate",
+        "model": "openai-codex/gpt-6.1-terra",
+        "tier": "high",
+        "repo": {
+          "name": "infinitary",
+          "branch": "fm/task-1887"
+        },
+        "delivery": null,
+        "outcomeSummary": null,
+        "waitingCardId": null,
+        "createdAt": 1793287800000,
+        "updatedAt": 1793293080000,
+        "startedAt": 1793288400000,
+        "closedAt": null,
+        "requiredAction": {
+          "cardId": "card-3",
+          "state": "deferred",
+          "result": "Waiting on you",
+          "wayBack": {
+            "kind": "none"
+          },
+          "opened": {
+            "password": true
+          }
+        }
+      },
+      "facts": {
+        "key": "INF-1887",
+        "status": {
+          "mark": "waiting",
+          "word": "Waiting on you",
+          "reason": "Running as administrator"
+        },
+        "title": "Show the crewmate's checks on the phone",
+        "model": "GPT-6.1 Terra",
+        "tier": "high",
+        "reasoning": null,
+        "reason": null,
+        "delivery": null,
+        "browser": null,
+        "priority": "Urgent",
+        "label": "Waiting on you · Running as administrator"
+      }
+    },
+    {
       "name": "starting",
       "row": {
         "id": "t-1887",

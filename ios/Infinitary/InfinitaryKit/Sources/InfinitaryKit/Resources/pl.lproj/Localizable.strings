@@ -8107,7 +8107,9 @@
 "taskStatusStepBackOnEvent" = "Jego karta wróci po zdarzeniu: %1$@";
 "taskStatusStepBackOnTag" = "Jego karta wróci, gdy tag pasujący do %1$@ będzie zawierał jego pracę";
 "taskStatusStepBackOnWork" = "Jego karta wróci po zakończeniu tej pracy: %1$@";
+"taskStatusStepOpenInTerminal" = "Otwarte w twoim terminalu";
 "taskStatusStepPutOff" = "Przełożone · nic nie przywróci jego karty";
+"taskStatusStepRunningAsAdministrator" = "Uruchamianie jako administrator";
 "taskStatusStoppedByCrewmate" = "Zatrzymane przez członka załogi · %1$@";
 "taskStatusStoppedByReview" = "Zatrzymane przez recenzję %1$@ · %2$@";
 "taskStatusSwitchingModel" = "Przełączanie modelu";

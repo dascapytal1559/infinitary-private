@@ -9016,7 +9016,9 @@
     <string name="taskStatusStepBackOnEvent">%1$s の後にカードが表示されます</string>
     <string name="taskStatusStepBackOnTag">%1$s に一致するタグに作業が含まれるとカードが表示されます</string>
     <string name="taskStatusStepBackOnWork">この作業が終わるとカードが表示されます: %1$s</string>
+    <string name="taskStatusStepOpenInTerminal">ターミナルで開いています</string>
     <string name="taskStatusStepPutOff">後回し · カードを戻す設定はありません</string>
+    <string name="taskStatusStepRunningAsAdministrator">管理者として実行しています</string>
     <string name="taskStatusStoppedByCrewmate">担当の乗組員が停止 · %1$s</string>
     <string name="taskStatusStoppedByReview">レビュー %1$s が停止 · %2$s</string>
     <string name="taskStatusSwitchingModel">モデルを切り替え中</string>

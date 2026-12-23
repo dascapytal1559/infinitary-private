@@ -48,7 +48,10 @@ function step(terminal: Partial<NonNullable<RequiredAction["terminal"]>> = {}): 
   };
 }
 
-async function filed(action: RequiredAction, options: { answer?: AdministratorStepResult } = {}) {
+async function filed(
+  action: RequiredAction,
+  options: { answer?: AdministratorStepResult | Promise<AdministratorStepResult> } = {},
+) {
   const h = setup(fakeCrewmate());
   const link = { changes: [TERMINAL_STEP, ADMINISTRATOR_STEP] as string[] };
   const asked: unknown[] = [];
@@ -113,6 +116,18 @@ describe("a password for a computer that runs work", () => {
       ],
     ]);
     expect(f.h.tasks.get(f.row.id)?.status).toBe("done");
+  });
+
+  // A step whose run is out read "Backlog · Put off" until its result came back; the record
+  // keeps which run it is, so the row can say it runs with the password.
+  it("keeps the run on the step as a password run until its result comes back", async () => {
+    const f = await filed(step(), { answer: new Promise<AdministratorStepResult>(() => {}) });
+    expect(f.run(f.press())).toEqual({ started: true });
+    await tick();
+    expect(f.h.tasks.get(f.row.id)?.delivery?.captainAction).toMatchObject({
+      state: "deferred",
+      opened: { computer: BUILD_BOX.id, password: true },
+    });
   });
 
   it("is not sent once the link an order would take is from before the change", async () => {

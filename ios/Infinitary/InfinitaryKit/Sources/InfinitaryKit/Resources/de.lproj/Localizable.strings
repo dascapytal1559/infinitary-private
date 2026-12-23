@@ -8107,7 +8107,9 @@
 "taskStatusStepBackOnEvent" = "Ihre Karte erscheint nach %1$@";
 "taskStatusStepBackOnTag" = "Ihre Karte erscheint, sobald ein Tag passend zu %1$@ ihre Arbeit enthält";
 "taskStatusStepBackOnWork" = "Ihre Karte erscheint, sobald diese Arbeit erledigt ist: %1$@";
+"taskStatusStepOpenInTerminal" = "In deinem Terminal geöffnet";
 "taskStatusStepPutOff" = "Verschoben · nichts ist eingestellt, um ihre Karte zurückzubringen";
+"taskStatusStepRunningAsAdministrator" = "Läuft mit Administratorrechten";
 "taskStatusStoppedByCrewmate" = "Von ihrem Crewmitglied gestoppt · %1$@";
 "taskStatusStoppedByReview" = "Von ihrem Review %1$@ gestoppt · %2$@";
 "taskStatusSwitchingModel" = "Modell wird gewechselt";
