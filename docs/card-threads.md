@@ -53,7 +53,7 @@ The first mate alone may declare `priority` on `emit_card`, only when the captai
 A revision without `priority` takes the mark away, as it takes `holds_place`.
 A card saved by a build that stored the mark as the sort number 1,000,000 moves to the column when the column is added (`src/core/storage/priorityCardColumn.ts`).
 A desktop view whose hello does not list `priority-card-mark` gets the card without the mark (`legacyCardSnapshot`).
-The desktop card and its list row, and the card on the iPhone, iPad and Android, draw a Priority chip, in the danger colour, in place of the kind's chip; the phones read the card's `priorityCard` field.
+The desktop card and its list row, and the card on the iPhone and iPad, draw a Priority chip, in the danger colour, in place of the kind's chip; the phone reads the card's `priorityCard` field.
 The card's body and scroll stay the same elements as the thread opens: only the surface's columns change.
 Its field moves from above the card's buttons to the thread's foot and keeps the focus through the send and the move, so a second reply is typed straight away (`docs/composer.md`, "The card reply row").
 The card's buttons move with it, under the field: `StackedCard` draws them into the thread column's reply slot (`choicesIn`), so a button plainly carries the field's words, and its keys and Go to the card's buttons still find them there.
