@@ -18,6 +18,7 @@ import {
   SECRETS_AREAS,
   SECRETS_CREW_OFF_WORDS,
   SECRETS_KEYRING_WORDS,
+  SECRETS_PASSWORD_WORDS,
   SECRETS_RECOVERY_WORDS,
   SECRETS_WORDS,
   type SecretAction,
@@ -48,7 +49,7 @@ import {
   openWebSearchServices,
 } from "../app/shellCommands";
 import { useShellStore } from "../app/store";
-import { Badge, Button, Input, SecretField } from "../design";
+import { Badge, Button, Input, SecretField, Switch } from "../design";
 import { thisDesktop } from "../design/core/desktop";
 import { useFirstMatePlace } from "../devices/useFirstMatePlace";
 import { isView } from "../devices/viewWords";
@@ -58,7 +59,14 @@ import { PolicyLockedLine, useManagedPolicy } from "./policyLock";
 import { SecretQuestion } from "./SecretQuestion";
 import { startSecretsMove } from "./secretsMove";
 import { secretsTabOf } from "./secretsTabOf";
-import { LABEL_GAP, ROW_GAP, SECTION_GAP, SectionLabel, SettingError } from "./settingRows";
+import {
+  LABEL_GAP,
+  ROW_GAP,
+  SECTION_GAP,
+  SectionLabel,
+  SettingError,
+  SettingRow,
+} from "./settingRows";
 import { WebsiteSignInsSection } from "./WebsiteSignInsSection";
 import "./integrations.css";
 import "./secrets.css";
@@ -747,6 +755,9 @@ function SecretsPage() {
                     <ApprovalDevices asking={{ view, asked, ask, answer, busy }} />
                   </QuietRow>
                 </div>
+                {view.neverPassword !== undefined && (
+                  <NeverPasswordRow on={view.neverPassword} busy={busy} act={act} />
+                )}
               </div>
               <div className="fm-secrets-group">
                 <SectionLabel>{SECRETS_WORDS.historyAndRecovery}</SectionLabel>
@@ -985,6 +996,34 @@ function OwnSecret({
       )}
       {rules.length > 0 && <Decisions rules={rules} at={at} asking={asking} />}
     </>
+  );
+}
+
+/**
+ * Never accept this Mac's password (docs/secrets.md, "Never accept this Mac's
+ * password"). On turns from any window, since it only narrows what approves a
+ * use; Off asks Touch ID at the first mate's Mac, so its note says so wherever
+ * this window cannot give that.
+ */
+function NeverPasswordRow({ on, busy, act }: { on: boolean; busy: boolean; act: Act }) {
+  const there = useThere();
+  const words = SECRETS_PASSWORD_WORDS;
+  return (
+    <SettingRow
+      id="never-password"
+      title={words.title}
+      description={words.description(on)}
+      control={
+        <Switch
+          checked={on}
+          aria-label={words.title}
+          disabled={busy}
+          off={on && there !== null}
+          note={on ? words.offNote(there) : undefined}
+          onChange={(next) => void act({ kind: "never-password", on: next })}
+        />
+      }
+    />
   );
 }
 

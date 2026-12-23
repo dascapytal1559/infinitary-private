@@ -7317,6 +7317,16 @@ public enum PhoneMessages {
     public static func `settingsSecretsMove`() -> String { PhoneWords.format("settingsSecretsMove", []) }
     public static func `settingsSecretsMoveDraft`() -> String { PhoneWords.format("settingsSecretsMoveDraft", []) }
     public static func `settingsSecretsNamePlaceholder`() -> String { PhoneWords.format("settingsSecretsNamePlaceholder", []) }
+    public static func `settingsSecretsNeverPassword`() -> String { PhoneWords.format("settingsSecretsNeverPassword", []) }
+    public static func `settingsSecretsNeverPasswordOff`() -> String { PhoneWords.format("settingsSecretsNeverPasswordOff", []) }
+    public static func `settingsSecretsNeverPasswordOffNote`() -> String { PhoneWords.format("settingsSecretsNeverPasswordOffNote", []) }
+    public static func `settingsSecretsNeverPasswordOffNoteThere`(`mac`: String) -> String { PhoneWords.format("settingsSecretsNeverPasswordOffNoteThere", [`mac`]) }
+    public static func `settingsSecretsNeverPasswordOn`() -> String { PhoneWords.format("settingsSecretsNeverPasswordOn", []) }
+    public static func `settingsSecretsNeverPasswordReason`() -> String { PhoneWords.format("settingsSecretsNeverPasswordReason", []) }
+    public static func `settingsSecretsNeverPasswordRefused`() -> String { PhoneWords.format("settingsSecretsNeverPasswordRefused", []) }
+    public static func `settingsSecretsNeverPasswordSavedOff`() -> String { PhoneWords.format("settingsSecretsNeverPasswordSavedOff", []) }
+    public static func `settingsSecretsNeverPasswordSavedOn`() -> String { PhoneWords.format("settingsSecretsNeverPasswordSavedOn", []) }
+    public static func `settingsSecretsNeverPasswordUnsaved`() -> String { PhoneWords.format("settingsSecretsNeverPasswordUnsaved", []) }
     public static func `settingsSecretsNewRefused`() -> String { PhoneWords.format("settingsSecretsNewRefused", []) }
     public static func `settingsSecretsNoExport`() -> String { PhoneWords.format("settingsSecretsNoExport", []) }
     public static func `settingsSecretsNoHistory`() -> String { PhoneWords.format("settingsSecretsNoHistory", []) }
@@ -16157,6 +16167,16 @@ extension PhoneWords {
         "settingsSecretsMove": [],
         "settingsSecretsMoveDraft": [],
         "settingsSecretsNamePlaceholder": [],
+        "settingsSecretsNeverPassword": [],
+        "settingsSecretsNeverPasswordOff": [],
+        "settingsSecretsNeverPasswordOffNote": [],
+        "settingsSecretsNeverPasswordOffNoteThere": ["mac"],
+        "settingsSecretsNeverPasswordOn": [],
+        "settingsSecretsNeverPasswordReason": [],
+        "settingsSecretsNeverPasswordRefused": [],
+        "settingsSecretsNeverPasswordSavedOff": [],
+        "settingsSecretsNeverPasswordSavedOn": [],
+        "settingsSecretsNeverPasswordUnsaved": [],
         "settingsSecretsNewRefused": [],
         "settingsSecretsNoExport": [],
         "settingsSecretsNoHistory": [],

@@ -4683,7 +4683,7 @@
 "secretsApprovalAskedApp" = "Prosi o to samo Infinitary, a nie zadanie.";
 "secretsApprovalCannotConfirm" = "Ten komputer nie może potwierdzić, że to ty, więc nie oferuje przycisku „Zezwól”, a żaden telefon, Mac ani komputer z Windows nie zatwierdza użyć sekretów. W Linuksie to potwierdzanie instaluje pakiet .deb lub .rpm; AppImage tego nie potrafi.";
 "secretsApprovalCannotConfirmNoPassword" = "Ten komputer nie może potwierdzić, że to ty, więc nie oferuje przycisku „Zezwól”, a żaden telefon, Mac ani komputer z Windows nie zatwierdza użyć sekretów. Twoje konto Windows nie ma hasła: ustaw je w Ustawieniach systemu Windows, w sekcji Konta, Opcje logowania.";
-"secretsApprovalCannotConfirmNoSensor" = "Ten komputer nie może potwierdzić, że to ty, więc nie oferuje przycisku „Zezwól”, a żaden telefon, Mac ani komputer z Windows nie zatwierdza użyć sekretów. Ten Mac nie ma czytnika Touch ID: jeśli ma czip Apple, sparuj Magic Keyboard z Touch ID, aby potwierdzać za jego pomocą.";
+"secretsApprovalCannotConfirmNoSensor" = "Ten komputer nie może potwierdzić, że to ty, więc nie oferuje przycisku „Zezwól”, a żaden telefon, Mac ani komputer z Windows nie zatwierdza użyć sekretów. Ten Mac nigdy nie przyjmuje swojego hasła i nie ma czytnika Touch ID: jeśli ma czip Apple, sparuj Magic Keyboard z Touch ID, aby potwierdzać za jego pomocą.";
 "secretsApprovalChanged" = "Coś, czego użyłaby ta prośba, zmieniło się, więc nic nie uruchomiono. Członek załogi może poprosić ponownie.";
 "secretsApprovalChecked" = "Wszystko, co sprawdzono";
 "secretsApprovalComputer" = "Na komputerze";
@@ -4782,7 +4782,7 @@
 "secretsBringPicks" = "Zaznacz każdy sekret do przeniesienia";
 "secretsBringReplaces" = "Już jest w Sekretach, wersja %1$@. Zaznacz, aby go zastąpić.";
 "secretsDeny" = "Nie teraz";
-"secretsDevicesNeedsTouchId" = "Komputer %1$@ wymaga Touch ID, zanim będzie mógł zatwierdzać. Na Macu z czipem Apple sparuj Magic Keyboard z Touch ID.";
+"secretsDevicesNeedsTouchId" = "Komputer %1$@ nigdy nie przyjmuje swojego hasła i nie ma czytnika Touch ID, więc nie może jeszcze zatwierdzać. Na Macu z czipem Apple sparuj Magic Keyboard z Touch ID.";
 "secretsDevicesNeedsWindowsHello" = "Komputer %1$@ wymaga Windows Hello, zanim będzie mógł zatwierdzać. Na komputerze %1$@ skonfiguruj PIN, odcisk palca lub twarz w Ustawieniach systemu Windows: Konta, Opcje logowania.";
 "secretsEnrollConfirmHere" = "System poprosi cię o potwierdzenie.";
 "secretsEnrollConfirmOn" = "%2$@ nie może potwierdzić, że to ty, więc potwierdź to na komputerze %1$@, który poprosi o własne potwierdzenie.";
@@ -4794,7 +4794,7 @@
 "secretsKeySaveTitle" = "Zapisz osobny klucz odzyskiwania";
 "secretsMacConfirmBring" = "przekazać raz zachowane klucze programowi, aby przenieść sekrety na komputerze %1$@";
 "secretsMacHomeCannotConfirm" = "Komputer %2$@ nie może potwierdzić, że to ty, więc zezwól na to użycie tutaj: %1$@.";
-"secretsMacNoTouchId" = "Ten Mac nie może zatwierdzać użyć sekretów, dopóki nie będzie miał Touch ID. Na Macu z czipem Apple sparuj Magic Keyboard z Touch ID albo zezwól na to użycie na komputerze %1$@.";
+"secretsMacNoTouchId" = "Ten Mac nigdy nie przyjmuje swojego hasła i nie ma czytnika Touch ID, więc nie może zatwierdzać użyć sekretów. Na Macu z czipem Apple sparuj Magic Keyboard z Touch ID albo zezwól na to użycie na komputerze %1$@.";
 "secretsMacSaveOnHomeTask" = "Decyzję zapiszesz na komputerze %1$@. Ten komputer może zezwolić tylko tym razem albo dla tego zadania.";
 "secretsMoveReasonApprovers" = "Przenieś Sekrety twojego pierwszego oficera i zatwierdzające urządzenia na urządzenie %1$@, zapieczętowane tak, aby mogło je otworzyć tylko urządzenie %1$@.";
 "secretsMoveReplaceReason" = "Użyj Sekretów, które twój pierwszy oficer przyniósł z poprzedniego komputera, zastąp wartości zapisane na tym komputerze, zresetuj wszystkie zapisane uprawnienia i zachowaj zatwierdzające urządzenia, które przyniósł.";
@@ -6986,7 +6986,7 @@
 "settingsSecretsCrewOffNix" = "Zainstaluj Infinitary w konfiguracji systemu NixOS zamiast w profilu użytkownika: to instaluje potwierdzanie.";
 "settingsSecretsCrewOffNoDesktop" = "Ten komputer nie ma pulpitu przy własnym ekranie, gdzie polkit mógłby cię zapytać. Zamiast tego skonfiguruj telefon, Maca lub komputer z systemem Windows do zatwierdzania użyć sekretów: na komputerze, który steruje twoim pierwszym oficerem, włącz „Zatwierdza użycia sekretów” w wierszu tego urządzenia w sekcji Ustawienia → Urządzenia.";
 "settingsSecretsCrewOffNoPassword" = "Twoje konto Windows nie ma hasła, więc Windows nie ma o co cię zapytać. Ustaw hasło w Ustawieniach systemu Windows, w sekcji Konta, Opcje logowania, gdzie możesz też skonfigurować Windows Hello.";
-"settingsSecretsCrewOffNoSensor" = "Ten komputer nie ma czytnika Touch ID, a Sekrety przyjmują tylko Touch ID jako potwierdzenie, że to ty, nigdy hasło. Na Macu z czipem Apple sparuj Magic Keyboard z Touch ID, aby potwierdzać za jego pomocą.";
+"settingsSecretsCrewOffNoSensor" = "Ten Mac nigdy nie przyjmuje swojego hasła i nie ma czytnika Touch ID, więc nie może potwierdzić, że to ty. Na Macu z czipem Apple sparuj Magic Keyboard z Touch ID, aby potwierdzać tutaj.";
 "settingsSecretsCrewOffNote" = "Wyłączone, dopóki ten komputer nie będzie mógł potwierdzić, że to ty";
 "settingsSecretsCrewOffNoteThere" = "Wyłączone, dopóki komputer %1$@ nie będzie mógł potwierdzić, że to ty";
 "settingsSecretsCrewOffOther" = "Uruchom Infinitary z własnej sesji pulpitu, w której jesteś zalogowany, bo tam może potwierdzić, że to ty.";
@@ -7035,6 +7035,16 @@
 "settingsSecretsMove" = "Przenieś z innego narzędzia";
 "settingsSecretsMoveDraft" = "Z jednym członkiem załogi na moim własnym komputerze przenieś moje sekrety do Infinitary z ";
 "settingsSecretsNamePlaceholder" = "Na przykład: Wdrażanie strony";
+"settingsSecretsNeverPassword" = "Nigdy nie przyjmuj hasła tego Maca";
+"settingsSecretsNeverPasswordOff" = "Hasło tego Maca zatwierdza użycia sekretów, tak jak Touch ID. Włącz to na Macu, przy którym nikt nie siedzi, aby jego użycia były zatwierdzane na twoim telefonie lub innym komputerze.";
+"settingsSecretsNeverPasswordOffNote" = "Wyłączenie wymaga Touch ID na tym Macu.";
+"settingsSecretsNeverPasswordOffNoteThere" = "Wyłączenie wymaga Touch ID na komputerze %1$@.";
+"settingsSecretsNeverPasswordOn" = "Użycia sekretów tutaj są zatwierdzane na twoim telefonie lub innym komputerze albo przez Touch ID na tym Macu. Hasło tego Maca nigdy nie jest przyjmowane, więc program, który je zna, nie może ich zatwierdzić.";
+"settingsSecretsNeverPasswordReason" = "ponownie przyjmować hasło tego Maca przy użyciach sekretów";
+"settingsSecretsNeverPasswordRefused" = "Touch ID nie potwierdził, że to ty, więc ten Mac nadal nigdy nie przyjmuje swojego hasła.";
+"settingsSecretsNeverPasswordSavedOff" = "Ten Mac znowu przyjmuje swoje hasło przy użyciach sekretów.";
+"settingsSecretsNeverPasswordSavedOn" = "Ten Mac nie przyjmuje już swojego hasła przy użyciach sekretów.";
+"settingsSecretsNeverPasswordUnsaved" = "Ten Mac nie mógł zapisać tej zmiany. Spróbuj ponownie.";
 "settingsSecretsNewRefused" = "Ten komputer nie może potwierdzić, że to ty, więc żaden członek załogi nie mógłby użyć nowego sekretu. Niczego nie zachowano.";
 "settingsSecretsNoExport" = "Nie zapisano eksportu.";
 "settingsSecretsNoHistory" = "Brak zapisanej historii.";

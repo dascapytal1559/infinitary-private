@@ -4683,7 +4683,7 @@
 "secretsApprovalAskedApp" = "Do chính Infinitary yêu cầu, không phải từ một tác vụ.";
 "secretsApprovalCannotConfirm" = "Máy tính này không thể xác nhận đó là bạn nên không hiện nút Cho phép, và cũng không có điện thoại, máy Mac hay máy tính Windows nào duyệt việc dùng bí mật. Trên Linux, gói .deb hoặc .rpm sẽ cài đặt phần xác nhận này; tệp AppImage thì không thể.";
 "secretsApprovalCannotConfirmNoPassword" = "Máy tính này không thể xác nhận đó là bạn nên không hiện nút Cho phép, và cũng không có điện thoại, máy Mac hay máy tính Windows nào duyệt việc dùng bí mật. Tài khoản Windows của bạn không có mật khẩu: hãy đặt mật khẩu trong Cài đặt Windows, Tài khoản, Tùy chọn đăng nhập.";
-"secretsApprovalCannotConfirmNoSensor" = "Máy tính này không thể xác nhận đó là bạn nên không hiện nút Cho phép, và cũng không có điện thoại, máy Mac hay máy tính Windows nào duyệt việc dùng bí mật. Máy Mac này không có cảm biến Touch ID: nếu máy dùng chip Apple, hãy ghép nối Magic Keyboard có Touch ID để xác nhận bằng bàn phím đó.";
+"secretsApprovalCannotConfirmNoSensor" = "Máy tính này không thể xác nhận đó là bạn nên không hiện nút Cho phép, và cũng không có điện thoại, máy Mac hay máy tính Windows nào duyệt việc dùng bí mật. Máy Mac này không bao giờ nhận mật khẩu của nó và không có cảm biến Touch ID: nếu máy dùng chip Apple, hãy ghép nối Magic Keyboard có Touch ID để xác nhận bằng bàn phím đó.";
 "secretsApprovalChanged" = "Một phần mà yêu cầu này sẽ dùng đã thay đổi, nên không có gì chạy. Thủy thủ có thể hỏi lại.";
 "secretsApprovalChecked" = "Mọi thứ đã được kiểm tra";
 "secretsApprovalComputer" = "Trên máy tính";
@@ -4782,7 +4782,7 @@
 "secretsBringPicks" = "Đánh dấu từng bí mật muốn lấy";
 "secretsBringReplaces" = "Đã có trong Bí mật, phiên bản %1$@. Đánh dấu để thay thế.";
 "secretsDeny" = "Để sau";
-"secretsDevicesNeedsTouchId" = "%1$@ cần Touch ID thì mới duyệt được. Trên máy Mac dùng chip Apple, hãy ghép nối Magic Keyboard có Touch ID.";
+"secretsDevicesNeedsTouchId" = "%1$@ không bao giờ nhận mật khẩu của nó và không có cảm biến Touch ID, nên chưa duyệt được. Trên máy Mac dùng chip Apple, hãy ghép nối Magic Keyboard có Touch ID.";
 "secretsDevicesNeedsWindowsHello" = "%1$@ cần Windows Hello thì mới duyệt được. Trên %1$@, hãy thiết lập mã PIN, vân tay hoặc khuôn mặt trong Cài đặt Windows, Tài khoản, Tùy chọn đăng nhập.";
 "secretsEnrollConfirmHere" = "Hệ thống sẽ yêu cầu bạn xác nhận.";
 "secretsEnrollConfirmOn" = "%2$@ không thể xác nhận đó là bạn, nên hãy xác nhận việc này trên %1$@, máy sẽ tự yêu cầu xác nhận.";
@@ -4794,7 +4794,7 @@
 "secretsKeySaveTitle" = "Lưu khóa khôi phục riêng";
 "secretsMacConfirmBring" = "cấp các khóa đã lưu cho một chương trình một lần để lấy bí mật trên %1$@";
 "secretsMacHomeCannotConfirm" = "%2$@ không thể xác nhận đó là bạn, nên hãy cho phép lần dùng này trên %1$@.";
-"secretsMacNoTouchId" = "Máy Mac này chưa thể duyệt việc dùng bí mật cho đến khi có Touch ID. Trên máy Mac dùng chip Apple, hãy ghép nối Magic Keyboard có Touch ID, hoặc cho phép lần dùng này trên %1$@.";
+"secretsMacNoTouchId" = "Máy Mac này không bao giờ nhận mật khẩu của nó và không có cảm biến Touch ID, nên không thể duyệt việc dùng bí mật. Trên máy Mac dùng chip Apple, hãy ghép nối Magic Keyboard có Touch ID, hoặc cho phép lần dùng này trên %1$@.";
 "secretsMacSaveOnHomeTask" = "Hãy lưu quyết định trên %1$@. Máy tính này chỉ có thể cho phép lần này hoặc trong tác vụ này.";
 "secretsMoveReasonApprovers" = "Chuyển Bí mật và các thiết bị duyệt của thuyền phó sang %1$@, được niêm phong để chỉ %1$@ mới mở được.";
 "secretsMoveReplaceReason" = "Dùng Bí mật mà thuyền phó mang từ máy tính trước, thay thế các giá trị đã lưu trên máy tính này, đặt lại mọi quyền đã lưu và giữ lại các thiết bị duyệt mà nó mang theo.";
@@ -6986,7 +6986,7 @@
 "settingsSecretsCrewOffNix" = "Hãy cài Infinitary trong cấu hình hệ thống NixOS của bạn thay vì hồ sơ người dùng: cách đó sẽ cài tính năng xác nhận.";
 "settingsSecretsCrewOffNoDesktop" = "Máy tính này không có màn hình nền trên chính màn hình của nó, nơi polkit có thể hỏi bạn. Thay vào đó, hãy thiết lập một điện thoại, máy Mac hoặc máy tính Windows để duyệt việc dùng bí mật: trên máy tính điều khiển thuyền phó của bạn, hãy bật Duyệt việc dùng bí mật ở hàng của thiết bị đó trong Cài đặt → Thiết bị.";
 "settingsSecretsCrewOffNoPassword" = "Tài khoản Windows của bạn không có mật khẩu nên Windows không có gì để hỏi bạn. Hãy đặt mật khẩu trong Cài đặt Windows, Tài khoản, Tùy chọn đăng nhập; tại đó bạn cũng có thể thiết lập Windows Hello.";
-"settingsSecretsCrewOffNoSensor" = "Máy tính này không có cảm biến Touch ID, và Bí mật chỉ nhận Touch ID để xác nhận đó là bạn, không bao giờ nhận mật khẩu. Trên máy Mac dùng chip Apple, hãy ghép nối Magic Keyboard có Touch ID để xác nhận bằng bàn phím đó.";
+"settingsSecretsCrewOffNoSensor" = "Máy Mac này không bao giờ nhận mật khẩu của nó và không có cảm biến Touch ID, nên không thể xác nhận đó là bạn. Trên máy Mac dùng chip Apple, hãy ghép nối Magic Keyboard có Touch ID để xác nhận tại đây.";
 "settingsSecretsCrewOffNote" = "Tắt cho đến khi máy tính này có thể xác nhận đó là bạn";
 "settingsSecretsCrewOffNoteThere" = "Tắt cho đến khi %1$@ có thể xác nhận đó là bạn";
 "settingsSecretsCrewOffOther" = "Hãy khởi chạy Infinitary từ phiên làm việc màn hình nền đã đăng nhập của chính bạn, nơi máy có thể xác nhận đó là bạn.";
@@ -7035,6 +7035,16 @@
 "settingsSecretsMove" = "Chuyển từ công cụ khác";
 "settingsSecretsMoveDraft" = "Dùng một thủy thủ trên máy tính của bạn để chuyển các bí mật của tôi vào Infinitary từ ";
 "settingsSecretsNamePlaceholder" = "Ví dụ: Triển khai trang web";
+"settingsSecretsNeverPassword" = "Không bao giờ nhận mật khẩu của máy Mac này";
+"settingsSecretsNeverPasswordOff" = "Mật khẩu của máy Mac này duyệt việc dùng bí mật, như Touch ID. Hãy bật mục này cho máy Mac không có ai ngồi trước, để việc dùng bí mật trên đó được duyệt trên điện thoại hoặc máy tính khác của bạn.";
+"settingsSecretsNeverPasswordOffNote" = "Muốn tắt mục này cần Touch ID trên máy Mac này.";
+"settingsSecretsNeverPasswordOffNoteThere" = "Muốn tắt mục này cần Touch ID trên %1$@.";
+"settingsSecretsNeverPasswordOn" = "Việc dùng bí mật ở đây được duyệt trên điện thoại hoặc máy tính khác của bạn, hoặc bằng Touch ID trên máy Mac này. Mật khẩu của máy Mac này không bao giờ được nhận, nên chương trình biết mật khẩu cũng không duyệt được.";
+"settingsSecretsNeverPasswordReason" = "nhận lại mật khẩu của máy Mac này cho việc dùng bí mật";
+"settingsSecretsNeverPasswordRefused" = "Touch ID không xác nhận được đó là bạn, nên máy Mac này vẫn không bao giờ nhận mật khẩu của nó.";
+"settingsSecretsNeverPasswordSavedOff" = "Máy Mac này lại nhận mật khẩu của nó cho việc dùng bí mật.";
+"settingsSecretsNeverPasswordSavedOn" = "Máy Mac này không còn nhận mật khẩu của nó cho việc dùng bí mật.";
+"settingsSecretsNeverPasswordUnsaved" = "Máy Mac này không lưu được thay đổi đó. Hãy thử lại.";
 "settingsSecretsNewRefused" = "Máy tính này không thể xác nhận đó là bạn, nên không thủy thủ nào dùng được bí mật mới. Chưa có gì được lưu.";
 "settingsSecretsNoExport" = "Chưa có bản xuất nào được lưu.";
 "settingsSecretsNoHistory" = "Chưa có lịch sử nào được ghi nhận.";

@@ -5292,7 +5292,7 @@
     <string name="secretsApprovalAskedApp">由 Infinitary 自己提出，而不是某个任务。</string>
     <string name="secretsApprovalCannotConfirm">这台电脑无法确认是你本人，因此不提供允许，也没有手机、Mac 或 Windows 电脑批准机密使用。在 Linux 上，.deb 或 .rpm 安装包会安装这项确认；AppImage 无法安装。</string>
     <string name="secretsApprovalCannotConfirmNoPassword">这台电脑无法确认是你本人，因此不提供允许，也没有手机、Mac 或 Windows 电脑批准机密使用。你的 Windows 帐户没有密码：请在 Windows 设置、帐户、登录选项中设置一个。</string>
-    <string name="secretsApprovalCannotConfirmNoSensor">这台电脑无法确认是你本人，因此不提供允许，也没有手机、Mac 或 Windows 电脑批准机密使用。这台 Mac 没有触控 ID 传感器：如果它搭载 Apple 芯片，请配对带有触控 ID 的妙控键盘，即可用它确认。</string>
+    <string name="secretsApprovalCannotConfirmNoSensor">这台电脑无法确认是你本人，因此不提供允许，也没有手机、Mac 或 Windows 电脑批准机密使用。这台 Mac 从不接受它的密码，也没有触控 ID 传感器：如果它搭载 Apple 芯片，请配对带有触控 ID 的妙控键盘，即可用它确认。</string>
     <string name="secretsApprovalChanged">此请求要用到的内容已更改，因此没有运行任何内容。船员可以再次请求。</string>
     <string name="secretsApprovalChecked">检查过的全部内容</string>
     <string name="secretsApprovalComputer">所在电脑</string>
@@ -5406,7 +5406,7 @@
     <string name="secretsBringPicks">勾选要导入的每项机密</string>
     <string name="secretsBringReplaces">已在机密中，版本 %1$s。勾选即可替换。</string>
     <string name="secretsDeny">暂不</string>
-    <string name="secretsDevicesNeedsTouchId">%1$s 需要有触控 ID 才能批准。在搭载 Apple 芯片的 Mac 上，请配对带有触控 ID 的妙控键盘。</string>
+    <string name="secretsDevicesNeedsTouchId">%1$s 从不接受它的密码，也没有触控 ID 传感器，因此还不能批准。在搭载 Apple 芯片的 Mac 上，请配对带有触控 ID 的妙控键盘。</string>
     <string name="secretsDevicesNeedsWindowsHello">%1$s 需要先设置 Windows Hello 才能批准。请在 %1$s 的 Windows 设置、帐户、登录选项中设置 PIN、指纹或人脸。</string>
     <string name="secretsEnrollConfirmHere">系统会请你确认。</string>
     <string name="secretsEnrollConfirmOn">%2$s 无法确认是你本人，请在 %1$s 上确认，它会请你在那台电脑上确认。</string>
@@ -5424,7 +5424,7 @@
         <item quantity="other">在 %2$s 上于各自任务中允许 %1$s 次机密使用</item>
     </plurals>
     <string name="secretsMacHomeCannotConfirm">%2$s 无法确认是你本人，请在 %1$s 上允许这次使用。</string>
-    <string name="secretsMacNoTouchId">这台 Mac 需要有触控 ID 才能批准机密使用。在搭载 Apple 芯片的 Mac 上，请配对带有触控 ID 的妙控键盘，或在 %1$s 上允许这次使用。</string>
+    <string name="secretsMacNoTouchId">这台 Mac 从不接受它的密码，也没有触控 ID 传感器，因此无法批准机密使用。在搭载 Apple 芯片的 Mac 上，请配对带有触控 ID 的妙控键盘，或在 %1$s 上允许这次使用。</string>
     <string name="secretsMacSaveOnHomeTask">请在 %1$s 上保存决定。这台电脑只能允许仅此一次或在此任务中允许。</string>
     <string name="secretsMoveReasonApprovers">把你的大副的机密和批准设备搬到 %1$s，密封后只有 %1$s 能打开。</string>
     <string name="secretsMoveReplaceReason">使用大副从之前的电脑带来的机密，替换这台电脑上存储的值，重置所有已保存的权限，并保留它带来的批准设备。</string>
@@ -7820,7 +7820,7 @@
     <string name="settingsSecretsCrewOffNix">请把 Infinitary 安装在 NixOS 系统配置中，而不是用户配置文件中：这样会安装这项确认。</string>
     <string name="settingsSecretsCrewOffNoDesktop">这台电脑本机的屏幕上没有可供 polkit 询问你的桌面。请改为设置一部手机、Mac 或 Windows 电脑来批准机密使用：在控制你的大副的电脑上，打开设置 → 设备，在那台设备的那一行打开“批准机密使用”。</string>
     <string name="settingsSecretsCrewOffNoPassword">你的 Windows 帐户没有密码，因此 Windows 没有可向你确认的内容。请在 Windows 设置、帐户、登录选项中设置密码，也可以在那里设置 Windows Hello。</string>
-    <string name="settingsSecretsCrewOffNoSensor">这台电脑没有触控 ID 传感器，机密只接受触控 ID 来确认是你本人，从不接受密码。在搭载 Apple 芯片的 Mac 上，配对带有触控 ID 的妙控键盘，即可用它确认。</string>
+    <string name="settingsSecretsCrewOffNoSensor">这台 Mac 从不接受它的密码，也没有触控 ID 传感器，因此无法确认是你本人。在搭载 Apple 芯片的 Mac 上，配对带有触控 ID 的妙控键盘，即可在这里确认。</string>
     <string name="settingsSecretsCrewOffNote">在这台电脑能确认是你本人之前保持关闭</string>
     <string name="settingsSecretsCrewOffNoteThere">在 %1$s 能确认是你本人之前保持关闭</string>
     <string name="settingsSecretsCrewOffOther">请从你自己已登录的桌面会话启动 Infinitary，在那里它可以确认是你本人。</string>
@@ -7869,6 +7869,16 @@
     <string name="settingsSecretsMove">从其他工具迁入</string>
     <string name="settingsSecretsMoveDraft">请在你自己的电脑上派一名船员，把我的机密从这个工具迁入 Infinitary：</string>
     <string name="settingsSecretsNamePlaceholder">例如：网站部署</string>
+    <string name="settingsSecretsNeverPassword">从不接受这台 Mac 的密码</string>
+    <string name="settingsSecretsNeverPasswordOff">这台 Mac 的密码和触控 ID 一样可以批准机密使用。对于没人坐在前面的 Mac，请打开此项，让它的使用改由你的手机或另一台电脑批准。</string>
+    <string name="settingsSecretsNeverPasswordOffNote">关闭此项需要在这台 Mac 上使用触控 ID。</string>
+    <string name="settingsSecretsNeverPasswordOffNoteThere">关闭此项需要在 %1$s 上使用触控 ID。</string>
+    <string name="settingsSecretsNeverPasswordOn">这里的机密使用由你的手机或另一台电脑批准，或在这台 Mac 上用触控 ID 批准。这台 Mac 的密码从不被接受，因此知道密码的程序也无法批准。</string>
+    <string name="settingsSecretsNeverPasswordReason">重新接受这台 Mac 的密码来批准机密使用</string>
+    <string name="settingsSecretsNeverPasswordRefused">触控 ID 没有确认是你本人，因此这台 Mac 仍然从不接受它的密码。</string>
+    <string name="settingsSecretsNeverPasswordSavedOff">这台 Mac 重新接受它的密码来批准机密使用。</string>
+    <string name="settingsSecretsNeverPasswordSavedOn">这台 Mac 不再接受它的密码来批准机密使用。</string>
+    <string name="settingsSecretsNeverPasswordUnsaved">这台 Mac 无法保存这项更改。请再试一次。</string>
     <string name="settingsSecretsNewRefused">这台电脑无法确认是你本人，所以船员都无法使用新的机密。没有保存任何内容。</string>
     <string name="settingsSecretsNoExport">未保存导出文件。</string>
     <string name="settingsSecretsNoHistory">没有历史记录。</string>

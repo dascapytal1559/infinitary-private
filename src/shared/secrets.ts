@@ -375,6 +375,13 @@ export const secretsViewSchema = z.strictObject({
    */
   noSensor: z.literal(true).optional(),
   /**
+   * Never accept this Mac's password (docs/secrets.md, the section of that name):
+   * true where only Touch ID confirms the person on the first mate's Mac, so
+   * its login password approves nothing. Only a Mac answers it; absent
+   * otherwise, or from an older home.
+   */
+  neverPassword: z.boolean().optional(),
+  /**
    * What this computer's secret store lacks before Secrets can keep anything
    * (docs/secrets.md, "When the store needs setting up"): `no-keyring` where
    * the store runs with no default keyring, `no-store` where nothing serves
@@ -502,6 +509,9 @@ export const secretActionSchema = z.discriminatedUnion("kind", [
   // in this computer's own window, under its fresh confirmation; off asks on its row.
   z.strictObject({ kind: z.literal("always-on"), ref: secretRefSchema }),
   z.strictObject({ kind: z.literal("always-off"), ref: secretRefSchema }),
+  // Never accept this Mac's password: on from any window; off only in this
+  // Mac's own window, under Touch ID (docs/secrets.md, the section of that name).
+  z.strictObject({ kind: z.literal("never-password"), on: z.boolean() }),
   z.strictObject({ kind: z.literal("forget"), ref: secretRefSchema }),
   z.strictObject({ kind: z.literal("delete-history") }),
   z.strictObject({ kind: z.literal("backup-recovery") }),
@@ -907,6 +917,33 @@ export const SECRETS_CREW_OFF_WORDS = {
   /** The controller's answer to a new secret it refused. */
   get refused() {
     return m.settingsSecretsNewRefused();
+  },
+};
+
+/** Settings -> Secrets' Never accept this Mac's password (docs/secrets.md, the section of that name). */
+export const SECRETS_PASSWORD_WORDS = {
+  get title() {
+    return m.settingsSecretsNeverPassword();
+  },
+  /** The row's line, saying what the switch does as it stands now. */
+  description: (on: boolean) =>
+    on ? m.settingsSecretsNeverPasswordOn() : m.settingsSecretsNeverPasswordOff(),
+  /** Beside the switch while it is on and cannot be turned off from here; `there` names the first mate's Mac. */
+  offNote: (there: string | null) =>
+    there === null
+      ? m.settingsSecretsNeverPasswordOffNote()
+      : m.settingsSecretsNeverPasswordOffNoteThere({ mac: there }),
+  /** The system confirmation's reason for turning it off. */
+  get reason() {
+    return m.settingsSecretsNeverPasswordReason();
+  },
+  saved: (on: boolean) =>
+    on ? m.settingsSecretsNeverPasswordSavedOn() : m.settingsSecretsNeverPasswordSavedOff(),
+  get refused() {
+    return m.settingsSecretsNeverPasswordRefused();
+  },
+  get unsaved() {
+    return m.settingsSecretsNeverPasswordUnsaved();
   },
 };
 

@@ -5898,7 +5898,7 @@
     <string name="secretsApprovalAskedApp">Запрос от самого Infinitary, а не от задачи.</string>
     <string name="secretsApprovalCannotConfirm">Этот компьютер не может подтвердить, что это вы, поэтому кнопки «Разрешить» здесь нет, и ни один телефон, Mac или ПК с Windows не одобряет использование секретов. В Linux такое подтверждение устанавливает пакет .deb или .rpm; AppImage этого не умеет.</string>
     <string name="secretsApprovalCannotConfirmNoPassword">Этот компьютер не может подтвердить, что это вы, поэтому кнопки «Разрешить» здесь нет, и ни один телефон, Mac или ПК с Windows не одобряет использование секретов. У вашей учётной записи Windows нет пароля: задайте его в разделе Параметры Windows → Учётные записи → Варианты входа.</string>
-    <string name="secretsApprovalCannotConfirmNoSensor">Этот компьютер не может подтвердить, что это вы, поэтому кнопки «Разрешить» здесь нет, и ни один телефон, Mac или ПК с Windows не одобряет использование секретов. У этого Mac нет датчика Touch ID: если он с чипом Apple, подключите Magic Keyboard с Touch ID, чтобы подтверждать с его помощью.</string>
+    <string name="secretsApprovalCannotConfirmNoSensor">Этот компьютер не может подтвердить, что это вы, поэтому кнопки «Разрешить» здесь нет, и ни один телефон, Mac или ПК с Windows не одобряет использование секретов. Этот Mac никогда не принимает свой пароль и не имеет датчика Touch ID: если он с чипом Apple, подключите Magic Keyboard с Touch ID, чтобы подтверждать с его помощью.</string>
     <string name="secretsApprovalChanged">Что-то из того, что использует этот запрос, изменилось, поэтому ничего не запущено. Член экипажа может запросить снова.</string>
     <string name="secretsApprovalChecked">Всё, что было проверено</string>
     <string name="secretsApprovalComputer">На компьютере</string>
@@ -6027,7 +6027,7 @@
     <string name="secretsBringPicks">Отметьте секреты, которые нужно перенести</string>
     <string name="secretsBringReplaces">Уже есть в Секретах, версия %1$s. Отметьте, чтобы заменить.</string>
     <string name="secretsDeny">Не сейчас</string>
-    <string name="secretsDevicesNeedsTouchId">%1$s сможет одобрять только с Touch ID. На Mac с чипом Apple подключите Magic Keyboard с Touch ID.</string>
+    <string name="secretsDevicesNeedsTouchId">%1$s никогда не принимает свой пароль и не имеет датчика Touch ID, поэтому пока не может одобрять. На Mac с чипом Apple подключите Magic Keyboard с Touch ID.</string>
     <string name="secretsDevicesNeedsWindowsHello">%1$s сможет одобрять только после настройки Windows Hello. На %1$s настройте PIN-код, отпечаток пальца или распознавание лица в разделе Параметры Windows → Учётные записи → Варианты входа.</string>
     <string name="secretsEnrollConfirmHere">Система попросит подтвердить.</string>
     <string name="secretsEnrollConfirmOn">%2$s не может подтвердить, что это вы, поэтому подтвердите это на %1$s: он запросит собственное подтверждение.</string>
@@ -6051,7 +6051,7 @@
         <item quantity="other">разрешить %1$s использования Секретов для их задач на компьютере %2$s</item>
     </plurals>
     <string name="secretsMacHomeCannotConfirm">%2$s не может подтвердить, что это вы, поэтому разрешите это использование на %1$s.</string>
-    <string name="secretsMacNoTouchId">Этот Mac не может одобрять использование секретов, пока у него нет Touch ID. На Mac с чипом Apple подключите Magic Keyboard с Touch ID или разрешите это использование на %1$s.</string>
+    <string name="secretsMacNoTouchId">Этот Mac никогда не принимает свой пароль и не имеет датчика Touch ID, поэтому не может одобрять использование секретов. На Mac с чипом Apple подключите Magic Keyboard с Touch ID или разрешите это использование на %1$s.</string>
     <string name="secretsMacSaveOnHomeTask">Сохраните решение на %1$s. Этот компьютер может разрешить только в этот раз или для этой задачи.</string>
     <string name="secretsMoveReasonApprovers">Перенести Секреты вашего старпома и устройства, одобряющие их использование, на устройство %1$s в запечатанном виде, чтобы открыть их могло только устройство %1$s.</string>
     <string name="secretsMoveReplaceReason">Использовать Секреты, которые старпом принёс с прежнего компьютера, заменить значения, сохранённые на этом компьютере, сбросить все сохранённые разрешения и оставить одобряющие устройства, которые он принёс.</string>
@@ -8651,7 +8651,7 @@
     <string name="settingsSecretsCrewOffNix">Установите Infinitary в системной конфигурации NixOS, а не в профиле пользователя: так устанавливается это подтверждение.</string>
     <string name="settingsSecretsCrewOffNoDesktop">У этого компьютера нет рабочего стола на собственном экране, где polkit мог бы вас спросить. Вместо этого настройте телефон, Mac или ПК с Windows, который будет одобрять использование секретов: на компьютере, который управляет вашим старпомом, включите «Одобряет использование секретов» в строке этого устройства в разделе Настройки → Устройства.</string>
     <string name="settingsSecretsCrewOffNoPassword">У вашей учётной записи Windows нет пароля, поэтому Windows нечего у вас спросить. Задайте пароль в разделе Параметры Windows → Учётные записи → Варианты входа; там же можно настроить Windows Hello.</string>
-    <string name="settingsSecretsCrewOffNoSensor">У этого компьютера нет датчика Touch ID, а Секреты принимают только Touch ID как подтверждение, что это вы, и никогда пароль. На Mac с чипом Apple подключите Magic Keyboard с Touch ID, чтобы подтверждать с его помощью.</string>
+    <string name="settingsSecretsCrewOffNoSensor">Этот Mac никогда не принимает свой пароль и не имеет датчика Touch ID, поэтому не может подтвердить, что это вы. На Mac с чипом Apple подключите Magic Keyboard с Touch ID, чтобы подтверждать здесь.</string>
     <string name="settingsSecretsCrewOffNote">Выключено, пока этот компьютер не сможет подтвердить, что это вы</string>
     <string name="settingsSecretsCrewOffNoteThere">Выключено, пока компьютер %1$s не сможет подтвердить, что это вы</string>
     <string name="settingsSecretsCrewOffOther">Запускайте Infinitary из своего сеанса рабочего стола, в который вы вошли: там приложение может подтвердить, что это вы.</string>
@@ -8700,6 +8700,16 @@
     <string name="settingsSecretsMove">Перенести из другого хранилища</string>
     <string name="settingsSecretsMoveDraft">С помощью одного члена экипажа на вашем собственном компьютере перенесите мои секреты в Infinitary из\u0020</string>
     <string name="settingsSecretsNamePlaceholder">Например, Публикация сайта</string>
+    <string name="settingsSecretsNeverPassword">Никогда не принимать пароль этого Mac</string>
+    <string name="settingsSecretsNeverPasswordOff">Пароль этого Mac одобряет использование секретов, как и Touch ID. Включите это на Mac, за которым никто не сидит, чтобы его использование одобрялось на вашем телефоне или другом компьютере.</string>
+    <string name="settingsSecretsNeverPasswordOffNote">Чтобы выключить это, нужен Touch ID на этом Mac.</string>
+    <string name="settingsSecretsNeverPasswordOffNoteThere">Чтобы выключить это, нужен Touch ID на %1$s.</string>
+    <string name="settingsSecretsNeverPasswordOn">Использование секретов здесь одобряется на вашем телефоне или другом компьютере либо с Touch ID на этом Mac. Пароль этого Mac никогда не принимается, поэтому программа, которая его знает, не может их одобрить.</string>
+    <string name="settingsSecretsNeverPasswordReason">снова принимать пароль этого Mac для использования секретов</string>
+    <string name="settingsSecretsNeverPasswordRefused">Touch ID не подтвердил, что это вы, поэтому этот Mac по-прежнему никогда не принимает свой пароль.</string>
+    <string name="settingsSecretsNeverPasswordSavedOff">Этот Mac снова принимает свой пароль для использования секретов.</string>
+    <string name="settingsSecretsNeverPasswordSavedOn">Этот Mac больше не принимает свой пароль для использования секретов.</string>
+    <string name="settingsSecretsNeverPasswordUnsaved">Этот Mac не смог сохранить это изменение. Попробуйте ещё раз.</string>
     <string name="settingsSecretsNewRefused">Этот компьютер не может подтвердить, что это вы, поэтому ни один член экипажа не смог бы использовать новый секрет. Ничего не сохранено.</string>
     <string name="settingsSecretsNoExport">Экспорт не сохранён.</string>
     <string name="settingsSecretsNoHistory">Записанной истории нет.</string>

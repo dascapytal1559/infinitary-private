@@ -235,6 +235,9 @@ export function runWorkMode(args: readonly string[], mainDir: string): void {
     : nativeStandbyLock({
         platform: hostPlatform(),
         flavor: place.flavor,
+        // The app's own folder, whose work folder this is: one answer to
+        // Never accept this Mac's password for the window and the work.
+        dataDir: dirname(place.dataDir),
       });
 
   // The yes at this computer asks its person with a notification while the work runs here.

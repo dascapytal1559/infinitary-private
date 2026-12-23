@@ -5898,7 +5898,7 @@
     <string name="secretsApprovalAskedApp">Prosi o to samo Infinitary, a nie zadanie.</string>
     <string name="secretsApprovalCannotConfirm">Ten komputer nie może potwierdzić, że to ty, więc nie oferuje przycisku „Zezwól”, a żaden telefon, Mac ani komputer z Windows nie zatwierdza użyć sekretów. W Linuksie to potwierdzanie instaluje pakiet .deb lub .rpm; AppImage tego nie potrafi.</string>
     <string name="secretsApprovalCannotConfirmNoPassword">Ten komputer nie może potwierdzić, że to ty, więc nie oferuje przycisku „Zezwól”, a żaden telefon, Mac ani komputer z Windows nie zatwierdza użyć sekretów. Twoje konto Windows nie ma hasła: ustaw je w Ustawieniach systemu Windows, w sekcji Konta, Opcje logowania.</string>
-    <string name="secretsApprovalCannotConfirmNoSensor">Ten komputer nie może potwierdzić, że to ty, więc nie oferuje przycisku „Zezwól”, a żaden telefon, Mac ani komputer z Windows nie zatwierdza użyć sekretów. Ten Mac nie ma czytnika Touch ID: jeśli ma czip Apple, sparuj Magic Keyboard z Touch ID, aby potwierdzać za jego pomocą.</string>
+    <string name="secretsApprovalCannotConfirmNoSensor">Ten komputer nie może potwierdzić, że to ty, więc nie oferuje przycisku „Zezwól”, a żaden telefon, Mac ani komputer z Windows nie zatwierdza użyć sekretów. Ten Mac nigdy nie przyjmuje swojego hasła i nie ma czytnika Touch ID: jeśli ma czip Apple, sparuj Magic Keyboard z Touch ID, aby potwierdzać za jego pomocą.</string>
     <string name="secretsApprovalChanged">Coś, czego użyłaby ta prośba, zmieniło się, więc nic nie uruchomiono. Członek załogi może poprosić ponownie.</string>
     <string name="secretsApprovalChecked">Wszystko, co sprawdzono</string>
     <string name="secretsApprovalComputer">Na komputerze</string>
@@ -6027,7 +6027,7 @@
     <string name="secretsBringPicks">Zaznacz każdy sekret do przeniesienia</string>
     <string name="secretsBringReplaces">Już jest w Sekretach, wersja %1$s. Zaznacz, aby go zastąpić.</string>
     <string name="secretsDeny">Nie teraz</string>
-    <string name="secretsDevicesNeedsTouchId">Komputer %1$s wymaga Touch ID, zanim będzie mógł zatwierdzać. Na Macu z czipem Apple sparuj Magic Keyboard z Touch ID.</string>
+    <string name="secretsDevicesNeedsTouchId">Komputer %1$s nigdy nie przyjmuje swojego hasła i nie ma czytnika Touch ID, więc nie może jeszcze zatwierdzać. Na Macu z czipem Apple sparuj Magic Keyboard z Touch ID.</string>
     <string name="secretsDevicesNeedsWindowsHello">Komputer %1$s wymaga Windows Hello, zanim będzie mógł zatwierdzać. Na komputerze %1$s skonfiguruj PIN, odcisk palca lub twarz w Ustawieniach systemu Windows: Konta, Opcje logowania.</string>
     <string name="secretsEnrollConfirmHere">System poprosi cię o potwierdzenie.</string>
     <string name="secretsEnrollConfirmOn">%2$s nie może potwierdzić, że to ty, więc potwierdź to na komputerze %1$s, który poprosi o własne potwierdzenie.</string>
@@ -6051,7 +6051,7 @@
         <item quantity="other">zezwolić na %1$s użycia sekretów w ich zadaniach na komputerze %2$s</item>
     </plurals>
     <string name="secretsMacHomeCannotConfirm">Komputer %2$s nie może potwierdzić, że to ty, więc zezwól na to użycie tutaj: %1$s.</string>
-    <string name="secretsMacNoTouchId">Ten Mac nie może zatwierdzać użyć sekretów, dopóki nie będzie miał Touch ID. Na Macu z czipem Apple sparuj Magic Keyboard z Touch ID albo zezwól na to użycie na komputerze %1$s.</string>
+    <string name="secretsMacNoTouchId">Ten Mac nigdy nie przyjmuje swojego hasła i nie ma czytnika Touch ID, więc nie może zatwierdzać użyć sekretów. Na Macu z czipem Apple sparuj Magic Keyboard z Touch ID albo zezwól na to użycie na komputerze %1$s.</string>
     <string name="secretsMacSaveOnHomeTask">Decyzję zapiszesz na komputerze %1$s. Ten komputer może zezwolić tylko tym razem albo dla tego zadania.</string>
     <string name="secretsMoveReasonApprovers">Przenieś Sekrety twojego pierwszego oficera i zatwierdzające urządzenia na urządzenie %1$s, zapieczętowane tak, aby mogło je otworzyć tylko urządzenie %1$s.</string>
     <string name="secretsMoveReplaceReason">Użyj Sekretów, które twój pierwszy oficer przyniósł z poprzedniego komputera, zastąp wartości zapisane na tym komputerze, zresetuj wszystkie zapisane uprawnienia i zachowaj zatwierdzające urządzenia, które przyniósł.</string>
@@ -8651,7 +8651,7 @@
     <string name="settingsSecretsCrewOffNix">Zainstaluj Infinitary w konfiguracji systemu NixOS zamiast w profilu użytkownika: to instaluje potwierdzanie.</string>
     <string name="settingsSecretsCrewOffNoDesktop">Ten komputer nie ma pulpitu przy własnym ekranie, gdzie polkit mógłby cię zapytać. Zamiast tego skonfiguruj telefon, Maca lub komputer z systemem Windows do zatwierdzania użyć sekretów: na komputerze, który steruje twoim pierwszym oficerem, włącz „Zatwierdza użycia sekretów” w wierszu tego urządzenia w sekcji Ustawienia → Urządzenia.</string>
     <string name="settingsSecretsCrewOffNoPassword">Twoje konto Windows nie ma hasła, więc Windows nie ma o co cię zapytać. Ustaw hasło w Ustawieniach systemu Windows, w sekcji Konta, Opcje logowania, gdzie możesz też skonfigurować Windows Hello.</string>
-    <string name="settingsSecretsCrewOffNoSensor">Ten komputer nie ma czytnika Touch ID, a Sekrety przyjmują tylko Touch ID jako potwierdzenie, że to ty, nigdy hasło. Na Macu z czipem Apple sparuj Magic Keyboard z Touch ID, aby potwierdzać za jego pomocą.</string>
+    <string name="settingsSecretsCrewOffNoSensor">Ten Mac nigdy nie przyjmuje swojego hasła i nie ma czytnika Touch ID, więc nie może potwierdzić, że to ty. Na Macu z czipem Apple sparuj Magic Keyboard z Touch ID, aby potwierdzać tutaj.</string>
     <string name="settingsSecretsCrewOffNote">Wyłączone, dopóki ten komputer nie będzie mógł potwierdzić, że to ty</string>
     <string name="settingsSecretsCrewOffNoteThere">Wyłączone, dopóki komputer %1$s nie będzie mógł potwierdzić, że to ty</string>
     <string name="settingsSecretsCrewOffOther">Uruchom Infinitary z własnej sesji pulpitu, w której jesteś zalogowany, bo tam może potwierdzić, że to ty.</string>
@@ -8700,6 +8700,16 @@
     <string name="settingsSecretsMove">Przenieś z innego narzędzia</string>
     <string name="settingsSecretsMoveDraft">Z jednym członkiem załogi na moim własnym komputerze przenieś moje sekrety do Infinitary z\u0020</string>
     <string name="settingsSecretsNamePlaceholder">Na przykład: Wdrażanie strony</string>
+    <string name="settingsSecretsNeverPassword">Nigdy nie przyjmuj hasła tego Maca</string>
+    <string name="settingsSecretsNeverPasswordOff">Hasło tego Maca zatwierdza użycia sekretów, tak jak Touch ID. Włącz to na Macu, przy którym nikt nie siedzi, aby jego użycia były zatwierdzane na twoim telefonie lub innym komputerze.</string>
+    <string name="settingsSecretsNeverPasswordOffNote">Wyłączenie wymaga Touch ID na tym Macu.</string>
+    <string name="settingsSecretsNeverPasswordOffNoteThere">Wyłączenie wymaga Touch ID na komputerze %1$s.</string>
+    <string name="settingsSecretsNeverPasswordOn">Użycia sekretów tutaj są zatwierdzane na twoim telefonie lub innym komputerze albo przez Touch ID na tym Macu. Hasło tego Maca nigdy nie jest przyjmowane, więc program, który je zna, nie może ich zatwierdzić.</string>
+    <string name="settingsSecretsNeverPasswordReason">ponownie przyjmować hasło tego Maca przy użyciach sekretów</string>
+    <string name="settingsSecretsNeverPasswordRefused">Touch ID nie potwierdził, że to ty, więc ten Mac nadal nigdy nie przyjmuje swojego hasła.</string>
+    <string name="settingsSecretsNeverPasswordSavedOff">Ten Mac znowu przyjmuje swoje hasło przy użyciach sekretów.</string>
+    <string name="settingsSecretsNeverPasswordSavedOn">Ten Mac nie przyjmuje już swojego hasła przy użyciach sekretów.</string>
+    <string name="settingsSecretsNeverPasswordUnsaved">Ten Mac nie mógł zapisać tej zmiany. Spróbuj ponownie.</string>
     <string name="settingsSecretsNewRefused">Ten komputer nie może potwierdzić, że to ty, więc żaden członek załogi nie mógłby użyć nowego sekretu. Niczego nie zachowano.</string>
     <string name="settingsSecretsNoExport">Nie zapisano eksportu.</string>
     <string name="settingsSecretsNoHistory">Brak zapisanej historii.</string>

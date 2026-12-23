@@ -28,8 +28,25 @@ export interface FreshAuthentication {
    * ID confirms here, which names the way out. Only a Mac answers it.
    */
   lacksSensor?(): Promise<boolean>;
+  /** Never accept this Mac's password (`PasswordSwitch`). Only a Mac carries it. */
+  passwordSwitch?: PasswordSwitch;
   confirm(reason: string): Promise<boolean>;
 }
+
+/** A Mac's answer to Never accept this Mac's password: Touch ID alone, or the login password too. */
+export type PasswordChoice = "never" | "accept";
+
+/**
+ * Settings -> Secrets' Never accept this Mac's password (docs/secrets.md,
+ * "Never accept this Mac's password"). `on` reads whether only Touch ID confirms the person
+ * here: the person's saved choice, or before one, whether this Mac has no
+ * Touch ID sensor. `set` saves the person's choice and answers whether it was
+ * kept; its caller confirms the person first before turning it off.
+ */
+export type PasswordSwitch = {
+  on(): boolean;
+  set(on: boolean): Promise<boolean>;
+};
 
 /** An opaque, single-use, in-process proof. Only `LocalApprovals.confirm` makes one. */
 export type LocalProof = { readonly kind: "local" };

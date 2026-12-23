@@ -889,12 +889,14 @@ export async function startApp(
       // This computer's own lock, should the first mate start here from a
       // copy it kept (docs/devices.md, "Secrets on a computer that keeps a copy").
       const standbyLock =
-        ownSecrets &&
-        nativeStandbyLock({
-          platform: hostPlatform(),
-          flavor: userDataChoice.kind === "flavor" ? userDataChoice.flavor : undefined,
-          window: confirmationWindow,
-        });
+        ownSecrets && userDataChoice.kind === "flavor"
+          ? nativeStandbyLock({
+              platform: hostPlatform(),
+              flavor: userDataChoice.flavor,
+              dataDir: userDataChoice.dir,
+              window: confirmationWindow,
+            })
+          : undefined;
       // This Mac's own approval key, which a move carries to the new home
       // so this computer approves there once it is its window
       // (docs/devices.md, "Approving devices in a move").

@@ -1,6 +1,7 @@
 import koffi from "koffi";
 import { hostPlatform } from "../../core/platform";
 import type { FreshAuthentication } from "../../core/secrets/approvals";
+import type { PasswordChoiceStore } from "./passwordChoice";
 
 /**
  * Fresh system authentication on macOS (docs/secrets.md, "Trusted
@@ -33,12 +34,14 @@ export type DarwinAuthenticationOptions = {
   /** Copy to a paired Mac requires Touch ID without password or watch fallback. */
   touchIdOnly?: boolean;
   /**
-   * Touch ID only where this Mac has no Touch ID sensor, so its login password
-   * alone confirms nobody: whoever holds that password, such as a program on a
-   * headless Mac, could otherwise approve its own Secrets ask. A Mac with a
-   * sensor keeps Touch ID, a paired watch or the password.
+   * The person's answer to Never accept this Mac's password, which makes Touch
+   * ID alone confirm here. Before they answer, a Mac with no Touch ID sensor
+   * never accepts its password: there it is the only factor, and whoever holds
+   * it, such as a program on a headless Mac, could otherwise approve its own
+   * Secrets ask. A Mac with a sensor keeps Touch ID, a paired watch or the
+   * password until the person turns it on.
    */
-  touchIdOnlyWithoutSensor?: boolean;
+  password?: PasswordChoiceStore;
   /**
    * Never show the system's prompt: the confirmation then always fails. For a
    * check that the binding answers without a person, never for the app.
@@ -56,11 +59,15 @@ export function createDarwinFreshAuthentication(
     return undefined;
   }
   const bound = binding;
-  // Read on each call, so pairing a Magic Keyboard with Touch ID counts at once.
+  const store = options.password;
+  // Read on each call, so a changed choice, or pairing a Magic Keyboard with
+  // Touch ID before any choice, counts at once.
+  const neverPassword = () => {
+    const chosen = store?.read();
+    return chosen === undefined ? !bound.hasTouchId() : chosen === "never";
+  };
   const policy = () =>
-    options.touchIdOnly || (options.touchIdOnlyWithoutSensor && !bound.hasTouchId())
-      ? BIOMETRICS
-      : DEVICE_OWNER;
+    options.touchIdOnly || (store && neverPassword()) ? BIOMETRICS : DEVICE_OWNER;
   return {
     available: async () => {
       try {
@@ -69,14 +76,25 @@ export function createDarwinFreshAuthentication(
         return false;
       }
     },
-    ...(options.touchIdOnlyWithoutSensor
+    ...(store
       ? {
           lacksSensor: async () => {
             try {
-              return !bound.hasTouchId();
+              return neverPassword() && !bound.hasTouchId();
             } catch {
               return false;
             }
+          },
+          passwordSwitch: {
+            on: () => {
+              try {
+                return neverPassword();
+              } catch {
+                // A Mac whose sensor cannot be read keeps the stricter answer.
+                return true;
+              }
+            },
+            set: (on: boolean) => store.save(on ? "never" : "accept"),
           },
         }
       : {}),

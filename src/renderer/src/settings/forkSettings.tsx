@@ -22,6 +22,8 @@ export const FORK_SETTINGS: Readonly<Record<string, "row" | "heading">> = {
   "project-groups": "heading",
   "project-labels": "row",
   "theme-follow": "row",
+  // Settings → Secrets → Management, in place of upstream's sensor test on a Mac.
+  "never-password": "row",
 };
 
 /** The sections only this fork has, each marked on its tab. */
