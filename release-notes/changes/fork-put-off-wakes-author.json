@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "fork-put-off-wakes-author",
+      "kind": "improvement",
+      "title": "A put-off card wakes its author before it comes back",
+      "body": "A card you put off with Not until now comes back after the crewmate or first mate who wrote it has brought its facts up to date, instead of as it was when you put it off.",
+      "area": "fork",
+      "noPicture": "A fork build's note shows no pictures.",
+      "noDocsSite": "This fork publishes no help site.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}
