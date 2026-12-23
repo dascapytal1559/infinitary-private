@@ -321,7 +321,9 @@ extension PhoneJourney {
         tapOnPhone(app.buttons["send-message"])
         _ = try await home("talk-sent")
         XCTAssertTrue(reply.waitForPresence(timeout: 10), "A new reply arrives above the message box")
-        if app.keyboards.firstMatch.exists { try await dismissKeyboardForProbe() }
+        // Send takes the box's focus (MessageComposer), so the keyboard is already leaving. On the iOS 27.3 simulator one
+        // read could still find it on its way out, after its Done button had gone, and a dismiss then waited for nothing.
+        XCTAssertTrue(app.keyboards.firstMatch.waitForAbsence(timeout: 10), "Sending closes the keyboard: \(app.debugDescription)")
         waitForSteadyTarget(card)
         picture("duo-reply-arrived", activeWindow: true)
         // Return must not press Show panels behind the Conversation, even if Tab had selected it.

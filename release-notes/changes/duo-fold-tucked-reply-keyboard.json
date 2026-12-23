@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "duo-fold-tucked-reply-keyboard",
+      "reason": "The phone check's fold part waits for the keyboard that Send closes to leave, instead of reading it once while it may still be on its way out. Only a test changes; the app is unchanged."
+    }
+  ]
+}
