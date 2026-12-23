@@ -1,8 +1,8 @@
-/** INF-64 piece 2's native gate: disposable real home, simulators sized to the Mac, no signing. */
+/** INF-64 piece 2's native gate: disposable real home, one simulator unless named, no signing. */
 import { type ChildProcess, execFile, spawn } from "node:child_process";
 import { createHash } from "node:crypto";
 import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
-import { availableParallelism, totalmem, userInfo } from "node:os";
+import { userInfo } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { createInterface } from "node:readline";
 import { parseArgs, promisify } from "node:util";
@@ -31,7 +31,7 @@ import { checkPhoneBundleLoads } from "./phone-bundle-loads.ts";
 import { endPhoneHang, PHONE_COMMAND_BUDGET_MS, PHONE_WRAP_UP_BUDGET_MS, PhoneDeadlinePassed, phoneCommandBudget, phoneCommandName, phonePartBudget, withinPhoneDeadline } from "./phone-deadlines.ts";
 import { startPhoneGuestObserver } from "./phone-guest-observer.ts";
 import { buildPhoneFaceId, PHONE_BOOT_BUDGET_MS, PHONE_FACE_ID_BUDGET_MS, PHONE_PREWARM_BUDGET_MS, phoneFaceIdStarted, phonePrewarmFinished, phoneSharedCacheFolder, phoneSimulator, phoneSimulatorBooted, phoneSimulatorInEnglish, phoneXcode, quietPhoneSimulatorPosterBoard, removeEmptyPhoneSharedCache } from "./phone-simulator.ts";
-import { devicePartNames, PHONE_APP, PHONE_STORE_TEST, devicePhotos, endPhoneGate, firstPhoneLanes, macTestFilter, partHinge, PHONE_DEVICES, PHONE_PARTS, partOnMac, partPlanEdits, partPlanPath, type PhoneWork, phoneWork, phoneWorkPast, runSideBySide, type PhoneDevice, type PhoneJob, type PhonePassEnd, phonePassName, phoneCasesEnded, phoneSelectedCases, phoneSelectionRunsJourney, phoneTestSelection, phoneTestsStarted, phoneAnimationWaits, phoneExecutionArguments, phoneLanePlan, phoneLanes, phonePasses, phoneStopsEarly, PHONE_PART_TIMES, partTimes, runDeviceLanes } from "./phone-test-plan.ts";
+import { devicePartNames, PHONE_APP, PHONE_STORE_TEST, devicePhotos, endPhoneGate, firstPhoneLanes, macTestFilter, partHinge, PHONE_DEVICES, PHONE_PARTS, partOnMac, partPlanEdits, partPlanPath, type PhoneWork, phoneWork, phoneWorkPast, runSideBySide, type PhoneDevice, type PhoneJob, type PhonePassEnd, phonePassName, phoneCasesEnded, phoneSelectedCases, phoneSelectionRunsJourney, phoneTestSelection, phoneTestsStarted, phoneAnimationWaits, phoneExecutionArguments, phoneLanePlan, PHONE_SIMULATORS, phonePasses, phoneStopsEarly, PHONE_PART_TIMES, partTimes, runDeviceLanes } from "./phone-test-plan.ts";
 
 // INF-800: with CI mode on, the phone check runs only through CI (docs/testing.md).
 const refusal = ciModeRefusal("phone");
@@ -75,9 +75,9 @@ const { values } = parseArgs({ options: {
   "tool-test": { type: "string", multiple: true },
   // Local repeats stop at their first failed part; CI chooses fail-fast or full discovery explicitly.
   "stop-early": { type: "boolean", default: phoneStopsEarly(process.env) },
-  // INF-4241 piece 3: how many simulated devices run at once, as many as this Mac's processors and memory hold
-  // (`phoneLanes`); the devices share them, and a device with several shares its parts among them.
-  simulators: { type: "string", default: String(phoneLanes({ processors: availableParallelism(), memoryBytes: totalmem() })) },
+  // INF-4241 piece 3: how many simulated devices run at once, one unless named (`PHONE_SIMULATORS`); the devices
+  // share them, and a device with several shares its parts among them.
+  simulators: { type: "string", default: String(PHONE_SIMULATORS) },
   // One part on one device: its test plan from the gate's build, and the simulator the gate started for it.
   xctestrun: { type: "string" },
   simulator: { type: "string" },

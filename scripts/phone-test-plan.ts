@@ -820,20 +820,24 @@ export function partTimes(text: string | undefined, parts: readonly { name: stri
  * a check of every part dealt into jobs joins from them (`joinPhonePassTimes`, INF-7175). */
 export const PHONE_PART_TIMES = "scripts/phone-part-times.json";
 
-/** INF-4308 (the captain's "Build on two at once"): what one simulated device and its share of the gate need of the
- * Mac. On a compute Mac VM of 10 processor cores and 9 GiB, two simulated devices at once passed every part with each
- * part 1.3 times slower and 0.4 GB of swap at most; three swapped 1.5 GB, kept the processors 87% busy and failed a
- * test from the load. INF-2101's 4-core VMs could not hold two. */
-export const PHONE_LANE_NEEDS = { processors: 4, memoryMib: 4096 } as const;
+/** What one simulated device and its share of the gate need of the Mac, the load line's ask for each simulator a gate
+ * runs at once (`phoneRunNeeds`). Measured on a 16-core, 64 GiB Mac with nothing else in its load line: twelve gates of
+ * the same eight iPhone parts, three each at one to four simulators, every one passing. Each further simulator added
+ * about 3.5 processors at the 90th percentile of the parts' readings, and one alone used 6.8 there; from three on the
+ * gate used every free processor. Memory as the line counts it, the gate's programs by resident memory and each
+ * simulator's by physical footprint (INF-662), was 15.0, 29.1, 41.5 and 50.8 GiB at the 90th percentile, about 12 GiB
+ * a simulator and 3 GiB for the gate, and four simulators raised macOS's memory warning in every run. That sum counts
+ * memory the simulators share more than once, so it overstates what they hold: INF-4308's compute Mac VM of 10
+ * processor cores and 9 GiB ran two with 0.4 GB of swap at most. */
+export const PHONE_LANE_NEEDS = { processors: 4, memoryMib: 12_288 } as const;
 
-/** How many simulated devices a Mac runs at once: one for each 4 processor cores and each 4 GiB of memory, whichever
- * gives fewer, and always one. Today's 10-core, 9 GiB compute VMs run two. */
-export function phoneLanes({ processors, memoryBytes }: { processors: number; memoryBytes: number }): number {
-  return Math.max(1, Math.min(Math.floor(processors / PHONE_LANE_NEEDS.processors),
-    Math.floor(memoryBytes / (PHONE_LANE_NEEDS.memoryMib * 1024 ** 2))));
-}
+/** The captain's "one simulator per Mac to match upstreams": a gate runs one simulated device at a time unless
+ * `--simulators` names more. On that 16-core Mac a gate of eight parts took 7.7 minutes with one, 5.8 with two and 5.7
+ * with three. A run asking more than half of what the line gives one run with nothing else running, 6.4 processors
+ * there, starts only when the line is nearly empty (docs/heavy-runs.md), and only one simulator's ask stays under it. */
+export const PHONE_SIMULATORS = 1;
 
-/** INF-6407: how many of `phoneLanes`' places one simulated device of each kind takes; a kind not named takes one.
+/** INF-6407: how many of a gate's `--simulators` places one simulated device of each kind takes; a kind not named takes one.
  * On the compute Mac VMs of 10 processor cores and 9 GiB, an iPhone Duo beside another simulated device slowed both
  * 1.8 to 3.6 times: its fold part's test took 257 to 275 seconds there against 145 alone on a rented Mac's VM, and
  * the iPad's panels part ran past its three-minute allowance twice, once while the Duo started beside it and once

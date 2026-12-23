@@ -177,7 +177,7 @@ describe.skipIf(process.platform === "win32")("Mac check commands without admiss
           // INF-2202: ordinary and release calls check their device in the guest, even with a
           // stale clone switch or a host-looking sysctl reading (one job per device, INF-2970's fix 1).
           expect(args.at(-1)).toMatch(/\/phone\/iphone$/);
-          // INF-4241 piece 3: the gate sizes its simulators to the phone Mac itself (phoneLanes).
+          // The gate picks its own simulator count (PHONE_SIMULATORS), so the workflow names none.
           expect(args).not.toContain("--simulators");
           expect(args).not.toContain("--part");
           console.info(

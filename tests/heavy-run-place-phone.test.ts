@@ -15,7 +15,8 @@ import { scratchDir } from "./helpers/scratchDirs";
  * Fixture: the real task channel, command processes and native wrappers over
  * a disposable line with no reading, so the gate never leaves the line's wait.
  * The gate names how many simulated devices it runs at once: left out, it
- * sizes them to the Mac it runs on (INF-4241 piece 3), and its needs with it.
+ * runs one, whatever the Mac (the captain: "one simulator per Mac to match
+ * upstreams"), and asks one simulator's needs.
  * HOS-113: 10.5 GiB of a killed gate's simulators and scratch waited behind
  * that line, so the gate removes them before it asks. A stand-in `xcrun`
  * answers a simulator list read on the Mac mini and records each command, so
@@ -114,6 +115,37 @@ describe.runIf(process.platform === "darwin")(
           process.kill(group, "SIGKILL");
         } catch {}
       }
+    });
+
+    // The captain on INF-758: "We want one simulator per Mac to match upstreams." A gate of the iPhone and the iPad
+    // that names no count asks for one simulator, measured on a 16-core, 64 GiB Mac at 15.0 GiB at the 90th
+    // percentile of the line's readings, and not for as many as the Mac's processors and memory would hold.
+    it("a local phone gate that names no simulator count asks the line for one simulator's needs", async () => {
+      const { shell, runs } = await computerLine();
+      const evidence = scratchDir("infinitary-heavy-phone-evidence-");
+      const killed = killedGate(shell("phone"));
+      const gate = start(
+        process.execPath,
+        ["scripts/test-phone.ts", "--both", "--evidence", evidence],
+        { ...killed.env, INFINITARY_CHECKS: "local" },
+        true,
+      );
+      const group = -(gate.child.pid as number);
+      try {
+        await expect.poll(runs).toEqual([
+          {
+            taskId: "phone",
+            state: "waiting",
+            demand: declared("phone", { processors: 4, memoryMib: 16_384 }),
+          },
+        ]);
+      } finally {
+        try {
+          process.kill(group, "SIGKILL");
+        } catch {}
+      }
+      await gate.exited;
+      await expect.poll(runs).toEqual([]);
     });
   },
 );
