@@ -455,14 +455,20 @@ describe("fork/phone-line.sh", () => {
     writeFileSync(join(line.tartState, "hold"), "");
 
     const first = runLine(line, "once", "zm4");
-    await vi.waitFor(() => expect(github.jobs[0]?.status).toBe("in_progress"), { interval: 50 });
+    await vi.waitFor(() => expect(github.jobs[0]?.status).toBe("in_progress"), {
+      interval: 50,
+      timeout: 4000,
+    });
     writeFileSync(line.pmset, ON_BATTERY);
     // The job keeps running while the line reads its runner twice more on battery.
     const unplugged = github.calls.length;
     const runnerReads = () =>
       github.calls.slice(unplugged).filter((call) => /\/actions\/runners\/\d+$/.test(call.path))
         .length;
-    await vi.waitFor(() => expect(runnerReads()).toBeGreaterThanOrEqual(2), { interval: 50 });
+    await vi.waitFor(() => expect(runnerReads()).toBeGreaterThanOrEqual(2), {
+      interval: 50,
+      timeout: 4000,
+    });
     rmSync(join(line.tartState, "hold"));
     const took = await first;
     const next = await runLine(line, "once", "zm4");

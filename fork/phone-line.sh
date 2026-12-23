@@ -124,7 +124,9 @@ api() {
 # softnet runs as root, which the administrator step gives it. Softnet then
 # refuses every destination that is not globally routable: the home network,
 # the tailnet's 100.64.0.0/10 and link-local addresses, all but its own
-# gateway, which answers DNS. A list of private ranges passed to
+# gateway. That gateway is the Mac itself: it answers DNS, and the guest
+# reaches it on every port, so a service listening on all of the Mac's
+# interfaces is open to the job. A list of private ranges passed to
 # --net-softnet-block would also match that gateway, which softnet places in
 # one of them, and cut DNS.
 softnet_isolated() {
