@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "fork-front-card-test-fixtures",
+      "reason": "Lend the front-card table to a migration test's older card store and give the front card's phone phrases an iPhone-only reason, so two unit tests pass again; only how the project is checked changes."
+    }
+  ]
+}
