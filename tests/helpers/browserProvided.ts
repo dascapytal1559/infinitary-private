@@ -154,6 +154,7 @@ declare module "vitest/browser" {
     wordGesturesInFrame(title: string, gestures: WordGesture[]): Promise<void>;
     clickInFrame(title: string, selector: string, at: { x: number; y: number }): Promise<void>;
     pressMouseOn(selector: string): Promise<void>;
+    wheelOn(selector: string, deltas: number[]): Promise<void>;
     releaseMouse(): Promise<void>;
     clearCookies(): Promise<void>;
     collectGarbage(): Promise<void>;

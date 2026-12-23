@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "fork-thread-slow-scroll",
+      "kind": "fix",
+      "title": "A slow scroll up leaves a thread's foot",
+      "body": "A card's thread now moves when you scroll up from its latest message slowly, instead of nudging and going back to the bottom.",
+      "area": "fork",
+      "noPicture": "A fork build's note shows no pictures.",
+      "noDocsSite": "This fork publishes no help site.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

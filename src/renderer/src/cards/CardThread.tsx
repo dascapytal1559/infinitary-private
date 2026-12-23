@@ -998,9 +998,11 @@ export function MessageList({
   // message or a tail that grows the list leaves it true until the list
   // follows, so only the reader's own scroll ends following.
   const atFoot = useRef(true);
-  // Where the list stood when it last measured: a scroll that moved it up
-  // from there is the reader's own (`scrolled`).
+  // Where the list stood when it last measured, and how far it could scroll
+  // then: a scroll that moved it up from there is the reader's own
+  // (`scrolled`).
   const measuredTop = useRef(0);
+  const measuredRoom = useRef(0);
   const [above, setAbove] = useState(false);
   const [unread, setUnread] = useState<Unread | null>(null);
   // How many messages the list has placed; it opens at its foot.
@@ -1011,6 +1013,7 @@ export function MessageList({
     const foot = node.scrollHeight - node.scrollTop - node.clientHeight <= FOLLOW_SLACK_PX;
     atFoot.current = foot;
     measuredTop.current = node.scrollTop;
+    measuredRoom.current = node.scrollHeight - node.clientHeight;
     setAbove(!foot);
     if (foot) setUnread(null);
   }, []);
@@ -1020,11 +1023,18 @@ export function MessageList({
   // reply opens the thread - and before the resize observer follows again:
   // read as it stands, it would put a reader who never scrolled above the
   // foot. A following list goes back to its foot instead; a pixel of
-  // rounding is not a scroll.
+  // rounding is not a scroll. Only a list whose room changed settled: where
+  // it did not, any move up is the reader's, and a trackpad's slow scroll
+  // moves a pixel at a time, which going back would hold at the foot.
   const scrolled = useCallback(() => {
     const node = listRef.current;
     if (!node) return;
-    if (atFoot.current && node.scrollTop >= measuredTop.current - 1) toFoot(node);
+    if (
+      atFoot.current &&
+      node.scrollHeight - node.clientHeight !== measuredRoom.current &&
+      node.scrollTop >= measuredTop.current - 1
+    )
+      toFoot(node);
     measure();
   }, [measure]);
   // biome-ignore lint/correctness/useExhaustiveDependencies: a message or the tail is the trigger; `messages` is read as it stands then.

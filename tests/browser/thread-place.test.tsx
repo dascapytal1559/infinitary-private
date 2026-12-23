@@ -1,6 +1,6 @@
 import type { CardMessage, CardThread } from "@shared/cards";
 import { expect, test } from "vitest";
-import { page, userEvent } from "vitest/browser";
+import { commands, page, userEvent } from "vitest/browser";
 import { threadJumpWords } from "../../src/renderer/src/cards/threadWords";
 import { type FakeBridge, fakeBridge } from "./bridge";
 import { seededHome } from "./freshHome";
@@ -141,6 +141,16 @@ const topInList = async (id: number) => {
 
 test("a thread holds the place read above, counts what arrives below, and follows at its foot", async () => {
   const { bridge, say, busy } = await filledThread();
+  // A slow scroll up from the foot moves the list, a pixel at a time as a
+  // trackpad's slow scroll does. The bug this guards: the list read each
+  // pixel as rounding and went back to its foot, so the scroll nudged and
+  // the thread stayed at the bottom.
+  const aboveFoot = () => list().scrollHeight - list().clientHeight - list().scrollTop;
+  expect(aboveFoot()).toBe(0);
+  await commands.wheelOn("[data-card-thread] [data-thread-messages]", Array(40).fill(-1));
+  await expect.poll(aboveFoot).toBe(40);
+  await expect.poll(() => jump()?.textContent).toBe(threadJumpWords(0));
+
   // The captain scrolls back to the start: the jump down shows its plain arrow.
   list().scrollTop = 0;
   await expect.poll(() => jump()?.textContent).toBe(threadJumpWords(0));

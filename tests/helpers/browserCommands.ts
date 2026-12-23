@@ -275,6 +275,30 @@ const pressMouseOn: BrowserCommand<[selector: string]> = async (context, selecto
   await context.page.mouse.down();
 };
 
+/**
+ * The browser's own mouse wheel turned over the middle of the element
+ * `selector` finds in the test's own page, once for each delta, in CSS
+ * pixels: a delta of -1 is the smallest move up a trackpad's slow scroll
+ * makes on a display of one pixel to the point. Each turn waits for the page
+ * to draw it before the next, as a scroll's own events come a frame apart.
+ */
+const wheelOn: BrowserCommand<[selector: string, deltas: number[]]> = async (
+  context,
+  selector,
+  deltas,
+) => {
+  const target = (await context.frame()).locator(selector).first();
+  const box = await target.boundingBox();
+  if (!box) throw new Error(`${selector} is not drawn`);
+  await context.page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  for (const deltaY of deltas) {
+    await context.page.mouse.wheel(0, deltaY);
+    await target.evaluate(
+      () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))),
+    );
+  }
+};
+
 /** The release of the press `pressMouseOn` holds, where the pointer went down. */
 const releaseMouse: BrowserCommand<[]> = async ({ page }) => {
   await page.mouse.up();
@@ -423,6 +447,7 @@ export const browserCommands = {
   wordGesturesInFrame,
   clickInFrame,
   pressMouseOn,
+  wheelOn,
   releaseMouse,
   clearCookies,
   collectGarbage,
