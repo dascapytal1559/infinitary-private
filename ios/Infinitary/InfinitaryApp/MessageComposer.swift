@@ -189,6 +189,7 @@ struct MessageComposer: View {
                 selection = $0
             }
             .task(id: selection) { await loadPhotos() }
+            .readingProgramUpdates(session)
             .waitingPhotoViewer($photos, $look, session: session) { focused = true }
             .onChange(of: focused) { _, focused in
                 messageContext.composerFocused = focused

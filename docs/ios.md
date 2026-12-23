@@ -1069,7 +1069,7 @@ A refused or unconfirmed press says so on the line and is never repeated on its 
 The phone reads and updates the programs the crew runs on every computer through the same requests as the desktop's notice (`docs/devices.md`, "Updating the programs the crew runs"), where the computer's welcome lists `program-updates` (`homeProgramUpdates`).
 The line under the message box counts the program updates while any is offered or one runs, with Update; the computer's page in Settings always shows the Programs the crew runs row, with Update while any computer lists a program (`PhoneProgramUpdatesControls`, `PhoneProgramUpdatesViews.swift`).
 Update opens "Update 2 computers?" in a sheet as tall as its content: a row per computer with each listed program's versions and where its update stands, a computer too old to say which it runs asking for Infinitary there first, then Not now and Update, which are Escape and Return from a keyboard (`PhoneProgramUpdates`, `PhoneProgramUpdates.swift`).
-The phone reads the list once a minute, and every second while an update runs.
+The message box holds that reading, so the line appears without a visit to Settings: the phone reads the list as it reaches the computer, then once a minute, and every second while an update runs (`readingProgramUpdates`).
 
 ### Changes show at the tap
 

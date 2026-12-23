@@ -12,19 +12,11 @@ struct PhoneProgramUpdatesControls: View {
     @State private var open = false
 
     private var updates: PhoneProgramUpdates? { session.programUpdates }
-    private var reads: Bool { session.homeProgramUpdates && session.contact == "in-reach" }
     private var shownUnderBox: Bool { updates.map { $0.offeredPrograms > 0 || $0.running } ?? false }
 
     var body: some View {
         Group {
-            if row { rowView } else if shownUnderBox { lineView }
-        }
-        // Read on reaching the computer, then every second while an update runs and every minute otherwise.
-        .task(id: reads) {
-            while reads, !Task.isCancelled {
-                try? await session.readProgramUpdates()
-                try? await Task.sleep(for: .seconds(session.programUpdates?.running == true ? 1 : 60))
-            }
+            if row { rowView.readingProgramUpdates(session) } else if shownUnderBox { lineView }
         }
         .sheet(isPresented: $open) {
             PhoneProgramUpdatesSheet(session: session) { open = false }
@@ -66,6 +58,31 @@ struct PhoneProgramUpdatesControls: View {
         if updates.shown { return updates.subline }
         let installed = updates.computers.contains { !$0.programs.isEmpty }
         return installed ? PhoneMessages.updateProgramsRowCurrent() : PhoneMessages.updateProgramsRowNone()
+    }
+}
+
+extension View {
+    /// INF-623: reads the programs the crew runs on reaching the computer, then every second while an update runs and
+    /// every minute otherwise. The message box carries it, since the line under it is drawn only once a reading offers an
+    /// update: a modifier on an empty Group reaches no view, so a reading there never ran.
+    func readingProgramUpdates(_ session: ReadOnlySession) -> some View {
+        modifier(PhoneProgramUpdatesReading(session: session))
+    }
+}
+
+private struct PhoneProgramUpdatesReading: ViewModifier {
+    let session: ReadOnlySession
+    private var reads: Bool { session.homeProgramUpdates && session.contact == "in-reach" }
+
+    func body(content: Content) -> some View {
+        // Keyed on running too, as the desktop's reading is, so Update's answer that starts the updates restarts the loop
+        // at once instead of waiting out the minute's sleep before the steps move.
+        content.task(id: [reads, session.programUpdates?.running == true]) {
+            while reads, !Task.isCancelled {
+                try? await session.readProgramUpdates()
+                try? await Task.sleep(for: .seconds(session.programUpdates?.running == true ? 1 : 60))
+            }
+        }
     }
 }
 

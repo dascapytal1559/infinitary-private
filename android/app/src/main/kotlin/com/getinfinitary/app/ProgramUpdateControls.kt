@@ -58,7 +58,9 @@ fun ProgramUpdateControls(session: PhoneSession, row: Boolean = false) {
     // reading it first while still false would skip `reach` and leave this screen never recomposed to read the list.
     val reads = reach == PhoneReach.InReach && session.homeProgramUpdates
 
-    LaunchedEffect(reads) {
+    // Keyed on running too, as the desktop's reading is, so Update's answer that starts the updates restarts the loop at
+    // once instead of waiting out the minute's delay before the steps move.
+    LaunchedEffect(reads, updates?.running == true) {
         while (reads) {
             runCatching { session.readProgramUpdates() }.exceptionOrNull()?.let { if (it is CancellationException) throw it }
             delay(if (session.programUpdates.value?.running == true) RUNNING_POLL_MS else IDLE_POLL_MS)

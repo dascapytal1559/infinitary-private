@@ -32,10 +32,11 @@ import org.robolectric.annotation.GraphicsMode
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(application = Application::class, sdk = [35], qualifiers = "w411dp-h891dp-xxhdpi")
 class PhoneProgramUpdatesScreensTest : PhoneScreenFixture() {
-    private val computer = StandInComputer(mapOf(
+    private val served = mutableMapOf(
         PhoneRequest.`programUpdates`.raw to PhoneJson.parse(OFFERED),
-        PhoneRequest.`programUpdatesUpdate`.raw to PhoneJson.parse(UPDATED),
-    ))
+        PhoneRequest.`programUpdatesUpdate`.raw to PhoneJson.parse(UPDATING),
+    )
+    private val computer = StandInComputer(served)
 
     @Test fun theLineUnderTheMessageBoxOpensTheTableAndUpdateAsksForEveryComputer() {
         inReach(computer, changes = listOf(PhoneContract.programUpdates))
@@ -53,7 +54,11 @@ class PhoneProgramUpdatesScreensTest : PhoneScreenFixture() {
             PhoneJson.parse("""[{"computers":[{"deviceId":null},{"deviceId":"3c30dea7-ae53-4787-978c-b0941411adfe"}]}]"""),
             asked,
         )
-        until { compose.onAllNodesWithTag("program-update-antigravity-cli").fetchSemanticsNodes().any { node -> node.text() == "Antigravity CLI 1.6.2 Updated to 1.6.2" } }
+        // The computer answers Update at once with the updates under way, as the desktop's computer does, and its next
+        // status read with them done: the dialog reads it a second later, not after the minute it rests between reads.
+        served[PhoneRequest.`programUpdates`.raw] = PhoneJson.parse(UPDATED)
+        until { compose.onAllNodesWithTag("program-updates-update").fetchSemanticsNodes().any { it.text() == "Updating…" } }
+        until { computer.answer(); compose.onAllNodesWithTag("program-update-antigravity-cli").fetchSemanticsNodes().any { node -> node.text() == "Antigravity CLI 1.6.2 Updated to 1.6.2" } }
         screen("program-updates-dialog-updated")
     }
 
@@ -85,6 +90,9 @@ class PhoneProgramUpdatesScreensTest : PhoneScreenFixture() {
          */
         const val OFFERED =
             """{"computers":[{"deviceId":null,"name":"ZM4","programs":[{"program":"claude-code","name":"Claude Code","version":"1.0.0","newest":"2.1.235","minimum":"2.1.234","offered":true},{"program":"antigravity-cli","name":"Antigravity CLI","version":"1.6.1","newest":"1.6.2","minimum":"1.5.1","offered":true},{"program":"codex-cli","name":"Codex CLI","version":"0.179.0","newest":"0.179.0","minimum":"0.143.0","offered":false}]},{"deviceId":"75c8fd50-7fdb-4944-8f53-1725c52a58fa","name":"Old Mac","needsInfinitary":true,"programs":[]},{"deviceId":"3c30dea7-ae53-4787-978c-b0941411adfe","name":"Build Mac","programs":[{"program":"claude-code","name":"Claude Code","version":"2.1.234","newest":"2.1.235","minimum":"2.1.234","offered":true}]}]}"""
+
+        /** The same list as Update answers it, with each offered program's update under way. */
+        val UPDATING = OFFERED.replace(""""offered":true}""", """"offered":true,"step":"updating"}""")
 
         /** The same list once every offered update ran, as the journey's computer answered it. */
         const val UPDATED =
