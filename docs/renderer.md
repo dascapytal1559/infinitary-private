@@ -521,6 +521,7 @@ The page takes back the screen's padding and what a wide window leaves beside th
   The window's own page does not bounce either, as Electron leaves it.
 - **Waiting.**
   While `held`, the list and the entry stay as they are, faint after 100 ms, `inert`, and the page is `aria-busy`; Find and the action stay usable.
+  A busy action's own icon lights and turns after the same 100 ms, and breathes under reduced motion.
 
 `tests/browser/settings-list-page.test.tsx` and `tests/browser/settings-list-width.test.tsx` check the part in the real window.
 

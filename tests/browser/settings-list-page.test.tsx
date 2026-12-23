@@ -127,6 +127,18 @@ test("a list page opens entries beside its list or over it, by pointer and by ke
   await userEvent.click(refresh);
   await expect.poll(() => one("[data-list-scroll]")?.inert).toBe(true);
   await expect.element(refresh).toHaveAttribute("aria-busy", "true");
+  // The waiting control's own arrow turns, lit, and no ring stands beside it:
+  // a ring around the borderless button read as a stray arc (a redesign the
+  // captain asked for, 2026-12-23).
+  const glyph = one("[data-list-action] svg") as SVGElement;
+  const probe = document.body.appendChild(document.createElement("span"));
+  probe.style.color = "var(--accent)";
+  const lit = getComputedStyle(probe).color;
+  probe.remove();
+  await expect.poll(() => getComputedStyle(glyph).color).toBe(lit);
+  const turn = getComputedStyle(glyph).transform;
+  await expect.poll(() => getComputedStyle(glyph).transform).not.toBe(turn);
+  expect(getComputedStyle(one("[data-list-action]") as Element, "::after").content).toBe("none");
   expect(heading()).toBe("16 programs");
   expect(rows().length).toBeGreaterThan(15);
   answerRead(view({ count: 15 }));

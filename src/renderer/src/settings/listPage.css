@@ -57,37 +57,31 @@
   color: var(--fg-2);
 }
 [data-list-action] {
-  position: relative;
   flex: none;
   display: inline-flex;
 }
-/* The ring on the control that asked, once the answer takes longer than an instant. */
-[data-list-action]::after {
-  content: "";
-  position: absolute;
-  inset: -1px;
-  border: 2px solid transparent;
-  border-top-color: var(--accent);
-  border-radius: 9px;
-  opacity: 0;
-  pointer-events: none;
+/*
+ * Once the answer takes longer than an instant (100 ms), the pressed control's
+ * own circular arrow turns, lit, at its own size, rather than a ring around
+ * the borderless button, which reads as a stray arc beside it. The glyph
+ * turns about its centre, where the arrow's circle sits, and both the light
+ * and the turn wait 100 ms, so a quick answer never flashes.
+ */
+[data-list-action][data-busy] svg {
+  color: var(--accent);
+  transition: color 0ms 100ms;
+  animation: fm-list-turn 1000ms linear 100ms infinite;
 }
-[data-list-action][data-busy]::after {
-  opacity: 1;
-  transition: opacity 0ms 100ms;
-  animation: fm-list-ring 900ms linear infinite;
-}
-@keyframes fm-list-ring {
+@keyframes fm-list-turn {
   to {
     transform: rotate(1turn);
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  [data-list-action][data-busy]::after {
-    border-color: var(--accent);
-    animation: fm-list-ring-breathes 1600ms ease-in-out 100ms infinite;
+  [data-list-action][data-busy] svg {
+    animation: fm-list-breathes 1600ms ease-in-out 100ms infinite;
   }
-  @keyframes fm-list-ring-breathes {
+  @keyframes fm-list-breathes {
     50% {
       opacity: 0.3;
     }

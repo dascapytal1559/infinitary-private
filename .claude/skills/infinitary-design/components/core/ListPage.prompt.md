@@ -42,7 +42,7 @@ With nothing open, the entry's side shows the total in display type, one line on
 On a page with one side it follows the list.
 
 **Waiting.**
-What is on the page stays until an asked-for answer arrives, faint after 100 ms with a ring on the action pressed, and then changes in one step.
+What is on the page stays until an asked-for answer arrives, faint after 100 ms while the pressed action's own icon lights and turns, and then changes in one step.
 A failed read says so under Find and leaves the list as it was.
 
 **Keys.**

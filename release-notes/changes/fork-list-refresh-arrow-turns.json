@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "fork-list-refresh-arrow-turns",
+      "kind": "fix",
+      "title": "List and detail pages in Settings",
+      "body": "While Settings → Programs reads its list again, the Refresh arrow itself lights and turns in place, instead of a loose arc spinning beside it.",
+      "area": "fork",
+      "noPicture": "A fork build's note shows no pictures.",
+      "noDocsSite": "This fork publishes no help site.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}
