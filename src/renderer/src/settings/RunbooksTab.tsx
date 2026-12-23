@@ -48,7 +48,7 @@ export function RunbooksTab() {
   const canOpen = !remote || thisMac.homeSettings === true;
   const computer = remote ? thisMac.name : "";
   const [find, setFind] = useState("");
-  const [open, setOpen] = useOpenEntry("runbooks");
+  const [open, setOpen] = useOpenEntry("runbooks", setFind);
   // Whether a window on another computer lists the files of the personal folder.
   const [personalShown, setPersonalShown] = useState(false);
   const [opening, setOpening] = useState<string | null>(null);

@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "fork-runbooks-folder-narrow-find",
+      "kind": "fix",
+      "title": "List and detail pages in Settings",
+      "body": "Open your runbooks folder opens the folder in a narrow window even while Find holds words.",
+      "area": "fork",
+      "noPicture": "A fork build's note shows no pictures.",
+      "noDocsSite": "This fork publishes no help site.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}
