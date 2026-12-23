@@ -64,7 +64,7 @@ struct PhoneProgramUpdatesControls: View {
 extension View {
     /// INF-623: reads the programs the crew runs on reaching the computer, then every second while an update runs and
     /// every minute otherwise. The message box carries it, since the line under it is drawn only once a reading offers an
-    /// update: a modifier on an empty Group reaches no view, so a reading there never ran.
+    /// update: a modifier on an empty Group reaches no view, so a reading there would never run.
     func readingProgramUpdates(_ session: ReadOnlySession) -> some View {
         modifier(PhoneProgramUpdatesReading(session: session))
     }
