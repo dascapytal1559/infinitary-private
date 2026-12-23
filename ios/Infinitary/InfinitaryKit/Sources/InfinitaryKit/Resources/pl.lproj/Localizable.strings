@@ -892,6 +892,11 @@
 "cardKnowledgeConceptRef" = "Pojęcie %1$@: %2$@";
 "cardKnowledgeFindingRef" = "Ustalenie %1$@: %2$@";
 "cardKnowledgeRetired" = "Wycofane";
+"cardLandedAsked" = "O co prosiłeś · %1$@";
+"cardLandedHow" = "Naciśnij zmianę, aby przeczytać jej opis zmiany.";
+"cardLandedMeta" = "Scalone zmiany";
+"cardLandedUpkeep" = "Porządki rozpoczęte przez załogę · %1$@";
+"cardLandedWhileYouRead" = "Scalone podczas czytania · zostaje na następny raz";
 "cardLastPartBacklog" = "W twoim backlogu";
 "cardLastPartKeep" = "Niech czeka";
 "cardLastPartOpen" = "%2$@ to jedyna wciąż otwarta część zadania %1$@.";

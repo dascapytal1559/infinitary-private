@@ -1303,6 +1303,43 @@
     <string name="cardKnowledgeConceptRef">مفهوم %1$s: %2$s</string>
     <string name="cardKnowledgeFindingRef">نتيجة %1$s: %2$s</string>
     <string name="cardKnowledgeRetired">مُستبعَد</string>
+    <string name="cardLandedAsked">ما طلبته · %1$s</string>
+    <plurals name="cardLandedClears">
+        <item quantity="zero">لا شيء فوق الخط</item>
+        <item quantity="one">«فهمت» يزيل التغيير الذي فوق الخط</item>
+        <item quantity="two">«فهمت» يزيل التغييرين اللذين فوق الخط</item>
+        <item quantity="few">«فهمت» يزيل %1$s تغييرات فوق الخط</item>
+        <item quantity="many">«فهمت» يزيل %1$s تغييرًا فوق الخط</item>
+        <item quantity="other">«فهمت» يزيل %1$s تغيير فوق الخط</item>
+    </plurals>
+    <string name="cardLandedHow">اضغط على تغيير لقراءة قصته.</string>
+    <string name="cardLandedMeta">تغييرات مدموجة</string>
+    <plurals name="cardLandedMore">
+        <item quantity="zero">لا مزيد</item>
+        <item quantity="one">واحد آخر</item>
+        <item quantity="two">اثنان آخران</item>
+        <item quantity="few">%1$s أخرى</item>
+        <item quantity="many">%1$s آخر</item>
+        <item quantity="other">%1$s آخر</item>
+    </plurals>
+    <plurals name="cardLandedTitle">
+        <item quantity="zero">لم يُدمج أي تغيير تلقائيًا منذ %2$s</item>
+        <item quantity="one">دُمج تغيير واحد تلقائيًا في %2$s</item>
+        <item quantity="two">دُمج تغييران تلقائيًا منذ %2$s</item>
+        <item quantity="few">دُمجت %1$s تغييرات تلقائيًا منذ %2$s</item>
+        <item quantity="many">دُمج %1$s تغييرًا تلقائيًا منذ %2$s</item>
+        <item quantity="other">دُمج %1$s تغيير تلقائيًا منذ %2$s</item>
+    </plurals>
+    <string name="cardLandedUpkeep">صيانة بدأها الطاقم · %1$s</string>
+    <plurals name="cardLandedUpkeepFold">
+        <item quantity="zero">%2$s</item>
+        <item quantity="one">%2$s وواحد آخر</item>
+        <item quantity="two">%2$s واثنان آخران</item>
+        <item quantity="few">%2$s و%1$s أخرى</item>
+        <item quantity="many">%2$s و%1$s آخر</item>
+        <item quantity="other">%2$s و%1$s آخر</item>
+    </plurals>
+    <string name="cardLandedWhileYouRead">دُمج أثناء قراءتك · يبقى للمرة القادمة</string>
     <string name="cardLastPartBacklog">في مهامك المؤجلة</string>
     <plurals name="cardLastPartDone">
         <item quantity="zero">%1$s جزء آخر مكتمل</item>

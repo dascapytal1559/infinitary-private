@@ -335,6 +335,27 @@
   "cardKnowledgeConceptRef": "概念 {id}：{title}",
   "cardKnowledgeFindingRef": "知見 {id}：{title}",
   "cardKnowledgeRetired": "廃止",
+  "cardLandedAsked": "あなたが頼んだもの · {count}",
+  "cardLandedClears": {
+    "plural": "count",
+    "other": "「了解」で線より上の {count} 件が消えます"
+  },
+  "cardLandedHow": "変更を押すと、そのストーリーを読めます。",
+  "cardLandedMeta": "マージ済みの変更",
+  "cardLandedMore": {
+    "plural": "count",
+    "other": "ほか {count} 件"
+  },
+  "cardLandedTitle": {
+    "plural": "count",
+    "other": "{time} 以降に {count} 件の変更が自動でマージ"
+  },
+  "cardLandedUpkeep": "乗組員が始めた保守 · {count}",
+  "cardLandedUpkeepFold": {
+    "plural": "count",
+    "other": "{title} ほか {count} 件"
+  },
+  "cardLandedWhileYouRead": "読んでいる間にマージ · 次回まで残ります",
   "cardLastPartBacklog": "バックログ内",
   "cardLastPartDone": {
     "plural": "count",

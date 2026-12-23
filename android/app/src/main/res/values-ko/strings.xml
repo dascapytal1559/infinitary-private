@@ -1048,6 +1048,23 @@
     <string name="cardKnowledgeConceptRef">개념 %1$s: %2$s</string>
     <string name="cardKnowledgeFindingRef">발견 %1$s: %2$s</string>
     <string name="cardKnowledgeRetired">폐기됨</string>
+    <string name="cardLandedAsked">요청하신 작업 · %1$s</string>
+    <plurals name="cardLandedClears">
+        <item quantity="other">확인을 누르면 선 위의 %1$s개가 사라집니다</item>
+    </plurals>
+    <string name="cardLandedHow">변경을 누르면 그 스토리를 읽을 수 있습니다.</string>
+    <string name="cardLandedMeta">병합된 변경</string>
+    <plurals name="cardLandedMore">
+        <item quantity="other">%1$s개 더</item>
+    </plurals>
+    <plurals name="cardLandedTitle">
+        <item quantity="other">%2$s 이후 변경 %1$s개가 알아서 병합됨</item>
+    </plurals>
+    <string name="cardLandedUpkeep">선원들이 시작한 유지 관리 · %1$s</string>
+    <plurals name="cardLandedUpkeepFold">
+        <item quantity="other">%2$s 외 %1$s개</item>
+    </plurals>
+    <string name="cardLandedWhileYouRead">읽는 동안 병합됨 · 다음까지 남아 있습니다</string>
     <string name="cardLastPartBacklog">백로그에 있음</string>
     <plurals name="cardLastPartDone">
         <item quantity="other">다른 부분 %1$s개 완료</item>

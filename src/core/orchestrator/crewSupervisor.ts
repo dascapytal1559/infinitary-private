@@ -62,6 +62,7 @@ import { InPlaceWork } from "./inPlaceWork";
 import { TaskIntake } from "./intake";
 import { IntegrationAsks } from "./integrationAsks";
 import { oldestBoundJob } from "./jobWakes";
+import { LANDED_CARD_ID } from "./landedCard";
 import { mergeHold, standingAuthorization } from "./mergeAuthorization";
 import { MergeDirections } from "./mergeDirections";
 import { approvalOwner } from "./mergeIssuerWords";
@@ -452,6 +453,7 @@ export class CrewSupervisor {
         if (this.holdReadable) this.watch.readAfterTurn(taskId);
       },
       mergedLine: (card) => this.storyNotes.mergedLineOf(card),
+      landedAt: (card) => this.storyNotes.landedAt(card),
       otherChangeOpen: (taskId) => this.storyNotes.otherChangeOpen(taskId),
       followupNotice: (taskId) => this.settleFacts.followupNotice(taskId),
       choiceUnheard: (card) => {
@@ -1613,6 +1615,14 @@ export class CrewSupervisor {
     // would keep Done from closing its task. Files that cannot follow refuse the press first.
     const refused = card && words && this.cardActions.notePressRefusal(card, words);
     if (refused) throw refused;
+    if (card?.id === LANDED_CARD_ID && this.cards.has(card.id)) {
+      // Each story note the Landed card read is read as its own Got it
+      // reads it, so its crewmate hears the read; words go to the card's answerer.
+      for (const note of this.cards.pressLanded(card, submission))
+        this.cardActions.tellCardClosed(note);
+      if (words) this.cardActions.replyWithNotePress(card, words, false);
+      return;
+    }
     const pressed = card ? this.cards.pressNote(card, submission) : undefined;
     if (!card || !pressed) {
       if (words)

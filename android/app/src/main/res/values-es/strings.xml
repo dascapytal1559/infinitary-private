@@ -1150,6 +1150,31 @@
     <string name="cardKnowledgeConceptRef">Concepto %1$s: %2$s</string>
     <string name="cardKnowledgeFindingRef">Hallazgo %1$s: %2$s</string>
     <string name="cardKnowledgeRetired">Retirado</string>
+    <string name="cardLandedAsked">Lo que pediste · %1$s</string>
+    <plurals name="cardLandedClears">
+        <item quantity="one">Entendido quita el 1 de encima de la línea</item>
+        <item quantity="other">Entendido quita los %1$s de encima de la línea</item>
+        <item quantity="many">Entendido quita los %1$s de encima de la línea</item>
+    </plurals>
+    <string name="cardLandedHow">Pulsa un cambio para leer su historia.</string>
+    <string name="cardLandedMeta">Cambios fusionados</string>
+    <plurals name="cardLandedMore">
+        <item quantity="one">1 más</item>
+        <item quantity="other">%1$s más</item>
+        <item quantity="many">%1$s más</item>
+    </plurals>
+    <plurals name="cardLandedTitle">
+        <item quantity="one">1 cambio se fusionó por su cuenta a las %2$s</item>
+        <item quantity="other">%1$s cambios se fusionaron por su cuenta desde las %2$s</item>
+        <item quantity="many">%1$s cambios se fusionaron por su cuenta desde las %2$s</item>
+    </plurals>
+    <string name="cardLandedUpkeep">Mantenimiento que empezó la tripulación · %1$s</string>
+    <plurals name="cardLandedUpkeepFold">
+        <item quantity="one">%2$s y 1 más</item>
+        <item quantity="other">%2$s y %1$s más</item>
+        <item quantity="many">%2$s y %1$s más</item>
+    </plurals>
+    <string name="cardLandedWhileYouRead">Fusionado mientras leías · se queda para la próxima vez</string>
     <string name="cardLastPartBacklog">En tus pendientes</string>
     <plurals name="cardLastPartDone">
         <item quantity="one">%1$s otra parte terminada</item>

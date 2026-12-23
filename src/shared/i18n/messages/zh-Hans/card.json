@@ -335,6 +335,27 @@
   "cardKnowledgeConceptRef": "概念 {id}：{title}",
   "cardKnowledgeFindingRef": "发现 {id}：{title}",
   "cardKnowledgeRetired": "已停用",
+  "cardLandedAsked": "你要求的 · {count}",
+  "cardLandedClears": {
+    "plural": "count",
+    "other": "“知道了”会清除线上方的 {count} 项"
+  },
+  "cardLandedHow": "点按一项改动即可阅读它的改动说明。",
+  "cardLandedMeta": "已合并的改动",
+  "cardLandedMore": {
+    "plural": "count",
+    "other": "还有 {count} 项"
+  },
+  "cardLandedTitle": {
+    "plural": "count",
+    "other": "自 {time} 起有 {count} 项改动已自动合并"
+  },
+  "cardLandedUpkeep": "船员们自行开始的维护 · {count}",
+  "cardLandedUpkeepFold": {
+    "plural": "count",
+    "other": "{title} 等另外 {count} 项"
+  },
+  "cardLandedWhileYouRead": "在你阅读时合并 · 留到下次",
   "cardLastPartBacklog": "在待办列表中",
   "cardLastPartDone": {
     "plural": "count",

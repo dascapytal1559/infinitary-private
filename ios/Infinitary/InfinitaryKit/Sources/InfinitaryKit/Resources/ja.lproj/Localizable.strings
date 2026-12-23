@@ -892,6 +892,11 @@
 "cardKnowledgeConceptRef" = "概念 %1$@：%2$@";
 "cardKnowledgeFindingRef" = "知見 %1$@：%2$@";
 "cardKnowledgeRetired" = "廃止";
+"cardLandedAsked" = "あなたが頼んだもの · %1$@";
+"cardLandedHow" = "変更を押すと、そのストーリーを読めます。";
+"cardLandedMeta" = "マージ済みの変更";
+"cardLandedUpkeep" = "乗組員が始めた保守 · %1$@";
+"cardLandedWhileYouRead" = "読んでいる間にマージ · 次回まで残ります";
 "cardLastPartBacklog" = "バックログ内";
 "cardLastPartKeep" = "待たせておく";
 "cardLastPartOpen" = "%1$@ のパートでまだ開いているのは %2$@ だけです。";

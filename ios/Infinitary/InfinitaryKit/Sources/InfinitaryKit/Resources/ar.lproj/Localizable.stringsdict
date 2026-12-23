@@ -1227,6 +1227,102 @@
       <string>%1$ld مشروع آخر</string>
     </dict>
   </dict>
+  <key>cardLandedClears</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>zero</key>
+      <string>لا شيء فوق الخط</string>
+      <key>one</key>
+      <string>«فهمت» يزيل التغيير الذي فوق الخط</string>
+      <key>two</key>
+      <string>«فهمت» يزيل التغييرين اللذين فوق الخط</string>
+      <key>few</key>
+      <string>«فهمت» يزيل %1$ld تغييرات فوق الخط</string>
+      <key>many</key>
+      <string>«فهمت» يزيل %1$ld تغييرًا فوق الخط</string>
+      <key>other</key>
+      <string>«فهمت» يزيل %1$ld تغيير فوق الخط</string>
+    </dict>
+  </dict>
+  <key>cardLandedMore</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>zero</key>
+      <string>لا مزيد</string>
+      <key>one</key>
+      <string>واحد آخر</string>
+      <key>two</key>
+      <string>اثنان آخران</string>
+      <key>few</key>
+      <string>%1$ld أخرى</string>
+      <key>many</key>
+      <string>%1$ld آخر</string>
+      <key>other</key>
+      <string>%1$ld آخر</string>
+    </dict>
+  </dict>
+  <key>cardLandedTitle</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>zero</key>
+      <string>لم يُدمج أي تغيير تلقائيًا منذ %2$@</string>
+      <key>one</key>
+      <string>دُمج تغيير واحد تلقائيًا في %2$@</string>
+      <key>two</key>
+      <string>دُمج تغييران تلقائيًا منذ %2$@</string>
+      <key>few</key>
+      <string>دُمجت %1$ld تغييرات تلقائيًا منذ %2$@</string>
+      <key>many</key>
+      <string>دُمج %1$ld تغييرًا تلقائيًا منذ %2$@</string>
+      <key>other</key>
+      <string>دُمج %1$ld تغيير تلقائيًا منذ %2$@</string>
+    </dict>
+  </dict>
+  <key>cardLandedUpkeepFold</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>zero</key>
+      <string>%2$@</string>
+      <key>one</key>
+      <string>%2$@ وواحد آخر</string>
+      <key>two</key>
+      <string>%2$@ واثنان آخران</string>
+      <key>few</key>
+      <string>%2$@ و%1$ld أخرى</string>
+      <key>many</key>
+      <string>%2$@ و%1$ld آخر</string>
+      <key>other</key>
+      <string>%2$@ و%1$ld آخر</string>
+    </dict>
+  </dict>
   <key>cardLastPartDone</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>

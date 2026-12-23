@@ -892,6 +892,11 @@
 "cardKnowledgeConceptRef" = "Понятие %1$@: %2$@";
 "cardKnowledgeFindingRef" = "Вывод %1$@: %2$@";
 "cardKnowledgeRetired" = "Отозвано";
+"cardLandedAsked" = "Вы просили · %1$@";
+"cardLandedHow" = "Нажмите на изменение, чтобы прочитать его историю.";
+"cardLandedMeta" = "Слитые изменения";
+"cardLandedUpkeep" = "Обслуживание, начатое экипажем · %1$@";
+"cardLandedWhileYouRead" = "Слито, пока вы читали · останется до следующего раза";
 "cardLastPartBacklog" = "В вашем бэклоге";
 "cardLastPartKeep" = "Оставить ждать";
 "cardLastPartOpen" = "%2$@ — единственная незакрытая часть задачи %1$@.";

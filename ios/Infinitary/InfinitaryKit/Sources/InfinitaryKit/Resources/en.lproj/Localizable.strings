@@ -892,6 +892,11 @@
 "cardKnowledgeConceptRef" = "Concept %1$@: %2$@";
 "cardKnowledgeFindingRef" = "Finding %1$@: %2$@";
 "cardKnowledgeRetired" = "Retired";
+"cardLandedAsked" = "You asked for · %1$@";
+"cardLandedHow" = "Press a change to read its story.";
+"cardLandedMeta" = "Merged changes";
+"cardLandedUpkeep" = "Upkeep the crew started · %1$@";
+"cardLandedWhileYouRead" = "Merged while you read · stays for next time";
 "cardLastPartBacklog" = "In your backlog";
 "cardLastPartKeep" = "Keep it waiting";
 "cardLastPartOpen" = "%2$@ is the only part of %1$@ still open.";

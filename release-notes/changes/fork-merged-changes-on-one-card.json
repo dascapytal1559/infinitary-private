@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "fork-merged-changes-on-one-card",
+      "kind": "improvement",
+      "title": "Merged changes on one card",
+      "body": "Changes that merged on their own now show as lines on one card behind your decisions, each opening its story, and one Got it clears the lines you saw.",
+      "area": "fork",
+      "noPicture": "A fork build's note shows no pictures.",
+      "noDocsSite": "This fork publishes no help site.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

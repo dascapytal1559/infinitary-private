@@ -892,6 +892,11 @@
 "cardKnowledgeConceptRef" = "مفهوم %1$@: %2$@";
 "cardKnowledgeFindingRef" = "نتيجة %1$@: %2$@";
 "cardKnowledgeRetired" = "مُستبعَد";
+"cardLandedAsked" = "ما طلبته · %1$@";
+"cardLandedHow" = "اضغط على تغيير لقراءة قصته.";
+"cardLandedMeta" = "تغييرات مدموجة";
+"cardLandedUpkeep" = "صيانة بدأها الطاقم · %1$@";
+"cardLandedWhileYouRead" = "دُمج أثناء قراءتك · يبقى للمرة القادمة";
 "cardLastPartBacklog" = "في مهامك المؤجلة";
 "cardLastPartKeep" = "دعه ينتظر";
 "cardLastPartOpen" = "%2$@ هو الجزء الوحيد من %1$@ الذي ما زال مفتوحًا.";

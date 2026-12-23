@@ -92,6 +92,11 @@ export type CardServiceHost = {
    */
   mergedLine?(card: Card): string | undefined;
   /**
+   * When a story note's change merged on its own (`StoryNoteReads.landedAt`),
+   * which makes it a line on the Landed card; undefined for any other card.
+   */
+  landedAt?(card: Card): number | undefined;
+  /**
    * Another of the task's pull requests the record keeps that has not
    * merged, besides the one its completion offer merges (INF-2525).
    */

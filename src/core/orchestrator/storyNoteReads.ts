@@ -123,28 +123,62 @@ export class StoryNoteReads {
       return contributionStatusLine(record);
     const merge = record ? storyNoteMergeReceipt(record, card) : undefined;
     if (!record || merge?.at == null) return undefined;
-    // Only the close that merged adds to the line: a merge that kept its
-    // task open still says so after a later close that merged nothing.
-    let close: { actor?: string; sentence?: string } | undefined;
-    if (TaskService.isClosed(record) && mergingClose(record.closedReason)) {
-      const key = `${record.id}:${record.closedAt}`;
-      close = this.closes.get(key);
-      if (!close) {
-        const event = this.host.options.tasks
-          .timeline(record.id)
-          .findLast(
-            (item) =>
-              item.data?.status === record.status && item.data?.reason === record.closedReason,
-          );
-        const sentence = event?.data?.closingSentence;
-        close = {
-          ...(event?.actor ? { actor: event.actor } : {}),
-          ...(typeof sentence === "string" ? { sentence } : {}),
-        };
-        this.closes.set(key, close);
-      }
+    return receiptMergedLine(
+      record,
+      { ...merge, at: merge.at },
+      this.mergingClose(record),
+      card.id,
+    );
+  }
+
+  /**
+   * When a story note's change merged on its own, for its line on the
+   * Landed card (`LandedCard`): its receipt says merged, and neither the
+   * receipt nor the close that merged names the captain. A change the
+   * captain merged, one merged upstream and one not merged read undefined.
+   */
+  landedAt(card: Card): number | undefined {
+    if (!card.taskId || !isStoryNote(card) || !hasMergeLine(card.body)) return undefined;
+    const record = this.host.options.tasks.get(card.taskId);
+    if (
+      !record ||
+      taskContributesUpstream(
+        record,
+        record.repoId ? this.host.options.repos.get(record.repoId) : undefined,
+      )
+    )
+      return undefined;
+    const merge = storyNoteMergeReceipt(record, card);
+    if (merge?.at == null || merge.by === "captain") return undefined;
+    if (this.mergingClose(record)?.actor === "captain") return undefined;
+    return merge.at;
+  }
+
+  /**
+   * The close that merged the task, with who closed it and the first
+   * mate's closing sentence. Only that close adds to the merged line: a
+   * merge that kept its task open still says so after a later close that
+   * merged nothing.
+   */
+  private mergingClose(record: TaskRecord): { actor?: string; sentence?: string } | undefined {
+    if (!TaskService.isClosed(record) || !mergingClose(record.closedReason)) return undefined;
+    const key = `${record.id}:${record.closedAt}`;
+    let close = this.closes.get(key);
+    if (!close) {
+      const event = this.host.options.tasks
+        .timeline(record.id)
+        .findLast(
+          (item) =>
+            item.data?.status === record.status && item.data?.reason === record.closedReason,
+        );
+      const sentence = event?.data?.closingSentence;
+      close = {
+        ...(event?.actor ? { actor: event.actor } : {}),
+        ...(typeof sentence === "string" ? { sentence } : {}),
+      };
+      this.closes.set(key, close);
     }
-    return receiptMergedLine(record, { ...merge, at: merge.at }, close, card.id);
+    return close;
   }
 
   /**

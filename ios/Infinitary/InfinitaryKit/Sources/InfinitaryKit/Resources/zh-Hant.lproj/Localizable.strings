@@ -892,6 +892,11 @@
 "cardKnowledgeConceptRef" = "概念 %1$@：%2$@";
 "cardKnowledgeFindingRef" = "發現 %1$@：%2$@";
 "cardKnowledgeRetired" = "已停用";
+"cardLandedAsked" = "你要求的 · %1$@";
+"cardLandedHow" = "點按一項變更即可閱讀它的變更說明。";
+"cardLandedMeta" = "已合併的變更";
+"cardLandedUpkeep" = "船員自行開始的維護 · %1$@";
+"cardLandedWhileYouRead" = "在你閱讀時合併 · 留到下次";
 "cardLastPartBacklog" = "在待辦清單中";
 "cardLastPartKeep" = "讓它繼續等";
 "cardLastPartOpen" = "%1$@ 中仍未關閉的部分只剩 %2$@。";

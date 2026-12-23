@@ -2,13 +2,14 @@ import { execFileSync } from "node:child_process";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, test } from "@playwright/test";
+import { LANDED_CARD_ID } from "../../src/core/orchestrator/landedCard";
 import {
   MERGE_LINE_MARK,
   MERGE_SETTING_WORDS,
   mergedWords,
 } from "../../src/core/orchestrator/settleWords";
 import { openDatabase } from "../../src/core/storage/db";
-import type { RiskDimension } from "../../src/shared/cards";
+import { SETTLE_FACT_VALUE_CLASS } from "../../src/shared/settleFacts";
 import { RIGOR_WORDS } from "../../src/shared/vocabulary";
 import { scratchDir } from "../helpers/scratchDirs";
 import { cardBody } from "./frames";
@@ -24,7 +25,7 @@ import {
   SELF_MERGE_NOTE_PROMPT_MARKER,
   selfMergeNote,
 } from "./scenarios/selfMergeNote";
-import { factsStrip, riskChart, shownCard } from "./stack";
+import { noteDone, shownCard } from "./stack";
 
 /**
  * INF-1219, the captain's words: "this card UI in infinitary needs an UX
@@ -36,7 +37,9 @@ import { factsStrip, riskChart, shownCard } from "./stack";
  * merges from it itself, with no first mate turn. The promised result: the
  * app merges with no message to the first mate, and one note then draws its
  * crewmate's risk radar and the merge card's fact strip, holds no button,
- * and says it merged on its own. The data is a project on a local GitHub
+ * and says it merged on its own. INF-671's design, the captain's pick,
+ * moved that note onto one Landed card as a line, which opens on the same
+ * story, radar and facts, and whose one Got it reads it. The data is a project on a local GitHub
  * stand-in set to merge on its own, with one commissioned task that
  * publishes a saved story; the completion signals are the risk the task's
  * record keeps from the card, the stand-in's recorded merge and the task's
@@ -99,7 +102,7 @@ async function send(text: string): Promise<void> {
   await input.press("Enter");
 }
 
-test("a merge card the app merges on its own shows once, after the merge, with its radar, facts and merged line (INF-2744)", async () => {
+test("a merge card the app merges on its own shows once, after the merge, as a Landed card line with its radar, facts and merged line (INF-2744, INF-671)", async () => {
   test.setTimeout(3 * 60_000);
   const userDataDir = scratchDir("infinitary-self-merge-note-");
   const bare = seedMeterlab(userDataDir);
@@ -116,8 +119,6 @@ test("a merge card the app merges on its own shows once, after the merge, with i
   await resizeWindow(launched.app, page, { width: 1280, height: 1000 });
   const pictures = process.env.INFINITARY_SELF_MERGE_PICTURES;
   const title = `meterlab ${SELF_MERGE_NOTE_PROMPT_MARKER}`;
-  const note = shownCard(page, MOCK_SELF_MERGE_CHANGE_TITLE);
-  const frame = cardBody(page, MOCK_SELF_MERGE_CHANGE_TITLE);
   let taskId = "";
 
   await test.step("the app merges from the merge card, with no word to the first mate (INF-2744)", async () => {
@@ -137,46 +138,64 @@ test("a merge card the app merges on its own shows once, after the merge, with i
     expect(detail?.delivery?.risk?.declared).toEqual(MOCK_RISK);
   });
 
-  await test.step("the note shows once, saying it merged on its own", async () => {
-    await expect(note).toBeVisible({ timeout: 30_000 });
-    const line = frame.locator(`[${MERGE_LINE_MARK}]`);
+  await test.step("the change shows once, as a line on the Landed card saying it merged on its own (INF-671)", async () => {
+    // INF-671's design, the captain's pick: the note is a line on one card, not a card of its own.
+    await expect
+      .poll(async () =>
+        (await page.evaluate(() => window.infinitary.cards.list())).map((card) => card.id),
+      )
+      .toEqual([LANDED_CARD_ID]);
+    const landed = (await page.evaluate(() => window.infinitary.cards.list()))[0];
+    expect(landed?.actions).toEqual([]);
+    const card = shownCard(page, landed?.title ?? "");
+    const frame = cardBody(page, landed?.title ?? "");
+    await expect(card).toBeVisible({ timeout: 30_000 });
+    const entry = frame.locator("[data-landed-line]");
+    await expect(entry).toHaveCount(1);
+    // The line's own summary, not one inside the story it opens.
+    const opener = entry.locator(":scope > details > summary");
+    await expect(opener).toContainText(MOCK_SELF_MERGE_CHANGE_TITLE);
+    if (pictures) await regionShot(card, join(pictures, "self-merge-note-landed.png"));
+    // Pressing the line opens the change's story.
+    await opener.click();
+    const line = entry.locator(`[${MERGE_LINE_MARK}]`);
+    await expect(line).toBeVisible();
     // No first mate turn merged it, so the line carries no closing sentence.
     await expect(line).not.toContainText(MOCK_CLOSING_SENTENCES["merge-pr"]);
-    expect(
-      (await page.evaluate(() => window.infinitary.cards.list())).find(
-        (card) => card.title === MOCK_SELF_MERGE_CHANGE_TITLE,
-      )?.actions,
-    ).toEqual([]);
     // The lead before its time, from the words' owner.
     await expect(line).toContainText(mergedWords("", true).trim());
     const number = github.merges()[0]?.number;
     await expect(line.locator("a")).toHaveText(`PR #${number}`);
     await expect(line).not.toContainText(MERGE_SETTING_WORDS.project);
-    // The crewmate's own seven ratings from its saved story, as a merge card draws them.
-    const risk = riskChart(page);
-    await expect(risk.chart).toBeVisible();
+    // The crewmate's own seven ratings from its saved story, as its merge card drew them.
+    const radar = entry.locator("[data-landed-radar]");
+    await expect(radar).toBeVisible();
     for (const [dimension, rating] of Object.entries(MOCK_RISK))
-      await expect(risk.dot(dimension as RiskDimension)).toHaveAttribute(
+      await expect(radar.locator(`[data-risk-dot="${dimension}"]`)).toHaveAttribute(
         "data-risk-level",
         rating.level,
       );
-    const facts = factsStrip(frame);
-    await expect(facts.project).toHaveText("meterlab");
-    await expect(facts.care).toHaveText(RIGOR_WORDS.quick);
-    await expect(facts.change.locator("a")).toHaveAttribute("href", /\/pull\/\d+$/);
-    // One note: no closing note of the first mate's beside it.
-    expect(
-      (await page.evaluate(() => window.infinitary.cards.list())).map((card) => card.title),
-    ).toEqual([MOCK_SELF_MERGE_CHANGE_TITLE]);
+    const fact = (name: string) =>
+      entry.locator(`[data-landed-facts] [data-fact="${name}"] .${SETTLE_FACT_VALUE_CLASS}`);
+    await expect(fact("project")).toHaveText("meterlab");
+    await expect(fact("care")).toHaveText(RIGOR_WORDS.quick);
+    await expect(fact("change").locator("a")).toHaveAttribute("href", /\/pull\/\d+$/);
     await expect
       .poll(() => page.evaluate((id) => window.infinitary.tasks.detail(id), taskId))
       .toMatchObject({ status: "done", closedReason: "merged" });
-    if (pictures) await regionShot(note, join(pictures, "self-merge-note-merged.png"));
-    // The release note's picture: the merged note with its radar and facts.
+    if (pictures) await regionShot(card, join(pictures, "self-merge-note-merged.png"));
+    // The release note's picture: the merged change's line opened on its story.
     await heroShot(launched.app, page, {
-      region: note,
+      region: card,
       name: "self-merge-note-once",
       dir: test.info().outputPath("hero"),
     });
+  });
+
+  await test.step("one Got it reads the line and the Landed card leaves (INF-671)", async () => {
+    await noteDone(page).click();
+    await expect
+      .poll(async () => (await page.evaluate(() => window.infinitary.cards.list())).length)
+      .toBe(0);
   });
 });

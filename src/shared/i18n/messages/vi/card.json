@@ -335,6 +335,27 @@
   "cardKnowledgeConceptRef": "Khái niệm {id}: {title}",
   "cardKnowledgeFindingRef": "Phát hiện {id}: {title}",
   "cardKnowledgeRetired": "Không còn dùng",
+  "cardLandedAsked": "Bạn đã yêu cầu · {count}",
+  "cardLandedClears": {
+    "plural": "count",
+    "other": "Đã hiểu sẽ xóa {count} mục phía trên đường kẻ"
+  },
+  "cardLandedHow": "Nhấn vào một thay đổi để đọc bản mô tả của nó.",
+  "cardLandedMeta": "Thay đổi đã gộp",
+  "cardLandedMore": {
+    "plural": "count",
+    "other": "Thêm {count}"
+  },
+  "cardLandedTitle": {
+    "plural": "count",
+    "other": "{count} thay đổi đã tự động gộp từ {time}"
+  },
+  "cardLandedUpkeep": "Việc bảo trì thủy thủ đoàn tự bắt đầu · {count}",
+  "cardLandedUpkeepFold": {
+    "plural": "count",
+    "other": "{title} và {count} mục khác"
+  },
+  "cardLandedWhileYouRead": "Đã gộp trong lúc bạn đọc · giữ lại cho lần sau",
   "cardLastPartBacklog": "Trong kho chờ của bạn",
   "cardLastPartDone": {
     "plural": "count",

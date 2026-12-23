@@ -1,4 +1,4 @@
-import { RISK_DIMENSIONS, RISK_LABELS, type RiskDimension } from "@shared/risk";
+import { RISK_DIMENSIONS, RISK_LABELS, type RiskDimension } from "./risk";
 
 /**
  * The risk radar's geometry (FI3-1127's plan, round 8; design skill

@@ -80,6 +80,27 @@ function selfSized(shown: HTMLElement | null): Element[] {
   return shown ? Array.from(shown.children).filter((part) => !part.matches(FOLLOWS_SHELL)) : [];
 }
 
+/**
+ * The shown entry's own inputs the natural height follows: the surfaces
+ * the held shell does not stretch, each card's chrome and the contents of
+ * its body, and its thread's messages and reply.
+ */
+function measuredInputs(shown: HTMLElement | null): Element[] {
+  if (!shown) return [];
+  const inputs = selfSized(shown);
+  for (const card of shown.querySelectorAll("[data-response-card]")) {
+    inputs.push(...chromeParts(card));
+    for (const body of card.querySelectorAll(":scope > [data-card-middle] > [data-card-body]"))
+      inputs.push(...body.children);
+  }
+  inputs.push(
+    ...shown.querySelectorAll(
+      "[data-thread-message], [data-thread-working], [data-thread-status], [data-card-reply]",
+    ),
+  );
+  return inputs;
+}
+
 const sameParts = (a: readonly Element[], b: readonly Element[]) =>
   a.length === b.length && a.every((part, i) => part === b[i]);
 
@@ -136,7 +157,7 @@ export function useCardPresentation(
   const reconcile = useRef<() => void>(() => {});
   const watch = useRef<() => void>(() => {});
   const watched = useRef<HTMLElement | null>(null);
-  const watchedSurfaces = useRef<Element[]>([]);
+  const watchedInputs = useRef<Element[]>([]);
 
   reconcile.current = () => {
     const shell = ref.current;
@@ -335,13 +356,15 @@ export function useCardPresentation(
       queued.current = false;
       const shell = ref.current;
       const shown = shell ? shownEntry(shell) : null;
-      // A surface mounts after its entry when its code loads late (the
-      // Crewmate tab's), so a new surface is watched as a new entry is.
+      // An input mounts after its entry when its code loads late (the
+      // Crewmate tab's), and a body's contents mount once it draws, so a new
+      // input is watched as a new entry is: unwatched, a disclosure opened
+      // in the body grew it past a shell that stayed short, scrolling it.
       // Watching again only on a change matters: observing reports at once,
       // which schedules this again.
       if (
         shell &&
-        (shown !== watched.current || !sameParts(selfSized(shown), watchedSurfaces.current))
+        (shown !== watched.current || !sameParts(measuredInputs(shown), watchedInputs.current))
       )
         watch.current();
       reconcile.current();
@@ -368,18 +391,8 @@ export function useCardPresentation(
       // natural target. A prepared or leaving entry never moves it.
       const shown = shownEntry(shell);
       watched.current = shown;
-      watchedSurfaces.current = selfSized(shown);
-      if (!shown) return;
-      for (const surface of watchedSurfaces.current) observer.observe(surface);
-      for (const card of shown.querySelectorAll("[data-response-card]")) {
-        for (const part of chromeParts(card)) observer.observe(part);
-        for (const body of card.querySelectorAll(":scope > [data-card-middle] > [data-card-body]"))
-          for (const content of body.children) observer.observe(content);
-      }
-      for (const message of shown.querySelectorAll(
-        "[data-thread-message], [data-thread-working], [data-thread-status], [data-card-reply]",
-      ))
-        observer.observe(message);
+      watchedInputs.current = measuredInputs(shown);
+      for (const input of watchedInputs.current) observer.observe(input);
     };
     const mutations = new MutationObserver(() => {
       scheduleRef.current();
@@ -401,7 +414,7 @@ export function useCardPresentation(
       observer.disconnect();
       watch.current = () => {};
       watched.current = null;
-      watchedSurfaces.current = [];
+      watchedInputs.current = [];
       state.current.animation?.cancel();
       motion.removeEventListener("change", reduced);
       window.removeEventListener("resize", resize);

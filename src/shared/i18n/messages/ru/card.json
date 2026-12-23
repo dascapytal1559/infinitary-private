@@ -395,6 +395,39 @@
   "cardKnowledgeConceptRef": "Понятие {id}: {title}",
   "cardKnowledgeFindingRef": "Вывод {id}: {title}",
   "cardKnowledgeRetired": "Отозвано",
+  "cardLandedAsked": "Вы просили · {count}",
+  "cardLandedClears": {
+    "plural": "count",
+    "one": "«Понятно» убирает {count} над линией",
+    "few": "«Понятно» убирает {count} над линией",
+    "many": "«Понятно» убирает {count} над линией",
+    "other": "«Понятно» убирает {count} над линией"
+  },
+  "cardLandedHow": "Нажмите на изменение, чтобы прочитать его историю.",
+  "cardLandedMeta": "Слитые изменения",
+  "cardLandedMore": {
+    "plural": "count",
+    "one": "Ещё {count}",
+    "few": "Ещё {count}",
+    "many": "Ещё {count}",
+    "other": "Ещё {count}"
+  },
+  "cardLandedTitle": {
+    "plural": "count",
+    "one": "{count} изменение слито автоматически в {time}",
+    "few": "{count} изменения слиты автоматически с {time}",
+    "many": "{count} изменений слиты автоматически с {time}",
+    "other": "{count} изменения слиты автоматически с {time}"
+  },
+  "cardLandedUpkeep": "Обслуживание, начатое экипажем · {count}",
+  "cardLandedUpkeepFold": {
+    "plural": "count",
+    "one": "{title} и ещё {count}",
+    "few": "{title} и ещё {count}",
+    "many": "{title} и ещё {count}",
+    "other": "{title} и ещё {count}"
+  },
+  "cardLandedWhileYouRead": "Слито, пока вы читали · останется до следующего раза",
   "cardLastPartBacklog": "В вашем бэклоге",
   "cardLastPartDone": {
     "plural": "count",

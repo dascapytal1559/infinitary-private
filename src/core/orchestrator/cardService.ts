@@ -66,6 +66,7 @@ import { costCardId } from "./costLimits";
 import { ENDED_STAYS, EndedCards } from "./endedCards";
 import { HostCardStack } from "./hostCardStack";
 import { withHostAnswerer } from "./hostCards";
+import { LANDED_CARD_ID, LandedCard } from "./landedCard";
 import { PutOffs } from "./putOffs";
 import type { WakeCard } from "./reportWakes";
 import { asksAbout, reviewedTaskOf } from "./reviewCard";
@@ -127,6 +128,8 @@ export class CardService {
   readonly ended: EndedCards;
   /** Each automation rule's one card, listing the crew's asks its runs led to (docs/automation.md, "A run's card"). */
   readonly runs: RunCards;
+  /** The one note listing every change that merged on its own (docs/card-authoring.md, "The Landed card"). */
+  readonly landed: LandedCard;
   /** What the stage holds back on each open card (`CardStage`). */
   private readonly stage = new CardStage();
   /** A held merge card's recheck is queued for after the current record change. */
@@ -217,6 +220,16 @@ export class CardService {
       validationCard: (task, cardId) =>
         task.delivery?.liveValidation?.permissions.some((item) => item.decision?.card === cardId) ??
         false,
+      put: (card, options) => this.put(card, options),
+      takeDown: (id, reason) => this.takeDown(id, reason),
+    });
+    this.landed = new LandedCard({
+      cards: () => this.cards.values(),
+      shown: (id) => this.shown(id),
+      get: (id) => this.cards.get(id),
+      task: (id) => host.tasks.get(id),
+      landedAt: (card) => host.landedAt?.(card),
+      now: host.now,
       put: (card, options) => this.put(card, options),
       takeDown: (id, reason) => this.takeDown(id, reason),
     });
@@ -490,12 +503,33 @@ export class CardService {
    */
   pressNote(card: Card, submission?: unknown): "done" | "got-it" | undefined {
     if (!this.cards.has(card.id) || cardPresentation(card) !== "note") return undefined;
+    if (card.id === LANDED_CARD_ID) {
+      this.pressLanded(card, submission);
+      return "got-it";
+    }
     if (card.taskId && this.answerNoteForTask(card.taskId)?.id === card.id) {
       this.finishAnswer(card.taskId, submission);
       return "done";
     }
     this.readNote(card, NOTE_GOT_IT_LABEL, submission, true);
     return "got-it";
+  }
+
+  /**
+   * Got it on the Landed card (docs/card-authoring.md, "The Landed card"):
+   * each story note it read is read as its own Got it reads it, and the
+   * card leaves as read. A line that landed after the captain first saw
+   * the card stays, and goes up on a new Landed card at the next push.
+   * Answers the notes it read, whose authors hear the read.
+   */
+  pressLanded(card: Card, submission?: unknown): Card[] {
+    const offer = (submission as { offerId?: unknown } | undefined)?.offerId;
+    const read = this.landed.clearing(card, typeof offer === "string" ? offer : undefined);
+    for (const note of read)
+      if (this.cards.has(note.id)) this.readNote(note, NOTE_GOT_IT_LABEL, submission, true);
+    this.readNote(card, NOTE_GOT_IT_LABEL, submission, false);
+    this.landed.cleared();
+    return read;
   }
 
   /**
@@ -679,6 +713,7 @@ export class CardService {
       return;
     if (!this.evidence.noteUpdateSeen(shown, lifecycleId, shown.offerId, updateId)) return;
     this.keepSeenMerge(shown, shown.offerId);
+    this.landed.seen(shown);
     this.scheduleBroadcast();
   }
 
@@ -859,7 +894,7 @@ export class CardService {
     return cardPlaceOf(id, {
       open: (cardId) => this.cards.get(cardId),
       hold: (card) => this.stage.of(card),
-      holder: (cardId) => this.runs.showing(cardId),
+      holder: (cardId) => this.runs.showing(cardId) ?? this.landed.showing(cardId),
       ended: (cardId) => this.ended.has(cardId),
     });
   }
@@ -1261,7 +1296,7 @@ export class CardService {
   private moveTarget(cardId: string): string {
     // The rows run cards list are brought in step first, as the stack draws them.
     this.runCardRows();
-    return this.runs.showing(cardId) ?? cardId;
+    return this.runs.showing(cardId) ?? this.landed.showing(cardId) ?? cardId;
   }
 
   /**
@@ -1577,16 +1612,19 @@ export class CardService {
   }
 
   /**
-   * The cards the views draw only on a run card: the run cards brought in
-   * step with the stack first, so a card is hidden only while one shows it.
+   * The cards the views draw only as a row of another card - a run card's
+   * rows and the Landed card's lines (`LandedCard`) - each brought in step
+   * with the stack first, so a card is hidden only while one shows it.
    */
   runCardRows(): ReadonlySet<string> {
-    return this.runs.reconcile();
+    const lines = this.landed.reconcile();
+    const rows = this.runs.reconcile();
+    return lines.size === 0 ? rows : new Set([...rows, ...lines]);
   }
 
   /** The card the views draw in this one's place, as the stack last drew it: a read, redrawing nothing. */
   shownAs(cardId: string): string {
-    return this.runs.showing(cardId) ?? cardId;
+    return this.runs.showing(cardId) ?? this.landed.showing(cardId) ?? cardId;
   }
 
   private broadcastSnapshot(): void {

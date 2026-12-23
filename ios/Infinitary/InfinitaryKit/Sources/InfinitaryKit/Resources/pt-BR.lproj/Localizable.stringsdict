@@ -921,6 +921,78 @@
       <string>Mais %1$ld projetos</string>
     </dict>
   </dict>
+  <key>cardLandedClears</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>Entendi limpa o 1 acima da linha</string>
+      <key>other</key>
+      <string>Entendi limpa os %1$ld acima da linha</string>
+      <key>many</key>
+      <string>Entendi limpa os %1$ld acima da linha</string>
+    </dict>
+  </dict>
+  <key>cardLandedMore</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>Mais 1</string>
+      <key>other</key>
+      <string>Mais %1$ld</string>
+      <key>many</key>
+      <string>Mais %1$ld</string>
+    </dict>
+  </dict>
+  <key>cardLandedTitle</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>1 alteração mesclada por conta própria às %2$@</string>
+      <key>other</key>
+      <string>%1$ld alterações mescladas por conta própria desde as %2$@</string>
+      <key>many</key>
+      <string>%1$ld alterações mescladas por conta própria desde as %2$@</string>
+    </dict>
+  </dict>
+  <key>cardLandedUpkeepFold</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>%2$@ e mais 1</string>
+      <key>other</key>
+      <string>%2$@ e mais %1$ld</string>
+      <key>many</key>
+      <string>%2$@ e mais %1$ld</string>
+    </dict>
+  </dict>
   <key>cardLastPartDone</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>

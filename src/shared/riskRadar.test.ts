@@ -1,5 +1,5 @@
-import { RISK_WORDS } from "@shared/risk";
 import { describe, expect, it } from "vitest";
+import { RISK_WORDS } from "./risk";
 import { RISK_CHART_HEIGHT, radarPoint, riskRadarGeometry } from "./riskRadar";
 
 /** An 11 px mono label's ink above and below its baseline. */

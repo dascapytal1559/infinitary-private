@@ -1048,6 +1048,23 @@
     <string name="cardKnowledgeConceptRef">Khái niệm %1$s: %2$s</string>
     <string name="cardKnowledgeFindingRef">Phát hiện %1$s: %2$s</string>
     <string name="cardKnowledgeRetired">Không còn dùng</string>
+    <string name="cardLandedAsked">Bạn đã yêu cầu · %1$s</string>
+    <plurals name="cardLandedClears">
+        <item quantity="other">Đã hiểu sẽ xóa %1$s mục phía trên đường kẻ</item>
+    </plurals>
+    <string name="cardLandedHow">Nhấn vào một thay đổi để đọc bản mô tả của nó.</string>
+    <string name="cardLandedMeta">Thay đổi đã gộp</string>
+    <plurals name="cardLandedMore">
+        <item quantity="other">Thêm %1$s</item>
+    </plurals>
+    <plurals name="cardLandedTitle">
+        <item quantity="other">%1$s thay đổi đã tự động gộp từ %2$s</item>
+    </plurals>
+    <string name="cardLandedUpkeep">Việc bảo trì thủy thủ đoàn tự bắt đầu · %1$s</string>
+    <plurals name="cardLandedUpkeepFold">
+        <item quantity="other">%2$s và %1$s mục khác</item>
+    </plurals>
+    <string name="cardLandedWhileYouRead">Đã gộp trong lúc bạn đọc · giữ lại cho lần sau</string>
     <string name="cardLastPartBacklog">Trong kho chờ của bạn</string>
     <plurals name="cardLastPartDone">
         <item quantity="other">%1$s phần khác đã xong</item>

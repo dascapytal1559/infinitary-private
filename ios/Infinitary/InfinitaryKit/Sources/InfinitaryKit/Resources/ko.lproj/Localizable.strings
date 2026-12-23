@@ -892,6 +892,11 @@
 "cardKnowledgeConceptRef" = "개념 %1$@: %2$@";
 "cardKnowledgeFindingRef" = "발견 %1$@: %2$@";
 "cardKnowledgeRetired" = "폐기됨";
+"cardLandedAsked" = "요청하신 작업 · %1$@";
+"cardLandedHow" = "변경을 누르면 그 스토리를 읽을 수 있습니다.";
+"cardLandedMeta" = "병합된 변경";
+"cardLandedUpkeep" = "선원들이 시작한 유지 관리 · %1$@";
+"cardLandedWhileYouRead" = "읽는 동안 병합됨 · 다음까지 남아 있습니다";
 "cardLastPartBacklog" = "백로그에 있음";
 "cardLastPartKeep" = "계속 기다리게 두기";
 "cardLastPartOpen" = "%1$@에서 아직 열려 있는 부분은 %2$@뿐이에요.";

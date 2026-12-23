@@ -355,6 +355,31 @@
   "cardKnowledgeConceptRef": "Concept {id}: {title}",
   "cardKnowledgeFindingRef": "Finding {id}: {title}",
   "cardKnowledgeRetired": "Retired",
+  "cardLandedAsked": "You asked for · {count}",
+  "cardLandedClears": {
+    "plural": "count",
+    "one": "Got it clears the 1 above the line",
+    "other": "Got it clears the {count} above the line"
+  },
+  "cardLandedHow": "Press a change to read its story.",
+  "cardLandedMeta": "Merged changes",
+  "cardLandedMore": {
+    "plural": "count",
+    "one": "1 more",
+    "other": "{count} more"
+  },
+  "cardLandedTitle": {
+    "plural": "count",
+    "one": "1 change merged on its own at {time}",
+    "other": "{count} changes merged on their own since {time}"
+  },
+  "cardLandedUpkeep": "Upkeep the crew started · {count}",
+  "cardLandedUpkeepFold": {
+    "plural": "count",
+    "one": "{title} and 1 more",
+    "other": "{title} and {count} more"
+  },
+  "cardLandedWhileYouRead": "Merged while you read · stays for next time",
   "cardLastPartBacklog": "In your backlog",
   "cardLastPartDone": {
     "plural": "count",

@@ -373,8 +373,8 @@ export const cardChannels = {
   },
   // Where every open card stands for the captain, and every ended card the
   // stack still draws (docs/card-threads.md, "Where a card is"): a pure
-  // read, with the rows an automation card draws, which `inf:cards:list`
-  // leaves out, as the stage shows them.
+  // read, with the rows an automation card draws and the Landed card's
+  // lines, which `inf:cards:list` leaves out, as the stage shows them.
   "inf:cards:places": {
     effect: "read",
     surface: "core",

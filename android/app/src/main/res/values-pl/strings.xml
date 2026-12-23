@@ -1201,6 +1201,35 @@
     <string name="cardKnowledgeConceptRef">Pojęcie %1$s: %2$s</string>
     <string name="cardKnowledgeFindingRef">Ustalenie %1$s: %2$s</string>
     <string name="cardKnowledgeRetired">Wycofane</string>
+    <string name="cardLandedAsked">O co prosiłeś · %1$s</string>
+    <plurals name="cardLandedClears">
+        <item quantity="one">Rozumiem usuwa 1 nad linią</item>
+        <item quantity="few">Rozumiem usuwa %1$s nad linią</item>
+        <item quantity="many">Rozumiem usuwa %1$s nad linią</item>
+        <item quantity="other">Rozumiem usuwa %1$s nad linią</item>
+    </plurals>
+    <string name="cardLandedHow">Naciśnij zmianę, aby przeczytać jej opis zmiany.</string>
+    <string name="cardLandedMeta">Scalone zmiany</string>
+    <plurals name="cardLandedMore">
+        <item quantity="one">Jeszcze 1</item>
+        <item quantity="few">Jeszcze %1$s</item>
+        <item quantity="many">Jeszcze %1$s</item>
+        <item quantity="other">Jeszcze %1$s</item>
+    </plurals>
+    <plurals name="cardLandedTitle">
+        <item quantity="one">1 zmiana scalona samodzielnie o %2$s</item>
+        <item quantity="few">%1$s zmiany scalone samodzielnie od %2$s</item>
+        <item quantity="many">%1$s zmian scalonych samodzielnie od %2$s</item>
+        <item quantity="other">%1$s zmiany scalone samodzielnie od %2$s</item>
+    </plurals>
+    <string name="cardLandedUpkeep">Porządki rozpoczęte przez załogę · %1$s</string>
+    <plurals name="cardLandedUpkeepFold">
+        <item quantity="one">%2$s i jeszcze 1</item>
+        <item quantity="few">%2$s i jeszcze %1$s</item>
+        <item quantity="many">%2$s i jeszcze %1$s</item>
+        <item quantity="other">%2$s i jeszcze %1$s</item>
+    </plurals>
+    <string name="cardLandedWhileYouRead">Scalone podczas czytania · zostaje na następny raz</string>
     <string name="cardLastPartBacklog">W twoim backlogu</string>
     <plurals name="cardLastPartDone">
         <item quantity="one">%1$s inna część ukończona</item>

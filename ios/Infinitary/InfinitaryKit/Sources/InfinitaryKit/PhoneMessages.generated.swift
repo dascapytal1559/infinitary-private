@@ -948,6 +948,15 @@ public enum PhoneMessages {
     public static func `cardKnowledgeConceptRef`(`id`: String, `title`: String) -> String { PhoneWords.format("cardKnowledgeConceptRef", [`id`, `title`]) }
     public static func `cardKnowledgeFindingRef`(`id`: String, `title`: String) -> String { PhoneWords.format("cardKnowledgeFindingRef", [`id`, `title`]) }
     public static func `cardKnowledgeRetired`() -> String { PhoneWords.format("cardKnowledgeRetired", []) }
+    public static func `cardLandedAsked`(`count`: String) -> String { PhoneWords.format("cardLandedAsked", [`count`]) }
+    public static func `cardLandedClears`(`count`: Int) -> String { PhoneWords.format("cardLandedClears", [`count`]) }
+    public static func `cardLandedHow`() -> String { PhoneWords.format("cardLandedHow", []) }
+    public static func `cardLandedMeta`() -> String { PhoneWords.format("cardLandedMeta", []) }
+    public static func `cardLandedMore`(`count`: Int) -> String { PhoneWords.format("cardLandedMore", [`count`]) }
+    public static func `cardLandedTitle`(`count`: Int, `time`: String) -> String { PhoneWords.format("cardLandedTitle", [`count`, `time`]) }
+    public static func `cardLandedUpkeep`(`count`: String) -> String { PhoneWords.format("cardLandedUpkeep", [`count`]) }
+    public static func `cardLandedUpkeepFold`(`count`: Int, `title`: String) -> String { PhoneWords.format("cardLandedUpkeepFold", [`count`, `title`]) }
+    public static func `cardLandedWhileYouRead`() -> String { PhoneWords.format("cardLandedWhileYouRead", []) }
     public static func `cardLastPartBacklog`() -> String { PhoneWords.format("cardLastPartBacklog", []) }
     public static func `cardLastPartDone`(`count`: Int) -> String { PhoneWords.format("cardLastPartDone", [`count`]) }
     public static func `cardLastPartDropped`(`count`: Int) -> String { PhoneWords.format("cardLastPartDropped", [`count`]) }
@@ -9804,6 +9813,15 @@ extension PhoneWords {
         "cardKnowledgeConceptRef": ["id", "title"],
         "cardKnowledgeFindingRef": ["id", "title"],
         "cardKnowledgeRetired": [],
+        "cardLandedAsked": ["count"],
+        "cardLandedClears": ["count"],
+        "cardLandedHow": [],
+        "cardLandedMeta": [],
+        "cardLandedMore": ["count"],
+        "cardLandedTitle": ["count", "time"],
+        "cardLandedUpkeep": ["count"],
+        "cardLandedUpkeepFold": ["count", "title"],
+        "cardLandedWhileYouRead": [],
         "cardLastPartBacklog": [],
         "cardLastPartDone": ["count"],
         "cardLastPartDropped": ["count"],
@@ -17766,6 +17784,10 @@ extension PhoneWords {
         "cardFilesAll": "count",
         "cardFilesMore": "count",
         "cardHeadMoreProjectsLabel": "count",
+        "cardLandedClears": "count",
+        "cardLandedMore": "count",
+        "cardLandedTitle": "count",
+        "cardLandedUpkeepFold": "count",
         "cardLastPartDone": "count",
         "cardLastPartDropped": "count",
         "cardLinkNoteCount": "count",

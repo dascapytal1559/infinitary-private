@@ -210,6 +210,7 @@ The first-launch gate does not recover to an absent or disabled prompt; enabling
 
 `useCardPresentation` owns the shell height.
 It measures again when one of the shown entry's own inputs changes size: a card's chrome and body contents, its thread's messages and reply, and any surface the held shell does not stretch, such as a task's Crewmate tab, whose streamed words grow it with no element added.
+It watches each input mounted since it last looked, so a body revised in place still grows the card when a disclosure in it opens (`measuredInputs`, `tests/browser/card-body-disclosure-grows.test.tsx`).
 So the shell follows the tab as it grows, and the tab never reaches past its place under the stack's pager (`tests/browser/crewmate-tab-clear-of-pager.test.tsx`).
 Initial thread history resolves before a body is born, so a card/pair is not born at a provisional width.
 Stage widths and folded rails resolve without easing; widths never tween.

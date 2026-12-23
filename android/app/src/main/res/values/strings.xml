@@ -1099,6 +1099,27 @@
     <string name="cardKnowledgeConceptRef">Concept %1$s: %2$s</string>
     <string name="cardKnowledgeFindingRef">Finding %1$s: %2$s</string>
     <string name="cardKnowledgeRetired">Retired</string>
+    <string name="cardLandedAsked">You asked for · %1$s</string>
+    <plurals name="cardLandedClears">
+        <item quantity="one">Got it clears the 1 above the line</item>
+        <item quantity="other">Got it clears the %1$s above the line</item>
+    </plurals>
+    <string name="cardLandedHow">Press a change to read its story.</string>
+    <string name="cardLandedMeta">Merged changes</string>
+    <plurals name="cardLandedMore">
+        <item quantity="one">1 more</item>
+        <item quantity="other">%1$s more</item>
+    </plurals>
+    <plurals name="cardLandedTitle">
+        <item quantity="one">1 change merged on its own at %2$s</item>
+        <item quantity="other">%1$s changes merged on their own since %2$s</item>
+    </plurals>
+    <string name="cardLandedUpkeep">Upkeep the crew started · %1$s</string>
+    <plurals name="cardLandedUpkeepFold">
+        <item quantity="one">%2$s and 1 more</item>
+        <item quantity="other">%2$s and %1$s more</item>
+    </plurals>
+    <string name="cardLandedWhileYouRead">Merged while you read · stays for next time</string>
     <string name="cardLastPartBacklog">In your backlog</string>
     <plurals name="cardLastPartDone">
         <item quantity="one">%1$s other part done</item>
