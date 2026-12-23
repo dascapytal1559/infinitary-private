@@ -1255,7 +1255,7 @@ describe("whose work stays below the UI", () => {
   // Captain on INF-255: another user on the home's own Mac keeps its whole run
   // at low priority below the UI the home's window draws there, while a
   // separate Mac like the Mac mini starts its run as an app.
-  it("keeps work on the home's own Mac below the UI, and a separate Mac's at its own priority", () => {
+  it("keeps a run on the home's own Mac at low priority, and starts a separate Mac's run as an app", () => {
     const interfaces = () => network("192.168.65.2");
     // Another user here, joined by the command for one, which names loopback.
     expect(onHomeMac({ kind: "work", at: "127.0.0.1:47623" }, interfaces)).toBe(true);

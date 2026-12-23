@@ -1,4 +1,3 @@
-import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import {
   existsSync,
@@ -17,11 +16,12 @@ import type { CutOff } from "@shared/authFailure";
 import { PolicyLocked } from "@shared/managedPolicy";
 import { runAntigravityMultiAccount } from "@shared/providers";
 import { Type } from "typebox";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import type { AgyScenario } from "../../../tests/helpers/agyStandIn";
 import { belowTaskScore } from "../../../tests/helpers/belowTaskScore";
 import { codingSpec } from "../../../tests/helpers/codingSession";
 import { crewmateToolDelegate } from "../../../tests/helpers/crewmateToolDelegate";
+import { CLAMP_PROBE, probed, UTILITY_PRIORITY } from "../../../tests/helpers/markedQos";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { CREWMATE_TOOLS } from "../pi/crewmateTaskTools";
 import { actionKey } from "../policy/actionOrder";
@@ -44,6 +44,10 @@ import { createAntigravitySessionFactory } from "./session";
  * (`tests/helpers/agyStandIn.ts`) speaks the program's protocol over a
  * real child process; no Google sign-in or network service is used.
  */
+
+vi.mock("../utilityQos", async (importOriginal) =>
+  (await import("../../../tests/helpers/markedQos")).markedQos(importOriginal),
+);
 
 const STAND_IN = join(import.meta.dirname, "../../../tests/helpers/agyStandIn.ts");
 const GEMINI = { id: "gemini-3-pro", name: "Gemini 3 Pro" };
@@ -372,26 +376,26 @@ describe.runIf(process.platform === "linux")("an Antigravity crewmate's program 
   });
 });
 
-// The captain on HOS-239: "move crew builds down to twenty", every crew agent's program below
-// the services they run. `ps` reads the scheduler's current priority, which the clamp caps
-// at utility's (INF-723).
+// The captain on HOS-239: "move crew builds down to twenty", every crew agent's program, and
+// each command it runs itself, below the services they run. The program's own command reads
+// the clamp's mark and the priority it can rise to (`CLAMP_PROBE`, tests/helpers/markedQos.ts).
 describe.runIf(process.platform === "darwin")("an Antigravity crewmate's program on a Mac", () => {
-  it("runs at utility priority or under it", async () => {
-    // macOS's base priority for utility QoS (xnu's BASEPRI_UTILITY).
-    const UTILITY = 20;
+  it("runs below the UI at utility priority, with every command it runs", async () => {
     const run = setUp({
       version: "1.5.4",
       models: [GEMINI],
       currentModel: GEMINI.id,
-      turns: [[{ say: "Done." }]],
+      turns: [[{ run: CLAMP_PROBE }, { say: "Done." }]],
     });
-    await run.start();
-    const scenarioPath = join(dirname(run.cwd), "scenario.json");
-    const programs = execFileSync("ps", ["-axww", "-o", "pri=,args="], { encoding: "utf8" })
-      .split("\n")
-      .filter((line) => line.includes(scenarioPath));
-    expect(programs).toHaveLength(1);
-    expect(Number(programs[0]?.trim().split(/\s+/)[0])).toBeLessThanOrEqual(UTILITY);
+    const session = await run.start();
+    await session.prompt("Check the priority.");
+    const ran = run
+      .log()
+      .flatMap((entry) => ("ran" in entry ? [entry.ran as { output: string }] : []));
+    expect(ran).toHaveLength(1);
+    const program = probed(ran[0]?.output ?? "");
+    expect(program.clamp).toBe("utility");
+    expect(program.risesTo).toBeLessThanOrEqual(UTILITY_PRIORITY);
   });
 });
 

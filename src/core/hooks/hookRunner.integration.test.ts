@@ -2,8 +2,9 @@ import { randomUUID } from "node:crypto";
 import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 import type { HookRun } from "@shared/hooks";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { belowTaskScore } from "../../../tests/helpers/belowTaskScore";
+import { CLAMP_PROBE, probed, UTILITY_PRIORITY } from "../../../tests/helpers/markedQos";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { configureGitRoute } from "../hostEnv";
 import { TASK_OOM_SCORE_ADJ } from "../taskPrograms";
@@ -18,6 +19,10 @@ import { afterCall, beforeCall, type CrewHooks } from "./hookStep";
  * code a hook's own failure gives. The Windows cases run in the Windows
  * check's tests job (.github/workflows/windows.yml).
  */
+
+vi.mock("../utilityQos", async (importOriginal) =>
+  (await import("../../../tests/helpers/markedQos")).markedQos(importOriginal),
+);
 
 const windows = process.platform === "win32";
 const work = scratchDir("inf-hook-runner-");
@@ -169,20 +174,16 @@ describe.skipIf(windows)("a hook under sh", () => {
   );
 
   // The captain on HOS-239: "move crew builds down to twenty", every crew program below the
-  // services they run. As in jobManager.test.ts (INF-723), the hook asks for an app's priority
-  // (`taskpolicy -a`) and stays at utility's or under it below the clamp.
+  // services they run. The hook reads the clamp's mark and the priority it can rise to
+  // (`CLAMP_PROBE`, tests/helpers/markedQos.ts).
   it.runIf(process.platform === "darwin")(
-    "runs the hook at utility priority or under it",
+    "runs the hook below the UI at utility priority",
     async () => {
-      // macOS's base priority for utility QoS (xnu's BASEPRI_UTILITY).
-      const UTILITY = 20;
-      const pre = await before(
-        `cat >/dev/null; echo "priority $(/usr/sbin/taskpolicy -a /bin/sh -c 'ps -o pri= -p $$')" >&2; exit 1`,
-      );
+      const pre = await before(`cat >/dev/null; { ${CLAMP_PROBE}; } >&2; exit 1`);
       const said = pre.notes.join("\n");
-      const priority = /priority\s+(\d+)/.exec(said)?.[1];
-      expect(priority, said).toBeDefined();
-      expect(Number(priority)).toBeLessThanOrEqual(UTILITY);
+      const hook = probed(said.split("\n").find((line) => line.includes("|")) ?? "");
+      expect(hook.clamp, said).toBe("utility");
+      expect(hook.risesTo).toBeLessThanOrEqual(UTILITY_PRIORITY);
     },
   );
 

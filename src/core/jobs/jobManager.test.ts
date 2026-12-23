@@ -3,6 +3,7 @@ import { existsSync, mkdirSync, readFileSync, symlinkSync, writeFileSync } from 
 import { join } from "node:path";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { belowTaskScore } from "../../../tests/helpers/belowTaskScore";
+import { CLAMP_PROBE, probed, RISE, UTILITY_PRIORITY } from "../../../tests/helpers/markedQos";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { captureLoginPath, resetLoginPathForTests } from "../hostEnv";
 import { plantProgram, writeLoginShellStub } from "../loginShellStub";
@@ -25,23 +26,9 @@ import {
   stillRunning,
 } from "./jobManager";
 
-// A command JobManager runs below the UI carries the real utility clamp and
-// says so in its own environment, so the clamp test below can tell it apart
-// even where the run itself is held at utility and no priority shows it.
-const CLAMPED_ENV = vi.hoisted(() => "INFINITARY_TEST_CLAMPED");
-vi.mock("../utilityQos", async (importOriginal) => {
-  const real = await importOriginal<typeof import("../utilityQos")>();
-  return {
-    ...real,
-    atUtilityQos: (file: string, args: readonly string[]) => {
-      const clamped = real.atUtilityQos(file, args);
-      return {
-        file: "/usr/bin/env",
-        args: [`${CLAMPED_ENV}=utility`, clamped.file, ...clamped.args],
-      };
-    },
-  };
-});
+vi.mock("../utilityQos", async (importOriginal) =>
+  (await import("../../../tests/helpers/markedQos")).markedQos(importOriginal),
+);
 
 // A job's live output spills to the overflow dir; the app wires userData's
 // at boot, so this file wires a scratch one.
@@ -229,21 +216,11 @@ describe("JobManager (R2: the exit is the wake)", () => {
 
   // A crewmate's commands run below the UI on every Mac that runs work (captain
   // on INF-255 and HOS-239); `belowUi: false` runs them at the run's own priority.
-  // INF-723: `ps` reads the scheduler's current priority, which sinks below
-  // its base under load, so two readings taken apart need not match. The
-  // clamp is read as the ceiling it is instead: a shell that asks for an
-  // app's priority (`taskpolicy -a`) stays at utility's or under it below
-  // the clamp, and rises past it wherever the run itself can. `ps` reads
-  // that shell while it waits, having spent next to no CPU to sink by. A
-  // run launchd starts with no ProcessType, as the virtual Mac's guest agent
-  // did, is itself held at utility, so nothing it starts rises and only the
-  // clamp's mark (above) tells the two apart there.
+  // The command reads the clamp's mark and the priority it can rise to
+  // (`CLAMP_PROBE`, tests/helpers/markedQos.ts, after INF-723).
   it.runIf(process.platform === "darwin")(
     "runs a command below the UI, or at the run's own priority where there is none",
     async () => {
-      // macOS's base priority for utility QoS (xnu's BASEPRI_UTILITY).
-      const UTILITY = 20;
-      const RISE = "/usr/sbin/taskpolicy -a /bin/sh -c 'ps -o pri= -p $$; :'";
       const runRisesTo = Number(execFileSync("/bin/sh", ["-c", RISE], { encoding: "utf8" }));
       const ran = async (belowUi?: boolean) => {
         // In the background, so a loaded Mac's slow start never meets the
@@ -256,23 +233,22 @@ describe("JobManager (R2: the exit is the wake)", () => {
           jobs
             .run({
               ownerId: "t1",
-              command: `printf "%s|" "$${CLAMPED_ENV}"; ${RISE}`,
+              command: CLAMP_PROBE,
               cwd: "/tmp",
               background: true,
             })
             .catch(reject);
         });
         expect(exit.exitCode, exit.tail).toBe(0);
-        const [clamp, priority] = exit.tail.split("|");
-        return { clamp, risesTo: Number(priority) };
+        return probed(exit.tail);
       };
       const below = await ran();
       expect(below.clamp).toBe("utility");
-      expect(below.risesTo).toBeLessThanOrEqual(UTILITY);
+      expect(below.risesTo).toBeLessThanOrEqual(UTILITY_PRIORITY);
       const own = await ran(false);
       expect(own.clamp).toBe("");
-      expect(own.risesTo > UTILITY, `the run itself rises to ${runRisesTo}`).toBe(
-        runRisesTo > UTILITY,
+      expect(own.risesTo > UTILITY_PRIORITY, `the run itself rises to ${runRisesTo}`).toBe(
+        runRisesTo > UTILITY_PRIORITY,
       );
     },
   );
