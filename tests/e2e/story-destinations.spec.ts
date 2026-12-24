@@ -1,13 +1,10 @@
 import { execFileSync } from "node:child_process";
 import { writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { expect, test } from "@playwright/test";
+import { expect, type Locator, test } from "@playwright/test";
 import { presentationMarkdownText } from "../../src/core/forge/presentation";
-import {
-  MERGE_LINE_MARK,
-  MERGE_SETTING_WORDS,
-  mergedWords,
-} from "../../src/core/orchestrator/settleWords";
+import { LANDED_CARD_ID } from "../../src/core/orchestrator/landedCard";
+import { MERGE_SETTING_WORDS, mergedWords } from "../../src/core/orchestrator/settleWords";
 import { openDatabase } from "../../src/core/storage/db";
 import type { RiskDimension } from "../../src/shared/cards";
 import { MERGE_WORDS } from "../../src/shared/vocabulary";
@@ -15,6 +12,7 @@ import { scratchDir } from "../helpers/scratchDirs";
 import { cardBody } from "./frames";
 import { seedGitHubSignIn, startGitHubStub } from "./githubStub";
 import { GITLAB_STUB_PROJECT, seedGitLabSignIn, startGitLabStub } from "./gitlabStub";
+import { landedLine } from "./landed";
 import { launchApp } from "./launch";
 import { resizeWindow } from "./layout";
 import { MOCK_RISK, SPAWN_PROMPT_MARKER } from "./mockProvider";
@@ -36,8 +34,8 @@ import { cardScroller, factsStrip, riskChart, shownCard, stageAtRest } from "./s
  * Hosted descriptions must read back the story; branches and local work must merge the
  * committed change without a fabricated request number. With autonomy on, the app merges
  * from the same merge card on its own (INF-2744); the card stays off the stack as the
- * story note until its merge has a result, then shows once with its story and merged line
- * (INF-2533).
+ * story note until its merge has a result (INF-2533), then shows once as a line on this
+ * fork's Landed card, which opens on its story and merged line (INF-671's design).
  * The hermetic launcher and disposable GitHub/GitLab services are its only prerequisites;
  * no sign-in, account, keychain or resource is shared with another journey.
  */
@@ -108,10 +106,12 @@ for (const kind of ["enterprise", "gitlab", "plain", "local"] as const) {
         await input.press("Enter");
         const card = shownCard(page, DESTINATION_STORY_TITLE);
         const frame = cardBody(page, DESTINATION_STORY_TITLE);
-        const merge = card.getByRole("button", {
-          name: MERGE_WORDS[kind === "local" ? "land" : "merge-pr"],
-          exact: true,
-        });
+        const mergeButton = (scope: Locator) =>
+          scope.getByRole("button", {
+            name: MERGE_WORDS[kind === "local" ? "land" : "merge-pr"],
+            exact: true,
+          });
+        const merge = mergeButton(card);
         const risk = riskChart(page);
         const showStoryTop = async () => {
           await stageAtRest(page);
@@ -133,10 +133,11 @@ for (const kind of ["enterprise", "gitlab", "plain", "local"] as const) {
             );
           await expect(factsStrip(frame).project).toHaveText("meterlab");
         };
+        // A change that merged on its own has no card of its own to name its task.
         const storyTask = async () =>
-          (await page.evaluate(() => window.infinitary.cards.list())).find(
-            (entry) => entry.title === DESTINATION_STORY_TITLE,
-          )?.taskId;
+          (await page.evaluate(() => window.infinitary.tasks.board())).tasks.find(
+            (row) => row.title === title,
+          )?.id;
         if (note) {
           // INF-2744: the crewmate shows its merge card as any task does, and with
           // autonomy on the app merges from it on its own, with no click or typed
@@ -158,9 +159,11 @@ for (const kind of ["enterprise", "gitlab", "plain", "local"] as const) {
           await showsStory();
         }
         const cards = await page.evaluate(() => window.infinitary.cards.list());
-        const savedCard = cards.find((entry) => entry.title === DESTINATION_STORY_TITLE);
-        const taskId = savedCard?.taskId;
-        if (!taskId) throw new Error("The saved-story card has no task.");
+        const savedCard = cards.find((entry) =>
+          note ? entry.id === LANDED_CARD_ID : entry.title === DESTINATION_STORY_TITLE,
+        );
+        const taskId = note ? await storyTask() : savedCard?.taskId;
+        if (!taskId) throw new Error("The saved story has no task.");
         const detail = await page.evaluate((id) => window.infinitary.tasks.detail(id), taskId);
         if (kind === "plain" || kind === "local") {
           expect(detail?.delivery?.prNumber).toBeUndefined();
@@ -204,21 +207,35 @@ for (const kind of ["enterprise", "gitlab", "plain", "local"] as const) {
           if (kind === "local") expect(git("-C", bare, "rev-parse", "main")).toBe(initial);
         }
         if (note) {
-          await expect(card).toBeVisible();
-          await showsStory();
-          await expect(merge).toHaveCount(0);
-          const line = frame.locator(`[${MERGE_LINE_MARK}]`);
-          await expect(line).toContainText(mergedWords("", true).trim());
-          await expect(line).not.toContainText(MERGE_SETTING_WORDS.project);
+          const landed = await landedLine(page, DESTINATION_STORY_TITLE);
+          await expect(landed.card).toBeVisible();
+          // Shown once: one line, and no card of its own beside it.
+          await expect(landed.lines).toHaveCount(1);
           expect(
             (await page.evaluate(() => window.infinitary.cards.list())).filter(
               (entry) => entry.title === DESTINATION_STORY_TITLE,
             ),
-          ).toHaveLength(1);
-          await showStoryTop();
-          if (evidence) await regionShot(card, join(evidence, `${kind}-note-merged-after.png`));
+          ).toHaveLength(0);
+          await landed.open();
+          await expect(landed.entry).toContainText(why);
+          await expect(landed.radar).toBeVisible();
+          for (const [dimension, rating] of Object.entries(MOCK_RISK))
+            await expect(landed.dot(dimension as RiskDimension)).toHaveAttribute(
+              "data-risk-level",
+              rating.level,
+            );
+          await expect(landed.fact("project")).toHaveText("meterlab");
+          await expect(mergeButton(landed.card)).toHaveCount(0);
+          await expect(landed.mergeLine).toContainText(mergedWords("", true).trim());
+          await expect(landed.mergeLine).not.toContainText(MERGE_SETTING_WORDS.project);
+          await stageAtRest(page);
+          if (evidence)
+            await regionShot(landed.card, join(evidence, `${kind}-note-merged-after.png`));
           if (evidence && kind === "local")
-            await heroShot(launched.app, page, { region: card, name: "saved-story-everywhere" });
+            await heroShot(launched.app, page, {
+              region: landed.card,
+              name: "saved-story-everywhere",
+            });
         }
         if (evidence)
           writeFileSync(

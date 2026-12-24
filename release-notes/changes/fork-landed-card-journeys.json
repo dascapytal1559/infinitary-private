@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "fork-landed-card-journeys",
+      "reason": "Point the merge-flow journeys at the Landed card, where this fork shows a change that merged on its own, so they read its line instead of a card the app no longer raises; no app behavior changes."
+    }
+  ]
+}

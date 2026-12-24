@@ -85,9 +85,9 @@ async function openRecord(app: LaunchedApp, key: string, backlog: boolean | "lan
     await nowFrame(app.page)
       .locator(`[data-now-group-header="${backlog === "landed" ? "landed" : "backlog"}"]`)
       .evaluate((el) => (el as HTMLElement).click());
+  // A change that merged on its own is a line on the Landed card, not a note
+  // of its own, so its row opens its record (docs/card-authoring.md, "The Landed card").
   await pressKey(nowRow(app.page, key), "Enter");
-  // A completed merge keeps its outcome note on the stage; policies are read on its record.
-  if (backlog === "landed") await runFromSearch(app.app, app.page, "cards.show-info");
   await expect(recordCard(app.page)).toBeVisible();
   const summary = recordFrame(app.page).locator('[data-record-section="details"] > summary');
   await runFromSearch(app.app, app.page, "focus.card-body");
