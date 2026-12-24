@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "fork-work-mac-sign-in-key-repair",
+      "reason": "FORK.md documents the repair for a work Mac's unreadable sign-in key after a signing change; no app behavior changes."
+    }
+  ]
+}
