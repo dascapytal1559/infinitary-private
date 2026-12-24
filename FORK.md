@@ -271,6 +271,16 @@ A change on this fork adds its own file under `release-notes/changes/`, as upstr
 A fork note declares the This fork area (`"area": "fork"`), is titled with its row's name and says in one plain sentence what changed for the person. It declares `noPicture` and `noDocsSite`, since the build's note shows no pictures and the fork publishes no help site.
 The build's What's new note lists those sentences under This fork, then upstream's own notes ([Going live](#going-live)). A change offered upstream writes its note in upstream's own area, with its picture and help pages, then.
 
+### Where the goodnight checks run
+
+The goodnight run's unit suite and Linux journeys run on GitHub's own machines, as upstream's swept batch runs them, on the repository that holds `main` (`origin`, which is public, so hosted minutes cost nothing).
+`verify.yml` and `source-journeys.yml` are on there beside the day checks' `ci.yml` and `journeys.yml` and `phone.yml`; the rest are off.
+Both pick a Linux job's machine from `LINUX_RUNNER` and `LINUX_QUEUES`, which stay unset, and the Mac jobs' from `MAC_RUNNER` and `MAC_QUEUES`; `MAC_QUEUES` holds only `phone`, `phone_small` and `release_phone`, which neither workflow reads. A job therefore runs on `ubuntu-24.04` or `macos-15`. Setting one of those variables or adding a pool key either workflow reads sends a job to a pool no machine serves, so read each job's runner labels in the run before trusting a change to them.
+After the sync, the run pushes a `tmp/` branch at the synced `main`'s exact commit to `origin`, requests `verify.yml` with that branch as the workflow ref and `linux_only`, `ref` set to the commit, its task and a reason ([docs/testing.md](docs/testing.md), "Full e2e runs are CI-only"), and deletes the branch once the run ends, as a phone request does ([The phone lines](#the-phone-lines)).
+The request runs the code checks and build, every unit and browser test group, every Linux journey and the startup fixtures, and no Mac job. It runs no confirm round, since `confirm` is only a call's input, so the run reads each failed group's files as failures for the fix task to confirm.
+The run reads each Linux test group and journey with `infinitary-forge-axi workflow` and files one fix task per failure.
+It runs locally only what Linux cannot: the unit files [mac-unit-tests.ts](scripts/mac-unit-tests.ts) names, the `@mac-only` cases of the journeys the day's merges reach (Linux skips them; `node scripts/affected-journeys.ts --request` prints the per-file Mac command, [docs/testing.md](docs/testing.md), "Journeys on the pull request"), and the phone check, which goes through the phone lines once they serve.
+
 ## The phone app
 
 `fork/release-phone.sh` puts a commit's iPhone app on his phone through TestFlight, under his own Apple team, the way his T3 Code fork ships T3 Fork.

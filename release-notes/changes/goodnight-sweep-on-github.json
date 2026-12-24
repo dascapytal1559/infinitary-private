@@ -3,7 +3,7 @@
   "exclusions": [
     {
       "id": "goodnight-sweep-on-github",
-      "reason": "The goodnight run's whole unit suite and journeys move to GitHub's hosted machines, with a check that every job of that sweep stays on them; this changes only how the fork's own checks run, and no part of the app changes."
+      "reason": "The goodnight run's unit suite and Linux journeys move to GitHub's hosted machines; this changes only how the fork's own checks run and are documented, and no part of the app changes."
     }
   ]
 }
