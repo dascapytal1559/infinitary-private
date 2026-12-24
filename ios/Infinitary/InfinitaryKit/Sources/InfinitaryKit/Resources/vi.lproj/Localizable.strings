@@ -3161,6 +3161,8 @@
 "nowPanelGroupTasks" = "Nhóm tác vụ";
 "nowPanelNoTag" = "Chưa gắn nhãn";
 "nowPanelNoTasks" = "Chưa có tác vụ nào";
+"nowPanelOrderNewest" = "Mới nhất trước";
+"nowPanelOrderOldest" = "Cũ nhất trước";
 "nowPanelRowAway" = "ngoài tầm với";
 "nowPanelRowBatch" = "lô";
 "nowPanelRowBlocked" = "bị chặn";

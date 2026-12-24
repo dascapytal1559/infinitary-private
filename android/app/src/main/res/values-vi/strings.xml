@@ -3536,6 +3536,8 @@
     <string name="nowPanelGroupTasks">Nhóm tác vụ</string>
     <string name="nowPanelNoTag">Chưa gắn nhãn</string>
     <string name="nowPanelNoTasks">Chưa có tác vụ nào</string>
+    <string name="nowPanelOrderNewest">Mới nhất trước</string>
+    <string name="nowPanelOrderOldest">Cũ nhất trước</string>
     <string name="nowPanelRowAway">ngoài tầm với</string>
     <string name="nowPanelRowBatch">lô</string>
     <string name="nowPanelRowBlocked">bị chặn</string>

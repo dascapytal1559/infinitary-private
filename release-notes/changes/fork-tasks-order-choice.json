@@ -1,0 +1,17 @@
+{
+  "entries": [
+    {
+      "id": "fork-tasks-order-choice",
+      "kind": "improvement",
+      "title": "Tasks order choice",
+      "body": "The Tasks panel's Group tasks menu has an Order section: Newest first, the default, or Oldest first, for Waiting on you, Working, Queued and Backlog together.",
+      "area": "fork",
+      "noPicture": "A fork build's note shows no pictures.",
+      "noDocsSite": "This fork publishes no help site.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

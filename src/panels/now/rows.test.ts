@@ -13,14 +13,17 @@ import {
   hasSingleRegisteredRepoProject,
   isPinned,
   leftOutDone,
+  listOrderOf,
   NO_TAG,
   type NowRow,
+  newestFirstGroupsOf,
   newestListedWrite,
   newFilingCount,
   onRail,
   openPriorityGroupsOf,
   openTagGroupsOf,
   type PanelGroup,
+  PHONE_NEWEST_FIRST,
   partsBarOf,
   partsCountOf,
   priorityGroupsOf,
@@ -163,32 +166,54 @@ describe("the Tasks panel's rows", () => {
     expect([...rows.keys()].sort()).toEqual(["landed", "working"]);
   });
 
-  it("lists Waiting on you and Backlog newest filed first, and Queued and every group's parts oldest first", () => {
+  // INF-839, the captain's pick "An Order choice in the Group tasks menu: one
+  // choice for every list", Queued included, Newest first to start; the
+  // phones keep INF-665's "Queued keeps the start order".
+  describe("the Order choice", () => {
     const open = { status: "open" as const, activity: null };
     const waiting = (id: string, key: string, createdAt: number) =>
       task({ id, key, createdAt, waitingCardId: `card-${id}` });
-    const rows = rowsOf(
-      board({
-        tasks: [
-          waiting("w1", "FI3-40", 1),
-          waiting("w2", "FI3-41", 2),
-          task({ ...open, id: "q1", key: "FI3-42", createdAt: 3 }),
-          task({ ...open, id: "q2", key: "FI3-43", createdAt: 4 }),
-          task({ ...open, id: "b1", key: "FI3-44", createdAt: 5, startPolicy: "on-request" }),
-          task({ ...open, id: "b2", key: "FI3-45", createdAt: 6, startPolicy: "on-request" }),
-          task({ id: "p", key: "FI3-46", createdAt: 7 }),
-          task({ id: "p1", key: "FI3-47", createdAt: 8, parentId: "p" }),
-          task({ id: "p2", key: "FI3-48", createdAt: 9, parentId: "p" }),
-          task({ id: "n", key: "FI3-49", createdAt: 10 }),
-        ],
-      }),
-      noFilter,
-    );
-    const keys = (group: PanelGroup) => rows.get(group)?.map((row) => row.task.key);
-    expect(keys("waiting")).toEqual(["FI3-41", "FI3-40"]);
-    expect(keys("queued")).toEqual(["FI3-42", "FI3-43"]);
-    expect(keys("backlog")).toEqual(["FI3-45", "FI3-44"]);
-    expect(keys("working")).toEqual(["FI3-49", "FI3-46", "FI3-47", "FI3-48"]);
+    const ordered = board({
+      tasks: [
+        waiting("w1", "FI3-40", 1),
+        waiting("w2", "FI3-41", 2),
+        task({ ...open, id: "q1", key: "FI3-42", createdAt: 3 }),
+        task({ ...open, id: "q2", key: "FI3-43", createdAt: 4 }),
+        task({ ...open, id: "b1", key: "FI3-44", createdAt: 5, startPolicy: "on-request" }),
+        task({ ...open, id: "b2", key: "FI3-45", createdAt: 6, startPolicy: "on-request" }),
+        task({ id: "p", key: "FI3-46", createdAt: 7 }),
+        task({ id: "p1", key: "FI3-47", createdAt: 8, parentId: "p" }),
+        task({ id: "p2", key: "FI3-48", createdAt: 9, parentId: "p" }),
+        task({ id: "n", key: "FI3-49", createdAt: 10 }),
+      ],
+    });
+    const keysUnder = (newestFirst: Parameters<typeof rowsOf>[2]) => {
+      const rows = rowsOf(ordered, noFilter, newestFirst);
+      return (group: PanelGroup) => rows.get(group)?.map((row) => row.task.key);
+    };
+
+    it("starts at Newest first: four groups' top rows newest filed first, parts oldest first", () => {
+      const keys = keysUnder(newestFirstGroupsOf(listOrderOf(undefined)));
+      expect(keys("waiting")).toEqual(["FI3-41", "FI3-40"]);
+      expect(keys("queued")).toEqual(["FI3-43", "FI3-42"]);
+      expect(keys("backlog")).toEqual(["FI3-45", "FI3-44"]);
+      expect(keys("working")).toEqual(["FI3-49", "FI3-46", "FI3-47", "FI3-48"]);
+    });
+
+    it("lists every group oldest filed first under Oldest first", () => {
+      const keys = keysUnder(newestFirstGroupsOf(listOrderOf("oldest")));
+      expect(keys("waiting")).toEqual(["FI3-40", "FI3-41"]);
+      expect(keys("queued")).toEqual(["FI3-42", "FI3-43"]);
+      expect(keys("backlog")).toEqual(["FI3-44", "FI3-45"]);
+      expect(keys("working")).toEqual(["FI3-46", "FI3-47", "FI3-48", "FI3-49"]);
+    });
+
+    it("keeps Queued oldest first in the phones' order", () => {
+      const keys = keysUnder(PHONE_NEWEST_FIRST);
+      expect(keys("waiting")).toEqual(["FI3-41", "FI3-40"]);
+      expect(keys("queued")).toEqual(["FI3-42", "FI3-43"]);
+      expect(keys("backlog")).toEqual(["FI3-45", "FI3-44"]);
+    });
   });
 
   it("splits open work into queued and backlog by its start policy, blocked or held included", () => {

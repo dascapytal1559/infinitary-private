@@ -3908,6 +3908,8 @@
     <string name="nowPanelGroupTasks">Группировать задачи</string>
     <string name="nowPanelNoTag">Без метки</string>
     <string name="nowPanelNoTasks">Задач пока нет</string>
+    <string name="nowPanelOrderNewest">Сначала новые</string>
+    <string name="nowPanelOrderOldest">Сначала старые</string>
     <string name="nowPanelRowAway">вне досягаемости</string>
     <string name="nowPanelRowBatch">пакет</string>
     <string name="nowPanelRowBlocked">заблокирована</string>

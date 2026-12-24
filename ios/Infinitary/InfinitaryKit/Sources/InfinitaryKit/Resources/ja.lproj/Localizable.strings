@@ -3161,6 +3161,8 @@
 "nowPanelGroupTasks" = "タスクをグループ化";
 "nowPanelNoTag" = "タグなし";
 "nowPanelNoTasks" = "タスクはまだありません";
+"nowPanelOrderNewest" = "新しい順";
+"nowPanelOrderOldest" = "古い順";
 "nowPanelRowAway" = "連絡がつきません";
 "nowPanelRowBatch" = "一括";
 "nowPanelRowBlocked" = "ブロック中";

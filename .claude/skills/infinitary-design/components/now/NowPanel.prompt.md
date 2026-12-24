@@ -3,7 +3,7 @@ When expanded, it has no waiting/working counts line: the host title row carries
 Their accessible names and tooltips are "Search tasks", "Group tasks" and "Open task board".
 The list starts below that row with rows for "waiting on you", "working" and "queued", and two collapsed groups that show only their count until clicked: "backlog", "done · 7d".
 The order is nearest to happening first: waiting on you, working, queued, backlog, done · 7d.
-Inside a group, rows go by priority; within a priority, waiting on you, working and backlog list the newest filed first, and queued the oldest first, the order its work starts (INF-665, the captain's answer "Working, Waiting on you and Backlog; Queued keeps the start order").
+Inside a group, rows go by priority; within a priority, waiting on you, working, queued and backlog list the newest filed first, or the oldest first under Group tasks' Oldest first (INF-839, the captain's pick "An Order choice in the Group tasks menu: one choice for every list").
 They read filing time, not last activity, so rows hold still while the crew works; parts under a parent stay oldest first.
 Queued is open work that starts by itself when nothing holds it (start policy when ready), and a task that is starting until its crewmate begins; backlog is open work that waits for the captain's word (start policy on request).
 A blocker or a hold never moves a row between them: it is the row's one dim word and its status reason.
@@ -119,7 +119,8 @@ Its accessible name is "Tags", and each chip is a toggle reporting pressed.
 
 **Group tasks.**
 Group tasks, the header's list icon between Search tasks and Open task board, opens a row menu (`../core/RowMenu.prompt.md`) under the header at the panel's right end, drawn over the list, with three one-of choices: By status, first and the default, By tag, and By priority; a check marks the current one.
-After a separator come where the blocked-by arrows go ("Blocked by" below), three one-of choices: Arrows on the right, the default, Arrows on the left and No arrows; after another, one on/off setting, Show wait reasons, off by default.
+After a separator come the order, two one-of choices: Newest first, the default, and Oldest first.
+After another come where the blocked-by arrows go ("Blocked by" below), three one-of choices: Arrows on the right, the default, Arrows on the left and No arrows; after a third, one on/off setting, Show wait reasons, off by default.
 Its accessible name is "Group tasks", and pressing the button again, Esc or a press outside closes it; ↑ and ↓ move, Enter picks, and a pick of a choice closes it, while the setting flips with the menu left open.
 It opens with focus on the current choice and gives focus back to the list's stop on Esc or a pick from the keyboard.
 While it shows, the list keeps room under it, so a short Tasks never cuts it; the panel's frame never clips it.

@@ -45,15 +45,19 @@ import {
   isPriorityGroup,
   isTagGroup,
   type ListGroup,
+  type ListOrder,
   leftOutDone,
+  listOrderOf,
   NO_TAG,
   type NowRow,
+  newestFirstGroupsOf,
   newestListedWrite,
   newFilingCount,
   noTagsWhy,
   OPEN_BY_DEFAULT,
   OPEN_PRIORITY_GROUPS_KEY,
   OPEN_TAG_GROUPS_KEY,
+  ORDER_KEY,
   onRail,
   openPriorityGroupsOf,
   openTagGroupsOf,
@@ -185,6 +189,7 @@ export default function TasksPanel({ reads, point, view, asks, rail, tasks, stor
   // and the priority groups open now, kept in the panel's own store slice;
   // tag groups start folded, and urgent and high start open (`openPriorityGroupsOf`).
   const [grouping, setGrouping] = useState<Grouping>("status");
+  const [order, setOrder] = useState<ListOrder>("newest");
   const [openTagGroups, setOpenTagGroups] = useState<ReadonlySet<TagGroupKey>>(() => new Set());
   const [openPriorityGroups, setOpenPriorityGroups] = useState<ReadonlySet<PriorityGroupKey>>(
     () => new Set(PRIORITY_GROUPS_OPEN_FIRST),
@@ -325,6 +330,7 @@ export default function TasksPanel({ reads, point, view, asks, rail, tasks, stor
     const readers: Record<string, (value: unknown) => void> = {
       [COLLAPSED_KEY]: (value) => setCollapsed(new Set(collapsedIdsOf(value))),
       [GROUPING_KEY]: (value) => setGrouping(groupingOf(value)),
+      [ORDER_KEY]: (value) => setOrder(listOrderOf(value)),
       [OPEN_TAG_GROUPS_KEY]: (value) => setOpenTagGroups(new Set(openTagGroupsOf(value))),
       [OPEN_PRIORITY_GROUPS_KEY]: (value) =>
         setOpenPriorityGroups(new Set(openPriorityGroupsOf(value))),
@@ -374,6 +380,13 @@ export default function TasksPanel({ reads, point, view, asks, rail, tasks, stor
     (next: Grouping) => {
       setGrouping(next);
       void store.set(GROUPING_KEY, next).catch(() => {});
+    },
+    [store],
+  );
+  const chooseOrder = useCallback(
+    (next: ListOrder) => {
+      setOrder(next);
+      void store.set(ORDER_KEY, next).catch(() => {});
     },
     [store],
   );
@@ -462,7 +475,7 @@ export default function TasksPanel({ reads, point, view, asks, rail, tasks, stor
   const heldRows = useRef<ReadonlyMap<PanelGroup, NowRow[]>>(new Map());
   const rows = useMemo(() => {
     const next: Map<PanelGroup, NowRow[]> = board
-      ? rowsOf(board, { query, projectId: project, tag: pressedTag })
+      ? rowsOf(board, { query, projectId: project, tag: pressedTag }, newestFirstGroupsOf(order))
       : new Map();
     const earlier =
       board && found.query === typed
@@ -471,7 +484,7 @@ export default function TasksPanel({ reads, point, view, asks, rail, tasks, stor
     if (earlier.length > 0) next.set("earlier", earlier);
     heldRows.current = reconcileRows(heldRows.current, next);
     return heldRows.current;
-  }, [board, query, project, pressedTag, found, typed]);
+  }, [board, query, project, pressedTag, found, typed, order]);
   // Grouped by tag while tags apply; the choice stays as picked while they do not.
   const byTag = grouping === "tag" && tagProject !== null;
   const byPriority = grouping === "priority";
@@ -992,6 +1005,13 @@ export default function TasksPanel({ reads, point, view, asks, rail, tasks, stor
       chosen: grouping === "priority",
       onSelect: () => chooseGrouping("priority"),
     },
+    { separator: true as const },
+    ...(["newest", "oldest"] as const).map((next) => ({
+      id: `order-${next}`,
+      label: next === "newest" ? m.nowPanelOrderNewest() : m.nowPanelOrderOldest(),
+      chosen: order === next,
+      onSelect: () => chooseOrder(next),
+    })),
     { separator: true as const },
     ...(["right", "left", "off"] as const).map((side) => ({
       id: `arrows-${side}`,

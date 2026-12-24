@@ -3161,6 +3161,8 @@
 "nowPanelGroupTasks" = "Agrupar tareas";
 "nowPanelNoTag" = "Sin etiqueta";
 "nowPanelNoTasks" = "Todavía no hay tareas";
+"nowPanelOrderNewest" = "Más recientes primero";
+"nowPanelOrderOldest" = "Más antiguas primero";
 "nowPanelRowAway" = "fuera de alcance";
 "nowPanelRowBatch" = "lote";
 "nowPanelRowBlocked" = "bloqueada";

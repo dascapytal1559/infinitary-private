@@ -3161,6 +3161,8 @@
 "nowPanelGroupTasks" = "任务分组";
 "nowPanelNoTag" = "无标签";
 "nowPanelNoTasks" = "还没有任务";
+"nowPanelOrderNewest" = "最新优先";
+"nowPanelOrderOldest" = "最早优先";
 "nowPanelRowAway" = "无法联系";
 "nowPanelRowBatch" = "批量";
 "nowPanelRowBlocked" = "受阻";

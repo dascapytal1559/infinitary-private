@@ -3290,6 +3290,8 @@ public enum PhoneMessages {
     public static func `nowPanelGroupTasks`() -> String { PhoneWords.format("nowPanelGroupTasks", []) }
     public static func `nowPanelNoTag`() -> String { PhoneWords.format("nowPanelNoTag", []) }
     public static func `nowPanelNoTasks`() -> String { PhoneWords.format("nowPanelNoTasks", []) }
+    public static func `nowPanelOrderNewest`() -> String { PhoneWords.format("nowPanelOrderNewest", []) }
+    public static func `nowPanelOrderOldest`() -> String { PhoneWords.format("nowPanelOrderOldest", []) }
     public static func `nowPanelRowAway`() -> String { PhoneWords.format("nowPanelRowAway", []) }
     public static func `nowPanelRowBatch`() -> String { PhoneWords.format("nowPanelRowBatch", []) }
     public static func `nowPanelRowBlocked`() -> String { PhoneWords.format("nowPanelRowBlocked", []) }
@@ -12354,6 +12356,8 @@ extension PhoneWords {
         "nowPanelGroupTasks": [],
         "nowPanelNoTag": [],
         "nowPanelNoTasks": [],
+        "nowPanelOrderNewest": [],
+        "nowPanelOrderOldest": [],
         "nowPanelRowAway": [],
         "nowPanelRowBatch": [],
         "nowPanelRowBlocked": [],

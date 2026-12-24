@@ -147,6 +147,8 @@
   "nowPanelGroupTasks": "Group tasks",
   "nowPanelNoTag": "No tag",
   "nowPanelNoTasks": "There are no tasks yet",
+  "nowPanelOrderNewest": "Newest first",
+  "nowPanelOrderOldest": "Oldest first",
   "nowPanelRowAway": "out of reach",
   "nowPanelRowBatch": "batch",
   "nowPanelRowBlocked": "blocked",

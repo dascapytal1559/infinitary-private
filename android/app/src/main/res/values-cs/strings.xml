@@ -3908,6 +3908,8 @@
     <string name="nowPanelGroupTasks">Seskupit úkoly</string>
     <string name="nowPanelNoTag">Bez štítku</string>
     <string name="nowPanelNoTasks">Zatím tu nejsou žádné úkoly</string>
+    <string name="nowPanelOrderNewest">Nejnovější nahoře</string>
+    <string name="nowPanelOrderOldest">Nejstarší nahoře</string>
     <string name="nowPanelRowAway">mimo dosah</string>
     <string name="nowPanelRowBatch">dávka</string>
     <string name="nowPanelRowBlocked">blokováno</string>

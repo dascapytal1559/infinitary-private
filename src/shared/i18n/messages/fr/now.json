@@ -152,6 +152,8 @@
   "nowPanelGroupTasks": "Grouper les tâches",
   "nowPanelNoTag": "Sans étiquette",
   "nowPanelNoTasks": "Aucune tâche pour l’instant",
+  "nowPanelOrderNewest": "Plus récentes d’abord",
+  "nowPanelOrderOldest": "Plus anciennes d’abord",
   "nowPanelRowAway": "hors de portée",
   "nowPanelRowBatch": "groupe",
   "nowPanelRowBlocked": "bloquée",

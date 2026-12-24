@@ -3284,6 +3284,8 @@ nowPanelGroupPinned
 nowPanelGroupTasks		
 nowPanelNoTag		
 nowPanelNoTasks		
+nowPanelOrderNewest		
+nowPanelOrderOldest		
 nowPanelRowAway		
 nowPanelRowBatch		
 nowPanelRowBlocked		

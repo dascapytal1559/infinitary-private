@@ -3908,6 +3908,8 @@
     <string name="nowPanelGroupTasks">Grupuj zadania</string>
     <string name="nowPanelNoTag">Bez etykiety</string>
     <string name="nowPanelNoTasks">Nie ma jeszcze żadnych zadań</string>
+    <string name="nowPanelOrderNewest">Najnowsze najpierw</string>
+    <string name="nowPanelOrderOldest">Najstarsze najpierw</string>
     <string name="nowPanelRowAway">poza zasięgiem</string>
     <string name="nowPanelRowBatch">pakiet</string>
     <string name="nowPanelRowBlocked">zablokowane</string>

@@ -3161,6 +3161,8 @@
 "nowPanelGroupTasks" = "Группировать задачи";
 "nowPanelNoTag" = "Без метки";
 "nowPanelNoTasks" = "Задач пока нет";
+"nowPanelOrderNewest" = "Сначала новые";
+"nowPanelOrderOldest" = "Сначала старые";
 "nowPanelRowAway" = "вне досягаемости";
 "nowPanelRowBatch" = "пакет";
 "nowPanelRowBlocked" = "заблокирована";

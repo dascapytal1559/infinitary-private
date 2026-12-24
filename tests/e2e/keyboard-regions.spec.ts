@@ -202,9 +202,11 @@ test("a task the keyboard rests on keeps focus, the Tab stop and its summary as 
       clock += 60_000;
       seedTask(tasks, value);
     };
-    seed({ id: "launch", title: "Plan the spring launch email", status: "queued", gate: held });
-    seed({ id: "venue", title: "Book the venue for the offsite", status: "queued", gate: held });
+    // Queued lists newest filed first (FORK.md, "Tasks order choice"), so
+    // notes, filed first, is its last row and venue the one above it.
     seed({ id: "notes", title: "Sort the release notes by area", status: "queued", gate: held });
+    seed({ id: "venue", title: "Book the venue for the offsite", status: "queued", gate: held });
+    seed({ id: "launch", title: "Plan the spring launch email", status: "queued", gate: held });
     seed({
       id: "icons",
       title: "Retire the old app icons",

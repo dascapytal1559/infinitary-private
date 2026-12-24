@@ -3290,6 +3290,8 @@ object PhoneMessages {
     fun `nowPanelGroupTasks`(): String = PhoneWords.format("nowPanelGroupTasks", listOf())
     fun `nowPanelNoTag`(): String = PhoneWords.format("nowPanelNoTag", listOf())
     fun `nowPanelNoTasks`(): String = PhoneWords.format("nowPanelNoTasks", listOf())
+    fun `nowPanelOrderNewest`(): String = PhoneWords.format("nowPanelOrderNewest", listOf())
+    fun `nowPanelOrderOldest`(): String = PhoneWords.format("nowPanelOrderOldest", listOf())
     fun `nowPanelRowAway`(): String = PhoneWords.format("nowPanelRowAway", listOf())
     fun `nowPanelRowBatch`(): String = PhoneWords.format("nowPanelRowBatch", listOf())
     fun `nowPanelRowBlocked`(): String = PhoneWords.format("nowPanelRowBlocked", listOf())

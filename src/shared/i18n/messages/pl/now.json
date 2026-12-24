@@ -157,6 +157,8 @@
   "nowPanelGroupTasks": "Grupuj zadania",
   "nowPanelNoTag": "Bez etykiety",
   "nowPanelNoTasks": "Nie ma jeszcze żadnych zadań",
+  "nowPanelOrderNewest": "Najnowsze najpierw",
+  "nowPanelOrderOldest": "Najstarsze najpierw",
   "nowPanelRowAway": "poza zasięgiem",
   "nowPanelRowBatch": "pakiet",
   "nowPanelRowBlocked": "zablokowane",

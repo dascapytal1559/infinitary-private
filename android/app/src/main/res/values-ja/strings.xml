@@ -3536,6 +3536,8 @@
     <string name="nowPanelGroupTasks">タスクをグループ化</string>
     <string name="nowPanelNoTag">タグなし</string>
     <string name="nowPanelNoTasks">タスクはまだありません</string>
+    <string name="nowPanelOrderNewest">新しい順</string>
+    <string name="nowPanelOrderOldest">古い順</string>
     <string name="nowPanelRowAway">連絡がつきません</string>
     <string name="nowPanelRowBatch">一括</string>
     <string name="nowPanelRowBlocked">ブロック中</string>

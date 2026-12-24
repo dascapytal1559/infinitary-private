@@ -3784,6 +3784,8 @@
     <string name="nowPanelGroupTasks">Grouper les tâches</string>
     <string name="nowPanelNoTag">Sans étiquette</string>
     <string name="nowPanelNoTasks">Aucune tâche pour l’instant</string>
+    <string name="nowPanelOrderNewest">Plus récentes d’abord</string>
+    <string name="nowPanelOrderOldest">Plus anciennes d’abord</string>
     <string name="nowPanelRowAway">hors de portée</string>
     <string name="nowPanelRowBatch">groupe</string>
     <string name="nowPanelRowBlocked">bloquée</string>

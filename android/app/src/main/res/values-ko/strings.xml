@@ -3536,6 +3536,8 @@
     <string name="nowPanelGroupTasks">작업 묶기</string>
     <string name="nowPanelNoTag">태그 없음</string>
     <string name="nowPanelNoTasks">아직 작업이 없어요</string>
+    <string name="nowPanelOrderNewest">최신순</string>
+    <string name="nowPanelOrderOldest">오래된순</string>
     <string name="nowPanelRowAway">연락 닿지 않음</string>
     <string name="nowPanelRowBatch">일괄</string>
     <string name="nowPanelRowBlocked">막힘</string>

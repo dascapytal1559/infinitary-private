@@ -3536,6 +3536,8 @@
     <string name="nowPanelGroupTasks">任务分组</string>
     <string name="nowPanelNoTag">无标签</string>
     <string name="nowPanelNoTasks">还没有任务</string>
+    <string name="nowPanelOrderNewest">最新优先</string>
+    <string name="nowPanelOrderOldest">最早优先</string>
     <string name="nowPanelRowAway">无法联系</string>
     <string name="nowPanelRowBatch">批量</string>
     <string name="nowPanelRowBlocked">受阻</string>

@@ -3161,6 +3161,8 @@
 "nowPanelGroupTasks" = "작업 묶기";
 "nowPanelNoTag" = "태그 없음";
 "nowPanelNoTasks" = "아직 작업이 없어요";
+"nowPanelOrderNewest" = "최신순";
+"nowPanelOrderOldest" = "오래된순";
 "nowPanelRowAway" = "연락 닿지 않음";
 "nowPanelRowBatch" = "일괄";
 "nowPanelRowBlocked" = "막힘";

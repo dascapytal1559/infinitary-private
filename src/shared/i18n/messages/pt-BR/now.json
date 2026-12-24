@@ -152,6 +152,8 @@
   "nowPanelGroupTasks": "Agrupar tarefas",
   "nowPanelNoTag": "Sem etiqueta",
   "nowPanelNoTasks": "Ainda não há tarefas",
+  "nowPanelOrderNewest": "Mais recentes primeiro",
+  "nowPanelOrderOldest": "Mais antigas primeiro",
   "nowPanelRowAway": "fora de alcance",
   "nowPanelRowBatch": "lote",
   "nowPanelRowBlocked": "bloqueada",

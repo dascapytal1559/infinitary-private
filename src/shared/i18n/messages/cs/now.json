@@ -157,6 +157,8 @@
   "nowPanelGroupTasks": "Seskupit úkoly",
   "nowPanelNoTag": "Bez štítku",
   "nowPanelNoTasks": "Zatím tu nejsou žádné úkoly",
+  "nowPanelOrderNewest": "Nejnovější nahoře",
+  "nowPanelOrderOldest": "Nejstarší nahoře",
   "nowPanelRowAway": "mimo dosah",
   "nowPanelRowBatch": "dávka",
   "nowPanelRowBlocked": "blokováno",

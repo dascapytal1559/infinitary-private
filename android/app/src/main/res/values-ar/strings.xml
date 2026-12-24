@@ -4156,6 +4156,8 @@
     <string name="nowPanelGroupTasks">تجميع المهام</string>
     <string name="nowPanelNoTag">بلا وسم</string>
     <string name="nowPanelNoTasks">لا توجد مهام بعد</string>
+    <string name="nowPanelOrderNewest">الأحدث أولًا</string>
+    <string name="nowPanelOrderOldest">الأقدم أولًا</string>
     <string name="nowPanelRowAway">خارج المتناول</string>
     <string name="nowPanelRowBatch">الدفعة</string>
     <string name="nowPanelRowBlocked">معطّلة</string>

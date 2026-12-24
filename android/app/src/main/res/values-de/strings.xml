@@ -3660,6 +3660,8 @@
     <string name="nowPanelGroupTasks">Aufgaben gruppieren</string>
     <string name="nowPanelNoTag">Ohne Tag</string>
     <string name="nowPanelNoTasks">Es gibt noch keine Aufgaben</string>
+    <string name="nowPanelOrderNewest">Neueste zuerst</string>
+    <string name="nowPanelOrderOldest">Älteste zuerst</string>
     <string name="nowPanelRowAway">außer Reichweite</string>
     <string name="nowPanelRowBatch">Sammelprüfung</string>
     <string name="nowPanelRowBlocked">blockiert</string>
