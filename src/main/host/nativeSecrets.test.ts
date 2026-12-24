@@ -44,7 +44,7 @@ const noFile: KeychainFile = {
   unlock: async () => ({ kind: "failed", message: "not opened" }),
 };
 
-const own = (flavor: "release" | "dev"): UserDataChoice => ({
+const own = (flavor: "release" | "dev"): Extract<UserDataChoice, { kind: "flavor" }> => ({
   kind: "flavor",
   flavor,
   dir: `/data/${flavor}`,
