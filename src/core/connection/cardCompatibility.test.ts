@@ -206,6 +206,47 @@ describe("live reads compatibility", () => {
   });
 });
 
+// `card-writer-model.md`: an older desktop view reads a card strictly, so it is
+// sent the card without the writer's model id and the version's written time.
+describe("card writer model compatibility", () => {
+  const card = cardSchema.parse({
+    id: "card-t1-retry",
+    taskId: "t1",
+    author: "crewmate",
+    priority: 30,
+    title: "Retry failed uploads",
+    meta: "now",
+    body: "<p>Ready to build.</p>",
+    actions: [],
+    status: "ready",
+    createdAt: 1,
+    model: "Claude Sonnet 5.6",
+    modelId: "anthropic/claude-sonnet-5-6",
+    writtenAt: 2,
+  });
+  const reads = {
+    updates: true,
+    ended: true,
+    annotations: true,
+    files: true,
+    fileOrigins: true,
+    through: true,
+    skipped: true,
+    places: true,
+    answeredByCrewmate: true,
+    sent: true,
+    planSteps: true,
+    liveReads: true,
+  };
+
+  it("leaves the writer's id and written time out for a view without the change", () => {
+    const { modelId: _id, writtenAt: _at, ...rest } = card;
+    const older = legacyCardSnapshot([card], { ...reads, writerModel: false }) as unknown[];
+    expect(cardSchema.omit({ modelId: true, writtenAt: true }).parse(older[0])).toEqual(rest);
+    expect(legacyCardSnapshot([card], { ...reads, writerModel: true })).toEqual([card]);
+  });
+});
+
 // INF-6265 piece 1 (`card-answered-by-crewmate.md`): an older desktop view
 // reads who answers a card as a closed set, so it is sent the app's own card
 // for a crewmate's ask without that answerer, and draws it with no reply row.

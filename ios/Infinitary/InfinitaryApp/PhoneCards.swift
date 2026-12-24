@@ -1594,44 +1594,6 @@ struct PhoneCardPane: View {
         .onTapGesture { if messageContext.keyboardUp { dismissPhoneKeyboard() } }
     }
 
-    /// The rest of the head, which scrolls away with the body: the model and risk, the first mate's line, the title, the
-    /// revised line and the asked lines.
-    var headRest: some View {
-        VStack(alignment: .leading, spacing: PhoneTheme.space2) {
-            if card.modelChip != nil || card.value["risk"]["declared"] != .null {
-                PhoneFlowRow(spacing: PhoneTheme.space2, wrapOversize: card.author == "firstmate" && card.modelChip != nil) {
-                    if let model = card.modelChip {
-                        Text(model).font(PhoneFont.micro).foregroundStyle(PhoneTheme.secondary)
-                            .padding(.horizontal, 6).padding(.vertical, 2)
-                            .overlay { Capsule().strokeBorder(PhoneTheme.line) }
-                            .accessibilityIdentifier("card-model")
-                    }
-                    if card.value["risk"]["declared"] != .null { PhoneRiskDots(declared: card.value["risk"]["declared"]) }
-                }
-            }
-            // A core from before INF-2714 names the task a first mate card speaks about; a crewmate's own name stays off the head.
-            if card.author == "firstmate", let meta = card.meta, meta != "firstmate" {
-                Text(meta).font(PhoneFont.caption).foregroundStyle(PhoneTheme.secondary)
-            }
-            Text(card.title).font(.custom("SpaceGrotesk-Light", size: 20, relativeTo: .title3).weight(.semibold))
-                .accessibilityIdentifier("card-title")
-            if let revised { Text(revised).font(PhoneFont.caption).foregroundStyle(PhoneTheme.secondary).accessibilityIdentifier("card-revised") }
-            if let asked = card.asked {
-                PhoneAskedLine(asked: asked, open: $askedOpen, onOpenCard: { messageContext.openCard($0, in: session) })
-            }
-            // A crewmate's card from an unsafe data reader: a link or request on it may be a stranger's.
-            if card.value["unsafeData"].flag {
-                Text(PhoneMessages.cardReaderUnsafeData()).font(PhoneFont.caption).foregroundStyle(PhoneTheme.secondary)
-                    .accessibilityIdentifier("card-unsafe-data")
-            }
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.horizontal, PhoneTheme.space4).padding(.bottom, PhoneTheme.space3)
-        .contentShape(Rectangle())
-        // INF-3106 direction B: tapping only while the keyboard is up, so the body's taps, such as Point at's, reach it.
-        .gesture(TapGesture().onEnded { dismissPhoneKeyboard() }, including: messageContext.keyboardUp ? .all : .subviews)
-    }
-
     /// The card's one minus, at the trailing end of its face's head and of its thread's head; Shift-Command-M presses
     /// the one on the side that shows.
     func putAsideButton(_ side: CardSide) -> some View {
@@ -1662,16 +1624,6 @@ struct PhoneCardPane: View {
     func rest(_ line: String) -> String {
         let words = line.components(separatedBy: " · ").dropFirst().joined(separator: " · ")
         return words.prefix(1).uppercased() + words.dropFirst()
-    }
-
-    /// The Mac's revised line under the title: when the card last changed, and how much of it.
-    var revised: String? {
-        let changes = card.value["changes"]
-        guard !card.isPast, changes != .null, let at = changes["at"].numeric else { return nil }
-        let date = Date(timeIntervalSince1970: at / 1000)
-        let time = Calendar.current.isDateInToday(date) ? PhoneFormats.time(date) : PhoneFormats.dateTime(date)
-        return PhoneCardWords.revisedLine(time: time, added: Int(changes["added"].numeric ?? 0),
-                                          removed: Int(changes["removed"].numeric ?? 0), rewritten: changes["rewritten"].flag)
     }
 
     @ViewBuilder var content: some View {
@@ -1778,7 +1730,7 @@ private struct PhoneCardTurn: ViewModifier, Animatable {
 /// The card's saved question label and time; the shared bubble owns its interaction (INF-1610, INF-1963).
 /// INF-2326: the label also says a click, an automation or the task the work came from, as the Mac does.
 /// The card holds whether it is open: opening it can move the head into or out of the scroller, a new line.
-private struct PhoneAskedLine: View {
+struct PhoneAskedLine: View {
     let asked: PhoneAsked
     @Binding var open: Bool
     var onOpenCard: ((String) -> Void)? = nil

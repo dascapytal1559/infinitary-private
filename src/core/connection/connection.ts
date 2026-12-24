@@ -76,6 +76,7 @@ import {
   CARD_LIVE_READS,
   CARD_NOTE_PLACES,
   CARD_VOICE_PRESSES,
+  CARD_WRITER_MODEL,
   cardPushFor,
   FIRSTMATE_CARD_EFFORT,
   FSEVENTSD_AUTO_RESTART,
@@ -817,6 +818,7 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
           isPhoneSystem(hello.system) || listsChange(hello.changes, FIRSTMATE_CARD_EFFORT),
         askedReplied: isPhoneSystem(hello.system) || listsChange(hello.changes, CARD_ASKED_REPLIED),
         priorityCard: isPhoneSystem(hello.system) || listsChange(hello.changes, PRIORITY_CARD_MARK),
+        writerModel: isPhoneSystem(hello.system) || listsChange(hello.changes, CARD_WRITER_MODEL),
       };
       client.sharedCards =
         isPhoneSystem(hello.system) || readsSharedCards(hello.protocolVersion, hello.changes);

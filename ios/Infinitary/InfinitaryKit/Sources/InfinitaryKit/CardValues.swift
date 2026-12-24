@@ -113,8 +113,12 @@ public struct PhoneAsked: Equatable, Sendable {
 public struct PhoneCardTask: Equatable, Sendable {
     public let key: String
     public let activity: String?
+    public let model: String?
+    public let modelLabel: String?
 
-    public init(_ task: PhoneTask) { key = task.key; activity = task.activity }
+    public init(_ task: PhoneTask) {
+        key = task.key; activity = task.activity; model = task.model; modelLabel = task.modelLabel
+    }
 
     /// The task a card is about: its own, or the task a review finding is about. A first mate card is its own (INF-2714).
     public static func taskID(_ card: PhoneCard) -> String? {
@@ -169,6 +173,14 @@ public struct PhoneCard: Decodable, Identifiable, Sendable {
         guard let model = value["model"].text else { return nil }
         guard let effort = value["modelEffort"].text, let level = PhoneTaskFacts.levelWords[effort] else { return model }
         return PhoneMessages.cardModelAndEffort(level: level, model: model)
+    }
+    /// The head's model and, apart from it, the model that wrote the version shown, as the Mac's `cardHeadModels`: a
+    /// crewmate's card names the task's current model, and its writer only when the two saved ids differ. A past card,
+    /// any other card and a task with no model named keep the card's saved one on the head.
+    public func headModels(_ task: PhoneCardTask?) -> (head: String?, writer: String?) {
+        guard !isPast, author == "crewmate", let model = task?.model, let label = task?.modelLabel else { return (modelChip, nil) }
+        guard let written = value["modelId"].text, written != model else { return (label, nil) }
+        return (label, modelChip)
     }
     /// INF-2714: the first mate's own answer, whose head says first mate and names no task, as the Mac's `firstmateOwnCard`.
     public var isFirstmateOwn: Bool { author == "firstmate" && meta == "firstmate" }
