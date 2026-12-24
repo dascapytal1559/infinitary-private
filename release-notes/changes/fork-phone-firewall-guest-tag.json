@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "fork-phone-firewall-guest-tag",
+      "reason": "Internal: the phone lines' firewall rule tags the packets it lets a virtual Mac send, so a Mac whose own firewall drops forwarded packets can let them through to public addresses. It changes only how the fork's phone app is checked; nothing in the app changes."
+    }
+  ]
+}
