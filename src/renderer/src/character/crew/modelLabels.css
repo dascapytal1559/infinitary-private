@@ -66,17 +66,19 @@
 }
 .fm-crew-label-words {
   display: block;
-  overflow: hidden;
+  /* The clip that cuts a long title short must not clip the ring, so it
+     reaches past the words. A clip margin, not padding taken back by negative
+     margins, keeps the words' box the label's own size: a box sticking out
+     of its label reads as overflow to the language sweep
+     (tests/browser/languageSweep.ts). */
+  overflow: clip;
+  overflow-clip-margin: 4px;
   text-overflow: ellipsis;
   opacity: var(--crew-label-depth, 1);
   /* Twice the 1 px ring: the stroke is centred on each letter's edge, and the
      fill painted after it covers the inner half. */
   -webkit-text-stroke: 2px color-mix(in srgb, var(--bg-0) 90%, transparent);
   paint-order: stroke fill;
-  /* The box that clips the ellipsis must not clip the ring; the margins give
-     the room back, so the words stand where they did. */
-  margin: -3px -4px;
-  padding: 3px 4px;
 }
 /* The blur round the label: full over the words and 2 px each side, gone 6 px
    further out. Two masks intersected, so the corners fade both ways. */

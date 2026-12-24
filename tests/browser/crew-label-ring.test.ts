@@ -62,20 +62,15 @@ function expectRing(element: HTMLElement): void {
   expect(style.paintOrder).toBe("stroke");
   expect(channels(style.webkitTextStrokeColor)).toEqual({ rgb: stageColour(), alpha: 0.9 });
 
-  // The clip that cuts a long title short reaches past the line on every side,
-  // and the text inside it still fills the line, so nothing moved.
-  const clip = element.getBoundingClientRect();
+  // The clip that cuts a long title short reaches at least the 1 px ring past
+  // the words on every side, and the words fill the line, so nothing moved.
+  expect(style.overflowX).toBe("clip");
+  expect(style.overflowY).toBe("clip");
+  expect(Number.parseFloat(style.overflowClipMargin)).toBeGreaterThanOrEqual(1);
+  const words = element.getBoundingClientRect();
   const box = line.getBoundingClientRect();
-  const room = {
-    left: Number.parseFloat(style.paddingLeft),
-    right: Number.parseFloat(style.paddingRight),
-    top: Number.parseFloat(style.paddingTop),
-    bottom: Number.parseFloat(style.paddingBottom),
-  };
-  for (const side of Object.values(room)) expect(side).toBeGreaterThanOrEqual(1);
-  const scale = clip.width / element.offsetWidth;
-  expect(clip.left + room.left * scale).toBeCloseTo(box.left, 0);
-  expect(clip.right - room.right * scale).toBeCloseTo(box.right, 0);
-  expect(clip.top + room.top * scale).toBeCloseTo(box.top, 0);
-  expect(clip.bottom - room.bottom * scale).toBeCloseTo(box.bottom, 0);
+  expect(words.left).toBeCloseTo(box.left, 0);
+  expect(words.right).toBeCloseTo(box.right, 0);
+  expect(words.top).toBeCloseTo(box.top, 0);
+  expect(words.bottom).toBeCloseTo(box.bottom, 0);
 }
