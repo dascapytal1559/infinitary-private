@@ -469,3 +469,4 @@ f9e64f9af9	card-pushes-straight-from-the-computer-to-the-forks-phone	chore(phone
 48301f14f2	checks-by-day	docs(fork): keep each checks-by-day clause beside its subject
 7007870294	checks-by-day	docs(fork): correct the checks-by-day rules after review
 dac33afbd9	checks-by-day	docs(fork): prove a fork push on GitHub's hosted machines
+fb648b1fbd	browser-test-homes-with-no-host-programs	test(browser): boot the browser homes with none of the computer's Antigravity or Codex CLIs
