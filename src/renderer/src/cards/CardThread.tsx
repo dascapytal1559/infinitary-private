@@ -189,7 +189,7 @@ const chatIcon = (
 );
 
 /**
- * The key Chat shows: Enter in the field sends the same reply, and while
+ * The key the Send arrow shows: Enter in the field sends the same reply, and while
  * focus rests on one of the body's questions, the send key there does
  * (docs/keyboard.md, "Moving between a card's questions").
  */
@@ -208,97 +208,45 @@ const focusCarried = new Set<string>();
  */
 const focusOpened = new Set<string>();
 
-/** The card's one field, found from anywhere inside the card or its thread. */
-const fieldIn = (from: Element, cardId: string) =>
-  from
-    .closest("[data-card-surface], section")
-    ?.querySelector<HTMLTextAreaElement>(`[data-card-reply="${CSS.escape(cardId)}"] textarea`) ??
-  null;
-
 /**
- * Chat (INF-924): the quiet button that sends the card's field as a reply,
- * at the right edge of the card's choices, after the default, wherever they
- * sit (INF-9039), or alone at the right edge of a row under a thread's field
- * with no choices under it. It never closes the card and takes no number
- * key; it shows ⏎, which does the same from the field, and lights once there is something
- * to send. With nothing to send it puts the caret in the field. While notes
- * wait it reads Send 2 notes as the primary button (INF-3786), so the send is
- * named; the notes and the field's words still leave as one reply.
+ * Chat on a card with no field of its own (masked fields, `EntryView.chatFirst`):
+ * it opens the thread beside the card, whose field takes the caret. A card
+ * with a field sends from the Send arrow inside it (`ReplyRow`).
  */
-export function ChatButton({
-  cardId,
-  collect,
-  focusField,
-  onOpen,
-}: {
-  cardId: string;
-  collect?: CollectAnswers | undefined;
-  /** The field to put the caret in; found inside the card when not given. */
-  focusField?: () => void;
-  /**
-   * On a card with no field of its own (masked fields, `EntryView.chatFirst`),
-   * Chat opens the thread beside the card, whose field takes the caret.
-   */
-  onOpen?: () => void;
-}) {
-  const draft = useShellStore((s) => s.replyDrafts[cardId] ?? "");
-  const images = useShellStore((s) => s.replyImages[cardId] ?? NO_REPLY_IMAGES);
-  const pastes = useShellStore((s) => s.replyPastes[cardId] ?? NO_REPLY_PASTES);
-  const attachedFiles = useShellStore((s) => s.replyFiles[cardId] ?? NO_REPLY_FILES);
-  const sending = useShellStore((s) => s.sendingReplies[cardId] === true);
-  const sendReply = useShellStore((s) => s.sendReply);
-  const length = composeTurnText(draft, []).length;
-  const over = limitBand(length, CARD_REPLY_MAX_CHARS) === "over";
-  const notes = useShellStore((s) => s.replyNotes[cardId] ?? NO_NOTES);
-  const asking = useAsking(cardId);
-  const something =
-    length > 0 ||
-    images.length > 0 ||
-    pastes.length > 0 ||
-    attachedFiles.length > 0 ||
-    notes.length > 0;
-  const lit = something && !over;
-  const naming = notes.length > 0;
-  if (onOpen)
-    return (
-      <Button
-        variant="ghost"
-        data-card-chat={cardId}
-        data-card-chat-opens=""
-        icon={chatIcon}
-        onClick={() => {
-          focusOpened.add(cardId);
-          onOpen();
-        }}
-      >
-        {m.cardChat()}
-      </Button>
-    );
+export function ChatButton({ cardId, onOpen }: { cardId: string; onOpen: () => void }) {
   return (
     <Button
-      variant={naming ? "primary" : "ghost"}
-      size={naming ? "sm" : "md"}
+      variant="ghost"
       data-card-chat={cardId}
-      data-lit={lit ? "" : undefined}
-      // Named, it needs no icon or key: the thread's column keeps room for the field,
-      // whose Enter still sends.
-      icon={naming ? undefined : chatIcon}
-      keys={naming ? undefined : asking ? questionSendKeyLabel(thisDesktop().keys) : CHAT_KEY}
-      disabled={sending}
-      // Past a reply's limit nothing leaves: Chat is off, as Enter is.
-      off={over}
-      style={lit && !naming ? { background: "var(--accent-dim)", color: "var(--fg-1)" } : undefined}
-      onClick={(event) => {
-        // The caret goes to the field either way, as a send by Enter leaves it.
-        if (focusField) focusField();
-        else fieldIn(event.currentTarget, cardId)?.focus();
-        if (lit) void sendReply(cardId, collect);
+      data-card-chat-opens=""
+      icon={chatIcon}
+      onClick={() => {
+        focusOpened.add(cardId);
+        onOpen();
       }}
     >
-      {naming ? sendNotesLabel(notes.length) : m.cardChat()}
+      {m.cardChat()}
     </Button>
   );
 }
+
+/** Send inside the reply pill: Lucide's arrow-up. */
+const sendIcon = (
+  <svg
+    width="16"
+    height="16"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth={2}
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden="true"
+  >
+    <path d="m5 12 7-7 7 7" />
+    <path d="M12 19V5" />
+  </svg>
+);
 
 /**
  * The thread's collapse: a panel whose chevron points left, into the card,
@@ -351,16 +299,15 @@ const REPLY_LINE_CAP = 5;
 /**
  * The captain's own input under a card, its one field (INF-924): the
  * composer's field (`ComposerField`) at `--text-sm`, with its keys and its
- * count against a reply's limit. Enter, or Chat, sends the words as a reply
- * to the card's author and never resolves anything; a click on any of the
- * card's choices carries them with it instead (`withAnythingElse`). The
- * field keeps the focus through a send, by Enter or by Chat.
+ * count against a reply's limit. Enter, or the Send arrow at the pill's end,
+ * sends the words as a reply to the card's author and never resolves
+ * anything; a click on any of the card's choices carries them with it
+ * instead (`withAnythingElse`). The field keeps the focus through a send.
  */
 export function ReplyRow({
   cardId,
   placeholder = m.cardReplyHint(),
   inThread,
-  chat,
   lead,
   collect,
   onScrollCard,
@@ -369,12 +316,6 @@ export function ReplyRow({
   placeholder?: string;
   /** Inside the thread column, at its foot. */
   inThread?: boolean;
-  /**
-   * No choices come under the field, as in a thread beside masked fields or
-   * a request docked beside a page: Chat sits alone at the right edge of a
-   * row under it. Elsewhere Chat ends the card's choices (`StackedCard`).
-   */
-  chat?: boolean;
   /** What sits between the hairline and the field: a collapsed thread's latest line. */
   lead?: ReactNode;
   collect?: CollectAnswers;
@@ -398,6 +339,7 @@ export function ReplyRow({
   const sendReply = useShellStore((s) => s.sendReply);
   const [focus, setFocus] = useState(false);
   const replyKeys = useCommandKeys("focus.card-reply");
+  const asking = useAsking(cardId);
   const maximized = useContext(CardSizeContext)?.maximized === true;
   const typingMark = useTypingMark(maximized && !focus);
   const markId = useId();
@@ -534,18 +476,25 @@ export function ReplyRow({
           }}
         >
           {replyKeys.keys && draft === "" && !focus && !showMark && (
-            // The key that brings focus here, at the empty field's far end
-            // as a placeholder is; gone once the field has focus or words.
+            // The key that brings focus here, just after the placeholder's words
+            // (an invisible copy holds their width); gone once the field has
+            // focus or words. It starts where the field's words do: the pill's
+            // padding, then the clip's 28px less its pulled-in margin and the
+            // gap, then the field's own 2px; it ends before the Send arrow.
             <span
               data-reply-key=""
               aria-hidden="true"
               style={{
                 position: "absolute",
-                // The field's first line, in the field's own font and line height
-                // so the key shares the placeholder's baseline: the pill's padding,
-                // then the field's own 2px.
                 top: "calc(var(--space-2) + 2px)",
-                insetInlineEnd: "var(--space-3)",
+                insetInlineStart: files
+                  ? "calc(var(--space-3) + 30px)"
+                  : "calc(var(--space-3) + 2px)",
+                insetInlineEnd: "calc(var(--space-3) + 28px)",
+                // Flex items, so the mono key sets no taller line than the field's.
+                display: "flex",
+                alignItems: "baseline",
+                whiteSpace: "nowrap",
                 fontFamily: "var(--font-ui)",
                 fontSize: "var(--text-sm)",
                 lineHeight: "var(--leading-body)",
@@ -553,8 +502,17 @@ export function ReplyRow({
                 pointerEvents: "none",
               }}
             >
+              <span style={{ visibility: "hidden", overflow: "hidden", minWidth: 0 }}>
+                {placeholder}
+              </span>
               <span
-                style={{ fontFamily: "var(--font-mono)", direction: "ltr", unicodeBidi: "isolate" }}
+                style={{
+                  flexShrink: 0,
+                  marginInlineStart: "var(--space-2)",
+                  fontFamily: "var(--font-mono)",
+                  direction: "ltr",
+                  unicodeBidi: "isolate",
+                }}
               >
                 {replyKeys.keys}
               </span>
@@ -623,6 +581,32 @@ export function ReplyRow({
             }}
           />
           {showMark && <TypingMark id={markId} keys={typingMark ?? null} />}
+          <span
+            style={{
+              display: "flex",
+              margin: "calc(-1 * var(--space-1)) 0",
+              marginInlineEnd: "calc(-1 * var(--space-2))",
+            }}
+          >
+            <IconButton
+              size={28}
+              data-card-chat={cardId}
+              data-lit={canSend ? "" : undefined}
+              label={notes.length > 0 ? sendNotesLabel(notes.length) : m.cardChat()}
+              keys={asking ? questionSendKeyLabel(thisDesktop().keys) : CHAT_KEY}
+              aria-keyshortcuts={
+                asking ? (thisDesktop().keys === "mac" ? "Meta+Enter" : "Control+Enter") : "Enter"
+              }
+              // Off with nothing to send, past a reply's limit, or while one sends.
+              off={!canSend}
+              style={
+                canSend ? { background: "var(--accent-dim)", color: "var(--fg-1)" } : undefined
+              }
+              onClick={send}
+            >
+              {sendIcon}
+            </IconButton>
+          </span>
         </div>
       </div>
       <DictationMark
@@ -659,11 +643,6 @@ export function ReplyRow({
         <p role="alert" style={{ margin: 0, color: "var(--danger)", fontSize: "var(--text-xs)" }}>
           {error}
         </p>
-      )}
-      {chat && (
-        <div data-card-chat-row="" style={{ display: "flex", justifyContent: "flex-end" }}>
-          <ChatButton cardId={cardId} collect={collect} focusField={() => field.current?.focus()} />
-        </div>
       )}
       <AnnotationPopovers cardId={cardId} collect={collect} />
     </div>

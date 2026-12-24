@@ -434,16 +434,14 @@ export function StackedCard({
       : null;
   // The line at the left, before the choices: the hold's or what goes with them.
   const footLine = filesFirst || carriedLine !== null;
-  // Chat ends the choices wherever the card's field is drawn: under the card's
-  // own field, or in the thread's slot under its field (INF-924, INF-9039).
+  // A card with no field of its own ends its choices with Chat, which opens
+  // the thread; a field sends from its own Send arrow (`ReplyRow`).
   const chat =
-    chatOpens !== undefined ? (
-      <ChatButton key="chat" cardId={card.id} onOpen={chatOpens} />
-    ) : reply !== undefined || choicesIn ? (
-      <ChatButton key="chat" cardId={card.id} collect={collect} />
-    ) : null;
+    chatOpens !== undefined ? <ChatButton key="chat" cardId={card.id} onOpen={chatOpens} /> : null;
+  const replies = chat !== null || reply !== undefined || choicesIn !== null;
   // Under the thread's narrow field or in a group wider than the card's own
-  // row, the default keeps Chat beside it on the last line (withFooterEnd).
+  // row, the default keeps its neighbour, or Chat, beside it on the last line
+  // (withFooterEnd).
   const withChat = (lastGroup: boolean, buttons: React.ReactNode[]): React.ReactNode[] =>
     lastGroup ? withFooterEnd(buttons, chat) : buttons;
   // The footer's queue group: the stepper, or the answers' count.
@@ -968,10 +966,10 @@ export function StackedCard({
                 void draftPickedFirstmateFolder(card.id);
               else shell.beginDraft(text);
             }}
-            // The send key from a question sends Chat's reply, where Chat is drawn
-            // (docs/keyboard.md, "Moving between a card's questions"). Read when
-            // the key lands, so a prepared card sends once it is shown.
-            {...(chat && cardTakesReplies(card)
+            // The send key from a question sends the field's reply, where Send or
+            // Chat is drawn (docs/keyboard.md, "Moving between a card's questions").
+            // Read when the key lands, so a prepared card sends once it is shown.
+            {...(replies && cardTakesReplies(card)
               ? { onQuestionSend: () => sendFromQuestion(card.id, collect, bodyElement.current) }
               : {})}
             onAsking={(asking: boolean) => noteAsking(card.id, asking)}

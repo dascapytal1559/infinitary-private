@@ -7,10 +7,10 @@ import { answerStack, bodyDrawn, inCardBody, inShown, stageAtRest } from "./stac
 import { openSize, openWindow } from "./window";
 
 // Intent: INF-11167's approved plan, the reply option (outside request #429): ⌘Enter, or
-// Ctrl+Enter, in a question of the shown card's body sends what Chat sends as a reply that
+// Ctrl+Enter, in a question of the shown card's body sends what the field's Send sends as a reply that
 // never closes the card; with the field empty it sends the answers alone, a Recommended
 // pick included; a preview's unnamed
-// control asks nothing; Enter keeps its jobs; Chat names the key while focus is in a question.
+// control asks nothing; Enter keeps its jobs; Send names the key while focus is in a question.
 // The main process's witness is its own test (src/main/questionSendKey.test.ts): here the
 // bridge's offer is read as it reaches the window, and the stand-in for the main process
 // answers that it sends exactly when the bridge asked.
@@ -83,15 +83,15 @@ test("the send key in a card's question sends a reply and never chooses", async 
     .toBe("Bring the chart\nand the log");
   expect(offers()).toHaveLength(1);
 
-  // Chat names the send key while focus rests on a question. A test page carries no
-  // desktop mark, so the window reads as a Mac's on every system (desktop.ts).
-  await expect.poll(() => chat().textContent).toContain("⌘⏎");
+  // The field's Send arrow names the send key while focus rests on a question. A test page
+  // carries no desktop mark, so the window reads as a Mac's on every system (desktop.ts).
+  await expect.poll(() => chat().getAttribute("aria-keyshortcuts")).toBe("Meta+Enter");
 
   // An unnamed control, as a preview draws, asks nothing: its offer only gives the press back.
   await commands.clickWordsInFrame(`${TITLE} body`, "#preview-words", "Preview tide");
   await userEvent.keyboard("{Tab}");
   await expect.poll(() => inCardBody(TITLE, () => document.activeElement?.id)).toBe("preview");
-  await expect.poll(() => chat().textContent).not.toContain("⌘⏎");
+  await expect.poll(() => chat().getAttribute("aria-keyshortcuts")).toBe("Enter");
   await userEvent.keyboard(sendKey);
   await expect.poll(() => offers().length).toBe(2);
   expect(offers()[1]?.[1]).toBe(frame.name);
@@ -110,7 +110,7 @@ test("the send key in a card's question sends a reply and never chooses", async 
   const [, withWords] = replies()[1] ?? [];
   expect((withWords as { text?: string }).text).toBe("Which tide suits the boat?");
   expect(answer("log_line")(withWords)).toEqual(["Fair winds"]);
-  // The caret goes to the card's field, as Chat leaves it.
+  // The caret goes to the card's field, as a send leaves it.
   await expect.poll(() => document.activeElement).toBe(field());
 
   // The send key never chooses: no footer press left the card.

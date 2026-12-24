@@ -321,22 +321,16 @@ test("the thread collapses into its card and opens again, by keys, its controls 
   const field = await reply.boundingBox();
   const under = await choice.boundingBox();
   expect(under && field && under.y >= field.y + field.height).toBe(true);
-  // The captain, on a user's picture of Chat above Close: "i wonder why the chat button is
-  // not on the right side of the close button?" Chat ends the choices under the field, right
-  // of the default on the same line, and the field's own row holds no Chat.
-  const buttons = slot.locator("[data-card-actions] button");
-  const last = buttons.last();
-  await expect(last).toHaveAccessibleName(new RegExp(`^${CARD_CHAT_LABEL}`));
-  await expect(slot.locator("[data-card-reply] [data-card-chat]")).toHaveCount(0);
-  const chat = await last.boundingBox();
-  const chosen = await slot
-    .locator("[data-card-actions] button[data-card-action-default]")
-    .boundingBox();
-  if (!chat || !chosen) throw new Error("Chat or the default is not on screen");
-  expect(chat.x).toBeGreaterThanOrEqual(chosen.x + chosen.width);
-  const middle = chat.y + chat.height / 2;
-  expect(middle).toBeGreaterThan(chosen.y);
-  expect(middle).toBeLessThan(chosen.y + chosen.height);
+  // The captain's ask: the send control sits in the field's own row, inside the pill at its
+  // end, and the choices under it hold no Chat.
+  const send = slot.locator("[data-card-reply] [data-card-chat]");
+  await expect(send).toHaveAccessibleName(CARD_CHAT_LABEL);
+  await expect(slot.locator("[data-card-actions] [data-card-chat]")).toHaveCount(0);
+  const sendBox = await send.boundingBox();
+  if (!sendBox || !field) throw new Error("Send or the field is not on screen");
+  const middle = sendBox.y + sendBox.height / 2;
+  expect(middle).toBeGreaterThan(field.y);
+  expect(middle).toBeLessThan(field.y + field.height);
 
   // The head's own collapse, pressed with Enter, hands focus to the latest
   // line, and Enter there opens the thread with focus back on the collapse.

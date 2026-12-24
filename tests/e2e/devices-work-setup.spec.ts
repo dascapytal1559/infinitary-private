@@ -135,9 +135,9 @@ test("setup names the work wait, and sign-in choices return after Fix it in Inte
   const footer = card.locator("[data-card-actions]");
   await expect(card).toBeVisible();
   await expect(body.locator('[data-setup-wait="work"]')).toHaveText(reason);
-  await expect(footer.getByRole("button")).toHaveCount(2);
+  await expect(footer.getByRole("button")).toHaveCount(1);
   await expect(footer.getByRole("button", { name: "Not now", exact: true })).toBeVisible();
-  await expect(footer.getByRole("button", { name: "Chat", exact: true })).toBeVisible();
+  await expect(card.locator("[data-card-reply] [data-card-chat]")).toBeVisible();
 
   const input = promptInput(page);
   await typeInto(input, DEVICE_SETUP_FACTS_ASK);

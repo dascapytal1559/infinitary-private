@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "fork-send-inside-the-reply-field",
+      "kind": "improvement",
+      "title": "Send inside the card's reply field",
+      "body": "A card's \"anything to add?\" field now ends with a Send arrow that lights once you type, in place of the Chat button after the card's choices.",
+      "area": "fork",
+      "noPicture": "A fork build's note shows no pictures.",
+      "noDocsSite": "This fork publishes no help site.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

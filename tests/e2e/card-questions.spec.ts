@@ -1497,8 +1497,8 @@ test("the card's one field replies on Chat and goes with whichever choice the ca
   });
   const { app, page } = launched;
   try {
-    // A note its author gave no choices ends with the field, the note's own
-    // Got it as its one choice (INF-2794) and Chat after it.
+    // A note its author gave no choices ends with the field and its Send, and the
+    // note's own Got it as its one choice (INF-2794).
     await showCard(page, NOTE_TITLE);
     await expect(cardReply(page).field).toHaveAttribute("placeholder", CARD_REPLY_HINT);
     await expect(cardReply(page).send).toBeVisible();
@@ -1506,9 +1506,7 @@ test("the card's one field replies on Chat and goes with whichever choice the ca
     await expect(noteChoices).toHaveCount(1);
     await expect(noteChoices).toHaveAttribute("data-note-done", "got-it");
     await expect(noteChoices).toContainText(NOTE_GOT_IT_LABEL);
-    await expect(
-      shownEntry(page).locator("[data-card-actions] button").last(),
-    ).toHaveAccessibleName(CARD_CHAT_LABEL);
+    await expect(shownEntry(page).locator("[data-card-actions] [data-card-chat]")).toHaveCount(0);
 
     const prompt = page.getByRole("textbox", { name: "Task prompt" });
     await prompt.fill(`${SPAWN_PROMPT_MARKER} ${INLINE_QUESTIONS_PROMPT_MARKER}`);
@@ -1531,13 +1529,11 @@ test("the card's one field replies on Chat and goes with whichever choice the ca
       { name: ANYTHING_ELSE_ANSWER, values: [], changed: true, written: COMMENT },
     ])[0] as string;
 
-    // One field, above the choices; Chat sits after them, and no second box.
-    const { field, send } = cardReply(page);
+    // One field, above the choices, with its Send inside it, and no second box.
+    const { field, row, send } = cardReply(page);
     await expect(field).toHaveAttribute("placeholder", CARD_REPLY_HINT);
     await expect(shownEntry(page).getByRole("textbox")).toHaveCount(1);
-    await expect(
-      shownEntry(page).locator("[data-card-actions] button").last(),
-    ).toHaveAccessibleName(CARD_CHAT_LABEL);
+    await expect(row.locator("[data-card-chat]")).toHaveAccessibleName(CARD_CHAT_LABEL);
     // Command search goes to it; typing there sends nothing and picks nothing.
     // The card paged in a moment ago, and Go to the card's reply waits for its
     // incoming move to end (docs/e2e-contracts.md).
