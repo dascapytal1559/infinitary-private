@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "fork-sync-keeps-new-workflows-off",
+      "reason": "Internal: the fork's upstream sync runbook turns off each workflow a sync adds on the fork's public repository; it changes only how this repository is checked, and nothing a person sees in the app."
+    }
+  ]
+}
