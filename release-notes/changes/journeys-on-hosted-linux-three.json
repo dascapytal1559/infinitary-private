@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "journeys-on-hosted-linux-three",
+      "reason": "Internal: three journeys that failed on GitHub's Linux machines now pass there. The outdated Claude Code journey counts the Update its row offers, the computer readings journey expects no memory pressure off a Mac, and the launcher reads the window's locale through a locator that survives the window reloading as it starts; no app behavior changes."
+    }
+  ]
+}

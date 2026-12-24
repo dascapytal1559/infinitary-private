@@ -677,12 +677,10 @@ export function hermeticEnv(input: {
  * locale, so the last launch's stands for all of them.
  */
 async function followAppLocale(page: Page): Promise<void> {
-  setComputerLocale(
-    await page.evaluate(
-      (attribute) => document.documentElement.getAttribute(attribute),
-      COMPUTER_LOCALE_ATTRIBUTE,
-    ),
-  );
+  // A locator, never page.evaluate: a launch whose window reloads as it
+  // starts, such as a computer that becomes its own first mate again, would
+  // destroy an evaluate's page, while a locator reads the reloaded one.
+  setComputerLocale(await page.locator(":root").getAttribute(COMPUTER_LOCALE_ATTRIBUTE));
 }
 
 /**
