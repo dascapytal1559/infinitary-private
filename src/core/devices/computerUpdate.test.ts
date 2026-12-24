@@ -917,13 +917,11 @@ describe("a computer that reaches its home through the home's SSH connection", (
 });
 
 /**
- * INF-864's approved plan: "Okay, we need a way for the Mac mini's infinitary
- * to auto update. This should not be on us." A build of the fork carries
- * upstream's version, so it names its release's commit, and a Mac whose copy
- * is a release of that version on another commit is ordered by the home's own
- * checkout (FORK.md, "Work computers follow the home's commit"): older is
- * updated by itself once per commit, and anything else is left as it is. The
- * checkout here is a throwaway repository: upstream's release, the fork's two
+ * A build of the fork carries upstream's version, so it names its release's
+ * commit, and a Mac whose copy is a release of that version on another commit
+ * is ordered by the home's own checkout (FORK.md, "Work computers follow the
+ * home's commit"): older is updated by itself once per commit, and anything
+ * else is left as it is. The checkout here is a throwaway repository: upstream's release, the fork's two
  * builds after it, and a commit beside them on another branch.
  */
 describe("a Mac on the home's version, built from another commit", () => {

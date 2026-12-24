@@ -56,7 +56,7 @@ describe("comparing a computer's build with the home's", () => {
   });
 });
 
-// INF-864's approved plan: a build of the fork carries upstream's version, so it names its
+// A build of the fork carries upstream's version, so it names its
 // release's commit, and two releases of one version differ by commit, ordered only by the home's
 // own history. The commits are the fork's build and upstream's v0.8.20, which
 // `git merge-base --is-ancestor` reads as its ancestor.
