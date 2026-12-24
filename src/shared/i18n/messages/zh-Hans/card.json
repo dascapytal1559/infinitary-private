@@ -779,6 +779,7 @@
     "plural": "count",
     "other": "{count} 条消息"
   },
+  "cardThreadModelSwitched": "{change}。这里的回复现在发给 {to}。",
   "cardThreadNewCount": "{count} 条新消息",
   "cardThreadNoAnswer": "未回答",
   "cardThreadNoComment": "没有评论",

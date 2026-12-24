@@ -1232,6 +1232,7 @@
 "cardThreadFromCommand" = "%1$@ から";
 "cardThreadJumpLatest" = "最新のメッセージへ移動";
 "cardThreadLabel" = "スレッド";
+"cardThreadModelSwitched" = "%1$@。ここへの返信は今後 %2$@ に届きます。";
 "cardThreadNewCount" = "%1$@件の新着";
 "cardThreadNoAnswer" = "回答なし";
 "cardThreadNoComment" = "コメントなし";

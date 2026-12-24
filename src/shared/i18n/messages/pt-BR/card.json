@@ -871,6 +871,7 @@
     "many": "{count} mensagens",
     "other": "{count} mensagens"
   },
+  "cardThreadModelSwitched": "{change}. As respostas daqui agora vão para {to}.",
   "cardThreadNewCount": "{count} novas",
   "cardThreadNoAnswer": "sem resposta",
   "cardThreadNoComment": "Sem comentário",

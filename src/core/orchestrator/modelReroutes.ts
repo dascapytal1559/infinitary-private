@@ -79,7 +79,7 @@ export type ModelWaitCause = "none" | "update" | "unread";
 
 type ModelReroutesHost = Pick<
   TaskMovesHost,
-  "machineOf" | "queuedShape" | "modelName" | "disposed"
+  "machineOf" | "queuedShape" | "modelName" | "disposed" | "modelSwitchLines"
 > & {
   isMoving(taskId: string): boolean;
   servedThere(machine: string, taskId: string, fresh?: boolean): Promise<ServedPool> | undefined;
@@ -454,6 +454,7 @@ export class ModelReroutes {
               },
               () => pick?.selected(),
             );
+            this.host.modelSwitchLines(taskId, { from: offeringKey(from), to }, fact);
             this.modelWaits.delete(taskId);
             this.failedOpens.delete(taskId);
             this.refused.delete(taskId);

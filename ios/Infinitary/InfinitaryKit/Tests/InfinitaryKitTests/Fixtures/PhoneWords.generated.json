@@ -1312,6 +1312,7 @@
   {"said":{"m":"cardThreadMessageCount","a":{"count":1}},"words":"1 message"},
   {"said":{"m":"cardThreadMessageCount","a":{"count":2}},"words":"2 messages"},
   {"said":{"m":"cardThreadMessageCount","a":{"count":1234}},"words":"1,234 messages"},
+  {"said":{"m":"cardThreadModelSwitched","a":{"change":"‹change›","to":"‹to›"}},"words":"‹change›. Replies here now go to ‹to›."},
   {"said":{"m":"cardThreadNewCount","a":{"count":"‹count›"}},"words":"‹count› new"},
   {"said":{"m":"cardThreadNoAnswer"},"words":"no answer"},
   {"said":{"m":"cardThreadNoComment"},"words":"No comment"},

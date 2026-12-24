@@ -1308,6 +1308,7 @@ cardThreadJumpLatest
 cardThreadJumpNew	count	count
 cardThreadLabel		
 cardThreadMessageCount	count	count
+cardThreadModelSwitched	change,to	
 cardThreadNewCount	count	
 cardThreadNoAnswer		
 cardThreadNoComment		

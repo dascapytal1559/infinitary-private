@@ -779,6 +779,7 @@
     "plural": "count",
     "other": "{count} tin nhắn"
   },
+  "cardThreadModelSwitched": "{change}. Các câu trả lời ở đây giờ sẽ gửi tới {to}.",
   "cardThreadNewCount": "{count} mới",
   "cardThreadNoAnswer": "chưa trả lời",
   "cardThreadNoComment": "Không có nhận xét",

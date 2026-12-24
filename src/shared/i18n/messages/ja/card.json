@@ -779,6 +779,7 @@
     "plural": "count",
     "other": "{count}件のメッセージ"
   },
+  "cardThreadModelSwitched": "{change}。ここへの返信は今後 {to} に届きます。",
   "cardThreadNewCount": "{count}件の新着",
   "cardThreadNoAnswer": "回答なし",
   "cardThreadNoComment": "コメントなし",

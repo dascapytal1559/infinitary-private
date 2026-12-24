@@ -1851,6 +1851,7 @@
         <item quantity="many">%1$s رسالةً</item>
         <item quantity="other">%1$s رسالة</item>
     </plurals>
+    <string name="cardThreadModelSwitched">%1$s. الردود هنا تصل الآن إلى %2$s.</string>
     <string name="cardThreadNewCount">%1$s جديدة</string>
     <string name="cardThreadNoAnswer">بلا إجابة</string>
     <string name="cardThreadNoComment">بلا تعليق</string>

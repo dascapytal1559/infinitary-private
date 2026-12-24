@@ -1232,6 +1232,7 @@
 "cardThreadFromCommand" = "来自 %1$@";
 "cardThreadJumpLatest" = "前往最新消息";
 "cardThreadLabel" = "讨论";
+"cardThreadModelSwitched" = "%1$@。这里的回复现在发给 %2$@。";
 "cardThreadNewCount" = "%1$@ 条新消息";
 "cardThreadNoAnswer" = "未回答";
 "cardThreadNoComment" = "没有评论";

@@ -1314,6 +1314,7 @@ public enum PhoneMessages {
     public static func `cardThreadJumpNew`(`count`: Int) -> String { PhoneWords.format("cardThreadJumpNew", [`count`]) }
     public static func `cardThreadLabel`() -> String { PhoneWords.format("cardThreadLabel", []) }
     public static func `cardThreadMessageCount`(`count`: Int) -> String { PhoneWords.format("cardThreadMessageCount", [`count`]) }
+    public static func `cardThreadModelSwitched`(`change`: String, `to`: String) -> String { PhoneWords.format("cardThreadModelSwitched", [`change`, `to`]) }
     public static func `cardThreadNewCount`(`count`: String) -> String { PhoneWords.format("cardThreadNewCount", [`count`]) }
     public static func `cardThreadNoAnswer`() -> String { PhoneWords.format("cardThreadNoAnswer", []) }
     public static func `cardThreadNoComment`() -> String { PhoneWords.format("cardThreadNoComment", []) }
@@ -10380,6 +10381,7 @@ extension PhoneWords {
         "cardThreadJumpNew": ["count"],
         "cardThreadLabel": [],
         "cardThreadMessageCount": ["count"],
+        "cardThreadModelSwitched": ["change", "to"],
         "cardThreadNewCount": ["count"],
         "cardThreadNoAnswer": [],
         "cardThreadNoComment": [],

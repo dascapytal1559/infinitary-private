@@ -65,6 +65,7 @@ import { isLandedCard } from "./landedCard";
 import { mergeHold, standingAuthorization } from "./mergeAuthorization";
 import { MergeDirections } from "./mergeDirections";
 import { approvalOwner } from "./mergeIssuerWords";
+import { writeModelSwitchLines } from "./modelSwitchThreads";
 import { momentsUnsaid } from "./momentsUnsaid";
 import {
   checkPlanDeclaration,
@@ -541,6 +542,13 @@ export class CrewSupervisor {
       laneHeld: (taskId) => this.facts.laneHeld(taskId),
       clearSignInCard: (taskId) =>
         this.cards.hostCards.clearAuthDecisionCard(crewSignInCardId(taskId)),
+      modelSwitchLines: (taskId, move, fact) =>
+        writeModelSwitchLines(
+          this.cards,
+          taskId,
+          { ...move, toName: this.turns.modelName(move.to) },
+          fact,
+        ),
       disposed: () => this.disposed,
       broadcastCrewCounts: () => this.facts.broadcastCrewCounts(),
       stopForSwitch: (taskId) => this.steer.interruptFromCrewmateTab(taskId, { switching: true }),

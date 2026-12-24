@@ -1232,6 +1232,7 @@
 "cardThreadFromCommand" = "من %1$@";
 "cardThreadJumpLatest" = "الانتقال إلى أحدث رسالة";
 "cardThreadLabel" = "السلسلة";
+"cardThreadModelSwitched" = "%1$@. الردود هنا تصل الآن إلى %2$@.";
 "cardThreadNewCount" = "%1$@ جديدة";
 "cardThreadNoAnswer" = "بلا إجابة";
 "cardThreadNoComment" = "بلا تعليق";

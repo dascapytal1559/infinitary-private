@@ -1466,6 +1466,7 @@
     <plurals name="cardThreadMessageCount">
         <item quantity="other">%1$s tin nhắn</item>
     </plurals>
+    <string name="cardThreadModelSwitched">%1$s. Các câu trả lời ở đây giờ sẽ gửi tới %2$s.</string>
     <string name="cardThreadNewCount">%1$s mới</string>
     <string name="cardThreadNoAnswer">chưa trả lời</string>
     <string name="cardThreadNoComment">Không có nhận xét</string>

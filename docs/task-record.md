@@ -962,6 +962,7 @@ It writes one Activity line naming who asked and what it switches to, never a fe
 Each of its lines, and the line of the switch itself, is saved as a fact in the catalog, worded in the reader's language (docs/i18n.md, "Saved facts").
 A new ask replaces a waiting one with its own line; an ask for the model the task runs on ends it, as Keep does.
 At the turn's end the crew runs it once (`CrewTurns.afterTurn`, `TaskMoves.runWaitingSwitch`), clears it in the same write as the new model, and writes one Activity and feed line naming who switched it from which model to which, with the new model's provider only when the switch changes it.
+Once that write commits, each of the task's cards still on the stack carries the same words in its thread, with the model its replies now go to (`docs/card-threads.md`, "A change of model").
 A quit leaves it on the record; at the next start, the task's first reopen runs it before the interrupted turn goes on (`CrewSessions.resumeTask`), so the turn resumes on the new model.
 A switch that meets a turn begun again while it was being planned goes back to waiting, never cutting that turn short.
 

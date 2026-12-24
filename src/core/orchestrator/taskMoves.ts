@@ -1,4 +1,4 @@
-import { type SaidPart, saidPart } from "@shared/i18n/said";
+import { type Said, type SaidPart, saidPart } from "@shared/i18n/said";
 import type { LeftoversReport } from "@shared/leftoverPrograms";
 import { namesOffering, offeringKey, parseOfferingKey, type Slot } from "@shared/modelSlots";
 import type { ModelSwitch, ModelSwitchView, SwitchOptions } from "@shared/modelSwitch";
@@ -86,6 +86,12 @@ export type TaskMovesHost = {
   /** Something holds the task's lane now (`CrewFacts.laneHeld`), so it takes no new turn. */
   laneHeld(taskId: string): boolean;
   clearSignInCard(taskId: string): void;
+  /** The task's model changed and the move committed: a line in its cards' threads (`writeModelSwitchLines`). */
+  modelSwitchLines(
+    taskId: string,
+    move: { from: string | null; to: { provider: string; id: string } },
+    fact: Said,
+  ): void;
   /** The app is quitting: no move starts now. */
   disposed(): boolean;
   broadcastCrewCounts(): void;
@@ -134,6 +140,7 @@ export class TaskMoves {
     this.eligibility = this.computers.eligibility;
     this.reroutes = new ModelReroutes(options, {
       machineOf: (id) => host.machineOf(id),
+      modelSwitchLines: (id, move, fact) => host.modelSwitchLines(id, move, fact),
       queuedShape: (record) => host.queuedShape(record),
       modelName: (model) => host.modelName(model),
       disposed: () => host.disposed(),
@@ -718,6 +725,9 @@ export class TaskMoves {
         const fromModel = record.model
           ? this.offeringName(record.model)
           : this.providerName(from ?? choice.provider);
+        const line = modelSwitchedLine(ask.by, fromModel, this.host.modelName(choice), {
+          provider: from === choice.provider ? undefined : toName,
+        });
         // The account decision, the routing row and the record move together;
         // the account is marked selected only once they committed.
         this.options.tasks.atomic(
@@ -728,9 +738,7 @@ export class TaskMoves {
               model: choice,
               accountId: accountId ?? null,
               actor: ask.by,
-              ...modelSwitchedLine(ask.by, fromModel, this.host.modelName(choice), {
-                provider: from === choice.provider ? undefined : toName,
-              }),
+              ...line,
               data: {
                 moved: {
                   from: record.model,
@@ -743,6 +751,7 @@ export class TaskMoves {
           },
           () => pick?.selected(),
         );
+        this.host.modelSwitchLines(taskId, { from: record.model, to: choice }, line.said);
         const level = preview.result.servedBucket ?? preview.result.bucket;
         return {
           model: choice,

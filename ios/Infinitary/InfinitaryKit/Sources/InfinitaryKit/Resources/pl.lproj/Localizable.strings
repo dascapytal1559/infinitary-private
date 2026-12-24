@@ -1232,6 +1232,7 @@
 "cardThreadFromCommand" = "Z polecenia %1$@";
 "cardThreadJumpLatest" = "Przejdź do najnowszej wiadomości";
 "cardThreadLabel" = "Wątek";
+"cardThreadModelSwitched" = "%1$@. Odpowiedzi stąd trafiają teraz do %2$@.";
 "cardThreadNewCount" = "nowe: %1$@";
 "cardThreadNoAnswer" = "brak odpowiedzi";
 "cardThreadNoComment" = "Bez komentarza";

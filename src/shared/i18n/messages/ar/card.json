@@ -1009,6 +1009,7 @@
     "many": "{count} رسالةً",
     "other": "{count} رسالة"
   },
+  "cardThreadModelSwitched": "{change}. الردود هنا تصل الآن إلى {to}.",
   "cardThreadNewCount": "{count} جديدة",
   "cardThreadNoAnswer": "بلا إجابة",
   "cardThreadNoComment": "بلا تعليق",

@@ -917,6 +917,7 @@
     "many": "{count} сообщений",
     "other": "{count} сообщения"
   },
+  "cardThreadModelSwitched": "{change}. Ответы здесь теперь получает {to}.",
   "cardThreadNewCount": "новых: {count}",
   "cardThreadNoAnswer": "нет ответа",
   "cardThreadNoComment": "Без комментария",

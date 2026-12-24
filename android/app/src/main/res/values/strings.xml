@@ -1543,6 +1543,7 @@
         <item quantity="one">%1$s message</item>
         <item quantity="other">%1$s messages</item>
     </plurals>
+    <string name="cardThreadModelSwitched">%1$s. Replies here now go to %2$s.</string>
     <string name="cardThreadNewCount">%1$s new</string>
     <string name="cardThreadNoAnswer">no answer</string>
     <string name="cardThreadNoComment">No comment</string>

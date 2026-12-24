@@ -1466,6 +1466,7 @@
     <plurals name="cardThreadMessageCount">
         <item quantity="other">메시지 %1$s개</item>
     </plurals>
+    <string name="cardThreadModelSwitched">%1$s. 이제 여기 답장은 %2$s에게 전달돼요.</string>
     <string name="cardThreadNewCount">새 메시지 %1$s개</string>
     <string name="cardThreadNoAnswer">답 없음</string>
     <string name="cardThreadNoComment">댓글 없음</string>

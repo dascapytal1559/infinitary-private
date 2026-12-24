@@ -1466,6 +1466,7 @@
     <plurals name="cardThreadMessageCount">
         <item quantity="other">%1$s件のメッセージ</item>
     </plurals>
+    <string name="cardThreadModelSwitched">%1$s。ここへの返信は今後 %2$s に届きます。</string>
     <string name="cardThreadNewCount">%1$s件の新着</string>
     <string name="cardThreadNoAnswer">回答なし</string>
     <string name="cardThreadNoComment">コメントなし</string>

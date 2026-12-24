@@ -825,6 +825,7 @@
     "one": "{count} Nachricht",
     "other": "{count} Nachrichten"
   },
+  "cardThreadModelSwitched": "{change}. Antworten hier gehen jetzt an {to}.",
   "cardThreadNewCount": "{count} neu",
   "cardThreadNoAnswer": "keine Antwort",
   "cardThreadNoComment": "Kein Kommentar",

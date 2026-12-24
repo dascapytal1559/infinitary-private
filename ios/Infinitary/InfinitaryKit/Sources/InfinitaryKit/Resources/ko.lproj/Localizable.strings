@@ -1232,6 +1232,7 @@
 "cardThreadFromCommand" = "%1$@에서";
 "cardThreadJumpLatest" = "최신 메시지로 이동";
 "cardThreadLabel" = "스레드";
+"cardThreadModelSwitched" = "%1$@. 이제 여기 답장은 %2$@에게 전달돼요.";
 "cardThreadNewCount" = "새 메시지 %1$@개";
 "cardThreadNoAnswer" = "답 없음";
 "cardThreadNoComment" = "댓글 없음";

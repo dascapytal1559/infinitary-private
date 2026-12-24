@@ -1466,6 +1466,7 @@
     <plurals name="cardThreadMessageCount">
         <item quantity="other">%1$s 条消息</item>
     </plurals>
+    <string name="cardThreadModelSwitched">%1$s。这里的回复现在发给 %2$s。</string>
     <string name="cardThreadNewCount">%1$s 条新消息</string>
     <string name="cardThreadNoAnswer">未回答</string>
     <string name="cardThreadNoComment">没有评论</string>

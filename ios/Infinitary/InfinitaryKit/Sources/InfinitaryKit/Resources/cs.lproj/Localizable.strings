@@ -1232,6 +1232,7 @@
 "cardThreadFromCommand" = "Z příkazu %1$@";
 "cardThreadJumpLatest" = "Přejít na nejnovější zprávu";
 "cardThreadLabel" = "Vlákno";
+"cardThreadModelSwitched" = "%1$@. Odpovědi zde teď dostává %2$@.";
 "cardThreadNewCount" = "Nové: %1$@";
 "cardThreadNoAnswer" = "bez odpovědi";
 "cardThreadNoComment" = "Bez komentáře";

@@ -779,6 +779,7 @@
     "plural": "count",
     "other": "{count} 則訊息"
   },
+  "cardThreadModelSwitched": "{change}。這裡的回覆現在傳給 {to}。",
   "cardThreadNewCount": "{count} 則新訊息",
   "cardThreadNoAnswer": "沒有回答",
   "cardThreadNoComment": "沒有留言",

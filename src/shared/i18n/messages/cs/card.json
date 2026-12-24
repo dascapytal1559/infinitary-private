@@ -917,6 +917,7 @@
     "many": "{count} zprávy",
     "other": "{count} zpráv"
   },
+  "cardThreadModelSwitched": "{change}. Odpovědi zde teď dostává {to}.",
   "cardThreadNewCount": "Nové: {count}",
   "cardThreadNoAnswer": "bez odpovědi",
   "cardThreadNoComment": "Bez komentáře",

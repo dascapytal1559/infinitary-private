@@ -917,6 +917,7 @@
     "many": "{count} wiadomości",
     "other": "{count} wiadomości"
   },
+  "cardThreadModelSwitched": "{change}. Odpowiedzi stąd trafiają teraz do {to}.",
   "cardThreadNewCount": "nowe: {count}",
   "cardThreadNoAnswer": "brak odpowiedzi",
   "cardThreadNoComment": "Bez komentarza",

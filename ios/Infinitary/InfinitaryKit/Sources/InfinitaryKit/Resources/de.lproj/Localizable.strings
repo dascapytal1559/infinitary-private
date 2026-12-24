@@ -1232,6 +1232,7 @@
 "cardThreadFromCommand" = "Von %1$@";
 "cardThreadJumpLatest" = "Zur neuesten Nachricht gehen";
 "cardThreadLabel" = "Verlauf";
+"cardThreadModelSwitched" = "%1$@. Antworten hier gehen jetzt an %2$@.";
 "cardThreadNewCount" = "%1$@ neu";
 "cardThreadNoAnswer" = "keine Antwort";
 "cardThreadNoComment" = "Kein Kommentar";

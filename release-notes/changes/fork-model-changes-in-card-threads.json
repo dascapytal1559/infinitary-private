@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "fork-model-changes-in-card-threads",
+      "kind": "improvement",
+      "title": "Model changes in card threads",
+      "body": "When a task switches to another model, each of its cards says so in its thread, naming the model your replies there now go to.",
+      "area": "fork",
+      "noPicture": "A fork build's note shows no pictures.",
+      "noDocsSite": "This fork publishes no help site.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

@@ -1314,6 +1314,7 @@ object PhoneMessages {
     fun `cardThreadJumpNew`(`count`: Int): String = PhoneWords.format("cardThreadJumpNew", listOf(`count`), count = `count`)
     fun `cardThreadLabel`(): String = PhoneWords.format("cardThreadLabel", listOf())
     fun `cardThreadMessageCount`(`count`: Int): String = PhoneWords.format("cardThreadMessageCount", listOf(`count`), count = `count`)
+    fun `cardThreadModelSwitched`(`change`: String, `to`: String): String = PhoneWords.format("cardThreadModelSwitched", listOf(`change`, `to`))
     fun `cardThreadNewCount`(`count`: String): String = PhoneWords.format("cardThreadNewCount", listOf(`count`))
     fun `cardThreadNoAnswer`(): String = PhoneWords.format("cardThreadNoAnswer", listOf())
     fun `cardThreadNoComment`(): String = PhoneWords.format("cardThreadNoComment", listOf())

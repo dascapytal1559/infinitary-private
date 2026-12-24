@@ -1232,6 +1232,7 @@
 "cardThreadFromCommand" = "Từ %1$@";
 "cardThreadJumpLatest" = "Đi tới tin nhắn mới nhất";
 "cardThreadLabel" = "Chuỗi trao đổi";
+"cardThreadModelSwitched" = "%1$@. Các câu trả lời ở đây giờ sẽ gửi tới %2$@.";
 "cardThreadNewCount" = "%1$@ mới";
 "cardThreadNoAnswer" = "chưa trả lời";
 "cardThreadNoComment" = "Không có nhận xét";

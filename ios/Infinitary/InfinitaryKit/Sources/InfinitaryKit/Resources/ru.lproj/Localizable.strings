@@ -1232,6 +1232,7 @@
 "cardThreadFromCommand" = "Из команды %1$@";
 "cardThreadJumpLatest" = "Перейти к последнему сообщению";
 "cardThreadLabel" = "Переписка";
+"cardThreadModelSwitched" = "%1$@. Ответы здесь теперь получает %2$@.";
 "cardThreadNewCount" = "новых: %1$@";
 "cardThreadNoAnswer" = "нет ответа";
 "cardThreadNoComment" = "Без комментария";

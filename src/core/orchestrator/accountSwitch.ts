@@ -27,6 +27,8 @@ export type AccountSwitchDeps = {
     | "resumeTask"
     | "deliverPendingToTask"
     | "broadcastCrewCounts"
+    | "modelName"
+    | "modelSwitchLines"
   >;
   /** Tasks moving now (`TaskMoves.isMoving`), shared with every other move. */
   moving: Set<string>;
@@ -196,6 +198,7 @@ export async function switchTaskAccount(
         said: line.said,
       },
     });
+    host.modelSwitchLines(taskId, { from: record.model, to: targetModel }, line.said);
     host.clearSignInCard(taskId);
     // What waits was held to the account it left: its spent allowance's
     // reset, and the attempts it spent there. The new account takes it now.

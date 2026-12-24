@@ -1697,6 +1697,7 @@
         <item quantity="many">%1$s zprávy</item>
         <item quantity="other">%1$s zpráv</item>
     </plurals>
+    <string name="cardThreadModelSwitched">%1$s. Odpovědi zde teď dostává %2$s.</string>
     <string name="cardThreadNewCount">Nové: %1$s</string>
     <string name="cardThreadNoAnswer">bez odpovědi</string>
     <string name="cardThreadNoComment">Bez komentáře</string>

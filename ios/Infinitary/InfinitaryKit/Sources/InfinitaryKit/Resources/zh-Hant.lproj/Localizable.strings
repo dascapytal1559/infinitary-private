@@ -1232,6 +1232,7 @@
 "cardThreadFromCommand" = "來自 %1$@";
 "cardThreadJumpLatest" = "前往最新訊息";
 "cardThreadLabel" = "討論串";
+"cardThreadModelSwitched" = "%1$@。這裡的回覆現在傳給 %2$@。";
 "cardThreadNewCount" = "%1$@ 則新訊息";
 "cardThreadNoAnswer" = "沒有回答";
 "cardThreadNoComment" = "沒有留言";
