@@ -83,21 +83,37 @@ function seed(userDataDir: string): void {
   db.close();
 }
 
-type Seen = { minute: number; stamp: string; busy: number; logicalCpus: number; total: number };
+type Seen = {
+  /** The minute the home kept it in, or undefined when it may be either side of a minute's end. */
+  minute: number | undefined;
+  stamp: string;
+  busy: number;
+  logicalCpus: number;
+  total: number;
+  pressure: string | null;
+};
 
-/** What a screen reads of this computer: its fresh reading, if any, and the home's minute. */
-async function homeReading(page: Page): Promise<Seen | undefined> {
+const minuteOf = (at: number) => at - (at % MINUTE);
+
+/**
+ * What a screen reads of this computer: its fresh reading, if any. The home
+ * keeps a reading in the minute its own clock shows when the feed publishes
+ * it, some time after `since` (the previous read's start) and before this
+ * read answers, so a reading is placed in a minute only when both ends fall in it.
+ */
+async function homeReading(page: Page, since: number): Promise<Seen | undefined> {
   const view = await page.evaluate(() => window.infinitary.plugins.read("computers.resources", {}));
-  const now = Date.now();
+  const answered = Date.now();
   const reading = view.computers.find((computer) => computer.computerId === null)?.reading;
   if (reading?.status !== "fresh") return undefined;
   const { observation } = reading;
   return {
-    minute: now - (now % MINUTE),
+    minute: minuteOf(since) === minuteOf(answered) ? minuteOf(answered) : undefined,
     stamp: `${observation.epoch}:${observation.sequence}`,
     busy: 1 - observation.cpu.idleFraction,
     logicalCpus: observation.cpu.logicalCpus,
     total: observation.memory.totalBytes,
+    pressure: observation.memory.memoryPressure ?? null,
   };
 }
 
@@ -146,10 +162,13 @@ test("the readings a screen asks for become a kept minute that a card charts", a
     // until it has seen the readings of one whole minute and that minute is over.
     const seen: Seen[] = [];
     let first: number | undefined;
+    let since = Date.now();
     for (;;) {
-      const reading = await homeReading(page);
+      const started = Date.now();
+      const reading = await homeReading(page, since);
+      since = started;
       if (reading && !seen.some((one) => one.stamp === reading.stamp)) seen.push(reading);
-      first ??= reading?.minute;
+      if (reading) first ??= minuteOf(started);
       if (first !== undefined && Date.now() >= first + 2 * MINUTE) break;
       await page.waitForTimeout(2_000);
     }
@@ -170,9 +189,9 @@ test("the readings a screen asks for become a kept minute that a card charts", a
     expect(row.memory_total).toBe(inWhole[0]?.total);
     expect(row.cpu_busy_max).toBeGreaterThanOrEqual(Math.max(...inWhole.map((one) => one.busy)));
     expect(row.cpu_busy_mean).toBeLessThanOrEqual(row.cpu_busy_max);
-    // The isolated launcher stands in macOS's pressure level as normal; off a
-    // Mac no reading has one, so the minute keeps none (v_computer_readings_v1).
-    expect(row.memory_pressure_worst).toBe(process.platform === "darwin" ? "normal" : null);
+    // The isolated launcher stands in macOS's pressure level as normal, and
+    // off a Mac no reading has one, so the minute keeps what the screen saw.
+    expect(row.memory_pressure_worst).toBe(inWhole[0]?.pressure);
 
     await showCard(page, CARD_TITLE);
     const body = cardBody(page, CARD_TITLE);
