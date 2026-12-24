@@ -150,7 +150,7 @@ They come in the person's placements' order: the level nearest the asked one fir
 A provider the catalog cannot name, such as a custom connection with an allowance reader, is named by its reading's label, the name the person gave the connection, never its internal id.
 A provider spent by its spending budget carries that budget (`SpentAllowance.budgets`), so the served words say the allowance is a budget of so many US dollars a period, spent until the period ends, and the card says what it spent of the amount.
 On a computer that runs work, a sign-in held as spent there until its reset counts as spent the same way, even while that computer's own reading of it still shows room (`heldReadings`, docs/helper.md, "A task's model").
-Any other cause keeps its words: a computer holding no sign-in that can take the work is still told to sign one in.
+A computer that serves models but none of the offerings placed at the requested level names those models instead (`docs/helper.md`, "A task's model"); one without a usable sign-in still gets sign-in advice.
 A premium ask or an escalation still waits on its level's reset instead, with the first mate's `reasoning-wait` wake; an ordinary start never begins to wait silently.
 
 Such failures are grouped by computer and level until the allowance resets (`SpentStarts`), whatever started them: a queued start, the first mate's spawn or a Review carefully press, whose failed record goes and whose card then lists no task.

@@ -4,7 +4,7 @@ import type { WorkShape } from "@shared/routingPolicy";
 import type { ComputerSignIns } from "@shared/signIns";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { choiceOver } from "../../../tests/helpers/accountSelectors";
-import { noModelThere, spentStartOf } from "../orchestrator/spentStarts";
+import { noModelThere, spentStartOf, startRoomOf } from "../orchestrator/spentStarts";
 import type { QuotaService } from "../quota/quotaService";
 import { openInMemoryDatabase } from "../storage/db";
 import { DecisionStore } from "../storage/decisionStore";
@@ -24,6 +24,8 @@ const NOW = Date.parse("2026-12-08T16:34:00Z");
 const RESET = Date.parse("2026-12-08T21:00:00Z");
 const OPUS = { provider: "anthropic-claude", id: "claude-opus-5-5" };
 const SOL = { provider: "openai-codex", id: "gpt-6.2-sol" };
+const ASTRA = { provider: "openai-codex", id: "gpt-6.3-astra", name: "GPT-6.3 Astra" };
+const OPUS_ROW = { ...OPUS, name: "Claude Opus 5.5" };
 
 function account(id: string, providerId: string, cutOff?: AccountView["cutOff"]): AccountView {
   return {
@@ -116,8 +118,8 @@ function startThere(said: ComputerSignIns) {
   const slots = new ModelSlots({
     settings,
     accounts: () => [
-      { accountId: "a", accountLabel: "a", providerId: OPUS.provider, models: [OPUS] },
-      { accountId: "b", accountLabel: "b", providerId: SOL.provider, models: [SOL] },
+      { accountId: "a", accountLabel: "a", providerId: OPUS.provider, models: [OPUS_ROW] },
+      { accountId: "b", accountLabel: "b", providerId: SOL.provider, models: [SOL, ASTRA] },
     ],
     quotaModels: () => undefined,
   });
@@ -130,6 +132,7 @@ function startThere(said: ComputerSignIns) {
       slot === "high" || slot === "medium",
     );
     slots.setSlotMembership(`${SOL.provider}/${SOL.id}`, slot, slot === "low");
+    slots.setSlotMembership(`${ASTRA.provider}/${ASTRA.id}`, slot, slot === "high");
   }
   const router = new Router({
     decisions: new DecisionStore(db),
@@ -143,10 +146,7 @@ function startThere(said: ComputerSignIns) {
     ...computerPool(
       "Mac mini",
       said,
-      [
-        { ...OPUS, name: "Claude Opus 5.5" },
-        { ...SOL, name: "GPT-6.2 Sol" },
-      ],
+      [OPUS_ROW, { ...SOL, name: "GPT-6.2 Sol" }],
       NOW,
       choiceOver("mini", said, () => NOW),
     ),
@@ -163,8 +163,8 @@ function startThere(said: ComputerSignIns) {
 // Bounded check: every Claude state above, with and without Codex signed in there, on the real
 // pool, account rule, router and start failure. The rule: a high task there that Claude alone
 // could serve starts on Claude only when nothing holds or spends it; otherwise its failure names
-// Claude's spent allowance whenever Claude is signed in there, and asks for a sign-in only when
-// it is not.
+// Claude's spent allowance whenever Claude is signed in there. A Codex sign-in serving only
+// Sol is a level mismatch, not a missing sign-in: the refusal must name both hard models.
 describe("a start a held spent sign-in stops on a computer that runs work", () => {
   beforeEach(() => {
     vi.useFakeTimers({ toFake: ["Date"] });
@@ -184,7 +184,12 @@ describe("a start a held spent sign-in stops on a computer that runs work", () =
         const spent = spentStartOf(failure);
         if (claude === "absent") {
           expect(spent).toBeUndefined();
-          expect(failure.message).toContain("Sign it in");
+          if (codex) {
+            expect(failure.message).toBe(
+              `Mac mini serves none of the models for hard tasks: ${OPUS_ROW.name}, ${ASTRA.name}.`,
+            );
+            expect(startRoomOf(failure)).toEqual({ device: "mini" });
+          } else expect(failure.message).toContain("Sign it in");
           return;
         }
         expect(spent?.deviceId).toBe("mini");
