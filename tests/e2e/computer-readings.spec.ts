@@ -170,8 +170,9 @@ test("the readings a screen asks for become a kept minute that a card charts", a
     expect(row.memory_total).toBe(inWhole[0]?.total);
     expect(row.cpu_busy_max).toBeGreaterThanOrEqual(Math.max(...inWhole.map((one) => one.busy)));
     expect(row.cpu_busy_mean).toBeLessThanOrEqual(row.cpu_busy_max);
-    // The isolated launcher stands in macOS's pressure level as normal.
-    expect(row.memory_pressure_worst).toBe("normal");
+    // The isolated launcher stands in macOS's pressure level as normal; off a
+    // Mac no reading has one, so the minute keeps none (v_computer_readings_v1).
+    expect(row.memory_pressure_worst).toBe(process.platform === "darwin" ? "normal" : null);
 
     await showCard(page, CARD_TITLE);
     const body = cardBody(page, CARD_TITLE);
