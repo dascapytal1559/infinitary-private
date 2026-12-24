@@ -647,7 +647,7 @@ export async function createServices(
     homeName,
     devices: () => devices.list(),
     work: workDevices,
-    vault,
+    own,
     releasesOrigin: standIns.programReleasesUrl,
   });
   const sourceLocation = {

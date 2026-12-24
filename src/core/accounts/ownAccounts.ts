@@ -3,6 +3,7 @@ import {
   type AllowanceReaderCheck,
   type AllowanceReaderFailure,
 } from "@shared/allowanceReader";
+import { ANTIGRAVITY_PROVIDER_ID } from "@shared/antigravity";
 import type { CutOff } from "@shared/authFailure";
 import { REFRESH_TOKEN_LAPSED } from "@shared/credentialHealth";
 import { isCustomApiProvider } from "@shared/customApi";
@@ -111,6 +112,7 @@ export type OwnClaude = {
 
 export type OwnAccounts = AccountStore & {
   antigravity: AntigravityHome;
+  readProviderModels: (providerId: string) => void;
   /** Refreshed on each computer's own clock: the home's ticker, a work computer's timers. */
   servedStarters: ServedStartersReader;
   health: CredentialHealthService;
@@ -264,6 +266,14 @@ export function createOwnAccounts(options: OwnAccountsOptions): OwnAccounts {
   return {
     ...store,
     antigravity,
+    readProviderModels: (providerId) => {
+      // Antigravity's list reader only replays the last offers. Ask the program for new ones.
+      if (providerId === ANTIGRAVITY_PROVIDER_ID) {
+        void antigravity.checkOffers();
+        return;
+      }
+      for (const account of vault.list(providerId)) void store.readAccount(account.id);
+    },
     servedStarters,
     health,
     allowance: ownAllowance(

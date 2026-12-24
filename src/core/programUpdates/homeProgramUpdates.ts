@@ -1,5 +1,5 @@
 import { CLAUDE_PROVIDER_ID } from "@shared/providers";
-import type { AccountVault } from "../pi/accountVault";
+import type { OwnAccounts } from "../accounts/ownAccounts";
 import { LocalPrograms } from "./localPrograms";
 import { ProgramUpdates, type ProgramUpdatesHost } from "./programUpdates";
 
@@ -12,15 +12,16 @@ import { ProgramUpdates, type ProgramUpdatesHost } from "./programUpdates";
  */
 export function homeProgramUpdates(
   host: Pick<ProgramUpdatesHost, "homeName" | "devices" | "work"> & {
-    vault: Pick<AccountVault, "list" | "health">;
+    own: Pick<OwnAccounts, "vault" | "readProviderModels">;
     /** One origin for every release source (`INFINITARY_PROGRAM_RELEASES_URL`). */
     releasesOrigin?: string;
   },
 ): ProgramUpdates {
-  const { vault, releasesOrigin, ...rest } = host;
+  const { own, releasesOrigin, ...rest } = host;
+  const { vault, readProviderModels } = own;
   return new ProgramUpdates({
     ...rest,
-    local: new LocalPrograms(releasesOrigin ? { releasesOrigin } : {}),
+    local: new LocalPrograms({ readProviderModels, ...(releasesOrigin ? { releasesOrigin } : {}) }),
     updatedHere: async (program) => {
       if (program !== "claude-code") return;
       await Promise.all(

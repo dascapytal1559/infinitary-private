@@ -35,6 +35,7 @@ import { accountWords } from "../codex/savedResets";
 import { dialHome } from "../devices/dial";
 import { absentKeychain } from "../host";
 import { CODEX_MODELS_URL } from "../models/piAccountLists";
+import { ProgramUpdater } from "../programUpdates/runUpdater";
 import { actualComputerPool } from "../routing/computerPool";
 import { route } from "../routing/routingEngine";
 import { bindHere, noSignInHere } from "./conversations";
@@ -600,6 +601,55 @@ describe("a computer that runs work signs in to its own subscriptions from its h
           .map((model) => model.id)
           .sort(),
       );
+  });
+
+  // A level holding only Opus 5.6 stayed blocked after Claude Code updated there:
+  // the home still had the old client's list until the next daily read.
+  it("routes a level to the work computer's new model after a successful program update", async () => {
+    const rows = [...CLAUDE_CLIENT_ROWS];
+    const world = await joined({ claudeLogin: "live", claudeModels: rows });
+    await signInToClaude(world);
+    const model = { provider: CLAUDE_PROVIDER_ID, id: "claude-opus-5-6" };
+    const choose = () => {
+      const report = world.group()?.signIns ?? null;
+      const pool = actualComputerPool(
+        world.deviceId,
+        report,
+        [],
+        Date.now(),
+        choiceOver(world.deviceId, report),
+      );
+      return route({
+        available: pool?.available ?? [],
+        catalog: pool?.catalog ?? [],
+        slotted: [{ ...model, slot: "high" }],
+        bucket: "high",
+        pins: [],
+      }).choice;
+    };
+    await expect.poll(() => servedThere(world, model.provider)?.includes(model.id)).toBe(false);
+    expect(choose()).toBeUndefined();
+
+    using updater = vi.spyOn(ProgramUpdater.prototype, "run");
+    updater.mockResolvedValueOnce({ ok: false, refused: "in-use" }).mockImplementation(async () => {
+      // Claude Code 2.1.356 resolves the Opus alias to 5.6 and re-lists 5.5 by id.
+      rows.splice(
+        0,
+        rows.length,
+        { value: "opus", resolvedModel: model.id, displayName: "Opus 5.6" },
+        { value: "claude-opus-5-5", resolvedModel: "claude-opus-5-5", displayName: "Opus 5.5" },
+      );
+      return { ok: true, version: "2.1.356" };
+    });
+    const update = () =>
+      world.work.ask(world.deviceId, "inf:program-update:run", [
+        { program: "claude-code", path: "/usr/local/bin/claude" },
+      ]);
+    const reads = world.claude.listReads;
+    await update();
+    expect(world.claude.listReads).toBe(reads);
+    await update();
+    await expect.poll(choose).toEqual(model);
   });
 
   it("serves only the Codex models the account's own list names there, behind the home's rail", async () => {

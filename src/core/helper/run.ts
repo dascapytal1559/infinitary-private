@@ -275,9 +275,18 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
     programReleasesUrl,
   } = readStandIns(packaged, process.env);
   // The programs its crew runs, read and updated on its home's ask (`program-updates.md`).
-  const programs = new LocalPrograms(
-    programReleasesUrl ? { releasesOrigin: programReleasesUrl } : {},
-  );
+  const programs = new LocalPrograms({
+    ...(programReleasesUrl ? { releasesOrigin: programReleasesUrl } : {}),
+    readProviderModels: (providerId) => {
+      // A computer with no sign-ins has no lists to refresh. Leave its accounts unloaded.
+      void signIns
+        ?.then(({ accounts }) => accounts.readProviderModels?.(providerId))
+        .catch((error: unknown) =>
+          // i18n-exempt: a line of the work log, never shown
+          log(`could not refresh models after an update: ${String(error)}`),
+        );
+    },
+  });
   if (comingSoonRuns) runComingSoonProviders(true);
   if (antigravityMultiAccount) runAntigravityMultiAccount(true);
   const fileEventsRun: FseventsdRun = {

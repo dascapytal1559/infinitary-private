@@ -83,6 +83,7 @@ export type ComputerAccounts = {
    * the read does and never rejects; nothing waits on it but a test.
    */
   readModels?: (accountId: string) => Promise<void>;
+  readProviderModels?: (providerId: string) => void;
   /**
    * An account's Keep going on credits switch, saved here
    * (`OwnAllowance.setKeepGoingOnCredits`) against this computer's latest
@@ -378,6 +379,7 @@ export async function startComputerAccounts(
     antigravitySessions: antigravity.sessions(options.clientVersion ?? "0.0.0", served),
     antigravityMoved: () => antigravity.moved(),
     readModels: readAccount,
+    readProviderModels: own.readProviderModels,
     setKeepGoingOnCredits: (accountId, on) =>
       sensor.setKeepGoingOnCredits(accountId, on, stamped()),
     noteCutOff,

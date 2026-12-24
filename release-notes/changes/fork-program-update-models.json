@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "fork-program-update-models",
+      "kind": "fix",
+      "title": "Update the programs the crew runs",
+      "body": "After a program updates, that computer checks for new models so your crew can use them without a restart or a wait for the next scheduled check.",
+      "area": "fork",
+      "noPicture": "The model check runs in the background and the update controls look the same.",
+      "noDocsSite": "This fork publishes no help site.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

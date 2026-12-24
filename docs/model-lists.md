@@ -115,6 +115,7 @@ The captain's two rules:
 
 - **Nothing waits on a read.**
   - A pass starts without being awaited - after the startup liveness sweep, daily, and when an account connects, signs in or is switched on - and each read is bounded.
+  - A successful program update starts a read for that provider on the computer that updated it (`docs/devices.md`, "Updating the programs the crew runs").
   - While the app stays open, the catalog pass (`AccountStore.refreshCatalogs`) runs every `CATALOG_REFRESH_EVERY_MS`, five minutes past Pi's own 4-hour pi.dev window, on this Mac and on every computer that runs work.
     It asks pi.dev again for every enabled Pi account, then reads each Codex and Grok account's own list again, so a model the provider published since reaches the lists with no restart.
     On this Mac it reads each Claude account's client list too (`clientLists`); a computer that runs work keeps Claude on its own daily schedule (`docs/helper.md`, "Its own sign-ins").

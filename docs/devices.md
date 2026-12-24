@@ -799,6 +799,7 @@ The command `updates.programs` opens the notice from the keyboard.
 A Claude account row that says its Claude Code is too old offers Update for the first mate's computer's copy in the same place.
 
 Update runs that copy's own updater on its computer - `claude update`, `agy update` or `codex update` - for up to 10 minutes, then reads its version again (`runProgramUpdate`, `src/core/programUpdates/runUpdater.ts`).
+After a successful update, that computer checks for new models in the background on its enabled accounts for that program (the active account for Antigravity), so the home can route work to them (`docs/model-lists.md`).
 Each program shows "Updating…" while it runs and then "Updated to <version>", or "Its updater did not finish" with the end of what it printed.
 An updater that finished and left the same version says so, and that release is not offered again on that computer.
 A copy other than the one asked for is not updated ("Another copy runs there now"), and a computer out of reach says it went out of reach.
