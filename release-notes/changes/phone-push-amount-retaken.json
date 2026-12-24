@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "phone-push-amount-retaken",
+      "reason": "Internal: the iPhone push part's recorded amount of screen reads is retaken from a full phone gate after the push choice grew the part; nothing in the app changes."
+    }
+  ]
+}
