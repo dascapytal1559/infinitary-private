@@ -142,7 +142,6 @@ import { leftoverProgramsAt } from "./tasks/leftoverPrograms";
 import { TaskService } from "./tasks/taskService";
 import { startTerminalSteps } from "./terminalStep/startTerminalSteps";
 import { DEV_STARTER_SETTING, readStarterSession } from "./update/devStarter";
-import { forkHomeBuild } from "./update/forkUpdates";
 import { startHomeUpdateChecker } from "./update/homeUpdateChecker";
 import { homeOrgTelemetry } from "./usageReport/homeUsageReport";
 import { adoptBundledGit } from "./workspace/bundledGit";
@@ -537,8 +536,6 @@ export async function createServices(
   // A clean copy `pnpm dev`'s starter started names its commit (docs/alpha.md, "Updates from source").
   const starterDir = host.app.packaged ? undefined : settingFrom(process.env, DEV_STARTER_SETTING);
   const starter = starterDir ? readStarterSession(starterDir.trim()) : null;
-  // A build of the fork names its release's commit (FORK.md, "Work computers follow the home's commit").
-  const forkHome = host.app.packaged ? forkHomeBuild(host.app.resourcesDir) : null;
   startTimings.mark("stores-quota");
   const sourceComputer = await ownComputerName({ packaged: host.app.packaged, env: process.env });
   // A week of each computer's readings, kept from the shared feed's pushes (FORK.md).
@@ -563,11 +560,7 @@ export async function createServices(
     scheduleWorkPresentation: () => scheduleWorkPresentation("devices"),
     step,
     // The build this Mac runs, which each computer is matched to (docs/devices.md, "Matching the home's build").
-    ...(starter
-      ? { homeBuild: starterBuild(starter) }
-      : forkHome
-        ? { homeBuild: forkHome.build, homeCheckout: forkHome.checkout }
-        : {}),
+    ...(starter ? { homeBuild: starterBuild(starter) } : {}),
   });
   startTimings.mark("devices");
   const {

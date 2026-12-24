@@ -79,6 +79,7 @@ import { keptLoadRunOf } from "../tasks/keptLoadRuns";
 import { movingOffLine } from "../tasks/movingOffLine";
 import { TaskService } from "../tasks/taskService";
 import { TEMP_DIR_NAME } from "../tasks/taskTemp";
+import { forkHomeBuild } from "../update/forkUpdates";
 import { linuxUpdateCommand, readLinuxInstallation } from "../update/linuxInstall";
 import { findOnPath } from "../userBin";
 import type { RepoRegistry } from "../workspace/repoRegistry";
@@ -237,13 +238,8 @@ export async function startHomeDevices(options: {
   scheduleWorkPresentation: () => void;
   /** Times the heavy-run line's and resource feed's timers for the freeze recorder (`PassSteps.run`). */
   step?: StepRunner;
-  /**
-   * This run's build when `pnpm dev`'s starter started it (`starterBuild`),
-   * or a build of the fork's release commit (`forkHomeBuild`); absent otherwise.
-   */
+  /** This run's build when `pnpm dev`'s starter started it (`starterBuild`); absent otherwise. */
   homeBuild?: BuildIdentity;
-  /** The checkout a build of the fork was made from, where release commits are ordered. */
-  homeCheckout?: string;
 }): Promise<HomeDevices> {
   const { host, paths, standIns, tasks, emit, broadcastEvent } = options;
   // Each remote path follows the kind the organization's policy leaves open
@@ -254,6 +250,10 @@ export async function startHomeDevices(options: {
   const networkClosed = () => !someRemoteAllowed(options.policy.current().effective, NETWORK_KINDS);
   const workClosed = () => !remoteAllows("work-computers");
   const packaged = host.app.packaged;
+  // A build of the fork names its release's commit and the checkout it was made from
+  // (FORK.md, "Work computers follow the home's commit").
+  const fork = !options.homeBuild && packaged ? forkHomeBuild(host.app.resourcesDir) : null;
+  const homeBuild: BuildIdentity | undefined = options.homeBuild ?? fork?.build;
   const workDevices = new WorkDevices();
   const loadOverridden = (taskId: string): boolean => {
     const delivery = tasks.get(taskId)?.delivery;
@@ -362,9 +362,9 @@ export async function startHomeDevices(options: {
   // Two releases of one version on different commits, a build of the fork
   // against upstream's release or an older build of the fork, are ordered in
   // its checkout; each order read has the list and the update by itself look again.
-  const commitOrder = options.homeCheckout
+  const commitOrder = fork
     ? new ReleaseCommitOrder({
-        repo: options.homeCheckout,
+        repo: fork.checkout,
         changed: () => {
           computers?.refresh();
           for (const device of computers?.list() ?? []) updateNudge?.refresh(device.id);
@@ -912,7 +912,7 @@ export async function startHomeDevices(options: {
           contract: PROTOCOL_VERSION,
           // A run `pnpm dev`'s starter started is matched by its commit (docs/devices.md, "Matching the home's build"),
           // and a build of the fork by its release's commit (FORK.md, "Work computers follow the home's commit").
-          ...(options.homeBuild ? { build: options.homeBuild } : {}),
+          ...(homeBuild ? { build: homeBuild } : {}),
         },
         ...(commitOrder ? { commitOrder: commitOrder.order } : {}),
         keepsStable: (deviceId) => options.keepsStable?.(deviceId) ?? false,
@@ -1069,9 +1069,9 @@ export async function startHomeDevices(options: {
         homeApp: () => (host.app.sourceOnOwnData ? undefined : host.app.version),
         // A gap names this Mac's commit too when it is a build of the fork, so Not now holds one commit.
         homeRelease: () =>
-          host.app.sourceOnOwnData || options.homeBuild?.source
+          host.app.sourceOnOwnData || homeBuild?.source
             ? undefined
-            : releaseName(host.app.version, options.homeBuild?.commit),
+            : releaseName(host.app.version, homeBuild?.commit),
         failedHere: (deviceId) => list.failedHere(deviceId),
         sourceAllowed: (deviceId) => list.sourceAllowed(deviceId),
         update: (deviceId) => list.update(deviceId),
