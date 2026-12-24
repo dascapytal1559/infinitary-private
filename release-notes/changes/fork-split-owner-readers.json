@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "fork-split-owner-readers",
+      "reason": "The test chooser's lists for the owners split out of PlacedCopies and GithubGatewayService now name the fork's rule-start and local-only review base tests, which reach those files; only which tests a change selects is affected."
+    }
+  ]
+}
