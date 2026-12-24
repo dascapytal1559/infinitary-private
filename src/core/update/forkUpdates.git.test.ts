@@ -32,15 +32,16 @@ import { createUpdateSaving } from "./updateWork";
 
 /**
  * Stands in for `fork/go-live.sh`, which needs a Mac and a signing identity:
- * `--build-only` says it is installing packages, waits while a `hold` file is
- * in the builds folder, then leaves an app folder or fails as the commit's
- * script says; `--self-update` records what it was handed and waits to be
- * told to give up.
+ * `--build-only` waits while a `hold-start` file is in the builds folder, says
+ * it is installing packages, waits while a `hold` file is there, then leaves
+ * an app folder or fails as the commit's script says; `--self-update` records
+ * what it was handed and waits to be told to give up.
  */
 const script = (build: "ok" | "fails") => `#!/usr/bin/env bash
 if [ "$1" = --build-only ]; then
   while [ $# -gt 0 ]; do [ "$1" = --into ] && into=$2; shift; done
   echo "$into" >>"$into/../builds-made"
+  while [ -f "$into/../hold-start" ]; do sleep 0.05; done
   printf '{"step":"install","done":1,"of":4}\n' >"$FORK_BUILD_PROGRESS"
   while [ -f "$into/../hold" ]; do sleep 0.05; done
   ${build === "ok" ? 'mkdir -p "$into/Infinitary.app"' : "exit 1"}
@@ -171,7 +172,10 @@ describe("the fork's updater", { timeout: 30_000 }, () => {
     expect(f.buildsMade()).toBe(0);
     expect(f.notify).not.toHaveBeenCalled();
 
-    // The press answers at once that the build has begun.
+    // The press answers at once that the build has begun. The stand-in is
+    // held before its first step, which a fast machine reaches before this
+    // read (GitHub's Linux machines did).
+    writeFileSync(join(f.builds, "hold-start"), "");
     expect(await checker.install({ build: true })).toEqual({ ok: true });
     expect(await checker.getStatus()).toMatchObject({
       phase: "checking",
@@ -179,6 +183,7 @@ describe("the fork's updater", { timeout: 30_000 }, () => {
       percent: 0,
       fork: { building: true },
     });
+    rmSync(join(f.builds, "hold-start"));
     await vi.waitFor(async () => expect((await checker.getStatus()).install).toBeDefined(), {
       timeout: 5_000,
     });

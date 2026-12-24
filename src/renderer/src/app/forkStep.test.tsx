@@ -14,7 +14,9 @@ import { forkStep } from "./forkStep";
 // upstream 4714c40. The branching graph is INF-154's approved timeline: the
 // captain's words are quoted where a test holds one.
 
-const NOW = Date.UTC(2026, 11, 15, 6, 0);
+// Read on the test machine's own clock, so the Checked time shows 4:59 PM in
+// any time zone: GitHub's Linux machines run in UTC.
+const NOW = new Date(2026, 11, 15, 17, 0).getTime();
 const MOVED: ForkUpdate = {
   running: { commit: "1d9fcec", at: NOW - 5 * 3_600_000 },
   main: { commit: "326c2e7", at: NOW - 2 * 3_600_000 },

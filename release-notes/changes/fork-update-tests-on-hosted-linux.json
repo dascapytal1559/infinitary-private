@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "fork-update-tests-on-hosted-linux",
+      "reason": "Internal: two fork updater tests pass on GitHub's hosted Linux machines, the update panel's by reading its time on the test machine's own clock and the updater's by holding its stand-in build before the first step until the press's answer is read; nothing a person sees in the app changes."
+    }
+  ]
+}
