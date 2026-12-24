@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "cask-upgrade-test-on-stable-homebrew",
+      "reason": "The Homebrew cask test of the offered upgrade now runs on a Mac whose Homebrew has only its stable branch. The app is unchanged."
+    }
+  ]
+}

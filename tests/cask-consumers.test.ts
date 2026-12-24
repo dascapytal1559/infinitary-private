@@ -551,6 +551,9 @@ describe.skipIf(!homebrew)("the casks under a real Homebrew, in scratch state", 
           world.git(world.dir, "clone", "--quiet", "--bare", "--shared", world.prefix, brewSource);
           world.git(brewSource, "update-ref", "refs/heads/main", brewHead);
           world.git(brewSource, "symbolic-ref", "HEAD", "refs/heads/main");
+          // The scratch clone tracks only the installed Homebrew's local branches, which
+          // may be `stable` alone, and `remote set-head` refuses a branch it does not track.
+          world.git(world.prefix, "update-ref", "refs/remotes/origin/main", brewHead);
           world.git(world.prefix, "remote", "set-head", "origin", "main");
           world.env.HOMEBREW_BREW_GIT_REMOTE = brewSource;
           if (hasTrust()) {
