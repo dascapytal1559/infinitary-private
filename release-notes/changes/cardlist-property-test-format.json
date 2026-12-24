@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "cardlist-property-test-format",
+      "reason": "Reformats one test stand-in so the project's formatter check passes; only how the project is checked changes."
+    }
+  ]
+}
