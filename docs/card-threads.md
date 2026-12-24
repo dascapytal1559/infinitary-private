@@ -482,6 +482,15 @@ Empty threads stay off the pane.
 `CardService.observeThreads` is the source; the frame paints one header line per thread (`[data-observe-threads]`, `"Title: N · last who"`).
 Observe stays in development and alpha builds only (`docs/dev-observe.md`).
 
+## A change of model
+
+When a started task's model changes and the move commits, the app writes one host line in the thread of each of the task's cards still on the stack whose replies its crewmate answers, an ended card's included, and a card with no thread starts one (`writeModelSwitchLines`, `src/core/orchestrator/modelSwitchThreads.ts`).
+The line is the fact the task's Activity line saved, such as "You switched it from Claude Sonnet 5.6 to Claude Opus 5.6", then the catalog's "Replies here now go to Claude Opus 5.6" (`cardThreadModelSwitched`).
+Every writer of a model change reaches it through its caller of `TaskService.placement.recordMove`: a switch by the captain or the first mate and the sign-in card's Move (`TaskMoves`), the app routing a task again when its model left every level (`ModelReroutes`), and an account switch that lands on another model (`switchTaskAccount`); an account switch that keeps the model writes none.
+It is worded in the app's language when it is written and kept as words, as a revision's line is.
+A host line brings no card forward and raises no alert, and the card's model chip keeps naming the model that wrote the version shown; a switch still waiting for the crewmate's turn to end shows only on the task record (`docs/task-record.md`, "Switching a started task to another model").
+The iPhone and iPad draw it as they draw every host line.
+
 ## The settle hand-off, with no classifier
 
 "merge it", "land it", "discard it" typed under a crewmate's card is not the crewmate's to run, and **nothing in the host reads those words**.
@@ -502,13 +511,6 @@ When the first mate starts the work, it passes that id, or its own card's, as `s
 The line is written on an open card, an ended card still on the stack, or a closed one, since the card's thread outlives its place on the stack; the one fact the host checks is that the thread holds a reply from the captain, and the tool's answer says whether it wrote the line.
 When it writes the line, the started task keeps which card and which captain's reply started it (`TaskCapture.recordStartedFromCard`), so the card's own answer task closes `carried_on` by it without an override (`docs/task-record.md`, "One close as done").
 The window links the key as it links every key it draws (`KeyedText`), and on an ended card the ended line sits among the messages by when the card ended, so the started line reads under it (INF-3071's plan, its second change; INF-3060's finding 5).
-
-**A change of model.** When a started task's model changes and the move commits, the app writes one host line in the thread of each of the task's cards still on the stack whose replies its crewmate answers, an ended card's included, and a card with no thread starts one (`writeModelSwitchLines`, `src/core/orchestrator/modelSwitchThreads.ts`).
-The line is the fact the task's Activity line saved, then who answers from now on: "You switched it from Claude Sonnet 5.6 to Claude Opus 5.6. Replies here now go to Claude Opus 5.6."
-Every writer of a model change reaches it through its caller of `TaskService.placement.recordMove`: a switch by the captain or the first mate and the sign-in card's Move (`TaskMoves`), the app routing a task again when its model left every level (`ModelReroutes`), and an account switch that lands on another model (`switchTaskAccount`); an account switch that keeps the model writes none.
-It is worded in the app's language when it is written and kept as words, as a revision's line is.
-A host line brings no card forward and raises no alert, and the card's model chip keeps naming the model that wrote the version shown; a switch still waiting for the crewmate's turn to end shows only on the task record (`docs/task-record.md`, "Switching a started task to another model").
-The iPhone and iPad draw it as they draw every host line.
 
 When the first mate cancels an effect the captain chose on a card, the app writes the first mate's own why in that card's thread as its reply (`writeCancelledLine`, `src/core/orchestrator/cancelledOnCard.ts`, through `CardService.replyAs`, so a closed card's line is a dated clarification).
 The line is the first mate's words, not the app's, so it reads in the language the first mate writes in, and the thread's author label says who cancelled it.

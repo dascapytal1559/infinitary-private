@@ -52751,6 +52751,43 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `${count} messages`;
     }
   }
+  function cardThreadModelSwitched(input2) {
+    const change = input2.change;
+    const to = input2.to;
+    switch (currentLanguage()) {
+      case "ar":
+        return `${change}. الردود هنا تصل الآن إلى ${to}.`;
+      case "cs":
+        return `${change}. Odpovědi zde teď dostává ${to}.`;
+      case "de":
+        return `${change}. Antworten hier gehen jetzt an ${to}.`;
+      case "es":
+        return `${change}. Las respuestas de aquí ahora van a ${to}.`;
+      case "fr":
+        return `${change}. Les réponses ici vont désormais à ${to}.`;
+      case "ja":
+        return `${change}。ここへの返信は今後 ${to} に届きます。`;
+      case "ko":
+        return `${change}. 이제 여기 답장은 ${to}에게 전달돼요.`;
+      case "pl":
+        return `${change}. Odpowiedzi stąd trafiają teraz do ${to}.`;
+      case "pt-BR":
+        return `${change}. As respostas daqui agora vão para ${to}.`;
+      case "ru":
+        return `${change}. Ответы здесь теперь получает ${to}.`;
+      case "vi":
+        return `${change}. Các câu trả lời ở đây giờ sẽ gửi tới ${to}.`;
+      case "zh-Hans":
+        return `${change}。这里的回复现在发给 ${to}。`;
+      case "zh-Hant":
+        return `${change}。這裡的回覆現在傳給 ${to}。`;
+      case "en-XA":
+        return `[${change}. Ŕéþļîéš ĥéŕé ñöŵ ĝö ţö ${to}. ~~~~~~~~~]`;
+      case "ar-XB":
+        return `${change}‮. Replies here now go to ‬${to}‮.‬`;
+    }
+    return `${change}. Replies here now go to ${to}.`;
+  }
   function cardThreadNewCount(input2) {
     const count = input2.count;
     switch (currentLanguage()) {
@@ -302828,6 +302865,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     cardThreadJumpNew,
     cardThreadLabel,
     cardThreadMessageCount,
+    cardThreadModelSwitched,
     cardThreadNewCount,
     cardThreadNoAnswer,
     cardThreadNoComment,
@@ -310457,6 +310495,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "cardThreadJumpNew": ["count"],
     "cardThreadLabel": [],
     "cardThreadMessageCount": ["count"],
+    "cardThreadModelSwitched": ["change", "to"],
     "cardThreadNewCount": ["count"],
     "cardThreadNoAnswer": [],
     "cardThreadNoComment": [],
