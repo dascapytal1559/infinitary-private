@@ -112,6 +112,7 @@ describe("the command catalog", () => {
       "settings.keyboard",
       "settings.panels", // INF-2344: Arrange panels is chosen by name.
       "updates.show", // INF-640: the update notice is also chosen by name.
+      "updates.programs", // The fork's program update notice, chosen by name (FORK.md).
       "updates.later", // INF-2245: Update later is chosen by name while work saves.
       "updates.check", // INF-2073: Check for updates is chosen by name.
       "updates.home", // INF-4012: the first mate's computer's update row is chosen by name.
@@ -259,6 +260,7 @@ describe("the command catalog", () => {
       "settings.keyboard",
       "settings.panels", // INF-2344: the shell opens Settings → Panels.
       "updates.show",
+      "updates.programs", // The shell opens the program update notice.
       "updates.later",
       "updates.check",
       "updates.home",

@@ -195,6 +195,13 @@ export const SETTINGS_PLACES: readonly SettingsPlace[] = [
   { section: "general", item: "version", title: m.settingsVersionTitle },
   {
     section: "general",
+    item: "program-updates",
+    title: m.updateProgramsRowTitle,
+    // Drawn only once this computer's first mate answers the program update status.
+    drawnOn: "state",
+  },
+  {
+    section: "general",
     item: "update-channel",
     title: () => UPDATE_WORDS.channel,
     words: m.settingsPlaceWordsUpdateChannel,
