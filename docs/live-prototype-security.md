@@ -36,7 +36,7 @@ Tokens, helper classes and on-brand prose are now an authoring PREFERENCE that t
 - **`img-src data: app-frame:`.**
   A body may carry its own image inline - `<img src="data:...">`, `<svg><image href="data:...">`.
   A `data:` URI names no host and opens no network path, and the 64KB body cap bounds its size.
-  The one other source is the shell's own frame scheme, for pictures by reference (card pictures, phase 2; the fonts precedent): its `images` host serves only the host's copy of a picture it verified in a crewmate's working copy, by a name the core minted (`<taskId>-<32 hex>.<ext>`, parsed by `@shared/cardPictures`) - no path segments, no listing, nothing outside `crewmates/<taskId>/cards/`.
+  The one other source is the shell's own frame scheme, for pictures by reference (card pictures, phase 2; the fonts precedent): its `images` host serves only the host's copy of a picture it verified in a crewmate's working copy or evidence folder, by a name the core minted (`<taskId>-<32 hex>.<ext>`, parsed by `@shared/cardPictures`) - no path segments, no listing, nothing outside `crewmates/<taskId>/cards/`.
   It opens no network path either, and a body that names another picture's URL reaches only a picture the captain already has.
   Every other image source stays refused, and `containment.test.ts` pins both.
 
@@ -65,24 +65,28 @@ What changed is where a script-bearing body is served, not what the frame may do
   The sandbox tokens, every CSP directive and the hashes are unchanged; the bridge gained one host message, `activate`, and a `held` flag on `resize`, and `FRAME_BRIDGE_SHA256` moved with it.
   A prepared page runs none of the card's own code, so a prepared card can make no sound, run no timer and ask nothing of the host before it is shown.
 - What a script can reach.
-  The same as the bridge: `inf.action(id, value)` for the card's declared ids (undeclared ids refused, values bounded), `inf.onTheme`, `inf.subscribe` against the reads its crewmate declared while the card is open, and an empty declaration otherwise (always `read_not_declared`; Live reads on a crewmate's card, below), `inf.fetch` (refused, no grant), resize, link, picture, task-key and draft notifications - minus the card's effect-bearing actions, which are never declared to the frame.
+  The same as the bridge: `inf.action(id, value)` for the card's declared ids (undeclared ids refused, values bounded), `inf.onTheme`, `inf.subscribe` against the reads its author, the crewmate or the first mate, declared while the card is open, and an empty declaration otherwise (always `read_not_declared`; Live reads on a card, below), `inf.fetch` (refused, no grant), resize, link, picture, task-key and draft notifications - minus the card's effect-bearing actions, which are never declared to the frame.
 - Words for the message box (FI3-1164).
   A `data-inf-draft` button's press posts the `draft` message: one line of at most 500 characters, from the document the frame shows.
   The window takes it only from the card on screen whose frame holds its focus - the captain's own click or key, which a script cannot give - and only while the message box is not held, then puts the words at the start of the box with the caret after them.
   It sends nothing: the worst a body can do is put words in front of the captain, who reads them in the box before anything leaves, as with text the captain pastes.
   No `window.infinitary`, no parent DOM, no storage, no network, no top-level navigation, no popups, no forms.
 
-## Live reads on a crewmate's card (INF-5531)
+## Live reads on a card (INF-5531, INF-16652)
 
 The captain's ask: let cards read what the first mate, Settings and custom panels read, through the same interface and no new one.
 What a card's script may reach grows by exactly what a custom panel's manifest may name: reads from `PANEL_READ_NAMES` and published views through the `sql` read.
 The sandbox tokens, every CSP directive, the bridge and `FRAME_BRIDGE_SHA256` are unchanged, and the frame's network stays closed.
-A read's answer can still leave the frame by one path: the card's script may raise one of its declared actions that carries no effect, with a value of up to 4 KB and no click, while the card is shown (`inf.action`, source `frame` in `src/core/orchestrator/cardActions.ts`), and its crewmate is told what the script chose.
+A read's answer can still leave the frame by one path: the card's script may raise one of its declared actions that carries no effect, with a value of up to 4 KB and no click, while the card is shown (`inf.action`, source `frame` in `src/core/orchestrator/cardActions.ts`), and its author - the crewmate or the first mate - is told what the script chose.
 INF-5531's approved plan accepted that path, as a panel's own code has it: a crewmate's card is trusted like a panel a crewmate builds, the listed reads are tasks, pull requests and knowledge a crewmate mostly reads already or low-stakes facts such as allowances and computer load, and no published view carries an account id or a path.
+The first mate reads all of them already through its own tools, so its card reading them adds no reach beyond the frame's.
 Such an action runs no effect and authorizes nothing (script-triggered actions authorize nothing, `primitives/cards-and-consent.md`).
 
 - Who may declare.
-  Only a crewmate's `emit_card` offers `reads` and `sql`; the first mate's cards and the host's stay static.
+  A crewmate's `emit_card` and the first mate's offer `reads` and `sql`; the host's own cards stay static.
+  Only a card's author declares them: a write on someone else's card that names either is refused and the card keeps its author's grant, so no writer widens what another author's card reads or what its script tells that author (`docs/card-threads.md`, "Shared cards").
+  The first mate's reach came with INF-16652's approved plan, on the captain's "your cards should be able to, like, pretty much do everything the crewmate's cards can do", which reversed point 7 of INF-5531's plan (reads on crewmate cards only).
+  Its grant is the crewmate's in every step below: the same check at emit, the same saved lists, the same mount, the same open-card gate (`openCardGrant` in `src/shared/cardReads.ts`), checked by `tests/card-read-grant.test.ts` for every subset of three reads and two views, both authors, open and ended, and five asks (640 cases).
   The home checks every name against the panels' list and the published views at emit and refuses any other, so a card can never name a read a custom panel could not (account ids, paths, settings, memories and cards themselves stay unpublished, as the record's SQL section says in `docs/ui-plugins.md`).
 - Where the grant comes from.
   The window passes the card's saved lists to its frame as that mount's declared reads and `ReadGrant`, the same seam a personal panel's mount uses (`frameReads`); the script never supplies a grant, and the executor adds the views to each `sql` request as it does for a panel.
@@ -166,6 +170,32 @@ The frame's policy is unchanged: `connect-src` stays at none, no host of the fra
 - A computer that runs work checks the file there and sends it home before the card as a card's media; the phone asks its Mac for the text the same way, from its trusted parent page alone (`ios/Infinitary/CardRuntime/cardHost.ts`).
 - The bridge gained one request verb, `data`, and one refusal code, `data_failed`; `FRAME_BRIDGE_SHA256` moved with it.
 
+## Files on the first mate's cards (INF-16652)
+
+The first mate has no working copy, so until INF-16652 its cards named no file at all.
+Its body (a picture, a demo, a sound clip, a font, a JSON data block) and its `files` may now name a file by absolute path inside the evidence folder of a task the card names in `task_id` or `related`.
+That is the one new folder root; the frame, its policy, the bridge and `FRAME_BRIDGE_SHA256` are unchanged, and every file is checked by the same checks a crewmate's goes through.
+
+**Threat.**
+The first mate's model can be steered by words it reads - a crewmate's report, a web page a task fetched, an outside issue - into naming a file it should not, such as a key in the person's home folder.
+A card's copy reaches every view of the card - the person's other computers and phones, a shared link's page for a picture - so a file named there is shown well beyond the computer it came from.
+
+**Layers.**
+
+- The root is narrow by construction: only `crewmates/<taskId>/evidence/` of a task the card itself names and whose crewmate runs on this computer (`firstmateCardFolders` in `src/core/orchestrator/firstmateTools.ts`).
+  Every path goes through `realpath` and must land inside one of those folders (`firstmateEvidenceFile` in `src/core/pi/cardImages.ts`), so a symlink, a `..` or a relative path out of the folder is refused; the refusal names the folders the card may use.
+- What lies there is what that task's crewmate saved as evidence, which the crewmate could already show on its own card; nothing new becomes reachable.
+- The copy goes under the task whose folder held the file (`<taskId>-<32 hex>`), in that task's `cards` folder, as its crewmate's would; the frame scheme serves it by that minted name alone.
+- A task whose crewmate runs on another computer keeps its files there; the home never reads them, and a path in that folder is refused with the way out: that task's crewmate shows it on its own card.
+- `src/core/pi/firstmateCardFiles.test.ts` checks that a first mate card keeps a file only from a named task's evidence folder for eleven places a path can point, eight sets of named tasks and three ways to name a file (264 cases), and that a hard link there to the app's own sign-ins or keys is refused; `tests/card-read-grant.test.ts` checks the read grant within the bound above.
+
+**Residuals.**
+
+- R1, a named task's own evidence.
+  A crewmate steered into copying a sensitive file into its evidence folder could have the first mate show it; it could already show it on its own card, so the risk is the crewmate's file rule, not this root.
+- R2, a swap after the check.
+  As for a crewmate's card, the bytes read after `realpath` are the bytes checked and copied, but a folder replaced by a symlink between the two could point the read elsewhere; the window is a few milliseconds, inside a folder only that task's crewmate writes.
+
 ## The app's own parts in card bodies
 
 The captain asked whether a card could import code it repeats, so it would not count toward the card's size ("does our cards not support importing repetitive boilerplates, avoiding counting them in the card size?").
@@ -210,9 +240,9 @@ A phone's host tells the frame `press-moved` when its own scroller or swipe take
 The sandbox and the policy are unchanged, the message vocabulary gains only that host-to-frame word, and `FRAME_BRIDGE_SHA256` moved with the bridge.
 A draft only fills the message box, which sends nothing until the captain does, and a task key opens a record only when it names a task the phone was given.
 A settle card's fact strip is drawn by a second host of the same kind, read-only and with no actions.
-A crewmate's open card's live reads (INF-5531 piece 2) cross the same boundary as a panel's on the phone: the sandboxed body still asks only its parent, through bridge v2's `subscribe` and `unsubscribe`, and the parent answers with the Mac's own subscription owner (`FrameSubscriptions`), catalog and `ReadExecutor`, held to the reads and views the card declared.
+An open card's live reads, the crewmate's or the first mate's (INF-5531 piece 2, INF-16652), cross the same boundary as a panel's on the phone: the sandboxed body still asks only its parent, through bridge v2's `subscribe` and `unsubscribe`, and the parent answers with the Mac's own subscription owner (`FrameSubscriptions`), catalog and `ReadExecutor`, held to the reads and views the card declared.
 The parent's one new native word is `ask`, which native code passes only while the card grants a read and only on a read's channel (`PhonePanelRequest.cardReads`: the panels' reads, the record's `sql` read and the card list its board read is presented against), never a change, a panel's store, files, background work or integrations.
-Native code decides the grant from the card itself (`CardWebHost.liveReads`): the card's crewmate's declaration while the card is neither past nor ended, and none for a fact strip or a cover; when a card ends, its body loses each subscription at once, whether it is shown or kept loaded beside the shown card (`PhoneCardBodies.declare`).
+Native code decides the grant from the card itself (`CardWebHost.liveReads`): the declaration of the card's author, the crewmate or the first mate, while the card is neither past nor ended, and none for a fact strip or a cover; when a card ends, its body loses each subscription at once, whether it is shown or kept loaded beside the shown card (`PhoneCardBodies.declare`).
 Android's card page holds the same grant and passes `ask` on the same channels (the kit's `PhoneCardReads`, `CardBody`), admitting messages only from its own origin's main frame (`docs/android.md`, "Home").
 The body's network, sandbox tokens, CSP and bridge are unchanged, and a value it reads can leave it only as the Mac's can, through one of its declared effect-free actions.
 A part opened live in its cover, such as the map, is drawn by another host of the same kind with no actions, so it answers nothing while its own controls still work; the only thing it hands back to the card is the part's place, which the card's part reads as its own data.
@@ -268,7 +298,7 @@ The card journey also shows the window's setting alone on the app's own page, wh
 ## Sound
 
 A card's or a panel's script starts no sound until the captain presses something in its own frame, so the only sound that starts on its own is one the captain turned on, such as the ambient music.
-In the desktop app, a panel the captain has pressed in once may start sound on every later load, after a reload or a restart, so a panel that plays on its own, such as a timer's alarm, is not left silent; a card waits for a press every time, and so does a panel on a phone.
+A panel the captain has pressed in once may start sound on every later load, after a reload or a restart, in the desktop app and on the phones, so a panel that plays on its own, such as a timer's alarm, is not left silent; a card waits for a press every time.
 `default-src 'none'` stops a frame loading a clip, but not making sound itself: Web Audio, a media element fed by a track the script generates and speech need nothing from the network.
 Electron's default autoplay policy lets every frame start all three as it loads.
 
@@ -287,13 +317,17 @@ Electron's default autoplay policy lets every frame start all three as it loads.
   It sends the panel's first such press to the core (`inf:plugins:pressed`), which keeps it in the home's record by the panel's key (`PanelPresses`, the `pressed-panels` settings row) and serves it as `pressed` on the panel's snapshot entry, so every window draws that panel's later pages with sound handed down.
   Removing the panel (`removePanel`), removing the project or the added runbook that brings it (`PluginInstaller`), or the panels' purge forgets the press, so a new panel under the same name waits for a press of its own.
   The app's own panels, a panel's cards and a draft a crewmate is building keep the press rule on every load.
-- Phones: the iPhone and iPad card and panel views hold every media type for the person's action (`mediaTypesRequiringUserActionForPlayback = .all`), and Android's views hold media playback for a gesture (`mediaPlaybackRequiresUserGesture`), so neither phone's card or panel page starts sound before a tap; the journeys below measure the desktop alone.
-  Neither phone reads a panel's `pressed` or sends `inf:plugins:pressed`, so a panel's page on a phone waits for a tap on each load.
+- Phones: the iPhone and iPad card and panel views hold every media type for the person's action (`mediaTypesRequiringUserActionForPlayback = .all`), and Android's views hold media playback for a gesture (`mediaPlaybackRequiresUserGesture`), so neither phone's card or panel page starts sound before a tap.
+  A phone counts a tap in a panel's page from native code, which the page's script cannot reach: a finger lifted on the page without moving farther than a press may (`PressMoveWatch` on the iPhone), or lifted rather than cancelled by a scroll (`PressWebView` on Android).
+  Native code sends the panel's first such tap as `inf:plugins:pressed`, once a page and only to a computer whose welcome lists `panel-pressed-once`, and the panel's page may not ask that channel itself (`PanelWebHost.pageAsks`, `PhonePanelGate`).
+  A panel served as `pressed` gets a view that holds no media for a tap (`PhonePanel.playsUntapped`), from its next page on, since each phone sets the rule only as it makes the view; the app's own panels and a panel's cards keep the rule on every load, as on the desktop.
+  A key on an attached keyboard and a screen reader's activation reach the page with no finger on its view, so on a phone they do not count as the panel's press.
 
 A card's scripts try each sound as it arrives, in the card's frame and in a `srcdoc` frame they make, and every one is held; a press on the card's own button then starts a context (`tests/e2e/card-containment.spec.ts`, `tests/e2e/scenarios/cardSound.ts`, with the attempts in `tests/e2e/frameSound.ts`).
 `tests/e2e/installed-panel-containment.spec.ts` asks the same of an added panel's module as it loads and of that module run again in a `srcdoc` frame, reading the outcome from the panel's own store slice before anything reads its frame, since Playwright reads a frame with a user gesture.
 The card journey also reads the app's own page after a reload, with no press from the test: it has had its press, holds none now, and its context runs.
 The panel journey then has the panel's script claim a press while the window's focus rests on the main message, which the core does not keep; the test's key in the panel is kept, and after a reload, and again after the app restarts on the same home, each of the panel's own sound attempts runs.
+On the phones, the panels part reads the fixture panel's own play as its page mounts (`tests/fixtures/phone-panels/phone-tally/sound.ts`): before any tap the panel's page is refused, the tap on its button reaches the computer as the panel's press, and after a relaunch the panel's new page is let through with no tap while its note on Home is still refused (`PhoneJourney+Panels.swift`, `PanelsTabJourney.kt`).
 `src/core/personal/personalExtensions.presses.test.ts` starts the panels' service again over the same record, which still serves the press, and removes the panel, after which a new panel under its name is not pressed; `src/core/plugins/pluginInstaller.test.ts` removes an added runbook whose panel was pressed and adds it again, and its panel is not pressed.
 
 ## Cards shared as links
@@ -501,6 +535,7 @@ A PDF's embedded fonts load through `FontFace` from its own bytes, which the pol
     Uncapped now; it can only hang the card's own frame, which the watchdog tears down.
 - [x] Content provenance
   - Bodies come only from the task's own crewmate session or the first mate through the emit_card tool, and are never interpreted outside the sandbox (no innerHTML in the app document).
+  - A first mate card names a file only inside the evidence folder of a task it names on this computer ("Files on the first mate's cards").
 
 ## Desktop annotation comments
 
@@ -542,4 +577,16 @@ While visual selection or cursor typing holds frame focus, the bridge moves or a
 The bridge's `visual-exit` and `visual-moved` messages carry only the box and closed cursor state (`mode`, bounded option count 0–9, field flag, carry flag, and focus-return signal `frame`/`buttons`/`card`), never card words; the window ignores `visual-moved` whenever focus rests outside that card, and honors `focus` and `mode` at most once for its own latest unexpired cursor request (and only a `focus` value that request can produce, never an accumulating credit, with visual starts never unlocking button focus, or while that frame already holds focus in active visual or cursor-typing mode), so a card's own script can never pull focus from the main message or another control, put the window into cursor mode at rest, or move focus onto a card's buttons unsolicited.
 While that frame holds the window's active cursor or visual mode in the same mode, a focus-less `visual-moved` may still refresh the strip's option/field state and scroll the card.
 The `annotate` message's `keys` flag only moves focus back to that card's body after Queue, instead of to Point at.
+The messages add no frame permission, network access or host action declaration; sandbox tokens and CSP sources stay unchanged, and the bridge hash is repinned with its script.
+
+## Personal details on screen
+
+The bridge's private fragment (`FRAME_PRIVATE_SCRIPT`, `docs/private-details.md`) hides emails, network addresses and keys a page draws under a CSS Custom Highlight, reading only its own document's text; it sends no words out of the page.
+It takes a trusted or authored click on a bar, Enter on a control holding one, and Esc while a shown detail is drawn, in capture listeners, and each only shows or hides the page's own bars.
+A page's own script can see the highlight and remove it, and so can draw its own words in the open; it learns nothing it did not already show.
+Because a figure's SVG text paints its own fill whatever a highlight says, the fragment also writes `data-inf-private-figure` onto the page's own `<text>` or `<tspan>` holding a hidden detail, with a style drawing that element's fill and stroke transparent with `!important`; a page's script can remove the mark or override the style as it can the highlight, and learns nothing from it.
+The window's `theme` message carries `private`: whether to hide, the label words, the count of the window's Esc hiding and whether a shown detail is drawn anywhere, never a detail's words.
+The bridge's `private-shown` says whether the page draws a shown detail and `private-hide` that Esc was pressed in it; both carry only a boolean and the document id.
+An authored script can post either: the window takes `private-shown` true and `private-hide` only while that frame holds the window's focus, as it takes `key`, so a card elsewhere cannot keep the window's Esc hiding instead of closing the topmost thing, and a page that holds focus can at most make one Esc hide details rather than close something.
+A false is always taken, and only ever lets Esc through.
 The messages add no frame permission, network access or host action declaration; sandbox tokens and CSP sources stay unchanged, and the bridge hash is repinned with its script.

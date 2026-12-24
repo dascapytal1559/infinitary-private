@@ -136,7 +136,10 @@ Secrets work on Windows as on a Mac or Linux computer (`docs/secrets.md`): the i
 The root and the rules' head live in Windows Credential Manager, for this person on this PC alone, under `Infinitary Secrets/root` and `Infinitary Secrets/authority-head`, which Credential Manager lists under Windows Credentials.
 Each allow is confirmed with Windows Hello, or with the person's Windows password where Hello is off.
 Where Hello is off and the account has no password, that dialog can confirm nobody: once the person presses OK there with nothing typed, Settings and the card say to set a password until the app quits or one is set (`docs/secrets.md`, "On a computer that cannot confirm you").
-A Windows PC whose window controls a first mate elsewhere can approve that home's Secrets uses with a key Windows Hello holds, set up on the home under Settings -> Devices; where Windows Hello is not set up it keeps no key, never takes the Windows password instead, and the home's row says to set Windows Hello up (`docs/secrets.md`, "Remote decisions").
+A Windows PC whose window controls a first mate elsewhere can approve that home's Secrets uses with a key Windows Hello holds, set up under Settings -> Devices; where Windows Hello is not set up it keeps no key, never takes the Windows password instead, and the home's row says to set Windows Hello up (`docs/secrets.md`, "Remote decisions").
+A Windows password can confirm the first device, or another device while the home cannot confirm and no enrolled computer controls it.
+Signing an enrollment, backup, restore, Start over or Copy value still requires Windows Hello.
+The paired window uses its own native file pickers and concealed clipboard (`docs/secrets.md`, "Recovery boundary" and "Copying a value").
 A crewmate's approved program runs as an `.exe` in place, or as a script whose `#!` line names Git Bash's own `sh` or `bash` or a program on the search path.
 
 ## Keeping a copy, moving and taking over
@@ -173,7 +176,8 @@ With more than one round each job's name ends `; round N of M` and each round ke
 
 `check` runs on a fresh Windows 11 virtual machine for each check, the captain's pick on the Windows plan.
 Its label says which queue the job waits in on the PC's Windows 11 places, from the caller's `queue` input: `shell-pc-win11-release` for a publishing release (`release.yml`), `shell-pc-win11-batch` for a merge batch (`batch-checks.yml`), and `shell-pc-win11` for every other run, a request and a release rehearsal included, as a rehearsal's Mac jobs keep their ordinary kinds (`docs/testing.md`, "Each Mac job's kind and size").
-The PC's placement service starts a waiting release job first, then a batch's, then the rest, and each queue has a label of its own because among jobs that share a label GitHub gives a new runner the oldest one, whichever job the service started it for.
+A request that names an urgent, high or low `priority` waits in that priority's own queue instead, such as `shell-pc-win11-urgent` (`docs/testing.md`, "A check's place in line").
+The PC's placement service starts a waiting release job first, then a batch's, then the rest by priority, and each queue has a label of its own because among jobs that share a label GitHub gives a new runner the oldest one, whichever job the service started it for.
 `vars.WINDOWS_CLEAN_RUNNER`, when set, names the one label every run's job asks for instead; the update check ("The update check") takes the same label.
 The machine must have a standard person signed in at its desktop with Explorer running, no Git installed, and a runner that runs as that person; it is removed when the job ends.
 The portable Git sits in the job's temporary folder and on its own steps' search path only, so the app, opened through Explorer, never sees it.

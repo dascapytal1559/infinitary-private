@@ -64,6 +64,15 @@ The third reads high on Sensitivity with no direction naming a reading, and the 
 `tests/replay-captain-session.test.ts` checks both care edits with their directions, the one review, and that the third wake stays unacted.
 Its cards carry no plain-language labels, so it adds nothing to the copy rows.
 
+## The closed-choice recording: `closed-choice`
+
+`closed-choice/` is an independently authored recording about a fictional orchard app, written by hand for INF-17284.
+A planner puts up its plan card and then a note, and the captain picks the action the plan did not recommend, answers its question with the option it did not recommend and adds words of their own; the choice closes the plan.
+The captain then asks what they picked, and the first mate reads the task by key.
+The plan's card is not the task's newest, so only the read's `resolution` holds what the captain chose from.
+`tests/replay-captain-session.test.ts` checks that the read holds the picked action, both answers and the card's words, with no markup.
+Its cards carry no plain-language labels, so it adds nothing to the copy rows.
+
 ## The Claude-served recording: `sep26-claude`
 
 `sep26-claude/` is a Firstmate session served by the Claude seat (a hermetic recording with authored inputs). It was recorded by `tests/replay-claude-session.test.ts`, which plays a scripted captain session through the REAL Firstmate agent on the Claude seat, over the SDK's own client boxed by the seat's hermetic harness (`tests/helpers/claudeSeatHarness.ts`: a throwaway config dir, a dummy token, a local stub of the Anthropic API). Only the model's answers are scripted:
@@ -100,3 +109,11 @@ pnpm replay:captain --user-data /path/to/exported/userData \
 ```
 
 copies the evening's window (the trim rule in `docs/replay-harness.md`) through the scrub pass (Observe's redaction on every string, image payloads dropped). Keep exports from private user data out of the repository; to add a fixture, use independently authored or hermetic inputs and review the result by hand - then run `pnpm replay:gate --write-baseline` and explain every new or moved baseline number in the PR.
+
+## The asked-form recording: `asked-form`
+
+`asked-form/` is an independently authored recording about a fictional garden app, written by hand for INF-16652's plan, part cards-take-asked-form.
+The captain asks the first mate for a card that animates on its own, like a radar sweep that keeps going, and the first mate's card brings its own `<style>`, a `<canvas>` and a script that starts on arrival and loops.
+The captain then asks how often the soil sensor syncs, on a card with a slider to drag; the first mate starts the answer task, whose crewmate's card brings its own `<style>` and a slider its script drives, and reports.
+`tests/replay-captain-session.test.ts` checks that both cards go up under today's lint.
+Its cards carry no plain-language labels, so it adds nothing to the copy rows.

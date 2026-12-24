@@ -88,7 +88,7 @@ It follows the phone door's pattern (`docs/devices.md`, "A phone that joins by i
   Every program of that account can read it, a crewmate's shell included, so the captain's command also refuses a request from the crew's programs (`docs/axi-commands.md`, "Never the crew's"); the connection's path admits by the key alone.
 - **Its listener.**
   The same TLS 1.3, with a key of the door's own, made in memory each run and never written, so pairing still writes nothing, not even the home's key, until the first link (`docs/devices.md`).
-  The client pins it as every dial is, and shows no key of its own.
+  The client pins it as every dial is, and shows no key of its own; the door asks for none, since macOS's curl cannot answer that request from Node 26.
   An upgrade on `CONNECTION_PATH` carrying the key in `x-infinitary-local-key` (`LOCAL_DOOR_KEY_HEADER`) is admitted; a wrong or missing key is 401, an `Origin` 403 and another path 404, before any frame.
   It answers no pairing and no download of the app: every plain request is 426 on `CONNECTION_PATH` and 404 elsewhere, except a POST on `COMMAND_PATH` (`/command`) carrying the same key, which goes to the captain's own command, `infinitary-axi`, while the app wires one (`docs/axi-commands.md`, "Infinitary from your terminal"); a wrong key there is 401 and an `Origin` 403.
 - **What a local client is.**
@@ -239,7 +239,7 @@ A tool's end that reports usage, or requests Observe alone records (`observed`),
 A phone is sent none of them, since it never reads them.
 A view older than major 16 whose hello does not list the change is sent each as a `push` under the newest number already sent, which moves its cursor nowhere, so it reads them as before; a major that breaks views removes that.
 
-The computers' processor and memory readings are live the same way (`computer-readings-live`): `inf:computers:resources` goes as a `live` frame, every two seconds while crew work runs or a screen asks (`docs/helper.md`, "Shared live readings").
+The computers' processor and memory readings are live the same way (`computer-readings-live`): `inf:computers:resources` goes as a `live` frame, every two seconds while crew work runs or a screen asks, and every four while only a task record's Use cell asks (`docs/helper.md`, "Shared live readings").
 Each reading is whole and the next one replaces it, so a replay that skips the ones a view missed leaves nothing behind.
 A phone is sent none of them, since it never shows them, so they never wake it while crew work runs.
 A view older than major 16 whose hello does not list the change is sent each as a `push` under the newest number already sent, as with streamed events; a major that breaks views removes that.

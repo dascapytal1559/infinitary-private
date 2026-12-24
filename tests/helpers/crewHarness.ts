@@ -401,6 +401,8 @@ export type SetupExtras = {
   readRunWatch?: CrewSupervisorOptions["readRunWatch"];
   readMainChecks?: CrewSupervisorOptions["readMainChecks"];
   knowledge?: (repos: RepoRegistry) => KnowledgeService;
+  /** The agents' query over the record's views (`sql`); absent, no crewmate holds it. */
+  agentSql?: CrewSupervisorOptions["agentSql"];
   /** The kind classifier (S3); absent keeps S2's every-shape-unclear behaviour. */
   classifier?: import("@core/routing/kindClassifier").KindClassifier;
   /**
@@ -415,6 +417,8 @@ export type SetupExtras = {
   browsers?: CrewSupervisorOptions["browsers"];
   /** The task channel; a stand-in that grants a key path when the app has browsers, or this one whenever given. */
   taskCommands?: CrewSupervisorOptions["taskCommands"];
+  /** Each computer's declared-run owner; absent, no crewmate's shell has the load command. */
+  load?: CrewSupervisorOptions["load"];
   /** The host's one clock (the ticker's), for the task record, the inbox and the supervisor. */
   now?: () => number;
   /** An account's binding; absent, every account binds to a Pi runtime. */
@@ -717,6 +721,7 @@ export function setup(crewmate: FakeCrewmate, extras: SetupExtras = {}) {
     inbox,
     paths,
     ...(extras.knowledge ? { knowledge: extras.knowledge(repos) } : {}),
+    ...(extras.agentSql ? { agentSql: extras.agentSql } : {}),
     ...(extras.reviewerChooser ? { reviewerChooser: extras.reviewerChooser } : {}),
     ...(router ? { router: router as unknown as import("@core/routing/router").Router } : {}),
     ...(extras.automaticReadsHours ? { automaticReadsHours: extras.automaticReadsHours } : {}),
@@ -804,6 +809,7 @@ export function setup(crewmate: FakeCrewmate, extras: SetupExtras = {}) {
     ...(extras.readMainChecks ? { readMainChecks: extras.readMainChecks } : {}),
     ...(extras.classifier ? { classifier: extras.classifier } : {}),
     ...(extras.browsers ? { browsers: extras.browsers } : {}),
+    ...(extras.load ? { load: extras.load } : {}),
     ...(extras.browsers || extras.taskCommands
       ? {
           taskCommands: extras.taskCommands ?? {
@@ -832,6 +838,9 @@ export function setup(crewmate: FakeCrewmate, extras: SetupExtras = {}) {
       cardDrafts.prefill(cardId, lifecycle, answers);
     },
     emptyCardField: (cardId) => cardDrafts.replied(cardId),
+    keptCardDraft: (cardId) => cardDrafts.kept(cardId),
+    giveBackCardDraft: (cardId, lifecycle, draft) =>
+      void cardDrafts.giveBack(cardId, lifecycle, draft),
   });
   const hooks: FirstmateHooks = {
     notifyOp: (wake, origin, ref) => {

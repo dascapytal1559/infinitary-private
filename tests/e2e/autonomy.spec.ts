@@ -164,7 +164,7 @@ test("the host holds a Firstmate merge where autonomy is off, and the captain's 
   // The strip gives the task's care without the old autonomy cell; the
   // captain still gets the actual merge decision in the footer.
   const frame = cardBody(page, cardTitle);
-  await expect(factsStrip(frame).care).toHaveText(RIGOR_WORDS.quick);
+  await expect(factsStrip(frame).care).toHaveText("Quick rigor");
   await expect(page.getByRole("button", { name: MERGE_WORDS["merge-pr"] })).toBeVisible();
   // INF-2744: the merge closes the task and drops its own working copy, so
   // Discard sits beside it, and Not now does not.

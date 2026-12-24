@@ -4,11 +4,18 @@ import { dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import { appCommandsNote } from "../../src/core/axi/appToolSwitch.ts";
 import { renderAppToolMentions } from "../../src/core/axi/appToolWords.ts";
 import { createCoreDispatcher } from "../../src/core/dispatcher.ts";
+import {
+  ForgeSignIns,
+  ForgeSignInStore,
+  forgeSignInProviders,
+  forgeSignInServers,
+} from "../../src/core/forge/index.ts";
 import type { HostCapabilities } from "../../src/core/host.ts";
 import { renderDirections } from "../../src/core/knowledge/directions.ts";
 import { KnowledgeService } from "../../src/core/knowledge/knowledgeService.ts";
 import type { CoreServices } from "../../src/core/coreServices.ts";
 import {
+  ACTION_NAMES,
   ACTIONS,
   actionActors,
   actionRefusal,
@@ -53,6 +60,7 @@ import {
 } from "../../src/core/pi/projectReadTools.ts";
 import { keepPlanSteps } from "../../src/core/tasks/planSteps.ts";
 import { seedTask } from "../../src/core/tasks/seedTask.ts";
+import { TaskProtocol } from "../../src/core/tasks/taskProtocol.ts";
 import { TaskService } from "../../src/core/tasks/taskService.ts";
 import { TaskTimeline } from "../../src/core/tasks/taskTimeline.ts";
 import { APP_GIT_IDENTITY, git } from "../../src/core/workspace/git.ts";
@@ -294,6 +302,23 @@ export async function approvalHost(
               : {}),
           },
         );
+      if (task.laterNote) {
+        const noteId = `card-${ids[alias]}-${randomUUID()}`;
+        cards.upsert({
+          id: noteId,
+          taskId: ids[alias],
+          author: "crewmate",
+          priority: 0,
+          title: task.laterNote.title,
+          meta: "evaluation",
+          body: task.laterNote.body,
+          actions: [{ id: "got-it", label: "Got it", variant: "primary", default: true }],
+          status: "ready",
+          // The newest card is the one of the latest time, and both cards are written in one instant.
+          createdAt: cards.get(cardId)!.createdAt + 1,
+        });
+        cards.resolve(noteId, "got-it");
+      }
       if (closeThroughHost) pendingChoices.push({ cardId, resolution: task.resolution });
       else cards.resolve(cardId, task.resolution.action, task.resolution.answers);
     }
@@ -325,6 +350,7 @@ export async function approvalHost(
       body: card.body,
       actions: card.actions,
       status: "ready",
+      ...(card.awaiting ? { awaiting: card.awaiting } : {}),
       createdAt: Date.now(),
     });
     for (const text of card.replies) cards.appendMessage({ cardId: id, who: "captain", text });
@@ -498,11 +524,36 @@ export async function approvalHost(
     },
   );
   const appActions = test.appActions ?? [];
+  // The projects area reads the registry, the record's projects and the forge sign-ins, which an
+  // empty store in the case's own folder keeps none of.
+  const projectServices = test.projectReads
+    ? {
+        repos,
+        taskProtocol: new TaskProtocol({
+          tasks,
+          repos,
+          cards: { listOpen: () => cards.listOpen(), snapshot: () => host.supervisor.cards.taskSnapshot() },
+          broadcastEvent: () => {},
+          emit: () => {},
+        }),
+        forges: new ForgeSignIns({
+          store: new ForgeSignInStore(paths.forgesDir),
+          providers: forgeSignInProviders({ packaged: false }),
+          servers: forgeSignInServers({ packaged: false }),
+          projectHosts: () => repos.projectServers(),
+          projectsOn: () => 0,
+          push: () => {},
+        }),
+      }
+    : undefined;
   const connected = [
     ...(knowledge
       ? ["inf:knowledge:directions", "inf:knowledge:direction", "inf:knowledge:direction:set"]
       : []),
     ...appActions.flatMap((action) => [ACTIONS[action].change, ACTIONS[action].current]),
+    ...(projectServices
+      ? ACTION_NAMES.filter((name) => ACTIONS[name].area === "projects").map((name) => ACTIONS[name].current)
+      : []),
   ].filter((channel): channel is string => typeof channel === "string");
   // Only the connected channels reach this real dispatcher, over the disposable stores.
   // Every other app effect is disconnected before dispatch; missing services can never
@@ -510,7 +561,7 @@ export async function approvalHost(
   const dispatch = connected.length
     ? createCoreDispatcher({
         services: {
-          knowledge, tasks, settings, firstmate: host.firstmate, broadcastEvent: () => {},
+          knowledge, tasks, settings, firstmate: host.firstmate, broadcastEvent: () => {}, ...projectServices,
         } as unknown as CoreServices,
         host: {} as HostCapabilities,
         emit: () => {},
@@ -530,6 +581,7 @@ export async function approvalHost(
   }
   const close = async () => {
     knowledge?.close();
+    projectServices?.taskProtocol.dispose();
     host.firstmate.dispose();
     await host.supervisor.disposeAll();
     db.close();

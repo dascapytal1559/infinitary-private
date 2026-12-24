@@ -3,7 +3,7 @@ source:
   start:
     "9d7e569be61670c2"
   "#the-stack":
-    "825662c3f206eb1f"
+    "82d05670c5b68780"
   "#which-project-a-card-is-about":
     "18593b55bd1241fb"
   "#the-list":
@@ -17,7 +17,7 @@ source:
   "#old-and-new-wording":
     "c05bed1b00287465"
   "#the-reply-field-and-the-thread":
-    "8861058583725f9d"
+    "67b0cfee6769e562"
   "#pointing-at-part-of-a-card":
     "17ae29046cff3be6"
   "#pointing-at-a-picture":
@@ -27,7 +27,7 @@ source:
   "#maximizing-a-card":
     "85b900b8ab9b6012"
   "#when-a-card-no-longer-fits":
-    "7933ab3dbe226270"
+    "2a9d4b6117d1c840"
   "#finding-words-in-a-card":
     "e60b2c150ee7b36d"
   "#links-in-a-card":
@@ -39,9 +39,9 @@ source:
   "#merge-cards":
     "ca9b40f4c0f82ef9"
   "#critique-a-plan":
-    "b0dd380476e9a04a"
+    "077a735317ee534d"
   "#things-only-you-can-do":
-    "ad10259ea803e191"
+    "257cc73a6f13b1cc"
   "#past-cards":
     "db44c21a731ab8a2"
 title: Thẻ và quyết định
@@ -61,8 +61,10 @@ Trong các thẻ cùng loại, thẻ về tác vụ khẩn cấp hơn đứng tr
 - **Hiện thẻ tiếp theo**: ⇧⌘] (Ctrl+Shift+] trên Linux và Windows).
 - **Hiện thẻ trước đó**: ⇧⌘[ (Ctrl+Shift+[ trên Linux và Windows).
 
-Để tìm thẳng một thẻ, hãy mở tìm kiếm lệnh bằng ⌘K (Ctrl+K trên Linux và Windows) và gõ một phần tiêu đề, dự án hoặc mã tác vụ của thẻ.
+Để tìm thẳng một thẻ, hãy mở tìm kiếm lệnh bằng ⌘K (Ctrl+K trên Linux và Windows) và gõ vài từ trong tiêu đề, tiêu đề tác vụ, dự án hoặc mã tác vụ của thẻ; các từ không cần khớp hoàn toàn, nên disconnecting vẫn tìm được thẻ về disconnect.
+Thẻ chứa nhiều từ bạn gõ nhất đứng trước, sau đó là thẻ chứa ít hơn.
 Chọn thẻ dưới **Thẻ** và nhấn Enter để đưa nó lên trước, kể cả khi bạn đã đặt nó sang một bên hoặc chế độ tập trung vào dự án của bạn đang giữ nó lại.
+Một câu hỏi bên trong thẻ của một tự động hóa sẽ đưa thẻ đó lên trước, còn thẻ đang chờ ngoài chồng thẻ cho biết khi nào nó quay lại.
 Chọn **Đi tới một thẻ** trong tìm kiếm lệnh để liệt kê mọi thẻ đang mở mà không cần gõ bộ lọc.
 
 Tác vụ có thẻ đang chờ bạn được liệt kê dưới Đang chờ bạn trong Tác vụ.
@@ -167,6 +169,11 @@ Khi lời bạn viết trong chuỗi trao đổi quyết định điều một t
 Các lựa chọn của thẻ biến mất, và thẻ vẫn ở trước mặt bạn với dòng "Đã chốt theo trả lời của bạn", điều đã quyết định và một nút **Đóng**.
 Lời bạn được giữ làm câu trả lời của thẻ, nên cùng câu hỏi đó sẽ không bị hỏi lại.
 
+Khi lời bạn viết trong chuỗi trao đổi muốn xem lại một thẻ sau, chẳng hạn hai giờ nữa, sáng mai hoặc khi việc khác xong, tác giả của thẻ có thể hoãn thẻ đến lúc đó.
+Thẻ rời khỏi Đang chờ bạn, và đúng lúc đó chính thẻ ấy tự quay lại cùng các lựa chọn của nó.
+Các lựa chọn của bạn và mọi thứ bạn đã gõ quay lại cùng thẻ.
+Nếu bạn đã xem thẻ, nó vẫn ở trước mặt bạn với dòng "Đã hoãn theo trả lời của bạn đến 16:30", hoặc điều sẽ đưa nó trở lại, và một nút **Đóng**.
+
 ## Chỉ vào một phần của thẻ {#pointing-at-part-of-a-card}
 
 Để nói lời của bạn nhắm tới phần nào của thẻ, hãy chỉ vào phần đó.
@@ -239,6 +246,7 @@ Mỗi lý do khiến bạn muốn một thẻ biến mất có một cách riên
 - **Đã giải quyết ở nơi khác**: gõ nơi việc đó đã được giải quyết rồi nhấn **Từ chối**. Thẻ đóng lại, và người viết đọc công việc đó rồi tiếp tục từ đó mà không làm lại hay hoàn tác nó.
 - **Không còn áp dụng**: gõ lý do rồi nhấn **Từ chối**. Thẻ đóng lại, và người viết bỏ câu hỏi đó.
 - **Chưa phải lúc**: nhấn **Đặt sang một bên**. Thẻ được ẩn đi, và công việc của nó vẫn chờ bạn.
+- **Lúc khác**: trong chuỗi trao đổi, nói khi nào bạn muốn xem lại thẻ. Tác giả hoãn thẻ, và thẻ tự quay lại lúc đó.
 - **Muốn trao đổi thêm**: gõ lời của bạn rồi nhấn **TrÃ² chuyá»n**. Thẻ vẫn mở trong khi người viết trả lời, sửa lại hoặc rút lại thẻ.
 - **Đã xem và xong**: nhấn **Đóng** trên một thẻ đã kết thúc, hoặc **Đã hiểu** trên một ghi chú. Thẻ rời khỏi màn hình của bạn và hồ sơ vẫn giữ nguyên.
 
@@ -324,8 +332,10 @@ Nêu tên một người trong câu trả lời sẽ yêu cầu họ rà soát c
 
 Thẻ kế hoạch đã sẵn sàng để duyệt có nút **Phản biện** bên trái nút chính.
 Nhấn nút để một người đánh giá độc lập đọc kế hoạch trước khi bạn duyệt: nó đọc thẻ, lời của bạn và báo cáo của người lập kế hoạch, không bao giờ đọc cuộc trò chuyện của người lập kế hoạch, và xem hướng đi cùng hình dạng của kế hoạch có đúng không.
-Không gì được duyệt hay đóng, và thẻ vẫn ở đó với một dòng phản biện cho biết mô hình nào đang đọc.
-Khi phản biện xong, dòng này đếm các phát hiện theo mức nghiêm trọng, và người lập kế hoạch sửa chính thẻ đó: đổi kế hoạch ở chỗ đồng ý, hỏi bạn ở chỗ chỉ lựa chọn của bạn mới quyết được, và gộp các phát hiện vào thẻ.
+Không gì được duyệt hay đóng.
+Thẻ rời khỏi chồng thẻ của bạn ngay và thẻ tiếp theo hiện lên; luồng của thẻ và bảng tin cho biết phản biện đã bắt đầu, và dòng của người lập kế hoạch cho biết mô hình nào đang đọc kế hoạch.
+Thẻ quay lại khi phản biện đã có và người lập kế hoạch đã trả lời nó, hoặc quay lại ngay nếu phản biện không chạy được; bạn vẫn có thể mở thẻ sớm từ dòng hoặc hồ sơ của tác vụ, từ tìm kiếm lệnh, từ điện thoại, trong cuộc gọi hoặc bằng cách nhờ thuyền phó, và duyệt.
+Một dòng phản biện ở cuối thẻ, ngay trên các nút, cho biết phản biện đang thế nào: nó đếm các phát hiện theo mức nghiêm trọng, và người lập kế hoạch sửa chính thẻ đó: đổi kế hoạch ở chỗ đồng ý, hỏi bạn ở chỗ chỉ lựa chọn của bạn mới quyết được, và gộp các phát hiện vào thẻ.
 Sau khi kế hoạch thay đổi, nút đổi thành **Phản biện lại**.
 Tự động quyết định và vuốt không bao giờ nhấn nút này.
 
@@ -362,7 +372,12 @@ Một bước cần quyền quản trị, chẳng hạn dựng lại hệ thốn
 Trong cửa sổ Infinitary trên một máy tính mà bước đó nêu, **Chạy trong Terminal** mở lệnh trong terminal của chính bạn ở đó.
 Terminal hiện lại lệnh và chỉ chạy khi bạn nhấn Return; đóng cửa sổ thì không có gì chạy.
 Kết quả quay về luồng của thẻ cùng phần cuối đầu ra, và một bước hoàn tất khi lệnh thành công sẽ tự hoàn tất.
-Trong cửa sổ trên máy tính khác, hoặc trên điện thoại, thẻ cho biết nơi nhấn **Chạy trong Terminal**.
+Nếu bước này chỉ định máy Mac hoặc máy tính Linux của thuyền phó, bạn cũng có thể chọn **Chạy qua SSH** trong cửa sổ trên máy tính khác.
+Kiểm tra máy tính, tài khoản và lệnh, nhập mật khẩu quản trị viên nếu cần rồi chọn **Chạy lệnh**.
+Chỉ sudo nhận mật khẩu này, lệnh và thuyền phó đều không nhận được.
+Thẻ chỉ biết lệnh có thành công hay không chứ không nhận nội dung đầu ra.
+Bạn cần khóa SSH để đăng nhập từ máy tính này và tính năng Đăng nhập từ xa trên máy Mac hoặc máy chủ SSH trên Linux.
+Nếu máy đích chạy Windows, bạn đang dùng điện thoại hoặc không có SSH, hãy chọn **Sao chép** và tự chạy lệnh.
 Nếu bạn đã tự chạy lệnh, hãy chọn **Tôi đã tự chạy** trên thẻ, ở bất kỳ cửa sổ nào hoặc trên điện thoại, và bước đó hoàn tất theo lời bạn.
 Khi một thủy thủ cần một bước như vậy trước khi có gì được phê duyệt, chẳng hạn một báo cáo ổ đĩa mà chỉ quản trị viên mới chạy được, thẻ riêng của bước đó hiện ra ngay, và thẻ của thủy thủ cho biết thẻ đó đang hiển thị.
 

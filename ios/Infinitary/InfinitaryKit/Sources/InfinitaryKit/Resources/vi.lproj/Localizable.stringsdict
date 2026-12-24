@@ -927,6 +927,20 @@
       <string>%1$ld mục khác</string>
     </dict>
   </dict>
+  <key>cardRevisionLineNamedNumbered</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%2$#@number@</string>
+    <key>number</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>other</key>
+      <string>“%1$@ %2$ld”</string>
+    </dict>
+  </dict>
   <key>cardRunFinished</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>
@@ -2649,6 +2663,20 @@
       <string>%1$ld phút trước</string>
     </dict>
   </dict>
+  <key>recordCompacted</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>other</key>
+      <string>%1$ld sự kiện trước đó đã được thu gọn</string>
+    </dict>
+  </dict>
   <key>recordFoldedMore</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>
@@ -2703,6 +2731,160 @@
       <string>ld</string>
       <key>other</key>
       <string>kiến thức %1$ld</string>
+    </dict>
+  </dict>
+  <key>recordNoteCrewAnsweringAgain</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>other</key>
+      <string>Đang trả lời lại sau %1$ld lần thử không thành công ở nhà cung cấp của nó</string>
+    </dict>
+  </dict>
+  <key>recordNoteCrewLintAtCommit</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>other</key>
+      <string>lint khi commit: %1$ld phát hiện - %2$@</string>
+    </dict>
+  </dict>
+  <key>recordNoteCrewQuietSteersUnread</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>other</key>
+      <string>%1$ld lượt điều hướng chưa đọc</string>
+    </dict>
+  </dict>
+  <key>recordNoteHostKeptCommits</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>other</key>
+      <string>%1$ld commit chưa được gộp của nó</string>
+    </dict>
+  </dict>
+  <key>recordNoteHostKeptCommitsAndEdits</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>other</key>
+      <string>%1$ld commit chưa được gộp và các chỉnh sửa chưa commit của nó</string>
+    </dict>
+  </dict>
+  <key>recordNoteMergeBatchSentBack</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>other</key>
+      <string>Đã gửi trả lại %1$ld thay đổi từ lô đang tạm giữ: %2$@</string>
+    </dict>
+  </dict>
+  <key>recordNoteMergeBatchSentBackFix</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>other</key>
+      <string>Đã gửi trả lại %1$ld thay đổi từ lô đang tạm giữ và khai báo thay đổi của tác vụ này là bản sửa cho lô: %2$@</string>
+    </dict>
+  </dict>
+  <key>recordNoteTaskLeftoverKeepsHanded</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>other</key>
+      <string>%1$ld công việc nền được giữ của nó đã được chuyển cho %2$@</string>
+    </dict>
+  </dict>
+  <key>recordNoteTaskLeftoverStopsHanded</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>other</key>
+      <string>%1$ld lệnh dừng của nó đã được chuyển cho %2$@</string>
+    </dict>
+  </dict>
+  <key>recordNoteTaskLeftoversRemoved</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>other</key>
+      <string>đã xóa tệp còn lại: %1$ld mục mà thủy thủ của nó để lại, %2$@</string>
+    </dict>
+  </dict>
+  <key>recordNoteTaskLeftoversRemovedEvidenceAnd</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>other</key>
+      <string>đã xóa tệp còn lại: thư mục bằng chứng và %1$ld mục khác mà thủy thủ của nó để lại, %2$@</string>
     </dict>
   </dict>
   <key>recordPartsClosedFold</key>
@@ -3055,6 +3237,48 @@
       <string>%1$@ · %2$ld cần đăng nhập</string>
     </dict>
   </dict>
+  <key>settingsAutomationCostDay</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>other</key>
+      <string>Chạy khoảng %1$ld lần mỗi ngày. Mỗi lần chạy là một lượt của thuyền phó, kể cả khi không có gì thay đổi.</string>
+    </dict>
+  </dict>
+  <key>settingsAutomationCostWatch</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>other</key>
+      <string>Kiểm tra mỗi %1$ld phút mà không tốn hạn mức của bạn. Mỗi thay đổi là một lượt của thuyền phó, tối đa %2$@ lượt mỗi giờ.</string>
+    </dict>
+  </dict>
+  <key>settingsAutomationCostWeek</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>other</key>
+      <string>Chạy khoảng %1$ld lần mỗi tuần. Mỗi lần chạy là một lượt của thuyền phó, kể cả khi không có gì thay đổi.</string>
+    </dict>
+  </dict>
   <key>settingsAutomationCount</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>
@@ -3139,6 +3363,20 @@
       <string>%1$ld nhãn phù hợp</string>
     </dict>
   </dict>
+  <key>settingsDecisionsModelCount</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>other</key>
+      <string>%1$ld mô hình quyết định</string>
+    </dict>
+  </dict>
   <key>settingsDevicesCarryAsk</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>
@@ -3207,6 +3445,20 @@
       <string>ld</string>
       <key>other</key>
       <string>%1$ld tác vụ của máy trong %2$@ sẽ dừng. Sau đó Infinitary sẽ gỡ bỏ những gì đã thiết lập ở đó, cùng các đăng nhập của máy đó.</string>
+    </dict>
+  </dict>
+  <key>settingsDevicesSchedulerOffWaiting</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>other</key>
+      <string>%1$ld lượt chạy đang chờ ở đó sẽ bắt đầu ngay.</string>
     </dict>
   </dict>
   <key>settingsDevicesStandbyCatchingUp</key>
@@ -4369,6 +4621,20 @@
       <string>ld</string>
       <key>other</key>
       <string>%1$ld hết thời gian chờ</string>
+    </dict>
+  </dict>
+  <key>taskChecksWaitingInQueueCount</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>other</key>
+      <string>%1$ld đang chờ trong hàng đợi CI</string>
     </dict>
   </dict>
   <key>taskChecksWaitingToStartCount</key>

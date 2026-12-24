@@ -1,4 +1,5 @@
 import { createHmac, randomBytes } from "node:crypto";
+import type { CardNote } from "@shared/cardNotes";
 import {
   ANYTHING_ELSE_ANSWER,
   type Card,
@@ -8,14 +9,21 @@ import {
   type CardQuestion,
   cardAnswersSchema,
 } from "@shared/cards";
+import { cardWords } from "@shared/cardWords";
 import * as m from "@shared/i18n/messages.generated";
-import { fenced, fencedAnswer, fencedListReminder, withoutFences } from "@shared/outsideData";
+import {
+  fenced,
+  fencedAnswer,
+  fencedListReminder,
+  fencedSpans,
+  withoutFences,
+} from "@shared/outsideData";
 import { cutText } from "@shared/textCut";
 import type { TimelineEntry } from "@shared/timeline";
 import type { TaskEvent } from "../storage/taskEventStore";
 import type { TimelineRecord } from "../tasks/taskTimeline";
 import type { ReportDeclaration } from "../tasks/taskTurns";
-import { cardEmitter } from "./cardIds";
+import { cardEmitter, RUN_CARD_PREFIX } from "./cardIds";
 
 /**
  * The label an unsafe data reader's own words carry when they reach the
@@ -97,6 +105,20 @@ export function readerWroteCard(
 }
 
 /**
+ * Whether a captain's reply typed under this card carries a reader's words:
+ * its notes' excerpts and places, and the labels and proposals in its
+ * answers. A reader's card does (`readerWroteCard`), and so does every
+ * automation run's card, since a reader's row leaves the run card's body
+ * once answered while a reply typed under it keeps that row's words.
+ */
+export function readerWroteReplyCard(
+  tasks: { get(id: string): Origin | undefined },
+  card: Pick<Card, "id" | "author" | "taskId"> & Partial<Pick<Card, "body">>,
+): boolean {
+  return card.id.startsWith(RUN_CARD_PREFIX) || readerWroteCard(tasks, card);
+}
+
+/**
  * A card's title or label inside a line, marked the same on every read
  * when a reader wrote the card; the line's text ends with the reminder
  * (`withReaderDataReminder`).
@@ -165,6 +187,57 @@ export function answersWithAuthorWordsMarked(
 }
 
 /**
+ * The captain's notes on a card with its author's words passed through
+ * `mark`: each excerpt, the line, question, heading and run card row it sits
+ * in, and the page it marks. What the captain wrote on each note and the
+ * part's kind, which the app names, stay as written. `mark` must give the
+ * same words the same marks, as `answersWithAuthorWordsMarked` asks.
+ */
+export function notesWithAuthorWordsMarked(
+  notes: readonly CardNote[],
+  mark: (words: string) => string,
+): CardNote[] {
+  const marked = (words: string) => (words ? mark(words) : words);
+  return notes.map((note) => {
+    const { where, page } = note;
+    return {
+      ...note,
+      excerpt: marked(note.excerpt),
+      ...(page
+        ? {
+            page: {
+              url: marked(page.url),
+              title: marked(page.title),
+              ...(page.under
+                ? { under: { role: marked(page.under.role), name: marked(page.under.name) } }
+                : {}),
+            },
+          }
+        : {}),
+      ...(where?.found
+        ? {
+            where: {
+              found: true as const,
+              ...(where.line ? { line: marked(where.line) } : {}),
+              ...(where.question ? { question: marked(where.question) } : {}),
+              ...(where.heading ? { heading: marked(where.heading) } : {}),
+              ...(where.row
+                ? {
+                    row: {
+                      task: marked(where.row.task),
+                      title: marked(where.row.title),
+                      card: marked(where.row.card),
+                    },
+                  }
+                : {}),
+            },
+          }
+        : {}),
+    };
+  });
+}
+
+/**
  * Text the first mate reads, with the one reminder after it that covers every
  * reader-data span written inline by `readerDataLine`, when it holds any.
  */
@@ -184,6 +257,18 @@ export function holdsReaderData(text: string): boolean {
  */
 export function withoutReaderMarks(text: string): string {
   return withoutFences(text, READER_DATA_LABEL);
+}
+
+/**
+ * A served card body's words (`cardWords`). A reader's body arrives marked:
+ * its words are taken from between the marks and marked again with the same
+ * fence, so markup that spells a mark is broken like any copy of one.
+ */
+export function servedBodyWords(body: string): string {
+  const span = holdsReaderData(body) ? fencedSpans(body)[0] : undefined;
+  return span && fencedAnswer(span.words.slice(1, -1), span) === body
+    ? fencedAnswer(cardWords(span.words), span)
+    : cardWords(body);
 }
 
 /**

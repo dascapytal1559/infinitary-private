@@ -120,7 +120,7 @@
     },
     {
       "name": "the system",
-      "about": "The Keychain, notifications, the login item, the microphone and macOS services"
+      "about": "Native password stores, Linux TPM credentials, notifications, the login item, the microphone and macOS services"
     },
     {
       "name": "release feeds",
@@ -286,7 +286,7 @@
     {
       "from": "core",
       "to": "other computers",
-      "why": "pairs, connects and places work"
+      "why": "pairs, connects, places work and runs reviewed administrator commands over SSH"
     },
     {
       "from": "core",

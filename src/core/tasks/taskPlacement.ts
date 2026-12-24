@@ -1,4 +1,4 @@
-import { englishOf, type Said } from "@shared/i18n/said";
+import { englishOf, type Said, said, saidLine } from "@shared/i18n/said";
 import type { ReasoningChoice } from "@shared/modelSlots";
 import type { EffortSwitch, ModelSwitch } from "@shared/modelSwitch";
 import {
@@ -12,8 +12,7 @@ import {
   type MoveCancel,
   type PlacementSnapshot,
   type PlacementWait,
-  placementReason,
-  placementReasonSaid,
+  placementReasonNote,
   placementSnapshotSchema,
   UNCOMPARED_WAIT,
 } from "@shared/placement";
@@ -24,6 +23,9 @@ import { TaskGraphRefusal } from "./taskGraph";
 import { TaskService } from "./taskService";
 import { type TaskWriter, withShapeKey } from "./taskWriter";
 
+/** A task's stay, as `TaskPlacement.stayOf` reads it. */
+export type TaskStay = { stay: number; on: string | null };
+
 /**
  * Where a task's work runs and what its start waits on there: its computer
  * and a move to another one, its account, the placement a start waits for,
@@ -31,6 +33,28 @@ import { type TaskWriter, withShapeKey } from "./taskWriter";
  */
 export class TaskPlacement {
   constructor(private readonly writer: TaskWriter) {}
+
+  /**
+   * The task's stay now (docs/helper.md, "A task's stay"): its number, 0
+   * before its first start, and the computer it is on, by its device id or
+   * null for the first mate's own.
+   */
+  stayOf(id: string): TaskStay {
+    const execution = this.writer.store.execution;
+    if (!execution.exists()) return { stay: 0, on: null };
+    const { stay, stayOn } = execution.get(id);
+    return { stay, on: stayOn };
+  }
+
+  /** `stayOf` for each of `ids` in one read; a task with no number yet reads stay 0. */
+  staysOf(ids: readonly string[]): Map<string, TaskStay> {
+    const execution = this.writer.store.execution;
+    const stays = new Map<string, TaskStay>(ids.map((id) => [id, { stay: 0, on: null }]));
+    if (!execution.exists()) return stays;
+    for (const [id, { stay, stayOn }] of execution.staysOf(ids))
+      stays.set(id, { stay, on: stayOn });
+    return stays;
+  }
 
   /**
    * A task's conversation changed between its builder and a repair
@@ -320,8 +344,9 @@ export class TaskPlacement {
    * here, or none here for a computer that runs work - and the move turns
    * to removing the copy it left. Its start's placement ends: it describes
    * where the task started. Refused for a closed task or one that already
-   * runs on `deviceId`. Its line is a quiet timeline row, never news or a
-   * feed line: a landed move is the app's own step (INF-14952, part C).
+   * runs on `deviceId`. It begins the task's next stay (`stayOf`). Its line
+   * is a quiet timeline row, never news or a feed line: a landed move is the
+   * app's own step (INF-14952, part C).
    */
   commitComputerMove(
     id: string,
@@ -368,6 +393,9 @@ export class TaskPlacement {
         shape,
         updatedAt: at,
       });
+      // The move's one commit begins the task's next stay, on the computer it lands on.
+      if (this.writer.store.execution.exists())
+        this.writer.store.execution.advanceStay(id, input.deviceId);
       this.writer.addEvent({
         taskId: id,
         at,
@@ -450,6 +478,9 @@ export class TaskPlacement {
         ...(shape !== record.shape ? { shape } : {}),
         updatedAt: at,
       });
+      // Taken over here, it begins a stay on this computer: what the work
+      // service here kept of it reads as an earlier stay's.
+      if (this.writer.store.execution.exists()) this.writer.store.execution.advanceStay(id, null);
       if (input.line)
         this.writer.addEvent({
           taskId: id,
@@ -516,12 +547,13 @@ export class TaskPlacement {
   /**
    * What the task left on computers it moved off while they were out of
    * reach, as it stands now (`WorkShape.away_copies`); an empty list clears
-   * it. A `line` is one timeline row, and a feed line with `feed`.
+   * it. A `line` is one timeline row, and a feed line with `feed`; a line in
+   * the app's words keeps its fact beside its English (docs/i18n.md, "Saved facts").
    */
   setAwayCopies(
     id: string,
     entries: readonly AwayCopy[],
-    line?: { text: string; feed?: boolean },
+    line?: { text: string; said?: Said; feed?: boolean },
   ): void {
     const at = this.writer.now();
     this.writer.write(() => {
@@ -536,7 +568,7 @@ export class TaskPlacement {
           actor: "host",
           kind: "note",
           text: line.text,
-          data: { news: line.feed === true },
+          data: { news: line.feed === true, ...(line.said ? { said: line.said } : {}) },
           feed: line.feed === true,
         });
     })();
@@ -664,14 +696,14 @@ export class TaskPlacement {
           : {}),
         updatedAt: this.writer.now(),
       });
-      const reasonSaid = placementReasonSaid(snapshot);
+      const reason = placementReasonNote(snapshot);
       this.writer.addEvent({
         taskId: id,
         at: this.writer.now(),
         actor: "host",
         kind: "note",
-        text: placementReason(snapshot),
-        data: { news: true, ...(reasonSaid ? { said: reasonSaid } : {}) },
+        text: reason.text,
+        data: { news: true, ...reason.data },
         feed: true,
       });
       return placement;
@@ -777,6 +809,7 @@ export class TaskPlacement {
    */
   forgetRunsOn(deviceId: string): string[] {
     const at = this.writer.now();
+    const line = saidLine(said("recordNoteTaskRunsOnRemoved"));
     const run = this.writer.write(() =>
       this.writer.store.listByStatus("open", "active").flatMap((record) => {
         if (!record.shape || record.shape.runs_on_ask !== deviceId) return [];
@@ -789,8 +822,8 @@ export class TaskPlacement {
           at,
           actor: "host",
           kind: "note",
-          text: "Runs on: the computer it named was removed, so it runs where its parent or project says",
-          data: { news: true },
+          text: line.text,
+          data: { news: true, said: line.said },
         });
         return [record.id];
       }),
@@ -809,7 +842,7 @@ export class TaskPlacement {
     from: string,
     into: string,
     words: string,
-    line: string | Said = `Runs on: ${words}, the one row its computer keeps now`,
+    line: string | Said = said("recordNoteTaskRunsOnOneRow", { computer: words }),
   ): string[] {
     // A line in the app's words is saved as a fact beside its English (docs/i18n.md, "Saved facts").
     const text = typeof line === "string" ? line : englishOf(line);
@@ -867,13 +900,14 @@ export class TaskPlacement {
       const placement = this.writer.mustGet(id).placement;
       if (placement) this.releasePlacement(id, placement.snapshot.orderId, "ended");
       this.writer.patch(id, { workspaceState: "removed", updatedAt: at });
+      const line = saidLine(said("recordNoteTaskWorkingCopyRemoved"));
       this.writer.addEvent({
         taskId: id,
         at,
         actor: "host",
         kind: "note",
-        text: "working copy removed",
-        data: { news: false },
+        text: line.text,
+        data: { news: false, said: line.said },
         feed: false,
       });
     });

@@ -8,6 +8,7 @@ import type {
 } from "@shared/cards";
 import type { CrewResponse } from "@shared/crewResponses";
 import type { FmEvent } from "@shared/events";
+import type { KeptCardDraft } from "@shared/putOff";
 import type { StepRunner } from "../freeze/passSteps";
 import type { CardStore } from "../storage/cardStore";
 import type { TaskService } from "../tasks/taskService";
@@ -84,6 +85,14 @@ export type CardServiceHost = {
    * from typed facts, never the card's words.
    */
   reworkHold?(card: Card): ReworkVerdict | undefined;
+  /**
+   * Whether a plan card the Critique press sent away still waits for its
+   * critique (`critiqueHolds` in `critiqueHold.ts`); `closeOut` says its
+   * planner's close-out asks, which ends the wait once the verdict is in.
+   */
+  critiqueHold?(card: Card, closeOut: boolean): boolean;
+  /** A plan card its Critique press sent away reached the stage: the send-away ends (`endCritiqueAway`). */
+  critiqueBack?(card: Card): void;
   /** Read the task's change now if the read after its crewmate's turn is still owed (INF-6241). */
   readAfterTurn?(taskId: string): void;
   /**
@@ -143,6 +152,14 @@ export type CardServiceHost = {
    * Rejects when the wake cannot reach the author; absent, no author can be woken.
    */
   wakeAuthor?: (author: CardAuthorRef, wake: TypedWake, cardId: string) => Promise<unknown>;
+  /**
+   * What the captain left on an open card's draft as its author puts it off,
+   * read before the resolve deletes it (`CardDrafts.kept`); absent, nothing
+   * is kept.
+   */
+  keptDraft?: (cardId: string) => KeptCardDraft | undefined;
+  /** A put-off card came back: what the captain left on it becomes its new opening's draft (`CardDrafts.giveBack`). */
+  giveBackDraft?: (cardId: string, lifecycle: string | undefined, draft: KeptCardDraft) => void;
   /** The app build every observation is stamped with (docs/card-evidence.md). */
   build?: string;
   /**

@@ -3,13 +3,13 @@ source:
   start:
     "db66a3082a8aaf6b"
   "#where-your-secrets-live":
-    "c666432f7d2215a6"
+    "004ec17021ff1c10"
   "#keep-a-secret":
     "8e559d5b98643e7a"
   "#when-a-crewmate-needs-one-you-have-not-kept":
     "2d0a0e30b49fc07e"
   "#copy-a-value":
-    "1cc54d3483dc7550"
+    "d116053e95963140"
   "#allow-a-use":
     "692c4a07cffad99e"
   "#when-several-runs-wait":
@@ -25,11 +25,11 @@ source:
   "#keys-for-your-integrations":
     "e33fcbf98aab9345"
   "#use-history-and-backups":
-    "8b1cc02571e16440"
+    "6726f8e21a993e0e"
   "#when-your-computer-cannot-confirm-you":
-    "34b1b1e1e37d4603"
+    "c37dafdcde97b615"
   "#when-secrets-cannot-open":
-    "025f8851bf317a6a"
+    "a294734523c7b55a"
   "#signed-in-sites":
     "f344ddb68beb9138"
   "#when-your-first-mate-moves":
@@ -56,13 +56,20 @@ Cuando tu primer oficial vive en una Mac, la línea debajo de la lista dice all�
 En una computadora que lo controla, la línea nombra esa Mac en su lugar, como «Se guardan en Mac mini, donde vive tu primer oficial. Tu tripulación los usa pero nunca los ve».
 En Linux y Windows, dice que tu tripulación solo los usa con tu aprobación, pero que cualquier programa que ejecutes puede alcanzarlos mientras el almacén de secretos de tu sistema esté desbloqueado.
 
+En Linux sin pantalla o después de arrancar con el llavero bloqueado, Infinitary usa el TPM del ordenador si está disponible una vez que desbloqueas el llavero.
+Si el ordenador usa el TPM sin un almacén de secretos, no guarda una copia en el llavero.
+El TPM abre Secretos al arrancar.
+Desde entonces, los programas que se ejecutan con tu cuenta pueden leerlos.
+Cifra el disco para protegerlos si alguien se lleva el ordenador.
+systemd 250–255: Los demás miembros del grupo tss también pueden abrirlos.
+
 Los secretos se quedan en la computadora donde vive tu primer oficial.
 En una computadora que controla a tu primer oficial desde otro lugar, **Configuración** y luego **Secretos** muestra los mismos secretos.
 Ahí puedes agregar, reemplazar y olvidar un secreto, terminar un acceso, revisar o cancelar una petición en espera, y exportar o eliminar el **Historial de uso**.
-**Desbloquear o volver a revisar**, **Copia de seguridad y restauración**, **Empezar de nuevo** y configurar dispositivos que aprueban se quedan en la computadora donde vive tu primer oficial.
+Para desbloquear KWallet o KeePassXC, aún debes usar la pantalla de la computadora donde se ejecutan.
 Si el almacén de secretos de tu primer oficial es GNOME Keyring en Linux, también puedes desbloquearlo o configurarlo desde allí ([Cuando Secretos no se abre](#when-secrets-cannot-open)).
-Mientras esa computadora no pueda confirmar que eres tú, configuras un dispositivo que aprueba desde una computadora que la controla ([Cuando tu computadora no puede confirmar que eres tú](#when-your-computer-cannot-confirm-you)).
-**Copiar valor** también funciona en una ventana vinculada de Mac configurada para aprobar, tras confirmar con Touch ID en ese Mac.
+Puedes [configurar tu primer dispositivo de aprobación](#when-your-computer-cannot-confirm-you) desde cualquier computadora que controle a tu primer oficial, incluso con Linux.
+Una Mac o una PC con Windows configurada para aprobar también ofrece **Copiar valor**, **Copia de seguridad y restauración** y **Empezar de nuevo**.
 Una ventana enlazada de una Mac o una PC con Windows ya configurada para aprobar te permite quitar una decisión guardada o detener las aprobaciones de un dispositivo con Touch ID, la contraseña o Windows Hello de esa computadora.
 Los cambios en secretos, accesos e historial de uso aparecen en **Actividad** con el nombre de la computadora.
 
@@ -97,7 +104,7 @@ Escribe un secreto solo en un campo que dibuje Infinitary, nunca en el campo de 
 
 Cuando necesitas tú mismo un valor, por ejemplo para pegar una clave en un sitio web, abre la fila del secreto y elige **Copiar valor**.
 En la computadora del primer oficial, macOS acepta Touch ID o tu contraseña, Linux solicita tu contraseña y Windows acepta Windows Hello o tu contraseña de Windows.
-En una ventana vinculada de Mac configurada para aprobar, se requiere Touch ID en ese Mac; la contraseña no confirma esa copia.
+En una computadora vinculada configurada para aprobar, usa Touch ID en una Mac o Windows Hello en una PC. La contraseña por sí sola no autoriza esa copia.
 
 El valor va solo al portapapeles de la computadora en la que confirmaste la copia.
 En una Mac y en Windows, no viaja a tus otros dispositivos.
@@ -107,7 +114,7 @@ La fila dice entonces «Copiado. Sale del portapapeles a las» y una hora, 90 se
 Infinitary lo borra entonces, o cuando eliges **Borrar ahora**, o cuando sales de Infinitary.
 Si desde entonces copiaste otra cosa, deja tu portapapeles como está.
 
-En la computadora del primer oficial, la fila del secreto y el [Historial de uso](#use-history-and-backups) muestran **Copiado por ti**. En un Mac vinculado, la fila muestra cuándo autorizaste la copia y el historial indica qué Mac la autorizó, no si el valor llegó a su portapapeles.
+En la computadora del primer oficial, la fila del secreto y el [Historial de uso](#use-history-and-backups) muestran **Copiado por ti**. En una Mac o una PC con Windows vinculada, la fila muestra cuándo autorizaste la copia y el historial indica qué computadora la autorizó, no si el valor llegó a su portapapeles.
 Si tu computadora no puede confirmar que eres tú, el botón está desactivado y la fila dice por qué.
 
 Tu primer oficial nunca copia un valor.
@@ -247,7 +254,8 @@ Se queda hasta que lo eliminas, con **Exportar historial** y **Eliminar historia
 
 **Copia de seguridad y restauración** tiene **Guardar copia de seguridad cifrada**, que guarda una copia cifrada y una clave de recuperación aparte.
 Guárdalas por separado: cualquiera que tenga las dos puede leer los valores guardados, y la clave no se puede restablecer.
-**Restaurar desde una copia de seguridad** reemplaza tus valores guardados, y borra las decisiones guardadas, Siempre permitida, las aprobaciones de teléfonos y el acceso temporal.
+En una Mac o una PC con Windows configurada para aprobar, elige ambos archivos y confirma en esa computadora. La copia de seguridad se queda donde la guardas.
+**Restaurar desde una copia de seguridad** reemplaza tus valores guardados, y borra las decisiones guardadas, Siempre permitida, las aprobaciones de dispositivos y el acceso temporal.
 
 ## Cuando tu computadora no puede confirmar que eres tú {#when-your-computer-cannot-confirm-you}
 
@@ -264,7 +272,7 @@ En una Mac o PC con Windows configurada para aprobar, también puedes elegir **P
 Si una ventana enlazada de Mac o de PC con Windows ya puede aprobar, Quitar y Dejar de aprobar vuelven a estar disponibles en Secretos del primer oficial.
 Responde la pregunta allí y abre Secretos en la computadora indicada para confirmar con su Touch ID, contraseña o Windows Hello.
 
-Para configurar un dispositivo que aprueba, usa una Mac, una PC con Windows o una computadora Linux que controle a tu primer oficial:
+Para el primer dispositivo, usa cualquier computadora que controle a tu primer oficial y pueda confirmar tu identidad. Para agregar otro, usa una Mac o PC con Windows que controle a tu primer oficial y ya tenga configuradas las aprobaciones. Si ninguna las tiene y la computadora de tu primer oficial no puede confirmar tu identidad, puedes confirmar en cualquier Mac o PC con Windows que lo controle.
 
 1. En Configuración → **Dispositivos** en esa computadora, activa **Aprueba usos de secretos** en la fila del teléfono, Mac o PC con Windows que debe aprobar.
 2. Cuando aparezca la tarjeta, comprueba que su código coincide con el que muestra ese dispositivo.
@@ -274,6 +282,20 @@ Para configurar un dispositivo que aprueba, usa una Mac, una PC con Windows o un
 
 ## Cuando Secretos no puede abrirse {#when-secrets-cannot-open}
 
+Si Secretos sigue bloqueado cuando tu primer oficial se inicia en Linux, aparece una tarjeta en cada ventana.
+Hasta que lo desbloquees, la tripulación no puede usar los secretos guardados, los inicios de sesión de Integraciones ni las claves de Google y MCP.
+Con GNOME Keyring, escribe la contraseña del llavero en la tarjeta, incluso desde otra computadora.
+Con KWallet o KeePassXC, desbloquea el almacén en la propia computadora con Linux.
+La tarjeta desaparece de todas las ventanas en cuanto se abre Secretos.
+
+Si se cambia o borra el TPM, elige **Recuperar secretos** en la tarjeta o en Ajustes → Secretos e introduce tu contraseña de GNOME Keyring.
+Infinitary bloquea el llavero para comprobar tu contraseña.
+Si es incorrecta, queda bloqueado.
+La recuperación conserva los valores, pero restablece los permisos guardados, «Siempre permitida» y los dispositivos de aprobación.
+Si olvidaste la contraseña, usas KWallet o KeePassXC o no tienes una copia útil, restaura una copia de seguridad o elige **Empezar de nuevo** en Ajustes → Secretos. La computadora debe confirmar tu identidad. Empezar de nuevo borra los valores. Si tu computadora usa un llavero, Infinitary guarda allí una nueva copia de recuperación. Si está bloqueado, la guarda la próxima vez que lea los secretos con el llavero desbloqueado.
+
+Si el TPM abre los secretos pero el llavero impide reemplazarlos, pulsa **Desbloquear** y vuelve a intentarlo. Si falla el TPM de una computadora que ejecuta trabajo, vuelve a iniciar sesión ahí en el servicio que aloja tu código.
+
 Si el almacén de secretos de tu computadora está bloqueado, Secretos muestra **Almacenamiento bloqueado**, con **Desbloquear o volver a revisar**.
 Las peticiones siguen esperando hasta que se abra.
 
@@ -281,7 +303,7 @@ Si Secretos no pudo confirmar si un guardado se conservó, se detiene hasta que 
 Tras el reinicio, Secretos conserva el guardado solo si tu almacén de secretos lo aceptó.
 
 En Linux, si el almacén de secretos aún no tiene llavero, Secretos muestra **Sin llavero**, con **Configurar llavero**: tu sistema te pide, en el propio ordenador Linux, la contraseña del nuevo llavero; elige tu contraseña de inicio de sesión para que el llavero se abra cada vez que inicies sesión.
-Si no hay ningún almacén de secretos en marcha, Secretos muestra **Sin almacén de secretos**: instala GNOME Keyring, o activa el almacén de secretos en KWallet o KeePassXC, y pulsa **Comprobar de nuevo**.
+Si no hay un almacén de secretos ni se puede usar el TPM, Secretos muestra **Sin almacén de secretos**: instala GNOME Keyring, o activa el almacén de secretos en KWallet o KeePassXC, y pulsa **Comprobar de nuevo**.
 Una tarjeta que te pide añadir un secreto muestra el mismo paso en lugar de **Guardar secreto**.
 
 Si tu primer oficial vive en una computadora Linux sin pantalla, el aviso del propio almacén de secretos no tiene dónde mostrarse.
@@ -291,8 +313,8 @@ Con otro almacén de secretos, Secretos dice que solo la propia pantalla de esa 
 
 Si Infinitary ya no puede leer lo que guardó, Secretos muestra **Se necesita recuperación** y no permite ningún uso.
 **Opciones de recuperación** abre **Copia de seguridad y restauración**, para restaurar desde una copia de seguridad.
-**Empezar de nuevo** borra tus secretos guardados, las decisiones guardadas, las aprobaciones de teléfonos y el acceso temporal, y no se puede deshacer.
-En una computadora que no puede confirmar que eres tú, **Restaurar desde una copia de seguridad** y **Empezar de nuevo** están desactivados, y el aviso dice qué cambiar para que esa computadora pueda confirmarte.
+**Empezar de nuevo** borra tus secretos guardados, las decisiones guardadas, las aprobaciones de dispositivos y el acceso temporal, y no se puede deshacer.
+Puedes confirmar **Restaurar desde una copia de seguridad** o **Empezar de nuevo** en una Mac o una PC con Windows configurada para aprobar si tu primer oficial aún puede verificar su aprobación. Sin ese registro, debes confirmar en la computadora de tu primer oficial.
 
 ## Sitios con sesión iniciada {#signed-in-sites}
 

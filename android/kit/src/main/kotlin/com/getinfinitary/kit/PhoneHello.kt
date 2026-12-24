@@ -6,7 +6,7 @@ internal object PhoneHello {
     val CHANGES = listOf(
         PhoneContract.frameParts, PhoneContract.cardAnswerSkipped, PhoneContract.cardDrafts,
         PhoneContract.cardAnsweredByCrewmate, PhoneContract.catchUpShown, PhoneContract.removalNotice,
-        PhoneContract.planStepsInBody, PhoneContract.sentPictures, PhoneContract.sentFiles, PhoneContract.pastCardFiles,
+        PhoneContract.planStepsInBody, PhoneContract.sentPictures, PhoneContract.sentFiles, PhoneContract.cardLabelFacts, PhoneContract.pastCardFiles,
         PhoneContract.secretsAsk, PhoneContract.secretsBring,
         // An administrator step's card keeps Run with password for a phone that draws its masked field; one that does
         // not list it reads the step as a command to copy, with sudo in front.

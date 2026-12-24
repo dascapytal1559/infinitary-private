@@ -271,6 +271,10 @@ export type DeliveryFacts =
       checks?: { name: string; state: string; manual?: boolean; expected?: boolean }[];
       /** timed-out: how long the host watched. */
       waitedMs?: number;
+      /** timed-out: how much of that the run waited in its CI's queue, by the app's reads. */
+      queuedMs?: number;
+      /** timed-out while the run still waits in its CI's queue, no check of it started. */
+      notStarted?: true;
       /** timed-out with no check started: none reported, or every one skipped. */
       noneStarted?: boolean;
       /** timed-out on a pushed branch with no pull request of its own, which joins a batch. */
@@ -495,6 +499,12 @@ export type DeliveryFacts =
       problem?: string;
       /** The run checks a batch of the captain's approved changes the watcher is not part of (INF-4574). */
       batch?: RunBatchFacts;
+      /** timed-out: how long the app watched the run. */
+      watchedMs?: number;
+      /** timed-out: how much of that the run waited in its CI's queue, by the app's reads. */
+      queuedMs?: number;
+      /** timed-out while every unfinished job still waits in its CI's queue. */
+      notStarted?: true;
     };
 
 /** What a check watch reports: the first red check, the finish, or the host stopping. */
@@ -562,6 +572,16 @@ export const BATCH_SENT_BACK_WORDS = {
   },
 } as const;
 
+/**
+ * What a crewmate runs before it pushes an approved change brought onto a newer version, in every
+ * wake that asks for that. A project can ask for less than its whole validation there, even for no
+ * check before the push, and those rules win; the whole validation is only for a project that says
+ * nothing about such a change.
+ */
+// i18n-exempt: served to a crewmate, never shown to a person (docs/i18n.md, "What stays English")
+const REBUILD_CHECKS =
+  "run what your project's rules ask of a change rebuilt or brought up to date like this, which can be nothing before the push, or your validation again if no rule covers it";
+
 function renderKeptMergeStopped(facts: Extract<WakeFacts, { kind: "kept-merge-stopped" }>): string {
   const declare =
     facts.exactOffer || facts.issuer === "direction"
@@ -570,7 +590,7 @@ function renderKeptMergeStopped(facts: Extract<WakeFacts, { kind: "kept-merge-st
   // i18n-exempt: served to the crewmate, never shown to a person
   const ask =
     facts.wait === "conflict"
-      ? `${facts.place} cannot merge ${facts.head}: it conflicts with, or is behind, the branch work goes into. Bring the branch up to date with that branch, rerun your validation, push, and read the current check facts.`
+      ? `${facts.place} cannot merge ${facts.head}: it conflicts with, or is behind, the branch work goes into. Bring the branch up to date with that branch, ${REBUILD_CHECKS}, push, and read the current check facts.`
       : facts.wait === "repair"
         ? `The pull request is past the version the approval covers (${facts.head}), or your branch holds commits past it that were never pushed. Push any such commits and say what changed.`
         : `${facts.place} removed ${facts.head} from the merge queue of its branch without merging it. Read why on the pull request's page (failed checks of the queue's group, a conflict with the branch, or someone removed it). Fix a fault in the change in a new version; with nothing left to change, answer the removal with ${appTool("check_change")}'s answered verdict at ${facts.head}, and the app sends that version to the queue once more when your turn ends.`;
@@ -651,7 +671,7 @@ function renderBatchClashMerged(facts: Extract<WakeFacts, { kind: "batch-clash-m
     // i18n-exempt: served to the crewmate, never shown to a person
     return `${facts.ahead.task} "${facts.ahead.title}", the approved change the outside pull request you review clashed with at ${facts.head} in its batch, merged into the branch work goes into, so that pull request can be brought up to date now. No merge approval covers it, so nothing puts it back in line on its own: bring it up to date on its author's branch where they allow edits, or ask its author to, then read it again with ${appTool("check_change")} pull and put up a new merge card naming that review. The captain's click puts it in line for the next batch.`;
   // i18n-exempt: served to the crewmate, never shown to a person
-  return `${facts.ahead.task} "${facts.ahead.title}", the approved change your change at ${facts.head} clashed with in its batch, merged into the branch work goes into, so your change can be brought up to date now. No merge approval covers your change, so nothing puts it back in line on its own: bring only your own commits onto the branch work goes into, resolve the clash, run your validation again, push and confirm its story, then put up a new merge card with ${appTool("show_merge_card")}. The captain's click puts it in line for the next batch.`;
+  return `${facts.ahead.task} "${facts.ahead.title}", the approved change your change at ${facts.head} clashed with in its batch, merged into the branch work goes into, so your change can be brought up to date now. No merge approval covers your change, so nothing puts it back in line on its own: bring only your own commits onto the branch work goes into, resolve the clash, ${REBUILD_CHECKS}, push and confirm its story, then put up a new merge card with ${appTool("show_merge_card")}. The captain's click puts it in line for the next batch.`;
 }
 
 /**
@@ -734,12 +754,12 @@ function renderBatchRebuild(facts: Extract<WakeFacts, { kind: "batch-rebuild" }>
   const reason = facts.reason.trim().replace(/[.]+$/, "");
   // i18n-exempt: repair guidance served to the crewmate
   if (facts.exactOffer)
-    return `Your change at ${facts.head} needs rebuilding: ${reason}. Fetch ${facts.branch}, rebuild your own commits on ${facts.on}, validate and push. ${NEW_MERGE_OFFER}`;
+    return `Your change at ${facts.head} needs rebuilding: ${reason}. Fetch ${facts.branch}, rebuild your own commits on ${facts.on}, ${REBUILD_CHECKS}, and push. ${NEW_MERGE_OFFER}`;
   if (facts.waiting) return renderWaitingRebuild(facts, reason);
   const batch = facts.change ? `${facts.change}${facts.url ? ` (${facts.url})` : ""}` : "";
   const members = facts.members.map((member) => `${member.task} "${member.title}"`).join(", ");
   // i18n-exempt: served to a crewmate, never shown to a person (docs/i18n.md, "What stays English")
-  return `Your change at ${facts.head} clashes with this project's open batch of approved changes${batch ? `, ${batch}` : ""}: ${reason}. Rebuild it on that batch's version now rather than waiting for the batch to merge: git fetch origin ${facts.branch}, then bring only your own commits onto ${facts.on}, resolve the clash, run your validation again and push. That version carries, in order: ${members}. Declare that push with ${appTool("check_change")} conflictRepair, giving ${facts.on} as newBase. ${facts.approval} Once its own checks pass, the rebuilt version waits right behind that batch's changes, joins it if the batch is combined again before it ever holds, and goes first in the next batch as one commit of its own difference from ${facts.on}. If the batch merges first with those changes, this instruction still stands: a version rebuilt on ${facts.on} goes first in the next batch as one commit of its own difference from ${facts.on}, and you are told again only if that difference clashes. If the batch changes before it merges, follow the next instruction: it can replace the target or stop an obsolete rebuild.`;
+  return `Your change at ${facts.head} clashes with this project's open batch of approved changes${batch ? `, ${batch}` : ""}: ${reason}. Rebuild it on that batch's version now rather than waiting for the batch to merge: git fetch origin ${facts.branch}, then bring only your own commits onto ${facts.on}, resolve the clash, ${REBUILD_CHECKS}, and push. That version carries, in order: ${members}. Declare that push with ${appTool("check_change")} conflictRepair, giving ${facts.on} as newBase. ${facts.approval} Once its own checks pass, the rebuilt version waits right behind that batch's changes, joins it if the batch is combined again before it ever holds, and goes first in the next batch as one commit of its own difference from ${facts.on}. If the batch merges first with those changes, this instruction still stands: a version rebuilt on ${facts.on} goes first in the next batch as one commit of its own difference from ${facts.on}, and you are told again only if that difference clashes. If the batch changes before it merges, follow the next instruction: it can replace the target or stop an obsolete rebuild.`;
 }
 
 /**
@@ -753,13 +773,13 @@ function renderWaitingRebuild(
 ): string {
   // i18n-exempt: served to a crewmate, never shown to a person (docs/i18n.md, "What stays English")
   if (facts.waiting === "main" && facts.unapproved)
-    return `Your change at ${facts.head} is in no batch and not in line, because no merge approval of the captain's covers it, and ${reason}. Bring it up to date with the branch work goes into now: git fetch origin ${facts.branch}, then bring only your own commits onto ${facts.on}, resolve the clash, run your validation again and push. ${facts.approval}`;
+    return `Your change at ${facts.head} is in no batch and not in line, because no merge approval of the captain's covers it, and ${reason}. Bring it up to date with the branch work goes into now: git fetch origin ${facts.branch}, then bring only your own commits onto ${facts.on}, resolve the clash, ${REBUILD_CHECKS}, and push. ${facts.approval}`;
   // i18n-exempt: served to a crewmate, never shown to a person (docs/i18n.md, "What stays English")
   if (facts.waiting === "main")
-    return `Your change at ${facts.head} waits in line for this project's next batch of approved changes, but ${reason}. Bring it up to date with the branch work goes into now rather than waiting to be left out of that batch: git fetch origin ${facts.branch}, then bring only your own commits onto ${facts.on}, resolve the clash, run your validation again and push. Declare that push with ${appTool("check_change")} conflictRepair, giving ${facts.on} as newBase. ${facts.approval} Once its own checks pass, the new version takes this one's place in line.`;
+    return `Your change at ${facts.head} waits in line for this project's next batch of approved changes, but ${reason}. Bring it up to date with the branch work goes into now rather than waiting to be left out of that batch: git fetch origin ${facts.branch}, then bring only your own commits onto ${facts.on}, resolve the clash, ${REBUILD_CHECKS}, and push. Declare that push with ${appTool("check_change")} conflictRepair, giving ${facts.on} as newBase. ${facts.approval} Once its own checks pass, the new version takes this one's place in line.`;
   const members = facts.members.map((member) => `${member.task} "${member.title}"`).join(", ");
   // i18n-exempt: served to a crewmate, never shown to a person (docs/i18n.md, "What stays English")
-  return `Your change at ${facts.head} waits in line for this project's next batch of approved changes, and a practice combine of that batch found it clashes with the changes ahead of it: ${reason}. Rebuild it now rather than waiting to be left out of that batch: git fetch origin ${facts.branch}, then bring only your own commits onto ${facts.on}, a practice version of the next batch, resolve the clash, run your validation again and push. That version carries, in order: ${members}. Declare that push with ${appTool("check_change")} conflictRepair, giving ${facts.on} as newBase. ${facts.approval} Once its own checks pass, the rebuilt version goes in line right behind those changes and joins the batch that carries them as one commit of its own difference from ${facts.on}; if that batch forms before then, it goes in the next one. If one of those changes leaves the line or changes before then, you are told once to rebuild again; one of them merging is no such change, so keep rebuilding on ${facts.on}.`;
+  return `Your change at ${facts.head} waits in line for this project's next batch of approved changes, and a practice combine of that batch found it clashes with the changes ahead of it: ${reason}. Rebuild it now rather than waiting to be left out of that batch: git fetch origin ${facts.branch}, then bring only your own commits onto ${facts.on}, a practice version of the next batch, resolve the clash, ${REBUILD_CHECKS}, and push. That version carries, in order: ${members}. Declare that push with ${appTool("check_change")} conflictRepair, giving ${facts.on} as newBase. ${facts.approval} Once its own checks pass, the rebuilt version goes in line right behind those changes and joins the batch that carries them as one commit of its own difference from ${facts.on}; if that batch forms before then, it goes in the next one. If one of those changes leaves the line or changes before then, you are told once to rebuild again; one of them merging is no such change, so keep rebuilding on ${facts.on}.`;
 }
 
 export type RunBatchFacts = {
@@ -816,8 +836,15 @@ function renderRunWatch(facts: Extract<WakeFacts, { kind: "run-watch" }>): strin
       if (facts.batch && !facts.batch.current)
         return `${run} was cancelled because the app replaced its version with a newer version of the same batch of the captain's approved changes, ${facts.batch.change} at ${facts.batch.head}${facts.batch.url ? ` (${facts.batch.url})` : ""}, whose checks run now. Nothing stopped your work: find the run for that version where the project lives, then read or watch it instead.`;
       return `${run} was cancelled. The app stopped watching it; read the run and report what stopped your work.`;
-    case "timed-out":
-      return `${run} is still going after 3 hours. The app stopped watching it; take a short read with ${appTool("read_workflow")} and report a blocker if it never ends.`;
+    case "timed-out": {
+      // A row an older build queued names no time: its watch ended at three hours.
+      const watchedMs = facts.watchedMs ?? 3 * 60 * 60_000;
+      const watched = formatDurationShort(watchedMs);
+      if (facts.notStarted)
+        // i18n-exempt: a wake served to the crewmate, never shown to a person
+        return `${run} has not started after ${watched}: ${queueWords(watchedMs, facts.queuedMs ?? 0)}. The app stopped watching it; read the project's other runs and its runners with ${appTool("read_workflow")}, and report a blocker if no machine takes it.`;
+      return `${run} is still going after ${watched}${facts.queuedMs ? ` (${queueWords(watchedMs, facts.queuedMs)})` : ""}. The app stopped watching it; take a short read with ${appTool("read_workflow")} and report a blocker if it never ends.`;
+    }
     case "gone":
       return `${run} is no longer available, so the app stopped watching it. Read the run and report what stopped your work.`;
     case "unreadable":
@@ -826,6 +853,19 @@ function renderRunWatch(facts: Extract<WakeFacts, { kind: "run-watch" }>): strin
 }
 
 type ChecksSettledFacts = Extract<WakeFacts, { kind: "checks-settled" }>;
+
+/**
+ * A timed-out watch's wait told apart from its run, in the crew's words:
+ * `waited 1h 40m in its CI's queue, ran 25m`, or only the wait for a run
+ * that ran less than a minute.
+ */
+export function queueWords(watchedMs: number, queuedMs: number): string {
+  const ran = Math.max(0, watchedMs - queuedMs);
+  // i18n-exempt: a wake served to the crewmate, never shown to a person
+  const waited = `waited ${formatDurationShort(queuedMs)} in its CI's queue`;
+  // i18n-exempt: a wake served to the crewmate, never shown to a person
+  return ran < 60_000 ? waited : `${waited}, ran ${formatDurationShort(ran)}`;
+}
 
 /**
  * What holds a change whose checks wait for a person to start them, such as
@@ -883,7 +923,10 @@ function renderChecksSettled(facts: ChecksSettledFacts): string {
         return `No check started on ${change}${head} in ${formatDurationShort(facts.waitedMs ?? 0)}, and nothing declares that it has none.${facts.batch ? ` ${facts.batch}` : ""} The app stopped watching it. If the project runs no checks on a pushed branch, declare that with ${appTool("check_change")} absentChecks (its version, the evidence and the local gate run at it). That declaration covers this branch only: its batch pull request runs the project's pull request checks. Add project true only when the evidence shows the project's pull requests run none either. If you have no such evidence, report that it has no checks and nothing to declare.`;
       if (facts.noneStarted)
         return `No check started on ${change}${head} in ${formatDurationShort(facts.waitedMs ?? 0)}, and nothing declares that it has none.${facts.batch ? ` ${facts.batch}` : ""} The app stopped watching it. If this pull request runs no checks, declare that with ${appTool("check_change")} absentChecks (its version, the evidence and the local gate run at it), adding project true when the project's default branch runs none; if you have no such evidence, report that it has no checks and nothing to declare.`;
-      return `The checks on ${change}${head} are still running after ${formatDurationShort(facts.waitedMs ?? 0)}${named ? `: ${named}` : ""}.${facts.batch ? ` ${facts.batch}` : ""} The app stopped watching them: read them with ${appTool("check_change")}, and report a blocker if they never finish.`;
+      if (facts.notStarted)
+        // i18n-exempt: a wake served to the crewmate, never shown to a person
+        return `The checks on ${change}${head} have not started after ${formatDurationShort(facts.waitedMs ?? 0)}: ${queueWords(facts.waitedMs ?? 0, facts.queuedMs ?? 0)}${named ? `; ${named}` : ""}.${facts.batch ? ` ${facts.batch}` : ""} The app stopped watching them: read the project's runs and runners with ${appTool("read_workflow")}, and report a blocker if no machine takes them.`;
+      return `The checks on ${change}${head} are still running after ${formatDurationShort(facts.waitedMs ?? 0)}${facts.queuedMs ? ` (${queueWords(facts.waitedMs ?? 0, facts.queuedMs)})` : ""}${named ? `: ${named}` : ""}.${facts.batch ? ` ${facts.batch}` : ""} The app stopped watching them: read them with ${appTool("check_change")}, and report a blocker if they never finish.`;
     case "gone":
       return `${change.charAt(0).toUpperCase()}${change.slice(1)} is no longer open where the project lives, so the app stopped watching its checks. Read it with ${appTool("check_change")} and carry on.`;
     case "unreadable":

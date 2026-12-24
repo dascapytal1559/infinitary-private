@@ -52,6 +52,12 @@ Name the columns you use - never `SELECT *` into a fixed shape.
 | `v_repos_v1` | managed project on disk | id, name, kind, delivery, autonomy, rigor |
 | `v_task_time_v1` | lane of a finished task's time, kept at its close; join `v_tasks_v1` on `task_id` to pick the tasks to sum, since review tasks and parent tasks keep rows of their own | task_id, key, project_key, created_at, closed_at, lane, minutes, whole_minutes |
 | `v_computer_readings_v1` | minute a computer had a processor and memory reading, kept a week; only minutes while the crew worked or a screen showed the readings have rows, so a gap is no reading, never idle; `computer_id` is null for the first mate's computer; busy shares run 0 to 1, memory is in bytes, `memory_pressure_worst` is `normal`, `warning`, `critical` or null off a Mac; a week of two computers is over 2,000 rows, so group by 15 minutes (`minute / 900000`) or ask one computer | minute, computer_id, computer_label, readings, cpu_busy_mean, cpu_busy_max, logical_cpus, memory_used_mean, memory_used_max, memory_total, memory_pressure_worst |
+| `v_task_links_v1` | link between two tasks (blocks, related, discovered-from, replaced-by) | from_task_id, from_key, to_task_id, to_key, type, actor, created_at |
+| `v_task_tags_v1` | tag on a task, on or off | task_id, key, tag, state, at |
+| `v_cards_v1` | card; no body. `chosen_action` is what closed it: an action's id, `close` a dismissal, `host:<id>` the app's choice, `script:<id>` a script's close; `action_label` the named action's label, `replies` its thread lines | card_id, task_id, key, author, title, status, created_at, resolved_at, chosen_action, action_label, replies, model |
+| `v_card_answers_v1` | value the captain's closing press answered on a card; words written alone have a null value | card_id, key, resolved_at, question, value, label, changed, written |
+| `v_card_threads_v1` | line in a card's thread; `who` is captain, crewmate, firstmate or host | card_id, key, at, who, text |
+| `v_captain_messages_v1` | message of the captain's to the first mate and a task it attached to | message_id, at, task_id, key, text |
 | `v_version_v1` | (one row) | version, major, minor |
 
 Times are milliseconds since the epoch. A query sees nothing else: no table,

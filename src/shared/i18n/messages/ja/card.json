@@ -287,6 +287,10 @@
   "cardEndedLineCrewmateReason": "担当の乗組員がこのカードを終了しました: {reason}。このカードであなたを待っているものはありません。",
   "cardEndedLineFirstmate": "一等航海士がこのカードを終了しました。このカードであなたを待っているものはありません。",
   "cardEndedLineFirstmateReason": "一等航海士がこのカードを終了しました: {reason}。このカードであなたを待っているものはありません。",
+  "cardEndedPutOffCloseLine": "あなたの返信で {task} が閉じるまで後回しにしました。そのときに戻ってきます。",
+  "cardEndedPutOffEventLine": "あなたの返信で {source} からのイベントまで後回しにしました。そのときに戻ってきます。",
+  "cardEndedPutOffTimeLine": "あなたの返信で {time} まで後回しにしました。そのときに戻ってきます。",
+  "cardEndedPutOffWordLine": "あなたの返信で、あなたの指示まで後回しにしました。頼めば一等航海士が戻します。",
   "cardEndedSettledLine": "あなたの返信で決まりました: {reason}。このカードであなたを待っているものはありません。",
   "cardFileInChange": "変更に含まれる",
   "cardFileInFolder": "フォルダ {folder} に保存しました",
@@ -480,6 +484,8 @@
   "cardPlanCritiqueFailed": "批評：未実行。アプリが開始できませんでした。",
   "cardPlanCritiqueNoModel": "批評：未実行。今は引き受けられるモデルがありません。",
   "cardPlanCritiqueRunning": "批評：{model}で実行中。",
+  "cardPlanCritiqueStarted": "批評を開始しました。批評が届くとこのカードが戻ります。",
+  "cardPlanCritiqueStartedWords": "批評を開始しました（あなたの言葉：{words}）。批評が届くとこのカードが戻ります。",
   "cardPlanCritiqueStarting": "批評：開始中。",
   "cardPlanCritiqueStopped": "批評：未実行。報告の前に止まりました。",
   "cardQuickAnswer": "クイック回答",
@@ -560,6 +566,9 @@
   "cardRequiredActionPasswordTooLong": "コマンドが長すぎるため、パスワードと一緒に {computer} へ送れません。「ターミナルで実行」を使ってください。",
   "cardRequiredActionPasswordWrong": "{computer} がパスワードを受け付けなかったため、何も実行されませんでした。もう一度入力してください。",
   "cardRequiredActionRanWithPassword": "あなたのパスワードで実行しました",
+  "cardRequiredActionSshOpen": "この手順はすでに {computer} で SSH 経由で実行中です。",
+  "cardRequiredActionSshRan": "{computer} で SSH 経由で実行し、終了ステータス {exit} で終了しました。",
+  "cardRequiredActionSshResult": "SSH 経由で実行済み",
   "cardRequiredActionTagFound": "タグ {tag} に、このステップが待っていた作業が含まれています。",
   "cardRequiredActionTerminalClosed": "何も実行されませんでした。Return キーを押す前にターミナルが閉じられました。",
   "cardRequiredActionTerminalCompletes": "コマンドが終了ステータス 0 で終わるか、「自分で実行しました」を選ぶと、このステップは完了します。",
@@ -601,6 +610,10 @@
     "other": "ほか{count}セクション"
   },
   "cardRevisionLineNamed": "「{name}」",
+  "cardRevisionLineNamedNumbered": {
+    "plural": "number",
+    "other": "「{name} {number}」"
+  },
   "cardRevisionLinePreview": "プレビュー",
   "cardRevisionLineQuestion": "質問",
   "cardRevisionLineQuiet": "{parts}を変更。質問と選択肢は変わっていません",
@@ -718,6 +731,7 @@
   "cardSinceSeenApproved": "以前のバージョンを承認しました · {when}",
   "cardSinceSeenChose": "「{button}」を選択しました · {when}",
   "cardSinceSeenSaw": "前に見たカードから · {when}",
+  "cardSkipStripCallLine": "{version} の {change} · スカッシュ · スキップ",
   "cardSkipStripExempt": {
     "plural": "count",
     "other": "{place} によると、あなたのサインインはルールセット {names} の適用を免除されているため、そのルールはこのマージに一切適用されません。"

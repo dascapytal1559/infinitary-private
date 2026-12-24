@@ -80,6 +80,7 @@ export const HELPER_EXPORTS: readonly string[] = [
   "automationWhenWords",
   "DEPENDENCY_VISUAL",
   "DROP_TASK_LABEL",
+  "DROP_WORDS",
   "dropConfirmLead",
   "dropPartsLine",
   "dropReviewKeys",

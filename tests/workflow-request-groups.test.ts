@@ -146,7 +146,8 @@ const markOf = async (file: string, run: Run) => {
   const env = Object.fromEntries(
     Object.entries(marking.env ?? {}).map(([name, value]) => [
       name,
-      workflowString(value, { inputs }),
+      // A local action's folder, from which the mark step loads request-mark.mjs.
+      workflowString(value, { inputs, github: { action_path: join(process.cwd(), ACTION) } }),
     ]),
   );
   markFolder ??= scratchDir("replace-older-request-mark-");
@@ -526,12 +527,13 @@ describe("a request's mark", () => {
     ],
     mac_runner: [UNSET, "", "mini-mac"],
   };
-  // phone.yml's group never named task and reason (docs/testing.md, "What a task branch requests").
+  // phone.yml's group never named task and reason (docs/testing.md, "What a task branch requests"), and a request at a
+  // new priority replaces the waiting one ("A check's place in line").
   const checks: { file: string; name: string; leftOut: string[]; listed: string[] }[] = [
     {
       file: "phone.yml",
       name: "phone",
-      leftOut: ["task", "reason"],
+      leftOut: ["task", "reason", "priority"],
       listed: PHONE_PARTS.map((part) => part.name),
     },
     {

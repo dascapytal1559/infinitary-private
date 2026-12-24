@@ -23,6 +23,7 @@ import {
   run,
 } from "../scripts/replay-captain-session.ts";
 import { CardActions } from "../src/core/orchestrator/cardActions.ts";
+import { CardEmits } from "../src/core/orchestrator/cardEmit.ts";
 import { CardService } from "../src/core/orchestrator/cardService.ts";
 import { FirstmateContext } from "../src/core/orchestrator/firstmateContext.ts";
 import { IntakeReviews } from "../src/core/orchestrator/intakeReviews.ts";
@@ -61,6 +62,8 @@ let oct22Program: SessionReport;
 let answerFinding: SessionReport;
 let planNeeds: SessionReport;
 let radarCare: SessionReport;
+let askedForm: SessionReport;
+let closedChoice: SessionReport;
 
 function fixture(name: string) {
   const found = discoverFixtures(FIXTURES).find((sources) => sources.name === name);
@@ -91,6 +94,8 @@ beforeAll(async () => {
   answerFinding = await replaySession(fixture("answer-finding"));
   planNeeds = await replaySession(fixture("plan-needs"));
   radarCare = await replaySession(fixture("radar-care"));
+  askedForm = await replaySession(fixture("asked-form"));
+  closedChoice = await replaySession(fixture("closed-choice"));
 }, 240_000);
 
 describe("the fixtures replay against the current code", () => {
@@ -224,6 +229,8 @@ describe("the fixtures replay against the current code", () => {
         "answer-finding": answerFinding.metrics,
         "plan-needs": planNeeds.metrics,
         "radar-care": radarCare.metrics,
+        "asked-form": askedForm.metrics,
+        "closed-choice": closedChoice.metrics,
       },
       readBaseline(BASELINE).sessions,
     );
@@ -375,6 +382,84 @@ describe("a plan's part needs", () => {
       ]);
     } finally {
       declared.mockRestore();
+    }
+  }, 60_000);
+});
+
+/**
+ * INF-17284: a by-key read gives a closing card's body as its words, and the
+ * captain's choice and answers must stay beside it (INF-439: a dropped answer
+ * went unnoticed). The authored recording (`tests/fixtures/replay/README.md`,
+ * `closed-choice`) has the captain pick the option the plan did not recommend,
+ * answer its question and add words, on a card that is not the task's newest.
+ */
+describe("a closed task's choice read by key", () => {
+  it("serves the picked action, every answer and the card's words with no markup", () => {
+    expect(closedChoice.fidelity).toMatchObject({
+      recorded_captain_turns: 2,
+      replayed_captain_turns: 2,
+      skipped_card_resolutions: 0,
+      missing_tools: [],
+      settle_timeouts: 0,
+    });
+    expect(closedChoice.details.unplayed_crewmate_turns).toEqual([]);
+    expect(closedChoice.details.choice_reads).toEqual([
+      {
+        task: "c1728401",
+        action: "row",
+        answers: [
+          { name: "start", values: ["spring"], labels: ["In spring"], changed: true },
+          {
+            name: "anything_else",
+            values: [],
+            changed: true,
+            written: "Start with the north field.",
+          },
+        ],
+        offer: expect.stringContaining(
+          "By row is quicker to enter and loses which tree gave what.",
+        ),
+      },
+    ]);
+    expect(closedChoice.details.choice_reads[0]?.offer).not.toMatch(/<|data-inf/);
+  });
+});
+
+/**
+ * INF-16652's plan, part cards-take-asked-form: the captain's words, "I can
+ * ask for whatever I want, without us resorting to a few prescribed
+ * primitives". The authored recording (`tests/fixtures/replay/README.md`,
+ * `asked-form`) holds the first mate's card that animates on arrival in a
+ * loop on a canvas with its own style, and a crewmate's answer with its own
+ * style and a slider its script drives, each asked for in the captain's words.
+ */
+describe("cards the captain asks to take a free form", () => {
+  it("shows the first mate's and a crewmate's card with their own style, canvas and script", async () => {
+    const firstmate = vi.spyOn(CardEmits.prototype, "addFirstmateCard");
+    const crewmate = vi.spyOn(CardEmits.prototype, "emitCrewmateCard");
+    try {
+      const report = await replaySession(fixture("asked-form"));
+      expect(report.fidelity).toMatchObject({
+        recorded_captain_turns: 2,
+        replayed_captain_turns: 2,
+        played_crewmate_turns: 1,
+        missing_tools: [],
+        settle_timeouts: 0,
+      });
+      expect(report.details.unplayed_crewmate_turns).toEqual([]);
+      expect(firstmate.mock.calls.map(([input]) => input.title)).toEqual([
+        "The watering schedule visits each bed once an hour",
+      ]);
+      const sweep = firstmate.mock.calls[0]?.[0].body ?? "";
+      expect(sweep).toMatch(/<style>[\s\S]*<canvas[\s\S]*requestAnimationFrame\(draw\)/);
+      expect(firstmate.mock.results[0]).toMatchObject({ type: "return" });
+      const shown = crewmate.mock.calls.map(([, input]) => input);
+      expect(shown.map((input) => input.title)).toEqual(["The soil sensor syncs every 3 hours"]);
+      expect(shown[0]?.body).toMatch(/<style>[\s\S]*type="range"[\s\S]*<script>/);
+      expect(crewmate.mock.results[0]).toMatchObject({ type: "return" });
+    } finally {
+      firstmate.mockRestore();
+      crewmate.mockRestore();
     }
   }, 60_000);
 });
@@ -740,7 +825,23 @@ describe("the nine frustration modes (report.md section 2.2)", () => {
   });
 
   it("F9 noise as work: escalations, guidance wakes, and wakes after a cancel stay down", () => {
-    expect(sep14.metrics.escalations.value).toBeLessThan(10);
+    // The replay's tick runs the idle ladder (INF-15681), which wakes the
+    // first mate twice about an idle crewmate before its stall card
+    // (docs/report-sort.md, "The idle ladder"); sep14 holds no turns for
+    // most of its idle crewmates, so nothing answers their nudges. Those
+    // wakes are capped per task; every other escalation stays under the
+    // bar the evening was held to.
+    const ladder = sep14.details.escalations.filter(
+      (escalation) => escalation.kind === "idle-stall",
+    );
+    const others = sep14.details.escalations.filter(
+      (escalation) => escalation.kind !== "idle-stall",
+    );
+    expect(others.length).toBeLessThan(10);
+    const perTask = new Map<string | null, number>();
+    for (const wake of ladder) perTask.set(wake.task, (perTask.get(wake.task) ?? 0) + 1);
+    expect(perTask.has(null)).toBe(false);
+    expect([...perTask.values()].every((wakes) => wakes <= 2)).toBe(true);
     expect(sep14.metrics.guidance_queued_wakes.value).toBe(0);
     expect(sep14.metrics.wakes_after_cancel.value).toBe(0);
     expect(sep14.metrics.op_wakes_per_captain_turn.value).toBeLessThan(1);
@@ -860,6 +961,8 @@ describe("the CLI", () => {
       answerFinding,
       planNeeds,
       radarCare,
+      askedForm,
+      closedChoice,
     ];
     const unchanged = structuredClone(replayed);
     const replay = vi.fn<Engine["replaySession"]>(async (sources) => {
@@ -876,6 +979,8 @@ describe("the CLI", () => {
     // one has a baseline row.
     expect(report.sessions.map((session) => session.session)).toEqual([
       "answer-finding",
+      "asked-form",
+      "closed-choice",
       "fleet-captain-only",
       "fleet-mixed",
       "handoff-approval",

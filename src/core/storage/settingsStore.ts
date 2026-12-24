@@ -747,6 +747,7 @@ export class SettingsStore {
       ...panelSpacingRow(this.get("panel-spacing")),
       ...(this.get("side-by-side-views") === false ? { sideBySideViews: false } : {}),
       ...this.crewMotion(),
+      ...(this.get("private-details-shown") === true ? { privateDetailsShown: true } : {}),
       ...(ambient.success
         ? { ambientMusic: ambient.data.on, ambientVolume: ambient.data.volume }
         : {}),
@@ -813,12 +814,12 @@ export class SettingsStore {
    * other choice, which an older build reads (`crewLabelsOf`). Project names on
    * the home page are `project-labels`, kept only while chosen, as the list view is
    * `card-view`, the space between rail panels is `panel-spacing`, kept only for another
-   * spacing than the default, and
-   * side-by-side views are `side-by-side-views`, kept only
-   * while off, and the crew's motion is
-   * `crew-motion`, kept only while it differs from the default, and the
-   * crew's spotlight `crew-spotlight`, kept only while it is not everyone; a
-   * look without either, such as an older view's, keeps the saved one. A look saved paused, by this
+   * spacing than the default, side-by-side views are `side-by-side-views`, kept only
+   * while off, personal details drawn in the open are `private-details-shown`,
+   * kept only while on, the crew's motion is `crew-motion`, kept only while it differs
+   * from the default, and the crew's spotlight `crew-spotlight`, kept only while it
+   * is not everyone; a look without either of the last two, such as an older view's,
+   * keeps the saved one. A look saved paused, by this
    * build's read of the old `ambient-paused` row or by an older view, is
    * saved off and the row removed (`foldAmbientPause`). The person's own
    * styles and color themes are never saved here: they are the one list every
@@ -872,6 +873,7 @@ export class SettingsStore {
       queuedRows: _queuedRows,
       crewMotion,
       crewSpotlight,
+      privateDetailsShown,
       usageWrapped,
       usageWrappedOpened,
       size: chosenSize,
@@ -920,6 +922,8 @@ export class SettingsStore {
     }
     if (crewSpotlight === "everyone") this.remove("crew-spotlight");
     else if (crewSpotlight !== undefined) this.set("crew-spotlight", crewSpotlight);
+    if (privateDetailsShown) this.set("private-details-shown", true);
+    else this.remove("private-details-shown");
     if (colorTheme === undefined) this.remove("color-theme");
     else this.set("color-theme", { theme: colorTheme, base: look.theme });
     if (themeFollow === undefined) this.remove("theme-follow");

@@ -75,19 +75,22 @@ It journals, approves, keeps and runs nothing, and removes the private copies it
 The channel adds the host's words for the answer (`SECRETS_CHECK_WORDS`, `commandWords.ts`): what failed and what to change, or whether asking raises a card, runs at once under a saved decision or the task's allowance, or is refused under a saved Never.
 An `inject` that failed its checks still raises no card and answers `unavailable`, and the channel then runs `check` on the same run from the same folder and answers the failed check beside the receipt: its typed `check` and the words for it (`refusedWords`, `commandWords.ts`), or, when the run passes its checks by then, words that say so (`SECRETS_CHECK_WORDS.passesNow`).
 Its intent stays spent, so the next request takes a new `--id`.
+An `inject` whose `--id` names a use the captain refused, with Not now or by leaving its row unticked, answers that `denied` receipt again and raises no card.
+When the same run's `check` would ask, the channel adds words saying it was refused and that, once the captain asks to run it, a new `--id` raises a new card (`SECRETS_CHECK_WORDS.refused`); under a saved Never, an allow or a failed check a new `--id` raises none, so it adds no words.
 The older `inf:secrets:rehearse` request evaluates the same way for Settings, which no longer calls it; it goes with the contract's next major.
 
 ## Native custody
 
 Custody holds only what the owner cannot protect on its own: a 32-byte random root key, the head of the protected rules record, and the selected directory of a recovered home.
 Values never live in custody.
-An existing home keeps its two native items unchanged.
+An existing home keeps its two slots separate.
 A recovered home carries its root, authority head and directory identifier together inside the native root item, so their activation is one native write rather than a file-controlled pointer or a multi-item transaction.
 Each app flavor uses its own custody name, so the local dev bundle and an isolated run from source never read the release root.
 `pnpm dev` on the person's own data folder is the release flavor for its folders and reads the release root, as the installed app does (`docs/saved-data-compatibility.md`, "A run from source").
 On a Mac every Electron signed with the local development identity shares one designated requirement, so an Always Allow the person gives `pnpm dev` on the release root lets every such build on that Mac read it.
 Every adapter reports what the platform answered (`value`, `absent`, `locked` or `unavailable`) and never falls back to a file, an environment variable or another store.
-Each adapter can also remove a slot's item, which only Reset Infinitary asks (`docs/reset.md`), answering `removed`, `absent`, `locked` or `unavailable`.
+A Linux computer whose TPM can seal keeps its custody in files sealed under that TPM instead: a store chosen for that computer, never a fallback, and a sealed file the TPM cannot open reads unavailable, never absent.
+Each adapter can also remove a slot's item for Reset Infinitary (`docs/reset.md`) or, on Linux, retire the old head after a move, answering `removed`, `absent`, `locked` or `unavailable`.
 The standby lock's custody, under its own name, uses a third slot, `post-quantum`, for its ML-KEM half (`docs/devices.md`, "The post-quantum half").
 It also keeps a fourth, `forge-sign-ins`, the key a computer that runs work seals its own code-host sign-ins with (`docs/helper.md`, "Its own sign-ins").
 
@@ -98,14 +101,14 @@ That is the operating system's program identity, not a promise that a reusable d
 Production custody proof must use the packaged, integrity-checked app with its code-loading and debugging fuses, not infer that boundary from a scratch runtime's successful Keychain calls.
 Every read and write is silent unless the caller asks for interaction: a locked keychain answers `locked`, never a dialog the person did not ask for.
 
-On Linux, [`../src/main/host/linuxSecretCustody.ts`](../src/main/host/linuxSecretCustody.ts) keeps each slot as an item of the schema `app.infinitary.Secrets`, creating it in the default collection through libsecret on the session bus and replacing an existing item in its original collection.
+The Linux Secret Service adapter [`../src/main/host/linuxSecretCustody.ts`](../src/main/host/linuxSecretCustody.ts) keeps each slot as an item of the schema `app.infinitary.Secrets`, creating it in the default collection through libsecret on the session bus and replacing an existing item in its original collection.
 It refuses libsecret's file backend.
-With no store on the session bus it keeps nothing, so the Ubuntu and Fedora packages recommend one, GNOME Keyring first, and the Arch recipe lists them as optional ([Linux packages](linux-packages.md), "A secret store").
+With no store on the session bus this adapter alone keeps nothing, so the Ubuntu and Fedora packages recommend one, GNOME Keyring first, and the Arch recipe lists them as optional ([Linux packages](linux-packages.md), "A secret store").
 Reads search for unlocked and locked paths separately: a locked match returns `locked`, without calling Unlock or Prompt.
 Its schema is made with `SECRET_SCHEMA_DONT_MATCH_NAME`, so searches match the store and slot alone: GNOME Keyring loads a keyring that is locked at its start, as after an automatic login, without each item's plain `xdg:schema`, and a search naming the schema would find nothing there and read a locked root as absent, then `lost`.
 Writes still set `xdg:schema` on each item.
 Writes check the collection before creating an item, never run a returned creation prompt, and replace existing items through SetSecret, which cannot request an unlock.
-Only two explicit capabilities may unlock: `LinuxSecretCustody.unlock()` invokes the service's unlock flow and its prompt, and `keyringPassword.open` sends a password typed in a window to GNOME Keyring's own password methods ("Opening GNOME Keyring with its password"); each checks the resulting lock state rather than treating a dismissed prompt or a sent password as success.
+Outside recovery, only two explicit capabilities may unlock: `LinuxSecretCustody.unlock()` invokes the service's unlock flow and its prompt, and `keyringPassword.open` sends a password typed in a window to GNOME Keyring's own password methods ("Opening GNOME Keyring with its password"); each checks the resulting lock state rather than treating a dismissed prompt or a sent password as success.
 The same gesture makes the default keyring when the store has none ("When the store needs setting up").
 Potentially blocking service calls run in Koffi's native worker pool; local memory allocation, decoding and release do not make service calls.
 Each operation owns a fresh service proxy, rather than keeping a process-wide encrypted session whose daemon may have restarted.
@@ -127,11 +130,56 @@ A credential that is not there reads `absent`; any other refusal, such as a run 
 Credential Manager trusts the person's session as GNOME Keyring does: any program running as this Windows user can read these credentials, an agent's ordinary shell included, and with the root and the sealed files read every value and bypass Infinitary's approval path.
 Windows custody therefore protects the sealed files and mediates requests through Infinitary, as Linux custody does, without promising to stop an unrestricted same-user program.
 
+#### Linux TPM custody
+
+`src/main/host/linuxSealedCustody.ts` selects the store without a setting on a computer without a session screen (`sessionScreen.ts`) or after a start found the store locked.
+A desktop whose login opens the keyring keeps that store.
+A locked start leaves a request to move, not permission to open the keyring.
+Once it opens, the adapter seals and reads back every present slot under that flavor and custody name before publishing the whole directory by rename.
+The private, synced credential files live in `~/.local/share/infinitary-credentials/` outside the app data folder, so deleting the data folder does not reset custody.
+The keyring keeps a copy of the root, with the generation id for a recovered home but no authority head; its separate head item goes too.
+An interrupted retirement resumes on an open keyring, never by selecting that keyring again.
+Where no Secret Service exists or the libsecret client cannot load, the first write on an eligible TPM computer selects the seal alone.
+A missing credential reads `absent`; a present one that fails to open reads `unavailable` with cause `seal`, not a lost key to replace.
+
+`linuxCredentials.ts` checks systemd's version, rejects containers and temporary host-key storage, checks `systemd-creds has-tpm2` where available (251 onwards), and requires a random probe to seal and open without a prompt.
+On 256 and later it calls `io.systemd.Credentials` at `/run/systemd/io.systemd.Credentials` with the caller's user scope and requires a scoped host-plus-TPM credential id on every write and read.
+On 259 and later it first tries `withKey: host_tpm2` on the probe only: a service that drops the user scope with an explicit key must pass the same check with automatic user scope instead.
+A host-only credential never qualifies.
+On 250–255 it requires read/write access to `/dev/tpmrm0` and runs `systemd-creds encrypt --with-key=tpm2 --tpm2-pcrs=` with the credential name and plaintext on stdin.
+Programs running as the person can open Secrets from boot; on 250–255 other members of `tss` can also open the seals if they get the files.
+The disk or backup alone lacks the TPM, but someone holding the whole computer can open Secrets unless disk encryption protects it.
+Approval still mediates uses through Infinitary, not a same-user program reading the store itself.
+
+A cleared chip, a new motherboard or changed machine identity can prevent opening; on 256–257 a Secure Boot change can also break the PCR 7 binding.
+When a probe still works, the restart card and Settings → Secrets offer **Recover Secrets** for a GNOME Keyring copy.
+Only an explicit recovery request locks the copy's collection if needed, checks it is locked, calls GNOME's password method and verifies that the same root item opened.
+GNOME accepts an unchecked password on an already open collection, so an ordinary Unlock or an open store never confirms recovery.
+A wrong password leaves the collection locked.
+`recoverSeal.ts` authenticates the home and every value with that copy, then stages a fresh generation through the restore writer, retaining history but resetting saved Allows, Always allowed and approving devices.
+The writer checks the confirmed copy and the failed credential again before replacing the root and verifying the new seal.
+A locked GNOME copy can still take a password.
+A missing or unreadable copy, KWallet and KeePassXC instead need a backup or Start over with the computer's own confirmation.
+The computer's own Settings also offers Start over beside Recover Secrets for a forgotten password, only where it can ask for that confirmation.
+Without the old root, restoring a backup or starting over cannot carry the local history into the new home.
+On a keyring-backed home, a confirmed replacement marks the former copy unusable before activating the new seal.
+It then writes the active root and generation to the open keyring, even if the former item is missing or malformed.
+If the keyring is locked or unreachable, retirement retries on later reads and drops the marker only after the copy matches the active seal.
+Until then the TPM opens the new home, but a second TPM failure cannot offer the former copy for recovery.
+A home selected without a secret store keeps the seal alone.
+On a healthy seal, replacing the home requires updating its copy.
+A locked write refuses the replacement with `locked`, never an unknown result, so the existing owner stays usable.
+Settings then offers Unlock without recovery; only after a separate retry does the replacement proceed.
+
+Standby slots never supply a recovery copy for the primary home.
+A failed standby read stays unavailable.
+When systemd can still seal, a request for a new lock or keeping a new sign-in may replace only the same still-failing credential with a verified fresh key (`docs/devices.md`, “Secrets on a computer that keeps a copy”; `docs/forge.md`, “Where a sign-in is kept”).
+
 #### When the store needs setting up
 
-A first key needs the store's default keyring, and on Linux two common setups have none: a store started on demand that has never made a keyring, as with automatic login or a desktop other than GNOME, and a session where nothing serves the Secret Service at all.
-Custody's optional `setup()` reads which, without a prompt (`CustodySetup`): `no-keyring` where the store answers and its `default` alias reads `/`, `no-store` where the session bus has none running and none it can start, or there is no session bus.
-It works from the bus's own facts (`NameHasOwner`, `ListActivatableNames`, `ReadAlias`), never a library message, and a reading it cannot make answers nothing rather than a guess. macOS and Windows answer no reading: their stores always have somewhere to keep a key.
+A first key in the Secret Service needs the store's default keyring, and on Linux two common setups have none: a store started on demand that has never made a keyring, as with automatic login or a desktop other than GNOME, and a session where nothing serves the Secret Service at all.
+Custody's optional `setup()` reads which, without a prompt (`CustodySetup`): `no-keyring` where the store answers and its `default` alias reads `/`, `no-store` where the session bus has none running and none it can start, there is no session bus, or the libsecret client cannot load.
+With libsecret loaded it works from the bus's own facts (`NameHasOwner`, `ListActivatableNames`, `ReadAlias`), never a library message, and a reading it cannot make answers nothing rather than a guess. macOS and Windows answer no reading: their stores always have somewhere to keep a key.
 `ProtectedSecrets.setup()` asks only while the owner reads `uninitialized` or `unavailable`, so a store already holding the root is never asked, and the Secrets view carries the answer as its optional `setup`.
 
 The Linux Unlock gesture makes a missing keyring with libsecret's asynchronous `secret_collection_create` under the alias `default`, which runs the store's own prompt to choose the new keyring's password on the Linux computer itself.
@@ -186,9 +234,9 @@ Where an installed Mac app's window starts that same run through that agent and 
 The recovery files' pickers alone come from the window in both cases, since a run has no window to show them over ("Recovery boundary").
 A run outside that session, such as one typed over a remote connection or a system job an earlier version set up, reads Secrets as locked, never lost, even after the account logs in at the Mac.
 Unlock cannot help it: the window opened beside it asks the run's own process, which cannot show either dialog ([run](run.md), "The window opened beside it").
-On Linux it composes the Secret Service custody, polkit and the custody's own unlock.
+On Linux it composes `linuxSealedCustody` over the Secret Service for both Secrets and Standby Secrets, with the session screen reading, polkit and the keyring’s own unlock.
 On Windows it composes the Credential Manager custody and Windows Hello with the password behind it ("Trusted approvals"), with no Unlock, the confirmation's dialog belonging to the app's focused window (`confirmationWindow`, `src/main/windows.ts`) or standing on its own in a run with no window.
-Where the platform's native store cannot load (no Security framework, no libsecret, or no Credential Manager), the app supplies no capability rather than a tab that cannot open.
+Where the Mac or Windows native store cannot load (no Security framework or no Credential Manager), the app supplies no capability rather than a tab that cannot open.
 The custody opens the login keychain by its path under the home folder the account's user record names, never the default keychain, because a run outside the logged-in session, such as a system job, can get the Mac's System Keychain as its default.
 That path ignores `HOME`, so a check that injects this composition reaches the account's real login keychain even under a throwaway home folder; only the data-folder rule above keeps end-to-end launches off it, and a check names a scratch keychain file instead.
 A data folder removed while its flavor's custody items remain opens as `tampered` (Reset Infinitary removes those items with the folder, `docs/reset.md`), the same reading as a rolled-back rules record, and offers a restore from recovery files or Start over ("Starting over").
@@ -304,14 +352,14 @@ On Linux (`linuxSecretClipboard.ts`) it writes through Electron's clipboard, whi
 A value that is not UTF-8 text writes nothing on any of them.
 What the person pastes it into can keep it; the clipboard's time limits only how long it waits there.
 
-In a paired Mac window set up to approve, each copy needs that Mac's own Touch ID, without password or watch fallback.
+In an enrolled Mac window each copy needs Touch ID without password or watch fallback; in an enrolled Windows window it needs Windows Hello's signature, never a Windows password.
 The home makes a single-use challenge for the shown version and revision, verifies it against the current key enrolled for that pairing, and journals the copy before opening the value.
-Only the signed request's reply carries the value, over the paired connection to the requesting Mac's main process; there is no renderer or command reply with the value.
-That Mac uses its concealed, current-host-only writer, not the home clipboard, and owns the 90-second clear and Clear now.
+Only the signed request's reply carries the value, over the paired connection to the requesting computer's main process; the renderer and commands never receive it.
+That computer uses its concealed writer (`windowsSecretClipboard.ts` on Windows), not the home clipboard, and owns the 90-second clear and Clear now, even if the link drops.
 The row records when the copy was authorized.
-Use history says Copy authorized on and names the Mac that signed the copy.
-The journal's completion records the home preparing the reply, not confirmation that the value reached the Mac's clipboard.
-A paired window without Touch ID, enrollment, or a home that supports signed copy cannot copy there.
+Use history and Activity name the computer that signed the copy.
+The journal records authorization, not confirmation that the value reached the clipboard.
+A paired window without that confirmation, enrollment or a home that supports signed copy cannot copy there.
 
 ### Asking in place
 
@@ -335,12 +383,23 @@ Settings → Secrets opens in every window that controls the first mate, at the 
 `inf:secrets:shown`, `inf:secrets:view`, `inf:secrets:entry`, `inf:secrets:action` and `inf:secrets:history` reach views (the contract change `secrets-from-a-view`), and `SecretsSettings` checks which window asked through the connection's `askingView`, never a value the window sends.
 The connection answers those five only to a computer's window that lists the change: a phone keeps its own approval requests and is refused them, as an older window is.
 The window hears `inf:secrets:changed` as the first mate's computer does, and reads the page again each time its link comes back, since a change made while the link was down sends nothing.
-The controller refuses, from another window, what only the first mate's own window does (`ONLY_IN_ITS_OWN_WINDOW`): unsigned Copy value and Clear now, which otherwise use that computer's clipboard; Backup, Restore and Start over; and a phone's Approves secret uses, which can add authority, except while the first mate's computer cannot confirm the person ("Setting up from a computer that controls it").
-Each answers with one status line naming the first mate's computer and changes nothing, and the window's page shows those buttons off with the same line.
+The window's own program handles clipboard and recovery file access; a raw Settings request from elsewhere cannot reach the first mate's own clipboard, pickers or confirmation prompt.
+Approves secret uses, Backup, Restore and Start over have their own approval checks ("Setting up from a computer that controls it", "Recovery boundary").
 Unlock and Set up keyring from another window never run the store's prompt, which shows only on that computer's screen.
 Where the first mate's store is GNOME Keyring, the view says so (`keyringPassword`), and the window takes the keyring password instead (`KeyringPasswordForm`), twice when it sets up a new keyring; Unlock carries it once inside the request (`password`, the contract change `secrets-keyring-password`), and the controller opens the keyring with it ("Opening GNOME Keyring with its password"), zero-fills its copy and records nothing of it.
 A password that leaves the keyring locked answers that it was wrong, and one sent for a keyring that no longer needs it answers that the keyring changed.
 For any other store the window shows Unlock off, with a line saying only that computer's own screen opens it.
+
+If the first silent open on Linux finds Secrets locked or a seal that cannot open, `inf:secrets:shown` carries `restartLock`: one id for that start, the computer's name and whether GNOME Keyring can take the password.
+A missing store with no TPM access or libraries is not a lock.
+Both the restart card and Settings show seal recovery only to the local window or a controlling computer that understands it.
+Every controlling window and the first mate's own window show one card explaining that the crew's secrets, sign-ins made in Integrations, Google and MCP keys are unavailable.
+The card uses the same `KeyringPasswordForm` and Unlock request, or directs the person to unlock the store on the Linux computer for KWallet and KeePassXC.
+The first mate's context names that card instead of suggesting an unlock script; the password never becomes a card reply or draft.
+While the lock lasts, each connected window repeats the silent status read every five seconds so even an unlock outside Infinitary reaches the windows.
+An unavailable reading, such as a timeout on the session bus, keeps the same startup lock and guidance.
+When the store opens, the controller clears the id and tells all windows to read again; a later lock in the same run is not a restart.
+
 Add secret from another window never sets storage up: setting it up asks that computer's own system, so it answers with the same line until Secrets is set up there.
 Typed values cross only inside the request, as on the first mate's computer, and nothing logs them.
 The question open on a row and the status line under the list are kept for each window, so a Forget asked in one window never shows, or answers, in another.
@@ -489,7 +548,7 @@ The run stands whatever the save answers, and Settings says why its secrets were
 A save whose write throws has an unknown outcome, so Settings says the run was allowed and that Secrets could not confirm the save, never that no access was granted; the owner retires as after any rejected native write ("Protected rules"), and the next start keeps the rule only if the store took it.
 A card listing several uses saves nothing while a ticked row still waits, and comes back with that row.
 The rule's note holds the run in words (`runWords`), and the page and its cards say a decision in one sentence (`decisionWords`), such as "Always give Website deployment to /bin/sh deploy.sh --staging."
-Not now denies the use without a confirmation and raises no other card; it saves nothing, so the next run asks again.
+Not now denies the use without a confirmation and raises no other card; it saves nothing, so the next run asks again, under a new `--id`, since the refused one answers its refusal again ("The crew's pre-check").
 Removing a decision from Settings asks on its row, naming it in the same sentence, and saves the remaining rules under fresh confirmation; a question asked against an older revision saves nothing.
 Settings can only remove: a `save-rules` request that adds or changes a rule, or removes more than one, asks nothing and saves nothing.
 The command facade exposes the agent-visible entries' metadata, injection, status and cancellation, not this controller or a broker result reader.
@@ -682,9 +741,9 @@ When the protected owner opens, or the broker joins an open one, `SecretAppServi
 A search service's key the person adds to Web search is the same consent: its `web-search` broker declares `signIn`, sends only to that service's own address, and the service's Remove forgets the entry.
 Its hidden entry carries the typed `consumer` `web-search`, so its row says Infinitary keeps it for a search service and offers Manage in Intelligence, and the broker's `keeps` names the entries the saved list still uses.
 A key the person gives a native decision model, Jev or Gemini Decision 1, when turning it on in Settings → Intelligence is the same consent: its `decision-models` broker declares `signIn`, sends only to that model's own address, and the model's Remove forgets the entry, so each decision asks nothing, and Use history counts it ("History").
-Its hidden entry carries the typed `consumer` `decision-models`, so its row says Infinitary keeps it for a decision model and offers Manage in Intelligence, which opens the Decisions row's menu, and the broker's `keeps` names the entries the saved `decision-keys` setting still uses.
+Its hidden entry carries the typed `consumer` `decision-models`, so its row says Infinitary keeps it for a decision model and offers Manage in Intelligence, which opens Decisions on the first kept key's menu, and the broker's `keeps` names the entries the saved `decision-keys` setting still uses.
 The Gemini key a person adds for calls in Settings → Intelligence → Models → Live voice is the same consent: its `live-voice` broker declares `signIn` and sends only to Google, for the live model list and a one-session token for each session of a call, and Remove the Gemini key forgets the entry ([Live voice](live-voice.md#the-gemini-key)).
-Its hidden entry carries the typed `consumer` `live-voice`, so its row says Infinitary keeps it for Gemini live voice models and offers Manage in Intelligence, which opens the Live voice row's menu.
+Its hidden entry carries the typed `consumer` `live-voice`, so its row says Infinitary keeps it for Gemini live voice models and offers Manage in Intelligence, which opens the menu on Google's row in Live voice.
 The Apple push key a person adds in Settings → General → Apple push key, for the fork's phone's direct card pushes, is the same consent: its `phone-push` broker declares `signIn`, signs a token and posts only to Apple's push address, and Remove forgets the entry (`docs/phone-push.md`, "Direct pushes").
 Its hidden entry carries the typed `consumer` `phone-push`, so its row says Infinitary keeps it for phone pushes and offers Manage in General, which opens that row.
 
@@ -772,7 +831,7 @@ Such a computer is a Linux AppImage install, a NixOS install only in a user prof
 Secrets stays on there, because its storage also keeps the app's own sign-ins, which need no confirmation ("App sign-ins"); only the crew's part turns off, and each answer reads the fact when it is asked.
 
 - Settings -> Secrets leads with a notice that no new secret use can be allowed on this computer, that saved Allows still run, and the way out, chosen by how the app was installed (`install` on the view, `secretsInstall` in `wiring.ts`): an AppImage or an install Infinitary cannot name names the .deb, .rpm and Arch packages, a NixOS user profile names the system configuration, a deb, rpm or Arch install says to start it from the desktop session at that computer, where polkit can ask, and where it already runs there to start polkit and the desktop's polkit authentication agent or reinstall it, and any other run says to start from the person's own desktop session.
-  A deb, rpm or Arch install whose own desktop polkit cannot reach names the route that works there instead (`desktop` on the view, read only for this notice by `linuxDesktop` in `linuxFreshAuthentication.ts`, from logind without a prompt): where no seat can show a desktop (`none`), setting up a phone, Mac or Windows PC to approve secret uses from a computer that controls the first mate ("Setting up from a computer that controls it"); where the session polkit asks for the app is remote (`remote`), as an SSH login or a remote desktop is, logging in to the desktop at that computer's own screen or that same setup.
+  A deb, rpm or Arch install whose own desktop polkit cannot reach names the route that works there instead (`desktop` on the view, read only for this notice by `linuxDesktop` in `linuxFreshAuthentication.ts`, from logind without a prompt): where no seat can show a desktop (`none`), setting up a first approving phone, Mac or Windows PC from any computer that controls the first mate and can confirm the person ("Setting up from a computer that controls it"); where the session polkit asks for the app is remote (`remote`), as an SSH login or a remote desktop is, logging in to the desktop at that computer's own screen or that same setup.
   It reads `CanGraphical` on each of logind's seats and `Remote` on its `auto` session, the session the agent check also reads; a reading logind does not answer keeps the install's own words.
   A Windows PC found to have no password (`noPassword` on the view, from `lacksPassword` in `windowsFreshAuthentication.ts`) says to set one in Windows Settings, Accounts, Sign-in options, where Windows Hello is set up too, or to set up that same approving device.
   Settings reads the view again when the person comes back to the window, so that notice comes down once a password is set.
@@ -782,10 +841,12 @@ Secrets stays on there, because its storage also keeps the app's own sign-ins, w
   `prepare` refuses such a use with the typed `UseRefused`, so `inject` answers `unavailable` with `reason: "confirmation"` on its receipt, the crew hears the same reason, and no card goes up.
   A computer that runs work and lists `secret-use-confirmation` hears the same `confirmation` problem and receipt reason; an older one hears `unavailable` with no reason (`usesForComputer` in `crewToolHooks.ts` asks what that computer listed, and `forOlderComputer` in `elsewhere.ts` writes the older answer).
 - A new ask to keep a secret, from a crewmate, a computer that runs work or the first mate's `ask_secret`, and a new bring answer `unavailable` with words to say so in a report (`SECRET_ASK_WORDS.cannotConfirm`, `SECRET_BRING_WORDS.cannotConfirm`), and raise no card; asking again for one already waiting answers that it waits, since its card can still finish.
-- Settings -> Devices in this computer's own window turns off Approves secret uses with the same note, and Remove on a saved decision and Stop approvals are off too, because each saves under this computer's own confirmation; a phone's offered key raises no code card (`enroll`) unless a window on a computer that controls this one turned its switch on, and that computer then confirms it ("Setting up from a computer that controls it").
-- Where storage needs recovery (lost or tampered), Restore from backup and Start over each need this computer's own fresh confirmation, which no phone, Mac or Windows PC gives (`secretsRecoveryCannotConfirm`).
-  The recovery notice says so in place of offering them, followed by the same way out by install kind, the missing Windows password or the Mac's missing Touch ID sensor, never the approving device, which restores nothing; both buttons are off with the same note, which in a window on another computer names the first mate's computer.
-  The controller refuses either one before it opens a file chooser or asks the system (`SECRETS_RECOVERY_WORDS.cannotConfirmRefused`), so nothing answers that the confirmation was not accepted.
+- Settings -> Devices in this computer's own window turns off Approves secret uses with the same note, and Remove on a saved decision and Stop approvals are off too, because each saves under this computer's own confirmation; a phone's offered key raises no code card (`enroll`) unless an eligible controlling computer turned its switch on and takes the confirmation ("Setting up from a computer that controls it").
+- Where storage needs recovery, a local Restore from backup or Start over still needs local confirmation.
+  A paired Mac or Windows PC can sign instead if the running owner still holds its verified enrollment, except when replacing a failed Linux seal.
+  Replacing that seal with a backup or an empty home always needs local confirmation.
+  Without trusted authority, no window can substitute a pairing or an archive for confirmation.
+  Where this computer cannot confirm, the way out the recovery notice names by install kind includes the Mac's missing Touch ID sensor.
 
 With an enrolled phone, Mac or Windows PC that may still approve (not a computer whose Can control your first mate is off), such as one a move carried over, every use can still be allowed once from that device: Settings names it in a quieter line, and Add secret, Move from another tool and the crew's asks stay on, while Approves secret uses stays off in this computer's own window.
 If an enrolled Mac or Windows PC window can confirm the person, Remove and Stop approvals in this computer’s Secrets settings ask on the row, then direct the person to that computer’s Secrets page to confirm.
@@ -924,7 +985,7 @@ A paired view reaches this through three channels, answered in `SecretsSettings`
   A signed Allow that moves the use to executing closes its approval card on every view without waiting for the program to finish.
 
 A computer that controls a first mate asks these three, `inf:secrets:bring` with the picked rows and any signed decision ("Bringing secrets from another tool"), `inf:secrets:keep`, which carries the values typed on an ask's card with its one-time pass ("Asking to keep a secret"), and Settings → Secrets' own requests ("From a window on another computer"); a use's rehearsal stays on the home (`docs/view.md`, "What the window asks").
-Recovery and Start over stay on the home, and so does Unlock, except a GNOME Keyring's password typed in a window ("From a window on another computer"), and enrolling new approvers, except while the home cannot confirm the person ("Setting up from a computer that controls it").
+KWallet and KeePassXC need their own prompt; GNOME Keyring also accepts its password from another window ("From a window on another computer").
 
 ### Signed removals
 
@@ -943,7 +1004,7 @@ Direct removals do not depend on the home’s ability to confirm.
 A separate `always-on:` challenge can add just the selected key to Always allowed and drop its Ask rules.
 The home derives the revision itself, rechecks the policy and refuses stale or cancelled answers.
 
-Enrollment is the captain's on this computer, or, while it cannot confirm the person, on a computer that controls it ("Setting up from a computer that controls it").
+The captain confirms enrollment on this computer or on a controlling Mac or Windows PC ("Setting up from a computer that controls it").
 It is set up where the phone is listed: Settings → Devices shows a switch, Approves secret uses, on each paired phone's row while Secrets are set up and open (`PhoneApprovals.tsx`).
 Turning it on (`ask-phone`) asks that phone, and only that one, to offer its key: its next `inf:secrets:approvals` answers `asked`, and the phone offers its key by itself.
 The row then says it waits for the phone, then that the phone offered its key, with Compare codes, which shows the card.
@@ -953,28 +1014,33 @@ A restart ends both: a code card an earlier run left on the stack comes down as 
 The home records the paired device whose request offered the key (`paired` on the enrolled device, named by the connection through `askingView`), so the switch reads on for that device’s row.
 For signed removals that binding limits eligible keys to the authenticated paired window; pairing is not a substitute for the enrolled key.
 The same key offered again from a paired phone the home has not linked it to, such as a key enrolled before the home recorded which phone it came from, raises the same card, and confirming it links the key at the next generation.
-The card shows eight digits from SHA-256 of the offered key (`approvalCode`), which the phone computes from its own key and shows in its Settings; the captain compares them, and only Confirm and allow on this computer, with this computer's fresh confirmation, saves the device into the authority file at its next generation, except while this computer cannot confirm the person ("Setting up from a computer that controls it").
+The card shows eight digits from SHA-256 of the offered key (`approvalCode`), which the phone computes from its own key and shows in its Settings; the captain compares them and chooses Confirm and allow on the computer that began setup, which asks for fresh confirmation before the home saves the next generation ("Setting up from a computer that controls it").
 The phone's own copy of that card says to do it on the computer.
 Settings → Secrets → Access, history & recovery → Approving devices also lists each enrolled device with its code and Stop approvals, which asks the same question on its row and the same system confirmation.
 A change of devices moves the authority revision; a program use already waiting stays, and each approval of it is checked against the devices saved at that moment, so a removed device can no longer approve it.
 A waiting service use ends with any saved change.
-A restore from a recovery backup keeps no enrolled device ("Recovery boundary"), so each phone sets up approvals again.
+A restore from a recovery backup keeps no enrolled device ("Recovery boundary"), so each device sets up approvals again.
 A move of the first mate that seals the Secrets for its destination keeps them: the new home starts with every device that approved on the old one, at the same generation, and the old computer approves there with its own key (`docs/devices.md`, "Approving devices in a move"); a move to a computer that already keeps the Secrets with its copy starts with none.
 The signed home is the new home's id, which a phone and the old computer read in each `inf:secrets:approvals` answer, so their next Allow binds it.
 
 ### Setting up from a computer that controls it
 
-While the first mate's computer cannot confirm the person (`canConfirm` false, as on a Linux computer with no screen), a computer that controls it confirms setting up an approving device there with its own system confirmation - Touch ID or the Mac's password, Windows Hello or the Windows password, or polkit - as Reset from a controlling computer does (`docs/reset.md`, "From a computer that controls the first mate").
-A Mac, Windows PC or Linux window that controls the first mate turns Approves secret uses on for a paired phone's, Mac's or Windows PC's row in Settings → Devices while its own confirmation is available; its own program says so on the Secrets view (`setUpHere`, `viewBackend.ts`); an approving Mac or Windows PC can sign Stop approvals whether or not the home can confirm.
-The home answers `ask-phone` and `cancel-phone` from a window only then, and only from a paired computer that controls it and lists `secret-approver-from-controller` (`controller` in `src/core/secrets/homeSecrets.ts`), never a phone or a computer that only runs work; otherwise both answer with the line naming the first mate's computer.
-The asked device offers its key as before, and the home raises the same code card, whose last line says the first mate's computer cannot confirm the person and names the computer to confirm on; on the home and every other surface the card offers only Not now.
+Any computer controlling the first mate, including Linux or a Windows PC without Windows Hello, can turn on Approves secret uses for the first device in Settings → Devices and confirm with its own system prompt (`signed-secret-upkeep`).
+For another device, use a controlling Mac or Windows PC already set up to approve.
+If no enrolled Mac or Windows PC controls the first mate and the home cannot confirm the person, a controlling Mac or Windows PC can instead confirm with its own system prompt.
+An enrolled phone does not block that exception; an enrolled controlling computer being offline does.
+`SecretEnrollments` selects the confirmation for the switch, the key offer and the unsigned save; an older controlling program gets only the unsigned path while the home cannot confirm.
+A phone or a computer that only runs work never confirms setup.
+The asked device offers its key and the home raises a code card naming the confirming computer; on every other surface it offers only Not now.
 The home keeps the card's one-time pass for the window that turned the switch on (`SecretEnrollments`), and `inf:secrets:approvals` answers it to that window alone, as `confirmHere` with the card and the label of the device it sets up.
 That window's program (`MacApprover`, in its main process) adds Confirm and allow to the card there; a press asks that computer's own confirmation, naming the device and the first mate's computer, and only once the person confirms does it send the pass with `inf:secrets:enroll-confirm`.
 That channel is program-only (`PROGRAM_ONLY_CHANNELS`): neither the page nor `infinitary-axi` reaches it, and a phone has no program that sends it.
-The home checks through `askingView` that the window it kept the pass for sends it, that its computer still controls the first mate, and that the first mate's computer still cannot confirm the person; it spends the pass once, and `ProtectedSecrets.saveEnrollmentConfirmedOn` saves only a revision that adds or replaces that one device at its next generation with every rule and every other device unchanged (`ProtectedAuthority.enrollment`).
-The saved device records the paired id of the computer that confirmed it (`confirmedOn`), and the feed adds one line naming that computer and the device (`secretsWindowApprover`), worded on every surface.
+The home checks the caller through `askingView` and consumes the pass once; the protected writer checks the current authority revision and the controller again before saving.
+Outside the two unsigned cases, the requesting computer must itself be enrolled and sign the exact next revision under fresh confirmation, including the new key, pairing, generation and confirming computer (`ProtectedAuthority.signedEnrollment`).
+The saved device records `confirmedOn` and Activity names the computer and device.
 Once the pass is spent the home takes the card down on every surface with the line the save gave, saved or unchanged.
-A declined or failed confirmation there sends nothing and the card stays; turning the switch off takes the card and its pass down; a first mate's computer that can confirm the person keeps its own card's Confirm and allow, after its own confirmation.
+Declining the prompt sends nothing; switching off cancels the offer.
+A setup begun on the home still uses the home's own confirmation.
 
 On the phone (`ApprovalKey.swift`, `PhoneSecrets.swift`), the key lives in the Secure Enclave with `.privateKeyUsage` and `.userPresence`, on a device with a passcode, and never syncs or leaves it.
 A device refuses a software key, whether kept or loaded, and signs with none; without a Secure Enclave it keeps no key rather than falling back to one.
@@ -1006,10 +1072,11 @@ The shared approval body names each secret the same way, describes confirmation 
 Like every card's choices, these take a press only once the card's body is revealed at its drawn height, on the iPhone (`docs/ios.md`, INF-1574) and on Android (`docs/android.md`, "Home").
 The simulator has no Secure Enclave, so there the key is a software key behind the simulator's own Face ID.
 
-A Mac that views the first mate's computer approves the same way (`MacApprover`, `src/main/view/macApprover.ts`), set up once on the home like a phone, or from a computer that controls it while the home cannot confirm the person ("Setting up from a computer that controls it").
+A Mac that views the first mate's computer approves the same way (`MacApprover`, `src/main/view/macApprover.ts`), set up once on the home like a phone, or from a computer that controls it ("Setting up from a computer that controls it").
 Settings → Devices shows Approves secret uses on a paired Mac's row too (`approvesSecretUses`); turning it on asks that Mac, which makes a P-256 key and offers it from its window.
 Its key lives in that Mac's login Keychain under its own name (`SECRET_APPROVER_NAMES`, apart from that Mac's own Secrets), only on the person's own data folder, and its public half is all that leaves.
-The home's enrollment card shows in that Mac's window with the code that Mac computes from its own key added beneath, and the captain confirms on the home, or, while the home cannot confirm the person, in that Mac's window with its own confirmation.
+The Mac adds the code computed from its own key beneath the home's code.
+Confirm and allow belongs to the computer that started setup.
 Each use card's action passes name their answer (`allow-once:`, `deny:`, `allow-short:`, `allow-always:`, `allow-task:`, `secretUseAnswerOf`), a fact the home declares, so the Mac knows which press is an Allow.
 An Only this time pressed in that Mac's window never reaches the home as a press: the Mac reads the use's challenge, asks its own LocalAuthentication (Touch ID or its password), signs, and sends `inf:secrets:decide`.
 A Mac that never accepts its password and has no Touch ID sensor asks Touch ID alone ("Trusted approvals"), so it could sign nothing: asked to approve, it makes and offers no key and tells the home it needs Touch ID, the home's row for it says so, and a use card in its window says it too, with no Allow.
@@ -1032,7 +1099,7 @@ Each Allow, Bring or signed removal there asks Windows Hello (a PIN, a fingerpri
 A PC whose Windows Hello is not set up keeps no key and never asks for the Windows password in its place, because any program running as the person can read Credential Manager, so a key kept there would sign without the person.
 It tells the home it needs Windows Hello, and the home's row for it says to set Windows Hello up on that PC; once Windows Hello is set up, the PC's next read makes the key and the row moves to comparing codes.
 A key Windows Hello lost, as after Windows Hello was reset, counts as none, so the PC offers a new one for the captain to confirm again.
-Copy value stays a Mac's, under Touch ID, and a move carries only a Mac's approval key ("Approving devices in a move").
+Windows Hello also signs Copy value ("Copying a value"); a move carries only a Mac's approval key ("Approving devices in a move").
 Linux windows do not approve: the Secret Service hands a key to any program running as the person.
 
 ## History
@@ -1079,9 +1146,9 @@ The optional 600-second/20-use permission applies only to supported brokered rea
 Settings → Secrets exposes searchable metadata with each secret's last use, saved decisions, phone approvals, history and recovery, trusted Add/Replace, End access and export/storage display through the host seam, which the app fills on macOS, Linux and Windows.
 Without that capability, Settings offers a Secrets tab only where the first mate's computer keeps task browsers, holding Signed-in sites alone under one line naming that computer and saying it keeps no protected secrets, and command search offers Open Secrets only then (`secretsTabOf`, `readSecretsOffer`; INF-15602's plan, the captain's pick "A Secrets tab holding only Signed-in sites"); Move from another tool and every other act on secrets stay off: nothing a person can open and not use.
 The window reads `inf:browser:sign-ins` for that only where `inf:secrets:shown` answers no protected storage.
-The window asks `inf:secrets:shown` at start and again on each Secrets change.
+The window asks `inf:secrets:shown` at start, on reconnect, on each Secrets change and while a locked Linux start waits ("From a window on another computer").
 `shown` answers from the host seam without opening storage.
-Where Secrets is offered, `crewOff` opens it as Infinitary's start does, with no dialog (`SecretsSettings.crewOff`), and its next read opens a store that read locked or unavailable again ("Native custody").
+Where Secrets is offered, `crewOff` opens it as Infinitary's start does, with no dialog (`SecretsSettings.windowStatus`), and its next read opens a store that read locked or unavailable again ("Native custody").
 Asked to show a page of Manage, the first mate's `secrets-page` offers a card whose Open Secrets opens Settings → Secrets on that page (`item` `decisions`, `phone`, `history` or `copy`); every act there stays the captain's, and no value reaches the first mate.
 Asked to read a saved value back, it names the secret instead: the card opens that secret's row (`item` `secret:` and its name or reference), where Copy value stays the captain's press.
 Copy value is the only way a value comes back out ("Copying a value"): there is no reveal or partial-value display, and an agent never draws a field for a secret: it asks, and Infinitary draws the field ("Asking to keep a secret").
@@ -1125,11 +1192,20 @@ The archive contains no native root, rules, enrolled devices or live approvals.
 Its history holds the whole uses alone: a build that predates counted lines reads an archive strictly, and a computer that keeps a copy may run one, so the counts stay with this home's own journal, which a restore here keeps, while a restore, a copy or a move on another computer recovers the whole uses without them.
 Its separate key has no reset, and possession of both files permits reading every archived value.
 The owner seals this archive in `RecoverySealing` (`recoverySealing.ts`), for a backup and for a copy or a move below.
-`ProtectedSecrets.backupRecovery` asks for fresh native confirmation and delivers the archive and key only to a trusted native writer callback, never through a general IPC, agent command, card or return value.
+`ProtectedSecrets.backupRecovery` obtains fresh local or signed confirmation before sealing and sends the pair only to the requesting program’s private writer.
 It refuses damaged or unreadable entries instead of silently making an incomplete backup, clears its buffers after the writer returns and reports a thrown write as unknown rather than retrying it.
-The private native writer in `src/main/host/secretRecoveryFiles.ts` creates the two chosen files exclusively with private permissions, syncs their contents and directories, and never overwrites an existing archive or key.
+The private native writer in `src/main/host/secretRecoveryFiles.ts` creates the two chosen files exclusively with private permissions, syncs their contents, and never overwrites an existing archive or key.
+Recovery also syncs the directories on macOS and Linux and refuses a failed sync.
+On Windows `FlushFileBuffers` requires write access, so recovery flushes the writable files but not their read-only directory handles.
 A partial save leaves its newly created files in place and reports that the pair is incomplete; two destinations cannot commit atomically.
 Native file dialogs choose both destinations or source files without sending their paths or contents through renderer, task or general IPC channels.
+A controlling Mac or Windows PC with a current enrolled key chooses and saves both files itself (`PairedRecovery`).
+The foreground press arms one answer to `inf:devices:secret-recovery` over `inf:view:ask`, targeted to the authenticated caller; unsolicited asks cannot open a picker or raise a prompt.
+The protected owner checks a one-use signature over the home, operation, pairing, authority revision, challenge and expiry; Restore also binds both selected files by digest and checks the received pair before opening it.
+The archive travels in ordered 1 MiB pieces (`CARD_FILE_PIECE_BYTES`), the separate key with the last piece.
+Paths never travel between computers.
+The running owner must still hold verified authority, including for Start over after a lost root.
+A fresh start without trusted enrollment cannot authorize remote recovery.
 Where the window runs its first mate itself, its own dialogs open over it (`createSecretRecoveryDialogs`, `src/main/host/secretRecoveryDialogs.ts`).
 Where a command runs the first mate and the window opens beside it ([run](run.md), "What only a window can do"), the run has no window to show them over, so it asks the window's program on that window's own connection (the `secrets-recovery` ask of `inf:own-window:ask`, `window-secret-recovery.md`).
 The window's program shows the same dialogs over its window and answers with the two chosen paths only; the run then writes or reads those files through its own private file owner, so no archive or key bytes cross.
@@ -1148,10 +1224,11 @@ A thrown native write also stays unknown when readback still sees the old root: 
 A missing or malformed selected generation refuses instead of falling back to legacy files, and a missing root beside any prior protected records refuses initialization.
 Older builds that cannot read the native envelope refuse its non-root-sized item rather than creating a new root.
 This boundary does not itself authorize restoring or delete previous history.
-`ProtectedSecrets.restoreRecovery` authenticates the archive, obtains fresh native confirmation, then pauses its request coordinator before staging.
+`ProtectedSecrets.restoreRecovery` requires an authenticated archive and fresh local confirmation or a signed confirmation from the approving computer before pausing its request coordinator and staging.
+Replacing a failed Linux seal requires local confirmation even if the running owner still knows an approving computer.
 The pause refuses an executing effect, drains unfinished preparation and confirmation, invalidates unused approvals and blocks new submissions until it is released.
 Undelivered broker results also refuse recovery; already delivered values and external effects cannot be recalled.
-`recoveryStage.ts` creates a fresh root and empty authority, re-seals the values, and verifies their reads before syncing the value directory, generation directory, recovered parent and base.
+`recoveryStage.ts` creates a fresh root and empty authority, re-seals the values, and verifies their reads before syncing the value directory, generation directory, recovered parent and base on macOS and Linux.
 Its authority starts empty for a restore and a copy's takeover; only a move's destination stages it with the approving devices the move carried, never with saved decisions ("Sealed for each computer that keeps a copy").
 Only then does it attempt native activation, once.
 A committed or unknown activation retires the old owner, clears its mutable derived keys and invalidates earlier Settings offers; reopening selects only the native-selected home.
@@ -1195,10 +1272,11 @@ A window that cannot approve sees before moving that the Secrets stay behind; an
 
 A data folder removed while its flavor's custody items remain opens as `tampered` (Reset Infinitary removes those items with the folder, `docs/reset.md`), the same reading as a rolled-back rules record: the owner cannot tell a removed folder from an agent hiding one, so it never treats leftover items as a fresh start.
 A root missing beside sealed records opens as `lost`, and a damaged rules record as `tampered`, with the same way out.
-`ProtectedSecrets.startOver` is that way out when no recovery backup exists: Settings → Secrets offers Start over only where storage reads `lost` or `tampered`, and an available, uninitialized, locked or unavailable store is left as it is without asking anything.
+`ProtectedSecrets.startOver` is that way out when no recovery backup exists: Settings → Secrets offers Start over where storage reads `lost` or `tampered`, or a failed Linux seal can be replaced.
+An available, uninitialized, locked or otherwise unavailable store is left as it is without asking anything.
 An owner that opened without its records keeps that opening's reading, so Start over opens the store again before asking, as every read does ("Native custody"): a data folder or root item that came back while the app ran is used, never replaced.
 Settings → Secrets reads again when its window comes back to the front while storage reads locked, lost or unavailable, so a store unlocked in another program, such as GNOME Keyring after an automatic login, shows its secrets without reopening the window.
-It asks for fresh native confirmation with its own reason, then runs restore's path with no archive: the same pause of the request coordinator, a fresh root and empty authority in a new generation, the readable history re-keyed, and one native activation that replaces the leftover custody.
+It asks for the same confirmation as restore with its own reason, then runs restore's path with no archive: the same pause of the request coordinator, a fresh root and empty authority in a new generation, the readable history re-keyed, and one native activation that replaces the leftover custody.
 The values the old root sealed stay where they were, unreadable for good; nothing is imported and no history row is marked recovered.
 Refused confirmation, running uses or uncollected results change nothing, and a changed or unknown activation is never repeated.
 A started or unknown outcome retires the old owner and invalidates earlier Settings offers, exactly as a restore does.

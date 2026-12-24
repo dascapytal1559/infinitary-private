@@ -1,6 +1,7 @@
-import type { ChangeRecord } from "@shared/change";
+import type { ChangeHandle, ChangeRecord } from "@shared/change";
 import { type DecisionCards, decisionCardsFor, taskDecisionCards } from "@shared/decisionCards";
 import type { OverridableHold } from "@shared/holds";
+import { type Said, said, saidLine } from "@shared/i18n/said";
 import type { ReasoningChoice } from "@shared/modelSlots";
 import type { PlacementRequirements } from "@shared/placement";
 import type { RepoView } from "@shared/repos";
@@ -29,6 +30,7 @@ import { withPresentationReads } from "../storage/presentationReads";
 import type { ProjectRecord, ProjectStore } from "../storage/projectStore";
 import type {
   ConcernedTaskEvent,
+  StartMove,
   TaskConcern,
   TaskEvent,
   TaskEventActor,
@@ -87,6 +89,7 @@ import { type TaskCardClick, taskCardClicksSince } from "./taskCardClicks";
 import { TaskDeliveries } from "./taskDeliveries";
 import { recordReference, updateTaskFields } from "./taskFieldEdits";
 import { TaskGraph, TaskGraphRefusal } from "./taskGraph";
+import { liveBlocker } from "./taskHolds";
 import { TaskPlacement } from "./taskPlacement";
 import { TaskStarts } from "./taskStarts";
 import {
@@ -515,6 +518,11 @@ export class TaskService {
     return this.writer.store.changes.forTask(taskId);
   }
 
+  /** `changeFor`'s handle alone, read without the change's versions (`ChangeStore.handleForTask`). */
+  changeHandleFor(taskId: string): ChangeHandle | null | undefined {
+    return this.writer.store.changes.handleForTask(taskId);
+  }
+
   /** Every change a task names, its own first, then each other pull request (INF-2490). */
   changesFor(taskId: string): ChangeRecord[] {
     return this.writer.store.changes.allForTask(taskId);
@@ -718,6 +726,11 @@ export class TaskService {
     return this.writer.store.countFinishedCrewmates(upTo);
   }
 
+  /** `TaskEventStore.startMoves`: the task's typed backlog and start-policy moves after `after`. */
+  startMoves(id: string, after: number): StartMove[] {
+    return this.writer.events.startMoves(id, after);
+  }
+
   /** These rows, oldest first; an unknown id reads as nothing. */
   getMany(ids: readonly string[]): TaskRecord[] {
     return this.writer.store.getMany(ids);
@@ -735,6 +748,16 @@ export class TaskService {
 
   timeline(id: string): TaskEvent[] {
     return this.writer.events.listFor(id);
+  }
+
+  /** The task's events of `kind` dated inside [since, until], decoding no other. */
+  eventsOfKindBetween(
+    id: string,
+    kind: TaskEvent["kind"],
+    since: number,
+    until: number,
+  ): TaskEvent[] {
+    return this.writer.events.listOfKindBetween(id, kind, since, until);
   }
 
   /** The task's oldest event of `kind` holding an object under `key` (and text under `textKey`), decoding no other. */
@@ -929,11 +952,6 @@ export class TaskService {
     return this.writer.events.listFeed(limit);
   }
 
-  /** A blocker clears its wait only when done; a dropped one can never clear. */
-  static blockerCleared(blocker: Pick<TaskRecord, "status">): boolean {
-    return blocker.status === "done";
-  }
-
   isClosed(record: Pick<TaskRecord, "status">): boolean {
     return TaskService.isClosed(record);
   }
@@ -983,7 +1001,7 @@ export class TaskService {
    * reads open rows), so it would strand with no way out.
    */
   static blockerHoldsClose(blocker: Pick<TaskRecord, "status">): boolean {
-    return blocker.status === "open" || blocker.status === "active";
+    return liveBlocker(blocker);
   }
 
   create(input: CreateTaskInput): TaskRecord {
@@ -1146,13 +1164,14 @@ export class TaskService {
       if (parentId === null) {
         if (record.parentId === null) return;
         this.writer.patch(id, { parentId: null, updatedAt: at });
+        const line = saidLine(said("recordMovedNoParent"));
         this.writer.addEvent({
           taskId: id,
           at,
           actor,
           kind: "moved",
-          text: "no longer under a parent",
-          data: { parentId: null, previousParentId: record.parentId },
+          text: line.text,
+          data: { parentId: null, previousParentId: record.parentId, said: line.said },
           feed: false,
         });
         return;
@@ -1182,13 +1201,16 @@ export class TaskService {
         moveIntoProject(this.moves, record, parent.projectId, actor, at, parent.repoId);
       }
       this.writer.patch(id, { parentId, updatedAt: at });
+      const line = saidLine(
+        said("recordMovedUnder", { title: parent.title, key: keyOrId(parent) }),
+      );
       this.writer.addEvent({
         taskId: id,
         at,
         actor,
         kind: "moved",
-        text: `now under "${parent.title}" (${keyOrId(parent)})`,
-        data: { parentId, previousParentId: record.parentId },
+        text: line.text,
+        data: { parentId, previousParentId: record.parentId, said: line.said },
         ref: parentId,
         feed: false,
       });
@@ -1342,15 +1364,17 @@ export class TaskService {
         if ((record.pinnedAt != null) === pinned) return { ok: true, changed: false };
         const at = this.writer.now();
         this.writer.patch(id, { pinnedAt: pinned ? at : null, updatedAt: at });
+        const line = pinActivity(input.actor, pinned);
         this.writer.addEvent({
           taskId: id,
           at,
           actor: input.actor,
           kind: "note",
-          text: pinActivity(input.actor, pinned),
+          text: line.text,
           data: {
             pin: pinned ? "pinned" : "unpinned",
             ...(input.panel ? { panel: input.panel } : {}),
+            said: line.said,
           },
           feed: false,
         });
@@ -1410,11 +1434,14 @@ export class TaskService {
    * A host or watchdog line on the timeline (quiet notices, dispatch
    * failures). Its writer declares what it is: `news` is a row of the
    * record's Activity, anything else bookkeeping, folded under the row it
-   * led to (docs/task-record.md, "What Activity holds").
+   * led to (docs/task-record.md, "What Activity holds"). A line given as a
+   * fact saves its English as the text agents read and the fact as `said`,
+   * which the record words in the reader's language (docs/i18n.md, "Saved
+   * facts"); a line given as words reads as written in every language.
    */
   note(
     id: string,
-    text: string,
+    line: string | Said,
     options: {
       news: boolean;
       actor?: TaskEventActor;
@@ -1428,6 +1455,8 @@ export class TaskService {
     },
   ): void {
     const at = this.writer.now();
+    const saved: { text: string; said?: Said } =
+      typeof line === "string" ? { text: line } : saidLine(line);
     const run = this.writer.write(() => {
       this.writer.patch(id, { updatedAt: at });
       this.writer.addEvent(
@@ -1436,8 +1465,12 @@ export class TaskService {
           at,
           actor: options.actor ?? "host",
           kind: "note",
-          text,
-          data: { ...options.data, news: options.news },
+          text: saved.text,
+          data: {
+            ...options.data,
+            news: options.news,
+            ...(saved.said ? { said: saved.said } : {}),
+          },
           feed: options.feed ?? false,
         },
         options.about,

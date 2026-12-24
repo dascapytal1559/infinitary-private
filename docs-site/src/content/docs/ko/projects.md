@@ -3,11 +3,11 @@ source:
   start:
     "ffd055e0083c7e6c"
   "#add-a-project":
-    "c5bba8ab6df7d818"
+    "169b0c82936a5163"
   "#your-github-gitlab-or-bitbucket-sign-in":
     "bb876d3cdfb6c2ce"
   "#several-accounts-on-one-host":
-    "706bd5f27a5ff0c5"
+    "84ac770fc26786cb"
   "#several-repositories-in-one-project":
     "32a59e372a5d527f"
   "#move-a-repository-to-another-project":
@@ -53,6 +53,9 @@ description: Infinitary에 프로젝트를 추가하고, 한 프로젝트에 저
 1. **이 컴퓨터의 폴더**는 일등항해사가 있는 컴퓨터에 이미 가지고 있는 폴더를 추가해요.
    일등항해사를 제어하는 컴퓨터에서는 **Mac mini의 폴더**처럼 그 컴퓨터의 이름이 붙고, 그곳의 폴더 경로를 받아요.
    폴더가 아직 git을 쓰지 않으면, Infinitary가 그곳에서 빈 첫 커밋과 함께 git을 시작해요.
+   일등항해사를 위해 일을 실행하는 다른 컴퓨터마다, 이 줄에는 **Studio Mac의 폴더** 같은 버튼도 있어요. 그곳의 폴더 경로를 입력하면, Infinitary가 모든 브랜치와 태그, 아직 커밋하지 않은 변경까지 함께 폴더를 프로젝트 폴더로 복사해요.
+   `.env`처럼 git이 무시하는 파일은 그대로 남고, 그 컴퓨터의 폴더는 그대로 유지되며 크루의 작업을 하나도 받지 않아요. 그 컴퓨터의 창에서는 **이 컴퓨터의 폴더**가 폴더 선택기로 같은 복사본을 만들어요.
+   git을 쓰지 않는 폴더는 그 파일이 복사본의 첫 커밋이 되고, 그 폴더의 `.gitignore`가 지정한 파일만 그대로 남아요.
 2. **GitHub 저장소**, **GitLab 저장소**, **Bitbucket 저장소**는 프로젝트가 있는 곳에서 프로젝트를 복제해요.
    **내 GitHub 저장소**에서 고르거나, **프로젝트 찾기**로 검색하거나, 링크를 붙여 넣으세요.
    저장소가 많으면 일부는 확인되지 않을 수 있고, 목록에 그렇다고 표시돼요. 빠진 저장소는 링크를 붙여 넣어 추가하세요.
@@ -105,6 +108,8 @@ GitHub, GitLab, GitHub Enterprise, Bitbucket에 계정 여러 개로 로그인�
 
 **설정 → 통합**에서 컴퓨터 그룹의 로그인 아래에 있는 **커밋 작성자**의 **변경**을 눌러 그 컴퓨터에서 새 작업 커밋에 사용할 이름과 이메일을 설정하세요.
 기본값을 유지하려면 **Git 설정 사용**을 선택하세요.
+둘 다 이름을 정하지 않으면 새 커밋에는 GitHub 또는 GitLab이 계정에 부여한 비공개 커밋 주소가 들어가, 이메일을 드러내지 않고 내 계정과 연결됩니다. **커밋 작성자**에 그 주소가 표시됩니다.
+GitHub Enterprise Server에서는 이 주소가 계정과 연결되지 않을 수 있습니다.
 로그인이나 이전 커밋은 변경되지 않습니다.
 
 ## 한 프로젝트의 여러 저장소 {#several-repositories-in-one-project}

@@ -28,6 +28,15 @@ Three equal cards follow in one row, each a button whose line says how that setu
 Tab reaches each card, the arrow keys move between them, and Enter or Space opens one; a narrow stage stacks them.
 `tests/browser/first-launch-choices.test.tsx` drives the cards by keys, the commands route to the paste box, and Where I live back.
 Under the cards, "You can move me to another computer later, in Settings → Devices." says the move after setup stays the fallback (`docs/devices.md`).
+An organization's remote access policy (`disableRemoteAccess`, or an `allowRemoteAccess` list; `docs/managed-policy.md`, "Remote access by kind") leaves only the cards whose kind it allows (`gateChoicesOpen`, `src/renderer/src/app/firstRunGateWords.ts`).
+Another computer and One already running both need `computer-windows`, since each ends with this app as another first mate's window, which the shell refuses while that kind is closed (`src/main/shellJoin.ts`); the move-later line needs `work-computers`, which moving the first mate takes.
+In place of whatever the policy took away, a line under the cards names what it allows, worded as Settings → Devices words it (`remotePolicyLine`): with remote access off, This computer is the one card, and the line reads "Set by your organization · Connections from other devices: Off.
+Only this computer's window and command line reach your first mate."
+The cards left keep a third of the row each, centred.
+A gate up for a fresh check leaves out One already running's group the same way, with the same line.
+The cards wait for the policy's first read, so none shows and then goes; a read that fails limits nothing, since the shell still refuses each join.
+A policy that closes the opened choice while the gate is up brings the cards back.
+`tests/browser/first-launch-remote-off.test.tsx` draws the gate on a home booted with remote access off.
 An opened choice shows "‹ Where I live" above it, which returns to the three cards; a gate that closes and comes back asks afresh.
 A subscription that is connected and still cannot answer keeps the older heading, "Set up your first mate on this computer", and its remaining-need line, and opens on This computer, where that account shows.
 A computer that controls another's first mate, and a fresh check (below), ask nothing: they show their chips at once.
@@ -134,6 +143,7 @@ While the gate is closed, `greetingState` is `"stage"`, no captain message has b
   - **Find something out** drafts “Find out ” in the message box.
 - Under the four starters, behind a thin `--line-1` divider, sits the quieter `kunchenguid/firstmate` line from INF-9450: “Used kunchenguid/firstmate in a terminal before?” with **Move my projects over** (`startFirstmateMove`, `src/renderer/src/settings/firstmateMove.ts`), which opens the folder picker on the first mate's computer and drafts “Move my projects over from the kunchenguid/firstmate folder at `<path>`” (or the words alone in a view or on iPhone/iPad).
 
+The saved welcome card draws the folder and migration starters with `data-welcome-starter`; only a welcome body can route that typed draft to the picker.
 Every starter press drafts through `beginDraft`, sends nothing, and is refused while the message box is held (`mainMessageRefusal`).
 Focus stays in the message box; Tab reaches each starter and Enter or Space activates it.
 The greeting fits the smallest window without clipping or overlapping the message box, and leaves immediately at the first accepted message (`markFirstTurn` / `noteCaptainTurn`).

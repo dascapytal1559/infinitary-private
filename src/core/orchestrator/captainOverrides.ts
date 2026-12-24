@@ -8,11 +8,10 @@ import {
   mergeClickRefusal,
   type OverridableHold,
   overrideSpan,
-  overrideWords,
   STANDING_WORDS_FROM,
   standingOverride,
 } from "@shared/holds";
-import { type SaidPart, said, saidLine, saidList } from "@shared/i18n/said";
+import { type Said, type SaidPart, said, saidLine, saidList } from "@shared/i18n/said";
 import type { KnowledgeDirectionHeard } from "@shared/knowledge";
 import { CREWMATE_TAB_VIA } from "@shared/provenance";
 import { formatRefusalList } from "@shared/refusalList";
@@ -97,6 +96,18 @@ const DIRECTION_ENDED = {
   gone: "taskOverrideDirectionGone",
   elsewhere: "taskOverrideDirectionElsewhere",
 } as const;
+/**
+ * `holdNames` as one list the record words where it is shown, while every
+ * hold is one an override passes now; none for a saved override holding a
+ * hold since retired, whose line `holdNames` words without it.
+ */
+function holdNamesSaid(holds: readonly string[]): SaidPart | undefined {
+  const named = holds.flatMap((kind) =>
+    Object.hasOwn(HOLD_SAID, kind) ? [HOLD_SAID[kind as OverridableHold]] : [],
+  );
+  const [first, ...rest] = named;
+  return first && named.length === holds.length ? saidList([first, ...rest]) : undefined;
+}
 
 /** Why an override citing a direction is refused, after `OVERRIDE_REFUSED`. */
 // i18n-exempt: refusals served to the first mate, never shown to a person
@@ -313,16 +324,21 @@ export class CaptainOverrides {
       ...(input.direction ? { direction: input.direction } : {}),
       at: this.host.now(),
     };
-    const line = input.direction
-      ? saidLine(
-          said(
+    const line = saidLine(
+      input.direction
+        ? said(
             override.until === "task"
               ? "taskOverrideDirectionTask"
               : "taskOverrideDirectionVersion",
             { direction: input.direction.id, holds: holdsSaid(holds), words: override.words },
+          )
+        : said(
+            override.until === "task"
+              ? "recordNoteHostOverrideForTask"
+              : "recordNoteHostOverrideForVersion",
+            { holds: holdsSaid(holds), words: override.words },
           ),
-        )
-      : undefined;
+    );
     this.options.tasks.delivery.recordPermissionRecords(
       taskId,
       { override },
@@ -330,8 +346,8 @@ export class CaptainOverrides {
         kind: "note",
         actor: "firstmate",
         feed: true,
-        text: line?.text ?? overrideWords(override),
-        data: { news: true, ...(line ? { said: line.said, feedLine: true } : {}) },
+        text: line.text,
+        data: { news: true, said: line.said, ...(input.direction ? { feedLine: true } : {}) },
       },
     );
     this.overrideNoticed(taskId, override);
@@ -392,6 +408,20 @@ export class CaptainOverrides {
       from,
       refusedLead,
     );
+  }
+
+  /**
+   * Whether `startDirection` could accept a direction for this work: one
+   * served to its crew whose current revision was heard from the captain,
+   * read for work not filed yet (an empty `taskId`) by its project alone.
+   * A collection that cannot be read accepts none, so it answers no.
+   */
+  startDirectionServed(work: { taskId: string; repoId: string }): boolean {
+    const directions = this.options.knowledge?.directions;
+    if (!directions || !(directions.revisions() instanceof Map)) return false;
+    return directions
+      .standing({ kind: "crewmate", ...work })
+      .some((row) => row.origin === "captain-turn" && row.heard);
   }
 
   private heardDirection(
@@ -497,6 +527,11 @@ export class CaptainOverrides {
     const handle = `${record.key || record.id} "${record.title}"`;
     const override = record.delivery?.override;
     if (!override) return { ok: false, text: `${handle} has no override to take back.` };
+    // A saved override holding a hold since retired keeps its line in English.
+    const holds = holdNamesSaid(override.holds);
+    const line: { text: string; said?: Said } = holds
+      ? saidLine(said("recordNoteHostOverrideTakenBack", { holds }))
+      : { text: `You took back your words on ${holdNames(override.holds)}: they hold again.` };
     this.options.tasks.delivery.recordPermissionRecords(
       taskId,
       { override: undefined },
@@ -504,8 +539,12 @@ export class CaptainOverrides {
         kind: "note",
         actor: "firstmate",
         feed: true,
-        text: `You took back your words on ${holdNames(override.holds)}: they hold again.`,
-        data: { news: true, overrideWithdrawn: override },
+        text: line.text,
+        data: {
+          news: true,
+          overrideWithdrawn: override,
+          ...(line.said ? { said: line.said } : {}),
+        },
       },
     );
     this.overrideNoticed(taskId, override, "taken-back");

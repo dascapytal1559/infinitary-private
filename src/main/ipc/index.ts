@@ -4,6 +4,7 @@ import { importChosenFile, inspectPath } from "@core/attachments";
 import type { BrowserViewer } from "@core/browser/browserViews";
 import { CONTRACT_CHANGES } from "@core/connection/contractChanges";
 import { setUpHere, setUpStandIns } from "@core/devices/setUpHere";
+import { systemSsh } from "@core/devices/ssh";
 import {
   saveAllIntoDownloads,
   saveBytesIntoDownloads,
@@ -11,7 +12,7 @@ import {
 } from "@core/files/downloadsSave";
 import type { HostCapabilities } from "@core/index";
 import { isAllowedOpenExternalUrl } from "@core/openExternal";
-import { hostPlatform } from "@core/platform";
+import { hostPlatform, hostSystemVersion } from "@core/platform";
 import { recordStarPageOpened } from "@core/releaseNotes/starAsk";
 import { writePrivateFile } from "@core/secrets/custody";
 import { readStandIns } from "@core/standIns";
@@ -32,6 +33,7 @@ import type { RecognizerClient, RecognizerPlace } from "@shared/voiceRecognizer"
 import {
   app,
   BrowserWindow,
+  clipboard,
   dialog,
   type OpenDialogOptions,
   shell as systemShell,
@@ -60,6 +62,8 @@ import type { ResetAsk } from "../reset/inApp";
 import type { RendererSourceOptions } from "../security/rendererSource";
 import type { Shell } from "../shell";
 import { SignInReturnCatches } from "../signInReturnCatches";
+import { runLogTail, startDetails } from "../startDetails";
+import { readAdminStep, runAdminStep } from "../view/adminSteps";
 import { micAccess, micSettingsUrl } from "../voice/micAccess";
 import { controlWindow, windowState } from "../windowControls";
 import { pushWindows } from "../windows";
@@ -217,7 +221,21 @@ export function registerIpc(options: IpcOptions): void {
   handleInvoke("inf:devices:reach-at", rendererSource, (_event, address) => shell.reachAt(address));
   // Set up from your first mate's computer, at the first launch (docs/view.md, "Joining").
   // A development or end-to-end run reads its own stand-ins; an installed app reads none.
-  const setUpRead = setUpStandIns(readStandIns(host.app.packaged, process.env));
+  const standIns = readStandIns(host.app.packaged, process.env);
+  const setUpRead = setUpStandIns(standIns);
+  handleInvoke("inf:admin-step:read", rendererSource, (_event, source) =>
+    readAdminStep(shell.adminConnection(), source).catch(() => null),
+  );
+  handleInvoke("inf:admin-step:run", rendererSource, async (_event, offer, password) => {
+    try {
+      const ssh = standIns.ssh ? { program: standIns.ssh, args: [] } : systemSsh();
+      return await runAdminStep(shell.adminConnection(), ssh, offer, password);
+    } catch {
+      return "unknown" as const;
+    } finally {
+      password.fill(0);
+    }
+  });
   handleInvoke("inf:devices:set-up-here", rendererSource, (_event, reads) =>
     setUpHere({ ...setUpRead, reads }),
   );
@@ -407,6 +425,26 @@ export function registerIpc(options: IpcOptions): void {
 
   // The notice over a window whose command stopped (docs/run.md, "When the command stops").
   handleInvoke("inf:app:start-here", rendererSource, () => shell.startHere());
+  handleInvoke("inf:app:start-details", rendererSource, async (_event, action) => {
+    const details = shell.commandDetails();
+    if (!details) return false;
+    const system = hostPlatform();
+    // i18n-exempt: OS identifiers in the technical report for maintainers
+    const platform = system === "darwin" ? "macOS" : system === "win32" ? "Windows" : "Linux";
+    const { facts, url } = startDetails(
+      details,
+      host.app.version,
+      `${platform} ${hostSystemVersion() ?? ""}`,
+      process.arch,
+    );
+    if (action === "report") await host.openExternal(url);
+    else {
+      // Beside a run, Electron's userData is the window's separate browser profile.
+      const tail = await runLogTail(dataDir);
+      clipboard.writeText(tail ? `${facts}\n\nrun.log\n${tail}` : facts);
+    }
+    return true;
+  });
   handleInvoke("inf:app:restart-command", rendererSource, () => shell.restartCommand());
   handleInvoke("inf:app:stop-command", rendererSource, () => shell.stopCommand());
   // Only this window's own Reset Infinitary row asks it. On a computer that

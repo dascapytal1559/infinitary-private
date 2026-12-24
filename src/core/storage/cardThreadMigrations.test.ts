@@ -49,6 +49,8 @@ describe("clearing the answers interim lines kept", () => {
     // This fork's front-card table, which today's card service reads before it
     // shows a card; openDatabase makes it only after the migrations it runs.
     createTaskFrontCardsTable(older);
+    // The fact a host line was worded from, read the same way.
+    older.exec("ALTER TABLE card_messages ADD COLUMN said_json TEXT");
     // Fixture writes use today's card service, which looks up task origins by
     // index even on this database opened before the current schema is installed.
     older.exec(

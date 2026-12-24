@@ -1,4 +1,5 @@
 import type { AccountView } from "./accounts";
+import type { AdminOffer, AdminResult, AdminSource } from "./adminStep";
 import type { AllowanceReaderCheck } from "./allowanceReader";
 import type { ApprovalMode, CrewActionsView } from "./approvalMode";
 import type { ChosenFile, DroppedPath, SentPictureOwner, SentPictureRead } from "./attachments";
@@ -9,6 +10,8 @@ import type {
   AutomationRule,
   AutomationSave,
   AutomationSpec,
+  AutomationWatchPreview,
+  AutomationWatchPreviewOptions,
 } from "./automation";
 import type { BatchAnswer } from "./batches";
 import type { AccountBudget } from "./budget";
@@ -110,6 +113,7 @@ import type { ImageGenerationRow, ImageGenerationView } from "./imageGeneration"
 import type {
   IntegrationAddHow,
   IntegrationConfigure,
+  IntegrationDiscordRequest,
   IntegrationEffect,
   IntegrationKind,
   IntegrationMcpAdd,
@@ -127,6 +131,7 @@ import type { KeymapSnapshot, SavedKeymap } from "./keymap";
 import type { KnowledgeDirectionChange, KnowledgeDirectionChanged } from "./knowledge";
 import type { LastTurn } from "./lastTurn";
 import type { CallLive, CallMoved, CallStarted, LiveVoiceSet, LiveVoiceView } from "./liveVoice";
+import type { SchedulerAnswer } from "./loadScheduler";
 import type { LocalOrchestratorSetting, LocalOrchestratorView } from "./localOrchestrator";
 import type { LocalYesAnswer, LocalYesState, LocalYesWorkState } from "./localYes";
 import type { ManagedPolicy } from "./managedPolicy";
@@ -263,8 +268,9 @@ export type FirstmateApi = {
     /**
      * Whether this build keeps protected storage; without it Settings offers no Secrets tab.
      * `crewOff` is `secretsCrewOff` of the view (`secrets-crew-off-shown.md`).
+     * A Linux startup lock also names the window’s unlock step (`secrets-restart-lock.md`).
      */
-    shown: () => Promise<{ shown: boolean; crewOff?: boolean }>;
+    shown: () => Promise<InvokeResponse<"inf:secrets:shown">>;
     view: () => Promise<SecretsView>;
     entry: (input: SecretEntryInput) => Promise<SecretsView>;
     action: (input: SecretAction) => Promise<SecretsView>;
@@ -325,6 +331,7 @@ export type FirstmateApi = {
      * first mate. False where nothing offers it.
      */
     startHere: () => Promise<boolean>;
+    startDetails: (action: "copy" | "report") => Promise<boolean>;
     /**
      * Restart it, on the notice over a window whose command runs and does
      * not answer (`ThisMac.command`, ending `not-answering`): the command
@@ -487,6 +494,11 @@ export type FirstmateApi = {
       spec: AutomationSpec,
       options?: AutomationPreviewOptions,
     ) => Promise<{ dates: number[] }>;
+    /** A watch's read made once, its first lines; nothing is sent or changed. */
+    watchPreview: (
+      spec: AutomationSpec,
+      options?: AutomationWatchPreviewOptions,
+    ) => Promise<AutomationWatchPreview>;
     /** Save a new rule (no id) or an edit; refused with a readable reason. */
     save: (rule: AutomationSave) => Promise<AutomationRule>;
     /** Pause, or resume at the next future occurrence. */
@@ -630,6 +642,8 @@ export type FirstmateApi = {
   };
   /** Settings -> Devices (docs/devices.md): the captain's own, on this Mac's window. */
   devices: {
+    adminStep: (source: AdminSource) => Promise<AdminOffer | null>;
+    runAdminStep: (offer: AdminOffer, password: Uint8Array<ArrayBuffer>) => Promise<AdminResult>;
     /**
      * Whether this computer offers the Devices tab and device cards.
      */
@@ -681,6 +695,12 @@ export type FirstmateApi = {
      * can do"); a refusal comes back as an answer, never thrown.
      */
     setAbility: (deviceId: string, ability: DeviceAbility, on: boolean) => Promise<AbilityAnswer>;
+    /** A computer's System resource scheduler; null is the first mate's own computer. */
+    setScheduler: (
+      computerId: string | null,
+      on: boolean,
+      startWaiting?: boolean,
+    ) => Promise<SchedulerAnswer>;
     /** Keep it: a computer waiting to be removed once it is back stays. */
     keep: (deviceId: string) => Promise<DeviceView>;
     /**
@@ -758,6 +778,8 @@ export type FirstmateApi = {
     /** Your devices, whole, after any change. */
     onDevices: (listener: (devices: DeviceView[]) => void) => () => void;
     onResources: (listener: (resources: ComputerResourcesView) => void) => () => void;
+    /** The computers' readings for a task record's Use cell, which the home may refresh less often than other readers' (`task-use-readings.md`). */
+    resourcesForUse: () => Promise<ComputerResourcesView>;
     /** What the standing directions said of each computer, for its row. */
     directions: () => Promise<ComputerDirected[]>;
     /** Macs nearby with Remote Login on: `true` looks for another minute, `false` stops. */
@@ -1658,6 +1680,10 @@ export type FirstmateApi = {
     check: (id: string) => Promise<IntegrationsView>;
     /** Keep the captain's key for one slot, or forget it with null; nothing hands it back. */
     secret: (id: string, slot: string, value: string | null) => Promise<IntegrationsView>;
+    /** A Discord bot from its token, a new token for its row, or which team member is the person; nothing hands the token back. */
+    discord: (
+      request: IntegrationDiscordRequest,
+    ) => Promise<{ id?: string; view: IntegrationsView }>;
     /** Keep the person's own client from the file they dropped or pasted (Google's). */
     keepClient: (
       kind: IntegrationKind,

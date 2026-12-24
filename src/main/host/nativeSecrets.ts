@@ -10,8 +10,10 @@ import { createDarwinFreshAuthentication } from "./darwinFreshAuthentication";
 import { createDarwinSecretCustody, loadDarwinCustodyApi } from "./darwinSecretCustody";
 import type { KeychainFile } from "./keychainProcess";
 import { createLinuxFreshAuthentication, linuxDesktop } from "./linuxFreshAuthentication";
+import { linuxSealedCustody } from "./linuxSealedCustody";
 import { createLinuxSecretCustody, loadLibsecretApi } from "./linuxSecretCustody";
 import { passwordChoiceIn } from "./passwordChoice";
+import { sessionScreen } from "./sessionScreen";
 import { createWindowsFreshAuthentication, type WindowHandle } from "./windowsFreshAuthentication";
 import { createWindowsHelloSigner, loadWindowsHelloApi } from "./windowsHelloKey";
 import { createWindowsSecretCustody, loadWindowsCustodyApi } from "./windowsSecretCustody";
@@ -79,6 +81,7 @@ export function nativeStandbyLock(input: {
   flavor: BuildFlavor | undefined;
   /** The flavor's own data folder, which keeps a Mac's answer to Never accept this Mac's password. */
   dataDir: string;
+  screen?: () => Promise<boolean>;
   /** The window a Windows confirmation belongs to; absent in a run with no window. */
   window?: () => WindowHandle | undefined;
 }): StandbyLockHost | undefined {
@@ -95,8 +98,16 @@ export function nativeStandbyLock(input: {
   if (input.platform === "linux") {
     const api = loadLibsecretApi();
     const authentication = createLinuxFreshAuthentication();
-    if (!api || !authentication) return undefined;
-    return { custody: createLinuxSecretCustody(api, { store: name }), authentication };
+    if (!authentication) return undefined;
+    return {
+      custody: linuxSealedCustody({
+        name,
+        standby: true,
+        screen: input.screen ?? sessionScreen(process.env),
+        keyring: createLinuxSecretCustody(api, { store: name }),
+      }),
+      authentication,
+    };
   }
   if (input.platform === "win32") {
     const api = loadWindowsCustodyApi();
@@ -309,14 +320,14 @@ export const NATIVE_SECRETS: NativeSecretsPlatforms = {
   },
   linux: (name, host) => {
     const api = loadLibsecretApi();
-    if (!api) return undefined;
-    const custody = createLinuxSecretCustody(api, { store: name });
+    const keyring = createLinuxSecretCustody(api, { store: name });
+    const custody = linuxSealedCustody({ name, screen: host.screen, standby: false, keyring });
     const authentication = createLinuxFreshAuthentication();
     return {
       custody,
       ...(authentication ? { authentication } : {}),
-      unlock: () => custody.unlock(),
-      keyringPassword: custody.keyringPassword,
+      unlock: () => keyring.unlock(),
+      keyringPassword: keyring.keyringPassword,
       screen: host.screen,
       desktop: linuxDesktop(),
     };

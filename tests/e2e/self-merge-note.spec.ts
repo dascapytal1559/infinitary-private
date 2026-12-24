@@ -5,7 +5,7 @@ import { expect, test } from "@playwright/test";
 import { isLandedCard } from "../../src/core/orchestrator/landedCard";
 import { MERGE_SETTING_WORDS, mergedWords } from "../../src/core/orchestrator/settleWords";
 import { openDatabase } from "../../src/core/storage/db";
-import type { RiskDimension } from "../../src/shared/risk";
+import type { RiskDimension } from "../../src/shared/cards";
 import { RIGOR_WORDS } from "../../src/shared/vocabulary";
 import { scratchDir } from "../helpers/scratchDirs";
 import { type GitHubStub, seedGitHubSignIn, startGitHubStub } from "./githubStub";

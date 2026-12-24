@@ -1,6 +1,6 @@
 import type { KeptFileRef } from "@shared/attachments";
 import type { CardAsked } from "@shared/cards";
-import { type Said, said, saidLine } from "@shared/i18n/said";
+import { type Said, said } from "@shared/i18n/said";
 import { type AskRecord, askReceipt } from "../storage/askStore";
 import type { TaskEvent } from "../storage/taskEventStore";
 import type { TaskRecord } from "../storage/taskRecords";
@@ -136,30 +136,27 @@ function namedRunOf(event: TaskEvent): AutomationOrigin | undefined {
     : undefined;
 }
 
-/** The saved origin's timeline line, with its fact where the catalog words it. */
-export function originNoteLine(
-  origin: SavedOrigin,
-  reporter?: string,
-): { text: string; said?: Said } {
-  if (origin.kind !== "automation" || !origin.started)
-    return { text: originNoteText(origin, reporter) };
-  return saidLine(
-    origin.name
+/** The saved origin's timeline line, as a fact the record words in the reader's language. */
+export function originNoteSaid(origin: SavedOrigin, reporter?: string): Said {
+  if (origin.kind === "automation" && origin.started)
+    return origin.name
       ? said("recordStartedByRule", { name: origin.name })
-      : said("recordStartedByUnnamedRule"),
-  );
-}
-
-function originNoteText(origin: SavedOrigin, reporter?: string): string {
+      : said("recordStartedByUnnamedRule");
   switch (origin.kind) {
     case "automation":
       return origin.name
-        ? `Filed while answering the automation "${origin.name}"`
-        : "Filed while answering an automation";
+        ? said("recordNoteTaskFiledForAutomation", { name: origin.name })
+        : said("recordNoteTaskFiledForAnAutomation");
     case "chose":
-      return `Filed from your choice "${origin.choice}" on "${origin.card}"`;
+      return said("recordNoteTaskFiledFromChoice", { choice: origin.choice, card: origin.card });
     case "report":
-      return `Filed after ${reporter ?? "a crewmate"}'s report${origin.words ? ", which passed on your words" : ""}`;
+      if (reporter === undefined)
+        return origin.words
+          ? said("recordNoteTaskFiledAfterCrewmateReportWords")
+          : said("recordNoteTaskFiledAfterCrewmateReport");
+      return origin.words
+        ? said("recordNoteTaskFiledAfterReportWords", { reporter })
+        : said("recordNoteTaskFiledAfterReport", { reporter });
   }
 }
 

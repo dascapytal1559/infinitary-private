@@ -108,6 +108,7 @@
     "other": "从 {place} 读取自 {time} 起一直失败，已连续 {count} 次。"
   },
   "panelFailingStillShows": "面板仍显示它上次读取的内容。",
+  "panelHeaderSearchTasks": "搜索任务",
   "panelHide": "隐藏",
   "panelIntegrationAskAgain": "再次请求",
   "panelIntegrationAsking": "这个面板请求在 {place} 上执行“{action}”。它的批准卡片已弹出。",
@@ -165,5 +166,14 @@
   "panelSettingsUsage": "用量",
   "panelStillWorking": "仍在处理",
   "panelStoppedLine": "这个面板停止绘制了。",
-  "panelUnresponsiveLine": "这个面板停止响应了。"
+  "panelTitleActivity": "动态",
+  "panelTitleAutomation": "自动化",
+  "panelTitleBatches": "批量拉取请求",
+  "panelTitleKnowledge": "知识",
+  "panelTitleTasks": "任务",
+  "panelUnresponsiveLine": "这个面板停止响应了。",
+  "panelViewCaptainMessages": "你发给大副的消息",
+  "panelViewCardAnswers": "你在卡片上的回答",
+  "panelViewCardThreads": "你卡片下的讨论",
+  "panelViewCards": "你的卡片和你在上面的选择"
 }

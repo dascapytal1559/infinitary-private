@@ -108,6 +108,7 @@
     "other": "{place} からの読み込みが {time} から失敗しています（{count} 回連続）。"
   },
   "panelFailingStillShows": "パネルには最後に読み込んだ内容が表示されたままです。",
+  "panelHeaderSearchTasks": "タスクを検索",
   "panelHide": "隠す",
   "panelIntegrationAskAgain": "もう一度尋ねる",
   "panelIntegrationAsking": "このパネルが {place} で「{action}」の許可を求めています。承認カードが表示されています。",
@@ -165,5 +166,14 @@
   "panelSettingsUsage": "使用量",
   "panelStillWorking": "まだ作業中です",
   "panelStoppedLine": "このパネルは描画を停止しました。",
-  "panelUnresponsiveLine": "このパネルは応答しなくなりました。"
+  "panelTitleActivity": "アクティビティ",
+  "panelTitleAutomation": "自動化",
+  "panelTitleBatches": "一括プルリクエスト",
+  "panelTitleKnowledge": "ナレッジ",
+  "panelTitleTasks": "タスク",
+  "panelUnresponsiveLine": "このパネルは応答しなくなりました。",
+  "panelViewCaptainMessages": "一等航海士へのメッセージ",
+  "panelViewCardAnswers": "カードでの回答",
+  "panelViewCardThreads": "カードのスレッド",
+  "panelViewCards": "カードと、そこで選んだ内容"
 }

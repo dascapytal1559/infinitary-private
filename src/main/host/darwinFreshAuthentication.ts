@@ -1,6 +1,7 @@
 import koffi from "koffi";
 import { hostPlatform } from "../../core/platform";
 import type { FreshAuthentication } from "../../core/secrets/approvals";
+import { outsideWords } from "./outsideWords";
 import type { PasswordChoiceStore } from "./passwordChoice";
 
 /**
@@ -100,7 +101,11 @@ export function createDarwinFreshAuthentication(
       : {}),
     confirm: async (reason) => {
       try {
-        return await bound.evaluate(policy(), reason, options.interactionNotAllowed === true);
+        return await bound.evaluate(
+          policy(),
+          outsideWords(reason),
+          options.interactionNotAllowed === true,
+        );
       } catch {
         return false;
       }

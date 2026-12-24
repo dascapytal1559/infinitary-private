@@ -1,17 +1,17 @@
 import type { BatchRecord } from "@shared/batches";
 import type { DeliveryFact, DoneWhy } from "@shared/deliveryFacts";
-import { type OverridableHold, overridePasses, softHoldWords } from "@shared/holds";
-import { said } from "@shared/i18n/said";
+import { overridePasses, softHoldWords } from "@shared/holds";
+import { said, saidPartSchema } from "@shared/i18n/said";
 import { TASK_CARD_VIA } from "@shared/provenance";
 import { assignedToFirstmate } from "@shared/routingPolicy";
 import { seatTool, seatWords } from "../axi/appToolWords";
 import { repairUnanswered } from "../batches/line";
 import type { ForgePull } from "../forge/forge";
-import { openedByTask, otherChangeNumbers, otherChangeRepoId } from "../storage/changeProjection";
 import { mergeResult } from "../storage/mergeReceipt";
 import type { TaskRecord } from "../storage/taskRecords";
 import { FIRSTMATE_TASK_CLOSE_WORDS } from "../tasks/firstmateTasks";
 import { type SettleRefusal, TaskGraphRefusal } from "../tasks/taskGraph";
+import { taskHolds } from "../tasks/taskHolds";
 import { carriedOnClose, TaskService } from "../tasks/taskService";
 import { resolveCommit } from "../workspace/changeReading";
 import { holdsUnmergedWork, type UnmergedWork } from "../workspace/unmergedWork";
@@ -19,7 +19,7 @@ import { cardEmitter } from "./cardEmit";
 import type { DeclaredCloses } from "./declaredCloses";
 import { gateOwnerWords } from "./gateOwner";
 import { asksOnlyPages, waitingPages } from "./integrationAsks";
-import { ownWork } from "./reviewCopy";
+import { ownPullNumbers, ownWork } from "./reviewCopy";
 import type { SettleServiceHost } from "./settleHost";
 import type { SettleLocks } from "./settleLocks";
 import { describeStatus, type SettleService } from "./settleService";
@@ -27,6 +27,7 @@ import { changeName, mergedInLine } from "./settleWords";
 import { type TaskClose, type TaskClosing, workspaceOf } from "./taskClose";
 import { dropWaiting, waitingGuidance } from "./waitingGuidance";
 import { waitingWords } from "./waitingWords";
+import { keptFor } from "./waitOwner";
 import { taskContributesUpstream } from "./workShape";
 
 /** What a done close is asked to record (`settle_task` mode done). */
@@ -303,11 +304,20 @@ export class DoneClose {
     carrier?: TaskRecord,
     dropping: ReadonlySet<number> = new Set(),
   ): DoneCloseResult | undefined {
-    const passes = (kind: OverridableHold) =>
-      overridePasses(record.delivery, kind, record.delivery?.headSha);
-    const decision = passes("decisions")
+    const reading = taskHolds(record, "close");
+    const gate = gateOwnerWords(
+      record,
+      keptFor(record.id, (id) => this.host.cards.place?.(id)),
+      reading,
+    );
+    const decision = reading.decisionsPassed
       ? undefined
-      : this.openDecision(record, why === "carried_on" ? carrier : undefined);
+      : this.openDecision(
+          record,
+          gate?.owner === "captain" ? gate.text : undefined,
+          reading.captainWait ? undefined : reading.decision?.ref,
+          why === "carried_on" ? carrier : undefined,
+        );
     if (decision)
       return {
         ok: false,
@@ -315,7 +325,7 @@ export class DoneClose {
       };
     // A part of its own that carries the work on, at any depth, holds
     // nothing; its open siblings still hold the first mate's own close.
-    const parts = passes("parts")
+    const parts = overridePasses(record.delivery, "parts", record.delivery?.headSha)
       ? undefined
       : this.host.tasks.graph.closeRefusal(record.id, {
           carrierId: why === "carried_on" ? carrier?.id : undefined,
@@ -324,7 +334,7 @@ export class DoneClose {
       const text = `${parts.text} ${seatWords(softHoldWords("parts", "firstmate"))}`;
       return { ok: false, text, refusal: { ...parts, text } };
     }
-    const waits = passes("waits")
+    const waits = reading.waitsPassed
       ? undefined
       : this.host.tasks.graph.blockerRefusal(record.id, {
           carrierId: why === "carried_on" ? carrier?.id : undefined,
@@ -335,10 +345,11 @@ export class DoneClose {
     }
     // A gate the captain does not own is a wait with an owner of its own
     // (`gateOwnerWords`), never a decision of theirs.
-    const gate = passes("waits") ? undefined : gateOwnerWords(record);
     if (gate?.owner === "other")
       return { ok: false, text: `${gate.text} ${seatWords(softHoldWords("waits", "firstmate"))}` };
-    const unreported = passes("proof") ? undefined : this.unreported(record, why, dropping);
+    const unreported = overridePasses(record.delivery, "proof", record.delivery?.headSha)
+      ? undefined
+      : this.unreported(record, why, dropping);
     if (unreported)
       return { ok: false, text: `${unreported} ${seatWords(softHoldWords("proof", "firstmate"))}` };
     return undefined;
@@ -355,18 +366,18 @@ export class DoneClose {
    * pages is none, nor the captain gate that names it, since the close
    * retires those pages (`retirePages`).
    */
-  private openDecision(record: TaskRecord, carrier?: TaskRecord): string | undefined {
+  private openDecision(
+    record: TaskRecord,
+    captainGate: string | undefined,
+    decisionRef: string | undefined,
+    carrier?: TaskRecord,
+  ): string | undefined {
     const pagesOnly = (cardId: string | undefined) =>
       cardId !== undefined && asksOnlyPages(record.delivery?.writeAsks, cardId);
     const cards = this.host.cards.snapshot().filter((card) => card.taskId === record.id);
     const asking = cards.find((card) => card.actions.length > 0 && !pagesOnly(card.id));
     if (asking) return `its card "${asking.title}" still asks the captain.`;
-    const gate = gateOwnerWords(record);
-    const pagesGate =
-      !record.delivery?.captainWait &&
-      record.gate?.kind === "captain" &&
-      pagesOnly(record.gate.ref);
-    if (gate?.owner === "captain" && !pagesGate) return gate.text;
+    if (captainGate && !pagesOnly(decisionRef)) return captainGate;
     if (this.host.deliverableOf(record) !== "answer") return undefined;
     const startedFromItsCard =
       carrier !== undefined &&
@@ -397,7 +408,9 @@ export class DoneClose {
     if (dropped.length === 0) return "";
     this.host.tasks.note(
       record.id,
-      `The first mate dropped guidance waiting for its crewmate: ${dropped.map((message) => `"${message.excerpt}"`).join("; ")}`,
+      said("recordNoteCrewGuidanceDropped", {
+        messages: dropped.map((message) => `"${message.excerpt}"`).join("; "),
+      }),
       { news: false, actor: "firstmate" },
     );
     return `Dropped ${dropped.map((message) => `message ${message.id}`).join(", ")} from its crewmate's lane. `;
@@ -528,7 +541,10 @@ export class DoneClose {
       }
     }
     // The task's own pull requests: left open, and the record says so.
-    for (const number of this.ownPullNumbers(record)) {
+    for (const number of ownPullNumbers(record, {
+      tasks: this.host.tasks,
+      batch: this.batchOf(record)?.open?.number,
+    })) {
       if (number === namedPull) continue;
       const pull = await this.readPull(record, number);
       const name = changeName(record, number);
@@ -623,41 +639,6 @@ export class DoneClose {
         text: `Open ${parts.length === 1 ? "part" : "parts"} ${parts.map((part) => part.key || part.id).join(", ")} stay${parts.length === 1 ? "s" : ""} planned`,
       });
     return read;
-  }
-
-  /**
-   * The task's own pull requests: each one it opened that has not merged -
-   * its own branch's, which its record names while it is the current change
-   * and its own change keeps after, and one its `open_change` opened on
-   * another branch (`openedByTask`) or in another project the app manages,
-   * where nothing else opens one (INF-2510). A pull request it only reviewed
-   * or checked is someone else's, even while it is the current change. The
-   * open batch's pull request in its project is the batch's, whichever task
-   * read it: a close sends nothing to it, and only the batch's recorded
-   * repair waits on its hold (`unansweredBatch`).
-   */
-  private ownPullNumbers(record: TaskRecord): Set<number> {
-    const numbers = new Set<number>();
-    const others = new Set(otherChangeNumbers(record));
-    const opened = (number: number, repoId: string | null): boolean =>
-      repoId !== record.repoId || openedByTask(record, number, repoId);
-    const current = record.delivery?.prNumber;
-    if (
-      current !== undefined &&
-      (!others.has(current) || opened(current, otherChangeRepoId(record, current) ?? record.repoId))
-    )
-      numbers.add(current);
-    const own = this.host.tasks.changeFor(record.id);
-    for (const change of this.host.tasks.changesFor(record.id)) {
-      const number = change.handle?.number;
-      if (number === undefined || change.receipt?.outcome === "merged") continue;
-      if ((change.id === own?.id && !others.has(number)) || opened(number, change.repoId))
-        numbers.add(number);
-    }
-    const batch = this.batchOf(record)?.open?.number;
-    if (batch !== undefined && otherChangeRepoId(record, batch) === undefined)
-      numbers.delete(batch);
-    return numbers;
   }
 
   /** Its project's batch record, as the project's row keeps it. */
@@ -803,11 +784,11 @@ export class DoneClose {
     const { facts } = read;
     // A press on the record is the captain's own close, from the task card.
     const actor = fromRecord ? ("captain" as const) : ("firstmate" as const);
-    const said = words ? { captainWords: words, onWord: true } : {};
+    const byWord = words ? { captainWords: words, onWord: true } : {};
     const recorded = {
       why: why ?? "word",
       deliveryFacts: facts,
-      ...said,
+      ...byWord,
       ...(fromRecord ? { via: TASK_CARD_VIA } : {}),
     };
     // The record keeps every fact; the answer leaves out the one its own words already say.
@@ -838,12 +819,17 @@ export class DoneClose {
       const mergedIn = mergedInLine(
         pull ? { pull: changeName(record, pull.number) } : { commit: `${sha?.slice(0, 12)}` },
       );
+      // The close's line as a fact: the merge's own line, ended.
+      const linePart = saidPartSchema.safeParse(mergedIn.lineSaid);
       const merged = await this.settle.closeMerged(
         record,
         actor,
         {
           ok: true,
           text: `Merged in ${name}.`,
+          ...(linePart.success
+            ? { textSaid: said("recordClosedCrewMergedIn", { line: linePart.data }) }
+            : {}),
           ...mergedIn,
           ...(sha
             ? {
@@ -880,18 +866,21 @@ export class DoneClose {
     if (why === "answered") {
       const on = this.answerCarrier(record);
       const handedOn = this.host.tasks.capture.resultHandoffOf(record.id);
-      const text = on
-        ? `answered - its answer carries on in ${on.task.key || on.task.id} "${on.task.title}"`
+      const line = on
+        ? said("recordClosedCrewAnswerCarriesOn", {
+            key: on.task.key || on.task.id,
+            title: on.task.title,
+          })
         : handedOn
-          ? "answered - its reported result was handed on"
+          ? said("recordClosedCrewResultHandedOn")
           : record.outcome?.trim()
-            ? "answered - its crewmate reported the answer"
-            : "answered - its crewmate reported no answer";
+            ? said("recordClosedCrewAnswerReported")
+            : said("recordClosedCrewNoAnswerReported");
       return {
         status: "done",
         reason: "answered",
         actor: "firstmate",
-        text,
+        said: line,
         data: on ? on.data : handedOn ? { handedOn: true } : { reported: !!record.outcome?.trim() },
       };
     }
@@ -900,7 +889,7 @@ export class DoneClose {
         status: "done",
         reason: "released",
         actor: "firstmate",
-        text: `released outside this task: ${evidence}`,
+        said: said("recordClosedCrewReleasedOutside", { evidence: evidence ?? "" }),
         data: { releaseEvidence: evidence },
         delivery: {},
       };
@@ -917,11 +906,11 @@ export class DoneClose {
       status: "done",
       reason: "finished",
       actor: "firstmate",
-      text: onWord
-        ? "finished on the captain's word"
+      said: onWord
+        ? said("recordClosedCrewFinishedOnWord")
         : evidence
-          ? `finished: ${evidence}`
-          : "finished",
+          ? said("recordClosedFinishedWith", { words: evidence })
+          : said("recordClosedFinished"),
       data: {
         ...(evidence ? { completionEvidence: evidence } : {}),
         ...(noChange ? { noChange: true } : {}),

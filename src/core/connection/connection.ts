@@ -85,6 +85,7 @@ import {
   PRIORITY_CARD_MARK,
   SENT_FILES,
   SENT_PICTURES,
+  THREAD_LINE_SAID,
 } from "./cardCompatibility";
 import { describeCatchUp, watchCatchUp } from "./catchUpLog";
 import type { Client, Listening, Run } from "./connectionState";
@@ -134,6 +135,7 @@ const REMOVAL_NOTICE_CHANGE = contractChange(REMOVAL_NOTICE);
 // Older views cannot read Secrets; phones approve uses without opening its Settings page.
 const SECRETS_FROM_A_VIEW = contractChange("secrets-from-a-view");
 const PAIRED_SECRET_COPY = contractChange("paired-secret-copy");
+const ADMIN_STEPS = contractChange("admin-steps");
 const SIGNED_SECRET_REMOVALS = contractChange("signed-secret-removals");
 const SECRETS_PAGE: ReadonlySet<CoreInvokeChannel> = new Set<CoreInvokeChannel>([
   "inf:secrets:shown",
@@ -210,11 +212,11 @@ function askerOf(
   phone: boolean,
 ): CoreActor | null {
   if (
-    channel === "inf:secrets:paired-copy" &&
+    (channel === "inf:secrets:paired-copy" || channel === "inf:admin-step:home") &&
     (role !== "view" ||
       device === LOCAL_DEVICE ||
       phone ||
-      !listsChange(changes, PAIRED_SECRET_COPY))
+      !listsChange(changes, channel === "inf:admin-step:home" ? ADMIN_STEPS : PAIRED_SECRET_COPY))
   )
     return null;
   // A client of the local door asks as the window on this computer always
@@ -810,6 +812,8 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
         // An older desktop reads a thread line strictly; a phone gets the pictures once it lists them.
         sent: listsChange(hello.changes, SENT_PICTURES),
         sentFiles: listsChange(hello.changes, SENT_FILES),
+        // A view that words no thread line's fact, the phone included, reads it in this home's language.
+        lineSaid: listsChange(hello.changes, THREAD_LINE_SAID),
         planSteps: listsChange(hello.changes, PLAN_STEPS_IN_BODY),
         fseventsd: listsChange(hello.changes, FSEVENTSD_RESOURCE_READING),
         fseventsdAutomatic: listsChange(hello.changes, FSEVENTSD_AUTO_RESTART),
@@ -1294,6 +1298,7 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
           options.localDoorRun,
         );
         localPart = { server, door: held.open };
+        options.localDoorOpened?.();
       } catch (error) {
         server?.close();
         onProblem(`could not open the local door: ${(error as Error).message}`);

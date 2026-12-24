@@ -10,13 +10,14 @@ import {
 import { failsAllowed, isRedCheckState, waitsToStart } from "@shared/checkSnapshot";
 import { hasChangeRequests } from "@shared/forge";
 import { changeHostOf, changeRequestHost, changeRequestHostAt } from "@shared/forgeKinds";
-import { englishOf, type Said, said, saidLine, saidPart } from "@shared/i18n/said";
+import { englishOf, type Said, type SaidPart, said, saidLine, saidPart } from "@shared/i18n/said";
 import type { MergeReview } from "@shared/mergeReview";
 import { isHostAssessment } from "@shared/planCritique";
 import { type KeptPullReview, reviewHolds, reviewWho } from "@shared/pullReview";
 import { opensPullRequest, ownsBatches, type RepoDelivery } from "@shared/repos";
 import { mergeQuestionDecides } from "@shared/taskPolicies";
 import { type AppToolWordsMode, appTool, seatTool } from "../axi/appToolWords";
+import { standing } from "../batches/line";
 import { type ForgeRepo, forgeLocationOf } from "../forge";
 import { approvalCovers, currentChange } from "../storage/changeProjection";
 import type {
@@ -821,7 +822,10 @@ export function declareMergeGuidance(
     });
     tasks.note(
       taskId,
-      `${approvalOwner(authorization.issuer, true)} kept merge approval ended: ${reason}.`,
+      keptApprovalEndedSaid(
+        authorization.issuer,
+        saidPart("recordNoteMergeWhyGuidanceChangedWork"),
+      ),
       {
         news: true,
         feed: true,
@@ -846,11 +850,10 @@ export function declareMergeGuidance(
           : {}),
       },
     });
-    tasks.note(
-      taskId,
-      `Its crewmate declared that the captain's guidance through mark ${input.mark} leaves the approved work as it was.`,
-      { news: true, data: { mergeGuidance: declared } },
-    );
+    tasks.note(taskId, said("recordNoteMergeGuidanceLeavesWork", { mark: String(input.mark) }), {
+      news: true,
+      data: { mergeGuidance: declared },
+    });
   }
   const still = pendingGuidance({ ...authorization, guidance: after });
   const stranded = strandedGuidance({ ...authorization, guidance: after });
@@ -1001,6 +1004,54 @@ function changedWorkNote(
 }
 
 /**
+ * A kept approval's end on its task's record, by whose approval it was:
+ * "The captain's kept merge approval ended: {why}." `why` is the end's
+ * reason, as the approval records it.
+ */
+export function keptApprovalEndedSaid(
+  issuer: MergeAuthorization["issuer"],
+  why: string | SaidPart,
+): Said {
+  switch (issuer) {
+    case "direction":
+      return said("recordNoteMergeKeptEndedDirection", { why });
+    case "autonomy":
+      return said("recordNoteMergeKeptEndedApp", { why });
+    case "captain":
+      return said("recordNoteMergeKeptEndedCaptain", { why });
+  }
+}
+
+/**
+ * A kept approval carried to a repaired head on its task's record: its
+ * crewmate declared the repair and the host checked its lineage, or an
+ * independent assessment found the work as it was.
+ */
+function keptApprovalCoversSaid(
+  issuer: MergeAuthorization["issuer"],
+  head: string,
+  how: "declared" | "assessed",
+): Said {
+  if (how === "declared")
+    switch (issuer) {
+      case "direction":
+        return said("recordNoteMergeKeptCoversDeclaredDirection", { head });
+      case "autonomy":
+        return said("recordNoteMergeKeptCoversDeclaredApp", { head });
+      case "captain":
+        return said("recordNoteMergeKeptCoversDeclaredCaptain", { head });
+    }
+  switch (issuer) {
+    case "direction":
+      return said("recordNoteMergeKeptCoversAssessedDirection", { head });
+    case "autonomy":
+      return said("recordNoteMergeKeptCoversAssessedApp", { head });
+    case "captain":
+      return said("recordNoteMergeKeptCoversAssessedCaptain", { head });
+  }
+}
+
+/**
  * A repair declaration, checked as closed facts and recorded on the task
  * (FI3-304 section 3). `read` says whether check_change goes on to read
  * the checks at the new head, as a repair declaration's reading does.
@@ -1112,11 +1163,7 @@ export function declareMergeRepair(
     : approval && step.impact === "changed-work"
       ? endedCarefulHistory(task, approval.offerId)
       : {};
-  const patch = (
-    next: Partial<MergeAuthorization>,
-    note: string | { text: string; said: Said },
-    feed = false,
-  ) => {
+  const patch = (next: Partial<MergeAuthorization>, note: Said, feed = false) => {
     const latest = tasks.get(taskId)?.delivery;
     const versionReadings = { ...latest?.versionReadings };
     if (approvedReading) versionReadings[authorization.approvedHead] = approvedReading;
@@ -1132,12 +1179,7 @@ export function declareMergeRepair(
       ...(approvedReading || repairedReading ? { versionReadings } : {}),
       ...history,
     });
-    const line = typeof note === "string" ? { text: note } : note;
-    tasks.note(taskId, line.text, {
-      news: true,
-      feed,
-      data: { mergeRepair: step, ...("said" in line ? { said: line.said } : {}) },
-    });
+    tasks.note(taskId, note, { news: true, feed, data: { mergeRepair: step } });
   };
   // The work changed: the approval no longer covers it, whatever the lineage.
   if (step.impact === "changed-work") {
@@ -1155,7 +1197,7 @@ export function declareMergeRepair(
         waiting: undefined,
         retryAt: undefined,
       },
-      changedWorkNote(authorization, "declared", decider),
+      changedWorkNote(authorization, "declared", decider).said,
       true,
     );
     return {
@@ -1194,6 +1236,17 @@ export function declareMergeRepair(
       // i18n-exempt: a declaration refusal served to the crewmate
       text: `Repair declaration refused: the rebuild on ${step.newBase} is no longer needed. The approval still covers ${tip}, not the late push. Keep the approved version published; if the branch has moved, report it rather than replacing the approval.`,
     };
+  // A batch whose checks run carries the approved version: moving the approval now would take
+  // the change out of it and combine the rest again, so a passing run could not land (INF-16913:
+  // a rebuild declared a minute before its batch passed cost that run). changed-work, above,
+  // stays the way to stop a version that must not land.
+  const carried = batch ? standing(batch, taskId, tip) : undefined;
+  if (carried?.state === "waiting" && carried.place === "batch")
+    return {
+      read: false,
+      // i18n-exempt: a declaration refusal served to the crewmate
+      text: REPAIR_WHILE_BATCH_RUNS(tip, step.toHead),
+    };
   if (!facts.known) {
     return {
       read: false,
@@ -1227,7 +1280,7 @@ export function declareMergeRepair(
         },
         waiting: { on: "evidence", head: step.toHead, at: now },
       },
-      `The kept merge waits: the repair to ${step.toHead} was declared with an unknown impact, so an independent assessment decides it.`,
+      said("recordNoteMergeRepairUnknownWaits", { head: step.toHead }),
     );
     return { read: true, text: unknownRecorded(step.toHead, authorization.issuer) };
   }
@@ -1246,13 +1299,17 @@ export function declareMergeRepair(
       retryAt: undefined,
       retries: undefined,
     },
-    `${approvalOwner(authorization.issuer, true)} kept merge approval now covers ${step.toHead}: its crewmate declared that the repair leaves the approved work as it was, and the host checked its lineage.`,
+    keptApprovalCoversSaid(authorization.issuer, step.toHead, "declared"),
   );
   return {
     read: true,
     text: `Repair accepted: ${approvalOwner(authorization.issuer)} kept merge approval now covers ${step.toHead}. Drive its checks green and end your turn; the host merges by itself, with no new merge card.`,
   };
 }
+
+/** Why a repair of a version the open batch carries while its checks run is refused. */
+export const REPAIR_WHILE_BATCH_RUNS = (carried: string, toHead: string): string =>
+  `Repair declaration refused: the open batch carries ${carried}, the version the approval covers, and its checks are running, so the approval stays on ${carried} until the batch lands or sends the change back. Keep ${toHead} pushed and end your turn. If the batch lands, ${carried} merged and this repair is not needed; if it sends ${carried} back, you are woken and declare this repair then. If ${carried} must not land, declare changed-work instead: that ends the approval and takes the change out of the batch.`;
 
 /** What the crewmate hears once its unknown repair is recorded (FI3-663). */
 function unknownRecorded(toHead: string, issuer: MergeAuthorization["issuer"]): string {
@@ -1373,11 +1430,10 @@ export function decideMergeRepair(
         retries: undefined,
       },
     });
-    tasks.note(
-      builderId,
-      `${approvalOwner(authorization.issuer, true)} kept merge approval now covers ${step.toHead}: an independent assessment found that the repair left the approved work as it was.`,
-      { news: true, data: { mergeRepair: step } },
-    );
+    tasks.note(builderId, keptApprovalCoversSaid(authorization.issuer, step.toHead, "assessed"), {
+      news: true,
+      data: { mergeRepair: step },
+    });
     return { decided: "accepted", head: step.toHead };
   }
   const reason = assessmentEndReason(verdict);
@@ -1398,11 +1454,10 @@ export function decideMergeRepair(
       retryAt: undefined,
     },
   });
-  const line = changedWorkNote(authorization, verdict, decider);
-  tasks.note(builderId, line.text, {
+  tasks.note(builderId, changedWorkNote(authorization, verdict, decider).said, {
     news: true,
     feed: true,
-    data: { mergeRepair: assessed, said: line.said },
+    data: { mergeRepair: assessed },
   });
   return {
     decided: "ended",

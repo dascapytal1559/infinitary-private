@@ -98,6 +98,11 @@ export type AppearanceSlice = {
   /** Whether a wide window shows the views side by side as columns (docs/renderer.md, "Side-by-side views"). */
   sideBySideViews: boolean;
   /**
+   * Whether the window draws emails, network addresses and keys in the open,
+   * rather than hidden until pressed (docs/private-details.md).
+   */
+  privateDetailsShown: boolean;
+  /**
    * Whether the ambient music plays, and how loud, 0-100 (docs/ambient-music.md):
    * one on/off for the sound button, its key and Settings' switch.
    */
@@ -147,6 +152,7 @@ export type AppearanceSlice = {
   setCardView: (view: CardView) => void;
   setPanelSpacing: (spacing: number) => void;
   setSideBySideViews: (on: boolean) => void;
+  setPrivateDetailsShown: (shown: boolean) => void;
   setAmbientMusic: (on: boolean) => void;
   setAmbientPlaysWhenAway: (plays: boolean) => void;
   setAmbientVolume: (volume: number) => void;
@@ -184,6 +190,7 @@ function lookOf(s: ShellState, appearance: Appearance): Partial<ShellState> {
     cardView: overlay ? "stack" : (appearance.cardView ?? "stack"),
     panelSpacing: appearance.panelSpacing ?? DEFAULT_PANEL_SPACING,
     sideBySideViews: overlay ? false : (appearance.sideBySideViews ?? true),
+    privateDetailsShown: appearance.privateDetailsShown ?? false,
     ambientMusic: appearance.ambientMusic ?? false,
     ambientPlaysWhenAway: appearance.ambientPlaysWhenAway ?? false,
     ambientVolume: appearance.ambientVolume ?? DEFAULT_AMBIENT_VOLUME,
@@ -329,6 +336,7 @@ export function appearanceSlice(set: ShellSet, get: ShellGet): AppearanceSlice {
         cardView: s.cardView,
         panelSpacing: s.panelSpacing,
         sideBySideViews: s.sideBySideViews,
+        ...(s.privateDetailsShown ? { privateDetailsShown: true } : {}),
         ambientMusic: s.ambientMusic,
         ambientPlaysWhenAway: s.ambientPlaysWhenAway,
         ambientVolume: s.ambientVolume,
@@ -386,6 +394,7 @@ export function appearanceSlice(set: ShellSet, get: ShellGet): AppearanceSlice {
     cardView: "stack",
     panelSpacing: DEFAULT_PANEL_SPACING,
     sideBySideViews: true,
+    privateDetailsShown: false,
     ambientMusic: false,
     ambientPlaysWhenAway: false,
     ambientVolume: DEFAULT_AMBIENT_VOLUME,
@@ -491,6 +500,10 @@ export function appearanceSlice(set: ShellSet, get: ShellGet): AppearanceSlice {
     setSideBySideViews: (sideBySideViews) => {
       set({ sideBySideViews });
       saveAppearance("sideBySideViews", { sideBySideViews });
+    },
+    setPrivateDetailsShown: (privateDetailsShown) => {
+      set({ privateDetailsShown });
+      saveAppearance("privateDetailsShown", { privateDetailsShown });
     },
     setAmbientMusic: (ambientMusic) => {
       set({ ambientMusic });

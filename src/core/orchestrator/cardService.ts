@@ -1,11 +1,13 @@
 import { randomUUID } from "node:crypto";
 import { appDeclineOf, withAppDecline } from "@shared/cardDecline";
 import {
+  ANSWER_DONE,
   ANSWER_DONE_ACTION_ID,
   ANSWER_DONE_LABEL,
+  buttonLabel,
   cardCornerOf,
+  GOT_IT,
   NOTE_DONE_ACTION_ID,
-  NOTE_GOT_IT_LABEL,
   noteDoneOf,
 } from "@shared/cardLeave";
 import type { CardPlace, CardPlaces } from "@shared/cardPlace";
@@ -30,7 +32,8 @@ import {
   onStage,
   type PastCard,
 } from "@shared/cards";
-import { said } from "@shared/i18n/said";
+import type { CardEnded } from "@shared/endedCard";
+import { type SaidPart, said } from "@shared/i18n/said";
 import { unknownCloseCardRefusal } from "@shared/refusalList";
 import { SPENT_START_CARD_PREFIX } from "@shared/spentStartAnswer";
 import { shortTaskTitle } from "@shared/taskTitle";
@@ -193,18 +196,25 @@ export class CardService {
       now: host.now,
       tasks: host.tasks,
       cardStore: host.cardStore,
-      // The same card, back on top: its answer was only put off.
-      raise: ({ minimized: _aside, awaiting: _held, ...card }) =>
-        this.put({ ...card, priority: this.topPriority(card.priority) }),
+      // The same card, back on top: its answer was only put off, so what the
+      // captain left on it comes back too, into the opening `put` just made.
+      raise: ({ minimized: _aside, awaiting: _held, ...card }, draft) => {
+        this.put({ ...card, priority: this.topPriority(card.priority) });
+        const back = this.cards.get(card.id);
+        if (draft && back) host.giveBackDraft?.(card.id, back.lifecycleId, draft);
+      },
       ...(host.wakeAuthor
         ? {
             wakeFirst: {
-              raiseHeld: ({ minimized: _aside, ...card }) =>
+              raiseHeld: ({ minimized: _aside, ...card }, draft) => {
                 this.put({
                   ...card,
                   awaiting: "close-out",
                   priority: this.topPriority(card.priority),
-                }),
+                });
+                const back = this.cards.get(card.id);
+                if (draft && back) host.giveBackDraft?.(card.id, back.lifecycleId, draft);
+              },
               held: (cardId) => this.cards.get(cardId)?.awaiting === "close-out",
               showNow: (cardId) => this.releases.now(cardId),
               wakeAuthor: host.wakeAuthor,
@@ -255,7 +265,7 @@ export class CardService {
       ended: this.ended,
       place: (id) => this.place(id),
     };
-    this.threads = new CardThreads(host, stack);
+    this.threads = new CardThreads(host, stack, this.putOffs);
     this.emits = new CardEmits(host, stack, this.threads, this.putOffs);
     host.cardStore.markCaptureEpoch(host.now(), host.build);
     // Unresolved cards survive restarts (D-9). Migration 73 has retired
@@ -315,7 +325,11 @@ export class CardService {
    * writes the task, so it runs once the change seam has finished.
    */
   private recheckAfterChange(): void {
-    if (this.recheckQueued || this.stage.forChecks().length === 0) return;
+    if (
+      this.recheckQueued ||
+      (this.stage.forChecks().length === 0 && this.stage.forCritique().length === 0)
+    )
+      return;
     this.recheckQueued = true;
     queueMicrotask(() => {
       this.recheckQueued = false;
@@ -371,6 +385,19 @@ export class CardService {
 
   values(): IterableIterator<Card> {
     return this.cards.values();
+  }
+
+  /**
+   * When the card's author last wrote a version that changed what it shows:
+   * its newest emitted offer in this lifecycle (docs/card-evidence.md). A
+   * reply alone writes no offer, and a host-put version is not the author's.
+   * A card from before the capture reads its first version's time.
+   */
+  authorRevisedAt(card: Card): number {
+    const at = card.lifecycleId
+      ? this.host.cardStore.lastEmittedOfferAt(card.id, card.lifecycleId)
+      : undefined;
+    return Math.max(card.createdAt, at ?? card.createdAt);
   }
 
   /** A card's row, open or resolved. */
@@ -451,7 +478,12 @@ export class CardService {
     by: "captain" | "firstmate" | "crewmate" | "host" = "captain",
     evidence?: CardInteractionEvidence,
     alongside?: () => void,
-    ends?: { by: "crewmate" | "firstmate"; settled?: { reason: string } },
+    ends?: {
+      by: "crewmate" | "firstmate";
+      settled?: { reason: string };
+      /** The line a card put off by the captain's reply ends on (INF-13176); its resolution is a put-off choice. */
+      putOff?: Pick<CardEnded, "line" | "said">;
+    },
   ): boolean {
     // The row and the action it records commit together, before the stack
     // moves: a choice that could not be kept is never shown as made. What
@@ -478,14 +510,24 @@ export class CardService {
       if (by === "captain") this.host.captainResponded?.(card, "choice", action);
       if (ends) {
         const reason = ends.settled?.reason;
-        kept = this.ended.end(shown, ends.by, reason, this.host.now(), ends.settled !== undefined);
+        kept = this.ended.end(
+          shown,
+          ends.by,
+          reason,
+          this.host.now(),
+          ends.settled !== undefined,
+          ends.putOff,
+        );
       }
     });
     this.drop(card.id);
     if (ends) this.ended.hold(card.id, kept);
     // Only a mark that ends the card (`ends`) is an ending of the app's own;
     // any other `action` is one the card declared, whatever its spelling.
-    const how = ends ? (ends.settled ? "settled" : "signed-off") : "chose";
+    // A put-off by reply is a choice of its one action, which carries its
+    // `until`, so the resolution keeps the card's task and row open as a
+    // Not until click does (`CardResolutions.record`).
+    const how = ends && !ends.putOff ? (ends.settled ? "settled" : "signed-off") : "chose";
     const closedAnswer = this.resolutions.record(
       card,
       { how, action },
@@ -523,7 +565,7 @@ export class CardService {
       this.finishAnswer(card.taskId, submission);
       return "done";
     }
-    this.readNote(card, NOTE_GOT_IT_LABEL, submission, true);
+    this.readNote(card, GOT_IT, submission, true);
     return "got-it";
   }
 
@@ -538,8 +580,8 @@ export class CardService {
     const offer = (submission as { offerId?: unknown } | undefined)?.offerId;
     const read = this.landed.clearing(card, typeof offer === "string" ? offer : undefined);
     for (const note of read)
-      if (this.cards.has(note.id)) this.readNote(note, NOTE_GOT_IT_LABEL, submission, true);
-    this.readNote(card, NOTE_GOT_IT_LABEL, submission, false);
+      if (this.cards.has(note.id)) this.readNote(note, GOT_IT, submission, true);
+    this.readNote(card, GOT_IT, submission, false);
     this.landed.cleared();
     return read;
   }
@@ -549,11 +591,16 @@ export class CardService {
    * captain pressed. Only an ordinary read acknowledges its message; a marked
    * saved answer's acknowledgement belongs to its Done.
    */
-  private readNote(card: Card, label: string, submission: unknown, acknowledge: boolean): void {
+  private readNote(
+    card: Card,
+    labelSaid: SaidPart,
+    submission: unknown,
+    acknowledge: boolean,
+  ): void {
     this.host.cardStore.transaction(() => {
       this.host.cardStore.resolve(card.id, "close");
       this.evidence.noteAction(
-        { ...card, actions: [{ id: NOTE_DONE_ACTION_ID, label }] },
+        { ...card, actions: [{ id: NOTE_DONE_ACTION_ID, ...buttonLabel(labelSaid) }] },
         NOTE_DONE_ACTION_ID,
         { closes: true, by: "captain", evidence: { source: "chrome", submission } },
       );
@@ -567,7 +614,7 @@ export class CardService {
   finishAnswer(taskId: string, submission?: unknown): boolean {
     const card = this.answerNoteForTask(taskId);
     if (!card) return false;
-    if (this.cards.has(card.id)) this.readNote(card, ANSWER_DONE_LABEL, submission, false);
+    if (this.cards.has(card.id)) this.readNote(card, ANSWER_DONE, submission, false);
     this.host.captainResponded?.(card, "close");
     return this.resolutions.record(
       card,
@@ -985,7 +1032,25 @@ export class CardService {
     this.requiredActions.holdForTurn(taskIds);
   }
 
-  /** Return each reworked merge card nothing holds any longer (`CardRelease`). */
+  /**
+   * The captain's Critique press sends its plan card off the stack
+   * (docs/delivery-rigor.md, "Critiquing a plan"): the card waits in its
+   * close-out wait, held for the critique (`StageHold.forCritique`), which
+   * `critiqueHold` reads from the planner's record. A reply's wait it stood
+   * in ends with it, so the card is off the stage on every view.
+   */
+  sendAwayForCritique(cardId: string): void {
+    const by = { actor: "captain" as const, source: "chrome" as const };
+    const held = this.host.cardStore.transaction(() =>
+      this.releases.writeHold(cardId, "close-out", by, { away: true }),
+    );
+    if (!held) return;
+    this.stage.release(held, "aside", "answering");
+    this.stage.hold(held, { forCritique: true });
+    this.releases.applyHold(cardId, held);
+  }
+
+  /** Return each held card nothing holds any longer: a reworked merge card or a critiqued plan (`CardRelease`). */
   recheckHeld(reason: CloseOut = "idle"): void {
     this.releases.recheckHeld(reason);
   }
@@ -1171,6 +1236,7 @@ export class CardService {
         ...(records ? { answersMessage } : {}),
         ...(facts.clarification ? { clarification: true as const } : {}),
         ...(facts.responseId ? { responseId: facts.responseId } : {}),
+        ...(facts.said ? { said: facts.said } : {}),
       });
       if (about) this.evidence.noteMessage(about, message, by, { interim, answers, submission });
       if (who === "captain" && !facts.owesNoAnswer)

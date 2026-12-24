@@ -20,6 +20,7 @@ import { readClaudeWorkSettings, resolvePlacedClaudePolicyFixture } from "./clau
 import { claudeCrewMode } from "./claude/claudePermissionMode";
 import { lateSavedResetCalls, type SavedResets } from "./codex/savedResets";
 import type { Computer, SignInsNow } from "./computers/computers";
+import { FOLDER_BUNDLE_CHANGE, folderComputersOf } from "./computers/folders";
 import { startHomeComputerPort } from "./computers/homeComputerPort";
 import type { CoreServices } from "./coreServices";
 import { CORRECTION_CASES, CORRECTION_QUESTIONS } from "./decisions/correctionConsumer";
@@ -121,7 +122,7 @@ import { startHomeSessionFactories } from "./session/homeSessionFactories";
 import { LOCAL_MACHINE_ID, type SessionFactories } from "./session/session";
 import { startHomeSharing } from "./sharing/homeSharing";
 import { newestProvider, OutputReports } from "./sharing/outputReport";
-import { SqlService } from "./sql/sqlService";
+import { startHomeSql } from "./sql/homeSql";
 import { SettledBeforeAct } from "./standby/settled";
 import { readStandIns } from "./standIns";
 import { StartTimings } from "./startTimings";
@@ -140,6 +141,7 @@ import { startHomeWorkPresentation } from "./tasks/homeWorkPresentation";
 import { keptJobId, keptRunningAt } from "./tasks/keptRunning";
 import { leftoverProgramsAt } from "./tasks/leftoverPrograms";
 import { TaskService } from "./tasks/taskService";
+import { HomeAdminSteps } from "./terminalStep/homeAdminSteps";
 import { startTerminalSteps } from "./terminalStep/startTerminalSteps";
 import { DEV_STARTER_SETTING, readStarterSession } from "./update/devStarter";
 import { startHomeUpdateChecker } from "./update/homeUpdateChecker";
@@ -168,10 +170,11 @@ export async function createServices(
     computerLanguage?: string;
     paused?: boolean;
     accepted?: () => void;
+    progress?: (step: import("@shared/startStep").StartStep) => void;
     policy?: ManagedPolicyOwner;
   } = {},
 ): Promise<CoreServices> {
-  const startTimings = new StartTimings();
+  const startTimings = new StartTimings(undefined, undefined, options.progress);
   const paths = appPathsFor(host.app.userDataDir);
   // Refuse before account warming, shell probes, counters or any service writes.
   assertSavedDataCompatible(paths.userData);
@@ -213,6 +216,8 @@ export async function createServices(
   const auth = await PiAuthService.create(paths);
   // Settled reads move the lists and the news; wired once the feed exists.
   let onCatalogSettled: () => void = () => {};
+  // Late-bound like the settled reads: the news is wired once the feed exists.
+  let modelNews: () => Promise<void> = async () => {};
   // A sign-in or sign-out first holds the Firstmate's seat off the account
   // it rewrites (W1 S9); late-bound because the agent is built below.
   let holdSeat: ((accountId: string) => Promise<() => void>) | undefined;
@@ -225,6 +230,12 @@ export async function createServices(
     protectedIds: (providerId) => slots.protectedIds(providerId),
     holdSeat: (accountId) => holdSeat?.(accountId),
     onCatalogSettled: () => onCatalogSettled(),
+    // A check answers only once the news has taken its read in, so it names
+    // the models the board marks new by then.
+    newModels: async (providerId) => {
+      await modelNews();
+      return slots.newModels(providerId);
+    },
   });
   const { vault, served, checkAccount, readStale, antigravity } = own;
   startTimings.mark("pi-accounts");
@@ -240,15 +251,7 @@ export async function createServices(
   // The one decision ledger (P6): routing, account and whose-turn sort rows,
   // one writer.
   const ledger = new DecisionStore(db);
-  // The `sql` read (plugin data surface, Phase B): a process of its own with
-  // its own read-only connection, started on the first query. The database
-  // path goes to it and to no plugin.
   const recordReader = new RecordReader(host.recordProcess, join(paths.userData, "firstmate.db"));
-  const sql = new SqlService({
-    spawner: host.sqlProcess,
-    databasePath: join(paths.userData, "firstmate.db"),
-    log: (message) => console.warn(`[infinitary] sql: ${message}`),
-  });
   // The person's own-server hosts the app knows (GitHub Enterprise), read from the sign-ins below.
   let knownForgeHosts: () => KnownForgeHost[] = () => [];
   const knownHosts = () => knownForgeHosts();
@@ -331,6 +334,12 @@ export async function createServices(
     readFacts: (read) => readTaskFacts(read),
   });
   attachHomeProjectGit(gitRoute, tasks, repos);
+  const { sql, agentSql, agentSqlService } = startHomeSql({
+    sqlProcess: host.sqlProcess,
+    databasePath: join(paths.userData, "firstmate.db"),
+    db,
+    tasks,
+  });
   const cardStore = new CardStore(db);
   const preferences = new ShellPreferencesService(settings, emit);
   // Boot recovery and the inbox below word their turns in the captain's choice.
@@ -566,6 +575,7 @@ export async function createServices(
   const {
     work: workDevices,
     loadLine,
+    scheduler: loadScheduler,
     computerResources,
     computerLoads,
     pairing: devices,
@@ -662,6 +672,7 @@ export async function createServices(
   const selfSourceDir = runbookSource;
   const { workflowEvidence, batches, changeDelivery, githubGateway } = startHomeChangeDelivery({
     step,
+    holdUpdates: () => holdUpdates(),
     tasks,
     repos,
     forgeFor,
@@ -732,6 +743,7 @@ export async function createServices(
   const {
     integrations,
     inbox: integrationInbox,
+    discord: integrationDiscord,
     panelAsks,
     outsideReads,
     moveKeys: moveIntegrationKeys,
@@ -985,6 +997,7 @@ export async function createServices(
     selectors: homeRouting.selectors,
     recordReader,
     noteCutOff,
+    agentSql,
     costLimitStore,
     recordUsage,
     usageStore,
@@ -1013,6 +1026,7 @@ export async function createServices(
     feedback: feedbackHost,
     leftBehind,
     loadLine,
+    loadScheduler,
     files,
     availableModels,
     quota,
@@ -1344,6 +1358,7 @@ export async function createServices(
     source,
     sourceLocation,
     noteCutOff,
+    agentSql,
     recordUsage,
     ledger,
     preferences,
@@ -1385,12 +1400,16 @@ export async function createServices(
     homeName,
     sourceComputer,
     version: host.app.version,
+    created: () => sharing.record({ name: "card_link_created", data: {} }),
     ...(standIns.shareServiceUrl ? { serviceAddress: standIns.shareServiceUrl } : {}),
   });
   supervisor.cards.setAnsweredListener((card, said) => void cardLinks.answered(card.id, said));
   const terminalStepsUse = { homeName, tasks, supervisor, devices, workDevices, standIns };
-  startTerminalSteps({ ...terminalStepsUse, tell: (wake) => firstmate.notifyOp(wake, "agent") });
-  const observeFseventsd = startHomeFseventsd({
+  const terminalSteps = startTerminalSteps({
+    ...terminalStepsUse,
+    tell: (wake) => firstmate.notifyOp(wake, "agent"),
+  });
+  const { observe: observeFseventsd, fileEvents } = startHomeFseventsd({
     homeName,
     app: host.app,
     watched: fseventsdWatched,
@@ -1468,6 +1487,21 @@ export async function createServices(
     homeDevices,
     placedCopies: placed.copies,
     saidPolicies,
+    ownFiles: () => files.own,
+  });
+  // A folder on a computer that runs work, added as a project (docs/fleet.md, "A folder on another computer").
+  const folderComputers = folderComputersOf(computerPort, () => files.computers());
+  repos.bindFolders(folderComputers, (...args) => files.fetchCopy(...args));
+  projectSetups.bindFolders({
+    at: folderComputers,
+    reachable: () =>
+      files
+        .computers()
+        .filter(
+          (computer) =>
+            computer.inReach && computerPort.at(computer.id).supports(FOLDER_BUNDLE_CHANGE),
+        ),
+    homeName,
   });
   if (!options.paused) ticker.start();
   // R2 wakes: the agent through its inbox (origin the `agent` stamp), a crewmate's next turn.
@@ -1550,6 +1584,7 @@ export async function createServices(
   onCreditsAt = credits.onCreditsAt;
   savedResetsSpent = credits.savedResetsSpent;
   onDeviceCredits = credits.onDeviceCredits;
+  modelNews = accountUpkeep.modelNews;
   const sweeps = accountUpkeep.startSweeps(credits);
   onQuotaRefreshed = sweeps.onQuotaRefreshed;
   onCatalogSettled = sweeps.onCatalogSettled;
@@ -1699,6 +1734,7 @@ export async function createServices(
     },
     pluginFetch: createMediatedFetch(),
     sql,
+    agentSqlService,
     recordReader,
     personal,
     removePanel,
@@ -1724,6 +1760,7 @@ export async function createServices(
     forges: forgeSignIns,
     integrations,
     integrationInbox,
+    integrationDiscord,
     secrets,
     secretBrings,
     savedOutsideData,
@@ -1754,6 +1791,7 @@ export async function createServices(
     computerResources,
     computerResourceFeed,
     loadLine,
+    loadScheduler,
     computerLoads,
     automaticPlacement,
     computerDirections,
@@ -1780,7 +1818,7 @@ export async function createServices(
       void readStale(SETTINGS_READ_GAP_TICKS * ticker.periodMs);
       return antigravity.opened();
     },
-    checkModels: (accountId) => antigravity.checkModels(accountId, checkAccount),
+    checkModels: checkAccount,
     settings,
     runbooks,
     preferences,
@@ -1795,5 +1833,14 @@ export async function createServices(
     activity,
     knowledge,
     updateChecker,
+    adminSteps: new HomeAdminSteps({
+      host,
+      standIns,
+      terminalSteps,
+      fileEvents,
+      updateChecker,
+      devices: () => devices.list(),
+      showing: (id) => supervisor.cards.get(id)?.status === "ready",
+    }),
   };
 }

@@ -18,6 +18,7 @@ import {
   type ReadResult,
   readCatalog,
 } from "@shared/reads";
+import { RESOURCE_TASK_USE_DEMAND } from "@shared/resources";
 import type { FirstmateApi } from "@shared/windowApi";
 import type { z } from "zod";
 import { createPushHub } from "./pushHub";
@@ -158,6 +159,7 @@ export function createApi(ipc: BridgeIpc, files: BridgeFiles): FirstmateApi {
           : invoke("inf:app:choose-file", startAt),
       savePicture: (name, png) => invoke("inf:app:save-picture", name, png),
       startHere: () => invoke("inf:app:start-here"),
+      startDetails: (action) => invoke("inf:app:start-details", action),
       restartCommand: () => invoke("inf:app:restart-command"),
       stopCommand: () => invoke("inf:app:stop-command"),
       quit: () => invoke("inf:app:quit"),
@@ -234,6 +236,10 @@ export function createApi(ipc: BridgeIpc, files: BridgeFiles): FirstmateApi {
         options
           ? invoke("inf:automation:preview", spec, options)
           : invoke("inf:automation:preview", spec),
+      watchPreview: (spec, options) =>
+        options
+          ? invoke("inf:automation:watch-preview", spec, options)
+          : invoke("inf:automation:watch-preview", spec),
       save: (rule) =>
         readableRequest("inf:automation:save", () => invoke("inf:automation:save", rule)),
       setState: (id, change) =>
@@ -329,6 +335,15 @@ export function createApi(ipc: BridgeIpc, files: BridgeFiles): FirstmateApi {
       keep: (draft) => invoke("inf:composer:keep", draft),
     },
     devices: {
+      adminStep: (source) => invoke("inf:admin-step:read", source),
+      runAdminStep: (offer, password) => {
+        try {
+          return invoke("inf:admin-step:run", offer, password);
+        } finally {
+          // Electron serializes invoke arguments before returning the promise.
+          password.fill(0);
+        }
+      },
       shown: () => invoke("inf:devices:shown"),
       pushKey: () => invoke("inf:devices:push-key"),
       setPushKey: (key) => invoke("inf:devices:push-key:set", key),
@@ -350,6 +365,8 @@ export function createApi(ipc: BridgeIpc, files: BridgeFiles): FirstmateApi {
         readableRequest("inf:devices:rename", () => invoke("inf:devices:rename", target, name)),
       setAbility: (deviceId, ability, on) =>
         invoke("inf:devices:set-ability", deviceId, ability, on),
+      setScheduler: (computerId, on, startWaiting) =>
+        invoke("inf:devices:set-scheduler", computerId, on, startWaiting),
       keep: (deviceId) => invoke("inf:devices:keep", deviceId),
       updateLater: (deviceId) => invoke("inf:devices:update-later", deviceId),
       restart: (deviceId) => invoke("inf:devices:restart", deviceId),
@@ -398,6 +415,7 @@ export function createApi(ipc: BridgeIpc, files: BridgeFiles): FirstmateApi {
         ),
       onDevices: (listener) => subscribe("inf:devices", listener),
       onResources: (listener) => subscribe("inf:computers:resources", listener),
+      resourcesForUse: () => invoke("inf:computers:resources", RESOURCE_TASK_USE_DEMAND),
       directions: () => invoke("inf:computers:directions"),
       nearby: (watching) => invoke("inf:devices:nearby", watching),
       onNearby: (listener) => subscribe("inf:devices:nearby", listener),
@@ -1161,6 +1179,10 @@ export function createApi(ipc: BridgeIpc, files: BridgeFiles): FirstmateApi {
       remove: (id) => invoke("inf:integrations:remove", id),
       check: (id) => invoke("inf:integrations:check", id),
       secret: (id, slot, value) => invoke("inf:integrations:secret", id, slot, value),
+      discord: (request) =>
+        readableRequest("inf:integrations:discord", () =>
+          invoke("inf:integrations:discord", request),
+        ),
       keepClient: (kind, file, target) =>
         target
           ? invoke("inf:integrations:client", kind, file, target)

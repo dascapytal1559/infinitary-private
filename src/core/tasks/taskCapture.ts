@@ -13,8 +13,9 @@ import {
 } from "@shared/cards";
 import type { ConversationPage, ConversationPageRequest } from "@shared/conversation";
 import { reportSummary } from "@shared/feed";
-import { englishOf, said } from "@shared/i18n/said";
+import { englishOf, said, saidLine } from "@shared/i18n/said";
 import type { LastTurn, LastTurnReply } from "@shared/lastTurn";
+import type { ConversationWindowInput } from "@shared/reviewWindow";
 import { savedTaskTitle } from "@shared/taskTitle";
 import { messageThroughNow, THROUGH_THE_VOICE, throughNow } from "../askedFromTheCommand";
 import {
@@ -34,17 +35,19 @@ import {
   askReceipt,
 } from "../storage/askStore";
 import { readConversation } from "../storage/conversationRead";
+import { readConversationWindow } from "../storage/conversationWindow";
 import { steerReceipt } from "../storage/sentFiles";
 import type { TaskEvent, TaskEventActor } from "../storage/taskEventStore";
 import type { TaskCoverageFields, TaskRecord } from "../storage/taskRecords";
 import { AskThreads, CARRIED_VIA, type ThreadCoverage } from "./askThreads";
+import { capturedGate, liveGate, liveGates } from "./taskHolds";
 import {
   type AutomationOrigin,
   automationLead,
   HOST_MARK_KEY,
   ORIGIN_NOTE_KEY,
   originAbout,
-  originNoteLine,
+  originNoteSaid,
   RUN_NOTE_KEY,
   ruleStartOf,
   type SavedOrigin,
@@ -80,6 +83,8 @@ export type OpenAskInput = {
   correctionOf?: string;
   /** Spoken on a call with the first mate (docs/live-voice.md). */
   spoken?: true;
+  /** The call's turn it was spoken in (docs/live-voice.md, "Turns"). */
+  callTurn?: string;
 };
 
 /**
@@ -401,7 +406,7 @@ export class TaskCapture {
       const origin = this.savedOrigin(fromId) ?? run;
       if (!origin || (!run && !marked)) return;
       const reporter = origin.kind === "report" ? this.writer.store.get(origin.taskId) : undefined;
-      const line = originNoteLine(origin, reporter?.key || reporter?.title);
+      const line = saidLine(originNoteSaid(origin, reporter?.key || reporter?.title));
       this.writer.addEvent({
         taskId: toId,
         at: this.writer.now(),
@@ -409,9 +414,9 @@ export class TaskCapture {
         kind: "note",
         text: line.text,
         data: {
-          ...(line.said ? { said: line.said } : {}),
           ...(run ? { [RUN_NOTE_KEY]: run } : {}),
           ...(marked ? { [HOST_MARK_KEY]: true } : {}),
+          said: line.said,
         },
         feed: false,
       });
@@ -495,9 +500,9 @@ export class TaskCapture {
       this.writer.mustGet(taskId);
       if (this.writer.events.listFor(taskId).some((event) => savedOriginOf(event))) return false;
       const reporter = origin.kind === "report" ? this.writer.store.get(origin.taskId) : undefined;
-      const line = originNoteLine(origin, reporter?.key || reporter?.title);
       // A report's work keeps the run its reporter came from beside it.
       const run = origin.kind === "report" ? this.automationRun(origin.taskId) : undefined;
+      const line = saidLine(originNoteSaid(origin, reporter?.key || reporter?.title));
       this.writer.addEvent({
         taskId,
         at: this.writer.now(),
@@ -505,10 +510,10 @@ export class TaskCapture {
         kind: "note",
         text: line.text,
         data: {
-          ...(line.said ? { said: line.said } : {}),
           [ORIGIN_NOTE_KEY]: origin,
           ...(run ? { [RUN_NOTE_KEY]: run } : {}),
           ...(hostMarked ? { [HOST_MARK_KEY]: true } : {}),
+          said: line.said,
         },
         feed: false,
       });
@@ -700,6 +705,11 @@ export class TaskCapture {
     return readConversation(this.writer.db, request);
   }
 
+  /** The captain's rounds in a review window, newest first (`readConversationWindow`). */
+  conversationWindow(input: ConversationWindowInput): ConversationPage {
+    return readConversationWindow(this.writer.db, input);
+  }
+
   /** One picture the captain sent, by the record that sent it (`inf:pictures:sent`). */
   sentPicture(owner: SentPictureOwner, number: number): SentPictureRead {
     return readSentPicture(this.writer.db, owner, number);
@@ -729,9 +739,7 @@ export class TaskCapture {
       status: record.status,
       activity: record.activity,
       parentId: record.parentId,
-      gate: record.gate
-        ? { kind: record.gate.kind, ...(record.gate.ref ? { ref: record.gate.ref } : {}) }
-        : null,
+      gate: capturedGate(record),
       delivery: delivery
         ? {
             mode: delivery.mode,
@@ -776,15 +784,14 @@ export class TaskCapture {
         (record) =>
           (record.kind === "decision" ||
             (record.kind === "operation" && !record.delivery?.captainAction)) &&
-          record.gate?.kind === "captain" &&
-          record.gate.ref === cardId,
+          liveGates(record).decision?.ref === cardId,
       );
     if (waiting) return waiting;
     // A chosen card may leave its own operation awaiting a verified effect.
     // The immutable raised-event ref retains that identity after its captain gate clears.
     const id = this.writer.cardRaisedOn(cardId);
     const pending = id ? this.writer.store.get(id) : undefined;
-    return pending?.status === "open" && pending.kind === "operation" && !pending.gate
+    return pending?.status === "open" && pending.kind === "operation" && !liveGate(pending)
       ? pending
       : undefined;
   }
@@ -855,6 +862,7 @@ export class TaskCapture {
       ...(through ? { through } : {}),
       // A call's voice answering a card says its words, like a message said on the call.
       ...(input.spoken || throughNow() === THROUGH_THE_VOICE ? { spoken: true as const } : {}),
+      ...(input.callTurn ? { callTurn: input.callTurn } : {}),
       ...(input.typedUnder ? { typedUnder: input.typedUnder } : {}),
       ...(input.correctionOf ? { correctionOf: input.correctionOf } : {}),
     };
@@ -1336,7 +1344,7 @@ export class TaskCapture {
     id: string,
     handoff: { taskId: string } | { cardId: string; action: string },
   ): void {
-    this.tasks.note(id, "Its result was handed on.", {
+    this.tasks.note(id, said("recordNoteTaskResultHandedOn"), {
       news: false,
       feed: false,
       data: { resultHandoff: handoff, journal: true },
@@ -1358,7 +1366,7 @@ export class TaskCapture {
    * from (INF-4526).
    */
   recordStartedFromCard(id: string, start: { cardId: string; reply: number }): void {
-    this.tasks.note(id, "Started from your reply under a card.", {
+    this.tasks.note(id, said("recordNoteTaskStartedFromReply"), {
       news: false,
       feed: false,
       data: { startedFromCard: start, journal: true },

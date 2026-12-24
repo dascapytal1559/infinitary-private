@@ -188,9 +188,7 @@ export function pushedProviderViews(
 ): QuotaProviderView[] {
   return accounts.map((account) => {
     const readings = windowsFor(account.accountId);
-    // The oldest window dates the row, so its age is never younger than a number it shows.
-    const measuredAt =
-      readings.length > 0 ? Math.min(...readings.map((reading) => reading.at)) : undefined;
+    const stale = readings.some((reading) => now - reading.at > PUSHED_STALE_AFTER_MS);
     const credits = pushedCredits(readings, now)?.credits;
     return {
       provider: account.quotaId,
@@ -200,8 +198,10 @@ export function pushedProviderViews(
       // No reading yet is unknown quota, not zero: the account stays
       // eligible and the card says "no data" rather than inventing a meter.
       status: "ok",
-      stale: measuredAt !== undefined && now - measuredAt > PUSHED_STALE_AFTER_MS,
-      ...(measuredAt !== undefined ? { measuredAt } : {}),
+      stale: readings.length > 0 ? stale : false,
+      ...(readings.length > 0
+        ? { measuredAt: Math.max(...readings.map((reading) => reading.at)) }
+        : {}),
       windows: readings
         .map((reading) =>
           buildWindow({

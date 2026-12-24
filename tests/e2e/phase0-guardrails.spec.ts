@@ -109,9 +109,11 @@ test("keeps node globals out of the page and exposes a tamper-proof bridge", asy
     "setFolder",
     "setup",
   ]);
+  // The administrator-step contract separates reviewing the offer from sending a password.
   expect(probe.deviceKeys.sort()).toEqual([
     "add",
     "addresses",
+    "adminStep",
     "cancelHomeAt",
     "carryOn",
     "changeAddress",
@@ -152,12 +154,15 @@ test("keeps node globals out of the page and exposes a tamper-proof bridge", asy
     "removeAddedAddress",
     "removePushKey",
     "rename",
+    "resourcesForUse",
     "restart",
+    "runAdminStep",
     "runsOn",
     "setAbility",
     "setAddress",
     "setLocalTailscale",
     "setPushKey",
+    "setScheduler",
     "setTailscale",
     "setUpHere",
     "setUpWork",

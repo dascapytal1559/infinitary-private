@@ -3,11 +3,11 @@ source:
   start:
     "ffd055e0083c7e6c"
   "#add-a-project":
-    "c5bba8ab6df7d818"
+    "169b0c82936a5163"
   "#your-github-gitlab-or-bitbucket-sign-in":
     "bb876d3cdfb6c2ce"
   "#several-accounts-on-one-host":
-    "706bd5f27a5ff0c5"
+    "84ac770fc26786cb"
   "#several-repositories-in-one-project":
     "32a59e372a5d527f"
   "#move-a-repository-to-another-project":
@@ -53,6 +53,9 @@ description: 如何把專案加入 Infinitary、在一個專案裡放進多個�
 1. **這台電腦上的資料夾** 會加入你在大副所在的電腦上已經有的資料夾。
    在控制大副的電腦上，它會寫出那台電腦的名稱，例如 **Mac mini 上的資料夾**，並取用資料夾在那台電腦上的路徑。
    如果這個資料夾還沒有使用 git，Infinitary 會在裡面啟用 git，並建立一個空白的第一次提交。
+   對每一台為大副執行工作的其他電腦，這一行還有一個按鈕，例如 **Studio Mac 上的資料夾**：輸入那台電腦上的資料夾路徑，Infinitary 會把這個資料夾連同每個分支、每個標籤和每處尚未提交的變更複製到你的專案資料夾。
+   git 忽略的檔案，例如 `.env`，會留在原處；那台電腦上的資料夾保持原樣，也不會收到船員的任何工作。在那台電腦的視窗中，**這台電腦上的資料夾** 會從它的資料夾選擇器做出同樣的副本。
+   對於不使用 git 的資料夾，其檔案成為副本的第一次提交，只有它的 `.gitignore` 列出的檔案會留在原處。
 2. **GitHub 存放庫**、**GitLab 存放庫** 或 **Bitbucket 存放庫** 會從專案所在處複製專案。
    從 **你的 GitHub 存放庫** 裡挑選、用 **尋找存放庫** 搜尋，或貼上它的連結。
    存放庫很多時，可能有些沒有被讀到，清單會註明這一點；要加入缺少的存放庫，貼上它的連結即可。
@@ -105,6 +108,8 @@ Bitbucket 專案也可以選擇批次 pull request，它的合併會遵循它在
 
 在**設定 → 整合**中，在某台電腦那一組的登入下方，按**提交身分**旁的**變更**，設定這台電腦上新任務提交所使用的姓名和電子郵件。
 選擇**使用 Git 設定**即可保留預設行為。
+兩者都沒有設定姓名時，新的提交會使用 GitHub 或 GitLab 為你的帳號分配的私密提交地址，既能連結到你，又不會顯示你的電子郵件；**提交身分**會顯示這個地址。
+在 GitHub Enterprise Server 上，這個地址可能不會連結到你的帳號。
 這不會變更登入資訊或先前的提交。
 
 ## 一個專案裡的多個存放庫 {#several-repositories-in-one-project}

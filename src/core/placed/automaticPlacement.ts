@@ -3,7 +3,7 @@ import { tmpdir } from "node:os";
 import { speaksSince } from "@shared/contractFeatures";
 import { chipWords, HERE, SYSTEM_WORDS } from "@shared/deviceNames";
 import { type ComputerReach, type DeviceView, deviceLabel, deviceTakesWork } from "@shared/devices";
-import { forgeOf, forgePlace, type KnownForgeHost } from "@shared/forge";
+import { forgeOf, forgePlace, type KnownForgeHost, withoutSignIn } from "@shared/forge";
 import type { ComputerLoadReading } from "@shared/load";
 import { namesOffering, offeringKey } from "@shared/modelSlots";
 import {
@@ -18,7 +18,7 @@ import {
   placementFactsAnswerSchema,
   placementNamedModelWait,
   placementPickedWait,
-  placementReason,
+  placementReasonNote,
   placementWait,
   publishedSystems,
 } from "@shared/placement";
@@ -55,7 +55,6 @@ import {
 } from "./computerChoice";
 import type { ComputerResourceFeed } from "./computerResourceFeed";
 import type { HoursEndComputer } from "./hoursEnd";
-import { withoutSignIn } from "./placedCopies";
 import { readPlacementFacts } from "./placementFacts";
 import { resourceCapacity } from "./resourceCapacity";
 import type { WorkDevices } from "./workDevices";
@@ -576,11 +575,12 @@ export class AutomaticPlacement {
           const away =
             !this.options.work.inReach(pick.computerId ?? "") && pick.computerId !== null;
           const direction = saved?.direction;
+          const waitingFor = pick.computerId === null ? null : nameOf(pick.computerId);
           wait = {
             wait:
               pick.mode === "hold"
-                ? placementDirectedHoldWait(nameOf(pick.computerId), direction)
-                : placementPickedWait(nameOf(pick.computerId), away, direction),
+                ? placementDirectedHoldWait(waitingFor, direction)
+                : placementPickedWait(waitingFor, away, direction),
             ...(leftOut.length ? { leftOut } : {}),
           };
           return undefined;
@@ -712,9 +712,14 @@ export class AutomaticPlacement {
         return snapshot;
       });
       if (onDefault && routed) {
-        this.options.tasks.note(record.id, placementReason({ computerName: onDefault.name }), {
+        const reason = placementReasonNote({
+          computerId: onDefault.computerId,
+          computerName: onDefault.name,
+        });
+        this.options.tasks.note(record.id, reason.text, {
           news: true,
           feed: true,
+          data: reason.data,
         });
         return {
           computerId: onDefault.computerId,

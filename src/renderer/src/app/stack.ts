@@ -1,4 +1,6 @@
+import { appPanelCardTitleWords } from "@shared/appPanelWords";
 import { type Card, onStage } from "@shared/cards";
+import type { RestartLock } from "@shared/channels/secrets";
 import type { PanelCardHeight, PanelCardWidth, StoreValue } from "@shared/personal/contracts";
 import type { CardView } from "@shared/preferences";
 import { arrivedInBrowser } from "../cards/browserRequest";
@@ -38,6 +40,17 @@ export type PanelCardEntry = {
    */
   aim: string | null;
 };
+
+/**
+ * The title a panel's card shows on the stage and in the card list. A card
+ * one of the app's own panels names reads the app's words of the moment
+ * (`APP_PANEL_CARD_TITLE_WORDS`), whatever language it was put up in, so
+ * an open task board or Knowledge follows a language change; any other card
+ * reads the title it was put up with.
+ */
+export function panelCardTitle(card: Pick<PanelCardEntry, "panel" | "id" | "title">): string {
+  return appPanelCardTitleWords(card.panel, card.id)?.() ?? card.title;
+}
 
 /**
  * The conversation the window holds (docs/composer.md "The conversation"),
@@ -87,6 +100,7 @@ export type OpenRecord =
   | { pastCardId: string; from?: EntryFrom }
   | { browserTaskId: string; from?: EntryFrom | BrowserViewFrom; arrived?: string }
   | { crewmateTaskId: string; from?: EntryFrom }
+  | { restartLock: RestartLock }
   | { panelCard: PanelCardEntry }
   | { settings: true };
 /**
@@ -125,6 +139,7 @@ export type StackEntry = Card & {
   panelCard?: PanelCardEntry;
   /** Settings, the one card the window holds of it (docs/renderer.md, "Settings on the stage"). */
   settings?: true;
+  restartLock?: RestartLock;
 };
 
 export const CONVERSATION_ENTRY_ID = "conversation";
@@ -146,11 +161,14 @@ type HeldEntry = Pick<StackEntry, "id"> &
       | "crewmateTaskId"
       | "panelCard"
       | "settings"
+      | "restartLock"
     >
   >;
 
 /** A shell-held record's stack entry: the one place each kind of record is told apart. */
 function heldEntry(held: OpenRecord): HeldEntry {
+  if ("restartLock" in held)
+    return { id: `restart-lock:${held.restartLock.id}`, restartLock: held.restartLock };
   if ("taskId" in held)
     return {
       id: `record:${held.taskId}`,
@@ -226,15 +244,17 @@ export function conversationShown(
 /**
  * Whether words are found in a stage entry: a card, a past card, or a task's
  * record or Crewmate tab, or the conversation (docs/keyboard.md, "Finding in
- * the shown card"). A panel's card, a task's browser and Settings are not.
+ * the shown card"). A panel's card, a task's browser, Settings and the restart
+ * card are not.
  */
 export function cardFindable(entry: {
   panelCard?: unknown;
+  restartLock?: unknown;
   browserTaskId?: string | undefined;
   settings?: true | undefined;
 }): boolean {
   // Settings finds a setting with its own Find field.
-  return !entry.panelCard && !entry.browserTaskId && !entry.settings;
+  return !entry.panelCard && !entry.browserTaskId && !entry.settings && !entry.restartLock;
 }
 
 /** Whether a stage entry is a view the shell holds, not a card: the conversation among them. */
@@ -245,7 +265,8 @@ export const isHeldEntry = (entry: StackEntry | undefined): boolean =>
   entry?.browserTaskId !== undefined ||
   entry?.crewmateTaskId !== undefined ||
   entry?.panelCard !== undefined ||
-  entry?.settings !== undefined;
+  entry?.settings !== undefined ||
+  entry?.restartLock !== undefined;
 
 export const isSettingsRecord = (held: OpenRecord): boolean => "settings" in held;
 

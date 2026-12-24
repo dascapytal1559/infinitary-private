@@ -268,6 +268,15 @@ Files written before it read the same.
 An older build reads such a file as unreadable, because it has no token: the row reads "signed in · checking", git gets no answer and fails at once, and the sign-in card asks for GitHub; nothing is rewritten or deleted, so the sign-in works again in a build that knows the way.
 The format revision therefore stays at 1.
 
+## Linux TPM credentials and the keyring copy
+
+Once Linux selects TPM custody, only the sealed credentials select the live home (`docs/secrets.md`, “Linux TPM custody”).
+The keyring root item becomes an `infinitary-secrets-copy/1` recovery copy, with no authority head.
+A build from before TPM custody that shares this flavor's keyring cannot use that item as a root and reports Secrets as lost.
+Its Start over can overwrite the recovery copy, not the sealed credentials.
+To keep the copy, reopen with a build that understands TPM custody instead of starting over in the older build.
+Neither the TPM credentials nor the keyring item is part of the database copy kept before a run from source.
+
 ## A code-host sign-in kept in Secrets
 
 Where Secrets is offered, `forges/<host>/sign-in.json` holds no `token` or `refreshToken`: it names the sign-in's hidden Secrets entry (`secret`) beside its own `id`, the host's user number (`user`) and `renews` for one that renews; on a computer that runs work with a native store it holds the value sealed (`sealed`) instead (`docs/forge.md`, "Where a sign-in is kept").
@@ -307,6 +316,15 @@ The first Google account keeps `integrations/google.json` and `integrations/goog
 Each further account keeps the same two files in a folder of its own, `integrations/google-accounts/<slot>/`, which an older build never reads, so it shows the first account alone; its Secrets entries stay, and a newer build shows every account again.
 Removing the first account in a newer build while another stays leaves the root files absent, so an older build shows Google as not signed in.
 Rules, approvals and message cursors name the account's connection id, `google` or `google-<slot>`; an older build runs the ones naming `google`, and a rule naming another account waits there as for a removed integration (`docs/automation.md`).
+No database migration or saved-data format revision is needed.
+
+## Discord bots
+
+Each Discord bot is an entry in a file of its own, `integrations/discord.json`, which an older build never reads, so it shows no Discord row (`docs/integrations.md`, "Discord").
+The home reads the file once when it starts, off the main thread, and is its only writer, so later reads come from memory and each write lands in the order it was made.
+The file holds the bot's ids and name, its owner or team, its servers and whether Discord refused its token; the token itself is a hidden Secrets entry the file names by reference, and an older build leaves that entry alone.
+Its settings and approvals use the files every connection uses, under its connection id, `discord` or `discord-<n>`, in their existing shapes; an older build treats the bot as a removed connection and drops its approvals, so a newer build asks for those again.
+A file that is there but cannot be read whole, damaged or written by a newer build with a field this one does not know, shows no Discord row and is never written over: Connect fails while it cannot be read, so no other bot's row is lost and no token is left behind in Secrets.
 No database migration or saved-data format revision is needed.
 
 ## The reporting connection
@@ -812,6 +830,14 @@ The migration makes no consent: a permission is only one the profile already hel
 An unreadable delivery or settle stays where it was saved, read as before.
 An older build refuses the profile, because its migration history names a migration it does not know ("Before services start").
 A record export carries the same delivery facts as before, with no permission, so an import either way grants nothing.
+
+## A skipped rule's type
+
+A review of a merge past the branch rules saves each rule it skips with GitHub's own rule type beside the English words and the rule set (`type` on `SkippedRule`, in `merge_reviews_json`), so its card names the rule in the reader's language (`docs/forge.md`, "A merge past the branch rules").
+The English words stay saved: the review's answer to the crewmate and the fresh read before the send compare them, so a review saved before keeps merging as it did.
+A review saved before carries no type, and its card names its rules in the English it saved.
+An older build ignores the field and reads the rule as before.
+The format revision therefore stays at 1.
 
 ## Retiring mixed task storage
 
@@ -1506,4 +1532,56 @@ The format revision stays at 1.
 A task's kept batch check (`queueStatus` on its delivery facts) may carry an optional `startsAt`, when the next batch starts while the change waits in line under the project's batch gap (`docs/forge.md`, "The batch gap"); `ChangeChecks` is its only writer.
 It is saved inside the delivery evidence's JSON, so no migration adds it, and a batch check saved before it reads its kept words as before.
 Its kept words now name that time in the served locale; an older build reads past `startsAt` and shows those words on the merge card's Batch check, so a person there reads the time in the served form until the next check reading.
+The format revision stays at 1.
+
+## A watch's yes to its read
+
+A migration adds the nullable `schedules.event_read_yes` column, empty on every row, which holds a hash of the read the captain turned a watch on for (`docs/automation.md`, "Watches").
+A rule saved before it carries none: a watch on a read that asks then looks only after the captain saves it in Settings once more, and every other rule reads as before.
+A watch's cursor lives in the existing `schedules.event_cursor` text, so no migration adds it.
+An older build refuses the profile, because its migration history names a migration it does not know ("Before services start").
+Undoing the migration drops the column, which no published view reads, and removes its history row; each watch on a read that asks then waits for a new Turn on.
+
+## Saved button facts
+
+`CardEvidence` records the app's own button label as `labelSaid` beside its English on the action observation.
+The migration in `migrations.ts` adds the fact to closing note and sign-off presses in `card_observations.payload_json` only for the original action and label pairs, excluding actions the author offered.
+It never rewrites the label, a free note, or an offer.
+Views read no new column.
+The migration history guard refuses an older build.
+Undoing this change requires restoring the pre-upgrade copy, since new observations can also hold the fact.
+
+## The runbook a rule comes with
+
+A migration adds nullable `schedules.runbook_id` and `schedules.runbook_key`: the runbook a rule comes with, and the key of the rule file that brought it, left empty for a rule the first mate tied to the runbook (`docs/automation.md`, "Rules a runbook brings"; `src/core/storage/runbookRuleMigration.ts`).
+The same migration marks a saved `heartbeat` rule as the Heartbeat runbook's own, so it keeps its id, runs, notes and paused state; every other saved rule keeps null and is nobody's runbook rule.
+The Scheduler is the columns' only writer.
+An older build refuses the profile, because its migration history names a migration it does not know ("Before services start").
+An older side reading the automation list still sees the heartbeat rule as brought through `brought`, and the new `runbook` field is optional, so it shows every other runbook rule as an ordinary rule whose edit the home refuses.
+A runbook folder on disk is read in a new way too: a `rules` folder in a personal runbook must now hold valid `<key>.json` and `<key>.md` pairs, or that runbook reads as unreadable until it is repaired, and an added or project runbook holding one reads as unreadable (`docs/runbooks.md`, "Rules a runbook brings"); no file is rewritten, and an older build ignores the folder.
+No published view reads the columns; undoing it drops both columns and removes the migration's history row.
+
+## A task's stay
+
+`task_execution` has `stay`, an integer that is never null and defaults to 0, and `stay_on`, the computer the stay is on, null for the first mate's computer (docs/helper.md, "A task's stay").
+Only `TaskExecutionStore` writes them, through `advanceStay`, and no published view reads them.
+The migration that adds them numbers every task already there as in its first stay, on the computer it runs on now (`addTaskStays`, `src/core/storage/taskStayMigration.ts`); a task a record import brings in has 0, no number, until its next start.
+The home's place in a computer's events keeps its stay in a `stay` file in the task's `placed` folder; one kept before has none and reads as the first stay.
+A computer keeps the stay in the task's `state.json` as an optional `stay`; one written before has none, and the computer takes the first stay its home names as its own.
+An older build ignores both columns and both keys, so it reads every record and folder as before; going back to it drops the numbering, which starts again at the next build that keeps it.
+Dropping both columns reverses the migration.
+
+## A spoken message's call turn
+
+A migration adds nullable `captain_asks.call_turn`, the key of the call's turn a spoken message was said in (`docs/live-voice.md`, "Turns").
+It is null on every message saved before it, which reads as a message with no turn, and `AskStore` is its only writer; no published view reads it.
+The conversation and the last turn carry it as an optional `callTurn`, which an older view drops.
+An older build refuses the profile at the existing startup boundary, because its migration history names a migration it does not know ("Before services start"); dropping the column reverses it.
+
+## A card thread line's fact
+
+A migration adds `said_json` to `card_messages`, null on every existing line, which reads its `text` as saved; `CardThreadStore` is its only writer (docs/i18n.md, "Saved facts").
+A revision's host line saves its English in `text` and the fact it was worded from in `said_json`, so the window words it in its own language when it shows it.
+No published view reads the column; an older build refuses the profile, because its migration history names a migration it does not know ("Before services start"), and undoing the migration drops the column.
+A desktop or phone connected to this home that does not list `thread-line-said` gets the line worded in the home's language, as it was saved before (`threadLinesFor`).
 The format revision stays at 1.

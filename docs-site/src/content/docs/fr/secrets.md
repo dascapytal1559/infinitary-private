@@ -3,13 +3,13 @@ source:
   start:
     "db66a3082a8aaf6b"
   "#where-your-secrets-live":
-    "c666432f7d2215a6"
+    "004ec17021ff1c10"
   "#keep-a-secret":
     "8e559d5b98643e7a"
   "#when-a-crewmate-needs-one-you-have-not-kept":
     "2d0a0e30b49fc07e"
   "#copy-a-value":
-    "1cc54d3483dc7550"
+    "d116053e95963140"
   "#allow-a-use":
     "692c4a07cffad99e"
   "#when-several-runs-wait":
@@ -25,11 +25,11 @@ source:
   "#keys-for-your-integrations":
     "e33fcbf98aab9345"
   "#use-history-and-backups":
-    "8b1cc02571e16440"
+    "6726f8e21a993e0e"
   "#when-your-computer-cannot-confirm-you":
-    "34b1b1e1e37d4603"
+    "c37dafdcde97b615"
   "#when-secrets-cannot-open":
-    "025f8851bf317a6a"
+    "a294734523c7b55a"
   "#signed-in-sites":
     "f344ddb68beb9138"
   "#when-your-first-mate-moves":
@@ -56,13 +56,20 @@ Quand votre second vit sur un Mac, la ligne sous la liste y indique « Conserv�
 Sur un ordinateur qui le contrôle, la ligne nomme plutôt ce Mac-là, comme « Conservés sur Mac mini, là où vit votre second. Votre équipage les utilise sans jamais les voir. »
 Sous Linux et Windows, elle indique que votre équipage ne les utilise qu’avec votre approbation, mais que tout programme que vous exécutez peut y accéder tant que le stockage de secrets de votre système est déverrouillé.
 
+Sous Linux sans écran ou après un démarrage avec le trousseau verrouillé, Infinitary utilise si possible le TPM de l’ordinateur dès que vous déverrouillez le trousseau.
+Sans stockage des secrets, un ordinateur qui utilise le TPM ne conserve aucune copie dans le trousseau.
+Le TPM ouvre les secrets au démarrage.
+Les programmes lancés sous votre compte peuvent alors les lire.
+Chiffrez le disque pour les protéger en cas de vol de l’ordinateur.
+systemd 250–255: Les autres membres du groupe tss peuvent aussi les ouvrir.
+
 Les secrets restent sur l’ordinateur où vit votre second.
 Sur un ordinateur qui contrôle votre second depuis ailleurs, **Réglages**, puis **Secrets** affiche les mêmes secrets.
 Vous pouvez y ajouter, remplacer et oublier un secret, mettre fin à un accès, examiner ou annuler une demande en attente, et exporter ou supprimer l’**Historique d’utilisation**.
-**Déverrouiller ou revérifier**, **Sauvegarde et restauration**, **Tout recommencer** et configurer les appareils qui approuvent restent sur l’ordinateur où vit votre second.
+Vous devez toujours déverrouiller KWallet et KeePassXC sur l’écran de l’ordinateur où ils fonctionnent.
 Si le stockage des secrets de votre second est GNOME Keyring sous Linux, vous pouvez aussi le déverrouiller ou le configurer depuis là ([Quand Secrets ne s'ouvre pas](#when-secrets-cannot-open)).
-Tant que cet ordinateur ne peut pas confirmer que c’est vous, vous configurez plutôt un appareil qui approuve depuis un ordinateur qui le contrôle ([Quand votre ordinateur ne peut pas confirmer que c’est vous](#when-your-computer-cannot-confirm-you)).
-**Copier la valeur** fonctionne aussi dans une fenêtre Mac liée et configurée pour approuver, après confirmation avec Touch ID sur ce Mac.
+Vous pouvez [configurer votre premier appareil pour les approbations](#when-your-computer-cannot-confirm-you) depuis tout ordinateur qui contrôle votre second, même sous Linux.
+Un Mac ou un PC Windows configuré pour approuver propose aussi **Copier la valeur**, **Sauvegarde et restauration** et **Tout recommencer**.
 Dans une fenêtre liée d’un Mac ou d’un PC Windows déjà configuré pour approuver, vous pouvez retirer une décision enregistrée ou arrêter les approbations d’un appareil avec Touch ID, le mot de passe ou Windows Hello de cet ordinateur.
 Les changements de secrets, d’accès ou d’historique apparaissent dans **Activité**, avec le nom de l’ordinateur.
 
@@ -97,7 +104,7 @@ Ne tapez un secret que dans un champ dessiné par Infinitary, jamais dans le cha
 
 Quand vous avez vous-même besoin d’une valeur, par exemple pour coller une clé dans un site web, ouvrez la ligne du secret et choisissez **Copier la valeur**.
 Sur l’ordinateur du second, macOS accepte Touch ID ou votre mot de passe, Linux demande votre mot de passe et Windows accepte Windows Hello ou votre mot de passe Windows.
-Dans une fenêtre Mac liée et configurée pour approuver, Touch ID est requis sur ce Mac ; un mot de passe ne confirme pas cette copie.
+Sur un ordinateur lié et configuré pour approuver, utilisez Touch ID sur Mac ou Windows Hello sur PC. Un mot de passe seul ne suffit pas pour autoriser cette copie.
 
 La valeur va uniquement dans le presse-papiers de l’ordinateur où vous avez confirmé la copie.
 Sur un Mac et sous Windows, elle ne part pas vers vos autres appareils.
@@ -107,7 +114,7 @@ La ligne indique alors « Copiée. Elle quitte le presse-papiers à » suivi d
 Infinitary l’efface du presse-papiers à ce moment-là, ou quand vous choisissez **Effacer maintenant**, ou quand vous quittez Infinitary.
 Si vous avez copié autre chose entre-temps, il ne touche pas à votre presse-papiers.
 
-Sur l’ordinateur du second, la ligne du secret et l’[historique d’utilisation](#use-history-and-backups) indiquent **Copiée par vous**. Sur un Mac lié, la ligne indique quand vous avez autorisé la copie et l’historique nomme le Mac qui l’a autorisée, sans confirmer que la valeur est arrivée dans son presse-papiers.
+Sur l’ordinateur du second, la ligne du secret et l’[historique d’utilisation](#use-history-and-backups) indiquent **Copiée par vous**. Sur un Mac ou un PC Windows lié, la ligne indique quand vous avez autorisé la copie et l’historique nomme l’ordinateur qui l’a autorisée, sans confirmer que la valeur est arrivée dans son presse-papiers.
 Quand votre ordinateur ne peut pas confirmer que c’est vous, le bouton est désactivé et la ligne dit pourquoi.
 
 Votre second ne copie jamais de valeur.
@@ -247,7 +254,8 @@ Il reste jusqu’à ce que vous le supprimiez, avec **Exporter l’historique** 
 
 **Sauvegarde et restauration** propose **Enregistrer une sauvegarde chiffrée**, qui enregistre une copie chiffrée et une clé de récupération séparée.
 Conservez-les à l’écart l’une de l’autre : quiconque a les deux peut lire les valeurs enregistrées, et il n’existe aucune réinitialisation de la clé.
-**Restaurer depuis une sauvegarde** remplace vos valeurs stockées, et efface les décisions enregistrées, Toujours autorisée, les approbations par téléphone et les accès temporaires.
+Sur un Mac ou un PC Windows configuré pour approuver, choisissez les deux fichiers et confirmez sur cet ordinateur. La sauvegarde reste là où vous l’enregistrez.
+**Restaurer depuis une sauvegarde** remplace vos valeurs stockées, et efface les décisions enregistrées, Toujours autorisée, les approbations des appareils et les accès temporaires.
 
 ## Quand votre ordinateur ne peut pas confirmer que c’est vous {#when-your-computer-cannot-confirm-you}
 
@@ -264,7 +272,7 @@ Sur un Mac ou un PC Windows configuré pour approuver, vous pouvez aussi choisir
 Si une fenêtre liée d’un Mac ou d’un PC Windows peut déjà approuver, Retirer et Arrêter les approbations sont de nouveau disponibles dans les réglages Secrets du second.
 Répondez à la question, puis ouvrez Secrets sur l’ordinateur nommé et confirmez avec son Touch ID, son mot de passe ou Windows Hello.
 
-Pour configurer un appareil qui approuve, utilisez un Mac, un PC Windows ou un ordinateur Linux qui contrôle votre second :
+Pour le premier appareil, utilisez un ordinateur qui contrôle votre second et peut confirmer votre identité. Pour en ajouter un autre, utilisez un Mac ou un PC Windows qui contrôle votre second et peut déjà approuver les utilisations. Si aucun n’est configuré et que l’ordinateur de votre second ne peut pas confirmer votre identité, vous pouvez confirmer sur tout Mac ou PC Windows qui le contrôle.
 
 1. Dans Réglages → **Appareils** sur cet ordinateur, activez **Approuve l’utilisation des secrets** sur la ligne du téléphone, du Mac ou du PC Windows qui doit approuver.
 2. Quand la carte apparaît, vérifiez que son code correspond à celui qu’affiche cet appareil.
@@ -274,6 +282,20 @@ Pour configurer un appareil qui approuve, utilisez un Mac, un PC Windows ou un o
 
 ## Quand Secrets ne peut pas s’ouvrir {#when-secrets-cannot-open}
 
+Si Secrets reste verrouillé au démarrage de votre second sous Linux, une carte apparaît dans chaque fenêtre.
+Tant que vous ne les déverrouillez pas, l’équipage ne peut pas utiliser les secrets enregistrés, les connexions des Intégrations ni les clés Google et MCP.
+Avec GNOME Keyring, saisissez le mot de passe du trousseau sur la carte, même depuis un autre ordinateur.
+Avec KWallet ou KeePassXC, déverrouillez le stockage sur l’ordinateur Linux lui-même.
+La carte disparaît de toutes les fenêtres dès que Secrets s’ouvre.
+
+Si le TPM change ou est effacé, choisissez **Récupérer les secrets** sur la carte ou dans Réglages → Secrets, puis saisissez votre mot de passe GNOME Keyring.
+Infinitary verrouille le trousseau pour vérifier votre mot de passe.
+En cas d’erreur, il reste verrouillé.
+La récupération conserve les valeurs mais réinitialise les autorisations enregistrées, « Toujours autorisée » et les appareils d’approbation.
+Si vous avez oublié le mot de passe, utilisez KWallet ou KeePassXC ou n’avez pas de copie exploitable, restaurez une sauvegarde ou choisissez **Recommencer** dans Réglages → Secrets. L’ordinateur doit confirmer votre identité. Recommencer efface les valeurs. Si votre ordinateur utilise un trousseau, Infinitary y enregistre une nouvelle copie de récupération. Si celui-ci est verrouillé, Infinitary enregistre la copie à la prochaine lecture des secrets avec le trousseau déverrouillé.
+
+Si le TPM ouvre les secrets mais que le trousseau empêche leur remplacement, choisissez **Déverrouiller**, puis réessayez. Après une panne du TPM sur un ordinateur qui exécute du travail, reconnectez-vous sur cet ordinateur à votre hébergeur de code.
+
 Si le stockage de secrets de votre ordinateur est verrouillé, Secrets affiche **Stockage verrouillé**, avec **Déverrouiller ou revérifier**.
 Les demandes attendent jusqu’à son ouverture.
 
@@ -281,7 +303,7 @@ Si Secrets n’a pas pu confirmer qu’un enregistrement a été gardé, il s’
 Après le redémarrage, Secrets garde l’enregistrement seulement si votre stockage de secrets l’a accepté.
 
 Sous Linux, si le stockage des secrets n'a pas encore de trousseau, Secrets affiche **Aucun trousseau**, avec **Configurer le trousseau** : votre système demande, sur l'ordinateur Linux lui-même, le mot de passe du nouveau trousseau ; choisissez votre mot de passe de session pour que le trousseau s'ouvre à chaque connexion.
-Si aucun stockage des secrets n'est lancé, Secrets affiche **Aucun stockage des secrets** : installez GNOME Keyring, ou activez le stockage des secrets dans KWallet ou KeePassXC, puis appuyez sur **Vérifier à nouveau**.
+Si ni le stockage des secrets ni le TPM ne sont disponibles, Secrets affiche **Aucun stockage des secrets** : installez GNOME Keyring, ou activez le stockage des secrets dans KWallet ou KeePassXC, puis appuyez sur **Vérifier à nouveau**.
 Une carte qui vous demande d'ajouter un secret affiche la même étape à la place de **Enregistrer le secret**.
 
 Si votre second vit sur un ordinateur Linux sans écran, l'invite du stockage des secrets n'a nulle part où s'afficher.
@@ -291,8 +313,8 @@ Avec un autre stockage des secrets, Secrets indique que seul l'écran de cet ord
 
 Si Infinitary ne peut plus lire ce qu’il a gardé, Secrets affiche **Récupération nécessaire** et n’autorise aucune utilisation.
 **Options de récupération** ouvre **Sauvegarde et restauration**, pour restaurer depuis une sauvegarde.
-**Tout recommencer** efface vos secrets stockés, vos décisions enregistrées, vos approbations par téléphone et vos accès temporaires, et ne peut pas être annulé.
-Sur un ordinateur qui ne peut pas confirmer que c’est vous, **Restaurer depuis une sauvegarde** et **Tout recommencer** sont désactivés, et l’avis indique ce qu’il faut changer pour que cet ordinateur puisse vous confirmer.
+**Tout recommencer** efface vos secrets stockés, vos décisions enregistrées, vos approbations des appareils et vos accès temporaires, et ne peut pas être annulé.
+Vous pouvez confirmer **Restaurer depuis une sauvegarde** ou **Tout recommencer** sur un Mac ou un PC Windows configuré pour approuver si votre second peut encore vérifier son approbation. Sans cet enregistrement, vous devez confirmer sur l’ordinateur de votre second.
 
 ## Sites connectés {#signed-in-sites}
 

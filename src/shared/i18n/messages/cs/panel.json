@@ -114,6 +114,7 @@
     "other": "Načítání ze služby {place} selhává od {time}, {count} pokusů za sebou."
   },
   "panelFailingStillShows": "Panel dál ukazuje, co naposledy načetl.",
+  "panelHeaderSearchTasks": "Hledat úkoly",
   "panelHide": "Skrýt",
   "panelIntegrationAskAgain": "Zeptat se znovu",
   "panelIntegrationAsking": "Tento panel žádá o svolení {action} ve službě {place}. Jeho karta ke schválení je zobrazená.",
@@ -171,5 +172,14 @@
   "panelSettingsUsage": "Využití",
   "panelStillWorking": "Ještě se na tom pracuje",
   "panelStoppedLine": "Tento panel se přestal vykreslovat.",
-  "panelUnresponsiveLine": "Tento panel přestal reagovat."
+  "panelTitleActivity": "Aktivita",
+  "panelTitleAutomation": "Automatizace",
+  "panelTitleBatches": "Dávky",
+  "panelTitleKnowledge": "Znalosti",
+  "panelTitleTasks": "Úkoly",
+  "panelUnresponsiveLine": "Tento panel přestal reagovat.",
+  "panelViewCaptainMessages": "vaše zprávy prvnímu důstojníkovi",
+  "panelViewCardAnswers": "vaše odpovědi na kartách",
+  "panelViewCardThreads": "vlákna pod vašimi kartami",
+  "panelViewCards": "vaše karty a co jste na nich zvolili"
 }

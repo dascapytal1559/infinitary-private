@@ -1074,6 +1074,10 @@ export class CardStore {
       actionId = row.chosen_action;
       label = actions.find((action) => action.id === actionId)?.label;
     }
+    const labelSaid =
+      closing?.kind === "action"
+        ? closing.payload.labelSaid
+        : actions.find((action) => action.id === actionId)?.labelSaid;
     const reviewTaskId = offer ? offer.reviewTaskId : card.reviewTaskId;
     const model =
       card.author === "firstmate" ? (offer ?? card).model : (offer?.model ?? card.model);
@@ -1098,6 +1102,7 @@ export class CardStore {
         at: closing?.recordedAt ?? row.resolved_at,
         ...(actionId ? { actionId } : {}),
         ...(label ? { label } : {}),
+        ...(labelSaid ? { labelSaid } : {}),
         ...(by ? { by } : {}),
       },
       answers,
@@ -1332,6 +1337,10 @@ export class CardStore {
 
   lastAvailableOffer(cardId: string, lifecycleId: string): string | undefined {
     return this.evidence.lastAvailableOffer(cardId, lifecycleId);
+  }
+
+  lastEmittedOfferAt(cardId: string, lifecycleId: string): number | undefined {
+    return this.evidence.lastEmittedOfferAt(cardId, lifecycleId);
   }
 
   lastSeenOffer(cardId: string, lifecycleId: string, except?: string): string | undefined {

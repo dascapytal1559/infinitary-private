@@ -23,15 +23,7 @@ import {
 } from "@infinitary/ui";
 import * as m from "./messages.generated";
 import type { NavGroup } from "./nav";
-import {
-  type Arrows,
-  foundOnWords,
-  ROW_CATCHING_UP,
-  ROW_REACH_WORDS,
-  ROW_START_LABEL,
-  ROW_TRY_AGAIN_LABEL,
-  ROW_WORDS,
-} from "./words";
+import { type Arrows, foundOnWords, ROW_CATCHING_UP, ROW_REACH_WORDS, ROW_WORDS } from "./words";
 
 /**
  * What the Tasks panel lists, and how each row reads (task-system design
@@ -262,7 +254,7 @@ export function rowStartOf(task: PanelTaskRow): RowStart | null {
   const allowance = task.moves?.["start-task"];
   if (!allowance || task.requiredAction) return null;
   return {
-    label: startMarks(task).startNotice ? ROW_TRY_AGAIN_LABEL : ROW_START_LABEL,
+    label: startMarks(task).startNotice ? m.nowPanelRowTryAgain() : m.nowPanelRowStart(),
     reason: allowance.ok ? null : allowance.text,
   };
 }

@@ -6,7 +6,8 @@ import { commitSchema } from "./workIdentity.ts";
  * A step only the captain can do that runs a command (docs/required-actions.md,
  * "A step that runs in your terminal"): the exact command, the computers where
  * it may run, and the folder and version it must run in. Nothing runs on the
- * host's own say: the person presses Return in their terminal, or, for an
+ * host's own say, and the crew cannot start it: the person presses Return in
+ * their terminal or confirms in the paired window's SSH review, or, for an
  * administrator command a window offers it for, types their password on the card.
  */
 /** The id of the first mate's own computer, as `computer_versions` and `move_task` name it. */
