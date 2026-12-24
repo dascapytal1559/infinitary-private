@@ -11,6 +11,6 @@
   color: var(--fg-2);
   font-family: var(--font-ui);
   font-weight: var(--weight-medium);
-  line-height: 1;
+  line-height: var(--leading-body);
   white-space: nowrap;
 }

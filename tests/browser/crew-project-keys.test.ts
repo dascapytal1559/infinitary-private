@@ -1,4 +1,5 @@
 import { expect, test } from "vitest";
+import { commands } from "vitest/browser";
 import { fakeBridge } from "./bridge";
 import { seededHome, subscribed } from "./freshHome";
 import { openSize, openWindow } from "./window";
@@ -38,6 +39,9 @@ const sun = (name: string) => {
 test("a project without an icon shows its key inside the picture's own square", async () => {
   const home = subscribed(await seededHome({ projects }));
   const bridge = fakeBridge(home);
+  // A label at the edge of the orbit can gain or lose its last letter
+  // between languages. Compare the same settled positions in every frame.
+  await commands.emulateReducedMotion("reduce");
   await openSize();
   await openWindow(bridge);
   const board = home["inf:tasks:board"];

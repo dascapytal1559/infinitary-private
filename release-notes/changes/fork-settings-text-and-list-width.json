@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "fork-settings-text-and-list-width",
+      "kind": "fix",
+      "title": "List and detail pages in Settings",
+      "body": "Long words wrap in setup and Devices, and widening a Settings list leaves at least 360 pixels for the open entry.",
+      "area": "fork",
+      "noPicture": "A fork build's note shows no pictures.",
+      "noDocsSite": "This fork publishes no help site.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

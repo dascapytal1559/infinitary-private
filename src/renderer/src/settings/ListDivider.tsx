@@ -1,5 +1,5 @@
 import * as m from "@shared/i18n/messages.generated";
-import { useLayoutEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { clampListWidth, MIN_LIST_PX, stepListWidth } from "./listWidth";
 import "./listDivider.css";
 
@@ -7,33 +7,22 @@ import "./listDivider.css";
  * The edge between a list and its open entry, which the person drags
  * (docs/renderer.md, "List pages"): a window splitter with a value, as
  * `CardEdges` is. It stands in a column of its own, 0 px wide, directly in the
- * box the list and the entry share, whose width it reads.
+ * box the list and the entry share.
  */
 export function ListDivider({
+  pageWidth,
   width,
   onWidth,
 }: {
-  /** The width the person set, which a narrow page shows less of. */
+  pageWidth: number;
   width: number;
   onWidth: (px: number | null, keep: boolean) => void;
 }) {
   const edge = useRef<HTMLDivElement>(null);
-  const [pageWidth, setPageWidth] = useState(0);
   const [dragging, setDragging] = useState(false);
   const held = useRef<{ pointer: number; from: number; way: 1 | -1; last: number | null } | null>(
     null,
   );
-  useLayoutEffect(() => {
-    const box = edge.current?.parentElement;
-    if (!box) return;
-    const measure = () => setPageWidth(box.clientWidth);
-    measure();
-    if (typeof ResizeObserver === "undefined") return;
-    const observer = new ResizeObserver(measure);
-    observer.observe(box);
-    return () => observer.disconnect();
-  }, []);
-  const shown = clampListWidth(width, pageWidth);
   const rtl = () => edge.current !== null && getComputedStyle(edge.current).direction === "rtl";
 
   const drop = () => {
@@ -52,7 +41,7 @@ export function ListDivider({
       aria-label={m.settingsListResize()}
       aria-valuemin={MIN_LIST_PX}
       aria-valuemax={clampListWidth(Number.POSITIVE_INFINITY, pageWidth)}
-      aria-valuenow={Math.round(shown)}
+      aria-valuenow={width}
       tabIndex={0}
       data-list-divider=""
       data-dragging={dragging ? "" : undefined}
@@ -67,7 +56,7 @@ export function ListDivider({
         const way = rtl() ? -1 : 1;
         held.current = {
           pointer: event.pointerId,
-          from: shown - way * event.clientX,
+          from: width - way * event.clientX,
           way,
           last: null,
         };
@@ -86,7 +75,7 @@ export function ListDivider({
       onKeyDown={(event) => {
         if (event.altKey || event.ctrlKey || event.metaKey) return;
         if (event.key === "Enter" && event.repeat) return;
-        const next = stepListWidth(shown, event.key, pageWidth, rtl());
+        const next = stepListWidth(width, event.key, pageWidth, rtl());
         if (next === undefined) return;
         event.preventDefault();
         onWidth(next, true);

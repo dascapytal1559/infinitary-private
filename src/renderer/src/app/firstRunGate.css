@@ -107,6 +107,7 @@
 }
 
 .fm-gate-choice-line {
+  overflow-wrap: anywhere;
   font-size: var(--text-sm);
   line-height: 1.4;
 }

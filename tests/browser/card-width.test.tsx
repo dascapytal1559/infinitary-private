@@ -1,3 +1,4 @@
+import { SMALLEST_WINDOW } from "@shared/smallestWindow";
 import { expect, test } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { fakeBridge } from "./bridge";
@@ -111,7 +112,14 @@ test("the captain's drag resizes a card and holds while it is up", async () => {
   await showCard(TITLES.regular);
   const regular = await cardWidth();
   await showCard(TITLES.wide);
+  // With no Tasks on the right, the default window fits Activity beside
+  // this card. Only the smaller window needs to fold it for the wide card.
+  const tab = () => one('[data-rail-tab="left"]')?.checkVisibility() ?? false;
   const decided = await cardWidth();
+  expect(tab()).toBe(false);
+  await page.viewport(SMALLEST_WINDOW.width, SMALLEST_WINDOW.height);
+  await expect.poll(tab).toBe(true);
+  await expectCardWidth(decided);
   const edge = () => one<HTMLElement>('[data-card-edge="right"]') as HTMLElement;
   expect(edge().getAttribute("aria-valuenow")).toBe(String(Math.round(decided)));
   // Far enough inward on one edge to take the card under regular, so the
@@ -129,6 +137,7 @@ test("the captain's drag resizes a card and holds while it is up", async () => {
   });
   await expect.poll(() => box(layer()).width).toBeLessThan(decided);
   const dragged = await cardWidth();
+  await expect.poll(tab).toBe(false);
 
   await showCard(TITLES.regular);
   await expectCardWidth(regular);
@@ -141,6 +150,6 @@ test("the captain's drag resizes a card and holds while it is up", async () => {
 
   await userEvent.dblClick(one('[data-card-edge="left"]') as HTMLElement);
   await expectCardWidth(decided);
-  await expect.poll(() => one('[data-rail-tab="left"]')?.checkVisibility()).toBe(true);
+  await expect.poll(tab).toBe(true);
   expect([...new Set(bridge.unanswered)]).toEqual([]);
 });

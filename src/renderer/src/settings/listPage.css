@@ -253,7 +253,7 @@
 }
 [data-list-overview] h2 {
   font-size: var(--text-xl);
-  line-height: 34px;
+  line-height: 36px;
   letter-spacing: var(--tracking-display);
 }
 [data-list-overview] p {
@@ -261,17 +261,17 @@
   color: var(--fg-2);
 }
 /* An overview's rows line their words up with its title. */
-[data-list-entry-body] > [data-list-overview] ul {
+[data-list-overview-group] {
   margin-inline: calc(-1 * var(--space-2));
+}
+[data-list-overview-group] h3 {
+  padding-inline: var(--space-2);
 }
 /* In the list, on a page too narrow for both sides, under every group. */
 [data-list-scroll] > [data-list-overview] {
   margin-top: var(--space-4);
   padding: var(--space-4) var(--space-2) 0;
   border-top: 1px solid var(--line-1);
-}
-[data-list-scroll] > [data-list-overview] ul {
-  margin-inline: calc(-1 * var(--space-2));
 }
 
 [data-entry-head] {

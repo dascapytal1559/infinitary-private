@@ -1008,13 +1008,6 @@
           "fm-crew-label-model vertical overflow",
           "fm-crew-model-names horizontal overflow",
           "fm-crew-model-names vertical overflow",
-          "span vertical overflow",
-          "span vertical overflow",
-          "span vertical overflow",
-          "span vertical overflow",
-          "span vertical overflow",
-          "span vertical overflow",
-          "span vertical overflow",
           "span vertical overflow"
         ]
       },
@@ -1057,8 +1050,6 @@
           "fm-crew-label-model vertical overflow",
           "fm-crew-label-model vertical overflow",
           "fm-crew-model-names horizontal overflow",
-          "span vertical overflow",
-          "span vertical overflow",
           "span vertical overflow"
         ]
       },
@@ -1093,7 +1084,6 @@
           "fm-crew-label-model vertical overflow",
           "fm-crew-label-words horizontal overflow",
           "fm-crew-model-names horizontal overflow",
-          "span vertical overflow",
           "span vertical overflow"
         ]
       },
@@ -1194,7 +1184,6 @@
           "fm-crew-label-model vertical overflow",
           "fm-crew-label-model vertical overflow",
           "fm-crew-model-names horizontal overflow",
-          "span vertical overflow",
           "span vertical overflow"
         ]
       },
@@ -2329,12 +2318,7 @@
           "data-crew-formation vertical overflow",
           "data-crew-scene horizontal overflow",
           "data-crew-scene vertical overflow",
-          "data-first-run-gate horizontal overflow",
-          "data-gate-choice horizontal overflow",
-          "data-gate-choices horizontal overflow",
           "data-gate-title vertical overflow",
-          "fm-gate-choice-line horizontal overflow",
-          "fm-gate-inner horizontal overflow",
           "span text: Activity",
           "span vertical overflow"
         ]
@@ -2451,9 +2435,6 @@
           "data-crew-model-name vertical overflow",
           "data-crew-model-name vertical overflow",
           "data-crew-scene horizontal overflow",
-          "data-first-run-gate horizontal overflow",
-          "data-gate-choice horizontal overflow",
-          "data-gate-choices horizontal overflow",
           "data-gate-title vertical overflow",
           "data-pf-count vertical overflow",
           "fm-crew-label-model horizontal overflow",
@@ -2472,8 +2453,6 @@
           "fm-crew-label-model vertical overflow",
           "fm-crew-label-words horizontal overflow",
           "fm-crew-model-names horizontal overflow",
-          "fm-gate-choice-line horizontal overflow",
-          "fm-gate-inner horizontal overflow",
           "span horizontal overflow",
           "span text: Activity",
           "span vertical overflow"
@@ -2490,12 +2469,7 @@
           "data-crew-formation horizontal overflow",
           "data-crew-formation vertical overflow",
           "data-crew-scene horizontal overflow",
-          "data-first-run-gate horizontal overflow",
-          "data-gate-choice horizontal overflow",
-          "data-gate-choices horizontal overflow",
           "data-gate-title vertical overflow",
-          "fm-gate-choice-line horizontal overflow",
-          "fm-gate-inner horizontal overflow",
           "span text: Activity",
           "span vertical overflow"
         ]
@@ -2522,9 +2496,6 @@
           "data-crew-model-name vertical overflow",
           "data-crew-model-name vertical overflow",
           "data-crew-scene horizontal overflow",
-          "data-first-run-gate horizontal overflow",
-          "data-gate-choice horizontal overflow",
-          "data-gate-choices horizontal overflow",
           "data-gate-title vertical overflow",
           "fm-crew-label-model horizontal overflow",
           "fm-crew-label-model horizontal overflow",
@@ -2538,8 +2509,6 @@
           "fm-crew-label-model vertical overflow",
           "fm-crew-label-model vertical overflow",
           "fm-crew-label-model vertical overflow",
-          "fm-gate-choice-line horizontal overflow",
-          "fm-gate-inner horizontal overflow",
           "span text: Activity",
           "span vertical overflow"
         ]
@@ -2599,9 +2568,6 @@
           "data-crew-model-name vertical overflow",
           "data-crew-model-name vertical overflow",
           "data-crew-scene horizontal overflow",
-          "data-first-run-gate horizontal overflow",
-          "data-gate-choice horizontal overflow",
-          "data-gate-choices horizontal overflow",
           "data-gate-title vertical overflow",
           "data-organization horizontal overflow",
           "data-organization vertical overflow",
@@ -2656,16 +2622,7 @@
           "fm-crew-label-model vertical overflow",
           "fm-crew-model-names horizontal overflow",
           "fm-crew-model-names vertical overflow",
-          "fm-gate-choice-line horizontal overflow",
-          "fm-gate-inner horizontal overflow",
           "span text: Activity",
-          "span vertical overflow",
-          "span vertical overflow",
-          "span vertical overflow",
-          "span vertical overflow",
-          "span vertical overflow",
-          "span vertical overflow",
-          "span vertical overflow",
           "span vertical overflow"
         ]
       },
@@ -2689,9 +2646,6 @@
           "data-crew-model-name vertical overflow",
           "data-crew-model-name vertical overflow",
           "data-crew-scene horizontal overflow",
-          "data-first-run-gate horizontal overflow",
-          "data-gate-choice horizontal overflow",
-          "data-gate-choices horizontal overflow",
           "data-gate-title vertical overflow",
           "data-organization horizontal overflow",
           "data-organization vertical overflow",
@@ -2709,11 +2663,7 @@
           "fm-crew-label-model vertical overflow",
           "fm-crew-label-model vertical overflow",
           "fm-crew-model-names horizontal overflow",
-          "fm-gate-choice-line horizontal overflow",
-          "fm-gate-inner horizontal overflow",
           "span text: Activity",
-          "span vertical overflow",
-          "span vertical overflow",
           "span vertical overflow"
         ]
       },
@@ -2734,13 +2684,8 @@
           "data-crew-model-name vertical overflow",
           "data-crew-model-name vertical overflow",
           "data-crew-scene horizontal overflow",
-          "data-first-run-gate horizontal overflow",
-          "data-gate-choice horizontal overflow",
-          "data-gate-choices horizontal overflow",
           "data-gate-title vertical overflow",
           "data-pf-count vertical overflow",
-          "div horizontal overflow",
-          "div horizontal overflow",
           "fm-crew-label-model horizontal overflow",
           "fm-crew-label-model horizontal overflow",
           "fm-crew-label-model horizontal overflow",
@@ -2749,14 +2694,8 @@
           "fm-crew-label-model vertical overflow",
           "fm-crew-label-model vertical overflow",
           "fm-crew-label-model vertical overflow",
-          "fm-crew-label-words horizontal overflow",
           "fm-crew-model-names horizontal overflow",
-          "fm-gate-choice-line horizontal overflow",
-          "fm-gate-inner horizontal overflow",
           "span text: Activity",
-          "span vertical overflow",
-          "span vertical overflow",
-          "span vertical overflow",
           "span vertical overflow"
         ]
       },
@@ -2777,9 +2716,6 @@
           "data-crew-model-name vertical overflow",
           "data-crew-model-name vertical overflow",
           "data-crew-scene horizontal overflow",
-          "data-first-run-gate horizontal overflow",
-          "data-gate-choice horizontal overflow",
-          "data-gate-choices horizontal overflow",
           "data-gate-title vertical overflow",
           "data-pf-count vertical overflow",
           "div horizontal overflow",
@@ -2793,8 +2729,6 @@
           "fm-crew-label-model vertical overflow",
           "fm-crew-label-model vertical overflow",
           "fm-crew-model-names horizontal overflow",
-          "fm-gate-choice-line horizontal overflow",
-          "fm-gate-inner horizontal overflow",
           "span text: Activity",
           "span vertical overflow"
         ]
@@ -2811,9 +2745,6 @@
           "data-crew-model-name vertical overflow",
           "data-crew-model-name vertical overflow",
           "data-crew-scene horizontal overflow",
-          "data-first-run-gate horizontal overflow",
-          "data-gate-choice horizontal overflow",
-          "data-gate-choices horizontal overflow",
           "data-gate-title vertical overflow",
           "fm-crew-label-model horizontal overflow",
           "fm-crew-label-model horizontal overflow",
@@ -2821,8 +2752,6 @@
           "fm-crew-label-model vertical overflow",
           "fm-crew-label-words horizontal overflow",
           "fm-crew-model-names horizontal overflow",
-          "fm-gate-choice-line horizontal overflow",
-          "fm-gate-inner horizontal overflow",
           "span horizontal overflow",
           "span text: Activity",
           "span vertical overflow"
@@ -2849,9 +2778,6 @@
           "data-crew-model-name vertical overflow",
           "data-crew-model-name vertical overflow",
           "data-crew-scene horizontal overflow",
-          "data-first-run-gate horizontal overflow",
-          "data-gate-choice horizontal overflow",
-          "data-gate-choices horizontal overflow",
           "data-gate-title vertical overflow",
           "data-pf-count vertical overflow",
           "div horizontal overflow",
@@ -2869,10 +2795,7 @@
           "fm-crew-label-model vertical overflow",
           "fm-crew-label-model vertical overflow",
           "fm-crew-model-names horizontal overflow",
-          "fm-gate-choice-line horizontal overflow",
-          "fm-gate-inner horizontal overflow",
           "span text: Activity",
-          "span vertical overflow",
           "span vertical overflow"
         ]
       },
@@ -2945,9 +2868,6 @@
           "data-crew-model-name vertical overflow",
           "data-crew-model-name vertical overflow",
           "data-crew-scene horizontal overflow",
-          "data-first-run-gate horizontal overflow",
-          "data-gate-choice horizontal overflow",
-          "data-gate-choices horizontal overflow",
           "data-gate-title vertical overflow",
           "fm-crew-label-model horizontal overflow",
           "fm-crew-label-model horizontal overflow",
@@ -3018,8 +2938,6 @@
           "fm-crew-label-words horizontal overflow",
           "fm-crew-label-words horizontal overflow",
           "fm-crew-model-names horizontal overflow",
-          "fm-gate-choice-line horizontal overflow",
-          "fm-gate-inner horizontal overflow",
           "span horizontal overflow",
           "span horizontal overflow",
           "span text: Activity",
@@ -3043,14 +2961,9 @@
           "data-crew-model-name horizontal overflow",
           "data-crew-model-name vertical overflow",
           "data-crew-scene horizontal overflow",
-          "data-first-run-gate horizontal overflow",
-          "data-gate-choice horizontal overflow",
-          "data-gate-choices horizontal overflow",
           "data-gate-title vertical overflow",
           "fm-crew-label-model horizontal overflow",
           "fm-crew-label-model vertical overflow",
-          "fm-gate-choice-line horizontal overflow",
-          "fm-gate-inner horizontal overflow",
           "span text: Activity",
           "span vertical overflow"
         ]
@@ -3066,9 +2979,6 @@
           "data-crew-formation vertical overflow",
           "data-crew-scene horizontal overflow",
           "data-crew-scene vertical overflow",
-          "data-first-run-gate horizontal overflow",
-          "data-gate-choice horizontal overflow",
-          "data-gate-choices horizontal overflow",
           "data-gate-title vertical overflow",
           "data-last-turn horizontal overflow",
           "data-last-turn vertical overflow",
@@ -3076,8 +2986,6 @@
           "data-last-turn-pair vertical overflow",
           "data-round horizontal overflow",
           "data-round vertical overflow",
-          "fm-gate-choice-line horizontal overflow",
-          "fm-gate-inner horizontal overflow",
           "span text: Activity",
           "span vertical overflow"
         ]
@@ -3115,9 +3023,6 @@
           "data-crew-formation vertical overflow",
           "data-crew-scene horizontal overflow",
           "data-crew-scene vertical overflow",
-          "data-first-run-gate horizontal overflow",
-          "data-gate-choice horizontal overflow",
-          "data-gate-choices horizontal overflow",
           "data-gate-title vertical overflow",
           "data-last-turn horizontal overflow",
           "data-last-turn vertical overflow",
@@ -3127,8 +3032,6 @@
           "data-last-turn-words horizontal overflow",
           "data-round horizontal overflow",
           "data-round vertical overflow",
-          "fm-gate-choice-line horizontal overflow",
-          "fm-gate-inner horizontal overflow",
           "span text: Activity",
           "span vertical overflow"
         ]
@@ -3205,9 +3108,6 @@
           "data-crew-model-name vertical overflow",
           "data-crew-model-name vertical overflow",
           "data-crew-scene horizontal overflow",
-          "data-first-run-gate horizontal overflow",
-          "data-gate-choice horizontal overflow",
-          "data-gate-choices horizontal overflow",
           "data-gate-title vertical overflow",
           "data-pf-count vertical overflow",
           "fm-crew-label-model horizontal overflow",
@@ -3218,8 +3118,6 @@
           "fm-crew-label-model vertical overflow",
           "fm-crew-label-model vertical overflow",
           "fm-crew-label-model vertical overflow",
-          "fm-gate-choice-line horizontal overflow",
-          "fm-gate-inner horizontal overflow",
           "span text: Activity",
           "span vertical overflow"
         ]
@@ -3236,9 +3134,6 @@
           "data-crew-formation vertical overflow",
           "data-crew-scene horizontal overflow",
           "data-crew-scene vertical overflow",
-          "data-first-run-gate horizontal overflow",
-          "data-gate-choice horizontal overflow",
-          "data-gate-choices horizontal overflow",
           "data-gate-title vertical overflow",
           "data-last-turn horizontal overflow",
           "data-last-turn vertical overflow",
@@ -3250,8 +3145,6 @@
           "data-round horizontal overflow",
           "data-round vertical overflow",
           "data-round vertical overflow",
-          "fm-gate-choice-line horizontal overflow",
-          "fm-gate-inner horizontal overflow",
           "span text: Activity",
           "span vertical overflow"
         ]
@@ -3440,14 +3333,9 @@
           "data-crew-formation vertical overflow",
           "data-crew-scene horizontal overflow",
           "data-crew-scene vertical overflow",
-          "data-first-run-gate horizontal overflow",
-          "data-gate-choice horizontal overflow",
-          "data-gate-choices horizontal overflow",
           "data-gate-title vertical overflow",
           "div horizontal overflow",
           "div horizontal overflow",
-          "fm-gate-choice-line horizontal overflow",
-          "fm-gate-inner horizontal overflow",
           "span text: Activity",
           "span text: Create your own panel",
           "span text: Tell your first mate what this should show",
@@ -3533,17 +3421,6 @@
       {
         "platform": "linux",
         "on": [
-          "ar-XB home/crew-under-rail",
-          "pl home/crew-under-rail"
-        ],
-        "issues": [
-          "data-crew-model-name horizontal overflow",
-          "data-crew-model-name horizontal overflow"
-        ]
-      },
-      {
-        "platform": "linux",
-        "on": [
           "ar-XB home/thread-settings-caret",
           "en-XA home/thread-settings-caret",
           "pl home/thread-settings-caret"
@@ -3570,52 +3447,6 @@
         "issues": [
           "data-card-files-count-line horizontal overflow",
           "data-card-files-count-line text: 14.1 MB"
-        ]
-      },
-      {
-        "platform": "linux",
-        "on": [
-          "en-XA home/card-overlay-message-alone",
-          "en-XA home/character-supernova",
-          "en-XA home/character-warp",
-          "en-XA home/conversation-long",
-          "en-XA home/crew-galaxy-hover",
-          "en-XA home/crew-link-back",
-          "en-XA home/crew-planes",
-          "en-XA home/crew-remote-away",
-          "en-XA home/crew-summary-tags",
-          "en-XA home/crewmate-tab-files",
-          "en-XA home/crewmate-tab-long",
-          "en-XA home/crewmate-tab-pending-send",
-          "en-XA home/crewmate-tab-streaming",
-          "en-XA home/first-launch",
-          "en-XA home/language-record",
-          "en-XA home/last-turn-whole-words",
-          "en-XA home/load-clock",
-          "en-XA home/past-card-draft-starter",
-          "en-XA home/project-focus-still-click",
-          "en-XA home/projects-tab-added-focus",
-          "en-XA home/quiet-messages-dark",
-          "en-XA home/quiet-messages-light",
-          "en-XA home/record-activity-ages",
-          "en-XA home/record-card-kinds",
-          "en-XA home/record-read-again",
-          "en-XA home/top-bar-pill-room",
-          "en-XA home/usage-cost-filters"
-        ],
-        "issues": [
-          "fm-gate-choice-line horizontal overflow"
-        ]
-      },
-      {
-        "platform": "linux",
-        "on": [
-          "en-XA home/crew-under-rail"
-        ],
-        "issues": [
-          "data-crew-model-name horizontal overflow",
-          "data-crew-model-name horizontal overflow",
-          "fm-gate-choice-line horizontal overflow"
         ]
       },
       {
@@ -3702,9 +3533,6 @@
           "fm-crew-label-model vertical overflow",
           "fm-crew-label-words horizontal overflow",
           "fm-crew-model-names horizontal overflow",
-          "span vertical overflow",
-          "span vertical overflow",
-          "span vertical overflow",
           "span vertical overflow"
         ]
       },
@@ -4001,7 +3829,15 @@
           "div horizontal overflow",
           "div horizontal overflow",
           "div vertical overflow",
-          "div vertical overflow",
+          "div vertical overflow"
+        ]
+      },
+      {
+        "platform": "mac",
+        "on": [
+          "ar-XB settings/automation"
+        ],
+        "issues": [
           "div vertical overflow"
         ]
       },
@@ -4010,16 +3846,40 @@
           "en-XA rule"
         ],
         "issues": [
-          "data-list-line horizontal overflow",
-          "data-list-line horizontal overflow",
-          "data-list-line horizontal overflow",
-          "data-list-line horizontal overflow",
           "data-settings-section horizontal overflow",
           "div vertical overflow",
           "span text: <local time>"
         ]
       },
       {
+        "platform": "mac",
+        "on": [
+          "en-XA rule"
+        ],
+        "issues": [
+          "data-list-line horizontal overflow",
+          "data-list-line horizontal overflow",
+          "data-list-line horizontal overflow",
+          "data-list-line horizontal overflow"
+        ]
+      },
+      {
+        "on": [
+          "en-XA settings/automation"
+        ],
+        "issues": [
+          "data-list-line text: <local time>",
+          "data-settings-section horizontal overflow",
+          "data-settings-tab-label horizontal overflow",
+          "data-settings-tab-label horizontal overflow",
+          "div horizontal overflow",
+          "div horizontal overflow",
+          "div vertical overflow",
+          "div vertical overflow"
+        ]
+      },
+      {
+        "platform": "mac",
         "on": [
           "en-XA settings/automation"
         ],
@@ -4028,17 +3888,7 @@
           "data-list-line horizontal overflow",
           "data-list-line horizontal overflow",
           "data-list-line horizontal overflow",
-          "data-list-line text: <local time>",
-          "data-list-overview horizontal overflow",
-          "data-settings-section horizontal overflow",
-          "data-settings-tab-label horizontal overflow",
-          "data-settings-tab-label horizontal overflow",
-          "div horizontal overflow",
-          "div horizontal overflow",
-          "div horizontal overflow",
-          "div vertical overflow",
-          "div vertical overflow",
-          "h2 vertical overflow"
+          "data-list-overview horizontal overflow"
         ]
       },
       {
@@ -4046,9 +3896,17 @@
           "pl rule"
         ],
         "issues": [
-          "data-list-line horizontal overflow",
           "data-settings-section horizontal overflow",
           "div vertical overflow"
+        ]
+      },
+      {
+        "platform": "mac",
+        "on": [
+          "pl rule"
+        ],
+        "issues": [
+          "data-list-line horizontal overflow"
         ]
       },
       {
@@ -4056,29 +3914,25 @@
           "pl settings/automation"
         ],
         "issues": [
-          "data-list-line horizontal overflow",
           "data-settings-section horizontal overflow",
           "div horizontal overflow",
           "div horizontal overflow",
           "div vertical overflow",
-          "div vertical overflow",
+          "div vertical overflow"
+        ]
+      },
+      {
+        "platform": "mac",
+        "on": [
+          "pl settings/automation"
+        ],
+        "issues": [
+          "data-list-line horizontal overflow",
           "div vertical overflow"
         ]
       }
     ],
     "settings/devices": [
-      {
-        "platform": "linux",
-        "on": [
-          "en-XA settings/devices"
-        ],
-        "issues": [
-          "data-devices horizontal overflow",
-          "data-devices-intro horizontal overflow",
-          "data-settings-section horizontal overflow",
-          "div horizontal overflow"
-        ]
-      },
       {
         "on": [
           "en-XA settings/devices"
@@ -4116,9 +3970,7 @@
         ],
         "issues": [
           "data-screen-label horizontal overflow",
-          "data-setting horizontal overflow",
-          "data-settings-column horizontal overflow",
-          "div horizontal overflow"
+          "data-settings-column horizontal overflow"
         ]
       },
       {
@@ -4246,8 +4098,7 @@
           "div horizontal overflow",
           "div horizontal overflow",
           "div vertical overflow",
-          "div vertical overflow",
-          "h2 vertical overflow"
+          "div vertical overflow"
         ]
       },
       {
@@ -4261,8 +4112,7 @@
           "div horizontal overflow",
           "div horizontal overflow",
           "div vertical overflow",
-          "div vertical overflow",
-          "h2 vertical overflow"
+          "div vertical overflow"
         ]
       }
     ],
@@ -4325,7 +4175,6 @@
           "data-projects-folder-path horizontal overflow",
           "div vertical overflow",
           "span vertical overflow",
-          "span vertical overflow",
           "span vertical overflow"
         ]
       },
@@ -4347,7 +4196,6 @@
           "div horizontal overflow",
           "span text: personal",
           "span vertical overflow",
-          "span vertical overflow",
           "span vertical overflow"
         ]
       },
@@ -4367,7 +4215,6 @@
         "issues": [
           "data-projects-folder-path horizontal overflow",
           "span vertical overflow",
-          "span vertical overflow",
           "span vertical overflow"
         ]
       }
@@ -4378,29 +4225,23 @@
           "ar-XB settings/runbooks"
         ],
         "issues": [
-          "data-list-name horizontal overflow",
-          "data-list-overview horizontal overflow",
           "data-settings-section horizontal overflow",
           "div horizontal overflow",
           "div horizontal overflow",
-          "div horizontal overflow",
           "div vertical overflow",
           "div vertical overflow",
-          "h2 vertical overflow",
           "span vertical overflow",
           "span vertical overflow"
         ]
       },
       {
-        "platform": "linux",
+        "platform": "mac",
         "on": [
-          "en-XA settings/runbooks"
+          "ar-XB settings/runbooks"
         ],
         "issues": [
-          "div horizontal overflow",
-          "div horizontal overflow",
-          "div horizontal overflow",
-          "div horizontal overflow"
+          "data-list-name horizontal overflow",
+          "data-list-overview horizontal overflow"
         ]
       },
       {
@@ -4408,27 +4249,48 @@
           "en-XA settings/runbooks"
         ],
         "issues": [
-          "data-list-name horizontal overflow",
-          "data-list-name horizontal overflow",
-          "data-list-name horizontal overflow",
-          "data-list-name horizontal overflow",
-          "data-list-name horizontal overflow",
-          "data-list-name horizontal overflow",
-          "data-list-overview horizontal overflow",
           "data-settings-section horizontal overflow",
           "data-settings-tab-label horizontal overflow",
           "data-settings-tab-label horizontal overflow",
           "div horizontal overflow",
           "div horizontal overflow",
-          "div horizontal overflow",
           "div vertical overflow",
           "div vertical overflow",
-          "h2 vertical overflow",
           "span vertical overflow",
           "span vertical overflow"
         ]
       },
       {
+        "platform": "mac",
+        "on": [
+          "en-XA settings/runbooks"
+        ],
+        "issues": [
+          "data-list-name horizontal overflow",
+          "data-list-name horizontal overflow",
+          "data-list-name horizontal overflow",
+          "data-list-name horizontal overflow",
+          "data-list-name horizontal overflow",
+          "data-list-name horizontal overflow",
+          "data-list-overview horizontal overflow"
+        ]
+      },
+      {
+        "on": [
+          "pl settings/runbooks"
+        ],
+        "issues": [
+          "data-settings-section horizontal overflow",
+          "div horizontal overflow",
+          "div horizontal overflow",
+          "div vertical overflow",
+          "div vertical overflow",
+          "span vertical overflow",
+          "span vertical overflow"
+        ]
+      },
+      {
+        "platform": "mac",
         "on": [
           "pl settings/runbooks"
         ],
@@ -4437,16 +4299,7 @@
           "data-list-name horizontal overflow",
           "data-list-name horizontal overflow",
           "data-list-name horizontal overflow",
-          "data-list-overview horizontal overflow",
-          "data-settings-section horizontal overflow",
-          "div horizontal overflow",
-          "div horizontal overflow",
-          "div horizontal overflow",
-          "div vertical overflow",
-          "div vertical overflow",
-          "h2 vertical overflow",
-          "span vertical overflow",
-          "span vertical overflow"
+          "data-list-overview horizontal overflow"
         ]
       }
     ],

@@ -84,6 +84,9 @@ export function inspectScreen(root: Element, authored: ReadonlySet<string> = new
       }
       if (depth) raw = text;
       if (!/\p{L}/u.test(raw)) return;
+      // Next to run leaves the weekday off today's time but keeps the same
+      // separator before the schedule. Count that clock as a finding too.
+      if (key === "data-list-line") raw = raw.trim().replace(/^(\d{1,2}:\d{2} [AP]M) ·$/, "$1");
       // A new scratch directory and a different wall clock are not new findings.
       const valueKey =
         key === "data-projects-folder-path"

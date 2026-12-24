@@ -187,11 +187,16 @@ export function ListPage({
   const [focused, setFocused] = useState<string | null>(null);
 
   useLayoutEffect(() => {
-    const measure = () => setPageWidth(page.current?.clientWidth ?? 0);
-    measure();
+    const box = page.current;
+    if (!box) return;
+    setPageWidth(box.clientWidth);
     if (typeof ResizeObserver === "undefined") return;
-    const observer = new ResizeObserver(measure);
-    if (page.current) observer.observe(page.current);
+    // The grid can end on a half pixel. Rounding its room up takes that half
+    // pixel out of the open entry when the list is at its widest.
+    const observer = new ResizeObserver(([entry]) => {
+      if (entry) setPageWidth(entry.contentRect.width);
+    });
+    observer.observe(box);
     return () => observer.disconnect();
   }, []);
 
@@ -356,7 +361,7 @@ export function ListPage({
           </div>
         </section>
       )}
-      {!narrow && <ListDivider width={width} onWidth={setWidth} />}
+      {!narrow && <ListDivider pageWidth={pageWidth} width={listWidth} onWidth={setWidth} />}
       {(!narrow || opened) && (
         <div data-list-entry="" data-list-held={held ? "" : undefined} inert={held}>
           <div data-list-entry-body="">
@@ -522,7 +527,7 @@ function Overview({
       {overview.sections?.map(
         (section) =>
           section.entries.length > 0 && (
-            <div key={section.title}>
+            <div key={section.title} data-list-overview-group="">
               <h3>{section.title}</h3>
               <ul aria-label={section.title}>{section.entries.map(row)}</ul>
             </div>

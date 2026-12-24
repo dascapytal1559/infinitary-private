@@ -5,6 +5,7 @@
    here. */
 
 .fm-devices-say {
+  overflow-wrap: anywhere;
   font-size: var(--text-sm);
   color: var(--fg-2);
   margin: -4px 0 12px;

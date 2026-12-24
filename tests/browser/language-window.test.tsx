@@ -137,6 +137,11 @@ test("Chat and Settings keep their words and controls in the smallest window", {
           for (const english of [AUTOMATION_UNREADABLE, "Running", "Paused", "Draft", "Done"])
             expect(panel.innerText).not.toMatch(new RegExp(`\\b${english}\\b`));
         } else await check.read("rule", panel, authored);
+        // In a one-column page the open rule replaces the list and stays
+        // open across tab changes. Start each language back at the list.
+        const back = panel.querySelector<HTMLElement>("[data-list-back]");
+        if (back) await userEvent.click(back);
+        await expect.poll(() => panel.querySelectorAll("[data-automation-row]").length).toBe(4);
       }
     }
     expect([...new Set(bridge.unanswered)]).toEqual([]);
