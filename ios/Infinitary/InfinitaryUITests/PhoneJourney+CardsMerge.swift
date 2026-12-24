@@ -200,7 +200,10 @@ extension PhoneJourney {
         showCard(title)
         XCTAssertTrue(cardHeading(title).waitForPresence(timeout: 10), app.debugDescription)
         XCTAssertEqual(app.buttons["card-task-key"].label, try XCTUnwrap(fixture["key"] as? String))
-        XCTAssertTrue(app.staticTexts["card-model"].exists)
+        // The captain's words: the head names the task's model, and a chip by the time names another writer.
+        let writer = app.staticTexts["card-writer"]
+        XCTAssertEqual(writer.label.lowercased(), "sonnet 5.5", app.debugDescription)
+        XCTAssertNotEqual(app.staticTexts["card-model"].label.lowercased(), "sonnet 5.5")
         XCTAssertTrue(app.staticTexts["card-place"].exists)
         XCTAssertTrue(app.staticTexts["card-revised"].exists)
         XCTAssertTrue(app.buttons["put-aside-card"].exists)

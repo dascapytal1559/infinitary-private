@@ -87,6 +87,7 @@ type Row = {
   title: string;
   meta: string;
   model: string | null;
+  model_id: string | null;
   model_effort: Card["modelEffort"] | null;
   place: string | null;
   body: string;
@@ -191,6 +192,7 @@ function fromRow(row: Row): Card | undefined {
     title: row.title,
     meta: row.meta,
     ...(row.model ? { model: row.model } : {}),
+    ...(row.model_id ? { modelId: row.model_id } : {}),
     ...(row.model_effort ? { modelEffort: row.model_effort } : {}),
     ...(row.place ? { place: row.place } : {}),
     body: row.body,
@@ -271,8 +273,8 @@ export class CardStore {
   upsert(card: Card): void {
     this.db
       .prepare(
-        `INSERT INTO cards (id, task_id, kind, author, priority, title, meta, model, model_effort, place, body, actions_json, status, created_at, pictures_json, awaiting, sent_back_at, width, lifecycle_id, offer_id, attachment_json, risk_json, replies, holds_place, required_actions_json, review_task_id, minimized, continues, answering, answered_by, after_merge_json, files_json, live_reads_json, priority_card)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        `INSERT INTO cards (id, task_id, kind, author, priority, title, meta, model, model_effort, place, body, actions_json, status, created_at, pictures_json, awaiting, sent_back_at, width, lifecycle_id, offer_id, attachment_json, risk_json, replies, holds_place, required_actions_json, review_task_id, minimized, continues, answering, answered_by, after_merge_json, files_json, live_reads_json, priority_card, model_id)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
          ON CONFLICT(id) DO UPDATE SET
            kind = excluded.kind,
            author = excluded.author,
@@ -305,7 +307,8 @@ export class CardStore {
            after_merge_json = excluded.after_merge_json,
            files_json = excluded.files_json,
            live_reads_json = excluded.live_reads_json,
-           priority_card = excluded.priority_card`,
+           priority_card = excluded.priority_card,
+           model_id = excluded.model_id`,
       )
       .run(
         card.id,
@@ -347,6 +350,7 @@ export class CardStore {
             })
           : null,
         card.priorityCard ? 1 : null,
+        card.modelId ?? null,
       );
   }
 
@@ -394,6 +398,27 @@ export class CardStore {
       }
       this.upsert(card);
     })();
+  }
+
+  /**
+   * When the version `card` shows was written: `createdAt` keeps the first
+   * version's time, so it is the moment the version before it was replaced.
+   * `head` is false for an older version still on the stage.
+   */
+  writtenAt(card: Card, head: boolean): number {
+    const older = head
+      ? undefined
+      : (prepared(
+          this.db,
+          // i18n-exempt: SQL, never shown to a person
+          "SELECT revision FROM card_revisions WHERE card_id = ? AND title = ? AND body = ? ORDER BY revision DESC LIMIT 1",
+        ).get(card.id, card.title, card.body) as { revision: number } | undefined);
+    const { at } = prepared(
+      this.db,
+      // i18n-exempt: SQL, never shown to a person
+      "SELECT MAX(replaced_at) AS at FROM card_revisions WHERE card_id = ? AND revision < ?",
+    ).get(card.id, older?.revision ?? Number.MAX_SAFE_INTEGER) as { at: number | null };
+    return at ?? card.createdAt;
   }
 
   history(cardId: string): CardRevision[] {

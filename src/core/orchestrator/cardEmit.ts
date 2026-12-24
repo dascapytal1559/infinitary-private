@@ -77,6 +77,7 @@ type EmitContext = {
   author: "crewmate" | "firstmate";
   meta: string;
   model?: string;
+  modelId?: string;
   modelEffort?: WritingModel["modelEffort"];
   place?: string;
   /**
@@ -108,7 +109,7 @@ export class CardEmits {
     taskId: string,
     input: EmittedCardInput,
     meta: string,
-    model?: string,
+    writer?: string | WritingModel,
     place?: string,
     asksAgain = true,
   ): string {
@@ -127,7 +128,7 @@ export class CardEmits {
       ...(builderId ? { factsOf: builderId } : {}),
       author: "crewmate",
       meta,
-      ...(model ? { model } : {}),
+      ...(typeof writer === "string" ? (writer ? { model: writer } : {}) : writer),
       ...(place ? { place } : {}),
       ...(asksAgain ? {} : { asksAgain: false as const }),
       mintId: () => {
@@ -759,6 +760,7 @@ export function buildEmittedCard(
     author: "crewmate" | "firstmate";
     meta: string;
     model?: string;
+    modelId?: string;
     modelEffort?: WritingModel["modelEffort"];
     place?: string;
   },
@@ -805,6 +807,7 @@ export function buildEmittedCard(
     title: input.title,
     meta: context.meta,
     ...(context.model ? { model: context.model } : {}),
+    ...(context.modelId ? { modelId: context.modelId } : {}),
     ...(context.modelEffort ? { modelEffort: context.modelEffort } : {}),
     ...(context.place ? { place: context.place } : {}),
     body: input.body,

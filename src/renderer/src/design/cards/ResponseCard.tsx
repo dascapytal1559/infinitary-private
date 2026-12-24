@@ -135,6 +135,11 @@ export type ResponseCardProps = {
    */
   revised?: React.ReactNode;
   /**
+   * The model that wrote the version shown, when the head names another: a
+   * small chip that leads the revised line.
+   */
+  writer?: string;
+  /**
    * The "You asked" line under the title and the revised line: when the
    * captain sent the message the card is about and their words, the start
    * of a long message with a control that opens the rest (design skill
@@ -287,6 +292,7 @@ export function ResponseCard({
   surface = true,
   headExtra,
   revised,
+  writer,
   asked,
   unsafeData,
   footer,
@@ -542,7 +548,7 @@ export function ResponseCard({
             )}
           </div>
         )}
-        {!bare && !chrome && revised && (
+        {!bare && !chrome && (revised || writer) && (
           <div
             data-card-revised=""
             style={{
@@ -557,6 +563,23 @@ export function ResponseCard({
               textOverflow: "ellipsis",
             }}
           >
+            {writer && (
+              <span
+                data-card-writer=""
+                style={{
+                  display: "inline-block",
+                  marginInlineEnd: 6,
+                  padding: "0 var(--space-1)",
+                  border: "1px solid var(--line-2)",
+                  borderRadius: 4,
+                  fontSize: 10,
+                  textTransform: "uppercase",
+                  letterSpacing: "var(--tracking-label)",
+                }}
+              >
+                {writer}
+              </span>
+            )}
             {revised}
           </div>
         )}

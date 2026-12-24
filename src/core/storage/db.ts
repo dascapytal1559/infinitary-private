@@ -11,6 +11,7 @@ import {
   addCardLiveReads,
   clearInterimAnswers,
 } from "./cardMigrations";
+import { addCardModelIdColumn } from "./cardModelIdColumn";
 import { createComputerReadingsTable } from "./computerReadingsTable";
 import { addOriginalCaptainText } from "./correctionMigrations";
 import { createTaskFrontCardsTable } from "./frontCardsTable";
@@ -268,6 +269,7 @@ function migrate(db: AppDatabase, throughVersion?: number, deferQueryIndexes = f
     createComputerReadingsTable(db);
     createTaskFrontCardsTable(db);
     addPriorityCardColumn(db);
+    addCardModelIdColumn(db);
   }
   // An edit to views.ts reaches an existing database without a migration of
   // its own: the views are derived, so a drift is re-created, never altered.

@@ -81,6 +81,7 @@ import type {
   PhoneTouchOutcome,
 } from "./phoneKeyboard";
 import { LAUNCH_HOME_NAME, phoneLaunchWorld, prepareLaunchHome } from "./phoneLaunchWorld";
+import { MERGE_AFTER_AND_RISK, MERGE_WRITER } from "./phoneMergeCard";
 import { raiseMoveCard, showMoveCardPast } from "./phoneMoveCard";
 import { phoneMoveReachControls } from "./phoneMoveReach";
 import { phoneNewCards } from "./phoneNewCards";
@@ -1477,6 +1478,7 @@ export async function startPhoneHome(
             id: "phone-merge",
             title: "Keep the harbour chart's north entrance clear",
             status: "idle",
+            model: { provider: "anthropic", id: "claude-opus-5-6" },
           });
           // The crew's own writer, as a crewmate's completion card reaches it; the supervisor's emit needs a live session.
           const cards = core.services.supervisor.cards;
@@ -1485,40 +1487,7 @@ export async function startPhoneHome(
             title: "Merge the north entrance chart",
             body: `${lead}<h3>Why</h3><p>You asked for the north entrance to stay clear on the next chart.</p>
               <h3>What changed</h3><p>The chart marks the north entrance as kept clear at every tide.</p>${extra}`,
-            requiredActions: [
-              {
-                id: "harbour-notice",
-                target: "Harbour office",
-                title: "Post the new chart at the harbour office",
-                consequence: "Skippers keep reading the old chart until it is posted.",
-                whyOnlyYou: "The crew cannot reach the noticeboard inside the harbour office.",
-                instructions: ["Print the new chart and pin it beside the old one."],
-                criterion: "The new chart hangs at the harbour office.",
-                prerequisites: [],
-                completion: { kind: "manual" as const, label: "Posted" },
-              },
-            ],
-            // INF-3149: the crew's own step shows on the phone too, after the captain's.
-            afterMerge: [
-              {
-                title: "Continue: Send the new chart to the pilot boats",
-                goal: "Every pilot boat carries the chart with the north entrance kept clear.",
-              },
-            ],
-            risk: {
-              declared: {
-                blast: { level: "low" as const, why: "One chart layer" },
-                behavior: {
-                  level: "medium" as const,
-                  why: "The north entrance reads as kept clear by default",
-                },
-                undo: { level: "low" as const, why: "Revert and done" },
-                evidence: { level: "low" as const, why: "Shown on the chart at every tide" },
-                sensitivity: { level: "low" as const, why: "None" },
-                novelty: { level: "low" as const, why: "Edits the existing chart layer" },
-                deps: { level: "low" as const, why: "Nothing added" },
-              },
-            },
+            ...MERGE_AFTER_AND_RISK,
             actions: [
               { id: "later", label: "Not yet" },
               {
@@ -1533,7 +1502,7 @@ export async function startPhoneHome(
             merging.id,
             story(""),
             merging.title,
-            "Sonnet 5.5",
+            MERGE_WRITER,
             "on Mac mini",
           );
           // The crewmate's turn ends, which brings its card to the stage.
@@ -1561,7 +1530,7 @@ export async function startPhoneHome(
               answersMessage: tideQuestion.id,
             },
             merging.title,
-            "Sonnet 5.5",
+            MERGE_WRITER,
             "on Mac mini",
           );
           cards.closeOut({ kind: "crewmate", taskId: merging.id }, "idle");

@@ -21,6 +21,7 @@ import { saidMark } from "@shared/i18n/said";
 import { runWithCarried } from "@shared/liveValidation";
 import { mergeActionsOf } from "@shared/mergeHeld";
 import { isForkReview, type MergeReview } from "@shared/mergeReview";
+import { offeringKey } from "@shared/modelSlots";
 import { hostedPresentation } from "@shared/presentationDestination";
 import { opensPullRequest, type RepoDelivery } from "@shared/repos";
 import type { Rigor } from "@shared/rigor";
@@ -1043,6 +1044,7 @@ export class CrewmateCards {
       const withReason = reason
         ? { ...card, body: `<p>${saidMark(reason)}</p>${card.body}` }
         : card;
+      const served = task.session?.modelRef();
       const id = this.host.cards.emitCrewmateCard(
         task.id,
         withPlanCritique(
@@ -1052,7 +1054,10 @@ export class CrewmateCards {
           risk ? { ...withReason, risk } : withReason,
         ),
         task.title,
-        task.session?.modelLabel() ?? task.session?.modelRef()?.id ?? "Unknown model",
+        {
+          model: task.session?.modelLabel() ?? served?.id ?? "Unknown model",
+          ...(served ? { modelId: offeringKey(served) } : {}),
+        },
         this.host.cardPlace(task.id),
         this.takesChange(task.id, CARD_ASKS_AGAIN),
       );

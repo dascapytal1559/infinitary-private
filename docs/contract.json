@@ -34562,6 +34562,12 @@
             "model": {
               "type": "string"
             },
+            "modelId": {
+              "type": "string"
+            },
+            "writtenAt": {
+              "type": "number"
+            },
             "modelEffort": {
               "type": "string",
               "enum": [
@@ -36680,6 +36686,12 @@
               },
               "model": {
                 "type": "string"
+              },
+              "modelId": {
+                "type": "string"
+              },
+              "writtenAt": {
+                "type": "number"
               },
               "modelEffort": {
                 "type": "string",
@@ -43287,6 +43299,12 @@
                 },
                 "model": {
                   "type": "string"
+                },
+                "modelId": {
+                  "type": "string"
+                },
+                "writtenAt": {
+                  "type": "number"
                 },
                 "modelEffort": {
                   "type": "string",
@@ -93262,6 +93280,16 @@
                     }
                   ]
                 },
+                "modelLabel": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
                 "tier": {
                   "anyOf": [
                     {
@@ -95776,6 +95804,16 @@
               }
             ]
           },
+          "modelLabel": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "tier": {
             "anyOf": [
               {
@@ -98194,6 +98232,16 @@
                     }
                   ]
                 },
+                "modelLabel": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
                 "tier": {
                   "anyOf": [
                     {
@@ -100579,6 +100627,16 @@
                   ]
                 },
                 "model": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "modelLabel": {
                   "anyOf": [
                     {
                       "type": "string"
@@ -103987,16 +104045,6 @@
               }
             ]
           },
-          "modelLabel": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
           "modelReason": {
             "type": "object",
             "properties": {
@@ -106581,6 +106629,7 @@
           "children",
           "assignee",
           "model",
+          "modelLabel",
           "tier",
           "repo",
           "delivery",
@@ -106597,7 +106646,6 @@
           "skippedPlanBecause",
           "brief",
           "outcome",
-          "modelLabel",
           "cards",
           "events",
           "activityLog",
@@ -108774,6 +108822,16 @@
               ]
             },
             "model": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "modelLabel": {
               "anyOf": [
                 {
                   "type": "string"
@@ -111190,6 +111248,16 @@
               ]
             },
             "model": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "modelLabel": {
               "anyOf": [
                 {
                   "type": "string"
@@ -186294,6 +186362,12 @@
             "model": {
               "type": "string"
             },
+            "modelId": {
+              "type": "string"
+            },
+            "writtenAt": {
+              "type": "number"
+            },
             "modelEffort": {
               "type": "string",
               "enum": [
@@ -190534,6 +190608,16 @@
                     }
                   ]
                 },
+                "modelLabel": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
                 "tier": {
                   "anyOf": [
                     {
@@ -192990,6 +193074,16 @@
                   ]
                 },
                 "model": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "modelLabel": {
                   "anyOf": [
                     {
                       "type": "string"

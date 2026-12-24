@@ -260,7 +260,7 @@ export function tiersOf(
  * the record's own read.
  */
 export function viewOf(
-  options: Pick<TaskProtocolOptions, "tasks" | "cards">,
+  options: Pick<TaskProtocolOptions, "tasks" | "cards" | "modelLabel">,
   record: TaskRecord,
   graph: Graph,
   tiers: ReadonlyMap<string, Slot>,
@@ -424,6 +424,12 @@ export function viewOf(
     children: graph.children.get(record.id) ?? { total: 0, closed: 0 },
     assignee: record.assignee,
     model: record.model,
+    ...(record.model && !TaskService.isClosed(record)
+      ? {
+          modelLabel:
+            options.modelLabel?.(record.model) ?? record.model.slice(record.model.indexOf("/") + 1),
+        }
+      : {}),
     tier: tiers.get(record.id) ?? null,
     repo: repo
       ? {

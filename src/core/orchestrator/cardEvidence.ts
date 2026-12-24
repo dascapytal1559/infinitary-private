@@ -512,7 +512,12 @@ export class CardEvidence {
 
 /** An identical re-emit (a thread reply included) keeps the offer's recorded writer. */
 export function withRevisionWriter(previous: Card, revised: Card): Card {
-  const kept = { ...revised, model: previous.model, modelEffort: previous.modelEffort };
+  const kept = {
+    ...revised,
+    model: previous.model,
+    modelId: previous.modelId,
+    modelEffort: previous.modelEffort,
+  };
   return offerFingerprint(kept) === offerFingerprint(previous) ? kept : revised;
 }
 

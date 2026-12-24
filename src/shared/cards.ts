@@ -632,6 +632,24 @@ export function cardModelWords(card: Pick<Card, "model" | "modelEffort">): strin
     : card.model;
 }
 
+/**
+ * The models a crewmate's card about a task names: the head chip reads the
+ * task's current model, and `writer` is set when another model wrote the
+ * version shown. Any other card, a task with no model yet, and a home that
+ * does not name the task's model keep the card's saved one on the head.
+ */
+export function cardHeadModels(
+  card: Pick<Card, "author" | "model" | "modelId" | "modelEffort">,
+  task: { model: string | null; modelLabel?: string | null } | null | undefined,
+): { head?: string; writer?: string } {
+  const saved = cardModelWords(card);
+  if (card.author !== "crewmate" || !task?.model || !task.modelLabel) return { head: saved };
+  return {
+    head: task.modelLabel,
+    ...(card.modelId && card.modelId !== task.model ? { writer: saved } : {}),
+  };
+}
+
 /** How a card's meta line reads: the first mate's own cards say who wrote them in words, never the stored name. */
 export function cardMetaWords(meta: string): string {
   return meta === FIRSTMATE_CARD_META ? "first mate" : meta;
@@ -708,6 +726,17 @@ export const cardSchema = z.strictObject({
    * card with no model to name and on every card written before it.
    */
   model: z.string().optional(),
+  /**
+   * The `provider/id` of the model that wrote this version of a crewmate's
+   * card, compared with its task's current model; absent on a card written
+   * before it was kept.
+   */
+  modelId: z.string().optional(),
+  /**
+   * When this version was written, where `createdAt` keeps the first one's
+   * time. Host-computed on the stage's snapshot, never an author's.
+   */
+  writtenAt: z.number().optional(),
   modelEffort: reasoningSchema.shape.level.optional(),
   /**
    * Where its task runs, for a crewmate's card from a task on a computer

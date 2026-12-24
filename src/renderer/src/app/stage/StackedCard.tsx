@@ -8,8 +8,8 @@ import {
   type CardActionSource,
   type CardPressInput,
   type CardWidth,
+  cardHeadModels,
   cardMetaWords,
-  cardModelWords,
   cardTakesReplies,
   firstmateOwnCard,
   isPriorityCard,
@@ -71,7 +71,7 @@ import { playCardSound, stopCardSound, useCardSound } from "../../cards/playingS
 import { QuestionStepper } from "../../cards/QuestionStepper";
 import { QUESTION_EVENT } from "../../cards/questionEvent";
 import { noteAsking, sendFromQuestion } from "../../cards/questionSend";
-import { revisedLine } from "../../cards/revisedLine";
+import { clock, revisedLine } from "../../cards/revisedLine";
 import { SecretAskFields } from "../../cards/SecretAskFields";
 import { SecretBringPicks } from "../../cards/SecretBringPicks";
 import { StepPasswordField } from "../../cards/StepPasswordField";
@@ -415,6 +415,7 @@ export function StackedCard({
   const meta = cardMetaWords(card.meta);
   const found = useCardTask(card);
   const task = firstmate ? null : found;
+  const models = cardHeadModels(card, task);
   const groups = footerGroups(card.actions);
   const [discardOffer, askDiscard] = useState<string | null>(null);
   const offer = JSON.stringify([card.id, card.lifecycleId, card.offerId, card.currentUpdateId]);
@@ -803,8 +804,15 @@ export function StackedCard({
         reviewFinding={Boolean(card.reviewTaskId)}
         quick={card.quick}
         place={card.place}
-        model={cardModelWords(card)}
-        revised={card.changes ? revisedLine(card.changes) : undefined}
+        model={models.head}
+        writer={models.writer}
+        revised={
+          card.changes
+            ? revisedLine(card.changes)
+            : models.writer && card.writtenAt !== undefined
+              ? clock(card.writtenAt, Date.now())
+              : undefined
+        }
         asked={
           card.asked ? (
             <AskedLine
