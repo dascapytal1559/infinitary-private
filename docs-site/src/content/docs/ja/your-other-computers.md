@@ -17,7 +17,7 @@ source:
   "#add-a-computer-that-only-takes-work":
     "5984b9c3f468ad3f"
   "#a-computer-that-runs-work":
-    "5e6b34f3b4a34ac8"
+    "2c18959d14c9e39d"
   "#keep-a-computer-awake-while-it-works":
     "b15bd2620c0aef19"
   "#disk-space-on-a-computer-that-runs-work":
@@ -203,7 +203,7 @@ Linux のコンピューターは、誰かが使っているかどうかを判�
 作業を実行するコンピューターを削除すると、まだマージされていない作業が先に戻されます。
 
 コンピューターの行にある **Infinitary を再起動** は、終了して開き直すのと同じように、そこで Infinitary をもう一度起動します。そこでは何も変わりません。
-まずクルーの作業を最大 1 分保存し、保存中は **再起動をキャンセル** で再起動を取りやめられます。
+まずクルーの作業を最大 1 分保存し、保存中は **後で再起動** で再起動を取りやめられます。
 アドレスで追加したコンピューターはあなたの SSH で再起動するので、そこで Infinitary が止まっていても再起動できます。
 頼めば一等航海士も再起動できます。
 

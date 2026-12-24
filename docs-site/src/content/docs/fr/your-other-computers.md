@@ -17,7 +17,7 @@ source:
   "#add-a-computer-that-only-takes-work":
     "5984b9c3f468ad3f"
   "#a-computer-that-runs-work":
-    "5e6b34f3b4a34ac8"
+    "2c18959d14c9e39d"
   "#keep-a-computer-awake-while-it-works":
     "b15bd2620c0aef19"
   "#disk-space-on-a-computer-that-runs-work":
@@ -199,7 +199,7 @@ Appuyez sur **+ Sous un autre utilisateur** pour créer sa commande.
 Retirer un ordinateur qui exécute le travail ramène d’abord son travail non fusionné.
 
 **Redémarrer Infinitary** sur la ligne d’un ordinateur relance Infinitary là-bas, comme le quitter et le rouvrir, sans rien y changer.
-Le travail de son équipage est d’abord enregistré, pendant une minute au plus, et **Annuler le redémarrage** abandonne le redémarrage pendant l’enregistrement.
+Le travail de son équipage est d’abord enregistré, pendant une minute au plus, et **Redémarrer plus tard** abandonne le redémarrage pendant l’enregistrement.
 Un ordinateur ajouté par son adresse redémarre par votre SSH, ce qui fonctionne même quand Infinitary y est bloqué.
 Votre second peut aussi en redémarrer un quand vous le lui demandez.
 

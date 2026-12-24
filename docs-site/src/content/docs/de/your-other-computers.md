@@ -17,7 +17,7 @@ source:
   "#add-a-computer-that-only-takes-work":
     "5984b9c3f468ad3f"
   "#a-computer-that-runs-work":
-    "5e6b34f3b4a34ac8"
+    "2c18959d14c9e39d"
   "#keep-a-computer-awake-while-it-works":
     "b15bd2620c0aef19"
   "#disk-space-on-a-computer-that-runs-work":
@@ -199,7 +199,7 @@ Drück **+ Als anderer Benutzer**, um seinen Befehl zu erstellen.
 Wenn du einen Computer entfernst, der Arbeit ausführt, kommt seine nicht zusammengeführte Arbeit zuerst zurück.
 
 **Infinitary neu starten** in der Zeile eines Computers startet Infinitary dort neu, als würdest du es beenden und öffnen, ohne dort etwas zu ändern.
-Die Arbeit seiner Crew wird zuerst gesichert, höchstens eine Minute lang, und **Neustart abbrechen** lässt den Neustart fallen, solange gesichert wird.
+Die Arbeit seiner Crew wird zuerst gesichert, höchstens eine Minute lang, und **Später neu starten** lässt den Neustart fallen, solange gesichert wird.
 Ein Computer, den du über seine Adresse hinzugefügt hast, startet über dein SSH neu, was auch funktioniert, wenn Infinitary dort hängt.
 Dein erster Offizier kann einen auch neu starten, wenn du ihn darum bittest.
 

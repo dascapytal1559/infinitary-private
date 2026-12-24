@@ -1,9 +1,17 @@
 {
-  "entries": [],
-  "exclusions": [
+  "entries": [
     {
-      "id": "cancel-restart-label",
-      "reason": "Renames one button label on the Devices tab from Restart later to Cancel restart in every language; the button does what it did before and the docs pages already carry the new word."
+      "id": "fork-cancel-restart",
+      "kind": "improvement",
+      "title": "Cancel restart",
+      "body": "The button that lets a restart go reads Cancel restart in place of Restart later, on a computer's row in Settings, Devices, and on the update panel when a new build is ready.",
+      "area": "fork",
+      "noPicture": "A fork build's note shows no pictures.",
+      "noDocsSite": "This fork publishes no help site.",
+      "provenance": {
+        "origin": "change"
+      }
     }
-  ]
+  ],
+  "exclusions": []
 }
