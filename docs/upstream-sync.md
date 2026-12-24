@@ -37,7 +37,21 @@ Nothing in a sync pushes to `upstream` or installs `/Applications/Infinitary.app
 12. Commit the merge as `chore(fork): sync with upstream main (<short-sha>, <N> commits)`, listing kept departures, resolved overlaps and any captain decisions in the body.
 13. Run `fork/ledger.sh`, which prints each fork commit with no row id and each changed file no row names, and nothing when all are accounted for.
     For each line, name the row, add one, or put upstream's text back; a commit already on `main` gets its row id in `fork/commit-features.tsv`.
-14. Run the checks for the time of day, then deliver through the local-only merge card and report.
+14. List the workflows the sync adds: `git diff --no-renames --name-only --diff-filter=A <sync commit>^1 <sync commit> -- .github/workflows`, which also lists a renamed file, since GitHub reads a new name as a new workflow.
+    Keep each one that starts itself, by any trigger besides `workflow_call`, for "Workflows a sync adds" below.
+15. Run the checks for the time of day, then deliver through the local-only merge card and report.
+
+## Workflows a sync adds
+
+The repository `origin` names is public, and only the workflows the fork chose run there (`FORK.md`, "The phone lines", "The sign-in").
+GitHub turns a workflow on the first time its file reaches a repository, and the app pushes `main` to `origin` within a minute of each local merge, so a new upstream workflow would otherwise run on its next push, schedule or event.
+A workflow whose only trigger is `workflow_call` runs only when a workflow that is on calls it, so it stays as GitHub leaves it.
+
+When step 14 kept any, the sync's change story carries one `afterMerge` step for a crewmate in this project that, once `origin`'s `main` holds the sync commit:
+
+1. Turns each off: `infinitary-forge-axi write --method PUT --path /repos/<owner>/<repo>/actions/workflows/<file name>/disable`, which sends it or asks the captain on the app's write card.
+2. Cancels each of its runs still queued or in progress: `infinitary-forge-axi read --path "/repos/<owner>/<repo>/actions/workflows/<file name>/runs?status=in_progress"` (and `status=queued`), then `infinitary-forge-axi write --method POST --path /repos/<owner>/<repo>/actions/runs/<run id>/cancel`.
+3. Reads `/repos/<owner>/<repo>/actions/workflows/<file name>` and confirms each `state` reads `disabled_manually`.
 
 ## Conflict rules
 
@@ -82,4 +96,5 @@ After every sync:
 2. Fork departures kept untouched, departures adapted onto upstream refactors and departures moved to "Superseded by upstream" or changed by captain choice.
 3. Database migration slots preserved and any data backfills added.
 4. Exact checks run and outcomes, plus any fix tasks filed during a goodnight run.
-5. Confirmation that nothing was installed or pushed to upstream.
+5. Each workflow the sync adds that starts itself, and the `afterMerge` step that turns it off on `origin`.
+6. Confirmation that nothing was installed or pushed to upstream.
