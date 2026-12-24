@@ -1,7 +1,7 @@
 import { FORK_AREAS, forkFeatures, SUPERSEDED } from "@shared/forkFeatures";
 import { renderToStaticMarkup } from "react-dom/server";
 import { expect, it } from "vitest";
-import { ForkTab } from "./ForkTab";
+import { FeaturePictures, ForkTab } from "./ForkTab";
 
 /**
  * The captain: "Make a HTML version and add it as a section in settings so I
@@ -49,4 +49,28 @@ it("keeps the features upstream superseded, greyed out after every area", () => 
   // Every row after the group's head is grey, and no other group follows it.
   expect(superseded.split("data-list-row=")).toHaveLength(superseded.split("data-quiet").length);
   expect(superseded).not.toContain("data-list-group=");
+});
+
+/** The captain: "attach screenshots ... before and after where that shows the change". */
+it("draws a feature's before and after pictures with their captions, and nothing without any", () => {
+  const pictures = new Map([["project-suns", { before: "/b.png", after: "/a.png" }]]);
+  const shown = renderToStaticMarkup(
+    <FeaturePictures id="project-suns" name="Project suns" pictures={pictures} />,
+  );
+  expect(shown).toContain('src="/b.png" alt="Project suns · Before"');
+  expect(shown).toContain('src="/a.png" alt="Project suns · After"');
+  expect(
+    renderToStaticMarkup(
+      <FeaturePictures id="crew-motion" name="Crew motion" pictures={pictures} />,
+    ),
+  ).toBe("");
+});
+
+it("shows an after picture alone with no caption", () => {
+  const pictures = new Map([["panel-spacing", { after: "/c.png" }]]);
+  const shown = renderToStaticMarkup(
+    <FeaturePictures id="panel-spacing" name="Panel spacing" pictures={pictures} />,
+  );
+  expect(shown).toContain('alt="Panel spacing"');
+  expect(shown).not.toContain("figcaption");
 });

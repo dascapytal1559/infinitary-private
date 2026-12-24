@@ -1,0 +1,17 @@
+{
+  "entries": [
+    {
+      "id": "fork-feature-pictures",
+      "kind": "improvement",
+      "title": "Pictures on the fork's features",
+      "body": "A feature in Settings, Features, with a picture shows it under its description, small, and shows the same view as upstream has it beside it where that view exists there.",
+      "area": "fork",
+      "noPicture": "A fork build's note shows no pictures.",
+      "noDocsSite": "This fork publishes no help site.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}
