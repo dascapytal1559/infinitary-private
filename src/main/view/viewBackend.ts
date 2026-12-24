@@ -1,11 +1,7 @@
 import { createServer, type Server } from "node:http";
 import type { Socket } from "node:net";
 import type { BrowserViewer } from "@core/browser/browserViews";
-import {
-  AUTOMATION_SEVERAL_TIMES,
-  AUTOMATION_STARTS_TASK,
-  previewArgsFor,
-} from "@core/connection/automationCompatibility";
+import { AUTOMATION_SEVERAL_TIMES, previewArgsFor } from "@core/connection/automationCompatibility";
 import {
   HOME_ADDED_ADDRESSES,
   MCP_OWN_APPS,
@@ -112,6 +108,7 @@ import { signInRequestForHome } from "./legacySignInChannels";
 import { MacApprover } from "./macApprover";
 import { namedHere, namedHereError } from "./namedHere";
 import { notificationArgsFor, notificationCardsFrom } from "./notificationCards";
+import { refuseForOlderHome } from "./olderHomeRefusals";
 import { answerOwnApp, OWN_APP } from "./ownApp";
 import { PairedClipboard } from "./pairedClipboard";
 import { panelReadArgsFor } from "./panelReadNames";
@@ -134,8 +131,6 @@ const PANEL_SETTINGS = contractChange("panel-settings-from-a-view");
 const FILE_REFERENCES = contractChange("message-file-references");
 /** A project's name and tags changed from here (`paired-project-edits.md`). */
 const PAIRED_PROJECT_EDITS = contractChange("paired-project-edits");
-const PROJECT_ICONS = contractChange("project-icons");
-const PROJECT_GROUPS = contractChange("project-groups");
 /** A home that keeps a custom connection's allowance reader (`custom-allowance-reader.md`). */
 const CUSTOM_ALLOWANCE_READER = contractChange("custom-allowance-reader");
 /** A home that carries a work computer's sign-in with another account there (`computer-sign-in-another.md`). */
@@ -1028,28 +1023,13 @@ export class ViewBackend {
       throw new Error(
         `Update Infinitary on ${HOME.the} before changing a project's name or tags here.`,
       );
-    if (
-      channel === "inf:projects:set-icon" &&
-      !listsChange(this.link.state().homeChanges, PROJECT_ICONS)
-    )
-      throw new Error(`Update Infinitary on ${HOME.the} before changing a project's icon here.`);
-    if (
-      channel.startsWith("inf:projects:groups") &&
-      !listsChange(this.link.state().homeChanges, PROJECT_GROUPS)
-    )
-      throw new Error(`Update Infinitary on ${HOME.the} before changing project groups here.`);
     // An older home reads a schedule strictly, and would refuse further times in its own words.
     if (
       timesSent(channel, rawArgs) &&
       !listsChange(this.link.state().homeChanges, AUTOMATION_SEVERAL_TIMES)
     )
       throw new Error(m.settingsAutomationUpdateHomeForTimes());
-    if (
-      channel === "inf:automation:save" &&
-      (rawArgs[0] as { startTask?: unknown } | undefined)?.startTask !== undefined &&
-      !listsChange(this.link.state().homeChanges, AUTOMATION_STARTS_TASK)
-    )
-      throw new Error(m.automationStartTaskUpdateHome());
+    refuseForOlderHome(channel, rawArgs, this.link.state().homeChanges);
     // An older home's request schema has no typed address, and would refuse it as malformed.
     if (
       channel === "inf:browser:input" &&
