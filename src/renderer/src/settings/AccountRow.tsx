@@ -245,7 +245,6 @@ export function AccountRow({
   account,
   providerName,
   quotaRow,
-  claudeNumber,
   isFlagship,
   hasModels,
   renaming,
@@ -281,8 +280,6 @@ export function AccountRow({
   account: AccountView;
   providerName: string;
   quotaRow?: QuotaProviderView;
-  /** The number the panels give this Claude account; absent with one account. */
-  claudeNumber?: string;
   isFlagship: boolean;
   hasModels: boolean;
   renaming: boolean;
@@ -475,16 +472,6 @@ export function AccountRow({
     ],
   );
 
-  const firstmateTag = isFlagship && (
-    <AccountMark
-      words={SUBSCRIPTIONS_WORDS.firstmateAccountTagTitle}
-      data-firstmate-account=""
-      style={{ ...TAG_STYLE, color: "var(--accent)" }}
-    >
-      {SUBSCRIPTIONS_WORDS.firstmateAccountTag}
-    </AccountMark>
-  );
-
   return (
     <>
       <div
@@ -555,7 +542,6 @@ export function AccountRow({
             ) : (
               <>
                 <span className="fm-subs-label">
-                  {claudeNumber && firstmateTag}
                   <span className="fm-subs-name" data-account-name="">
                     <span className="fm-subs-prov-inline">{providerName} · </span>
                     {account.label}
@@ -574,21 +560,15 @@ export function AccountRow({
                       {CREW_PREFERRED_MARK}
                     </AccountMark>
                   )}
-                  {claudeNumber ? (
-                    <span
-                      data-account-number=""
-                      style={{
-                        // A line of its own: beside it, a long email breaks mid-word.
-                        flexBasis: "100%",
-                        fontFamily: "var(--font-mono)",
-                        fontSize: "var(--text-xs)",
-                        color: "var(--fg-3)",
-                      }}
+                  {isFlagship && (
+                    <AccountMark
+                      words={SUBSCRIPTIONS_WORDS.firstmateAccountTagTitle}
+                      data-firstmate-account=""
+                      style={{ ...TAG_STYLE, color: "var(--accent)" }}
                     >
-                      {claudeNumber}
-                    </span>
-                  ) : null}
-                  {!claudeNumber && firstmateTag}
+                      {SUBSCRIPTIONS_WORDS.firstmateAccountTag}
+                    </AccountMark>
+                  )}
                   {view.reader && (
                     <AccountMark
                       words={m.settingsSubscriptionsReaderTagTitle()}

@@ -1,6 +1,5 @@
 import type { AccountView } from "@shared/accounts";
 import { readerSheetAccount } from "@shared/allowanceReader";
-import { claudeAccountNames } from "@shared/claudeAccountPlaces";
 import * as m from "@shared/i18n/messages.generated";
 import type { AuthNotice, AuthPromptView, ProviderView } from "@shared/providers";
 import { catalogEntry, isOneActiveProvider } from "@shared/providers";
@@ -122,21 +121,6 @@ export function IntelligenceBoard({
       ) : null}
     </div>
   );
-}
-
-/**
- * The number under a Claude account's email in the list, as a row's extras:
- * the one the panels give it, and only while there are
- * two or more Claude accounts to tell apart.
- */
-export function claudeNumberBeside(
-  accounts: readonly AccountView[],
-): (account: AccountView) => { claudeNumber?: string } {
-  const names = claudeAccountNames(accounts);
-  return (account) => {
-    const name = names.size >= 2 ? names.get(account.id) : undefined;
-    return name === undefined ? {} : { claudeNumber: name };
-  };
 }
 
 export type FirstmateAccountChoice = { id: string; label: string; unavailable?: string };
@@ -733,7 +717,6 @@ export function SubscriptionsTab() {
     quotaRowFor,
     Date.now(),
   );
-  const numberBeside = claudeNumberBeside(accounts);
   const hasModels = (providerId: string) =>
     slots?.models.some((model) => model.provider === providerId) ?? false;
 
@@ -798,7 +781,6 @@ export function SubscriptionsTab() {
                   busyAccountId={busyAccount}
                   actions={actions}
                   extras={(account) => ({
-                    ...numberBeside(account),
                     isFlagship: flagshipAccountId === account.id,
                     hasModels: hasModels(account.providerId),
                     refreshing,

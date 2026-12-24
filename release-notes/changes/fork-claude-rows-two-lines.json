@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "fork-claude-rows-two-lines",
+      "kind": "improvement",
+      "title": "Numbered Claude accounts",
+      "body": "In AI subscriptions, each Claude account takes two lines like every other account: its email with its tags, then its plan and sign-in, with no Account number line.",
+      "area": "fork",
+      "noPicture": "A fork build's note shows no pictures.",
+      "noDocsSite": "This fork publishes no help site.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}
