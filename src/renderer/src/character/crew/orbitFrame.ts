@@ -266,6 +266,11 @@ export type OrganizationMark = {
   below: number;
   projectIds: readonly string[];
   light?: number;
+  /**
+   * In a computer's wing, the side a name too wide for the ring stands on, 1
+   * right and -1 left: under it, it would cover the computer's name.
+   */
+  beside?: 1 | -1;
 };
 
 /** One stretch of the hairline between two fixed stars (./fixedStars.ts). */

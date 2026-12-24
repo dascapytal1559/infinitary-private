@@ -885,6 +885,107 @@ describe("projects of one organization", () => {
   });
 });
 
+// The captain's ask on INF-897: "mac mini worker animation also needs groups
+// same way zm4's firstmates animation" (docs/crew-orbits.md, "By computer and
+// project"). Each computer rings an organization of its own; its picture and
+// name stay clear.
+describe("an organization by computer and then project", () => {
+  const acme = { id: "github.com/acme", name: "acme" };
+  const board: GroupProject[] = [
+    { id: "web", name: "Web", builtIn: false, organization: acme },
+    { id: "shop", name: "Shop", builtIn: false, organization: acme },
+    { id: "docs", name: "Docs", builtIn: false },
+  ];
+  const grouping: CrewGroupingInput = {
+    grouping: "computer-project",
+    projects: board,
+    projectOf: (id) => id.split("-")[0],
+    focus: null,
+  };
+  const HOME = ["web-home", "shop-home", "docs-home"];
+  const BOTH = [...HOME, "web-studio", "shop-studio", "docs-studio"];
+  const at = (model: ComputerOrbits, id: string) => {
+    const found = model.clusters().find((cluster) => cluster.id === id);
+    if (!found) throw new Error(`${id} is not on the stage`);
+    return found;
+  };
+  const studio = (project: string) => `project:${JSON.stringify([project, "studio"])}`;
+  // A distance along the crew's own plane, which tilts 42 degrees and leans -0.42 rad.
+  const apart = (a: { x: number; y: number }, b: { x: number; y: number }) => {
+    const [dx, dy] = [a.x - b.x, a.y - b.y];
+    return Math.hypot(
+      dx * Math.cos(-0.42) + dy * Math.sin(-0.42),
+      (dy * Math.cos(-0.42) - dx * Math.sin(-0.42)) / Math.cos((42 * Math.PI) / 180),
+    );
+  };
+  const marks = (model: ComputerOrbits) => model.update(0, true).organizations ?? [];
+  // The studio's mark is the one past the first mate's ring, in the wing.
+  const studioMark = (model: ComputerOrbits) => {
+    const drawn = marks(model);
+    const wing = at(model, "wing:studio");
+    const [mark] = drawn.sort((a, b) => apart(a, wing) - apart(b, wing));
+    if (!mark) throw new Error("no organization was drawn");
+    return { mark, wing };
+  };
+  const onStage = (ids: string[]) => {
+    const model = stage(ids, null, grouping);
+    model.setBox(1600, 1000);
+    return model;
+  };
+
+  it("rings it apart on each computer that runs two of its projects, clear of the computer's middle", () => {
+    const model = onStage(BOTH);
+    expect(marks(model).map((mark) => [mark.name, mark.projectIds])).toEqual([
+      ["acme", ["web", "shop"]],
+      ["acme", ["web", "shop"]],
+    ]);
+    expect(new Set(marks(model).map((mark) => mark.id)).size).toBe(2);
+    expect(model.update(0, true).suns).toHaveLength(6);
+    const { mark, wing } = studioMark(model);
+    for (const project of ["web", "shop"])
+      expect(apart(at(model, studio(project)), mark)).toBeCloseTo(mark.ring, 3);
+    expect(apart(mark, wing) - mark.reach).toBeGreaterThanOrEqual(
+      CLUSTER_LAYOUT.middleClearPx - 0.001,
+    );
+    const docs = at(model, studio("docs"));
+    expect(apart(docs, mark)).toBeGreaterThan(mark.reach + docs.radius);
+    expect(wing.radius).toBeGreaterThanOrEqual(apart(mark, wing) + mark.reach - 0.001);
+  });
+
+  it("stands an organization that is alone on a computer off its picture and name", () => {
+    const model = onStage(["docs-home", "web-studio", "shop-studio"]);
+    const { mark, wing } = studioMark(model);
+    expect(marks(model)).toHaveLength(1);
+    expect(wing).toMatchObject({ centered: true, labelY: wing.y });
+    // Straight above its computer, a name with no room in the ring stands on
+    // the first mate's side of it: left, for the wing on the right.
+    expect(mark.beside).toBe(-1);
+    expect(apart(mark, wing) - mark.reach).toBeGreaterThanOrEqual(
+      CLUSTER_LAYOUT.middleClearPx - 0.001,
+    );
+  });
+
+  it("draws none across computers that run one of its projects each", () => {
+    expect(marks(onStage(["web-home", "shop-studio", "docs-studio"]))).toEqual([]);
+  });
+
+  it("draws one only on the computer that runs both, where each runs a different pair", () => {
+    const model = onStage([...HOME, "web-studio", "docs-studio"]);
+    expect(marks(model).map((mark) => mark.id)).toEqual(["organization:github.com/acme"]);
+  });
+
+  it("loses only one computer's ring when that computer's second project leaves, and draws it again", () => {
+    const model = onStage(BOTH);
+    model.update(0);
+    model.leave("shop-studio", "home", 16);
+    for (let now = 32; now <= 4000; now += 16) model.update(now);
+    expect(marks(model).map((mark) => mark.id)).toEqual(["organization:github.com/acme"]);
+    expect(model.update(4000, true).suns).toHaveLength(5);
+    model.spawn("shop-studio", "working", 4016, true, "high");
+    expect(marks(model)).toHaveLength(2);
+  });
+});
+
 describe("the stage with No grouping", () => {
   const none = (focus: string | null = null) => ({ ...input(focus), grouping: "none" as const });
 
