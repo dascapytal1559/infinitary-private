@@ -16,7 +16,7 @@
   "exclusions": [
     {
       "id": "fork-sync-leftovers-internal",
-      "reason": "Internal: the fork's own Touch ID switch and older-home refusals move out of protected.ts and viewBackend.ts to keep them under the size check's warning line, the language test clicks an automation rule by its row, FORK.md and commit-features.tsv account for every fork commit and file, and four release-note pictures a journey retook by accident go back to upstream's; nothing else a person sees changes."
+      "reason": "Internal: the fork's Touch ID switch and older-home refusals move out of protected.ts and viewBackend.ts to stay under the size warning line, the language test clicks an automation rule by its row, the fork ledger names every fork commit and file, and four release-note pictures go back to upstream's; nothing else a person sees changes."
     }
   ]
 }

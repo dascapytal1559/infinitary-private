@@ -464,3 +464,8 @@ ef2d91160d	cancel-restart	chore(update): regenerate the phone card hosts
 e1f74b78ac	cancel-restart,the-forks-own-updater	feat(update): rename the update panel's Restart later to Cancel restart
 a9f84ed716	cancel-restart,the-forks-own-updater	docs(update): finish the Cancel restart rename in the fork notes and comments
 be2ad309ad	antigravitys-sign-in-through-agys-keychain-save-race,computer-wings-with-project-suns,card-pushes-straight-from-the-computer-to-the-forks-phone,update-the-programs-the-crew-runs,programs-in-settings,readable-standing-directions,run-with-password-on-an-administrator-step,the-forks-own-updater,touch-id-only-on-a-mac-without-a-sensor,upstream-sync-runbook,a-rule-that-starts-a-task-by-itself	chore(fork): bring checks in step after the upstream sync
+2bfbe91561	panel-spacing	test(cards): format the card list property test's document stand-in
+f9e64f9af9	card-pushes-straight-from-the-computer-to-the-forks-phone	chore(phone): retake the iPhone push amount from a full gate
+48301f14f2	checks-by-day	docs(fork): keep each checks-by-day clause beside its subject
+7007870294	checks-by-day	docs(fork): correct the checks-by-day rules after review
+dac33afbd9	checks-by-day	docs(fork): prove a fork push on GitHub's hosted machines
