@@ -298,10 +298,11 @@ While a Claude crewmate waits for a wake the app times, the host sends it one qu
   The look's one-line answer is no Now line either: the kept session tells a look's prompt by the host's own opening words (`QUIET_LOOK_OPENING`), and `CrewActions.said` reads past its answer.
   Its words name what the crewmate still waits for and when the app wakes it, and ask it to end the turn with no tool call.
 
-A look leaves the task as it was (`CrewTurns.beginTurn`, `endTurn`): the turn that delivers only the look's row keeps the idle episode, its clock and rungs, the check-back with the gate that times it, and whatever the last report declared.
+A look leaves the task as it was (`CrewTurns.beginTurn`, `endTurn`): it keeps the idle episode, its clock and rungs, the check-back with the gate that times it, and whatever the last report declared.
+A conversation restart or a standing notice (`isStandingNotice`) carries context, not work, whether it arrives with the look or during it.
 Its closing words are no report: nothing reaches the record, the sort, the first mate or the feed, and no check-back is asked.
 A look its provider failed, or that an update or a stop cut, is dropped rather than sent again past the hour, and wakes nobody: an update's pause of a look keeps no lane row to carry it on and writes no note or restart watch (`CrewUpdates`).
-A report in a look, or another row its turn read, makes it an ordinary turn, which moves the task as any turn does.
+An explicit report or a row bringing new work that the turn read makes it an ordinary turn, which moves the task as any turn does.
 `quietLook.test.ts` holds the due rule over every combination of its facts; `quietLook.crew.test.ts` holds the turn under a real supervisor, a work computer's included; `crewActions.test.ts` holds the Now line; `claudeTimedWait.live.test.ts` holds, on this machine's own login, that the wake after a look reads its conversation from the cache.
 
 ## The idle ladder
