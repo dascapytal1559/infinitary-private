@@ -6,6 +6,7 @@ import {
   SUPERSEDED,
   starredIn,
 } from "@shared/forkFeatures";
+import { type ForkPictures, forkPictures } from "@shared/forkPictures";
 import * as m from "@shared/i18n/messages.generated";
 import { useCallback, useEffect, useState } from "react";
 import { IconButton, StarGlyph } from "../design";
@@ -133,8 +134,67 @@ export function ForkTab() {
   );
 }
 
+const PICTURES = forkPictures();
+
+/** A feature's pictures, small, the before beside the after where both exist. */
+export function FeaturePictures({
+  id,
+  name,
+  pictures = PICTURES,
+}: {
+  id: string;
+  name: string;
+  pictures?: Map<string, ForkPictures>;
+}) {
+  const { before, after } = pictures.get(id) ?? {};
+  if (!before && !after) return null;
+  const shown = [
+    before && { src: before, label: m.cardHeadingBefore() },
+    after && { src: after, label: before ? m.cardHeadingAfter() : undefined },
+  ].filter((one): one is { src: string; label: string | undefined } => Boolean(one));
+  return (
+    <div
+      data-fork-pictures=""
+      style={{
+        display: "flex",
+        flexWrap: "wrap",
+        gap: "var(--space-3)",
+        margin: "var(--space-3) 0",
+      }}
+    >
+      {shown.map(({ src, label }) => (
+        <figure key={src} style={{ margin: 0, flex: "1 1 12rem", maxWidth: "22rem" }}>
+          <img
+            src={src}
+            alt={label ? `${name} · ${label}` : name}
+            loading="lazy"
+            style={{
+              display: "block",
+              width: "100%",
+              height: "auto",
+              borderRadius: "var(--radius-m)",
+              border: "1px solid var(--line-1)",
+            }}
+          />
+          {label && (
+            <figcaption
+              style={{
+                color: "var(--fg-2)",
+                fontSize: "var(--text-xs)",
+                marginTop: "var(--space-1)",
+              }}
+            >
+              {label}
+            </figcaption>
+          )}
+        </figure>
+      ))}
+    </div>
+  );
+}
+
 function OpenFeature({ feature, stars }: { feature: ForkFeature; stars: Stars }) {
-  const { name, summary, why, area } = feature;
+  const { id, name, summary, why, area } = feature;
   const starred = stars.starred.includes(name);
   const { toggle, error: saveError } = stars;
   // A star refused on another feature is not this one's news.
@@ -173,6 +233,7 @@ function OpenFeature({ feature, stars }: { feature: ForkFeature; stars: Stars })
       <p data-entry-words="" lang={WRITTEN_IN} dir="auto">
         {sentence(summary)}
       </p>
+      <FeaturePictures id={id} name={name} />
       <h3>{area === SUPERSEDED ? m.settingsForkUpstreamBuilt() : m.cardHeadingWhy()}</h3>
       <p data-entry-words="" lang={WRITTEN_IN} dir="auto">
         {sentence(why)}
