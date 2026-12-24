@@ -381,7 +381,7 @@ export type TaskRuntime = {
   /**
    * The running turn is a quiet look (`quietLook.ts`): the lane row that
    * started it, which the ledger marks its requests with. Cleared when the
-   * turn ends, or when a report or another row makes it an ordinary turn.
+   * turn ends, or when a report or new work makes it an ordinary turn.
    */
   quietLook?: number;
   /**

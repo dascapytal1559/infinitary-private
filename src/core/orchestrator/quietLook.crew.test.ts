@@ -4,7 +4,7 @@
  * check's three musts: a look keeps the check-back and the gate that times
  * it, it neither ends the idle episode nor starts the stall clock again,
  * and its one-line reply reaches neither the record nor the first mate. A
- * report in a look makes it an ordinary turn.
+ * report or new work in a look makes it an ordinary turn.
  */
 
 import { CLAUDE_PROVIDER_ID } from "@shared/providers";
@@ -16,6 +16,7 @@ import {
   fakeCrewmate,
   fakeCrewTimersEachTest,
   intentOf,
+  reboot,
   workComputer,
 } from "../../../tests/helpers/crewHarness";
 import { type Frame, framedPlaced, through } from "../../../tests/helpers/framedLink";
@@ -221,6 +222,99 @@ describe("the quiet look (docs/report-sort.md)", () => {
     await h.tick(minutes(54));
     expect(h.looks()).toHaveLength(1);
     expect(h.looks()[0]).toContain(`You still wait for your check-back: "${WAITING_FOR}"`);
+  });
+
+  // The quiet-look contract (docs/report-sort.md) also holds when an update
+  // renews the conversation as the look opens it, after the lane was checked.
+  async function renewedLook() {
+    const h = await waiting();
+    const before = h.kept();
+    const from = h.record()?.sessionFile;
+    if (!from) throw new Error("The waiting conversation has no resume token");
+    await h.supervisor.disposeAll();
+    const crewmate = fakeCrewmate({
+      sessionId: "s-new",
+      resume: { backend: "pi", sessionFile: "/tmp/s-new.jsonl" },
+      renewal: { from, changed: ["prompt"] },
+    });
+    const usage = new UsageStore(h.db);
+    const supervisor = reboot(h, async () => crewmate, {
+      now: hostClock,
+      cacheReadings: (id, limit) => usage.cacheReadings(id, limit),
+    });
+    clock.now = h.start + minutes(54);
+    supervisor.watch.sendQuietLooks();
+    await settle();
+    expect(crewmate.promptCalls[0]).toContain(LOOK_WORDS);
+    expect(h.inbox.inFlight(h.taskId).map((row) => row.facts?.kind)).toContain(
+      "conversation-restart",
+    );
+    return { ...h, before, crewmate, supervisor };
+  }
+
+  it("keeps the original wake without a report or idle nudge when a restart joins the look", async () => {
+    const h = await renewedLook();
+    const reports = () => h.tasks.timeline(h.taskId).filter((event) => event.kind === "report");
+    const original = reports();
+    await endTurn(h.crewmate, h.taskId, "Still waiting for the release.");
+    expect(h.kept()).toEqual(h.before);
+    expect(reports()).toEqual(original);
+    expect(h.inbox.inFlight(h.taskId)).toEqual([]);
+
+    clock.now = h.start + minutes(69);
+    h.supervisor.watch.reconcileIdle(clock.now);
+    await settle();
+    expect(h.crewmate.promptCalls).toHaveLength(1);
+    clock.now = h.start + minutes(90);
+    await h.supervisor.watch.sweepGates(clock.now);
+    await settle();
+    expect(h.crewmate.promptCalls.slice(1)).toEqual([expect.stringContaining(WAITING_FOR)]);
+  });
+
+  it("drops only the failed look, leaving the restart for the next turn", async () => {
+    const h = await renewedLook();
+    await failTurn(h.crewmate, h.taskId);
+    expect(h.inbox.allFor(h.taskId)).toHaveLength(1);
+    expect(h.inbox.pending(h.taskId).map((row) => row.facts?.kind)).toEqual([
+      "conversation-restart",
+    ]);
+    expect(h.kept()).toEqual(h.before);
+  });
+
+  // A standing notice cannot start a turn (docs/inbox.md). Reading one
+  // mid-look must not turn the look's closing words into a new report.
+  it("keeps waiting when a policy notice joins the running look", async () => {
+    const h = await waiting();
+    const before = h.kept();
+    const sorts = h.sorts.length;
+    await h.tick(minutes(54));
+    expect(h.looks()).toHaveLength(1);
+    const policies = h.tasks.policiesOf(h.record());
+    const edit = { autonomy: false };
+    h.tasks.updateFields(h.taskId, { policies: edit }, "captain");
+    h.supervisor.policiesChanged(h.taskId, edit, policies);
+    await settle();
+    expect(h.inbox.inFlight(h.taskId).map((row) => row.facts?.kind)).toContain(
+      "task-policies-changed",
+    );
+    await endTurn(h.crewmate, h.taskId, "Still waiting for the release.");
+    await h.tick(minutes(69));
+    expect(h.kept()).toEqual(before);
+    expect(h.sorts).toHaveLength(sorts);
+    expect(h.inbox.allFor(h.taskId)).toEqual([]);
+  });
+
+  it("moves on when a message brings new work during the look", async () => {
+    const h = await waiting();
+    await h.tick(minutes(54));
+    expect(h.looks()).toHaveLength(1);
+    await h.supervisor.steer.steerCrewmate(h.taskId, "The release was cancelled. Stop waiting.");
+    await settle();
+    await endTurn(h.crewmate, h.taskId, "The release was cancelled.");
+    expect(h.record()?.delivery?.checkBack).toBeUndefined();
+    expect(h.tasks.timeline(h.taskId).findLast((event) => event.kind === "report")?.text).toBe(
+      "The release was cancelled.",
+    );
   });
 
   it("becomes an ordinary turn when the crewmate reports in it", async () => {

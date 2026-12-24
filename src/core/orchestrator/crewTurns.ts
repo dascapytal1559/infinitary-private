@@ -92,6 +92,12 @@ export { BACKLOG_STEER_LINE } from "./promptContext";
 
 const QUEUED_GUIDANCE_FOLD = "queued-guidance";
 
+// A renewal can add its reason after the watch checked the lane. Like a
+// standing notice, it explains the turn without giving the crewmate work.
+function quietLookContext(row: InboxRow | undefined): boolean {
+  return row !== undefined && (row.facts?.kind === "conversation-restart" || isStandingNotice(row));
+}
+
 /**
  * A report's handed files in the words the first mate reads (INF-992):
  * kept names and sizes, never content, and the task its steer names.
@@ -498,7 +504,7 @@ export class CrewTurns {
     // A quiet look (docs/report-sort.md, "The quiet look") leaves the task as
     // it was: its idle episode, its check-back and the gate that times it,
     // and whatever its last report declared all stand, until a report or
-    // another row makes the look an ordinary turn (`endQuietLook`).
+    // new work makes the look an ordinary turn (`endQuietLook`).
     task.quietLook = continuation ? undefined : this.quietLookRow(inboxIds);
     if (task.quietLook === undefined) this.moveOn(task, inboxIds);
     this.core.facts.broadcastCrewCounts();
@@ -542,19 +548,18 @@ export class CrewTurns {
     }
   }
 
-  /** The row of the quiet look this turn delivers alone, if it does (`quietLook.ts`). */
   private quietLookRow(inboxIds: number[]): number | undefined {
-    const [only] = inboxIds;
-    if (only === undefined || inboxIds.length !== 1) return undefined;
-    const row = this.core.options.inbox.get(only);
-    return row?.facts?.kind === "quiet-look" ? row.id : undefined;
+    let look: number | undefined;
+    for (const id of inboxIds) {
+      const row = this.core.options.inbox.get(id);
+      if (quietLookContext(row)) continue;
+      if (look !== undefined || row?.facts?.kind !== "quiet-look") return undefined;
+      look = id;
+    }
+    return look;
   }
 
-  /**
-   * The look did more than look: the crewmate reported, or another row
-   * joined its turn. From here it is an ordinary turn, which moves the task
-   * as any turn does.
-   */
+  /** An explicit report or new work makes the look an ordinary turn. */
   private endQuietLook(task: TaskRuntime, inboxIds: number[]): void {
     if (task.quietLook === undefined) return;
     task.quietLook = undefined;
@@ -911,12 +916,14 @@ export class CrewTurns {
     }
     const unread = new Set(this.undeliveredSteerRows(task));
     if (options.promptUnread) for (const id of task.turn.promptRows()) unread.add(id);
-    // A look that read another row did more than look: it moved the task.
-    const lookRow = task.quietLook;
-    const joined = task.turn.rows.filter((id) => id !== lookRow && !unread.has(id));
-    if (lookRow !== undefined && joined.length > 0) this.endQuietLook(task, joined);
+    if (task.quietLook !== undefined) {
+      const joined = task.turn.rows.filter((id) => id !== task.quietLook && !unread.has(id));
+      if (joined.some((id) => !quietLookContext(this.core.options.inbox.get(id))))
+        this.endQuietLook(task, joined);
+    }
     // A look still quiet leaves nothing: its closing words are no report.
-    const quiet = task.quietLook !== undefined;
+    const lookRow = task.quietLook;
+    const quiet = lookRow !== undefined;
     task.quietLook = undefined;
     const { text: finalText, headline } = closingWords(this.core.options.tasks.get(task.id), task);
     // A paused turn's last words are where it stopped, never its report.
@@ -1002,10 +1009,11 @@ export class CrewTurns {
       );
     }
     if (quiet && (providerError || paused || cut)) {
-      // Nothing waits on a look that failed or was cut: its row goes rather
-      // than going again past the cache's hour, and the task rests as it was.
+      // Only the look expires with the cache's hour. Its context and any
+      // unread steers still belong to the next turn.
       this.held.release(task.id, inFlight);
-      this.core.options.inbox.ack(inFlight);
+      this.core.options.inbox.ack([lookRow]);
+      this.core.options.inbox.reparkUndelivered(inFlight.filter((id) => id !== lookRow));
       // A pause's carry-on row would run the look again as an ordinary turn.
       if (paused?.row !== undefined) this.core.options.inbox.withdraw([paused.row]);
       task.turn.rest();

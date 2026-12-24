@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "fork-check-backs-during-quiet-looks",
+      "kind": "fix",
+      "title": "Check-backs during quiet looks",
+      "body": "A waiting Claude crewmate keeps its scheduled check-back when a conversation restart or a settings notice arrives during a quiet look.",
+      "area": "fork",
+      "noPicture": "A fork build's note shows no pictures.",
+      "noDocsSite": "This fork publishes no help site.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}
