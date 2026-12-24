@@ -6,6 +6,7 @@ import type { CrewColors } from "./crewmate";
 import { writeStyle } from "./domWrites";
 import { CROWDED_PLANES } from "./orbitalPlanes";
 import type { OrganizationMark } from "./orbitFrame";
+import { RING_REACH } from "./projectSeats";
 import { SUN_ICON_PX } from "./projectSuns";
 import { paintRingLine } from "./ringLine";
 
@@ -72,6 +73,20 @@ export function organizationNameDrop(
   return ring * scale >= corner ? 0 : below * scale + NAME.underPx;
 }
 
+/**
+ * Where a name or icon stands from its ring's middle, screen px: in the middle
+ * while it fits, else under the crews, or in a wing beside them (`beside`).
+ */
+export function organizationNameOffset(
+  mark: Pick<OrganizationMark, "ring" | "reach" | "below" | "beside">,
+  width: number,
+  scale: number,
+): { x: number; y: number } {
+  const drop = organizationNameDrop(mark, width, scale);
+  if (drop === 0 || !mark.beside) return { x: 0, y: drop };
+  return { x: mark.beside * (mark.reach * RING_REACH.x * scale + width / 2 + NAME.clearPx), y: 0 };
+}
+
 /** The names' elements, which each frame places, and the organization a pointer or the keyboard rests on. */
 export function useOrganizationNames() {
   const elements = useRef(new Map<string, { element: HTMLButtonElement; width: number }>());
@@ -88,11 +103,11 @@ export function useOrganizationNames() {
           const held = elements.current.get(mark.id);
           if (!held) continue;
           const px = (value: number) => `${Math.round(value * 10) / 10}px`;
-          const drop = organizationNameDrop(mark, held.width, scale) / scale;
+          const off = organizationNameOffset(mark, held.width, scale);
           writeStyle(
             held.element,
             "transform",
-            `translate(${px(extent / 2 + mark.x)}, ${px(extent / 2 + mark.y + drop)}) translate(-50%, -50%) scale(calc(1 / var(--crew-fit-scale)))`,
+            `translate(${px(extent / 2 + mark.x + off.x / scale)}, ${px(extent / 2 + mark.y + off.y / scale)}) translate(-50%, -50%) scale(calc(1 / var(--crew-fit-scale)))`,
           );
           writeStyle(held.element, "opacity", String(mark.light ?? 1));
         }

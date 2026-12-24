@@ -15,6 +15,10 @@ import { openSize, openWindow } from "./window";
  * (docs/crew-orbits.md, "By computer and project"). The captain's ask on
  * INF-678: each computer's name stands in the middle of its orbit with a
  * picture of a computer, and the first mate's computer has no name.
+ *
+ * INF-897, the captain's ask: "mac mini worker animation also needs groups
+ * same way zm4's firstmates animation". Each computer rings the organization
+ * whose two projects it runs, and Tab to a wing's mark lights those projects.
  */
 
 const MINI: DeviceView = {
@@ -139,6 +143,51 @@ test("choosing By computer and project from the keyboard seats the Mac mini's cr
     .toEqual({ website: [1, 1], others: true });
   (document.activeElement as HTMLElement).blur();
 
+  // All three in one organization: this computer runs Website and Shop, the
+  // Mac mini Website and Docs.
+  bridge.push("inf:tasks", {
+    ...board,
+    seq: board.seq + 1,
+    projects: board.projects.map((project) => ({
+      ...project,
+      organization: { id: "github.com/acme-labs", name: "acme-labs" },
+    })),
+  });
+  const marks = () => [...document.querySelectorAll<HTMLElement>("[data-organization]")];
+  await expect
+    .poll(() => marks().map((mark) => mark.getAttribute("aria-label")))
+    .toEqual(["acme-labs", "acme-labs"]);
+  const minis = () => marks().find((mark) => mark.dataset.organization?.includes("mini"));
+  await expect
+    .poll(
+      () => {
+        const mark = minis()?.getBoundingClientRect();
+        const svg = document
+          .querySelector('[data-computer-cluster="wing:mini"] svg')
+          ?.getBoundingClientRect();
+        if (!mark || !svg) return "not drawn";
+        const apart =
+          mark.right < svg.left ||
+          mark.left > svg.right ||
+          mark.bottom < svg.top ||
+          mark.top > svg.bottom;
+        return apart ? "clear" : "covered";
+      },
+      { message: "the mark stands clear of the Mac mini's picture" },
+    )
+    .toBe("clear");
+  sunsNamed("WEB")[0]?.focus();
+  for (let stop = 0; stop < 40 && document.activeElement !== minis(); stop++)
+    await userEvent.keyboard("{Tab}");
+  expect(document.activeElement, "Tab reaches the Mac mini's mark").toBe(minis());
+  await expect
+    .poll(() => ({
+      members: [...sunsNamed("WEB"), ...sunsNamed("DOC")].map(light),
+      shop: sunsNamed("SHP").every((sun) => light(sun) < 1),
+    }))
+    .toEqual({ members: [1, 1, 1], shop: true });
+  (document.activeElement as HTMLElement).blur();
+
   listed = [{ ...MINI, inReach: false }];
   bridge.push("inf:devices", listed);
   const wing = () => document.querySelector<HTMLElement>('[data-computer-cluster="wing:mini"]');
@@ -147,4 +196,9 @@ test("choosing By computer and project from the keyboard seats the Mac mini's cr
     .toBe("false");
   expect(wing()?.textContent?.toLowerCase()).toContain(awayWord(false).toLowerCase());
   expect(pictured("wing:mini"), "the away wing keeps its picture").toBe(true);
+  await expect
+    .poll(() => marks().map((mark) => mark.dataset.organization), {
+      message: "only this computer keeps its ring while the Mac mini is away",
+    })
+    .toEqual(["organization:github.com/acme-labs"]);
 });

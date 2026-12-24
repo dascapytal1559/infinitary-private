@@ -1,0 +1,17 @@
+{
+  "entries": [
+    {
+      "id": "fork-wings-ring-organizations",
+      "kind": "feature",
+      "title": "Computer wings with project suns",
+      "body": "By computer and project now draws each work computer's projects of one organization together in a ring inside that computer's wing, as it does round the first mate.",
+      "area": "fork",
+      "noPicture": "A fork build's note shows no pictures.",
+      "noDocsSite": "This fork publishes no help site.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}
