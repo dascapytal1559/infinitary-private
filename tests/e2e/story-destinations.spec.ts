@@ -3,7 +3,7 @@ import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, type Locator, test } from "@playwright/test";
 import { presentationMarkdownText } from "../../src/core/forge/presentation";
-import { LANDED_CARD_ID } from "../../src/core/orchestrator/landedCard";
+import { isLandedCard } from "../../src/core/orchestrator/landedCard";
 import { MERGE_SETTING_WORDS, mergedWords } from "../../src/core/orchestrator/settleWords";
 import { openDatabase } from "../../src/core/storage/db";
 import type { RiskDimension } from "../../src/shared/cards";
@@ -160,7 +160,7 @@ for (const kind of ["enterprise", "gitlab", "plain", "local"] as const) {
         }
         const cards = await page.evaluate(() => window.infinitary.cards.list());
         const savedCard = cards.find((entry) =>
-          note ? entry.id === LANDED_CARD_ID : entry.title === DESTINATION_STORY_TITLE,
+          note ? isLandedCard(entry.id) : entry.title === DESTINATION_STORY_TITLE,
         );
         const taskId = note ? await storyTask() : savedCard?.taskId;
         if (!taskId) throw new Error("The saved story has no task.");

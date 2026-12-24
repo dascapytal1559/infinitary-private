@@ -72,7 +72,7 @@ import { ENDED_STAYS, EndedCards } from "./endedCards";
 import { withFrontWaiting } from "./frontCard";
 import { HostCardStack } from "./hostCardStack";
 import { withHostAnswerer } from "./hostCards";
-import { LANDED_CARD_ID, LandedCard } from "./landedCard";
+import { isLandedCard, LandedCard } from "./landedCard";
 import { PutOffs } from "./putOffs";
 import type { WakeCard } from "./reportWakes";
 import { asksAbout, reviewedTaskOf } from "./reviewCard";
@@ -515,7 +515,7 @@ export class CardService {
   pressNote(card: Card, submission?: unknown): "done" | "got-it" | undefined {
     if (!this.cards.has(card.id) || cardPresentation(card) !== "note" || this.isFront(card))
       return undefined;
-    if (card.id === LANDED_CARD_ID) {
+    if (isLandedCard(card.id)) {
       this.pressLanded(card, submission);
       return "got-it";
     }

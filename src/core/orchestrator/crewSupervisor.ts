@@ -61,7 +61,7 @@ import { InPlaceWork } from "./inPlaceWork";
 import { TaskIntake } from "./intake";
 import { IntegrationAsks } from "./integrationAsks";
 import { oldestBoundJob } from "./jobWakes";
-import { LANDED_CARD_ID } from "./landedCard";
+import { isLandedCard } from "./landedCard";
 import { mergeHold, standingAuthorization } from "./mergeAuthorization";
 import { MergeDirections } from "./mergeDirections";
 import { approvalOwner } from "./mergeIssuerWords";
@@ -1592,7 +1592,7 @@ export class CrewSupervisor {
     // would keep Done from closing its task. Files that cannot follow refuse the press first.
     const refused = card && words && this.cardActions.notePressRefusal(card, words);
     if (refused) throw refused;
-    if (card?.id === LANDED_CARD_ID && this.cards.has(card.id)) {
+    if (card && isLandedCard(card.id) && this.cards.has(card.id)) {
       // Each story note the Landed card read is read as its own Got it
       // reads it, so its crewmate hears the read; words go to the card's answerer.
       for (const note of this.cards.pressLanded(card, submission))

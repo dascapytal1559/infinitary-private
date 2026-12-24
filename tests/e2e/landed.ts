@@ -1,5 +1,5 @@
 import { expect, type FrameLocator, type Locator, type Page } from "@playwright/test";
-import { LANDED_CARD_ID } from "../../src/core/orchestrator/landedCard";
+import { isLandedCard } from "../../src/core/orchestrator/landedCard";
 import { MERGE_LINE_MARK } from "../../src/core/orchestrator/settleWords";
 import { SETTLE_FACT_VALUE_CLASS, type SettleFact } from "../../src/shared/cards";
 import type { RiskDimension } from "../../src/shared/risk";
@@ -37,8 +37,8 @@ export type LandedLine = {
  */
 export async function landedLine(page: Page, title: string): Promise<LandedLine> {
   const listed = async () =>
-    (await page.evaluate(() => window.infinitary.cards.list())).find(
-      (card) => card.id === LANDED_CARD_ID,
+    (await page.evaluate(() => window.infinitary.cards.list())).find((card) =>
+      isLandedCard(card.id),
     );
   await expect.poll(async () => (await listed())?.title, { timeout: 30_000 }).toBeTruthy();
   const entry = await listed();

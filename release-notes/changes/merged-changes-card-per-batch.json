@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "fork-merged-changes-card-per-batch",
+      "kind": "fix",
+      "title": "Merged changes on one card",
+      "body": "Each new batch of merged changes now opens on a card of its own with an empty thread, so a message you wrote on an earlier batch stays with that batch instead of following every later one.",
+      "area": "fork",
+      "noPicture": "A fork build's note shows no pictures.",
+      "noDocsSite": "This fork publishes no help site.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

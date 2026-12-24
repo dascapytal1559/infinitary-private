@@ -2,7 +2,7 @@ import { execFileSync } from "node:child_process";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, test } from "@playwright/test";
-import { LANDED_CARD_ID } from "../../src/core/orchestrator/landedCard";
+import { isLandedCard } from "../../src/core/orchestrator/landedCard";
 import { MERGE_SETTING_WORDS, mergedWords } from "../../src/core/orchestrator/settleWords";
 import { openDatabase } from "../../src/core/storage/db";
 import type { RiskDimension } from "../../src/shared/risk";
@@ -138,9 +138,11 @@ test("a merge card the app merges on its own shows once, after the merge, as a L
     // INF-671's design, the captain's pick: the note is a line on one card, not a card of its own.
     await expect
       .poll(async () =>
-        (await page.evaluate(() => window.infinitary.cards.list())).map((card) => card.id),
+        (await page.evaluate(() => window.infinitary.cards.list())).map((card) =>
+          isLandedCard(card.id),
+        ),
       )
-      .toEqual([LANDED_CARD_ID]);
+      .toEqual([true]);
     const landed = await landedLine(page, MOCK_SELF_MERGE_CHANGE_TITLE);
     expect(landed.listed.actions).toEqual([]);
     const card = landed.card;

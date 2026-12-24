@@ -17,7 +17,20 @@ import { escapeCardText } from "./cardText";
  * captain first saw it (`CardService.pressLanded`); a line that landed
  * after that waits under the accent line for the next time.
  */
-export const LANDED_CARD_ID = "card-landed";
+export const LANDED_CARD_PREFIX = "card-landed";
+
+/**
+ * Whether a card is a Landed card. Each batch, from the card's first line
+ * to its Got it or its last line leaving, goes up under an id of its own
+ * (INF-861's "a card per batch"): a thread is kept by card id
+ * (docs/card-threads.md), so a message the captain wrote on one batch stays
+ * on that batch's past card and the next batch opens with no thread. The
+ * bare prefix is the one id builds before INF-861 gave every batch, still
+ * open on a saved stack until the first reconcile moves it to a batch id.
+ */
+export function isLandedCard(id: string): boolean {
+  return id === LANDED_CARD_PREFIX || id.startsWith(`${LANDED_CARD_PREFIX}-`);
+}
 
 /**
  * Below every agent's note (15) and every decision (30, the app's own 40):
@@ -81,19 +94,27 @@ export class LandedCard {
   private read: { lifecycleId: string; lines: Set<string> } | undefined;
   private last = new Set<string>();
   private reconciling = false;
+  /** When the last batch id this run minted went up, so two batches in one millisecond still differ. */
+  private minted = 0;
 
   constructor(private readonly host: LandedCardHost) {}
 
   /** The open Landed card that lists this note in its place, as the last reconcile left the stack. */
   showing(cardId: string): string | undefined {
-    return this.last.has(cardId) && this.host.get(LANDED_CARD_ID) ? LANDED_CARD_ID : undefined;
+    return this.last.has(cardId) ? this.open()?.id : undefined;
+  }
+
+  /** The open Landed card, under whichever batch's id it went up. */
+  open(): Card | undefined {
+    for (const card of this.host.cards()) if (isLandedCard(card.id)) return card;
+    return undefined;
   }
 
   /** Every line, oldest landing first. */
   lines(): LandedLine[] {
     const lines: LandedLine[] = [];
     for (const open of this.host.cards()) {
-      if (open.id === LANDED_CARD_ID || !open.taskId) continue;
+      if (isLandedCard(open.id) || !open.taskId) continue;
       const card = this.host.shown(open.id);
       if (!card || !takesLine(card)) continue;
       const task = this.host.task(open.taskId);
@@ -111,7 +132,7 @@ export class LandedCard {
    * while the captain reads stays for next time.
    */
   seen(card: Card): void {
-    if (card.id !== LANDED_CARD_ID || !card.lifecycleId || !card.offerId) return;
+    if (!isLandedCard(card.id) || !card.lifecycleId || !card.offerId) return;
     if (this.read?.lifecycleId === card.lifecycleId) return;
     const drawn = this.drawn.get(card.offerId);
     if (!drawn) return;
@@ -164,29 +185,43 @@ export class LandedCard {
 
   private bringInStep(): Set<string> {
     const lines = this.lines();
-    const open = this.host.get(LANDED_CARD_ID);
+    let open = this.open();
     if (lines.length === 0) {
-      if (open) this.host.takeDown(LANDED_CARD_ID, "no-lines-left");
+      if (open) this.host.takeDown(open.id, "no-lines-left");
       this.read = undefined;
       this.drawn.clear();
       this.last = new Set();
       return this.last;
     }
+    if (open?.id === LANDED_CARD_PREFIX) {
+      this.host.takeDown(open.id, "batch-id");
+      open = undefined;
+    }
     const read = open ? this.readOf(open) : undefined;
-    const card = landedCard(lines, read, this.host.now());
+    const card = landedCard(open?.id ?? this.batchId(), lines, read, this.host.now());
     if (!same(open, card))
       this.host.put(open ? { ...card, createdAt: open.createdAt } : card, { revise: !!open });
-    const now = this.host.get(LANDED_CARD_ID);
+    const now = this.host.get(card.id);
     if (now?.offerId) {
       this.drawn.set(
         now.offerId,
         lines.map((line) => line.card.id),
       );
-      const live = new Set([now.offerId, this.host.shown(LANDED_CARD_ID)?.offerId]);
+      const live = new Set([now.offerId, this.host.shown(now.id)?.offerId]);
       for (const offer of [...this.drawn.keys()]) if (!live.has(offer)) this.drawn.delete(offer);
     }
     this.last = now ? new Set(lines.map((line) => line.card.id)) : new Set();
     return this.last;
+  }
+
+  /**
+   * A new batch's id, from when it goes up: later than every batch this run
+   * raised, and after a restart later than the batches before it, while the
+   * clock does not go back.
+   */
+  private batchId(): string {
+    this.minted = Math.max(this.host.now(), this.minted + 1);
+    return `${LANDED_CARD_PREFIX}-${this.minted.toString(36)}`;
   }
 }
 
@@ -319,6 +354,7 @@ function lineMarkup(line: LandedLine, now: number, story: boolean): string {
  * lines go without them first; their keys still open their tasks.
  */
 export function landedCard(
+  id: string,
   lines: readonly LandedLine[],
   read: ReadonlySet<string> | undefined,
   now: number,
@@ -333,6 +369,7 @@ export function landedCard(
   }
   for (let stories = lines.length; ; stories = Math.floor(stories / 2)) {
     const card = composed(
+      id,
       above,
       below,
       now,
@@ -343,6 +380,7 @@ export function landedCard(
 }
 
 function composed(
+  id: string,
   above: readonly LandedLine[],
   below: readonly LandedLine[],
   now: number,
@@ -376,7 +414,7 @@ function composed(
     );
   const earliest = Math.min(...above.map((each) => each.at));
   return {
-    id: LANDED_CARD_ID,
+    id,
     author: "host",
     priority: LANDED_CARD_PRIORITY,
     title: m.cardLandedTitle({ count: above.length, time: whenWords(earliest, now) }),

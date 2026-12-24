@@ -1287,6 +1287,8 @@ Got it reads each of those notes as its own Got it reads it, so its crewmate hea
 Without a sighting, Got it reads the lines its offer drew.
 The read set lives only in the app's memory, so after a restart every line is above the line.
 A line whose note leaves another way, such as its author closing it, leaves the card, and the card leaves once no line is left.
+Each batch, from the card's first line to its Got it or its last line leaving, goes up under an id of its own (`card-landed-` and when it went up, `isLandedCard`), as the captain chose on INF-861's card: a thread is kept by card id ([card-threads.md](card-threads.md)), so a message written on one batch stays on that batch's past card and the next batch opens with no thread.
+A batch keeps its id while lines come and go and across a restart; a card saved under the bare `card-landed` id that earlier builds gave every batch leaves at the first reconcile, and its lines go up on a batch of their own.
 
 ## Copy rules
 

@@ -14,7 +14,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { setup } from "../../../tests/helpers/cardServiceHarness";
 import { seedTask } from "../tasks/seedTask";
 import type { CardService } from "./cardService";
-import { LANDED_CARD_ID } from "./landedCard";
+import { isLandedCard, LANDED_CARD_PREFIX } from "./landedCard";
 
 /** A crewmate's risk declaration, which makes a note with no buttons a story note. */
 const STORY_RISK: Card["risk"] = {
@@ -50,9 +50,11 @@ function landing() {
   // The captain reads the card half an hour after the first merge, the same day.
   const harness = setup(undefined, () => MERGED_AT + 30 * 60_000);
   const merged = new Map<string, number>();
-  const cards = harness.make(() => FACTS, undefined, {
-    landedAt: (card) => (card.taskId ? merged.get(card.taskId) : undefined),
-  });
+  const service = () =>
+    harness.make(() => FACTS, undefined, {
+      landedAt: (card) => (card.taskId ? merged.get(card.taskId) : undefined),
+    });
+  const cards = service();
   /** A task with its story note on the stack, merged on its own `minutes` after MERGED_AT unless `mergedOnItsOwn` is false. */
   const story = (
     id: string,
@@ -79,8 +81,13 @@ function landing() {
     vi.runAllTimers();
     return harness.pushes.at(-1) ?? [];
   };
-  const landed = () => stack().find((card) => card.id === LANDED_CARD_ID);
-  return { ...harness, cards, merged, story, stack, landed };
+  const landed = () => stack().find((card) => isLandedCard(card.id));
+  /** The app starts again over the same record: a new service reading the saved stack, and the stack it draws. */
+  const restart = () => {
+    const again = service();
+    return { cards: again, stack: () => again.ended.stack() };
+  };
+  return { ...harness, cards, merged, story, stack, landed, restart };
 }
 
 /** The ids of the lines a Landed card body lists, in the order it draws them. */
@@ -118,8 +125,8 @@ describe("the Landed card", () => {
     });
 
     const shown = stack();
-    expect(shown.map((card) => card.id)).toEqual([decision, failed, LANDED_CARD_ID]);
-    const landed = shown.find((card) => card.id === LANDED_CARD_ID);
+    const landed = shown.find((card) => isLandedCard(card.id));
+    expect(shown.map((card) => card.id)).toEqual([decision, failed, landed?.id]);
     expect(linesOf(landed)).toEqual([meter, photos]);
     expect(landed?.title).toBe(`2 changes merged on their own since ${clock(0)}`);
     expect(landed?.body).toContain("<p>The story of The meter reads on time.</p>");
@@ -201,9 +208,95 @@ describe("the Landed card", () => {
   it("leaves the stack once its last line is read elsewhere (INF-671)", () => {
     const { cards, story, stack } = landing();
     const meter = story("t1", "The meter reads on time");
-    expect(stack().map((card) => card.id)).toEqual([LANDED_CARD_ID]);
+    expect(stack().map((card) => isLandedCard(card.id))).toEqual([true]);
 
     cards.pressNote(cards.get(meter) as Card);
     expect(stack()).toEqual([]);
+  });
+
+  // INF-861: the captain's "it still says my old message in the thread",
+  // after which they chose "Start: a card per batch" on its card.
+  it("gives each batch its own card, so a message written on one batch stays there and the next batch opens with no thread (INF-861)", () => {
+    const { cards, story, landed } = landing();
+    story("t1", "The meter reads on time");
+    const first = landed() as Card;
+    const asked = cards.addMessage(
+      first.id,
+      "captain",
+      'In this card, in terms of layout, let\'s not have "5 more".',
+    );
+    cards.addMessage(
+      first.id,
+      "firstmate",
+      "INF-834 takes the fold away.",
+      undefined,
+      undefined,
+      undefined,
+      false,
+      {
+        answersMessage: asked.id,
+      },
+    );
+    const reading = landed() as Card;
+    see(cards, reading);
+    cards.pressNote(reading, {
+      id: "gesture-1",
+      lifecycleId: reading.lifecycleId,
+      offerId: reading.offerId,
+    });
+    expect(landed()).toBeUndefined();
+
+    const photos = story("t2", "The photos page loads in one step", { minutes: 5 });
+    const next = landed() as Card;
+    expect(linesOf(next)).toEqual([photos]);
+    expect(next.id).not.toBe(first.id);
+    expect(isLandedCard(next.id)).toBe(true);
+    expect(cards.thread(next.id).messages).toEqual([]);
+    expect(cards.thread(first.id).messages.map((message) => message.who)).toEqual([
+      "captain",
+      "firstmate",
+    ]);
+  });
+
+  it("keeps one card for a batch while its lines come and go and across a restart (INF-861)", () => {
+    const { cards, story, landed, restart } = landing();
+    const meter = story("t1", "The meter reads on time");
+    const batch = (landed() as Card).id;
+    const photos = story("t2", "The photos page loads in one step", { minutes: 1 });
+    expect((landed() as Card).id).toBe(batch);
+    cards.pressNote(cards.get(meter) as Card);
+    expect(linesOf(landed())).toEqual([photos]);
+    expect((landed() as Card).id).toBe(batch);
+
+    const again = restart();
+    const shown = again.stack();
+    expect(shown.map((card) => card.id)).toEqual([batch]);
+    expect(linesOf(shown[0])).toEqual([photos]);
+  });
+
+  it("moves a card saved under the one id older builds gave every batch to a batch of its own, without its thread (INF-861)", () => {
+    const { cards, cardStore, story, landed, restart } = landing();
+    const meter = story("t1", "The meter reads on time");
+    const batch = landed() as Card;
+    // The stack as an older build saved it: the same card under the bare id, with the captain's old message.
+    cardStore.resolve(batch.id, "close");
+    cardStore.upsert({ ...batch, id: LANDED_CARD_PREFIX });
+    cardStore.appendMessage({
+      cardId: LANDED_CARD_PREFIX,
+      who: "captain",
+      text: 'In this card, in terms of layout, let\'s not have "5 more".',
+      at: batch.createdAt,
+    });
+
+    const again = restart();
+    const shown = again.stack();
+    expect(shown).toHaveLength(1);
+    const moved = shown[0] as Card;
+    expect(isLandedCard(moved.id)).toBe(true);
+    expect(moved.id).not.toBe(LANDED_CARD_PREFIX);
+    expect(linesOf(moved)).toEqual([meter]);
+    expect(again.cards.thread(moved.id).messages).toEqual([]);
+    expect(again.cards.get(LANDED_CARD_PREFIX)).toBeUndefined();
+    expect(cards.thread(LANDED_CARD_PREFIX).messages).toHaveLength(1);
   });
 });

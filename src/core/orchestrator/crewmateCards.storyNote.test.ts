@@ -43,7 +43,7 @@ import { TaskService } from "../tasks/taskService";
 import type { MergeBoundary, MergeGuard } from "./changeMerge";
 import { CrewFacts } from "./crewFacts";
 import type { CrewmateSpec } from "./crewSession";
-import { LANDED_CARD_ID } from "./landedCard";
+import { isLandedCard } from "./landedCard";
 import { MERGES_NEXT_WORDS, mergedWords, pendingMergeLine } from "./settleWords";
 
 fakeCrewTimersEachTest();
@@ -55,7 +55,7 @@ const MERGE_ACTION = { id: "merge", effect: SETTLE_MERGE };
  * The open cards less the Landed card, which draws a note that merged on its
  * own in its place (INF-671) and so is no second card of the task.
  */
-const besideLanded = (cards: Card[]) => cards.filter((card) => card.id !== LANDED_CARD_ID);
+const besideLanded = (cards: Card[]) => cards.filter((card) => !isLandedCard(card.id));
 
 describe("a crewmate's published story shows on a note and merges from its card", () => {
   // INF-547, the captain's direction C: a task that merges on its own shows
@@ -1087,8 +1087,8 @@ describe("a crewmate's published story shows on a note and merges from its card"
       const shown = note() as Card;
       expect(onStage(shown)).toBe(true);
       const stack = supervisor.cards.ended.stack();
-      const landed = stack.find((card) => card.id === LANDED_CARD_ID);
-      expect(stack.map((card) => card.id)).toEqual(line ? [LANDED_CARD_ID] : [shown.id]);
+      const landed = stack.find((card) => isLandedCard(card.id));
+      expect(stack.map((card) => card.id)).toEqual([line ? landed?.id : shown.id]);
       if (line) expect(landed?.body).toContain(`data-landed-line="${shown.id}"`);
     },
   );
