@@ -4,7 +4,7 @@ import type { CardAction } from "@shared/cards";
 import { HERE } from "@shared/deviceNames";
 import { formatDateTime, formatTime } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
-import { levelName, levelWordInSentence } from "@shared/levelWords";
+import { levelModels, levelName, levelWordInSentence } from "@shared/levelWords";
 import { SLOTS, type Slot } from "@shared/modelSlots";
 import { catalogEntry } from "@shared/providers";
 import { formatResetText } from "@shared/quota";
@@ -120,8 +120,8 @@ export function noModelHere(routed: RouteResult): Error {
 
 /**
  * Why a start on a computer that runs work found no model among its own
- * sign-ins: a spent allowance names itself; otherwise that computer holds no
- * sign-in that can take it, and the captain signs one in there.
+ * sign-ins: a spent allowance takes precedence over a missing level, since
+ * even an allowance on a fallback level can be what stopped the start.
  */
 // i18n-exempt: the fallback name for a computer that starts.ts gives its other start failures
 export function noModelThere(routed: RouteResult, deviceId: string, who = "That computer"): Error {
@@ -129,7 +129,9 @@ export function noModelThere(routed: RouteResult, deviceId: string, who = "That 
     spentStartError(routed, deviceId, who, who) ??
     // i18n-exempt: a start's failure, served to the first mate's model and kept as the reason
     new NoModel(
-      `${who} has no subscription of its own that can take this task now. Sign it in to one in Settings → Intelligence.`,
+      routed.unservedLevelModels?.length
+        ? `${who} serves none of the ${levelModels(routed.bucket)}: ${routed.unservedLevelModels.join(", ")}.`
+        : `${who} has no subscription of its own that can take this task now. Sign it in to one in Settings → Intelligence.`,
       deviceId,
     )
   );

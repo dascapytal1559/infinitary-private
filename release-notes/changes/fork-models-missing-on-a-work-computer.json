@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "fork-models-missing-on-a-work-computer",
+      "kind": "fix",
+      "title": "Models missing on a work computer",
+      "body": "If a computer offers models but none at your task’s level, the task now names the missing models instead of asking you to sign in.",
+      "area": "fork",
+      "noPicture": "A fork build's note shows no pictures.",
+      "noDocsSite": "This fork publishes no help site.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

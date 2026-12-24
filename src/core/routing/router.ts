@@ -89,6 +89,8 @@ export type RouteResult = {
    * a failed start names it (`spentStartError`).
    */
   spent?: SpentAllowance;
+  /** The requested level's model names when the computer serves other models but none of these. */
+  unservedLevelModels?: string[];
 };
 
 /** A model a withheld account would serve, with why it is withheld (`withheldModelsOf`). */
@@ -399,15 +401,12 @@ export class Router {
   ): { ref: PiModelRef; slots: Slot[]; miss?: PreferenceMissKind | "kept" }[] {
     const { input, pooled } = this.inputFor(prompt, shape, options);
     const assigned = this.options.slots?.placements() ?? [];
-    const has = (models: readonly PiModelRef[], ref: PiModelRef) =>
-      models.some((model) => servedModelKey(model) === servedModelKey(ref));
-    // A computer's pool keeps what only Use on leaves out in `leftOut`, and
-    // models admitted by slot membership alone in `unowned`: both are served there.
-    const served = [...pooled, ...(options.pool?.leftOut ?? []), ...(options.pool?.unowned ?? [])];
-    const usable = [...input.available, ...(input.unowned ?? [])];
+    const served = servedKeys(pooled, options.pool);
+    const usable = new Set([...input.available, ...(input.unowned ?? [])].map(servedModelKey));
     return (assigned.length > 0 ? assigned : placedModels(input)).map(({ ref, slots }) => {
       // Served, but Use on, the crew's approval mode or the reader fence leaves it out.
-      const miss = has(served, ref) && !has(usable, ref) ? "kept" : preferenceMissKind(input, ref);
+      const key = servedModelKey(ref);
+      const miss = served.has(key) && !usable.has(key) ? "kept" : preferenceMissKind(input, ref);
       return { ref, slots, ...(miss ? { miss } : {}) };
     });
   }
@@ -640,6 +639,14 @@ export class Router {
       ...(useOnOnly ? { useOnOnly: true as const } : {}),
       ...(spent ? { spent } : {}),
     };
+    if (!decision.choice && !spent && pool?.available.length && this.options.slots) {
+      const level = this.options.slots
+        .placements()
+        .filter(({ slots }) => slots.includes(decision.bucket));
+      const served = servedKeys(pool.available, pool);
+      if (level.length && level.every(({ ref }) => !served.has(servedModelKey(ref))))
+        result.unservedLevelModels = level.map(({ ref }) => this.modelLabel(ref));
+    }
     // A named model first, then saved pins in their order, then the existing
     // slot ladder. Do not infer quality by parsing the reasons or model name.
     const matches = (pin: { provider: string; id: string }) =>
@@ -1008,6 +1015,14 @@ export function servedSlots(
     else out.delete(row.taskId);
   }
   return out;
+}
+
+// Use on can exclude a model the computer serves, and slot membership alone can admit one
+// outside the allowance catalog. Neither makes the model missing from this computer.
+function servedKeys(pooled: PiModelRef[], pool?: RoutingPool) {
+  return new Set(
+    [...pooled, ...(pool?.leftOut ?? []), ...(pool?.unowned ?? [])].map(servedModelKey),
+  );
 }
 
 /** Each model placed at a level, once, with every level it is placed at, in the slot record's order. */
