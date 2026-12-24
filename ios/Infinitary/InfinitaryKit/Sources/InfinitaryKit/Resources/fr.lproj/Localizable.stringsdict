@@ -957,24 +957,6 @@
       <string>Compris retire les %1$ld au-dessus de la ligne</string>
     </dict>
   </dict>
-  <key>cardLandedMore</key>
-  <dict>
-    <key>NSStringLocalizedFormatKey</key>
-    <string>%1$#@count@</string>
-    <key>count</key>
-    <dict>
-      <key>NSStringFormatSpecTypeKey</key>
-      <string>NSStringPluralRuleType</string>
-      <key>NSStringFormatValueTypeKey</key>
-      <string>ld</string>
-      <key>one</key>
-      <string>1 de plus</string>
-      <key>other</key>
-      <string>%1$ld de plus</string>
-      <key>many</key>
-      <string>%1$ld de plus</string>
-    </dict>
-  </dict>
   <key>cardLandedTitle</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>
@@ -991,24 +973,6 @@
       <string>%1$ld modifications fusionnées seules depuis %2$@</string>
       <key>many</key>
       <string>%1$ld modifications fusionnées seules depuis %2$@</string>
-    </dict>
-  </dict>
-  <key>cardLandedUpkeepFold</key>
-  <dict>
-    <key>NSStringLocalizedFormatKey</key>
-    <string>%1$#@count@</string>
-    <key>count</key>
-    <dict>
-      <key>NSStringFormatSpecTypeKey</key>
-      <string>NSStringPluralRuleType</string>
-      <key>NSStringFormatValueTypeKey</key>
-      <string>ld</string>
-      <key>one</key>
-      <string>%2$@ et 1 autre</string>
-      <key>other</key>
-      <string>%2$@ et %1$ld autres</string>
-      <key>many</key>
-      <string>%2$@ et %1$ld autres</string>
     </dict>
   </dict>
   <key>cardLastPartDone</key>

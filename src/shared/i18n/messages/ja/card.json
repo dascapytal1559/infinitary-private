@@ -348,19 +348,11 @@
   },
   "cardLandedHow": "変更を押すと、そのストーリーを読めます。",
   "cardLandedMeta": "マージ済みの変更",
-  "cardLandedMore": {
-    "plural": "count",
-    "other": "ほか {count} 件"
-  },
   "cardLandedTitle": {
     "plural": "count",
     "other": "{time} 以降に {count} 件の変更が自動でマージ"
   },
   "cardLandedUpkeep": "乗組員が始めた保守 · {count}",
-  "cardLandedUpkeepFold": {
-    "plural": "count",
-    "other": "{title} ほか {count} 件"
-  },
   "cardLandedWhileYouRead": "読んでいる間にマージ · 次回まで残ります",
   "cardLastPartBacklog": "バックログ内",
   "cardLastPartDone": {

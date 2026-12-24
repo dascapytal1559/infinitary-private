@@ -955,10 +955,8 @@ public enum PhoneMessages {
     public static func `cardLandedClears`(`count`: Int) -> String { PhoneWords.format("cardLandedClears", [`count`]) }
     public static func `cardLandedHow`() -> String { PhoneWords.format("cardLandedHow", []) }
     public static func `cardLandedMeta`() -> String { PhoneWords.format("cardLandedMeta", []) }
-    public static func `cardLandedMore`(`count`: Int) -> String { PhoneWords.format("cardLandedMore", [`count`]) }
     public static func `cardLandedTitle`(`count`: Int, `time`: String) -> String { PhoneWords.format("cardLandedTitle", [`count`, `time`]) }
     public static func `cardLandedUpkeep`(`count`: String) -> String { PhoneWords.format("cardLandedUpkeep", [`count`]) }
-    public static func `cardLandedUpkeepFold`(`count`: Int, `title`: String) -> String { PhoneWords.format("cardLandedUpkeepFold", [`count`, `title`]) }
     public static func `cardLandedWhileYouRead`() -> String { PhoneWords.format("cardLandedWhileYouRead", []) }
     public static func `cardLastPartBacklog`() -> String { PhoneWords.format("cardLastPartBacklog", []) }
     public static func `cardLastPartDone`(`count`: Int) -> String { PhoneWords.format("cardLastPartDone", [`count`]) }
@@ -10021,10 +10019,8 @@ extension PhoneWords {
         "cardLandedClears": ["count"],
         "cardLandedHow": [],
         "cardLandedMeta": [],
-        "cardLandedMore": ["count"],
         "cardLandedTitle": ["count", "time"],
         "cardLandedUpkeep": ["count"],
-        "cardLandedUpkeepFold": ["count", "title"],
         "cardLandedWhileYouRead": [],
         "cardLastPartBacklog": [],
         "cardLastPartDone": ["count"],
@@ -18188,9 +18184,7 @@ extension PhoneWords {
         "cardFilesMore": "count",
         "cardHeadMoreProjectsLabel": "count",
         "cardLandedClears": "count",
-        "cardLandedMore": "count",
         "cardLandedTitle": "count",
-        "cardLandedUpkeepFold": "count",
         "cardLastPartDone": "count",
         "cardLastPartDropped": "count",
         "cardLinkNoteCount": "count",

@@ -949,10 +949,8 @@ cardLandedAsked	count
 cardLandedClears	count	count
 cardLandedHow		
 cardLandedMeta		
-cardLandedMore	count	count
 cardLandedTitle	count,time	count
 cardLandedUpkeep	count	
-cardLandedUpkeepFold	count,title	count
 cardLandedWhileYouRead		
 cardLastPartBacklog		
 cardLastPartDone	count	count

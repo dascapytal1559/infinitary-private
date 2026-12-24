@@ -134,7 +134,8 @@ describe("the Landed card", () => {
     expect(cards.get(photos)).toBeDefined();
   });
 
-  it("opens three of the changes the captain asked for, folds the rest under a count and the crew's upkeep into one line (INF-671)", () => {
+  // The captain's ask on INF-834: "let's not have \"5 more\". Let's just have the two sections."
+  it("lists every change in its section with no fold, the changes the captain asked for before the crew's upkeep (INF-671, INF-834)", () => {
     const { story, landed } = landing();
     const asked = [
       "Fix the meter",
@@ -149,20 +150,20 @@ describe("the Landed card", () => {
     ];
 
     const body = landed()?.body ?? "";
-    expect(body).toContain("You asked for · 5");
-    expect(body).toContain("Upkeep the crew started · 2");
-    const more = body.indexOf("data-landed-more");
-    const fold = body.indexOf("data-landed-upkeep-fold");
-    expect(body.slice(more, fold)).toContain("2 more");
-    expect(body.slice(fold)).toContain("Update the test fixtures and 1 more");
-    // Each asked line shows in order, the first three before the fold; the upkeep follows.
+    const askedHead = body.indexOf("You asked for · 5");
+    const upkeepHead = body.indexOf("Upkeep the crew started · 2");
+    expect(askedHead).toBeGreaterThanOrEqual(0);
+    expect(upkeepHead).toBeGreaterThan(askedHead);
     const at = (id: string) => body.indexOf(`data-landed-line="${id}"`);
-    const places = asked.map(at);
-    expect(places).toEqual([...places].sort((a, b) => a - b));
-    expect(places.every((place) => place >= 0)).toBe(true);
-    expect(at(asked[2] ?? "")).toBeLessThan(more);
-    expect(at(asked[3] ?? "")).toBeGreaterThan(more);
-    expect(at(upkeep[0] ?? "")).toBeGreaterThan(fold);
+    // Each line sits under its own section's head, in the order it merged.
+    expect(asked.map(at).every((place) => askedHead < place && place < upkeepHead)).toBe(true);
+    expect(upkeep.map(at).every((place) => place > upkeepHead)).toBe(true);
+    expect([...asked, ...upkeep].map(at)).toEqual(
+      [...asked, ...upkeep].map(at).sort((a, b) => a - b),
+    );
+    // The only disclosures are the seven lines' own stories: no fold hides a line.
+    expect(body.match(/<details\b/g)).toHaveLength(7);
+    expect(body.match(/<details class="inf-landed-line">/g)).toHaveLength(7);
   });
 
   it("reads the lines on screen when the captain opened the card with one Got it and keeps a change that merged meanwhile for next time (INF-671)", () => {

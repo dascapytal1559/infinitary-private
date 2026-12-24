@@ -348,19 +348,11 @@
   },
   "cardLandedHow": "點按一項變更即可閱讀它的變更說明。",
   "cardLandedMeta": "已合併的變更",
-  "cardLandedMore": {
-    "plural": "count",
-    "other": "還有 {count} 項"
-  },
   "cardLandedTitle": {
     "plural": "count",
     "other": "自 {time} 起有 {count} 項變更已自行合併"
   },
   "cardLandedUpkeep": "船員自行開始的維護 · {count}",
-  "cardLandedUpkeepFold": {
-    "plural": "count",
-    "other": "{title} 等另外 {count} 項"
-  },
   "cardLandedWhileYouRead": "在你閱讀時合併 · 留到下次",
   "cardLastPartBacklog": "在待辦清單中",
   "cardLastPartDone": {

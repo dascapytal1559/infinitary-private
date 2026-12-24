@@ -1165,22 +1165,12 @@
     </plurals>
     <string name="cardLandedHow">Toque em uma alteração para ler a história dela.</string>
     <string name="cardLandedMeta">Alterações mescladas</string>
-    <plurals name="cardLandedMore">
-        <item quantity="one">Mais 1</item>
-        <item quantity="other">Mais %1$s</item>
-        <item quantity="many">Mais %1$s</item>
-    </plurals>
     <plurals name="cardLandedTitle">
         <item quantity="one">1 alteração mesclada por conta própria às %2$s</item>
         <item quantity="other">%1$s alterações mescladas por conta própria desde as %2$s</item>
         <item quantity="many">%1$s alterações mescladas por conta própria desde as %2$s</item>
     </plurals>
     <string name="cardLandedUpkeep">Manutenção que a tripulação começou · %1$s</string>
-    <plurals name="cardLandedUpkeepFold">
-        <item quantity="one">%2$s e mais 1</item>
-        <item quantity="other">%2$s e mais %1$s</item>
-        <item quantity="many">%2$s e mais %1$s</item>
-    </plurals>
     <string name="cardLandedWhileYouRead">Mesclada enquanto você lia · fica para a próxima vez</string>
     <string name="cardLastPartBacklog">No seu backlog</string>
     <plurals name="cardLastPartDone">

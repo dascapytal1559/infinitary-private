@@ -414,13 +414,6 @@
   },
   "cardLandedHow": "Naciśnij zmianę, aby przeczytać jej opis zmiany.",
   "cardLandedMeta": "Scalone zmiany",
-  "cardLandedMore": {
-    "plural": "count",
-    "one": "Jeszcze 1",
-    "few": "Jeszcze {count}",
-    "many": "Jeszcze {count}",
-    "other": "Jeszcze {count}"
-  },
   "cardLandedTitle": {
     "plural": "count",
     "one": "1 zmiana scalona samodzielnie o {time}",
@@ -429,13 +422,6 @@
     "other": "{count} zmiany scalone samodzielnie od {time}"
   },
   "cardLandedUpkeep": "Porządki rozpoczęte przez załogę · {count}",
-  "cardLandedUpkeepFold": {
-    "plural": "count",
-    "one": "{title} i jeszcze 1",
-    "few": "{title} i jeszcze {count}",
-    "many": "{title} i jeszcze {count}",
-    "other": "{title} i jeszcze {count}"
-  },
   "cardLandedWhileYouRead": "Scalone podczas czytania · zostaje na następny raz",
   "cardLastPartBacklog": "W twoim backlogu",
   "cardLastPartDone": {

@@ -458,15 +458,6 @@
   },
   "cardLandedHow": "اضغط على تغيير لقراءة قصته.",
   "cardLandedMeta": "تغييرات مدموجة",
-  "cardLandedMore": {
-    "plural": "count",
-    "zero": "لا مزيد",
-    "one": "واحد آخر",
-    "two": "اثنان آخران",
-    "few": "{count} أخرى",
-    "many": "{count} آخر",
-    "other": "{count} آخر"
-  },
   "cardLandedTitle": {
     "plural": "count",
     "zero": "لم يُدمج أي تغيير تلقائيًا منذ {time}",
@@ -477,15 +468,6 @@
     "other": "دُمج {count} تغيير تلقائيًا منذ {time}"
   },
   "cardLandedUpkeep": "صيانة بدأها الطاقم · {count}",
-  "cardLandedUpkeepFold": {
-    "plural": "count",
-    "zero": "{title}",
-    "one": "{title} وواحد آخر",
-    "two": "{title} واثنان آخران",
-    "few": "{title} و{count} أخرى",
-    "many": "{title} و{count} آخر",
-    "other": "{title} و{count} آخر"
-  },
   "cardLandedWhileYouRead": "دُمج أثناء قراءتك · يبقى للمرة القادمة",
   "cardLastPartBacklog": "في مهامك المؤجلة",
   "cardLastPartDone": {

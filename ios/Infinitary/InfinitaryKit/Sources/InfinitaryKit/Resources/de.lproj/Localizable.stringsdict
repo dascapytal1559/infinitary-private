@@ -851,22 +851,6 @@
       <string>Verstanden räumt die %1$ld über der Linie ab</string>
     </dict>
   </dict>
-  <key>cardLandedMore</key>
-  <dict>
-    <key>NSStringLocalizedFormatKey</key>
-    <string>%1$#@count@</string>
-    <key>count</key>
-    <dict>
-      <key>NSStringFormatSpecTypeKey</key>
-      <string>NSStringPluralRuleType</string>
-      <key>NSStringFormatValueTypeKey</key>
-      <string>ld</string>
-      <key>one</key>
-      <string>1 weitere</string>
-      <key>other</key>
-      <string>%1$ld weitere</string>
-    </dict>
-  </dict>
   <key>cardLandedTitle</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>
@@ -881,22 +865,6 @@
       <string>1 Änderung um %2$@ selbst zusammengeführt</string>
       <key>other</key>
       <string>%1$ld Änderungen seit %2$@ selbst zusammengeführt</string>
-    </dict>
-  </dict>
-  <key>cardLandedUpkeepFold</key>
-  <dict>
-    <key>NSStringLocalizedFormatKey</key>
-    <string>%1$#@count@</string>
-    <key>count</key>
-    <dict>
-      <key>NSStringFormatSpecTypeKey</key>
-      <string>NSStringPluralRuleType</string>
-      <key>NSStringFormatValueTypeKey</key>
-      <string>ld</string>
-      <key>one</key>
-      <string>%2$@ und 1 weitere</string>
-      <key>other</key>
-      <string>%2$@ und %1$ld weitere</string>
     </dict>
   </dict>
   <key>cardLastPartDone</key>

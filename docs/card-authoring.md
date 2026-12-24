@@ -1276,7 +1276,7 @@ The card sits below every agent's note and decision (priority 10, `compareStack`
 It is hidden from no reader that reads the stage: `CardService.runCardRows` hides its lines from the stack the views draw only while the card is up, as a run card hides its rows (docs/automation.md, "A run's card"), and a line's place, move and showing name the Landed card.
 
 Its title counts the lines Got it clears and names when the earliest merged.
-Work the captain asked for comes first, three lines open and the rest under a count; work the crew started (`internal_step`) follows, one line, or folded under its first title with a count.
+Work the captain asked for comes first and work the crew started (`internal_step`) follows, each section listing every line in the open.
 Each line is the task's key, the note's title and when it merged, and pressing it opens the note's story in place: its risk radar, as the captain asked of these notes on INF-1219, the note's body less its scripts and styles, and its fact strip at the line's end, marked as the line's (`data-landed-facts`) so the stage never lifts it into the Landed card's own foot.
 When the stories would pass what a card frame opens (`FRAME_TEMPLATE_MAX_BYTES`), the newest lines go without them first.
 The on-screen words say merged, never landed, as the vocabulary asks (`.claude/skills/infinitary-design/copy/Vocabulary.prompt.md`); Landed card is the name inside the app's code and documents.

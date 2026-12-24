@@ -1063,26 +1063,6 @@
       <string>Rozumiem usuwa %1$ld nad linią</string>
     </dict>
   </dict>
-  <key>cardLandedMore</key>
-  <dict>
-    <key>NSStringLocalizedFormatKey</key>
-    <string>%1$#@count@</string>
-    <key>count</key>
-    <dict>
-      <key>NSStringFormatSpecTypeKey</key>
-      <string>NSStringPluralRuleType</string>
-      <key>NSStringFormatValueTypeKey</key>
-      <string>ld</string>
-      <key>one</key>
-      <string>Jeszcze 1</string>
-      <key>few</key>
-      <string>Jeszcze %1$ld</string>
-      <key>many</key>
-      <string>Jeszcze %1$ld</string>
-      <key>other</key>
-      <string>Jeszcze %1$ld</string>
-    </dict>
-  </dict>
   <key>cardLandedTitle</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>
@@ -1101,26 +1081,6 @@
       <string>%1$ld zmian scalonych samodzielnie od %2$@</string>
       <key>other</key>
       <string>%1$ld zmiany scalone samodzielnie od %2$@</string>
-    </dict>
-  </dict>
-  <key>cardLandedUpkeepFold</key>
-  <dict>
-    <key>NSStringLocalizedFormatKey</key>
-    <string>%1$#@count@</string>
-    <key>count</key>
-    <dict>
-      <key>NSStringFormatSpecTypeKey</key>
-      <string>NSStringPluralRuleType</string>
-      <key>NSStringFormatValueTypeKey</key>
-      <string>ld</string>
-      <key>one</key>
-      <string>%2$@ i jeszcze 1</string>
-      <key>few</key>
-      <string>%2$@ i jeszcze %1$ld</string>
-      <key>many</key>
-      <string>%2$@ i jeszcze %1$ld</string>
-      <key>other</key>
-      <string>%2$@ i jeszcze %1$ld</string>
     </dict>
   </dict>
   <key>cardLastPartDone</key>
