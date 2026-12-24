@@ -227,7 +227,7 @@ describe("a use card on a computer that cannot confirm the person", () => {
     f.cannotConfirm();
     await f.click(SECRETS_WORDS.once, use.card());
     const why =
-      "This Mac has no Touch ID sensor: if it has Apple silicon, pair a Magic Keyboard with Touch ID to confirm with it.";
+      "This Mac never accepts its password and has no Touch ID sensor: if it has Apple silicon, pair a Magic Keyboard with Touch ID to confirm with it.";
     expect(use.labels()).toEqual([SECRETS_WORDS.deny]);
     expect(use.card()?.body).toContain(why);
     expect(use.card()?.body).not.toContain("On Linux");
