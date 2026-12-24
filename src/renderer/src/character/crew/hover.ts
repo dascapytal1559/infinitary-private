@@ -190,35 +190,34 @@ function remainingCrewSpace(
   // Keep the historical window-only clamp when no sidebar is present.
   if (room.avoid.length === 0) return clamped;
   const lead = CREW_HOVER.leadPx;
-  const avoid = [
-    ...room.avoid,
-    {
-      left: clear.left - lead,
-      top: clear.top - lead,
-      right: clear.right + lead,
-      bottom: clear.bottom + lead,
-    },
-  ];
+  const withLead = {
+    left: clear.left - lead,
+    top: clear.top - lead,
+    right: clear.right + lead,
+    bottom: clear.bottom + lead,
+  };
+  const edges = [...room.avoid, withLead];
   const xs = [
     clamped.x,
     within.left,
     within.right - width,
-    ...avoid.flatMap((box) => [box.left - width, box.right]),
+    ...edges.flatMap((box) => [box.left - width, box.right]),
   ];
   const ys = [
     clamped.y,
     within.top,
     within.bottom - height,
-    ...avoid.flatMap((box) => [box.top - height, box.bottom]),
+    ...edges.flatMap((box) => [box.top - height, box.bottom]),
   ];
   const distance = (at: { x: number; y: number }) =>
     (at.x - clamped.x) ** 2 + (at.y - clamped.y) ** 2;
-  return (
-    xs
-      .flatMap((x) => ys.map((y) => ({ x, y })))
-      .filter((at) => hasRoom(at, panel, { within, avoid }))
-      .sort((a, b) => distance(a) - distance(b))[0] ?? null
-  );
+  const places = xs
+    .flatMap((x) => ys.map((y) => ({ x, y })))
+    .filter((at) => hasRoom(at, panel, room) && !overlaps(at, panel, clear))
+    .sort((a, b) => distance(a) - distance(b));
+  // A growing prompt can leave room for the summary but not the full gap
+  // to the name or brackets. Shorten the gap before covering a rail.
+  return places.find((at) => !overlaps(at, panel, withLead)) ?? places[0] ?? null;
 }
 
 /**

@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "fork-crew-summaries-between-panels",
+      "kind": "fix",
+      "title": "Crew summaries between panels",
+      "body": "When the message box grows, a crewmate’s summary stays clear of Activity and Tasks whenever it fits between them.",
+      "area": "fork",
+      "noPicture": "A fork build's note shows no pictures.",
+      "noDocsSite": "This fork publishes no help site.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}
