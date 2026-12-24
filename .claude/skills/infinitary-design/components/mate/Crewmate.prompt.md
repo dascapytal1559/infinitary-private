@@ -126,7 +126,8 @@ A chain, a second blocker, or a larger group stays on its own slot instead.
 Only another crewmate waiting on the waiter makes a chain; queued work waiting on it has no crewmate and never keeps it on its slot (INF-38).
 No caption for a wait is drawn beneath the crewmate (captain, INF-38: "the center animation should be kept as clean as possible"); the tile and the summary name it, and the Tasks row says `waiting` (`../now/NowPanel.prompt.md`, "Naming a wait").
 At rest, draw a wait arrow to the blocker only within one top-level group on one computer, including between projects on one organization ring.
-Inspecting either crewmate reveals its crossing waits until inspection ends. Always draw a reviewer’s arrow to the builder.
+Inspecting either crewmate reveals its crossing waits until inspection ends.
+Always draw a reviewer’s arrow to the builder.
 Each kind keeps its own color (captain, INF-556): a wait is the quiet gray (`--fg-3` at 0.28, 1 px) and lights in the accent; a review is the working ember (`--wire-hot`) at the same strength, at rest and lit.
 Nobody moves for an arrow across the stage.
 As two related glyphs close in on screen the arrow's clearance gives way, so a short arrow still shows.
