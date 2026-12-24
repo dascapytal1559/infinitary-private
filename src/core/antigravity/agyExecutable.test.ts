@@ -95,6 +95,40 @@ describe("resolveAgyExecutable on macOS and Linux", () => {
 });
 
 /**
+ * Intent: a browser test's core boot reads none of the computer's own `agy`
+ * (follow-up to the browser tests' language sweep, which named the computer
+ * in Settings' updates table): `INFINITARY_AGY_CLI` names the program, and a
+ * path with nothing there is no program, never a search of the usual places.
+ */
+describe("resolveAgyExecutable with INFINITARY_AGY_CLI", () => {
+  const env: NodeJS.ProcessEnv = {
+    HOME: "/Users/ada",
+    PATH: "/Users/ada/.local/bin:/usr/bin",
+  };
+  const installed = "/Users/ada/.local/bin/agy";
+
+  it("runs the named program in place of the installed one", () => {
+    const standIn = "/tmp/stand-in/agy";
+    const found = resolveAgyExecutable(
+      { ...env, INFINITARY_AGY_CLI: standIn },
+      {
+        platform: "darwin",
+        isExecutable: (candidate) => candidate === standIn || candidate === installed,
+      },
+    );
+    expect(found).toBe(standIn);
+  });
+
+  it("finds no program when nothing is at the named path, though one is installed", () => {
+    const found = resolveAgyExecutable(
+      { ...env, INFINITARY_AGY_CLI: "/tmp/fresh-user-home/no-agy/agy" },
+      { platform: "darwin", isExecutable: (candidate) => candidate === installed },
+    );
+    expect(found).toBeUndefined();
+  });
+});
+
+/**
  * Intent: the captain's ask after a person with Google's Antigravity app
  * could not add Antigravity - say so when the app or IDE is there without
  * `agy`. Google's install page puts the app in Applications on macOS

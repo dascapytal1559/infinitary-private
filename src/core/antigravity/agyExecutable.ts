@@ -1,12 +1,14 @@
 import { accessSync, constants, readdirSync, statSync } from "node:fs";
 import { posix, win32 } from "node:path";
+import { settingFrom } from "@shared/envSettings";
 import { hostPlatform } from "../platform";
 
 /**
  * The Antigravity program the person installed (`agy`), found the way the
- * Claude client is found (`claudeCli.ts`): the folders its installers use,
- * then the search path the host's environment carries. The app ships and
- * downloads none, and never runs a path inside its own archive.
+ * Claude client is found (`claudeCli.ts`): `INFINITARY_AGY_CLI` when it is
+ * set, else the folders its installers use, then the search path the host's
+ * environment carries. The app ships and downloads none, and never runs a
+ * path inside its own archive.
  */
 
 export type AgyExecutableOptions = {
@@ -41,6 +43,12 @@ export function resolveAgyExecutable(
   const pathMod = isWindows ? win32 : posix;
   const program = isWindows ? "agy.exe" : "agy";
   const check = options.isExecutable ?? isExecutable;
+  // An explicit INFINITARY_AGY_CLI wins outright, and a missing one is no
+  // agy, never a fallback, as Codex's override is (`checkCodexCli`): a test
+  // points it at a stand-in or at nothing, so the person's own agy is never
+  // started by one.
+  const override = settingFrom(env, "AGY_CLI")?.trim();
+  if (override) return check(override) && !override.includes(".asar") ? override : undefined;
   for (const dir of knownHomes(env, isWindows)) {
     const candidate = pathMod.join(dir, program);
     if (check(candidate) && !candidate.includes(".asar")) return candidate;

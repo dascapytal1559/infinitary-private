@@ -61,30 +61,35 @@ const ASKED: HomeRead[] = [
 
 /**
  * The environment the core reads at boot, as the journeys' launcher sets it:
- * no model catalog download, and an update source that answers nothing, so
- * the boot reaches no network.
+ * no model catalog download, and an update source and program release
+ * sources that answer nothing, so the boot reaches no network.
  */
 const OFFLINE: Record<string, string> = {
   PI_OFFLINE: "1",
   INFINITARY_UPDATE_TARGETS_URL: "http://127.0.0.1:9/targets",
   INFINITARY_UPDATE_RELEASES_URL: "http://127.0.0.1:9/releases",
+  INFINITARY_PROGRAM_RELEASES_URL: "http://127.0.0.1:9",
 };
 
 /**
  * The environment a boot reads beside `OFFLINE`, as the journeys' launcher
  * gives the app a throwaway HOME and a Claude client of the test's own
  * (tests/e2e/launch.ts): a home folder of its own, `userHome`, so the core
- * reads no Claude login of this computer's (`~/.claude`), and a Claude Code
- * that is not there, which the core takes as no client and never looks past
- * (`resolveClaudeExecutable`). So a home reads the same on a computer with
- * Claude Code as on one without, its Claude chip saying to install it, and
- * no boot runs this computer's own.
+ * reads no Claude login of this computer's (`~/.claude`), and a Claude Code,
+ * an Antigravity CLI and a Codex CLI that are not there, which the core
+ * takes as no program and never looks past (`resolveClaudeExecutable`,
+ * `resolveAgyExecutable`, `checkCodexCli`). So a home reads the same on a
+ * computer with these programs as on one without: its Claude chip says to
+ * install Claude Code, its program updates list no program, and no boot runs
+ * this computer's own.
  */
 function bootEnv(userHome: string): Record<string, string> {
   return {
     ...OFFLINE,
     HOME: userHome,
     INFINITARY_CLAUDE_CLI: join(userHome, "no-claude-code", "claude"),
+    INFINITARY_AGY_CLI: join(userHome, "no-antigravity-cli", "agy"),
+    INFINITARY_CODEX_CLI: join(userHome, "no-codex-cli", "codex"),
   };
 }
 

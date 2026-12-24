@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "browser-homes-no-host-programs",
+      "reason": "Boot the browser tests' homes with no Antigravity or Codex CLI of the computer running them, through an INFINITARY_AGY_CLI override like Codex's, so their program updates answer is the same on every computer; a person's app finds its programs as before."
+    }
+  ]
+}

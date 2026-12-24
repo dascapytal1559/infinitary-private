@@ -1,12 +1,14 @@
-import { chmodSync, existsSync, writeFileSync } from "node:fs";
+import { chmodSync, existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { delimiter, dirname, join } from "node:path";
 import { chromium } from "@playwright/test";
 import { CLAUDE_CHIP_INSTALL_NOTE, CLAUDE_CLIENT_MISSING_TEXT } from "@shared/claudeClient";
 import type { InvokeResponse } from "@shared/ipc";
 import { afterEach, expect, test, vi } from "vitest";
+import { resolveAgyExecutable } from "../src/core/antigravity/agyExecutable";
 import { resolveClaudeExecutable } from "../src/core/claude/claudeCli";
 import { defaultClaudeConfigDir } from "../src/core/claude/claudeQuota";
+import { findCodex } from "../src/core/codex/codexCli";
 import { CHROMIUM_TEMP, commandChromiumOptions } from "./helpers/browserChromiumTemp";
 import { readHome } from "./helpers/browserFreshHome";
 import type { FreshHomeAnswers } from "./helpers/browserProvided";
@@ -17,8 +19,9 @@ import { scratchDir } from "./helpers/scratchDirs";
  * same on a computer with Claude Code as on one without: each boot finds no
  * Claude Code and no Claude login of the computer it runs on, so the Claude
  * chip says to install Claude Code on a developer's Mac as in CI, and no boot
- * runs the computer's own Claude Code. The computer's Claude Code here is a
- * stand-in on the search path that leaves a mark when anything runs it.
+ * runs the computer's own Claude Code. The same holds for its Antigravity and
+ * Codex CLIs. The computer's programs here are stand-ins on the search path
+ * that leave a mark when anything runs them.
  */
 
 afterEach(() => {
@@ -80,6 +83,55 @@ test("a seeded home's core finds no Claude Code or Claude login of this computer
   expect(process.env.HOME).toBe(testHome);
   expect(process.env.INFINITARY_CLAUDE_CLI).toBe(testClient);
   expect(defaultClaudeConfigDir()).toBe(testClaudeDir);
+});
+
+/**
+ * The computer's Antigravity and Codex CLIs: stand-ins in the folder their
+ * installers use, `~/.local/bin`, which is also on its search path, that
+ * answer their version as the real ones do and leave a mark when anything
+ * runs them.
+ */
+function installedAgyAndCodex(): { bin: string; ran: string[] } {
+  const home = scratchDir("infinitary-installed-agy-codex-");
+  const bin = join(home, ".local", "bin");
+  mkdirSync(bin, { recursive: true });
+  const programs: [string, string][] = [
+    ["agy", "1.9.9"],
+    ["codex", "codex-cli 0.999.0"],
+  ];
+  for (const [name, version] of programs) {
+    writeFileSync(
+      join(bin, name),
+      `#!/bin/sh\n: > "${join(bin, `${name}-ran`)}"\necho "${version}"\n`,
+    );
+    chmodSync(join(bin, name), 0o755);
+  }
+  vi.stubEnv("HOME", home);
+  vi.stubEnv("PATH", `${bin}${delimiter}${process.env.PATH ?? ""}`);
+  for (const name of ["AGY_CLI", "CODEX_CLI"]) {
+    vi.stubEnv(`INFINITARY_${name}`, undefined);
+    vi.stubEnv(`FM3000_${name}`, undefined);
+  }
+  return { bin, ran: programs.map(([name]) => join(bin, `${name}-ran`)) };
+}
+
+// Intent: a browser test's boot reads none of the computer's Antigravity or
+// Codex CLIs, so its program updates answer is the same on every computer
+// (follow-up to the language sweep, which named the computer in Settings →
+// General's updates table). With no program found, no newest release is read.
+test("the fresh home on a computer with the Antigravity and Codex CLIs lists no program to update, and never runs them", async () => {
+  const { bin, ran } = installedAgyAndCodex();
+  // Without the home's own locations, the core finds these.
+  expect(resolveAgyExecutable(process.env)).toBe(join(bin, "agy"));
+  expect(findCodex(process.env, process.platform)).toBe(join(bin, "codex"));
+
+  const answers = await readHome();
+
+  const updates = answers.plain[
+    "inf:program-updates:status"
+  ] as InvokeResponse<"inf:program-updates:status">;
+  expect(updates.computers.flatMap((computer) => computer.programs)).toEqual([]);
+  expect(ran.filter((mark) => existsSync(mark))).toEqual([]);
 });
 
 // A browser run whose every test passed failed on Linux naming a seeded
