@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "fork-unit-tests-after-fork-changes",
+      "reason": "Brings eight unit tests up to date with fork changes that left them failing on main: grounds for the look fields older fork views send and the never-password switch, the program-update requests among a paired view's, the no-sensor wording, the fork's own tables in two migration reversals, and the board row's open-run mark; only how the project is checked changes."
+    }
+  ]
+}

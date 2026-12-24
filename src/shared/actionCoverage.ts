@@ -664,6 +664,22 @@ export const ACTION_FIELD_EXCEPTIONS: Partial<
       "window",
       "The day Wrapped last opened, which the window writes when the person opens it; it only quiets the top bar's December door",
     ],
+    leftSide: [
+      "not-a-setting",
+      "An older fork view's side switch, accepted so its saves are not refused; no build reads or keeps it",
+    ],
+    rightSide: [
+      "not-a-setting",
+      "An older fork view's side switch, accepted so its saves are not refused; no build reads or keeps it",
+    ],
+    dependencyArrows: [
+      "not-a-setting",
+      "An older fork view's Tasks choice, accepted so its saves are not refused; the Tasks panel keeps the choice in its own store",
+    ],
+    queuedRows: [
+      "not-a-setting",
+      "An older fork view's Tasks choice, accepted so its saves are not refused; the Tasks panel keeps the choice in its own store",
+    ],
   },
   "inf:settings:layout:set": {
     moved: [
@@ -713,6 +729,10 @@ export const ACTION_FIELD_EXCEPTIONS: Partial<
       "consent",
       "Asking again before each use is the captain's choice, confirmed on the secret's own row",
     ],
+    "kind=never-password": [
+      "credential",
+      "Whether this Mac's password approves secret uses; turning it off takes Touch ID at that Mac",
+    ],
     "kind=delete-history": ["destructive", "Deleting the record of secret uses"],
     "kind=backup-recovery": ["credential", "A recovery backup holds the key to every secret"],
     "kind=restore-recovery": ["credential", "Restoring takes the captain's recovery key"],
@@ -738,6 +758,7 @@ export const ACTION_FIELD_EXCEPTIONS: Partial<
     paired: ["credential", "The phone the captain approves on"],
     pass: ["credential", "The pass code the captain types"],
     password: ["credential", "The keyring password the captain types for a screenless home"],
+    on: ["credential", "Whether this Mac's password approves secret uses"],
     proof: [
       "consent",
       "The approving Mac’s signature binds the captain’s confirmation to one removal",
