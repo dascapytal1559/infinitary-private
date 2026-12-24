@@ -535,11 +535,11 @@ final class PhoneSceneMotion: @unchecked Sendable {
     /// `warp` is the warp the first mate plays (CharacterWarp.frame), `supernova` its supernova
     /// (CharacterSupernova.frame) and `meteors` its meteor fidget (CharacterMeteors.frame), each nil when none.
     func frame(roster: PhoneSceneRoster, now: Double, settled: Bool, warp playing: CharacterWarp.Frame? = nil,
-               supernova bursting: CharacterSupernova.Frame? = nil, meteors raining: CharacterMeteors.Frame? = nil) -> Frame {
-        lock.withLock { frameLocked(roster: roster, now: now, settled: settled, warp: playing, supernova: bursting, meteors: raining) }
+               supernova bursting: CharacterSupernova.Frame? = nil, meteors raining: CharacterMeteors.Frame? = nil, inspected: String? = nil) -> Frame {
+        lock.withLock { frameLocked(roster: roster, now: now, settled: settled, warp: playing, supernova: bursting, meteors: raining, inspected: inspected) }
     }
     private func frameLocked(roster: PhoneSceneRoster, now: Double, settled: Bool, warp playing: CharacterWarp.Frame?,
-                             supernova bursting: CharacterSupernova.Frame?, meteors raining: CharacterMeteors.Frame?) -> Frame {
+                             supernova bursting: CharacterSupernova.Frame?, meteors raining: CharacterMeteors.Frame?, inspected: String?) -> Frame {
         let dt = min(0.05, max(0, now - (last ?? now))); last = now; time = now
         if settled { ride = CharacterWarp.Ride(); blast = CharacterSupernova.Ride(); sky = CharacterMeteors.Ride() }
         let warp = settled ? nil : ride.resolve(playing, now: now)
@@ -876,11 +876,17 @@ final class PhoneSceneMotion: @unchecked Sendable {
         glyphs.sort { (layer($0), $0.depth) < (layer($1), $1.depth) }
         let byID = Dictionary(uniqueKeysWithValues: glyphs.map { ($0.task.id, $0) })
         let byKey = Dictionary(uniqueKeysWithValues: glyphs.map { ($0.task.key, $0) })
+        // One organization can contain several project groups, and one project can span computers.
+        func showsWait(_ waiter: Glyph, _ blocker: Glyph) -> Bool {
+            if waiter.task.id == inspected || blocker.task.id == inspected { return true }
+            return PhoneSceneRoster.computerID(waiter.task) == PhoneSceneRoster.computerID(blocker.task)
+                && (roster.units[waiter.group] ?? waiter.group) == (roster.units[blocker.group] ?? blocker.group)
+        }
         var links: [(CGPoint, CGPoint, Bool)] = []
         for glyph in glyphs {
             if let review = glyph.task.reviewOf, let builder = byID[review] { links.append((glyph.point, builder.point, true)) }
             for key in glyph.task.blockedBy {
-                if let blocker = byKey[key], blocker.task.reviewOf != glyph.task.id, glyph.task.reviewOf != blocker.task.id {
+                if let blocker = byKey[key], blocker.task.reviewOf != glyph.task.id, glyph.task.reviewOf != blocker.task.id, showsWait(glyph, blocker) {
                     links.append((glyph.point, blocker.point, false))
                 }
             }

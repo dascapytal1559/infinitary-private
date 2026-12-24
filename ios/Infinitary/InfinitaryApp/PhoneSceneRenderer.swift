@@ -245,7 +245,8 @@ final class PhoneSceneRenderer: NSObject, @unchecked Sendable {
         // A warp takes the home crew along (CharacterWarp), as the first mate's 280-point drawing plays it.
         let frame = lit(crew.frame(roster: roster, now: now, settled: still, warp: CharacterWarp.frame(pose, coreR: 280 * 0.27),
                                    supernova: CharacterSupernova.frame(pose, coreR: 280 * 0.27),
-                                   meteors: CharacterMeteors.frame(pose, coreR: 280 * 0.27, home: cache.stormHome)),
+                                   meteors: CharacterMeteors.frame(pose, coreR: 280 * 0.27, home: cache.stormHome),
+                                   inspected: input.bracketed?.task),
                         roster: roster, project: input.lit, byComputer: input.litComputer, spotlight: input.spotlight, elapsed: lightElapsed, duration: still ? 0 : PhoneTheme.surfaceSeconds)
         let palette = input.palette
         // A warp's wormhole and stars lie behind every crewmate and the first mate.

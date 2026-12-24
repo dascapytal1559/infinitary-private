@@ -240,10 +240,8 @@ async function drawnArrows(page: import("@playwright/test").Page): Promise<strin
   return (arrows ?? "").split(" ").filter(Boolean).sort();
 }
 
-// Captain (INF-556): "i do think drawing a wait between computers may be helpful",
-// chosen as "Solid gray, like every other wait"; "for a reviewer relationship, it
-// should use the orange color that we use as active", with "the same reach as waits".
-test("a wait and a review between computers draw their arrows across the stage", async () => {
+// Home hides crossing waits until inspection, without hiding the review or changing the board.
+test("a review stays visible while inspecting either end reveals only its crossing waits", async () => {
   const app = await launchApp({
     userDataDir: clusterFixture([2, 2], undefined, (tasks, ids) => {
       // This Mac's first task waits on both of the other computer's tasks.
@@ -281,15 +279,20 @@ test("a wait and a review between computers draw their arrows across the stage",
         "data-crew-computer",
         other,
       );
-    await expect
-      .poll(() => drawnArrows(page))
-      .toEqual(
-        [
-          "wait:sample-0-0>sample-1-0",
-          "wait:sample-0-0>sample-1-1",
-          "review:review>sample-0-1",
-        ].sort(),
-      );
+    const review = "review:review>sample-0-1";
+    const first = "wait:sample-0-0>sample-1-0";
+    const second = "wait:sample-0-0>sample-1-1";
+    await expect.poll(() => drawnArrows(page)).toEqual([review]);
+    for (const [id, arrows] of [
+      ["sample-0-0", [review, first, second]],
+      ["sample-1-0", [review, first]],
+    ] as const) {
+      const target = page.locator(`[data-crew-model-name="${id}"]`);
+      await focusOn(target);
+      await expect.poll(() => drawnArrows(page)).toEqual(arrows);
+      await pressKey(target, "Escape");
+      await expect.poll(() => drawnArrows(page)).toEqual([review]);
+    }
   } finally {
     await app.close();
   }

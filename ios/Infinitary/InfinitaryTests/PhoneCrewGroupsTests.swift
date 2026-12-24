@@ -1,3 +1,4 @@
+import SwiftUI
 import XCTest
 @testable import Infinitary
 import InfinitaryKit
@@ -426,9 +427,45 @@ final class PhoneCrewGroupsTests: XCTestCase {
         }
     }
 
+    /// Home's inspect-only crossing waits: one organization ring contains both a local and a remote blocker.
+    @MainActor func testCrossingWaitsShowOnlyWhileInspectingEitherEnd() throws {
+        let roster = try Self.organized(["billing", "support", "studio", "shop"], revision: 1, in: PhoneSceneRoster.Cache(),
+                                        waits: ["billing": ["support-1", "shop-1", "studio-1"]], remote: "studio")
+        let motion = PhoneSceneMotion()
+        func frame(_ inspected: String?) -> PhoneSceneMotion.Frame {
+            motion.frame(roster: roster, now: 0, settled: true, inspected: inspected)
+        }
+        let still = frame(nil), points = Dictionary(uniqueKeysWithValues: still.glyphs.map { ($0.task.id, $0.point) })
+        func targets(_ frame: PhoneSceneMotion.Frame) -> [String] {
+            frame.links.map { link in points.first { $0.value == link.1 }?.key ?? "missing" }.sorted()
+        }
+        let cache = CharacterPainter.Cache()
+        let suns = PhoneSceneSuns.Cache().read(roster, board: nil, icons: [:], labels: .icons, scale: 1, scheme: .dark, theme: "")
+        for (name, scene) in [("rest", still), ("inspected", frame("billing-1"))] {
+            let renderer = ImageRenderer(content: Canvas { context, _ in
+                let palette = cache.palette(context.environment)
+                context.withCGContext { cg in
+                    var pen = ScenePen(cg)
+                    PhoneCrewPainter.draw(scene, roster: roster, now: 0, still: true, in: &pen, palette: palette, suns: suns)
+                }
+                var center = context; center.translateBy(x: roster.homeX - 140, y: roster.height / 2 - 140)
+                CharacterPainter.draw(.still(.idle, at: 0), in: &center, size: CGSize(width: 280, height: 280), cache: cache)
+            }.frame(width: roster.width, height: roster.height).background(PhoneTheme.background).environment(\.colorScheme, .dark))
+            renderer.scale = 2
+            let picture = XCTAttachment(image: try XCTUnwrap(renderer.uiImage))
+            picture.name = "native-scene-crossing-waits-\(name)"; picture.lifetime = .keepAlways; add(picture)
+        }
+        XCTAssertEqual(targets(still), ["support-1"])
+        XCTAssertEqual(targets(frame("billing-1")), ["shop-1", "studio-1", "support-1"])
+        XCTAssertEqual(targets(frame("shop-1")), ["shop-1", "support-1"])
+        XCTAssertEqual(targets(frame("studio-1")), ["studio-1", "support-1"])
+        XCTAssertEqual(targets(frame(nil)), ["support-1"])
+    }
+
     /// A board of five projects, three of them in one group, with one crewmate on each project named, every one a part
     /// of one task when `program`.
-    @MainActor private static func organized(_ crew: [String], program: Bool = false, revision: Int, in cache: PhoneSceneRoster.Cache) throws -> PhoneSceneRoster {
+    @MainActor private static func organized(_ crew: [String], program: Bool = false, revision: Int, in cache: PhoneSceneRoster.Cache,
+                                             waits: [String: [String]] = [:], remote: String? = nil) throws -> PhoneSceneRoster {
         let json: [String: Any] = [
             "seq": revision, "links": [[String: Any]](),
             "projects": ["website", "billing", "shop", "support", "studio"].map { id -> [String: Any] in
@@ -438,13 +475,15 @@ final class PhoneCrewGroupsTests: XCTestCase {
             },
             "tasks": ((program ? ["plan"] : []) + crew).map { id -> [String: Any] in
                 var task: [String: Any] = ["id": id + "-1", "key": id + "-1", "projectId": id == "plan" ? crew[0] : id, "kind": "work", "title": id,
-                                           "status": "active", "createdAt": 0.0, "blockedBy": [String](), "activity": "running"]
+                                           "status": "active", "createdAt": 0.0, "blockedBy": waits[id] ?? [], "activity": "running"]
+                if id == remote { task["executionDeviceId"] = "studio" }
                 if id == "plan" { task["program"] = true } else if program { task["parentId"] = "plan-1" }
                 return task
             },
         ]
         let board = try JSONDecoder().decode(PhoneBoard.self, from: JSONSerialization.data(withJSONObject: json))
-        return cache.read(board: board, presence: [], homeName: "Mac", inReach: true, generation: 1, revision: revision,
+        let presence = remote == nil ? [] : try JSONDecoder().decode([PhoneComputerPresence].self, from: Data(#"[{"id":"studio","name":"Studio","inReach":true}]"#.utf8))
+        return cache.read(board: board, presence: presence, homeName: "Mac", inReach: true, generation: 1, revision: revision,
                           grouping: "project", focus: nil)
     }
 }
