@@ -6,7 +6,7 @@ Nothing in a sync pushes to `upstream` or installs `/Applications/Infinitary.app
 
 ## When it runs
 
-1. Every goodnight run (the captain's Goodnight runbook, part 1) runs this sync first on a normal-priority crewmate before the full unit suite, journeys and review read.
+1. Every goodnight run (the captain's Goodnight runbook, part 1) runs this sync first on a normal-priority crewmate before the goodnight checks (`FORK.md`, "Where the goodnight checks run") and the review read.
 2. A daytime sync runs on a task branch when the captain asks, using the lighter day checks in `FORK.md`, "Checks by day".
 
 ## Steps
