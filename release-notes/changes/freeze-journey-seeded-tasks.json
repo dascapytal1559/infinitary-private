@@ -3,7 +3,7 @@
   "exclusions": [
     {
       "id": "freeze-journey-seeded-tasks",
-      "reason": "The freeze journey keeps its timing copy free of session failure tasks and checks its live task count. Only the test worker changes."
+      "reason": "The freeze and latency fixtures keep started tasks from restarting. The freeze timing copy also avoids session failure tasks and checks its started and live counts. Only tests change."
     }
   ]
 }

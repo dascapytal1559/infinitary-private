@@ -594,7 +594,9 @@ export async function seedCaptainSizedRecord(
         ...(isActive(index)
           ? {
               repoDir: project.path,
-              ...(folders ? { worktreeDir, branch } : {}),
+              // Without either a checkout or a recorded conversation, startup
+              // returns an unfinished start to the queue and runs it again.
+              ...(folders ? { worktreeDir, branch } : { sessionFile: `${id}.jsonl` }),
               outcome: prose(share(R.outcomeChars, R.outcomes, index % R.outcomes), index + 9),
             }
           : !live && newest(index) < R.outcomes

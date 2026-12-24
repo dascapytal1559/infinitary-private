@@ -190,6 +190,10 @@ export async function timeRecordPlaces(userDataDir: string, runs = 5): Promise<P
     // The started tasks as the resource reading ties machines to them
     // (`homeDevices.ts`): each one's temporary folder and working copy.
     const active = tasks.listActive().filter((record) => !record.deviceId);
+    if (active.length !== CAPTAIN_RECORD.active)
+      throw new Error(
+        `The timing copy reopened with ${active.length} started tasks, not ${CAPTAIN_RECORD.active}.`,
+      );
     const ties: TaskTies[] = active.map((record) => ({
       taskId: record.id,
       ...(record.key ? { key: record.key } : {}),
