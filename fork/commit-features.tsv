@@ -473,3 +473,5 @@ fb648b1fbd	browser-test-homes-with-no-host-programs	test(browser): boot the brow
 67170af72e	go-live-build	docs(fork): say how to repair a work Mac's sign-in key after a signing change
 796bbcff0d	go-live-build	docs(fork): exclude the work Mac key repair line from release notes
 0a175cea70	upstream-sync-runbook	docs(fork): ask about kept-both sync choices after the merge
+7a57047f0f	withdrawn	feat(fork): check that the goodnight sweep's jobs stay on GitHub's machines
+1af232b367	withdrawn	chore(fork): format the routing check
