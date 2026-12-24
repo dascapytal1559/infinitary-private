@@ -795,6 +795,10 @@ describe("ipc contract", () => {
       "inf:plugins:settings:change",
       "inf:plugins:update",
       "inf:policy:get",
+      // The fork's program updates (docs/devices.md, "Updating the programs the crew runs"):
+      // every window and phone reads the same list and asks the same update.
+      "inf:program-updates:status",
+      "inf:program-updates:update",
       // The captain's approved plan for Settings → Programs: a view reads the home's list (docs/programs-list.md).
       "inf:programs:list",
       // The fork's Project suns, the captain's approved plan (docs/crew-orbits.md, "Project
