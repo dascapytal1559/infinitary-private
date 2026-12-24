@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "fork-checks-on-github",
+      "reason": "Internal: the fork's by-day checks section says a task proves its push on GitHub's hosted machines instead of in a local run; it changes only how this repository is checked, and nothing a person sees in the app."
+    }
+  ]
+}
