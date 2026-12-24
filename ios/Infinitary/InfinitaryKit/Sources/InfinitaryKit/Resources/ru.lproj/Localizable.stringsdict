@@ -1063,26 +1063,6 @@
       <string>«Понятно» убирает %1$ld над линией</string>
     </dict>
   </dict>
-  <key>cardLandedMore</key>
-  <dict>
-    <key>NSStringLocalizedFormatKey</key>
-    <string>%1$#@count@</string>
-    <key>count</key>
-    <dict>
-      <key>NSStringFormatSpecTypeKey</key>
-      <string>NSStringPluralRuleType</string>
-      <key>NSStringFormatValueTypeKey</key>
-      <string>ld</string>
-      <key>one</key>
-      <string>Ещё %1$ld</string>
-      <key>few</key>
-      <string>Ещё %1$ld</string>
-      <key>many</key>
-      <string>Ещё %1$ld</string>
-      <key>other</key>
-      <string>Ещё %1$ld</string>
-    </dict>
-  </dict>
   <key>cardLandedTitle</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>
@@ -1101,26 +1081,6 @@
       <string>%1$ld изменений слиты автоматически с %2$@</string>
       <key>other</key>
       <string>%1$ld изменения слиты автоматически с %2$@</string>
-    </dict>
-  </dict>
-  <key>cardLandedUpkeepFold</key>
-  <dict>
-    <key>NSStringLocalizedFormatKey</key>
-    <string>%1$#@count@</string>
-    <key>count</key>
-    <dict>
-      <key>NSStringFormatSpecTypeKey</key>
-      <string>NSStringPluralRuleType</string>
-      <key>NSStringFormatValueTypeKey</key>
-      <string>ld</string>
-      <key>one</key>
-      <string>%2$@ и ещё %1$ld</string>
-      <key>few</key>
-      <string>%2$@ и ещё %1$ld</string>
-      <key>many</key>
-      <string>%2$@ и ещё %1$ld</string>
-      <key>other</key>
-      <string>%2$@ и ещё %1$ld</string>
     </dict>
   </dict>
   <key>cardLastPartDone</key>

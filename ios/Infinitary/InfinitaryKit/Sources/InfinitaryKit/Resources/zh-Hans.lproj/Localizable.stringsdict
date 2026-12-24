@@ -745,20 +745,6 @@
       <string>“知道了”会清除线上方的 %1$ld 项</string>
     </dict>
   </dict>
-  <key>cardLandedMore</key>
-  <dict>
-    <key>NSStringLocalizedFormatKey</key>
-    <string>%1$#@count@</string>
-    <key>count</key>
-    <dict>
-      <key>NSStringFormatSpecTypeKey</key>
-      <string>NSStringPluralRuleType</string>
-      <key>NSStringFormatValueTypeKey</key>
-      <string>ld</string>
-      <key>other</key>
-      <string>还有 %1$ld 项</string>
-    </dict>
-  </dict>
   <key>cardLandedTitle</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>
@@ -771,20 +757,6 @@
       <string>ld</string>
       <key>other</key>
       <string>自 %2$@ 起有 %1$ld 项改动已自动合并</string>
-    </dict>
-  </dict>
-  <key>cardLandedUpkeepFold</key>
-  <dict>
-    <key>NSStringLocalizedFormatKey</key>
-    <string>%1$#@count@</string>
-    <key>count</key>
-    <dict>
-      <key>NSStringFormatSpecTypeKey</key>
-      <string>NSStringPluralRuleType</string>
-      <key>NSStringFormatValueTypeKey</key>
-      <string>ld</string>
-      <key>other</key>
-      <string>%2$@ 等另外 %1$ld 项</string>
     </dict>
   </dict>
   <key>cardLastPartDone</key>

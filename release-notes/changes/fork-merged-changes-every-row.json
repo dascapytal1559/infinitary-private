@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "fork-merged-changes-every-row",
+      "kind": "improvement",
+      "title": "Merged changes on one card",
+      "body": "The merged changes card now lists every change in its two sections, with nothing folded under a count.",
+      "area": "fork",
+      "noPicture": "A fork build's note shows no pictures.",
+      "noDocsSite": "This fork publishes no help site.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

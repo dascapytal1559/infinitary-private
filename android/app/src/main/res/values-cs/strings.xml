@@ -1218,12 +1218,6 @@
     </plurals>
     <string name="cardLandedHow">Příběh si přečtete stisknutím změny.</string>
     <string name="cardLandedMeta">Sloučené změny</string>
-    <plurals name="cardLandedMore">
-        <item quantity="one">Ještě 1</item>
-        <item quantity="few">Ještě %1$s</item>
-        <item quantity="many">Ještě %1$s</item>
-        <item quantity="other">Ještě %1$s</item>
-    </plurals>
     <plurals name="cardLandedTitle">
         <item quantity="one">1 změna sama sloučena v %2$s</item>
         <item quantity="few">%1$s změny samy sloučeny od %2$s</item>
@@ -1231,12 +1225,6 @@
         <item quantity="other">%1$s změn samo sloučeno od %2$s</item>
     </plurals>
     <string name="cardLandedUpkeep">Údržba, kterou posádka spustila · %1$s</string>
-    <plurals name="cardLandedUpkeepFold">
-        <item quantity="one">%2$s a ještě 1</item>
-        <item quantity="few">%2$s a ještě %1$s</item>
-        <item quantity="many">%2$s a ještě %1$s</item>
-        <item quantity="other">%2$s a ještě %1$s</item>
-    </plurals>
     <string name="cardLandedWhileYouRead">Sloučeno, zatímco jste četli · zůstane i příště</string>
     <string name="cardLastPartBacklog">Ve vašem backlogu</string>
     <plurals name="cardLastPartDone">

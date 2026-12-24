@@ -1059,16 +1059,10 @@
     </plurals>
     <string name="cardLandedHow">點按一項變更即可閱讀它的變更說明。</string>
     <string name="cardLandedMeta">已合併的變更</string>
-    <plurals name="cardLandedMore">
-        <item quantity="other">還有 %1$s 項</item>
-    </plurals>
     <plurals name="cardLandedTitle">
         <item quantity="other">自 %2$s 起有 %1$s 項變更已自行合併</item>
     </plurals>
     <string name="cardLandedUpkeep">船員自行開始的維護 · %1$s</string>
-    <plurals name="cardLandedUpkeepFold">
-        <item quantity="other">%2$s 等另外 %1$s 項</item>
-    </plurals>
     <string name="cardLandedWhileYouRead">在你閱讀時合併 · 留到下次</string>
     <string name="cardLastPartBacklog">在待辦清單中</string>
     <plurals name="cardLastPartDone">

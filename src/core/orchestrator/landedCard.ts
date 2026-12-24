@@ -25,9 +25,6 @@ export const LANDED_CARD_ID = "card-landed";
  */
 export const LANDED_CARD_PRIORITY = 10;
 
-/** How many lines of work the captain asked for show before the rest fold under "N more". */
-export const LANDED_OPEN_LINES = 3;
-
 /** One merged change the card lists: its story note as the stage shows it, its task, and when it merged. */
 export type LandedLine = { card: Card; task: TaskRecord; at: number };
 
@@ -292,7 +289,6 @@ const LANDED_STYLE = [
   ".inf-landed-story{margin:6px 0 10px;padding:8px 12px;border-inline-start:2px solid var(--line-1)}",
   ".inf-landed-radar{display:block;margin:0 0 8px;max-width:100%;height:auto}",
   ".inf-landed-story>.inf-facts{margin-top:10px}",
-  ".inf-landed-fold>summary{color:var(--fg-2);cursor:pointer}",
   ".inf-landed-while{font-family:var(--font-mono);font-size:11px;color:var(--accent);margin:14px 0 4px;padding-top:6px;border-top:1px dashed var(--accent)}",
   "</style>",
 ].join("");
@@ -316,8 +312,8 @@ function lineMarkup(line: LandedLine, now: number, story: boolean): string {
 /**
  * The Landed card for these lines (oldest first): its title counts the
  * lines Got it reads and names the earliest landing; work the captain asked
- * for comes first, three lines open and the rest under "N more"; the crew's
- * own upkeep folds into one line; lines that landed after the captain first
+ * for comes first, then the crew's own upkeep, every line of each in the
+ * open; lines that landed after the captain first
  * saw this card sit under the accent line. Each line opens its story. When
  * the stories would pass what the window's card frame opens, the newest
  * lines go without them first; their keys still open their tasks.
@@ -359,34 +355,16 @@ function composed(
   const asked = above.filter((each) => !upkeep(each));
   const crew = above.filter(upkeep);
   const parts: string[] = [LANDED_STYLE, `<p class="inf-muted">${text(m.cardLandedHow())}</p>`];
-  if (asked.length > 0) {
-    const open = asked.slice(0, LANDED_OPEN_LINES);
-    const more = asked.slice(LANDED_OPEN_LINES);
+  if (asked.length > 0)
     parts.push(
       `<p class="inf-landed-head" data-landed-asked>${text(m.cardLandedAsked({ count: formatNumber(asked.length) }))}</p>`,
-      list(open),
-      ...(more.length > 0
-        ? [
-            `<details class="inf-landed-fold" data-landed-more><summary>${text(m.cardLandedMore({ count: more.length }))}</summary>`,
-            list(more),
-            "</details>",
-          ]
-        : []),
+      list(asked),
     );
-  }
-  if (crew.length > 0) {
-    const first = crew[0] as LandedLine;
+  if (crew.length > 0)
     parts.push(
       `<p class="inf-landed-head" data-landed-upkeep>${text(m.cardLandedUpkeep({ count: formatNumber(crew.length) }))}</p>`,
-      crew.length === 1
-        ? list(crew)
-        : [
-            `<details class="inf-landed-fold" data-landed-upkeep-fold><summary>${text(m.cardLandedUpkeepFold({ count: crew.length - 1, title: first.card.title }))}</summary>`,
-            list(crew),
-            "</details>",
-          ].join(""),
+      list(crew),
     );
-  }
   if (below.length > 0)
     parts.push(
       // The label heads the list itself, so its dashed line spans the lines' own width.

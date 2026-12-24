@@ -392,12 +392,6 @@
   },
   "cardLandedHow": "Pulsa un cambio para leer su historia.",
   "cardLandedMeta": "Cambios fusionados",
-  "cardLandedMore": {
-    "plural": "count",
-    "one": "1 más",
-    "other": "{count} más",
-    "many": "{count} más"
-  },
   "cardLandedTitle": {
     "plural": "count",
     "one": "1 cambio se fusionó por su cuenta a las {time}",
@@ -405,12 +399,6 @@
     "many": "{count} cambios se fusionaron por su cuenta desde las {time}"
   },
   "cardLandedUpkeep": "Mantenimiento que empezó la tripulación · {count}",
-  "cardLandedUpkeepFold": {
-    "plural": "count",
-    "one": "{title} y 1 más",
-    "other": "{title} y {count} más",
-    "many": "{title} y {count} más"
-  },
   "cardLandedWhileYouRead": "Fusionado mientras leías · se queda para la próxima vez",
   "cardLastPartBacklog": "En tus pendientes",
   "cardLastPartDone": {

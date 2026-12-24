@@ -1218,12 +1218,6 @@
     </plurals>
     <string name="cardLandedHow">Нажмите на изменение, чтобы прочитать его историю.</string>
     <string name="cardLandedMeta">Слитые изменения</string>
-    <plurals name="cardLandedMore">
-        <item quantity="one">Ещё %1$s</item>
-        <item quantity="few">Ещё %1$s</item>
-        <item quantity="many">Ещё %1$s</item>
-        <item quantity="other">Ещё %1$s</item>
-    </plurals>
     <plurals name="cardLandedTitle">
         <item quantity="one">%1$s изменение слито автоматически в %2$s</item>
         <item quantity="few">%1$s изменения слиты автоматически с %2$s</item>
@@ -1231,12 +1225,6 @@
         <item quantity="other">%1$s изменения слиты автоматически с %2$s</item>
     </plurals>
     <string name="cardLandedUpkeep">Обслуживание, начатое экипажем · %1$s</string>
-    <plurals name="cardLandedUpkeepFold">
-        <item quantity="one">%2$s и ещё %1$s</item>
-        <item quantity="few">%2$s и ещё %1$s</item>
-        <item quantity="many">%2$s и ещё %1$s</item>
-        <item quantity="other">%2$s и ещё %1$s</item>
-    </plurals>
     <string name="cardLandedWhileYouRead">Слито, пока вы читали · останется до следующего раза</string>
     <string name="cardLastPartBacklog">В вашем бэклоге</string>
     <plurals name="cardLastPartDone">

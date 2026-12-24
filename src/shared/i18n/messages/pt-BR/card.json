@@ -392,12 +392,6 @@
   },
   "cardLandedHow": "Toque em uma alteração para ler a história dela.",
   "cardLandedMeta": "Alterações mescladas",
-  "cardLandedMore": {
-    "plural": "count",
-    "one": "Mais 1",
-    "other": "Mais {count}",
-    "many": "Mais {count}"
-  },
   "cardLandedTitle": {
     "plural": "count",
     "one": "1 alteração mesclada por conta própria às {time}",
@@ -405,12 +399,6 @@
     "many": "{count} alterações mescladas por conta própria desde as {time}"
   },
   "cardLandedUpkeep": "Manutenção que a tripulação começou · {count}",
-  "cardLandedUpkeepFold": {
-    "plural": "count",
-    "one": "{title} e mais 1",
-    "other": "{title} e mais {count}",
-    "many": "{title} e mais {count}"
-  },
   "cardLandedWhileYouRead": "Mesclada enquanto você lia · fica para a próxima vez",
   "cardLastPartBacklog": "No seu backlog",
   "cardLastPartDone": {

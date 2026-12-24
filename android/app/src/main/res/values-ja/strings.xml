@@ -1059,16 +1059,10 @@
     </plurals>
     <string name="cardLandedHow">変更を押すと、そのストーリーを読めます。</string>
     <string name="cardLandedMeta">マージ済みの変更</string>
-    <plurals name="cardLandedMore">
-        <item quantity="other">ほか %1$s 件</item>
-    </plurals>
     <plurals name="cardLandedTitle">
         <item quantity="other">%2$s 以降に %1$s 件の変更が自動でマージ</item>
     </plurals>
     <string name="cardLandedUpkeep">乗組員が始めた保守 · %1$s</string>
-    <plurals name="cardLandedUpkeepFold">
-        <item quantity="other">%2$s ほか %1$s 件</item>
-    </plurals>
     <string name="cardLandedWhileYouRead">読んでいる間にマージ · 次回まで残ります</string>
     <string name="cardLastPartBacklog">バックログ内</string>
     <plurals name="cardLastPartDone">

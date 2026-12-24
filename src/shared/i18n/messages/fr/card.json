@@ -392,12 +392,6 @@
   },
   "cardLandedHow": "Appuie sur une modification pour lire son récit.",
   "cardLandedMeta": "Modifications fusionnées",
-  "cardLandedMore": {
-    "plural": "count",
-    "one": "1 de plus",
-    "other": "{count} de plus",
-    "many": "{count} de plus"
-  },
   "cardLandedTitle": {
     "plural": "count",
     "one": "1 modification fusionnée seule à {time}",
@@ -405,12 +399,6 @@
     "many": "{count} modifications fusionnées seules depuis {time}"
   },
   "cardLandedUpkeep": "Entretien lancé par l’équipage · {count}",
-  "cardLandedUpkeepFold": {
-    "plural": "count",
-    "one": "{title} et 1 autre",
-    "other": "{title} et {count} autres",
-    "many": "{title} et {count} autres"
-  },
   "cardLandedWhileYouRead": "Fusionnée pendant ta lecture · reste pour la prochaine fois",
   "cardLastPartBacklog": "Dans votre réserve",
   "cardLastPartDone": {

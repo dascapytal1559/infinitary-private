@@ -1063,26 +1063,6 @@
       <string>Rozumím odstraní %1$ld nad čarou</string>
     </dict>
   </dict>
-  <key>cardLandedMore</key>
-  <dict>
-    <key>NSStringLocalizedFormatKey</key>
-    <string>%1$#@count@</string>
-    <key>count</key>
-    <dict>
-      <key>NSStringFormatSpecTypeKey</key>
-      <string>NSStringPluralRuleType</string>
-      <key>NSStringFormatValueTypeKey</key>
-      <string>ld</string>
-      <key>one</key>
-      <string>Ještě 1</string>
-      <key>few</key>
-      <string>Ještě %1$ld</string>
-      <key>many</key>
-      <string>Ještě %1$ld</string>
-      <key>other</key>
-      <string>Ještě %1$ld</string>
-    </dict>
-  </dict>
   <key>cardLandedTitle</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>
@@ -1101,26 +1081,6 @@
       <string>%1$ld změny samy sloučeno od %2$@</string>
       <key>other</key>
       <string>%1$ld změn samo sloučeno od %2$@</string>
-    </dict>
-  </dict>
-  <key>cardLandedUpkeepFold</key>
-  <dict>
-    <key>NSStringLocalizedFormatKey</key>
-    <string>%1$#@count@</string>
-    <key>count</key>
-    <dict>
-      <key>NSStringFormatSpecTypeKey</key>
-      <string>NSStringPluralRuleType</string>
-      <key>NSStringFormatValueTypeKey</key>
-      <string>ld</string>
-      <key>one</key>
-      <string>%2$@ a ještě 1</string>
-      <key>few</key>
-      <string>%2$@ a ještě %1$ld</string>
-      <key>many</key>
-      <string>%2$@ a ještě %1$ld</string>
-      <key>other</key>
-      <string>%2$@ a ještě %1$ld</string>
     </dict>
   </dict>
   <key>cardLastPartDone</key>

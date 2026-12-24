@@ -1165,22 +1165,12 @@
     </plurals>
     <string name="cardLandedHow">Appuie sur une modification pour lire son récit.</string>
     <string name="cardLandedMeta">Modifications fusionnées</string>
-    <plurals name="cardLandedMore">
-        <item quantity="one">1 de plus</item>
-        <item quantity="other">%1$s de plus</item>
-        <item quantity="many">%1$s de plus</item>
-    </plurals>
     <plurals name="cardLandedTitle">
         <item quantity="one">1 modification fusionnée seule à %2$s</item>
         <item quantity="other">%1$s modifications fusionnées seules depuis %2$s</item>
         <item quantity="many">%1$s modifications fusionnées seules depuis %2$s</item>
     </plurals>
     <string name="cardLandedUpkeep">Entretien lancé par l’équipage · %1$s</string>
-    <plurals name="cardLandedUpkeepFold">
-        <item quantity="one">%2$s et 1 autre</item>
-        <item quantity="other">%2$s et %1$s autres</item>
-        <item quantity="many">%2$s et %1$s autres</item>
-    </plurals>
     <string name="cardLandedWhileYouRead">Fusionnée pendant ta lecture · reste pour la prochaine fois</string>
     <string name="cardLastPartBacklog">Dans votre réserve</string>
     <plurals name="cardLastPartDone">

@@ -1112,19 +1112,11 @@
     </plurals>
     <string name="cardLandedHow">Drück auf eine Änderung, um ihre Geschichte zu lesen.</string>
     <string name="cardLandedMeta">Zusammengeführte Änderungen</string>
-    <plurals name="cardLandedMore">
-        <item quantity="one">1 weitere</item>
-        <item quantity="other">%1$s weitere</item>
-    </plurals>
     <plurals name="cardLandedTitle">
         <item quantity="one">1 Änderung um %2$s selbst zusammengeführt</item>
         <item quantity="other">%1$s Änderungen seit %2$s selbst zusammengeführt</item>
     </plurals>
     <string name="cardLandedUpkeep">Pflege, die die Crew begonnen hat · %1$s</string>
-    <plurals name="cardLandedUpkeepFold">
-        <item quantity="one">%2$s und 1 weitere</item>
-        <item quantity="other">%2$s und %1$s weitere</item>
-    </plurals>
     <string name="cardLandedWhileYouRead">Beim Lesen zusammengeführt · bleibt fürs nächste Mal</string>
     <string name="cardLastPartBacklog">In deinem Backlog</string>
     <plurals name="cardLastPartDone">
