@@ -1,3 +1,4 @@
+import * as m from "@shared/i18n/messages.generated";
 import type { CaptainAction } from "@shared/requiredActions";
 import {
   type AdministratorStepResult,
@@ -401,6 +402,23 @@ describe("Run with password", () => {
     expect(inbox.allFor(FIRSTMATE_RECIPIENT).map(renderWake)).toEqual([
       expect.stringContaining('the captain pressed Run with password on step "'),
     ]);
+  });
+
+  it("runs an administrator step over SSH with sudo in front, and says that run is out", () => {
+    const f = administrator({ status: "unknown" });
+    const remote = f.steps.remote({
+      kind: "terminal",
+      task: "task-1",
+      generation: 2,
+      card: "card-rebuild",
+    });
+    expect(remote?.terminal.command).toBe(`sudo /bin/sh -c '${COMMAND}'`);
+    remote?.start("run-ssh");
+    expect(f.press()).toEqual({
+      started: false,
+      words: m.cardRequiredActionSshOpen({ computer: "Studio" }),
+    });
+    expect(f.handed).toEqual([]);
   });
 
   it("opens an administrator step in the terminal with sudo in front", async () => {

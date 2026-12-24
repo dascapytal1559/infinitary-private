@@ -565,7 +565,14 @@ export function queryTasks(
     const rows = wanted.flatMap((id) => {
       const record = found.get(id);
       return record
-        ? [windowRow(tasks, record, toRow(tasks, record, projectKeys, repoName, undefined, reach.stepCards), input)]
+        ? [
+            windowRow(
+              tasks,
+              record,
+              toRow(tasks, record, projectKeys, repoName, undefined, reach.stepCards),
+              input,
+            ),
+          ]
         : [];
     });
     return { rows, total: rows.length };

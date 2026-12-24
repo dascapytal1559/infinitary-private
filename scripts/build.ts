@@ -14,7 +14,7 @@ const place = await takeHeavyRunPlace("build", { rerun: thisRun() });
 const child = spawn(
   process.execPath,
   [
-    "--max-old-space-size=4096",
+    "--max-old-space-size=8192",
     join(root, "node_modules/electron-vite/bin/electron-vite.js"),
     "build",
     ...process.argv.slice(2),

@@ -62,8 +62,8 @@ import {
 } from "./accountRows";
 import {
   AUTOMATION_SHEET_WORDS,
-  automationRunbookNote,
   automationRuleLine,
+  automationRunbookNote,
   automationStoppedWhen,
   DELIVERY_TONES,
   deliveryNote,

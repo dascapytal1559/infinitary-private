@@ -166,13 +166,20 @@ private fun PanelLine(words: String, tag: String, action: String? = null, perfor
  * body did on Home (`MeasuresAgain`); [measuresAgain], on that layout, has it measure again once the view is released.
  */
 @Composable
-internal fun PanelView(page: PanelPage, tag: String, modifier: Modifier, measuresAgain: MeasuresAgain? = null) {
+internal fun PanelView(page: PanelPage, tag: String, modifier: Modifier, measuresAgain: MeasuresAgain? = null, fill: Boolean = false) {
     val dark = LocalDark.current
     val colorTheme = LocalColorTheme.current
     val scale = PhoneTextSize.scale(LocalConfiguration.current.fontScale)
     PanelPageView(
         page, page.generation, modifier.testTag(tag), measuresAgain,
-        make = { context -> page.makeView(context, dark, colorTheme, scale).also { (it.parent as? ViewGroup)?.removeView(it) } },
+        make = { context ->
+            page.makeView(context, dark, colorTheme, scale).also { web ->
+                (web.parent as? ViewGroup)?.removeView(web)
+                // A WebView that wraps its content lays its page out at zero height, so a page that fills its place,
+                // whose document is `height:100%`, would draw nothing; it takes its place's height instead.
+                if (fill) web.layoutParams = ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
+            }
+        },
         update = {
             page.updateTheme(dark, colorTheme)
             page.updateTextScale(scale)

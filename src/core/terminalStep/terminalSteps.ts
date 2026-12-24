@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import type { AdminSource } from "@shared/adminStep";
-import { formatNumber } from "@shared/i18n/format";
 import type { DeviceSystem } from "@shared/devices";
+import { formatNumber } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
 import type { CaptainAction, StepReceipt } from "@shared/requiredActions";
 import {
@@ -170,7 +170,10 @@ export class TerminalSteps {
     )
       return undefined;
     return {
-      terminal,
+      // Nothing on the SSH path adds sudo: the script only primes sudo's timestamp for the command to use.
+      terminal: terminal.administrator
+        ? { ...terminal, command: administratorCommand(terminal.command) }
+        : terminal,
       start: (runId: string) => {
         const receipt = { runId, computer: TERMINAL_HOME_ID, ssh: true } as const;
         this.running.set(task, receipt);
@@ -228,7 +231,9 @@ export class TerminalSteps {
     if (open)
       return {
         started: false,
-        words: m.cardRequiredActionPasswordRunning({ computer: this.name(open.computer) }),
+        words: (open.ssh ? m.cardRequiredActionSshOpen : m.cardRequiredActionPasswordRunning)({
+          computer: this.name(open.computer),
+        }),
       };
     const computer = this.host.computers().find((entry) => entry.id === computerId);
     if (!computer) return gone;

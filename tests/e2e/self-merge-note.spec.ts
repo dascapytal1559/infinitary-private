@@ -169,7 +169,7 @@ test("a merge card the app merges on its own shows once, after the merge, as a L
         rating.level,
       );
     await expect(landed.fact("project")).toHaveText("meterlab");
-    await expect(landed.fact("care")).toHaveText(RIGOR_WORDS.quick);
+    await expect(landed.fact("care")).toHaveText(`${RIGOR_WORDS.quick} rigor`);
     await expect(landed.fact("change").locator("a")).toHaveAttribute("href", /\/pull\/\d+$/);
     await expect
       .poll(() => page.evaluate((id) => window.infinitary.tasks.detail(id), taskId))

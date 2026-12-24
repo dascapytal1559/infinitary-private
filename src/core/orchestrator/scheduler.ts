@@ -38,8 +38,8 @@ import {
   ruleWordsUnderUseOn,
   stopUnderUseOn,
 } from "./ruleUseOn";
-import { wakeOf } from "./scheduledWake";
 import { broughtRuleRefusal, RunbookRuleKeeper, type RunbookRuleSet } from "./runbookRuleKeeper";
+import { wakeOf } from "./scheduledWake";
 import { type RunView, runView } from "./scheduleRunView";
 import type {
   EventFinder,

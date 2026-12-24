@@ -24,9 +24,9 @@ import { messageOf } from "./automationParts";
 import {
   AUTOMATION_SHEET_WORDS,
   automationRuleLine,
-  automationScheduleWords,
   automationRunbookName,
   automationRunbookNote,
+  automationScheduleWords,
   automationStoppedNote,
   blankForm,
   formOf,
