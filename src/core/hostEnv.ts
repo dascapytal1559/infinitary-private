@@ -407,17 +407,22 @@ export function personEnv(extra: NodeJS.ProcessEnv = {}): NodeJS.ProcessEnv {
 /**
  * `hostEnv` for a developer script a task's shell runs, such as the
  * evaluation runner, whose git reaches the code host. Such a script opens
- * no route of its own, so `hostEnv` hands on the shell's route settings but
- * drops the task's key, as it must for an app started from that shell, and
- * git through the route then fails for want of a user name. This hands the
- * shell's key on beside the settings, so the script's git answers as the
- * shell's own does. Once this process opens a route, it is `hostEnv`, whose
- * route and key replace the shell's together.
+ * no route of its own, and `hostEnv` drops the shell's key and route, as it
+ * must for an app started from that shell, so git would reach the host with
+ * no sign-in. This hands the shell's key on with its route settings whole,
+ * so the script's git answers as the shell's own does. Once this process
+ * opens a route, it is `hostEnv`, whose route and key replace the shell's
+ * together.
  */
 export function shellScriptEnv(extra: NodeJS.ProcessEnv = {}): NodeJS.ProcessEnv {
   const key = process.env[GIT_KEY_ENV];
   if (gitRoute || !key) return hostEnv(extra);
-  return hostEnv({ [GIT_KEY_ENV]: key, ...extra });
+  const parameters = process.env.GIT_CONFIG_PARAMETERS;
+  return hostEnv({
+    [GIT_KEY_ENV]: key,
+    ...(parameters ? { GIT_CONFIG_PARAMETERS: parameters } : {}),
+    ...extra,
+  });
 }
 
 /** The git half of every child's environment (see `configureGitRoute`). */

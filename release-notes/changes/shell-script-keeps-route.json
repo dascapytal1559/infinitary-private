@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "shell-script-keeps-route",
+      "reason": "A developer script started from a crewmate's shell, such as the evaluation runner, hands its git the shell's route settings beside its key, so its read of origin reaches the code host through the app; the app's own children keep their environment unchanged."
+    }
+  ]
+}
