@@ -7,7 +7,6 @@ import {
   type FreshAuthentication,
   LocalApprovals,
   type LocalProof,
-  type PasswordSwitch,
   RemoteApprovals,
   type RemoteDecision,
   type RowsDecision,
@@ -25,6 +24,7 @@ import { type MoveSeal, type StandbyFiles, takeoverStart } from "./carriedApprov
 import { type CustodyRefusal, canonical, RootKeys, type SecretCustody, sha256 } from "./custody";
 import { type HistoryItem, type JournalEntry, UseJournal } from "./journal";
 import type { DecisionEntries } from "./keptDecisions";
+import { MacConfirmation } from "./macConfirmation";
 import { ReadAccess, type ReadPermission, SHORT_READ_SECONDS, SHORT_READ_USES } from "./readAccess";
 import {
   copiedSlots,
@@ -230,6 +230,8 @@ export class ProtectedSecrets implements SecretsBackend {
   /** A native authority write threw, so only the next start can read whether it took. */
   private unsettled = false;
   private readonly sealing: RecoverySealing;
+  /** This Mac's Touch ID sensor and its Never accept this Mac's password switch. */
+  readonly mac = new MacConfirmation(() => this.options.authentication);
 
   private constructor(
     private readonly options: ProtectedSecretsOptions,
@@ -1556,43 +1558,6 @@ export class ProtectedSecrets implements SecretsBackend {
     } catch {
       return false;
     }
-  }
-
-  /** Whether it cannot because this Mac has no Touch ID sensor (`FreshAuthentication.lacksSensor`). */
-  async lacksSensor(): Promise<boolean> {
-    try {
-      return (await this.options.authentication?.lacksSensor?.()) === true;
-    } catch {
-      return false;
-    }
-  }
-
-  /** This Mac's Never accept its password switch (`FreshAuthentication.passwordSwitch`); none elsewhere. */
-  passwordSwitch(): PasswordSwitch | undefined {
-    return this.options.authentication?.passwordSwitch;
-  }
-
-  /**
-   * Turns Never accept this Mac's password on, or off once the person
-   * confirms here now. Turning it off asks under the switch, so Touch ID
-   * alone: the password it refuses never turns it off.
-   */
-  async setPasswordSwitch(
-    on: boolean,
-    reason: string,
-  ): Promise<"saved" | "refused" | "unavailable"> {
-    const choice = this.passwordSwitch();
-    if (!choice) return "unavailable";
-    if (!on) {
-      let confirmed = false;
-      try {
-        confirmed = (await this.options.authentication?.confirm(reason)) === true;
-      } catch {
-        /* No fresh confirmation leaves the switch on. */
-      }
-      if (!confirmed) return "refused";
-    }
-    return (await choice.set(on).catch(() => false)) ? "saved" : "unavailable";
   }
 
   copyValue(

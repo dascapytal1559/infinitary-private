@@ -596,8 +596,8 @@ export class SecretsSettings {
         ? await this.options.desktop?.().catch(() => undefined)
         : undefined;
     const noPassword = allows !== "here" && (await owner.protected.lacksPassword());
-    const noSensor = allows !== "here" && (await owner.protected.lacksSensor());
-    const neverPassword = owner.protected.passwordSwitch()?.on();
+    const noSensor = allows !== "here" && (await owner.protected.mac.lacksSensor());
+    const neverPassword = owner.protected.mac.passwordSwitch()?.on();
     const removalMac =
       allows === "elsewhere" && (!fromAnotherWindow() || askingViewLists(SIGNED_SECRET_REMOVALS))
         ? this.authorityChanges.removalMac(authority?.devices)?.label
@@ -1102,7 +1102,7 @@ export class SecretsSettings {
           this.message = words.offNote(there);
           break;
         }
-        const saved = await owner.protected.setPasswordSwitch(action.on, words.reason);
+        const saved = await owner.protected.mac.setPasswordSwitch(action.on, words.reason);
         this.message =
           saved === "saved"
             ? words.saved(action.on, there)
@@ -1334,7 +1334,7 @@ export class SecretsSettings {
         ? ("computer" as const)
         : available;
     const noPassword = where === "nowhere" && (await owner.protected.lacksPassword());
-    const noSensor = where === "nowhere" && (await owner.protected.lacksSensor());
+    const noSensor = where === "nowhere" && (await owner.protected.mac.lacksSensor());
     const say = (message: string) => {
       this.message = message;
     };
