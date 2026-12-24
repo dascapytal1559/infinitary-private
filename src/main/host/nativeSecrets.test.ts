@@ -70,8 +70,13 @@ describe("nativeSecrets", () => {
     // Installed apps keep their root under this name: renaming it would leave
     // every kept secret's sealed file beside no root.
     expect(SECRETS_CUSTODY_NAMES.release).toBe("Infinitary Secrets");
-    // The Mac's custody opens the account's own login keychain, not one a caller names.
-    expect(hosts).toEqual([{ keychainFile: noFile }, { keychainFile: noFile }]);
+    // The Mac's custody opens the account's own login keychain, not one a caller
+    // names, and reads Never accept this Mac's password from the flavor's own
+    // folder, so a development run never reads the release's answer (FORK.md).
+    expect(hosts).toEqual([
+      { keychainFile: noFile, dataDir: own("release").dir },
+      { keychainFile: noFile, dataDir: own("dev").dir },
+    ]);
   });
 
   // Intent: INF-10221's review: Linux custody asks the session's screen at each
