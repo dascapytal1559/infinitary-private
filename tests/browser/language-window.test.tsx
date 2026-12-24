@@ -124,7 +124,10 @@ test("Chat and Settings keep their words and controls in the smallest window", {
             panel.querySelector<HTMLElement>(`[data-automation-row="rule_${id}"]`)?.innerText,
           ).toContain(state);
         }
-        await userEvent.click(page.getByText("Morning summary", { exact: true }));
+        // Its row in the list opens it: the overview names it again under Next to run.
+        await userEvent.click(
+          panel.querySelector('[data-automation-row="rule_morning"] button') as HTMLElement,
+        );
         const state = await shown("[data-automation-state]");
         expect(state.innerText).toContain(m.automationStateEnabled());
         if (tag === "ar") {
