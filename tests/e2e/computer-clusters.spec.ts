@@ -61,7 +61,10 @@ test("actual task placement groups work computers, and keyboard inspection opens
     const board = await page.evaluate(() => window.infinitary.tasks.board());
     const devices = await page.evaluate(() => window.infinitary.devices.list());
     expect(board.tasks.filter((task) => task.status === "active")).toHaveLength(12);
-    await expect(page.locator("[data-computer-cluster]")).toHaveCount(3);
+    // In this fork the window on the first mate's computer names only the
+    // other computers, never its own (the captain on INF-678: "We don't need
+    // that label for this computer"; docs/crew-orbits.md), here two of three.
+    await expect(page.locator("[data-computer-cluster]")).toHaveCount(2);
     // Another computer's crew sit beyond the home formation, never inside it
     // or on a home crewmate.
     await expect
@@ -114,7 +117,7 @@ test("actual task placement groups work computers, and keyboard inspection opens
     await expect(page.locator("[data-computer-cluster]").filter({ visible: true })).toHaveCount(0);
     await expect(crewSummary(page)).toHaveCount(0);
     await hideRecord(page).click();
-    await expect(page.locator("[data-computer-cluster]").filter({ visible: true })).toHaveCount(3);
+    await expect(page.locator("[data-computer-cluster]").filter({ visible: true })).toHaveCount(2);
     await resizeWindow(app.app, page, { width: 960, height: 700 });
     await focusOn(target);
     await expect(crewSummary(page)).toHaveAttribute("data-crew-summary", task.id);
@@ -132,22 +135,24 @@ test("computer paging keeps every task reachable by keyboard without limiting th
     userDataDir: clusterFixture(ROSTER),
     withMockProvider: true,
   });
-  // Each page shows this Mac and the next others, up to the stage's own page size.
+  // Each page shows this Mac and the next others, up to the stage's own page
+  // size; only the others are named.
   const others = ROSTER.length - 1;
-  const shownOn = (pageIndex: number) =>
-    1 + Math.min(COMPUTERS_PER_PAGE - 1, others - pageIndex * (COMPUTERS_PER_PAGE - 1));
+  const namedOn = (pageIndex: number) =>
+    Math.min(COMPUTERS_PER_PAGE - 1, others - pageIndex * (COMPUTERS_PER_PAGE - 1));
   try {
     const { page } = app;
     const board = await page.evaluate(() => window.infinitary.tasks.board());
     const seen = new Set<string>();
     for (let pageIndex = 0; pageIndex < 2; pageIndex++) {
-      await expect(page.locator("[data-computer-cluster]")).toHaveCount(shownOn(pageIndex));
+      await expect(page.locator("[data-computer-cluster]")).toHaveCount(namedOn(pageIndex));
       const computerIds = await page
         .locator("[data-computer-cluster]")
         .evaluateAll((nodes) => nodes.map((node) => node.getAttribute("data-computer-cluster")));
       const pageTasks = board.tasks.filter(
         (task) =>
-          task.status === "active" && computerIds.includes(task.executionDeviceId ?? "home"),
+          task.status === "active" &&
+          (!task.executionDeviceId || computerIds.includes(task.executionDeviceId)),
       );
       const targets = page.locator("[data-crew-model-name]").filter({ visible: true });
       await expect(targets).toHaveCount(pageTasks.length);
@@ -164,7 +169,7 @@ test("computer paging keeps every task reachable by keyboard without limiting th
       new Set(board.tasks.filter((task) => task.status === "active").map((task) => task.id)),
     );
     await runFromSearch(app.app, page, "computers.previous");
-    await expect(page.locator("[data-computer-cluster]")).toHaveCount(6);
+    await expect(page.locator("[data-computer-cluster]")).toHaveCount(namedOn(0));
   } finally {
     await app.close();
   }
@@ -268,7 +273,7 @@ test("a wait and a review between computers draw their arrows across the stage",
       [byId.get("sample-1-0")?.key, byId.get("sample-1-1")?.key].sort(),
     );
     expect(byId.get("review")?.reviewOf).toBe("sample-0-1");
-    await expect(page.locator("[data-computer-cluster]")).toHaveCount(2);
+    await expect(page.locator("[data-computer-cluster]")).toHaveCount(1);
     const other = byId.get("review")?.executionDeviceId;
     if (!other) throw new Error("The review fixture is not on the other computer");
     for (const id of ["sample-1-0", "sample-1-1", "review"])
@@ -333,7 +338,7 @@ test("a crewmate's open summary lights its project's crew on another computer", 
   const app = await launchApp({ userDataDir: twoProjectFixture(), withMockProvider: true });
   try {
     const { page } = app;
-    await expect(page.locator("[data-computer-cluster]")).toHaveCount(2);
+    await expect(page.locator("[data-computer-cluster]")).toHaveCount(1);
     // The other computer is out of reach, which draws its crew fainter on
     // its own, so each crewmate is read against its light before the summary.
     const before = new Map<string, number>();
@@ -475,12 +480,16 @@ test("grouping the crew animation by project or not at all, and back by computer
       await page.getByRole("button", { name: "Settings", exact: true }).click();
       await page.getByRole("tab", { name: "Appearance", exact: true }).click();
       await expect(choice("No grouping")).toBeChecked();
+      // This fork's By computer and project follows No grouping, and the
+      // arrows wrap round to By computer (AppearanceTab.tsx).
       await pressKey(choice("No grouping"), "ArrowRight");
+      await expect(choice("By computer and project")).toBeChecked();
+      await pressKey(choice("By computer and project"), "ArrowRight");
       await expect(choice("By computer")).toBeChecked();
       await page.keyboard.press("Escape");
       await expect(row).toHaveCount(0);
       await expect(projectGroups).toHaveCount(0);
-      await expect(page.locator("[data-computer-cluster]")).toHaveCount(2);
+      await expect(page.locator("[data-computer-cluster]")).toHaveCount(1);
       await expect(studio).toHaveAttribute("data-computer-reachable", "false");
     } finally {
       if (connected) await connection.close();
