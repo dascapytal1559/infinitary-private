@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "fork-updater-build-ends-with-its-read",
+      "reason": "The fork's updater stops saying a build runs once a read of main already holds that build as ready, so no status offers Restart while still saying it builds; that overlap lasted one git read at the end of a build, and the Build main test that caught it on Linux now passes every run."
+    }
+  ]
+}

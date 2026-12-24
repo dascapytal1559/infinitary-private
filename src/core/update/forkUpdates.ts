@@ -646,9 +646,13 @@ export function createForkUpdateChecker(options: ForkUpdateOptions): ForkUpdateC
       };
     if (!read) return base;
     const source = { branch: BRANCH, behind: read.behind };
+    // A read that already holds the build as ready ends it here: another
+    // status read can see the finished build while make() still awaits its
+    // own closing read, and one status never offers the build and says it runs.
+    const runs = building !== undefined && !installing && read.ready !== building.commit;
     const forkPart: ForkUpdate = {
       ...read.fork,
-      building: building !== undefined && !installing,
+      building: runs,
       failed: read.mainAhead && failed(read.main),
     };
     // Main past the installed commit is offered at once, built or not; only
@@ -663,7 +667,7 @@ export function createForkUpdateChecker(options: ForkUpdateOptions): ForkUpdateC
       : {};
     const withFork = { ...base, ...offer, source, fork: forkPart };
     // A pressed build is the check still under way; an older ready build stays offered.
-    if (building && !installing)
+    if (runs && building)
       return { ...withFork, phase: "checking", ...buildProgress(building.commit) };
     if (target) return withFork;
     return { ...withFork, notice: m.updateSourceUpToDate({ branch: BRANCH }) };
