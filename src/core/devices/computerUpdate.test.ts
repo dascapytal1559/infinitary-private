@@ -1019,6 +1019,35 @@ describe("a Mac on the home's version, built from another commit", () => {
     }
   });
 
+  it("is left on its commit after Not now for the home's build, and updated once the home runs its next one", async () => {
+    const commits = checkout();
+    const at = await forkHome(commits);
+    const gap = `${HOME_APP}+${commits.fork.slice(0, 7)}>${HOME_APP}+${commits.release.slice(0, 7)}`;
+    at.nudged.chosen.set(
+      deviceUpdateCardId(at.deviceId),
+      deviceUpdateActionId(DEVICE_UPDATE_ACTIONS.notNow, gap),
+    );
+    const running = at.start({
+      appVersion: HOME_APP,
+      system: MAC,
+      build: { commit: commits.release },
+    });
+    await expect.poll(() => at.view()?.otherVersion?.than).toBe("older");
+    expect(at.nudged.updates).toEqual([]);
+    expect(at.nudged.raised).toEqual([]);
+
+    // This Mac restarts on its next build: Not now held the one before.
+    at.home.build = { commit: commits.next };
+    at.nudge?.refresh(at.deviceId);
+    await expect.poll(() => at.nudged.updates).toEqual([at.deviceId]);
+    expect(await running.ended).toBe("updated");
+    at.start({ appVersion: HOME_APP, system: MAC, build: { commit: commits.next } });
+    await expect
+      .poll(() => at.feed().at(-1))
+      .toBe(remoteLoginWords.updated({ name: "Mac mini", user: "builder" }, "running"));
+    expect(at.view()?.otherVersion).toBeUndefined();
+  });
+
   it("is not sent a commit that did not start there again, and is sent the home's next one", async () => {
     const commits = checkout();
     const at = await forkHome(commits);
