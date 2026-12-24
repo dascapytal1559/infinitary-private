@@ -48,9 +48,17 @@ const CODE = "4/0Abc-stand-in-code";
 
 const picture = (name: string) => test.info().outputPath(`${name}.png`);
 
+/**
+ * What the stand-in was asked, less the version read the fork's program
+ * updates make at start (FORK.md, "Update the programs the crew runs"),
+ * which is no step of a sign-in.
+ */
+const signInAsks = <Entry extends { args?: string[] }>(log: Entry[]) =>
+  log.filter((entry) => !(entry.args?.length === 1 && entry.args[0] === "--version"));
+
 /** What the stand-in was started with, and any code it read, in order. */
 const started = (log: { args?: string[]; code?: string }[]) =>
-  log.flatMap((entry): (string[] | { code: string })[] =>
+  signInAsks(log).flatMap((entry): (string[] | { code: string })[] =>
     entry.args ? [entry.args.slice(0, 2)] : entry.code ? [{ code: entry.code }] : [],
   );
 
@@ -146,7 +154,7 @@ test("an Antigravity chip shows Google's terms first, and Sign in with Google ad
         "Enter",
       );
       await expect(warning).toHaveCount(0);
-      expect(agy.log()).toEqual([]);
+      expect(signInAsks(agy.log())).toEqual([]);
     });
 
     await test.step("Sign in with Google runs the program's own sign-in and adds the one account", async () => {
