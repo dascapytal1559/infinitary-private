@@ -1,3 +1,5 @@
+import { realpathSync } from "node:fs";
+import { basename } from "node:path";
 import type { Card, CardMessage } from "@shared/cards";
 import type { ChangePresentation } from "@shared/changePresentation";
 import * as m from "@shared/i18n/messages.generated";
@@ -386,6 +388,9 @@ describe("CardNotifier", () => {
     // The bug found while alerting phones to secret approvals: the card's body is labelled
     // rows, so its notice read "Give the release-key to sh?" and then only the label "Secret".
     it("a secret approval says the crewmate's reason, not its first row's label", async () => {
+      // A `/bin/sh` script runs the real file behind /bin/sh (dash on Debian and Ubuntu), and
+      // the card names the program that runs.
+      const sh = basename(realpathSync("/bin/sh"));
       const secrets = fixture();
       await secrets.put("release-key");
       const script = await scriptFolder();
@@ -393,7 +398,7 @@ describe("CardNotifier", () => {
       const [approval] = secrets.up();
       if (!approval) throw new Error("The use raised no approval card.");
       const notice = noticeOf(card({ ...approval, author: "host" }));
-      expect(notice.body).toBe("Give the release-key to sh?\n“Upload the signed build”");
+      expect(notice.body).toBe(`Give the release-key to ${sh}?\n“Upload the signed build”`);
     });
 
     // The bring, ask-ahead and single write cards open with labelled rows too, so an unmarked body's first prose is a label.
