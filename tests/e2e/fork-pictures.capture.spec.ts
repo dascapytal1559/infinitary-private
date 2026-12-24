@@ -1,6 +1,7 @@
-import { mkdirSync } from "node:fs";
+import { mkdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, type Locator, test } from "@playwright/test";
+import { readPicture } from "../../src/core/pictureFormat";
 import { openDatabase } from "../../src/core/storage/db";
 import { seedTask } from "../../src/core/tasks/seedTask";
 import { TaskService } from "../../src/core/tasks/taskService";
@@ -10,18 +11,14 @@ import { scratchDir } from "../helpers/scratchDirs";
 import { launchApp } from "./launch";
 import { resizeWindow } from "./layout";
 import { regionShot, windowShot } from "./pictures";
-import { settingRow } from "./settings";
+import { openListEntry, settingRow } from "./settings";
 import { pressWindowKey, runFromSearch } from "./windowKeys";
 
-// The captain: "retroactively go through our forked features in the settings
-// page and attach screenshots or relevant graphics". This journey photographs
-// the views the fork's features live in, into FORK_PICTURES_DIR, one file per
-// feature row id; it skips unless that names a folder. Run against upstream's
-// build, FORK_PICTURES_BEFORE=1 keeps the views that exist there, as the
-// features' "-before" pictures. Data: two projects with a few tasks each.
-const out = process.env.FORK_PICTURES_DIR;
+// Settings → Features reads a PNG per feature row id (FORK.md). Selected
+// journeys need no export folder: each run keeps its own pictures unless
+// FORK_PICTURES_DIR names one. Against upstream, FORK_PICTURES_BEFORE=1
+// keeps the views available there as the features' "-before" pictures.
 const before = process.env.FORK_PICTURES_BEFORE === "1";
-test.skip(!out, "FORK_PICTURES_DIR names the folder the pictures go to");
 
 function fixture(): string {
   const dir = scratchDir("infinitary-fork-pictures-");
@@ -45,20 +42,23 @@ function fixture(): string {
 
 test("photographs the views the fork's features live in", async () => {
   test.setTimeout(300_000);
-  mkdirSync(out as string, { recursive: true });
+  const out = process.env.FORK_PICTURES_DIR || test.info().outputPath("fork-pictures");
+  mkdirSync(out, { recursive: true });
   const app = await launchApp({ userDataDir: fixture(), withMockProvider: true });
   const { page } = app;
   const failed: string[] = [];
   /** One picture of a feature; upstream's build lacks some views, which a before run leaves out. */
   const snap = async (id: string, region: (() => Locator) | "window") => {
-    const file = join(out as string, `${id}${before ? "-before" : ""}.png`);
+    const file = join(out, `${id}${before ? "-before" : ""}.png`);
     try {
       if (region === "window") await windowShot(page, file);
       else await regionShot(region(), file);
     } catch (error) {
       if (!before) throw error;
       failed.push(`${id}: ${String(error).split("\n")[0]}`);
+      return;
     }
+    expect(readPicture(readFileSync(file))?.format.extension, id).toBe("png");
   };
   const tab = (name: string) => page.getByRole("tab", { name });
   /** Upstream's build lacks some tabs, so a before run leaves out a view it cannot reach. */
@@ -75,7 +75,7 @@ test("photographs the views the fork's features live in", async () => {
 
     await test.step("home page", async () => {
       await runFromSearch(app.app, page, "crew-grouping.project");
-      await page.waitForTimeout(2500);
+      await expect(page.locator('[data-computer-cluster^="project:"]')).toHaveCount(2);
       for (const id of [
         "project-suns",
         "project-labels",
@@ -107,7 +107,7 @@ test("photographs the views the fork's features live in", async () => {
       });
       await reach(async () => {
         await tab(m.panelSettingsFork()).click({ timeout: 5000 });
-        await page.locator('[data-list-row="project-suns"]').click();
+        await openListEntry(page, "fork", "project-suns");
         await snap("the-forks-features-in-settings", () => page.locator("[data-list-page=fork]"));
         await snap("list-and-detail-pages-in-settings", () =>
           page.locator("[data-list-page=fork]"),
@@ -118,5 +118,4 @@ test("photographs the views the fork's features live in", async () => {
     await app.close();
   }
   if (failed.length) console.log(`Left out of the before pictures:\n${failed.join("\n")}`);
-  expect(failed.length === 0 || before).toBe(true);
 });

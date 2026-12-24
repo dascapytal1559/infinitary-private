@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "fork-picture-journey",
+      "reason": "The feature picture journey saves and checks its PNGs even without an export folder. This changes only how the fork is tested."
+    }
+  ]
+}
