@@ -8,7 +8,6 @@ import { describe, expect, it } from "vitest";
 import { noSurfaceProof } from "../../../tests/helpers/liveValidation";
 import { seedDelivery } from "../../../tests/helpers/taskDelivery";
 import { taskProtocolFixture } from "../../../tests/helpers/taskProtocol";
-import { carriesTerminalStep } from "../connection/terminalStepCompatibility";
 import { DecisionStore } from "../storage/decisionStore";
 import { seedTask } from "./seedTask";
 import { exportTaskRecords, parseTaskExport } from "./taskExport";
@@ -632,9 +631,13 @@ describe("the task protocol (task-system P3)", () => {
       reviewVerdict: "findings",
       reviewSha: head,
     });
-    // The row's own step summary stays; its terminal run rides only the record's read.
+    // The row's own step summary stays; its terminal run rides only the record's read. The
+    // fork's put-off-steps-read-backlog row marks that a run is out, with nothing of the run.
     expect(row?.requiredAction).toMatchObject({ cardId: "card-rebuild", state: "deferred" });
-    expect(carriesTerminalStep(JSON.stringify(board))).toBe(false);
+    expect(row?.requiredAction?.opened).toEqual({});
+    const text = JSON.stringify(board);
+    expect(text).not.toContain("run-1");
+    expect(text).not.toContain("dev-1");
 
     const detail = taskDetailSchema.parse(protocol.detail("a"));
     expect(detail.goal).toBe("Color the chart's bars by the team that owns each check.");
