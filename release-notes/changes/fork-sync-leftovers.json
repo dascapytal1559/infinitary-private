@@ -1,0 +1,20 @@
+{
+  "entries": [
+    {
+      "id": "fork-czech-step-password-it-failed",
+      "kind": "fix",
+      "title": "Run with password on an administrator step",
+      "body": "In Czech, a step card that takes your password tells you to choose It failed, the button's name on the card, if the command fails in a terminal.",
+      "area": "fork",
+      "noPicture": "A fork build's note shows no pictures.",
+      "noDocsSite": "This fork publishes no help site.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": [
+    {
+      "id": "fork-sync-leftovers-internal",
+      "reason": "Internal: the fork's own Touch ID switch and older-home refusals move out of protected.ts and viewBackend.ts to keep them under the size check's warning line, the language test clicks an automation rule by its row, and FORK.md and commit-features.tsv account for every fork commit and file; nothing else a person sees changes."
+    }
+  ]
+}

@@ -44624,7 +44624,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "ar":
         return `إذا فشل ذلك في الطرفية، فالصق ناتجه في ردّ واختر It failed.`;
       case "cs":
-        return `Pokud to v terminálu selže, vložte jeho výstup do odpovědi a zvolte „Selhalo“.`;
+        return `Pokud to v terminálu selže, vložte jeho výstup do odpovědi a zvolte It failed.`;
       case "de":
         return `Wenn das in einem Terminal fehlschlägt, füge die Ausgabe in eine Antwort ein und wähle It failed.`;
       case "es":

@@ -656,7 +656,7 @@
   "cardRequiredActionPasswordChanged": "Tento krok se změnil od chvíle, kdy byla jeho karta vykreslena. Zadejte heslo znovu na nejnovější kartě.",
   "cardRequiredActionPasswordComputer": "Počítač",
   "cardRequiredActionPasswordElsewhere": "Zadejte heslo do pole na kartě tohoto kroku v okně na Macu, na iPhonu nebo iPadu, nebo na telefonu s Androidem.",
-  "cardRequiredActionPasswordFailed": "Pokud to v terminálu selže, vložte jeho výstup do odpovědi a zvolte „Selhalo“.",
+  "cardRequiredActionPasswordFailed": "Pokud to v terminálu selže, vložte jeho výstup do odpovědi a zvolte It failed.",
   "cardRequiredActionPasswordField": "Vaše heslo na počítači {computer}",
   "cardRequiredActionPasswordNotAdmin": "Tento účet na počítači {computer} nesmí používat sudo, takže se nic nespustilo.",
   "cardRequiredActionPasswordNote": "Čte ho jen sudo na počítači {computer}. Nic ho neukládá.",

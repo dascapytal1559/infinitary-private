@@ -1448,7 +1448,7 @@
     <string name="cardRequiredActionPasswordChanged">Tento krok se změnil od chvíle, kdy byla jeho karta vykreslena. Zadejte heslo znovu na nejnovější kartě.</string>
     <string name="cardRequiredActionPasswordComputer">Počítač</string>
     <string name="cardRequiredActionPasswordElsewhere">Zadejte heslo do pole na kartě tohoto kroku v okně na Macu, na iPhonu nebo iPadu, nebo na telefonu s Androidem.</string>
-    <string name="cardRequiredActionPasswordFailed">Pokud to v terminálu selže, vložte jeho výstup do odpovědi a zvolte „Selhalo“.</string>
+    <string name="cardRequiredActionPasswordFailed">Pokud to v terminálu selže, vložte jeho výstup do odpovědi a zvolte It failed.</string>
     <string name="cardRequiredActionPasswordField">Vaše heslo na počítači %1$s</string>
     <string name="cardRequiredActionPasswordNotAdmin">Tento účet na počítači %1$s nesmí používat sudo, takže se nic nespustilo.</string>
     <string name="cardRequiredActionPasswordNote">Čte ho jen sudo na počítači %1$s. Nic ho neukládá.</string>
