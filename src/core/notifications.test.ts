@@ -1,4 +1,4 @@
-import { type Card, type CardMessage, PRIORITY_CARD_BAND } from "@shared/cards";
+import type { Card, CardMessage } from "@shared/cards";
 import type { ChangePresentation } from "@shared/changePresentation";
 import * as m from "@shared/i18n/messages.generated";
 import { RISK_DIMENSIONS, type RiskDeclaration } from "@shared/risk";
@@ -139,7 +139,7 @@ describe("CardNotifier", () => {
   it("words a new priority card as Priority and marks it for the system sound, not its reply", () => {
     const { instance, show } = notifier();
     instance.observe([]);
-    instance.observe([card({ id: "p1", priority: PRIORITY_CARD_BAND, title: "Engine down" })]);
+    instance.observe([card({ id: "p1", priorityCard: true, title: "Engine down" })]);
     expect(show).toHaveBeenCalledWith({
       kind: "card",
       title: "Priority",

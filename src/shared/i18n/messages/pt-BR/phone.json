@@ -91,6 +91,8 @@
   "phoneCardFileMismatch": "O arquivo que chegou não corresponde a este cartão. Tente de novo.",
   "phoneCardFileProgress": "{received} de {total}",
   "phoneCardFileTooLarge": "Este arquivo tem mais de 1 GB e é grande demais para abrir aqui.",
+  "phoneCardFrontOpen": "Abrir",
+  "phoneCardFrontWaiting": "Aguardando você: {title}",
   "phoneCardNoAnswer": "sem resposta",
   "phoneCardOpenBrowser": "Abrir navegador",
   "phoneCardRisk": "Risco",
@@ -477,6 +479,8 @@
     "many": "Por que não houve plano e suas {count} mensagens",
     "other": "Por que não houve plano e suas {count} mensagens"
   },
+  "phoneRecordFrontOpen": "Mostrar o cartão",
+  "phoneRecordFrontThread": "Fale com este tripulante na conversa do cartão “{title}”.",
   "phoneRecordGoal": "Objetivo",
   "phoneRecordHoldsUp": "Segura",
   "phoneRecordLandsMerged": "mesclada",

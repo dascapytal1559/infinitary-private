@@ -1,5 +1,5 @@
 import { createDecipheriv, randomBytes } from "node:crypto";
-import { type Card, PRIORITY_CARD_BAND } from "@shared/cards";
+import type { Card } from "@shared/cards";
 import {
   type PhonePushGlance,
   type PhonePushRegistration,
@@ -1277,7 +1277,7 @@ describe("the phone sender beside a window that has the focus", () => {
     const { someoneHere, arrive, pushed } = focusedNotifiers();
     someoneHere.own(true);
     arrive("card-ordinary");
-    arrive("card-priority", { priority: PRIORITY_CARD_BAND, author: "firstmate" });
+    arrive("card-priority", { priorityCard: true, author: "firstmate" });
     expect(pushed()).toEqual(["card-priority"]);
     someoneHere.own(false);
     expect(pushed()).toEqual(["card-priority", "card-ordinary"]);

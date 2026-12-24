@@ -52,8 +52,9 @@ function showableRequiredAction(detail: Pick<TaskView, "status" | "requiredActio
 }
 
 /**
- * Tasks rows and board tiles restore put-aside cards, then show the waiting
- * decision, a deferred required action, the newest showable card, or the record.
+ * Tasks rows and board tiles restore put-aside cards, then show the task's
+ * front card (docs/card-threads.md, "A task's front card"), the waiting decision, a
+ * deferred required action, the newest showable card, or the record.
  * Use the task already presented to the row; bringing a held card forward
  * does not wait for a task lookup. Task links have their own record-only rule.
  */
@@ -77,6 +78,15 @@ export async function openTask(value: OpenTaskValue, since = pressesSoFar()): Pr
   if (minimized.length) {
     await Promise.all(minimized.map((card) => window.infinitary.cards.minimize(card.id, false)));
     await readCardsAgain(useShellStore.getState);
+  }
+  const front = useShellStore
+    .getState()
+    .cards.find(
+      (card) => card.taskId === detail.id && card.front && card.status === "ready" && !card.ended,
+    );
+  if (front) {
+    openTaskOn({ taskId: value.taskId, cardId: front.id }, useShellStore.getState(), since);
+    return;
   }
   let { waitingCardId } = presentTask(detail, useShellStore.getState().cards);
   if (!waitingCardId && showableRequiredAction(detail)) {

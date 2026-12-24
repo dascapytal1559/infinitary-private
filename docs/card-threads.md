@@ -48,10 +48,12 @@ A reply does hand the turn to the author, and it never moves the card (INF-770 d
 The minimize minus puts the card away and says what stays on rest (`docs/card-authoring.md`, "Put a card aside").
 An author may declare `holds_place` on `emit_card` (`Card.holdsPlace`): each newly arriving marked card comes forward, including the same stable id raised again as a note after a choice, but a revision or thread answer never undoes the captain's paging away.
 Every choice still closes the card immediately; nothing keeps its page running while its author writes.
-The first mate alone may declare `priority` on `emit_card`, only when the captain must act within minutes: the host saves the card's `priority` number as `PRIORITY_CARD_BAND` (`src/shared/cards.ts`), far above every other band, and sets `holdsPlace`, so the card is first in every surface `compareStack` orders and comes forward on arrival.
-No column or card field is added; `isPriorityCard` reads the number, and `topPriority` (Not until returns, the first-launch note) counts only cards below the band.
-A revision without `priority` takes the band away, as it takes `holds_place`.
-The desktop card and its list row, and the card on the iPhone, iPad and Android, draw a Priority chip, in the danger colour, in place of the kind's chip; the phones read the band from the generated contract (`priorityCardBand`).
+The first mate alone may declare `priority` on `emit_card`, only when the captain must act within minutes: the host marks the card `priorityCard: true` (`Card.priorityCard`, `src/shared/cards.ts`), saved in its own `cards.priority_card` column, keeps the ordinary decision or note `priority` number and sets `holdsPlace`, so the card is first in every surface `compareStack` orders and comes forward on arrival.
+`compareStack` puts every marked card before every unmarked one and orders each side by `priority`, so a Not until return that raises a priority card (`topPriority`) keeps its mark and its place first.
+A revision without `priority` takes the mark away, as it takes `holds_place`.
+A card saved by a build that stored the mark as the sort number 1,000,000 moves to the column when the column is added (`src/core/storage/priorityCardColumn.ts`).
+A desktop view whose hello does not list `priority-card-mark` gets the card without the mark, at `EARLIER_PRIORITY_CARD_NUMBER`, which such a view reads as priority, so it still draws the chip and sounds (`legacyCardSnapshot`).
+The desktop card and its list row, and the card on the iPhone and iPad, draw a Priority chip, in the danger colour, in place of the kind's chip; the phone reads the card's `priorityCard` field.
 The card's body and scroll stay the same elements as the thread opens: only the surface's columns change.
 Its field moves from above the card's buttons to the thread's foot and keeps the focus through the send and the move, so a second reply is typed straight away (`docs/composer.md`, "The card reply row").
 The card's buttons move with it, under the field: `StackedCard` draws them into the thread column's reply slot (`choicesIn`), so a button plainly carries the field's words, and its keys and Go to the card's buttons still find them there.
@@ -333,6 +335,29 @@ A new merge card the checks refuse while a captain reply waits on one of the tas
 `HANDOFF` (contract 4.70) answers a reply that only authorizes a build the same way: one thread line naming who is next, the card unchanged.
 An answer task's author then reports the approval with `needs_firstmate` (contract 4.73), which wakes the first mate to start the builder.
 While the first mate has not acted on that task since, the idle ladder raises the request again, with the card still up (`docs/report-sort.md`, "A request the first mate leaves unanswered is raised again").
+
+## A task's front card
+
+This fork's own (FORK.md, "A task's front card").
+A crewmate that owns ongoing work, such as an initiative's owner, keeps one standing card where the captain reads its state and talks to it.
+It marks that note with `front: true` on `emit_card`; `front: false` unmarks it, and a revision without `front` keeps the mark.
+A task has at most one front card: marking another moves the mark (`task_front_cards`, written only by `CardStore.markFront`, a fork table made outside `MIGRATIONS`).
+The host refuses actions on a front card, so a decision goes on a card of its own, and refuses the mark on a card of another task.
+
+- **Its row opens it.**
+  A Tasks row, a pinned row or a board tile brings back the task's put-aside cards, then shows its open front card ahead of the decision the task waits on and its newest card (`openTask.ts`; the phone's `PhoneBoard.opening`).
+- **The waiting decision is a line on it.**
+  While the task has a ready decision, the front card's foot names it, "Waiting on you: <title>", with Open, which brings that card back if it was put away and shows it (`withFrontWaiting`, `FrontWaiting.tsx`, the phone's `frontWaitingLine`).
+  The Tasks row still reads Waiting on you.
+- **Its thread is beside it from the start.**
+  On the desktop the thread is open even while it is empty (`entryView`); on a phone the card's back is reachable from its reply field as on any card.
+- **It draws no Got it or Done.**
+  The minus puts it away; only its author, by closing or unmarking it, or its task's end closes it (`CardService.onTheStage`, `pressNote`).
+  A task's end retires it with the task's other cards rather than leaving it as an outliving note.
+- **A choice on another card leaves the task open.**
+  An answer task holding its front card stays open past a choice on its other cards; its crewmate hears the choice, and the first mate's `answer-closed` wake still arrives, marked as kept open, so it files what an approved plan starts (`DeclaredCloses`).
+- **The Crewmate tab sends the captain to the thread.**
+  While the task has an open front card, its Crewmate tab replays the session as before but draws a line naming the card, with Show the card, in place of its message box (`CrewmateView`, the phone's `frontThreadLine`).
 
 ## The contract both agents read
 

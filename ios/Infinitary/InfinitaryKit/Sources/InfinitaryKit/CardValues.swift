@@ -172,8 +172,8 @@ public struct PhoneCard: Decodable, Identifiable, Sendable {
     }
     /// INF-2714: the first mate's own answer, whose head says first mate and names no task, as the Mac's `firstmateOwnCard`.
     public var isFirstmateOwn: Bool { author == "firstmate" && meta == "firstmate" }
-    /// A card the first mate marked priority, as the Mac's `isPriorityCard`: its number sits in the priority band.
-    public var isPriority: Bool { (value["priority"].numeric ?? 0) >= PhoneContract.priorityCardBand }
+    /// A card the first mate marked priority, as the Mac's `isPriorityCard`.
+    public var isPriority: Bool { value["priorityCard"].flag }
     public var reviewTaskId: String? { value["reviewTaskId"].text }
     public var taskID: String? { value["taskId"].text }
     public var awaiting: String? { value["awaiting"].text }
@@ -222,6 +222,14 @@ public struct PhoneCard: Decodable, Identifiable, Sendable {
     public var isPast: Bool { value["ending"] != .null }
     /// Minimized on the Mac: still open, but off its stack.
     public var minimized: Bool { value["minimized"] == .bool(true) }
+    /// Its task's front card (docs/card-threads.md, "A task's front card"): the card its Tasks row opens first.
+    public var isFront: Bool { value["front"] != .null }
+    /// The decision of the same task waiting on the captain, which a front card names on a line of its own.
+    public var frontWaiting: (id: String, title: String)? {
+        let waiting = value["front"]["waiting"]
+        guard let id = waiting["id"].text, let title = waiting["title"].text else { return nil }
+        return (id, title)
+    }
     /// The evidence actor may be "frame"; name that frame's author, never the captain. The chosen button's label
     /// reads as the card's buttons do (`label(of:)`), in the phone's language when the card saved its fact.
     /// Keep the stored ending untouched and reuse the shared owner's words after this typed projection.

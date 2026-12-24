@@ -71,8 +71,6 @@ class PhoneCard private constructor(val value: JsonObject) {
     }
     /** INF-2714: the first mate's own answer, whose head says first mate and names no task, as the Mac's `firstmateOwnCard`. */
     val isFirstmateOwn: Boolean get() = author == "firstmate" && meta == "firstmate"
-    /** A card the first mate marked priority, as the Mac's `isPriorityCard`: its number sits in the priority band. */
-    val isPriority: Boolean get() = (value["priority"].numeric ?: 0.0) >= PhoneContract.priorityCardBand
     val body: String get() = value["body"].text!!
     val taskId: String? get() = value["taskId"].text
     val reviewTaskId: String? get() = value["reviewTaskId"].text

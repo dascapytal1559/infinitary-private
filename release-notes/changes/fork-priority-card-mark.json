@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "fork-priority-card-mark",
+      "reason": "A priority card's mark moves from its sort number to a field and a saved column of its own; nothing a person sees changes."
+    }
+  ]
+}

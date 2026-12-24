@@ -92,7 +92,6 @@ object PhoneContract {
     const val placeHere = "placeHere"
     const val welcomeBodyMark = "data-inf-app-body=\"welcome\""
     const val welcomeTitle = "How we work"
-    const val priorityCardBand: Double = 1000000.0
     const val cardWordsMark = "data-inf-card-words"
     const val saidList = "[list]"
     const val saidTally = "[tally]"

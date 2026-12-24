@@ -131,6 +131,8 @@ export const TASK_REFERENCES_TABLE =
 /** A rule's notes (docs/automation.md, "A rule's notes"), undone: its one table. */
 /** A project's optional icon (the newest table, owned by ProjectIconStore), undone: its one table. */
 const REVERSE_PROJECT_ICONS = "DROP TABLE IF EXISTS project_icons;\n";
+/** The fork's priority mark on a card (docs/saved-data-compatibility.md, "A priority card's mark"), added after every migration, undone: its one column. */
+export const REVERSE_PRIORITY_CARD = "ALTER TABLE cards DROP COLUMN priority_card;\n";
 /** The unread column of a card's old wait for work (docs/saved-data-compatibility.md, "A card's old wait for work"; the newest column), undone: its one column. */
 const REVERSE_CARD_WAITS = "ALTER TABLE cards DROP COLUMN waits_for_json;\n";
 /** What came in from shared cards' links (docs/saved-data-compatibility.md, "Card links"), undone with the newer column: its three tables, with their indexes. */

@@ -1,0 +1,38 @@
+{
+  "github": { "repos": ["OWNER/NAME"] },
+  "pools": [{ "label": "fork-phone" }, { "label": "fork-phone-small" }],
+  "order": ["pool:fork-phone-small", "waited:60m", "shortest"],
+  "machines": [
+    {
+      "name": "mini",
+      "places": [
+        {
+          "id": "mini-1",
+          "provider": "tart",
+          "pools": ["fork-phone", "fork-phone-small"],
+          "cores": 4,
+          "memoryMB": 8192,
+          "image": "infinitary-lane",
+          "toolCache": "/Users/admin/tool-cache"
+        }
+      ]
+    },
+    {
+      "name": "zm4",
+      "ssh": ["zm4"],
+      "agent": ".local/bin/runner-up",
+      "checkMaxAgeSeconds": 60,
+      "places": [
+        {
+          "id": "zm4-1",
+          "provider": "tart",
+          "pools": ["fork-phone", "fork-phone-small"],
+          "cores": 6,
+          "memoryMB": 16384,
+          "image": "infinitary-lane",
+          "toolCache": "/Users/admin/tool-cache"
+        }
+      ]
+    }
+  ]
+}

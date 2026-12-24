@@ -34,6 +34,10 @@
       ]
     },
     {
+      "reason": "The fork's Priority chip on a card is built for the iPhone and iPad only (FORK.md, A priority card); the fork leaves upstream's Android app as upstream has it, and upstream's Android card bar has no Priority chip.",
+      "phrases": ["uiCardKindPriority"]
+    },
+    {
       "reason": "iOS and iPadOS name Apple Pencil, iPad, Control Center and the App Store in their own settings and help.",
       "phrases": [
         "phoneSettingsAppStore",
@@ -125,6 +129,15 @@
     {
       "reason": "iPhone and iPad list Share and From the link among the View menu's key commands, which a hardware keyboard's Command hold shows; Android reaches the same card bar buttons by Tab and keeps no command list row for them.",
       "phrases": ["commandCardsLinkInput", "commandCardsShare"]
+    },
+    {
+      "reason": "The fork's front card, its waiting line and the task record's pointer to its thread exist on the desktop, iPhone and iPad only (FORK.md, A task's front card); the fork leaves upstream's Android app as upstream has it.",
+      "phrases": [
+        "phoneCardFrontOpen",
+        "phoneCardFrontWaiting",
+        "phoneRecordFrontOpen",
+        "phoneRecordFrontThread"
+      ]
     }
   ],
   "android": [

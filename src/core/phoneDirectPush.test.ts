@@ -13,7 +13,7 @@ import {
   type IncomingHttpHeaders,
 } from "node:http2";
 import type { AddressInfo } from "node:net";
-import { type Card, PRIORITY_CARD_BAND } from "@shared/cards";
+import type { Card } from "@shared/cards";
 import { type PhonePushRegistration, phonePushWithdrawalSchema } from "@shared/phonePush";
 import { SECRETS_WORDS } from "@shared/secrets";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -558,7 +558,8 @@ describe("a priority card's push that got no answer", () => {
   const waitingCard: Card = {
     id: NOTICE.cardId,
     author: "firstmate",
-    priority: PRIORITY_CARD_BAND,
+    priority: 15,
+    priorityCard: true as const,
     title: NOTICE.title,
     meta: "first mate",
     body: NOTICE.body,
@@ -726,7 +727,8 @@ describe("the home's notifiers", () => {
   const priorityCard = {
     id: "card-incident",
     author: "firstmate" as const,
-    priority: PRIORITY_CARD_BAND,
+    priority: 15,
+    priorityCard: true as const,
     title: "The deploy is failing",
     meta: "first mate",
     body: "Two checks failed on main.",
@@ -806,8 +808,9 @@ describe("the home's notifiers", () => {
     const use = await ask(secrets, script, "task-dns", "dns", ["/bin/sh", script.script]);
     const [approval] = secrets.up();
     // A crewmate's own decision is no approval, even under a use card's id.
+    const { priorityCard: _mark, ...plain } = priorityCard;
     others.push({
-      ...priorityCard,
+      ...plain,
       id: "card-secrets-use-venue",
       author: "crewmate",
       priority: 10,

@@ -34290,6 +34290,10 @@
             "priority": {
               "type": "number"
             },
+            "priorityCard": {
+              "type": "boolean",
+              "const": true
+            },
             "title": {
               "type": "string"
             },
@@ -35772,6 +35776,26 @@
               "type": "boolean",
               "const": true
             },
+            "front": {
+              "type": "object",
+              "properties": {
+                "waiting": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "title"
+                  ]
+                }
+              }
+            },
             "asking": {
               "type": "boolean",
               "const": true
@@ -36346,6 +36370,10 @@
               },
               "priority": {
                 "type": "number"
+              },
+              "priorityCard": {
+                "type": "boolean",
+                "const": true
               },
               "title": {
                 "type": "string"
@@ -37828,6 +37856,26 @@
               "holdsPlace": {
                 "type": "boolean",
                 "const": true
+              },
+              "front": {
+                "type": "object",
+                "properties": {
+                  "waiting": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string"
+                      },
+                      "title": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "title"
+                    ]
+                  }
+                }
               },
               "asking": {
                 "type": "boolean",
@@ -42656,6 +42704,10 @@
                 "priority": {
                   "type": "number"
                 },
+                "priorityCard": {
+                  "type": "boolean",
+                  "const": true
+                },
                 "title": {
                   "type": "string"
                 },
@@ -44137,6 +44189,26 @@
                 "holdsPlace": {
                   "type": "boolean",
                   "const": true
+                },
+                "front": {
+                  "type": "object",
+                  "properties": {
+                    "waiting": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "title": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "title"
+                      ]
+                    }
+                  }
                 },
                 "asking": {
                   "type": "boolean",
@@ -158955,6 +159027,9 @@
                   "continues": {
                     "type": "boolean"
                   },
+                  "front": {
+                    "type": "boolean"
+                  },
                   "answering": {
                     "type": "boolean"
                   },
@@ -179868,6 +179943,10 @@
             "priority": {
               "type": "number"
             },
+            "priorityCard": {
+              "type": "boolean",
+              "const": true
+            },
             "title": {
               "type": "string"
             },
@@ -181349,6 +181428,26 @@
             "holdsPlace": {
               "type": "boolean",
               "const": true
+            },
+            "front": {
+              "type": "object",
+              "properties": {
+                "waiting": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "title"
+                  ]
+                }
+              }
             },
             "asking": {
               "type": "boolean",

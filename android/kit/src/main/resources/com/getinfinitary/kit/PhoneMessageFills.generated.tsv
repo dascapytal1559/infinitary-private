@@ -927,6 +927,8 @@ cardFirstmateCrewOnlyBody	model,provider
 cardFirstmateCrewOnlyChoose		
 cardFirstmateCrewOnlyOpen		
 cardFirstmateCrewOnlyTitle	model	
+cardFrontWaiting	title	
+cardFrontWaitingOpen		
 cardGateStripHeading	label	
 cardGateStripNote		
 cardGotIt		
@@ -1706,6 +1708,7 @@ crewmateFailed
 crewmateField		
 crewmateFirstmate		
 crewmateFold		
+crewmateFrontThread	title	
 crewmateIdle		
 crewmateInterruptHint		
 crewmateModelChoiceKeptCaptain	choice,running	
@@ -3573,6 +3576,8 @@ phoneCardBrowser
 phoneCardFileMismatch		
 phoneCardFileProgress	received,total	
 phoneCardFileTooLarge		
+phoneCardFrontOpen		
+phoneCardFrontWaiting	title	
 phoneCardNoAnswer		
 phoneCardOpenBrowser		
 phoneCardRisk		
@@ -3894,6 +3899,8 @@ phoneRecordFoldFiledPlanMessages	count	count
 phoneRecordFoldMessages	count	count
 phoneRecordFoldPlan		
 phoneRecordFoldPlanMessages	count	count
+phoneRecordFrontOpen		
+phoneRecordFrontThread	title	
 phoneRecordGoal		
 phoneRecordHoldsUp		
 phoneRecordLandsMerged		

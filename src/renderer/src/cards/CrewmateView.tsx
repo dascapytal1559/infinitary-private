@@ -26,7 +26,7 @@ import { VoiceNotice } from "../app/VoiceNotice";
 import { crewmateDestination } from "../attachments/destinations";
 import { isPreparing } from "../attachments/intake";
 import { useFileIntake } from "../attachments/useFileIntake";
-import { IconButton, type ImageAttachment, KeyCap, StatusDot } from "../design";
+import { Button, IconButton, type ImageAttachment, KeyCap, StatusDot } from "../design";
 import { CARD_MAX_HEIGHT, cardFloor } from "../design/cards/ResponseCard";
 import { ComposerCount, ComposerField } from "../design/core/ComposerField";
 import { thisDesktop } from "../design/core/desktop";
@@ -43,6 +43,7 @@ import { AnnotationPopover, NO_NOTES, QueuedNotes } from "./AnnotationControls";
 import { collapseIcon, openIcon } from "./CardThread";
 import { CrewmateLines, forgetCrewReads } from "./CrewmateLines";
 import { type CrewState, crewStateOf, liveWords, runningCalls } from "./crewmateState";
+import { bringForward } from "./FrontWaiting";
 import { forgetMarked, markedPictureCount, markedPictures, pageQueue } from "./markedPictures";
 import { RecordPaneChrome } from "./RecordPaneChrome";
 import { ReplyPictureChips } from "./ReplyPictureChips";
@@ -621,6 +622,8 @@ export function CrewmateView({
     () => new Set(stageCards.filter(cardOnStage).map((card) => card.id)),
     [stageCards],
   );
+  // A task with a front card talks in that card's thread alone (docs/card-threads.md, "A task's front card").
+  const front = stageCards.find((card) => card.taskId === taskId && card.front && !card.ended);
   const [stopping, setStopping] = useState(false);
   const surface = useRef<HTMLElement | null>(null);
   const foot = useRef<HTMLDivElement | null>(null);
@@ -754,6 +757,18 @@ export function CrewmateView({
       {state === "closed" ? (
         <div className="fm-crew-closed" data-crew-closed="">
           {WORDS.closed}
+        </div>
+      ) : front ? (
+        <div className="fm-crew-front" data-crew-front={front.id}>
+          <span>{m.crewmateFrontThread({ title: front.title })}</span>
+          <Button
+            variant="secondary"
+            size="sm"
+            data-crew-front-open=""
+            onClick={() => void bringForward(front.id)}
+          >
+            {m.crewmateShowCard()}
+          </Button>
         </div>
       ) : (
         detail && (

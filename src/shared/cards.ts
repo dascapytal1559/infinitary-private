@@ -553,28 +553,34 @@ export function onStage(card: Pick<Card, "awaiting" | "sentBackAt">): boolean {
 }
 
 /**
- * The priority number of a card its first-mate author marked `priority`: far
- * above every other band (a note 15, a decision 30, the app's own cards 25
- * and 40, and the `topPriority` raises above those), so `compareStack` puts
- * it first in every surface that orders by it.
+ * The sort number an earlier build of this fork gave a priority card in place
+ * of `Card.priorityCard`: the saved move finds such cards by it
+ * (`priorityCardColumn.ts`), and a desktop view built before the mark still
+ * reads it (`legacyCardSnapshot`).
  */
-export const PRIORITY_CARD_BAND = 1_000_000;
+export const EARLIER_PRIORITY_CARD_NUMBER = 1_000_000;
 
-/** Whether a card sits in the priority band. */
-export function isPriorityCard(card: Pick<Card, "priority">): boolean {
-  return card.priority >= PRIORITY_CARD_BAND;
+/** Whether its first-mate author marked the card priority (`Card.priorityCard`). */
+export function isPriorityCard(card: Pick<Card, "priorityCard">): boolean {
+  return card.priorityCard === true;
 }
 
 /**
- * The stack's order, which the core snapshot owns: card priority, the passed-in
- * task rank of the work a card asks about (0 first), then oldest.
+ * The stack's order, which the core snapshot owns: a priority card first,
+ * then card priority, the passed-in task rank of the work a card asks about
+ * (0 first), then oldest.
  */
-export function compareStack<C extends Pick<Card, "priority" | "createdAt">>(
+export function compareStack<C extends Pick<Card, "priorityCard" | "priority" | "createdAt">>(
   a: C,
   b: C,
   rank: (card: C) => number = () => 0,
 ): number {
-  return b.priority - a.priority || rank(a) - rank(b) || a.createdAt - b.createdAt;
+  return (
+    Number(isPriorityCard(b)) - Number(isPriorityCard(a)) ||
+    b.priority - a.priority ||
+    rank(a) - rank(b) ||
+    a.createdAt - b.createdAt
+  );
 }
 
 export const cardActionSourceSchema = z.enum(["chrome", "frame"]);
@@ -667,6 +673,13 @@ export const cardSchema = z.strictObject({
   author: cardAuthorSchema,
   /** Higher shows first in the stack; the task rank orders one priority (`compareStack`). */
   priority: z.number(),
+  /**
+   * The first mate declared the card needs the captain within minutes
+   * (`emit_card`'s `priority`; `cards.priority_card`): it sits ahead of every
+   * card without it whatever their `priority`, carries the Priority chip,
+   * sounds on the Mac and pushes to phones at once. Absent on every other card.
+   */
+  priorityCard: z.literal(true).optional(),
   title: z.string(),
   meta: z.string(),
   /**
@@ -746,6 +759,18 @@ export const cardSchema = z.strictObject({
   answeredBy: z.enum(["firstmate", "crewmate"]).optional(),
   /** Declared by the author: replies stay shown; each arrival comes forward. Choices still close. */
   holdsPlace: z.literal(true).optional(),
+  /**
+   * Its task's front card (docs/card-threads.md, "A task's front card"):
+   * the open card its crewmate marked, which its task's row opens first,
+   * with its thread beside it, and which draws no Got it or Done.
+   * `waiting` names the task's oldest decision waiting on the captain,
+   * which the card draws on a line of its own. A host projection of the
+   * `task_front_cards` mark, never an author's field; absent on every
+   * other card.
+   */
+  front: z
+    .object({ waiting: z.object({ id: z.string(), title: z.string() }).optional() })
+    .optional(),
   /**
    * The planner declared this card still asks a question and is not the
    * ready plan. Absent means it did not. The host does not infer it.

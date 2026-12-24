@@ -11,7 +11,7 @@ import { lockFolder } from "@core/helper/lock";
 import type { HomeHandOver } from "@core/homeMove/outgoing";
 import { CardNotifier } from "@core/notifications";
 import { upgradeCommandFor } from "@core/update/updateChannels";
-import { type Card, PRIORITY_CARD_BAND } from "@shared/cards";
+import type { Card } from "@shared/cards";
 import { HERE } from "@shared/deviceNames";
 import type { ThisMac } from "@shared/devices";
 import * as m from "@shared/i18n/messages.generated";
@@ -1323,7 +1323,7 @@ describe("notifications on a view of another Mac", () => {
     pro.show([
       ...pro.stage.cards,
       shown("ordinary", { title: "An ordinary card" }),
-      shown("incident", { title: "Engine down", priority: PRIORITY_CARD_BAND }),
+      shown("incident", { title: "Engine down", priorityCard: true }),
     ]);
     await air.until(() => air.notified.length === 2);
     expect(air.notified[1]).toMatchObject({ cardId: "incident", priority: true });

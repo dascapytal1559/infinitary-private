@@ -7,6 +7,7 @@ import {
   cardMessageSchema,
   cardSchema,
   cardThreadSchema,
+  EARLIER_PRIORITY_CARD_NUMBER,
   pastCardSchema,
 } from "@shared/cards";
 import { CHOICE_ATTACHMENTS } from "@shared/choiceCarried";
@@ -940,5 +941,66 @@ describe("what a card file's bytes said it is", () => {
   it("touches nothing else named kind, and hands back a value with no card file as it was", () => {
     const thread = { notes: [{ kind: "paragraph", excerpt: "The gauge reads 1.2 bar." }] };
     expect(withoutFileKinds(thread)).toBe(thread);
+  });
+});
+
+// Kun's design pass row 31 (`priority-card-mark.md`), with nothing you see
+// changing: an older desktop view reads a card strictly and finds a priority card
+// by its number, so it gets the card without the mark, at the earlier number.
+describe("a priority card's mark", () => {
+  const card = cardSchema.parse({
+    id: "card-fm-engine",
+    author: "firstmate",
+    priority: 30,
+    priorityCard: true,
+    holdsPlace: true,
+    title: "Engine down",
+    meta: "now",
+    body: "<p>The build machine stopped answering.</p>",
+    actions: [{ id: "look", label: "Look now" }],
+    status: "ready",
+    createdAt: 1,
+  });
+  const reads = {
+    updates: true,
+    ended: true,
+    annotations: true,
+    files: true,
+    fileOrigins: true,
+    fileKinds: true,
+    through: true,
+    skipped: true,
+    places: true,
+    liveReads: true,
+    answeredByCrewmate: true,
+    sent: true,
+    planSteps: true,
+    fseventsd: true,
+    fseventsdAutomatic: true,
+    askedReplied: true,
+    modelEffort: true,
+  };
+
+  it("sends a view without the change the card at the earlier number, without the mark", () => {
+    const older = legacyCardSnapshot([card], reads) as unknown[];
+    const { priorityCard: _priorityCard, ...rest } = card;
+    expect(cardSchema.omit({ priorityCard: true }).parse(older[0])).toEqual({
+      ...rest,
+      priority: EARLIER_PRIORITY_CARD_NUMBER,
+    });
+    expect(legacyCardSnapshot([card], { ...reads, priorityCard: true })).toEqual([card]);
+  });
+
+  it("does the same to a pushed card list", () => {
+    const entry = {
+      seq: 1,
+      channel: "inf:cards",
+      frame: JSON.stringify({ t: "push", seq: 1, channel: "inf:cards", payload: [card] }),
+    };
+    const sent = (priorityCard: boolean) =>
+      JSON.parse(cardPushFor(entry, OWN_SPELLING, { ...reads, priorityCard })).payload;
+    expect(sent(false)[0]).not.toHaveProperty("priorityCard");
+    expect(sent(false)[0]).toMatchObject({ priority: EARLIER_PRIORITY_CARD_NUMBER });
+    expect(sent(true)).toEqual([card]);
   });
 });
