@@ -252,6 +252,8 @@ Only counts and sizes come from the captain's record; every word is made in the 
 The seed prints how long each of its parts took.
 
 Before the app opens the record, the journey times the places the app repeats at rest on a copy of it, so the app opens the record as the seed left it, each the app's own code wired as `services.ts` wires it (`tests/e2e/recordPlaces.ts`): machine ties against one machine's 3,471 open files, a board build and push after one write, the first mate's context, the ready sweep, the closed-task pass a close sets off, and a minute pass.
+The copy gives the first mate a test session as soon as a wake arrives, so a model failure cannot add a task and a card to the context being timed.
+The ready sweep and minute pass check the copy's live task count against the seed after their timed runs.
 It runs each place five times and prints the middle and longest run's processor time with what the place did, so a place that grows shows on every run before it reaches the line, and it fails when a place's middle run reaches the line.
 
 With the app open, the journey drives the work that repeats: first mate turns, which read the open messages before and after each, the task board, typing, and five minute passes with the answer-delivery sweep.

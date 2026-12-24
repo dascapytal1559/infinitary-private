@@ -24,6 +24,7 @@ import { diffTaskBoards } from "../../src/shared/tasks";
 import { TERMINAL_HOME_ID } from "../../src/shared/terminalStep";
 import { fakeBinding, fakeSessionFactory } from "../helpers/fakeSession";
 import { scratchDir } from "../helpers/scratchDirs";
+import { CAPTAIN_RECORD } from "./captainSizedRecord";
 
 /**
  * The places the app repeats while it rests, timed on the record the freeze
@@ -89,10 +90,8 @@ async function cpuOf<T>(work: () => T | Promise<T>): Promise<{ ms: number; resul
  * Times each place `runs` times on a copy of the record in `userDataDir`,
  * which the app has not opened, and answers each place's reading. The places
  * write what the app's own passes would write, such as a sweep's carried
- * waits, and the minute pass wakes this worker's first mate, whose seat has
- * no model and fails its turn: on the record itself the app opened to that
- * failure's card and never started the journey's crewmate. The copy is
- * deleted before this returns, so the record the app opens is the seed's.
+ * waits. The copy is deleted before this returns, so the record the app
+ * opens is the seed's.
  */
 export async function timeRecordPlaces(userDataDir: string, runs = 5): Promise<PlaceReading[]> {
   const copyDir = scratchDir("infinitary-record-places-");
@@ -130,6 +129,11 @@ export async function timeRecordPlaces(userDataDir: string, runs = 5): Promise<P
     paths,
     inbox,
     settings,
+    // A wake during setup must not race the context reading. A real seat
+    // fails on this empty runtime and adds a failure card and a live task
+    // whenever its three-second timer wins. Start the test session at once.
+    seats: { pi: fakeSessionFactory() },
+    coalesceMs: 0,
     modelRuntime: {} as ModelRuntime,
     availableModels: () => [{ provider: "fm-mock", id: "mock-1" }],
     quotaModels: () => undefined,
@@ -260,6 +264,12 @@ export async function timeRecordPlaces(userDataDir: string, runs = 5): Promise<P
         return passWork.length;
       },
     };
+    const liveTasks = () => {
+      const count = tasks.listLive().length;
+      if (count !== CAPTAIN_RECORD.live)
+        throw new Error(`The timing copy has ${count} live tasks, not ${CAPTAIN_RECORD.live}.`);
+      return `${count} live tasks`;
+    };
     const did: Record<RecordPlace, (result: unknown) => string> = {
       "machine ties": (result) =>
         `${MACHINE_FILES} open files against ${ties.length} started tasks, tied to ${JSON.stringify(
@@ -267,9 +277,9 @@ export async function timeRecordPlaces(userDataDir: string, runs = 5): Promise<P
         )}`,
       "board build and push": (result) => `a ${result} byte frame`,
       "first mate context": (result) => `${String(result).length} characters`,
-      "ready sweep": () => `${tasks.listLive().length} live tasks`,
+      "ready sweep": liveTasks,
       "closed-task pass": (result) => `${result} held tasks`,
-      "minute pass": () => `${tasks.listLive().length} live tasks`,
+      "minute pass": liveTasks,
     };
     const readings: PlaceReading[] = [];
     for (const place of RECORD_PLACES) {
@@ -293,10 +303,8 @@ export async function timeRecordPlaces(userDataDir: string, runs = 5): Promise<P
   } finally {
     protocol.dispose();
     presentation.dispose();
-    // A wake the places set off arms the first mate's three-second
-    // coalescing timer (WAKE_COALESCE_MS). Left armed, it drains the inbox
-    // after the close below and fails the journey in its worker with "The
-    // database connection is not open", while the app is still starting.
+    // A wake can still be opening a session. Stop it before closing the
+    // database so no inbox work reads the closed copy.
     await Promise.all([agent.dispose(), supervisor.disposeAll()]);
     db.close();
     rmSync(copyDir, { recursive: true, force: true });
