@@ -61023,37 +61023,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function commandPanelNowGroupWords() {
     switch (currentLanguage()) {
       case "ar":
-        return `ترتيب, وسوم, تصنيف`;
+        return `ترتيب, وسوم, تصنيف, أسهم, في الانتظار`;
       case "cs":
-        return `řadit, štítky, pořadí`;
+        return `řadit, štítky, pořadí, šipky, ve frontě`;
       case "de":
-        return `sortieren, Tags, Reihenfolge`;
+        return `sortieren, Tags, Reihenfolge, Pfeile, eingereiht`;
       case "es":
-        return `ordenar, etiquetas, orden`;
+        return `ordenar, etiquetas, orden, flechas, en cola`;
       case "fr":
-        return `trier, étiquettes, ordre`;
+        return `trier, étiquettes, ordre, flèches, en file`;
       case "ja":
-        return `並べ替え, タグ, 順序`;
+        return `並べ替え, タグ, 順序, 矢印, 待機中`;
       case "ko":
-        return `정렬, 태그, 순서`;
+        return `정렬, 태그, 순서, 화살표, 대기열`;
       case "pl":
-        return `sortuj, etykiety, kolejność`;
+        return `sortuj, etykiety, kolejność, strzałki, w kolejce`;
       case "pt-BR":
-        return `ordenar, etiquetas, ordem`;
+        return `ordenar, etiquetas, ordem, setas, na fila`;
       case "ru":
-        return `сортировка, метки, порядок`;
+        return `сортировка, метки, порядок, стрелки, в очереди`;
       case "vi":
-        return `sắp xếp, nhãn, thứ tự`;
+        return `sắp xếp, nhãn, thứ tự, mũi tên, hàng chờ`;
       case "zh-Hans":
-        return `排序, 标签, 顺序`;
+        return `排序, 标签, 顺序, 箭头, 排队`;
       case "zh-Hant":
-        return `排序, 標籤, 順序`;
+        return `排序, 標籤, 順序, 箭頭, 佇列`;
       case "en-XA":
-        return `[šöŕţ, ţáĝš, öŕðéŕ ~~~~~~]`;
+        return `[šöŕţ, ţáĝš, öŕðéŕ, áŕŕöŵš, ǫûéûéð ~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮sort, tags, order‬`;
+        return `‮sort, tags, order, arrows, queued‬`;
     }
-    return `sort, tags, order`;
+    return `sort, tags, order, arrows, queued`;
   }
   function commandPanelNowTagFilter() {
     switch (currentLanguage()) {
