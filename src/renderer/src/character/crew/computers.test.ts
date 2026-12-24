@@ -394,9 +394,8 @@ describe("computer constellations", () => {
     });
   });
 
-  // Captain (INF-556): "i do think drawing a wait between computers may be helpful",
-  // chosen as "Solid gray, like every other wait".
-  describe("waits between computers", () => {
+  // Home's crossing waits: reveal only the inspected crewmate's links, without moving anyone.
+  describe("waits between computers and project groups", () => {
     const node = (id: string, deviceId: string | null, blockedBy: string[] = []): CenterNode => ({
       id,
       key: id,
@@ -421,9 +420,13 @@ describe("computer constellations", () => {
       node("INF-542", "mini"),
     ];
 
-    it("draws each wait across to the other computer, and nobody moves for it", () => {
+    const inspect = (model: ComputerOrbits, id: string) =>
+      model.update(0, true, 0, null, null, null, id);
+
+    it("reveals waits across computers from either end, and nobody moves for it", () => {
       const model = stage(board, true);
-      const frame = model.update(0, true);
+      expect(model.update(0, true).links).toEqual([]);
+      const frame = inspect(model, "INF-528");
       expect(frame.links).toEqual([
         { fromId: "INF-528", toId: "INF-541", kind: "wait" },
         { fromId: "INF-528", toId: "INF-542", kind: "wait" },
@@ -433,8 +436,53 @@ describe("computer constellations", () => {
       expect(frame.crew.map((c) => [c.id, c.x, c.y])).toEqual(
         plain.crew.map((c) => [c.id, c.x, c.y]),
       );
+      expect(inspect(model, "INF-541").links).toEqual([
+        { fromId: "INF-528", toId: "INF-541", kind: "wait" },
+      ]);
       model.setWaits([]);
-      expect(model.update(0, true).links).toEqual([]);
+      expect(inspect(model, "INF-528").links).toEqual([]);
+    });
+
+    it("keeps waits inside one organization ring but not across seats or computers", () => {
+      const model = stage(
+        [
+          node("invoice", null, ["refund", "ledger", "site"]),
+          node("refund", null),
+          node("ledger", "mini"),
+          node("site", null),
+        ],
+        true,
+      );
+      const organization = { id: "github.com/acme-labs", name: "Acme Labs" };
+      const grouping = {
+        grouping: "project" as const,
+        focus: null,
+        projects: [
+          { id: "billing", name: "Billing", builtIn: false, organization },
+          { id: "support", name: "Support", builtIn: false, organization },
+          { id: "site", name: "Site", builtIn: false },
+        ],
+        projectOf: (id: string) =>
+          id === "site" ? "site" : id === "refund" ? "support" : "billing",
+      };
+      model.setGrouping(grouping);
+      const targets = (id?: string) =>
+        (id ? inspect(model, id) : model.update(0, true)).links.map((link) => link.toId).sort();
+      expect(targets()).toEqual(["refund"]);
+      expect(targets("invoice")).toEqual(["ledger", "refund", "site"]);
+      expect(targets("site")).toEqual(["refund", "site"]);
+      model.setGrouping({ ...grouping, focus: "billing" });
+      expect(targets()).toEqual([]);
+      model.setGrouping({ ...grouping, grouping: "none" });
+      expect(targets()).toEqual(["refund", "site"]);
+      expect(targets("ledger")).toEqual(["ledger", "refund", "site"]);
+
+      // The same organization boundary applies inside another computer's wing.
+      model.setGrouping({ ...grouping, grouping: "computer-project" });
+      model.setPlacement("ledger", null);
+      for (const id of ["invoice", "refund", "site"]) model.setPlacement(id, "mini");
+      expect(targets()).toEqual(["refund"]);
+      expect(targets("site")).toEqual(["refund", "site"]);
     });
 
     it("keeps a wait inside one computer on that computer's orbit, drawn once", () => {

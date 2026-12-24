@@ -104,6 +104,8 @@ export const CLUSTER_LAYOUT = {
  */
 export type ComputerCluster = {
   id: string;
+  /** A wing can hold several separate rings, so sharing a wing does not make a wait local. */
+  cell?: string;
   name: string;
   reachable: boolean;
   /**
@@ -1273,7 +1275,7 @@ export class ComputerOrbits extends CrewOrbit {
     this.pendingDependencies = [...cues];
     this.routeDependencies();
   }
-  /** Every wait between two crewmates; the ones that cross computers draw an arrow across the stage. */
+  /** Keep even hidden waits so inspecting either crewmate can reveal them without a board update. */
   setWaits(waits: readonly CrewedWait[]): void {
     const key = (list: readonly CrewedWait[]) =>
       list.map((wait) => `${wait.waiterId}>${wait.blockerId}`).join();
@@ -1281,25 +1283,30 @@ export class ComputerOrbits extends CrewOrbit {
     this.waits = [...waits];
     this.bump();
   }
-  /**
-   * The arrows between crewmates on different computers (captain, INF-556):
-   * a wait in the quiet gray and a review in the working ember, with the
-   * same reach. Nobody moves for them: each computer's orbit circles only
-   * its own crew. A builder's merge hold on its own reviewer draws nothing,
-   * as on one computer, and an end not on the stage draws nothing.
-   */
-  private acrossLinks(crew: OrbitFrame["crew"]): DependencyLink[] {
-    const shown = new Set(crew.filter((c) => c.phase === "orbiting").map((c) => c.id));
-    const across = (from: string, to: string) =>
-      shown.has(from) && shown.has(to) && this.groupOf(from) !== this.groupOf(to);
+  /** Local orbits already draw waits within a group on one computer. A single
+   * group can span computers, so sharing a group alone does not imply a local arrow. */
+  private acrossLinks(crew: OrbitFrame["crew"], inspected: string | null): DependencyLink[] {
+    const shown = new Map(
+      crew.filter((c) => c.phase === "orbiting").map((c) => [c.id, c.computerId ?? HOME_COMPUTER]),
+    );
+    const ring = (group: string) => this.positions.get(group)?.cell ?? group;
     const links: DependencyLink[] = [];
     for (const [reviewer, builder] of this.reviewEdges)
-      if (across(reviewer, builder))
+      if (shown.has(reviewer) && shown.has(builder) && shown.get(reviewer) !== shown.get(builder))
         links.push({ fromId: reviewer, toId: builder, kind: "review" });
     for (const { waiterId, blockerId } of this.waits) {
       if (this.reviewEdges.get(blockerId) === waiterId) continue;
       if (this.reviewEdges.get(waiterId) === blockerId) continue;
-      if (across(waiterId, blockerId))
+      const from = shown.get(waiterId),
+        to = shown.get(blockerId);
+      if (from === undefined || to === undefined) continue;
+      const sameComputer = this.computerOf(waiterId) === this.computerOf(blockerId);
+      if (sameComputer && from === to) continue;
+      if (
+        inspected === waiterId ||
+        inspected === blockerId ||
+        (sameComputer && ring(from) === ring(to))
+      )
         links.push({ fromId: waiterId, toId: blockerId, kind: "wait" });
     }
     return links;
@@ -1459,6 +1466,7 @@ export class ComputerOrbits extends CrewOrbit {
     warp: WarpFrame | null = null,
     supernova: SupernovaFrame | null = null,
     meteors: MeteorFrame | null = null,
+    inspected: string | null = null,
   ): OrbitFrame {
     const dt = Math.min(Math.max(0, now - this.clock) / 1000, 0.05);
     this.clock = now;
@@ -1614,6 +1622,8 @@ export class ComputerOrbits extends CrewOrbit {
     if (!this.multiple) {
       this.height = null;
       if (!cueing) this.clusterCues = [];
+      if (inspected !== null && this.waits.length > 0)
+        legacy.links.push(...this.acrossLinks(legacy.crew, inspected));
       return legacy;
     }
     // Center (home) crew and programs draw above other groups; the others go
@@ -1656,7 +1666,10 @@ export class ComputerOrbits extends CrewOrbit {
         : {}),
       links: [
         ...frames.flatMap((f) => f.links),
-        ...this.acrossLinks(frames.flatMap((f) => f.crew)),
+        ...this.acrossLinks(
+          frames.flatMap((f) => f.crew),
+          inspected,
+        ),
       ],
     };
   }

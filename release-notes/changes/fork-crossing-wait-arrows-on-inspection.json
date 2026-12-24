@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "fork-crossing-wait-arrows-on-inspection",
+      "kind": "improvement",
+      "title": "Crossing wait arrows on inspection",
+      "body": "Home now shows wait arrows between groups or computers only while you inspect either crewmate, keeping local waits and orange review arrows visible.",
+      "area": "fork",
+      "noPicture": "A fork build's note shows no pictures.",
+      "noDocsSite": "This fork publishes no help site.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

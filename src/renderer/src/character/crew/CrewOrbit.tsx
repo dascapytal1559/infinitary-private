@@ -37,7 +37,7 @@ import { onPixelRatioChange } from "../pixelRatio";
 import { prefersReducedMotion } from "../reducedMotion";
 import { stageClock, stageRateTarget } from "../stageClock";
 import { catchUp } from "./catchUp";
-import { CLUSTER_LAYOUT, ComputerOrbits, HOME_COMPUTER } from "./computers";
+import { CLUSTER_LAYOUT, type ComputerOrbits, HOME_COMPUTER } from "./computers";
 import { setCrewMotion } from "./crewMotion";
 import "./computers.css";
 import "./scene.css";
@@ -71,7 +71,7 @@ import {
   crewModelLabelsVisible,
   crewRingOrder,
 } from "./modelLabels";
-import type { CrewOrbit as CrewOrbitModel, OrbitFrame } from "./orbit";
+import type { OrbitFrame } from "./orbit";
 import { CROWDED_PLANES } from "./orbitalPlanes";
 import { OrganizationNames, useOrganizationNames } from "./organizationMarks";
 import { type CanvasBox, layerOf, paintFrame } from "./paintFrame";
@@ -152,7 +152,7 @@ import "./stateWords.css";
 // triggers nothing. A click on the crewmate being read opens its task.
 
 export type CrewOrbitProps = {
-  model: CrewOrbitModel;
+  model: ComputerOrbits;
   /** Square canvas size around the character's center, px. */
   extent?: number;
   /** The Firstmate, painted between the far and near layers. */
@@ -340,7 +340,7 @@ export function CrewOrbit({
   // A command bumps the version: the loop restarts on it, so a reduced-motion
   // still repaints the new roster.
   const version = useSyncExternalStore(model.subscribe, () => model.version);
-  const computers = model instanceof ComputerOrbits && model.multiple ? model : null;
+  const computers = model.multiple ? model : null;
   const clusters = groupsWithNames(computers?.labeled() ?? []);
   const suns = computers?.suns() ?? [];
   const organizations = computers?.organizations() ?? [];
@@ -985,7 +985,7 @@ export function CrewOrbit({
       restedLight(
         focus ?? NO_FOCUS,
         shown !== null && !leaving ? shown : null,
-        byProject ? (id) => (model as ComputerOrbits).computerOf(id) : undefined,
+        byProject ? (id) => model.computerOf(id) : undefined,
       ),
     [focus, shown, leaving, byProject, model],
   );
@@ -1026,7 +1026,15 @@ export function CrewOrbit({
       const supernova = reducedMotion ? null : crewSupernova.frame(now);
       const meteors = reducedMotion ? null : crewMeteors.frame(now);
       const lit = lightFrame(
-        model.update(now, reducedMotion, crewRush.level(now), warp, supernova, meteors),
+        model.update(
+          now,
+          reducedMotion,
+          crewRush.level(now),
+          warp,
+          supernova,
+          meteors,
+          inspectingRef.current,
+        ),
         focusRef.current,
         light.state,
         light.at === 0 ? 0 : real - light.at,
@@ -1119,12 +1127,10 @@ export function CrewOrbit({
       // The first reach lands before the glide is switched on (./scene.css).
       if (wrapNow && !wrapNow.hasAttribute("data-crew-reach-glides"))
         wrapNow.setAttribute("data-crew-reach-glides", "");
-      if (model instanceof ComputerOrbits) {
-        model.setBox(
-          viewportWidth - glide.rails.left - glide.rails.right,
-          viewportHeight - CREW_FIT.reservePx,
-        );
-      }
+      model.setBox(
+        viewportWidth - glide.rails.left - glide.rails.right,
+        viewportHeight - CREW_FIT.reservePx,
+      );
       const { scale: fit, offset } = frameScene({
         width: viewportWidth,
         rails: glide.rails,
@@ -1392,7 +1398,7 @@ export function CrewOrbit({
         scale,
       );
     },
-    `${extent}:${version}:${viewportWidth}:${viewportHeight}:${roomKey}:${labelKey}:${shownColors}:${lit.project ?? ""}:${among ?? ""}:${CREW_MOTION_PARTS.map((part) => motion[part]).join("/")}:${spotlight}`,
+    `${extent}:${version}:${viewportWidth}:${viewportHeight}:${roomKey}:${labelKey}:${shownColors}:${inspecting ?? ""}:${lit.project ?? ""}:${among ?? ""}:${CREW_MOTION_PARTS.map((part) => motion[part]).join("/")}:${spotlight}`,
     { followsCards: true },
   );
   // While the loop is stopped, each change to the crew steps it once, so the

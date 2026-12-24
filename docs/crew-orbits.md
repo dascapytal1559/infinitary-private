@@ -413,9 +413,9 @@ Restart seeds the same relationship from the live board, and two reviews of one 
 The host records no edge from a review onto its builder (INF-1876), so the builder never orbits its own reviewer or points an arrow at it; the orbit layer drops such an edge all the same, the way an earlier release recorded one.
 A real dependency keeps its place, and reviewers and waiting crewmates of one builder share up to three seats.
 More than three, a builder that is itself a satellite, or a reviewer not yet on its orbit keeps the reviewer on its slot; the builder's position never clips or shrinks the circle ("Waiting on another crewmate" below).
-Circling or on its slot, the reviewer draws an arrow to the builder at all times, the way a waiting crewmate does ("Waiting on another crewmate" below), in the working ember (`--wire-hot`) rather than the gray (captain, INF-556: "for a reviewer relationship, it should use the orange color that we use as active").
+Circling or on its slot, the reviewer draws an arrow to the builder at all times, in the working ember (`--wire-hot`) rather than the gray (captain, INF-556: "for a reviewer relationship, it should use the orange color that we use as active").
 Like a waiting crewmate, it keeps circling when other crew pass close to it.
-A reviewer and builder on different computers stay where they are, because each computer's orbit holds only its own crew; the reviewer's arrow still crosses the stage to the builder (captain, INF-556: "the same reach as waits"), drawn by `ComputerOrbits` beside each computer's own arrows.
+A reviewer and builder on different computers stay where they are, because each computer's orbit holds only its own crew; the reviewer's arrow still crosses the stage to the builder, drawn by `ComputerOrbits` beside each computer's own arrows.
 The reviewer's summary names the relation in every placement: a Reviewing row with the builder's key, opening its record, beside any Blocked by row.
 Packets and a steer's send-off aim at where the reviewer is drawn, circle included.
 The circle keeps its formation's radius even when it crosses the first mate; the captain chose that overlap, so no clearance rule keeps it off the first mate (INF-51).
@@ -449,7 +449,7 @@ A remote computer's group draws at half the scene's size with its glyphs at near
 In the galaxy the rings shrink with the first arm's glyphs, but never because of where the mark rides, so a part may pass beyond the window's edge or over another computer's crew.
 A part on the near half of its ring draws in front of the mark, and the ring's line brightens evenly from 0.13 at the far end to 0.3 at the near one in the quiet color, 1 px (`ringLight`), on the desktop, iPhone, iPad and Android apps.
 A live part's crewmate keeps its spark, solid, heat, label, summary and departure; once it has arrived it glides to its place on the springs a waiting crewmate's circle uses, without reserving angular space on the main orbit.
-A seated part never circles a blocker, and every wait arrow it has stays, to another part or a task outside its parent, so the arrows into a busy blocker count every live waiter.
+A seated part never circles a blocker, and its arrows follow the same rule as any other wait, to another part or a task outside its parent.
 
 The gem is the high tier's icosahedron, 10 px, turning half a radian a second inside the mark.
 It has one wire for each thirtieth of the program finished, at least one, in an order that closes faces as it grows (`GEM_WIRES`), and is whole when the program is done.
@@ -491,11 +491,15 @@ At most three companions share that circle.
 The blocker's position never reduces that radius, so it may pass beyond the window's edge or over another computer's crew (captain, INF-5726, which replaced INF-1532's shrinking circle); a waiter never drops back to its main orbit for part of a loop.
 A chain, more than one blocker, or a larger group keeps its slot instead.
 A chain is a crewmate waiting on the waiter: queued work that waits on it has no crewmate, so it makes no chain and the waiter still circles (INF-38).
-Circling or on its slot, a waiting crewmate draws a quiet arrow to its blocker at all times, arrowhead at the blocker (captain, INF-304: the arrows "should be present at all times to make it more clear there's a relationship").
+Circling or on its slot, a waiting crewmate draws an arrow pointing to its blocker.
+At rest, Home shows a wait only when both crewmates run on the same computer and sit in the same top-level group.
+Projects on one organization ring share a group, even inside another computer's wing.
+The crew on the first mate's own ring count as one group too.
+Pointing at or focusing either crewmate, or opening its summary on iPhone or iPad, reveals its waits across groups and computers until inspection ends.
 The arrow keeps clear of both glyphs; as the two close in on screen, such as when the circle passes in front of the blocker, that clearance gives way so a short arrow still shows (`drawDependencyLink`).
 Crew pass close to one another and cross freely: nothing moves a circling crewmate back to its slot because another crewmate comes near (captain, INF-304: "we should just not care about collision").
 Each kind of relationship has its own color (captain, INF-556): a wait's arrow is 1 px at 0.28 of the quiet gray (`--fg-3`) and a review's is the same strength in the working ember (`--wire-hot`); pointing at or focusing either crewmate lights the arrow at 0.7 and 1.4 px, a wait in the accent and a review still in the ember.
-A blocker on another computer keeps its slot there and the waiter keeps its own: the wait is a solid gray arrow across the stage to it, like every other wait (captain's INF-556 choice, "Solid gray, like every other wait"; `crewedWaits` feeds `ComputerOrbits`).
+A blocker on another computer keeps its slot there and the waiter keeps its own; `crewedWaits` gives `ComputerOrbits` their link even when they sit in the same project group.
 A builder's merge hold on its own reviewer on another computer draws no arrow back, as on one computer.
 A missing blocker, or one with no crewmate yet (a queued task), is named in the summary and draws no arrow.
 No crewmate is invented, and no one is moved onto another computer.
@@ -507,7 +511,7 @@ Reduced motion paints one settled frame.
 Inspecting a Tasks row does not pause the stage.
 `dependencyVisual.ts` is the one projection both surfaces read.
 The near crew canvas publishes each arrow it draws as `data-crew-arrows`, `wait:<waiter>><blocker>` or `review:<reviewer>><builder>`, compare-before-write.
-`crewmate.test.ts` checks each kind's color at rest and lit; `tests/e2e/computer-clusters.spec.ts` reads a wait's gray and a review's ember off the painted stage between two computers, and `tests/e2e/crew-board-delta.spec.ts` reads a wait's arrow appear and clear through board deltas.
+`crewmate.test.ts` checks each kind's color at rest and lit; `tests/e2e/computer-clusters.spec.ts` checks that inspecting either end reveals only its crossing waits while the review stays visible, and `tests/e2e/crew-board-delta.spec.ts` reads a wait's arrow appear and clear through board deltas.
 `satellites.ts` owns the circle.
 The Tasks gutter is specified in the design skill's NowPanel.
 
