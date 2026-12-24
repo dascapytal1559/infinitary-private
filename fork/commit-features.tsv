@@ -31,7 +31,7 @@ ed1d57942f	the-declared-close-journeys-wait-for-the-cards-merge	test(e2e): wait 
 afcf95e8ea	the-panel-reads-test-on-a-scratch-home,node-24-for-local-runs	test: run local checks on Node 24 and boot the panel reads test on a scratch home
 f2a58183ba	journeys-expected-dates-in-the-apps-locale	test(e2e): work out journeys' expected dates in the app's locale
 4f480a7573	select-chevrons	fix(selects): draw every select's chevron set in like its words
-effce3e576	the-purge-waits-for-a-crew-session-still-opening	fix(purge): wait for a crew session still opening before removing its folder
+effce3e576	withdrawn	fix(purge): wait for a crew session still opening before removing its folder
 b787563b1c	crew-work-titles	fix(settings): split the crew label tick boxes back into two switch rows
 5c7633f6b7	a-fork-badge-on-the-forks-own-settings	feat(settings): mark the fork's own settings with a Fork badge
 f98dadce94	a-theme-that-follows-the-computer	feat(settings): set each theme from its own group and keep both picks
@@ -184,7 +184,7 @@ cf58058d06	withdrawn	feat(claude): publish Claude artifacts from one saved accou
 34429e5cb6	expiring-allowance-goes-first	docs(routing): translate the review-allowance sentence and drop the retired floor limit
 bafc3621e9	readable-standing-directions	feat(knowledge): draw headings in a rule's body
 510e89327d	expiring-allowance-goes-first	chore(routing): format the allowance signals and regenerate the phone bundles
-a91c960918	account-juggling-in-settings	feat(settings): show Account juggling under Models and number Claude accounts alike
+a91c960918	numbered-claude-accounts	feat(settings): show Account juggling under Models and number Claude accounts alike
 a1a2b0930e	iphone-app-on-testflight,card-pushes-straight-from-the-computer-to-the-forks-phone	feat(phone): push cards to the fork's iPhone straight from the Mac
 9532b14282	card-pushes-straight-from-the-computer-to-the-forks-phone	fix(phone): address review of the direct push change
 9222346372	card-pushes-straight-from-the-computer-to-the-forks-phone	fix(phone): hero pictures for the push key row and truer key comments
@@ -202,8 +202,8 @@ d366a4e2b5	withdrawn	feat(phone): show both latest messages whole on Home, with 
 56cb5fb022	withdrawn	docs(fork): say what each platform's longer latest turn does now
 ae2ac7b9b7	a-priority-card	fix(cards): read a raised card sent again unchanged as no change
 80d8b6a9ba	withdrawn	test(last-turn): check the unfolded reply's box through the layout helpers
-7df5e25b85	the-resource-feeds-round-count-test-in-its-own-worker	test(placed): run the resource feed's round-count test in its own worker
-5d1db83f86	the-resource-feeds-round-count-test-in-its-own-worker	docs(fork): list the round-count test's own worker as a departure from upstream
+7df5e25b85	withdrawn	test(placed): run the resource feed's round-count test in its own worker
+5d1db83f86	withdrawn	docs(fork): list the round-count test's own worker as a departure from upstream
 5778be2b7b	card-pushes-straight-from-the-computer-to-the-forks-phone	fix(settings): keep a refused Apple push key in its dialog
 ea4e207fac	withdrawn	feat(claude): save another artifact account on the captain's word and keep spent-task holds
 a05b699216	run-with-password-on-an-administrator-step	test(android): check that the Run with password field empties on Android
@@ -214,7 +214,7 @@ f811f44389	settings-as-one-card-on-the-phones-home	feat(ios): show Knowledge as 
 d4f089a2aa	the-message-boxs-accessibility-frame-on-the-phone	fix(ios): keep the message box inside its accessibility frame on iOS 27.2
 ba82dd9992	a-dropped-handshake-reads-as-refused-in-the-phones-reach-check	fix(ios): read a dropped reach handshake as refused
 7568fab7c7	the-forks-own-updater,crew-label-readability,knowledge-in-settings,antigravitys-allowance-read-while-idle,run-with-password-on-an-administrator-step	fix(fork): adapt fork tests and the knowledge points to the upstream sync
-f92cba3290	crew-label-readability,account-juggling-in-settings	fix(fork): retype two journeys for the sync's label default and account juggling
+f92cba3290	crew-label-readability,numbered-claude-accounts	fix(fork): retype two journeys for the sync's label default and account juggling
 167fdcc4fd	project-labels	fix(panels): name the project labels setting on a panel's approval card
 255c13b8a5	a-phone-starts-on-by-computer	fix(ios): finish merging the phone crew grouping into the app and its tests
 a3121ca374	a-phone-starts-on-by-computer	feat(ios): start a phone on By computer instead of copying its computer's grouping
@@ -251,9 +251,9 @@ b1aa182f52	the-changed-files-check-and-the-test-choosers-measured-from-the-local
 fbb6d51feb	go-live-build,the-forks-own-updater	fix(fork): keep the newest three old app copies at each update
 656f7d5cc6	line-counts-for-local-only-work	fix(cards): judge local-only merges on the change's own files
 08fd8483dd	conflict-repairs-of-local-only-work	fix(delivery): let a local-only change with a remote declare its conflict repair
-acdb0379fe	account-juggling-in-settings	fix(settings): give an account's email, number and tag a line each
-ef6b53885d	account-juggling-in-settings	fix(settings): keep the crew preference mark beside a long email
-4245c7e044	account-juggling-in-settings	fix(settings): put the firstmate tag above a numbered account's email
+acdb0379fe	numbered-claude-accounts	fix(settings): give an account's email, number and tag a line each
+ef6b53885d	numbered-claude-accounts	fix(settings): keep the crew preference mark beside a long email
+4245c7e044	numbered-claude-accounts	fix(settings): put the firstmate tag above a numbered account's email
 d09acc2bc7	choose-which-cards-notify	feat(settings): choose which cards notify on your computers
 3a9afdcd48	choose-which-cards-notify	fix(settings): bring the notification choice's generated phone files and tests in step
 ca5151abc5	a-part-added-to-a-plan-keeps-its-proposed-tick	fix(cards): tick a plan's new part when a careful review is recommended
@@ -290,7 +290,7 @@ fc18ecddbd	organization-groups	fix(home): know the person's own account from the
 55999e0cbe	organization-groups	chore(home): format the organization lookup
 34befa2292	organization-groups	refactor: split three code files below the size warning line
 9d15841991	choose-which-cards-notify	fix(settings): notify a computer of a secret approval under priority cards only
-58d0678ee5	where-settings-opens	feat(settings): choose whether Settings opens as a card or over the whole window
+58d0678ee5	settings-on-a-card	feat(settings): choose whether Settings opens as a card or over the whole window
 eedaac3e02	programs-in-settings	test(browser): answer the programs list read from the fresh home
 d56083975d	organization-rules	feat(knowledge): keep a standing rule for one organization
 55b69d03a5	organization-rules	chore(knowledge): list the scope length and regenerate the phone card hosts
@@ -387,3 +387,80 @@ ee3dab6d3b	withdrawn	feat(cards): Show every card puts the list's filter back to
 0325cd165e	no-help-pages,checks-by-day,crew-commands-that-would-log-you-out-or-ask-for-your-password	chore(fork): stop keeping release notes and help-site pages
 03b4b273ee	withdrawn	fix(checks): ask no release note of a fork branch once main is pushed
 1c8430934b	withdrawn	chore(fork): drop the exclusion added only to pass the release-notes step
+b98b2a36fb	panel-spacing	feat(settings): add a Panel spacing slider to Appearance
+73e749050f	panel-spacing	chore(settings): bundle the Panel spacing words into the phone card hosts
+17f3bc4bc7	panel-spacing	chore(settings): rebuild the app parts bundle after the Panel spacing schema
+4ea9d2e34a	panel-spacing	chore(settings): rebuild the phone card hosts from the new app parts bundle
+6fb2406ba1	panel-spacing	test: give cardList's document stand-in the removeProperty panel spacing calls
+499a050d36	numbered-claude-accounts	feat(settings): keep Account N and remove the Account juggling section
+cb4d187232	withdrawn	refactor(claude): make the home's artifact account in artifactAccount.ts
+e5ece06e09	withdrawn	refactor(ios): remove the unused whole-word cut from the kit
+12eddfd85b	withdrawn	refactor(home): drop the multi-line cut no message can reach
+245e1de8e7	withdrawn	docs(fork): correct three rows
+3ace3b3bd5	withdrawn	docs(ios): correct what the phone does with the last turn and a first crew grouping
+2372e20cd3	withdrawn	test(fork): bring the fork's test repairs to upstream's idiom
+8f3796ec59	withdrawn	chore(ios): drop the feature page's On screen step from the settings journey
+b47cfb89e8	withdrawn	chore(settings): drop two leftovers of the open-page note
+ec932a890f	withdrawn	chore(settings): leave the open Settings page out of a message note
+658a042cdf	withdrawn	test(ios): send by key after the label is taken off by keys
+1e59e1f2d6	withdrawn	fix(ios): keep the ring on the label's cross while the keyboard closes
+c3267ae79c	withdrawn	test(ios): accept a control request with no command name
+e117686749	withdrawn	fix(ios): keep the open rule named when SwiftUI says its page disappeared
+d69cb88eea	withdrawn	test(ios): own the Settings place files and answer the message the computer took
+6fcc84dab2	withdrawn	feat(ios): tell the first mate which Settings page and item a message was sent over
+c0a39fbb18	withdrawn	refactor(settings): quote titles and messages the way the first mate's notices do
+50ba7508d4	withdrawn	test(settings): keep a paged-back Settings page off a message
+a0791179e5	withdrawn	feat(settings): tell the first mate which Settings page and item a message was sent over
+8e92f68291	withdrawn	Revert "feat(settings): tell the first mate which Settings page and item a message was sent over"
+a4e6b0993d	withdrawn	Revert "feat(ios): tell the first mate which Settings page and item a message was sent over"
+f8ef61f250	withdrawn	Revert "fix(ios): keep the open rule named when SwiftUI says its page disappeared"
+5a8f03529e	withdrawn	docs(ios): name where the Knowledge browser's narrow width lives
+806926c6a3	withdrawn	test(phone): name why the open-page label and Programs words are iPhone-only
+244dc96dde	tilted-project-rings	feat(phone): tilt and turn each project group's ring on the phone apps
+85032cd77c	tilted-project-rings	feat(home): draw the projects' rings on the crew's tilted orbit
+1a9bfda4d0	settings-on-a-card	refactor(settings): remove the Where Settings opens choice so Settings opens as the card
+9c2a64a0a0	settings-on-a-card	refactor(settings): retire the whole-window Settings rail fold
+e8eaa5456e	settings-on-a-card	test(e2e): hide the Settings card before the held run's card in the secrets journey
+f475a864fa	settings-on-a-card	test(e2e): run the voice-move Settings step with Settings as the whole window
+97b4b88256	withdrawn,panel-spacing	fix(plugins): name Where Settings opens and Panel spacing on a panel's consent card
+09473d1d7a	list-and-detail-pages-in-settings	feat(settings): share one list and detail page between Programs and Features
+fe7b39e4b3	list-and-detail-pages-in-settings	docs(settings): describe the list pages, their width and their rows
+671ef940c3	run-with-password-on-an-administrator-step	fix(fork): the password step waits on the card's own ready reading
+8abaa02c71	a-part-added-to-a-plan-keeps-its-proposed-tick,a-second-press-clears-a-picked-answer,something-else-answers-as-long-as-a-reply	fix(fork): pin the card frame bridge hash to the merged script
+8d37123d60	a-part-added-to-a-plan-keeps-its-proposed-tick,a-second-press-clears-a-picked-answer,something-else-answers-as-long-as-a-reply	chore(fork): regenerate the phone card host scripts for the merged bridge
+d6f25b4e0f	a-part-added-to-a-plan-keeps-its-proposed-tick,a-second-press-clears-a-picked-answer,something-else-answers-as-long-as-a-reply	chore(fork): regenerate the phone card hosts for the pinned bridge
+32074d97b1	a-part-added-to-a-plan-keeps-its-proposed-tick,a-second-press-clears-a-picked-answer,something-else-answers-as-long-as-a-reply	fix(fork): pin the merged frame bridge's hash and read the purge's counted answer
+3fe76d8f3a	knowledge-in-settings,numbered-claude-accounts,put-off-steps-read-backlog	fix(fork): format catalog numbers with the app's number formatter
+35f1ba0e79	card-pushes-straight-from-the-computer-to-the-forks-phone	chore(phone): raise the push part's recorded iPhone reads to a full gate's amount
+d2cc18cace	list-and-detail-pages-in-settings,settings-as-one-card-on-the-phones-home	chore(phone): record settings-pages screen reads from a full gate
+93888c5852	the-card-rule-on-inf-row	test(prompts): pin the card rules' hash after the inf-row rule
+52ee752317	two-arm-spiders-for-two-headings	test(cards): step the chart cursor test past a two-arm spider tile
+253730dd0f	two-arm-spiders-for-two-headings	docs(cards): drop the removed grid's sentences from the chart docs
+51c591b513	fork-features-in-the-phones-settings,programs-in-settings	test(phone): drop two removed phrases from the parity exceptions
+1c977b4f46	antigravitys-allowance-read-while-idle	refactor(quota): note the idle read's listener as internal work
+ee12ae0e99	antigravitys-allowance-read-while-idle	refactor(quota): let a listener subscribe to the app's own readings
+5300e15562	this-list	chore(fork): remove the stray commit-features.tsv-E backup
+8795f5d426	runbooks-automation-programs-knowledge-and-features-side-by-side-in-settings,organization-groups,knowledge-in-settings	test(fork): account for the sync's Settings sections, legacy organization channel and openSettings reach
+6ec116ffe5	the-changed-files-check-and-the-test-choosers-measured-from-the-local-main	docs(fork): add release-note exclusion for origin wording
+0e251bfb68	the-changed-files-check-and-the-test-choosers-measured-from-the-local-main	docs(fork): say origin is the private copy that trails local main until pushed
+61a187146b	organization-groups	fix(fork): drop the organization name from the panel change places
+c6c52b9e36	a-replied-cards-old-wait-for-work-kept-unread	style(storage): sort the lent-column imports
+5f97531f76	a-rule-that-starts-a-task-by-itself	style(tasks): sort taskCapture imports
+fb1d45435f	a-priority-card	fix(fork): format the merged terminal-step import
+ecad516d1d	a-priority-card	fix(fork): drop an unused import left by the sync's merge
+a17719741a	settings-on-a-card,panel-spacing,the-freeze-journeys-timing-copy-closes-cleanly	fix(fork): finish the upstream sync's typed merge repairs
+34e0c670c1	the-freeze-journeys-timing-copy-closes-cleanly	fix(fork): format the record-places frame read
+d3e2aecf46	the-freeze-journeys-timing-copy-closes-cleanly	fix(fork): read the record-places frame as a Mac window does
+f14236d21f	a-short-commit-of-digits-alone-closes-as-merged	fix(fork): restore the short-commit close test and its doc sentence the sync took
+1887312e23	programs-in-settings	fix(fork): answer the Programs read in the fresh home and extend unit reach for the merged tests
+4d18d5a59b	withdrawn,stars-on-the-forks-features,knowledge-in-settings	fix(fork): repair the sync's checks and retire the resource feed worker entry
+8296813a42	a-week-of-each-computers-readings,the-forks-own-updater	refactor(core): move jobs, policy and card-link wiring out of services.ts
+b540515577	touch-id-only-on-a-mac-without-a-sensor	refactor(secrets): move the approval card's words out of secrets.ts
+bb0910ede4	upstream-sync-runbook	docs(secrets): carry upstream's Always allowed text into the translated pages
+0b5ee6b41b	cancel-restart	feat(devices): rename Restart later to Cancel restart
+2ed412cc50	cancel-restart	docs(devices): carry Cancel restart into the translated pages
+7d874ff6fc	cancel-restart	chore(devices): note the Cancel restart label rename in the release ledger
+ef2d91160d	cancel-restart	chore(update): regenerate the phone card hosts
+e1f74b78ac	cancel-restart,the-forks-own-updater	feat(update): rename the update panel's Restart later to Cancel restart
+a9f84ed716	cancel-restart,the-forks-own-updater	docs(update): finish the Cancel restart rename in the fork notes and comments
+be2ad309ad	antigravitys-sign-in-through-agys-keychain-save-race,computer-wings-with-project-suns,card-pushes-straight-from-the-computer-to-the-forks-phone,update-the-programs-the-crew-runs,programs-in-settings,readable-standing-directions,run-with-password-on-an-administrator-step,the-forks-own-updater,touch-id-only-on-a-mac-without-a-sensor,upstream-sync-runbook,a-rule-that-starts-a-task-by-itself	chore(fork): bring checks in step after the upstream sync
