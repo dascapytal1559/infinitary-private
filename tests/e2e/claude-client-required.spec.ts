@@ -136,7 +136,10 @@ test("a Claude Code older than the SDK's own is named with both versions", async
     expect(text).toBe(claudeClientOutdatedText("1.0.0", floor ?? ""));
     await expect(row.getByRole("img", { name: "not ready" })).toBeVisible();
     await expect(row).not.toHaveAttribute("data-hold", /.+/);
-    await expect(row.getByRole("button")).toHaveCount(1);
+    // Never a sign-out: the row's buttons are its menu and the Update its
+    // refusal offers once the program facts arrive (program-updates.spec.ts).
+    await expect(row.locator('[data-program-update="claude-code"]')).toBeVisible();
+    await expect(row.getByRole("button")).toHaveCount(2);
     const available = await app.page.evaluate(() => window.infinitary.models.available());
     expect(
       available.filter((model: { provider: string }) => model.provider === "anthropic-claude"),
