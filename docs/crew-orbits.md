@@ -284,7 +284,7 @@ Grouped by computer, the stage keeps its two wings of at most five other compute
 - **It rests; the rings on it turn.**
   The ring round the first mate holds still, so each project's sun, a button, keeps its place (the captain's pick: "Stop the ring of project seats turning; each group's crew still turns").
   Each group's own crew keep turning, and the ring inside a project group turns 2.625 degrees a second, 1.75 times the first crew orbit's 1.5 (`ringTurn`), the crew orbits' own rule for a ring inside another (`GROWING_RING.innerFasterShare`), as it does on the phones.
-  A group glides only when the place it is given changes (`seatGlide.ts`).
+  A group glides only when the place it is given changes (`seatGlide.ts`); the stage's first measure lands every group where that box puts it (`setBox`).
   The turn runs on the stage's clock, so it slows near the pointer and stops while one rests on a crewmate, a project's sun or a group's mark ("Slowing near the pointer and the crewmate summary"); reduced motion paints one still frame.
 - **Near and far.**
   A group on the ring's far side draws its crew smaller and fainter by the amounts the first crew orbit uses, and nearer groups draw over farther ones.

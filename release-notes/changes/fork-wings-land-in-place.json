@@ -1,0 +1,16 @@
+{
+  "entries": [
+    {
+      "id": "fork-wings-land-in-place",
+      "kind": "fix",
+      "title": "Computer wings with project suns",
+      "body": "When the home page opens grouped By computer and project, the other computers' wings now appear in place instead of gliding outward for a second.",
+      "area": "fork",
+      "noPicture": "A fork build's note shows no pictures.",
+      "noDocsSite": "This fork publishes no help site.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ]
+}

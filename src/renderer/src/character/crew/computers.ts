@@ -220,6 +220,8 @@ export class ComputerOrbits extends CrewOrbit {
   private plan: GroupPlan | null = null;
   /** The crew box's size: the room the projects' ring fills (`setBox`); null before the stage has measured it. */
   private box: SeatBox | null = null;
+  /** Set by the stage's first measure: the next frame seats every group where the box puts it. */
+  private landing = false;
   /** The project groups of each page, for the groups, radii and box `pagesKey` names (`projectPages`). */
   private pagesOf: { key: string; pages: string[][] } = { key: "", pages: [[]] };
   /** The page's seating, for the seats and room `key` names: every frame asks for it. */
@@ -293,6 +295,9 @@ export class ComputerOrbits extends CrewOrbit {
     const box = { width: step(width), height: step(height) };
     if (this.box?.width === box.width && this.box.height === box.height) return;
     const before = this.pages;
+    // The unmeasured seats show for one frame at most, so the first box lands
+    // the groups where it puts them instead of gliding them out for a second.
+    if (!this.box) this.landing = true;
     this.box = box;
     if (this.pages !== before) this.bump();
   }
@@ -1382,7 +1387,9 @@ export class ComputerOrbits extends CrewOrbit {
     const legacy = super.update(now, settled, rush, warp, supernova, meteors);
     // A still frame, under reduced motion, keeps the organizations' rings where they stand.
     if ((this.seating || this.split) && !settled) this.turned += dt * crewMotion.projectRing.speed;
-    this.settleSeats(dt, settled);
+    const landed = settled || this.landing;
+    this.landing = false;
+    this.settleSeats(dt, landed);
     const clusters = this.clusters();
     this.positions = new Map(clusters.map((c) => [c.id, c]));
     const frames: OrbitFrame[] = [
@@ -1529,7 +1536,7 @@ export class ComputerOrbits extends CrewOrbit {
     return {
       ...legacy,
       clustered: true,
-      scene: this.sceneNeed(clusters, dt, settled),
+      scene: this.sceneNeed(clusters, dt, landed),
       suns: this.suns(),
       organizations: this.organizations(),
       computerRings: this.computerRings(),

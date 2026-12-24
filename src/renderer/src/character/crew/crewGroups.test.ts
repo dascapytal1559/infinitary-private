@@ -1008,6 +1008,23 @@ describe("the stage grouped by computer and then project", () => {
       expect(ring - at(id).radius).toBeGreaterThanOrEqual(CLUSTER_LAYOUT.middleClearPx);
   });
 
+  // The first screen's language sweep read the wings still gliding outward
+  // after the stage first measured itself, so the scene's width depended on
+  // the moment it read (tests/browser/languageFirstScreen.ts).
+  it("seats the wings where the stage's first measure puts them on the next frame", () => {
+    const people = ["web-home", "shop-home", "web-studio", "shop-studio"];
+    const measuring = stage(people, null, byComputerProject());
+    measuring.update(0, false);
+    measuring.setBox(1200, 576);
+    const next = measuring.update(16, false);
+    const measured = stage(people, null, byComputerProject());
+    measured.setBox(1200, 576);
+    const rest = measured.update(0, true);
+    const wing = (model: ComputerOrbits) => model.clusters().find((c) => c.id === "wing:studio");
+    expect(wing(measuring)?.x).toBe(wing(measured)?.x);
+    expect(next.scene?.halfWidth).toBe(rest.scene?.halfWidth);
+  });
+
   // The captain's ask on INF-747: "i expect to see two computer orbits spread
   // out on both sides to make max use of the stage instead of main computer
   // center when we only have two computers, which makes it look lopsided".
