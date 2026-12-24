@@ -104,8 +104,8 @@ export const CLUSTER_LAYOUT = {
  */
 export type ComputerCluster = {
   id: string;
-  /** Project groups on one organization ring or computer wing share a seat. */
-  unit?: string;
+  /** A wing can hold several separate rings, so sharing a wing does not make a wait local. */
+  cell?: string;
   name: string;
   reachable: boolean;
   /**
@@ -1289,7 +1289,7 @@ export class ComputerOrbits extends CrewOrbit {
     const shown = new Map(
       crew.filter((c) => c.phase === "orbiting").map((c) => [c.id, c.computerId ?? HOME_COMPUTER]),
     );
-    const unit = (group: string) => this.positions.get(group)?.unit ?? group;
+    const ring = (group: string) => this.positions.get(group)?.cell ?? group;
     const links: DependencyLink[] = [];
     for (const [reviewer, builder] of this.reviewEdges)
       if (shown.has(reviewer) && shown.has(builder) && shown.get(reviewer) !== shown.get(builder))
@@ -1305,7 +1305,7 @@ export class ComputerOrbits extends CrewOrbit {
       if (
         inspected === waiterId ||
         inspected === blockerId ||
-        (sameComputer && unit(from) === unit(to))
+        (sameComputer && ring(from) === ring(to))
       )
         links.push({ fromId: waiterId, toId: blockerId, kind: "wait" });
     }

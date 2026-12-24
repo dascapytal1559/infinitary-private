@@ -493,7 +493,8 @@ A chain, more than one blocker, or a larger group keeps its slot instead.
 A chain is a crewmate waiting on the waiter: queued work that waits on it has no crewmate, so it makes no chain and the waiter still circles (INF-38).
 Circling or on its slot, a waiting crewmate draws an arrow pointing to its blocker.
 At rest, Home shows a wait only when both crewmates run on the same computer and sit in the same top-level group.
-Projects on one organization ring share a group, as do the crew on the first mate's own ring.
+Projects on one organization ring share a group, even inside another computer's wing.
+The crew on the first mate's own ring count as one group too.
 Pointing at or focusing either crewmate, or opening its summary on iPhone or iPad, reveals its waits across groups and computers until inspection ends.
 The arrow keeps clear of both glyphs; as the two close in on screen, such as when the circle passes in front of the blocker, that clearance gives way so a short arrow still shows (`drawDependencyLink`).
 Crew pass close to one another and cross freely: nothing moves a circling crewmate back to its slot because another crewmate comes near (captain, INF-304: "we should just not care about collision").

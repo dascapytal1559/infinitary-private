@@ -476,6 +476,13 @@ describe("computer constellations", () => {
       model.setGrouping({ ...grouping, grouping: "none" });
       expect(targets()).toEqual(["refund", "site"]);
       expect(targets("ledger")).toEqual(["ledger", "refund", "site"]);
+
+      // The same organization boundary applies inside another computer's wing.
+      model.setGrouping({ ...grouping, grouping: "computer-project" });
+      model.setPlacement("ledger", null);
+      for (const id of ["invoice", "refund", "site"]) model.setPlacement(id, "mini");
+      expect(targets()).toEqual(["refund"]);
+      expect(targets("site")).toEqual(["refund", "site"]);
     });
 
     it("keeps a wait inside one computer on that computer's orbit, drawn once", () => {
