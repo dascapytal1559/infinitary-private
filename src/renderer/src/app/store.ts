@@ -923,16 +923,14 @@ useShellStore.subscribe((state, previous) =>
   mirrorCardAnswers(state.cardAnswers, previous.cardAnswers),
 );
 
-// A card's landed sign-in lives only while Settings stays open (INF-8749):
-// one left for a computer that never reported starts nothing on a later visit.
+// What Settings holds only while it stays open: a card's landed sign-in
+// (INF-8749), so one left for a computer that never reported starts nothing on
+// a later visit, and the computer whose accounts it shows, so it opens on the
+// first mate's computer. Settings is a card on the stack, so closing that card
+// is leaving Settings.
 useShellStore.subscribe((state, previous) => {
   const open = (s: ShellState) => s.records.some(isSettingsRecord);
-  if (open(previous) && !open(state) && state.accountArrival)
-    useShellStore.setState({ accountArrival: null });
-});
-
-// Settings opens on the first mate's computer's accounts; the pick lasts while it stays open.
-useShellStore.subscribe((state, previous) => {
-  if (previous.view === "settings" && state.view !== "settings" && state.subscriptionsComputer)
-    useShellStore.setState({ subscriptionsComputer: null });
+  if (!open(previous) || open(state)) return;
+  if (state.accountArrival) useShellStore.setState({ accountArrival: null });
+  if (state.subscriptionsComputer) useShellStore.setState({ subscriptionsComputer: null });
 });

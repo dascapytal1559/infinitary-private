@@ -1,0 +1,17 @@
+{
+  "entries": [
+    {
+      "id": "fork-settings-card-forgets-computer",
+      "kind": "fix",
+      "title": "Settings on a card",
+      "body": "Hiding the Settings card now forgets which computer's AI subscriptions you were looking at, so Settings opens on the first mate's computer again.",
+      "area": "fork",
+      "noPicture": "A fork build's note shows no pictures.",
+      "noDocsSite": "This fork publishes no help site.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

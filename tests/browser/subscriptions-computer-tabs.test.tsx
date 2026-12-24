@@ -4,6 +4,7 @@ import type { DeviceSignIns } from "@shared/signIns";
 import { createRoot } from "react-dom/client";
 import { expect, test } from "vitest";
 import { page, userEvent } from "vitest/browser";
+import { SETTINGS_ENTRY_ID } from "../../src/renderer/src/app/stack";
 import { useShellStore } from "../../src/renderer/src/app/store";
 import { HOME_GROUP } from "../../src/renderer/src/settings/accountArrival";
 import { ComputerAccountGroups } from "../../src/renderer/src/settings/DeviceSignIns";
@@ -185,8 +186,13 @@ test("with no computer that runs work there is no strip and the first mate's com
   }
 });
 
+// Settings is a card on the stack (FORK.md, "Settings on a card"): closing it leaves Settings.
 test("leaving Settings forgets the chosen computer, so Settings opens on the first mate's computer", () => {
-  useShellStore.setState({ view: "settings", subscriptionsComputer: "pro" });
-  useShellStore.setState({ view: "home" });
-  expect(useShellStore.getState().subscriptionsComputer).toBeNull();
+  try {
+    useShellStore.setState({ view: "settings", subscriptionsComputer: "pro" });
+    useShellStore.getState().closeHeldEntry(SETTINGS_ENTRY_ID);
+    expect(useShellStore.getState().subscriptionsComputer).toBeNull();
+  } finally {
+    useShellStore.setState({ records: [], subscriptionsComputer: null });
+  }
 });
