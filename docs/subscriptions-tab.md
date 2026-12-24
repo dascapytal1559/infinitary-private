@@ -116,11 +116,10 @@ It is a setting chosen now and then rather than an action a person repeats, so i
 
 ## Claude account numbers
 
-A Claude account is named by its place among the vault's Claude accounts, paused ones counted (`claudeAccountNames` in `src/shared/claudeAccountPlaces.ts`), never by its email: the same "Account N" the panels' quota rows carry (`stampPanelAccountLabels`), marked Fork (`FORK.md`).
-While there are two or more Claude accounts, the account list shows that number under each email, on a line of its own in muted mono (`data-account-number`), so the two pages can be matched.
-There the firstmate tag leads, above the email, and the other tags (reader, Use on) follow the number.
+The panels name a Claude account by its place among the vault's Claude accounts, in the list's order, paused ones counted (`stampPanelAccountLabels`), never by its email; the fork writes that number in the app language's digits (`claudePlaceName` in `src/shared/claudeAccountPlaces.ts`; `FORK.md`).
+The account list shows no number: a Claude row names the account by its email once, with its tags after it, then one detail line with the plan and sign-in scope, the same two lines as every other row.
 On any row a tag and the name take separate lines when one line cannot hold both, so a tag never breaks an email.
-`claudeNumbers.test.tsx` owns the number on AI subscriptions, and `panelAccountLabels.test.ts` the panels' rows.
+`panelAccountLabels.test.ts` owns the panels' numbers.
 
 ## Use on
 
