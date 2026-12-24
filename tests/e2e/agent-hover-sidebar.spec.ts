@@ -66,7 +66,9 @@ async function prepare(launched: LaunchedApp, expandActivity = true) {
   await expandDock(page, "now");
   if (expandActivity) await expandDock(page, "activity");
   await expect(nowFrame(page).locator("[data-now-row]").first()).toBeVisible();
-  await expect(page.locator("[data-computer-cluster]")).toHaveCount(HOVER_COUNTS.length);
+  // Only the work computers are named: the window on the first mate's computer
+  // gives that computer no name (docs/crew-orbits.md; the captain on INF-678).
+  await expect(page.locator("[data-computer-cluster]")).toHaveCount(HOVER_COUNTS.length - 1);
   await expect(page.locator("[data-card-stack-open]")).toHaveCount(0);
 }
 
