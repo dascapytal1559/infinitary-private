@@ -1,6 +1,7 @@
 import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { get } from "node:http";
+import { createServer as createNetServer } from "node:net";
 import { userInfo } from "node:os";
 import { join } from "node:path";
 import { expect, type Page, test } from "@playwright/test";
@@ -630,14 +631,38 @@ function browserReturns(address: string): Promise<{ status: number; page: string
   });
 }
 
+/**
+ * The loopback addresses of `port` another program on this Mac listens at.
+ * An address this Mac does not have, as `::1` in a container without IPv6,
+ * is no one's.
+ */
+async function heldElsewhere(port: number): Promise<string[]> {
+  const held: string[] = [];
+  for (const host of ["127.0.0.1", "::1"]) {
+    const taken = await new Promise<boolean>((resolve) => {
+      const probe = createNetServer();
+      probe.once("error", (error: NodeJS.ErrnoException) => resolve(error.code === "EADDRINUSE"));
+      probe.listen(port, host, () => probe.close(() => resolve(false)));
+    });
+    if (taken) held.push(host);
+  }
+  return held;
+}
+
 // Upstream issue #1021: a Codex sign-in for another computer ends on a
 // refused localhost:1455 page, and the address had to be pasted back.
-// Codex fixes that port, so this needs 127.0.0.1:1455 free on this Mac: no
+// Codex fixes that port, so this needs localhost:1455 free on this Mac: no
 // other application-lane file listens there, and this file's tests run in
-// one worker. Two copies run at once, as --repeat-each can, take it from each other.
+// one worker. Two copies run at once, as --repeat-each or two checkouts'
+// runs on one Mac can, take it from each other, and the copy that loses
+// fails later as a refused or cut request, so the port is checked first.
 test("a computer's Codex sign-in finishes when the browser comes back to this Mac, with nothing pasted", async () => {
   const { app, page, deviceId } = await homeAndComputer({ anotherMac: true });
   const there = signInPlace({ name: "Mac mini", user: BUILDER.name, onThisMac: false });
+  expect(
+    await heldElsewhere(1455),
+    "another program on this Mac listens at localhost:1455, which this test needs free",
+  ).toEqual([]);
   await openIntelligence(page, deviceId);
   const group = page.locator(`[data-device-sign-ins="${deviceId}"]`);
   await recordOpens(app);

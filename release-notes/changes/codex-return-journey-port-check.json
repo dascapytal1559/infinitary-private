@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "codex-return-journey-port-check",
+      "reason": "Internal: the work computer's Codex browser-return journey checks that no other program on the test computer listens at localhost:1455 before it starts; it changes only how this repository is checked, and nothing a person sees in the app."
+    }
+  ]
+}
