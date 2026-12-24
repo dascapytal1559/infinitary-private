@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "fork-work-computers-follow-the-homes-commit",
+      "kind": "improvement",
+      "title": "Work computers follow the home's commit",
+      "body": "A Mac that runs your work now updates by itself to this computer's build when it runs the same version from an earlier commit, such as upstream's release, and Devices names each copy by its version and commit.",
+      "area": "fork",
+      "noPicture": "A fork build's note shows no pictures.",
+      "noDocsSite": "This fork publishes no help site.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

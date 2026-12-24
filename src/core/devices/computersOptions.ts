@@ -1,5 +1,5 @@
 import type { AwakeLine } from "@shared/awake";
-import type { BuildIdentity } from "@shared/buildIdentity";
+import type { BuildIdentity, CommitOrder } from "@shared/buildIdentity";
 import type { ComputerReach, DeviceChip, DeviceSsh, DeviceView } from "@shared/devices";
 import type { DeviceUpdateRefusalLine } from "@shared/deviceUpdateNudge";
 import type { FmEvent } from "@shared/events";
@@ -95,6 +95,11 @@ export type ComputersOptions = Pick<RestartHost, "restartOverSsh" | "onNote"> & 
    * contract it speaks - which a computer's are measured against.
    */
   home?: { app?: string; contract: string; build?: BuildIdentity };
+  /**
+   * Orders a computer's release commit against this Mac's, read in the
+   * checkout a build of the fork was made from (`ReleaseCommitOrder`).
+   */
+  commitOrder?: CommitOrder;
   /**
    * Whether that computer's administrator policy, as it said it, keeps it on
    * stable releases (docs/managed-policy.md, "The update channel"): Update

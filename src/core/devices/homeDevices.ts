@@ -2,7 +2,7 @@ import { stat } from "node:fs/promises";
 import { hostname, userInfo } from "node:os";
 import { join } from "node:path";
 import type { AwakeLine } from "@shared/awake";
-import type { BuildIdentity } from "@shared/buildIdentity";
+import { type BuildIdentity, releaseName } from "@shared/buildIdentity";
 import { joinedWithOnly } from "@shared/deviceAbilities";
 import { COMPUTER, HERE } from "@shared/deviceNames";
 import {
@@ -100,6 +100,7 @@ import { NearbyMacs } from "./nearby";
 import { DevicePairing } from "./pairing";
 import { PhoneDoor } from "./phoneDoor";
 import { PublishedBuilds, standInTapFetch } from "./publishedBuilds";
+import { ReleaseCommitOrder } from "./releaseCommitOrder";
 import { RemoteLogin } from "./remoteLogin";
 import { ResetFarewells, removeThereOverSsh } from "./resetFarewells";
 import { pauseTasksFor } from "./saveThere";
@@ -236,8 +237,13 @@ export async function startHomeDevices(options: {
   scheduleWorkPresentation: () => void;
   /** Times the heavy-run line's and resource feed's timers for the freeze recorder (`PassSteps.run`). */
   step?: StepRunner;
-  /** This run's build when `pnpm dev`'s starter started it (`starterBuild`); absent otherwise. */
+  /**
+   * This run's build when `pnpm dev`'s starter started it (`starterBuild`),
+   * or a build of the fork's release commit (`forkHomeBuild`); absent otherwise.
+   */
   homeBuild?: BuildIdentity;
+  /** The checkout a build of the fork was made from, where release commits are ordered. */
+  homeCheckout?: string;
 }): Promise<HomeDevices> {
   const { host, paths, standIns, tasks, emit, broadcastEvent } = options;
   // Each remote path follows the kind the organization's policy leaves open
@@ -353,6 +359,18 @@ export async function startHomeDevices(options: {
   let computers: Computers | undefined;
   let deviceSetup: DeviceSetup | undefined;
   let updateNudge: DeviceUpdateNudge | undefined;
+  // Two releases of one version on different commits, a build of the fork
+  // against upstream's release or an older build of the fork, are ordered in
+  // its checkout; each order read has the list and the update by itself look again.
+  const commitOrder = options.homeCheckout
+    ? new ReleaseCommitOrder({
+        repo: options.homeCheckout,
+        changed: () => {
+          computers?.refresh();
+          for (const device of computers?.list() ?? []) updateNudge?.refresh(device.id);
+        },
+      })
+    : undefined;
   // Leave from a Mac that runs work is Remove's, which brings its work here
   // first; bound once Your devices exists (docs/devices.md, "Leave").
   let leaveWithWork: (device: DeviceView) => boolean = () => false;
@@ -892,9 +910,11 @@ export async function startHomeDevices(options: {
         home: {
           ...(host.app.sourceOnOwnData ? {} : { app: host.app.version }),
           contract: PROTOCOL_VERSION,
-          // A run `pnpm dev`'s starter started is matched by its commit (docs/devices.md, "Matching the home's build").
+          // A run `pnpm dev`'s starter started is matched by its commit (docs/devices.md, "Matching the home's build"),
+          // and a build of the fork by its release's commit (FORK.md, "Work computers follow the home's commit").
           ...(options.homeBuild ? { build: options.homeBuild } : {}),
         },
+        ...(commitOrder ? { commitOrder: commitOrder.order } : {}),
         keepsStable: (deviceId) => options.keepsStable?.(deviceId) ?? false,
         updateOverRemoteLogin: (deviceId, update) => remoteLogin.update(deviceId, update),
         // Whether this computer has a Firstmate for that computer's system, and
@@ -1047,6 +1067,11 @@ export async function startHomeDevices(options: {
       const nudge = new DeviceUpdateNudge({
         devices: () => list.list(),
         homeApp: () => (host.app.sourceOnOwnData ? undefined : host.app.version),
+        // A gap names this Mac's commit too when it is a build of the fork, so Not now holds one commit.
+        homeRelease: () =>
+          host.app.sourceOnOwnData || options.homeBuild?.source
+            ? undefined
+            : releaseName(host.app.version, options.homeBuild?.commit),
         failedHere: (deviceId) => list.failedHere(deviceId),
         sourceAllowed: (deviceId) => list.sourceAllowed(deviceId),
         update: (deviceId) => list.update(deviceId),

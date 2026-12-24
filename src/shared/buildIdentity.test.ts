@@ -41,7 +41,8 @@ describe("comparing a computer's build with the home's", () => {
   });
 
   it("compares two releases by their versions, as it always has", () => {
-    const home = { contract: "48.2.0", app: "0.8.6", build: { commit: A } };
+    // An installed release of upstream's says no build of its own as a home.
+    const home = { contract: "48.2.0", app: "0.8.6" };
     expect(compareBuilds(home, { contract: "48.2.0", app: "0.8.6", build: { commit: B } })).toEqual(
       {
         same: true,
@@ -52,5 +53,46 @@ describe("comparing a computer's build with the home's", () => {
       target: "release",
       than: "older",
     });
+  });
+});
+
+// INF-864's approved plan: a build of the fork carries upstream's version, so it names its
+// release's commit, and two releases of one version differ by commit, ordered only by the home's
+// own history. The commits are the fork's build and upstream's v0.8.20, which
+// `git merge-base --is-ancestor` reads as its ancestor.
+describe("comparing two releases of one version built from different commits", () => {
+  const FORK = "6e0d6d6b4dfbd5f43145d340bb2800b8d192ea21";
+  const UPSTREAM = "205dcebba1581a0c8c33ae25cede2ed8986b27fc";
+  const home = { contract: "48.2.0", app: "0.8.20", build: { commit: FORK } };
+  const ancestry = (other: string, of: string) =>
+    other === UPSTREAM && of === FORK ? ("older" as const) : undefined;
+
+  it("reads a release on an ancestor of the home's commit as older", () => {
+    expect(
+      compareBuilds(
+        home,
+        { contract: "48.2.0", app: "0.8.20", build: { commit: UPSTREAM } },
+        ancestry,
+      ),
+    ).toEqual({
+      same: false,
+      target: "release",
+      than: "older",
+      commits: { home: FORK, other: UPSTREAM },
+    });
+  });
+
+  it("orders nothing it cannot read, and reads the same commit, or a release that names none, as the same", () => {
+    expect(
+      compareBuilds(home, { contract: "48.2.0", app: "0.8.20", build: { commit: UPSTREAM } }),
+    ).toEqual({ same: false, target: "release", commits: { home: FORK, other: UPSTREAM } });
+    expect(
+      compareBuilds(home, { contract: "48.2.0", app: "0.8.20", build: { commit: FORK } }, ancestry),
+    ).toEqual({ same: true });
+    expect(compareBuilds(home, { contract: "48.2.0", app: "0.8.20", build: {} }, ancestry)).toEqual(
+      {
+        same: true,
+      },
+    );
   });
 });
