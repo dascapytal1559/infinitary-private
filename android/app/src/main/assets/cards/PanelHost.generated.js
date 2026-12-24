@@ -37710,138 +37710,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Merged changes`;
   }
-  function cardLandedMore(input2) {
-    const count = formatNumber(input2.count);
-    switch (currentLanguage()) {
-      case "ar":
-        switch (pluralCategory(input2.count)) {
-          case "zero":
-            return `لا مزيد`;
-          case "one":
-            return `واحد آخر`;
-          case "two":
-            return `اثنان آخران`;
-          case "few":
-            return `${count} أخرى`;
-          case "many":
-            return `${count} آخر`;
-          default:
-            return `${count} آخر`;
-        }
-      case "cs":
-        switch (pluralCategory(input2.count)) {
-          case "one":
-            return `Ještě 1`;
-          case "few":
-            return `Ještě ${count}`;
-          case "many":
-            return `Ještě ${count}`;
-          default:
-            return `Ještě ${count}`;
-        }
-      case "de":
-        switch (pluralCategory(input2.count)) {
-          case "one":
-            return `1 weitere`;
-          default:
-            return `${count} weitere`;
-        }
-      case "es":
-        switch (pluralCategory(input2.count)) {
-          case "one":
-            return `1 más`;
-          case "many":
-            return `${count} más`;
-          default:
-            return `${count} más`;
-        }
-      case "fr":
-        switch (pluralCategory(input2.count)) {
-          case "one":
-            return `1 de plus`;
-          case "many":
-            return `${count} de plus`;
-          default:
-            return `${count} de plus`;
-        }
-      case "ja":
-        switch (pluralCategory(input2.count)) {
-          default:
-            return `ほか ${count} 件`;
-        }
-      case "ko":
-        switch (pluralCategory(input2.count)) {
-          default:
-            return `${count}개 더`;
-        }
-      case "pl":
-        switch (pluralCategory(input2.count)) {
-          case "one":
-            return `Jeszcze 1`;
-          case "few":
-            return `Jeszcze ${count}`;
-          case "many":
-            return `Jeszcze ${count}`;
-          default:
-            return `Jeszcze ${count}`;
-        }
-      case "pt-BR":
-        switch (pluralCategory(input2.count)) {
-          case "one":
-            return `Mais 1`;
-          case "many":
-            return `Mais ${count}`;
-          default:
-            return `Mais ${count}`;
-        }
-      case "ru":
-        switch (pluralCategory(input2.count)) {
-          case "one":
-            return `Ещё ${count}`;
-          case "few":
-            return `Ещё ${count}`;
-          case "many":
-            return `Ещё ${count}`;
-          default:
-            return `Ещё ${count}`;
-        }
-      case "vi":
-        switch (pluralCategory(input2.count)) {
-          default:
-            return `Thêm ${count}`;
-        }
-      case "zh-Hans":
-        switch (pluralCategory(input2.count)) {
-          default:
-            return `还有 ${count} 项`;
-        }
-      case "zh-Hant":
-        switch (pluralCategory(input2.count)) {
-          default:
-            return `還有 ${count} 項`;
-        }
-      case "en-XA":
-        switch (pluralCategory(input2.count, "en")) {
-          case "one":
-            return `[1 ɱöŕé ~~]`;
-          default:
-            return `[${count} ɱöŕé ~~]`;
-        }
-      case "ar-XB":
-        switch (pluralCategory(input2.count, "en")) {
-          case "one":
-            return `‮1 more‬`;
-          default:
-            return `${count}‮ more‬`;
-        }
-    }
-    switch (pluralCategory(input2.count)) {
-      case "one":
-        return `1 more`;
-      default:
-        return `${count} more`;
-    }
-  }
   function cardLandedTitle(input2) {
     const count = formatNumber(input2.count);
     const time2 = input2.time;
@@ -38010,139 +37878,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Upkeep the crew started · ‬${count}`;
     }
     return `Upkeep the crew started · ${count}`;
-  }
-  function cardLandedUpkeepFold(input2) {
-    const count = formatNumber(input2.count);
-    const title = input2.title;
-    switch (currentLanguage()) {
-      case "ar":
-        switch (pluralCategory(input2.count)) {
-          case "zero":
-            return `${title}`;
-          case "one":
-            return `${title} وواحد آخر`;
-          case "two":
-            return `${title} واثنان آخران`;
-          case "few":
-            return `${title} و${count} أخرى`;
-          case "many":
-            return `${title} و${count} آخر`;
-          default:
-            return `${title} و${count} آخر`;
-        }
-      case "cs":
-        switch (pluralCategory(input2.count)) {
-          case "one":
-            return `${title} a ještě 1`;
-          case "few":
-            return `${title} a ještě ${count}`;
-          case "many":
-            return `${title} a ještě ${count}`;
-          default:
-            return `${title} a ještě ${count}`;
-        }
-      case "de":
-        switch (pluralCategory(input2.count)) {
-          case "one":
-            return `${title} und 1 weitere`;
-          default:
-            return `${title} und ${count} weitere`;
-        }
-      case "es":
-        switch (pluralCategory(input2.count)) {
-          case "one":
-            return `${title} y 1 más`;
-          case "many":
-            return `${title} y ${count} más`;
-          default:
-            return `${title} y ${count} más`;
-        }
-      case "fr":
-        switch (pluralCategory(input2.count)) {
-          case "one":
-            return `${title} et 1 autre`;
-          case "many":
-            return `${title} et ${count} autres`;
-          default:
-            return `${title} et ${count} autres`;
-        }
-      case "ja":
-        switch (pluralCategory(input2.count)) {
-          default:
-            return `${title} ほか ${count} 件`;
-        }
-      case "ko":
-        switch (pluralCategory(input2.count)) {
-          default:
-            return `${title} 외 ${count}개`;
-        }
-      case "pl":
-        switch (pluralCategory(input2.count)) {
-          case "one":
-            return `${title} i jeszcze 1`;
-          case "few":
-            return `${title} i jeszcze ${count}`;
-          case "many":
-            return `${title} i jeszcze ${count}`;
-          default:
-            return `${title} i jeszcze ${count}`;
-        }
-      case "pt-BR":
-        switch (pluralCategory(input2.count)) {
-          case "one":
-            return `${title} e mais 1`;
-          case "many":
-            return `${title} e mais ${count}`;
-          default:
-            return `${title} e mais ${count}`;
-        }
-      case "ru":
-        switch (pluralCategory(input2.count)) {
-          case "one":
-            return `${title} и ещё ${count}`;
-          case "few":
-            return `${title} и ещё ${count}`;
-          case "many":
-            return `${title} и ещё ${count}`;
-          default:
-            return `${title} и ещё ${count}`;
-        }
-      case "vi":
-        switch (pluralCategory(input2.count)) {
-          default:
-            return `${title} và ${count} mục khác`;
-        }
-      case "zh-Hans":
-        switch (pluralCategory(input2.count)) {
-          default:
-            return `${title} 等另外 ${count} 项`;
-        }
-      case "zh-Hant":
-        switch (pluralCategory(input2.count)) {
-          default:
-            return `${title} 等另外 ${count} 項`;
-        }
-      case "en-XA":
-        switch (pluralCategory(input2.count, "en")) {
-          case "one":
-            return `[${title} áñð 1 ɱöŕé ~~~~]`;
-          default:
-            return `[${title} áñð ${count} ɱöŕé ~~~~]`;
-        }
-      case "ar-XB":
-        switch (pluralCategory(input2.count, "en")) {
-          case "one":
-            return `${title}‮ and 1 more‬`;
-          default:
-            return `${title}‮ and ‬${count}‮ more‬`;
-        }
-    }
-    switch (pluralCategory(input2.count)) {
-      case "one":
-        return `${title} and 1 more`;
-      default:
-        return `${title} and ${count} more`;
-    }
   }
   function cardLandedWhileYouRead() {
     switch (currentLanguage()) {
@@ -302734,10 +302469,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     cardLandedClears,
     cardLandedHow,
     cardLandedMeta,
-    cardLandedMore,
     cardLandedTitle,
     cardLandedUpkeep,
-    cardLandedUpkeepFold,
     cardLandedWhileYouRead,
     cardLastPartBacklog,
     cardLastPartDone,
@@ -310365,10 +310098,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "cardLandedClears": ["count"],
     "cardLandedHow": [],
     "cardLandedMeta": [],
-    "cardLandedMore": ["count"],
     "cardLandedTitle": ["count", "time"],
     "cardLandedUpkeep": ["count"],
-    "cardLandedUpkeepFold": ["count", "title"],
     "cardLandedWhileYouRead": [],
     "cardLastPartBacklog": [],
     "cardLastPartDone": ["count"],

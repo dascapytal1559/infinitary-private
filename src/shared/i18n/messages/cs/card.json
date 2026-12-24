@@ -414,13 +414,6 @@
   },
   "cardLandedHow": "Příběh si přečtete stisknutím změny.",
   "cardLandedMeta": "Sloučené změny",
-  "cardLandedMore": {
-    "plural": "count",
-    "one": "Ještě 1",
-    "few": "Ještě {count}",
-    "many": "Ještě {count}",
-    "other": "Ještě {count}"
-  },
   "cardLandedTitle": {
     "plural": "count",
     "one": "1 změna sama sloučena v {time}",
@@ -429,13 +422,6 @@
     "other": "{count} změn samo sloučeno od {time}"
   },
   "cardLandedUpkeep": "Údržba, kterou posádka spustila · {count}",
-  "cardLandedUpkeepFold": {
-    "plural": "count",
-    "one": "{title} a ještě 1",
-    "few": "{title} a ještě {count}",
-    "many": "{title} a ještě {count}",
-    "other": "{title} a ještě {count}"
-  },
   "cardLandedWhileYouRead": "Sloučeno, zatímco jste četli · zůstane i příště",
   "cardLastPartBacklog": "Ve vašem backlogu",
   "cardLastPartDone": {
