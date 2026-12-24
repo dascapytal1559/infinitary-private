@@ -1935,7 +1935,7 @@
     <string name="commandPanelNowExpandPartsWords">rozwiń, podzadania, podrzędne, pokaż</string>
     <string name="commandPanelNowFind">Znajdź zadanie</string>
     <string name="commandPanelNowGroup">Grupuj zadania</string>
-    <string name="commandPanelNowGroupWords">sortuj, etykiety, kolejność</string>
+    <string name="commandPanelNowGroupWords">sortuj, etykiety, kolejność, strzałki, w kolejce</string>
     <string name="commandPanelNowTagFilter">Filtruj zadania według etykiety</string>
     <string name="commandPanelNowTagFilterWords">etykiety, etykieta, tag</string>
     <string name="commandProjectFocusClear">Pokaż wszystkie projekty</string>

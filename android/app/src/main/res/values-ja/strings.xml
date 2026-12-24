@@ -1701,7 +1701,7 @@
     <string name="commandPanelNowExpandPartsWords">開く, サブタスク, 子, 表示</string>
     <string name="commandPanelNowFind">タスクを検索</string>
     <string name="commandPanelNowGroup">タスクをグループ化</string>
-    <string name="commandPanelNowGroupWords">並べ替え, タグ, 順序</string>
+    <string name="commandPanelNowGroupWords">並べ替え, タグ, 順序, 矢印, 待機中</string>
     <string name="commandPanelNowTagFilter">タグでタスクを絞り込む</string>
     <string name="commandPanelNowTagFilterWords">タグ, ラベル</string>
     <string name="commandProjectFocusClear">すべてのプロジェクトを表示</string>

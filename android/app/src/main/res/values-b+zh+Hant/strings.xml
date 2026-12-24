@@ -1701,7 +1701,7 @@
     <string name="commandPanelNowExpandPartsWords">打開, 子任務, 顯示</string>
     <string name="commandPanelNowFind">搜尋任務</string>
     <string name="commandPanelNowGroup">任務分組</string>
-    <string name="commandPanelNowGroupWords">排序, 標籤, 順序</string>
+    <string name="commandPanelNowGroupWords">排序, 標籤, 順序, 箭頭, 佇列</string>
     <string name="commandPanelNowTagFilter">依標籤篩選任務</string>
     <string name="commandPanelNowTagFilterWords">標籤, 分類</string>
     <string name="commandProjectFocusClear">顯示所有專案</string>

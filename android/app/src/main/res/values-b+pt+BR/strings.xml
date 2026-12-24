@@ -1857,7 +1857,7 @@
     <string name="commandPanelNowExpandPartsWords">abrir, subtarefas, filhas, mostrar</string>
     <string name="commandPanelNowFind">Buscar uma tarefa</string>
     <string name="commandPanelNowGroup">Agrupar tarefas</string>
-    <string name="commandPanelNowGroupWords">ordenar, etiquetas, ordem</string>
+    <string name="commandPanelNowGroupWords">ordenar, etiquetas, ordem, setas, na fila</string>
     <string name="commandPanelNowTagFilter">Filtrar tarefas por etiqueta</string>
     <string name="commandPanelNowTagFilterWords">etiquetas, tags</string>
     <string name="commandProjectFocusClear">Mostrar todos os projetos</string>

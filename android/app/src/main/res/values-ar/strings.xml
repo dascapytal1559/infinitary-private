@@ -2091,7 +2091,7 @@
     <string name="commandPanelNowExpandPartsWords">فتح, مهام فرعية, إظهار</string>
     <string name="commandPanelNowFind">البحث عن مهمة</string>
     <string name="commandPanelNowGroup">تجميع المهام</string>
-    <string name="commandPanelNowGroupWords">ترتيب, وسوم, تصنيف</string>
+    <string name="commandPanelNowGroupWords">ترتيب, وسوم, تصنيف, أسهم, في الانتظار</string>
     <string name="commandPanelNowTagFilter">تصفية المهام حسب الوسم</string>
     <string name="commandPanelNowTagFilterWords">وسوم, وسم, تصنيف</string>
     <string name="commandProjectFocusClear">عرض كل المشاريع</string>

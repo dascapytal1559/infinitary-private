@@ -1464,7 +1464,7 @@
 "commandPanelNowExpandPartsWords" = "開く, サブタスク, 子, 表示";
 "commandPanelNowFind" = "タスクを検索";
 "commandPanelNowGroup" = "タスクをグループ化";
-"commandPanelNowGroupWords" = "並べ替え, タグ, 順序";
+"commandPanelNowGroupWords" = "並べ替え, タグ, 順序, 矢印, 待機中";
 "commandPanelNowTagFilter" = "タグでタスクを絞り込む";
 "commandPanelNowTagFilterWords" = "タグ, ラベル";
 "commandProjectFocusClear" = "すべてのプロジェクトを表示";

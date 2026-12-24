@@ -1701,7 +1701,7 @@
     <string name="commandPanelNowExpandPartsWords">mở rộng, tác vụ con, hiện</string>
     <string name="commandPanelNowFind">Tìm một tác vụ</string>
     <string name="commandPanelNowGroup">Nhóm các tác vụ</string>
-    <string name="commandPanelNowGroupWords">sắp xếp, nhãn, thứ tự</string>
+    <string name="commandPanelNowGroupWords">sắp xếp, nhãn, thứ tự, mũi tên, hàng chờ</string>
     <string name="commandPanelNowTagFilter">Lọc tác vụ theo nhãn</string>
     <string name="commandPanelNowTagFilterWords">nhãn</string>
     <string name="commandProjectFocusClear">Hiện tất cả dự án</string>

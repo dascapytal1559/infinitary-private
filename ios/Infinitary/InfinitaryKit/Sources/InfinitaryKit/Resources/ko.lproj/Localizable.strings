@@ -1464,7 +1464,7 @@
 "commandPanelNowExpandPartsWords" = "열기, 하위 작업, 보이기";
 "commandPanelNowFind" = "작업 찾기";
 "commandPanelNowGroup" = "작업 묶기";
-"commandPanelNowGroupWords" = "정렬, 태그, 순서";
+"commandPanelNowGroupWords" = "정렬, 태그, 순서, 화살표, 대기열";
 "commandPanelNowTagFilter" = "태그로 작업 필터링";
 "commandPanelNowTagFilterWords" = "태그, 라벨";
 "commandProjectFocusClear" = "모든 프로젝트 보기";

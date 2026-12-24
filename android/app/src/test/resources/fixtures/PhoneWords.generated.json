@@ -1548,7 +1548,7 @@
   {"said":{"m":"commandPanelNowExpandPartsWords"},"words":"unfold, subtasks, children, show"},
   {"said":{"m":"commandPanelNowFind"},"words":"Find a task"},
   {"said":{"m":"commandPanelNowGroup"},"words":"Group tasks"},
-  {"said":{"m":"commandPanelNowGroupWords"},"words":"sort, tags, order"},
+  {"said":{"m":"commandPanelNowGroupWords"},"words":"sort, tags, order, arrows, queued"},
   {"said":{"m":"commandPanelNowTagFilter"},"words":"Filter tasks by tag"},
   {"said":{"m":"commandPanelNowTagFilterWords"},"words":"tags, label"},
   {"said":{"m":"commandProjectFocusClear"},"words":"Show all projects"},

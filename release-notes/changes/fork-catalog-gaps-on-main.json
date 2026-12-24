@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "fork-catalog-gaps-on-main",
+      "reason": "Finish what earlier fork changes left behind: the Group tasks command's search words arrows and queued in every language, the program update row's Settings place, and test expectations for the program update command and the Mac's password choice folder; the Tasks and program update notes, still unreleased, describe those features."
+    }
+  ]
+}

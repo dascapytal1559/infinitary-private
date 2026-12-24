@@ -199,7 +199,7 @@
   "commandPanelNowExpandPartsWords": "unfold, subtasks, children, show",
   "commandPanelNowFind": "Find a task",
   "commandPanelNowGroup": "Group tasks",
-  "commandPanelNowGroupWords": "sort, tags, order",
+  "commandPanelNowGroupWords": "sort, tags, order, arrows, queued",
   "commandPanelNowTagFilter": "Filter tasks by tag",
   "commandPanelNowTagFilterWords": "tags, label",
   "commandProjectFocusClear": "Show all projects",

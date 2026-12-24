@@ -1779,7 +1779,7 @@
     <string name="commandPanelNowExpandPartsWords">unfold, subtasks, children, show</string>
     <string name="commandPanelNowFind">Find a task</string>
     <string name="commandPanelNowGroup">Group tasks</string>
-    <string name="commandPanelNowGroupWords">sort, tags, order</string>
+    <string name="commandPanelNowGroupWords">sort, tags, order, arrows, queued</string>
     <string name="commandPanelNowTagFilter">Filter tasks by tag</string>
     <string name="commandPanelNowTagFilterWords">tags, label</string>
     <string name="commandProjectFocusClear">Show all projects</string>

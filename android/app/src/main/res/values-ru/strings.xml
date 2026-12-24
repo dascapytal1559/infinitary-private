@@ -1935,7 +1935,7 @@
     <string name="commandPanelNowExpandPartsWords">развернуть, подзадачи, дочерние, показать</string>
     <string name="commandPanelNowFind">Найти задачу</string>
     <string name="commandPanelNowGroup">Группировать задачи</string>
-    <string name="commandPanelNowGroupWords">сортировка, метки, порядок</string>
+    <string name="commandPanelNowGroupWords">сортировка, метки, порядок, стрелки, в очереди</string>
     <string name="commandPanelNowTagFilter">Отфильтровать задачи по метке</string>
     <string name="commandPanelNowTagFilterWords">метки, ярлык</string>
     <string name="commandProjectFocusClear">Показать все проекты</string>

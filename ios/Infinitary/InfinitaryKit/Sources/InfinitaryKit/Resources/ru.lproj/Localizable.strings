@@ -1464,7 +1464,7 @@
 "commandPanelNowExpandPartsWords" = "развернуть, подзадачи, дочерние, показать";
 "commandPanelNowFind" = "Найти задачу";
 "commandPanelNowGroup" = "Группировать задачи";
-"commandPanelNowGroupWords" = "сортировка, метки, порядок";
+"commandPanelNowGroupWords" = "сортировка, метки, порядок, стрелки, в очереди";
 "commandPanelNowTagFilter" = "Отфильтровать задачи по метке";
 "commandPanelNowTagFilterWords" = "метки, ярлык";
 "commandProjectFocusClear" = "Показать все проекты";

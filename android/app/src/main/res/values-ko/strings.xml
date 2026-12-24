@@ -1701,7 +1701,7 @@
     <string name="commandPanelNowExpandPartsWords">열기, 하위 작업, 보이기</string>
     <string name="commandPanelNowFind">작업 찾기</string>
     <string name="commandPanelNowGroup">작업 묶기</string>
-    <string name="commandPanelNowGroupWords">정렬, 태그, 순서</string>
+    <string name="commandPanelNowGroupWords">정렬, 태그, 순서, 화살표, 대기열</string>
     <string name="commandPanelNowTagFilter">태그로 작업 필터링</string>
     <string name="commandPanelNowTagFilterWords">태그, 라벨</string>
     <string name="commandProjectFocusClear">모든 프로젝트 보기</string>

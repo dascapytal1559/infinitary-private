@@ -1464,7 +1464,7 @@
 "commandPanelNowExpandPartsWords" = "abrir, subtarefas, filhas, mostrar";
 "commandPanelNowFind" = "Buscar uma tarefa";
 "commandPanelNowGroup" = "Agrupar tarefas";
-"commandPanelNowGroupWords" = "ordenar, etiquetas, ordem";
+"commandPanelNowGroupWords" = "ordenar, etiquetas, ordem, setas, na fila";
 "commandPanelNowTagFilter" = "Filtrar tarefas por etiqueta";
 "commandPanelNowTagFilterWords" = "etiquetas, tags";
 "commandProjectFocusClear" = "Mostrar todos os projetos";

@@ -1779,7 +1779,7 @@
     <string name="commandPanelNowExpandPartsWords">aufklappen, Unteraufgaben, untergeordnet, einblenden</string>
     <string name="commandPanelNowFind">Aufgabe suchen</string>
     <string name="commandPanelNowGroup">Aufgaben gruppieren</string>
-    <string name="commandPanelNowGroupWords">sortieren, Tags, Reihenfolge</string>
+    <string name="commandPanelNowGroupWords">sortieren, Tags, Reihenfolge, Pfeile, eingereiht</string>
     <string name="commandPanelNowTagFilter">Aufgaben nach Tag filtern</string>
     <string name="commandPanelNowTagFilterWords">Tags, Label</string>
     <string name="commandProjectFocusClear">Alle Projekte anzeigen</string>

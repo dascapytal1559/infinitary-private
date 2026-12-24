@@ -1464,7 +1464,7 @@
 "commandPanelNowExpandPartsWords" = "打開, 子任務, 顯示";
 "commandPanelNowFind" = "搜尋任務";
 "commandPanelNowGroup" = "任務分組";
-"commandPanelNowGroupWords" = "排序, 標籤, 順序";
+"commandPanelNowGroupWords" = "排序, 標籤, 順序, 箭頭, 佇列";
 "commandPanelNowTagFilter" = "依標籤篩選任務";
 "commandPanelNowTagFilterWords" = "標籤, 分類";
 "commandProjectFocusClear" = "顯示所有專案";

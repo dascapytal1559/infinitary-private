@@ -199,7 +199,7 @@
   "commandPanelNowExpandPartsWords": "desplegar, subtareas, hijas, mostrar",
   "commandPanelNowFind": "Buscar una tarea",
   "commandPanelNowGroup": "Agrupar tareas",
-  "commandPanelNowGroupWords": "ordenar, etiquetas, orden",
+  "commandPanelNowGroupWords": "ordenar, etiquetas, orden, flechas, en cola",
   "commandPanelNowTagFilter": "Filtrar tareas por etiqueta",
   "commandPanelNowTagFilterWords": "etiquetas, tags",
   "commandProjectFocusClear": "Mostrar todos los proyectos",

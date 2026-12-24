@@ -1464,7 +1464,7 @@
 "commandPanelNowExpandPartsWords" = "打开, 子任务, 显示";
 "commandPanelNowFind" = "查找任务";
 "commandPanelNowGroup" = "任务分组";
-"commandPanelNowGroupWords" = "排序, 标签, 顺序";
+"commandPanelNowGroupWords" = "排序, 标签, 顺序, 箭头, 排队";
 "commandPanelNowTagFilter" = "按标签筛选任务";
 "commandPanelNowTagFilterWords" = "标签, 分类";
 "commandProjectFocusClear" = "显示所有项目";

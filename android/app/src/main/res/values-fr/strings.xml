@@ -1857,7 +1857,7 @@
     <string name="commandPanelNowExpandPartsWords">développer, sous-tâches, enfants, afficher</string>
     <string name="commandPanelNowFind">Rechercher une tâche</string>
     <string name="commandPanelNowGroup">Grouper les tâches</string>
-    <string name="commandPanelNowGroupWords">trier, étiquettes, ordre</string>
+    <string name="commandPanelNowGroupWords">trier, étiquettes, ordre, flèches, en file</string>
     <string name="commandPanelNowTagFilter">Filtrer les tâches par étiquette</string>
     <string name="commandPanelNowTagFilterWords">étiquettes, tags</string>
     <string name="commandProjectFocusClear">Afficher tous les projets</string>

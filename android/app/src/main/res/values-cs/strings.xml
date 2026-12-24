@@ -1935,7 +1935,7 @@
     <string name="commandPanelNowExpandPartsWords">rozbalit, podúkoly, podřízené, zobrazit</string>
     <string name="commandPanelNowFind">Najít úkol</string>
     <string name="commandPanelNowGroup">Seskupit úkoly</string>
-    <string name="commandPanelNowGroupWords">řadit, štítky, pořadí</string>
+    <string name="commandPanelNowGroupWords">řadit, štítky, pořadí, šipky, ve frontě</string>
     <string name="commandPanelNowTagFilter">Filtrovat úkoly podle štítku</string>
     <string name="commandPanelNowTagFilterWords">štítky, označení</string>
     <string name="commandProjectFocusClear">Zobrazit všechny projekty</string>

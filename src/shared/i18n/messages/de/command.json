@@ -199,7 +199,7 @@
   "commandPanelNowExpandPartsWords": "aufklappen, Unteraufgaben, untergeordnet, einblenden",
   "commandPanelNowFind": "Aufgabe suchen",
   "commandPanelNowGroup": "Aufgaben gruppieren",
-  "commandPanelNowGroupWords": "sortieren, Tags, Reihenfolge",
+  "commandPanelNowGroupWords": "sortieren, Tags, Reihenfolge, Pfeile, eingereiht",
   "commandPanelNowTagFilter": "Aufgaben nach Tag filtern",
   "commandPanelNowTagFilterWords": "Tags, Label",
   "commandProjectFocusClear": "Alle Projekte anzeigen",
