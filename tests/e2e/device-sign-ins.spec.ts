@@ -638,7 +638,7 @@ function browserReturns(address: string): Promise<{ status: number; page: string
 test("a computer's Codex sign-in finishes when the browser comes back to this Mac, with nothing pasted", async () => {
   const { app, page, deviceId } = await homeAndComputer({ anotherMac: true });
   const there = signInPlace({ name: "Mac mini", user: BUILDER.name, onThisMac: false });
-  await openIntelligence(page);
+  await openIntelligence(page, deviceId);
   const group = page.locator(`[data-device-sign-ins="${deviceId}"]`);
   await recordOpens(app);
   await group.locator('[data-connect-provider="openai-codex"]').click();

@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "journeys-after-sync-sign-ins-hover",
+      "reason": "Bring three journeys in step with the app as it now stands: a work computer's sign-in opens that computer's own tab, the home window names only the work computers, and the program updates' version read is no sign-in step; no app behavior changes."
+    }
+  ]
+}
