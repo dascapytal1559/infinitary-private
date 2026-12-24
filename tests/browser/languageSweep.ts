@@ -40,6 +40,9 @@ export function inspectScreen(root: Element, authored: ReadonlySet<string> = new
       "textarea",
       "[data-thread-message]:not([data-thread-message=host]) > div:nth-child(2) > span:first-child",
       "[data-revision-link]",
+      // The fork's project marks: a project's key letters and its name are the person's own words.
+      ".fm-project-icon-letters",
+      ".fm-project-sun-name",
     ].join(","),
   )) {
     const walker = doc.createTreeWalker(node, NodeFilter.SHOW_TEXT);
@@ -89,7 +92,7 @@ export function inspectScreen(root: Element, authored: ReadonlySet<string> = new
               .trim()
               .replace(/(wait recorded )\d+:\d+ [AP]M [\w+:-]+$/, "$1<local time>")
               .replace(
-                /^(?:· )?(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)(?:, [A-Z][a-z]+ \d+,)? \d+:\d+ [AP]M(?: [A-Z]{2,5})?$|^(?:· )?\d+:\d+ [AP]M$/,
+                /^(?:· )?(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)(?:, [A-Z][a-z]+ \d+,)? \d+:\d+ [AP]M(?: [A-Z]{2,5})?(?: ·)?$|^(?:· )?\d+:\d+ [AP]M$/,
                 "<local time>",
               );
       failures.push(`${key} ${kind}: ${valueKey}`);

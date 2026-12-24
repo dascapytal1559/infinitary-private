@@ -112,7 +112,10 @@ test("Chat and Settings keep their words and controls in the smallest window", {
         await accountActions(panel, screen);
         continue;
       }
-      if (tag !== "ar") await check.read(`settings/${section.id}`, screen, authored);
+      // Settings → Features lists FORK.md's rows in English as written, so it gains a
+      // row with each fork change: no fixed screen for the ledger to hold (ForkTab.tsx).
+      if (tag !== "ar" && section.id !== "fork")
+        await check.read(`settings/${section.id}`, screen, authored);
       if (section.id === "automation") {
         expect(panel.innerText).toContain(m.settingsAutomationUnreadable());
         for (const [id, state] of [
