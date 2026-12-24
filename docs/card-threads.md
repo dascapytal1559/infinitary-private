@@ -57,11 +57,11 @@ The desktop card and its list row, and the card on the iPhone and iPad, draw a P
 The card's body and scroll stay the same elements as the thread opens: only the surface's columns change.
 Its field moves from above the card's buttons to the thread's foot and keeps the focus through the send and the move, so a second reply is typed straight away (`docs/composer.md`, "The card reply row").
 The card's buttons move with it, under the field: `StackedCard` draws them into the thread column's reply slot (`choicesIn`), so a button plainly carries the field's words, and its keys and Go to the card's buttons still find them there.
-Chat comes with them and ends their row after the default, as on a card alone, and the field's row keeps only the field, with Add files inside it at its left end (the captain, INF-9039: "i wonder why the chat button is not on the right side of the close button?").
-The slot is narrower than the card, so its buttons wrap as one row, the default and Chat together on the last line at the trailing edge.
+The field's row keeps only the field, with Add files inside it at its left end and Send inside it at its right end, as on a card alone.
+The slot is narrower than the card, so its buttons wrap as one row, the default and the choice before it together on the last line at the trailing edge.
 A card with a secret's masked fields keeps its buttons under them instead (`EntryView.chatFirst`), so Save sits with the fields it sends and never under the thread's plain field; words left in the thread's field still go with a press.
-With no buttons under the thread's field, Chat sits alone at the right edge of a row under it, as on a card with no buttons, and so it does in a request docked beside a task's browser page.
-The field is the card's one place to write (`docs/card-authoring.md`, "The card's one field"): Enter or Chat sends its words as the reply, and words left in it when the captain clicks a button go with that choice instead.
+With no buttons under the thread's field, as in a request docked beside a task's browser page, nothing comes under it: the field's own Send sends.
+The field is the card's one place to write (`docs/card-authoring.md`, "The card's one field"): Enter or Send sends its words as the reply, and words left in it when the captain clicks a button go with that choice instead.
 The author's answer redraws it at the close-out - see "When a card reaches the stage".
 A refused reply moves nothing and keeps the draft.
 
@@ -551,8 +551,8 @@ It is branch 0, above the open-card branch, deliberately - the captain has spoke
 
 The design skill owns every visual rule (`.claude/skills/infinitary-design/components/cards/CardThread.prompt.md`); `src/renderer/src/cards/CardThread.tsx` implements it and `threadGeometry.ts` holds the ladder's arithmetic.
 
-While a card has no thread open beside it, its one field, reading "anything to add?", sits above the button row under one hairline, and Chat sits at the right edge of that row (INF-924; `docs/card-authoring.md`, "The card's one field").
-A card marked as taking no reply - the welcome - has no field and no Chat at all; every other card has both ("Who answers a card", above).
+While a card has no thread open beside it, its one field, reading "anything to add?", sits above the button row under one hairline, with Send inside it at its right end (INF-924; `docs/card-authoring.md`, "The card's one field").
+A card marked as taking no reply - the welcome - has no field and no Send at all; every other card has both ("Who answers a card", above).
 A card whose own field is masked - a secret's field, or a step's password field - draws no reply field under it, so a reply is never typed beside a secret: Chat (or its key) opens the thread beside the card at once, even with no message yet, and the thread's field takes the caret (`EntryView.chatFirst`, the captain's choice on INF-6265).
 On the phone, such a card's face draws no reply field either: Chat at the leading edge of its choices turns the card to its thread, even with no message yet, with the caret in the thread's field, and the thread's foot leaves Save secret off, so it stays with its fields on the face.
 
@@ -814,7 +814,7 @@ The popover on a queued note adds Remove at the start of its button row, apart f
 Queuing a note clears the frame's selection, and after Queue, Remove or a press outside that lands nowhere, keyboard focus returns to the card's Point at; for words selected by keys, after Queue, Cancel or Remove it returns to the words in the card instead (`docs/keyboard.md`, "Selecting words by keys").
 This temporary host comment box is the annotation exception to the one-field rule, not another field an author creates.
 Queuing the first note opens the existing thread, where notes show Not sent with Edit and Remove in its scroller.
-While notes wait, Chat reads Send 1 note or Send N notes as the primary button; it or Enter in the ordinary reply field sends them together as one reply.
+While notes wait, the field's Send is lit and named Send 1 note or Send N notes; it or Enter in the ordinary reply field sends them together as one reply.
 A text note highlights only its selected range, including while queued and when revealed from its thread anchor.
 A whole-part note highlights its part instead.
 Notes identify parts by their normalized revision-navigation identity, preserving moved unchanged parts without guessing edited ones.

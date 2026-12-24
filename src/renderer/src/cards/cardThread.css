@@ -216,8 +216,8 @@
   color: var(--fg-3);
 }
 
-/* The empty field's key hint gives way before it would run into the hint's words,
-   as when Send 2 notes takes more of the thread's column (INF-3786). */
+/* The empty field's key hint, drawn after the placeholder's words, gives way in a
+   pill too narrow to hold both, as in the thread's column. */
 .inf-reply-pill {
   container-type: inline-size;
 }

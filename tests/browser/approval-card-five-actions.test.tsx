@@ -27,7 +27,7 @@ const INPUT = {
 };
 
 /** A footer button as the captain sees it: its label, how many lines the label takes, and its box. */
-type Drawn = { label: string; lines: number; box: DOMRect; isDefault: boolean; chat: boolean };
+type Drawn = { label: string; lines: number; box: DOMRect; isDefault: boolean };
 
 function drawnButtons(): Drawn[] {
   const actions = part("[data-card-actions]") as HTMLElement;
@@ -49,7 +49,6 @@ function drawnButtons(): Drawn[] {
       lines: tops.size,
       box: box(button),
       isDefault: button.hasAttribute("data-card-action-default"),
-      chat: button.hasAttribute("data-card-chat"),
     };
   });
 }
@@ -71,7 +70,7 @@ async function footerOf(offered: Card) {
   await expect
     .element(page.getByRole("region", { name: offered.title, exact: true }))
     .toBeVisible();
-  await expect.poll(() => drawnButtons().length).toBe(offered.actions.length + 1);
+  await expect.poll(() => drawnButtons().length).toBe(offered.actions.length);
   await stageAtRest();
   await frames(4);
   return drawnButtons();
@@ -86,14 +85,20 @@ function expectFooterRule(offered: Card, drawn: Drawn[], where: string) {
     drawn.filter((button) => button.lines !== 1).map((button) => button.label),
     `labels drawn on more than one line, ${where}`,
   ).toEqual([]);
-  // The default never sits alone on a row: Chat shares the last one, at its trailing edge.
+  // The default ends the last row at its trailing edge and never sits alone
+  // there: the choice before it shares the row (the Send arrow lives in the field).
   const rows = [...new Set(drawn.map((button) => Math.round(button.box.top)))];
   const last = Math.max(...rows);
   const recommended = drawn.find((button) => button.isDefault);
-  const chat = drawn.find((button) => button.chat);
   expect(recommended && Math.round(recommended.box.top), `the default, ${where}`).toBe(last);
-  expect(chat && Math.round(chat.box.top), `Chat, ${where}`).toBe(last);
-  expect(chat?.box.right).toBeCloseTo(Math.max(...drawn.map((button) => button.box.right)), 0);
+  expect(recommended?.box.right).toBeCloseTo(
+    Math.max(...drawn.map((button) => button.box.right)),
+    0,
+  );
+  expect(
+    drawn.filter((button) => Math.round(button.box.top) === last).length,
+    `buttons on the last row, ${where}`,
+  ).toBeGreaterThan(1);
   // Buttons that fit one row keep one: a second row comes only for what does not fit.
   const room = rowRoom();
   const oneRow =
@@ -123,7 +128,7 @@ async function expectAtEveryWidth(offered: Card) {
   }
 }
 
-test("the approval card with Yes, and make it standing draws all five labels on one line each at the usual width, the default beside Chat, as the four-action card does", async () => {
+test("the approval card with Yes, and make it standing draws all five labels on one line each at the usual width, the default ending the last row, as the four-action card does", async () => {
   const home = subscribed(await seededHome(INPUT));
   const bridge = fakeBridge(home);
   answerStack(bridge, home);

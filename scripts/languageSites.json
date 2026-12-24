@@ -164,7 +164,6 @@
         ],
         "issues": [
           "data-button-key vertical overflow",
-          "data-button-key vertical overflow",
           "data-card-envelope horizontal overflow",
           "data-card-envelope vertical overflow",
           "data-card-layer horizontal overflow",
@@ -1644,7 +1643,6 @@
           "en-XA home"
         ],
         "issues": [
-          "data-button-key vertical overflow",
           "data-button-key vertical overflow",
           "data-card-envelope horizontal overflow",
           "data-card-envelope vertical overflow",

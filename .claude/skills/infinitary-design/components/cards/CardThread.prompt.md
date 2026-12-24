@@ -2,21 +2,22 @@ A card is the head of a thread between the captain and the card's author, and th
 The body's sandboxed frame is untouched by it.
 
 **Before the first message** the thread does not exist and nothing is drawn for it.
-The card has one field - a pill reading "anything to add?" with the clip inside it at its left end - above the action row, under one `--line-1` hairline after the body, and a quiet **Chat** button at the right edge of the action row, after the default (INF-924, the captain's Approve and build: "i meant always showing the text input. after typing, pressing "chat" or "enter" will send the reply without making a choice. pressing any other choice will send the text along with the choice").
-Chat is a ghost button with a speech bubble before its label and ⏎ as its key; it takes no number key, never closes the card, puts the caret in the field when there is nothing to send, and lights (`--accent-dim` fill, `--fg-1` label) once there is.
-While notes from Point at or Annotate wait, the same button reads **Send 1 note** or **Send 2 notes** as a small primary button, with no speech bubble or drawn key (Enter in the field still sends), and reads Chat again once none wait (INF-3786): the notes and the field's words still leave together as one reply.
+The card has one field - a pill reading "anything to add?" with the clip inside it at its left end and a round **Send** arrow inside it at its right end - above the action row, under one `--line-1` hairline after the body (INF-924, the captain's Approve and build: "i meant always showing the text input. after typing, pressing "chat" or "enter" will send the reply without making a choice. pressing any other choice will send the text along with the choice").
+Send is a 28 px icon button with Lucide's arrow-up, named Chat; it is the captain's ask to put the send control in the field's row as an icon, available only once there is something to send.
+It is off (dimmed, `aria-disabled`) while there is nothing to send, and lights with the quiet style (`--accent-dim` fill, `--fg-1` arrow) once there is, never the solid accent, which stays the default choice's; its label on rest shows ⏎, it takes no number key and never closes the card.
+While notes from Point at or Annotate wait, Send is lit and named **Send 1 note** or **Send 2 notes** (INF-3786): the notes and the field's words still leave together as one reply.
 Words selected in the body with Point at off show two small secondary buttons under them, on one `--bg-2` holder with the card shadow: **Copy**, showing the copy key (⌘C, or Ctrl+C off a Mac), then **Annotate**, showing ⏎.
 Copy copies the selected words whole and reads **Copied** for a moment; its press leaves the selection and the frame's focus in place.
 Annotate opens the note editor on the words.
 The empty field's key gives way before it would run into "anything to add?" in a narrow column.
-Enter or Chat sends the field as a reply; any other button carries its words with the choice (`ResponseCard.prompt.md`, "The card's one field").
-A card with no buttons ends with the field and a lone Chat.
+Enter or Send sends the field as a reply; any other button carries its words with the choice (`ResponseCard.prompt.md`, "The card's one field").
+A card with no buttons ends with the field.
 While a file, picture or queued note waits, the choices and a note's own Done, Got it or Close stay lit, and one line at the row's left names what goes with the press ("1 picture and 2 notes go with your choice"); the press that closes an open note editor only queues that note.
-The empty field shows Go to the card's reply (⇧⌘L) at its far end on the placeholder's line, as quiet mono text in the placeholder's color, not a keycap; it goes once the field has focus or words, it is hidden from assistive technology, and the field names that key in `aria-keyshortcuts`.
+The empty field shows Go to the card's reply (⇧⌘L) just after the placeholder's words, `--space-2` from them on their line, as quiet mono text in the placeholder's color, not a keycap; it goes once the field has focus or words, it is hidden from assistive technology, and the field names that key in `aria-keyshortcuts`.
 A picture pasted into the field rides with the send the same way the main input does; a chip above the pill previews it.
 A refused picture shows the composer's shared notice under the reply field.
 The row takes files like the main input (`components/voice/VoiceInput.prompt.md`, "Files"): an "Add files to this reply" icon button inside the field at its left end, as the main input holds it, the row's only control (Point at sits in the card's head, `ResponseCard.prompt.md`, "Point at"), the whole row (chips included, in the foot-of-card and thread-column layouts) as the drop target with an `--accent` inset border, named chips for pictures, text, and other files up to 25 MB, and reference chips ("Stays on this computer") for non-picture files over 25 MB up to 1 GB.
-Every card has the field and Chat except the welcome (FI3-1164), whose words send a new person to the message box under it, where a second box on the card was too much.
+Every card has the field and its Send except the welcome (FI3-1164), whose words send a new person to the message box under it, where a second box on the card was too much.
 A card shown while the first mate is down has both too: a reply there waits until the first mate is back, and the card stays until it answers in the thread.
 
 The reply field is the composer's own field (`components/voice/VoiceInput.prompt.md`) at `--text-sm`: one line is a pill `--reply-height` tall, and it grows upward one line at a time to 5 lines inside the card, then scrolls; its radius stays `--reply-radius` (half the pill) at every height.
@@ -25,18 +26,19 @@ The clip sits inside it at its left end, centred in the pill as the main input's
 The keys are the composer's: Enter sends, Shift+Enter or Option+Enter adds a line, Cmd+Enter always sends, Enter inside an open ``` code block adds a line, an Enter that confirms an input-method candidate neither sends nor adds a line, and the shell keys (Ctrl+U, Ctrl+K, Ctrl+W, Ctrl+Y) edit as they do in the task prompt.
 Every paste over 20 lines or 2,000 characters becomes the same file chip as the task prompt, which opens its whole text to read, up to four files of 5 MB each.
 Files are written only on send; previews and pointers appear as plain words in the thread.
-The limit is a reply's 4,000 typed characters (file previews do not count), with the composer's count and refusal: from 80% the mono count ("3,200 / 4,000") sits under the field on the right; over it the count turns `--warn`, Chat is off, Enter does nothing, and "Too long to send.
+The limit is a reply's 4,000 typed characters (file previews do not count), with the composer's count and refusal: from 80% the mono count ("3,200 / 4,000") sits under the field on the right; over it the count turns `--warn`, Send is off, Enter does nothing, and "Too long to send.
 Trim it, or paste the long part so it goes as a file." sits on the left in `--fg-2`.
 A reply that did not send keeps its draft and file chips.
-The field keeps the focus through a send, by Enter or by Chat, so the next reply is typed straight away; on send the words and chips clear immediately; while the core takes the reply, the empty field stays read-only and never goes disabled.
+The field keeps the focus through a send, by Enter or by Send, so the next reply is typed straight away; on send the words and chips clear immediately; while the core takes the reply, the empty field stays read-only and never goes disabled.
 When not-typing keys are installed, an unused Escape follows the window's Escape chain and its last action leaves the reply for the shown card, preserving its draft.
 Without such keys, Escape stays isolated in the reply as before.
 The dictation key records into the reply while it has focus, the only key that passes the reply's isolation: the dictation mark and any voice line hang under the field (`../voice/VoiceInput.prompt.md`, "Dictating into another field"), and Esc while it records abandons the recording and keeps the draft.
 
-**The first sent message opens the thread beside the card**, and the field moves to the thread's foot, the clip still inside it and nothing else on its row.
-The card's choices move with it, under the field at the thread's foot, in the same order, with Chat after the default at the row's right edge as on a card alone, so a click on one plainly carries the field's words (the captain: "move that action buttons to the safe place below the reply input box so it's clear that the reply text will be taken by any of the action buttons", and later "i wonder why the chat button is not on the right side of the close button?").
-The column is narrower than the card, so there the buttons wrap as one row rather than squeezing their labels: the default and Chat never part, sharing the last line at the trailing edge, and a label never breaks inside a word.
-Where no choices come under the field - a card with a secret's masked fields, or a request docked beside a task's browser page - Chat sits alone at the right edge of a row under it.
+**The first sent message opens the thread beside the card**, and the field moves to the thread's foot, the clip and Send still inside it and nothing else on its row.
+The card's choices move with it, under the field at the thread's foot, in the same order, so a click on one plainly carries the field's words (the captain: "move that action buttons to the safe place below the reply input box so it's clear that the reply text will be taken by any of the action buttons").
+The column is narrower than the card, so there the buttons wrap as one row rather than squeezing their labels: the default and the choice before it never part, sharing the last line at the trailing edge, and a label never breaks inside a word.
+Where no choices come under the field - a card with a secret's masked fields, or a request docked beside a task's browser page - nothing comes under it.
+A card with no plain field on its face, such as one with a secret's masked fields, ends its choices with a ghost **Chat** button with a speech bubble, which opens the thread with the caret in its field.
 A settle card's fact strip stays at the card's foot, where its row was, and its line on what the merge does to the task moves with the choices it describes.
 A card with a secret's masked fields keeps its choices under them while its thread is open, so Save sits with the fields it sends and never under the thread's plain field; words left in the thread's field still go with a press.
 When the thread collapses, the choices go back under the field at the card's foot.
@@ -97,7 +99,7 @@ It never animates, is a Tab stop with the focus ring, and a press goes to the fi
 Nothing in the thread resolves the card.
 The footer's buttons stay pinned and enabled while a thread is open and while a reply is in flight; a reply is not an answer to the decision.
 
-**A collapsed thread** goes back into the card (the captain's FI3-1130 plan): the card returns to its lone width, and the field, with its draft, pictures, chips and focus, returns above the card's buttons under the hairline, reading "anything to add?", with Chat back at the row's right edge.
+**A collapsed thread** goes back into the card (the captain's FI3-1130 plan): the card returns to its lone width, and the field, with its draft, pictures, chips and focus, returns above the card's buttons under the hairline, reading "anything to add?", its Send still inside it.
 The body is the same one, never rebuilt, and the cut is the move: no tween, as the thread opens.
 Between the hairline and the field sits the **latest line**, one button row that opens the thread again:
 

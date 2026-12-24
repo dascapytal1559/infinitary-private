@@ -133,7 +133,7 @@ export function BrowserRequestColumn({
           borderBlockStart: talked ? "1px solid var(--line-2)" : "none",
         }}
       />
-      <ReplyRow cardId={card.id} inThread chat collect={collect} />
+      <ReplyRow cardId={card.id} inThread collect={collect} />
     </div>
   );
 }
