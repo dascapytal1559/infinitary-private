@@ -7,6 +7,7 @@
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { type BuildIdentity, type CommitOrder, releaseName } from "@shared/buildIdentity";
 import type { Spelling } from "@shared/codeNames";
 import { PLACED_WORK_SINCE, WORK_UPDATE_SINCE } from "@shared/contractFeatures";
 import type { DeviceChip, DeviceView } from "@shared/devices";
@@ -141,6 +142,12 @@ export async function world(
     windowsZip?: string;
     /** Whether the computer's administrator policy keeps it on stable releases, as the home heard it. */
     keepsStable?: (deviceId: string) => boolean;
+    /**
+     * The build this Mac says it runs, such as a build of the fork's release
+     * commit, and how it orders two release commits (`ReleaseCommitOrder`).
+     */
+    homeBuild?: BuildIdentity;
+    commitOrder?: CommitOrder;
   } = {},
 ) {
   const userData = scratchDir("infinitary-update-home-");
@@ -231,6 +238,12 @@ export async function world(
   /** Who hears each push of the list. */
   const listed = new Set<() => void>();
   let nudge: DeviceUpdateNudge | undefined;
+  /** This Mac's versions and build, which a case may move on as this Mac would restart on another build. */
+  const home: { app: string; contract: string; build?: BuildIdentity } = {
+    app: options.homeApp ?? HOME_APP,
+    contract: PROTOCOL_VERSION,
+    ...(options.homeBuild ? { build: options.homeBuild } : {}),
+  };
   const computers = new AskedComputers(asked, {
     pairing,
     work,
@@ -245,7 +258,8 @@ export async function world(
     resumeTasks: (deviceId) => {
       crew.push(`resumed ${deviceId}`);
     },
-    home: { app: options.homeApp ?? HOME_APP, contract: PROTOCOL_VERSION },
+    home,
+    ...(options.commitOrder ? { commitOrder: options.commitOrder } : {}),
     ...(options.keepsStable ? { keepsStable: options.keepsStable } : {}),
     canSend: () => homeApp !== null,
     download: async () =>
@@ -308,6 +322,9 @@ export async function world(
     nudge = new DeviceUpdateNudge({
       devices: () => computers.list(),
       homeApp: () => HOME_APP,
+      ...(options.homeBuild
+        ? { homeRelease: () => releaseName(home.app, home.build?.commit) }
+        : {}),
       failedHere: (deviceId) => computers.failedHere(deviceId),
       update: (deviceId) => {
         nudged.updates.push(deviceId);
@@ -431,6 +448,7 @@ export async function world(
   const view = () => computers.list().find((device) => device.id === deviceId);
   return {
     computers,
+    home,
     deviceId,
     /** This Mac's own data folder: its pairing, task record and journal. */
     userData,

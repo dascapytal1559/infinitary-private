@@ -1,4 +1,5 @@
-import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { type DeviceView, deviceLabel } from "@shared/devices";
 import {
@@ -41,6 +42,7 @@ import type { DeviceUpdateEvent } from "./computers";
 import { claimLink, HomeRouteMissingError } from "./dial";
 import { JoinedHome } from "./joinedHome";
 import { DevicePairing } from "./pairing";
+import { ReleaseCommitOrder } from "./releaseCommitOrder";
 import { RemoteLoginRefusedError } from "./remoteLogin";
 
 keepCrewGroupsOff();
@@ -911,5 +913,167 @@ describe("a computer that reaches its home through the home's SSH connection", (
     await expect(updateHere({ dataDir, grant })).resolves.toEqual({ restarts: false });
     expect(kept()).toBe("the home's own copy");
     expect(forward.carried()).toBe(2);
+  });
+});
+
+/**
+ * A build of the fork carries upstream's version, so it names its release's
+ * commit, and a Mac whose copy is a release of that version on another commit
+ * is ordered by the home's own checkout (FORK.md, "Work computers follow the
+ * home's commit"): older is updated by itself once per commit, and anything
+ * else is left as it is. The checkout here is a throwaway repository: upstream's release, the fork's two
+ * builds after it, and a commit beside them on another branch.
+ */
+describe("a Mac on the home's version, built from another commit", () => {
+  const GIT_ENV = {
+    ...process.env,
+    GIT_AUTHOR_NAME: "Test",
+    GIT_AUTHOR_EMAIL: "test@example.invalid",
+    GIT_COMMITTER_NAME: "Test",
+    GIT_COMMITTER_EMAIL: "test@example.invalid",
+  };
+
+  /** What a Mac's hello says of its system. */
+  const MAC = { system: "macos", chip: "arm64" } as const;
+
+  function checkout() {
+    const repo = scratchDir("infinitary-fork-checkout-");
+    const git = (...args: string[]) =>
+      execFileSync("git", args, { cwd: repo, encoding: "utf8", env: GIT_ENV }).trim();
+    const commit = (message: string) => {
+      git("commit", "--quiet", "--allow-empty", "-m", message);
+      return git("rev-parse", "HEAD");
+    };
+    git("init", "--quiet", "--initial-branch=main");
+    const release = commit("upstream's release");
+    const fork = commit("the fork's build");
+    const next = commit("the fork's next build");
+    git("checkout", "--quiet", "-b", "beside", release);
+    const beside = commit("a build on another branch");
+    return { repo, release, fork, next, beside };
+  }
+
+  /** A home that is a build of the fork at `fork`, whose order reads re-run the list and the nudge. */
+  async function forkHome(commits: ReturnType<typeof checkout>) {
+    let at: Awaited<ReturnType<typeof world>> | undefined;
+    let reads = 0;
+    const order = new ReleaseCommitOrder({
+      repo: commits.repo,
+      changed: () => {
+        reads += 1;
+        at?.computers.refresh();
+        if (at) at.nudge?.refresh(at.deviceId);
+      },
+    });
+    at = await world({
+      kept: true,
+      nudge: true,
+      fromAnotherMac: true,
+      homeBuild: { commit: commits.fork },
+      commitOrder: order.order,
+    });
+    return Object.assign(at, { reads: () => reads });
+  }
+
+  it("is updated by itself once when its commit is behind the home's, and then reads as the home's build", async () => {
+    const commits = checkout();
+    const at = await forkHome(commits);
+    const before = at.start({
+      appVersion: HOME_APP,
+      system: MAC,
+      build: { commit: commits.release },
+    });
+    expect(await before.ended).toBe("updated");
+    expect(at.kept()).toBe("the home's own copy");
+    expect(at.nudged.updates).toEqual([at.deviceId]);
+    // The copy it got is the home's own, which says the home's commit.
+    at.start({ appVersion: HOME_APP, system: MAC, build: { commit: commits.fork } });
+    await expect.poll(() => at.crew).toEqual([`paused ${at.deviceId}`, `resumed ${at.deviceId}`]);
+    expect(at.view()?.otherVersion).toBeUndefined();
+    expect(at.nudged.updates).toEqual([at.deviceId]);
+    expect(at.nudged.raised).toEqual([]);
+  });
+
+  it("is left as it is with no card when its commit is newer than the home's, beside it, or unknown here", async () => {
+    const commits = checkout();
+    const unknown = "205dcebba1581a0c8c33ae25cede2ed8986b27fc";
+    for (const [commit, than] of [
+      [commits.next, "newer"],
+      [commits.beside, undefined],
+      [unknown, undefined],
+    ] as const) {
+      const at = await forkHome(commits);
+      at.start({ appVersion: HOME_APP, system: MAC, build: { commit } });
+      // Named with its commit (`releaseName`), so the row says which build of the version it runs.
+      await expect
+        .poll(() => at.view()?.otherVersion?.app)
+        .toBe(`${HOME_APP}+${commit.slice(0, 7)}`);
+      // The order is read once, and the list looks again after it.
+      await expect.poll(() => at.reads()).toBe(1);
+      expect(at.view()?.otherVersion?.than).toBe(than);
+      expect(at.nudged.updates).toEqual([]);
+      expect(at.nudged.raised).toEqual([]);
+      expect(at.kept()).toBe("the copy it kept");
+    }
+  });
+
+  it("is left on its commit after Not now for the home's build, and updated once the home runs its next one", async () => {
+    const commits = checkout();
+    const at = await forkHome(commits);
+    const gap = `${HOME_APP}+${commits.fork.slice(0, 7)}>${HOME_APP}+${commits.release.slice(0, 7)}`;
+    at.nudged.chosen.set(
+      deviceUpdateCardId(at.deviceId),
+      deviceUpdateActionId(DEVICE_UPDATE_ACTIONS.notNow, gap),
+    );
+    const running = at.start({
+      appVersion: HOME_APP,
+      system: MAC,
+      build: { commit: commits.release },
+    });
+    await expect.poll(() => at.view()?.otherVersion?.than).toBe("older");
+    expect(at.nudged.updates).toEqual([]);
+    expect(at.nudged.raised).toEqual([]);
+
+    // This Mac restarts on its next build: Not now held the one before.
+    at.home.build = { commit: commits.next };
+    at.nudge?.refresh(at.deviceId);
+    await expect.poll(() => at.nudged.updates).toEqual([at.deviceId]);
+    expect(await running.ended).toBe("updated");
+    at.start({ appVersion: HOME_APP, system: MAC, build: { commit: commits.next } });
+    await expect
+      .poll(() => at.feed().at(-1))
+      .toBe(remoteLoginWords.updated({ name: "Mac mini", user: "builder" }, "running"));
+    expect(at.view()?.otherVersion).toBeUndefined();
+  });
+
+  it("is not sent a commit that did not start there again, and is sent the home's next one", async () => {
+    const commits = checkout();
+    const at = await forkHome(commits);
+    // The copy the home sent did not start there, and the watcher went back (computerUpdateTrial.test.ts).
+    writeFileSync(join(at.dataDir, "app", "went-back.json"), "{}");
+    const back = at.start({
+      appVersion: HOME_APP,
+      system: MAC,
+      build: { commit: commits.release },
+    });
+    const builder = { name: "Mac mini", user: "builder" };
+    await expect
+      .poll(() => at.feed().slice(-2))
+      .toEqual(remoteLoginWords.wentBack(builder, `${HOME_APP}+${commits.fork.slice(0, 7)}`));
+    await expect.poll(() => at.view()?.otherVersion?.than).toBe("older");
+    expect(at.computers.failedHere(at.deviceId)).toBe(true);
+    expect(at.nudged.updates).toEqual([]);
+    expect(at.nudged.raised).toEqual([]);
+
+    // This Mac restarts on its next build: that commit is sent, once.
+    at.home.build = { commit: commits.next };
+    at.nudge?.refresh(at.deviceId);
+    await expect.poll(() => at.nudged.updates).toEqual([at.deviceId]);
+    expect(at.computers.failedHere(at.deviceId)).toBe(false);
+    expect(await back.ended).toBe("updated");
+    at.start({ appVersion: HOME_APP, system: MAC, build: { commit: commits.next } });
+    await expect.poll(() => at.view()?.otherVersion).toBeUndefined();
+    await expect.poll(() => at.feed().at(-1)).toBe(remoteLoginWords.updated(builder, "running"));
+    expect(at.nudged.updates).toEqual([at.deviceId]);
   });
 });

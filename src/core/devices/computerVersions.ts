@@ -1,5 +1,11 @@
 import type { AppFollowReport } from "@shared/appFollow";
-import { type BuildIdentity, compareBuilds, sourceCommitOf } from "@shared/buildIdentity";
+import {
+  type BuildIdentity,
+  type CommitOrder,
+  compareBuilds,
+  releaseName,
+  sourceCommitOf,
+} from "@shared/buildIdentity";
 import { takesDownload, takesUpdate } from "@shared/contractFeatures";
 import {
   type DeviceAppVersion,
@@ -17,6 +23,8 @@ import type { WorkDevices } from "../placed/workDevices";
 
 type VersionOptions = {
   home?: { app?: string; contract: string; build?: BuildIdentity };
+  /** Orders two release commits in this Mac's own checkout (`ReleaseCommitOrder`). */
+  commitOrder?: CommitOrder;
   work: Pick<WorkDevices, "runningVersions" | "lacksTurnChange">;
 };
 
@@ -125,11 +133,20 @@ export function otherVersion(
   // names: it is compared by version alone, and never matched by build
   // (docs/devices.md, "Matching the home's build").
   const builds = !device.onThisMac;
-  const match = compareBuilds(builds ? home : { contract: home.contract, app: home.app }, {
-    contract: version.contract,
-    app: version.app,
-    ...(builds ? { build: version.build } : {}),
-  });
+  // A release's commit is matched only on another Mac, the one system this
+  // Mac's own bundle runs on; a fork build updates no other (FORK.md, "Other
+  // Macs get the fork's own build"), so those compare by version alone.
+  const homeBuild =
+    builds && (home.build?.source === true || device.system === "macos") ? home.build : undefined;
+  const match = compareBuilds(
+    { contract: home.contract, app: home.app, ...(homeBuild ? { build: homeBuild } : {}) },
+    {
+      contract: version.contract,
+      app: version.app,
+      ...(builds ? { build: version.build } : {}),
+    },
+    options.commitOrder,
+  );
   if (match.same) return undefined;
   const homeCommit = builds ? sourceCommitOf(home.build) : null;
   const source = match.target === "source" && homeCommit;
@@ -138,8 +155,13 @@ export function otherVersion(
     : takesUpdate(version.contract)
       ? "connection"
       : "command";
+  // Two builds of one version say which by their commits (`releaseName`).
+  const app =
+    version.app !== undefined && match.commits
+      ? releaseName(version.app, match.commits.other)
+      : version.app;
   return {
-    ...(version.app !== undefined ? { app: version.app } : {}),
+    ...(app !== undefined ? { app } : {}),
     ...(match.than ? { than: match.than } : {}),
     takesWork: version.takesWork && !options.work.lacksTurnChange(device.id),
     updateBy,

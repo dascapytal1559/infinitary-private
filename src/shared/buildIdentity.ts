@@ -39,7 +39,24 @@ export type BuildSide = {
  */
 export type BuildMatch =
   | { same: true }
-  | { same: false; target: "release" | "source"; than?: "older" | "newer" };
+  | {
+      same: false;
+      target: "release" | "source";
+      than?: "older" | "newer";
+      /**
+       * Two releases of one version built from different commits, a build of
+       * the fork and upstream's release or two builds of the fork (FORK.md,
+       * "Work computers follow the home's commit"): each one's commit.
+       */
+      commits?: { home: string; other: string };
+    };
+
+/**
+ * How one commit stands against another in the home's own history: `older`
+ * when `other` is an ancestor of `home`, `newer` when `home` is an ancestor
+ * of `other`, undefined when neither or not yet read.
+ */
+export type CommitOrder = (other: string, home: string) => "older" | "newer" | undefined;
 
 /** Whether a build is a run from source that names the commit it runs. */
 export function sourceCommitOf(build: BuildIdentity | undefined): string | null {
@@ -52,11 +69,13 @@ const orderOf = (order: number | null): "older" | "newer" | undefined =>
 /**
  * Compares a computer's build with the home's (`BuildMatch`). Two releases
  * compare by version as they always have. A home run from source names its
- * commit (only `pnpm dev`'s starter gives a home a build), and is matched by
- * commit, whatever the other runs. A home on a release brings a computer
- * that runs source back to that release.
+ * commit (`pnpm dev`'s starter), and is matched by commit, whatever the other
+ * runs. A home on a release brings a computer that runs source back to that
+ * release. A build of the fork names its release's commit too: two releases
+ * of one version that each name a commit are the same only on one commit,
+ * and are ordered only by `order`, since both carry the same version.
  */
-export function compareBuilds(home: BuildSide, other: BuildSide): BuildMatch {
+export function compareBuilds(home: BuildSide, other: BuildSide, order?: CommitOrder): BuildMatch {
   const contracts = orderOf(compareSemver(other.contract, home.contract));
   const homeCommit = sourceCommitOf(home.build);
   if (homeCommit) {
@@ -66,9 +85,31 @@ export function compareBuilds(home: BuildSide, other: BuildSide): BuildMatch {
   if (other.build?.source)
     return { same: false, target: "release", ...(contracts ? { than: contracts } : {}) };
   const apps = other.app !== undefined && home.app !== undefined;
-  if (apps ? other.app === home.app : other.contract === home.contract) return { same: true };
+  if (apps ? other.app === home.app : other.contract === home.contract) {
+    const commits = apps ? releaseCommits(home.build, other.build) : null;
+    if (!commits) return { same: true };
+    const than = order?.(commits.other, commits.home);
+    return { same: false, target: "release", ...(than ? { than } : {}), commits };
+  }
   const than = apps ? orderOf(compareSemver(other.app as string, home.app as string)) : contracts;
   return { same: false, target: "release", ...(than ? { than } : {}) };
+}
+
+/** Each side's release commit, when both name one and they differ. */
+function releaseCommits(
+  home: BuildIdentity | undefined,
+  other: BuildIdentity | undefined,
+): { home: string; other: string } | null {
+  if (!home?.commit || !other?.commit || home.source || other.source) return null;
+  return home.commit === other.commit ? null : { home: home.commit, other: other.commit };
+}
+
+/**
+ * A release named with its commit as the fork's What's new names a build
+ * (FORK.md, "Going live"): `0.8.20+6e0d6d6`; the version alone without one.
+ */
+export function releaseName(app: string, commit?: string | null): string {
+  return commit ? `${app}+${shortCommit(commit)}` : app;
 }
 
 /** A commit as Settings shows it: its first seven characters. */

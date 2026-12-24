@@ -109,6 +109,19 @@ export function isForkBuild(resourcesDir: string): boolean {
   return forkBuildIn(resourcesDir) !== null;
 }
 
+/**
+ * What a build of the fork says of itself to the computers it updates
+ * (FORK.md, "Work computers follow the home's commit"): its release's commit,
+ * which the source index its work computers read names too, wherever it
+ * runs, and the checkout it was made from; null for any other app.
+ */
+export function forkHomeBuild(
+  resourcesDir: string,
+): { build: { commit: string }; checkout: string } | null {
+  const build = forkBuildIn(resourcesDir);
+  return build ? { build: { commit: build.commit }, checkout: build.repo } : null;
+}
+
 function forkBuildIn(resourcesDir: string): ForkBuild | null {
   try {
     return forkBuildSchema.parse(JSON.parse(readFileSync(join(resourcesDir, FILE), "utf8")));

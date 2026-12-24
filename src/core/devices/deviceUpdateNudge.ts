@@ -60,6 +60,12 @@ export type DeviceUpdateNudgeOptions = {
   devices: () => DeviceView[];
   /** This computer's Firstmate version. */
   homeApp: () => string | undefined;
+  /**
+   * This computer's release as a computer's update gap names it, when that
+   * says more than its version: a build of the fork's, with its commit
+   * (`releaseName`), so Not now holds that commit alone.
+   */
+  homeRelease?: () => string | undefined;
   /** The card stack's host cards: raise, withdraw, and what resolved one. */
   cards: {
     raise(card: Omit<Card, "author" | "priority" | "status" | "createdAt">): void;
@@ -219,7 +225,7 @@ export class DeviceUpdateNudge {
       onThisMac: device.onThisMac,
       remoteLogin: device.remoteLogin,
       other,
-      homeApp: this.options.homeApp(),
+      homeApp: this.options.homeRelease?.() ?? this.options.homeApp(),
       system: device.system,
       systemPackage: device.systemPackage,
       packageOrder: device.packageOrder,

@@ -1,7 +1,7 @@
 import type { ActionActor } from "@shared/actions";
 import { APP_FOLLOW_ONLY, APP_UPDATE_LIVE, type AppFollowReport } from "@shared/appFollow";
 import type { AwakeLine } from "@shared/awake";
-import { sourceCommitOf } from "@shared/buildIdentity";
+import { releaseName, sourceCommitOf } from "@shared/buildIdentity";
 import { HERE, PLACE_SAID } from "@shared/deviceNames";
 import type { DeviceRestartResult } from "@shared/deviceRestart";
 import {
@@ -428,7 +428,7 @@ export class Computers {
       throw new Error(
         sourceCommitOf(this.options.home?.build)
           ? m.devicesSourceFailedHere({ device: wordedDeviceLabel(device) })
-          : remoteLoginWords.failedHere(device, this.options.home?.app ?? "").join(" "),
+          : remoteLoginWords.failedHere(device, this.homeRelease()).join(" "),
       );
     // A joined computer that reached this Mac's release while its package route's
     // question was open is done, even while a restart runs there from another window.
@@ -632,10 +632,23 @@ export class Computers {
 
   /**
    * What a computer is brought to, which a copy that did not start there is
-   * kept as: this Mac's commit when it runs source with one, else its version.
+   * kept as: this Mac's commit when it runs source with one or is a build of
+   * the fork that names its release's commit, else its version.
    */
   private homeTarget(): string | undefined {
-    return sourceCommitOf(this.options.home?.build) ?? this.options.home?.app;
+    return this.options.home?.build?.commit ?? this.options.home?.app;
+  }
+
+  /** This Mac's release as the feed names it: its version, with its commit for a build of the fork. */
+  private homeRelease(): string {
+    const build = this.options.home?.build;
+    return releaseName(this.options.home?.app ?? "", build?.source ? null : build?.commit);
+  }
+
+  /** The commit a computer runs, as this Mac's kind of build is matched (`compareBuilds`). */
+  private runsCommit(version: WorkDeviceVersion): string | null {
+    if (this.options.home?.build?.source) return sourceCommitOf(version.build);
+    return version.build?.source ? null : (version.build?.commit ?? null);
   }
 
   /** Something the list reads changed outside it, such as an SSH connection's state: pushed when it shows. */
@@ -929,21 +942,22 @@ export class Computers {
     const kept = pairing.failedUpdate(deviceId);
     // A commit kept is forgotten once that computer runs it, or this Mac runs another.
     if (kept && COMMIT.test(kept)) {
-      if (sourceCommitOf(version.build) === kept || kept !== this.homeTarget())
+      if (this.runsCommit(version) === kept || kept !== this.homeTarget())
         pairing.noteFailedUpdate(deviceId, null);
     } else if (kept && version.app && (compareSemver(version.app, kept) ?? -1) >= 0)
       pairing.noteFailedUpdate(deviceId, null);
     const failed = version.failedUpdate ? this.homeTarget() : undefined;
     if (!failed) return;
     if (COMMIT.test(failed)) {
-      if (sourceCommitOf(version.build) === failed) return;
+      if (this.runsCommit(version) === failed) return;
     } else if (version.app && (compareSemver(version.app, failed) ?? -1) >= 0) return;
     if (!pairing.noteFailedUpdate(deviceId, failed)) return;
     const device = pairing.list().find((entry) => entry.id === deviceId);
     if (!device) return;
-    const lines = COMMIT.test(failed)
-      ? [m.devicesSourceWentBack({ device: wordedDeviceLabel(device) })]
-      : remoteLoginWords.wentBack(device, failed);
+    const lines =
+      COMMIT.test(failed) && this.options.home?.build?.source
+        ? [m.devicesSourceWentBack({ device: wordedDeviceLabel(device) })]
+        : remoteLoginWords.wentBack(device, COMMIT.test(failed) ? this.homeRelease() : failed);
     for (const line of lines) this.sayDone(device, line, "warn");
   }
 
