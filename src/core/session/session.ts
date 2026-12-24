@@ -504,7 +504,12 @@ export type SessionEvent =
       fallback?: { from: { provider: string; id: string }; category?: string };
     };
 
-export type WritingModel = { model: string; modelEffort?: Reasoning["level"] };
+export type WritingModel = {
+  model: string;
+  /** Its `provider/id`, where the card keeps it to tell a later switch. */
+  modelId?: string;
+  modelEffort?: Reasoning["level"];
+};
 
 /** A live session. */
 export type ModelSession = {

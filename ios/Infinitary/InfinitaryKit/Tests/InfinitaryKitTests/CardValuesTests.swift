@@ -328,4 +328,33 @@ struct CardValuesTests {
         let earlier = try card(#"<section class="inf-plan-parts" data-inf-plan-parts><ol></ol></section><p>Three parts.</p>"#)
         #expect(earlier.captainSteps(merges: false) == [step])
     }
+
+    /// The captain's words: "we need to make task model always up to date, so if switch happens that should update", and
+    /// a chip "if card was drawn by a different model to task". The Mac's `cardHeadModels` rule.
+    @Test func theHeadNamesTheTasksModelAndAnotherWriterApart() throws {
+        func card(_ extra: [String: PhoneJSON]) throws -> PhoneCard {
+            try PhoneCard(.object([
+                "id": .string("card-retry"), "title": .string("Retry failed uploads"), "author": .string("crewmate"),
+                "body": .string("<p>Ready to build.</p>"), "actions": .array([]), "model": .string("Claude Sonnet 5.6"),
+            ].merging(extra) { $1 }))
+        }
+        func task(_ model: String) throws -> PhoneCardTask {
+            let row: [String: Any] = [
+                "id": "t1", "key": "EXP-1", "projectId": "p1", "parentId": NSNull(), "kind": "work", "title": "Retry failed uploads",
+                "status": "idle", "createdAt": 1, "startPolicy": "when-ready", "blockedBy": [], "waitingCardId": NSNull(),
+                "model": model, "modelLabel": "Claude Opus 5.6",
+            ]
+            return PhoneCardTask(try JSONDecoder().decode(PhoneTask.self, from: JSONSerialization.data(withJSONObject: row)))
+        }
+        let written = try card(["modelId": .string("anthropic/claude-sonnet-5-6")])
+        let switched = written.headModels(try task("anthropic/claude-opus-5-6"))
+        #expect(switched.head == "Claude Opus 5.6")
+        #expect(switched.writer == "Claude Sonnet 5.6")
+        #expect(written.headModels(try task("anthropic/claude-sonnet-5-6")).writer == nil)
+        // A card saved before cards kept a model id has nothing to compare.
+        #expect(try card([:]).headModels(try task("anthropic/claude-opus-5-6")).writer == nil)
+        // No task to read, and the first mate's own cards, keep the saved model on the head.
+        #expect(written.headModels(nil).head == "Claude Sonnet 5.6")
+        #expect(try card(["author": .string("firstmate")]).headModels(try task("anthropic/claude-opus-5-6")).head == "Claude Sonnet 5.6")
+    }
 }

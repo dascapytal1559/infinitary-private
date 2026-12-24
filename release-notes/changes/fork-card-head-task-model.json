@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "fork-card-head-task-model",
+      "kind": "improvement",
+      "title": "A card head names the task's current model",
+      "body": "After a task switches model, its card now names the new one at the top. A small chip by the revised time names the model that wrote the card when the two differ.",
+      "area": "fork",
+      "noPicture": "A fork build's note shows no pictures.",
+      "noDocsSite": "This fork publishes no help site.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

@@ -874,6 +874,9 @@ describe("the task protocol (task-system P3)", () => {
     tasks.turns.recordReport("a", { text: report });
     const detail = taskDetailSchema.parse(protocol.detail("a"));
     expect(detail.modelLabel).toBe("GPT-6 Sol");
+    // The captain's words: "we need to make task model always up to date", on the card head, which
+    // reads the board's row.
+    expect(protocol.board().tasks.find((row) => row.id === "a")?.modelLabel).toBe("GPT-6 Sol");
     expect(detail.outcomeSummary).toBe("the popup reads plainly.");
     expect(detail.activityLog.map((row) => [row.kind, row.text])).toEqual([
       ["created", expect.any(String)],

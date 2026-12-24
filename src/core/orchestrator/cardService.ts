@@ -698,6 +698,14 @@ export class CardService {
         // Decline joins after the change marks, which compare the author's versions.
         ...withAppDecline(this.evidence.withChanges(this.onTheStage(staged))),
         ...this.evidence.updateState(staged),
+        ...(staged.author === "crewmate" && staged.modelId
+          ? {
+              writtenAt: this.host.cardStore.writtenAt(
+                staged,
+                staged.body === this.cards.get(staged.id)?.body,
+              ),
+            }
+          : {}),
         seen: staged.lifecycleId
           ? this.host.cardStore.lastSeenOffer(staged.id, staged.lifecycleId) !== undefined
           : false,

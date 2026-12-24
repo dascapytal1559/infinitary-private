@@ -5,6 +5,7 @@ import {
   agentEffectSchema,
   type Card,
   cardAnswerer,
+  cardHeadModels,
   cardPresentation,
   cardSchema,
   cardsSnapshotSchema,
@@ -447,5 +448,37 @@ describe("stack order", () => {
       "low",
       "urgent",
     ]);
+  });
+});
+
+// The captain's words: "we need to make task model always up to date, so if switch happens that
+// should update", and a chip on the timestamp line "if card was drawn by a different model to task".
+describe("a card head's models", () => {
+  const written = {
+    author: "crewmate" as const,
+    model: "Claude Sonnet 5.6",
+    modelId: "anthropic/claude-sonnet-5-6",
+  };
+  const onOpus = { model: "anthropic/claude-opus-5-6", modelLabel: "Claude Opus 5.6" };
+
+  it("names the task's model on the head, and the writer apart only when they differ", () => {
+    expect(cardHeadModels(written, onOpus)).toEqual({
+      head: "Claude Opus 5.6",
+      writer: "Claude Sonnet 5.6",
+    });
+    expect(
+      cardHeadModels(written, { model: written.modelId, modelLabel: "Claude Sonnet 5.6" }),
+    ).toEqual({ head: "Claude Sonnet 5.6" });
+    // A card saved before cards kept a model id has nothing to compare.
+    expect(cardHeadModels({ ...written, modelId: undefined }, onOpus)).toEqual({
+      head: "Claude Opus 5.6",
+    });
+  });
+
+  it("keeps the saved model with no task model to name, and on the first mate's cards", () => {
+    const saved = { head: "Claude Sonnet 5.6" };
+    expect(cardHeadModels(written, { model: null })).toEqual(saved);
+    expect(cardHeadModels(written, undefined)).toEqual(saved);
+    expect(cardHeadModels({ ...written, author: "firstmate" }, onOpus)).toEqual(saved);
   });
 });

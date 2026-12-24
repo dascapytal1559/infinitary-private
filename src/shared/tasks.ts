@@ -614,6 +614,11 @@ const taskViewShape = {
   assignee: z.string().nullable(),
   model: z.string().nullable(),
   /**
+   * `model` by the name the captain knows it, which a card head draws; on a
+   * live task's row, absent from an older home.
+   */
+  modelLabel: z.string().nullable().optional(),
+  /**
    * The intelligence slot the task's crewmate is served on: its newest
    * routing decision's served slot - the weaker one when the ladder fell
    * back - or, on a row routed before `served` was recorded, the slot it

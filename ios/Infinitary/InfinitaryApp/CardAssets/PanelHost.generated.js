@@ -320768,6 +320768,17 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
      * card with no model to name and on every card written before it.
      */
     model: string().optional(),
+    /**
+     * The `provider/id` of the model that wrote this version of a crewmate's
+     * card, compared with its task's current model; absent on a card written
+     * before it was kept.
+     */
+    modelId: string().optional(),
+    /**
+     * When this version was written, where `createdAt` keeps the first one's
+     * time. Host-computed on the stage's snapshot, never an author's.
+     */
+    writtenAt: number().optional(),
     modelEffort: reasoningSchema.shape.level.optional(),
     /**
      * Where its task runs, for a crewmate's card from a task on a computer
@@ -336484,6 +336495,11 @@ ${FRAME_KEYBOARD_SCRIPT}
     partsStatus: _enum(["waiting", "interrupted", "working", "starting", "idle", "queued", "backlog"]).optional(),
     assignee: string().nullable(),
     model: string().nullable(),
+    /**
+     * `model` by the name the captain knows it, which a card head draws; on a
+     * live task's row, absent from an older home.
+     */
+    modelLabel: string().nullable().optional(),
     /**
      * The intelligence slot the task's crewmate is served on: its newest
      * routing decision's served slot - the weaker one when the ladder fell

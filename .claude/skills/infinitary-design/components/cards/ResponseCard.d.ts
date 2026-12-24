@@ -25,6 +25,11 @@ export interface ResponseCardProps {
    */
   revised?: React.ReactNode;
   /**
+   * The model that wrote the version shown, when its task has since moved to another: a small
+   * mono chip leading the revised line, which shows for it alone on an unrevised card.
+   */
+  writer?: string;
+  /**
    * The "You asked" line under the title and the revised line: "You asked · 9:10 AM" in mono xs
    * fg-3, then the captain's words in the grey bubble, sm fg-2, cut after two lines; the bubble
    * opens the whole message (`ResponseCard.prompt.md`, "The You asked line"). It may instead read

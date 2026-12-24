@@ -258,6 +258,8 @@ export const FIRSTMATE_CARD_EFFORT = contractChange("firstmate-card-effort");
 
 /** A first mate card's priority mark (`priority-card-mark.md`). */
 export const PRIORITY_CARD_MARK = contractChange("priority-card-mark");
+/** `Card.modelId` and `Card.writtenAt` (`card-writer-model.md`). */
+export const CARD_WRITER_MODEL = contractChange("card-writer-model");
 
 /**
  * A past card for its reader, which reads it strictly: one whose hello does not list
@@ -681,6 +683,8 @@ export type CardReads = {
   modelEffort?: boolean;
   /** Whether the view reads `Card.priorityCard` (`PRIORITY_CARD_MARK`). */
   priorityCard?: boolean;
+  /** Whether the view reads `Card.modelId` and `Card.writtenAt` (`CARD_WRITER_MODEL`). */
+  writerModel?: boolean;
 };
 
 function askedFor(asked: unknown, readsAskedReplied: boolean): unknown {
@@ -708,12 +712,16 @@ export function legacyCardSnapshot(value: unknown, reads: CardReads): unknown {
       answeredBy,
       modelEffort,
       priorityCard,
+      modelId,
+      writtenAt,
       actions,
       asked,
       ...card
     }) => ({
       ...card,
       ...(reads.modelEffort && modelEffort !== undefined ? { modelEffort } : {}),
+      ...(reads.writerModel && modelId !== undefined ? { modelId } : {}),
+      ...(reads.writerModel && writtenAt !== undefined ? { writtenAt } : {}),
       ...(priorityCard === undefined
         ? {}
         : reads.priorityCard
@@ -764,7 +772,8 @@ function readsEveryCardField(reads: CardReads): boolean {
     reads.fseventsdAutomatic === true &&
     reads.askedReplied === true &&
     reads.modelEffort === true &&
-    reads.priorityCard === true
+    reads.priorityCard === true &&
+    reads.writerModel === true
   );
 }
 
