@@ -248,6 +248,20 @@ export type TaskTempFilesOptions = {
   keep?: Pick<KeptWorkingFiles, "keptUntil" | "keepTemp" | "keepThere" | "keptThere">;
 };
 
+type Removal = {
+  notes: { removed: string; kept: string };
+  remove: () => Promise<TempRemoval>;
+};
+
+/** The data key each removal's note is found by, so it is written once. */
+const NOTES = { removed: "tempRemoved", kept: "tempKept" };
+/**
+ * Keys of its own for the folder a moved task left here: the computer it
+ * moved to answers its removal again after every start, so one shared key
+ * would drop whichever note came second.
+ */
+const LEFT_HERE_NOTES = { removed: "tempRemovedHere", kept: "tempKeptHere" };
+
 /**
  * Removes each closed task's provisioned temporary folder at the close, on
  * the computer it ran on last and here, where a task that moved off left
@@ -333,27 +347,37 @@ export class TaskTempFiles {
       const key = `${record.id}@${record.closedAt}`;
       if (this.cleared.has(key)) continue;
       this.retry.add(record.id);
-      // This computer first: a task that moved off it left its folder here
-      // (docs/helper.md, "What a move does with each thing a task holds"),
-      // which goes even while the computer it moved to is out of reach.
-      const here = await this.settle(record.id, record.closedAt, !!record.deviceId, () =>
-        this.removeHere(record),
-      );
-      const there =
-        !record.deviceId ||
-        (await this.settle(record.id, record.closedAt, false, () => this.removeThere(record)));
-      if (!here || !there) continue;
+      let clear = true;
+      for (const removal of this.removals(record))
+        if (!(await this.settle(record.id, record.closedAt, removal))) clear = false;
+      if (!clear) continue;
       this.cleared.add(key);
       this.retry.delete(record.id);
     }
+  }
+
+  /**
+   * One removal per computer that may hold the task's folder. A task that
+   * moved off this computer left its folder here (docs/helper.md, "What a
+   * move does with each thing a task holds"), which goes first, so it never
+   * waits for a computer out of reach.
+   */
+  private removals(record: TaskRetentionFields): Removal[] {
+    const { deviceId } = record;
+    const here = () => this.removeHere(record);
+    return deviceId
+      ? [
+          { notes: LEFT_HERE_NOTES, remove: here },
+          { notes: NOTES, remove: () => this.removeThere(record, deviceId) },
+        ]
+      : [{ notes: NOTES, remove: here }];
   }
 
   /** Runs one computer's removal and notes how it went; answers whether that computer is clear. */
   private async settle(
     taskId: string,
     closedAt: number,
-    leftHere: boolean,
-    remove: () => Promise<TempRemoval>,
+    { notes, remove }: Removal,
   ): Promise<boolean> {
     try {
       const result = await remove();
@@ -362,8 +386,8 @@ export class TaskTempFiles {
         return false;
       }
       if (result.status === "removed" && result.bytes > 0)
-        this.noteRemoved(taskId, closedAt, result.bytes, leftHere);
-      if (result.status === "kept") this.noteKept(taskId, closedAt, result.bytes, leftHere);
+        this.noteRemoved(taskId, notes.removed, closedAt, result.bytes);
+      if (result.status === "kept") this.noteKept(taskId, notes.kept, closedAt, result.bytes);
       return true;
     } catch (caught) {
       this.notePending(taskId, pendingReason(caught));
@@ -392,10 +416,10 @@ export class TaskTempFiles {
     );
   }
 
-  private async removeThere(record: TaskRetentionFields): Promise<TempRemoval> {
+  private async removeThere(record: TaskRetentionFields, deviceId: string): Promise<TempRemoval> {
     if (!this.options.removePlaced) return pending("its computer is out of reach");
     const keep =
-      record.closedAt !== null && record.deviceId && this.options.keepsThere?.(record.deviceId)
+      record.closedAt !== null && this.options.keepsThere?.(deviceId)
         ? (this.options.keep?.keepThere(record.id, record.closedAt) ?? undefined)
         : undefined;
     const result = await this.options.removePlaced(record, keep);
@@ -406,10 +430,7 @@ export class TaskTempFiles {
 
   // Each note is written once: the pass tries every task it could not clear
   // again, so its check reads the task's notes alone, never its history.
-  // The folder a moved task left here has a key of its own, since the
-  // computer it moved to answers the same removal again after every start.
-  private noteRemoved(taskId: string, closedAt: number, bytes: number, leftHere: boolean): void {
-    const key = leftHere ? "tempRemovedHere" : "tempRemoved";
+  private noteRemoved(taskId: string, key: string, closedAt: number, bytes: number): void {
     if (this.options.tasks.hasNoteWith(taskId, key, closedAt)) return;
     this.options.tasks.note(
       taskId,
@@ -421,8 +442,7 @@ export class TaskTempFiles {
     );
   }
 
-  private noteKept(taskId: string, closedAt: number, bytes: number, leftHere: boolean): void {
-    const key = leftHere ? "tempKeptHere" : "tempKept";
+  private noteKept(taskId: string, key: string, closedAt: number, bytes: number): void {
     if (this.options.tasks.hasNoteWith(taskId, key, closedAt)) return;
     const until = this.options.keep?.keptUntil(closedAt) ?? Number.POSITIVE_INFINITY;
     const line = keptTempNote(until, bytes);

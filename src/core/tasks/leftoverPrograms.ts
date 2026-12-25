@@ -454,12 +454,15 @@ export class LeftoverPrograms {
         : undefined;
     // A task on another computer has its working copy there, swept there; the
     // temporary folder it left here when it moved off goes at this close.
-    const folders = [
-      ...(!record.deviceId && record.worktreeDir && record.workspaceState === "present"
-        ? [record.worktreeDir]
-        : []),
-      join(taskFolder, TEMP_DIR_NAME),
-    ];
+    const temp = join(taskFolder, TEMP_DIR_NAME);
+    const folders = record.deviceId
+      ? [temp]
+      : [
+          ...(record.worktreeDir && record.workspaceState === "present"
+            ? [record.worktreeDir]
+            : []),
+          temp,
+        ];
     const report = await sweepLeftovers({
       taskFolder,
       ...(this.options.pauses
