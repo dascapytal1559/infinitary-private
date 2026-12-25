@@ -499,13 +499,16 @@ pnpm -C "$src" install --frozen-lockfile
 # release workflow packages it: its version stamped, nothing published, and no
 # signing by electron-builder, which would otherwise sign with upstream's
 # Developer ID hook. The bundle is signed below instead.
+# The bundling step goes through scripts/build.ts, as the release workflow's
+# `pnpm build` does, because that script alone holds the memory limit the app
+# needs: electron-vite started bare gets Node's own 4 GB and runs out.
 say "building the app"
 step build 2
 (
   cd "$src"
   node scripts/generate-messages.ts --compiled
   node scripts/build-tailscale.ts
-  pnpm exec electron-vite build
+  node scripts/build.ts
   # The app reads its own source only when this index names the version the app reports.
   INFINITARY_RELEASE_VERSION="$version" node scripts/generate-self-source.mjs
   # What changed since the installed app, which What's new shows on this build's

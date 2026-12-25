@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "fork-build-memory-limit",
+      "reason": "Internal: the fork's own build script bundles the app with the memory limit scripts/build.ts holds, so a build of main finishes again; the app it makes is the same."
+    }
+  ]
+}
