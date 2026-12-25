@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "fork-smaller-phone-image",
+      "reason": "Changes only how the fork builds the virtual Mac image its phone checks run in: the image drops simulators and tools the checks never open. The app is unchanged."
+    }
+  ]
+}

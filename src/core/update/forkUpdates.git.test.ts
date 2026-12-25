@@ -256,6 +256,22 @@ describe("the fork's updater", { timeout: 30_000 }, () => {
     expect((await checker.getStatus()).phase).toBe("installing");
   });
 
+  // The approved fork panel shows no button once "the update cannot be stopped", which the
+  // window reads from this phase, so it is not said while install still rereads main.
+  it("says no installing until the work is saved", async () => {
+    const f = await fork();
+    const checker = f.start();
+    await commit(f.repo, "ok", "next");
+    await pressAndWait(checker);
+
+    const pressed = checker.install();
+    const during = await checker.getStatus();
+
+    expect(during.phase).toBeUndefined();
+    expect(await pressed).toEqual({ ok: true });
+    expect((await checker.getStatus()).phase).toBe("installing");
+  });
+
   // Step 4 of that fix: the copy opened during an install ran from the old
   // bundle in the builds folder, and rebuilding the commit deleted it.
   it("builds and installs nothing while a go-live script is installing", async () => {

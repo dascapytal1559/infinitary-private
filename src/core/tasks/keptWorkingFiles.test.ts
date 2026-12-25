@@ -437,4 +437,57 @@ describe("a closed task's working files kept longer", () => {
       ["files", tasks.get("older")?.key],
     ]);
   });
+
+  // A move takes the hand-over files along (docs/helper.md, "What a move does with each thing a task
+  // holds"), so a moved task has each on both computers, and words from outside are kept on neither.
+  it("keep a moved task's temporary folder on both computers, and its files from outside on neither", async () => {
+    const { paths, tasks, reads, kept, now } = setup("30-days");
+    const task = seedTask(tasks, {
+      id: "moved",
+      title: "Footer colors",
+      status: "cancelled",
+      deviceId: "mini",
+    });
+    const folder = join(paths.crewmatesDir, "moved");
+    provisionTaskTemp(folder);
+    const handover = join(folder, TEMP_DIR_NAME, HANDOVER_IN_DIR_NAME);
+    mkdirSync(handover);
+    writeFileSync(join(handover, "sheet.csv"), "from outside");
+    writeFileSync(join(handover, "mine.txt"), "m".repeat(2048));
+    reads.saved("moved", "sheet.csv", "Google Sheets", now());
+    let inReach = false;
+    const outside: (string[] | undefined)[] = [];
+    const temps = new TaskTempFiles({
+      paths,
+      tasks,
+      deleteInBackground: () => {},
+      now,
+      keep: kept,
+      keepsThere: () => true,
+      removePlaced: async (_record, keep) => {
+        if (!inReach) throw new Error("This task's computer is out of reach.");
+        outside.push(keep?.outside);
+        return { status: "kept", bytes: 1024 };
+      },
+    });
+    await temps.sweep();
+    expect(existsSync(join(folder, TEMP_DIR_NAME))).toBe(false);
+    expect(
+      readdirSync(join(keptDir(paths, task.key), TEMP_DIR_NAME, HANDOVER_IN_DIR_NAME)),
+    ).toEqual(["mine.txt"]);
+
+    inReach = true;
+    await temps.sweep();
+    expect(outside).toEqual([["sheet.csv"]]);
+    expect(reads.filesOf("moved")).toEqual([]);
+    expect(
+      tasks
+        .timeline("moved")
+        .map((event) => event.text)
+        .filter((text) => text.startsWith("temporary files kept apart")),
+    ).toEqual([
+      "temporary files kept apart until 1970-05-11, 2 KB",
+      "temporary files kept apart until 1970-05-11, 1 KB",
+    ]);
+  });
 });

@@ -1,6 +1,6 @@
 import * as m from "@shared/i18n/messages.generated";
 import type { ForkUpdate, UpdateStatus } from "@shared/update";
-import { UPDATE_WORDS } from "@shared/updateWords";
+import { UPDATE_WORDS, UPDATE_WORK_WORDS } from "@shared/updateWords";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { ForkUpdatePart, trackPoints } from "./ForkUpdatePart";
@@ -90,7 +90,9 @@ describe("the fork's update step", () => {
     expect(step?.secondary).toBeUndefined();
   });
 
-  it("puts Cancel restart beside Restart while it saves running work", () => {
+  // The captain, 26 December 2026: "saving work shouldnt be a button here. restart should be
+  // in its place", then "there shouldnt be two buttons here".
+  it("offers Cancel restart alone while it saves running work", () => {
     const built = { ...MOVED, built: { commit: "326c2e7" }, unbuilt: 0 };
     const step = forkStep(
       status(built, { work: { state: "saving", tasks: ["Fix login"] } }),
@@ -98,10 +100,31 @@ describe("the fork's update step", () => {
     );
     expect(step).toMatchObject({
       state: "saving",
-      primary: { action: "install", pending: UPDATE_WORDS.saving },
-      secondary: { action: "later", label: m.updateForkRestartLater() },
+      primary: { action: "later", label: m.updateForkRestartLater() },
       waiting: ["Fix login"],
     });
+    expect(step?.primary?.pending).toBeUndefined();
+    expect(step?.secondary).toBeUndefined();
+  });
+
+  // The design approved for that ask: between the press and the save the button keeps its word.
+  it("keeps Restart's own word, unavailable, between the press and the save", () => {
+    const built = { ...MOVED, built: { commit: "326c2e7" }, unbuilt: 0 };
+    expect(forkStep(status(built), { ...pressed, busy: true })?.primary).toEqual({
+      action: "install",
+      label: UPDATE_WORDS.ready,
+      pending: UPDATE_WORDS.ready,
+    });
+  });
+
+  // The same design: "Once saving ends and the update cannot be stopped, no button shows
+  // and the line says it is updating."
+  it("offers no button once the update cannot be stopped, and says it is updating", () => {
+    const built = { ...MOVED, built: { commit: "326c2e7" }, unbuilt: 0 };
+    const step = forkStep(status(built, { phase: "installing" }), { ...pressed, busy: true });
+    expect(step).toMatchObject({ state: "updating", headline: UPDATE_WORK_WORDS.updating });
+    expect(step?.primary).toBeUndefined();
+    expect(step?.secondary).toBeUndefined();
   });
 
   it("turns a failed build's headline to a problem and offers Build main again", () => {
@@ -251,8 +274,8 @@ describe("the fork's update part", () => {
     expect(done).not.toContain('data-update-action="build"');
   });
 
-  // "Cancel restart button should also be in its own row, preferably above all of the conditional worker statuses."
-  it("puts Cancel restart in its own row below the graph, above the waiting lines", () => {
+  // "restart should be in its place": Cancel restart stands where Restart did, at the kept build.
+  it("puts Cancel restart alone at the kept build while work saves, the waiting work below", () => {
     const saving = html(
       <ForkUpdatePart
         status={status(
@@ -262,10 +285,12 @@ describe("the fork's update part", () => {
         now={NOW}
       />,
     );
-    const row = saving.match(/<div data-update-later-row=""[^>]*>[\s\S]*?<\/button><\/div>/)?.[0];
-    expect(text(row ?? "").trim()).toBe(m.updateForkRestartLater());
+    const at = actionsHtml(saving, "built main");
+    expect(at).toContain('data-update-action="later"');
+    expect(text(at)).toContain(m.updateForkRestartLater());
+    expect(saving.match(/data-update-action="(?!check)/g)).toHaveLength(1);
     expect(saving).toMatch(
-      /data-fork-track=""[\s\S]*data-update-later-row=""[\s\S]*data-update-line=""[\s\S]*data-update-waiting=""/,
+      /data-fork-track=""[\s\S]*data-update-line=""[\s\S]*data-update-waiting=""/,
     );
   });
 

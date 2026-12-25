@@ -127,6 +127,7 @@ Those stay past the close, so a steer after it still hands them, and go with the
 The folder stays while the task is working, idle, paused, or waiting for review or a merge; only caches their tools mark as rebuildable go sooner ("A resting task's files" below).
 A failure that leaves the task resumable does not remove it.
 When the task is done or dropped, including a merge, a discard, an answered task, or a cancellation or failure that closes the record, removal starts after the task's writers have stopped.
+A task that moved off the first mate's computer left its temporary folder here (`docs/helper.md`, "What a move does with each thing a task holds"), so its close removes that one too, by the same rules and with its own timeline note, even while the computer it moved to is out of reach.
 There is no seven-day wait, and a live task built on this one does not hold the folder: anything a successor needs has to be in evidence before the close.
 A person who keeps working files longer gets the folder moved apart at the close instead ("Keeping working files longer" below); a successor still reads evidence, never that copy.
 A cancellation or a terminal failure can remove the folder without a last chance to copy files out; the instructions say so.
@@ -228,7 +229,7 @@ While the choice is longer than a week and its time has not ended, the two momen
 - evidence and the crewmate's other leftovers, after the week and any live hold.
   The folder and each task's folder in it are owner-only.
   Each task's folder holds a note, `ABOUT THESE FILES.txt`, saying whose files they are, that they are not the task's record, and until when they stay.
-  The timeline says what moved and until when, in one quiet note per moment (`keptFiles` or `tempKept` in its data, with `keptUntil`).
+  The timeline says what moved and until when, in one quiet note per moment (`keptFiles` or `tempKept` in its data, or `tempKeptHere` for the temporary folder a moved task left here, with `keptUntil`).
   When a pass comes after the chosen time already ended, such as after the app was off, the files go as above.
 
 Three things are never kept:
@@ -253,6 +254,7 @@ A task on another computer keeps its files apart there, at the same moments, whe
 Its `inf:session:clean-temp` at the close and its `inf:session:clean-files` after the week carry a `keep`: the task's key, title and close, when the chosen time ends, the home's clock, the person's last Remove and the hand-over files the outside-data ledger names.
 That computer then moves what the order would delete into its own `kept-files/<task key>/` in its work folder, owner-only, beside the same note, through the same `KeptFilesStore` (`docs/helper.md`, "Kept working files").
 The same three things are never kept there: the task folder's own parts, what the app derives (with that computer's background job rows, `jobs.json`), and words from outside, which go first; the home's ledger forgets the files the order named once the computer answers that the temporary folder was kept.
+A task that moved there left its temporary folder on the first mate's computer too, whose copy is kept here at the close; the ledger still names its files from outside until that computer answers, since it holds them as well.
 The timeline says what moved and until when, as for a task here, with the computer's id in the note's data.
 
 The home's clock alone ends kept files there (`KeptFilesElsewhere` in `src/core/tasks/keptFilesElsewhere.ts`).
@@ -381,6 +383,7 @@ X's words (`x-data`) follow the same clock under X's own label: 30 days (`X_DATA
 
 A file from outside saved into a task's hand-over folder, such as a Gmail attachment (`save_attachment`, [Integrations](integrations.md#google)), goes on the same clock: `OutsideReads` keeps its kept name, kind and time per task, and the pass that replaces that task's words removes each due file, or the delete removes it at once.
 On a computer that runs work the pass names the due files in `inf:session:delete-outside`'s `files`, and that computer removes them first, whatever its conversation is doing.
+A task that moved there left its hand-over folder on the first mate's computer too, so the pass removes the due files from it first, even while that computer is out of reach; the ledger names them until that computer answers.
 The task's close removes the folder sooner.
 Words a crewmate read inside such a file are not fenced, so no pass finds them; Google's notice says so.
 
@@ -390,7 +393,7 @@ A passage is one fenced span with the reminder lines before and after it that na
 Each span is dated by the moment in its own opening mark, so an older answer goes and a newer one beside it stays.
 An answer saved before the fence existed carries no marks: a delete finds it by the call that fetched it, the first mate's `use_integration` or a crewmate's `infinitary-integrations-axi call` naming that integration, and replaces the whole answer.
 A kept conversation is rewritten line by line, keeping every other line byte for byte, through a temporary file and one rename, and keeps its file times: the live copy of a Claude conversation left in several login folders is the one written last (`docs/claude-client.md`), so a rewrite never dates a frozen copy now.
-A pass lists each Claude login folder's `projects/` once, the first time a conversation on this computer needs it, a folder at a time with the app's other work let in between reads, and asks whether a conversation is working before it lists anything (`ClaudeFiles.list`).
+A pass lists each Claude login folder's `projects/` once, the first time a conversation needs the files the Claude client keeps on this computer, a folder at a time with the app's other work let in between reads, and asks whether a conversation is working before it lists anything (`ClaudeFiles.list`).
 A pass reads each file of a conversation 1 MiB at a time into one buffer,
 letting the app's other work run between pieces,
 and keeps only the lines it would change (`src/core/integrations/outsideDataFiles.ts`):
@@ -429,6 +432,10 @@ It marks that conversation so before letting go of its own session, and words al
 While this Mac's own turn on it has not ended, the cleanup asks nothing, marks nothing and leaves no release for that turn's end; a later pass cleans it.
 This Mac then copies each file that computer changed whole into its own copy of the record, written beside it and renamed into place once whole, and with them any file of its copy that still holds due words, so a pass a drop cut short is finished on the next.
 The answers this Mac kept for that conversation's callbacks (`crewmates/<taskId>/placed/calls.jsonl`) are replaced here first, whatever that computer can do.
+A task that moved there left the Claude client's own files for its earlier conversations on this computer, which that computer never sees, so the pass replaces what is due in them before it asks (`SavedOutsideData.clearLeftHere`).
+A move opens a new conversation, so no client here opens those files again and nothing is let go of for them.
+While that computer is out of reach the pass comes back every minute, but reads those files again at most once an hour, the ledger's grain, or on a delete.
+One that could not be written is tried again on a later sweep, and never keeps that computer from being asked.
 A computer out of reach or on another contract major is asked again on a later sweep: its own record, and this Mac's copy of it, keep the words until then, since this Mac's copy follows that record by where each file ends and can only take it whole once that computer has replaced them; the answers kept for its callbacks go at once.
 A computer no longer on the list has nothing more to copy, so this Mac's copy is replaced here, as a task of its own is.
 

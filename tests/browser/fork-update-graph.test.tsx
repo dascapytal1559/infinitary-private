@@ -220,7 +220,58 @@ test("keeps the graph in place while a save adds its line, Cancel restart and th
   });
   expect(saving.querySelectorAll("[data-update-waiting]")).toHaveLength(2);
   expect(graphTop(saving)).toBe(graphTop(idle));
+  // With no button once updating, the line stays where the save had it.
+  const lineTop = (host: HTMLElement) =>
+    rect(host.querySelector("[data-update-line]") as Element).top - rect(host).top;
+  const updating = draw(built, 380, { phase: "installing" });
+  expect(updating.querySelector("[data-fork-actions-at]")).toBeNull();
+  expect(lineTop(updating)).toBeCloseTo(lineTop(saving), 0);
 });
+
+// The approved fork panel (26 December 2026): Restart becomes Cancel restart in the same
+// place, and "A double-click on Restart must not cancel it".
+test.each([380, 520])(
+  "puts Cancel restart where Restart was at %s px, and a double-click does not press it",
+  async (width) => {
+    const built = { ...FORK, built: FORK.main, unbuilt: 0 };
+    const earlier = { ...built, main: { commit: "c0ffee1", at: NOW }, unbuilt: 1 };
+    for (const fork of [built, { ...earlier, built: FORK.main }]) {
+      const pressed: string[] = [];
+      const host = document.createElement("div");
+      host.style.cssText = `width:${width}px;box-sizing:border-box;padding:14px 16px;margin:40px`;
+      document.body.append(host);
+      const root = createRoot(host);
+      const show = (over: Partial<UpdateStatus>) =>
+        flushSync(() =>
+          root.render(
+            <ForkUpdatePart
+              status={status(fork, over)}
+              now={NOW}
+              onAction={(action) => {
+                pressed.push(action);
+                if (action === "install") show({ work: { state: "saving", tasks: [] } });
+              }}
+            />,
+          ),
+        );
+      roots.push({ unmount: () => root.unmount(), host });
+      show({});
+      const restart = host.querySelector("[data-update-action=install]") as HTMLElement;
+      const before = rect(restart);
+      await userEvent.dblClick(restart);
+      const cancel = host.querySelector("[data-update-action=later]") as HTMLElement;
+      const after = rect(cancel);
+      expect(pressed).toEqual(["install"]);
+      expect(after.top).toBeCloseTo(before.top, 0);
+      expect(after.height).toBeCloseTo(before.height, 0);
+      // Centred on the same point, or flush with the same edge where the point is the last.
+      const centred = Math.abs(after.left + after.width / 2 - (before.left + before.width / 2));
+      expect(Math.min(centred, Math.abs(after.right - before.right))).toBeLessThanOrEqual(0.5);
+      await userEvent.click(cancel);
+      expect(pressed).toEqual(["install", "later"]);
+    }
+  },
+);
 
 /** The notice as it opens: the part inside a panel that grows from `--scale-pop`, as the update indicator's does. */
 function Opening({ status: drawn }: { status: UpdateStatus }) {

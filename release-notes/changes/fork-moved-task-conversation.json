@@ -1,0 +1,17 @@
+{
+  "entries": [
+    {
+      "id": "fork-moved-task-conversation",
+      "kind": "fix",
+      "title": "A moved task's earlier conversation is cleared when due",
+      "body": "Deleting Google or X content, or reaching its 30 days, now also clears those words from the Claude conversation files that a task left on the first mate's computer when it moved to another one.",
+      "area": "fork",
+      "noPicture": "A fork build's note shows no pictures.",
+      "noDocsSite": "This fork publishes no help site.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

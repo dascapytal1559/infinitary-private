@@ -1,6 +1,7 @@
 import { createHash, randomBytes } from "node:crypto";
 import {
   appendFileSync,
+  chmodSync,
   copyFileSync,
   existsSync,
   mkdirSync,
@@ -8,9 +9,10 @@ import {
   writeFileSync,
 } from "node:fs";
 import { appendFile, open, readFile } from "node:fs/promises";
-import { dirname, join } from "node:path";
+import { basename, dirname, join } from "node:path";
 import { GOOGLE_DATA_KEPT, NOTICE_ACCEPTED } from "@shared/integrations";
 import { fencedAnswer, fencedSpans, GOOGLE_DATA_FENCE } from "@shared/outsideData";
+import { RUNS_ON_THIS_MAC } from "@shared/repos";
 import { outsideDataDeletedNote } from "@shared/savedOutsideData";
 import { X_CONTENT, X_DATA_FENCE, X_DATA_KEPT_DAYS } from "@shared/x";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -432,6 +434,175 @@ describe("words from outside in saved conversations", () => {
     await w.saved.sweep();
     expect(w.placed.calls.at(-1)).toEqual({ task: "task-3", files: [there] });
     expect(w.reads.filesOf("task-3")).toEqual([]);
+  });
+
+  // INF-1007: "Deleting Google or X content, or reaching its 30 days, also
+  // removes the copy of a saved file that a moved task left on the first
+  // mate's computer." A move copies the hand-over folder and leaves this one.
+  it("remove the copy a moved task left on this computer once due or deleted, even while the computer it moved to is out of reach", async () => {
+    const w = await world();
+    const first = await w.crewSaves("task-1", randomBytes(4_096));
+    w.clock.now += 20 * DAY;
+    const second = await w.crewSaves("task-1", randomBytes(2_048));
+    const mini = "875ece86-3e09-4c54-a108-15fafad9b31b";
+    w.tasks.placement.commitComputerMove("task-1", {
+      deviceId: mini,
+      repoDir: "",
+      worktreeDir: "",
+      branch: "inf/answer-lena",
+      move: { from: RUNS_ON_THIS_MAC, to: mini, by: "captain", at: w.clock.now, phase: "retiring" },
+      actor: "captain",
+      text: "You moved it to Kun's Mac mini",
+    });
+    const listed = () => w.reads.filesOf("task-1").map((entry) => entry.file);
+    const both = [basename(first), basename(second)];
+
+    w.clock.now += 9 * DAY;
+    await w.saved.sweep();
+    expect([existsSync(first), existsSync(second)]).toEqual([true, true]);
+
+    // Past day 30 of the first: gone here, and still listed for the copy there.
+    w.clock.now += 1 * DAY + 2 * 60 * 60 * 1000;
+    w.placed.answers.push({ computer: "Kun's Mac mini", until: "reach" });
+    await w.saved.sweep();
+    expect([existsSync(first), existsSync(second)]).toEqual([false, true]);
+    expect(listed()).toEqual(both);
+
+    w.placed.answers.push({ computer: "Kun's Mac mini", until: "reach" });
+    await w.saved.deleteNow(GOOGLE_DATA_FENCE);
+    expect(existsSync(second)).toBe(false);
+    expect(listed()).toEqual(both);
+
+    // Back in reach, that computer is still asked for both.
+    w.placed.answers.push("unchanged");
+    await w.saved.sweep();
+    expect(w.placed.calls.at(-1)).toEqual({ task: "task-1", files: both });
+    expect(listed()).toEqual([]);
+  });
+
+  /**
+   * A Claude crewmate that read Lena's message on this computer and then
+   * moved to another: the client's transcript, with an output it saved
+   * beside it, and the app's copy of the transcript stay here, and the move
+   * opened a new conversation there, whose record is copied here.
+   */
+  async function movedAfterReading(w: Awaited<ReturnType<typeof world>>, reads: number) {
+    const transcript = join(
+      w.claudeConfigDir,
+      "projects",
+      encodeClaudeProjectDir(w.claudeWork),
+      `${SESSION}.jsonl`,
+    );
+    const spilled = join(dirname(transcript), SESSION, "tool-results", "toolu_00.txt");
+    for (let read = 0; read < reads; read += 1) {
+      if (read > 0) w.clock.now += 20 * DAY;
+      const answer = await w.crewReads("task-2");
+      if (read === 0) w.append(spilled, answer);
+      w.append(
+        transcript,
+        JSON.stringify({
+          type: "user",
+          message: {
+            role: "user",
+            content: [
+              {
+                tool_use_id: `toolu_0${read}`,
+                type: "tool_result",
+                content: answer,
+                is_error: false,
+              },
+            ],
+          },
+          uuid: `20a0d61d-9631-49d0-aff2-69f6f2579bd${read}`,
+          timestamp: new Date(w.clock.now).toISOString(),
+          sessionId: SESSION,
+        }),
+      );
+    }
+    const copies = new SessionRecordStore(crewmateSessionsDir(w.paths, "task-2"));
+    expect(await copies.mirror(SESSION, transcript)).toMatchObject({ kind: "copied" });
+    const mini = "875ece86-3e09-4c54-a108-15fafad9b31b";
+    w.tasks.placement.commitComputerMove("task-2", {
+      deviceId: mini,
+      repoDir: "",
+      worktreeDir: "",
+      branch: "inf/file-the-invoice",
+      move: { from: RUNS_ON_THIS_MAC, to: mini, by: "captain", at: w.clock.now, phase: "retiring" },
+      actor: "captain",
+      text: "You moved it to Kun's Mac mini",
+    });
+    w.tasks.turns.setSessionFile("task-2", "7c1e52aa-90d4-4b6f-8f0e-2f6f0c9b1d35");
+    return { transcript, spilled, copy: copies.transcriptPath(SESSION) };
+  }
+
+  const away: PlacedOutsideVisit = { computer: "Kun's Mac mini", until: "reach" };
+
+  // INF-1014: "Deleting Google or X content, or reaching its 30 days, also
+  // replaces those words in the Claude conversation files a moved task left
+  // on the first mate's computer."
+  it("replace what a moved task's Claude client kept on this computer once due or deleted, even while the computer it moved to is out of reach", async () => {
+    const w = await world();
+    const left = await movedAfterReading(w, 2);
+    const words = (file: string) =>
+      readFileSync(file, "utf8").split("Payment is due by Nov 4").length - 1;
+    const perRead = words(left.spilled);
+    expect([perRead > 0, words(left.transcript)]).toEqual([true, 2 * perRead]);
+
+    // Past day 30 of the first read: gone here, and the second read stays.
+    w.clock.now += 10 * DAY + 2 * 60 * 60 * 1000;
+    w.placed.answers.push(away);
+    await w.saved.sweep();
+    expect([words(left.spilled), words(left.transcript)]).toEqual([0, perRead]);
+    expect(readFileSync(left.spilled, "utf8")).toContain(NOTE);
+    // The app's copy follows that computer's record, so it waits for its answer.
+    expect(words(left.copy)).toBe(2 * perRead);
+
+    // INF-14728: visited each minute while that computer is away, it lists the login folders once.
+    for (let minute = 0; minute < 3; minute += 1) {
+      w.clock.now += 60_000;
+      w.placed.answers.push(away);
+      await w.saved.sweep();
+    }
+    expect(w.placed.calls).toHaveLength(4);
+    expect(w.listings.count).toBe(1);
+
+    w.placed.answers.push(away);
+    await w.saved.deleteNow(GOOGLE_DATA_FENCE);
+    expect(words(left.transcript)).toBe(0);
+    expect(readFileSync(left.transcript, "utf8").trimEnd().split("\n")).toHaveLength(2);
+
+    // Back in reach, that computer is still asked, and once it answers no longer.
+    w.placed.answers.push("unchanged");
+    for (let minute = 0; minute < 2; minute += 1) {
+      w.clock.now += 60_000;
+      await w.saved.sweep();
+    }
+    expect(w.placed.calls).toHaveLength(6);
+  });
+
+  // INF-1094: "Gmail and Calendar content a crewmate read on another computer
+  // that runs work is replaced with the same note", whatever this computer's
+  // own files do.
+  it("ask the computer a task moved to even when its files here cannot be written yet, and replace those on a later pass", async () => {
+    const w = await world();
+    const { transcript } = await movedAfterReading(w, 2);
+    // This hour's sweep already cleared what day 30 made due here.
+    w.clock.now += 10 * DAY + 2 * 60 * 60 * 1000;
+    w.placed.answers.push(away);
+    await w.saved.sweep();
+
+    chmodSync(dirname(transcript), 0o500);
+    cleanup.push(() => chmodSync(dirname(transcript), 0o700));
+    w.placed.answers.push("changed");
+    expect(await w.saved.deleteNow(GOOGLE_DATA_FENCE)).toEqual({ conversations: 0, waiting: 1 });
+    expect(w.placed.calls.map((call) => call.task)).toEqual(["task-2", "task-2"]);
+    expect(readFileSync(transcript, "utf8")).toContain(LENA.subject);
+
+    chmodSync(dirname(transcript), 0o700);
+    w.clock.now += 60_000;
+    w.placed.answers.push("unchanged");
+    await w.saved.sweep();
+    expect(readFileSync(transcript, "utf8")).not.toContain(LENA.subject);
   });
 
   it("wait for a crewmate still working, and clean its conversation once it pauses", async () => {

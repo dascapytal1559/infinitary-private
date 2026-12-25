@@ -326,6 +326,7 @@
         "!tests/fork-change-log.test.ts",
         "!tests/fork-release-phone.test.ts",
         "!tests/fork-phone-power-check.test.ts",
+        "!tests/fork-image.test.ts",
         "!src/core/placed/startingApps.integration.test.ts",
         "!src/core/terminalStep/administratorRun.integration.test.ts",
         "!src/core/pi/bedrockConnection.integration.test.ts",

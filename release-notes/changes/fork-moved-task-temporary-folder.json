@@ -1,0 +1,17 @@
+{
+  "entries": [
+    {
+      "id": "fork-moved-task-temporary-folder",
+      "kind": "fix",
+      "title": "A moved task's temporary folder goes at its close",
+      "body": "When a task that moved to another of your computers closes, the temporary folder it left on the first mate's computer is removed too, and the next start clears those left by tasks already closed.",
+      "area": "fork",
+      "noPicture": "A fork build's note shows no pictures.",
+      "noDocsSite": "This fork publishes no help site.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

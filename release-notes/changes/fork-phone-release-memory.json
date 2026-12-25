@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "fork-phone-release-memory",
+      "reason": "Internal: the fork's phone release steps say how much memory to declare for the build, whose printed peak leaves Xcode's compiler out; nothing in the app changes."
+    }
+  ]
+}

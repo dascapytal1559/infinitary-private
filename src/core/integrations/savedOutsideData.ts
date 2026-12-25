@@ -17,14 +17,16 @@ import { HANDOVER_IN_DIR_NAME } from "../tasks/handoverFiles";
 import {
   ClaudeFiles,
   ClearedFiles,
+  clientFiles,
   conversationFiles,
   type DueKind,
   dueRule,
+  rewrite,
   sessionIdsIn,
   textFilesUnder,
   writeDue,
 } from "./outsideDataFiles";
-import { FIRSTMATE_READER, type OutsideReads } from "./outsideReads";
+import { FIRSTMATE_READER, type OutsideReads, READ_HOUR_MS } from "./outsideReads";
 
 /**
  * Words from outside, kept no longer than their kind declares (INF-952,
@@ -39,7 +41,8 @@ import { FIRSTMATE_READER, type OutsideReads } from "./outsideReads";
  * Every file and every other line stays; the captain's D2 keeps sessions,
  * and their answer on INF-952 chose replacing a passage over removing one.
  * A crewmate's conversation on a computer that runs work is replaced there,
- * through that computer, with this Mac's copy of its record (`placed`).
+ * through that computer, with this Mac's copy of its record (`placed`), and
+ * what the Claude client kept here before it moved is replaced here.
  *
  * `sweep` replaces what is past its kind's days, reading only the
  * conversations the ledger names; `deleteNow` replaces everything read so
@@ -131,6 +134,8 @@ export class SavedOutsideData {
   private pass: Promise<unknown> = Promise.resolve();
   /** What a visit still to be finished need not read again, by conversation. */
   private readonly unfinished = new Map<string, ClearedFiles>();
+  /** The ledger hour each moved task's Claude files here were last cleared to (`clearLeftHere`). */
+  private readonly leftClearedTo = new Map<string, number>();
 
   constructor(private readonly options: SavedOutsideDataOptions) {}
 
@@ -228,7 +233,7 @@ export class SavedOutsideData {
       })),
       legacy: this.options.legacy(),
     };
-    // Listed once a visit first needs it: a pass that reaches only computers that run work lists nothing.
+    // Listed once a visit first needs it: a pass that needs no Claude file here lists nothing.
     let listed: Promise<ClaudeFiles> | undefined;
     const claude = () => {
       listed ??= ClaudeFiles.list(this.options.claudeConfigDirs());
@@ -284,26 +289,29 @@ export class SavedOutsideData {
         .filesOf(reader)
         .filter((entry) => entry.at <= (cutoffs.get(entry.label) ?? cutoff))
         .map((entry) => entry.file);
+      // A task that moved off this computer left its hand-over folder here, so
+      // the files here go first, whether or not the computer it runs on is in reach.
+      const dir = join(crewmateTempDir(this.options.paths, record.id), HANDOVER_IN_DIR_NAME);
+      for (const file of dueSaved) await rm(join(dir, file), { force: true });
+      const conversation = {
+        dir: crewmateSessionsDir(this.options.paths, record.id),
+        ...(record.sessionFile ? { token: record.sessionFile } : {}),
+      };
       if (record.deviceId) {
+        const here = await this.clearLeftHere(reader, conversation, due, claude, full, cutoff);
         // Its conversation is on the computer that runs it: that computer replaces it there.
         const there = await this.options.placed(record, due, dueSaved);
         if (typeof there === "string" && there !== "gone")
           this.options.reads.removed(reader, dueSaved);
+        if (there === "changed" || there === "unchanged")
+          return here === "unchanged" ? there : here;
         if (there !== "gone") return there;
         // That computer is no longer on the list, so this Mac's copy is all that is left.
-      } else if (dueSaved.length > 0) {
-        const dir = join(crewmateTempDir(this.options.paths, record.id), HANDOVER_IN_DIR_NAME);
-        for (const file of dueSaved) await rm(join(dir, file), { force: true });
+      } else {
+        this.leftClearedTo.delete(reader);
         this.options.reads.removed(reader, dueSaved);
       }
-      filesOf = (listed) =>
-        conversationFiles(
-          {
-            dir: crewmateSessionsDir(this.options.paths, record.id),
-            ...(record.sessionFile ? { token: record.sessionFile } : {}),
-          },
-          listed,
-        );
+      filesOf = (listed) => conversationFiles(conversation, listed);
     }
     // Asked before listing: a conversation still working is visited again on the next minute's sweep.
     if (this.options.conversations.busy(reader)) return "waiting";
@@ -360,6 +368,43 @@ export class SavedOutsideData {
       const folders = file.split(sep);
       return ids.some((id) => name.startsWith(id) || folders.includes(id));
     };
+  }
+
+  /**
+   * The Claude client's own files a task left here when it moved to another
+   * computer, which no visit there reaches. The move opened a new
+   * conversation there, so no client here opens these again and they need
+   * no letting go; this Mac's copy of the record is not among them, since it
+   * follows that computer's by where each file ends (`placed`).
+   *
+   * A task whose computer is away is visited every minute, so once these are
+   * clear they are read again only in a later hour of the ledger, or on a
+   * delete. A failure here is logged and tried again, whatever this hour
+   * cleared before it, and never keeps that computer from being asked.
+   */
+  private async clearLeftHere(
+    reader: string,
+    conversation: { dir: string; token?: string },
+    due: OutsideDue,
+    claude: () => Promise<ClaudeFiles>,
+    full: boolean,
+    cutoff: number,
+  ): Promise<"changed" | "unchanged" | "waiting"> {
+    const hour = Math.floor(cutoff / READ_HOUR_MS);
+    if (!full && this.leftClearedTo.get(reader) === hour) return "unchanged";
+    let replaced = 0;
+    try {
+      for (const file of clientFiles(conversation, await claude()))
+        replaced += await rewrite(file, dueRule(due.kinds), due.legacy);
+    } catch (error) {
+      this.leftClearedTo.delete(reader);
+      this.options.log(
+        `[outside-data] ${reader}, left here: ${error instanceof Error ? error.message : String(error)}`,
+      );
+      return "waiting";
+    }
+    this.leftClearedTo.set(reader, hour);
+    return replaced ? "changed" : "unchanged";
   }
 
   private firstmateFiles(claude: ClaudeFiles): string[] {

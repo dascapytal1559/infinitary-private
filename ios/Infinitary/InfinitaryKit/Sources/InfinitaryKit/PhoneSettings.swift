@@ -358,9 +358,10 @@ import Observation
     public var asksPrograms: Bool { session.contact == "in-reach" && !readingPrograms }
 
     /// Has the computer run its list again, as its own Programs does when it opens and at each Refresh. The last
-    /// reading stays up until the answer, and after one that fails.
+    /// reading stays up until the answer, and after one that fails. Out of reach it asks nothing and words the last
+    /// reading again, whose line then says so.
     public func askPrograms(pressed: Bool = false) async {
-        guard asksPrograms else { return }
+        guard asksPrograms else { buildPrograms(); return }
         readingPrograms = true; refreshingPrograms = pressed
         buildPrograms()
         // A list waiting on a computer out of reach takes up to a minute, which is no sign that this computer stopped

@@ -190,6 +190,9 @@ export function createForkUpdateChecker(options: ForkUpdateOptions): ForkUpdateC
   // Set before the script starts, so a status read right after the press says it builds.
   let building: { commit: string; child?: ChildProcess } | undefined;
   let installing = false;
+  // Install rereads main before it saves work, while the update has not started:
+  // no status says installing yet, which the window draws as past stopping.
+  let confirming = false;
   let problem: string | undefined;
 
   mkdirSync(builds, { recursive: true });
@@ -581,7 +584,9 @@ export function createForkUpdateChecker(options: ForkUpdateOptions): ForkUpdateC
       return { ok: false, problem: m.updateSourceAlreadyUpdating() };
     installing = true;
     // Never the last read's build: main may have moved off it, or gone, since.
+    confirming = true;
     const fresh = await readNow();
+    confirming = false;
     if (!fresh) {
       installing = false;
       return { ok: false, problem: UPDATE_PROBLEMS.checkFailed };
@@ -643,7 +648,7 @@ export function createForkUpdateChecker(options: ForkUpdateOptions): ForkUpdateC
       releaseUrl: null,
       upgradeCommand: "",
       ...(checkedAt !== undefined ? { checkedAt } : {}),
-      ...(installing ? { phase: "installing" as const } : {}),
+      ...(installing && !confirming ? { phase: "installing" as const } : {}),
       ...(problem ? { problem } : {}),
     };
     // A failed read still follows main, as upstream's source copy does: with

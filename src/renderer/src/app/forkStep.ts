@@ -8,7 +8,8 @@ import type { UpdateStepAction, UpdateStepPresses } from "./updateStep";
  * The fork's update notice and Version row (FORK.md, "Updating itself"): a
  * headline and at most two buttons that follow the build. Build main is the
  * primary until main is built, then Restart is; a kept build older than
- * main adds Restart to its commit as the secondary. It reads only the typed
+ * main adds Restart to its commit as the secondary. While work saves, Cancel
+ * restart is the only button, and none shows once updating. It reads only the typed
  * status the core sends and what this window pressed, as the ladder does.
  */
 
@@ -64,12 +65,12 @@ export function forkStep(
   const restart: ForkStepButton = {
     action: "install",
     label: UPDATE_WORDS.ready,
-    ...(pressed.busy ? { pending: UPDATE_WORDS.installing } : {}),
+    ...(pressed.busy ? { pending: UPDATE_WORDS.ready } : {}),
   };
   const restartTo = (built: { commit: string }): ForkStepButton => ({
     action: "install",
     label: m.updateForkRestartTo({ commit: built.commit }),
-    ...(pressed.busy ? { pending: UPDATE_WORDS.installing } : {}),
+    ...(pressed.busy ? { pending: UPDATE_WORDS.ready } : {}),
   });
   if (status.work?.state === "saving")
     return done({
@@ -80,8 +81,7 @@ export function forkStep(
           : `${UPDATE_WORK_WORDS.saving} ${m.updateSavingUntil({ time: formatTime(status.work.until, { hour: "numeric", minute: "2-digit" }) })}`,
       problem: false,
       waiting: status.work.tasks,
-      primary: { ...restart, pending: UPDATE_WORDS.saving },
-      secondary: { action: "later", label: m.updateForkRestartLater() },
+      primary: { action: "later", label: m.updateForkRestartLater() },
     });
   if (status.work?.state === "resuming")
     return done({
@@ -94,7 +94,6 @@ export function forkStep(
       state: "updating",
       headline: UPDATE_WORK_WORDS.updating,
       problem: false,
-      primary: { ...restart, pending: UPDATE_WORDS.updating },
     });
   if (fork.building)
     return done({

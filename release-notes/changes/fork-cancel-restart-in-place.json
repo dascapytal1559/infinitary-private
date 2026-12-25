@@ -1,0 +1,17 @@
+{
+  "entries": [
+    {
+      "id": "fork-cancel-restart-in-place",
+      "kind": "improvement",
+      "title": "One button while work saves",
+      "body": "On the update panel, Restart becomes Cancel restart in the same place once you press it, instead of showing a Saving work button beside a second one.",
+      "area": "fork",
+      "noPicture": "A fork build's note shows no pictures.",
+      "noDocsSite": "This fork publishes no help site.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

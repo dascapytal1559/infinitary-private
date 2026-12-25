@@ -140,6 +140,59 @@ describe("closed tasks' temporary folders", () => {
   });
 });
 
+/**
+ * What a move leaves on this computer (docs/helper.md, "What a move does with
+ * each thing a task holds": "its temporary folder goes at the task's close").
+ * Four tasks that moved to a work computer closed there and left 4.3 GiB of
+ * temporary folders here: the close asked only the computer they ran on.
+ */
+describe("the temporary folder a moved task left on this computer", () => {
+  it("goes at the close while the task's computer is out of reach, and each computer's removal is noted once", async () => {
+    const paths = appPathsFor(scratchDir("infinitary-task-temp-moved-"));
+    const tasks = new TaskService({ db: openInMemoryDatabase(), now: () => 1_000, strict: true });
+    seedTask(tasks, { id: "moved", title: "moved", status: "cancelled", deviceId: "mini" });
+    const folder = join(paths.crewmatesDir, "moved");
+    provisionTaskTemp(folder);
+    writeFileSync(join(folder, TEMP_DIR_NAME, "engine-climb.log"), "x".repeat(2048));
+    mkdirSync(join(folder, "evidence"));
+    let inReach = false;
+    const started = () =>
+      new TaskTempFiles({
+        paths,
+        tasks,
+        deleteInBackground: () => {},
+        now: () => 2_000,
+        removePlaced: async () => {
+          if (!inReach) throw new Error("This task's computer is out of reach.");
+          return { status: "removed", bytes: 5 };
+        },
+      });
+    const notes = () =>
+      tasks
+        .timeline("moved")
+        .map((event) => event.text)
+        .filter((text) => text.startsWith("temporary files"));
+
+    const temp = started();
+    await temp.sweep();
+    expect(readdirSync(folder)).toEqual(["evidence"]);
+    expect(notes()).toEqual([
+      "temporary files removed, 2 KB",
+      "temporary files kept: its computer is out of reach",
+    ]);
+
+    inReach = true;
+    await temp.sweep();
+    // The app starts again: that computer answers the same order as it did before.
+    await started().sweep();
+    expect(notes()).toEqual([
+      "temporary files removed, 2 KB",
+      "temporary files kept: its computer is out of reach",
+      "temporary files removed, 5 B",
+    ]);
+  });
+});
+
 function filesUnder(dir: string): string[] {
   return readdirSync(dir, { recursive: true, encoding: "utf8" })
     .filter((name) => !lstatSync(join(dir, name)).isDirectory())

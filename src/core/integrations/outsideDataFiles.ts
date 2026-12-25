@@ -58,8 +58,7 @@ export function dueRule(kinds: readonly DueKind[]): ScrubRule {
 /**
  * A crewmate's saved conversation: its record folder, the record its
  * session names when that lies outside it, and the Claude client's own
- * files for each Claude session the folder holds a copy of, where that
- * computer keeps a Claude client's files.
+ * files for it, where that computer keeps a Claude client's files.
  */
 export function conversationFiles(
   conversation: { dir: string; token?: string },
@@ -68,11 +67,21 @@ export function conversationFiles(
   const { dir, token } = conversation;
   const files = textFilesUnder(dir);
   if (token?.endsWith(".jsonl") && !files.includes(token) && isFile(token)) files.push(token);
-  if (!claude) return files;
+  if (claude) files.push(...clientFiles(conversation, claude));
+  return files;
+}
+
+/**
+ * The Claude client's own files for each Claude session a record folder
+ * holds a copy of, and for the one its session names.
+ */
+export function clientFiles(
+  { dir, token }: { dir: string; token?: string },
+  claude: ClaudeFiles,
+): string[] {
   const ids = new Set(sessionIdsIn(dir));
   if (token && SESSION_ID.test(token)) ids.add(token);
-  for (const id of ids) files.push(...claude.filesOf(id));
-  return files;
+  return [...ids].flatMap((id) => claude.filesOf(id));
 }
 
 /**
