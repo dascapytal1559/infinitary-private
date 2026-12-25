@@ -8,7 +8,9 @@
  * one clock, beside a real Scheduler wired as the app wires it. The
  * crewmate shows its card and answers through its own tools, the captain
  * types in the card's thread, and the test reads the stack, the task's
- * Waiting on you and the rule.
+ * Waiting on you and the rule. At its moment the card waits for its woken
+ * crewmate's turn to end, as a Not until click's does (INF-764's approved
+ * plan: "this should get updated before I get a chance to see it").
  */
 import type { Card } from "@shared/cards";
 import { nowGroupOf } from "@shared/nowPanel";
@@ -105,7 +107,7 @@ describe("a crewmate's decision put off on the captain's see-it-later words", ()
     return { ...h, crewmate, taskId, card, reply, endTurn, tick, waiting };
   }
 
-  it("leaves Waiting on you at once and comes back by itself at the moment the crewmate named", async () => {
+  it("leaves Waiting on you at once and, at the moment the crewmate named, wakes it and comes back at its turn's end", async () => {
     const h = await cardUp();
     expect(h.waiting()).toBe(true);
 
@@ -144,14 +146,23 @@ describe("a crewmate's decision put off on the captain's see-it-later words", ()
     expect(shown()?.actions ?? []).toEqual([]);
     expect(h.waiting()).toBe(false);
 
+    const prompts = h.crewmate.promptCalls.length;
     clock.now = replyAt + minutes(121);
     await h.tick();
+    expect(h.crewmate.promptCalls.slice(prompts).join("\n")).toContain(
+      `Your card "${QUESTION.title}" (${h.card.id}), which the captain put off, comes back now: its time came`,
+    );
+    expect(shown()).toMatchObject({ awaiting: "close-out" });
+    expect(h.waiting()).toBe(false);
+
+    await h.endTurn();
     const back = shown() as Card;
     expect(back).toMatchObject({ id: h.card.id, title: QUESTION.title, body: h.card.body });
     expect(back.actions.map((action) => action.id)).toEqual(
       h.card.actions.map((action) => action.id),
     );
     expect(back.ended).toBeUndefined();
+    expect(back.awaiting).toBeUndefined();
     expect(h.waiting()).toBe(true);
     expect(h.supervisor.cards.putOffs.forTask(h.taskId)).toEqual([]);
   });

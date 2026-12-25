@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "fork-put-off-by-reply-wakes-its-author",
+      "reason": "Upstream's test of a card put off by a reply now expects this fork's return, which wakes the card's author first; no app behavior changes."
+    }
+  ]
+}
