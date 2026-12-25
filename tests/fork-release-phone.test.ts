@@ -172,5 +172,13 @@ describe.runIf(process.platform === "darwin")(
       );
       expect((await demangledDepths(faces)).map(({ depth }) => depth)).toEqual([66, 29]);
     });
+
+    // On GitHub's Mac, whose Xcode is older than the one that built these archives, every type read as 0 levels and
+    // the check passed them all.
+    it("refuses a type its demangler cannot read, instead of counting it as shallow", async () => {
+      const [whole] = readFileSync(join(TYPES, "shallow-symbols.txt"), "utf8").split("\n");
+      const cut = `${whole!.slice(0, 200)}Md`;
+      await expect(demangledDepths([whole!, cut])).rejects.toThrow(/read 1 of 2 run-time types/);
+    });
   },
 );

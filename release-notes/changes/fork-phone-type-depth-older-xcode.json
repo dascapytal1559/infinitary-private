@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "fork-phone-type-depth-older-xcode",
+      "reason": "Internal: the fork's phone release check reads how deeply the app's view types nest on an older Xcode too, and stops the release when it cannot read a type instead of passing it; nothing in the app changes."
+    }
+  ]
+}

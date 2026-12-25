@@ -78,7 +78,10 @@ export function typeMetadataCaches(dwarf: string): string[] {
   return [...new Set(names.map((name) => name.trim()).filter((name) => /^_?\$s\S*Md$/.test(name)))];
 }
 
-/** Every listed symbol's depth, through one `swift-demangle -tree-only`, whose output is read as it comes. */
+/**
+ * Every listed symbol's depth, through one `swift-demangle -tree-only`, whose output is read as it comes; each symbol
+ * comes back ending `MD`. Throws when the demangler cannot read one.
+ */
 export async function demangledDepths(symbols: string[]): Promise<TypeDepth[]> {
   if (symbols.length === 0) return [];
   const child = spawn("xcrun", ["swift-demangle", "-tree-only"], { stdio: ["pipe", "pipe", "inherit"] });
@@ -86,9 +89,20 @@ export async function demangledDepths(symbols: string[]): Promise<TypeDepth[]> {
     child.on("error", fail);
     child.on("close", (code) => (code === 0 ? done() : fail(new Error(`swift-demangle ended with ${code}`))));
   });
-  child.stdin.end(`${symbols.join("\n")}\n`);
+  // Swift 6.4 ends a cache variable's name `Md`, which an older demangler cannot read whatever its type; every Swift
+  // reads the older `MD`, and the ending says nothing of the type.
+  child.stdin.end(`${symbols.map((symbol) => symbol.replace(/Md$/, "MD")).join("\n")}\n`);
   const depths = await typeDepths(createInterface({ input: child.stdout, crlfDelay: Number.POSITIVE_INFINITY }));
   await ended;
+  // The demangler prints <<NULL>> for a name it cannot read and still ends well, so such a type has no level at all.
+  const unread = depths.filter(({ depth }) => depth === 0);
+  if (unread.length > 0 || depths.length !== symbols.length) {
+    throw new Error(
+      `swift-demangle read ${depths.length - unread.length} of ${symbols.length} run-time types, so how deeply the rest`
+        + ` nest is unknown${unread[0] ? `; the first it could not read is ${unread[0].symbol.slice(0, 160)}` : ""}.\n`
+        + `Select the Xcode that built the archive, or a newer one, with DEVELOPER_DIR or xcode-select, and check again.`,
+    );
+  }
   return depths;
 }
 
