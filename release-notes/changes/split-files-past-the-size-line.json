@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "split-files-past-the-size-line",
+      "reason": "Internal: code moves out of seven files the upstream sync pushed past the size warning line, taking upstream's own splits where it has them; nothing a person sees or does changes."
+    }
+  ]
+}

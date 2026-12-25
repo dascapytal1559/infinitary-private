@@ -1202,24 +1202,6 @@ import Observation
         return .milliseconds(Int(min(longestWait, doubling * random) * 1000))
     }
 
-    /// The contract changes the hello lists: what this phone reads and draws beyond its home's own version.
-    static let helloChanges: [String] = [
-        PhoneContract.frameParts, PhoneContract.cardAnnotations, PhoneGoogleWords.signInReturn, PhoneGoogleWords.accounts, PhoneContract.secretsAsk, PhoneContract.secretsBring,
-        PhoneContract.administratorStep,
-        PhoneContract.cardAnswerSkipped, PhoneContract.cardDrafts, PhoneContract.settingsCurrent,
-        PhoneContract.choiceAttachments, PhoneContract.cardAnsweredByCrewmate, PhoneContract.catchUpShown,
-        PhoneContract.removalNotice,
-        PhoneContract.crewGrouping, PhoneContract.crewGroupingNone, PhoneContract.crewSpotlight, PhoneContract.automationSeveralTimes, PhoneContract.sentPictures,
-        PhoneContract.sentFiles, PhoneContract.planStepsInBody, PhoneContract.projectFileRules,
-        PhoneContract.integrationUseOn,
-        PhoneContract.cardLabelFacts,
-        PhoneContract.automationStartsTask,
-        PhoneContract.automationStartTaskCap,
-        PhoneContract.pastCardFiles, PhoneContract.crewmateTranscriptTails,
-        PhoneContract.homeMoveReachPhone,
-        PhoneContract.liveVoiceSources, PhoneContract.callVoiceMoves, PhoneContract.callVoiceHeldPresses
-    ]
-
     /// Greets the opened socket and reads it until it ends; true when the computer was in reach on it.
     private func serve(_ dialed: Dialed, generation current: Int) async -> Bool {
         let (address, transport, socket) = (dialed.address, dialed.transport, dialed.socket)
