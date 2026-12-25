@@ -54,14 +54,14 @@ const GLYPH_REACH_PX = (DEFAULT_ORBIT.glyph * 1.16) / 2;
  * while they circle; it changes as crew go out or come home, and the
  * stylesheet glides it (./scene.css). A fixed star (./fixedStars.ts) holds its own place in
  * the sky and counts where it is. Clear air from the room's edges is added.
- * Groups that travel a ring round the first mate take their orbits with them,
- * so there the reach is the whole turn's, clear air and all.
+ * Groups seated on a ring round the first mate reach as far as their seating
+ * says, clear air and all, not as their orbits stand.
  */
 export function sceneReach(frame: Pick<OrbitFrame, "orbits" | "crew" | "scene">): SceneReach {
   let left = 0;
   let right = 0;
   const out = 1 + DEFAULT_ORBIT.idleOffset;
-  for (const orbit of frame.scene?.turning ? [] : frame.orbits) {
+  for (const orbit of frame.scene?.ringed ? [] : frame.orbits) {
     const cos = Math.cos(orbit.angle);
     const sin = Math.sin(orbit.angle);
     const half = Math.sqrt((orbit.major * cos) ** 2 + (orbit.minor * sin) ** 2) * out;
@@ -74,7 +74,7 @@ export function sceneReach(frame: Pick<OrbitFrame, "orbits" | "crew" | "scene">)
     left = Math.max(left, -c.x);
   }
   const pad = GLYPH_REACH_PX + CLUSTER_LAYOUT.sideMarginPx;
-  if (frame.scene?.turning) {
+  if (frame.scene?.ringed) {
     // The far side reaches halfWidth; the near side as far short of it as the middle is off center.
     const far = Math.max(left, right, frame.scene.halfWidth - pad);
     const middle = frame.scene.middle ?? 0;

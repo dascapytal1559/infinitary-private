@@ -176,13 +176,13 @@ export type OrbitFrame = {
   /**
    * How far that scene reaches from the Firstmate's center, px, clear air
    * included; the view fits the scene to the window's height from it, and
-   * the width to the room the panels leave (./sceneFrame.ts). `turning` says
-   * its groups travel a ring, and both count that ring's whole turn.
+   * the width to the room the panels leave (./sceneFrame.ts). `ringed` says
+   * its groups sit on a ring, and both come from that ring's seating.
    * `middle`, with two computers on the stage, is the middle of what the two
    * draw, px right of the Firstmate's center: the scene reaches `halfWidth`
    * on its far side and keeps that middle at the room's middle.
    */
-  scene?: { halfWidth: number; halfHeight: number; turning?: true; middle?: number };
+  scene?: { halfWidth: number; halfHeight: number; ringed?: true; middle?: number };
   crew: CrewmateFrame[];
   /**
    * The occupied orbits: one for each plane a crewmate that is not leaving
@@ -213,14 +213,14 @@ export type OrbitFrame = {
   /** The organizations drawn as one group, while grouping by project. */
   organizations?: OrganizationMark[];
   /**
-   * The ring the project groups travel, round the Firstmate's center on the
+   * The ring the project groups sit on, round the Firstmate's center on the
    * crew's plane: its radius across and up and down the screen, px
    * (./projectSeats.ts `onSeating`); absent with no group seated on it.
    */
   projectPath?: { across: number; down: number };
   /**
    * By computer and project, the ring each other computer's project groups
-   * travel round its middle on the crew's plane, px from the Firstmate's
+   * sit on round its middle on the crew's plane, px from the Firstmate's
    * center; absent with none (docs/crew-orbits.md, "By computer and project").
    */
   computerRings?: Array<{ x: number; y: number; ring: number }>;
@@ -252,7 +252,7 @@ export type ProjectSun = {
  * A project group whose projects' crews share one seat (docs/crew-orbits.md,
  * "Project groups"): its middle from the Firstmate's center, how near the
  * viewer that is (0..1), the radius of the tilted ring the crews' centers
- * travel, how far the whole reaches along its plane and how far straight down
+ * sit on, how far the whole reaches along its plane and how far straight down
  * the screen, px, and the projects drawn on it. `light` is the project focus's, absent while full.
  */
 export type OrganizationMark = {

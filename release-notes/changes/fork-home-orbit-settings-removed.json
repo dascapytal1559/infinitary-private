@@ -4,7 +4,7 @@
       "id": "fork-home-orbit-settings-removed",
       "kind": "removal",
       "title": "The Home orbit settings are gone",
-      "body": "Panels and the first mate can no longer change the size and speed of the crew animation on Home, or which crew it keeps in full light. Home draws the orbits at their own size and pace, and lights the whole crew unless you focus a project.",
+      "body": "Panels and the first mate can no longer change the size and speed of the crew animation on Home, or which crew it keeps in full light. Home draws the orbits at their built-in size and pace, and project rings stay still on the desktop. The whole crew is lit unless you focus a project.",
       "area": "fork",
       "noPicture": "A fork build's note shows no pictures.",
       "noDocsSite": "This fork publishes no help site.",

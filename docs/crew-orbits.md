@@ -294,11 +294,14 @@ Grouped by computer, the stage keeps its two wings of at most five other compute
 - **Seats share the ring.**
   `pack` finds the smallest ring on which neighbours keep today's gaps and none covers the first mate's own crew, then shares the spare room evenly.
   Groups keep their order round it, the first at the top, so one joining or leaving glides the others along the ring and passes none.
-- **It rests; the rings on it turn.**
-  The ring round the first mate holds still, so each project's sun, a button, keeps its place (the captain's pick: "Stop the ring of project seats turning; each group's crew still turns").
-  Each group's own crew keep turning, and the ring inside a project group turns 2.625 degrees a second, 1.75 times the first crew orbit's 1.5 (`ringTurn`), the crew orbits' own rule for a ring inside another (`GROWING_RING.innerFasterShare`), as it does on the phones.
+- **The rings hold still.**
+  Neither the ring round the first mate nor the ring inside a project group turns, so each project's sun, a button, keeps its place; each group's own crew keep circling.
+  The phones turn the ring inside a project group.
   A group glides only when the place it is given changes (`seatGlide.ts`); the stage's first measure lands every group where that box puts it (`setBox`).
-  The turn runs on the stage's clock, so it slows near the pointer and stops while one rests on a crewmate, a project's sun or a group's mark ("Slowing near the pointer and the crewmate summary"); reduced motion paints one still frame.
+  The crew circle on the stage's clock,
+  so they slow near the pointer and stop while one rests on a crewmate,
+  a project's sun or a group's mark ("Slowing near the pointer and the crewmate summary");
+  reduced motion paints one still frame.
 - **Near and far.**
   A group on the ring's far side draws its crew smaller and fainter by the amounts the first crew orbit uses, and nearer groups draw over farther ones.
   Suns, group marks and names keep their size and their light at every depth.
@@ -310,7 +313,7 @@ Grouped by computer, the stage keeps its two wings of at most five other compute
 Their ends are round on the desktop and flat in the iPhone, iPad and Android apps, where round ones overlap into a row of dots.
 
 `projectSeats.test.ts` holds a busy home at three window sizes, every group clear of the others over a whole turn, the stretch into the room, and the second page past five seats.
-`ringLine.test.ts` holds the lines, and `tests/browser/crew-project-rest.test.ts` a rest by the pointer or Tab stopping the rings.
+`ringLine.test.ts` holds the lines, and `tests/browser/crew-project-rest.test.ts` the rings holding still and a rest by the pointer or Tab stopping the crew.
 
 ## Project groups
 
@@ -347,7 +350,13 @@ By computer and project (the captain's Design C on INF-675: computer wings with 
 - The built-in projects from every computer sit with the first mate, as By project's do; no other project does, focused or not, so the first mate's ring has no middle project.
 - Every other crewmate on the first mate's computer sits in its project's group, `project:` and the project's id, on the ring round the first mate, as By project seats them ("Project seats").
 - A crewmate on another computer sits in that computer's group for its project, `project:` and the JSON pair of the project's and the computer's ids (`projectGroupOn`), so a project on two computers has a group, and a sun, on each.
-- Each other computer's groups share one seat, its wing: a small ring of their own on the crew's plane that turns as an organization's does, left or right beyond the ring round the first mate, by the same rule as a computer's cluster By computer (`sidesOf`), stacked within a side.
+- Each other computer's groups share one seat,
+  its wing:
+  a small ring of their own on the crew's plane,
+  which holds still,
+  left or right beyond the ring round the first mate,
+  by the same rule as a computer's cluster By computer (`sidesOf`),
+  stacked within a side.
   The ring round the first mate keeps each side the room its widest wing takes (`SeatRoom.aside`), so the whole scene still fits the room.
   With one other computer's wing, the ring keeps half that room on each side, so the ring and the wing together fill the room, their middle at its middle ("Seats" above).
   A wing of two or more groups draws its ring's line (`computerRings`), and the computer's picture and name stand in its middle, `wing:` and the computer's id; a wing of one project group seats it in the middle, where its sun stands, so the name goes 20 px under its reach; in a window on another computer, the first mate's computer's name stands under its ring while any wing shows.
