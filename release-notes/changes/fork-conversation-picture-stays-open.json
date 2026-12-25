@@ -4,7 +4,7 @@
       "id": "fork-conversation-picture-stays-open",
       "kind": "fix",
       "title": "A picture opened from the phone's conversation stays open",
-      "body": "On iPhone and iPad, a picture you open from the conversation no longer closes by itself. It could, often within a second, the first time you opened the conversation after starting the app.",
+      "body": "On iPhone and iPad, a picture you open from the conversation no longer closes by itself. It could, often within a second, the first time you opened the conversation after starting the app. On iPad, a short conversation now always opens with the reply you pressed in view.",
       "area": "fork",
       "noPicture": "A fork build's note shows no pictures.",
       "noDocsSite": "This fork publishes no help site.",

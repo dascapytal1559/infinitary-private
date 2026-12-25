@@ -119,7 +119,10 @@ struct PhoneConversationSheet: View {
         .phoneSheetSurface()
         .onAppear {
             pending = landing
-            position = landing ?? model.place ?? model.shown(session.lastTurn).first?.id
+            // Never `landing` here: the round pressed is drawn only once the first page is read, and a position naming
+            // a round the list does not hold yet left a conversation shorter than the sheet below its foot when the
+            // page came, with the same position set again then moving nothing.
+            position = model.place ?? model.shown(session.lastTurn).first?.id
         }
         .onDisappear { model.place = position }
         // Read on opening, again whenever the newest rounds changed or the project focus moved, once the computer is
