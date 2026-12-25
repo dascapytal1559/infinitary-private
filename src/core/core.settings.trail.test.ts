@@ -632,4 +632,35 @@ describe("the trail a change leaves, driven through the core with no Electron in
       await core.dispatch("inf:settings:layout:set", [{ ...old, panelProjects: {} }]);
     }
   });
+
+  // The captain: "build notification settings as well, so we can choose", by asking too.
+  it("chooses which cards notify when the captain asks the first mate", async () => {
+    const change = createAppTools({
+      dispatch: core.dispatch,
+      actor: () => ({ kind: "firstmate", wake: "captain" }),
+    }).find((tool) => tool.name === "app_change");
+    if (!change) throw new Error("Missing app_change");
+    const ask = async (value: Record<string, unknown>) =>
+      JSON.parse((await change.run({ action: "notifications", value, evidence: "asked" })).text)
+        .current;
+    const choice = () => core.dispatch("inf:settings:notifications:cards", []);
+    expect(await choice()).toEqual({ enabled: true, cards: "priority" });
+    try {
+      expect(await ask({ cards: "every" })).toEqual({ enabled: true, cards: "every" });
+      expect(await choice()).toEqual({ enabled: true, cards: "every" });
+      expect(await ask({ enabled: false })).toEqual({ enabled: false, cards: "every" });
+      // Turned back on with no cards named, the earlier choice stands.
+      expect(await ask({ enabled: true })).toEqual({ enabled: true, cards: "every" });
+      expect(await ask({ enabled: false })).toEqual({ enabled: false, cards: "every" });
+      // Naming cards turns notifications on.
+      expect(await ask({ cards: "priority" })).toEqual({ enabled: true, cards: "priority" });
+      const lines = (await core.dispatch("inf:feed:recent", [])).map((line) => line.text);
+      expect(lines).toContain("First mate · notifications on for every card");
+      expect(lines).toContain("First mate · notifications on for priority cards only");
+      const refused = await change.run({ action: "notifications", value: {}, evidence: "asked" });
+      expect(refused.text).toContain("Name enabled, cards or both.");
+    } finally {
+      await core.dispatch("inf:settings:notifications:set", [true, "priority"]);
+    }
+  });
 });

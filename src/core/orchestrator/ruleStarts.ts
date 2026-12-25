@@ -69,9 +69,9 @@ type RuleStartsHost = {
   }): TaskRecord;
   announcePlanned(records: readonly TaskRecord[]): void;
   sweepGates(now: number): unknown;
-  /** Records the wake on the task's lane, inside the caller's write (`CrewSteer.recordEvent`). */
+  /** Records the wake on the task's lane, inside the caller's write (`ruleEventSteers`). */
   recordEvent(taskId: string, wake: TypedWake): void;
-  /** Takes the task's lane on once the write is kept (`CrewSteer.deliverEvent`). */
+  /** Takes the task's lane on once the write is kept (`ruleEventSteers`). */
   deliverEvent(taskId: string, wake: TypedWake): void;
   /** The task's conversation is about to hold these words from outside (`IntegrationsService.noteWords`). */
   noteWords(taskId: string, text: string): void;
@@ -92,8 +92,8 @@ export function ruleStartsFor(
     plan: (input) => crew.intake.plan(input, undefined, true),
     announcePlanned: (records) => crew.intake.announcePlanned(records),
     sweepGates: (at) => crew.watch.sweepGates(at),
-    recordEvent: (taskId, wake) => crew.steer.recordEvent(taskId, wake),
-    deliverEvent: (taskId, wake) => crew.steer.deliverEvent(taskId, wake),
+    recordEvent: (taskId, wake) => crew.steer.ruleEvents.recordEvent(taskId, wake),
+    deliverEvent: (taskId, wake) => crew.steer.ruleEvents.deliverEvent(taskId, wake),
     noteWords: (taskId, text) => options.integrations?.noteWords?.(taskId, text),
   });
 }
