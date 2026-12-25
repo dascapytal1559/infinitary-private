@@ -135,6 +135,7 @@ A successor that is already closed would never run them, so they run at this clo
 The line says how many stops and kept jobs went to which task.
 A successor already on another computer cannot run them there, so they run at this close instead.
 Stops kept in a task's folder here run at its close here whatever computer it ran on, so stops handed to a successor before it started on a computer that runs work, or registered before a task moved off this computer, still run.
+The temporary folder a task left here when it moved off goes at that close too (`docs/task-retention.md`, "A task's temporary folder"), so the programs still holding it are ended as at any other close.
 
 ## On a computer that runs work
 

@@ -422,6 +422,52 @@ describe("a closed task's leftover programs", () => {
     expect(readFileSync(marker, "utf8")).toBe("");
     expect(readStops(join(crewmatesDir, "task-next")).stops).toEqual([]);
   });
+
+  /**
+   * The temporary folder a task left here when it moved off this computer
+   * goes at its close (docs/helper.md, "What a move does with each thing a
+   * task holds"), so what still holds it ends first, as at any other close.
+   */
+  it("ends the program holding the temporary folder a moved task left here", async () => {
+    const root = scratchDir("infinitary-leftover-left-");
+    const crewmatesDir = join(root, "crewmates");
+    const temp = join(crewmatesDir, "task-moved", TEMP_DIR_NAME);
+    mkdirSync(temp, { recursive: true });
+    const pids: number[] = [];
+    try {
+      const holder = await detached("exec sleep 307", temp, join(root, "holder.pid"));
+      pids.push(holder);
+      const record = {
+        id: "task-moved",
+        key: "INF-1",
+        status: "done",
+        closedReason: "landed",
+        startedAt: Date.now() - 60_000,
+        worktreeDir: "/Users/headless/infinitary/work/worktrees/task-moved",
+        workspaceState: "present",
+        deviceId: "mini",
+      } as unknown as TaskRecord;
+      const notes: { data?: Record<string, unknown> }[] = [];
+      const sweeps = new LeftoverPrograms({
+        crewmatesDir,
+        graceMs: 2000,
+        tasks: {
+          get: () => record,
+          note: (_id, _text, options) => notes.push(options.data ? { data: options.data } : {}),
+          graph: { carrierOf: () => record, escalatedTo: () => [] },
+        },
+      });
+      await sweeps.begin("task-moved");
+      expect(leftoversOf(notes[0]?.data)).toEqual({
+        stops: [],
+        programs: [{ pid: holder, name: "sleep", outcome: "ended", started: expect.any(String) }],
+        holders: "checked",
+      });
+      await vi.waitFor(async () => expect(await running(holder)).toBe(false), WAIT);
+    } finally {
+      killAll(pids);
+    }
+  });
 });
 
 /**
