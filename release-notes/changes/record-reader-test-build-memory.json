@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "record-reader-test-build-memory",
+      "reason": "The tests' build of the record reader leaves the language catalogs outside, so a test file that starts the whole core stays inside the memory GitHub's Mac gives it. No app behavior changes."
+    }
+  ]
+}
