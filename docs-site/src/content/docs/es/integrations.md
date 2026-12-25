@@ -1,43 +1,4 @@
 ---
-source:
-  start:
-    "3d136546609fb933"
-  "#where-integrations-live":
-    "911a6a012d9f42d2"
-  "#github-gitlab-github-enterprise-and-bitbucket":
-    "6c1edd17fd9cdb12"
-  "#google-gmail-calendar-drive-docs-and-sheets":
-    "aa0abbcc99135b0a"
-  "#mcp-servers":
-    "85b4183bd4e027f3"
-  "#several-accounts-of-one-service":
-    "b3affd772cd8322a"
-  "#use-on":
-    "36eb2dec03f1f83f"
-  "#on-a-computer-your-organization-manages":
-    "42b4d37d4e547cc9"
-  "#a-server-that-asks-you-to-sign-in":
-    "d9e9e48f6b18ccb1"
-  "#slack":
-    "ac4e0d07820e5b76"
-  "#x":
-    "54d206328fd43375"
-  "#discord":
-    "8c3f46c347df98f4"
-  "#a-server-that-needs-an-app-of-your-own":
-    "91b5c7e04d4e1cba"
-  "#what-each-action-may-do-without-asking-you":
-    "a2c47461469ea377"
-  "#a-crewmate-that-reads-words-anyone-can-write":
-    "0e9db82c221cf93e"
-  "#what-an-integration-can-tell":
-    "7e7f8e3dd18c5cf2"
-  "#the-infinitary-command":
-    "74fcf724a8802167"
-  "#private-sites":
-    "2b9ff9c62d57a5ba"
-  "#next":
-    "505f7c24335e55d4"
 title: Integraciones
 description: Conecta GitHub, GitLab, Bitbucket, Google y servidores MCP para que tu primer oficial y tu tripulación puedan alcanzarlos, y elige lo que cada uno puede hacer sin preguntarte.
 ---
@@ -396,6 +357,7 @@ Un cambio de un tripulante en GitHub, GitLab o Bitbucket que te espera llega en 
 - **Ahora no** no ejecuta nada.
 
 Tu ajuste **Acciones de la tripulación** va primero. Con **Preguntar antes**, cada añadido, cambio o envío que pide un tripulante te espera, aunque antes hayas elegido **Permitir siempre**, y su tarjeta solo ofrece **Solo esta vez** y **Ahora no**; sus lecturas se ejecutan como antes. Con **Revisión automática**, el revisor comprueba primero cada añadido, cambio o envío, y el que detiene te espera en la tarjeta.
+Una lectura o un cambio de un tripulante en GitHub, GitLab o Bitbucket solo pregunta cuando también lo haría su propio comando allí: lo que ese comando hace sin preguntar, como iniciar las comprobaciones de su propio proyecto, no muestra ninguna tarjeta en ningún modo.
 
 Cuando un tripulante pregunta varias veces en una misma conexión, las peticiones comparten una tarjeta, con una fila para cada una y una casilla **Permitir** marcada.
 Desmarca una fila, y nunca se ejecuta.
@@ -451,10 +413,15 @@ Una fila abierta los enumera marcados como **avisa**.
 - GitHub, GitLab, Bitbucket, Google y las herramientas de solo lectura de un servidor MCP: **Su respuesta cambia**, para una lectura que nombres, como una ruta de GitHub.
 - X: **Alguien te menciona**, de cualquiera o de un usuario de X que nombres.
 - Slack: **Alguien responde en un hilo**, en un hilo que nombras por su enlace; **Se publica un mensaje en una conversación**, en una que nombras por su ID o enlace; y **Alguien te menciona**, en cualquier lugar o en una conversación, y un mensaje directo para ti cuenta como mención.
+- Discord: **Se publica un mensaje en un canal o un hilo**, en uno que nombras por su ID o enlace; **Se abre un hilo o una publicación del foro**, en un canal de texto, de anuncios o de foro que nombras; **Alguien te menciona a ti o al bot**, en cualquier lugar que lea el bot o en un servidor, y una respuesta a un mensaje del bot cuenta como mención; y **Le envías un mensaje directo al bot**.
 
 Una automatización de Slack mira cada dos minutos en un hilo o una conversación y cada cinco en las menciones, y tus propios mensajes nunca la activan, tampoco los que publican tu primer oficial y tu tripulación.
 Para un hilo o una conversación también puedes nombrar a una persona, de modo que solo sus mensajes la activen.
 Se entera de dónde, quién, cuándo y el enlace del mensaje, nunca de sus palabras; leer el mensaje es un paso aparte, que te pregunta antes como cualquier otro.
+
+Una automatización de Discord mira cada dos minutos los mensajes de un canal y tus mensajes directos al bot, y cada cinco los hilos y las menciones.
+Los mensajes del propio bot nunca la activan, pero los tuyos sí, y en un canal también puedes nombrar a un miembro, para que solo sus mensajes la activen.
+Conoce el servidor, el canal, el hilo, quién, cuándo y el enlace del mensaje, nunca las palabras.
 
 Una automatización de X mira cada cinco minutos, y tus propias publicaciones nunca la activan, tampoco las de tu primer oficial y tu tripulación.
 Se entera de quién publicó, el ID de la publicación, cuándo y su enlace, nunca las palabras, y cada publicación que lee gasta tus créditos de X.

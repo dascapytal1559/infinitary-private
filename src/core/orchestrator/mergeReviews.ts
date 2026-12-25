@@ -1,7 +1,6 @@
 import type { CheckChangeInput } from "@shared/checkRepair";
 import { checkSnapshotSummary } from "@shared/checkSnapshot";
 import { CONTRIBUTION_MERGE_REFUSAL } from "@shared/contributions";
-import { contributorDisclosureLine } from "@shared/contributorDisclosure";
 import { changeNumberLabel, forgeOf } from "@shared/forge";
 import { changePageUrl } from "@shared/forgeKinds";
 import { fixedHoldWords, overridePasses } from "@shared/holds";
@@ -14,7 +13,6 @@ import {
   ForgeBaseMoved,
   type ForgeChange,
   type ForgePull,
-  forkStoryForge,
   isForkReview,
   isSignInForgeFailure,
   isTransientForgeFailure,
@@ -55,6 +53,7 @@ import {
 import { MERGE_CHECKS_HOLD_REASON, standingAuthorization } from "./mergeAuthorization";
 import { guardedSend, mergedReceipt } from "./mergeHostState";
 import { approvalOwner } from "./mergeIssuerWords";
+import { reasonOf } from "./mergeOutcome";
 import { mergedPastRulesLine } from "./settleWords";
 import { mergesInOwnBatch, taskContributesUpstream } from "./workShape";
 
@@ -808,12 +807,6 @@ export class MergeReviews {
     return { ok: true, forge, pull };
   }
 
-  /** Whether a repair the host accepted carried the kept approval of `review` to `head`. */
-  private carriedTo(taskId: string, review: MergeReview, head: string): boolean {
-    const kept = standingAuthorization(this.options.tasks.get(taskId)?.delivery);
-    return kept?.review?.id === review.id && kept.lineage.some((step) => step.toHead === head);
-  }
-
   /**
    * The captain's click on a merge card that names a review: the pull request it
    * names, read again by its number, sent once at the reviewed version (or
@@ -834,8 +827,7 @@ export class MergeReviews {
     if (
       isForkReview(review) &&
       guard &&
-      guard.head !== review.headSha &&
-      !this.carriedTo(taskId, review, guard.head)
+      guard.head !== this.context.carriedReview(taskId, review).headSha
     )
       return {
         ok: false,
@@ -848,7 +840,7 @@ export class MergeReviews {
       return {
         ok: false,
         text: BATCH_MERGE_WORDS.needsCard,
-        plain: BATCH_MERGE_WORDS.needsCardPlain,
+        ...reasonOf(BATCH_MERGE_WORDS.needsCardSaid),
       };
     const batched =
       review.batch && guard ? await this.merges.outsidePlace(taskId, review, guard) : undefined;
@@ -984,13 +976,11 @@ export class MergeReviews {
         change.branch,
         change.number,
       );
-      // A moved story is republished here, so the region it rebuilds keeps
-      // the project's disclosure line (docs/forge.md, "Disclosing AI assistance").
       const located = this.context.locate(taskId, "check", review);
-      const disclosure = contributorDisclosureLine("said" in located ? undefined : located.repo);
+      const repo = "said" in located ? undefined : located.repo;
       const storyForge =
         isForkReview(review) && hasStory
-          ? forkStoryForge(forge, candidate, taskId, disclosure)
+          ? this.context.contributorForge(taskId, forge, candidate, repo)
           : forge;
       const storied = await this.merges.withPublishedStory(taskId, storyForge, change, guard);
       if ("held" in storied) return { ok: false, stop: "guidance", text: storied.held };

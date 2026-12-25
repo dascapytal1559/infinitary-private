@@ -1,49 +1,4 @@
 ---
-source:
-  start:
-    "9d7e569be61670c2"
-  "#the-stack":
-    "82d05670c5b68780"
-  "#which-project-a-card-is-about":
-    "18593b55bd1241fb"
-  "#the-list":
-    "6996f6c16f6be832"
-  "#side-by-side-on-a-wide-window":
-    "2de24cc20d9b6468"
-  "#notes-and-decisions":
-    "bf6b3aee1900440d"
-  "#answering-a-decision":
-    "27659f570cb7b6b8"
-  "#old-and-new-wording":
-    "c05bed1b00287465"
-  "#the-reply-field-and-the-thread":
-    "67b0cfee6769e562"
-  "#pointing-at-part-of-a-card":
-    "17ae29046cff3be6"
-  "#pointing-at-a-picture":
-    "fcd6ef23f15f740f"
-  "#putting-a-card-aside":
-    "3f369a46eb6e767b"
-  "#maximizing-a-card":
-    "85b900b8ab9b6012"
-  "#when-a-card-no-longer-fits":
-    "2a9d4b6117d1c840"
-  "#finding-words-in-a-card":
-    "e60b2c150ee7b36d"
-  "#links-in-a-card":
-    "385e226415cbfc72"
-  "#copying-text-from-a-card":
-    "5d35743894a1d425"
-  "#sharing-a-card":
-    "763d878c61598082"
-  "#merge-cards":
-    "ca9b40f4c0f82ef9"
-  "#critique-a-plan":
-    "077a735317ee534d"
-  "#things-only-you-can-do":
-    "257cc73a6f13b1cc"
-  "#past-cards":
-    "db44c21a731ab8a2"
 title: Cartões e decisões
 description: Como o seu imediato e a sua tripulação trazem respostas e decisões para você em cartões, e como respondê-los.
 ---
@@ -165,6 +120,9 @@ Para recolher a conversa de volta para dentro do cartão, pressione ⌘\ (Ctrl+\
 O cartão fica no lugar enquanto o autor trabalha na sua resposta.
 Um tripulante redesenha o cartão uma única vez, quando termina.
 
+Antes que alguém responda sob o cartão de um tripulante, uma linha **trabalhando** aparece acima do campo enquanto esse tripulante trabalha, com o que ele está fazendo agora.
+Pressione essa linha para ver a conversa do tripulante.
+
 Quando suas palavras na conversa decidem o que um cartão de decisão pergunta, o autor pode marcar a resposta dele como a que resolve o cartão.
 As opções do cartão somem, e ele fica na sua frente marcado como "Resolvido pela sua resposta", com o que foi decidido e um único **Fechar**.
 Suas palavras ficam como a resposta do cartão, então a mesma pergunta não é feita de novo.
@@ -225,6 +183,8 @@ Em uma decisão, o trabalho que aguarda essa decisão continua parado até você
 
 - **Deixar o cartão de lado**: ⇧⌘M (Ctrl+Shift+M no Linux e no Windows).
 - **Deixar todos os cartões de lado ou trazê-los de volta**: ⌥⇧⌘M (Ctrl+Alt+Shift+M no Linux e no Windows).
+
+Com um projeto em foco, **Deixar todos os cartões de lado ou trazê-los de volta** traz de volta só os cartões desse projeto e os do seu imediato; escolha **Todos os projetos** para trazer de volta todos os cartões deixados de lado.
 
 Para trazer um cartão de volta, clique na tarefa dele em Tarefas.
 Seu imediato só deixa um cartão de lado quando você pede, e pode trazer de volta um cartão ou todos.
@@ -296,7 +256,9 @@ Quando uma mudança está pronta, o tripulante dela traz um cartão de mesclagem
 Ele conta a história da mudança: por quê, o que mudou e o que foi verificado.
 
 **Imagens de Antes e Depois.**
-Cada tela que a mudança toca mostra como era antes e como fica depois, lado a lado.
+Cada tela que a mudança toca aparece como uma só imagem dividida por uma linha, Antes à esquerda e Depois à direita.
+Mova o ponteiro sobre ela, ou arraste-a para o lado com um dedo, e a linha acompanha; no teclado, as setas a movem.
+**Lado a lado**, acima de uma imagem, mostra o Antes e o Depois dessa tela um ao lado do outro.
 Uma tela nova mostra só o Depois.
 Clique em uma imagem para vê-la maior e para [apontar para um lugar nela](#pointing-at-a-picture).
 Na visualização maior, as teclas de seta ou as setas nas laterais passam por todas as imagens do cartão, então o Antes e o Depois de uma tela ficam a uma tecla de distância.

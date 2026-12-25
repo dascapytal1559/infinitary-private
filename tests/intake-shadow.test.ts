@@ -8,15 +8,23 @@
 import { mkdirSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { afterEach, describe, expect, it } from "vitest";
+import { inspect } from "node:util";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { readMethodTemplates } from "../scripts/intake/draft-check.mjs";
-import { ROLES, readFence, readResult, systemPrompt } from "../scripts/intake/shadow/agent.mjs";
+import {
+  ROLES,
+  readFence,
+  readResult,
+  systemPrompt,
+  uncountedAttempt,
+} from "../scripts/intake/shadow/agent.mjs";
 import {
   compareItem,
   compareShadow,
   localReplies,
   usageReport,
 } from "../scripts/intake/shadow/compare.mjs";
+import { dropAlreadyRead, nextCursor, sinceFrom } from "../scripts/intake/shadow/cursor.mjs";
 import { checkDigest } from "../scripts/intake/shadow/digest.mjs";
 import { decide, gateBatch, owesReply } from "../scripts/intake/shadow/gate.mjs";
 import { gitHubReader } from "../scripts/intake/shadow/github.mjs";
@@ -24,14 +32,15 @@ import {
   BATCHES_PER_DAY,
   BATCHES_PER_RUN,
   capBatches,
-  dropAlreadyRead,
+  type Ledger,
   manualBatches,
-  nextCursor,
-  sinceFrom,
+  recount,
+  rerunBatches,
 } from "../scripts/intake/shadow/list.mjs";
-import { newestArtifact } from "../scripts/intake/shadow/newest-artifact.mjs";
+import { type Artifact, newestArtifact } from "../scripts/intake/shadow/newest-artifact.mjs";
 import { TOKEN_SHAPES, tokenShapes } from "../scripts/intake/shadow/token-shape.mjs";
 import { DISPOSITIONS } from "../scripts/triage-mark.mjs";
+import { artifactReader, type ListedRun, OUTSIDE_RUN, OWN_RUN } from "./helpers/intakeArtifacts";
 
 const STRATEGY = join(process.cwd(), "STRATEGY.md");
 const CREWMATE = readMethodTemplates().crewmateLine;
@@ -102,7 +111,7 @@ describe("the list's caps", () => {
   it("moves the window only after a run that listed the metadata and left no batch waiting", () => {
     const now = Date.parse("2026-12-19T22:00:00Z");
     const kept = { day: "2026-12-19", since: "2026-12-19T21:30:00Z", read: {} };
-    const run = { now, started: [], acts: {} };
+    const run = { now, started: [], acts: {}, finished: [] };
     expect(nextCursor(kept, { ...run, listedMetadata: true, waiting: 0 }).since).toBe(
       "2026-12-19T22:00:00.000Z",
     );
@@ -129,6 +138,7 @@ describe("the list's caps", () => {
       waiting: 0,
       started: [412, 413, 414],
       acts: { 412: "2026-12-19T09:10:00Z", 413: "2026-12-19T09:30:00Z", 414: null },
+      finished: [412, 413, 414],
     });
     expect(cursor.read).toEqual({ 412: "2026-12-19T09:10:00Z", 413: "2026-12-19T09:30:00Z" });
     const again = dropAlreadyRead(listing, cursor, { now });
@@ -146,29 +156,67 @@ describe("the list's caps", () => {
 });
 
 /**
+ * Intent: INF-17319. Any run of the repository can upload an artifact by the ledger's or the
+ * cursor's name, an outside pull request's included. The expected pick comes from how each run was
+ * made up here: the last one made by this workflow, on main, of this repository.
+ */
+describe("Rule: the list takes its ledger and cursor only from this workflow's own runs on main, and the newest of those", () => {
+  it("holds for up to 3 artifacts in every order GitHub can list them, each from any mix of workflow, branch and repository, or of no known run", async () => {
+    type Made = { by: string; run: ListedRun | null; own: boolean };
+    const makers: Made[] = [
+      { by: "no known run", run: null, own: false },
+      { by: "own failed run", run: { ...OWN_RUN, conclusion: "failure" }, own: true },
+    ];
+    for (const path of [OWN_RUN.path, OUTSIDE_RUN.path])
+      for (const head_branch of [OWN_RUN.head_branch, OUTSIDE_RUN.head_branch])
+        for (const head of [OWN_RUN.head_repository, OUTSIDE_RUN.head_repository, null])
+          makers.push({
+            by: `${path} on ${head_branch} of ${head?.id ?? "a deleted fork"}`,
+            run: { ...OWN_RUN, path, head_branch, head_repository: head },
+            own:
+              path === OWN_RUN.path && head_branch === "main" && head === OWN_RUN.head_repository,
+          });
+    const ordersOf = (ids: number[]): number[][] =>
+      ids.length < 2
+        ? [ids]
+        : ids.flatMap((id) => ordersOf(ids.filter((other) => other !== id)).map((o) => [id, ...o]));
+
+    const broken: string[] = [];
+    let cases = 0;
+    /** Checks every listing order of `made`, oldest first, then the same with one more artifact. */
+    const step = async (made: Made[]) => {
+      const rows = made.map(({ run }, i) => ({
+        id: i + 1,
+        created_at: `2026-12-24T08:0${i}:00Z`,
+        expired: false,
+        workflow_run: run && { id: i + 1 },
+      }));
+      const runs = Object.fromEntries(made.flatMap(({ run }, i) => (run ? [[i + 1, run]] : [])));
+      const due = made.findLastIndex((m) => m.own) + 1 || null;
+      for (const order of ordersOf(rows.map((row) => row.id))) {
+        cases++;
+        const gh = artifactReader(
+          order.map((id) => rows[id - 1]!),
+          { runs },
+        );
+        const picked = (await newestArtifact(gh, "intake-shadow-cursor"))?.id ?? null;
+        if (picked !== due)
+          broken.push(`${made.map((m) => m.by).join(", ")} listed ${order}: ${picked}, not ${due}`);
+      }
+      if (made.length < 3) for (const maker of makers) await step([...made, maker]);
+    };
+    await step([]);
+    expect(broken.slice(0, 5)).toEqual([]);
+    expect(cases).toBe(1 + 14 + 14 ** 2 * 2 + 14 ** 3 * 6);
+  });
+});
+
+/**
  * Intent: INF-17291. GitHub lists artifacts by id, which does not follow creation, and on
  * 2026-12-24 four runs that read an older ledger started 100 batches. The expected count comes from
  * the rule alone: each run starts what it wants up to 25, and the day stops at 60.
  */
 describe("Rule: however GitHub orders its artifacts, one Pacific day starts at most 60 batches", () => {
-  type Row = { id: number; created_at: string; expired: boolean };
-  const OWNER_REPO = "infinitary-labs/infinitary-apps";
-  /** GitHub's artifact list in the order given, 2 rows a page, so a day's ledgers span pages. */
-  const listing = (rows: Row[]) =>
-    gitHubReader({
-      repository: OWNER_REPO,
-      token: "",
-      fetchImpl: (async (url: string) => {
-        const page = Number(/&page=(\d+)/.exec(url)?.[1] ?? 1);
-        const next = `<${url.replace(/&page=\d+/, "")}&page=${page + 1}>; rel="next"`;
-        return {
-          ok: true,
-          json: async () => ({ artifacts: rows.slice(page * 2 - 2, page * 2) }),
-          headers: { get: () => (rows.length > page * 2 ? next : "") },
-        };
-      }) as unknown as typeof fetch,
-    });
-
   it("holds for every order of up to 5 runs' ledgers, each run wanting 0, 10 or 40 batches, with none or two of them before midnight", async () => {
     const RUNS = 5;
     // Midnight in Los Angeles is 08:00 UTC; runs are 10 minutes apart.
@@ -176,7 +224,7 @@ describe("Rule: however GitHub orders its artifacts, one Pacific day starts at m
     const batches = Array.from({ length: 40 }, (_, i) => [i + 1]);
     const broken: string[] = [];
     let cases = 0;
-    type Kept = { row: Row; ledger: { day: string; batches: number } };
+    type Kept = { row: Artifact; ledger: { day: string; batches: number } };
 
     /** Runs `run`, then every later one, once for each place its ledger can take in the list. */
     const step = async (
@@ -189,7 +237,12 @@ describe("Rule: however GitHub orders its artifacts, one Pacific day starts at m
       if (run === RUNS) return;
       const now = MIDNIGHT + (run - before) * 600_000 + 60_000;
       const today = run < before ? 0 : 1;
-      const newest = await newestArtifact(listing(kept.map((k) => k.row)), "intake-shadow-ledger");
+      // 2 rows a page, so a day's ledgers span pages.
+      const gh = artifactReader(
+        kept.map((k) => k.row),
+        { runs: Object.fromEntries(kept.map((k) => [k.row.id, OWN_RUN])), perPage: 2 },
+      );
+      const newest = await newestArtifact(gh, "intake-shadow-ledger");
       const ledger = kept.find((k) => k.row.id === newest?.id)?.ledger ?? null;
       for (const want of [0, 10, 40]) {
         const capped = capBatches(batches.slice(0, want), { ledger, now });
@@ -198,7 +251,12 @@ describe("Rule: however GitHub orders its artifacts, one Pacific day starts at m
         cases++;
         if (capped.start.length !== due) broken.push(`${at}: started ${capped.start.length}`);
         const after = days.map((n, i) => (i === today ? n + capped.start.length : n));
-        const row = { id: run + 1, created_at: new Date(now).toISOString(), expired: false };
+        const row = {
+          id: run + 1,
+          created_at: new Date(now).toISOString(),
+          expired: false,
+          workflow_run: { id: run + 1 },
+        };
         for (let place = 0; place <= kept.length; place++)
           await step(
             run + 1,
@@ -212,6 +270,192 @@ describe("Rule: however GitHub orders its artifacts, one Pacific day starts at m
     for (const before of [0, 2]) await step(0, before, [], [0, 0], `${before} before midnight:`);
     expect(broken.slice(0, 5)).toEqual([]);
     expect(cases).toBe(2 * (3 + 9 + 27 * 2 + 81 * 6 + 243 * 24));
+  });
+});
+
+/**
+ * Intent: INF-17301 and INF-17323. On GitHub a person can start a finished run again. Its failed
+ * jobs alone reuse the earlier attempt's list and leave the ledger as it was; all its jobs delete
+ * the run's ledgers before its list runs, and that list may never finish. The expected count comes
+ * from the rule alone: a list that finishes starts what it wants up to 25 and the day's 60, and
+ * nothing else starts a batch.
+ */
+describe("Rule: however a day's runs are started again, every batch an agent reads is counted and the day stops at 60", () => {
+  type Job = { name: string; run_attempt: number; created_at: string; started_at: string };
+  type Run = {
+    id: number;
+    want: number;
+    attempt: number;
+    /** The attempt whose list the run's jobs read, or 0 when its last list never finished. */
+    listAttempt: number;
+    jobs: Job[];
+    ledgers: { made: number; ledger: Ledger }[];
+  };
+  const batches = Array.from({ length: 40 }, (_, i) => [i + 1]);
+  const iso = (ms: number) => new Date(ms).toISOString();
+  /** What GitHub answers about `runs`: this workflow's runs, and every attempt's jobs of one. */
+  const github = (runs: Run[]) => ({
+    readAll: async (path: string) => {
+      if (path.includes("/workflows/intake-shadow.yml/runs?"))
+        return runs.map((run) => ({ ...OWN_RUN, id: run.id, run_attempt: run.attempt }));
+      const id = Number(/\/actions\/runs\/(\d+)\/jobs\?filter=all&/.exec(path)?.[1]);
+      return runs.find((run) => run.id === id)!.jobs;
+    },
+  });
+
+  /** Runs the list of `run`'s attempt; returns the run and how many batches its agents read. */
+  const list = async (others: Run[], run: Run, now: number) => {
+    const { id, attempt } = run;
+    const listed = {
+      name: "New issue · List owed items",
+      run_attempt: attempt,
+      created_at: iso(now - 9000),
+      started_at: iso(now),
+    };
+    const kept = [...others, run].flatMap((r) => r.ledgers).sort((x, y) => y.made - x.made)[0];
+    const started = await rerunBatches(github([...others, run]), { now, run: id, attempt });
+    const capped = capBatches(batches.slice(0, run.want), {
+      ledger: recount(kept?.ledger ?? null, started, { now, as: `${id}/${attempt}` }),
+      now,
+    });
+    const reads = capped.start.map((_, i) => ({
+      name: `New issue · Read batch ${i + 1}`,
+      run_attempt: attempt,
+      created_at: iso(now + 50_000),
+      started_at: iso(now + 55_000),
+    }));
+    const done: Run = {
+      ...run,
+      listAttempt: attempt,
+      jobs: [...run.jobs, listed, ...reads],
+      ledgers: [...run.ledgers, { made: now, ledger: capped.ledger }],
+    };
+    return { run: done, read: reads.length, counted: capped.ledger.batches };
+  };
+
+  /** Starts `run`'s failed jobs again when its list had finished: its first read job runs anew. */
+  const failedJobs = (run: Run, now: number) => {
+    const attempt = run.attempt + 1;
+    const before = run.jobs.filter((job) => job.run_attempt === run.attempt);
+    const jobs = before.map((job) => ({
+      ...job,
+      run_attempt: attempt,
+      created_at: iso(now),
+      started_at: job.name.endsWith("Read batch 1") ? iso(now + 5000) : job.started_at,
+    }));
+    const refused = uncountedAttempt({
+      listAttempt: String(run.listAttempt),
+      runAttempt: String(attempt),
+    });
+    return {
+      run: { ...run, attempt, jobs: [...run.jobs, ...jobs] },
+      read: refused === null ? before.filter((job) => job.name.includes("Read batch")).length : 0,
+    };
+  };
+
+  it("holds for every order of up to 6 starts, each a new run wanting 10 or 40 batches, or any earlier run's failed jobs, all its jobs, or all its jobs with a list that never finishes", async () => {
+    const STARTS = 6;
+    const broken: string[] = [];
+    let cases = 0;
+    const step = async (runs: Run[], read: number, starts: string[]) => {
+      if (starts.length === STARTS) return;
+      const now = Date.parse("2026-12-24T20:00:00Z") + starts.length * 600_000;
+      const check = async (
+        others: Run[],
+        after: { run: Run; read: number; counted?: number },
+        due: number,
+        start: string,
+      ) => {
+        cases++;
+        const total = read + after.read;
+        if (total !== due || (after.counted ?? due) !== due)
+          broken.push(`${starts}, ${start}: read ${total}, counted ${after.counted}, due ${due}`);
+        await step([...others, after.run], total, [...starts, start]);
+      };
+      const dueAfter = (want: number) => read + Math.min(want, 25, 60 - read);
+      for (const want of [10, 40]) {
+        const id = 51_500_000_000 + runs.length;
+        const run: Run = { id, want, attempt: 1, listAttempt: 0, jobs: [], ledgers: [] };
+        await check(runs, await list(runs, run, now), dueAfter(want), `new run of ${want}`);
+      }
+      for (const run of runs) {
+        const others = runs.filter((other) => other !== run);
+        const again = { ...run, attempt: run.attempt + 1, listAttempt: 0 };
+        const cleared = { ...again, ledgers: [] };
+        const due = dueAfter(run.want);
+        if (run.listAttempt) await check(others, failedJobs(run, now), read, `failed ${run.id}`);
+        else await check(others, await list(others, again, now), due, `failed ${run.id}`);
+        await check(others, await list(others, cleared, now), due, `all ${run.id}`);
+        await check(others, { run: cleared, read: 0 }, read, `all ${run.id}, list stopped`);
+      }
+    };
+    await step([], 0, []);
+    expect(broken.slice(0, 5)).toEqual([]);
+    expect(cases).toBe(2 + 10 + 62 + 466 + 4094 + 40834);
+  });
+
+  it("holds all day for a run made yesterday, and starts none again from an older one", async () => {
+    const job = (name: string, run_attempt: number, at: string): Job => ({
+      name: `New issue · ${name}`,
+      run_attempt,
+      created_at: at,
+      started_at: at,
+    });
+    // Midnight in Los Angeles is 08:00 UTC. Yesterday's run was made half an hour after it, and
+    // started again half an hour after today's.
+    const again = { ...OWN_RUN, run_attempt: 2 };
+    const yesterday = { ...again, id: 51526388359, created_at: "2026-12-23T08:30:00Z" };
+    const older = { ...again, id: 51522606652, created_at: "2026-12-22T23:30:00Z" };
+    const jobs = [
+      job("List owed items", 1, "2026-12-23T08:31:00Z"),
+      job("Read batch 1", 1, "2026-12-23T08:32:00Z"),
+      job("List owed items", 2, "2026-12-24T08:31:00Z"),
+      job("Read batch 1", 2, "2026-12-24T08:32:00Z"),
+      job("Read batch 2", 2, "2026-12-24T08:32:00Z"),
+    ];
+    const gh = {
+      readAll: async (path: string) => {
+        if (path.includes("/jobs?")) return jobs;
+        // GitHub reads a bare date as that day's midnight in UTC.
+        const since = Date.parse(decodeURIComponent(/created=([^&]+)/.exec(path)![1]!).slice(2));
+        return [yesterday, older].filter((run) => Date.parse(run.created_at) >= since);
+      },
+    };
+    for (let hour = 1; hour < 24; hour++) {
+      const now = Date.parse("2026-12-24T08:00:00Z") + hour * 3_600_000;
+      expect(await rerunBatches(gh, { now, run: yesterday.id, attempt: 2 }), `${hour}`).toEqual({
+        "51526388359/2": 2,
+      });
+      await expect(rerunBatches(gh, { now, run: older.id, attempt: 2 }), `${hour}`).rejects.toThrow(
+        /^Not started: .*Start a new run instead/,
+      );
+    }
+  });
+
+  it("counts none for an outside pull request's run started again, which can name its jobs as it likes", async () => {
+    const now = Date.parse("2026-12-24T20:00:00Z");
+    // INF-17319, for the jobs GitHub lists. At its most alike: from its fork's main, with its own copy
+    // of this workflow.
+    const outside = { ...OUTSIDE_RUN, path: OWN_RUN.path, head_branch: "main" };
+    const at = iso(now - 60_000);
+    const names = ["List owed items", ...batches.map((_, i) => `Read batch ${i + 1}`)];
+    const jobs = names.map((name) => ({
+      name: `New issue · ${name}`,
+      run_attempt: 2,
+      created_at: at,
+      started_at: at,
+    }));
+    const startedBy = (made: ListedRun) =>
+      rerunBatches(
+        {
+          readAll: async (path: string) =>
+            path.includes("/jobs?") ? jobs : [{ ...made, id: 51492174363, run_attempt: 2 }],
+        },
+        { now, run: 51594804421, attempt: 1 },
+      );
+    expect(await startedBy(outside)).toEqual({});
+    // The same jobs from this workflow's own run on main do count.
+    expect(await startedBy(OWN_RUN)).toEqual({ "51492174363/2": 40 });
   });
 });
 
@@ -234,6 +478,104 @@ describe("GitHub reads", () => {
         method: "GET",
       },
     ]);
+  });
+});
+
+/**
+ * The goal of INF-17496: a brief failure no longer ends a run, and one that lasts names its request
+ * and network code. Run 51594637424 ended on Node's bare "fetch failed".
+ */
+describe("Rule: a read is sent at most three times, again only after a network failure or a 5xx, and its error never holds the token", () => {
+  const PATH = "/repos/infinitary-labs/infinitary-apps/issues/12";
+  const thrown = (cause: Error) => () => {
+    throw new TypeError("fetch failed", { cause });
+  };
+  const ANSWERS: Record<string, { answer: () => Response; again: boolean; error?: string }> = {
+    ok: { answer: () => Response.json({ number: 12 }), again: false },
+    "a dropped connection": {
+      answer: thrown(Object.assign(new Error("read ECONNRESET"), { code: "ECONNRESET" })),
+      again: true,
+      error: `The network failed GET ${PATH}: ECONNRESET`,
+    },
+    "a body cut off": {
+      answer: () =>
+        new Response(
+          new ReadableStream({
+            start: (body) =>
+              body.error(
+                new TypeError("terminated", {
+                  cause: Object.assign(new Error("other side closed"), { code: "UND_ERR_SOCKET" }),
+                }),
+              ),
+          }),
+        ),
+      again: true,
+      error: `The network failed GET ${PATH}: UND_ERR_SOCKET`,
+    },
+    // Node quotes a header it refuses, token and all.
+    "an error quoting the token": {
+      answer: () => {
+        throw new TypeError(
+          `Headers.append: "Bearer ${FAKE_TOKENS.github}" is an invalid header value.`,
+        );
+      },
+      again: true,
+      error: `The network failed GET ${PATH}: TypeError`,
+    },
+    "502": {
+      answer: () => new Response("", { status: 502 }),
+      again: true,
+      error: `GitHub answered 502 to GET ${PATH}`,
+    },
+    "404": {
+      answer: () => new Response("", { status: 404 }),
+      again: false,
+      error: `GitHub answered 404 to GET ${PATH}`,
+    },
+    "403": {
+      answer: () => new Response("", { status: 403 }),
+      again: false,
+      error: `GitHub answered 403 to GET ${PATH}`,
+    },
+  };
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it("holds for every order of three answers", async () => {
+    vi.useFakeTimers();
+    const names = Object.keys(ANSWERS);
+    const orders = names.flatMap((a) => names.flatMap((b) => names.map((c) => [a, b, c])));
+    expect(orders).toHaveLength(343);
+    for (const order of orders) {
+      let sent = 0;
+      const gh = gitHubReader({
+        repository: "infinitary-labs/infinitary-apps",
+        token: FAKE_TOKENS.github,
+        // A fourth request finds no answer here, and the count below refuses it.
+        fetchImpl: (async () => ANSWERS[order[sent++]!]!.answer()) as unknown as typeof fetch,
+      });
+      const outcome = gh.read("/{repo}/issues/12").then(
+        (body) => ({ body }),
+        (error: Error) => ({ error }),
+      );
+      await vi.runAllTimersAsync();
+      const settled = order.findIndex((name) => !ANSWERS[name]!.again);
+      const last = settled === -1 ? 2 : settled;
+      const { error } = ANSWERS[order[last]!]!;
+      const result = await outcome;
+      const label = order.join(", then ");
+      expect(sent, label).toBe(last + 1);
+      expect(gh.calls, label).toBe(last + 1);
+      if ("error" in result) {
+        expect(result.error.message, label).toBe(error);
+        expect(inspect(result.error, { depth: null }), label).not.toContain(FAKE_TOKENS.github);
+      } else {
+        expect(error, label).toBeUndefined();
+        expect(result.body, label).toEqual({ number: 12 });
+      }
+    }
   });
 });
 

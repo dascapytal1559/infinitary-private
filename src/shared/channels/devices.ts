@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { appFollowReportSchema } from "../appFollow";
+import { browserFileAnswer, browserFileRequest } from "../browserFiles";
 import {
   customApiAddressSchema,
   customApiConnectInputSchema,
@@ -90,6 +91,7 @@ import {
   tailscaleStatusSchema,
 } from "../tailscale";
 import { windowAnswerSchema, windowAskSchema } from "../windowAsks";
+import { workHoursSchema } from "../workHours";
 import { workSetupReportSchema } from "../workSetup";
 import { type ChannelDeclaration, okSchema } from "./common";
 
@@ -374,6 +376,30 @@ export const deviceChannels = {
     request: z.tuple([z.string().min(1).max(64).nullable(), z.boolean(), z.boolean().optional()]),
     response: schedulerAnswerSchema,
   },
+  // The hours a computer takes work the app places on its own, or the first
+  // mate's own computer's as "this"; null is any time (docs/devices.md,
+  // "Work hours"). Refused with words for an id that runs no work or a zone
+  // this computer does not know.
+  "inf:devices:set-hours": {
+    effect: "change",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([z.string().min(1).max(64), workHoursSchema.nullable()]),
+    response: okSchema,
+  },
+  // Every computer's hours for work the app places on its own: this
+  // computer's, which the device list leaves out, and each listed computer
+  // with its own, as the first mate reads them before device-hours.
+  "inf:devices:hours": {
+    effect: "read",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([]),
+    response: z.strictObject({
+      own: workHoursSchema.optional(),
+      devices: z.array(deviceViewSchema),
+    }),
+  },
   // This computer's own name and the one chosen for it, which its row in
   // Settings -> Devices renames (docs/devices.md, "A name the person chooses").
   "inf:devices:own-name": {
@@ -638,6 +664,26 @@ export const deviceChannels = {
     reach: "views",
     request: z.tuple([]),
     response: deviceAddressesSchema,
+  },
+  "inf:devices:mac-prompt": {
+    effect: "read",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([z.string().min(1).max(64).optional()]),
+    response: z.strictObject({ computer: z.string(), token: z.string().optional() }).nullable(),
+  },
+  "inf:devices:stop-command": {
+    effect: "change",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([z.string().min(1).max(64), z.string().uuid()]),
+    response: z.boolean(),
+  },
+  "inf:devices:screen-sharing": {
+    effect: "change",
+    surface: "host",
+    request: z.tuple([]),
+    response: z.boolean(),
   },
   "inf:devices:address:set": {
     effect: "change",
@@ -906,6 +952,12 @@ export const deviceChannels = {
     surface: "host",
     request: z.tuple([moveChallengeSchema]),
     response: remoteProofSchema.nullable(),
+  },
+  "inf:devices:browser-files": {
+    effect: "read",
+    surface: "host",
+    request: z.tuple([browserFileRequest]),
+    response: browserFileAnswer,
   },
   // Dials the addresses a first mate's computer asks, pinned to the key it
   // names, for your devices' check before it moves its first mate there

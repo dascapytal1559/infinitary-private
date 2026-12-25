@@ -10,7 +10,9 @@ import { type MoveLeave, moveCandidates, runFixedFor } from "@shared/firstMateRo
 import { formatNumber } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
 import type { RemoteKind } from "@shared/remoteAccess";
+import { remoteAllowsLine } from "@shared/remoteAccessWords";
 import { Fragment, useEffect, useRef, useState } from "react";
+import { MacPrompt } from "../devices/MacPrompt";
 import { addOpen, RemoteAllowsNotice } from "./remoteAllows";
 import "../accounts/connectChips.css";
 import { useShellStore } from "../app/store";
@@ -45,6 +47,7 @@ import { ThisComputerAlone } from "./LocalTailscaleRow";
 import { StandbyQuestion, useStandbyViews } from "./Standby";
 import { KeepHomeQuestion } from "./TakeOverSection";
 import { TakeoverAddresses } from "./TakeoverAddresses";
+import { WorkHoursLine } from "./WorkHoursLine";
 import "./devices.css";
 import { AddedAddresses } from "./AddedAddresses";
 import type { DevicesTabViewProps } from "./devicesState";
@@ -214,10 +217,12 @@ export function DevicesTabView(
       onReady: () => ask(setStandbyAsking)(device.id),
     };
   };
+  // Its own name, never "This computer": each language's sentences take a name in place.
+  const ownLabel = ownNames ? (ownNames.chosen ?? ownNames.name) : home;
   const ownWhile = (
     <WhileItWorks
       computerId={null}
-      label={ownNames ? (ownNames.chosen ?? ownNames.name) : home}
+      label={ownLabel}
       awake={ownNames?.awake}
       scheduler={ownNames?.scheduler}
       onChanged={readOwnNames}
@@ -263,9 +268,7 @@ export function DevicesTabView(
         <SectionLabel>{m.settingsDevicesLabel()}</SectionLabel>
         {(!given.policyPending || given.policyFailed) && (
           <div className="fm-devices-say" data-devices-remote-policy="" role="status">
-            {given.policyFailed
-              ? m.settingsPolicyUnreadable()
-              : `${m.settingsPolicyHeading()} · ${m.settingsPolicyRemote()}: ${m.settingsPolicyRemoteOff()}`}
+            {given.policyFailed ? m.settingsPolicyUnreadable() : remoteAllowsLine([])}
           </div>
         )}
         {problem && <SettingError error={here(problem)} surface="devices" />}
@@ -321,6 +324,7 @@ export function DevicesTabView(
       <div className="fm-devices-say" data-devices-intro="">
         {here(devicesIntro(fromAView))}
       </div>
+      <MacPrompt />
       <DeviceTopology
         home={home}
         peers={peers}
@@ -391,6 +395,14 @@ export function DevicesTabView(
                   abilities={HOME_ABILITIES}
                   firstMate={homeFirstMate}
                   homeLabel={home}
+                />
+              )}
+              {renaming !== THIS_ROW && (
+                <WorkHoursLine
+                  computerId={null}
+                  device={ownLabel}
+                  hours={ownNames?.workHours}
+                  onSaved={readOwnNames}
                 />
               )}
               {renaming !== THIS_ROW && ownWhile}
@@ -583,7 +595,7 @@ function devicesIntro(fromAView: boolean): string {
   // A computer that controls the first mate does not know that computer's
   // system, so it says the sentence that holds on each.
   const reads = fromAView
-    ? anotherUserHere("linux").reads
+    ? m.settingsDevicesUserReadsThere()
     : anotherUserHere(thisDesktop().mac ? "darwin" : thisDesktop().windows ? "win32" : "linux")
         .readsHere;
   return fromAView ? m.settingsDevicesIntroThere({ reads }) : m.settingsDevicesIntroHere({ reads });

@@ -1,10 +1,9 @@
-import type { IncomingMessage } from "node:http";
 import {
   type ProgramRow,
   type ProgramUpdatesView,
   programUpdateRequestSchema,
 } from "@shared/programUpdates";
-import { controlBody } from "./phoneControlBody";
+import { type ControlRequest, controlBody } from "./phoneControlBody";
 
 /** Claude Code's and Antigravity CLI's releases as their sites answered on 2026-12-22, a Mac one release behind each. */
 const CLAUDE = { installed: "2.1.351", newest: "2.1.355" };
@@ -108,7 +107,7 @@ export function phoneProgramUpdatesStandIn(homeName: string) {
     /** `GET program-updates-state`: each Update request the phone sent, and the list as it stands. */
     state: () => ({ asks, view }),
     /** The test home's control routes above; undefined for every other route. */
-    async command(route: string, request: IncomingMessage): Promise<unknown> {
+    async command(route: string, request: ControlRequest): Promise<unknown> {
       if (route === "POST program-updates") {
         this.set(await controlBody(request));
         return { ok: true };

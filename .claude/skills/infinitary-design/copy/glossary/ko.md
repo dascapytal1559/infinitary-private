@@ -51,6 +51,7 @@ Particles after a filled value are avoided by word order, or written in the pair
 | call (a voice call with the first mate) | 통화 | Kept apart from 호출, one request an integration sends. |
 | call (one request an integration action sends) | 호출 | "호출을 중지". |
 | Can run your first mate, Runs your first mate (a computer's switches) | 일등항해사를 실행할 수 있음; 일등항해사를 실행 중 | Same verb as the runner's fixed reason. |
+| Cancel move (a task's move that waits) | 옮기기 취소 | The record's button while the move waits. |
 | captain | 선장, 선장님 | 선장님 when addressed in a sentence, 선장 in a label or the feed |
 | card | 카드 | |
 | certificate | 인증서 | An organization CA certificate in the custom API form |
@@ -64,6 +65,7 @@ Particles after a filled value are avoided by word order, or written in the pair
 | collector (an organization's OpenTelemetry collector) | 컬렉터 | "OpenTelemetry Collector" stays as written when it names the product. |
 | command search | 명령 검색 | |
 | commit | 커밋 | GitHub's Korean docs |
+| Community (the Settings section) | 커뮤니티 | |
 | computer | 컴퓨터 | For every computer, Mac, Linux or Windows |
 | concept / finding | 개념 / 발견 | As the card references already say |
 | configuration profile (Mac) | 구성 프로파일 | As the app's Set by your organization rows name it. |
@@ -129,6 +131,7 @@ Particles after a filled value are avoided by word order, or written in the pair
 | hold (on a task) | 보류 | "once its hold ends" is 보류가 풀리면 |
 | holds an override passes (named on a task's Activity) | asking first: 먼저 묻기; the open decisions: 열린 결정; the waits: 다른 작업 대기; the open parts: 열린 부분; the checks: 검사; the delivery proof: 전달 증명; the saved story: 저장된 스토리; the heavy-run line: 무거운 실행 대기열; the cost limit: 비용 한도; a retired hold: 더 이상 없는 보류 | Joined as one list in the reader's language on the line. |
 | hook (Claude Code's, run before or after a call) | 훅 | As Claude Code's Korean docs name it; the setting is 훅. |
+| hours (a computer's, for work the app sends it on its own) | 시간 | "앱이 알아서 보내는 작업을 맡는 시간"; 시간대 stays the time zone. |
 | How to get it (an ask for a secret) | 받는 방법 | The heading over the steps a crewmate lays out for making or finding a secret. |
 | hub (a company's own service Claude Code access goes through) | 허브 | |
 | idle (a count under Working) | 유휴 | The tasks under Working whose row mark is not the ember working mark, such as one waiting for its checks. |
@@ -157,6 +160,7 @@ Particles after a filled value are avoided by word order, or written in the pair
 | maintainers (of another project, who review a contribution) | 메인테이너 | |
 | managed settings (Claude Code's) | 관리 설정 | The file an administrator places for Claude Code. |
 | mark (a place marked on a picture or a page) | 표시 | "표시 {mark}", "표시한 사진". |
+| marker (a short string a task carries so later work finds it, such as item:2065) | 마커 | The loanword; distinct from 태그, a project's tag. |
 | matcher (a Claude Code hook's) | 매처 | Claude Code's matcher field. |
 | MCP service (one turned on in a Google Cloud project) | MCP 서비스 | "Gmail MCP 서비스"; off is 꺼져 있음, turn on is 켜다. |
 | median (Usage, Cost per task) | 중앙값 | The middle task of a week's finished tasks; never "average". |
@@ -169,6 +173,8 @@ Particles after a filled value are avoided by word order, or written in the pair
 | model | 모델 | |
 | Models board | 모델 보드 | The board of models under Intelligence in Settings |
 | mount (a FUSE file system's, on Linux) | 마운트 | "마운트 한도" for FUSE's limit. |
+| Move to a computer (the button on a task's record) | 컴퓨터로 옮기기 | Opens the picker beside 옮길 곳; its confirm button is 옮기기. |
+| Move without it (a task's move, when the computer it runs on is out of reach) | 그것 없이 옮기기 | The record's button beside Cancel move; "it" is what stays behind on the other computer. |
 | Mute / Unmute (on a call) | 음소거 / 음소거 해제 | The call controls; 음소거됨 while muted. |
 | Not now | 나중에 | |
 | note (a comment pointed at part of a card) | 메모 | The queued comment, "메모 2개 보내기". |
@@ -183,6 +189,7 @@ Particles after a filled value are avoided by word order, or written in the pair
 | panel | 패널 | |
 | part (of a program) | 부분 | "Part of" is 상위 작업 |
 | passcode (iOS) | 암호 | iOS's own word. |
+| Persistent (OpenAI's reasoning level, after Max) | Persistent | OpenAI's own name for the level, kept in English as Ultrafast and Fast are. |
 | phone | 휴대폰 | |
 | pin / unpin (a task) | 고정 / 고정 해제 | |
 | plan (a task's steps) | 계획 | "Why there was no plan" is 계획이 없었던 이유 |
@@ -257,6 +264,7 @@ Particles after a filled value are avoided by word order, or written in the pair
 | squash (the host's merge method) | 스쿼시 | GitHub's Korean docs. |
 | standing reply (your words kept on a task, which pass its holds) | 유효한 답장 | |
 | start | 시작 | |
+| Start now (a task's or a card's button) | 지금 시작 |  |
 | starter | 시작 문구 | |
 | Startup disk | 시동 디스크 | The system volume, not a user-chosen disk name. |
 | Steer (button) | 지시 보내기 |  |
@@ -280,6 +288,7 @@ Particles after a filled value are avoided by word order, or written in the pair
 | this computer | 이 컴퓨터 | Also replaces "this machine". Use only on that computer’s own screen in copy specific to that screen. Use its name on other screens, in shared copy and on the docs site. If the name is unknown, use a fallback from the [Vocabulary](../Vocabulary.prompt.md). |
 | This phone, This iPad (the phone's Settings side) | 이 휴대폰; 이 iPad | The side of the phone's Settings for the device's own settings; the other side is First mate. |
 | thread | 스레드 | |
+| time zone | 시간대 | As Settings → Automation names it; "{zone} 기준" for times in a zone. |
 | token (a Discord bot's) | 토큰 | 봇 토큰, the value Discord's Reset Token button gives. |
 | token (a sign-in token a command prints) | 토큰 | Only in the custom API form, where the person enters a "token command"; elsewhere 로그인 or 키 |
 | token, OAuth, credential | (not used) | 로그인 or 키 instead; "billable tokens" stays 토큰 where English names them |

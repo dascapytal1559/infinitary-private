@@ -184,6 +184,11 @@ A crewmate's card in the snapshot may carry an optional `modelId`, the `provider
 A card in the snapshot may carry an optional `answeredBy`, "firstmate" on every host card the first mate answers (`docs/card-threads.md`, "Who answers a card"), which a view reads as taking a reply that the first mate answers; an older view draws no reply row on it, as before.
 A card action's effect may be `request_write`: a crewmate's ask to send a write it kept where its project lives, which only the captain's click, or their spoken yes on a call (`docs/live-voice.md`, "Buttons held for the click"), sends (`docs/forge.md`, "A write that asks").
 The setup card's Start / Add project and Not now carry the host ops `add-project` and `decline-project` (`docs/fleet.md`, "Asking the first mate to add a project"), and the project-change card's Apply change and Not now carry `apply-project-change` and `decline-project-change`.
+A setting's card carries `change-setting`,
+whose argument names the card,
+the catalog action,
+its value and a digest of what the card says (`primitives/app-actions.md`,
+"A card whose press changes the setting").
 
 Host operations include confirming and deferring a required action, and task operations include `show-card` (`docs/required-actions.md`).
 Cards, captured offers and placed requests may carry required-action declarations, and task rows may carry durable action state.
@@ -334,7 +339,11 @@ A placed crewmate's `inf:work:followup` may carry `issue` and `startAs` (`follow
 
 The read-only `inf:working-copy:revision` order reads a task's committed revision.
 It accepts optional `batchBases` for measuring the merge card's text line count; these do not change the revision's review evidence.
+Its answer names the commits under that revision that the default branch does not hold (`commitsUnder`),
+and the home sends the approved versions among them back as `countFrom`,
+which only the line count starts from (`stacked-line-count.md`).
 It accepts an optional `localBase` for work that merges on the home: the commit the version left the home's branch at (`local-review-base`; `docs/helper.md`, "Independent reviews").
+
 `inf:working-copy:prepare` takes an optional exact `base`, whose `headSha` its answer must acknowledge, so a computer that ignores the base never starts a review at another commit.
 It may answer the closed variants `preparation-failed` and `preparation-unknown`.
 

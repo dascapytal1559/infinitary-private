@@ -26,9 +26,11 @@ import type { LANDING_REFUSED_THERE } from "@shared/workCopyOrders";
 import { z } from "zod";
 import { checkKeptFile, refuseUnkeptWork } from "../computers/copies";
 import { writePiece } from "../files/pieces";
+import type { GitEndpoint } from "../forge/gitEndpoint/gitEndpoint";
 import type { KeyOwner } from "../forge/gitEndpoint/keys";
 import { isRepository } from "../forge/gitEndpoint/openGitRoute";
 import { KeyedTurns } from "../keyedTurns";
+import type { RestingTaskFilesOptions } from "../tasks/restingTaskFiles";
 import { adoptTaskBranch } from "../workspace/adoptTaskBranch";
 import { writeArtifact } from "../workspace/artifacts";
 import { bundleRef, commitOf, sha256Of, takeBundle } from "../workspace/bundles";
@@ -145,6 +147,12 @@ export type WorkingCopiesOptions = Pick<WorkspaceServiceOptions, "pnpm" | "pool"
   knownHosts?: () => readonly KnownForgeHost[];
   /** The free disk space where working copies go, in bytes; the disk's own reading unless named. */
   freeBytes?: (dir: string) => number;
+  /**
+   * This computer's git endpoint's list of the branches each task created
+   * through it, which a move carries both ways (`packWork`'s `created`).
+   * Absent, as with no endpoint, a move carries none.
+   */
+  gitCreated?: Pick<GitEndpoint, "createdBy" | "carryCreated">;
 };
 
 const branchNoteSchema = z.object({
@@ -168,6 +176,7 @@ export class WorkingCopies {
   private readonly bundlesDir: string;
   private readonly artifactsDir: string;
   private readonly workspace: WorkspaceService;
+  private readonly trashDir: string;
   private readonly fetchTimeoutMs: number;
   private readonly freeBytes: (dir: string) => number;
   /** One clone of a project at a time. */
@@ -176,6 +185,7 @@ export class WorkingCopies {
   private readonly chains = new KeyedTurns();
   private readonly arriving = new Map<string, Arriving>();
   private readonly signedInTo: (host: string) => boolean;
+  private readonly gitCreated: WorkingCopiesOptions["gitCreated"];
   private readonly signedInAs: (host: string, account: string) => boolean;
   /**
    * The account each origin's project uses, as the home last named it: a
@@ -197,6 +207,7 @@ export class WorkingCopies {
 
   constructor(dataDir: string, options: WorkingCopiesOptions = {}) {
     this.signedInTo = options.signedInTo ?? (() => false);
+    this.gitCreated = options.gitCreated;
     this.signedInAs = options.signedInAs ?? (() => true);
     this.knownHosts = options.knownHosts ?? (() => []);
     this.worktreesDir = worktreesDirOf(dataDir);
@@ -207,10 +218,11 @@ export class WorkingCopies {
     this.artifactsDir = join(dataDir, "artifacts");
     this.fetchTimeoutMs = options.fetchTimeoutMs ?? FETCH_TIMEOUT_MS;
     this.freeBytes = options.freeBytes ?? diskFreeBytes;
+    this.trashDir = join(dataDir, "worktree-trash");
     this.workspace = copyKeeper(
       {
         worktreesDir: this.worktreesDir,
-        worktreeTrashDir: join(dataDir, "worktree-trash"),
+        worktreeTrashDir: this.trashDir,
         worktreePoolDir: join(dataDir, "worktree-pool"),
         worktreeSeedsDir: join(dataDir, "worktree-seeds"),
         defaultWorkspaceDir: this.defaultWorkspaceDir,
@@ -335,6 +347,18 @@ export class WorkingCopies {
 
   private forgetBranch(task: string): Promise<void> {
     return rm(join(this.branchesDir, `${checked(task)}.json`), { force: true });
+  }
+
+  /** How this computer frees a resting task's files (`RestingTaskFiles`): the same owners as the home's. */
+  restingFiles(): Pick<
+    RestingTaskFilesOptions,
+    "cleanCheckout" | "trashDir" | "deleteInBackground"
+  > {
+    return {
+      cleanCheckout: (work) => this.workspace.cleanCheckout(work),
+      trashDir: this.trashDir,
+      deleteInBackground: (dir) => this.workspace.deleteInBackground(dir),
+    };
   }
 
   dir(task: string): string {
@@ -755,6 +779,8 @@ export class WorkingCopies {
     fileStats?: true,
     /** As the order's `localBase`. */
     localBase?: string,
+    /** As the order's `countFrom`: approved versions the line count tries before `builtOn`. */
+    countFrom: readonly string[] = [],
   ): Promise<WorkOrderResponse<"inf:working-copy:revision">> {
     const workspace = await this.workspaceOf(task);
     if (!workspace) throw new Error("The source task has no working copy here.");
@@ -797,10 +823,11 @@ export class WorkingCopies {
     const changeLines = await this.workspace.changeLines(
       workspace.repoDir,
       head,
-      from,
+      [...countFrom, ...(from ? [from] : [])],
       base,
       batchBases,
     );
+    const commitsUnder = await this.workspace.commitsUnder(workspace.repoDir, head, base);
     const sinceRead = since ? await this.workspace.sinceRead(workspace.repoDir, since, head) : null;
     return {
       headSha: head,
@@ -809,6 +836,7 @@ export class WorkingCopies {
       changedFiles,
       ...(changeReading ? { changeReading } : {}),
       ...(filesTree ? { filesTree } : {}),
+      commitsUnder,
       ...(changeLines ? { changeLines } : {}),
       ...(sinceRead ? { since: sinceRead } : {}),
     };
@@ -1066,6 +1094,7 @@ export class WorkingCopies {
         folders,
         this.bundleFile(task, "move"),
         keep,
+        this.gitCreated?.createdBy(task),
       );
       return { head: manifest.head, branch, pack };
     });
@@ -1131,7 +1160,8 @@ export class WorkingCopies {
           )
         ).cwd;
       }
-      await unpackWork(dir, pack, folders, request.pack);
+      const arrived = await unpackWork(dir, pack, folders, request.pack);
+      if (arrived.created) this.gitCreated?.carryCreated(task, arrived.created);
       await this.noteBranch(task, {
         branch,
         ...(project && "origin" in project ? { origin: project.origin } : {}),

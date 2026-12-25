@@ -157,6 +157,8 @@ export type SecretsSettingsOptions = {
   asked?: (task: string | null, ended: SecretAskEnded) => void;
   /** Whether an asking task is still open: a closed task's ask keeps nothing. */
   taskOpen?: (task: string) => boolean;
+  /** Whether the task closed at or after `since`, even if it is open again (`TaskService.closedSince`). */
+  taskClosedSince?: (task: string, since: number) => boolean;
   keyBrings?: (nonce: ChallengeNonce) => SecretApprovals["brings"];
   /**
    * A change a window on another computer made, which the feed names with
@@ -415,6 +417,10 @@ export class SecretsSettings {
       const open = (task: string) => this.options.taskOpen?.(task) !== false;
       for (const { task, receipt } of cutOffTasks(opened.protected.cutOff(), open))
         this.options.settled?.(task, receipt, true);
+      if (opened.protected.availability === "available")
+        await opened.protected.endClosedTaskAllowances(
+          (task, since) => !open(task) || this.options.taskClosedSince?.(task, since) === true,
+        );
       await this.appServices.sweepUnnamed(opened);
       return this.owner;
     } finally {
@@ -906,7 +912,9 @@ export class SecretsSettings {
       }
       case "end-allowance": {
         const kept = owner.protected.taskAllowances().find((one) => one.id === action.id);
-        if (owner.protected.endTaskAllowance({ id: action.id }) && kept)
+        const { ended, saved } = await owner.protected.endTaskAllowance({ id: action.id });
+        if (!saved) this.message = m.settingsSecretsEndNotSaved();
+        if (ended && kept)
           await this.changedHere("ended", () =>
             this.namesOf(
               owner,
@@ -1010,7 +1018,7 @@ export class SecretsSettings {
         );
         break;
       case "always-on":
-        await this.alwaysOn(owner, action.ref);
+        await this.alwaysOn(owner, action.ref, true);
         break;
       case "never-password": {
         const words = SECRETS_PASSWORD_WORDS;
@@ -1080,9 +1088,11 @@ export class SecretsSettings {
    * Sets one of the captain's own secrets to Always allowed (docs/secrets.md,
    * "Always allowed"), via local confirmation or a signed offer: never while
    * the administrator's policy turns the setting off, and only for a secret
-   * the crew can use. The caller has checked the window.
+   * the crew can use. The caller has checked the window. `asksFirst` is a
+   * press on the secret's row, whose question states the risk before the
+   * system confirms; Add secret's form stated it when it was chosen there.
    */
-  private async alwaysOn(owner: Owner, ref: string): Promise<boolean> {
+  private async alwaysOn(owner: Owner, ref: string, asksFirst = false): Promise<boolean> {
     if (this.options.alwaysOff?.()) {
       this.message = m.settingsSecretsAlwaysPolicyOff();
       return false;
@@ -1093,6 +1103,13 @@ export class SecretsSettings {
     const remote = askingView();
     if (remote) {
       this.authorityChanges.offerAlwaysOn(owner, ref, name, remote, entries);
+      return false;
+    }
+    if (asksFirst) {
+      // The answer runs every check again: the policy or the secret may change while it waits.
+      this.authorityChanges.askAlwaysOn(ref, name, async () => {
+        await this.alwaysOn(owner, ref);
+      });
       return false;
     }
     const stored = await this.authorityChanges.alwaysOn(owner, ref, name, entries);
@@ -1173,7 +1190,8 @@ export class SecretsSettings {
   async taskClosed(task: string): Promise<void> {
     const owner = this.owner;
     if (!owner) return;
-    let ended = owner.protected.endTaskAllowance({ task });
+    // A close the save missed ends the allowance at the next start (`ready`).
+    let { ended } = await owner.protected.endTaskAllowance({ task });
     for (const receipt of owner.requests.receipts()) {
       if (receipt.state !== "waiting" || !this.requesters.names(receipt.request, task)) continue;
       const open = this.requesters

@@ -120,6 +120,9 @@ To fold the thread back into the card, press ⌘\ (Ctrl+\ on Linux and Windows).
 The card stays in its place while its author works on your reply.
 A crewmate redraws its card once, when it has finished.
 
+Before anyone replies under a crewmate's card, a **working** line shows above its field while that crewmate works, with what it is doing now.
+Press that line to see the crewmate's conversation.
+
 When your words in a thread decide what a decision card asks, its author can mark its answer as settling the card.
 The card's choices go, and it stays in front of you marked "Settled by your reply" with what was decided and one **Close**.
 Your words are kept as the card's answer, so the same question is not asked again.
@@ -180,6 +183,8 @@ On a decision, the work waiting on that decision stays held until you answer or 
 
 - **Put card aside**: ⇧⌘M (Ctrl+Shift+M on Linux and Windows).
 - **Put every card aside or bring them back**: ⌥⇧⌘M (Ctrl+Alt+Shift+M on Linux and Windows).
+
+While a project is in focus, **Put every card aside or bring them back** brings back only that project's cards and your first mate's own; choose **All projects** to bring back every card put aside.
 
 To bring a card back, click its task in Tasks.
 Your first mate puts a card aside only when you ask it to, and can bring one card or every card back.
@@ -251,7 +256,9 @@ When a change is ready, its crewmate brings a merge card.
 It tells the change's story: why, what changed, and what was checked.
 
 **Before and After pictures.**
-Each screen the change touches shows how it looked before and how it looks after, side by side.
+Each screen the change touches shows as one picture split by a line, Before on the left and After on the right.
+Move the pointer across it, or drag it sideways with a finger, and the line follows; on the keyboard, the arrow keys move it.
+**Side by side** above a picture shows that screen's Before and After next to each other instead.
 A new screen shows only After.
 Click a picture to see it larger, and to [point at a place on it](#pointing-at-a-picture).
 In the larger view, the arrow keys or the arrows at its sides go through every picture on the card, so a screen's Before and After are one key apart.

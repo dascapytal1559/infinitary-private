@@ -123,6 +123,10 @@
   "shellProjectMoreMenu": "更多项目",
   "shellProjectPillWords": "{name} · {waiting} 个等你处理 · {working} 个进行中 · {idle} 个空闲",
   "shellProjectShowAll": "显示所有项目",
+  "shellProjectWaitingElsewhere": {
+    "plural": "count",
+    "other": "其他项目有 {count} 个等你处理"
+  },
   "shellPromptCheckConnection": "请先检查你的连接",
   "shellPromptConnectFirst": "请先连接一个订阅",
   "shellPromptFirstTask": "给你的大副一个任务",
@@ -163,6 +167,7 @@
   "shellTopBarSettings": "设置",
   "shellTopBarWrapped": "Wrapped {year}",
   "shellTranscribeFailed": "无法转写这段话。你仍然可以打字。",
+  "shellTranscribeGraphicsMemory": "听写需要约 2.5 GB 显卡内存，超过了这台电脑的可用内存。你仍然可以打字。",
   "shellUpdateAlpha": "Alpha 版更新",
   "shellUpdateAvailable": "有可用更新：{version}",
   "shellUpdateInstall": "安装",

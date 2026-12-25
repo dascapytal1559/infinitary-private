@@ -210,7 +210,11 @@ export const liveVoiceCheckSchema = z.discriminatedUnion("outcome", [
 ]);
 export type LiveVoiceCheck = z.infer<typeof liveVoiceCheckSchema>;
 
-/** The pick as it stands: `ready` while a call can open on it, `unavailable` when its sign-in or key is gone. */
+/**
+ * The pick as it stands: `ready` while a call can open on it, `unavailable`
+ * when its sign-in or key is gone, `none` with nothing picked or a saved pick
+ * on a voice the app stopped offering.
+ */
 export const liveVoicePickStateSchema = z.enum(["none", "ready", "unavailable"]);
 
 export const liveVoiceViewSchema = z.strictObject({
@@ -352,8 +356,8 @@ export const callOutputSchema = z.enum(CALL_OUTPUTS);
 export type CallOutput = z.infer<typeof callOutputSchema>;
 
 /**
- * The hum a call plays under the voice from the moment it is live until it
- * ends. Many USB speakers, sound adapters and headsets switch their
+ * The hum a call plays under the voice from the moment its speakers open
+ * until it ends. Many USB speakers, sound adapters and headsets switch their
  * amplifier off in quiet stretches and take a quarter to half a second to
  * switch it on again, so the first word of each reply was lost on them.
  * The hum keeps the device on. At 30 Hz and 60 dB below full scale it sits
@@ -434,6 +438,32 @@ export const callTurnSchema = z.strictObject({
 export type CallTurn = z.infer<typeof callTurnSchema>;
 
 /**
+ * A move the voice made on the card stack, which the window runs as its
+ * command and answers on `inf:call:moved` (docs/live-voice.md, "Moving
+ * through the cards"). `card` is the title words Go to a card looks for.
+ * Only a window whose connection lists `call-voice-moves` hears one.
+ */
+export const callMoveSchema = z.strictObject({
+  kind: z.literal("move"),
+  callId: z.string(),
+  moveId: z.string().min(1).max(128),
+  move: z.enum(VOICE_MOVES),
+  value: voiceViewSchema.optional(),
+  card: z.string().max(200).optional(),
+});
+
+/**
+ * A browser hand-off the voice pressed after the captain's yes: the window
+ * opens the task's browser view as the button's click would. Only a window
+ * whose connection lists `call-voice-held-presses` hears one.
+ */
+export const callBrowserSchema = z.strictObject({
+  kind: z.literal("browser"),
+  callId: z.string(),
+  browser: shellBrowserSchema,
+});
+
+/**
  * What a call says to the one window or phone that started it, unnumbered
  * and never kept (docs/live-voice.md, "Audio"): its state, a piece of the
  * voice's speech, the cut when the captain talks over it, and the words
@@ -468,20 +498,7 @@ export const callLiveSchema = z.discriminatedUnion("kind", [
     /** Requests the call started that have no result yet. */
     open: z.number().int().nonnegative(),
   }),
-  /**
-   * A move the voice made on the card stack, which the window runs as its
-   * command and answers on `inf:call:moved` (docs/live-voice.md, "Moving
-   * through the cards"). `card` is the title words Go to a card looks for.
-   * Only a window whose connection lists `call-voice-moves` hears one.
-   */
-  z.strictObject({
-    kind: z.literal("move"),
-    callId: z.string(),
-    moveId: z.string().min(1).max(128),
-    move: z.enum(VOICE_MOVES),
-    value: voiceViewSchema.optional(),
-    card: z.string().max(200).optional(),
-  }),
+  callMoveSchema,
   /**
    * The button a call's voice got ready on the card in front, which waits for
    * the captain's yes to its read-back (docs/live-voice.md, "Buttons held for
@@ -494,16 +511,7 @@ export const callLiveSchema = z.discriminatedUnion("kind", [
     cardId: z.string().min(1).max(128).nullable(),
     actionId: z.string().min(1).max(128).optional(),
   }),
-  /**
-   * A browser hand-off the voice pressed after the captain's yes: the window
-   * opens the task's browser view as the button's click would. Only a window
-   * whose connection lists `call-voice-held-presses` hears one.
-   */
-  z.strictObject({
-    kind: z.literal("browser"),
-    callId: z.string(),
-    browser: shellBrowserSchema,
-  }),
+  callBrowserSchema,
   /** A turn of the call as it now stands (`call-turns`). */
   z.strictObject({ kind: z.literal("turn"), callId: z.string(), turn: callTurnSchema }),
 ]);

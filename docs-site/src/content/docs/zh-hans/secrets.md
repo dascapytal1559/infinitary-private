@@ -1,39 +1,4 @@
 ---
-source:
-  start:
-    "db66a3082a8aaf6b"
-  "#where-your-secrets-live":
-    "004ec17021ff1c10"
-  "#keep-a-secret":
-    "8e559d5b98643e7a"
-  "#when-a-crewmate-needs-one-you-have-not-kept":
-    "2d0a0e30b49fc07e"
-  "#copy-a-value":
-    "d116053e95963140"
-  "#allow-a-use":
-    "692c4a07cffad99e"
-  "#when-several-runs-wait":
-    "93db47a9d10cc745"
-  "#saved-decisions":
-    "7da78f952c1c3a02"
-  "#always-allowed":
-    "8d60a801a9ee8e4c"
-  "#approve-from-your-phone":
-    "5a6f3b0d1431ae7a"
-  "#move-secrets-from-another-tool":
-    "7d70b65ca7f3fe05"
-  "#keys-for-your-integrations":
-    "e33fcbf98aab9345"
-  "#use-history-and-backups":
-    "6726f8e21a993e0e"
-  "#when-your-computer-cannot-confirm-you":
-    "c37dafdcde97b615"
-  "#when-secrets-cannot-open":
-    "a294734523c7b55a"
-  "#signed-in-sites":
-    "f344ddb68beb9138"
-  "#when-your-first-mate-moves":
-    "29256653bbb56725"
 title: 机密
 description: 保存船员需要的密码和密钥，在卡片上逐次允许每一次使用，并查看是什么用了它们。
 ---
@@ -42,8 +7,8 @@ description: 保存船员需要的密码和密钥，在卡片上逐次允许每�
 船员按名称使用机密，而且只有在你允许那一次使用之后才能用。
 每个值都直接存入你电脑上的机密：大副和船员都拿不到它，而且它会一直隐藏，除非你自己复制它。
 
-<img class="picture-dark" src="/pictures/secrets-dark.webp" alt="设置中的机密部分：三个受保护的机密，分别是用于 Production 的 Newsletter 邮件密钥、用于 Staging 的商店数据库密码和用于 Personal 的天气服务密钥，都还没有被使用，其中商店数据库密码一行已打开，显示复制值、替换和忘记；下方有搜索机密、添加机密、从其他工具迁入和访问、历史记录与恢复，以及一个空的已登录的网站列表。" width="1164" height="596" />
-<img class="picture-light" src="/pictures/secrets-light.webp" alt="设置中的机密部分：三个受保护的机密，分别是用于 Production 的 Newsletter 邮件密钥、用于 Staging 的商店数据库密码和用于 Personal 的天气服务密钥，都还没有被使用，其中商店数据库密码一行已打开，显示复制值、替换和忘记；下方有搜索机密、添加机密、从其他工具迁入和访问、历史记录与恢复，以及一个空的已登录的网站列表。" width="1164" height="596" />
+<img class="picture-dark" src="/pictures/secrets-dark.webp" alt="设置中的机密部分：三个受保护的机密，分别是用于 Production 的 Newsletter 邮件密钥、用于 Staging 的商店数据库密码和用于 Personal 的天气服务密钥，都还没有被使用，其中商店数据库密码一行已打开，显示船员使用（询问你与始终允许并排，已选询问你），以及复制值、替换和忘记；下方有搜索机密、添加机密、从其他工具迁入和访问、历史记录与恢复，以及一个空的已登录的网站列表。" width="1186" height="667" />
+<img class="picture-light" src="/pictures/secrets-light.webp" alt="设置中的机密部分：三个受保护的机密，分别是用于 Production 的 Newsletter 邮件密钥、用于 Staging 的商店数据库密码和用于 Personal 的天气服务密钥，都还没有被使用，其中商店数据库密码一行已打开，显示船员使用（询问你与始终允许并排，已选询问你），以及复制值、替换和忘记；下方有搜索机密、添加机密、从其他工具迁入和访问、历史记录与恢复，以及一个空的已登录的网站列表。" width="1186" height="667" />
 
 ## 你的机密存放在哪里 {#where-your-secrets-live}
 
@@ -134,7 +99,7 @@ Infinitary 会在那时清除它，也会在你选择**立即清除**或退出 I
 
 - **仅此一次**只把机密交给这一次运行。
 - **在此任务中允许**把机密交给这一次运行，并让那个任务中的任何程序在任务关闭前以任意参数或脚本再次使用同样的机密。
-  它会一直有效，直到任务关闭、Infinitary 重新启动、你替换这个机密，或你在设置 → 机密中该机密所在的行按下**结束访问**。
+  即使 Infinitary 重新启动，它也会一直有效，直到任务关闭、你替换这个机密，或你在设置 → 机密中该机密所在的行按下**结束访问**。
   这个选项只为船员的任务提供，而且绝不会用于设为每次都询问的机密。
   你也可以在批准机密使用的手机、Mac 或 Windows 电脑上选择它，这样一个任务连续多次运行时只会问你一次。
   当程序在另一台运行工作的电脑上运行时，它只涵盖该任务在那台电脑上的运行，按钮旁的那一行会写出电脑的名称。
@@ -183,9 +148,9 @@ Infinitary 为自己而非为船员提出的请求，会保留自己单独的卡
 它适合提供方会限制可花费金额的密钥，例如有用量上限的 API 密钥，这时每次都批准只会拖慢你。
 接收它的一方可以保留或发送它，所以只为在提供方那里设有支出上限的密钥选择此项。
 
-在设置 → **机密**中打开该机密的行，按**询问你**即可切换为**始终允许**；你的电脑会请你确认。
-之后该行会在上次使用之前显示“始终允许”。
-按**始终允许**可切换回来：该行会询问“在使用前询问？”，然后你的电脑会请你确认。
+在设置 → **机密**中打开该机密的行，按**船员使用**旁边的**始终允许**：该行会说明其中的风险，你再次选择**始终允许**后，你的电脑会请你确认。
+之后该行会在上次使用之前显示“始终允许”，并在选项下方保留这条警告。
+按**询问你**可切换回来：该行会询问“在使用前询问？”，然后你的电脑会请你确认。
 你也可以在已关联且能批准使用机密的 Mac 或 Windows 电脑上打开或关闭此设置、移除已保存的决定或停止批准。
 
 使用多个机密时，只有每个机密都是始终允许，才会无需卡片运行。

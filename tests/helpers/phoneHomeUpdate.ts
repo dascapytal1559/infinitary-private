@@ -1,6 +1,5 @@
-import type { IncomingMessage } from "node:http";
 import { type HomeUpdate, homeUpdateSchema } from "@shared/homeUpdate";
-import { controlBody } from "./phoneControlBody";
+import { type ControlRequest, controlBody } from "./phoneControlBody";
 
 /**
  * INF-4012's direction 1 on the test home: the home's own update as `home-update` sets it, standing in for an updater
@@ -36,7 +35,7 @@ export function phoneHomeUpdateStandIn() {
     /** `GET home-update-state`: what the phone asked, status reads included, and the update as it stands. */
     state: () => ({ asks, update }),
     /** The test home's control routes above; undefined for every other route. */
-    async command(route: string, request: IncomingMessage): Promise<unknown> {
+    async command(route: string, request: ControlRequest): Promise<unknown> {
       if (route === "POST home-update") {
         this.set(await controlBody(request));
         return { ok: true };

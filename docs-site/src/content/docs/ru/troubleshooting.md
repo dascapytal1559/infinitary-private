@@ -1,35 +1,4 @@
 ---
-source:
-  start:
-    "d3d868fc33767f98"
-  "#infinitary-is-not-answering":
-    "369385412e336e9c"
-  "#a-subscription-needs-you-to-sign-in-again":
-    "f42f9260cfecf48f"
-  "#your-plans-allowance-ran-out":
-    "80737f491e714212"
-  "#your-first-mate-is-not-answering":
-    "5387c94a2c8542df"
-  "#a-crewmate-is-waiting":
-    "cc82fce1890bbc60"
-  "#the-checks-failed-on-a-pull-request":
-    "573940ba47c96c3d"
-  "#another-computer-is-out-of-reach":
-    "d9438a4e80f53599"
-  "#a-computer-is-listed-twice":
-    "289823aac24ea8ee"
-  "#the-window-stops-answering":
-    "a961dd55a956a04f"
-  "#infinitary-could-not-start":
-    "82b30c6b83923d17"
-  "#reset-from-a-terminal":
-    "196f96bf9df428dd"
-  "#macos-asks-about-other-apps-data":
-    "200e1559573a7d1b"
-  "#claude-code-is-missing":
-    "c6c5482eb9430d5e"
-  "#still-stuck":
-    "0226f3408ff7aff0"
 title: Решение проблем
 description: Частые проблемы в Infinitary, слова, которые приложение показывает при каждой из них, и что делать.
 ---
@@ -60,6 +29,8 @@ description: Частые проблемы в Infinitary, слова, котор
 Ваш старпом показывает карточку с заголовком «Ваш старпом исчерпал свой лимит».
 Ответ члену экипажа, который работает на этой подписке, отображается как «Сохранено, ещё не отправлено» вместе со временем, когда лимит сбросится.
 Работа продолжится сама, как только лимит сбросится.
+Если до сброса далеко, старпом может продолжить начатую работу раньше, на другом аккаунте или на другой модели того же уровня.
+Попросите его подождать или сначала спросить вас, если вам так удобнее.
 
 Чтобы продолжить раньше:
 

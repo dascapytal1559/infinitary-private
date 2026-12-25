@@ -77,8 +77,23 @@ A source that is added can only turn more off, because the strictest value wins,
 | Every system | `managed-policy.json` in `/Library/Application Support/Infinitary`, `C:\ProgramData\Infinitary` or `/etc/infinitary` | `file` |
 | Every system | Each `.json` file of `managed-policy.d` beside it, read in name order | `drop-in` |
 
-macOS also copies a profile installed for the whole computer into each account's own folder, so an account's file that holds exactly what the computer's file holds, its `PayloadUUID` included, is that one profile and is not read as a `mac-profile-user` source; an account's file that differs in anything is (`profileSources`, `src/core/policy/readPolicy.ts`).
-Leaving the copy out cannot loosen the policy, since the strictest of a source and its exact copy is the source's own value.
+macOS writes an account's file as both profiles merged:
+every key the computer's profile sets,
+then each key only the account's sets,
+and with no profile installed for the account,
+a copy of the computer's.
+So the `mac-profile-user` source holds only the keys whose value in the account's file is not the computer's,
+`PayloadUUID` included,
+and there is no such source when none is left (`accountsOwn`,
+`src/core/policy/readPolicy.ts`).
+The three policy address keys make one address, so they are left out only when all of them are the computer's.
+Leaving the computer's keys out cannot loosen the policy, since the computer's file holds each with the same value; while that file cannot be converted or gives no answer, the account's is read whole.
+Where both profiles set a key,
+macOS keeps the computer's value alone,
+a looser one too,
+and joins no lists,
+so the account's value reaches neither file and the strictest value is chosen without it:
+a stricter value belongs in the computer's profile.
 A source on the computer may also name a policy address, which is read and merged as one more source ("A policy address").
 
 ## How each source holds a value
@@ -317,7 +332,9 @@ Diagnostics and the reporting connection leave from the computer that keeps them
 ## A session's own computer
 
 One function gives every crew session its approval mode and runbooks: what the home sent, held to the policy of the computer that runs the session, the strictest winning (`sessionPolicy`, `src/core/policy/sessionPolicy.ts`).
-The home calls it with the task's policy as it opens a session (`crewSessions.ts`), and a computer that runs work calls it with its own policy at each open, and for the mode at each prompt (`sessionHost.ts`).
+The home calls it with the task's policy as it opens a session (`crewSessions.ts`),
+and a computer that runs work calls it with its own policy at each open,
+and for the mode at each prompt (`sessionHostOpen.ts`).
 
 - The mode is the least strict one at least as strict as the home's that the computer's own policy allows, or `ask` when none is; the review rules are both sides' together, and Automatic review leaves when they are past their caps.
   A home that sends no approval, as an older home does, or as any home sends Full access, gets the computer's own policy that way, never Full access the policy does not allow.
@@ -360,7 +377,19 @@ Only the person at that computer answers:
 
 - a sheet in Infinitary's window there, over everything, naming the device, what it asks and for how long, with Not now focused first and Allow a Tab away (`LocalYesSheet`); the home's own asks come over `inf:local-yes` and `inf:local-yes:get`, answered with `inf:local-yes:answer` and ended with `inf:local-yes:end`, which only this computer's own window asks (`reach: "home"`), a command never reaches (`PERSON_HERE_CHANNELS`) and the local door refuses to a program the crew started (`crewAtDoor`); a computer that runs work for another first mate shows that run's asks too, read from its file and answered through its door (`WorkLocalYes`, `src/main/localYesWork.ts`);
 - a system notification with Allow and Not now, posted by the process that keeps the yes and answered there (`localYesNotices`): Electron's on macOS and Windows, `notify-send --action` on a Linux desktop;
-- on a computer with no screen, `work allow [name]`, `work allow --update [name]` for an update, and `work end [name]`, which answer through the running work's loopback door (`LocalYesDoorServer`, `src/core/policy/localYesDoor.ts`), and `work status`, which names each ask waiting and each yes standing.
+- at the first mate’s computer,
+  `infinitary allow [name]` in a terminal as the account running Infinitary,
+  even when no window is open:
+  the local door answers only while policy requires approval,
+  and the command names the controlling device when more than one is waiting;
+- on a computer that runs work,
+  `work allow [name]`,
+  `work allow --update [name]` for an update,
+  and `work end [name]`,
+  which answer through the running work's loopback door (`LocalYesDoorServer`,
+  `src/core/policy/localYesDoor.ts`),
+  and `work status`,
+  which names each ask waiting and each yes standing.
 
 The door listens on a loopback port of its own and writes its port and a random key to `local-yes-door.json`, readable by this account alone, and like `infinitary-axi`'s (`docs/axi-commands.md`, "Never the crew's") it refuses a program the run started, directly or through programs it started, one in a crewmate shell's process group while its task is open, even once the run no longer counts it as its own (`ShellGroups`), and one whose caller it could not read.
 
@@ -375,7 +404,9 @@ Removing a saved reporting connection is never refused, since it only stops send
 These three keys hold crew sessions, read at each session's open from the task's policy, so a key turned on or off applies at that task's next open.
 A conversation already open keeps what it read until it opens again.
 
-- `disablePersonalResources`: `crewSessions.ts` opens every crew session without personal resources, and a computer that runs work reads neither the home's kept copy nor its own home folder when its own policy sets the key (`sessionHost.ts`).
+- `disablePersonalResources`:
+  `crewSessions.ts` opens every crew session without personal resources,
+  and a computer that runs work reads neither the home's kept copy nor its own home folder when its own policy sets the key (`sessionHostOpen.ts`).
   `PersonalSync` sends a computer nothing while the key holds for it.
   Global instructions and skills in Settings > Intelligence is a locked row (see "In Settings"); turning it on, from Settings or the first mate's `personal-resources` action, is refused with `PolicyLocked`.
   The person's own runbooks stop serving: each one's row in Settings > Runbooks is a locked row that also says a built-in its copy replaced is used, and a built-in that a turned-on copy replaced serves in its place, unless a runbook the policy locks on replaces it too (`Runbooks`).
@@ -483,7 +514,21 @@ The Kinds of connections allowed row names the remote access kinds every source 
 The Where runbooks and panels come from row names every entry any source lists, or says nothing can be added when an unreadable source or empty lists allow nothing.
 The Update channel row names the channel and what it means, and the Runbooks row names the runbooks kept on and off, and those not installed here by their ids.
 The MCP servers allowed row names each entry, saying when several sources each limit them that a server must be on every one, and Nothing is allowed when any list is empty; the MCP tools blocked row names each entry's server and tools.
-The window reads the policy over `inf:policy:get` and follows the `inf:policy` push.
+The window reads the policy over `inf:policy:get`, follows the `inf:policy` push, and reads again each time its link comes back.
+Settings, the first launch and the shell all follow the policy through `followPolicy` (`src/renderer/src/app/followPolicy.ts`), which never goes back to an older policy than it last heard.
+A row whose saved value the home answers as off while the policy holds,
+such as Global instructions and skills,
+reads it again at every policy that arrives,
+never only when the row's own lock changes:
+a policy that lifts as the tab opens may never be drawn there (`tests/browser/settings-policy-lift.test.tsx`).
+A row whose list or status the home answers by the policy,
+as Hooks,
+Update channel,
+the runbooks and the project panels are,
+reads it as it is drawn and again through `followPolicyChanges` on each push and each return,
+never a second time for the policy it was drawn with,
+which would replace what a press answered meanwhile,
+such as a Check for updates that failed.
 
 A setting a key locks also changes where it lives: its row shows its value, such as Off, in place of its control, with a line under it naming the sources that set it, as a value a repository's own settings file sets does (`docs/project-files.md`, "In Settings and on the phone").
 The pieces are `useManagedPolicy`, `PolicyLockedValue` and `PolicyLockedLine` (`src/renderer/src/settings/policyLock.tsx`), so every locked row reads alike.

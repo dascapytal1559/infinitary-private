@@ -41,6 +41,7 @@ import {
   isPhoneSystem,
 } from "@shared/devices";
 import { type FmEvent, isStreamedEvent } from "@shared/events";
+import { changesFeed } from "@shared/feed";
 import { HOME_MOVED_LIVE } from "@shared/homeMove";
 import {
   type CoreInvokeChannel,
@@ -84,6 +85,7 @@ import {
   MERGE_CARD_FILES,
   PLAN_STEPS_IN_BODY,
   PRIORITY_CARD_MARK,
+  REVISION_LINK_SAID,
   SENT_FILES,
   SENT_PICTURES,
   THREAD_LINE_SAID,
@@ -149,7 +151,7 @@ const SECRETS_PAGE: ReadonlySet<CoreInvokeChannel> = new Set<CoreInvokeChannel>(
 /** The name on the local door's own certificate. */
 const LOCAL_DOOR_NAME = "Infinitary local door";
 
-import { type FrameAbout, Outbox, PHONE_PART_BYTES } from "./outbox";
+import { encodedOnce, type FrameAbout, Outbox, PHONE_PART_BYTES } from "./outbox";
 import { holdStaged } from "./stagedText";
 import { actionReadsFor } from "./taskAllow";
 import {
@@ -553,13 +555,18 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
       perMessageDeflate: false,
       maxPayload: CONNECTION_MAX_FRAME_BYTES,
     });
-    const send = (client: Client, frame: string, about?: FrameAbout) => {
+    const send = (
+      client: Client,
+      frame: string,
+      about?: FrameAbout,
+      encoded?: (text: string) => Buffer,
+    ) => {
       if (client.closing || client.ws.readyState !== WebSocket.OPEN) return;
       if (behind(client)) {
         cut(client, CONNECTION_CLOSE.behind, "behind");
         return;
       }
-      client.out.send(frame, undefined, about);
+      client.out.send(encoded ? encoded(frame) : frame, undefined, about);
     };
     /** A frame of a phone's catch-up, counted toward it; then, once all is written, its answer. */
     const sendCatchUp = (client: Client, frame: string, about?: FrameAbout) => {
@@ -617,15 +624,21 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
         // Kept for catch-up only while something is paired: with nothing
         // paired only the local door's clients, on this computer, dial, and
         // one that dropped reads everything again (docs/connection.md).
+        // The phones read Activity again on this stamp alone (`feed-push-stamp.md`).
+        const stamp =
+          channel === "inf:event" && changesFeed(payload as FmEvent)
+            ? ({ changesFeed: true } as const)
+            : {};
         const entry = journal.record(
-          (seq) => JSON.stringify({ t: "push", seq, channel, payload }),
+          (seq) => JSON.stringify({ t: "push", seq, channel, payload, ...stamp }),
           channel,
           devices.any(),
         );
         // A whole list pushed is what a reload would read of it now.
         const read = WHOLE_LIST_READS[channel];
-        if (read) reloadWeights.set(read, Buffer.byteLength(entry.frame));
-        const terminalSteps = terminalStepFrames(entry, { payload });
+        if (read) reloadWeights.set(read, entry.bytes);
+        const terminalSteps = terminalStepFrames(entry, { payload, ...stamp });
+        const encoded = encodedOnce();
         for (const client of clients)
           if (client.welcomed && client.role === "view")
             send(
@@ -648,6 +661,7 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
                 homeName(),
               ),
               { seq: entry.seq, channel, spelling: client.spelling },
+              encoded,
             );
       } catch (error) {
         onProblem(`could not send ${channel}: ${(error as Error).message}`);
@@ -815,6 +829,8 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
         sentFiles: listsChange(hello.changes, SENT_FILES),
         // A view that words no thread line's fact, the phone included, reads it in this home's language.
         lineSaid: listsChange(hello.changes, THREAD_LINE_SAID),
+        // An older desktop reads a change link strictly, so it reads its English label alone.
+        revisionSaid: listsChange(hello.changes, REVISION_LINK_SAID),
         planSteps: listsChange(hello.changes, PLAN_STEPS_IN_BODY),
         fseventsd: listsChange(hello.changes, FSEVENTSD_RESOURCE_READING),
         fseventsdAutomatic: listsChange(hello.changes, FSEVENTSD_AUTO_RESTART),
@@ -1048,6 +1064,7 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
           autoSavedResets: false,
           runCard: false,
           openWrapped: false,
+          settingPress: false,
         },
         streamed: "none",
         readings: "none",
@@ -1098,8 +1115,9 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
             other.role === "view",
         );
         if (client.welcomed && client.role === "view" && !client.local) {
-          if (!stillViewing) tellView({ deviceId: client.device.id, contact: "gone" });
-          else if (listsChange(client.changes, SIGNED_SECRET_REMOVALS))
+          // One app fewer may move what its apps say together, such as the older of two versions.
+          tellView({ deviceId: client.device.id, contact: stillViewing ? "in-reach" : "gone" });
+          if (stillViewing && listsChange(client.changes, SIGNED_SECRET_REMOVALS))
             events.emit("inf:secrets:changed", {});
         }
         // What it said of its version holds while any connection of it does.
@@ -1453,6 +1471,12 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
     if (code === CONNECTION_CLOSE.behind)
       onProblem(`cut ${whoIs(client)} as behind: ${behindWords(client)}`);
     client.closing = true;
+    // The work run is what removes what Infinitary set up on a computer, so
+    // only its hearing ends the wait for its next dial.
+    const heard =
+      code === CONNECTION_CLOSE.unpaired && client.role === "work"
+        ? () => devices.heardRemoval?.(client.device.id)
+        : undefined;
     const notice = controlOff.noticeFor(code, listsChange(client.changes, REMOVAL_NOTICE_CHANGE));
     if (notice && client.welcomed && client.ws.readyState === WebSocket.OPEN) {
       // A phone's socket loses a close that arrives while its own send is
@@ -1460,14 +1484,24 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
       // a lost connection; a frame ahead of the close it always reads. So it
       // is told first, and the close waits for it to close itself.
       client.out.last(JSON.stringify({ t: notice }));
+      // A computer's link closes with no code on reading the frame, often
+      // before it answers for it; its other closes name a code.
+      if (heard)
+        client.ws.once(
+          "close",
+          (closed: number) => (closed === 1005 || closed === code) && heard(),
+        );
       client.out.whenAnswered((answered) => {
         if (!answered) return;
+        heard?.();
         const late = setTimeout(() => client.ws.close(code, reason), removalGraceMs);
         late.unref();
         client.ws.once("close", () => clearTimeout(late));
       });
       return;
     }
+    // A close frame echoed back is heard; a lost one closes as 1006.
+    if (heard) client.ws.once("close", (echoed: number) => echoed === code && heard());
     client.ws.close(code, reason);
   }
 

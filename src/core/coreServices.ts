@@ -68,6 +68,7 @@ import type { FirstmateAgent } from "./orchestrator/firstmateAgent";
 import type { Flagship } from "./orchestrator/flagship";
 import type { LocalOrchestratorService } from "./orchestrator/localOrchestrator";
 import type { Scheduler } from "./orchestrator/scheduler";
+import type { SettingPressCards } from "./orchestrator/settingPressCards";
 import type { TeamQueueLeft } from "./orchestrator/teamQueueLeft";
 import type { Ticker } from "./orchestrator/ticker";
 import type { AppPaths } from "./paths";
@@ -108,6 +109,7 @@ import type { SomeoneHere } from "./someoneHere";
 import type { SqlService } from "./sql/sqlService";
 import type { SettledBeforeAct } from "./standby/settled";
 import type { ActivityStore } from "./storage/activityStore";
+import type { ComputerDictation } from "./storage/computerDictation";
 import type { AppDatabase } from "./storage/db";
 import type { SettingsStore } from "./storage/settingsStore";
 import type { TailscaleService } from "./tailscale/tailscaleService";
@@ -127,6 +129,16 @@ import type { ProjectIcons } from "./workspace/projectIcons";
 import type { ProjectSetups } from "./workspace/projectSetups";
 import type { RepoRegistry } from "./workspace/repoRegistry";
 import type { WorkspaceService } from "./workspace/workspaceService";
+
+export type CoreServiceOptions = {
+  computerLanguage?: string;
+  /** A home stopped mid-move starts no timer, recovery or quota reading (docs/devices.md, "The stop"). */
+  paused?: boolean;
+  /** Called once the saved data is accepted, before anything starts; it may throw to start nothing. */
+  accepted?: () => void;
+  progress?: (step: import("@shared/startStep").StartStep) => void;
+  policy?: ManagedPolicyOwner;
+};
 
 /**
  * The services the app wiring hands the shell (`createServices` in
@@ -193,6 +205,8 @@ export type CoreServices = {
    * sweep, runs none.
    */
   stopWorkPresentation: () => void;
+  /** Ends the start's reads ahead (`startReadsAhead`), settling once their copy of the record is closed. */
+  stopStartReads: () => Promise<void>;
   /** Closes the git endpoint and deletes its keys, once the crew's git has stopped (docs/forge.md, "Crew git through the app"). */
   stopGitRoute: () => void;
   corrections?: ReturnType<typeof startCorrections>;
@@ -272,6 +286,8 @@ export type CoreServices = {
   projectSetups: ProjectSetups;
   projectContributions: ProjectContributions;
   projectChanges: ProjectChanges;
+  /** The cards whose press changes a setting (primitives/app-actions.md). */
+  settingPress: SettingPressCards;
   /** The one look, per project, for files of the team queue the app once shipped. */
   teamQueueLeft: TeamQueueLeft;
   projectIcons: ProjectIcons;
@@ -450,8 +466,11 @@ export type CoreServices = {
   computerPort: ComputerPort;
   /** The person's open proposed changes where their projects live: the `forge.changes` read. */
   forgeChanges: () => Promise<ForgeChangesView>;
-  forgeProjects: (host: string) => Promise<import("@shared/forges").ForgeProject[]>;
-  forgeProjectsListed: (host: string) => Promise<import("@shared/forges").ForgeProjectListing>;
+  /** The home's forge wiring, for its project lists and the read of the person's star on the project. */
+  homeForges: Pick<
+    import("./forge/homeForges").HomeForges,
+    "projects" | "projectsListed" | "readStar"
+  >;
   /** The code-host account a project at an origin is added with (`HomeForges.accountToAdd`). */
   forgeAccountToAdd: (origin: string) => Promise<import("./forge/homeForges").AccountToAdd>;
   /** The one event seam: feed, Observe, and the renderer. */
@@ -520,6 +539,7 @@ export type CoreServices = {
    */
   checkModels?: (accountId: string) => Promise<ModelCheck>;
   settings: SettingsStore;
+  dictation: ComputerDictation;
   /** The one writer of the captain's presentation preferences; pushes every write. */
   preferences: ShellPreferencesService;
   /** The two switches (roadmap 1.4): the one writer of `sharing` and the gate on what leaves for us. */

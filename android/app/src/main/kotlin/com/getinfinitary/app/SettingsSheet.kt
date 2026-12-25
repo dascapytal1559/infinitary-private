@@ -1,8 +1,5 @@
 package com.getinfinitary.app
 
-import com.getinfinitary.kit.PhoneProjectLabels
-import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.foundation.selection.selectable
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
@@ -65,12 +62,6 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.focus.onFocusChanged
-import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
@@ -94,7 +85,6 @@ import com.getinfinitary.kit.PhoneFormats
 import com.getinfinitary.kit.PhoneGoogle
 import com.getinfinitary.kit.PhoneMessages
 import com.getinfinitary.kit.PhoneOwnTheme
-import com.getinfinitary.kit.PhoneThemePicks
 import com.getinfinitary.kit.PhonePushPermission
 import com.getinfinitary.kit.PhoneReach
 import com.getinfinitary.kit.PhoneSecrets
@@ -107,13 +97,6 @@ import com.getinfinitary.kit.PhoneRunbooksPage
 import com.getinfinitary.kit.PhoneSettings
 import com.getinfinitary.kit.PhoneSettingsPlace
 import com.getinfinitary.kit.PhoneUsagePage
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.rememberUpdatedState
-import androidx.compose.ui.draw.alpha
-import com.getinfinitary.kit.PhoneFeaturePage
-import com.getinfinitary.kit.PhoneFeaturesPage
-import com.getinfinitary.kit.PhonePanelWords
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -124,9 +107,6 @@ private enum class SettingsPage(val section: PhoneSettings.Section? = null) {
     Runbooks(PhoneSettings.Section.Runbooks),
     Usage(PhoneSettings.Section.Usage),
     Automation(PhoneSettings.Section.Automation),
-    /** The Knowledge panel's browser card, which the computer's Knowledge panel serves rather than the Settings script. */
-    Knowledge,
-    Features(PhoneSettings.Section.Features),
     ;
 
     /** How often the open page reads again on its own, as often as the computer's own page does; null reads only on a change. */
@@ -145,15 +125,13 @@ private sealed interface SettingsDetail : java.io.Serializable {
     data class Rule(override val id: String) : SettingsDetail
     data class Review(override val id: String) : SettingsDetail
     data class Project(override val id: String) : SettingsDetail
-    data class Feature(override val id: String) : SettingsDetail
 }
 
 /**
  * Settings, the iPhone's `PhoneSettingsSheet`: a switch at the top shows one side at a time (INF-14041, the captain's
  * picks). First mate holds the computer's row, whose page is Your computer (Leave and Forget, what this phone may do,
  * the computer's own update and Tailscale in this app), the computer's own Projects, Intelligence, Runbooks, Usage and
- * Automation pages in its own words (`SettingsPages.kt`), the fork's Knowledge and Features, each marked Fork, and
- * Integrations (Google's sign-in on the computer). This phone
+ * Automation pages in its own words (`SettingsPages.kt`) and Integrations (Google's sign-in on the computer). This phone
  * holds Notifications, Appearance (this phone's own crew grouping, theme, text size, language), Secrets approvals while
  * the computer offers them, and About: the version and the privacy policy. A page opens over the list and back, Escape
  * or its Back returns to it.
@@ -163,14 +141,9 @@ fun SettingsSheet(
     home: PhoneHome, session: PhoneSession, appearance: PhoneAppearance?, google: PhoneGoogle?, frosted: Boolean,
     /**
      * Where a panel opened Settings: About, Your computer, Appearance or Integrations opens while its row shows, one of
-     * the computer's own pages once it is read, with the rule or project its item names, or Knowledge while the computer
-     * serves its browser; otherwise the list.
+     * the computer's own pages once it is read, with the rule or project its item names; otherwise the list.
      */
     opening: PhoneSettingsPlace? = null,
-    /** The workspace's panels, whose Knowledge browser the Knowledge page draws; none on the sample. */
-    panels: PanelsModel? = null,
-    /** A feature's Ask about this: its words start the message on Home, unsent, and Settings closes so the box shows. */
-    onAsk: (String) -> Unit = {},
     onClose: () -> Unit,
 ) {
     val palette = LocalPalette.current
@@ -188,7 +161,6 @@ fun SettingsSheet(
                 opening?.section == PhoneSettingsPlace.Section.Integrations && googleState?.read == true -> SettingsPage.Integrations
                 opening?.section == PhoneSettingsPlace.Section.About -> SettingsPage.About
                 opening?.section == PhoneSettingsPlace.Section.Computer -> SettingsPage.Computer
-                opening?.section == PhoneSettingsPlace.Section.Knowledge && panels?.knowledge != null -> SettingsPage.Knowledge
                 else -> SettingsPage.entries.firstOrNull { it.section != null && it.section.name == opening?.section?.name } ?: SettingsPage.List
             },
         )
@@ -206,37 +178,23 @@ fun SettingsSheet(
     val pages = SettingsPages(
         settings?.projects?.collectAsState()?.value, settings?.intelligence?.collectAsState()?.value,
         settings?.runbooks?.collectAsState()?.value, settings?.usage?.collectAsState()?.value,
-        settings?.automation?.collectAsState()?.value, settings?.features?.collectAsState()?.value,
+        settings?.automation?.collectAsState()?.value,
     )
     val rule = settings?.rule?.collectAsState()?.value
-    val feature = settings?.feature?.collectAsState()?.value
-    val knowledge = panels?.knowledge
     val changesOff by session.changesOff.collectAsState()
     val settingsRevision by session.settingsRevision.collectAsState()
     val board by session.taskBoard.collectAsState()
-    // Knowledge needs no reading of the script's, but waits for the others so the rows show together.
-    fun shown(of: SettingsPage) =
-        if (of == SettingsPage.Knowledge) (settings == null || settingsRead) && knowledge != null else settingsRead && pages.of(of) != null
+    fun shown(of: SettingsPage) = settingsRead && pages.of(of) != null
     val back = {
         settings?.clearProblem()
         if (path.isNotEmpty()) path = path.dropLast(1) else { phoneSide = page.onPhoneSide; page = SettingsPage.List }
-        if (path.none { it is SettingsDetail.Rule || it is SettingsDetail.Review }) settings?.closeRule()
-        if (path.none { it is SettingsDetail.Feature }) settings?.closeFeature()
+        if (path.none { it !is SettingsDetail.Project }) settings?.closeRule()
     }
     val scope = rememberCoroutineScope()
-    fun openPage(to: SettingsPage) { settings?.clearProblem(); path = emptyList(); settings?.closeRule(); settings?.closeFeature(); page = to }
+    fun openPage(to: SettingsPage) { settings?.clearProblem(); path = emptyList(); settings?.closeRule(); page = to }
     fun open(to: SettingsDetail, over: Boolean = false) {
         settings?.clearProblem()
         if (to is SettingsDetail.Project || over) { path = if (over) path + to else listOf(to); return }
-        if (to is SettingsDetail.Feature) {
-            val from = page
-            scope.launch {
-                val shown = settings ?: return@launch
-                shown.openFeature(to.id)
-                if (page == from && path.isEmpty() && shown.feature.value?.id == to.id) path = listOf(to)
-            }
-            return
-        }
         // A rule's page opens once its reading is drawn: the sheet takes the height of what it shows, and an empty page
         // for a moment would leave it sitting low once the page fills in.
         val from = page
@@ -264,8 +222,7 @@ fun SettingsSheet(
         when (val item = opening.detail) {
             is PhoneSettingsPlace.Detail.Rule -> open(SettingsDetail.Rule(item.id))
             is PhoneSettingsPlace.Detail.Project -> open(SettingsDetail.Project(item.id))
-            // Knowledge's item went to its browser as the link asked (`PanelsModel.knowledgePlace`).
-            is PhoneSettingsPlace.Detail.Knowledge, null -> {}
+            null -> {}
         }
     }
     // Integrations shows once the computer answered its connections; one that cannot hides it.
@@ -280,17 +237,8 @@ fun SettingsSheet(
         else if (page == SettingsPage.Approvals && (approvalsSeen || approvalsAnswer != null)) { phoneSide = true; page = SettingsPage.List }
     }
     LaunchedEffect(page, settingsRead, pages) {
-        if (page.section != null && settingsRead && pages.of(page) == null) {
-            path = emptyList(); settings?.closeRule(); settings?.closeFeature(); page = SettingsPage.List
-        }
+        if (page.section != null && settingsRead && pages.of(page) == null) { path = emptyList(); settings?.closeRule(); page = SettingsPage.List }
     }
-    // Knowledge leaves for the list once the computer stops serving its browser; a window made again keeps it until the
-    // panels are read, as it keeps the Panels tab.
-    val knowledgeGone = panels == null || (panels.settled && knowledge == null)
-    LaunchedEffect(page, knowledgeGone) { if (page == SettingsPage.Knowledge && knowledgeGone) page = SettingsPage.List }
-    // A feature the computer's list no longer names shows Features' list.
-    val featureGone = detail is SettingsDetail.Feature && feature?.id != detail.id
-    LaunchedEffect(featureGone) { if (featureGone) { path = emptyList(); settings?.closeFeature() } }
     // A project the Projects reading does not hold, one removed on the computer or a panel's item naming another, shows
     // Projects' list, as the iPhone's does.
     val projectGone = (detail as? SettingsDetail.Project)?.let { open -> pages.projects?.projects?.none { it.id == open.id } } == true
@@ -316,19 +264,9 @@ fun SettingsSheet(
     // Ctrl+[ presses Back and Ctrl+, opens the list from any page, as Command-[ and Command-Comma do in the iPhone's sheet.
     // On the list the up and down arrows move among its rows, starting on the first of the side shown, Your computer on
     // First mate's; the list holds no field, so no arrow a field needs is taken.
-    // On Knowledge, Back first takes the browser from a rule back to its list where it shows one in place of the list, as
-    // its own Back does, and Escape is the browser's to use first, as it is in the computer's Settings.
-    val knowledgeBack = {
-        val browser = panels?.knowledgePage
-        if (page == SettingsPage.Knowledge && browser != null && panels.knowledgePlace.open) browser.escape() else back()
-    }
-    val escape = {
-        val browser = panels?.knowledgePage
-        if (page == SettingsPage.Knowledge && browser != null) browser.escape() else back()
-    }
     val keys = { event: KeyEvent, itself: Boolean ->
         when {
-            PhoneKeyCommand.Back.matches(event) -> (page != SettingsPage.List).also { if (it) knowledgeBack() }
+            PhoneKeyCommand.Back.matches(event) -> (page != SettingsPage.List).also { if (it) back() }
             PhoneKeyCommand.Settings.matches(event) -> { openPage(SettingsPage.List); true }
             page == SettingsPage.List && (event.key == Key.DirectionDown || event.key == Key.DirectionUp) && !event.isCtrlPressed &&
                 !event.isMetaPressed && !event.isAltPressed && !event.isShiftPressed -> when {
@@ -338,20 +276,8 @@ fun SettingsSheet(
             else -> false
         }
     }
-    PhoneSheet(frosted, onClose = { if (page == SettingsPage.List) onClose() else escape() }, tall = true, onKey = keys) {
-        BackHandler(enabled = page != SettingsPage.List, onBack = knowledgeBack)
-        if (page == SettingsPage.Knowledge && panels != null) {
-            // The browser scrolls itself and takes the sheet's whole height, as it takes the computer's whole Settings pane.
-            Column(
-                Modifier.fillMaxSize().padding(horizontal = PhoneTheme.space4).padding(bottom = PhoneTheme.space3).testTag("settings-sheet"),
-                verticalArrangement = Arrangement.spacedBy(PhoneTheme.space3),
-            ) {
-                SettingsBack(back)
-                Heading(SettingsPage.Knowledge.title)
-                KnowledgePage(panels, escaped = back, modifier = Modifier.weight(1f))
-            }
-            return@PhoneSheet
-        }
+    PhoneSheet(frosted, onClose = { if (page == SettingsPage.List) onClose() else back() }, tall = true, onKey = keys) {
+        BackHandler(enabled = page != SettingsPage.List, onBack = back)
         // Each page opens at its top, whatever the page it came from was scrolled to.
         val scroll = key(page, path.size) { rememberScrollState() }
         PhoneMotion.Scroll(scroll)
@@ -366,7 +292,17 @@ fun SettingsSheet(
                 .padding(bottom = PhoneTheme.space5).testTag("settings-sheet"),
             verticalArrangement = Arrangement.spacedBy(PhoneTheme.space3),
         ) {
-            if (page != SettingsPage.List) SettingsBack(back)
+            if (page != SettingsPage.List) {
+                Row(
+                    Modifier.clip(RoundedCornerShape(PhoneTheme.controlRadius)).clickable(role = Role.Button, onClick = back)
+                        .padding(vertical = PhoneTheme.space2).testTag("settings-back"),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    BackChevron(18.dp, palette.accent)
+                    Spacer(Modifier.width(PhoneTheme.space2))
+                    Text(PhoneMessages.`phoneSettingsBack`(), style = PhoneFonts.callout, color = palette.accent)
+                }
+            }
             when (page) {
                 SettingsPage.List -> {
                     Heading(PhoneMessages.`phoneCommonSettings`())
@@ -381,13 +317,10 @@ fun SettingsSheet(
                                 if (others == 0) reachLine else PhoneMessages.`phoneSettingsMoreComputers`(`count` = others, `reach` = reachLine),
                                 PhoneIcons.computer, "settings-computer", focus = firstRow,
                             ) { page = SettingsPage.Computer }
-                            for (section in SettingsPage.entries.filter { (it.section != null || it == SettingsPage.Knowledge) && shown(it) }) {
-                                val summary = if (section == SettingsPage.Knowledge) PhoneMessages.`phoneSettingsKnowledgeSummary`()
-                                else pages.of(section)?.summary.orEmpty()
-                                SettingsRow(
-                                    section.title, summary, null, "settings-${section.name.lowercase()}",
-                                    mark = if (section.fork) PhoneMessages.`settingsForkBadge`() else null,
-                                ) { openPage(section) }
+                            for (section in SettingsPage.entries.filter { it.section != null && shown(it) }) {
+                                SettingsRow(section.title, pages.of(section)?.summary.orEmpty(), null, "settings-${section.name.lowercase()}") {
+                                    openPage(section)
+                                }
                             }
                             if (googleState?.read == true) {
                                 SettingsRow(
@@ -467,11 +400,7 @@ fun SettingsSheet(
                     AppearancePage(session, appearance, mac.name)
                 }
                 else -> if (settings != null) {
-                    ComputerSettingsPage(
-                        page, detail, pages, rule, settings, changes = changesOff == null, open = { to, over -> open(to, over) },
-                        turnOn = { turnOn(it) }, back = back,
-                        fork = ForkFeatures(feature, ask = onAsk),
-                    )
+                    ComputerSettingsPage(page, detail, pages, rule, settings, changes = changesOff == null, open = { to, over -> open(to, over) }, turnOn = { turnOn(it) }, back = back)
                 }
             }
         }
@@ -482,12 +411,13 @@ fun SettingsSheet(
 private fun AppearancePage(session: PhoneSession, appearance: PhoneAppearance, computer: String) {
     val palette = LocalPalette.current
     val context = LocalContext.current
+    val look by appearance.look.collectAsState()
+    val ownThemes by appearance.ownThemes.collectAsState()
     val device = deviceName(context)
 
     CrewGrouping(session, appearance, device)
     Text(PhoneMessages.`phoneSettingsTheme`(), style = PhoneFonts.headline, color = palette.text)
-    ThemeFollow(appearance)
-    ThemeTiles(appearance)
+    ThemeTiles(look, ownThemes, appearance::choose, appearance::step)
     Text(PhoneMessages.`phoneSettingsThemeScope`(`computer` = computer, `device` = device), style = PhoneFonts.caption, color = palette.secondary)
 
     Spacer(Modifier.height(PhoneTheme.space2))
@@ -638,232 +568,65 @@ private fun CrewGrouping(session: PhoneSession, appearance: PhoneAppearance, dev
         Text(PhoneMessages.`phoneSettingsCrewGroupingScope`(`device` = device), style = PhoneFonts.callout, color = palette.secondary)
     }
     Spacer(Modifier.height(PhoneTheme.space2))
-    ProjectLabelsChoice(appearance)
 }
 
 /**
- * Project labels is this phone's own choice (`PhoneProjectLabels`), shown with the grouping switch and kept while grouping
- * is off.
+ * Theme as one group of tiles, as on the computer: Device, Dark, Light and each built-in theme under its maker's name,
+ * then the person's own under Yours, each a small window in its own colors. A tap applies the pick at once; with the
+ * group focused, the arrow keys move the pick.
  */
 @Composable
-private fun ProjectLabelsChoice(appearance: PhoneAppearance) {
+private fun ThemeTiles(look: LookChoice, ownThemes: List<PhoneOwnTheme>, choose: (LookChoice) -> Unit, step: (Int) -> Unit) {
     val palette = LocalPalette.current
-    val chosen by appearance.projectLabels.collectAsState()
-    val device = deviceName(LocalContext.current)
-    Column(verticalArrangement = Arrangement.spacedBy(PhoneTheme.space2)) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(PhoneTheme.space2)) {
-            Text(PhoneMessages.`phoneSettingsProjectLabels`(), style = PhoneFonts.headline, color = palette.text)
-            PhoneMark(PhoneMessages.`settingsForkBadge`(), tag = "phone-project-labels-fork")
-        }
-        Row(Modifier.selectableGroup().testTag("phone-project-labels"), horizontalArrangement = Arrangement.spacedBy(PhoneTheme.space2)) {
-            for (labels in PhoneProjectLabels.entries) {
-                val words = if (labels == PhoneProjectLabels.Icons) PhoneMessages.`phoneSettingsProjectLabelsIcons`()
-                    else PhoneMessages.`phoneSettingsProjectLabelsNames`()
-                val picked = labels == chosen
-                Box(
-                    Modifier.weight(1f).heightIn(min = 48.dp)
-                        .background(if (picked) palette.raised else palette.panel, RoundedCornerShape(PhoneTheme.controlRadius))
-                        .border(1.dp, if (picked) palette.accent else palette.line, RoundedCornerShape(PhoneTheme.controlRadius))
-                        .testTag("phone-project-labels-" + labels.raw)
-                        .selectable(selected = picked, role = Role.RadioButton) { appearance.label(labels) },
-                    contentAlignment = Alignment.Center,
-                ) { Text(words, style = PhoneFonts.callout, color = palette.text) }
-            }
-        }
-        Text(PhoneMessages.`phoneSettingsProjectLabelsDeviceScope`(`device` = device), style = PhoneFonts.callout, color = palette.secondary)
-    }
-    Spacer(Modifier.height(PhoneTheme.space2))
-}
-
-/**
- * The computer's System Light/Dark switch above the tiles (docs/themes.md, "Following the computer"), in its words: on,
- * the phone wears its light pick while Android is in Light and its dark pick while it is in Dark, and the line under it
- * says which Android is in now. The whole row turns it, so a tap or Enter on its words does as the switch.
- */
-@Composable
-private fun ThemeFollow(appearance: PhoneAppearance) {
-    val palette = LocalPalette.current
-    val systemDark = LocalSystemDark.current
-    val look by appearance.look.collectAsState()
-    val on = look == LookChoice.Device
-    val now = if (systemDark) PhoneMessages.`settingsAppearanceFollowNowDark`() else PhoneMessages.`settingsAppearanceFollowNowLight`()
-    Row(
-        Modifier.fillMaxWidth().heightIn(min = 48.dp)
-            .toggleable(value = on, role = Role.Switch) { appearance.follow(it, systemDark) }
-            .testTag("phone-theme-follow"),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(PhoneTheme.space3),
-    ) {
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(PhoneTheme.space2)) {
-                Text(PhoneMessages.`settingsAppearanceFollowSystem`(), style = PhoneFonts.body, color = palette.text)
-                PhoneMark(PhoneMessages.`settingsForkBadge`(), tag = "phone-theme-follow-fork")
-            }
-            Text("${PhoneMessages.`settingsAppearanceFollowDescription`()} $now", style = PhoneFonts.callout, color = palette.secondary)
-        }
-        Switch(
-            checked = on, onCheckedChange = null,
-            colors = SwitchDefaults.colors(
-                checkedThumbColor = palette.onAccent, checkedTrackColor = palette.accent,
-                uncheckedThumbColor = palette.secondary, uncheckedTrackColor = palette.panel, uncheckedBorderColor = palette.lineStrong,
-            ),
-        )
-    }
-}
-
-/**
- * Theme as one group of tiles, as on the computer: Dark, Light and each built-in theme under its maker's name, then the
- * person's own under Yours, each a small window in its own colors. A tap applies the pick at once; with the group
- * focused, the arrow keys move the pick.
- *
- * Under Device, the switch above turned on, the tiles take the computer's shape: a Light theme group, then a Dark theme
- * group, whatever Android's mode, then Yours. A tap sets the pick of the tile's own base. The worn pick's tile is filled
- * and outlined with the accent and the other pick's outlined in the neutral strong line, so one tile is lit, each with
- * its sun or moon, and Now marks Android's mode. With the
- * tiles focused, the left and right arrows move the ringed pick and the up and down arrows move the ring between them.
- */
-@Composable
-private fun ThemeTiles(appearance: PhoneAppearance) {
-    val palette = LocalPalette.current
-    val systemDark = LocalSystemDark.current
-    val look by appearance.look.collectAsState()
-    val ownThemes by appearance.ownThemes.collectAsState()
-    val picks by appearance.picks.collectAsState()
-    val following = look == LookChoice.Device
-    var focused by remember { mutableStateOf(false) }
-    // The ring starts on the Light theme group, the top one, so the keys to reach a row below never depend on Android's mode.
-    var keyedDark by remember { mutableStateOf(false) }
-    val tile = TileLook(look, following, picks, systemDark, ownThemes, appearance::choose)
     Column(
-        Modifier.fillMaxWidth().testTag("phone-theme").onFocusChanged { focused = it.isFocused }.onKeyEvent { event ->
+        Modifier.fillMaxWidth().testTag("phone-theme").onKeyEvent { event ->
             if (event.type != KeyEventType.KeyDown) return@onKeyEvent false
             when (event.key) {
-                Key.DirectionLeft -> { appearance.step(-1, keyedDark); true }
-                Key.DirectionRight -> { appearance.step(1, keyedDark); true }
-                Key.DirectionUp -> if (following && keyedDark) { keyedDark = false; true } else if (following) false else { appearance.step(-1); true }
-                Key.DirectionDown -> if (following && !keyedDark) { keyedDark = true; true } else if (following) false else { appearance.step(1); true }
+                Key.DirectionLeft, Key.DirectionUp -> { step(-1); true }
+                Key.DirectionRight, Key.DirectionDown -> { step(1); true }
                 else -> false
             }
         }.focusable(),
         verticalArrangement = Arrangement.spacedBy(PhoneTheme.space3),
     ) {
-        if (following) {
-            for (dark in listOf(false, true)) {
-                val ringed = focused && keyedDark == dark
-                Column(
-                    // Drawn outside the group, so ringing it moves no tile.
-                    Modifier.drawBehind {
-                        if (ringed) {
-                            val out = PhoneTheme.space2.toPx()
-                            drawRoundRect(
-                                palette.accent, topLeft = Offset(-out, -out),
-                                size = Size(size.width + 2 * out, size.height + 2 * out),
-                                cornerRadius = CornerRadius(PhoneTheme.controlRadius.toPx()),
-                                style = Stroke(1.5.dp.toPx()),
-                            )
-                        }
-                    },
-                    verticalArrangement = Arrangement.spacedBy(PhoneTheme.space2),
-                ) {
-                    PickHeading(dark, now = systemDark == dark)
-                    TileGrid(LookChoice.themes.filter { it.isDark(ownThemes) == dark }, tile)
-                }
-            }
-        } else {
-            TileGrid(LookChoice.themes, tile)
-        }
+        TileGrid(LookChoice.all, look, ownThemes, choose)
         if (ownThemes.isNotEmpty()) {
             Text(
                 PhoneMessages.`settingsAppearanceThemeYours`(), style = PhoneFonts.callout, color = palette.secondary,
                 modifier = Modifier.semantics { heading() }.testTag("phone-theme-yours"),
             )
-            TileGrid(ownThemes.map { LookChoice.Own(it.id) }, tile)
-        }
-    }
-}
-
-/** What every tile reads to draw its state: the choice, Device's picks and Android's mode. */
-private class TileLook(
-    val look: LookChoice, val following: Boolean, val picks: PhoneThemePicks, val systemDark: Boolean,
-    val ownThemes: List<PhoneOwnTheme>, val choose: (LookChoice) -> Unit,
-) {
-    /** Under Device, the picks a tile holds, Light's first; otherwise none. */
-    fun marks(choice: LookChoice): List<Boolean> = if (!following) emptyList() else listOf(false, true).filter { picks.worn(it) == choice }
-
-    /** Filled is what the window wears; outlined is the pick waiting for the other mode. */
-    fun worn(choice: LookChoice): Boolean = if (following) systemDark in marks(choice) else choice == look
-
-    fun picked(choice: LookChoice): Boolean = worn(choice) || marks(choice).isNotEmpty()
-}
-
-/** A pick's heading: its sun or moon, its name and, for Android's own mode, Now. */
-@Composable
-private fun PickHeading(dark: Boolean, now: Boolean) {
-    val palette = LocalPalette.current
-    Row(
-        Modifier.semantics(mergeDescendants = true) { heading() }.testTag(if (dark) "phone-theme-dark-pick" else "phone-theme-light-pick"),
-        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(PhoneTheme.space2),
-    ) {
-        Icon(if (dark) PhoneIcons.moon else PhoneIcons.sun, contentDescription = null, tint = palette.secondary, modifier = Modifier.size(12.dp))
-        Text(
-            if (dark) PhoneMessages.`settingsAppearanceThemeDarkPick`() else PhoneMessages.`settingsAppearanceThemeLightPick`(),
-            style = PhoneFonts.callout, color = palette.text,
-        )
-        if (now) {
-            Text(
-                PhoneMessages.`settingsAppearanceThemeNow`(), style = PhoneFonts.mono, color = palette.accent,
-                modifier = Modifier.border(1.dp, palette.accent, CircleShape).padding(horizontal = 6.dp, vertical = 1.dp)
-                    .testTag("phone-theme-now"),
-            )
+            TileGrid(ownThemes.map { LookChoice.Own(it.id) }, look, ownThemes, choose)
         }
     }
 }
 
 @Composable
-private fun TileGrid(choices: List<LookChoice>, tile: TileLook) {
+private fun TileGrid(choices: List<LookChoice>, look: LookChoice, ownThemes: List<PhoneOwnTheme>, choose: (LookChoice) -> Unit) {
     val palette = LocalPalette.current
     BoxWithConstraints(Modifier.fillMaxWidth()) {
         val gap = PhoneTheme.space2
         // A tile widens with the font scale, so a theme's name keeps whole words at the phone's largest text.
-        val size = 96.dp * LocalDensity.current.fontScale
-        val columns = maxOf(1, ((maxWidth + gap) / (size + gap)).toInt())
+        val tile = 96.dp * LocalDensity.current.fontScale
+        val columns = maxOf(1, ((maxWidth + gap) / (tile + gap)).toInt())
         val width = (maxWidth - gap * (columns - 1)) / columns
         Column(verticalArrangement = Arrangement.spacedBy(gap)) {
             for (row in choices.chunked(columns)) {
                 Row(horizontalArrangement = Arrangement.spacedBy(gap)) {
                     for (choice in row) {
-                        val worn = tile.worn(choice)
-                        val picked = tile.picked(choice)
-                        val marks = tile.marks(choice)
-                        val words = lookWords(choice, tile.ownThemes)
-                        val spoken = when (marks) {
-                            listOf(false, true) -> PhoneMessages.`settingsAppearanceThemeBothPicks`(`name` = words)
-                            listOf(false) -> PhoneMessages.`settingsAppearanceThemeIsLightPick`(`name` = words)
-                            listOf(true) -> PhoneMessages.`settingsAppearanceThemeIsDarkPick`(`name` = words)
-                            else -> words
-                        }
+                        val chosen = choice == look
+                        val words = lookWords(choice, ownThemes)
                         Column(
                             Modifier.width(width).clip(RoundedCornerShape(PhoneTheme.controlRadius))
-                                .background(if (worn) palette.accentDim else palette.panel.copy(alpha = 0f))
-                                .border(
-                                    1.dp,
-                                    if (worn) palette.accent else if (picked) palette.lineStrong else palette.line,
-                                    RoundedCornerShape(PhoneTheme.controlRadius),
-                                )
-                                .clickable(role = Role.RadioButton) { tile.choose(choice) }
-                                .semantics { contentDescription = spoken; selected = picked }
+                                .background(if (chosen) palette.accentDim else palette.panel.copy(alpha = 0f))
+                                .border(1.dp, if (chosen) palette.accent else palette.line, RoundedCornerShape(PhoneTheme.controlRadius))
+                                .clickable(role = Role.RadioButton) { choose(choice) }
+                                .semantics { contentDescription = words; selected = chosen }
                                 .padding(PhoneTheme.space2).testTag("phone-theme-${choice.raw}"),
                             verticalArrangement = Arrangement.spacedBy(PhoneTheme.space2),
                         ) {
-                            Swatch(choice, tile.ownThemes)
-                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                                Text(words, style = PhoneFonts.caption, color = if (picked) palette.text else palette.secondary,
-                                    maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
-                                for (dark in marks) {
-                                    Icon(if (dark) PhoneIcons.moon else PhoneIcons.sun, contentDescription = null,
-                                        tint = palette.secondary, modifier = Modifier.size(12.dp))
-                                }
-                            }
+                            Swatch(choice, ownThemes)
+                            Text(words, style = PhoneFonts.caption, color = if (chosen) palette.text else palette.secondary,
+                                maxLines = 2, overflow = TextOverflow.Ellipsis)
                         }
                     }
                 }
@@ -872,7 +635,7 @@ private fun TileGrid(choices: List<LookChoice>, tile: TileLook) {
     }
 }
 
-/** A small window in a theme's own colors; Device, which has no tile of its own, would show Dark and Light side by side. */
+/** A small window in a theme's own colors; Device shows Dark and Light side by side, as it follows the phone. */
 @Composable
 private fun Swatch(choice: LookChoice, ownThemes: List<PhoneOwnTheme>) {
     val shape = RoundedCornerShape(6.dp)
@@ -957,16 +720,13 @@ private fun SideSwitch(phoneSide: Boolean, choose: (Boolean) -> Unit) {
     }
 }
 
-/** Notifications' row in a word: On while this phone gets notifications for cards, Off otherwise. */
+/** Notifications' row in a word: On while this phone gets a notification for each card, Off otherwise. */
 @Composable
 private fun notificationsState(pushes: com.getinfinitary.kit.PhonePushes, session: PhoneSession): String {
     val permission by pushes.permission.collectAsState()
     val available by pushes.available.collectAsState()
     val takes by session.homeTakesPushes.collectAsState()
-    val takesCards by pushes.takesCards.collectAsState()
-    val chosen by pushes.choice.collectAsState()
-    val chosenOff = takesCards && chosen == com.getinfinitary.kit.PhonePushChoice.Off
-    return if (available && takes != false && permission == PhonePushPermission.On && !chosenOff) PhoneMessages.`phoneSettingsStateOn`()
+    return if (available && takes != false && permission == PhonePushPermission.On) PhoneMessages.`phoneSettingsStateOn`()
     else PhoneMessages.`phoneSettingsStateOff`()
 }
 
@@ -1000,10 +760,7 @@ private fun Group(content: @Composable () -> Unit) {
 
 @Composable
 private fun SettingsRow(
-    title: String, detail: String, icon: androidx.compose.ui.graphics.vector.ImageVector?, tag: String, focus: FocusRequester? = null,
-    /** A short word after the title, such as Fork on a section only this fork has, as the computer's badge marks it. */
-    mark: String? = null,
-    open: () -> Unit,
+    title: String, detail: String, icon: androidx.compose.ui.graphics.vector.ImageVector?, tag: String, focus: FocusRequester? = null, open: () -> Unit,
 ) {
     val palette = LocalPalette.current
     Row(
@@ -1015,10 +772,7 @@ private fun SettingsRow(
             Spacer(Modifier.width(PhoneTheme.space3))
         }
         Column(Modifier.weight(1f)) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(PhoneTheme.space2)) {
-                Text(title, style = PhoneFonts.body, color = palette.text)
-                if (mark != null) PhoneMark(mark, tag = "$tag-mark")
-            }
+            Text(title, style = PhoneFonts.body.ownDirectionFromLeading(), color = palette.text)
             Text(detail, style = PhoneFonts.caption, color = palette.secondary, maxLines = 2)
         }
         RowChevron()
@@ -1038,10 +792,10 @@ internal fun reachWords(reach: PhoneReach, overTailscale: Boolean): String = whe
 private fun appVersion(context: Context): String =
     runCatching { context.packageManager.getPackageInfo(context.packageName, 0).versionName }.getOrNull() ?: "0.0.0"
 
-/** The computer's six pages as last read, null for one it has not answered. */
+/** The computer's five pages as last read, null for one it has not answered. */
 private data class SettingsPages(
     val projects: PhoneProjectsPage?, val intelligence: PhoneIntelligencePage?, val runbooks: PhoneRunbooksPage?,
-    val usage: PhoneUsagePage?, val automation: PhoneAutomationPage?, val features: PhoneFeaturesPage?,
+    val usage: PhoneUsagePage?, val automation: PhoneAutomationPage?,
 ) {
     fun of(page: SettingsPage): Summarized? = when (page) {
         SettingsPage.Projects -> projects?.let { Summarized(it.summary) }
@@ -1049,7 +803,6 @@ private data class SettingsPages(
         SettingsPage.Runbooks -> runbooks?.let { Summarized(it.summary) }
         SettingsPage.Usage -> usage?.let { Summarized(it.summary) }
         SettingsPage.Automation -> automation?.let { Summarized(it.summary) }
-        SettingsPage.Features -> features?.let { Summarized(PhoneMessages.`phoneSettingsFeaturesSummary`()) }
         else -> null
     }
 
@@ -1067,22 +820,14 @@ private val SettingsPage.title: String
         SettingsPage.Runbooks -> PhoneMessages.`panelSettingsRunbooks`()
         SettingsPage.Usage -> PhoneMessages.`panelSettingsUsage`()
         SettingsPage.Automation -> PhoneMessages.`panelSettingsAutomation`()
-        SettingsPage.Knowledge -> PhoneMessages.`panelSettingsKnowledge`()
-        SettingsPage.Features -> PhoneMessages.`panelSettingsFork`()
         else -> ""
     }
-
-/** Whether only this fork has the section, which its row marks Fork. */
-private val SettingsPage.fork: Boolean get() = this == SettingsPage.Knowledge || this == SettingsPage.Features
-
-/** What the Features pages need beside the reading: the open feature and Ask about this. */
-private class ForkFeatures(val feature: PhoneFeaturePage?, val ask: (String) -> Unit)
 
 /** One of the computer's own pages, or what opens over it, as the computer last answered it. */
 @Composable
 private fun ComputerSettingsPage(
     page: SettingsPage, detail: SettingsDetail?, pages: SettingsPages, rule: PhoneRulePage?, settings: PhoneSettings, changes: Boolean,
-    open: (SettingsDetail, Boolean) -> Unit, turnOn: (String) -> Unit, back: () -> Unit, fork: ForkFeatures,
+    open: (SettingsDetail, Boolean) -> Unit, turnOn: (String) -> Unit, back: () -> Unit,
 ) {
     when (detail) {
         is SettingsDetail.Rule -> rule?.takeIf { it.id == detail.id }?.let { shown ->
@@ -1097,9 +842,6 @@ private fun ComputerSettingsPage(
             }
         }
         is SettingsDetail.Project -> pages.projects?.projects?.firstOrNull { it.id == detail.id }?.let { ProjectPage(it, settings, changes) }
-        is SettingsDetail.Feature -> fork.feature?.takeIf { it.id == detail.id }?.let { shown ->
-            FeaturePage(shown, settings, changes, ask = { fork.ask(shown.ask.draft) })
-        }
         null -> {
             Heading(page.title)
             when (page) {
@@ -1107,13 +849,6 @@ private fun ComputerSettingsPage(
                 SettingsPage.Intelligence -> pages.intelligence?.let { IntelligencePage(it) }
                 SettingsPage.Runbooks -> pages.runbooks?.let { RunbooksPage(it, settings, changes) }
                 SettingsPage.Usage -> pages.usage?.let { UsagePage(it, settings) }
-                SettingsPage.Features -> pages.features?.let { features ->
-                    val scope = rememberCoroutineScope()
-                    val find by settings.featuresFind.collectAsState()
-                    FeaturesPage(features, find, onFind = { words -> scope.launch { settings.findFeatures(words) } }) { id ->
-                        open(SettingsDetail.Feature(id), false)
-                    }
-                }
                 SettingsPage.Automation -> pages.automation?.let { automation ->
                     AutomationPage(
                         automation, settings, changes,
@@ -1123,55 +858,6 @@ private fun ComputerSettingsPage(
                 }
                 else -> Unit
             }
-        }
-    }
-}
-
-/** Settings' Back, over every page but the list. */
-@Composable
-private fun SettingsBack(back: () -> Unit) {
-    val palette = LocalPalette.current
-    Row(
-        Modifier.clip(RoundedCornerShape(PhoneTheme.controlRadius)).clickable(role = Role.Button, onClick = back)
-            .padding(vertical = PhoneTheme.space2).testTag("settings-back"),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        BackChevron(18.dp, palette.accent)
-        Spacer(Modifier.width(PhoneTheme.space2))
-        Text(PhoneMessages.`phoneSettingsBack`(), style = PhoneFonts.callout, color = palette.accent)
-    }
-}
-
-/**
- * Settings → Knowledge (docs/android.md, "Knowledge in Settings"), the iPhone's `PhoneKnowledgePage`: the Knowledge
- * panel's browser card, the computer's own Settings → Knowledge, run in the panel's page at the place it last kept. Its
- * rules read only here; the first mate changes one. Only the shown page runs: one left is born again from its kept
- * place, and an Escape the browser did not use leaves for the list.
- */
-@Composable
-private fun KnowledgePage(panels: PanelsModel, escaped: () -> Unit, modifier: Modifier) {
-    val palette = LocalPalette.current
-    val panel = panels.knowledge
-    val entry = panel?.let { panels.knowledgePlace.page(it, PhoneMessages.`panelSettingsKnowledge`()) }
-    val leave by rememberUpdatedState(escaped)
-    LaunchedEffect(entry) { if (entry != null) panels.knowledgePage(entry) { leave() } }
-    DisposableEffect(panels) { onDispose { panels.closeKnowledge() } }
-    Column(modifier.fillMaxWidth().testTag("phone-knowledge"), verticalArrangement = Arrangement.spacedBy(PhoneTheme.space2)) {
-        val page = panels.knowledgePage
-        val stand = page?.stand
-        when {
-            page == null -> Unit
-            stand is PanelPage.Stand.CouldNotOpen ->
-                Text(PhonePanelWords.couldNotOpen(stand.failure), style = PhoneFonts.callout, color = palette.secondary)
-            stand == PanelPage.Stand.Unresponsive -> {
-                Text(PhonePanelWords.unresponsive, style = PhoneFonts.callout, color = palette.secondary)
-                PhoneButton(PhonePanelWords.retry, tag = "knowledge-retry", onClick = page::retry)
-            }
-            else -> PanelView(
-                page, "knowledge-browser",
-                Modifier.fillMaxWidth().weight(1f).alpha(if (stand == PanelPage.Stand.Drawn) 1f else 0f),
-                fill = true,
-            )
         }
     }
 }

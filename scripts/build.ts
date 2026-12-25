@@ -5,8 +5,8 @@ import { passHold, takeHeavyRunPlace, thisRun } from "./heavy-run-place.ts";
 
 /**
  * `pnpm build` after its `prebuild` steps: electron-vite's build, started in this
- * computer's load line like the other local heavy runs (docs/heavy-runs.md). The
- * 4 GiB heap bound is the one the build has always run with.
+ * computer's load line like the other local heavy runs (docs/heavy-runs.md).
+ * Why its heap bound is 8 GiB: docs/architecture.md section 10, "Bundling".
  */
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 // The build runs inside this run's own hold, where the line measures it.

@@ -66,7 +66,7 @@ describe("the built-in plugin", () => {
     expect(recordTemplate('x"><b>').html).toContain('data-task-id="x&quot;&gt;&lt;b&gt;"');
   });
 
-  it("offers General, Appearance, Panels, Keyboard, Projects, Intelligence, Usage, Integrations, Secrets, Devices, the gated Observe tab, then the group of Runbooks, Automation, Programs, Knowledge and the fork's Features", () => {
+  it("offers General, Appearance, Panels, Keyboard, Projects, Intelligence, Usage, Integrations, Secrets, Devices, Community, the gated Observe tab, then the group of Runbooks, Automation, Programs, Knowledge and the fork's Features", () => {
     const host = appLikeHost();
     const remove = registerBuiltinPlugin(host);
     const sections = orderSettingsSections(host.settingsSections.list());
@@ -81,6 +81,7 @@ describe("the built-in plugin", () => {
       ["integrations", "Integrations", "wide"],
       ["secrets", "Secrets", "wide"],
       ["devices", "Devices", "wide"],
+      ["community", "Community", "wide"],
       ["observe", "Observe", "wide"],
       // The captain: "Group runbooks, automation, knowledge, and fork features together in settings",
       // and INF-570's plan on that group: "Can we reorder it to the bottom with a gap?"

@@ -1,33 +1,4 @@
 ---
-source:
-  start:
-    "ffd055e0083c7e6c"
-  "#add-a-project":
-    "169b0c82936a5163"
-  "#your-github-gitlab-or-bitbucket-sign-in":
-    "bb876d3cdfb6c2ce"
-  "#several-accounts-on-one-host":
-    "84ac770fc26786cb"
-  "#several-repositories-in-one-project":
-    "32a59e372a5d527f"
-  "#move-a-repository-to-another-project":
-    "c8f36ce7b626de8d"
-  "#tags":
-    "6943174dfe3fb49d"
-  "#working-copies":
-    "d41ec02a271c0d74"
-  "#focus-on-one-project":
-    "063e21dd28f4633a"
-  "#how-changes-reach-your-project":
-    "6049a8fd02f8feb8"
-  "#settings-from-a-projects-files":
-    "082a97436fcc7e45"
-  "#the-accounts-a-project-uses":
-    "6b0171e915a198d4"
-  "#remove-a-project":
-    "075fb61057ceb150"
-  "#next":
-    "064e29330dd32907"
 title: Dự án
 description: Cách thêm một dự án vào Infinitary, đặt nhiều kho lưu trữ vào một dự án, gắn nhãn cho dự án, tập trung cửa sổ vào một dự án, chọn cách gộp các thay đổi của dự án và gỡ bỏ dự án.
 ---
@@ -46,9 +17,9 @@ Bạn có thể thêm một dự án theo hai cách.
   Khi yêu cầu của bạn nêu công việc cần làm, thẻ thiết lập sẽ đặt công việc đó lên đầu, gộp các cài đặt được gợi ý vào một dòng, và bắt đầu khi bạn nhấn **Bắt đầu**.
   Khi chưa có công việc nào để bắt đầu, thẻ nêu tên dự án và các cài đặt của nó, và không có gì được thêm cho đến khi bạn nhấn **Thêm dự án**.
 - **Tự thêm.**
-  Mở **Cài đặt → Dự án** và dùng hàng **Thêm dự án** ở cuối danh sách.
+  Mở **Cài đặt → Dự án** và nhấn **Thêm dự án** ở cuối danh sách.
 
-Hàng **Thêm dự án** có bốn nút:
+**Thêm dự án** mở một hàng có bốn nút:
 
 1. **Thư mục trên máy tính này** thêm một thư mục bạn đã có trên máy tính nơi thuyền phó của bạn sống.
    Trên máy tính điều khiển thuyền phó của bạn, nút này nêu tên máy tính đó, chẳng hạn **Thư mục trên Mac mini**, và nhận đường dẫn của thư mục ở đó.
@@ -115,7 +86,7 @@ Việc này không thay đổi đăng nhập của bạn hay các commit trướ
 ## Nhiều kho lưu trữ trong một dự án {#several-repositories-in-one-project}
 
 Một dự án bắt đầu với một kho lưu trữ và có thể chứa thêm.
-Trang của dự án liệt kê chúng dưới **Kho lưu trữ**, mỗi kho có một thẻ mục.
+Trang của dự án có một thẻ mục cho mỗi kho, rồi đến **Toàn bộ dự án** cho những gì chúng dùng chung.
 
 Bạn có thể thêm một kho lưu trữ vào dự án theo hai cách.
 
@@ -242,6 +213,8 @@ Khi một lô đã đạt kiểm tra mà nửa giờ sau vẫn chưa được g�
 Trong khi một tác vụ sửa chữa đang xử lý hoặc một bản sửa đang chờ bạn phê duyệt, bảng **Lô** chỉ hiển thị trạng thái (với **Xem bản sửa** hoặc **Mở thẻ** khi có một thẻ đang chờ bạn), và các thao tác can thiệp bằng tay vẫn nằm trong **Cài đặt → Dự án** dưới **Tự can thiệp**.
 Bảng cho biết điều đang diễn ra, như **đang sửa 14 phút** hoặc **đang chờ bạn 14 phút**, ai giữ bước tiếp theo và dòng báo cáo mới nhất của tác vụ sửa chữa, và chỉ hiện thanh kiểm tra trong khi các bước kiểm tra đang chạy.
 Dưới các thay đổi đang chờ, một dòng đếm bao nhiêu thay đổi khớp với lô tiếp theo, đang xây dựng lại, đang chờ sửa chữa, đang chờ một thay đổi khác mà nó được xây dựng trên đó (nêu theo mã của thay đổi đó) hoặc chưa kiểm tra, và nêu tên bản sửa của lô đang tạm giữ đang chờ ở đó, nên các con số cộng lại bằng số thay đổi đang chờ.
+Dòng đó cũng cho biết bao nhiêu thay đổi xung đột với nhánh mà công việc của bạn đi vào, hoặc đã thay đổi sau khi bạn phê duyệt.
+Các con số vẫn còn sau khi khởi động lại và sau khi một lô được hợp nhất: khi đó dòng này kết thúc bằng việc đã kiểm tra cách đây bao lâu, như **đã kiểm tra 8 phút trước**, cho đến khi một lượt kiểm tra mới thay thế.
 Trong lúc các bước kiểm tra của một lô đang tạm giữ chạy lại với bản sửa của nó, dòng đó đếm các thay đổi đang chờ trên phiên bản của lượt chạy ấy, ghi **trên lượt chạy sớm**, và không yêu cầu thay đổi nào xây dựng lại cho đến khi lượt chạy đó trở thành phiên bản của lô; khi không có lượt chạy như vậy, dòng đó cho biết bao nhiêu thay đổi đang chờ lượt sửa chữa của lô.
 Thẻ chi tiết của bảng, mở từ nút trên đầu bảng hoặc từ hàng của một lô, mở ngay tại lô đó, liệt kê từng bước kiểm tra thất bại, bản sửa và các thay đổi trong lô, cùng cách từng thay đổi đang chờ vừa với lô tiếp theo, kể cả khi được kiểm tra với ảnh chụp của một lô đang tạm giữ mà không trộn công việc đang chờ vào phần sửa chữa của lô đó.
 

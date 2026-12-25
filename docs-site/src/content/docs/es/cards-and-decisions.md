@@ -1,49 +1,4 @@
 ---
-source:
-  start:
-    "9d7e569be61670c2"
-  "#the-stack":
-    "82d05670c5b68780"
-  "#which-project-a-card-is-about":
-    "18593b55bd1241fb"
-  "#the-list":
-    "6996f6c16f6be832"
-  "#side-by-side-on-a-wide-window":
-    "2de24cc20d9b6468"
-  "#notes-and-decisions":
-    "bf6b3aee1900440d"
-  "#answering-a-decision":
-    "27659f570cb7b6b8"
-  "#old-and-new-wording":
-    "c05bed1b00287465"
-  "#the-reply-field-and-the-thread":
-    "67b0cfee6769e562"
-  "#pointing-at-part-of-a-card":
-    "17ae29046cff3be6"
-  "#pointing-at-a-picture":
-    "fcd6ef23f15f740f"
-  "#putting-a-card-aside":
-    "3f369a46eb6e767b"
-  "#maximizing-a-card":
-    "85b900b8ab9b6012"
-  "#when-a-card-no-longer-fits":
-    "2a9d4b6117d1c840"
-  "#finding-words-in-a-card":
-    "e60b2c150ee7b36d"
-  "#links-in-a-card":
-    "385e226415cbfc72"
-  "#copying-text-from-a-card":
-    "5d35743894a1d425"
-  "#sharing-a-card":
-    "763d878c61598082"
-  "#merge-cards":
-    "ca9b40f4c0f82ef9"
-  "#critique-a-plan":
-    "077a735317ee534d"
-  "#things-only-you-can-do":
-    "257cc73a6f13b1cc"
-  "#past-cards":
-    "db44c21a731ab8a2"
 title: Tarjetas y decisiones
 description: Cómo tu primer oficial y tu tripulación te traen respuestas y decisiones como tarjetas, y cómo responderlas.
 ---
@@ -165,6 +120,9 @@ Para volver a plegar el hilo en la tarjeta, presiona ⌘\ (Ctrl+\ en Linux y Win
 La tarjeta se queda en su lugar mientras su autor trabaja en tu respuesta.
 Un tripulante vuelve a dibujar su tarjeta una vez, cuando ha terminado.
 
+Antes de que nadie responda bajo la tarjeta de un tripulante, sobre su campo aparece una línea **trabajando** mientras ese tripulante trabaja, con lo que está haciendo ahora.
+Pulsa esa línea para ver las notas del tripulante.
+
 Cuando tus palabras en el hilo deciden lo que pregunta una tarjeta de decisión, su autor puede marcar su respuesta como la que la resuelve.
 Las opciones de la tarjeta desaparecen, y la tarjeta sigue delante de ti marcada «Resuelta por tu respuesta», con lo decidido y un solo **Cerrar**.
 Tus palabras quedan como la respuesta de la tarjeta, así que no se vuelve a hacer la misma pregunta.
@@ -225,6 +183,8 @@ En una decisión, el trabajo que espera esa decisión sigue detenido hasta que r
 
 - **Apartar la tarjeta**: ⇧⌘M (Ctrl+Shift+M en Linux y Windows).
 - **Apartar todas las tarjetas o traerlas de vuelta**: ⌥⇧⌘M (Ctrl+Alt+Shift+M en Linux y Windows).
+
+Con un proyecto enfocado, **Apartar todas las tarjetas o traerlas de vuelta** trae de vuelta solo las tarjetas de ese proyecto y las de tu primer oficial; elige **Todos los proyectos** para traer de vuelta todas las tarjetas apartadas.
 
 Para traer de vuelta una tarjeta, haz clic en su tarea en Tareas.
 Tu primer oficial aparta una tarjeta solo cuando se lo pides, y puede traer de vuelta una tarjeta o todas.
@@ -296,7 +256,9 @@ Cuando un cambio está listo, su tripulante trae una tarjeta de fusión.
 Cuenta la historia del cambio: por qué, qué cambió y qué se comprobó.
 
 **Imágenes de Antes y Después.**
-Cada pantalla que toca el cambio muestra cómo se veía antes y cómo se ve después, una junto a otra.
+Cada pantalla que toca el cambio se muestra como una sola imagen dividida por una línea, Antes a la izquierda y Después a la derecha.
+Mueve el puntero sobre ella, o arrástrala de lado con un dedo, y la línea lo sigue; con el teclado, las flechas la mueven.
+**Lado a lado**, sobre una imagen, muestra el Antes y el Después de esa pantalla uno junto al otro.
 Una pantalla nueva solo muestra Después.
 Haz clic en una imagen para verla más grande y para [señalar un lugar en ella](#pointing-at-a-picture).
 En la vista grande, las teclas de flecha o las flechas a sus lados recorren todas las imágenes de la tarjeta, así que el Antes y el Después de una pantalla están a una tecla de distancia.

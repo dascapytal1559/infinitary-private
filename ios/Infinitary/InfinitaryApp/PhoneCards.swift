@@ -283,7 +283,11 @@ struct PhoneCards<Content: View>: View {
                 shown: shown, visible: visible,
                 replyLeaves: replyLeaves,
                 row: row,
-                onTask: { messageContext.openTask = $0 }, onDraft: { messageContext.draft = $0 },
+                onTask: { messageContext.openTask = $0 },
+                onCrewmate: { id, key in
+                    messageContext.voiceTab = .init(task: id, tab: "crewmate"); messageContext.openTask = key
+                },
+                onDraft: { messageContext.draft = $0 },
                 side: Binding(get: { sides[card.id] ?? PhoneCardSide() }, set: { sides[card.id] = $0 }),
                 deckBridge: deckBridge, voice: shown ? voiceHooks : nil)
         }
@@ -831,8 +835,11 @@ struct PhoneCardPane: View {
     let replyLeaves: Bool
     let row: PhoneCardRow
     let onTask: (String) -> Void
+    /// Opens the task record's Crewmate tab, by the task's id and key.
+    let onCrewmate: (String, String) -> Void
     let onDraft: (String) -> Void
     @State var surfaceHeight: CGFloat = 0
+    /// INF-16612: the card version whose working row showed, whose room the foot keeps while that version shows.
     /// INF-4239 piece 4: what is typed into an ask's masked fields, by field; emptied once kept or the card goes.
     @State var secretValues: [String: String] = [:]
     @FocusState var secretFocus: String?
@@ -945,12 +952,13 @@ struct PhoneCardPane: View {
 
     init(card: PhoneCard, session: ReadOnlySession, bodies: PhoneCardBodies?, fill: PhoneJSON, reply: Binding<String>, notes: Binding<[PhoneJSON]>,
          photos: Binding<[PhonePhoto]>, onSeen: @escaping () -> Void, onRead: @escaping () -> Void, onHide: @escaping () -> Void, onSent: @escaping () -> Void, shown: Bool, visible: Bool, replyLeaves: Bool,
-         row: PhoneCardRow, onTask: @escaping (String) -> Void, onDraft: @escaping (String) -> Void,
+         row: PhoneCardRow, onTask: @escaping (String) -> Void, onCrewmate: @escaping (String, String) -> Void,
+         onDraft: @escaping (String) -> Void,
          side: Binding<PhoneCardSide>, deckBridge: PhoneDeckBridge? = nil, voice: PhoneVoiceHooks? = nil) {
         self.card = card; self.session = session; _reply = reply; _notes = notes; _photos = photos
         self.onSeen = onSeen; self.onRead = onRead; self.onHide = onHide; self.onSent = onSent
         self.shown = shown; self.visible = visible; self.replyLeaves = replyLeaves
-        self.row = row; self.onTask = onTask; self.onDraft = onDraft
+        self.row = row; self.onTask = onTask; self.onCrewmate = onCrewmate; self.onDraft = onDraft
         self.bodies = bodies
         self.deckBridge = deckBridge
         self.voice = voice
@@ -1103,8 +1111,8 @@ struct PhoneCardPane: View {
 
     var body: some View {
         ZStack(alignment: .top) {
-            AnyView(front).modifier(PhoneCardTurn(angle: turnAngle, back: false))
-            if backMounted && hasBack { AnyView(back).modifier(PhoneCardTurn(angle: turnAngle, back: true)) }
+            PhoneCardFace(pane: self).modifier(PhoneCardTurn(angle: turnAngle, back: false))
+            if backMounted && hasBack { PhoneCardBack(pane: self).modifier(PhoneCardTurn(angle: turnAngle, back: true)) }
         }
         // A container identifier can replace the face’s card-frame or card-scroll. Keep the journey marker
         // beside the face, outside its measurements and out of VoiceOver’s focus order.
@@ -1364,24 +1372,23 @@ struct PhoneCardPane: View {
         }
     }
 
-    /// The card's face: everything a choice needs, with the thread's latest line at its foot. Its parts, and each side in `body`, sit
-    /// behind `AnyView`: Swift decodes a view type recursively on first use, here deep in the iPhone column's layout, and the face
-    /// inlined whole nested 66 levels, which used up the phone's 1 MB main-thread stack at launch. `fork/phone-type-depth.ts` bounds it.
+    /// The card's face: everything a choice needs, with the thread's latest line at its foot. Its parts and each side are drawn
+    /// through `PhoneCardSections.swift`'s named views; `fork/phone-type-depth.ts` bounds how deep any view type nests.
     var front: some View {
         let shape = RoundedRectangle(cornerRadius: PhoneTheme.cardRadius, style: .continuous)
         // INF-944 items 1 and 2, the Mac's shape, with INF-6136's top bar: the one-line bar stays in the frame, and the
         // rest of the head and the body scroll under it in this one native scroller, the choices at the frame's foot when
         // they fit (shapeFrame). The body's web view never scrolls on its own.
         return VStack(alignment: .leading, spacing: 0) {
-            if barStays { measuredBar }
+            if barStays { PhoneCardBar(pane: self) }
             ScrollViewReader { scroller in
                 ScrollView {
                     VStack(alignment: .leading, spacing: 0) {
-                        if !barStays { measuredBar }
-                        AnyView(headRest)
-                        AnyView(content).padding([.horizontal], PhoneTheme.space4).padding(.bottom, PhoneTheme.space4)
+                        if !barStays { PhoneCardBar(pane: self) }
+                        PhoneCardHeadRest(pane: self)
+                        PhoneCardContent(pane: self).padding([.horizontal], PhoneTheme.space4).padding(.bottom, PhoneTheme.space4)
                             .frame(maxWidth: .infinity, alignment: .leading)
-                        if hasFoot && !pinsFrame { measuredFoot }
+                        if hasFoot && !pinsFrame { PhoneCardFoot(pane: self) }
                         Color.clear.frame(height: 0).id(Self.contentEnd)
                         // INF-3468: the reply, or a text box at the body's foot, sits a little less than the margin above
                         // the end of the card's content, so while a card's box types in a card that runs past its scroller,
@@ -1433,7 +1440,7 @@ struct PhoneCardPane: View {
                     if !pinsFrame { scroller.scrollTo(restsWithChoices ? Self.contentEnd : Self.replyRest, anchor: .bottom) }
                 }
             }
-            if hasFoot && pinsFrame { measuredFoot }
+            if hasFoot && pinsFrame { PhoneCardFoot(pane: self) }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .clipShape(shape)
@@ -1502,7 +1509,7 @@ struct PhoneCardPane: View {
                                 onNote: card.isPast ? nil : { note in await revealNote(note) })
                 .frame(maxHeight: threadHeight > 0 ? threadHeight : nil)
             Spacer(minLength: 0)
-            AnyView(backFoot).fixedSize(horizontal: false, vertical: true)
+            PhoneCardBackFoot(pane: self).fixedSize(horizontal: false, vertical: true)
                 .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { backFootHeight = $0 }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -1518,9 +1525,9 @@ struct PhoneCardPane: View {
     var backFoot: some View {
         VStack(alignment: .leading, spacing: PhoneTheme.space2) {
             if let problem { Text(problem).foregroundStyle(PhoneTheme.warning) }
-            if takesReply { replyField(.back) }
+            if takesReply { PhoneCardReplyField(pane: self, side: .back) }
             PhoneCarryLine(carry: carry)
-            choiceRow(back: true)
+            PhoneCardChoices(pane: self, back: true)
         }
         .padding(.horizontal, PhoneTheme.space4).padding(.top, PhoneTheme.space2).padding(.bottom, PhoneTheme.space3)
         .frame(maxWidth: .infinity, alignment: .leading)

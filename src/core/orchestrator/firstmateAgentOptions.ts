@@ -38,6 +38,11 @@ export type FirstmateAgentOptions = {
    * (docs/freeze-recorder.md, "Work outside the pass"); absent, it only runs.
    */
   step?: StepRunner;
+  /**
+   * Run the answer check on an event-loop turn of its own (`runOnOwnTurn`) once
+   * its wait ends; absent, it runs from the wait's own timer.
+   */
+  ownTurn?: (run: () => void) => () => void;
   /** Live running app versions; null means not known, never the available update. */
   computerVersions?: () => RunningComputerVersion[];
   /**
@@ -224,6 +229,13 @@ export type FirstmateAgentOptions = {
    */
   selfSourceStamp?: () => string;
   /**
+   * Settles on a main-thread turn of its own (`afterDueTimers`): a turn's
+   * crew rows are then read on such turns before the one that serves its
+   * context (`./contextReadAhead`). Without it the context reads everything
+   * in the turn that serves it, and no wait joins turn order.
+   */
+  mainThreadTurn?: () => Promise<void>;
+  /**
    * A typed cut-off the seat's turn observed, recorded on its bound account
    * (`AccountVault.noteCutOff`), the same fact crew turns record.
    */
@@ -237,6 +249,8 @@ export type FirstmateAgentOptions = {
     wokenBy?: string;
     /** A request no accounting reader had a record for, kept for Observe alone (`FmEvent` `observed`). */
     observed?: true;
+    /** The seat's session that made the request, for the usage report (`ModelSession.sessionId`). */
+    sessionId?: string;
   }) => void;
   /**
    * The supervision outcome store's query side (design B): powers the
@@ -284,6 +298,8 @@ export type FirstmateAgentOptions = {
    * id. Absent = app_change answers with the line alone.
    */
   proposeProject?: (value: unknown) => Promise<{ text: string; cardId?: string }>;
+  /** A setting's own card, whose press changes it (`SettingPressCards.propose`). */
+  proposeSetting?: (action: ActionName, value: unknown) => { text: string; cardId: string };
   changeProject?: (
     action: ActionName,
     value: unknown,

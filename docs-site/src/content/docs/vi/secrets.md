@@ -1,39 +1,4 @@
 ---
-source:
-  start:
-    "db66a3082a8aaf6b"
-  "#where-your-secrets-live":
-    "004ec17021ff1c10"
-  "#keep-a-secret":
-    "8e559d5b98643e7a"
-  "#when-a-crewmate-needs-one-you-have-not-kept":
-    "2d0a0e30b49fc07e"
-  "#copy-a-value":
-    "d116053e95963140"
-  "#allow-a-use":
-    "692c4a07cffad99e"
-  "#when-several-runs-wait":
-    "93db47a9d10cc745"
-  "#saved-decisions":
-    "7da78f952c1c3a02"
-  "#always-allowed":
-    "8d60a801a9ee8e4c"
-  "#approve-from-your-phone":
-    "5a6f3b0d1431ae7a"
-  "#move-secrets-from-another-tool":
-    "7d70b65ca7f3fe05"
-  "#keys-for-your-integrations":
-    "e33fcbf98aab9345"
-  "#use-history-and-backups":
-    "6726f8e21a993e0e"
-  "#when-your-computer-cannot-confirm-you":
-    "c37dafdcde97b615"
-  "#when-secrets-cannot-open":
-    "a294734523c7b55a"
-  "#signed-in-sites":
-    "f344ddb68beb9138"
-  "#when-your-first-mate-moves":
-    "29256653bbb56725"
 title: Bí mật
 description: Giữ các mật khẩu và khóa mà thủy thủ đoàn của bạn cần, cho phép từng lần dùng trên một thẻ và xem những gì đã dùng chúng.
 ---
@@ -42,8 +7,8 @@ Bí mật giữ các mật khẩu và khóa mà thủy thủ đoàn của bạn 
 Một thủy thủ dùng một bí mật theo tên của nó, và chỉ sau khi bạn cho phép lần dùng đó.
 Mỗi giá trị đi thẳng vào Bí mật trên máy tính của bạn: cả thuyền phó lẫn thủy thủ đoàn đều không nhận được nó, và nó luôn được ẩn trừ khi chính bạn sao chép.
 
-<img class="picture-dark" src="/pictures/secrets-dark.webp" alt="Cài đặt, mục Bí mật: ba bí mật được bảo vệ, khóa thư của bản tin cho Production, mật khẩu cơ sở dữ liệu cửa hàng cho Staging và khóa dịch vụ thời tiết cho Personal, chưa cái nào được dùng, hàng mật khẩu cơ sở dữ liệu cửa hàng đang mở với Sao chép giá trị, Thay thế và Quên, cùng Tìm bí mật, Thêm bí mật, Chuyển từ công cụ khác và Quyền truy cập, lịch sử &amp; khôi phục, và một danh sách Trang đã đăng nhập trống bên dưới." width="1164" height="596" />
-<img class="picture-light" src="/pictures/secrets-light.webp" alt="Cài đặt, mục Bí mật: ba bí mật được bảo vệ, khóa thư của bản tin cho Production, mật khẩu cơ sở dữ liệu cửa hàng cho Staging và khóa dịch vụ thời tiết cho Personal, chưa cái nào được dùng, hàng mật khẩu cơ sở dữ liệu cửa hàng đang mở với Sao chép giá trị, Thay thế và Quên, cùng Tìm bí mật, Thêm bí mật, Chuyển từ công cụ khác và Quyền truy cập, lịch sử &amp; khôi phục, và một danh sách Trang đã đăng nhập trống bên dưới." width="1164" height="596" />
+<img class="picture-dark" src="/pictures/secrets-dark.webp" alt="Cài đặt, mục Bí mật: ba bí mật được bảo vệ, khóa thư của bản tin cho Production, mật khẩu cơ sở dữ liệu cửa hàng cho Staging và khóa dịch vụ thời tiết cho Personal, chưa cái nào được dùng, hàng mật khẩu cơ sở dữ liệu cửa hàng đang mở với Quyền dùng của thủy thủ đoàn, trong đó Hỏi bạn được chọn bên cạnh Luôn cho phép, và với Sao chép giá trị, Thay thế và Quên, cùng Tìm bí mật, Thêm bí mật, Chuyển từ công cụ khác và Quyền truy cập, lịch sử &amp; khôi phục, và một danh sách Trang đã đăng nhập trống bên dưới." width="1186" height="667" />
+<img class="picture-light" src="/pictures/secrets-light.webp" alt="Cài đặt, mục Bí mật: ba bí mật được bảo vệ, khóa thư của bản tin cho Production, mật khẩu cơ sở dữ liệu cửa hàng cho Staging và khóa dịch vụ thời tiết cho Personal, chưa cái nào được dùng, hàng mật khẩu cơ sở dữ liệu cửa hàng đang mở với Quyền dùng của thủy thủ đoàn, trong đó Hỏi bạn được chọn bên cạnh Luôn cho phép, và với Sao chép giá trị, Thay thế và Quên, cùng Tìm bí mật, Thêm bí mật, Chuyển từ công cụ khác và Quyền truy cập, lịch sử &amp; khôi phục, và một danh sách Trang đã đăng nhập trống bên dưới." width="1186" height="667" />
 
 ## Nơi giữ các bí mật của bạn {#where-your-secrets-live}
 
@@ -134,7 +99,7 @@ Sau đó hãy chọn:
 
 - **Chỉ lần này** chỉ cấp bí mật cho lần chạy này.
 - **Cho phép trong tác vụ này** cấp bí mật cho lần chạy này, và cho phép mọi chương trình trong tác vụ đó dùng lại cùng các bí mật cho đến khi tác vụ đóng, với bất kỳ đối số hay tập lệnh nào.
-  Quyền này kéo dài cho đến khi tác vụ đóng, Infinitary khởi động lại, bạn thay thế bí mật, hoặc bạn nhấn **Kết thúc quyền truy cập** trên hàng của bí mật trong Cài đặt → Bí mật.
+  Quyền này vẫn giữ nguyên khi Infinitary khởi động lại, và kéo dài cho đến khi tác vụ đóng, bạn thay thế bí mật, hoặc bạn nhấn **Kết thúc quyền truy cập** trên hàng của bí mật trong Cài đặt → Bí mật.
   Lựa chọn này chỉ có cho tác vụ của một thủy thủ, và không bao giờ có với một bí mật được đặt để hỏi mỗi lần.
   Bạn cũng có thể chọn nó trên một điện thoại, máy Mac hoặc PC Windows duyệt việc dùng bí mật, để một loạt lần chạy trong một tác vụ chỉ hỏi bạn một lần.
   Khi chương trình chạy trên một máy tính khác đang chạy công việc, quyền này chỉ áp dụng cho các lần chạy của tác vụ đó trên máy tính đó, và dòng bên cạnh nút ghi tên máy tính.
@@ -183,9 +148,9 @@ Một bí mật ở **Luôn cho phép** được mọi chương trình thủy th
 Nó hợp với một khóa mà nhà cung cấp giới hạn số tiền có thể tiêu, chẳng hạn khóa API có hạn mức sử dụng, khi việc duyệt từng lần dùng chỉ làm bạn chậm lại.
 Bên nhận nó có thể giữ lại hoặc gửi đi, nên chỉ chọn điều này cho khóa có hạn mức chi tiêu ở nhà cung cấp.
 
-Mở dòng của bí mật trong Cài đặt → **Bí mật** và bấm **Hỏi bạn** để chuyển sang **Luôn cho phép**; máy tính của bạn yêu cầu bạn xác nhận.
-Dòng đó sau đó hiện “Luôn cho phép” trước lần dùng gần nhất.
-Bấm **Luôn cho phép** để chuyển lại: dòng đó hỏi “Hỏi trước khi dùng?”, rồi máy tính của bạn yêu cầu bạn xác nhận.
+Mở dòng của bí mật trong Cài đặt → **Bí mật** và bấm **Luôn cho phép** bên cạnh **Quyền dùng của thủy thủ đoàn**: dòng đó nói rõ rủi ro, và khi bạn chọn **Luôn cho phép** lần nữa, máy tính của bạn yêu cầu bạn xác nhận.
+Dòng đó sau đó hiện “Luôn cho phép” trước lần dùng gần nhất và giữ cảnh báo ấy dưới lựa chọn.
+Bấm **Hỏi bạn** để chuyển lại: dòng đó hỏi “Hỏi trước khi dùng?”, rồi máy tính của bạn yêu cầu bạn xác nhận.
 Trên máy Mac hoặc PC Windows đã liên kết và thiết lập để duyệt việc dùng bí mật, bạn cũng có thể bật hoặc tắt tùy chọn này, gỡ bỏ quyết định đã lưu hoặc ngừng duyệt.
 
 Một lần dùng có nhiều bí mật chỉ chạy mà không cần thẻ khi mọi bí mật đều ở Luôn cho phép.

@@ -1,8 +1,9 @@
 import { randomUUID } from "node:crypto";
+import { setImmediate as nextTurn } from "node:timers/promises";
 import type { CostLimit } from "@shared/costLimit";
 import { HOME } from "@shared/deviceNames";
 import { HOLD_KINDS, isOverridable, type OverridableHold, overrideRefusal } from "@shared/holds";
-import { type ReasoningChoice, reasoningChoiceSchema } from "@shared/modelSlots";
+import { type ReasoningPick, reasoningPickSchema } from "@shared/modelSlots";
 import type { PlacementRequirements } from "@shared/placement";
 import { type PlanEvent, planEventSchema } from "@shared/planEvent";
 import type { PlanChange } from "@shared/planParts";
@@ -12,7 +13,7 @@ import { CLASSIFIABLE_KINDS, type WorkShapeAsk } from "@shared/routingPolicy";
 import type { TaskPolicyEdits } from "@shared/taskPolicies";
 import { CAPTAIN_GIVES, type CaptainGives } from "@shared/tasks";
 import { SHORT_TITLE_MAX, SHORT_TITLE_WORDS } from "@shared/taskTitle";
-import { type Static, Type } from "typebox";
+import { type Static, type TSchema, Type } from "typebox";
 import { seatTool } from "../axi/appToolWords";
 import { answerKindRefusal, parseSpawnIntent, type SpawnIntent } from "../orchestrator/intentBrief";
 import { CAPTAIN_WAIT_WORDS } from "../prompts/captainWait";
@@ -29,6 +30,7 @@ import {
 import type { TaskLinkType } from "../storage/taskLinkStore";
 import type { TaskStartPolicy, TaskStatus } from "../storage/taskRecords";
 import { parsePlanChanges } from "../tasks/planChain";
+import { markersRefusal } from "../tasks/taskMarkers";
 import {
   TASK_QUERY_DEFAULT_LIMIT,
   TASK_QUERY_MAX_LIMIT,
@@ -55,6 +57,7 @@ import {
   parseTaskEntries,
   taskEntryReads,
 } from "./taskEntryPages";
+import { MARKER_QUERY_PARAMETERS, MARKERS_PARAM, markerQueryRefusal } from "./taskMarkerTools";
 import { packWindowPage, renderWindowTasks, windowRowThatFits } from "./windowPages";
 
 /**
@@ -152,7 +155,7 @@ export type TaskToolsDelegate = {
     refusal?: string;
     speed?: import("@shared/crewSpeed").CrewSpeed | null;
     /** The reasoning effort the user named (override_reasoning); null inherits Models. */
-    reasoning?: ReasoningChoice | null;
+    reasoning?: ReasoningPick | null;
     /** Where the captain said it runs: a device id or `this-mac`; null follows its parent's or project's again. */
     runsOn?: string | null;
     placementRequirements?: PlacementRequirements | null;
@@ -179,6 +182,8 @@ export type TaskToolsDelegate = {
   pin(input: { task: string; pinned: boolean }): string;
   /** A task's tags become exactly these of its project's, by name (docs/task-tags.md). */
   tags?(input: { task: string; names: string[] }): string;
+  /** A task's markers become exactly these (docs/task-record.md, "A task's markers"). */
+  markers?(input: { task: string; markers: string[] }): string;
   /** Correct a required action's words, keeping its filing (docs/required-actions.md). */
   reviseRequiredAction?(input: RequiredActionRevisionInput): string;
   /** File an approved plan's parts and steps in one write (docs/task-graph.md, "An approved plan's chain"). */
@@ -246,6 +251,15 @@ function undeclaredPrerequisites(verb: "filed" | "changed") {
   };
 }
 
+/**
+ * A shared schema served with its own description. Spreading a schema into a plain object for
+ * Type.Optional serves TypeBox's optional mark as an enumerable "~optional" key in the tool's
+ * JSON; Unsafe keeps the schema's keywords and static type without it.
+ */
+function described<T extends TSchema>(schema: T, description: string) {
+  return Type.Unsafe<Static<T>>({ ...schema, description });
+}
+
 const TAGS_PARAM = Type.Array(Type.String(), {
   description:
     "Its project's tag names (project-tags): exactly these, an empty list none. Set only as the captain asks.",
@@ -257,14 +271,13 @@ export const SHORT_TITLE_DESCRIPTION = `Its name in at most ${SHORT_TITLE_WORDS}
 export function createTaskTools(delegate: TaskToolsDelegate) {
   const tagsOf = (task: string, names: string[]): string =>
     delegate.tags ? delegate.tags({ task, names }) : "Tags are not available here.";
+  const markersOf = (task: string, markers: string[]): string =>
+    delegate.markers ? delegate.markers({ task, markers }) : "Markers are not available here.";
   const create = boundTool({
     name: "create_task",
     label: "Create task",
-    description: [
+    description:
       "File, add, note or backlog without starting, including saved plans, waits and containers.",
-      "when-ready can start now; declare blocked_by. Basis checked at start.",
-      "When its close ends held work's wait, link_tasks blocks from it to that work this turn and lift the hold that named it; a hold's reason wakes nothing.",
-    ].join(" "),
     parameters: Type.Object({
       title: Type.String({
         description:
@@ -273,10 +286,7 @@ export function createTaskTools(delegate: TaskToolsDelegate) {
       short_title: Type.Optional(Type.String({ description: SHORT_TITLE_DESCRIPTION })),
       goal: Type.String({ description: "As spawn_crewmate's goal." }),
       user_words: Type.Optional(Type.String({ description: "As spawn_crewmate's user_words." })),
-      constraints: Type.Optional({
-        ...CONSTRAINTS_PARAM,
-        description: "As spawn_crewmate's constraints.",
-      }),
+      constraints: Type.Optional(described(CONSTRAINTS_PARAM, "As spawn_crewmate's constraints.")),
       delivery_note: Type.Optional(
         Type.String({ description: "As spawn_crewmate's delivery_note." }),
       ),
@@ -285,7 +295,7 @@ export function createTaskTools(delegate: TaskToolsDelegate) {
           description: "Registered repo id from context; omitted child inherits parent's",
         }),
       ),
-      parent: Type.Optional(Type.String({ description: "Parent task (id or key)" })),
+      parent: Type.Optional(Type.String()),
       blocked_by: Type.Optional(
         Type.Array(Type.String(), {
           description: "Prerequisite ids/keys. Required for when-ready; [] declares none.",
@@ -299,11 +309,12 @@ export function createTaskTools(delegate: TaskToolsDelegate) {
       intelligence: Type.Optional(stringEnum(["low", "medium", "high", "premium"])),
       kind: Type.Optional(stringEnum([...CLASSIFIABLE_KINDS, "unclear"])),
       basis: Type.Optional(Type.String({ description: "As spawn_crewmate's shape.basis." })),
-      placement_requirements: Type.Optional({
-        ...PLACEMENT_REQUIREMENTS_PARAM,
-        description:
+      placement_requirements: Type.Optional(
+        described(
+          PLACEMENT_REQUIREMENTS_PARAM,
           "Declare systems, chips, exact programs and admission profile. Omitted platforms inherit home. Never infer portability or tools from keywords or relax project requirements.",
-      }),
+        ),
+      ),
       internal_step: Type.Optional(
         Type.Boolean({
           description: "As spawn_crewmate's shape.internal_step.",
@@ -334,13 +345,12 @@ export function createTaskTools(delegate: TaskToolsDelegate) {
       side_effect: Type.Optional(
         Type.Boolean({
           description:
-            "True when its only job is an outside action that waits on work, such as closing a work item. Its waits: the outside-actions guide.",
+            "True when its only job is an outside action that waits on work, such as closing a work item.",
         }),
       ),
       moment: Type.Optional(
         stringEnum(["tag", "merge"], {
-          description:
-            "A side_effect task's moment, tag or merge. Their rules: the outside-actions guide.",
+          description: "A side_effect task's moment, tag or merge.",
         }),
       ),
       // The object's fields are a plan part's waits_for, spelled on emit_card's parts.
@@ -364,11 +374,15 @@ export function createTaskTools(delegate: TaskToolsDelegate) {
       branch: Type.Optional(Type.String({ description: "As spawn_crewmate's branch." })),
       into: Type.Optional(Type.String({ description: "As spawn_crewmate's into." })),
       tags: Type.Optional(TAGS_PARAM),
+      markers: Type.Optional(MARKERS_PARAM),
     }),
     run: async (params) => {
       // Automatic creation must not turn an undeclared graph into independent work (INF-143).
       if (params.start_policy === "when-ready" && params.blocked_by === undefined)
         return undeclaredPrerequisites("filed");
+      // Checked before filing, so a refused list files nothing.
+      const markersRefused = params.markers ? markersRefusal(params.markers) : undefined;
+      if (markersRefused) return { text: `Nothing was filed. ${markersRefused}` };
       const into = await checkInto(delegate.checkInto, {
         into: params.into ?? "",
         ...(params.repo_id ? { repoId: params.repo_id } : {}),
@@ -435,9 +449,16 @@ export function createTaskTools(delegate: TaskToolsDelegate) {
       });
       // A refused filing answers with no task id, and its words alone.
       const intoNote = planned.taskId && into && "note" in into && into.note ? ` ${into.note}` : "";
-      if (params.tags === undefined || !planned.taskId)
-        return { text: `${planned.text}${intoNote}` };
-      return { text: `${planned.text}${intoNote}\n${tagsOf(planned.taskId, params.tags)}` };
+      if (!planned.taskId) return { text: `${planned.text}${intoNote}` };
+      return {
+        text: [
+          `${planned.text}${intoNote}`,
+          params.tags !== undefined ? tagsOf(planned.taskId, params.tags) : undefined,
+          params.markers?.length ? markersOf(planned.taskId, params.markers) : undefined,
+        ]
+          .filter(Boolean)
+          .join("\n"),
+      };
     },
   });
 
@@ -475,7 +496,7 @@ export function createTaskTools(delegate: TaskToolsDelegate) {
       captain_part: Type.Optional(
         stringEnum(CAPTAIN_GIVES, {
           description:
-            "On standing work you were woken about: what only the captain gives, recorded after a decision card naming it in task_id asks them: your own, or its crewmate's you revised or steered. The app counts the wakes before that card closes as answered and raises no card of its own while it is up.",
+            "On standing work you were woken about: what only the captain gives, recorded once a decision card asks them, as its wake says. The app counts the wakes before that card closes as answered and raises no card of its own while it is up.",
         }),
       ),
       // What it records is said on start_policy, so it is served bare.
@@ -483,8 +504,7 @@ export function createTaskTools(delegate: TaskToolsDelegate) {
       // What [] declares is said once, on create_task's blocked_by.
       blocked_by: Type.Optional(
         Type.Array(Type.String(), {
-          description:
-            "As create_task's blocked_by, required for when-ready. Adds any not yet linked; never removes.",
+          description: "As create_task's blocked_by. Adds any not yet linked; never removes.",
         }),
       ),
       parent: Type.Optional(Type.String({ description: "Parent id/key; empty clears" })),
@@ -495,8 +515,7 @@ export function createTaskTools(delegate: TaskToolsDelegate) {
       ),
       repository: Type.Optional(
         Type.String({
-          description:
-            "With project: repository name if several. Alone: same-project move (task-settings guide).",
+          description: "With project: repository name if several. Alone: same-project move.",
         }),
       ),
       basis: Type.Optional(
@@ -546,20 +565,18 @@ export function createTaskTools(delegate: TaskToolsDelegate) {
       program_bound: Type.Optional(Type.Integer()),
       crew_speed: Type.Optional(
         Type.Union([stringEnum(["standard", "fast", "ultrafast"]), Type.Null()], {
-          description:
-            "Captain-only crew/summary speed next request; null inherits Models. Its rules: the task-settings guide.",
+          description: "Captain-only crew/summary speed next request; null inherits Models.",
         }),
       ),
       override_model_id: Type.Optional(
         Type.String({
-          description:
-            "As spawn_crewmate.shape.override_model_id; switching and clearing: task-settings guide.",
+          description: "As spawn_crewmate.shape.override_model_id.",
         }),
       ),
       unstick: Type.Optional(
         stringEnum(["restart", "move"], {
           description:
-            "Provider-stuck or crash-held tasks, or restart for one whose conversation is full: the way its wake names.",
+            "Provider-stuck or crash-held tasks, move for one a spent allowance holds, or restart for one whose conversation is full: the way its wake names.",
         }),
       ),
       refusal: Type.Optional(
@@ -570,7 +587,7 @@ export function createTaskTools(delegate: TaskToolsDelegate) {
         }),
       ),
       reasoning: Type.Optional(
-        Type.Union([stringEnum(reasoningChoiceSchema.options), Type.Null()], {
+        Type.Union([stringEnum(reasoningPickSchema.options), Type.Null()], {
           description:
             "Captain-named effort for open or started work; null inherits Models. On started work: the task-settings guide.",
         }),
@@ -587,8 +604,7 @@ export function createTaskTools(delegate: TaskToolsDelegate) {
       ),
       decision_cards: Type.Optional(
         stringEnum(["ask", "recommend", "choose", "project"], {
-          description:
-            "The captain's Decision cards for this task alone; what each does: the task-settings guide.",
+          description: "The captain's Decision cards for this task alone.",
         }),
       ),
       rigor: Type.Optional(
@@ -604,7 +620,7 @@ export function createTaskTools(delegate: TaskToolsDelegate) {
       runs_on: Type.Optional(
         Type.String({
           description:
-            "Before start, for task and parts: computer name/id, this-mac, automatic, or project to reset. Automatic's order: task-settings guide. Name a computer only when the captain names one for this task or crew reports a need; a direction about where or when work runs keeps automatic, which follows it unless the directions served say it reads no hours now.",
+            "Before start, for task and parts: computer name/id, this-mac, automatic, or project to reset. Name a computer only when the captain names one for this task or crew reports a need; a direction about where or when work runs keeps automatic, which follows it unless the directions served say it reads no hours now. Never pin for a computer's hours: set its device-hours.",
         }),
       ),
       direction: Type.Optional(
@@ -636,22 +652,19 @@ export function createTaskTools(delegate: TaskToolsDelegate) {
             "Captain reports a mistaken confirmation: reopen its durable operation, keeping history. Cancel unneeded actions with drop and reason; never confirm them.",
         }),
       ),
+      // The prompt's GUIDES line has the start-plan guide read before any start_plan, and the guide
+      // says what it takes, so it is served bare.
       start_plan: Type.Optional(
-        Type.Object(
-          {
-            // The served schema stays open; the host parses each change (`planChangesSchema`).
-            changes: Type.Optional(
-              Type.Unsafe<PlanChange[]>({
-                type: "array",
-                items: { type: "object", additionalProperties: true },
-              }),
-            ),
-            careful: Type.Optional(Type.Array(Type.String())),
-          },
-          {
-            description: "On an approved plan's key, as the start-plan guide says.",
-          },
-        ),
+        Type.Object({
+          // The served schema stays open; the host parses each change (`planChangesSchema`).
+          changes: Type.Optional(
+            Type.Unsafe<PlanChange[]>({
+              type: "array",
+              items: { type: "object", additionalProperties: true },
+            }),
+          ),
+          careful: Type.Optional(Type.Array(Type.String())),
+        }),
       ),
       revise_required_action: Type.Optional(
         Type.Object(
@@ -676,13 +689,18 @@ export function createTaskTools(delegate: TaskToolsDelegate) {
       ),
       cost_limit: Type.Optional(
         Type.String({
-          description: "Captain's words only; its form: the task-settings guide.",
+          description: "Captain's words only.",
         }),
       ),
       // The captain's pin (INF-3127), served bare: the name says it, and the
       // refusal says it goes alone.
       pinned: Type.Optional(Type.Boolean()),
-      tags: Type.Optional({ ...TAGS_PARAM, description: "As create_task's tags." }),
+      tags: Type.Optional(described(TAGS_PARAM, "As create_task's tags.")),
+      markers: Type.Optional(
+        Type.Array(Type.String(), {
+          description: "As create_task's markers: exactly these, an empty list none.",
+        }),
+      ),
       withdraw_merge: Type.Optional(
         Type.Boolean({
           description: "Only on the captain's words: withdraw their merge click; keep work.",
@@ -699,7 +717,7 @@ export function createTaskTools(delegate: TaskToolsDelegate) {
         Type.Unsafe<HoldParam | null>({
           anyOf: [{ type: "object", additionalProperties: true }, { type: "null" }],
           description:
-            "Hold started idle work for time, an outside event or an app update no message can speed. Fields, wake rules and when a wait is a link instead: the delivery guide.",
+            "Hold started idle work for time, an outside event or an app update no message can speed.",
         }),
       ),
       take_back_yes: Type.Optional(
@@ -994,12 +1012,19 @@ export function createTaskTools(delegate: TaskToolsDelegate) {
       const hasEdits = Object.keys(edits).some(
         (key) => key !== "task" && key !== "direction" && key !== "directionItem",
       );
-      const tagsAlone = params.tags !== undefined && !hasEdits && !params.start_now;
+      const markersRefused = params.markers ? markersRefusal(params.markers) : undefined;
+      if (markersRefused) return { text: `Nothing changed. ${markersRefused}` };
+      const tagsAlone =
+        (params.tags !== undefined || params.markers !== undefined) &&
+        !hasEdits &&
+        !params.start_now;
       const updated =
         !tagsAlone && (hasEdits || !params.start_now) ? await delegate.update(edits) : undefined;
       if (updated && !updated.ok) return { text: updated.text };
       // After the other edits: a move to another project drops the task's tags first.
       const tagged = params.tags !== undefined ? tagsOf(params.task, params.tags) : undefined;
+      const marked =
+        params.markers !== undefined ? markersOf(params.task, params.markers) : undefined;
       const intoNote = into && "note" in into ? into.note : undefined;
       if (params.start_now) {
         const started = await delegate.startNow({
@@ -1009,9 +1034,11 @@ export function createTaskTools(delegate: TaskToolsDelegate) {
             ? { reason: params.reason.trim() }
             : {}),
         });
-        return { text: [updated?.text, intoNote, tagged, started].filter(Boolean).join("\n") };
+        return {
+          text: [updated?.text, intoNote, tagged, marked, started].filter(Boolean).join("\n"),
+        };
       }
-      return { text: [updated?.text, intoNote, tagged].filter(Boolean).join("\n") };
+      return { text: [updated?.text, intoNote, tagged, marked].filter(Boolean).join("\n") };
     },
   });
 
@@ -1026,8 +1053,8 @@ export function createTaskTools(delegate: TaskToolsDelegate) {
       "and those on it move to `to`. remove true unlinks.",
     ].join(" "),
     parameters: Type.Object({
-      from: Type.String({ description: "Edge's starting task (id or key)" }),
-      to: Type.String({ description: "Edge's target task (id or key)" }),
+      from: Type.String(),
+      to: Type.String(),
       type: stringEnum(["blocks", "related", "discovered-from", "replaced-by"]),
       remove: Type.Optional(Type.Boolean()),
     }),
@@ -1187,8 +1214,9 @@ export function renderProjectsResult(projects: readonly TaskQueryProject[]): str
 }
 
 /**
- * A list as tool text: each row's key, status, title, waiting line, hold
- * and closing reason (`taskListRow`), so a page of the largest limit still fits.
+ * A list as tool text: each row's key, status, title, waiting line, hold,
+ * closing reason and, on a marker list, the markers that found it
+ * (`taskListRow`), so a page of the largest limit still fits.
  */
 export function renderTasksList(result: { rows: TaskQueryRow[]; total: number }): string {
   if (result.rows.length === 0) return "No tasks match.";
@@ -1407,6 +1435,7 @@ const TASKS_QUERY_PARAMETERS = {
         "true lists only side-effect tasks, which wait to act when work ends; false none",
     }),
   ),
+  ...MARKER_QUERY_PARAMETERS,
   // A commands session reads this description as --limit's placeholder (64 characters at most):
   // shown only <limit>, sessions sent 1,200 and 200,000 and were refused.
   limit: Type.Optional(
@@ -1467,14 +1496,14 @@ function windowParams(params: {
  * One page of a review window's kept cut from `skip`: as many whole rows
  * as fit (`packWindowPage`), and a More line naming the rest's `next`.
  */
-function windowListPage(
+async function windowListPage(
   cut: { id: string; order: string[] },
   skip: number,
   read: number,
   rows: readonly TaskQueryRow[],
   window: ReviewWindow,
   summary?: TaskWindowSummary,
-): string {
+): Promise<string> {
   // The next page starts past the cut ids this page consumed, not past as
   // many ids as it shows: a task gone since the cut was taken shows no row,
   // and counting rows would show the row after it twice.
@@ -1493,8 +1522,13 @@ function windowListPage(
       ...(cut.order.length > after ? { more: morePagesLine(listNext(cut.id, after)) } : {}),
     });
   };
-  const fitted = rows.map((row) => windowRowThatFits(row, (alone) => draw(1, [alone])));
-  return packWindowPage(fitted.length, (count) => draw(count, fitted.slice(0, count))).text;
+  const fitted: unknown[] = [];
+  for (const row of rows) {
+    await nextTurn();
+    fitted.push(windowRowThatFits(row, (alone) => draw(1, [alone])));
+  }
+  const page = await packWindowPage(fitted.length, (count) => draw(count, fitted.slice(0, count)));
+  return page.text;
 }
 
 function tasksQueryRun(
@@ -1571,6 +1605,8 @@ function tasksQueryRun(
       return { text: LIST_PAGING_RESTART };
     const window = params.next === undefined ? windowParams(params) : undefined;
     if (window && "refused" in window) return { text: window.refused };
+    const markerRefused = markerQueryRefusal(params);
+    if (markerRefused) return { text: markerRefused };
     if (params.next !== undefined && params.skip !== undefined)
       return { text: "next continues a list; give it without skip." };
     const listing = !params.key && !params.field && !params.projects;
@@ -1584,6 +1620,8 @@ function tasksQueryRun(
         ...(params.parent ? { parent: params.parent } : {}),
         ...(params.side_effect !== undefined ? { side_effect: params.side_effect } : {}),
         ...(window ? { since: window.since, until: window.until } : {}),
+        ...(params.marker !== undefined ? { marker: params.marker } : {}),
+        ...(params.marker_prefix !== undefined ? { marker_prefix: params.marker_prefix } : {}),
       };
       if (params.next !== undefined) {
         // Capture the cut before any await: a concurrent read may replace
@@ -1598,7 +1636,7 @@ function tasksQueryRun(
             : { rows: [], total: 0 };
         if (cut.filters.since !== undefined)
           return {
-            text: windowListPage(cut, at.skip, ids.length, page.rows, {
+            text: await windowListPage(cut, at.skip, ids.length, page.rows, {
               since: cut.filters.since,
               until: cut.filters.until ?? Date.now(),
             }),
@@ -1636,7 +1674,7 @@ function tasksQueryRun(
         };
         cuts.set(query, cut);
         return {
-          text: windowListPage(cut, 0, first.rows.length, first.rows, window, first.summary),
+          text: await windowListPage(cut, 0, first.rows.length, first.rows, window, first.summary),
         };
       }
       const text = renderTasksList(first);

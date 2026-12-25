@@ -119,7 +119,7 @@
   "uiTaskFactsDifficulty": "难度",
   "uiTaskFactsFoldedDone": {
     "plural": "count",
-    "other": "已完成 {count} 项"
+    "other": "完成 {count} 项"
   },
   "uiTaskFactsFoldedMore": {
     "plural": "count",
@@ -137,6 +137,14 @@
   "uiTaskFactsPriority": "优先级",
   "uiTaskFactsProgress": "进度",
   "uiTaskFactsProject": "项目",
+  "uiTaskFactsPullChecksFailed": "检查未通过",
+  "uiTaskFactsPullChecksMergedOutside": "检查：已在应用之外合并",
+  "uiTaskFactsPullChecksPassed": "检查已通过",
+  "uiTaskFactsPullChecksRunning": "检查运行中",
+  "uiTaskFactsPullChecksUnread": "尚未读取检查",
+  "uiTaskFactsPullCloses": "合并它会关闭任务",
+  "uiTaskFactsPullMerged": "已合并",
+  "uiTaskFactsPullRequests": "拉取请求",
   "uiTaskFactsReadDaysBefore": "提前 {days} 天读取",
   "uiTaskFactsReadHoursBefore": "提前 {hours} 小时读取",
   "uiTaskFactsReadJustBefore": "就在之前读取",

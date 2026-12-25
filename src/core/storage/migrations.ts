@@ -62,6 +62,7 @@ import { migrateChanges, migrateStandaloneReceipts } from "./migrateChanges";
 import { migrateGpt6Slots, migrateModelSlots } from "./migrateModelSlots";
 import { migrateOngoingWork } from "./migrateOngoingWork";
 import type { Migration } from "./migration";
+import { MIGRATION_STEPS } from "./migrationOrder.generated";
 import { addNotesCarried } from "./notesCarriedMigration";
 import { stampPlanChainTicks } from "./planChainTicks";
 import { addProjectFileRuleColumns } from "./projectFileMigration";
@@ -147,7 +148,8 @@ import { migratePublishedViews } from "./views";
  * when the step needs code (a backfill that reads rows and maps them, as the
  * task-record migrations do). A saved database records the number of every
  * step it ran, which is the step's place here: a step is never moved,
- * removed or reordered, and a new one goes at the end.
+ * removed or reordered. A new one is a file in migration-steps/, whose README
+ * says how it gets its number; this list takes no more.
  */
 
 /**
@@ -1414,4 +1416,5 @@ export const MIGRATIONS: readonly Migration[] = [
   // published view reads it. Dropping the column reverses it.
   (db) => addColumn(db, "captain_asks", "call_turn", "TEXT"),
   addCardMessageSaid,
+  ...MIGRATION_STEPS,
 ];

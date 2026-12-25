@@ -192,6 +192,11 @@ function record(row: ChangeRow, versions: VersionRow[]): ChangeRecord {
   };
 }
 
+// i18n-exempt: SQL, never shown to a person
+export const RECEIPTS_OF_TASKS = `SELECT changes.task_id,changes.receipt_json FROM tasks JOIN changes ON changes.rowid = (
+        SELECT MIN(c.rowid) FROM changes c WHERE c.task_id = tasks.id AND c.head_branch IS tasks.branch
+      ) WHERE tasks.id IN (SELECT value FROM json_each(?)) AND changes.receipt_json IS NOT NULL`;
+
 /**
  * The host's change record (INF-1868 piece 1, `docs/task-record.md` "A
  * task's change"): the change a task carries on its own branch, and one
@@ -230,13 +235,10 @@ export class ChangeStore {
   receiptsFor(ids: readonly string[]): Map<string, ChangeReceipt> {
     const receipts = new Map<string, ChangeReceipt>();
     if (!ids.length || !this.exists()) return receipts;
-    const rows = prepared(
-      this.db,
-      // i18n-exempt: SQL, never shown to a person
-      `SELECT changes.task_id,changes.receipt_json FROM tasks JOIN changes ON changes.rowid = (
-        SELECT MIN(c.rowid) FROM changes c WHERE c.task_id = tasks.id AND c.head_branch IS tasks.branch
-      ) WHERE tasks.id IN (SELECT value FROM json_each(?)) AND changes.receipt_json IS NOT NULL`,
-    ).all(JSON.stringify(ids)) as { task_id: string; receipt_json: string }[];
+    const rows = prepared(this.db, RECEIPTS_OF_TASKS).all(JSON.stringify(ids)) as {
+      task_id: string;
+      receipt_json: string;
+    }[];
     for (const row of rows) receipts.set(row.task_id, JSON.parse(row.receipt_json));
     return receipts;
   }
@@ -270,6 +272,24 @@ export class ChangeStore {
       "SELECT * FROM changes WHERE task_id = ? ORDER BY created_at, rowid",
     ).all(taskId) as ChangeRow[];
     return rows.map((row) => record(row, this.versionsOf(row.id)));
+  }
+
+  /**
+   * The tasks whose change in a project recorded any of these commits as a
+   * version, each with that commit. A merge card's redraw asks this on the
+   * main thread, so its cost must not grow with the commits: SQLite would
+   * search every change of the project once for each. `CROSS JOIN` and the
+   * `+` hold it to reading each change's versions once.
+   */
+  recordedAt(repoId: string, commits: readonly string[]): { taskId: string; head: string }[] {
+    if (!commits.length || !this.exists()) return [];
+    return prepared(
+      this.db,
+      // i18n-exempt: SQL, never shown to a person
+      `SELECT DISTINCT c.task_id AS taskId, v.head AS head
+       FROM changes c CROSS JOIN change_versions v ON v.change_id = c.id
+       WHERE +v.head IN (SELECT value FROM json_each(?)) AND c.repo_id = ? AND c.task_id IS NOT NULL`,
+    ).all(JSON.stringify(commits), repoId) as { taskId: string; head: string }[];
   }
 
   list(): ChangeRecord[] {

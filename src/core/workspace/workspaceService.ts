@@ -12,7 +12,7 @@ import * as m from "@shared/i18n/messages.generated";
 import { englishOf, said } from "@shared/i18n/said";
 import type { ProjectFileChange, ProjectSettingChange } from "@shared/projectFiles";
 import { cutText } from "@shared/textCut";
-import type { SinceRead } from "@shared/work";
+import { COMMITS_UNDER_READ, type SinceRead } from "@shared/work";
 import { retireCopy } from "../computers/copies";
 import { homeCopies } from "../computers/homeCopies";
 import { hostEnv } from "../hostEnv";
@@ -262,6 +262,9 @@ export class WorkspaceService {
     this.dispatchBase(repoDir, "origin", { fetch, hostDefault: true }),
   );
 
+  /** Each project's tracked file names at the commit last read (`projectFileNames`). */
+  private readonly fileNames = new Map<string, { sha: string; names: Promise<string[]> }>();
+
   constructor(
     private readonly paths: WorkspacePaths,
     private readonly options: WorkspaceServiceOptions = {},
@@ -472,14 +475,48 @@ export class WorkspaceService {
   }
 
   /**
+   * The commits under a head that the default branch does not hold, each
+   * before the ones it builds on, so the first approved version among them
+   * is the nearest. The nearest `COMMITS_UNDER_READ` only; none when they
+   * cannot be read.
+   */
+  async commitsUnder(
+    repoDir: string,
+    headSha: string,
+    /** As `reviewChangedFiles`'s. */
+    defaultBranch?: string,
+  ): Promise<string[]> {
+    try {
+      const base = await reviewDiffBase(
+        repoDir,
+        defaultBranch,
+        this.options.workingBranch?.(repoDir),
+      );
+      const listed = await git(repoDir, [
+        "rev-list",
+        "--topo-order",
+        `--max-count=${COMMITS_UNDER_READ}`,
+        `${headSha}^@`,
+        `^${base}`,
+      ]);
+      return listed.split("\n").filter(Boolean);
+    } catch {
+      return [];
+    }
+  }
+
+  /**
    * The offered change's net text edits. A batch it was rebuilt on is not
    * part of the change, so prefer that verified ancestor to the fork point.
    */
   async changeLines(
     repoDir: string,
     headSha: string,
-    /** As `reviewChangedFiles`'s: a part's own lines are counted from the approved version it started on. */
-    builtOn?: string,
+    /**
+     * The approved versions the change may be built on, nearest first: its own
+     * lines are counted from the first that `builtOnAt` accepts.
+     */
+    builtOn?: string | readonly string[],
     /** As `reviewChangedFiles`'s. */
     defaultBranch?: string,
     batchBases: readonly string[] = [],
@@ -491,8 +528,13 @@ export class WorkspaceService {
         await reviewDiffBase(repoDir, defaultBranch, this.options.workingBranch?.(repoDir)),
         headSha,
       ]);
-      const startingPoint =
-        (await this.builtOnAt(repoDir, builtOn, headSha, defaultBranch)) ?? fork;
+      let startingPoint = fork;
+      for (const version of [builtOn ?? []].flat()) {
+        const held = await this.builtOnAt(repoDir, version, headSha, defaultBranch);
+        if (!held) continue;
+        startingPoint = held;
+        break;
+      }
       const batch = await nearestAncestor(repoDir, headSha, batchBases);
       const base =
         batch && !(await isAncestor(repoDir, batch, startingPoint)) ? batch : startingPoint;
@@ -946,6 +988,31 @@ export class WorkspaceService {
   }
 
   /**
+   * The names of the files a project tracks where its work starts, from its
+   * own copy with nothing fetched, none for a repository with no commit yet.
+   * The same array answers until that commit moves.
+   */
+  async projectFileNames(repoDir: string): Promise<readonly string[]> {
+    let sha: string;
+    try {
+      sha = this.options.workingBranch?.(repoDir)?.trim()
+        ? (await this.dispatchBase(repoDir, "origin", { fetch: false })).sha
+        : await this.projectFilesHead(repoDir, false);
+    } catch (caught) {
+      if ((await git(repoDir, ["rev-list", "--all", "--max-count=1"])) === "") return [];
+      throw caught;
+    }
+    const kept = this.fileNames.get(repoDir);
+    if (kept?.sha === sha) return kept.names;
+    const names = git(repoDir, ["ls-tree", "-r", "-z", "--name-only", sha], { trim: false }).then(
+      (listing) => listing.split("\0").filter(Boolean),
+    );
+    this.fileNames.set(repoDir, { sha, names });
+    names.catch(() => this.fileNames.delete(repoDir));
+    return names;
+  }
+
+  /**
    * Where a new task starts (captain's board answer, 2026-09-23: "fetch the
    * default branch at dispatch"). The branch is the working branch when one
    * is set, otherwise the host default. With an `origin`, it is fetched -
@@ -1267,9 +1334,9 @@ export class WorkspaceService {
   /**
    * What removing the worktree would lose, by the one reading every
    * computer uses (`unmergedWork`): edits the kept commit does not hold,
-   * and commits of its checkout and its branch that neither landed (its
-   * repository's checked-out HEAD or a tracked integration ref,
-   * `trackedIntegrationRefs`) nor are in `kept`. Without `strict`, a
+   * and commits of its branch, and those its checkout made, that neither
+   * landed (its repository's checked-out HEAD or a tracked integration
+   * ref, `trackedIntegrationRefs`) nor are in `kept`. Without `strict`, a
    * missing worktree or branch counts as nothing to lose, so a discard can
    * still clean up the bookkeeping.
    */
@@ -1554,6 +1621,11 @@ export class WorkspaceService {
   sweepPool(): void {
     if (this.pool) void this.pool.sweep().catch(() => {});
     if (this.seeds) void this.seeds.sweep().catch(() => {});
+  }
+
+  /** The clean checkout kept for a working copy's repository, if there is one (`WorktreeSeeds.seedFor`). */
+  async cleanCheckout(work: string): Promise<string | null> {
+    return (await this.seeds?.seedFor(work)) ?? null;
   }
 
   /** Resolves once every pool return started so far has finished: a reset waits on it before undoing a project's links, and tests do. */

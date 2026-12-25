@@ -210,6 +210,11 @@ export type SettleServiceHost = {
    * the freeze recorder (`PassSteps.run`); absent, the part only runs.
    */
   step?: <T>(name: string, run: () => T) => T;
+  /**
+   * Settles on an event-loop turn of its own (`src/core/ownTurns.ts`), for a
+   * close's sweep; absent, the sweep runs on the close's own turn.
+   */
+  ownTurn?: () => Promise<void>;
   localRepair?: (
     taskId: string,
     clash: import("../workspace/localLand").LocalConflict,
@@ -302,6 +307,8 @@ export type SettleServiceHost = {
   taskDelivery(taskId: string): RepoDelivery | undefined;
   taskAutonomy(taskId: string): boolean;
   mergeDecision?: import("./mergeDirections").MergeDirections["current"];
+  /** The read ahead every reading of all the kept approvals waits for, while it is out. */
+  approvalsRead?: import("./mergeDirections").MergeDirections["approvalsRead"];
   /** Asks the merge question again for a direction-issued approval whose facts changed. */
   recheckMergeDecision?: import("./mergeDirections").MergeDirections["recheck"];
   resolveTaskRef(ref: string, param: string): TaskRecord;

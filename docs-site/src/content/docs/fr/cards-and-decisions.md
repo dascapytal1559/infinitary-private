@@ -1,49 +1,4 @@
 ---
-source:
-  start:
-    "9d7e569be61670c2"
-  "#the-stack":
-    "82d05670c5b68780"
-  "#which-project-a-card-is-about":
-    "18593b55bd1241fb"
-  "#the-list":
-    "6996f6c16f6be832"
-  "#side-by-side-on-a-wide-window":
-    "2de24cc20d9b6468"
-  "#notes-and-decisions":
-    "bf6b3aee1900440d"
-  "#answering-a-decision":
-    "27659f570cb7b6b8"
-  "#old-and-new-wording":
-    "c05bed1b00287465"
-  "#the-reply-field-and-the-thread":
-    "67b0cfee6769e562"
-  "#pointing-at-part-of-a-card":
-    "17ae29046cff3be6"
-  "#pointing-at-a-picture":
-    "fcd6ef23f15f740f"
-  "#putting-a-card-aside":
-    "3f369a46eb6e767b"
-  "#maximizing-a-card":
-    "85b900b8ab9b6012"
-  "#when-a-card-no-longer-fits":
-    "2a9d4b6117d1c840"
-  "#finding-words-in-a-card":
-    "e60b2c150ee7b36d"
-  "#links-in-a-card":
-    "385e226415cbfc72"
-  "#copying-text-from-a-card":
-    "5d35743894a1d425"
-  "#sharing-a-card":
-    "763d878c61598082"
-  "#merge-cards":
-    "ca9b40f4c0f82ef9"
-  "#critique-a-plan":
-    "077a735317ee534d"
-  "#things-only-you-can-do":
-    "257cc73a6f13b1cc"
-  "#past-cards":
-    "db44c21a731ab8a2"
 title: Cartes et décisions
 description: Comment votre second et votre équipage vous apportent réponses et décisions sous forme de cartes, et comment y répondre.
 ---
@@ -165,6 +120,9 @@ Pour replier le fil dans la carte, appuyez sur ⌘\ (Ctrl+\ sous Linux et Window
 La carte reste à sa place pendant que son auteur traite votre réponse.
 Un équipier redessine sa carte une seule fois, quand il a terminé.
 
+Avant que quiconque réponde sous la carte d’un équipier, une ligne **en cours** s’affiche au-dessus de son champ tant que cet équipier travaille, avec ce qu’il fait en ce moment.
+Appuie sur cette ligne pour voir la conversation de l’équipier.
+
 Quand vos mots dans le fil décident de ce que demande une carte de décision, son auteur peut marquer sa réponse comme réglant la carte.
 Les choix de la carte disparaissent, et elle reste devant vous, marquée « Réglée par votre réponse », avec ce qui a été décidé et un seul **Fermer**.
 Vos mots sont gardés comme réponse de la carte, si bien que la même question n’est pas reposée.
@@ -225,6 +183,8 @@ Sur une décision, le travail qui attend cette décision reste en suspens jusqu�
 
 - **Mettre la carte de côté** : ⇧⌘M (Ctrl+Shift+M sous Linux et Windows).
 - **Mettre toutes les cartes de côté ou les ramener** : ⌥⇧⌘M (Ctrl+Alt+Shift+M sous Linux et Windows).
+
+Quand un projet est sélectionné, **Mettre toutes les cartes de côté ou les ramener** ne ramène que les cartes de ce projet et celles de votre second ; choisissez **Tous les projets** pour ramener toutes les cartes mises de côté.
 
 Pour ramener une carte, cliquez sur sa tâche dans Tâches.
 Votre second ne met une carte de côté que lorsque vous le lui demandez, et peut ramener une carte ou toutes les cartes.
@@ -296,7 +256,9 @@ Quand un changement est prêt, son équipier apporte une carte de fusion.
 Elle raconte le récit du changement : pourquoi, ce qui a changé et ce qui a été vérifié.
 
 **Images Avant et Après.**
-Chaque écran que touche le changement montre son aspect avant et son aspect après, côte à côte.
+Chaque écran que touche le changement s’affiche en une seule image partagée par une ligne, Avant à gauche et Après à droite.
+Déplace le pointeur dessus, ou fais-la glisser de côté avec un doigt, et la ligne suit ; au clavier, les flèches la déplacent.
+**Côte à côte**, au-dessus d’une image, montre plutôt l’Avant et l’Après de cet écran l’un à côté de l’autre.
 Un nouvel écran ne montre que Après.
 Cliquez sur une image pour l’agrandir, et pour [désigner un endroit dessus](#pointing-at-a-picture).
 Dans la grande vue, les touches fléchées ou les flèches sur ses côtés parcourent toutes les images de la carte : l’Avant et l’Après d’un écran ne sont qu’à une touche l’un de l’autre.

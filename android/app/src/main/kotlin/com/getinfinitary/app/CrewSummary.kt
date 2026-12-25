@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -40,15 +41,18 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.layoutId
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.getinfinitary.kit.PhoneMessages
@@ -92,6 +96,7 @@ fun CrewSummary(
     val project = listOfNotNull(board?.projects.orEmpty().firstOrNull { it.id == task.projectId }?.name, task.place?.where)
         .filter { it.isNotEmpty() }.joinToString(" · ")
     val plan = if (facts.status.mark == "done" || facts.status.mark == "dropped") null else facts.plan?.takeIf { it.items.isNotEmpty() }
+    val labels = widestLabel(task)
 
     Column(
         Modifier.fillMaxWidth().verticalScroll(rememberScrollState())
@@ -125,20 +130,20 @@ fun CrewSummary(
                 }
             }
         }
-        if (task.program == true) Parts(task, tasks, show)
+        if (task.program == true) Parts(task, tasks, labels, show)
         Column(verticalArrangement = Arrangement.spacedBy(ROW_GAP)) {
-            FactRow(PhoneMessages.`uiTaskFactsTask`()) {
-                Text(facts.title, style = PhoneFonts.subheadline, fontWeight = FontWeight.Medium, color = palette.text, modifier = Modifier.testTag("crew-summary-task"))
+            FactRow(PhoneMessages.`uiTaskFactsTask`(), labels) {
+                Text(facts.title, style = PhoneFonts.subheadline.ownDirectionFromLeading(), fontWeight = FontWeight.Medium, color = palette.text, modifier = Modifier.testTag("crew-summary-task"))
             }
-            if (project.isNotEmpty()) FactRow(PhoneMessages.`uiTaskFactsProject`()) {
-                Text(project, style = PhoneFonts.subheadline, fontWeight = FontWeight.Medium, color = palette.text, modifier = Modifier.testTag("crew-summary-project"))
+            if (project.isNotEmpty()) FactRow(PhoneMessages.`uiTaskFactsProject`(), labels) {
+                Text(project, style = PhoneFonts.subheadline.ownDirectionFromLeading(), fontWeight = FontWeight.Medium, color = palette.text, modifier = Modifier.testTag("crew-summary-project"))
             }
             // Held open while the record is read, so the sheet does not jump.
-            if (!facts.read || facts.now != null) FactRow(PhoneMessages.`uiTaskFactsNow`()) {
+            if (!facts.read || facts.now != null) FactRow(PhoneMessages.`uiTaskFactsNow`(), labels) {
                 Row(horizontalArrangement = Arrangement.spacedBy(PhoneTheme.space2), verticalAlignment = Alignment.CenterVertically) {
                     val current = facts.now
                     if (current != null) {
-                        Text(current.text, style = PhoneFonts.subheadline, color = palette.secondary, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                        Text(current.text, style = PhoneFonts.subheadline.ownDirectionFromLeading(), color = palette.secondary, maxLines = 1, overflow = TextOverflow.Ellipsis,
                             modifier = Modifier.weight(1f, fill = false).testTag("crew-summary-now"))
                         Text(PhoneTaskFacts.relativeAge(current.at, maxOf(now, current.at)), style = PhoneFonts.micro, color = palette.muted, maxLines = 1)
                     } else Text(" ", style = PhoneFonts.subheadline)
@@ -146,14 +151,14 @@ fun CrewSummary(
             }
             plan?.let { shownPlan ->
                 val counts = PhoneTaskFacts.planCounts(shownPlan.items)
-                FactRow(PhoneMessages.`uiTaskFactsProgress`()) {
+                FactRow(PhoneMessages.`uiTaskFactsProgress`(), labels) {
                     Row(horizontalArrangement = Arrangement.spacedBy(PhoneTheme.space2), verticalAlignment = Alignment.CenterVertically) {
                         Text(PhoneMessages.`uiTaskFactsPlanCount`(`done` = counts.done.toString(), `total` = counts.total.toString()), style = PhoneFonts.micro, color = palette.muted, maxLines = 1)
                         if (counts.skipped > 0) Text(PhoneMessages.`uiTaskFactsPlanSkipped`(`count` = counts.skipped), style = PhoneFonts.micro, color = palette.muted, maxLines = 1)
                         Text("·", style = PhoneFonts.subheadline, color = palette.muted)
                         Text(
                             counts.current ?: if (counts.done == counts.total) PhoneMessages.`uiTaskFactsAllDone`() else PhoneMessages.`uiTaskFactsBetweenItems`(),
-                            style = PhoneFonts.subheadline, color = palette.secondary, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                            style = PhoneFonts.subheadline.ownDirectionFromLeading(), color = palette.secondary, maxLines = 1, overflow = TextOverflow.Ellipsis,
                             modifier = Modifier.weight(1f, fill = false).testTag("crew-summary-plan"),
                         )
                         shownPlan.at?.let { at -> Text(PhoneTaskFacts.relativeAge(at, maxOf(now, at)), style = PhoneFonts.micro, color = palette.muted, maxLines = 1) }
@@ -172,18 +177,36 @@ fun CrewSummary(
 /** The host's own name for a model the catalog does not name: the id after its provider. */
 internal fun modelTail(model: String): String = model.substringAfter('/')
 
-/** One fact: its small label in a fixed column on the first line of its value, as the iPhone sets it, its value beside it. */
+/** How wide the widest label is, in pixels, of every row this task can take, shown yet or not, so a row the record's read adds moves none of the others. */
 @Composable
-private fun FactRow(label: String, value: @Composable () -> Unit) {
+private fun widestLabel(task: PhoneTask): Int {
+    val measurer = rememberTextMeasurer()
+    val labels = listOf(PhoneMessages.`uiTaskFactsTask`(), PhoneMessages.`uiTaskFactsProject`(), PhoneMessages.`uiTaskFactsNow`(), PhoneMessages.`uiTaskFactsProgress`()) +
+        if (task.program == true) listOf(PhoneMessages.`crewSummaryParts`(), PhoneMessages.`crewSummaryRunning`()) else emptyList()
+    return labels.maxOf { measurer.measure(it.uppercase(), PhoneFonts.micro, maxLines = 1).size.width }
+}
+
+/**
+ * One fact: its small label in a side column on the first line of its value, its value beside it. The column is as wide
+ * as the `widest` label, so every value starts at one edge and no label loses its end (INF-17253). It keeps the desktop's
+ * 66 dp where the labels are shorter, and takes no more than a third of the row, where a longer label ends in an
+ * ellipsis, as the iPhone's `PhoneFactRow`.
+ */
+@Composable
+private fun FactRow(label: String, widest: Int, value: @Composable () -> Unit) {
+    val column = Modifier.layout { words, row ->
+        val placed = words.measure(Constraints.fixedWidth(max(LABEL_WIDTH.roundToPx(), min(widest, row.maxWidth / 3))))
+        layout(placed.width, placed.height) { placed.placeRelative(0, 0) }
+    }
     Row(horizontalArrangement = Arrangement.spacedBy(LABEL_GAP)) {
-        FactLabel(label, Modifier.width(LABEL_WIDTH).alignByBaseline())
+        FactLabel(label, Modifier.alignByBaseline().then(column), TextOverflow.Ellipsis)
         Box(Modifier.weight(1f).alignByBaseline()) { value() }
     }
 }
 
 @Composable
-private fun FactLabel(text: String, modifier: Modifier = Modifier) {
-    Text(text.uppercase(), style = PhoneFonts.micro, color = LocalPalette.current.muted, maxLines = 1, modifier = modifier)
+private fun FactLabel(text: String, modifier: Modifier = Modifier, overflow: TextOverflow = TextOverflow.Clip) {
+    Text(text.uppercase(), style = PhoneFonts.micro, color = LocalPalette.current.muted, maxLines = 1, overflow = overflow, modifier = modifier)
 }
 
 /** Reviewing, Part of and Blocked by: a small label, then each key, which shows that task here. */
@@ -213,7 +236,7 @@ private fun KeyButton(key: String, show: () -> Unit) {
 /** A program's parts: the counts, one bar with each state's share, and each running part's key. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun Parts(program: PhoneTask, tasks: List<PhoneTask>, show: (PhoneTask) -> Unit) {
+private fun Parts(program: PhoneTask, tasks: List<PhoneTask>, labels: Int, show: (PhoneTask) -> Unit) {
     val palette = LocalPalette.current
     val parts = tasks.filter { it.parentId == program.id && it.kind == "work" && it.reviewOf == null && it.status != "dropped" }
         .sortedWith(compareBy<PhoneTask>({ it.createdAt }, { it.key }))
@@ -223,25 +246,24 @@ private fun Parts(program: PhoneTask, tasks: List<PhoneTask>, show: (PhoneTask) 
     val total = finished + running.size + waiting
     if (total == 0) return
     Column(Modifier.padding(bottom = 10.dp)) {
-        FactRow(PhoneMessages.`crewSummaryParts`()) {
-            Text(
-                PhoneMessages.`crewPartsCount`(`finished` = finished.toString(), `running` = running.size.toString(), `waiting` = waiting.toString()),
-                style = PhoneFonts.subheadline, color = palette.secondary, modifier = Modifier.testTag("crew-program-counts"),
-            )
-        }
-        Row(
-            Modifier.fillMaxWidth().padding(start = LABEL_WIDTH + LABEL_GAP, top = 5.dp).height(3.dp).clearAndSetSemantics {},
-            horizontalArrangement = Arrangement.spacedBy(2.dp),
-        ) {
-            for ((part, count) in listOf("finished" to finished, "running" to running.size, "waiting" to waiting).filter { it.second > 0 }) {
-                val shape = RoundedCornerShape(2.dp)
-                val bar = Modifier.weight(count.toFloat()).height(3.dp)
-                Box(if (part == "waiting") bar.border(1.dp, palette.lineStrong, shape) else bar.background(if (part == "finished") palette.muted else palette.accent, shape))
+        FactRow(PhoneMessages.`crewSummaryParts`(), labels) {
+            Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                Text(
+                    PhoneMessages.`crewPartsCount`(`finished` = finished.toString(), `running` = running.size.toString(), `waiting` = waiting.toString()),
+                    style = PhoneFonts.subheadline, color = palette.secondary, modifier = Modifier.testTag("crew-program-counts"),
+                )
+                Row(Modifier.fillMaxWidth().height(3.dp).clearAndSetSemantics {}, horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+                    for ((part, count) in listOf("finished" to finished, "running" to running.size, "waiting" to waiting).filter { it.second > 0 }) {
+                        val shape = RoundedCornerShape(2.dp)
+                        val bar = Modifier.weight(count.toFloat()).height(3.dp)
+                        Box(if (part == "waiting") bar.border(1.dp, palette.lineStrong, shape) else bar.background(if (part == "finished") palette.muted else palette.accent, shape))
+                    }
+                }
             }
         }
         if (running.isNotEmpty()) {
             Spacer(Modifier.height(ROW_GAP))
-            FactRow(PhoneMessages.`crewSummaryRunning`()) {
+            FactRow(PhoneMessages.`crewSummaryRunning`(), labels) {
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     for (part in running) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -268,7 +290,7 @@ private fun Strip(facts: PhoneTaskFacts, now: Double) {
     val checks = facts.delivery?.checks
     val review = facts.delivery?.review
     Column(Modifier.fillMaxWidth().padding(top = 10.dp)) {
-        Box(Modifier.fillMaxWidth().height(1.dp).background(palette.line))
+        Box(Modifier.fillMaxWidth().height(1.dp).background(palette.line).testTag("crew-summary-line"))
         Spacer(Modifier.height(10.dp))
         Column(verticalArrangement = Arrangement.spacedBy(PhoneTheme.space2)) {
             if (facts.model != null || change != null || checks != null) {
@@ -280,7 +302,7 @@ private fun Strip(facts: PhoneTaskFacts, now: Double) {
                         }
                         FactCell(PhoneMessages.`uiTaskFactsModel`(), Modifier.layoutId(FooterPart.Model)) {
                             Row(horizontalArrangement = Arrangement.spacedBy(PhoneTheme.space2), verticalAlignment = Alignment.CenterVertically) {
-                                Text(model, style = PhoneFonts.subheadline, color = palette.secondary, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                                Text(model, style = PhoneFonts.subheadline.ownDirectionFromLeading(), color = palette.secondary, maxLines = 1, overflow = TextOverflow.Ellipsis,
                                     modifier = Modifier.weight(1f, fill = false).testTag("crew-summary-model"))
                                 facts.tier?.let { SlotBadge(it) }
                             }
@@ -290,7 +312,7 @@ private fun Strip(facts: PhoneTaskFacts, now: Double) {
                         FactCell(change?.noun ?: PhoneMessages.`uiTaskFactsChecks`(), Modifier.layoutId(FooterPart.Change)) {
                             Row(horizontalArrangement = Arrangement.spacedBy(PhoneTheme.space2), verticalAlignment = Alignment.CenterVertically) {
                                 change?.let {
-                                    Text(it.label ?: it.noun, style = PhoneFonts.subheadline, color = palette.secondary, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                                    Text(it.label ?: it.noun, style = PhoneFonts.subheadline.ownDirectionFromLeading(), color = palette.secondary, maxLines = 1, overflow = TextOverflow.Ellipsis,
                                         modifier = Modifier.weight(1f, fill = false).testTag("crew-summary-change"))
                                 }
                                 checks?.let {
@@ -415,44 +437,56 @@ internal fun SlotBadge(slot: String) {
 
 /**
  * The plan on the line (PlanDots): one dot per item with its short label under it, the line filled in behind the
- * finished dots. Past eight dots the labels stagger above and below.
+ * finished dots. Past eight dots the labels stagger above and below. A row of labels is as tall as its words, which grow
+ * with the phone's text size, so they stay clear of the dots and of the footer's line (INF-17262).
  */
 @Composable
 private fun PlanDots(nodes: List<PhoneTaskFacts.PlanNode>) {
     val palette = LocalPalette.current
     val stagger = nodes.size > 8
-    val markY = if (stagger) 15.dp else 0.dp
     BoxWithConstraints(
-        Modifier.fillMaxWidth().padding(top = 8.dp, start = 2.dp, end = 2.dp).height(markY + 12.dp + 15.dp)
+        Modifier.fillMaxWidth().padding(top = 8.dp, start = 2.dp, end = 2.dp)
             .testTag("crew-summary-plan-dots").clearAndSetSemantics {},
     ) {
         val column = maxWidth / maxOf(1, nodes.size)
         // A canvas draws from the left in every language, while the labels' offset starts where reading does, so in a
         // right-to-left language the dots and their line are turned over to stand with their labels (INF-17292).
         val turn = if (LocalLayoutDirection.current == LayoutDirection.Rtl) -1f else 1f
-        Canvas(Modifier.fillMaxWidth().height(markY + 12.dp).scale(scaleX = turn, scaleY = 1f)) {
-            val step = size.width / maxOf(1, nodes.size)
-            val y = markY.toPx() + 6.dp.toPx()
-            nodes.forEachIndexed { index, node ->
-                val center = step * (index + 0.5f)
-                if (index > 0) {
-                    drawLine(if (nodes[index - 1].state == "done") palette.muted else palette.lineStrong,
-                        Offset(center - step + 6.dp.toPx(), y), Offset(center - 6.dp.toPx(), y), 1.dp.toPx())
-                }
-                val unit = 12.dp.toPx() / 16f
-                when (node.state) {
-                    "skipped" -> drawLine(palette.muted, Offset(center - 4 * unit, y), Offset(center + 4 * unit, y), 1.5f * unit, StrokeCap.Round)
-                    "done" -> drawCircle(palette.secondary, 4 * unit, Offset(center, y))
-                    "current" -> {
-                        drawCircle(palette.accentDim, 5 * unit, Offset(center, y))
-                        drawCircle(palette.accent, 5 * unit, Offset(center, y), style = Stroke(1.8f * unit))
+        Column {
+            if (stagger) PlanLabels(nodes, column, above = true)
+            Canvas(Modifier.fillMaxWidth().height(12.dp).scale(scaleX = turn, scaleY = 1f)) {
+                val step = size.width / maxOf(1, nodes.size)
+                val y = 6.dp.toPx()
+                nodes.forEachIndexed { index, node ->
+                    val center = step * (index + 0.5f)
+                    if (index > 0) {
+                        drawLine(if (nodes[index - 1].state == "done") palette.muted else palette.lineStrong,
+                            Offset(center - step + 6.dp.toPx(), y), Offset(center - 6.dp.toPx(), y), 1.dp.toPx())
                     }
-                    else -> drawCircle(palette.idle, 4 * unit, Offset(center, y), style = Stroke(1.2f * unit))
+                    val unit = 12.dp.toPx() / 16f
+                    when (node.state) {
+                        "skipped" -> drawLine(palette.muted, Offset(center - 4 * unit, y), Offset(center + 4 * unit, y), 1.5f * unit, StrokeCap.Round)
+                        "done" -> drawCircle(palette.secondary, 4 * unit, Offset(center, y))
+                        "current" -> {
+                            drawCircle(palette.accentDim, 5 * unit, Offset(center, y))
+                            drawCircle(palette.accent, 5 * unit, Offset(center, y), style = Stroke(1.8f * unit))
+                        }
+                        else -> drawCircle(palette.idle, 4 * unit, Offset(center, y), style = Stroke(1.2f * unit))
+                    }
                 }
             }
+            PlanLabels(nodes, column, above = false)
         }
-        nodes.forEachIndexed { index, node ->
-            val above = stagger && index % 2 == 0
+    }
+}
+
+/** One row of the plan's short labels, each in the column of its dot: every label, or past eight dots every other one. */
+@Composable
+private fun PlanLabels(nodes: List<PhoneTaskFacts.PlanNode>, column: Dp, above: Boolean) {
+    val palette = LocalPalette.current
+    val stagger = nodes.size > 8
+    Box(Modifier.fillMaxWidth().heightIn(min = 15.dp)) {
+        for ((index, node) in nodes.withIndex().filter { (index) -> above == (stagger && index % 2 == 0) }) {
             val room = if (stagger) column * 2 - 6.dp else column - 4.dp
             val first = stagger && index == 0
             val last = stagger && index == nodes.size - 1
@@ -462,11 +496,11 @@ private fun PlanDots(nodes: List<PhoneTaskFacts.PlanNode>) {
                 else -> column * index + column / 2 - room / 2
             }
             Text(
-                node.short, style = PhoneFonts.caption, maxLines = 1, overflow = TextOverflow.Ellipsis,
-                textAlign = if (first) TextAlign.Start else if (last) TextAlign.End else TextAlign.Center,
+                node.short, style = PhoneFonts.caption.ownDirection(), maxLines = 1, overflow = TextOverflow.Ellipsis,
+                textAlign = if (first) leadingSide() else if (last) trailingSide() else TextAlign.Center,
                 fontWeight = if (node.state == "current") FontWeight.Medium else FontWeight.Normal,
                 color = when (node.state) { "current" -> palette.text; "done" -> palette.secondary; else -> palette.muted },
-                modifier = Modifier.offset(x = left, y = if (above) 0.dp else markY + 12.dp).width(room),
+                modifier = Modifier.offset(x = left).width(room),
             )
         }
     }

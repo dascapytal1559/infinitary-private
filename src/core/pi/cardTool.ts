@@ -47,6 +47,7 @@ import {
   FIRSTMATE_EMIT_CARD_DESCRIPTION,
 } from "../prompts/cardContract";
 import {
+  STEP_CHECK_FIRST,
   STEP_OWN_CARD,
   STEP_SITE_FIELD,
   STEP_TERMINAL_FIELD,
@@ -425,8 +426,7 @@ export type OnCardEmitted = (card: EmittedCard) => CardWriteResult | Promise<Car
 
 /**
  * The first mate's emit_card with its body left out (INF-6128): one line
- * on the thread of the card its id names, which stays as it is. Nothing
- * else the call passed is written.
+ * on the thread of the card its id names, which stays as it is.
  */
 export type ReplyAlone = {
   /** The id as the call passed it; the host resolves it as a revision's id. */
@@ -443,9 +443,12 @@ export type ReplyAlone = {
   /** Passed only beside `settles` or `putsOff`, so the host refuses the mark on a progress line. */
   interim?: boolean;
   /**
-   * The call passed answering true. A line marks no card as an answer, so
-   * the host says what the mark did on that card (INF-16917).
+   * What the call names beside its words (INF-17128), as it passed them. Only the host knows which
+   * task the card is on, so it carries each out or refuses it in words (`lineNamesRefusal`), or says
+   * in the receipt that answering did nothing on someone else's card (`answeringOnCommentWords`).
    */
+  taskId?: string;
+  relatedTaskIds?: string[];
   answering?: true;
 };
 
@@ -456,16 +459,14 @@ export type ReplyAlone = {
  */
 export type NotedMutation = { mutation: CardMutation; note: string };
 
-function mutationReceipt(written: CardMutation | NotedMutation): string {
+export function mutationReceipt(written: CardMutation | NotedMutation): string {
   return "mutation" in written
     ? `${cardMutationText(written.mutation)} ${written.note}`
     : cardMutationText(written);
 }
 
-/** The line's mutation, or the words a sign-off answers with. */
-export type OnReplyAlone = (
-  reply: ReplyAlone,
-) => CardMutation | NotedMutation | string | Promise<CardMutation | NotedMutation | string>;
+/** Writes the line and answers with its receipt's words; a refusal of the call is thrown. */
+export type OnReplyAlone = (reply: ReplyAlone) => string | Promise<string>;
 
 /** The refusal of a first mate emit_card that marks signs_off beside a body (INF-6317). */
 // i18n-exempt: a refusal served only to the first mate's model
@@ -481,12 +482,17 @@ export const REPLY_ALONE_REFUSAL =
   "Card refused: give title and body. Leave them out only to write reply alone, with id naming the card whose thread it writes on. Nothing was shown.";
 
 /**
- * The refusal of a first mate reply alone that names reads, sql, files, actions, required_actions
- * or validation_request. A write with no body adds a line to the thread and leaves the card as it
- * is, so whatever it named would be dropped with no word; a card's reads, views, files, buttons,
- * steps and gap request change only with its body.
+ * The refusal of a first mate reply alone that names reads, sql, files, actions, required_actions,
+ * validation_request, holds_place, width, asks_again or review_task_id. A write with no body adds a
+ * line to the thread and leaves the card as it is, so whatever it named would be dropped with no
+ * word; a card's reads, views, files, buttons, steps and gap request change only with its body.
+ * None of the last four can act on a line either (INF-17102, INF-17128): holds_place brings a card
+ * forward only when it arrives, and a line never moves its card; width sizes a body the line leaves
+ * as it is; asks_again only lets a decision past the repeated-question refusal, and a line asks
+ * nothing; review_task_id labels the findings a body relays.
  * An empty list names nothing, so it drops nothing and the line is written: required_actions'
- * description asks for `[]` when there are none, so a reply alone may carry one.
+ * description asks for `[]` when there are none, so a reply alone may carry one. holds_place false
+ * is the same as leaving it out on every card, so it names nothing either.
  */
 function replyAloneReachRefusal(params: EmitCardParams): string | undefined {
   const named = [
@@ -496,6 +502,10 @@ function replyAloneReachRefusal(params: EmitCardParams): string | undefined {
     params.actions?.length && "actions",
     params.required_actions?.length && "required_actions",
     params.validation_request && "validation_request",
+    params.holds_place === true && "holds_place",
+    params.width !== undefined && "width",
+    params.asks_again !== undefined && "asks_again",
+    params.review_task_id?.trim() && "review_task_id",
   ].filter(Boolean);
   if (named.length === 0) return undefined;
   // i18n-exempt: a refusal served only to the first mate's model
@@ -685,8 +695,9 @@ function crewActionParam<Effect extends TSchema>(effect: Effect) {
  * The first mate's card is never a plan card: it declares no parts or plan
  * steps a prerequisite could name, the host refuses a step's `when` there and
  * reads no `now`, so its copy leaves those words out (docs/orchestrator-contract.md,
- * "The fixed-context budget"). The terminal and site fields, a step's waits
- * and its own card are its required-actions guide's (`requiredActionWords.ts`).
+ * "The fixed-context budget"). The terminal and site fields, a step's waits,
+ * its own card and the check before declaring one are its required-actions
+ * guide's (`requiredActionWords.ts`).
  * Every other word is the crewmate's.
  */
 function requiredActionsDescription(role: EmitCardRole): string {
@@ -694,9 +705,9 @@ function requiredActionsDescription(role: EmitCardRole): string {
   // i18n-exempt: a tool description served to the first mate and its crew
   const declaring = crewmate
     ? `, ${STEP_TERMINAL_FIELD}, ${STEP_SITE_FIELD}, and on a plan card's step only, when? {question, values}. ${STEP_WAITS} Merge never performs them; only the captain can. ${STEP_OWN_CARD}`
-    : ". Optional terminal and site fields, a step's wait and its own card: the required-actions guide. Merge never performs them; only the captain can.";
+    : ". Merge never performs them; only the captain can.";
   // i18n-exempt: a tool description served to the first mate and its crew
-  return `Required on merge cards, [] when none. Display-only obligations: id (stable kebab-case), optional sharedId (explicitly shared outstanding action), target, title (imperative), consequence, instructions (list), whyOnlyYou (one line, at most 100 characters, naming what the crew lacks), criterion, prerequisites (task keys${crewmate ? ", or a plan card's part or step ids" : ""}, [] when none), completion (manual with label, device-version with deviceId and minVersion, or terminal)${declaring} Check available access and tools first, and whether the criterion already holds: declare no step already done. Declare only the captain's own part, such as a device in hand, a payment or a click only they can make, and ask for consent, not manual work, when consent is all you lack. Crew work goes in the story's afterMerge, website work a task's browser can do included: that task's browser asks for the sign-in it needs, so the sign-in is never declared. For crew work an open task already does, name that task's key in your report instead of declaring it or listing it in afterMerge; a captain step another task also needs is still declared, with that step's sharedId.${crewmate ? " A plan card declares its steps only the captain can give the same way, which wait for approval, not a merge; a crewmate's step with now: true on a card without a merge goes up on its own card at once instead, such as an administrator command a look needs before any approval." : ""} The first mate may declare immediately required actions on a non-merge card.`;
+  return `Required on merge cards, [] when none. Display-only obligations: id (stable kebab-case), optional sharedId (explicitly shared outstanding action), target, title (imperative), consequence, instructions (list), whyOnlyYou (one line, at most 100 characters, naming what the crew lacks), criterion, prerequisites (task keys${crewmate ? ", or a plan card's part or step ids" : ""}, [] when none), completion (manual with label, device-version with deviceId and minVersion, or terminal)${declaring}${crewmate ? ` ${STEP_CHECK_FIRST}` : ""} Declare only the captain's own part, such as a device in hand, a payment or a click only they can make, and ask for consent, not manual work, when consent is all you lack. Crew work goes in the story's afterMerge, website work a task's browser can do included: that task's browser asks for the sign-in it needs, so the sign-in is never declared. For crew work an open task already does, name that task's key in your report instead of declaring it or listing it in afterMerge; a captain step another task also needs is still declared, with that step's sharedId.${crewmate ? " A plan card declares its steps only the captain can give the same way, which wait for approval, not a merge; a crewmate's step with now: true on a card without a merge goes up on its own card at once instead, such as an administrator command a look needs before any approval." : ""} The first mate may declare immediately required actions on a non-merge card.`;
 }
 
 /**
@@ -1349,7 +1360,8 @@ async function emitCard(
     const text = params.reply?.trim();
     const cardId = params.id?.trim();
     if (!text || !cardId || !options.onReplyAlone) throw new Error(REPLY_ALONE_REFUSAL);
-    const written = await options.onReplyAlone({
+    const related = relatedOf(params.related);
+    return await options.onReplyAlone({
       cardId,
       text,
       ...(params.answers_message !== undefined ? { answersMessage: params.answers_message } : {}),
@@ -1360,9 +1372,10 @@ async function emitCard(
       ...((params.settles !== undefined || params.puts_off !== undefined) && params.interim === true
         ? { interim: true }
         : {}),
-      ...(params.answering === true ? { answering: true as const } : {}),
+      ...(params.task_id?.trim() ? { taskId: params.task_id.trim() } : {}),
+      ...(related.length > 0 ? { relatedTaskIds: related } : {}),
+      ...(params.answering ? { answering: true } : {}),
     });
-    return typeof written === "string" ? written : mutationReceipt(written);
   }
   const title = cardTitle(params);
   if ((params.body !== undefined) === (params.body_file !== undefined)) {

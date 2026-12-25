@@ -1,35 +1,4 @@
 ---
-source:
-  start:
-    "d3d868fc33767f98"
-  "#infinitary-is-not-answering":
-    "369385412e336e9c"
-  "#a-subscription-needs-you-to-sign-in-again":
-    "f42f9260cfecf48f"
-  "#your-plans-allowance-ran-out":
-    "80737f491e714212"
-  "#your-first-mate-is-not-answering":
-    "5387c94a2c8542df"
-  "#a-crewmate-is-waiting":
-    "cc82fce1890bbc60"
-  "#the-checks-failed-on-a-pull-request":
-    "573940ba47c96c3d"
-  "#another-computer-is-out-of-reach":
-    "d9438a4e80f53599"
-  "#a-computer-is-listed-twice":
-    "289823aac24ea8ee"
-  "#the-window-stops-answering":
-    "a961dd55a956a04f"
-  "#infinitary-could-not-start":
-    "82b30c6b83923d17"
-  "#reset-from-a-terminal":
-    "196f96bf9df428dd"
-  "#macos-asks-about-other-apps-data":
-    "200e1559573a7d1b"
-  "#claude-code-is-missing":
-    "c6c5482eb9430d5e"
-  "#still-stuck":
-    "0226f3408ff7aff0"
 title: 문제 해결
 description: Infinitary에서 자주 생기는 문제와, 각 문제에서 앱이 보여 주는 말, 그리고 할 일이에요.
 ---
@@ -60,6 +29,8 @@ description: Infinitary에서 자주 생기는 문제와, 각 문제에서 앱�
 일등항해사가 "일등항해사가 사용 한도를 다 썼어요"라는 카드를 보여 줘요.
 그 구독을 쓰는 선원에게 보낸 답장에는 "저장됨, 아직 보내지 않음"과 함께 사용 한도가 다시 채워지는 때가 적혀 있어요.
 사용 한도가 다시 채워지면 작업이 저절로 이어서 진행돼요.
+다시 채워질 때까지 오래 남았으면, 일등항해사가 다른 계정이나 같은 수준의 다른 모델로 시작한 작업을 더 일찍 이어 갈 수 있어요.
+기다리거나 먼저 물어보는 편이 좋으면 그렇게 말하세요.
 
 더 빨리 이어 가려면:
 

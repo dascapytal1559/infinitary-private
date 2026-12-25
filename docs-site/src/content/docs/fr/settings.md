@@ -1,21 +1,4 @@
 ---
-source:
-  start:
-    "fbd0ab74252b686a"
-  "#the-sections":
-    "08a7ecd211af637e"
-  "#general":
-    "abc9ece81fe48be8"
-  "#appearance":
-    "639faa02c09bcb75"
-  "#fonts":
-    "1aabbfb466bd221d"
-  "#language":
-    "f15e166776720f31"
-  "#sound":
-    "ce8c318fad843683"
-  "#runbooks":
-    "c087bb55ce4698c1"
 title: Réglages
 description: Ce que contient chaque section des Réglages, avec Général et Apparence expliqués ici et un lien pour le reste.
 ---
@@ -35,8 +18,8 @@ Des mots comme boîte de réception, thème ou dépenses trouvent le réglage m�
 <img class="picture-dark" src="/pictures/command-search-settings-dark.webp" alt="La recherche de commandes après avoir tapé inbox : un groupe Réglages affiche Commande Infinitary, avec sa section, Intégrations, sur la ligne du dessous. Au-dessus figure une commande de la fenêtre dont les mots contiennent inbox." width="600" height="300" />
 <img class="picture-light" src="/pictures/command-search-settings-light.webp" alt="La recherche de commandes après avoir tapé inbox : un groupe Réglages affiche Commande Infinitary, avec sa section, Intégrations, sur la ligne du dessous. Au-dessus figure une commande de la fenêtre dont les mots contiennent inbox." width="600" height="300" />
 
-<img class="picture-dark" src="/pictures/settings-dark.webp" alt="Les Réglages ouverts sur Général : les sections sur la gauche, de Général à Appareils avec Observer en dessous, et les lignes Ouvrir à la connexion, Afficher dans le Dock, notification, Dictée, Vos panneaux, Garder les fichiers de travail d’une tâche close, Effacer les données des tâches et Réinitialiser Infinitary. Le champ Trouver un réglage se trouve au-dessus des sections, et la ligne des actions de l'équipage sous la ligne de notification." width="1280" height="866" />
-<img class="picture-light" src="/pictures/settings-light.webp" alt="Les Réglages ouverts sur Général : les sections sur la gauche, de Général à Appareils avec Observer en dessous, et les lignes Ouvrir à la connexion, Afficher dans le Dock, notification, Dictée, Vos panneaux, Garder les fichiers de travail d’une tâche close, Effacer les données des tâches et Réinitialiser Infinitary. Le champ Trouver un réglage se trouve au-dessus des sections, et la ligne des actions de l'équipage sous la ligne de notification." width="1280" height="866" />
+<img class="picture-dark" src="/pictures/settings-dark.webp" alt="Les Réglages ouverts sur Général : les sections sur la gauche en trois groupes, de Général à Observer, avec le champ Trouver un réglage au-dessus, et à côté les réglages de Général en lignes courtes." width="1280" height="920" />
+<img class="picture-light" src="/pictures/settings-light.webp" alt="Les Réglages ouverts sur Général : les sections sur la gauche en trois groupes, de Général à Observer, avec le champ Trouver un réglage au-dessus, et à côté les réglages de Général en lignes courtes." width="1280" height="920" />
 
 ## Les sections {#the-sections}
 
@@ -54,6 +37,7 @@ Des mots comme boîte de réception, thème ou dépenses trouvent le réglage m�
 | **Intégrations** | Vos connexions à GitHub, GitLab et Bitbucket, les services que vous connectez comme Google, et ce que chacun peut faire sans vous demander | [Intégrations](/fr/integrations/) |
 | **Secrets** | Des valeurs qu’utilise votre équipage sans jamais les voir, et les sites auxquels vous vous êtes connecté dans le navigateur d’une tâche | [Secrets](/fr/secrets/) |
 | **Appareils** | Vos autres ordinateurs et téléphones, et la façon dont ils trouvent l’ordinateur où vit votre second | [Vos autres ordinateurs](/fr/your-other-computers/), [iPhone et iPad](/fr/iphone-and-ipad/) |
+| **Communauté** | Le projet sur GitHub, Discord et X | [Ci-dessous](#community) |
 
 Sur un ordinateur qui pilote votre second depuis ailleurs, Apparence, Clavier et Panneaux appartiennent à cet ordinateur, et les autres sections à l’ordinateur où vit votre second.
 Voir [Vos autres ordinateurs](/fr/your-other-computers/).
@@ -126,6 +110,7 @@ Quand **Vos panneaux** est désactivé, la liste apparaît sous l’interrupteur
 - **Voile de la fenêtre**, sur un Mac, règle la part de la couleur du thème qui recouvre l’arrière-plan flouté.
   40 % est la valeur par défaut, qui garde le texte lisible sur un bureau clair.
 - **Thème** est **Sombre**, **Clair** ou l’un de treize thèmes sous le nom que leur a donné leur auteur, comme **Dracula**, **Catppuccin Mocha** ou **Rosé Pine Dawn**.
+  La ligne en montre quelques-uns ; appuyez sur **Afficher les 15 thèmes** pour voir les autres.
   Votre choix recolore aussitôt la fenêtre, ses cartes et ses panneaux, et les touches fléchées passent d’un choix à l’autre.
   Pour avoir votre propre thème, décrivez-le à votre second, par exemple « un vieux terminal vert » : il l’enregistre sous **Les vôtres** et l’applique aussitôt, et Infinitary garde chaque couleur facile à lire.
   **Décrire le vôtre** commence ce message, et **Supprimer** retire le thème à vous que vous portez.
@@ -182,3 +167,14 @@ Une procédure est une consigne écrite que suivent votre second et votre équip
 
 [Ce que vous pouvez demander](/fr/what-you-can-ask-for/) montre une partie du travail que guident les procédures intégrées, comme les leçons et les petits projets pour le plaisir.
 Voir [Procédures](/fr/runbooks/).
+
+## Communauté {#community}
+
+Communauté réunit les lieux où se retrouvent les personnes qui utilisent Infinitary.
+Chaque bouton ouvre une page dans votre navigateur.
+
+- **Infinitary sur GitHub** ouvre la page du projet, où vous pouvez ajouter l’étoile vous-même.
+  Infinitary n’ajoute jamais d’étoile à votre place.
+  Si vous êtes connecté à GitHub dans Infinitary, l’app demande à GitHub, au plus une fois par jour, si vous avez ajouté une étoile au projet, et le dit ici dès que c’est le cas.
+- **Discord** ouvre une invitation au Discord du projet, pour les questions et ce que chacun crée.
+- **X** ouvre le compte du projet sur X, pour les nouvelles et les nouvelles versions.

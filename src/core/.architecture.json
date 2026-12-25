@@ -243,7 +243,7 @@
     {
       "name": "storage",
       "path": "src/core/storage",
-      "about": "The SQLite record and its stores",
+      "about": "The SQLite record, its stores and this computer’s dictation settings",
       "group": "Saved state"
     },
     {
@@ -255,7 +255,7 @@
     {
       "name": "recordReads",
       "path": "src/core/recordReads",
-      "about": "Task searches and usage sums in a read-only process",
+      "about": "Task searches, crewmates' turns and usage sums in a read-only process",
       "group": "Saved state"
     },
     {
@@ -321,7 +321,7 @@
     {
       "name": "privacy",
       "path": "src/core/privacy",
-      "about": "Watches macOS's questions about other apps' data",
+      "about": "Watches macOS's questions about other apps' data and stops a crewmate's program that opens the microphone",
       "group": "The app's upkeep"
     },
     {
@@ -712,7 +712,7 @@
     {
       "from": "devices",
       "to": "orchestrator",
-      "why": "keeps the host's clock and tells the first mate how its card's add ended"
+      "why": "keeps the host's clock, checks a time zone for work hours and tells the first mate how its card's add ended"
     },
     {
       "from": "devices",
@@ -722,7 +722,7 @@
     {
       "from": "devices",
       "to": "privacy",
-      "why": "starts the privacy watch"
+      "why": "starts the privacy watch and the microphone watch"
     },
     {
       "from": "devices",
@@ -1067,7 +1067,7 @@
     {
       "from": "orchestrator",
       "to": "placed",
-      "why": "places work on other computers, moves or pauses it when a direction's hours end, and reads declared runs for supervision"
+      "why": "places work on other computers, moves or pauses it when its computer's work hours or a direction's hours end, and reads declared runs for supervision"
     },
     {
       "from": "orchestrator",
@@ -1147,7 +1147,7 @@
     {
       "from": "pi",
       "to": "browser",
-      "why": "names the browser command and blocked addresses"
+      "why": "names the browser command and blocked addresses, and puts a held download whole on a card"
     },
     {
       "from": "pi",
@@ -1257,7 +1257,7 @@
     {
       "from": "placed",
       "to": "orchestrator",
-      "why": "wakes the first mate about resource warnings and disk pauses, and resumes crewmates"
+      "why": "wakes the first mate about resource warnings and disk pauses, resumes crewmates and works out on its calendar when work hours open"
     },
     {
       "from": "placed",
@@ -1337,7 +1337,7 @@
     {
       "from": "quota",
       "to": "claude",
-      "why": "reads Claude's allowance store"
+      "why": "reads Claude’s allowance through its client or its store"
     },
     {
       "from": "quota",
@@ -1352,7 +1352,7 @@
     {
       "from": "recordReads",
       "to": "storage",
-      "why": "searches tasks and sums usage"
+      "why": "searches tasks, sums usage and reads crewmates' turns"
     },
     {
       "from": "routing",
@@ -1635,6 +1635,11 @@
       "why": "reads the source identity and recognizes an alpha build"
     },
     {
+      "from": "freeze",
+      "to": "the system",
+      "why": "samples a stuck main thread's native stack with macOS's own tool, and reads the computer's memory and the process's priority"
+    },
+    {
       "from": "helper",
       "to": "shared",
       "why": "reads device and provider shapes"
@@ -1777,7 +1782,7 @@
     {
       "from": "runbooks",
       "to": "storage",
-      "why": "reads which runbooks are on"
+      "why": "reads which runbooks are on and opens this computer’s dictation settings at startup"
     },
     {
       "from": "runbooks",
@@ -2241,6 +2246,11 @@
     },
     {
       "from": "browser",
+      "to": "tasks",
+      "why": "checks a held download's copy by its hash"
+    },
+    {
+      "from": "browser",
       "to": "pi",
       "why": "finds Git Bash on Windows for page starts"
     },
@@ -2291,8 +2301,13 @@
     },
     {
       "from": "privacy",
+      "to": "placed",
+      "why": "reads the process table and which task started a program"
+    },
+    {
+      "from": "privacy",
       "to": "the system",
-      "why": "reads macOS's privacy log"
+      "why": "reads the Mac privacy log, stops a verified waiting process on request and stops a crewmate's program that opens the microphone"
     },
     {
       "from": "homeMove",
@@ -2313,6 +2328,11 @@
       "from": "homeMove",
       "to": "workspace",
       "why": "bundles and clones each project with git"
+    },
+    {
+      "from": "homeMove",
+      "to": "placed",
+      "why": "finds and ends the git a stopped app left copying a project"
     },
     {
       "from": "dispatcher",
@@ -2517,7 +2537,7 @@
     {
       "from": "accounts",
       "to": "claude",
-      "why": "reads a Claude login's store and clears its Keychain lock"
+      "why": "reads a Claude login’s store, clears its Keychain lock and checks Claude Code for setup"
     },
     {
       "from": "accounts",
@@ -2572,7 +2592,7 @@
     {
       "from": "antigravity",
       "to": "placed",
-      "why": "ends what an allowance read left running on Windows through its job"
+      "why": "ends what an allowance read left running on Windows through its job, and names its crewmate's program as the task's"
     },
     {
       "from": "antigravity",
@@ -2647,7 +2667,7 @@
     {
       "from": "policy",
       "to": "the system",
-      "why": "reads configuration profiles, the Windows policy keys and the policy files"
+      "why": "reads configuration profiles, the Windows policy keys and the policy files and answers a local terminal through a private door"
     },
     {
       "from": "policy",
@@ -2707,7 +2727,7 @@
     {
       "from": "computers",
       "to": "accounts",
-      "why": "reads cut-off reasons and each computer's provider rows"
+      "why": "reads cut-off reasons and provider rows and starts client setup on the selected computer"
     },
     {
       "from": "computers",
@@ -2862,7 +2882,7 @@
     {
       "from": "dispatcher",
       "to": "devices",
-      "why": "changes a computer's switches and reads where input comes from"
+      "why": "changes a computer's switches and work hours and reads where input comes from"
     },
     {
       "from": "dispatcher",
@@ -2907,7 +2927,7 @@
     {
       "from": "dispatcher",
       "to": "storage",
-      "why": "reads run counts and the start at login record"
+      "why": "reads run counts and the start at login record, and keeps dictation choices on the speaking computer"
     },
     {
       "from": "dispatcher",
@@ -2937,7 +2957,7 @@
     {
       "from": "orchestrator",
       "to": "claude",
-      "why": "names Claude models"
+      "why": "names Claude models and reads how long an answer its first mate takes whole"
     },
     {
       "from": "orchestrator",
@@ -3125,9 +3145,59 @@
       "why": "checks which computers may run a step"
     },
     {
+      "from": "tasks",
+      "to": "recordReads",
+      "why": "searches closed work and reads a task's turns and rows ahead"
+    },
+    {
       "from": "helper",
       "to": "terminalStep",
       "why": "opens a named terminal step on a work computer"
+    },
+    {
+      "from": "helper",
+      "to": "privacy",
+      "why": "starts the microphone watch on a Mac that runs work"
+    },
+    {
+      "from": "accounts",
+      "to": "codex",
+      "why": "checks the Codex CLI before and after setup"
+    },
+    {
+      "from": "accounts",
+      "to": "connection",
+      "why": "checks a work computer understands client installation"
+    },
+    {
+      "from": "accounts",
+      "to": "tasks",
+      "why": "records a vendor installation as an operation"
+    },
+    {
+      "from": "accounts",
+      "to": "Claude client",
+      "why": "runs the vendor installer on request"
+    },
+    {
+      "from": "accounts",
+      "to": "Codex client",
+      "why": "runs the vendor installer on request"
+    },
+    {
+      "from": "browser",
+      "to": "connection",
+      "why": "asks only a controlling window that supports file selection"
+    },
+    {
+      "from": "browser",
+      "to": "files",
+      "why": "receives the files chosen in the controlling window in pieces"
+    },
+    {
+      "from": "privacy",
+      "to": "shared",
+      "why": "reads the words for a stopped command and the list of watched devices"
     }
   ],
   "machines": [
@@ -3288,6 +3358,44 @@
       "opens": {
         "active": "a crewmate's turn"
       }
+    },
+    {
+      "name": "a task's stay",
+      "in": "tasks",
+      "about": "One stay of a task on one computer; only an open stay accepts work",
+      "states": ["open", "ending", "ended"],
+      "moves": [
+        {
+          "from": "open",
+          "to": "ending",
+          "why": "a move or a close takes it",
+          "by": "orchestrator"
+        },
+        {
+          "from": "ending",
+          "to": "open",
+          "why": "the move or close lets go",
+          "by": "orchestrator"
+        },
+        {
+          "from": "ending",
+          "to": "ended",
+          "why": "the task closed",
+          "by": "tasks"
+        },
+        {
+          "from": "open",
+          "to": "ended",
+          "why": "the record closes alone",
+          "by": "tasks"
+        },
+        {
+          "from": "ended",
+          "to": "open",
+          "why": "the task starts again",
+          "by": "tasks"
+        }
+      ]
     },
     {
       "name": "a crewmate's turn",
@@ -3763,6 +3871,12 @@
           "by": "batches"
         },
         {
+          "from": "in line",
+          "to": "in line",
+          "why": "the push of its combined version is cut at its time limit, so that version is kept and sent again, never combined twice",
+          "by": "batches"
+        },
+        {
           "from": "checking",
           "to": "merging",
           "why": "its checks pass with nothing holding it, so the merge is sent once the host reads it mergeable",
@@ -4125,7 +4239,7 @@
         {
           "from": "asked",
           "to": "allowed",
-          "why": "the person here allows it in the window, a notification or work allow",
+          "why": "the person here allows it in a window, a notification or a terminal with allow or work allow",
           "by": "policy"
         },
         {

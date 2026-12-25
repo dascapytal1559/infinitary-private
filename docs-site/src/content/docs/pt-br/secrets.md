@@ -1,39 +1,4 @@
 ---
-source:
-  start:
-    "db66a3082a8aaf6b"
-  "#where-your-secrets-live":
-    "004ec17021ff1c10"
-  "#keep-a-secret":
-    "8e559d5b98643e7a"
-  "#when-a-crewmate-needs-one-you-have-not-kept":
-    "2d0a0e30b49fc07e"
-  "#copy-a-value":
-    "d116053e95963140"
-  "#allow-a-use":
-    "692c4a07cffad99e"
-  "#when-several-runs-wait":
-    "93db47a9d10cc745"
-  "#saved-decisions":
-    "7da78f952c1c3a02"
-  "#always-allowed":
-    "8d60a801a9ee8e4c"
-  "#approve-from-your-phone":
-    "5a6f3b0d1431ae7a"
-  "#move-secrets-from-another-tool":
-    "7d70b65ca7f3fe05"
-  "#keys-for-your-integrations":
-    "e33fcbf98aab9345"
-  "#use-history-and-backups":
-    "6726f8e21a993e0e"
-  "#when-your-computer-cannot-confirm-you":
-    "c37dafdcde97b615"
-  "#when-secrets-cannot-open":
-    "a294734523c7b55a"
-  "#signed-in-sites":
-    "f344ddb68beb9138"
-  "#when-your-first-mate-moves":
-    "29256653bbb56725"
 title: Segredos
 description: Guarde as senhas e chaves de que sua tripulação precisa, permita cada uso em um cartão e veja o que as usou.
 ---
@@ -42,8 +7,8 @@ Segredos guarda as senhas e chaves de que sua tripulação precisa para trabalha
 Um tripulante usa um segredo pelo nome, e só depois que você permite esse uso.
 Cada valor vai direto para Segredos no seu computador: nem o imediato nem a tripulação o recebem, e ele fica oculto a menos que você mesmo o copie.
 
-<img class="picture-dark" src="/pictures/secrets-dark.webp" alt="Ajustes, seção Segredos: três segredos protegidos, a chave de e-mail da newsletter para Production, a senha do banco de dados da loja para Staging e a chave do serviço de clima para Personal, nenhum usado ainda, a linha da senha do banco de dados da loja aberta em Copiar valor, Substituir e Esquecer, com Buscar segredos, Adicionar segredo, Trazer de outra ferramenta e Acesso, histórico e recuperação, e uma lista vazia de Sites com login abaixo." width="1164" height="596" />
-<img class="picture-light" src="/pictures/secrets-light.webp" alt="Ajustes, seção Segredos: três segredos protegidos, a chave de e-mail da newsletter para Production, a senha do banco de dados da loja para Staging e a chave do serviço de clima para Personal, nenhum usado ainda, a linha da senha do banco de dados da loja aberta em Copiar valor, Substituir e Esquecer, com Buscar segredos, Adicionar segredo, Trazer de outra ferramenta e Acesso, histórico e recuperação, e uma lista vazia de Sites com login abaixo." width="1164" height="596" />
+<img class="picture-dark" src="/pictures/secrets-dark.webp" alt="Ajustes, seção Segredos: três segredos protegidos, a chave de e-mail da newsletter para Production, a senha do banco de dados da loja para Staging e a chave do serviço de clima para Personal, nenhum usado ainda, a linha da senha do banco de dados da loja aberta em Uso pela tripulação, com Pergunta a você escolhida ao lado de Sempre permitida, e em Copiar valor, Substituir e Esquecer, com Buscar segredos, Adicionar segredo, Trazer de outra ferramenta e Acesso, histórico e recuperação, e uma lista vazia de Sites com login abaixo." width="1186" height="667" />
+<img class="picture-light" src="/pictures/secrets-light.webp" alt="Ajustes, seção Segredos: três segredos protegidos, a chave de e-mail da newsletter para Production, a senha do banco de dados da loja para Staging e a chave do serviço de clima para Personal, nenhum usado ainda, a linha da senha do banco de dados da loja aberta em Uso pela tripulação, com Pergunta a você escolhida ao lado de Sempre permitida, e em Copiar valor, Substituir e Esquecer, com Buscar segredos, Adicionar segredo, Trazer de outra ferramenta e Acesso, histórico e recuperação, e uma lista vazia de Sites com login abaixo." width="1186" height="667" />
 
 ## Onde seus segredos ficam {#where-your-secrets-live}
 
@@ -134,7 +99,7 @@ Depois escolha:
 
 - **Só desta vez** dá o segredo só para esta execução.
 - **Permitir nesta tarefa** dá o segredo para esta execução e deixa qualquer programa dessa tarefa usar os mesmos segredos de novo até a tarefa fechar, com quaisquer argumentos ou script.
-  Isso vale até a tarefa fechar, o Infinitary reiniciar, você substituir o segredo ou clicar em **Encerrar acesso** na linha do segredo em Ajustes → Segredos.
+  Isso continua valendo quando o Infinitary reinicia, até a tarefa fechar, você substituir o segredo ou clicar em **Encerrar acesso** na linha do segredo em Ajustes → Segredos.
   Só aparece para a tarefa de um tripulante, e nunca para um segredo configurado para perguntar toda vez.
   Você também pode escolhê-lo em um celular, Mac ou PC com Windows que aprova usos de segredos, para que uma série de execuções de uma tarefa pergunte a você uma vez só.
   Quando o programa roda em outro computador que executa trabalho, vale só para as execuções dessa tarefa nesse computador, e a linha ao lado do botão diz o nome do computador.
@@ -183,9 +148,9 @@ Um segredo em **Sempre permitida** é usado sem cartão por qualquer programa qu
 Serve para uma chave cujo provedor limita o quanto ela pode gastar, como uma chave de API com limite de uso, em que aprovar cada uso só atrasa você.
 O que a recebe pode guardá-la ou enviá-la, então escolha isto só para uma chave com limite de gastos no provedor.
 
-Abra a linha do segredo em Ajustes → **Segredos** e pressione **Pergunta a você** para mudar para **Sempre permitida**; seu computador pede que você confirme.
-A linha passa a mostrar “Sempre permitida” antes do último uso.
-Pressione **Sempre permitida** para voltar: a linha pergunta “Perguntar antes de usar?”, e depois seu computador pede que você confirme.
+Abra a linha do segredo em Ajustes → **Segredos** e pressione **Sempre permitida** ao lado de **Uso pela tripulação**: a linha diz qual é o risco, e quando você escolhe **Sempre permitir** seu computador pede que você confirme.
+A linha passa a mostrar “Sempre permitida” antes do último uso e mantém esse aviso abaixo da opção.
+Pressione **Pergunta a você** para voltar: a linha pergunta “Perguntar antes de usar?”, e depois seu computador pede que você confirme.
 Em um Mac ou PC Windows vinculado que aprova usos de segredos, você também pode ativar ou desativar a opção, remover uma decisão salva ou parar as aprovações.
 
 Um uso com vários segredos roda sem cartão só quando todos estão em Sempre permitida.

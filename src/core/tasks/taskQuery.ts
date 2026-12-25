@@ -1,3 +1,4 @@
+import { setImmediate as nextTurn } from "node:timers/promises";
 import { inLanguage } from "@shared/i18n/current";
 import { SOURCE_LANGUAGE } from "@shared/i18n/languages";
 import type { LiveValidation } from "@shared/liveValidation";
@@ -6,16 +7,18 @@ import type { CaptainAction } from "@shared/requiredActions";
 import { foldForSearch } from "@shared/searchText";
 import { tagExpressionRefusal } from "@shared/tagExpression";
 import { taskChangeOf } from "@shared/taskFacts";
+import type { TaskListRowKey } from "@shared/taskListRow";
 import type { EffectiveTaskPolicies } from "@shared/taskPolicies";
-import type { TaskTime } from "@shared/taskTime";
+import type { TaskTime, TaskTimeSpan } from "@shared/taskTime";
 import { attachmentPath } from "../attachments";
 import { readerTimeline, servedTaskTitle } from "../orchestrator/readerData";
 import type { CardResolution } from "../storage/cardStore";
 import { currentReceipt } from "../storage/changeProjection";
-import type { TaskEventActor } from "../storage/taskEventStore";
+import type { TaskEvent, TaskEventActor } from "../storage/taskEventStore";
+import type { MarkerMatch } from "../storage/taskMarkerStore";
 import type { TaskDelivery, TaskRecord, TaskStatus } from "../storage/taskRecords";
 import type { TaskSelection, TaskSelectionInput } from "../storage/taskSelection";
-import type { WindowUsageRow } from "../storage/usageStore";
+import type { WindowUsage, WindowUsageInput } from "../storage/windowUsage";
 import type { TagReader } from "../workspace/tagReader";
 import { alreadyAllowed } from "./alreadyAllowed";
 import { heldRecord, type StepCards } from "./heldRecord";
@@ -66,6 +69,14 @@ export type TaskQueryInput = {
    * finds every waiting task without a text search over long goals (INF-9156).
    */
   side_effect?: boolean;
+  /**
+   * Only tasks a whole marker finds (docs/task-record.md, "A task's
+   * markers"): tasks carrying it, and tasks a closed task carrying it was
+   * replaced by, through chains. Each row names the markers that found it.
+   */
+  marker?: string;
+  /** As `marker`, for every marker that starts with this prefix. */
+  marker_prefix?: string;
   limit?: number;
   /** Row pagination for a crewmate collecting a complete task list. */
   skip?: number;
@@ -116,6 +127,15 @@ export type TaskQueryProject = {
  */
 export type TaskQueryPlace = { computer: string; evidence_folder?: string };
 
+/** What a key read has read off the main thread before it builds its row (`TaskQueryReach.ahead`). */
+export type TaskReadAhead = {
+  /** The crewmate's turns, from its kept sessions. */
+  turns: readonly TaskTimeSpan[];
+};
+
+/** What a key read already holds when it asks where its task's time went. */
+export type TaskTimeRead = { events: readonly TaskEvent[] } & Partial<TaskReadAhead>;
+
 /** What the core's composition supplies beyond the record; each absent says nothing. */
 export type TaskQueryReach = {
   select?: (input: TaskSelectionInput) => Promise<TaskSelection>;
@@ -134,25 +154,32 @@ export type TaskQueryReach = {
   /** The cards that hand a held or put-off step back to the captain (`stepOffYou`). */
   stepCards?: StepCards;
   /** Where a task's time went, as its record's Timeline tab reads it (`taskTimeFrom`). */
-  time?: (record: TaskRecord) => TaskTime;
+  time?: (record: TaskRecord, read?: TaskTimeRead) => TaskTime;
+  /**
+   * Reads off the main thread what a key read awaits before it builds its
+   * row: a long session parsed inside the row, or rows it waits for the disk
+   * for, would hold that thread for as long as they take.
+   */
+  ahead?: (record: TaskRecord) => Promise<TaskReadAhead>;
   /**
    * Runs each synchronous part of the read on the main thread as a step of
-   * the freeze recorder: the start, and a list's rows built once the
-   * record's thread answers its page (docs/freeze-recorder.md, "Work outside
-   * the pass").
+   * the freeze recorder: the start, and the rows built once the record's
+   * thread answers a list's page or reads a task ahead, a review window's
+   * one row a step (docs/freeze-recorder.md, "Work outside the pass").
    */
   step?: <T>(run: () => T) => T;
-  /** The usage ledger's rows inside a review window (`UsageStore.windowUsage`). */
-  windowUsage?: (input: {
-    since: number;
-    until: number;
-    taskIds?: string[];
-  }) => Promise<WindowUsageRow[]>;
+  /** A review window's token use from the usage ledger (`windowUsage.ts`). */
+  windowUsage?: (input: WindowUsageInput) => Promise<WindowUsage>;
 };
 
 /** Closing metadata keeps distinct bodies; a body equal to the newest card is not repeated. */
 type ClosingBody<T extends { body: string }> = Omit<T, "body"> & { body?: string };
-export type TaskQueryResolution = Omit<CardResolution, "card" | "offer"> & {
+/**
+ * The served resolution goes without its row's typed `ending`: every
+ * resolution served here is the captain's own, and its card's actions say
+ * whether its `action` is a choice of one.
+ */
+export type TaskQueryResolution = Omit<CardResolution, "card" | "offer" | "ending"> & {
   card: ClosingBody<CardResolution["card"]>;
   offer?: ClosingBody<NonNullable<CardResolution["offer"]>>;
 };
@@ -169,8 +196,9 @@ function queryResolution(resolved: CardResolution, newestBody?: string): TaskQue
     const { body: _body, ...rest } = value;
     return rest;
   };
+  const { ending: _ending, ...served } = resolved;
   return {
-    ...resolved,
+    ...served,
     card: withoutRepeatedBody(resolved.card),
     ...(resolved.offer ? { offer: withoutRepeatedBody(resolved.offer) } : {}),
   };
@@ -219,6 +247,14 @@ export type TaskQueryRow = {
   project: string;
   /** Its project's tags it carries (docs/task-tags.md), by name. */
   tags?: string[];
+  /** Its own markers (docs/task-record.md, "A task's markers"). By-key only. */
+  markers?: string[];
+  /**
+   * On a list by marker or prefix, the markers that found it, each naming
+   * the key of the task it came from when a closed task's replaced-by link
+   * carried it here.
+   */
+  matching_markers?: { marker: string; from?: string }[];
   priority: number;
   start_policy?: string;
   parent?: string;
@@ -256,7 +292,7 @@ export type TaskQueryRow = {
   /** Explicit task override; absent inherits the selected model’s default. */
   crew_speed?: import("@shared/crewSpeed").CrewSpeed;
   /** The captain's named effort for this task; absent inherits Settings → Models. */
-  reasoning?: import("@shared/modelSlots").ReasoningChoice;
+  reasoning?: import("@shared/modelSlots").ReasoningPick;
   /**
    * The row's latest report. Only a fetch BY KEY carries it (Task B): a
    * builder that names an investigation as its basis reads the answer back
@@ -404,10 +440,7 @@ export function builtOnRows(tasks: TaskService, id: string): TaskQueryBuiltOn[] 
  * 15-row list and dropped the middle rows, so a search for every waiting
  * task missed most of them (INF-9156). Everything else is one by-key read away.
  */
-export type TaskListRow = Pick<
-  TaskQueryRow,
-  "key" | "status" | "title" | "waiting" | "hold" | "closed_reason"
->;
+export type TaskListRow = Pick<TaskQueryRow, TaskListRowKey>;
 
 export function taskListRow(row: TaskQueryRow): TaskListRow {
   return {
@@ -417,7 +450,33 @@ export function taskListRow(row: TaskQueryRow): TaskListRow {
     ...(row.waiting ? { waiting: row.waiting } : {}),
     ...(row.hold ? { hold: row.hold } : {}),
     ...(row.closed_reason ? { closed_reason: row.closed_reason } : {}),
+    ...(row.matching_markers ? { matching_markers: row.matching_markers } : {}),
   };
+}
+
+/** The marker find a list asks for, when it asks for one. */
+function markerMatchOf(input: TaskQueryInput): MarkerMatch | undefined {
+  if (input.marker !== undefined) return { marker: input.marker };
+  if (input.marker_prefix !== undefined) return { prefix: input.marker_prefix };
+  return undefined;
+}
+
+/** A list's rows with the markers that found each, when the list is a marker find. */
+function withMatchingMarkers(
+  tasks: TaskService,
+  input: TaskQueryInput,
+  rows: TaskQueryRow[],
+): TaskQueryRow[] {
+  const match = markerMatchOf(input);
+  if (!match || input.key) return rows;
+  const found = tasks.markersFinding(
+    rows.map((row) => row.task_id),
+    match,
+  );
+  return rows.map((row) => {
+    const matching = found.get(row.task_id);
+    return matching ? { ...row, matching_markers: matching } : row;
+  });
 }
 
 export const TASK_QUERY_DEFAULT_LIMIT = 30;
@@ -439,12 +498,12 @@ function matchesStatus(record: TaskRecord, status: TaskQueryInput["status"]): bo
 export async function queryTasksAsync(
   ...args: Parameters<typeof queryTasks>
 ): Promise<ReturnType<typeof queryTasks>> {
-  const [tasks, input, , , , reach] = args;
+  const [tasks, input, repoName, , , reach] = args;
+  const window = windowOf(input);
+  if (window) return windowPage(tasks, input, window, repoName, reach);
   const result = await (reach?.step
     ? reach.step(() => selectAndQuery(...args))
     : selectAndQuery(...args));
-  const window = windowOf(input);
-  if (window) return withWindowUsage(tasks, input, window, result, reach);
   // Only a key read shows first_tag: a list row is compact, so a list's git reads would be thrown away.
   const row = input.key ? result.rows[0] : undefined;
   if (!row || !reach?.projectFolder || !reach.tags) return result;
@@ -461,37 +520,68 @@ function windowOf(input: TaskQueryInput): { since: number; until: number } | und
 }
 
 /**
- * A window page's rows with their token use inside the window, and a
- * list's first page with the window's summary. The ledger read is the
- * window's every row on the first page, which the summary needs anyway,
- * and only the page's tasks on a later one.
+ * A review window's page (docs/axi-commands.md, "Reading a review window"):
+ * its rows with their token use there, and a list's first page with the
+ * window's summary. Each row is built in a turn of its own, since a row
+ * reads its task's graph and history and a page of 100 in one turn held the
+ * main thread for 461 ms on a long record; whatever grows with the window,
+ * its selection and its token use, is the record process's to read.
  */
-async function withWindowUsage(
+async function windowPage(
   tasks: TaskService,
   input: TaskQueryInput,
   window: { since: number; until: number },
-  result: Awaited<ReturnType<typeof selectAndQuery>>,
-  reach: TaskQueryReach | undefined,
-): Promise<Awaited<ReturnType<typeof selectAndQuery>>> {
-  if (!reach?.windowUsage) return result;
-  const first = input.ids === undefined;
-  const ledger = await reach.windowUsage({
-    ...window,
-    ...(first ? {} : { taskIds: result.rows.map((row) => row.task_id) }),
-  });
-  const build = () => {
-    const byTask = windowUsageByTask(ledger);
-    const rows = result.rows.map((row) => {
-      const usage = byTask.get(row.task_id);
-      return usage ? { ...row, usage } : row;
-    });
-    return {
-      ...result,
-      rows,
-      ...(first ? { summary: windowSummary(tasks, window, result.total, ledger) } : {}),
-    };
+  repoName: ((repoId: string) => string | undefined) | undefined,
+  reach: TaskQueryReach = {},
+): Promise<TaskQueryResult> {
+  const step = reach.step ?? (<T>(run: () => T) => run());
+  const asked = input.ids ? undefined : step(() => listSelection(tasks, input));
+  if (!input.ids && !asked) return { rows: [], total: 0 };
+  const selected = asked
+    ? await step(() => (reach.select ? reach.select(asked) : tasks.select(asked)))
+    : undefined;
+  const ids = selected?.ids ?? input.ids?.slice(0, TASK_QUERY_MAX_LIMIT) ?? [];
+  const [usage, rows] = await Promise.all([
+    reach.windowUsage?.({ ...window, taskIds: ids, totals: selected !== undefined }),
+    windowRows(tasks, input, ids, repoName ?? (() => undefined), step),
+  ]);
+  const total = selected?.total ?? rows.length;
+  const byTask = usage && windowUsageByTask(usage.rows);
+  return {
+    rows: rows.map((row) => {
+      const own = byTask?.get(row.task_id);
+      return own ? { ...row, usage: own } : row;
+    }),
+    total,
+    ...(selected?.order ? { order: selected.order } : {}),
+    ...(usage?.totals ? { summary: windowSummary(window, total, usage.totals) } : {}),
   };
-  return reach.step ? reach.step(build) : build();
+}
+
+async function windowRows(
+  tasks: TaskService,
+  input: TaskQueryInput,
+  ids: readonly string[],
+  repoName: (repoId: string) => string | undefined,
+  step: <T>(run: () => T) => T,
+): Promise<TaskQueryRow[]> {
+  const projectKeys = step(
+    () => new Map(tasks.projects.list().map((entry) => [entry.id, entry.key])),
+  );
+  const rows: TaskQueryRow[] = [];
+  for (const id of ids) {
+    await nextTurn();
+    const row = step(() => {
+      const record = tasks.get(id);
+      if (!record) return undefined;
+      return tasks.readProjection(
+        () => windowRow(tasks, record, toRow(tasks, record, projectKeys, repoName), input),
+        [record],
+      );
+    });
+    if (row) rows.push(row);
+  }
+  return step(() => withMatchingMarkers(tasks, input, rows));
 }
 
 async function withFirstTag(
@@ -517,28 +607,43 @@ function isMergedOrLanded(record: TaskRecord): boolean {
   return record.closedReason === "merged" || record.closedReason === "landed";
 }
 
-async function selectAndQuery(
-  ...args: Parameters<typeof queryTasks>
-): Promise<ReturnType<typeof queryTasks>> {
-  const [tasks, input, , , , reach] = args;
-  if (!reach?.select || input.key || input.ids || input.projects) return queryTasks(...args);
+/** What a list asks the record for; nothing where its project or parent names none. */
+function listSelection(tasks: TaskService, input: TaskQueryInput): TaskSelectionInput | undefined {
   const project = input.project?.trim()
     ? (tasks.projects.byKey(input.project) ?? tasks.projects.get(input.project))
     : undefined;
   const parent = input.parent?.trim() ? tasks.resolve(input.parent) : undefined;
-  if ((input.project?.trim() && !project) || (input.parent?.trim() && !parent))
-    return { rows: [], total: 0 };
-  const selection = await reach.select({
+  if ((input.project?.trim() && !project) || (input.parent?.trim() && !parent)) return undefined;
+  return {
     ...(project ? { projectId: project.id } : {}),
     ...(parent ? { parentId: parent.id } : {}),
     status: input.status,
     text: input.text,
     ...(input.side_effect !== undefined ? { side_effect: input.side_effect } : {}),
     ...windowSelection(input),
+    ...(input.marker !== undefined ? { marker: input.marker } : {}),
+    ...(input.marker_prefix !== undefined ? { marker_prefix: input.marker_prefix } : {}),
     snapshot: input.snapshot,
     limit: Math.max(1, Math.min(input.limit ?? TASK_QUERY_DEFAULT_LIMIT, TASK_QUERY_MAX_LIMIT)),
     skip: Math.max(0, Math.floor(input.skip ?? 0)),
-  });
+  };
+}
+
+async function selectAndQuery(
+  ...args: Parameters<typeof queryTasks>
+): Promise<ReturnType<typeof queryTasks>> {
+  const [tasks, input, , , , reach] = args;
+  const one = input.key?.trim() && !input.projects ? tasks.resolve(input.key) : undefined;
+  if (one && reach?.ahead) {
+    const ahead = await reach.ahead(one);
+    const build = () =>
+      queryTasks(tasks, input, args[2], args[3], args[4], reach, undefined, ahead);
+    return reach.step ? reach.step(build) : build();
+  }
+  if (!reach?.select || input.key || input.ids || input.projects) return queryTasks(...args);
+  const asked = listSelection(tasks, input);
+  if (!asked) return { rows: [], total: 0 };
+  const selection = await reach.select(asked);
   const build = () => queryTasks(tasks, input, args[2], args[3], args[4], reach, selection);
   return reach.step ? reach.step(build) : build();
 }
@@ -556,6 +661,8 @@ export function queryTasks(
   resolution: (taskId: string) => CardResolution | undefined = () => undefined,
   reach: TaskQueryReach = {},
   selection?: TaskSelection,
+  /** What was read of the key's task before this (`TaskQueryReach.ahead`). */
+  ahead?: TaskReadAhead,
 ): TaskQueryResult {
   if (input.projects) return { rows: [], total: 0, projects: projectRows(tasks, reach) };
   if (input.ids) {
@@ -575,7 +682,7 @@ export function queryTasks(
           ]
         : [];
     });
-    return { rows, total: rows.length };
+    return { rows: withMatchingMarkers(tasks, input, rows), total: rows.length };
   }
   const limit = Math.max(
     1,
@@ -601,6 +708,8 @@ export function queryTasks(
         text: input.text,
         ...(input.side_effect !== undefined ? { side_effect: input.side_effect } : {}),
         ...windowSelection(input),
+        ...(input.marker !== undefined ? { marker: input.marker } : {}),
+        ...(input.marker_prefix !== undefined ? { marker_prefix: input.marker_prefix } : {}),
         snapshot: input.snapshot,
         limit,
         skip: Math.max(0, Math.floor(input.skip ?? 0)),
@@ -639,6 +748,9 @@ export function queryTasks(
         // compact index and never carries bodies in bulk.
         .map((record) => {
           const resolved = one ? resolution(record.id) : undefined;
+          // A long history takes tens of milliseconds to decode, so the
+          // whole row reads it once.
+          const events = one ? tasks.timeline(record.id) : [];
           const row = windowRow(
             tasks,
             record,
@@ -647,7 +759,7 @@ export function queryTasks(
               record,
               projectKeys,
               repoName,
-              one ? cardBody : undefined,
+              one ? { cardBody, events } : undefined,
               reach.stepCards,
             ),
             input,
@@ -663,7 +775,7 @@ export function queryTasks(
                     ? { response_requests: reach.pendingResponses(record.id) }
                     : {}),
                   ...cardWordsOf(row.card, reach.cardWords?.(record.id)),
-                  ...(reach.time ? { time: reach.time(record) } : {}),
+                  ...(reach.time ? { time: reach.time(record, { events, ...ahead }) } : {}),
                   sessions: tasks.archive.sessions(record.id, reach.sessionFolderOf?.(record)),
                   ...(record.shape?.escalate_from
                     ? {
@@ -695,7 +807,7 @@ export function queryTasks(
     matched,
   );
   return {
-    rows,
+    rows: withMatchingMarkers(tasks, input, rows),
     total: selected?.total ?? matched.length,
     ...(selected?.order ? { order: selected.order } : {}),
   };
@@ -777,12 +889,16 @@ function toRow(
   record: TaskRecord,
   projectKeys: Map<string, string>,
   repoName: (repoId: string) => string | undefined,
-  cardBody?: (taskId: string) => string | undefined,
+  /** On a by-key read, the newest card's reader and the task's events. */
+  whole?: {
+    cardBody: (taskId: string) => string | undefined;
+    events: readonly TaskEvent[];
+  },
   stepCards?: StepCards,
 ): TaskQueryRow {
+  const { cardBody, events: history = [] } = whole ?? {};
   const mergeCommit = isMergedOrLanded(record) ? currentReceipt(record)?.sha : undefined;
-  const history = cardBody ? tasks.timeline(record.id) : [];
-  const reports = cardBody ? tasks.reportEntries(record.id).map(reportRead) : [];
+  const reports = cardBody ? tasks.reportEntries(record.id, history).map(reportRead) : [];
   const result = cardBody ? tasks.latestResult(record.id) : undefined;
   const briefed = history.filter((event) => event.kind === "briefed").at(-1);
   const brief = briefed ? tasks.servedBrief(briefed) : undefined;
@@ -838,10 +954,11 @@ function toRow(
         : undefined);
   const hold = servedHoldWords(record);
   const policies = tasks.policiesOf(record);
-  const pictures = cardBody ? picturesOf(tasks, record.id) : [];
+  const pictures = cardBody ? picturesOf(tasks, record.id, history) : [];
   const builtOnBy = cardBody ? builtOnRows(tasks, record.id) : [];
   const allowed = cardBody ? alreadyAllowed(tasks, record).allowances : [];
   const tags = tasks.tagsOf(record.id).map((tag) => tag.name);
+  const markers = cardBody ? tasks.markersOf(record.id) : [];
   return {
     key: record.key || record.id,
     task_id: record.id,
@@ -874,6 +991,7 @@ function toRow(
       : {}),
     project: projectKeys.get(record.projectId) ?? record.projectId,
     ...(tags.length > 0 ? { tags } : {}),
+    ...(markers.length > 0 ? { markers } : {}),
     priority: record.priority,
     ...(record.status === "open" && record.kind === "work"
       ? { start_policy: record.startPolicy }
@@ -907,7 +1025,14 @@ function toRow(
     ...(record.closedReason ? { closed_reason: record.closedReason } : {}),
     ...(record.goal ? { goal: record.goal } : {}),
     ...(record.shape?.override_speed ? { crew_speed: record.shape.override_speed } : {}),
-    ...(record.shape?.override_reasoning ? { reasoning: record.shape.override_reasoning } : {}),
+    ...(record.shape?.override_reasoning
+      ? {
+          reasoning:
+            record.shape.override_persistent && record.shape.override_reasoning === "max"
+              ? ("persistent" as const)
+              : record.shape.override_reasoning,
+        }
+      : {}),
     ...(record.shape?.basis ? { basis: record.shape.basis } : {}),
     ...(builtOnBy.length > 0 ? { built_on_by: builtOnBy } : {}),
     ...(record.shape?.branch_from ? { branch_from: record.shape.branch_from } : {}),
@@ -962,8 +1087,12 @@ function projectRows(tasks: TaskService, reach: TaskQueryReach): TaskQueryProjec
 }
 
 /** The task's pictures by name and copy; a saved reference that points nowhere is left out. */
-function picturesOf(tasks: TaskService, taskId: string): { name: string; path: string }[] {
-  return tasks.capture.pictures(taskId).flatMap((ref) => {
+function picturesOf(
+  tasks: TaskService,
+  taskId: string,
+  events: readonly TaskEvent[],
+): { name: string; path: string }[] {
+  return tasks.capture.pictures(taskId, events).flatMap((ref) => {
     try {
       return [{ name: ref.name, path: attachmentPath(ref) }];
     } catch {

@@ -1,29 +1,4 @@
 ---
-source:
-  start:
-    "92b4fe206b063c18"
-  "#what-your-first-mate-does":
-    "445bb8c333154838"
-  "#what-it-leaves-to-the-crew":
-    "b5449effe754d86b"
-  "#talking-to-your-first-mate":
-    "112ae9108f936249"
-  "#take-back-a-message":
-    "582900af3a0f234f"
-  "#add-pictures-and-files":
-    "87bff9dba19626ee"
-  "#talk-instead-of-typing":
-    "3adc744187b46873"
-  "#call-your-first-mate":
-    "393e44ef19cb97f8"
-  "#answer-it-on-a-card":
-    "677d2fa50dbf1d37"
-  "#the-whole-conversation":
-    "4b139bdd46dd4da0"
-  "#choosing-its-model":
-    "1c170c380fa1cb10"
-  "#keep-its-computer-on":
-    "08c683de7b7b2fe4"
 title: Thuyền phó
 description: Thuyền phó của bạn là ai, làm gì và không làm gì, cách trò chuyện với thuyền phó, và cách chọn mô hình thuyền phó dùng để trả lời.
 ---
@@ -106,6 +81,7 @@ Bạn có thể nói lâu bao nhiêu tùy ý: khoảng mỗi hai phút, những 
 
 Trong cuộc gọi, bạn nói chuyện thành tiếng với thuyền phó của bạn, và thuyền phó trả lời thành tiếng.
 Thuyền phó biết thẻ nào đang ở trước mặt bạn và làm những gì bạn yêu cầu, như với một tin nhắn gõ.
+Hỏi về thẻ đó và thuyền phó trả lời theo những gì thẻ viết; khi phần nó nghe được không nói tới, chẳng hạn một nút trên thẻ dài sẽ làm gì, nó tra thẻ trước rồi trả lời trong vài giây, thay vì nói rằng nó không biết.
 Trong cuộc gọi, thuyền phó còn chuyển giữa các thẻ ngay khi bạn yêu cầu: thẻ tiếp theo, thẻ trước hoặc thẻ mới tiếp theo, một thẻ theo tiêu đề, cuộn thẻ trước mặt, phóng to nó, chuỗi trao đổi của nó và các thẻ con của thẻ tác vụ, đặt thẻ trước mặt sang một bên hoặc đưa mọi thẻ trở lại.
 Nó cũng trả lời thẻ phía trước thay bạn: chọn tùy chọn, gõ vào các ô và ô trả lời, trả lời trong luồng của thẻ, và nhấn nút trong khi đọc tên nút.
 Nó chỉ nhấn một nút hoặc chọn một tùy chọn khi bạn yêu cầu đúng điều nút hay tùy chọn đó làm.
@@ -119,7 +95,7 @@ Thẻ bạn gọi theo tiêu đề sẽ ra phía trước dù nó đang ở đâ
 Khi gọi từ máy tính, bạn có thể yêu cầu xem thẻ dưới dạng danh sách hoặc chồng thẻ, hay mở cuộc trò chuyện. Khi các chế độ xem nằm cạnh nhau, tiêu điểm bàn phím sẽ chuyển sang cột bạn yêu cầu.
 Điều này hoạt động với mọi mô hình giọng nói trực tiếp trừ GPT-Live, vốn chỉ nói chuyện.
 
-Trước tiên, hãy chọn một mô hình giọng nói trực tiếp trong Cài đặt → **Trí tuệ** → **Mô hình** → **Giọng nói trực tiếp**.
+Trước tiên, hãy chọn một mô hình giọng nói trực tiếp trong Cài đặt → **Trí tuệ** → **Giọng nói trực tiếp**.
 Danh sách gồm mọi nhà cung cấp mà Infinitary có thể giữ cuộc gọi qua đó, dù bạn đã đăng nhập vào nhà cung cấp đó hay chưa:
 
 - **Grok**: Grok Voice, với gói đăng ký Grok. Khóa API Grok không bao gồm nó.
@@ -146,6 +122,7 @@ Trong lúc gọi:
 Nhấn **Kết thúc cuộc gọi**, hoặc nhấn ⌥⌘C lần nữa, để gác máy; Esc không bao giờ kết thúc cuộc gọi.
 Nếu cuộc gọi bị ngắt hoặc không thể bắt đầu, một dòng dưới ô tin nhắn sẽ cho biết lý do, kèm một nút cho bước tiếp theo.
 Nhấn **Bỏ qua** để ẩn dòng đó.
+Khi bật **Hiện thẻ phía trên ứng dụng khác** trong Cài đặt → Bàn phím, bạn cũng có thể gọi từ ô tin nhắn dưới các thẻ, kể cả trên một trò chơi toàn màn hình. Cuộc gọi đó kết thúc khi các thẻ biến mất. Cuộc gọi từ cửa sổ Infinitary vẫn tiếp tục, và một nhãn nhỏ ở đầu màn hình hiện nó khi một ứng dụng khác ở phía trước. Trong cuộc gọi, ⌃⇧M (Ctrl+Shift+M trên Windows) tắt và bật tiếng từ mọi ứng dụng.
 Ứng dụng iPhone, iPad và Android gọi thuyền phó của bạn theo cùng cách đó, qua máy tính của bạn ([iPhone và iPad](/vi/iphone-and-ipad/#talk-to-your-first-mate)).
 Những gì một cuộc gọi gửi đi, và gửi cho ai, có trong [Những gì rời khỏi máy tính của bạn](/vi/what-leaves-your-computer/#calls-with-your-first-mate).
 

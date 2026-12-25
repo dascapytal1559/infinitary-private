@@ -11,6 +11,7 @@ import {
 } from "@shared/runbookWords";
 import { type CSSProperties, useEffect, useRef, useState } from "react";
 import { Markdown } from "../../../panels/knowledge/markdown";
+import { followPolicyChanges } from "../app/followPolicy";
 import { useCommandKeys } from "../app/keyHints";
 import { useShellStore } from "../app/store";
 import { Button } from "../design/core/Button";
@@ -73,7 +74,7 @@ export function RunbooksTab() {
   }, [saved.refresh]);
   // A policy that locks a runbook, or lets one go, changes what each row
   // serves, so the list is read again whenever the policy changes.
-  useEffect(() => window.infinitary.policy.onChange(() => void saved.refresh()), [saved.refresh]);
+  useEffect(() => followPolicyChanges(() => void saved.refresh()), [saved.refresh]);
 
   const books = saved.value ?? [];
   const book = books.find((one) => one.id === open);

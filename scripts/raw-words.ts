@@ -485,7 +485,10 @@ export const RAW_WORDS_LEDGER: Readonly<Record<string, number>> = {
   "src/core/helper/runAgent.ts": 1,
   "src/core/helper/runUpdates.ts": 2,
   "src/core/helper/secretUses.ts": 2,
-  "src/core/helper/sessionHost.ts": 7,
+  "src/core/helper/sessionHost.ts": 4,
+  // Split out of sessionHost.ts with the words they held.
+  "src/core/helper/sessionHostAsks.ts": 2,
+  "src/core/helper/sessionHostOpen.ts": 1,
   "src/core/helper/sessionHostOutbox.ts": 5,
   "src/core/helper/signIns.ts": 2,
   "src/core/helper/toolCallbacks.ts": 1,
@@ -583,7 +586,9 @@ export const RAW_WORDS_LEDGER: Readonly<Record<string, number>> = {
   "src/core/orchestrator/crewRenewals.ts": 12,
   "src/core/orchestrator/crewSession.ts": 18,
   "src/core/orchestrator/crewHandover.ts": 4,
-  "src/core/orchestrator/crewSessions.ts": 17,
+  "src/core/orchestrator/crewSessions.ts": 14,
+  // Split out of crewSessions.ts with the words it held.
+  "src/core/orchestrator/crewStops.ts": 3,
   "src/core/orchestrator/crewSignIn.ts": 8,
   "src/core/orchestrator/crewSteer.ts": 13,
   "src/core/orchestrator/crewSupervisor.ts": 8,
@@ -743,13 +748,16 @@ export const RAW_WORDS_LEDGER: Readonly<Record<string, number>> = {
   "src/core/pi/locateTool.ts": 6,
   "src/core/pi/ollamaProfile.ts": 1,
   "src/core/pi/ollamaStream.ts": 3,
+  // Split out of session.ts with the words it held.
+  "src/core/pi/oneShotSession.ts": 1,
   "src/core/pi/openWorkTool.ts": 4,
   "src/core/pi/personalizeTool.ts": 22,
   "src/core/pi/piAccountBackend.ts": 1,
   "src/core/pi/piAuthInteraction.ts": 2,
   "src/core/pi/piResourceLoader.ts": 1,
   "src/core/pi/piResources.ts": 19,
-  "src/core/pi/session.ts": 2,
+  // Split out of session.ts with the words it held.
+  "src/core/pi/rollingSession.ts": 1,
   "src/core/pi/unansweredCalls.ts": 1,
   "src/core/pi/validationEvidence.ts": 2,
   "src/core/placed/automaticPlacement.ts": 12,
@@ -774,6 +782,9 @@ export const RAW_WORDS_LEDGER: Readonly<Record<string, number>> = {
   "src/core/placed/windowsProcesses.ts": 12,
   "src/core/plugins/consentWords.ts": 8,
   "src/core/plugins/homePlugins.ts": 1,
+  // Split out of pluginInstaller.ts with its refusals, each now with its fix; read by the agent that adds a panel or runbook and by an author at the listing check, in English.
+  "src/core/plugins/installTree.ts": 40,
+  "src/core/plugins/listingScan.ts": 7,
   "src/core/plugins/mediatedFetch.ts": 1,
   "src/core/plugins/pluginInstaller.ts": 47,
   "src/core/plugins/pluginLint.ts": 10,
@@ -823,11 +834,12 @@ export const RAW_WORDS_LEDGER: Readonly<Record<string, number>> = {
   "src/core/secrets/bring.ts": 1,
   "src/core/secrets/commandWords.ts": 37,
   "src/core/secrets/programBroker.ts": 1,
-  "src/core/secrets/protected.ts": 6,
   "src/core/secrets/recoverySealing.ts": 1,
   "src/core/secrets/remoteDecisions.ts": 1,
   "src/core/secrets/requests.ts": 1,
   "src/core/secrets/settings.ts": 5,
+  // Split out of protected.ts with the words it held.
+  "src/core/secrets/useChecks.ts": 3,
   // Split out of settings.ts with the words it held.
   "src/core/secrets/useOffers.ts": 1,
   "src/core/selfSource/resolve.ts": 3,
@@ -1102,6 +1114,8 @@ export const RAW_WORDS_LEDGER: Readonly<Record<string, number>> = {
   "src/shared/knowledge.ts": 7,
   "src/shared/leftoverPrograms.ts": 20,
   "src/shared/levelWords.ts": 6,
+  // A listing file's refusals, read by its author at the listing check, in English.
+  "src/shared/listings.ts": 9,
   "src/shared/liveValidation.ts": 35,
   "src/shared/liveValidationSummary.ts": 8,
   "src/shared/load.ts": 6,

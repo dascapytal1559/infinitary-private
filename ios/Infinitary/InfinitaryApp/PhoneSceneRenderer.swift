@@ -69,6 +69,9 @@ final class PhoneSceneRenderer: NSObject, @unchecked Sendable {
     private var lights: [String: Double] = [:]
     /// Each sun's glow as it eases in while its project is lit (`PhoneFocusLight.glow`), by its group id.
     private var glows: [String: Double] = [:]
+    /// The last frame's crew while `lights` is empty, everyone at full light.
+    private var restful: [PhoneSceneMotion.Glyph] = []
+
     private var lightAt: Double?
     private var lightMoving = false
     private let cache = CharacterPainter.Cache()
@@ -285,10 +288,14 @@ extension PhoneSceneRenderer {
     /// into its alpha; nothing moves.
     fileprivate func lit(_ frame: PhoneSceneMotion.Frame, roster: PhoneSceneRoster, project: String?, byComputer: Bool, spotlight: String,
                          elapsed: Double, duration: Double) -> PhoneSceneMotion.Frame {
+        // With nothing in light, the spotlight keeping everyone and nothing easing back, everyone keeps full light: only who
+        // was drawn is remembered, so the next project lit eases from there.
+        let rests = project == nil && spotlight == "everyone"
+        if rests && lights.isEmpty && !glows.values.contains(where: { $0 != 0 }) { restful = frame.glyphs; lightMoving = false; return frame }
         let byOrganization = !byComputer && project?.hasPrefix(PhoneCrewGroups.organizationPrefix) == true
         let key = { (glyph: PhoneSceneMotion.Glyph) -> String in
             if byOrganization { return roster.units[glyph.group] ?? glyph.group }
-            return byComputer ? PhoneSceneRoster.computerID(glyph.task) : glyph.task.projectId
+            return byComputer ? PhoneSceneRoster.computerID(glyph.mate.task) : glyph.mate.task.projectId
         }
         // A sun dims with its project's crew, and an organization's mark with all of its own; while a computer is lit, none
         // is out of the light.
@@ -304,17 +311,26 @@ extension PhoneSceneRenderer {
         // desktop calls its crew idle, and the beacon while it shows (the desktop's frame drops a beacon at a thousandth),
         // so the light leaves with the fading ring rather than before it.
         let crew = frame.glyphs.map { glyph -> (String, String?, Bool) in
-            (glyph.task.id, key(glyph), PhoneFocusLight.inSpotlight(spotlight, working: !glyph.unknown && PhoneSceneRoster.working(glyph.task),
+            (glyph.mate.id, key(glyph), PhoneFocusLight.inSpotlight(spotlight, working: !glyph.unknown && PhoneSceneRoster.working(glyph.mate.task),
                                                                     waiting: glyph.captain > 0.001))
         }
+        // Whatever rested at full light eases from it: the crew last drawn, and every sun and organization mark.
+        if lights.isEmpty && !restful.isEmpty {
+            for glyph in restful { lights[glyph.mate.id] = 1 }
+            for each in suns + marks { lights[each.0] = 1 }
+        }
+        restful = []
         let lightsMoving = PhoneFocusLight.step(crew + suns + marks, lit: project, state: &lights,
                                                 elapsed: elapsed, duration: duration)
         let glowing = suns.map { sun in (id: sun.0, lit: !byComputer && project != nil && sun.1 == project) }
         let glowsMoving = PhoneFocusLight.glow(glowing, state: &glows, elapsed: elapsed, duration: duration)
         lightMoving = lightsMoving || glowsMoving
-        guard lights.values.contains(where: { $0 != 1 }) else { return frame }
+        guard lights.values.contains(where: { $0 != 1 }) else {
+            if rests { lights = [:]; restful = frame.glyphs }
+            return frame
+        }
         var drawn = frame
-        for i in drawn.glyphs.indices { drawn.glyphs[i].alpha *= lights[drawn.glyphs[i].task.id] ?? 1 }
+        for i in drawn.glyphs.indices { drawn.glyphs[i].alpha *= lights[drawn.glyphs[i].mate.id] ?? 1 }
         return drawn
     }
 }

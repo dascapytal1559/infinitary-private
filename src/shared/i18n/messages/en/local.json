@@ -1,6 +1,7 @@
 {
   "localYesAdministrator": "Run a command as administrator here. A yes also lets it open crew conversations and reach files here",
   "localYesAllow": "Allow",
+  "localYesAllowHelp": "Allows a waiting computer when local approval is required.",
   "localYesAsksTo": "Asks to",
   "localYesCliAllowed": "Allowed {devices}. A yes lasts 8 hours, or until you end it; an update asks again each time.",
   "localYesCliAsks": "{device} asks for a yes here: {asksTo}. Run allow to let it, or answer in Infinitary’s window.",

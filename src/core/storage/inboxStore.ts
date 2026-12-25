@@ -350,6 +350,11 @@ const NOT_CRASH_HELD = `NOT EXISTS (SELECT 1 FROM inbox held WHERE held.recipien
   AND held.stuck_crashes IS NOT NULL AND held.stuck_at IS NOT NULL
   AND held.delivered_at IS NULL AND held.escalated_at IS NULL)`;
 
+/** The names a wake went out once under about one ref, by their first words (`InboxStore.wokenNames`). */
+export const WOKEN_NAMES =
+  // i18n-exempt: SQL, never shown to a person
+  "SELECT once_key FROM inbox_once WHERE ref = ? AND substr(once_key, 1, length(?)) = ? ORDER BY at, once_key";
+
 export class InboxStore {
   private readonly serviceRecipients = new Set([FIRSTMATE_RECIPIENT, SUPERVISION_RECIPIENT]);
 
@@ -612,11 +617,7 @@ export class InboxStore {
    * that such a fact ended - across a restart, when no memory holds it.
    */
   wokenNames(ref: string, prefix: string): string[] {
-    const rows = this.db
-      .prepare(
-        "SELECT once_key FROM inbox_once WHERE ref = ? AND substr(once_key, 1, length(?)) = ? ORDER BY at, once_key",
-      )
-      .all(ref, prefix, prefix) as { once_key: string }[];
+    const rows = this.db.prepare(WOKEN_NAMES).all(ref, prefix, prefix) as { once_key: string }[];
     return rows.map((row) => row.once_key);
   }
 
@@ -981,6 +982,25 @@ export class InboxStore {
   }
 
   /**
+   * The provider answered on the lane's computer, though not on this lane
+   * yet (docs/inbox.md, "A computer that cannot reach the provider"): every
+   * row still backing off is due now. Its failures stay, so the lane's own
+   * turn that goes through still ends its outage and says so on its
+   * timeline. A lane stuck or held stays as it is.
+   */
+  retryNow(recipient: string): void {
+    const changed = this.db
+      .prepare(
+        // i18n-exempt: SQL, never shown
+        `UPDATE inbox SET next_attempt_at = NULL
+         WHERE recipient = ? AND failures > 0 AND next_attempt_at IS NOT NULL
+           AND delivered_at IS NULL AND escalated_at IS NULL AND stuck_at IS NULL`,
+      )
+      .run(recipient).changes;
+    if (changed > 0) this.changed();
+  }
+
+  /**
    * The lane's task moved to another provider (INF-849): what waits on it
    * is due now, with the attempts and failures the provider it left spent
    * given back, so the new provider gets the whole budget, and a lane stuck
@@ -1274,6 +1294,23 @@ export class InboxStore {
   }
 
   /**
+   * The conversation a turn runs in took the row's words in: a row in
+   * flight carries `body`, the same words with that fact beside them. False
+   * when no turn holds the row, which changes nothing.
+   */
+  noteRead(id: number, body: WakeBody): boolean {
+    this.changed();
+    return (
+      this.db
+        .prepare(
+          // i18n-exempt: SQL, never shown to a person
+          "UPDATE inbox SET payload = ? WHERE id = ? AND delivered_at IS NOT NULL",
+        )
+        .run(encodeWake(body), id).changes > 0
+    );
+  }
+
+  /**
    * A row the lane set aside goes back on it, carrying `body` from now on,
    * with a fresh ladder in its own place, ahead of anything queued after it.
    * False when the row is gone, in flight or was never set aside.
@@ -1362,7 +1399,7 @@ export class InboxStore {
    * lane, by lane and then oldest first, read in one statement that decodes
    * no row of another kind. The statement still reads every waiting
    * payload, so its rows are kept until the next inbox write: a read
-   * repeated on every task write, such as an update's Resuming work
+   * repeated after each turn's task writes, such as an update's Resuming work
    * (`CrewUpdates.resumingByComputer`), then decodes only its few rows.
    */
   allOfKind<K extends WakeFacts["kind"]>(

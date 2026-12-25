@@ -81,18 +81,24 @@ The older `inf:secrets:rehearse` request evaluates the same way for Settings, wh
 
 ## Native custody
 
-Custody holds only what the owner cannot protect on its own: a 32-byte random root key, the head of the protected rules record, and the selected directory of a recovered home.
+Custody holds only what the owner cannot protect on its own:
+a 32-byte random root key,
+the head of the protected rules record,
+the digest of the saved task allowances,
+and the selected directory of a recovered home.
 Values never live in custody.
-An existing home keeps its two slots separate.
+An existing home keeps its root and authority head in two separate slots.
 A recovered home carries its root, authority head and directory identifier together inside the native root item, so their activation is one native write rather than a file-controlled pointer or a multi-item transaction.
+The task allowances' digest is its own item, `task-uses-head`, in either home, made by the first Allow for this task ("Allow for this task").
+It names one home's sealed file, so after a recovery or Start over it matches nothing in the new home.
 Each app flavor uses its own custody name, so the local dev bundle and an isolated run from source never read the release root.
 `pnpm dev` on the person's own data folder is the release flavor for its folders and reads the release root, as the installed app does (`docs/saved-data-compatibility.md`, "A run from source").
 On a Mac every Electron signed with the local development identity shares one designated requirement, so an Always Allow the person gives `pnpm dev` on the release root lets every such build on that Mac read it.
 Every adapter reports what the platform answered (`value`, `absent`, `locked` or `unavailable`) and never falls back to a file, an environment variable or another store.
 A Linux computer whose TPM can seal keeps its custody in files sealed under that TPM instead: a store chosen for that computer, never a fallback, and a sealed file the TPM cannot open reads unavailable, never absent.
 Each adapter can also remove a slot's item for Reset Infinitary (`docs/reset.md`) or, on Linux, retire the old head after a move, answering `removed`, `absent`, `locked` or `unavailable`.
-The standby lock's custody, under its own name, uses a third slot, `post-quantum`, for its ML-KEM half (`docs/devices.md`, "The post-quantum half").
-It also keeps a fourth, `forge-sign-ins`, the key a computer that runs work seals its own code-host sign-ins with (`docs/helper.md`, "Its own sign-ins").
+The standby lock's custody, under its own name, uses a slot of its own, `post-quantum`, for its ML-KEM half (`docs/devices.md`, "The post-quantum half").
+It also keeps `forge-sign-ins`, the key a computer that runs work seals its own code-host sign-ins with (`docs/helper.md`, "Its own sign-ins").
 
 On macOS, [`../src/main/host/darwinSecretCustody.ts`](../src/main/host/darwinSecretCustody.ts) keeps each slot as a generic password item in one keychain file it opens by its path, through Security.framework in the app's own process.
 The app aims it at the account's own login keychain, and a check at a scratch keychain file it made.
@@ -123,7 +129,12 @@ Linux custody therefore protects the sealed files and mediates requests through 
 A stronger boundary needs a separately proven custody design; a sandboxed app's per-application Secret portal alone does not isolate Infinitary's unrestricted crew shells.
 The app composes Linux custody with this boundary ("In the app").
 
-On Windows, [`../src/main/host/windowsSecretCustody.ts`](../src/main/host/windowsSecretCustody.ts) keeps each slot as a generic credential in Windows Credential Manager, named for the flavor's custody name and the slot (`Infinitary Secrets/root`, `Infinitary Secrets/authority-head`), through advapi32 in the app's own process.
+On Windows,
+[`../src/main/host/windowsSecretCustody.ts`](../src/main/host/windowsSecretCustody.ts) keeps each slot as a generic credential in Windows Credential Manager,
+named for the flavor's custody name and the slot (`Infinitary Secrets/root`,
+`Infinitary Secrets/authority-head`,
+`Infinitary Secrets/task-uses-head`),
+through advapi32 in the app's own process.
 Each is kept for this person on this PC alone (`CRED_PERSIST_LOCAL_MACHINE`), so a roaming profile never carries the root to another PC.
 Credential Manager opens with the person's Windows session and has no lock of its own: it never asks the person anything, and there is no Unlock gesture.
 A credential that is not there reads `absent`; any other refusal, such as a run outside a signed-in session where Windows keeps no credentials, reads `unavailable`, never `lost`.
@@ -156,7 +167,11 @@ When a probe still works, the restart card and Settings → Secrets offer **Reco
 Only an explicit recovery request locks the copy's collection if needed, checks it is locked, calls GNOME's password method and verifies that the same root item opened.
 GNOME accepts an unchecked password on an already open collection, so an ordinary Unlock or an open store never confirms recovery.
 A wrong password leaves the collection locked.
-`recoverSeal.ts` authenticates the home and every value with that copy, then stages a fresh generation through the restore writer, retaining history but resetting saved Allows, Always allowed and approving devices.
+`recoverSeal.ts` authenticates the home and every value with that copy,
+then stages a fresh generation through the restore writer,
+retaining history but resetting saved Allows,
+task allowances,
+Always allowed and approving devices.
 The writer checks the confirmed copy and the failed credential again before replacing the root and verifying the new seal.
 A locked GNOME copy can still take a password.
 A missing or unreadable copy, KWallet and KeePassXC instead need a backup or Start over with the computer's own confirmation.
@@ -223,7 +238,11 @@ On macOS the app composes the Keychain custody on the account's own login keycha
 First a silent Keychain process reads that file's lock, and when it is locked, or its lock cannot be read, a fresh one unlocks that same file by its path with macOS's own dialog: the app's own process touched the store silently first, so it can never show that dialog itself ([architecture](architecture.md), "The latch").
 Unlock never searches for the store holding an item, so it opens the file custody uses even when another keychain holds an item of the same name.
 Then one read of each slot in the app's own process, with the Keychain's dialog allowed, lets the person trust the app with an item again, a dialog the latch does not cover.
-Only the dialog's Always Allow trusts the app from then on: its default Allow hands the value once and changes nothing, so Unlock then reads each slot silently, as Secrets opens, and answers unlocked only when both reads work.
+Only the dialog's Always Allow trusts the app from then on:
+its default Allow hands the value once and changes nothing,
+so Unlock then reads each slot silently,
+as Secrets opens,
+and answers unlocked only when every read works.
 An Unlock that answers locked keeps Unlock on the ask card ("Asking to keep a secret") and in Settings, with a line saying to unlock again and choose Always Allow on each Keychain dialog.
 That read waits until the person answers, on one of Koffi's native worker threads, so the app's main thread keeps running while the dialog is up; silent custody calls take a few milliseconds and stay on the main thread.
 Whether the Keychain may show a dialog is one setting for the whole process, so every custody call in the process, of every custody name, Reset's removal of Chromium's window key included, waits for the one before it (`inKeychainTurn`): no silent call turns the dialog off under a waiting read or is allowed a dialog of its own, and each waits until the person answers.
@@ -254,8 +273,12 @@ The revision is derived when metadata is read, without changing existing records
 Metadata includes an environment label, which grants no authority.
 A record an earlier version sealed with project/computer discovery links keeps them inside its authenticated bytes: it still opens, its revision is unchanged, and the links are never read as metadata or written again.
 Replacing such a value writes the record without them.
-Removing or replacing a value invalidates the prepared program uses of that secret, including a reference removed and added again under the same displayed version (`secretWrites`, each secret's own count of writes); another secret's write leaves them.
-A prepared service use still ends on any secret's write or any saved change (`authorizationCurrent`), within its own 300-second end.
+Removing or replacing a value invalidates the prepared program uses of that secret (`SecretWrites`, each secret's own count of writes).
+That includes a reference removed and added again under the same displayed version.
+Another secret's write leaves them.
+The count rises before the file lands, so until the write or removal settles every reading of that secret's count differs from every other.
+A use prepared or checked meanwhile ends instead of sending the old value.
+A prepared service use ends when one of its own secrets is written or removed, or on any saved change (`authorizationCurrent`), within its own 300-second end; another secret's write leaves it.
 Prepared uses compare the sealed-record revision before consumption and after opening each value; an authentic record substituted at the same version cannot change an already reviewed use.
 A prepared use keeps each secret's name, environment label, reference and version from the record it read, so a later replacement never renames what its approval shows.
 This binds an edit or use to its record; it does not turn the value files into a rollback-proof store.
@@ -350,6 +373,26 @@ The host's writer (`HostCapabilities.secrets.clipboard`, `src/core/secrets/clipb
 On macOS (`darwinSecretClipboard.ts`) it writes through NSPasteboard for this Mac alone (`NSPasteboardContentsCurrentHostOnly`), so Universal Clipboard never carries it, with the nspasteboard.org Concealed and Transient markers that clipboard history tools skip; the clear compares the pasteboard's change count.
 On Windows (`windowsSecretClipboard.ts`) it writes through user32 with the formats that keep the text out of clipboard history and off the cloud clipboard and that clipboard monitors skip; the clear compares the clipboard's sequence number.
 On Linux (`linuxSecretClipboard.ts`) it writes through Electron's clipboard, which carries no such marker, so the row says a clipboard history tool may keep it, and a tool that shares the clipboard with other devices may carry it there; the clear compares a keyed digest of the clipboard's text.
+Beside a background run on Linux (`docs/run.md`,
+"The window opened beside it"),
+the run draws on a hidden display of its own,
+whose clipboard no desktop app reads,
+so the window opened beside it writes the value with its own writer (`OwnWindow.secretClipboard`,
+`src/core/ownWindow.ts`).
+The run asks that window with a single-use token alone,
+since the ask reaches every connection;
+the window's program takes the value once with `inf:own-window:secret-copy`,
+which the run answers only to the connection that said it is this computer's own window,
+and never to its page.
+The 90-second clear and Clear now ask the window to clear,
+and the window also clears its own write after `SECRET_COPY_SECONDS` and as it closes,
+even when the run can no longer ask (`BesideWindow`,
+`src/main/besideWindow.ts`).
+With no window open,
+or one from before it could,
+the run writes with its own writer as before;
+on a Mac and a Windows PC the run's own writer reaches the person's clipboard,
+so it always writes itself.
 A value that is not UTF-8 text writes nothing on any of them.
 What the person pastes it into can keep it; the clipboard's time limits only how long it waits there.
 
@@ -364,14 +407,18 @@ A paired window without that confirmation, enrollment or a home that supports si
 
 ### Asking in place
 
-Forget on a secret's row, Remove on a saved decision, Stop approvals on an approving device and Delete history ask on the row they are about, never on a card, so the window stays on Settings.
+Forget and either Crew use choice on a secret's row,
+Remove on a saved decision,
+Stop approvals on an approving device and Delete history ask on the row they are about,
+never on a card,
+so the window stays on Settings.
 The row's buttons turn into the question: its title, its sentences, Keep and the danger answer, as Remove project asks in Settings → Projects (`SecretQuestion.tsx`).
 Keep takes focus once the answers are ready, even if a change notification shows the question before the request finishes, so Enter never confirms by default.
 The controller still makes a one-time pass for each answer, as it does for a card, and carries the open question on the view (`question`, `secretQuestionSchema`): what it is about, its words and both passes.
 The page answers with the `answer` action on `inf:secrets:action`, naming the pass; the controller spends it once and runs that answer, checking the secret's exact version and revision, or the authority revision, as the card did.
 A pass the controller did not make, one already spent, one from before a restore, Start over or restart, and a card's offer sent as an answer do nothing; a question's pass sent as card chrome does nothing either.
 One question is open at a time in each window: starting another Secrets action there drops it and its passes, and so does closing its row or area or leaving Settings, which answers Keep.
-Remove and Stop approvals ask the system to confirm after the answer and save nothing when it is cancelled or fails; Forget and Delete history never ask it.
+Remove, Stop approvals and Crew use ask the system to confirm after the answer and save nothing when it is cancelled or fails; Forget and Delete history never ask it.
 When the first mate cannot confirm locally, its row starts a handoff to a reachable approving Mac that negotiated signed removals.
 That Mac shows the confirmation on its Secrets page, outside the originating row; if it already has a question, the handoff does not start and leaves that question intact.
 Keep returns focus to the button that asked; after Forget, focus moves to the next secret, or Add secret when none is left.
@@ -543,11 +590,17 @@ With no enrolled device, a fresh use raises no card at all ("On a computer that 
 `LocalApprovals.confirmEach` itself never asks the system to confirm while it answers that it cannot.
 Always allow asks the system once for two proofs (`LocalApprovals.confirmEach`): one for the shown use and one for the next authority revision, which sets every secret the use names to Always allowed ("Always allowed") and saves no rule for the exact run.
 The use starts first, because the setting meets this run and a saved decision that meets a waiting use ends it; the revision is saved as soon as the program has started (`approve` with `until: "launched"`), while the confirmation is fresh, so a run of any length keeps it.
+The yes is for that run:
+a use that ended before this press could start it,
+such as one cancelled or asked again while its prompt was open,
+saves nothing,
+and the card says the request is no longer waiting,
+or that something it would use changed.
 The setting outranks Ask, so every Ask rule on one of those secrets is dropped; a saved Never stays and still refuses.
 While the administrator's policy turns Always allowed off, the card offers no Always allow.
 The run stands whatever the save answers, and Settings says why its secrets were not set (`saveDecision` in `answersForUse.ts`): the decisions changed in between, the system's store answered locked or could not be reached, or the confirmation ran out before the run started.
 A save whose write throws has an unknown outcome, so Settings says the run was allowed and that Secrets could not confirm the save, never that no access was granted; the owner retires as after any rejected native write ("Protected rules"), and the next start keeps the rule only if the store took it.
-A card listing several uses saves nothing while a ticked row still waits, and comes back with that row.
+A card listing several uses saves nothing while a ticked row still waits, and comes back with that row; nor does it save once a ticked row ended before the press could start it.
 The rule's note holds the run in words (`runWords`), and the page and its cards say a decision in one sentence (`decisionWords`), such as "Always give Website deployment to /bin/sh deploy.sh --staging."
 Not now denies the use without a confirmation and raises no other card; it saves nothing, so the next run asks again, under a new `--id`, since the refused one answers its refusal again ("The crew's pre-check").
 Removing a decision from Settings asks on its row, naming it in the same sentence, and saves the remaining rules under fresh confirmation; a question asked against an older revision saves nothing.
@@ -575,12 +628,28 @@ A saved decision is never widened: an earlier exact-run Allow keeps matching onl
 The home confirms locally in its own window; an enrolled Mac or Windows PC confirms in its own window and signs the change.
 Setting Always allowed drops Ask rules on those secrets, since the setting outranks them.
 The Secrets card's Always allow runs the use and sets every secret it names to Always allowed under the card's one confirmation ("Saved decisions"); on a card of several uses it sets every secret the ticked rows name ("Uses that wait together").
-In Settings → Secrets, a secret's opened row shows Crew use with an Asks you or Always allowed button (the integration rule button, `ActionRule`) and the warning line "Any program your crew runs can use this key, on any of your computers, with no card.
+In Settings → Secrets,
+a secret's opened row shows Crew use with Asks you and Always allowed side by side (`GroupedPills`),
+the chosen one lit;
+its quiet status reads "Always allowed · " before its usual status.
+The warning "Any program your crew runs can use this key, on any of your computers, with no card.
 What receives it can keep or send it.
-Choose this only for a key with a spending cap at its provider."; its quiet status reads "Always allowed · " before its usual status.
-Add secret offers the same choice, starting at Asks you; choosing Always allowed saves the secret first and then sets it under its own confirmation, and a confirmation refused or cancelled leaves it saved at Asks you, saying so (`settingsSecretsSavedStillAsks`).
+Choose this only for a key with a spending cap at its provider." shows under the choice only while Always allowed is chosen, since it describes nothing under Asks you.
+Pressing Always allowed on the row asks there first ("Asking in place"),
+with that warning,
+and saves nothing until the person chooses Always allow and the system confirms (`askAlwaysOn`):
+the system's own prompt cannot carry the warning,
+since Linux shows its installed policy's fixed words.
+The answer checks the policy and the secret again, as either may change while the question waits.
+Add secret offers the same choice,
+starting at Asks you,
+and shows the warning as soon as Always allowed is chosen,
+so saving asks no second question;
+choosing Always allowed saves the secret first and then sets it under its own confirmation,
+and a confirmation refused or cancelled leaves it saved at Asks you,
+saying so (`settingsSecretsSavedStillAsks`).
 Turning it off asks on the row first, then saves without the secret under fresh confirmation, as Remove does ("Asking in place").
-The switch stays off in a view that cannot sign or whose home lacks `signed-secret-settings`.
+In a view that cannot sign or whose home lacks `signed-secret-settings`, both choices stay in sight, dimmed, and say why; Tab still reaches the chosen one and the arrows the other.
 
 A run whose every secret is Always allowed starts where it is, as a task's allowance does (`prepareRecipient`'s `inPlace`), so a script finds the files beside it; its program, or a script's interpreter, is still bound and hashed again right before it starts ("The recipient").
 On a computer that runs work, the home's inject answer then carries `inPlace: true` and that computer binds the run again in place, as for an allowance ("On a computer that runs work").
@@ -589,7 +658,15 @@ The crew's served validation rule says the same (`RIGOR_SAFETY`, `src/core/promp
 On a computer that runs work, the home's check and inject answers carry the same `allowedBy: "setting"` to a computer whose build lists `secret-always-allowed`, which passes it to the crew's answer there; an older computer's strict schema never meets the field, so its crew hears a plain `allow` (`withoutAllowedBy`, `usesForComputer`).
 The journal's requested line for such a use carries `bySetting: true`, and Use history marks it "Allowed by your setting" in place of its approval words.
 
-The administrator's `disableSecretsWithoutAsking` policy (`docs/managed-policy.md`) turns the choice off in Settings, where the button says why and the policy's line names its sources, drops "Always allowed" from each row's status, takes Always allow off the Secrets card, and stops every saved Always allowed from applying (`ProtectedSecrets`' `standing`), so each such use asks; a run waiting to start that the setting allowed stops when the policy turns on, since the last authorization check evaluates again.
+The administrator's `disableSecretsWithoutAsking` policy (`docs/managed-policy.md`) turns the choice off in Settings,
+where both choices say why and the policy's line names its sources,
+drops "Always allowed" from each row's status,
+hides the warning while the saved choice stays lit,
+takes Always allow off the Secrets card,
+and stops every saved Always allowed from applying (`ProtectedSecrets`' `standing`),
+so each such use asks;
+a run waiting to start that the setting allowed stops when the policy turns on,
+since the last authorization check evaluates again.
 Turning the policy off again brings the saved list back as it was.
 Copy value still asks for confirmation on each press ("Copying a value").
 Replace keeps the setting; Forget drops it, and the forgotten secret's reference is never given to a new secret (`namedSecrets`), so a new secret never inherits it.
@@ -623,7 +700,9 @@ Only this time, Allow for each task and Always allow check every ticked row firs
 The rows then start oldest first, each awaited only until its program begins, so a long first run never holds a later row's proof past its window; every row the press read unticked ends `denied`, which its crewmate hears.
 A press that ticks no row is refused (`nothing-ticked`) and the card stays; a box read as anything but ticked or unticked runs nothing.
 A row a window sends no reading of, as from a window that draws no box, counts as ticked, as on an integration card.
-Allow for each task grants each ticked row its own task's allowance ("Allow for this task"); Always allow sets every secret a ticked row names to Always allowed in one authority revision under the same confirmation, once every ticked row has started.
+Allow for each task grants each ticked row its own task's allowance ("Allow for this task");
+Always allow sets every secret a ticked row names to Always allowed in one authority revision under the same confirmation,
+once this press has started every ticked row.
 Allow for each task and Always allow show only when every row offers them; phones keep the computer-only link for Always allow.
 Not now refuses every row it listed without asking the system.
 A row that ends, by a cancel, its task closing or a fact it binds changing, leaves the card, which is drawn again with the rest or taken down with the last.
@@ -647,10 +726,43 @@ A phone signs at most a task allowance.
 An approving Mac or Windows PC can also sign Always allow or Allow for 10 minutes.
 It covers a run on this computer, or on a computer that runs work whose build lists `secret-task-yes-elsewhere` ("On a computer that runs work"); a computer without that change keeps a card with Only this time and Always allow, since it would run the next run from private copies.
 One press asks the system once (`ProtectedSecrets.confirmTaskUse`), for a proof bound to the use's digest and the task, or a device's task decision gives a proof spent only as a task yes (`RemoteApprovals.spendTask`), and either grants the allowance once the use is approved (`TaskUses` in `src/core/secrets/taskUses.ts`).
-The allowance is held only in the protected owner's memory and binds the task, the computer the programs run on (this one, or a computer that runs work by its device id), and each secret at its exact version and record, and no program, so a yes for one computer never covers another, and a task moved to another computer asks again.
+The allowance binds the task,
+the computer the programs run on (this one,
+or a computer that runs work by its device id),
+and each secret at its exact version and record,
+and no program,
+so a yes for one computer never covers another,
+and a task moved to another computer asks again.
 A task holds one allowance on each computer: a later Allow for this task in the same task there adds its secrets to it, and a run is covered when every secret it names is in it at the record the run uses, so a run naming one of two allowed secrets runs too, and one that adds a secret the task was not allowed asks.
 Those records are the ones the use prepared and the card showed, still saved by version and revision when the confirmation returns; a secret removed and added again meanwhile, at the same version, grants nothing.
-It ends when the task closes, the app restarts, Secrets is restored or started over, or the person presses End access on a secret's row, which ends it for every secret it covers; a secret replaced or forgotten drops out of it, and the others it covers stay covered.
+It ends when the task closes,
+Secrets is restored or started over,
+or the person presses End access on a secret's row,
+which ends it for every secret it covers;
+a secret replaced or forgotten drops out of it,
+and the others it covers stay covered.
+It holds through restarts of Infinitary (INF-17050,
+the captain's choice):
+the protected owner saves every allowance in `<userData>/secrets/task-uses.json`,
+sealed with a key of its own,
+and keeps that record's digest in native custody (`SavedTaskUses` in `src/core/secrets/savedTaskUses.ts`).
+The file names tasks, computers, programs and secret references, and never a value.
+Any program of this user can write the file,
+so it counts only while its seal checks and its digest is the one custody holds:
+an edited file,
+or an older one put back after its allowance ended,
+covers nothing and asks again,
+and that start saves an empty record.
+Custody takes the new digest before the file is written, so a stop between the two costs a card and never brings an ended allowance back.
+An end covers nothing from the moment it is made, and End access, a replaced or forgotten secret and a task's close each answer once the end was saved or refused.
+Custody alone decides whether an end lasts: once it took the new digest, an end whose file the disk refused still holds after a restart.
+When custody refused it, Settings says that End access could not be saved and that the access may come back when Infinitary restarts.
+A task that closed while Infinitary was not running,
+or while Secrets were locked,
+loses its allowance as Secrets opens,
+even if it is open again by then:
+the owner reads the close from the task's saved history (`TaskService.closedSince`).
+A digest custody cannot read, as while a keyring is locked, reads as no allowance, and one that could not be saved holds until Infinitary stops.
 The use on the card runs where it is too (INF-7917's plan, the captain's choice): once the press grants the allowance, the owner binds the same run again in place and starts that, and when its facts or operation key differ from the card's it starts nothing and ends invalidated.
 On a computer that runs work, the home's values carry `inPlace` to a computer that lists `secret-first-run-in-place`, which binds the run again in place the same way; one without the change starts that first run from its private copies.
 A later run of any program with those secrets from that task needs no card and runs the script where it is, so the files beside it load (`prepareRecipient`'s `inPlace`).
@@ -941,7 +1053,27 @@ From then on, where Hello cannot be asked, the PC counts as unable to confirm (`
 Until that entry, after the person cancels or types something instead, and for a domain or Microsoft Entra account, whose password this PC does not keep, the PC counts as able to confirm and asks again.
 The password stays in a buffer filled with zeros once Windows checked it, and the dialog's own answer is filled with zeros before Windows frees it.
 A confirmation becomes an in-process proof bound to one use's digest and expiry, spent once and never saved, so no approval survives a restart.
-A confirmation's window is 300 seconds from when it is asked; a task's ask itself waits for the captain ("A waiting ask"), and any other use ends after 300 seconds.
+A confirmation's window is 300 seconds from when its press's turn starts; a task's ask itself waits for the captain ("A waiting ask"), and any other use ends after 300 seconds.
+
+The allows on a use card that ask this computer's own confirmation take turns, one press at a time (`inPressTurn` in `pressTurns.ts`).
+Each reads when its turn starts,
+never when it was pressed,
+whether its use still waits,
+the window its confirmation gets and the decision Always allow would save,
+so a press waiting behind another's prompt keeps its whole window and builds on what the earlier press saved.
+From the press until it is answered,
+the card offers only Not now and says a system prompt is asking for the person's fingerprint or password (`secretsApprovalPromptOpen`),
+and the status line in Settings → Secrets says the same.
+A confirmation nobody answers ends with the first window among what it confirms,
+or as soon as what it would approve no longer waits,
+such as when Not now or a device refuses the use,
+the crew cancels or asks again,
+or its task closes (`LocalApprovals.confirmEach`,
+which checks every half second):
+it approves nothing,
+and a use still waiting gets its card back with every answer.
+On Windows that also takes Windows Hello's prompt down (`IAsyncInfo.Cancel`), and a confirmation that ended while it waited behind another prompt is never shown.
+Windows' password dialog, Touch ID and polkit give the app no way to take theirs down, so theirs stays until the person answers it, and that late answer approves nothing.
 A computer that cannot confirm the person, such as a headless start, refuses local approval and waits; it still serves saved rules and remote decisions.
 
 ## Remote decisions
@@ -1123,10 +1255,13 @@ It is local evidence, not an immutable audit log.
 
 These remain unproven in the app:
 
-- Saved decisions, phone approvals, history export and storage use, and End access against native custody, beyond the journeys' disposable custody.
+- Saved decisions, saved task allowances, phone approvals, history export and storage use, and End access against native custody, beyond the journeys' disposable custody.
 - An Allow from a real iPhone or iPad, whose Secure Enclave key and Face ID, Touch ID or passcode only a device has.
 - An Allow from a second Mac's real Touch ID and Keychain, and a program run on a real computer that runs work over its work route.
-- An Allow on a real Windows PC through Windows Hello or the Windows password, which only a person at the PC can answer.
+- An Allow on a real Windows PC through Windows Hello or the Windows password,
+  which only a person at the PC can answer,
+  and Windows Hello's prompt coming down when its confirmation ends unanswered:
+  the checks drive `IAsyncInfo.Cancel`'s caller through a stand-in.
 - An Allow or signed removal from a Windows PC set up to approve, through a real Windows Hello press: the checks reach `KeyCredentialManager` on the Windows check's machine, which has no Windows Hello, and drive the signer through a stand-in holding a real RSA-2048 key; whether Windows Hello's dialog stands in front of the app's window, which no interop for `KeyCredentialManager` can name, is unproven too.
 - Copy value's writers on a real Windows PC and a real Linux desktop: their checks drive the writing and clearing rules through stand-ins of user32's calls and of Electron's clipboard, not Windows' clipboard history and cloud clipboard or a desktop's clipboard.
 - Each consumer migration in the register below.
@@ -1142,7 +1277,11 @@ History stays until the captain deletes it, with export and a clear storage-use 
 History records metadata, not values or full request bodies, and is not immutable audit evidence.
 Shell support includes exact one-off commands/scripts and reusable reviewed scripts, never implicit evaluation of an arbitrary command string.
 New secret policy is Ask; Never overrides Ask, then Allow, with all required secrets evaluated conjunctively.
-Fresh human authentication, a 300-second window on each confirmation and one-use program approval remain required; a task's ask waits for the captain, and Allow for this task is the one program yes beyond one use, held in memory for one task ("Allow for this task").
+Fresh human authentication,
+a 300-second window on each confirmation and one-use program approval remain required;
+a task's ask waits for the captain,
+and Allow for this task is the one program yes beyond one use,
+kept for one task until it closes ("Allow for this task").
 The optional 600-second/20-use permission applies only to supported brokered reads through the protected owner, not unrestricted commands or renewal.
 Settings → Secrets exposes searchable metadata with each secret's last use, saved decisions, phone approvals, history and recovery, trusted Add/Replace, End access and export/storage display through the host seam, which the app fills on macOS, Linux and Windows.
 Without that capability, Settings offers a Secrets tab only where the first mate's computer keeps task browsers, holding Signed-in sites alone under one line naming that computer and saying it keeps no protected secrets, and command search offers Open Secrets only then (`secretsTabOf`, `readSecretsOffer`; INF-15602's plan, the captain's pick "A Secrets tab holding only Signed-in sites"); Move from another tool and every other act on secrets stay off: nothing a person can open and not use.

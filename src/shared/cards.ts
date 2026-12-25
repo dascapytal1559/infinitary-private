@@ -76,7 +76,7 @@ export const cardAuthorSchema = z.enum(["crewmate", "firstmate", "host"]);
 export type CardAuthor = z.infer<typeof cardAuthorSchema>;
 
 /**
- * The tags `isPreviewBody` reads, in document order: a comment, a script or
+ * The tags `bodyShape` reads, in document order: a comment, a script or
  * style element with its raw text (so a `</figure>` inside a script string
  * closes nothing, as in the browser), or a figure or canvas tag.
  */
@@ -85,8 +85,9 @@ const PREVIEW_TAGS =
 
 /**
  * What a body brings of its own: a style sheet, and controls of its own (a
- * `<canvas>`, or a `<script>` outside every `<figure>`). A script inside a
- * figure only makes that figure move (FI3-796, the captain's yes).
+ * `<canvas>` or a `<script>` outside every `<figure>`). A script inside a
+ * figure only makes that figure move (FI3-796, the captain's yes), and a
+ * canvas there only draws it (INF-16969).
  */
 function bodyShape(body: string): { styled: boolean; playable: boolean } {
   let figures = 0;
@@ -94,7 +95,7 @@ function bodyShape(body: string): { styled: boolean; playable: boolean } {
   for (const [, raw, close, tag] of body.matchAll(PREVIEW_TAGS)) {
     const name = (raw ?? tag ?? "").toLowerCase();
     if (name === "style") styled = true;
-    if ((name === "canvas" && !close) || (name === "script" && figures === 0)) {
+    if (figures === 0 && ((name === "canvas" && !close) || name === "script")) {
       return { styled, playable: true };
     }
     if (name === "figure") figures = close ? Math.max(0, figures - 1) : figures + 1;
@@ -103,10 +104,11 @@ function bodyShape(body: string): { styled: boolean; playable: boolean } {
 }
 
 /**
- * Whether a body is a preview rather than prose: a style sheet or controls
- * of its own. It is markup first, so the Firstmate's context line quotes no
- * excerpt from it (core/orchestrator/firstmateContext.ts) and no change bar
- * marks it (core/orchestrator/cardChanges.ts). A shape test, never a kind.
+ * Whether a body lays out as a preview: a style sheet or controls of its
+ * own. Only layout reads it - the card asks to be wide (core/pi/cardWidth.ts)
+ * and, maximized, keeps the layout its author wrote (`data-inf-maximized`).
+ * Everything that reads the body as copy asks `isPlayableBody`. A shape
+ * test, never a kind.
  */
 export function isPreviewBody(body: string): boolean {
   const shape = bodyShape(body);
@@ -114,12 +116,16 @@ export function isPreviewBody(body: string): boolean {
 }
 
 /**
- * Whether a body is a playable preview, running controls of its own: a press
- * on one of its drawings opens nothing, and a drawing opens as a picture only
- * when the body's own script asks with `inf.picture`. It decides nothing
- * about questions: a named control is a question
- * on every card (INF-8777). A style sheet alone does not make a body
- * playable (INF-5452).
+ * Whether a body is a playable preview, running controls of its own: it is
+ * markup first, so no change bar marks it (core/orchestrator/cardChanges.ts),
+ * a revision compares it whole rather than by its questions
+ * (`askedChange`, ./quietRevision), the first mate's context lines quote no
+ * excerpt from it (core/orchestrator/firstmateContext.ts), a run card draws
+ * it as no row (core/orchestrator/runCards.ts), and a press on one of its
+ * drawings opens nothing unless the body's own script asks with
+ * `inf.picture`. It decides nothing about questions: a named control is a
+ * question on every card (INF-8777). A style sheet alone does not make a
+ * body playable (INF-5452, INF-16969).
  */
 export function isPlayableBody(body: string): boolean {
   return bodyShape(body).playable;
@@ -977,9 +983,18 @@ export const revisionTargetSchema = z.strictObject({
     .int()
     .nonnegative()
     .max(REVISION_TARGETS_MAX + 1),
+  /** The link's words in English, for a reader that words nothing itself. */
   label: z.string().max(160),
   region: z.enum(["body", "title", "buttons", "whole", "preview"]),
   start: z.number().int().nonnegative().optional(),
+  /**
+   * The fact a body link's English was worded from when the app named the
+   * place itself - an unheaded change's number, a repeated heading's number,
+   * a heading with no words - so the window words it in its own language
+   * (`revisionTargetWords`, `revision-link-said.md`). A heading's own words
+   * carry none: they stay as their author wrote them.
+   */
+  said: saidSchema.optional(),
 });
 export type RevisionTarget = z.infer<typeof revisionTargetSchema>;
 export const cardRevisionSchema = z.strictObject({

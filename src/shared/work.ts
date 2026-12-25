@@ -23,7 +23,7 @@ import {
   placementFactsRequestSchema,
 } from "./placement";
 import { privateSiteSchema } from "./privateSites";
-import { reasoningSchema } from "./reasoning";
+import { persistentAskSchema, persistentSelectionSchema, reasoningSchema } from "./reasoning";
 import { runbookSkillFilesSchema, servedRunbookSchema } from "./runbooks";
 import { sourceIdentitySchema } from "./selfSource";
 import { inputReadEventSchema, SESSION_IMAGES_MAX } from "./sessionOrders";
@@ -57,6 +57,7 @@ import { updateSaveOrders } from "./workUpdate";
 
 export { type PlacedCardAnswer, placedCardAnswerSchema, placedCardSchema } from "./workCards";
 export {
+  COMMITS_UNDER_READ,
   SINCE_READ_COMMITS,
   SINCE_READ_PATHS,
   type SinceRead,
@@ -242,6 +243,11 @@ export const placedSpecSchema = z.object({
   homeSource: sourceIdentitySchema.optional(),
   /** Resolve the home’s saved speed before each request; eligibility stays on this computer. */
   speed: z.boolean().optional(),
+  /**
+   * Read the home's Persistent ask before each request (`inf:work:persistent`);
+   * whether the account's list names Persistent is read on this computer.
+   */
+  persistent: z.boolean().optional(),
   binding: z.object({
     backend: z.enum(["pi", "claude", "antigravity"]),
     accountId: z.string().min(1).max(256).optional(),
@@ -434,6 +440,8 @@ export const placedEventSchema = z.union([
     z.object({
       type: z.literal("context_compacted"),
       turn: z.enum(["goes-on", "unknown"]).optional(),
+      /** Pi's overflow recovery folded to send the refused request again (`fold-retry.md`). */
+      retry: z.literal(true).optional(),
     }),
     z.object({ type: z.literal("request_started") }),
     inputReadEventSchema,
@@ -545,6 +553,16 @@ export const workRequests = {
     effect: "read",
     request: asked({ model: modelRefSchema }),
     response: crewSpeedSchema,
+  },
+  "inf:work:persistent-note": {
+    effect: "change",
+    request: asked({ model: modelRefSchema, selection: persistentSelectionSchema }),
+    response: doneSchema,
+  },
+  "inf:work:persistent": {
+    effect: "read",
+    request: asked({ model: modelRefSchema }),
+    response: persistentAskSchema,
   },
   /**
    * What a bare task command shows of its task (`task-command-facts.md`;

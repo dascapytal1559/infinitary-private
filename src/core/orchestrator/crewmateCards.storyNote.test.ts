@@ -16,6 +16,7 @@ import {
   splitSettleFacts,
 } from "@shared/cards";
 import type { ChangePresentation } from "@shared/changePresentation";
+import * as m from "@shared/i18n/messages.generated";
 import { SAID_MARK } from "@shared/i18n/said";
 import { describe, expect, it, vi } from "vitest";
 import {
@@ -28,6 +29,7 @@ import {
   reboot,
   SETTLE_MERGE,
   type SetupExtras,
+  settleLines,
   setup,
   tick,
 } from "../../../tests/helpers/crewHarness";
@@ -98,6 +100,30 @@ const MERGE_ACTION = { id: "merge", effect: SETTLE_MERGE };
  * own in its place (INF-671) and so is no second card of the task.
  */
 const besideLanded = (cards: Card[]) => cards.filter((card) => !isLandedCard(card.id));
+
+/** A saved story for a local-only project's change, the merge card's body. */
+const LOCAL_STORY: ChangePresentation = {
+  version: 1,
+  taskId: "",
+  revision: 1,
+  destination: { kind: "local", project: "repo-meter" },
+  title: "The upload survives restart",
+  base: "5ca2d466ee21f9733827383f23df81f3874e0d10",
+  head: "5ca2d466ee21f9733827383f23df81f3874e0d10",
+  why: ["Confirmed uploads must not be sent twice."],
+  whatChanged: ["The task keeps each confirmed receipt."],
+  before: ["Restart lost the receipt."],
+  after: ["Restart reuses the receipt."],
+  views: [],
+  noPicture: "This changes upload recovery, not a visible view.",
+  verification: ["Restart recovery passed."],
+  risk: METER_RISK,
+  requiredActions: [],
+  unfinished: [],
+  projectText: "",
+  assets: [],
+  pictures: [],
+};
 
 describe("a crewmate's published story shows on a note and merges from its card", () => {
   // INF-547, the captain's direction C: a task that merges on its own shows
@@ -1242,6 +1268,70 @@ describe("a crewmate's published story shows on a note and merges from its card"
       actor: "captain",
       text: "Merged #1 on GitHub.",
     });
+  });
+
+  // Outside issue #1408: the same refusal, by a crewmate's wait on the
+  // captain that names no card, read "Cannot merge: something went wrong -
+  // try again" in Activity.
+  it("names the crewmate's wait in Activity when it refuses the app's local merge (#1408)", async () => {
+    const crewmate = fakeCrewmate();
+    const story = LOCAL_STORY;
+    const head = story.head;
+    const harness = setup(crewmate, {
+      completionPresentation: async () => ({
+        title: story.title,
+        body: presentationCardBody(story),
+        riskDeclaration: story.risk,
+        requiredActions: story.requiredActions,
+        pictures: story.pictures,
+      }),
+      validateLocalStory: async () => head,
+    });
+    const { supervisor, tasks, specs, workspace } = harness;
+    (workspace.taskWorkStatus as ReturnType<typeof vi.fn>).mockResolvedValue({
+      dirty: false,
+      unlandedCommits: 1,
+    });
+    // The land throws the merge boundary's refusal, as `landTaskWork` does.
+    const land = workspace.landTaskWork as ReturnType<typeof vi.fn>;
+    land.mockImplementation(
+      async (_work: unknown, beforeDispatch?: (at?: string) => string | undefined) => {
+        const refusal = beforeDispatch?.(head);
+        if (refusal) throw new Error(refusal);
+        return { mode: "fast-forward", into: "main" };
+      },
+    );
+    const { taskId } = await supervisor.intake.commission({
+      title: "Share the completed change",
+      intent: intentOf("share the same story"),
+      shape: { rigor_ask: "quick" },
+    });
+    await tick();
+    vi.spyOn(supervisor.facts, "taskDelivery").mockReturnValue("local-only");
+    vi.spyOn(supervisor.facts, "taskAutonomy").mockReturnValue(true);
+    tasks.delivery.updateChangePresentation(taskId, () => ({
+      revisions: [{ ...story, taskId }],
+      receipts: [],
+      completion: { revision: 1, head, contentHash: "fixture-story-content" },
+    }));
+    seedDelivery(tasks, taskId, { ci: "green" });
+    await bindTool(EMIT_CARD_TOOL, specs[0] as CrewmateSpec).run({
+      id: "meter-story",
+      title: "Ignored",
+      presentation: 1,
+      actions: [MERGE_ACTION],
+    });
+    await specs[0]?.onReport?.("The change is ready.", undefined, {
+      wait: { reason: "merge the change" },
+    });
+    crewmate.finishPrompt();
+    await vi.waitFor(() => expect(land).toHaveBeenCalledTimes(1));
+    await vi.waitFor(() =>
+      expect(settleLines(tasks, taskId).at(-1)).toBe(
+        m.settleCannotMerge({ problem: m.settleHoldCrewmateWaiting() }),
+      ),
+    );
+    expect(tasks.get(taskId)?.status).not.toBe("done");
   });
 
   /**

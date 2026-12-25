@@ -1,39 +1,4 @@
 ---
-source:
-  start:
-    "db66a3082a8aaf6b"
-  "#where-your-secrets-live":
-    "004ec17021ff1c10"
-  "#keep-a-secret":
-    "8e559d5b98643e7a"
-  "#when-a-crewmate-needs-one-you-have-not-kept":
-    "2d0a0e30b49fc07e"
-  "#copy-a-value":
-    "d116053e95963140"
-  "#allow-a-use":
-    "692c4a07cffad99e"
-  "#when-several-runs-wait":
-    "93db47a9d10cc745"
-  "#saved-decisions":
-    "7da78f952c1c3a02"
-  "#always-allowed":
-    "8d60a801a9ee8e4c"
-  "#approve-from-your-phone":
-    "5a6f3b0d1431ae7a"
-  "#move-secrets-from-another-tool":
-    "7d70b65ca7f3fe05"
-  "#keys-for-your-integrations":
-    "e33fcbf98aab9345"
-  "#use-history-and-backups":
-    "6726f8e21a993e0e"
-  "#when-your-computer-cannot-confirm-you":
-    "c37dafdcde97b615"
-  "#when-secrets-cannot-open":
-    "a294734523c7b55a"
-  "#signed-in-sites":
-    "f344ddb68beb9138"
-  "#when-your-first-mate-moves":
-    "29256653bbb56725"
 title: Secretos
 description: Guarda las contraseñas y claves que necesita tu tripulación, permite cada uso en una tarjeta y mira qué las usó.
 ---
@@ -42,8 +7,8 @@ Secretos guarda las contraseñas y claves que tu tripulación necesita para su t
 Un tripulante usa un secreto por su nombre, y solo después de que permites ese uso.
 Cada valor va directamente a Secretos en tu computadora: ni el primer oficial ni la tripulación lo reciben, y se queda oculto salvo que lo copies tú mismo.
 
-<img class="picture-dark" src="/pictures/secrets-dark.webp" alt="Configuración, sección Secretos: tres secretos protegidos, la clave de correo del boletín para Production, la contraseña de la base de datos de la tienda para Staging y la clave del servicio del tiempo para Personal, ninguno usado todavía, la fila de la contraseña de la base de datos de la tienda abierta en Copy value, Replace y Forget, con Search secrets, Add secret, Move from another tool y Access, history &amp; recovery, y una lista Signed-in sites vacía debajo." width="1164" height="596" />
-<img class="picture-light" src="/pictures/secrets-light.webp" alt="Configuración, sección Secretos: tres secretos protegidos, la clave de correo del boletín para Production, la contraseña de la base de datos de la tienda para Staging y la clave del servicio del tiempo para Personal, ninguno usado todavía, la fila de la contraseña de la base de datos de la tienda abierta en Copy value, Replace y Forget, con Search secrets, Add secret, Move from another tool y Access, history &amp; recovery, y una lista Signed-in sites vacía debajo." width="1164" height="596" />
+<img class="picture-dark" src="/pictures/secrets-dark.webp" alt="Configuración, sección Secretos: tres secretos protegidos, la clave de correo del boletín para Production, la contraseña de la base de datos de la tienda para Staging y la clave del servicio del tiempo para Personal, ninguno usado todavía, la fila de la contraseña de la base de datos de la tienda abierta en Uso por la tripulación, con Te pregunta elegida junto a Siempre permitida, y en Copy value, Replace y Forget, con Search secrets, Add secret, Move from another tool y Access, history &amp; recovery, y una lista Signed-in sites vacía debajo." width="1186" height="667" />
+<img class="picture-light" src="/pictures/secrets-light.webp" alt="Configuración, sección Secretos: tres secretos protegidos, la clave de correo del boletín para Production, la contraseña de la base de datos de la tienda para Staging y la clave del servicio del tiempo para Personal, ninguno usado todavía, la fila de la contraseña de la base de datos de la tienda abierta en Uso por la tripulación, con Te pregunta elegida junto a Siempre permitida, y en Copy value, Replace y Forget, con Search secrets, Add secret, Move from another tool y Access, history &amp; recovery, y una lista Signed-in sites vacía debajo." width="1186" height="667" />
 
 ## Dónde viven tus secretos {#where-your-secrets-live}
 
@@ -134,7 +99,7 @@ Luego elige:
 
 - **Solo esta vez** da el secreto solo a esta ejecución.
 - **Permitir para esta tarea** lo da a esta ejecución, y deja que cualquier programa de esa tarea vuelva a usar los mismos secretos hasta que la tarea se cierre, con cualquier argumento o script.
-  Dura hasta que la tarea se cierra, Infinitary se reinicia, reemplazas el secreto o pulsas **Terminar acceso** en la fila del secreto en Configuración → Secretos.
+  Se mantiene aunque Infinitary se reinicie, hasta que la tarea se cierra, reemplazas el secreto o pulsas **Terminar acceso** en la fila del secreto en Configuración → Secretos.
   Solo se ofrece para la tarea de un tripulante, y nunca para un secreto configurado para preguntar cada vez.
   También puedes elegirlo en un teléfono, Mac o PC con Windows que aprueba usos de secretos, para que una serie de ejecuciones de una tarea te pregunte una sola vez.
   Cuando el programa se ejecuta en otra computadora que ejecuta trabajo, cubre solo las ejecuciones de esa tarea en esa computadora, y la línea junto al botón nombra la computadora.
@@ -183,9 +148,9 @@ Un secreto en **Siempre permitida** lo usa sin tarjeta cualquier programa que ej
 Conviene para una clave cuyo proveedor limita lo que puede gastar, como una clave de API con un límite de uso, donde aprobar cada uso solo te frena.
 Lo que la recibe puede guardarla o enviarla, así que elige esto solo para una clave con límite de gasto en su proveedor.
 
-Abre la fila del secreto en Configuración → **Secretos** y pulsa **Te pregunta** para cambiarlo a **Siempre permitida**; tu computadora te pide confirmar.
-Su fila muestra entonces «Siempre permitida» antes de su último uso.
-Pulsa **Siempre permitida** para volver atrás: la fila pregunta «¿Preguntar antes de usarlo?», y luego tu computadora te pide confirmar.
+Abre la fila del secreto en Configuración → **Secretos** y pulsa **Siempre permitida** junto a **Uso por la tripulación**: la fila dice qué riesgo supone, y cuando eliges **Permitir siempre** tu computadora te pide confirmar.
+Su fila muestra entonces «Siempre permitida» antes de su último uso y mantiene esa advertencia bajo la opción.
+Pulsa **Te pregunta** para volver atrás: la fila pregunta «¿Preguntar antes de usarlo?», y luego tu computadora te pide confirmar.
 En un Mac o PC con Windows vinculado que aprueba usos de secretos también puedes activar o desactivar esta opción, quitar una decisión guardada o detener las aprobaciones.
 
 Un uso con varios secretos se ejecuta sin tarjeta solo cuando todos están en Siempre permitida.

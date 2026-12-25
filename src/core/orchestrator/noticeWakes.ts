@@ -35,7 +35,7 @@ import { appTool, seatTool } from "../axi/appToolWords";
 import type { CorrectionInput, CorrectionReview } from "../decisions/correctionTypes";
 import type { ForgeReadiness } from "../forge";
 import type { FreezeLine } from "../freeze/freezeRecorder";
-import type { FreezeLocation, VersionSummary } from "../freeze/freezeTally";
+import type { FreezeLocation, SampledStall, VersionSummary } from "../freeze/freezeTally";
 import { capWithOverflow } from "../overflow";
 import { failingReadWords } from "../personal/panelReadWords";
 import type { DiskWarningVolume } from "../placed/diskWarning";
@@ -344,6 +344,16 @@ export type NoticeFacts =
     }
   | {
       /**
+       * A start-now the first mate asked for started no batch (docs/forge.md, "Batch controls"):
+       * the ask was answered before the batch formed, so its end is told here.
+       */
+      kind: "batch-start-failed";
+      project: { id: string; name: string };
+      /** Why, in English, or as the host or git said it. */
+      reason: string;
+    }
+  | {
+      /**
        * A batch's checks passed at its version half an hour ago or more with nothing holding
        * it, and it has not merged (#1941; docs/forge.md, "A batch whose checks passed"):
        * each merge failed with a passing error, or the host never read it ready to merge.
@@ -606,18 +616,24 @@ export type NoticeFacts =
     }
   | {
       /**
-       * The Firstmate's seat moved on the captain's click (W1 S9): the first
-       * turn after the move is told where it answers now, and - when the
-       * move changed sessions - what the host saw of the turns it cannot
-       * read back (`seatDigest.ts`, bounded there).
+       * The Firstmate's seat moved, on the captain's choice (W1 S9) or the
+       * app's own: the first turn after the move is told where it answers
+       * now, and - when the move changed sessions - what the host saw of the
+       * turns it cannot read back (`seatDigest.ts`, bounded there).
        */
       kind: "seat-moved";
       from: WakeSeat;
       to: WakeSeat;
       /**
-       * Why it moved, when not only on the captain's word: what paused the
-       * seat it left, or its instructions changing under a session that
-       * cannot serve them on resume.
+       * Who chose where the seat went. Absent on a wake queued before this
+       * was recorded, which then names nobody.
+       */
+      by?: SeatMover;
+      /**
+       * Why it left, when a fact beyond that choice says so: what paused the
+       * seat, its provider no longer serving the first mate, or its
+       * instructions changing under a session that cannot serve them on
+       * resume.
        */
       reason?: SeatMoveReason;
       /** The conversation carried over: the new seat resumed the same session. */
@@ -642,8 +658,11 @@ export const POLICY_GUIDANCE_HEADING =
 /** A seat as a wake names it: the provider's name and the model id. */
 export type WakeSeat = { provider: string; model: string };
 
-/** Why the seat moved, beyond the captain's word. */
-export type SeatMoveReason = SeatPauseClass | "instructions";
+/** Who chose where a moved seat went. */
+export type SeatMover = "captain" | "app";
+
+/** Why the seat left where it was, beyond who chose the move. */
+export type SeatMoveReason = SeatPauseClass | "crew_only" | "instructions";
 
 /** The welcome wake's words for a captain new to cards; a scripted stand-in recognizes them. */
 export const WELCOME_WAKE_WORDS = "has never seen a card";
@@ -699,6 +718,27 @@ function freezeLocationLine(location: FreezeLocation, place: number): string {
   return `${place}. ${location.stalls} stalls, ${location.stallMs} ms in all, ${location.cpuMs} ms processor time, longest ${location.longestMs} ms, first ${location.firstAt}, last ${location.lastAt}${marks.length ? `, ${marks.join(", ")}` : ""}: ${path}`;
 }
 
+function sampledStallLine(stall: SampledStall, place: number): string {
+  const path = stall.frames
+    .map(
+      (frame) =>
+        `${frame.name}${frame.offset === undefined ? "" : ` + ${frame.offset}`} (${frame.library})`,
+    )
+    .join(" <- ");
+  // i18n-exempt: a wake served to the first mate, never shown to a person
+  const length = stall.wallMs === undefined ? "never finished" : `${stall.wallMs} ms`;
+  const innermost = stall.frames[0]?.samples ?? 0;
+  // i18n-exempt: a wake served to the first mate, never shown to a person
+  return `${place}. ${length}, began ${stall.at}, incident ${stall.incidentId}, innermost frame in ${innermost} of ${stall.samples} stacks: ${path}`;
+}
+
+/** The native stacks of a version's sampled stalls, or nothing when it has none. */
+function sampledStallWords(sampled: VersionSummary["sampled"]): string {
+  if (!sampled?.length) return "";
+  // i18n-exempt: a wake served to the first mate, never shown to a person
+  return `Native stacks of the main thread, each sampled inside a stall that had gone seconds with no JavaScript frame read, unfinished and longest first; innermost first, each name with the bytes past its start and its library (a very large number of bytes means that library ships without the function's own name, so the name is only the nearest one before it). Carry them into the brief beside the locations:\n${capWithOverflow(sampled.map((stall, index) => sampledStallLine(stall, index + 1)).join("\n"), "freeze-native-stacks")}\n`;
+}
+
 /** One installed version's whole freeze tally, as the first mate hears it at the next version's first start. */
 function renderFreezeSummary(
   project: { id: string; name: string },
@@ -722,7 +762,7 @@ function renderFreezeSummary(
       ? `The longest stopped it for ${example.wallMs} ms at ${example.at}, ${example.cpuMs} ms of that its own processor time`
       : `None finished; the newest that never finished began at ${example.at}`;
   const timing = `capture requested: ${example.captureRequestedAt ?? "not recorded"}; captured: ${example.capturedAt ?? "not recorded"}; incident: ${example.incidentId ?? "not recorded"}; status: ${example.status ?? "not recorded"}.`;
-  return `[fm-op] the app has started on a version after ${summary.version}, so that version's freeze record is complete: over ${summary.runs} runs of it on this computer and ${Math.round(minutes)} minutes awake, the freeze recorder saw its main thread, which handles the captain's clicks and keys, stop answering ${summary.stalls} times${perMinute}, ${summary.stallMs} ms in all, ${summary.cpuMs} ms of that the main thread's own processor time${span}${unfinished}.${build}${locations}${exampleWords}; ${timing} The app's own source is the captain's project "${project.name}" (repo_id ${project.id}). ${FREEZE_GUIDANCE} Carry the version and build identity, each location's counts and times, the longest stall's incident and capture timing and missing evidence into its brief, without inventing unavailable facts. ${FREEZE_REPAIR} You hear one automatic summary per installed app version, when the app first starts on the next one; individual incidents stay in the local record.`;
+  return `[fm-op] the app has started on a version after ${summary.version}, so that version's freeze record is complete: over ${summary.runs} runs of it on this computer and ${Math.round(minutes)} minutes awake, the freeze recorder saw its main thread, which handles the captain's clicks and keys, stop answering ${summary.stalls} times${perMinute}, ${summary.stallMs} ms in all, ${summary.cpuMs} ms of that the main thread's own processor time${span}${unfinished}.${build}${locations}${sampledStallWords(summary.sampled)}${exampleWords}; ${timing} The app's own source is the captain's project "${project.name}" (repo_id ${project.id}). ${FREEZE_GUIDANCE} Carry the version and build identity, each location's counts and times, the longest stall's incident and capture timing and missing evidence into its brief, without inventing unavailable facts. ${FREEZE_REPAIR} You hear one automatic summary per installed app version, when the app first starts on the next one; individual incidents stay in the local record.`;
 }
 
 /** A recorded main thread freeze: a version's summary, or a wake saved before INF-3044. */
@@ -879,6 +919,13 @@ function renderBatchNoChecks(facts: Extract<WakeFacts, { kind: "batch-no-checks"
   return `${BATCH_NO_CHECKS_OPENING} "${facts.project.name}" (repo_id ${facts.project.id}): ${facts.change}${facts.url ? ` (${facts.url})` : ""} at ${facts.head}, carrying ${facts.members.join(", ")}, has waited ${formatDurationShort(facts.waitedMs)} since the app pushed it, and nothing counts its empty reading as no checks, so it never merges as it stands. A change's absentChecks declaration covers only its own pushed branch: the batch pull request runs the project's pull request checks. Offer the captain on one card the way that fits what you can find out: 1. if the project's pull requests run no checks, the captain turns off Require pull request checks for it (${seatTool("app_change")}'s project-settings requireChecks false, on their words), and the batch merges at the app's next look; 2. if a change's crewmate holds evidence that the project's pull requests run none, steer it to declare that with check_change absentChecks project true; 3. if the project's pull request checks exist and the host never started them, as in a host outage, stop the batch with ${seatTool("app_change")}'s project-batch-control stop once the host runs again, which closes this pull request and puts its changes back in line, then start-now. You hear this once for this version.`;
 }
 
+export const BATCH_START_FAILED_OPENING = "[fm-op] your start-now started no batch in project";
+
+function renderBatchStartFailed(facts: Extract<WakeFacts, { kind: "batch-start-failed" }>): string {
+  // i18n-exempt: a wake served to the first mate, never shown to a person
+  return `${BATCH_START_FAILED_OPENING} "${facts.project.name}" (repo_id ${facts.project.id}): ${facts.reason} The Batches panel shows this too. Every change still approved and in line keeps its place, and the next batch forms from them once the project's gap passed. Ask start-now again only once that reason is gone.`;
+}
+
 export const BATCH_UNMERGED_OPENING =
   "[fm-op] a batch of the captain's approved changes whose checks passed has not merged in project";
 
@@ -903,14 +950,27 @@ function renderBatchUnmerged(facts: Extract<WakeFacts, { kind: "batch-unmerged" 
   return `${BATCH_UNMERGED_OPENING} "${facts.project.name}" (repo_id ${facts.project.id}): ${facts.change}${facts.url ? ` (${facts.url})` : ""} at ${facts.head}, carrying ${facts.members.join(", ")}, passed its checks ${formatDurationShort(facts.waitedMs)} ago and is still open: ${unmergedCause(facts)}. The Batches panel shows it as merging. Its ways out: 1. if the host's words name an outage on its side, wait, since the app sends the merge again at each look and the batch merges once the host takes it; 2. stop the batch with ${seatTool("app_change")}'s project-batch-control stop, which closes this pull request, puts its changes back at the front of the line and pauses new batches, then start-now, which combines them on a new pull request; 3. the captain merges the pull request where the project lives, keeping each commit, and the app's next look records the batch merged. Judge which fits from the host's words and the pull request's page, and tell the captain on one card what keeps it open when the way out needs their choice. You hear this once for this version.`;
 }
 
+/** The opening of a move the captain chose; the browser journeys read it. */
 export const SEAT_MOVED_OPENING = "Your seat moved on the captain's word";
 
-const SEAT_PAUSE_WORDS: Record<SeatPauseClass, string> = {
+// i18n-exempt: a wake served to the first mate, never shown to a person
+const SEAT_MOVED_BY_APP_OPENING = "The app moved your seat by itself, not on the captain's word";
+
+function seatMovedOpening(by: SeatMover | undefined): string {
+  if (by === "captain") return SEAT_MOVED_OPENING;
+  if (by === "app") return SEAT_MOVED_BY_APP_OPENING;
+  // i18n-exempt: a wake served to the first mate, never shown to a person
+  return "Your seat moved";
+}
+
+const SEAT_LEFT_WORDS: Record<Exclude<SeatMoveReason, "instructions">, string> = {
   signed_out: "needed a new sign-in",
   no_headroom: "had used up its allowance",
   refused: "had stopped answering",
   client: `could not run on ${HERE.this}`,
   unavailable: "was no longer available",
+  // i18n-exempt: a wake served to the first mate, never shown to a person
+  crew_only: "now runs crewmates only",
 };
 
 function renderModelUnasked(facts: Extract<WakeFacts, { kind: "model-unasked" }>): string {
@@ -934,8 +994,8 @@ function renderSeatMovedHead(facts: Extract<WakeFacts, { kind: "seat-moved" }>):
   const renewed = reason === "instructions";
   const head = renewed
     ? `[fm-op] Your instructions changed, so you now answer in a new conversation on ${seat(facts.to)}.`
-    : `[fm-op] ${SEAT_MOVED_OPENING}: you now answer on ${seat(facts.to)}; before, you answered on ${seat(facts.from)}${
-        reason ? `, which ${SEAT_PAUSE_WORDS[reason]}` : ""
+    : `[fm-op] ${seatMovedOpening(facts.by)}: you now answer on ${seat(facts.to)}; before, you answered on ${seat(facts.from)}${
+        reason ? `, which ${SEAT_LEFT_WORDS[reason]}` : ""
       }.`;
   if (facts.carried) return `${head} This conversation carried over.`;
   const there = renewed ? "before the change" : "there";
@@ -1052,6 +1112,7 @@ export const NOTICE_WORDS: KindWords<NoticeFacts> = {
   "batch-held": (facts) => renderBatchHeld(facts),
   "batch-stalled": (facts) => renderBatchStalled(facts),
   "batch-no-checks": (facts) => renderBatchNoChecks(facts),
+  "batch-start-failed": (facts) => renderBatchStartFailed(facts),
   "batch-unmerged": (facts) => renderBatchUnmerged(facts),
   "away-copy-kept": (facts) => awayCopyKeptWords(facts),
   "computer-move-ended": (facts) => moveEndedWords(facts),

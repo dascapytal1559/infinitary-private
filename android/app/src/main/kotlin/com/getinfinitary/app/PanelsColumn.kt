@@ -105,7 +105,7 @@ private fun PanelSection(model: PanelsModel, panel: PhonePanel, page: PanelPage,
         // shows only while its body does (`headerButtons`).
         Row(Modifier.fillMaxWidth().heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
             Text(
-                panel.title.uppercase(), style = PhoneFonts.micro, color = palette.secondary, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                panel.shownTitle.uppercase(), style = PhoneFonts.micro.ownDirectionFromLeading(), color = palette.secondary, maxLines = 1, overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.heightIn(min = 48.dp).clickable(onClick = fold).padding(vertical = 16.dp)
                     .testTag("panel-header-${panel.id}").semantics { stateDescription = if (folded) "folded" else "open" },
             )
@@ -114,7 +114,7 @@ private fun PanelSection(model: PanelsModel, panel: PhonePanel, page: PanelPage,
                 Modifier.weight(1f).heightIn(min = 48.dp).clickable(onClick = fold).padding(start = PhoneTheme.space2),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                panel.owner?.let { Text(it, style = PhoneFonts.micro, color = palette.muted, maxLines = 1, overflow = TextOverflow.Ellipsis) }
+                panel.owner?.let { Text(it, style = PhoneFonts.micro.ownDirectionFromLeading(), color = palette.muted, maxLines = 1, overflow = TextOverflow.Ellipsis) }
             }
             for (button in panel.headerButtons(folded)) {
                 IconButton(
@@ -247,7 +247,7 @@ private fun PanelStatusMark(model: PanelsModel, panel: PhonePanel) {
         // A menu is a window of its own, so it says again that its tags are its views' names.
         DropdownMenu(open, onDismissRequest = { open = false }, containerColor = palette.panel, modifier = Modifier.semantics { testTagsAsResourceId = true }) {
             Column(
-                Modifier.width(320.dp).padding(PhoneTheme.space4).semantics { contentDescription = PhoneMessages.`panelMarkDetails`(panel.title) },
+                Modifier.width(320.dp).padding(PhoneTheme.space4).semantics { contentDescription = PhoneMessages.`panelMarkDetails`(panel.shownTitle) },
                 verticalArrangement = Arrangement.spacedBy(PhoneTheme.space4),
             ) {
                 for (section in sections) {
@@ -279,7 +279,7 @@ private fun StatusSection(model: PanelsModel, panel: PhonePanel, section: PhoneP
                 if (row.answer.isNotEmpty()) {
                     Row {
                         Box(Modifier.width(2.dp).height(16.dp).background(palette.lineStrong))
-                        Text(row.answer, style = PhoneFonts.mono, color = palette.secondary, modifier = Modifier.padding(start = PhoneTheme.space2))
+                        Text(row.answer, style = PhoneFonts.mono.ownDirectionFromLeading(), color = palette.secondary, modifier = Modifier.padding(start = PhoneTheme.space2))
                     }
                 }
             }
@@ -376,7 +376,7 @@ fun PanelFileStrip(opening: PhoneCardFileOpening, computer: String) {
                         withStyle(SpanStyle(fontFamily = PhoneFonts.mono.fontFamily, color = palette.text)) { append(file.name) }
                         append(" · $size")
                     },
-                    style = PhoneFonts.caption, color = palette.secondary, maxLines = 1, overflow = TextOverflow.MiddleEllipsis,
+                    style = PhoneFonts.caption.ownDirectionFromLeading(), color = palette.secondary, maxLines = 1, overflow = TextOverflow.MiddleEllipsis,
                     modifier = Modifier.weight(1f).testTag("panel-file-line"),
                 )
             } else {
@@ -393,7 +393,7 @@ fun PanelFileStrip(opening: PhoneCardFileOpening, computer: String) {
                 color = palette.accent, trackColor = palette.line, modifier = Modifier.fillMaxWidth().testTag("panel-file-progress"),
             )
         }
-        failure?.let { Text(it, style = PhoneFonts.caption, color = palette.text, modifier = Modifier.testTag("panel-file-failure")) }
+        failure?.let { Text(it, style = PhoneFonts.caption.ownDirectionFromLeading(), color = palette.text, modifier = Modifier.testTag("panel-file-failure")) }
     }
 }
 
@@ -424,8 +424,8 @@ fun PanelCardPage(model: PanelsModel, entryId: String, shown: Boolean) {
             Box(Modifier.fillMaxWidth().height(PhoneTheme.cardEdgeHeight(dark)).background(PhoneTheme.cardEdge(dark)))
             Row(Modifier.fillMaxWidth().padding(start = PhoneTheme.space4, end = PhoneTheme.space2, top = PhoneTheme.space2), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
-                    Text(entry.title, style = PhoneFonts.headline, color = palette.text, maxLines = 2, modifier = Modifier.testTag("panel-card-title"))
-                    model.panelOf(entryId)?.owner?.let { Text(it, style = PhoneFonts.micro, color = palette.muted, maxLines = 1) }
+                    Text(entry.title, style = PhoneFonts.headline.ownDirectionFromLeading(), color = palette.text, maxLines = 2, modifier = Modifier.testTag("panel-card-title"))
+                    model.panelOf(entryId)?.owner?.let { Text(it, style = PhoneFonts.micro.ownDirectionFromLeading(), color = palette.muted, maxLines = 1) }
                 }
                 CardAsideKeys.Register(active = true, inPanel = true) { model.hide(entryId) }
                 IconButton(

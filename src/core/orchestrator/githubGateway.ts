@@ -4,6 +4,7 @@ import { PassThrough, pipeline, Readable } from "node:stream";
 import { type ForgeKind, forgeOf } from "@shared/forge";
 import { CHANGE_REQUEST_HOSTS, changeHostOf, changeRequestKind } from "@shared/forgeKinds";
 import { softHoldWords } from "@shared/holds";
+import { servedNumber } from "@shared/i18n/format";
 import { INTEGRATION_KIND_NAMES, type IntegrationApprovalChoice } from "@shared/integrations";
 import type { ValidationForgeWrite } from "@shared/liveValidation";
 import { fencedAnswer } from "@shared/outsideData";
@@ -16,6 +17,7 @@ import type {
 } from "@shared/writeAsk";
 import { replaceableAsk, replacesRefusal } from "@shared/writeAsk";
 import { appTool } from "../axi/appToolWords";
+import { CLAUDE_FIRSTMATE_TOOL_RESULT_CHARACTERS } from "../claude/claudeToolResults";
 import {
   API_CALLS_PER_TASK,
   API_RESPONSE_MAX_BYTES,
@@ -37,11 +39,12 @@ import {
   smallerPage,
 } from "../forge";
 import { fieldsRefusal } from "../forge/answerFields";
-import { apiDialectAt, fromPlace, heldFrom, rawApiKind } from "../forge/api";
+import { apiDialectAt, fromPlace, heldFrom, PlaceholderPathError, rawApiKind } from "../forge/api";
 import { guardApiWrite } from "../forge/apiWriteGuard";
 import { IntegrationOutcomeUnknown } from "../integrations";
 import type { StandingDirections } from "../knowledge/directions";
 import { ANSWER_WHOLE_MAX_CHARACTERS } from "../session/answerFiles";
+import { fitsWhole } from "../session/answerPages";
 import { progressCounter } from "../session/requestLimit";
 import { storyLedgers } from "../storage/changeProjection";
 import type { TaskService } from "../tasks/taskService";
@@ -62,11 +65,14 @@ import {
   sameAskTarget,
   sendingSignIn,
 } from "./githubAskAccount";
+import { holdsGithubPair } from "./githubPair";
 import { askThrough, auditSentOnWords, type KeptWriteHand } from "./keptWriteThrough";
 import {
   gateYesWords,
   notStandingWords,
+  ownCallWords,
   passedNothingWords,
+  placeholderPathWords,
   sentOnYesLine,
   sentOnYesWords,
 } from "./keptWriteYes";
@@ -117,6 +123,16 @@ export function readerFenceLabel(kind: ForgeKind): string {
 const READER_FENCE_LONGEST = "bitbucket-data";
 /** Random bytes in each answer's fence value, as the integrations draw theirs. */
 const READER_FENCE_BYTES = 8;
+/** The way on from an answer too long for the first mate. */
+function seatNarrow(api: ForgeApi, fields?: readonly string[]): string {
+  const pageParam = api.pageParam ?? "per_page";
+  // i18n-exempt: served to the first mate as a tool answer
+  return ` ${
+    fields
+      ? `Name fewer fields, or ask for fewer items with ${pageParam}.`
+      : "Read it again with fields, the dot paths of the facts you need, such as jobs.name."
+  } A single value this long needs a crewmate.`;
+}
 const READER_READ_REFUSAL =
   // i18n-exempt: served to the crewmate as a tool answer or write-answered outcome
   "Refused: an unsafe data reader reads only its own project, through its own sign-in: a /repos/{owner}/{repo}/... path of the task's project. Nothing was read.";
@@ -363,11 +379,24 @@ export class GithubGatewayService {
    * The first mate's read through the github.com sign-in (the GitHub
    * integration, docs/integrations.md): it has no task, so its calls count
    * against the seat's own allowance, under the same shape checks and caps.
+   * An answer past what the first mate takes whole is refused, naming fields
+   * as the way: served, it would arrive as a page that ends partway through
+   * its JSON (`pageToolAnswers`).
    */
   readAsSeat(input: GithubReadInput, host?: string): Promise<string> {
     return this.answerWith(
       () => this.accountTarget(host),
-      ({ api }) => this.readOn(SEAT_CALLS, api, input),
+      async ({ api }) => {
+        const answer = await this.readOn(SEAT_CALLS, api, input);
+        if (!fitsWhole(answer, CLAUDE_FIRSTMATE_TOOL_RESULT_CHARACTERS))
+          throw new ForgeError(
+            "refused",
+            // Counted in bytes: `fitsWhole` checks characters and bytes, and an answer never has fewer bytes.
+            // i18n-exempt: served to the first mate as a tool answer
+            `The answer is ${servedNumber(Buffer.byteLength(answer))} bytes, over the ${servedNumber(CLAUDE_FIRSTMATE_TOOL_RESULT_CHARACTERS)} you take whole, so none of it is here.${seatNarrow(api, input.fields)}`,
+          );
+        return answer;
+      },
     );
   }
 
@@ -496,6 +525,8 @@ export class GithubGatewayService {
       most === undefined
         ? `${API_RESPONSE_MAX_BYTES / 1024} KiB read limit`
         : `${most} characters an unsafe data reader's answer carries whole`;
+    const narrow =
+      most !== undefined ? READER_NARROW : caller === SEAT_CALLS ? seatNarrow(api, fields) : "";
     for (;;) {
       const asked = new URLSearchParams(route.path.split("?")[1]).get(pageParam);
       // i18n-exempt: served to the crewmate as a tool answer
@@ -544,8 +575,7 @@ export class GithubGatewayService {
       const held = outcome;
       // i18n-exempt: served to the crewmate as a tool answer
       const over = most === undefined ? held.message : `The answer exceeds the ${limit}.`;
-      if (route.method !== "GET")
-        throw new ForgeError("refused", `${over}${most === undefined ? "" : READER_NARROW}`);
+      if (route.method !== "GET") throw new ForgeError("refused", `${over}${narrow}`);
       const smaller = smallerPage(path, held, api, bound, skip);
       // A reader's answer, or one that keeps fields or leaves items out, is
       // measured as rendered, so a page can still miss by its estimate; each
@@ -553,7 +583,7 @@ export class GithubGatewayService {
       if ("refused" in smaller || (served !== undefined && smaller.perPage >= served))
         throw new ForgeError(
           "refused",
-          `${over} ${"refused" in smaller ? smaller.refused : "No smaller page fits."}${most === undefined ? "" : READER_NARROW}`,
+          `${over} ${"refused" in smaller ? smaller.refused : "No smaller page fits."}${narrow}`,
         );
       path = api.route("GET", smaller.path).path;
       served = smaller.perPage;
@@ -610,18 +640,7 @@ export class GithubGatewayService {
             `${appTool("github_write")} sends POST, PATCH, PUT or DELETE only.`,
           );
         if (reader && !route.own) throw new ForgeError("refused", READER_WRITE_REFUSAL);
-        // Merges and default-branch moves keep the merge card, asked or not (piece 1).
-        const kind = apiDialectAt(forge.kind, forge.host);
-        if ((route.own || target.via === "account") && kind) {
-          await guardApiWrite(
-            kind,
-            route,
-            parsed,
-            () => forge.defaultBranch(),
-            routeWorkingBranches(this.options.repos, route.path, this.options.tasks),
-          );
-        }
-        this.guardPresentationWrite(taskId, forge, route, parsed);
+        await this.guardWrite(taskId, target, route, parsed);
         // The integration let this write run, on a yes or the captain's click, so nothing here asks again.
         const covered =
           integrationAllowed && target.integration && !reader
@@ -903,6 +922,77 @@ export class GithubGatewayService {
       { kind: "answered", status: response.status, requestId: response.requestId },
       this.isReader(taskId) ? this.readerFenced(answer, target.forge.kind) : answer,
     );
+  }
+
+  /**
+   * The answer a task's integrations call gets in place of an approval card
+   * (docs/integrations.md, "The rules"): the call the crewmate's own
+   * `github_read` or `github_write` makes at once with no card. That tool's
+   * own check decides, so a call it would keep or refuse asks as its rule
+   * says; nothing is sent here. The tool sends through the task's own
+   * sign-in, so a call through another account asks too, unless it only
+   * starts a run. A path that keeps a placeholder in a project's name is
+   * answered with its refusal, since a click on its card could only be
+   * refused too.
+   */
+  async ownCall(
+    taskId: string,
+    input: { method?: string; path: string; body?: string },
+    through: "account" | { host: string },
+  ): Promise<string | undefined> {
+    if (
+      this.isReader(taskId) ||
+      !holdsGithubPair(this.options.tasks.get(taskId), this.options.repos)
+    )
+      return undefined;
+    const { method = "GET", path, body } = input;
+    try {
+      const target = this.targetOf(taskId);
+      const asked = this.targetOf(taskId, through);
+      if ((target.forge.host ?? GITHUB_HOST) !== (asked.forge.host ?? GITHUB_HOST))
+        return undefined;
+      const route = target.api.route(
+        method,
+        path,
+        body === undefined ? 0 : Buffer.byteLength(body),
+      );
+      if (sendingSignIn(target) !== sendingSignIn(asked) && !startsRun(target.forge, route))
+        return undefined;
+      if (route.write) {
+        await this.guardWrite(
+          taskId,
+          target,
+          route,
+          body === undefined ? undefined : JSON.parse(body),
+        );
+        const write = { method: route.method, path, body } as GithubWriteInput;
+        if (!isOwnProject(await this.cover(taskId, route, target, write, false))) return undefined;
+      }
+      return ownCallWords(route, body !== undefined);
+    } catch (error) {
+      if (error instanceof PlaceholderPathError) return placeholderPathWords(error.message);
+      // The crewmate's own tool would refuse it, so there is no call to name and it asks as before.
+      return undefined;
+    }
+  }
+
+  /** Merges and default-branch moves keep the merge card, asked or not (piece 1), and a story its own publication. */
+  private async guardWrite(
+    taskId: string,
+    { forge, via }: Target,
+    route: ApiRoute,
+    body: unknown,
+  ): Promise<void> {
+    const kind = apiDialectAt(forge.kind, forge.host);
+    if ((route.own || via === "account") && kind)
+      await guardApiWrite(
+        kind,
+        route,
+        body,
+        () => forge.defaultBranch(),
+        routeWorkingBranches(this.options.repos, route.path, this.options.tasks),
+      );
+    this.guardPresentationWrite(taskId, forge, route, body);
   }
 
   /** Raw JSON writes cannot bypass this task's all-attachments-first publication barrier. */

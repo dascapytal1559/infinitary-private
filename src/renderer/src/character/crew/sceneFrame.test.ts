@@ -1,8 +1,7 @@
 import type { DeviceView } from "@shared/devices";
 import { describe, expect, it } from "vitest";
-import { CREW_FIT, sceneHeightFit } from "./CrewOrbit";
 import { CLUSTER_LAYOUT, ComputerOrbits } from "./computers";
-import { frameScene, sceneReach } from "./sceneFrame";
+import { CREW_FIT, frameScene, sceneHeightFit, sceneReach } from "./sceneFrame";
 
 /**
  * INF-8767's approved plan, part 1 (the captain chose "Fit to the open

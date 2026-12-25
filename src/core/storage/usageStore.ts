@@ -11,6 +11,7 @@ import {
   type ObserveUsageModel,
 } from "@shared/observe";
 import type { AccountSpend } from "@shared/quota";
+import type { Reasoning } from "@shared/reasoning";
 import {
   addUsageAmounts,
   COST_WINDOW_DAYS,
@@ -38,7 +39,10 @@ import type { UsageWrappedQuery } from "@shared/usageWrapped";
 import type { AppDatabase } from "./db";
 import { prepared } from "./statements";
 import { taskReadTable } from "./taskRecordFields";
-import { foldUsageDays, PRICED_RECORD, USAGE_DAY_SUMS } from "./usageDays";
+import { FIRSTMATE_USAGE_TASK_ID, foldUsageDays, PRICED_RECORD, USAGE_DAY_SUMS } from "./usageDays";
+import { type WindowUsage, type WindowUsageInput, windowUsage } from "./windowUsage";
+
+export { FIRSTMATE_USAGE_TASK_ID };
 
 /**
  * The per-account usage ledger (broker phase 2, D-18): one `usage_events`
@@ -122,28 +126,10 @@ export type UsageRow = {
   cacheRead: number | null;
   cacheWrite: number | null;
   cost: number | null;
+  /** Null on a row recorded before the column, or where the session could not tell. */
+  effort: Reasoning["level"] | null;
   at: number;
 };
-
-/**
- * One task's ledger rows for one model dated inside a review window
- * (`UsageStore.windowUsage`), summed: counts the session left out add
- * nothing, and `cost` sums only priced rows, null when none was.
- */
-export type WindowUsageRow = {
-  taskId: string;
-  provider: string | null;
-  model: string | null;
-  input: number;
-  output: number;
-  cacheRead: number;
-  cacheWrite: number;
-  cost: number | null;
-  records: number;
-};
-
-/** The Firstmate's own conversation keeps its usage under this task id (orchestrator/homeFirstmate.ts). */
-export const FIRSTMATE_USAGE_TASK_ID = "firstmate";
 
 /** How the summary names a model and a provider: the names Settings gives them. */
 export type UsageNames = {
@@ -464,8 +450,8 @@ export class UsageStore {
          input, output, cache_read, cache_write, cost, cost_source,
          cost_input, cost_output, cost_cache_read, cost_cache_write, reasoning,
          request_kind, pause_ms, reread, assumed_lifetime, woken_by, measured_counts,
-         request_calls, cache_lifetime, request_started_at, quiet_look, question, at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+         request_calls, cache_lifetime, request_started_at, quiet_look, question, effort, at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       ));
     const request = input.usage.request;
     const turn = request?.kind === "turn" ? request : undefined;
@@ -487,6 +473,7 @@ export class UsageStore {
         cacheRead: counts.cacheRead ?? null,
         cacheWrite: counts.cacheWrite ?? null,
         cost: counts.cost ?? null,
+        effort: input.usage.effort ?? null,
         at: input.at,
       });
       insert().run(
@@ -517,6 +504,7 @@ export class UsageStore {
         input.requestStartedAt ?? null,
         input.quietLook ?? null,
         input.question ?? null,
+        input.usage.effort ?? null,
         input.at,
       );
     };
@@ -1200,32 +1188,11 @@ export class UsageStore {
   }
 
   /**
-   * The ledger rows dated from `since` to `until`, both inclusive, summed by
-   * task and model, for `taskIds` alone when given: a review window's token
-   * use (docs/axi-commands.md, "Reading a review window"). It reads the
-   * rows themselves, not the daily totals, since a window starts and ends
-   * at any moment of a day.
+   * A review window's token use (`windowUsage.ts`): a page's tasks by model,
+   * and the whole window's totals when asked.
    */
-  windowUsage(input: {
-    since: number;
-    until: number;
-    taskIds?: readonly string[];
-  }): WindowUsageRow[] {
-    const tasks = input.taskIds;
-    if (tasks && tasks.length === 0) return [];
-    // i18n-exempt: SQL, never shown to a person
-    const sql = `SELECT task_id AS taskId, provider, model,
-        COALESCE(SUM(input), 0) AS input, COALESCE(SUM(output), 0) AS output,
-        COALESCE(SUM(cache_read), 0) AS cacheRead, COALESCE(SUM(cache_write), 0) AS cacheWrite,
-        SUM(CASE WHEN ${PRICED_RECORD} THEN cost END) AS cost, COUNT(*) AS records
-      FROM usage_events WHERE at >= ? AND at <= ?
-        ${tasks ? "AND task_id IN (SELECT value FROM json_each(?))" : ""}
-      GROUP BY task_id, provider, model ORDER BY task_id, provider, model`;
-    return prepared(this.db, sql).all(
-      input.since,
-      input.until,
-      ...(tasks ? [JSON.stringify(tasks)] : []),
-    ) as WindowUsageRow[];
+  windowUsage(input: WindowUsageInput): WindowUsage {
+    return windowUsage(this.db, input);
   }
 
   /**

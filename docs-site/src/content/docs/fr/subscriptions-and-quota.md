@@ -1,57 +1,4 @@
 ---
-source:
-  start:
-    "5ffdeffef38e862c"
-  "#add-a-subscription":
-    "94df10e72b4de4bf"
-  "#name-your-accounts":
-    "891f52ee74c926b6"
-  "#more-than-one-claude-subscription":
-    "128b403c969dd821"
-  "#your-google-ai-plan-through-antigravity":
-    "a07c13bd659ada50"
-  "#read-your-plans-allowance":
-    "1ec09ec4907e7315"
-  "#claude-code-access-through-a-hub":
-    "d07234a332419e52"
-  "#amazon-bedrock-through-your-organization":
-    "8464fa1f5f52c2cd"
-  "#choose-which-account-does-what":
-    "1a1ef5874691e74d"
-  "#new-models":
-    "95d9ac45c6582d55"
-  "#crew-speed":
-    "5ecb43eed8fed359"
-  "#decision-models":
-    "f0c02abbf290a3f1"
-  "#when-an-allowance-runs-out":
-    "16dffff33b0481de"
-  "#saved-codex-resets":
-    "3df18a1eafaf612a"
-  "#sign-in-again":
-    "8db1c0aa66b73938"
-  "#custom-api":
-    "2e1518e1d11daa32"
-  "#your-organizations-certificates":
-    "59b035e615342af2"
-  "#reasoning-on-your-own-server":
-    "84555c2cd7666ab4"
-  "#a-custom-apis-allowance":
-    "cb66cde74bd78cbc"
-  "#a-spending-budget":
-    "1394d738e506ba7f"
-  "#connections-from-a-file":
-    "a9227c279d801e6a"
-  "#on-your-other-computers":
-    "f3ad5a719e688fde"
-  "#usage":
-    "b5ee4ecde9b11381"
-  "#web-search":
-    "10c7499e6c2c21a0"
-  "#image-generation":
-    "64ceed9b489525de"
-  "#long-conversations":
-    "f756a03c1df3f4c5"
 title: Abonnements et allocation
 description: Comment ajouter vos abonnements d’IA, voir ce qui reste de l’allocation de votre forfait, et ce que fait votre équipage quand elle est épuisée.
 ---
@@ -65,6 +12,7 @@ Un point après le nom d’un ordinateur signifie qu’un compte y demande votre
 
 1. Ouvrez les Réglages et choisissez **Intelligence**.
 2. Au bas de **Abonnements d’IA**, sous **Ajouter un compte**, choisissez votre fournisseur : Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, OpenRouter ou Amazon Bedrock.
+   Si Claude Code ou Codex CLI manque, choisissez **Installer** à côté du fournisseur pour lancer une tâche qui exécute son programme d’installation sur l’ordinateur indiqué sans droits d’administration.
 3. Connectez-vous de la façon que demande le fournisseur.
    Certains ouvrent votre navigateur, d’autres affichent un code à saisir sur leur site, et d’autres demandent une clé que vous collez.
 4. Une fois la connexion terminée, le nouveau compte apparaît dans la liste.
@@ -255,9 +203,22 @@ Le travail de l’équipage et les résumés de ses conversations suivent ce cho
 Chaque réponse de Grok indique la vitesse à laquelle elle a été servie, et le panneau du modèle indique la vitesse que Grok a servie en dernier au cours de la dernière journée.
 Quand la vitesse choisie n’est pas disponible, la tâche utilise **Standard** sur le même modèle et le même compte, et en explique la raison dans son Activité.
 
+## Raisonnement Persistent {#persistent-reasoning}
+
+Certains modèles GPT proposent **Persistent** avec une connexion ChatGPT, le niveau de raisonnement d’OpenAI au-dessus de **Max.** pour un travail de longue durée, comme GPT-6.3 Astra.
+Dans **Modèles**, ouvrez le menu de raisonnement de ce modèle dans un niveau et choisissez **Persistent**, après **Max.**, ou demandez à votre second de donner le raisonnement Persistent à une tâche.
+Vous seul le choisissez : votre second ne choisit jamais Persistent de lui-même.
+
+Une tâche en Persistent travaille jusqu’à 24 heures à partir de son premier tour en Persistent, et chaque tour indique à son équipier l’échéance et l’heure actuelle.
+Après l’échéance, la tâche continue en **Max.**.
+Le soin Rapide exécute en **Max.** un choix Persistent fait dans **Modèles**, alors qu’une tâche pour laquelle vous avez nommé Persistent le garde.
+Les résumés de conversation, votre second et les Décisions restent au niveau qu’ils utilisent aujourd’hui.
+Quand OpenAI refuse Persistent, ou que la liste de votre compte cesse de le proposer, la tâche utilise **Max.** sur le même modèle et le même compte, et en explique la raison dans son Activité.
+Une version plus ancienne d’Infinitary, ou un autre ordinateur qui n’a pas encore été mis à jour, exécute ce choix en **Max.**.
+
 ## Modèles de décision {#decision-models}
 
-Dans Réglages → **Intelligence** → **Modèles** → **Décisions**, vous choisissez le modèle qui répond aux questions de décision d’Infinitary, comme le type de travail d’une tâche.
+Dans Réglages → **Intelligence** → **Décisions**, vous choisissez le modèle qui répond aux questions de décision d’Infinitary, comme le type de travail d’une tâche.
 Chaque choix y figure en clair : **Automatique**, votre modèle placé le moins cher ; **Un modèle précis** parmi vos modèles placés ; **Jev** de TypeSafe et **Gemini Decision 1** de Google, chacun avec votre propre clé ; et les modèles de décision d’**OpenRouter** et d’**OpenCode Go**, avec le nombre que chacun propose.
 Un choix que vous ne pouvez pas encore utiliser dit ce qu’il lui faut, comme une clé ou une connexion, et son bouton lance cette étape.
 Quand le choix enregistré ne peut pas encore répondre, la ligne en haut du groupe le dit, avec le modèle qui répond d’ici là.
@@ -268,6 +229,12 @@ Voyez [Ce qui quitte votre ordinateur](/fr/what-leaves-your-computer/#decision-m
 Votre équipage continue de lui-même.
 Le nouveau travail va à un modèle qui a encore de l’allocation.
 S’il n’en reste plus à ce niveau, le travail de l’équipage passe à un modèle moins puissant ou attend que l’allocation se réinitialise.
+
+Le travail déjà commencé attend que son allocation se réinitialise, sauf si votre second le poursuit.
+Il met en balance le délai avant la réinitialisation et le travail : une tâche qui attendrait des jours peut continuer avec un autre compte ou un autre modèle du même niveau, jamais d’un niveau inférieur, tandis qu’une réinitialisation dans quelques minutes vaut généralement l’attente.
+Une revue évite toujours le fournisseur qui a réalisé le travail.
+La tâche garde sa branche, ses fichiers et son historique, et son activité indique l’allocation épuisée et quand elle se réinitialise.
+Pour en décider vous-même, dites à votre second d’attendre les réinitialisations, ou de vous demander d’abord.
 
 Quand le compte de votre second est lui-même épuisé, il passe d’abord à un autre compte du même fournisseur qui en a encore.
 S’il n’y en a aucun, une carte indique **Votre second a épuisé son allocation**.
@@ -391,7 +358,7 @@ Voir [Vos autres ordinateurs](/fr/your-other-computers/).
 ## Utilisation {#usage}
 
 Réglages → **Utilisation** montre ce qu’ont utilisé votre second et votre équipage, dans tous les projets.
-Elle s’ouvre en **$ estimés** ; sous **Afficher l’utilisation en**, vous pouvez passer à **Jetons**.
+Elle s’ouvre en **$ estimés** ; les boutons à côté de **Wrapped** la font passer à **Jetons**.
 Choisissez une **Période** et le type de **Travail** à compter.
 Les dollars estimés donnent une idée de la valeur, ce n’est pas une facture.
 
@@ -460,7 +427,7 @@ Tab atteint chaque interrupteur, et Espace l’active ou le désactive.
 Quand une conversation s’allonge, votre second et votre équipage la résument et continuent à partir du résumé, pour que chaque message coûte moins et tienne encore dans le modèle.
 Sous **Intelligence**, **Résumer les longues conversations à** fixe le moment où cela se produit.
 
-- **Automatique** résume à 300 000 jetons, ou plus tôt quand un modèle facture davantage au-delà d’un seuil plus bas.
+- **Automatique** résume la conversation d’un équipier à 300 000 jetons, et celle de votre second plus tard quand son équipage est nombreux, jusqu’à 500 000. Les deux sont résumées plus tôt quand un modèle facture davantage au-delà d’un seuil plus bas.
 - **150 000 jetons**, **200 000 jetons**, **300 000 jetons** ou **500 000 jetons** résume à ce nombre, ou à la limite propre du modèle si elle est plus petite.
 - **La limite de chaque modèle** ne résume que près de la limite propre de chaque modèle, qui peut atteindre un million de jetons.
 

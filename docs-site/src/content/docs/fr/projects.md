@@ -1,33 +1,4 @@
 ---
-source:
-  start:
-    "ffd055e0083c7e6c"
-  "#add-a-project":
-    "169b0c82936a5163"
-  "#your-github-gitlab-or-bitbucket-sign-in":
-    "bb876d3cdfb6c2ce"
-  "#several-accounts-on-one-host":
-    "84ac770fc26786cb"
-  "#several-repositories-in-one-project":
-    "32a59e372a5d527f"
-  "#move-a-repository-to-another-project":
-    "c8f36ce7b626de8d"
-  "#tags":
-    "6943174dfe3fb49d"
-  "#working-copies":
-    "d41ec02a271c0d74"
-  "#focus-on-one-project":
-    "063e21dd28f4633a"
-  "#how-changes-reach-your-project":
-    "6049a8fd02f8feb8"
-  "#settings-from-a-projects-files":
-    "082a97436fcc7e45"
-  "#the-accounts-a-project-uses":
-    "6b0171e915a198d4"
-  "#remove-a-project":
-    "075fb61057ceb150"
-  "#next":
-    "064e29330dd32907"
 title: Projets
 description: Comment ajouter un projet à Infinitary, y réunir plusieurs dépôts, lui donner des étiquettes, concentrer la fenêtre sur un seul projet, choisir comment ses changements sont fusionnés et le retirer.
 ---
@@ -46,9 +17,9 @@ Vous pouvez ajouter un projet de deux façons.
   Lorsque votre demande nomme un travail à faire, la carte de configuration met ce travail en tête, replie les réglages suggérés sur une ligne et démarre lorsque vous appuyez sur **Démarrer**.
   Lorsqu’il n’y a pas encore de travail à lancer, la carte nomme le projet et ses réglages, et rien n’est ajouté tant que vous n’appuyez pas sur **Ajouter un projet**.
 - **Ajoutez-le vous-même.**
-  Ouvrez **Réglages → Projets** et utilisez la ligne **Ajouter un projet** au pied de la liste.
+  Ouvrez **Réglages → Projets** et appuyez sur **Ajouter un projet** au pied de la liste.
 
-La ligne **Ajouter un projet** a quatre boutons :
+**Ajouter un projet** ouvre une ligne de quatre boutons :
 
 1. **Dossier sur cet ordinateur** ajoute un dossier que vous avez déjà sur l’ordinateur où vit votre second.
    Sur un ordinateur qui contrôle votre second, l’option nomme l’ordinateur de votre second, comme **Dossier sur Mac mini**, et prend le chemin du dossier là-bas.
@@ -115,7 +86,7 @@ Votre connexion et les commits précédents ne changent pas.
 ## Plusieurs dépôts dans un même projet {#several-repositories-in-one-project}
 
 Un projet commence avec un seul dépôt et peut en contenir d’autres.
-Sa page les liste sous **Dépôts**, avec un onglet pour chacun.
+Sa page a un onglet pour chacun, puis **Projet entier** pour ce qu’ils partagent.
 
 Vous pouvez ajouter un dépôt à un projet de deux façons.
 
@@ -242,6 +213,8 @@ Quand un lot dont les vérifications ont réussi n’est toujours pas fusionné 
 Pendant qu’une réparation travaille ou qu’un correctif attend votre approbation, le panneau **Lots** affiche seulement l’état (avec **Examiner le correctif** ou **Ouvrir sa carte** quand une carte vous attend), et les actions manuelles restent dans **Réglages → Projets** sous **Intervenir vous-même**.
 Le panneau dit ce qui se passe, comme **en réparation depuis 14 min** ou **vous attend depuis 14 min**, qui a la prochaine étape et la dernière ligne du compte rendu de la réparation, et n’affiche sa barre de vérifications que pendant que des vérifications tournent.
 Sous les modifications en attente, une ligne compte combien sont prêtes pour le prochain lot, en reconstruction, en attente d’une réparation, en attente d’une autre modification sur laquelle elles sont construites (nommée par sa clé) ou pas encore vérifiées, et nomme le correctif d’un lot retenu qui y attend, de sorte que les nombres font le total des modifications en attente.
+Cette ligne dit aussi combien sont en conflit avec la branche où va votre travail, ou modifiées depuis que vous les avez approuvées.
+Les nombres restent après un redémarrage et après la fusion d’un lot : la ligne se termine alors par l’ancienneté de la vérification, comme **vérifié il y a 8 min**, jusqu’à ce qu’une nouvelle la remplace.
 Pendant que les vérifications d’un lot retenu tournent à nouveau avec son correctif, cette ligne compte les modifications en attente sur la version de cette exécution, marquée **sur exécution anticipée**, et ne demande à aucune modification de se reconstruire avant que cette exécution devienne la version du lot ; sans une telle exécution, elle dit combien attendent la réparation du lot.
 Sa carte de détails, depuis le bouton d’en-tête du panneau ou la ligne d’un lot, qui l’ouvre sur ce lot, liste chaque vérification échouée, le correctif et les modifications du lot, et comment chaque modification en attente s’accorde avec le prochain lot, y compris lorsqu’elle est vérifiée sur l’instantané d’un lot retenu sans mêler le travail en attente à sa réparation.
 

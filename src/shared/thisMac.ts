@@ -189,6 +189,8 @@ export const thisMacSchema = z.discriminatedUnion("role", [
      * "Changing settings").
      */
     panelSettings: z.literal(true).optional(),
+    /** The first mate targets this window for a panel's dictation changes (`window-dictation`). */
+    windowDictation: z.literal(true).optional(),
     /**
      * The first mate takes >25 MB file references in one message (the
      * `message-file-references` contract change), so a computer that runs work
@@ -328,6 +330,10 @@ export const thisMacSchema = z.discriminatedUnion("role", [
   }),
 ]);
 export type ThisMac = z.infer<typeof thisMacSchema>;
+
+export function screenSharingHost(window: ThisMac | null, mac: boolean): string | null {
+  return mac && window?.role === "view" ? window.address : null;
+}
 
 /**
  * How joining another Mac with a pasted link went (docs/view.md). A refusal

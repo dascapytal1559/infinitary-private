@@ -232,7 +232,6 @@ export type OutgoingHost = {
    * program its command starts and the search path the command sets, if any.
    */
   localServers?: () => { name: string; program: string; path?: string }[];
-  dictationOn: () => boolean;
   /** Stops everything the first mate does but its connection to its devices. */
   quiesce: () => Promise<void>;
   /** Refuses each change a device asks, with these words, or takes them again with null. */
@@ -467,16 +466,34 @@ export class OutgoingHomeMove {
     // Where the devices go first is the first note, after every line that blocks.
     if (reached && addressCheck !== "reached")
       gaps.push({ id: "reached", level: "notes", text: words.reached(shown, reached) });
+    const overSsh = this.host.sshComputers();
     // What your other devices found follows and never blocks: the captain's answer was to warn.
-    if (devices) gaps.push(...devicesLines(shown, devices));
+    // A computer only this computer's SSH reaches stays out of reach whatever it dialed,
+    // so its own SSH note below is its only line.
+    if (devices) {
+      const sshOnly = new Set(overSsh.map((computer) => computer.id));
+      gaps.push(
+        ...devicesLines(
+          shown,
+          devices.filter((device) => !sshOnly.has(device.id)),
+        ),
+      );
+    }
     const moving = tasks.filter((task) => task.movable);
     if (moving.length)
       gaps.push({ id: "tasks", level: "notes", text: words.tasksMoveFirst(moving.length, name) });
     if (facts.ownRecord)
       gaps.push({ id: "own-record", level: "notes", text: words.ownRecord(name) });
+    if (facts.selfUpdate === false)
+      gaps.push({
+        id: "self-update",
+        level: "notes",
+        tone: "warn",
+        text: words.noSelfUpdate(name),
+      });
     const signIns = await signInsLine(this.host, deviceId, name);
     gaps.push(...signIns.gaps);
-    for (const computer of this.host.sshComputers())
+    for (const computer of overSsh)
       gaps.push({
         id: `ssh-${computer.id}`.slice(0, 64),
         level: "notes",
@@ -538,8 +555,6 @@ export class OutgoingHomeMove {
         level: "notes",
         text: words.uncommitted(project.path),
       });
-    if (this.host.dictationOn())
-      gaps.push({ id: "dictation", level: "notes", text: words.dictation(name) });
     return {
       deviceId,
       name,

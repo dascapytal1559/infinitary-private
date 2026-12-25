@@ -110,6 +110,16 @@ export type WatchedCheck = {
   queuedAt?: number;
 };
 
+/** Set where the change never had a pull request: its words, and that it is a pushed branch. */
+type BranchOnly = { change?: string; branch?: true };
+
+function branchOnlyOf(read: BranchOnly): BranchOnly {
+  return {
+    ...(read.change ? { change: read.change } : {}),
+    ...(read.branch ? { branch: true } : {}),
+  };
+}
+
 /**
  * What one read of a watched change found (`ChangeChecks.readWatched`).
  * Every reading but a failed read is already recorded on the task; a
@@ -124,6 +134,12 @@ export type WatchedReading =
       pending: WatchedCheck[];
       /** A complete reading where no check ran: none reported, or every one skipped. */
       noneStarted?: boolean;
+      /**
+       * The pull request read beside it conflicts with its base at `head`
+       * (#1757): GitHub starts no `pull_request` workflow until it is
+       * brought up to date, so the watch wakes for that instead of waiting.
+       */
+      conflict?: true;
       /**
        * A check of the version's own, not the batch's, already finished, so
        * its run started even while every pending check waits in its CI's queue.
@@ -152,8 +168,8 @@ export type WatchedReading =
        */
       readiness?: ForgeReadiness;
     }
-  | { kind: "gone" }
-  | {
+  | ({ kind: "gone" } & BranchOnly)
+  | ({
       kind: "failed";
       transient: boolean;
       problem: string;
@@ -166,7 +182,7 @@ export type WatchedReading =
       observationId?: string;
       /** The reading was recorded on the task before its checks proved unreadable. */
       recorded?: boolean;
-    };
+    } & BranchOnly);
 
 export type CheckWatcherHost = {
   tasks: TaskService;
@@ -487,7 +503,12 @@ export class CheckWatcher {
         {
           facts:
             read.kind === "failed"
-              ? { kind: "checks-settled", outcome: "unreadable", problem: read.problem }
+              ? {
+                  kind: "checks-settled",
+                  outcome: "unreadable",
+                  problem: read.problem,
+                  ...branchOnlyOf(read),
+                }
               : {
                   kind: "checks-settled",
                   outcome: "observed",
@@ -658,6 +679,24 @@ export class CheckWatcher {
       waiting,
       held,
     });
+    // A conflict ends the watch at once, finished or not (#544, #1757): the
+    // checks it lacks will not start until the branch is brought up to date.
+    if (
+      (read.kind === "pending" && read.conflict) ||
+      (read.kind === "finished" && read.readiness === "conflict")
+    )
+      return this.end(
+        taskId,
+        current,
+        {
+          outcome: "conflict",
+          change: read.change,
+          head: read.head,
+          checks:
+            read.kind === "finished" ? read.checks : [...read.pending, ...(read.failing ?? [])],
+        },
+        read.observationId,
+      );
     switch (read.kind) {
       case "pending": {
         if (!inBound) {
@@ -700,7 +739,7 @@ export class CheckWatcher {
           read.observationId,
         );
       case "gone":
-        return this.end(taskId, current, { outcome: "gone" });
+        return this.end(taskId, current, { outcome: "gone", ...branchOnlyOf(read) });
       case "failed":
         // A host hiccup is not a verdict: read again, inside the bound.
         if (read.transient && inBound)
@@ -712,6 +751,7 @@ export class CheckWatcher {
             outcome: "unreadable",
             problem: read.problem,
             ...(read.signIn ? { signIn: true } : {}),
+            ...branchOnlyOf(read),
           },
           read.observationId,
         );

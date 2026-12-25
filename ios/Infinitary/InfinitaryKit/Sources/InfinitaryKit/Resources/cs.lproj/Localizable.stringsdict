@@ -383,6 +383,26 @@
       <string>%1$ld koliduje</string>
     </dict>
   </dict>
+  <key>batchesPanelPracticeClashesWith</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%2$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>%2$ld koliduje s větví %1$@</string>
+      <key>few</key>
+      <string>%2$ld kolidují s větví %1$@</string>
+      <key>many</key>
+      <string>%2$ld koliduje s větví %1$@</string>
+      <key>other</key>
+      <string>%2$ld koliduje s větví %1$@</string>
+    </dict>
+  </dict>
   <key>batchesPanelPracticeFits</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>
@@ -401,6 +421,26 @@
       <string>%1$ld zapadá</string>
       <key>other</key>
       <string>%1$ld zapadá</string>
+    </dict>
+  </dict>
+  <key>batchesPanelPracticeMoved</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>%1$ld změněná od schválení</string>
+      <key>few</key>
+      <string>%1$ld změněné od schválení</string>
+      <key>many</key>
+      <string>%1$ld změněné od schválení</string>
+      <key>other</key>
+      <string>%1$ld změněných od schválení</string>
     </dict>
   </dict>
   <key>batchesPanelPracticeRebuilding</key>
@@ -1343,6 +1383,46 @@
       <string>„%1$@ %2$ld“</string>
     </dict>
   </dict>
+  <key>cardRevisionLinkChange</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@number@</string>
+    <key>number</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>Změna %1$ld</string>
+      <key>few</key>
+      <string>Změna %1$ld</string>
+      <key>many</key>
+      <string>Změna %1$ld</string>
+      <key>other</key>
+      <string>Změna %1$ld</string>
+    </dict>
+  </dict>
+  <key>cardRevisionLinkNumbered</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%2$#@number@</string>
+    <key>number</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>%1$@ %2$ld</string>
+      <key>few</key>
+      <string>%1$@ %2$ld</string>
+      <key>many</key>
+      <string>%1$@ %2$ld</string>
+      <key>other</key>
+      <string>%1$@ %2$ld</string>
+    </dict>
+  </dict>
   <key>cardRunFinished</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>
@@ -1421,6 +1501,26 @@
       <string>Účet %1$@ má %2$ld uloženého resetu, který teď můžete uplatnit a obnovit jeho limit.</string>
       <key>other</key>
       <string>Účet %1$@ má %2$ld uložených resetů, které teď můžete uplatnit a obnovit jeho limit.</string>
+    </dict>
+  </dict>
+  <key>cardShareAllowanceUnlimited</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>Používá se %1$ld bezplatný odkaz, bez omezení počtu.</string>
+      <key>few</key>
+      <string>Používají se %1$ld bezplatné odkazy, bez omezení počtu.</string>
+      <key>many</key>
+      <string>Používá se %1$ld bezplatného odkazu, bez omezení počtu.</string>
+      <key>other</key>
+      <string>Používá se %1$ld bezplatných odkazů, bez omezení počtu.</string>
     </dict>
   </dict>
   <key>cardShareDayCount</key>
@@ -1801,6 +1901,26 @@
       <string>%1$ld projektu</string>
       <key>other</key>
       <string>%1$ld projektů</string>
+    </dict>
+  </dict>
+  <key>feedBatchAnswerSendBack</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>vrácena %1$ld změna ze zadržené dávky</string>
+      <key>few</key>
+      <string>vráceny %1$ld změny ze zadržené dávky</string>
+      <key>many</key>
+      <string>vráceno %1$ld změny ze zadržené dávky</string>
+      <key>other</key>
+      <string>vráceno %1$ld změn ze zadržené dávky</string>
     </dict>
   </dict>
   <key>feedBatchFormedMany</key>
@@ -3263,6 +3383,26 @@
       <string>%1$ld v práci</string>
     </dict>
   </dict>
+  <key>projectFilesFaultLongKey</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@limit@</string>
+    <key>limit</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>Název %2$@ je delší než %1$ld znak; kratší název funguje.</string>
+      <key>few</key>
+      <string>Název %2$@ je delší než %1$ld znaky; kratší název funguje.</string>
+      <key>many</key>
+      <string>Název %2$@ je delší než %1$ld znaku; kratší název funguje.</string>
+      <key>other</key>
+      <string>Název %2$@ je delší než %1$ld znaků; kratší název funguje.</string>
+    </dict>
+  </dict>
   <key>projectSummaryIdle</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>
@@ -3823,6 +3963,66 @@
       <string>%1$ld dřívějších událostí sbaleno</string>
     </dict>
   </dict>
+  <key>recordDeliveredCopyCommits</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>%1$ld commit mimo hlavní větev, uložený</string>
+      <key>few</key>
+      <string>%1$ld commity mimo hlavní větev, uložené</string>
+      <key>many</key>
+      <string>%1$ld commitu mimo hlavní větev, uloženo</string>
+      <key>other</key>
+      <string>%1$ld commitů mimo hlavní větev, uloženo</string>
+    </dict>
+  </dict>
+  <key>recordDeliveredCopyCommitsEdits</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>%1$ld commit mimo hlavní větev a necommitnuté úpravy, uloženo</string>
+      <key>few</key>
+      <string>%1$ld commity mimo hlavní větev a necommitnuté úpravy, uloženo</string>
+      <key>many</key>
+      <string>%1$ld commitu mimo hlavní větev a necommitnuté úpravy, uloženo</string>
+      <key>other</key>
+      <string>%1$ld commitů mimo hlavní větev a necommitnuté úpravy, uloženo</string>
+    </dict>
+  </dict>
+  <key>recordDeliveredPartsPlanned</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>Otevřená část %2$@ zůstává naplánovaná</string>
+      <key>few</key>
+      <string>Otevřené části %2$@ zůstávají naplánované</string>
+      <key>many</key>
+      <string>Otevřené části %2$@ zůstávají naplánované</string>
+      <key>other</key>
+      <string>Otevřené části %2$@ zůstávají naplánované</string>
+    </dict>
+  </dict>
   <key>recordFoldedMore</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>
@@ -3901,6 +4101,46 @@
       <string>znalosti %1$ld</string>
       <key>other</key>
       <string>znalosti %1$ld</string>
+    </dict>
+  </dict>
+  <key>recordMoveHoursAgo</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>před %1$ld hodinou</string>
+      <key>few</key>
+      <string>před %1$ld hodinami</string>
+      <key>many</key>
+      <string>před %1$ld hodiny</string>
+      <key>other</key>
+      <string>před %1$ld hodinami</string>
+    </dict>
+  </dict>
+  <key>recordMoveMinutesAgo</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>před %1$ld minutou</string>
+      <key>few</key>
+      <string>před %1$ld minutami</string>
+      <key>many</key>
+      <string>před %1$ld minuty</string>
+      <key>other</key>
+      <string>před %1$ld minutami</string>
     </dict>
   </dict>
   <key>recordNoteCrewAnsweringAgain</key>
@@ -4343,6 +4583,26 @@
       <string>A %1$ld dalších.</string>
     </dict>
   </dict>
+  <key>refuseNoCardInThisProjectIsPutAside</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>V tomto projektu není žádná karta dána stranou; %1$ld karta je dána stranou v jiném projektu</string>
+      <key>few</key>
+      <string>V tomto projektu není žádná karta dána stranou; %1$ld karty jsou dány stranou v jiných projektech</string>
+      <key>many</key>
+      <string>V tomto projektu není žádná karta dána stranou; %1$ld karty je dáno stranou v jiných projektech</string>
+      <key>other</key>
+      <string>V tomto projektu není žádná karta dána stranou; %1$ld karet je dáno stranou v jiných projektech</string>
+    </dict>
+  </dict>
   <key>secretsAllowShort</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>
@@ -4621,6 +4881,26 @@
       <string>%1$@ · %2$ld potřebuje přihlášení</string>
       <key>other</key>
       <string>%1$@ · %2$ld potřebuje přihlášení</string>
+    </dict>
+  </dict>
+  <key>settingsAppearanceThemeAll</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>Zobrazit %1$ld motiv</string>
+      <key>few</key>
+      <string>Zobrazit všechny %1$ld motivy</string>
+      <key>many</key>
+      <string>Zobrazit všech %1$ld motivu</string>
+      <key>other</key>
+      <string>Zobrazit všech %1$ld motivů</string>
     </dict>
   </dict>
   <key>settingsAutomationCostDay</key>
@@ -5361,6 +5641,26 @@
       <string>Počítač prvního důstojníka. Váš první důstojník a posádka na všech počítačích přistupují ke službám %2$@ přes tato přihlášení.</string>
       <key>other</key>
       <string>Počítač prvního důstojníka. Váš první důstojník a posádka na všech počítačích přistupují ke službám %2$@ přes tato přihlášení.</string>
+    </dict>
+  </dict>
+  <key>settingsKeyboardKeylessShow</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>Zobrazit %1$ld příkaz bez klávesy</string>
+      <key>few</key>
+      <string>Zobrazit %1$ld příkazy bez klávesy</string>
+      <key>many</key>
+      <string>Zobrazit %1$ld příkazu bez klávesy</string>
+      <key>other</key>
+      <string>Zobrazit %1$ld příkazů bez klávesy</string>
     </dict>
   </dict>
   <key>settingsKnowledgeFindConcepts</key>
@@ -6341,6 +6641,26 @@
       <string>%1$ld dalšího projektu</string>
       <key>other</key>
       <string>%1$ld dalších projektů</string>
+    </dict>
+  </dict>
+  <key>shellProjectWaitingElsewhere</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>%1$ld čeká jinde</string>
+      <key>few</key>
+      <string>%1$ld čekají jinde</string>
+      <key>many</key>
+      <string>%1$ld čeká jinde</string>
+      <key>other</key>
+      <string>%1$ld čeká jinde</string>
     </dict>
   </dict>
   <key>taskChecksAllowedToFailCount</key>

@@ -332,10 +332,10 @@ export class TaskCapture {
   }
 
   private startedRun(id: string): AutomationOrigin | undefined {
-    const events = this.writer.events.listFor(id);
-    for (let index = events.length - 1; index >= 0; index--) {
-      const event = events[index];
-      const run = event ? startedRunOf(event) : undefined;
+    // The merge question reads this for every approved change on each pass: only the notes that
+    // hold a started run are decoded, never the task's whole history.
+    for (const event of this.writer.events.newestWithObject(id, "note", STARTED_RUN_KEY)) {
+      const run = startedRunOf(event);
       if (run) return run;
     }
     return undefined;
@@ -659,10 +659,12 @@ export class TaskCapture {
    * The captain's pictures, in message order, each copy once: each message's,
    * and those a choice on the task's card carried (`choice-attachments.md`).
    */
-  pictures(id: string): AttachmentRef[] {
+  pictures(
+    id: string,
+    events: readonly TaskEvent[] = this.writer.events.listFor(id),
+  ): AttachmentRef[] {
     const seen = new Set<string>();
-    return this.writer.events
-      .listFor(id)
+    return events
       .flatMap((event) => {
         if (event.kind === "card_resolved") {
           const carried = choiceCarriedRecordSchema.safeParse(event.data?.carried);

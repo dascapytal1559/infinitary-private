@@ -26,7 +26,7 @@ export function projectHandlers(
   >,
 ): ProjectHandlers {
   return {
-    "inf:projects:list": () => services.taskProtocol.projects(),
+    "inf:projects:list": () => services.taskProtocol.projectsRead(),
     "inf:projects:rename": (projectId, name) => renameProject(services, projectId, name),
     "inf:projects:icon": (hash) => services.projectIcons.read(hash),
     "inf:projects:set-icon": (projectId, source) => services.projectIcons.set(projectId, source),

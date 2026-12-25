@@ -16,7 +16,6 @@ import type {
   TaskBrowserHandle,
   TaskBrowserRequest,
 } from "@shared/taskBrowser";
-import type { TaskTime } from "@shared/taskTime";
 import type { CrewmateBrowser } from "../browser/taskBrowsers";
 import type { ComputerCopiesSide } from "../computers/copies";
 import type { TaskFiles } from "../files/taskFiles";
@@ -51,7 +50,6 @@ import type { DeclaredCardInput, SecretUsesElsewhere } from "../session/tools";
 import type { CardStore } from "../storage/cardStore";
 import type { InboxStore } from "../storage/inboxStore";
 import type { ScheduleRecord } from "../storage/scheduleStore";
-import type { TaskRecord } from "../storage/taskRecords";
 import type { TaskService } from "../tasks/taskService";
 import type { WebReadInput } from "../web/publicPage";
 import type { CommitName } from "../workspace/commitName";
@@ -180,6 +178,8 @@ export type FirstmateHooks = {
   checkQuiet?: (now: number) => void;
   /** A durable-inbox delivery poke for the firstmate lane, on the shared tick. */
   pokeInbox?: () => void;
+  /** Whether a command run for this captain's message still runs, or its answer waits unread. */
+  commandOpen?: (askId: string) => boolean;
   /**
    * A captain's message's work closed or the captain answered a card: the
    * first mate's answer check reads how each message stands, once it is
@@ -238,6 +238,25 @@ export type AccountAttachment = {
     model?: { provider: string; id: string },
     deviceId?: string | null,
   ): ResumeAccount | Promise<ResumeAccount>;
+  /**
+   * The account a started task carries on on once its own ran out
+   * (`AccountSelector.runOutTarget` on the selector of the computer the
+   * account lives on): another account of `piProviderId` serving `model`
+   * now with room, whose Use on allows the task's project. Both accounts are
+   * named by `accountKeyOn`. Undefined when none does.
+   */
+  runOutTarget?(
+    taskId: string,
+    piProviderId: string,
+    fromAccountKey: string,
+    model: string,
+  ): string | undefined;
+  /**
+   * Whether a hold on `model` is what leaves it no account for the task on
+   * the computer it runs on (absent or null, this Mac)
+   * (`AccountSelector.onlyHeld`). Absent, no model is held.
+   */
+  onlyHeld?(taskId: string, piProviderId: string, model: string, deviceId?: string | null): boolean;
   /** An account's label, on the computer the task runs on (absent or null, this Mac). */
   labelOf(accountId: string, deviceId?: string | null): string | undefined;
   /** An account's provider id, on the computer the task runs on (absent or null, this Mac). */
@@ -344,10 +363,15 @@ export type CrewSupervisorOptions = {
     input: import("../storage/taskSelection").TaskSelectionInput,
   ) => Promise<import("../storage/taskSelection").TaskSelection>;
   /**
-   * The usage ledger's rows inside a review window (`UsageStore.windowUsage`),
+   * A review window's token use from the usage ledger (`UsageStore.windowUsage`),
    * read off the main thread where the record process runs.
    */
   windowUsage?: import("../tasks/taskQuery").TaskQueryReach["windowUsage"];
+  /**
+   * One slice of the first mate's card search (`searchCards`), read in the
+   * record process; absent, the card store reads it in this one.
+   */
+  cardSlices?: import("../storage/cardSearch").CardSliceRead;
   automaticPlacement?: AutomaticPlacement;
   /** Whether Automatic follows a direction's hours now (`readsHours`); omitted reads as not. */
   automaticReadsHours?: () => boolean;
@@ -361,6 +385,8 @@ export type CrewSupervisorOptions = {
     models: import("../placed/computerChoice").ComputerChoiceModels;
     directions(repoId: string): readonly string[];
     computers(): readonly import("../placed/hoursEnd").HoursEndComputer[];
+    /** The hours a computer takes work the app places, null for this one; undefined, any time. */
+    hoursOf(computerId: string | null): import("@shared/workHours").WorkHours | undefined;
     /** The wall clock and the person's zone; absent, `Date.now` and the local zone. */
     clock?: { now(): number; zone(): string };
   };
@@ -499,6 +525,15 @@ export type CrewSupervisorOptions = {
    */
   commitName?: (cwd: string, taskId: string) => Promise<CommitName>;
   workspace: WorkspaceService;
+  /**
+   * This computer's git endpoint's list of the branches each task created
+   * through it, which a move carries both ways (docs/forge.md, "Crew git
+   * through the app"). Absent, as in tests with no endpoint, a move carries none.
+   */
+  gitCreated?: Pick<
+    import("../forge/gitEndpoint/gitEndpoint").GitEndpoint,
+    "createdBy" | "carryCreated"
+  >;
   repos: RepoRegistry;
   /**
    * The account a project records on its host, as a wait for its sign-in
@@ -513,7 +548,9 @@ export type CrewSupervisorOptions = {
   tasks: TaskService;
   taskTimeline?: import("../tasks/taskTimeline").TaskTimeline;
   /** Where a task's time went, as its record's Timeline tab reads it (`startHomeTaskProtocol`). */
-  taskTime?: (record: TaskRecord) => TaskTime;
+  taskTime?: import("../tasks/taskQuery").TaskQueryReach["time"];
+  /** What a by-key task read has read off the main thread before its row (`startHomeTaskProtocol`). */
+  taskAhead?: import("../tasks/taskQuery").TaskQueryReach["ahead"];
   cardStore: CardStore;
   /**
    * Knowledge (docs/knowledge.md): present in every build. Applicable
@@ -620,6 +657,8 @@ export type CrewSupervisorOptions = {
     requestStartedAt?: number;
     /** The quiet look whose turn made it (`TaskRuntime.quietLook`). */
     quietLook?: number;
+    /** The task's session that made the request, for the usage report (`ModelSession.sessionId`). */
+    sessionId?: string;
   }) => void;
   paths: AppPaths;
   /**
@@ -676,8 +715,11 @@ export type CrewSupervisorOptions = {
     taskId: string,
   ) => { jobId: string; command: string; startedAt: number } | undefined;
   oldestLineJob?: (taskId: string, now: number) => BoundJob | undefined;
-  /** Kills a task's background jobs when the task ends (R2). */
-  killJobs?: (taskId: string) => void;
+  /**
+   * Kills a task's background jobs when the task ends (R2), and with
+   * `inLimit` its commands still inside their limit too (`JobManager.killForOwner`).
+   */
+  killJobs?: (taskId: string, also?: { inLimit: true }) => void;
   /**
    * The purge's hold on each folder a session it let go of may still write
    * into, kept across a quit for the next start (docs/task-retention.md).
@@ -695,6 +737,8 @@ export type CrewSupervisorOptions = {
    * close" and "Work outside the pass"); absent, the work only runs.
    */
   step?: StepRunner;
+  /** Settles on an event-loop turn of its own (`src/core/ownTurns.ts`), for the sweep a task's close ends with. */
+  ownTurn?: () => Promise<void>;
   sendDraftOnly?: import("./changeDelivery").ChangeDelivery["sendDraftOnly"];
   /**
    * Put the change in where the project lives (the forge seam), injected
@@ -768,11 +812,15 @@ export type CrewSupervisorOptions = {
    * standing CI rule). Absent means the gate is not wired (tests, replay)
    * and a crewmate's completion card publishes unchecked, as before.
    */
-  checkCi?: (
-    taskId: string,
-  ) => Promise<
+  checkCi?: (taskId: string) => Promise<
     | PrCiOverall
-    | { overall: PrCiOverall; recorded: boolean; problem?: string; blockedUnread?: true }
+    | {
+        overall: PrCiOverall;
+        recorded: boolean;
+        problem?: string;
+        blockedUnread?: true;
+        conflict?: { words: string };
+      }
   >;
   /**
    * The crewmate's own pair where the project lives (git integration PR
@@ -1085,6 +1133,8 @@ export type CrewSupervisorOptions = {
   ) => void;
   presentationChanged?: () => void;
   crewSpeed?: (model: { provider: string; id: string }) => import("@shared/crewSpeed").CrewSpeed;
+  /** Whether the account's own list on this computer names Persistent for the model now (`ModelSlots.offersPersistent`). */
+  persistentOffered?: (accountId: string, model: { provider: string; id: string }) => boolean;
   /** A model by the name Settings → Models gives it (`ModelSlots.nameOf`); its id when absent. */
   modelName?: (model: { provider: string; id: string }) => string;
   /** One card's thread, whole, after any message lands on it (phase 1). */
@@ -1111,5 +1161,8 @@ export type PersonalLiveDelegate = {
   wrote: (taskId: string, path: string) => void;
   lint: (input: { id?: string }) => Promise<string>;
   place: (input: { id?: string; taskId: string }) => Promise<PanelPlaceResult>;
-  capture: (input: { id: string; taskId: string }) => Promise<PanelCaptureResult>;
+  capture: (
+    input: { id: string; taskId: string },
+    signal?: AbortSignal,
+  ) => Promise<PanelCaptureResult>;
 };

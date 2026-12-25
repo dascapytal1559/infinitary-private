@@ -1,39 +1,4 @@
 ---
-source:
-  start:
-    "db66a3082a8aaf6b"
-  "#where-your-secrets-live":
-    "004ec17021ff1c10"
-  "#keep-a-secret":
-    "8e559d5b98643e7a"
-  "#when-a-crewmate-needs-one-you-have-not-kept":
-    "2d0a0e30b49fc07e"
-  "#copy-a-value":
-    "d116053e95963140"
-  "#allow-a-use":
-    "692c4a07cffad99e"
-  "#when-several-runs-wait":
-    "93db47a9d10cc745"
-  "#saved-decisions":
-    "7da78f952c1c3a02"
-  "#always-allowed":
-    "8d60a801a9ee8e4c"
-  "#approve-from-your-phone":
-    "5a6f3b0d1431ae7a"
-  "#move-secrets-from-another-tool":
-    "7d70b65ca7f3fe05"
-  "#keys-for-your-integrations":
-    "e33fcbf98aab9345"
-  "#use-history-and-backups":
-    "6726f8e21a993e0e"
-  "#when-your-computer-cannot-confirm-you":
-    "c37dafdcde97b615"
-  "#when-secrets-cannot-open":
-    "a294734523c7b55a"
-  "#signed-in-sites":
-    "f344ddb68beb9138"
-  "#when-your-first-mate-moves":
-    "29256653bbb56725"
 title: 비밀 정보
 description: 선원들에게 필요한 암호와 키를 보관하고, 카드에서 사용을 하나씩 허용하고, 무엇이 사용했는지 확인하세요.
 ---
@@ -42,8 +7,8 @@ description: 선원들에게 필요한 암호와 키를 보관하고, 카드에�
 선원은 비밀 정보를 이름으로 쓰고, 선장님이 그 사용을 허용한 뒤에만 써요.
 각 값은 곧장 컴퓨터의 비밀 정보로 들어가요: 일등항해사도 선원들도 그 값을 받지 않고, 선장님이 직접 복사하지 않는 한 숨겨져 있어요.
 
-<img class="picture-dark" src="/pictures/secrets-dark.webp" alt="설정의 비밀 정보 항목: 보호된 비밀 정보 세 개(Production의 Newsletter mail key, Staging의 Shop database password, Personal의 Weather service key)가 있고 아직 사용된 것은 없어요. Shop database password 줄이 열려 있어 값 복사, 교체, 잊기가 보여요. 비밀 정보 검색, 비밀 정보 추가, 다른 도구에서 옮기기, 접근, 기록 및 복구가 있고, 아래에 빈 로그인한 사이트 목록이 있어요." width="1164" height="596" />
-<img class="picture-light" src="/pictures/secrets-light.webp" alt="설정의 비밀 정보 항목: 보호된 비밀 정보 세 개(Production의 Newsletter mail key, Staging의 Shop database password, Personal의 Weather service key)가 있고 아직 사용된 것은 없어요. Shop database password 줄이 열려 있어 값 복사, 교체, 잊기가 보여요. 비밀 정보 검색, 비밀 정보 추가, 다른 도구에서 옮기기, 접근, 기록 및 복구가 있고, 아래에 빈 로그인한 사이트 목록이 있어요." width="1164" height="596" />
+<img class="picture-dark" src="/pictures/secrets-dark.webp" alt="설정의 비밀 정보 항목: 보호된 비밀 정보 세 개(Production의 Newsletter mail key, Staging의 Shop database password, Personal의 Weather service key)가 있고 아직 사용된 것은 없어요. Shop database password 줄이 열려 있어 항상 허용 옆의 매번 물어봄이 선택된 선원들의 사용과 값 복사, 교체, 잊기가 보여요. 비밀 정보 검색, 비밀 정보 추가, 다른 도구에서 옮기기, 접근, 기록 및 복구가 있고, 아래에 빈 로그인한 사이트 목록이 있어요." width="1186" height="667" />
+<img class="picture-light" src="/pictures/secrets-light.webp" alt="설정의 비밀 정보 항목: 보호된 비밀 정보 세 개(Production의 Newsletter mail key, Staging의 Shop database password, Personal의 Weather service key)가 있고 아직 사용된 것은 없어요. Shop database password 줄이 열려 있어 항상 허용 옆의 매번 물어봄이 선택된 선원들의 사용과 값 복사, 교체, 잊기가 보여요. 비밀 정보 검색, 비밀 정보 추가, 다른 도구에서 옮기기, 접근, 기록 및 복구가 있고, 아래에 빈 로그인한 사이트 목록이 있어요." width="1186" height="667" />
 
 ## 비밀 정보가 있는 곳 {#where-your-secrets-live}
 
@@ -134,7 +99,7 @@ Infinitary는 그 시각이 되거나, 선장님이 **지금 지우기**를 고�
 
 - **이번만**은 이번 실행에만 비밀 정보를 줘요.
 - **이 작업에 허용**은 이번 실행에 비밀 정보를 주고, 그 작업의 어떤 프로그램이든 작업이 닫힐 때까지 어떤 인수나 스크립트로든 같은 비밀 정보를 다시 쓸 수 있게 해요.
-  작업이 닫히거나, Infinitary가 다시 시작되거나, 비밀 정보를 바꾸거나, 설정 → 비밀 정보에서 그 비밀 정보 줄의 **접근 끝내기**를 누를 때까지 이어져요.
+  Infinitary가 다시 시작되어도 유지되며, 작업이 닫히거나, 비밀 정보를 바꾸거나, 설정 → 비밀 정보에서 그 비밀 정보 줄의 **접근 끝내기**를 누를 때까지 이어져요.
   이 선택지는 선원의 작업에서만 나타나고, 매번 묻도록 설정한 비밀 정보에는 절대 나타나지 않아요.
   비밀 정보 사용을 승인하는 휴대폰, Mac 또는 Windows PC에서도 고를 수 있어서, 한 작업이 여러 번 실행해도 한 번만 물어요.
   프로그램이 작업을 실행하는 다른 컴퓨터에서 돌아가면, 그 작업이 그 컴퓨터에서 하는 실행에만 적용되고, 버튼 옆 줄에 그 컴퓨터 이름이 나와요.
@@ -183,9 +148,9 @@ Infinitary가 이전 버전인 기기는 한 번 누를 때마다 체크된 실�
 API 사용 한도가 있는 키처럼 제공업체가 쓸 수 있는 금액을 제한하는 키에 알맞아요. 이런 키는 사용할 때마다 승인하면 느려지기만 해요.
 받는 쪽은 그것을 보관하거나 보낼 수 있으니, 제공업체에서 지출 한도를 걸어 둔 키에만 선택하세요.
 
-설정 → **비밀 정보**에서 비밀 정보의 줄을 열고 **매번 물어봄**을 눌러 **항상 허용**으로 바꾸세요. 컴퓨터가 확인을 요청해요.
-그러면 그 줄에 마지막 사용 앞에 “항상 허용”이 표시돼요.
-되돌리려면 **항상 허용**을 누르세요: 줄에서 “사용하기 전에 물을까요?”라고 묻고, 그다음 컴퓨터가 확인을 요청해요.
+설정 → **비밀 정보**에서 비밀 정보의 줄을 열고 **선원들의 사용** 옆의 **항상 허용**을 누르세요. 줄에 어떤 위험이 있는지 나오고, 다시 **항상 허용**을 고르면 컴퓨터가 확인을 요청해요.
+그러면 그 줄에 마지막 사용 앞에 “항상 허용”이 표시되고, 선택 아래에 그 경고가 남아요.
+되돌리려면 **매번 물어봄**을 누르세요: 줄에서 “사용하기 전에 물을까요?”라고 묻고, 그다음 컴퓨터가 확인을 요청해요.
 비밀 정보 사용을 승인하도록 설정한 연결된 Mac이나 Windows PC에서도 이 설정을 켜거나 끄고, 저장한 결정을 제거하거나 승인을 중지할 수 있어요.
 
 비밀 정보가 여러 개인 사용은 모두 항상 허용일 때만 카드 없이 실행돼요.

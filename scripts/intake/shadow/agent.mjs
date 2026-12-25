@@ -104,9 +104,12 @@ export function readFence(cwd) {
   return deny;
 }
 
+/** A role by name, or another workflow's own `{model, tools}` (scripts/registry/review.mjs). */
+const specOf = (role) => (typeof role === "string" ? ROLES[role] : role);
+
 /** The settings each run loads, and only these: no project or user settings file is read. */
 export function settingsFor(role, cwd) {
-  const tools = ROLES[role].tools;
+  const tools = specOf(role).tools;
   return {
     permissions: {
       defaultMode: "dontAsk",
@@ -119,14 +122,17 @@ export function settingsFor(role, cwd) {
   };
 }
 
-/** Claude Code's arguments for one run of `role`. */
-export function claudeArgs(role, { settingsFile, promptFile }) {
+/**
+ * Claude Code's arguments for one run of `role`. With `stream` it reads and prints one JSON message a
+ * line, the form that carries pictures, and its result is the last line of type "result".
+ */
+export function claudeArgs(role, { settingsFile, promptFile, stream = false }) {
   return [
     "-p",
     "--model",
-    ROLES[role].model,
+    specOf(role).model,
     "--tools",
-    ROLES[role].tools.join(","),
+    specOf(role).tools.join(","),
     "--disallowed-tools",
     FORBIDDEN_TOOLS.join(","),
     "--permission-mode",
@@ -138,10 +144,20 @@ export function claudeArgs(role, { settingsFile, promptFile }) {
     "--strict-mcp-config",
     "--system-prompt-file",
     promptFile,
-    "--output-format",
-    "json",
+    ...(stream ? ["--input-format", "stream-json", "--output-format", "stream-json", "--verbose"] : ["--output-format", "json"]),
     "--no-session-persistence",
   ];
+}
+
+/**
+ * Why this attempt of a GitHub run may not start an agent, or null. The list counts its batches in
+ * the day's ledger, and starting only a run's failed jobs again, or one job, reuses an earlier
+ * attempt's list without running it, so those batches would be counted nowhere. A run on GitHub
+ * whose list attempt is missing is refused too; off GitHub, as in the replay, there is no attempt.
+ */
+export function uncountedAttempt({ listAttempt, runAttempt }) {
+  if (!runAttempt || listAttempt === runAttempt) return null;
+  return `Not started: this is attempt ${runAttempt} of the run, and its batches were counted in attempt ${listAttempt || "unknown"}. Start a new run instead, with Run workflow on this workflow's page: it lists and counts again.`;
 }
 
 /**
@@ -177,7 +193,7 @@ export function noResultReason(stderr) {
 
 /**
  * Reads Claude Code's JSON result. Returns the answer object the role printed, its usage, and
- * whether a plan limit stopped it; the raw text is refused first when it holds a token shape.
+ * whether a plan limit stopped it or the model's safeguards did; the raw text is refused first when it holds a token shape.
  */
 export function readResult(stdout, stderr = "") {
   const shapes = tokenShapes(stdout);
@@ -202,7 +218,7 @@ export function readResult(stdout, stderr = "") {
   const facts = { tokens, turns: result.num_turns ?? null, costUsd: result.total_cost_usd ?? null, denials };
   if (result.is_error) {
     const said = String(result.result ?? result.subtype ?? "");
-    return { ...facts, limited: LIMITED.test(said), error: LIMITED.test(said) ? "a plan limit stopped the run" : "Claude Code ended with an error" };
+    return { ...facts, flagged: result.stop_reason === "refusal", limited: LIMITED.test(said), error: LIMITED.test(said) ? "a plan limit stopped the run" : "Claude Code ended with an error" };
   }
   const text = String(result.result ?? "");
   const fenced = text.match(/```(?:json)?\s*\n([\s\S]*?)\n```/);
@@ -262,6 +278,11 @@ async function main() {
   if (!ROLES[role] || !values.input || !values.cwd || !values.out || !values.usage || !values.home) {
     console.error("Usage: agent.mjs --role reader|drafter|checker --input FILE --cwd DIR --home DIR --out FILE --usage FILE [--batch 1,2] [--claude PATH]");
     process.exit(2);
+  }
+  const uncounted = uncountedAttempt({ listAttempt: process.env.LIST_ATTEMPT, runAttempt: process.env.GITHUB_RUN_ATTEMPT });
+  if (uncounted) {
+    console.log(`::error::${uncounted}`);
+    process.exit(6);
   }
   const cwd = resolve(values.cwd);
   const home = resolve(values.home);

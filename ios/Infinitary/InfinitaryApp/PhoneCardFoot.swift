@@ -32,6 +32,28 @@ extension PhoneCardPane {
     /// A card with a masked field draws no plain reply beside it: the reply is on the thread's back, as on the Mac.
     var masksReply: Bool { PhoneSecretAsk.of(card) != nil || PhoneStepPassword.of(card) != nil }
 
+    /// INF-16612, the captain: a card nobody replied under has no latest line, so its crewmate looked idle while it
+    /// worked. While that crewmate's turn runs the row stands where the latest line would - working, the app's spinner and
+    /// a chevron - and opens the task record's Crewmate tab. Its room goes when the turn ends, as on the Mac.
+    var workingBeforeThread: Bool { card.workingBeforeThread(taskActivity: task?.activity, messages: messages.count) }
+    @ViewBuilder var workingRow: some View {
+        if workingBeforeThread, let task, let id = PhoneCardTask.taskID(card) {
+            Button { onCrewmate(id, task.key) } label: {
+                HStack(spacing: PhoneTheme.space2) {
+                    Text(PhoneCardWords.threadWorking).font(PhoneFont.mono).foregroundStyle(PhoneTheme.muted)
+                    ProgressView().controlSize(.mini)
+                    Spacer(minLength: 0)
+                    Image(systemName: "chevron.forward").font(PhoneFont.mono).foregroundStyle(PhoneTheme.muted)
+                }
+                .frame(minHeight: 44).contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(PhoneMessages.cardWorkingCueLabel())
+            .accessibilityIdentifier("working-cue")
+        }
+    }
+
+
     var chosenID: PhoneJSON? { card.isPast && card.value["ending"]["how"].text != "closed" ? card.value["ending"]["actionId"] : nil }
 
     var foot: some View {
@@ -46,6 +68,7 @@ extension PhoneCardPane {
             }
             // INF-2565: a pane built again while its back shows starts turned, and its latest line gives way as the field does.
             if !messages.isEmpty { latestLine.modifier(PhoneFaceOnly(angle: turnAngle)) }
+            else { workingRow.modifier(PhoneFaceOnly(angle: turnAngle)) }
             // INF-3746: while a note is open the reply and the choices step aside for it; on an iPhone on its side the
             // editor takes their place in the foot.
             if pick != nil && shown && noteInFoot { noteEditor.modifier(PhoneFaceOnly(angle: turnAngle)) }
@@ -55,7 +78,7 @@ extension PhoneCardPane {
             // On an ask to keep a secret or an administrator step's password no plain field sits beside the masked ones: the reply is on the thread's back,
             // as on the Mac, where Chat opens the thread beside the card.
             if takesReply && pick == nil && !masksReply {
-                replyField(.face).modifier(PhoneFaceOnly(angle: turnAngle))
+                PhoneCardReplyField(pane: self, side: .face).modifier(PhoneFaceOnly(angle: turnAngle))
                     // INF-3468: the field and the margin under it, the place a typing field in a scrolling card rests.
                     .background(alignment: .top) {
                         Color.clear.frame(height: replyHeight + replyRestMargin).allowsHitTesting(false).id(Self.replyRest)
@@ -76,7 +99,7 @@ extension PhoneCardPane {
                 stepPasswordField(press).modifier(PhoneFaceOnly(angle: turnAngle))
             }
             if pick == nil { PhoneCarryLine(carry: carry).modifier(PhoneFaceOnly(angle: turnAngle)) }
-            if pick == nil { choiceRow(back: false).modifier(PhoneFaceOnly(angle: turnAngle)) }
+            if pick == nil { PhoneCardChoices(pane: self, back: false).modifier(PhoneFaceOnly(angle: turnAngle)) }
         }
         .padding(.horizontal, PhoneTheme.space4).padding(.top, PhoneTheme.space2).padding(.bottom, PhoneTheme.space3)
         .frame(maxWidth: .infinity, alignment: .leading)

@@ -1,39 +1,4 @@
 ---
-source:
-  start:
-    "db66a3082a8aaf6b"
-  "#where-your-secrets-live":
-    "004ec17021ff1c10"
-  "#keep-a-secret":
-    "8e559d5b98643e7a"
-  "#when-a-crewmate-needs-one-you-have-not-kept":
-    "2d0a0e30b49fc07e"
-  "#copy-a-value":
-    "d116053e95963140"
-  "#allow-a-use":
-    "692c4a07cffad99e"
-  "#when-several-runs-wait":
-    "93db47a9d10cc745"
-  "#saved-decisions":
-    "7da78f952c1c3a02"
-  "#always-allowed":
-    "8d60a801a9ee8e4c"
-  "#approve-from-your-phone":
-    "5a6f3b0d1431ae7a"
-  "#move-secrets-from-another-tool":
-    "7d70b65ca7f3fe05"
-  "#keys-for-your-integrations":
-    "e33fcbf98aab9345"
-  "#use-history-and-backups":
-    "6726f8e21a993e0e"
-  "#when-your-computer-cannot-confirm-you":
-    "c37dafdcde97b615"
-  "#when-secrets-cannot-open":
-    "a294734523c7b55a"
-  "#signed-in-sites":
-    "f344ddb68beb9138"
-  "#when-your-first-mate-moves":
-    "29256653bbb56725"
 title: 機密
 description: 保存船員需要的密碼和金鑰，在卡片上允許每一次使用，並查看是什麼使用了它們。
 ---
@@ -42,8 +7,8 @@ description: 保存船員需要的密碼和金鑰，在卡片上允許每一次�
 船員會依名稱使用機密，而且只有在你允許那次使用之後。
 每個值都會直接放進你電腦上的「機密」：大副和船員都拿不到它，而且除非你自己複製，否則它會一直保持隱藏。
 
-<img class="picture-dark" src="/pictures/secrets-dark.webp" alt="設定的機密部分：三項受保護的機密，分別是 Production 的電子報郵件金鑰、Staging 的商店資料庫密碼和 Personal 的天氣服務金鑰，都還沒被使用過，商店資料庫密碼那一列已打開，顯示複製值、更換和忘記；旁邊有搜尋機密、新增機密、從其他工具移入，以及存取、歷史紀錄與復原，下方是空白的已登入的網站清單。" width="1164" height="596" />
-<img class="picture-light" src="/pictures/secrets-light.webp" alt="設定的機密部分：三項受保護的機密，分別是 Production 的電子報郵件金鑰、Staging 的商店資料庫密碼和 Personal 的天氣服務金鑰，都還沒被使用過，商店資料庫密碼那一列已打開，顯示複製值、更換和忘記；旁邊有搜尋機密、新增機密、從其他工具移入，以及存取、歷史紀錄與復原，下方是空白的已登入的網站清單。" width="1164" height="596" />
+<img class="picture-dark" src="/pictures/secrets-dark.webp" alt="設定的機密部分：三項受保護的機密，分別是 Production 的電子報郵件金鑰、Staging 的商店資料庫密碼和 Personal 的天氣服務金鑰，都還沒被使用過，商店資料庫密碼那一列已打開，顯示船員使用（詢問你與一律允許並排，已選詢問你），以及複製值、更換和忘記；旁邊有搜尋機密、新增機密、從其他工具移入，以及存取、歷史紀錄與復原，下方是空白的已登入的網站清單。" width="1186" height="667" />
+<img class="picture-light" src="/pictures/secrets-light.webp" alt="設定的機密部分：三項受保護的機密，分別是 Production 的電子報郵件金鑰、Staging 的商店資料庫密碼和 Personal 的天氣服務金鑰，都還沒被使用過，商店資料庫密碼那一列已打開，顯示船員使用（詢問你與一律允許並排，已選詢問你），以及複製值、更換和忘記；旁邊有搜尋機密、新增機密、從其他工具移入，以及存取、歷史紀錄與復原，下方是空白的已登入的網站清單。" width="1186" height="667" />
 
 ## 機密在哪裡 {#where-your-secrets-live}
 
@@ -134,7 +99,7 @@ KWallet 和 KeePassXC 仍需在各自的螢幕上解鎖。
 
 - **僅此一次** 只把機密交給這一次執行。
 - **在此任務中允許** 會把它交給這一次執行，並讓那項任務中的任何程式在任務關閉前以任何參數或指令碼再次使用同樣的機密。
-  這會持續到任務關閉、Infinitary 重新啟動、你替換這項機密，或你在設定 → 機密中該機密那一列按下 **結束存取** 為止。
+  即使 Infinitary 重新啟動，這也會持續到任務關閉、你替換這項機密，或你在設定 → 機密中該機密那一列按下 **結束存取** 為止。
   這個選項只會為船員的任務提供，而且絕不會用於設為每次都詢問的機密。
   你也可以在核准使用機密的手機、Mac 或 Windows 電腦上選擇它，這樣一項任務連續多次執行時只會問你一次。
   當程式在另一台執行工作的電腦上執行時，它只涵蓋該任務在那台電腦上的執行，按鈕旁的那一行會寫出電腦的名稱。
@@ -183,9 +148,9 @@ Infinitary 為自己而不是為船員提出的請求，會保留自己的卡片
 它適合供應商會限制可花費金額的金鑰，例如有用量上限的 API 金鑰，這時每次都核准只會拖慢你。
 接收它的一方可以保留或傳送它，所以只為在供應商那裡設有支出上限的金鑰選擇此項。
 
-在設定 → **機密** 中打開該機密的列，按 **詢問你** 即可切換為 **一律允許**；你的電腦會請你確認。
-之後該列會在上次使用之前顯示「一律允許」。
-按 **一律允許** 可以切換回來：該列會詢問「在使用前詢問？」，然後你的電腦會請你確認。
+在設定 → **機密** 中打開該機密的列，按 **船員使用** 旁邊的 **一律允許**：該列會說明其中的風險，你再次選擇 **一律允許** 後，你的電腦會請你確認。
+之後該列會在上次使用之前顯示「一律允許」，並在選項下方保留這則警告。
+按 **詢問你** 可以切換回來：該列會詢問「在使用前詢問？」，然後你的電腦會請你確認。
 你也可以在已連結且能核准使用機密的 Mac 或 Windows 電腦上開啟或關閉此設定、移除已儲存的決定或停止核准。
 
 使用多項機密時，只有每項機密都是一律允許，才會不需卡片就執行。

@@ -534,7 +534,25 @@ A third root holds the panels of the runbooks that are on (`docs/runbooks.md`, "
 The same root holds the panels of a project's own `.infinitary/panels/` folder and of the project runbooks the captain added (`docs/project-files.md`, "Panels"), each served from its kept copy only the grants agreed on its add card (`FramedGrants` `{ within }`): a kept copy asking for more is refused, never widened.
 Their shown id joins the folder's name and a mark of their repository and path there, and their store slice is keyed by repository and folder, so neither clashes with another root's; the snapshot names their `project`, and `asksMore` when a newer version waits for the captain's Allow (`inf:plugins:allow`).
 
-**Install by talking** (item 3): `install_plugin` (the first mate's 25th tool) -> `PluginInstaller` (`src/core/plugins/`): fetch as plain files (npm `pack --ignore-scripts`, git with hooks off, or a folder; links refused; pinned) -> `checkPluginTree`, the same check the scan runs (the manifest, no server code, the tidy-up's refusals, a compile for the frame realm) -> one host consent card (`card-plugin-<id>`, host ops `add-plugin` / `decline-plugin` only the captain's click on card chrome, or their spoken yes on a call, runs; only Don't add declines, while the minus keeps the staged offer pending) -> one feed line.
+**Install by talking** (item 3):
+`install_plugin` (the first mate's 25th tool) -> `PluginInstaller` (`src/core/plugins/`):
+fetch as plain files (npm `pack --ignore-scripts`,
+git with hooks off,
+or a folder;
+links refused;
+pinned) -> `checkInstallTree` (`src/core/plugins/installTree.ts`,
+which the listing check outside the app reads too:
+`docs/personal-panels.md`,
+"Listing for others"),
+whose `checkPluginTree` is the same check the scan runs (the manifest,
+no server code,
+the tidy-up's refusals,
+a compile for the frame realm) -> one host consent card (`card-plugin-<id>`,
+host ops `add-plugin` / `decline-plugin` only the captain's click on card chrome,
+or their spoken yes on a call,
+runs;
+only Don't add declines,
+while the minus keeps the staged offer pending) -> one feed line.
 Under the `allowedInstallSources` policy key (`docs/managed-policy.md`, "Install sources") the installer judges the source before it fetches and again at the Add it click, and refuses a place no entry allows with words naming the key and its entries.
 An added panel whose saved source the policy no longer allows is not mounted (`InstalledRoot.blocked`), and Settings > General lists it under Your panels with Blocked by your organization and Remove, whether or not panels are on (`OffPanel.blocked`).
 The card's body is `panelConsentBody` (`src/core/plugins/consentWords.ts`): rows From, Reads, Uses, Moves and Changes in plain words, one quiet line saying it runs no code of its own and sends nothing off this computer, and a Full details holding the exact names, each integration's rule and reason, the moves and settings fine print and what it keeps; a runbook's add card shows its panels in the same rows.
@@ -719,11 +737,26 @@ Where a project's code lives and where it is pushed never change from a panel: i
 The feed names the panel: "Captain, in the Look panel · Theme set to light" (`feedCaptainSetInPanel`), and a settled run from a panel never merges with one from Settings.
 The request has `reach` `views` (the `panel-settings-from-a-view` contract change), so a panel pressed in another computer's window changes settings too, and where each setting lives decides what happens (`panelChangePlace`, `src/shared/panelChangePlace.ts`, written out so the window's page needs no contract, and held by its test to the line's own change request).
 A setting that lives with the first mate, whose request has `reach` `views`, such as the Batches panel's Start now and Pause, runs as the captain on the first mate's computer, and the feed names the panel.
-A window's own setting (`WINDOW_CHANNELS`, `src/shared/windowAsks.ts`), such as the theme, the layout or the update, changes the window of the computer the press came from, asked over its connection as the first mate's `app_change` with `computer` asks it (`ViewWindows`; `docs/view.md`, "What the first mate asks of a window"), and the feed names that computer.
+A window's own setting (`WINDOW_CHANNELS`,
+`src/shared/windowAsks.ts`),
+such as the theme,
+layout,
+update,
+dictation switch and key or local speech model,
+changes the window of the computer the press came from,
+asked over its connection as the first mate's `app_change` with `computer` asks it (`ViewWindows`;
+`docs/view.md`,
+"What the first mate asks of a window"),
+and the feed names that computer.
 Pressed on a phone, a window's own setting is refused in words saying it belongs to each computer's own window (`panelChangeOwnWindow`).
 Infinitary on iPhone and iPad hands a panel only the granted settings that live with the first mate, on the same two conditions, and its page checks each change the way a window's does (`pageSettings`, `src/renderer/src/plugins/panelSettingChange.ts`; `docs/ios.md`, "Panels").
-A setting that stays with the first mate's computer, whose request has `reach` `home`, such as start at login, the Dock or dictation, is refused from every other device before anything is read or written, in words naming where to change it (`panelChangeHomeOnly`).
+A setting that stays with the first mate's computer,
+whose request has `reach` `home`,
+such as start at login or the Dock,
+is refused from every other device before anything is read or written,
+in words naming where to change it (`panelChangeHomeOnly`).
 A window of another computer hands a panel the settings it may change there only once the first mate's computer lists `panel-settings-from-a-view` in its welcome (`ThisMac.panelSettings`) and the window may do more than read (`readOnly`), and leaves out those that stay with the first mate's computer (`viewPanelChanges`, `src/renderer/src/plugins/panelSettings.ts`); against an older first mate the panel draws with no `settings`, as before.
+The window also leaves out `dictation` and `voice-model` until the first mate lists `window-dictation`: an older first mate cannot ask the window to change them.
 The grant stays while the first mate's computer is out of reach, since it is part of the frame's config and dropping it would rebuild every granted panel on each drop and return; a press meanwhile answers at once in the words a card's button says while that computer is away, and is never sent later (`changeFrom`).
 The app panel list a phone reads (`appPanelViewSchema`) carries each app panel's `actions`, so a view with no copy of this build knows the grant.
 
@@ -748,7 +781,9 @@ Every panel of the one shape keeps its body mounted while its dock is collapsed 
 - `rail.keep(value)`: keeps the panel's place for its next page, at most 4,096 bytes of JSON (`PANEL_CARD_KEPT_MAX_BYTES`, as a card's), in the window's memory until the panel leaves (`panelRail.forget`); `rail.kept` is what it last kept as this page was born, pushed in the first view state the runtime waits for, as a card's is.
   Tasks keeps its open groups, its search and words, the pressed tag and the list's stop (`src/panels/now/kept.ts`); Knowledge and Automation keep their list's stop.
 
-A summary part may be an age instead of words, `{ since: ms }`: the header draws it in the feed's words (`feedRelativeAge`: now, 3m, 2h, 1d) and moves it each minute (`shortParts`, `useMinuteClock` in `Rail.tsx`), so Activity's collapsed line keeps its age current with no page to tick it.
+A summary part may be an age instead of words, `{ since: ms }`.
+The header draws it in the feed's words (`feedRelativeAge`: now, 3m, 2h, 1d, in the window's language) and moves it each minute (`shortParts`, `useMinuteClock` in `Rail.tsx`),
+so Activity's collapsed line keeps its age current with no page to tick it.
 
 The rail docks only while it holds a shown panel (`[data-rail]:has(> [data-side-panel]:not([hidden]))` in `design/styles.css`), so a hidden panel takes no width.
 In a frame the four calls are actions (`PANEL_RAIL_ACTIONS`), and `collapsed` and `kept` ride view state.
@@ -822,6 +857,7 @@ The managed set is data (`MANAGED_FILES`): Step 3 adds the app-owned skills unde
 It transpiles the entry and every local file it reaches with `typescript` at runtime (now a runtime dependency) and walks the emitted imports on the AST: a panel may import `react`, `react/jsx-runtime`, `react/jsx-dev-runtime`, `@infinitary/ui`, and files inside its own directory; a server module `node:*` built-ins and local files; either `@infinitary/contracts` type-only (the transpile elides it; one that survives was a value use and is refused).
 Anything else - an npm package, a `..` or a symlink that leaves the directory, a dynamic `import()`, a re-export of a host module, a syntax error - is a `PersonalCompileError` naming the file as `<id>/<relative>` and the import.
 Output is content-addressed, `userData/cache/personal/<id>/<hash>/<relative>.mjs`: identical sources are the same version; any edit is a fresh one, which IS the hot reload - a new frame for the panel, and the cache bust for the core's `import()` of `server.mjs`.
+Each compile checks every file of its version there and writes any that is missing or not whole, so one cut short by a full disk or an ended app is finished by the next.
 
 **The host modules.**
 The compiler rewrites an admitted host import into a default import of the frame lib's module plus a destructuring (`app-frame://lib/<file>`, "The frame realm" below), so **the `@infinitary/ui` surface is list-free: Step 3 adds a component by exporting it from `design/index.ts` and nothing else moves** - the lib builds that barrel as it stands.
@@ -835,6 +871,13 @@ Each body on a rail says how its version fared - drawn, or stopped with the erro
 
 **The core service** (`src/core/personal/personalExtensions.ts`, `services.personal`) seeds, scans (`<id>/` directories holding a `panel.tsx` or a `server.ts`), compiles, starts every `server.ts` in its own process (`PanelRuntimes`, `src/core/panels/`: a real `import()` of the compiled entry in that process; actions callable by name; background tasks on that process's timers with the cadence clamped up to `MIN_BACKGROUND_INTERVAL_MS` = 60 s, a run in flight skipped rather than overlapped, a throw logged and the timer kept), watches the workspace with `fs.watch` recursive and a 150 ms debounce, scanning source mtimes on a short clock only while no watch holds, so a workspace at rest wakes nothing, and pushes ONE snapshot (`inf:plugins:personal`, `PersonalExtensionView[]`): title, placement, the compiled panel's version (`frame`; `panel` stays null, kept so an older reader parses), what the server exports after clamping, `present` (the presence rule's verdict - `{ always }` or `{ store, when: "nonEmpty" }` evaluated against the store in the core, `presenceSatisfied`, one home and one test), `running` (`manifest.origin.taskId` names an `active` task; Step 4 stamps it), and any `error` with its stage.
 While a crewmate builds an extension the snapshot carries its last commit and the working files as `drafts`, run apart (`docs/personal-panels.md`, "Built apart"), so the hot reload above reaches the rails for an edit made by hand and, for a build, at its report.
+Stopping the service (`dispose`),
+at a quit or before a first mate's move takes its last copy,
+ends every `server.ts`,
+one still loading included,
+and waits for a rebuild already running,
+so nothing is compiled after it;
+a quit waits at most `QUIT_SEND_MS`.
 The extension store is `plugin_kv` (migration 33; `PersonalStore`): JSON values namespaced by extension id, a key at most 128 characters, a value at most 256 KiB, a slice at most 1 MiB, refused over a cap with the cap named; `context.db` server-side and `window.infinitary.plugins.db` in the renderer are the same table, every write pushes one `inf:plugins:db` notice and re-evaluates presence.
 The D-13 purge clears the store and the compiled cache; the workspace's files stay, like a repo's.
 

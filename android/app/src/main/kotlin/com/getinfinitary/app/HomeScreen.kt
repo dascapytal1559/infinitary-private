@@ -452,7 +452,7 @@ private fun CardRow(
                         DropdownMenu(pagerMenu, onDismissRequest = { pagerMenu = false }, containerColor = palette.panel, modifier = Modifier.semantics { testTagsAsResourceId = true }) {
                             stage.forEachIndexed { index, card ->
                                 DropdownMenuItem(
-                                    text = { Text(card.title, style = PhoneFonts.callout, color = palette.text, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                                    text = { Text(card.title, style = PhoneFonts.callout.ownDirectionFromLeading(), color = palette.text, maxLines = 1, overflow = TextOverflow.Ellipsis) },
                                     onClick = { pagerMenu = false; scope.launch { pager.animateScrollToPage(index) } },
                                     modifier = Modifier.testTag("card-pager-pick-${card.id}"),
                                 )
@@ -756,7 +756,10 @@ internal fun CardPage(
     LaunchedEffect(showsBack) { if (showsBack) { readCount = messages.size; faceOffer = offer } }
     val board by session.taskBoard.collectAsState()
     val firstmateBusy by session.firstmateBusy.collectAsState()
-    val working = card.working(firstmateBusy, card.workTaskId?.let { id -> board?.tasks?.firstOrNull { it.id == id }?.activity })
+    val workActivity = card.workTaskId?.let { id -> board?.tasks?.firstOrNull { it.id == id }?.activity }
+    val working = card.working(firstmateBusy, workActivity)
+    val workingBefore = card.workingBeforeThread(workActivity, messages.size)
+    val openers = LocalCardOpeners.current
     val focusManager = LocalFocusManager.current
     // Each side's reply field, and the side whose field takes the caret once it is drawn (true for the back).
     val faceReply = remember { FocusRequester() }
@@ -1297,7 +1300,7 @@ internal fun CardPage(
                             if (risk != null && !risk.isNull) CardRiskDots(risk)
                         }
                     }
-                    Text(card.title, style = PhoneFonts.headline, color = palette.text, modifier = Modifier.testTag("card-title"))
+                    Text(card.title, style = PhoneFonts.headline.ownDirectionFromLeading(), color = palette.text, modifier = Modifier.testTag("card-title"))
                     revisedLine(card)?.let {
                         Text(it, style = PhoneFonts.caption, color = palette.secondary, modifier = Modifier.padding(top = PhoneTheme.space2).testTag("card-revised"))
                     }
@@ -1404,6 +1407,9 @@ internal fun CardPage(
                     // A card's files, open or past, each with Open, from its latest version (INF-9315 part 1).
                     PhoneCardFile.list(card.value["files"]).takeIf { it.isNotEmpty() }?.let { CardFileRows(session, card.id, it) }
                     if (messages.isNotEmpty()) ThreadCue(messages, working, unread) { turnOver(true) }
+                    else if (workingBefore) WorkingCue {
+                        card.workTaskId?.let { id -> RecordVoiceTabs.asked.value = id to "crewmate"; openers?.task?.invoke(id) }
+                    }
                     ask?.let { SecretAskFields(it, secretValues, enabled, onValue = { field, value -> secretValues = secretValues + (field to value) }, onKeep = { keepSecrets(it) }) }
                     bring?.let { b ->
                         BringRows(b, ticks, bringNote(secrets, card, computer), enabled) { row ->
@@ -1420,7 +1426,7 @@ internal fun CardPage(
                     if (card.isPast) PastCarried(session, card)
                     Choices(back = false)
                     problem?.let {
-                        Text(it, style = PhoneFonts.callout, color = palette.warning,
+                        Text(it, style = PhoneFonts.callout.ownDirectionFromLeading(), color = palette.warning,
                             modifier = Modifier.padding(horizontal = PhoneTheme.space4, vertical = PhoneTheme.space2).testTag("card-error"))
                     }
                 }
@@ -1440,7 +1446,7 @@ internal fun CardPage(
             card = card,
         ) {
             problem?.let {
-                Text(it, style = PhoneFonts.callout, color = palette.warning,
+                Text(it, style = PhoneFonts.callout.ownDirectionFromLeading(), color = palette.warning,
                     modifier = Modifier.padding(horizontal = PhoneTheme.space4).testTag("card-error"))
             }
             if (!card.isPast) {

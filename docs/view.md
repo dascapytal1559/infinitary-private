@@ -14,7 +14,11 @@ An `allowRemoteAccess` list without `computer-windows` does the same for windows
 
 - **The Mac where the first mate lives**: its own core, served to its window and to paired devices.
 - **A view**: no core at all.
-  The window's core requests go to the other Mac through `ViewBackend` (`src/main/view/viewBackend.ts`) and its link to that Mac, `HomeLink` (`src/core/devices/homeLink.ts`).
+  The window asks the other Mac through `ViewBackend` (`src/main/view/viewBackend.ts`) and its link to that Mac,
+  `HomeLink` (`src/core/devices/homeLink.ts`),
+  except for what belongs to the window's own computer,
+  such as its look,
+  keys and dictation.
 
 The window's calls, its pushes, its look, its frames' card pictures, its permissions and its focus and wake hooks all go through the shell, so nothing else in the main process reads a core directly.
 The window asks `inf:devices:this-mac`, a host channel, for what this app is, and follows its push of the same name: `home`, with the Mac it last left, or `view`, with that Mac's name, its address, when this Mac joined, whether it is in reach and since when it was last heard, whether the two copies of Infinitary are too far apart to make changes, how many times it had to read everything again, and whether the pushes a welcome replays are still arriving (`replaying`).
@@ -40,6 +44,7 @@ What a view keeps is `JoinedHome`'s (`src/core/devices/joinedHome.ts`) and the l
 | `first-mates.json` | The first mates this computer keeps and the one its window shows (below, "Several first mates"), which `FirstMates` (`src/core/devices/firstMates.ts`) writes |
 | `kept/<id>/` | Each kept first mate but the top one: its grant, name and addresses, as `home.json` and `home-addresses.json` hold the top one's, and its own `own-list-joined.json` and `own-list.json` ("Your own styles and themes" below) |
 
+The computer keeps its dictation choices in `userData/dictation.json` and speech model under `userData/models/`, outside those grants ("Settings on a view" below).
 It keeps no record of the other Mac's work: a view never opens the app's database, and its cards, tasks, feed and threads live only in the window's memory and the shell's.
 Card pictures and project fonts it has shown are kept in memory for the run, up to 64 MB, by their name (`HomePictures`, `src/main/view/homePictures.ts`).
 
@@ -184,7 +189,7 @@ Command search lists each first mate as "Show your first mate on MacBook Pro", a
 **The links in the background.**
 While the app runs, it keeps a link open to each kept first mate the window does not show: a `ViewBackend` with `background` set, opened at start and when a first mate is joined, over the same `HomeLink` the window would dial (`Shell.openLinks`, `src/main/shell.ts`).
 A link in the background opens no page, catches no sign-in's return, follows no version of the app on its own, writes no look and answers only one kind of window ask: a switch of this computer's own built-in Tailscale, on, off or Sign out, from its row there, since the link pushes that Tailscale's live status (`inf:devices:local-tailscale:*`).
-Every other ask of a window goes unanswered there, and the first mate hears the thirty-second answer that the change may or may not have happened ("What the first mate asks of a window" below).
+Every other ask of a window goes unanswered there until its wait runs out ("What the first mate asks of a window" below).
 Each tells its first mate that this window is not in front (`inf:window:front`), and whether someone is at this computer (`inf:window:someone-here`) as truthfully as the shown one does, so each first mate holds a card's push to a phone while the captain works here (`docs/phone-push.md`, "When the computer sends").
 Only the shown link is told the window is in front.
 Update app pressed on this computer's row there still works for a link in the background: it catches up to that computer's version and starts this app again once no words are left unsent, even while another first mate is shown.
@@ -342,6 +347,8 @@ Design every captain control to work from a view without waiting for a prompt or
   When this Mac's standing changes it shapes the newest cards it heard again: a list read counts as of when it went out, so a push that came while it was out wins (`HeardCards`, `src/main/view/heardCards.ts`).
   Bring into Secrets on a bring that hands kept keys to its program goes the same way (`MacApprover.bring`): it carries this Mac's signed decision in `inf:secrets:bring`, or is refused here with where to set it up, and that bring's card says where while this Mac does not approve; while the home cannot confirm the person, both name the devices that can allow instead, and the card adds nothing when there are none.
 - Reset Infinitary in Settings → General is the window's own `inf:app:reset`, a host channel: once the person confirms here, this Mac's program asks the other Mac `inf:home-reset:start`, a program-only channel the window's page never sends, and resets itself only after the other Mac answered (`docs/reset.md`, "From a computer that controls the first mate").
+- The window asks for dictation and the speech model locally ("Settings on a view" below).
+  It never asks the other Mac for its microphone settings or model.
 - Anything else is refused here, without being sent: "answered only on the computer where your first mate lives".
   That is what stays with the first mate's computer (`reach: "home"`): a Secrets use's rehearsal (`docs/secrets.md`, "Remote decisions"), and what is only ever that computer's own - its look, dictation, voice model, Observe, release notes, Dock and update, and what only the window on that computer may ask (`docs/run.md`, "The window opened beside it").
   Its computers and phones, the addresses they find it at, and its Knowledge are asked there (`reach: "views"`, the `devices-from-a-view` contract change), as the captain at another computer, and so is Settings → Secrets (`secrets-from-a-view`, "Settings on a view", below), answered only to a computer's window whose hello lists that change, never to a phone.
@@ -369,19 +376,35 @@ A card's demo recording plays in this app's picture viewer a range at a time (a 
 ## What the first mate asks of a window
 
 A window's own settings are its computer's, so the first mate changes them at the window the captain names, never at its own computer's in their place (the captain's pick on the Settings parity review).
-`app_state` marks those lines `window: true`: a window's look and layout, its update check and channel, and its key reminder (`WINDOW_CHANNELS`, `src/shared/windowAsks.ts`).
+`app_state` marks those lines `window: true`: a window's look and layout, update check and channel, key reminder, dictation and speech model (`WINDOW_CHANNELS`, `src/shared/windowAsks.ts`).
 The home's Devices (`DeviceTailscaleHub`, `src/core/tailscale/deviceTailscale.ts`) also asks a connected window its local built-in Tailscale channels (`inf:devices:local-tailscale:get`, `:set`, and `:logout` in `WINDOW_CHANNELS`) when that window lists the `computer-tailnet` change, so Settings → Devices on the home or any controlling app can turn built-in Tailscale on or off, open its sign-in link, and sign out for that computer.
 When Move now in this window needs confirmation to carry Secrets, the first mate asks only this paired computer over `inf:view:ask` (`inf:devices:confirm-move`, `move-from-a-view`).
 The window's program checks its pending destination before asking its own approval signer; its page and the first mate's tools cannot call the signer (`docs/secrets.md`, "Remote decisions").
 During a move's Ready list, the old home asks each connected window that lists the `home-move-reach-devices` change to dial the computer the first mate moves to (`inf:devices:reach`, in `WINDOW_CHANNELS` and `WINDOW_ONLY_CHANNELS`, waiting ten seconds, `DEVICE_REACH_WAIT_MS`); the window answers from its own process (`answerReachAsk`, `src/core/homeMove/reach.ts`), trying a Tailscale address through its own built-in Tailscale too, side by side within the same 5 seconds (`dialTailscale`), never through `ViewBackend.dispatch` (docs/devices.md, "The Ready list").
+A page the captain holds on the first mate’s computer asks the controlling window for a file selection through `inf:devices:browser-files` when the window lists `prompts-reach-you` (`docs/task-browser.md`,
+“A page that asks for a file”).
+The picker has five minutes for the person to choose; each piece then has the usual thirty seconds.
 A phone whose hello lists `home-move-reach-phone` is asked the same `inf:devices:reach` and answers it from the phone (docs/ios.md, "Moving the first mate").
 `app_state` and `app_change` each take the computer by its name or id in `computer`, from the computers that control this one; left out, it means this computer.
 The `ambient.own-style` and `theme.own-theme` reads take none: they answer the one list the first mate's computer keeps ("Your own styles and themes" below).
 On a captain turn while another computer or phone is paired, `captain_at` names which computer or phone the captain wrote or clicked from (`docs/devices.md`, "Where the captain is"), and `app_change`'s `computer` points at it.
 The core sends one live frame (`inf:view:ask`, `ViewWindows`, `src/core/viewWindows.ts`) to one connection of that Mac, the newest that lists the `window-asks` contract change, so the ask's id reaches no other connection and the change runs once.
 For `card-view` the first mate asks a connection listing `card-view-follows`, since older windows can save the view without showing it over the open conversation or a focused card.
-The window answers as its own Settings would, through the same `ViewBackend.dispatch` and the same key reminder store (`answerWindowAsk`, `src/shared/windowAnswer.ts`), by `inf:view:answer`.
-The first mate builds a change to the look or the layout from one reading of the window's value, and the ask carries every field this request sets, each with its value in that reading (`changes`), one it sets to the value read included; a line that owns several fields names those a value sets (`ActionLine.sets`), so music played with no volume named leaves the window's volume alone.
+The window answers as its own Settings would,
+through `ViewBackend.dispatch`,
+its own key reminder store or the shell's local dictation handler (`answerWindowAsk`,
+`src/shared/windowAnswer.ts`),
+by `inf:view:answer`.
+A dictation or speech model request needs the window's `window-dictation` change; without it the first mate refuses rather than acting on its own computer.
+The first mate can ask for the key, switch, model status and download, not microphone access, audio or transcription.
+A download may take longer than the thirty-second answer wait, so the window acknowledges the request when it starts; `app_state` reads readiness separately.
+The first mate builds a change to the look,
+layout or dictation choice from one reading of the window's value,
+and the ask carries every field this request sets,
+each with its value in that reading (`changes`),
+one it sets to the value read included;
+a line that owns several fields names those a value sets (`ActionLine.sets`),
+so music played with no volume named leaves the window's volume alone.
 The window reads its own value again: a field that reads as the first mate read it, or already as the change asks, is fine; one its own Settings moved to another value since makes it change nothing and say so (`changedThere`); otherwise it sets only those fields over its value as it is then, so its own edit to any other field stays.
 It answers its value after the change and its value just before (`before`).
 The core hears the answer only from the window it asked, as the captain at that computer, and uses it only once both values match the contract.
@@ -392,7 +415,11 @@ A panel pressed in that computer's window asks its window's own settings the sam
 The key reminder only a window's own program keeps, so the first mate's computer asks its own window for it through the local door (`LocalWindow`, and the window beside a command), and a reminder no window answers reads as unknown in `app_state`.
 When no such window is connected, nothing is sent and nothing changes, and the first mate is told so.
 When a window was asked but did not answer within thirty seconds (`WINDOW_ANSWER_WAIT_MS`), or answered what the contract does not admit, the change may or may not have been made there, and the first mate is told to look before asking again.
-The connection holds each ask's id for the window it went to until that window answers, the same thirty seconds run out or that window leaves, whichever comes first (`heldAsks`, `src/core/connection/heldAsks.ts`); an answer after that reaches nothing.
+The connection holds each ask's id for the window it went to until that window answers,
+its channel’s wait runs out or that window leaves,
+whichever comes first (`heldAsks`,
+`src/core/connection/heldAsks.ts`);
+an answer after that reaches nothing.
 
 ## The first mate's own words
 
@@ -416,6 +443,12 @@ The first mate's core writes its own computer as this computer (`HERE`, `src/sha
 - A card the first mate's computer writes itself (`author: "host"`): its title and body, in `inf:cards:list`, `inf:cards:show`, the past card reads and the `inf:cards` push, before the view's notifications read it.
   The body is markup, so the name goes in escaped, and the change bars' marks move with the words before them (`namedCard`, `src/shared/namedCards.ts`).
   A phone gets the same cards named by the first mate's computer itself, which names them before it answers or pushes them on the phone's connection (`phoneNamed`, `src/core/connection/phoneNamed.ts`), and the push that tells a phone of a new card names it before sealing it (`cardNotifiers`' `homeName`, `docs/phone-push.md`).
+
+A task's move to another computer is worded by the window from its facts,
+so the window names the first mate's computer itself:
+where the move stands,
+the computers it can go to and what stays behind (`useHereAs` and `useSaidAs` in `src/renderer/src/devices/useFirstMatePlace.ts`;
+`docs/i18n/task-move.md`).
 
 `hereAs` names this computer in every catalog language, not only English: `HERE_IN` lists each language's forms, a case that needs a preposition included, such as German's "dieses Computers" or Portuguese's "neste computador" (`docs/i18n.md`, "This computer by its name").
 The computers readings (`computers.resources`) label the first mate's computer by its own name, with `computerId` still null, since every window draws the same readings, and Activity's resource lines name it the same way.
@@ -493,6 +526,7 @@ The first mate also serves a phone the app's own panels it shows now, so the pho
   `inf:plugins:app-panels` (`src/shared/personal/appPanels.ts`) names every app panel whose gate is open and whose files this build made, in the order the rails know them, with what the panel list gives one of the captain's panels and a version that is a hash of this build's version and its files' pins, so a device that keeps the files by that version keeps the library they import with them (`appPanelsFor`, `src/core/personal/appPanelsServed.ts`).
   The gates are the window's: Knowledge while this build keeps knowledge and there is some, Automation while a rule is saved or a job is kept running past its task's close, and a built-in runbook's panel, such as Batches, while that runbook is on (`appPanelGates`); the first mate's own surfaces read the same rule.
   The first mate names every panel it shows; which of them the phone already draws as a screen of its own is the phone's call (`docs/ios.md`, "Panels").
+  Each panel's title is its manifest's English, which the phone words in its own language by the panel's id, as a window does (`docs/i18n.md`, "The app's own panels").
 - **Its push.**
   The first mate reads the list again after each event that may move a gate and each change to the record of kept jobs, which a task's close writes after its own events, and pushes `inf:plugins:app-panels` when it changed (`watchAppPanels`).
 - **A panel's files.**
@@ -553,7 +587,15 @@ The home answers `inf:home-update:status`, `inf:home-update:install` and `inf:ho
 The channel request does not pass it: a view that may only read shows the home's channel and changes nothing.
 An app's report of catching up passes it as well (`inf:devices:app-follow`), so an older app that cannot update itself still says so across the split, in its own row and in the home's Devices row.
 A view knows the home answers them when its welcome lists `home-update` or speaks a later major (`homeAnswersUpdate`, `thisMac.homeUpdates`, and `thisMac.homeUpdateChecks` for `home-update-check`); an older home shows no update control.
-The home offers only what its own Version row offers: a copy updated through Homebrew, one whose installation was not confirmed, or one whose installer asks for a password says why in the row and offers nothing from afar (`createHomeUpdates`, `src/core/update/homeUpdate.ts`).
+The home offers only what its own Version row offers:
+a copy updated through Homebrew,
+one whose installation was not confirmed,
+or one whose installer asks for a password says why in the row and offers nothing from afar (`createHomeUpdates`,
+`src/core/update/homeUpdate.ts`);
+an unconfirmed copy reads no version at all,
+and its row still says its own words,
+never that it is up to date (`homeUpdateOf`,
+`src/shared/homeUpdate.ts`).
 Update runs the home's own update unchanged, so the crew's work is saved first, Update later lets it go, and each stopped turn carries on after the restart (`docs/alpha.md`, "Saving work before an update").
 A first mate a command started has no window of its own, so it opens the window beside it and asks it to install (`inf:own-window:ask`'s `update` kind); a window that does not open in time says so, and nothing starts.
 That window installs from its own reading of the releases and the channel, so while it is open a check and a channel change go to it too; with a window from before them, the first mate checks by itself and changes no channel from afar.
@@ -580,7 +622,12 @@ A home without `jobsBy` names no jobs, only their count, and while the work is s
 While the work is saved the row says when the save's limit stops what still runs; an update an older home let go at its limit reads as an ordinary offer, with Update.
 While it moves the row reads again every few seconds; a computer that does not answer once it began restarting reads "Restarting", and one still silent after a few minutes says someone needs to check it at the computer.
 The command `updates.home` (`docs/keyboard.md`) opens the row on Update, or on Check for updates while nothing is offered; the phone's own controls are in `docs/ios.md`, "Updating the computer".
-A development or end-to-end run stands in a direct Mac copy's update with `INFINITARY_MAC_UPDATE_STAND_IN`, the version its feed offers (`src/main/host/macUpdateStandIn.ts`): the real update controller and the crew's save run, nothing is downloaded or replaced, and a packaged build always uses the real installer (`tests/e2e/home-update.spec.ts`).
+A development or end-to-end run stands in a direct Mac copy's update with `INFINITARY_MAC_UPDATE_STAND_IN`,
+the version its feed offers,
+and an unconfirmed copy with `INFINITARY_MAC_UPDATE_STAND_IN_RECEIPT` set to a receipt no installation has (`src/main/host/macUpdateStandIn.ts`):
+the real update controller and the crew's save run,
+nothing is downloaded or replaced,
+and a packaged build always uses the real installer (`tests/e2e/home-update.spec.ts`).
 It stands in the window's opening beside a command's first mate with `INFINITARY_OPEN_WINDOW_STAND_IN`, a file where each ask is noted instead of asking macOS to open the app, so the journey opens the window as macOS would (`src/main/host/openWindowStandIn.ts`); a packaged build always asks macOS.
 
 ## Following the home's version
@@ -683,7 +730,7 @@ It follows the move and each copy live, offers Ready and Cancel at the same stag
 When the first mate moves to another computer, its welcome's home number goes up by one and every window hears `inf:home:moved` with the new home's addresses (`docs/devices.md`, "Moving the first mate").
 The window keeps those addresses and the number beside its grant (`JoinedHome.keepHomeNumber`) and dials the new home with no new link; one that heard a higher number refuses a first mate with a lower one.
 The old home's own window starts again as a window of the new home, and a window on the destination starts again as the home itself.
-Dictation runs only in the window on the first mate's own computer, so a computer that becomes a window of another loses it; the Ready list says so before the click.
+Dictation stays available across the move: each computer keeps its own model, microphone, switch and key outside the record that moves.
 
 ## Live, catching up or out of reach
 
@@ -775,13 +822,24 @@ Its words name the computer the first mate lives on where they would say this co
 An account row under a computer that runs work names that computer instead, since the account is on it (`AccountRow`'s `place`, from `ComputerAccountGroups`).
 When the first mate lists `home-settings`, General shows Start at login for the named computer and Your panels, including the removal list after safe mode (`GeneralTab`), in Settings and command search.
 `inf:home-login:get` and `inf:home-login:set` read and change only that computer's startup entry, never its Dock or the controlling computer's login item (`docs/run.md`, "The window starts it").
-A view leaves out Show in Dock and dictation.
+A view leaves out Show in Dock.
 Runbooks offers View and Open folder as read-only lists and file contents from that computer (`docs/runbooks.md`); no path opens on the controlling computer.
 A view of an older first mate leaves out both General rows and the file controls and names the computer that holds the folder.
-A project's folder is typed as its path on that computer, since a folder picker here shows only this computer's folders: Choose folder on the projects folder's line under Add project, and Folder on Mac mini in Add project (`FOLDER_THERE_WORDS`, `src/renderer/src/settings/addProjectWords.ts`); that computer checks the path and says why one cannot be used.
+Dictation and its key in General belong to the computer showing the window, whoever runs the first mate.
+`Shell.dispatch` keeps the five dictation requests on this computer, including the first microphone check, the model's status and its download.
+The local core answers them when running, through the local door beside a command; otherwise the shell uses the same `dictationHandlers` and sends progress and setting changes directly to its windows.
+The speech helper or worker here warms and transcribes, and only the text goes into the focused field (`docs/composer.md`, "Voice").
+A project's folder is typed as its path on that computer,
+since a folder picker here shows only this computer's folders:
+Choose folder on the projects folder's line in Add project,
+and Folder on Mac mini in Add project (`FOLDER_THERE_WORDS`,
+`src/renderer/src/settings/addProjectWords.ts`);
+that computer checks the path and says why one cannot be used.
 A window on a computer that runs work picks a folder of its own with its own picker, and the first mate's computer copies it into its projects folder (`docs/fleet.md`, "A folder on another computer").
 Their keyboard commands work there (`src/renderer/src/app/commandRefusals.ts`).
-The Name of a project of several repositories and a project's Tags box change the project there too; a first mate's computer without that change (`paired-project-edits.md`) is not sent them, and the press says to update Infinitary there.
+The Name of a project of several repositories and a project's tags change the project there too;
+a first mate's computer without that change (`paired-project-edits.md`) is not sent them,
+and the press says to update Infinitary there.
 Secrets is that computer's Secrets, at the same bar as there: its list, Add secret, Replace, Forget, End access, waiting requests and Use history, with Forget's and Delete history's questions asked in this window only (`docs/secrets.md`, "From a window on another computer").
 Open Secrets and Move secrets from another tool in command search reach it here too.
 Any controlling computer can confirm the first Approves secret uses setup, including a Linux computer (`docs/secrets.md`, "Setting up from a computer that controls it").
@@ -867,10 +925,18 @@ The first-launch gate stays derived (`docs/first-launch.md`); the line only says
   `src/core/dispatcher.placement.test.ts`, `src/core/placed/placedReach.test.ts` and `src/core/placed/placedRunsOn.test.ts`: the lines that save here as a place.
   `src/core/connection/phoneNamedCards.test.ts`: a phone gets the first mate's own cards naming its computer, and a computer's window gets them as written; `src/shared/deviceNames.test.ts`: every catalog language's forms of this computer, named in whole messages; `src/core/core.computersReadingsName.test.ts`: the computers readings label the first mate's computer by its name.
 - `src/main/view/viewLook.test.ts`: this Mac's own look refuses an appearance or layout save it cannot write and keeps the saved look, while the beside window's copy of its first mate's look stays quiet; and a bounded check that, over every state two kept first mates' lists, this computer's copies of them, the shown one and its pick can reach, with every step from each, what it wears and plays changes only on the person's pick or when a first mate whose copy held it is heard without it.
+- `src/main/view/viewBackend.owners.test.ts`:
+  the pictures and fonts kept up to 64 MB and let go in the background,
+  a sign-in's return refused,
+  replaced,
+  ended or lost with what to do in Settings,
+  each request a window refuses for an older home before sending it,
+  and Remove on an own list that has not joined.
 - `src/core/connection/localDoor.test.ts`, "the local door": the door the window dials (`docs/connection.md`, "Tests").
   Every journey drives the window through it.
 - `src/main/view/viewRecordHeld.test.ts`: against a real home, with `home.json` held open from the moment it appears as a Windows program may hold it, a welcome's new address and the home's name land in one write, and a refused write is kept when the home next answers.
 - `src/core/devices/homeLink.test.ts`: the device's side against the real connection and pairing - welcome with the other Mac's name, a read held while reaching, a change refused while out of reach and never sent, an exact catch-up after a drop, a request in flight refused and not asked again, Remove seen live and while away, Leave heard and unheard.
+- `src/main/shell.dictation.test.ts`: every key and switch position on a controlling computer, the local model on reopen and a named window answering before a slow download finishes.
 - `src/main/shell.test.ts`: the switch - joining stops this Mac's core and asks the other Mac, a view's own look, what is refused without being sent, pushes filtered, starting as a view with no core, Leave in place or by relaunch, Remove there, each join refusal, a second join refused while the first claims its link, and this Mac's own update notice and release page while the other Mac is newer, never asked of it.
   Its notifications: the other Mac's new card and finished report post here as that Mac's notifier makes them, never with this window in front or for what was there at joining, follow that Mac's notification choice, post after a replay and seed after a reload.
   What it asks of that Mac, its sign-in's steps shown, a page it sends opened here once and a replayed one not.

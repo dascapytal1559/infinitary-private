@@ -47,6 +47,7 @@ describe("Settings column", () => {
         "integrations",
         "secrets", // INF-7970's approved plan, part 1: Secrets at the same bar as there.
         "devices",
+        "community", // INF-17153's approved plan: its pages open from every window.
         // FORK.md: a view keeps the same five sections together at the bottom.
         "runbooks", // INF-1988: the approved dedicated Runbooks tab.
         "automation",

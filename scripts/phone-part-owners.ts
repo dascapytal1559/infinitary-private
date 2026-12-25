@@ -73,6 +73,7 @@ const GROUPS: { parts: readonly string[]; files: readonly string[] }[] = [
     "ios/Infinitary/InfinitaryApp/PhoneCardHeadRest.swift",
     "ios/Infinitary/InfinitaryApp/PhoneStageGreeting.swift",
     "ios/Infinitary/InfinitaryApp/PhoneCardFoot.swift",
+    "ios/Infinitary/InfinitaryApp/PhoneCardSections.swift",
     "ios/Infinitary/InfinitaryApp/PhoneCardActions.swift",
     // A bring card's tick rows sit on every card's face beside its buttons (PhoneCardFoot.swift).
     "ios/Infinitary/InfinitaryApp/PhoneCardBring.swift",
@@ -329,6 +330,7 @@ const GROUPS: { parts: readonly string[]; files: readonly string[] }[] = [
     "ios/Infinitary/InfinitaryApp/PhoneFocusLight.swift",
     "ios/Infinitary/InfinitaryApp/PhoneLargeFleet.swift",
     "ios/Infinitary/InfinitaryApp/PhoneProjectSun.swift",
+    "ios/Infinitary/InfinitaryApp/PhoneSceneCast.swift",
     "ios/Infinitary/InfinitaryApp/PhoneSceneCompanions.swift",
     "ios/Infinitary/InfinitaryApp/PhoneSceneData.generated.json",
     "ios/Infinitary/InfinitaryApp/PhoneSceneRate.swift",
@@ -451,6 +453,8 @@ const GROUPS: { parts: readonly string[]; files: readonly string[] }[] = [
     "ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/PinnedTransport.swift",
   ] },
   { parts: [...family("cards"), ...family("panels")], files: ["scripts/generate-phone-cards.ts"] },
+  // The page behind a card's or a panel's frame in its color scheme.
+  { parts: [...family("cards"), ...family("panels")], files: ["ios/Infinitary/CardRuntime/pageScheme.ts"] },
   // A held press: both the cards and panels parts draw pictures in frames that carry the rule, and both scroll their
   // frames natively under the watch that tells the frame a press moved.
   { parts: [...family("cards"), ...family("panels")], files: [
@@ -471,6 +475,7 @@ const GROUPS: { parts: readonly string[]; files: readonly string[] }[] = [
     "ios/Infinitary/InfinitaryApp/PhoneCallViews.swift",
     "ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/PhoneCall.swift",
     "ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/PhoneCallSoundKeeper.swift",
+    "ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/PhoneCallVoice.swift",
     "tests/helpers/phoneCall.ts",
     "tests/helpers/liveVoiceHome.ts",
     "src/core/call/voiceStandIn.ts",

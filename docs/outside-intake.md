@@ -144,7 +144,7 @@ It reads GitHub only through `infinitary-forge-axi read` in its shell, each read
 | `open-N` | `/repos/{owner}/{repo}/issues?state=open&sort=created&direction=asc&per_page=100&page=N`, from page 1 until a page holds fewer than 100 items | `number`, `created_at`, `updated_at`, `comments`, `user.login`, `user.type`, `author_association`, `labels.name`, `pull_request.url` |
 | `closed-1` | `/repos/{owner}/{repo}/issues?state=closed&sort=updated&direction=desc&per_page=100` | the same and `closed_at` |
 | `comments-N` | `/repos/{owner}/{repo}/issues/comments?since=SINCE&sort=created&direction=asc&per_page=100&page=N`, until a page holds fewer than 100 | `issue_url`, `created_at`, `user.login`, `user.type`, `author_association` |
-| `pulls-N` | `/repos/{owner}/{repo}/pulls?state=open&per_page=100&page=N`, until a page holds fewer than 100 | `number`, `head.sha` |
+| `pulls-N` | `/repos/{owner}/{repo}/pulls?state=open&per_page=100&page=N`, until a page holds fewer than 100 | `number`, `head.sha`, `base.ref` |
 | `pushes-N` | `/repos/{owner}/{repo}/actions/workflows/check-file-flag.yml/runs?created=%3E%3DSINCE&per_page=100&page=N`, until a page holds fewer than 100 | `workflow_runs.head_sha`, `workflow_runs.created_at` |
 | `permission-LOGIN` | `/repos/{owner}/{repo}/collaborators/{login}/permission` for each login whose author association could hold write access, once every item and comment page is saved | `permission` |
 
@@ -234,7 +234,7 @@ Draw the card with the shared card stylesheet, in this order:
    Show the number, kind and ask, why it waits (with `<span aria-hidden="true" style="color: var(--warn)">●</span>` beside the reason when odd), and the recommendation.
    Draw no other figure.
 2. Give each place one `<section class="inf-panel" style="margin-bottom: var(--space-3)">`.
-   Use the inline margin, never a `<style>` sheet, which makes the card a preview.
+   Use the inline margin, never a `<style>` sheet, which lays the card out as a preview.
    Start the panel with a heading that links the item number to GitHub and gives its plain title.
    Then give the paragraphs `The outside request (#N): …` from the ask's brief or the digest, in the crew's own words ("The outside request first"); `What is odd: …` when the ask says what is odd; and the recommendation with its reason.
 3. Ask one required question per panel.
@@ -262,6 +262,7 @@ It never counts as an open round, so new rounds list, read and draft while its c
 
 A round lists an item only when something changed since the crew last answered it, so the same waiting pile never comes back round after round, and it lists every such item, with no cap: a large wave runs in batches instead ("A large wave").
 `scripts/intake/owed-items.mjs` decides from the list step's saved metadata ("The list"), so the same files always give the same batches.
+It never lists a listing pull request or a listing report, which carry the labels `registry listing` and `listing report`: the registry answers those itself (`docs/public-ci.md`, "The registry").
 
 The item's clock is the crew's last reply: its newest comment from an account that can write.
 An item is listed when the metadata shows one of these:
@@ -765,14 +766,30 @@ It changes nothing a round does: the six rounds, the picks card and the send tas
 
 It starts on a new issue, a new comment, every 30 minutes and on a manual start with item numbers, one run at a time, and its steps are jobs on GitHub's hosted Ubuntu:
 
-1. **List**, with no model: `scripts/intake/shadow/list.mjs` reads "The list"'s metadata with the run's own read-only token and decides the owed items with `owed-items.mjs`, since the window a successful run kept or, on its first run of a Pacific day, from every open item's comments.
+1. **List**,
+   with no model:
+   `scripts/intake/shadow/list.mjs` reads "The list"'s metadata with the run's own read-only token and decides the owed items with `owed-items.mjs`,
+   since the window the newest run kept or,
+   on its first run of a Pacific day,
+   from every open item's comments.
    GitHub has no task record, so nothing is in flight.
    The run's token cannot see a private organization membership, so a crew account that has committed reads as `CONTRIBUTOR` there; the list reads a contributor's collaborator permission too, so its replies still count as the crew's.
-   The shadow posts nothing, so an unanswered item stays owed: it is read once a Pacific day for each outside act, and again only after a new one.
-   It starts at most 25 batches of 20 in one run and 60 in a day, counted in a run artifact; the rest wait for a later run.
+   The shadow posts nothing, so an unanswered item stays owed: it is read once a Pacific day for each outside act, and again only after a new one or when its batch did not finish.
+   It starts at most 25 batches of 20 in one run and 60 in a day, counted in a run artifact that names each attempt it counts; the rest wait for a later run.
    When it has batches to start, it installs Claude Code and checks that it starts with each role's settings, holding no token (`start-check.mjs`); a failed check fails the run there, before any batch is counted or read.
-   The window and the items read move on in a run artifact only when no job of the run failed or was stopped at its time limit; a manual start or a run that left batches waiting keeps the window where it was.
-2. **Read**, one job per batch: a script with no model reads the batch's items as "What a round reads" says, and a reader runs Claude Code with no tools at all, the items in its prompt, and returns the digest of "The read"; `digest.mjs` keeps only the digest's fields, and leaves out an item whose fields hold a link or break the schema, which a later run reads again.
+   The run's last job, which starts even when a batch failed, keeps the window and the items read in a run artifact (`cursor.mjs`): an item counts as read once its batch went through steps 2 to 5.
+   When a step of a batch fails, gives no usable answer or is stopped at its time limit, the batch's items are read once more by a later run the same day, and no other batch is read again with them.
+   After a second failure at the same outside act they are left unread until a new one or the next Pacific day, so a batch that always fails cannot use up the day's batches.
+   The window stays where it was after a manual start and after a run that left batches waiting or items to read once more, since a later window would not list them.
+2. **Read**,
+   one job per batch:
+   a script with no model reads the batch's items as "What a round reads" says,
+   and a reader runs Claude Code with no tools at all,
+   the items in its prompt,
+   and returns the digest of "The read";
+   `digest.mjs` keeps only the digest's fields,
+   and leaves out an item whose fields hold a link or break the schema,
+   which is read again after a new outside act or on the next Pacific day.
 3. **Draft**: a drafter sees the digest, the project's files on `main` and its published releases, never an item's words, and drafts only replies whose claims rest on the item, a file or a release; a reply resting on the crew's tasks is left to the local round.
    A batch whose read left no digest is skipped here with a notice, as the check skips one with no drafts, so a failed read spends no more of the plan.
 4. **Check**: a checker rechecks each claim against the files and releases, as "The send task" does.
@@ -786,11 +803,29 @@ Its setting that keeps the sign-in out of child processes (`CLAUDE_CODE_SUBPROCE
 When Claude Code gives no result, the job prints one of a few fixed reasons, never Claude Code's own words, which can echo what it read.
 The reader has no tool; the drafter and the checker have Read, Glob and Grep, allowed only inside the checkout, and no role has a shell, a web tool or a write tool.
 An agent's answer that holds anything shaped like a sign-in or key is refused before it is stored or printed (`token-shape.mjs`), and no job holds a write to GitHub.
-When the plan's limit stops an agent, its job fails, so the run does not count as successful and the next run lists the same window again.
+When the plan's limit stops an agent, its job fails, so its batch is read once more like any other that failed.
 Each agent's usage record keeps how many tool calls its settings refused and which tools, never what they asked for.
 
-The list takes the day's count and the window from the newest artifact of each, picked by when it was made (`newest-artifact.mjs`): GitHub lists artifacts by id, and an artifact can sort below one made most of an hour earlier.
+The steps with no model read GitHub through `github.mjs`, which sends a read again twice, after a short pause each time, when the network fails or GitHub answers a 5xx.
+A read that still fails names its request and the network code or status, never a header.
+
+The list takes the day's count and the window from the newest artifact of each that this workflow's own run on `main` made, picked by when it was made (`newest-artifact.mjs`): any run of the repository, an outside pull request's included, can upload an artifact by the same name, and GitHub lists artifacts by id, where one can sort below another made most of an hour earlier.
+A failed run's count is taken too, since its batches started, and so is its window, which leaves out the batches it did not finish.
 When GitHub does not hand one over, the run stops before it starts a batch.
+
+To read a failed batch's items again,
+wait for the next timer or start a new run with Run workflow,
+naming the items when they failed twice:
+each lists and counts afresh.
+Re-run all jobs makes GitHub first delete the run's artifacts, its count of the day and the items it read among them, but not its record of each attempt's jobs.
+So such a rerun reads that run's finished batches again.
+Every list also reads those jobs for the workflow's own runs on `main` since yesterday that were started again,
+and adds the batches the count it found leaves out,
+even after a rerun whose list never finished (`rerunBatches` and `recount` in `list.mjs`).
+A run made before yesterday starts nothing when started again, since a later list would not look back that far; it says to start a new run.
+Re-run failed jobs, or starting one job again, reuses the run's earlier list without counting, so `agent.mjs` starts an agent only in the attempt whose list counted its batch; in any other, a job that would start one fails with that advice and uses none of the plan.
+The gate runs no agent, so it can still run again on its own.
+The cursor is kept only in the attempt whose list ran, since a newer run may have kept one meanwhile and an older one would replace it.
 
 `node scripts/intake/shadow/compare.mjs --shadow DIR --comments FILE --permissions FILE` compares downloaded artifacts with the replies the local rounds posted: over the outside acts the local round answered, one row for each item and act however often the shadow read it, whether the shadow would have sent the same disposition; how many tokens each item read cost; and how many items ran before a plan limit stopped runs.
 

@@ -1,35 +1,4 @@
 ---
-source:
-  start:
-    "d3d868fc33767f98"
-  "#infinitary-is-not-answering":
-    "369385412e336e9c"
-  "#a-subscription-needs-you-to-sign-in-again":
-    "f42f9260cfecf48f"
-  "#your-plans-allowance-ran-out":
-    "80737f491e714212"
-  "#your-first-mate-is-not-answering":
-    "5387c94a2c8542df"
-  "#a-crewmate-is-waiting":
-    "cc82fce1890bbc60"
-  "#the-checks-failed-on-a-pull-request":
-    "573940ba47c96c3d"
-  "#another-computer-is-out-of-reach":
-    "d9438a4e80f53599"
-  "#a-computer-is-listed-twice":
-    "289823aac24ea8ee"
-  "#the-window-stops-answering":
-    "a961dd55a956a04f"
-  "#infinitary-could-not-start":
-    "82b30c6b83923d17"
-  "#reset-from-a-terminal":
-    "196f96bf9df428dd"
-  "#macos-asks-about-other-apps-data":
-    "200e1559573a7d1b"
-  "#claude-code-is-missing":
-    "c6c5482eb9430d5e"
-  "#still-stuck":
-    "0226f3408ff7aff0"
 title: 疑難排解
 description: Infinitary 的常見問題、程式為每個問題顯示的字詞，以及該怎麼做。
 ---
@@ -60,6 +29,8 @@ description: Infinitary 的常見問題、程式為每個問題顯示的字詞�
 你的大副會顯示一張標題為「你的大副已用完它的額度」的卡片。
 回覆給使用那個訂閱方案的船員時，會顯示「已保存，尚未送出」，並附上額度重設的時間。
 額度重設後，工作會自動繼續。
+如果距離重設還很久，你的大副可以提前讓已開始的工作繼續，改用另一個帳號或同等級的另一個模型。
+如果你比較想等，或希望它先問你，告訴它就好。
 
 想早一點繼續：
 

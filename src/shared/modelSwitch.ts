@@ -3,6 +3,22 @@ import { reasoningChoiceSchema, slotSchema } from "./modelSlots";
 import { reasoningSchema } from "./reasoning";
 
 /**
+ * The spent allowance that held a task when a carry-on move was asked for it
+ * (docs/task-record.md, "Carrying on at the same level"), kept with the move
+ * so its lines name why it moved after the hold has ended: the provider as
+ * the person names it, when it resets, epoch ms, when a reading says, and
+ * for a hold on one model alone that model and, when its model group's own
+ * limit is what is spent, the group (`AccountServeability.modelHeld`).
+ */
+export const spentHoldSchema = z.object({
+  provider: z.string().min(1),
+  resetsAt: z.number().optional(),
+  model: z.string().min(1).optional(),
+  limit: z.string().min(1).optional(),
+});
+export type SpentHold = z.infer<typeof spentHoldSchema>;
+
+/**
  * A switch of a started task to another model, asked while its crewmate's
  * turn runs (docs/task-record.md, "Switching a started task to another
  * model"): saved on the record so it survives a quit, and run once at the
@@ -29,6 +45,10 @@ export const modelSwitchSchema = z.object({
   from: z.string().min(1).optional(),
   offered: z.string().min(1).optional(),
   keepCrashHold: z.literal(true).optional(),
+  /** A carry-on move (`MoveAsk.carryOn`), which runs at its turn's end by the same rule. */
+  carryOn: z.literal(true).optional(),
+  /** With `carryOn`: the spent allowance it moves off, for its lines. */
+  ranOut: spentHoldSchema.optional(),
 });
 export type ModelSwitch = z.infer<typeof modelSwitchSchema>;
 
@@ -72,6 +92,8 @@ export const effortSwitchSchema = z.object({
   by: z.enum(["captain", "firstmate"]),
   running: reasoningSchema.shape.level.optional(),
   before: reasoningChoiceSchema.optional(),
+  /** `before` was Persistent (Max with its mark), with its time budget's start when one began. */
+  beforePersistent: z.object({ since: z.number().int().nonnegative().optional() }).optional(),
   /** Asked while a reopen opened the conversation, after that open read the record. */
   opening: z.literal(true).optional(),
 });

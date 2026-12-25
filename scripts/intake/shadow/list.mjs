@@ -9,16 +9,16 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import { loginsToRead, owedItems } from "../owed-items.mjs";
+import { dropAlreadyRead, sinceFrom } from "./cursor.mjs";
+import { DAY_ZONE, dayOf } from "./day.mjs";
 import { gitHubReader } from "./github.mjs";
+import { isOwnRun } from "./newest-artifact.mjs";
 
 /** At most 25 batches read at once, the plan's bound; one run starts no more than it can run at once. */
 export const BATCHES_PER_RUN = 25;
 /** 60 batches of 20 is 1,200 item reads a day, about eight times an ordinary day's 150 looks. */
 export const BATCHES_PER_DAY = 60;
-/** The day the cap counts in, and the day "none today" means, as the six local rounds count it. */
-export const DAY_ZONE = "America/Los_Angeles";
-
-export const dayOf = (ms) => new Intl.DateTimeFormat("en-CA", { timeZone: DAY_ZONE }).format(new Date(ms));
+export { DAY_ZONE, dayOf };
 
 /**
  * How many of `batches` this run starts: no more than one run's cap, and no more than the day's
@@ -34,44 +34,61 @@ export function capBatches(batches, { ledger, now }) {
     start,
     waiting: batches.length - start.length,
     usedToday,
-    ledger: { day, batches: usedToday + start.length },
+    ledger: { ...(ledger?.day === day ? ledger : {}), day, batches: usedToday + start.length },
   };
 }
 
 /**
- * `since` for owed-items, from `cursor`, the cursor the newest successful run kept: its window
- * start on the same Pacific day, or null on the day's first run, which reads every open item's
- * comments as the local day's first round does.
+ * The batches started today by each attempt of the runs started again, by `<run>/<attempt>`. Re-run
+ * all jobs deletes a run's artifacts, its ledger among them, but GitHub keeps every attempt's jobs.
+ * An outside pull request's run of an edited copy of this workflow is listed too, with any job names
+ * it likes, so only this workflow's own runs on main count.
+ * Throws when GitHub does not show attempt `attempt` of run `run` among the runs read, as for one
+ * made before yesterday: no later list could find what it starts.
  */
-export function sinceFrom(cursor, now) {
-  return cursor?.day === dayOf(now) ? (cursor.since ?? null) : null;
+export async function rerunBatches(gh, { now, run, attempt }) {
+  // From yesterday's date, for a first attempt that waited past midnight; the same all day, so a run
+  // that may start batches today stays in every later list's sight.
+  const since = new Date(Date.parse(dayOf(now)) - 86_400_000).toISOString().slice(0, 10);
+  const runs = await gh.readAll(
+    `/{repo}/actions/workflows/intake-shadow.yml/runs?created=${encodeURIComponent(`>=${since}`)}&per_page=100`,
+    { key: "workflow_runs" },
+  );
+  if (attempt > 1 && !runs.some((r) => r.id === run && r.run_attempt === attempt))
+    throw new Error(
+      `Not started: GitHub's runs since ${since} do not show attempt ${attempt} of this one, so its batches could go uncounted. Start a new run instead, with Run workflow on this workflow's page: it lists and counts again.`,
+    );
+  const started = {};
+  for (const { id } of runs.filter((r) => r.run_attempt > 1 && isOwnRun(r))) {
+    const jobs = await gh.readAll(`/{repo}/actions/runs/${id}/jobs?filter=all&per_page=100`, { key: "jobs" });
+    const lists = jobs.filter((job) => job.name.endsWith("List owed items"));
+    for (const list of lists) {
+      // Re-run failed jobs copies the list it reuses into the new attempt, with the start it had;
+      // agent.mjs starts no agent there.
+      const copied = lists.some((l) => l.run_attempt < list.run_attempt && l.started_at === list.started_at);
+      const reads = jobs.filter((job) => job.run_attempt === list.run_attempt && /Read batch \d+$/.test(job.name));
+      if (!copied && reads.length && dayOf(Date.parse(reads[0].created_at)) === dayOf(now))
+        started[`${id}/${list.run_attempt}`] = reads.length;
+    }
+  }
+  return started;
 }
 
 /**
- * The listing without the items an earlier successful run of the same Pacific day already read at
- * the same outside act: the shadow posts nothing, so an unanswered item would otherwise be read
- * again every half hour until the local round replies. An item with no act time is kept.
+ * The day's ledger for the list of attempt `as`, with the batches of `started` it leaves out:
+ * `counted` names each attempt it holds, so none is added twice. A run started again runs its own
+ * commit's list, which may be too old to keep `counted`; its attempts are then added again, which
+ * can only stop the day early.
  */
-export function dropAlreadyRead(listing, cursor, { now, batchSize = 20 }) {
-  const read = cursor?.day === dayOf(now) ? (cursor.read ?? {}) : {};
-  const keep = listing.batches.flat().filter((n) => !listing.acts?.[n] || read[n] !== listing.acts[n]);
-  const batches = [];
-  for (let i = 0; i < keep.length; i += batchSize) batches.push(keep.slice(i, i + batchSize));
-  return { ...listing, batches, alreadyRead: listing.batches.flat().length - keep.length };
-}
-
-/**
- * The cursor this run keeps if every job of it succeeds; the workflow's last job saves it only
- * then. Its window moves to this run's start only when the list read the metadata and left no
- * batch waiting, so a manual start or a capped run leaves the next run the same window. `read`
- * adds the act times of the items this run starts.
- */
-export function nextCursor(cursor, { now, listedMetadata, waiting, started, acts }) {
+export function recount(ledger, started, { now, as }) {
   const day = dayOf(now);
-  const same = cursor?.day === day ? cursor : null;
-  const read = { ...(same?.read ?? {}) };
-  for (const n of started) if (acts?.[n]) read[n] = acts[n];
-  return { day, since: listedMetadata && waiting === 0 ? new Date(now).toISOString() : (same?.since ?? null), read };
+  const { batches = 0, counted = [] } = ledger?.day === day ? ledger : {};
+  const lost = Object.keys(started).filter((attempt) => !counted.includes(attempt));
+  return {
+    day,
+    batches: lost.reduce((sum, attempt) => sum + started[attempt], batches),
+    counted: [...counted, ...lost, as],
+  };
 }
 
 /** Reads "The list"'s metadata through `gh`, a `gitHubReader`, into what `owedItems` takes. */
@@ -124,6 +141,9 @@ async function main() {
   const gh = gitHubReader({ repository: process.env.GITHUB_REPOSITORY, token: process.env.GITHUB_TOKEN });
   const readJson = (file) => (file && existsSync(file) ? JSON.parse(readFileSync(file, "utf8")) : null);
   const cursor = readJson(values.cursor);
+  const run = Number(process.env.GITHUB_RUN_ID);
+  const attempt = Number(process.env.GITHUB_RUN_ATTEMPT);
+  const started = await rerunBatches(gh, { now, run, attempt });
   const manual = Boolean(values.items.trim());
   let listing;
   if (manual) {
@@ -133,20 +153,22 @@ async function main() {
     const since = sinceFrom(cursor, now);
     listing = dropAlreadyRead(owedItems({ ...(await readListMetadata(gh, { since, now })), since }), cursor, { now });
   }
-  const capped = capBatches(listing.batches, { ledger: readJson(values.ledger), now });
+  const ledger = recount(readJson(values.ledger), started, { now, as: `${run}/${attempt}` });
+  const capped = capBatches(listing.batches, { ledger, now });
   mkdirSync(values.out, { recursive: true });
   const result = { ...listing, batches: capped.start, waiting: capped.waiting, usedToday: capped.usedToday, reads: gh.calls };
   writeFileSync(join(values.out, "list.json"), `${JSON.stringify(result, null, 2)}\n`);
   writeFileSync(join(values.out, "ledger.json"), `${JSON.stringify(capped.ledger)}\n`);
-  const next = nextCursor(cursor, { now, listedMetadata: !manual, waiting: capped.waiting, started: capped.start.flat(), acts: listing.acts });
-  writeFileSync(join(values.out, "cursor.json"), `${JSON.stringify(next)}\n`);
+  const inputs = { cursor, now, listedMetadata: !manual, waiting: capped.waiting, started: capped.start.flat(), acts: listing.acts };
+  writeFileSync(join(values.out, "cursor-inputs.json"), `${JSON.stringify(inputs)}\n`);
   const matrix = capped.start.map((batch, i) => ({ index: i + 1, items: batch.join(",") }));
   if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, `batches=${JSON.stringify(matrix)}\n`);
   const s = listing.skipped;
   console.log(
     `Listed ${listing.listed} since ${listing.since ?? "none today"}, ${listing.alreadyRead} already read at the same act today; starting ${capped.start.length} batches, ${capped.waiting} waiting for a later run (${capped.usedToday} started earlier today of ${BATCHES_PER_DAY}); ${gh.calls} reads.`,
   );
-  if (s) console.log(`Not listed: ${s.waitingOnAuthor} waiting on author, ${s.canWrite} by accounts that can write, ${s.automation} by automation, ${s.unchanged} unchanged.`);
+  for (const [again, count] of Object.entries(started)) console.log(`Run started again: attempt ${again} started ${count} of today's batches.`);
+  if (s) console.log(`Not listed: ${s.registry} for the registry, ${s.waitingOnAuthor} waiting on author, ${s.canWrite} by accounts that can write, ${s.automation} by automation, ${s.unchanged} unchanged.`);
   capped.start.forEach((batch, i) => console.log(`Batch ${i + 1}: ${batch.join(", ")}`));
 }
 

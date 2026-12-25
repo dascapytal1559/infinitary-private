@@ -65,7 +65,8 @@ export const ANYTHING_ELSE_MAX_CHARS = CARD_REPLY_MAX_CHARS;
  * (FI3-1002): the field's own `maxlength`, and the bound on `written`. As
  * long as a reply, so an answer of the captain's own is never cut shorter
  * than the words the field under the card takes; the whole click stays
- * within CARD_ANSWERS_MAX_BYTES.
+ * within CARD_ANSWERS_MAX_BYTES. The field never cuts past it: it counts, and
+ * holds the default until the words fit (outside issue #1505).
  */
 export const CARD_WRITTEN_MAX = CARD_REPLY_MAX_CHARS;
 

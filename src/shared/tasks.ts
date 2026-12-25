@@ -406,6 +406,8 @@ export const computerMoveViewSchema = z.object({
   to: z.string(),
   state: z.enum(["waiting", "moving", "retiring"]),
   waitingFor: z.array(z.string()),
+  /** `waitingFor`'s facts in the same order, for a window to word in its own language. */
+  waitingForSaid: z.array(saidSchema).optional(),
   problem: z.string().optional(),
   /**
    * A waiting move whose computer went out of reach: what stays behind if
@@ -413,6 +415,7 @@ export const computerMoveViewSchema = z.object({
    * by device id or `this-mac` for that move. Absent otherwise.
    */
   leftBehind: z.string().optional(),
+  leftBehindSaid: saidSchema.optional(),
   toId: z.string().optional(),
   /**
    * What happens to messages to the task now: `wait` while the move holds
@@ -437,6 +440,8 @@ export const moveDestinationSchema = z.object({
   name: z.string(),
   /** Absent when it can take the task now. */
   unavailable: z.string().optional(),
+  /** The fact `unavailable` was worded from; absent for a reason that is English alone. */
+  unavailableSaid: saidSchema.optional(),
 });
 export type MoveDestination = z.infer<typeof moveDestinationSchema>;
 
@@ -452,6 +457,7 @@ export const moveOptionsSchema = z.discriminatedUnion("ok", [
      * when that computer is in reach.
      */
     leftBehind: z.string().optional(),
+    leftBehindSaid: saidSchema.optional(),
   }),
   z.object({ ok: z.literal(false), text: z.string().min(1) }),
 ]);
@@ -1300,16 +1306,7 @@ export function sortBoardLinks(links: readonly TaskLinkView[]): TaskLinkView[] {
  * rows it rebuilt, not for the board.
  */
 export function diffTaskBoards(prev: TaskBoard, next: TaskBoard): TaskBoardDelta {
-  const before = new Map(prev.tasks.map((task) => [task.id, task]));
-  const upserts: TaskView[] = [];
-  const seen = new Set<string>();
-  for (const task of next.tasks) {
-    seen.add(task.id);
-    const was = before.get(task.id);
-    if (was === task) continue;
-    if (was === undefined || JSON.stringify(was) !== JSON.stringify(task)) upserts.push(task);
-  }
-  const removed = prev.tasks.filter((task) => !seen.has(task.id)).map((task) => task.id);
+  const { upserts, removed } = diffTaskRows(prev.tasks, next.tasks);
   let added: TaskLinkView[] = [];
   let removedLinks: TaskLinkView[] = [];
   if (prev.links !== next.links) {
@@ -1327,6 +1324,28 @@ export function diffTaskBoards(prev: TaskBoard, next: TaskBoard): TaskBoardDelta
     projects: next.projects,
     links: { added, removed: removedLinks },
   };
+}
+
+/**
+ * Most pushes change a few rows in place, so both boards list the same ids in
+ * the same order: rows are compared by position while they line up, and only
+ * the rest, from the first row that moved, came or went, is looked up by id.
+ */
+function diffTaskRows(prev: readonly TaskView[], next: readonly TaskView[]) {
+  const upserts: TaskView[] = [];
+  const compare = (was: TaskView | undefined, task: TaskView) => {
+    if (was === task) return;
+    if (was === undefined || JSON.stringify(was) !== JSON.stringify(task)) upserts.push(task);
+  };
+  let at = 0;
+  for (; at < next.length && prev[at]?.id === next[at]?.id; at++)
+    compare(prev[at], next[at] as TaskView);
+  const before = new Map(prev.slice(at).map((task) => [task.id, task]));
+  for (const task of next.slice(at)) {
+    compare(before.get(task.id), task);
+    before.delete(task.id);
+  }
+  return { upserts, removed: [...before.keys()] };
 }
 
 /**

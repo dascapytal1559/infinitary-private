@@ -12,6 +12,7 @@ A dot after a computer's name means an account there needs you to sign in, or th
 
 1. Open Settings and choose **Intelligence**.
 2. At the foot of **AI subscriptions**, under **Add account**, choose your provider: Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, OpenRouter or Amazon Bedrock.
+   For a missing Claude Code or Codex CLI, choose **Install** beside the provider to start a task that runs the vendor’s installer on the named computer without administrator rights.
 3. Sign in the way the provider asks.
    Some open your browser, some show a code to enter on their site, and some take a key you paste.
 4. When the sign-in finishes, the new account appears in the list.
@@ -202,9 +203,22 @@ Crew work and its conversation summaries use the choice; your first mate and Dec
 Each Grok reply names the speed it served, and the model's panel says which speed Grok last served in the past day.
 When the chosen speed is unavailable, the task uses **Standard** on the same model and account and says why in its Activity.
 
+## Persistent reasoning
+
+Some GPT models on a ChatGPT sign-in offer **Persistent**, OpenAI's reasoning level above **Max** for long-running work, such as GPT-6.3 Astra.
+In **Models**, open that model's reasoning menu in a level and choose **Persistent**, after **Max**, or ask your first mate to give one task Persistent reasoning.
+Only you choose it: your first mate never picks Persistent on its own.
+
+A task at Persistent works for up to 24 hours from its first Persistent turn, and each turn tells its crewmate the deadline and the time now.
+After the deadline the task carries on at **Max**.
+Quick care runs a Persistent choice from **Models** at **Max**, while a task you named Persistent keeps it.
+Conversation summaries, your first mate and Decisions stay at the level they use now.
+When OpenAI refuses Persistent, or your account's list stops offering it, the task uses **Max** on the same model and account and says why in its Activity.
+An older version of Infinitary, or another computer that has not updated yet, runs the choice as **Max**.
+
 ## Decision models
 
-Settings → **Intelligence** → **Models** → **Decisions** picks the model that answers Infinitary's decision questions, such as what kind of work a task is.
+Settings → **Intelligence** → **Decisions** picks the model that answers Infinitary's decision questions, such as what kind of work a task is.
 It lists every choice in the open: **Auto**, your cheapest placed model; **A specific model** from your placed models; **Jev** from TypeSafe and **Gemini Decision 1** from Google, each with your own key; and the decision models of **OpenRouter** and **OpenCode Go**, with how many each offers.
 A choice you can't use yet says what it needs, such as a key or a sign-in, and its button starts that step.
 When the choice you saved can't answer yet, the line at the top of the group says so and which model answers until then.
@@ -215,6 +229,12 @@ See [What leaves your computer](/what-leaves-your-computer/#decision-models-you-
 Your crew moves on by itself.
 New work goes to a model with allowance left.
 If none is left at that level, crew work drops to a weaker model or waits until the allowance resets.
+
+Work that has already started waits for its allowance to reset, unless your first mate carries it on.
+It weighs how far off the reset is against the work: a task facing days of waiting can go on with another account or another model at the same level, never a lower one, while a reset minutes away is usually worth the wait.
+A review still avoids the provider that built the work.
+The task keeps its branch, files and record, and its Activity names the allowance that ran out and when it resets.
+To decide this yourself, tell your first mate to wait for resets, or to ask you first.
 
 When your first mate's own account runs out, it first moves to another account of the same provider that still has some.
 If there is none, a card says **Your first mate has used up its allowance**.
@@ -338,7 +358,7 @@ See [Your other computers](/your-other-computers/).
 ## Usage
 
 Settings → **Usage** shows how much your first mate and your crew have used, across every project.
-It opens in **Estimated $**; under **Show usage as** you can switch to **Tokens**.
+It opens in **Estimated $**; the buttons beside **Wrapped** switch it to **Tokens**.
 Choose a **Period** and the kind of **Work** to count.
 Estimated dollars are a guide to value, not a bill.
 
@@ -407,7 +427,7 @@ Tab reaches each switch, and Space turns it on or off.
 When a conversation grows long, your first mate and crew summarize it and carry on from the summary, so each message costs less and still fits the model.
 Under **Intelligence**, **Summarize long conversations at** sets where that happens.
 
-- **Automatic** summarizes at 300,000 tokens, or sooner where a model charges more past a lower point.
+- **Automatic** summarizes a crewmate's conversation at 300,000 tokens, and your first mate's later when its crew is large, up to 500,000. Both summarize sooner where a model charges more past a lower point.
 - **150,000 tokens**, **200,000 tokens**, **300,000 tokens** or **500,000 tokens** summarizes at that number, or at a model's own limit when it is smaller.
 - **Each model's limit** summarizes only near each model's own limit, which can be a million tokens.
 

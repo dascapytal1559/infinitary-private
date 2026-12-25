@@ -67,6 +67,7 @@ export async function workingCopyOrder<H extends CopyingConversation>(
           since,
           fileStats,
           localBase,
+          countFrom,
         },
       ] = request as WorkOrderRequest<"inf:working-copy:revision">;
       return copies.revision(
@@ -79,6 +80,7 @@ export async function workingCopyOrder<H extends CopyingConversation>(
         since,
         fileStats,
         localBase,
+        countFrom,
       );
     }
     case "inf:working-copy:status": {

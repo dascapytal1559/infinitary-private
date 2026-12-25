@@ -333,6 +333,7 @@ export async function world(
     now: Date.now,
     bootedAt: () => 0,
   });
+  stops.push(() => computers.dispose());
   /** What the nudge did: each update it started, each card it raised, and what the captain chose. */
   const nudged = {
     updates: [] as string[],

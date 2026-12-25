@@ -584,10 +584,16 @@ export type PanelBatchRepo = {
   nextBatchAt: number | null;
   /** When the captain paused new batches, or null while they form; absent from a home before batch controls. */
   paused?: number | null;
+  /** Since when a Start now waits for its batch to open; absent with none, or from an older home. */
+  starting?: number;
+  /** The last Start now, when it started no batch, and why in the captain's language. */
+  startFailed?: { at: number; reason: string };
   /** Waiting-line practice ran against a verified snapshot of the currently held batch. */
   practiceOnHeld?: boolean;
   /** Waiting-line practice ran against the early run's commit of the stale held batch ahead. */
   practiceOnTrial?: boolean;
+  /** When the check the line reads from finished, while no newer check has replaced that saved result. */
+  practiceAt?: number;
   /** The approved changes waiting, in approval order. */
   line: (PanelBatchTask & {
     at: number;
@@ -601,6 +607,10 @@ export type PanelBatchRepo = {
     practiceClashes?: boolean;
     /** No reading: the open batch ahead is stale with no early run to count on. */
     practiceWaitsBatch?: boolean;
+    /** The branch work goes into, which this outside pull request clashes with. */
+    practiceClashesWith?: string;
+    /** Its pushed branch is no longer at the approved version. */
+    practiceMoved?: boolean;
   })[];
   open: {
     number: number | null;
@@ -1272,6 +1282,7 @@ export type PanelChangeSetting =
   | "decision-model"
   | "decision-use-off"
   | "device-fix-work"
+  | "device-hours"
   | "device-keep"
   | "device-rename"
   | "device-try-again"

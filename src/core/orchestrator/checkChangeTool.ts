@@ -6,13 +6,20 @@ import { deliveryForRecord, opensPullRequest } from "@shared/repos";
 import { branchWorkGoesInto } from "@shared/workingBranch";
 import { appTool } from "../axi/appToolWords";
 import { type BatchPassedRefusal, NO_DECLARED_FIX_REFUSAL } from "../batches/batches";
+import { keepsHeldVersion } from "../batches/line";
 import { type Forge, type ForgeChange, isSignInForgeFailure } from "../forge";
 import type { TaskRecord } from "../storage/taskRecords";
 import { readChangeReading } from "../workspace/changeReading";
 import { git } from "../workspace/git";
 import { landingBranch } from "../workspace/localLand";
 import { fileManages } from "../workspace/repoFileSettings";
-import { approvedBaseCandidates, approvedChangeBase, followBase } from "./baseFollow";
+import {
+  approvedBaseCandidates,
+  approvedChangeBase,
+  changeBaseCandidates,
+  followBase,
+  stackedOnVersions,
+} from "./baseFollow";
 import {
   carefulRepairFrom,
   currentCarefulApproval,
@@ -94,6 +101,9 @@ export const BATCH_DECLARATION_WORDS = {
   },
   fixApproved:
     "Recorded: this task's change is the held batch's fix, and its approved version already waits in line, so it joins the held batch now behind the changes already there, and changes approved meanwhile wait for the next batch. The batch is combined again and its checks run again; show no new merge card for this version.",
+  // i18n-exempt: a tool answer served to the agent, not shown to a person
+  fixNext: (approved: boolean) =>
+    `Recorded: this task's change is the held batch's fix. The held version passed its checks and waits only for a rule of the default branch or for the merges its project allows, so it merges as it is once they let it, and this task's change goes to the next batch. ${approved ? "Its approved version already waits in line: show no new merge card for this version." : `Push it, confirm its story with ${appTool("open_change")} and show its merge card as usual.`} If a check fails at the held version first, the approved fix joins the held batch instead. If the rule itself needs this change, such as a required review that asks for it, ask the first mate with ${appTool("report")} needs_firstmate to try the held batch again once this change is approved: that combines the batch again with its approved fix.`,
   fixAndSentBack: (count: number) =>
     `Sent back ${count === 1 ? "one change" : `${count} changes`}: each lost its approval and its crewmate was told the reason. Recorded: this task's change is the held batch's fix, and the batch stays held at its version, combining nothing, until it is approved. Push it, confirm its story with ${appTool("open_change")} and show its merge card as usual, unless its approved version already waits in line: then it joins at once. Once its story is confirmed, the batch runs its checks at its held version plus the fix, without the changes sent back; approved at that version once they passed, the batch merges as it is. Otherwise the batch is combined again with the fix and the remaining changes alone, and its checks run again; changes waiting in line go up in the next batch.`,
   sentBack: (count: number) =>
@@ -330,6 +340,7 @@ export class CheckChangeTool {
           (item) => candidateHead(item) === conflictRepair.fromHead,
         );
         const builtOn = approvedBaseCandidates(this.options.tasks, record, this.options.repos);
+        const newBases = changeBaseCandidates(this.options.tasks, record, this.options.repos);
         const head = await git(repo.path, [
           "rev-parse",
           `refs/heads/${approval.target.branch}`,
@@ -343,9 +354,16 @@ export class CheckChangeTool {
           approvedHead: approval.head,
           ...conflictRepair,
           builtOn,
+          stackedOn: await stackedOnVersions(
+            this.options.tasks,
+            record,
+            repo.path,
+            approval.head,
+            conflictRepair.newBase,
+          ),
         }).catch(() => undefined);
         if (
-          (!builtOn.includes(conflictRepair.newBase.trim()) &&
+          (!newBases.includes(conflictRepair.newBase.trim()) &&
             tip !== conflictRepair.newBase.trim()) ||
           !facts ||
           head.trim() !== conflictRepair.toHead.trim() ||
@@ -389,6 +407,17 @@ export class CheckChangeTool {
       const careful = currentCarefulApproval(record);
       const approvedHead = keptBefore?.approvedHead ?? careful?.head;
       const builtOn = approvedBaseCandidates(this.options.tasks, record, this.options.repos);
+      const newBases = changeBaseCandidates(this.options.tasks, record, this.options.repos);
+      const stackedOn =
+        approvedHead && dir
+          ? await stackedOnVersions(
+              this.options.tasks,
+              record,
+              dir,
+              approvedHead,
+              conflictRepair.newBase,
+            )
+          : [];
       const facts: LineageFacts =
         !approvedHead || !dir
           ? { known: false, why: "no approved head or project folder" }
@@ -398,6 +427,7 @@ export class CheckChangeTool {
               toHead: conflictRepair.toHead,
               newBase: conflictRepair.newBase,
               ...(builtOn.length ? { builtOn } : {}),
+              ...(stackedOn.length ? { stackedOn } : {}),
               read: taskChangeReader(this.options, record),
             }).catch(
               (caught: unknown): LineageFacts => ({
@@ -412,7 +442,7 @@ export class CheckChangeTool {
           (await repairHeadIsCurrent(forge, careful.target, conflictRepair.toHead.trim()).catch(
             () => false,
           )) &&
-          (builtOn.includes(conflictRepair.newBase.trim()) ||
+          (newBases.includes(conflictRepair.newBase.trim()) ||
             (await this.context
               .workBranch(repo, forge, record)
               .then((base) => forge.branchHead?.(careful.target.base ?? base))
@@ -713,10 +743,10 @@ export class CheckChangeTool {
         { news: true },
       );
       const waits = batches.record(repoId);
-      const approved =
-        waits.line.some((entry) => entry.taskId === record.id) ||
-        Boolean(waits.open?.members.some((member) => member.taskId === record.id));
-      return approved ? BATCH_DECLARATION_WORDS.fixApproved : BATCH_DECLARATION_WORDS.fix;
+      const inLine = waits.line.some((entry) => entry.taskId === record.id);
+      const carried = Boolean(waits.open?.members.some((member) => member.taskId === record.id));
+      if (!carried && keepsHeldVersion(waits)) return BATCH_DECLARATION_WORDS.fixNext(inLine);
+      return inLine || carried ? BATCH_DECLARATION_WORDS.fixApproved : BATCH_DECLARATION_WORDS.fix;
     }
     const changes: { taskId: string; reason: string }[] = [];
     for (const item of back) {
@@ -939,8 +969,14 @@ export async function lineageFacts(dir: string, question: LineageQuestion): Prom
       .split("\n")
       .map((line) => line.trim())
       .filter(Boolean);
-  // Read from the version the approved head was built on, so a batch or a part under it is never counted.
-  const approvedBase = await approvedChangeBase(dir, approvedHead, newBase, question.builtOn);
+  // Read from the version the approved head was built on, so no other change's work under it is counted.
+  const approvedBase = await approvedChangeBase(
+    dir,
+    approvedHead,
+    newBase,
+    question.builtOn,
+    question.stackedOn,
+  );
   // The branch is already home. Store both versions' readings with the
   // repair so a kept merge compares stored facts and does not read again.
   const read = question.read ?? readChangeReading;

@@ -18,7 +18,17 @@ import { FIRST_CONTACT_TIMEOUT_MS } from "./helperContact";
 import { type HelperRun, startHelper } from "./helperRun";
 import { type LaunchedApp, launchApp } from "./launch";
 import { regionShot } from "./pictures";
-import { endRunWork, homes, ME, pairings, THIS_MAC, user, work } from "./runWork";
+import { openAddProject } from "./projects";
+import {
+  endRunWork,
+  homes,
+  ME,
+  pairings,
+  RUN_START_TIMEOUT_MS,
+  THIS_MAC,
+  user,
+  work,
+} from "./runWork";
 
 /**
  * The outside request's ask (INF-15297's approved plan, part folder-elsewhere):
@@ -115,7 +125,9 @@ test("a folder on a computer that runs work is copied into the home's projects f
   expect(await work(["join", link], me.env, "yes\n").exited).toBe(0);
   const deviceId = pairing.list()[0]?.id ?? "";
   const running = work(["run"], me.env);
-  await expect.poll(running.lines).toContain(helperWords.inReach(THIS_MAC, "MacBook Pro")[0]);
+  await expect
+    .poll(running.lines, { timeout: RUN_START_TIMEOUT_MS })
+    .toContain(helperWords.inReach(THIS_MAC, "MacBook Pro")[0]);
   await expect.poll(() => home.devices.inReach(deviceId)).toBe(true);
   // The home's port answers this computer's folders with these orders over the link (`folderComputersOf`).
   const files = home.files;
@@ -206,7 +218,7 @@ test("Settings' Add project offers Folder on each computer that runs work, check
 
   await page.getByRole("button", { name: "Settings", exact: true }).click();
   await page.getByRole("tab", { name: "Projects", exact: true }).click();
-  const add = page.locator("[data-add-project]");
+  const add = await openAddProject(page);
   const there = add.locator(`[data-add-project-folder-on="${deviceId}"]`);
   await expect(there).toContainText(m.settingsAddProjectFolderOn({ computer: THERE_LABEL }));
   await regionShot(add, test.info().outputPath("add-project-folder-on.png"));

@@ -5,7 +5,6 @@ import { saidLine } from "@shared/i18n/said";
 import { catalogEntry } from "@shared/providers";
 import { RUNS_ON_THIS_MAC } from "@shared/repos";
 import { isFolderRepair } from "@shared/routingPolicy";
-import type { TaskTime } from "@shared/taskTime";
 import { claudeRunOutTarget } from "../accounts/claudeAccountCardsHost";
 import type { CredentialHealthService } from "../accounts/credentialHealthService";
 import { activateOneActiveAndMoveTasks } from "../accounts/oneActiveSwitch";
@@ -28,6 +27,7 @@ import type { HomeIntegrations } from "../integrations/homeIntegrations";
 import type { IntegrationsService } from "../integrations/service";
 import { type JobManager, withJobStop } from "../jobs/jobManager";
 import type { KnowledgeService } from "../knowledge/knowledgeService";
+import { takeOwnTurn } from "../ownTurns";
 import type { AppPaths } from "../paths";
 import type { HomePersonal } from "../personal/homePersonal";
 import type { cardNotifiers } from "../phonePush";
@@ -64,9 +64,10 @@ import type { DecisionStore } from "../storage/decisionStore";
 import type { HomeUsage } from "../storage/homeUsage";
 import type { InboxStore } from "../storage/inboxStore";
 import type { SettingsStore } from "../storage/settingsStore";
-import type { TaskRecord } from "../storage/taskRecords";
 import type { UsageStore } from "../storage/usageStore";
+import { TRANSCRIPT_EVENT_KINDS } from "../tasks/crewTranscript";
 import type { startHomeCrewRecords } from "../tasks/homeCrewRecords";
+import type { startHomeTaskProtocol } from "../tasks/homeTaskProtocol";
 import type { LeftoverPrograms } from "../tasks/leftoverPrograms";
 import type { TaskService } from "../tasks/taskService";
 import { taskStopsCommand } from "../tasks/taskStops";
@@ -118,9 +119,11 @@ export function startHomeCrew({
   vault,
   classifier,
   workspace,
+  gitCreated,
   repos,
   crewRecords,
   taskTime,
+  taskAhead,
   cardStore,
   knowledge,
   inbox,
@@ -183,7 +186,7 @@ export function startHomeCrew({
   automaticPlacement: AutomaticPlacement;
   host: HostCapabilities;
   programQuestions: Pick<ProgramQuestions, "answerJson">;
-  slots: Pick<ModelSlots, "speed" | "nameOf" | "slotsOf">;
+  slots: Pick<ModelSlots, "speed" | "nameOf" | "slotsOf" | "offersPersistent">;
   settings: SettingsStore;
   homePersonalSet: Pick<HomePersonalSet, "current">;
   homeHooks: Pick<import("../hooks/homeHooks").HomeHooks, "runsFor" | "copies">;
@@ -198,9 +201,11 @@ export function startHomeCrew({
   vault: AccountVault;
   classifier: DecisionKindClassifier;
   workspace: WorkspaceService;
+  gitCreated: CrewSupervisorOptions["gitCreated"];
   repos: RepoRegistry;
   crewRecords: Pick<ReturnType<typeof startHomeCrewRecords>, "timeline" | "crewTranscripts">;
-  taskTime: (record: TaskRecord) => TaskTime;
+  taskTime: ReturnType<typeof startHomeTaskProtocol>["taskReads"]["taskTime"];
+  taskAhead: ReturnType<typeof startHomeTaskProtocol>["taskReads"]["taskAhead"];
   cardStore: CardStore;
   knowledge: KnowledgeService;
   agentSql: AgentSql;
@@ -209,7 +214,7 @@ export function startHomeCrew({
   auth: Pick<PiAuthService, "accountless">;
   /** Every computer's account selector (`HomeRouting.selectors`). */
   selectors: HomeRouting["selectors"];
-  recordReader: Pick<RecordReader, "tasks" | "windowUsage">;
+  recordReader: Pick<RecordReader, "tasks" | "windowUsage" | "cards" | "mergeQuestion">;
   noteCutOff: HomeQuota["noteCutOff"];
   costLimitStore: CostLimitStore;
   recordUsage: HomeUsage["recordUsage"];
@@ -327,8 +332,17 @@ export function startHomeCrew({
       words: (record) =>
         captainWords(
           record,
-          crewRecords.crewTranscripts.captainSent(record, tasks.timeline(record.id), false),
+          crewRecords.crewTranscripts.captainSent(
+            record,
+            {
+              marks: tasks.transcriptMarks(record.id),
+              events: () => tasks.eventsOfKinds(record.id, TRANSCRIPT_EVENT_KINDS),
+            },
+            false,
+          ),
         ),
+      ...(host.recordProcess ? { rowsAhead: (input) => recordReader.mergeQuestion(input) } : {}),
+      wordsAhead: (record) => crewRecords.crewTranscripts.readAhead(record.id),
       directions: (repo) => knowledge.directions.applying(repo),
       onUnreadable: (direction) =>
         broadcastEvent({
@@ -352,12 +366,14 @@ export function startHomeCrew({
       models: decisions,
       directions: (repo) => knowledge.directions.applying(repo).map((row) => row.text),
       computers: () => automaticPlacement.hoursComputers(),
+      hoursOf: (computerId) => automaticPlacement.hoursOf(computerId),
     },
     // A program's script runs in a process of its own; its ask() is one typed read.
     ...(host.programProcess ? { programProcess: host.programProcess } : {}),
     answerJson: (caller, instruction, text, signal) =>
       programQuestions.answerJson(caller, instruction, text, signal),
     crewSpeed: (model) => slots.speed(model),
+    persistentOffered: (accountId, model) => slots.offersPersistent(accountId, model),
     modelName: (model) => slots.nameOf(model),
     personalResourcesEnabled: () => settings.getPersonalResourcesEnabled(),
     policyOf: (taskId) => taskPolicy(later.port(), tasks.get(taskId)?.deviceId ?? null),
@@ -403,10 +419,12 @@ export function startHomeCrew({
     },
     classifier,
     workspace,
+    gitCreated,
     repos,
     tasks,
     taskTimeline: crewRecords.timeline,
     taskTime,
+    taskAhead,
     cardStore,
     knowledge,
     agentSql,
@@ -434,6 +452,7 @@ export function startHomeCrew({
         }),
     },
     taskSelection: host.recordProcess ? (input) => recordReader.tasks(input) : undefined,
+    cardSlices: host.recordProcess ? (slice) => recordReader.cards(slice) : undefined,
     windowUsage: host.recordProcess
       ? (input) => recordReader.windowUsage(input)
       : async (input) => usageStore.windowUsage(input),
@@ -566,10 +585,11 @@ export function startHomeCrew({
     stackDisposition: batches.stackDisposition.bind(batches),
     batchStanding: batches.standing.bind(batches),
     readRunBatch: (taskId, run) => runBatchFacts({ tasks, repos, batches, forgeFor }, taskId, run),
-    killJobs: (taskId) => jobs.killForOwner(taskId),
+    killJobs: (taskId, also) => jobs.killForOwner(taskId, also),
     purgedFolders,
     leftovers: leftoverPrograms,
     step,
+    ownTurn: takeOwnTurn,
     personal: homePersonal.live,
     ...(host.mediaProbe ? { mediaProbe: host.mediaProbe } : {}),
     ...(host.typefaceProbe ? { typefaceProbe: host.typefaceProbe } : {}),

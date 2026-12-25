@@ -1,29 +1,4 @@
 ---
-source:
-  start:
-    "989446edf4bba757"
-  "#what-you-need":
-    "d78ccea7d31cbdb1"
-  "#1-install-infinitary":
-    "a8986359157edc55"
-  "#2-start-it":
-    "d6ffbe816713fc8e"
-  "#3-let-your-other-computer-in":
-    "c72bf6daf023e320"
-  "#4-make-a-link":
-    "fc29f647be5f206e"
-  "#5-join-from-your-other-computer":
-    "f6f020334a5a6d56"
-  "#6-connect-a-subscription":
-    "303332e2e33e7a8c"
-  "#if-your-other-computer-already-has-a-first-mate":
-    "41015fc5fef7876c"
-  "#update-it":
-    "41575f59aa644820"
-  "#stop-it":
-    "410b23e22dddaa67"
-  "#when-something-goes-wrong":
-    "9db394d22bbb29b6"
 title: Um computador sem tela
 description: Inicie o Infinitary por um comando em um servidor Linux ou outro computador em que ninguém se senta, para que seu imediato more lá, e controle-o do seu Mac, computador Linux ou PC com Windows.
 ---
@@ -41,6 +16,11 @@ São quatro passos no computador sem tela e depois dois no seu outro computador:
 5. Colar o link no Infinitary do seu outro computador.
 6. Conectar uma assinatura a partir do seu outro computador.
 
+O Infinitary também pode fazer essa configuração por você.
+Na primeira abertura dele no seu outro computador, escolha **Outro computador** e digite o endereço que você usa com SSH para o computador sem tela, como `you@vps`.
+Veja [Configurar em outro computador](/pt-br/first-launch/#set-it-up-on-another-computer).
+Esta página faz a mesma configuração à mão, com comandos.
+
 ## Do que você precisa {#what-you-need}
 
 - **Um computador Linux com processador x64 ou ARM64 e systemd**, como Ubuntu ou Fedora.
@@ -54,7 +34,7 @@ São quatro passos no computador sem tela e depois dois no seu outro computador:
   Se você já configurou um imediato lá, veja [Se seu outro computador já tem um imediato](#if-your-other-computer-already-has-a-first-mate).
 - **Uma assinatura de IA.**
   Você faz login nela a partir do seu outro computador, no final.
-  Se você usa o Claude, instale primeiro o Claude Code no computador sem tela.
+  Você pode instalar o Claude Code pelo outro computador em Ajustes → Inteligência.
 
 ## 1. Instalar o Infinitary {#1-install-infinitary}
 
@@ -128,14 +108,16 @@ Execute o comando de novo para ter um novo.
 ## 5. Entrar a partir do seu outro computador {#5-join-from-your-other-computer}
 
 1. Abra o Infinitary no seu outro computador pela primeira vez.
-2. Escolha **Colar o link dele**, cole o link e pressione **Continuar**.
-3. O Infinitary pergunta uma vez se você quer controlar seu imediato de lá.
+   Seu imediato pergunta onde ele deve morar.
+2. Escolha **Um que já está rodando**.
+3. Escolha **Colar o link dele**, cole o link e pressione **Continuar**.
+4. O Infinitary pergunta uma vez se você quer controlar seu imediato de lá.
    Pressione **Controlar daqui**.
 
 Seu outro computador agora mostra seu imediato.
 Os cartões, as tarefas e a conversa dele ficam no computador sem tela.
 
-Em vez de um link, você pode escolher **Entrar pelo endereço** e digitar o endereço que você usa para fazer login naquele computador por SSH, como `you@vps`.
+Em vez de um link, você pode escolher **Entrar pelo endereço**, também em **Um que já está rodando**, e digitar o endereço que você usa para fazer login naquele computador por SSH, como `you@vps`.
 O Infinitary então pede sozinho um link ao Infinitary que roda lá.
 A partir de um PC com Windows, aquele computador precisa aceitar sua chave SSH, já que um PC com Windows não pede senha.
 
@@ -148,8 +130,11 @@ Veja [Primeira abertura](/pt-br/first-launch/#connect-a-subscription).
 
 ## Se seu outro computador já tem um imediato {#if-your-other-computer-already-has-a-first-mate}
 
-Depois que uma assinatura responde em um computador, ele não mostra mais a primeira abertura, então não consegue colar um link.
-Em vez disso, mantenha esse imediato e mude-o para o computador sem tela:
+Depois que uma assinatura responde em um computador, ele não mostra mais a primeira abertura.
+Para manter esse imediato e também controlar o do computador sem tela, abra os Ajustes → **Dispositivos** e, em **Adicionar outro imediato**, escolha **Colar o link dele** ou **Entrar pelo endereço**.
+Veja [Manter vários imediatos](/pt-br/your-other-computers/#keep-several-first-mates).
+
+Para ter um só imediato, mude o que você tem para o computador sem tela:
 
 1. Adicione o computador sem tela a ele, como em [Adicionar um computador](/pt-br/your-other-computers/#add-a-computer).
 2. Na linha daquele computador, ative [Executa seu imediato](/pt-br/your-other-computers/#move-your-first-mate).

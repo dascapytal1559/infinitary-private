@@ -96,6 +96,8 @@ export type CheckRun = {
   merged?: { pull: ForgePull; forge: Forge };
   /** The host reads the pull request blocked and nothing in the reading explains it (#1939). */
   blockedUnread?: true;
+  /** The host reads the pull request as conflicting at the read version: what the card hold says (#544). */
+  conflict?: { words: string };
 };
 
 /**
@@ -123,6 +125,14 @@ export function hostChecks<T extends { items: ForgeCheck[] }>(reading: T): T {
 
 export class ChangeChecks {
   private readonly options: ChangeDeliveryOptions;
+  /**
+   * Watched branches with no pull request whose last branch read said the
+   * branch is not there. The watch ends as gone on the second such read with
+   * no found branch between: thirteen watches once ended within one tick
+   * while their branches stood, and the host's answer was not kept (INF-17480).
+   * A restart forgets it, which costs one more read.
+   */
+  private readonly missingOnce = new Set<string>();
   /** Whether another run of a task's project runs, for watches whose run waits in its CI's queue. */
   private readonly projectRuns = new ProjectRuns((taskId) => {
     const located = this.context.locate(taskId);
@@ -169,6 +179,7 @@ export class ChangeChecks {
     recorded: boolean;
     problem?: string;
     blockedUnread?: true;
+    conflict?: { words: string };
   }> {
     const run = await this.run(taskId);
     return {
@@ -176,6 +187,7 @@ export class ChangeChecks {
       recorded: run.recorded,
       ...(run.problem ? { problem: run.problem } : {}),
       ...(run.blockedUnread ? { blockedUnread: true as const } : {}),
+      ...(run.conflict ? { conflict: run.conflict } : {}),
     };
   }
 
@@ -206,12 +218,38 @@ export class ChangeChecks {
     const shared = <T>(run: () => T): T => this.options.repos.readProjection(run);
     const reading = {};
     const inTurn = <T>(answer: Promise<T>): Promise<T> => this.turns.after(reading, answer);
+    const batches = branch === record.branch && this.context.ownBatch(taskId) !== undefined;
+    // A change that never had a pull request is named as the branch it is.
+    const branchOnly =
+      batches && current.number === undefined
+        ? // i18n-exempt: a wake served to the crewmate, never shown to a person
+          { change: `the pushed branch ${branch}`, branch: true as const }
+        : {};
+    let readingBranch = false;
     try {
       let change = await inTurn(this.checkChange(record, branch, forge, located.repo));
-      if (!change && branch === record.branch && this.context.ownBatch(taskId))
+      if (!change && batches) {
+        readingBranch = true;
         change = await inTurn(
           this.context.pushedBranch(forge, branch, record.delivery, located.repo?.workingBranch),
         );
+        readingBranch = false;
+        if (change) this.missingOnce.delete(taskId);
+        else if (
+          current.number === undefined &&
+          record.delivery?.ciWatch &&
+          !this.missingOnce.has(taskId)
+        ) {
+          this.missingOnce.add(taskId);
+          return {
+            kind: "failed",
+            transient: true,
+            // i18n-exempt: a wake served to the crewmate, never shown to a person
+            problem: "the host answered once that the branch is not there",
+            ...branchOnly,
+          };
+        }
+      }
       if (!change) {
         const pull = await inTurn(this.namedPull(forge, current.number));
         this.assertCheckTarget(record);
@@ -219,7 +257,8 @@ export class ChangeChecks {
         this.record(record.id, pull?.merged ? "merged" : "no-pr");
         if (pull?.merged)
           this.options.tasks.delivery.recordChangeEvidence(record.id, { headSha: pull.headSha });
-        return { kind: "gone" };
+        this.missingOnce.delete(taskId);
+        return { kind: "gone", ...branchOnly };
       }
       change = await this.readiness.readyPrerequisite(taskId, forge, change);
       const batched = this.batchOf(record, branch);
@@ -261,14 +300,21 @@ export class ChangeChecks {
           (refresh && !handoff.attempt)) &&
         !!origin &&
         atPublishedHead(this.context, record, change, origin);
+      // A reading where no check started reads the pull request too on the
+      // same paced reads as the draft: a conflict there is why none will
+      // start (#1757), so the watch wakes for it rather than waiting out its
+      // bound, without a full pull request read on every fast tick.
       const reviewed =
         !checks.problem &&
         change.number !== undefined &&
         forge.pull &&
-        (readDraft || !this.checksPending(record, { change, forge, ...project }, checks))
+        (readDraft ||
+          (refresh && noneStarted(checks)) ||
+          !this.checksPending(record, { change, forge, ...project }, checks))
           ? await inTurn(forge.pull(change.number).catch(() => undefined))
           : undefined;
       this.assertCheckTarget(record, change);
+      const conflict = conflictsAt(reviewed, change.headSha);
       return shared((): WatchedReading => {
         // The reading's record writes run as one step, after every read came back.
         const observationId = (this.options.step ?? unstepped)("evidence-record", () => {
@@ -279,7 +325,7 @@ export class ChangeChecks {
           this.record(
             record.id,
             "pending",
-            { change, forge, ...project },
+            { change, forge, ...project, ...(conflict ? { conflict: true as const } : {}) },
             "watch",
             false,
             checks.items,
@@ -296,6 +342,7 @@ export class ChangeChecks {
             problem: checks.problem,
             observationId,
             recorded: true,
+            ...branchOnly,
           };
         if (this.checksPending(record, { change, forge, ...project }, checks)) {
           const failing = named(checks.items.filter((check) => isRedCheckState(check.state)));
@@ -311,6 +358,7 @@ export class ChangeChecks {
             change: words,
             pending: named(checks.items.filter((check) => check.state === "pending")),
             ...(noneStarted(checks) ? { noneStarted: true } : {}),
+            ...(conflict ? { conflict: true as const } : {}),
             ...(checks.items.some(
               (check) =>
                 check.name !== BATCH_CHECK &&
@@ -344,15 +392,19 @@ export class ChangeChecks {
             this.context.signInFact(forge, located.repo?.id ?? record.repoId),
           ),
           signIn: true,
+          ...branchOnly,
         };
       }
       // A spent allowance is a wait until the host's reset (INF-2149).
       const retryAt = allowanceResetOf(caught);
       return {
         kind: "failed",
-        transient: isTransientForgeFailure(caught) || retryAt !== undefined,
+        // Only the host's word that the branch is not there says anything about
+        // it (`pushedBranch`): any other failed read of it is read again.
+        transient: readingBranch || isTransientForgeFailure(caught) || retryAt !== undefined,
         problem: caught instanceof Error ? caught.message : String(caught),
         ...(retryAt !== undefined ? { retryAt } : {}),
+        ...branchOnly,
       };
     }
   }
@@ -660,13 +712,19 @@ export class ChangeChecks {
         this.observeReview(taskId, mergeability);
       }
       this.observeChecks(taskId, change.headSha, checks, audience === "crewmate");
+      const conflict = conflictsAt(mergeability, change.headSha);
       const checked: CheckedChange = {
         change,
         forge,
         ...project,
         ...(mergeability?.review ? { review: mergeability.review } : {}),
+        ...(conflict ? { conflict: true as const } : {}),
       };
-      const stillRunning = this.checksPending(record, checked, checks);
+      // A conflict where no check ran arms no watch: GitHub starts no
+      // pull_request workflow until the branch is brought up to date, and
+      // these words already tell the reader (#1757).
+      const stillRunning =
+        this.checksPending(record, checked, checks) && !(conflict && noCheckRan(checks.items));
       this.record(
         record.id,
         "pending",
@@ -686,6 +744,9 @@ export class ChangeChecks {
       const held = this.readiness.readinessProblem(taskId, change);
       const blockedUnread =
         mergeability?.readiness === "blocked" && !explainsBlock(checks, mergeability);
+      const conflictLine = conflict
+        ? conflictWords(forge, mergeability?.base ?? change.base, audience)
+        : undefined;
       return {
         text: [
           `${changeWords(forge, change)} head ${change.headSha}`,
@@ -723,6 +784,7 @@ export class ChangeChecks {
             main: main ? { sha: main.sha, items: main.items } : null,
           })}`,
           ...(held ? [held] : []),
+          ...(conflictLine ? [conflictLine] : []),
           ...(checks.items.length > 0 ? lines : ["- no checks reported on the head SHA"]),
           ...(noCheckRan(checks.items) && this.projectRunsNoChecks(checked)
             ? [PROJECT_NO_CHECKS_WORDS]
@@ -738,6 +800,9 @@ export class ChangeChecks {
         recorded: true,
         checked,
         ...(blockedUnread ? { blockedUnread: true as const } : {}),
+        ...(conflictLine
+          ? { conflict: { words: conflictWords(forge, mergeability?.base ?? change.base, "card") } }
+          : {}),
       };
     } catch (caught) {
       const message = caught instanceof Error ? caught.message : String(caught);
@@ -984,6 +1049,7 @@ export class ChangeChecks {
           absenceDeclared: this.absenceDeclared(task, checked),
           ...(complete !== undefined ? { complete } : {}),
           ...(problem ? { problem } : {}),
+          ...(checked.conflict ? { conflict: true as const } : {}),
         }
       : undefined;
     const actual = snapshot ? checkSnapshotSummary(snapshot).overall : overall;
@@ -1283,6 +1349,55 @@ function explainsBlock(checks: ForgeChecks, pull: ForgePull): boolean {
       (check) => check.state === "pending" || waitsToStart(check) || isRedCheckState(check.state),
     )
   );
+}
+
+/**
+ * Whether the pull request read beside a reading is open and conflicting
+ * with its base at the reading's version: GitHub starts no `pull_request`
+ * workflow on it then, while `pull_request_target` ones still run (#544,
+ * #1757), and every host refuses its merge.
+ */
+function conflictsAt(pull: ForgePull | undefined, head: string): boolean {
+  return (
+    pull !== undefined &&
+    pull.state === "open" &&
+    !pull.merged &&
+    pull.headSha === head &&
+    pull.readiness === "conflict"
+  );
+}
+
+/**
+ * What a conflicting pull request's reading says: in `check_change` and the
+ * first mate's reading, and in the merge card's refusal (`card`), each
+ * naming what passes - a pushed version the host reads as mergeable, with
+ * its checks passed.
+ */
+export function conflictWords(
+  forge: Forge,
+  base: string | undefined,
+  audience: Audience | "card",
+): string {
+  // i18n-exempt: a host's name in words served to the crew
+  const host = forge.place ?? "the project's host";
+  const Host = `${host.charAt(0).toUpperCase()}${host.slice(1)}`;
+  // i18n-exempt: served to the crew
+  const onto = base ?? "its base branch";
+  // i18n-exempt: served to the crew
+  const github =
+    forge.kind === "github"
+      ? " GitHub starts no pull_request workflow on it while it conflicts, so the checks listed are not its whole reading and the missing ones will not start."
+      : "";
+  // i18n-exempt: served to the crew
+  const passes = `a pushed version ${host} reads as mergeable, with its checks passed`;
+  if (audience === "card")
+    // i18n-exempt: a card refusal served to the crew
+    return `${Host} reads this pull request as conflicting with ${onto}, so it cannot merge.${github} Bring the branch up to date with ${onto}, resolve the conflict and push; what passes is ${passes}. No wake comes for this conflict, since nothing runs for it.`;
+  if (audience === "firstmate")
+    // i18n-exempt: served to the first mate
+    return `Conflict: ${host} reads this pull request as conflicting with ${onto}, so it cannot merge and its checks do not read passed.${github} Its crewmate brings the branch up to date and pushes; what passes is ${passes}.`;
+  // i18n-exempt: served to the crewmate
+  return `Conflict: ${host} reads this pull request as conflicting with ${onto}, so it cannot merge and its checks do not read passed.${github} Bring the branch up to date with ${onto}, resolve the conflict and push now, then read the checks again; offer no merge card before then. What passes is ${passes}.`;
 }
 
 /** What check_change says of a pull request the host holds for a reason its reading lacks. */

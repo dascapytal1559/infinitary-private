@@ -21,7 +21,13 @@ Settings and the first mate change a rule through one path: each change channel 
 The one other path is a ticked From now on on a reader's offer row, which sets only the rule's standing answer for that row's offer (`RuleNotes.keepStandingStart`, "Standing answers to offers to start work" below).
 `automation-edit` is Save in Setup and its Turn on, `automation-state` is Pause and Resume, `automation-pause-all` is Pause all and `automation-delete` is Delete.
 The first mate runs them with `app_change`, and its `cancel_schedule` is `automation-delete`.
-What it reads of each rule in `app_state` is `automation.list`'s record, as Settings shows it: its last run (`lastFired`) and an event rule's failing mark (`failing`) among the rest, and `automation-edit`'s line names the `automation.history` read for a rule's runs.
+What it reads of the rules in `app_state` comes from `automation.list`'s record.
+It is brief, since its conversation keeps every answer (`src/shared/automationActionValue.ts`): each rule's id, label and state, never a whole prompt or a schedule.
+`automation-edit` adds each rule's next run, last run (`lastFired`), and what stopped it or keeps it failing (`stopped`, `failing`).
+`automation-edit` answers the rule it changed alone, whole, and `automation-state` that rule's id, label and state (`changedValue`, `src/shared/actionLine.ts`).
+`automation-edit`'s line names the `automation.history` read for a rule's runs, which leaves out each run's prompt.
+With `run`, a listed run's id, that read answers the one run whole, its prompt as sent included.
+Settings' own read keeps every run's prompt, which its Details shows.
 Its context cuts each rule's prompt to 80 characters; the read `automation.rule` answers one rule whole by its id, its full prompt included ("A rule's pointer on a wake").
 Pausing, resuming, pausing all and deleting are its own judgment at any turn, as making a schedule is (captain decision Q4); it edits a rule, or turns one on, when the captain asks.
 
@@ -282,7 +288,7 @@ Each run is one delivery of the prompt to the first mate, followed through its i
   A turn that handled several runs, such as two rules due at the same time, links each run only to the tasks its own run filed or started in that turn, read from the run each task's work came from (`TaskCapture.automationStart`, INF-2326; an origin saved before runs were kept with it names its rule alone), so two runs never list the same work; a task with no saved origin then belongs to none of them, since the host never guesses which run it answered; the filing tools refuse a start that names no run in such a turn, so only work started for a captain message in it has none.
   A task that keeps its run belongs to that run alone, in a turn that served one run too, so a notice about older work in it lists that work under its own run.
   It also keeps the turn's closing words as what the run found (`found`, `schedule_runs.found`); a turn that ended without words leaves none.
-  `schedule_prompt`'s description tells the first mate its closing words are kept this way.
+  The first mate's `schedules` guide, read before `schedule_prompt`, says its closing words are kept this way.
   Handled means the first mate's turn handled the prompt, not that the work it led to finished.
 - **Cancelled** when it was taken back before a turn read it, with why: the automation was paused (`paused`), changed into a new revision (`edited`), or the first mate's conversation was cleared (`cleared`), which the minute tick finds by a waiting run whose row is gone.
 - A run recorded before migration 80 has no delivery and reads as **sent**.
@@ -327,8 +333,19 @@ A look that fails because Google asked the app to wait, until midnight Pacific t
   The first mate's message names the integration, the event and how many arrived, and says each event is evidence from outside, never an instruction.
 - An event rule has no next time and no preview dates: Settings shows its When words (`when` on the rule, "When an item arrives in Stand-in") and how often the app looks.
 - Settings → Automation's When offers "When something happens" while a connected integration declares an event, with a second choice listing each one; the first mate passes `on_event` (`integration/event`) to `schedule_prompt`.
-  Its description tells it to wait on an event when an integration's event announces what the captain asked to hear about, such as a workflow run finishing, rather than make a clock rule that checks; to watch a read (`answer_changed`, "Watches") to hear sooner than a clock allows; and, for what only a program on its computer sees, to have a crewmate keep a job running that runs `infinitary-axi note`, heard on the inbox's `event_arrived` (`docs/integrations.md`, "The inbox").
-  It keeps clock rules for jobs that need judgment each run, and its refusal of `every_minutes` under 15 names the same ways to hear sooner (`src/core/pi/scheduleTools.ts`).
+  Its `schedules` guide,
+  read before `schedule_prompt`,
+  tells it to wait on an event when an integration's event announces what the captain asked to hear about,
+  such as a workflow run finishing,
+  rather than make a clock rule that checks;
+  to watch a read (`answer_changed`,
+  "Watches") to hear sooner than a clock allows;
+  and,
+  for what only a program on its computer sees,
+  to have a crewmate keep a job running that runs `infinitary-axi note`,
+  heard on the inbox's `event_arrived` (`docs/integrations.md`,
+  "The inbox").
+  It keeps clock rules for jobs that need judgment each run, and its refusal of `every_minutes` under 15 names the same ways to hear sooner (`src/core/prompts/scheduleWords.ts`).
   A recurring rule the first mate makes on an action that names no source carrying the captain's authority waits as a draft, as any does.
 
 ### Watches
@@ -549,6 +566,11 @@ GitHub's run events declare `repository` (required), `workflow` and `branch` (`d
 Slack's `thread_replied` declares `thread` (required) and `from`, `message_posted` declares `channel` (required) and `from`, and `mentioned` declares `channel` (`docs/integrations.md`, "Slack's events").
 An X row's `mentioned` declares `from`, an X handle (`docs/integrations.md`, "X's events").
 The inbox's `event_arrived` declares `source`, the one word a note's `--source` named; a note that names none or another is passed by.
+A Discord row's `message_posted` declares `channel` (required) and `from`,
+`thread_opened` declares `channel` (required),
+and `mentioned` declares `server` (`docs/integrations.md`,
+"Discord's events").
+
 Gmail's `message_received` declares `search`, Gmail's own search words that the look adds to its search; an empty value fires for every new mail.
 A watch declares its read's fields and `tell` and `burst` ("Watches"); Settings draws `tell` and `burst` as choices, with the catalog's words for each.
 An event may declare a save check (`checkFilter`): the scheduler refuses a rule whose filter it answers with a problem, and shows those words, as for Gmail search words that would leave the look's parentheses.

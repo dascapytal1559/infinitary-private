@@ -87,6 +87,7 @@ export const PLACED_SPEC_FIELDS = {
   binding: { carries: ["binding"] },
   model: { carries: ["model"] },
   speed: { carries: ["speed"] },
+  persistent: { carries: ["persistent"] },
   thinking: { carries: ["thinking"] },
   instructions: { carries: ["instructions"] },
   builtins: { home: "the home refuses any but the coding set before it sends (`refuseUnheld`)" },
@@ -117,6 +118,10 @@ export const PLACED_SPEC_FIELDS = {
   summaryInstructions: {
     stays: "one-record",
     why: "only the first mate's seat sets it, which the home alone holds; a crewmate's conversation keeps the client's default summary",
+  },
+  onRequestTokens: {
+    stays: "one-record",
+    why: "only the first mate's seat measures its conversation, which the home alone holds; a crewmate's point is the app's own",
   },
   approval: { carries: ["approval"] },
   actionGate: {

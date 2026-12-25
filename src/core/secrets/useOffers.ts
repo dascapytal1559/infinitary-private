@@ -46,8 +46,8 @@ export type UseOffersHost = {
   now: () => number;
   /** The owner open now, without opening one. */
   owner: () => Owner | undefined;
-  /** Says a line in the status line of the window that asked. */
-  say: (line: string) => void;
+  /** Says a line in the status line of the window that asked; null clears it. */
+  say: (line: string | null) => void;
   /** The passes a card's answers are, which a click spends. */
   offers: SecretOffers;
   /** Which tasks asked for each use. */
@@ -221,13 +221,15 @@ export class SecretUseOffers {
    * one-use card, its title naming the secrets and the program, or who asks
    * for a service's use, with its answers in `answersForUse`; several draw the
    * rows card (`secretRowsBody`, `answersForRows`). `joined` marks the row that
-   * joined in this drawing.
+   * joined in this drawing. `pressing` draws only Not now, while an allow
+   * pressed on the card is still being answered.
    */
   private async drawCard(
     owner: Owner,
     card: string,
     notice?: string,
     joined?: string,
+    pressing = false,
   ): Promise<void> {
     const { now, options, requesters, say } = this.host;
     const rows = this.cards.on(card).filter((one) => owner.requests.pending(one));
@@ -270,6 +272,7 @@ export class SecretUseOffers {
         now,
         say,
         settle: (message) => this.settleCard(owner, card, rows, message),
+        pressing: (message) => this.drawCard(owner, card, message, undefined, true),
         offers,
       });
       this.raise(
@@ -285,7 +288,7 @@ export class SecretUseOffers {
           noPassword,
           noSensor,
         ),
-        actions,
+        pressing ? actions.filter(({ kind }) => kind === "deny") : actions,
         taskId,
       );
       return;
@@ -312,6 +315,8 @@ export class SecretUseOffers {
       now,
       say,
       reoffer: (message) => this.drawCard(owner, card, message),
+      pressing: (message) => this.drawCard(owner, card, message, undefined, true),
+      settle: () => this.settleCard(owner, card, [request]),
       offers: { where, short: use.shortReadEligible, forTask, always: !options.alwaysOff?.() },
     });
     this.raise(
@@ -331,7 +336,7 @@ export class SecretUseOffers {
         noSensor,
         !options.alwaysOff?.(),
       ),
-      actions,
+      pressing ? actions.filter(({ kind }) => kind === "deny") : actions,
       requesters.first(request),
     );
   }

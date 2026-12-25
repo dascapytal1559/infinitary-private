@@ -29,6 +29,7 @@ import {
   dropStartedRefusal,
 } from "@shared/recordDrop";
 import { assignedToFirstmate } from "@shared/routingPolicy";
+import { CHANGE_SETTING_OP } from "@shared/settingPress";
 import type { BacklogStart } from "@shared/taskQueue";
 import {
   queueMissingRefusal,
@@ -59,6 +60,7 @@ import { stallCardId } from "./idleLadder";
 import { awaitsGo } from "./readyGo";
 import { crewRefusedOf } from "./refusedAccounts";
 import { REQUIRED_ACTION_TERMINAL } from "./requiredActionCard";
+import type { SettingPressCards } from "./settingPressCards";
 import { describeStatus } from "./settleService";
 import { planUnfiledWake } from "./startWakes";
 import type { ChoiceSource } from "./voiceClickOnly";
@@ -238,6 +240,27 @@ export class HostOps {
     this.fseventsdOff.check(id);
   }
 
+  private settingPress: Pick<SettingPressCards, "check" | "start"> | undefined;
+
+  setSettingPress(handler: Pick<SettingPressCards, "check" | "start">): void {
+    this.settingPress = handler;
+  }
+
+  /**
+   * A setting's card changes it only from the captain's own press on the app's
+   * card: never a body's script or a call's voice, nor a card another author wrote.
+   */
+  checkSettingPress(
+    card: { id: string; author: string },
+    effect: HostEffect,
+    source: ChoiceSource,
+  ): void {
+    if (effect.op !== CHANGE_SETTING_OP) return;
+    if (source !== "chrome" || card.author !== "host" || !this.settingPress)
+      throw new CardChoiceUnavailableError("undeclared");
+    this.settingPress.check(effect.arg, card.id);
+  }
+
   private terminalSteps: Pick<TerminalSteps, "check" | "start" | "runWithPassword"> | undefined;
 
   /** Run in Terminal on a step's card (docs/required-actions.md, "A step that runs in your terminal"). */
@@ -325,6 +348,9 @@ export class HostOps {
         return {};
       case "turn-on-event-screen":
         this.eventScreen?.(effect.arg);
+        return {};
+      case CHANGE_SETTING_OP:
+        void this.settingPress?.start(effect.arg);
         return {};
       case "answer-run-card":
         // Answered in `CardActions`, which holds the clicked card's offer.
@@ -670,6 +696,7 @@ export class HostOps {
       .drop(taskId, input)
       .then((result) => {
         if (!result.ok) this.reportCardEffectFailure(taskId, new Error(result.text));
+        else this.forgetPendingStart(taskId);
       })
       .catch((caught: unknown) => this.reportCardEffectFailure(taskId, caught));
     return undefined;
@@ -896,7 +923,7 @@ export class HostOps {
         !this.core.facts.laneHeld(record.id)
       )
         void this.core.sessions
-          .resumeTask(record.id)
+          .resumeTask(record.id, "lane-resume")
           .then((resumed) => this.core.turns.deliverPendingToTask(resumed))
           .catch(() => {
             // The row is durable; the tick sweep retries the resume.
@@ -1161,6 +1188,9 @@ export class HostOps {
     if (!pending) return;
     this.pendingStarts.delete(taskId);
     this.core.options.tasks.starts.clearStartAttempt(taskId);
+    // A task dropped before the first mate read its Start is not started.
+    const record = this.core.options.tasks.get(taskId);
+    if (!record || this.core.options.tasks.isClosed(record)) return;
     if (pending.ready) {
       // The Firstmate's hold stands; anything else starts as the sweep would have.
       if (!this.stillReady(taskId, pending.ready)) return;
@@ -1170,9 +1200,8 @@ export class HostOps {
       });
       return;
     }
-    const record = this.core.options.tasks.get(taskId);
-    const plan = record ? this.unfiledPlanOf(record) : undefined;
-    if (record && plan) {
+    const plan = this.unfiledPlanOf(record);
+    if (plan) {
       // Approve and build after a missed start_plan files nothing else either: one reminder, no build.
       const offer = plan.delivery?.requiredActionOffer;
       this.core.hooks().notifyOp(

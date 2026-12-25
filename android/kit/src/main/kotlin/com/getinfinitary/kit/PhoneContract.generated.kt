@@ -24,6 +24,7 @@ object PhoneContract {
     const val cardAnsweredByCrewmate = "card-answered-by-crewmate"
     const val settingsCurrent = "settings-current"
     const val cardDrafts = "card-drafts"
+    const val feedPushStamp = "feed-push-stamp"
     const val choiceAttachments = "choice-attachments"
     const val catchUpShown = "catch-up-shown"
     const val removalNotice = "removal-notice"
@@ -97,34 +98,6 @@ object PhoneContract {
     const val saidList = "[list]"
     const val saidTally = "[tally]"
     const val placeOn = "placeOn"
-}
-
-enum class FeedChange(val raw: String) {
-    `task_event`("task_event"),
-    `firstmate_note`("firstmate_note"),
-    `memory_noted`("memory_noted"),
-    `personalized`("personalized"),
-    `user_turn`("user_turn"),
-    `repo_setup`("repo_setup"),
-    `repo_configured`("repo_configured"),
-    `repo_runs_on`("repo_runs_on"),
-    `repo_unregistered`("repo_unregistered"),
-    `device_joined`("device_joined"),
-    `device_setup`("device_setup"),
-    `device_update`("device_update"),
-    `device_connection`("device_connection"),
-    `device_left`("device_left"),
-    `device_ability`("device_ability"),
-    `device_scheduler`("device_scheduler"),
-    `device_reset_removal`("device_reset_removal"),
-    `device_signed_in`("device_signed_in"),
-    `device_signed_out`("device_signed_out"),
-    `turn_failed`("turn_failed"),
-    ;
-
-    companion object {
-        fun of(raw: String): FeedChange? = entries.firstOrNull { it.raw == raw }
-    }
 }
 
 enum class PhoneCardRequest(val raw: String) {
@@ -1194,7 +1167,7 @@ enum class PhonePanelRequest(val raw: String) {
         const val settingsChange = "panel-settings-from-a-view"
         const val pressedChange = "panel-pressed-once"
         /** The settings a panel may be granted that a phone may change: those that live with the first mate. */
-        val sharedChanges: Set<String> = setOf("account-pause", "account-prefer", "account-rename", "account-use-on", "automation-edit", "automation-pause-all", "automation-state", "copy-stop", "cost-limit", "crew-reasoning", "crew-slots", "crew-slots-reset", "crew-speed", "custom-connection-file", "decision-model", "decision-use-off", "device-fix-work", "device-keep", "device-rename", "device-try-again", "firstmate-account", "firstmate-model", "home-move-cancel", "inbox-link", "integration-check", "integration-settings", "kept-job-check", "model-pins", "models-check", "notifications", "personal-resources", "private-site-remove", "project-batch-answer", "project-batch-control", "project-move", "project-name", "project-runs-on", "project-settings", "projects-folder", "refresh-usage", "runbook", "runbook-copy", "summary-point")
+        val sharedChanges: Set<String> = setOf("account-pause", "account-prefer", "account-rename", "account-use-on", "automation-edit", "automation-pause-all", "automation-state", "copy-stop", "cost-limit", "crew-reasoning", "crew-slots", "crew-slots-reset", "crew-speed", "custom-connection-file", "decision-model", "decision-use-off", "device-fix-work", "device-hours", "device-keep", "device-rename", "device-try-again", "firstmate-account", "firstmate-model", "home-move-cancel", "inbox-link", "integration-check", "integration-settings", "kept-job-check", "model-pins", "models-check", "notifications", "personal-resources", "private-site-remove", "project-batch-answer", "project-batch-control", "project-move", "project-name", "project-runs-on", "project-settings", "projects-folder", "refresh-usage", "runbook", "runbook-copy", "summary-point")
 
         fun of(raw: String): PhonePanelRequest? = entries.firstOrNull { it.raw == raw }
     }
@@ -1206,6 +1179,15 @@ object PhonePanelWords {
     val unresponsive: String
         get() = PhoneMessages.`panelUnresponsiveLine`()
     fun couldNotOpen(failure: String): String = PhoneMessages.`panelCouldNotOpen`(`failure` = failure)
+    /** One of the app's own panels' titles in the app's language, by the panel's id; null for any other id. */
+    fun appTitle(id: String): String? = when (id) {
+        "activity" -> PhoneMessages.`panelTitleActivity`()
+        "automation" -> PhoneMessages.`panelTitleAutomation`()
+        "knowledge" -> PhoneMessages.`panelTitleKnowledge`()
+        "now" -> PhoneMessages.`panelTitleTasks`()
+        "batches-panel" -> PhoneMessages.`panelTitleBatches`()
+        else -> null
+    }
     const val openCardsMax = 50
     const val defaultCardWidth = "wide"
     const val defaultCardHeight = "content"

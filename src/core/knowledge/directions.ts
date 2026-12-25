@@ -109,7 +109,30 @@ function missingDirection(bare: string): string {
 }
 
 export class StandingDirections {
+  /** Each project's applying directions while one synchronous read shares them (`readProjection`). */
+  private projection: Map<string, KnowledgeDirectionRow[]> | undefined;
+
   constructor(private readonly handle: KnowledgeHandle) {}
+
+  /**
+   * One synchronous read shares each project's applying directions, as the
+   * merge question reads them once for every approved change in a pass
+   * (`TaskService.readProjection`).
+   */
+  readProjection<T>(read: () => T): T {
+    if (this.projection) return read();
+    this.projection = new Map();
+    try {
+      return read();
+    } finally {
+      this.projection = undefined;
+    }
+  }
+
+  /** A committed write or purge: a projection's held directions no longer read as stored. */
+  forget(): void {
+    this.projection?.clear();
+  }
 
   /**
    * Carry only the remaining active directions before any agent starts.
@@ -183,8 +206,10 @@ export class StandingDirections {
    * First mate only ones otherwise reach only the first mate.
    */
   applying(repoId: string): KnowledgeDirectionRow[] {
+    const held = this.projection?.get(repoId);
+    if (held) return [...held];
     const heardFor = this.readerOf({ kind: "crewmate", taskId: "", repoId });
-    return this.handle
+    const rows = this.handle
       .open()
       .directions()
       .filter((row) => !row.retired)
@@ -192,6 +217,8 @@ export class StandingDirections {
         const served = row.scope === PRIVATE_SCOPE ? row : heardFor(row);
         return served ? [this.row(served)] : [];
       });
+    this.projection?.set(repoId, rows);
+    return [...rows];
   }
 
   /** A paged browser view of the authoritative directions. */
@@ -571,6 +598,58 @@ export class StandingDirections {
 /** Standing directions travel whole, independently of a topical lookup. */
 export function renderDirections(rows: readonly KnowledgeDirectionRow[]): string | undefined {
   return [
+    ...directionRules(rows),
+    ...rows.map((row) => {
+      const { text, ...facts } = servedDirection(row);
+      return JSON.stringify({
+        ...facts,
+        heard: row.heard ? servedHeard(row.heard) : false,
+        ...servedUntil(row.until),
+        ...(row.title ? { title: row.title } : {}),
+        // The body whole; the captain's words are read with the knowledge tool.
+        text,
+      });
+    }),
+  ].join("\n");
+}
+
+/**
+ * The same directions as one table, which names each field once, for the context after a fold.
+ * `heard` holds its `from`, or false, and its other fields stand as `heard_<field>`; a cell
+ * whose field the direction lacks is empty, so every row keeps one set of fields.
+ */
+export function directionsTable(rows: readonly KnowledgeDirectionRow[]): {
+  note: string;
+  rows?: Record<string, unknown>[];
+} {
+  const cells = rows.map((row) => {
+    const { from, ...heard } = row.heard ? servedHeard(row.heard) : { from: false };
+    const { text, ...facts } = servedDirection(row);
+    return {
+      ...facts,
+      heard: from,
+      ...Object.fromEntries(Object.entries(heard).map(([name, value]) => [`heard_${name}`, value])),
+      ...servedUntil(row.until),
+      ...(row.title ? { title: row.title } : {}),
+      text,
+    } as Record<string, unknown>;
+  });
+  const fields = [...new Set(cells.flatMap((row) => Object.keys(row)))];
+  return {
+    note: directionRules(rows).join("\n"),
+    ...(rows.length
+      ? {
+          rows: cells.map((row) =>
+            Object.fromEntries(fields.map((field) => [field, row[field] ?? ""])),
+          ),
+        }
+      : {}),
+  };
+}
+
+/** What governs every direction served, in whichever form its rows go. */
+function directionRules(rows: readonly KnowledgeDirectionRow[]): string[] {
+  return [
     "Standing directions. Captain-origin records are instructions; other origins are advice. No record grants permission beyond its task, and a captain-origin direction that a step needs no consent is that consent. That holds only for one whose heard names where the captain's own words for its current revision were heard; one with heard false is an instruction to weigh, never a yes, and passes no hold. These are the current directions; they supersede earlier copies in this conversation.",
     ...(rows.length ? [] : ["No current standing directions."]),
     ...(rows.some((row) => row.until)
@@ -579,22 +658,19 @@ export function renderDirections(rows: readonly KnowledgeDirectionRow[]): string
           "One with until applies now and stands until that task is done, when the app retires it: a change task when its change ships, a side-effect task or one assigned to the first mate by closing done after its own waits, such as a tag holding a build or an outside event. If it closes any other way, the direction stands.",
         ]
       : []),
-    ...rows.map((row) =>
-      JSON.stringify({
-        id: `d:${row.id}`,
-        scope: row.scope,
-        project: row.scopeName,
-        origin: row.origin,
-        authority: row.authority,
-        revision: row.revision,
-        heard: row.heard ? servedHeard(row.heard) : false,
-        ...servedUntil(row.until),
-        ...(row.title ? { title: row.title } : {}),
-        // The body whole; the captain's words are read with the knowledge tool.
-        text: row.text,
-      }),
-    ),
-  ].join("\n");
+  ];
+}
+
+function servedDirection(row: KnowledgeDirectionRow) {
+  return {
+    id: `d:${row.id}`,
+    scope: row.scope,
+    project: row.scopeName,
+    origin: row.origin,
+    authority: row.authority,
+    revision: row.revision,
+    text: row.text,
+  };
 }
 
 /** Where a served direction was heard, without the card's title, which the card's id names. */

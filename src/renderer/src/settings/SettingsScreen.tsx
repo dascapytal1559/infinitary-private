@@ -340,6 +340,7 @@ const SECTION_COMMANDS: Readonly<Record<string, CommandId>> = {
   automation: "settings.automation",
   knowledge: "settings.knowledge",
   integrations: "settings.integrations",
+  community: "settings.community",
 };
 
 /**

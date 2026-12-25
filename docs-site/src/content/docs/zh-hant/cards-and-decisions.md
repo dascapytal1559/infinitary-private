@@ -1,49 +1,4 @@
 ---
-source:
-  start:
-    "9d7e569be61670c2"
-  "#the-stack":
-    "82d05670c5b68780"
-  "#which-project-a-card-is-about":
-    "18593b55bd1241fb"
-  "#the-list":
-    "6996f6c16f6be832"
-  "#side-by-side-on-a-wide-window":
-    "2de24cc20d9b6468"
-  "#notes-and-decisions":
-    "bf6b3aee1900440d"
-  "#answering-a-decision":
-    "27659f570cb7b6b8"
-  "#old-and-new-wording":
-    "c05bed1b00287465"
-  "#the-reply-field-and-the-thread":
-    "67b0cfee6769e562"
-  "#pointing-at-part-of-a-card":
-    "17ae29046cff3be6"
-  "#pointing-at-a-picture":
-    "fcd6ef23f15f740f"
-  "#putting-a-card-aside":
-    "3f369a46eb6e767b"
-  "#maximizing-a-card":
-    "85b900b8ab9b6012"
-  "#when-a-card-no-longer-fits":
-    "2a9d4b6117d1c840"
-  "#finding-words-in-a-card":
-    "e60b2c150ee7b36d"
-  "#links-in-a-card":
-    "385e226415cbfc72"
-  "#copying-text-from-a-card":
-    "5d35743894a1d425"
-  "#sharing-a-card":
-    "763d878c61598082"
-  "#merge-cards":
-    "ca9b40f4c0f82ef9"
-  "#critique-a-plan":
-    "077a735317ee534d"
-  "#things-only-you-can-do":
-    "257cc73a6f13b1cc"
-  "#past-cards":
-    "db44c21a731ab8a2"
 title: 卡片與決定
 description: 你的大副和船員如何用卡片帶給你答案和決定，以及你要怎麼回覆。
 ---
@@ -165,6 +120,9 @@ Esc 會回到你來自的那一欄；只有兩欄時，在對話中按 Esc 會�
 作者處理你的回覆時，卡片會留在原位。
 船員會在完成後重新繪製一次它的卡片。
 
+在有人回覆船員的卡片之前，只要該船員在工作，輸入框上方就會顯示一行 **處理中**，以及它正在做的事。
+按下該行即可查看船員的對話。
+
 當你在討論串裡的話決定了一張決定卡片所問的事，卡片的作者可以把自己的回答標為定下了這張卡片。
 卡片的選項隨之消失，卡片仍留在你面前，標著「已按你的回覆定下」、所定的內容和一個 **關閉**。
 你的話會作為這張卡片的答案保留，同一個問題不會再被問一次。
@@ -225,6 +183,8 @@ Esc 會回到你來自的那一欄；只有兩欄時，在對話中按 Esc 會�
 
 - **把卡片放到一旁**：⇧⌘M（Linux 和 Windows 上是 Ctrl+Shift+M）。
 - **把所有卡片放到一旁或拿回來**：⌥⇧⌘M（Linux 和 Windows 上是 Ctrl+Alt+Shift+M）。
+
+聚焦在一個專案時，**把所有卡片放到一旁或拿回來** 只會拿回這個專案的卡片和大副自己的卡片；選擇 **所有專案** 就能拿回每張放到一旁的卡片。
 
 要把卡片拿回來，在「任務」裡點它的任務。
 你的大副只在你要求時才把卡片放到一旁，也可以把一張或全部卡片拿回來。
@@ -297,7 +257,9 @@ Esc 會回到你來自的那一欄；只有兩欄時，在對話中按 Esc 會�
 它會說明這個變更的來龍去脈：為什麼要改、改了什麼，以及檢查了什麼。
 
 **變更前後的畫面。**
-變更動到的每個畫面，都會並排顯示它之前和之後的樣子。
+變更動到的每個畫面會顯示成一張被一條線分開的圖片，左邊是之前，右邊是之後。
+把指標移到圖片上，或用手指橫向拖曳，線就會跟著移動；用鍵盤時，方向鍵可以移動它。
+點圖片上方的 **並排**，可以改成並排顯示這個畫面的之前和之後。
 新的畫面只會顯示之後。
 點一下畫面就能放大看，也能[指向上面的某個位置](#pointing-at-a-picture)。
 在放大檢視中，用方向鍵或兩側的箭頭可以瀏覽卡片上的每張圖片，同一個畫面的之前和之後只差一次按鍵。

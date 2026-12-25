@@ -41,7 +41,7 @@ import {
   shownEntry,
   stackOf,
 } from "./stack";
-import { cardsPutAside } from "./stackActions";
+import { cardsHeldAside, cardsPutAside } from "./stackActions";
 import type { ShellState } from "./store";
 import { revertible } from "./takeBack";
 
@@ -411,7 +411,11 @@ const REFUSALS: Readonly<
   "cards.minimize-all": (s) => {
     if (s.view !== "home") return m.refuseSettingsIsOpen();
     if (changesOff(s.thisMac) && isView(s.thisMac)) return changesOffWords(s.thisMac);
-    return shownEntry(s) || cardsPutAside(s).length > 0 ? null : m.refuseNoCardIsShownOrPutAside();
+    if (shownEntry(s) || cardsPutAside(s).length > 0) return null;
+    const held = cardsHeldAside(s).length;
+    return held > 0
+      ? m.refuseNoCardInThisProjectIsPutAside({ count: held })
+      : m.refuseNoCardIsShownOrPutAside();
   },
   // It goes home and opens the list wherever it runs; bringing cards back
   // is a change on the first mate's computer.
@@ -582,6 +586,7 @@ const REFUSALS: Readonly<
         ? null
         : m.refuseNoMessageToRevert(),
   "settings.runbooks": () => null,
+  "settings.community": () => null,
   "runbooks.open-folder": (s) =>
     isView(s.thisMac) && !s.thisMac.homeSettings
       ? m.refuseRunbooksFolderOn({ computer: s.thisMac.name })

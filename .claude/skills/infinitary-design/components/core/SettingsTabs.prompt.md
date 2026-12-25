@@ -9,15 +9,16 @@ A narrow window shrinks the section, never the tab column; at the smallest windo
 The sharing ask, when it shows, stands at the top of the section, beside the tab column, so nothing above the column scrolls away and takes the column with it.
 
 **The column.**
-A search field heads the column, then `--space-3` of room, then the tabs, stacked top to bottom in the registry's order with 2 px between them; the whole column stays where it rests, to the pixel, while the section scrolls beside it, and scrolls on its own when it is taller than the card.
+A search field heads the column, then `--space-3` of room, then the tabs, stacked top to bottom in the registry's order with 2 px between them, and `--space-4` more before Projects and before Integrations, so space alone parts them into the window, the work and what it connects to, with no label or line; the whole column stays where it rests, to the pixel, while the section scrolls beside it, and scrolls on its own when it is taller than the card.
 A wheel over the column or its field moves only the column, never the section, whether or not the column can scroll.
-The field's top lines up with the section's first label.
+The field's top lines up with the section's first label or box.
+The section never repeats its tab's name: General, Appearance, Panels and Keyboard open on their first row, and a section keeps a heading only where it holds something the tab does not say, such as an info mark or a second section.
 There is no heading over the column and no line beside it: the chosen tab's fill and the room between them part the two.
 
 **The fork's group at the bottom.**
 This fork stands Runbooks, Automation, Programs, Knowledge and Features last in the column, after Devices and Observe, in that order (`REGISTRY_SECTIONS`, `settings/forkSettings.tsx`), so Usage follows Intelligence.
 The room above Runbooks is `--space-4` in all instead of 2 px; it is the group's only mark, with no heading, no line and no word, and it is neither a Tab stop nor a step for the arrows.
-Upstream's column has no group: Runbooks sits right after Intelligence, then Usage and Automation.
+Upstream's column has no group at the bottom: Runbooks sits right after Intelligence, then Usage and Automation.
 
 **The search field.**
 A plain `Input` at its default size, the column's full width, its placeholder and its name "Find a setting", with no icon and no key hint.

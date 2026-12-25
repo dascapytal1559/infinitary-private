@@ -1,29 +1,4 @@
 ---
-source:
-  start:
-    "989446edf4bba757"
-  "#what-you-need":
-    "d78ccea7d31cbdb1"
-  "#1-install-infinitary":
-    "a8986359157edc55"
-  "#2-start-it":
-    "d6ffbe816713fc8e"
-  "#3-let-your-other-computer-in":
-    "c72bf6daf023e320"
-  "#4-make-a-link":
-    "fc29f647be5f206e"
-  "#5-join-from-your-other-computer":
-    "f6f020334a5a6d56"
-  "#6-connect-a-subscription":
-    "303332e2e33e7a8c"
-  "#if-your-other-computer-already-has-a-first-mate":
-    "41015fc5fef7876c"
-  "#update-it":
-    "41575f59aa644820"
-  "#stop-it":
-    "410b23e22dddaa67"
-  "#when-something-goes-wrong":
-    "9db394d22bbb29b6"
 title: 화면이 없는 컴퓨터
 description: Linux 서버나 아무도 앞에 앉지 않는 다른 컴퓨터에서 명령으로 Infinitary를 시작해 일등항해사가 그곳에 있게 하고, Mac, Linux 컴퓨터, Windows PC에서 제어하세요.
 ---
@@ -41,6 +16,11 @@ description: Linux 서버나 아무도 앞에 앉지 않는 다른 컴퓨터에�
 5. 다른 컴퓨터의 Infinitary에 링크를 붙여 넣으세요.
 6. 다른 컴퓨터에서 구독을 연결하세요.
 
+이 설정은 Infinitary가 대신 해 줄 수도 있어요.
+다른 컴퓨터에서 처음 실행할 때 **다른 컴퓨터**를 고르고, `you@vps`처럼 화면이 없는 컴퓨터에 SSH로 접속할 때 쓰는 주소를 입력하세요.
+[다른 컴퓨터에 설정하기](/ko/first-launch/#set-it-up-on-another-computer)를 보세요.
+이 페이지에서는 같은 설정을 명령으로 직접 해요.
+
 ## 필요한 것 {#what-you-need}
 
 - **x64 또는 ARM64 프로세서와 systemd가 있는 Linux 컴퓨터**, 예를 들어 Ubuntu나 Fedora.
@@ -54,7 +34,7 @@ description: Linux 서버나 아무도 앞에 앉지 않는 다른 컴퓨터에�
   그곳에 이미 일등항해사를 설정했다면 [다른 컴퓨터에 이미 일등항해사가 있다면](#if-your-other-computer-already-has-a-first-mate)을 보세요.
 - **AI 구독.**
   마지막에 다른 컴퓨터에서 구독에 로그인해요.
-  Claude를 쓴다면 먼저 화면이 없는 컴퓨터에 Claude Code를 설치하세요.
+  다른 컴퓨터의 설정 → 지능에서 Claude Code를 설치할 수 있습니다.
 
 ## 1. Infinitary 설치하기 {#1-install-infinitary}
 
@@ -128,14 +108,16 @@ infinitary link
 ## 5. 다른 컴퓨터에서 참여하기 {#5-join-from-your-other-computer}
 
 1. 다른 컴퓨터에서 Infinitary를 처음 여세요.
-2. **링크 붙여넣기**를 고르고, 링크를 붙여 넣은 다음 **계속**을 누르세요.
-3. Infinitary가 그곳에서 일등항해사를 제어할지 한 번 물어봐요.
+   일등항해사가 어디에 살지 물어봐요.
+2. **이미 실행 중인 컴퓨터**를 고르세요.
+3. **링크 붙여넣기**를 고르고, 링크를 붙여 넣은 다음 **계속**을 누르세요.
+4. Infinitary가 그곳에서 일등항해사를 제어할지 한 번 물어봐요.
    **여기서 제어하기**를 누르세요.
 
 이제 다른 컴퓨터에 일등항해사가 보여요.
 카드, 작업, 대화는 화면이 없는 컴퓨터에 남아요.
 
-링크 대신 **주소로 참여**를 고르고, `you@vps`처럼 그 컴퓨터에 SSH로 로그인할 때 쓰는 주소를 입력할 수도 있어요.
+링크 대신, 마찬가지로 **이미 실행 중인 컴퓨터** 아래에 있는 **주소로 참여**를 고르고, `you@vps`처럼 그 컴퓨터에 SSH로 로그인할 때 쓰는 주소를 입력할 수도 있어요.
 그러면 Infinitary가 그곳에서 실행 중인 Infinitary에 알아서 링크를 요청해요.
 Windows PC는 암호를 묻지 않으므로, Windows PC에서 참여하려면 그 컴퓨터가 SSH 키를 허용해야 해요.
 
@@ -148,8 +130,11 @@ Windows PC는 암호를 묻지 않으므로, Windows PC에서 참여하려면 �
 
 ## 다른 컴퓨터에 이미 일등항해사가 있다면 {#if-your-other-computer-already-has-a-first-mate}
 
-어떤 컴퓨터에서 구독이 한 번 답하면 그 컴퓨터는 더 이상 처음 실행 화면을 보여 주지 않으므로, 링크를 붙여 넣을 수 없어요.
-대신 그 일등항해사를 그대로 두고 화면이 없는 컴퓨터로 옮기세요:
+어떤 컴퓨터에서 구독이 한 번 답하면 그 컴퓨터는 더 이상 처음 실행 화면을 보여 주지 않아요.
+그 일등항해사를 그대로 두면서 화면이 없는 컴퓨터의 일등항해사도 제어하려면, 설정 → **기기**를 열고 **다른 일등항해사 추가** 아래에서 **링크 붙여넣기** 또는 **주소로 참여**를 고르세요.
+[여러 일등항해사 두기](/ko/your-other-computers/#keep-several-first-mates)를 보세요.
+
+일등항해사를 하나만 두려면, 대신 지금 있는 일등항해사를 화면이 없는 컴퓨터로 옮기세요:
 
 1. [컴퓨터 추가하기](/ko/your-other-computers/#add-a-computer)처럼 화면이 없는 컴퓨터를 일등항해사에 추가하세요.
 2. 그 컴퓨터의 줄에서 [일등항해사를 실행 중](/ko/your-other-computers/#move-your-first-mate)을 켜세요.

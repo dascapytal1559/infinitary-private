@@ -1,43 +1,4 @@
 ---
-source:
-  start:
-    "3d136546609fb933"
-  "#where-integrations-live":
-    "911a6a012d9f42d2"
-  "#github-gitlab-github-enterprise-and-bitbucket":
-    "6c1edd17fd9cdb12"
-  "#google-gmail-calendar-drive-docs-and-sheets":
-    "aa0abbcc99135b0a"
-  "#mcp-servers":
-    "85b4183bd4e027f3"
-  "#several-accounts-of-one-service":
-    "b3affd772cd8322a"
-  "#use-on":
-    "36eb2dec03f1f83f"
-  "#on-a-computer-your-organization-manages":
-    "42b4d37d4e547cc9"
-  "#a-server-that-asks-you-to-sign-in":
-    "d9e9e48f6b18ccb1"
-  "#slack":
-    "ac4e0d07820e5b76"
-  "#x":
-    "54d206328fd43375"
-  "#discord":
-    "8c3f46c347df98f4"
-  "#a-server-that-needs-an-app-of-your-own":
-    "91b5c7e04d4e1cba"
-  "#what-each-action-may-do-without-asking-you":
-    "a2c47461469ea377"
-  "#a-crewmate-that-reads-words-anyone-can-write":
-    "0e9db82c221cf93e"
-  "#what-an-integration-can-tell":
-    "7e7f8e3dd18c5cf2"
-  "#the-infinitary-command":
-    "74fcf724a8802167"
-  "#private-sites":
-    "2b9ff9c62d57a5ba"
-  "#next":
-    "505f7c24335e55d4"
 title: Integrações
 description: Conecte GitHub, GitLab, Bitbucket, Google e servidores MCP para que seu imediato e sua tripulação possam alcançá-los, e escolha o que cada um pode fazer sem perguntar a você.
 ---
@@ -396,6 +357,7 @@ Uma alteração de um tripulante no GitHub, GitLab ou Bitbucket que espera por v
 - **Agora não** não executa nada.
 
 Seu ajuste **Ações da tripulação** vem primeiro. Em **Perguntar antes**, cada adição, alteração ou envio que um tripulante pede espera por você, mesmo onde você escolheu **Sempre permitir** antes, e o cartão oferece só **Só desta vez** e **Agora não**; as leituras rodam como antes. Em **Revisão automática**, o revisor confere primeiro cada adição, alteração ou envio, e o que ele barrar espera por você no cartão.
+Uma leitura ou alteração de um tripulante no GitHub, GitLab ou Bitbucket só pergunta quando o próprio comando dele ali também perguntaria: o que esse comando faz sem perguntar, como iniciar as verificações do próprio projeto, não mostra cartão em nenhum modo.
 
 Quando um tripulante pergunta várias vezes sobre uma mesma conexão, os pedidos dividem um único cartão, com uma linha para cada um e uma caixa **Permitir** marcada.
 Desmarque uma linha, e ela nunca é executada.
@@ -451,10 +413,15 @@ Uma linha aberta lista esses avisos marcados com **avisa**.
 - GitHub, GitLab, Bitbucket, Google e as ferramentas somente leitura de um servidor MCP: **A resposta muda**, para uma leitura que você nomeia, como um caminho do GitHub.
 - X: **Alguém menciona você**, de qualquer pessoa ou de um usuário do X que você indicar.
 - Slack: **Alguém responde em uma conversa encadeada**, em uma que você indica pelo link; **Uma mensagem é publicada em uma conversa**, em uma que você indica pelo ID ou link; e **Alguém menciona você**, em qualquer lugar ou em uma conversa, e uma mensagem direta para você conta como menção.
+- Discord: **Uma mensagem é publicada em um canal ou tópico**, em um que você indica pelo ID ou link; **Um tópico ou uma publicação no fórum é aberto**, em um canal de texto, de anúncios ou de fórum que você indica; **Alguém menciona você ou o bot**, em qualquer lugar que o bot lê ou em um servidor, e uma resposta a uma mensagem do bot conta como menção; e **Você envia uma mensagem direta ao bot**.
 
 Uma automação do Slack olha a cada dois minutos em uma conversa encadeada ou conversa e a cada cinco nas menções, e suas próprias mensagens nunca a disparam, nem as que seu imediato e sua tripulação publicam.
 Para uma conversa encadeada ou uma conversa, você também pode indicar uma pessoa, para que só as mensagens dela a disparem.
 Ela fica sabendo onde, quem, quando e o link da mensagem, nunca as palavras; ler a mensagem é um passo à parte, que pergunta a você antes como qualquer outro.
+
+Uma automação do Discord olha a cada dois minutos as mensagens de um canal e suas mensagens diretas ao bot, e a cada cinco os tópicos e as menções.
+As mensagens do próprio bot nunca a disparam, mas as suas sim, e em um canal você também pode indicar um membro, para que só as mensagens dele a disparem.
+Ela sabe o servidor, o canal, o tópico, quem, quando e o link da mensagem, nunca as palavras.
 
 Uma automação do X olha a cada cinco minutos, e seus próprios posts nunca a disparam, nem os que seu imediato e sua tripulação publicam.
 Ela fica sabendo quem postou, o ID do post, quando e o link, nunca as palavras, e cada post que lê gasta seus créditos do X.

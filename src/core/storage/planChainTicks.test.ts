@@ -8,6 +8,7 @@ import { TaskService } from "../tasks/taskService";
 import { addCardWriterColumns } from "./cardMigrations";
 import { CardStore } from "./cardStore";
 import { addForkCardColumns, openDatabase, PLAN_CHAIN_TICKS_VERSION } from "./db";
+import { addCardRowEndings } from "./migration-steps/card-row-endings";
 
 /**
  * INF-8230's answer: plan chains saved before the careful review ticks take
@@ -47,6 +48,8 @@ function savedProfile() {
   addCardWriterColumns(older);
   // The fork's own card columns, which today's card store writes, lent the same way.
   addForkCardColumns(older);
+  // Today's card writer saves how a row ended, lent to the older schema the same way.
+  addCardRowEndings(older);
   const tasks = new TaskService({ db: older, now: () => 1_000 });
   const cards = new CardStore(older);
   const plan = (id: string, chain: PlanChain, body: string) => {

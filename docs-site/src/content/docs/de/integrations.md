@@ -1,43 +1,4 @@
 ---
-source:
-  start:
-    "3d136546609fb933"
-  "#where-integrations-live":
-    "911a6a012d9f42d2"
-  "#github-gitlab-github-enterprise-and-bitbucket":
-    "6c1edd17fd9cdb12"
-  "#google-gmail-calendar-drive-docs-and-sheets":
-    "aa0abbcc99135b0a"
-  "#mcp-servers":
-    "85b4183bd4e027f3"
-  "#several-accounts-of-one-service":
-    "b3affd772cd8322a"
-  "#use-on":
-    "36eb2dec03f1f83f"
-  "#on-a-computer-your-organization-manages":
-    "42b4d37d4e547cc9"
-  "#a-server-that-asks-you-to-sign-in":
-    "d9e9e48f6b18ccb1"
-  "#slack":
-    "ac4e0d07820e5b76"
-  "#x":
-    "54d206328fd43375"
-  "#discord":
-    "8c3f46c347df98f4"
-  "#a-server-that-needs-an-app-of-your-own":
-    "91b5c7e04d4e1cba"
-  "#what-each-action-may-do-without-asking-you":
-    "a2c47461469ea377"
-  "#a-crewmate-that-reads-words-anyone-can-write":
-    "0e9db82c221cf93e"
-  "#what-an-integration-can-tell":
-    "7e7f8e3dd18c5cf2"
-  "#the-infinitary-command":
-    "74fcf724a8802167"
-  "#private-sites":
-    "2b9ff9c62d57a5ba"
-  "#next":
-    "505f7c24335e55d4"
 title: Integrationen
 description: Verbinde GitHub, GitLab, Bitbucket, Google und MCP-Server, damit dein erster Offizier und deine Crew sie erreichen, und lege fest, was jede Integration ohne Rückfrage tun darf.
 ---
@@ -396,6 +357,7 @@ Eine Änderung eines Crewmitglieds auf GitHub, GitLab oder Bitbucket, die auf di
 - **Nicht jetzt** führt nichts aus.
 
 Deine Einstellung **Crew-Aktionen** kommt zuerst. Bei **Vorher fragen** wartet jedes Hinzufügen, Ändern oder Senden, um das ein Crewmitglied bittet, auf dich, auch wo du vorher **Immer erlauben** gewählt hast, und seine Karte bietet nur **Nur dieses Mal** und **Nicht jetzt** an; seine Leseaktionen laufen wie bisher. Bei **Automatisches Review** prüft der Prüfer jedes Hinzufügen, Ändern oder Senden zuerst, und was er stoppt, wartet auf der Karte auf dich.
+Lesen oder Ändern auf GitHub, GitLab oder Bitbucket fragt nur nach, wenn auch der eigene Befehl des Crewmitglieds dort fragen würde: Was dieser Befehl ohne Nachfrage tut, etwa die Prüfungen des eigenen Projekts starten, bringt in keinem Modus eine Karte.
 
 Wenn ein Crewmitglied mehrmals auf einer Verbindung fragt, teilen sich die Bitten eine Karte, mit einer Zeile je Bitte und einem angekreuzten Kästchen **Erlauben**.
 Entferne bei einer Zeile das Häkchen, und sie läuft nie.
@@ -451,10 +413,15 @@ Eine geöffnete Zeile listet diese mit der Markierung **meldet**.
 - GitHub, GitLab, Bitbucket, Google und die nur lesenden Tools eines MCP-Servers: **Die Antwort ändert sich**, für eine Leseanfrage, die du nennst, etwa einen GitHub-Pfad.
 - X: **Jemand erwähnt dich**, von allen oder von einem X-Handle, den du nennst.
 - Slack: **Jemand antwortet in einem Thread**, in einem Thread, den du mit seinem Link nennst; **Eine Nachricht wird in einer Unterhaltung gepostet**, in einer, die du mit ihrer ID oder ihrem Link nennst; und **Jemand erwähnt dich**, überall oder in einer Unterhaltung, wobei eine Direktnachricht an dich als Erwähnung zählt.
+- Discord: **Eine Nachricht wird in einem Kanal oder Thread gepostet**, in einem, den du mit seiner ID oder seinem Link nennst; **Ein Thread oder Forumbeitrag wird eröffnet**, in einem Text-, Ankündigungs- oder Forumkanal, den du nennst; **Jemand erwähnt dich oder den Bot**, überall, wo der Bot mitliest, oder auf einem Server, wobei eine Antwort auf eine Nachricht des Bots als Erwähnung zählt; und **Du schreibst dem Bot eine Direktnachricht**.
 
 Eine Slack-Automatisierung sieht bei einem Thread oder einer Unterhaltung alle zwei Minuten nach und bei Erwähnungen alle fünf, und deine eigenen Nachrichten lösen sie nie aus, auch nicht die Beiträge deines Ersten Offiziers und deiner Crew.
 Für einen Thread oder eine Unterhaltung kannst du auch eine Person nennen, sodass nur ihre Nachrichten sie auslösen.
 Sie erfährt wo, wer, wann und den Link der Nachricht, nie die Worte; die Nachricht zu lesen ist ein eigener Schritt, der dich vorher fragt wie jeder andere.
+
+Eine Discord-Automatisierung sieht bei den Nachrichten eines Kanals und deinen Direktnachrichten an den Bot alle zwei Minuten nach, bei Threads und Erwähnungen alle fünf.
+Die eigenen Nachrichten des Bots lösen sie nie aus, deine schon, und bei einem Kanal kannst du auch ein Mitglied nennen, damit nur dessen Nachrichten sie auslösen.
+Sie erfährt den Server, den Kanal, den Thread, wer, wann und den Link der Nachricht, nie die Worte.
 
 Eine X-Automatisierung sieht alle fünf Minuten nach, und deine eigenen Posts lösen sie nie aus, auch nicht die Posts deines ersten Offiziers und deiner Crew.
 Sie erfährt, wer gepostet hat, die ID des Posts, wann und seinen Link, nie die Worte, und jeder Post, den sie liest, verbraucht dein X-Guthaben.

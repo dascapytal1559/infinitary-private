@@ -1,6 +1,7 @@
 {
   "localYesAdministrator": "Chạy một lệnh với quyền quản trị tại đây. Đồng ý cũng cho phép mở cuộc trò chuyện của đội và truy cập tệp tại đây",
   "localYesAllow": "Cho phép",
+  "localYesAllowHelp": "Cho phép máy tính đang chờ khi cần phê duyệt cục bộ.",
   "localYesAsksTo": "Muốn",
   "localYesCliAllowed": "Đã cho phép {devices}. Sự đồng ý kéo dài 8 giờ, hoặc đến khi bạn kết thúc; bản cập nhật lần nào cũng hỏi lại.",
   "localYesCliAsks": "{device} xin sự đồng ý ở đây: {asksTo}. Chạy allow để cho phép, hoặc trả lời trong cửa sổ Infinitary.",

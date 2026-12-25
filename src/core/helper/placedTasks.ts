@@ -1,18 +1,15 @@
 import {
-  closeSync,
   existsSync,
-  fstatSync,
   mkdirSync,
-  openSync,
   readdirSync,
   readFileSync,
-  readSync,
   renameSync,
   rmSync,
   statSync,
   writeFileSync,
 } from "node:fs";
-import { dirname, join, relative, sep } from "node:path";
+import { stat } from "node:fs/promises";
+import { dirname, join } from "node:path";
 import {
   type CardMediaExtension,
   parseCardMediaFileName,
@@ -34,6 +31,7 @@ import { placedSecretReceiptSchema } from "@shared/workSecrets";
 import { staySchema } from "@shared/workStay";
 import { z } from "zod";
 import { isCrewSignIn } from "../antigravity/antigravityHomes";
+import { openFound, plainFiles } from "../files/noFollow";
 import { writePiece } from "../files/pieces";
 import { KeyedTurns } from "../keyedTurns";
 import { rm } from "../plainFs";
@@ -42,7 +40,7 @@ import { isStaging, removeStaging } from "../session/stagingFolders";
 import { AppendLog } from "../storage/appendLog";
 import { receiveEvidenceFile } from "../tasks/evidenceFile";
 import { HANDOVER_IN_DIR_NAME } from "../tasks/handoverFiles";
-import { KeptFilesStore } from "../tasks/keptFilesStore";
+import { COMMAND_OUTPUT_DIR_NAME, KeptFilesStore } from "../tasks/keptFilesStore";
 import { APP_KEPT_PARTS, leftoverNames, removeTaskLeftovers } from "../tasks/taskLeftovers";
 import { provisionTaskTemp, removeOwnedTempFolder } from "../tasks/taskTemp";
 import { sha256Of } from "../workspace/bundles";
@@ -230,6 +228,12 @@ export class PlacedTasks {
     return placedTaskFolders(this.tasksDir, this.checked(task), this.worktreesDir);
   }
 
+  /** When the task last worked here, by the state each of its turns writes; null before its first. */
+  async lastWorked(task: string): Promise<number | null> {
+    const state = await stat(join(this.folders(task).root, "state.json")).catch(() => null);
+    return state?.mtimeMs ?? null;
+  }
+
   /**
    * The task's folders the resource sample reads (docs/helper.md, "Running
    * tasks' resource use"): its working copy only while one is there, as the
@@ -394,6 +398,38 @@ export class PlacedTasks {
     } catch {
       return { ...EMPTY_STATE };
     }
+  }
+
+  /**
+   * The state a run starts from, and the events the home does not keep yet.
+   * The outbox's thread writes an event before the state that counts it, so
+   * a run killed between the two leaves a `state.json` older than its
+   * outbox: every event past it is counted here, or the next run would end a
+   * turn a second time, or give a prompt a turn number the home has had.
+   */
+  recovered(task: string): { state: PlacedTaskState; outbox: PlacedEventRecord[] } {
+    const saved = this.state(task);
+    const outbox = this.outbox(task, saved.kept);
+    const state = { ...saved, seq: Math.max(saved.seq, saved.kept) };
+    for (const { seq, event } of outbox) {
+      // Older folders have the boundaries in their outbox but no state flag yet.
+      if (event.type === "continuation_started") state.continuing = true;
+      else if (event.type === "continuation_ended") state.continuing = undefined;
+      if (seq <= saved.seq) continue;
+      state.seq = Math.max(state.seq, seq);
+      if (event.type === "turn_started") {
+        state.turn = event.turn;
+        state.running = { turn: event.turn, orderId: event.orderId };
+      } else if (event.type === "turn_failed" && state.running)
+        state.running = { ...state.running, failure: event };
+      else if (event.type === "turn_ended") state.running = undefined;
+    }
+    // A closed conversation with nothing left past its `kept` has no event
+    // that can still go: an earlier run let its refused ones go without
+    // moving `kept` (`letGoOfEvents`), and a save waiting on them would never
+    // answer (INF-11578).
+    if (state.closed && outbox.length === 0) state.kept = state.seq;
+    return { state, outbox };
   }
 
   /**
@@ -571,56 +607,36 @@ export class PlacedTasks {
 
   /**
    * The conversation's record, from where the home's copy of each file
-   * ends: every file under the task's `sessions` folder by its path there,
-   * at most `PLACED_COPY_CHUNK_BYTES` in all. `withoutStaged` leaves the
-   * staged skills here, never listed: their links led the walk into whole
-   * skill folders, sent home as files, and nothing at the home reads them
-   * (#1997, `record-copy-leaves-staged.md`). The Antigravity folder's
-   * sign-in is never listed, whichever way it is there (`isCrewSignIn`).
+   * ends: every plain file under the task's `sessions` folder by its path
+   * there, at most `PLACED_COPY_CHUNK_BYTES` in all. The walk never follows
+   * a link, so nothing outside the folder goes home (`walk`), and a file
+   * swapped for a link after the walk is left out (`openFound`).
+   * `withoutStaged` leaves the staged skills here, never listed: nothing at
+   * the home reads them (#1997, `record-copy-leaves-staged.md`). The
+   * Antigravity folder's sign-in is never listed, whichever way it is there
+   * (`isCrewSignIn`): a hard link on Windows reads as a plain file, and the
+   * program may write its own token there.
    */
-  copy(
+  async copy(
     task: string,
     from: readonly { name: string; offset: number }[],
     { withoutStaged = false }: { withoutStaged?: boolean } = {},
-  ): WorkOrderResponse<"inf:session:copy"> {
+  ): Promise<WorkOrderResponse<"inf:session:copy">> {
     const dir = this.folders(task).sessions;
     const offsets = new Map(from.map((entry) => [entry.name, entry.offset]));
-    let names: string[];
-    try {
-      names = readdirSync(dir)
-        .filter((top) => !withoutStaged || !isStaging(top))
-        .flatMap((top) => {
-          try {
-            const path = join(dir, top);
-            return statSync(path).isDirectory()
-              ? (readdirSync(path, { recursive: true, encoding: "utf8" }) as string[]).map((name) =>
-                  join(top, name),
-                )
-              : [top];
-          } catch {
-            return [];
-          }
-        })
-        .filter((name) => {
-          try {
-            return statSync(join(dir, name)).isFile();
-          } catch {
-            return false;
-          }
-        })
-        .map((name) => relative(dir, join(dir, name)).split(sep).join("/"))
-        .filter((name) => !isCrewSignIn(name))
-        .sort();
-    } catch {
-      names = [];
-    }
+    const names = (
+      await plainFiles(dir, (name) => withoutStaged && !name.includes("/") && isStaging(name))
+    )
+      .filter((name) => !isCrewSignIn(name))
+      .sort();
     let budget = PLACED_COPY_CHUNK_BYTES;
     let more = false;
     const files: WorkOrderResponse<"inf:session:copy">["files"] = [];
-    for (const name of names) {
-      const fd = openSync(join(dir, name), "r");
+    for (const [index, name] of names.entries()) {
+      const handle = await openFound(dir, name);
+      if (!handle) continue;
       try {
-        const size = fstatSync(fd).size;
+        const size = (await handle.stat()).size;
         const offset = Math.min(offsets.get(name) ?? 0, size);
         if (offset === size && offsets.has(name)) continue;
         const length = Math.min(size - offset, budget);
@@ -628,17 +644,17 @@ export class PlacedTasks {
         const bytes = Buffer.alloc(length);
         let read = 0;
         while (read < length) {
-          const got = readSync(fd, bytes, read, length - read, offset + read);
-          if (got === 0) break;
-          read += got;
+          const { bytesRead } = await handle.read(bytes, read, length - read, offset + read);
+          if (bytesRead === 0) break;
+          read += bytesRead;
         }
         files.push({ name, size, offset, data: bytes.subarray(0, read).toString("base64") });
         budget -= read;
       } finally {
-        closeSync(fd);
+        await handle.close();
       }
       if (budget <= 0) {
-        more = more || names.indexOf(name) < names.length - 1;
+        more = more || index < names.length - 1;
         break;
       }
     }
@@ -693,6 +709,7 @@ export class PlacedTasks {
       this.keepJobs(ownerId, (jobs) =>
         jobs.map((job) => (job.id === id ? { ...job, stoppedAt: at } : job)),
       ),
+    outputDir: (ownerId) => join(this.folders(ownerId).root, COMMAND_OUTPUT_DIR_NAME),
   };
 
   /** The task's job rows (`jobRowStore`). */

@@ -353,6 +353,11 @@ describe("ipc contract", () => {
       "inf:app:start-details",
       "inf:app:start-here",
       "inf:app:stop-command",
+      // INF-15581's approved plan: one call drawn in every page of this program, the card
+      // overlay's panel included, and what those pages ask of the one holding it.
+      "inf:call:ask",
+      "inf:call:share",
+      "inf:call:shared",
       "inf:cards:open-saved-file",
       "inf:cards:open-task-folder",
       // A card's file saved into the Downloads of the computer whose window
@@ -380,6 +385,8 @@ describe("ipc contract", () => {
       "inf:composer:keep",
       "inf:composer:lent",
       "inf:composer:take-kept",
+      // The controlling computer owns the file picker (docs/task-browser.md).
+      "inf:devices:browser-files",
       // A move from a controlling window: only that computer's program may confirm the transfer of Secrets.
       "inf:devices:confirm-move",
       // Control it from here, once a home turned this computer's control back on: the window follows that grant, switching only itself (docs/view.md, "A computer that cannot control").
@@ -403,6 +410,7 @@ describe("ipc contract", () => {
       "inf:devices:reach",
       // Try it under the Controlling row while out of reach (docs/view.md, "Out of reach: another address").
       "inf:devices:reach-at",
+      "inf:devices:screen-sharing",
       "inf:devices:secret-recovery",
       "inf:devices:set-up-here",
       // Try again on a Mac whose work could not be set up (docs/view.md, "A Mac that runs work").
@@ -496,6 +504,9 @@ describe("ipc contract", () => {
       "inf:keyboard:next",
       // INF-7063's approved plan: the card overlay's switch, and its panel told to let go.
       "inf:overlay:settings",
+      // INF-15581's approved plan: the call on in another page, and an ask for the page holding it.
+      "inf:call:shared",
+      "inf:call:asked",
       "inf:overlay:leave",
       // INF-7222's accepted plan: the window asked for its unsent message, given it back,
       // and told words are kept (docs/card-overlay.md, "The message box").
@@ -558,6 +569,8 @@ describe("ipc contract", () => {
       "inf:app:healthcheck",
       "inf:app:reset-scope",
       "inf:auth:cancel",
+      "inf:auth:install-client",
+      "inf:auth:missing-clients",
       "inf:auth:prompt-reply",
       "inf:auth:providers",
       "inf:automation:apply",
@@ -672,9 +685,11 @@ describe("ipc contract", () => {
       "inf:devices:forge-sign-in-cli",
       "inf:devices:forge-sign-in-key",
       "inf:devices:forge-sign-out",
+      "inf:devices:hours",
       "inf:devices:invite",
       "inf:devices:keep",
       "inf:devices:list",
+      "inf:devices:mac-prompt",
       "inf:devices:nearby",
       "inf:devices:own-name",
       "inf:devices:phone-tailscale",
@@ -687,6 +702,7 @@ describe("ipc contract", () => {
       "inf:devices:restart",
       "inf:devices:runs-on",
       "inf:devices:set-ability",
+      "inf:devices:set-hours",
       "inf:devices:set-scheduler",
       "inf:devices:shown",
       "inf:devices:sign-in",
@@ -695,6 +711,7 @@ describe("ipc contract", () => {
       "inf:devices:sign-ins",
       "inf:devices:sign-out",
       "inf:devices:stop",
+      "inf:devices:stop-command",
       "inf:devices:tailscale:devices",
       "inf:devices:tailscale:get",
       "inf:devices:tailscale:logout",
@@ -768,6 +785,7 @@ describe("ipc contract", () => {
       "inf:live-voice:key:set",
       "inf:models:available",
       "inf:models:check",
+      "inf:models:reasoning:persistent:set",
       "inf:models:reasoning:set",
       "inf:models:slots",
       "inf:models:slots:reset",
@@ -921,6 +939,8 @@ describe("ipc contract", () => {
       "inf:standby:name",
       "inf:standby:other-home",
       "inf:standby:ready",
+      "inf:star:get",
+      "inf:star:opened",
       "inf:task:abort",
       "inf:task:close-done",
       "inf:task:delete",
@@ -1003,6 +1023,8 @@ describe("ipc contract", () => {
       "inf:work:knowledge",
       "inf:work:media",
       "inf:work:open-change",
+      "inf:work:persistent",
+      "inf:work:persistent-note",
       "inf:work:picture",
       "inf:work:policy",
       "inf:work:prepare-change",

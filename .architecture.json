@@ -221,7 +221,7 @@
     {
       "from": "main",
       "to": "the system",
-      "why": "keeps secrets, notifies, starts at login and keeps a working computer from idle sleep"
+      "why": "keeps secrets, notifies, starts at login and keeps a working computer from idle sleep, opens Screen Sharing and chooses files for a held browser"
     },
     {
       "from": "main",
@@ -236,7 +236,7 @@
     {
       "from": "core",
       "to": "the system",
-      "why": "reads the Mac file change service, requests its authorized restart and installs its opt-in automatic restart"
+      "why": "reads the Mac file change service, requests its authorized restart and installs its opt-in automatic restart, watches for Mac privacy questions and stops a waiting command on request"
     },
     {
       "from": "core",
@@ -266,12 +266,12 @@
     {
       "from": "core",
       "to": "Claude client",
-      "why": "runs Claude sessions, sign-ins and its updater"
+      "why": "installs and updates Claude Code, and runs Claude sessions, sign-ins and plan reads"
     },
     {
       "from": "core",
       "to": "Codex client",
-      "why": "uses a saved reset, signs Codex in for it and runs its updater"
+      "why": "installs and updates the Codex CLI, and signs in for and uses saved resets"
     },
     {
       "from": "core",

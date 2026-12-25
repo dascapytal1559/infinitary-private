@@ -1,29 +1,4 @@
 ---
-source:
-  start:
-    "92b4fe206b063c18"
-  "#what-your-first-mate-does":
-    "445bb8c333154838"
-  "#what-it-leaves-to-the-crew":
-    "b5449effe754d86b"
-  "#talking-to-your-first-mate":
-    "112ae9108f936249"
-  "#take-back-a-message":
-    "582900af3a0f234f"
-  "#add-pictures-and-files":
-    "87bff9dba19626ee"
-  "#talk-instead-of-typing":
-    "3adc744187b46873"
-  "#call-your-first-mate":
-    "393e44ef19cb97f8"
-  "#answer-it-on-a-card":
-    "677d2fa50dbf1d37"
-  "#the-whole-conversation":
-    "4b139bdd46dd4da0"
-  "#choosing-its-model":
-    "1c170c380fa1cb10"
-  "#keep-its-computer-on":
-    "08c683de7b7b2fe4"
 title: 大副
 description: 你的大副是誰、會做什麼和不做什麼、怎麼跟它說話，以及怎麼選擇它用來回應的模型。
 ---
@@ -106,6 +81,7 @@ description: 你的大副是誰、會做什麼和不做什麼、怎麼跟它說�
 
 通話時，你出聲跟大副說話，它也會出聲回答。
 它知道你面前是哪張卡片，並會像處理打字送出的訊息一樣，照你說的去做。
+問起那張卡片，它會根據卡片上寫的內容回答；如果它聽到的部分沒有說明，例如長卡片上的某個按鈕會做什麼，它會先查看卡片，幾秒內回答，而不是說它不知道。
 通話中，你一開口它就會立刻在卡片間移動：下一張、上一張或下一張新卡片，依標題找到的卡片，捲動面前的卡片、把它放大、它的討論串和任務卡片的分頁，以及把面前的卡片放到一旁或把所有卡片拿回來。
 它也會替你回答面前的卡片：選擇選項，在輸入欄和回覆欄裡輸入，在卡片的對話裡回覆，按按鈕時會說出按鈕上的字。
 只有當你要的正是某個按鈕或選項所做的事時，它才會按下那個按鈕或選取那個選項。
@@ -119,7 +95,7 @@ Gemini 的即時模型和 Nova Sonic 不會標出你每次發言從哪裡開始�
 用電腦通話時，你可以要求以列表或堆疊方式查看卡片，或開啟對話。檢視畫面並排時，鍵盤焦點會移到你指定的那一欄。
 除了只會說話的 GPT-Live，所有即時語音模型都能這樣做。
 
-先在設定 → **智慧** → **模型** → **即時語音** 中選擇一個即時語音模型。
+先在設定 → **智慧** → **即時語音** 中選擇一個即時語音模型。
 這裡會列出 Infinitary 能透過它進行通話的每個供應商，不論你是否已經登入：
 
 - **Grok**：Grok Voice，需要 Grok 訂閱方案。Grok API 金鑰不包含它。
@@ -146,6 +122,7 @@ Gemini 的即時模型和 Nova Sonic 不會標出你每次發言從哪裡開始�
 按「**結束通話**」或再按一次 ⌥⌘C 就能掛斷；按 Esc 絕不會結束通話。
 如果通話中斷或無法開始，訊息框下方會有一行說明原因，並附上下一步該做什麼的按鈕。
 按「**關閉**」即可移除這一行。
+在「設定 → 鍵盤」中開啟 **在其他 App 上方顯示卡片** 後，你也可以從卡片下方的訊息框撥打通話，即使在全螢幕遊戲上方也可以。這樣的通話會在卡片消失時結束。從 Infinitary 視窗撥打的通話會繼續，其他 App 在前景時，螢幕頂端會有一個小標籤顯示它。通話中，⌃⇧M（Windows 上為 Ctrl+Shift+M）可在任何 App 中將通話靜音及取消靜音。
 iPhone、iPad 和 Android App 也用同樣的方式，經由你的電腦呼叫你的大副（[iPhone 和 iPad](/zh-hant/iphone-and-ipad/#talk-to-your-first-mate)）。
 通話會傳送什麼、傳給誰，請參閱[哪些東西會離開你的電腦](/zh-hant/what-leaves-your-computer/#calls-with-your-first-mate)。
 

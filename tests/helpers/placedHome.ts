@@ -224,11 +224,11 @@ export function startPlacedHome(options: {
     elsewhere?: (taskId: string) => SecretUsesElsewhere;
   };
   runbooks?: Runbooks;
-  /** The home crew's disk space and account choice where they stand in for this Mac's own. */
+  /** The home crew's disk space, account choice and git endpoint where they stand in for this Mac's own. */
   homeCrew?: Partial<
     Pick<
       import("../../src/core/orchestrator/crewSupervisorOptions").CrewSupervisorOptions,
-      "freeBytes" | "accounts"
+      "freeBytes" | "accounts" | "gitCreated"
     >
   >;
   /** A project's working branch, where its new work starts (docs/forge.md, "The working branch"); absent, none. */
@@ -303,9 +303,10 @@ export function startPlacedHome(options: {
   const wakes: TypedWake[] = [];
   const updateCards: string[] = [];
   let cards: Card[] = [];
-  // Orders name the stay they are about, as the app wires it (`homeDevices.ts`).
+  // Orders name the stay they are about and pass its working copy door, as the app wires them (`homeDevices.ts`).
   const devices = new WorkDevices({
     stayFor: (deviceId, task, landing) => stayOn(tasks, task, deviceId, landing),
+    door: (task) => tasks.stays.door(task, "working-copy-order"),
   });
   // What a computer says of its sign-ins reaches the crew once it exists.
   let signInsChanged: (deviceId: string) => void = () => {};

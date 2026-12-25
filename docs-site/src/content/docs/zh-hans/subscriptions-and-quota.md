@@ -1,57 +1,4 @@
 ---
-source:
-  start:
-    "5ffdeffef38e862c"
-  "#add-a-subscription":
-    "94df10e72b4de4bf"
-  "#name-your-accounts":
-    "891f52ee74c926b6"
-  "#more-than-one-claude-subscription":
-    "128b403c969dd821"
-  "#your-google-ai-plan-through-antigravity":
-    "a07c13bd659ada50"
-  "#read-your-plans-allowance":
-    "1ec09ec4907e7315"
-  "#claude-code-access-through-a-hub":
-    "d07234a332419e52"
-  "#amazon-bedrock-through-your-organization":
-    "8464fa1f5f52c2cd"
-  "#choose-which-account-does-what":
-    "1a1ef5874691e74d"
-  "#new-models":
-    "95d9ac45c6582d55"
-  "#crew-speed":
-    "5ecb43eed8fed359"
-  "#decision-models":
-    "f0c02abbf290a3f1"
-  "#when-an-allowance-runs-out":
-    "16dffff33b0481de"
-  "#saved-codex-resets":
-    "3df18a1eafaf612a"
-  "#sign-in-again":
-    "8db1c0aa66b73938"
-  "#custom-api":
-    "2e1518e1d11daa32"
-  "#your-organizations-certificates":
-    "59b035e615342af2"
-  "#reasoning-on-your-own-server":
-    "84555c2cd7666ab4"
-  "#a-custom-apis-allowance":
-    "cb66cde74bd78cbc"
-  "#a-spending-budget":
-    "1394d738e506ba7f"
-  "#connections-from-a-file":
-    "a9227c279d801e6a"
-  "#on-your-other-computers":
-    "f3ad5a719e688fde"
-  "#usage":
-    "b5ee4ecde9b11381"
-  "#web-search":
-    "10c7499e6c2c21a0"
-  "#image-generation":
-    "64ceed9b489525de"
-  "#long-conversations":
-    "f756a03c1df3f4c5"
 title: 订阅和额度
 description: 如何添加你的 AI 订阅、查看你的套餐额度还剩多少，以及额度用完时你的船员们会怎么做。
 ---
@@ -65,6 +12,7 @@ description: 如何添加你的 AI 订阅、查看你的套餐额度还剩多少
 
 1. 打开“设置”并选择 **智能**。
 2. 在 **AI 订阅** 底部的 **添加账户** 下，选择你的服务商：Codex、Grok、Claude、Kimi Code、Copilot、OpenCode Go、OpenRouter 或 Amazon Bedrock。
+   如果缺少 Claude Code 或 Codex CLI，请选择提供商旁的**安装**，启动任务，在指定电脑上运行提供商的安装程序，无需管理员权限。
 3. 按服务商要求的方式登录。
    有些会打开你的浏览器，有些会显示一个代码让你在它们的网站上输入，有些则需要你粘贴一个密钥。
 4. 登录完成后，新账户会出现在列表中。
@@ -255,9 +203,22 @@ Codex 和 Grok 模型可以让船员以更高的花费更快地工作。
 Grok 的每条回复都会说明处理时用的速度，模型面板会显示过去一天里 Grok 最近一次处理的速度。
 所选速度不可用时，任务会在同一模型和账号上使用 **Standard**，并在活动中说明原因。
 
+## Persistent 推理 {#persistent-reasoning}
+
+部分使用 ChatGPT 登录的 GPT 模型提供 **Persistent**，这是 OpenAI 高于 **最大** 的推理级别，用于长时间的工作，例如 GPT-6.3 Astra。
+在 **模型** 中，打开该模型在某个级别中的推理菜单，选择 **最大** 之后的 **Persistent**，或者让大副为某一个任务使用 Persistent 推理。
+只有你能选择它：大副从不自行选择 Persistent。
+
+使用 Persistent 的任务从第一次 Persistent 回合起最多工作 24 小时，每个回合都会告诉船员截止时间和当前时间。
+过了截止时间，任务以 **最大** 继续。
+快速的谨慎程度会以 **最大** 运行在 **模型** 中选择的 Persistent，而你为任务指定的 Persistent 会保留。
+对话摘要、大副和决策保持它们现在使用的级别。
+当 OpenAI 拒绝 Persistent，或你账号的列表不再提供它时，任务会在同一模型和账号上使用 **最大**，并在活动中说明原因。
+较旧版本的 Infinitary，或尚未更新的另一台电脑，会把这个选择当作 **最大** 运行。
+
 ## 决定模型 {#decision-models}
 
-在设置 → **智能** → **模型** → **决定**中，你可以选择回答 Infinitary 决定问题的模型，例如一个任务属于哪类工作。
+在设置 → **智能** → **决定**中，你可以选择回答 Infinitary 决定问题的模型，例如一个任务属于哪类工作。
 那里会列出每个选项：**自动**，即你放置的最便宜的模型；从你放置的模型中挑选的**指定模型**；各用你自己的密钥的 TypeSafe 的 **Jev** 和 Google 的 **Gemini Decision 1**；以及 **OpenRouter** 和 **OpenCode Go** 的决定模型，并标出各自提供的数量。
 还不能使用的选项会说明它需要什么，例如一个密钥或一次登录，它的按钮会开始这一步。
 当你保存的选择还不能回答时，该组顶部的那一行会说明这一点，以及在那之前由哪个模型回答。
@@ -268,6 +229,12 @@ Grok 的每条回复都会说明处理时用的速度，模型面板会显示过
 你的船员们会自行继续。
 新工作会交给还有额度的模型。
 如果那个级别的模型都没有额度了，船员工作会降到较弱的模型，或者等到额度重置。
+
+已经开始的工作会等到额度重置，除非你的大副让它继续。
+大副会权衡距离重置还有多久和工作本身：要等上好几天的任务，可以换用另一个账户或同级别的另一个模型继续，绝不会降到更低的级别；如果几分钟后就重置，通常值得等一等。
+审查仍会避开完成这项工作的服务商。
+任务会保留它的分支、文件和记录，它的活动会写明哪个额度用完了，以及何时重置。
+想自己决定的话，告诉你的大副等待重置，或者先问你。
 
 当你的大副自己的账户用完额度时，它会先转到同一服务商中仍有额度的另一个账户。
 如果没有这样的账户，会出现一张卡片，写着 **你的大副已用完它的额度**。
@@ -391,7 +358,7 @@ Infinitary 只读取这个文件：它从不修改文件，也从不使用写在
 ## 用量 {#usage}
 
 设置 → **用量** 显示你的大副和船员们在所有项目中用了多少。
-它打开时按 **估算 $** 显示；在 **用量显示为** 下可以切换到 **Token**。
+它打开时按 **估算 $** 显示；**Wrapped** 旁边的按钮可以切换到 **Token**。
 选择要统计的 **时段** 和 **工作** 类型。
 估算的美元金额只是价值参考，不是账单。
 
@@ -460,7 +427,7 @@ Tab 可移到每个开关，Space 可开启或关闭它。
 对话变长时，你的大副和船员会总结它，并从总结继续，这样每条消息花费更少，对话也仍能放进模型。
 在 **智能** 下，**长对话在此处总结** 设置在哪里总结。
 
-- **自动** 在 300,000 个 token 时总结；若模型在更低的位置开始加价，则提前总结。
+- **自动** 让船员在 300,000 个 token 时总结；船员多时，你的大副会晚一些再总结，最晚到 500,000 个。若模型在更低的位置开始加价，两者都会提前总结。
 - **150,000 个 token**、**200,000 个 token**、**300,000 个 token** 或 **500,000 个 token** 在这个数处总结；若模型自身的上限更小，则在其上限处总结。
 - **各模型自身的上限** 只在接近各模型自身的上限时才总结，这可能多达一百万个 token。
 

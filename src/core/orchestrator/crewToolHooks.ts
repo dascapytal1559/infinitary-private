@@ -7,7 +7,6 @@ import type { FmEvent } from "@shared/events";
 import { englishOf, said } from "@shared/i18n/said";
 import { formatDurationShort } from "@shared/quotaSignals";
 import type { ConversationWindowInput, ConversationWindowPage } from "@shared/reviewWindow";
-import { isPullRepair } from "@shared/routingPolicy";
 import { planOf } from "@shared/taskPlan";
 import { branchWorkGoesInto, goesIntoOwnBranch } from "@shared/workingBranch";
 import {
@@ -52,6 +51,7 @@ import {
   throwIfGivenUp,
   untilLimit,
 } from "../session/requestLimit";
+import type { PersistentSelection } from "../session/session";
 import { LOCAL_MACHINE_ID, type ModelSession, type SessionEvent } from "../session/session";
 import { wrapToolSlots } from "../session/toolCrossing";
 import type { SecretUsesElsewhere } from "../session/tools";
@@ -72,6 +72,8 @@ import type { TaskRuntime } from "./crewRuntime";
 import { hearServedFacts } from "./crewServedFacts";
 import type { CrewmateSpec } from "./crewSession";
 import type { PersonalLiveDelegate } from "./crewSupervisorOptions";
+import { holdsGithubPair } from "./githubPair";
+import { persistentAskFor, persistentNote, startPersistentBudget } from "./persistentAsk";
 import { readerReport, readerReportRefusal } from "./readerData";
 import { servedNewestBody, servedNewestWords, servedResolutionForTask } from "./readerResolution";
 import { deliverableOf } from "./workShape";
@@ -261,6 +263,11 @@ export class CrewToolHooks {
       ...(workBranch && goesIntoOwnBranch(record, project) ? { ownBranch: true } : {}),
       ...(reader ? { fenced: true as const } : {}),
       onSpeed: (model, selection) => this.noteSpeed(task.id, model, selection),
+      persistent: (model) => persistentAskFor(this.core, task.id, model),
+      onPersistent: (model, selection) => {
+        task.persistentSent = selection.sent;
+        this.notePersistent(task.id, model, selection);
+      },
       ...(this.core.options.actionGate
         ? {
             actionGate: (action, signal, approval) =>
@@ -317,10 +324,17 @@ export class CrewToolHooks {
         this.core.closeCard(input.cardId, { kind: "crewmate", taskId: task.id }, input.reason),
       // A reader's follow-up naming an issue is an offer row the captain files
       // (docs/agents-reach.md, "A reader's offer rows"); any other is filed now.
-      onFollowup: (input) =>
-        input.issue !== undefined || input.offer !== undefined || input.startAs !== undefined
+      // A reader's markers would reach agents unmarked (docs/agents-reach.md), so it files none.
+      onFollowup: (input) => {
+        if (reader && input.markers !== undefined)
+          // i18n-exempt: served to the crewmate as a tool answer
+          throw new Error(
+            "Nothing was filed. An unsafe data reader files follow-ups without markers; file it again without them.",
+          );
+        return input.issue !== undefined || input.offer !== undefined || input.startAs !== undefined
           ? this.core.buildRows.keep(task.id, input)
-          : this.core.reportIntake.fileFollowup(task, input),
+          : this.core.reportIntake.fileFollowup(task, input);
+      },
       // Served only where a program can run (docs/programs.md, "Starting a program").
       ...(!reader && this.programs.servedTo(task.id)
         ? { onStartProgram: (input) => this.programs.start(task, input) }
@@ -799,14 +813,15 @@ export class CrewToolHooks {
     | "onGithubWrite"
     | "onWebRead"
   > {
-    if (this.core.facts.isPersonalTask(task.id)) return {};
+    const record = this.core.options.tasks.get(task.id);
+    if (!holdsGithubPair(record, this.core.options.repos)) return {};
     // An unsafe data reader reaches where its project lives only through the
     // API pair, whose answers the gateway fences and whose writes all wait
     // for the captain: a workflow log or artifact would bring outside words
     // in unfenced (docs/agents-reach.md, "An unsafe data reader").
     // Its one way onto the web is web_read, whose pages come fenced and whose
     // new addresses wait for the captain once it holds something of theirs.
-    if (this.core.options.tasks.get(task.id)?.shape?.unsafe_data_reader === true) {
+    if (record?.shape?.unsafe_data_reader === true) {
       const { githubRead, githubWrite, webRead } = this.core.options;
       return {
         ...(githubRead
@@ -826,12 +841,7 @@ export class CrewToolHooks {
     // A task that works in place ships nothing; the one that closes a pull
     // request an abandoned task left open reads and writes where the project
     // lives, and nothing else (INF-549's sibling).
-    if (
-      this.core.facts.worksInPlace(task.id) &&
-      deliverableOf(this.core.options.tasks.get(task.id)) !== "operation"
-    ) {
-      const inPlace = this.core.options.tasks.get(task.id)?.shape?.in_place;
-      if (!isPullRepair(inPlace)) return {};
+    if (this.core.facts.worksInPlace(task.id) && deliverableOf(record) !== "operation") {
       const { githubRead, githubWrite } = this.core.options;
       return {
         ...(githubRead
@@ -943,7 +953,8 @@ export class CrewToolHooks {
     return {
       onLintPanel: (input) => personal.lint(input),
       onPlacePanel: (input) => this.placePanel(task, personal, input.id),
-      onCapturePanel: (input) => personal.capture({ id: input.id, taskId: task.id }),
+      onCapturePanel: (input, signal) =>
+        personal.capture({ id: input.id, taskId: task.id }, task.turn.stopOf(signal)),
       edits: (path) => personal.wrote(task.id, path),
     };
   }
@@ -971,6 +982,46 @@ export class CrewToolHooks {
       );
     }
     return result;
+  }
+
+  /**
+   * What a crew request went at under Persistent, on the record: the line
+   * also says what the conversation runs at, which the record's reasoning
+   * and crew status read (`TaskDetail.reasoning`).
+   */
+  notePersistent(
+    taskId: string,
+    model: { provider: string; id: string; name?: string },
+    selection: PersistentSelection,
+  ): void {
+    const task = this.core.options.tasks.get(taskId);
+    if (!task) return;
+    startPersistentBudget(this.core, taskId, selection);
+    const text = persistentNote(model, selection);
+    const opened = task.model === `${model.provider}/${model.id}`;
+    this.core.options.tasks.note(taskId, text, {
+      news: true,
+      data: {
+        persistent: { ...selection, model: { provider: model.provider, id: model.id } },
+        ...(opened
+          ? {
+              effortOpened: {
+                model: task.model,
+                reasoning: {
+                  level: "max",
+                  ...(selection.sent === "persistent" ? { persistent: true } : {}),
+                },
+              },
+            }
+          : {}),
+      },
+    });
+    if (selection.reason)
+      this.core.options.broadcastEvent({
+        type: "firstmate_note",
+        taskId,
+        text: `${task.title}: ${text}`,
+      });
   }
 
   noteSpeed(
@@ -1105,6 +1156,7 @@ export class CrewToolHooks {
       ...(this.core.options.windowUsage ? { windowUsage: this.core.options.windowUsage } : {}),
       timeline: this.core.options.taskTimeline,
       time: this.core.options.taskTime,
+      ahead: this.core.options.taskAhead,
       pendingResponses: (taskId) => this.core.options.inbox.pendingResponses(taskId),
       cardWords: (taskId) => servedNewestWords(this.core.cards, taskId),
       stepCards: this.core.cards,

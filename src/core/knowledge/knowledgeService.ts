@@ -116,8 +116,8 @@ export type KnowledgeApproval = {
   /** The card's title and body as the captain read them. */
   title: string;
   body: string;
-  /** The choice he clicked, by id; `close` is a dismissal. */
-  action: string;
+  /** The choice they clicked, by id; absent when they read the card without choosing. */
+  action?: string;
   resolvedAt: number;
 };
 
@@ -238,6 +238,7 @@ export class KnowledgeService {
   }
 
   private changed(): void {
+    this.directions.forget();
     this.deps.changed?.();
     for (const listener of this.listeners) listener();
   }

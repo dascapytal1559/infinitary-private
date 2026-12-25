@@ -49,6 +49,7 @@ import { isCaptainGuidance } from "./mergeAuthorization";
 import { crewmateFiles, filesRefusal, pictureHost, pictureSetRefusal } from "./messageHandover";
 import type { CardAuthorLane } from "./namedTaskWakes";
 import { HANDOVER_UPDATE_REFUSED, handOverFiles, handOverMore } from "./pictureHandover";
+import { markNoticesRead } from "./priorityNotice";
 import { noteSend } from "./repairConversations";
 import { reviewHandoffOf } from "./reportWakes";
 import { describeStatus } from "./settleService";
@@ -262,11 +263,13 @@ export class CrewSteer {
   }
 
   /**
-   * The kernel held a task's programs at the crew's memory ceiling, or stopped
-   * one (docs/helper.md, "Task programs in groups of their own"): its crewmate
-   * hears once per event, which `CrewMemoryNotices` records before it steers.
+   * The kernel held a task's programs at the crew's memory ceiling or stopped
+   * one (docs/helper.md, "Task programs in groups of their own"), or the app
+   * stopped one for opening the microphone (docs/macos-privacy.md): its crewmate
+   * hears once per event, which `CrewMemoryNotices` and `CaptureStopNotices`
+   * record before they steer.
    */
-  crewMemory(taskId: string, wake: TypedWake): void {
+  programEvent(taskId: string, wake: TypedWake): void {
     this.core.options.tasks.turns.endIdle(taskId);
     void this.steerInternal(taskId, wake, {
       actor: "supervisor",
@@ -274,7 +277,7 @@ export class CrewSteer {
       decision: null,
       cardId: null,
     }).catch(() => {
-      console.warn("[crew] A program memory steer not delivered.");
+      console.warn("[crew] A program event's steer not delivered.");
     });
   }
 
@@ -363,6 +366,14 @@ export class CrewSteer {
   /** Whether lane row `id` rides a native steer the session has not accepted yet. */
   steering(id: number): boolean {
     return this.steeringRows.has(id);
+  }
+
+  /** Takes back messages no turn was handed, so no quiet check names one as still waiting. */
+  takeBack(taskId: string, ids: readonly number[]): void {
+    const taken = this.core.options.inbox.withdraw(ids);
+    const task = this.core.tasks.get(taskId);
+    if (task)
+      task.queuedSteers = task.queuedSteers.filter((steer) => !taken.includes(steer.inboxId));
   }
 
   /** Whether a hand-over of files to the task is still crossing, which holds its lane. */
@@ -530,7 +541,7 @@ export class CrewSteer {
       !this.core.facts.laneHeld(taskId)
     ) {
       void this.core.sessions
-        .resumeTask(taskId)
+        .resumeTask(taskId, "lane-resume")
         .then((resumed) => this.core.turns.deliverPendingToTask(resumed))
         .catch(() => {
           // The rows are durable; the next first mate message or Start delivers them.
@@ -1249,7 +1260,7 @@ export class CrewSteer {
     // (`CrewFacts.keepRestingQuiet`); the captain's and the first mate's words always open it.
     if (sentByHost && this.core.facts.keptToTimeline(taskId, resumeId)) return "recorded-held";
     const resumed = this.core.sessions
-      .resumeTask(record.id)
+      .resumeTask(record.id, "lane-resume")
       .then((runtime): SteerDelivery => {
         this.recordSteer(taskId, message, source, "mid-turn", resumeId);
         this.core.turns.deliverPendingToTask(runtime);
@@ -1402,6 +1413,7 @@ export class CrewSteer {
     task.turn.noteHeard(input);
     task.heardRows ??= new Set();
     for (const row of input.rows) task.heardRows.add(row);
+    markNoticesRead(this.core.options.inbox, input.rows);
     input.taken?.();
     // A prompt an earlier run handed has no words here: its read places it by its entry alone, and
     // one that names none is left unplaced.

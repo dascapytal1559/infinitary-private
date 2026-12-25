@@ -7,8 +7,8 @@ A runbook is written guidance your first mate and crew follow for a kind of work
 It holds words, examples and pictures, and runs nothing on your computer.
 Infinitary comes with runbooks of its own, and you can make or add more.
 
-<img class="picture-dark" src="/pictures/runbooks-dark.webp" alt="Settings, Runbooks section: the Built in list with Common workflows, Delivery judgment, Testing rules, Rigor levels, Commit and PR naming, Programs and Casual projects, each with a short description, a View button and a switch that is on." width="1168" height="618" />
-<img class="picture-light" src="/pictures/runbooks-light.webp" alt="Settings, Runbooks section: the Built in list with Common workflows, Delivery judgment, Testing rules, Rigor levels, Commit and PR naming, Programs and Casual projects, each with a short description, a View button and a switch that is on." width="1168" height="618" />
+<img class="picture-dark" src="/pictures/runbooks-dark.webp" alt="Settings, Runbooks section: the Built in list with Common workflows, Delivery judgment, Testing rules, Rigor levels, Commit and PR naming, Clean UI and Programs, each with a short description, a View button and a switch that is on." width="1264" height="642" />
+<img class="picture-light" src="/pictures/runbooks-light.webp" alt="Settings, Runbooks section: the Built in list with Common workflows, Delivery judgment, Testing rules, Rigor levels, Commit and PR naming, Clean UI and Programs, each with a short description, a View button and a switch that is on." width="1264" height="642" />
 
 ## Where runbooks live
 
@@ -37,7 +37,7 @@ A runbook that is off guides nobody, but it stays in the list, so you can turn i
 ## The built-in runbooks
 
 Most built-in runbooks start on.
-Six start off until you turn them on: **Batched pull requests**, **Pull request comments**, **Heartbeat**, **Computer cleanup**, **Advanced architecture** and **Formal verification**.
+Seven start off until you turn them on: **Batched pull requests**, **Pull request comments**, **Heartbeat**, **Self-improvement**, **Computer cleanup**, **Advanced architecture** and **Formal verification**.
 **Computer cleanup** starts off only on a new install: if you used Infinitary before, it keeps the setting you had.
 
 - **Common workflows**: how your first mate approaches planning, building, fixing and research.
@@ -47,6 +47,9 @@ Six start off until you turn them on: **Batched pull requests**, **Pull request 
   See [Rigor](/tasks-and-crewmates/#rigor).
 - **Commit and PR naming**: how commits, pull requests and work branches are named.
   Agents use the project’s instructions and applicable standing directions first. The guide supplies defaults; older runbook patterns do not reject names.
+- **Clean UI**: what keeps a screen clean, such as saying each fact once and giving a view one main button.
+  A crewmate reads it when its work changes what people see, and a review of such a change looks for the same faults and sends small ones back to be fixed.
+  It reaches only projects that hold files a screen is made of, and new projects of ten files or fewer, so other projects pay nothing for it.
 - **Programs**: for work a script can split up, a crewmate writes a short script that files each part as a task of its own.
 - **Casual projects**: how your first mate sets up small projects for fun or personal use.
   See [What you can ask for](/what-you-can-ask-for/#a-small-project-for-fun).
@@ -64,6 +67,9 @@ Six start off until you turn them on: **Batched pull requests**, **Pull request 
   See [A step that waits on work](/tasks-and-crewmates/#a-step-that-waits-on-work).
 - **Heartbeat**: when work starts waiting with nothing to bring it up, or after a long quiet spell, your first mate looks over the waiting work, moves it on or asks you once.
   It brings an automation you can pause in Settings → **Automation**, and turning the runbook off removes it.
+- **Self-improvement**: reviews of how your work went that propose changes to your setup, each on one card where you choose what happens to every finding.
+  It brings a weekly crew review on Monday mornings, and a planning card where your first mate offers each of your code projects a development review, an architecture review and backlog upkeep, each on its own weekday.
+  A review only reads and changes nothing until you choose; turning the runbook off removes its automations.
 - **Computer cleanup**: a look that only reads, after you agree, and a card to choose which leftovers to stop.
   See [What you can ask for](/what-you-can-ask-for/#a-look-at-a-computer-under-strain).
   While it is on, Infinitary also watches macOS's file change service on each Mac and shows a card when it uses too much memory, which offers **Restart and keep it in check**; while it is off, Infinitary does not check that service at all.
@@ -107,6 +113,8 @@ A change to a runbook there reaches your first mate and crew the same way a swit
 A runbook of your own can bring automations, such as "Make a runbook that reviews my week every Monday morning."
 While it is on, each one is listed in Settings → **Automation** as coming with the runbook, and you can pause it there.
 Turning the runbook off removes them, and turning it on again brings them back with their history.
+
+A runbook about one kind of file can keep to the projects that have it, such as "Make a runbook with our database rules, only for projects with SQL files, and have reviews check them when a change touches one."
 
 A runbook can also add its own section to merge cards.
 It keeps a schema for what the crewmate gives, and a template each for the card and the pull request, in its own folder.

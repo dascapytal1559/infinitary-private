@@ -1,57 +1,4 @@
 ---
-source:
-  start:
-    "5ffdeffef38e862c"
-  "#add-a-subscription":
-    "94df10e72b4de4bf"
-  "#name-your-accounts":
-    "891f52ee74c926b6"
-  "#more-than-one-claude-subscription":
-    "128b403c969dd821"
-  "#your-google-ai-plan-through-antigravity":
-    "a07c13bd659ada50"
-  "#read-your-plans-allowance":
-    "1ec09ec4907e7315"
-  "#claude-code-access-through-a-hub":
-    "d07234a332419e52"
-  "#amazon-bedrock-through-your-organization":
-    "8464fa1f5f52c2cd"
-  "#choose-which-account-does-what":
-    "1a1ef5874691e74d"
-  "#new-models":
-    "95d9ac45c6582d55"
-  "#crew-speed":
-    "5ecb43eed8fed359"
-  "#decision-models":
-    "f0c02abbf290a3f1"
-  "#when-an-allowance-runs-out":
-    "16dffff33b0481de"
-  "#saved-codex-resets":
-    "3df18a1eafaf612a"
-  "#sign-in-again":
-    "8db1c0aa66b73938"
-  "#custom-api":
-    "2e1518e1d11daa32"
-  "#your-organizations-certificates":
-    "59b035e615342af2"
-  "#reasoning-on-your-own-server":
-    "84555c2cd7666ab4"
-  "#a-custom-apis-allowance":
-    "cb66cde74bd78cbc"
-  "#a-spending-budget":
-    "1394d738e506ba7f"
-  "#connections-from-a-file":
-    "a9227c279d801e6a"
-  "#on-your-other-computers":
-    "f3ad5a719e688fde"
-  "#usage":
-    "b5ee4ecde9b11381"
-  "#web-search":
-    "10c7499e6c2c21a0"
-  "#image-generation":
-    "64ceed9b489525de"
-  "#long-conversations":
-    "f756a03c1df3f4c5"
 title: Abos und Kontingent
 description: Wie du deine KI-Abos hinzufügst, das Kontingent deines Tarifs ablesen kannst und was deine Crew tut, wenn es aufgebraucht ist.
 ---
@@ -65,6 +12,7 @@ Ein Punkt nach dem Namen eines Computers heißt, dass ein Konto dort deine Anmel
 
 1. Öffne die Einstellungen und wähl **Intelligenz**.
 2. Wähl am Ende von **KI-Abos** unter **Konto hinzufügen** deinen Anbieter: Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, OpenRouter oder Amazon Bedrock.
+   Fehlt Claude Code oder die Codex CLI, starte mit **Installieren** neben dem Anbieter eine Aufgabe, die das Installationsprogramm des Anbieters auf dem genannten Computer ohne Administratorrechte ausführt.
 3. Melde dich so an, wie der Anbieter es verlangt.
    Manche öffnen deinen Browser, manche zeigen einen Code, den du auf ihrer Seite eingibst, und manche nehmen einen Schlüssel, den du einfügst.
 4. Wenn die Anmeldung abgeschlossen ist, erscheint das neue Konto in der Liste.
@@ -255,9 +203,22 @@ Crew-Arbeit und ihre Gesprächszusammenfassungen nutzen die Wahl; dein erster Of
 Jede Antwort von Grok nennt das Tempo, mit dem sie bearbeitet wurde, und das Feld des Modells zeigt, welches Tempo Grok am letzten Tag zuletzt geliefert hat.
 Ist das gewählte Tempo nicht verfügbar, nutzt die Aufgabe **Standard** auf demselben Modell und Konto und erklärt den Grund in ihrer Aktivität.
 
+## Persistent-Denkaufwand {#persistent-reasoning}
+
+Einige GPT-Modelle bieten mit einer ChatGPT-Anmeldung **Persistent** an, OpenAIs Denkaufwand über **Max.** für lang laufende Arbeit, etwa GPT-6.3 Astra.
+Öffne in **Modelle** das Denkaufwand-Menü dieses Modells in einer Stufe und wähle **Persistent** nach **Max.**, oder bitte deinen ersten Offizier, einer Aufgabe Persistent-Denkaufwand zu geben.
+Nur du wählst ihn: Dein erster Offizier wählt Persistent nie von sich aus.
+
+Eine Aufgabe mit Persistent arbeitet bis zu 24 Stunden ab ihrem ersten Persistent-Durchgang, und jeder Durchgang nennt ihrem Crewmitglied die Frist und die aktuelle Uhrzeit.
+Nach der Frist macht die Aufgabe mit **Max.** weiter.
+Die Sorgfalt Schnell führt eine Persistent-Wahl aus **Modelle** mit **Max.** aus, während eine Aufgabe, für die du Persistent genannt hast, ihn behält.
+Gesprächszusammenfassungen, dein erster Offizier und Entscheidungen bleiben bei ihrem bisherigen Denkaufwand.
+Lehnt OpenAI Persistent ab oder bietet die Liste deines Kontos ihn nicht mehr an, nutzt die Aufgabe **Max.** auf demselben Modell und Konto und erklärt den Grund in ihrer Aktivität.
+Eine ältere Version von Infinitary oder ein anderer Computer, der noch nicht aktualisiert wurde, führt die Wahl als **Max.** aus.
+
 ## Entscheidungsmodelle {#decision-models}
 
-Unter Einstellungen → **Intelligenz** → **Modelle** → **Entscheidungen** wählst du das Modell, das die Entscheidungsfragen von Infinitary beantwortet, etwa welche Art von Arbeit eine Aufgabe ist.
+Unter Einstellungen → **Intelligenz** → **Entscheidungen** wählst du das Modell, das die Entscheidungsfragen von Infinitary beantwortet, etwa welche Art von Arbeit eine Aufgabe ist.
 Dort steht jede Wahl offen in der Liste: **Automatisch**, dein günstigstes eingeordnetes Modell; **Ein bestimmtes Modell** aus deinen eingeordneten Modellen; **Jev** von TypeSafe und **Gemini Decision 1** von Google, jeweils mit deinem eigenen Schlüssel; und die Entscheidungsmodelle von **OpenRouter** und **OpenCode Go**, mit der Zahl, die jeder anbietet.
 Eine Wahl, die du noch nicht nutzen kannst, sagt, was ihr fehlt, etwa ein Schlüssel oder eine Anmeldung, und ihr Button startet diesen Schritt.
 Wenn deine gespeicherte Wahl noch nicht antworten kann, sagt das die Zeile oben in der Gruppe, und welches Modell bis dahin antwortet.
@@ -268,6 +229,12 @@ Was ein Modell, das du einschaltest, gesendet bekommt, steht unter [Was deinen C
 Deine Crew weicht von selbst aus.
 Neue Arbeit geht an ein Modell mit übrigem Kontingent.
 Ist auf dieser Stufe keins mehr übrig, fällt die Crew-Arbeit auf ein schwächeres Modell zurück oder wartet, bis das Kontingent zurückgesetzt wird.
+
+Bereits begonnene Arbeit wartet, bis ihr Kontingent zurückgesetzt wird, es sei denn, dein erster Offizier führt sie fort.
+Er wägt ab, wie weit das Zurücksetzen entfernt ist und was die Arbeit braucht: Eine Aufgabe, die tagelang warten müsste, kann mit einem anderen Konto oder einem anderen Modell auf derselben Stufe weitergehen, nie auf einer niedrigeren; auf ein Zurücksetzen in wenigen Minuten zu warten lohnt sich meist.
+Ein Review meidet weiterhin den Anbieter, der die Arbeit gebaut hat.
+Die Aufgabe behält ihren Branch, ihre Dateien und ihr Protokoll, und ihre Aktivität nennt das aufgebrauchte Kontingent und wann es zurückgesetzt wird.
+Um das selbst zu entscheiden, sag deinem ersten Offizier, dass er auf das Zurücksetzen warten oder dich zuerst fragen soll.
 
 Wenn das eigene Konto deines ersten Offiziers aufgebraucht ist, wechselt er zuerst zu einem anderen Konto desselben Anbieters, das noch etwas hat.
 Gibt es keins, sagt eine Karte **Dein erster Offizier hat sein Kontingent aufgebraucht**.
@@ -391,7 +358,7 @@ Siehe [Deine anderen Computer](/de/your-other-computers/).
 ## Nutzung {#usage}
 
 Einstellungen → **Nutzung** zeigt, wie viel dein erster Offizier und deine Crew über alle Projekte hinweg genutzt haben.
-Die Nutzung öffnet sich in **Geschätzt $**; unter **Nutzung anzeigen als** kannst du zu **Tokens** wechseln.
+Die Nutzung öffnet sich in **Geschätzt $**; die Schaltflächen neben **Wrapped** wechseln zu **Tokens**.
 Wähl einen **Zeitraum** und die Art der **Arbeit**, die gezählt werden soll.
 Geschätzte Dollar sind ein Richtwert für den Wert, keine Rechnung.
 
@@ -460,7 +427,7 @@ Tab erreicht jeden Schalter, und die Leertaste schaltet ihn ein oder aus.
 Wenn eine Unterhaltung lang wird, fassen dein erster Offizier und deine Crew sie zusammen und machen mit der Zusammenfassung weiter, damit jede Nachricht weniger kostet und weiter in das Modell passt.
 Unter **Intelligenz** legt **Lange Unterhaltungen zusammenfassen bei** fest, wann das passiert.
 
-- **Automatisch** fasst bei 300.000 Tokens zusammen, oder früher, wo ein Modell schon ab einem niedrigeren Punkt mehr berechnet.
+- **Automatisch** fasst die Unterhaltung eines Crewmitglieds bei 300.000 Tokens zusammen, die deines ersten Offiziers bei einer großen Crew später, höchstens bei 500.000. Beides geschieht früher, wo ein Modell schon ab einem niedrigeren Punkt mehr berechnet.
 - **150.000 Tokens**, **200.000 Tokens**, **300.000 Tokens** oder **500.000 Tokens** fasst bei dieser Zahl zusammen, oder an der eigenen Grenze des Modells, wenn sie kleiner ist.
 - **Grenze des jeweiligen Modells** fasst erst nahe der eigenen Grenze jedes Modells zusammen, die bei einer Million Tokens liegen kann.
 

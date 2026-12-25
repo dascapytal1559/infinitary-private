@@ -1,4 +1,3 @@
-import type { Socket } from "node:net";
 import type { BrowserViewer } from "@core/browser/browserViews";
 import { previewArgsFor } from "@core/connection/automationCompatibility";
 import {
@@ -17,18 +16,11 @@ import { computerName } from "@core/devices/computerName";
 import { dialHome } from "@core/devices/dial";
 import { HomeLink, type HomeLinkOptions, type HomeLinkState } from "@core/devices/homeLink";
 import type { Joined, JoinedHome } from "@core/devices/joinedHome";
-import {
-  answerReachAsk,
-  pinnedReach,
-  pinnedReachThrough,
-  type ReachDial,
-} from "@core/homeMove/reach";
+import { answerReachAsk, pinnedReach, pinnedReachThrough } from "@core/homeMove/reach";
 import type { HostNotifications, HostSecretsRecovery } from "@core/host";
 import { hostPlatform } from "@core/platform";
-import type { Repeat } from "@core/restClock";
 import type { FreshAuthentication } from "@core/secrets/approvals";
 import { SIGN_IN_RETURN } from "@core/signInReturns";
-import type { ClientTailscaleDialer } from "@core/tailscale/clientDialer";
 import {
   followPrivateNetwork,
   holdsPrivateNetwork,
@@ -36,6 +28,7 @@ import {
 } from "@core/tailscale/privateNetwork";
 import { AppFollowsHome } from "@core/update/appFollowsHome";
 import type { UpdateChecker } from "@core/update/updateChecker";
+import { WINDOW_DICTATION } from "@core/viewWindows";
 import {
   APP_FOLLOW_HOME_FIRST,
   APP_FOLLOWS_HOME,
@@ -78,10 +71,17 @@ import {
   answerKeyReminders,
   answerLocalTailscale,
   answerWindowAsk,
+  asksLocalTailscale,
   isLocalTailscaleWindowChannel,
   type WindowKeyReminders,
 } from "@shared/windowAnswer";
-import { WINDOW_ASK_LIVE, WINDOW_ONLY_CHANNELS, windowAskSchema } from "@shared/windowAsks";
+import {
+  isWindowDictation,
+  WINDOW_ASK_LIVE,
+  WINDOW_ASK_WORDS,
+  WINDOW_ONLY_CHANNELS,
+  type WindowDictationChannel,
+} from "@shared/windowAsks";
 import {
   type DeviceWorkSetup,
   deviceWorkSetupSchema,
@@ -92,6 +92,7 @@ import {
 import type { MacApproverHost } from "../../core/secrets/approverKey";
 import type { SecretClipboard } from "../../core/secrets/clipboard";
 import { CallsOverLink } from "../callsHere";
+import { BrowserPicks } from "./browserPicks";
 import { BrowserWatches, isBrowserWatchChannel } from "./browserWatches";
 import { skippedAnswersFor } from "./cardAnswerSkipped";
 import { pressInputFor } from "./cardPressInput";
@@ -113,6 +114,7 @@ import { panelReadArgsFor } from "./panelReadNames";
 import { projectsListedFrom } from "./projectsListed";
 import { taskUseReadArgsFor } from "./taskUseReadings";
 import { FollowedLook, ViewLook } from "./viewLook";
+import type { ViewNetworkOptions } from "./viewNetworkOptions";
 import { ViewNotices } from "./viewNotices";
 import { type TakeOverOutcome, ViewTakeOver, viewTakeOverWords } from "./viewTakeOver";
 import { OWN_LOOK, settingsNowWithLook } from "./windowLook";
@@ -160,8 +162,8 @@ const SECRETS_PAGE: ReadonlySet<CoreInvokeChannel> = new Set<CoreInvokeChannel>(
  *   every window here: the other Mac sends this connection its pictures, and
  *   each goes to the windows that watch that task (docs/view.md, "A task's
  *   browser on a view").
- * - Everything else stays on the other Mac - a Secrets use's rehearsal,
- *   voice, panels and Observe - and is refused here without being sent.
+ * - The shell answers dictation here. A Secrets use's rehearsal, panels and
+ *   Observe are refused here without being sent.
  *
  * Only the pushes a view shows reach the window; the other Mac's own look
  * is never one of them. A change asked while that Mac is out of reach is
@@ -231,8 +233,10 @@ const USAGE_TASK_SORT = contractChange("usage-task-sort");
 type Link = Pick<HomeLink, "start" | "invoke" | "state" | "leave" | "close"> &
   Partial<Pick<HomeLink, "reachAt" | "reachedAddress">>;
 
-export type ViewBackendOptions = {
+export type ViewBackendOptions = ViewNetworkOptions & {
   joined: JoinedHome;
+  /** The shell answers on this computer, including while its own core is running. */
+  dictation?: (channel: WindowDictationChannel, args: unknown[]) => Promise<unknown>;
   /**
    * Where this computer's own look is kept, when not beside `joined`: one
    * look for every first mate a computer with several keeps (docs/view.md,
@@ -277,13 +281,6 @@ export type ViewBackendOptions = {
   /** Opens the link to the other Mac; tests stand in their own. */
   link?: (options: HomeLinkOptions) => Link;
   /**
-   * How the link dials: for a Mac that Mac reaches over its own SSH, the
-   * route this Mac's work keeps (docs/view.md, "A Mac that runs work");
-   * by default every address the grant keeps, then `find`.
-   */
-  dial?: HomeLinkOptions["dial"];
-  remoteAccessSignal?: AbortSignal;
-  /**
    * What this Mac approves the other computer's Secrets uses with, made when
    * first needed (docs/secrets.md, "Remote decisions"); none, and an Allow
    * pressed here is refused with where to set this Mac up.
@@ -309,33 +306,6 @@ export type ViewBackendOptions = {
    */
   appVersion?: string;
   /**
-   * The addresses heard announcing Infinitary on the local network, the
-   * default dial's last way to that Mac (docs/devices.md, "Finding the home
-   * again"); none when absent. It ends when the dial's `signal` does.
-   */
-  find?: (signal?: AbortSignal) => Promise<readonly string[]>;
-  /** Dials a Tailscale target through this computer's built-in Tailscale device when saved addresses fail. */
-  dialTailscale?: (target: string, timeoutMs: number, signal?: AbortSignal) => Promise<Socket>;
-  /**
-   * How this window dials directly for your devices' check before a move
-   * (`inf:devices:reach`); `pinnedReach` unless a test stands in a network
-   * that does not route there.
-   */
-  reachDial?: ReachDial;
-  /** This computer's built-in Tailscale controller, answered remotely when another controlling app toggles it. */
-  localTailscale?: Pick<ClientTailscaleDialer, "status" | "setEnabled" | "logout" | "subscribe">;
-  /**
-   * Whether this computer holds a private-network address of its own, said
-   * beside its Tailscale status (`computer-private-network`); its own
-   * addresses unless a test stands one in.
-   */
-  privateNetwork?: () => boolean;
-  /**
-   * What the look at `privateNetwork` repeats on: the rest clock where this
-   * computer's own core runs (`ShellTailscale.viewOptions`), else its own interval.
-   */
-  privateNetworkLook?: Repeat;
-  /**
    * When this window carried on as the entry its Mac's work keeps, after the
    * entry it held was removed (`Shell`); the window says so.
    */
@@ -360,6 +330,7 @@ export type ViewBackendOptions = {
   onConnected?: () => void;
   /** The other Mac's Fix it on this Mac's row: check the work half again. */
   onSetUpWork?: () => void;
+  chooseBrowserFiles?: import("@core/host").HostTaskBrowser["chooseFiles"];
   /** This Mac's own key reminder, which the first mate there may ask this window to switch. */
   keyReminders?: () => WindowKeyReminders | null;
   /**
@@ -477,7 +448,15 @@ export class ViewBackend {
   /** The window shows another first mate (`ViewBackendOptions.background`). */
   private background: boolean;
 
+  private picks: BrowserPicks;
+
+  private releasePicks(): void {
+    this.picks.dispose();
+    this.picks = new BrowserPicks(this.options.chooseBrowserFiles);
+  }
+
   constructor(private readonly options: ViewBackendOptions) {
+    this.picks = new BrowserPicks(options.chooseBrowserFiles);
     this.privateNetwork = options.privateNetwork ?? (() => holdsPrivateNetwork());
     this.joined = options.joined;
     this.record = options.record;
@@ -693,26 +672,32 @@ export class ViewBackend {
           void answerWindowAsk(
             payload,
             options.record.grant.deviceId,
-            (asked, args) =>
-              isLocalTailscaleWindowChannel(asked)
-                ? answerLocalTailscale(options.localTailscale, asked, args)
-                : asked === "inf:devices:secret-recovery"
-                  ? this.recovery.answer(parseInvokeRequest(asked, args)[0])
-                  : asked === "inf:devices:confirm-move"
-                    ? this.approver.confirmMove(
-                        parseInvokeRequest(asked, args)[0],
-                        options.record.grant.deviceId,
-                      )
-                    : asked === "inf:devices:reach"
-                      ? answerReachAsk(
-                          args,
-                          options.reachDial ?? pinnedReach,
-                          options.dialTailscale ? pinnedReachThrough(options.dialTailscale) : null,
-                          options.remoteAccessSignal,
-                        )
-                      : WINDOW_ONLY_CHANNELS.has(asked)
-                        ? Promise.resolve(answerKeyReminders(options.keyReminders?.(), asked, args))
-                        : this.dispatch(asked as CoreInvokeChannel, [...args]),
+            async (asked, args) => {
+              if (isWindowDictation(asked)) {
+                if (!options.dictation) throw new Error(WINDOW_ASK_WORDS.notAsked);
+                return options.dictation(asked, [...args]);
+              }
+              if (isLocalTailscaleWindowChannel(asked))
+                return answerLocalTailscale(options.localTailscale, asked, args);
+              if (asked === "inf:devices:secret-recovery")
+                return this.recovery.answer(parseInvokeRequest(asked, args)[0]);
+              if (asked === "inf:devices:confirm-move")
+                return this.approver.confirmMove(
+                  parseInvokeRequest(asked, args)[0],
+                  options.record.grant.deviceId,
+                );
+              if (asked === "inf:devices:browser-files") return this.picks.answer(args);
+              if (asked === "inf:devices:reach")
+                return answerReachAsk(
+                  args,
+                  options.reachDial ?? pinnedReach,
+                  options.dialTailscale ? pinnedReachThrough(options.dialTailscale) : null,
+                  options.remoteAccessSignal,
+                );
+              return WINDOW_ONLY_CHANNELS.has(asked)
+                ? Promise.resolve(answerKeyReminders(options.keyReminders?.(), asked, args))
+                : this.dispatch(asked as CoreInvokeChannel, [...args]);
+            },
             (id, answer) => this.link.invoke("inf:view:answer", [id, answer]),
           );
         // A streamed reply piece or a tool's start or end, outside the numbering.
@@ -766,6 +751,7 @@ export class ViewBackend {
       },
       // Catching up with the other Mac's version ends with the connection it read it on.
       onDropped: () => {
+        this.releasePicks();
         this.calls.dropped();
         this.follows.lost();
       },
@@ -871,6 +857,9 @@ export class ViewBackend {
       ...(listsChange(state.homeChanges, PICTURE_SETS) ? { pictureSets: true as const } : {}),
       ...(listsChange(state.homeChanges, ANY_FILES) ? { anyFiles: true as const } : {}),
       ...(listsChange(state.homeChanges, PANEL_SETTINGS) ? { panelSettings: true as const } : {}),
+      ...(listsChange(state.homeChanges, WINDOW_DICTATION)
+        ? { windowDictation: true as const }
+        : {}),
       ...(listsChange(state.homeChanges, FILE_REFERENCES) ? { fileReferences: true as const } : {}),
       ...(listsChange(state.homeChanges, SIGN_IN_ATTEMPTS)
         ? { signInAttempts: true as const }
@@ -1165,6 +1154,7 @@ export class ViewBackend {
   }
 
   dispose(): void {
+    this.picks.dispose();
     this.pairedClipboard?.close();
     if (this.disposed) return;
     this.disposed = true;
@@ -1213,6 +1203,7 @@ export class ViewBackend {
     if (this.background !== shown || this.disposed) return;
     this.background = !shown;
     if (!shown) {
+      this.releasePicks();
       this.follows.stepAside();
       // Only the shown first mate's pictures are drawn; the next showing asks again.
       this.pictures.forget();
@@ -1376,9 +1367,4 @@ function readOnly(state: HomeLinkState): "newer-there" | "older-there" | null {
   if (!state.access || !state.homeVersion) return null;
   const side = sideToUpdate(state.access, PROTOCOL_VERSION, state.homeVersion);
   return side === "home" ? "older-there" : side === "this" ? "newer-there" : null;
-}
-
-function asksLocalTailscale(payload: unknown): boolean {
-  const asked = windowAskSchema.safeParse(payload);
-  return asked.success && isLocalTailscaleWindowChannel(asked.data.channel);
 }

@@ -51,6 +51,8 @@ Duplicate pairs still pair such an answer with the task it restates: a first mat
 Task rows that existed before the recording starts are seeded through the one writer.
 The tables hold each row as it stood at export, so a row keeps its recorded start policy and work shape - an on-request row does not start on the replay's first sweep, and a builder planned behind a plan keeps its `basis` - and a row whose own `started_at` falls after the replay begins is seeded as the open work it still was then.
 A seeded row is never one of the replay's dispatches.
+A hand-written fixture may add an `allowances` table: the account behind each model, its level, the share left and when it runs out and resets (`scripts/replay/allowances.ts`).
+The real router and cut-off contract then read those rows, so a spent allowance pauses, names and moves started work in a replay; a recording without the table routes nothing.
 A row created inside the window by a crewmate the replay holds no recording of is never seeded, so its own recorded crewmate, when it has one, is commissioned at its first turn, as a crewmate no recorded spawn names is.
 A Claude crewmate's own queued notice - one of its background commands finishing, which the client marks `commandMode: task-notification` and the session reader keeps on the message - plays as the running turn, because nobody served it and nothing would ever prompt a turn that started there; a steer the host queued is still a new input.
 
@@ -128,6 +130,17 @@ The tables carry each thread as `card_messages`, and every captain line is deliv
 The author's answer and the host's revision line are what the replay produces, so only the captain's lines are inputs.
 A reply under a card the replay never showed, or one the host refuses, is never forced through and counts under `fidelity.skipped_thread_replies`.
 Its recorded answer then does not play, and is listed under `details.unplayed_crewmate_turns` as `reply-not-delivered`.
+
+### A recorded fold
+
+A recorded session that holds a `compaction` entry folds the replayed first mate session at the same recorded time,
+between the same turns,
+by the event a live session sends (`context_compacted`),
+so the next input carries the context after a fold (`docs/orchestrator-contract.md`,
+"What a context carries").
+`fidelity.recorded_folds` counts the folds the window holds and `fidelity.replayed_folds` the ones played;
+a fold recorded before the first mate's session opened in the window has nothing to fold and is not played.
+The committed `after-fold` fixture holds one (`tests/fixtures/replay/README.md`), and `tests/replay-captain-session.test.ts` checks what the first mate is served after it.
 
 ### Captain turn order
 
@@ -248,7 +261,77 @@ It then plays every session again with `--commands`, the first mate served comma
 A metric that moved in its bad direction, or became unmeasurable, exits 1 and names itself.
 It runs as a step of the `mac` lane in `.github/workflows/verify.yml` - inside every alpha, and on demand (crewmates use `github_write` for the ref their task needs; `docs/forge.md`, "Verification workflow requests"), never per PR since captain decision B (2026-09-15) - so a PR that touches any of these runs it locally before pushing:
 
-- `piResources.ts`, `cardLint.ts`, `crewSupervisor.ts` (with the `cardService.ts` it composes, the card stack's owners `cardEmit.ts`, `cardEvidence.ts`, `cardThreads.ts`, `hostCards.ts` and `settleCardFacts.ts`, the owners that brief, shape, review, place and read the posture of its tasks (`crewBrief.ts`, `workShape.ts`, `reviews.ts`, `taskPlacement.ts` and `workPosture.ts`), the owners of its crewmates' cards, their browser door and its integration asks (`crewmateCards.ts`, `cardBrowserActions.ts` and `integrationAsks.ts`), the owners that read its reviews and its story notes (`reviewReads.ts` and `storyNoteReads.ts`), the owners that take in its crewmates' reports and do the host's own work in a project's folder (`reportIntake.ts` and `inPlaceWork.ts`), the owner that takes in new work (`intake.ts`), the owners of its crewmates' sessions, turns and steering and the core they share (`crewSessions.ts` with `crewHandover.ts`, `crewTurns.ts` with the renewed conversations and served models it composes in `crewRenewals.ts` and `crewServing.ts`, `crewSteer.ts` and `crewCore.ts`), the owners that start its tasks, keep its watch, take the captain's card actions, run the host's own operations, read its crew facts and answer its crewmates' tool hooks (`starts.ts` with `startSettle.ts`, `reasoningHolds.ts`, `startsBehind.ts` and `requestedStarts.ts`, `crewWatch.ts`, `cardActions.ts` with `cardDecisionActions.ts`, `cardSubmissionValue.ts`, `mergeCardActions.ts`, `cardBrowserClicks.ts`, `cardReplies.ts` and `cardWriteAsks.ts`, `hostOps.ts`, `crewFacts.ts` and `crewToolHooks.ts`), the owners that move its started tasks, record the captain's overrides, pause and save its crew for an update, and watch the crew a restart cut (`taskMoves.ts` with `computerMoves.ts`, `computerMoveEligibility.ts` and `modelReroutes.ts`, `captainOverrides.ts`, `crewUpdates.ts` and `restartWatch.ts`), the program runner its programs run on (`src/core/program/programRunner.ts`), and the settle owners `settleOwners.ts` composes: `settleService.ts`, `taskClose.ts`, `keptApproval.ts`, `keptMerge.ts`, `declaredCloses.ts`, `settleRefusals.ts` and `settleLocks.ts`), `reportSort.ts`, `firstmateAgent.ts` (with the owners it composes: `firstmateSeat.ts`, `firstmateModelPick.ts`, `firstmateContext.ts`, `firstmateTools.ts`, `firstmateTaskTools.ts`, `firstmateTurn.ts`, `firstmateLane.ts` and `firstmateSessionEvents.ts`)
+- `piResources.ts`,
+  `cardLint.ts`,
+  `crewSupervisor.ts` (with the `cardService.ts` it composes,
+  the card stack's owners `cardEmit.ts`,
+  `cardEvidence.ts`,
+  `cardThreads.ts`,
+  `hostCards.ts` and `settleCardFacts.ts`,
+  the owners that brief,
+  shape,
+  review,
+  place and read the posture of its tasks (`crewBrief.ts`,
+  `workShape.ts`,
+  `reviews.ts`,
+  `taskPlacement.ts` and `workPosture.ts`),
+  the owners of its crewmates' cards,
+  their browser door and its integration asks (`crewmateCards.ts`,
+  `cardBrowserActions.ts` and `integrationAsks.ts`),
+  the owners that read its reviews and its story notes (`reviewReads.ts` and `storyNoteReads.ts`),
+  the owners that take in its crewmates' reports and do the host's own work in a project's folder (`reportIntake.ts` and `inPlaceWork.ts`),
+  the owner that takes in new work (`intake.ts`),
+  the owners of its crewmates' sessions,
+  turns and steering and the core they share (`crewSessions.ts` with `crewHandover.ts` and `crewStops.ts`,
+  `crewTurns.ts` with the lane delivery,
+  renewed conversations,
+  served models,
+  report sorting and personal commit it composes in `crewLane.ts`,
+  `crewRenewals.ts`,
+  `crewServing.ts`,
+  `reportSorting.ts` and `personalCommit.ts`,
+  `crewSteer.ts` and `crewCore.ts`),
+  the owners that start its tasks,
+  keep its watch,
+  take the captain's card actions,
+  run the host's own operations,
+  read its crew facts and answer its crewmates' tool hooks (`starts.ts` with `startSettle.ts`,
+  `reasoningHolds.ts`,
+  `startsBehind.ts` and `requestedStarts.ts`,
+  `crewWatch.ts`,
+  `cardActions.ts` with `cardDecisionActions.ts`,
+  `cardSubmissionValue.ts`,
+  `mergeCardActions.ts`,
+  `cardBrowserClicks.ts`,
+  `cardReplies.ts` and `cardWriteAsks.ts`,
+  `hostOps.ts`,
+  `crewFacts.ts` and `crewToolHooks.ts`),
+  the owners that move its started tasks,
+  record the captain's overrides,
+  pause and save its crew for an update,
+  and watch the crew a restart cut (`taskMoves.ts` with `computerMoves.ts`,
+  `computerMoveEligibility.ts` and `modelReroutes.ts`,
+  `captainOverrides.ts`,
+  `crewUpdates.ts` and `restartWatch.ts`),
+  the program runner its programs run on (`src/core/program/programRunner.ts`),
+  and the settle owners `settleOwners.ts` composes:
+  `settleService.ts`,
+  `taskClose.ts`,
+  `keptApproval.ts`,
+  `keptMerge.ts`,
+  `declaredCloses.ts`,
+  `settleRefusals.ts` and `settleLocks.ts`),
+  `reportSort.ts`,
+  `firstmateAgent.ts` (with the owners it composes:
+  `firstmateSeat.ts`,
+  `firstmateModelPick.ts`,
+  `firstmateContext.ts`,
+  `firstmateTools.ts`,
+  `firstmateLine.ts`,
+  `firstmateTaskTools.ts`,
+  `firstmateTurn.ts`,
+  `firstmateLane.ts`,
+  `firstmateSessionEvents.ts` and `firstmateSteers.ts`)
 - the supervisor's placed-session owner (`src/core/orchestrator/crewSessionPlacement.ts`)
 - the routing policy or its classifier (`src/shared/routingPolicy.ts`, `src/core/routing/`)
 - the delivery rigor (`src/shared/rigor.ts`, `src/shared/cardHeadings.ts`)

@@ -43,6 +43,10 @@ export const BUILTIN_RUNBOOK_WORDS: Readonly<
     name: m.settingsRunbookCasualProjectsName,
     description: m.settingsRunbookCasualProjectsDescription,
   },
+  "clean-ui": {
+    name: m.settingsRunbookCleanUiName,
+    description: m.settingsRunbookCleanUiDescription,
+  },
   "computer-cleanup": {
     name: m.settingsRunbookComputerCleanupName,
     description: m.settingsRunbookComputerCleanupDescription,
@@ -83,6 +87,10 @@ export const BUILTIN_RUNBOOK_WORDS: Readonly<
   "pull-comments": {
     name: m.settingsRunbookPullCommentsName,
     description: m.settingsRunbookPullCommentsDescription,
+  },
+  "self-improvement": {
+    name: m.settingsRunbookSelfImprovementName,
+    description: m.settingsRunbookSelfImprovementDescription,
   },
   sequences: {
     name: m.settingsRunbookSequencesName,

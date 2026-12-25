@@ -12,6 +12,10 @@ export type ContractDependency = {
   includeTests?: true;
 };
 
+/** The migrations list, the generated order after it, and each step in a file of its own. */
+const isMigrationLedger = (path: string): boolean =>
+  /^src\/core\/storage\/(migrations|migrationOrder\.generated|migration-steps\/[^/]+)\.ts$/.test(path);
+
 /**
  * Explicit indirect contracts that capped two-hop reach does not cover:
  * hub middle modules (> TWO_HOP_IMPORTER_CAP test importers), chains of
@@ -19,6 +23,12 @@ export type ContractDependency = {
  * Reads made through node:fs come from the read ledger instead (scripts/read-ledger.ts).
  */
 export const CONTRACT_DEPENDENCIES: ReadonlyArray<ContractDependency> = [
+  // The scale check runs the batch code over real git through a helper, which puts most of its
+  // modules a third import away.
+  {
+    owns: (path) => path.startsWith("src/core/batches/") && !path.endsWith(".test.ts"),
+    readers: ["tests/scale-check.test.ts"],
+  },
   {
     owns: (path) =>
       path === "src/core/orchestrator/taskMoves.ts" ||
@@ -56,6 +66,20 @@ export const CONTRACT_DEPENDENCIES: ReadonlyArray<ContractDependency> = [
       "src/core/workspace/workspaceService.test.ts",
     ],
   },
+  // The Chrome engine's probes start it and its connection guard through
+  // tests/helpers/chromeEngineSite.ts, one import too far for what those two import.
+  {
+    owns: (path) =>
+      path === "src/core/browser/addresses.ts" ||
+      path === "src/core/browser/destinations.ts" ||
+      path === "src/main/host/pageProtocol.ts" ||
+      path === "src/shared/envSettings.ts",
+    readers: [
+      "src/main/host/chrome/chromeEngine.integration.test.ts",
+      "src/main/host/chrome/chromeEngine.ownBrowser.integration.test.ts",
+      "src/main/host/chrome/chromeEngine.profiles.integration.test.ts",
+    ],
+  },
   {
     owns: (path) => path === "src/core/workspace/managedCheckout.ts",
     readers: [
@@ -72,6 +96,30 @@ export const CONTRACT_DEPENDENCIES: ReadonlyArray<ContractDependency> = [
       "src/core/orchestrator/crewSessions.leftModelThere.test.ts",
       "src/core/orchestrator/crewSessions.useOnWait.test.ts",
       "src/core/placed/placedRestartRecovery.test.ts",
+    ],
+  },
+  // The tests that import crewTurns.ts reach what the owners split out of it import,
+  // which sits one import further from them.
+  {
+    owns: (path) =>
+      path === "src/core/orchestrator/crewSupervisorOptions.ts" ||
+      path === "src/core/orchestrator/reportSort.ts",
+    readers: [
+      "src/core/orchestrator/crewSteer.test.ts",
+      "src/core/orchestrator/crewTurns.failures.test.ts",
+      "src/core/orchestrator/crewWatch.quiet.test.ts",
+      "src/core/placed/placedReach.test.ts",
+    ],
+  },
+  {
+    owns: (path) => path === "src/core/workspace/git.ts",
+    readers: [
+      "src/core/orchestrator/crewSteer.test.ts",
+      "src/core/orchestrator/crewToolHooks.test.ts",
+      "src/core/orchestrator/crewTurns.failures.test.ts",
+      "src/core/orchestrator/crewWatch.quiet.test.ts",
+      "src/core/orchestrator/idleLadder.served.test.ts",
+      "src/core/placed/placedReach.test.ts",
     ],
   },
   // The tests that reach the completion card's checks gate through CrewmateCards, a hub over
@@ -91,6 +139,7 @@ export const CONTRACT_DEPENDENCIES: ReadonlyArray<ContractDependency> = [
       "src/core/orchestrator/idleLadder.served.test.ts",
       "src/core/orchestrator/idleLadder.waits.test.ts",
       "src/core/orchestrator/modelSwitch.test.ts",
+      "src/core/orchestrator/persistentAsk.test.ts",
       "src/core/orchestrator/restingBuilder.test.ts",
       "src/core/orchestrator/settleOwners.autonomy.test.ts",
       "src/core/orchestrator/spentStarts.rule.test.ts",
@@ -178,7 +227,7 @@ export const CONTRACT_DEPENDENCIES: ReadonlyArray<ContractDependency> = [
   },
   {
     owns: (path) =>
-      path === "src/core/storage/migrations.ts" || path === "src/core/storage/schemaMigrations.ts",
+      isMigrationLedger(path) || path === "src/core/storage/schemaMigrations.ts",
     readers: [
       "src/core/storage/decisionMigrations.test.ts",
       "src/core/storage/inboxMigrations.test.ts",
@@ -196,8 +245,10 @@ export const CONTRACT_DEPENDENCIES: ReadonlyArray<ContractDependency> = [
       "src/core/orchestrator/wakes.words.batches.test.ts",
       "src/core/orchestrator/wakes.words.cards.test.ts",
       "src/core/orchestrator/wakes.words.corrections.test.ts",
+      "src/core/orchestrator/wakes.words.crewmate.captain.test.ts",
       "src/core/orchestrator/wakes.words.crewmate.checks.test.ts",
       "src/core/orchestrator/wakes.words.crewmate.forge.test.ts",
+      "src/core/orchestrator/wakes.words.crewmate.jobs.test.ts",
       "src/core/orchestrator/wakes.words.crewmate.test.ts",
       "src/core/orchestrator/wakes.words.finishedOpen.test.ts",
       "src/core/orchestrator/wakes.words.firstmate.captain.test.ts",
@@ -238,6 +289,30 @@ export const CONTRACT_DEPENDENCIES: ReadonlyArray<ContractDependency> = [
     readers: [
       "src/core/orchestrator/changeCutover.test.ts",
       "src/core/orchestrator/changePublication.stories.test.ts",
+      "src/core/orchestrator/mergeReviews.contributor.test.ts",
+      "src/core/orchestrator/mergeReviews.skipRules.test.ts",
+      "src/core/orchestrator/mergeReviews.test.ts",
+    ],
+  },
+  // The merge review tests reach MergeReviews only through changeDelivery.ts, three
+  // hops away behind tests/helpers/prCiHarness.ts, a hub over TWO_HOP_IMPORTER_CAP.
+  {
+    owns: (path) => path === "src/core/orchestrator/mergeReviews.ts",
+    readers: [
+      "src/core/orchestrator/mergeReviews.contributor.test.ts",
+      "src/core/orchestrator/mergeReviews.forkUpdate.bounded.test.ts",
+      "src/core/orchestrator/mergeReviews.forkUpdate.test.ts",
+      "src/core/orchestrator/mergeReviews.outside.test.ts",
+      "src/core/orchestrator/mergeReviews.skipRules.test.ts",
+      "src/core/orchestrator/mergeReviews.test.ts",
+    ],
+  },
+  // changeChecks.ts drops the batch check's name from every reading these cases make.
+  // Of the merge review tests split out of one file, only the contributor cases import it.
+  {
+    owns: (path) => path === "src/shared/batches.ts",
+    readers: [
+      "src/core/orchestrator/mergeReviews.skipRules.test.ts",
       "src/core/orchestrator/mergeReviews.test.ts",
     ],
   },
@@ -255,6 +330,16 @@ export const CONTRACT_DEPENDENCIES: ReadonlyArray<ContractDependency> = [
       path === "src/core/orchestrator/changePublication.ts" ||
       path === "src/core/orchestrator/changeContext.ts",
     readers: ["src/core/placed/placedWorkingCopies.test.ts"],
+  },
+  // Entry folders a test loads by listing them (scripts/entries.ts), which the
+  // import walk does not follow.
+  {
+    owns: (path) => path.startsWith("tests/firstmate-ledger/"),
+    readers: ["tests/firstmate-fixed-context.test.ts"],
+  },
+  {
+    owns: (path) => /^scripts\/live-voice\/(calls|cards)\//.test(path),
+    readers: ["tests/live-voice-score.test.ts", "tests/live-voice-words.test.ts"],
   },
   // The fixed-context ledgers pin the tool words served to the first mate
   // and a crewmate, through the supervisor and its tool modules (widened to
@@ -305,6 +390,7 @@ export const CONTRACT_DEPENDENCIES: ReadonlyArray<ContractDependency> = [
       "src/core/connection/connection.test.ts",
       "src/core/connection/localDoor.test.ts",
       "src/core/tailscale/admissionEquivalence.test.ts",
+      "src/main/shell.dictation.test.ts",
       "src/main/shell.test.ts",
     ],
   },
@@ -632,6 +718,7 @@ export const CONTRACT_DEPENDENCIES: ReadonlyArray<ContractDependency> = [
       "src/core/placed/placedRunsOn.test.ts",
       "src/core/placed/placedSignIns.test.ts",
       "src/core/plugins/installSources.installer.test.ts",
+      "src/core/plugins/listingCheck.integration.test.ts",
       "src/core/plugins/pluginInstaller.test.ts",
       "src/core/releaseNotes/startup.test.ts",
       "src/core/sentFiles.test.ts",
@@ -764,6 +851,7 @@ export const CONTRACT_DEPENDENCIES: ReadonlyArray<ContractDependency> = [
       "src/core/placed/placedRunsOn.test.ts",
       "src/core/placed/placedSignIns.test.ts",
       "src/core/plugins/installSources.installer.test.ts",
+      "src/core/plugins/listingCheck.integration.test.ts",
       "src/core/plugins/pluginInstaller.test.ts",
       "src/core/releaseNotes/startup.test.ts",
       "src/core/sentFiles.test.ts",
@@ -1007,14 +1095,17 @@ export const CONTRACT_DEPENDENCIES: ReadonlyArray<ContractDependency> = [
     owns: (path) => path === "src/core/orchestrator/answerDelivery.ts",
     readers: ["src/core/orchestrator/firstmateAgent.deliveryCards.test.ts"],
   },
-  // These tests pin the refusal of a first mate's card beside a crewmate's card, which
-  // cardLint.ts words, more than two imports away through firstmateTools.ts and
-  // firstmateAgent.ts: a reworded one passed its branch check and failed merge batch #2659
-  // (INF-16917).
+  // These tests pin refusals that cardLint.ts words and reach it only through the first
+  // mate's or the crew's harness, past the import walk: a reworded refusal of a first
+  // mate's card beside a crewmate's card passed its branch check and failed merge batch
+  // #2659 (INF-16917). Its own test pins only some of the same words.
   {
     owns: (path) => path === "src/core/pi/cardLint.ts",
     readers: [
+      "src/core/orchestrator/cardActions.merge.test.ts",
+      "src/core/orchestrator/crewmateCards.completion.test.ts",
       "src/core/orchestrator/firstmateAgent.actions.test.ts",
+      "src/core/orchestrator/firstmateAgent.capture.test.ts",
       "src/core/orchestrator/firstmateAgent.delivery.test.ts",
       "src/core/orchestrator/firstmateAgent.deliveryCards.test.ts",
     ],
@@ -1140,6 +1231,7 @@ export const CONTRACT_DEPENDENCIES: ReadonlyArray<ContractDependency> = [
       "src/core/placed/placedOutside.test.ts",
       "src/core/placed/placedReach.test.ts",
       "src/core/plugins/installSources.installer.test.ts",
+      "src/core/plugins/listingCheck.integration.test.ts",
       "src/core/plugins/pluginInstaller.test.ts",
       "src/core/sentFiles.test.ts",
       "src/core/storage/cardColumnMigrations.test.ts",
@@ -1227,9 +1319,17 @@ export const CONTRACT_DEPENDENCIES: ReadonlyArray<ContractDependency> = [
       "src/main/shell.besideKick.test.ts",
       "src/main/shell.besideStartHere.test.ts",
       "src/main/shell.besideStarting.test.ts",
+      "src/main/shell.dictation.test.ts",
       "src/main/shell.signIn.test.ts",
       "src/main/shell.test.ts",
     ],
+  },
+  // The paired desktop reaches both local speech owners through viewShell and Shell.
+  {
+    owns: (path) =>
+      path === "src/core/dispatcher/dictationHandlers.ts" ||
+      path === "src/core/storage/computerDictation.ts",
+    readers: ["src/main/shell.dictation.test.ts"],
   },
   // The crewmate wake words quote the override sentences the wakes take
   // from the shared holds module.
@@ -1247,7 +1347,7 @@ export const CONTRACT_DEPENDENCIES: ReadonlyArray<ContractDependency> = [
   // (a hub over TWO_HOP_IMPORTER_CAP), which runs migrations and builds indexes.
   {
     owns: (path) =>
-      path === "src/core/storage/migrations.ts" ||
+      isMigrationLedger(path) ||
       path === "src/core/storage/schemaMigrations.ts" ||
       path === "src/core/storage/queryIndexes.ts",
     readers: [
@@ -1282,6 +1382,15 @@ export const CONTRACT_DEPENDENCIES: ReadonlyArray<ContractDependency> = [
     owns: (path) => path === "src/core/orchestrator/firstmateTools.ts",
     readers: ["src/core/orchestrator/firstmateAgent.actions.test.ts"],
   },
+  // The first mate's line without a body is checked on the real host, through
+  // tests/helpers/firstmateHarness.ts (a hub over TWO_HOP_IMPORTER_CAP).
+  {
+    owns: (path) =>
+      path === "src/core/orchestrator/firstmateLine.ts" ||
+      path === "src/core/orchestrator/firstmateTools.ts" ||
+      path === "src/core/orchestrator/cardMutationText.ts",
+    readers: ["src/core/orchestrator/firstmateLine.bounded.test.ts"],
+  },
   {
     owns: (path) => VITEST_FILE.test(path),
     includeTests: true,
@@ -1307,12 +1416,15 @@ export const CONTRACT_DEPENDENCIES: ReadonlyArray<ContractDependency> = [
       "src/core/core.connection.test.ts",
       "src/core/core.contract.test.ts",
       "src/core/core.feedback.test.ts",
+      "src/core/core.freezeWrites.integration.test.ts",
       "src/core/core.intelligence.test.ts",
+      "src/core/core.lastRun.integration.test.ts",
       "src/core/core.lineWait.test.ts",
       "src/core/core.projectAccountChoices.integration.test.ts",
       "src/core/core.projects.test.ts",
       "src/core/core.savedWork.test.ts",
       "src/core/core.settings.doors.test.ts",
+      "src/core/core.settings.reads.test.ts",
       "src/core/core.settings.test.ts",
       "src/core/core.settings.trail.test.ts",
       "src/core/core.settingsParity.test.ts",
@@ -1321,6 +1433,7 @@ export const CONTRACT_DEPENDENCIES: ReadonlyArray<ContractDependency> = [
       "src/core/dispatcher.media.test.ts",
       "src/core/dispatcher.panelReads.test.ts",
       "src/core/dispatcher.placement.test.ts",
+      "src/core/dispatcher/catalogDispatch.trailTail.test.ts",
       "src/core/forge/signInResume.test.ts",
       "src/core/integrations/sameWorkYes.test.ts",
       "src/main/homeConnection.remoteAccess.test.ts",
@@ -1448,6 +1561,18 @@ export const CONTRACT_DEPENDENCIES: ReadonlyArray<ContractDependency> = [
   {
     owns: (path) => path === "src/core/orchestrator/crewmateCards.ts",
     readers: ["src/core/orchestrator/crewmateCards.test.ts"],
+  },
+  // A started core serves the words the command switch chooses, four imports away through
+  // index.ts and services.ts, and this test pins one of them (INF-16309, merge batch #2794).
+  {
+    owns: (path) => path === "src/core/axi/appToolSwitch.ts",
+    readers: ["src/core/core.lineWait.test.ts"],
+  },
+  // The card tool refuses an unknown Settings section by listing the ones this file names,
+  // three imports away through settingsPlaces.ts (INF-17177, merge batch #2794).
+  {
+    owns: (path) => path === "src/shared/showActions.ts",
+    readers: ["src/core/pi/cardTool.test.ts"],
   },
 ];
 

@@ -6,6 +6,15 @@ import { PHONE_DOOR_FOLDER } from "../shared/phoneLink";
 export const PERSONAL_WORKSPACE_NAME = "personal";
 
 /**
+ * Where a task browser's download that holds a key stays whole for the
+ * captain, in the task's evidence folder (docs/task-browser.md, "A key in a
+ * download"). Inside that folder it crosses with the task when the task
+ * moves to another computer: a site shows many keys once, so a lost
+ * original could not be had again.
+ */
+export const HELD_DOWNLOADS_DIR = ".held-downloads";
+
+/**
  * Every app-scoped location under Electron's userData dir. Pi is pointed
  * exclusively at these paths - it never reads ~/.pi (docs/architecture.md
  * section 5).
@@ -272,15 +281,38 @@ export function readableWorkPath(path: string): boolean {
 }
 
 function readableWorkingData(top: string | undefined, rest: string[], tasks: string): boolean {
-  if (top === local.worktreesDir || top === local.defaultWorkspaceDir || top === local.keptFilesDir)
-    return true;
-  if (top !== tasks) return false;
+  if (top === local.worktreesDir || top === local.defaultWorkspaceDir) return true;
+  const kept = top === local.keptFilesDir;
+  if (!kept && top !== tasks) return false;
+  // A download kept whole for the captain, whose key no crewmate is given. A
+  // closed task's kept evidence may be named evidence-2, so no parent is asked.
+  if (rest.some((part) => part.toLowerCase() === HELD_DOWNLOADS_DIR)) return false;
+  if (kept) return true;
   // An Antigravity session has a link to the account token, a hard link on Windows.
   return !(rest[1]?.toLowerCase() === "sessions" && rest[2]?.toLowerCase() === "antigravity");
 }
 
 export function crewmateSessionsDir(paths: Pick<AppPaths, "crewmatesDir">, taskId: string): string {
   return join(paths.crewmatesDir, taskId, "sessions");
+}
+
+/** The name of a task's kept captain's words in its folder (`crewmateCaptainWordsFile`). */
+export const CAPTAIN_WORDS_FILE = "captain-words.json";
+/** The file the reader writes a task's next words to before they replace them whole (`keepWords`, `crewTranscript.ts`). */
+export const CAPTAIN_WORDS_NEXT_FILE = `${CAPTAIN_WORDS_FILE}.next`;
+
+/**
+ * The captain's words the merge question last read from a task's sessions, with the revision of
+ * the files and record they were read at (`CrewTranscripts.captainSent`):
+ * `crewmates/<taskId>/captain-words.json`, 0600. The app derives it and reads it again whenever a
+ * session moves, so it goes with the task's leftover files and is never kept longer
+ * (`NEVER_KEPT_PARTS`).
+ */
+export function crewmateCaptainWordsFile(
+  paths: Pick<AppPaths, "crewmatesDir">,
+  taskId: string,
+): string {
+  return join(paths.crewmatesDir, taskId, CAPTAIN_WORDS_FILE);
 }
 
 /**

@@ -1,5 +1,7 @@
 # Saved-data compatibility
 
+What is new goes in a file of its own in `docs/saved-data/`, never in a new line here (`docs/README.md`, "Pages that grow by files").
+
 Release and alpha installations share `<appData>/infinitary`, and so does `pnpm dev` ("A run from source" below).
 The local dev bundle and isolated runs from source remain on `infinitary-dev`; nothing migrates between those roots.
 Each moves the Firstmate 3000 folder of its flavor, `firstmate-3000` or `firstmate-3000-dev`, into itself once ("The one-time move").
@@ -19,7 +21,7 @@ The migration history guard refuses a build that predates the new column before 
 
 `createServices` first calls `assertSavedDataCompatible` in `src/core/storage/db.ts`, before overflow initialization, shell probes, account vault warming, database writes, launch/crash counters, agents or derived views.
 `openDatabase` also guards its own writable boundary, protecting other callers.
-`createServices` opens through `openCheckedDatabase`, which skips that second guard: nothing writes the folder between its first check and the open, so a start reads the history once.
+`createServices` opens through `openDatabaseForStart`, which skips that second guard: nothing writes the folder between its first check and the open, so a start reads the history once.
 
 The guard checks `saved-data-format.json` and the database migration history.
 Every recorded migration must be an integer in this build's embedded migration list.
@@ -121,7 +123,14 @@ The move runs in this order, and writes its record, `folder-move.json`, before e
 6. It rewrites the app's own paths in the copy, only where a whole value is a path into the older folder, by either name of it (as the app named it, and as the disk resolves it): the projects' and tasks' folders, a Pi crewmate's session file and the settings' JSON in the database, `work/installed.json` and `work/left.json`, links whose target is absolute, and git's links between working copies and repositories in the folder.
    A task held on another computer keeps its conversation file, which names that computer's file.
    Its project folder and working copy name this Mac's, and the move rewrites them with every other task's.
-   A home that already moved, and so still names the older folder on those rows, is repaired the next time it opens, from the move's record.
+   A home that already moved, and so still names the older folder on those rows, is repaired once, the next time it opens, from the move's record (`docs/saved-data/moved-folder-repair.md`).
+   A home moved from another kind of computer before the arrive read the old home's paths in their own form,
+   such as a Windows home on Linux,
+   still names the old data folder on its personal workspace,
+   its tasks' working copies and its settings;
+   it is repaired the next time it opens,
+   from the old data folder its personal workspace's record names (`repairForeignHomePaths`).
+   Projects that landed in a folder named after their whole old path keep that folder, which their records already name.
    That computer's own move leaves its conversation naming the older folder until the next turn there ends, and the computer names its new folder in its place each time the home opens the conversation there (`docs/helper.md`, "Holding a conversation").
    Before its Pi conversation resumes there, the computer brings into its copy any turns an earlier version wrote to the older folder's copy after the move (`docs/helper.md`, "Holding a conversation").
    Prose keeps the paths it was written with, and Claude's transcript copies stay byte for byte.
@@ -938,6 +947,16 @@ An entry saved by an earlier build has none and is never given one: the standing
 An older build's schema strips the field on read, so a line it saves loses its join times and reads here as entries saved before them.
 No database migration or saved-data format revision is needed.
 
+## A rebuilt change's place in line
+
+A project's `repos.batch_json` marks a change in line that came back after its crewmate was told to rebuild it (`BatchChange.rebuilt`),
+and names on a rebuild told while the change waited the carried changes whose own edits it clashes with (`BatchRebuild.settles`;
+`docs/forge.md`,
+"A change rebuilt while it waits").
+An entry an earlier build saved has neither: a change rebuilt then is placed by its `onBatch` mark, and one told then is told again once any change its version carries leaves or changes.
+An older build's schema strips both fields on read, so a line it saves orders a change brought up to date with the default branch by its approval time, and may tell a change to rebuild once more.
+No database migration or saved-data format revision is needed.
+
 ## A task's pin
 
 Migration 122 adds the `pinned_at` column to `tasks`, empty on every row, and a partial index over the pinned rows, so the board reads the few pinned tasks without walking the record (INF-3127).
@@ -1396,6 +1415,11 @@ No database migration or saved-data format boundary changes.
 A started task's switch to another model that waits for its crewmate's turn is the shape's optional `model_switch`, kept in `task_placement_requests` beside `computer_move`, and the level a switch chose is the optional `level_ask`, kept in `task_routing_requests` (`docs/task-record.md`, "Switching a started task to another model").
 Both are optional fields in JSON the tables already hold, so no migration adds them, and a task saved before them has no switch waiting and routes as it did.
 An older build's shape schema strips both on read, so it neither shows nor runs a waiting switch and routes the task by its other fields; its next write of that table drops them.
+A waiting carry-on move adds the optional `carryOn` mark to `model_switch` (`docs/task-record.md`,
+"Carrying on at the same level");
+a build before it strips only the mark,
+so it runs that switch as a move off the task's provider,
+which may serve a lower level.
 The format revision therefore stays at 1.
 
 ## A change of effort that waits
@@ -1505,6 +1529,12 @@ The Live voice row (`live-voice`) keeps the picked model's ID, and an earlier bu
 `SettingsStore.getLiveVoice` reads such a pick as `gpt-live-1.2`, so its call opens GPT-Live 1.2 and Settings shows it picked and ready, under the approval already saved and with no new test call.
 The read changes nothing saved: the row keeps `gpt-live-1.1` until the person picks a voice again, so an earlier build still finds the pick it offered.
 Once this build writes `gpt-live-1.2`, an earlier build reads that pick as one it does not list and shows the voice as unavailable until the person picks again there.
+
+## A live voice pick saved on Gemini 2.5 or 3.1
+
+An earlier build offered Google's 2.5 and 3.1 live models, which this build no longer lists (`docs/live-voice.md`, "Settings").
+A pick saved on one stays in the Live voice row (`live-voice`) as saved, with its approval: Settings names it as unavailable, and a call reads it as no voice picked until the person picks another.
+An earlier build still lists that model and calls on it.
 
 ## Merging set at start from a direction
 

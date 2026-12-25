@@ -119,6 +119,8 @@ export const COMPUTER_UPDATING = contractChange("computer-updating");
 /** A computer the home follows the restart of reads restarting (`computer-restarting.md`). */
 export const COMPUTER_RESTARTING = contractChange("computer-restarting");
 
+/** The hours a computer takes work the app places, on its row and the home's own names (`computer-work-hours.md`). */
+export const COMPUTER_WORK_HOURS = contractChange("computer-work-hours");
 /** A computer's line about staying awake while it works, on its row and the home's own names (`computer-awake.md`). */
 export const COMPUTER_AWAKE = contractChange("computer-awake");
 
@@ -261,6 +263,9 @@ export const SENT_PICTURES = contractChange("sent-pictures");
 /** A captain's line's text files and their words apart from them (`sent-files.md`). */
 export const SENT_FILES = contractChange("sent-files");
 
+/** A change link's fact beside its English label (`revision-link-said.md`). */
+export const REVISION_LINK_SAID = contractChange("revision-link-said");
+
 /** A plan card's steps for the captain drawn in its body, beside when each part starts (`plan-steps-in-body.md`). */
 export const PLAN_STEPS_IN_BODY = contractChange("plan-steps-in-body");
 
@@ -372,6 +377,8 @@ export function threadLinesFor(
     sentFiles?: boolean;
     /** Whether the view words a line's fact itself (`THREAD_LINE_SAID`). */
     said?: boolean;
+    /** Whether the view reads a change link's fact (`REVISION_LINK_SAID`). */
+    revisionSaid?: boolean;
   },
 ): unknown {
   if (Array.isArray(value)) return value.map((entry) => threadLinesFor(entry, reads));
@@ -418,6 +425,10 @@ export function threadLinesFor(
           files: files as SentFile[],
           sent: sent as SentPictures | undefined,
         });
+      if (!reads.revisionSaid) {
+        if ("revision" in line) line.revision = withoutLinkSaid(line.revision);
+        if ("revisionShown" in line) line.revisionShown = withoutLinkSaid(line.revisionShown);
+      }
       return {
         ...line,
         ...("answers" in line ? { answers: answers(line.answers) } : {}),
@@ -441,6 +452,21 @@ export function threadLinesFor(
               }
             : {}),
       };
+    }),
+  };
+}
+
+/** A line's change links without the facts their labels were worded from, for a view that reads them strictly. */
+function withoutLinkSaid(links: unknown): unknown {
+  if (!links || typeof links !== "object") return links;
+  const record = links as Record<string, unknown>;
+  if (!Array.isArray(record.targets)) return links;
+  return {
+    ...record,
+    targets: record.targets.map((target) => {
+      if (!target || typeof target !== "object") return target;
+      const { said: _said, ...plain } = target as Record<string, unknown>;
+      return plain;
     }),
   };
 }
@@ -737,6 +763,8 @@ export type CardReads = {
   sentFiles?: boolean;
   /** A thread line's fact beside its English (`THREAD_LINE_SAID`). */
   lineSaid?: boolean;
+  /** A change link's fact beside its English label (`REVISION_LINK_SAID`). */
+  revisionSaid?: boolean;
   /** Whether the view leaves out its own steps lead for a body holding the host's (`PLAN_STEPS_IN_BODY`). */
   planSteps?: boolean;
   fseventsd?: boolean;
@@ -864,7 +892,8 @@ function readsEveryLineField(reads: CardReads, sharedCards: boolean): boolean {
     reads.places &&
     reads.sent &&
     reads.sentFiles === true &&
-    reads.lineSaid === true
+    reads.lineSaid === true &&
+    reads.revisionSaid === true
   );
 }
 
@@ -886,6 +915,7 @@ export function threadAnswerFor(
     sent: reads.sent,
     sentFiles: reads.sentFiles === true,
     said: reads.lineSaid === true,
+    revisionSaid: reads.revisionSaid === true,
   });
 }
 

@@ -8,6 +8,7 @@ import {
   emptyTranscript,
 } from "@shared/crewTranscript";
 import type { FmEvent } from "@shared/events";
+import { onLanguageChange } from "@shared/i18n/current";
 import { foldForSearch } from "@shared/searchText";
 import {
   BOARD_RECENT_MS,
@@ -140,8 +141,9 @@ export function taskChangeTriggers(change: TaskChange): string[] {
  * shown row's facts too ran that work twice, and made the update after a
  * card change cost three times one after a task write on a long record
  * (INF-12309). A project's change moves the repository name on closed rows
- * as well, which the pass never reads, and an unnamed change may move
- * anything, so those keep the board update's re-read.
+ * as well, which the pass never reads, a language change moves the words of
+ * every row, and an unnamed change may move anything, so those keep the
+ * board update's re-read.
  */
 export function presentationForPass(change: TaskChange): boolean {
   const by = change.presentationBy;
@@ -149,7 +151,7 @@ export function presentationForPass(change: TaskChange): boolean {
     change.presentation === true &&
     by !== undefined &&
     by.length > 0 &&
-    by.every((source) => source !== "projects")
+    by.every((source) => source !== "projects" && source !== "language")
   );
 }
 
@@ -257,7 +259,18 @@ export class TaskProtocol {
     };
     // Read without composing a record: every task, at each start.
     for (const [id, status] of options.tasks.statuses()) this.statuses.set(id, status);
-    this.detach = options.tasks.onChange((change) => this.onChange(change));
+    const stopTasks = options.tasks.onChange((change) => this.onChange(change));
+    // The core words a row's lines as it views the row (a queued row's wait
+    // and its since date), so a language change rewords every shown row
+    // (`refresh` compares each kept view's language) and pushes the board
+    // under a new sequence, which a client's delta needs to apply.
+    const stopLanguage = options.followLanguage
+      ? onLanguageChange(() => options.tasks.invalidatePresentation("language"))
+      : () => {};
+    this.detach = () => {
+      stopTasks();
+      stopLanguage();
+    };
   }
 
   /**
@@ -300,7 +313,7 @@ export class TaskProtocol {
       if (record && (record.status === "open" || record.status === "active")) live.set(id, record);
       else live.delete(id);
     };
-    for (const id of cache.shown) keep(id, cache.records.get(id));
+    for (const id of cache.shown) keep(id, cache.index.records.get(id));
     for (const [id, record] of this.touched) keep(id, record);
     return oldestFirst([...live.values()]);
   }
@@ -421,23 +434,51 @@ export class TaskProtocol {
    * thread 340 ms on hosted Linux (INF-15928).
    */
   async boardRead(read?: TaskBoardRead): Promise<TaskBoard> {
-    // A purge calls a build off and a failed part ends it, and either can
-    // happen again; after a few builds the read finishes one at once.
+    const waited = await this.built();
+    // The answer is sent whole, so it takes a turn of its own, once any push
+    // built is out: the last part's turn also builds the push, and asked for
+    // on the same turn as the send's, the two shared one, about 190 ms of the
+    // main thread on hosted Linux at a record the captain's size (INF-16804).
+    // A read that waited for no part is asked on the turn of whatever ran
+    // before it was heard, so its own turn comes past the next due timers:
+    // behind a presentation pass while nine crewmates started, the two were
+    // one stall of 267 ms on hosted Linux (INF-17207).
+    await this.sending?.sent;
+    const turn = waited ? this.nextTurn : this.sendTurn;
+    await new Promise<void>((resolve) => turn(resolve));
+    return this.board(read);
+  }
+
+  /**
+   * The board for a reader that cannot wait and can go without it: a phone
+   * push's widget facts and the stalled batches look. With no board built it
+   * answers nothing and starts the build a page per turn, as `boardRead`
+   * does, so a later read finds it built; `board` would finish the parts at
+   * once, about 0.6 s of the main thread at the start of a long record in
+   * memory and about 3 s with a cold file cache (INF-17647).
+   */
+  builtBoard(): TaskBoard | undefined {
+    if (this.disposed) return undefined;
+    if (this.unbuilt()) {
+      if (!this.warming) this.warm(false);
+      return undefined;
+    }
+    return this.board();
+  }
+
+  /**
+   * Waits for a board from nothing to be built a page per turn, and answers
+   * whether it waited. A purge calls a build off and a failed part ends it,
+   * and either can happen again; after a few builds the read behind this wait
+   * finishes one at once.
+   */
+  private async built(): Promise<boolean> {
     let waited = false;
     for (let builds = 0; builds < BOARD_READ_BUILDS && this.unbuilt(); builds += 1) {
       await (this.warming ?? this.warm(false)).ended;
       waited = true;
     }
-    // The last part's turn also brings in the rows written meanwhile and
-    // builds the push, which is sent on a turn after it (`push`). The answer,
-    // sent whole, takes a turn of its own once that push is out: asked for on
-    // the same turn as the send's, the two shared one, about 190 ms of the
-    // main thread on hosted Linux at a record the captain's size (INF-16804).
-    if (waited) {
-      await this.sending?.sent;
-      await new Promise<void>((resolve) => this.nextTurn(resolve));
-    }
-    return this.board(read);
+    return waited;
   }
 
   private unbuilt(): boolean {
@@ -461,6 +502,9 @@ export class TaskProtocol {
       : this.rebuildAll
         ? undefined
         : this.cache;
+    // An update changes the kept rows as it goes, so after one that throws
+    // the next read builds from nothing.
+    this.rebuildAll = true;
     const cache = base
       ? refresh(this.reads, base, cutoff, minimized, cards)
       : rebuild(this.reads, cutoff, minimized, cards);
@@ -469,26 +513,12 @@ export class TaskProtocol {
     this.recheckFacts = false;
     this.recheckMoves = false;
     this.touched.clear();
-    const rows: TaskRecord[] = [];
-    for (const id of cache.shown) {
-      const record = cache.records.get(id);
-      if (record) rows.push(record);
-    }
     // Canonical order (the shared rule), so a client's applied delta and
     // this snapshot are equal as arrays.
     return {
       seq: this.options.tasks.boardSeq(),
       at: now,
-      // The shown rows hold every row a count reads: live work and work
-      // done within the window.
-      projects: projectViews(
-        this.options,
-        rows,
-        now,
-        (record) =>
-          cache.views.get(record.id)?.view ??
-          viewOf(this.options, record, cache.graph, new Map(), this.liveFacts(record)),
-      ),
+      projects: projectViews(this.options, cache.counts),
       tasks: cache.tasks,
       links: cache.linkViews,
     };
@@ -529,7 +559,7 @@ export class TaskProtocol {
   private boardGoalMatches(text: string): TaskView[] {
     const needle = foldForSearch(text.trim());
     const { tasks } = this.board();
-    const records = this.cache?.records;
+    const records = this.cache?.index.records;
     return tasks.filter((row) => foldForSearch(records?.get(row.id)?.goal ?? "").includes(needle));
   }
 
@@ -608,6 +638,12 @@ export class TaskProtocol {
     const record = this.options.tasks.get(id);
     if (!record) throw new Error(`Unknown task "${id}".`);
     return this.options.transcript?.picture(record, ref) ?? null;
+  }
+
+  /** `projects` for a window, which may ask while the start's first board is built: it waits as `boardRead` does. */
+  async projectsRead(): Promise<ProjectView[]> {
+    await this.built();
+    return this.projects();
   }
 
   projects(): ProjectView[] {
@@ -864,7 +900,7 @@ export class TaskProtocol {
           } finally {
             this.readingFacts = outer;
           }
-        }, [...warming.held.values()]);
+        }, warming.held);
       } catch (error) {
         this.warming = undefined;
         this.rebuildAll = true;
@@ -891,7 +927,11 @@ export class TaskProtocol {
       this.pushQueued = false;
       this.push();
     };
-    warming.cancel = this.nextTurn(step);
+    const begin = () => {
+      if (this.warming === warming) warming.cancel = this.nextTurn(step);
+    };
+    if (this.options.readAhead) void this.options.readAhead.then(begin);
+    else begin();
     return warming;
   }
 
@@ -926,7 +966,7 @@ export class TaskProtocol {
         const part = warming.parts.next();
         if (part.done) return part.value;
       }
-    }, [...warming.held.values()]);
+    }, warming.held);
   }
 
   /** The host's own facts a view reads, which no write of the row reports. */

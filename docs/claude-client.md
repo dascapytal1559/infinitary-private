@@ -65,6 +65,9 @@ Both login paths bypass the credential cache when taking the before and after re
 Those reads keep prompting disabled; ordinary health and allowance reads retain their modification-date cache.
 A second Sign in while one is open is refused in a sentence, and a sign-in asks macOS nothing itself.
 When that sign-in ends with no reason, as the client's bare "Login failed: " when it cannot reach Claude, the person is told Claude failed: on this computer, to check its internet connection and try again (`claudeLoginUnfinishedText`); on a computer that runs work, to try again with the code Claude's sign-in page shows.
+When the client itself died in Node.js before signing in, its error stream ends in Node's footer ("Node.js v24.14.1") after a stack trace, whose last lines are no reason.
+Then the person is told Claude Code on this computer, or there, stopped with an error before it could sign in, with the stack's error line, such as "Error: Cannot find module ...".
+It also tells them to reinstall or update Claude Code there (`accountsClaudeLoginCrashed`, `accountsClaudeLoginCrashedThere`, #1701).
 Neither sends the person to /login in the Terminal's Claude Code: that signs in `~/.claude`, and every sign-in here goes into the account's own folder.
 
 ### Each Claude account's own folder
@@ -77,7 +80,10 @@ The same Claude account cannot connect twice: a sign-in whose login (the account
 Disconnecting an account signs its own folder out with the client's `auth logout` and removes the folder; the Terminal's login is never touched.
 
 Every session, the allowance meter and each health read of an account use its folder (`configDirOf`, `claudeStoreDirOf`).
-The meter reads each login live, by its exact Keychain item name only, to ask Anthropic's usage endpoint, through the same trusted read the Terminal's item uses, which accepts only Claude Code's own item names (`isClaudeCodeService`), so no macOS dialog appears.
+The meter asks Anthropic's usage endpoint with the account's own login.
+Keychain reads name its exact item and accept only Claude Code's own item names (`isClaudeCodeService`).
+On a first mate's Mac, paired and unattended reads use only a login the app already holds and can still match to the store.
+Otherwise the installed client reads the allowance when the folder is free (`docs/quota.md`).
 Who is signed in and which plan come from the client's own status of that folder.
 The person's own `~/.claude` still supplies their instructions, skills, plugins and company setup: the app reads those from `~/.claude` itself and serves them, sessions run with `settingSources: []`, and access and company settings are read from `~/.claude/settings.json`, whichever folder holds the login.
 
@@ -108,7 +114,17 @@ A sign-in card a turn raises, a crewmate's or the first mate's, names the accoun
 When a spent allowance cuts an account there off (`no_headroom`), each started task there still bound to it moves by itself between turns, with its conversation, to the account of that computer's own with the most room that serves its model and allows its project, ranked by room alone as on this Mac (`compareRunOutRoom`), never to this Mac's or another computer's (`claudeRunOutTarget`, `AccountSelector.runOutTarget`, `TaskMoves.switchAccount`), and its timeline and the feed say so.
 When no account there its project allows has room, the task waits; a switch card names the computer and offers only an account there with room its project allows (`AccountSelector.roomElsewhere`).
 A computer that has said nothing of its sign-ins since a restart keeps its cards until it does, and one the home lets go takes them with it.
-Each sync of the cards and moves, on the tick or after a change to the task record, runs inside one read projection of the task record and the facts it composes (`TaskService.readProjection`), so it narrows each computer's last report once, however many tasks wait on a spent account there, and it reads each computer's sign-ins once, however many accounts it asks about: this Mac's read opens each Claude account's folder record.
+Each sync of the cards and moves,
+on the tick or after a change to the task record,
+runs inside one read projection of the task record and the facts it composes (`TaskService.readProjection`),
+so it narrows each computer's last report at most once,
+however many tasks wait on a spent account there,
+and it reads each computer's sign-ins once,
+however many accounts it asks about.
+A change to the task record looks only for work to move off a spent account:
+while no account is spent it opens no Claude account's folder record (`AccountNow.onTerminalLogin`,
+read when a card asks) and reads no kept model list (`DeviceSignIns.lastSaidAccounts`),
+and the cards' own look on the tick opens each folder record once.
 A sign-in there that lapsed raises the same sign-in-again card as this Mac's, from the allowance reading that computer took, naming where it is (`syncSignInAgainCards`).
 
 ### Moving work between Claude accounts
@@ -138,7 +154,12 @@ The sign-in leg of `claudeLoginProbe.test.ts` is opt-in with `INFINITARY_CLAUDE_
 Moved verbatim from `AGENTS.md` on 2026-09-24; `docs/README.md` lists this page.
 
 - Every `@anthropic-ai/*` import stays behind `src/core/claude/`, the same fence Pi has (Biome `noRestrictedImports`).
-  The Claude client is the one the person INSTALLED (F14, captain lock 2026-09-20: "assume / require the user has already installed claude code cli"): the app ships no copy and downloads none - `electron-builder.yml` `files` excludes the SDK's platform packages (one ~300 MB binary each), `tests/release-contract.test.ts` pins the exclusion and `scripts/verify-app.sh` fails a bundle that carries one.
+  The Claude client is the one the person INSTALLED (F14,
+  captain lock 2026-09-20:
+  "assume / require the user has already installed claude code cli"):
+  the app ships no copy and never fetches one on sign-in (a separate Install task runs the vendor’s installer only on the person’s click,
+  `docs/subscriptions-tab.md`) - `electron-builder.yml` `files` excludes the SDK's platform packages (one ~300 MB binary each),
+  `tests/release-contract.test.ts` pins the exclusion and `scripts/verify-app.sh` fails a bundle that carries one.
   `resolveClaudeExecutable` (`src/core/claude/claudeCli.ts`) finds the installed client at the installers' known homes (`~/.local/bin/claude` first, the native installer's symlink that survives its own updates, and on Windows `%APPDATA%\npm` and the folders `winget install Anthropic.ClaudeCode` uses), then on `PATH`, in each folder looking also for the client an `npm install -g` keeps under it (`node_modules/@anthropic-ai/claude-code/bin/claude.exe`), since on Windows npm's folder holds only launchers a spawn without a shell cannot start, then, on macOS and Linux, through one bounded login-shell lookup (`primeClaudeExecutable`) - never through the SDK's copy in `node_modules`.
   On Windows the home-relative homes sit under the profile (`%USERPROFILE%`), where Anthropic's PowerShell and CMD installers put `claude.exe`, and then under `HOME` when it names another folder, as Git for Windows, MSYS2 and Cygwin users often set it (`homeFolders`, `src/core/userBin.ts`); the installer folders every child's search path ends with (`installerDirs`) read the same homes.
   WinGet's folders are WinGet's `Links` folder and the package's own folder `Packages\Anthropic.ClaudeCode_<source>`, under `%LOCALAPPDATA%\Microsoft\WinGet` for the person's own install and under `%ProgramFiles%\WinGet` for one with `--scope machine`; WinGet also saves the one it uses to Windows' saved `Path`, and checking them by name finds a WinGet install even where no saved `Path` is read: when Windows will not build it, or in a run whose settings file names its folders (#2133).
@@ -172,7 +193,10 @@ Moved verbatim from `AGENTS.md` on 2026-09-24; `docs/README.md` lists this page.
     Any future vendored binary needs the same treatment.
   - **The account's own Claude login is the authority on whether it is signed in, not the client probe.**
     Every way a spawned third-party binary can fail looks identical to `loggedIn: false`, and the vault turns that into a red badge, a sign-in card AND the removal of every one of the provider's models from the routing pool (`availableModelsByAccount` gates non-Pi backends on `connected === true`).
-    `ClaudeAuthBackend.status` and the allowance use the same `readClaudeStore` result (`claudeQuota.ts`): the file in the account's folder or that folder's Keychain item (the bare `Claude Code-credentials` for the Terminal's `~/.claude`), with its token, advisory expiry and current config identity.
+    `ClaudeAuthBackend.status` and the allowance share one store reader (`claudeQuota.ts`):
+    the file in the account's folder or that folder's Keychain item (the bare `Claude Code-credentials` for the Terminal's `~/.claude`),
+    with its token,
+    advisory expiry and current config identity.
     Health reads silently and shares the modification-date cache with allowance; it has no client status poll, proactive renewal, separate evidence, expiry peek or stamp read.
     Only an absent credential is a sign-out; saved access and refresh expiry dates never establish one.
     A file that cannot be read is not absent, but a file that parses and holds no login is, and so is a Keychain item that parses and holds none: Claude Code leaves one behind when its sign-out keeps other entries or a refused renewal blanks its tokens.
@@ -464,7 +488,13 @@ A review's usage row shares its crewmate's task id but names its question, so th
 
 Every Claude session enables auto-compaction through the app's flag settings, including one reopened from a saved conversation.
 `claudeCompactionSettings` sets `autoCompactEnabled: true` and `autoCompactWindow`: the summary point plus the first mate's 8,192-token answer allowance and the client's 13,000-token compaction buffer, 321,192 at the app's own 300,000-token point (`SESSION_COMPACTION_TOKENS`).
-A rolling session reads the point the person chose in Settings → Intelligence when it attaches (`docs/firstmate-runaway-hardening.md`, "Conversation length"); "Each model's limit" sets no window, so the client's own applies, and price steps are Pi's alone to read.
+A rolling session reads the point the person chose in Settings → Intelligence when it attaches (`docs/firstmate-runaway-hardening.md`,
+"Conversation length");
+the first mate's client is started again between turns once its point moved by 25,000 tokens or more,
+since a running client accepts a new window through `applyFlagSettings` and ignores it;
+"Each model's limit" sets no window,
+so the client's own applies,
+and price steps are Pi's alone to read.
 The client clamps that window to the model's own context window, so a smaller model compacts earlier without a second catalog in the app.
 The session environment removes `DISABLE_AUTO_COMPACT`, `DISABLE_COMPACT`, `CLAUDE_CODE_AUTO_COMPACT_WINDOW`, `CLAUDE_AUTOCOMPACT_PCT_OVERRIDE` and `CLAUDE_CODE_BLOCKING_LIMIT_OVERRIDE`, so a person's shell cannot disable or enlarge this app-owned budget.
 The person's Claude configuration stays untouched.
@@ -479,7 +509,11 @@ The client writes each fold's summary itself, with a nine-section prompt built f
 The first mate's seat carries its own summary instructions (`FIRSTMATE_SUMMARY_INSTRUCTIONS`, `src/core/prompts/firstmateSummary.ts`) as `summaryInstructions` on its session spec, and a Claude session hands them to each fold through a `PreCompact` hook's `systemMessage` (`claudeSummaryInstructions`).
 The client adds that text to the end of its summary prompt under "Additional Instructions", on the automatic fold as on `/compact`.
 The summary call also carries the session's system prompt, but a model folding a conversation near 300,000 tokens follows the prompt's nine sections over instructions that only the system prompt holds, so the seat's instructions ride the hook.
-They keep the captain's live asks in the captain's words, promises and waiting steps, work in flight and the captain's rulings, in up to 6,000 tokens, and leave task state to the complete context, the open-work read and the task record.
+They keep the captain's live asks in the captain's words,
+promises and waiting steps,
+work in flight and the captain's rulings,
+in up to 6,000 tokens,
+and leave task state to the context after the fold and the task record.
 Crewmates keep the client's default summary, and Pi writes its own.
 `claudeFirstmateSummary.integration.test.ts` drives the real boxed client through the seat to an automatic fold and finds the instructions at its prompt's end; the words were tuned on the fold summary evaluation (`docs/account-evaluation.md`, "Fold summary evaluation").
 
@@ -520,6 +554,8 @@ The list lets the first mate read every page in one round of calls, which the se
 An answer whose list would fill more than half a page leaves it out and is read page by page through `nextOffset`.
 `read_more` reads a page from the copy the seat's tools keep, the newest 16 long answers, so reading on never runs the tool again; an answer no longer kept is named, and the first mate calls its tool again.
 Every client serves `read_more`, so the tool list is the same whichever client holds the seat.
+One read of where projects live never arrives in pages: past 200,000 characters it is refused, naming the fields to ask for (`docs/integrations.md`, "GitHub").
+A line of several commands is still paged once its joined answers pass the limit.
 Crewmates keep their own path above: they have file tools.
 
 ## A policy that turns bypass off

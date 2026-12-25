@@ -21,7 +21,6 @@ import { appPathsFor } from "../paths";
 import type { AccountVault } from "../pi/accountVault";
 import { PiAccountBackend } from "../pi/piAccountBackend";
 import { PiAuthService } from "../pi/piAuth";
-import { standInProviders } from "../pi/providerAddress";
 import { quotaEntryForPiProvider } from "../quota/auth";
 import { stampSnapshot } from "../quota/creditsSwitch";
 import { createQuotaHttp, type QuotaHttp } from "../quota/http";
@@ -67,6 +66,8 @@ export type ComputerAccounts = {
   antigravityMoved?: () => AntigravityMoved | undefined;
   speedCapabilities?: (accountId: string, id: string) => readonly CrewSpeed[] | undefined;
   speedExpiresAt?: (accountId: string, id: string) => number | undefined;
+  /** Until when an account's list here names Persistent for a model (`ServedModels.persistentUntil`). */
+  persistentUntil?: (accountId: string, id: string) => number | undefined;
   /** Keeps a faster crew reply's served speed for the sign-ins report (`ServedModels.noteServedSpeed`). */
   noteServedSpeed?: (accountId: string, id: string, speed: CrewSpeed) => void;
   /** What this computer can sign in to, with why it cannot (Claude Code not installed). */
@@ -162,8 +163,6 @@ export async function startComputerAccounts(
   const accountsDir = join(options.dataDir, "accounts");
   const baseDir = join(options.dataDir, "pi-base");
   const standIns = readStandIns(options.packaged ?? false, process.env);
-  // Before the first Pi runtime here, as the home does (`createServices`).
-  standInProviders(standIns.providerOrigin);
   const base = await PiAuthService.create({
     authDir: baseDir,
     authPath: join(baseDir, "auth.json"),

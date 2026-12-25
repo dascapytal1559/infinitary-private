@@ -1,27 +1,4 @@
 ---
-source:
-  start:
-    "363a59988a0fbe60"
-  "#where-runbooks-live":
-    "7581826fda5a4a25"
-  "#turn-a-runbook-on-or-off":
-    "4a743c64bda75e82"
-  "#the-built-in-runbooks":
-    "c2a98d4013104fb3"
-  "#read-a-runbook":
-    "24bd42779c54ae45"
-  "#make-your-own":
-    "402f28dff2721f4f"
-  "#make-a-built-in-runbook-yours":
-    "33383ed4e56637b8"
-  "#add-a-runbook-someone-shared":
-    "24de0545b998b9a5"
-  "#a-runbook-from-a-project":
-    "ce40ee6e52aa7420"
-  "#from-another-computer":
-    "c3b48cdcab31fb00"
-  "#use-the-keyboard":
-    "5a468dbc69944e02"
 title: Leitfäden
 description: Die geschriebene Anleitung, der dein erster Offizier und deine Crew bei bestimmten Arten von Arbeit folgen – und wie du sie ein- oder ausschaltest, liest und eigene erstellst oder hinzufügst.
 ---
@@ -30,8 +7,8 @@ Ein Leitfaden ist eine geschriebene Anleitung, der dein erster Offizier und dein
 Er besteht aus Worten, Beispielen und Bildern und führt auf deinem Computer nichts aus.
 Infinitary bringt eigene Leitfäden mit, und du kannst weitere erstellen oder hinzufügen.
 
-<img class="picture-dark" src="/pictures/runbooks-dark.webp" alt="Einstellungen, Bereich „Leitfäden“: die Liste „Mitgeliefert“ mit Gängige Abläufe, Lieferurteil, Testregeln, Sorgfaltsstufen, Commit- und PR-Namen, Programme und Kleine Projekte, jeweils mit einer kurzen Beschreibung, einer Schaltfläche „Ansehen“ und einem eingeschalteten Schalter." width="1168" height="618" />
-<img class="picture-light" src="/pictures/runbooks-light.webp" alt="Einstellungen, Bereich „Leitfäden“: die Liste „Mitgeliefert“ mit Gängige Abläufe, Lieferurteil, Testregeln, Sorgfaltsstufen, Commit- und PR-Namen, Programme und Kleine Projekte, jeweils mit einer kurzen Beschreibung, einer Schaltfläche „Ansehen“ und einem eingeschalteten Schalter." width="1168" height="618" />
+<img class="picture-dark" src="/pictures/runbooks-dark.webp" alt="Einstellungen, Bereich „Leitfäden“: die Liste „Mitgeliefert“ mit Gängige Abläufe, Lieferurteil, Testregeln, Sorgfaltsstufen, Commit- und PR-Namen, Aufgeräumte Oberfläche und Programme, jeweils mit einer kurzen Beschreibung, einer Schaltfläche „Ansehen“ und einem eingeschalteten Schalter." width="1264" height="642" />
+<img class="picture-light" src="/pictures/runbooks-light.webp" alt="Einstellungen, Bereich „Leitfäden“: die Liste „Mitgeliefert“ mit Gängige Abläufe, Lieferurteil, Testregeln, Sorgfaltsstufen, Commit- und PR-Namen, Aufgeräumte Oberfläche und Programme, jeweils mit einer kurzen Beschreibung, einer Schaltfläche „Ansehen“ und einem eingeschalteten Schalter." width="1264" height="642" />
 
 ## Wo die Leitfäden liegen {#where-runbooks-live}
 
@@ -60,7 +37,7 @@ Ein ausgeschalteter Leitfaden leitet niemanden an, bleibt aber in der Liste, dam
 ## Die mitgelieferten Leitfäden {#the-built-in-runbooks}
 
 Die meisten mitgelieferten Leitfäden sind anfangs eingeschaltet.
-Sechs sind anfangs aus, bis du sie einschaltest: **Gebündelte Pull Requests**, **Pull-Request-Kommentare**, **Herzschlag**, **Computer aufräumen**, **Erweiterte Architektur** und **Formale Verifikation**.
+Sieben sind anfangs aus, bis du sie einschaltest: **Gebündelte Pull Requests**, **Pull-Request-Kommentare**, **Herzschlag**, **Selbstverbesserung**, **Computer aufräumen**, **Erweiterte Architektur** und **Formale Verifikation**.
 **Computer aufräumen** ist nur bei einer neuen Installation anfangs aus: Wenn du Infinitary schon vorher benutzt hast, bleibt es so eingestellt, wie du es hattest.
 
 - **Gängige Abläufe**: wie dein erster Offizier an Planung, Bau, Fehlerbehebung und Recherche herangeht.
@@ -70,6 +47,9 @@ Sechs sind anfangs aus, bis du sie einschaltest: **Gebündelte Pull Requests**, 
   Siehe [Sorgfalt](/de/tasks-and-crewmates/#rigor).
 - **Commit- und PR-Namen**: wie Commits, Pull Requests und Arbeits-Branches benannt werden.
   Die Crew folgt zuerst den Projektanweisungen und den geltenden dauerhaften Vorgaben. Der Leitfaden liefert Standardwerte; Muster in älteren Leitfäden führen nicht zur Ablehnung eines Namens.
+- **Aufgeräumte Oberfläche**: was eine Ansicht aufgeräumt hält, etwa jede Angabe nur einmal zu zeigen und jeder Ansicht einen Hauptknopf zu geben.
+  Ein Crewmitglied liest ihn, wenn seine Arbeit ändert, was man sieht, und ein Review einer solchen Änderung sucht nach denselben Fehlern und gibt kleine zur Behebung zurück.
+  Er erreicht nur Projekte mit Dateien, aus denen Oberflächen gemacht sind, und neue Projekte mit höchstens zehn Dateien, sodass andere Projekte nichts dafür zahlen.
 - **Programme**: Bei Arbeit, die sich per Skript aufteilen lässt, schreibt ein Crewmitglied ein kurzes Skript, das jeden Teil als eigene Aufgabe anlegt.
 - **Kleine Projekte**: wie dein erster Offizier kleine Projekte zum Spaß oder für den privaten Gebrauch einrichtet.
   Siehe [Worum du bitten kannst](/de/what-you-can-ask-for/#a-small-project-for-fun).
@@ -87,6 +67,9 @@ Sechs sind anfangs aus, bis du sie einschaltest: **Gebündelte Pull Requests**, 
   Siehe [Ein Schritt, der auf Arbeit wartet](/de/tasks-and-crewmates/#a-step-that-waits-on-work).
 - **Herzschlag**: Wenn Arbeit zu warten beginnt und nichts sie zur Sprache bringt, oder nach langer Ruhe, sieht dein erster Offizier die wartende Arbeit durch, bringt sie voran oder fragt dich einmal.
   Er bringt eine Automatisierung mit, die du in Einstellungen → **Automatisierung** pausieren kannst; schaltest du den Leitfaden aus, verschwindet sie.
+- **Selbstverbesserung**: Rückblicke darauf, wie deine Arbeit lief, die Änderungen an deinem Setup vorschlagen, jeder auf einer Karte, auf der du für jeden Befund wählst, was passiert.
+  Er bringt einen wöchentlichen Crew-Rückblick am Montagmorgen mit und eine Planungskarte, auf der dein erster Offizier jedem deiner Code-Projekte einen Entwicklungs-Rückblick, einen Architektur-Rückblick und eine Backlog-Pflege anbietet, jeden an seinem eigenen Wochentag.
+  Ein Rückblick liest nur und ändert nichts, bis du wählst; schaltest du den Leitfaden aus, verschwinden seine Automatisierungen.
 - **Computer aufräumen**: ein Blick, der nur liest, nachdem du zugestimmt hast, und eine Karte, auf der du wählst, welche Überbleibsel gestoppt werden.
   Siehe [Worum du bitten kannst](/de/what-you-can-ask-for/#a-look-at-a-computer-under-strain).
   Solange es an ist, beobachtet Infinitary auch den macOS-Dateiänderungsdienst auf jedem Mac und zeigt eine Karte, wenn er zu viel Speicher belegt, die **Neu starten und im Blick behalten** anbietet; solange es aus ist, prüft Infinitary diesen Dienst gar nicht.
@@ -130,6 +113,8 @@ Eine Änderung an einem Leitfaden dort erreicht deinen ersten Offizier und deine
 Ein eigener Leitfaden kann Automatisierungen mitbringen, etwa „Erstelle einen Leitfaden, der jeden Montagmorgen meine Woche durchsieht.“
 Solange er eingeschaltet ist, steht jede davon in Einstellungen → **Automatisierung** als zum Leitfaden gehörend, und du kannst sie dort pausieren.
 Schaltest du den Leitfaden aus, verschwinden sie, und schaltest du ihn wieder ein, kommen sie mit ihrem Verlauf zurück.
+
+Ein Leitfaden zu einer bestimmten Art von Dateien kann sich auf die Projekte beschränken, die sie haben, etwa „Erstelle einen Leitfaden mit unseren Datenbankregeln, nur für Projekte mit SQL-Dateien, und lass Reviews sie prüfen, wenn eine Änderung eine davon berührt.“
 
 Ein Leitfaden kann Merge-Karten auch einen eigenen Abschnitt hinzufügen.
 Er hält in seinem eigenen Ordner ein Schema für das, was das Crewmitglied angibt, und je eine Vorlage für die Karte und den Pull Request.

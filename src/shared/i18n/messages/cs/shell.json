@@ -129,6 +129,13 @@
   "shellProjectMoreMenu": "Další projekty",
   "shellProjectPillWords": "{name} · čeká na vás: {waiting} · probíhá: {working} · nečinné: {idle}",
   "shellProjectShowAll": "Zobrazit všechny projekty",
+  "shellProjectWaitingElsewhere": {
+    "plural": "count",
+    "one": "{count} čeká jinde",
+    "few": "{count} čekají jinde",
+    "many": "{count} čeká jinde",
+    "other": "{count} čeká jinde"
+  },
   "shellPromptCheckConnection": "nejdřív zkontrolujte připojení",
   "shellPromptConnectFirst": "nejdřív připojte předplatné",
   "shellPromptFirstTask": "zadejte svému prvnímu důstojníkovi úkol",
@@ -169,6 +176,7 @@
   "shellTopBarSettings": "Nastavení",
   "shellTopBarWrapped": "Wrapped {year}",
   "shellTranscribeFailed": "Přepis se nepodařil. Psát můžete i tak.",
+  "shellTranscribeGraphicsMemory": "Diktování potřebuje asi 2,5 GB paměti grafické karty, víc, než má tento počítač volné. Psát můžete i tak.",
   "shellUpdateAlpha": "Alfa aktualizace",
   "shellUpdateAvailable": "Je k dispozici aktualizace: {version}",
   "shellUpdateInstall": "Nainstalovat",

@@ -122,13 +122,13 @@
   "uiTaskFactsDifficulty": "Schwierigkeit",
   "uiTaskFactsFoldedDone": {
     "plural": "count",
-    "one": "{count} erledigt",
-    "other": "{count} erledigt"
+    "one": "{count} fertig",
+    "other": "{count} fertig"
   },
   "uiTaskFactsFoldedMore": {
     "plural": "count",
-    "one": "{count} weiterer",
-    "other": "{count} weitere"
+    "one": "noch {count}",
+    "other": "noch {count}"
   },
   "uiTaskFactsModel": "Modell",
   "uiTaskFactsNow": "Jetzt",
@@ -143,6 +143,14 @@
   "uiTaskFactsPriority": "Priorität",
   "uiTaskFactsProgress": "Fortschritt",
   "uiTaskFactsProject": "Projekt",
+  "uiTaskFactsPullChecksFailed": "Überprüfungen fehlgeschlagen",
+  "uiTaskFactsPullChecksMergedOutside": "Überprüfungen: außerhalb der App zusammengeführt",
+  "uiTaskFactsPullChecksPassed": "Überprüfungen erfolgreich",
+  "uiTaskFactsPullChecksRunning": "Überprüfungen laufen",
+  "uiTaskFactsPullChecksUnread": "Überprüfungen noch nicht gelesen",
+  "uiTaskFactsPullCloses": "Zusammenführen schließt die Aufgabe",
+  "uiTaskFactsPullMerged": "zusammengeführt",
+  "uiTaskFactsPullRequests": "Pull Requests",
   "uiTaskFactsReadDaysBefore": "{days} Tg. vorher gelesen",
   "uiTaskFactsReadHoursBefore": "{hours} Std. vorher gelesen",
   "uiTaskFactsReadJustBefore": "kurz vorher gelesen",

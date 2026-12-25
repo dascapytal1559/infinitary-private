@@ -1,49 +1,4 @@
 ---
-source:
-  start:
-    "9d7e569be61670c2"
-  "#the-stack":
-    "82d05670c5b68780"
-  "#which-project-a-card-is-about":
-    "18593b55bd1241fb"
-  "#the-list":
-    "6996f6c16f6be832"
-  "#side-by-side-on-a-wide-window":
-    "2de24cc20d9b6468"
-  "#notes-and-decisions":
-    "bf6b3aee1900440d"
-  "#answering-a-decision":
-    "27659f570cb7b6b8"
-  "#old-and-new-wording":
-    "c05bed1b00287465"
-  "#the-reply-field-and-the-thread":
-    "67b0cfee6769e562"
-  "#pointing-at-part-of-a-card":
-    "17ae29046cff3be6"
-  "#pointing-at-a-picture":
-    "fcd6ef23f15f740f"
-  "#putting-a-card-aside":
-    "3f369a46eb6e767b"
-  "#maximizing-a-card":
-    "85b900b8ab9b6012"
-  "#when-a-card-no-longer-fits":
-    "2a9d4b6117d1c840"
-  "#finding-words-in-a-card":
-    "e60b2c150ee7b36d"
-  "#links-in-a-card":
-    "385e226415cbfc72"
-  "#copying-text-from-a-card":
-    "5d35743894a1d425"
-  "#sharing-a-card":
-    "763d878c61598082"
-  "#merge-cards":
-    "ca9b40f4c0f82ef9"
-  "#critique-a-plan":
-    "077a735317ee534d"
-  "#things-only-you-can-do":
-    "257cc73a6f13b1cc"
-  "#past-cards":
-    "db44c21a731ab8a2"
 title: 卡片和决定
 description: 你的大副和船员们如何以卡片的形式给你带来回答和决定，以及如何回应它们。
 ---
@@ -165,6 +120,9 @@ Esc 会回到你来自的那一列；只有两列时，在对话中按 Esc 会�
 作者处理你的回复时，卡片会留在原位。
 船员在完成后会重绘一次它的卡片。
 
+在有人回复船员的卡片之前，只要该船员在工作，输入框上方就会显示一行 **处理中**，以及它正在做的事。
+按下该行即可查看船员的对话。
+
 当你在讨论里的话决定了一张决定卡片所问的事，卡片的作者可以把自己的回答标为定下了这张卡片。
 卡片的选项随之消失，卡片仍留在你面前，标着“已按你的回复定下”、所定的内容和一个 **关闭**。
 你的话会作为这张卡片的答案保留，同一个问题不会再被问一次。
@@ -225,6 +183,8 @@ Esc 会回到你来自的那一列；只有两列时，在对话中按 Esc 会�
 
 - **把卡片放到一边**：⇧⌘M（Linux 和 Windows 上为 Ctrl+Shift+M）。
 - **把所有卡片放到一边或拿回来**：⌥⇧⌘M（Linux 和 Windows 上为 Ctrl+Alt+Shift+M）。
+
+聚焦于一个项目时，**把所有卡片放到一边或拿回来** 只拿回这个项目的卡片和大副自己的卡片；选择 **所有项目** 即可拿回每张放到一边的卡片。
 
 要把卡片拿回来，请在“任务”中点击它的任务。
 你的大副只在你要求时才把卡片放到一边，也可以把一张或全部卡片拿回来。
@@ -297,7 +257,9 @@ Esc 会回到你来自的那一列；只有两列时，在对话中按 Esc 会�
 它讲述这个改动的说明：为什么改、改了什么、核对了什么。
 
 **改动前后的图片。**
-改动涉及的每个界面都会并排显示它之前的样子和之后的样子。
+改动涉及的每个界面显示为一张被一条线分开的图片，左边是之前，右边是之后。
+把指针移到图片上，或用手指横向拖动，线就会跟着走；用键盘时，方向键可以移动它。
+点图片上方的 **并排**，可以改为并排显示这个界面的之前和之后。
 新界面只显示“之后”。
 点击图片可以查看大图，还可以[指向图片上的某个位置](#pointing-at-a-picture)。
 在大图中，用方向键或两侧的箭头可以浏览卡片上的每张图片，同一个界面的之前和之后只差一次按键。

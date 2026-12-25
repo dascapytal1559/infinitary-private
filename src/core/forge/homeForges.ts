@@ -80,6 +80,8 @@ export type HomeForges = {
    * can open it.
    */
   accountToAdd: (origin: string) => Promise<AccountToAdd>;
+  /** Reads the person's star on the project when one is due (`StarRead`); settles whatever GitHub answers. */
+  readStar: () => Promise<void>;
   /** The integrations read the github.com sign-in: each change to the sign-ins is one of theirs. */
   attachIntegrations: (changed: () => void) => void;
   /**
@@ -149,6 +151,7 @@ export function startHomeForges(options: {
   let onForgeHealth: (change: ForgeHealthChange) => void = () => {};
   let onForgeRenewed: (key: string) => void = () => {};
   let integrationsChanged: () => void = () => {};
+  let starRead: StarRead | undefined;
   // The projects a sign-in serves: each on its host whose account it holds (`keyServing`).
   const projectsServedBy = (key: string) => {
     const forgeHost = hostOfSignInKey(key);
@@ -461,6 +464,9 @@ export function startHomeForges(options: {
       );
       return picked.kind === "none" ? { kind: "none", host: forgeHost } : picked;
     },
+    readStar: async () => {
+      await starRead?.read();
+    },
     attachIntegrations: (changed) => {
       integrationsChanged = changed;
     },
@@ -472,10 +478,10 @@ export function startHomeForges(options: {
       resumeProjectSetups,
       signInReads,
     }) => {
-      // The release note's star ask (docs/release-notes.md "The star ask"):
-      // read whenever the github.com sign-in reads ok, so the next note,
-      // built offline at startup, knows the answer.
-      const starRead = new StarRead({
+      // The star ask (docs/release-notes.md "The star ask"): read whenever
+      // the github.com sign-in reads ok, so the next note, built offline at
+      // startup, knows the answer, and when Settings' Community tab opens.
+      const star = new StarRead({
         store: settings,
         signedIn: () => forgeSignIns.stateOf(forgeSignIns.keyOn(GITHUB_COM) ?? GITHUB_COM) === "ok",
         get: (path) => {
@@ -485,6 +491,7 @@ export function startHomeForges(options: {
         },
         now: Date.now,
       });
+      starRead = star;
       const waitingChangesOn = (key: string): number => {
         const onHost = new Set(projectsServedBy(key).map((repo) => repo.id));
         return tasks
@@ -549,7 +556,7 @@ export function startHomeForges(options: {
         } else if (change.to === "none") {
           supervisor.cards.hostCards.clearAuthDecisionCard(cardId);
         }
-        if (key === forgeSignIns.keyOn(GITHUB_COM) && change.to === "ok") void starRead.read();
+        if (key === forgeSignIns.keyOn(GITHUB_COM) && change.to === "ok") void star.read();
         const note = forgeHealthNoteLine(
           { ...change, name: accountPlace(change.name, key, change.login) },
           projectsOnForge(key),

@@ -180,6 +180,13 @@ const CARD_AUTHORING_PARTS: readonly InstructionPart[] = [
   composing(
     'A working-copy picture is an <img> whose src is its working-copy-relative path - a PNG, JPEG or WebP - and whose alt says what it proves, beside the sentence it illustrates; the host shows it fitted and whole. Pictures in one <figure class="inf-pictures"> are a group: the first large, the rest thumbnails, a <figcaption> as caption. A card holds up to 64 MB of pictures; never encode one into the body or name one by URL.',
   ),
+  // INF-16998's approved plan, scope "any marked pair": the bridge draws a
+  // marked pair as one picture split by a line, and the card check refuses a
+  // marked figure that is not exactly two pictures.
+  composing(
+    "A view's Before and After pictures sit in one <figure data-inf-compare> of exactly two <img>, Before first; the app draws them as one picture split by a line.",
+  ),
+  crewOnly("On a merge card the pair sits under After and stands for that view's Before picture."),
   "Prose uses theme tokens, --font-mono and inf-mono, inf-muted, inf-grid and inf-panel classes, and goes in a <p>; inf-row sets its children side by side, for chips and controls; <details> takes a <summary>, <mark> holds the one thing to notice, <kbd> a key.",
   // INF-6293: the tradeoff chart is one shared block, said here once for
   // every author and card; a review or pull request comment card adds only
@@ -392,7 +399,7 @@ const HANDOFF_PARTS: readonly InstructionPart[] = [
     "Separate what must wait from the work that establishes its condition. Read the source decision and reports: a recommendation grants nothing. For an agreed future step, look for its actual owner, including queued work, after-merge steps and event watches. Leave a working handoff alone. If none owns it and its scope and cost are covered, arrange it in this turn. Cite the source decision in the goal. Queue one ordinary task when-ready with blocked_by; if the check runs against merged main, include that prerequisite in needs_merge in the same call. Use an after-merge step or an outside event watch when that is the trigger, or assign a task to yourself for work only you can do. Verify the saved owner and trigger. If authority is missing, reuse a reachable question or ask once about just the uncovered scope or cost. When the check ends, read its verdict before applying the existing start rules: neither a merge nor a closed task is a pass. Do not lift a stop to arrange the check.",
   ),
   plansOnly(
-    "An explicit hold remains a hold: resolve its concrete prerequisite, record link_tasks blocks from it to the successor in this turn, and keep the successor on request. Record waits, never invent one.",
+    "A hold the captain stated remains a hold: resolve its concrete prerequisite, record link_tasks blocks from it to the successor in this turn, and keep the successor on request. Record waits, never invent one.",
   ),
   readBy(
     ["firstmate", "answer", "basis"],
@@ -598,9 +605,9 @@ export const CARD_PARAMS = {
   firstmateSignsOff:
     "With reply alone and answers_message on your own card: ends it as read, as Done does, so the message it answers counts it. close_card withdraws it and answers nothing.",
   firstmateSettles:
-    "With reply alone and answers_message on your own decision whose choices the captain's words settled: what they decided, in a few words. Its choices go, and their message is its answer.",
+    "With reply alone and answers_message on your own decision, as CARD REPLIES says.",
   firstmatePutsOff:
-    "With reply alone and answers_message on your own card when the captain's words ask to see it later: the moment, as an action's until (kind date with at, an ISO time with its offset; close with task; event with integration, event and filter; or word). It leaves Waiting on you and the same card comes back then.",
+    "With reply alone and answers_message on your own card when the captain's words ask to see it later: the moment, as an action's until; a date's at carries its offset.",
   /**
    * Served to the first mate before any call, with the rule its refusal
    * carries (`ANSWERS_MESSAGE_REFUSAL_HINT`): a message's id written here

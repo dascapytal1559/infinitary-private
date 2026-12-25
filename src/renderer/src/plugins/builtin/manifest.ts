@@ -96,6 +96,7 @@ const SECTION_LABELS = {
   integrations: m.panelSettingsIntegrations,
   secrets: m.panelSettingsSecrets,
   devices: m.panelSettingsDevices,
+  community: m.panelSettingsCommunity,
   observe: m.panelSettingsObserve,
   fork: m.panelSettingsFork,
   knowledge: m.panelSettingsKnowledge,
@@ -172,6 +173,8 @@ export const builtinManifest: PluginManifest = wordAppPanels(
           // Your devices (docs/devices.md): what was added, each with Remove,
           // the link that adds a Mac, and the address a link sends it to.
           { id: "devices", label: SECTION_LABELS.devices(), order: 26, width: "wide" },
+          // The project on GitHub, Discord and X (docs/release-notes.md "The star ask").
+          { id: "community", label: SECTION_LABELS.community(), order: 28, width: "wide" },
           // Development and alpha builds (docs/dev-observe.md); the binding's gate decides.
           { id: "observe", label: SECTION_LABELS.observe(), order: 30, width: "wide" },
           // Runbooks, Automation, Programs, Knowledge and the fork's Features stand

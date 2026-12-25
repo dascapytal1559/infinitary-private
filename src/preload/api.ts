@@ -367,6 +367,10 @@ export function createApi(ipc: BridgeIpc, files: BridgeFiles): FirstmateApi {
         invoke("inf:devices:set-ability", deviceId, ability, on),
       setScheduler: (computerId, on, startWaiting) =>
         invoke("inf:devices:set-scheduler", computerId, on, startWaiting),
+      setHours: (target, hours) =>
+        readableRequest("inf:devices:set-hours", () =>
+          invoke("inf:devices:set-hours", target, hours),
+        ),
       keep: (deviceId) => invoke("inf:devices:keep", deviceId),
       updateLater: (deviceId) => invoke("inf:devices:update-later", deviceId),
       restart: (deviceId) => invoke("inf:devices:restart", deviceId),
@@ -420,6 +424,10 @@ export function createApi(ipc: BridgeIpc, files: BridgeFiles): FirstmateApi {
       nearby: (watching) => invoke("inf:devices:nearby", watching),
       onNearby: (listener) => subscribe("inf:devices:nearby", listener),
       addresses: () => invoke("inf:devices:addresses"),
+      macPrompt: (taskId) =>
+        taskId ? invoke("inf:devices:mac-prompt", taskId) : invoke("inf:devices:mac-prompt"),
+      stopCommand: (taskId, token) => invoke("inf:devices:stop-command", taskId, token),
+      screenSharing: () => invoke("inf:devices:screen-sharing"),
       onAddresses: (listener) => subscribe("inf:devices:addresses", listener),
       tailscale: () => invoke("inf:devices:tailscale:get"),
       tailscaleDevices: () => invoke("inf:devices:tailscale:devices"),
@@ -776,6 +784,10 @@ export function createApi(ipc: BridgeIpc, files: BridgeFiles): FirstmateApi {
         readableRequest("inf:models:reasoning:set", () =>
           invoke("inf:models:reasoning:set", key, slot, level),
         ),
+      setPersistentReasoning: (key, slot) =>
+        readableRequest("inf:models:reasoning:persistent:set", () =>
+          invoke("inf:models:reasoning:persistent:set", key, slot),
+        ),
       resetSlots: (providerId) =>
         readableRequest("inf:models:slots:reset", () =>
           providerId === undefined
@@ -832,6 +844,9 @@ export function createApi(ipc: BridgeIpc, files: BridgeFiles): FirstmateApi {
       list: () => invoke("inf:release-notes:list"),
       show: (version) => invoke("inf:release-notes:show", version),
       onChange: (listener) => subscribe("inf:release-notes", listener),
+    },
+    star: {
+      get: () => invoke("inf:star:get"),
     },
     cardLinks: {
       get: () => invoke("inf:card-links:get"),
@@ -920,9 +935,22 @@ export function createApi(ipc: BridgeIpc, files: BridgeFiles): FirstmateApi {
       callMoved: (callId, moveId, moved) => invoke("inf:call:moved", callId, moveId, moved),
       callEnd: (callId) => invoke("inf:call:end", callId),
       onCall: (listener) => subscribe("inf:call:live", listener),
+      sharedCall: () => invoke("inf:call:shared"),
+      onSharedCall: (listener) => subscribe("inf:call:shared", listener),
+      shareCall: (call) => invoke("inf:call:share", call),
+      askCall: (ask) => invoke("inf:call:ask", ask),
+      onCallAsked: (listener) => subscribe("inf:call:asked", listener),
     },
     auth: {
       providers: () => invoke("inf:auth:providers"),
+      missingClients: (deviceId) =>
+        deviceId
+          ? invoke("inf:auth:missing-clients", deviceId)
+          : invoke("inf:auth:missing-clients"),
+      installClient: (client, deviceId) =>
+        deviceId
+          ? invoke("inf:auth:install-client", client, deviceId)
+          : invoke("inf:auth:install-client", client),
       replyPrompt: (promptId, value, signInId) =>
         signInId
           ? invoke("inf:auth:prompt-reply", promptId, value, signInId)

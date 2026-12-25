@@ -221,6 +221,17 @@ function crewJobEnds(
   });
 }
 
+/** The session reads the prompt it was last handed, naming its order, as Pi does once its conversation holds it. */
+export function readPrompt(crewmate: FakeCrewmate): void {
+  const text = crewmate.promptCalls.at(-1) ?? "";
+  const order = crewmate.promptOrders.at(-1);
+  crewmate.emit({
+    type: "input_read",
+    textSha256: createHash("sha256").update(text).digest("hex"),
+    ...(order ? { order } : {}),
+  });
+}
+
 export function reboot(
   over: RebootOver,
   open: (spec: SessionSpec) => Promise<ModelSession>,
@@ -337,7 +348,7 @@ export type SetupExtras = {
   oldestRunningJob?: (
     taskId: string,
   ) => { jobId: string; command: string; startedAt: number } | undefined;
-  killJobs?: (taskId: string) => void;
+  killJobs?: (taskId: string, also?: { inLimit: true }) => void;
   /** The purge's holds on folders kept across a quit, over the harness's own database. */
   purgedFolders?: (
     db: ReturnType<typeof openInMemoryDatabase>,
@@ -507,6 +518,7 @@ export function catalogLessRouter(
       namedOfferings: (named: string) => namedAmong(models, named).map(offeringKey),
       namedSlots: (named: string) => namedAmong(models, named).flatMap((model) => slotsFor(model)),
       reasoningChoice: () => undefined,
+      persistentChoice: () => false,
       nameOf: () => undefined,
     } as unknown as import("@core/routing/modelSlots").ModelSlots,
   });
@@ -567,12 +579,16 @@ export function setup(crewmate: FakeCrewmate, extras: SetupExtras = {}) {
     installDependencies: vi.fn(async () => ({ outcome: "skipped" as const })),
     listTaskBranches: vi.fn(async () => [] as { branch: string; taskId: string }[]),
     retireTaskBranch: vi.fn(async () => ({ outcome: "removed" as const })),
+    // A project past the size of a new one that holds no screen, so a runbook naming `files` stays out.
+    projectFileNames: vi.fn(async () => Array.from({ length: 11 }, (_, n) => `src/meter${n}.ts`)),
     branchHead: vi.fn(async () => null as string | null),
     reviewChangedFiles: vi.fn(async () => ["src/meter.ts", "tests/meter.test.ts"]),
     reviewChangeReading: vi.fn(async () => "a".repeat(64)),
     // A task that follows its project's branch has no own base to measure from.
     taskReviewBase: vi.fn(async () => undefined as string | undefined),
     filesTree: vi.fn(async () => null as string | null),
+    // No commit past the default branch, so none is another task's approved version.
+    commitsUnder: vi.fn(async () => [] as string[]),
     changeLines: vi.fn(
       async () => null as import("@core/workspace/workspaceService").ChangeLineCount | null,
     ),
@@ -661,6 +677,7 @@ export function setup(crewmate: FakeCrewmate, extras: SetupExtras = {}) {
           // and no model is placed at one.
           holdsAtALevel: () => true,
           slotsOf: () => [],
+          persistentChoice: () => false,
           // It keeps no routing record, so an account-less start records nothing.
           recordNamedAccountless: () => {},
           // A move's evaluation, never recorded until it is committed.

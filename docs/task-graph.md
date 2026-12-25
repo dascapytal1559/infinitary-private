@@ -337,7 +337,12 @@ Where the host reads the part's version - its review commission, its merge card 
 Its review, line count and story then read its own difference against the moved version, and a re-review after a passed review lines up its own commits against that version.
 A merge card, whether shown with `show_merge_card` or `emit_card`, at a version that does not hold the newest approved version under it is refused in the batch line's own words (`LEFT_OUT_WORDS.behindBase`), since the batch would leave it out; a version this computer cannot read is left to the batch line.
 A version rebuilt on a batch version that carries the part's newest approved version holds that version through the batch and is not refused (`versionsCarrying`, docs/forge.md, "A change rebuilt on an open batch"); a part whose current tell names such a batch version while that batch stands as told, open on its branch with the same changes at the same versions or, for a practice version, with those changes still ahead, or whose version in line is marked as rebuilt on one, is not also told that the part under it moved, while an earlier tell or one whose batch closed silences nothing (`rebuiltOnCarrier`).
-A kept approval's repair onto that version names it as `newBase`; whatever `newBase` a repair names, its approved paths are read from the version of the part under it that the approved head was built on, the newest of that part's pushed versions the approved head holds (docs/delivery-rigor.md, "A kept merge approval").
+A kept approval's repair onto that version names it as `newBase`;
+whatever `newBase` a repair names,
+its approved paths are read from the version of the part under it that the approved head was built on,
+the newest of that part's pushed versions the approved head holds,
+or from another approved task's version it was moved onto with no record of it (docs/delivery-rigor.md,
+"A kept merge approval").
 That version is stored with an unknown repair when it is declared, and the repair's assessment or the review that settles it is briefed from it.
 
 ## Gates on active rows
@@ -355,7 +360,20 @@ A wait on another task ends the same way when that task closes: one `dependency-
 A baseline wait also resumes sooner, when the own run of the check it names on the branch work goes into passes (`docs/forge.md`, "A main failure's wake").
 A wait the first mate recorded can end sooner: a report from the task it waits on wakes the first mate, which passes on a finding the waiter was held for and removes the link (`docs/report-sort.md`, "A hold on a task's finding ends when that task reports it").
 The wait's end opens a new idle episode, so the turn it starts is the task's own.
-It has two writers on an active row: a crewmate's report that names `check_back` (`TaskService.turns.recordReport`, `docs/report-sort.md` "A check-back on a running job"), and the first mate's hold, `update_task` `hold` (`TaskService.turns.hold`, `docs/report-sort.md` "Holding a started task until a time").
+A captain gate keeps the slot over a check-back reported while it stands;
+the sweep reads that check-back's time beside the gate from `delivery.checkBack` and ends it with the same steer,
+once,
+leaving the gate and its card as they are,
+and a captain gate that leaves first gives the slot back to a check-back still owed (`docs/report-sort.md`,
+"A check-back on a running job").
+The `at-time` gate has three writers on an active row:
+a crewmate's report that names `check_back` (`TaskService.turns.recordReport`,
+`docs/report-sort.md` "A check-back on a running job"),
+the idle ladder giving the slot back to a check-back still owed when a captain gate leaves (`IdleLadder.syncCaptainGate`,
+same section),
+and the first mate's hold,
+`update_task` `hold` (`TaskService.turns.hold`,
+`docs/report-sort.md` "Holding a started task until a time").
 Any turn's start clears it (`TaskService.turns.clearDeclaration`), with the rest of a report's declaration: the task is moving again, so its idle reminders count from that turn.
 A hold that ends sooner on an event names its Automation rule in the gate's `ref`, and that rule's run ends it as its time would (`docs/automation.md`, "A rule that ends a hold").
 A crewmate declares a wait with `waiting_on_captain` (`docs/report-sort.md`); the host does not parse a free-text wait.
@@ -398,7 +416,20 @@ A `discard` abandons the work rather than completing it, so a wait never forbids
 A crewmate's merge card is refused at emit time while that same rule would refuse the click (`CrewmateCards.addCrewmateCard`; open children stay a click-time choice because the captain can override them).
 The `link_tasks` description says a blocks link holds the start and the merge until `from` closes, and that on batched pull requests the start comes at `from`'s merge approval unless `to`'s `needs_merge` names `from`.
 It says `related` is for work neither task is waiting on.
-The first mate records every wait between tasks as `blocks` that turn, from the task whose close gives what the waiter needs, so Tasks draws the arrow and the wait holds, and adds a wait whose merge an unstarted waiter needs with `update_task` `blocked_by` and `needs_merge` in one call, since on batched pull requests a link alone starts it at the other task's approval, possibly at once; when only part of a task would give it, it splits that part into its own step or folds the waiter into that task, never recording a wait that holds nothing (INF-3167).
+The first mate records every wait between tasks as `blocks` that turn,
+from the task whose close gives what the waiter needs,
+so Tasks draws the arrow and the wait holds,
+and adds a wait whose merge an unstarted waiter needs with `update_task` `blocked_by` and `needs_merge` in one call,
+since on batched pull requests a link alone starts it at the other task's approval,
+possibly at once;
+when only part of a task would give it,
+it splits that part into its own step or folds the waiter into that task,
+never recording a wait that holds nothing (INF-3167);
+a task already left on request,
+such as a fix whose basis is that task,
+starts only on a word and gets no link of the first mate's own,
+while a hold the captain stated (`captain_stop`,
+a plan's hold) and the links the plans and follow-ups guides name stay.
 A click refused by a wait reads in plain words on the feed (captain, 2026-10-01: a second Merge click was needed after a tracking-only wait).
 Because every live edge gates closing, `flagsOf` reports `blocked` for **active** rows too: a task its crewmate works past a recorded wait must say it is held rather than look free until the merge refuses.
 When the captain's recorded override passed that hold (`overridePasses`, `docs/delivery-rigor.md` "The holds"), the row reads free, as its Blocked by and the close gate do.
@@ -487,11 +518,27 @@ On-request creation and updates still need no declaration, so the first mate can
 This is a generic input requirement, not a rule over plans, titles, parents or sequence labels; automatic scheduling and explicit independent work otherwise behave as before.
 `spawn_crewmate` gained `parent`, `blocked_by`, and `priority`; `after_task` stays as an alias of `blocked_by`.
 `spawn_crewmate`, `create_task` and `update_task` take `result_schema`, the JSON Schema a task's report `result` must fit, `branch_from`, the task whose last commit its working copy starts at, and `merge_from`, two or more tasks whose saved work it combines, each listed task still open or running added as a `blocks` wait; the schema and `merge_from` live on the shape and `branch_from` is a `branch-source` relationship, all change only before the task starts, `merge_from` never beside `branch_from`, and are refused as tool text when they do not hold (`docs/task-record.md`, "A typed result and where a working copy starts").
+`create_task` and `update_task` also take `markers`,
+the strings later work finds the task by,
+which `update_task` sets to exactly the list given,
+and which a closed task carries on through a `replaced-by` link or a stronger-model move's `retry-of` (`docs/task-record.md`,
+"A task's markers").
 A parent still says only what a task is part of and moves no code; `branch_from` and `merge_from`, the first mate's or a program part's (`docs/programs.md`, "Parts that combine"), are the relations that move code, and each task they name is a sibling, never the parent.
 Every write attaches the turn's ask to the task it acts on (P1's attach-first).
 The prompt's class 4 is "spawn or plan"; the C5 dispatch extractor sorts `create_task` with spawn, the graph edits with operate, and `tasks` with the reads.
 
-Crewmates (`src/core/pi/crewmateTaskTools.ts`, the same pair over Claude's tool server in `src/core/claude/claudeTaskTools.ts`): `file_followup` (title, `short_title`, goal, why, `blocks_me`, and for a test failure `test_failure` plus `test_path`) files an on-request task of its own - never a child - joined to the crewmate's task by a `discovered-from` edge and placed in its project and repo, and the first mate hears one `[fm-op]` that names the key, whether it holds the origin up, and the choices.
+Crewmates (`src/core/pi/crewmateTaskTools.ts`,
+the same pair over Claude's tool server in `src/core/claude/claudeTaskTools.ts`):
+`file_followup` (title,
+`short_title`,
+goal,
+why,
+`blocks_me`,
+`markers`,
+and for a test failure `test_failure` plus `test_path`) files an on-request task of its own - never a child - joined to the crewmate's task by a `discovered-from` edge and placed in its project and repo,
+and the first mate hears one `[fm-op]` that names the key,
+whether it holds the origin up,
+and the choices.
 An unsafe data reader's `file_followup` that also names an open `issue` and an `offer` a runbook declares, such as `reproduce` or `plan`, files nothing: the host keeps it as an offer row on the reader's approval card, and the captain's pick files it as that offer's step, which keeps no link to the issue, or files nothing (`docs/agents-reach.md`, "A reader's offer rows").
 The host stores `test_path` and answers with the existing key instead of filing a second open or active row for the same path; a test failure with no path is refused.
 A test that fails outside the crewmate's change is a follow-up only when it also fails on the untouched main line, otherwise one line in the report.

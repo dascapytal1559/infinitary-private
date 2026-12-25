@@ -179,13 +179,13 @@ final class PhoneCrewGroupsTests: XCTestCase {
         // Painter draw order around a sun: other far -> Scratch far -> project sun image -> other near -> Scratch near.
         let otherTask = try XCTUnwrap(roster.tasks.first { $0.id == "north-1" })
         let scratchTask = try XCTUnwrap(roster.tasks.first { $0.id == "scratch-1" })
-        var otherFar = PhoneSceneMotion.Glyph(task: otherTask, point: CGPoint(x: 60, y: 120), center: CGPoint(x: 60, y: 120), group: "project:north", depth: 0.2)
+        var otherFar = PhoneSceneMotion.Glyph(mate: PhoneSceneRoster.Crewmate(otherTask), point: CGPoint(x: 60, y: 120), center: CGPoint(x: 60, y: 120), group: "project:north", depth: 0.2)
         otherFar.alpha = 1; otherFar.unfold = 1
-        var otherNear = PhoneSceneMotion.Glyph(task: otherTask, point: CGPoint(x: 260, y: 120), center: CGPoint(x: 260, y: 120), group: "project:north", depth: 0.8)
+        var otherNear = PhoneSceneMotion.Glyph(mate: PhoneSceneRoster.Crewmate(otherTask), point: CGPoint(x: 260, y: 120), center: CGPoint(x: 260, y: 120), group: "project:north", depth: 0.8)
         otherNear.alpha = 1; otherNear.unfold = 1
-        var scratchFar = PhoneSceneMotion.Glyph(task: scratchTask, point: CGPoint(x: 360, y: 120), center: CGPoint(x: 360, y: 120), group: PhoneCrewGroups.home, depth: 0.1)
+        var scratchFar = PhoneSceneMotion.Glyph(mate: PhoneSceneRoster.Crewmate(scratchTask), point: CGPoint(x: 360, y: 120), center: CGPoint(x: 360, y: 120), group: PhoneCrewGroups.home, depth: 0.1)
         scratchFar.alpha = 1; scratchFar.unfold = 1
-        var scratchNear = PhoneSceneMotion.Glyph(task: scratchTask, point: CGPoint(x: 450, y: 120), center: CGPoint(x: 450, y: 120), group: PhoneCrewGroups.home, depth: 0.9)
+        var scratchNear = PhoneSceneMotion.Glyph(mate: PhoneSceneRoster.Crewmate(scratchTask), point: CGPoint(x: 450, y: 120), center: CGPoint(x: 450, y: 120), group: PhoneCrewGroups.home, depth: 0.9)
         scratchNear.alpha = 1; scratchNear.unfold = 1
         let drawFrame = PhoneSceneMotion.Frame(glyphs: [otherFar, otherNear, scratchFar, scratchNear], marks: [], packets: [], links: [],
                                               places: ["project:north": .init(center: CGPoint(x: 160, y: 120), near: 0.5)])

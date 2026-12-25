@@ -7,6 +7,7 @@ import { Button } from "../design";
 import { ForkBadge } from "./forkSettings";
 import { FIRSTMATE_SELECT_STYLE } from "./GeneralTab";
 import type { GroupProject } from "./projectGroups";
+import { RowTitle } from "./RowTitle";
 import { RuleShifts, useSlow } from "./RuleShifts";
 
 /** The select's value for "A project of its own" - never a task key, which is 2-4 letters or digits. */
@@ -91,15 +92,13 @@ export function MoveRepository({
             {rules && rules.shifts.length > 0 && <RuleShifts shifts={rules.shifts} />}
           </div>
         ) : (
-          <>
-            <div style={{ fontSize: "var(--text-sm)", fontWeight: 500, color: "var(--fg-1)" }}>
-              {m.settingsProjectsMoveNamed({ name: repo.name })}
-              <ForkBadge />
-            </div>
-            <div style={{ fontSize: "var(--text-xs)", color: "var(--fg-3)" }}>
-              {m.settingsProjectsMoveLine()}
-            </div>
-          </>
+          <div style={{ display: "flex", alignItems: "center" }}>
+            <RowTitle
+              title={m.settingsProjectsMoveNamed({ name: repo.name })}
+              note={m.settingsProjectsMoveLine()}
+            />
+            <ForkBadge />
+          </div>
         )}
         {notice && (
           <div

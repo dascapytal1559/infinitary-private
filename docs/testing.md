@@ -40,7 +40,10 @@ Edited test files that stay in the change require three total successful runs: o
 For a pending journey, the feature's task supplies those runs when it adds the test.
 An affected unedited phone part runs once, on the iPhone, and a change to the phone app's screens adds the iPad's and the iPhone Duo's short passes (INF-2582 as INF-4241 amends it, "The phone check on request"); an unedited journey the change only reaches runs in the swept batch, never on the task branch ("What a task branch requests").
 Failed, skipped, cancelled and incomplete outcomes are not passing proof.
-A pass at an earlier version counts only for the tests that nothing changed since reaches, by the same selector that chose them, as a re-check after a rebase ("After a rebase") and a phone request after its last pass (`withPassDiffs`) already count it; every other test runs again at the current version.
+A pass at an earlier version counts only for the tests that nothing changed since reaches,
+by the same selector that chose them,
+as a re-check after a rebase ("After a rebase") and a phone request after its last pass (`editsSince`) already count it;
+every other test runs again at the current version.
 A failed or interrupted round stops later repetitions without retries.
 Record the version, selection reasons, files or parts, required platforms or devices, rounds and outcomes in the existing task/check evidence; this adds no host gate or second selector.
 
@@ -55,27 +58,46 @@ Record the version, selection reasons, files or parts, required platforms or dev
   Genuine signing, Keychain, microphone and quiet-host performance checks retain their own prerequisites and consent.
   Mixed files retain Linux coverage and their Mac-required cases: those prove different platform behavior.
   A check requiring a CI environment uses `platforms=mac` or `both` instead of equivalent local proof, not in addition.
-- Every edited Vitest file runs three total fresh invocations locally, including Linux-eligible files (the captain's INF-2273 override), except on a conflict repair ("A conflict repair's gate").
-  The pull request's check also runs each one once on Linux ("Notes"), since three changes whose edited tests passed their Mac rounds first failed on Linux in the merge batch (INF-3690's gap 3, the captain's "Yes: start it now"); the three local rounds stay.
-  `pnpm test:repeats --base origin/main --workers <declared workers>` uses the existing changed-path reader and stops at the first failed or interrupted round without retries.
+- Every edited Vitest file runs three rounds in the branch check on hosted Linux,
+  except on a conflict repair ("A conflict repair's gate");
+  only one that check cannot prove also runs three on a Mac (`docs/testing/edited-tests.md`).
   A run where every round passed keeps its pass in the working copy's git folder, never in a commit: the working copy's tree as the run started and the selection that passed (`scripts/unit-repeats-pass.ts`).
   A later run reads what changed between that tree and the working copy and runs only what those changes reach: an edited test whose content changed, or that was not among the edited tests that passed, gets its three fresh rounds; an edited test whose content is as it passed but which reads a changed file runs once; an unedited reader runs once when it changed, reads a changed file by the same selector, or was not in the passing selection; the rest stand, and the run's output names the pass it reuses.
   A change to `package.json`, `pnpm-lock.yaml`, `vitest.config.ts` or a file it names by a `./` path, which every run reads without the selector seeing it, makes the pass stand for nothing, and `--full` runs every selected file.
   A failed, stopped or interrupted run, and one shard of several, keep nothing, so the next run still measures from the last whole pass (INF-11899's part d).
-  The reader round runs the selector's own checks, `tests/unit-reach.test.ts` and `tests/mac-unit-gates.test.ts`, first, in a Vitest run of their own, so a selection the selector got wrong fails before the rest of the round runs.
-  Unedited Vitest files that directly import a changed file, import a middle module that imports a changed file when at most `TWO_HOP_IMPORTER_CAP` (25) test files import that middle module (INF-9437, replacing reactive rows for non-hub two-hop edges; INF-9787 set 25 from a replay of branch checks), or reference a changed file's literal path run once locally in the same command (INF-2394 measure 3).
-  When a change reaches `WIDE_ONCE_FILES` (46) or more of them, where a round's place reaches 15 GiB at two workers, the local round keeps only the Mac-listed readers, probes and the selector's own checks, leaves the rest to the branch check's Linux round (`--reach`), which runs them once already, sizes its place from what stays and names the files it left in its output (INF-16598).
+  Unedited Vitest files that directly import a changed file,
+  import a middle module that imports a changed file when at most `TWO_HOP_IMPORTER_CAP` (25) test files import that middle module (INF-9437,
+  replacing reactive rows for non-hub two-hop edges;
+  INF-9787 set 25 from a replay of branch checks),
+  or reference a changed file's literal path run once (INF-2394 measure 3).
+  The branch check runs every other unedited reader once, a probe included, so the local command leaves those to it and sizes its place from what stays.
   The selector resolves relative imports and the node and renderer compilers' aliases, literal paths relative to the project or test file, joined literal path segments, and template directory prefixes such as workflow readers use.
   What a test reads through `node:fs` is chosen by the read ledger instead of by rows ("The read ledger", below), which replaced the path-constant folding, the folder-size rule and the rows for the owners split out of a file.
   A data file a module imports, such as a runbook's JSON in `src/core/pi/piResources.ts` or a stylesheet read as text, is part of that module's text, so a test that imports that module directly reads the data directly too, with no importer cap (INF-2426).
   Served text, a runbook under `resources/runbooks/` or the generated runbook fallback `src/core/runbooks/fallback.generated.ts`, is carried the same way, so a change to it selects the tests that import `src/core/pi/piResources.ts`, among them the crew prompt's budget test and the prompt contract tests (INF-2925).
   A test naming a folder that holds a runbook, as the runbook loaders' tests do, reads that runbook too.
-  Audited indirect contracts that capped two-hop reach does not cover (hub middle modules with more than 25 test importers, chains of three or more hops, or non-import readers) keep explicit links in `scripts/unit-reach-links.ts`: channel definitions select the action and IPC inventories and `src/shared/panelChangePlace.test.ts` (the page's written-out panel places), `src/core/storage/migrations.ts` and `src/core/storage/queryIndexes.ts` select the migration tests, `src/core/orchestrator/wakes.ts` and its `*Wakes.ts` and `waitingWords.ts` modules select the wake words pins (INF-3614), `src/core/orchestrator/modelReroutes.ts` selects the four tests that route a task again off a model that left every level through the crew harnesses, the remaining INF-6259 and INF-7820 hub/three-hop rows stay, and INF-9437's audit widened `src/core/pi/*Tools.ts` to `*Tools?.ts` for the fixed-context ledgers and added `src/core/orchestrator/firstmateTools.ts` to `src/core/orchestrator/firstmateAgent.actions.test.ts`, any edited Vitest file to `tests/mac-unit-gates.test.ts`, and any non-test `src/core/` file to `src/core/core.capture.test.ts`.
+  Audited indirect contracts that capped two-hop reach does not cover (hub middle modules with more than 25 test importers,
+  chains of three or more hops,
+  or non-import readers) keep explicit links in `scripts/unit-reach-links.ts`:
+  channel definitions select the action and IPC inventories and `src/shared/panelChangePlace.test.ts` (the page's written-out panel places),
+  `src/core/storage/migrations.ts`,
+  each step file in `src/core/storage/migration-steps/`,
+  the generated order `src/core/storage/migrationOrder.generated.ts` and `src/core/storage/queryIndexes.ts` select the migration tests,
+  `src/core/orchestrator/wakes.ts` and its `*Wakes.ts` and `waitingWords.ts` modules select the wake words pins (INF-3614),
+  `src/core/orchestrator/modelReroutes.ts` selects the four tests that route a task again off a model that left every level through the crew harnesses,
+  the remaining INF-6259 and INF-7820 hub/three-hop rows stay,
+  and INF-9437's audit widened `src/core/pi/*Tools.ts` to `*Tools?.ts` for the fixed-context ledgers and added `src/core/orchestrator/firstmateTools.ts` to `src/core/orchestrator/firstmateAgent.actions.test.ts`,
+  any edited Vitest file to `tests/mac-unit-gates.test.ts`,
+  and any non-test `src/core/` file to `src/core/core.capture.test.ts`.
   INF-10224's audit added rows for tests that read files at run time: `src/renderer/src/app/appearance.ts` selects its save test through the shell store, `tests/linux-native-modules.test.ts` and `vitest.config.ts` select `tests/statement-check.test.ts`, `src/shared/refusalList.ts`, `src/core/orchestrator/askAttribution.ts` and `src/core/pi/*Tools?.ts` select `src/core/orchestrator/firstmateAgent.capture.test.ts`, `scripts/publish-downloads.ts` and `scripts/release-storage.mjs` select `tests/release-workflows-handoff.test.ts`, and every file the command process's bundle inlines selects `src/core/axi/secretTaskFolder.test.ts`, which builds and forks that bundle.
   The mid-December audit adds links from both timing files to the unit repeats test, from the app tools and crew action channels to the first mate handoff and address tests, from the work and work tools channels to the action and IPC inventories, and from the card thread and mutation text owners to the two thread tests.
   The installed-update fixture test also runs when the branch's lockfile diff changes an `@electron/asar` entry or resolution, not for unrelated dependency updates.
-  These links add no readers for unrelated changes and leave edited tests to their local rounds.
-  `src/core/pi/cardLint.ts` selects the three first mate tests that pin its refusal of a card beside a crewmate's card (`firstmateAgent.actions.test.ts`, `firstmateAgent.delivery.test.ts` and `firstmateAgent.deliveryCards.test.ts`), which reach it only through the first mate's harness.
+  These links add no readers for unrelated changes and leave edited tests to their three rounds.
+  `src/core/pi/cardLint.ts` selects the tests that pin its refusals and reach it only through a harness:
+  the first mate's refusal of a card beside a crewmate's card (`firstmateAgent.actions.test.ts`,
+  `firstmateAgent.delivery.test.ts` and `firstmateAgent.deliveryCards.test.ts`),
+  its note and unknown task refusals (`firstmateAgent.capture.test.ts`),
+  and the crew's merge-looking action and action count refusals (`cardActions.merge.test.ts` and `crewmateCards.completion.test.ts`).
   `src/core/orchestrator/cardDecisionActions.ts` selects the automatic decision tests, which drive it through the crew harness.
   So is the reply side split out of `CardActions`, `src/core/orchestrator/cardReplies.ts`, which only `cardActions.ts` imports, to the tests an edit to that code selected while it lived in `cardActions.ts`.
   The owners `TaskService` keeps behind its own methods, `src/core/tasks/recordCloses.ts`, `src/core/tasks/crewFilings.ts` and `src/core/tasks/taskCardClicks.ts`, are linked too, to the tests that drive their close and drop, filings and task card clicks through it.
@@ -102,18 +124,25 @@ Record the version, selection reasons, files or parts, required platforms or dev
   So are the thread and evidence owners `CardStore` keeps behind its own methods, `src/core/storage/cardThreadStore.ts` and `src/core/storage/cardEvidenceStore.ts`, each to the tests that drive its tables through `cardStore.ts`, a hub over `TWO_HOP_IMPORTER_CAP`.
   Every module `src/core/index.ts` imports selects the tests that start the core through `index.ts`, a hub over `TWO_HOP_IMPORTER_CAP`.
   `src/core/homeMove/outgoingRecord.ts` and `src/core/homeMove/outgoingRun.ts` select the resume and pack tests that drive interrupted copies and the record's packs through move wiring and `OutgoingHomeMove`, beyond two hops.
+  What the Chrome engine and its connection guard import,
+  `src/main/host/pageProtocol.ts`,
+  `src/core/browser/addresses.ts`,
+  `src/core/browser/destinations.ts` and `src/shared/envSettings.ts`,
+  selects the engine's three probe files,
+  which start both through `tests/helpers/chromeEngineSite.ts`,
+  three hops away.
   An inventory test declares additional indirect files in an `inventoryFiles` literal array of project-relative file paths in its own test file, as `src/shared/actions.test.ts` does for its settings request schemas.
   A generated file's freshness test that reads a source no path constant names declares that source the same way, as `src/core/personal/infinitaryEnv.test.ts` does for `src/shared/personal/knowledgeContracts.ts`, which the contracts file it reads re-exports.
   A test that pins a file's output it reaches only through another module declares that file the same way: `src/shared/publishedContract.test.ts` declares `docs/contract.json`, and `src/core/orchestrator/crewFacts.test.ts` the modules whose feed and timeline lines it pins (INF-3545).
   The existing literal-path reader selects it whenever a named file changes, including deletion; no new parser, transitive traversal or CI job is needed.
   Name only files the inventory actually checks that direct imports, capped two-hop reach or the explicit links do not already cover, and add a real-file selector regression with unrelated nonselection.
-  Edited inventories still belong only to their local rounds; the PR check runs unedited selected inventories once through the same cohort routing and selected-versus-ran reconciliation.
+  Edited inventories get their three rounds; the branch check runs unedited selected inventories once through the same cohort routing and selected-versus-ran reconciliation.
   Otherwise it reads each test file and its direct imports, stopping at two hops through non-hub modules (`TWO_HOP_IMPORTER_CAP`, 25) or one hop through data and served text; it never builds a full transitive closure, except the command process's bundle for the one row whose test forks it, and does not execute dynamically computed paths to discover dependencies.
   Edited files remain disjoint from that once-only selection; a failed direct-reader round stops the edited-file rounds too.
-  Ordinary coverage is included, so do not add a fourth run or duplicate local proof in PR CI.
+  Ordinary coverage is included, so do not add a fourth run or repeat the hosted rounds locally.
   Declare the whole batch's processor and memory needs through the local load path, and bound Vitest workers to that declaration.
-  `scripts/mac-unit-tests.ts` identifies native prerequisites, not an exclusion of portable files from local rounds.
-  An edited file on that list keeps its three rounds on the Mac.
+  `scripts/mac-unit-tests.ts` identifies native prerequisites.
+  An edited file on that list keeps its three rounds on the Mac beside its hosted ones, which skip its Mac cases.
   A developer without a Mac cannot count skipped native cases as proof.
 - Edited phone parts retain three runs on the iPhone and one on the iPad (INF-2732, the captain: "run each edited phone part three times on the iPhone and once on the iPad"), the iPad's only for a part about the iPad, and one on the iPhone Duo for a part about the Duo (`docs/ios.md`, "Which parts run on which device").
   An affected request gives ordinary coverage once and only its distance-zero parts twice more, on the iPhone alone, in the same CI gate, whether it selects every part or a proper subset (INF-2811: a computer in CI mode cannot run a local phone check), so no local phone repeat or second request is needed.
@@ -130,7 +159,7 @@ Full local journey suites remain prohibited.
 The unit test chooser (`scripts/unit-reach.ts`) selects tests by what each one read, not by rows written for each reader (INF-16544, part reach-from-reads).
 `tests/helpers/readRecorder.ts` wraps the `node:fs` readers, listers and stat calls when a run names a folder in `INFINITARY_READ_LEDGER_DIR`, which only `verify.yml`'s Linux Unit tests groups do, and each test file writes one report there when it ends.
 `scripts/read-ledger.ts` turns the reports into `tests/helpers/readLedger.json`: the project files each test file read, the folders it listed, the files a module read while it loaded, and every test file the project then had.
-A read made while a module loads is credited to that module, since the unit groups share a worker's modules between files and only the first file to load one sees the read; the chooser walks such a module like a changed file, so every test importing it is selected.
+A read made while a module loads is credited to it and the modules loading it, not to a helper it calls (`docs/testing/called-helpers.md`); the chooser walks such a module like a changed file.
 A read made by the chooser itself is credited to nobody, so a test that runs the chooser is not selected by every change.
 `.github/workflows/test-times.yml` rebuilds the ledger once a day from the newest passed merge batch, beside the measured test times, and keeps it as the `test-times` artifact when it drifts, which the same rule commits.
 A changed file selects every test that read it; a test file the ledger does not name, which is an added one, selects the tests that list every test file; a new file in a folder selects the tests that listed that folder.
@@ -189,7 +218,7 @@ A check that needs the Ubuntu package under WSL 2 requests `wsl.yml` (`docs/linu
 
 `vitest.config.ts` sets `expect.requireAssertions`, so a Vitest test that finishes without running an `expect` fails with "expected any number of assertion, but got none".
 A test cannot pass merely by finishing, and a case whose every check sits behind a branch that never runs fails instead of passing empty.
-The setting sits at the config's root, which every project inherits through `extends: true`; a command-line flag does not reach the projects.
+The setting sits in `shared`, the settings `vitest.config.ts` merges into every project (`docs/testing/vitest-config.md`); a command-line flag does not reach the projects.
 It counts `expect` calls wherever they run, inside a helper too, and `expect.soft`, `expect.poll`, `.resolves`, `.rejects` and `toThrow`; Node's `assert` and chai's `assert` do not count, and neither does an `expect` in an `afterEach` hook or a setup file.
 A type-only `expectTypeOf` does not count either: a test that holds a type equal to a runtime list also checks that list's behavior.
 A test that once passed by finishing states the outcome it waits for: what came back, which calls were made, or that a promise resolved.
@@ -219,8 +248,8 @@ A request with no answer rejects and is listed in `unanswered`, so a test names 
 
 A test's answers start from the fresh home, `freshHome()` (`tests/browser/freshHome.ts`).
 Once per run, `tests/helpers/browserFreshHome.ts` boots a real core in Node on a throwaway data folder, offline, and reads every core read that takes no arguments, plus the few reads with arguments that `ASKED` names with the request the window sends.
-Every boot, the fresh home's and a seeded home's, also gets a throwaway home folder and a Claude Code path that does not exist, as a journey's launch gets its own home and Claude client.
-So its core finds no Claude Code and no Claude login of the computer it runs on: the Claude chip says to install Claude Code on a developer's Mac as in CI, and no boot runs the computer's own (`tests/browser-fresh-home.test.ts`).
+Every boot, the fresh home's and a seeded home's, also gets a throwaway home folder and Claude Code and Codex CLI paths that do not exist.
+The core finds no Claude login of the computer it runs on, and the Subscriptions check sees both clients as absent without running the computer's own programs (`tests/helpers/browserFreshHome.ts`).
 The desktop shell's own answers come from the shell's code where it runs in a page (the installed keys) and are written beside it otherwise, each still read against the contract.
 A test replaces only the answers its story changes, such as a home whose person connected a subscription.
 After those reads the same core plays the short stories a test replays, each a list of the core's own pushes and the boards between them: `crewStory` sends one crewmate out and cancels it, for the crew ring's files (`tests/browser/crewOrbit.ts`).
@@ -370,7 +399,11 @@ The warning line, `SIZE_WARNING_LINE` at 1,800 lines, gives that split room befo
   Two changes that each grew a file under the ceiling had together passed it in the batch seven times in two weeks, each time holding every change beside them.
   `node scripts/file-sizes.ts --headroom --base <commit>` compares each code file the change touches with its length at the change's base: it refuses one now over the warning line and longer than it was, a new file included, and passes one the change shrinks or leaves the same length, so a split can take more than one change.
   A renamed file is measured at the base under its old name, so moving a large file is not growth.
-  The branch check's code checks run it against the change's base ("A pushed branch"), and a local `pnpm check:changed` runs it against the same base, uncommitted edits included ("A push's proof"); `tests/release-workflows-pr-checks.test.ts` holds the step.
+  The branch check's code checks run it against the change's base,
+  or for a change started on another change's version against that version ("A pushed branch"),
+  and a local `pnpm check:changed` runs it against the change's base,
+  uncommitted edits included ("A push's proof");
+  `tests/release-workflows-pr-checks.test.ts` holds the step.
   The batch never reads it, since the ceiling already holds the combined version.
 - **The split tasks.**
   An Automation rule on GitHub's "A workflow run fails", filtered to workflow `size-warning` on branch `main`, starts one split task for each file at or past the warning line, skipping a file an open split task already names (INF-9365's fix 2, the captain's pick: "start one split task for each file it names at the line").
@@ -413,7 +446,11 @@ GitHub's three-processor Mac spends about twice the processor time on the same w
 The others there took at least nine tenths of their 60-second test limit in a trial or a batch, against about half of it on the project's Mac, and a serial desktop journey on a guest that is not overloaded gets no load-clock allowance (`docs/e2e-contracts.md`, "Waits run on the load clock").
 There the Mac's unit files run in a job of their own, `Unit tests (Mac)`, beside the replay gate, the Claude client check and the package in `Replay and package (Mac)`, so neither waits for the other, and neither takes journeys.
 The seven parallel groups take the parallel lanes' 120 recorded minutes between them, about 17 minutes each after about 8 minutes of install and build, and the first nine desktop groups split the rest of the desktop lane to about 15 minutes each, so each Mac job ends near the Linux lanes, about 25 minutes into a batch.
-The two native jobs, seven parallel groups and nine desktop groups are 18 of GitHub's Macs at once, which leaves room in the organization's 50 for an alpha's run, journey requests and outside contributors' checks beside a batch.
+The two native jobs,
+seven parallel groups and nine desktop groups are 18 of GitHub's Macs at once,
+which leaves room in the organization's 50 macOS jobs for an alpha's run,
+journey requests and outside contributors' checks beside a batch;
+they count toward the about 180 that all its hosted jobs share.
 The groups balance by GitHub's Mac's own measured times (`macHosted` and `macHostedJobs` in the record), and each job takes every processor but one, since such a Mac runs its job alone (INF-6330's plan, option D).
 The `native` kind sends the native job and the parallel journeys there ("Each Mac job's kind and size"); the swept batch and the alpha pass `macos-15` as both `mac_runner` and `native_runner`, so every one of their Mac lanes runs there but the tenth desktop group.
 An outside contributor's pull request reaches none of the project's Macs, so its run leaves the tenth desktop group out (`contributors.yml` passes `skip_project_mac_group: true`) and runs the other groups on GitHub's Macs: there those journeys can fail a change that touches nothing they measure, and the batch the merge click puts the change in runs that group on the project's Mac before anything reaches `main`.
@@ -462,16 +499,34 @@ A run that fails or stalls under load is diagnosed from its own logs and fixed i
 Moved verbatim from `AGENTS.md` on 2026-09-24; `docs/README.md` lists this page.
 
 - The branch check's Linux `code-checks` and `build` jobs own typecheck, lint and build, and the code checks are a push's proof ("A push's proof"); the adherence lint runs in `code-checks` only on request; do not duplicate them as a local pre-push gate.
-  It also runs, once, each edited Vitest file and the unedited unit, integration and browser tests that import or read a changed file (`node scripts/unit-repeats.ts --reach`, from `directUnitReach`), in the `pure`, `unit`, `unit-isolated`, `integration` and `browser` cohorts (INF-2441, INF-2478, INF-2999, INF-3690's gap 3).
+  It also runs each edited Vitest file three rounds ("This project's rulings on tests") and,
+  once,
+  the unedited tests that import or read a changed file (`node scripts/unit-repeats.ts --reach`,
+  from `directUnitReach`),
+  in every cohort (INF-2441,
+  INF-2478,
+  INF-2999,
+  INF-3690's gap 3).
   An edited Mac-listed file runs there too, since Linux runs its portable cases in the merge batch and main's full check.
-  It lists apart, with the run that owns each, an unedited Mac-listed reader (the crewmate's local round), a probe (main's full check, `docs/test-cohorts.md` "Probes") and, when the change touches the renderer or its browser tests, a browser test (the `browser-tests` job, which then runs every browser file).
+  It lists apart,
+  with the run that owns each,
+  an unedited Mac-listed reader (the crewmate's local round) and,
+  when the change touches the renderer or its browser tests,
+  an unedited browser test (the `browser-tests` job,
+  which then runs every browser file).
   It installs Chromium first, for the browser tests this step runs, and for an integration file that starts it, such as `tests/run-temp-root.test.ts`.
   It reads Vitest's JSON report afterwards and fails when a file it selected did not run, so a file none of those cohorts takes cannot pass unseen.
   A selection of more than `REACH_RUN_FILES` (100) files runs as several Vitest runs of at most that many, one after another, each with fresh workers and its own report, and every run goes even after one fails (INF-4163).
   A selection runs as parts balanced by measured time, a machine per part side by side.
   It takes as many of the first `REACH_SPREAD_PARTS` (4) parts as it fills with at least `REACH_PART_FLOOR` (120) measured seconds each, so a selection of 240 measured seconds or more shares the machines that start for every change anyway (INF-8949's velocity review, the captain's pick "Split a branch check's reached tests across the four part machines it already starts, with a floor per part"); a count whose lightest part falls under the floor, as when one long file holds most of the time, gives way to fewer parts.
-  However many that is, no part holds much more than `REACH_PART_SECONDS` (900) measured seconds, so its time stays inside the step's 30-minute limit however wide the change and however slow the machine (INF-5493).
-  A measured second is one a file took in main's Linux test groups: `tests/helpers/shardTimings.json` for a unit file and `tests/helpers/reachTimings.json` for an integration or browser file, and a file neither measured weighs a typical one (`docs/test-cohorts.md`).
+  However many that is,
+  no part holds much more than `REACH_PART_SECONDS` (900) measured seconds,
+  so its time stays inside the step's 60-minute limit however wide the change and however slow the machine (INF-5493).
+  An edited file weighs its three rounds (`reachSeconds`), so a long edited set takes more machines; one file's rounds stay on one machine, so the longest file alone may pass that weight.
+  A measured second is one a file took in main's Linux test groups:
+  `tests/helpers/shardTimings.json` for a unit file and `tests/helpers/reachTimings.json` for an integration,
+  browser or probe file,
+  and a file neither measured weighs a typical one (`docs/test-cohorts.md`).
   `reached-tests` runs the first part and `reached-tests-parts` parts 2 to `REACH_PARTS_AT_ONCE` (8), each on its own machine, all starting at once beside the branch check's other jobs; each later part's machine counts the parts itself right after its install and ends there when the change needs fewer, which takes about a minute (INF-8593's velocity review, the captain's pick "Start later test parts together with part 1"; INF-10719's, "start branch-check parts 5 to 8 with 2 to 4").
   Only a selection of more than four parts of `REACH_PART_SECONDS` takes parts 5 to 8.
   The code checks job counts the parts too, right after its install, and `reached-tests-wide-parts` runs each part past the eighth on its own machine once the code checks end; a machine that counts the parts otherwise than the code checks fails.
@@ -494,7 +549,7 @@ Moved verbatim from `AGENTS.md` on 2026-09-24; `docs/README.md` lists this page.
   The soak reads real Pi sessions, the authoritative task row, the worktree and its contents before retirement, and the move notices.
   Its sampled schedule does not exhaust restarts or inspect every store a move can leave behind.
 - Standing CI rule (PR 8; CI shape revised by captain decision B, 2026-09-15, scout `fm3000-ci-release-only-s1`; split across machines by the captain's direction on FI3-1204, 2026-10-07; probes moved off every push by FI3-1756's plan, 2026-10-14): `ci.yml` runs the branch check on all pull requests, including release notes, as four Linux jobs side by side: typecheck and the lint, the tests a change reaches, every browser test, and the build with the critical-path journey, with two more for the later parts of a wide change's tests ("What a pull request runs", "The critical path").
-  The captain's INF-2273 ruling removes both unit-repeat shards; every edited unit file instead gets three total local runs, including portable files, and one more in the pull request's check ("Notes", above).
+  No job exists only to repeat unit files on a push: an edited one's three rounds run in the jobs that run the tests a change reaches ("Notes", above).
   Requested runs also run the full unit, browser, integration and probe sweeps in eight jobs: the full check's three unit groups, its browser group and its three integration groups, and every probe in one; there is no unit/integration selector.
   A push to `main` starts no `ci.yml` job (INF-2340, the captain's route "drop-ci-main"): the full check's `linux-checks` lane and its Linux test groups run the same commands, every probe included ("Main's desktop release check").
   `code-checks` runs typecheck and biome, checks the Tailscale helper when its paths change ("What a pull request runs"), and runs the eslint adherence lint on a plain request; `reached-tests` runs the tests a change reaches, `reached-tests-parts` parts 2 to 4 of a wide change's, and `reached-tests-wide-parts` any past those; `browser-tests` runs every browser test in three groups when the change touches the renderer or its browser tests; `build` runs the build and, on pull requests, the critical-path journey; `unit-tests`, shown as unit test groups 1/3 to 3/3 and browser tests, runs the in-memory cohorts (`pure`, `unit`, `unit-isolated`) in the full check's three groups balanced by measured time, and the browser project in one; `integration-tests`, shown as integration test groups 1/3 to 3/3, runs the integration cohort in vitest's own `--shard` thirds, which split the files by a hash of their paths; `probe-tests` runs every probe (`docs/test-cohorts.md`, "Probes").
@@ -544,7 +599,9 @@ Moved verbatim from `AGENTS.md` on 2026-09-24; `docs/README.md` lists this page.
   Those known folders keep their existing file-entry exemption; no program is exempted by name.
   Vitest's Chromium starts with TMPDIR at a folder of its own in the root (`tests/helpers/browserChromiumTemp.ts`), because on Linux it keeps its shared memory there as files it unlinks right after making them, and a Chromium process that ends in between leaves one no test made; the teardown removes that folder once the browser has closed, before the scan, which still finds a program holding a file there.
   A Chromium a browser command starts, such as the page guard's (`tests/helpers/pageGuardCopies.ts`), also takes that folder as its HOME (`commandChromiumOptions`): a seeded home's boot points the command process's HOME at the boot's throwaway home folder until the boot removes it, and Chromium on Linux writes its font cache under HOME as it starts, which would make that folder again after the boot removed it (`tests/browser-fresh-home.test.ts`).
-  The installed Chrome that `chromeEngine.integration.test.ts` starts gets the same folder as its TMPDIR, because on Linux it too makes files there that it deletes right after, and downloads its components into a folder there that stays when the suite stops Chrome before the download ends.
+  The installed Chrome that the Chrome engine's probes (`src/main/host/chrome/chromeEngine*.integration.test.ts`) start gets the same folder as its TMPDIR,
+  because on Linux it too makes files there that it deletes right after,
+  and downloads its components into a folder there that stays when the suite stops Chrome before the download ends.
   The work-mode journey launches each child in its own group and its own working folder, snapshots its descendants (including detached display keepers) before stopping them, and awaits the direct child's close (`tests/helpers/stopChildTree.ts`).
   Every program inherits its parent's working folder, so the stop also ends programs still working in the child's folder whose parent already ended, such as the update's return watcher (`src/core/helper/updateTrial.ts`), which a Mac work run starts as it ends and the system adopts.
   The watcher starts a new `sleep` each second, so the stop reads the tree again after each pass and returns only once a reading finds none of it.
@@ -711,7 +768,7 @@ The captain's principle of 2026-10-28 (`docs/principles.md`): a test runs on the
 A journey needs a Mac when it skips on Linux, or when it has a step only a Mac runs; it then carries `MAC_ONLY_TAG` (`tests/e2e/tags.ts`) in its own details, `test("…", { tag: MAC_ONLY_TAG }, …)`, or a describe's around it, beside its own `test.skip` and reason.
 A unit test that needs a Mac is a file of the reviewed list in `scripts/mac-unit-tests.ts` instead (`docs/test-cohorts.md`).
 `tests/mac-unit-gates.test.ts` holds the list to that: a case behind a `runIf` or `skipIf` that runs it on macOS and not on Linux sits in a listed file, or Linux skips it and the Mac lane never runs it.
-The captain's INF-2273 local-round exception covers every edited unit file, including portable files; the native list still governs the full-check Mac lane.
+An edited file on that list also keeps three local rounds on a Mac ("This project's rulings on tests").
 
 Where each journey runs:
 
@@ -746,6 +803,16 @@ The replay and package job runs that proof, and no stage of that job launches th
 Each journey job logs the dev Electron's signature before the suite, read from the binary, and a red signing stage still ends the full check red.
 Logic-only signing tests use the stand-in `security` and `codesign` commands under `tests/fixtures/local-codesign/`.
 `tests/release-workflows-verify-evidence.test.ts` holds both: no journey route signs, and the signing stages share no job with the journeys and fail their own.
+
+## A crash on purpose
+
+A crewmate never crashes an app on purpose on a Mac someone uses.
+For each crashed app, macOS raises an alert on that Mac's screen and queues them: closing one brings up the next, so a run of planned crashes leaves the person a pile to click through.
+
+- Run the crash on Linux first, through `journeys.yml` with `platforms=linux`.
+- When it needs macOS, use `journeys.yml` with `platforms=mac`, or a virtual Mac on the Mac mini through `borrow-virtual-mac` ("A virtual Mac as a runner").
+  That command runs only on the Mac mini, so a task on another computer asks for the run to move there.
+- Never change a Mac's crash alert setting to quiet them: it covers every app on that Mac.
 
 ## When to request full verification
 
@@ -790,13 +857,18 @@ Unit tests are unchanged.
 
 ## Where the heavy checks run
 
-The hybrid owners above decide required proof: portable journeys use Linux CI, every edited unit file has three total local runs, and selected native journeys use the admitted Mac route.
+The hybrid owners above decide required proof:
+portable journeys use Linux CI,
+every edited unit file has three rounds in the branch check and,
+when hosted Linux cannot prove it,
+three on the Mac,
+and selected native journeys use the admitted Mac route.
 The setting below governs local command refusal, not a second assignment of every check to one place; without it, commands allow local diagnostics where the project rules permit them.
 A computer opts into CI mode with one git setting, `git config --global infinitary.checks ci` (INF-800, the captain's approval: "Only the heavy checks: journeys, the phone check and the replay gate").
-INF-2074's ci-gate fix adds the typecheck and the lint; INF-2273 leaves every edited unit file's three total rounds local, outside this setting.
+INF-2074's ci-gate fix adds the typecheck and the lint; the local rounds of an edited file hosted Linux cannot prove stay outside this setting.
 In CI mode these checks refuse to start outside CI and name their route on request instead (`scripts/checks-mode.ts`).
 A committed journey copied under another name, or a journey's edits run before they are committed, is still that journey: its proof goes through its route at the exact version, never a local run of a copy.
-The edited unit files' own rounds stay on the local unit route.
+Those rounds stay on the local unit route.
 The routes:
 
 | Check | Command that refuses | Its route in CI mode |
@@ -813,7 +885,7 @@ Only its first command, the refusal in CI mode, stops it.
 Crewmates start each route the way they start a full verification: `github_write` to `POST /repos/{owner}/{repo}/actions/workflows/<workflow>/dispatches` with `{"ref":"<branch>"}` and the route's inputs (`docs/forge.md`, "Verification workflow requests").
 An accepted request is not a passing check: find the run, confirm its version, then read it.
 The branch check's own `code-checks` job is the full typecheck and lint, so only `ci.yml` started on a branch with no pull request adds Linux work for them; a request runs code and build only, and the test sweeps need the `sweep` input set to `true`.
-Every edited unit file gets three total local runs in both modes ("This project's rulings on tests"); PR CI has no unit-repeat job, and runs each edited file once in its build check.
+An edited unit file's rounds are the same in both modes ("This project's rulings on tests").
 Pictures and demos for a card stay local too: they are evidence, not checks.
 A throwaway picture or demo script is never committed, so the journey guard lets it run; an existing spec cannot take pictures in CI mode.
 Inside CI (`CI` is set) the heavy checks always run, because the Mac mini's runners run as the same user and read the same git settings.
@@ -828,8 +900,15 @@ That job runs every step of `pnpm check:changed` that can fail: the release note
 Why: a local `pnpm check:changed` waits in the heavy-run line ("A local heavy run's place"); on the Mac mini, runs of its size waited a median 21 minutes for about 2 minutes of work, 86 crew-hours over nine hours of one day, while the code checks start within seconds on GitHub's hosted Linux and take a median 4.6 minutes.
 The trade: a lint, type or release notes error shows in the code checks about 5 minutes after the push instead of before it, and takes one more push.
 The adherence lint is the one step of `pnpm check:changed` that a push's code checks do not run; its rules only warn, so it never fails a check, and the swept batch and main's full check run it on every renderer file.
-A branch built on a batch's or a practice version, whose branch check runs `pnpm check` but skips the rest of its code checks, the typecheck included ("A pushed branch"), gets them when it needs them from a plain `ci.yml` request on the branch, made once its branch check has ended ("A conflict repair's gate").
-A push owes the rest of its proof as before: each edited unit file's three local rounds ("This project's rulings on tests"), and the journeys and phone parts its change requests ("What a task branch requests"); a conflict repair's push owes its own gate instead ("A conflict repair's gate").
+A branch built on a batch's or a practice version,
+whose branch check runs the release notes check and `pnpm check` but skips the rest of its code checks,
+the typecheck included ("A pushed branch"),
+gets them when it needs them from a plain `ci.yml` request on the branch,
+made once its branch check has ended ("A conflict repair's gate").
+A push owes the rest of its proof as before:
+three local rounds of each edited file hosted Linux cannot prove ("This project's rulings on tests"),
+and the journeys and phone parts its change requests ("What a task branch requests");
+a conflict repair's push owes its own gate instead ("A conflict repair's gate").
 `tests/push-proof.test.ts` holds a push's code checks to every step of `pnpm check:changed` that can fail, and the adherence lint to warnings.
 
 `pnpm check:changed` (`scripts/check-changed.ts`) is an optional local run of those steps on the branch's changed files, on a CI-mode computer or not, and no push waits for it: Biome on the files its branch changed, the design adherence lint on the changed renderer files, every node script `pnpm check` runs (its project lints and generated-file `--check` scripts, read from `package.json`), the release-notes check once the branch has a commit, the size headroom ("The size check's warning line"), the phone contract flag ("What a pull request runs"), and the whole-project typecheck.
@@ -841,10 +920,11 @@ Refresh generated files with their own scripts rather than hand-editing them, in
 Where the branch left `main` is its merge base with the local `main`, which this fork lands its changes on, or with `origin/main` in a checkout with no local one (`baseRef`).
 A checkout with no main branch to compare with, such as main's own check of a push, counts as having nothing committed since main, so its release-notes check waits.
 Every step measures from the base the branch check's `Find the change's base` step would find ("A pushed branch"; `changeBase`): where the branch left `main`, or, for a branch rebuilt on a batch's version or a practice version, that version, so its changed files, release-notes check, size headroom, phone contract flag and raw-words count read only the branch's own commits (INF-9183).
-The branch check skips its steps on such a branch, while this command still runs them from that version.
+The branch check skips all but its release notes check and `pnpm check` on such a branch, while this command still runs every step from that version.
 It takes the newest version that the branch holds and that holds the commit it left `main` at, among the batch branches this copy holds and the batch branches and practice versions `origin` lists (`git ls-remote`), with the phone chooser's `batchBase`; it asks `origin` because the fetch the batch line names for a practice version keeps no ref of it, and it asks nothing for a branch with no commit of its own.
 A listing that fails or takes over 10 seconds prints why and leaves the batch branches this copy holds.
 It does not read GitHub's record of earlier batch versions, which needs a run's token, so a branch built on a version its batch has since moved past, with no ref of this copy still naming it, is measured from where it left `main`.
+Nor does it read the record of other branches' checks, so on a change started on another change's version its size headroom counts that change's lines too, where the branch check does not.
 It is not gated by CI mode, takes seconds once it has its place in the line, and prints every error.
 
 ### After a rebase
@@ -872,14 +952,26 @@ A check requested on GitHub keeps its earlier proof, or is requested again, as "
 Repo rule: this is how this repository's crewmates work, and no app behavior reads it.
 Why: the change already passed its code checks before it was approved, and a local heavy run waits in the heavy-run line behind other tasks' runs; in one day four rebuilds waited 30 to 40 minutes there and the batch formed without them.
 Why the gate names the runs it stands in for: crewmates who had read this section still queued the three rounds and a Mac run on top of its focused tests, since the rules that ask for those named no exception.
-Why the base decides: on `main` the branch check runs the typecheck and the tests the change reaches, while on a batch or practice version it runs only its install and `pnpm check` and skips every other step ("A pushed branch").
-The focused tests are `pnpm test` on the test files of the files whose merge clashed, and on the test files that changed on either side of that clash; a clash in a journey, phone or generated file runs the check that owns it ("What a task branch requests") or regenerates the file with its script.
-Run them directly, since a local `pnpm test` takes its own place in the line ("A local heavy run's place").
+Why the base decides:
+on `main` the branch check runs the typecheck and the tests the change reaches,
+while on a batch or practice version it runs only its install,
+the release notes check and `pnpm check` and skips every other step ("A pushed branch").
+The focused tests are only the tests of the clashing files,
+never every test either change edited:
+a test file that clashed,
+and the test files of a source file that clashed;
+a clash in a journey,
+phone or generated file runs the check that owns it ("What a task branch requests") or regenerates the file with its script.
+Run them together as `pnpm test --focused <test files>`,
+which starts them at once beside the heavy-run line on a branch built on a batch's or practice version and says why where it does not (`docs/testing/focused-tests.md`).
 Then push, read the branch checks and declare the repair; the batch's own checks run everything else beside the other changes.
 When the resolution edits anything beyond the clashing files, or the repair carries a fix for the change's own failing check, the code checks prove that too before the repair is declared: the branch check's own on a branch rebuilt on `main`, and on a branch rebuilt on a batch's or practice version, whose branch check runs `pnpm check` but skips the typecheck, a plain `ci.yml` request on the branch (`docs/forge.md`, "Verification workflow requests"), which runs the typecheck and the full lint on GitHub but not the size headroom.
 Make that request only once the branch check has ended: both runs share `ci.yml`'s concurrency group for the branch, so the request cancels a branch check still running, and a push made while the request runs cancels the request.
 The trade: on `main` a break that the resolution brings in shows in the branch check, after the push, and costs one more push; on a batch or practice version one that no focused test covers shows only in the batch, so a hold of the batch becomes more likely than with the full gate.
-A held batch's fix and the send-back of a change take the same gate ("A held batch's repair"): the focused tests run directly on the test files of the files the fix or send-back edits, then the push and the branch checks, and the batch's rebuild runs everything else.
+A held batch's fix and the send-back of a change take the same gate ("A held batch's repair"):
+`pnpm test --focused` on the test files of the files the fix or send-back edits,
+then the push and the branch checks,
+and the batch's rebuild runs everything else.
 Neither runs a heavy run that waits in the line; INF-16147's repair waited 66.0 minutes and INF-16234's 101.3 minutes in it while the batch stayed held.
 
 ## A local heavy run's place
@@ -895,7 +987,14 @@ A local `pnpm test:phone` gate, every local `playwright test` run (repeats inclu
 `check:changed`, `test:repeats`, `typecheck`, `build`, `pnpm test` and a direct `vitest run` ask the line with their own work as the hold's program: the script starts itself again, or `pnpm test` starts Vitest, inside the held process group, and the first process waits for it and exits with its status (`rerun` in `scripts/heavy-run-place.ts`).
 The line then measures the run's real memory there, and the wrapper's last line names its real peak; the program knows the hold is its own by `INFINITARY_HEAVY_RUN_OWN_HOLD`, which it reads once, and says nothing it already said before it waited.
 While such a run waits, its process is a bare Node waiting on the line under the same process number (`waitLean`, through `process.execve`), so it holds none of the memory its sizing took: INF-16298 measured a waiting `unit-repeats --run` at 1357 MiB with its test selection and 99 MiB as the waiter, and a waiting direct `vitest run` at 2854 MiB with its runner and esbuild service and 99 MiB as the waiter.
-On Windows, which has no `process.execve`, the run still waits in the process that sized it.
+`test:repeats` parses every test file to choose its tests,
+about 15 seconds and 0.7 to 1.4 GiB before the line has given it a place,
+so at most two runs of one repository choose at once on a computer and the others wait their turn first,
+each holding about 110 MiB (`scripts/choosing-turn.ts`,
+INF-17336).
+A turn ends as the run becomes that bare waiter, and with a run that ends or is killed, so when an app restart makes every waiting run start again they come back to the line two at a time.
+Turns go to whichever run asks next, not in the line's order; the line itself puts a run it knew before the restart back in its place.
+On Windows, which has no `process.execve`, the run still waits in the process that sized it, and takes no turn, since it would keep the turn for as long as it waits.
 The phone gate and a journey run still hold their place with a group that keeps only a place-keeping program beside the run's work, which the line cannot measure.
 Repo rule: `.infinitary/settings.json` lists these self-placing commands as `ownPlaceCommands`, in the forms this page names them, so `infinitary-load-axi run` starts a listed one at once with no hold of its own, and the command asks the line for its own size (`docs/heavy-runs.md`, "A listed command"): run it bare or wrapped.
 A command that comes to take its own place joins that list in the same change; `tests/own-place-commands.test.ts` holds the list to the commands `scripts/heavy-run-place.ts` names.
@@ -917,7 +1016,7 @@ A hangup, as the gate's own end sends, ends it alone.
 A hold inside a run its caller already declared stays in that run's group, which a cancel stops whole.
 A phone gate runs one simulator unless it names more, and declares 4 processors and 16384 MiB for it, with 4 processors and 12288 MiB more for each further simulator, and never more memory than the line gives one run (`phoneRunNeeds`, `oneRunMostMib`); a one-simulator gate measured 6.8 processors and 15.0 GiB at the 90th percentile on a 16-core, 64 GiB Mac with nothing else in its line, the memory as the line counts it, simulators launchd starts outside the run's process group included (INF-662, `docs/ios.md`).
 A journey run declares its resolved Playwright worker count N as N processors and `1536 * N + 512` MiB: two workers ask 3584 MiB (3.5 GiB), four ask 6656 MiB (6.5 GiB).
-The local default is two workers; an explicit `--workers` count or percentage wins, and CI keeps its own worker count without asking the local line.
+The local default is two workers; an explicit `--workers` count or percentage wins, and CI keeps its own worker count without asking the local line (`docs/testing/mac-journey-hold.md`).
 The measured basis (INF-2165) is the summed macOS process-tree footprint sampled about twice a second on the Mac mini: one worker peaked near 1.6 GiB, four at 5.7 GiB, and ten at up to 13.7 GiB during ten-repeat journey runs.
 The declaration rounds that to 1.5 GiB per worker plus 0.5 GiB for the runner.
 Footprint includes compressed pages at full size, while short peaks between samples can be missed; these measurements are not a bound on every journey's possible use.
@@ -928,10 +1027,21 @@ Local repo checks ask for at most 4 processors (INF-9271 part 1, the captain's `
 - `pnpm typecheck` asks 2 processors and 4096 MiB (`TYPECHECK_NEEDS`), one `check:changed` lane's place, for the same warm incremental `tsrs -b`: 15 bare runs measured a median 2.5 GiB and at most 3.4 GiB on the Mac mini, where 2048 MiB let other runs start beside it, and the same typecheck after a rebase up to 4 GiB.
 - `pnpm test:repeats` (`scripts/unit-repeats.ts --run`) and local `vitest run` size to `min(files, configuredWorkers, 2)` workers, declaring N processors, and bound `--maxWorkers` / project `maxWorkers` to that place.
   A local `vitest run` (`pnpm test`, or a direct `vitest run` through Vitest's global setup) declares memory sized to its files (`vitestRunNeeds`): 5.5 GiB for Vitest's own process and the esbuild service its Vite servers share, and for each worker 1 GiB for one file and 0.5 GiB more for each doubling of the files it runs, at most 3.5 GiB, in whole 256 MiB steps.
-  One file asks 6.5 GiB, 32 files on two workers 11.5 GiB, and 64 files or more, or a filter that names no file such as a folder or a test name, 12.5 GiB, within what a 16 GiB computer gives one run.
+  One file asks 6.5 GiB,
+  32 files on two workers 11.5 GiB,
+  and 64 files or more 12.5 GiB;
+  a run that holds a file that starts the whole core,
+  or whose filter names no file,
+  asks more (`docs/testing/whole-core-tests.md`).
   That follows what such runs measured on the Mac mini as the line counts it, leaning to the heavier runs: 4.2 to 8.6 GiB for one file on one worker, most runs 5.2 to 5.8 GiB and one in ten past 6.3, 6.5 and 7.5 GiB for 7 or 8 files on two, 7.2 to 9.3 GiB for 32 or 33 files on two and 7 to 12.6 GiB for 64 to 323 files on two, by which files ran, and browser files less; a fixed 3 GiB once let other runs start beside a run of 7.7 GiB.
   On a computer whose line gives one run less, such as an 8 GiB one, it asks that most instead (`oneRunMostMib`, below), and `pnpm test` says so.
-  `unit-repeats --run` asks once for all rounds, sized to its widest round, and passes its hold to each Vitest round (`unitRepeatsNeeds`): 4 GiB for Vitest's own process and the esbuild service its Vite servers share, and for each worker 1 GiB for one file and 1 GiB more for each doubling of the files it runs, at most 5.5 GiB, in whole 256 MiB steps.
+  `unit-repeats --run` asks once for all rounds,
+  sized to the round that asks the most,
+  and passes its hold to each Vitest round (`unitRepeatsNeeds`):
+  4 GiB for Vitest's own process and the esbuild service its Vite servers share,
+  and for each worker 1 GiB for one file and 1 GiB more for each doubling of the files it runs,
+  at most 5.5 GiB,
+  in whole 256 MiB steps.
   That follows what such runs measured on the Mac mini as the line counts it, leaning to the high end: 4.2 to 7.1 GiB for one file on one worker, 7.5 to 9.8 GiB for 7 to 19 files on two and 9.6 to 15.1 GiB for 30 to 323 files on two, one selection of 30 files 9.6 and 14 GiB on two runs; a fixed 3 GiB once let other runs start beside a run five times its declaration.
   On a computer whose line gives one run less, such as a 16 GiB one, it asks that most instead and says so (`oneRunMostMib`): installed memory less the line's margin, and on Linux no more than the lowest `memory.max` on the control groups above it, where the crew's memory ceiling holds every task program; the line refuses a larger declaration as one that could never start.
 - In CI, with `BORROWED_PLACE`, or in a shell with no line, lane and worker counts are unchanged.
@@ -945,6 +1055,9 @@ Where the shell has no line, the run says so and starts at once, asking nothing 
 The shell has no line when the command is not on its PATH, the shell has no task channel, or the app gives the task no line, as an app older than the line does.
 
 `tests/heavy-run-place.test.ts` drives a journey run, `check:changed` scopes (`none`, `typecheck`, `full`), a local `vitest run`, a self-placing run whose work is its hold's program, a self-placing run and a direct `vitest run` holding none of their sizing's memory while they wait, `pnpm test` holding no Vitest while it waits, a run killed while it holds its place, a self-placed run cancelled through `infinitary-load-axi cancel` and one that lets its place go itself, nested runs riding a hold, a wrapped `check:changed` saying it takes its own place, and each way a shell has no line starting at once, through the real task channel and line (`tests/helpers/heavyRunLine.ts`, `tests/helpers/noLoadLine.ts`).
+`tests/choosing-turn.test.ts` runs every order of asks and ends up to a small bound,
+kills programs that hold a turn,
+and starts the real `test:repeats` script against that line while both turns are taken.
 `tests/heavy-run-place-phone.test.ts` drives the phone gate the same way; the gate needs a Mac, so that file is on the Mac lane's list ("Tests that need a Mac").
 
 ## A main repair's priority label
@@ -1028,7 +1141,16 @@ Other docs breaks that only a unit test reads, such as `tests/served-boundary.te
 The full check is `verify.yml`'s checks part (`part: checks`, `all_journeys: false`): the Linux checks, and the three Mac lanes with only the journeys tagged `MAC_ONLY_TAG` beside the unit, client, replay and package stages.
 It runs no old journey set (INF-2480, the captain: "old set at the release check only, from the first piece on"): every alpha runs every journey on Linux and the Mac itself, or reuses the swept batch's (`docs/alpha.md`, "Full alpha checks, inherited stable checks").
 It replaces the nightly full check, which requested it and the phone check on `main` once a night.
-Main runs no phone check (INF-2492, the captain: "remove phone check from main altogether. we run all phone check parts at release"): `ios-release.yml` calls `phone.yml` once at its resolved source before each TestFlight upload, naming no device, and that call runs every part on the iPhone and the parts about the iPad and the iPhone Duo on each, dealt into jobs of at most 20 recorded minutes that run side by side, each on its own phone Mac ("Native phone checks").
+Main runs no phone check (INF-2492,
+the captain:
+"remove phone check from main altogether. we run all phone check parts at release"):
+`ios-release.yml` calls `phone.yml` once at its resolved source before each TestFlight upload,
+naming no device,
+and that call runs every part on the iPhone and the parts about the iPad and the iPhone Duo on each,
+dealt into jobs of at most 20 recorded minutes that run side by side,
+each on its own phone Mac ("Native phone checks");
+a commit whose checks an earlier release run passed runs none again (`docs/ios.md`,
+"TestFlight releases").
 The workflow's concurrency group never cancels a run in progress, so GitHub keeps the running run and at most one waiting run; a newer push replaces the waiting one, and a burst of merges is checked once at its newest version.
 No check starts while the previous check's alpha is being cut (INF-2465, the captain: "i want to make it so that the next main check keeps queueing all merges until the alpha is actually cut successfully, not while the alpha cut is still happening").
 The run's wait, `alpha-wait.yml`, lists the rolling alpha runs by the name `release.yml` gives them ("Alpha from main run N") and waits while any is still running, including one re-run after it ended.
@@ -1086,14 +1208,26 @@ Its first job, `Merge batch · Regenerate the phone files`, runs the phone's gen
 It runs the message compiler first, `node scripts/generate-messages.ts --phone`, which writes both phones' message files from the combined catalog and the desktop's compiled messages the other generators read, and lays out no catalog or glossary, since those are each change's own and not marked generated: a change built on an older compiler carries only the message files that compiler wrote, such as the iPhone's without the Android app's.
 It runs the app parts list's generator next, `scripts/generate-runbook-parts.ts`, since the phone's card bundle carries the app's parts (INF-6259's weekly audit, the captain's pick: "it would also rebuild the app parts list").
 It then runs the published contract's generator, `scripts/generate-contract.ts`, so a batch no longer waits for a repair crewmate to regenerate `docs/contract.json` when two changes together left it stale (the captain's pick in the daily velocity review: "Have the batch's first job regenerate the published contract file too"); `pnpm check` and `src/shared/publishedContract.test.ts` still read the committed file against its source on the regenerated version.
-It runs the seats' call templates generator last, `scripts/generate-seat-templates.ts`, since two changes that each rewrote `src/core/axi/seatTemplates.generated.txt` from their own base left it out of step with the templates they built together and held a batch (INF-16913); `pnpm check` and `src/core/axi/seatCommands.test.ts` still read the committed file on the regenerated version.
+It runs the seats' call templates generator,
+`scripts/generate-seat-templates.ts`,
+since two changes that each rewrote `src/core/axi/seatTemplates.generated.txt` from their own base left it out of step with the templates they built together and held a batch (INF-16913);
+`pnpm check` and `src/core/axi/seatCommands.test.ts` still read the committed file on the regenerated version.
+It writes the migrations' order too, as "The migration order" says, and the review fingerprints last (`docs/testing/review-fingerprints.md`).
 The job keeps its name, and its commit keeps the trailer `Batch-regenerated: phone`, so a batch version made before still reads as one.
 When they change nothing, every other job runs on that version.
 When they change files, all of them marked `linguist-generated` in `.gitattributes`, it hands the difference to `Merge batch · Push the regenerated phone files`, which commits it on the batch's version as one commit carrying the trailer `Batch-regenerated: phone` and pushes it to the batch branch; every other job of that run skips.
 That job runs no code of the project, on GitHub's hosted Ubuntu, and is the one job of the batch with a token that writes (`contents: write`, which `batch-pull-request.yml` grants its call).
 A push with that token starts no run, so the app takes the commit as the batch's version and pushes it again under its own sign-in (`docs/forge.md`, "A generated commit"), and the run that push starts runs every check on it; the push job waits until the branch moves, up to 22 minutes, so the batch shows a running check meanwhile rather than a passed one.
 A version that already carries the trailer is not regenerated again, so its checks read whether the generators agree with it, and a generator that changed a file not marked generated fails the first job, naming the file.
-The same job then runs the catalog check, the Keyboard page check and the docs site's languages check on the regenerated files (`scripts/languages-check.sh`, the captain's pick in the daily velocity review of 2026-12-08: "check languages and messages in the batch's first job"), so a batch whose changes together leave a word, a page or a phone message file out of step in some language fails a few minutes in and every other job skips, rather than failing in the code checks while every lane runs on until the stop; `pnpm check` runs them again in the code checks.
+The same job then runs the catalog check,
+the Keyboard page check,
+the docs site's languages check and the review records check on the regenerated files (`scripts/languages-check.sh`,
+the captain's pick in the daily velocity review of 2026-12-08:
+"check languages and messages in the batch's first job"),
+so a batch whose changes together leave a word,
+a page or a phone message file out of step in some language fails a few minutes in and every other job skips,
+rather than failing in the code checks while every lane runs on until the stop;
+`pnpm check` runs them again in the code checks.
 The release notes check counts that commit as no change of its own (`docs/release-notes.md`).
 The path reader skips the desktop sweep, the critical path, the Linux startup fixtures and their retries and confirms when the combined batch changes only Android or iPhone files and their release-note entries or exclusions.
 It uses the phone exclusions from `main.yml`: the shared iPhone font notice still needs the desktop sweep, as does any non-phone file outside the release-note ledger.
@@ -1106,7 +1240,15 @@ The sweep's Mac unit lane runs the live pi.dev catalog probe (`src/core/pi/piCat
 The alpha keeps it as a gate: an alpha that reuses a batch's or main's checks runs the probe alone in its `live-catalog` job (`live_catalog: only`), whose pass its zip job waits for, and with it the update check, the upload and publication; an alpha that runs every lane gates on it in its own Mac unit lane, as main's full check does.
 Beside it, the `critical-path` job runs the critical path on the same version on GitHub's hosted Linux ("The critical path"), so the batch's check runs it whatever part of the full check the sweep runs (the captain, on INF-2508: "the e2e journey + browser tests should all run during the sweep batch").
 The `startup` job runs the Linux automatic startup fixtures, `linux-startup.yml`, on the same version on GitHub's hosted Ubuntu, so they run before a merge (the captain's pick on INF-3052, "In the batch check, beside the critical-path journey").
-The `notes` job runs the release notes check, `node scripts/release-notes.ts batch`, and the phone contract flag on the same version on GitHub's hosted Ubuntu, measured from the main version the batch left: each change's commit must add its note or exclusion as the alpha counts it (`docs/release-notes.md`, "The release check"), so a held batch's fix, whose own check skipped both ("A pushed branch"), has its note read before it merges.
+The `notes` job runs the release notes check,
+`node scripts/release-notes.ts batch`,
+and the phone contract flag on the same version on GitHub's hosted Ubuntu,
+measured from the main version the batch left:
+each change's commit must add its note or exclusion as the alpha counts it (`docs/release-notes.md`,
+"The release check"),
+so a held batch's fix has the note its own check read ("A pushed branch") read again beside the changes it joins,
+and the flag,
+which that check skips.
 The `windows` job builds the Windows installer and checks it on a fresh Windows 11 virtual machine, `windows.yml`, when `scripts/windows-paths.ts` finds the batch touches Windows-relevant files (the captain's pick on the Windows plan; `docs/windows.md`, "The checks").
 The `android-paths` job reads whether the batch changes `android/`, a phone generator or the Android check's own files (`node scripts/affected-android.ts --batch`), and when it does the `android` job runs `android.yml`'s build, JVM tests and pictures on the batch's version on hosted Ubuntu, with no emulator journey ("The Android check on request").
 For a change that edits only `android/`, the batch runs that Android job; for one that edits only `ios/`, it skips it unless regeneration or another change in the batch selects it.
@@ -1181,6 +1323,21 @@ It still reads a run of the team queue this project merged through before, for a
 The fleet never cancels a running batch or a running main check unless the captain asks; a batch's own stop at failed code checks or at a confirm that failed again is the batch's, not the fleet's.
 `tests/batch.test.ts` holds the batch's checks and which pushes main's sort leaves to a batch; `tests/batch-pull.test.ts` holds how a batch pull request starts them, `tests/batch-pull.confirm.test.ts` holds the confirm's plan, `tests/batch-pull.main.test.ts` holds main's reading of the merged pull request, and `tests/batch-pull.alpha.test.ts` holds the alpha's proof of the batch's result.
 
+### The migration order
+
+A saved database records a migration by its place in the list, so a migration on `main` never moves (`src/core/storage/migration-steps/README.md`).
+Changes that each add one meet first in a batch, whose first job writes `src/core/storage/migrationOrder.generated.ts` again with `scripts/migration-order.ts --write`.
+That job's checkout holds the batch's history but not what `main` landed since,
+so it fetches `main`'s newest first,
+with no depth limit since the review records need where the batch left `main`,
+and names it in `RELEASED_MIGRATIONS_AT`:
+the generator then puts every step `main` holds first,
+in `main`'s order,
+whatever the combined file says,
+and fails when it cannot read that commit.
+The job then checks the order against `main` on every batch version, the regenerated one included, and a version that moves a step fails there before any lane starts.
+`pnpm check` runs the same check against the change's own base.
+
 ## A held batch's repair
 
 A batch whose check failed holds, and its repair follows the app's `batch-repair` skill (`docs/forge.md`, "A held batch"): a batch of one wakes its own crewmate, and a batch of several gets one repair task, which accounts for every failed test against every change and then sends changes back, fixes forward, merges a version a rerun passed, or runs the failed checks again for a flake that still gets an owner.
@@ -1189,7 +1346,12 @@ The batch's run holds what the repair reads: its failed jobs, the test files the
 A file the repair's computer cannot run, such as a journey where journeys run only through CI, is judged from its log and the changes' diffs, or run through `journeys.yml` with `files` on a branch the repair pushes at the batch's version.
 The repair requests no full run of its own: no `verify.yml` with `full_system`, `linux_only` or `mac_only`, and no `source-journeys.yml` with `suite: full`, since the batch's rebuild with the fix runs that full set anyway; a failed file it needs to run again goes through `journeys.yml` with `files` alone.
 The batch's version is its branch's, `infinitary-batch/<id>`, which any clone fetches: one commit per change on the `main` version its last job names.
-A fix built on that version runs its branch's own check, which finds that version, runs `pnpm check` from it and skips every other step ("A pushed branch"), and the fix requests no journeys of its own: once it joins, the batch's rebuild runs every check and every journey on it with the held changes beside it, its release notes included ("The swept batch").
+A fix built on that version runs its branch's own check,
+which finds that version,
+runs the release notes check and `pnpm check` from it and skips every other step ("A pushed branch"),
+and the fix requests no journeys of its own:
+once it joins,
+the batch's rebuild runs every check and every journey on it with the held changes beside it ("The swept batch").
 The rebuild carries only the held changes, less any sent back, and the approved fix; changes approved during the hold go up in the next batch (`docs/forge.md`, "A held batch").
 The batch can recover an unplaced hosted Mac lane in the same attempt.
 The post-run fallback for allocation-only failures still applies to runs that did not recover ("A job GitHub never placed").
@@ -1265,7 +1427,40 @@ Main's sort and the alpha's proof read that run by its last job ("The swept batc
 ## CI job names
 
 Every job's name says what started its run and what it checks, in one scheme (INF-2410, the captain: "i want to distinguish what triggered the job and what they check"; scheme "A. Trigger first"): `Trigger · Purpose (platform or device; group or round)`, such as `Main push · App journeys (Linux; serial group 3/4)` or `Pull request · Code, build, affected tests and critical path (Linux)`.
-The trigger is one of `TRIGGERS` in `scripts/ci-job-names.mjs`: `Pull request`, `Pull request comment` (a reply on a pull request, which the contributor agreement check reads, `docs/public-ci.md` "Outside contributors"), `New issue` (an issue opened on the project, which the feedback labels read, `docs/feedback.md` "Triage"), `New comment` (a comment on an issue or pull request, which the triage mark reads, `docs/public-ci.md` "Intake"), `Daily` (a once-a-day run, such as the waiting-on-author timer), `Weekly` (a once-a-week run, such as the Android check's cache refill, "The Android check on request"), `Branch push` (a pushed branch's own check, "A pushed branch"), `Main push`, `Manual request` (a check started by hand, main's included, is never a main push), `Merge batch` (a batch pull request's checks), `Automatic alpha`, `Requested alpha` or `Requested stable` with ` rehearsal` for a dry run, `Requested TestFlight` or `Requested TestFlight status`, `Requested App Store` (the phone's App Store step, `docs/ios.md` "App Store releases"), `Requested Play upload` or `Requested Play move` (the Android app's Play release, `docs/android.md` "Releases on Google Play"), `Every four hours` (the App Store watch) and `Every 30 minutes` (the intake shadow's timer, `docs/public-ci.md` "Intake").
+The trigger is one of `TRIGGERS` in `scripts/ci-job-names.mjs`:
+`Pull request`,
+`Pull request comment` (a reply on a pull request,
+which the contributor agreement check reads,
+`docs/public-ci.md` "Outside contributors"),
+`New issue` (an issue opened on the project,
+which the feedback labels read,
+`docs/feedback.md` "Triage"),
+`New comment` (a comment on an issue or pull request,
+which the triage mark reads,
+`docs/public-ci.md` "Intake"),
+`Daily` (a once-a-day run,
+such as the waiting-on-author timer),
+`Weekly` (a once-a-week run,
+such as the Android check's cache refill,
+"The Android check on request"),
+`Branch push` (a pushed branch's own check,
+"A pushed branch"),
+`Main push`,
+`Manual request` (a check started by hand,
+main's included,
+is never a main push),
+`Merge batch` (a batch pull request's checks),
+`Automatic alpha`,
+`Requested alpha` or `Requested stable` with ` rehearsal` for a dry run,
+`Requested TestFlight` or `Requested TestFlight status`,
+`Requested App Store` (the phone's App Store step,
+`docs/ios.md` "App Store releases"),
+`Requested Play upload` or `Requested Play move` (the Android app's Play release,
+`docs/android.md` "Releases on Google Play"),
+`Every four hours` (the App Store watch) `Every 30 minutes` (the intake shadow's timer,
+`docs/public-ci.md` "Intake"),
+`Hourly` (the registry's start of what waits,
+`docs/public-ci.md` "The registry") and `Agreement check` (the same start once the contributor agreement check finishes).
 A called workflow takes its caller's trigger through its `trigger` input, so each level of GitHub's full name leads with it: `Main push · Desktop checks / Main push · Linux journeys / Main push · App journeys (Linux; serial group 3/4)`; a runner list that shows only the last level still says what started it.
 A workflow only a caller starts (`alpha-wait.yml`, `batch-checks.yml`, `linux-startup.yml`, `mac-installer.yml`, `mac-update.yml`) requires that input and keeps no fallback of its own, and a release says its trigger once, in its `resolve` job's `trigger` output, which every later job's name and every workflow it calls read (INF-2539).
 Workflow names and files, job ids, run titles, concurrency groups and artifact names keep their earlier names, so triggers, queues and the readers of `github.workflow` are unchanged.
@@ -1352,7 +1547,14 @@ A member of the generated file that reads a changed member changes with it, the 
 An unreadable diff, a shape the reader does not know, a line outside every generated type or a reader nobody owns keeps every part.
 Every part also owns the phone's generated messages and their string files (`PhoneMessages.generated.swift`, `Resources/*.lproj/Localizable.strings` and `.stringsdict`), and the card parts own the card host (`CardHost.generated.js`) and the panels parts, `project-filter` and `languages` the panel host (`PanelHost.generated.js`), which both bundle the whole catalog; a change to these reaches only the parts whose code calls a changed message (`wordsReach`, INF-6223): the owners of each Swift file naming it through `PhoneMessages`, and a host's owners when the host's own code names it outside its function and the catalog's tables.
 A message the phone words only from a saved fact, by its name at run time, reaches no part on a request; the phone release runs every part.
-A changed line that names no message, such as a host's own code, an unreadable diff or a reader nobody owns keeps every owner.
+A changed line that names no message,
+an unreadable diff or a reader nobody owns keeps every owner,
+except a host's own code (INF-16773):
+`scripts/generate-phone-cards.ts` records the repository files each host is built from in `scripts/phone-card-modules.generated.json`,
+and a host's changed code reaches no part when the change edits modules the host carries and none of them is card code (`hostCodeReach` in `scripts/phone-card-modules.ts`,
+which names card code),
+since a card break from other code shows at the phone release's run of every part.
+A host change that edits no module the host carries, such as one from a dependency, keeps every owner.
 It reads a UI test change by its declarations: each changed line counts for the functions, computed properties, supported top-level structs and enums, or literal constants around it, added lines in the new version and removed ones in the old.
 Each part reaches its test and follows identifier references through bodies and signatures, including function values, helper types and constants; a helper type owns its methods.
 The reader keeps string contents for references, including interpolation, so a matching word in a literal can conservatively select extra consumers.
@@ -1411,10 +1613,36 @@ The batch's other changes are then not phone-checked again beside it: each ran i
 The optional `last_pass` input names, by its full commit id, the version whose affected request last passed on the branch; it narrows an affected request alone, and the `request` job refuses it with named `parts`, without `affected` or as a short id (INF-4071, the captain's "Only the change's own edits").
 An affected request on a branch that names no `last_pass` and no `parts` finds it itself: the `request` job reads the branch's runs of `phone.yml` and takes the version of the newest one that passed and started before it under the title `phone · affected request`, which `run-name` gives only an affected request of no named parts on every device (`scripts/phone-last-pass.ts`; fix 4 of a daily velocity review, the captain's "After a pass, let a phone request find its last pass itself").
 A branch with no such pass, or whose runs cannot be read within 20 seconds, has its whole change compared, as before; a request of every part compares nothing, so it is the way to check the whole change again.
-The chooser then counts only the files whose edit differs between the change at that version, read from its own merge point with main or the batch version it was built on, and the change now, read from the current one (`ownEdits`), so main's newer changes that bringing the branch up to date brought in count for nothing, and a file the change no longer edits counts.
-Each file's edit is its removed and added lines without their positions, so main's lines moving around an unchanged edit do not count it.
-The phone words, generated-file and test readers then read each counted file's diff over the whole change, keeping only the hunks holding a line the change added or removed since that version (`sinceDiff`), so an edit the pass already proved is not checked again, as for every other file; a hunk mixing such an edit with a newer one is kept whole.
-A counted test file the change no longer edits, such as one whose edit reached the batch version the branch is now built on, has no diff over the whole change, so the test reader reads its diff from that version to now instead (`withPassDiffs`): a file as it passed reaches no part, and one that differs repeats only the parts its differing lines reach (fix 6 of a daily velocity review, the captain's "Stop a phone request after a pass from repeating every part when a changed UI test file is missing from its test diff").
+The chooser then has git merge the change at that version,
+read from its own merge point with main or the batch version it was built on,
+onto the current one,
+as bringing the branch up to date does,
+and counts only the files that differ between the result and the change now (`editsSince`).
+So main's newer changes that bringing the branch up to date brought in count for nothing,
+its lines moving around an unchanged edit included,
+and so does an edit that main or the batch version now holds as it passed.
+An edit the change undid or moved since the pass counts, both at the place it left and at the one it came to.
+The phone words, generated-file and test readers read that same difference, so an edit the pass already proved is not checked again, as for every other file.
+A test file the change no longer edits is read the same way:
+one that differs repeats only the parts its differing lines reach,
+and one with no line to read reaches no part (`withPassDiffs`;
+fix 6 of a daily velocity review,
+the captain's "Stop a phone request after a pass from repeating every part when a changed UI test file is missing from its test diff").
+Where main changed the passed edit's own lines or the ones right beside them, the merge conflicts and git cannot say where the edit belongs.
+A file with such a conflict that lost one of the change's own lines from where it passed is read from its passed text,
+which then stands wherever the two conflict,
+so main's lines at a conflicting spot count with the change's.
+Any other file with a conflict is compared by its edit's lines instead, its removed and added lines without their positions, and counts when they differ (`ownEdits`).
+Git can draw an unchanged block from another starting line once main's lines around or below it change,
+as when a words entry's neighbor ends with the same closing tags,
+and so list the same lines in another order.
+The file still counts for nothing when either version's lines, in the order git lists them, also make the other version's file from its merge point.
+An edit that only reorders the change's own lines counts, since the pass never checked that order.
+The readers then read such a file's diff over the whole change,
+leaving out each hunk the change already held at that version as it stands now (`sinceDiff`);
+a hunk mixing such an edit with a newer one is kept whole.
+A hunk whose lines only stand in another order is kept too, whatever else in its file is newer; one git only draws from another line is left out, as above.
+When hunks traded places, each of them and any hunk between them is kept.
 The `request` job fetches that version by its id when bringing the branch up to date left it on no branch; a version it cannot read leaves the whole change compared, as before, and the summary and `phone-placement` (`since`, `ownEdits`) name the version and the files counted.
 This selection reuses `PART_OWNERS` and the Swift declaration reach reader, without a timing budget.
 Shared production inputs select every declared consumer; unreadable comparisons or test changes retain conservative full coverage.
@@ -1476,12 +1704,24 @@ Its `journeys` jobs run the emulator journeys, instrumented test classes under `
 It runs each class on the emulator itself, detached from the adb link, so an adb drop leaves the class running (`scripts/android-instrument.ts`): the app is installed fresh, a script started in a session of its own runs `am instrument -r` into a file, and the runner asks each second whether it is done, waiting through a drop for the emulator to come back within three minutes, then writes the class's JUnit report from the raw output, which it keeps beside the report as `instrument.txt`.
 No class runs twice: a drop only fails the runner's own question or step, and a step the watch saw a drop under is sent again once the emulator is back, each one being safe to send twice.
 It gives each class its own test home, and the class reaches it over the emulator's network, never through adb: the bridge (`EmulatorLoopbackBridge` in the kit's test fixtures), run as the shell user with `app_process` from the test APK, listens on the emulator's 127.0.0.1 at each port the home names and carries each connection to the same port on the computer's loopback, which the emulator names 10.0.2.2.
+A connection that breaks, or whose dial the computer refuses, prints a line in the bridge's log, which the runner keeps beside the report as `bridge.log`.
+The emulator's network can drop under a control's ask,
+so an ask whose connection ends without a whole answer goes again under the same name within its minute (`HomeControl` in the kit's test fixtures),
+and the home runs each named ask once,
+however often its answer is lost,
+and prints `[control] asked again` (`controlListener`,
+`tests/helpers/phoneControlBody.ts`).
 The shell user is outside Doze's network block, as adbd's `adb reverse` was, so the `push-doze` part's idle phone still reaches its home.
 A part marked `secondHome`, such as `homes`, has that home start its second computer (`tests/helpers/phoneSecondHome.ts`) first, so its ports are carried too; a part marked `standby`, such as `take-over`, has the bridge read `standby-state` (`tests/helpers/phoneTakeOver.ts`) each half second and carry each port it lists, and a part marked `reach`, such as `move-reach`, does the same with `reach-listens`.
 A part marked `kit`, such as `weak-link`, is a JVM test of the phone's kit that drives no screen: the runner gives its class a test home's control address in `PHONE_TEST_HOME` and fails the part if a test skipped, and the `checks` job's own JVM tests, which have no home, skip it.
 The `request` job chooses the parts with `scripts/affected-android.ts`: every part by default, the named `parts`, or with `affected` the parts the change reaches since it left `base`.
 A part's own test file reaches that part, a path in a part's `owns` reaches its owners, any other JVM test reaches none, and any other change the check reads, an unreadable one included, reaches every part.
-The regenerated words files, the kit's `PhoneMessages.generated.kt` and `PhoneMessageFills.generated.tsv` and the card and panel hosts under `assets/cards/`, reach only what a change to each Kotlin or Java file calling a changed message would reach, as the iPhone's `wordsReach` does (`scripts/android-words.ts`): a call through `PhoneMessages` or an import's other name for it, or the message's name as a whole string.
+The regenerated words files,
+the kit's `PhoneMessages.generated.kt` and `PhoneMessageFills.generated.tsv` and the card and panel hosts under `assets/cards/`,
+reach only what a change to each Kotlin or Java file calling a changed message would reach,
+as the iPhone's `wordsReach` does (`scripts/android-words.ts`):
+a call or a function reference (`PhoneMessages::name`) through `PhoneMessages` or an import's other name for it,
+or the message's name as a whole string.
 A host's change reaches its own reach only when its code calls a changed message, and a change the reader cannot place, such as a line naming no message or a file naming `PhoneMessages` another way, keeps the file's own reach.
 Both choosers read the hosts with `scripts/words-diff.ts`.
 `tests/android-lane-paths.test.ts` checks that a change to a script read by the Android workflow, its Tailscale action or its runner selects the batch check and affected emulator journeys.
@@ -1564,10 +1804,28 @@ The check is three jobs that start together and run side by side, each from its 
 A fourth, `browser-tests`, starts beside them and runs every browser test when the change touches the renderer or its browser tests, so they no longer wait behind the tests a change reaches on one machine; otherwise it stops after its paths step, within about a minute (INF-7808's velocity review, the captain's pick "Run every browser test in its own job, beside the branch check's other jobs").
 It runs as three groups on machines of their own, each about a third of the browser files' measured time (`tests/helpers/timeBalancedSequencer.ts`), since one job took a median 8.4 minutes and ended 11 of the 28 sampled checks it ran in (INF-9365's velocity review, the captain's pick "Split the browser tests into three jobs beside the others").
 A change whose tests fill more than one part runs its later parts a machine each ("Notes", INF-5493): `reached-tests-parts` starts parts 2 to 4 beside the other jobs on every change, and each ends after its install when the change needs fewer, as a change whose tests hold under 240 measured seconds does; `reached-tests-wide-parts` runs any part past the fourth once `code-checks` has counted them.
-On a pushed branch, `windows-tests` runs the Windows-only tests the change reaches, the files `windows.yml`'s `tests` job names (`scripts/windows-paths.ts`, `windowsOnlyTests`), since their Windows cases skip on Linux: `journeys-list` lists them (`node scripts/unit-repeats.ts --reach --windows`) and the job calls `windows.yml` with `tests`, which runs only those files on the Windows the batch runs them on and builds no installer; a change that reaches none skips it (INF-16142's fix 3: a change broke `src/core/policy/readPolicy.registry.integration.test.ts`, passed its branch check with every Windows case skipped, and held its batch 34.6 minutes).
+On a pushed branch,
+`windows-tests` runs the Windows-only tests the change reaches,
+the files `windows.yml`'s `tests` job runs,
+one entry each in `.github/windows-tests/` (`scripts/windows-paths.ts`,
+`windowsOnlyTests`),
+since their Windows cases skip on Linux:
+`journeys-list` lists them (`node scripts/unit-repeats.ts --reach --windows`) and the job calls `windows.yml` with `tests`,
+which runs only those files on the Windows the batch runs them on and builds no installer;
+a change that reaches none skips it (INF-16142's fix 3:
+a change broke `src/core/policy/readPolicy.registry.integration.test.ts`,
+passed its branch check with every Windows case skipped,
+and held its batch 34.6 minutes).
 All four run on GitHub's hosted `ubuntu-24.04`, since `LINUX_QUEUES` names no `typecheck` queue ("Each Linux job's kind", INF-6330's plan); an outside contributor's pull request takes hosted Ubuntu whatever the variables say (`docs/public-ci.md`, "Outside contributors").
 Its steps keep what caught problems on pull requests and leave the rest to the swept batch, which runs everything on each approved change before it reaches `main` ("The swept batch").
-Every version runs the release notes check, the size headroom, the phone contract flag, the typecheck, `pnpm check`, each edited unit or integration test file and the unedited ones that read a changed file, once ("Notes"), except a held batch's fix or a told rebuild pushed on a batch's or a practice version, which runs only `pnpm check` and leaves the rest to the batch's own run ("A pushed branch").
+Every version runs the release notes check,
+the size headroom,
+the phone contract flag,
+the typecheck,
+`pnpm check`,
+each edited test file three rounds and the unedited ones that read a changed file once ("Notes"),
+except a held batch's fix or a told rebuild pushed on a batch's or a practice version,
+which runs only the release notes check and `pnpm check` and leaves the rest to the batch's own run ("A pushed branch").
 Code checks sets up Go and runs the Tailscale helper tests and license check only when the diff from the selected change base touches `tailscale-helper/` (including its `THIRD_PARTY_LICENSES.txt`), `scripts/generate-tailscale-licenses.ts` or the Android notice that script also writes (`android/app/src/main/assets/licenses/tailscale-NOTICE.txt`).
 A plain manual request compares the selected commit with its first parent.
 The `verify.yml` Linux checks lane still sets up Go and runs the helper tests and license check on every swept batch.
@@ -1585,22 +1843,75 @@ The same jobs run for a pushed branch as for its pull request, named `Branch pus
 A pull request's change starts at the base parent of its merge commit; a pushed branch has no merge commit, so its change starts at the commit the branch left `main` at.
 Each job's `Find the change's base` step, one shared action (`.github/actions/change-base`), finds that commit, and the release notes check, the paths step, the reader of changed files and the critical path all measure the change from it, so commits `main` gained since are never read as the branch's own.
 The release notes check alone reads the branch merged onto `main`'s current version with that version's `scripts/release-notes.ts` (`scripts/release-notes-change.sh`), as the batch will, so a release notes rule `main` gained after the branch left it refuses the change here rather than in its batch (INF-7820's weekly audit, the captain's pick "Run the release notes check with main's current rules"); a branch that does not merge onto `main` without conflicts keeps its own script, with a notice to bring it up to date.
-The language checks read that merge too: after `pnpm check` runs them at the branch's own version, the code checks' `Languages on main` step (`scripts/languages-on-main.sh`) runs the catalog check, the Keyboard page check and the docs site's languages check (`scripts/languages-check.sh`) again on the branch merged onto `main`'s current version, with that version's scripts and the working copy's install, so a language `main` gained after the branch left it refuses the branch's missing words or out-of-step pages here rather than holding its batch (INF-10199's velocity review, the captain's pick "check language words and pages against main's current version").
+The language checks read that merge too:
+after `pnpm check` runs them at the branch's own version,
+the code checks' `Languages on main` step (`scripts/languages-on-main.sh`) runs the catalog check,
+the Keyboard page check,
+the docs site's languages check and the review records check (`scripts/languages-check.sh`) again on the branch merged onto `main`'s current version,
+with that version's scripts and the working copy's install,
+so a language `main` gained after the branch left it refuses the branch's missing words or out-of-step pages here rather than holding its batch (INF-10199's velocity review,
+the captain's pick "check language words and pages against main's current version").
 A version that already holds `main`, as a pull request's merge commit does, runs nothing more there, and a branch that does not merge without conflicts is left to `pnpm check`, with a notice; both steps share the merge, `scripts/merged-onto-main.sh`.
 A branch built on a batch's version, as a held batch's repair is ("A held batch's repair"), starts instead at the newest version of a batch branch, `infinitary-batch/<id>`, that the branch holds and that holds the commit it left `main` at (INF-5379's plan, piece 2).
-The step then names that version as its `batch` output and in a notice, `Checked in the batch`, and every later step skips except the code checks' setup, install and `pnpm check`, which run measured from that version, so its ledger checks, such as the raw-words count, read only the branch's own commits.
+The step then names that version as its `batch` output and in a notice,
+`Checked in the batch`,
+and every later step skips except the code checks' setup,
+release notes check (`docs/testing/release-notes-on-a-batch.md`),
+install and `pnpm check`,
+which run measured from that version,
+so its ledger checks,
+such as the raw-words count,
+read only the branch's own commits.
 Repo rule: a held batch's first fix once broke the raw-words ledger on a batch's version, passed this check when it skipped `pnpm check` too, and held the rebuilt batch again for 15.8 minutes (INF-16542's fix 5, the captain's pick "a held batch's fix branch check runs pnpm check").
-Each check it skips runs in the batch's own run once the branch joins, with every change beside it ("The swept batch"): the typecheck, the Go Tailscale helper tests and license check, and the build in the sweep's `Code checks and build (Linux)` (`linux-checks`) job, the tests that read a changed file and the browser tests in its Linux test groups, the critical path in the `critical-path` job, and the release notes check and the phone contract flag in the `notes` job.
+Each check it skips runs in the batch's own run once the branch joins,
+with every change beside it ("The swept batch"):
+the typecheck,
+the Go Tailscale helper tests and license check,
+and the build in the sweep's `Code checks and build (Linux)` (`linux-checks`) job,
+the tests that read a changed file and the browser tests in its Linux test groups,
+the critical path in the `critical-path` job,
+and the phone contract flag in the `notes` job.
 A branch built on an earlier version of a batch, one the app has since combined again, regenerated or merged with new hashes, starts at that version too and skips the same way, so it is never measured with its batch-mates' changes (INF-7820's audit, addition 5).
 GitHub's record names those versions: every version pushed to a batch branch starts a `batch-pull-request.yml` run on it, and the step reads that workflow's pull request runs since the day before the branch left `main` (`earlier-versions.py` beside the action).
 It counts only a commit on the branch's own first-parent line, never one merged in from the side, named by a run from a branch of this repository whose name starts with `infinitary-batch/`, never a fork's, whose `Merge batch · Batch checks` job started the called batch workflow, so its jobs are listed under that job's name; a run whose job skipped because its pull request targets another branch, or that was cancelled before those jobs were listed, is no batch version.
 The search ends within 20 seconds however slowly GitHub answers, since every job of the check waits on it, and when it reads the runs the step's log says how many it read and how many named a commit of the branch.
-A branch rebuilt on a practice version, as the batch line tells a change that clashes with a change ahead of it in line (`docs/forge.md`, "A change rebuilt while it waits"), starts at that version and skips the same way, so it is never measured with the changes the practice version carries, which the batch checks beside it.
+A branch rebuilt on a practice version,
+as the batch line tells a change that clashes with another waiting change (`docs/forge.md`,
+"A change rebuilt while it waits"),
+starts at that version and skips the same way,
+so it is never measured with the changes the practice version carries,
+which the batch checks beside it.
 No checkout of the branch check fetches a practice version's ref, `refs/infinitary/practice/<id>`, so the step lists those refs on the remote with the run's token, which the checkout keeps none of, and takes them as it takes batch branches: the newest version the branch holds that holds the commit it left `main` at, with the notice naming it as a practice version.
 A list refused three times, ten and then twenty seconds apart, fails the step with a `Practice versions unread` error, so the check is run again rather than measuring a branch on a practice version from `main` with every change it carries (fix 7 of a daily velocity review).
 The app deletes a practice ref once no told rebuild names it, so a check that starts after that measures the branch from where it left `main`.
 The skip is meant only for a held batch's fix and a change told to rebuild on that version, which add only their own commits over it; a new change started on another change's approved version, such as a held batch's fix, carries that change's commits too, and nothing checks it in the batch before its own approval (INF-11264).
 So the step asks GitHub's record of `ci.yml`'s runs about every commit the branch adds over the version (`other-branches.py` beside the action): when a run from another branch of this repository, not `main` or a batch branch, names one of them, the step names no `batch` output and writes a `Checked on its own` notice naming the commit and its branch, and the steps run as on any branch check, still measured from the version, the journeys hold included ("What a task branch requests").
+The size headroom alone starts nearer,
+so a change started on another change's version answers only for its own lines (INF-17455):
+it measures from `SIZE_BASE`,
+the newest commit under the branch's own,
+on its first-parent line and above the change's base,
+that another task branch pushed and whose own check let its size through,
+with a `Size measured from the change below` notice naming it.
+That check let the size through when its size headroom succeeded,
+or when its code checks passed with that step skipped,
+as a held batch's fix's do;
+from the batch's version,
+such a fix's lines once failed every change started on it,
+though the change touched none of those files.
+GitHub's record names no approval,
+so the passed check stands in for it;
+while the check below is failing or unfinished its lines count as the branch's,
+a `Size of the change below` notice says so,
+and the branch's check passes on a run made once that one has.
+The base step reads this for the code checks alone,
+from the newest 30 commits,
+and falls back to the change's base when GitHub cannot be read;
+a pull request's merge commit has no such line,
+so it always starts at its base;
+every other step still checks the whole branch from the change's base,
+since a check that skipped its steps proved none of them.
+`tests/release-workflows-change-base.test.ts` holds it for every pair of states the versions below can be in.
 A branch that adds more than 30 commits over the version, or whose runs cannot be read within the same 20 seconds, runs its own checks too, with a warning; a branch pushed only to request checks at a fix's commit, such as a `tmp/` branch, counts as another branch, so that fix runs its own checks.
 The skip trusts nothing else: a branch no batch or practice version is under starts where it left `main` and runs its own checks, and so does one whose runs cannot be read in time, with a `Batch versions unread` warning.
 A pushed branch's checkout fetches `main`'s whole history, every batch branch, every release tag (`v*`, stable and alpha, which the release notes check reads) and the pushed commit to find it, and leaves out the repository's other branches, which no step reads.
@@ -1717,7 +2028,7 @@ So a journey the change only reaches some other way, by a word, a helper most jo
 | The installed browser policy check | its change edits `src/main/host/chrome/` or the check's own workflow ("The installed browser policy check on request") | `installed-browser-policy.yml` on the task's branch |
 | The Claude managed tier check | its change edits `src/core/claude/claudeOrganizationHooks.ts`, the managed tier's reading in `src/core/claude/claudePermissionMode.ts`, the Claude SDK's version or the check's own workflow ("The Claude managed tier check on request") | `claude-managed-tier.yml` on the task's branch |
 | The replay gate | its change touches a replay trigger (`docs/replay-harness.md`, "The gate") | `replay.yml` |
-| The Linux package check | its change edits how the Linux packages are made (`docs/linux-packages.md`, "The checks", lists the files) | `linux-packages.yml`, which no pull request starts (INF-2834) |
+| The Linux package check | its change edits how the Linux packages are made or checked (`docs/testing/linux-package-status.md`) | `linux-packages.yml`, which no pull request starts (INF-2834) |
 | The AppImage restart check | its change edits the AppImage restart (`src/main/appImageRestart.ts` or `.github/workflows/appimage-relaunch.yml`) | `appimage-relaunch.yml` on the task's branch, which no pull request starts; it needs FUSE, so it stays on GitHub's hosted Ubuntu |
 | Full verification | never, outside a named exception ("When to request full verification") | `verify.yml` with `full_system`, or `mac_only` for its Mac jobs alone, task and reason |
 
@@ -1758,8 +2069,17 @@ GitHub fails a run at creation, with no job and no reason, when its group name r
 That job asks for `actions: write`, so every workflow calling one of the three grants it, though a call never runs the job; GitHub starts no job of a call whose grant is short of any called job's ask (`tests/workflow-hygiene.test.ts`).
 `verify.yml`'s group reads only whether a request sets `installer_reuse`, since a reuse declaration lists every changed path and names the version it checks, as `ref` does (INF-4178).
 The selection is every input but `task`, `reason`, `phone.yml`'s `priority`, `verify.yml`'s exact `ref` and the contents of its `installer_reuse` declaration, with an unset input reading as empty, so a request of another selection, such as a one-device replacement proof or an affected Android request from another base, runs beside the older run.
+In the three workflows with a `base` input,
+a base of `main` reads as `origin/main`,
+the default,
+since both compare with the same commit,
+so a request spelled either way replaces the other,
+and the refusal of a repeat at the same version ("A retry after a failed phone request") counts both as the same inputs;
+any other base is a selection of its own.
 A request on `main`, a rerun and every call from another workflow are never replaced: `verify.yml` gives each a group of its own run and attempt, and the other three skip their replacing job, so nothing else cancels them.
-Cancel any other run no longer needed by its id (`POST /repos/{owner}/{repo}/actions/runs/{id}/cancel`).
+Cancel any other run no longer needed by its id (`POST /repos/{owner}/{repo}/actions/runs/{id}/cancel`);
+register a stop with each request of these four,
+and one whose change merged or whose task closed ends by itself (`docs/testing/ended-requests.md`).
 `phone.yml`'s `request` job refuses a branch request for every part, one with no `affected` or `parts`, without `task` and `reason`, on a light Linux machine before the run waits for a phone guest; `main`, a narrower request and the phone release's call pass.
 On a `tmp/` branch it also refuses, without `task` and `reason`, a request of product parts that leaves out its `parts` or its `device`, an affected request among them: a diagnostic names the parts it reproduces and the one device, and a sweep of more says which task needs it and why (fix 1 of INF-16742's phone queue review, the captain's pick "a tmp/ diagnostic phone run names its parts and device; a full diagnostic sweep must give its task and reason": `tmp/` diagnostic runs took 83 of one week's 376 phone Mac-hours).
 A wait-clock or tool request, which runs one job, and a scene evidence export pass; a task's own branch keeps its affected request.
@@ -1864,7 +2184,10 @@ Where its parts run on GitHub's hosted Ubuntu (a hosted call, or no `LINUX_RUNNE
 The chooser's `hosted-timing-run` step reads the batch workflow's plain run list for the newest passing run from one of this project's own `infinitary-batch/` branches that kept a `journey-timing-Linux-source-*` report, writes the jobs of each of its attempts, and downloads those reports; a batch that ran the desktop sweep has a reading for every journey on hosted Ubuntu.
 `hostedPlacement` in `scripts/journey-budget.ts` reads them as the calibrated estimate below does, then cuts each lane into the fewest parts of at most six minutes, evened out, a parallel part's time being its files spread over the observed workers, so the serial lane splits as the parallel one does.
 When a chosen journey runs longer than six minutes, its time is the limit instead, since its part already sets when the request ends; an unread journey takes its lane's middle reading, and a part under two minutes joins its lane's lightest while that stays within the limit.
-A request starts at most `HOSTED_PARTS`, 20 parts, so three wide requests run at once within the Team plan's 60 hosted Linux jobs; past it each lane takes parts by its share of the measured time.
+A request starts at most `HOSTED_PARTS`, 20 parts; past it each lane takes parts by its share of the measured time.
+GitHub documents 500 standard hosted jobs at once for the organization's Enterprise plan, 50 of them on macOS.
+This organization was measured holding at about 180, counting Linux, Mac and Windows together, with further jobs waiting (GitHub's job times, 2026-12-24); the cause is unknown.
+Size a limit on hosted jobs by the measured 180, not the documented 500.
 The summary names the batch run, and the placement's timing source reads `hosted`.
 With no such batch, a lost archive or no reading in a selected lane, the request keeps the PC's placement below, never losing a journey it named.
 So does a batch whose job list GitHub cannot serve past the retries, such as a server error at every read: the step leaves a warning naming the run and goes on, while an unreadable run or artifact list still fails it.
@@ -1958,7 +2281,10 @@ The fallback table beside the existing selector unions these files into its resu
 | `src/core/devices/` | `devices.spec.ts`, `devices-links.spec.ts`, `devices-command.spec.ts`, `devices-address.spec.ts`, `devices-ssh.spec.ts` |
 | `src/core/routing/placementEngine.ts`, `src/main/host/resourceMemory.ts`, or `automaticPlacement.ts`, `placementFacts.ts`, `resourceSampler.ts`, `computerResources.ts` or `computerResourceFeed.ts` in `src/core/placed/` | `automatic-placement.spec.ts` |
 
-Rows marked `request` also run on a task branch's request; these name journeys that broke in the swept batch through a flow no import, hook or word rule reaches:
+Rows marked `request` also run on a task branch's request;
+these name journeys that broke in the swept batch through a flow no import,
+hook or word rule reaches,
+or that would lose their request when their file was split:
 
 | Changed path | Requested files under `tests/e2e/` |
 | --- | --- |
@@ -1973,6 +2299,7 @@ Rows marked `request` also run on a task branch's request; these name journeys t
 | `src/core/orchestrator/promptContext.ts`, whose prompt the stand-in reads | `dependency-wait.spec.ts` |
 | `src/core/tasks/taskDetail.ts`, which the journey reads through the running app | `card-action-feedback.spec.ts` |
 | `src/renderer/src/app/language.ts`, `src/shared/i18n/start.ts` or `src/shared/i18n/load.ts` | `knowledge-directions.spec.ts` |
+| `src/shared/batches.ts`, whose record the journey hands the registry without naming its type | `batch-panel-controls.spec.ts` |
 
 Directory paths match descendants, a path ending in `*` matches every file whose path starts with what comes before it, and other file paths match exactly.
 Each matched row reports its changed paths in the summary, including when existing rules already selected its files.
@@ -2456,7 +2783,7 @@ The fresh-start sweep runs alone only the later tests of a file that shares one 
 | `gate` | `journeys.yml`'s `choose-journeys`, and `phone.yml`'s `request` on a request (the phone release's call names hosted `ubuntu-24.04`), the two choosers a Mac job waits on (INF-5387's plan, piece 1) | `LINUX_RUNNER` with `-gate` |
 | `checks` | `verify.yml`'s `linux-checks` lane and its Linux test groups (`linux-tests`) | `LINUX_RUNNER` |
 | `journeys` | `source-journeys.yml`'s `source-desktop`, the app journeys a request, an alpha or the swept batch runs on Linux, unless the caller asks for hosted or a request's part or a full sweep's group holds a journey whose far computer is this one: a queue whose places are the PC's Linux places first and then each compute Mac's arm64 Linux guest, which takes the job only while no PC place can | `LINUX_RUNNER` |
-| `typecheck` | `ci.yml`'s `code-checks`, `reached-tests`, `reached-tests-parts`, `reached-tests-wide-parts`, `browser-tests` and `build`, the branch check; the project's own home names no queue for it, so it runs on hosted Ubuntu like the other Linux jobs: on hosted four-processor Ubuntu its steps take about as long as on the project's own Linux places (INF-6330's plan) | `LINUX_RUNNER` |
+| `typecheck` | `ci.yml`'s `code-checks`, `reached-tests`, `reached-tests-parts`, `reached-tests-wide-parts`, `browser-tests` and `build`, the branch check, and its `edited-rounds-list` and `edited-rounds`; the project's own home names no queue for it, so it runs on hosted Ubuntu like the other Linux jobs: on hosted four-processor Ubuntu its steps take about as long as on the project's own Linux places (INF-6330's plan) | `LINUX_RUNNER` |
 
 ### Each Mac job's kind and size
 
@@ -2481,7 +2808,7 @@ Other jobs read `fromJSON(vars.MAC_QUEUES || '{}').<kind>` before their old labe
 | `build` | `mac-installer.yml`'s `build`, which also checks the copies it signed | in a virtual Mac only |
 | `sign` | `release.yml`'s signing job | on the real Mac |
 | `light` | `mac-installer.yml`'s check of reused copies, `mac-update.yml`'s update checks, `release.yml`'s `publish`, `republish-casks.yml` and `phone.yml`'s `scene-evidence` | in a virtual Mac only |
-| `release_build`, `release_sign`, `release_light` | the same jobs as `build`, `sign` and `light`, in a publishing release | as their ordinary kind |
+| `release_build`, `release_sign`, `release_light` | the same jobs as `build`, `sign` and `light`, in a publishing release; its `publish` asks for `release_publish` first (`docs/testing/release-publish-queue.md`) | as their ordinary kind |
 | `release_phone` | `phone.yml`'s `native-phone` in the phone release's call, which `ios-release.yml` makes with `release: true` | as `phone`, ahead of every other phone job |
 
 A publishing release asks first for its own kinds, whose queues the placement service starts before every other waiting Mac job (DOP-178); each falls back to its ordinary kind and then to the old label.
@@ -2674,7 +3001,16 @@ An install inside a container needs none of this: the container's apt is its own
 
 `source-journeys.yml` builds the checkout and runs journeys on the app built from source on Ubuntu 24.04 x64 (`LINUX_RUNNER`, hosted when unset), under Xvfb on a 2560 by 1600 virtual screen with Chromium's sandbox enabled.
 `journeys.yml` calls it as `linux-overflow` with `suite: affected` for a request's named journeys, and `batch-checks.yml` for the critical path on the batch's version ("The swept batch"); INF-2539 removed the pull request's `linux-source` call and its fixed starter list.
-Linux runs the keyboard journeys `keyboard-routing` and `keyboard-regions`, which press Ctrl where a Mac presses ⌘ (`docs/keyboard.md`, "Keys on each system"), the task browser's journeys, the device journeys and the voice journeys (`phase6-voice`, `voice-prompt-focus`, `voice-fields` and `repro-voice-press`), which hold right Ctrl, with a stand-in graphics card and a stand-in voice helper (`docs/e2e-contracts.md`); the real card check is the captain's on each Linux alpha (`docs/architecture.md` section 8, "Where speech runs").
+Linux runs the keyboard journeys `keyboard-routing` and `keyboard-regions`,
+which press Ctrl where a Mac presses ⌘ (`docs/keyboard.md`,
+"Keys on each system"),
+the task browser's journeys,
+the device journeys and the voice journeys (`phase6-voice`,
+`voice-prompt-focus` and `voice-fields`),
+which hold right Ctrl,
+with a stand-in graphics card and a stand-in voice helper (`docs/e2e-contracts.md`);
+the real card check is the captain's on each Linux alpha (`docs/architecture.md` section 8,
+"Where speech runs").
 `verify.yml` calls it as `linux-e2e` with `suite: full`: every journey in the suite, in every alpha or the swept batch it reuses and named full-run exceptions, in sixteen jobs, with no run-alone pass (INF-2340).
 Six take a group each of the parallel lanes (`styles`, `renderer` and `application`) and ten a group each of the serial `desktop` lane, which holds about twice the parallel lanes' measured time on Linux (INF-10880), groups of about equal measured time ("Journey groups by measured time", below), each run with `--no-deps` so neither lane waits as the other's teardown and the desktop lane still runs alone on its machine; a job is named for its group, such as `Main push · App journeys (Linux; serial group 2/10)`, a serial group being a share of the desktop lane.
 The matrix lists the serial groups first so a one-worker group does not queue behind parallel groups when hosted slots are scarce.

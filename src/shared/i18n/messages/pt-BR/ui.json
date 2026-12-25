@@ -125,9 +125,9 @@
   "uiTaskFactsDifficulty": "Dificuldade",
   "uiTaskFactsFoldedDone": {
     "plural": "count",
-    "one": "{count} concluído",
-    "many": "{count} concluídos",
-    "other": "{count} concluídos"
+    "one": "{count} feito",
+    "many": "{count} feitos",
+    "other": "{count} feitos"
   },
   "uiTaskFactsFoldedMore": {
     "plural": "count",
@@ -149,6 +149,14 @@
   "uiTaskFactsPriority": "Prioridade",
   "uiTaskFactsProgress": "Progresso",
   "uiTaskFactsProject": "Projeto",
+  "uiTaskFactsPullChecksFailed": "verificações com falha",
+  "uiTaskFactsPullChecksMergedOutside": "verificações: mesclada fora do app",
+  "uiTaskFactsPullChecksPassed": "verificações aprovadas",
+  "uiTaskFactsPullChecksRunning": "verificações em execução",
+  "uiTaskFactsPullChecksUnread": "verificações ainda não lidas",
+  "uiTaskFactsPullCloses": "mesclá-la encerra a tarefa",
+  "uiTaskFactsPullMerged": "mesclada",
+  "uiTaskFactsPullRequests": "Solicitações de pull",
   "uiTaskFactsReadDaysBefore": "lido {days} d antes",
   "uiTaskFactsReadHoursBefore": "lido {hours} h antes",
   "uiTaskFactsReadJustBefore": "lido logo antes",

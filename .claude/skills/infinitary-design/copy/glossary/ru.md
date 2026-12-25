@@ -64,6 +64,7 @@ The plural forms are "one", "few", "many" and "other": "one" for 1, 21, 31, "few
 | Can control your first mate (a computer's switch in Settings → Devices) | Может управлять вашим старпомом | Quoted «Может управлять вашим старпомом» mid-sentence; a computer it is off for "не может управлять". |
 | Can run your first mate, Runs your first mate (a computer's switches) | Может запускать вашего старпома; Запускает вашего старпома | "Запустить" for the capability and the switch; "на нём работает ваш старпом" in a sentence, as the runner's fixed reason says. |
 | Can take work (a computer's switch in Settings → Devices) | Может брать задачи | Quoted «Может брать задачи» mid-sentence; "берёт задачи" for a computer that takes work. |
+| Cancel move (a task's move that waits) | Отменить перенос | The record's button while the move waits. |
 | captain | капитан | The word a ship's crew uses; masculine default, see the register. |
 | card | карточка | |
 | certificate | сертификат | "Сертификат ЦС" for an organization certificate. |
@@ -78,6 +79,7 @@ The plural forms are "one", "few", "many" and "other": "one" for 1, 21, 31, "few
 | collector (an organization's OpenTelemetry collector) | коллектор | "коллектор OpenTelemetry"; the product keeps its name, OpenTelemetry Collector. |
 | command search | поиск команд | |
 | commit | коммит | Masculine, as Russian developers and GitHub's Russian docs say it. |
+| Community (the Settings section) | Сообщество | |
 | computer | компьютер | Every computer, never "Mac" or "машина" in a sentence. |
 | concept / finding | понятие / вывод | |
 | configuration profile (Mac) | профиль конфигурации | As macOS and the app's policy row name it; its settings payload is the «полезная нагрузка настроек». |
@@ -150,6 +152,7 @@ The plural forms are "one", "few", "many" and "other": "one" for 1, 21, 31, "few
 | hold (on a task) | задерживать, задержка | "как только её перестанут задерживать". |
 | holds an override passes (named on a task's Activity) | asking first: сначала спросить; the open decisions: открытые решения; the waits: ожидание другой работы; the open parts: открытые части; the checks: проверки; the delivery proof: подтверждение доставки; the saved story: сохранённая история; the heavy-run line: очередь тяжёлых запусков; the cost limit: лимит затрат; a retired hold: задержка, которой больше нет | Joined as one list in the reader's language on the line. |
 | hook (Claude Code's, run before or after a call) | хук | Masculine, plural "хуки", the word Russian developers and Claude Code's Russian docs use; the setting is «Хуки». |
+| hours (a computer's, for work the app sends it on its own) | часы | «часы, когда он берёт работу, которую приложение само ему отправляет»; never named by the routing's own name. |
 | How to get it (an ask for a secret) | Как его получить | The heading over the steps a crewmate lays out for making or finding a secret. |
 | hub (where an allowance reader reads from) | хаб | |
 | idle (a task or crewmate count) | простаивает | |
@@ -181,6 +184,7 @@ The plural forms are "one", "few", "many" and "other": "one" for 1, 21, 31, "few
 | managed settings (Claude Code's) | управляемые настройки | "файл управляемых настроек". |
 | manifest (a runbook's runbook.json) | манифест | |
 | mark (a place marked on a picture or a page) | отметка | "Отметка {mark}", "изображение с отметками"; kept apart from "метка", a task's tag. |
+| marker (a short string a task carries so later work finds it, such as item:2065) | маркер | Masculine, plural «маркеры»; a task «несёт» its markers. Distinct from метка, a project's tag. |
 | Match (a computer's Infinitary to this one's) | Синхронизировать | The button; "синхронизация" in a sentence. |
 | matcher (a Claude Code hook's) | матчер | Masculine; Claude Code's matcher field, transliterated as Russian developers say it. |
 | MCP service (one turned on in a Google Cloud project) | служба MCP | Feminine, plural "службы MCP"; off is "выключена". |
@@ -197,6 +201,8 @@ The plural forms are "one", "few", "many" and "other": "one" for 1, 21, 31, "few
 | Models board | Доска моделей | The board of models under Интеллект in Settings. |
 | mount (a FUSE file system's, on Linux) | монтирование | "предел монтирований" for FUSE's limit. |
 | move (a task or a project to another computer) | перенос / перенести | |
+| Move to a computer (the button on a task's record) | Перенести на компьютер | Opens the picker beside Перенести на; its confirm button is Перенести. |
+| Move without it (a task's move, when the computer it runs on is out of reach) | Перенести без этого | The record's button beside Cancel move; "it" is what stays behind on the other computer. |
 | Mute / Unmute / End call (a call's controls) | Выключить микрофон / Включить микрофон / Завершить звонок | The buttons a call shows by the message box; "Микрофон выключен" for Muted. |
 | Not now | Не сейчас | |
 | note (a comment pointed at part of a card) | пометка | The queued comment, "Отправить 2 пометки"; a note card stays "заметка". |
@@ -210,6 +216,7 @@ The plural forms are "one", "few", "many" and "other": "one" for 1, 21, 31, "few
 | panel | панель | Feminine. |
 | part (of a task) | часть | Plural "части", as in "Свернуть все части". |
 | passcode (iOS) | код-пароль | iOS Russian says "Face ID и код-пароль". |
+| Persistent (OpenAI's reasoning level, after Max) | Persistent | OpenAI's own name for the level, kept in English as Ultrafast and Fast are. |
 | phone | телефон | |
 | picture | изображение | |
 | pin / unpin (a task) | закрепить / открепить | |
@@ -285,6 +292,7 @@ The plural forms are "one", "few", "many" and "other": "one" for 1, 21, 31, "few
 | squash (the host's merge method) | squash | Kept in Latin letters as GitHub's method name. |
 | standing reply (your words kept on a task, which pass its holds) | постоянный ответ | |
 | start | запустить | |
+| Start now (a task's or a card's button) | Запустить сейчас | Quoted «Запустить сейчас» mid-sentence. |
 | starter | заготовка | A button that begins a sentence in the message box. |
 | Startup disk | Загрузочный диск | The system volume, not a user-chosen disk name. |
 | Steer (button) | Направить | |
@@ -303,7 +311,7 @@ The plural forms are "one", "few", "many" and "other": "one" for 1, 21, 31, "few
 | test call (a live voice model's) | тестовый звонок | The one short call that checks a live voice model when it is picked. |
 | Text size; Text Size, Control Center (iOS's own names) | Размер текста; Размер текста, Пункт управления | iOS's own Russian names for the control. |
 | the branch work goes into | ветка, в которую идёт работа | Never «основная ветка». |
-| the checks | проверки | |
+| the checks | проверки | Plural; their state alone agrees with it, a run started by hand under the same label too: "пройдены", "не пройдены", "отменены", "пропущены", "выполняются", "ждут запуска". |
 | the checks are running | проверки выполняются | |
 | the checks failed | проверки не пройдены | |
 | the checks passed | проверки пройдены | |
@@ -313,6 +321,7 @@ The plural forms are "one", "few", "many" and "other": "one" for 1, 21, 31, "few
 | this computer | этот компьютер | Use only on that computer’s own screen in copy specific to that screen. Use its name on other screens, in shared copy and on the docs site. If the name is unknown, use a fallback from the [Vocabulary](../Vocabulary.prompt.md). |
 | This phone, This iPad (the phone's Settings side) | Этот телефон; Этот iPad | The side of the phone's Settings for the device's own settings; the other side is First mate. |
 | thread (a card's replies) | переписка | Kept apart from "ветка", a branch. |
+| time zone | часовой пояс | As Settings → Automation names it; «в поясе {zone}» for times in a zone. |
 | token (a Discord bot's) | токен | «токен бота»; Discord's own word, as on its Reset Token button. |
 | token (a sign-in token a command prints) | токен | Only in the custom API form; "токены" also for counted model tokens. |
 | top bar | верхняя панель | "на верхней панели". |

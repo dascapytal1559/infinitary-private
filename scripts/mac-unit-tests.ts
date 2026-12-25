@@ -1,7 +1,7 @@
 // INF-1258's accepted mac-unit-only option: Linux runs the complete Vitest
 // suite; the full-check Mac lane runs only cases/readings Linux cannot cover.
-// INF-2273 separately requires local rounds for every edited unit file,
-// including portable files; this list does not exclude those local rounds.
+// An edited file here keeps three local rounds beside the branch check's three
+// on Linux, which skips its Mac cases (scripts/unit-repeats.ts, INF-17739).
 // Keep mixed files whole: their platform-independent cases may run twice, but
 // their Mac-only cases must not disappear. Mock-only macOS tests stay on Linux.
 // This is a reviewed list, not a guess from filenames or test-source strings.
@@ -20,12 +20,17 @@ export const MAC_UNIT_FILES = [
   "src/core/update/goLive.integration.test.ts",
   // The fork's phone release, which runs only on a Mac and reads PlistBuddy's answers.
   "tests/fork-release-phone.test.ts",
+  // macOS's own sample tool reading the test's stuck main thread.
+  "src/core/freeze/nativeSample.integration.test.ts",
   // The kernel's memory answers beside the vm_stat and sysctl they replace.
   "src/main/host/macMemoryNative.integration.test.ts",
   // APFS cloning and macOS filesystem behavior.
   "src/core/folderMove/copy.test.ts",
   "src/core/folderMove/move.test.ts",
   "tests/install-clones.test.ts",
+  "src/core/tasks/restingTaskFiles.integration.test.ts",
+  "src/core/workspace/sharedFiles.integration.test.ts",
+  "src/core/workspace/sharedFiles.bounded.test.ts",
   // macOS's second path to every folder on its data volume (/System/Volumes/Data).
   "src/core/files/fileReach.test.ts",
   // Real macOS tools: taskpolicy, nc, bundled git, and Mac remote commands.
@@ -55,6 +60,8 @@ export const MAC_UNIT_FILES = [
   "src/core/antigravity/antigravitySession.integration.test.ts",
   "src/core/claude/claudeClientProcess.integration.test.ts",
   "src/core/hooks/hookRunner.integration.test.ts",
+  // The heavy-run wrapper's fork, whose group race only macOS has, under its own bash 3.2.
+  "src/core/placed/loadWrapper.integration.test.ts",
   // The disk floor reads native descriptors and process stops.
   "src/core/placed/diskBrake.integration.test.ts",
   // macOS's own record of which app a program was started for, which the task close reads.
@@ -96,9 +103,15 @@ export const MAC_UNIT_FILES = [
   // The live Mac catalog retains its existing offline/opt-in behavior; a merge
   // batch runs it apart, as a warning (LIVE_CATALOG_PROBE below).
   "src/core/pi/piCatalogProbe.test.ts",
-  // The installed Google Chrome's zoomed window in the Dock, which only a Mac's
-  // Chrome reads as maximized there; the file skips where Chrome is not installed.
+  // The installed Google Chrome: the full check's Linux machines have no display,
+  // so each file's Chrome cases skip there and run in this lane alone, among them
+  // the zoomed window in the Dock, which only a Mac's Chrome reads as maximized.
   "src/main/host/chrome/chromeEngine.integration.test.ts",
+  "src/main/host/chrome/chromeEngine.ownBrowser.integration.test.ts",
+  "src/main/host/chrome/chromeEngine.profiles.integration.test.ts",
+  // The installed Google Chrome with a screen, which no Linux test group has;
+  // the file skips where Chrome is not installed.
+  "src/main/host/chrome/chromeReach.integration.test.ts",
 ] as const;
 
 /**

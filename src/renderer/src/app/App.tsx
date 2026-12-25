@@ -1,5 +1,6 @@
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { guardStrayFileDrops } from "../attachments/strayDrops";
+import { followSharedCall } from "../call/callController";
 import { closeCardFind, useCardFind } from "../cards/cardFind";
 import { LinkInputPanelHost } from "../cards/share/LinkInputPanel";
 import { SharePanelHost } from "../cards/share/SharePanel";
@@ -87,6 +88,8 @@ export function App() {
   }, [theme]);
 
   useEffect(() => followDictationKey(), []);
+  // A call the card overlay holds shows here too, and its Mute and End reach it.
+  useEffect(() => followSharedCall(), []);
 
   // Escape closes the one topmost thing that is open (docs/keyboard.md).
   useEffect(() => {
@@ -222,6 +225,10 @@ export function App() {
     return () => window.removeEventListener("keydown", down);
   }, []);
 
+  // The last request to focus the main message that was answered, kept here as
+  // HomePrompt's `focusHandled`.
+  const focusHandled = useRef(0);
+
   const home = view === "home";
   // A window whose Can control is off shows none of the first mate's
   // board, cached cards included, only the note saying why
@@ -293,7 +300,7 @@ export function App() {
       </div>
       {/* The panels crewmates are building, out of sight (docs/personal-panels.md, "Built apart"). */}
       {!controlOff && <PanelDrafts />}
-      {board && <HomePrompt />}
+      {board && <HomePrompt focusHandled={focusHandled} />}
       {board && <PanelRemoveBar />}
       {/* Above the rails, the cards and the input: a Tasks row's summary, or a
           task key's - in Settings too, where its keys rest the same way. */}

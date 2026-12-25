@@ -8,10 +8,13 @@ import {
 } from "@shared/colorThemes";
 import * as m from "@shared/i18n/messages.generated";
 import type { Theme } from "@shared/preferences";
-import { type CSSProperties, useId } from "react";
+import { type CSSProperties, useId, useState } from "react";
 import { mainMessageRefusal } from "../app/composer";
 import { useShellStore } from "../app/store";
 import { Button } from "../design";
+
+/** How many tiles fill one row of the widest Settings page. */
+const ONE_ROW = 7;
 
 type Tile = { value: string; label: string; base: Theme; tokens: Record<string, string> };
 
@@ -214,6 +217,14 @@ export function ThemeTiles({ mode }: { mode: Theme | null }) {
   const wornSlot = mode ?? theme;
 
   const tileId = (tile: Tile) => `${idPrefix}-${tile.value}`;
+  // Following draws both pick groups whole; the cap is the single group's.
+  const [all, setAll] = useState(false);
+  // One row at the page's full width: Dark, Light, the worn theme, then the maker's order.
+  const capped = !all;
+  const worn = builtIns.findIndex((tile) => tile.value === value);
+  const shown = capped
+    ? builtIns.filter((_, index) => index < ONE_ROW - (worn >= ONE_ROW ? 1 : 0) || index === worn)
+    : builtIns;
   const tile = (tile: Tile) => {
     const marks = follow
       ? (["light", "dark"] as const).filter((slot) => picked(slot).value === tile.value)
@@ -330,7 +341,7 @@ export function ThemeTiles({ mode }: { mode: Theme | null }) {
           marginTop: "var(--space-3)",
         }}
       >
-        {follow ? (["light", "dark"] as const).map(group) : builtIns.map(tile)}
+        {follow ? (["light", "dark"] as const).map(group) : shown.map(tile)}
         {ownTiles.length > 0 && (
           <span data-theme-yours="" style={GROUP_LABEL}>
             {m.settingsAppearanceThemeYours()}
@@ -362,6 +373,18 @@ export function ThemeTiles({ mode }: { mode: Theme | null }) {
               {m.settingsAppearanceThemeOwnRemove()}
             </Button>
           </span>
+        )}
+        {!follow && (
+          <Button
+            variant="secondary"
+            aria-expanded={all}
+            data-theme-all=""
+            onClick={() => setAll(!all)}
+          >
+            {all
+              ? m.settingsAppearanceThemeFewer()
+              : m.settingsAppearanceThemeAll({ count: builtIns.length })}
+          </Button>
         )}
         <span data-theme-own-describe="">
           <Button variant="secondary" onClick={describeOwnTheme}>

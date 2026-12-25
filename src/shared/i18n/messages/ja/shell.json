@@ -123,6 +123,10 @@
   "shellProjectMoreMenu": "その他のプロジェクト",
   "shellProjectPillWords": "{name} · {waiting}件があなた待ち · {working}件が作業中 · {idle}件がアイドル",
   "shellProjectShowAll": "すべてのプロジェクトを表示",
+  "shellProjectWaitingElsewhere": {
+    "plural": "count",
+    "other": "ほかに{count}件があなた待ち"
+  },
   "shellPromptCheckConnection": "先に接続を確認",
   "shellPromptConnectFirst": "先にサブスクリプションを接続",
   "shellPromptFirstTask": "一等航海士にタスクを依頼",
@@ -163,6 +167,7 @@
   "shellTopBarSettings": "設定",
   "shellTopBarWrapped": "Wrapped {year}",
   "shellTranscribeFailed": "文字に起こせませんでした。入力はできます。",
+  "shellTranscribeGraphicsMemory": "音声入力にはグラフィックカードのメモリが約 2.5 GB 必要ですが、このコンピューターの空きでは足りません。入力はできます。",
   "shellUpdateAlpha": "アルファ版のアップデート",
   "shellUpdateAvailable": "アップデートがあります：{version}",
   "shellUpdateInstall": "インストール",

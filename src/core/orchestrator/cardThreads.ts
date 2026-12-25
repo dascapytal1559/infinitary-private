@@ -63,6 +63,14 @@ import {
   readerWroteCard,
   servedCardLine,
 } from "./readerData";
+import {
+  type CardReply,
+  type ReplyCard,
+  replyUnder,
+  servedReply,
+  servedTypedReply,
+  type TypedUnder,
+} from "./readerReplies";
 import type { WakeCard } from "./reportWakes";
 import { requiredActionCard, requiredActionProvenance } from "./requiredActionCard";
 import { openReviewQuestions } from "./reviewCard";
@@ -741,12 +749,35 @@ export class CardThreads {
   /**
    * A thread line as an agent reads it: an unsafe data reader's own line
    * between reader-data marks (docs/agents-reach.md, "An unsafe data
-   * reader"), since it may carry words anyone can write; the captain's
-   * thread keeps the words as written.
+   * reader"), since it may carry words anyone can write; a captain's line
+   * under a reader's card with the card's words in its notes marked
+   * (`servedReply`); any other line as written.
    */
-  servedLine(card: Pick<Card, "taskId">, message: CardMessage): string {
-    const text = cardMessageText(message);
-    return this.fromReader(card, message) ? readerDataAnswer(text, message.at) : text;
+  servedLine(
+    card: Pick<Card, "id" | "author" | "taskId"> & Partial<Pick<Card, "body">>,
+    message: CardMessage,
+  ): string {
+    if (this.fromReader(card, message)) {
+      return readerDataAnswer(cardMessageText(message), message.at);
+    }
+    return this.servedReply(card, { text: message.text, notes: message.notes });
+  }
+
+  /** A captain's reply under a card as an agent reads it (`servedReply` in readerReplies). */
+  servedReply(card: ReplyCard, reply: CardReply): string {
+    return servedReply(this.host.tasks, card, reply);
+  }
+
+  /**
+   * The words a first mate ask saved, as an agent reads them: written again
+   * with the card's words marked when it was typed under a reader's card,
+   * otherwise undefined, so the saved words stand.
+   */
+  servedAsk(ask: { text: string; typedUnder?: TypedUnder | undefined }): string | undefined {
+    const typed = ask.typedUnder;
+    if (!typed) return undefined;
+    const under = replyUnder(this.host.cardStore, typed);
+    return servedTypedReply(this.host.tasks, typed, ask.text, under)?.text;
   }
 
   /**
@@ -934,7 +965,7 @@ export class CardThreads {
       ...(card.lifecycleId ? { lifecycle: card.lifecycleId } : {}),
       ...(card.offerId ? { revision: card.offerId } : {}),
       ...(question
-        ? { waitingOn: { messageId: question.id, text: cardMessageText(question) } }
+        ? { waitingOn: { messageId: question.id, text: this.servedLine(card, question) } }
         : {}),
       choices: card.actions.map((action) => ({
         id: action.id,
@@ -1459,7 +1490,7 @@ export class CardThreads {
     facts: CardContribution,
   ): string | undefined {
     if (closed) {
-      return "the card is closed, so its offered words, choices and decision history stay as they were. Add a dated clarification with reply alone.";
+      return "the card is closed, so its offered words, choices and decision history stay as they were. Add a dated clarification as a reply alone, without expected_revision.";
     }
     const task = card.taskId ? this.host.tasks.get(card.taskId) : undefined;
     if (task?.delivery?.captainAction?.cardId === card.id) {
@@ -1476,10 +1507,10 @@ export class CardThreads {
     }
     const effect = [...card.actions, ...raw.actions].find((action) => action.effect);
     if (effect || takesTaskFacts(card)) {
-      return `choice "${effect?.id ?? "merge"}" carries an effect the app checks against this card's own task, checks and version, so only its author's own path changes it. Write on its thread with reply instead.`;
+      return `choice "${effect?.id ?? "merge"}" carries an effect the app checks against this card's own task, checks and version, so only its author's own path changes it. Write on its thread instead, as a reply alone without expected_revision.`;
     }
     if (task?.delivery?.presentation && card.author === "crewmate") {
-      return "this task's saved change story owns its completion words, bound to its checked version; its own crewmate revises the story. Write on its thread with reply instead.";
+      return "this task's saved change story owns its completion words, bound to its checked version; its own crewmate revises the story. Write on its thread instead, as a reply alone without expected_revision.";
     }
     const owned = [
       raw.requiredActions !== undefined && "required_actions",

@@ -1,6 +1,6 @@
 import { HOME } from "@shared/deviceNames";
 import { formatList } from "@shared/i18n/format";
-import { type Said, said } from "@shared/i18n/said";
+import { type Said, said, saidPartSchema } from "@shared/i18n/said";
 
 /** The words a batch puts on the Activity feed and its tasks, from one owner. */
 export const BATCH_WORDS = {
@@ -74,6 +74,16 @@ export const BATCH_WORDS = {
   fixClosed: (project: string, label: string): Said =>
     said("feedBatchFixClosed", { project, label }),
   retried: (project: string, label: string): Said => said("feedBatchRetried", { project, label }),
+  /**
+   * Try again pushed nothing because a held member's approval ended (`docs/forge.md`, "A held
+   * batch"): the members by key, the held version, and the answers that let it go on.
+   */
+  retryApprovalEnded: (label: string, members: readonly string[], head: string): Said =>
+    said("batchesRetryApprovalEnded", {
+      label,
+      keys: formatList(members),
+      head: head.slice(0, 7),
+    }),
   /** The host refused to cancel a stopped batch's runs; the stop stands. */
   checksNotCancelled: (project: string, label: string, detail: string): Said =>
     said("feedBatchChecksNotCancelled", { project, label, detail }),
@@ -156,6 +166,15 @@ export const BATCH_WORDS = {
   startOpen: (project: string, label: string, paused?: boolean): Said =>
     said(paused ? "batchesControlStartOpenPaused" : "batchesControlStartOpen", { project, label }),
   startEmpty: (project: string): Said => said("batchesControlStartEmpty", { project }),
+  /** Why a saved Start now started no batch, on the panel and the feed: the host never answered in time. */
+  startCut: said("batchesControlStartCut"),
+  /** The combine left every change in line out, each told on its own task. */
+  startNone: said("batchesControlStartNone"),
+  startFailed: (project: string, reason: Said | string): Said =>
+    said("feedBatchStartFailed", {
+      project,
+      reason: typeof reason === "string" ? reason : saidPartSchema.parse(reason),
+    }),
   stopEnded: said("batchesControlStopEnded"),
   stopHeld: (label: string): Said => said("batchesControlStopHeld", { label }),
   stopQueued: (label: string): Said => said("batchesControlStopQueued", { label }),

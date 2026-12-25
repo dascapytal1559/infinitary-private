@@ -66,6 +66,13 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
       "a hook's output past 64 KiB per stream is not read; its exit code still decides, and the hook writes its answer first",
     ),
   },
+  "src/shared/reasoning.ts": {
+    // The captain picked a 24-hour Persistent time budget on its live check.
+    PERSISTENT_BUDGET_MS: {
+      rests: "consent",
+      way: "past it the crewmate carries on at Max and the record says so; the captain names another effort for the task, or names Persistent anew after one, which starts a new budget",
+    },
+  },
   "src/shared/planParts.ts": {
     PLAN_PART_GOAL_MAX: record(
       "shorten the part's goal to 2,000 characters or fewer, named in emit_card's parts description and its refusal",
@@ -235,6 +242,13 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
     MAX_REFERENCE_MB: outside(
       "refused before anything is sent, naming 50 MB, OpenAI's bound on one request's input; the crewmate names fewer or smaller pictures",
     ),
+  },
+  // The captain's pick on INF-17701's plan card: 250,000 tokens of room, "never under 300,000 or over 500,000".
+  "src/core/session/compaction.ts": {
+    FIRSTMATE_SUMMARY_CEILING_TOKENS: {
+      rests: "consent",
+      way: "past it the first mate summarizes and carries on from the summary; the person picks another point, or each model's own limit, in Settings",
+    },
   },
   // The captain's bound for a report's asks, "like 4000 chars", on INF-8592's audit card.
   "src/core/tasks/reportEntry.ts": {
@@ -424,6 +438,11 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
   "src/core/browser/pageNotices.ts": {
     NOTICE_MAX: physical("clipped with an ellipsis; the rest of the notice is not kept"),
   },
+  "src/core/browser/siteAsks.ts": {
+    REACH_QUEUE_MAX: physical(
+      "a page's call past it is not tried; the page's next call to that port is tried",
+    ),
+  },
   "src/core/browser/window.ts": {
     FOLD_MIN: physical("a repeat folds to a pointer naming the line of its first copy"),
     CONTEXT_MAX: physical("three lines show above instead; a window from a line reads more"),
@@ -448,6 +467,12 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
       rests: "consent",
       way: "the client stops the command; the crewmate starts it again with a fresh limit",
     },
+  },
+  // Each file is read whole beside its clean twin and again before it is let go, for the blocks it gives back.
+  "src/core/workspace/sharedFiles.ts": {
+    MIN_BYTES: physical(
+      "a smaller file keeps blocks of its own while its task rests; it goes with the working copy when the task closes",
+    ),
   },
   "src/core/connection/stagedText.ts": {
     STAGED_TEXT_MIN_BYTES: physical(
@@ -531,7 +556,12 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
       "the oldest lines drop so the file on disk stays small; the newest stalls are kept",
     ),
     PASS_RECORD_MAX_LINES: physical(
-      "the oldest passes drop so the file on disk stays small; the newest day is kept",
+      "the oldest passes drop once the file is a tenth over, so it stays small; the newest day is kept",
+    ),
+  },
+  "src/core/freeze/freezeTally.ts": {
+    SAMPLED_STALLS_MAX: physical(
+      "the shortest sampled stalls drop so the tally on disk stays small; the unfinished and longest are kept, and the record keeps each one's line",
     ),
   },
   "src/core/freeze/memoryRecorder.ts": {
@@ -845,6 +875,19 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
     PLUGIN_FILE_CAP: physical("install refused in words naming both caps; ship a smaller panel"),
     PLUGIN_BYTES_CAP: physical("install refused in words naming both caps; ship a smaller panel"),
   },
+  // A stop crosses in the load reading (`captureStopSchema`), and a held
+  // program is frozen while its task is looked for (docs/macos-privacy.md).
+  "src/core/privacy/captureWatch.ts": {
+    CAPTURE_STOPS_MAX: physical(
+      "one reading carries the newest 50 stops; an older one the home has not read yet goes untold, its program ended all the same",
+    ),
+    NAMING_LIMIT_MS: physical(
+      "a program held paused for three seconds with no task found is stopped all the same, and its line goes to the general Activity",
+    ),
+    PROGRAM_NAME_MAX: physical(
+      "a program's file name past 200 characters is cut on the task's line; the program is stopped the same way",
+    ),
+  },
   "src/core/program/programRunner.ts": {
     PROGRAM_PARTS_CAP: physical("a call past it waits until one of the program's open parts closes"),
   },
@@ -922,8 +965,19 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
       way: "the lane stops replaying its turn and the first mate is told once: a steer, a fresh conversation or another model goes on",
     },
   },
+  "src/core/storage/logFold.ts": {
+    LOG_LIMIT_FRAMES: physical(
+      "none needed: the save that finds the record's log this long folds it back itself, as SQLite does at 1,000",
+    ),
+  },
   "src/core/storage/scheduleStore.ts": {
     RUN_RETENTION_CAP: physical("the oldest settled runs are deleted for good"),
+  },
+  "src/core/storage/sessionReader.ts": {
+    OPENINGS_MAX: physical("the file remembered longest is let go and its first line read again at its next listing"),
+  },
+  "src/core/storage/sessionTurns.ts": {
+    PLACES_MAX: physical("the least recently read file's place is let go and its turns read from its start again"),
   },
   // A project file's schedule takes the app's own repeating floor (`MIN_INTERVAL_MINUTES`, docs/project-files.md).
   "src/shared/projectFiles.ts": {
@@ -972,6 +1026,9 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
   "src/core/tasks/crewActions.ts": {
     ACTION_TEXT_MAX: physical("clipped with an ellipsis; the session file keeps the whole call"),
     FOLLOWED_MAX: physical("the least recently read file is let go and read again from the start"),
+  },
+  "src/core/tasks/captainPrompts.ts": {
+    PROMPTS_KEPT_MAX: physical("the least recently read session's prompts are let go and read again from its file at its next read"),
   },
   "src/core/tasks/crewTranscript.ts": {
     CAPTAIN_SENT_MAX: physical("the least recently read task's captain's words are let go and read again from its transcript at its next read"),
@@ -1165,7 +1222,7 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
     ANYTHING_ELSE_MAX_CHARS: record("the box stops at 4,000 with a count from 80 percent"),
     CARD_QUESTION_LABEL_MAX: physical("clipped; the definition records the gap label-truncated"),
     CARD_QUESTIONS_MAX_BYTES: physical("definitions not sent, gap too-large; the answers still go"),
-    CARD_WRITTEN_MAX: record("the Something else field stops typing at a reply's 4,000; say the rest in a reply"),
+    CARD_WRITTEN_MAX: record("a count shows from 3,200; past a reply's 4,000 the default waits and the words stay whole"),
   },
   "src/shared/cards.ts": {
     CARD_CHANGE_MARKS_MAX: physical("past it new parts are counted in the line, not drawn as bars"),
@@ -1378,6 +1435,11 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
     FRAME_FIND_TEXT_MAX: physical("none yet: a page's words past the bound are not read, so a match there is not found"),
     FRAME_PICTURE_ALT_MAX: physical("none yet: the image message is dropped; the picture does not open"),
     FRAME_PICTURE_WHERE_MAX: physical("clipped by the bridge to fit the viewer's header; the card body keeps the whole header"),
+    // INF-16998: the captain's approved plan sets a Before and After pair at most 480 px tall.
+    FRAME_COMPARE_MAX_HEIGHT: {
+      rests: "consent",
+      way: "none needed: a taller pair is drawn smaller at one scale, and the viewer shows each picture whole",
+    },
     FRAME_EXPAND_STATE_MAX: physical("inf.expand returns false and posts nothing; the part opens its still picture"),
     FRAME_DEMO_SRC_MAX: record("none needed: every name the host serves fits; others are dropped"),
     FRAME_DEMO_CAPTION_MAX: physical("clipped for the player; the card body keeps the whole caption"),

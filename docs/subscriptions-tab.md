@@ -158,7 +158,11 @@ A review routes as a task of its builder's project before its own row is filed (
 A computer's own account is saved from home only once that computer's rows read the new Use on back (`DeviceSignIns.setUseOn`).
 The first mate's own account stays the captain's pick, whatever its Use on; its seat never moves by itself onto an account on Selected projects (`Flagship.sibling`).
 
-A project's page shows an Accounts row in its Project box once any account here or on a computer is limited, listing read only the enabled accounts that may serve it (`settings/ProjectAccounts.tsx`); the setting itself changes only from the account.
+A project's page shows an Accounts row,
+in its Whole project tab when it holds several repositories,
+once any account here or on a computer is limited,
+listing read only the enabled accounts that may serve it (`settings/ProjectAccounts.tsx`);
+the setting itself changes only from the account.
 The first mate changes it with the asked `account-use-on` action (`docs/helper.md`).
 `accountPolicy.test.ts`, `accountRouter.test.ts`, `accountChoice.test.ts` and `placedAccounts.useOn.test.ts` own the rule; `useOn.bounded.test.ts` checks it across every combination of a few accounts.
 
@@ -196,7 +200,15 @@ The key and headers go there once, and this Mac keeps no copy.
 A saved connection shows in the group with each model's status, Edit and Disconnect, and never offers the first mate's own model.
 Its checked models join the one Models board tagged with the computer, start not in use, and only a task on that computer routes to a placed one.
 While that computer runs an older Infinitary, the chip stays and reads "update Infinitary there first".
-Its Claude chip says "install Claude Code there first" when Claude Code is not there.
+In **Add account**, every desktop window offers **Install Claude Code** or **Install Codex CLI** for a missing client on the computer named by that group.
+A click starts a setup task, an operation that needs no model account, and runs the vendor’s own installer as that computer’s user without asking for administrator rights.
+The installer is fixed by the choice of client; the window sends no command, path or URL.
+The installer gets no input, and `CODEX_NON_INTERACTIVE=1` keeps Codex from asking to start on the terminal that launched Infinitary.
+A fresh client check and a new reading of the group follow installation; signing in is a separate choice.
+A first mate that restarts before it hears the result closes the setup task as failed, even for an install on another computer.
+It cannot resume the installer, and a new click checks for the client before running it again.
+Codex subscriptions still work without the CLI, which is needed for saved resets.
+An older work computer keeps the installation note and receives no install order.
 The sign-in runs there and is drawn by the same sign-in step under the row or foot that started it, headed "Sign in to Codex on Mac mini": a code to read with Copy code and Copy code and open, and Get a new code once it runs out, a code to paste back, the address the browser ends on, or a key, with "It goes to Mac mini once.
 This computer keeps no copy." under a box that takes typing.
 Claude signs each account in into a folder of its own there, the first included, and on Sign in again after Anthropic refused it, so the step is a code to paste back: Claude Code's sign-in link opens here, and the code its page shows goes there once.

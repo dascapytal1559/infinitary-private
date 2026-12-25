@@ -25,6 +25,13 @@ export type ShellLayout = {
    * nothing (docs/renderer.md, "Sides") the two asks added, its own being 0.
    */
   railsWidth: number;
+  /**
+   * `railsWidth` without the create-your-own-panel slot: the room a
+   * maximized view keeps between the panels (`maximizedStage`). The slot
+   * sits only on the left rail (`CREATE_PANEL_SLOT_PLACEMENT`), so the right
+   * ask needs no counterpart.
+   */
+  panelsWidth: number;
 };
 
 function readPx(styles: CSSStyleDeclaration, name: string): number {
@@ -38,9 +45,16 @@ function showsNothing(side: "left" | "right"): boolean {
   return !rail?.querySelector(RAIL_CONTENTS_SELECTOR);
 }
 
+/** Twice the larger ask, or the two added while a rail shows nothing ("Sides"). */
+function railsAsk(left: number, right: number): number {
+  return showsNothing("left") || showsNothing("right")
+    ? left + right
+    : centeredRailsWidth(left, right);
+}
+
 export function readShellLayout(): ShellLayout {
   if (typeof window === "undefined" || typeof document === "undefined") {
-    return { windowWidth: 0, left: 0, right: 0, railsWidth: 0 };
+    return { windowWidth: 0, left: 0, right: 0, railsWidth: 0, panelsWidth: 0 };
   }
   const styles = getComputedStyle(document.documentElement);
   const left = readPx(styles, "--rail-docked-left");
@@ -49,10 +63,8 @@ export function readShellLayout(): ShellLayout {
     windowWidth: window.innerWidth,
     left,
     right,
-    railsWidth:
-      showsNothing("left") || showsNothing("right")
-        ? left + right
-        : centeredRailsWidth(left, right),
+    railsWidth: railsAsk(left, right),
+    panelsWidth: railsAsk(readPx(styles, "--rail-panels-left"), right),
   };
 }
 
@@ -74,7 +86,8 @@ export function useShellLayout(): ShellLayout {
         held.windowWidth === next.windowWidth &&
         held.left === next.left &&
         held.right === next.right &&
-        held.railsWidth === next.railsWidth
+        held.railsWidth === next.railsWidth &&
+        held.panelsWidth === next.panelsWidth
           ? held
           : next,
       );

@@ -59,12 +59,31 @@ It is not a separate kind.
 **When a card shows options, the options are that card's actions.**
 
 Such a card is a decision because it has actions: the same chrome, exactly the declared actions, one `default`.
-Two things read the body's shape instead (`isPreviewBody` in `src/shared/cards.ts`: the body carries a `<style>` sheet, a `<canvas>`, or a `<script>` outside every `<figure>`) - the change bars leave a preview alone, and the first mate's on-screen-card line quotes no excerpt from it.
-A body without one of those is prose, and is held to the prose rules however it is laid out.
+What reads the body's shape instead is whether it is a playable preview (`isPlayableBody` in `src/shared/cards.ts`:
+the body carries a `<canvas>` or a `<script>` outside every `<figure>`):
+the change bars and the revision's question comparison leave it alone,
+the first mate's on-screen and open-card lines quote no excerpt from it,
+and an internal step's run card draws it on its own card,
+never as a row.
+A body without one of those is prose,
+and is held to the prose rules however it is laid out,
+its own `<style>` sheet included (INF-16969,
+the captain's pick on INF-16680's review);
+the first mate's excerpts leave its sheet and scripts out,
+and a run card's row draws it without its sheet,
+which would restyle every row.
+A style sheet alone changes only the card's layout (`isPreviewBody`: a sheet, or a playable preview): the card asks to be wide and, maximized, keeps the layout its author wrote ("Card width" below).
 A named control is a question on every card, whatever its shape (INF-8777's approved plan): on a preview it arrives unpicked, a skippable one marks the option a skip sends and is tagged Default, it ends with a Something else row, it is a step for the keys and the footer, and the footer counts it in a decision's words.
 A preview's own settings are unnamed controls that stage their values with `inf.stage`, or a hidden field: those are no questions, take no tag and are never stepped, and a staged setting counts as picked.
-Only whether a preview's drawings open from a press follows a narrower test (`isPlayableBody`: a `<canvas>`, or a `<script>` outside every `<figure>`; "Pictures" below).
-A script inside a figure only moves that figure (FI3-796, the captain's yes), so its card keeps the shape lint, the change bars, the excerpt and the width rule; it still runs on the mount path, as every scripted body does.
+Whether a preview's drawings open from a press follows the same test (`isPlayableBody`; "Pictures" below).
+A script inside a figure only moves that figure (FI3-796,
+the captain's yes),
+and a canvas inside a figure only draws it,
+so its card keeps the shape lint,
+the change bars,
+the excerpt and the width rule;
+it still runs on the mount path,
+as every scripted body does.
 
 ## Actions and effects
 
@@ -144,7 +163,22 @@ A time is a one-time rule, a task's close is an event rule on the app's own "A t
 The rule is turned on at once, since the click that saved it was the captain's, lists in Automation like any rule, and its making and its deletion each write the feed line any rule's do.
 A put-off never closes an answer task and never closes the decision row its click left open.
 The task counts as stopped by the captain until it moves on its own: the whose-turn sort, the idle ladder and the Heartbeat's standing list read the `putOff` witness, so it raises no nudge, wake, stall card or idle row (`docs/report-sort.md`).
-The witness ends once, after the click, the task's crewmate reports a check-back, a steer that carried no put-off card's choice or reply reaches the task (the first mate's, the captain's on a card not put off, a check-back's time coming, the host's after a turn that ended with its job still running), or another lane row reaches the task, such as a job's end or a batch's or pull request's news, which the put-off keeps as `moved` (`PutOffs.witness`, `PutOffs.noteRowsOut` from `CrewTurns.deliverRows`); a standing notice (`isStandingNotice`), a row carrying on an earlier turn or conversation, and the turn that only hears a put-off card's choice, a thread reply under one or that another put-off card came back move nothing.
+The witness ends once,
+after the click,
+the task's crewmate reports a check-back,
+a steer that carried no put-off card's choice or reply reaches the task (the first mate's,
+the captain's on a card not put off,
+a check-back's time coming,
+the host's after a turn that ended with its job still running),
+or another lane row reaches the task,
+such as a job's end or a batch's or pull request's news,
+which the put-off keeps as `moved` (`PutOffs.witness`,
+`PutOffs.noteRowsOut` from `CrewTurns.deliverRows`);
+a standing notice (`isStandingNotice`),
+a priority notice,
+a row carrying on an earlier turn or conversation,
+and the turn that only hears a put-off card's choice,
+a thread reply under one or that another put-off card came back move nothing.
 From then the task is read as if nothing were put off, so a job that fails or a look-again that passes is noticed as for any task, and the card still comes back at its moment.
 The next-move check counts the task and every part under it as held by the captain, so no standing-still wake or card follows a put-off (`docs/report-sort.md`, "The next-move check").
 While it holds the task, its posture reads what the put-off waits for (`PutOffs.postureOf`): a task's close or an app event of its own reads as waiting on another task's work (`dependency`), a time as a timed wait, an outside integration's event as waiting on that integration, and one only the captain's word brings back as waiting on the captain.
@@ -186,12 +220,27 @@ The strip is at most two parts, each the card's full width: the status line, and
   The reference wraps under the states as a whole when they do not fit one line together, so no state is cut while the reference could move under it; only a state or a reference wider than the card is cut by an ellipsis, never widening the card.
   The strip names no model and no computer, because the card's top line shows both; the branch is deliberately not shown.
   The host reads the lines from git at the offered version: the head the last check reading saw, else the task's branch.
-  It counts from the recorded batch version the change builds on, the approved version a stacked part still builds on, or the merge base with the branch work goes into, the project's working branch when set (`WorkspaceService.changeLines`).
+  It counts from the recorded batch version the change builds on,
+  the nearest approved version of another task's change it is built on,
+  or the merge base with the branch work goes into,
+  the project's working branch when set (`ownChangeLines`,
+  `src/core/orchestrator/ownChangeLines.ts`,
+  INF-17151).
+  An approved version is one a merge approval covers in the same project,
+  standing or spent by its merge,
+  found among the commits under the offered version (`TaskGraph.approvedAmong`),
+  whether or not the task's record names it as the version it started on;
+  that recorded version counts even once its approval ended.
+  A version pushed without an approval, or whose approval was withdrawn, stays in the count, since merging the change would carry it.
+  A change that took newer commits from the default branch after the approved version is counted from the merge base (`WorkspaceService.builtOnAt`).
   For local-only work that branch is the folder's own copy, where the change merges (`docs/forge.md`, "A task's own branch"); the line naming what merging changes in the project's settings reads the same range.
   Git uses histogram alignment for repetitive text, detects renames, and counts no text lines for binary files.
   Files the offered version's `.gitattributes` marks `linguist-generated` are counted apart and named after the written lines (`+128 −42 · +9,310 −8 generated`, with `+9,310 added · −8 deleted in generated files` on rest), so a regenerated file neither swells the count nor hides; a change that touches no generated file shows the written lines alone.
   The task keeps the count with both versions.
-  For work on another computer, the computer holding the Git history measures the count with its revision read; an older build may still use the old count.
+  For work on another computer,
+  the computer holding the Git history measures the count with its revision read,
+  and measures it again from the approved version when the home finds one among the commits that read names;
+  an older build may still use the old count.
   The lines show only while that reading is of the version on offer and are read again when that version or its base moves; an unread change shows nothing, never a zero.
   A reading that finishes after the offered version or placement changes is discarded.
   An Override state names the holds the captain's recorded words pass, and says the merge goes without live proof when they pass it (`docs/delivery-rigor.md`, "The holds").
@@ -286,6 +335,7 @@ A path names a file on one computer, and the captain may be at another.
 The crewmate names each file in emit_card's `files`: an absolute path, or one relative to its working copy, to a regular, non-empty file of at most 1 GB (`CARD_FILES_PARAM`, `src/core/pi/cardTool.ts`).
 The host keeps one checked copy at 0600 in the task's `cards` folder on the computer the crewmate runs on, named by the file's id, `<taskId>-<the first 32 hex of its sha256>.file` (`keepCardFiles`, `src/core/pi/cardFiles.ts`).
 That copy outlives the temporary folder the file came from and goes with the task's other card copies.
+A task browser's download whose key the crewmate was not given is named by its copy, and the card keeps the whole file (`docs/task-browser.md`, "A key in a download").
 Two files of one name, the same file twice, a folder and an empty file are refused, and a refusal names the path, never the content.
 The files command’s closed places are refused on that computer, links and other names followed (`isProtectedFile`, `protectedPlaces`, `src/core/files/fileReach.ts`).
 The card carries only the reference (`cardFileSchema`, `src/shared/cardFiles.ts`): the name, size, sha256 and where the copy is, and the home stamps `computer` with the computer the task runs on, never what the crewmate claimed.
@@ -341,7 +391,15 @@ A task whose crewmate runs on another computer keeps its files there, which the 
 
 ## The picture check
 
-For a crewmate card whose action merges, `lintCrewmateCard` reads only what the body declares, under the Before and After headings (`COMPLETION_PICTURES_REFUSAL`, `src/core/pi/cardLint.ts`): a `data-inf-no-picture` element with words in it passes; otherwise After holds at least one picture, and when any After picture is not inside a `data-inf-new` element Before holds at least one too.
+For a crewmate card whose action merges,
+`lintCrewmateCard` reads only what the body declares,
+under the Before and After headings (`COMPLETION_PICTURES_REFUSAL`,
+`src/core/pi/cardLint.ts`):
+a `data-inf-no-picture` element with words in it passes;
+otherwise After holds at least one picture,
+and when any After picture is not inside a `data-inf-new` element Before holds at least one too,
+or After holds a `<figure data-inf-compare>` pair,
+which shows its view's Before picture ("Before and After pictures").
 It never counts above one, never matches pictures to views and never reads the change.
 A demo counts by its poster, the one `<img>` in its figure, and only once the host verified the recording beside it ("What contains a body", "Demo recordings"), which happens before the check reads the card.
 A task at the Quick rigor level (the stamped tier on the task record) is exempt.
@@ -412,6 +470,7 @@ Version-2 saved stories use Why, What changed, Before and after, and Checked, wi
 A story's free-form part, the crewmate's own picture-first account of what changed, takes the place of the What changed bullets on the merge card (`docs/forge.md`, "A free-form part").
 Both surfaces use the same title, chosen by the author under the destination project’s instructions; code versions stay in typed data, never rendered prose, by author instruction rather than a refusal check.
 Each view's caption sits above its own table on the card: Before and After head a changed view's columns, a new view's table is headed New, and empty sections disappear.
+A changed view of still pictures opens each pair as one picture split by a line, with a switch to side by side ("Before and After pictures").
 Version-1 stories keep their existing drawing; the report, legacy descriptions and free-form completion outline stay unchanged.
 The host renders its body from the same version as the PR and keeps the risk chart, requirements and merge controls under their existing owners.
 The card's table holds recordings too, as their posters; in the pull request picture-only pairs sit side by side and any pair containing a recording stacks to fit GitHub's and GitLab's native players.
@@ -593,7 +652,7 @@ The frame does, and only the frame (`docs/live-prototype-security.md` is the sec
   A body that names a kept font rides the mount vehicle, as a scripted body does, so the font engine reads the file in a renderer process of its own (`cardBodyMounts`, `src/renderer/src/cards/prototypeSrcdoc.ts`).
   A font named by a URL - `data:`, `https:` or another card's `app-frame://typefaces/` address - is left as written; the frame loads only the last, which reaches a font the captain already has.
   The copies never ride the body, SQLite, the `inf:cards` push or the human-supervision export, which copies pictures only; they stay beside the task's pictures until the Settings purge.
-  Only a preview carries one, since an `@font-face` needs a `<style>` sheet and a sheet makes a body a preview.
+  Only a body with its own `<style>` sheet carries one, since an `@font-face` needs a sheet.
   A first mate card names one only from a task it names ("A first mate card's files", above).
   A crewmate on a computer that runs work has its fonts checked and loaded there, and each kept copy goes home before the card (`inf:work:typeface`, `docs/helper.md`), to a home on protocol 8.9 or later; a paired view asks the home for one by name (`inf:cards:typeface`, `docs/view.md`).
   A system typeface a project names but does not ship (Apple's rounded face, say) is not a file, so a preview cannot load it.
@@ -695,6 +754,59 @@ Only a person's press copies - a click, a tap, a finger's held press, or Enter o
 Where the browser refuses the copy, as a phone's web view may, the frame posts the one-way `copy` message, and a phone's host puts the text on the device's own clipboard only inside the captain's press; the window needs it never.
 A past card's Copy keeps working, since copying answers nothing.
 
+### Before and After pictures
+
+A view's Before and After pictures open as one picture split by a line, Before on the left and After on the right (INF-16998's approved plan; the captain: "the new mode should be the default").
+The card frame's bridge draws it (`FRAME_COMPARE_SCRIPT`,
+`src/shared/plugins/frameCompareScript.ts`),
+so every reader draws the same one:
+the window,
+a window on another computer,
+the iPhone,
+iPad and Android apps,
+a shared card and a past card.
+It reads two marks and nothing else:
+
+- a saved story's changed view whose pictures are all still pictures:
+  the host marks its table `data-inf-compare` (`picturesOnly`,
+  `src/core/forge/presentationTiers.ts`),
+  and each row of two lone pictures becomes a pair;
+  a recording,
+  a new view,
+  a map view and the pull request's description keep their tables;
+- `<figure data-inf-compare>` around exactly two `<img>`,
+  Before first,
+  with an optional `<figcaption>`,
+  which any author may write;
+  on a hand-written merge card the pair sits under After and the merge card's picture check counts it as that view's Before picture (`readPictureDeclaration`);
+  the shape lint refuses a marked figure of another shape and names the repair (`unpairedCompareRefusal`,
+  `src/core/pi/cardLint.ts`),
+  and the crewmate's card rules and the first mate's composition guide say how (`CARD_AUTHORING`,
+  `src/core/prompts/cardContract.ts`).
+
+The bridge waits until both pictures decode; a pair whose picture fails to load stays as it was written.
+The same picture elements move into the pair, so the viewer's order and a note's place on a picture stay theirs, and the viewer names each by its side (`whereOf`).
+
+- **The line.**
+  A mouse, trackpad or pen moves it by hovering, with no press: on arrival it glides to the pointer over `--dur-fast`, then follows within a frame, and it stays where the pointer leaves it.
+  A finger moves it by dragging sideways; the stage is `touch-action: pan-y`, so an up-down drag scrolls the card (INF-13060).
+  One value, `--inf-compare-split`, drives a clip on the Before layer and a transform on the line, so a move does no layout.
+  Reduced motion turns every glide into a cut.
+- **A press.**
+  A still click or tap opens the picture viewer on After, with Before one arrow away; a press that moved the line opens nothing.
+- **Sizes.**
+  Both pictures share one scale from the top-left corner (`FRAME_COMPARE_SCALE`); two pictures of one shape are drawn at one width.
+  A pair fits the card's width and 480 px of height (`FRAME_COMPARE_MAX_HEIGHT`) and is never drawn wider than the larger picture's own pixels.
+  Where one picture is shorter, a hatch fills the rest of its side and its words say where it ends.
+- **The switch.**
+  Each pair's header holds Before, a Slider and Side by side switch in its middle, and After.
+  The switch flips only its own pair and stays in place; every pair opens on Slider, and Side by side draws the two pictures in two columns, each opening the viewer as any picture does.
+- **Words.**
+  The words come from the catalog in the frame's language (`cardCompare*`),
+  carried on the document's `<html>` (`FRAME_COMPARE_WORDS_ATTRIBUTE`) and drawn from attributes,
+  so the body's text holds none of them;
+  a right-to-left language mirrors the pair.
+
 ### Style
 
 Prefer the design system, so a card looks like the app: design-token CSS variables (`--fg-1`, `--accent`, `--line-2`, `--font-mono`, ...) and the helper classes `inf-mono`, `inf-muted`, `inf-row`, `inf-grid`, `inf-panel`.
@@ -725,7 +837,14 @@ The vocabulary beyond plain text:
 
 Links open through the app's safe external opener: https anywhere, plus http to loopback (`localhost`, `127.0.0.1`, `[::1]`) and to genuine `.localhost` subdomains, single-level or nested (`http://app.localhost:1355`, `http://task-1.soapbox.localhost:1355`).
 Public http, lookalikes such as `localhost.example.com` or `evillocalhost`, other schemes and addresses without a scheme are ignored without feedback.
-An address written as words in a card's body is a link too (INF-7045): the card frame's bridge wraps each one the opener would take in `<a href data-inf-address>`, at load and whenever the body changes, on the computer and the phone alike (`src/shared/plugins/frameLinkScript.ts`).
+An address written as words in a card's body is a link too (INF-7045):
+the card frame's bridge wraps each one the opener would take in `<a href data-inf-address>`,
+on the computer and the phone alike (`src/shared/plugins/frameLinkScript.ts`).
+It links nothing,
+and unwraps no address too long to open,
+until the browser has read the whole body,
+since a rewrite while the body is still being read can lose words or link part of an address;
+it then does so again whenever the body changes.
 The data behind which words count as an address, the trailing punctuation and unmatched closing bracket it leaves outside, and which addresses the opener takes has one owner, `src/shared/linkify.ts`, which the bridge's text splices in and the phone's contract carries; the bridge's own `addressIn`, `unmatched` and `opens`, and the phone's `PhoneLinkedWords` for a thread's messages, mirror its trimming and opener logic, so a change to that logic changes all three.
 A card's thread links the addresses in its messages the same way, on the computer and the phone (`docs/card-threads.md`, "The shell").
 An address stays words inside a link, button, summary, form field, option, `data-inf-action` or `data-inf-draft` element, `role=button` element, editable area, script, style or drawing; inside a choice's label it links, and a press on it opens it and leaves the choice as it was.
@@ -755,7 +874,11 @@ A script is for behavior - drawing a `<canvas>`, toggling a view, wiring a contr
   Height follows the document on its own; there is nothing to call to resize.
   There is no drawing helper: a script that wants a figure writes the SVG itself.
 - The card must still read without its script: the frame renders the markup first, and a script that fails leaves only the markup.
-- A script that moves a figure sits inside that `<figure>`, one per figure in its own scope (`document.currentScript.closest("figure")` finds it), and the card stays prose; a script anywhere else makes the card a preview (The preview is the decision, above).
+- A script that moves a figure sits inside that `<figure>`,
+  one per figure in its own scope (`document.currentScript.closest("figure")` finds it),
+  and the card stays prose;
+  a script anywhere else makes the card a playable preview (The preview is the decision,
+  above).
   It may start on arrival, a press or a drag, and may play once or loop; it reads `--dur-med` or `--dur-slow`, which the frame zeroes under reduced motion, so every move is then a cut and a loop or arrival motion rests on its resting markup; a duration written into the script is not zeroed (Figures, below).
 - A script that never yields (a tight loop, an animation that blocks) is stopped after a few seconds: the body shows "This card stopped responding." with a Retry, and the rest of the app is unaffected.
 - When too many cards with scripts are already open, the body says so and offers a Retry, which works once one of them closes.
@@ -809,7 +932,7 @@ The design skill states the whole rule (`.claude/skills/infinitary-design/compon
   It may start on arrival, a press or a drag, and may play one pass from one state to the next or loop, through a stepper for arrivals, a scrubber for a moment, one pass for a move, or one control for a value; under reduced motion a loop or arrival motion rests on its resting markup.
   Its controls are unnamed buttons and ranges inside the figure, so the footer never sends them as answers.
   The resting markup is the whole explanation without the script, its labels SVG text in the markup where the 11px check reads them; the check does not read what a script draws.
-  Its script sits inside the figure and its style in attributes: a `<style>` sheet makes the card a preview.
+  Its script, and any `<canvas>` it draws on, sit inside the figure.
   `CARD_AUTHORING` carries the rule; the recipe is the design skill's Motion section.
 
 There is no helper to call.
@@ -846,7 +969,12 @@ The host's stored width and the author's width hints do not change.
 A maximized card in a wide window keeps the author's measure and scales nothing (`docs/renderer.md`, "Maximized cards").
 Prose, questions, panels and folded sections read in a centered 66-character column.
 Drawings placed directly in the body, or in a plain section or article directly in it, keep their own width, centered, and tables, code and pictures there take more room, centered, up to 2,400 px, a table wider than that room scrolling sideways in its box; inside a folded section, a panel, a grid, a row, a list item, a table cell or any section with a class or style of its own, each keeps to its box.
-A body that holds its own `<style>`, a `<canvas>` or a script outside every figure is a preview: maximized, the whole body is centered at the Full card's 1,040 px, with the layout its author wrote.
+A body that holds its own `<style>`,
+or a `<canvas>` or a script outside every figure,
+lays out as a preview (`isPreviewBody`):
+maximized,
+the whole body is centered at the Full card's 1,040 px,
+with the layout its author wrote.
 The body's document carries `data-inf-maximized`, `reading` or `preview`, while its card is maximized, which a preview's own style sheet may read.
 
 Default-wide cards yield to docked panels, up to 800px, folding panels only when less than 560px remains.
@@ -1059,7 +1187,13 @@ Its exemption for a preview's controls ended for named controls with INF-8777's 
   It groups the way the bridge does; a lone checkbox, a text field, a disabled question, a note and a preview's unnamed or staged settings pass, and the row's words are the instruction's, never checked.
   A card stored before the check keeps its body as written.
 - **The field.**
-  The bridge gives each row a text field of its own, after the row's label or under the select, with no `name`: one line that grows to three, then scrolls, at most a reply's 4,000 characters (`CARD_WRITTEN_MAX`), placeholder "Say what you want instead", named "Your own answer to:" and the question's wording.
+  The bridge gives each row a text field of its own, after the row's label or under the select, with no `name`.
+  It is one line that grows to three, then scrolls, placeholder "Say what you want instead", named "Your own answer to:" and the question's wording.
+  It takes 4,000 characters, a reply's length (`CARD_WRITTEN_MAX`), and never cuts what is typed or pasted (outside issue #1505).
+  From 3,200 a mono count above it, at its end edge, reads "3,212 / 4,000"; past 4,000 the count turns to `--warn` and the field reads `aria-invalid`.
+  Past the limit the question counts as unanswered, even one the captain may skip, so the default waits and its click focuses the field.
+  A footer click's reading leaves those words out, so no button sends them cut.
+  The draft keeps their first 4,000 characters, so a redrawn body, such as one whose thread opened, brings back those and drops the rest.
   It shows only while the row is picked, and picking the row moves focus into it, except when the bridge restores a revision's draft.
   Picking another option hides it and keeps its words, which are sent only with the row.
   Pressing the picked row again clears the question, hides the field and empties it.
@@ -1247,6 +1381,31 @@ The captain's words on INF-1219: "it misses the radar chart, and also it's not c
 The host opens that note with the merge line, written after the card lint: "Merges on its own", what happens next, and who set it, in the app's words from the setting (`pendingMergeLine`, `src/core/orchestrator/settleWords.ts`).
 The captain's words on INF-2533: "we should probably not show the note card and wait for the final update with "merged on its own" already present".
 So the note stays off the stack, on the window and the iPhone, until its merge has a result: it stays in its close-out wait while its task is open, still merges on its own, and its change has not merged (`CardService.release` asks `StoryNoteReads.holdsUntilMerge`, `src/core/orchestrator/storyNoteReads.ts`, which reads those typed facts and never the card's words), and a restart keeps it there.
+Under a standing direction,
+a version pushed past the approved one ends the approval,
+and the direction approves the change again only once its crewmate offers that version (`docs/delivery-rigor.md`,
+"Ends").
+The note stays off the stack through that gap too (INF-17450):
+the ended approval keeps that a newer version ended it,
+and `MergeDirections.mayApproveAgain` reads whether that direction may still approve the change:
+the merge question still decides the task,
+and the direction still applies in the captain's words.
+In every other case the note reaches the captain at its crewmate's next close-out:
+another end,
+a direction retired or no longer in the captain's words,
+a merge question turned off,
+or a task set to ask first.
+The crewmate's merge card for the newer version revises the held note under its own id (`CrewmateCards.heldNote`):
+approved,
+it stays off the stack for its merge;
+on any other answer it is a merge card with its buttons,
+which shows at the close-out for the captain to decide.
+The same holds under the task's own merge setting,
+and for one change of the task at a time:
+the note of another of its changes stays as it is (INF-17474).
+When another of the task's approvals takes the place of one new work ended,
+that approval keeps the ended one (`MergeAuthorization.replaced`),
+so the ended one's note goes on waiting by the same rule.
 The merge record alone owns that line and when the held note shows (INF-2678): the captain asked why the line was tied to how the task closed, and the plan they approved made the change's receipt its one owner.
 The card stack redraws it in the same pass that keeps the fact strip current (`CardService.refreshSettleFacts`, on every task change and at start): once the receipt says merged (`currentReceipt`, `src/core/storage/changeProjection.ts`), `StoryNoteReads.mergedLineOf` draws the merged line from it - when, on its own or by the captain (a captain's own click is named on its review's receipt), the pull request linked, that the task continued when the merge kept it open, and the first mate's closing sentence when the close that merged recorded one (`receiptMergedLine`, `src/core/orchestrator/settleWords.ts`).
 A later close that merged nothing leaves the line as the merge drew it.
@@ -1480,20 +1639,41 @@ The visual rules are the design skill's (`components/cards/ResponseCard.prompt.m
 - **What the captain sees.**
   The snapshot carries `Card.changes`: when the shown version was written, how many parts are new and how many of the seen version's parts are gone, and where each new part starts in the body.
   The card's head draws "Revised 14:02 · 2 parts new · 1 removed" under the title; the body's frame draws a 2 px accent bar beside each new part, in a gutter it borrows from the card's padding so the text does not move (`cardBodyMarkup`, `CARD_CHANGES_STYLE`).
-  More than half the parts new reads "Rewritten 14:02" with no bars; a preview (a body with its own style sheet, canvas, or a script outside every figure) gets the line and no bars.
-  A figure that moves by its own script is a part like any other, and the mount path draws its bars as srcdoc does; a change to the script alone is no change.
+  More than half the parts new reads "Rewritten 14:02" with no bars; a playable preview (a body with a canvas or a script outside every figure) gets the line and no bars.
+  A figure that moves by its own script or draws on its own canvas is a part like any other, and the mount path draws its bars as srcdoc does; a change to the script alone is no change.
+  A body with its own style sheet is marked like any other, and a change to the sheet alone is no change.
   A change only to the title or the buttons gets the line alone, and a change only to what the host itself rewrites gets nothing.
 - **What the crewmate is told (FI3-627).**
   The captain's reply is best met by editing only the parts the captain's words changed, so the comparison above can mark them; the `body_file` parameter, which the card body folder note points to, nudges toward that and allows a full rewrite when the answer itself changed shape (the opening sentence then says what changed).
   It is a nudge, never a rule.
   When a crewmate revises a card the captain has seen, the `emit_card` result also carries the app's own count (`CardService.revisionChanges`, the same comparison against the newest seen version, read on the newest write instead of the stage's): parts new and removed, and "Rewritten" with no change bars when over half is new.
-  A preview gets the counts only, a card never seen gets none, and nothing is refused.
+  A playable preview gets the counts only, a card never seen gets none, and nothing is refused.
   The author may redo a needless rewrite as edits before it closes out, while the captain has not been shown the card.
 - **Nothing else.**
   No new table, no setting and no previous-version switch; when a card reaches the stage, its checks, pictures and size limit are unchanged.
   `CardService.snapshot` works the comparison out once per shown version.
 
-Tests: `src/core/orchestrator/cardChanges.test.ts` (parts, matching, the rewrite threshold, pictures, facts, previews, a moving figure), `cardEvidence.test.ts` "what changed since the captain looked" (accumulation, stale looks, a crewmate's close-out, restart and a card leaving), `src/renderer/src/cards/revisedLine.test.ts`, `prototypeSrcdoc.test.ts`, and the journeys `tests/e2e/card-changes.spec.ts` (a first mate card through a small revision, a reload, two revisions while the window is away, a rewrite, a preview and a figure that moves on a press, with the bars measured beside their parts and the text unmoved) and `tests/e2e/card-body-file.spec.ts` (a crewmate's file-backed revision marks its one new paragraph).
+Tests:
+`src/core/orchestrator/cardChanges.test.ts` (parts,
+matching,
+the rewrite threshold,
+pictures,
+facts,
+previews,
+a moving figure,
+a style sheet),
+`cardEvidence.test.ts` "what changed since the captain looked" (accumulation,
+stale looks,
+a crewmate's close-out,
+restart and a card leaving),
+`src/renderer/src/cards/revisedLine.test.ts`,
+`prototypeSrcdoc.test.ts`,
+and the journeys `tests/e2e/card-changes.spec.ts` (a first mate card through a small revision,
+a reload,
+two revisions while the window is away,
+a rewrite,
+a preview and a figure that moves on a press,
+with the bars measured beside their parts and the text unmoved) and `tests/e2e/card-body-file.spec.ts` (a crewmate's file-backed revision marks its one new paragraph).
 
 ## Since the card you saw
 
