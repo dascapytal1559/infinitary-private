@@ -10,6 +10,7 @@ import {
   runbookPanelTitles,
 } from "@shared/runbookWords";
 import { type CSSProperties, useEffect, useRef, useState } from "react";
+import { Markdown } from "../../../panels/knowledge/markdown";
 import { useCommandKeys } from "../app/keyHints";
 import { useShellStore } from "../app/store";
 import { Button } from "../design/core/Button";
@@ -31,6 +32,7 @@ import { PolicyLockedLine, PolicySourcesLine, useManagedPolicy } from "./policyL
 import { RunbookFiles } from "./RunbookFiles";
 import { ROW_GAP, SettingError } from "./settingRows";
 import { useSettingSave } from "./useSettingSave";
+import "../../../panels/knowledge/browser.css";
 
 // A built-in's guide and moment are its runbook.json's and guide's own English.
 const BUILT_IN_WRITTEN_IN = "en";
@@ -220,17 +222,7 @@ const OFF_WORD: CSSProperties = {
   color: "var(--fg-2)",
 };
 
-const GUIDE: CSSProperties = {
-  margin: 0,
-  maxWidth: "66ch",
-  whiteSpace: "pre-wrap",
-  overflowWrap: "anywhere",
-  fontFamily: "var(--font-ui)",
-  fontSize: "var(--text-sm)",
-  lineHeight: "20px",
-  color: "var(--fg-1)",
-  userSelect: "text",
-};
+const GUIDE: CSSProperties = { maxWidth: "66ch", userSelect: "text" };
 
 /** View opens a read-only copy in a desktop program, so only the first mate's own computer has it. */
 type ViewAction = {
@@ -392,9 +384,9 @@ function OpenRunbook({
             about.value?.guide && (
               <>
                 <h3>{m.settingsRunbooksGuide()}</h3>
-                <pre data-runbook-guide="" lang={builtIn} dir="auto" style={GUIDE}>
-                  {about.value.guide}
-                </pre>
+                <div data-runbook-guide="" lang={builtIn} dir="auto" style={GUIDE}>
+                  <Markdown source={about.value.guide} joined />
+                </div>
               </>
             )
           )}

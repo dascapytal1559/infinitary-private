@@ -178,9 +178,10 @@ The store keeps each revision's rule as upstream's one `text`, its title the fir
 An untitled text that opens with a `# ` heading or a line break is saved behind one more line break, which markdown draws the same and reading takes off, so its heading stays part of its wording.
 The words sit in `direction_words`, one row per revision that kept them, beside `direction_heard`; it is this fork's own table, made outside the numbered schema history ("The knowledge collection" in `docs/saved-data-compatibility.md`).
 
-The body is drawn by the Knowledge panel's own renderer (`src/panels/knowledge/markdown.tsx`), which makes only those elements and React text nodes, so HTML in a body shows as the text it is and no character of it is run; a mark that does not pair stays as written.
+The body is drawn by the Knowledge panel's own renderer (`src/panels/knowledge/markdown.tsx`), which makes only those elements, quotes and code blocks, and React text nodes, so HTML in a body shows as the text it is and no character of it is run; a mark that does not pair stays as written.
 A line of one to six `#`, a space and words is a heading, so a long rule reads as sections, each heading over its detail: the rule's title is the inspector's `h3`, so `#` draws as `h4`, `##` as `h5`, and `###` or deeper as `h6`.
-It has no links, images or raw HTML.
+It has no links, images or raw HTML: each shows as its file writes it.
+Settings → Runbooks draws a runbook's guide with the same renderer; a guide is a file whose lines are wrapped by hand, so there the lines of a paragraph join (`joined`), where a rule's stay apart as the captain broke them, and front matter shows as a code block.
 
 ### Kept until a task is done
 

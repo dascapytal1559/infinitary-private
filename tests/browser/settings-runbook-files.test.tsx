@@ -13,6 +13,7 @@ import { openSize, openWindow } from "./window";
 // INF-589's row 23, the captain's answer: "I actually think Run Books should use its own viewer,
 // much like the other registry pages"; its part shows a picked file in place in the runbook's
 // entry on every window, pictures as images and text as text.
+// The guide in the same entry: "i expect runbook to render markdown for Guide".
 // The app's 128 px icon, which the seed puts in the runbook as its picture.
 const PICTURE = "icon.png";
 const PERSONAS = [
@@ -25,7 +26,7 @@ const PERSONAS = [
   "skills/persona/personas/kun.md",
 ];
 
-test("a runbook of the captain's own lists its files in its open entry and shows each in place, here and from another computer", async () => {
+test("a runbook of the captain's own draws its guide, lists its files in its open entry and shows each in place, here and from another computer", async () => {
   await openSize();
   const bridge = fakeBridge(await seededHome());
   await openWindow(bridge);
@@ -40,6 +41,7 @@ test("a runbook of the captain's own lists its files in its open entry and shows
   const here = await entry();
   await expect.element(here).toHaveAccessibleName("Files · Read only");
   await listsEvery(here);
+  await drawsGuide();
   // View, which opens a read-only copy on this computer, stays beside the list.
   await expect.element(page.getByRole("button", { name: "View Persona registry" })).toBeVisible();
   await readsAs(here, "skills/persona/personas/kun.md", kun);
@@ -71,6 +73,22 @@ test("a runbook of the captain's own lists its files in its open entry and shows
 
   expect([...new Set(bridge.unanswered)]).toEqual([]);
 });
+
+/** The guide reads as headings, a marked list, bold and code, with none of the marks its file writes them by. */
+async function drawsGuide(): Promise<void> {
+  const guide = page.getByRole("heading", { name: "Guide", exact: true });
+  await expect.element(guide).toBeVisible();
+  const drawn = document.querySelector("[data-runbook-guide]") as HTMLElement;
+  const of = (tag: string) => [...drawn.querySelectorAll(tag)].map((node) => node.textContent);
+  expect(of("h4")).toEqual(["Persona registry"]);
+  expect(of("h5")).toEqual(["When the captain names a persona"]);
+  expect(of("strong")).toEqual(["Kun", "Jane Street VP"]);
+  expect(of("code")).toEqual(["persona", "Open the persona skill and answer as <name>."]);
+  expect(of("li")).toHaveLength(2);
+  // Settings' list pages take the marks off their own rows' lists.
+  expect(getComputedStyle(drawn.querySelector("li") as HTMLElement).listStyleType).toBe("disc");
+  expect(drawn.textContent).not.toMatch(/[#*`]/);
+}
 
 /** The list holds a button for each of the runbook's files and nothing else. */
 async function listsEvery(list: ReturnType<typeof page.getByRole>): Promise<void> {
