@@ -1324,12 +1324,15 @@ export class CrewmateCards {
     // A merge the app sends now gives the card back its buttons when it is
     // refused, so the merge is never left with no one (INF-2746).
     // A merge that waits for the turn's end decides a card revised meanwhile
-    // too: another attempt would be refused as a second settle, and the
-    // buttons it gave back would outlive the merge.
+    // too, under that card's own answer: another attempt would be refused as
+    // a second settle, and the buttons it gave back would outlive the merge.
     const mergeNow = (mode: "land" | "merge-pr") => {
       const waits = this.mergingNow.has(cardId);
       this.mergingNow.set(cardId, shown);
-      if (waits) return true;
+      if (waits) {
+        if (direction) this.host.settling.settle.renewWaiting(taskId, direction);
+        return true;
+      }
       void this.host.settling.settle
         .reportCardSettle(
           taskId,

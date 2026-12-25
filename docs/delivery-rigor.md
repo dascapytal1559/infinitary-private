@@ -251,6 +251,7 @@ The note stays until the captain closes it, and a merge that leaves nothing of t
 When a hold stops the app's authorization, the card keeps its buttons and waits for the captain.
 A merge the app sends at once because it keeps no approval for it - a local merge, or a plain Git host - gives the card its buttons back when it is refused except on a local merge conflict, so the merge is never left with no one: the card's kept offer moves to the version it comes back as, so the captain's press is the one it offers, and a crewmate already idle has the card shown at once, since no close-out is coming to show it (`CrewmateCards.restoreButtons`).
 A card its crewmate revises while that merge waits for the turn's end keeps the merging line: the waiting merge decides it too, and a refusal gives the buttons back on the card as last revised.
+The waiting merge goes on under the direction that approved the card as revised, at the revised card's version (`SettleService.renewWaiting`); a newest answer that asks, or approves nothing, stops it, and the refusal says so.
 When a standing direction's exception covers a merge, the crewmate declares `asksFirst` on its merge effect, citing the direction, and the card waits for the captain's click.
 The first mate applies the standing directions that bear on a task, merging included, when the captain starts it (`docs/inbox.md`, "A captain's Start is a wake").
 
