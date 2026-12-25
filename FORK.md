@@ -279,7 +279,7 @@ Both pick a Linux job's machine from `LINUX_RUNNER` and `LINUX_QUEUES`, which st
 After the sync, the run pushes a `tmp/` branch at the synced `main`'s exact commit to `origin`, requests `verify.yml` with that branch as the workflow ref and `linux_only`, `ref` set to the commit, its task and a reason ([docs/testing.md](docs/testing.md), "Full e2e runs are CI-only"), and deletes the branch once the run ends, as a phone request does ([The phone lines](#the-phone-lines)).
 The request runs the code checks and build, every unit and browser test group, every Linux journey and the startup fixtures, and no Mac job. It runs no confirm round, since `confirm` is only a call's input, so the run reads each failed group's files as failures for the fix task to confirm.
 The run reads each Linux test group and journey with `infinitary-forge-axi workflow` and files one fix task per failure.
-It runs locally only what Linux cannot: the unit files [mac-unit-tests.ts](scripts/mac-unit-tests.ts) names, the `@mac-only` cases of the journeys the day's merges reach (Linux skips them; `node scripts/affected-journeys.ts --request` prints the per-file Mac command, [docs/testing.md](docs/testing.md), "Journeys on the pull request"), and the phone check, which goes through the phone lines once they serve.
+Of what Linux cannot run, it runs locally only the unit files [mac-unit-tests.ts](scripts/mac-unit-tests.ts) names, the `@mac-only` cases of the journeys the day's merges reach (Linux skips them; `node scripts/affected-journeys.ts --request` prints the per-file Mac command, [docs/testing.md](docs/testing.md), "Journeys on the pull request"); the phone check goes through `phone.yml` on the phone lines ([The phone lines](#the-phone-lines)).
 
 ## The phone app
 
