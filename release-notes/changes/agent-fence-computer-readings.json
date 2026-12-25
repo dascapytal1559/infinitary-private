@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "agent-fence-computer-readings",
+      "reason": "List the fork's computer readings view among the views the agents' query test expects; what an agent may query does not change."
+    }
+  ]
+}
