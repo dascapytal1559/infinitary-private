@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "fork-language-ledger-after-sync",
+      "reason": "The language ledger drops findings the synced screens no longer show and lists the fork's crew label findings on the scrolled crewmate tab. Only how the project is checked changes."
+    }
+  ]
+}

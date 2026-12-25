@@ -247,6 +247,11 @@
           "ar-XB home/record-read-again",
           "ar-XB home/top-bar-pill-room",
           "en-XA home/first-launch-remote-off",
+          "en-XA home/knowledge-editor-focus",
+          "en-XA home/knowledge-new-rule-while-editing",
+          "en-XA home/settings-knowledge-one-scroll",
+          "en-XA home/settings-runbook-files",
+          "en-XA home/side-off-pill",
           "pl home/card-action-feedback-accounts",
           "pl home/card-overlay-message-alone",
           "pl home/first-launch-remote-off",
@@ -755,11 +760,9 @@
         "on": [
           "ar-XB home/crew-link-back",
           "ar-XB home/crew-planes",
-          "ar-XB home/crewmate-tab-scroll-up",
           "pl home/crew-galaxy-hover",
           "pl home/crew-link-back",
-          "pl home/crew-planes",
-          "pl home/crewmate-tab-scroll-up"
+          "pl home/crew-planes"
         ],
         "issues": [
           "data-character-frame horizontal overflow",
@@ -1705,24 +1708,6 @@
       },
       {
         "on": [
-          "en-XA home/crewmate-tab-scroll-up"
-        ],
-        "issues": [
-          "data-character-frame horizontal overflow",
-          "data-crew-formation horizontal overflow",
-          "data-crew-formation vertical overflow",
-          "data-crew-scene horizontal overflow",
-          "data-first-run-gate horizontal overflow",
-          "data-gate-choice horizontal overflow",
-          "data-gate-choices horizontal overflow",
-          "data-gate-title vertical overflow",
-          "fm-gate-choice-line horizontal overflow",
-          "fm-gate-inner horizontal overflow",
-          "span vertical overflow"
-        ]
-      },
-      {
-        "on": [
           "en-XA home/multiline-composer-smallest"
         ],
         "issues": [
@@ -2036,16 +2021,6 @@
       {
         "platform": "linux",
         "on": [
-          "en-XA home/crewmate-tab-scroll-up",
-          "en-XA home/first-launch-remote-off"
-        ],
-        "issues": [
-          "fm-gate-choice-line horizontal overflow"
-        ]
-      },
-      {
-        "platform": "linux",
-        "on": [
           "pl home/card-files-fold"
         ],
         "issues": [
@@ -2140,12 +2115,15 @@
           "ar-XB home/crewmate-tab-files",
           "ar-XB home/crewmate-tab-long",
           "ar-XB home/crewmate-tab-pending-send",
+          "ar-XB home/crewmate-tab-scroll-up",
           "ar-XB home/crewmate-tab-streaming",
           "en-XA home/conversation-long",
+          "en-XA home/crew-label-ring",
           "en-XA home/crew-summary-tags",
           "en-XA home/crewmate-tab-files",
           "en-XA home/crewmate-tab-long",
           "en-XA home/crewmate-tab-pending-send",
+          "en-XA home/crewmate-tab-scroll-up",
           "en-XA home/crewmate-tab-streaming",
           "pl home/conversation-long",
           "pl home/crew-label-ring",
@@ -2153,6 +2131,7 @@
           "pl home/crewmate-tab-files",
           "pl home/crewmate-tab-long",
           "pl home/crewmate-tab-pending-send",
+          "pl home/crewmate-tab-scroll-up",
           "pl home/crewmate-tab-streaming"
         ],
         "issues": [
@@ -2217,6 +2196,8 @@
         "on": [
           "ar-XB home/crew-organization-icons",
           "ar-XB home/crew-project-rest",
+          "en-XA home/crew-organization-icons",
+          "en-XA home/crew-project-rest",
           "pl home/crew-organization-icons",
           "pl home/crew-project-rest"
         ],
@@ -2258,6 +2239,7 @@
       {
         "on": [
           "ar-XB home/crew-organizations",
+          "en-XA home/crew-organizations",
           "pl home/crew-organizations"
         ],
         "issues": [
@@ -2406,6 +2388,7 @@
       {
         "on": [
           "ar-XB home/crew-project-labels",
+          "en-XA home/crew-project-labels",
           "pl home/crew-project-labels"
         ],
         "issues": [
@@ -2464,6 +2447,7 @@
       {
         "on": [
           "ar-XB home/crew-scratch-zorder",
+          "en-XA home/crew-scratch-zorder",
           "pl home/crew-scratch-zorder"
         ],
         "issues": [
@@ -2838,52 +2822,6 @@
       },
       {
         "on": [
-          "en-XA home/crew-computer-wings"
-        ],
-        "issues": [
-          "data-character-frame horizontal overflow",
-          "data-crew-formation horizontal overflow",
-          "data-crew-formation vertical overflow",
-          "data-crew-model-name horizontal overflow",
-          "data-crew-model-name horizontal overflow",
-          "data-crew-model-name horizontal overflow",
-          "data-crew-model-name horizontal overflow",
-          "data-crew-model-name horizontal overflow",
-          "data-crew-model-name horizontal overflow",
-          "data-crew-model-name horizontal overflow",
-          "data-crew-model-name vertical overflow",
-          "data-crew-model-name vertical overflow",
-          "data-crew-model-name vertical overflow",
-          "data-crew-model-name vertical overflow",
-          "data-crew-model-name vertical overflow",
-          "data-crew-model-name vertical overflow",
-          "data-crew-model-name vertical overflow",
-          "data-crew-scene horizontal overflow",
-          "data-gate-title vertical overflow",
-          "data-pf-count vertical overflow",
-          "fm-crew-label-model horizontal overflow",
-          "fm-crew-label-model horizontal overflow",
-          "fm-crew-label-model horizontal overflow",
-          "fm-crew-label-model horizontal overflow",
-          "fm-crew-label-model horizontal overflow",
-          "fm-crew-label-model horizontal overflow",
-          "fm-crew-label-model horizontal overflow",
-          "fm-crew-label-model vertical overflow",
-          "fm-crew-label-model vertical overflow",
-          "fm-crew-label-model vertical overflow",
-          "fm-crew-label-model vertical overflow",
-          "fm-crew-label-model vertical overflow",
-          "fm-crew-label-model vertical overflow",
-          "fm-crew-label-model vertical overflow",
-          "fm-crew-label-words horizontal overflow",
-          "fm-crew-model-names horizontal overflow",
-          "span horizontal overflow",
-          "span text: Activity",
-          "span vertical overflow"
-        ]
-      },
-      {
-        "on": [
           "en-XA home/crew-galaxy-hover",
           "en-XA home/crew-link-back",
           "en-XA home/crew-planes"
@@ -2894,244 +2832,6 @@
           "data-crew-formation vertical overflow",
           "data-crew-scene horizontal overflow",
           "data-gate-title vertical overflow",
-          "span vertical overflow"
-        ]
-      },
-      {
-        "on": [
-          "en-XA home/crew-label-ring"
-        ],
-        "issues": [
-          "data-character-frame horizontal overflow",
-          "data-crew-formation horizontal overflow",
-          "data-crew-formation vertical overflow",
-          "data-crew-model-name horizontal overflow",
-          "data-crew-model-name vertical overflow",
-          "data-crew-scene horizontal overflow",
-          "data-gate-title vertical overflow",
-          "fm-crew-label-model horizontal overflow",
-          "fm-crew-label-model vertical overflow",
-          "span text: Activity",
-          "span vertical overflow"
-        ]
-      },
-      {
-        "on": [
-          "en-XA home/crew-organization-icons",
-          "en-XA home/crew-project-rest"
-        ],
-        "issues": [
-          "data-character-frame horizontal overflow",
-          "data-crew-formation horizontal overflow",
-          "data-crew-formation vertical overflow",
-          "data-crew-model-name horizontal overflow",
-          "data-crew-model-name horizontal overflow",
-          "data-crew-model-name horizontal overflow",
-          "data-crew-model-name horizontal overflow",
-          "data-crew-model-name horizontal overflow",
-          "data-crew-model-name vertical overflow",
-          "data-crew-model-name vertical overflow",
-          "data-crew-model-name vertical overflow",
-          "data-crew-model-name vertical overflow",
-          "data-crew-model-name vertical overflow",
-          "data-crew-scene horizontal overflow",
-          "data-gate-title vertical overflow",
-          "data-organization horizontal overflow",
-          "data-organization vertical overflow",
-          "data-pf-count vertical overflow",
-          "div horizontal overflow",
-          "div horizontal overflow",
-          "fm-crew-label-model horizontal overflow",
-          "fm-crew-label-model horizontal overflow",
-          "fm-crew-label-model horizontal overflow",
-          "fm-crew-label-model horizontal overflow",
-          "fm-crew-label-model horizontal overflow",
-          "fm-crew-label-model vertical overflow",
-          "fm-crew-label-model vertical overflow",
-          "fm-crew-label-model vertical overflow",
-          "fm-crew-label-model vertical overflow",
-          "fm-crew-label-model vertical overflow",
-          "fm-crew-model-names horizontal overflow",
-          "span text: Activity",
-          "span vertical overflow"
-        ]
-      },
-      {
-        "on": [
-          "en-XA home/crew-organizations"
-        ],
-        "issues": [
-          "data-character-frame horizontal overflow",
-          "data-crew-formation horizontal overflow",
-          "data-crew-formation vertical overflow",
-          "data-crew-model-name horizontal overflow",
-          "data-crew-model-name horizontal overflow",
-          "data-crew-model-name horizontal overflow",
-          "data-crew-model-name horizontal overflow",
-          "data-crew-model-name horizontal overflow",
-          "data-crew-model-name horizontal overflow",
-          "data-crew-model-name horizontal overflow",
-          "data-crew-model-name horizontal overflow",
-          "data-crew-model-name horizontal overflow",
-          "data-crew-model-name horizontal overflow",
-          "data-crew-model-name horizontal overflow",
-          "data-crew-model-name horizontal overflow",
-          "data-crew-model-name horizontal overflow",
-          "data-crew-model-name horizontal overflow",
-          "data-crew-model-name horizontal overflow",
-          "data-crew-model-name horizontal overflow",
-          "data-crew-model-name horizontal overflow",
-          "data-crew-model-name horizontal overflow",
-          "data-crew-model-name horizontal overflow",
-          "data-crew-model-name horizontal overflow",
-          "data-crew-model-name horizontal overflow",
-          "data-crew-model-name horizontal overflow",
-          "data-crew-model-name horizontal overflow",
-          "data-crew-model-name vertical overflow",
-          "data-crew-model-name vertical overflow",
-          "data-crew-model-name vertical overflow",
-          "data-crew-model-name vertical overflow",
-          "data-crew-model-name vertical overflow",
-          "data-crew-model-name vertical overflow",
-          "data-crew-model-name vertical overflow",
-          "data-crew-model-name vertical overflow",
-          "data-crew-model-name vertical overflow",
-          "data-crew-model-name vertical overflow",
-          "data-crew-model-name vertical overflow",
-          "data-crew-model-name vertical overflow",
-          "data-crew-model-name vertical overflow",
-          "data-crew-model-name vertical overflow",
-          "data-crew-model-name vertical overflow",
-          "data-crew-model-name vertical overflow",
-          "data-crew-model-name vertical overflow",
-          "data-crew-model-name vertical overflow",
-          "data-crew-model-name vertical overflow",
-          "data-crew-model-name vertical overflow",
-          "data-crew-model-name vertical overflow",
-          "data-crew-model-name vertical overflow",
-          "data-crew-model-name vertical overflow",
-          "data-crew-scene horizontal overflow",
-          "data-gate-title vertical overflow",
-          "data-organization horizontal overflow",
-          "data-organization vertical overflow",
-          "data-pf-count vertical overflow",
-          "div horizontal overflow",
-          "div horizontal overflow",
-          "fm-crew-label-model horizontal overflow",
-          "fm-crew-label-model horizontal overflow",
-          "fm-crew-label-model horizontal overflow",
-          "fm-crew-label-model horizontal overflow",
-          "fm-crew-label-model horizontal overflow",
-          "fm-crew-label-model horizontal overflow",
-          "fm-crew-label-model horizontal overflow",
-          "fm-crew-label-model horizontal overflow",
-          "fm-crew-label-model horizontal overflow",
-          "fm-crew-label-model horizontal overflow",
-          "fm-crew-label-model horizontal overflow",
-          "fm-crew-label-model horizontal overflow",
-          "fm-crew-label-model horizontal overflow",
-          "fm-crew-label-model horizontal overflow",
-          "fm-crew-label-model horizontal overflow",
-          "fm-crew-label-model horizontal overflow",
-          "fm-crew-label-model horizontal overflow",
-          "fm-crew-label-model horizontal overflow",
-          "fm-crew-label-model horizontal overflow",
-          "fm-crew-label-model horizontal overflow",
-          "fm-crew-label-model horizontal overflow",
-          "fm-crew-label-model horizontal overflow",
-          "fm-crew-label-model horizontal overflow",
-          "fm-crew-label-model vertical overflow",
-          "fm-crew-label-model vertical overflow",
-          "fm-crew-label-model vertical overflow",
-          "fm-crew-label-model vertical overflow",
-          "fm-crew-label-model vertical overflow",
-          "fm-crew-label-model vertical overflow",
-          "fm-crew-label-model vertical overflow",
-          "fm-crew-label-model vertical overflow",
-          "fm-crew-label-model vertical overflow",
-          "fm-crew-label-model vertical overflow",
-          "fm-crew-label-model vertical overflow",
-          "fm-crew-label-model vertical overflow",
-          "fm-crew-label-model vertical overflow",
-          "fm-crew-label-model vertical overflow",
-          "fm-crew-label-model vertical overflow",
-          "fm-crew-label-model vertical overflow",
-          "fm-crew-label-model vertical overflow",
-          "fm-crew-label-model vertical overflow",
-          "fm-crew-label-model vertical overflow",
-          "fm-crew-label-model vertical overflow",
-          "fm-crew-label-model vertical overflow",
-          "fm-crew-label-model vertical overflow",
-          "fm-crew-label-model vertical overflow",
-          "fm-crew-model-names horizontal overflow",
-          "fm-crew-model-names vertical overflow",
-          "span text: Activity",
-          "span vertical overflow"
-        ]
-      },
-      {
-        "on": [
-          "en-XA home/crew-project-keys"
-        ],
-        "issues": [
-          "data-character-frame horizontal overflow",
-          "data-crew-formation horizontal overflow",
-          "data-crew-formation vertical overflow",
-          "data-crew-model-name horizontal overflow",
-          "data-crew-model-name horizontal overflow",
-          "data-crew-model-name horizontal overflow",
-          "data-crew-model-name horizontal overflow",
-          "data-crew-model-name vertical overflow",
-          "data-crew-model-name vertical overflow",
-          "data-crew-model-name vertical overflow",
-          "data-crew-model-name vertical overflow",
-          "data-crew-scene horizontal overflow",
-          "data-gate-title vertical overflow",
-          "data-pf-count vertical overflow",
-          "fm-crew-label-model horizontal overflow",
-          "fm-crew-label-model horizontal overflow",
-          "fm-crew-label-model horizontal overflow",
-          "fm-crew-label-model horizontal overflow",
-          "fm-crew-label-model vertical overflow",
-          "fm-crew-label-model vertical overflow",
-          "fm-crew-label-model vertical overflow",
-          "fm-crew-label-model vertical overflow",
-          "fm-crew-model-names horizontal overflow",
-          "span text: Activity",
-          "span vertical overflow"
-        ]
-      },
-      {
-        "on": [
-          "en-XA home/crew-project-labels"
-        ],
-        "issues": [
-          "data-character-frame horizontal overflow",
-          "data-crew-formation horizontal overflow",
-          "data-crew-formation vertical overflow",
-          "data-crew-model-name horizontal overflow",
-          "data-crew-model-name horizontal overflow",
-          "data-crew-model-name horizontal overflow",
-          "data-crew-model-name horizontal overflow",
-          "data-crew-model-name vertical overflow",
-          "data-crew-model-name vertical overflow",
-          "data-crew-model-name vertical overflow",
-          "data-crew-model-name vertical overflow",
-          "data-crew-scene horizontal overflow",
-          "data-gate-title vertical overflow",
-          "data-pf-count vertical overflow",
-          "div horizontal overflow",
-          "div horizontal overflow",
-          "fm-crew-label-model horizontal overflow",
-          "fm-crew-label-model horizontal overflow",
-          "fm-crew-label-model horizontal overflow",
-          "fm-crew-label-model horizontal overflow",
-          "fm-crew-label-model vertical overflow",
-          "fm-crew-label-model vertical overflow",
-          "fm-crew-label-model vertical overflow",
-          "fm-crew-label-model vertical overflow",
-          "fm-crew-model-names horizontal overflow",
-          "span text: Activity",
           "span vertical overflow"
         ]
       },
@@ -3155,48 +2855,6 @@
           "fm-crew-label-words horizontal overflow",
           "fm-crew-model-names horizontal overflow",
           "span horizontal overflow",
-          "span vertical overflow"
-        ]
-      },
-      {
-        "on": [
-          "en-XA home/crew-scratch-zorder"
-        ],
-        "issues": [
-          "data-character-frame horizontal overflow",
-          "data-crew-formation horizontal overflow",
-          "data-crew-formation vertical overflow",
-          "data-crew-model-name horizontal overflow",
-          "data-crew-model-name horizontal overflow",
-          "data-crew-model-name horizontal overflow",
-          "data-crew-model-name horizontal overflow",
-          "data-crew-model-name horizontal overflow",
-          "data-crew-model-name horizontal overflow",
-          "data-crew-model-name vertical overflow",
-          "data-crew-model-name vertical overflow",
-          "data-crew-model-name vertical overflow",
-          "data-crew-model-name vertical overflow",
-          "data-crew-model-name vertical overflow",
-          "data-crew-model-name vertical overflow",
-          "data-crew-scene horizontal overflow",
-          "data-gate-title vertical overflow",
-          "data-pf-count vertical overflow",
-          "div horizontal overflow",
-          "div horizontal overflow",
-          "fm-crew-label-model horizontal overflow",
-          "fm-crew-label-model horizontal overflow",
-          "fm-crew-label-model horizontal overflow",
-          "fm-crew-label-model horizontal overflow",
-          "fm-crew-label-model horizontal overflow",
-          "fm-crew-label-model horizontal overflow",
-          "fm-crew-label-model vertical overflow",
-          "fm-crew-label-model vertical overflow",
-          "fm-crew-label-model vertical overflow",
-          "fm-crew-label-model vertical overflow",
-          "fm-crew-label-model vertical overflow",
-          "fm-crew-label-model vertical overflow",
-          "fm-crew-model-names horizontal overflow",
-          "span text: Activity",
           "span vertical overflow"
         ]
       },
@@ -3362,26 +3020,6 @@
           "data-last-turn-pair vertical overflow",
           "data-round horizontal overflow",
           "data-round vertical overflow",
-          "span vertical overflow"
-        ]
-      },
-      {
-        "on": [
-          "en-XA home/knowledge-editor-focus",
-          "en-XA home/knowledge-new-rule-while-editing",
-          "en-XA home/settings-knowledge-one-scroll",
-          "en-XA home/settings-runbook-files",
-          "en-XA home/side-off-pill"
-        ],
-        "issues": [
-          "data-character-frame horizontal overflow",
-          "data-character-frame vertical overflow",
-          "data-crew-formation horizontal overflow",
-          "data-crew-formation vertical overflow",
-          "data-crew-scene horizontal overflow",
-          "data-crew-scene vertical overflow",
-          "data-gate-title vertical overflow",
-          "span text: Activity",
           "span vertical overflow"
         ]
       },
@@ -3626,6 +3264,82 @@
           "span vertical overflow",
           "span vertical overflow",
           "span vertical overflow",
+          "span vertical overflow"
+        ]
+      },
+      {
+        "on": [
+          "en-XA home/crew-computer-wings"
+        ],
+        "issues": [
+          "data-character-frame horizontal overflow",
+          "data-crew-formation horizontal overflow",
+          "data-crew-formation vertical overflow",
+          "data-crew-model-name horizontal overflow",
+          "data-crew-model-name horizontal overflow",
+          "data-crew-model-name horizontal overflow",
+          "data-crew-model-name horizontal overflow",
+          "data-crew-model-name horizontal overflow",
+          "data-crew-model-name horizontal overflow",
+          "data-crew-model-name horizontal overflow",
+          "data-crew-model-name vertical overflow",
+          "data-crew-model-name vertical overflow",
+          "data-crew-model-name vertical overflow",
+          "data-crew-model-name vertical overflow",
+          "data-crew-model-name vertical overflow",
+          "data-crew-model-name vertical overflow",
+          "data-crew-model-name vertical overflow",
+          "data-crew-scene horizontal overflow",
+          "data-gate-title vertical overflow",
+          "data-pf-count vertical overflow",
+          "fm-crew-label-model horizontal overflow",
+          "fm-crew-label-model horizontal overflow",
+          "fm-crew-label-model horizontal overflow",
+          "fm-crew-label-model horizontal overflow",
+          "fm-crew-label-model horizontal overflow",
+          "fm-crew-label-model horizontal overflow",
+          "fm-crew-label-model horizontal overflow",
+          "fm-crew-label-model vertical overflow",
+          "fm-crew-label-model vertical overflow",
+          "fm-crew-label-model vertical overflow",
+          "fm-crew-label-model vertical overflow",
+          "fm-crew-label-model vertical overflow",
+          "fm-crew-label-model vertical overflow",
+          "fm-crew-label-model vertical overflow",
+          "fm-crew-label-words horizontal overflow",
+          "fm-crew-model-names horizontal overflow",
+          "span horizontal overflow",
+          "span vertical overflow"
+        ]
+      },
+      {
+        "on": [
+          "en-XA home/crew-project-keys"
+        ],
+        "issues": [
+          "data-character-frame horizontal overflow",
+          "data-crew-formation horizontal overflow",
+          "data-crew-formation vertical overflow",
+          "data-crew-model-name horizontal overflow",
+          "data-crew-model-name horizontal overflow",
+          "data-crew-model-name horizontal overflow",
+          "data-crew-model-name horizontal overflow",
+          "data-crew-model-name vertical overflow",
+          "data-crew-model-name vertical overflow",
+          "data-crew-model-name vertical overflow",
+          "data-crew-model-name vertical overflow",
+          "data-crew-scene horizontal overflow",
+          "data-gate-title vertical overflow",
+          "data-pf-count vertical overflow",
+          "fm-crew-label-model horizontal overflow",
+          "fm-crew-label-model horizontal overflow",
+          "fm-crew-label-model horizontal overflow",
+          "fm-crew-label-model horizontal overflow",
+          "fm-crew-label-model vertical overflow",
+          "fm-crew-label-model vertical overflow",
+          "fm-crew-label-model vertical overflow",
+          "fm-crew-label-model vertical overflow",
+          "fm-crew-model-names horizontal overflow",
           "span vertical overflow"
         ]
       }
@@ -4000,7 +3714,6 @@
           "en-XA settings/general"
         ],
         "issues": [
-          "data-setting horizontal overflow",
           "data-settings-section horizontal overflow",
           "data-settings-tab-label horizontal overflow",
           "data-settings-tab-label horizontal overflow",
@@ -4010,13 +3723,6 @@
           "data-update-command text: brew update && brew upgrade --cask infinitary-labs/tap/infinitary",
           "data-update-line text: Version",
           "data-update-line text: is available. Run this command to update:",
-          "div horizontal overflow",
-          "div horizontal overflow",
-          "div horizontal overflow",
-          "div horizontal overflow",
-          "div horizontal overflow",
-          "div horizontal overflow",
-          "div horizontal overflow",
           "div horizontal overflow",
           "div horizontal overflow",
           "div horizontal overflow",
@@ -4279,12 +3985,6 @@
           "data-connect-install text: Install Antigravity CLI",
           "data-settings-tab-label horizontal overflow",
           "data-settings-tab-label horizontal overflow",
-          "div horizontal overflow",
-          "div horizontal overflow",
-          "div horizontal overflow",
-          "div horizontal overflow",
-          "div horizontal overflow",
-          "div horizontal overflow",
           "fm-connect-chip-note text: API key",
           "fm-connect-chip-note text: install Antigravity CLI first",
           "fm-connect-chip-note text: install Claude Code first",
