@@ -136,13 +136,17 @@ export class SettleService {
     const signature = initial ? JSON.stringify(this.host.tasks.policiesOf(initial)) : "";
     const click =
       actor === "captain" && mode === "merge-pr" ? initial?.delivery?.mergeClick : undefined;
-    // A waiting attempt keeps the exact story across restart, never recaptures a newer one.
-    const initialStory = initial?.pendingSettle
-      ? initial.pendingSettle.story
-      : readyPresentation(initial?.delivery?.presentation);
+    const atStart = {
+      direction,
+      questionHead,
+      story: readyPresentation(initial?.delivery?.presentation),
+    };
     return (head?: string, mark?: boolean): string | SettleRefusal | undefined => {
       const record = this.host.tasks.get(taskId);
       if (!record || TaskService.isClosed(record)) return "the task closed";
+      // A waiting attempt keeps the exact story and answer across restart, and
+      // takes newer ones only together (`renewWaiting`).
+      const { direction, questionHead, story: initialStory } = record.pendingSettle ?? atStart;
       if (
         click &&
         record.delivery?.completionOffers?.some(
@@ -240,6 +244,31 @@ export class SettleService {
         ? `the crewmate is waiting on the captain: ${wait.reason}`
         : gateHoldWords(record, passed, reading);
     return reason ? `${reason}. ${seatWords(softHoldWords("decisions", "firstmate"))}` : undefined;
+  }
+
+  /**
+   * The app's merge that waits for its crewmate's turn to end goes on under the
+   * direction that approved its card as revised: the gate at the turn's end
+   * refuses an answer a newer one replaced (`mergeGate`).
+   */
+  renewWaiting(taskId: string, direction: DirectionApproval): void {
+    const waiting = this.host.tasks.get(taskId)?.pendingSettle;
+    if (waiting?.actor !== "app") return;
+    this.host.tasks.delivery.setPendingSettle(taskId, {
+      ...waiting,
+      direction,
+      questionHead: direction.head,
+      story: this.localStory(taskId),
+    });
+  }
+
+  /** The ready story a change kept on this computer merges with; a hosted change's is read there. */
+  private localStory(taskId: string) {
+    const presentation = this.host.tasks.get(taskId)?.delivery?.presentation;
+    const destination = presentation?.revisions.at(-1)?.destination;
+    return destination && !hostedPresentation(destination)
+      ? readyPresentation(presentation)
+      : undefined;
   }
 
   /**
@@ -1187,12 +1216,7 @@ export class SettleService {
     try {
       if (mode === "merge-pr" || mode === "land") {
         const existing = this.host.tasks.get(taskId)?.pendingSettle;
-        const presentation = this.host.tasks.get(taskId)?.delivery?.presentation;
-        const destination = presentation?.revisions.at(-1)?.destination;
-        const story =
-          destination && !hostedPresentation(destination)
-            ? readyPresentation(presentation)
-            : undefined;
+        const story = this.localStory(taskId);
         const waited = await lease.waitForTurnEnd(
           existing ?? {
             mode,
@@ -1221,7 +1245,7 @@ export class SettleService {
         guard,
         boundary,
         after ?? this.declaredThen(taskId, actor),
-        direction,
+        this.host.tasks.get(taskId)?.pendingSettle?.direction ?? direction,
       );
     } finally {
       if (mode === "merge-pr" || mode === "land") {

@@ -2,6 +2,7 @@ import { HERE } from "@shared/deviceNames";
 import { fixedHoldWords, overridePasses, softHoldWords } from "@shared/holds";
 import { inLanguage } from "@shared/i18n/current";
 import { SOURCE_LANGUAGE } from "@shared/i18n/languages";
+import { englishOf, said } from "@shared/i18n/said";
 import { opensPullRequest } from "@shared/repos";
 import { MERGE_WORDS, mergeWordsFor } from "@shared/vocabulary";
 import { seatTool, seatWords } from "../axi/appToolWords";
@@ -275,9 +276,9 @@ export function mergeGate(
     decision?.direction &&
     decision.choice === `merge:d:${decision.direction.id}` &&
     scope?.decision === decision.row;
-  const asks = asksFirst ?? open?.asksFirst ?? (ask ? `d:${ask}` : undefined);
+  const declared = asksFirst ?? open?.asksFirst;
   const permitted = typeof scope?.decision === "number" ? grant : host.taskAutonomy(record.id);
-  if (!hold && !asks && !open?.held && permitted) return undefined;
+  if (!hold && !declared && !ask && !open?.held && permitted) return undefined;
   const task = { id: record.id, key: record.key || record.id, title: record.title };
   const verb = mode === "merge-pr" ? "Merging the pull request for" : "Merging";
   const repo = record.repoId ? host.repos.get(record.repoId) : undefined;
@@ -290,9 +291,14 @@ export function mergeGate(
       : [];
   const why = hold
     ? `${approvalOwner(record.delivery?.mergeAuthorization?.issuer)} merge approval ended because ${hold}, so the captain decides the merge`
-    : asks
-      ? `its crewmate asked the captain to decide this merge: ${asks}`
-      : `autonomy is off for this task (${standing})`;
+    : declared
+      ? `its crewmate asked the captain to decide this merge: ${declared}`
+      : ask
+        ? // i18n-exempt: part of the merge refusal served to the first mate
+          `direction d:${ask} leaves this merge to the captain`
+        : typeof scope?.decision === "number" && !grant
+          ? englishOf(said("mergeDirectionInvalidated"))
+          : `autonomy is off for this task (${standing})`;
   // The captain's click already approved this merge (INF-4525): the host
   // runs it, so no card is owed, and the click passes no hold.
   const kept = !hold && !open && actor === "firstmate" ? keptByCaptain(record, scope) : undefined;

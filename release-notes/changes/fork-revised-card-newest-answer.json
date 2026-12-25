@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "fork-revised-card-newest-answer",
+      "kind": "fix",
+      "title": "A card revised while the app's local merge waits",
+      "body": "A change your direction already lets merge on its own no longer comes back asking you to merge because its crewmate reworded the card or added a commit before its turn ended, and a merge that does stop now says why.",
+      "area": "fork",
+      "noPicture": "A fork build's note shows no pictures.",
+      "noDocsSite": "This fork publishes no help site.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

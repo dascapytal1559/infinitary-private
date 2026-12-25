@@ -6,7 +6,7 @@
  */
 
 import { createHash } from "node:crypto";
-import { writeFileSync } from "node:fs";
+import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import {
   type Card,
@@ -33,13 +33,18 @@ import {
 } from "../../../tests/helpers/crewHarness";
 import { firstmateSeat } from "../../../tests/helpers/firstmateTools";
 import { minutes, wakesThroughInbox } from "../../../tests/helpers/idleLadderHarness";
+import { readingsNone } from "../../../tests/helpers/mergeReadings";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { seedDelivery } from "../../../tests/helpers/taskDelivery";
+import type { ComputerCopiesSide } from "../computers/copies";
+import { nativeServing } from "../decisions/decisionModel";
 import { type ForgePull, presentationCardBody, presentationMarkdown } from "../forge";
 import { EMIT_CARD_TOOL } from "../pi/cardTool";
 import { bindTool } from "../session/tools";
+import { DecisionStore } from "../storage/decisionStore";
 import { seedTask } from "../tasks/seedTask";
 import { TaskService } from "../tasks/taskService";
+import { seedProject } from "../workspace/seedProject";
 import type { MergeBoundary, MergeGuard } from "./changeMerge";
 import { CrewFacts } from "./crewFacts";
 import type { CrewmateSpec } from "./crewSession";
@@ -47,6 +52,43 @@ import { isLandedCard } from "./landedCard";
 import { MERGES_NEXT_WORDS, mergedWords, pendingMergeLine } from "./settleWords";
 
 fakeCrewTimersEachTest();
+
+/** A standing direction heard from the captain that covers the local merges below. */
+const LOCAL_MERGES = {
+  id: "d-meter-local",
+  text: "Merge a finished meter change on this computer without asking me.",
+  revision: 1,
+  origin: "captain-turn" as const,
+  heard: { from: "turn" as const },
+  scope: "everywhere",
+};
+
+/** The committed files the merge question counts for the meter change. */
+const METER_FILES = {
+  fileStats: async () => [{ path: "src/meter/upload.ts", status: "M", added: 12, deleted: 3 }],
+} as unknown as ComputerCopiesSide;
+
+/** The merge question on, answering each merge card shown with the next of `answers`. */
+function answering(answers: string[]): NonNullable<SetupExtras["mergeDecision"]> {
+  const left = [...answers];
+  return (db) => ({
+    models: {
+      allowsUse: () => true,
+      switchMark: () => 0,
+      decide: async (_caller, _state, questions) =>
+        readingsNone(questions) ?? {
+          merge: {
+            value: left.shift() ?? "unsure",
+            outcome: "answered",
+            version: nativeServing(questions, "meter-decision-model").versions.merge ?? "",
+          },
+        },
+    },
+    ledger: new DecisionStore(db),
+    words: () => "Keep each confirmed receipt over a restart",
+    directions: () => [LOCAL_MERGES],
+  });
+}
 
 /** The one merge action a crewmate declares on its merge card (INF-2744). */
 const MERGE_ACTION = { id: "merge", effect: SETTLE_MERGE };
@@ -1202,12 +1244,16 @@ describe("a crewmate's published story shows on a note and merges from its card"
     });
   });
 
-  /** A self-merging local-only task whose crewmate, still mid-turn, can put up and revise one merge card. */
-  async function localMergeCard() {
+  /**
+   * A self-merging local-only task whose crewmate, still mid-turn, can put up and revise one merge card.
+   * `answers` are the merge question's, one for each time the card is shown.
+   */
+  async function localMergeCard(answers: string[] = []) {
     const crewmate = fakeCrewmate();
     const head = "5ca2d466ee21f9733827383f23df81f3874e0d10";
     const stories: ChangePresentation[] = [];
     const harness = setup(crewmate, {
+      ...(answers.length ? { mergeDecision: answering(answers), copiesOf: () => METER_FILES } : {}),
       completionPresentation: async (_taskId: string, revision: number) => {
         const story = stories[revision - 1] as ChangePresentation;
         return {
@@ -1218,7 +1264,7 @@ describe("a crewmate's published story shows on a note and merges from its card"
           pictures: story.pictures,
         };
       },
-      validateLocalStory: async () => head,
+      validateLocalStory: async () => stories.at(-1)?.head ?? head,
     });
     const { supervisor, tasks, specs, workspace } = harness;
     (workspace.taskWorkStatus as ReturnType<typeof vi.fn>).mockResolvedValue({
@@ -1226,17 +1272,34 @@ describe("a crewmate's published story shows on a note and merges from its card"
       unlandedCommits: 1,
     });
     const land = workspace.landTaskWork as ReturnType<typeof vi.fn>;
+    // The merge question decides only a project's own merges.
+    const project = answers.length
+      ? seedProject(harness.db, {
+          id: "meter",
+          name: "meter",
+          path: scratchDir("infinitary-meter-"),
+          delivery: "local-only",
+          autonomy: true,
+        })
+      : undefined;
     const { taskId } = await supervisor.intake.commission({
       title: "Share the completed change",
       intent: intentOf("share the same story"),
+      ...(project ? { repoId: project.id } : {}),
       shape: { rigor_ask: "quick" },
     });
     await tick();
+    // A merge into a project whose folder is gone is refused (INF-572).
+    if (project) mkdirSync(tasks.get(taskId)?.repoDir as string, { recursive: true });
     vi.spyOn(supervisor.facts, "taskDelivery").mockReturnValue("local-only");
     vi.spyOn(supervisor.facts, "taskAutonomy").mockReturnValue(true);
     seedDelivery(tasks, taskId, { ci: "green" });
-    /** Save the story's next revision at the same commit and show it on the one merge card. */
-    const show = async (after: string, action: Record<string, unknown> = MERGE_ACTION) => {
+    /** Save the story's next revision, at the same commit unless `at` names another, and show it on the one merge card. */
+    const show = async (
+      after: string,
+      action: Record<string, unknown> = MERGE_ACTION,
+      at: string = head,
+    ) => {
       const revision = stories.length + 1;
       stories.push({
         version: 1,
@@ -1245,7 +1308,7 @@ describe("a crewmate's published story shows on a note and merges from its card"
         destination: { kind: "local", project: "repo-meter" },
         title: "The upload survives restart",
         base: head,
-        head,
+        head: at,
         why: ["Confirmed uploads must not be sent twice."],
         whatChanged: ["The task keeps each confirmed receipt."],
         before: ["Restart lost the receipt."],
@@ -1263,7 +1326,7 @@ describe("a crewmate's published story shows on a note and merges from its card"
       tasks.delivery.updateChangePresentation(taskId, () => ({
         revisions: [...stories],
         receipts: [],
-        completion: { revision, head, contentHash: `fixture-story-content-${revision}` },
+        completion: { revision, head: at, contentHash: `fixture-story-content-${revision}` },
       }));
       await bindTool(EMIT_CARD_TOOL, specs[0] as CrewmateSpec).run({
         id: "meter-story",
@@ -1342,5 +1405,74 @@ describe("a crewmate's published story shows on a note and merges from its card"
     await vi.waitFor(() =>
       expect(tasks.get(taskId)).toMatchObject({ status: "done", closedReason: "landed" }),
     );
+  });
+
+  // INF-963, the captain's "make this autonomous" and "Start the fix now": the
+  // app had approved a local merge under a standing direction, its crewmate
+  // reworded the card before its turn ended, and the merge was refused as a
+  // project that asks first, on a project that merges on its own.
+  describe("a merge card revised while a merge under a direction waits (INF-963)", () => {
+    /** The app's real local merge asks its gate about the commit it is about to merge. */
+    const landAsking = (land: ReturnType<typeof vi.fn>, at: string) =>
+      land.mockImplementation(
+        async (_work: unknown, ask?: (head: string) => string | undefined) => {
+          const refusal = ask?.(at);
+          if (refusal) throw new Error(refusal);
+          return { mode: "fast-forward", into: "main" };
+        },
+      );
+    const FIRST = "5ca2d466ee21f9733827383f23df81f3874e0d10";
+    const LATER = "6db3e577ff32a8844938494f34f92a940985e121";
+
+    it.each([
+      ["reworded at the same commit", FIRST],
+      ["shown again at a new commit", LATER],
+    ])("merges under the newest answer when the card is %s", async (_case, at) => {
+      const { crewmate, tasks, taskId, land, show, card } = await localMergeCard([
+        `merge:d:${LOCAL_MERGES.id}`,
+        `merge:d:${LOCAL_MERGES.id}`,
+      ]);
+      landAsking(land, at);
+      await show("Restart reuses the receipt.");
+      const first = tasks.get(taskId)?.pendingSettle?.direction;
+      await show("Restart reuses each receipt.", MERGE_ACTION, at);
+      expect(land).not.toHaveBeenCalled();
+      crewmate.finishPrompt();
+      await vi.waitFor(() =>
+        expect(tasks.get(taskId)).toMatchObject({ status: "done", closedReason: "landed" }),
+      );
+      expect(card().actions).toEqual([]);
+      const merged = tasks.get(taskId)?.delivery;
+      expect(merged?.landedHead).toBe(at);
+      expect(merged?.mergedByDirection).toMatchObject({ id: LOCAL_MERGES.id, head: at });
+      expect(merged?.mergedByDirection?.row).toBeGreaterThan(first?.row ?? Number.NaN);
+    });
+
+    it.each([
+      [
+        "leaves the merge to the captain",
+        `ask:d:${LOCAL_MERGES.id}`,
+        `direction d:${LOCAL_MERGES.id} leaves this merge to the captain`,
+      ],
+      ["is unsure", "unsure", "the direction no longer approves this version"],
+    ])("stops and says why when the newest answer %s", async (_case, newest, why) => {
+      const { crewmate, tasks, taskId, land, show, card } = await localMergeCard([
+        `merge:d:${LOCAL_MERGES.id}`,
+        newest,
+      ]);
+      await show("Restart reuses the receipt.");
+      await show("Restart reuses each receipt.");
+      crewmate.finishPrompt();
+      const refusal = await vi.waitFor(() => {
+        const row = tasks.timeline(taskId).findLast((event) => event.data?.refused === "land");
+        expect(row).toBeDefined();
+        return row?.text;
+      });
+      expect(refusal).toContain(`"Share the completed change" is not yours to do: ${why}.`);
+      expect(land).not.toHaveBeenCalled();
+      expect(tasks.get(taskId)?.status).not.toBe("done");
+      expect(card().actions.map((action) => action.effect?.kind)).toContain("merge");
+      expect(card().body).toContain("Restart reuses each receipt.");
+    });
   });
 });
