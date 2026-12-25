@@ -1,4 +1,4 @@
-import { readdirSync, readFileSync } from "node:fs";
+import { mkdirSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, test } from "@playwright/test";
 import { openDatabase } from "../../src/core/storage/db";
@@ -26,6 +26,12 @@ const TITLE = "Finish setting up Xcode";
 const PASSWORD = "Tr0ub4dor&3 $HOME 'staple'";
 
 function seed(userDataDir: string): { key: string; id: string } {
+  // The finished crewmate's working copy. A row with neither one nor a
+  // conversation reads as a start a quit cut off, which the app starts again:
+  // with no signed-in model that start fails and wakes the first mate, whose
+  // sign-in card then takes the stage while the step's card is down for its run.
+  const worktreeDir = join(userDataDir, "worktrees", "ios-source");
+  mkdirSync(worktreeDir, { recursive: true });
   const db = openDatabase(userDataDir);
   try {
     const tasks = new TaskService({ db, strict: true });
@@ -33,6 +39,7 @@ function seed(userDataDir: string): { key: string; id: string } {
       id: "ios-source",
       title: "Build the phone app",
       status: "completed",
+      worktreeDir,
     });
     const action: RequiredAction = {
       id: "first-launch",
