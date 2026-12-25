@@ -26,7 +26,7 @@ export type PutOffFacts = {
 };
 
 /** Whether the caller is the card's own author, the one who answers its thread. */
-function ownCard(caller: PutOffCaller, card: Card): boolean {
+export function ownCard(caller: PutOffCaller, card: Card): boolean {
   if (caller.actor === "firstmate") return card.id.startsWith(FIRSTMATE_CARD_PREFIX);
   return card.taskId === caller.taskId && cardEmitter(card.id, caller.taskId) === "crewmate";
 }

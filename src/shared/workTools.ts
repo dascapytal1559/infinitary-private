@@ -79,7 +79,13 @@ export const WORK_TOOL_REQUESTS = {
     slot: "onCloseCard",
     carries: "fields",
     effect: "change",
-    request: asked({ cardId: z.string(), reason: z.string().optional() }),
+    request: asked({
+      cardId: z.string(),
+      reason: z.string().optional(),
+      // An older home drops them, and the card stays marked ended (`fold-closed-cards.md`).
+      foldedInto: z.string().optional(),
+      answersMessage: z.number().int().positive().optional(),
+    }),
     response: toolTextSchema,
   },
   "inf:work:followup": {

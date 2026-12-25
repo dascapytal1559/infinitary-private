@@ -105,6 +105,8 @@ export function closeCardToolDescription(mode?: AppToolWordsMode): string {
     `Withdraw a card of YOUR OWN that is no longer valid or necessary, by the id ${appTool("emit_card", mode)} returned.`,
     "Never withdraw a note emitted as this turn's answer.",
     "Close a decision only when the choice no longer applies, as obsolete, never to answer for the captain.",
+    // i18n-exempt: tool text served only to a model
+    "When the captain asked you to fold cards into one, first revise the card that holds the content, then close each folded card with folded_into and answers_message, so it leaves their screen.",
     // Someone else's card is said by close_card's own refusal, which names
     // revising it or replying on it (docs/card-threads.md, "Shared cards").
   ].join(" ");
@@ -551,6 +553,9 @@ export type CardLint = (card: EmittedCard) => string | undefined;
 export type CloseCardInput = {
   cardId: string;
   reason?: string;
+  /** A fold mark: the card now holding this one's content, and the captain's message asking. */
+  foldedInto?: string;
+  answersMessage?: number;
 };
 
 export type OnCardClosed = (input: CloseCardInput) => string;
@@ -1695,6 +1700,20 @@ export function closeCardToolFor(mode?: AppToolWordsMode) {
             "Why you ended it, in one plain line; a seen card stays up, marked ended, with it",
         }),
       ),
+      folded_into: Type.Optional(
+        Type.String({
+          // i18n-exempt: tool text served only to a model
+          description: "Only with answers_message: the open card that now holds this one's content",
+        }),
+      ),
+      answers_message: Type.Optional(
+        Type.Integer({
+          minimum: 1,
+          // i18n-exempt: tool text served only to a model
+          description:
+            "Only with folded_into: the number of the captain's message asking for the fold, on that card or another of yours. It answers nothing",
+        }),
+      ),
     }),
     bind: ({ onCloseCard }) =>
       onCloseCard &&
@@ -1705,6 +1724,10 @@ export function closeCardToolFor(mode?: AppToolWordsMode) {
             {
               cardId: params.card_id,
               ...(params.reason !== undefined ? { reason: params.reason } : {}),
+              ...(params.folded_into !== undefined ? { foldedInto: params.folded_into } : {}),
+              ...(params.answers_message !== undefined
+                ? { answersMessage: params.answers_message }
+                : {}),
             },
           ],
           signal,

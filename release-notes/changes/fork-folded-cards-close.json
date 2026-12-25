@@ -1,0 +1,17 @@
+{
+  "entries": [
+    {
+      "id": "fork-folded-cards-close",
+      "kind": "improvement",
+      "title": "Folded cards close themselves",
+      "body": "When you ask for cards to be folded into one, the folded cards now leave your stack by themselves, unless you replied on one or left something unsent on it.",
+      "area": "fork",
+      "noPicture": "A fork build's note shows no pictures.",
+      "noDocsSite": "This fork publishes no help site.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "close-test-databases-in-two-tests",
+      "reason": "Internal: directionsUntilTask.test.ts and mergeReadings.test.ts now use freshDatabase() and close each test's in-memory databases in afterEach so their peak memory stays low on hosted Linux test runners; nothing a person sees changes."
+    }
+  ]
+}

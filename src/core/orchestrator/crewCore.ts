@@ -7,6 +7,7 @@ import type { TaskRecord } from "../storage/taskRecords";
 import type { BuildRows } from "./buildRows";
 import type { CaptainOverrides } from "./captainOverrides";
 import type { CardActions } from "./cardActions";
+import type { FoldMark } from "./cardFold";
 import type { CardService } from "./cardService";
 import type { CostLimits } from "./costLimits";
 import type { CrewBrief } from "./crewBrief";
@@ -105,6 +106,7 @@ export type CrewCore = {
     cardId: string,
     actor: { kind: "firstmate" } | { kind: "crewmate"; taskId: string },
     reason?: string,
+    fold?: FoldMark,
   ): string;
   /** The live review task of a builder, if one is open; a repair assessment is not its review. */
   openReviewOf(builderId: string): TaskRecord | undefined;

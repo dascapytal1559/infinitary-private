@@ -476,3 +476,5 @@ fb648b1fbd	browser-test-homes-with-no-host-programs	test(browser): boot the brow
 7a57047f0f	withdrawn	feat(fork): check that the goodnight sweep's jobs stay on GitHub's machines
 1af232b367	withdrawn	chore(fork): format the routing check
 abb6521ef8	run-with-password-on-an-administrator-step	feat(cards): offer Run over SSH alone in another computer's window
+809e13b874	the-forks-own-updater	test(fork): hold the update line in place once no button shows
+9ec3237db3	the-forks-own-updater	fix(fork): put Cancel restart where Restart was while work saves
