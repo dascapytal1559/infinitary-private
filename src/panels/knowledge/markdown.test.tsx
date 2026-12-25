@@ -7,7 +7,8 @@ import { Markdown } from "./markdown";
 // subset (paragraphs, lists, bold, inline code, tables) "through a small
 // renderer that passes no raw HTML". The captain then asked for headings in it:
 // "a markdown format for overview so we can have heading detail heading
-// detail". Two rules hold for any body:
+// detail", and for a runbook's guide, drawn by the same renderer: "i expect
+// runbook to render markdown for Guide". Two rules hold for any body:
 // - nothing it says becomes page markup beyond those elements;
 // - drawing it loses none of its words.
 
@@ -39,6 +40,9 @@ const TOKENS = [
   "#",
   // A table whose rows are wider and narrower than its head.
   "\n| merge |\n|---|\n| check | 計画 |\n",
+  "\n```\n",
+  "\n> ",
+  "---\nname: ",
   "* ",
   "3. ",
   "**",
@@ -73,7 +77,7 @@ const shown = (markup: string) =>
     .replace(/&amp;/g, "&");
 
 const ALLOWED =
-  /^<(?:div class="fm-kb-md"|li value="\d+"|br\/|(?:h4|h5|h6|p|ul|ol|li|strong|code|table|thead|tbody|tr|th|td)|\/(?:div|h4|h5|h6|p|ul|ol|li|strong|code|table|thead|tbody|tr|th|td))>$/;
+  /^<(?:div class="fm-kb-md"|li value="\d+"|br\/|(?:h4|h5|h6|p|ul|ol|li|blockquote|pre|strong|code|table|thead|tbody|tr|th|td)|\/(?:div|h4|h5|h6|p|ul|ol|li|blockquote|pre|strong|code|table|thead|tbody|tr|th|td))>$/;
 
 describe("a rule's drawn body", () => {
   it("draws the rule card's table, list, bold and code", () => {
@@ -157,6 +161,60 @@ describe("a rule's drawn body", () => {
   it("shows HTML and unpaired marks as the text they are", () => {
     expect(drawn('<b onclick="x()">**never</b> `merge')).toBe(
       inside("<p>&lt;b onclick=&quot;x()&quot;&gt;**never&lt;/b&gt; `merge</p>"),
+    );
+  });
+
+  it("draws a guide's quote, and its commands with their own lines, spaces and marks", () => {
+    expect(
+      drawn(
+        [
+          "> You are packing for **tomorrow**.",
+          "> > - Say which orders wait.",
+          "",
+          "```sh",
+          "cd ~/shop",
+          "  # **four** minutes",
+          "",
+          "- not a list",
+          "```",
+          "1. Check it:",
+          "   ```",
+          "   tail -1 log",
+          "   ```",
+          "2. Say so.",
+        ].join("\n"),
+      ),
+    ).toBe(
+      inside(
+        "<blockquote><p>You are packing for <strong>tomorrow</strong>.</p>" +
+          "<ul><li>Say which orders wait.</li></ul></blockquote>" +
+          "<pre><code>cd ~/shop\n  # **four** minutes\n\n- not a list</code></pre>" +
+          '<ol><li value="1">Check it:<pre><code>tail -1 log</code></pre></li>' +
+          '<li value="2">Say so.</li></ol>',
+      ),
+    );
+  });
+
+  it("keeps a code block that never closes as text", () => {
+    expect(drawn("```sh\ncd ~/shop")).toBe(inside("<p>```sh<br/>cd ~/shop</p>"));
+  });
+
+  it("sets the keys a skill's file opens with apart from its words", () => {
+    expect(drawn("---\nname: evening\ndescription: >-\n  Closes the shop.\n---\n\n# Evening")).toBe(
+      inside(
+        "<pre><code>name: evening\ndescription: &gt;-\n  Closes the shop.</code></pre><h4>Evening</h4>",
+      ),
+    );
+  });
+
+  it("runs a file's wrapped lines on, with a mark that wraps too, and keeps its paragraphs", () => {
+    const source =
+      "Read each order, and **flag\none** with no address.\n\n- Pack the prints\n  flat.\n- Then rest.";
+    expect(renderToStaticMarkup(<Markdown source={source} joined />)).toBe(
+      inside(
+        "<p>Read each order, and <strong>flag one</strong> with no address.</p>" +
+          "<ul><li>Pack the prints flat.</li><li>Then rest.</li></ul>",
+      ),
     );
   });
 

@@ -2,8 +2,9 @@
 import { Fragment, type ReactNode } from "react";
 
 /**
- * A rule's body, drawn (docs/knowledge.md, "A readable rule and its full
- * record"): headings, paragraphs, bulleted and numbered lists, **bold**,
+ * A rule's body (docs/knowledge.md, "A readable rule and its full record") or
+ * a runbook's guide (docs/runbooks.md, "In Settings"), drawn: headings,
+ * paragraphs, bulleted and numbered lists, quotes, code blocks, **bold**,
  * `code` and tables. Every character of the source becomes a text node or one
  * of those elements, so HTML in a body shows as the text it is, and a mark
  * that does not pair stays as written.
@@ -21,6 +22,8 @@ type Block =
   | { type: "heading"; level: number; text: string }
   | { type: "paragraph"; lines: string[] }
   | { type: "list"; ordered: boolean; items: Item[] }
+  | { type: "quote"; blocks: Block[] }
+  | { type: "code"; text: string }
   | { type: "table"; head: string[]; rows: string[][] };
 
 /**
@@ -32,6 +35,17 @@ const HEADING = /^ {0,3}(#{1,6})[ \t]+(.*?)(?:[ \t]+#+)?[ \t]*$/;
 const ITEM = /^([ \t]*)(?:[-*]|(0|[1-9][0-9]{0,8})\.)[ \t]+(.*)$/;
 /** The line under a table's head: cells of dashes, each with optional colons. */
 const RULE = /^\|?(?:[ \t]*:?-+:?[ \t]*\|)*[ \t]*:?-+:?[ \t]*\|?$/;
+
+/** A line that opens a code block: its indent, its run of marks and, after them, its language. */
+const FENCE = /^([ \t]*)(`{3,}|~{3,})[^`]*$/;
+/**
+ * A quote's line. The marks of a quote inside a quote come off together: each
+ * level would otherwise nest a call and an element, and a guide someone else
+ * wrote could hold enough of them to run the window out of stack.
+ */
+const QUOTE = /^ {0,3}>(?: {0,4}>)* ?(.*)$/;
+/** The first line inside front matter: a key and its colon. */
+const KEY = /^[\w-]+:(?:\s|$)/;
 
 function indentOf(line: string): number {
   return line.length - line.trimStart().length;
@@ -71,8 +85,38 @@ function startsTable(lines: readonly string[], at: number): boolean {
   return head.startsWith("|") && rule.includes("|") && RULE.test(rule);
 }
 
+/** The code block that opens at `at`, less its opening line's indent, or null where none opens and closes. */
+function fenced(lines: readonly string[], at: number): { block: Block; next: number } | null {
+  const open = FENCE.exec(lines[at] ?? "");
+  if (!open) return null;
+  const marks = open[2] as string;
+  const close = lines.findIndex((line, index) => {
+    const run = line.trim();
+    return index > at && run.length >= marks.length && run === marks[0]?.repeat(run.length);
+  });
+  if (close < 0) return null;
+  const indent = (open[1] as string).length;
+  const text = lines
+    .slice(at + 1, close)
+    .map((line) => line.slice(Math.min(indent, indentOf(line))))
+    .join("\n");
+  return { block: { type: "code", text }, next: close + 1 };
+}
+
+/** The keys a skill's file opens with, between two `---` lines, kept as written. */
+function frontMatter(lines: readonly string[]): { block: Block; next: number } | null {
+  if (lines[0]?.trimEnd() !== "---" || !KEY.test(lines[1] ?? "")) return null;
+  const close = lines.findIndex((line, index) => index > 0 && line.trimEnd() === "---");
+  if (close < 0) return null;
+  return { block: { type: "code", text: lines.slice(1, close).join("\n") }, next: close + 1 };
+}
+
 /** The list that begins at `from`, with each more deeply indented list inside its item. */
-function list(lines: readonly string[], from: number): { block: Block; next: number } {
+function list(
+  lines: readonly string[],
+  from: number,
+  joined: boolean,
+): { block: Block; next: number } {
   const first = ITEM.exec(lines[from] as string) as RegExpExecArray;
   const indent = (first[1] as string).length;
   const ordered = first[2] !== undefined;
@@ -89,39 +133,57 @@ function list(lines: readonly string[], from: number): { block: Block; next: num
       });
       at += 1;
     } else if (item && found && (found[1] as string).length > indent) {
-      const inner = list(lines, at);
+      const inner = list(lines, at, joined);
       item.body.push(inner.block);
       at = inner.next;
     } else if (item && !found && line.trim() && indentOf(line) > indent) {
-      item.body.push(line.trim());
-      at += 1;
+      const code = fenced(lines, at);
+      const last = item.body.length - 1;
+      if (code) item.body.push(code.block);
+      else if (joined && typeof item.body[last] === "string") item.body[last] += ` ${line.trim()}`;
+      else item.body.push(line.trim());
+      at = code?.next ?? at + 1;
     } else break;
   }
   return { block: { type: "list", ordered, items }, next: at };
 }
 
-export function blocks(source: string): Block[] {
+export function blocks(source: string, joined = false): Block[] {
   const lines = source.replace(/\r\n?/g, "\n").split("\n");
   const out: Block[] = [];
   let paragraph: string[] = [];
   const flush = () => {
-    if (paragraph.length) out.push({ type: "paragraph", lines: paragraph });
+    if (paragraph.length)
+      out.push({ type: "paragraph", lines: joined ? [paragraph.join(" ")] : paragraph });
     paragraph = [];
   };
   let at = 0;
   while (at < lines.length) {
     const line = lines[at] as string;
     const heading = HEADING.exec(line);
+    const code = at === 0 ? (frontMatter(lines) ?? fenced(lines, at)) : fenced(lines, at);
     if (!line.trim()) {
       flush();
       at += 1;
+    } else if (code) {
+      flush();
+      out.push(code.block);
+      at = code.next;
+    } else if (QUOTE.test(line)) {
+      flush();
+      const quoted: string[] = [];
+      for (let found = QUOTE.exec(line); found; found = QUOTE.exec(lines[at] ?? "")) {
+        quoted.push(found[1] as string);
+        at += 1;
+      }
+      out.push({ type: "quote", blocks: blocks(quoted.join("\n"), joined) });
     } else if (heading?.[2]) {
       flush();
       out.push({ type: "heading", level: (heading[1] as string).length, text: heading[2] });
       at += 1;
     } else if (ITEM.test(line)) {
       flush();
-      const found = list(lines, at);
+      const found = list(lines, at, joined);
       out.push(found.block);
       at = found.next;
     } else if (startsTable(lines, at)) {
@@ -235,6 +297,16 @@ function block(node: Block, key: number, say: Say): ReactNode {
     return <Tag key={key}>{drawn(inline(node.text), say)}</Tag>;
   }
   if (node.type === "paragraph") return <p key={key}>{spoken(node.lines, say)}</p>;
+  if (node.type === "code")
+    return (
+      <pre key={key}>
+        <code>{node.text}</code>
+      </pre>
+    );
+  if (node.type === "quote")
+    return (
+      <blockquote key={key}>{node.blocks.map((inner, at) => block(inner, at, say))}</blockquote>
+    );
   if (node.type === "table") {
     const width = Math.max(node.head.length, ...node.rows.map((row) => row.length));
     const across = [...Array(width).keys()];
@@ -267,6 +339,21 @@ function block(node: Block, key: number, say: Say): ReactNode {
   return node.ordered ? <ol key={key}>{items}</ol> : <ul key={key}>{items}</ul>;
 }
 
-export function Markdown({ source, say = (text) => text }: { source: string; say?: Say }) {
-  return <div className="fm-kb-md">{blocks(source).map((node, at) => block(node, at, say))}</div>;
+export function Markdown({
+  source,
+  say = (text) => text,
+  joined = false,
+}: {
+  source: string;
+  say?: Say;
+  /**
+   * For words written as a file, such as a guide, whose lines break where
+   * their author's editor wrapped them: a paragraph's or an item's lines run
+   * on. A rule's lines stay apart, as its writer typed them.
+   */
+  joined?: boolean;
+}) {
+  return (
+    <div className="fm-kb-md">{blocks(source, joined).map((node, at) => block(node, at, say))}</div>
+  );
 }

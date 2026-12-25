@@ -547,7 +547,7 @@
   gap: var(--space-1);
 }
 
-/* A rule's body as the markdown draws it, and the captain's words set apart under it. */
+/* A rule's body, or a runbook's guide in Settings, as the markdown draws it, and the captain's words set apart under it. */
 
 .fm-kb-md {
   font-size: var(--text-base);
@@ -558,7 +558,9 @@
 .fm-kb-md p,
 .fm-kb-md ul,
 .fm-kb-md ol,
-.fm-kb-md table {
+.fm-kb-md table,
+.fm-kb-md pre,
+.fm-kb-md blockquote {
   margin: 0 0 var(--space-2);
 }
 
@@ -606,6 +608,11 @@
   padding-inline-start: var(--space-5);
 }
 
+/* Settings' list pages take the marks off their own rows' lists (settings/listPage.css). */
+.fm-kb-md ul {
+  list-style: disc;
+}
+
 .fm-kb-md li ul,
 .fm-kb-md li ol {
   margin: 0;
@@ -619,6 +626,24 @@
   font-family: var(--font-mono);
   font-size: var(--text-sm);
   color: var(--fg-2);
+}
+
+.fm-kb-md pre {
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--line-1);
+  border-radius: var(--radius-m);
+  background: var(--bg-2);
+  white-space: pre-wrap;
+}
+
+.fm-kb-md blockquote {
+  padding-inline-start: var(--space-3);
+  border-inline-start: 2px solid var(--line-2);
+  color: var(--fg-2);
+}
+
+.fm-kb-md blockquote > :last-child {
+  margin-bottom: 0;
 }
 
 .fm-kb-md table {

@@ -121,7 +121,7 @@ Neither a direction nor a saved claim grants permission.
 The inspector draws a direction as a rule card, the readable layer first and the record folded:
 
 - the title as the heading, then `--text-xs` chips for its reach, Heard or Not heard, and Instruction, Advice or Retired;
-- the body from its markdown subset (paragraphs, lists, bold, `code` in mono, tables with `--line-1` row rules), never raw HTML, links, images or headings;
+- the body from its markdown subset (headings, paragraphs, lists, bold, `code` in mono, quotes, code blocks, tables with `--line-1` row rules), never raw HTML, links or images;
 - the captain's words, only when there are any, as a quote with a 2px `--accent` left rule under a mono Your words label;
 - Details, a closed disclosure: Applies to, Recorded origin, Where you said it, Kept until, the note that a direction grants no permission, and the dates;
 - the `d:` id in mono.
