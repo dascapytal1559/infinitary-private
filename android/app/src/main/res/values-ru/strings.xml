@@ -9454,6 +9454,7 @@
     <string name="settingsRunbooksExampleSkill">Дай каждому члену экипажа навык писать заметки о выпуске простыми словами.</string>
     <string name="settingsRunbooksFileClose">Закрыть</string>
     <string name="settingsRunbooksFileFailed">Не удалось прочитать файл. Заново откройте папку и повторите попытку.</string>
+    <string name="settingsRunbooksFileReadOnly">Только чтение</string>
     <string name="settingsRunbooksFilesClose">Закрыть файлы</string>
     <string name="settingsRunbooksFilesEmpty">Папка пуста.</string>
     <string name="settingsRunbooksFilesHere">Файлы · Только чтение</string>
@@ -9464,6 +9465,7 @@
         <item quantity="many">Найти в %1$s руководствах</item>
         <item quantity="other">Найти в %1$s руководства</item>
     </plurals>
+    <string name="settingsRunbooksFoldNamed">Свернуть файлы: %1$s</string>
     <string name="settingsRunbooksFolder">Ваша папка руководств</string>
     <string name="settingsRunbooksFolderHere">Здесь хранятся руководства, которые старпом создаёт или копирует для вас.</string>
     <string name="settingsRunbooksFolderRemote">Ваша папка руководств находится на компьютере %1$s. Открывайте и просматривайте руководства там.</string>
@@ -9505,6 +9507,7 @@
     <string name="settingsRunbooksReplacedByPolicy">Выключено: ваша организация держит включённым руководство «%1$s» вместо него. Здесь это изменить нельзя.</string>
     <string name="settingsRunbooksSkills">Навыки</string>
     <string name="settingsRunbooksUnavailable">Недоступно</string>
+    <string name="settingsRunbooksUnfoldNamed">Развернуть файлы: %1$s</string>
     <string name="settingsRunbooksView">Просмотреть</string>
     <string name="settingsRunbooksViewLabel">Просмотреть руководство %1$s</string>
     <string name="settingsRunbooksYours">Ваши</string>

@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "runbook-file-tree",
+      "kind": "improvement",
+      "title": "A runbook's files in its Settings entry",
+      "body": "A runbook's files now unfold as a tree under its row in Settings, Runbooks, and a picked file opens in place of the runbook's page.",
+      "area": "fork",
+      "noPicture": "The build's note shows no pictures.",
+      "noDocsSite": "The fork publishes no help site.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

@@ -8566,6 +8566,7 @@
     <string name="settingsRunbooksExampleSkill">給每位船員一項用平實語言寫發行說明的技能。</string>
     <string name="settingsRunbooksFileClose">關閉</string>
     <string name="settingsRunbooksFileFailed">無法讀取此檔案。請重新開啟資料夾後再試。</string>
+    <string name="settingsRunbooksFileReadOnly">唯讀</string>
     <string name="settingsRunbooksFilesClose">關閉檔案</string>
     <string name="settingsRunbooksFilesEmpty">此資料夾是空的。</string>
     <string name="settingsRunbooksFilesHere">檔案 · 唯讀</string>
@@ -8573,6 +8574,7 @@
     <plurals name="settingsRunbooksFind">
         <item quantity="other">在 %1$s 本作業手冊中尋找</item>
     </plurals>
+    <string name="settingsRunbooksFoldNamed">摺疊%1$s的檔案</string>
     <string name="settingsRunbooksFolder">你的作業手冊資料夾</string>
     <string name="settingsRunbooksFolderHere">大副為你製作或複製的作業手冊都放在這裡。</string>
     <string name="settingsRunbooksFolderRemote">你的作業手冊資料夾在 %1$s 上。請在那裡開啟和檢視作業手冊。</string>
@@ -8614,6 +8616,7 @@
     <string name="settingsRunbooksReplacedByPolicy">已關閉：你的組織保持「%1$s」作業手冊開啟以取代它。無法在此變更。</string>
     <string name="settingsRunbooksSkills">技能</string>
     <string name="settingsRunbooksUnavailable">無法使用</string>
+    <string name="settingsRunbooksUnfoldNamed">展開%1$s的檔案</string>
     <string name="settingsRunbooksView">檢視</string>
     <string name="settingsRunbooksViewLabel">檢視 %1$s</string>
     <string name="settingsRunbooksYours">你的</string>

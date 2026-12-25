@@ -8566,6 +8566,7 @@
     <string name="settingsRunbooksExampleSkill">给每位船员一项用平实语言写发布说明的技能。</string>
     <string name="settingsRunbooksFileClose">关闭</string>
     <string name="settingsRunbooksFileFailed">无法读取此文件。请重新打开文件夹后再试。</string>
+    <string name="settingsRunbooksFileReadOnly">只读</string>
     <string name="settingsRunbooksFilesClose">关闭文件</string>
     <string name="settingsRunbooksFilesEmpty">此文件夹为空。</string>
     <string name="settingsRunbooksFilesHere">文件 · 只读</string>
@@ -8573,6 +8574,7 @@
     <plurals name="settingsRunbooksFind">
         <item quantity="other">在 %1$s 本操作手册中查找</item>
     </plurals>
+    <string name="settingsRunbooksFoldNamed">折叠%1$s的文件</string>
     <string name="settingsRunbooksFolder">你的操作手册文件夹</string>
     <string name="settingsRunbooksFolderHere">大副为你制作或复制的操作手册存放在这里。</string>
     <string name="settingsRunbooksFolderRemote">你的操作手册文件夹在 %1$s 上。请在那里打开和查看操作手册。</string>
@@ -8614,6 +8616,7 @@
     <string name="settingsRunbooksReplacedByPolicy">已关闭：你的组织保持“%1$s”操作手册开启以代替它。无法在此更改。</string>
     <string name="settingsRunbooksSkills">技能</string>
     <string name="settingsRunbooksUnavailable">不可用</string>
+    <string name="settingsRunbooksUnfoldNamed">展开%1$s的文件</string>
     <string name="settingsRunbooksView">查看</string>
     <string name="settingsRunbooksViewLabel">查看 %1$s</string>
     <string name="settingsRunbooksYours">你的</string>

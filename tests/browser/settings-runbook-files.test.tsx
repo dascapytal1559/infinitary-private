@@ -13,39 +13,53 @@ import { openSize, openWindow } from "./window";
 // INF-589's row 23, the captain's answer: "I actually think Run Books should use its own viewer,
 // much like the other registry pages"; its part shows a picked file in place in the runbook's
 // entry on every window, pictures as images and text as text.
+// INF-971's approved plan, from the captain's "can we make clicking on a runbook expands
+// filestrcuture in the list view, instead of showing list of files in the detailed view?": the
+// files unfold as a tree under the runbook's row, files before folders, a folder holding only one
+// folder sharing its row, and a picked file shows read only in place of the runbook's page. In a
+// window on another computer, Open folder lists the personal folder with the same tree.
 // The guide in the same entry: "i expect runbook to render markdown for Guide".
 // The app's 128 px icon, which the seed puts in the runbook as its picture.
 const PICTURE = "icon.png";
-const PERSONAS = [
+/** The rows of the Persona registry's tree, in the order they stand. */
+const ROWS = [
   "guide.md",
   PICTURE,
   "runbook.json",
-  "skills/persona/SKILL.md",
-  "skills/persona/personas/TEMPLATE.md",
-  "skills/persona/personas/jane-street-vp.md",
-  "skills/persona/personas/kun.md",
+  "skills/persona",
+  "SKILL.md",
+  "personas",
+  "jane-street-vp.md",
+  "kun.md",
+  "TEMPLATE.md",
 ];
 
-test("a runbook of the captain's own draws its guide, lists its files in its open entry and shows each in place, here and from another computer", async () => {
+test("a runbook of the captain's own draws its guide, unfolds its files under its row and shows each in place, here and from another computer", async () => {
   await openSize();
   const bridge = fakeBridge(await seededHome());
   await openWindow(bridge);
   const { useShellStore } = await import("../../src/renderer/src/app/store");
   await userEvent.click(page.getByRole("button", { name: "Settings", exact: true }));
   await userEvent.click(page.getByRole("tab", { name: "Runbooks", exact: true }));
-  const entry = async () => {
-    await userEvent.click(page.getByRole("button", { name: /^Persona registry/ }));
-    return page.getByRole("region", { name: /^Files/ });
+  const unfold = async (label: string) => {
+    await userEvent.click(page.getByRole("button", { name: /^Persona registry/ }).first());
+    const tree = page.getByRole("list", { name: label, exact: true });
+    await expect.element(tree).toBeVisible();
+    return tree;
   };
 
-  const here = await entry();
-  await expect.element(here).toHaveAccessibleName("Files · Read only");
+  const here = await unfold("Files · Read only");
   await listsEvery(here);
   await drawsGuide();
-  // View, which opens a read-only copy on this computer, stays beside the list.
+  // The Files list has left the runbook's page, and View stays on it.
+  expect(document.querySelector("[data-list-entry] [data-list-child]")).toBeNull();
   await expect.element(page.getByRole("button", { name: "View Persona registry" })).toBeVisible();
-  await readsAs(here, "skills/persona/personas/kun.md", kun);
-  await showsPicture(here, PICTURE, 128);
+  await readsAs(
+    "skills/persona/personas/kun.md",
+    kun,
+    "Persona registry / skills / persona / personas",
+  );
+  await showsPicture(PICTURE, 128);
 
   const home = useShellStore.getState().thisMac;
   useShellStore.setState({
@@ -62,13 +76,27 @@ test("a runbook of the captain's own draws its guide, lists its files in its ope
       homeSettings: true,
     },
   });
-  const there = await entry();
-  await expect.element(there).toHaveAccessibleName("Files on Studio · Read only");
-  await listsEvery(there);
+  await listsEvery(await unfold("Files on Studio · Read only"));
   await expect
     .element(page.getByRole("button", { name: "View Persona registry" }))
     .not.toBeInTheDocument();
-  await readsAs(there, "skills/persona/personas/jane-street-vp.md", janeStreetVp);
+  await readsAs(
+    "skills/persona/personas/jane-street-vp.md",
+    janeStreetVp,
+    "Persona registry / skills / persona / personas",
+  );
+
+  // Esc from the runbook's row closes it, and its overview holds Open folder.
+  await userEvent.keyboard("{Escape}");
+  await userEvent.click(page.getByRole("button", { name: "Open folder", exact: true }));
+  const folder = page.getByRole("region", { name: "Files on Studio · Read only" });
+  const file = folder.getByRole("button", { name: "guide.md", exact: true });
+  await userEvent.click(file);
+  await expect
+    .element(folder.getByRole("region", { name: "personas/guide.md", exact: true }))
+    .toHaveTextContent("Persona registry");
+  await userEvent.keyboard("{Escape}");
+  expect(folder.getByRole("region").elements()).toHaveLength(0);
   useShellStore.setState({ thisMac: home });
 
   expect([...new Set(bridge.unanswered)]).toEqual([]);
@@ -90,43 +118,43 @@ async function drawsGuide(): Promise<void> {
   expect(drawn.textContent).not.toMatch(/[#*`]/);
 }
 
-/** The list holds a button for each of the runbook's files and nothing else. */
-async function listsEvery(list: ReturnType<typeof page.getByRole>): Promise<void> {
-  for (const name of PERSONAS)
-    await expect.element(list.getByRole("button", { name, exact: true })).toBeVisible();
-  expect(list.getByRole("button").elements()).toHaveLength(PERSONAS.length);
+/** The tree holds a row for each of the runbook's files and folders and nothing else. */
+async function listsEvery(tree: ReturnType<typeof page.getByRole>): Promise<void> {
+  await expect
+    .poll(() =>
+      [...tree.element().querySelectorAll("[data-list-child]")].map((row) => row.textContent),
+    )
+    .toEqual(ROWS);
 }
+
+const childRow = (path: string) =>
+  document.querySelector(`[data-list-child="${CSS.escape(path)}"]`) as HTMLButtonElement;
 
 /**
- * Opens one file of the list in place, under the list in the same entry, with its whole text and
- * the reading focus; Esc puts it away and gives focus back to its button, leaving the entry open.
+ * Opens one file of the tree in place of the runbook's page, with its whole text, its name over
+ * where it stands, and its row lit; Close brings the page back and lands on the row.
  */
-async function readsAs(
-  list: ReturnType<typeof page.getByRole>,
-  name: string,
-  text: string,
-): Promise<void> {
-  const button = list.getByRole("button", { name, exact: true });
-  await userEvent.click(button);
-  const shown = list.getByRole("region", { name, exact: true });
+async function readsAs(path: string, text: string, folders: string): Promise<void> {
+  await userEvent.click(childRow(path));
+  const shown = page.getByRole("region", { name: path, exact: true });
   await expect.poll(() => shown.element().querySelector("pre")?.textContent).toBe(text);
-  await expect.element(button).toHaveAttribute("aria-pressed", "true");
+  await expect.element(shown.getByRole("heading")).toHaveTextContent(path.split("/").at(-1) ?? "");
+  await expect.poll(() => shown.element().textContent).toContain(folders);
+  await expect.poll(() => shown.element().textContent).toContain("Read only");
+  await expect.element(childRow(path)).toHaveAttribute("aria-current", "true");
   expect(page.getByRole("dialog").elements()).toHaveLength(0);
-  await expect.poll(() => shown.element().contains(document.activeElement)).toBe(true);
-  await userEvent.keyboard("{Escape}");
+  expect(document.querySelector("[data-runbook-guide]")).toBeNull();
+  await userEvent.click(shown.getByRole("button", { name: "Close", exact: true }));
   await expect.element(shown).not.toBeInTheDocument();
-  await expect.element(button).toHaveFocus();
-  await expect.element(list).toBeVisible();
+  await expect.element(childRow(path)).toHaveFocus();
 }
 
-/** Opens a picture of the list in place as an image, drawn at its own width in pixels. */
-async function showsPicture(
-  list: ReturnType<typeof page.getByRole>,
-  name: string,
-  width: number,
-): Promise<void> {
-  await userEvent.click(list.getByRole("button", { name, exact: true }));
-  const picture = list.getByRole("region", { name, exact: true }).getByRole("img", { name });
+/** Opens a picture of the tree in place as an image, drawn at its own width in pixels. */
+async function showsPicture(name: string, width: number): Promise<void> {
+  await userEvent.click(childRow(name));
+  const picture = page
+    .getByRole("region", { name, exact: true })
+    .getByRole("img", { name, exact: true });
   await expect.poll(() => (picture.element() as HTMLImageElement).naturalWidth).toBe(width);
   await userEvent.keyboard("{Escape}");
   await expect.element(picture).not.toBeInTheDocument();

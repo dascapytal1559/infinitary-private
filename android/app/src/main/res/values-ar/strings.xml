@@ -10046,6 +10046,7 @@
     <string name="settingsRunbooksExampleSkill">امنح كل فرد في الطاقم مهارة لكتابة ملاحظات الإصدار بكلمات بسيطة.</string>
     <string name="settingsRunbooksFileClose">إغلاق</string>
     <string name="settingsRunbooksFileFailed">تعذّرت قراءة هذا الملف. افتح المجلد من جديد وحاول مرة أخرى.</string>
+    <string name="settingsRunbooksFileReadOnly">للقراءة فقط</string>
     <string name="settingsRunbooksFilesClose">إغلاق الملفات</string>
     <string name="settingsRunbooksFilesEmpty">هذا المجلد فارغ.</string>
     <string name="settingsRunbooksFilesHere">الملفات · للقراءة فقط</string>
@@ -10058,6 +10059,7 @@
         <item quantity="many">بحث في %1$s دليل تشغيل</item>
         <item quantity="other">بحث في %1$s دليل تشغيل</item>
     </plurals>
+    <string name="settingsRunbooksFoldNamed">طي ملفات %1$s</string>
     <string name="settingsRunbooksFolder">مجلد أدلة التشغيل الخاص بك</string>
     <string name="settingsRunbooksFolderHere">هنا توجد أدلة التشغيل التي يصنعها لك نائب القبطان أو ينسخها لك.</string>
     <string name="settingsRunbooksFolderRemote">مجلد أدلة التشغيل الخاص بك موجود على %1$s. افتح أدلة التشغيل واعرضها هناك.</string>
@@ -10099,6 +10101,7 @@
     <string name="settingsRunbooksReplacedByPolicy">متوقف: تُبقي مؤسستك دليل التشغيل %1$s قيد التشغيل مكانه. لا يمكن تغيير ذلك هنا.</string>
     <string name="settingsRunbooksSkills">المهارات</string>
     <string name="settingsRunbooksUnavailable">غير متاح</string>
+    <string name="settingsRunbooksUnfoldNamed">عرض ملفات %1$s</string>
     <string name="settingsRunbooksView">عرض</string>
     <string name="settingsRunbooksViewLabel">عرض %1$s</string>
     <string name="settingsRunbooksYours">أدلتك</string>

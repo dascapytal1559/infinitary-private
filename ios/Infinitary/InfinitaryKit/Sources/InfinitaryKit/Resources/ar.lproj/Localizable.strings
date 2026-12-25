@@ -7675,10 +7675,12 @@
 "settingsRunbooksExampleSkill" = "امنح كل فرد في الطاقم مهارة لكتابة ملاحظات الإصدار بكلمات بسيطة.";
 "settingsRunbooksFileClose" = "إغلاق";
 "settingsRunbooksFileFailed" = "تعذّرت قراءة هذا الملف. افتح المجلد من جديد وحاول مرة أخرى.";
+"settingsRunbooksFileReadOnly" = "للقراءة فقط";
 "settingsRunbooksFilesClose" = "إغلاق الملفات";
 "settingsRunbooksFilesEmpty" = "هذا المجلد فارغ.";
 "settingsRunbooksFilesHere" = "الملفات · للقراءة فقط";
 "settingsRunbooksFilesOn" = "ملفات على %1$@ · للقراءة فقط";
+"settingsRunbooksFoldNamed" = "طي ملفات %1$@";
 "settingsRunbooksFolder" = "مجلد أدلة التشغيل الخاص بك";
 "settingsRunbooksFolderHere" = "هنا توجد أدلة التشغيل التي يصنعها لك نائب القبطان أو ينسخها لك.";
 "settingsRunbooksFolderRemote" = "مجلد أدلة التشغيل الخاص بك موجود على %1$@. افتح أدلة التشغيل واعرضها هناك.";
@@ -7720,6 +7722,7 @@
 "settingsRunbooksReplacedByPolicy" = "متوقف: تُبقي مؤسستك دليل التشغيل %1$@ قيد التشغيل مكانه. لا يمكن تغيير ذلك هنا.";
 "settingsRunbooksSkills" = "المهارات";
 "settingsRunbooksUnavailable" = "غير متاح";
+"settingsRunbooksUnfoldNamed" = "عرض ملفات %1$@";
 "settingsRunbooksView" = "عرض";
 "settingsRunbooksViewLabel" = "عرض %1$@";
 "settingsRunbooksYours" = "أدلتك";

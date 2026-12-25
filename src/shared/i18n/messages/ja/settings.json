@@ -2419,6 +2419,7 @@
   "settingsRunbooksExampleSkill": "すべての乗組員に、リリースノートを平易な言葉で書くスキルを持たせて。",
   "settingsRunbooksFileClose": "閉じる",
   "settingsRunbooksFileFailed": "ファイルを読み取れませんでした。フォルダを開き直して、もう一度お試しください。",
+  "settingsRunbooksFileReadOnly": "読み取り専用",
   "settingsRunbooksFilesClose": "ファイルを閉じる",
   "settingsRunbooksFilesEmpty": "このフォルダは空です。",
   "settingsRunbooksFilesHere": "ファイル · 読み取り専用",
@@ -2427,6 +2428,7 @@
     "plural": "count",
     "other": "{count} 件のランブックを検索"
   },
+  "settingsRunbooksFoldNamed": "{name}のファイルを折りたたむ",
   "settingsRunbooksFolder": "ランブックのフォルダ",
   "settingsRunbooksFolderHere": "一等航海士が作成またはコピーしたランブックはここに保存されます。",
   "settingsRunbooksFolderRemote": "ランブックのフォルダは {computer} にあります。ランブックはそちらで開いて表示してください。",
@@ -2468,6 +2470,7 @@
   "settingsRunbooksReplacedByPolicy": "オフ: 組織が代わりにランブック「{name}」をオンにしています。ここでは変更できません。",
   "settingsRunbooksSkills": "スキル",
   "settingsRunbooksUnavailable": "利用できません",
+  "settingsRunbooksUnfoldNamed": "{name}のファイルを展開",
   "settingsRunbooksView": "表示",
   "settingsRunbooksViewLabel": "{name} を表示",
   "settingsRunbooksYours": "あなたのランブック",

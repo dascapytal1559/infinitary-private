@@ -7976,11 +7976,13 @@ public enum PhoneMessages {
     public static func `settingsRunbooksExampleSkill`() -> String { PhoneWords.format("settingsRunbooksExampleSkill", []) }
     public static func `settingsRunbooksFileClose`() -> String { PhoneWords.format("settingsRunbooksFileClose", []) }
     public static func `settingsRunbooksFileFailed`() -> String { PhoneWords.format("settingsRunbooksFileFailed", []) }
+    public static func `settingsRunbooksFileReadOnly`() -> String { PhoneWords.format("settingsRunbooksFileReadOnly", []) }
     public static func `settingsRunbooksFilesClose`() -> String { PhoneWords.format("settingsRunbooksFilesClose", []) }
     public static func `settingsRunbooksFilesEmpty`() -> String { PhoneWords.format("settingsRunbooksFilesEmpty", []) }
     public static func `settingsRunbooksFilesHere`() -> String { PhoneWords.format("settingsRunbooksFilesHere", []) }
     public static func `settingsRunbooksFilesOn`(`computer`: String) -> String { PhoneWords.format("settingsRunbooksFilesOn", [`computer`]) }
     public static func `settingsRunbooksFind`(`count`: Int) -> String { PhoneWords.format("settingsRunbooksFind", [`count`]) }
+    public static func `settingsRunbooksFoldNamed`(`name`: String) -> String { PhoneWords.format("settingsRunbooksFoldNamed", [`name`]) }
     public static func `settingsRunbooksFolder`() -> String { PhoneWords.format("settingsRunbooksFolder", []) }
     public static func `settingsRunbooksFolderHere`() -> String { PhoneWords.format("settingsRunbooksFolderHere", []) }
     public static func `settingsRunbooksFolderRemote`(`computer`: String) -> String { PhoneWords.format("settingsRunbooksFolderRemote", [`computer`]) }
@@ -8022,6 +8024,7 @@ public enum PhoneMessages {
     public static func `settingsRunbooksReplacedByPolicy`(`name`: String) -> String { PhoneWords.format("settingsRunbooksReplacedByPolicy", [`name`]) }
     public static func `settingsRunbooksSkills`() -> String { PhoneWords.format("settingsRunbooksSkills", []) }
     public static func `settingsRunbooksUnavailable`() -> String { PhoneWords.format("settingsRunbooksUnavailable", []) }
+    public static func `settingsRunbooksUnfoldNamed`(`name`: String) -> String { PhoneWords.format("settingsRunbooksUnfoldNamed", [`name`]) }
     public static func `settingsRunbooksView`() -> String { PhoneWords.format("settingsRunbooksView", []) }
     public static func `settingsRunbooksViewLabel`(`name`: String) -> String { PhoneWords.format("settingsRunbooksViewLabel", [`name`]) }
     public static func `settingsRunbooksYours`() -> String { PhoneWords.format("settingsRunbooksYours", []) }
@@ -17738,11 +17741,13 @@ extension PhoneWords {
         "settingsRunbooksExampleSkill": [],
         "settingsRunbooksFileClose": [],
         "settingsRunbooksFileFailed": [],
+        "settingsRunbooksFileReadOnly": [],
         "settingsRunbooksFilesClose": [],
         "settingsRunbooksFilesEmpty": [],
         "settingsRunbooksFilesHere": [],
         "settingsRunbooksFilesOn": ["computer"],
         "settingsRunbooksFind": ["count"],
+        "settingsRunbooksFoldNamed": ["name"],
         "settingsRunbooksFolder": [],
         "settingsRunbooksFolderHere": [],
         "settingsRunbooksFolderRemote": ["computer"],
@@ -17784,6 +17789,7 @@ extension PhoneWords {
         "settingsRunbooksReplacedByPolicy": ["name"],
         "settingsRunbooksSkills": [],
         "settingsRunbooksUnavailable": [],
+        "settingsRunbooksUnfoldNamed": ["name"],
         "settingsRunbooksView": [],
         "settingsRunbooksViewLabel": ["name"],
         "settingsRunbooksYours": [],

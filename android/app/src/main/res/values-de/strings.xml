@@ -8862,6 +8862,7 @@
     <string name="settingsRunbooksExampleSkill">Gib jedem Crewmitglied einen Skill, Release Notes in einfachen Worten zu schreiben.</string>
     <string name="settingsRunbooksFileClose">Schließen</string>
     <string name="settingsRunbooksFileFailed">Die Datei ließ sich nicht lesen. Öffne den Ordner erneut und versuche es noch einmal.</string>
+    <string name="settingsRunbooksFileReadOnly">Nur lesen</string>
     <string name="settingsRunbooksFilesClose">Dateien schließen</string>
     <string name="settingsRunbooksFilesEmpty">Dieser Ordner ist leer.</string>
     <string name="settingsRunbooksFilesHere">Dateien · Nur lesen</string>
@@ -8870,6 +8871,7 @@
         <item quantity="one">In %1$s Leitfaden suchen</item>
         <item quantity="other">In %1$s Leitfäden suchen</item>
     </plurals>
+    <string name="settingsRunbooksFoldNamed">Dateien von %1$s einklappen</string>
     <string name="settingsRunbooksFolder">Dein Leitfäden-Ordner</string>
     <string name="settingsRunbooksFolderHere">Hier liegen die Leitfäden, die dein erster Offizier für dich erstellt oder kopiert.</string>
     <string name="settingsRunbooksFolderRemote">Dein Leitfäden-Ordner liegt auf %1$s. Öffne und lies die Leitfäden dort.</string>
@@ -8911,6 +8913,7 @@
     <string name="settingsRunbooksReplacedByPolicy">Aus: Deine Organisation hält stattdessen den Leitfaden %1$s eingeschaltet. Das lässt sich hier nicht ändern.</string>
     <string name="settingsRunbooksSkills">Skills</string>
     <string name="settingsRunbooksUnavailable">Nicht verfügbar</string>
+    <string name="settingsRunbooksUnfoldNamed">Dateien von %1$s ausklappen</string>
     <string name="settingsRunbooksView">Ansehen</string>
     <string name="settingsRunbooksViewLabel">%1$s ansehen</string>
     <string name="settingsRunbooksYours">Deine</string>

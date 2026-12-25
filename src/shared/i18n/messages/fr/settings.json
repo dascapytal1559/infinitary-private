@@ -2553,6 +2553,7 @@
   "settingsRunbooksExampleSkill": "Donne à chaque équipier une compétence pour rédiger des notes de version en mots simples.",
   "settingsRunbooksFileClose": "Fermer",
   "settingsRunbooksFileFailed": "Impossible de lire ce fichier. Rouvrez le dossier et réessayez.",
+  "settingsRunbooksFileReadOnly": "Lecture seule",
   "settingsRunbooksFilesClose": "Fermer les fichiers",
   "settingsRunbooksFilesEmpty": "Ce dossier est vide.",
   "settingsRunbooksFilesHere": "Fichiers · Lecture seule",
@@ -2563,6 +2564,7 @@
     "many": "Rechercher dans {count} de procédures",
     "other": "Rechercher dans {count} procédures"
   },
+  "settingsRunbooksFoldNamed": "Replier les fichiers de {name}",
   "settingsRunbooksFolder": "Votre dossier de procédures",
   "settingsRunbooksFolderHere": "Les procédures que le second crée ou copie pour vous se trouvent ici.",
   "settingsRunbooksFolderRemote": "Votre dossier de procédures est sur {computer}. Ouvrez et consultez les procédures là-bas.",
@@ -2604,6 +2606,7 @@
   "settingsRunbooksReplacedByPolicy": "Désactivée : votre organisation garde la procédure {name} activée à sa place. Cela ne peut pas être modifié ici.",
   "settingsRunbooksSkills": "Compétences",
   "settingsRunbooksUnavailable": "Indisponible",
+  "settingsRunbooksUnfoldNamed": "Déplier les fichiers de {name}",
   "settingsRunbooksView": "Voir",
   "settingsRunbooksViewLabel": "Voir {name}",
   "settingsRunbooksYours": "Les vôtres",

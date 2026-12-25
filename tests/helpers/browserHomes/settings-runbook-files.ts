@@ -16,6 +16,9 @@ export const asked: HomeRead[] = [
   ["inf:runbooks:read", [personas, "skills/persona/personas/kun.md", 0]],
   ["inf:runbooks:read", [personas, "skills/persona/personas/jane-street-vp.md", 0]],
   ["inf:runbooks:read", [personas, PICTURE.name, 0]],
+  // The personal folder, which a window on another computer lists and reads.
+  ["inf:runbooks:files", [{ kind: "personal" }]],
+  ["inf:runbooks:read", [{ kind: "personal" }, "personas/guide.md", 0]],
 ];
 
 /** The captain's own Persona registry, under Yours in Settings → Runbooks. */

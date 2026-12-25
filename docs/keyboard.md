@@ -525,6 +525,7 @@ A held movement key repeats as the arrow does; Move to the start, Move to the en
 ## Lists and Settings
 
 On a list page of Settings, Programs and Features, ↑, ↓, Home and End move through the rows and open each as they go, and only move where the page has room for one side (`docs/renderer.md`, "List pages").
+In Runbooks they also walk the files and folders unfolded under a row, without unfolding any: → unfolds a runbook or folder, then steps in, ← folds it or goes to the row it stands under, the two swapped right to left, and Esc closes a shown file before the runbook.
 Esc empties Find, then closes the open entry and lands on its row, and the next one leaves Settings.
 Between the list and the entry stands a Tab stop of its own: ← and → move that edge, Home and End take it to its limits, and Enter gives the first width back.
 

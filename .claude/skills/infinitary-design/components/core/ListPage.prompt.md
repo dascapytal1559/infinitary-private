@@ -27,10 +27,24 @@ The second line says the one thing that differs: the reason in the warning color
 A page offers that line in several wordings, longest first, and the row takes the longest that fits, so only the shortest is ever cut; the whole one shows on rest.
 A mark may lead a row: a filled `--accent` dot for on, a hollow one for off or waiting, an amber diamond for one to look at, always with its words beside it.
 No label, badge or time stands at a row's end; only a mark the person set does, such as a star, and Off, in mono `--fg-3`, on a one-line page whose rows are mostly on, such as Runbooks.
+The one control there is the arrow of a row that holds rows (below).
 A kept record, such as a superseded feature, has its name in `--fg-2`.
 The open row is on `--accent-dim` with its name at 500; hover is `--bg-3`.
 
 Controls that turn a long list's pages stand under its last row.
+
+**Rows under a row.**
+An entry that holds files, such as a runbook, unfolds them as a tree under its row, one entry at a time.
+A press on the row opens the entry and unfolds it, and never folds it; the arrow at the row's end folds it and leaves the open entry alone.
+The arrow is the rail panel's chevron (`PanelExpandChevron`), shown on an unfolded row and on the row under the pointer or the focus, so every row of such a page keeps 30 px at its end.
+A read slower than 100 ms turns a ring on it, and a failed or empty one is said under the row.
+Rows under a row are 26 px at `--text-sm` in `--fg-2`, 14 px in for each level, with one `--line-1` hairline under the entry's mark: an exception to the page's one row height.
+Files come before folders, each by name; a folder holding only one folder shares its row.
+Folders start open, and their own arrow turns as they close.
+The row whose page is shown is on `--accent-dim` in `--fg-1` at 500; its entry's row keeps its name at 500 and gives up the ground.
+A picked row's page takes the entry's place, under its name and where it stands, with Close.
+The row pressed stays where it was on the screen when rows above it fold.
+On a page with one side there are no arrows in the list: the same tree stands on the open entry under its own heading.
 
 **The open entry.**
 Its title at 18 px over one line of state, with its actions at the end of the title's line: "Ask about this" first, then the page's own.
@@ -48,6 +62,7 @@ A failed read says so under Find and leaves the list as it was.
 **Keys.**
 Find, the action, the list, the edge and the open entry are the Tab stops, the list one of them.
 In the list, ↑, ↓, Home and End move through the rows and open each as they go; on a page with one side they only move, and Enter opens.
+Where rows hold rows, the arrows walk every row in sight without unfolding any; → unfolds a row or steps into it, ← folds it or goes to the row it stands under, and the two swap right to left.
 In Find, ↓ goes to the list.
-Esc empties Find, then closes the entry and lands on its row; the next one leaves Settings.
+Esc empties Find, then closes a page shown from under a row, then the entry, landing on its row; the next one leaves Settings.
 On the edge ← and → move it 16 px, Home and End go to its limits, and Enter or a double press gives the first width back.

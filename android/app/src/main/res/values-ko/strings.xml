@@ -8566,6 +8566,7 @@
     <string name="settingsRunbooksExampleSkill">모든 선원에게 릴리스 노트를 쉬운 말로 쓰는 스킬을 줘.</string>
     <string name="settingsRunbooksFileClose">닫기</string>
     <string name="settingsRunbooksFileFailed">파일을 읽을 수 없어요. 폴더를 다시 열고 시도해 보세요.</string>
+    <string name="settingsRunbooksFileReadOnly">읽기 전용</string>
     <string name="settingsRunbooksFilesClose">파일 닫기</string>
     <string name="settingsRunbooksFilesEmpty">폴더가 비어 있어요.</string>
     <string name="settingsRunbooksFilesHere">파일 · 읽기 전용</string>
@@ -8573,6 +8574,7 @@
     <plurals name="settingsRunbooksFind">
         <item quantity="other">런북 %1$s개에서 찾기</item>
     </plurals>
+    <string name="settingsRunbooksFoldNamed">%1$s의 파일 접기</string>
     <string name="settingsRunbooksFolder">내 런북 폴더</string>
     <string name="settingsRunbooksFolderHere">일등항해사가 만들거나 복사해 준 런북이 여기에 있어요.</string>
     <string name="settingsRunbooksFolderRemote">런북 폴더는 %1$s에 있어요. 런북은 그곳에서 열어 보세요.</string>
@@ -8614,6 +8616,7 @@
     <string name="settingsRunbooksReplacedByPolicy">꺼짐: 조직이 대신 %1$s 런북을 켜 두었어요. 여기서는 바꿀 수 없어요.</string>
     <string name="settingsRunbooksSkills">스킬</string>
     <string name="settingsRunbooksUnavailable">사용할 수 없음</string>
+    <string name="settingsRunbooksUnfoldNamed">%1$s의 파일 펼치기</string>
     <string name="settingsRunbooksView">보기</string>
     <string name="settingsRunbooksViewLabel">%1$s 보기</string>
     <string name="settingsRunbooksYours">내 런북</string>

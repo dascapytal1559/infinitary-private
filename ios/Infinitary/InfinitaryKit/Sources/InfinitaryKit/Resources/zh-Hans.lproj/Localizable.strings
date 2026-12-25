@@ -7675,10 +7675,12 @@
 "settingsRunbooksExampleSkill" = "给每位船员一项用平实语言写发布说明的技能。";
 "settingsRunbooksFileClose" = "关闭";
 "settingsRunbooksFileFailed" = "无法读取此文件。请重新打开文件夹后再试。";
+"settingsRunbooksFileReadOnly" = "只读";
 "settingsRunbooksFilesClose" = "关闭文件";
 "settingsRunbooksFilesEmpty" = "此文件夹为空。";
 "settingsRunbooksFilesHere" = "文件 · 只读";
 "settingsRunbooksFilesOn" = "%1$@ 上的文件 · 只读";
+"settingsRunbooksFoldNamed" = "折叠%1$@的文件";
 "settingsRunbooksFolder" = "你的操作手册文件夹";
 "settingsRunbooksFolderHere" = "大副为你制作或复制的操作手册存放在这里。";
 "settingsRunbooksFolderRemote" = "你的操作手册文件夹在 %1$@ 上。请在那里打开和查看操作手册。";
@@ -7720,6 +7722,7 @@
 "settingsRunbooksReplacedByPolicy" = "已关闭：你的组织保持“%1$@”操作手册开启以代替它。无法在此更改。";
 "settingsRunbooksSkills" = "技能";
 "settingsRunbooksUnavailable" = "不可用";
+"settingsRunbooksUnfoldNamed" = "展开%1$@的文件";
 "settingsRunbooksView" = "查看";
 "settingsRunbooksViewLabel" = "查看 %1$@";
 "settingsRunbooksYours" = "你的";

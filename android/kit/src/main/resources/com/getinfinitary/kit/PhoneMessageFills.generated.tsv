@@ -7970,11 +7970,13 @@ settingsRunbooksExampleShort
 settingsRunbooksExampleSkill		
 settingsRunbooksFileClose		
 settingsRunbooksFileFailed		
+settingsRunbooksFileReadOnly		
 settingsRunbooksFilesClose		
 settingsRunbooksFilesEmpty		
 settingsRunbooksFilesHere		
 settingsRunbooksFilesOn	computer	
 settingsRunbooksFind	count	count
+settingsRunbooksFoldNamed	name	
 settingsRunbooksFolder		
 settingsRunbooksFolderHere		
 settingsRunbooksFolderRemote	computer	
@@ -8016,6 +8018,7 @@ settingsRunbooksRemoveNamed	name
 settingsRunbooksReplacedByPolicy	name	
 settingsRunbooksSkills		
 settingsRunbooksUnavailable		
+settingsRunbooksUnfoldNamed	name	
 settingsRunbooksView		
 settingsRunbooksViewLabel	name	
 settingsRunbooksYours		

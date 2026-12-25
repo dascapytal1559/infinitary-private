@@ -2620,6 +2620,7 @@
   "settingsRunbooksExampleSkill": "Daj każdemu członkowi załogi umiejętność pisania informacji o wydaniu prostymi słowami.",
   "settingsRunbooksFileClose": "Zamknij",
   "settingsRunbooksFileFailed": "Nie można odczytać tego pliku. Otwórz folder ponownie i spróbuj jeszcze raz.",
+  "settingsRunbooksFileReadOnly": "Tylko do odczytu",
   "settingsRunbooksFilesClose": "Zamknij pliki",
   "settingsRunbooksFilesEmpty": "Ten folder jest pusty.",
   "settingsRunbooksFilesHere": "Pliki · Tylko do odczytu",
@@ -2631,6 +2632,7 @@
     "many": "Szukaj w {count} procedurach",
     "other": "Szukaj w {count} procedury"
   },
+  "settingsRunbooksFoldNamed": "Zwiń pliki: {name}",
   "settingsRunbooksFolder": "Twój folder procedur",
   "settingsRunbooksFolderHere": "Tu trafiają procedury, które pierwszy oficer tworzy lub kopiuje dla ciebie.",
   "settingsRunbooksFolderRemote": "Twój folder procedur jest na komputerze {computer}. Tam otwieraj i przeglądaj procedury.",
@@ -2672,6 +2674,7 @@
   "settingsRunbooksReplacedByPolicy": "Wyłączona: twoja organizacja utrzymuje w jej miejscu włączoną procedurę {name}. Nie można tego zmienić tutaj.",
   "settingsRunbooksSkills": "Umiejętności",
   "settingsRunbooksUnavailable": "Niedostępna",
+  "settingsRunbooksUnfoldNamed": "Rozwiń pliki: {name}",
   "settingsRunbooksView": "Pokaż",
   "settingsRunbooksViewLabel": "Pokaż procedurę {name}",
   "settingsRunbooksYours": "Twoje",

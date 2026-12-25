@@ -8862,6 +8862,7 @@
     <string name="settingsRunbooksExampleSkill">Give every crewmate a skill for writing release notes in plain words.</string>
     <string name="settingsRunbooksFileClose">Close</string>
     <string name="settingsRunbooksFileFailed">Could not read this file. Open the folder again and try again.</string>
+    <string name="settingsRunbooksFileReadOnly">Read only</string>
     <string name="settingsRunbooksFilesClose">Close files</string>
     <string name="settingsRunbooksFilesEmpty">This folder is empty.</string>
     <string name="settingsRunbooksFilesHere">Files · Read only</string>
@@ -8870,6 +8871,7 @@
         <item quantity="one">Find in %1$s runbook</item>
         <item quantity="other">Find in %1$s runbooks</item>
     </plurals>
+    <string name="settingsRunbooksFoldNamed">Fold the files of %1$s</string>
     <string name="settingsRunbooksFolder">Your runbooks folder</string>
     <string name="settingsRunbooksFolderHere">Runbooks the first mate makes or copies for you live here.</string>
     <string name="settingsRunbooksFolderRemote">Your runbooks folder is on %1$s. Open and view runbooks there.</string>
@@ -8911,6 +8913,7 @@
     <string name="settingsRunbooksReplacedByPolicy">Off: your organization keeps the %1$s runbook on in its place. It cannot be changed here.</string>
     <string name="settingsRunbooksSkills">Skills</string>
     <string name="settingsRunbooksUnavailable">Unavailable</string>
+    <string name="settingsRunbooksUnfoldNamed">Unfold the files of %1$s</string>
     <string name="settingsRunbooksView">View</string>
     <string name="settingsRunbooksViewLabel">View %1$s</string>
     <string name="settingsRunbooksYours">Yours</string>

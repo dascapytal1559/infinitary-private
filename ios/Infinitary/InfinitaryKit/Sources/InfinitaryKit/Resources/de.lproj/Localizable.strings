@@ -7675,10 +7675,12 @@
 "settingsRunbooksExampleSkill" = "Gib jedem Crewmitglied einen Skill, Release Notes in einfachen Worten zu schreiben.";
 "settingsRunbooksFileClose" = "Schließen";
 "settingsRunbooksFileFailed" = "Die Datei ließ sich nicht lesen. Öffne den Ordner erneut und versuche es noch einmal.";
+"settingsRunbooksFileReadOnly" = "Nur lesen";
 "settingsRunbooksFilesClose" = "Dateien schließen";
 "settingsRunbooksFilesEmpty" = "Dieser Ordner ist leer.";
 "settingsRunbooksFilesHere" = "Dateien · Nur lesen";
 "settingsRunbooksFilesOn" = "Dateien auf %1$@ · Nur lesen";
+"settingsRunbooksFoldNamed" = "Dateien von %1$@ einklappen";
 "settingsRunbooksFolder" = "Dein Leitfäden-Ordner";
 "settingsRunbooksFolderHere" = "Hier liegen die Leitfäden, die dein erster Offizier für dich erstellt oder kopiert.";
 "settingsRunbooksFolderRemote" = "Dein Leitfäden-Ordner liegt auf %1$@. Öffne und lies die Leitfäden dort.";
@@ -7720,6 +7722,7 @@
 "settingsRunbooksReplacedByPolicy" = "Aus: Deine Organisation hält stattdessen den Leitfaden %1$@ eingeschaltet. Das lässt sich hier nicht ändern.";
 "settingsRunbooksSkills" = "Skills";
 "settingsRunbooksUnavailable" = "Nicht verfügbar";
+"settingsRunbooksUnfoldNamed" = "Dateien von %1$@ ausklappen";
 "settingsRunbooksView" = "Ansehen";
 "settingsRunbooksViewLabel" = "%1$@ ansehen";
 "settingsRunbooksYours" = "Deine";

@@ -2553,6 +2553,7 @@
   "settingsRunbooksExampleSkill": "Dê a cada tripulante uma habilidade para escrever notas de versão em palavras simples.",
   "settingsRunbooksFileClose": "Fechar",
   "settingsRunbooksFileFailed": "Não foi possível ler este arquivo. Abra a pasta novamente e tente de novo.",
+  "settingsRunbooksFileReadOnly": "Somente leitura",
   "settingsRunbooksFilesClose": "Fechar arquivos",
   "settingsRunbooksFilesEmpty": "Esta pasta está vazia.",
   "settingsRunbooksFilesHere": "Arquivos · Somente leitura",
@@ -2563,6 +2564,7 @@
     "many": "Buscar em {count} de manuais",
     "other": "Buscar em {count} manuais"
   },
+  "settingsRunbooksFoldNamed": "Recolher os arquivos de {name}",
   "settingsRunbooksFolder": "Sua pasta de manuais",
   "settingsRunbooksFolderHere": "Os manuais que o imediato cria ou copia para você ficam aqui.",
   "settingsRunbooksFolderRemote": "Sua pasta de manuais está em {computer}. Abra e veja os manuais lá.",
@@ -2604,6 +2606,7 @@
   "settingsRunbooksReplacedByPolicy": "Desativado: sua organização mantém o manual {name} ativado no lugar dele. Não é possível alterar isso aqui.",
   "settingsRunbooksSkills": "Habilidades",
   "settingsRunbooksUnavailable": "Indisponível",
+  "settingsRunbooksUnfoldNamed": "Expandir os arquivos de {name}",
   "settingsRunbooksView": "Ver",
   "settingsRunbooksViewLabel": "Ver {name}",
   "settingsRunbooksYours": "Seus",

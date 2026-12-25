@@ -2620,6 +2620,7 @@
   "settingsRunbooksExampleSkill": "Дай каждому члену экипажа навык писать заметки о выпуске простыми словами.",
   "settingsRunbooksFileClose": "Закрыть",
   "settingsRunbooksFileFailed": "Не удалось прочитать файл. Заново откройте папку и повторите попытку.",
+  "settingsRunbooksFileReadOnly": "Только чтение",
   "settingsRunbooksFilesClose": "Закрыть файлы",
   "settingsRunbooksFilesEmpty": "Папка пуста.",
   "settingsRunbooksFilesHere": "Файлы · Только чтение",
@@ -2631,6 +2632,7 @@
     "many": "Найти в {count} руководствах",
     "other": "Найти в {count} руководства"
   },
+  "settingsRunbooksFoldNamed": "Свернуть файлы: {name}",
   "settingsRunbooksFolder": "Ваша папка руководств",
   "settingsRunbooksFolderHere": "Здесь хранятся руководства, которые старпом создаёт или копирует для вас.",
   "settingsRunbooksFolderRemote": "Ваша папка руководств находится на компьютере {computer}. Открывайте и просматривайте руководства там.",
@@ -2672,6 +2674,7 @@
   "settingsRunbooksReplacedByPolicy": "Выключено: ваша организация держит включённым руководство «{name}» вместо него. Здесь это изменить нельзя.",
   "settingsRunbooksSkills": "Навыки",
   "settingsRunbooksUnavailable": "Недоступно",
+  "settingsRunbooksUnfoldNamed": "Развернуть файлы: {name}",
   "settingsRunbooksView": "Просмотреть",
   "settingsRunbooksViewLabel": "Просмотреть руководство {name}",
   "settingsRunbooksYours": "Ваши",

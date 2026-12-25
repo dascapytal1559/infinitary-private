@@ -9454,6 +9454,7 @@
     <string name="settingsRunbooksExampleSkill">Daj każdemu członkowi załogi umiejętność pisania informacji o wydaniu prostymi słowami.</string>
     <string name="settingsRunbooksFileClose">Zamknij</string>
     <string name="settingsRunbooksFileFailed">Nie można odczytać tego pliku. Otwórz folder ponownie i spróbuj jeszcze raz.</string>
+    <string name="settingsRunbooksFileReadOnly">Tylko do odczytu</string>
     <string name="settingsRunbooksFilesClose">Zamknij pliki</string>
     <string name="settingsRunbooksFilesEmpty">Ten folder jest pusty.</string>
     <string name="settingsRunbooksFilesHere">Pliki · Tylko do odczytu</string>
@@ -9464,6 +9465,7 @@
         <item quantity="many">Szukaj w %1$s procedurach</item>
         <item quantity="other">Szukaj w %1$s procedury</item>
     </plurals>
+    <string name="settingsRunbooksFoldNamed">Zwiń pliki: %1$s</string>
     <string name="settingsRunbooksFolder">Twój folder procedur</string>
     <string name="settingsRunbooksFolderHere">Tu trafiają procedury, które pierwszy oficer tworzy lub kopiuje dla ciebie.</string>
     <string name="settingsRunbooksFolderRemote">Twój folder procedur jest na komputerze %1$s. Tam otwieraj i przeglądaj procedury.</string>
@@ -9505,6 +9507,7 @@
     <string name="settingsRunbooksReplacedByPolicy">Wyłączona: twoja organizacja utrzymuje w jej miejscu włączoną procedurę %1$s. Nie można tego zmienić tutaj.</string>
     <string name="settingsRunbooksSkills">Umiejętności</string>
     <string name="settingsRunbooksUnavailable">Niedostępna</string>
+    <string name="settingsRunbooksUnfoldNamed">Rozwiń pliki: %1$s</string>
     <string name="settingsRunbooksView">Pokaż</string>
     <string name="settingsRunbooksViewLabel">Pokaż procedurę %1$s</string>
     <string name="settingsRunbooksYours">Twoje</string>

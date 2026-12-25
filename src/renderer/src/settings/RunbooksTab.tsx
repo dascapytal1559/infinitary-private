@@ -16,10 +16,12 @@ import { useShellStore } from "../app/store";
 import { Button } from "../design/core/Button";
 import { Switch } from "../design/core/Switch";
 import { isView } from "../devices/viewWords";
+import { fileTree } from "./fileTree";
 import {
   AskAboutThis,
   EntryFacts,
   EntryHead,
+  EntryTree,
   type ListEntry,
   type ListGroup,
   type ListMark,
@@ -27,9 +29,17 @@ import {
   Mark,
   useOpenEntry,
 } from "./ListPage";
+import type { ListBranch } from "./ListTree";
 import { ProjectRunbookLines, ProjectRunbookSwitch } from "./ProjectRunbookRows";
 import { PolicyLockedLine, PolicySourcesLine, useManagedPolicy } from "./policyLock";
-import { RunbookFiles } from "./RunbookFiles";
+import {
+  type FileList,
+  fileListNote,
+  filesTitle,
+  PersonalFiles,
+  RunbookFile,
+  useFileLists,
+} from "./RunbookFiles";
 import { ROW_GAP, SettingError } from "./settingRows";
 import { useSettingSave } from "./useSettingSave";
 import "../../../panels/knowledge/browser.css";
@@ -55,6 +65,9 @@ export function RunbooksTab() {
   const [personalShown, setPersonalShown] = useState(false);
   const [opening, setOpening] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  // One runbook's files stand unfolded at a time, until the page is left.
+  const [unfolded, setUnfolded] = useState<string | null>(null);
+  const [file, setFile] = useState<{ book: string; path: string } | null>(null);
   useEffect(() => {
     void saved.refresh();
   }, [saved.refresh]);
@@ -64,6 +77,17 @@ export function RunbooksTab() {
 
   const books = saved.value ?? [];
   const book = books.find((one) => one.id === open);
+  const hasFiles = (one: RunbookView) =>
+    canOpen && !one.project && !one.policyBlocked && !one.error && !one.policyOff;
+  const listed = (id: string | null) =>
+    books.some((one) => one.id === id && hasFiles(one)) ? id : null;
+  const files = useFileLists([listed(unfolded), listed(open)]);
+  const path = book && hasFiles(book) && file?.book === book.id ? file.path : null;
+  const entry = (one: RunbookView) =>
+    entryOf(
+      one,
+      hasFiles(one) ? branchOf(one, files(one.id), unfolded === one.id, computer) : undefined,
+    );
 
   const viewFolder = async (id?: string) => {
     if (remote) {
@@ -99,17 +123,17 @@ export function RunbooksTab() {
       id: "yours",
       name: m.settingsRunbooksYours(),
       // A project's runbook carries no source, so a view from before lists it with yours.
-      entries: found.filter((one) => one.source !== "builtin" && !one.project).map(entryOf),
+      entries: found.filter((one) => one.source !== "builtin" && !one.project).map(entry),
     },
     {
       id: "builtin",
       name: m.settingsRunbooksBuiltIn(),
-      entries: found.filter((one) => one.source === "builtin").map(entryOf),
+      entries: found.filter((one) => one.source === "builtin").map(entry),
     },
     ...projects.map(([id, name]) => ({
       id: `project:${id}`,
       name: m.settingsRunbooksFromProjectNamed({ project: name }),
-      entries: found.filter((one) => one.project?.id === id).map(entryOf),
+      entries: found.filter((one) => one.project?.id === id).map(entry),
     })),
   ].filter((group) => group.entries.length > 0);
 
@@ -130,9 +154,22 @@ export function RunbooksTab() {
       }}
       status={<SettingError error={saved.error ?? error} surface="runbooks" />}
       open={book ? open : null}
-      onOpen={setOpen}
+      onOpen={(id) => {
+        setFile(null);
+        setOpen(id);
+      }}
+      tree={{
+        shown: path,
+        onShow: (id, row) => {
+          setFile(row === null ? null : { book: id, path: row });
+          if (id !== open) setOpen(id);
+        },
+        onUnfold: (id, unfold) => setUnfolded((was) => (unfold ? id : was === id ? null : was)),
+      }}
       entry={
-        book ? (
+        book && path ? (
+          <RunbookFile key={path} id={book.id} name={runbookName(book)} path={path} />
+        ) : book ? (
           <OpenRunbook
             key={book.id}
             book={book}
@@ -147,7 +184,6 @@ export function RunbooksTab() {
                   }
                 : null
             }
-            files={canOpen && !book.project ? { computer } : null}
           />
         ) : null
       }
@@ -176,7 +212,7 @@ export function RunbooksTab() {
                   />
                 </>
               ),
-              sections: [{ title: m.settingsRunbooksOff(), entries: off.map(entryOf) }],
+              sections: [{ title: m.settingsRunbooksOff(), entries: off.map(entry) }],
             }
           : null
       }
@@ -194,9 +230,10 @@ function markOf(book: RunbookView): ListMark {
 }
 
 /** One line: the name, with Off at its end while it serves nothing (the captain's ask, INF-489). */
-function entryOf(book: RunbookView): ListEntry {
+function entryOf(book: RunbookView, branch: ListBranch | undefined): ListEntry {
   const mark = markOf(book);
   return {
+    branch,
     id: book.id,
     name: runbookName(book),
     mark,
@@ -213,6 +250,24 @@ function entryOf(book: RunbookView): ListEntry {
         : mark === "off"
           ? m.settingsRunbooksOff()
           : undefined,
+  };
+}
+
+/** A runbook's files under its row, as far as they are read. */
+function branchOf(
+  book: RunbookView,
+  list: FileList,
+  unfolded: boolean,
+  computer: string,
+): ListBranch {
+  const name = runbookName(book);
+  return {
+    unfolded,
+    label: filesTitle(computer),
+    rows: list.names ? fileTree(list.names) : null,
+    note: fileListNote(list),
+    foldLabel: m.settingsRunbooksFoldNamed({ name }),
+    unfoldLabel: m.settingsRunbooksUnfoldNamed({ name }),
   };
 }
 
@@ -236,14 +291,11 @@ function OpenRunbook({
   saving,
   save,
   view,
-  files,
 }: {
   book: RunbookView;
   saving: boolean;
   save: (run: () => Promise<RunbookView[]>) => Promise<unknown>;
   view: ViewAction | null;
-  /** The computer whose files the list names, empty on the first mate's own. */
-  files: { computer: string } | null;
 }) {
   const policy = useManagedPolicy();
   const name = runbookName(book);
@@ -354,9 +406,7 @@ function OpenRunbook({
       ) : null}
       <p data-entry-words="">{runbookDescription(book)}</p>
       {book.project && <ProjectRunbookLines book={book} saving={saving} save={save} />}
-      {files && !blocked && !book.error && !book.policyOff && (
-        <RunbookFiles id={book.id} computer={files.computer} />
-      )}
+      <EntryTree />
       {!book.error && (
         <>
           <EntryFacts
@@ -568,7 +618,7 @@ function MakeYourOwn({
           {shown ? m.settingsRunbooksFilesClose() : m.settingsRunbooksOpenFolder()}
         </Button>
       )}
-      {shown && <RunbookFiles id={undefined} computer={computer} />}
+      {shown && <PersonalFiles computer={computer} />}
     </div>
   );
 }

@@ -1,8 +1,11 @@
 import { fileSizeWords } from "@shared/attachments";
 import * as m from "@shared/i18n/messages.generated";
 import { viewableType } from "@shared/viewableFiles";
-import { type CSSProperties, useEffect, useRef, useState } from "react";
+import { type CSSProperties, useEffect, useMemo, useRef, useState } from "react";
 import { Button } from "../design/core/Button";
+import { fileTree } from "./fileTree";
+import { EntryHead, useCloseShown } from "./ListPage";
+import { FolderTree } from "./ListTree";
 import { LABEL_GAP, ROW_GAP, SETTINGS_QUIET_TEXT, SettingError } from "./settingRows";
 
 /** No runbook file loads as a page: even HTML, SVG and panel source open as plain text. */
@@ -40,200 +43,214 @@ function dataAddress(picture: Blob): Promise<string> {
   });
 }
 
-export function RunbookFiles({ id, computer }: { id: string | undefined; computer: string }) {
-  const [files, setFiles] = useState<string[] | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const [pending, setPending] = useState<string | null>(null);
-  const [shown, setShown] = useState<
-    | { name: string; size: number; src: string }
-    | { name: string; size: number; text: string }
-    | null
-  >(null);
-  const opener = useRef<HTMLButtonElement>(null);
-  const reading = useRef<HTMLElement>(null);
-  const request = useRef<AbortController | null>(null);
+/** A runbook folder's file names as it was read: null names are a read still out. */
+export type FileList = { names: string[] | null; failed: boolean };
+
+const UNREAD: FileList = { names: null, failed: false };
+
+/**
+ * The file lists of the folders asked for, by runbook id, the personal folder's
+ * under "". Each is read again when another is asked for, and keeps what it
+ * showed until the new read answers.
+ */
+export function useFileLists(wanted: readonly (string | null)[]): (id: string) => FileList {
+  const [lists, setLists] = useState<Record<string, FileList>>({});
+  const asked = JSON.stringify([...new Set(wanted.filter((id) => id !== null))].sort());
+  useEffect(() => {
+    let current = true;
+    for (const id of JSON.parse(asked) as string[]) {
+      const keep = (list: FileList) => {
+        if (current) setLists((was) => ({ ...was, [id]: list }));
+      };
+      window.infinitary.settings.runbookFiles(id || undefined).then(
+        (names) => keep({ names, failed: false }),
+        () => keep({ names: null, failed: true }),
+      );
+    }
+    return () => {
+      current = false;
+    };
+  }, [asked]);
+  return (id) => lists[id] ?? UNREAD;
+}
+
+/** What is said where a folder has no rows to show. */
+export function fileListNote({ names, failed }: FileList): string | null {
+  if (failed) return m.settingsRunbooksOpenFailed();
+  return names?.length === 0 ? m.settingsRunbooksFilesEmpty() : null;
+}
+
+/** The heading of a folder's files. A window on the first mate's own computer names no other. */
+export function filesTitle(computer: string): string {
+  return computer ? m.settingsRunbooksFilesOn({ computer }) : m.settingsRunbooksFilesHere();
+}
+
+type Shown = { size: number; src: string } | { size: number; text: string };
+
+function useFile(id: string | undefined, path: string) {
+  const [file, setFile] = useState<{ shown: Shown | null; failed: boolean }>({
+    shown: null,
+    failed: false,
+  });
   useEffect(() => {
     const controller = new AbortController();
-    request.current = controller;
-    void window.infinitary.settings.runbookFiles(id).then(
-      (names) => {
-        if (!controller.signal.aborted) setFiles(names);
+    readFile(id, path, controller.signal).then(
+      (read) => {
+        if (controller.signal.aborted) return;
+        const shown =
+          "picture" in read
+            ? { size: read.size, src: read.picture }
+            : { size: read.size, text: read.text };
+        setFile({ shown, failed: false });
       },
       () => {
-        if (!controller.signal.aborted) setError(m.settingsRunbooksOpenFailed());
+        if (!controller.signal.aborted) setFile({ shown: null, failed: true });
       },
     );
     return () => controller.abort();
-  }, [id]);
-  // A picked file takes focus where it shows, so the keys scroll it and Esc puts it away at once.
-  useEffect(() => {
-    if (shown) reading.current?.focus();
-  }, [shown]);
+  }, [id, path]);
+  return file;
+}
 
-  const open = async (name: string, button: HTMLButtonElement) => {
-    const signal = request.current?.signal;
-    if (!signal || pending) return;
-    opener.current = button;
-    setPending(name);
-    setError(null);
-    try {
-      const file = await readFile(id, name, signal);
-      if (!signal.aborted)
-        setShown(
-          "picture" in file
-            ? { name, size: file.size, src: file.picture }
-            : { name, size: file.size, text: file.text },
-        );
-    } catch {
-      if (!signal.aborted) setError(m.settingsRunbooksFileFailed());
-    } finally {
-      if (!signal.aborted) setPending(null);
-    }
-  };
+/** A file's words, or its picture as an image. */
+function FileContent({ path, shown }: { path: string; shown: Shown }) {
+  return "src" in shown ? (
+    <img src={shown.src} alt={path} style={PICTURE} />
+  ) : (
+    <pre
+      // biome-ignore lint/a11y/noNoninteractiveTabindex: Tab reaches the words, to copy them
+      tabIndex={0}
+      data-runbook-reader=""
+      dir="auto"
+      style={TEXT}
+    >
+      {shown.text}
+    </pre>
+  );
+}
+
+/**
+ * A runbook's file, read only, in the place of the runbook's page: its name,
+ * then the folder it is in, its size and Close. Its caller keys it by `path`.
+ */
+export function RunbookFile({ id, name, path }: { id: string; name: string; path: string }) {
+  const close = useCloseShown();
+  const { shown, failed } = useFile(id, path);
+  const parts = path.split("/");
+  const file = parts.pop() as string;
+  return (
+    <div data-setting={`runbook-${id}`}>
+      <section data-runbook-file="" aria-label={path}>
+        <EntryHead
+          name={file}
+          state={[
+            [name, ...parts].join(" / "),
+            shown && fileSizeWords(shown.size),
+            m.settingsRunbooksFileReadOnly(),
+          ]
+            .filter(Boolean)
+            .join(" · ")}
+          actions={
+            <Button size="sm" variant="ghost" data-runbook-file-close="" onClick={close}>
+              {m.settingsRunbooksFileClose()}
+            </Button>
+          }
+        />
+        <div style={{ marginBlockStart: ROW_GAP }}>
+          {shown ? (
+            <FileContent path={path} shown={shown} />
+          ) : failed ? (
+            <SettingError error={m.settingsRunbooksFileFailed()} />
+          ) : (
+            <span>{m.uiButtonPending()}</span>
+          )}
+        </div>
+      </section>
+    </div>
+  );
+}
+
+/**
+ * The personal folder's files, which a window on another computer lists on the
+ * overview. A picked file shows under them until Close or Esc.
+ */
+export function PersonalFiles({ computer }: { computer: string }) {
+  const list = useFileLists([""])("");
+  const rows = useMemo(() => (list.names ? fileTree(list.names) : null), [list.names]);
+  const [path, setPath] = useState<string | null>(null);
+  const box = useRef<HTMLElement>(null);
   const back = () => {
-    setShown(null);
-    opener.current?.focus();
+    box.current
+      ?.querySelector<HTMLElement>(`[data-list-child="${CSS.escape(path ?? "")}"]`)
+      ?.focus();
+    setPath(null);
   };
-  // A window on the first mate's own computer has no other computer to name.
-  const title = computer ? m.settingsRunbooksFilesOn({ computer }) : m.settingsRunbooksFilesHere();
+  const note = fileListNote(list);
   return (
     <section
+      ref={box}
       data-runbook-files=""
-      aria-label={title}
+      aria-label={filesTitle(computer)}
       style={{
-        flex: "0 0 100%",
-        minWidth: 0,
         marginBlockStart: ROW_GAP,
         paddingBlockStart: ROW_GAP,
         borderBlockStart: "1px solid var(--line-1)",
       }}
     >
-      {id && (
-        <div
-          style={{
-            color: SETTINGS_QUIET_TEXT,
-            fontSize: "var(--text-sm)",
-            overflowWrap: "anywhere",
-            marginBlockEnd: LABEL_GAP,
-          }}
-        >
-          {title}
-        </div>
+      {!rows && !note && <span>{m.uiButtonPending()}</span>}
+      {note && <p role="status">{note}</p>}
+      {rows && (
+        <FolderTree nodes={rows} label={filesTitle(computer)} current={path} onPick={setPath} />
       )}
-      {!files && !error && <span>{m.uiButtonPending()}</span>}
-      {files?.length === 0 ? (
-        <span>{m.settingsRunbooksFilesEmpty()}</span>
-      ) : (
-        <div
-          aria-busy={!files && !error}
-          style={{
-            display: "flex",
-            flexWrap: "wrap",
-            gap: LABEL_GAP,
-            maxHeight: "30vh",
-            overflow: "auto",
-            padding: "var(--space-1)",
-          }}
-        >
-          {files?.map((name) => (
-            <Button
-              key={name}
-              size="sm"
-              variant="secondary"
-              pending={pending === name}
-              disabled={pending !== null}
-              aria-pressed={shown?.name === name}
-              style={{
-                whiteSpace: "normal",
-                overflowWrap: "anywhere",
-                maxWidth: "100%",
-                ...(shown?.name === name ? PICKED : {}),
-              }}
-              onClick={(event) => void open(name, event.currentTarget)}
-            >
-              {name}
-            </Button>
-          ))}
-        </div>
-      )}
-      <SettingError error={error} />
-      {shown && (
-        <section
-          data-runbook-file=""
-          aria-label={shown.name}
-          style={{ marginBlockStart: ROW_GAP }}
-          onKeyDown={(event) => {
-            if (event.key !== "Escape") return;
-            // Esc puts the file away before the list page closes the whole entry.
-            event.preventDefault();
-            event.stopPropagation();
-            back();
-          }}
-        >
-          <div
-            style={{
-              display: "flex",
-              alignItems: "center",
-              gap: LABEL_GAP,
-              marginBlockEnd: LABEL_GAP,
-              fontSize: "var(--text-sm)",
-            }}
-          >
-            <span style={{ flex: "1 1 auto", minWidth: 0, overflowWrap: "anywhere" }}>
-              {shown.name}
-            </span>
-            <span style={{ fontFamily: "var(--font-mono)", color: SETTINGS_QUIET_TEXT }}>
-              {fileSizeWords(shown.size)}
-            </span>
-            <Button size="sm" variant="ghost" onClick={back}>
-              {m.settingsRunbooksFileClose()}
-            </Button>
-          </div>
-          {"src" in shown ? (
-            <img
-              ref={(node) => {
-                reading.current = node;
-              }}
-              tabIndex={-1}
-              src={shown.src}
-              alt={shown.name}
-              style={{ ...SHOWN, display: "block", maxWidth: "100%", objectFit: "contain" }}
-            />
-          ) : (
-            <pre
-              ref={(node) => {
-                reading.current = node;
-              }}
-              // biome-ignore lint/a11y/noNoninteractiveTabindex: the keys scroll a long file
-              tabIndex={0}
-              data-runbook-reader=""
-              dir="auto"
-              style={{ ...SHOWN, ...TEXT }}
-            >
-              {shown.text}
-            </pre>
-          )}
-        </section>
-      )}
+      {path && <PersonalFile key={path} path={path} onClose={back} />}
     </section>
   );
 }
 
-/** A picked file stays inside the entry, no taller than most of the window. */
-const SHOWN: CSSProperties = {
-  margin: 0,
-  maxHeight: "60vh",
-  borderRadius: "var(--radius-m)",
-  border: "1px solid var(--line-1)",
-};
+function PersonalFile({ path, onClose }: { path: string; onClose: () => void }) {
+  const { shown, failed } = useFile(undefined, path);
+  return (
+    <section
+      data-runbook-file=""
+      aria-label={path}
+      style={{ marginBlockStart: ROW_GAP }}
+      onKeyDown={(event) => {
+        if (event.key !== "Escape") return;
+        // Esc puts the file away before the list page takes the key.
+        event.preventDefault();
+        event.stopPropagation();
+        onClose();
+      }}
+    >
+      <div
+        style={{
+          display: "flex",
+          alignItems: "center",
+          gap: LABEL_GAP,
+          marginBlockEnd: LABEL_GAP,
+          fontSize: "var(--text-sm)",
+        }}
+      >
+        <span style={{ flex: "1 1 auto", minWidth: 0, overflowWrap: "anywhere" }}>{path}</span>
+        {shown && (
+          <span style={{ fontFamily: "var(--font-mono)", color: SETTINGS_QUIET_TEXT }}>
+            {fileSizeWords(shown.size)}
+          </span>
+        )}
+        <Button size="sm" variant="ghost" onClick={onClose}>
+          {m.settingsRunbooksFileClose()}
+        </Button>
+      </div>
+      {shown && <FileContent path={path} shown={shown} />}
+      {failed && <SettingError error={m.settingsRunbooksFileFailed()} />}
+    </section>
+  );
+}
 
-/** The open list row's ground (`ListPage`, "The list"); a button's words are already at 500. */
-const PICKED: CSSProperties = { background: "var(--accent-dim)" };
+const PICTURE: CSSProperties = { display: "block", maxWidth: "100%" };
 
 const TEXT: CSSProperties = {
-  overflow: "auto",
-  padding: "var(--space-3)",
-  background: "var(--bg-2)",
+  margin: 0,
   whiteSpace: "pre-wrap",
   overflowWrap: "anywhere",
   fontFamily: "var(--font-mono)",

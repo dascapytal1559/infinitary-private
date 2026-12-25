@@ -2620,6 +2620,7 @@
   "settingsRunbooksExampleSkill": "Dej každému členovi posádky dovednost psát poznámky k vydání srozumitelnými slovy.",
   "settingsRunbooksFileClose": "Zavřít",
   "settingsRunbooksFileFailed": "Tento soubor se nepodařilo přečíst. Otevřete složku znovu a zkuste to ještě jednou.",
+  "settingsRunbooksFileReadOnly": "Jen ke čtení",
   "settingsRunbooksFilesClose": "Zavřít soubory",
   "settingsRunbooksFilesEmpty": "Tato složka je prázdná.",
   "settingsRunbooksFilesHere": "Soubory · Jen ke čtení",
@@ -2631,6 +2632,7 @@
     "many": "Hledat v {count} postupu",
     "other": "Hledat v {count} postupech"
   },
+  "settingsRunbooksFoldNamed": "Sbalit soubory: {name}",
   "settingsRunbooksFolder": "Vaše složka postupů",
   "settingsRunbooksFolderHere": "Tady jsou postupy, které pro vás první důstojník vytvoří nebo zkopíruje.",
   "settingsRunbooksFolderRemote": "Vaše složka postupů je na počítači {computer}. Postupy otevřete a prohlédnete tam.",
@@ -2672,6 +2674,7 @@
   "settingsRunbooksReplacedByPolicy": "Vypnuto: vaše organizace místo něj ponechává zapnutý postup {name}. Zde to nelze změnit.",
   "settingsRunbooksSkills": "Dovednosti",
   "settingsRunbooksUnavailable": "Nedostupné",
+  "settingsRunbooksUnfoldNamed": "Rozbalit soubory: {name}",
   "settingsRunbooksView": "Zobrazit",
   "settingsRunbooksViewLabel": "Zobrazit {name}",
   "settingsRunbooksYours": "Vaše",

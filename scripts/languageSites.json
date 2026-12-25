@@ -251,6 +251,7 @@
           "en-XA home/knowledge-new-rule-while-editing",
           "en-XA home/settings-knowledge-one-scroll",
           "en-XA home/settings-runbook-files",
+          "en-XA home/settings-runbook-tree",
           "en-XA home/side-off-pill",
           "pl home/card-action-feedback-accounts",
           "pl home/card-overlay-message-alone",
@@ -2636,6 +2637,7 @@
           "ar-XB home/knowledge-new-rule-while-editing",
           "ar-XB home/settings-knowledge-one-scroll",
           "ar-XB home/settings-runbook-files",
+          "ar-XB home/settings-runbook-tree",
           "ar-XB home/side-off-pill",
           "en-XA home/card-overlay-message-alone",
           "en-XA home/language-record",
@@ -2650,6 +2652,7 @@
           "pl home/knowledge-new-rule-while-editing",
           "pl home/settings-knowledge-one-scroll",
           "pl home/settings-runbook-files",
+          "pl home/settings-runbook-tree",
           "pl home/side-off-pill"
         ],
         "issues": [

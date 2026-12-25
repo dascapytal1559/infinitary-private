@@ -7675,10 +7675,12 @@
 "settingsRunbooksExampleSkill" = "Daj każdemu członkowi załogi umiejętność pisania informacji o wydaniu prostymi słowami.";
 "settingsRunbooksFileClose" = "Zamknij";
 "settingsRunbooksFileFailed" = "Nie można odczytać tego pliku. Otwórz folder ponownie i spróbuj jeszcze raz.";
+"settingsRunbooksFileReadOnly" = "Tylko do odczytu";
 "settingsRunbooksFilesClose" = "Zamknij pliki";
 "settingsRunbooksFilesEmpty" = "Ten folder jest pusty.";
 "settingsRunbooksFilesHere" = "Pliki · Tylko do odczytu";
 "settingsRunbooksFilesOn" = "Pliki na komputerze %1$@ · Tylko do odczytu";
+"settingsRunbooksFoldNamed" = "Zwiń pliki: %1$@";
 "settingsRunbooksFolder" = "Twój folder procedur";
 "settingsRunbooksFolderHere" = "Tu trafiają procedury, które pierwszy oficer tworzy lub kopiuje dla ciebie.";
 "settingsRunbooksFolderRemote" = "Twój folder procedur jest na komputerze %1$@. Tam otwieraj i przeglądaj procedury.";
@@ -7720,6 +7722,7 @@
 "settingsRunbooksReplacedByPolicy" = "Wyłączona: twoja organizacja utrzymuje w jej miejscu włączoną procedurę %1$@. Nie można tego zmienić tutaj.";
 "settingsRunbooksSkills" = "Umiejętności";
 "settingsRunbooksUnavailable" = "Niedostępna";
+"settingsRunbooksUnfoldNamed" = "Rozwiń pliki: %1$@";
 "settingsRunbooksView" = "Pokaż";
 "settingsRunbooksViewLabel" = "Pokaż procedurę %1$@";
 "settingsRunbooksYours" = "Twoje";

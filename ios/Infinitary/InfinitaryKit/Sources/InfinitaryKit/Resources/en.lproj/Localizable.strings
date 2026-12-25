@@ -7675,10 +7675,12 @@
 "settingsRunbooksExampleSkill" = "Give every crewmate a skill for writing release notes in plain words.";
 "settingsRunbooksFileClose" = "Close";
 "settingsRunbooksFileFailed" = "Could not read this file. Open the folder again and try again.";
+"settingsRunbooksFileReadOnly" = "Read only";
 "settingsRunbooksFilesClose" = "Close files";
 "settingsRunbooksFilesEmpty" = "This folder is empty.";
 "settingsRunbooksFilesHere" = "Files · Read only";
 "settingsRunbooksFilesOn" = "Files on %1$@ · Read only";
+"settingsRunbooksFoldNamed" = "Fold the files of %1$@";
 "settingsRunbooksFolder" = "Your runbooks folder";
 "settingsRunbooksFolderHere" = "Runbooks the first mate makes or copies for you live here.";
 "settingsRunbooksFolderRemote" = "Your runbooks folder is on %1$@. Open and view runbooks there.";
@@ -7720,6 +7722,7 @@
 "settingsRunbooksReplacedByPolicy" = "Off: your organization keeps the %1$@ runbook on in its place. It cannot be changed here.";
 "settingsRunbooksSkills" = "Skills";
 "settingsRunbooksUnavailable" = "Unavailable";
+"settingsRunbooksUnfoldNamed" = "Unfold the files of %1$@";
 "settingsRunbooksView" = "View";
 "settingsRunbooksViewLabel" = "View %1$@";
 "settingsRunbooksYours" = "Yours";

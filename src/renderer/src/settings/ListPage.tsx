@@ -2,11 +2,13 @@ import { formatNumber } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
 import {
   type CSSProperties,
+  createContext,
   Fragment,
   type KeyboardEvent,
   type ReactNode,
   type RefObject,
   useCallback,
+  useContext,
   useEffect,
   useId,
   useLayoutEffect,
@@ -15,13 +17,22 @@ import {
 } from "react";
 import { mainMessageRefusal } from "../app/composer";
 import { useShellStore } from "../app/store";
-import { Button, IconButton, Input } from "../design";
+import { Button, IconButton, Input, PanelExpandChevron } from "../design";
 import { useOverflowTitle } from "../design/core/overflowTitle";
 import { focusWithRing } from "../design/focus";
 import { fittingWords } from "./fittingWords";
 import { ListDivider } from "./ListDivider";
+import {
+  type ListBranch,
+  type ListNode,
+  nodeKey,
+  TreeList,
+  type TreeRows,
+  treeStep,
+  type Walked,
+  walkNodes,
+} from "./ListTree";
 import { BOTH_SIDES_PX, clampListWidth, useListWidth } from "./listWidth";
-import { rowStep } from "./panelsWords";
 import "./listPage.css";
 
 /**
@@ -51,6 +62,8 @@ export type ListEntry = {
   description?: string;
   /** A page's own names for the entry's row in the list, which its journeys find it by. */
   attributes?: Record<`data-${string}`, string>;
+  /** Rows that unfold under the entry's row, on a page that has a `tree`. */
+  branch?: ListBranch | undefined;
 };
 
 export type ListGroup = {
@@ -60,6 +73,23 @@ export type ListGroup = {
   /** The only group, named by what the page shows: its head is left out, and its name labels its rows. */
   bare?: boolean;
 };
+
+/** What a page does for the rows under its entries' rows. */
+export type ListTreeActions = {
+  /** The row under the open entry whose page stands in the entry's place. */
+  shown: string | null;
+  onShow: (entry: string, row: string | null) => void;
+  onUnfold: (entry: string, unfolded: boolean) => void;
+};
+
+/** The open entry's rows, for a page with one side, which shows them on the entry. */
+type EntryRows = TreeRows & { branch: ListBranch };
+
+const EntryRowsContext = createContext<EntryRows | null>(null);
+const CloseShownContext = createContext<() => void>(() => {});
+
+/** Closes the row shown in the entry's place, and lands on that row. */
+export const useCloseShown = () => useContext(CloseShownContext);
 
 export type ListOverview = {
   title: string;
@@ -136,6 +166,7 @@ export function ListPage({
   onOpen,
   entry,
   overview,
+  tree,
 }: {
   /** The section's own id. */
   id: string;
@@ -175,6 +206,8 @@ export function ListPage({
   entry: ReactNode | null;
   /** Null while there is nothing to say yet. */
   overview: ListOverview | null;
+  /** Given by a page whose entries have a `branch`. */
+  tree?: ListTreeActions;
 }) {
   const page = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
@@ -185,6 +218,8 @@ export function ListPage({
   const [pageWidth, setPageWidth] = useState(0);
   const { width, setWidth } = useListWidth();
   const [focused, setFocused] = useState<string | null>(null);
+  // The folders folded away, kept while the page is shown.
+  const [shut, setShut] = useState<ReadonlySet<string>>(() => new Set());
 
   useLayoutEffect(() => {
     const box = page.current;
@@ -204,12 +239,33 @@ export function ListPage({
   const opened = entry !== null;
   const showsList = !narrow || !opened;
   const listWidth = clampListWidth(width, pageWidth);
-  const order = groups.flatMap((group) => group.entries.map((one) => one.id));
+  const entries = groups.flatMap((group) => group.entries);
+  const order = entries.map((one) => one.id);
+  const walk: Walked[] = entries.flatMap(({ id: entry, branch }) => {
+    if (!branch || narrow) return [{ key: entry, entry }];
+    return [
+      { key: entry, entry, unfolded: branch.unfolded },
+      ...(branch.unfolded && branch.rows ? walkNodes(entry, branch.rows, shut) : []),
+    ];
+  });
+  const shown = tree && open !== null ? tree.shown : null;
+  const current = open !== null && shown !== null ? nodeKey(open, shown) : null;
   const stop =
-    [focused, open].find((one) => one !== null && order.includes(one)) ?? order[0] ?? null;
+    [focused, current, open].find((one) => walk.some((row) => row.key === one)) ??
+    walk[0]?.key ??
+    null;
+  // A shown row that is folded away leaves its entry's row lit in its place.
+  const lit = current !== null && walk.some((row) => row.key === current) ? current : open;
 
-  const rowOf = (row: string) =>
-    scroller.current?.querySelector<HTMLElement>(`[data-list-row="${CSS.escape(row)}"]`) ?? null;
+  const rowOf = (key: string) => {
+    const [entry = "", node] = key.split("\u0000");
+    return node === undefined
+      ? (scroller.current?.querySelector<HTMLElement>(`[data-list-row="${CSS.escape(entry)}"]`) ??
+          null)
+      : (page.current?.querySelector<HTMLElement>(
+          `[data-list-of="${CSS.escape(entry)}"][data-list-child="${CSS.escape(node)}"]`,
+        ) ?? null);
+  };
   const goToRow = (row: string, focus: typeof focusWithRing) => {
     const to = rowOf(row);
     if (!to) return false;
@@ -220,7 +276,7 @@ export function ListPage({
 
   // Where focus goes once an entry opened or closed under it has been drawn:
   // what had it may be gone, and a control that is gone leaves focus nowhere.
-  const landing = useRef<{ row: string } | "back" | null>(null);
+  const landing = useRef<{ row: string; else?: string } | "back" | null>(null);
   useLayoutEffect(() => {
     const to = landing.current;
     landing.current = null;
@@ -228,15 +284,86 @@ export function ListPage({
     if (to === "back")
       page.current?.querySelector<HTMLElement>("[data-list-back]")?.focus({ preventScroll: true });
     // A press lands here as a key does, so the browser says whether a ring shows.
-    else if (!goToRow(to.row, (row, options) => row.focus(options))) findField.current?.focus();
+    else if (
+      !goToRow(to.row, (row, options) => row.focus(options)) &&
+      !(to.else && goToRow(to.else, (row, options) => row.focus(options)))
+    )
+      findField.current?.focus();
   });
-  // The open entry's row is in sight as the page opens, and once its rows are read.
+  // The open entry's row, or the one shown under it, is in sight as the page
+  // opens, and once its rows are read.
   const drawn = open !== null && showsList && order.includes(open);
-  // biome-ignore lint/correctness/useExhaustiveDependencies: the row is found by the open id once it is drawn
+  // biome-ignore lint/correctness/useExhaustiveDependencies: the row is found by its key once it is drawn
   useLayoutEffect(() => {
-    if (drawn && open !== null) rowOf(open)?.scrollIntoView({ block: "nearest" });
-  }, [drawn, open]);
+    if (drawn && lit !== null) rowOf(lit)?.scrollIntoView({ block: "nearest" });
+  }, [drawn, lit]);
+  // What takes the entry's place under the same entry is read from its top.
+  const side = useRef<HTMLDivElement>(null);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: a new shown row is a new page
+  useLayoutEffect(() => {
+    if (side.current) side.current.scrollTop = 0;
+  }, [shown]);
 
+  // A row the person pressed stays where it was on the screen when rows above
+  // it fold. Where the list cannot scroll that far, blank room is added at
+  // that end until it is scrolled out of sight.
+  const pressed = useRef<{ key: string; top: number } | null>(null);
+  const above = useRef<HTMLDivElement>(null);
+  const below = useRef<HTMLDivElement>(null);
+  const offset = (row: HTMLElement) =>
+    row.getBoundingClientRect().top - (scroller.current?.getBoundingClientRect().top ?? 0);
+  const keep = (key: string) => {
+    const row = rowOf(key);
+    if (row && scroller.current?.contains(row)) pressed.current = { key, top: offset(row) };
+  };
+  const roomOf = (box: RefObject<HTMLDivElement | null>) => box.current?.offsetHeight ?? 0;
+  const setRoom = (box: RefObject<HTMLDivElement | null>, px: number) => {
+    if (box.current) box.current.style.height = `${Math.max(0, px)}px`;
+  };
+  useLayoutEffect(() => {
+    const kept = pressed.current;
+    pressed.current = null;
+    const list = scroller.current;
+    const row = kept && rowOf(kept.key);
+    if (!kept || !list || !row) return;
+    const moved = offset(row) - kept.top;
+    if (Math.abs(moved) < 0.5) return;
+    const want = list.scrollTop + moved;
+    if (want < 0) setRoom(above, roomOf(above) - want);
+    const short = want - (list.scrollHeight - list.clientHeight);
+    if (short > 0) setRoom(below, roomOf(below) + short);
+    list.scrollTop = Math.max(0, want);
+  });
+  const dropRoom = () => {
+    const list = scroller.current;
+    if (!list) return;
+    const top = roomOf(above);
+    if (top > 0 && list.scrollTop >= top) {
+      const at = list.scrollTop - top;
+      setRoom(above, 0);
+      list.scrollTop = at;
+    }
+    const bottom = roomOf(below);
+    if (bottom > 0 && list.scrollTop + list.clientHeight <= list.scrollHeight - bottom)
+      setRoom(below, 0);
+  };
+  // biome-ignore lint/correctness/useExhaustiveDependencies: a new Find lists other rows
+  useLayoutEffect(() => {
+    setRoom(above, 0);
+    setRoom(below, 0);
+  }, [find.value]);
+
+  const fold = (row: Walked, unfolded: boolean) => {
+    keep(row.key);
+    if (!row.node) tree?.onUnfold(row.entry, unfolded);
+    else
+      setShut((was) => {
+        const next = new Set(was);
+        if (unfolded) next.delete(row.key);
+        else next.add(row.key);
+        return next;
+      });
+  };
   const openFrom = (row: string) => {
     if (narrow) landing.current = "back";
     onOpen(row);
@@ -245,23 +372,58 @@ export function ListPage({
     if (open !== null) landing.current = { row: open };
     onOpen(null);
   };
+  const closeShown = () => {
+    if (open === null || shown === null) return;
+    landing.current = { row: nodeKey(open, shown), else: open };
+    tree?.onShow(open, null);
+  };
   const onEscape = (event: KeyboardEvent<HTMLDivElement>) => {
     if (event.key !== "Escape" || event.defaultPrevented || event.nativeEvent.isComposing) return;
     if (event.target === findField.current && find.value) find.onChange("");
+    else if (opened && shown !== null) closeShown();
     else if (opened) close();
     else return;
     event.preventDefault();
     // The window's own Escape (App.tsx) closes Settings whatever was prevented.
     event.stopPropagation();
   };
-  const onRowKey = (event: KeyboardEvent, row: string) => {
-    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
-    const next = rowStep(event.key, order, row);
-    if (next === null) return;
+  // Takes a key's step among `rows`; with both sides in sight a step opens what it lands on.
+  const onTreeKey = (event: KeyboardEvent, rows: readonly Walked[], key: string) => {
+    const step = treeStep(event, rows, key);
+    if (step === null) return;
     event.preventDefault();
-    goToRow(next, focusWithRing);
-    if (!narrow) onOpen(next);
+    if ("fold" in step) return fold(step.fold, step.unfolded);
+    goToRow(step.to, focusWithRing);
+    const to = rows.find((one) => one.key === step.to);
+    if (narrow || !to) return;
+    if (!to.node) onOpen(to.entry);
+    else if (!to.node.rows) tree?.onShow(to.entry, to.node.id);
   };
+  const pick = (entry: string, key: string, node: ListNode) => {
+    if (node.rows) fold({ key, entry, node }, shut.has(key));
+    else {
+      if (narrow) landing.current = "back";
+      else keep(key);
+      tree?.onShow(entry, node.id);
+    }
+  };
+  const treeRows = (entry: string, rows: readonly Walked[], at: string | null): TreeRows => ({
+    entry,
+    shut,
+    stop: at,
+    current: narrow ? null : lit,
+    onPick: (key, node) => pick(entry, key, node),
+    onFocus: setFocused,
+    onKeyDown: (event, key) => onTreeKey(event, rows, key),
+  });
+
+  const branch = entries.find((one) => one.id === open)?.branch;
+  let entryRows: EntryRows | null = null;
+  if (narrow && open !== null && branch) {
+    const rows = walkNodes(open, branch.rows ?? [], shut);
+    const at = rows.some((one) => one.key === focused) ? focused : (rows[0]?.key ?? null);
+    entryRows = { branch, ...treeRows(open, rows, at) };
+  }
 
   const row = (one: ListEntry, props: Omit<RowProps, "entry" | "lang" | "room">) => (
     <Row key={one.id} entry={one} lang={lang} room={narrow ? pageWidth : listWidth} {...props} />
@@ -272,6 +434,7 @@ export function ListPage({
       row={(one) =>
         row(one, {
           onPick: () => {
+            if (!narrow && one.branch) tree?.onUnfold(one.id, true);
             if (!narrow) landing.current = { row: one.id };
             openFrom(one.id);
           },
@@ -331,24 +494,43 @@ export function ListPage({
           <div role="status" data-list-status="">
             {status}
           </div>
+          {/* biome-ignore lint/a11y/noStaticElementInteractions: a scroll only gives blank room back */}
           <div
             ref={scroller}
             data-list-scroll=""
+            data-list-branches={tree && !narrow ? "" : undefined}
             data-list-held={held ? "" : undefined}
             inert={held}
+            onScroll={tree ? dropRoom : undefined}
           >
+            {tree && <div ref={above} aria-hidden="true" />}
             {groups.map((group) => (
               <Group key={group.id} group={group} lang={lang}>
-                {group.entries.map((one) =>
-                  row(one, {
+                {group.entries.map((one) => {
+                  const under = narrow ? undefined : one.branch;
+                  return row(one, {
                     listed: true,
-                    open: !narrow && one.id === open,
+                    open: !narrow && one.id === lit,
+                    within: !narrow && one.id === open && lit !== open,
                     tabIndex: one.id === stop ? 0 : -1,
                     onFocus: () => setFocused(one.id),
-                    onKeyDown: (event) => onRowKey(event, one.id),
-                    onPick: () => openFrom(one.id),
-                  }),
-                )}
+                    onKeyDown: (event) => onTreeKey(event, walk, one.id),
+                    onPick: () => {
+                      if (under) {
+                        keep(one.id);
+                        tree?.onUnfold(one.id, true);
+                      }
+                      openFrom(one.id);
+                    },
+                    ...(under
+                      ? {
+                          branch: under,
+                          rows: treeRows(one.id, walk, stop),
+                          onFold: () => fold({ key: one.id, entry: one.id }, !under.unfolded),
+                        }
+                      : {}),
+                  });
+                })}
               </Group>
             ))}
             {order.length === 0 && empty && (
@@ -358,12 +540,13 @@ export function ListPage({
             )}
             {foot}
             {narrow && !find.value && facts}
+            {tree && <div ref={below} aria-hidden="true" />}
           </div>
         </section>
       )}
       {!narrow && <ListDivider pageWidth={pageWidth} width={listWidth} onWidth={setWidth} />}
       {(!narrow || opened) && (
-        <div data-list-entry="" data-list-held={held ? "" : undefined} inert={held}>
+        <div ref={side} data-list-entry="" data-list-held={held ? "" : undefined} inert={held}>
           <div data-list-entry-body="">
             {opened ? (
               <Fragment key={open}>
@@ -382,7 +565,9 @@ export function ListPage({
                     {title}
                   </Button>
                 )}
-                {entry}
+                <CloseShownContext value={closeShown}>
+                  <EntryRowsContext value={entryRows}>{entry}</EntryRowsContext>
+                </CloseShownContext>
               </Fragment>
             ) : (
               facts
@@ -431,13 +616,32 @@ type RowProps = {
   /** In the list, not the overview: only there the row carries its page's own names. */
   listed?: boolean;
   open?: boolean;
+  /** A row under it is the one shown. */
+  within?: boolean;
+  branch?: ListBranch;
+  rows?: TreeRows;
+  onFold?: () => void;
   tabIndex?: number;
   onPick: () => void;
   onFocus?: () => void;
   onKeyDown?: (event: KeyboardEvent) => void;
 };
 
-function Row({ entry, lang, room, listed, open, tabIndex, onPick, onFocus, onKeyDown }: RowProps) {
+function Row({
+  entry,
+  lang,
+  room,
+  listed,
+  open,
+  within,
+  branch,
+  rows,
+  onFold,
+  tabIndex,
+  onPick,
+  onFocus,
+  onKeyDown,
+}: RowProps) {
   const ids = useId();
   const name = useOverflowTitle(entry.name);
   const whole = entry.line?.wordings[0];
@@ -451,6 +655,8 @@ function Row({ entry, lang, room, listed, open, tabIndex, onPick, onFocus, onKey
         aria-labelledby={ids}
         aria-description={said || undefined}
         aria-current={open ? "true" : undefined}
+        aria-expanded={branch?.unfolded}
+        data-within={within ? "" : undefined}
         tabIndex={tabIndex}
         onClick={onPick}
         onFocus={onFocus}
@@ -469,7 +675,55 @@ function Row({ entry, lang, room, listed, open, tabIndex, onPick, onFocus, onKey
           </span>
         )}
       </button>
+      {branch && (
+        <button
+          type="button"
+          data-list-fold=""
+          data-busy={branch.unfolded && !branch.rows && !branch.note ? "" : undefined}
+          aria-label={branch.unfolded ? branch.foldLabel : branch.unfoldLabel}
+          aria-expanded={branch.unfolded}
+          tabIndex={-1}
+          // Focus stays on the row it was on, where the keys walk from.
+          onMouseDown={(event) => event.preventDefault()}
+          onClick={onFold}
+        >
+          <PanelExpandChevron collapsed={!branch.unfolded} />
+        </button>
+      )}
+      {branch?.unfolded && rows && <Branch branch={branch} rows={rows} />}
     </li>
+  );
+}
+
+function Branch({ branch, rows }: { branch: ListBranch; rows: TreeRows }) {
+  return (
+    <>
+      {branch.rows && branch.rows.length > 0 && (
+        <TreeList {...rows} nodes={branch.rows} label={branch.label} />
+      )}
+      {branch.note && (
+        <p role="status" data-list-note="">
+          {branch.note}
+        </p>
+      )}
+    </>
+  );
+}
+
+/**
+ * The open entry's rows on the entry itself, under their label, where the page
+ * has one side; with both sides in sight the list holds them, and this draws
+ * nothing.
+ */
+export function EntryTree() {
+  const rows = useContext(EntryRowsContext);
+  if (!rows) return null;
+  const { branch, ...tree } = rows;
+  return (
+    <section data-list-entry-tree="" aria-label={branch.label}>
+      <h3>{branch.label}</h3>
+      <Branch branch={branch} rows={tree} />
+    </section>
   );
 }
 

@@ -525,6 +525,11 @@ The page takes back the screen's padding and what a wide window leaves beside th
   It also empties Find through the setter the page gave `useOpenEntry`, since a page under 720 px draws its overview only while Find is empty.
 - **Row lines.**
   `fittingWords.ts` measures a second line's wordings against the row's own room and draws the longest that fits, again when the width or a font changes.
+- **Rows under a row.**
+  An entry may carry a `branch`, the rows that unfold under its row, on a page that gives `tree`: which row is shown in the entry's place, and what showing one and unfolding an entry do.
+  The page says which entry is unfolded, and the part keeps the folders folded away while it is shown; `ListTree.tsx` draws the rows, walks them by keys and holds `treeStep`, and `fileTree.ts` nests a folder's file names.
+  `EntryTree`, placed by the page's open entry, draws the same rows there where the page has one side, `FolderTree` draws rows that stand under no entry, and `useCloseShown` closes a shown row from the page's own Close.
+  A pressed row keeps its place on the screen: where the list cannot scroll far enough after rows above it fold, blank room stands at that end until it is scrolled out of sight.
 - **Scrolling.**
   A wheel over either side moves that side alone, and neither side bounces at its ends (`overscroll-behavior: none`): Chromium bounces an inner scroller that keeps its overscroll, and a wheel back up while that bounce runs would leave the side a few px short of its top.
   The window's own page does not bounce either, as Electron leaves it.

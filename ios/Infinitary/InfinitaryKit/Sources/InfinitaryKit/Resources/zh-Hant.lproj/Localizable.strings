@@ -7675,10 +7675,12 @@
 "settingsRunbooksExampleSkill" = "給每位船員一項用平實語言寫發行說明的技能。";
 "settingsRunbooksFileClose" = "關閉";
 "settingsRunbooksFileFailed" = "無法讀取此檔案。請重新開啟資料夾後再試。";
+"settingsRunbooksFileReadOnly" = "唯讀";
 "settingsRunbooksFilesClose" = "關閉檔案";
 "settingsRunbooksFilesEmpty" = "此資料夾是空的。";
 "settingsRunbooksFilesHere" = "檔案 · 唯讀";
 "settingsRunbooksFilesOn" = "%1$@ 上的檔案 · 唯讀";
+"settingsRunbooksFoldNamed" = "摺疊%1$@的檔案";
 "settingsRunbooksFolder" = "你的作業手冊資料夾";
 "settingsRunbooksFolderHere" = "大副為你製作或複製的作業手冊都放在這裡。";
 "settingsRunbooksFolderRemote" = "你的作業手冊資料夾在 %1$@ 上。請在那裡開啟和檢視作業手冊。";
@@ -7720,6 +7722,7 @@
 "settingsRunbooksReplacedByPolicy" = "已關閉：你的組織保持「%1$@」作業手冊開啟以取代它。無法在此變更。";
 "settingsRunbooksSkills" = "技能";
 "settingsRunbooksUnavailable" = "無法使用";
+"settingsRunbooksUnfoldNamed" = "展開%1$@的檔案";
 "settingsRunbooksView" = "檢視";
 "settingsRunbooksViewLabel" = "檢視 %1$@";
 "settingsRunbooksYours" = "你的";

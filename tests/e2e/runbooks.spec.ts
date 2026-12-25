@@ -262,7 +262,8 @@ test("open Runbooks and its folders by keyboard without exposing built-ins for e
 
 // Intent: INF-589's row 23, the captain's "Run Books should use its own viewer, much like the other
 // registry pages", and the bug it met: a runbook's picture opened at a blob: address, which the
-// window's content policy refuses, so the picture never drew.
+// window's content policy refuses, so the picture never drew. INF-971's approved plan lists the
+// file in the runbook's tree in the list, and shows it in the place of the runbook's page.
 test("a runbook's picture shows as an image in its Settings entry", async () => {
   const userDataDir = scratchDir("inf-runbook-picture-journey-");
   const folder = join(appPathsFor(userDataDir).personalWorkspaceDir, "runbooks", "personas");
@@ -273,9 +274,12 @@ test("a runbook's picture shows as an image in its Settings entry", async () => 
   const at = await launchApp({ userDataDir, withMockProvider: true });
   try {
     await runFromSearch(at.app, at.page, "settings.runbooks");
-    const files = (await runbookEntry(at.page, "personas")).getByRole("region", { name: /^Files/ });
-    await files.getByRole("button", { name: "icon.png", exact: true }).click();
-    const picture = files
+    const entry = await runbookEntry(at.page, "personas");
+    await settingsSection(at.page, "runbooks")
+      .getByRole("list", { name: /^Files/ })
+      .getByRole("button", { name: "icon.png", exact: true })
+      .click();
+    const picture = entry
       .getByRole("region", { name: "icon.png", exact: true })
       .getByRole("img", { name: "icon.png" });
     await expect

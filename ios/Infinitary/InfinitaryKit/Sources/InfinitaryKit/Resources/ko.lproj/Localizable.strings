@@ -7677,10 +7677,12 @@
 "settingsRunbooksExampleSkill" = "모든 선원에게 릴리스 노트를 쉬운 말로 쓰는 스킬을 줘.";
 "settingsRunbooksFileClose" = "닫기";
 "settingsRunbooksFileFailed" = "파일을 읽을 수 없어요. 폴더를 다시 열고 시도해 보세요.";
+"settingsRunbooksFileReadOnly" = "읽기 전용";
 "settingsRunbooksFilesClose" = "파일 닫기";
 "settingsRunbooksFilesEmpty" = "폴더가 비어 있어요.";
 "settingsRunbooksFilesHere" = "파일 · 읽기 전용";
 "settingsRunbooksFilesOn" = "%1$@의 파일 · 읽기 전용";
+"settingsRunbooksFoldNamed" = "%1$@의 파일 접기";
 "settingsRunbooksFolder" = "내 런북 폴더";
 "settingsRunbooksFolderHere" = "일등항해사가 만들거나 복사해 준 런북이 여기에 있어요.";
 "settingsRunbooksFolderRemote" = "런북 폴더는 %1$@에 있어요. 런북은 그곳에서 열어 보세요.";
@@ -7722,6 +7724,7 @@
 "settingsRunbooksReplacedByPolicy" = "꺼짐: 조직이 대신 %1$@ 런북을 켜 두었어요. 여기서는 바꿀 수 없어요.";
 "settingsRunbooksSkills" = "스킬";
 "settingsRunbooksUnavailable" = "사용할 수 없음";
+"settingsRunbooksUnfoldNamed" = "%1$@의 파일 펼치기";
 "settingsRunbooksView" = "보기";
 "settingsRunbooksViewLabel" = "%1$@ 보기";
 "settingsRunbooksYours" = "내 런북";

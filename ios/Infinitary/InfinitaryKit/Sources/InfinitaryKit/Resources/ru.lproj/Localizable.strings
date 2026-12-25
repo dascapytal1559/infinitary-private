@@ -7675,10 +7675,12 @@
 "settingsRunbooksExampleSkill" = "Дай каждому члену экипажа навык писать заметки о выпуске простыми словами.";
 "settingsRunbooksFileClose" = "Закрыть";
 "settingsRunbooksFileFailed" = "Не удалось прочитать файл. Заново откройте папку и повторите попытку.";
+"settingsRunbooksFileReadOnly" = "Только чтение";
 "settingsRunbooksFilesClose" = "Закрыть файлы";
 "settingsRunbooksFilesEmpty" = "Папка пуста.";
 "settingsRunbooksFilesHere" = "Файлы · Только чтение";
 "settingsRunbooksFilesOn" = "Файлы на компьютере %1$@ · Только чтение";
+"settingsRunbooksFoldNamed" = "Свернуть файлы: %1$@";
 "settingsRunbooksFolder" = "Ваша папка руководств";
 "settingsRunbooksFolderHere" = "Здесь хранятся руководства, которые старпом создаёт или копирует для вас.";
 "settingsRunbooksFolderRemote" = "Ваша папка руководств находится на компьютере %1$@. Открывайте и просматривайте руководства там.";
@@ -7720,6 +7722,7 @@
 "settingsRunbooksReplacedByPolicy" = "Выключено: ваша организация держит включённым руководство «%1$@» вместо него. Здесь это изменить нельзя.";
 "settingsRunbooksSkills" = "Навыки";
 "settingsRunbooksUnavailable" = "Недоступно";
+"settingsRunbooksUnfoldNamed" = "Развернуть файлы: %1$@";
 "settingsRunbooksView" = "Просмотреть";
 "settingsRunbooksViewLabel" = "Просмотреть руководство %1$@";
 "settingsRunbooksYours" = "Ваши";

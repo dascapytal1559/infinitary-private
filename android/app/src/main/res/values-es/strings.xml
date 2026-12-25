@@ -9158,6 +9158,7 @@
     <string name="settingsRunbooksExampleSkill">Da a cada tripulante una habilidad para escribir notas de versión con palabras sencillas.</string>
     <string name="settingsRunbooksFileClose">Cerrar</string>
     <string name="settingsRunbooksFileFailed">No se pudo leer este archivo. Vuelve a abrir la carpeta e inténtalo de nuevo.</string>
+    <string name="settingsRunbooksFileReadOnly">Solo lectura</string>
     <string name="settingsRunbooksFilesClose">Cerrar archivos</string>
     <string name="settingsRunbooksFilesEmpty">Esta carpeta está vacía.</string>
     <string name="settingsRunbooksFilesHere">Archivos · Solo lectura</string>
@@ -9167,6 +9168,7 @@
         <item quantity="many">Buscar en %1$s de manuales</item>
         <item quantity="other">Buscar en %1$s manuales</item>
     </plurals>
+    <string name="settingsRunbooksFoldNamed">Plegar los archivos de %1$s</string>
     <string name="settingsRunbooksFolder">Tu carpeta de manuales</string>
     <string name="settingsRunbooksFolderHere">Aquí se guardan los manuales que el primer oficial crea o copia para ti.</string>
     <string name="settingsRunbooksFolderRemote">Tu carpeta de manuales está en %1$s. Abre y consulta los manuales allí.</string>
@@ -9208,6 +9210,7 @@
     <string name="settingsRunbooksReplacedByPolicy">Desactivado: tu organización mantiene activado el manual %1$s en su lugar. No se puede cambiar aquí.</string>
     <string name="settingsRunbooksSkills">Habilidades</string>
     <string name="settingsRunbooksUnavailable">No disponible</string>
+    <string name="settingsRunbooksUnfoldNamed">Desplegar los archivos de %1$s</string>
     <string name="settingsRunbooksView">Ver</string>
     <string name="settingsRunbooksViewLabel">Ver %1$s</string>
     <string name="settingsRunbooksYours">Tuyos</string>

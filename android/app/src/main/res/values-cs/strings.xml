@@ -9454,6 +9454,7 @@
     <string name="settingsRunbooksExampleSkill">Dej každému členovi posádky dovednost psát poznámky k vydání srozumitelnými slovy.</string>
     <string name="settingsRunbooksFileClose">Zavřít</string>
     <string name="settingsRunbooksFileFailed">Tento soubor se nepodařilo přečíst. Otevřete složku znovu a zkuste to ještě jednou.</string>
+    <string name="settingsRunbooksFileReadOnly">Jen ke čtení</string>
     <string name="settingsRunbooksFilesClose">Zavřít soubory</string>
     <string name="settingsRunbooksFilesEmpty">Tato složka je prázdná.</string>
     <string name="settingsRunbooksFilesHere">Soubory · Jen ke čtení</string>
@@ -9464,6 +9465,7 @@
         <item quantity="many">Hledat v %1$s postupu</item>
         <item quantity="other">Hledat v %1$s postupech</item>
     </plurals>
+    <string name="settingsRunbooksFoldNamed">Sbalit soubory: %1$s</string>
     <string name="settingsRunbooksFolder">Vaše složka postupů</string>
     <string name="settingsRunbooksFolderHere">Tady jsou postupy, které pro vás první důstojník vytvoří nebo zkopíruje.</string>
     <string name="settingsRunbooksFolderRemote">Vaše složka postupů je na počítači %1$s. Postupy otevřete a prohlédnete tam.</string>
@@ -9505,6 +9507,7 @@
     <string name="settingsRunbooksReplacedByPolicy">Vypnuto: vaše organizace místo něj ponechává zapnutý postup %1$s. Zde to nelze změnit.</string>
     <string name="settingsRunbooksSkills">Dovednosti</string>
     <string name="settingsRunbooksUnavailable">Nedostupné</string>
+    <string name="settingsRunbooksUnfoldNamed">Rozbalit soubory: %1$s</string>
     <string name="settingsRunbooksView">Zobrazit</string>
     <string name="settingsRunbooksViewLabel">Zobrazit %1$s</string>
     <string name="settingsRunbooksYours">Vaše</string>
