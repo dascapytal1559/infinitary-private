@@ -261,6 +261,7 @@ X's words (`x-data`) follow the same clock under X's own label: 30 days (`X_DATA
 
 A file from outside saved into a task's hand-over folder, such as a Gmail attachment (`save_attachment`, [Integrations](integrations.md#google)), goes on the same clock: `OutsideReads` keeps its kept name, kind and time per task, and the pass that replaces that task's words removes each due file, or the delete removes it at once.
 On a computer that runs work the pass names the due files in `inf:session:delete-outside`'s `files`, and that computer removes them first, whatever its conversation is doing.
+A task that moved there left its hand-over folder on the first mate's computer too, so the pass removes the due files from it first, even while that computer is out of reach; the ledger names them until that computer answers.
 The task's close removes the folder sooner.
 Words a crewmate read inside such a file are not fenced, so no pass finds them; Google's notice says so.
 

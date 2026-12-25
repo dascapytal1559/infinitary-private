@@ -1,0 +1,17 @@
+{
+  "entries": [
+    {
+      "id": "fork-moved-task-saved-files",
+      "kind": "fix",
+      "title": "A moved task's saved files go when due",
+      "body": "Deleting Google or X content, or reaching its 30 days, now also removes a saved file, such as a Gmail attachment, that a task left on the first mate's computer when it moved to another one.",
+      "area": "fork",
+      "noPicture": "A fork build's note shows no pictures.",
+      "noDocsSite": "This fork publishes no help site.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

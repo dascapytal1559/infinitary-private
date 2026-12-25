@@ -8,9 +8,10 @@ import {
   writeFileSync,
 } from "node:fs";
 import { appendFile } from "node:fs/promises";
-import { dirname, join } from "node:path";
+import { basename, dirname, join } from "node:path";
 import { GOOGLE_DATA_KEPT, NOTICE_ACCEPTED } from "@shared/integrations";
 import { fencedAnswer, fencedSpans, GOOGLE_DATA_FENCE } from "@shared/outsideData";
+import { RUNS_ON_THIS_MAC } from "@shared/repos";
 import { outsideDataDeletedNote } from "@shared/savedOutsideData";
 import { X_CONTENT, X_DATA_FENCE, X_DATA_KEPT_DAYS } from "@shared/x";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -424,6 +425,50 @@ describe("words from outside in saved conversations", () => {
     await w.saved.sweep();
     expect(w.placed.calls.at(-1)).toEqual({ task: "task-3", files: [there] });
     expect(w.reads.filesOf("task-3")).toEqual([]);
+  });
+
+  // INF-1007: "Deleting Google or X content, or reaching its 30 days, also
+  // removes the copy of a saved file that a moved task left on the first
+  // mate's computer." A move copies the hand-over folder and leaves this one.
+  it("remove the copy a moved task left on this computer once due or deleted, even while the computer it moved to is out of reach", async () => {
+    const w = await world();
+    const first = await w.crewSaves("task-1", randomBytes(4_096));
+    w.clock.now += 20 * DAY;
+    const second = await w.crewSaves("task-1", randomBytes(2_048));
+    const mini = "875ece86-3e09-4c54-a108-15fafad9b31b";
+    w.tasks.placement.commitComputerMove("task-1", {
+      deviceId: mini,
+      repoDir: "",
+      worktreeDir: "",
+      branch: "inf/answer-lena",
+      move: { from: RUNS_ON_THIS_MAC, to: mini, by: "captain", at: w.clock.now, phase: "retiring" },
+      actor: "captain",
+      text: "You moved it to Kun's Mac mini",
+    });
+    const listed = () => w.reads.filesOf("task-1").map((entry) => entry.file);
+    const both = [basename(first), basename(second)];
+
+    w.clock.now += 9 * DAY;
+    await w.saved.sweep();
+    expect([existsSync(first), existsSync(second)]).toEqual([true, true]);
+
+    // Past day 30 of the first: gone here, and still listed for the copy there.
+    w.clock.now += 1 * DAY + 2 * 60 * 60 * 1000;
+    w.placed.answers.push({ computer: "Kun's Mac mini", until: "reach" });
+    await w.saved.sweep();
+    expect([existsSync(first), existsSync(second)]).toEqual([false, true]);
+    expect(listed()).toEqual(both);
+
+    w.placed.answers.push({ computer: "Kun's Mac mini", until: "reach" });
+    await w.saved.deleteNow(GOOGLE_DATA_FENCE);
+    expect(existsSync(second)).toBe(false);
+    expect(listed()).toEqual(both);
+
+    // Back in reach, that computer is still asked for both.
+    w.placed.answers.push("unchanged");
+    await w.saved.sweep();
+    expect(w.placed.calls.at(-1)).toEqual({ task: "task-1", files: both });
+    expect(listed()).toEqual([]);
   });
 
   it("wait for a crewmate still working, and clean its conversation once it pauses", async () => {
