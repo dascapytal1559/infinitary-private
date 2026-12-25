@@ -71,8 +71,6 @@ const GROUPS: { parts: readonly string[]; files: readonly string[] }[] = [
     "ios/Infinitary/InfinitaryApp/PhoneCards.swift",
     "ios/Infinitary/InfinitaryApp/PhoneCardSignals.swift",
     "ios/Infinitary/InfinitaryApp/PhoneCardHeadRest.swift",
-    // A call's voice moves through Home's cards and the record's tabs from every part's call (PhoneCards.swift).
-    "ios/Infinitary/InfinitaryApp/PhoneVoiceMoves.swift",
     "ios/Infinitary/InfinitaryApp/PhoneStageGreeting.swift",
     "ios/Infinitary/InfinitaryApp/PhoneCardFoot.swift",
     "ios/Infinitary/InfinitaryApp/PhoneCardActions.swift",
@@ -97,7 +95,6 @@ const GROUPS: { parts: readonly string[]; files: readonly string[] }[] = [
     // INF-8811: what the bar, Home and the Filter read of the board, which every part's Home draws.
     "ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/PhoneHomeReadings.swift",
     "ios/Infinitary/InfinitaryApp/PhoneQuestionBubble.swift",
-    "ios/Infinitary/InfinitaryApp/PhoneSettingsSheet.swift",
     // INF-330's part phone-card: Settings is one card on every part's Home, its place held while the app runs.
     "ios/Infinitary/InfinitaryApp/PhoneSettingsCardPane.swift",
     "ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/PhoneSettingsCard.swift",
