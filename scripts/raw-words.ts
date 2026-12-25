@@ -827,7 +827,9 @@ export const RAW_WORDS_LEDGER: Readonly<Record<string, number>> = {
   "src/core/secrets/recoverySealing.ts": 1,
   "src/core/secrets/remoteDecisions.ts": 1,
   "src/core/secrets/requests.ts": 1,
-  "src/core/secrets/settings.ts": 6,
+  "src/core/secrets/settings.ts": 5,
+  // Split out of settings.ts with the words it held.
+  "src/core/secrets/useOffers.ts": 1,
   "src/core/selfSource/resolve.ts": 3,
   "src/core/services.ts": 2,
   "src/core/session/answerFiles.ts": 1,
@@ -872,7 +874,11 @@ export const RAW_WORDS_LEDGER: Readonly<Record<string, number>> = {
   "src/core/storage/knowledgeStore.ts": 52,
   "src/core/storage/migrateAlwaysRoute.ts": 7,
   "src/core/storage/migrateModelSlots.ts": 5,
-  "src/core/storage/migrations.ts": 53,
+  "src/core/storage/migrations.ts": 36,
+  // Split out of migrations.ts with the words each held.
+  "src/core/storage/cardSchemaMigrations.ts": 7,
+  "src/core/storage/projectMigrations.ts": 5,
+  "src/core/storage/scheduleMigrations.ts": 5,
   "src/core/storage/schemaMigrations.ts": 8,
   "src/core/storage/moveLock.ts": 2,
   "src/core/storage/outsideDataScrub.ts": 1,
@@ -1016,7 +1022,8 @@ export const RAW_WORDS_LEDGER: Readonly<Record<string, number>> = {
   "src/main/shell.ts": 3,
   "src/main/startAtBoot.ts": 53,
   "src/main/typefaceProbePage.ts": 2,
-  "src/main/view/viewBackend.ts": 2,
+  // Split out of viewBackend.ts with the words it held.
+  "src/main/view/homePages.ts": 2,
   "src/main/view/viewTakeOver.ts": 10,
   "src/main/voice/voiceHelper.ts": 1,
   "src/main/windowsGitSetup.ts": 15,
