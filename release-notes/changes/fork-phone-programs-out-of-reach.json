@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "fork-phone-programs-out-of-reach",
+      "kind": "fix",
+      "title": "Programs in Settings",
+      "body": "On iPhone and iPad, Settings → Programs again says when its computer is out of reach, and when it last read the list.",
+      "area": "fork",
+      "noPicture": "A fork build's note shows no pictures.",
+      "noDocsSite": "This fork publishes no help site.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}
