@@ -3787,35 +3787,13 @@
     "settings/panels": [
       {
         "on": [
-          "ar-XB settings/panels",
-          "pl settings/panels"
-        ],
-        "issues": [
-          "data-panels-state-words horizontal overflow",
-          "data-panels-state-words horizontal overflow",
-          "data-panels-state-words horizontal overflow",
-          "span horizontal overflow",
-          "span horizontal overflow",
-          "span horizontal overflow"
-        ]
-      },
-      {
-        "on": [
           "en-XA settings/panels"
         ],
         "issues": [
-          "data-panels-state-words horizontal overflow",
-          "data-panels-state-words horizontal overflow",
-          "data-panels-state-words horizontal overflow",
-          "data-panels-state-words horizontal overflow",
           "data-settings-tab-label horizontal overflow",
           "data-settings-tab-label horizontal overflow",
           "kbd text: P",
-          "kbd text: Space",
-          "span horizontal overflow",
-          "span horizontal overflow",
-          "span horizontal overflow",
-          "span horizontal overflow"
+          "kbd text: Space"
         ]
       }
     ],

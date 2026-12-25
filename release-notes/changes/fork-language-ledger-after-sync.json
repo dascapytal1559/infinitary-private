@@ -1,9 +1,22 @@
 {
-  "entries": [],
+  "entries": [
+    {
+      "id": "fork-panels-lists-stack-when-narrow",
+      "kind": "fix",
+      "title": "Settings on a card",
+      "body": "In a small window, Settings → Panels now shows the left and right rails' lists one above the other, so each panel's name and state read in full.",
+      "area": "fork",
+      "noPicture": "A fork build's note shows no pictures.",
+      "noDocsSite": "This fork publishes no help site.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
   "exclusions": [
     {
       "id": "fork-language-ledger-after-sync",
-      "reason": "The language ledger drops findings the synced screens no longer show and lists the fork's crew label findings on the scrolled crewmate tab. Only how the project is checked changes."
+      "reason": "The language ledger drops findings the synced screens no longer show and lists the fork's crew label findings on the scrolled crewmate tab. That part changes only how the project is checked."
     }
   ]
 }

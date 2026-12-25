@@ -6,7 +6,7 @@ The `SectionLabel` "Panels", then one intro line at `--text-sm` / `--fg-3`: "Whe
 
 **The rails.**
 Two blocks, "Left rail" then "Right rail", each a `MicroLabel` over its two groups, "Top" and "Bottom", each group a quiet `--text-xs` / `--fg-3` label over one list box: a `--bg-1` panel with a `--line-1` hairline and `--radius-m`, rows parted by `--line-1` hairlines.
-The blocks sit side by side when the section has room for two 300 px columns, and stack otherwise.
+The blocks sit side by side when the section has room for two 336 px columns, and stack otherwise.
 A group with no panel shows "No panels" at `--text-sm` / `--fg-3` inside its box.
 
 **A row.**
