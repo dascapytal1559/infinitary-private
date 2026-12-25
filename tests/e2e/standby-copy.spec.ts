@@ -12,6 +12,7 @@ import { abilitySwitch, BUILDER, openDevices, selectDevice } from "./deviceFixtu
 import { FIRST_CONTACT_TIMEOUT_MS } from "./helperContact";
 import { type HelperRun, startHelper } from "./helperRun";
 import { type LaunchedApp, launchApp } from "./launch";
+import { resizeWindow } from "./layout";
 import { heroShot, regionShot } from "./pictures";
 import { pressKey } from "./windowKeys";
 
@@ -117,6 +118,8 @@ test("two computers keep a live copy: one follows, one stops and catches up, all
   const lineOf = async (there: Computer) => (await rowOf(there)).locator("[data-standby]");
 
   await test.step("Can run your first mate turned on in each row, by keys: both take a full copy and read in sync", async () => {
+    // Tall enough for a computer's whole row in one picture, inside the Settings card.
+    await resizeWindow(pro.app, pro.page, { width: 1200, height: 1200 });
     await openDevices(pro.page);
     for (const there of [mini, studio]) {
       await rowOf(there);

@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "fork-settings-picture-window-height",
+      "reason": "Two journeys make the window taller before they photograph a Settings section, since the fork's Settings card shows less of it at once. Only tests change."
+    }
+  ]
+}

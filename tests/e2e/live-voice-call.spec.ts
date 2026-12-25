@@ -35,6 +35,7 @@ import {
   yourBubble,
 } from "./lastTurn";
 import { type LaunchedApp, launchApp } from "./launch";
+import { resizeWindow } from "./layout";
 import { regionShot } from "./pictures";
 import { promptInput } from "./prompt";
 import { readSavedData } from "./savedData";
@@ -301,7 +302,7 @@ test("Live voice lists every provider with no voice to pick, and a sign-in turne
     },
   ]);
   launched = await launchApp({ userDataDir, withMockProvider: true });
-  const { page } = launched;
+  const { app, page } = launched;
   await keepFirstmateOnStandIn(page);
   // With its one sign-in paused, the Models board has nothing to show; Live voice still shows.
   const group = await openIntelligence(launched);
@@ -324,6 +325,8 @@ test("Live voice lists every provider with no voice to pick, and a sign-in turne
       group.locator('[data-live-voice-source="openai"] [data-live-voice-locked="other-plan"]'),
     ).toContainText(m.settingsLiveVoiceWhyOtherPlan());
     await expect(group.getByRole("radio")).toHaveCount(1);
+    // Tall enough for every provider in one picture, inside the Settings card.
+    await resizeWindow(app, page, { width: 1200, height: 1200 });
     await regionShot(group, test.info().outputPath("live-voice-every-provider.png"));
   });
 
