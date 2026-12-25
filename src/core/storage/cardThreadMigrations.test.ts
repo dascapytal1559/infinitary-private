@@ -3,9 +3,8 @@ import { setup } from "../../../tests/helpers/cardServiceHarness";
 import { ALL_VERSIONS, appliedVersions, tmpUserData } from "../../../tests/helpers/migrations";
 import { seedTask } from "../tasks/seedTask";
 import { addCardWriterColumns } from "./cardMigrations";
-import { INTERIM_ANSWERS_VERSION, openDatabase } from "./db";
+import { addForkCardColumns, INTERIM_ANSWERS_VERSION, openDatabase } from "./db";
 import { createTaskFrontCardsTable } from "./frontCardsTable";
-import { addPriorityCardColumn } from "./priorityCardColumn";
 import { ORIGIN_EVENT } from "./taskEventStore";
 
 // INF-2730's repair: a card an older build left waiting for good, because an
@@ -32,8 +31,8 @@ describe("clearing the answers interim lines kept", () => {
     older.exec("ALTER TABLE cards ADD COLUMN files_json TEXT");
     older.exec("ALTER TABLE cards ADD COLUMN live_reads_json TEXT");
     addCardWriterColumns(older);
-    // The fork's priority mark, which today's card store writes, lent the same way.
-    addPriorityCardColumn(older);
+    // The fork's own card columns, which today's card store writes, lent the same way.
+    addForkCardColumns(older);
     // The current thread reader also names the later optional notes column;
     // lend it to this fixture without changing the interim-answer repair.
     older.exec("ALTER TABLE card_messages ADD COLUMN notes_json TEXT");

@@ -6,9 +6,8 @@ import { seedTask } from "../tasks/seedTask";
 import { TaskService } from "../tasks/taskService";
 import { addCardWriterColumns } from "./cardMigrations";
 import { CardStore } from "./cardStore";
-import { CAPTAIN_TEXT_VERSION, openDatabase } from "./db";
+import { addForkCardColumns, CAPTAIN_TEXT_VERSION, openDatabase } from "./db";
 import { InboxStore } from "./inboxStore";
-import { addPriorityCardColumn } from "./priorityCardColumn";
 import { TaskEventStore } from "./taskEventStore";
 
 /**
@@ -32,8 +31,8 @@ describe("original captain input migration", () => {
     legacy.exec("ALTER TABLE cards ADD COLUMN files_json TEXT");
     legacy.exec("ALTER TABLE cards ADD COLUMN live_reads_json TEXT");
     addCardWriterColumns(legacy);
-    // The fork's priority mark, which today's card store writes, lent the same way.
-    addPriorityCardColumn(legacy);
+    // The fork's own card columns, which today's card store writes, lent the same way.
+    addForkCardColumns(legacy);
     const at = Date.now();
     new CardStore(legacy).upsert({
       id: "source-card",

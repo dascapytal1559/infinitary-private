@@ -8,9 +8,8 @@ import { seedTask } from "../tasks/seedTask";
 import { TaskService } from "../tasks/taskService";
 import { addCardWriterColumns } from "./cardMigrations";
 import { CardStore } from "./cardStore";
-import { openDatabase, RELEASE_WAITS_TO_TAGS_VERSION } from "./db";
+import { addForkCardColumns, openDatabase, RELEASE_WAITS_TO_TAGS_VERSION } from "./db";
 import { InboxStore } from "./inboxStore";
-import { addPriorityCardColumn } from "./priorityCardColumn";
 import { type ScheduleRecord, ScheduleStore } from "./scheduleStore";
 import type { TaskDelivery } from "./taskRecords";
 
@@ -31,8 +30,8 @@ describe("moving release waits to tags (INF-7716 Part 3)", () => {
     const dir = tmpUserData();
     const older = openDatabase(dir, RELEASE_WAITS_TO_TAGS_VERSION - 1);
     addCardWriterColumns(older);
-    // The fork's priority mark, which today's card store writes, lent the same way.
-    addPriorityCardColumn(older);
+    // The fork's own card columns, which today's card store writes, lent the same way.
+    addForkCardColumns(older);
     const tasks = new TaskService({ db: older, now: () => 1_000 });
     seedTask(tasks, { id: "fix", title: "Fix the negative reading", status: "idle" });
     tasks.close("fix", { status: "done", reason: "merged", actor: "host" });

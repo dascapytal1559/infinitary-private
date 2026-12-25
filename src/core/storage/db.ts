@@ -237,6 +237,17 @@ export function openInMemoryDatabase(throughVersion?: number): AppDatabase {
   return db;
 }
 
+/**
+ * This fork's own columns on `cards`, added after the migrations so upstream's
+ * numbers stay upstream's. An upgrade test that writes a card through today's
+ * store lends them to its older schema from here: a column added anywhere else
+ * reaches the app and leaves those older schemas without it.
+ */
+export function addForkCardColumns(db: AppDatabase): void {
+  addPriorityCardColumn(db);
+  addCardModelIdColumn(db);
+}
+
 function migrate(db: AppDatabase, throughVersion?: number, deferQueryIndexes = false): void {
   const through = throughVersion ?? DATABASE_VERSION;
   db.exec("CREATE TABLE IF NOT EXISTS schema_migrations (version INTEGER PRIMARY KEY)");
@@ -268,8 +279,7 @@ function migrate(db: AppDatabase, throughVersion?: number, deferQueryIndexes = f
     // are reconciled, since `v_computer_readings_v1` reads it once it exists.
     createComputerReadingsTable(db);
     createTaskFrontCardsTable(db);
-    addPriorityCardColumn(db);
-    addCardModelIdColumn(db);
+    addForkCardColumns(db);
   }
   // An edit to views.ts reaches an existing database without a migration of
   // its own: the views are derived, so a drift is re-created, never altered.
