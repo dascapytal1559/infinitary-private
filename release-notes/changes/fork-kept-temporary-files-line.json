@@ -1,0 +1,17 @@
+{
+  "entries": [
+    {
+      "id": "fork-kept-temporary-files-line",
+      "kind": "fix",
+      "title": "No false line about kept temporary files",
+      "body": "After the app starts again, a closed task's timeline no longer says its temporary files were kept when the other computer had already removed them.",
+      "area": "fork",
+      "noPicture": "A fork build's note shows no pictures.",
+      "noDocsSite": "This fork publishes no help site.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

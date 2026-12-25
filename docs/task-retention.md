@@ -145,6 +145,8 @@ On another computer the home asks `inf:session:clean-temp` only after that compu
 An acknowledged removal or an absent folder clears the task.
 A pending answer is asked again; the computer does not treat a pending answer as finished.
 An out-of-reach computer, or one that needs an update, is not reported as cleaned, and the next contact or hourly pass tries again.
+After a start, the first pass asks again about every task an earlier run closed, before most computers are in contact.
+A computer that does not answer about one of those adds no line: the run that saw the close already said why a folder stayed, and the folder may be gone since, with no line when it was empty.
 
 `TaskTempFiles` runs a pass at start-up, once an hour, each time a task closes, and when a work computer comes back into reach.
 Its first pass reads every closed task; a later one reads only the closes since the last pass and the tasks it could not clear.

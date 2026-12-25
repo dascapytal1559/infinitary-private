@@ -156,12 +156,13 @@ describe("the temporary folder a moved task left on this computer", () => {
     writeFileSync(join(folder, TEMP_DIR_NAME, "engine-climb.log"), "x".repeat(2048));
     mkdirSync(join(folder, "evidence"));
     let inReach = false;
+    let clock = 1_000;
     const started = () =>
       new TaskTempFiles({
         paths,
         tasks,
         deleteInBackground: () => {},
-        now: () => 2_000,
+        now: () => clock,
         removePlaced: async () => {
           if (!inReach) throw new Error("This task's computer is out of reach.");
           return { status: "removed", bytes: 5 };
@@ -174,6 +175,7 @@ describe("the temporary folder a moved task left on this computer", () => {
         .filter((text) => text.startsWith("temporary files"));
 
     const temp = started();
+    clock = 2_000;
     await temp.sweep();
     expect(readdirSync(folder)).toEqual(["evidence"]);
     expect(notes()).toEqual([
@@ -189,6 +191,70 @@ describe("the temporary folder a moved task left on this computer", () => {
       "temporary files removed, 2 KB",
       "temporary files kept: its computer is out of reach",
       "temporary files removed, 5 B",
+    ]);
+  });
+});
+
+/**
+ * A start asks every closed task's computer again before that computer is in
+ * contact, so a task closed hours earlier said its files were kept after that
+ * computer had removed them. Of 147 such lines on one record, 27 had no
+ * removal line before them: removing an empty folder writes none.
+ */
+describe("a closed task's other computer after the app starts again", () => {
+  function closedOnMini(answer: { bytes: number }) {
+    const paths = appPathsFor(scratchDir("infinitary-task-temp-restart-"));
+    const tasks = new TaskService({ db: openInMemoryDatabase(), now: () => 1_000, strict: true });
+    let clock = 1_000;
+    const mini = { inReach: true };
+    const started = () =>
+      new TaskTempFiles({
+        paths,
+        tasks,
+        deleteInBackground: () => {},
+        now: () => clock,
+        removePlaced: async () => {
+          if (!mini.inReach) throw new Error("This task's computer is out of reach.");
+          return { status: "removed", bytes: answer.bytes };
+        },
+      });
+    const run = started();
+    seedTask(tasks, { id: "done", title: "done", status: "cancelled", deviceId: "mini" });
+    clock = 2_000;
+    const notes = () =>
+      tasks
+        .timeline("done")
+        .map((event) => event.text)
+        .filter((text) => text.startsWith("temporary files"));
+    return { mini, run, startAgain: started, notes };
+  }
+
+  it.each([
+    { folder: "a folder with files", bytes: 16_384, line: ["temporary files removed, 16 KB"] },
+    { folder: "an empty folder", bytes: 0, line: [] },
+  ])("never says $folder it removed before the start was kept", async ({ bytes, line }) => {
+    const { mini, run, startAgain, notes } = closedOnMini({ bytes });
+    await run.sweep();
+    expect(notes()).toEqual(line);
+
+    mini.inReach = false;
+    await startAgain().sweep();
+    expect(notes()).toEqual(line);
+  });
+
+  it("still clears a folder that was kept before the start, once the computer is in reach", async () => {
+    const { mini, run, startAgain, notes } = closedOnMini({ bytes: 16_384 });
+    mini.inReach = false;
+    await run.sweep();
+    const temp = startAgain();
+    await temp.sweep();
+    expect(notes()).toEqual(["temporary files kept: its computer is out of reach"]);
+
+    mini.inReach = true;
+    await temp.sweep();
+    expect(notes()).toEqual([
+      "temporary files kept: its computer is out of reach",
+      "temporary files removed, 16 KB",
     ]);
   });
 });

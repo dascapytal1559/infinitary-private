@@ -251,6 +251,12 @@ export type TaskTempFilesOptions = {
 type Removal = {
   notes: { removed: string; kept: string };
   remove: () => Promise<TempRemoval>;
+  /**
+   * An earlier run already asked this computer about this close and said on
+   * the timeline why a folder stayed. The folder may be gone since, with no
+   * note when it was empty, so no answer now says nothing new.
+   */
+  askedBefore?: boolean;
 };
 
 /** The data key each removal's note is found by, so it is written once. */
@@ -280,8 +286,12 @@ export class TaskTempFiles {
   private lastPassAt = Number.NEGATIVE_INFINITY;
   /** Closed tasks a pass could not clear yet, tried again at the next. */
   private retry = new Set<string>();
+  /** When this run began: an earlier run's passes read every close before it. */
+  private readonly startedAt: number;
 
-  constructor(private readonly options: TaskTempFilesOptions) {}
+  constructor(private readonly options: TaskTempFilesOptions) {
+    this.startedAt = options.now();
+  }
 
   watch(): () => void {
     return this.options.tasks.onChange(({ taskIds }) => {
@@ -363,12 +373,16 @@ export class TaskTempFiles {
    * waits for a computer out of reach.
    */
   private removals(record: TaskRetentionFields): Removal[] {
-    const { deviceId } = record;
+    const { deviceId, closedAt } = record;
     const here = () => this.removeHere(record);
     if (!deviceId) return [{ notes: NOTES, remove: here }];
     return [
       { notes: LEFT_HERE_NOTES, remove: here },
-      { notes: NOTES, remove: () => this.removeThere(record, deviceId) },
+      {
+        notes: NOTES,
+        remove: () => this.removeThere(record, deviceId),
+        askedBefore: closedAt !== null && closedAt < this.startedAt,
+      },
     ];
   }
 
@@ -376,7 +390,7 @@ export class TaskTempFiles {
   private async settle(
     taskId: string,
     closedAt: number,
-    { notes, remove }: Removal,
+    { notes, remove, askedBefore }: Removal,
   ): Promise<boolean> {
     try {
       const result = await remove();
@@ -389,7 +403,7 @@ export class TaskTempFiles {
       if (result.status === "kept") this.noteKept(taskId, notes.kept, closedAt, result.bytes);
       return true;
     } catch (caught) {
-      this.notePending(taskId, pendingReason(caught));
+      if (!askedBefore) this.notePending(taskId, pendingReason(caught));
       return false;
     }
   }
