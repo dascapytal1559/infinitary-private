@@ -82,8 +82,10 @@ export const FRAME_BASE_STYLE = `
      keeps 20rem, stacked on a narrower card; removed words struck on the danger tint, added
      words on the ok tint, the tints the crew's edit lines use. Spaces stay as written. Only a
      drawn figure, whose quotes stand in sides, is set out: one the app left as written reads
-     as the author's own quotes. */
-  [data-inf-wording]:has(> [data-inf-wording-side]) { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: var(--space-2) var(--space-4); }
+     as the author's own quotes. The 40% keeps a wide figure at two columns: a caption across
+     every column would hold an empty third one open. */
+  [data-inf-wording]:has(> [data-inf-wording-side]) { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, max(20rem, 40%)), 1fr)); gap: var(--space-2) var(--space-4); }
+  [data-inf-wording] > figcaption { grid-column: 1 / -1; }
   [data-inf-wording-side] { min-width: 0; }
   [data-inf-wording-side] > blockquote { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
   [data-inf-wording-side] :is(del, ins) { color: var(--fg-1); border-radius: var(--radius-xs); }
