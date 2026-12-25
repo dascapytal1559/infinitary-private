@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "fork-phone-line-disk-floor",
+      "reason": "Internal: ZM4's phone line starts no new phone check while ZM4 has under 40 GiB of disk free, and a running one finishes. It changes only where the fork's phone app is checked; nothing in the app changes."
+    }
+  ]
+}

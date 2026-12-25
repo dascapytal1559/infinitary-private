@@ -22,6 +22,7 @@
       "ssh": ["zm4"],
       "agent": ".local/bin/runner-up",
       "checkMaxAgeSeconds": 60,
+      "minFreeDiskMB": 40960,
       "places": [
         {
           "id": "zm4-1",
