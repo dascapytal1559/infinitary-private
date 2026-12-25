@@ -1522,5 +1522,49 @@ describe("a crewmate's published story shows on a note and merges from its card"
       expect(card().actions.map((action) => action.effect?.kind)).toContain("merge");
       expect(card().body).toContain("Restart reuses each receipt.");
     });
+
+    const CONTINUES = { id: "merge", effect: { ...SETTLE_MERGE, after: "continue" } };
+
+    it("keeps the task open when the newest card says it continues", async () => {
+      const { crewmate, tasks, taskId, land, show, card } = await localMergeCard();
+      landAsking(land, LATER);
+      await show("Restart reuses the receipt.");
+      await show("Restart reuses each receipt.", CONTINUES, LATER);
+      crewmate.finishPrompt();
+      await vi.waitFor(() => expect(mergeLineOf(card())).toContain(MERGE_CLOSES_WORDS.continues));
+      expect(card().actions).toEqual([]);
+      expect(tasks.get(taskId)?.status).not.toBe("done");
+    });
+
+    it("closes the task when the newest card no longer says it continues", async () => {
+      const { crewmate, tasks, taskId, land, show } = await localMergeCard();
+      landAsking(land, LATER);
+      await show("Restart reuses the receipt.", CONTINUES);
+      await show("Restart reuses each receipt.", MERGE_ACTION, LATER);
+      crewmate.finishPrompt();
+      await vi.waitFor(() =>
+        expect(tasks.get(taskId)).toMatchObject({ status: "done", closedReason: "landed" }),
+      );
+    });
+
+    it("stops on the task's open work when the newest card no longer passes it", async () => {
+      const { crewmate, tasks, taskId, land, show, card } = await localMergeCard();
+      landAsking(land, LATER);
+      seedTask(tasks, {
+        id: "part0001",
+        title: "Share the receipts between windows",
+        parentId: taskId,
+        status: "queued",
+      });
+      const passesOpen = { id: "merge", effect: { ...SETTLE_MERGE, proceed_with_open: true } };
+      await show("Restart reuses the receipt.", passesOpen);
+      await show("Restart reuses each receipt.", MERGE_ACTION, LATER);
+      crewmate.finishPrompt();
+      await vi.waitFor(() =>
+        expect(card().actions.map((action) => action.effect?.kind)).toContain("merge"),
+      );
+      expect(land).not.toHaveBeenCalled();
+      expect(tasks.get(taskId)?.status).not.toBe("done");
+    });
   });
 });

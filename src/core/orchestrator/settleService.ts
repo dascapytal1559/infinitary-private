@@ -1,4 +1,5 @@
 import { existsSync } from "node:fs";
+import type { MergeEffect } from "@shared/cardEffects";
 import { isRoutineMergeCard, isStoryNote, keepsTaskOpen } from "@shared/cards";
 import { readyPresentation } from "@shared/changePresentation";
 import { currentCheckStatus } from "@shared/checkSnapshot";
@@ -11,6 +12,7 @@ import { opensPullRequest } from "@shared/repos";
 import { seatTool, seatWords } from "../axi/appToolWords";
 import type { ForgePull } from "../forge";
 import { appMergedAt, currentChange } from "../storage/changeProjection";
+import type { MergeReceipt } from "../storage/decisionStore";
 import type { DirectionApproval, TaskDelivery, TaskRecord } from "../storage/taskRecords";
 import { failedStartOf } from "../tasks/roomRetry";
 import type { SettleRefusal } from "../tasks/taskGraph";
@@ -139,6 +141,7 @@ export class SettleService {
     const atStart = {
       direction,
       questionHead,
+      proceedWithOpen,
       story: readyPresentation(initial?.delivery?.presentation),
     };
     return (head?: string, mark?: boolean): string | SettleRefusal | undefined => {
@@ -146,7 +149,12 @@ export class SettleService {
       if (!record || TaskService.isClosed(record)) return "the task closed";
       // A waiting attempt keeps the exact story and answer across restart, and
       // takes newer ones only together (`renewWaiting`).
-      const { direction, questionHead, story: initialStory } = record.pendingSettle ?? atStart;
+      const {
+        direction,
+        questionHead,
+        proceedWithOpen,
+        story: initialStory,
+      } = record.pendingSettle ?? atStart;
       if (
         click &&
         record.delivery?.completionOffers?.some(
@@ -247,20 +255,27 @@ export class SettleService {
   }
 
   /**
-   * The app's merge that waits for its crewmate's turn to end goes on at the
-   * version its card was last shown at, under the direction that approved it
-   * there or the project's own setting: the gate at the turn's end refuses an
-   * older version, and an answer a newer one replaced (`mergeGate`). A merge a
-   * direction approved is never carried on by the setting alone.
+   * The app's merge that waits for its crewmate's turn to end goes on as its
+   * card was last shown: what that card declares, at its version, under the
+   * direction that approved it there or the project's own setting. The gate at
+   * the turn's end refuses an older version, and an answer a newer one replaced
+   * (`mergeGate`), so an unsure answer, or the setting alone behind a merge a
+   * direction approved, leaves the older approval to be refused there.
    */
-  renewWaiting(taskId: string, direction?: DirectionApproval, questionHead?: string): void {
+  renewWaiting(
+    taskId: string,
+    merge: Pick<MergeEffect, "after" | "proceedWithOpen">,
+    direction?: DirectionApproval,
+    decision?: Pick<MergeReceipt, "choice" | "head">,
+  ): void {
     const waiting = this.host.tasks.get(taskId)?.pendingSettle;
-    if (waiting?.actor !== "app" || (waiting.direction && !direction)) return;
+    if (waiting?.actor !== "app") return;
+    const stops = decision?.choice === "unsure" || (waiting.direction && !direction);
     this.host.tasks.delivery.setPendingSettle(taskId, {
       ...waiting,
-      direction,
-      questionHead,
-      story: this.localStory(taskId),
+      proceedWithOpen: merge.proceedWithOpen ?? false,
+      continues: merge.after === "continue" ? true : undefined,
+      ...(stops ? {} : { direction, questionHead: decision?.head, story: this.localStory(taskId) }),
     });
   }
 
@@ -1238,16 +1253,19 @@ export class SettleService {
             plain: `${waited.cancelled} while its crewmate was working`,
           };
       }
+      // A card shown again during the wait changed what the merge runs as (`renewWaiting`).
+      const renewed = this.host.tasks.get(taskId)?.pendingSettle;
+      const then = renewed ? (renewed.continues ? "continue" : undefined) : after;
       return await this.settleTaskOnce(
         taskId,
         mode,
         confirm,
         actor,
-        proceedWithOpen,
+        renewed?.proceedWithOpen ?? proceedWithOpen,
         guard,
         boundary,
-        after ?? this.declaredThen(taskId, actor),
-        this.host.tasks.get(taskId)?.pendingSettle?.direction ?? direction,
+        then ?? this.declaredThen(taskId, actor),
+        renewed?.direction ?? direction,
       );
     } finally {
       if (mode === "merge-pr" || mode === "land") {

@@ -1327,14 +1327,11 @@ export class CrewmateCards {
     // A merge that waits for the turn's end decides a card revised meanwhile
     // too, under that card's own answer: another attempt would be refused as
     // a second settle, and the buttons it gave back would outlive the merge.
-    // An unsure answer renews nothing, so a merge waiting at another version,
-    // or under a direction, stops.
     const mergeNow = (mode: "land" | "merge-pr") => {
       const waits = this.mergingNow.has(cardId);
       this.mergingNow.set(cardId, shown);
       if (waits) {
-        if (decision?.choice !== "unsure")
-          this.host.settling.settle.renewWaiting(taskId, direction, questionHead);
+        this.host.settling.settle.renewWaiting(taskId, merge, direction, decision);
         return true;
       }
       void this.host.settling.settle
