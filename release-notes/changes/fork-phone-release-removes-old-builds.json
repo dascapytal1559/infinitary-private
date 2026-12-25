@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "fork-phone-release-removes-old-builds",
+      "reason": "Release tooling: after an upload the fork's phone release script removes the older builds it kept on the Mac and the folder Xcode's export left behind, about 500 MB each time. The app is the same."
+    }
+  ]
+}

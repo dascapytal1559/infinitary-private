@@ -326,6 +326,8 @@ It needs Xcode, Node and Go; Go fetches the toolchain libtailscale's `go.mod` na
 Before an upload, and in `--check`, it runs upstream's `scripts/phone-bundle-loads.ts` on the archive, as upstream's release does: an app that needs a library its bundle carries but cannot find it closes at launch.
 It then runs `fork/phone-type-depth.ts` on the archive's dSYMs, which fails when any type the app decodes at run time nests deeper than its limit, or when Xcode's demangler cannot read one: Swift decodes such a type recursively on first use, and one first used deep in a layout pass can use up the phone's 1 MB main-thread stack, which no simulator shows, since a simulator's main thread has 8 MB.
 Output, the build log and `release.json` go to `~/Library/Developer/phone-apps/infinitary-fork/<build>/`, with one line per upload in the shared `releases.tsv` beside it.
+An upload then removes the older builds there, `check-<build>` ones included, except one whose run is still going; a failed upload, `--no-upload` and `--check` remove none.
+Xcode leaves each export's folder of about 270 MB (`XcodeDistPipeline.~~~…`) in the account's temporary folder, whatever `TMPDIR` says, so the run removes its own, which the export's log bundle names, whether the upload worked or not.
 
 App Store Connect holds the app as Capytal Infinitary Fork, with an internal tester group, Captain, that gets every build.
 A build expires in TestFlight 90 days after its upload; the script prints a date to ship a fresh one by.
