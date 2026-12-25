@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "fork-caption-above-both-wordings",
+      "kind": "fix",
+      "title": "A caption above both wordings",
+      "body": "When a card shows current and proposed wording under a caption, the caption now runs across the top and the two wordings sit side by side below it.",
+      "area": "fork",
+      "noPicture": "A fork build's note shows no pictures.",
+      "noDocsSite": "This fork publishes no help site.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}
