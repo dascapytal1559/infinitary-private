@@ -34,6 +34,8 @@
 # (YYYYMMDD.HHMMSS without leading zeros in the time); override with
 # BUILD_NUMBER=... Output goes to ~/Library/Developer/phone-apps/infinitary-fork/<build>/,
 # or under PHONE_APPS_BUILD_DIR, with one line per upload in releases.tsv beside it.
+# An upload then removes the older <build> and check-<build> folders there, except one
+# whose run is still going; a run that uploads nothing removes none.
 set -euo pipefail
 
 APP=infinitary-fork
@@ -121,11 +123,28 @@ mkdir -p "${OUT%/*}"
 # Without -p, so that of two runs started in one second only one takes the build number.
 mkdir "$OUT" || die "another run already took build $BUILD_NUMBER; run this again, or give another BUILD_NUMBER"
 LOG="$OUT/build.log"
+# Held open until this run ends, so that an upload finishing meanwhile sees this folder is in use and leaves it.
+exec 9>> "$LOG"
 step() { printf '\n== %s\n' "$*" | tee -a "$LOG"; }
 run() { "$@" >> "$LOG" 2>&1 || { tail -n 40 "$LOG" >&2; die "failed: $1 (full log: $LOG)"; }; }
 
+# A leftover that will not go must not fail a run whose build is already uploaded.
+remove() { # remove <what it is> <folder>
+  if rm -rf "$2"; then step "removed $1 ${2##*/}"; else step "could not remove $1 $2"; fi
+}
+
 build_root="$(mktemp -d "${TMPDIR:-/tmp}/infinitary-fork-phone.XXXXXX")"
-trap 'rm -rf "$build_root"' EXIT
+# Xcode assembles an export in a folder of about 270 MB in the account's temporary folder, whatever TMPDIR says, and
+# leaves it there. Another run's may sit beside it, so only the log bundle this run's Xcode names tells which is ours.
+remove_export_folder() {
+  local bundle name
+  bundle="$(sed -n 's/.*Created bundle at path "\(.*\.xcdistributionlogs\)".*/\1/p' "$LOG")"
+  [[ -f "$bundle/IDEDistributionPipeline.log" ]] || return 0
+  grep -oE 'XcodeDistPipeline\.~~~[A-Za-z0-9]+' "$bundle/IDEDistributionPipeline.log" | sort -u | while IFS= read -r name; do
+    remove "the export's folder" "${bundle%/*}/$name"
+  done || true
+}
+trap 'rm -rf "$build_root"; remove_export_folder' EXIT
 src="$build_root/src"
 
 step "$APP $MODE: version $VERSION build $BUILD_NUMBER from $(git -C "$repo" log -1 --format='%h %s' "$commit")"
@@ -297,6 +316,15 @@ JSON
 printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\n' "$UPLOADED" "$APP" "$VERSION" "$BUILD_NUMBER" "$COMMIT" "$REFRESH_BY" "$EXPIRES" >> "$OUT_ROOT/releases.tsv"
 
 step "uploaded $BUNDLE_ID $VERSION ($BUILD_NUMBER) from $COMMIT"
+for old in "$OUT_ROOT/$APP"/*; do
+  build="${old##*/}"
+  build="${build#check-}"
+  [[ -d "$old" && "$build" =~ ^[0-9]+(\.[0-9]+){0,2}$ && "$build" != "$BUILD_NUMBER" ]] || continue
+  # As versions, since the time in a build number has no leading zeros: 20261225.72012 comes before 20261225.105413.
+  printf '%s\n' "$build" "$BUILD_NUMBER" | sort -CV || continue
+  [[ -z "$(/usr/sbin/lsof -t -- "$old/build.log" 2>/dev/null)" ]] || continue
+  remove "the older build" "$old"
+done
 echo "App Store Connect now processes it (usually minutes); the internal group gets it from TestFlight."
 echo "Ship a fresh build by $REFRESH_BY; this one expires around $EXPIRES."
 echo "Release record: $OUT/release.json"
