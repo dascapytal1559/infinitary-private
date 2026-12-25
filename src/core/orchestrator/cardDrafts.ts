@@ -161,10 +161,18 @@ export class CardDrafts {
   /**
    * What the captain left on an open card as it is put off, read before the
    * write that resolves it deletes the draft: undefined when it holds
-   * nothing (docs/card-authoring.md, "Not until").
+   * nothing (docs/card-authoring.md, "Not until"). `captainsOnly` leaves out
+   * an answer still as the app picked it (`prefill`), which the captain
+   * never touched.
    */
-  kept(cardId: string): KeptCardDraft | undefined {
+  kept(cardId: string, captainsOnly = false): KeptCardDraft | undefined {
     const draft = this.of(cardId);
+    if (captainsOnly) {
+      const picked = new Map(this.rows(cardId).map((row) => [row.part, row.value_json]));
+      draft.answers = draft.answers.filter(
+        (answer) => picked.get(APP + answer.name) !== picked.get(ANSWER + answer.name),
+      );
+    }
     const words = draft.words.trim().length > 0 ? draft.words : undefined;
     const notes = draft.notes.length > 0 ? draft.notes : undefined;
     if (draft.answers.length === 0 && !words && !notes) return undefined;

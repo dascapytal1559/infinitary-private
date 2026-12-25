@@ -155,9 +155,9 @@ export type CardServiceHost = {
   /**
    * What the captain left on an open card's draft as its author puts it off,
    * read before the resolve deletes it (`CardDrafts.kept`); absent, nothing
-   * is kept.
+   * is kept. `captainsOnly` leaves out the app's own untouched picks.
    */
-  keptDraft?: (cardId: string) => KeptCardDraft | undefined;
+  keptDraft?: (cardId: string, captainsOnly?: boolean) => KeptCardDraft | undefined;
   /** A put-off card came back: what the captain left on it becomes its new opening's draft (`CardDrafts.giveBack`). */
   giveBackDraft?: (cardId: string, lifecycle: string | undefined, draft: KeptCardDraft) => void;
   /** The app build every observation is stamped with (docs/card-evidence.md). */

@@ -655,7 +655,7 @@ export function startHomeCrew({
     onCardPlaced,
     prefillCard: (cardId, lifecycle, answers) => cardDrafts.prefill(cardId, lifecycle, answers),
     emptyCardField: (cardId) => cardDrafts.replied(cardId),
-    keptCardDraft: (cardId) => cardDrafts.kept(cardId),
+    keptCardDraft: (cardId, captainsOnly) => cardDrafts.kept(cardId, captainsOnly),
     giveBackCardDraft: (cardId, lifecycle, draft) =>
       void cardDrafts.giveBack(cardId, lifecycle, draft),
     // One card's thread, whole, after any message lands on it (cards-as-
