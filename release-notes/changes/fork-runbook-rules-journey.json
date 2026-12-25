@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "fork-runbook-rules-journey",
+      "reason": "The journey for the automations a runbook brings opens the runbook in the fork's Settings list before it uses its switch. This changes only how the fork is tested."
+    }
+  ]
+}
