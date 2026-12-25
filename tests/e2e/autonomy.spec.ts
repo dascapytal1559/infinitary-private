@@ -4,7 +4,8 @@ import { test as base, expect } from "@playwright/test";
 import { mergedWords } from "../../src/core/orchestrator/settleWords";
 import { openDatabase } from "../../src/core/storage/db";
 import { KnowledgeStore } from "../../src/core/storage/knowledgeStore";
-import { MERGE_NOT_NOW_WORDS, MERGE_WORDS, RIGOR_WORDS } from "../../src/shared/vocabulary";
+import * as m from "../../src/shared/i18n/messages.generated";
+import { MERGE_NOT_NOW_WORDS, MERGE_WORDS, RIGOR_LABELS } from "../../src/shared/vocabulary";
 import { scratchDir } from "../helpers/scratchDirs";
 import { cardBody } from "./frames";
 import { type GitHubStub, seedGitHubSignIn, seedRepo, startGitHubStub } from "./githubStub";
@@ -51,6 +52,7 @@ import { factsStrip, shownCard } from "./stack";
 const test = base.extend<{ directedMerge: boolean }>({ directedMerge: [false, { option: true }] });
 const DIRECTION = "Merge changes limited to meter.ts.";
 const REPO_NAME = "meterlab";
+const QUICK_RIGOR = m.settleCare({ care: RIGOR_LABELS.quick });
 const HELD_TITLE = `${REPO_NAME} ${AUTONOMY_PROMPT_MARKER}`;
 const ASKED_TITLE = `${REPO_NAME} ${AUTONOMY_PROMPT_MARKER}, ${AUTONOMY_ASK_MARKER}`;
 const ASKS_FIRST_TITLE = `${REPO_NAME} ${AUTONOMY_ASKS_FIRST_MARKER}, ${AUTONOMY_ASK_MARKER}`;
@@ -164,7 +166,7 @@ test("the host holds a Firstmate merge where autonomy is off, and the captain's 
   // The strip gives the task's care without the old autonomy cell; the
   // captain still gets the actual merge decision in the footer.
   const frame = cardBody(page, cardTitle);
-  await expect(factsStrip(frame).care).toHaveText("Quick rigor");
+  await expect(factsStrip(frame).care).toHaveText(QUICK_RIGOR);
   await expect(page.getByRole("button", { name: MERGE_WORDS["merge-pr"] })).toBeVisible();
   // INF-2744: the merge closes the task and drops its own working copy, so
   // Discard sits beside it, and Not now does not.
@@ -232,7 +234,7 @@ test("a task the captain said to merge on green merges from its own merge card, 
   await expect(landed.lines).toHaveCount(1);
   expect(landed.listed.actions).toEqual([]);
   await landed.open();
-  await expect(landed.fact("care")).toHaveText(RIGOR_WORDS.quick);
+  await expect(landed.fact("care")).toHaveText(QUICK_RIGOR);
   await expect(landed.mergeLine).toContainText(mergedWords("", true).trim());
   await expect(landed.card.getByRole("button", { name: MERGE_WORDS["merge-pr"] })).toHaveCount(0);
   await page.screenshot({ path: test.info().outputPath("autonomy-on-card.png") });

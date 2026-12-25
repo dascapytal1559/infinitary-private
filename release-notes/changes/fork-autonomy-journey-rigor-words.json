@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "fork-autonomy-journey-rigor-words",
+      "reason": "Test-only repair: the autonomy journey reads the rigor level on a change's Landed line in the merge card's own words, which the last upstream sync changed, without changing app behavior or weakening an assertion."
+    }
+  ]
+}
