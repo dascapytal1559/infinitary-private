@@ -41,10 +41,10 @@ describe("the Duo's pose", () => {
     expect(phonePoseFault("closed", { angle: 0, inner: true, outer: false })).toBe(
       "its inner screen is lit",
     );
-    expect(phonePoseFault("closed", { angle: 0, inner: true, outer: true })).toBe(
+    expect(phonePoseFault("open", { angle: 180, inner: true, outer: true })).toBe(
       "both its screens are lit",
     );
-    expect(phonePoseFault("open", { angle: 180, inner: false, outer: false })).toBe(
+    expect(phonePoseFault("closed", { angle: 0, inner: false, outer: false })).toBe(
       "neither of its screens is lit",
     );
   });
