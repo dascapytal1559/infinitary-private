@@ -376,7 +376,8 @@ export function noteLeftovers(
  * temporary folder's removal waits for it too (`settled`). A task on
  * another computer has its folders swept there (`SessionHost`), but the
  * stops kept in its folder here - registered before it moved, or handed to
- * it before it started there - still run here.
+ * it before it started there - still run here, and the programs holding the
+ * temporary folder it left here still end.
  */
 export class LeftoverPrograms {
   private readonly sweeps = new Map<string, Promise<void>>();
@@ -451,15 +452,14 @@ export class LeftoverPrograms {
       carrier && !carrier.deviceId
         ? { folder: join(crewmatesDir, carrier.id), key: carrier.key || carrier.id }
         : undefined;
-    // Only a task here has its folders here; one on another computer has them swept there.
-    const folders = record.deviceId
-      ? []
-      : [
-          ...(record.worktreeDir && record.workspaceState === "present"
-            ? [record.worktreeDir]
-            : []),
-          join(taskFolder, TEMP_DIR_NAME),
-        ];
+    // A task on another computer has its working copy there, swept there; the
+    // temporary folder it left here when it moved off goes at this close.
+    const folders = [
+      ...(!record.deviceId && record.worktreeDir && record.workspaceState === "present"
+        ? [record.worktreeDir]
+        : []),
+      join(taskFolder, TEMP_DIR_NAME),
+    ];
     const report = await sweepLeftovers({
       taskFolder,
       ...(this.options.pauses

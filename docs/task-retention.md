@@ -127,6 +127,7 @@ Those stay past the close, so a steer after it still hands them, and go with the
 The folder stays while the task is working, idle, paused, or waiting for review or a merge.
 A failure that leaves the task resumable does not remove it.
 When the task is done or dropped, including a merge, a discard, an answered task, or a cancellation or failure that closes the record, removal starts after the task's writers have stopped.
+A task that moved off the first mate's computer left its temporary folder here (`docs/helper.md`, "What a move does with each thing a task holds"), so its close removes that one too, by the same rules and with its own timeline note, even while the computer it moved to is out of reach.
 There is no seven-day wait, and a live task built on this one does not hold the folder: anything a successor needs has to be in evidence before the close.
 A person who keeps working files longer gets the folder moved apart at the close instead ("Keeping working files longer" below); a successor still reads evidence, never that copy.
 A cancellation or a terminal failure can remove the folder without a last chance to copy files out; the instructions say so.
@@ -168,7 +169,7 @@ While the choice is longer than a week and its time has not ended, the two momen
 - evidence and the crewmate's other leftovers, after the week and any live hold.
   The folder and each task's folder in it are owner-only.
   Each task's folder holds a note, `ABOUT THESE FILES.txt`, saying whose files they are, that they are not the task's record, and until when they stay.
-  The timeline says what moved and until when, in one quiet note per moment (`keptFiles` or `tempKept` in its data, with `keptUntil`).
+  The timeline says what moved and until when, in one quiet note per moment (`keptFiles` or `tempKept` in its data, or `tempKeptHere` for the temporary folder a moved task left here, with `keptUntil`).
   When a pass comes after the chosen time already ended, such as after the app was off, the files go as above.
 
 Three things are never kept:
@@ -193,6 +194,7 @@ A task on another computer keeps its files apart there, at the same moments, whe
 Its `inf:session:clean-temp` at the close and its `inf:session:clean-files` after the week carry a `keep`: the task's key, title and close, when the chosen time ends, the home's clock, the person's last Remove and the hand-over files the outside-data ledger names.
 That computer then moves what the order would delete into its own `kept-files/<task key>/` in its work folder, owner-only, beside the same note, through the same `KeptFilesStore` (`docs/helper.md`, "Kept working files").
 The same three things are never kept there: the task folder's own parts, what the app derives (with that computer's background job rows, `jobs.json`), and words from outside, which go first; the home's ledger forgets the files the order named once the computer answers that the temporary folder was kept.
+A task that moved there left its temporary folder on the first mate's computer too, whose copy is kept here at the close; the ledger still names its files from outside until that computer answers, since it holds them as well.
 The timeline says what moved and until when, as for a task here, with the computer's id in the note's data.
 
 The home's clock alone ends kept files there (`KeptFilesElsewhere` in `src/core/tasks/keptFilesElsewhere.ts`).
