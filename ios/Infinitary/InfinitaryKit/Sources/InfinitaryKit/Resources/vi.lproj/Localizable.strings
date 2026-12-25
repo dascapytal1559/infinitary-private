@@ -923,8 +923,6 @@
 "cardFirstmateCrewOnlyChoose" = "Để chọn mô hình khác cho thuyền phó, hãy mở Cài đặt → Trí tuệ.";
 "cardFirstmateCrewOnlyOpen" = "Mở Cài đặt";
 "cardFirstmateCrewOnlyTitle" = "Thuyền phó của bạn đã chuyển sang %1$@";
-"cardFrontWaiting" = "Đang chờ bạn: %1$@";
-"cardFrontWaitingOpen" = "Mở";
 "cardGateStripHeading" = "%1$@ cho lệnh gọi bị dừng này chạy một lần";
 "cardGateStripNote" = "Không có gì chạy trước khi bạn nhấp. Cùng lệnh gọi đó lần sau cần một lần đồng ý khác.";
 "cardGotIt" = "Đã hiểu";
@@ -1730,7 +1728,6 @@
 "crewmateField" = "Tin nhắn cho thủy thủ";
 "crewmateFirstmate" = "Thuyền phó";
 "crewmateFold" = "thu gọn";
-"crewmateFrontThread" = "Trò chuyện với thủy thủ này trong chuỗi trao đổi của thẻ “%1$@”.";
 "crewmateIdle" = "Đang nghỉ";
 "crewmateInterruptHint" = "để ngắt";
 "crewmateModelChoiceKeptCaptain" = "bạn đã chọn %1$@, nên tác vụ vẫn ở %2$@";
@@ -3710,8 +3707,6 @@
 "phoneCardFileMismatch" = "Tệp vừa nhận không khớp với thẻ này. Hãy thử lại.";
 "phoneCardFileProgress" = "%1$@ / %2$@";
 "phoneCardFileTooLarge" = "Tệp này lớn hơn 1 GB, quá lớn để mở tại đây.";
-"phoneCardFrontOpen" = "Mở";
-"phoneCardFrontWaiting" = "Đang chờ bạn: %1$@";
 "phoneCardNoAnswer" = "không có câu trả lời";
 "phoneCardOpenBrowser" = "Mở trình duyệt";
 "phoneCardRisk" = "Rủi ro";
@@ -4017,8 +4012,6 @@
 "phoneRecordFoldFiled" = "Lý do đưa vào kho chờ";
 "phoneRecordFoldFiledPlan" = "Lý do đưa vào kho chờ và lý do không có kế hoạch";
 "phoneRecordFoldPlan" = "Lý do không có kế hoạch";
-"phoneRecordFrontOpen" = "Hiện thẻ";
-"phoneRecordFrontThread" = "Trò chuyện với thủy thủ này trong chuỗi trao đổi của thẻ “%1$@”.";
 "phoneRecordGoal" = "Mục tiêu";
 "phoneRecordHoldsUp" = "Tạm giữ";
 "phoneRecordLandsMerged" = "đã gộp";

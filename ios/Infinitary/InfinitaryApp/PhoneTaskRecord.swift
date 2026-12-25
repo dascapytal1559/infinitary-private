@@ -641,36 +641,11 @@ struct PhoneTaskRecord: View {
                 if crewmate {
                     crewStatus
                     if closed { Text(PhoneRecordWords.crewClosed).font(PhoneFont.callout).foregroundStyle(PhoneTheme.muted).accessibilityIdentifier("crew-closed") }
-                    else if let front = frontCard { frontThreadLine(front) }
                     else { steerBox.eraseToAnyView() }
                 } else if let bar, showsBar { recordBar(bar) }
             }.padding(PhoneTheme.space4).frame(maxWidth: PhoneColumn.width).frame(maxWidth: .infinity)
                 .background(PhoneTheme.panel)
                 .overlay(alignment: .top) { Rectangle().fill(PhoneTheme.line).frame(height: 1) }
-        }
-    }
-
-    /// The task's front card (docs/card-threads.md, "A task's front card"): while one is open the captain talks to the
-    /// crewmate in its thread, so the Crewmate tab replays the session with no message box.
-    private var frontCard: PhoneCard? {
-        session.cards.first { $0.taskID == task.id && $0.isFront && !$0.isPast }
-    }
-
-    private func frontThreadLine(_ front: PhoneCard) -> some View {
-        VStack(alignment: .leading, spacing: PhoneTheme.space2) {
-            Text(PhoneMessages.phoneRecordFrontThread(title: front.title))
-                .font(PhoneFont.callout).foregroundStyle(PhoneTheme.secondary)
-                .fixedSize(horizontal: false, vertical: true).accessibilityIdentifier("crew-front-thread")
-            PhoneChoiceRow {
-                Button(PhoneMessages.phoneRecordFrontOpen()) {
-                    if front.minimized, session.canChange {
-                        Task { try? await session.change(.bringBack(card: front.id), .minimize, [.string(front.id), .bool(false)]) }
-                    }
-                    messageContext.restoring = front.id
-                    leave()
-                }
-                .buttonStyle(PhoneChoiceStyle(.primary)).accessibilityIdentifier("crew-front-open")
-            }
         }
     }
 

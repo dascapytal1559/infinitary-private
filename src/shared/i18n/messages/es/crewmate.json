@@ -42,7 +42,6 @@
   "crewmateField": "Mensaje para el tripulante",
   "crewmateFirstmate": "Primer oficial",
   "crewmateFold": "plegar",
-  "crewmateFrontThread": "Habla con este tripulante en el hilo de su tarjeta «{title}».",
   "crewmateIdle": "En reposo",
   "crewmateInterruptHint": "para interrumpir",
   "crewmateModelChoiceKeptCaptain": "elegiste {choice}, que la mantiene en {running}",

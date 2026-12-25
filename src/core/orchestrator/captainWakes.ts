@@ -575,14 +575,8 @@ export type AnswerTaskClosedPayload = {
   task: { id: string; key: string; title: string };
   card: { id: string; title: string };
   choice: { id: string; label: string; effect: CardEffect | null };
-  /**
-   * `host`: the app chose under a Decision cards setting, never the captain (docs/fleet.md).
-   * `open` with `front-card`: the task holds its front card, so the choice
-   * left it open (docs/card-threads.md, "A task's front card").
-   */
-  close:
-    | { status: "done"; reason: "answered"; actor: "captain" | "host" }
-    | { status: "open"; reason: "front-card"; actor: "captain" | "host" };
+  /** `host`: the app chose under a Decision cards setting, never the captain (docs/fleet.md). */
+  close: { status: "done"; reason: "answered"; actor: "captain" | "host" };
   /** The Decision cards setting the app chose under, on its own choice only. */
   automatic?: AutomaticChoiceMark;
   /**
@@ -1063,11 +1057,6 @@ function readerCardWords(cardId: string, reader: true | undefined): (words: stri
 const DRAFT_CHOICE_WORDS =
   "The captain requested review only, not a merge. Check the recorded outcome. Merging needs a separate decision.";
 
-/** An answer task holding its front card stays open past a choice (docs/card-threads.md, "A task's front card"). */
-// i18n-exempt: part of a wake served to the first mate, never shown to a person
-const FRONT_CARD_KEPT_OPEN_WORDS =
-  "The task stays open: it holds its front card, so its crewmate hears this choice and keeps working, and it closes only when its crewmate closes that card or the task ends.";
-
 export const CAPTAIN_WORDS: KindWords<CaptainFacts> = {
   "card-action-undone": (facts) => {
     const words = readerCardWords(facts.card.id, facts.readerCard);
@@ -1104,7 +1093,7 @@ export const CAPTAIN_WORDS: KindWords<CaptainFacts> = {
           tool: "tasks",
           arguments: { key: facts.handoff.task.key || facts.handoff.task.id },
         },
-        next: `This receipt is not the plan. For any choice that files, starts or saves work, use read to recover the full report, closing offer and submitted answers before acting. Judge the choice by meaning, not its label: ${APPROVE_AND_BUILD}, ${START_THE_NEXT_STEP} and ${SAVE_AND_DEFER} are examples, not an allowlist. Routine acknowledgements and choices that abandon work (for example, ${ABANDON}) need no read. Follow HANDOFF and the plans guide: reuse an existing successor for authorized work, save deferred work unstarted, and keep design-only and later gates.${facts.handoff.automatic ? ` ${AUTOMATIC_ANSWER_WORDS}` : ""}${facts.handoff.close.status === "open" ? ` ${FRONT_CARD_KEPT_OPEN_WORDS}` : ""}`,
+        next: `This receipt is not the plan. For any choice that files, starts or saves work, use read to recover the full report, closing offer and submitted answers before acting. Judge the choice by meaning, not its label: ${APPROVE_AND_BUILD}, ${START_THE_NEXT_STEP} and ${SAVE_AND_DEFER} are examples, not an allowlist. Routine acknowledgements and choices that abandon work (for example, ${ABANDON}) need no read. Follow HANDOFF and the plans guide: reuse an existing successor for authorized work, save deferred work unstarted, and keep design-only and later gates.${facts.handoff.automatic ? ` ${AUTOMATIC_ANSWER_WORDS}` : ""}`,
       })}${carriedText(facts.carried, "firstmate")}`,
     );
   },

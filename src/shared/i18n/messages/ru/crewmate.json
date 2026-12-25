@@ -44,7 +44,6 @@
   "crewmateField": "Сообщение члену экипажа",
   "crewmateFirstmate": "Старпом",
   "crewmateFold": "свернуть",
-  "crewmateFrontThread": "Говорите с этим членом экипажа в переписке его карточки «{title}».",
   "crewmateIdle": "Свободен",
   "crewmateInterruptHint": "— прервать",
   "crewmateModelChoiceKeptCaptain": "вы выбрали {choice}, и задача остаётся на {running}",

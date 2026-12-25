@@ -38,7 +38,6 @@
   "crewmateField": "선원에게 보낼 메시지",
   "crewmateFirstmate": "일등항해사",
   "crewmateFold": "접기",
-  "crewmateFrontThread": "이 선원과는 카드 “{title}”의 스레드에서 이야기하세요.",
   "crewmateIdle": "쉬는 중",
   "crewmateInterruptHint": "눌러서 중단",
   "crewmateModelChoiceKeptCaptain": "{choice}을(를) 선택해 {running}에 그대로 있습니다",

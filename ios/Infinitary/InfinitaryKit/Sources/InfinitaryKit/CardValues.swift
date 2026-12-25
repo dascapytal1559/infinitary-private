@@ -251,14 +251,6 @@ public struct PhoneCard: Decodable, Identifiable, Sendable {
     public var isPast: Bool { value["ending"] != .null }
     /// Minimized on the Mac: still open, but off its stack.
     public var minimized: Bool { value["minimized"] == .bool(true) }
-    /// Its task's front card (docs/card-threads.md, "A task's front card"): the card its Tasks row opens first.
-    public var isFront: Bool { value["front"] != .null }
-    /// The decision of the same task waiting on the captain, which a front card names on a line of its own.
-    public var frontWaiting: (id: String, title: String)? {
-        let waiting = value["front"]["waiting"]
-        guard let id = waiting["id"].text, let title = waiting["title"].text else { return nil }
-        return (id, title)
-    }
     /// The evidence actor may be "frame"; name that frame's author, never the captain. The chosen button's label
     /// reads as the card's buttons do (`label(of:)`), in the phone's language when the card saved its fact.
     /// Keep the stored ending untouched and reuse the shared owner's words after this typed projection.

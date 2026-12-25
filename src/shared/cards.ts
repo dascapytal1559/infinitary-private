@@ -817,18 +817,6 @@ export const cardSchema = z.strictObject({
   /** Declared by the author: replies stay shown; each arrival comes forward. Choices still close. */
   holdsPlace: z.literal(true).optional(),
   /**
-   * Its task's front card (docs/card-threads.md, "A task's front card"):
-   * the open card its crewmate marked, which its task's row opens first,
-   * with its thread beside it, and which draws no Got it or Done.
-   * `waiting` names the task's oldest decision waiting on the captain,
-   * which the card draws on a line of its own. A host projection of the
-   * `task_front_cards` mark, never an author's field; absent on every
-   * other card.
-   */
-  front: z
-    .object({ waiting: z.object({ id: z.string(), title: z.string() }).optional() })
-    .optional(),
-  /**
    * The planner declared this card still asks a question and is not the
    * ready plan. Absent means it did not. The host does not infer it.
    */

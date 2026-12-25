@@ -18,7 +18,6 @@ import {
 import { addCardModelIdColumn } from "./cardModelIdColumn";
 import { createComputerReadingsTable } from "./computerReadingsTable";
 import { addOriginalCaptainText } from "./correctionMigrations";
-import { createTaskFrontCardsTable } from "./frontCardsTable";
 import { addCrewResponses } from "./inboxMigrations";
 import { migrateChanges } from "./migrateChanges";
 import { addCardRowEndings } from "./migration-steps/card-row-endings";
@@ -304,10 +303,9 @@ function migrate(db: AppDatabase, throughVersion?: number, deferQueryIndexes = f
   if (through === DATABASE_VERSION) {
     if (deferQueryIndexes && !fresh) markDeferredQueryIndexes(db);
     else createQueryIndexes(db);
-    // The fork's own tables, made outside the ledger and before the views
+    // The fork's own table, made outside the ledger and before the views
     // are reconciled, since `v_computer_readings_v1` reads it once it exists.
     createComputerReadingsTable(db);
-    createTaskFrontCardsTable(db);
     addForkCardColumns(db);
   }
   // An edit to views.ts reaches an existing database without a migration of

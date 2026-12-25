@@ -923,8 +923,6 @@
 "cardFirstmateCrewOnlyChoose" = "To choose another model for your first mate, open Settings → Intelligence.";
 "cardFirstmateCrewOnlyOpen" = "Open settings";
 "cardFirstmateCrewOnlyTitle" = "Your first mate moved to %1$@";
-"cardFrontWaiting" = "Waiting on you: %1$@";
-"cardFrontWaitingOpen" = "Open";
 "cardGateStripHeading" = "%1$@ lets this stopped call run once";
 "cardGateStripNote" = "Nothing runs before your click. The same call again needs another yes.";
 "cardGotIt" = "Got it";
@@ -1730,7 +1728,6 @@
 "crewmateField" = "Message to the crewmate";
 "crewmateFirstmate" = "First mate";
 "crewmateFold" = "fold";
-"crewmateFrontThread" = "Talk to this crewmate in the thread of its card “%1$@”.";
 "crewmateIdle" = "Idle";
 "crewmateInterruptHint" = "to interrupt";
 "crewmateModelChoiceKeptCaptain" = "you chose %1$@, which keeps it on %2$@";
@@ -3710,8 +3707,6 @@
 "phoneCardFileMismatch" = "The file that arrived does not match this card. Try again.";
 "phoneCardFileProgress" = "%1$@ of %2$@";
 "phoneCardFileTooLarge" = "This file is larger than 1 GB, too large to open here.";
-"phoneCardFrontOpen" = "Open";
-"phoneCardFrontWaiting" = "Waiting on you: %1$@";
 "phoneCardNoAnswer" = "no answer";
 "phoneCardOpenBrowser" = "Open browser";
 "phoneCardRisk" = "Risk";
@@ -4017,8 +4012,6 @@
 "phoneRecordFoldFiled" = "Why it was filed";
 "phoneRecordFoldFiledPlan" = "Why it was filed and why there was no plan";
 "phoneRecordFoldPlan" = "Why there was no plan";
-"phoneRecordFrontOpen" = "Show the card";
-"phoneRecordFrontThread" = "Talk to this crewmate in the thread of its card “%1$@”.";
 "phoneRecordGoal" = "Goal";
 "phoneRecordHoldsUp" = "Holds up";
 "phoneRecordLandsMerged" = "merged";

@@ -44,7 +44,6 @@
   "crewmateField": "Zpráva pro člena posádky",
   "crewmateFirstmate": "První důstojník",
   "crewmateFold": "sbalit",
-  "crewmateFrontThread": "Pište si s tímto členem posádky ve vlákně jeho karty „{title}“.",
   "crewmateIdle": "Nečinný",
   "crewmateInterruptHint": "pro přerušení",
   "crewmateModelChoiceKeptCaptain": "vaše volba {choice} ponechává úkol na modelu {running}",

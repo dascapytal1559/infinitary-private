@@ -87,8 +87,6 @@
   "phoneCardFileMismatch": "Tệp vừa nhận không khớp với thẻ này. Hãy thử lại.",
   "phoneCardFileProgress": "{received} / {total}",
   "phoneCardFileTooLarge": "Tệp này lớn hơn 1 GB, quá lớn để mở tại đây.",
-  "phoneCardFrontOpen": "Mở",
-  "phoneCardFrontWaiting": "Đang chờ bạn: {title}",
   "phoneCardNoAnswer": "không có câu trả lời",
   "phoneCardOpenBrowser": "Mở trình duyệt",
   "phoneCardRisk": "Rủi ro",
@@ -446,8 +444,6 @@
     "plural": "count",
     "other": "Lý do không có kế hoạch và {count} tin nhắn của bạn"
   },
-  "phoneRecordFrontOpen": "Hiện thẻ",
-  "phoneRecordFrontThread": "Trò chuyện với thủy thủ này trong chuỗi trao đổi của thẻ “{title}”.",
   "phoneRecordGoal": "Mục tiêu",
   "phoneRecordHoldsUp": "Tạm giữ",
   "phoneRecordLandsMerged": "đã gộp",

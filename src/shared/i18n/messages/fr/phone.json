@@ -91,8 +91,6 @@
   "phoneCardFileMismatch": "Le fichier reçu ne correspond pas à cette carte. Réessayez.",
   "phoneCardFileProgress": "{received} sur {total}",
   "phoneCardFileTooLarge": "Ce fichier dépasse 1 Go, il est trop volumineux pour être ouvert ici.",
-  "phoneCardFrontOpen": "Ouvrir",
-  "phoneCardFrontWaiting": "En attente de vous : {title}",
   "phoneCardNoAnswer": "aucune réponse",
   "phoneCardOpenBrowser": "Ouvrir le navigateur",
   "phoneCardRisk": "Risque",
@@ -476,8 +474,6 @@
     "many": "Pourquoi il n’y a pas eu de plan et vos {count} messages",
     "other": "Pourquoi il n’y a pas eu de plan et vos {count} messages"
   },
-  "phoneRecordFrontOpen": "Afficher la carte",
-  "phoneRecordFrontThread": "Parlez à cet équipier dans le fil de sa carte « {title} ».",
   "phoneRecordGoal": "Objectif",
   "phoneRecordHoldsUp": "Bloque",
   "phoneRecordLandsMerged": "fusionnée",

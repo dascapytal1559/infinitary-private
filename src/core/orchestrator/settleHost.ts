@@ -88,8 +88,6 @@ export type SettleCards = {
   releaseMerged(taskIds: readonly string[]): void;
   drawsMergedLine(card: Card): boolean;
   scheduleBroadcast(): void;
-  /** The task's open front card (docs/card-threads.md, "A task's front card"). */
-  frontOf(taskId: string): string | undefined;
 };
 
 /**

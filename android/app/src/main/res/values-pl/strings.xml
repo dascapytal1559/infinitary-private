@@ -1244,8 +1244,6 @@
     <string name="cardFirstmateCrewOnlyChoose">Aby wybrać inny model dla swojego pierwszego oficera, otwórz Ustawienia → Inteligencja.</string>
     <string name="cardFirstmateCrewOnlyOpen">Otwórz ustawienia</string>
     <string name="cardFirstmateCrewOnlyTitle">Twój pierwszy oficer przeszedł na model %1$s</string>
-    <string name="cardFrontWaiting">Czeka na ciebie: %1$s</string>
-    <string name="cardFrontWaitingOpen">Otwórz</string>
     <string name="cardGateStripHeading">„%1$s” pozwala raz uruchomić to zatrzymane wywołanie</string>
     <string name="cardGateStripNote">Nic nie zostanie uruchomione przed twoim kliknięciem. Ponowne takie samo wywołanie wymaga kolejnej zgody.</string>
     <string name="cardGotIt">Rozumiem</string>
@@ -2255,7 +2253,6 @@
     <string name="crewmateField">Wiadomość do członka załogi</string>
     <string name="crewmateFirstmate">Pierwszy oficer</string>
     <string name="crewmateFold">zwiń</string>
-    <string name="crewmateFrontThread">Rozmawiaj z tym członkiem załogi w wątku jego karty „%1$s”.</string>
     <string name="crewmateIdle">Bezczynny</string>
     <string name="crewmateInterruptHint">aby przerwać</string>
     <string name="crewmateModelChoiceKeptCaptain">twój wybór: %1$s, więc zostaje na modelu %2$s</string>
@@ -4559,8 +4556,6 @@
     <string name="phoneCardFileMismatch">Otrzymany plik nie pasuje do tej karty. Spróbuj ponownie.</string>
     <string name="phoneCardFileProgress">%1$s z %2$s</string>
     <string name="phoneCardFileTooLarge">Ten plik ma ponad 1 GB i jest za duży, aby go tu otworzyć.</string>
-    <string name="phoneCardFrontOpen">Otwórz</string>
-    <string name="phoneCardFrontWaiting">Czeka na ciebie: %1$s</string>
     <string name="phoneCardNoAnswer">brak odpowiedzi</string>
     <string name="phoneCardOpenBrowser">Otwórz przeglądarkę</string>
     <string name="phoneCardRisk">Ryzyko</string>
@@ -4944,8 +4939,6 @@
         <item quantity="many">Dlaczego nie było planu i %1$s twoich wiadomości</item>
         <item quantity="other">Dlaczego nie było planu i %1$s twojej wiadomości</item>
     </plurals>
-    <string name="phoneRecordFrontOpen">Pokaż kartę</string>
-    <string name="phoneRecordFrontThread">Rozmawiaj z tym członkiem załogi w wątku jego karty „%1$s”.</string>
     <string name="phoneRecordGoal">Cel</string>
     <string name="phoneRecordHoldsUp">Blokuje</string>
     <string name="phoneRecordLandsMerged">scalone</string>

@@ -1244,8 +1244,6 @@
     <string name="cardFirstmateCrewOnlyChoose">Чтобы выбрать для старпома другую модель, откройте Настройки → Интеллект.</string>
     <string name="cardFirstmateCrewOnlyOpen">Открыть настройки</string>
     <string name="cardFirstmateCrewOnlyTitle">Старпом перешёл на %1$s</string>
-    <string name="cardFrontWaiting">Ждёт вас: %1$s</string>
-    <string name="cardFrontWaitingOpen">Открыть</string>
     <string name="cardGateStripHeading">«%1$s» разрешает один раз выполнить этот остановленный вызов</string>
     <string name="cardGateStripNote">До вашего нажатия ничего не выполняется. Для повторного такого же вызова нужно новое согласие.</string>
     <string name="cardGotIt">Понятно</string>
@@ -2255,7 +2253,6 @@
     <string name="crewmateField">Сообщение члену экипажа</string>
     <string name="crewmateFirstmate">Старпом</string>
     <string name="crewmateFold">свернуть</string>
-    <string name="crewmateFrontThread">Говорите с этим членом экипажа в переписке его карточки «%1$s».</string>
     <string name="crewmateIdle">Свободен</string>
     <string name="crewmateInterruptHint">— прервать</string>
     <string name="crewmateModelChoiceKeptCaptain">вы выбрали %1$s, и задача остаётся на %2$s</string>
@@ -4559,8 +4556,6 @@
     <string name="phoneCardFileMismatch">Полученный файл не соответствует этой карточке. Повторите попытку.</string>
     <string name="phoneCardFileProgress">%1$s из %2$s</string>
     <string name="phoneCardFileTooLarge">Этот файл больше 1 ГБ — слишком большой, чтобы открыть его здесь.</string>
-    <string name="phoneCardFrontOpen">Открыть</string>
-    <string name="phoneCardFrontWaiting">Ждёт вас: %1$s</string>
     <string name="phoneCardNoAnswer">нет ответа</string>
     <string name="phoneCardOpenBrowser">Открыть браузер</string>
     <string name="phoneCardRisk">Риск</string>
@@ -4944,8 +4939,6 @@
         <item quantity="many">Почему не было плана и ваши %1$s сообщений</item>
         <item quantity="other">Почему не было плана и ваши %1$s сообщения</item>
     </plurals>
-    <string name="phoneRecordFrontOpen">Показать карточку</string>
-    <string name="phoneRecordFrontThread">Говорите с этим членом экипажа в переписке его карточки «%1$s».</string>
     <string name="phoneRecordGoal">Цель</string>
     <string name="phoneRecordHoldsUp">Блокирует</string>
     <string name="phoneRecordLandsMerged">слито</string>

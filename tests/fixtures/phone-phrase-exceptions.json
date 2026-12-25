@@ -130,15 +130,6 @@
       "phrases": ["commandCardsLinkInput", "commandCardsShare"]
     },
     {
-      "reason": "The fork's front card, its waiting line and the task record's pointer to its thread exist on the desktop, iPhone and iPad only (FORK.md, A task's front card); the fork leaves upstream's Android app as upstream has it.",
-      "phrases": [
-        "phoneCardFrontOpen",
-        "phoneCardFrontWaiting",
-        "phoneRecordFrontOpen",
-        "phoneRecordFrontThread"
-      ]
-    },
-    {
       "reason": "The fork's own Settings words, for its Knowledge and Features rows, Project labels, the theme that follows the computer and the Fork badge, are for the iPhone and iPad only (FORK.md); the fork leaves upstream's Android app as upstream has it.",
       "phrases": [
         "panelSettingsFork",

@@ -118,26 +118,6 @@ struct PhoneBoardTests {
         #expect(PhoneBoard.opening(task, in: cards, canChange: false) == .card("c-merge"))
     }
 
-    /// INF-802's approved plan, part front-card: a task's front card opens ahead of the decision it waits on, a newer
-    /// card and a step put off, and names the waiting decision on a line of its own.
-    @Test func aRowShowsItsFrontCardBeforeTheDecisionItWaitsOn() throws {
-        let task = try row("t-harbour", status: "open", waiting: "c-merge", step: "deferred")
-        let front: [String: PhoneJSON] = ["front": .object(["waiting": .object(["id": .string("c-merge"), "title": .string("c-merge")])])]
-        let cards = [
-            try shown("c-dashboard", task: "t-harbour", at: 1_793_000_001_000, extra: front),
-            try shown("c-merge", task: "t-harbour", at: 1_793_000_002_000, actions: true),
-            try shown("c-answer", task: "t-harbour", at: 1_793_000_003_000),
-        ]
-        #expect(PhoneBoard.opening(task, in: cards, canChange: true) == .card("c-dashboard"))
-        #expect(cards[0].frontWaiting?.id == "c-merge")
-        #expect(cards[1].isFront == false)
-        // Put aside, it comes back with the row and still opens first.
-        let aside = try shown("c-dashboard", task: "t-harbour", at: 1_793_000_001_000, extra: front.merging(["minimized": .bool(true)]) { $1 })
-        let stack = [aside] + cards[1...]
-        let back = Set(PhoneBoard.minimized(of: task, in: stack).map(\.id))
-        #expect(PhoneBoard.opening(task, in: stack, back: back, canChange: true) == .card("c-dashboard"))
-    }
-
     @Test func aRowShowsTheCardsItBringsBackAndOutOfReachOpensTheRecord() throws {
         let task = try row("t-harbour", status: "open", waiting: "c-merge")
         let cards = [

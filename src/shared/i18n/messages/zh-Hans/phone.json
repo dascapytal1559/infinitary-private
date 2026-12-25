@@ -87,8 +87,6 @@
   "phoneCardFileMismatch": "收到的文件与这张卡片不符。请重试。",
   "phoneCardFileProgress": "{received} / {total}",
   "phoneCardFileTooLarge": "这个文件超过 1 GB，太大，无法在这里打开。",
-  "phoneCardFrontOpen": "打开",
-  "phoneCardFrontWaiting": "等你处理：{title}",
   "phoneCardNoAnswer": "未回答",
   "phoneCardOpenBrowser": "打开浏览器",
   "phoneCardRisk": "风险",
@@ -446,8 +444,6 @@
     "plural": "count",
     "other": "为什么没有计划和你的 {count} 条消息"
   },
-  "phoneRecordFrontOpen": "显示卡片",
-  "phoneRecordFrontThread": "请在卡片“{title}”的讨论里和这位船员交谈。",
   "phoneRecordGoal": "目标",
   "phoneRecordHoldsUp": "阻挡",
   "phoneRecordLandsMerged": "已合并",

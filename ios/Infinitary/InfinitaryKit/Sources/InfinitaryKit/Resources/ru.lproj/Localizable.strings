@@ -923,8 +923,6 @@
 "cardFirstmateCrewOnlyChoose" = "Чтобы выбрать для старпома другую модель, откройте Настройки → Интеллект.";
 "cardFirstmateCrewOnlyOpen" = "Открыть настройки";
 "cardFirstmateCrewOnlyTitle" = "Старпом перешёл на %1$@";
-"cardFrontWaiting" = "Ждёт вас: %1$@";
-"cardFrontWaitingOpen" = "Открыть";
 "cardGateStripHeading" = "«%1$@» разрешает один раз выполнить этот остановленный вызов";
 "cardGateStripNote" = "До вашего нажатия ничего не выполняется. Для повторного такого же вызова нужно новое согласие.";
 "cardGotIt" = "Понятно";
@@ -1730,7 +1728,6 @@
 "crewmateField" = "Сообщение члену экипажа";
 "crewmateFirstmate" = "Старпом";
 "crewmateFold" = "свернуть";
-"crewmateFrontThread" = "Говорите с этим членом экипажа в переписке его карточки «%1$@».";
 "crewmateIdle" = "Свободен";
 "crewmateInterruptHint" = "— прервать";
 "crewmateModelChoiceKeptCaptain" = "вы выбрали %1$@, и задача остаётся на %2$@";
@@ -3710,8 +3707,6 @@
 "phoneCardFileMismatch" = "Полученный файл не соответствует этой карточке. Повторите попытку.";
 "phoneCardFileProgress" = "%1$@ из %2$@";
 "phoneCardFileTooLarge" = "Этот файл больше 1 ГБ — слишком большой, чтобы открыть его здесь.";
-"phoneCardFrontOpen" = "Открыть";
-"phoneCardFrontWaiting" = "Ждёт вас: %1$@";
 "phoneCardNoAnswer" = "нет ответа";
 "phoneCardOpenBrowser" = "Открыть браузер";
 "phoneCardRisk" = "Риск";
@@ -4017,8 +4012,6 @@
 "phoneRecordFoldFiled" = "Почему её отложили в бэклог";
 "phoneRecordFoldFiledPlan" = "Почему её отложили в бэклог и почему не было плана";
 "phoneRecordFoldPlan" = "Почему не было плана";
-"phoneRecordFrontOpen" = "Показать карточку";
-"phoneRecordFrontThread" = "Говорите с этим членом экипажа в переписке его карточки «%1$@».";
 "phoneRecordGoal" = "Цель";
 "phoneRecordHoldsUp" = "Блокирует";
 "phoneRecordLandsMerged" = "слито";

@@ -38,7 +38,6 @@
   "crewmateField": "Tin nhắn cho thủy thủ",
   "crewmateFirstmate": "Thuyền phó",
   "crewmateFold": "thu gọn",
-  "crewmateFrontThread": "Trò chuyện với thủy thủ này trong chuỗi trao đổi của thẻ “{title}”.",
   "crewmateIdle": "Đang nghỉ",
   "crewmateInterruptHint": "để ngắt",
   "crewmateModelChoiceKeptCaptain": "bạn đã chọn {choice}, nên tác vụ vẫn ở {running}",

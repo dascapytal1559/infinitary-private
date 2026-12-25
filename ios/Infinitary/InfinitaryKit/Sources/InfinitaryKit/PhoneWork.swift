@@ -552,7 +552,7 @@ public struct PhoneBoard: Decodable, Sendable {
     }
 
     /// INF-3588: what a task's row shows once it has brought back the cards put aside named in `back`, in the Mac's
-    /// `openTask` order (src/renderer/src/plugins/point/openTask.ts): the task's front card; the decision the task waits on; a required step the
+    /// `openTask` order (src/renderer/src/plugins/point/openTask.ts): the decision the task waits on; a required step the
     /// captain put off, shown again only by a phone that can make changes; the newest card the task owns or waits on that
     /// is on the stack, finished being written and not ended; then the task's record. A first mate question shows its
     /// record instead, since its card names no task and offers no way to it on the phone yet (INF-2928, INF-2941).
@@ -561,8 +561,6 @@ public struct PhoneBoard: Decodable, Sendable {
             (card.taskID == task.id || card.id == task.waitingCardId)
                 && (card.awaiting == nil || card.sentBackAt != nil) && (!card.minimized || back.contains(card.id))
         }
-        func ready(_ card: PhoneCard) -> Bool { card.value["status"].text != "streaming" && card.value["ended"] == .null }
-        if let front = stack.first(where: { $0.isFront && ready($0) }) { return .card(front.id) }
         let waiting = task.waitingCardId != nil && (task.status == "open" || task.status == "active")
             ? stack.first { $0.awaiting == nil && !$0.actions.isEmpty } : nil
         if waiting == nil, task.status == "open", canChange,
@@ -574,7 +572,7 @@ public struct PhoneBoard: Decodable, Sendable {
         func created(_ card: PhoneCard) -> Double { card.value["createdAt"].numeric ?? 0 }
         let newest = stack.reduce(nil as PhoneCard?) { newest, card in
             let later = newest.map { created(card) > created($0) } ?? true
-            return later && ready(card) ? card : newest
+            return later && card.value["status"].text != "streaming" && card.value["ended"] == .null ? card : newest
         }
         guard let shown = waiting ?? newest else { return .record }
         return task.kind == "decision" && shown.isFirstmateOwn ? .record : .card(shown.id)

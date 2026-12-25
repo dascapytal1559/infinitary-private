@@ -97,8 +97,6 @@
   "phoneCardFileMismatch": "الملف الذي وصل لا يطابق هذه البطاقة. أعد المحاولة.",
   "phoneCardFileProgress": "{received} من {total}",
   "phoneCardFileTooLarge": "هذا الملف أكبر من 1 غيغابايت، وهو أكبر من أن يُفتح هنا.",
-  "phoneCardFrontOpen": "فتح",
-  "phoneCardFrontWaiting": "بانتظارك: {title}",
   "phoneCardNoAnswer": "بلا إجابة",
   "phoneCardOpenBrowser": "فتح المتصفح",
   "phoneCardRisk": "المخاطر",
@@ -521,8 +519,6 @@
     "many": "سبب غياب الخطة و{count} رسالةً منك",
     "other": "سبب غياب الخطة و{count} رسالة منك"
   },
-  "phoneRecordFrontOpen": "عرض البطاقة",
-  "phoneRecordFrontThread": "تحدّث إلى فرد الطاقم هذا في سلسلة بطاقته «{title}».",
   "phoneRecordGoal": "الهدف",
   "phoneRecordHoldsUp": "تؤخّر",
   "phoneRecordLandsMerged": "دُمجت",

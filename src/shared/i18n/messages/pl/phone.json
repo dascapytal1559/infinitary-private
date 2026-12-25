@@ -93,8 +93,6 @@
   "phoneCardFileMismatch": "Otrzymany plik nie pasuje do tej karty. Spróbuj ponownie.",
   "phoneCardFileProgress": "{received} z {total}",
   "phoneCardFileTooLarge": "Ten plik ma ponad 1 GB i jest za duży, aby go tu otworzyć.",
-  "phoneCardFrontOpen": "Otwórz",
-  "phoneCardFrontWaiting": "Czeka na ciebie: {title}",
   "phoneCardNoAnswer": "brak odpowiedzi",
   "phoneCardOpenBrowser": "Otwórz przeglądarkę",
   "phoneCardRisk": "Ryzyko",
@@ -491,8 +489,6 @@
     "many": "Dlaczego nie było planu i {count} twoich wiadomości",
     "other": "Dlaczego nie było planu i {count} twojej wiadomości"
   },
-  "phoneRecordFrontOpen": "Pokaż kartę",
-  "phoneRecordFrontThread": "Rozmawiaj z tym członkiem załogi w wątku jego karty „{title}”.",
   "phoneRecordGoal": "Cel",
   "phoneRecordHoldsUp": "Blokuje",
   "phoneRecordLandsMerged": "scalone",

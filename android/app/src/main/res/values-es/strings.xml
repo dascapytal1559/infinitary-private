@@ -1191,8 +1191,6 @@
     <string name="cardFirstmateCrewOnlyChoose">Para elegir otro modelo para tu primer oficial, abre Configuración → Inteligencia.</string>
     <string name="cardFirstmateCrewOnlyOpen">Abrir Configuración</string>
     <string name="cardFirstmateCrewOnlyTitle">Tu primer oficial pasó a %1$s</string>
-    <string name="cardFrontWaiting">Esperándote: %1$s</string>
-    <string name="cardFrontWaitingOpen">Abrir</string>
     <string name="cardGateStripHeading">%1$s deja que esta llamada detenida se ejecute una vez</string>
     <string name="cardGateStripNote">Nada se ejecuta antes de tu clic. La misma llamada otra vez necesita otro sí.</string>
     <string name="cardGotIt">Entendido</string>
@@ -2168,7 +2166,6 @@
     <string name="crewmateField">Mensaje para el tripulante</string>
     <string name="crewmateFirstmate">Primer oficial</string>
     <string name="crewmateFold">plegar</string>
-    <string name="crewmateFrontThread">Habla con este tripulante en el hilo de su tarjeta «%1$s».</string>
     <string name="crewmateIdle">En reposo</string>
     <string name="crewmateInterruptHint">para interrumpir</string>
     <string name="crewmateModelChoiceKeptCaptain">elegiste %1$s, que la mantiene en %2$s</string>
@@ -4418,8 +4415,6 @@
     <string name="phoneCardFileMismatch">El archivo que llegó no coincide con esta tarjeta. Reintenta.</string>
     <string name="phoneCardFileProgress">%1$s de %2$s</string>
     <string name="phoneCardFileTooLarge">Este archivo ocupa más de 1 GB y es demasiado grande para abrirlo aquí.</string>
-    <string name="phoneCardFrontOpen">Abrir</string>
-    <string name="phoneCardFrontWaiting">Esperándote: %1$s</string>
     <string name="phoneCardNoAnswer">sin respuesta</string>
     <string name="phoneCardOpenBrowser">Abrir navegador</string>
     <string name="phoneCardRisk">Riesgo</string>
@@ -4790,8 +4785,6 @@
         <item quantity="many">Por qué no hubo plan y tus %1$s de mensajes</item>
         <item quantity="other">Por qué no hubo plan y tus %1$s mensajes</item>
     </plurals>
-    <string name="phoneRecordFrontOpen">Mostrar la tarjeta</string>
-    <string name="phoneRecordFrontThread">Habla con este tripulante en el hilo de su tarjeta «%1$s».</string>
     <string name="phoneRecordGoal">Objetivo</string>
     <string name="phoneRecordHoldsUp">Bloquea a</string>
     <string name="phoneRecordLandsMerged">fusionada</string>

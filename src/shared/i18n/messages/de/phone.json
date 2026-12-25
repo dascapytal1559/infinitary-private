@@ -89,8 +89,6 @@
   "phoneCardFileMismatch": "Die angekommene Datei passt nicht zu dieser Karte. Versuche es erneut.",
   "phoneCardFileProgress": "{received} von {total}",
   "phoneCardFileTooLarge": "Diese Datei ist größer als 1 GB und zu groß, um sie hier zu öffnen.",
-  "phoneCardFrontOpen": "Öffnen",
-  "phoneCardFrontWaiting": "Wartet auf dich: {title}",
   "phoneCardNoAnswer": "keine Antwort",
   "phoneCardOpenBrowser": "Browser öffnen",
   "phoneCardRisk": "Risiko",
@@ -461,8 +459,6 @@
     "one": "Warum es keinen Plan gab und deine {count} Nachricht",
     "other": "Warum es keinen Plan gab und deine {count} Nachrichten"
   },
-  "phoneRecordFrontOpen": "Karte anzeigen",
-  "phoneRecordFrontThread": "Sprich mit diesem Crewmitglied im Verlauf seiner Karte „{title}“.",
   "phoneRecordGoal": "Ziel",
   "phoneRecordHoldsUp": "Hält auf",
   "phoneRecordLandsMerged": "zusammengeführt",

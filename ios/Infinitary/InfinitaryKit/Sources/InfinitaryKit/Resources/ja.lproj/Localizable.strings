@@ -923,8 +923,6 @@
 "cardFirstmateCrewOnlyChoose" = "一等航海士の別のモデルを選ぶには、設定 → インテリジェンス を開いてください。";
 "cardFirstmateCrewOnlyOpen" = "設定を開く";
 "cardFirstmateCrewOnlyTitle" = "一等航海士が %1$@ に移りました";
-"cardFrontWaiting" = "あなた待ち：%1$@";
-"cardFrontWaitingOpen" = "開く";
 "cardGateStripHeading" = "%1$@ で、止められたこの呼び出しを一度だけ実行します";
 "cardGateStripNote" = "クリックするまで何も実行されません。同じ呼び出しをもう一度行うには、改めて許可が必要です。";
 "cardGotIt" = "了解";
@@ -1730,7 +1728,6 @@
 "crewmateField" = "乗組員へのメッセージ";
 "crewmateFirstmate" = "航海士";
 "crewmateFold" = "たたむ";
-"crewmateFrontThread" = "この乗組員とは、カード「%1$@」のスレッドで話してください。";
 "crewmateIdle" = "待機中";
 "crewmateInterruptHint" = "で中断";
 "crewmateModelChoiceKeptCaptain" = "あなたが %1$@ を選び、%2$@ のままです";
@@ -3710,8 +3707,6 @@
 "phoneCardFileMismatch" = "届いたファイルがこのカードと一致しません。もう一度試してください。";
 "phoneCardFileProgress" = "%1$@ / %2$@";
 "phoneCardFileTooLarge" = "このファイルは 1 GB を超えているため、ここでは開けません。";
-"phoneCardFrontOpen" = "開く";
-"phoneCardFrontWaiting" = "あなた待ち：%1$@";
 "phoneCardNoAnswer" = "回答なし";
 "phoneCardOpenBrowser" = "ブラウザを開く";
 "phoneCardRisk" = "リスク";
@@ -4017,8 +4012,6 @@
 "phoneRecordFoldFiled" = "登録した理由";
 "phoneRecordFoldFiledPlan" = "登録した理由と計画がなかった理由";
 "phoneRecordFoldPlan" = "計画がなかった理由";
-"phoneRecordFrontOpen" = "カードを表示";
-"phoneRecordFrontThread" = "この乗組員とは、カード「%1$@」のスレッドで話してください。";
 "phoneRecordGoal" = "目標";
 "phoneRecordHoldsUp" = "待たせている作業";
 "phoneRecordLandsMerged" = "マージ済み";

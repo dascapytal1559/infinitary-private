@@ -923,8 +923,6 @@
 "cardFirstmateCrewOnlyChoose" = "لاختيار نموذج آخر لنائب القبطان، افتح الإعدادات ← الذكاء.";
 "cardFirstmateCrewOnlyOpen" = "افتح الإعدادات";
 "cardFirstmateCrewOnlyTitle" = "انتقل نائب القبطان إلى %1$@";
-"cardFrontWaiting" = "بانتظارك: %1$@";
-"cardFrontWaitingOpen" = "فتح";
 "cardGateStripHeading" = "%1$@ يسمح بتشغيل هذا الاستدعاء الموقوف مرة واحدة";
 "cardGateStripNote" = "لا يعمل شيء قبل نقرتك. ويحتاج الاستدعاء نفسه مرة أخرى إلى موافقة أخرى.";
 "cardGotIt" = "فهمت";
@@ -1730,7 +1728,6 @@
 "crewmateField" = "رسالة إلى فرد الطاقم";
 "crewmateFirstmate" = "نائب القبطان";
 "crewmateFold" = "طي";
-"crewmateFrontThread" = "تحدّث إلى فرد الطاقم هذا في سلسلة بطاقته «%1$@».";
 "crewmateIdle" = "خامل";
 "crewmateInterruptHint" = "للمقاطعة";
 "crewmateModelChoiceKeptCaptain" = "اخترت %1$@، فتبقى المهمة على %2$@";
@@ -3710,8 +3707,6 @@
 "phoneCardFileMismatch" = "الملف الذي وصل لا يطابق هذه البطاقة. أعد المحاولة.";
 "phoneCardFileProgress" = "%1$@ من %2$@";
 "phoneCardFileTooLarge" = "هذا الملف أكبر من 1 غيغابايت، وهو أكبر من أن يُفتح هنا.";
-"phoneCardFrontOpen" = "فتح";
-"phoneCardFrontWaiting" = "بانتظارك: %1$@";
 "phoneCardNoAnswer" = "بلا إجابة";
 "phoneCardOpenBrowser" = "فتح المتصفح";
 "phoneCardRisk" = "المخاطر";
@@ -4017,8 +4012,6 @@
 "phoneRecordFoldFiled" = "سبب إدراجها";
 "phoneRecordFoldFiledPlan" = "سبب إدراجها وسبب غياب الخطة";
 "phoneRecordFoldPlan" = "سبب غياب الخطة";
-"phoneRecordFrontOpen" = "عرض البطاقة";
-"phoneRecordFrontThread" = "تحدّث إلى فرد الطاقم هذا في سلسلة بطاقته «%1$@».";
 "phoneRecordGoal" = "الهدف";
 "phoneRecordHoldsUp" = "تؤخّر";
 "phoneRecordLandsMerged" = "دُمجت";

@@ -1085,8 +1085,6 @@
     <string name="cardFirstmateCrewOnlyChoose">要為大副選擇其他模型，請打開 設定 → 智慧等級。</string>
     <string name="cardFirstmateCrewOnlyOpen">打開設定</string>
     <string name="cardFirstmateCrewOnlyTitle">你的大副已換到 %1$s</string>
-    <string name="cardFrontWaiting">等你處理：%1$s</string>
-    <string name="cardFrontWaitingOpen">開啟</string>
     <string name="cardGateStripHeading">「%1$s」讓這個被攔下的呼叫執行一次</string>
     <string name="cardGateStripNote">點擊之前不會執行任何內容。同一呼叫再次執行需要再次同意。</string>
     <string name="cardGotIt">知道了</string>
@@ -1994,7 +1992,6 @@
     <string name="crewmateField">給船員的訊息</string>
     <string name="crewmateFirstmate">大副</string>
     <string name="crewmateFold">收合</string>
-    <string name="crewmateFrontThread">請在卡片「%1$s」的討論串裡和這位船員交談。</string>
     <string name="crewmateIdle">閒置</string>
     <string name="crewmateInterruptHint">可中斷</string>
     <string name="crewmateModelChoiceKeptCaptain">你選擇了 %1$s，任務仍在 %2$s 上</string>
@@ -4136,8 +4133,6 @@
     <string name="phoneCardFileMismatch">收到的檔案與這張卡片不符。請重試。</string>
     <string name="phoneCardFileProgress">%1$s / %2$s</string>
     <string name="phoneCardFileTooLarge">這個檔案超過 1 GB，太大，無法在這裡打開。</string>
-    <string name="phoneCardFrontOpen">開啟</string>
-    <string name="phoneCardFrontWaiting">等你處理：%1$s</string>
     <string name="phoneCardNoAnswer">沒有回答</string>
     <string name="phoneCardOpenBrowser">開啟瀏覽器</string>
     <string name="phoneCardRisk">風險</string>
@@ -4482,8 +4477,6 @@
     <plurals name="phoneRecordFoldPlanMessages">
         <item quantity="other">為什麼沒有計畫，以及你的 %1$s 則訊息</item>
     </plurals>
-    <string name="phoneRecordFrontOpen">顯示卡片</string>
-    <string name="phoneRecordFrontThread">請在卡片「%1$s」的討論串裡和這位船員交談。</string>
     <string name="phoneRecordGoal">目標</string>
     <string name="phoneRecordHoldsUp">擋住</string>
     <string name="phoneRecordLandsMerged">已合併</string>

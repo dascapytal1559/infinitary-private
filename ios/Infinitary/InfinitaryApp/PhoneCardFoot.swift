@@ -63,9 +63,6 @@ extension PhoneCardPane {
                 CardWebView(host: factsHost).frame(height: factsHost.height)
             }
             if let line { Text(line).foregroundStyle(PhoneTheme.warning).accessibilityIdentifier("card-error") }
-            if !card.isPast, let waiting = card.frontWaiting {
-                frontWaitingLine(waiting).modifier(PhoneFaceOnly(angle: turnAngle))
-            }
             // INF-2565: a pane built again while its back shows starts turned, and its latest line gives way as the field does.
             if !messages.isEmpty { latestLine.modifier(PhoneFaceOnly(angle: turnAngle)) }
             else { workingRow.modifier(PhoneFaceOnly(angle: turnAngle)) }
@@ -104,25 +101,6 @@ extension PhoneCardPane {
         .padding(.horizontal, PhoneTheme.space4).padding(.top, PhoneTheme.space2).padding(.bottom, PhoneTheme.space3)
         .frame(maxWidth: .infinity, alignment: .leading)
         .overlay(alignment: .top) { if runsOn && pinsFrame { Rectangle().fill(PhoneTheme.line).frame(height: 1) } }
-    }
-
-    /// A front card names the decision of its task that waits on the captain, and opens it in its place
-    /// (docs/card-threads.md, "A task's front card"); one put aside comes back first, as its Tasks row brings it back.
-    func frontWaitingLine(_ waiting: (id: String, title: String)) -> some View {
-        HStack(alignment: .firstTextBaseline, spacing: PhoneTheme.space2) {
-            Text(PhoneMessages.phoneCardFrontWaiting(title: waiting.title))
-                .font(PhoneFont.callout).foregroundStyle(PhoneTheme.secondary)
-                .fixedSize(horizontal: false, vertical: true).accessibilityIdentifier("front-waiting")
-            Spacer(minLength: PhoneTheme.space2)
-            Button(PhoneMessages.phoneCardFrontOpen()) {
-                if session.cards.first(where: { $0.id == waiting.id })?.minimized == true, session.canChange {
-                    Task { try? await session.change(.bringBack(card: waiting.id), .minimize, [.string(waiting.id), .bool(false)]) }
-                }
-                messageContext.restoring = waiting.id
-            }
-            .buttonStyle(PhoneChoiceStyle(.secondary))
-            .accessibilityIdentifier("front-waiting-open")
-        }
     }
 
     /// The button a call's voice got ready on this card, lit with a ring while it waits for the captain's yes

@@ -478,3 +478,6 @@ fb648b1fbd	browser-test-homes-with-no-host-programs	test(browser): boot the brow
 abb6521ef8	run-with-password-on-an-administrator-step	feat(cards): offer Run over SSH alone in another computer's window
 809e13b874	the-forks-own-updater	test(fork): hold the update line in place once no button shows
 9ec3237db3	the-forks-own-updater	fix(fork): put Cancel restart where Restart was while work saves
+910f912f3c	withdrawn	feat(cards): open a task's front card from its row, with its thread beside it
+fdfd68ba36	withdrawn	test(cards): lend the front-card table and phrases to two unit tests
+e92e4d0142	a-week-of-each-computers-readings	test(storage): undo the fork's own tables in the migration reversals

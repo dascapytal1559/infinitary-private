@@ -1350,8 +1350,6 @@
     <string name="cardFirstmateCrewOnlyChoose">لاختيار نموذج آخر لنائب القبطان، افتح الإعدادات ← الذكاء.</string>
     <string name="cardFirstmateCrewOnlyOpen">افتح الإعدادات</string>
     <string name="cardFirstmateCrewOnlyTitle">انتقل نائب القبطان إلى %1$s</string>
-    <string name="cardFrontWaiting">بانتظارك: %1$s</string>
-    <string name="cardFrontWaitingOpen">فتح</string>
     <string name="cardGateStripHeading">%1$s يسمح بتشغيل هذا الاستدعاء الموقوف مرة واحدة</string>
     <string name="cardGateStripNote">لا يعمل شيء قبل نقرتك. ويحتاج الاستدعاء نفسه مرة أخرى إلى موافقة أخرى.</string>
     <string name="cardGotIt">فهمت</string>
@@ -2429,7 +2427,6 @@
     <string name="crewmateField">رسالة إلى فرد الطاقم</string>
     <string name="crewmateFirstmate">نائب القبطان</string>
     <string name="crewmateFold">طي</string>
-    <string name="crewmateFrontThread">تحدّث إلى فرد الطاقم هذا في سلسلة بطاقته «%1$s».</string>
     <string name="crewmateIdle">خامل</string>
     <string name="crewmateInterruptHint">للمقاطعة</string>
     <string name="crewmateModelChoiceKeptCaptain">اخترت %1$s، فتبقى المهمة على %2$s</string>
@@ -4841,8 +4838,6 @@
     <string name="phoneCardFileMismatch">الملف الذي وصل لا يطابق هذه البطاقة. أعد المحاولة.</string>
     <string name="phoneCardFileProgress">%1$s من %2$s</string>
     <string name="phoneCardFileTooLarge">هذا الملف أكبر من 1 غيغابايت، وهو أكبر من أن يُفتح هنا.</string>
-    <string name="phoneCardFrontOpen">فتح</string>
-    <string name="phoneCardFrontWaiting">بانتظارك: %1$s</string>
     <string name="phoneCardNoAnswer">بلا إجابة</string>
     <string name="phoneCardOpenBrowser">فتح المتصفح</string>
     <string name="phoneCardRisk">المخاطر</string>
@@ -5252,8 +5247,6 @@
         <item quantity="many">سبب غياب الخطة و%1$s رسالةً منك</item>
         <item quantity="other">سبب غياب الخطة و%1$s رسالة منك</item>
     </plurals>
-    <string name="phoneRecordFrontOpen">عرض البطاقة</string>
-    <string name="phoneRecordFrontThread">تحدّث إلى فرد الطاقم هذا في سلسلة بطاقته «%1$s».</string>
     <string name="phoneRecordGoal">الهدف</string>
     <string name="phoneRecordHoldsUp">تؤخّر</string>
     <string name="phoneRecordLandsMerged">دُمجت</string>

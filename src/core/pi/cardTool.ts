@@ -408,8 +408,6 @@ export type EmittedCard = {
   designOnly?: boolean;
   /** Declared: the captain's choice on it is not the task's answer (INF-1226). */
   continues?: boolean;
-  /** Declared: true marks it its task's front card, false unmarks it (docs/card-threads.md, "A task's front card"). */
-  front?: boolean;
   /** Declared: it answers the captain's message it is about (INF-1610). */
   answering?: boolean;
   /** Declared: it asks again, on purpose, a question answered on this earlier card. */
@@ -1009,7 +1007,6 @@ function crewmateCardParamsFor(mode?: AppToolWordsMode) {
     asking: Type.Optional(Type.Boolean({ description: CARD_PARAMS.asking })),
     design_only: Type.Optional(Type.Boolean({ description: CARD_PARAMS.design_only })),
     continues: Type.Optional(Type.Boolean({ description: CARD_PARAMS.continues })),
-    front: Type.Optional(Type.Boolean({ description: CARD_PARAMS.front })),
     validation_request: Type.Optional(
       Type.Object(
         {
@@ -1518,7 +1515,6 @@ async function emitCard(
     ...(params.asking ? { asking: true } : {}),
     ...(params.design_only ? { designOnly: true } : {}),
     ...(params.continues ? { continues: true } : {}),
-    ...(!firstmate && params.front !== undefined ? { front: params.front } : {}),
     ...(params.answering ? { answering: true } : {}),
     ...(params.asks_again?.card.trim() && params.asks_again.why.trim()
       ? { asksAgain: { card: params.asks_again.card.trim(), why: params.asks_again.why.trim() } }

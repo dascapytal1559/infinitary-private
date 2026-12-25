@@ -264,12 +264,6 @@ export class CrewmateCards {
       }
       return this.readerChecked(task, input, this.addCrewmateCard(task, input));
     }
-    if (input.front !== undefined)
-      throw new CardRefusedError(
-        `Card refused: card ${target.id} is not this task's, and only your own task's card can be its front card. Nothing was written.`,
-        "shape",
-        "only your own task's card can be its front card",
-      );
     const unlabeled = input.actions.find((action) => !action.label?.trim());
     if (unlabeled)
       return cardRefusedMutation(
@@ -819,20 +813,6 @@ export class CrewmateCards {
         "Card refused: this task's deliverable is an answer, not a change - it commits nothing, pushes nothing, and opens no pull request, so there is nothing to merge or discard. Show the answer on this card without a merge or discard action; the captain's choice on it, or your finished report after they close it, is what closes the task.",
       );
     }
-    // A front card is a place to talk, never a question (FORK.md, "A task's
-    // front card"): a revision of one keeps its mark unless it unmarks it.
-    const frontId = this.host.cards.frontOf(task.id);
-    const front =
-      input.front ??
-      (frontId !== undefined && input.id !== undefined
-        ? crewmateCardId(task.id, input.id) === frontId
-        : false);
-    if (front && (input.actions ?? []).length > 0)
-      throw new CardRefusedError(
-        "Card refused: a front card takes no actions. Send it without actions, ask the decision on a card of its own, or pass front false to unmark it.",
-        "shape",
-        "a front card takes no actions",
-      );
     // A merge card names one pull request (INF-2490, INF-2744): its line
     // says what follows its click. A task may have a merge card up for each
     // of its pull requests at once.
@@ -1090,9 +1070,6 @@ export class CrewmateCards {
         this.takesChange(task.id, CARD_ASKS_AGAIN),
       );
       keepPlanShown(this.options.tasks, task.id, id, input);
-      if (input.front === true) this.host.cards.markFront(task.id, id);
-      else if (input.front === false && this.host.cards.frontOf(task.id) === id)
-        this.host.cards.markFront(task.id, undefined);
       // An older computer's steps were taken with no moment, so the first mate hears which.
       if (unsaidSteps.length)
         this.host.notifyOp(

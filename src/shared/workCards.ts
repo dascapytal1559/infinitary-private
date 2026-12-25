@@ -56,8 +56,6 @@ export const placedCardSchema = z.object({
   designOnly: z.boolean().optional(),
   /** The choice on it is not its task's answer (INF-1226, `Card.continues`). */
   continues: z.boolean().optional(),
-  /** It marks or unmarks its task's front card (`front-card.md`); an older home drops it. */
-  front: z.boolean().optional(),
   /** It answers the captain's message it is about (INF-1610, `Card.answering`). */
   answering: z.boolean().optional(),
   /** It re-asks a question answered on this card, on purpose (`card-asks-again.md`); an older home drops it. */

@@ -87,8 +87,6 @@
   "phoneCardFileMismatch": "届いたファイルがこのカードと一致しません。もう一度試してください。",
   "phoneCardFileProgress": "{received} / {total}",
   "phoneCardFileTooLarge": "このファイルは 1 GB を超えているため、ここでは開けません。",
-  "phoneCardFrontOpen": "開く",
-  "phoneCardFrontWaiting": "あなた待ち：{title}",
   "phoneCardNoAnswer": "回答なし",
   "phoneCardOpenBrowser": "ブラウザを開く",
   "phoneCardRisk": "リスク",
@@ -446,8 +444,6 @@
     "plural": "count",
     "other": "計画がなかった理由とあなたのメッセージ{count}件"
   },
-  "phoneRecordFrontOpen": "カードを表示",
-  "phoneRecordFrontThread": "この乗組員とは、カード「{title}」のスレッドで話してください。",
   "phoneRecordGoal": "目標",
   "phoneRecordHoldsUp": "待たせている作業",
   "phoneRecordLandsMerged": "マージ済み",

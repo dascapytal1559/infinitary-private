@@ -923,8 +923,6 @@
 "cardFirstmateCrewOnlyChoose" = "Chcete-li pro prvního důstojníka vybrat jiný model, otevřete Nastavení → Inteligence.";
 "cardFirstmateCrewOnlyOpen" = "Otevřít Nastavení";
 "cardFirstmateCrewOnlyTitle" = "Váš první důstojník se přesunul na model %1$@";
-"cardFrontWaiting" = "Čeká na vás: %1$@";
-"cardFrontWaitingOpen" = "Otevřít";
 "cardGateStripHeading" = "„%1$@“ nechá toto zastavené volání jednou proběhnout";
 "cardGateStripNote" = "Před vaším kliknutím se nic nespustí. Stejné volání bude příště potřebovat další souhlas.";
 "cardGotIt" = "Rozumím";
@@ -1730,7 +1728,6 @@
 "crewmateField" = "Zpráva pro člena posádky";
 "crewmateFirstmate" = "První důstojník";
 "crewmateFold" = "sbalit";
-"crewmateFrontThread" = "Pište si s tímto členem posádky ve vlákně jeho karty „%1$@“.";
 "crewmateIdle" = "Nečinný";
 "crewmateInterruptHint" = "pro přerušení";
 "crewmateModelChoiceKeptCaptain" = "vaše volba %1$@ ponechává úkol na modelu %2$@";
@@ -3710,8 +3707,6 @@
 "phoneCardFileMismatch" = "Soubor, který dorazil, neodpovídá této kartě. Zkuste to znovu.";
 "phoneCardFileProgress" = "%1$@ z %2$@";
 "phoneCardFileTooLarge" = "Tento soubor má přes 1 GB a je příliš velký, aby se dal otevřít zde.";
-"phoneCardFrontOpen" = "Otevřít";
-"phoneCardFrontWaiting" = "Čeká na vás: %1$@";
 "phoneCardNoAnswer" = "bez odpovědi";
 "phoneCardOpenBrowser" = "Otevřít prohlížeč";
 "phoneCardRisk" = "Riziko";
@@ -4017,8 +4012,6 @@
 "phoneRecordFoldFiled" = "Proč byl zařazen";
 "phoneRecordFoldFiledPlan" = "Proč byl zařazen a proč nebyl plán";
 "phoneRecordFoldPlan" = "Proč nebyl plán";
-"phoneRecordFrontOpen" = "Zobrazit kartu";
-"phoneRecordFrontThread" = "Pište si s tímto členem posádky ve vlákně jeho karty „%1$@“.";
 "phoneRecordGoal" = "Cíl";
 "phoneRecordHoldsUp" = "Blokuje";
 "phoneRecordLandsMerged" = "sloučeno";

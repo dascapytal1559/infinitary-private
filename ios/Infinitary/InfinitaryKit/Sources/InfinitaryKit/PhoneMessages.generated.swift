@@ -981,8 +981,6 @@ public enum PhoneMessages {
     public static func `cardFirstmateCrewOnlyChoose`() -> String { PhoneWords.format("cardFirstmateCrewOnlyChoose", []) }
     public static func `cardFirstmateCrewOnlyOpen`() -> String { PhoneWords.format("cardFirstmateCrewOnlyOpen", []) }
     public static func `cardFirstmateCrewOnlyTitle`(`model`: String) -> String { PhoneWords.format("cardFirstmateCrewOnlyTitle", [`model`]) }
-    public static func `cardFrontWaiting`(`title`: String) -> String { PhoneWords.format("cardFrontWaiting", [`title`]) }
-    public static func `cardFrontWaitingOpen`() -> String { PhoneWords.format("cardFrontWaitingOpen", []) }
     public static func `cardGateStripHeading`(`label`: String) -> String { PhoneWords.format("cardGateStripHeading", [`label`]) }
     public static func `cardGateStripNote`() -> String { PhoneWords.format("cardGateStripNote", []) }
     public static func `cardGotIt`() -> String { PhoneWords.format("cardGotIt", []) }
@@ -1822,7 +1820,6 @@ public enum PhoneMessages {
     public static func `crewmateField`() -> String { PhoneWords.format("crewmateField", []) }
     public static func `crewmateFirstmate`() -> String { PhoneWords.format("crewmateFirstmate", []) }
     public static func `crewmateFold`() -> String { PhoneWords.format("crewmateFold", []) }
-    public static func `crewmateFrontThread`(`title`: String) -> String { PhoneWords.format("crewmateFrontThread", [`title`]) }
     public static func `crewmateIdle`() -> String { PhoneWords.format("crewmateIdle", []) }
     public static func `crewmateInterruptHint`() -> String { PhoneWords.format("crewmateInterruptHint", []) }
     public static func `crewmateModelChoiceKeptCaptain`(`choice`: String, `running`: String) -> String { PhoneWords.format("crewmateModelChoiceKeptCaptain", [`choice`, `running`]) }
@@ -3856,8 +3853,6 @@ public enum PhoneMessages {
     public static func `phoneCardFileMismatch`() -> String { PhoneWords.format("phoneCardFileMismatch", []) }
     public static func `phoneCardFileProgress`(`received`: String, `total`: String) -> String { PhoneWords.format("phoneCardFileProgress", [`received`, `total`]) }
     public static func `phoneCardFileTooLarge`() -> String { PhoneWords.format("phoneCardFileTooLarge", []) }
-    public static func `phoneCardFrontOpen`() -> String { PhoneWords.format("phoneCardFrontOpen", []) }
-    public static func `phoneCardFrontWaiting`(`title`: String) -> String { PhoneWords.format("phoneCardFrontWaiting", [`title`]) }
     public static func `phoneCardNoAnswer`() -> String { PhoneWords.format("phoneCardNoAnswer", []) }
     public static func `phoneCardOpenBrowser`() -> String { PhoneWords.format("phoneCardOpenBrowser", []) }
     public static func `phoneCardRisk`() -> String { PhoneWords.format("phoneCardRisk", []) }
@@ -4176,8 +4171,6 @@ public enum PhoneMessages {
     public static func `phoneRecordFoldMessages`(`count`: Int) -> String { PhoneWords.format("phoneRecordFoldMessages", [`count`]) }
     public static func `phoneRecordFoldPlan`() -> String { PhoneWords.format("phoneRecordFoldPlan", []) }
     public static func `phoneRecordFoldPlanMessages`(`count`: Int) -> String { PhoneWords.format("phoneRecordFoldPlanMessages", [`count`]) }
-    public static func `phoneRecordFrontOpen`() -> String { PhoneWords.format("phoneRecordFrontOpen", []) }
-    public static func `phoneRecordFrontThread`(`title`: String) -> String { PhoneWords.format("phoneRecordFrontThread", [`title`]) }
     public static func `phoneRecordGoal`() -> String { PhoneWords.format("phoneRecordGoal", []) }
     public static func `phoneRecordHoldsUp`() -> String { PhoneWords.format("phoneRecordHoldsUp", []) }
     public static func `phoneRecordLandsMerged`() -> String { PhoneWords.format("phoneRecordLandsMerged", []) }
@@ -11103,8 +11096,6 @@ extension PhoneWords {
         "cardFirstmateCrewOnlyChoose": [],
         "cardFirstmateCrewOnlyOpen": [],
         "cardFirstmateCrewOnlyTitle": ["model"],
-        "cardFrontWaiting": ["title"],
-        "cardFrontWaitingOpen": [],
         "cardGateStripHeading": ["label"],
         "cardGateStripNote": [],
         "cardGotIt": [],
@@ -11944,7 +11935,6 @@ extension PhoneWords {
         "crewmateField": [],
         "crewmateFirstmate": [],
         "crewmateFold": [],
-        "crewmateFrontThread": ["title"],
         "crewmateIdle": [],
         "crewmateInterruptHint": [],
         "crewmateModelChoiceKeptCaptain": ["choice", "running"],
@@ -13978,8 +13968,6 @@ extension PhoneWords {
         "phoneCardFileMismatch": [],
         "phoneCardFileProgress": ["received", "total"],
         "phoneCardFileTooLarge": [],
-        "phoneCardFrontOpen": [],
-        "phoneCardFrontWaiting": ["title"],
         "phoneCardNoAnswer": [],
         "phoneCardOpenBrowser": [],
         "phoneCardRisk": [],
@@ -14298,8 +14286,6 @@ extension PhoneWords {
         "phoneRecordFoldMessages": ["count"],
         "phoneRecordFoldPlan": [],
         "phoneRecordFoldPlanMessages": ["count"],
-        "phoneRecordFrontOpen": [],
-        "phoneRecordFrontThread": ["title"],
         "phoneRecordGoal": [],
         "phoneRecordHoldsUp": [],
         "phoneRecordLandsMerged": [],
