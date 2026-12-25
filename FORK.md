@@ -317,6 +317,8 @@ fork/release-phone.sh --check         # unsigned archive, no account or key
 
 It reads the private config the phone-apps repository and the T3 Code fork share, `~/.config/phone-apps/release.env` (team, App Store Connect key id, issuer id and key path), and never prints the key.
 It builds in a fresh clone under `$TMPDIR`, so the checkout never changes and every build comes from a commit.
+Xcode's build folder sits beside that clone and goes when the run ends, as in upstream's release, so two runs at once share no build database; Swift packages come from Swift's own cache on the account.
+A run that would take another run's build number, as two started in the same second would, stops before it builds and says so.
 Xcode signs the archive automatically through the App Store Connect key, as upstream's release does, so no Apple ID need be signed into Xcode: it registers the bundle ids with their push capability and makes the profiles, which needs his iPhone registered to the team and the team's Apple Development certificate in a keychain on the account's search list (ZM4's login keychain, the Mac mini's signing keychain). The same key exports and uploads, for internal testing only.
 It needs Xcode, Node and Go; Go fetches the toolchain libtailscale's `go.mod` names.
 Before an upload, and in `--check`, it runs upstream's `scripts/phone-bundle-loads.ts` on the archive, as upstream's release does: an app that needs a library its bundle carries but cannot find it closes at launch.
