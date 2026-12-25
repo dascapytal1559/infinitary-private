@@ -133,8 +133,9 @@ export const TASK_REFERENCES_TABLE =
 /** A rule's notes (docs/automation.md, "A rule's notes"), undone: its one table. */
 /** A project's optional icon (the newest table, owned by ProjectIconStore), undone: its one table. */
 const REVERSE_PROJECT_ICONS = "DROP TABLE IF EXISTS project_icons;\n";
-/** The fork's priority mark on a card (docs/saved-data-compatibility.md, "A priority card's mark"), added after every migration, undone: its one column. */
-export const REVERSE_PRIORITY_CARD = "ALTER TABLE cards DROP COLUMN priority_card;\n";
+/** The fork's own card columns (`addForkCardColumns`), added after every migration, undone: the priority mark and the writer's model id. */
+export const REVERSE_FORK_CARD_COLUMNS =
+  "ALTER TABLE cards DROP COLUMN model_id;\nALTER TABLE cards DROP COLUMN priority_card;\n";
 /** The fork's own tables, made after every migration rather than by one (`computerReadingsTable.ts`, `frontCardsTable.ts`), undone: both tables. */
 const REVERSE_FORK_TABLES =
   "DROP TABLE IF EXISTS task_front_cards;\nDROP TABLE IF EXISTS computer_readings;\n";

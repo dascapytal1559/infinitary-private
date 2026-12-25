@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "fork-card-columns-in-upgrade-tests",
+      "reason": "Internal: the database upgrade tests learn the fork's newest card column, which openDatabase now adds with the other one through a single function; nothing a person sees or does changes."
+    }
+  ]
+}

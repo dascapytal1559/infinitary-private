@@ -7,8 +7,7 @@ import { seedTask } from "../tasks/seedTask";
 import { TaskService } from "../tasks/taskService";
 import { addCardWriterColumns } from "./cardMigrations";
 import { CardStore } from "./cardStore";
-import { openDatabase, PLAN_CHAIN_TICKS_VERSION } from "./db";
-import { addPriorityCardColumn } from "./priorityCardColumn";
+import { addForkCardColumns, openDatabase, PLAN_CHAIN_TICKS_VERSION } from "./db";
 
 /**
  * INF-8230's answer: plan chains saved before the careful review ticks take
@@ -46,8 +45,8 @@ function savedProfile() {
   const dir = tmpUserData();
   const older = openDatabase(dir, PLAN_CHAIN_TICKS_VERSION - 1);
   addCardWriterColumns(older);
-  // The fork's priority mark, which today's card store writes, lent the same way.
-  addPriorityCardColumn(older);
+  // The fork's own card columns, which today's card store writes, lent the same way.
+  addForkCardColumns(older);
   const tasks = new TaskService({ db: older, now: () => 1_000 });
   const cards = new CardStore(older);
   const plan = (id: string, chain: PlanChain, body: string) => {
