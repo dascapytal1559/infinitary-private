@@ -148396,6 +148396,8 @@
           "rightSide": {
             "type": "boolean"
           },
+          "crewMotion": {},
+          "crewSpotlight": {},
           "dependencyArrows": {
             "type": "string",
             "enum": [
@@ -148409,67 +148411,6 @@
             "enum": [
               "one",
               "two"
-            ]
-          },
-          "crewMotion": {
-            "type": "object",
-            "properties": {
-              "size": {
-                "type": "integer",
-                "minimum": 50,
-                "maximum": 200
-              },
-              "firstMateSpeed": {
-                "type": "integer",
-                "minimum": 0,
-                "maximum": 100
-              },
-              "firstMateRingSize": {
-                "type": "integer",
-                "minimum": 50,
-                "maximum": 150
-              },
-              "projectRingSpeed": {
-                "type": "integer",
-                "minimum": 0,
-                "maximum": 100
-              },
-              "projectRingStretch": {
-                "type": "integer",
-                "minimum": 0,
-                "maximum": 100
-              },
-              "groupRingSpeed": {
-                "type": "integer",
-                "minimum": 0,
-                "maximum": 100
-              },
-              "groupRingSize": {
-                "type": "integer",
-                "minimum": 50,
-                "maximum": 150
-              },
-              "speed": {
-                "type": "integer",
-                "minimum": 0,
-                "maximum": 400
-              },
-              "tilt": {
-                "type": "integer",
-                "minimum": 0,
-                "maximum": 150
-              }
-            },
-            "required": [
-              "size"
-            ]
-          },
-          "crewSpotlight": {
-            "type": "string",
-            "enum": [
-              "everyone",
-              "working",
-              "needs-you"
             ]
           },
           "privateDetailsShown": {
@@ -161784,6 +161725,8 @@
               "rightSide": {
                 "type": "boolean"
               },
+              "crewMotion": {},
+              "crewSpotlight": {},
               "dependencyArrows": {
                 "type": "string",
                 "enum": [
@@ -161797,68 +161740,6 @@
                 "enum": [
                   "one",
                   "two"
-                ]
-              },
-              "crewMotion": {
-                "type": "object",
-                "properties": {
-                  "size": {
-                    "type": "integer",
-                    "minimum": 50,
-                    "maximum": 200
-                  },
-                  "firstMateSpeed": {
-                    "type": "integer",
-                    "minimum": 0,
-                    "maximum": 100
-                  },
-                  "firstMateRingSize": {
-                    "type": "integer",
-                    "minimum": 50,
-                    "maximum": 150
-                  },
-                  "projectRingSpeed": {
-                    "type": "integer",
-                    "minimum": 0,
-                    "maximum": 100
-                  },
-                  "projectRingStretch": {
-                    "type": "integer",
-                    "minimum": 0,
-                    "maximum": 100
-                  },
-                  "groupRingSpeed": {
-                    "type": "integer",
-                    "minimum": 0,
-                    "maximum": 100
-                  },
-                  "groupRingSize": {
-                    "type": "integer",
-                    "minimum": 50,
-                    "maximum": 150
-                  },
-                  "speed": {
-                    "type": "integer",
-                    "minimum": 0,
-                    "maximum": 400
-                  },
-                  "tilt": {
-                    "type": "integer",
-                    "minimum": 0,
-                    "maximum": 150
-                  }
-                },
-                "required": [
-                  "size"
-                ],
-                "additionalProperties": false
-              },
-              "crewSpotlight": {
-                "type": "string",
-                "enum": [
-                  "everyone",
-                  "working",
-                  "needs-you"
                 ]
               },
               "privateDetailsShown": {
@@ -163976,6 +163857,8 @@
           "rightSide": {
             "type": "boolean"
           },
+          "crewMotion": {},
+          "crewSpotlight": {},
           "dependencyArrows": {
             "type": "string",
             "enum": [
@@ -163989,67 +163872,6 @@
             "enum": [
               "one",
               "two"
-            ]
-          },
-          "crewMotion": {
-            "type": "object",
-            "properties": {
-              "size": {
-                "type": "integer",
-                "minimum": 50,
-                "maximum": 200
-              },
-              "firstMateSpeed": {
-                "type": "integer",
-                "minimum": 0,
-                "maximum": 100
-              },
-              "firstMateRingSize": {
-                "type": "integer",
-                "minimum": 50,
-                "maximum": 150
-              },
-              "projectRingSpeed": {
-                "type": "integer",
-                "minimum": 0,
-                "maximum": 100
-              },
-              "projectRingStretch": {
-                "type": "integer",
-                "minimum": 0,
-                "maximum": 100
-              },
-              "groupRingSpeed": {
-                "type": "integer",
-                "minimum": 0,
-                "maximum": 100
-              },
-              "groupRingSize": {
-                "type": "integer",
-                "minimum": 50,
-                "maximum": 150
-              },
-              "speed": {
-                "type": "integer",
-                "minimum": 0,
-                "maximum": 400
-              },
-              "tilt": {
-                "type": "integer",
-                "minimum": 0,
-                "maximum": 150
-              }
-            },
-            "required": [
-              "size"
-            ]
-          },
-          "crewSpotlight": {
-            "type": "string",
-            "enum": [
-              "everyone",
-              "working",
-              "needs-you"
             ]
           },
           "privateDetailsShown": {
@@ -165942,7 +165764,7 @@
         "prefixItems": [
           {
             "minItems": 1,
-            "maxItems": 14,
+            "maxItems": 12,
             "type": "array",
             "items": {
               "type": "string",
@@ -165953,8 +165775,6 @@
                 "window-size",
                 "crew-model-names",
                 "crew-labels",
-                "crew-motion",
-                "crew-spotlight",
                 "ambient-music",
                 "notifications",
                 "cost-limit",
@@ -166827,6 +166647,8 @@
               "rightSide": {
                 "type": "boolean"
               },
+              "crewMotion": {},
+              "crewSpotlight": {},
               "dependencyArrows": {
                 "type": "string",
                 "enum": [
@@ -166840,67 +166662,6 @@
                 "enum": [
                   "one",
                   "two"
-                ]
-              },
-              "crewMotion": {
-                "type": "object",
-                "properties": {
-                  "size": {
-                    "type": "integer",
-                    "minimum": 50,
-                    "maximum": 200
-                  },
-                  "firstMateSpeed": {
-                    "type": "integer",
-                    "minimum": 0,
-                    "maximum": 100
-                  },
-                  "firstMateRingSize": {
-                    "type": "integer",
-                    "minimum": 50,
-                    "maximum": 150
-                  },
-                  "projectRingSpeed": {
-                    "type": "integer",
-                    "minimum": 0,
-                    "maximum": 100
-                  },
-                  "projectRingStretch": {
-                    "type": "integer",
-                    "minimum": 0,
-                    "maximum": 100
-                  },
-                  "groupRingSpeed": {
-                    "type": "integer",
-                    "minimum": 0,
-                    "maximum": 100
-                  },
-                  "groupRingSize": {
-                    "type": "integer",
-                    "minimum": 50,
-                    "maximum": 150
-                  },
-                  "speed": {
-                    "type": "integer",
-                    "minimum": 0,
-                    "maximum": 400
-                  },
-                  "tilt": {
-                    "type": "integer",
-                    "minimum": 0,
-                    "maximum": 150
-                  }
-                },
-                "required": [
-                  "size"
-                ]
-              },
-              "crewSpotlight": {
-                "type": "string",
-                "enum": [
-                  "everyone",
-                  "working",
-                  "needs-you"
                 ]
               },
               "privateDetailsShown": {
@@ -194144,8 +193905,6 @@
                       "crew-labels",
                       "crew-grouping",
                       "project-labels",
-                      "crew-motion",
-                      "crew-spotlight",
                       "side-by-side-views",
                       "panel-spacing",
                       "card-view",
@@ -194867,8 +194626,6 @@
                       "crew-labels",
                       "crew-grouping",
                       "project-labels",
-                      "crew-motion",
-                      "crew-spotlight",
                       "side-by-side-views",
                       "panel-spacing",
                       "card-view",
@@ -195806,8 +195563,6 @@
                       "crew-labels",
                       "crew-grouping",
                       "project-labels",
-                      "crew-motion",
-                      "crew-spotlight",
                       "side-by-side-views",
                       "panel-spacing",
                       "card-view",
@@ -234517,8 +234272,6 @@
                       "crew-labels",
                       "crew-grouping",
                       "project-labels",
-                      "crew-motion",
-                      "crew-spotlight",
                       "side-by-side-views",
                       "panel-spacing",
                       "card-view",
@@ -235240,8 +234993,6 @@
                       "crew-labels",
                       "crew-grouping",
                       "project-labels",
-                      "crew-motion",
-                      "crew-spotlight",
                       "side-by-side-views",
                       "panel-spacing",
                       "card-view",
@@ -236039,8 +235790,6 @@
                       "crew-labels",
                       "crew-grouping",
                       "project-labels",
-                      "crew-motion",
-                      "crew-spotlight",
                       "side-by-side-views",
                       "panel-spacing",
                       "card-view",
@@ -236540,6 +236289,8 @@
               "rightSide": {
                 "type": "boolean"
               },
+              "crewMotion": {},
+              "crewSpotlight": {},
               "dependencyArrows": {
                 "type": "string",
                 "enum": [
@@ -236553,67 +236304,6 @@
                 "enum": [
                   "one",
                   "two"
-                ]
-              },
-              "crewMotion": {
-                "type": "object",
-                "properties": {
-                  "size": {
-                    "type": "integer",
-                    "minimum": 50,
-                    "maximum": 200
-                  },
-                  "firstMateSpeed": {
-                    "type": "integer",
-                    "minimum": 0,
-                    "maximum": 100
-                  },
-                  "firstMateRingSize": {
-                    "type": "integer",
-                    "minimum": 50,
-                    "maximum": 150
-                  },
-                  "projectRingSpeed": {
-                    "type": "integer",
-                    "minimum": 0,
-                    "maximum": 100
-                  },
-                  "projectRingStretch": {
-                    "type": "integer",
-                    "minimum": 0,
-                    "maximum": 100
-                  },
-                  "groupRingSpeed": {
-                    "type": "integer",
-                    "minimum": 0,
-                    "maximum": 100
-                  },
-                  "groupRingSize": {
-                    "type": "integer",
-                    "minimum": 50,
-                    "maximum": 150
-                  },
-                  "speed": {
-                    "type": "integer",
-                    "minimum": 0,
-                    "maximum": 400
-                  },
-                  "tilt": {
-                    "type": "integer",
-                    "minimum": 0,
-                    "maximum": 150
-                  }
-                },
-                "required": [
-                  "size"
-                ]
-              },
-              "crewSpotlight": {
-                "type": "string",
-                "enum": [
-                  "everyone",
-                  "working",
-                  "needs-you"
                 ]
               },
               "privateDetailsShown": {

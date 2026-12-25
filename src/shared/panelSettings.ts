@@ -7,8 +7,6 @@ import {
   costLimitValue,
   crewLabelsValue,
   crewModelNamesValue,
-  crewMotionValue,
-  crewSpotlightValue,
   enabledValue,
   fontsValue,
   panelsSwitchValue,
@@ -54,8 +52,6 @@ const readable = {
   "window-size": { value: sizeValue },
   "crew-model-names": { value: crewModelNamesValue },
   "crew-labels": { value: crewLabelsValue },
-  "crew-motion": { value: crewMotionValue },
-  "crew-spotlight": { value: crewSpotlightValue },
   // A momentary hush stays inside the window; a pause is saved, so it reads.
   "ambient-music": { value: (c) => ({ ...ambientMusicValue(c), ...ambientPausedValue(c) }) },
   // On or off alone: the panel contract names no card choice.

@@ -3,12 +3,7 @@ import Foundation
 /// INF-6951, the captain's approved plan: while a crewmate's summary is open, or crew browsing selects one, the scene
 /// lights that crewmate's project on every computer and every other crewmate keeps a quarter of its light, as the
 /// desktop's project focus does. Nothing moves for it. A port of the desktop's src/renderer/src/character/crew/focusLight.ts
-/// (`restedLight`, `lightTarget`, `inSpotlight`, `lightFrame`); the quarter is the desktop's own value, carried in the scene data.
-///
-/// The Home orbits panel the captain approved (INF-571) adds the look's spotlight: the home computer's choice of which crew
-/// stay in full light dims every crewmate outside it to the same quarter, whatever the focus, so the phone draws the
-/// home's scene as the home does. A crewmate it keeps follows the focus as before; suns and organization marks answer
-/// to the focus alone.
+/// (`restedLight`, `lightTarget`, `lightFrame`); the quarter is the desktop's own value, carried in the scene data.
 enum PhoneFocusLight {
     static var outOfFocus: Double { CharacterCatalog.shared.focus["outOfFocusLight"]! }
 
@@ -24,29 +19,16 @@ enum PhoneFocusLight {
         return project == lit ? 1 : outOfFocus
     }
 
-    /// Whether the spotlight keeps a crewmate in full light. `working` and `waiting` are the facts the scene already
-    /// draws, the hot solid and the Waiting on you beacon (the Tasks panel's own group), so a crewmate leaves the
-    /// needs-you light only as its beacon fades out. Any other value, or none, keeps everyone, as an older home means.
-    static func inSpotlight(_ spotlight: String?, working: Bool, waiting: Bool) -> Bool {
-        switch spotlight {
-        case "working": working
-        case "needs-you": waiting
-        default: true
-        }
-    }
-
     /// Each crewmate's light by task id, moved toward its target by `elapsed` of a `duration` move (seconds; zero is a
-    /// cut, as under Reduce Motion). A member the spotlight leaves out heads for the quarter whatever is lit, over the same
-    /// move, so a spotlight change and a focus change ease alike. A crewmate gone from `crew` lets its light go. Returns
-    /// whether any light still moves.
+    /// cut, as under Reduce Motion). A crewmate gone from `crew` lets its light go. Returns whether any light still moves.
     @discardableResult
-    static func step(_ crew: [(id: String, project: String?, kept: Bool)], lit: String?, state: inout [String: Double],
+    static func step(_ crew: [(id: String, project: String?)], lit: String?, state: inout [String: Double],
                      elapsed: Double, duration: Double) -> Bool {
         let span = 1 - outOfFocus
         let move = duration <= 0 ? 1 : min(1, max(0, elapsed) / duration)
         var present = Set<String>(), moving = false
         for member in crew where present.insert(member.id).inserted {
-            let target = member.kept ? target(lit: lit, project: member.project) : outOfFocus
+            let target = target(lit: lit, project: member.project)
             let was = state[member.id] ?? target
             let light = abs(target - was) <= move * span ? target : was + (target > was ? 1 : -1) * move * span
             state[member.id] = light

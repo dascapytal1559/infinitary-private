@@ -8,15 +8,11 @@ import {
   type CardView,
   type CrewGrouping,
   type CrewLabels,
-  type CrewMotion,
-  type CrewSpotlight,
   crewLabelsOf,
-  crewMotionOf,
   DEFAULT_AMBIENT_STYLE,
   DEFAULT_AMBIENT_VOLUME,
   DEFAULT_APPEARANCE,
   DEFAULT_CREW_LABELS,
-  DEFAULT_CREW_MOTION,
   DEFAULT_PANEL_SPACING,
   type DefaultCardSize,
   type ProjectLabels,
@@ -88,10 +84,6 @@ export type AppearanceSlice = {
   crewGrouping: CrewGrouping;
   /** What names a project group on the home page (docs/crew-orbits.md, "Project suns"). */
   projectLabels: ProjectLabels;
-  /** The scene's size and each crew orbit's speed, ring size and stretch on the home page (docs/crew-orbits.md, "Crew motion"). */
-  crewMotion: CrewMotion;
-  /** Which crew the home page keeps in full light (docs/crew-orbits.md, "Spotlight"). */
-  crewSpotlight: CrewSpotlight;
   /** Whether the main stage shows the stack or the list of its cards (docs/renderer.md, "The list view"). */
   cardView: CardView;
   /** The space between rail panels, in pixels at 100% size (docs/renderer.md, "Panel spacing"). */
@@ -189,8 +181,6 @@ function lookOf(s: ShellState, appearance: Appearance, stackOnly: boolean): Part
     crewLabels: crewLabelsOf(appearance),
     crewGrouping: appearance.crewGrouping ?? "computer",
     projectLabels: appearance.projectLabels ?? "icons",
-    crewMotion: crewMotionOf(appearance.crewMotion),
-    crewSpotlight: appearance.crewSpotlight ?? "everyone",
     // The card overlay always shows the stack, one card alone, whatever view
     // the window keeps (docs/card-overlay.md). A save starts from the look on
     // disk, never from these, so the overlay leaves the window's look as it is.
@@ -216,7 +206,6 @@ function lookOf(s: ShellState, appearance: Appearance, stackOnly: boolean): Part
       key === "ownColorThemes" ||
       key === "themeFollow" ||
       key === "themePicks" ||
-      key === "crewMotion" ||
       key === "usageWrapped"
         ? JSON.stringify(s[key]) !== JSON.stringify(value)
         : s[key as keyof typeof look] !== value,
@@ -339,8 +328,6 @@ export function appearanceSlice(set: ShellSet, get: ShellGet): AppearanceSlice {
         crewLabels: s.crewLabels,
         crewGrouping: s.crewGrouping,
         projectLabels: s.projectLabels,
-        crewMotion: s.crewMotion,
-        crewSpotlight: s.crewSpotlight,
         cardView: s.cardView,
         panelSpacing: s.panelSpacing,
         sideBySideViews: s.sideBySideViews,
@@ -397,8 +384,6 @@ export function appearanceSlice(set: ShellSet, get: ShellGet): AppearanceSlice {
     crewLabels: DEFAULT_CREW_LABELS,
     crewGrouping: "computer",
     projectLabels: "icons",
-    crewMotion: DEFAULT_CREW_MOTION,
-    crewSpotlight: "everyone",
     cardView: "stack",
     panelSpacing: DEFAULT_PANEL_SPACING,
     sideBySideViews: true,

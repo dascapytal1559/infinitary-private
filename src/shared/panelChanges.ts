@@ -177,8 +177,6 @@ export const PANEL_CHANGES = {
   "crew-labels": true,
   "crew-grouping": true,
   "project-labels": true,
-  "crew-motion": true,
-  "crew-spotlight": true,
   "side-by-side-views": true,
   "panel-spacing": true,
   "card-view": true,

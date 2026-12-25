@@ -316,50 +316,6 @@ describe("action permissions and channel parity", () => {
     expect(action.done({ ...choice, level: null })).toBe("xai/grok-4 at high: Use level default");
     expect(action.value.safeParse({ ...choice, level: "minimal" }).success).toBe(false);
   });
-  // The captain's ask: "gimme a panel to tweak infinitary's home animations.
-  // orbit size, speed, etc etc". A panel's slider names only its own part.
-  // The Home orbits panel they approved after it gives each orbit its own
-  // speed, 0 to 100, and the first mate's and group rings a size, 50 to 150.
-  it("changes only the crew motion's named part and reads every part, 100 each before any choice", () => {
-    const motion = ACTIONS["crew-motion"];
-    const chosen = {
-      size: 150,
-      firstMateSpeed: 100,
-      firstMateRingSize: 110,
-      projectRingSpeed: 100,
-      projectRingStretch: 100,
-      groupRingSpeed: 100,
-      groupRingSize: 100,
-    };
-    const look = { theme: "dark" as const, crewMotion: chosen };
-    expect(motion.readValue({ theme: "dark" })).toEqual({
-      size: 100,
-      firstMateSpeed: 100,
-      firstMateRingSize: 100,
-      projectRingSpeed: 100,
-      projectRingStretch: 100,
-      groupRingSpeed: 100,
-      groupRingSize: 100,
-    });
-    expect(motion.toRequest({ groupRingSpeed: 0 }, look, (path) => path)).toEqual([
-      { ...look, crewMotion: { ...chosen, groupRingSpeed: 0 } },
-    ]);
-    expect(motion.value.safeParse({}).success).toBe(false);
-    expect(motion.value.safeParse({ size: 201 }).success).toBe(false);
-    expect(motion.value.safeParse({ firstMateSpeed: 101 }).success).toBe(false);
-    expect(motion.value.safeParse({ groupRingSize: 49 }).success).toBe(false);
-    expect(motion.value.safeParse({ tilt: 50 }).success).toBe(false);
-  });
-  // The same panel's Spotlight: everyone, the working crew, or the crew waiting on the captain.
-  it("reads the crew spotlight as everyone before any choice and changes it alone", () => {
-    const spotlight = ACTIONS["crew-spotlight"];
-    const look = { theme: "dark" as const, washStrength: 30 };
-    expect(spotlight.readValue(look)).toEqual({ spotlight: "everyone" });
-    expect(spotlight.toRequest({ spotlight: "needs-you" }, look, (path) => path)).toEqual([
-      { ...look, crewSpotlight: "needs-you" },
-    ]);
-    expect(spotlight.value.safeParse({ spotlight: "idle" }).success).toBe(false);
-  });
   it("projects the current default wash when a saved appearance predates that field", () => {
     expect(ACTIONS["window-wash"].readValue({ theme: "dark", showCrewModelNames: true })).toEqual({
       strength: DEFAULT_APPEARANCE.washStrength,

@@ -6,7 +6,7 @@ extension ReadOnlySession {
         PhoneContract.cardAnswerSkipped, PhoneContract.cardDrafts, PhoneContract.endedCardDrafts, PhoneContract.broughtOverPicks, PhoneContract.reviewModelMenu, PhoneContract.settingsCurrent,
         PhoneContract.choiceAttachments, PhoneContract.cardAnsweredByCrewmate, PhoneContract.catchUpShown,
         PhoneContract.removalNotice,
-        PhoneContract.crewGrouping, PhoneContract.crewGroupingNone, PhoneContract.crewSpotlight, PhoneContract.themeLooks, PhoneContract.automationSeveralTimes, PhoneContract.sentPictures,
+        PhoneContract.crewGrouping, PhoneContract.crewGroupingNone, PhoneContract.themeLooks, PhoneContract.automationSeveralTimes, PhoneContract.sentPictures,
         PhoneContract.sentFiles, PhoneContract.planStepsInBody, PhoneContract.projectFileRules,
         PhoneContract.integrationUseOn, PhoneContract.automationEventFact,
         PhoneContract.cardLabelFacts,

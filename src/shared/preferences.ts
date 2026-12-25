@@ -168,81 +168,6 @@ export function crewLabelsOf(
 export const projectLabelsSchema = z.enum(["icons", "names"]);
 export type ProjectLabels = z.infer<typeof projectLabelsSchema>;
 
-const orbitSpeedSchema = z.number().int().min(0).max(100);
-const ringSizeSchema = z.number().int().min(50).max(150);
-
-/**
- * How the crew orbits on the desktop's home page (docs/crew-orbits.md, "Crew
- * motion"), each a percent of the app's own look, which 100 keeps: size
- * scales the whole scene's fit; each orbit's speed is a share of its own pace,
- * 0 holding it still, and never past it; ring size scales the first mate's
- * ring or every group's round its middle; stretch takes the ring that seats
- * the project groups from round (0) to filling the room (100).
- *
- * `speed` (0 to 400) and `tilt` are an earlier build's one speed for every
- * orbit and its lean: a look or row that still holds them parses, its speed
- * stands for each orbit's that is missing, capped at 100, its tilt changes
- * nothing, and no build writes either again (`crewMotionOf`).
- */
-export const crewMotionSchema = z.strictObject({
-  size: z.number().int().min(50).max(200),
-  firstMateSpeed: orbitSpeedSchema.optional(),
-  firstMateRingSize: ringSizeSchema.optional(),
-  projectRingSpeed: orbitSpeedSchema.optional(),
-  projectRingStretch: z.number().int().min(0).max(100).optional(),
-  groupRingSpeed: orbitSpeedSchema.optional(),
-  groupRingSize: ringSizeSchema.optional(),
-  speed: z.number().int().min(0).max(400).optional(),
-  tilt: z.number().int().min(0).max(150).optional(),
-});
-/** Crew motion as saved, earlier builds' fields included. */
-export type SavedCrewMotion = z.infer<typeof crewMotionSchema>;
-/** The parts a change may name, in the order a line lists them. */
-export const CREW_MOTION_PARTS = [
-  "size",
-  "firstMateSpeed",
-  "firstMateRingSize",
-  "projectRingSpeed",
-  "projectRingStretch",
-  "groupRingSpeed",
-  "groupRingSize",
-] as const;
-/** Crew motion with every part this build draws, and nothing else. */
-export type CrewMotion = { [K in (typeof CREW_MOTION_PARTS)[number]]: number };
-export const DEFAULT_CREW_MOTION: CrewMotion = {
-  size: 100,
-  firstMateSpeed: 100,
-  firstMateRingSize: 100,
-  projectRingSpeed: 100,
-  projectRingStretch: 100,
-  groupRingSpeed: 100,
-  groupRingSize: 100,
-};
-/** Every part of `saved`, a missing one the default or, for a speed, the earlier one speed. */
-export function crewMotionOf(saved: SavedCrewMotion | undefined): CrewMotion {
-  if (!saved) return DEFAULT_CREW_MOTION;
-  const speed = Math.min(100, saved.speed ?? 100);
-  return {
-    size: saved.size,
-    firstMateSpeed: saved.firstMateSpeed ?? speed,
-    firstMateRingSize: saved.firstMateRingSize ?? DEFAULT_CREW_MOTION.firstMateRingSize,
-    projectRingSpeed: saved.projectRingSpeed ?? speed,
-    projectRingStretch: saved.projectRingStretch ?? DEFAULT_CREW_MOTION.projectRingStretch,
-    groupRingSpeed: saved.groupRingSpeed ?? speed,
-    groupRingSize: saved.groupRingSize ?? DEFAULT_CREW_MOTION.groupRingSize,
-  };
-}
-export const sameCrewMotion = (a: CrewMotion, b: CrewMotion): boolean =>
-  CREW_MOTION_PARTS.every((part) => a[part] === b[part]);
-
-/**
- * Which crew Home keeps in full light (docs/crew-orbits.md, "Spotlight"):
- * everyone, the default; those working; or those the Tasks panel lists under
- * Waiting on you. The rest drop to the project focus's quarter light.
- */
-export const crewSpotlightSchema = z.enum(["everyone", "working", "needs-you"]);
-export type CrewSpotlight = z.infer<typeof crewSpotlightSchema>;
-
 /**
  * The space between one rail panel and the next, in CSS pixels at 100% size
  * (docs/renderer.md, "Panel spacing"). The default is the rail's own
@@ -368,6 +293,14 @@ export const appearanceSchema = z.strictObject({
   leftSide: z.boolean().optional(),
   rightSide: z.boolean().optional(),
   /**
+   * The Home orbit settings an older fork build kept in the look, which its
+   * view still sends with every look and a controlling computer's saved look
+   * still holds. Accepted so that neither is refused; no build reads or keeps
+   * them (docs/saved-data-compatibility.md, "Home orbit settings").
+   */
+  crewMotion: z.unknown().optional(),
+  crewSpotlight: z.unknown().optional(),
+  /**
    * The Tasks choices an older fork build kept in the look, which its view
    * still sends with every look. Accepted so that view's saves are not
    * refused; no build reads or keeps them, since the Tasks panel keeps them
@@ -376,18 +309,6 @@ export const appearanceSchema = z.strictObject({
    */
   dependencyArrows: dependencyArrowsSchema.optional(),
   queuedRows: queuedRowsSchema.optional(),
-  /**
-   * How the crew orbits on the desktop's home page; missing means
-   * `DEFAULT_CREW_MOTION`. The core keeps it in a row of its own, written
-   * only while it differs from the default, so an older build never meets it.
-   */
-  crewMotion: crewMotionSchema.optional(),
-  /**
-   * Which crew Home keeps in full light; missing means everyone. The core
-   * keeps it in a row of its own, written only while it is not everyone, and
-   * a look without it, such as an older view's, keeps the saved one.
-   */
-  crewSpotlight: crewSpotlightSchema.optional(),
   /**
    * Whether this window draws emails, network addresses and keys in the open
    * (docs/private-details.md); missing means they are hidden until pressed, as

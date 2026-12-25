@@ -141,7 +141,6 @@ fun CrewStage(
     val observed by session.firstmateObserved.collectAsState()
     val heardGrouping by session.crewGrouping.collectAsState()
     val groupsCrew by session.homeGroupsCrew.collectAsState()
-    val spotlight by session.crewSpotlight.collectAsState()
     val grouping = PhoneCrewGrouping.drawn(LocalCrewGrouping.current, heardGrouping, groupsCrew)
     val cache = remember(host) { PhoneSceneRoster.Cache() }
     val read = remember(board) { SceneBoard.of(board) }
@@ -287,8 +286,6 @@ fun CrewStage(
         // The phone's project focus lights its project's crew and dims the rest, as on the iPhone.
         lit = PhoneFocusLight.project(held = litOrganization ?: focus, rested = rested?.let { if (roster.byProject) PhoneSceneRoster.computerID(it) else it.projectId }),
         litComputer = roster.byProject && rested != null,
-        // The home's look spotlight dims the crew outside it on top of the focus, as the computer's own scene does.
-        spotlight = spotlight,
         pictures = pictures,
     )
     LaunchedEffect(input) { host.painter.input = input; host.renderer.wake() }

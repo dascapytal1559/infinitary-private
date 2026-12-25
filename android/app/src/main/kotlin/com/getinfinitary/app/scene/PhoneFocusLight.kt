@@ -8,20 +8,13 @@ import kotlin.math.min
  * While a crewmate's summary is open, or crew browsing selects one, the scene lights that crewmate's project on every
  * computer and every other crewmate keeps a quarter of its light, as the desktop's project focus does. Nothing moves for
  * it. A port of the desktop's src/renderer/src/character/crew/focusLight.ts (`restedLight`, `lightTarget`,
- * `inSpotlight`, `lightFrame`); the quarter is the desktop's own value, carried in the scene data.
- *
- * The home's look spotlight (docs/android.md, "Spotlight") drops every crewmate outside it to the same quarter, whatever
- * the focus, so the phone draws the computer's choice rather than one of its own; a crewmate it keeps follows the focus
- * as before. Suns and organization marks stand for projects, not crew, so the spotlight leaves them to the focus.
+ * `lightFrame`); the quarter is the desktop's own value, carried in the scene data.
  */
 object PhoneFocusLight {
     val outOfFocus get() = CharacterCatalog.shared.focus["outOfFocusLight"]!!
 
-    /**
-     * One crewmate the light reads: its task id, its project, if known, and whether the spotlight keeps it lit. A sun or
-     * mark is always kept, since the spotlight picks crew only.
-     */
-    data class Member(val id: String, val project: String?, val kept: Boolean = true)
+    /** One crewmate the light reads: its task id and its project, if known. */
+    data class Member(val id: String, val project: String?)
 
     /** The project in light: the project of the crewmate rested on when the board names one, else `held` (null lights everyone). */
     fun project(held: String?, rested: String?): String? = if (rested.isNullOrEmpty()) held else rested
@@ -30,18 +23,6 @@ object PhoneFocusLight {
     fun target(lit: String?, project: String?): Double {
         if (lit == null || project.isNullOrEmpty()) return 1.0
         return if (project == lit) 1.0 else outOfFocus
-    }
-
-    /**
-     * Whether the look's spotlight keeps a crewmate lit: one at work for `working`, and for `needs-you` one wearing the
-     * waiting-on-you beacon (the Tasks panel's Waiting on you), so it eases out with the beacon once the wait ends. Any
-     * other value, a later choice this phone does not know included, lights everyone rather than dimming crew for a
-     * reason it cannot name.
-     */
-    fun inSpotlight(spotlight: String?, working: Boolean, waiting: Boolean): Boolean = when (spotlight) {
-        "working" -> working
-        "needs-you" -> waiting
-        else -> true
     }
 
     /**
@@ -54,7 +35,7 @@ object PhoneFocusLight {
         val present = HashSet<String>(); var moving = false
         for (member in crew) {
             if (!present.add(member.id)) continue
-            val target = if (member.kept) target(lit, member.project) else outOfFocus
+            val target = target(lit, member.project)
             val was = state[member.id] ?: target
             val light = if (abs(target - was) <= move * span) target else was + (if (target > was) 1 else -1) * move * span
             state[member.id] = light

@@ -211,8 +211,6 @@ import Observation
     public internal(set) var privateSites: [String] = []
     /// Whether the computer answers its grouping, so the phone's Appearance offers its own choice.
     public private(set) var homeGroupsCrew = false
-    public internal(set) var crewSpotlight = "everyone"
-    public internal(set) var homeLightsSpotlight = false
     /// The Advocate's guess switch and its marks (`ReadOnlySession+AdvocateGuess.swift`); nil until heard.
     public internal(set) var advocateGuess: PhoneAdvocateGuess?
     @ObservationIgnored var homeSendsGuess = false
@@ -1483,7 +1481,7 @@ import Observation
                let look = (frame["payload"] as? [String: Any])?["appearance"] as? [String: Any] {
                 crewGrouping = look["crewGrouping"] as? String ?? "computer"
             }
-            takeSpotlight(from: frame); takeAdvocateGuess(from: frame)
+            takeAdvocateGuess(from: frame)
             // Saving, changing or removing an own theme changes the look; a replay ends in the welcome's own read.
             if !replayed, homeWorksOutOwnThemes, frame["channel"] as? String == "inf:shell:preferences" {
                 Task { [weak self] in try? await self?.readOwnThemes() }
@@ -1626,7 +1624,7 @@ import Observation
         if reached { reachRoute() }
         contact = "in-reach"
         if missed { missed = false; returns += 1 }
-        if reached { reaches += 1; followers.welcome(); onSecretsChanged?(); wakeReachWaiters(); handUsage(); giveAddress(); onReached?(); readDrafts(); readCrewGrouping(); readCrewSpotlight(); readPrivateSites(); readAdvocateGuess()
+        if reached { reaches += 1; followers.welcome(); onSecretsChanged?(); wakeReachWaiters(); handUsage(); giveAddress(); onReached?(); readDrafts(); readCrewGrouping(); readPrivateSites(); readAdvocateGuess()
             if resyncOnReach { resyncOnReach = false; onPanelResync?(); for page in readPages.values { page.resync() } }
             conversationReadable = true; readStrip()
             if let id = openOnReach { openOnReach = nil; openCard(id) }

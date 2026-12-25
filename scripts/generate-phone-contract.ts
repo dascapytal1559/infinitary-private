@@ -95,8 +95,6 @@ const requests = {
   callNow: "inf:call:now",
   // A phone that has not chosen its own crew grouping starts from the computer's, once (docs/ios.md, "Grouping the crew").
   crewGrouping: "inf:settings:crew-grouping:get",
-  // The scene lights the crew the computer's spotlight keeps (docs/crew-orbits.md, "Spotlight"), read at each welcome.
-  settingsCurrent: "inf:settings:current",
   // INF-6888's part 3: the person's own color themes worked out, which the phone draws under Yours (docs/themes.md).
   ownThemes: "inf:settings:own-themes:get",
   projectIcon: "inf:projects:icon",
@@ -336,9 +334,6 @@ try {
   if (!existsSync(join(REPO_ROOT, `src/shared/contract-changes/${crewGroupingNoneChange}.md`))) throw new Error(`No contract change ${crewGroupingNoneChange}`);
   const useSavedResetChange = "use-saved-reset";
   if (!existsSync(join(REPO_ROOT, `src/shared/contract-changes/${useSavedResetChange}.md`))) throw new Error(`No contract change ${useSavedResetChange}`);
-  // The phone lists it, so its home sends the look's crew spotlight, and reads it once its home lists it too.
-  const crewSpotlightChange = "crew-spotlight";
-  if (!existsSync(join(REPO_ROOT, `src/shared/contract-changes/${crewSpotlightChange}.md`))) throw new Error(`No contract change ${crewSpotlightChange}`);
   // The phone lists it, so its home sends a past card's version, and offers the switch once its home lists it too.
   const { ADVOCATE_GUESS_CHANGE } = await runner.import<typeof import("../src/shared/advocateGuess.ts")>(join(REPO_ROOT, "src/shared/advocateGuess.ts"));
   const { ADVOCATE_COLORS } = await runner.import<typeof import("../src/shared/plugins/frameAdvocateScript.ts")>(join(REPO_ROOT, "src/shared/plugins/frameAdvocateScript.ts"));
@@ -587,7 +582,6 @@ ${Object.entries(browserFacts).map(([name, value]) => `    public static let ${n
     public static let crewGrouping = ${JSON.stringify(crewGroupingChange)}
     public static let crewGroupingNone = ${JSON.stringify(crewGroupingNoneChange)}
     public static let useSavedReset = ${JSON.stringify(useSavedResetChange)}
-    public static let crewSpotlight = ${JSON.stringify(crewSpotlightChange)}
     public static let advocateGuess = ${JSON.stringify(ADVOCATE_GUESS_CHANGE)}
     public static let advocateGuessPush = ${JSON.stringify(advocateGuessPush)}
     /// The mark's pink in each mode, as 0xRRGGBB.
@@ -894,7 +888,6 @@ ${Object.entries(browserFacts).map(([name, value]) => `    public static let ${n
       callsOffered: callsOfferedChange, liveVoiceSources: liveVoiceSourcesChange, callVoiceMoves: callVoiceMovesChange,
       callVoiceHeldPresses: callVoiceHeldPressesChange, callHoldChange, callOutput: callOutputChange, callVoiceCardIds: callVoiceCardIdsChange, callVoiceSections: callVoiceSectionsChange, callBetweenParts: callBetweenPartsChange, callTurns: callTurnsChange, callElsewhere: callElsewhereChange, callTurnsKept: CALL_TURNS_KEPT, callEndLimited: callEndLimitedChange, callLive, firstmateTurn, callAudioInRate: CALL_AUDIO_IN_RATE, callAudioOutRate: CALL_AUDIO_OUT_RATE,
       takeBackMessage: takeBackChange, ownThemesWorked: ownThemesChange, themeLooks: themeLooksChange, crewGrouping: crewGroupingChange, crewGroupingNone: crewGroupingNoneChange,
-      crewSpotlight: crewSpotlightChange,
       automationSeveralTimes: automationSeveralTimesChange, automationPreviewRule: automationPreviewRuleChange,
       communityFind: communityFindChange, communityTabs: communityTabsChange,
       communityItemPages: communityItemPagesChange, listedPictures: listedPicturesChange,
