@@ -279,6 +279,10 @@ export class SavedOutsideData {
         .filesOf(reader)
         .filter((entry) => entry.at <= (cutoffs.get(entry.label) ?? cutoff))
         .map((entry) => entry.file);
+      // A task that moved off this computer left its hand-over folder here, so
+      // the files here go first, whether or not the computer it runs on is in reach.
+      const dir = join(crewmateTempDir(this.options.paths, record.id), HANDOVER_IN_DIR_NAME);
+      for (const file of dueSaved) await rm(join(dir, file), { force: true });
       if (record.deviceId) {
         // Its conversation is on the computer that runs it: that computer replaces it there.
         const there = await this.options.placed(record, due, dueSaved);
@@ -286,11 +290,7 @@ export class SavedOutsideData {
           this.options.reads.removed(reader, dueSaved);
         if (there !== "gone") return there;
         // That computer is no longer on the list, so this Mac's copy is all that is left.
-      } else if (dueSaved.length > 0) {
-        const dir = join(crewmateTempDir(this.options.paths, record.id), HANDOVER_IN_DIR_NAME);
-        for (const file of dueSaved) await rm(join(dir, file), { force: true });
-        this.options.reads.removed(reader, dueSaved);
-      }
+      } else this.options.reads.removed(reader, dueSaved);
       filesOf = (listed) =>
         conversationFiles(
           {
