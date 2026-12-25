@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "fork-response-card-rule-order",
+      "reason": "Repo rule: the design adherence lint lists ResponseCard's writer prop where the component declares it, so the test that ties the two passes; nothing in the app changes."
+    }
+  ]
+}
