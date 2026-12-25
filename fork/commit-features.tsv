@@ -543,3 +543,8 @@ dd91868c7e	one-level-on-every-card	test(cards): let two more made-up app card id
 03a5c07e73	one-level-on-every-card	test(cards): put the app card rule back without importing the test setup
 afc9987615	one-level-on-every-card	test(cards): let upstream's made-up app card ids through the label check
 c959eab74b	one-level-on-every-card	feat(cards): read Attention only when work is stopped
+b60ba2edff	tilted-project-rings	feat(home): rest the ring of project seats round the first mate
+2e986cd59f	withdrawn	chore(home): format the crew motion and spotlight files
+af826d9290	withdrawn	refactor(phone): move the computer's look reads out of the Android session
+e202e335d5	withdrawn	feat(home): give each crew orbit its own speed and ring size, and add a crew spotlight
+c3b7e23916	withdrawn	feat(home): let panels set the crew orbits' size, speed and tilt
