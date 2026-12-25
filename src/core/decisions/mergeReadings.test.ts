@@ -1,6 +1,7 @@
 import type { DecisionAnswer, DecisionState } from "@shared/decisions";
-import { describe, expect, it } from "vitest";
-import { openInMemoryDatabase } from "../storage/db";
+import { afterEach, describe, expect, it } from "vitest";
+import { freshDatabase } from "../../../tests/helpers/database";
+import type { AppDatabase } from "../storage/db";
 import { DecisionStore } from "../storage/decisionStore";
 import { type MergeDirection, type RadarReading, READING_QUESTION_VERSION } from "./mergeQuestion";
 import { MergeReadings, READING_VOTES, wordsSha } from "./mergeReadings";
@@ -47,16 +48,28 @@ function models(answers: Vote[]) {
   };
 }
 
-function readings(answers: Vote[], ledger = new DecisionStore(openInMemoryDatabase())) {
+const openDbs: AppDatabase[] = [];
+
+afterEach(() => {
+  while (openDbs.length > 0) openDbs.pop()?.close();
+});
+
+function readings(answers: Vote[], ledger?: DecisionStore) {
+  let store = ledger;
+  if (!store) {
+    const db = freshDatabase();
+    openDbs.push(db);
+    store = new DecisionStore(db);
+  }
   const { models: m, asked, switches } = models(answers);
   const unreadable: string[] = [];
   const owner = new MergeReadings(
     m,
-    ledger,
+    store,
     () => 1000,
     (d) => unreadable.push(d.id),
   );
-  return { owner, asked, ledger, unreadable, switches };
+  return { owner, asked, ledger: store, unreadable, switches };
 }
 
 const signal = new AbortController().signal;
