@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "fork-phone-line-proof",
+      "reason": "Internal: FORK.md names phone.yml on the fork's phone lines as the phone proof and a local run on installed Xcode as diagnosis. Nothing in the app changes."
+    }
+  ]
+}
