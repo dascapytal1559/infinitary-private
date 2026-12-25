@@ -27,7 +27,9 @@ import { SqlEngine } from "./sqlEngine";
  * threads and attached messages, and the same rule covers a reader's card
  * titles, action and option labels and thread replies, on a run card that
  * draws a reader's card too, and the captain's lines and messages that
- * carry those words. The agents' list is typed here from that plan.
+ * carry those words. The agents' list is typed here from that plan, and
+ * ends with the view this fork publishes (FORK.md, "A week of each
+ * computer's readings"), which the plan's rule admits.
  */
 const AGENT_VIEWS = [
   "v_placements_v1",
@@ -46,6 +48,7 @@ const AGENT_VIEWS = [
   "v_card_answers_v1",
   "v_card_threads_v1",
   "v_captain_messages_v1",
+  "v_computer_readings_v1",
 ];
 
 let dir: string;
