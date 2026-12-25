@@ -24,10 +24,10 @@ import type { UpdateStepPresses } from "./updateStep";
  * top-right notice and the Version row alike: a branching graph whose last row
  * holds, at its left, when main was last read with a small Check for updates
  * beside it, and the step's buttons, each under its commit: Build at local
- * main and Restart at the kept build. What shows only while a build, save,
- * restart or failure is under way - its line and progress, Cancel restart and
- * the work a save waits for - sits below the graph, so the graph keeps its
- * place as they come and go. Upstream's dotted line runs along the top; the
+ * main and Restart at the kept build, where Cancel restart takes its place
+ * while work saves. What shows only while a build, save, restart or failure is
+ * under way - its line and progress and the work a save waits for - sits below
+ * the graph, so the graph keeps its place as they come and go. Upstream's dotted line runs along the top; the
  * fork's solid track leaves it at the commit the two last shared and runs to
  * the right edge through the running build, the kept build and local main.
  * "+N" over a stretch opens the commits in it. The buttons follow the build
@@ -308,7 +308,7 @@ function SpanBadge({
 
 type PointButton = { button: ForkStepButton; variant: "primary" | "secondary" };
 
-/** Where each of the step's buttons sits: Build at local main, Restart at the kept build (else main). */
+/** Where each of the step's buttons sits: Build at local main, Restart and Cancel restart at the kept build (else main). */
 function buttonsAt(
   points: Point[],
   step: { primary?: ForkStepButton | undefined; secondary?: ForkStepButton | undefined },
@@ -316,12 +316,12 @@ function buttonsAt(
   const at = (key: string) => points.findIndex((point) => point.keys.includes(key));
   const placed: PointButton[][] = points.map(() => []);
   const put = (button: ForkStepButton | undefined, variant: PointButton["variant"]) => {
-    if (!button || button.action === "later" || button.action === "check") return;
+    if (!button || button.action === "check") return;
     const index = button.action === "build" || at("built") === -1 ? at("main") : at("built");
     placed[index]?.push({ button, variant });
   };
   put(step.secondary, "secondary");
-  put(step.primary, "primary");
+  put(step.primary, step.primary?.action === "later" ? "secondary" : "primary");
   return placed;
 }
 
@@ -723,7 +723,7 @@ function StepButton({
   shortLabel,
 }: {
   button: ForkStepButton;
-  variant: "primary" | "secondary" | "ghost";
+  variant: PointButton["variant"];
   onAction: (action: ForkStepAction) => void;
   /** What a button at its commit reads; the full label stays its accessible name. */
   shortLabel?: string | undefined;
@@ -737,7 +737,12 @@ function StepButton({
       {...(shortLabel ? { "aria-label": button.label } : {})}
       {...(button.action === "later" ? laterKeys : {})}
       {...(button.pending ? { pending: true, pendingLabel: button.pending } : {})}
-      onClick={() => onAction(button.action)}
+      onClick={(event) => {
+        // Cancel restart takes Restart's place, so a double-click on Restart
+        // can land its second click here; `detail` counts clicks in a row.
+        if (button.action === "later" && event.detail > 1) return;
+        onAction(button.action);
+      }}
     >
       {shortLabel ?? button.label}
     </Button>
@@ -779,7 +784,6 @@ export function ForkUpdatePart({
       : status.checkedAt === undefined
         ? null
         : m.updateForkChecked({ time: forkMoment(status.checkedAt, now) });
-  const later = step.secondary?.action === "later" ? step.secondary : undefined;
   return (
     <div
       data-update-step={step.state}
@@ -835,11 +839,6 @@ export function ForkUpdatePart({
           </div>
         }
       />
-      {later && (
-        <div data-update-later-row="" style={{ display: "flex", justifyContent: "flex-end" }}>
-          <StepButton button={later} variant="ghost" onAction={onAction} />
-        </div>
-      )}
       {active && (
         <div
           data-update-line=""
