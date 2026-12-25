@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "fork-phone-part-owners-after-sync",
+      "reason": "Internal: Settings' sheet and a call's voice moves come off the files every phone part owns again, as upstream moved them, so a change to either runs only the parts that open it; no app behavior changes."
+    }
+  ]
+}
