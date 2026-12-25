@@ -185,8 +185,8 @@ export class KeptWorkingFiles {
     // Gone from the hand-over folder whether or not the rest moved. A task
     // that moved to another computer has them there too, so the ledger names
     // them until that computer answers (`keptThere`).
-    if (outside.length > 0 && !this.options.tasks.get(taskId)?.deviceId)
-      this.options.outside.removed(taskId, outside);
+    const record = this.options.tasks.get(taskId);
+    if (outside.length > 0 && !record?.deviceId) this.options.outside.removed(taskId, outside);
     return moved;
   }
 

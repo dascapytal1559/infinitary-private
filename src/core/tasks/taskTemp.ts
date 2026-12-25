@@ -365,12 +365,11 @@ export class TaskTempFiles {
   private removals(record: TaskRetentionFields): Removal[] {
     const { deviceId } = record;
     const here = () => this.removeHere(record);
-    return deviceId
-      ? [
-          { notes: LEFT_HERE_NOTES, remove: here },
-          { notes: NOTES, remove: () => this.removeThere(record, deviceId) },
-        ]
-      : [{ notes: NOTES, remove: here }];
+    if (!deviceId) return [{ notes: NOTES, remove: here }];
+    return [
+      { notes: LEFT_HERE_NOTES, remove: here },
+      { notes: NOTES, remove: () => this.removeThere(record, deviceId) },
+    ];
   }
 
   /** Runs one computer's removal and notes how it went; answers whether that computer is clear. */
