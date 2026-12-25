@@ -624,8 +624,9 @@ private struct WholeWordsFit: Layout {
 private struct ConversationOpening: Identifiable {
     let id = UUID()
     let landing: String?
-    /// Carried here because a sheet that read `conversation` drew the reading this press replaced until the message box
-    /// next drew, then changed to the new, unread one: every row left, closing a picture open from it.
+    /// Carried here because nothing in the message box's body reads `conversation`, so the first press after the box
+    /// appears does not draw it again: a sheet that read `conversation` drew the reading that press replaced until the
+    /// box next drew, then changed to the new, unread one, and every row left, closing a picture open from it.
     let model: PhoneConversationModel
 }
 
