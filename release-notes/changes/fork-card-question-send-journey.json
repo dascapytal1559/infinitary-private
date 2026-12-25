@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "fork-card-question-send-journey",
+      "reason": "The card question send key journey reads the key the reply field's Send arrow names, since the arrow has no words of its own; no app behavior changes."
+    }
+  ]
+}
