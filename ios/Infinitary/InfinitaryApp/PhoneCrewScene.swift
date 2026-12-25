@@ -82,7 +82,7 @@ struct PhoneCrewScene: View {
                                    bracketed: preview.map { ($0.id, previewComputer ?? roster.groupID($0)) },
                                    lit: PhoneFocusLight.project(held: litOrganization ?? session.projectFocus, rested: rested(roster)
                                        .map { roster.byProject ? PhoneSceneRoster.computerID($0) : $0.projectId }),
-                                   litComputer: roster.byProject && rested(roster) != nil, spotlight: session.crewSpotlight, suns: suns)
+                                   litComputer: roster.byProject && rested(roster) != nil, suns: suns)
             }
             .overlay {
                 RoundedRectangle(cornerRadius: PhoneTheme.controlRadius)

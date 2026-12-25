@@ -685,6 +685,14 @@ export const ACTION_FIELD_EXCEPTIONS: Partial<
       "window",
       "The day Wrapped last opened, which the window writes when the person opens it; it only quiets the top bar's December door",
     ],
+    crewMotion: [
+      "not-a-setting",
+      "An older fork view's Home orbit setting, accepted so its saves are not refused; no build reads or keeps it",
+    ],
+    crewSpotlight: [
+      "not-a-setting",
+      "An older fork view's Home orbit setting, accepted so its saves are not refused; no build reads or keeps it",
+    ],
     leftSide: [
       "not-a-setting",
       "An older fork view's side switch, accepted so its saves are not refused; no build reads or keeps it",

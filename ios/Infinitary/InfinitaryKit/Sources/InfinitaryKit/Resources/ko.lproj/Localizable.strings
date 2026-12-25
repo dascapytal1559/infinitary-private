@@ -3464,12 +3464,10 @@
 "panelChangeCrewGrouping" = "선원 애니메이션이 선원을 묶는 방식";
 "panelChangeCrewLabels" = "선원 라벨에 보여 줄 내용";
 "panelChangeCrewModelNames" = "선원 라벨 표시";
-"panelChangeCrewMotion" = "선원 애니메이션 궤도의 크기, 속도, 고리 크기와 프로젝트 고리가 늘어나는 정도";
 "panelChangeCrewReasoning" = "크루의 사고 수준";
 "panelChangeCrewSlots" = "크루의 모델";
 "panelChangeCrewSlotsReset" = "크루 모델 초기화";
 "panelChangeCrewSpeed" = "크루의 속도";
-"panelChangeCrewSpotlight" = "선원 애니메이션에서 밝게 보여 줄 선원";
 "panelChangeCustomConnectionFile" = "연결 파일";
 "panelChangeDecisionModel" = "판단 모델";
 "panelChangeDecisionUseOff" = "판단 모델의 용도 하나 끄기";

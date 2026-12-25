@@ -91,7 +91,6 @@
     "src/renderer/src/character/crew/largeFleet.ts",
     "src/renderer/src/character/crew/crewWeb.ts",
     "src/renderer/src/character/crew/fixedStars.ts",
-    "src/renderer/src/character/crew/crewMotion.ts",
     // The native scene generator consumes desktop geometry and motion without React.
     "src/renderer/src/character/targets.ts",
     "src/renderer/src/character/flicker.ts",

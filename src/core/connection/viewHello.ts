@@ -21,9 +21,6 @@ import {
   CREW_GROUPING_NONE,
   CREW_GROUPING_NONE_UNREAD,
   CREW_LABELS,
-  CREW_MOTION,
-  CREW_MOTION_ORBITS,
-  CREW_SPOTLIGHT,
   DEVICE_ADDS_BY_ADDRESS,
   DEVICE_SAVED_NAMES,
   DISCORD_INTEGRATION,
@@ -151,10 +148,6 @@ export function unreadLook(hello: ViewHello): string[] {
     ...(listsChange(hello.changes, CARD_VIEW) ? [] : ["cardView"]),
     ...(listsChange(hello.changes, PANEL_SPACING) ? [] : ["panelSpacing"]),
     ...(listsChange(hello.changes, SIDE_BY_SIDE_VIEWS) ? [] : ["sideBySideViews"]),
-    ...(listsChange(hello.changes, CREW_MOTION) && listsChange(hello.changes, CREW_MOTION_ORBITS)
-      ? []
-      : ["crewMotion"]),
-    ...(listsChange(hello.changes, CREW_SPOTLIGHT) ? [] : ["crewSpotlight"]),
     ...(listsChange(hello.changes, PRIVATE_DETAILS_SHOWN) ? [] : ["privateDetailsShown"]),
     ...(listsChange(hello.changes, SMALLER_SIZES) ? [] : [SIZES_BELOW_100]),
     ...(listsChange(hello.changes, COLOR_THEME) ? [] : ["colorTheme"]),

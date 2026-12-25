@@ -3606,12 +3606,10 @@ public enum PhoneMessages {
     public static func `panelChangeCrewGrouping`() -> String { PhoneWords.format("panelChangeCrewGrouping", []) }
     public static func `panelChangeCrewLabels`() -> String { PhoneWords.format("panelChangeCrewLabels", []) }
     public static func `panelChangeCrewModelNames`() -> String { PhoneWords.format("panelChangeCrewModelNames", []) }
-    public static func `panelChangeCrewMotion`() -> String { PhoneWords.format("panelChangeCrewMotion", []) }
     public static func `panelChangeCrewReasoning`() -> String { PhoneWords.format("panelChangeCrewReasoning", []) }
     public static func `panelChangeCrewSlots`() -> String { PhoneWords.format("panelChangeCrewSlots", []) }
     public static func `panelChangeCrewSlotsReset`() -> String { PhoneWords.format("panelChangeCrewSlotsReset", []) }
     public static func `panelChangeCrewSpeed`() -> String { PhoneWords.format("panelChangeCrewSpeed", []) }
-    public static func `panelChangeCrewSpotlight`() -> String { PhoneWords.format("panelChangeCrewSpotlight", []) }
     public static func `panelChangeCustomConnectionFile`() -> String { PhoneWords.format("panelChangeCustomConnectionFile", []) }
     public static func `panelChangeDecisionModel`() -> String { PhoneWords.format("panelChangeDecisionModel", []) }
     public static func `panelChangeDecisionUseOff`() -> String { PhoneWords.format("panelChangeDecisionUseOff", []) }
@@ -13721,12 +13719,10 @@ extension PhoneWords {
         "panelChangeCrewGrouping": [],
         "panelChangeCrewLabels": [],
         "panelChangeCrewModelNames": [],
-        "panelChangeCrewMotion": [],
         "panelChangeCrewReasoning": [],
         "panelChangeCrewSlots": [],
         "panelChangeCrewSlotsReset": [],
         "panelChangeCrewSpeed": [],
-        "panelChangeCrewSpotlight": [],
         "panelChangeCustomConnectionFile": [],
         "panelChangeDecisionModel": [],
         "panelChangeDecisionUseOff": [],

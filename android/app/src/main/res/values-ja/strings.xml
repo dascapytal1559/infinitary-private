@@ -3878,12 +3878,10 @@
     <string name="panelChangeCrewGrouping">乗組員のアニメーションのまとめ方</string>
     <string name="panelChangeCrewLabels">乗組員のラベルの表示内容</string>
     <string name="panelChangeCrewModelNames">乗組員のラベルを表示</string>
-    <string name="panelChangeCrewMotion">乗組員のアニメーションの軌道の大きさ、速さ、リングの大きさと、プロジェクトのリングの伸び</string>
     <string name="panelChangeCrewReasoning">クルーの思考の深さ</string>
     <string name="panelChangeCrewSlots">クルーのモデル</string>
     <string name="panelChangeCrewSlotsReset">クルーのモデルをリセット</string>
     <string name="panelChangeCrewSpeed">クルーの速度</string>
-    <string name="panelChangeCrewSpotlight">乗組員のアニメーションで明るく表示し続ける乗組員</string>
     <string name="panelChangeCustomConnectionFile">接続ファイル</string>
     <string name="panelChangeDecisionModel">判断モデル</string>
     <string name="panelChangeDecisionUseOff">判断モデルの用途を一つオフにする</string>

@@ -3464,12 +3464,10 @@
 "panelChangeCrewGrouping" = "船员动画如何分组船员";
 "panelChangeCrewLabels" = "船员标签显示的内容";
 "panelChangeCrewModelNames" = "显示船员标签";
-"panelChangeCrewMotion" = "船员动画轨道的大小、速度和环的大小，以及项目环的拉伸程度";
 "panelChangeCrewReasoning" = "船员的思考深度";
 "panelChangeCrewSlots" = "船员的模型";
 "panelChangeCrewSlotsReset" = "重置船员的模型";
 "panelChangeCrewSpeed" = "船员的速度";
-"panelChangeCrewSpotlight" = "船员动画中保持全亮的船员";
 "panelChangeCustomConnectionFile" = "连接文件";
 "panelChangeDecisionModel" = "决策模型";
 "panelChangeDecisionUseOff" = "关闭决策模型的一项用途";

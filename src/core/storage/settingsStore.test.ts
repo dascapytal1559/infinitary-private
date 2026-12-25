@@ -1,12 +1,7 @@
 import { mkdir, rm } from "node:fs/promises";
 import { join } from "node:path";
 import { DEFAULT_DICTATION, dictationKeySchema } from "@shared/dictation";
-import {
-  type Appearance,
-  appearanceSchema,
-  DEFAULT_CREW_LABELS,
-  DEFAULT_CREW_MOTION,
-} from "@shared/preferences";
+import { type Appearance, appearanceSchema, DEFAULT_CREW_LABELS } from "@shared/preferences";
 import { startFollowing, stopFollowing } from "@shared/themeFollow";
 import { describe, expect, it } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
@@ -255,70 +250,35 @@ describe("SettingsStore preferences", () => {
     expect(new SettingsStore(db).takeForkFeatureStars()).toEqual([]);
   });
 
-  // The captain's ask: "gimme a panel to tweak infinitary's home animations.
-  // orbit size, speed, etc etc". The choice is kept in a row of its own, only
-  // while it differs from the app's own look, so an older build's stricter
-  // look never meets it; a look without it, as an older view saves, keeps it.
-  it("keeps the crew motion in a row of its own until it is back to the app's own look", () => {
+  // The captain removed the Home orbits panel "and its hookups". An older fork
+  // view still sends both of its settings with every look; the save passes and
+  // keeps neither (docs/saved-data-compatibility.md, "Home orbit settings").
+  it("saves an older fork view's look with its Home orbit settings and keeps neither", () => {
     const db = openInMemoryDatabase();
     const settings = new SettingsStore(db);
-    const row = (key: string) =>
-      db.prepare("SELECT value FROM settings WHERE key = ?").get(key) as
-        | { value: string }
-        | undefined;
-    const chosen = {
-      size: 150,
-      firstMateSpeed: 45,
-      firstMateRingSize: 110,
-      projectRingSpeed: 0,
-      projectRingStretch: 30,
-      groupRingSpeed: 100,
-      groupRingSize: 115,
-    };
-    settings.setAppearance({ theme: "dark", crewMotion: chosen });
-    expect(row("appearance")?.value).not.toContain("crewMotion");
-    settings.setAppearance({ theme: "light", washStrength: 30 });
-    expect(new SettingsStore(db).getAppearance().crewMotion).toEqual(chosen);
-    settings.setAppearance({ theme: "light", crewMotion: DEFAULT_CREW_MOTION });
-    expect(row("crew-motion")).toBeUndefined();
-    expect(new SettingsStore(db).getAppearance().crewMotion).toBeUndefined();
-  });
-
-  // A row an earlier build kept, with one speed for every orbit and a tilt,
-  // reads as each orbit's speed; the Home orbits panel has no tilt.
-  it("reads an earlier build's crew motion row as a speed for every orbit", () => {
-    const db = openInMemoryDatabase();
-    db.prepare("INSERT INTO settings (key, value) VALUES (?, ?)").run(
-      "crew-motion",
-      JSON.stringify({ size: 150, speed: 40, tilt: 50 }),
-    );
-    expect(new SettingsStore(db).getAppearance().crewMotion).toEqual({
-      size: 150,
-      firstMateSpeed: 40,
-      firstMateRingSize: 100,
-      projectRingSpeed: 40,
-      projectRingStretch: 100,
-      groupRingSpeed: 40,
-      groupRingSize: 100,
+    const sent = appearanceSchema.parse({
+      theme: "dark",
+      crewMotion: {
+        size: 100,
+        firstMateSpeed: 100,
+        firstMateRingSize: 100,
+        projectRingSpeed: 0,
+        projectRingStretch: 100,
+        groupRingSpeed: 100,
+        groupRingSize: 100,
+      },
+      crewSpotlight: "everyone",
     });
-  });
+    settings.setAppearance(sent);
 
-  // The Home orbits panel the captain approved: Spotlight keeps everyone in
-  // full light until a panel chooses otherwise, in a row of its own.
-  it("keeps the crew spotlight in a row of its own until it is back to everyone", () => {
-    const db = openInMemoryDatabase();
-    const settings = new SettingsStore(db);
-    const row = (key: string) =>
-      db.prepare("SELECT value FROM settings WHERE key = ?").get(key) as
-        | { value: string }
-        | undefined;
-    settings.setAppearance({ theme: "dark", crewSpotlight: "working" });
-    expect(row("appearance")?.value).not.toContain("crewSpotlight");
-    settings.setAppearance({ theme: "light", washStrength: 30 });
-    expect(new SettingsStore(db).getAppearance().crewSpotlight).toBe("working");
-    settings.setAppearance({ theme: "light", crewSpotlight: "everyone" });
-    expect(row("crew-spotlight")).toBeUndefined();
-    expect(new SettingsStore(db).getAppearance().crewSpotlight).toBeUndefined();
+    expect(new SettingsStore(db).getAppearance().theme).toBe("dark");
+    expect(new SettingsStore(db).getAppearance()).not.toHaveProperty("crewMotion");
+    expect(new SettingsStore(db).getAppearance()).not.toHaveProperty("crewSpotlight");
+    const rows = db.prepare("SELECT key, value FROM settings").all() as {
+      key: string;
+      value: string;
+    }[];
+    expect(rows.filter((row) => /crew-?(motion|spotlight)/i.test(row.key + row.value))).toEqual([]);
   });
 
   // Kun's design pass, row 48, which the captain chose, moves the Tasks arrows

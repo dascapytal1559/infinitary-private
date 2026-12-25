@@ -18,7 +18,6 @@ import {
   PROJECT_GROUP,
   unitOf,
 } from "./crewGroups";
-import { crewMotion, ringedFormationRadius } from "./crewMotion";
 import {
   CrewOrbit,
   type CrewStatus,
@@ -29,6 +28,7 @@ import {
   type OrbitFrame,
   type PacketDirection,
 } from "./orbit";
+import { formationRadius } from "./orbitalPlanes";
 import type { OrganizationMark, ProjectSun } from "./orbitFrame";
 import {
   fittedPages,
@@ -614,10 +614,7 @@ export class ComputerOrbits extends CrewOrbit {
   }
   /** The home formation's edge, which every other group clears. */
   private homeEdge(crewed: ReadonlyMap<string, number>): number {
-    return (
-      ringedFormationRadius(crewed.get(HOME_COMPUTER) ?? 0, crewMotion.firstMate.ring) +
-      CLUSTER_LAYOUT.glyphPx
-    );
+    return formationRadius(crewed.get(HOME_COMPUTER) ?? 0) + CLUSTER_LAYOUT.glyphPx;
   }
   /**
    * The seats `peers` take, in order, and the rings within each (`Peer.cell`):
@@ -658,10 +655,10 @@ export class ComputerOrbits extends CrewOrbit {
   private isWing(members: readonly Peer[]): boolean {
     return this.split && members.some((peer) => (peer.computer ?? HOME_COMPUTER) !== HOME_COMPUTER);
   }
-  /** How far a group's formation reaches from its seat, at the groups' ring size. */
+  /** How far a group's formation reaches from its seat. */
   private groupRadius(crewed: ReadonlyMap<string, number>, id: string): number {
     const count = crewed.get(id) ?? 0;
-    return ringedFormationRadius(count, crewMotion.groups.ring) * this.shareOf(id, count);
+    return formationRadius(count) * this.shareOf(id, count);
   }
   /**
    * A group's share of the home formation's size: half, or for a computer's
@@ -671,7 +668,7 @@ export class ComputerOrbits extends CrewOrbit {
    */
   private shareOf(id: string, count: number): number {
     if (id.startsWith(PROJECT_GROUP)) return CLUSTER_LAYOUT.sizeShare;
-    const formation = ringedFormationRadius(count, crewMotion.groups.ring);
+    const formation = formationRadius(count);
     return Math.max(CLUSTER_LAYOUT.sizeShare, CLUSTER_LAYOUT.middleClearPx / formation);
   }
   private seatRoom(homeEdge: number, aside: number): SeatRoom {
@@ -680,7 +677,6 @@ export class ComputerOrbits extends CrewOrbit {
       box: this.box,
       aside,
       layout: CLUSTER_LAYOUT,
-      stretch: crewMotion.projectRing.stretch,
     };
   }
   /** The ids of each page's project groups (`seatPages`). */
@@ -692,8 +688,6 @@ export class ComputerOrbits extends CrewOrbit {
       crewed.get(HOME_COMPUTER) ?? 0,
       this.box?.width,
       this.box?.height,
-      crewMotion.firstMate.ring,
-      crewMotion.groups.ring,
       this.split,
     ].join("|");
     if (this.pagesOf.key === key) return this.pagesOf.pages;
@@ -922,7 +916,6 @@ export class ComputerOrbits extends CrewOrbit {
       this.box?.width,
       this.box?.height,
       pager,
-      crewMotion.projectRing.stretch,
       aside,
     ].join("|");
     if (this.seatingOf?.key !== key)
@@ -1051,7 +1044,7 @@ export class ComputerOrbits extends CrewOrbit {
     const [home, ...peers] = this.computers();
     const out: ComputerCluster[] = [];
     if (home) {
-      const radius = ringedFormationRadius(super.present().length, crewMotion.firstMate.ring);
+      const radius = formationRadius(super.present().length);
       // By computer and project the first mate's computer's name, where it
       // shows, sits under its whole ring of projects.
       const ring = this.split && this.path ? this.path.down.x * RING_REACH.y : 0;
@@ -1478,7 +1471,7 @@ export class ComputerOrbits extends CrewOrbit {
       this.regroup();
     const legacy = super.update(now, settled, rush, warp, supernova, meteors);
     // A still frame, under reduced motion, keeps the organizations' rings where they stand.
-    if ((this.seating || this.split) && !settled) this.turned += dt * crewMotion.projectRing.speed;
+    if ((this.seating || this.split) && !settled) this.turned += dt;
     const landed = settled || this.landing;
     this.landing = false;
     this.settleSeats(dt, landed);

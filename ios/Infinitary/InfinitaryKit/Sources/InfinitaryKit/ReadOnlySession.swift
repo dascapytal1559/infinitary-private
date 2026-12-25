@@ -202,12 +202,6 @@ import Observation
     public private(set) var crewGrouping: String?
     /// Whether the computer answers its grouping, so the phone's Appearance offers its own choice.
     public private(set) var homeGroupsCrew = false
-    /// Which crew the computer's look keeps in full light (`crew-spotlight`, docs/crew-orbits.md, "Spotlight"): `everyone`,
-    /// `working` or `needs-you`. The scene draws the computer's own choice, as heard at the welcome or in a look push;
-    /// the phone keeps none of its own, so a computer that does not light its crew this way lights everyone.
-    public private(set) var crewSpotlight = "everyone"
-    /// Whether the computer names its spotlight, at its welcome and in every look push.
-    public private(set) var homeLightsSpotlight = false
     /// Whether the computer counts a saved interval rule's preview from that rule's own next run when the phone names
     /// the rule beside its schedule (`automation-preview-rule`); a computer without it refuses the rule's id.
     public private(set) var homePreviewsRule = false
@@ -895,16 +889,6 @@ import Observation
         }
     }
 
-    /// Reads the computer's spotlight at each welcome; a look push carries each later change.
-    private func readCrewSpotlight() {
-        guard homeLightsSpotlight, contact == "in-reach" else { return }
-        Task { [weak self] in
-            guard let value = try? await self?.request(.settingsCurrent, args: [["crew-spotlight"]], as: PhoneJSON.self), let self,
-                  self.homeLightsSpotlight, let spotlight = value["crew-spotlight"]["spotlight"].text else { return }
-            self.crewSpotlight = spotlight
-        }
-    }
-
     /// Reads every open card's draft, once the cards are read at each welcome and whenever a card or opening arrives.
     private func readDrafts() {
         guard homeKeepsDrafts, contact == "in-reach" else { return }
@@ -1394,8 +1378,6 @@ import Observation
             homeGroupsCrew = homeChanges.contains(PhoneContract.crewGrouping)
             homePreviewsRule = homeChanges.contains(PhoneContract.automationPreviewRule)
             if !homeGroupsCrew { crewGrouping = nil }
-            homeLightsSpotlight = homeChanges.contains(PhoneContract.crewSpotlight)
-            if !homeLightsSpotlight { crewSpotlight = "everyone" }
             homeWorksOutOwnThemes = homeChanges.contains(PhoneContract.ownThemesWorked)
             // A direct build is pushed only by a computer that posts straight to Apple, since the relay refuses the grant the phone made itself.
             homeTakesPushes = homeChanges.contains(PhoneContract.phonePush)
@@ -1557,11 +1539,6 @@ import Observation
                let look = (frame["payload"] as? [String: Any])?["appearance"] as? [String: Any] {
                 crewGrouping = look["crewGrouping"] as? String ?? "computer"
             }
-            // A computer that lists the spotlight leaves it out of the look while everyone is lit.
-            if homeLightsSpotlight, frame["channel"] as? String == "inf:shell:preferences",
-               let look = (frame["payload"] as? [String: Any])?["appearance"] as? [String: Any] {
-                crewSpotlight = look["crewSpotlight"] as? String ?? "everyone"
-            }
             // Saving, changing or removing an own theme changes the look; a replay ends in the welcome's own read.
             if !replayed, homeWorksOutOwnThemes, frame["channel"] as? String == "inf:shell:preferences" {
                 Task { [weak self] in try? await self?.readOwnThemes() }
@@ -1690,7 +1667,7 @@ import Observation
         if reached { reachRoute() }
         contact = "in-reach"
         if missed { missed = false; returns += 1 }
-        if reached { reaches += 1; followers.welcome(); onSecretsChanged?(); wakeReachWaiters(); handUsage(); giveAddress(); onReached?(); readDrafts(); readCrewGrouping(); readCrewSpotlight()
+        if reached { reaches += 1; followers.welcome(); onSecretsChanged?(); wakeReachWaiters(); handUsage(); giveAddress(); onReached?(); readDrafts(); readCrewGrouping()
             if resyncOnReach { resyncOnReach = false; onPanelResync?(); for page in readPages.values { page.resync() } }
             conversationReadable = true; readStrip()
             if let id = openOnReach { openOnReach = nil; openCard(id) }

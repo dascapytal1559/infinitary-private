@@ -1,3 +1,0 @@
-The look's `crewMotion` holds a speed for each orbit on the desktop's home page (`firstMateSpeed`, `projectRingSpeed`, `groupRingSpeed`, 0 to 100), the first mate's and the groups' ring size (`firstMateRingSize`, `groupRingSize`, 50 to 150) and the project ring's stretch (`projectRingStretch`, 0 to 100), beside its size; it no longer carries one `speed` for every orbit or a `tilt`.
-A look that still carries `speed` or `tilt` parses, and its speed stands for each missing orbit's, capped at 100.
-Views without this change are not sent `crewMotion`, since their strict look needs `speed` and `tilt`, and they draw the orbits in the app's own look.

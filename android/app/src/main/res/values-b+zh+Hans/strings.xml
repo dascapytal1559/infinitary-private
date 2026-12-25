@@ -3878,12 +3878,10 @@
     <string name="panelChangeCrewGrouping">船员动画如何分组船员</string>
     <string name="panelChangeCrewLabels">船员标签显示的内容</string>
     <string name="panelChangeCrewModelNames">显示船员标签</string>
-    <string name="panelChangeCrewMotion">船员动画轨道的大小、速度和环的大小，以及项目环的拉伸程度</string>
     <string name="panelChangeCrewReasoning">船员的思考深度</string>
     <string name="panelChangeCrewSlots">船员的模型</string>
     <string name="panelChangeCrewSlotsReset">重置船员的模型</string>
     <string name="panelChangeCrewSpeed">船员的速度</string>
-    <string name="panelChangeCrewSpotlight">船员动画中保持全亮的船员</string>
     <string name="panelChangeCustomConnectionFile">连接文件</string>
     <string name="panelChangeDecisionModel">决策模型</string>
     <string name="panelChangeDecisionUseOff">关闭决策模型的一项用途</string>

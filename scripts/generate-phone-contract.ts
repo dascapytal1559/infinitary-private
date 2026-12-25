@@ -76,8 +76,6 @@ const requests = {
   callOutput: "inf:call:output",
   // A phone that has not chosen its own crew grouping starts from the computer's, once (docs/ios.md, "Grouping the crew").
   crewGrouping: "inf:settings:crew-grouping:get",
-  // The scene lights the crew the computer's spotlight keeps (docs/crew-orbits.md, "Spotlight"), read at each welcome.
-  settingsCurrent: "inf:settings:current",
   // INF-6888's part 3: the person's own color themes worked out, which the phone draws under Yours (docs/themes.md).
   ownThemes: "inf:settings:own-themes:get",
   projectIcon: "inf:projects:icon",
@@ -254,9 +252,6 @@ try {
   // The phone lists it, so its home sends no grouping as none for the phone's one first choice.
   const crewGroupingNoneChange = "crew-grouping-none";
   if (!existsSync(join(REPO_ROOT, `src/shared/contract-changes/${crewGroupingNoneChange}.md`))) throw new Error(`No contract change ${crewGroupingNoneChange}`);
-  // The phone lists it, so its home sends the look's crew spotlight, and reads it once its home lists it too.
-  const crewSpotlightChange = "crew-spotlight";
-  if (!existsSync(join(REPO_ROOT, `src/shared/contract-changes/${crewSpotlightChange}.md`))) throw new Error(`No contract change ${crewSpotlightChange}`);
   const automationSeveralTimesChange = "automation-several-times";
   if (!existsSync(join(REPO_ROOT, `src/shared/contract-changes/${automationSeveralTimesChange}.md`))) throw new Error(`No contract change ${automationSeveralTimesChange}`);
   // The phone names a rule's id beside its schedule in a preview only to a home that lists it.
@@ -450,7 +445,6 @@ public enum PhoneContract {
     public static let ownThemesWorked = ${JSON.stringify(ownThemesChange)}
     public static let crewGrouping = ${JSON.stringify(crewGroupingChange)}
     public static let crewGroupingNone = ${JSON.stringify(crewGroupingNoneChange)}
-    public static let crewSpotlight = ${JSON.stringify(crewSpotlightChange)}
     public static let automationSeveralTimes = ${JSON.stringify(automationSeveralTimesChange)}
     public static let automationPreviewRule = ${JSON.stringify(automationPreviewRuleChange)}
     public static let projectFileRules = ${JSON.stringify(projectFileRulesChange)}
@@ -719,7 +713,6 @@ public enum PhoneContract {
       callsOffered: callsOfferedChange, liveVoiceSources: liveVoiceSourcesChange, callVoiceMoves: callVoiceMovesChange,
       callVoiceHeldPresses: callVoiceHeldPressesChange, callOutput: callOutputChange, callLive, callAudioInRate: CALL_AUDIO_IN_RATE, callAudioOutRate: CALL_AUDIO_OUT_RATE,
       takeBackMessage: takeBackChange, ownThemesWorked: ownThemesChange, crewGrouping: crewGroupingChange, crewGroupingNone: crewGroupingNoneChange,
-      crewSpotlight: crewSpotlightChange,
       automationSeveralTimes: automationSeveralTimesChange, automationPreviewRule: automationPreviewRuleChange,
       projectFileRules: projectFileRulesChange, integrationUseOn: integrationUseOnChange, automationStartsTask: automationStartsTaskChange, automationStartTaskCap: automationStartCapChange,
       sentPictures: sentPicturesChange, sentFiles: sentFilesChange,

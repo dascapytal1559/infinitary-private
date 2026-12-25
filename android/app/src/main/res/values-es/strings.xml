@@ -4152,12 +4152,10 @@
     <string name="panelChangeCrewGrouping">Cómo agrupa la animación a la tripulación</string>
     <string name="panelChangeCrewLabels">Qué muestran las etiquetas de la tripulación</string>
     <string name="panelChangeCrewModelNames">Mostrar las etiquetas de la tripulación</string>
-    <string name="panelChangeCrewMotion">El tamaño, la velocidad y el tamaño de los anillos de las órbitas de la animación de la tripulación, y cuánto se estira su anillo de proyectos</string>
     <string name="panelChangeCrewReasoning">Cuánto piensa la tripulación</string>
     <string name="panelChangeCrewSlots">Los modelos de la tripulación</string>
     <string name="panelChangeCrewSlotsReset">Restablecer los modelos de la tripulación</string>
     <string name="panelChangeCrewSpeed">La velocidad de la tripulación</string>
-    <string name="panelChangeCrewSpotlight">Qué tripulantes mantiene la animación de la tripulación con toda su luz</string>
     <string name="panelChangeCustomConnectionFile">El archivo de conexiones</string>
     <string name="panelChangeDecisionModel">El modelo de decisiones</string>
     <string name="panelChangeDecisionUseOff">Desactivar un uso del modelo de decisiones</string>

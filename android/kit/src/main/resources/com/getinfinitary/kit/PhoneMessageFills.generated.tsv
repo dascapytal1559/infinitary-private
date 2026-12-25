@@ -3600,12 +3600,10 @@ panelChangeCostLimit
 panelChangeCrewGrouping		
 panelChangeCrewLabels		
 panelChangeCrewModelNames		
-panelChangeCrewMotion		
 panelChangeCrewReasoning		
 panelChangeCrewSlots		
 panelChangeCrewSlotsReset		
 panelChangeCrewSpeed		
-panelChangeCrewSpotlight		
 panelChangeCustomConnectionFile		
 panelChangeDecisionModel		
 panelChangeDecisionUseOff		

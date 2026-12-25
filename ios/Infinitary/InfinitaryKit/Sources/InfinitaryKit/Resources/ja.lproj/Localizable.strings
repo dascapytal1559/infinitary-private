@@ -3464,12 +3464,10 @@
 "panelChangeCrewGrouping" = "乗組員のアニメーションのまとめ方";
 "panelChangeCrewLabels" = "乗組員のラベルの表示内容";
 "panelChangeCrewModelNames" = "乗組員のラベルを表示";
-"panelChangeCrewMotion" = "乗組員のアニメーションの軌道の大きさ、速さ、リングの大きさと、プロジェクトのリングの伸び";
 "panelChangeCrewReasoning" = "クルーの思考の深さ";
 "panelChangeCrewSlots" = "クルーのモデル";
 "panelChangeCrewSlotsReset" = "クルーのモデルをリセット";
 "panelChangeCrewSpeed" = "クルーの速度";
-"panelChangeCrewSpotlight" = "乗組員のアニメーションで明るく表示し続ける乗組員";
 "panelChangeCustomConnectionFile" = "接続ファイル";
 "panelChangeDecisionModel" = "判断モデル";
 "panelChangeDecisionUseOff" = "判断モデルの用途を一つオフにする";

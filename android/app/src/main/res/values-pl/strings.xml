@@ -4289,12 +4289,10 @@
     <string name="panelChangeCrewGrouping">Jak animacja załogi grupuje załogę</string>
     <string name="panelChangeCrewLabels">Co pokazują podpisy załogi</string>
     <string name="panelChangeCrewModelNames">Pokazywanie podpisów załogi</string>
-    <string name="panelChangeCrewMotion">Rozmiar, szybkość i rozmiar pierścieni orbit w animacji załogi oraz rozciągnięcie jej pierścienia projektów</string>
     <string name="panelChangeCrewReasoning">Jak intensywnie załoga myśli</string>
     <string name="panelChangeCrewSlots">Modele załogi</string>
     <string name="panelChangeCrewSlotsReset">Zresetowanie modeli załogi</string>
     <string name="panelChangeCrewSpeed">Szybkość załogi</string>
-    <string name="panelChangeCrewSpotlight">Którą część załogi animacja załogi pokazuje w pełnym świetle</string>
     <string name="panelChangeCustomConnectionFile">Plik połączeń</string>
     <string name="panelChangeDecisionModel">Model decyzji</string>
     <string name="panelChangeDecisionUseOff">Wyłączenie jednego zastosowania modelu decyzji</string>

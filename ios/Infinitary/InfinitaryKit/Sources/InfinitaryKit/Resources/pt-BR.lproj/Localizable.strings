@@ -3464,12 +3464,10 @@
 "panelChangeCrewGrouping" = "Como a animação agrupa a tripulação";
 "panelChangeCrewLabels" = "O que os rótulos da tripulação mostram";
 "panelChangeCrewModelNames" = "Mostrar os rótulos da tripulação";
-"panelChangeCrewMotion" = "O tamanho, a velocidade e o tamanho dos anéis das órbitas da animação da tripulação, e quanto o anel de projetos se estica";
 "panelChangeCrewReasoning" = "Quanto a tripulação pensa";
 "panelChangeCrewSlots" = "Os modelos da tripulação";
 "panelChangeCrewSlotsReset" = "Redefinir os modelos da tripulação";
 "panelChangeCrewSpeed" = "A velocidade da tripulação";
-"panelChangeCrewSpotlight" = "Quais tripulantes a animação da tripulação mantém com toda a luz";
 "panelChangeCustomConnectionFile" = "O arquivo de conexões";
 "panelChangeDecisionModel" = "O modelo de decisões";
 "panelChangeDecisionUseOff" = "Desativar um uso do modelo de decisões";

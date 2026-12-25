@@ -2,14 +2,7 @@ import { awayWord } from "@shared/devices";
 import type { CrewWord } from "@shared/firstRun";
 import { formatNumber } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
-import {
-  CREW_MOTION_PARTS,
-  type CrewMotion,
-  type CrewSpotlight,
-  DEFAULT_CREW_MOTION,
-  type ProjectLabels,
-  type Theme,
-} from "@shared/preferences";
+import type { ProjectLabels, Theme } from "@shared/preferences";
 import type React from "react";
 import {
   useCallback,
@@ -37,7 +30,6 @@ import { prefersReducedMotion } from "../reducedMotion";
 import { stageClock, stageRateTarget } from "../stageClock";
 import { catchUp } from "./catchUp";
 import { type ComputerOrbits, HOME_COMPUTER } from "./computers";
-import { setCrewMotion } from "./crewMotion";
 import "./computers.css";
 import "./scene.css";
 import { ComputerPages } from "./ComputerPages";
@@ -177,10 +169,6 @@ export type CrewOrbitProps = {
   projectKeys?: Readonly<Record<string, string>>;
   /** What names each project's sun and each group: its icon or its name. */
   projectLabels?: ProjectLabels;
-  /** The scene's size and each orbit's speed, ring size and stretch (./crewMotion.ts); missing is the app's own look. */
-  motion?: CrewMotion;
-  /** Which crew stay in full light (./focusLight.ts, `inSpotlight`); missing is everyone. */
-  spotlight?: CrewSpotlight;
 };
 
 const NO_FOCUS: FocusLightInput = { project: null, projectOf: () => undefined };
@@ -218,8 +206,6 @@ export function CrewOrbit({
   projectIcons,
   projectKeys,
   projectLabels,
-  motion = DEFAULT_CREW_MOTION,
-  spotlight = "everyone",
 }: CrewOrbitProps) {
   // A command bumps the version: the loop restarts on it, so a reduced-motion
   // still repaints the new roster.
@@ -695,16 +681,13 @@ export function CrewOrbit({
     [focus, shown, leaving, byProject, model],
   );
   const among = organizations.find((mark) => mark.id === restedOrganization)?.projectIds.join(" ");
-  const litWith = useMemo(() => {
-    const held =
-      among === undefined ? lit : { ...(focus ?? NO_FOCUS), among: new Set(among.split(" ")) };
-    return spotlight === "everyone" ? held : { ...held, spotlight };
-  }, [lit, focus, among, spotlight]);
+  const litWith = useMemo(
+    () =>
+      among === undefined ? lit : { ...(focus ?? NO_FOCUS), among: new Set(among.split(" ")) },
+    [lit, focus, among],
+  );
   const focusRef = useRef(litWith);
   focusRef.current = litWith;
-  const motionRef = useRef(motion);
-  motionRef.current = motion;
-  const size = motion.size / 100;
   const lightRef = useRef<{ state: FocusLightState; at: number; duration: number | null }>({
     state: new Map(),
     at: 0,
@@ -714,7 +697,6 @@ export function CrewOrbit({
   const step = useAnimationLoop(
     (real, paint, resumed) => {
       const reducedMotion = prefersReducedMotion();
-      setCrewMotion(motionRef.current);
       // Everything painted below reads stage time; only the theme re-read and
       // the pointer's rest are real time.
       const now = stageClock.advance(real);
@@ -825,7 +807,7 @@ export function CrewOrbit({
         writeStyle(
           wrapNow,
           "--crew-rest-scale",
-          frameSceneScaleCss(sceneHeightFitCss(frame.scene, extent), size),
+          frameSceneScaleCss(sceneHeightFitCss(frame.scene, extent)),
         );
       }
       const glide = sceneGlide(wrapNow);
@@ -843,7 +825,6 @@ export function CrewOrbit({
         prefer: glide.prefer,
         middle: glide.middle,
         heightFit: sceneHeightFit(frame, viewportHeight, extent),
-        size,
       });
       if (wrapNow) {
         const parent = wrapNow.parentElement?.getBoundingClientRect();
@@ -1009,7 +990,7 @@ export function CrewOrbit({
         scale,
       );
     },
-    `${extent}:${version}:${viewportWidth}:${viewportHeight}:${roomKey}:${labelKey}:${shownColors}:${inspecting ?? ""}:${lit.project ?? ""}:${among ?? ""}:${CREW_MOTION_PARTS.map((part) => motion[part]).join("/")}:${spotlight}`,
+    `${extent}:${version}:${viewportWidth}:${viewportHeight}:${roomKey}:${labelKey}:${shownColors}:${inspecting ?? ""}:${lit.project ?? ""}:${among ?? ""}`,
     { followsCards: true },
   );
   // While the loop is stopped, each change to the crew steps it once, so the
@@ -1108,7 +1089,7 @@ export function CrewOrbit({
           "--crew-reach-left": "0px",
           "--crew-reach-right": "0px",
           "--crew-middle": "0px",
-          "--crew-rest-scale": frameSceneScaleCss(sceneHeightFitCss(undefined, extent), size),
+          "--crew-rest-scale": frameSceneScaleCss(sceneHeightFitCss(undefined, extent)),
           "--crew-fit-scale": "var(--crew-camera-scale, var(--crew-rest-scale))",
           translate: `var(--crew-camera-x, ${FRAME_SCENE_OFFSET_CSS})`,
         } as React.CSSProperties

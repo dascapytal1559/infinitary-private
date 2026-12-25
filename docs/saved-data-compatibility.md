@@ -636,18 +636,11 @@ The features starred in Settings → Features, a list of feature names, are the 
 A `fork-feature-stars` settings row an earlier build wrote moves into that key at the first read of the stars, and the row goes (`SettingsStore.takeForkFeatureStars`).
 A controlling computer's `appearance.json` that an earlier build saved with `starredForkFeatures` still reads, and the stars it held are dropped (`JoinedHome.look`).
 
-## Crew motion
+## Home orbit settings
 
-The crew orbits' size and each orbit's speed, ring size and stretch on the desktop's home page (`docs/crew-orbits.md`, "Crew motion") are the `crew-motion` settings row, written only while they differ from 100% each, so a profile that never chose them needs no migration and an older build ignores the row and draws the orbits as it always did.
-A row an earlier build wrote, with one `speed` for every orbit and a `tilt`, still reads: its speed, capped at 100, stands for each orbit's, and its tilt is dropped at the next write.
-The appearance it hands a view carries `crewMotion` only for a view whose hello lists both the `crew-motion` and `crew-motion-orbits` changes (`unreadLook`), since an older view's strict look refuses a field it does not know or needs the `speed` and `tilt` it no longer carries.
-A computer that controls another keeps it in its own `appearance.json`, as it keeps side-by-side views.
-
-## Crew spotlight
-
-Which crew the crew animation keeps in full light (`docs/crew-orbits.md`, "Spotlight") is the `crew-spotlight` settings row, written only while it is not everyone, so a profile that never chose it needs no migration and an older build ignores the row and lights everyone.
-The appearance it hands a view carries `crewSpotlight` only for a view whose hello lists the `crew-spotlight` change (`unreadLook`).
-A computer that controls another keeps it in its own `appearance.json`, as it keeps the crew motion.
+An older fork build's look carries `crewMotion` and `crewSpotlight`, and its profile may hold `crew-motion` and `crew-spotlight` settings rows.
+The look accepts both fields, so that build's view saves and a controlling computer's `appearance.json` that holds them still read, and `SettingsStore.setAppearance` keeps neither.
+The rows are read by no build from this one on, so Home draws the orbits the same on every profile; no migration removes them.
 
 ## Theme following the computer
 

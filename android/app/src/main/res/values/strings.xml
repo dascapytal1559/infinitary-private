@@ -4015,12 +4015,10 @@
     <string name="panelChangeCrewGrouping">How the crew animation groups the crew</string>
     <string name="panelChangeCrewLabels">What the crew labels show</string>
     <string name="panelChangeCrewModelNames">Show the crew labels</string>
-    <string name="panelChangeCrewMotion">The size, speed and ring size of the crew animation\'s orbits, and how far its project ring stretches</string>
     <string name="panelChangeCrewReasoning">How hard the crew thinks</string>
     <string name="panelChangeCrewSlots">The crew\'s models</string>
     <string name="panelChangeCrewSlotsReset">Reset the crew\'s models</string>
     <string name="panelChangeCrewSpeed">The crew\'s speed</string>
-    <string name="panelChangeCrewSpotlight">Which crew the crew animation keeps in full light</string>
     <string name="panelChangeCustomConnectionFile">The connection file</string>
     <string name="panelChangeDecisionModel">The decision model</string>
     <string name="panelChangeDecisionUseOff">Turn off one use of the decision model</string>

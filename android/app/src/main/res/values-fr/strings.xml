@@ -4152,12 +4152,10 @@
     <string name="panelChangeCrewGrouping">Comment l’animation groupe l’équipage</string>
     <string name="panelChangeCrewLabels">Ce qu’affichent les étiquettes de l’équipage</string>
     <string name="panelChangeCrewModelNames">Afficher les étiquettes de l’équipage</string>
-    <string name="panelChangeCrewMotion">La taille, la vitesse et la taille des anneaux des orbites de l’animation de l’équipage, et l’étirement de son anneau de projets</string>
     <string name="panelChangeCrewReasoning">La réflexion de l’équipage</string>
     <string name="panelChangeCrewSlots">Les modèles de l’équipage</string>
     <string name="panelChangeCrewSlotsReset">Réinitialiser les modèles de l’équipage</string>
     <string name="panelChangeCrewSpeed">La vitesse de l’équipage</string>
-    <string name="panelChangeCrewSpotlight">Les membres de l’équipage que l’animation de l’équipage garde en pleine lumière</string>
     <string name="panelChangeCustomConnectionFile">Le fichier de connexions</string>
     <string name="panelChangeDecisionModel">Le modèle de décision</string>
     <string name="panelChangeDecisionUseOff">Désactiver un usage du modèle de décision</string>

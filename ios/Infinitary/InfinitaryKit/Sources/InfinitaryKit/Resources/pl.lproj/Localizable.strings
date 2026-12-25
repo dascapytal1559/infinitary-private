@@ -3464,12 +3464,10 @@
 "panelChangeCrewGrouping" = "Jak animacja załogi grupuje załogę";
 "panelChangeCrewLabels" = "Co pokazują podpisy załogi";
 "panelChangeCrewModelNames" = "Pokazywanie podpisów załogi";
-"panelChangeCrewMotion" = "Rozmiar, szybkość i rozmiar pierścieni orbit w animacji załogi oraz rozciągnięcie jej pierścienia projektów";
 "panelChangeCrewReasoning" = "Jak intensywnie załoga myśli";
 "panelChangeCrewSlots" = "Modele załogi";
 "panelChangeCrewSlotsReset" = "Zresetowanie modeli załogi";
 "panelChangeCrewSpeed" = "Szybkość załogi";
-"panelChangeCrewSpotlight" = "Którą część załogi animacja załogi pokazuje w pełnym świetle";
 "panelChangeCustomConnectionFile" = "Plik połączeń";
 "panelChangeDecisionModel" = "Model decyzji";
 "panelChangeDecisionUseOff" = "Wyłączenie jednego zastosowania modelu decyzji";

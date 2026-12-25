@@ -8,7 +8,6 @@ import type { TaskDetail, TaskView } from "../src/shared/tasks.ts";
 import { BATCH_GATE } from "../src/shared/batchGate.ts";
 import { openModuleRunner, REPO_ROOT } from "./moduleRunner.ts";
 import type { PanelTaskBoard, PanelTaskRow } from "../src/shared/personal/contracts.ts";
-import type { CrewSpotlight } from "../src/shared/preferences.ts";
 import { staleGeneratedFile } from "./github-errors.ts";
 import { ANDROID_APP_FIXTURES, ANDROID_ASSETS, ANDROID_KIT_FIXTURES, keepGenerated } from "./phone-android.ts";
 
@@ -299,42 +298,23 @@ try {
   function focusLightTraces() {
     const projects: Record<string, string> = { "web-home": "website", "shop-home": "shop", "web-studio": "website", "shop-studio": "shop" };
     const projectOf = (id: string) => projects[id];
-    // The look's spotlight (docs/crew-orbits.md, "Spotlight") reads whether each crewmate works and whether it waits on the captain.
-    const facts: Record<string, { working: boolean; waiting: boolean }> = {
-      "web-home": { working: true, waiting: false },
-      "shop-home": { working: false, waiting: true },
-      "web-studio": { working: false, waiting: false },
-      "shop-studio": { working: true, waiting: true },
-      "unnamed-home": { working: true, waiting: false },
-    };
-    const crew = Object.entries(facts).map(([id, { working, waiting }]) => ({
-      id,
-      alpha: 1,
-      status: working ? "working" : "idle",
-      captain: waiting ? 1 : 0,
-    }));
+    const crew = [...Object.keys(projects), "unnamed-home"].map((id) => ({ id, alpha: 1 }));
     const suns = ["website", "shop"].map((projectId) => ({ projectId, x: 0, y: 0 }));
     const frame = { crew, suns } as unknown as Parameters<typeof lightFrame>[0];
     const durationMs = 360;
-    const steps: Array<{ held: string | null; rested: string | null; spotlight: CrewSpotlight; elapsedMs: number }> = [
-      { held: null, rested: null, spotlight: "everyone", elapsedMs: 0 },
-      { held: null, rested: "web-home", spotlight: "everyone", elapsedMs: 120 },
-      { held: null, rested: "web-home", spotlight: "everyone", elapsedMs: 300 },
-      { held: null, rested: "shop-studio", spotlight: "everyone", elapsedMs: 180 },
-      { held: null, rested: "unnamed-home", spotlight: "everyone", elapsedMs: 400 },
-      { held: "website", rested: "shop-home", spotlight: "everyone", elapsedMs: 400 },
-      { held: "website", rested: null, spotlight: "everyone", elapsedMs: 90 },
-      { held: null, rested: null, spotlight: "everyone", elapsedMs: 400 },
-      { held: null, rested: null, spotlight: "working", elapsedMs: 180 },
-      { held: null, rested: null, spotlight: "working", elapsedMs: 400 },
-      { held: "website", rested: null, spotlight: "working", elapsedMs: 400 },
-      { held: null, rested: null, spotlight: "needs-you", elapsedMs: 120 },
-      { held: null, rested: "shop-home", spotlight: "needs-you", elapsedMs: 400 },
-      { held: null, rested: null, spotlight: "everyone", elapsedMs: 400 },
+    const steps: Array<{ held: string | null; rested: string | null; elapsedMs: number }> = [
+      { held: null, rested: null, elapsedMs: 0 },
+      { held: null, rested: "web-home", elapsedMs: 120 },
+      { held: null, rested: "web-home", elapsedMs: 300 },
+      { held: null, rested: "shop-studio", elapsedMs: 180 },
+      { held: null, rested: "unnamed-home", elapsedMs: 400 },
+      { held: "website", rested: "shop-home", elapsedMs: 400 },
+      { held: "website", rested: null, elapsedMs: 90 },
+      { held: null, rested: null, elapsedMs: 400 },
     ];
     const state = new Map<string, number>();
-    return { projects, crew: facts, durationMs, steps: steps.map((step) => {
-      const lit = lightFrame(frame, restedLight({ project: step.held, projectOf, spotlight: step.spotlight }, step.rested), state, step.elapsedMs, durationMs);
+    return { projects, durationMs, steps: steps.map((step) => {
+      const lit = lightFrame(frame, restedLight({ project: step.held, projectOf }, step.rested), state, step.elapsedMs, durationMs);
       return {
         ...step,
         light: Object.fromEntries(lit.crew.map((c) => [c.id, Math.round(c.alpha * 1e9) / 1e9])),

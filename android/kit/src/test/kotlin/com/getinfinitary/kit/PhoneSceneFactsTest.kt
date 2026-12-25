@@ -18,8 +18,7 @@ import org.junit.Test
  * INF-10376's goal ports the iPhone's crew scene, which reads each computer's presence and plays the effects heard live
  * (`PhoneSceneFacts.swift`): a report, a steer that reached its crewmate, a crewmate's failed turn and a turn's tokens.
  * A replay while reconnecting plays none of them, as on the iPhone (INF-2773). The first mate's activity is unknown until
- * the computer says it, and the crew grouping and the crew spotlight follow the computer's look, as the iPhone's
- * `ReadOnlySession` reads them.
+ * the computer says it, and the crew grouping follows the computer's look, as the iPhone's `ReadOnlySession` reads them.
  */
 class PhoneSceneFactsTest {
     private val mac = JoinedMac(listOf("192.168.1.20:47623"), "a".repeat(43), "phone-1", "Studio")
@@ -212,46 +211,5 @@ class PhoneSceneFactsTest {
         assertFalse(session.homeGroupsCrew.value)
         assertNull(session.crewGrouping.value)
         assertTrue(computer.invokes.none { it["channel"].text == PhoneRequest.`crewGrouping`.raw })
-    }
-
-    /**
-     * The Home orbits panel the captain approved (INF-571): the phone draws the home's crew spotlight, read through
-     * `settings.current` at reach and then from each look push, where its absence is everyone.
-     */
-    @Test fun theComputersCrewSpotlightIsHeardFromItsSettingsAndItsLook() = runTest {
-        val computer = StandInComputer(mapOf(
-            PhoneRequest.`settingsCurrent`.raw to PhoneJson.obj(
-                PhoneContract.crewSpotlight to PhoneJson.obj("spotlight" to JsonPrimitive("needs-you")),
-            ),
-        ))
-        val session = session(computer)
-        session.start(); runCurrent()
-        val hello = computer.sent.first { it["t"].text == "hello" }
-        assertTrue("The hello lists the spotlight, or the computer leaves it out of the look", hello["changes"].list.any { it.text == PhoneContract.crewSpotlight })
-        computer.welcome(seq = 0, catchUp = "reload", changes = listOf(PhoneContract.crewSpotlight)); runCurrent()
-        computer.answer(); runCurrent()
-        computer.answer(); runCurrent()
-        val read = computer.invokes.first { it["channel"].text == PhoneRequest.`settingsCurrent`.raw }
-        assertEquals(PhoneContract.crewSpotlight, read["args"].list.single().list.single().text)
-        assertEquals("needs-you", session.crewSpotlight.value)
-
-        computer.frame("t" to "push", "seq" to 1, "channel" to "inf:shell:preferences", "payload" to mapOf("appearance" to mapOf("crewSpotlight" to "working")))
-        runCurrent()
-        assertEquals("working", session.crewSpotlight.value)
-        computer.frame("t" to "push", "seq" to 2, "channel" to "inf:shell:preferences", "payload" to mapOf("appearance" to mapOf("theme" to "dark")))
-        runCurrent()
-        assertEquals("everyone", session.crewSpotlight.value)
-    }
-
-    @Test fun aComputerWithoutTheSpotlightLightsEveryone() = runTest {
-        val computer = StandInComputer()
-        val session = session(computer)
-        session.start(); runCurrent()
-        computer.welcome(seq = 0, catchUp = "reload"); runCurrent()
-        computer.answer(); runCurrent()
-        computer.frame("t" to "push", "seq" to 1, "channel" to "inf:shell:preferences", "payload" to mapOf("appearance" to mapOf("crewSpotlight" to "working")))
-        runCurrent()
-        assertEquals("everyone", session.crewSpotlight.value)
-        assertTrue(computer.invokes.none { it["channel"].text == PhoneRequest.`settingsCurrent`.raw })
     }
 }

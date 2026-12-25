@@ -4289,12 +4289,10 @@
     <string name="panelChangeCrewGrouping">Как анимация группирует экипаж</string>
     <string name="panelChangeCrewLabels">Что показывают подписи экипажа</string>
     <string name="panelChangeCrewModelNames">Показывать подписи экипажа</string>
-    <string name="panelChangeCrewMotion">Размер, скорость и размер колец орбит в анимации экипажа и то, насколько растягивается кольцо проектов</string>
     <string name="panelChangeCrewReasoning">Глубина рассуждений экипажа</string>
     <string name="panelChangeCrewSlots">Модели экипажа</string>
     <string name="panelChangeCrewSlotsReset">Сбросить модели экипажа</string>
     <string name="panelChangeCrewSpeed">Скорость экипажа</string>
-    <string name="panelChangeCrewSpotlight">Какую часть экипажа анимация экипажа показывает в полном свете</string>
     <string name="panelChangeCustomConnectionFile">Файл подключений</string>
     <string name="panelChangeDecisionModel">Модель решений</string>
     <string name="panelChangeDecisionUseOff">Выключить одно из применений модели решений</string>

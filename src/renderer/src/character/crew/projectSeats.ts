@@ -153,12 +153,6 @@ export type SeatRoom = {
   box: SeatBox | null;
   layout: Layout;
   /**
-   * How far the ring stretches into the room, 0 to 1: 0 keeps the packed
-   * ring round, 1 fills the room (crew motion's project ring stretch,
-   * ./crewMotion.ts). Missing is 1.
-   */
-  stretch?: number;
-  /**
    * Room kept each side of the ring beyond its own clear air, scene px: by
    * computer and project, the other computers' wings. Missing is none.
    */
@@ -174,7 +168,7 @@ export type SeatRoom = {
  */
 export function seatUnits(
   units: readonly SeatUnit[],
-  { homeEdge, box, layout, stretch = 1, aside = 0 }: SeatRoom,
+  { homeEdge, box, layout, aside = 0 }: SeatRoom,
   pager = 0,
 ): Seating {
   const radii = units.map((unit) => unit.radius);
@@ -192,11 +186,9 @@ export function seatUnits(
   const drawn = Math.max(layout.minFit, fit);
   const halfWidth = Math.max(x + beside, box ? box.width / 2 / drawn : 0);
   const halfHeight = Math.max(y + under, box ? box.height / 2 / drawn : 0);
-  // The room never leaves less than the packed ring, so each axis only grows.
-  const into = (room: number) => ring + (room - ring) * stretch;
   return {
-    across: into((ring * (halfWidth - beside)) / x),
-    down: into((ring * (halfHeight - under)) / y),
+    across: (ring * (halfWidth - beside)) / x,
+    down: (ring * (halfHeight - under)) / y,
     angles: new Map(units.map((unit, i) => [unit.id, angles[i] ?? 0])),
     fit,
     halfWidth,

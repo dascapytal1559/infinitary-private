@@ -3878,12 +3878,10 @@
     <string name="panelChangeCrewGrouping">Cách hình động nhóm thủy thủ đoàn</string>
     <string name="panelChangeCrewLabels">Nội dung nhãn thủy thủ đoàn</string>
     <string name="panelChangeCrewModelNames">Hiện nhãn thủy thủ đoàn</string>
-    <string name="panelChangeCrewMotion">Kích thước, tốc độ và cỡ vòng của quỹ đạo trong hình động thủy thủ đoàn, và độ kéo giãn của vòng dự án</string>
     <string name="panelChangeCrewReasoning">Mức suy luận của thủy thủ đoàn</string>
     <string name="panelChangeCrewSlots">Các mô hình của thủy thủ đoàn</string>
     <string name="panelChangeCrewSlotsReset">Đặt lại các mô hình của thủy thủ đoàn</string>
     <string name="panelChangeCrewSpeed">Tốc độ của thủy thủ đoàn</string>
-    <string name="panelChangeCrewSpotlight">Những thành viên thủy thủ đoàn được hình động thủy thủ đoàn giữ sáng đầy đủ</string>
     <string name="panelChangeCustomConnectionFile">Tệp kết nối</string>
     <string name="panelChangeDecisionModel">Mô hình quyết định</string>
     <string name="panelChangeDecisionUseOff">Tắt một công dụng của mô hình quyết định</string>

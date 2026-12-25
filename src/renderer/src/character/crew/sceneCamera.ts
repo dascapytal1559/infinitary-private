@@ -9,15 +9,9 @@ export function roomCenter(room: Room): Point {
   return { x: (room.left + room.right) / 2, y: (room.top + room.bottom) / 2 };
 }
 
-/**
- * The most the camera zooms in: the scene's natural size, or its rest where
- * crew motion's size (./crewMotion.ts) already draws it larger.
- */
-const topScale = (frame: CameraFrame) => Math.max(1, frame.rest.scale);
-
 export function boundCamera(frame: CameraFrame, camera: Camera): Camera {
   const { rest, room, scene } = frame;
-  const scale = clamp(camera.scale, rest.scale, topScale(frame));
+  const scale = clamp(camera.scale, rest.scale, 1);
   const axis = (
     value: number,
     seat: number,
@@ -38,7 +32,7 @@ export function boundCamera(frame: CameraFrame, camera: Camera): Camera {
 }
 
 export function zoomCamera(frame: CameraFrame, camera: Camera, scale: number, at: Point): Camera {
-  const next = clamp(scale, frame.rest.scale, topScale(frame));
+  const next = clamp(scale, frame.rest.scale, 1);
   const ratio = next / camera.scale;
   return boundCamera(frame, {
     scale: next,
@@ -50,7 +44,7 @@ export function zoomCamera(frame: CameraFrame, camera: Camera, scale: number, at
 export function keepCameraPoint(frame: CameraFrame, camera: Camera, previousRoom: Room): Camera {
   const from = roomCenter(previousRoom);
   const to = roomCenter(frame.room);
-  const scale = clamp(camera.scale, frame.rest.scale, topScale(frame));
+  const scale = clamp(camera.scale, frame.rest.scale, 1);
   return boundCamera(frame, {
     scale,
     x: to.x - ((from.x - camera.x) * scale) / camera.scale,

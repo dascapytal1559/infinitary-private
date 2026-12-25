@@ -70,13 +70,9 @@ import {
   ambientVolumeSchema,
   appearanceSchema,
   crewLabelsOf,
-  crewMotionOf,
-  crewMotionSchema,
-  crewSpotlightSchema,
   DEFAULT_AMBIENT_VOLUME,
   DEFAULT_APPEARANCE,
   DEFAULT_CREW_LABELS,
-  DEFAULT_CREW_MOTION,
   DEFAULT_LAYOUT,
   DEFAULT_PANEL_SPACING,
   DEFAULT_PERSONAL_PANELS,
@@ -90,7 +86,6 @@ import {
   panelProjectsSchema,
   panelSpacingSchema,
   personalPanelsSchema,
-  sameCrewMotion,
   splitSize,
   themeSchema,
 } from "@shared/preferences";
@@ -759,7 +754,6 @@ export class SettingsStore {
       ...(this.get("card-view") === "list" ? { cardView: "list" as const } : {}),
       ...panelSpacingRow(this.get("panel-spacing")),
       ...(this.get("side-by-side-views") === false ? { sideBySideViews: false } : {}),
-      ...this.crewMotion(),
       ...(this.get("private-details-shown") === true ? { privateDetailsShown: true } : {}),
       ...(ambient.success
         ? { ambientMusic: ambient.data.on, ambientVolume: ambient.data.volume }
@@ -794,18 +788,6 @@ export class SettingsStore {
     return stars.success ? stars.data : [];
   }
 
-  private crewMotion(): Pick<Appearance, "crewMotion" | "crewSpotlight"> {
-    const motion = crewMotionSchema.safeParse(this.get("crew-motion"));
-    const spotlight = crewSpotlightSchema.safeParse(this.get("crew-spotlight"));
-    return {
-      // A row an earlier build wrote reads as this build's parts.
-      ...(motion.success ? { crewMotion: crewMotionOf(motion.data) } : {}),
-      ...(spotlight.success && spotlight.data !== "everyone"
-        ? { crewSpotlight: spotlight.data }
-        : {}),
-    };
-  }
-
   /**
    * Saves the look. Keep cards maximized and whether cards are maximized go
    * to their own row (`card-maximize`), so the `appearance` row stays one an
@@ -829,10 +811,7 @@ export class SettingsStore {
    * `card-view`, the space between rail panels is `panel-spacing`, kept only for another
    * spacing than the default, side-by-side views are `side-by-side-views`, kept only
    * while off, personal details drawn in the open are `private-details-shown`,
-   * kept only while on, the crew's motion is `crew-motion`, kept only while it differs
-   * from the default, and the crew's spotlight `crew-spotlight`, kept only while it
-   * is not everyone; a look without either of the last two, such as an older view's,
-   * keeps the saved one. A look saved paused, by this
+   * kept only while on. A look saved paused, by this
    * build's read of the old `ambient-paused` row or by an older view, is
    * saved off and the row removed (`foldAmbientPause`). The person's own
    * styles and color themes are never saved here: they are the one list every
@@ -884,8 +863,8 @@ export class SettingsStore {
       rightSide: _rightSide,
       dependencyArrows: _dependencyArrows,
       queuedRows: _queuedRows,
-      crewMotion,
-      crewSpotlight,
+      crewMotion: _crewMotion,
+      crewSpotlight: _crewSpotlight,
       privateDetailsShown,
       usageWrapped,
       usageWrappedOpened,
@@ -928,13 +907,6 @@ export class SettingsStore {
     else this.remove("panel-spacing");
     if (sideBySideViews === false) this.set("side-by-side-views", false);
     else this.remove("side-by-side-views");
-    if (crewMotion !== undefined) {
-      const motion = crewMotionOf(crewMotion);
-      if (sameCrewMotion(motion, DEFAULT_CREW_MOTION)) this.remove("crew-motion");
-      else this.set("crew-motion", motion);
-    }
-    if (crewSpotlight === "everyone") this.remove("crew-spotlight");
-    else if (crewSpotlight !== undefined) this.set("crew-spotlight", crewSpotlight);
     if (privateDetailsShown) this.set("private-details-shown", true);
     else this.remove("private-details-shown");
     if (colorTheme === undefined) this.remove("color-theme");

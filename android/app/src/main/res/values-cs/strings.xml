@@ -4289,12 +4289,10 @@
     <string name="panelChangeCrewGrouping">Jak animace posádky seskupuje posádku</string>
     <string name="panelChangeCrewLabels">Co ukazují popisky posádky</string>
     <string name="panelChangeCrewModelNames">Zobrazovat popisky posádky</string>
-    <string name="panelChangeCrewMotion">Velikost, rychlost a velikost kruhů oběžných drah animace posádky a jak daleko sahá její kruh projektů</string>
     <string name="panelChangeCrewReasoning">Jak usilovně posádka uvažuje</string>
     <string name="panelChangeCrewSlots">Modely posádky</string>
     <string name="panelChangeCrewSlotsReset">Obnovit výchozí modely posádky</string>
     <string name="panelChangeCrewSpeed">Rychlost posádky</string>
-    <string name="panelChangeCrewSpotlight">Kterou posádku animace posádky drží v plném světle</string>
     <string name="panelChangeCustomConnectionFile">Soubor připojení</string>
     <string name="panelChangeDecisionModel">Model pro rozhodování</string>
     <string name="panelChangeDecisionUseOff">Vypnout jedno použití modelu pro rozhodování</string>

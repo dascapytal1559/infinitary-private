@@ -4015,12 +4015,10 @@
     <string name="panelChangeCrewGrouping">Wie die Crew-Animation die Crew gruppiert</string>
     <string name="panelChangeCrewLabels">Was die Crew-Beschriftungen zeigen</string>
     <string name="panelChangeCrewModelNames">Crew-Beschriftungen anzeigen</string>
-    <string name="panelChangeCrewMotion">Größe, Tempo und Ringgröße der Umlaufbahnen in der Crew-Animation und wie weit sich ihr Projektring dehnt</string>
     <string name="panelChangeCrewReasoning">Wie gründlich die Crew nachdenkt</string>
     <string name="panelChangeCrewSlots">Modelle der Crew</string>
     <string name="panelChangeCrewSlotsReset">Modelle der Crew zurücksetzen</string>
     <string name="panelChangeCrewSpeed">Tempo der Crew</string>
-    <string name="panelChangeCrewSpotlight">Welche Crew die Crew-Animation in vollem Licht zeigt</string>
     <string name="panelChangeCustomConnectionFile">Verbindungsdatei</string>
     <string name="panelChangeDecisionModel">Entscheidungsmodell</string>
     <string name="panelChangeDecisionUseOff">Eine Verwendung des Entscheidungsmodells ausschalten</string>

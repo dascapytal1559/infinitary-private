@@ -3464,12 +3464,10 @@
 "panelChangeCrewGrouping" = "Как анимация группирует экипаж";
 "panelChangeCrewLabels" = "Что показывают подписи экипажа";
 "panelChangeCrewModelNames" = "Показывать подписи экипажа";
-"panelChangeCrewMotion" = "Размер, скорость и размер колец орбит в анимации экипажа и то, насколько растягивается кольцо проектов";
 "panelChangeCrewReasoning" = "Глубина рассуждений экипажа";
 "panelChangeCrewSlots" = "Модели экипажа";
 "panelChangeCrewSlotsReset" = "Сбросить модели экипажа";
 "panelChangeCrewSpeed" = "Скорость экипажа";
-"panelChangeCrewSpotlight" = "Какую часть экипажа анимация экипажа показывает в полном свете";
 "panelChangeCustomConnectionFile" = "Файл подключений";
 "panelChangeDecisionModel" = "Модель решений";
 "panelChangeDecisionUseOff" = "Выключить одно из применений модели решений";

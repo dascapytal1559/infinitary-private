@@ -4563,12 +4563,10 @@
     <string name="panelChangeCrewGrouping">كيف تجمّع رسوم الطاقم المتحركة الطاقم</string>
     <string name="panelChangeCrewLabels">ما تعرضه تسميات الطاقم</string>
     <string name="panelChangeCrewModelNames">إظهار تسميات الطاقم</string>
-    <string name="panelChangeCrewMotion">حجم مدارات رسوم الطاقم المتحركة وسرعتها وحجم حلقاتها، ومدى تمدد حلقة المشاريع</string>
     <string name="panelChangeCrewReasoning">مدى تفكير الطاقم</string>
     <string name="panelChangeCrewSlots">نماذج الطاقم</string>
     <string name="panelChangeCrewSlotsReset">إعادة ضبط نماذج الطاقم</string>
     <string name="panelChangeCrewSpeed">سرعة الطاقم</string>
-    <string name="panelChangeCrewSpotlight">أفراد الطاقم الذين تُبقيهم رسوم الطاقم المتحركة في كامل ضوئهم</string>
     <string name="panelChangeCustomConnectionFile">ملف الاتصالات</string>
     <string name="panelChangeDecisionModel">نموذج القرارات</string>
     <string name="panelChangeDecisionUseOff">إيقاف أحد استخدامات نموذج القرارات</string>

@@ -5,7 +5,6 @@ import {
   type Appearance,
   ambientStyleIn,
   crewLabelsOf,
-  crewMotionOf,
   DEFAULT_AMBIENT_VOLUME,
   DEFAULT_APPEARANCE,
   DEFAULT_PANEL_SPACING,
@@ -72,10 +71,6 @@ export const crewGroupingValue = (c: unknown) => ({
 });
 export const projectLabelsValue = (c: unknown) => ({
   labels: look(c).projectLabels ?? ("icons" as const),
-});
-export const crewMotionValue = (c: unknown) => crewMotionOf(look(c).crewMotion);
-export const crewSpotlightValue = (c: unknown) => ({
-  spotlight: look(c).crewSpotlight ?? ("everyone" as const),
 });
 export const cardViewValue = (c: unknown) => ({ view: look(c).cardView ?? "stack" });
 export const sideBySideValue = (c: unknown) => ({ on: look(c).sideBySideViews ?? true });
