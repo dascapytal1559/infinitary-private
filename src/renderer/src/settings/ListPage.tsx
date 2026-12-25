@@ -494,7 +494,6 @@ export function ListPage({
           <div role="status" data-list-status="">
             {status}
           </div>
-          {/* biome-ignore lint/a11y/noStaticElementInteractions: a scroll only gives blank room back */}
           <div
             ref={scroller}
             data-list-scroll=""

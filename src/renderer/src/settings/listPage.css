@@ -323,19 +323,19 @@ li:hover > [data-list-fold],
 [data-list-child]:focus-visible {
   box-shadow: inset 0 0 0 2px var(--accent);
 }
-[data-list-child] [data-list-name] {
-  min-width: 0;
-}
 [data-list-turn] {
   flex: none;
   display: inline-flex;
   width: 12px;
 }
-[dir="rtl"] [data-list-turn] svg {
+[data-list-turn] svg:dir(rtl) {
   transform: scaleX(-1);
 }
 [data-list-child][aria-expanded="true"] [data-list-turn] svg {
   transform: rotate(90deg);
+}
+[data-list-child][aria-expanded="true"] [data-list-turn] svg:dir(rtl) {
+  transform: rotate(-90deg) scaleX(-1);
 }
 :where([data-list-page]) [data-list-note] {
   padding-block: 2px 6px;

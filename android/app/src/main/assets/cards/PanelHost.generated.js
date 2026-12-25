@@ -260229,6 +260229,41 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Could not read this file. Open the folder again and try again.`;
   }
+  function settingsRunbooksFileReadOnly() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `للقراءة فقط`;
+      case "cs":
+        return `Jen ke čtení`;
+      case "de":
+        return `Nur lesen`;
+      case "es":
+        return `Solo lectura`;
+      case "fr":
+        return `Lecture seule`;
+      case "ja":
+        return `読み取り専用`;
+      case "ko":
+        return `읽기 전용`;
+      case "pl":
+        return `Tylko do odczytu`;
+      case "pt-BR":
+        return `Somente leitura`;
+      case "ru":
+        return `Только чтение`;
+      case "vi":
+        return `Chỉ đọc`;
+      case "zh-Hans":
+        return `只读`;
+      case "zh-Hant":
+        return `唯讀`;
+      case "en-XA":
+        return `[Ŕéáð öñļý ~~~]`;
+      case "ar-XB":
+        return `‮Read only‬`;
+    }
+    return `Read only`;
+  }
   function settingsRunbooksFilesClose() {
     switch (currentLanguage()) {
       case "ar":
@@ -260501,6 +260536,42 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       default:
         return `Find in ${count} runbooks`;
     }
+  }
+  function settingsRunbooksFoldNamed(input2) {
+    const name = input2.name;
+    switch (currentLanguage()) {
+      case "ar":
+        return `طي ملفات ${name}`;
+      case "cs":
+        return `Sbalit soubory: ${name}`;
+      case "de":
+        return `Dateien von ${name} einklappen`;
+      case "es":
+        return `Plegar los archivos de ${name}`;
+      case "fr":
+        return `Replier les fichiers de ${name}`;
+      case "ja":
+        return `${name}のファイルを折りたたむ`;
+      case "ko":
+        return `${name}의 파일 접기`;
+      case "pl":
+        return `Zwiń pliki: ${name}`;
+      case "pt-BR":
+        return `Recolher os arquivos de ${name}`;
+      case "ru":
+        return `Свернуть файлы: ${name}`;
+      case "vi":
+        return `Thu gọn tệp của ${name}`;
+      case "zh-Hans":
+        return `折叠${name}的文件`;
+      case "zh-Hant":
+        return `摺疊${name}的檔案`;
+      case "en-XA":
+        return `[Ƒöļð ţĥé ƒîļéš öƒ ${name} ~~~~~~]`;
+      case "ar-XB":
+        return `‮Fold the files of ‬${name}`;
+    }
+    return `Fold the files of ${name}`;
   }
   function settingsRunbooksFolder() {
     switch (currentLanguage()) {
@@ -261955,6 +262026,42 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Unavailable‬`;
     }
     return `Unavailable`;
+  }
+  function settingsRunbooksUnfoldNamed(input2) {
+    const name = input2.name;
+    switch (currentLanguage()) {
+      case "ar":
+        return `عرض ملفات ${name}`;
+      case "cs":
+        return `Rozbalit soubory: ${name}`;
+      case "de":
+        return `Dateien von ${name} ausklappen`;
+      case "es":
+        return `Desplegar los archivos de ${name}`;
+      case "fr":
+        return `Déplier les fichiers de ${name}`;
+      case "ja":
+        return `${name}のファイルを展開`;
+      case "ko":
+        return `${name}의 파일 펼치기`;
+      case "pl":
+        return `Rozwiń pliki: ${name}`;
+      case "pt-BR":
+        return `Expandir os arquivos de ${name}`;
+      case "ru":
+        return `Развернуть файлы: ${name}`;
+      case "vi":
+        return `Mở rộng tệp của ${name}`;
+      case "zh-Hans":
+        return `展开${name}的文件`;
+      case "zh-Hant":
+        return `展開${name}的檔案`;
+      case "en-XA":
+        return `[Ûñƒöļð ţĥé ƒîļéš öƒ ${name} ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Unfold the files of ‬${name}`;
+    }
+    return `Unfold the files of ${name}`;
   }
   function settingsRunbooksView() {
     switch (currentLanguage()) {
@@ -335210,11 +335317,13 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsRunbooksExampleSkill,
     settingsRunbooksFileClose,
     settingsRunbooksFileFailed,
+    settingsRunbooksFileReadOnly,
     settingsRunbooksFilesClose,
     settingsRunbooksFilesEmpty,
     settingsRunbooksFilesHere,
     settingsRunbooksFilesOn,
     settingsRunbooksFind,
+    settingsRunbooksFoldNamed,
     settingsRunbooksFolder,
     settingsRunbooksFolderHere,
     settingsRunbooksFolderRemote,
@@ -335256,6 +335365,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsRunbooksReplacedByPolicy,
     settingsRunbooksSkills,
     settingsRunbooksUnavailable,
+    settingsRunbooksUnfoldNamed,
     settingsRunbooksView,
     settingsRunbooksViewLabel,
     settingsRunbooksYours,
@@ -343542,11 +343652,13 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsRunbooksExampleSkill": [],
     "settingsRunbooksFileClose": [],
     "settingsRunbooksFileFailed": [],
+    "settingsRunbooksFileReadOnly": [],
     "settingsRunbooksFilesClose": [],
     "settingsRunbooksFilesEmpty": [],
     "settingsRunbooksFilesHere": [],
     "settingsRunbooksFilesOn": ["computer"],
     "settingsRunbooksFind": ["count"],
+    "settingsRunbooksFoldNamed": ["name"],
     "settingsRunbooksFolder": [],
     "settingsRunbooksFolderHere": [],
     "settingsRunbooksFolderRemote": ["computer"],
@@ -343588,6 +343700,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsRunbooksReplacedByPolicy": ["name"],
     "settingsRunbooksSkills": [],
     "settingsRunbooksUnavailable": [],
+    "settingsRunbooksUnfoldNamed": ["name"],
     "settingsRunbooksView": [],
     "settingsRunbooksViewLabel": ["name"],
     "settingsRunbooksYours": [],
