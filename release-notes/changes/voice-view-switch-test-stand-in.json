@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "voice-view-switch-test-stand-in",
+      "reason": "Internal: the test for switching views by voice gains the style call Panel spacing makes when a look is saved; nothing a person sees changes."
+    }
+  ]
+}

@@ -244,7 +244,11 @@ describe("moves the window's own keys run", () => {
   // The command's refusals read the window: one with no dialog, viewer or card page drawn.
   beforeEach(() => {
     vi.stubGlobal("document", {
-      documentElement: { hasAttribute: () => false, style: { setProperty: vi.fn() } },
+      documentElement: {
+        hasAttribute: () => false,
+        // A saved look at the default panel spacing clears its property; a throw here stops every later save.
+        style: { setProperty: vi.fn(), removeProperty: vi.fn() },
+      },
       activeElement: null,
       querySelector: () => null,
       querySelectorAll: () => [],
