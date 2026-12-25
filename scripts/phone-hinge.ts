@@ -20,13 +20,17 @@ const ANGLE_TOLERANCE = 2;
 
 /**
  * How long the gate waits, once the sweep ended, for the Duo to show the hinge on its screens. A sweep on a Mac mini's
- * Duo switched screens within the second it waited (INF-4241 piece 8), as duoctl's own eight-second wait expects.
+ * Duo switched screens within the second it waited (INF-4241 piece 8), as duoctl's own eight-second wait expects; a
+ * folded Duo's inner screen goes dark 3 to 6 seconds after the sweep (INF-990).
  * The wait is a reading of a move already made, never a second move.
  */
 export const PHONE_HINGE_SETTLE_MS = 10_000;
 
-/** What the Duo shows: CoreMotion's hinge angle and whether the inner screen, the one that opens like a book, is lit. */
-export type PhonePose = { angle: number; inner: boolean };
+/** Whether each of the Duo's screens is lit: the inner one opens like a book, the outer one shows while it is closed. */
+export type PhoneScreens = { inner: boolean; outer: boolean };
+
+/** What the Duo shows: CoreMotion's hinge angle and its lit screens. */
+export type PhonePose = PhoneScreens & { angle: number };
 
 type Run = (command: string, args: string[]) => Promise<string>;
 
@@ -41,21 +45,25 @@ export async function buildPhoneHinge(run: Run, folder: string): Promise<string>
   return helper;
 }
 
-type Display = { name?: string; active?: boolean; primary?: boolean; currentOrientation?: string; bounds?: number[][] };
+type Display = { name?: string; backlightState?: string; primary?: boolean };
 
-/** The one lit screen in `devicectl device info displays`'s JSON; exactly one of the Duo's two screens is active. */
-function litScreen(reading: string): Display {
+/**
+ * The Duo's lit screens, from `devicectl device info displays`'s JSON: the outer screen is its primary display.
+ *
+ * INF-990: a screen is lit by its own backlight, never by the reading's `active` flag. After a hinge move that flag can
+ * go on naming the screen that went dark, or name neither, for as long as the gate reads it, so a Duo that had folded
+ * read as open and its part stopped before its tests. The backlights follow each move: both are on for the few seconds
+ * the Duo takes to switch, then the screen it left goes off.
+ */
+export function litScreens(reading: string): PhoneScreens {
   const displays = (JSON.parse(reading) as { result?: { displays?: Display[] } })
     .result?.displays?.filter((display) => display.name?.startsWith("LCD")) ?? [];
-  const lit = displays.filter((display) => display.active);
-  if (lit.length !== 1) throw new Error(`The Duo lit ${lit.length} of its ${displays.length} screens, so its pose cannot be read`);
-  return lit[0]!;
-}
-
-/** Whether the inner screen is the lit one, from `devicectl device info displays`'s JSON: the Duo's outer screen is
- * its primary display. */
-export function innerScreenLit(reading: string): boolean {
-  return !litScreen(reading).primary;
+  const inner = displays.find((display) => !display.primary)?.backlightState;
+  const outer = displays.find((display) => display.primary)?.backlightState;
+  if (!inner || !outer) {
+    throw new Error(`The Duo's screens cannot be read: devicectl names ${displays.length} of its 2, and says the inner one's backlight is ${inner} and the outer one's ${outer}`);
+  }
+  return { inner: inner !== "off", outer: outer !== "off" };
 }
 
 /**
@@ -70,11 +78,16 @@ export function innerScreenWide(orientation: PhoneInterfaceOrientation): boolean
   return orientation === "landscapeLeft" || orientation === "landscapeRight";
 }
 
+function shownScreens({ inner, outer }: PhoneScreens): string {
+  if (inner === outer) return inner ? "both its screens are lit" : "neither of its screens is lit";
+  return `its ${inner ? "inner" : "outer"} screen is lit`;
+}
+
 /** What is wrong with a pose read back for `hinge`, or undefined when the Duo shows it. */
 export function phonePoseFault(hinge: PhoneHinge, pose: PhonePose): string | undefined {
   const faults = [
     ...(Math.abs(pose.angle - DEGREES[hinge]) > ANGLE_TOLERANCE ? [`its hinge reads ${pose.angle} degrees, not ${DEGREES[hinge]}`] : []),
-    ...(pose.inner !== (hinge === "open") ? [`its ${pose.inner ? "inner" : "outer"} screen is lit`] : []),
+    ...(pose.inner !== (hinge === "open") || pose.outer !== (hinge === "closed") ? [shownScreens(pose)] : []),
   ];
   return faults.length ? faults.join(" and ") : undefined;
 }
@@ -156,7 +169,7 @@ export async function setPhoneHinge({ run, simulator, helper, hinge, reading, se
   const angle = () => hingeAngle(run, simulator, helper);
   const pose = async (): Promise<PhonePose> => {
     await run("xcrun", ["devicectl", "device", "info", "displays", "-d", simulator, "--json-output", reading]);
-    return { angle: await angle(), inner: innerScreenLit(readFileSync(reading, "utf8")) };
+    return { angle: await angle(), ...litScreens(readFileSync(reading, "utf8")) };
   };
   const from = await angle();
   if (from !== DEGREES[hinge]) await run("xcrun", ["simctl", "spawn", simulator, helper, "sweep", String(from), String(DEGREES[hinge]), "0.5"]);
