@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "fork-sign-in-key-repair-rows",
+      "reason": "Internal: the fork ledger names the row of the two commits that document the repair for a work Mac's sign-in key; no app behavior changes."
+    }
+  ]
+}
