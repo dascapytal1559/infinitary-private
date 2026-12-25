@@ -36,7 +36,6 @@ import {
   onSeating,
   organizationRing,
   RING_REACH,
-  ringTurn,
   type SeatBox,
   type Seating,
   type SeatRoom,
@@ -44,7 +43,7 @@ import {
   seatPages,
   seatUnits,
 } from "./projectSeats";
-import { type PlaceAt, SeatGlide } from "./seatGlide";
+import { type Place, SeatGlide } from "./seatGlide";
 
 export const HOME_COMPUTER = HOME_GROUP;
 export const COMPUTERS_PER_PAGE = 6;
@@ -135,7 +134,7 @@ export type ComputerCluster = {
 type Seat = { glide: SeatGlide; radius: number };
 /** A wing: 1 right, -1 left. */
 type Side = 1 | -1;
-type Target = { at: PlaceAt; radius: number };
+type Target = { at: Place; radius: number };
 /**
  * A group on the stage, and the seat it takes: its own, or its organization's,
  * which its members share, or by computer and project its computer's wing.
@@ -172,7 +171,7 @@ type OrganizationTarget = {
   organization?: string;
   wingOf?: string;
   wing?: Pick<ComputerCluster, "reachable" | "away">;
-  at: PlaceAt;
+  at: Place;
   sizes: Record<(typeof RING_SIZES)[number], number>;
 };
 /** The light a project's crew keep at `near` on the ring: the crew's own cue on a tilted orbit (./orbit.ts). */
@@ -243,8 +242,6 @@ export class ComputerOrbits extends CrewOrbit {
   private seatingOf: { key: string; seating: Seating } | null = null;
   /** Grouped by computer, each cluster's wing, or by computer and project each computer's, kept while it has crew (`sidesOf`). */
   private wings = new Map<string, Side>();
-  /** How long the organizations' rings have turned, seconds of the stage's clock. */
-  private turned = 0;
   /** The page's seating while the crew sit round the first mate's ring; null with no group seated on it. */
   private seating: Seating | null = null;
   /** The ring's line as it stands, each half axis on a spring. */
@@ -619,7 +616,7 @@ export class ComputerOrbits extends CrewOrbit {
   /**
    * The seats `peers` take, in order, and the rings within each (`Peer.cell`):
    * an organization's crewed members share one (`organizationRing`). A seat of
-   * one cell is that cell; a wing's cells travel a ring round its middle.
+   * one cell is that cell; a wing's cells sit on a ring round its middle.
    */
   private units(peers: readonly Peer[], crewed: ReadonlyMap<string, number>) {
     const gathered = (list: readonly Peer[], by: "unit" | "cell") => {
@@ -756,7 +753,7 @@ export class ComputerOrbits extends CrewOrbit {
     const sides = this.sidesOf(
       seated.map((peer) => peer.id),
       new Set([...crewed.keys()].filter((id) => (crewed.get(id) ?? 0) > 0)),
-      (id) => this.seats.get(id)?.glide.place(this.turned),
+      (id) => this.seats.get(id)?.glide.place(),
     );
     const targets = new Map<string, Target>();
     const wing = (list: typeof seated, side: Side) => {
@@ -770,7 +767,7 @@ export class ComputerOrbits extends CrewOrbit {
           : homeEdge + CLUSTER_LAYOUT.gapPx + widest);
       list.forEach((peer, j) => {
         const place = { x, y: (j - (list.length - 1) / 2) * step, near: 0.5, light: 1 };
-        targets.set(peer.id, { at: () => place, radius: radiusOf(peer.id) });
+        targets.set(peer.id, { at: place, radius: radiusOf(peer.id) });
       });
     };
     wing(
@@ -829,7 +826,7 @@ export class ComputerOrbits extends CrewOrbit {
   /**
    * By computer and project (INF-675's Design C), each group's target: the
    * first mate's computer's project groups on the ring round the first mate
-   * (`projectTargets`), and each other computer's on a small turning ring of
+   * (`projectTargets`), and each other computer's on a small ring of
    * their own, its wing, left or right beyond that ring as a cluster sits by
    * computer (`sidesOf`). The ring round the first mate fills the room the
    * wings leave it.
@@ -847,7 +844,7 @@ export class ComputerOrbits extends CrewOrbit {
           .map((id) => this.computerOf(id))
           .filter((computer) => computer !== HOME_COMPUTER),
       ),
-      (id) => this.organizationSeats.get(WING + id)?.glide.place(this.turned),
+      (id) => this.organizationSeats.get(WING + id)?.glide.place(),
     );
     const widestOf = (side: Side) =>
       Math.max(0, ...wingUnits.filter((unit) => sides.get(unit.id) === side).map((u) => u.radius));
@@ -875,9 +872,8 @@ export class ComputerOrbits extends CrewOrbit {
       const x = side * (edge + CLUSTER_LAYOUT.gapPx + widest);
       list.forEach((unit, j) => {
         const seat = { x, y: (j - (list.length - 1) / 2) * step, near: 0.5, light: 1 };
-        const middle: PlaceAt = () => seat;
         unit.cells.forEach((cell, c) => {
-          this.seatCell(targets, cell, this.around(middle, unit.ring, c), cell.id, unit.id);
+          this.seatCell(targets, cell, this.around(seat, unit.ring, c), cell.id, unit.id);
         });
         const machine = machines.get(unit.id);
         this.organizationTargets.set(WING + unit.id, {
@@ -887,7 +883,7 @@ export class ComputerOrbits extends CrewOrbit {
             reachable: machine?.reachable ?? false,
             ...(machine?.away ? { away: machine.away } : {}),
           },
-          at: middle,
+          at: seat,
           sizes: unit.ring,
         });
       });
@@ -897,8 +893,8 @@ export class ComputerOrbits extends CrewOrbit {
   /**
    * Each project group's target: its seat on the ring round the first mate
    * (`seatUnits`), or its place on its organization's ring, whose middle holds
-   * that seat. The ring round the first mate rests, and an organization's
-   * turns (`ringTurn`).
+   * that seat. Both rings hold still: a project's
+   * sun is a button a person aims at.
    */
   private projectTargets(
     units: ReturnType<ComputerOrbits["units"]>,
@@ -925,23 +921,18 @@ export class ComputerOrbits extends CrewOrbit {
     for (const unit of units) {
       const { x, y, near } = onSeating(seating, seating.angles.get(unit.id) ?? 0);
       const seat = { x, y, near, light: lightAt(near) };
-      const middle: PlaceAt = () => seat;
-      for (const cell of unit.cells) this.seatCell(targets, cell, middle, unit.id);
+      for (const cell of unit.cells) this.seatCell(targets, cell, seat, unit.id);
     }
     return targets;
   }
-  /** The place of the `index`th member of a turning ring round `middle`. */
+  /** The place of the `index`th member of a ring round `middle`. */
   private around(
-    middle: PlaceAt,
+    middle: Place,
     { ring, angles }: { ring: number; angles: readonly number[] },
     index: number,
-  ): PlaceAt {
-    const angle = angles[index] ?? 0;
-    return (turned) => {
-      const center = middle(turned);
-      const { x, y } = onRing(angle + ringTurn.group(turned), ring);
-      return { ...center, x: center.x + x, y: center.y + y };
-    };
+  ): Place {
+    const { x, y } = onRing(angles[index] ?? 0, ring);
+    return { ...middle, x: middle.x + x, y: middle.y + y };
   }
   /**
    * One cell's groups on their ring round `middle`, and with two or more of one
@@ -950,7 +941,7 @@ export class ComputerOrbits extends CrewOrbit {
   private seatCell(
     targets: Map<string, Target>,
     cell: ReturnType<ComputerOrbits["units"]>[number]["cells"][number],
-    middle: PlaceAt,
+    middle: Place,
     id: string,
     wingOf?: string,
   ): void {
@@ -990,7 +981,7 @@ export class ComputerOrbits extends CrewOrbit {
         continue;
       }
       seat.radius = radius;
-      seat.glide.aim(at, this.turned, dt, settled);
+      seat.glide.aim(at, dt, settled);
     }
     this.settleOrganizations(dt, settled);
     this.settlePath(dt, settled);
@@ -1023,7 +1014,7 @@ export class ComputerOrbits extends CrewOrbit {
       if (organization) kept.organization = organization;
       if (wing) kept.wing = wing;
       else delete kept.wing;
-      kept.glide.aim(at, this.turned, dt, settled);
+      kept.glide.aim(at, dt, settled);
       for (const size of RING_SIZES) settleTo(kept.sizes[size], sizes[size], dt, settled);
     }
   }
@@ -1054,7 +1045,7 @@ export class ComputerOrbits extends CrewOrbit {
     for (const peer of peers) {
       const seat = this.seats.get(peer.id);
       if (!seat) continue;
-      const place = seat.glide.place(this.turned);
+      const place = seat.glide.place();
       // A project group's middle holds its sun, and its name goes under it.
       const computer = !peer.id.startsWith(PROJECT_GROUP);
       out.push({
@@ -1067,7 +1058,7 @@ export class ComputerOrbits extends CrewOrbit {
     }
     for (const [id, seat] of this.organizationSeats) {
       if (!seat.wing) continue;
-      const place = seat.glide.place(this.turned);
+      const place = seat.glide.place();
       const reach = seat.sizes.reach.x;
       // A wing of one project group seats it in the middle, where its sun
       // stands, so the name goes under the lowest that group reaches; the
@@ -1145,7 +1136,7 @@ export class ComputerOrbits extends CrewOrbit {
     return [...this.organizationSeats]
       .filter(([, seat]) => !seat.wing)
       .map(([id, seat]) => {
-        const { x, y, near } = seat.glide.place(this.turned);
+        const { x, y, near } = seat.glide.place();
         return {
           ...(seat.wingOf ? { beside: this.besideInWing(x, seat.wingOf) } : {}),
           id,
@@ -1168,14 +1159,14 @@ export class ComputerOrbits extends CrewOrbit {
    * between the two rings is.
    */
   private besideInWing(x: number, computer: string): 1 | -1 {
-    const middle = this.organizationSeats.get(WING + computer)?.glide.place(this.turned).x ?? 0;
+    const middle = this.organizationSeats.get(WING + computer)?.glide.place().x ?? 0;
     const off = x - middle;
     if (Math.abs(off) >= 1) return off > 0 ? 1 : -1;
     return middle > 0 ? -1 : 1;
   }
   /**
    * By computer and project, the ring each other computer's project groups
-   * travel, as it stands: none for a wing of one group, which sits in its
+   * sit on, as it stands: none for a wing of one group, which sits in its
    * middle.
    */
   computerRings(): NonNullable<OrbitFrame["computerRings"]> {
@@ -1183,7 +1174,7 @@ export class ComputerOrbits extends CrewOrbit {
     return [...this.organizationSeats.values()]
       .filter((seat) => seat.wing && seat.members.length > 1 && seat.sizes.ring.x > 0)
       .map((seat) => {
-        const { x, y } = seat.glide.place(this.turned);
+        const { x, y } = seat.glide.place();
         return { x, y, ring: seat.sizes.ring.x };
       });
   }
@@ -1191,8 +1182,8 @@ export class ComputerOrbits extends CrewOrbit {
    * How far the scene reaches from the Firstmate's center, px, with the
    * clear air it keeps: the view fits the scene to the window's height from
    * it; the width comes from the room the panels leave (./sceneFrame.ts).
-   * Round the first mate's ring both count a whole turn, so the scene never
-   * zooms while the ring travels.
+   * With project seats both come from the seating, not from where the crew
+   * stand this frame, so the scene never zooms as they circle.
    */
   private sceneNeed(
     clusters: readonly ComputerCluster[],
@@ -1210,18 +1201,18 @@ export class ComputerOrbits extends CrewOrbit {
         );
         reach = Math.max(reach, Math.abs(cluster.y) + cluster.radius + CLUSTER_LAYOUT.endMarginPx);
       }
-    // Another seating jumps to its whole turn's height at once, where the
+    // Another seating jumps to its height at once, where the
     // width glides in the stylesheet; the seats of the wings glide themselves.
     const last = this.height;
     const off = last?.off ?? glider(0);
     if (last && last.from !== this.seating) off.x += last.reach - reach;
     settleTo(off, 0, dt, settled);
     this.height = { reach, off, from: this.seating };
-    const turning = this.seating !== null || this.split;
+    const ringed = this.seating !== null || this.split;
     return {
       halfWidth,
       halfHeight: reach + off.x,
-      ...(turning ? { turning: true } : {}),
+      ...(ringed ? { ringed: true } : {}),
       ...(this.middle ? { middle: this.middle } : {}),
     };
   }
@@ -1470,8 +1461,6 @@ export class ComputerOrbits extends CrewOrbit {
     )
       this.regroup();
     const legacy = super.update(now, settled, rush, warp, supernova, meteors);
-    // A still frame, under reduced motion, keeps the organizations' rings where they stand.
-    if ((this.seating || this.split) && !settled) this.turned += dt;
     const landed = settled || this.landing;
     this.landing = false;
     this.settleSeats(dt, landed);

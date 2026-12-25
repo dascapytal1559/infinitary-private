@@ -292,12 +292,10 @@ describe("the stage grouped by project", () => {
     expect([...drawn].sort()).toEqual(names.map((name) => `${name}-home`).sort());
   });
 
-  // The captain's pick on INF-589, Kun's change to the tilted ring: "Stop the
-  // ring of project seats turning; each group's crew still turns". A group's
-  // ring keeps the approved plan's pace, 1.75 times the crew's own 1.5 degrees
-  // a second; the scene's size holds "so no zoom while moving", and reduced
-  // motion is one still frame.
-  it("rests the ring round the first mate, turns a group's ring at its own pace without zooming, and holds still under reduced motion", () => {
+  // Project rings on the desktop never turn, with no setting, while the crew
+  // still circle each project (the choice made when the orbit settings were
+  // removed). The scene's size holds too, so nothing zooms as the crew circle.
+  it("holds the ring round the first mate and a group's ring still, without zooming", () => {
     const names = ["a", "b", "c", "d", "e"];
     const pair = { id: "github.com/pair", name: "Pair" };
     const model = stage(
@@ -345,7 +343,7 @@ describe("the stage grouped by project", () => {
     expect(scenes.size).toBe(1);
     const turned = (from: number, to: number) => ((to - from + 540) % 360) - 180;
     expect(turned(start.ring, end.ring)).toBeCloseTo(0, 6);
-    expect(turned(start.group, end.group)).toBeCloseTo(52.5, 6);
+    expect(turned(start.group, end.group)).toBeCloseTo(0, 6);
     const still = read(30_000, true);
     expect(still.ring).toBeCloseTo(end.ring, 9);
     expect(still.group).toBeCloseTo(end.group, 9);

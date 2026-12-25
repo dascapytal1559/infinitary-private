@@ -19,10 +19,11 @@ const DEG = Math.PI / 180;
 const FIRST_ORBIT_DEG_PER_SEC = 1.5;
 
 /**
- * How far an organization's ring has turned after `turned` seconds of travel,
- * radians: faster than the crew's first orbit and the other way, by the crew
- * orbits' own rule for a ring inside another. The ring round the first mate
- * rests, since each project's sun on it is a button a person aims at.
+ * How far an organization's ring has turned after `turned` seconds on the
+ * phones, radians: faster than the crew's first orbit and the other way, by the
+ * crew orbits' own rule for a ring inside another. The phones' scene is
+ * generated from this (scripts/generate-phone-scene.ts); the desktop holds
+ * every project ring still.
  */
 export const ringTurn = {
   group: (turned: number) =>
@@ -108,7 +109,7 @@ function pack(
 /**
  * The ring an organization's crews share: how far each center stands from the
  * middle, how far the whole reaches along the plane, how far straight down the
- * screen it does over a whole turn, and each crew's angle. One crew alone sits
+ * screen it could at any angle, and each crew's angle. One crew alone sits
  * in the middle, unless `offMiddle` stands it at the top of a ring that keeps
  * the middle clear. `middle` is the room, px, kept between the middle and the
  * widest crew's orbit.
