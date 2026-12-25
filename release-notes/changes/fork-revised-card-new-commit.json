@@ -1,0 +1,17 @@
+{
+  "entries": [
+    {
+      "id": "fork-revised-card-new-commit",
+      "kind": "fix",
+      "title": "A card revised while the app's local merge waits",
+      "body": "On a project that merges on its own, a change no longer comes back asking you to merge because its crewmate added a commit and showed its card again before its turn ended.",
+      "area": "fork",
+      "noPicture": "A fork build's note shows no pictures.",
+      "noDocsSite": "This fork publishes no help site.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

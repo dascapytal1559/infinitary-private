@@ -247,17 +247,19 @@ export class SettleService {
   }
 
   /**
-   * The app's merge that waits for its crewmate's turn to end goes on under the
-   * direction that approved its card as revised: the gate at the turn's end
-   * refuses an answer a newer one replaced (`mergeGate`).
+   * The app's merge that waits for its crewmate's turn to end goes on at the
+   * version its card was last shown at, under the direction that approved it
+   * there or the project's own setting: the gate at the turn's end refuses an
+   * older version, and an answer a newer one replaced (`mergeGate`). A merge a
+   * direction approved is never carried on by the setting alone.
    */
-  renewWaiting(taskId: string, direction: DirectionApproval): void {
+  renewWaiting(taskId: string, direction?: DirectionApproval, questionHead?: string): void {
     const waiting = this.host.tasks.get(taskId)?.pendingSettle;
-    if (waiting?.actor !== "app") return;
+    if (waiting?.actor !== "app" || (waiting.direction && !direction)) return;
     this.host.tasks.delivery.setPendingSettle(taskId, {
       ...waiting,
       direction,
-      questionHead: direction.head,
+      questionHead,
       story: this.localStory(taskId),
     });
   }

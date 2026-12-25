@@ -1407,23 +1407,21 @@ describe("a crewmate's published story shows on a note and merges from its card"
     );
   });
 
+  /** The app's real local merge asks its gate about the commit it is about to merge. */
+  const landAsking = (land: ReturnType<typeof vi.fn>, at: string) =>
+    land.mockImplementation(async (_work: unknown, ask?: (head: string) => string | undefined) => {
+      const refusal = ask?.(at);
+      if (refusal) throw new Error(refusal);
+      return { mode: "fast-forward", into: "main" };
+    });
+  const FIRST = "5ca2d466ee21f9733827383f23df81f3874e0d10";
+  const LATER = "6db3e577ff32a8844938494f34f92a940985e121";
+
   // INF-963, the captain's "make this autonomous" and "Start the fix now": the
   // app had approved a local merge under a standing direction, its crewmate
   // reworded the card before its turn ended, and the merge was refused as a
   // project that asks first, on a project that merges on its own.
   describe("a merge card revised while a merge under a direction waits (INF-963)", () => {
-    /** The app's real local merge asks its gate about the commit it is about to merge. */
-    const landAsking = (land: ReturnType<typeof vi.fn>, at: string) =>
-      land.mockImplementation(
-        async (_work: unknown, ask?: (head: string) => string | undefined) => {
-          const refusal = ask?.(at);
-          if (refusal) throw new Error(refusal);
-          return { mode: "fast-forward", into: "main" };
-        },
-      );
-    const FIRST = "5ca2d466ee21f9733827383f23df81f3874e0d10";
-    const LATER = "6db3e577ff32a8844938494f34f92a940985e121";
-
     it.each([
       ["reworded at the same commit", FIRST],
       ["shown again at a new commit", LATER],
@@ -1455,6 +1453,7 @@ describe("a crewmate's published story shows on a note and merges from its card"
         `direction d:${LOCAL_MERGES.id} leaves this merge to the captain`,
       ],
       ["is unsure", "unsure", "the direction no longer approves this version"],
+      ["names no direction", "none", "the direction no longer approves this version"],
     ])("stops and says why when the newest answer %s", async (_case, newest, why) => {
       const { crewmate, tasks, taskId, land, show, card } = await localMergeCard([
         `merge:d:${LOCAL_MERGES.id}`,
@@ -1471,6 +1470,55 @@ describe("a crewmate's published story shows on a note and merges from its card"
       expect(refusal).toContain(`"Share the completed change" is not yours to do: ${why}.`);
       expect(land).not.toHaveBeenCalled();
       expect(tasks.get(taskId)?.status).not.toBe("done");
+      expect(card().actions.map((action) => action.effect?.kind)).toContain("merge");
+      expect(card().body).toContain("Restart reuses each receipt.");
+    });
+  });
+
+  // INF-979, found beside INF-963: on a project that merges on its own, with
+  // no direction involved, a merge card shown again at a new commit lost its
+  // waiting merge and gave the captain the buttons back. A card the captain
+  // must decide, and an unsure answer, still stop it.
+  describe("a merge card shown again at a new commit while a merge under the project's own setting waits (INF-979)", () => {
+    it.each([
+      ["the merge question is off", []],
+      ["no direction covers it", ["none", "none"]],
+    ])("merges the new commit when %s", async (_case, answers) => {
+      const { crewmate, tasks, taskId, land, show, card } = await localMergeCard(answers);
+      landAsking(land, LATER);
+      await show("Restart reuses the receipt.");
+      await show("Restart reuses each receipt.", MERGE_ACTION, LATER);
+      expect(land).not.toHaveBeenCalled();
+      crewmate.finishPrompt();
+      await vi.waitFor(() =>
+        expect(tasks.get(taskId)).toMatchObject({ status: "done", closedReason: "landed" }),
+      );
+      expect(card().actions).toEqual([]);
+      expect(tasks.get(taskId)?.delivery?.landedHead).toBe(LATER);
+      expect(tasks.get(taskId)?.delivery?.mergedByDirection).toBeUndefined();
+    });
+
+    it.each([
+      ["a direction leaves it to the captain", ["none", `ask:d:${LOCAL_MERGES.id}`], MERGE_ACTION],
+      ["the answer is unsure", ["none", "unsure"], MERGE_ACTION],
+      [
+        "its crewmate asks first",
+        [],
+        { id: "merge", effect: { ...SETTLE_MERGE, asks_first: `d:${LOCAL_MERGES.id}` } },
+      ],
+    ])("stops with the captain's buttons when %s", async (_case, answers, newest) => {
+      const { crewmate, tasks, taskId, land, show, card } = await localMergeCard(answers);
+      landAsking(land, LATER);
+      await show("Restart reuses the receipt.");
+      await show("Restart reuses each receipt.", newest, LATER);
+      crewmate.finishPrompt();
+      await vi.waitFor(() =>
+        expect(
+          tasks.timeline(taskId).findLast((event) => event.data?.refused === "land"),
+        ).toBeDefined(),
+      );
+      expect(tasks.get(taskId)?.status).not.toBe("done");
+      expect(tasks.get(taskId)?.delivery?.landedHead).toBeUndefined();
       expect(card().actions.map((action) => action.effect?.kind)).toContain("merge");
       expect(card().body).toContain("Restart reuses each receipt.");
     });

@@ -1157,7 +1157,7 @@ export class CrewmateCards {
         if (
           appMerges &&
           shownCard &&
-          this.mergeFromCard(task.id, id, declaredMerge, grant, decision?.head)
+          this.mergeFromCard(task.id, id, declaredMerge, grant, decision)
         ) {
           this.showMerging(task.id, shownCard, grant);
         }
@@ -1317,20 +1317,24 @@ export class CrewmateCards {
     cardId: string,
     merge: MergeEffect,
     direction?: import("../storage/taskRecords").MergeAuthorization["direction"],
-    questionHead?: string,
+    decision?: MergeReceipt,
   ): boolean {
     const shown = this.host.cards.get(cardId);
     if (!shown) return false;
+    const questionHead = decision?.head;
     // A merge the app sends now gives the card back its buttons when it is
     // refused, so the merge is never left with no one (INF-2746).
     // A merge that waits for the turn's end decides a card revised meanwhile
     // too, under that card's own answer: another attempt would be refused as
     // a second settle, and the buttons it gave back would outlive the merge.
+    // An unsure answer renews nothing, so a merge waiting at another version,
+    // or under a direction, stops.
     const mergeNow = (mode: "land" | "merge-pr") => {
       const waits = this.mergingNow.has(cardId);
       this.mergingNow.set(cardId, shown);
       if (waits) {
-        if (direction) this.host.settling.settle.renewWaiting(taskId, direction);
+        if (decision?.choice !== "unsure")
+          this.host.settling.settle.renewWaiting(taskId, direction, questionHead);
         return true;
       }
       void this.host.settling.settle
