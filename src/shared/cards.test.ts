@@ -507,6 +507,18 @@ describe("a card head's models", () => {
     });
   });
 
+  // Found by the phase4-cards journey: no account serves its model, as when one is paused, and
+  // the head read the bare id.
+  it("keeps the card's own name for the task's model when the home has only its id", () => {
+    const unserved = { model: written.modelId, modelLabel: "claude-sonnet-5-6" };
+    expect(cardHeadModels(written, unserved)).toEqual({ head: "Claude Sonnet 5.6" });
+    // Another model's name is never the task's, so a switch to an unserved one shows its id.
+    expect(cardHeadModels(written, { model: "xai/grok-4.7", modelLabel: "grok-4.7" })).toEqual({
+      head: "grok-4.7",
+      writer: "Claude Sonnet 5.6",
+    });
+  });
+
   it("keeps the saved model with no task model to name, and on the first mate's cards", () => {
     const saved = { head: "Claude Sonnet 5.6" };
     expect(cardHeadModels(written, { model: null })).toEqual(saved);

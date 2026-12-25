@@ -636,7 +636,10 @@ export function cardModelWords(card: Pick<Card, "model" | "modelEffort">): strin
  * The models a crewmate's card about a task names: the head chip reads the
  * task's current model, and `writer` is set when another model wrote the
  * version shown. Any other card, a task with no model yet, and a home that
- * does not name the task's model keep the card's saved one on the head.
+ * does not name the task's model keep the card's saved one on the head. So
+ * does a card the task's model wrote while no account serves that model, as
+ * when its account is paused: the home's label is then the bare id
+ * (`ModelSlots.nameOf`), and the card kept the name its session gave.
  */
 export function cardHeadModels(
   card: Pick<Card, "author" | "model" | "modelId" | "modelEffort">,
@@ -644,10 +647,9 @@ export function cardHeadModels(
 ): { head?: string; writer?: string } {
   const saved = cardModelWords(card);
   if (card.author !== "crewmate" || !task?.model || !task.modelLabel) return { head: saved };
-  return {
-    head: task.modelLabel,
-    ...(card.modelId && card.modelId !== task.model ? { writer: saved } : {}),
-  };
+  if (card.modelId && card.modelId !== task.model) return { head: task.modelLabel, writer: saved };
+  const unnamed = task.model.endsWith(`/${task.modelLabel}`);
+  return { head: card.modelId && unnamed ? saved : task.modelLabel };
 }
 
 /** How a card's meta line reads: the first mate's own cards say who wrote them in words, never the stored name. */
