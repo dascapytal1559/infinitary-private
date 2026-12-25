@@ -551,7 +551,14 @@ function Graph({
       {/* Every child shares one grid cell, so the row takes its tallest child's height and centres the rest on it. */}
       <div
         data-update-actions=""
-        style={{ display: "grid", alignItems: "center", justifyItems: "left", marginTop: 3 }}
+        style={{
+          display: "grid",
+          alignItems: "center",
+          justifyItems: "left",
+          marginTop: 3,
+          // A small button's height, kept while none shows so the line below does not jump.
+          minHeight: "calc(var(--text-sm) + 14px)",
+        }}
       >
         <div style={{ gridArea: "1 / 1" }}>{checked}</div>
         {placed.map((buttons, index) =>

@@ -220,6 +220,12 @@ test("keeps the graph in place while a save adds its line, Cancel restart and th
   });
   expect(saving.querySelectorAll("[data-update-waiting]")).toHaveLength(2);
   expect(graphTop(saving)).toBe(graphTop(idle));
+  // With no button once updating, the line stays where the save had it.
+  const lineTop = (host: HTMLElement) =>
+    rect(host.querySelector("[data-update-line]") as Element).top - rect(host).top;
+  const updating = draw(built, 380, { phase: "installing" });
+  expect(updating.querySelector("[data-fork-actions-at]")).toBeNull();
+  expect(lineTop(updating)).toBeCloseTo(lineTop(saving), 0);
 });
 
 // The approved fork panel (26 December 2026): Restart becomes Cancel restart in the same
