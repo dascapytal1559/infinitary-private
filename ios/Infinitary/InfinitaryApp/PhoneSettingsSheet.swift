@@ -298,8 +298,9 @@ struct PhoneSettingsSheet: View {
                 }
             }
             // One fresh reading as the section opens or its computer comes back, as the computer's own page asks: the
-            // list and a program's page are the same visit.
-            .task(id: session.contact == "in-reach") { await settings.askPrograms() }
+            // list and a program's page are the same visit. `session.follow` reads only in reach, so the page's line
+            // hears of every other contact here.
+            .task(id: session.contact) { await settings.askPrograms() }
         case .projects:
             if case .project(let id) = detail, let project = settings.projects?.projects.first(where: { $0.id == id }) {
                 PhoneProjectView(project: project, settings: settings, back: back)
