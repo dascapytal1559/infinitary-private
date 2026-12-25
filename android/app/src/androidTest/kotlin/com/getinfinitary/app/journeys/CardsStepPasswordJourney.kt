@@ -32,7 +32,7 @@ class CardsStepPasswordJourney : SecretsJourney() {
         // Pressed: the wrong password goes, and the field is empty for the next try.
         type(title, wrong, empty)
         picture("1-step-password-typed")
-        reveal(RUN, "Run with password").click()
+        reveal(RUN, "Run with password").tapWhenStill()
         // The press takes the card off the phone while the command runs; the stand-in sudo refuses the wrong password
         // and the home raises the card again. The card still on screen at the press is the one the home takes down; the
         // card raised again carries the home's thread line about the refused run, which the first card never had.
@@ -61,7 +61,7 @@ class CardsStepPasswordJourney : SecretsJourney() {
      * since a password keyboard can repeat what `input text` types.
      */
     private fun type(card: String, words: String, empty: String?) {
-        onCard(card, FIELD, "the masked password field").click()
+        onCard(card, FIELD, "the masked password field").tapWhenStill()
         eventually("The masked field never took the caret") { device.findObject(By.res(FIELD))?.isFocused == true }
         device.findObject(By.res(FIELD)).text = words
         eventually("The masked field never held the typed password") { device.findObject(By.res(FIELD))?.text?.length == words.length }

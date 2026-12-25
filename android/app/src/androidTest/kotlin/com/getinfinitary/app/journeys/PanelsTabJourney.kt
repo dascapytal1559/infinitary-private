@@ -238,14 +238,16 @@ class PanelsTabJourney : TalkJourney() {
     private fun pressKnowledge(words: String) {
         repeat(6) {
             val page = requireVisible(By.res("phone-knowledge"), "Knowledge").visibleBounds
-            val part = pageParts().firstOrNull { it.words == words && it.place.height() > 0 && page.contains(it.place) }
+            // The browser can still be scrolling inside its own page after a swipe, which the app's settled signal leaves
+            // out, so the part is read until its place holds still. A part missing from both readings swipes on.
+            val part = stableTarget(interval = 500) { pageParts().filter { it.words == words && it.place.height() > 0 } }
+                .firstOrNull { page.contains(it.place) }
             if (part != null) {
-                device.click(part.place.centerX(), part.place.centerY())
-                device.waitForIdle()
+                device.tapWhenStill(part.place.centerX(), part.place.centerY())
+                CardNodes.awaitSettled()
                 return
             }
             device.swipe(page.centerX(), page.bottom - 40, page.centerX(), page.top + 40, 20)
-            device.waitForIdle()
         }
         fail("\"$words\" never came into view on the Knowledge page\n" + pageParts().joinToString("\n"))
     }

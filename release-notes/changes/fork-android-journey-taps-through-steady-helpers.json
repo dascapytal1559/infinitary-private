@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "fork-android-journey-taps-through-steady-helpers",
+      "reason": "Internal test repair: the fork's Android checks for the password step and the Knowledge page press only once their target holds still, as the project's tap check now asks of every phone test."
+    }
+  ]
+}
