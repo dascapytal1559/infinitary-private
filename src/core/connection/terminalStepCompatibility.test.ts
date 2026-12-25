@@ -168,18 +168,28 @@ describe("which windows draw the password field", () => {
     expect(card?.body).toContain("sudo /bin/sh -c 'xcodebuild -runFirstLaunch'");
   });
 
-  it("gives a Mac window the field and a Windows window none, though it lists the change", () => {
-    const window = (system: "macos" | "windows") =>
-      terminalReadsOf(
-        {
-          device: { id: "view-1" },
-          changes: ["administrator-step"],
-          phone: false,
-          helloSystem: system,
-        },
-        false,
-      ).password;
-    expect([window("macos"), window("windows")]).toEqual([true, false]);
+  const window = (system: "macos" | "windows", onThisMac: boolean) =>
+    terminalReadsOf(
+      {
+        device: { id: "view-1", onThisMac },
+        changes: ["administrator-step"],
+        phone: false,
+        helloSystem: system,
+      },
+      false,
+    );
+
+  it("gives a Mac window on the home's Mac the field and a Windows window none", () => {
+    expect([window("macos", true).password, window("windows", true).password]).toEqual([
+      true,
+      false,
+    ]);
+  });
+
+  // That window has Run over SSH, so the password stays one way.
+  it("gives a Mac window on another computer no password button", () => {
+    const read = terminalStepFor(administratorCard(), window("macos", false));
+    expect(ids(read)?.map(([id]) => id)).not.toContain("run-with-password");
   });
 });
 

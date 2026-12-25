@@ -23,7 +23,7 @@ export const ADMINISTRATOR_STEP = contractChange("administrator-step");
  * the same Mac stand in front of the home; a paired window, of its own
  * computer). Run in Terminal shows only where it would open. `administrator`
  * is whether it lists `administrator-step`, and `password` whether it also
- * draws the password field, as a Mac window or a phone does.
+ * draws the password field, as a Mac window on the home's Mac or a phone does.
  */
 export type TerminalStepReads = {
   reads: boolean;
@@ -37,8 +37,9 @@ export type TerminalStepReads = {
  * it stands in front of, for Run in Terminal (docs/required-actions.md, "A
  * step that runs in your terminal"): the home's own window and a view on the
  * home's Mac stand in front of the home; a paired window, of its own
- * computer; a phone, of none. The password field is drawn by a Mac window or
- * a phone that lists `administrator-step`.
+ * computer; a phone, of none. The password field is drawn by a Mac window on
+ * the home's Mac or a phone that lists `administrator-step`. A window on
+ * another computer has Run over SSH instead, one way for one job.
  */
 export function terminalReadsOf(
   client: {
@@ -60,7 +61,9 @@ export function terminalReadsOf(
     reads: local || listsChange(client.changes, TERMINAL_STEP),
     here,
     administrator,
-    password: administrator && (client.phone === true ? !local : mac),
+    password:
+      administrator &&
+      (client.phone === true ? !local : mac && (local || client.device.onThisMac === true)),
   };
 }
 
