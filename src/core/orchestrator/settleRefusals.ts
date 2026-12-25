@@ -294,7 +294,8 @@ export function mergeGate(
     : declared
       ? `its crewmate asked the captain to decide this merge: ${declared}`
       : ask
-        ? `direction d:${ask} leaves this merge to the captain`
+        ? // i18n-exempt: part of the merge refusal served to the first mate
+          `direction d:${ask} leaves this merge to the captain`
         : typeof scope?.decision === "number" && !grant
           ? englishOf(said("mergeDirectionInvalidated"))
           : `autonomy is off for this task (${standing})`;
