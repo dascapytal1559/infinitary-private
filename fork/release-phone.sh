@@ -15,8 +15,9 @@
 #   ASC_ISSUER_ID=00000000-0000-0000-0000-000000000000
 #   ASC_KEY_PATH=/Users/you/.appstoreconnect/private_keys/AuthKey_XYZ123ABCD.p8
 #
-# It builds in a fresh clone under $TMPDIR, so the checkout it runs from never
-# changes, and gives the clone's ios/ the fork's identity there: every
+# It builds in a fresh clone under $TMPDIR, with Xcode's build folder beside it,
+# so the checkout it runs from never changes and runs at the same time share no
+# build. It gives the clone's ios/ the fork's identity there: every
 # com.getinfinitary.app becomes capytal.phoneapps.infinitary (the app, its
 # .notifications and .widget parts, their keychain groups) and upstream's team
 # Y44V95NP6K becomes APPLE_TEAM_ID. The display name stays upstream's
@@ -116,9 +117,9 @@ fi
 OUT_ROOT="${PHONE_APPS_BUILD_DIR:-$HOME/Library/Developer/phone-apps}"
 OUT="$OUT_ROOT/$APP/$BUILD_NUMBER"
 [[ "$MODE" == check ]] && OUT="$OUT_ROOT/$APP/check-$BUILD_NUMBER"
-# Shared between builds so a later build reuses the fetched Swift packages.
-DERIVED_DATA="$OUT_ROOT/$APP/DerivedData"
-mkdir -p "$OUT"
+mkdir -p "${OUT%/*}"
+# Without -p, so that of two runs started in one second only one takes the build number.
+mkdir "$OUT" || die "another run already took build $BUILD_NUMBER; run this again, or give another BUILD_NUMBER"
 LOG="$OUT/build.log"
 step() { printf '\n== %s\n' "$*" | tee -a "$LOG"; }
 run() { "$@" >> "$LOG" 2>&1 || { tail -n 40 "$LOG" >&2; die "failed: $1 (full log: $LOG)"; }; }
@@ -173,13 +174,12 @@ AUTH=()
 ARCHIVE="$OUT/Infinitary.xcarchive"
 ARCHIVE_ARGS=(archive -project "$src/ios/Infinitary/Infinitary.xcodeproj" -scheme Infinitary
   -configuration Release -destination 'generic/platform=iOS'
-  -derivedDataPath "$DERIVED_DATA" -archivePath "$ARCHIVE"
+  -derivedDataPath "$build_root/DerivedData" -archivePath "$ARCHIVE"
   -disableAutomaticPackageResolution -onlyUsePackageVersionsFromResolvedFile
   MARKETING_VERSION="$VERSION" CURRENT_PROJECT_VERSION="$BUILD_NUMBER" COMPILER_INDEX_STORE_ENABLE=NO
   "LIBRARY_SEARCH_PATHS=\$(inherited) \"$build_root/libtailscale\""
   "OTHER_LDFLAGS=\$(inherited) -ltailscale_ios -lresolv"
   "SWIFT_ACTIVE_COMPILATION_CONDITIONS=\$(inherited) INFINITARY_LIBTAILSCALE")
-rm -rf "$ARCHIVE"
 if [[ "$MODE" == check ]]; then
   step "archiving for devices, unsigned"
   run xcodebuild "${ARCHIVE_ARGS[@]}" CODE_SIGNING_ALLOWED=NO

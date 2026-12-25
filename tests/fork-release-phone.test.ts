@@ -20,12 +20,14 @@ const LOADS = resolve("tests/fixtures/phone-bundle-loads");
 const TYPES = resolve("tests/fixtures/phone-type-depth");
 
 /**
- * Runs the fork's release script to the end of an unsigned archive, whose app holds the load commands of a real `build`
- * and whose dSYM names the types of a real phone build, `types`.
+ * A repository whose release script runs to the end of an unsigned archive, whose app holds the load commands of a real
+ * `build` and whose dSYM names the types of a real phone build, `types`. Each run archives only once `atOnce` runs have
+ * reached that step, and holds its build folder's database from then on, as a running Xcode does.
  */
-async function archive(
+async function releases(
   build: "fixed" | "unfixed",
   types: "before" | "after" | "shallow" = "shallow",
+  atOnce = 1,
 ) {
   const root = scratchDir("fork-phone-");
   const [bin, repo, temp] = ["bin", "repo", "temp"].map((name) => join(root, name)) as [
@@ -33,8 +35,9 @@ async function archive(
     string,
     string,
   ];
+  const archiving = join(root, "archiving");
   const sources = join(repo, "ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit");
-  for (const folder of [bin, temp, sources, join(repo, "scripts"), join(repo, "fork")])
+  for (const folder of [bin, temp, archiving, sources, join(repo, "scripts"), join(repo, "fork")])
     mkdirSync(folder, { recursive: true });
   // macOS's own temporary folder is reached through a link.
   symlinkSync(temp, join(root, "linked"));
@@ -58,8 +61,18 @@ async function archive(
 
   writeNodeStandIn(
     join(bin, "xcodebuild"),
-    `const { mkdirSync, writeFileSync } = require("node:fs");
+    `const { mkdirSync, readdirSync, writeFileSync } = require("node:fs");
 const args = process.argv.slice(2);
+writeFileSync(${JSON.stringify(archiving)} + "/" + process.pid, "");
+while (readdirSync(${JSON.stringify(archiving)}).length < ${atOnce}) Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 20);
+const data = args[args.indexOf("-derivedDataPath") + 1] + "/XCBuildData";
+mkdirSync(data, { recursive: true });
+try {
+  writeFileSync(data + "/build.db", "", { flag: "wx" });
+} catch {
+  console.error('error: accessing build database "' + data + '/build.db": disk I/O error');
+  process.exit(65);
+}
 const setting = (name) => args.find((arg) => arg.startsWith(name + "=")).slice(name.length + 1);
 const archive = args[args.indexOf("-archivePath") + 1];
 const app = archive + "/Products/Applications/Infinitary.app";
@@ -91,18 +104,21 @@ process.stdout.write(readFileSync(existsSync(read("${build}")) ? read("${build}"
   );
   writeNodeStandIn(join(bin, "go"), "");
 
-  return promisify(execFile)("bash", [join(repo, "fork/release-phone.sh"), "--check"], {
-    env: {
-      ...hostEnv({
-        TMPDIR: join(root, "linked"),
-        PHONE_APPS_CONFIG: join(root, "none.env"),
-        PHONE_APPS_BUILD_DIR: join(root, "builds"),
-        BUILD_NUMBER: "1",
-      }),
-      PATH: `${bin}:${resolve(process.execPath, "..")}:/usr/bin:/bin:/usr/sbin:/sbin`,
-    },
-  });
+  return (buildNumber: string) =>
+    promisify(execFile)("bash", [join(repo, "fork/release-phone.sh"), "--check"], {
+      env: {
+        ...hostEnv({
+          TMPDIR: join(root, "linked"),
+          PHONE_APPS_CONFIG: join(root, "none.env"),
+          PHONE_APPS_BUILD_DIR: join(root, "builds"),
+          BUILD_NUMBER: buildNumber,
+        }),
+        PATH: `${bin}:${resolve(process.execPath, "..")}:/usr/bin:/bin:/usr/sbin:/sbin`,
+      },
+    });
 }
+
+const archive = async (...builds: Parameters<typeof releases>) => (await releases(...builds))("1");
 
 describe.runIf(process.platform === "darwin")(
   "the fork's phone release",
@@ -129,6 +145,23 @@ describe.runIf(process.platform === "darwin")(
     it("stops at the build whose message box still nested 72 levels", async () => {
       await expect(archive("fixed", "after")).rejects.toMatchObject({
         stderr: expect.stringContaining("72 levels: <<opaque return type of View.onChange"),
+      });
+    });
+
+    // Two releases of one commit ran at once on one Xcode build folder: one stopped with a disk I/O error on its build
+    // database and uploaded nothing.
+    it("finishes two runs at once", async () => {
+      const run = await releases("fixed", "shallow", 2);
+      for (const { stdout } of await Promise.all([run("1"), run("2")]))
+        expect(stdout).toContain("check passed");
+    });
+
+    it("refuses the second of two runs that would take one build number", async () => {
+      const run = await releases("fixed");
+      const runs = await Promise.allSettled([run("1"), run("1")]);
+      expect(runs.map(({ status }) => status).sort()).toEqual(["fulfilled", "rejected"]);
+      expect(runs.find(({ status }) => status === "rejected")).toMatchObject({
+        reason: { stderr: expect.stringContaining("another run already took build 1") },
       });
     });
 

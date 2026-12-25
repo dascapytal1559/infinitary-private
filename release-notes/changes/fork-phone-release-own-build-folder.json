@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "fork-phone-release-own-build-folder",
+      "reason": "Release tooling: each run of the fork's phone release script builds in its own Xcode folder, so two runs at once no longer break each other's archive. The app is the same."
+    }
+  ]
+}
