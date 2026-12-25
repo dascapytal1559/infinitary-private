@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "fork-resource-feed-row-superseded",
+      "kind": "fix",
+      "title": "This list",
+      "body": "Settings → Features now shows the retired resource feed test change under Superseded by upstream.",
+      "area": "fork",
+      "noPicture": "A fork build's note shows no pictures.",
+      "noDocsSite": "This fork publishes no help site.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}
