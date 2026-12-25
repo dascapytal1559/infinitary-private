@@ -92,9 +92,11 @@ export function phoneSentRowControls(core: Core) {
   /** Whole pages the open Conversation asked for; the strip under it asks for fewer rounds. */
   let pages = 0;
   /**
-   * Holds the open Conversation's page from its first picture read, which its drawn rows make, until the message sent
-   * meanwhile. Rows once drawn need no other page; a Conversation handed another reading asks for one, and held back
-   * it draws no pictures, so the journey sees the change whenever it happens instead of a page read in its place.
+   * Holds the open Conversation's page from the first read of a picture `seed` sent, which its drawn rows make, until
+   * the message sent meanwhile. Rows once drawn need no other page; a Conversation handed another reading asks for
+   * one, and held back it draws no pictures, so the journey sees the change whenever it happens instead of a page read
+   * in its place. Every journey's reads pass here, and one that sends its own pictures sends no such message, so its
+   * pages are never held.
    */
   let pageGate: Gate | undefined;
   let messageSent = false;
@@ -265,7 +267,8 @@ export function phoneSentRowControls(core: Core) {
       if (channel !== "inf:pictures:sent") return;
       const [owner, number] = args as [SentPictureOwner, number];
       owners.set(owner.kind, owner);
-      if (owner.kind === "ask" && !messageSent) pageGate ??= gateOf("hold");
+      if (owner.kind === "ask" && Object.values(asks).includes(owner.id) && !messageSent)
+        pageGate ??= gateOf("hold");
       const at = key(owner.kind, owner.id, number);
       attempts.set(at, (attempts.get(at) ?? 0) + 1);
       for (const wake of waiters) wake();
