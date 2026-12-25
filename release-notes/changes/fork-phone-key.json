@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "fork-phone-key",
+      "reason": "Internal: the key the Mac mini reaches ZM4 with now runs only the fork's phone line calls. Nothing in the app changes."
+    }
+  ]
+}
