@@ -119,12 +119,9 @@ export function entryView(
     !pastCard &&
     (secretKeepFields(entry) !== undefined ||
       (!isHeldEntry(entry) && stepPasswordPress(entry) !== undefined));
-  // A thread is there once it has a message, on a task's front card from
-  // the start (docs/card-threads.md, "A task's front card"), or on a Chat-first card once
+  // A thread is there once it has a message, or on a Chat-first card once
   // the captain opened it.
-  const front = !isHeldEntry(entry) && entry.front !== undefined;
-  const there =
-    count > 0 || front || (chatFirst && (facts.openedThreadIds?.includes(entry.id) ?? false));
+  const there = count > 0 || (chatFirst && (facts.openedThreadIds?.includes(entry.id) ?? false));
   // A past card's thread is always beside it when it has one: read-only, so
   // there is nothing to collapse and no reply row (design skill, "Past card").
   const collapsed =
