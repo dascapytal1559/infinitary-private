@@ -25,6 +25,10 @@ import { openSize, openWindow } from "./window";
  * its buttons that press into the panel draw too. Completion: the buttons'
  * names and the cards' titles in German, then Japanese with the task board
  * still open, then English.
+ *
+ * The card opened in Japanese is Batches', since on this fork Open Knowledge
+ * puts up no card: it asks the panel's own frame to open Settings (FORK.md,
+ * Knowledge in Settings), and a browser page keeps that frame empty.
  */
 
 const PANELS = ["now", "knowledge", "automation", "batches-panel"] as const;
@@ -52,10 +56,10 @@ const BUTTONS: Record<Language, Record<Panel, string[]>> = {
   },
 };
 
-const CARDS: Record<Language, { board: string; knowledge: string }> = {
-  de: { board: "Aufgaben", knowledge: "Wissen" },
-  ja: { board: "タスク", knowledge: "ナレッジ" },
-  en: { board: "Tasks", knowledge: "Knowledge" },
+const CARDS: Record<Language, { board: string; batches: string }> = {
+  de: { board: "Aufgaben", batches: "Bündel" },
+  ja: { board: "タスク", batches: "一括プルリクエスト" },
+  en: { board: "Tasks", batches: "Batches" },
 };
 
 /** Each panel's header buttons' accessible names, in the order the header draws them. */
@@ -135,11 +139,13 @@ test("the app's own panels' header buttons and the cards they open read in the w
   await speak("ja");
   await expect.poll(buttonNames).toEqual(BUTTONS.ja);
   await expect.poll(shownCardTitle).toBe(CARDS.ja.board);
-  await userEvent.click(page.getByRole("button", { name: BUTTONS.ja.knowledge[0], exact: true }));
-  await expect.poll(shownCardTitle).toBe(CARDS.ja.knowledge);
+  await userEvent.click(
+    page.getByRole("button", { name: BUTTONS.ja["batches-panel"][0], exact: true }),
+  );
+  await expect.poll(shownCardTitle).toBe(CARDS.ja.batches);
 
   await speak("en");
   await expect.poll(buttonNames).toEqual(BUTTONS.en);
-  await expect.poll(shownCardTitle).toBe(CARDS.en.knowledge);
+  await expect.poll(shownCardTitle).toBe(CARDS.en.batches);
   expect([...new Set(bridge.unanswered)]).toEqual([]);
 });

@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "fork-header-words-test-opens-batches",
+      "reason": "The test of the app panels' header words opens the Batches card in Japanese, since Open Knowledge opens Settings on this fork and puts up no card; it changes only a test, so nothing a person sees changes."
+    }
+  ]
+}
