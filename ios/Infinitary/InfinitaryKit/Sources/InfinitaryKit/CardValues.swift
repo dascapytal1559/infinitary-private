@@ -176,11 +176,13 @@ public struct PhoneCard: Decodable, Identifiable, Sendable {
     }
     /// The head's model and, apart from it, the model that wrote the version shown, as the Mac's `cardHeadModels`: a
     /// crewmate's card names the task's current model, and its writer only when the two saved ids differ. A past card,
-    /// any other card and a task with no model named keep the card's saved one on the head.
+    /// any other card and a task with no model named keep the card's saved one on the head. So does a card the task's
+    /// model wrote while no account serves that model: the computer's label is then the bare id.
     public func headModels(_ task: PhoneCardTask?) -> (head: String?, writer: String?) {
         guard !isPast, author == "crewmate", let model = task?.model, let label = task?.modelLabel else { return (modelChip, nil) }
-        guard let written = value["modelId"].text, written != model else { return (label, nil) }
-        return (label, modelChip)
+        guard let written = value["modelId"].text else { return (label, nil) }
+        guard written == model else { return (label, modelChip) }
+        return (model.hasSuffix("/\(label)") ? modelChip : label, nil)
     }
     /// INF-2714: the first mate's own answer, whose head says first mate and names no task, as the Mac's `firstmateOwnCard`.
     public var isFirstmateOwn: Bool { author == "firstmate" && meta == "firstmate" }

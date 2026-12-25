@@ -1,0 +1,17 @@
+{
+  "entries": [
+    {
+      "id": "fork-card-head-name-without-account",
+      "kind": "fix",
+      "title": "A card head names the task's current model",
+      "body": "A card written by its task's model keeps that model's name at the top after you pause the account that serves it, instead of showing the model's id.",
+      "area": "fork",
+      "noPicture": "A fork build's note shows no pictures.",
+      "noDocsSite": "This fork publishes no help site.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

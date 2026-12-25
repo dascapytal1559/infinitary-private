@@ -338,11 +338,11 @@ struct CardValuesTests {
                 "body": .string("<p>Ready to build.</p>"), "actions": .array([]), "model": .string("Claude Sonnet 5.6"),
             ].merging(extra) { $1 }))
         }
-        func task(_ model: String) throws -> PhoneCardTask {
+        func task(_ model: String, label: String = "Claude Opus 5.6") throws -> PhoneCardTask {
             let row: [String: Any] = [
                 "id": "t1", "key": "EXP-1", "projectId": "p1", "parentId": NSNull(), "kind": "work", "title": "Retry failed uploads",
                 "status": "idle", "createdAt": 1, "startPolicy": "when-ready", "blockedBy": [], "waitingCardId": NSNull(),
-                "model": model, "modelLabel": "Claude Opus 5.6",
+                "model": model, "modelLabel": label,
             ]
             return PhoneCardTask(try JSONDecoder().decode(PhoneTask.self, from: JSONSerialization.data(withJSONObject: row)))
         }
@@ -351,6 +351,9 @@ struct CardValuesTests {
         #expect(switched.head == "Claude Opus 5.6")
         #expect(switched.writer == "Claude Sonnet 5.6")
         #expect(written.headModels(try task("anthropic/claude-sonnet-5-6")).writer == nil)
+        // With the task's account paused, the computer has only the model's id, and the card has its name.
+        #expect(written.headModels(try task("anthropic/claude-sonnet-5-6", label: "claude-sonnet-5-6")).head == "Claude Sonnet 5.6")
+        #expect(written.headModels(try task("xai/grok-4.7", label: "grok-4.7")).head == "grok-4.7")
         // A card saved before cards kept a model id has nothing to compare.
         #expect(try card([:]).headModels(try task("anthropic/claude-opus-5-6")).writer == nil)
         // No task to read, and the first mate's own cards, keep the saved model on the head.
