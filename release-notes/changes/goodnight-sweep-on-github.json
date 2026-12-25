@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "goodnight-sweep-on-github",
+      "reason": "The goodnight run's unit suite and Linux journeys move to GitHub's hosted machines; this changes only how the fork's own checks run and are documented, and no part of the app changes."
+    }
+  ]
+}

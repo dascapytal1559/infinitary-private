@@ -6,7 +6,7 @@ Nothing in a sync pushes to `upstream` or installs `/Applications/Infinitary.app
 
 ## When it runs
 
-1. Every goodnight run (the captain's Goodnight runbook, part 1) runs this sync first on a normal-priority crewmate before the full unit suite, journeys and review read.
+1. Every goodnight run (the captain's Goodnight runbook, part 1) runs this sync first on a normal-priority crewmate before the goodnight checks (`FORK.md`, "Where the goodnight checks run") and the review read.
 2. A daytime sync runs on a task branch when the captain asks, using the lighter day checks in `FORK.md`, "Checks by day".
 
 ## Steps
@@ -88,7 +88,7 @@ After every sync:
 ## Checks
 
 - **By day** (`d:fork-day-checks`, `FORK.md`, "Checks by day"): run the checks named there, plus the unit and browser tests covering resolved conflicts and touched fork departures.
-- **At goodnight** (Goodnight runbook, part 1): run `pnpm check:changed`, then the whole unit suite (`unit`, `unit-isolated`, `pure`, `browser`), the journeys covering the day's merges and the upstream merge, and one review read of the day's merges and every upstream commit touching a fork feature; file a ready-to-start fix task for each failure.
+- **At goodnight** (Goodnight runbook, part 1): run `pnpm check:changed`, then request upstream's Linux sweep on the synced `main` from a `tmp/` branch on `origin` (`FORK.md`, "Where the goodnight checks run") and read its test groups and journeys with `infinitary-forge-axi workflow`; run locally only the unit files `scripts/mac-unit-tests.ts` names and the `@mac-only` journey cases the day's merges reach; request every iPhone part of the phone check on the phone lines, as that section says; add one review read of the day's merges and every upstream commit touching a fork feature; file a ready-to-start fix task for each failure.
 - **A sync that touches `ios/`, by day or at goodnight**: run `fork/release-phone.sh --check --ref <sync commit>` before merging, since no other check here compiles the iPhone and iPad app.
 
 ## What the report names
