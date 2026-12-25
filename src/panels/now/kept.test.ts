@@ -25,6 +25,14 @@ describe("the Tasks panel's kept place", () => {
     expect(tasksPlaceOf([1, 2])).toEqual(NO_PLACE);
   });
 
+  // The captain's ask (FORK.md, "Working and Queued fold"): both start open,
+  // and one the person folded stays folded when the page is born again.
+  it("starts with Working and Queued open, and keeps a fold of either", () => {
+    expect(tasksPlaceOf(null).expanded).toEqual(["working", "queued"]);
+    const folded = { ...NO_PLACE, expanded: ["queued" as const] };
+    expect(tasksPlaceOf(tasksPlaceValue(folded)).expanded).toEqual(["queued"]);
+  });
+
   it("keeps only groups the panel has, and a search's first 500 characters", () => {
     const place = tasksPlaceOf({
       expanded: ["landed", "nowhere", 3],

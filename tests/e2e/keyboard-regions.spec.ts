@@ -141,12 +141,13 @@ test("F6 and Shift+F6 go round the window's parts, and the arrows move through t
       );
       let at = await focusedRegion(page);
       while (at !== "panel:now") at = await regionAfter(app, page, at, "F6");
-      await expect.poll(() => focusedRowKey(page)).not.toBeNull();
-      await expect(rowSummary(page)).toBeVisible();
+      // The list's first stop is Working's header, which folds its rows.
+      const working = nowFrame(page).locator('[data-now-group-header="working"]');
+      const onWorking = nowFrame(page).locator('[data-now-group-header="working"]:focus');
+      await expect(onWorking).toHaveCount(1);
       // Working lists newest filed first (FORK.md, "Tasks newest first"), so
       // the walk goes up from the first task's row to the second's, whose
-      // task has no card and so opens its record on Enter. F6 lands on the
-      // row an earlier visit left the stop on, which may be either.
+      // task has no card and so opens its record on Enter.
       await page.keyboard.press("End");
       const first = await nowFrame(page)
         .locator('[data-now-group="working"] [data-now-row]')
@@ -163,8 +164,19 @@ test("F6 and Shift+F6 go round the window's parts, and the arrows move through t
       await page.keyboard.press("Escape");
       await expect(rowSummary(page)).toBeHidden();
 
-      // One Tab stop: F6 away and back lands on the row focus was last on.
+      // The captain's ask (FORK.md, "Working and Queued fold"): ← on the
+      // header folds the group to its count, and → opens it again.
       await page.keyboard.press("Home");
+      await expect(onWorking).toHaveCount(1);
+      await page.keyboard.press("ArrowLeft");
+      await expect(working).toHaveAttribute("aria-expanded", "false");
+      await expect(working.locator("[data-now-count]")).toHaveText("2");
+      await expect(nowFrame(page).locator("[data-now-row]")).toHaveCount(0);
+      await page.keyboard.press("ArrowRight");
+      await expect(working).toHaveAttribute("aria-expanded", "true");
+
+      // One Tab stop: F6 away and back lands on the row focus was last on.
+      await page.keyboard.press("ArrowDown");
       await expect.poll(() => focusedRowKey(page)).toBe(second);
       at = await regionAfter(app, page, "panel:now", "F6");
       while (at !== "panel:now") at = await regionAfter(app, page, at, "F6");
@@ -240,7 +252,30 @@ test("a task the keyboard rests on keeps focus, the Tab stop and its summary as 
     await promptInput(page).click();
     let at = await focusedRegion(page);
     while (at !== "panel:now") at = await regionAfter(app, page, at, "F6");
-    await expect.poll(() => focusedRowKey(page)).not.toBeNull();
+    await expect(focused('[data-now-group-header="queued"]')).toHaveCount(1);
+
+    // The captain's ask (FORK.md, "Working and Queued fold"), by a press.
+    await test.step("a press on Queued's header folds it to its count, and another opens it", async () => {
+      const queued = list.locator('[data-now-group-header="queued"]');
+      const press = () => queued.evaluate((header: HTMLElement) => header.click());
+      await press();
+      await expect(queued).toHaveAttribute("aria-expanded", "false");
+      await expect(queued.locator("[data-now-count]")).toHaveText("3");
+      await expect(list.locator("[data-now-row]")).toHaveCount(0);
+      // Rested on at the opening slide's first frame, a row still has its summary level once settled.
+      await queued.evaluate(async (header: HTMLElement) => {
+        const settled = new Promise((done) =>
+          document.addEventListener("animationend", done, { once: true }),
+        );
+        header.click();
+        await new Promise(requestAnimationFrame);
+        document.querySelector<HTMLElement>('[data-now-row="notes"]')?.focus();
+        await settled;
+      });
+      await expect(list.locator("[data-now-row]")).toHaveCount(3);
+      await expect(openRowSummary(page)).toHaveAttribute(POINT_SUMMARY, "notes");
+      await expect.poll(() => summaryLevelWith(page, row("notes"))).toBe(true);
+    });
 
     await test.step("a row that moves to an open group keeps focus, the Tab stop and its summary there", async () => {
       await page.keyboard.press("End");

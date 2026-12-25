@@ -1,7 +1,8 @@
 The now panel: what IS, as the `Now` panel of the right side rail (the activity feed on the left says what happened).
 When expanded, it has no waiting/working counts line: the host title row carries the panel's three header buttons, a dim search icon, the Group tasks list icon and the Open task board icon, beside the title and collapse button (`components/panel/Panel.prompt.md`, "Header buttons").
 Their accessible names and tooltips are "Search tasks", "Group tasks" and "Open task board".
-The list starts below that row with rows for "waiting on you", "working" and "queued", and two collapsed groups that show only their count until clicked: "backlog", "done · 7d".
+The list starts below that row with rows for "waiting on you", which never folds, then four groups that fold to their count: "working" and "queued" start open, "backlog" and "done · 7d" start folded.
+Which groups are open is kept while the window is, so a restart starts them that way again.
 The order is nearest to happening first: waiting on you, working, queued, backlog, done · 7d.
 Inside a group, rows go by priority; within a priority, waiting on you, working, queued and backlog list the newest filed first, or the oldest first under Group tasks' Oldest first (INF-839, the captain's pick "An Order choice in the Group tasks menu: one choice for every list").
 They read filing time, not last activity, so rows hold still while the crew works; parts under a parent stay oldest first.
@@ -65,7 +66,7 @@ The field draws no clearing cross of its own: Esc and Close search do that job.
 The filter keeps the reach of the focus ring's glow (18px) clear on every side, because the panel's frame cuts whatever is drawn past its edge.
 The search ignores case and reads a curly apostrophe or quote in a title as the plain one a keyboard types, so `what's new` finds `What’s new in …`.
 Chips keep the project key as the filter handle; row chrome uses the display name.
-Group headers are the design system's micro labels; a collapsed group's header carries its mono count (the two open groups are already counted on the header line).
+Group headers are the design system's micro labels; a group that folds carries its mono count, open or folded, and one that never folds (Pinned, waiting on you, earlier matches) shows its label alone.
 Waiting on you's header ends with Show all at the row's right end (INF-556's plan): a quiet 24px `IconButton` wearing Lucide's `layers` at 14px (INF-665, the captain's pick over expand arrows, which Open task board's `maximize-2` above resembles), named Show all, its own Tab stop with the focus ring, and on rest it says it brings back every card put aside, in every project, and opens the list (`CardStack.prompt.md`, "Cards put aside").
 Queued and backlog also count crew-filed rows the captain has not opened, as ` · N new` beside the count, and such a row's one dim word is `found on <key>` unless it is blocked or held.
 A collapsible header ends with the host panel expand chevron: the same 14px down stroke the rail uses to collapse a panel, in `--fg-2`, turned 180° so it points up while the group is collapsed and down while it is open.
@@ -208,7 +209,7 @@ Their shared base reason remains unchanged for lists; the permitted desktop deta
 A row, a board tile, the summary and the record header do not add a second tooltip for that status, because the words are already shown; a standalone mark still names itself.
 The words are Backlog, Queued, Starting, Working, Idle, Interrupted, Waiting on you, Done and Dropped.
 Starting is the still open cyan ring, used only while a start is being prepared, and it is not Working.
-A confirmed start that did not begin, whether you started it or the queue did, reads Backlog · Could not start, and the Tasks row adds the dim word could not start; it lists first in Backlog, and a folded Backlog group still lists it.
+A confirmed start that did not begin, whether you started it or the queue did, reads Backlog · Could not start, and the Tasks row adds the dim word could not start; it lists first in Backlog, or in Working beside the working task it is part of, and either group still lists it while folded, with "· N could not start" after the count.
 Open work reads by its start policy, as the panel groups it: Backlog waits for Start, Queued starts by itself.
 A blocker or a hold is the reason beside the word, never another word: `Queued · Blocked by another task`, `Queued · Held`; so are a queued parent's or a program's parts, `Queued · Its 2 parts do the work`.
 A backlog parent that runs no program and nothing blocks never runs itself, so its word follows its open parts: the most pressing among them, in the order Waiting on you, Interrupted, Working, Starting, Idle, Queued, Backlog, with its own reason beside it, as `Working · Waiting for its parts · since Nov 17, 4:44 PM` (INF-6805, the captain's "Working while a part works, Waiting on you while a part's card waits").

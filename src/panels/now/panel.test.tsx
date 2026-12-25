@@ -47,7 +47,7 @@ function board(): PanelTaskBoard {
 }
 
 function group(
-  name: "backlog" | "landed" | "earlier",
+  name: "waiting" | "working" | "queued" | "backlog" | "landed" | "earlier",
   open: boolean,
   row = task(),
   litTaskId: string | null = null,
@@ -117,6 +117,44 @@ describe("a group that opens and closes", () => {
     expect(expandChevron(group("backlog", false))).toBe(closed);
     expect(expandChevron(group("landed", false))).toBe(closed);
     expect(expandChevron(group("backlog", true))).toBe(opened);
+  });
+
+  // The captain's ask (FORK.md, "Working and Queued fold"): the same control
+  // as Backlog's, and Waiting on you, which holds what needs them, has none.
+  it.each(["working", "queued"] as const)("folds %s to its count, as it folds Backlog", (name) => {
+    const words = (html: string, from: string) => html.replaceAll(from, "GROUP");
+    expect(words(group(name, false), name)).toBe(words(group("backlog", false), "backlog"));
+    expect(group(name, false)).toContain(`data-now-count="${name}">1<`);
+    expect(group(name, false)).not.toContain("data-now-row=");
+    expect(group(name, true)).toContain('aria-expanded="true"');
+    expect(group(name, true)).toContain('data-now-row="t1"');
+  });
+
+  it("never folds Waiting on you", () => {
+    expect(group("waiting", true)).not.toContain("aria-expanded");
+  });
+
+  // A part whose start failed lists in Working beside the working task it is part of.
+  it("still lists in a folded Working the rows that could not start, and how many", () => {
+    const failed = { id: "t2", startPolicy: "on-request", startNotice: { reason: "no room" } };
+    const html = renderToStaticMarkup(
+      <Group
+        group="working"
+        rows={[
+          { task: task({ status: "active", activity: "running" }), group: "working", depth: 0 },
+          { task: task(failed as Partial<PanelTaskRow>), group: "working", depth: 1 },
+        ]}
+        board={board()}
+        open={false}
+        selectedTaskIds={[]}
+        litTaskId={null}
+        onToggle={() => {}}
+        onOpen={() => {}}
+      />,
+    );
+    expect(html).toContain('data-now-failed="working"> · 1 could not start<');
+    expect(html).toContain('data-now-row="t2"');
+    expect(html).not.toContain('data-now-row="t1"');
   });
 });
 

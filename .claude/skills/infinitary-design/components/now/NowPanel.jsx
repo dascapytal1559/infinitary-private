@@ -2,8 +2,9 @@ import React from "react";
 import {StatusDot} from "../core/StatusDot.jsx";
 // The now panel: what IS, on the right side rail (the activity feed on the
 // left says what happened). Minimal by default - a counts line with a
-// search icon, then rows for "waiting on you" and "working", and
-// the other groups (queued, backlog, done · 7d) collapsed to a count.
+// search icon, then rows for "waiting on you", which never folds, and the
+// groups that fold to a count: working and queued start open, backlog and
+// done · 7d folded.
 // A row is a status dot, the task key in dim mono before the title, and
 // nothing after it but, while its computer cannot take work, why (the
 // production row's reach words; this mock leaves them out); one dim word
@@ -12,7 +13,7 @@ import {StatusDot} from "../core/StatusDot.jsx";
 // pointing gesture (it opens the task's record card, or brings its decision
 // card forward); the panel never mutates a task.
 const GROUP_LABEL={waiting:"waiting on you",working:"working",queued:"queued",backlog:"backlog",landed:"done · 7d"};
-const OPEN_BY_DEFAULT={waiting:true,working:true};
+const ALWAYS_OPEN={waiting:true};
 export function NowRow({task,onOpen}){
   const depth=Math.min(task.depth||0,3);
   return <button type="button" onClick={()=>onOpen&&onOpen(task)} title={`${task.key} · ${task.title}`}
@@ -28,7 +29,7 @@ export function NowRow({task,onOpen}){
 }
 export function NowGroup({group,rows,open,onToggle,onOpen}){
   if(!rows.length)return null;
-  const collapsible=!OPEN_BY_DEFAULT[group];
+  const collapsible=!ALWAYS_OPEN[group];
   return <div data-now-group={group} style={{display:"flex",flexDirection:"column",gap:2}}>
     <button type="button" onClick={collapsible?onToggle:undefined} aria-expanded={collapsible?open:undefined}
       style={{display:"flex",alignItems:"center",gap:8,margin:0,padding:"4px 6px",border:"none",background:"transparent",color:"inherit",font:"inherit",textAlign:"left",cursor:collapsible?"pointer":"default"}}>
@@ -43,7 +44,7 @@ export function NowPanel({counts={waiting:0,working:0},groups={},projects=[],onO
   const [filterOpen,setFilterOpen]=React.useState(false);
   const [query,setQuery]=React.useState("");
   const [project,setProject]=React.useState(null);
-  const [open,setOpen]=React.useState({});
+  const [open,setOpen]=React.useState({working:true,queued:true});
   const q=query.trim().toLowerCase();
   const keep=(t)=>(!project||t.projectId===project)&&(!q||t.title.toLowerCase().includes(q)||t.key.toLowerCase().includes(q));
   // Closing the filter lets go of its words and project, so every task shows again.

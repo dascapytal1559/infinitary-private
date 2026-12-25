@@ -26,7 +26,7 @@ export interface NowRowProps {
 export interface NowGroupProps {
   group: NowGroupId;
   rows: NowTask[];
-  /** Only the collapsed-by-default groups (queued, backlog, done · 7d) honour it; waiting and working always show rows. */
+  /** The groups that fold (working, queued, backlog, done · 7d) honour it; waiting always shows its rows. */
   open?: boolean;
   onToggle?: () => void;
   onOpen?: (task: NowTask) => void;

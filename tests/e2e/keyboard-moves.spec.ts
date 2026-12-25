@@ -185,6 +185,10 @@ test("keys of a person's own move as the arrows, End and Escape do, everywhere t
       // panel: F6 goes on from it and comes round to where the list starts.
       let at = await regionAfter(app, page, await focusedRegion(page), "F6");
       while (at !== "panel:now") at = await regionAfter(app, page, at, "F6");
+      // The list starts at Queued's header, and its first row is one move down.
+      const queued = nowFrame(page).locator('[data-now-group-header="queued"]:focus');
+      await expect(queued).toHaveCount(1);
+      await down();
       await expect.poll(() => focusedRowKey(page)).not.toBeNull();
       const first = await focusedRowKey(page);
       await down();

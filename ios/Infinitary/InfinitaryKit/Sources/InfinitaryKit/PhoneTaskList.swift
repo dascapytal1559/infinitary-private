@@ -28,8 +28,13 @@ public struct PhoneTaskList: Sendable {
             case .earlier: PhoneTaskRowWords.earlier
             }
         }
-        /// The Mac's `OPEN_BY_DEFAULT`: Pinned, Waiting on you, Working, Queued and Earlier always show their rows, with no count.
-        public var folds: Bool { self == .group(.backlog) || self == .group(.landed) }
+        /// The Mac's `OPEN_BY_DEFAULT`: Pinned, Waiting on you and Earlier always show their rows, with no count.
+        public var folds: Bool {
+            switch self {
+            case .group(.working), .group(.queued), .group(.backlog), .group(.landed): true
+            default: false
+            }
+        }
     }
 
     /// A task's row: how deep it sits under its parent, at most the Mac's `MAX_DEPTH`, and in Working whether its tree

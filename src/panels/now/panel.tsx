@@ -96,8 +96,9 @@ export { Group } from "./group";
  * "The app's own panels are ordinary folders"), compiled by the panel
  * compiler into the app's pinned library and drawn in its own page like a
  * panel added from elsewhere, on the API every panel gets. It reads the
- * live board (`tasks.board`) and paints rows for "waiting on you" and
- * "working", with the other groups collapsed to a count.
+ * live board (`tasks.board`) and paints rows for "waiting on you", then the
+ * groups that fold to a count: working and queued open at first, backlog and
+ * done folded (`NO_PLACE`).
  *
  * Its own code says whether it shows and what it holds (`rail`): it is on
  * its rail once the board holds an ask's record or a row it lists, and
@@ -219,6 +220,7 @@ export default function TasksPanel({ reads, point, view, asks, rail, tasks, stor
     task: PanelTaskRow;
     box: string;
     keyboard: boolean;
+    partId?: string;
   } | null>(null);
   const peek = useCallback(
     (row: HTMLElement | null, task?: PanelTaskRow, keyboard = false, partId?: string) => {
@@ -233,11 +235,17 @@ export default function TasksPanel({ reads, point, view, asks, rail, tasks, stor
         return;
       }
       const { top, right, bottom, left } = row.getBoundingClientRect();
-      peeked.current = { row, task, box: boxKey(row), keyboard };
+      peeked.current = { row, task, box: boxKey(row), keyboard, partId };
       point.peekTask({ taskId: partId ?? task.id, box: { top, right, bottom, left } });
     },
     [point],
   );
+  // A group opens with a short slide, so a row rested on meanwhile was reported off its settled place.
+  const settlePeek = () => {
+    const at = peeked.current;
+    if (!at?.row.isConnected || boxKey(at.row) === at.box) return;
+    peek(at.row, at.task, at.keyboard, at.partId);
+  };
   const peekPart = useCallback(
     (row: HTMLElement, task: PanelTaskRow, partId: string) => peek(row, task, false, partId),
     [peek],
@@ -1085,7 +1093,8 @@ export default function TasksPanel({ reads, point, view, asks, rail, tasks, stor
               onChange={(event) => setQuery(event.currentTarget.value)}
               onKeyDown={(event) => {
                 if (event.key !== "ArrowDown" || event.nativeEvent.isComposing) return;
-                const first = navItems[0];
+                // A group's header is a stop too, above its first match.
+                const first = navItems.find((item) => item.kind === "row");
                 if (!first) return;
                 event.preventDefault();
                 focusStop(first.key);
@@ -1163,6 +1172,7 @@ export default function TasksPanel({ reads, point, view, asks, rail, tasks, stor
           data-now-edges={edges.length > 0 ? "" : undefined}
           ref={groupsRef}
           onKeyDown={onListKey}
+          onAnimationEnd={settlePeek}
           style={
             edges.length > 0
               ? {

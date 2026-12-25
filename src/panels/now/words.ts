@@ -82,7 +82,7 @@ export function newCountWords(count: number): string {
   return ` · ${m.nowPanelRowNewCount({ count })}`;
 }
 
-/** What the Backlog header adds after its count: starts that failed. */
+/** What a group's header adds after its count: starts that failed. */
 export function failedCountWords(count: number): string {
   return ` · ${m.nowPanelRowFailedCount({ count })}`;
 }

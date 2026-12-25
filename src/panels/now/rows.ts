@@ -70,13 +70,11 @@ export const PANEL_GROUP_LABELS: Readonly<Record<PanelGroup, string>> = {
   },
 };
 
-export const OPEN_BY_DEFAULT: ReadonlySet<PanelGroup> = new Set([
-  "pinned",
-  "waiting",
-  "working",
-  "queued",
-  "earlier",
-]);
+/**
+ * The groups that never fold, Waiting on you among them, so no fold hides
+ * what needs the captain. Working and Queued fold but start open (`NO_PLACE`).
+ */
+export const OPEN_BY_DEFAULT: ReadonlySet<PanelGroup> = new Set(["pinned", "waiting", "earlier"]);
 
 /** How deep a child row indents at most. */
 export const MAX_DEPTH = 3;
@@ -844,11 +842,14 @@ export function foldedGatheredRowsOf(rows: readonly NowRow[]): NowRow[] {
  * you (`foldedGatheredRowsOf`), and Backlog's tasks whose start failed
  * (INF-8181's plan, the captain's answer "First in Backlog: the board's
  * column and list, and the panel's group even while folded"), so the count
- * the collapsed header says is a row the panel shows.
+ * the collapsed header says is a row the panel shows. Working does the same
+ * for a failed start it lists beside the working task it is part of.
  */
 export function foldedRowsOf(group: ListGroup, rows: readonly NowRow[]): NowRow[] {
   if (isGatheredGroup(group)) return foldedGatheredRowsOf(rows);
-  return group === "backlog" ? rows.filter((row) => startFailed(row.task)) : [];
+  return group === "backlog" || group === "working"
+    ? rows.filter((row) => startFailed(row.task))
+    : [];
 }
 
 /**
