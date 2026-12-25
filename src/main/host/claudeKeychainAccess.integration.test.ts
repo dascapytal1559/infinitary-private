@@ -1,6 +1,7 @@
-import { execFileSync, fork } from "node:child_process";
+import { execFile, execFileSync, fork } from "node:child_process";
 import { chmodSync, copyFileSync, mkdirSync, truncateSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { promisify } from "node:util";
 import { clearClaudeCredentialCache, readClaudeStore } from "@core/claude/claudeQuota";
 import { hostEnv } from "@core/hostEnv";
 import koffi from "koffi";
@@ -91,7 +92,11 @@ function throwawayKeychain(prefix: string): {
 }
 
 /** A signed app whose signature takes as long to check as it has bytes to hash. */
-function buildLargeApp(dir: string, env: NodeJS.ProcessEnv): string {
+async function buildLargeApp(
+  dir: string,
+  env: NodeJS.ProcessEnv,
+  signal: AbortSignal,
+): Promise<string> {
   const app = join(dir, "Large.app");
   const contents = join(app, "Contents");
   mkdirSync(join(contents, "MacOS"), { recursive: true });
@@ -114,11 +119,10 @@ function buildLargeApp(dir: string, env: NodeJS.ProcessEnv): string {
   writeFileSync(payload, "");
   truncateSync(payload, LARGE_APP_BYTES);
   // Ad-hoc: no signing identity, so no keychain is opened.
-  execFileSync("/usr/bin/codesign", ["--force", "--sign", "-", app], {
-    env,
-    stdio: ["ignore", "ignore", "pipe"],
-    timeout: LARGE_APP_BUILD_MS,
-  });
+  // Awaited, never synchronous: a synchronous child's own timeout counts wall
+  // time, which ended a signing still at work on a busy Mac, where the hook's
+  // limit runs on the load clock.
+  await promisify(execFile)("/usr/bin/codesign", ["--force", "--sign", "-", app], { env, signal });
   return app;
 }
 
@@ -126,15 +130,22 @@ describe.runIf(process.platform === "darwin")(
   "Claude's item is read without listing the other saved passwords",
   () => {
     let largeApp = "";
-    beforeAll(() => {
+    const signing = new AbortController();
+    beforeAll(async () => {
       const dir = scratchDir("infinitary-large-app-");
-      largeApp = buildLargeApp(dir, {
-        ...hostEnv(),
-        HOME: dir,
-        CFFIXED_USER_HOME: dir,
-        INFINITARY_LOCAL_CODESIGN_DIR: join(dir, "signing"),
-      });
+      largeApp = await buildLargeApp(
+        dir,
+        {
+          ...hostEnv(),
+          HOME: dir,
+          CFFIXED_USER_HOME: dir,
+          INFINITARY_LOCAL_CODESIGN_DIR: join(dir, "signing"),
+        },
+        signing.signal,
+      );
     }, LARGE_APP_BUILD_MS);
+    // A signing the hook's limit gave up on would outlive its scratch folder.
+    afterAll(() => signing.abort());
 
     it("returns the sign-in when other items trust a large app", async () => {
       const { dir, store, run } = throwawayKeychain("infinitary-claude-item-");
