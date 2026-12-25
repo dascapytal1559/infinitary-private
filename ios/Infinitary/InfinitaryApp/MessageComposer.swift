@@ -224,13 +224,13 @@ struct MessageComposer: View {
             // INF-589 item 12: a soft tap once the computer accepts the message.
             .sensoryFeedback(.phone, trigger: sent)
             .sheet(item: $conversationOpen) { opening in
-                PhoneConversationSheet(session: session, model: conversation, landing: opening.landing, openCard: openCard)
+                PhoneConversationSheet(session: session, model: opening.model, landing: opening.landing, openCard: openCard)
             }
             // A card a tile opened: once Home showed it and it left, the Conversation comes back as it was.
             .onChange(of: messageContext.card) { _, card in
                 guard let opened = conversation.opened else { return }
                 if card == .current(opened.id) || card == .past(opened.id) { conversation.opened?.shown = true }
-                else if opened.shown { conversation.opened = nil; conversationOpen = ConversationOpening(landing: nil) }
+                else if opened.shown { conversation.opened = nil; conversationOpen = ConversationOpening(landing: nil, model: conversation) }
             }
             .onChange(of: messageContext.cardsVisible) { _, visible in if !visible { conversation.opened = nil } }
     }
@@ -311,8 +311,9 @@ struct MessageComposer: View {
         // A press opens the Conversation afresh (docs/composer.md, "The conversation"): only the return after a tile's
         // card keeps the reading. A round the phone made itself is on no page, so the Conversation lands on the newest.
         let open = {
-            conversation = PhoneConversationModel()
-            conversationOpen = ConversationOpening(landing: PhoneConversation.heldOnPhone(round) ? nil : round.id)
+            let fresh = PhoneConversationModel()
+            conversation = fresh
+            conversationOpen = ConversationOpening(landing: PhoneConversation.heldOnPhone(round) ? nil : round.id, model: fresh)
         }
         return VStack(alignment: .leading, spacing: 4) {
             if let card = round.card {
@@ -623,6 +624,9 @@ private struct WholeWordsFit: Layout {
 private struct ConversationOpening: Identifiable {
     let id = UUID()
     let landing: String?
+    /// Carried here because a sheet that read `conversation` drew the reading this press replaced until the message box
+    /// next drew, then changed to the new, unread one: every row left, closing a picture open from it.
+    let model: PhoneConversationModel
 }
 
 /// The first mate's mark beside each reply line: the app's hexagon in accent, as the Mac draws it (lastTurn.css,

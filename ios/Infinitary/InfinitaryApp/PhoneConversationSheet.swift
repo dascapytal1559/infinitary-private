@@ -122,11 +122,9 @@ struct PhoneConversationSheet: View {
             position = landing ?? model.place ?? model.shown(session.lastTurn).first?.id
         }
         .onDisappear { model.place = position }
-        // Read on opening, again whenever the newest rounds changed or the project focus moved, once the computer is
-        // back in reach after a read that could not finish, and for a reading the composer started afresh while the
-        // sheet stayed up.
-        .task(id: ReadKey(revision: session.conversationRevision, focus: session.conversationFocus,
-                          model: ObjectIdentifier(model))) {
+        // Read on opening, again whenever the newest rounds changed or the project focus moved, and once the computer is
+        // back in reach after a read that could not finish.
+        .task(id: ReadKey(revision: session.conversationRevision, focus: session.conversationFocus)) {
             await session.follow {
                 await model.readNewest(session)
                 if let pending { await model.reach(pending, session) }
@@ -137,7 +135,6 @@ struct PhoneConversationSheet: View {
     private struct ReadKey: Equatable {
         let revision: Int
         let focus: String?
-        let model: ObjectIdentifier
     }
 
     private var everything: some View {

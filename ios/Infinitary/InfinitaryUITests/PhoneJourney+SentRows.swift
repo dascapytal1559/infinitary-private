@@ -15,8 +15,8 @@ extension PhoneJourney {
     /// word and counts the reads that reached it. Completion: each place shows its words, its pictures and the paste row;
     /// the viewer opens on the pressed picture, keeps a picture whose full read failed drawn from its small copy, says a
     /// gone copy is gone and the row draws it gone once the viewer closes; a picture read late joins in the order sent
-    /// without moving the one shown or its zoom; and a read cut off while the computer is away is read again when it is
-    /// back.
+    /// without moving the one shown or its zoom; a read cut off while the computer is away is read again when it is
+    /// back; and a picture open in the conversation stays open while a message arrives.
     func testSentPicturesAndFiles() async throws {
         try await launchJoined()
         let seeded = try await home("sent-rows", budget: 180)
@@ -27,6 +27,7 @@ extension PhoneJourney {
         let alone = try XCTUnwrap(seeded["alone"] as? String)
         let logLine = try XCTUnwrap(seeded["logLine"] as? String)
         try await sentConversation(seeded, north: north, south: south, alone: alone, logLine: logLine)
+        try await sentMeanwhile(seeded, north: north, south: south)
         try await sentThread(seeded, north: north, south: south, logLine: logLine)
         try await sentPastCard(seeded, north: north)
         try await sentCrewmateTab(seeded, north: north, south: south, logLine: logLine)
@@ -45,9 +46,7 @@ extension PhoneJourney {
         tapOnPhone(open)
         let bubble = app.staticTexts.matching(NSPredicate(format: "identifier == 'conversation-you' AND label == %@", words)).firstMatch
         XCTAssertTrue(bubble.waitForPresence(timeout: 10), "The message's own words show above what it sent\n\(app.debugDescription)")
-        // The card's reply below sends pictures of the same names, so this message's are found within its round.
-        let message = app.descendants(matching: .any).matching(NSPredicate(format: "identifier BEGINSWITH 'conversation-round-'"))
-            .containing(NSPredicate(format: "identifier == 'conversation-you' AND label == %@", words)).firstMatch
+        let message = sentRound(words)
         waitUntilEnabled(sentTile(north, in: message))
         _ = try await home("sent-reads", body: sentRead("ask", 2, which: "words", atLeast: 1))
         XCTAssertFalse(sentTile(south, in: message).isEnabled, "A picture whose read is held back waits unread")
@@ -95,6 +94,29 @@ extension PhoneJourney {
         picture("3-picture-read-again-back-in-reach")
         tapOnPhone(app.buttons["close-conversation"])
         XCTAssertTrue(app.buttons["close-conversation"].waitForAbsence(timeout: 10), app.debugDescription)
+    }
+
+    /// The conversation again, with the first mate at rest: a message sent from the Mac while a picture is open leaves
+    /// it open with its pages still turning. The picture closes itself if the message box, drawn again for the message,
+    /// gives the open conversation another reading, whose unread rows hold no pictures. At rest, nothing draws the box
+    /// again before the message does, so the fault cannot come and go before the picture opens.
+    private func sentMeanwhile(_ seeded: [String: Any], north: String, south: String) async throws {
+        let message = sentRound(try XCTUnwrap((seeded["conversation"] as? [String: Any])?["words"] as? String))
+        tapOnPhone(app.buttons["last-turn-reply"])
+        XCTAssertTrue(message.waitForPresence(timeout: 10), app.debugDescription)
+        waitUntilEnabled(sentTile(north, in: message))
+        tapOnPhone(sentTile(north, in: message))
+        sentViewerShows(north)
+        let words = try XCTUnwrap(try await home("sent-meanwhile")["words"] as? String)
+        picture("3b-picture-open-as-a-message-arrives")
+        sentViewerShows(north)
+        tapOnPhone(app.buttons["Next picture"])
+        sentViewerShows(south)
+        sentViewerDone()
+        tapOnPhone(app.buttons["close-conversation"])
+        XCTAssertTrue(app.buttons["close-conversation"].waitForAbsence(timeout: 10), app.debugDescription)
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "identifier == 'last-turn-you' AND label == %@", words)).firstMatch
+            .waitForPresence(timeout: 10), "The message that arrived is the strip's newest\n\(app.debugDescription)")
     }
 
     /// The card's thread: the reply shows its words, two pictures and the paste row. The viewer opens on the pressed
@@ -261,6 +283,13 @@ extension PhoneJourney {
                        "The shown picture's view is neither swapped nor loaded again")
         let counts = app.staticTexts.matching(NSPredicate(format: "label MATCHES %@", "[0-9]+ of [0-9]+")).allElementsBoundByIndex.map(\.label)
         XCTAssertEqual(counts, before ? [] : counts.isEmpty ? [] : ["2 of 2"], "The viewer counts the shown picture's place only as 2 of 2")
+    }
+
+    /// The conversation's round of this message; the card's reply sends pictures of the same names, so a message's own
+    /// are found within its round.
+    private func sentRound(_ words: String) -> XCUIElement {
+        app.descendants(matching: .any).matching(NSPredicate(format: "identifier BEGINSWITH 'conversation-round-'"))
+            .containing(NSPredicate(format: "identifier == 'conversation-you' AND label == %@", words)).firstMatch
     }
 
     /// A sent picture's small copy, by the name its row gives it.
