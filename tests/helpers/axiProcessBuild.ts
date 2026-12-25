@@ -3,6 +3,14 @@ import { join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 /**
+ * Every language's catalog module, which these builds leave outside. No process
+ * they build loads one, so the built file is the same byte for byte, but Rollup
+ * parses every module a dynamic import names before it drops the unused ones,
+ * and the catalogs alone raise a build's peak heap by about 1 GB.
+ */
+export const LANGUAGE_CATALOGS = /\/i18n\/translations\/[^/]+\.generated\.ts$/;
+
+/**
  * The command process's entry (src/core/axi/axiProcess.ts) built the way
  * the app builds it - one file, its imports inlined - so a test forks the
  * real thing with plain Node, as `sqlProcessBundle` does for the query
@@ -10,10 +18,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
  * full path, as the app's build keeps it outside the bundle: inlined into an
  * ES module, its `require.main` check throws before the command answers.
  *
- * Each language's catalog module stays outside too. The command process never
- * loads one, so the built file is the same byte for byte, but Rollup parses
- * every module a dynamic import names before it drops the unused ones, and the
- * language modules alone raise the build's peak heap by about 1 GB.
+ * Each language's catalog module stays outside too (`LANGUAGE_CATALOGS`).
  *
  * Plain Node runs this file (`node tests/helpers/axiProcessBuild.ts <folder>`),
  * so it imports nothing of the project's own, and Vite loads only when a build
@@ -44,7 +49,7 @@ export async function buildAxiProcess(outDir: string): Promise<string> {
       minify: false,
       target: "node24",
       rollupOptions: {
-        external: ["better-sqlite3", /\/i18n\/translations\/[^/]+\.generated\.ts$/],
+        external: ["better-sqlite3", LANGUAGE_CATALOGS],
         output: {
           format: "es",
           entryFileNames: "axiProcess.mjs",
