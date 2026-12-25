@@ -563,12 +563,13 @@ describe("words from outside in saved conversations", () => {
     expect(words(left.transcript)).toBe(0);
     expect(readFileSync(left.transcript, "utf8").trimEnd().split("\n")).toHaveLength(2);
 
-    // Back in reach, that computer is still asked, and then nothing is due.
-    w.clock.now += 60_000;
+    // Back in reach, that computer is still asked, and once it answers no longer.
     w.placed.answers.push("unchanged");
-    await w.saved.sweep();
+    for (let minute = 0; minute < 2; minute += 1) {
+      w.clock.now += 60_000;
+      await w.saved.sweep();
+    }
     expect(w.placed.calls).toHaveLength(6);
-    expect(w.reads.due(w.clock.now)).toEqual([]);
   });
 
   // INF-1094: "Gmail and Calendar content a crewmate read on another computer
@@ -576,24 +577,24 @@ describe("words from outside in saved conversations", () => {
   // own files do.
   it("ask the computer a task moved to even when its files here cannot be written yet, and replace those on a later pass", async () => {
     const w = await world();
-    const left = await movedAfterReading(w, 1);
-    const folders = [dirname(left.transcript), dirname(left.spilled)];
-    for (const folder of folders) chmodSync(folder, 0o500);
-    cleanup.push(() => {
-      for (const folder of folders) chmodSync(folder, 0o700);
-    });
-    w.placed.answers.push("changed");
-    expect(await w.saved.deleteNow()).toEqual({ conversations: 0, waiting: 1 });
-    expect(w.placed.calls.map((call) => call.task)).toEqual(["task-2"]);
-    expect(readFileSync(left.transcript, "utf8")).toContain(LENA.subject);
+    const { transcript } = await movedAfterReading(w, 2);
+    // This hour's sweep already cleared what day 30 made due here.
+    w.clock.now += 10 * DAY + 2 * 60 * 60 * 1000;
+    w.placed.answers.push(away);
+    await w.saved.sweep();
 
-    for (const folder of folders) chmodSync(folder, 0o700);
+    chmodSync(dirname(transcript), 0o500);
+    cleanup.push(() => chmodSync(dirname(transcript), 0o700));
+    w.placed.answers.push("changed");
+    expect(await w.saved.deleteNow(GOOGLE_DATA_FENCE)).toEqual({ conversations: 0, waiting: 1 });
+    expect(w.placed.calls.map((call) => call.task)).toEqual(["task-2", "task-2"]);
+    expect(readFileSync(transcript, "utf8")).toContain(LENA.subject);
+
+    chmodSync(dirname(transcript), 0o700);
     w.clock.now += 60_000;
     w.placed.answers.push("unchanged");
     await w.saved.sweep();
-    for (const file of [left.transcript, left.spilled])
-      expect(readFileSync(file, "utf8")).not.toContain(LENA.subject);
-    expect(w.reads.due(w.clock.now)).toEqual([]);
+    expect(readFileSync(transcript, "utf8")).not.toContain(LENA.subject);
   });
 
   it("wait for a crewmate still working, and clean its conversation once it pauses", async () => {

@@ -339,8 +339,8 @@ export class SavedOutsideData {
    *
    * A task whose computer is away is visited every minute, so once these are
    * clear they are read again only in a later hour of the ledger, or on a
-   * delete. A failure here is logged and tried again, and never keeps that
-   * computer from being asked.
+   * delete. A failure here is logged and tried again, whatever this hour
+   * cleared before it, and never keeps that computer from being asked.
    */
   private async clearLeftHere(
     reader: string,
@@ -357,6 +357,7 @@ export class SavedOutsideData {
       for (const file of clientFiles(conversation, await claude()))
         replaced += await rewrite(file, dueRule(due.kinds), due.legacy);
     } catch (error) {
+      this.leftClearedTo.delete(reader);
       this.options.log(
         `[outside-data] ${reader}, left here: ${error instanceof Error ? error.message : String(error)}`,
       );
