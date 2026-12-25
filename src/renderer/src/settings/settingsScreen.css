@@ -93,9 +93,11 @@
 
 /* Settings → Panels (design skill components/core/PanelsSettings.prompt.md):
    one column a rail wide or wider for each rail, side by side while both
-   fit; each group a list in a hairline box, its rows parted by hairlines. */
+   fit; each group a list in a hairline box, its rows parted by hairlines.
+   336px, not a rail's 300px floor: a row here also holds its state, Projects
+   and a switch, and Polish needs 326px for Activity's, folded. */
 [data-panels-rails] {
-  grid-template-columns: repeat(auto-fit, minmax(var(--rail-width), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(max(var(--rail-width), 336px), 1fr));
 }
 [data-panels-group] {
   border: 1px solid var(--line-1);
