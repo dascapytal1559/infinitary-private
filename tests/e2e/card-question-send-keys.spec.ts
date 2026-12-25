@@ -11,13 +11,14 @@ import { focusOn, frameHoldsWindowFocus, pressKey, pressWindowKey, typeInto } fr
  * The send key from a card's question (INF-11167's approved plan, the reply
  * option, answering outside request #429): ⌘Enter, or Ctrl+Enter on Linux
  * and Windows, pressed in a question of the shown card's body sends what
- * Chat sends as a reply that never closes the card. With nothing picked
- * and nothing typed it puts the caret in the card's field; with the field
- * empty it sends the answers alone. Only the person's own press counts: a
- * key the body's script made or used, or an offer no press stands behind,
- * sends nothing, and a script cannot hold the bridge's offer back. Enter
- * keeps its jobs. The card answered is the one the stage prepared behind
- * another card and showed in place once that card closed (docs/renderer.md).
+ * the field's Send arrow sends, as a reply that never closes the card. With
+ * nothing picked and nothing typed it puts the caret in the card's field;
+ * with the field empty it sends the answers alone. Only the person's own
+ * press counts: a key the body's script made or used, or an offer no press
+ * stands behind, sends nothing, and a script cannot hold the bridge's offer
+ * back. Enter keeps its jobs. The card answered is the one the stage
+ * prepared behind another card and showed in place once that card closed
+ * (docs/renderer.md).
  *
  * Through the real path: native keys through the main process, the real
  * bridge in the card's frame, the real window and the real core, which
@@ -121,14 +122,14 @@ test("the send key in a card's question sends a reply, and only the person's own
     };
 
     await test.step("with nothing changed and nothing typed, the caret goes to the card's field", async () => {
-      // Chat names ⏎ for its own field, and the send key while focus rests on a question.
-      const chatAtRest = (await reply.send.textContent()) ?? "";
+      // Send names Enter for its own field, and the send key while focus rests on a question.
+      await expect(reply.send).toHaveAttribute("aria-keyshortcuts", "Enter");
       await inQuestion("#line");
-      await expect(reply.send).not.toHaveText(chatAtRest);
+      await expect(reply.send).toHaveAttribute("aria-keyshortcuts", /^(Meta|Control)\+Enter$/);
       await sendKey("#line");
       await expect(reply.field).toBeFocused();
       await expect(captainRows).toHaveCount(0);
-      await expect(reply.send).toHaveText(chatAtRest);
+      await expect(reply.send).toHaveAttribute("aria-keyshortcuts", "Enter");
     });
 
     await test.step("Enter in a box of lines adds a line and sends nothing", async () => {
