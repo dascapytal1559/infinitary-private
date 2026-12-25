@@ -35,6 +35,7 @@ import { BuildRows } from "./buildRows";
 import { CaptainOverrides } from "./captainOverrides";
 import { CardActions } from "./cardActions";
 import { FIRSTMATE_CARD_PREFIX, type OwnCardWrite } from "./cardEmit";
+import type { FoldMark } from "./cardFold";
 import { CardService } from "./cardService";
 import { CostLimits } from "./costLimits";
 import { CrewBrief } from "./crewBrief";
@@ -359,7 +360,7 @@ export class CrewSupervisor {
       },
       ruleNotes: () => this.ruleNotes,
       bypassesSupervision: (taskId) => this.bypassesSupervision(taskId),
-      closeCard: (cardId, actor, reason) => this.closeCard(cardId, actor, reason),
+      closeCard: (cardId, actor, reason, fold) => this.closeCard(cardId, actor, reason, fold),
       openReviewOf: (builderId) => this.reviewReads.openReviewOf(builderId),
       policiesChanged: (taskId, edits, before) => this.policiesChanged(taskId, edits, before),
       refreshReview: (task, rows, held) => this.reviewReads.refreshReview(task, rows, held),
@@ -1247,6 +1248,7 @@ export class CrewSupervisor {
     cardId: string,
     actor: { kind: "firstmate" } | { kind: "crewmate"; taskId: string },
     reason?: string,
+    fold?: FoldMark,
   ): string {
     // A decision its crewmate withdraws ends with none of its actions
     // chosen; the turn's report wake names it (INF-2828). close throws on
@@ -1254,7 +1256,7 @@ export class CrewSupervisor {
     const author = actor.kind === "crewmate" ? actor.taskId : undefined;
     const id = cardId.trim();
     const card = author ? this.cards.get(id) : undefined;
-    const close = (within: () => void) => this.cards.close(cardId, actor, reason, within);
+    const close = (within: () => void) => this.cards.close(cardId, actor, reason, within, fold);
     const result = this.integrationAsks.closeUnchosen(author, id, "crewmate", close);
     if (author && card && card.actions.length > 0)
       this.tasks.get(author)?.withdrawnThisTurn.push({

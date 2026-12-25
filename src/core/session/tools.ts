@@ -45,6 +45,7 @@ import type { TaskIntegrations } from "../integrations";
 import type { RecordInput } from "../knowledge/writes";
 import type { PanelCaptureResult, PanelPlaceResult } from "../personal/personalExtensions";
 import type { MediaProbe, TypefaceProbe } from "../pi/cardImages";
+import type { CloseCardInput } from "../pi/cardTool";
 import type { SecretsCatalog, UseComputer } from "../secrets/requests";
 import type { AgentSqlInput } from "../sql/agentSql";
 import type { CardRefusal, CardRefusalReason } from "../storage/taskRecords";
@@ -485,10 +486,7 @@ export type CrewmateToolDelegate = {
    */
   onCardRefused?: (refusal: Omit<CardRefusal, "at">) => void;
   /** Dismiss a card this crewmate emitted. Unknown or foreign ids must throw. */
-  onCloseCard?: (
-    input: { cardId: string; reason?: string },
-    signal?: AbortSignal,
-  ) => Awaitable<string>;
+  onCloseCard?: (input: CloseCardInput, signal?: AbortSignal) => Awaitable<string>;
   /** File a follow-up under this crewmate's task (P2). Returns the tool text. */
   onFollowup?: (input: FollowupInput, signal?: AbortSignal) => Awaitable<string>;
   /**

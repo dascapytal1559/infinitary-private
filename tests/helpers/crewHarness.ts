@@ -838,7 +838,7 @@ export function setup(crewmate: FakeCrewmate, extras: SetupExtras = {}) {
       cardDrafts.prefill(cardId, lifecycle, answers);
     },
     emptyCardField: (cardId) => cardDrafts.replied(cardId),
-    keptCardDraft: (cardId) => cardDrafts.kept(cardId),
+    keptCardDraft: (cardId, captainsOnly) => cardDrafts.kept(cardId, captainsOnly),
     giveBackCardDraft: (cardId, lifecycle, draft) =>
       void cardDrafts.giveBack(cardId, lifecycle, draft),
   });

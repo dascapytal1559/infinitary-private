@@ -53,6 +53,7 @@ import { cardAskedOf } from "../tasks/taskOrigin";
 import { CardEmits, cardEmitter, FIRSTMATE_CARD_PREFIX, type OwnCardWrite } from "./cardEmit";
 import { CardEvidence, type CardInteractionEvidence } from "./cardEvidence";
 import { CardFactsRefresh } from "./cardFactsRefresh";
+import { cardFold, type FoldMark } from "./cardFold";
 import { cardPlaceOf } from "./cardPlace";
 import { cardHostMarks } from "./cardProjects";
 import { CardRelease } from "./cardRelease";
@@ -1082,6 +1083,7 @@ export class CardService {
     actor: { kind: "firstmate" } | { kind: "crewmate"; taskId: string },
     reason?: string,
     within?: () => void,
+    mark?: FoldMark,
   ): string {
     const id = cardId.trim();
     if (!id) throw new Error("card_id is required.");
@@ -1127,13 +1129,19 @@ export class CardService {
     const stepRefusal =
       actor.kind === "firstmate" ? this.requiredActions.firstmateCloseRefusal(card) : undefined;
     if (stepRefusal) throw new Error(seatWords(stepRefusal));
+    const fold = cardFold(actor, card, mark, {
+      open: (into) => this.cards.get(into),
+      store: this.host.cardStore,
+      thread: () => this.thread(id).messages,
+      unsent: () => this.host.keptDraft?.(id, true) !== undefined,
+    });
     const why = reason?.trim() || "closed";
     const shown = this.snapshot().find((entry) => entry.id === id);
     let observation: string | undefined;
     let kept: Card | undefined;
     this.host.tasks.together(() => {
       this.host.cardStore.resolve(id, why);
-      kept = this.ended.end(shown, actor.kind, reason, this.host.now());
+      if (!fold?.leaves) kept = this.ended.end(shown, actor.kind, reason, this.host.now());
       observation = this.evidence.noteExit(card, actor.kind, "tool", {
         reason: "author-withdrawal",
         ...(reason?.trim() ? { note: why } : {}),
@@ -1154,7 +1162,7 @@ export class CardService {
     );
     this.scheduleBroadcast();
     const decision = card.actions.length > 0 ? ` ${WITHDRAWN_UNCHOSEN}` : "";
-    return `Closed card "${card.title}" (${id}).${decision}${kept ? ` ${ENDED_STAYS}` : ""}`;
+    return `Closed card "${card.title}" (${id}).${decision}${kept ? ` ${ENDED_STAYS}` : ""}${fold?.told(!!kept) ?? ""}`;
   }
 
   /** A closed card as the captain last saw it, read-only (FI3-579); never changes anything. */

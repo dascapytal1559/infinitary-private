@@ -778,7 +778,10 @@ export function buildFirstmateTools(
         if (ask.turnState === "open" && !host.holdsWords(ask.id)) return false;
         return ending.waitingCard(thread)?.id === input.cardId;
       });
-      const closed = supervisor.closeCard(input.cardId, { kind: "firstmate" }, input.reason);
+      const closed = supervisor.closeCard(input.cardId, { kind: "firstmate" }, input.reason, {
+        into: input.foldedInto,
+        answersMessage: input.answersMessage,
+      });
       const left = waiting.flatMap((thread) => {
         const now = ending.thread(thread.ask.id);
         return now && ending.state(now).kind === "missing" ? [now.ask] : [];

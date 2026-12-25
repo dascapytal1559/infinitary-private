@@ -1225,6 +1225,25 @@ A crewmate's sign-off (`reply` with `signs_off`, `docs/card-threads.md` "Signing
 A decision its author marked as settled by the captain's reply (`settles`, `docs/card-threads.md` "Settled by your reply") ends the same way, its ended line "Settled by your reply" with the author's words in place of the withdrawal's (`settledLineOf`).
 `close_card`'s reason is the line the captain reads, so its parameter asks for one plain line written for them, and its answer says when the card stays up.
 
+### A card folded into another
+
+A card its author folds into another because the captain asked leaves their stack by itself; every other ended card still waits for Close.
+`close_card` takes two optional fields, used together: `folded_into`, the card that now holds the content, and `answers_message`, the number of the captain's message asking for the fold.
+The author revises the receiving card first, then closes each folded one with both.
+Whether the captain's words ask for a fold is the author's judgment, and the host checks typed facts only (`foldRefusal`, `src/core/orchestrator/cardFold.ts`):
+
+- `folded_into` is another card, open and not put aside; one held until its author's turn ends counts as open.
+- The message is the captain's, on that card or another card by the same author, and written since the folded card opened.
+
+A wrong or lone field is refused in words that say what passes, or to leave the mark out, and the card stays open.
+The mark answers nothing: the captain's message is still answered with `reply`.
+
+The captain's words keep a card up.
+When the folded card has a reply of the captain's on this showing, or anything they picked or typed and did not send, it stays marked ended as any withdrawal does, and the author is told so.
+The draft is read before the card resolves, since resolving deletes it, and a Recommend defaults pick the captain never touched is not theirs (`CardDrafts.kept`).
+Otherwise `EndedCards` keeps nothing and the card leaves; its past card still reads "Withdrawn by its author", with the reason and the thread.
+An ask typed in the main message box has no message number, so a fold it asks for leaves the cards marked ended.
+
 ## A card places the gate
 
 A card with actions is a captain decision, so it is on the record the way every captain decision is (the owner's call 3 on the primitives review, 2026-09-26: "every card with actions places the captain gate on its task; host cards file an operation task").
