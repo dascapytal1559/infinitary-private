@@ -1,6 +1,6 @@
 {
   "noticeAskInProject": "{ask} · {project}",
-  "noticePriority": "우선",
+  "noticePriority": "긴급",
   "noticeReadyToMerge": "병합 준비 완료",
   "noticeReply": "답장"
 }

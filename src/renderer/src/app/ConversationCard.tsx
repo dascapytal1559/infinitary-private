@@ -22,8 +22,8 @@ import {
 import { useCardFind } from "../cards/cardFind";
 import { useCardReadingPlace } from "../cards/cardReadingPlace";
 import { SentRows } from "../cards/SentRows";
-import { ResponseCard } from "../design/cards/ResponseCard";
-import { Badge, type BadgeTone } from "../design/core/Badge";
+import { cardKindChip, ResponseCard } from "../design/cards/ResponseCard";
+import { Badge } from "../design/core/Badge";
 import { GroupedPills } from "../design/core/GroupedPills";
 import { standsAtEnd, useWindowedRows } from "../design/core/windowedRows";
 import { focusWithRing } from "../design/focus";
@@ -130,12 +130,6 @@ function dayWords(at: number, now: number): string {
 
 const timeWords = (at: number) => formatTime(at, { hour: "numeric", minute: "2-digit" });
 
-const CHIP: Record<RoundCard["presentation"], { tone: BadgeTone; label: () => string }> = {
-  note: { tone: "neutral", label: () => m.uiCardKindNote() },
-  decision: { tone: "accent", label: () => m.uiCardKindDecision() },
-  attention: { tone: "danger", label: () => m.uiCardKindAttention() },
-};
-
 const openCard = (cardId: string) => useShellStore.getState().openCardFromConversation(cardId);
 
 /**
@@ -164,7 +158,7 @@ function CardTile({
   card: Pick<RoundCard, "id" | "title" | "presentation" | "taskKey">;
   onOpen: (cardId: string) => void;
 }) {
-  const chip = CHIP[card.presentation];
+  const chip = cardKindChip(card.presentation);
   return (
     <button
       type="button"
@@ -174,7 +168,7 @@ function CardTile({
       onKeyDown={stepTiles}
     >
       <Badge tone={chip.tone} dot style={{ flexShrink: 0 }}>
-        {chip.label()}
+        {chip.label}
       </Badge>
       <span className="conversation-tile-title">{card.title}</span>
       {card.taskKey && <span className="conversation-tile-key">{card.taskKey}</span>}

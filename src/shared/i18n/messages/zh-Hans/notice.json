@@ -1,6 +1,6 @@
 {
   "noticeAskInProject": "{ask} · {project}",
-  "noticePriority": "优先",
+  "noticePriority": "紧急",
   "noticeReadyToMerge": "可以合并",
   "noticeReply": "回复"
 }

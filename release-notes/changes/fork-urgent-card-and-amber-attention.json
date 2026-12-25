@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "fork-urgent-card-and-amber-attention",
+      "kind": "improvement",
+      "title": "An urgent card",
+      "body": "The card your first mate puts first now reads Urgent, in red, and is kept for an outage, harm or a break-in that cannot wait until morning, or for what you asked to be alerted about; Attention is now amber on your computer, iPhone and iPad, and the notification choice reads Urgent cards only.",
+      "area": "fork",
+      "noPicture": "A fork build's note shows no pictures.",
+      "noDocsSite": "This fork publishes no help site.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

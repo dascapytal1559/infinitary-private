@@ -3667,7 +3667,7 @@
         <item quantity="other">ほかに提供されたモデル%1$s個にはレベルがありません</item>
     </plurals>
     <string name="noticeAskInProject">%1$s · %2$s</string>
-    <string name="noticePriority">最優先</string>
+    <string name="noticePriority">緊急</string>
     <string name="noticeReadyToMerge">マージの準備完了</string>
     <string name="noticeReply">返信</string>
     <string name="nowPanelAllTags">すべてのタグ</string>
@@ -4364,9 +4364,9 @@
     <string name="phonePromptPhotosAdd">カードのファイルの画像やビデオを、選んだときに Infinitary が写真に保存します。</string>
     <string name="phonePushAskLine">%1$s は、新しいカードと返信のたびにこの %2$s へ通知を送ります。通知はエンドツーエンドで暗号化されるため、読めるのはこの %2$s だけです。Infinitary Labs と Apple にわかるのは通知が届いたことだけで、内容はわかりません。</string>
     <string name="phonePushAskLineGoogle">%1$s は、新しいカードと返信のたびにこのスマートフォンへ通知を送ります。通知はエンドツーエンドで暗号化されるため、読めるのはこのスマートフォンだけです。Infinitary Labs と Google にわかるのは通知が届いたことだけで、内容はわかりません。</string>
-    <string name="phonePushAskLinePriority">%1$s は、新しい最優先カードとシークレットの使用依頼のたびにこの %2$s へ通知を送ります。通知はエンドツーエンドで暗号化されるため、読めるのはこの %2$s だけです。Infinitary Labs と Apple にわかるのは通知が届いたことだけで、内容はわかりません。</string>
+    <string name="phonePushAskLinePriority">%1$s は、新しい緊急カードとシークレットの使用依頼のたびにこの %2$s へ通知を送ります。通知はエンドツーエンドで暗号化されるため、読めるのはこの %2$s だけです。Infinitary Labs と Apple にわかるのは通知が届いたことだけで、内容はわかりません。</string>
     <string name="phonePushAskTitle">カードごとに通知を受け取りますか？</string>
-    <string name="phonePushAskTitlePriority">最優先カードごとに通知を受け取りますか？</string>
+    <string name="phonePushAskTitlePriority">緊急カードごとに通知を受け取りますか？</string>
     <string name="phonePushCardReady">カードが届いています</string>
     <string name="phonePushChannel">カード</string>
     <string name="phonePushNotNow">今はしない</string>
@@ -4726,11 +4726,11 @@
     <string name="phoneSettingsNotificationsChosenOff">この %2$s でオフにしているため、%1$s からは何も送られません。</string>
     <string name="phoneSettingsNotificationsNeedPlay">オフ：通知には Google Play 開発者サービスが必要ですが、この %1$s にはありません。</string>
     <string name="phoneSettingsNotificationsNotAsked">オフです。オンにすると、Infinitary を閉じている間も %1$s からの新しいカードと返信が表示されます。</string>
-    <string name="phoneSettingsNotificationsNotAskedPriority">オフです。オンにすると、Infinitary を閉じている間も %1$s からの新しい最優先カードとシークレットの使用依頼が表示されます。</string>
+    <string name="phoneSettingsNotificationsNotAskedPriority">オフです。オンにすると、Infinitary を閉じている間も %1$s からの新しい緊急カードとシークレットの使用依頼が表示されます。</string>
     <string name="phoneSettingsNotificationsOff">この %2$s の設定でオフになっているため、%1$s からは何も送られません。</string>
     <string name="phoneSettingsNotificationsOn">オンです。Infinitary を閉じている間も、%1$s からの新しいカードと返信がこの %2$s に届きます。</string>
     <string name="phoneSettingsNotificationsOpen">設定で変更</string>
-    <string name="phoneSettingsNotificationsPriority">オンです。Infinitary を閉じている間も、%1$s からの新しい最優先カードとシークレットの使用依頼がこの %2$s に届きます。</string>
+    <string name="phoneSettingsNotificationsPriority">オンです。Infinitary を閉じている間も、%1$s からの新しい緊急カードとシークレットの使用依頼がこの %2$s に届きます。</string>
     <string name="phoneSettingsNotificationsUpdate">ここでカードごとに通知を受け取るには、%1$s の Infinitary をアップデートしてください。</string>
     <string name="phoneSettingsPencilTop">Apple Pencil 用にメッセージ欄を移動</string>
     <string name="phoneSettingsPencilTopScope">Apple Pencil で書くと、この iPad はメッセージ欄を上部に移動し、書くための余白を空けます。指やキーボードを使うと元に戻ります。この iPad でのみ設定されます。</string>
@@ -7620,10 +7620,10 @@
     <string name="settingsGeneralModelDescription">一等航海士自身が応答に使うモデルです。「自動」はサブスクリプション全体で、難しいタスク向け、普通、オンデマンド、簡単の順にモデルを試します。変更は次に手が空いたときに反映されます。</string>
     <string name="settingsGeneralModelStranded">%1$s — 一等航海士を実行できません</string>
     <string name="settingsGeneralNotify">一等航海士が呼んでいるときに通知</string>
-    <string name="settingsGeneralNotifyDescription">ウインドウがバックグラウンドにあるとき、コンピューターに通知します。音が鳴るのは最優先カードだけです。スマートフォンとタブレットはそれぞれの通知設定に従います。</string>
+    <string name="settingsGeneralNotifyDescription">ウインドウがバックグラウンドにあるとき、コンピューターに通知します。音が鳴るのは緊急カードだけです。スマートフォンとタブレットはそれぞれの通知設定に従います。</string>
     <string name="settingsGeneralNotifyEvery">すべてのカード</string>
     <string name="settingsGeneralNotifyOff">オフ</string>
-    <string name="settingsGeneralNotifyPriority">最優先カードのみ</string>
+    <string name="settingsGeneralNotifyPriority">緊急カードのみ</string>
     <string name="settingsGeneralNotifyRefused">macOS がこのコンピューターで Infinitary の通知をブロックしています。システム設定の「通知」&gt;「Infinitary」で「通知を許可」をオンにしてください。</string>
     <string name="settingsGeneralNotifyRefusedWindows">Windows がこのコンピューターで Infinitary の通知をブロックしています。Windows の設定の「システム」&gt;「通知」でオンにしてください。</string>
     <string name="settingsGeneralNotifyUnread">macOS がこのコンピューターで Infinitary の通知を表示するかどうかを読み取れませんでした。システム設定の「通知」&gt;「Infinitary」で「通知を許可」を確認してください。</string>
@@ -10435,7 +10435,7 @@
     <string name="uiCardKindDecision">判断</string>
     <string name="uiCardKindEnded">終了</string>
     <string name="uiCardKindNote">お知らせ</string>
-    <string name="uiCardKindPriority">最優先</string>
+    <string name="uiCardKindPriority">緊急</string>
     <string name="uiCardKindTask">タスク</string>
     <plurals name="uiCardListAside">
         <item quantity="other">脇に置いたカード %1$s枚</item>

@@ -21,7 +21,7 @@
   "uiCardKindDecision": "判断",
   "uiCardKindEnded": "終了",
   "uiCardKindNote": "お知らせ",
-  "uiCardKindPriority": "最優先",
+  "uiCardKindPriority": "緊急",
   "uiCardKindTask": "タスク",
   "uiCardListAside": {
     "plural": "count",

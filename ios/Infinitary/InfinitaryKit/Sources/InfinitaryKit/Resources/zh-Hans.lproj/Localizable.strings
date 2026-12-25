@@ -3286,7 +3286,7 @@
 "modelWhyStepKind" = "1 类型";
 "modelWhyStepModel" = "3 模型";
 "noticeAskInProject" = "%1$@ · %2$@";
-"noticePriority" = "优先";
+"noticePriority" = "紧急";
 "noticeReadyToMerge" = "可以合并";
 "noticeReply" = "回复";
 "nowPanelAllTags" = "所有标签";
@@ -3926,9 +3926,9 @@
 "phonePromptPhotosAdd" = "在你选择时，Infinitary 会把卡片文件中的图片或视频存储到你的照片中。";
 "phonePushAskLine" = "每有新卡片或回复，%1$@ 都会给这台 %2$@ 发一条通知。通知经过端到端加密，只有这台 %2$@ 能读取。Infinitary Labs 和 Apple 只能知道有通知送达，永远看不到内容。";
 "phonePushAskLineGoogle" = "每有新卡片或回复，%1$@ 都会给这台手机发一条通知。通知经过端到端加密，只有这台手机能读取。Infinitary Labs 和 Google 只能知道有通知送达，永远看不到内容。";
-"phonePushAskLinePriority" = "每有新的优先卡片或使用机密的请求，%1$@ 都会给这台 %2$@ 发一条通知。通知经过端到端加密，只有这台 %2$@ 能读取。Infinitary Labs 和 Apple 只能知道有通知送达，永远看不到内容。";
+"phonePushAskLinePriority" = "每有新的紧急卡片或使用机密的请求，%1$@ 都会给这台 %2$@ 发一条通知。通知经过端到端加密，只有这台 %2$@ 能读取。Infinitary Labs 和 Apple 只能知道有通知送达，永远看不到内容。";
 "phonePushAskTitle" = "每张卡片都发通知吗？";
-"phonePushAskTitlePriority" = "每张优先卡片都发通知吗？";
+"phonePushAskTitlePriority" = "每张紧急卡片都发通知吗？";
 "phonePushCardReady" = "有一张卡片已就绪";
 "phonePushChannel" = "卡片";
 "phonePushNotNow" = "暂不";
@@ -4237,11 +4237,11 @@
 "phoneSettingsNotificationsChosenOff" = "已在这台 %2$@ 上关闭，所以 %1$@ 不会给它发送任何通知。";
 "phoneSettingsNotificationsNeedPlay" = "已关闭：通知需要 Google Play 服务，而这台 %1$@ 没有。";
 "phoneSettingsNotificationsNotAsked" = "已关闭。打开后，即使 Infinitary 没有打开，也能看到来自 %1$@ 的每张新卡片和回复。";
-"phoneSettingsNotificationsNotAskedPriority" = "已关闭。打开后，即使 Infinitary 没有打开，也能看到来自 %1$@ 的每张新优先卡片和每个使用机密的请求。";
+"phoneSettingsNotificationsNotAskedPriority" = "已关闭。打开后，即使 Infinitary 没有打开，也能看到来自 %1$@ 的每张新的紧急卡片和每个使用机密的请求。";
 "phoneSettingsNotificationsOff" = "已在这台 %2$@ 的“设置”中关闭，所以 %1$@ 不会给它发送任何通知。";
 "phoneSettingsNotificationsOn" = "已打开。即使 Infinitary 没有打开，来自 %1$@ 的每张新卡片和回复也会送到这台 %2$@。";
 "phoneSettingsNotificationsOpen" = "在设置中更改";
-"phoneSettingsNotificationsPriority" = "已打开。即使 Infinitary 没有打开，来自 %1$@ 的每张新优先卡片和每个使用机密的请求也会送到这台 %2$@。";
+"phoneSettingsNotificationsPriority" = "已打开。即使 Infinitary 没有打开，来自 %1$@ 的每张新的紧急卡片和每个使用机密的请求也会送到这台 %2$@。";
 "phoneSettingsNotificationsUpdate" = "在 %1$@ 上更新 Infinitary，才能在这里收到每张卡片的通知。";
 "phoneSettingsPencilTop" = "为 Apple Pencil 移动消息框";
 "phoneSettingsPencilTopScope" = "使用 Apple Pencil 时，这台 iPad 会把消息框移到顶部并留出书写空间。用手指或键盘时会移回原处。仅在这台 iPad 上设置。";
@@ -6807,10 +6807,10 @@
 "settingsGeneralModelDescription" = "你的大副自己回答时使用的模型。“自动”会在你的订阅中依次尝试用于困难任务的模型，然后是普通、按需，最后是简单；更改会在下一次空闲时生效。";
 "settingsGeneralModelStranded" = "%1$@——无法运行你的大副";
 "settingsGeneralNotify" = "大副需要我时通知我";
-"settingsGeneralNotifyDescription" = "窗口在后台时，在你的电脑上通知你。只有优先卡片会发出声音。手机和平板电脑按各自的通知设置提醒。";
+"settingsGeneralNotifyDescription" = "窗口在后台时，在你的电脑上通知你。只有紧急卡片会发出声音。手机和平板电脑按各自的通知设置提醒。";
 "settingsGeneralNotifyEvery" = "所有卡片";
 "settingsGeneralNotifyOff" = "关闭";
-"settingsGeneralNotifyPriority" = "仅优先卡片";
+"settingsGeneralNotifyPriority" = "仅紧急卡片";
 "settingsGeneralNotifyRefused" = "macOS 正在这台电脑上阻止 Infinitary 的通知。请在“系统设置”的“通知”›“Infinitary”中开启“允许通知”。";
 "settingsGeneralNotifyRefusedWindows" = "Windows 正在这台电脑上阻止 Infinitary 的通知。请在 Windows“设置”的“系统”›“通知”中开启。";
 "settingsGeneralNotifyUnread" = "Infinitary 无法读取 macOS 是否在这台电脑上显示它的通知。请在“系统设置”的“通知”›“Infinitary”中查看“允许通知”。";
@@ -9382,7 +9382,7 @@
 "uiCardKindDecision" = "决定";
 "uiCardKindEnded" = "已结束";
 "uiCardKindNote" = "便笺";
-"uiCardKindPriority" = "优先";
+"uiCardKindPriority" = "紧急";
 "uiCardKindTask" = "任务";
 "uiCardListLabel" = "等你处理的卡片";
 "uiCardListShow" = "列表";

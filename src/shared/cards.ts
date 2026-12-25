@@ -720,9 +720,9 @@ export const cardSchema = z.strictObject({
   /** Higher shows first in the stack; the task rank orders one priority (`compareStack`). */
   priority: z.number(),
   /**
-   * The first mate declared the card needs the captain within minutes
-   * (`emit_card`'s `priority`; `cards.priority_card`): it sits ahead of every
-   * card without it whatever their `priority`, carries the Priority chip,
+   * The first mate marked the card urgent (`emit_card`'s `priority`;
+   * `cards.priority_card`): it sits ahead of every card without it whatever
+   * their `priority`, carries the Urgent chip,
    * sounds on the Mac and pushes to phones at once. Absent on every other card.
    */
   priorityCard: z.literal(true).optional(),

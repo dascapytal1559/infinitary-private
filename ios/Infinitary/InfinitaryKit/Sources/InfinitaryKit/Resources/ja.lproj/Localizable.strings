@@ -3286,7 +3286,7 @@
 "modelWhyStepKind" = "1 種類";
 "modelWhyStepModel" = "3 モデル";
 "noticeAskInProject" = "%1$@ · %2$@";
-"noticePriority" = "最優先";
+"noticePriority" = "緊急";
 "noticeReadyToMerge" = "マージの準備完了";
 "noticeReply" = "返信";
 "nowPanelAllTags" = "すべてのタグ";
@@ -3926,9 +3926,9 @@
 "phonePromptPhotosAdd" = "カードのファイルの画像やビデオを、選んだときに Infinitary が写真に保存します。";
 "phonePushAskLine" = "%1$@ は、新しいカードと返信のたびにこの %2$@ へ通知を送ります。通知はエンドツーエンドで暗号化されるため、読めるのはこの %2$@ だけです。Infinitary Labs と Apple にわかるのは通知が届いたことだけで、内容はわかりません。";
 "phonePushAskLineGoogle" = "%1$@ は、新しいカードと返信のたびにこのスマートフォンへ通知を送ります。通知はエンドツーエンドで暗号化されるため、読めるのはこのスマートフォンだけです。Infinitary Labs と Google にわかるのは通知が届いたことだけで、内容はわかりません。";
-"phonePushAskLinePriority" = "%1$@ は、新しい最優先カードとシークレットの使用依頼のたびにこの %2$@ へ通知を送ります。通知はエンドツーエンドで暗号化されるため、読めるのはこの %2$@ だけです。Infinitary Labs と Apple にわかるのは通知が届いたことだけで、内容はわかりません。";
+"phonePushAskLinePriority" = "%1$@ は、新しい緊急カードとシークレットの使用依頼のたびにこの %2$@ へ通知を送ります。通知はエンドツーエンドで暗号化されるため、読めるのはこの %2$@ だけです。Infinitary Labs と Apple にわかるのは通知が届いたことだけで、内容はわかりません。";
 "phonePushAskTitle" = "カードごとに通知を受け取りますか？";
-"phonePushAskTitlePriority" = "最優先カードごとに通知を受け取りますか？";
+"phonePushAskTitlePriority" = "緊急カードごとに通知を受け取りますか？";
 "phonePushCardReady" = "カードが届いています";
 "phonePushChannel" = "カード";
 "phonePushNotNow" = "今はしない";
@@ -4237,11 +4237,11 @@
 "phoneSettingsNotificationsChosenOff" = "この %2$@ でオフにしているため、%1$@ からは何も送られません。";
 "phoneSettingsNotificationsNeedPlay" = "オフ：通知には Google Play 開発者サービスが必要ですが、この %1$@ にはありません。";
 "phoneSettingsNotificationsNotAsked" = "オフです。オンにすると、Infinitary を閉じている間も %1$@ からの新しいカードと返信が表示されます。";
-"phoneSettingsNotificationsNotAskedPriority" = "オフです。オンにすると、Infinitary を閉じている間も %1$@ からの新しい最優先カードとシークレットの使用依頼が表示されます。";
+"phoneSettingsNotificationsNotAskedPriority" = "オフです。オンにすると、Infinitary を閉じている間も %1$@ からの新しい緊急カードとシークレットの使用依頼が表示されます。";
 "phoneSettingsNotificationsOff" = "この %2$@ の設定でオフになっているため、%1$@ からは何も送られません。";
 "phoneSettingsNotificationsOn" = "オンです。Infinitary を閉じている間も、%1$@ からの新しいカードと返信がこの %2$@ に届きます。";
 "phoneSettingsNotificationsOpen" = "設定で変更";
-"phoneSettingsNotificationsPriority" = "オンです。Infinitary を閉じている間も、%1$@ からの新しい最優先カードとシークレットの使用依頼がこの %2$@ に届きます。";
+"phoneSettingsNotificationsPriority" = "オンです。Infinitary を閉じている間も、%1$@ からの新しい緊急カードとシークレットの使用依頼がこの %2$@ に届きます。";
 "phoneSettingsNotificationsUpdate" = "ここでカードごとに通知を受け取るには、%1$@ の Infinitary をアップデートしてください。";
 "phoneSettingsPencilTop" = "Apple Pencil 用にメッセージ欄を移動";
 "phoneSettingsPencilTopScope" = "Apple Pencil で書くと、この iPad はメッセージ欄を上部に移動し、書くための余白を空けます。指やキーボードを使うと元に戻ります。この iPad でのみ設定されます。";
@@ -6807,10 +6807,10 @@
 "settingsGeneralModelDescription" = "一等航海士自身が応答に使うモデルです。「自動」はサブスクリプション全体で、難しいタスク向け、普通、オンデマンド、簡単の順にモデルを試します。変更は次に手が空いたときに反映されます。";
 "settingsGeneralModelStranded" = "%1$@ — 一等航海士を実行できません";
 "settingsGeneralNotify" = "一等航海士が呼んでいるときに通知";
-"settingsGeneralNotifyDescription" = "ウインドウがバックグラウンドにあるとき、コンピューターに通知します。音が鳴るのは最優先カードだけです。スマートフォンとタブレットはそれぞれの通知設定に従います。";
+"settingsGeneralNotifyDescription" = "ウインドウがバックグラウンドにあるとき、コンピューターに通知します。音が鳴るのは緊急カードだけです。スマートフォンとタブレットはそれぞれの通知設定に従います。";
 "settingsGeneralNotifyEvery" = "すべてのカード";
 "settingsGeneralNotifyOff" = "オフ";
-"settingsGeneralNotifyPriority" = "最優先カードのみ";
+"settingsGeneralNotifyPriority" = "緊急カードのみ";
 "settingsGeneralNotifyRefused" = "macOS がこのコンピューターで Infinitary の通知をブロックしています。システム設定の「通知」>「Infinitary」で「通知を許可」をオンにしてください。";
 "settingsGeneralNotifyRefusedWindows" = "Windows がこのコンピューターで Infinitary の通知をブロックしています。Windows の設定の「システム」>「通知」でオンにしてください。";
 "settingsGeneralNotifyUnread" = "macOS がこのコンピューターで Infinitary の通知を表示するかどうかを読み取れませんでした。システム設定の「通知」>「Infinitary」で「通知を許可」を確認してください。";
@@ -9382,7 +9382,7 @@
 "uiCardKindDecision" = "判断";
 "uiCardKindEnded" = "終了";
 "uiCardKindNote" = "お知らせ";
-"uiCardKindPriority" = "最優先";
+"uiCardKindPriority" = "緊急";
 "uiCardKindTask" = "タスク";
 "uiCardListLabel" = "対応を待つカード";
 "uiCardListShow" = "リスト";

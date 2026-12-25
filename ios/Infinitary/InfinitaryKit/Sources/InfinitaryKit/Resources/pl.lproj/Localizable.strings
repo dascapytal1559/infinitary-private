@@ -3286,7 +3286,7 @@
 "modelWhyStepKind" = "1 Rodzaj";
 "modelWhyStepModel" = "3 Model";
 "noticeAskInProject" = "%1$@ · %2$@";
-"noticePriority" = "Priorytet";
+"noticePriority" = "Pilna";
 "noticeReadyToMerge" = "Gotowe do scalenia";
 "noticeReply" = "Odpowiedz";
 "nowPanelAllTags" = "Wszystkie etykiety";
@@ -3926,9 +3926,9 @@
 "phonePromptPhotosAdd" = "Infinitary zapisuje obraz lub wideo z pliku karty w twoich zdjęciach, gdy tak zdecydujesz.";
 "phonePushAskLine" = "Komputer %1$@ wysyła na to urządzenie (%2$@) powiadomienie o każdej nowej karcie i odpowiedzi. Są szyfrowane end-to-end, więc odczytać je może tylko to urządzenie. Infinitary Labs i Apple widzą, że powiadomienie przyszło, ale nigdy, co zawiera.";
 "phonePushAskLineGoogle" = "Komputer %1$@ wysyła na ten telefon powiadomienie o każdej nowej karcie i odpowiedzi. Są szyfrowane end-to-end, więc odczytać je może tylko ten telefon. Infinitary Labs i Google widzą, że powiadomienie przyszło, ale nigdy, co zawiera.";
-"phonePushAskLinePriority" = "Komputer %1$@ wysyła na to urządzenie (%2$@) powiadomienie o każdej nowej karcie priorytetowej i każdej prośbie o użycie sekretu. Są szyfrowane end-to-end, więc odczytać je może tylko to urządzenie. Infinitary Labs i Apple widzą, że powiadomienie przyszło, ale nigdy, co zawiera.";
+"phonePushAskLinePriority" = "Komputer %1$@ wysyła na to urządzenie (%2$@) powiadomienie o każdej nowej pilnej karcie i każdej prośbie o użycie sekretu. Są szyfrowane end-to-end, więc odczytać je może tylko to urządzenie. Infinitary Labs i Apple widzą, że powiadomienie przyszło, ale nigdy, co zawiera.";
 "phonePushAskTitle" = "Otrzymywać powiadomienie o każdej karcie?";
-"phonePushAskTitlePriority" = "Otrzymywać powiadomienie o każdej karcie priorytetowej?";
+"phonePushAskTitlePriority" = "Otrzymywać powiadomienie o każdej pilnej karcie?";
 "phonePushCardReady" = "Karta jest gotowa";
 "phonePushChannel" = "Karty";
 "phonePushNotNow" = "Nie teraz";
@@ -4237,11 +4237,11 @@
 "phoneSettingsNotificationsChosenOff" = "Wyłączone na urządzeniu %2$@, więc komputer %1$@ nie wysyła na nie żadnych.";
 "phoneSettingsNotificationsNeedPlay" = "Wyłączone: powiadomienia wymagają Usług Google Play, których to urządzenie (%1$@) nie ma.";
 "phoneSettingsNotificationsNotAsked" = "Wyłączone. Włącz je, aby widzieć każdą nową kartę i odpowiedź z komputera %1$@, gdy aplikacja Infinitary jest zamknięta.";
-"phoneSettingsNotificationsNotAskedPriority" = "Wyłączone. Włącz je, aby widzieć każdą nową kartę priorytetową z komputera %1$@ i każdą prośbę o użycie sekretu, gdy aplikacja Infinitary jest zamknięta.";
+"phoneSettingsNotificationsNotAskedPriority" = "Wyłączone. Włącz je, aby widzieć każdą nową pilną kartę z komputera %1$@ i każdą prośbę o użycie sekretu, gdy aplikacja Infinitary jest zamknięta.";
 "phoneSettingsNotificationsOff" = "Wyłączone w Ustawieniach urządzenia %2$@, więc komputer %1$@ nie wysyła na nie żadnych.";
 "phoneSettingsNotificationsOn" = "Włączone. Każda nowa karta i odpowiedź z komputera %1$@ dociera na urządzenie %2$@, gdy aplikacja Infinitary jest zamknięta.";
 "phoneSettingsNotificationsOpen" = "Zmień w Ustawieniach";
-"phoneSettingsNotificationsPriority" = "Włączone. Każda nowa karta priorytetowa z komputera %1$@ i każda prośba o użycie sekretu dociera na urządzenie %2$@, gdy aplikacja Infinitary jest zamknięta.";
+"phoneSettingsNotificationsPriority" = "Włączone. Każda nowa pilna karta z komputera %1$@ i każda prośba o użycie sekretu dociera na urządzenie %2$@, gdy aplikacja Infinitary jest zamknięta.";
 "phoneSettingsNotificationsUpdate" = "Zaktualizuj Infinitary na komputerze %1$@, aby dostawać tu powiadomienie o każdej karcie.";
 "phoneSettingsPencilTop" = "Przenoś pole wiadomości dla Apple Pencil";
 "phoneSettingsPencilTopScope" = "Przy pracy z Apple Pencil ten iPad przenosi pole wiadomości na górę i zostawia miejsce na pisanie. Palec lub klawiatura przywracają je na miejsce. Ustawiane tylko na tym iPadzie.";
@@ -6807,10 +6807,10 @@
 "settingsGeneralModelDescription" = "Model, którym odpowiada sam pierwszy oficer. Tryb Auto próbuje twoich modeli do zadań trudnych, potem zwykłych, modeli na żądanie i na końcu prostych, we wszystkich twoich subskrypcjach; zmiana zaczyna działać w najbliższej bezczynnej chwili.";
 "settingsGeneralModelStranded" = "%1$@ – nie może obsługiwać twojego pierwszego oficera";
 "settingsGeneralNotify" = "Powiadamiaj mnie, gdy pierwszy oficer mnie potrzebuje";
-"settingsGeneralNotifyDescription" = "Na twoich komputerach, gdy okno jest w tle. Dźwięk odtwarza tylko karta priorytetowa. Telefony i tablety korzystają z własnych ustawień powiadomień.";
+"settingsGeneralNotifyDescription" = "Na twoich komputerach, gdy okno jest w tle. Dźwięk odtwarza tylko pilna karta. Telefony i tablety korzystają z własnych ustawień powiadomień.";
 "settingsGeneralNotifyEvery" = "Każda karta";
 "settingsGeneralNotifyOff" = "Wyłączone";
-"settingsGeneralNotifyPriority" = "Tylko karty priorytetowe";
+"settingsGeneralNotifyPriority" = "Tylko pilne karty";
 "settingsGeneralNotifyRefused" = "macOS blokuje powiadomienia Infinitary na tym komputerze. Włącz opcję „Włącz powiadomienia” w Ustawieniach systemowych, w sekcji Powiadomienia, Infinitary.";
 "settingsGeneralNotifyRefusedWindows" = "Windows blokuje powiadomienia Infinitary na tym komputerze. Włącz je w Ustawieniach systemu Windows, w sekcji System, Powiadomienia.";
 "settingsGeneralNotifyUnread" = "Nie udało się odczytać, czy macOS pokazuje powiadomienia Infinitary na tym komputerze. Sprawdź opcję „Włącz powiadomienia” w Ustawieniach systemowych, w sekcji Powiadomienia, Infinitary.";
@@ -9382,7 +9382,7 @@
 "uiCardKindDecision" = "Decyzja";
 "uiCardKindEnded" = "Zakończona";
 "uiCardKindNote" = "Notatka";
-"uiCardKindPriority" = "Priorytet";
+"uiCardKindPriority" = "Pilna";
 "uiCardKindTask" = "Zadanie";
 "uiCardListLabel" = "Karty, które czekają na ciebie";
 "uiCardListShow" = "Lista";

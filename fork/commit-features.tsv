@@ -177,7 +177,7 @@ b4ed44fff7	a-merge-click-during-a-reports-read-sends-no-re-review	fix(reviews): 
 0e9075cf12	a-task-close-that-leaves-another-apps-programs-running	fix(tasks): leave running a holder an older app started
 af1ee8de49	a-task-close-that-leaves-another-apps-programs-running	chore(tasks): regenerate shapes and note the spared-programs contract change
 e886ba5106	a-task-close-that-leaves-another-apps-programs-running	fix(tasks): leave running holders of other macOS app bundles
-4e7e33f448	a-priority-card	feat(cards): pin the first mate's priority card first, with sound and an at-once phone push
+4e7e33f448	an-urgent-card	feat(cards): pin the first mate's priority card first, with sound and an at-once phone push
 cf58058d06	withdrawn	feat(claude): publish Claude artifacts from one saved account only
 4e5b614c70	withdrawn	chore(claude): order imports and fix the test stand-in's binding
 9d9156dbd7	expiring-allowance-goes-first	feat(routing): raise the expiry curve early and drop the low-account lines
@@ -198,9 +198,9 @@ d366a4e2b5	withdrawn	feat(phone): show both latest messages whole on Home, with 
 8b6759a317	card-pushes-straight-from-the-computer-to-the-forks-phone	fix(fork): give the merged push test the direct-push stand-in
 99c3544345	run-with-password-on-an-administrator-step	style(fork): format the merged connection and strip files
 194ef6d47a	withdrawn	feat(home): show both latest messages whole on the desktop, with a Minimize button
-72c485a7da	a-priority-card	test(fork): account for the fork's phone phrases and the priority card field after the sync
+72c485a7da	an-urgent-card	test(fork): account for the fork's phone phrases and the priority card field after the sync
 56cb5fb022	withdrawn	docs(fork): say what each platform's longer latest turn does now
-ae2ac7b9b7	a-priority-card	fix(cards): read a raised card sent again unchanged as no change
+ae2ac7b9b7	an-urgent-card	fix(cards): read a raised card sent again unchanged as no change
 80d8b6a9ba	withdrawn	test(last-turn): check the unfolded reply's box through the layout helpers
 7df5e25b85	withdrawn	test(placed): run the resource feed's round-count test in its own worker
 5d1db83f86	withdrawn	docs(fork): list the round-count test's own worker as a departure from upstream
@@ -264,11 +264,11 @@ ff3d9c10d1	a-secret-approvals-notification-gives-the-reason	fix(notifications): 
 bf575a12b0	withdrawn	fix(ios): close the last turn strip's measures so the app compiles
 bcb48907db	withdrawn	docs(release-notes): exclude the phone composer's brace repair
 bdb02e402a	upstream-sync-runbook	docs(fork): compile the phone app before merging a sync that touches it
-5c0b19ab09	a-priority-cards-push-tried-again	feat(phone): try a priority card's failed push to the fork's iPhone again
-a9504ac07f	a-priority-cards-push-tried-again	refactor(phone): name a card push once for the logs
-a00e70763d	a-priority-cards-push-tried-again	test(phone): cover a push reset before Apple answers
-71b5e2ae92	a-priority-cards-push-tried-again	test(phone): describe the stand-in for Apple
-ce335de831	a-priority-cards-push-tried-again	fix(phone): log an unanswered push as unanswered, never as a refusal
+5c0b19ab09	an-urgent-cards-push-tried-again	feat(phone): try a priority card's failed push to the fork's iPhone again
+a9504ac07f	an-urgent-cards-push-tried-again	refactor(phone): name a card push once for the logs
+a00e70763d	an-urgent-cards-push-tried-again	test(phone): cover a push reset before Apple answers
+71b5e2ae92	an-urgent-cards-push-tried-again	test(phone): describe the stand-in for Apple
+ce335de831	an-urgent-cards-push-tried-again	fix(phone): log an unanswered push as unanswered, never as a refusal
 a832b5a3eb	programs-in-settings	feat(settings): list every program from the installed programs list
 7a9b1eace1	programs-in-settings	fix(settings): mark the programs log line as never shown
 a921446967	programs-in-settings	feat(settings): add the programs section's release note pictures
@@ -360,7 +360,7 @@ bb8dde9602	withdrawn	test(ios): open another waiting card within a thrown choice
 d78620fe92	withdrawn	docs(ios): name what keeps a waiting card on Home
 d7cc16a3b7	withdrawn	fix(cards): start the app when a waited-for task ended while it was closed
 94372ac314	withdrawn	test(ios): open Settings as its card in the waiting-card journey
-c4e3226fb0	a-priority-card	fix(phone): show the Priority chip on priority cards on iPhone and Android
+c4e3226fb0	an-urgent-card	fix(phone): show the Priority chip on priority cards on iPhone and Android
 f799e0ac9a	organization-groups,organization-rules	test: match the organization trail branch and override refusal
 5c3d30aabb	done-rows-read-through-a-task-change-or-a-cut	fix(phone): keep Done's rows coming through a task change or a reconnect
 47ec26752d	a-read-a-stop-cut-goes-again,done-rows-read-through-a-task-change-or-a-cut	test(ios): wait for the read itself after a replaying return
@@ -446,8 +446,8 @@ ee12ae0e99	antigravitys-allowance-read-while-idle	refactor(quota): let a listene
 61a187146b	organization-groups	fix(fork): drop the organization name from the panel change places
 c6c52b9e36	a-replied-cards-old-wait-for-work-kept-unread	style(storage): sort the lent-column imports
 5f97531f76	a-rule-that-starts-a-task-by-itself	style(tasks): sort taskCapture imports
-fb1d45435f	a-priority-card	fix(fork): format the merged terminal-step import
-ecad516d1d	a-priority-card	fix(fork): drop an unused import left by the sync's merge
+fb1d45435f	an-urgent-card	fix(fork): format the merged terminal-step import
+ecad516d1d	an-urgent-card	fix(fork): drop an unused import left by the sync's merge
 a17719741a	settings-on-a-card,panel-spacing,the-freeze-journeys-timing-copy-closes-cleanly	fix(fork): finish the upstream sync's typed merge repairs
 34e0c670c1	the-freeze-journeys-timing-copy-closes-cleanly	fix(fork): format the record-places frame read
 d3e2aecf46	the-freeze-journeys-timing-copy-closes-cleanly	fix(fork): read the record-places frame as a Mac window does
@@ -481,3 +481,11 @@ abb6521ef8	run-with-password-on-an-administrator-step	feat(cards): offer Run ove
 910f912f3c	withdrawn	feat(cards): open a task's front card from its row, with its thread beside it
 fdfd68ba36	withdrawn	test(cards): lend the front-card table and phrases to two unit tests
 e92e4d0142	a-week-of-each-computers-readings	test(storage): undo the fork's own tables in the migration reversals
+2dc3b6f779	an-urgent-cards-push-tried-again	feat(phone): try a priority card's push again only until Apple answers
+57960d7dc9	an-urgent-cards-push-tried-again	fix(phone): stop a priority push's tries once the phone hands a new key
+758477b0ab	card-pushes-straight-from-the-computer-to-the-forks-phone,an-urgent-cards-push-tried-again	refactor(phone): push the fork's iPhone through a transport behind the push sender
+8998551079	an-urgent-card	fix(cards): carry a priority card's mark as its own field
+165feffadc	an-urgent-card	revert(android): leave the priority chip out of the Android app
+4ae58cd964	an-urgent-card	refactor(cards): keep an older window's priority card and drop the false history
+76ff6512c5	an-urgent-card	test(phone): name why the Priority chip's phrase is iPhone only
+78611c9f83	a-card-head-names-the-tasks-current-model,an-urgent-card	test(storage): teach the upgrade tests the fork's newest card column

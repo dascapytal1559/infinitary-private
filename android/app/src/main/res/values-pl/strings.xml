@@ -4045,7 +4045,7 @@
         <item quantity="other">Jeszcze %1$s oferowanego modelu nie jest na żadnym poziomie</item>
     </plurals>
     <string name="noticeAskInProject">%1$s · %2$s</string>
-    <string name="noticePriority">Priorytet</string>
+    <string name="noticePriority">Pilna</string>
     <string name="noticeReadyToMerge">Gotowe do scalenia</string>
     <string name="noticeReply">Odpowiedz</string>
     <string name="nowPanelAllTags">Wszystkie etykiety</string>
@@ -4799,9 +4799,9 @@
     <string name="phonePromptPhotosAdd">Infinitary zapisuje obraz lub wideo z pliku karty w twoich zdjęciach, gdy tak zdecydujesz.</string>
     <string name="phonePushAskLine">Komputer %1$s wysyła na to urządzenie (%2$s) powiadomienie o każdej nowej karcie i odpowiedzi. Są szyfrowane end-to-end, więc odczytać je może tylko to urządzenie. Infinitary Labs i Apple widzą, że powiadomienie przyszło, ale nigdy, co zawiera.</string>
     <string name="phonePushAskLineGoogle">Komputer %1$s wysyła na ten telefon powiadomienie o każdej nowej karcie i odpowiedzi. Są szyfrowane end-to-end, więc odczytać je może tylko ten telefon. Infinitary Labs i Google widzą, że powiadomienie przyszło, ale nigdy, co zawiera.</string>
-    <string name="phonePushAskLinePriority">Komputer %1$s wysyła na to urządzenie (%2$s) powiadomienie o każdej nowej karcie priorytetowej i każdej prośbie o użycie sekretu. Są szyfrowane end-to-end, więc odczytać je może tylko to urządzenie. Infinitary Labs i Apple widzą, że powiadomienie przyszło, ale nigdy, co zawiera.</string>
+    <string name="phonePushAskLinePriority">Komputer %1$s wysyła na to urządzenie (%2$s) powiadomienie o każdej nowej pilnej karcie i każdej prośbie o użycie sekretu. Są szyfrowane end-to-end, więc odczytać je może tylko to urządzenie. Infinitary Labs i Apple widzą, że powiadomienie przyszło, ale nigdy, co zawiera.</string>
     <string name="phonePushAskTitle">Otrzymywać powiadomienie o każdej karcie?</string>
-    <string name="phonePushAskTitlePriority">Otrzymywać powiadomienie o każdej karcie priorytetowej?</string>
+    <string name="phonePushAskTitlePriority">Otrzymywać powiadomienie o każdej pilnej karcie?</string>
     <string name="phonePushCardReady">Karta jest gotowa</string>
     <string name="phonePushChannel">Karty</string>
     <string name="phonePushNotNow">Nie teraz</string>
@@ -5212,11 +5212,11 @@
     <string name="phoneSettingsNotificationsChosenOff">Wyłączone na urządzeniu %2$s, więc komputer %1$s nie wysyła na nie żadnych.</string>
     <string name="phoneSettingsNotificationsNeedPlay">Wyłączone: powiadomienia wymagają Usług Google Play, których to urządzenie (%1$s) nie ma.</string>
     <string name="phoneSettingsNotificationsNotAsked">Wyłączone. Włącz je, aby widzieć każdą nową kartę i odpowiedź z komputera %1$s, gdy aplikacja Infinitary jest zamknięta.</string>
-    <string name="phoneSettingsNotificationsNotAskedPriority">Wyłączone. Włącz je, aby widzieć każdą nową kartę priorytetową z komputera %1$s i każdą prośbę o użycie sekretu, gdy aplikacja Infinitary jest zamknięta.</string>
+    <string name="phoneSettingsNotificationsNotAskedPriority">Wyłączone. Włącz je, aby widzieć każdą nową pilną kartę z komputera %1$s i każdą prośbę o użycie sekretu, gdy aplikacja Infinitary jest zamknięta.</string>
     <string name="phoneSettingsNotificationsOff">Wyłączone w Ustawieniach urządzenia %2$s, więc komputer %1$s nie wysyła na nie żadnych.</string>
     <string name="phoneSettingsNotificationsOn">Włączone. Każda nowa karta i odpowiedź z komputera %1$s dociera na urządzenie %2$s, gdy aplikacja Infinitary jest zamknięta.</string>
     <string name="phoneSettingsNotificationsOpen">Zmień w Ustawieniach</string>
-    <string name="phoneSettingsNotificationsPriority">Włączone. Każda nowa karta priorytetowa z komputera %1$s i każda prośba o użycie sekretu dociera na urządzenie %2$s, gdy aplikacja Infinitary jest zamknięta.</string>
+    <string name="phoneSettingsNotificationsPriority">Włączone. Każda nowa pilna karta z komputera %1$s i każda prośba o użycie sekretu dociera na urządzenie %2$s, gdy aplikacja Infinitary jest zamknięta.</string>
     <string name="phoneSettingsNotificationsUpdate">Zaktualizuj Infinitary na komputerze %1$s, aby dostawać tu powiadomienie o każdej karcie.</string>
     <string name="phoneSettingsPencilTop">Przenoś pole wiadomości dla Apple Pencil</string>
     <string name="phoneSettingsPencilTopScope">Przy pracy z Apple Pencil ten iPad przenosi pole wiadomości na górę i zostawia miejsce na pisanie. Palec lub klawiatura przywracają je na miejsce. Ustawiane tylko na tym iPadzie.</string>
@@ -8430,10 +8430,10 @@
     <string name="settingsGeneralModelDescription">Model, którym odpowiada sam pierwszy oficer. Tryb Auto próbuje twoich modeli do zadań trudnych, potem zwykłych, modeli na żądanie i na końcu prostych, we wszystkich twoich subskrypcjach; zmiana zaczyna działać w najbliższej bezczynnej chwili.</string>
     <string name="settingsGeneralModelStranded">%1$s – nie może obsługiwać twojego pierwszego oficera</string>
     <string name="settingsGeneralNotify">Powiadamiaj mnie, gdy pierwszy oficer mnie potrzebuje</string>
-    <string name="settingsGeneralNotifyDescription">Na twoich komputerach, gdy okno jest w tle. Dźwięk odtwarza tylko karta priorytetowa. Telefony i tablety korzystają z własnych ustawień powiadomień.</string>
+    <string name="settingsGeneralNotifyDescription">Na twoich komputerach, gdy okno jest w tle. Dźwięk odtwarza tylko pilna karta. Telefony i tablety korzystają z własnych ustawień powiadomień.</string>
     <string name="settingsGeneralNotifyEvery">Każda karta</string>
     <string name="settingsGeneralNotifyOff">Wyłączone</string>
-    <string name="settingsGeneralNotifyPriority">Tylko karty priorytetowe</string>
+    <string name="settingsGeneralNotifyPriority">Tylko pilne karty</string>
     <string name="settingsGeneralNotifyRefused">macOS blokuje powiadomienia Infinitary na tym komputerze. Włącz opcję „Włącz powiadomienia” w Ustawieniach systemowych, w sekcji Powiadomienia, Infinitary.</string>
     <string name="settingsGeneralNotifyRefusedWindows">Windows blokuje powiadomienia Infinitary na tym komputerze. Włącz je w Ustawieniach systemu Windows, w sekcji System, Powiadomienia.</string>
     <string name="settingsGeneralNotifyUnread">Nie udało się odczytać, czy macOS pokazuje powiadomienia Infinitary na tym komputerze. Sprawdź opcję „Włącz powiadomienia” w Ustawieniach systemowych, w sekcji Powiadomienia, Infinitary.</string>
@@ -11485,7 +11485,7 @@
     <string name="uiCardKindDecision">Decyzja</string>
     <string name="uiCardKindEnded">Zakończona</string>
     <string name="uiCardKindNote">Notatka</string>
-    <string name="uiCardKindPriority">Priorytet</string>
+    <string name="uiCardKindPriority">Pilna</string>
     <string name="uiCardKindTask">Zadanie</string>
     <plurals name="uiCardListAside">
         <item quantity="one">%1$s odłożona na bok</item>

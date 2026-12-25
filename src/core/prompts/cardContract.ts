@@ -623,7 +623,7 @@ export const CARD_PARAMS = {
   asks_again:
     "Only after a refusal for a question the captain already answered: card names the card it cited, why says what changed.",
   priority:
-    "Only when the captain must act within minutes: pins the card first and notifies them. A revision without it unpins.",
+    "Marks an urgent card: pinned first, and the captain is notified with sound. Only when something they run is down or being harmed now, or someone has access they should not; the crew tried and cannot fix it without them; and it cannot wait until morning. Or when they asked to be alerted about it. Never otherwise for a passcode, sign-in, approval or finished work. A revision without it unpins.",
   holds_place:
     "Leave unset unless the card needs continuous attention: true brings it forward on arrival. Choices close at once.",
   reply: "Your short answer in this card's thread, saying what changed where.",

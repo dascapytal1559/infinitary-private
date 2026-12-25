@@ -61,12 +61,12 @@ extension PhoneJourney {
         // three choices, in the computer's words. A relay build starts on Every card; each pick reaches the home at once,
         // and Off hands it no registration.
         let every = app.buttons["push-cards-every"], priority = app.buttons["push-cards-priority"], off = app.buttons["push-cards-off"]
-        XCTAssertEqual([priority.label, every.label, off.label], ["Priority cards only", "Every card", "Off"], app.debugDescription)
+        XCTAssertEqual([priority.label, every.label, off.label], ["Urgent cards only", "Every card", "Off"], app.debugDescription)
         XCTAssertTrue(every.isSelected, app.debugDescription)
         tapOnPhone(priority, repeatDiscarded: false)
         let chosePriority = try await home("push-cards", body: #"{"cards":"priority"}"#)
         XCTAssertEqual(chosePriority["reached"] as? Bool, true, "\(chosePriority)")
-        XCTAssertTrue(state.label.contains("priority card"), state.label)
+        XCTAssertTrue(state.label.contains("urgent card"), state.label)
         try await appearances("push-settings-priority", showing: state)
         tapOnPhone(off, repeatDiscarded: false)
         let choseOff = try await home("push-cards", body: #"{"cards":"off"}"#)

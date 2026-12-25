@@ -370,7 +370,7 @@ extension PhoneCardPane {
         return Text(card.isPast ? PhoneMessages.cardPastMark() : ended ? PhoneMessages.uiCardKindEnded() : priority ? PhoneMessages.uiCardKindPriority() : attention ? PhoneMessages.uiCardKindAttention()
             : card.actions.isEmpty ? PhoneMessages.uiCardKindNote() : PhoneMessages.uiCardKindDecision())
             .font(.custom("JetBrainsMono-Regular", size: 11, relativeTo: .caption2))
-            .foregroundStyle(attention || priority ? PhoneTheme.danger : card.actions.isEmpty || card.isPast ? PhoneTheme.secondary : PhoneTheme.accent)
+            .foregroundStyle(priority ? PhoneTheme.danger : attention ? PhoneTheme.warningWords : card.actions.isEmpty || card.isPast ? PhoneTheme.secondary : PhoneTheme.accent)
             .padding(.horizontal, PhoneTheme.space2).padding(.vertical, 4)
             .background(PhoneTheme.background, in: RoundedRectangle(cornerRadius: PhoneTheme.controlRadius))
             .fixedSize().accessibilityIdentifier("card-kind")

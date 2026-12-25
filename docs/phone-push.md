@@ -64,15 +64,22 @@ A `pushes.json` or `push-fcm.json` that cannot be read is never written over, an
 
 A second `CardNotifier` (`src/core/notifications.ts`) sits beside the Mac's own on the same `inf:cards` broadcast seam (`cardNotifiers`, `src/core/phonePush.ts`), so a phone hears every moment a Mac set to Every card shows: a new card on the stage, or a card whose author answered the captain's reply.
 A body revision, an ended card and the cards found at start are not news.
-A shown card that gains the priority mark is news once, as a new priority card: it goes at once and takes the place of any push held for it, and lowering and marking it again sends nothing more.
-Each phone hears the moments its own choice lets through ("Each phone's choice"): with Priority cards only, new priority cards and new secret approvals alone.
+A shown card that gains the urgent mark is news once, as a new urgent card:
+it goes at once and takes the place of any push held for it,
+and lowering and marking it again sends nothing more.
+Each phone hears the moments its own choice lets through ("Each phone's choice"): with Urgent cards only, new urgent cards and new secret approvals alone.
 
 - It follows the phone's own settings alone: a phone whose notifications are off, in its system settings or by its own choice, hands no registration ("What the phone hands its computer"), so nothing goes to it.
   The notification choice (Settings → General) covers only the notifications computers post, this one's and each view's (`docs/view.md`, "Notifications"), and no phone push or withdrawal reads it; each phone makes the same choice for itself.
-- A new priority card (`isPriorityCard`, `docs/card-threads.md`) is the exception: its push goes at once, even while someone is at a computer, and the Mac's notification for it reads Priority and plays the system sound, where every other one is silent.
+- A new urgent card (`isPriorityCard`,
+  `docs/card-threads.md`) is the exception:
+  its push goes at once,
+  even while someone is at a computer,
+  and the Mac's notification for it reads Urgent and plays the system sound,
+  where every other one is silent.
   The Mac's still follows its own notification choice and the focused-window rule.
 - A new card asking to approve a use of a secret (the app's own card whose id starts with `SECRET_USE_CARD`; `docs/secrets.md`) also goes to every phone at once, since its crewmate can do nothing until the captain answers.
-  It is no priority card: it sorts in its own place, and the Mac's notification for it is worded and silent as any other; both Priority cards only and Every card show it.
+  It is no urgent card: it sorts in its own place, and the Mac's notification for it is worded and silent as any other; both Urgent cards only and Every card show it.
 - It holds each other moment while someone is at a computer that shows this first mate, and sends at once when nobody is (`PhoneHold`, `src/core/phoneHold.ts`).
   When the last word that someone is there ends, it sends each held moment as its own push, oldest first, in its card's words at that time; a card held as new and then answered keeps its place as its newer moment.
   It drops a held moment whose card was seen, ended or left the stage, the same test a withdrawal uses (`withdrawable`).
@@ -96,14 +103,23 @@ The phone shows nothing for a push while Infinitary is open, in front and in rea
 
 ## Each phone's choice
 
-Each phone picks which cards it is pushed from the computer's own three choices, in the same words: Priority cards only, Every card and Off (Kun's design pass, row 19; FORK.md, "Choose which cards notify").
+Each phone picks which cards it is pushed from the computer's own three choices,
+in the same words:
+Urgent cards only,
+Every card and Off (Kun's design pass,
+row 19;
+FORK.md,
+"Choose which cards notify").
 The phone keeps its pick and shows the three on its Notifications page while its system lets Infinitary notify and its computer lists `phone-push-cards` (`docs/ios.md`, "Card pushes"; `docs/android.md`, "Card alerts").
 A new pick is handed to the computer in reach at once; Off hands null, as notifications turned off in the phone's own settings do.
 Each other computer the phone keeps learns the pick at its next welcome, since a letter carries none.
 
-The computer reads the pick through `phonePushCards` (`src/shared/phonePush.ts`) and lets a moment through with the rule its own notifications use (`postsNotice`, `src/shared/notificationsSetting.ts`): Priority cards only keeps a new priority card and a new secret approval, never an answered reply.
+The computer reads the pick through `phonePushCards` (`src/shared/phonePush.ts`) and lets a moment through with the rule its own notifications use (`postsNotice`,
+`src/shared/notificationsSetting.ts`):
+Urgent cards only keeps a new urgent card and a new secret approval,
+never an answered reply.
 A phone that names no pick is pushed every moment, what every phone was pushed before the choice.
-The fork's iPhone ("Direct pushes") starts on Priority cards only and every other build on Every card.
+The fork's iPhone ("Direct pushes") starts on Urgent cards only and every other build on Every card.
 A computer without the change takes no pick, so the phone shows it none and hands it the registration it handed before; its system setting alone still turns it off.
 
 ## What is sealed
@@ -220,7 +236,7 @@ What differs:
 
 The fork's iPhone app cannot be reached by the relay, whose Apple key belongs to another app, so its computer posts to Apple itself (contract change `phone-push-direct`; FORK.md, "Pushing straight from the computer").
 The sender is upstream's (`PhonePushes`): it posts through the fork's transport (`directPushFetch`, `src/core/phonePushDirect.ts`), a `fetch` that answers in the relay's words, so the phone registers like any phone.
-Every other phone keeps upstream's relay path, though a priority card and a secret approval reach it at once too ("When the computer sends").
+Every other phone keeps upstream's relay path, though an urgent card and a secret approval reach it at once too ("When the computer sends").
 
 - **The registration.**
   The phone hands an ordinary registration, with a grant it made itself in the relay's shape: an expiry 30 days on and 32 random bytes.
@@ -237,8 +253,16 @@ Every other phone keeps upstream's relay path, though a priority card and a secr
 - **What is posted.**
   One HTTP/2 request per push to Apple's production or sandbox push address by Node's own `http2`, to `/3/device/<token>`, with a bearer token signed ES256 with the key (kept 40 minutes, since Apple refuses one older than an hour or renewed within 20 minutes) and the topic `capytal.phoneapps.infinitary`.
   The payload and the sealed text are the relay's ("What the relay receives"): a card push is an alert (priority 10, kept an hour), a withdrawal a background push (priority 5, not kept).
-- **Priority cards and secret approvals, unless the phone picked more.**
-  The fork's phone starts on Priority cards only, and is then pushed a new priority card (`isPriorityCard`, `docs/card-threads.md`), a new card asking to approve a use of a secret, and nothing else: every other new card and every answered reply, held or not, is left out, so routine decisions never interrupt it.
+- **Urgent cards and secret approvals, unless the phone picked more.**
+  The fork's phone starts on Urgent cards only,
+  and is then pushed a new urgent card (`isPriorityCard`,
+  `docs/card-threads.md`),
+  a new card asking to approve a use of a secret,
+  and nothing else:
+  every other new card and every answered reply,
+  held or not,
+  is left out,
+  so routine decisions never interrupt it.
   One that picked Every card hears every moment ("Each phone's choice").
   A use that joins an approval card already waiting (`docs/secrets.md`, "Uses that wait together") revises that card, so it is not pushed again.
   The other Secrets cards, such as one asking for a value to keep or a bring, are not pushed.
@@ -246,7 +270,7 @@ Every other phone keeps upstream's relay path, though a priority card and a secr
   Withdrawals go as for any phone, and name only the cards pushed: an approval's goes once it is answered, ends another way or is seen.
   Since the Home Screen widget is told by each push and withdrawal ("What the widget is told"), a direct phone's widget changes only with those while the app is closed.
 - **Time sensitive.**
-  A priority card's alert also carries `interruption-level: time-sensitive`, which iOS shows through a Focus; the fork's app takes the Time Sensitive Notifications capability for it.
+  An urgent card's alert also carries `interruption-level: time-sensitive`, which iOS shows through a Focus; the fork's app takes the Time Sensitive Notifications capability for it.
   A secret approval's carries no level, so a Focus holds it as it holds any ordinary notification.
 - **Apple's answers.**
   The transport answers the sender in the relay's words.
@@ -256,12 +280,12 @@ Every other phone keeps upstream's relay path, though a priority card and a secr
   A relay 503 for any push the transport passed on while the key is kept, an App Store phone's or an Android phone's, answers 429 too, so it holds only that phone and never the fork's phone, whose pushes need no relay.
   Any other refusal answers 502, which the sender logs.
   A push that got no answer, a connection cut or a push reset before any status included, is logged as that and not as a refusal, without the card's words, and after ten silent seconds its connection is let go, so the next push opens a new one.
-- **A priority card is tried again.**
-  A priority card's push that got no answer (ten silent seconds or a lost connection) goes again, since the captain must act on it within minutes (`directPushFetch`, `src/core/phonePushDirect.ts`).
+- **An urgent card is tried again.**
+  An urgent card's push that got no answer (ten silent seconds or a lost connection) goes again, since the captain must hear of it at once (`directPushFetch`, `src/core/phonePushDirect.ts`).
   The sender names it to the transport with the `infinitary-priority-push` header, which never reaches the relay, and sets it no time limit; it asks the sender whether the push is still wanted (`PhonePushes.wanted`) before each try.
   The gaps are 5, 10, 20, 40, 80 and 160 seconds and then 5 minutes each.
   The tries stop once Apple answers, the card is seen, answered or gone, the phone no longer has that push address and key, since every try carries the first try's sealed text, or an hour has passed since the card's push was due.
-  A 429 or a 5xx is an answer too: it ends the push and holds the phone for a minute, as it does after any push, so a priority card that comes during that hold is skipped, as on a relay phone.
+  A 429 or a 5xx is an answer too: it ends the push and holds the phone for a minute, as it does after any push, so an urgent card that comes during that hold is skipped, as on a relay phone.
   Every try carries one `apns-id`, the same UUID as its `apns-collapse-id`, and the first try's expiration, so a try after a push that did arrive takes that notification's place instead of showing beside it; the phone may sound again.
   The tries live in memory only, so a first mate that ends forgets them.
   A secret approval and a withdrawal go once, and an approval that comes during a hold is skipped.
@@ -290,9 +314,72 @@ An older phone ignores the field, and an older computer sends none, so its phone
 
 ## Tests
 
-- `src/core/phonePush.test.ts`: each phone's post carries only its grant, its push address, its service (`apns` for a registration that names none) and the card sealed under its own key, which only that key opens; an Android phone's names `fcm`; a bounded check over every character width, glance, kind and card id length, and over withdrawal lists from one card to past what fits, finds each sealed text within both Apple's payload and FCM's data; a long title is cut and a reply stays a reply, and the largest notice fits Apple's payload; a 410 or a 403 forgets the registration and a refused grant handed again is not kept, and the refused card goes once more, and only once, under a newer letter's renewed registration; a 429 holds that phone back a minute and a 503 every phone; a refused or unreachable relay is one line with no card words; beside a window with the focus, a card goes at once while the first mate's own program reads nobody at this computer, waits while it reads someone, and stays quiet where that program reads nothing; a host card's push names the first mate's computer, and a crewmate's card goes as written; a phone that picked Priority cards only is pushed its priority cards alone, while one beside it that names no pick is pushed every card and reply.
+- `src/core/phonePush.test.ts`:
+  each phone's post carries only its grant,
+  its push address,
+  its service (`apns` for a registration that names none) and the card sealed under its own key,
+  which only that key opens;
+  an Android phone's names `fcm`;
+  a bounded check over every character width,
+  glance,
+  kind and card id length,
+  and over withdrawal lists from one card to past what fits,
+  finds each sealed text within both Apple's payload and FCM's data;
+  a long title is cut and a reply stays a reply,
+  and the largest notice fits Apple's payload;
+  a 410 or a 403 forgets the registration and a refused grant handed again is not kept,
+  and the refused card goes once more,
+  and only once,
+  under a newer letter's renewed registration;
+  a 429 holds that phone back a minute and a 503 every phone;
+  a refused or unreachable relay is one line with no card words;
+  beside a window with the focus,
+  a card goes at once while the first mate's own program reads nobody at this computer,
+  waits while it reads someone,
+  and stays quiet where that program reads nothing;
+  a host card's push names the first mate's computer,
+  and a crewmate's card goes as written;
+  a phone that picked Urgent cards only is pushed its urgent cards alone,
+  while one beside it that names no pick is pushed every card and reply.
   Its withdrawals: an Android phone hears each within a minute of its card being seen while an iPhone beside it waits out Apple's spacing; a pushed card seen, answered, ended or gone is withdrawn only from the phone that set the flag, sealed for it alone and newest first, never an unseen card; withdrawals go at most three an hour; a card seen before the relay took its push is withdrawn once it does, unless the phone handed a new address or key meanwhile, and only that push when a newer update of the card waits unread; each names every push of a card the relay took, whichever answer came first; a card's newer push stays off the list, the same address and key handed again keep the list and a waiting withdrawal, and a new address or key forgets the pushes sent to the old one; a long list keeps its newest cards that fit Apple's payload, a card pushed too often names its newest pushes that fit and the rest in later withdrawals, and pushes still to go come before a card's long history; the relay's 410 and 403 forget the registration; and a 429 holds only that phone and a 503 every phone for the relay's minute, while other phones' withdrawals and card pushes go on, and an older relay's 404 is one line.
-- `src/core/phoneDirectPush.test.ts` ("Direct pushes"): over a local HTTP/2 server standing in for Apple and a real P-256 key, a direct card push reaches `/3/device/<token>` with the fork's topic, alert type, priority 10, an hour's expiration, a bearer token whose ES256 signature the key's public half verifies, the relay's words and the card sealed under the phone's key; an ordinary decision or reply is never pushed to a phone that names no pick, is pushed to one that picked Every card, and a priority card's alert carries `time-sensitive`; an approval card raised by the real Secrets is pushed at once while someone is at the computer, with no `time-sensitive` and no secret's value, and withdrawn once it is answered; a withdrawal is a background push with priority 5 and no expiration; 410 and 400 `BadDeviceToken`, which the relay then refuses, forget the phone and are not tried again, while a 429 holds a secret approval's phone a minute and tries none again; a priority card's push cut off and reset and then taken reaches the phone once and is withdrawn once seen, a push cut off, reset or left without an answer is logged as unanswered and goes again under the same id, on a new connection after a cut or silence, the tries stop once the card is seen, answered or gone, once the phone hands a new address or key, and when its hour is over, and a 503 or a 429 ends the push and holds that phone's next minute; a relay 503 beside it holds only the App Store and Android phones it answered, while the fork's phone still gets its priority cards, approvals and withdrawal; an App Store phone's push goes on to the relay unchanged after Apple says its address is another app's, and an Android phone's goes to the relay without asking Apple; once Apple called an address another app's, that phone's later pushes and withdrawal go straight to the relay while Apple refuses the key or stays silent; through the home's notifiers, the fork's phone is pushed through the key while it is kept, and to the relay with nothing through the key while it is not.
+- `src/core/phoneDirectPush.test.ts` ("Direct pushes"):
+  over a local HTTP/2 server standing in for Apple and a real P-256 key,
+  a direct card push reaches `/3/device/<token>` with the fork's topic,
+  alert type,
+  priority 10,
+  an hour's expiration,
+  a bearer token whose ES256 signature the key's public half verifies,
+  the relay's words and the card sealed under the phone's key;
+  an ordinary decision or reply is never pushed to a phone that names no pick,
+  is pushed to one that picked Every card,
+  and an urgent card's alert carries `time-sensitive`;
+  an approval card raised by the real Secrets is pushed at once while someone is at the computer,
+  with no `time-sensitive` and no secret's value,
+  and withdrawn once it is answered;
+  a withdrawal is a background push with priority 5 and no expiration;
+  410 and 400 `BadDeviceToken`,
+  which the relay then refuses,
+  forget the phone and are not tried again,
+  while a 429 holds a secret approval's phone a minute and tries none again;
+  an urgent card's push cut off and reset and then taken reaches the phone once and is withdrawn once seen,
+  a push cut off,
+  reset or left without an answer is logged as unanswered and goes again under the same id,
+  on a new connection after a cut or silence,
+  the tries stop once the card is seen,
+  answered or gone,
+  once the phone hands a new address or key,
+  and when its hour is over,
+  and a 503 or a 429 ends the push and holds that phone's next minute;
+  a relay 503 beside it holds only the App Store and Android phones it answered,
+  while the fork's phone still gets its urgent cards,
+  approvals and withdrawal;
+  an App Store phone's push goes on to the relay unchanged after Apple says its address is another app's,
+  and an Android phone's goes to the relay without asking Apple;
+  once Apple called an address another app's,
+  that phone's later pushes and withdrawal go straight to the relay while Apple refuses the key or stays silent;
+  through the home's notifiers,
+  the fork's phone is pushed through the key while it is kept,
+  and to the relay with nothing through the key while it is not.
 - `src/core/phonePushKey.test.ts`: over the real Secrets, the key is one hidden entry and the settings keep only its reference; a push is signed inside the broker with the kept key, never without one; Remove forgets it; a new key replaces the old one and signs the next push; text that is not a P-256 private key is refused as unreadable, and a key pasted without line breaks is taken.
 - `tests/browser/phone-push-key-refused.test.tsx`: in Settings, a key the computer refuses and one Secrets could not keep stay in the dialog with their reason and are sent again unchanged, a kept key closes it and the next opens empty, and Remove key clears a refusal left on the row after Not now.
 - `src/core/phoneDirectRegistration.test.ts`: the fork's phone's registration is kept in `pushes.json` with no second file, survives a restart, has its box read, is forgotten only for its own grant, and is replaced by a later one; the computer keeps it as any phone's, and refuses the `{direct: true}` registration an earlier fork phone handed.
@@ -312,7 +399,29 @@ An older phone ignores the field, and an older computer sends none, so its phone
 - `src/main/attendance.test.ts`: on a set clock, nobody is there once five minutes pass untouched or at once on a lock, someone again at the next touch, nobody after an act on the phone unless touched in the ten seconds before, and only the window in front counts where the computer cannot tell or the program posts no notification.
 - `src/main/shell.localWindow.test.ts`: the window's program running the first mate itself tells it directly whether someone is at this computer, and nobody after the phone acted.
 - `src/main/shell.beside.test.ts` and `src/main/view/viewBackend.test.ts`: the window beside a command's first mate and a view on another Mac say when they are in front and whether someone is there, at each change and again at each welcome, and hear when the captain acted on a phone; a view never asks a first mate that does not list the request.
-- `InfinitaryKit/Tests/InfinitaryKitTests/PhonePushTests.swift`: the phone opens what `sealCardPush` and `sealWithdrawal` sealed for it (`Fixtures/PhonePush.json`) and nothing sealed for another key, opens two computers' pushes and withdrawals each under its own key and names the computer, a withdrawal removes only the notifications it names and only its own computer's, the registration says it takes withdrawals only to a computer that lists `phone-push-withdraw`, hands a computer only its own key, clears and forgets one computer's notifications alone and keeps the address while another stays, a card push's and a withdrawal's glance read as the app's own record of the same board, named for the computer whose key opened it, and an older computer's push or a record from before a key per computer gives none, a tap finds its card after In reach, on the stack or in Past, a push shows in front only away from its computer, forgetting a computer gives up the address, makes a new key and removes its notifications, asks the relay only when no grant lasts for its address and service, hands its registration on every welcome and open, asks again after `kept: false`, hands null while notifications are off, and says it is pushed its choice of cards, or, from a computer that takes no choice, priority cards alone on a direct build and every card on a relay build.
+- `InfinitaryKit/Tests/InfinitaryKitTests/PhonePushTests.swift`:
+  the phone opens what `sealCardPush` and `sealWithdrawal` sealed for it (`Fixtures/PhonePush.json`) and nothing sealed for another key,
+  opens two computers' pushes and withdrawals each under its own key and names the computer,
+  a withdrawal removes only the notifications it names and only its own computer's,
+  the registration says it takes withdrawals only to a computer that lists `phone-push-withdraw`,
+  hands a computer only its own key,
+  clears and forgets one computer's notifications alone and keeps the address while another stays,
+  a card push's and a withdrawal's glance read as the app's own record of the same board,
+  named for the computer whose key opened it,
+  and an older computer's push or a record from before a key per computer gives none,
+  a tap finds its card after In reach,
+  on the stack or in Past,
+  a push shows in front only away from its computer,
+  forgetting a computer gives up the address,
+  makes a new key and removes its notifications,
+  asks the relay only when no grant lasts for its address and service,
+  hands its registration on every welcome and open,
+  asks again after `kept: false`,
+  hands null while notifications are off,
+  and says it is pushed its choice of cards,
+  or,
+  from a computer that takes no choice,
+  urgent cards alone on a direct build and every card on a relay build.
   Its letters: the phone's seal opens in the box the computer names (`Fixtures/PhonePushLetters.json`); after a new grant each kept computer gets one renew letter in its own box, and an open writes only to a computer whose last letter predates the grant; none goes while notifications are off or with a minute or less left on the grant; forgetting a computer, the last one included, leaves it a stop letter kept until the relay answers; a busy box gets the same newest letter again a second later, three tries at most; and a refused letter asks for a new grant while a relay without letters ends the pass.
   Its direct mode: a direct build hands its computer an ordinary registration with a grant it made in the relay's shape, lasting 30 days, and posts nothing to the relay and no letter; it never falls back to the relay when its computer refuses and makes a new grant at most once an hour, writes no letter even with a relay grant in its record, and a relay registration carries its grant and no direct flag.
 - `android/kit/src/test/kotlin/com/getinfinitary/kit/PhonePushesTest.kt`: the Android app opens the computer's sealed card, reply, second computer's push and withdrawal (`Fixtures/PhonePush.json`) with the key that sealed each and names its computer, leaves a push under another key unopened, cancels only the alerts of the pushes a withdrawal names from its own computer, hands an FCM registration only to a computer that lists `phone-push-fcm` and null once alerts are off, asks the relay for a grant for a new token and leaves a renew letter, leaves a forgotten computer a stop letter and gives up the token with the last, reads a card push's and a withdrawal's glance as the app's own record of the same board, named for the computer whose key opened it, and none from an older computer's push, opens the letters in `Fixtures/PhonePushLetters.json`, and after FCM dropped its messages cancels the alerts of cards seen or gone and posts one for each due card that shows none.

@@ -197,7 +197,6 @@ The plural forms are "one", "many" and "other"; "many" repeats the "other" wordi
 | port (a computer's SSH port) | porta | "a porta, se não for a 22". |
 | PR #N | PR #N | Stays as it is, in mono. |
 | preset (keyboard) | predefinição | As in Apple's Brazilian Portuguese. |
-| priority card | cartão com prioridade | The card the first mate puts first; only it plays a sound. |
 | priority: urgent / high / normal / low (a task's) | Urgente / Alta / Normal / Baixa | The record's Priority cell, the priority mark's label and Tasks' By priority headers; normal shows only as a header. |
 | private sites; signed-in sites | sites privados; sites com login | Settings → Secrets and the browser page use the same words. |
 | project | projeto | |
@@ -291,6 +290,7 @@ The plural forms are "one", "many" and "other"; "many" repeats the "other" wordi
 | Turn on / Turn off | Ativar / Desativar | Also for "Turn on…": "Ativar…". |
 | unmerged work | trabalho não mesclado | What another computer still holds when it is removed: "O trabalho não mesclado dele vem primeiro para este computador". |
 | unsafe data reader | leitor de dados não seguros | A crewmate that reads words anyone can write. |
+| urgent card | cartão urgente | The card the first mate puts first; only it plays a sound. |
 | Usage (Settings section) | Uso | The section's name only; never for the allowance. |
 | Use on (an account's setting) | Usar em | Which projects an account may serve; “Todos os projetos” or “Projetos escolhidos”. |
 | Use this client for an AI-powered agent (Google Cloud's checkbox) | “Use this client for an AI-powered agent” | Google's console shows its own translation, which the app cannot check, so the label stays English in quotes. |

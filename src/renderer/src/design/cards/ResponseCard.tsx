@@ -193,9 +193,9 @@ const cardKinds: Record<ResponseCardKind, { readonly label: string; tone: BadgeT
     get label() {
       return m.uiCardKindAttention();
     },
-    tone: "danger",
+    tone: "warn",
   },
-  /** A first-mate card marked priority: pinned first, in place of its kind's chip. */
+  /** A first-mate card marked urgent (`priorityCard`): pinned first, in place of its kind's chip. */
   priority: {
     get label() {
       return m.uiCardKindPriority();

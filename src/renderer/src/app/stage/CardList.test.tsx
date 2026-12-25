@@ -88,6 +88,52 @@ describe("CardList working and unread dot", () => {
   });
 });
 
+// The captain's ask that an urgent card and Attention stop looking alike
+// (INF-962's approved plan): the first mate's marked card reads Urgent and is
+// the only red chip; Attention, the app's own card, is amber.
+describe("CardList kind chips", () => {
+  it("draws only the marked card in the danger color, as Urgent, and Attention in the warning color", () => {
+    const entries: Card[] = [
+      {
+        ...sampleCard("c-urgent", "The price service is down"),
+        author: "firstmate",
+        priorityCard: true,
+      },
+      {
+        ...sampleCard("c-attention", "Your first mate needs you to sign in again"),
+        author: "host",
+      },
+      sampleCard("c-decision", "Which payment methods should the first release take?"),
+    ];
+    const html = renderToStaticMarkup(
+      <CardList
+        entries={entries}
+        aside={[]}
+        lit={0}
+        unreadIds={[]}
+        width={800}
+        resting
+        onLight={() => {}}
+        onOpen={() => {}}
+        onPutAside={() => {}}
+        onPutAllAside={() => {}}
+        onDone={() => {}}
+        onBringBack={() => {}}
+      />,
+    );
+    const chips = [
+      ...html.matchAll(
+        /text-transform:uppercase;color:(var\([^)]*\))[^>]*><span[^>]*><\/span>([^<]*)</g,
+      ),
+    ].map(([, color, words]) => [words, color]);
+    expect(chips).toEqual([
+      ["Urgent", "var(--danger)"],
+      ["Attention", "var(--warn)"],
+      ["Decision", "var(--accent)"],
+    ]);
+  });
+});
+
 // The captain's ask (INF-9496): add a title bar ("Waiting on you") to the
 // resting card list with a top-right put-aside button that minimizes all cards.
 describe("CardList title bar", () => {

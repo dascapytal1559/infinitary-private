@@ -3286,7 +3286,7 @@
 "modelWhyStepKind" = "1 Type";
 "modelWhyStepModel" = "3 Modèle";
 "noticeAskInProject" = "%1$@ · %2$@";
-"noticePriority" = "Priorité";
+"noticePriority" = "Urgente";
 "noticeReadyToMerge" = "Prêt à fusionner";
 "noticeReply" = "Réponse";
 "nowPanelAllTags" = "Toutes les étiquettes";
@@ -3926,9 +3926,9 @@
 "phonePromptPhotosAdd" = "Infinitary enregistre dans vos photos une image ou une vidéo provenant du fichier d’une carte quand vous le choisissez.";
 "phonePushAskLine" = "%1$@ envoie à cet %2$@ une notification pour chaque nouvelle carte et réponse. Elles sont chiffrées de bout en bout, donc seul cet %2$@ peut les lire. Infinitary Labs et Apple voient qu’une notification est arrivée, jamais ce qu’elle dit.";
 "phonePushAskLineGoogle" = "%1$@ envoie à ce téléphone une notification pour chaque nouvelle carte et réponse. Elles sont chiffrées de bout en bout, donc seul ce téléphone peut les lire. Infinitary Labs et Google voient qu’une notification est arrivée, jamais ce qu’elle dit.";
-"phonePushAskLinePriority" = "%1$@ envoie à cet %2$@ une notification pour chaque nouvelle carte prioritaire et chaque demande d’utiliser un secret. Elles sont chiffrées de bout en bout, donc seul cet %2$@ peut les lire. Infinitary Labs et Apple voient qu’une notification est arrivée, jamais ce qu’elle dit.";
+"phonePushAskLinePriority" = "%1$@ envoie à cet %2$@ une notification pour chaque nouvelle carte urgente et chaque demande d’utiliser un secret. Elles sont chiffrées de bout en bout, donc seul cet %2$@ peut les lire. Infinitary Labs et Apple voient qu’une notification est arrivée, jamais ce qu’elle dit.";
 "phonePushAskTitle" = "Recevoir une notification pour chaque carte ?";
-"phonePushAskTitlePriority" = "Recevoir une notification pour chaque carte prioritaire ?";
+"phonePushAskTitlePriority" = "Recevoir une notification pour chaque carte urgente ?";
 "phonePushCardReady" = "Une carte est prête";
 "phonePushChannel" = "Cartes";
 "phonePushNotNow" = "Pas maintenant";
@@ -4237,11 +4237,11 @@
 "phoneSettingsNotificationsChosenOff" = "Désactivées sur cet %2$@, donc %1$@ ne lui en envoie aucune.";
 "phoneSettingsNotificationsNeedPlay" = "Désactivées : les notifications nécessitent les services Google Play, absents de cet %1$@.";
 "phoneSettingsNotificationsNotAsked" = "Désactivées. Activez-les pour voir chaque nouvelle carte et réponse de %1$@ quand Infinitary est fermé.";
-"phoneSettingsNotificationsNotAskedPriority" = "Désactivées. Activez-les pour voir chaque nouvelle carte prioritaire de %1$@, et chaque demande d’utiliser un secret, quand Infinitary est fermé.";
+"phoneSettingsNotificationsNotAskedPriority" = "Désactivées. Activez-les pour voir chaque nouvelle carte urgente de %1$@, et chaque demande d’utiliser un secret, quand Infinitary est fermé.";
 "phoneSettingsNotificationsOff" = "Désactivées dans les Réglages de cet %2$@, donc %1$@ ne lui en envoie aucune.";
 "phoneSettingsNotificationsOn" = "Activées. Chaque nouvelle carte et réponse de %1$@ arrive sur cet %2$@ quand Infinitary est fermé.";
 "phoneSettingsNotificationsOpen" = "Modifier dans Réglages";
-"phoneSettingsNotificationsPriority" = "Activées. Chaque nouvelle carte prioritaire de %1$@, et chaque demande d’utiliser un secret, arrive sur cet %2$@ quand Infinitary est fermé.";
+"phoneSettingsNotificationsPriority" = "Activées. Chaque nouvelle carte urgente de %1$@, et chaque demande d’utiliser un secret, arrive sur cet %2$@ quand Infinitary est fermé.";
 "phoneSettingsNotificationsUpdate" = "Mettez à jour Infinitary sur %1$@ pour recevoir ici une notification pour chaque carte.";
 "phoneSettingsPencilTop" = "Déplacer la zone de message pour l’Apple Pencil";
 "phoneSettingsPencilTopScope" = "Avec l’Apple Pencil, cet iPad place la zone de message en haut, avec de la place pour écrire. Un doigt ou le clavier la remet en place. Réglé sur cet iPad uniquement.";
@@ -6807,10 +6807,10 @@
 "settingsGeneralModelDescription" = "Le modèle avec lequel votre second répond lui-même. Auto essaie vos modèles pour les tâches difficiles, puis normales, à la demande, puis simples, parmi vos abonnements ; un changement s’applique au prochain moment de repos.";
 "settingsGeneralModelStranded" = "%1$@ – ne peut pas faire fonctionner votre second";
 "settingsGeneralNotify" = "M’avertir quand mon second a besoin de moi";
-"settingsGeneralNotifyDescription" = "Sur vos ordinateurs, quand la fenêtre est en arrière-plan. Seule une carte prioritaire émet un son. Les téléphones et les tablettes suivent leurs propres réglages de notifications.";
+"settingsGeneralNotifyDescription" = "Sur vos ordinateurs, quand la fenêtre est en arrière-plan. Seule une carte urgente émet un son. Les téléphones et les tablettes suivent leurs propres réglages de notifications.";
 "settingsGeneralNotifyEvery" = "Toutes les cartes";
 "settingsGeneralNotifyOff" = "Désactivé";
-"settingsGeneralNotifyPriority" = "Cartes prioritaires uniquement";
+"settingsGeneralNotifyPriority" = "Cartes urgentes uniquement";
 "settingsGeneralNotifyRefused" = "macOS bloque les notifications d’Infinitary sur cet ordinateur. Activez « Autoriser les notifications » dans Réglages Système, sous Notifications, Infinitary.";
 "settingsGeneralNotifyRefusedWindows" = "Windows bloque les notifications d’Infinitary sur cet ordinateur. Activez-les dans les Paramètres Windows, sous Système, Notifications.";
 "settingsGeneralNotifyUnread" = "Infinitary n’a pas pu lire si macOS affiche ses notifications sur cet ordinateur. Vérifiez « Autoriser les notifications » dans Réglages Système, sous Notifications, Infinitary.";
@@ -9382,7 +9382,7 @@
 "uiCardKindDecision" = "Décision";
 "uiCardKindEnded" = "Terminée";
 "uiCardKindNote" = "Note";
-"uiCardKindPriority" = "Priorité";
+"uiCardKindPriority" = "Urgente";
 "uiCardKindTask" = "Tâche";
 "uiCardListLabel" = "Cartes qui vous attendent";
 "uiCardListShow" = "Liste";

@@ -26,7 +26,7 @@
       "phrases": ["phonePushAskLine"]
     },
     {
-      "reason": "The fork's direct iPhone build starts on Priority cards only, so its notification ask and its Notifications line before notifications are on name priority cards (FORK.md, Choose which cards notify). Android is pushed through the relay, which sends every card until its person picks, and it shows the pick only once notifications are on.",
+      "reason": "The fork's direct iPhone build starts on Urgent cards only, so its notification ask and its Notifications line before notifications are on name urgent cards (FORK.md, Choose which cards notify). Android is pushed through the relay, which sends every card until its person picks, and it shows the pick only once notifications are on.",
       "phrases": [
         "phonePushAskLinePriority",
         "phonePushAskTitlePriority",
@@ -34,7 +34,7 @@
       ]
     },
     {
-      "reason": "The fork's Priority chip on a card is built for the iPhone and iPad only (FORK.md, A priority card); the fork leaves upstream's Android app as upstream has it, and upstream's Android card bar has no Priority chip.",
+      "reason": "The fork's Urgent chip on a card is built for the iPhone and iPad only (FORK.md, An urgent card); the fork leaves upstream's Android app as upstream has it, and upstream's Android card bar has no Urgent chip.",
       "phrases": ["uiCardKindPriority"]
     },
     {
