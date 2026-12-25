@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "keychain-test-signing-on-a-busy-mac",
+      "reason": "The Claude keychain integration test waits for codesign to sign its large app under the hook's own limit, which allows for a busy Mac, so it no longer fails while the signing is still at work. No app behavior changes."
+    }
+  ]
+}
