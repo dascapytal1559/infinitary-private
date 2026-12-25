@@ -225,7 +225,10 @@
 [data-list-scroll] li {
   position: relative;
 }
-[data-list-branches] [data-list-group] [data-list-row] {
+/* Room for the arrow only while it shows, so other names keep the whole row. */
+[data-list-group]
+  li:is(:hover, :has(> :focus-visible), :has(> [aria-expanded="true"]))
+  > [data-list-row]:has(+ [data-list-fold]) {
   padding-inline-end: 30px;
 }
 [data-list-row][data-within] [data-list-name] {
