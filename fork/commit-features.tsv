@@ -481,3 +481,8 @@ abb6521ef8	run-with-password-on-an-administrator-step	feat(cards): offer Run ove
 910f912f3c	withdrawn	feat(cards): open a task's front card from its row, with its thread beside it
 fdfd68ba36	withdrawn	test(cards): lend the front-card table and phrases to two unit tests
 e92e4d0142	a-week-of-each-computers-readings	test(storage): undo the fork's own tables in the migration reversals
+b60ba2edff	tilted-project-rings	feat(home): rest the ring of project seats round the first mate
+2e986cd59f	withdrawn	chore(home): format the crew motion and spotlight files
+af826d9290	withdrawn	refactor(phone): move the computer's look reads out of the Android session
+e202e335d5	withdrawn	feat(home): give each crew orbit its own speed and ring size, and add a crew spotlight
+c3b7e23916	withdrawn	feat(home): let panels set the crew orbits' size, speed and tilt
