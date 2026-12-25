@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "fork-sync-asks-after-merge",
+      "reason": "docs/upstream-sync.md now asks about features a sync keeps both ways after it merges; no app behavior changes."
+    }
+  ]
+}

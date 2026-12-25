@@ -18,7 +18,8 @@ Nothing in a sync pushes to `upstream` or installs `/Applications/Infinitary.app
    If the count is 0, report that `main` is already up to date and move straight to checks (or close a daytime sync).
 4. Preview conflicts and overlaps read-only before editing: run `git merge-tree --write-tree --name-only HEAD upstream/main`, read `git log --no-merges --oneline $(git merge-base HEAD upstream/main)..upstream/main`, and compare every upstream commit against every row of `FORK.md`, including non-conflicting commits that may build an upstream version of a fork departure or fix an issue a departure waits on.
 5. Classify every conflict and overlap under "Conflict rules" below.
-   If any item needs a captain decision, pause before committing and put all such items on one decision card, showing both sides, what each keeps and loses, and your recommended pick.
+   If any item needs a captain decision, put all such items on one decision card, showing both sides, what each keeps and loses, and your recommended pick.
+   When the sync can keep both sides, keep both and put that card up after the sync has merged; otherwise pause before committing.
 6. Merge with history preserved: `git merge --no-ff --no-commit upstream/main`.
    Never squash or cherry-pick upstream commits, so future syncs advance the merge base cleanly.
 7. Resolve conflicts per the rules below and any captain choices.
