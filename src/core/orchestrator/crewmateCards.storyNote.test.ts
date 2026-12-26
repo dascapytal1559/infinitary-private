@@ -1543,7 +1543,6 @@ describe("a crewmate's published story shows on a note and merges from its card"
         `direction d:${LOCAL_MERGES.id} leaves this merge to the captain`,
       ],
       ["is unsure", "unsure", "the direction no longer approves this version"],
-      ["names no direction", "none", "the direction no longer approves this version"],
     ])("stops and says why when the newest answer %s", async (_case, newest, why) => {
       const { crewmate, tasks, taskId, land, show, card } = await localMergeCard([
         `merge:d:${LOCAL_MERGES.id}`,
@@ -1562,6 +1561,67 @@ describe("a crewmate's published story shows on a note and merges from its card"
       expect(tasks.get(taskId)?.status).not.toBe("done");
       expect(card().actions.map((action) => action.effect?.kind)).toContain("merge");
       expect(card().body).toContain("Restart reuses each receipt.");
+    });
+
+    // SCR-1303, the user's ask: with the project's merge setting on, a newest
+    // answer that no direction covers merges under the setting, not by a click.
+    it.each([
+      ["reworded at the same commit", FIRST],
+      ["shown again at a new commit", LATER],
+    ])("merges under the project's setting when no direction covers the card %s", async (_c, at) => {
+      const { crewmate, tasks, taskId, land, show, card } = await localMergeCard([
+        `merge:d:${LOCAL_MERGES.id}`,
+        "none",
+      ]);
+      landAsking(land, at);
+      await show("Restart reuses the receipt.");
+      await show("Restart reuses each receipt.", MERGE_ACTION, at);
+      crewmate.finishPrompt();
+      await vi.waitFor(() =>
+        expect(tasks.get(taskId)).toMatchObject({ status: "done", closedReason: "landed" }),
+      );
+      expect(card().actions).toEqual([]);
+      expect(tasks.get(taskId)?.delivery?.landedHead).toBe(at);
+      expect(tasks.get(taskId)?.delivery?.mergedByDirection).toBeUndefined();
+    });
+
+    // SCR-1303: the setting takes over only where it is on.
+    it("stops a merge no direction covers when the task asks before merging", async () => {
+      const { crewmate, supervisor, tasks, taskId, land, show, card } = await localMergeCard([
+        `merge:d:${LOCAL_MERGES.id}`,
+        "none",
+      ]);
+      vi.spyOn(supervisor.facts, "taskAutonomy").mockReturnValue(false);
+      await show("Restart reuses the receipt.");
+      await show("Restart reuses each receipt.");
+      crewmate.finishPrompt();
+      const refusal = await vi.waitFor(() => {
+        const row = tasks.timeline(taskId).findLast((event) => event.data?.refused === "land");
+        expect(row).toBeDefined();
+        return row?.text;
+      });
+      expect(refusal).toContain("the direction no longer approves this version");
+      expect(land).not.toHaveBeenCalled();
+      expect(card().actions.map((action) => action.effect?.kind)).toContain("merge");
+    });
+
+    // SCR-1303, the user's words: a merge they took back for themselves must
+    // still wait for them.
+    it("leaves the merge waiting when the task is set to ask before it lands", async () => {
+      const { crewmate, supervisor, tasks, taskId, land, show, card } = await localMergeCard([
+        `merge:d:${LOCAL_MERGES.id}`,
+        "none",
+      ]);
+      await show("Restart reuses the receipt.");
+      await show("Restart reuses each receipt.");
+      tasks.updateFields(taskId, { policies: { autonomy: false } }, "firstmate");
+      supervisor.policiesChanged(taskId, { autonomy: false });
+      crewmate.finishPrompt();
+      await vi.waitFor(() =>
+        expect(card().actions.map((action) => action.effect?.kind)).toContain("merge"),
+      );
+      expect(land).not.toHaveBeenCalled();
+      expect(tasks.get(taskId)?.status).not.toBe("done");
     });
   });
 
