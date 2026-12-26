@@ -1,0 +1,17 @@
+{
+  "entries": [
+    {
+      "id": "fork-disk-brake-slow-writer",
+      "kind": "fix",
+      "title": "Disk brake pauses a slow writer",
+      "body": "On a Mac that is nearly out of disk space, Infinitary now also pauses a task's program that fills the disk slowly, such as a large log growing by 32 MB a minute. Before, such a program could fill the disk with nothing paused.",
+      "area": "fork",
+      "noPicture": "A fork build's note shows no pictures.",
+      "noDocsSite": "This fork publishes no help site.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

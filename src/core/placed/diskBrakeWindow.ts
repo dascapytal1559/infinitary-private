@@ -42,6 +42,8 @@ export class DiskBrakeWindow {
   private previous = new Map<bigint, VolumeSpace>();
   /** Volumes the last scan's reading left out. One left out twice in a row is forgotten. */
   private unread = new Set<bigint>();
+  /** When each volume in a fall last read lower. */
+  private readonly fell = new Map<bigint, number>();
   private at = -Infinity;
 
   constructor(private readonly floorBytes = DISK_BRAKE_FLOOR_BYTES) {}
@@ -56,6 +58,10 @@ export class DiskBrakeWindow {
       if (file.device === device) this.histories.delete(key);
   }
 
+  /**
+   * The volumes in a fall. A reading equal to the last one stays in it for up to the window: APFS
+   * hands a growing file space in 16 MiB steps, so a slow writer's free space holds between them.
+   */
   falling(at: number, volumes: readonly VolumeSpace[]): Map<bigint, VolumeSpace> {
     const fresh = unambiguousVolumes(volumes);
     if (at <= this.at || at - this.at > DISK_BRAKE_SCAN_GAP_MS) {
@@ -65,21 +71,21 @@ export class DiskBrakeWindow {
     const falling = new Map<bigint, VolumeSpace>();
     for (const [device, volume] of fresh) {
       const old = this.previous.get(device);
-      if (
-        old?.mountIdentity === volume.mountIdentity &&
-        old.freeBytes < this.floorBytes &&
-        volume.freeBytes < old.freeBytes
-      )
-        falling.set(device, volume);
+      const lastLow =
+        old?.mountIdentity === volume.mountIdentity && old.freeBytes < this.floorBytes
+          ? old.freeBytes
+          : -Infinity;
+      if (volume.freeBytes < lastLow) this.fell.set(device, at);
       else if (
-        !old ||
-        old.mountIdentity !== volume.mountIdentity ||
-        volume.freeBytes >= this.floorBytes ||
-        volume.freeBytes >= old.freeBytes
+        volume.freeBytes > lastLow ||
+        at - (this.fell.get(device) ?? -Infinity) > DISK_BRAKE_WINDOW_MS
       ) {
+        this.fell.delete(device);
         for (const [key, history] of this.histories)
           if (history.file.device === device) this.histories.delete(key);
+        continue;
       }
+      falling.set(device, volume);
     }
     // Two mounts naming one device is an answer, not a lost reading, so it keeps nothing.
     const answered = new Set(volumes.map(({ device }) => device));
@@ -153,7 +159,7 @@ export class DiskBrakeWindow {
       while ((points[1]?.at ?? Infinity) <= cutoff) points.shift();
       this.histories.set(key, { file, points });
       const [first, next] = points;
-      if (!first || !next || first.at > cutoff) continue;
+      if (!first || !next || first.at > cutoff || this.fell.get(measured.device) !== at) continue;
       const fraction = (cutoff - first.at) / (next.at - first.at);
       const atCutoff = first.allocated + (next.allocated - first.allocated) * fraction;
       if ((allocated - atCutoff) * DISK_BRAKE_HORIZON_MS >= volume.freeBytes * DISK_BRAKE_WINDOW_MS)

@@ -83,6 +83,22 @@ test("a fast disk fall does not pause a slower writer and steady low space never
   expect(qualified[10]).toEqual([log.path]);
 });
 
+// This fork's ask (FORK.md, "Disk brake pauses a slow writer"): APFS falling in steps hides no slow writer.
+test("a slow writer is named though free space falls only at every other reading", () => {
+  // Read every 15 seconds from a log gaining 8 MiB a reading on a small APFS volume, in whole MiB.
+  const free = [890, 874, 874, 858, 858, 842, 842, 826, 826, 810, 810, 794, 794];
+  const size = [63, 72, 79, 87, 95, 104, 112, 119, 127, 135, 143, 152, 159];
+  const allocated = [64, 80, 80, 96, 96, 112, 112, 128, 128, 144, 144, 160, 160];
+  const named = windowRun(free, size, allocated).flatMap((paths, reading) =>
+    paths.map((path) => ({ reading, path })),
+  );
+  // The first fall is reading 1. Two minutes later the log took 64 MiB, enough for the 810 left.
+  expect(named).toEqual([
+    { reading: 9, path: log.path },
+    { reading: 11, path: log.path },
+  ]);
+});
+
 // INF-9163: every program writing the file must be the same task's; a co-writer that is no task's vetoes.
 test("a co-writer that is no task's vetoes", () => {
   const falling = [10500, 10200, 9900, 9600, 9300, 9000, 8700, 8400, 8100, 7800, 7500];
@@ -104,6 +120,10 @@ test("a co-writer that is no task's vetoes", () => {
  * by enough that, kept up, it would alone use the remaining space within 30
  * minutes. Length that grows without taking space meets the first and never the
  * second. Which programs hold it may change between readings.
+ *
+ * This fork's ask (FORK.md, "Disk brake pauses a slow writer"): a fall takes in
+ * the readings that match the one before, for up to two minutes after free space
+ * last fell. A file is named only at a reading where it fell.
  *
  * `ruleNames` restates that sentence over a whole generated history; the
  * window sees one reading at a time. Readings are whole MiB so the limit,
@@ -147,11 +167,13 @@ function generator(seed: number) {
 /**
  * Scans 15 seconds apart starting on either side of the floor, with one to four
  * programs holding the file, as a load wrapper, its supervisor, a shell and a
- * follower do. `trouble` is how often a reading breaks one part of the rule: a
- * missed scan, free space holding or recovering, a file that stalls, shrinks or
- * grows without taking space, a remount, an unmeasured allocation, a holder that
- * only reads, a co-writer that is no task's or another task's, the task changing,
- * or the bottom writer replaced by a new program.
+ * follower do. In half of the sequences free space falls only at every second to
+ * tenth reading, as APFS hands a slow writer its space. `trouble` is how often a
+ * reading breaks one part of the rule: a missed scan, free space holding or
+ * recovering, a file that stalls, shrinks or grows without taking space, a
+ * remount, an unmeasured allocation, a holder that only reads, a co-writer that
+ * is no task's or another task's, the task changing, or the bottom writer
+ * replaced by a new program.
  */
 function readings(random: ReturnType<typeof generator>, trouble: number): Reading[] {
   const history: Reading[] = [];
@@ -162,11 +184,12 @@ function readings(random: ReturnType<typeof generator>, trouble: number): Readin
   let allocated = 72;
   let bottom = 14410;
   let task = 0;
+  const step = random.chance(0.5) ? 1 : 2 + random.int(9);
   for (let index = 0; index < READINGS; index++) {
     at += random.chance(trouble / 2) ? 2 * SCAN_MS : SCAN_MS;
     if (random.chance(trouble / 4)) mount++;
     if (random.chance(trouble)) free += 15 * (1 + random.int(4));
-    else if (!random.chance(trouble)) free -= 15 * (1 + random.int(3));
+    else if (index % step === 0 && !random.chance(trouble)) free -= 15 * (1 + random.int(3));
     if (random.chance(trouble)) {
       size = Math.ceil(size / 2);
       allocated = Math.min(allocated, size);
@@ -207,23 +230,36 @@ function everyWriterTheTasks(reading: Reading): boolean {
   return reading.holders.every(({ write, owner }) => !write || owner === reading.task);
 }
 
+/** Free space fell at this reading, or has matched every reading since a fall at most two minutes ago. */
+function inAFall(history: readonly Reading[], index: number): boolean {
+  for (let step = index; ; step--) {
+    const reading = history[step];
+    const before = history[step - 1];
+    if (
+      !reading ||
+      !before ||
+      (history[index]?.at ?? 0) - reading.at > 2 * 60_000 ||
+      reading.at - before.at !== SCAN_MS ||
+      before.mount !== reading.mount ||
+      before.free >= FLOOR_MIB
+    )
+      return false;
+    if (reading.free !== before.free) return reading.free < before.free;
+  }
+}
+
 function ruleNames(history: readonly Reading[], now: Reading): "no" | "yes" | "at the limit" {
   const start = history.findIndex((reading) => reading.at === now.at - 2 * 60_000);
   const first = history[start];
-  if (!first) return "no";
-  let before = history[start - 1];
-  for (const reading of history.slice(start, history.indexOf(now) + 1)) {
-    if (!before) return "no";
-    const fellBelowTheFloor =
-      reading.at - before.at === SCAN_MS &&
-      before.mount === reading.mount &&
-      before.free < FLOOR_MIB &&
-      reading.free < before.free;
-    if (!fellBelowTheFloor || !everyWriterTheTasks(reading) || reading.allocated === undefined)
-      return "no";
+  const last = history.indexOf(now);
+  if (!first || now.free === history[last - 1]?.free) return "no";
+  for (let index = start; index <= last; index++) {
+    const before = history[index - 1];
+    const reading = history[index];
+    if (!before || !reading || !inAFall(history, index)) return "no";
+    if (!everyWriterTheTasks(reading) || reading.allocated === undefined) return "no";
     if (reading !== first && (reading.task !== before.task || reading.size <= before.size))
       return "no";
-    before = reading;
   }
   const taken = ((now.allocated ?? 0) - (first.allocated ?? 0)) * 15;
   if (taken === now.free) return "at the limit";

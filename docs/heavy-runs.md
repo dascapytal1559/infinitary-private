@@ -396,6 +396,8 @@ The `disk-filling` wake says the same hold: work starts and places as usual, and
 On a Mac, the computer checks open writers every 15 seconds while free space falls below the 10 GiB floor, even when a helper loses its link to the home.
 It checks only while a task is active on it or a pause it made waits to be reconciled with the process table, since only an active task's writer is ever paused; with neither, it reads nothing for the check, and a task that starts gets a fresh two-minute window.
 A Linux computer pauses nothing: a program there can refuse to list its open files, which leaves the scan for other writers of the file incomplete.
+Free space falls until it reads higher than at the last scan, or reads the same for more than two minutes.
+A Mac's APFS disk gives a log past about 64 MiB its space in 16 MiB steps, so while a slower program writes, free space reads the same between two steps; a scan that reads it the same as the last one pauses nothing and forgets nothing.
 It follows each open file, by device and inode, and pauses its writers with `SIGSTOP` only when the file grows in length at every reading over at least two minutes.
 The file’s allocated growth over that window must also be fast enough to use the space left within 30 minutes.
 Its length is the largest any program holding it reports, and which programs hold it may change between readings.
