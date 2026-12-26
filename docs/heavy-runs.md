@@ -400,6 +400,7 @@ It follows each open file, by device and inode, and pauses its writers with `SIG
 The file’s allocated growth over that window must also be fast enough to use the space left within 30 minutes.
 Its length is the largest any program holding it reports, and which programs hold it may change between readings.
 Every program holding the file open to write must be the same open task’s throughout; a writer that is no task’s, or another task’s, clears the file’s history.
+A scan whose process table or listing of open files could not be read pauses nothing and forgets nothing, so a file’s history spans one such scan, never two in a row.
 The pause takes each running writer of the file that started no other running writer of it, walking the process table’s parents.
 Through `infinitary-load-axi` with the output redirected into a log, the wrapper’s shell, its supervisor and the payload’s shell hold the log too, but only the program below them, such as a follower relaying the log into itself, is paused.
 The computer rereads the file’s holders before the pause and pauses nothing when a writer is missing from the process table, or a chosen writer is unnamed, stopped, reborn, the app or one of its parents, or a protected root itself.

@@ -182,7 +182,9 @@ export class DiskBrake {
     try {
       const { processes, owners } = typeof source === "function" ? await source() : source;
       this.options.pauses.reconcile(processes.length ? processes : null);
-      if (!falling.size || !current()) return;
+      // A failed reading comes back empty, which a Mac running this app never is. It says
+      // nothing about any file, so the window keeps its history.
+      if (!falling.size || !processes.length || !current()) return;
       const tasks = this.options.tasks();
       const live = new Set(tasks.map(({ taskId }) => taskId));
       const owned = new Map<number, string>();
@@ -191,6 +193,7 @@ export class DiskBrake {
         diskFolders(tasks),
         readDiskOpenFiles(processes, true),
       ]);
+      if (!files.length) return;
       const measured = await Promise.all(
         files.map(async (file) => {
           const taskId = owned.get(file.pid);

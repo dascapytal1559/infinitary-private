@@ -394,6 +394,9 @@ export class ProcessAttribution {
     groups: ReadonlyMap<number, ProcessGroupOwner> = new Map(),
     folders: ReadonlyMap<number, string> = new Map(),
   ): Map<number, string> {
+    // An empty table is a failed reading, never a computer with no programs: the
+    // next one still needs what was remembered about a program its shell left.
+    if (!rows.length) return new Map();
     const byPid = new Map(rows.map((row) => [row.pid, row]));
     const owners = new Map<number, string>();
     const ownerOf = (row: ProcessReading): string | undefined => {

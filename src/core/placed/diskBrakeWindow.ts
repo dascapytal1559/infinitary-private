@@ -6,6 +6,8 @@ export const DISK_BRAKE_SCAN_MS = 15_000;
 const DISK_BRAKE_WINDOW_MS = 2 * 60_000;
 const DISK_BRAKE_HORIZON_MS = 30 * 60_000;
 const DISK_BRAKE_SCAN_GAP_MS = 20_000;
+/** One file's history spans a scan whose reading failed, never two in a row. */
+const DISK_BRAKE_FILE_GAP_MS = 35_000;
 
 type Point = { at: number; bytes: number; allocated: number };
 /** A file the window names: not a program, since its holders may change between readings. */
@@ -130,7 +132,7 @@ export class DiskBrakeWindow {
         previous?.file.taskId === taskId &&
         last &&
         at > last.at &&
-        at - last.at <= DISK_BRAKE_SCAN_GAP_MS &&
+        at - last.at <= DISK_BRAKE_FILE_GAP_MS &&
         sizeBytes > last.bytes
           ? previous.points
           : [];
