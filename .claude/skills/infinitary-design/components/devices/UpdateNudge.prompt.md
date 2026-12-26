@@ -1,7 +1,7 @@
 # Update nudge
 
 The card the app raises when a computer that runs work is connected on an older Infinitary than this computer's and the app could not update it by itself (`docs/devices.md`, "Updating by itself" and "The card that asks for it").
-It is the host's own card with the Attention chip, never the first mate's, so its words are fixed and come from one shared module.
+It is the host's own card with the Decision chip, since work goes on, never the first mate's, so its words are fixed and come from one shared module.
 
 **Usually no card.**
 A computer this computer can update with nothing asked of the person is updated as it connects, its running work paused for a moment and carried on after.

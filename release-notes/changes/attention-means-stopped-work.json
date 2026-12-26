@@ -1,0 +1,17 @@
+{
+  "entries": [
+    {
+      "id": "fork-attention-only-when-work-is-stopped",
+      "kind": "improvement",
+      "title": "Attention only when work is stopped",
+      "body": "A card the app writes now reads Attention only when work is stopped until you act, such as a sign-in, no allowance left, a stuck task or a secret approval. Its other requests read Decision. An iPhone on Urgent cards only is notified for those alone, so a secret approval waits until you open the app.",
+      "area": "fork",
+      "noPicture": "A fork build's note shows no pictures.",
+      "noDocsSite": "This fork publishes no help site.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

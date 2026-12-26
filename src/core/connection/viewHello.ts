@@ -26,6 +26,7 @@ import {
   CARD_NOTE_PLACES,
   CARD_VIEW,
   CARD_VOICE_PRESSES,
+  CARD_WORK_GOES_ON,
   CARD_WRITER_MODEL,
   type CardReads,
   COLOR_THEME,
@@ -191,6 +192,7 @@ export function cardReadsFor(hello: ViewHello): CardReads {
     writerModel: isPhoneSystem(hello.system) || listsChange(hello.changes, CARD_WRITER_MODEL),
     // An older desktop reads a card strictly; a phone ignores the mark.
     appNote: isPhoneSystem(hello.system) || listsChange(hello.changes, CARD_APP_NOTE),
+    workGoesOn: isPhoneSystem(hello.system) || listsChange(hello.changes, CARD_WORK_GOES_ON),
   };
 }
 

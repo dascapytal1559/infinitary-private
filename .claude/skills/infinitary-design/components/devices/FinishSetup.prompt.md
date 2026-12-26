@@ -3,7 +3,7 @@ A computer that runs work does nothing until it has sign-ins of its own and a pr
 So the moment one joins, the app raises one card of its own, from facts it holds - never from the first mate's judgment - and keeps it in step until the computer is set up.
 Signing in on it is `SignInOnAMac.prompt.md`; giving it a project `RunsOn.prompt.md`.
 
-**The card** (chip "Attention", the app's own, like its GitHub sign-in card).
+**The card** (chip "Decision", the app's own).
 Title "Finish setting up Mac mini", or "Finish setting up Running as Builder" for another user on this computer; its mono meta line is the computer's label.
 It opens with what the join found: "Mac mini joined with git and Claude Code.
 It runs work once it has:" ("Running as Builder is set up with git and Claude Code." for a user; "with git, and no Claude Code yet." when the join did not find Claude Code).

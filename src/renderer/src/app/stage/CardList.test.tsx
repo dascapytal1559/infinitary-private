@@ -100,9 +100,11 @@ describe("CardList kind chips", () => {
         priorityCard: true,
       },
       {
-        ...sampleCard("c-attention", "Your first mate needs you to sign in again"),
+        ...sampleCard("card-fm-auth", "Your first mate needs you to sign in again"),
         author: "host",
       },
+      // The captain's ask (INF-1051): the app's own request reads Decision while work goes on.
+      { ...sampleCard("card-project-change-t1", "Change website?"), author: "host" },
       sampleCard("c-decision", "Which payment methods should the first release take?"),
     ];
     const html = renderToStaticMarkup(
@@ -129,6 +131,7 @@ describe("CardList kind chips", () => {
     expect(chips).toEqual([
       ["Urgent", "var(--danger)"],
       ["Attention", "var(--warn)"],
+      ["Decision", "var(--accent)"],
       ["Decision", "var(--accent)"],
     ]);
   });

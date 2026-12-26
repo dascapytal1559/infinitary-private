@@ -1,4 +1,5 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
+import { appCardStopsWork, checkAppCard, refuseUnlabelledAppCards } from "./appCards";
 import { LEGACY_CLOSE_CONTROL_IDS } from "./cardLeave";
 import { opensSettings } from "./cardShellClicks";
 import {
@@ -6,6 +7,7 @@ import {
   type Card,
   cardAnswerer,
   cardHeadModels,
+  cardLabel,
   cardPresentation,
   cardSchema,
   cardsSnapshotSchema,
@@ -143,6 +145,57 @@ describe("cardPresentation", () => {
     expect(cardPresentation({ ...card, author: "host", actions: [] })).toBe("note");
     expect(cardWord(card)).toBe("decision");
     expect(cardWord({ actions: [] })).toBe("note");
+  });
+});
+
+// The captain's ask (INF-1051): a card reads Attention "only when work is
+// stopped until you act: a sign-in, no allowance left, a stuck task or a
+// secret approval. Other app requests read Decision."
+describe("cardLabel", () => {
+  const app = { ...card, author: "host" as const };
+
+  it("reads Attention on the app's cards that stop work", () => {
+    for (const id of [
+      "card-auth-account-acct_cl1",
+      "card-fm-no-headroom",
+      "card-stall-t1",
+      "card-secrets-use-t1-0",
+    ]) {
+      expect([id, cardLabel({ ...app, id })]).toEqual([id, "attention"]);
+    }
+  });
+
+  it("reads Decision on the app's other asks, and Note where nothing is asked", () => {
+    for (const id of [
+      "card-project-change-t1",
+      "card-project-setup-website",
+      "card-device-update-mini",
+      "card-app-update-0.8.21",
+    ]) {
+      expect([id, cardLabel({ ...app, id })]).toEqual([id, "decision"]);
+      expect([id, cardLabel({ ...app, id, actions: [] })]).toEqual([id, "note"]);
+    }
+    expect(cardLabel({ ...app, id: "card-fm-refused", actions: [] })).toBe("note");
+  });
+
+  it("reads an author's own card as it always did, whatever its id", () => {
+    const id = "card-secrets-use-t1-0";
+    expect(cardLabel({ ...card, id })).toBe("decision");
+    expect(cardLabel({ ...card, id, author: "firstmate", actions: [] })).toBe("note");
+  });
+});
+
+// Same ask: a new kind of app card chooses its label on purpose, so every
+// test that shows one is refused until its kind has a row.
+describe("an app card nobody gave a label", () => {
+  afterEach(() => refuseUnlabelledAppCards(true));
+
+  it("is refused in tests, and reads Decision in the running app", () => {
+    expect(() => checkAppCard("card-moon-phase-1")).toThrow(/card-moon-phase-1/);
+    expect(() => checkAppCard("card-project-change-t1")).not.toThrow();
+    refuseUnlabelledAppCards(false);
+    expect(() => checkAppCard("card-moon-phase-1")).not.toThrow();
+    expect(appCardStopsWork("card-moon-phase-1")).toBe(false);
   });
 });
 

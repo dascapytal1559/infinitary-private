@@ -1,4 +1,4 @@
-The project change card uses the setup card's host-owned shape, with Attention and first mate meta, no reply field, and the ordinary footer.
+The project change card uses the setup card's host-owned shape, with the Decision chip and first mate meta, no reply field, and the ordinary footer.
 The app writes it from an exact proposed change, never from agent HTML.
 The title asks “Change website?”, using the project’s current name.
 The opening says that nothing changes until the captain clicks Apply change.

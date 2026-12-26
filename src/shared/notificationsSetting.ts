@@ -12,9 +12,10 @@ export const notificationsSettingSchema = z.object({
 export type NotificationsSetting = z.infer<typeof notificationsSettingSchema>;
 
 /**
- * Whether a computer posts this notice, or a phone is pushed it. Priority
- * cards alone keeps a priority card and a secret approval, whose crewmate
- * waits on the person, but never an answered reply, which neither marks.
+ * Whether a computer posts this notice; a phone has its own rule
+ * (`phoneTakesNotice`). Priority cards alone keeps a priority card and a
+ * secret approval, whose crewmate waits on the person, but never an answered
+ * reply, which neither marks.
  */
 export function postsNotice(
   setting: NotificationsSetting,

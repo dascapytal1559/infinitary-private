@@ -52,13 +52,34 @@ This document explains the same rules for people and names the host mechanisms b
 Via the `emit_card` tool (`src/core/pi/cardTool.ts`).
 There is one card shape on the wire (cards/tasks/agents P1, captain ruling D1 a): a title, a body, and the actions the author declares.
 Nothing declares a kind.
-What a card *is* follows from what it carries, and the host derives the chrome from that (`cardPresentation` in `src/shared/cards.ts`):
+What a card *is* follows from what it carries, and the host derives the chrome from that (`cardLabel` in `src/shared/cards.ts`):
 
 | what the card carries | how it reads | body |
 |---|---|---|
 | actions | a **decision** (the "Decision" chip) | where the work stands, a one-sentence answer, then evidence and choices that each say what follows - or a working preview |
 | no actions | a **note** (the "Note" chip) | a semantic HTML fragment: a needed fact and the crew's next step |
-| actions, authored by the app itself | **attention** (the agent-down set: sign in, out of quota, a refusal, a paused or moved seat, a failed turn; and a crewmate stuck past the idle ladder) | the host's own copy |
+| actions, authored by the app itself | **attention** when work is stopped until the captain acts, else a **decision** ("What an app card reads") | the host's own copy |
+
+### What an app card reads
+
+An app card with a button reads **Attention** only when work is stopped until the captain acts,
+and **Decision** when it only asks for something while work goes on;
+one with no button is a **Note** (FORK.md,
+"Attention only when work is stopped").
+
+- **Attention:** a sign-in, no allowance left, a stuck, failed or refused task, a paused or failed first mate, a message that got no answer, and a secret or a write a task waits on.
+- **Decision:** a change the first mate proposes in Settings, a project, a computer, a plugin or a runbook, an app update, and any other offer.
+
+`APP_CARD_LABELS` (`src/shared/appCards.ts`) lists every kind by the start of its card's id,
+and `cardLabel` (`src/shared/cards.ts`) is the one rule the window,
+the conversation and the notifications read.
+A phone holds no list:
+the computer marks each app card that leaves work going (`Card.workGoesOn`,
+stamped in `cardHostMarks`),
+and a phone reads an app card with a button and no mark as Attention,
+as an older computer sends it.
+A new kind of app card chooses its label on purpose: every test refuses one with a button and no row (`checkAppCard`, `tests/helpers/appCardsChoose.ts`), and in the running app it reads Decision.
+Only the words, color and icon of the label follow this rule: what the app does with its own cards and the words agents read still go by who wrote the card (`cardPresentation`).
 
 One general rule shapes every card and decides between the first two:
 every card is written for a captain who has forgotten its work,
@@ -1974,7 +1995,13 @@ Moved verbatim from `AGENTS.md` on 2026-09-24; `docs/README.md` lists this page.
   a quiet crewmate,
   a steer past its budget - is a feed line plus one `[fm-op]` wake.
   Every host card takes a reply: its builder names who answers it, or `CardService.put` names the first mate; the cards shown while the first mate is down take one too, kept until it is back, and only a saved welcome card from an earlier install is marked as taking none (`docs/card-threads.md`, "Who answers a card").
-  One card shape on the wire (cards/tasks/agents P1, ruling D1 a): `cardSchema` is strict with no `kind` and carries `author` (crewmate | firstmate | host); the chip is derived (`cardPresentation`: actions = decision, host author = attention, none = note) and the store's `kind` column is history (new rows write `card`).
+  One card shape on the wire (cards/tasks/agents P1,
+  ruling D1 a):
+  `cardSchema` is strict with no `kind` and carries `author` (crewmate | firstmate | host);
+  the chip is derived (`cardLabel`:
+  none = note,
+  actions = decision,
+  and a host author's = attention when it stops work) and the store's `kind` column is history (new rows write `card`).
   An action's `effect` is the only host semantics - `settle {merge|discard}` (merge resolved by the task's posture in `mergeModeFor`, so no agent learns merge-pr from land), `open {settings|subscriptions}` (and `open {browser}` on a crewmate's request card, `docs/task-browser.md` "Asking for help"), and the host's own `host` ops on the agent-down cards - and `CardActions.act` dispatches on it, never on an action id; an agent card's action with no effect is a reply to its author, while a host alert's effect-free Keep waiting closes that alert without steering an author.
   There is no author-supplied Keep button because the minus puts the card aside without ending work.
   A card body has NO sanitizer (captain decision 2026-09-15, direction C; review in `docs/live-prototype-security.md`, authoring in `docs/card-authoring.md`): it renders verbatim and the boundary is the sandbox, the frame CSP (`default-src 'none'`, every script by hash, `img-src data: app-frame:` - the body's own pictures and the host's verified copies) and the host's bridge validation - measured end to end by `tests/e2e/card-containment.spec.ts`, which is the corpus the deleted allowlists used to be tested against.

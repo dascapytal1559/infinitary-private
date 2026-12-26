@@ -105,6 +105,19 @@ export function phonePushCards(registration: PhonePushRegistration): NotifyCards
   return registration.cards ?? "every";
 }
 
+/**
+ * Whether a phone is pushed this notice. Urgent cards alone means just that:
+ * unlike a computer's own notifications (`postsNotice`), a secret approval
+ * waits there until the phone is opened, as its owner chose
+ * (docs/phone-push.md, "Each phone's choice").
+ */
+export function phoneTakesNotice(
+  registration: PhonePushRegistration,
+  notice: { priority?: boolean },
+): boolean {
+  return phonePushCards(registration) === "every" || notice.priority === true;
+}
+
 /** One phone the computer pushes to (`DevicePairing.pushTargets`), with its registration. */
 export type PhonePushTarget = {
   deviceId: string;
