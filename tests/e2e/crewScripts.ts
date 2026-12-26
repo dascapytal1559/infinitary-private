@@ -457,7 +457,10 @@ export function crewScriptAnswer(request: CrewScriptRequest): ScenarioAnswer | u
         calls: [{ name: "reply", args: { card_id: "task", text: MOCK_CLAUDE_THREAD_ANSWER } }],
       };
     }
-    if (hasToolResults && body.includes(CLAUDE_THREAD_QUESTION)) return { text: "done" };
+    // A turn's closing words are read as its report, and one word is set aside as a problem.
+    if (hasToolResults && body.includes(CLAUDE_THREAD_QUESTION)) {
+      return { text: "I answered in the task's thread." };
+    }
     if (latestUserTail.includes(CLAUDE_STEER_MARKER)) {
       return { calls: [{ name: "report", args: { text: MOCK_CLAUDE_STEERED_REPORT } }] };
     }
