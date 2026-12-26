@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "fork-task-browser-pages-on-a-retina-display",
+      "kind": "fix",
+      "title": "Task browser pages on a Retina display",
+      "body": "On a Mac with a Retina display, Point at lights and names the right part of a crewmate's page, and a crewmate that scrolls to the bottom of a page gets there and reads the lines on screen.",
+      "area": "fork",
+      "noPicture": "A fork build's note shows no pictures.",
+      "noDocsSite": "This fork publishes no help site.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

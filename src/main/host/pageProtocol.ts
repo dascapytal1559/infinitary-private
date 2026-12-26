@@ -6,11 +6,13 @@ import {
   applyScreen,
   applyTyped,
   fullPageClip,
+  inPagePixels,
   marksFromSnapshot,
   type PageSnapshot,
   SNAPSHOT_STYLES,
   screenFromSnapshot,
   unreadTyped,
+  type WindowInBothPixels,
 } from "@core/browser/reading";
 import {
   HOST_ASK_KINDS,
@@ -1090,11 +1092,16 @@ export function protocolCommands(page: ProtocolPage, state: ProtocolState): Prot
       // frame's read as where their frame is.
       return frames.nodes(async (nodes, sessionId, placed) => {
         try {
-          const snapshot = await sendTo<PageSnapshot>(
-            "DOMSnapshot.captureSnapshot",
-            { computedStyles: [...SNAPSHOT_STYLES], includeDOMRects: false },
-            sessionId,
-          );
+          const [taken, window] = await Promise.all([
+            sendTo<PageSnapshot>(
+              "DOMSnapshot.captureSnapshot",
+              { computedStyles: [...SNAPSHOT_STYLES], includeDOMRects: false },
+              sessionId,
+            ),
+            // The page's own window, whose screen its frames are drawn on too.
+            send<WindowInBothPixels>("Page.getLayoutMetrics"),
+          ]);
+          const snapshot = inPagePixels(taken, window);
           const marked = applyMarks(
             applyDrawnTyped(
               applyTyped(nodes, snapshot),
@@ -1205,14 +1212,17 @@ export function protocolCommands(page: ProtocolPage, state: ProtocolState): Prot
         }>("DOM.getDocument", { depth: 1 });
         const document = root.children?.find((node) => node.nodeName === "HTML");
         if (!document) throw new Error("The page has no document to scroll.");
-        const { cssContentSize } = await send<{
-          cssContentSize: { width: number; height: number };
+        // Chromium reads this rect in the screen's pixels, so the page's height
+        // is asked for in them too: in the page's own, a Retina display stops
+        // the scroll half way down.
+        const { contentSize } = await send<{
+          contentSize: { width: number; height: number };
         }>("Page.getLayoutMetrics");
         await send("DOM.scrollIntoViewIfNeeded", {
           backendNodeId: document.backendNodeId,
           rect: {
             x: 0,
-            y: direction === "top" ? 0 : Math.max(0, cssContentSize.height - 1),
+            y: direction === "top" ? 0 : Math.max(0, contentSize.height - 1),
             width: 1,
             height: 1,
           },

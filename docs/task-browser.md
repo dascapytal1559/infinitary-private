@@ -414,6 +414,7 @@ What the crewmate just did chooses the window:
   A page that fits that smaller bound whole shows whole, so nothing above the words is missed.
 - A scroll shows the lines the page's window shows now, and says which lines between them it skipped (`outline: lines 5-74 of 446, those on screen`).
   The host reads where each element sits from the page's layout (`screenFromSnapshot`, `src/core/browser/reading.ts`); a line it cannot place reads as where its parent is, and with no places at all a scroll shows the top.
+  Chromium measures that layout in the screen's pixels, two to each of the page's on a Retina display, so the host puts it in the page's own first (`inPagePixels`); Point at and the check for undrawn fields read the same places.
 
 Within one answer, a passage of 200 characters or more that the answer already showed folds into a pointer to its first copy: `text (same as line 87, 885 characters)`.
 An answer that leaves lines out ends with a map of the page - its landmarks, named regions and forms, and top two heading levels, each with the line it starts on - listing up to 60 parts.
@@ -496,6 +497,7 @@ A field's new text is marked as the crewmate's own in its current ref book, as o
 
 A scroll without a ref accepts `top` or `bottom` as well as `up` and `down`.
 Top and bottom scroll the document to its edge, and answer with the lines on screen, as other scrolls do.
+Chromium takes that edge in the screen's pixels as well, so the host names it by the page's size in them.
 Up and down send a real wheel, and the host does not return until that scroll has ended, or until a one-second bound when the page never says so, so the answer is not read at the old position.
 The wait follows the scroller under the wheel, or the document when the page itself scrolls, and ignores a scroll end from any other scroller.
 A scroller inside a frame or a shadow root is not followed.
@@ -1538,6 +1540,7 @@ It covers every way up to four nest and every set answered first.
 `pageProtocol.closing.test.ts` holds a click, key, typed text, drag and captain's release answered as done at each input the page can close on.
 `pageProtocol.aim.test.ts` holds where a press lands: in the page, a frame, a frame inside it or one beside.
 `pageProtocol.layout.test.ts` holds where a drag presses once its first pointer move closed a menu: on the page, in a frame, and in a frame below the menu.
+`pageProtocol.pixels.test.ts` holds what the window shows, a one-pixel field left out as undrawn and a scroll to the bottom reaching the page's last pixel, on an ordinary screen and on a Retina display, over answers recorded from Electron at each scale.
 It covers a crewmate's click and the captain's press, however many of the pointer's moves went astray first.
 The task browser journeys run on either engine, chosen by `journeys.yml`'s `browser_engine` input: they read a task's page through `tests/e2e/taskBrowser.ts`, which asks Electron for a built-in page and, for a Chrome one, the Chrome engine's own list of its pages (`ChromeEngine.pages`), which a source build keeps on `globalThis` under `infinitary.taskBrowser.chromeEngines` and a packaged app never publishes.
 `addresses.test.ts` holds which addresses are public, however they are written, and each address's kind, and `connectionGuard.test.ts` the guard against a stand-in site on loopback: only its own browser's sign-in is answered, a public name tunnels to the one address it checked and is resolved once, a name that leads only to this Mac or a private network is refused before any connection with each answer's kind, a name with public and private answers tunnels to its public one alone, and one whose public answer does not respond reports what it skipped, a private address written out is refused unresolved, this Mac's loopback is carried, unresolved, only to a host and port its browser registered, and a request to a registered port with nothing listening dropped, a server that drops the connection dropping the browser's request too, a name not found and a server that does not answer are told apart, and closing ends its tunnels.

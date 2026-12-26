@@ -37,7 +37,8 @@ export const SNAPSHOT_STYLES = ["visibility", "opacity", "overlay", "-webkit-use
 /**
  * The snapshot the host reads (`DOMSnapshot.captureSnapshot`): string
  * indexes, one attribute pair list per node. Only the fields the marks
- * need are read; the rest is ignored.
+ * need are read; the rest is ignored. Its boxes and scroll are in the
+ * screen's pixels until `inPagePixels` puts them in the page's.
  */
 export type PageSnapshot = {
   documents?: {
@@ -55,12 +56,42 @@ export type PageSnapshot = {
     };
     /** The laid-out nodes: each one's index in `nodes`, its box on the page and its `SNAPSHOT_STYLES`. */
     layout?: { nodeIndex?: number[]; bounds?: number[][]; styles?: number[][] };
-    /** How far the document is scrolled, in the page's own pixels. */
+    /** How far the document is scrolled. */
     scrollOffsetX?: number;
     scrollOffsetY?: number;
   }[];
   strings?: string[];
 };
+
+/** The page's window as `Page.getLayoutMetrics` measures it, in the screen's pixels and in the page's own. */
+export type WindowInBothPixels = {
+  visualViewport: { clientWidth: number };
+  cssVisualViewport: { clientWidth: number };
+};
+
+/**
+ * A snapshot in the page's own pixels, as the browser gives every other place
+ * on a page. Chromium measures a snapshot's boxes and scroll in the screen's
+ * pixels, two to each of the page's on a Retina display. The page cannot say
+ * so: it is laid out at one pixel per point whatever screen its window is on,
+ * so its `devicePixelRatio` reads 1.
+ */
+export function inPagePixels(snapshot: PageSnapshot, window: WindowInBothPixels): PageSnapshot {
+  const scale = window.visualViewport.clientWidth / window.cssVisualViewport.clientWidth;
+  if (scale === 1 || !snapshot.documents) return snapshot;
+  return {
+    ...snapshot,
+    documents: snapshot.documents.map((document) => ({
+      ...document,
+      layout: {
+        ...document.layout,
+        bounds: (document.layout?.bounds ?? []).map((box) => box.map((edge) => edge / scale)),
+      },
+      scrollOffsetX: (document.scrollOffsetX ?? 0) / scale,
+      scrollOffsetY: (document.scrollOffsetY ?? 0) / scale,
+    })),
+  };
+}
 
 export type PageSize = { width: number; height: number };
 
