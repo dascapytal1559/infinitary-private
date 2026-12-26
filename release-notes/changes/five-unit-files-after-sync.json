@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "five-unit-files-after-sync",
+      "reason": "Internal: five test files follow the code that the last upstream sync and the one-way Run over SSH change left on main, and a new test proves a card this fork saved keeps every column through upstream's appended migrations; nothing a person sees changes."
+    }
+  ]
+}

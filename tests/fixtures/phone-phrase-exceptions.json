@@ -137,6 +137,29 @@
         "phoneRecordFrontOpen",
         "phoneRecordFrontThread"
       ]
+    },
+    {
+      "reason": "The fork's own Settings words, for its Knowledge and Features rows, Project labels, the theme that follows the computer and the Fork badge, are for the iPhone and iPad only (FORK.md); the fork leaves upstream's Android app as upstream has it.",
+      "phrases": [
+        "panelSettingsFork",
+        "panelSettingsKnowledge",
+        "phoneSettingsFeaturesSummary",
+        "phoneSettingsKnowledgeSummary",
+        "phoneSettingsProjectLabels",
+        "phoneSettingsProjectLabelsDeviceScope",
+        "phoneSettingsProjectLabelsIcons",
+        "phoneSettingsProjectLabelsNames",
+        "settingsAppearanceFollowDescription",
+        "settingsAppearanceFollowNowDark",
+        "settingsAppearanceFollowNowLight",
+        "settingsAppearanceThemeBothPicks",
+        "settingsAppearanceThemeDarkPick",
+        "settingsAppearanceThemeIsDarkPick",
+        "settingsAppearanceThemeIsLightPick",
+        "settingsAppearanceThemeLightPick",
+        "settingsAppearanceThemeNow",
+        "settingsForkBadge"
+      ]
     }
   ],
   "android": [
