@@ -15,8 +15,8 @@ extension PhoneJourney {
     /// word and counts the reads that reached it. Completion: each place shows its words, its pictures and the paste row;
     /// the viewer opens on the pressed picture, keeps a picture whose full read failed drawn from its small copy, says a
     /// gone copy is gone and the row draws it gone once the viewer closes; a picture read late joins in the order sent
-    /// without moving the one shown or its zoom; and a read cut off while the computer is away is read again when it is
-    /// back.
+    /// without moving the one shown or its zoom; a read cut off while the computer is away is read again when it is
+    /// back; and a picture open in the conversation stays open while a message arrives.
     func testSentPicturesAndFiles() async throws {
         try await launchJoined()
         let seeded = try await home("sent-rows", budget: 180)
@@ -34,7 +34,10 @@ extension PhoneJourney {
 
     /// The conversation: its message with words shows them above the two pictures and the paste row, and its picture
     /// alone shows no words at all. The second picture, held back, joins the open viewer after the first, which stays
-    /// shown; the picture alone, read while the computer goes out of reach, loads once it is back.
+    /// shown, and stays open as a message sent from the Mac arrives; the picture alone, read while the computer goes out
+    /// of reach, loads once it is back. The message arrives in the conversation's first opening since the app started,
+    /// the only one whose press does not itself draw the message box again (`ConversationOpening`); a box drawn again
+    /// later that gives the conversation another reading leaves it with no pictures, as the home holds that page back.
     private func sentConversation(_ seeded: [String: Any], north: String, south: String, alone: String,
                                   logLine: String) async throws {
         let words = try XCTUnwrap((seeded["conversation"] as? [String: Any])?["words"] as? String)
@@ -78,6 +81,10 @@ extension PhoneJourney {
         XCTAssertTrue(sentPosition("1 of 2").waitForPresence(timeout: 10), "The second picture joins after the first\n\(app.debugDescription)")
         sentViewerShows(north)
         picture("2-second-picture-joins-after-the-first")
+        let arrived = try await home("sent-meanwhile")
+        let meanwhile = try XCTUnwrap(arrived["words"] as? String)
+        picture("2b-picture-open-as-a-message-arrives")
+        sentViewerShows(north)
         tapOnPhone(app.buttons["Next picture"])
         sentViewerShows(south)
         XCTAssertTrue(sentPosition("2 of 2").waitForPresence(timeout: 10), app.debugDescription)
@@ -95,6 +102,8 @@ extension PhoneJourney {
         picture("3-picture-read-again-back-in-reach")
         tapOnPhone(app.buttons["close-conversation"])
         XCTAssertTrue(app.buttons["close-conversation"].waitForAbsence(timeout: 10), app.debugDescription)
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "identifier == 'last-turn-you' AND label == %@", meanwhile)).firstMatch
+            .waitForPresence(timeout: 10), "The message that arrived is the strip's newest\n\(app.debugDescription)")
     }
 
     /// The card's thread: the reply shows its words, two pictures and the paste row. The viewer opens on the pressed

@@ -6,6 +6,7 @@ import { type MessageFile, withPastedFiles } from "@core/overflow";
 import { sentPictureRefs } from "@core/storage/sentPictureRead";
 import { seedTask } from "@core/tasks/seedTask";
 import type { SentPictureOwner } from "@shared/attachments";
+import { CONVERSATION_PAGE_DEFAULT } from "@shared/conversation";
 import type { FmEvent } from "@shared/events";
 import { budgetTimer } from "./budgets";
 import type { ControlRequest } from "./phoneControlBody";
@@ -15,7 +16,8 @@ import type { ControlRequest } from "./phoneControlBody";
  * and 3; docs/composer.md, "Pictures you sent" and "Files you sent"): what the
  * captain sent beside their words, in each place the phone draws it, and a
  * gate on each picture's read so a journey can hold one back, fail it, or find
- * its saved copy gone, and count the reads that reached the computer.
+ * its saved copy gone, and count the reads that reached the computer; and a
+ * message sent from the Mac while a picture is open from the conversation.
  */
 
 const root = join(import.meta.dirname, "..", "..");
@@ -46,6 +48,14 @@ type Which = "words" | "alone";
  * conversation, which of its two messages. */
 type Named = { kind: SentPictureOwner["kind"]; number: number; which?: Which };
 type Gate = { mode: "hold" | "fail"; release: () => void; released: Promise<void> };
+
+const gateOf = (mode: Gate["mode"]): Gate => {
+  let release = () => {};
+  const released = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  return { mode, release, released };
+};
 
 /** Made as the test home starts, so it hears every first mate turn; answers the part's control commands. */
 export function phoneSentRowControls(core: Core) {
@@ -79,6 +89,17 @@ export function phoneSentRowControls(core: Core) {
   const attempts = new Map<string, number>();
   const owners = new Map<SentPictureOwner["kind"], SentPictureOwner>();
   const waiters = new Set<() => void>();
+  /** Whole pages the open Conversation asked for; the strip under it asks for fewer rounds. */
+  let pages = 0;
+  /**
+   * Holds the open Conversation's page from the first read of a picture `seed` sent, which its drawn rows make, until
+   * the message sent meanwhile. Rows once drawn need no other page; a Conversation handed another reading asks for
+   * one, and held back it draws no pictures, so the journey sees the change whenever it happens instead of a page read
+   * in its place. Every journey's reads pass here, and one that sends its own pictures sends no such message, so its
+   * pages are never held.
+   */
+  let pageGate: Gate | undefined;
+  let messageSent = false;
   const key = (kind: string, id: string | number | undefined, number: number) =>
     `${kind}:${id ?? "*"}:${number}`;
   const named = (read: Named) =>
@@ -97,6 +118,22 @@ export function phoneSentRowControls(core: Core) {
     }
     return total;
   };
+  /** Waits on the phone's own reads until enough reached the computer; the last of them wakes it. */
+  const untilRead = (enough: () => boolean, missing: () => string) =>
+    new Promise<void>((resolve, reject) => {
+      if (enough()) return resolve();
+      const wake = () => {
+        if (!enough()) return;
+        timer.cancel();
+        waiters.delete(wake);
+        resolve();
+      };
+      const timer = budgetTimer(() => {
+        waiters.delete(wake);
+        reject(new Error(missing()));
+      }, 30_000);
+      waiters.add(wake);
+    });
   const firstmateTurn = async (send: () => Promise<unknown>) => {
     const before = turns().ended;
     await send();
@@ -221,9 +258,17 @@ export function phoneSentRowControls(core: Core) {
 
     /** The test home's dispatch runs this before each read: it counts the read, then holds or fails it as gated. */
     async read(channel: string, args: unknown): Promise<void> {
-      if (channel !== "inf:pictures:sent" || !Array.isArray(args)) return;
+      if (!Array.isArray(args)) return;
+      if (channel === "inf:conversation:thread" && args[0]?.limit === CONVERSATION_PAGE_DEFAULT) {
+        pages += 1;
+        for (const wake of waiters) wake();
+        await pageGate?.released;
+      }
+      if (channel !== "inf:pictures:sent") return;
       const [owner, number] = args as [SentPictureOwner, number];
       owners.set(owner.kind, owner);
+      if (owner.kind === "ask" && Object.values(asks).includes(owner.id) && !messageSent)
+        pageGate ??= gateOf("hold");
       const at = key(owner.kind, owner.id, number);
       attempts.set(at, (attempts.get(at) ?? 0) + 1);
       for (const wake of waiters) wake();
@@ -255,34 +300,17 @@ export function phoneSentRowControls(core: Core) {
       }
       gates.delete(at);
       held?.release();
-      if (asked.mode !== "release") {
-        let release = () => {};
-        const released = new Promise<void>((resolve) => {
-          release = resolve;
-        });
-        gates.set(at, { mode: asked.mode, release, released });
-      }
+      if (asked.mode !== "release") gates.set(at, gateOf(asked.mode));
       return { ok: true, reads: counted(asked) };
     },
 
     /** Waits until this many reads of a picture reached the computer, and answers how many did. */
     async reads(body: string) {
       const asked = JSON.parse(body) as Named & { atLeast?: number };
-      const enough = () => counted(asked) >= (asked.atLeast ?? 0);
-      if (!enough())
-        await new Promise<void>((resolve, reject) => {
-          const wake = () => {
-            if (!enough()) return;
-            timer.cancel();
-            waiters.delete(wake);
-            resolve();
-          };
-          const timer = budgetTimer(() => {
-            waiters.delete(wake);
-            reject(new Error(`${counted(asked)} reads of ${named(asked)} reached the computer`));
-          }, 30_000);
-          waiters.add(wake);
-        });
+      await untilRead(
+        () => counted(asked) >= (asked.atLeast ?? 0),
+        () => `${counted(asked)} reads of ${named(asked)} reached the computer`,
+      );
       return { reads: counted(asked) };
     },
 
@@ -294,6 +322,21 @@ export function phoneSentRowControls(core: Core) {
       if (!ref) throw new Error(`The phone read no ${asked.kind} picture ${asked.number}`);
       rmSync(attachmentPath(ref));
       return { ok: true };
+    },
+
+    /** Sends a message from the Mac and answers once its turn ended and the open Conversation read its page for it. */
+    async meanwhile() {
+      const words = "Keep the north entrance for the cover.";
+      const before = pages;
+      messageSent = true;
+      pageGate?.release();
+      pageGate = undefined;
+      await firstmateTurn(() => core.dispatch("inf:converse", [{ text: words }]));
+      await untilRead(
+        () => pages > before,
+        () => "The open Conversation never read its page after the message",
+      );
+      return { words };
     },
 
     showPast(id: string): Promise<unknown> {
@@ -316,6 +359,8 @@ export function phoneSentRowControls(core: Core) {
         return controls.reads(await body());
       case "POST sent-gone":
         return controls.gone(await body());
+      case "POST sent-meanwhile":
+        return controls.meanwhile();
       case "POST sent-past":
         return controls.showPast(await body());
       default:
