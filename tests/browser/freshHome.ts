@@ -109,6 +109,10 @@ function homeAnswers({ plain, asked }: FreshHomeAnswers): Answers {
   );
   return {
     ...(plain as Answers),
+    // A started task's record reads both as it opens. A read per task cannot be
+    // taken before a test names one, so this is a task nobody has written to yet.
+    "inf:tasks:thread": { lines: [], more: false, total: 0 },
+    "inf:tasks:crewmate:live": (taskId) => ({ taskId, text: "", since: null }),
     ...(askedAnswers as Answers),
     "inf:keyboard:keymap": () => keymap.current(),
     "inf:keyboard:panels": (panels) => keymap.setPanels(panels),
