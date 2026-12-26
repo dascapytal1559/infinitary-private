@@ -120,6 +120,10 @@ export function cardFactsOf(record: TaskRecord, graph: Graph): string {
 export function rowsWithCards(graph: Graph, index: GraphIndex): Set<string> {
   const rows = new Set([...graph.decisionCards.keys(), ...graph.durableDecisions]);
   for (const card of graph.openCardIds) for (const { id } of index.gatedBy(card)) rows.add(id);
+  // A note asks nothing, so neither set above names its step, yet putting it aside ends the
+  // step's hold (`heldRecord`).
+  for (const { taskId } of graph.stepCards.snapshot())
+    if (taskId && graph.byId.get(taskId)?.delivery?.captainAction) rows.add(taskId);
   return rows;
 }
 

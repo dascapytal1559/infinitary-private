@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "fork-held-step-note-aside",
+      "reason": "A held step's saved board row says again that it is yours once a note of it is put aside, which an upstream sync had undone on main. Tasks on the desktop and the phones works this out from the cards and drew it right throughout, so nobody sees a change."
+    }
+  ]
+}
