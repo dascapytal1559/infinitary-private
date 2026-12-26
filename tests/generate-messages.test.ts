@@ -86,7 +86,7 @@ describe("the message compiler", () => {
     ]);
   });
 
-  // Bug (INF-1078): Korean once worded this counted message as one string, as
+  // Bug: Korean once worded this counted message as one string, as
   // below, so its iPhone format took text where Swift passes an Int and
   // formatting it crashed.
   it("refuses a translation that words a counted English message as one string", () => {
