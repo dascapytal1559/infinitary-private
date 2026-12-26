@@ -26,7 +26,4 @@ const MADE_UP = [
 // Every app card a test raises with a button must have chosen Attention or
 // Decision (src/shared/appCards.ts): a new kind, or one an upstream sync
 // brings, fails the tests that raise it until someone decides.
-export const refusesAppCard = (id: string): boolean =>
-  !MADE_UP.some((start) => id.startsWith(start));
-
-refuseUnlabelledAppCards(refusesAppCard);
+refuseUnlabelledAppCards((id) => !MADE_UP.some((start) => id.startsWith(start)));
