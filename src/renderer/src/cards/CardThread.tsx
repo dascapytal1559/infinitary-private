@@ -23,6 +23,7 @@ import { hostLineShown } from "@shared/threadLines";
 import { CAPTAIN_COMMAND, THROUGH_THE_VOICE } from "@shared/through";
 import {
   type CSSProperties,
+  Fragment,
   type MouseEvent,
   type ReactNode,
   useCallback,
@@ -784,9 +785,12 @@ export function LatestLine({
   waiting,
   keyShortcuts,
   onOpen,
+  total,
 }: {
   cardId: string;
   messages: readonly CardMessage[];
+  /** How many messages the thread holds, when `messages` is only its newest page. */
+  total?: number | undefined;
   working?: boolean;
   /** What the crewmate is doing on the reply while it works (`useReplyDoing`). */
   doing?: string | undefined;
@@ -800,7 +804,7 @@ export function LatestLine({
   if (!last) return null;
   const waitingText = working ? doing : waiting?.text;
   const who = WHO[last.who];
-  const count = messageCountWords(messages.length);
+  const count = messageCountWords(total ?? messages.length);
   return (
     <button
       type="button"
@@ -915,6 +919,9 @@ function EndedLine({ card }: { card: Pick<Card, "id" | "ended" | "lifecycleId" |
 /** The list's own top padding, which a message brought to the top keeps above it. */
 const LIST_PAD_TOP = 4;
 
+/** How close to its top, in px, the list asks for older messages, ahead of the reader reaching it. */
+const TOP_SLACK_PX = 160;
+
 /** The messages that came while the reader read above: the first one's id, and how many. */
 type Unread = { from: number; count: number };
 
@@ -937,8 +944,14 @@ export function MessageList({
   ended,
   endedAt,
   status,
+  separator,
+  onNearTop,
 }: {
   messages: readonly CardMessage[];
+  /** What stands before a message, such as a day line: `previous` is the one above it. */
+  separator?: (message: CardMessage, previous: CardMessage | undefined) => ReactNode;
+  /** The list is at or near its top, where older messages are read. */
+  onNearTop?: (() => void) | undefined;
   pending?: ReactNode;
   pendingCount?: number;
   working?: boolean;
@@ -986,8 +999,11 @@ export function MessageList({
   const measuredRoom = useRef(0);
   const [above, setAbove] = useState(false);
   const [unread, setUnread] = useState<Unread | null>(null);
-  // How many messages the list has placed; it opens at its foot.
-  const placed = useRef(count);
+  // The newest message the list has placed; it opens at its foot. Older
+  // messages read above it are no arrival.
+  const placed = useRef(messages.at(-1)?.id);
+  const nearTop = useRef(onNearTop);
+  nearTop.current = onNearTop;
   const measure = useCallback(() => {
     const node = listRef.current;
     if (!node) return;
@@ -997,6 +1013,7 @@ export function MessageList({
     measuredRoom.current = node.scrollHeight - node.clientHeight;
     setAbove(!foot);
     if (foot) setUnread(null);
+    if (node.scrollTop < TOP_SLACK_PX) nearTop.current?.();
   }, []);
   // A scroll that did not move the list up never ends following. The list's
   // own follow fires one, which can arrive after the column settled around
@@ -1021,10 +1038,11 @@ export function MessageList({
   // biome-ignore lint/correctness/useExhaustiveDependencies: a message or the tail is the trigger; `messages` is read as it stands then.
   useLayoutEffect(() => {
     const node = listRef.current;
-    const from = placed.current;
-    placed.current = count;
+    const last = placed.current;
+    placed.current = messages.at(-1)?.id;
     if (!node || (count === 0 && tail === undefined && pendingCount === 0)) return;
-    const arrived = messages.slice(from);
+    const at = messages.findLastIndex((message) => message.id === last);
+    const arrived = last === undefined ? messages : messages.slice(at < 0 ? count : at + 1);
     if (arrived.some((message) => message.who === "captain")) {
       // The captain's own reply: the foot, to watch the author take it up.
       toFoot(node);
@@ -1110,12 +1128,18 @@ export function MessageList({
           outline: "none",
         }}
       >
-        {earlier.map((message) => (
-          <Message key={message.id} message={message} />
+        {earlier.map((message, index) => (
+          <Fragment key={message.id}>
+            {separator?.(message, messages[index - 1])}
+            <Message message={message} />
+          </Fragment>
         ))}
         {ended}
-        {later.map((message) => (
-          <Message key={message.id} message={message} />
+        {later.map((message, index) => (
+          <Fragment key={message.id}>
+            {separator?.(message, messages[earlier.length + index - 1])}
+            <Message message={message} />
+          </Fragment>
         ))}
         {pending}
         {status !== undefined ? <StatusLine version={status}>{tailRow}</StatusLine> : tailRow}

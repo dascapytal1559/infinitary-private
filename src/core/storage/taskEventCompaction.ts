@@ -21,8 +21,11 @@ const ORIGIN_LINE = `(${RUN_EVENT}) OR (kind = 'note'
 // (`savedRunOf`): written once, near the start, they would fold first, and a
 // long task of an automation's run would then serve no rule, so its report's
 // notes would be refused and the run's history would lose it (INF-12513).
+// Keep out an answer in a task's thread (`recordThreadReply`): it is the only
+// copy of the words the thread beside the record shows.
 // Concerned events are excluded separately: another table owns that fact.
 export const COMPACTION_CANDIDATE = `kind NOT IN ('decided', 'steered', 'interrupted', 'report', 'card_resolved', 'briefed', 'card_raised')
   AND CASE WHEN json_valid(data_json) THEN coalesce(json_extract(data_json, '$.journal'), 0) ELSE 0 END != 1
+  AND CASE WHEN json_valid(data_json) THEN coalesce(json_extract(data_json, '$.thread'), 0) ELSE 0 END != 1
   AND coalesce((${STOP_LINE}), 0) = 0
   AND coalesce((${ORIGIN_LINE}), 0) = 0`;

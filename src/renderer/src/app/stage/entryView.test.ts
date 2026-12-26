@@ -114,3 +114,52 @@ describe("what the shown entry gives up for a panel asked into sight", () => {
     expect(givenUp(ended, tasksDocked(1200), true)).toBeNull();
   });
 });
+
+/**
+ * Intent: INF-1005, the thread beside a started task's record, which the
+ * captain chose to see "open beside the record every time", with the widths
+ * a card's thread takes.
+ */
+describe("a task record's thread", () => {
+  const record = { ...crewCard("wide", { id: "record" }), recordTaskId: "task-costs" };
+  const started = (layout: ShellLayout, folded: string[] = []): ViewFacts => ({
+    ...factsAt(layout, false),
+    threadTasks: new Set(["task-costs"]),
+    foldedRecordThreads: folded,
+  });
+  const wide: ShellLayout = {
+    windowWidth: 1440,
+    left: 0,
+    right: 0,
+    railsWidth: 0,
+    panelsWidth: 0,
+  };
+
+  it("opens with nothing said yet, placed as a card's open thread is", () => {
+    for (const windowWidth of [1440, SMALLEST_WINDOW.width]) {
+      const layout = { ...wide, windowWidth };
+      const view = entryView(record, undefined, started(layout), false);
+      const card = entryView(crewCard("wide"), undefined, factsAt(layout, true), false);
+      expect(view.threadOpen).toBe(true);
+      expect([view.home, view.card, view.thread]).toEqual([card.home, card.card, card.thread]);
+    }
+  });
+
+  it("stays folded once folded, and a task never started has none", () => {
+    const folded = entryView(record, undefined, started(wide, ["task-costs"]), false);
+    expect([folded.recordThread, folded.threadOpen, folded.thread]).toEqual([true, false, 0]);
+    const unstarted = entryView(record, undefined, factsAt(wide, false), false);
+    expect([unstarted.recordThread, unstarted.threadOpen, unstarted.home]).toEqual([
+      undefined,
+      false,
+      "none",
+    ]);
+  });
+
+  it("folds for a panel asked into sight, as a card's thread does", () => {
+    const facts = started(tasksDocked(1200));
+    expect(
+      panelsBack(record, undefined, facts, entryView(record, undefined, facts, false))?.thread,
+    ).toBe(true);
+  });
+});

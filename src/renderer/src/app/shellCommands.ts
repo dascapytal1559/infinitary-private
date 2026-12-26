@@ -260,15 +260,19 @@ function litListRowPart(entryId: string, selector: string): HTMLElement | null {
 const declineButton = (entryId: string) =>
   shownPart(entryId, `${CARD_BUTTONS} button[data-card-declines]:not(:disabled)`);
 
-/** The shown card's field, or that of the request docked beside a shown browser's page. */
+/** The shown card's field, or that of the column beside a shown browser's page or record. */
 const replyField = (cardId: string) =>
   shownPart(cardId, `[data-card-reply="${CSS.escape(cardId)}"] textarea`) ??
   shownPart(cardId, "[data-browser-request] [data-card-reply] textarea") ??
-  shownPart(cardId, "[data-browser-crew] [data-crew-composer] textarea");
+  shownPart(cardId, "[data-browser-crew] [data-crew-composer] textarea") ??
+  shownPart(cardId, "[data-record-thread] [data-card-reply] textarea");
 
-/** The request folded to its latest line under a shown browser's page. */
+/** The column folded to its latest line under a shown browser's page or record. */
 const foldedRequest = (entryId: string) =>
-  shownPart(entryId, "[data-browser-request-folded], [data-browser-crew-folded]");
+  shownPart(
+    entryId,
+    "[data-browser-request-folded], [data-browser-crew-folded], [data-record-thread-folded]",
+  );
 
 /** The Chat of a card whose thread opens before its field (an ask to keep a secret). */
 const chatOpens = (entryId: string) => shownPart(entryId, "[data-card-chat-opens]");
@@ -894,6 +898,10 @@ function windowFacts(s: ShellState): WindowFacts {
     browserReply: (() => {
       const id = shownEntry(useShellStore.getState())?.id;
       return !!id && (replyField(id) !== null || foldedRequest(id) !== null);
+    })(),
+    recordThread: (() => {
+      const id = shownEntry(useShellStore.getState())?.id;
+      return !!id && shownPart(id, "[data-record-thread], [data-record-thread-folded]") !== null;
     })(),
     browserPage: (() => {
       const id = shownEntry(useShellStore.getState())?.id;

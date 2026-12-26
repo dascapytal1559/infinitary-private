@@ -248,6 +248,7 @@ import type {
   TaskBoardRead,
   TaskDetail,
 } from "./tasks";
+import type { TaskThreadPage, TaskThreadRequest } from "./taskThread";
 import type { PasswordStepAnswer, PasswordStepInput } from "./terminalStep";
 import type {
   PresenceSettings,
@@ -1052,6 +1053,8 @@ export type FirstmateApi = {
     board: (read?: TaskBoardRead) => Promise<TaskBoard>;
     /** One record in full: view, intent, brief, outcome, timeline, asks. */
     detail: (taskId: string) => Promise<TaskDetail>;
+    /** One page of the thread beside a record, newest first; `before` reads older lines. */
+    thread: (request: TaskThreadRequest) => Promise<TaskThreadPage>;
     /** The captain opened a filing's record. Clears its new mark. */
     opened: (taskId: string) => Promise<{ opened: boolean }>;
     /** One call's whole result in the Crewmate tab, by the ref its line carries. */

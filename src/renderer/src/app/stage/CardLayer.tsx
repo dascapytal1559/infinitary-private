@@ -122,6 +122,7 @@ import {
 import { entryCrewmateWorking, entryWorking } from "./entryWorking";
 import type { StackedCardProps } from "./StackedCard";
 import { useColumnBand, useColumnFocusRequest } from "./useColumnFocus";
+import { useStartedTasks } from "./useStartedTasks";
 import {
   CARD_COLUMN,
   CONVERSATION_COLUMN,
@@ -254,6 +255,8 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
   const openThread = useShellStore((s) => s.openThread);
   const requestColumns = useShellStore((s) => s.requestColumns);
   const setRequestColumn = useShellStore((s) => s.setRequestColumn);
+  const foldedRecordThreads = useShellStore((s) => s.foldedRecordThreads);
+  const setRecordThread = useShellStore((s) => s.setRecordThread);
   const cardDrags = useShellStore((s) => s.cardDrags);
   const defaultCardSize = useShellStore((s) => s.defaultCardSize);
   const keepCardsMaximized = useShellStore((s) => s.keepCardsMaximized);
@@ -273,6 +276,9 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
   const closeRecord = useShellStore((s) => s.closeRecord);
   const closeHeldEntry = useShellStore((s) => s.closeHeldEntry);
   const shown = stackOf({ cards, heldBackCardIds, records });
+  const threadTasks = useStartedTasks(
+    records.flatMap((record) => ("taskId" in record ? [record.taskId] : [])),
+  );
   const index = Math.min(cardIndex, shown.length - 1);
   const layout = useShellLayout();
   // Side by side (docs/renderer.md, "Side-by-side views"): from the room a
@@ -411,6 +417,8 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
     defaultCardSize,
     cards,
     requestColumns,
+    threadTasks,
+    foldedRecordThreads,
   };
   const view = card ? entryView(card, pastRead, facts, maximized) : undefined;
   // A maximized Settings card keeps the message box under it, where any
@@ -465,7 +473,9 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
       )
         return;
       if (givesRoom?.thread) {
-        if (view?.request || view?.crewColumn)
+        if (view?.recordThread && card?.recordTaskId !== undefined)
+          setRecordThread(card.recordTaskId, false);
+        else if (view?.request || view?.crewColumn)
           setRequestColumn(view.request?.cardId ?? panelAskOver, "folded");
         else closeThread(panelAskOver);
       }
@@ -1298,12 +1308,15 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
     const replying = open && view?.chatFirst === true;
     threadFocus.current =
       typing || replying ? null : { cardId, to: open ? "collapse" : "cue", byKey };
-    if (browserColumn) setRequestColumn(request?.cardId ?? cardId, open ? "open" : "folded");
+    if (view?.recordThread && card?.recordTaskId !== undefined)
+      setRecordThread(card.recordTaskId, open);
+    else if (browserColumn) setRequestColumn(request?.cardId ?? cardId, open ? "open" : "folded");
     else if (open) openThread(cardId);
     else closeThread(cardId);
   };
   // A Chat-first card's thread opens by the same key before any message.
   const foldsThread =
+    view?.recordThread === true ||
     view?.request !== undefined ||
     view?.crewColumn === true ||
     (view?.replyable === true &&

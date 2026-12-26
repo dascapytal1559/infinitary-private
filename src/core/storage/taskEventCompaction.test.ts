@@ -150,3 +150,23 @@ it("seeks compactable candidates after reopening saved data and keeps every exem
     db.close();
   }
 });
+
+// INF-1005: the thread beside a record is the captain's enduring talk about
+// the task, and the timeline holds the only copy of an answer in it.
+it("never folds away an answer in a task's thread", () => {
+  const db = freshDatabase();
+  try {
+    const tasks = new TaskService({ db, now: () => 1000 });
+    seedTask(tasks, { id: "checks", title: "Check the fix", status: "running" });
+    tasks.turns.recordThreadReply("checks", "The check passed on the second run.");
+    const events = new TaskEventStore(db);
+    expect(events.oldestCompactable("checks", 100).map((event) => event.text)).not.toContain(
+      "The check passed on the second run.",
+    );
+    expect(events.listFor("checks").map((event) => event.text)).toContain(
+      "The check passed on the second run.",
+    );
+  } finally {
+    db.close();
+  }
+});

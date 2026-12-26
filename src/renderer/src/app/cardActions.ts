@@ -40,7 +40,13 @@ import {
 import type { FrameAnswers, FrameBox } from "@shared/plugins/bridge";
 import { PASSWORD_STEP_OP } from "@shared/terminalStep";
 import { isPreparing } from "../attachments/intake";
-import { forgetMarked, markedPictureCount, markedPictures } from "../cards/markedPictures";
+import { sendCrewmateLine } from "../cards/crewmateSend";
+import {
+  forgetMarked,
+  markedPictureCount,
+  markedPictures,
+  pageTaskOf,
+} from "../cards/markedPictures";
 import { clearSecretValues, readSecretValues } from "../cards/SecretAskFields";
 import { readBringPicks } from "../cards/SecretBringPicks";
 import { takeStepPassword } from "../cards/StepPasswordField";
@@ -130,6 +136,12 @@ export type CardSlice = {
    * decides (`requestPlacement`). Shell state only, and it goes with the card.
    */
   requestColumns: Record<string, "open" | "folded">;
+  /**
+   * Tasks whose record thread the captain folded. It outlives the record, so
+   * the choice holds until the app restarts.
+   */
+  foldedRecordThreads: string[];
+  setRecordThread: (taskId: string, open: boolean) => void;
   /**
    * A card action. A footer click passes `collect`, the body frame's fresh
    * reading of its form: the answers ride the click (never a body's own
@@ -416,6 +428,7 @@ export function cardSlice(set: ShellSet, get: ShellGet): CardSlice {
     closedThreadIds: [],
     openedThreadIds: [],
     requestColumns: {},
+    foldedRecordThreads: [],
     actOnCard: async (cardId, actionId, source = "chrome", value, collect, mounted, input) => {
       const offered = get().cards.find((card) => card.id === cardId);
       if (get().pendingCardActions[cardId] || !offered) return;
@@ -838,6 +851,9 @@ export function cardSlice(set: ShellSet, get: ShellGet): CardSlice {
         };
       }),
     sendReply: async (cardId, collect, answersAlone = false) => {
+      // A record thread's box sends to the task's crewmate, not to a card.
+      const taskId = pageTaskOf(cardId);
+      if (taskId !== undefined) return sendCrewmateLine(taskId);
       const notes = get().replyNotes[cardId] ?? [];
       const draft = get().replyDrafts[cardId] ?? "";
       const text = composeTurnText(draft, []);
@@ -982,6 +998,16 @@ export function cardSlice(set: ShellSet, get: ShellGet): CardSlice {
           ? s.openedThreadIds
           : [...s.openedThreadIds, cardId],
       })),
+    setRecordThread: (taskId, open) =>
+      set((s) =>
+        s.foldedRecordThreads.includes(taskId) === !open
+          ? {}
+          : {
+              foldedRecordThreads: open
+                ? s.foldedRecordThreads.filter((id) => id !== taskId)
+                : [...s.foldedRecordThreads, taskId],
+            },
+      ),
     setRequestColumn: (cardId, choice) =>
       set((s) =>
         s.requestColumns[cardId] === choice

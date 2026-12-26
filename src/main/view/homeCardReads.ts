@@ -7,6 +7,8 @@ import type { ThisMac } from "@shared/devices";
 import { CREWMATE_TAB_FILES } from "./crewmateTabFiles";
 
 const CARD_DRAFTS_CHANGE = contractChange(CARD_DRAFTS);
+/** The thread beside a task's record (`task-thread.md`). */
+const TASK_THREAD = contractChange("task-thread");
 
 /** What a view's cards ask of the first mate there, as `ThisMac` carries it (docs/view.md, "What the cards there read"). */
 export type HomeCardReads = Pick<
@@ -15,6 +17,7 @@ export type HomeCardReads = Pick<
   | "notePlaces"
   | "choiceAttachments"
   | "crewmateFiles"
+  | "taskThread"
   | "seenUpdates"
   | "cardDrafts"
 >;
@@ -34,6 +37,7 @@ export function homeCardReads(
     ...(listsChange(changes, CARD_NOTE_PLACES) ? { notePlaces: true } : {}),
     ...(homeTakesChoiceAttachments(true, changes) ? { choiceAttachments: true } : {}),
     ...(listsChange(changes, CREWMATE_TAB_FILES) ? { crewmateFiles: true } : {}),
+    ...(listsChange(changes, TASK_THREAD) ? { taskThread: true } : {}),
     ...(readsSeenUpdate(version ?? undefined, changes ?? undefined) ? { seenUpdates: true } : {}),
     ...(listsChange(changes, CARD_DRAFTS_CHANGE) ? { cardDrafts: true } : {}),
   };

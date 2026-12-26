@@ -32,6 +32,7 @@ import {
   taskSearchReadSchema,
   taskViewSchema,
 } from "../tasks";
+import { taskThreadPageSchema, taskThreadRequestSchema } from "../taskThread";
 import { type ChannelDeclaration, okSchema } from "./common";
 
 /** The feed, the crew's counts, the task board and records, and a task's browser. */
@@ -99,6 +100,16 @@ export const taskChannels = {
     reach: "views",
     request: z.tuple([z.string().min(1).max(64), z.string().optional()]),
     response: crewTranscriptReadSchema,
+  },
+  // The thread beside a task's record (docs/task-card-tabs.md, "The thread
+  // beside a record"): one page of what the captain and the crewmate said
+  // about the task, newest first.
+  "inf:tasks:thread": {
+    effect: "read",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([taskThreadRequestSchema]),
+    response: taskThreadPageSchema,
   },
   "inf:tasks:crewmate:live": {
     effect: "read",

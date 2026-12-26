@@ -38,7 +38,7 @@ import type { InboxRow, WAKE_ENVELOPE_VERSION } from "../storage/inboxStore";
 import {
   CAPTAIN_WORDS,
   type CaptainFacts,
-  CREWMATE_TAB_STEER_LEAD,
+  crewmateTabLead,
   crewmateTabLine,
   type ReplyFilesCrossing,
   threadReplyLead,
@@ -349,7 +349,7 @@ export function replyWordsSpan(wake: WakeBody): { from: number; to: number } | u
     wake.facts.kind === "thread-reply"
       ? threadReplyLead(wake.facts)
       : wake.facts.kind === "crewmate-tab-line"
-        ? CREWMATE_TAB_STEER_LEAD
+        ? crewmateTabLead()
         : undefined;
   if (lead === undefined || !("words" in wake.facts)) return undefined;
   // A line from the Crewmate tab's box is the captain's whole: its notes on the page ride it.
