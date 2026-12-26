@@ -335,17 +335,18 @@ function drawn(parts: readonly Inline[], look: Look): ReactNode[] {
       part.children,
       part.type === "link" ? { ...look, say: (text) => text } : look,
     );
+    if (part.type === "link")
+      return (
+        <Fragment key={index}>
+          {look.link(part.address, words) ?? (
+            <>
+              [{words}]({part.address})
+            </>
+          )}
+        </Fragment>
+      );
     if (part.type === "bold") return <strong key={index}>{words}</strong>;
-    if (part.type === "italic") return <em key={index}>{words}</em>;
-    return (
-      <Fragment key={index}>
-        {look.link(part.address, words) ?? (
-          <>
-            [{words}]({part.address})
-          </>
-        )}
-      </Fragment>
-    );
+    return <em key={index}>{words}</em>;
   });
 }
 
