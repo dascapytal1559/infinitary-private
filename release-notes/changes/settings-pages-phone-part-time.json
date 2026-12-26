@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "settings-pages-phone-part-time",
+      "reason": "Record the Settings pages phone part's measured time, so its time limit fits it; only how the project is checked changes."
+    }
+  ]
+}
