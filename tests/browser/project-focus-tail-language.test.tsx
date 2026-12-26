@@ -25,7 +25,10 @@ const WORK = [
   { id: "lab-1", title: "Read the quota ledger again", repoId: "repo-lab" },
 ];
 
-/** One task waits on the captain in each project, so focused on INF two wait elsewhere. */
+/**
+ * One task waits on the captain in each project, its step's card put aside, so focused on INF two
+ * wait elsewhere. A step put off with Not now would list under Backlog instead (`putOffStep`).
+ */
 const WAITS_ON = ["inf-1", "web-1", "lab-1"];
 
 function part(selector: string) {
@@ -36,7 +39,7 @@ function part(selector: string) {
 
 test("the focused pill's waiting elsewhere tail reads in the window's language", async () => {
   const seeded = subscribed(
-    await seededHome({ projects: PROJECTS, work: WORK, waitsOn: WAITS_ON }),
+    await seededHome({ projects: PROJECTS, work: WORK, waitsOn: WAITS_ON, stepCardsAside: true }),
   );
   const prefs = seeded["inf:shell:preferences"] as InvokeResponse<"inf:shell:preferences">;
   const home = {

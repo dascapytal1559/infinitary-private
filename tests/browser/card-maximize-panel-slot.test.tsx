@@ -65,10 +65,15 @@ test("the create-your-own-panel slot alone keeps no room beside a maximized card
   await expect.poll(maximized).toBe(false);
   await expect.poll(slot).not.toBeNull();
 
-  // An expanded panel keeps a maximized card between the rails, the slot beside it.
+  // An expanded panel keeps a maximized card clear of its rail, the slot beside it. The right side
+  // shows nothing here, so in the fork it gives its room to the card (docs/renderer.md, "Sides").
   await userEvent.click(page.getByRole("button", { name: "Expand Activity", exact: true }));
   await expect.poll(() => activity()?.hasAttribute("data-side-panel-collapsed")).toBe(false);
   await press(MAXIMIZE_LABEL);
   await expect.poll(maximized).toBe(true);
-  await expect.poll(cardWidth).toBe(WINDOW - 2 * railWidth - THREAD_STAGE_MARGIN);
+  await expect.poll(cardWidth).toBe(WINDOW - railWidth - THREAD_STAGE_MARGIN);
+  const card = (one("[data-card-layer]") as HTMLElement).getBoundingClientRect();
+  const rail = (activity() as HTMLElement).getBoundingClientRect();
+  expect(card.left, "the card starts past the open panel").toBeGreaterThanOrEqual(rail.right);
+  expect(card.right, "and ends inside the window").toBeLessThanOrEqual(WINDOW);
 });
