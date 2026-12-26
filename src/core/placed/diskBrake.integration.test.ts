@@ -24,6 +24,14 @@ vi.mock("./processResources", async (original) => {
   return { ...real, readProcesses: vi.fn(real.readProcesses) };
 });
 
+// These cases prove which writer is paused and when: one cut reading empties the brake's history.
+vi.mock("./openFiles", async (original) =>
+  (await import("../../../tests/helpers/readLimitsOnLoadClock")).openFilesOnLoadClock(original),
+);
+vi.mock("@shared/resourceReadTimeout", async (original) =>
+  (await import("../../../tests/helpers/readLimitsOnLoadClock")).readTimeoutOnLoadClock(original),
+);
+
 const runsHere = process.platform === "darwin";
 const MIB = 1024 ** 2;
 const FILE_FOLLOWER = `

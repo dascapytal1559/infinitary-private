@@ -24,6 +24,14 @@ import { ProcessAttribution, readProcesses, readProcessPass } from "./processRes
 import { ResourceSampler } from "./resourceSampler";
 import { folderOwners, readWorkingFolders } from "./workingFolders";
 
+// These cases judge which files and programs the real readings name: a cut one names none.
+vi.mock("./openFiles", async (original) =>
+  (await import("../../../tests/helpers/readLimitsOnLoadClock")).openFilesOnLoadClock(original),
+);
+vi.mock("@shared/resourceReadTimeout", async (original) =>
+  (await import("../../../tests/helpers/readLimitsOnLoadClock")).readTimeoutOnLoadClock(original),
+);
+
 /**
  * The reader stops waiting for a path at its 150 ms round deadline, and a busy runner can start a
  * probe worker slower than that. These cases test what the reader and the watch do with real

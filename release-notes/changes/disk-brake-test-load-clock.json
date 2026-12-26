@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "disk-brake-test-load-clock",
+      "reason": "Test reliability: the disk brake and disk watch tests count its open-file and process reading limits on their run's load clock; the app's limits keep their lengths, so nothing a person sees changes."
+    }
+  ]
+}
