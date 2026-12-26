@@ -1342,6 +1342,9 @@ describe("a release's hosted machines", () => {
       "batch-checks.yml:critical-path",
       "batch-checks.yml:mac-retry",
       "batch-checks.yml:sweep",
+      // The fork's batch Windows job, since the fork has no fresh Windows 11
+      // machine for the check that hosted skips (FORK.md, "Checks by day").
+      "batch-checks.yml:windows",
       // An outside contributor's pull request (docs/public-ci.md, "Outside
       // contributors"): the swept batch's full check, its edited journeys'
       // rounds and its Windows build, and journeys.yml's Linux part on what

@@ -22,8 +22,9 @@ name: windows
 # An outside contributor's pull request (docs/public-ci.md, "Outside
 # contributors") calls it with hosted: the build runs on GitHub's hosted
 # Windows and the fresh Windows 11 check waits for the next alpha's release
-# check, since it needs the PC's clean machine. Every other run builds on
-# hosted Windows too, unless WINDOWS_RUNNER names a place, and checks the
+# check, since it needs the PC's clean machine. This fork's batch passes
+# hosted too, having no such machine (FORK.md). Every other run builds on
+# hosted Windows, unless WINDOWS_RUNNER names a place, and checks the
 # installer on the PC's clean machine.
 
 on:
@@ -74,7 +75,7 @@ on:
         type: string
         default: ''
       hosted:
-        description: Build on GitHub's hosted Windows and skip the fresh Windows 11 check (an outside contributor's pull request)
+        description: Build on GitHub's hosted Windows and skip the fresh Windows 11 check (an outside contributor's pull request, or this fork's batch)
         type: boolean
         default: false
       queue:

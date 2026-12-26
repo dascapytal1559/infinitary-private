@@ -493,6 +493,9 @@ describe("the failures job beside the Windows installer check", () => {
   const mac = `${BATCH_PULL_CHECKS}Merge batch · Desktop checks / Merge batch · Desktop journeys (Mac; group 1/10)`;
   const installed = `${BATCH_PULL_CHECKS}Merge batch · Windows installer / Merge batch · Install and run the Windows app (fresh Windows 11)`;
   const notes = `${BATCH_PULL_CHECKS}Merge batch · Release notes and phone contract flag`;
+  // This fork's batch passes windows.yml `hosted`, which builds the installer
+  // and skips the fresh Windows 11 check `installed` names (FORK.md).
+  const built = `${BATCH_PULL_CHECKS}Merge batch · Windows installer / Merge batch · Build the Windows installer`;
   // Each failed job's closing lines in batch #135's run.
   const logs = {
     [mac]: [
@@ -527,8 +530,15 @@ describe("the failures job beside the Windows installer check", () => {
   };
 
   it("confirms the sweep's failed files and reads no log of a check no confirm answers", async () => {
-    const jobs = jobsOf(batch135, [mac, installed, notes]);
-    expect(jobs.map((job) => job.name)).toEqual(expect.arrayContaining([mac, installed, notes]));
+    const run = jobsOf(batch135, [mac, built, notes]);
+    // The fresh check's job comes from batch #135's own record, beside this run's.
+    const jobs = [
+      ...run,
+      { ...run.find((job) => job.name === built)!, id: run.length + 1, name: installed },
+    ];
+    expect(jobs.map((job) => job.name)).toEqual(
+      expect.arrayContaining([mac, built, installed, notes]),
+    );
     const asked: string[] = [];
     expect(
       await outputsOf((core) =>
