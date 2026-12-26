@@ -44,7 +44,6 @@
   "crewmateField": "Wiadomość do członka załogi",
   "crewmateFirstmate": "Pierwszy oficer",
   "crewmateFold": "zwiń",
-  "crewmateFrontThread": "Rozmawiaj z tym członkiem załogi w wątku jego karty „{title}”.",
   "crewmateIdle": "Bezczynny",
   "crewmateInterruptHint": "aby przerwać",
   "crewmateModelChoiceKeptCaptain": "twój wybór: {choice}, więc zostaje na modelu {running}",

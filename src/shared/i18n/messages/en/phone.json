@@ -89,8 +89,6 @@
   "phoneCardFileMismatch": "The file that arrived does not match this card. Try again.",
   "phoneCardFileProgress": "{received} of {total}",
   "phoneCardFileTooLarge": "This file is larger than 1 GB, too large to open here.",
-  "phoneCardFrontOpen": "Open",
-  "phoneCardFrontWaiting": "Waiting on you: {title}",
   "phoneCardNoAnswer": "no answer",
   "phoneCardOpenBrowser": "Open browser",
   "phoneCardRisk": "Risk",
@@ -461,8 +459,6 @@
     "one": "Why there was no plan and your {count} message",
     "other": "Why there was no plan and your {count} messages"
   },
-  "phoneRecordFrontOpen": "Show the card",
-  "phoneRecordFrontThread": "Talk to this crewmate in the thread of its card “{title}”.",
   "phoneRecordGoal": "Goal",
   "phoneRecordHoldsUp": "Holds up",
   "phoneRecordLandsMerged": "merged",

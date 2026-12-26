@@ -377,8 +377,6 @@
   "cardFirstmateCrewOnlyChoose": "Para elegir otro modelo para tu primer oficial, abre Configuración → Inteligencia.",
   "cardFirstmateCrewOnlyOpen": "Abrir Configuración",
   "cardFirstmateCrewOnlyTitle": "Tu primer oficial pasó a {model}",
-  "cardFrontWaiting": "Esperándote: {title}",
-  "cardFrontWaitingOpen": "Abrir",
   "cardGateStripHeading": "{label} deja que esta llamada detenida se ejecute una vez",
   "cardGateStripNote": "Nada se ejecuta antes de tu clic. La misma llamada otra vez necesita otro sí.",
   "cardGotIt": "Entendido",

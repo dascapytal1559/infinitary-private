@@ -38,7 +38,6 @@
   "crewmateField": "乗組員へのメッセージ",
   "crewmateFirstmate": "航海士",
   "crewmateFold": "たたむ",
-  "crewmateFrontThread": "この乗組員とは、カード「{title}」のスレッドで話してください。",
   "crewmateIdle": "待機中",
   "crewmateInterruptHint": "で中断",
   "crewmateModelChoiceKeptCaptain": "あなたが {choice} を選び、{running} のままです",

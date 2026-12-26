@@ -1085,8 +1085,6 @@
     <string name="cardFirstmateCrewOnlyChoose">일등항해사의 다른 모델을 고르려면 설정 → 지능을 여세요.</string>
     <string name="cardFirstmateCrewOnlyOpen">설정 열기</string>
     <string name="cardFirstmateCrewOnlyTitle">일등항해사가 %1$s(으)로 옮겼어요</string>
-    <string name="cardFrontWaiting">선장님을 기다림: %1$s</string>
-    <string name="cardFrontWaitingOpen">열기</string>
     <string name="cardGateStripHeading">%1$s을(를) 누르면 멈춘 이 호출이 한 번 실행됩니다</string>
     <string name="cardGateStripNote">클릭하기 전에는 아무것도 실행되지 않습니다. 같은 호출을 다시 하려면 다시 허락해야 합니다.</string>
     <string name="cardGotIt">확인</string>
@@ -1994,7 +1992,6 @@
     <string name="crewmateField">선원에게 보낼 메시지</string>
     <string name="crewmateFirstmate">일등항해사</string>
     <string name="crewmateFold">접기</string>
-    <string name="crewmateFrontThread">이 선원과는 카드 “%1$s”의 스레드에서 이야기하세요.</string>
     <string name="crewmateIdle">쉬는 중</string>
     <string name="crewmateInterruptHint">눌러서 중단</string>
     <string name="crewmateModelChoiceKeptCaptain">%1$s을(를) 선택해 %2$s에 그대로 있습니다</string>
@@ -4136,8 +4133,6 @@
     <string name="phoneCardFileMismatch">받은 파일이 이 카드와 맞지 않아요. 다시 시도하세요.</string>
     <string name="phoneCardFileProgress">%1$s / %2$s</string>
     <string name="phoneCardFileTooLarge">이 파일은 1GB보다 커서 여기에서 열 수 없어요.</string>
-    <string name="phoneCardFrontOpen">열기</string>
-    <string name="phoneCardFrontWaiting">선장님을 기다림: %1$s</string>
     <string name="phoneCardNoAnswer">답 없음</string>
     <string name="phoneCardOpenBrowser">브라우저 열기</string>
     <string name="phoneCardRisk">위험도</string>
@@ -4482,8 +4477,6 @@
     <plurals name="phoneRecordFoldPlanMessages">
         <item quantity="other">계획이 없었던 이유와 내 메시지 %1$s개</item>
     </plurals>
-    <string name="phoneRecordFrontOpen">카드 보기</string>
-    <string name="phoneRecordFrontThread">이 선원과는 카드 “%1$s”의 스레드에서 이야기하세요.</string>
     <string name="phoneRecordGoal">목표</string>
     <string name="phoneRecordHoldsUp">막고 있는 작업</string>
     <string name="phoneRecordLandsMerged">병합됨</string>

@@ -357,8 +357,6 @@
   "cardFirstmateCrewOnlyChoose": "Um ein anderes Modell für deinen ersten Offizier zu wählen, öffne Einstellungen → Intelligenz.",
   "cardFirstmateCrewOnlyOpen": "Einstellungen öffnen",
   "cardFirstmateCrewOnlyTitle": "Dein erster Offizier ist zu {model} gewechselt",
-  "cardFrontWaiting": "Wartet auf dich: {title}",
-  "cardFrontWaitingOpen": "Öffnen",
   "cardGateStripHeading": "{label} lässt diesen gestoppten Aufruf einmal laufen",
   "cardGateStripNote": "Vor deinem Klick läuft nichts. Derselbe Aufruf braucht beim nächsten Mal erneut ein Ja.",
   "cardGotIt": "Verstanden",

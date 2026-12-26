@@ -923,8 +923,6 @@
 "cardFirstmateCrewOnlyChoose" = "Aby wybrać inny model dla swojego pierwszego oficera, otwórz Ustawienia → Inteligencja.";
 "cardFirstmateCrewOnlyOpen" = "Otwórz ustawienia";
 "cardFirstmateCrewOnlyTitle" = "Twój pierwszy oficer przeszedł na model %1$@";
-"cardFrontWaiting" = "Czeka na ciebie: %1$@";
-"cardFrontWaitingOpen" = "Otwórz";
 "cardGateStripHeading" = "„%1$@” pozwala raz uruchomić to zatrzymane wywołanie";
 "cardGateStripNote" = "Nic nie zostanie uruchomione przed twoim kliknięciem. Ponowne takie samo wywołanie wymaga kolejnej zgody.";
 "cardGotIt" = "Rozumiem";
@@ -1730,7 +1728,6 @@
 "crewmateField" = "Wiadomość do członka załogi";
 "crewmateFirstmate" = "Pierwszy oficer";
 "crewmateFold" = "zwiń";
-"crewmateFrontThread" = "Rozmawiaj z tym członkiem załogi w wątku jego karty „%1$@”.";
 "crewmateIdle" = "Bezczynny";
 "crewmateInterruptHint" = "aby przerwać";
 "crewmateModelChoiceKeptCaptain" = "twój wybór: %1$@, więc zostaje na modelu %2$@";
@@ -3710,8 +3707,6 @@
 "phoneCardFileMismatch" = "Otrzymany plik nie pasuje do tej karty. Spróbuj ponownie.";
 "phoneCardFileProgress" = "%1$@ z %2$@";
 "phoneCardFileTooLarge" = "Ten plik ma ponad 1 GB i jest za duży, aby go tu otworzyć.";
-"phoneCardFrontOpen" = "Otwórz";
-"phoneCardFrontWaiting" = "Czeka na ciebie: %1$@";
 "phoneCardNoAnswer" = "brak odpowiedzi";
 "phoneCardOpenBrowser" = "Otwórz przeglądarkę";
 "phoneCardRisk" = "Ryzyko";
@@ -4017,8 +4012,6 @@
 "phoneRecordFoldFiled" = "Dlaczego trafiło do backlogu";
 "phoneRecordFoldFiledPlan" = "Dlaczego trafiło do backlogu i dlaczego nie było planu";
 "phoneRecordFoldPlan" = "Dlaczego nie było planu";
-"phoneRecordFrontOpen" = "Pokaż kartę";
-"phoneRecordFrontThread" = "Rozmawiaj z tym członkiem załogi w wątku jego karty „%1$@”.";
 "phoneRecordGoal" = "Cel";
 "phoneRecordHoldsUp" = "Blokuje";
 "phoneRecordLandsMerged" = "scalone";

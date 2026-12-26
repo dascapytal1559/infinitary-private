@@ -397,8 +397,6 @@
   "cardFirstmateCrewOnlyChoose": "Aby wybrać inny model dla swojego pierwszego oficera, otwórz Ustawienia → Inteligencja.",
   "cardFirstmateCrewOnlyOpen": "Otwórz ustawienia",
   "cardFirstmateCrewOnlyTitle": "Twój pierwszy oficer przeszedł na model {model}",
-  "cardFrontWaiting": "Czeka na ciebie: {title}",
-  "cardFrontWaitingOpen": "Otwórz",
   "cardGateStripHeading": "„{label}” pozwala raz uruchomić to zatrzymane wywołanie",
   "cardGateStripNote": "Nic nie zostanie uruchomione przed twoim kliknięciem. Ponowne takie samo wywołanie wymaga kolejnej zgody.",
   "cardGotIt": "Rozumiem",

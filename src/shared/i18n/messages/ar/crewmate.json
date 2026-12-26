@@ -48,7 +48,6 @@
   "crewmateField": "رسالة إلى فرد الطاقم",
   "crewmateFirstmate": "نائب القبطان",
   "crewmateFold": "طي",
-  "crewmateFrontThread": "تحدّث إلى فرد الطاقم هذا في سلسلة بطاقته «{title}».",
   "crewmateIdle": "خامل",
   "crewmateInterruptHint": "للمقاطعة",
   "crewmateModelChoiceKeptCaptain": "اخترت {choice}، فتبقى المهمة على {running}",

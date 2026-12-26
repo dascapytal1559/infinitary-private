@@ -1138,8 +1138,6 @@
     <string name="cardFirstmateCrewOnlyChoose">Um ein anderes Modell für deinen ersten Offizier zu wählen, öffne Einstellungen → Intelligenz.</string>
     <string name="cardFirstmateCrewOnlyOpen">Einstellungen öffnen</string>
     <string name="cardFirstmateCrewOnlyTitle">Dein erster Offizier ist zu %1$s gewechselt</string>
-    <string name="cardFrontWaiting">Wartet auf dich: %1$s</string>
-    <string name="cardFrontWaitingOpen">Öffnen</string>
     <string name="cardGateStripHeading">%1$s lässt diesen gestoppten Aufruf einmal laufen</string>
     <string name="cardGateStripNote">Vor deinem Klick läuft nichts. Derselbe Aufruf braucht beim nächsten Mal erneut ein Ja.</string>
     <string name="cardGotIt">Verstanden</string>
@@ -2081,7 +2079,6 @@
     <string name="crewmateField">Nachricht an das Crewmitglied</string>
     <string name="crewmateFirstmate">Erster Offizier</string>
     <string name="crewmateFold">einklappen</string>
-    <string name="crewmateFrontThread">Sprich mit diesem Crewmitglied im Verlauf seiner Karte „%1$s“.</string>
     <string name="crewmateIdle">Frei</string>
     <string name="crewmateInterruptHint">zum Unterbrechen</string>
     <string name="crewmateModelChoiceKeptCaptain">du hast %1$s gewählt, damit bleibt sie bei %2$s</string>
@@ -4277,8 +4274,6 @@
     <string name="phoneCardFileMismatch">Die angekommene Datei passt nicht zu dieser Karte. Versuche es erneut.</string>
     <string name="phoneCardFileProgress">%1$s von %2$s</string>
     <string name="phoneCardFileTooLarge">Diese Datei ist größer als 1 GB und zu groß, um sie hier zu öffnen.</string>
-    <string name="phoneCardFrontOpen">Öffnen</string>
-    <string name="phoneCardFrontWaiting">Wartet auf dich: %1$s</string>
     <string name="phoneCardNoAnswer">keine Antwort</string>
     <string name="phoneCardOpenBrowser">Browser öffnen</string>
     <string name="phoneCardRisk">Risiko</string>
@@ -4636,8 +4631,6 @@
         <item quantity="one">Warum es keinen Plan gab und deine %1$s Nachricht</item>
         <item quantity="other">Warum es keinen Plan gab und deine %1$s Nachrichten</item>
     </plurals>
-    <string name="phoneRecordFrontOpen">Karte anzeigen</string>
-    <string name="phoneRecordFrontThread">Sprich mit diesem Crewmitglied im Verlauf seiner Karte „%1$s“.</string>
     <string name="phoneRecordGoal">Ziel</string>
     <string name="phoneRecordHoldsUp">Hält auf</string>
     <string name="phoneRecordLandsMerged">zusammengeführt</string>

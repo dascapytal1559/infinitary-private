@@ -428,30 +428,6 @@ iPad and Android apps draw the same row where their latest line sits while the c
 the app's own spinner and a chevron - and a tap opens the task record's Crewmate tab;
 they show no Now line and give the row's room back when the turn ends (`PhoneCard.workingBeforeThread` in both kits).
 
-## A task's front card
-
-This fork's own (FORK.md, "A task's front card").
-A crewmate that owns ongoing work, such as an initiative's owner, keeps one standing card where the captain reads its state and talks to it.
-It marks that note with `front: true` on `emit_card`; `front: false` unmarks it, and a revision without `front` keeps the mark.
-A task has at most one front card: marking another moves the mark (`task_front_cards`, written only by `CardStore.markFront`, a fork table made outside `MIGRATIONS`).
-The host refuses actions on a front card, so a decision goes on a card of its own, and refuses the mark on a card of another task.
-
-- **Its row opens it.**
-  A Tasks row, a pinned row or a board tile brings back the task's put-aside cards, then shows its open front card ahead of the decision the task waits on and its newest card (`openTask.ts`; the phone's `PhoneBoard.opening`).
-- **The waiting decision is a line on it.**
-  While the task has a ready decision, the front card's foot names it, "Waiting on you: <title>", with Open, which brings that card back if it was put away and shows it (`withFrontWaiting`, `FrontWaiting.tsx`, the phone's `frontWaitingLine`).
-  The Tasks row still reads Waiting on you.
-- **Its thread is beside it from the start.**
-  On the desktop the thread is open even while it is empty (`entryView`); on a phone the card's back is reachable from its reply field as on any card.
-- **It draws no Got it or Done.**
-  The minus puts it away; only its author, by closing or unmarking it, or its task's end closes it (`CardService.onTheStage`, `pressNote`).
-  A task's end retires it with the task's other cards rather than leaving it as an outliving note.
-- **A choice on another card leaves the task open.**
-  An answer task holding its front card stays open past a choice on its other cards; its crewmate hears the choice, and the first mate's `answer-closed` wake still arrives, marked as kept open, so it files what an approved plan starts (`DeclaredCloses`).
-- **The Crewmate tab sends the captain to the thread.**
-  While the task has an open front card, its Crewmate tab replays the session as before but draws a line naming the card, with Show the card, in place of its message box (`CrewmateView`, the phone's `frontThreadLine`).
-
-
 ## The contract both agents read
 
 `CARD_REPLY` in `src/core/prompts/cardContract.ts` is ONE text, included exactly once by every persona beside `CARD_AUTHORING` (the captain's Q4 B: "this is not just crewmate - firstmate should largely share the same contract").

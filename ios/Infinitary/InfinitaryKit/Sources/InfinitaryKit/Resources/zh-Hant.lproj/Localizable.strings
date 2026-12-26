@@ -923,8 +923,6 @@
 "cardFirstmateCrewOnlyChoose" = "要為大副選擇其他模型，請打開 設定 → 智慧等級。";
 "cardFirstmateCrewOnlyOpen" = "打開設定";
 "cardFirstmateCrewOnlyTitle" = "你的大副已換到 %1$@";
-"cardFrontWaiting" = "等你處理：%1$@";
-"cardFrontWaitingOpen" = "開啟";
 "cardGateStripHeading" = "「%1$@」讓這個被攔下的呼叫執行一次";
 "cardGateStripNote" = "點擊之前不會執行任何內容。同一呼叫再次執行需要再次同意。";
 "cardGotIt" = "知道了";
@@ -1730,7 +1728,6 @@
 "crewmateField" = "給船員的訊息";
 "crewmateFirstmate" = "大副";
 "crewmateFold" = "收合";
-"crewmateFrontThread" = "請在卡片「%1$@」的討論串裡和這位船員交談。";
 "crewmateIdle" = "閒置";
 "crewmateInterruptHint" = "可中斷";
 "crewmateModelChoiceKeptCaptain" = "你選擇了 %1$@，任務仍在 %2$@ 上";
@@ -3710,8 +3707,6 @@
 "phoneCardFileMismatch" = "收到的檔案與這張卡片不符。請重試。";
 "phoneCardFileProgress" = "%1$@ / %2$@";
 "phoneCardFileTooLarge" = "這個檔案超過 1 GB，太大，無法在這裡打開。";
-"phoneCardFrontOpen" = "開啟";
-"phoneCardFrontWaiting" = "等你處理：%1$@";
 "phoneCardNoAnswer" = "沒有回答";
 "phoneCardOpenBrowser" = "開啟瀏覽器";
 "phoneCardRisk" = "風險";
@@ -4017,8 +4012,6 @@
 "phoneRecordFoldFiled" = "排入的原因";
 "phoneRecordFoldFiledPlan" = "排入的原因，以及為什麼沒有計畫";
 "phoneRecordFoldPlan" = "為什麼沒有計畫";
-"phoneRecordFrontOpen" = "顯示卡片";
-"phoneRecordFrontThread" = "請在卡片「%1$@」的討論串裡和這位船員交談。";
 "phoneRecordGoal" = "目標";
 "phoneRecordHoldsUp" = "擋住";
 "phoneRecordLandsMerged" = "已合併";

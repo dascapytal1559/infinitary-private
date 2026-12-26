@@ -923,8 +923,6 @@
 "cardFirstmateCrewOnlyChoose" = "要为大副选择其他模型，请打开 设置 → 智能。";
 "cardFirstmateCrewOnlyOpen" = "打开设置";
 "cardFirstmateCrewOnlyTitle" = "你的大副已换到 %1$@";
-"cardFrontWaiting" = "等你处理：%1$@";
-"cardFrontWaitingOpen" = "打开";
 "cardGateStripHeading" = "“%1$@”让这个被拦下的调用运行一次";
 "cardGateStripNote" = "点击之前不会运行任何内容。同一调用再次运行需要再次同意。";
 "cardGotIt" = "知道了";
@@ -1730,7 +1728,6 @@
 "crewmateField" = "发给船员的消息";
 "crewmateFirstmate" = "大副";
 "crewmateFold" = "收起";
-"crewmateFrontThread" = "请在卡片“%1$@”的讨论里和这位船员交谈。";
 "crewmateIdle" = "空闲";
 "crewmateInterruptHint" = "以打断";
 "crewmateModelChoiceKeptCaptain" = "你选择了 %1$@，任务仍在 %2$@ 上";
@@ -3710,8 +3707,6 @@
 "phoneCardFileMismatch" = "收到的文件与这张卡片不符。请重试。";
 "phoneCardFileProgress" = "%1$@ / %2$@";
 "phoneCardFileTooLarge" = "这个文件超过 1 GB，太大，无法在这里打开。";
-"phoneCardFrontOpen" = "打开";
-"phoneCardFrontWaiting" = "等你处理：%1$@";
 "phoneCardNoAnswer" = "未回答";
 "phoneCardOpenBrowser" = "打开浏览器";
 "phoneCardRisk" = "风险";
@@ -4017,8 +4012,6 @@
 "phoneRecordFoldFiled" = "放入待办的原因";
 "phoneRecordFoldFiledPlan" = "放入待办的原因和为什么没有计划";
 "phoneRecordFoldPlan" = "为什么没有计划";
-"phoneRecordFrontOpen" = "显示卡片";
-"phoneRecordFrontThread" = "请在卡片“%1$@”的讨论里和这位船员交谈。";
 "phoneRecordGoal" = "目标";
 "phoneRecordHoldsUp" = "阻挡";
 "phoneRecordLandsMerged" = "已合并";

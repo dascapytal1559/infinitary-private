@@ -635,8 +635,6 @@ export const CARD_PARAMS = {
   asking: "True on a question card, not a ready plan.",
   design_only: "True only as the declared design-only fact.",
   continues: "True when its choice is not your answer.",
-  front:
-    "True makes this note your task's front card: its row opens it first, the captain talks to you in its thread, and only you or the task's end close it. False unmarks; omitted keeps. It takes no actions.",
   answering:
     "True when the card delivers the requested result, even if it offers further work. Not for a prerequisite question or consent; repeat on each revision.",
   review_task_id: "Review task relayed here; must review task_id. The app labels its findings.",

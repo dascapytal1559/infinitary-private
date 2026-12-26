@@ -52,7 +52,6 @@ import { CardSound } from "../../cards/CardSound";
 import { ChatButton, LiveMessageList, ThreadSegments } from "../../cards/CardThread";
 import { useCardReadingPlace } from "../../cards/cardReadingPlace";
 import { useCardTask } from "../../cards/cardTask";
-import { FrontWaiting } from "../../cards/FrontWaiting";
 import {
   choiceOrder,
   FOOTER_GROUP_ROW,
@@ -865,7 +864,6 @@ export function StackedCard({
           (error ||
             refusedLink !== null ||
             (card.answerDone && !card.noteDone) ||
-            card.front?.waiting ||
             card.attachment ||
             card.files?.length ||
             sound ||
@@ -879,7 +877,6 @@ export function StackedCard({
               )}
               {sound && <CardSound key={sound.press} sound={sound} />}
               {card.answerDone && !card.noteDone && <AnswerDone done={card.answerDone} />}
-              {card.front?.waiting && <FrontWaiting waiting={card.front.waiting} />}
               {secretAsk && (
                 <SecretAskFields
                   cardId={card.id}

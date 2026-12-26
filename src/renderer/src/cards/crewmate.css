@@ -413,17 +413,6 @@
   font-size: var(--text-sm);
   color: var(--fg-3);
 }
-.fm-crew-front {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  font-size: var(--text-sm);
-  color: var(--fg-2);
-}
-.fm-crew-front > span {
-  flex: 1;
-  min-width: 0;
-}
 
 .fm-crew-browser-cue {
   display: flex;

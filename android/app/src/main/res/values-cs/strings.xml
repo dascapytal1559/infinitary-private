@@ -1244,8 +1244,6 @@
     <string name="cardFirstmateCrewOnlyChoose">Chcete-li pro prvního důstojníka vybrat jiný model, otevřete Nastavení → Inteligence.</string>
     <string name="cardFirstmateCrewOnlyOpen">Otevřít Nastavení</string>
     <string name="cardFirstmateCrewOnlyTitle">Váš první důstojník se přesunul na model %1$s</string>
-    <string name="cardFrontWaiting">Čeká na vás: %1$s</string>
-    <string name="cardFrontWaitingOpen">Otevřít</string>
     <string name="cardGateStripHeading">„%1$s“ nechá toto zastavené volání jednou proběhnout</string>
     <string name="cardGateStripNote">Před vaším kliknutím se nic nespustí. Stejné volání bude příště potřebovat další souhlas.</string>
     <string name="cardGotIt">Rozumím</string>
@@ -2255,7 +2253,6 @@
     <string name="crewmateField">Zpráva pro člena posádky</string>
     <string name="crewmateFirstmate">První důstojník</string>
     <string name="crewmateFold">sbalit</string>
-    <string name="crewmateFrontThread">Pište si s tímto členem posádky ve vlákně jeho karty „%1$s“.</string>
     <string name="crewmateIdle">Nečinný</string>
     <string name="crewmateInterruptHint">pro přerušení</string>
     <string name="crewmateModelChoiceKeptCaptain">vaše volba %1$s ponechává úkol na modelu %2$s</string>
@@ -4559,8 +4556,6 @@
     <string name="phoneCardFileMismatch">Soubor, který dorazil, neodpovídá této kartě. Zkuste to znovu.</string>
     <string name="phoneCardFileProgress">%1$s z %2$s</string>
     <string name="phoneCardFileTooLarge">Tento soubor má přes 1 GB a je příliš velký, aby se dal otevřít zde.</string>
-    <string name="phoneCardFrontOpen">Otevřít</string>
-    <string name="phoneCardFrontWaiting">Čeká na vás: %1$s</string>
     <string name="phoneCardNoAnswer">bez odpovědi</string>
     <string name="phoneCardOpenBrowser">Otevřít prohlížeč</string>
     <string name="phoneCardRisk">Riziko</string>
@@ -4944,8 +4939,6 @@
         <item quantity="many">Proč nebyl plán a vaše %1$s zprávy</item>
         <item quantity="other">Proč nebyl plán a vašich %1$s zpráv</item>
     </plurals>
-    <string name="phoneRecordFrontOpen">Zobrazit kartu</string>
-    <string name="phoneRecordFrontThread">Pište si s tímto členem posádky ve vlákně jeho karty „%1$s“.</string>
     <string name="phoneRecordGoal">Cíl</string>
     <string name="phoneRecordHoldsUp">Blokuje</string>
     <string name="phoneRecordLandsMerged">sloučeno</string>

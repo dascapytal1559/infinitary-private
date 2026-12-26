@@ -87,8 +87,6 @@
   "phoneCardFileMismatch": "받은 파일이 이 카드와 맞지 않아요. 다시 시도하세요.",
   "phoneCardFileProgress": "{received} / {total}",
   "phoneCardFileTooLarge": "이 파일은 1GB보다 커서 여기에서 열 수 없어요.",
-  "phoneCardFrontOpen": "열기",
-  "phoneCardFrontWaiting": "선장님을 기다림: {title}",
   "phoneCardNoAnswer": "답 없음",
   "phoneCardOpenBrowser": "브라우저 열기",
   "phoneCardRisk": "위험도",
@@ -446,8 +444,6 @@
     "plural": "count",
     "other": "계획이 없었던 이유와 내 메시지 {count}개"
   },
-  "phoneRecordFrontOpen": "카드 보기",
-  "phoneRecordFrontThread": "이 선원과는 카드 “{title}”의 스레드에서 이야기하세요.",
   "phoneRecordGoal": "목표",
   "phoneRecordHoldsUp": "막고 있는 작업",
   "phoneRecordLandsMerged": "병합됨",

@@ -1,0 +1,17 @@
+{
+  "entries": [
+    {
+      "id": "fork-front-card-removed",
+      "kind": "removal",
+      "title": "A task's front card is gone",
+      "body": "A task's row opens the decision waiting on you, then its newest open card, then its task record. The Crewmate tab takes your messages again, and a crewmate's note always has its Got it button.",
+      "area": "fork",
+      "noPicture": "A fork build's note shows no pictures.",
+      "noDocsSite": "This fork publishes no help site.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

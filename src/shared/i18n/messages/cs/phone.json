@@ -93,8 +93,6 @@
   "phoneCardFileMismatch": "Soubor, který dorazil, neodpovídá této kartě. Zkuste to znovu.",
   "phoneCardFileProgress": "{received} z {total}",
   "phoneCardFileTooLarge": "Tento soubor má přes 1 GB a je příliš velký, aby se dal otevřít zde.",
-  "phoneCardFrontOpen": "Otevřít",
-  "phoneCardFrontWaiting": "Čeká na vás: {title}",
   "phoneCardNoAnswer": "bez odpovědi",
   "phoneCardOpenBrowser": "Otevřít prohlížeč",
   "phoneCardRisk": "Riziko",
@@ -491,8 +489,6 @@
     "many": "Proč nebyl plán a vaše {count} zprávy",
     "other": "Proč nebyl plán a vašich {count} zpráv"
   },
-  "phoneRecordFrontOpen": "Zobrazit kartu",
-  "phoneRecordFrontThread": "Pište si s tímto členem posádky ve vlákně jeho karty „{title}“.",
   "phoneRecordGoal": "Cíl",
   "phoneRecordHoldsUp": "Blokuje",
   "phoneRecordLandsMerged": "sloučeno",

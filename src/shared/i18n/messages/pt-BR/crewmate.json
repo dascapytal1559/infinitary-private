@@ -42,7 +42,6 @@
   "crewmateField": "Mensagem ao tripulante",
   "crewmateFirstmate": "Imediato",
   "crewmateFold": "recolher",
-  "crewmateFrontThread": "Fale com este tripulante na conversa do cartão “{title}”.",
   "crewmateIdle": "Ocioso",
   "crewmateInterruptHint": "para interromper",
   "crewmateModelChoiceKeptCaptain": "você escolheu {choice}, que a mantém em {running}",

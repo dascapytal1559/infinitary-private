@@ -448,32 +448,6 @@ export class CardStore {
   }
 
   /**
-   * Marks the open card as its task's front card (FORK.md, "A task's front
-   * card"), replacing the task's earlier mark; `undefined` clears it.
-   */
-  markFront(taskId: string, cardId: string | undefined): void {
-    if (cardId === undefined)
-      // i18n-exempt: SQL, never shown to a person
-      prepared(this.db, "DELETE FROM task_front_cards WHERE task_id = ?").run(taskId);
-    else
-      prepared(
-        this.db,
-        // i18n-exempt: SQL, never shown to a person
-        "INSERT INTO task_front_cards (task_id, card_id) VALUES (?, ?) ON CONFLICT (task_id) DO UPDATE SET card_id = excluded.card_id",
-      ).run(taskId, cardId);
-  }
-
-  /** The task's front card while it is open; a mark on a closed card marks nothing. */
-  frontOf(taskId: string): string | undefined {
-    const row = prepared(
-      this.db,
-      // i18n-exempt: SQL, never shown to a person
-      "SELECT f.card_id FROM task_front_cards f JOIN cards c ON c.id = f.card_id WHERE f.task_id = ? AND c.task_id = f.task_id AND c.resolved_at IS NULL",
-    ).get(taskId) as { card_id: string } | undefined;
-    return row?.card_id;
-  }
-
-  /**
    * The put-off a captain's click left on a closed card (INF-3846 piece 3),
    * kept until the card is raised again; `undefined` clears it.
    */
@@ -1241,8 +1215,6 @@ export class CardStore {
           .run(taskId);
       }
       this.db.prepare("DELETE FROM card_observations WHERE task_id = ?").run(taskId);
-      // i18n-exempt: SQL, never shown to a person
-      this.db.prepare("DELETE FROM task_front_cards WHERE task_id = ?").run(taskId);
       this.db.prepare("DELETE FROM cards WHERE task_id = ?").run(taskId);
     })();
     this.evidence.forgetConverted();

@@ -93,8 +93,6 @@
   "phoneCardFileMismatch": "Полученный файл не соответствует этой карточке. Повторите попытку.",
   "phoneCardFileProgress": "{received} из {total}",
   "phoneCardFileTooLarge": "Этот файл больше 1 ГБ — слишком большой, чтобы открыть его здесь.",
-  "phoneCardFrontOpen": "Открыть",
-  "phoneCardFrontWaiting": "Ждёт вас: {title}",
   "phoneCardNoAnswer": "нет ответа",
   "phoneCardOpenBrowser": "Открыть браузер",
   "phoneCardRisk": "Риск",
@@ -491,8 +489,6 @@
     "many": "Почему не было плана и ваши {count} сообщений",
     "other": "Почему не было плана и ваши {count} сообщения"
   },
-  "phoneRecordFrontOpen": "Показать карточку",
-  "phoneRecordFrontThread": "Говорите с этим членом экипажа в переписке его карточки «{title}».",
   "phoneRecordGoal": "Цель",
   "phoneRecordHoldsUp": "Блокирует",
   "phoneRecordLandsMerged": "слито",

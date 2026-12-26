@@ -40,7 +40,6 @@
   "crewmateField": "Message to the crewmate",
   "crewmateFirstmate": "First mate",
   "crewmateFold": "fold",
-  "crewmateFrontThread": "Talk to this crewmate in the thread of its card “{title}”.",
   "crewmateIdle": "Idle",
   "crewmateInterruptHint": "to interrupt",
   "crewmateModelChoiceKeptCaptain": "you chose {choice}, which keeps it on {running}",

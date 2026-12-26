@@ -1085,8 +1085,6 @@
     <string name="cardFirstmateCrewOnlyChoose">Để chọn mô hình khác cho thuyền phó, hãy mở Cài đặt → Trí tuệ.</string>
     <string name="cardFirstmateCrewOnlyOpen">Mở Cài đặt</string>
     <string name="cardFirstmateCrewOnlyTitle">Thuyền phó của bạn đã chuyển sang %1$s</string>
-    <string name="cardFrontWaiting">Đang chờ bạn: %1$s</string>
-    <string name="cardFrontWaitingOpen">Mở</string>
     <string name="cardGateStripHeading">%1$s cho lệnh gọi bị dừng này chạy một lần</string>
     <string name="cardGateStripNote">Không có gì chạy trước khi bạn nhấp. Cùng lệnh gọi đó lần sau cần một lần đồng ý khác.</string>
     <string name="cardGotIt">Đã hiểu</string>
@@ -1994,7 +1992,6 @@
     <string name="crewmateField">Tin nhắn cho thủy thủ</string>
     <string name="crewmateFirstmate">Thuyền phó</string>
     <string name="crewmateFold">thu gọn</string>
-    <string name="crewmateFrontThread">Trò chuyện với thủy thủ này trong chuỗi trao đổi của thẻ “%1$s”.</string>
     <string name="crewmateIdle">Đang nghỉ</string>
     <string name="crewmateInterruptHint">để ngắt</string>
     <string name="crewmateModelChoiceKeptCaptain">bạn đã chọn %1$s, nên tác vụ vẫn ở %2$s</string>
@@ -4136,8 +4133,6 @@
     <string name="phoneCardFileMismatch">Tệp vừa nhận không khớp với thẻ này. Hãy thử lại.</string>
     <string name="phoneCardFileProgress">%1$s / %2$s</string>
     <string name="phoneCardFileTooLarge">Tệp này lớn hơn 1 GB, quá lớn để mở tại đây.</string>
-    <string name="phoneCardFrontOpen">Mở</string>
-    <string name="phoneCardFrontWaiting">Đang chờ bạn: %1$s</string>
     <string name="phoneCardNoAnswer">không có câu trả lời</string>
     <string name="phoneCardOpenBrowser">Mở trình duyệt</string>
     <string name="phoneCardRisk">Rủi ro</string>
@@ -4482,8 +4477,6 @@
     <plurals name="phoneRecordFoldPlanMessages">
         <item quantity="other">Lý do không có kế hoạch và %1$s tin nhắn của bạn</item>
     </plurals>
-    <string name="phoneRecordFrontOpen">Hiện thẻ</string>
-    <string name="phoneRecordFrontThread">Trò chuyện với thủy thủ này trong chuỗi trao đổi của thẻ “%1$s”.</string>
     <string name="phoneRecordGoal">Mục tiêu</string>
     <string name="phoneRecordHoldsUp">Tạm giữ</string>
     <string name="phoneRecordLandsMerged">đã gộp</string>

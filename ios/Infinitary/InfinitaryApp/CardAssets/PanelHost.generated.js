@@ -38030,77 +38030,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Your first mate moved to ${model}`;
   }
-  function cardFrontWaiting(input2) {
-    const title = input2.title;
-    switch (currentLanguage()) {
-      case "ar":
-        return `بانتظارك: ${title}`;
-      case "cs":
-        return `Čeká na vás: ${title}`;
-      case "de":
-        return `Wartet auf dich: ${title}`;
-      case "es":
-        return `Esperándote: ${title}`;
-      case "fr":
-        return `En attente de vous : ${title}`;
-      case "ja":
-        return `あなた待ち：${title}`;
-      case "ko":
-        return `선장님을 기다림: ${title}`;
-      case "pl":
-        return `Czeka na ciebie: ${title}`;
-      case "pt-BR":
-        return `Aguardando você: ${title}`;
-      case "ru":
-        return `Ждёт вас: ${title}`;
-      case "vi":
-        return `Đang chờ bạn: ${title}`;
-      case "zh-Hans":
-        return `等你处理：${title}`;
-      case "zh-Hant":
-        return `等你處理：${title}`;
-      case "en-XA":
-        return `[Ŵáîţîñĝ öñ ýöû: ${title} ~~~~~~]`;
-      case "ar-XB":
-        return `‮Waiting on you: ‬${title}`;
-    }
-    return `Waiting on you: ${title}`;
-  }
-  function cardFrontWaitingOpen() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `فتح`;
-      case "cs":
-        return `Otevřít`;
-      case "de":
-        return `Öffnen`;
-      case "es":
-        return `Abrir`;
-      case "fr":
-        return `Ouvrir`;
-      case "ja":
-        return `開く`;
-      case "ko":
-        return `열기`;
-      case "pl":
-        return `Otwórz`;
-      case "pt-BR":
-        return `Abrir`;
-      case "ru":
-        return `Открыть`;
-      case "vi":
-        return `Mở`;
-      case "zh-Hans":
-        return `打开`;
-      case "zh-Hant":
-        return `開啟`;
-      case "en-XA":
-        return `[Öþéñ ~~]`;
-      case "ar-XB":
-        return `‮Open‬`;
-    }
-    return `Open`;
-  }
   function cardGateStripHeading(input2) {
     const label = input2.label;
     switch (currentLanguage()) {
@@ -71007,42 +70936,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮fold‬`;
     }
     return `fold`;
-  }
-  function crewmateFrontThread(input2) {
-    const title = input2.title;
-    switch (currentLanguage()) {
-      case "ar":
-        return `تحدّث إلى فرد الطاقم هذا في سلسلة بطاقته «${title}».`;
-      case "cs":
-        return `Pište si s tímto členem posádky ve vlákně jeho karty „${title}“.`;
-      case "de":
-        return `Sprich mit diesem Crewmitglied im Verlauf seiner Karte „${title}“.`;
-      case "es":
-        return `Habla con este tripulante en el hilo de su tarjeta «${title}».`;
-      case "fr":
-        return `Parlez à cet équipier dans le fil de sa carte « ${title} ».`;
-      case "ja":
-        return `この乗組員とは、カード「${title}」のスレッドで話してください。`;
-      case "ko":
-        return `이 선원과는 카드 “${title}”의 스레드에서 이야기하세요.`;
-      case "pl":
-        return `Rozmawiaj z tym członkiem załogi w wątku jego karty „${title}”.`;
-      case "pt-BR":
-        return `Fale com este tripulante na conversa do cartão “${title}”.`;
-      case "ru":
-        return `Говорите с этим членом экипажа в переписке его карточки «${title}».`;
-      case "vi":
-        return `Trò chuyện với thủy thủ này trong chuỗi trao đổi của thẻ “${title}”.`;
-      case "zh-Hans":
-        return `请在卡片“${title}”的讨论里和这位船员交谈。`;
-      case "zh-Hant":
-        return `請在卡片「${title}」的討論串裡和這位船員交談。`;
-      case "en-XA":
-        return `[Ţáļķ ţö ţĥîš çŕéŵɱáţé îñ ţĥé ţĥŕéáð öƒ îţš çáŕð “${title}”. ~~~~~~~~~~~~~~~~~]`;
-      case "ar-XB":
-        return `‮Talk to this crewmate in the thread of its card “‬${title}‮”.‬`;
-    }
-    return `Talk to this crewmate in the thread of its card “${title}”.`;
   }
   function crewmateIdle() {
     switch (currentLanguage()) {
@@ -343253,8 +343146,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     cardFirstmateCrewOnlyChoose,
     cardFirstmateCrewOnlyOpen,
     cardFirstmateCrewOnlyTitle,
-    cardFrontWaiting,
-    cardFrontWaitingOpen,
     cardGateStripHeading,
     cardGateStripNote,
     cardGotIt,
@@ -344094,7 +343985,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     crewmateField,
     crewmateFirstmate,
     crewmateFold,
-    crewmateFrontThread,
     crewmateIdle,
     crewmateInterruptHint,
     crewmateModelChoiceKeptCaptain,
@@ -351935,8 +351825,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "cardFirstmateCrewOnlyChoose": [],
     "cardFirstmateCrewOnlyOpen": [],
     "cardFirstmateCrewOnlyTitle": ["model"],
-    "cardFrontWaiting": ["title"],
-    "cardFrontWaitingOpen": [],
     "cardGateStripHeading": ["label"],
     "cardGateStripNote": [],
     "cardGotIt": [],
@@ -352776,7 +352664,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "crewmateField": [],
     "crewmateFirstmate": [],
     "crewmateFold": [],
-    "crewmateFrontThread": ["title"],
     "crewmateIdle": [],
     "crewmateInterruptHint": [],
     "crewmateModelChoiceKeptCaptain": ["choice", "running"],
@@ -363757,16 +363644,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     answeredBy: _enum(["firstmate", "crewmate"]).optional(),
     /** Declared by the author: replies stay shown; each arrival comes forward. Choices still close. */
     holdsPlace: literal(true).optional(),
-    /**
-     * Its task's front card (docs/card-threads.md, "A task's front card"):
-     * the open card its crewmate marked, which its task's row opens first,
-     * with its thread beside it, and which draws no Got it or Done.
-     * `waiting` names the task's oldest decision waiting on the captain,
-     * which the card draws on a line of its own. A host projection of the
-     * `task_front_cards` mark, never an author's field; absent on every
-     * other card.
-     */
-    front: object({ waiting: object({ id: string(), title: string() }).optional() }).optional(),
     /**
      * The planner declared this card still asks a question and is not the
      * ready plan. Absent means it did not. The host does not infer it.

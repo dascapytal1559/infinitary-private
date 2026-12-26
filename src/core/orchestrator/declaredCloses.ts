@@ -1,6 +1,5 @@
 import type { CardResolved } from "@shared/cardLeave";
 import type { Card, ChoiceCarriedRecord } from "@shared/cards";
-import { FIRSTMATE_RECIPIENT } from "../storage/inboxStore";
 import type { TaskRecord } from "../storage/taskRecords";
 import { TaskService } from "../tasks/taskService";
 import { taskResultResponse } from "./answerTaskResponse";
@@ -71,33 +70,6 @@ export class DeclaredCloses {
           ...(settled ? { settled } : {}),
         }
       : undefined;
-    // A task holding its front card ends only by its crewmate or its own
-    // close (docs/card-threads.md, "A task's front card"): a choice on another of its
-    // cards leaves it open, its crewmate hears the choice as on any open
-    // task, and the first mate still gets the handoff to file what it starts.
-    const front = this.host.cards.frontOf(card.taskId);
-    if (!signedOff && front !== undefined && front !== card.id) {
-      if (handoff) {
-        const kept = this.host.inbox.enqueueWake(
-          FIRSTMATE_RECIPIENT,
-          {
-            facts: {
-              kind: "answer-closed",
-              handoff: {
-                ...handoff,
-                close: { ...handoff.close, status: "open", reason: "front-card" },
-              },
-              ...(carried ? { carried } : {}),
-              ...(readerWroteCard(this.host.tasks, card) ? { readerCard: true as const } : {}),
-            },
-          },
-          "agent",
-          card.taskId,
-        );
-        if (kept !== null) this.host.pokeInbox();
-      }
-      return false;
-    }
     void this.closing
       .closeTask(card.taskId, {
         status: "done",

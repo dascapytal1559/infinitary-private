@@ -153,11 +153,6 @@ export type EmittedCardInput = {
   /** The author's width hint: it can only widen what the body's facts ask for. */
   width?: "wide" | "full";
   holdsPlace?: boolean;
-  /**
-   * A crewmate's `front`: true marks the card its task's front card, false
-   * unmarks it, and absent keeps the mark (docs/card-threads.md, "A task's front card").
-   */
-  front?: boolean;
   /** The first mate's `priority`: the card takes the priority band and holds its place. */
   priority?: boolean;
   /** The author's short answer to the captain's reply in this card's thread (`reply` on the tool). */

@@ -1191,8 +1191,6 @@
     <string name="cardFirstmateCrewOnlyChoose">Para escolher outro modelo para o seu imediato, abra Ajustes → Inteligência.</string>
     <string name="cardFirstmateCrewOnlyOpen">Abrir Ajustes</string>
     <string name="cardFirstmateCrewOnlyTitle">Seu imediato passou para %1$s</string>
-    <string name="cardFrontWaiting">Aguardando você: %1$s</string>
-    <string name="cardFrontWaitingOpen">Abrir</string>
     <string name="cardGateStripHeading">%1$s deixa esta chamada interrompida rodar uma vez</string>
     <string name="cardGateStripNote">Nada roda antes do seu clique. A mesma chamada de novo precisa de outro sim.</string>
     <string name="cardGotIt">Entendi</string>
@@ -2168,7 +2166,6 @@
     <string name="crewmateField">Mensagem ao tripulante</string>
     <string name="crewmateFirstmate">Imediato</string>
     <string name="crewmateFold">recolher</string>
-    <string name="crewmateFrontThread">Fale com este tripulante na conversa do cartão “%1$s”.</string>
     <string name="crewmateIdle">Ocioso</string>
     <string name="crewmateInterruptHint">para interromper</string>
     <string name="crewmateModelChoiceKeptCaptain">você escolheu %1$s, que a mantém em %2$s</string>
@@ -4418,8 +4415,6 @@
     <string name="phoneCardFileMismatch">O arquivo que chegou não corresponde a este cartão. Tente de novo.</string>
     <string name="phoneCardFileProgress">%1$s de %2$s</string>
     <string name="phoneCardFileTooLarge">Este arquivo tem mais de 1 GB e é grande demais para abrir aqui.</string>
-    <string name="phoneCardFrontOpen">Abrir</string>
-    <string name="phoneCardFrontWaiting">Aguardando você: %1$s</string>
     <string name="phoneCardNoAnswer">sem resposta</string>
     <string name="phoneCardOpenBrowser">Abrir navegador</string>
     <string name="phoneCardRisk">Risco</string>
@@ -4790,8 +4785,6 @@
         <item quantity="many">Por que não houve plano e suas %1$s mensagens</item>
         <item quantity="other">Por que não houve plano e suas %1$s mensagens</item>
     </plurals>
-    <string name="phoneRecordFrontOpen">Mostrar o cartão</string>
-    <string name="phoneRecordFrontThread">Fale com este tripulante na conversa do cartão “%1$s”.</string>
     <string name="phoneRecordGoal">Objetivo</string>
     <string name="phoneRecordHoldsUp">Segura</string>
     <string name="phoneRecordLandsMerged">mesclada</string>

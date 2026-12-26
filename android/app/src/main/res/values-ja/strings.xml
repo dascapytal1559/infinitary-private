@@ -1085,8 +1085,6 @@
     <string name="cardFirstmateCrewOnlyChoose">一等航海士の別のモデルを選ぶには、設定 → インテリジェンス を開いてください。</string>
     <string name="cardFirstmateCrewOnlyOpen">設定を開く</string>
     <string name="cardFirstmateCrewOnlyTitle">一等航海士が %1$s に移りました</string>
-    <string name="cardFrontWaiting">あなた待ち：%1$s</string>
-    <string name="cardFrontWaitingOpen">開く</string>
     <string name="cardGateStripHeading">%1$s で、止められたこの呼び出しを一度だけ実行します</string>
     <string name="cardGateStripNote">クリックするまで何も実行されません。同じ呼び出しをもう一度行うには、改めて許可が必要です。</string>
     <string name="cardGotIt">了解</string>
@@ -1994,7 +1992,6 @@
     <string name="crewmateField">乗組員へのメッセージ</string>
     <string name="crewmateFirstmate">航海士</string>
     <string name="crewmateFold">たたむ</string>
-    <string name="crewmateFrontThread">この乗組員とは、カード「%1$s」のスレッドで話してください。</string>
     <string name="crewmateIdle">待機中</string>
     <string name="crewmateInterruptHint">で中断</string>
     <string name="crewmateModelChoiceKeptCaptain">あなたが %1$s を選び、%2$s のままです</string>
@@ -4136,8 +4133,6 @@
     <string name="phoneCardFileMismatch">届いたファイルがこのカードと一致しません。もう一度試してください。</string>
     <string name="phoneCardFileProgress">%1$s / %2$s</string>
     <string name="phoneCardFileTooLarge">このファイルは 1 GB を超えているため、ここでは開けません。</string>
-    <string name="phoneCardFrontOpen">開く</string>
-    <string name="phoneCardFrontWaiting">あなた待ち：%1$s</string>
     <string name="phoneCardNoAnswer">回答なし</string>
     <string name="phoneCardOpenBrowser">ブラウザを開く</string>
     <string name="phoneCardRisk">リスク</string>
@@ -4482,8 +4477,6 @@
     <plurals name="phoneRecordFoldPlanMessages">
         <item quantity="other">計画がなかった理由とあなたのメッセージ%1$s件</item>
     </plurals>
-    <string name="phoneRecordFrontOpen">カードを表示</string>
-    <string name="phoneRecordFrontThread">この乗組員とは、カード「%1$s」のスレッドで話してください。</string>
     <string name="phoneRecordGoal">目標</string>
     <string name="phoneRecordHoldsUp">待たせている作業</string>
     <string name="phoneRecordLandsMerged">マージ済み</string>

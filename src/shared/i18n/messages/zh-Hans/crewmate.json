@@ -38,7 +38,6 @@
   "crewmateField": "发给船员的消息",
   "crewmateFirstmate": "大副",
   "crewmateFold": "收起",
-  "crewmateFrontThread": "请在卡片“{title}”的讨论里和这位船员交谈。",
   "crewmateIdle": "空闲",
   "crewmateInterruptHint": "以打断",
   "crewmateModelChoiceKeptCaptain": "你选择了 {choice}，任务仍在 {running} 上",
