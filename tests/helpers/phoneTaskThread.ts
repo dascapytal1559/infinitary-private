@@ -1,0 +1,27 @@
+import type { Core } from "@core/index";
+
+/** More lines than one page of a task's thread holds, so the oldest is read only as the phone scrolls up. The task's
+ *  cards are withdrawn first, since a row with a waiting card opens the card and not the record. */
+export async function fillPhoneTaskThread(core: Core): Promise<{ ok: true }> {
+  for (const card of await core.dispatch("inf:cards:list", []))
+    if (card.taskId === "phone-work")
+      core.services.supervisor.closeCard(
+        card.id,
+        card.author === "crewmate"
+          ? { kind: "crewmate", taskId: card.taskId }
+          : { kind: "firstmate" },
+        "Thread fixture",
+      );
+  // A card the phone saw stays ended on the stage until it is closed there too.
+  for (const card of await core.dispatch("inf:cards:list", []))
+    if (card.taskId === "phone-work" && card.ended)
+      await core.dispatch("inf:cards:close", [card.id]);
+  for (let reading = 1; reading <= 40; reading += 1)
+    core.services.tasks.turns.recordThreadReply("phone-work", `Harbour reading ${reading} of 40`);
+  return { ok: true };
+}
+
+export async function closePhoneThreadTask(core: Core): Promise<{ ok: true }> {
+  core.services.tasks.close("phone-work", { status: "done", reason: "finished", actor: "host" });
+  return { ok: true };
+}
