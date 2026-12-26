@@ -569,7 +569,9 @@ extension PhoneJourney {
         settingsShows(goLive, "Starred")
 
         // Go-live build sits far down the list, and Back keeps the list where it was.
-        for _ in 0..<20 where !find.isHittable { app.swipeDown(velocity: .fast) }
+        // The field reads hittable with only its lower edge in the list, and a tap on its centre then misses it.
+        let list = app.scrollViews.containing(.textField, identifier: "fork-find").firstMatch
+        for _ in 0..<20 where !find.isHittable || find.frame.minY < list.frame.minY { app.swipeDown(velocity: .fast) }
         focusForPhoneTyping(find, in: app)
         find.typeText("padding cannot move")
         XCTAssertTrue(goLive.waitForAbsence(timeout: 10), app.debugDescription)
