@@ -52,7 +52,6 @@ import type {
   Idle,
   OpenExternalResult,
   Presence,
-  SystemModeRead,
   WindowControl,
   WindowState,
 } from "./channels/shell";
@@ -159,7 +158,6 @@ import type {
 } from "./personal/manifest";
 import type { PanelMounts } from "./personal/mounts";
 import type { OffPanel, PanelRemoveAnswer } from "./personal/panelRemoval";
-import type { PhonePushKeySet, PhonePushKeyView } from "./phonePushKey";
 import type { ComputerDirected } from "./placement";
 import type { MediatedFetchCall, MediatedFetchResult } from "./plugins/fetch";
 import type { FrameMountAnswer, FrameMountRequest } from "./plugins/frameDocument";
@@ -172,8 +170,6 @@ import type {
 } from "./preferences";
 import type { PrivateSiteChange, PrivateSitesView } from "./privateSites";
 import type { ProgramsView } from "./programs";
-import type { ProgramUpdateRequest, ProgramUpdatesView } from "./programUpdates";
-import type { ProjectGroupAsk, ProjectGroupPreview } from "./projectGroups";
 import type { ProjectPanelView } from "./projectPanels";
 import type { AuthNotice, AuthPromptView, ProviderView } from "./providers";
 import type {
@@ -306,7 +302,7 @@ export type FirstmateApi = {
     /** The system file picker; null when cancelled. */
     choose: () => Promise<ChosenFile[] | null>;
   };
-  app: {
+  app: import("./forkWindowApi").ForkAppApi & {
     healthcheck: () => Promise<AppInfo>;
     /** The first-launch state: the gate, the welcome, the first turn. */
     firstRun: () => Promise<FirstRunView>;
@@ -314,23 +310,6 @@ export type FirstmateApi = {
     noteCrewWord: (word: CrewWord) => Promise<FirstRunView>;
     /** Open an https (or http loopback) URL in the system browser; reports refusal when the gate declines the address. */
     openExternal: (url: string) => Promise<OpenExternalResult>;
-    /**
-     * Listens on this computer's loopback addresses where a work computer's
-     * sign-in sends the browser back, and passes the address it comes back
-     * to on as that prompt's answer; false when it cannot listen there.
-     */
-    catchSignInReturn: (request: {
-      signInId: string;
-      promptId: string;
-      link: string;
-      who: string;
-    }) => Promise<{ catching: boolean }>;
-    /** Stops listening for that sign-in's return. */
-    endSignInReturn: (signInId: string) => Promise<{ ok: true }>;
-    /** Whether macOS or Windows refuses the notifications this computer posts; false where nothing says so, null when it could not be read. */
-    notificationsRefused: () => Promise<{ refused: boolean | null }>;
-    /** Opens this app's page in macOS's System Settings → Notifications, or Windows Settings → System → Notifications. */
-    openNotificationSettings: () => Promise<{ ok: true }>;
     /** The system's folder picker: the chosen folder, or null when cancelled. */
     chooseFolder: (startAt?: string) => Promise<string | null>;
     /** The system's picker for one file: its path, or null when cancelled. */
@@ -377,9 +356,6 @@ export type FirstmateApi = {
     /** The window's own copy command, the one its copy key runs, in the frame holding focus. */
     copy: () => Promise<{ ok: true }>;
     onWindowState: (listener: (state: WindowState) => void) => () => void;
-    /** This computer's own Light or Dark, and each change of it. */
-    systemMode: () => Promise<SystemModeRead>;
-    onSystemMode: (listener: (read: SystemModeRead) => void) => () => void;
     /** Whether someone is at this computer (docs/ambient-music.md), and each change to it. */
     presence: () => Promise<Presence>;
     onPresence: (listener: (presence: Presence) => void) => () => void;
@@ -655,7 +631,7 @@ export type FirstmateApi = {
     keep: (draft: import("./overlayDraft").MainDraft) => Promise<{ ok: true }>;
   };
   /** Settings -> Devices (docs/devices.md): the captain's own, on this Mac's window. */
-  devices: {
+  devices: import("./forkWindowApi").ForkDevicesApi & {
     adminStep: (source: AdminSource) => Promise<AdminOffer | null>;
     runAdminStep: (offer: AdminOffer, password: Uint8Array<ArrayBuffer>) => Promise<AdminResult>;
     macPrompt: (taskId?: string) => Promise<{ computer: string; token?: string } | null>;
@@ -665,10 +641,6 @@ export type FirstmateApi = {
      * Whether this computer offers the Devices tab and device cards.
      */
     shown: () => Promise<{ shown: boolean }>;
-    /** The Apple push key behind direct phone pushes; write-only, no answer carries it (docs/phone-push.md). */
-    pushKey: () => Promise<PhonePushKeyView>;
-    setPushKey: (key: PhonePushKeySet) => Promise<PhonePushKeyView>;
-    removePushKey: () => Promise<PhonePushKeyView>;
     list: () => Promise<DeviceView[]>;
     /** A one-use ten-minute link, for this window alone. */
     invite: (request: DeviceInviteRequest) => Promise<DeviceInvite>;
@@ -1139,7 +1111,7 @@ export type FirstmateApi = {
     /** The room the maximized view gives the watched page, or null to give it back its own size. */
     size: (taskId: string, size: TaskBrowserSize | null) => Promise<{ ok: true }>;
   };
-  projects: {
+  projects: import("./forkWindowApi").ForkProjectsApi & {
     /** Scratch plus every project the managed repositories belong to, with live counts. */
     list: () => Promise<ProjectView[]>;
     /** Name a project of several repositories; one of one is named with its repository. */
@@ -1152,12 +1124,6 @@ export type FirstmateApi = {
     tagCheck: (change: TagCheckChange) => Promise<TagCheckView>;
     /** Ask the first mate to suggest tags for a project that has none (docs/task-tags.md). */
     suggestTags: (request: TagSuggestionRequest) => Promise<TagSuggestionResult>;
-    /** A project's icon by the hash its view carries, a base64 PNG; null when the home has none. */
-    icon: (hash: string) => Promise<{ png: string } | null>;
-    /** Set a project's icon from a picture's base64 bytes, or clear it with null. */
-    setIcon: (projectId: string, data: string | null) => Promise<unknown>;
-    /** What a repository's move would do to who reads its organization's rules (docs/crew-orbits.md, "Project groups"). */
-    previewGroups: (ask: ProjectGroupAsk) => Promise<ProjectGroupPreview>;
   };
   quota: {
     snapshot: () => Promise<QuotaSnapshotView | null>;
@@ -1315,7 +1281,7 @@ export type FirstmateApi = {
     setLiveVoiceKey: (key: string) => Promise<LiveVoiceView>;
     removeLiveVoiceKey: () => Promise<LiveVoiceView>;
   };
-  update: {
+  update: import("./forkWindowApi").ForkUpdateApi & {
     status: () => Promise<UpdateStatus>;
     /** Check for updates: the release source now, past the saved answer. */
     check: () => Promise<UpdateStatus>;
@@ -1347,14 +1313,6 @@ export type FirstmateApi = {
       check: () => Promise<HomeUpdate>;
       /** Sets the first mate's computer's update channel, which every computer follows. */
       setChannel: (channel: UpdateChannel) => Promise<HomeUpdate>;
-    };
-    /**
-     * The programs the crew runs on every computer and their updates
-     * (docs/devices.md, "Updating the programs the crew runs").
-     */
-    programs: {
-      status: () => Promise<ProgramUpdatesView>;
-      update: (request: ProgramUpdateRequest) => Promise<ProgramUpdatesView>;
     };
   };
   /** The release notes the app showed (docs/release-notes.md "Reading a note again"). */

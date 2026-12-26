@@ -1,7 +1,5 @@
 import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { get } from "node:http";
-import { createServer as createNetServer } from "node:net";
 import { userInfo } from "node:os";
 import { join } from "node:path";
 import { expect, type Page, test } from "@playwright/test";
@@ -42,6 +40,7 @@ import { signInsGitSends } from "../helpers/gitUpstream";
 import { scratchDir } from "../helpers/scratchDirs";
 import type { ScriptedCall } from "../helpers/scriptedCalls";
 import { seedAccountRegistry, seedAccountRoot, seedAccountStore } from "./accountFixtures";
+import { codexFinishesOnReturn } from "./codexReturn";
 import { waitForFirstmateIdle } from "./crew";
 import {
   addCustomHeader,
@@ -624,92 +623,23 @@ test("a computer signs in to its own subscriptions from Settings here, and nothi
   expect(savedText(join(dataDir, "accounts")).some(({ text }) => text.includes(KEY))).toBe(true);
 });
 
-/**
- * What a browser on this Mac gets back from an address. The test's own
- * `fetch` answers for the providers, so the browser asks with `node:http`.
- */
-function browserReturns(address: string): Promise<{ status: number; page: string }> {
-  return new Promise((resolve, reject) => {
-    get(address, (response) => {
-      let page = "";
-      response.setEncoding("utf8");
-      response.on("data", (chunk: string) => {
-        page += chunk;
-      });
-      response.on("end", () => resolve({ status: response.statusCode ?? 0, page }));
-    }).on("error", reject);
-  });
-}
-
-/**
- * The loopback addresses of `port` another program on this Mac listens at.
- * An address this Mac does not have, as `::1` in a container without IPv6,
- * is no one's.
- */
-async function heldElsewhere(port: number): Promise<string[]> {
-  const held: string[] = [];
-  for (const host of ["127.0.0.1", "::1"]) {
-    const taken = await new Promise<boolean>((resolve) => {
-      const probe = createNetServer();
-      probe.once("error", (error: NodeJS.ErrnoException) => resolve(error.code === "EADDRINUSE"));
-      probe.listen(port, host, () => probe.close(() => resolve(false)));
-    });
-    if (taken) held.push(host);
-  }
-  return held;
-}
-
-// Upstream issue #1021: a Codex sign-in for another computer ends on a
-// refused localhost:1455 page, and the address had to be pasted back.
-// Codex fixes that port, so this needs localhost:1455 free on this Mac: no
-// other application-lane file listens there, and this file's tests run in
-// one worker. Two copies run at once, as --repeat-each or two checkouts'
-// runs on one Mac can, take it from each other, and the copy that loses
-// fails later as a refused or cut request, so the port is checked first.
+// Upstream issue #1021; the steps are in codexReturn.ts.
 test("a computer's Codex sign-in finishes when the browser comes back to this Mac, with nothing pasted", async () => {
   const { app, page, deviceId } = await homeAndComputer({ anotherMac: true });
-  const there = signInPlace({ name: "Mac mini", user: BUILDER.name, onThisMac: false });
-  expect(
-    await heldElsewhere(1455),
-    "another program on this Mac listens at localhost:1455, which this test needs free",
-  ).toEqual([]);
-  await openIntelligence(page, deviceId);
-  const group = page.locator(`[data-device-sign-ins="${deviceId}"]`);
-  await recordOpens(app);
-  await group.locator('[data-connect-provider="openai-codex"]').click();
-  const codex = group.locator('[data-sign-in-step="openai-codex"]');
-  await codex.getByRole("button", { name: /^Browser login/ }).click();
-  // This Mac listens where the browser comes back, so the step says that
-  // computer finishes the sign-in; the box stays for a page that cannot be reached.
-  await expect(
-    codex.getByText(m.settingsDevicesSignInsPasteBackHere({ who: there.who }), { exact: true }),
-  ).toBeVisible();
-  await expect(codex.getByLabel(`The address for ${there.who}`)).toBeVisible();
-  await codex.getByRole("button", { name: "Open the link", exact: true }).click();
-  await expect.poll(() => opened(app)).toHaveLength(1);
-  const [link = ""] = await opened(app);
-  const endsOn = browserEndsOn(link, PASTED);
-  expect(new URL(endsOn).host).toBe("localhost:1455");
-
-  // A return that is not this sign-in's is turned away and passes nothing on.
-  const stray = new URL(endsOn);
-  stray.searchParams.set("state", "another-sign-in");
-  expect((await browserReturns(stray.toString())).status).toBe(404);
-
-  const back = await browserReturns(endsOn);
-  expect(back.status).toBe(200);
-  expect(back.page).toContain(m.settingsDevicesSignInsReturnPassed({ who: there.who }));
-  const codexRow = group.locator('[data-account-row]:has-text("Codex")');
-  await expect(codexRow).toContainText(`${100 - CODEX_USED}%`);
-  // Taken once: this Mac no longer listens there.
-  await expect
-    .poll(() =>
-      browserReturns(endsOn).then(
-        () => "listening",
-        () => "closed",
-      ),
-    )
-    .toBe("closed");
+  await codexFinishesOnReturn(page, {
+    deviceId,
+    who: signInPlace({ name: "Mac mini", user: BUILDER.name, onThisMac: false }).who,
+    used: CODEX_USED,
+    open: async () => {
+      await openIntelligence(page, deviceId);
+      await recordOpens(app);
+    },
+    endsOn: async () => {
+      await expect.poll(() => opened(app)).toHaveLength(1);
+      const [link = ""] = await opened(app);
+      return browserEndsOn(link, PASTED);
+    },
+  });
 });
 
 test("a computer signs in to Claude with the link opened here and the code it shows pasted back", async () => {

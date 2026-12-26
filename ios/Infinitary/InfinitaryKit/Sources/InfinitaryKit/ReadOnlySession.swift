@@ -212,12 +212,8 @@ import Observation
     public private(set) var crewGrouping: String?
     /// Whether the computer answers its grouping, so the phone's Appearance offers its own choice.
     public private(set) var homeGroupsCrew = false
-    /// Which crew the computer's look keeps in full light (`crew-spotlight`, docs/crew-orbits.md, "Spotlight"): `everyone`,
-    /// `working` or `needs-you`. The scene draws the computer's own choice, as heard at the welcome or in a look push;
-    /// the phone keeps none of its own, so a computer that does not light its crew this way lights everyone.
-    public private(set) var crewSpotlight = "everyone"
-    /// Whether the computer names its spotlight, at its welcome and in every look push.
-    public private(set) var homeLightsSpotlight = false
+    public internal(set) var crewSpotlight = "everyone"
+    public internal(set) var homeLightsSpotlight = false
     /// Whether the computer counts a saved interval rule's preview from that rule's own next run when the phone names
     /// the rule beside its schedule (`automation-preview-rule`); a computer without it refuses the rule's id.
     public private(set) var homePreviewsRule = false
@@ -299,10 +295,8 @@ import Observation
     public private(set) var homeUpdateChecks = false
     public private(set) var homeUpdateChecking = false
     public private(set) var homeUpdateCheckFailed = false
-    /// INF-623: the computer answers the programs the crew runs and their updates (`program-updates` in its welcome);
-    /// `programUpdates` is its last answer (docs/ios.md, "Updating the programs the crew runs").
-    public private(set) var homeProgramUpdates = false
-    public private(set) var programUpdates: PhoneProgramUpdates?
+    public internal(set) var homeProgramUpdates = false
+    public internal(set) var programUpdates: PhoneProgramUpdates?
     /// INF-6888's part 3: the person's own color themes as the computer last worked them out, read from a computer whose
     /// welcome lists `own-themes-worked` and again whenever its look changes; a computer without it leaves the list
     /// this phone last read from it (`PhoneOwnThemes`), which the app's appearance keeps.
@@ -568,17 +562,6 @@ import Observation
     private func readCallsOffered() async throws {
         let answer = try await request(.callShown, as: PhoneCallsShown.self)
         homeOffersCalls = answer.shown
-    }
-
-    public func readProgramUpdates() async throws {
-        guard homeProgramUpdates else { return }
-        programUpdates = try await request(.programUpdates, as: PhoneProgramUpdates.self)
-    }
-
-    /// Update for every program offered on every computer that can take it; the answer is the list with their steps.
-    public func updatePrograms() async throws {
-        guard homeProgramUpdates, let asked = programUpdates?.request else { throw PhoneError.unavailable }
-        programUpdates = try await request(.programUpdatesUpdate, args: [asked], as: PhoneProgramUpdates.self)
     }
 
     public func readHomeUpdate() async throws {
@@ -912,16 +895,6 @@ import Observation
             guard let value = try? await self?.request(.crewGrouping, as: PhoneJSON.self), let self, self.homeGroupsCrew,
                   let grouping = value["grouping"].text else { return }
             self.crewGrouping = grouping
-        }
-    }
-
-    /// Reads the computer's spotlight at each welcome; a look push carries each later change.
-    private func readCrewSpotlight() {
-        guard homeLightsSpotlight, contact == "in-reach" else { return }
-        Task { [weak self] in
-            guard let value = try? await self?.request(.settingsCurrent, args: [["crew-spotlight"]], as: PhoneJSON.self), let self,
-                  self.homeLightsSpotlight, let spotlight = value["crew-spotlight"]["spotlight"].text else { return }
-            self.crewSpotlight = spotlight
         }
     }
 
@@ -1415,8 +1388,7 @@ import Observation
             homeGroupsCrew = homeChanges.contains(PhoneContract.crewGrouping)
             homePreviewsRule = homeChanges.contains(PhoneContract.automationPreviewRule)
             if !homeGroupsCrew { crewGrouping = nil }
-            homeLightsSpotlight = homeChanges.contains(PhoneContract.crewSpotlight)
-            if !homeLightsSpotlight { crewSpotlight = "everyone" }
+            takeForkChanges(homeChanges)
             homeWorksOutOwnThemes = homeChanges.contains(PhoneContract.ownThemesWorked)
             // A direct build is pushed only by a computer that posts straight to Apple, since the relay refuses the grant the phone made itself.
             homeTakesPushes = homeChanges.contains(PhoneContract.phonePush)
@@ -1441,8 +1413,6 @@ import Observation
             homeUpdateChecks = homeUpdates && PhoneHomeUpdate.checks(homeVersion: frame["protocolVersion"] as? String,
                                                                      changes: homeChanges)
             if !homeUpdates { homeUpdate = nil }
-            homeProgramUpdates = homeChanges.contains(PhoneContract.programUpdates)
-            if !homeProgramUpdates { programUpdates = nil }
             homeHearsWhileReading = folded
                 || homeChanges.contains(PhoneContract.messagesWhileReading)
             // Tasks asks for the closed rows once, so an ask no read has answered yet carries over to this connection.
@@ -1578,11 +1548,7 @@ import Observation
                let look = (frame["payload"] as? [String: Any])?["appearance"] as? [String: Any] {
                 crewGrouping = look["crewGrouping"] as? String ?? "computer"
             }
-            // A computer that lists the spotlight leaves it out of the look while everyone is lit.
-            if homeLightsSpotlight, frame["channel"] as? String == "inf:shell:preferences",
-               let look = (frame["payload"] as? [String: Any])?["appearance"] as? [String: Any] {
-                crewSpotlight = look["crewSpotlight"] as? String ?? "everyone"
-            }
+            takeSpotlight(from: frame)
             // Saving, changing or removing an own theme changes the look; a replay ends in the welcome's own read.
             if !replayed, homeWorksOutOwnThemes, frame["channel"] as? String == "inf:shell:preferences" {
                 Task { [weak self] in try? await self?.readOwnThemes() }

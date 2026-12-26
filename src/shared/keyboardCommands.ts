@@ -13,6 +13,13 @@ import {
   type WindowCommandRunner,
 } from "./keyboardCommandShape.ts";
 
+import {
+  KNOWLEDGE_SETTINGS_COMMAND,
+  PROGRAM_NOTICE_COMMAND,
+  PROJECT_GROUPING_COMMAND,
+  SHOW_ALL_COMMAND,
+} from "./keyboardForkCommands.ts";
+
 export {
   type CommandRisk,
   type CommandScope,
@@ -25,23 +32,6 @@ export {
   searchWords,
   type WindowCommandRunner,
 };
-
-/** A window command with no key of its own, chosen by name in command search. */
-function chosenByName(label: () => string, words: () => string, risk: CommandRisk) {
-  return {
-    get label() {
-      return label();
-    },
-    scope: "window",
-    runs: "shell",
-    repeat: false,
-    risk,
-    keys: [],
-    get searchWords() {
-      return searchWords(words());
-    },
-  } as const satisfies KeyboardCommand;
-}
 
 /**
  * Every command a key runs. An id is stable: it is how a changed key is
@@ -571,21 +561,7 @@ export const KEYBOARD_COMMANDS = {
     risk: "view",
     keys: [{ key: "m", meta: true, alt: true, shift: true }],
   },
-  // Show all on the Tasks panel's Waiting on you heading, by name: every card
-  // put aside comes back, in every project, and the list opens.
-  "cards.show-all": {
-    get label() {
-      return m.commandCardsShowAll();
-    },
-    get searchWords() {
-      return searchWords(m.commandCardsShowAllWords());
-    },
-    scope: "window",
-    runs: "shell",
-    repeat: false,
-    risk: "view",
-    keys: [],
-  },
+  ...SHOW_ALL_COMMAND,
   "cards.done": {
     get label() {
       return m.commandCardsDone();
@@ -1163,20 +1139,7 @@ export const KEYBOARD_COMMANDS = {
       return searchWords(m.commandUpdatesShowWords());
     },
   },
-  // The program update notice, reached by name; opening it runs no updater.
-  "updates.programs": {
-    get label() {
-      return m.commandUpdatesPrograms();
-    },
-    scope: "window",
-    runs: "shell",
-    repeat: false,
-    risk: "navigate",
-    keys: [],
-    get searchWords() {
-      return searchWords(m.commandUpdatesProgramsWords());
-    },
-  },
+  ...PROGRAM_NOTICE_COMMAND,
   // INF-2245: the update notice's Update later, chosen by name while an
   // update saves the crew's work; a person may give it a key.
   "updates.later": {
@@ -1385,11 +1348,7 @@ export const KEYBOARD_COMMANDS = {
       return searchWords(m.commandSettingsAutomationWords());
     },
   },
-  "settings.knowledge": chosenByName(
-    m.commandPanelKnowledgeOpen,
-    m.commandPanelKnowledgeOpenWords,
-    "navigate",
-  ),
+  ...KNOWLEDGE_SETTINGS_COMMAND,
   // Settings → Integrations (docs/integrations.md), chosen by name: no default key.
   "settings.integrations": {
     get label() {
@@ -1552,19 +1511,7 @@ export const KEYBOARD_COMMANDS = {
       return searchWords(m.commandCrewGroupingNoneWords());
     },
   },
-  "crew-grouping.computer-project": {
-    get label() {
-      return m.commandCrewGroupingComputerProject();
-    },
-    scope: "window",
-    runs: "shell",
-    repeat: false,
-    risk: "view",
-    keys: [],
-    get searchWords() {
-      return searchWords(m.commandCrewGroupingComputerProjectWords());
-    },
-  },
+  ...PROJECT_GROUPING_COMMAND,
   // Tokens or estimated dollars, everywhere in Usage at once; it opens
   // Usage, so the switch is seen, and the core remembers the choice.
   "usage.unit": {
