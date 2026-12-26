@@ -149,9 +149,6 @@
       "src/shared/composer.ts: pastedFileMeta kilobytes: String(Math.ceil(bytes / 1024))",
       "src/shared/handoverActions.ts: settingsSecretsRowOfferSays seconds: String(SECRET_COPY_SECONDS)",
       "src/shared/homeAt.ts: devicesHomeUnreachable port: String(CONNECTION_PORT)"
-    ],
-    "core/quota": [
-      "src/core/quota/panelAccountLabels.ts: accountsPanelPlace number: String(place + 1)"
     ]
   },
   "screens": {
