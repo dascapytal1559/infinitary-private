@@ -24,10 +24,11 @@ export default [
     home: { guide: "delivery" },
     says: "into, when the captain names a branch for one piece of work (spawn_crewmate, create_task or update_task), wins over the project's working branch",
   },
+  // The project group's scope is this fork's (FORK.md, "Organization rules"); upstream's quote lacks it.
   {
-    rule: "an offer's reach is a project's id, everywhere or captain (First mate only)",
+    rule: "an offer's reach is a project's id, a project group's scope, everywhere or captain (First mate only)",
     home: { wake: "flagged correction" },
-    says: "is for that project (inspect's sourceProject); a rule about how any work is done is everywhere; a rule about how you run the work, such as routing, merges and starts, is captain (First mate only).",
+    says: "is for that project (inspect's sourceProject); a rule about the work of one project group's projects is for that group's scope; a rule about how any work is done is everywhere; a rule about how you run the work, such as routing, merges and starts, is captain (First mate only).",
   },
   {
     rule: "when-ready work starts once its blocks and holds clear",
@@ -169,10 +170,12 @@ export default [
     home: { tool: "emit_card", parameter: "puts_off" },
     says: "the moment, as an action's until; a date's at carries its offset.",
   },
+  // Waking the author first is this fork's (FORK.md, "A put-off card wakes its author before it
+  // comes back"); upstream's quote lacks it.
   {
-    rule: "a put-off card comes back as the same card, with no reminder of the first mate's",
+    rule: "a put-off card comes back as the same card and wakes the first mate first, with no reminder of its own",
     home: { tool: "emit_card", parameter: "actions" },
-    says: "A rule raises the same card then; set no reminder.",
+    says: "A rule raises the same card then and wakes you before it shows; set no reminder.",
   },
   {
     rule: "settles names what the captain's words decided on the first mate's own decision",

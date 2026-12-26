@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "first-mate-ledger-fork-quotes",
+      "reason": "Internal: the test ledger of the first mate's rules quotes this fork's own wording for a direction's reach and for a put-off card's return, where it quoted upstream's; what the first mate is told is unchanged and nothing a person sees changes."
+    }
+  ]
+}
