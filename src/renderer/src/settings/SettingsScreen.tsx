@@ -388,15 +388,13 @@ function SettingsTab({
       tabIndex={selected ? 0 : -1}
       onClick={onPick}
     >
-      <span data-settings-tab-label="">
-        {label}
-        {/* A section that is all the fork's carries the mark for its rows. */}
-        {FORK_SECTIONS.has(id) && (
-          <span aria-hidden="true">
-            <ForkBadge />
-          </span>
-        )}
-      </span>
+      <span data-settings-tab-label="">{label}</span>
+      {/* A section that is all the fork's carries the mark for its rows. */}
+      {FORK_SECTIONS.has(id) && (
+        <span data-settings-tab-fork="" aria-hidden="true">
+          <ForkBadge />
+        </span>
+      )}
     </button>
   );
 }

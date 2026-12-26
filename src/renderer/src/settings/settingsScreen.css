@@ -11,8 +11,9 @@
      (SettingsScreen.tsx) for the same reason.
    - It scrolls on its own when it is taller than the card's room: 100cqh
      (the screen's height under its top pad) less the column's 8px top and
-     48px bottom pads, so the screen never scrolls for it alone, as
-     SECTION_FILLS_CARD in settingRows.tsx, and 4px more. Without those 4px
+     48px bottom pads and its own 4px of ring room at the bottom, so the
+     screen never scrolls for it alone, as SECTION_FILLS_CARD in
+     settingRows.tsx, and 4px more. Without those last 4px
      its row's bottom meets it at the section's bottom edge, and a window
      whose card sits on a fraction of a pixel pushes it up by that fraction.
    - A wheel over it moves only it, never the section beside it, whether or
@@ -23,13 +24,14 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
-  max-height: calc(100cqh - 60px);
+  max-height: calc(100cqh - 64px);
   overflow-y: auto;
   scrollbar-width: thin;
   overscroll-behavior: contain;
-  /* Room inside the scroller for a focus ring, given back outside it. */
+  /* Room inside the scroller for a focus ring, given back outside it except
+     at the bottom, where it would stick out of the column's row. */
   padding: 4px;
-  margin: -4px;
+  margin: -4px -4px 0;
 }
 [data-settings-nav] > * {
   flex-shrink: 0;
@@ -94,6 +96,23 @@
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
+}
+/* A name too long to stand beside its Fork mark keeps its whole line and the
+   mark goes under it, rather than being cut away. The badge brings its own
+   room before it; the negative margin and the gap turn that into room only
+   between two on one line. The smaller padding keeps one line at 32px in every
+   language, since a wrapping row is never shorter than its words. */
+[data-settings-tab]:has([data-settings-tab-fork]) {
+  flex-wrap: wrap;
+  align-items: baseline;
+  align-content: center;
+  column-gap: var(--space-2);
+  height: auto;
+  min-height: 32px;
+  padding-block: var(--space-1);
+}
+[data-settings-tab-fork] {
+  margin-inline-start: calc(-1 * var(--space-2));
 }
 
 /* Settings → Panels (design skill components/core/PanelsSettings.prompt.md):
