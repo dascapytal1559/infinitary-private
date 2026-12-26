@@ -691,7 +691,7 @@ struct PhoneCardPane: View {
                 .onChange(of: replyGrew) {
                     if !pinsFrame { scroller.scrollTo(restsWithChoices ? Self.contentEnd : Self.replyRest, anchor: .bottom) }
                 }
-            }
+            }.eraseToAnyView()
             if hasFoot && pinsFrame {
                 // The captain's full-screen cards: while the chrome is hidden, or the message box holds the keyboard,
                 // the foot stands below the card's edge, out of the flow, and rides back in with the end zone's last
