@@ -1042,8 +1042,10 @@ describe("a board pushed from nothing", () => {
 
   // The rule below, for the turns that read the tasks at the other end of the
   // links: one to three such tasks, a page of one, each write on the first or
-  // the last of them, after each turn.
-  it("pushes the board a fresh read gives, whatever one write does to a linked task between its turns", async () => {
+  // the last of them, after each turn. Split by the write, so each test's 41
+  // cases, each on a fresh record, stay within the unit cohort's 5 s limit on
+  // a loaded Linux check, as the bounded check below does (docs/test-cohorts.md).
+  describe("pushes the board a fresh read gives, whatever one write does to a linked task between its turns", () => {
     const writes: Record<string, (f: ReturnType<typeof turnByTurn>, end: string) => void> = {
       "the task removed": (f, end) => f.tasks.archive.discardFailedSpawn(end),
       "its link removed": (f, end) => {
@@ -1059,32 +1061,34 @@ describe("a board pushed from nothing", () => {
       },
     };
     const pushed = () => new Promise((resolve) => setTimeout(resolve, 0));
-    const cases = new Map<string, number>();
-    for (const [what, write] of Object.entries(writes))
-      for (let ends = 1; ends <= 3; ends += 1)
-        for (const last of ends > 1 ? [false, true] : [false])
-          for (let after = 0; ; after += 1) {
-            const f = turnByTurn({ boardPage: 1 });
-            try {
-              const origins = filedFromOldWork(f, ends);
-              await pushed();
-              for (let turn = 0; turn < after && f.turns.length > 0; turn += 1) f.next();
-              if (f.turns.length === 0) break;
-              write(f, origins.at(last ? -1 : 0) as string);
-              while (f.turns.length > 0) f.next();
-              await pushed();
-              const name = `${ends} linked, ${what} for the ${last ? "last" : "first"} after turn ${after}`;
-              expect(f.boards(), name).toEqual([f.fresh()]);
-              cases.set(what, (cases.get(what) ?? 0) + 1);
-            } finally {
-              f.protocol.dispose();
-              f.db.close();
-            }
-          }
     // Two pages read, the links, a page for each linked task, the counts, two pages viewed.
     const turns = (ends: number) => 2 + 1 + ends + 1 + 2;
     const each = turns(1) + 2 * turns(2) + 2 * turns(3);
-    expect([...cases.values()]).toEqual(Object.keys(writes).map(() => each));
+    for (const [what, write] of Object.entries(writes))
+      it(what, async () => {
+        let cases = 0;
+        for (let ends = 1; ends <= 3; ends += 1)
+          for (const last of ends > 1 ? [false, true] : [false])
+            for (let after = 0; ; after += 1) {
+              const f = turnByTurn({ boardPage: 1 });
+              try {
+                const origins = filedFromOldWork(f, ends);
+                await pushed();
+                for (let turn = 0; turn < after && f.turns.length > 0; turn += 1) f.next();
+                if (f.turns.length === 0) break;
+                write(f, origins.at(last ? -1 : 0) as string);
+                while (f.turns.length > 0) f.next();
+                await pushed();
+                const name = `${ends} linked, ${what} for the ${last ? "last" : "first"} after turn ${after}`;
+                expect(f.boards(), name).toEqual([f.fresh()]);
+                cases += 1;
+              } finally {
+                f.protocol.dispose();
+                f.db.close();
+              }
+            }
+        expect(cases).toBe(each);
+      });
   });
 
   // INF-9305's rule, checked on every case up to its bound: a board built
