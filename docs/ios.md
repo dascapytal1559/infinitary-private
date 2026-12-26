@@ -658,7 +658,18 @@ An iPad on its side moves the box to the top of the stage column beside the side
 The placement is held only while the app runs, never saved or sent to the computer.
 Settings is one card on Home ("Settings on Home", below), drawn by `PhoneSettingsSheet`, which shows one of two sides at a time under a switch at its top (INF-14041, the captain's approved plan): **First mate**, the computer's settings, and **This phone** (**This iPad** on a tablet), this device's own.
 The switch, like every segmented choice on the phone (the tab strip, the wide layout's sidebar, the Conversation's Show and the pills on Settings' pages), is Apple's segmented control drawn through UIKit (`PhoneSegmentedControl`), never SwiftUI's segmented Picker, which reports a press a moment after the finger lifts: a redraw anywhere in the window in that moment, such as a computer's cards arriving behind Settings, makes the Picker report the choice already shown, and the press is lost (INF-15275, INF-16280).
-First mate opens first: the computer's row (`PhoneComputerPage`, "Several computers"), then Intelligence, Usage, Projects, Runbooks, Automation, Programs, Knowledge, Features and Integrations, the desktop's names in the desktop's order.
+First mate opens first:
+the computer's row (`PhoneComputerPage`,
+"Several computers"),
+then Intelligence,
+Usage,
+Projects,
+Runbooks,
+Automation,
+Programs,
+Knowledge,
+Features and Integrations,
+the desktop's names in the desktop's order.
 This phone holds Notifications, Appearance, Secrets approvals and About.
 The left and right arrows move between the sides, mirrored in a right-to-left language, and put the ring on the side's first row.
 The names, the card's own Settings title and Back are the catalog's messages, never words typed into the card (`docs/i18n.md`, "On the phone").
