@@ -229,7 +229,7 @@ Sie funktioniert genauso in einer früheren Karte, in [der ganzen Unterhaltung](
 
 ## Links in einer Karte {#links-in-a-card}
 
-Eine Webadresse in einer Karte öffnet sich in deinem Standardbrowser, wenn du sie anklickst, antippst oder auf ihr Enter drückst.
+Eine Webadresse in einer Karte öffnet sich in deinem Standardbrowser, wenn du sie anklickst, mit der mittleren Maustaste anklickst, antippst oder auf ihr Enter drückst.
 Das gilt auch für eine Adresse, die ein Crewmitglied als einfachen Text geschrieben hat, etwa in einem Schritt, der eine Anmeldeseite nennt, auf deinem Computer und auf deinem iPhone oder iPad.
 Das betrifft Adressen, die mit https:// beginnen, und http://-Adressen auf deinem eigenen Computer.
 Eine lange Adresse bricht innerhalb der Karte um.
@@ -278,6 +278,12 @@ Brauchen die Worte der Karte den Platz, klappen zwei oder mehr Dateien zu einer 
 Ein PDF, eine Aufnahme, ein Bild oder ein Ton hat außerdem **Ansehen**, das die Datei im eigenen Betrachter der App über dem Fenster öffnet: Blättere oder zoome in einem PDF mit den Pfeiltasten und + oder -, spiel eine Aufnahme mit der Leertaste ab, sichere sie von dort und drück Esc zum Schließen.
 Eine Datei in der Änderung stammt aus der angebotenen Version, und die Zeile sagt, wenn eine Datei aus einer früheren Version erstellt wurde.
 
+**Der Pull Request eines anderen.**
+Eine Merge-Karte zu einem Pull Request, den jemand anderes geöffnet hat, nennt in ihrer obersten Zeile, wessen er ist, etwa **Pull Request von @octo-crew**.
+Alles andere sieht aus wie bei deinen eigenen.
+Hat die Person ihn mit Infinitarys sorgfältigem Review eingereicht, zeigt die Review-Zeile ihren Eintrag, den die App aus der Beschreibung des Pull Requests liest und nicht bestätigen kann; das eigene Review deiner Crew geht immer vor.
+Deckt ihr Eintrag die angebotene Version schon ab, fragt **Sorgfältig prüfen** noch einmal nach, bevor ein weiteres Review beginnt.
+
 **Die Schaltflächen.**
 **Pull Request zusammenführen** führt ihn zusammen, **Sorgfältig prüfen** bittet zuerst um ein unabhängiges Review, und **Verwerfen** bittet um Bestätigung, bevor die Aufgabe ohne Zusammenführen endet.
 Deine Arbeit bleibt gespeichert.
@@ -300,6 +306,10 @@ Die Karte kommt zurück, sobald die Kritik da ist und der Planer darauf geantwor
 Eine Kritik-Zeile am Ende der Karte, direkt über ihren Knöpfen, sagt, wie es um die Kritik steht: Sie zählt die Befunde nach Ernst, und der Planer überarbeitet dieselbe Karte: Er ändert den Plan, wo er zustimmt, fragt dich, wo nur deine Wahl entscheidet, und nimmt die Befunde zusammengeklappt in die Karte auf.
 Nachdem sich der Plan geändert hat, heißt der Knopf **Erneut kritisieren**.
 Automatisch entscheiden und Wischen drücken ihn nie.
+
+**Kritik** und **Sorgfältig prüfen** haben neben ihren Worten je einen kleinen Pfeil, der das Modell wählt, das prüft.
+**Auto**, die Voreinstellung, lässt die App wie bisher wählen; eine Stufe oder ein Modell, das du wählst, steht im Knopf, etwa **Kritik mit Grok 5 Heavy**, und startet nichts, bis du den Knopf drückst.
+Wähl wieder **Auto** oder drück Entf auf dem Pfeil, um die Wahl zu löschen.
 
 ## Dinge, die nur du tun kannst {#things-only-you-can-do}
 

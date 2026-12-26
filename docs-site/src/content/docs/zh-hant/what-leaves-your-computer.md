@@ -134,6 +134,13 @@ Infinitary 每隔幾小時，會從發布版本的地方檢查有沒有更新的
 你也可以自己按 **檢查更新**。
 請看 [更新與移除 Infinitary](/zh-hant/update-and-remove/)。
 
+## 共享的面板和作業手冊 {#shared-panels-and-runbooks}
+
+Infinitary 每天讀取一次大家共享的面板和作業手冊的公開清單，它是 GitHub 上的一個檔案；當你要求加入其中一項時，會再讀取一次。
+每台電腦送出的請求都一樣：不帶帳號、ID 或計數，也不含任何關於你或你工作的內容。
+和任何網站一樣，GitHub 看得到請求來自哪個網際網路位址。
+當你要求加入清單中的一項時，它的檔案來自作者在 GitHub 上的公開儲存庫。
+
 ## 聽寫 {#dictation}
 
 聽寫會在你的電腦上把你的聲音轉成文字。
@@ -144,7 +151,8 @@ Infinitary 每隔幾小時，會從發布版本的地方檢查有沒有更新的
 ## 跟大副通話 {#calls-with-your-first-mate}
 
 通話是你的聲音唯一會離開你電腦的時候。
-在你發起的通話期間，你說的話、你面前卡片的標題、文字和選項，以及你的大副的語音回覆，會憑你自己的登入或金鑰傳送給你選擇的即時語音模型：Grok Voice 傳送到 xAI，Gemini 傳送到 Google，GPT-Live 和 GPT-Realtime 傳送到 OpenAI，Nova Sonic 傳送到 Amazon，或是傳送到 OpenRouter，再由它轉交給 xAI。
+在你發起的通話期間，你說的話、你面前卡片的標題、文字和選項，你每張開啟中卡片的標題、任務標題和任務編號，以及你的大副的語音回覆，會憑你自己的登入或金鑰傳送給你選擇的即時語音模型：Grok Voice 傳送到 xAI，Gemini 傳送到 Google，GPT-Live 和 GPT-Realtime 傳送到 OpenAI，Nova Sonic 傳送到 Amazon，或是傳送到 OpenRouter，再由它轉交給 xAI。
+只會說話的 GPT-Live 不會收到你開啟中的卡片清單。
 選擇模型時也會進行一次簡短的測試通話，傳送的是固定的文字，而不是你的聲音。
 在你於設定 → **智慧** → **即時語音** 中接受該供應商的核准畫面之前，什麼都不會傳送。
 從手機或平板電腦發起的通話，會透過與它其他工作相同的連線，把你的聲音傳到你的電腦（[你的其他電腦和手機](#your-other-computers-and-your-phone)），再由你的電腦轉送出去。

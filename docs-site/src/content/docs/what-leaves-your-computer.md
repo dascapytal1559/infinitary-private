@@ -133,6 +133,13 @@ It downloads a new version only when you choose to update.
 You can also press **Check for updates** yourself.
 See [Update and remove Infinitary](/update-and-remove/).
 
+## Shared panels and runbooks
+
+Infinitary reads the public list of panels and runbooks people share, one file on GitHub, once a day, and again when you ask to add one.
+The request is the same from every computer: it carries no account, no ID and no count, and nothing about you or your work.
+GitHub sees the internet address it comes from, as any website does.
+When you ask to add one from the list, its files come from its author's public repository on GitHub.
+
 ## Dictation
 
 Dictation turns your voice into words on your computer.
@@ -143,7 +150,8 @@ Each computer has its own dictation key, switch and speech model.
 ## Calls with your first mate
 
 A call is the one time your voice leaves your computer.
-While a call you started is on, what you say, the title, words and choices of the card in front of you, and your first mate's spoken replies go to the live voice model you picked, with your own sign-in or key: to xAI for Grok Voice, Google for Gemini, OpenAI for GPT-Live and GPT-Realtime, Amazon for Nova Sonic, or OpenRouter, which passes them on to xAI.
+While a call you started is on, what you say, the title, words and choices of the card in front of you, the title, task title and task key of each of your open cards, and your first mate's spoken replies go to the live voice model you picked, with your own sign-in or key: to xAI for Grok Voice, Google for Gemini, OpenAI for GPT-Live and GPT-Realtime, Amazon for Nova Sonic, or OpenRouter, which passes them on to xAI.
+GPT-Live, which only talks, gets no list of your open cards.
 Picking a model also holds one short test call, which sends fixed words, not your voice.
 Nothing goes until you accept that provider's approval screen in Settings → **Intelligence** → **Live voice**.
 A call from your phone or tablet sends your voice to your computer over the same connection as the rest of its work ([Your other computers and your phone](#your-other-computers-and-your-phone)), and your computer sends it on.

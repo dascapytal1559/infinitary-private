@@ -422,12 +422,13 @@ ${FRAME_EXPAND_SCRIPT}${FRAME_SOUND_SCRIPT}
       if (element.getAttribute(attribute.name) !== attribute.value) element.setAttribute(attribute.name, attribute.value);
     }
   }
-  // Android's WebView (Chromium) at times keeps a stale list of an element's
-  // children in the accessibility tree once the parser and this bridge have
-  // built the body, so words on screen never reach TalkBack. Any change to
-  // aria-hidden makes Chromium drop the element's whole accessibility subtree
-  // and build it again from the document; "false" hides nothing, and the
-  // attribute is back as it was before anything draws.
+  // Android's WebView (Chromium 133) keeps a copy of each accessibility node
+  // it has handed out, and an element that held nothing and is given its first
+  // content does not clear its parent's copy: TalkBack keeps reading the parent
+  // as empty while the content is on screen. Any change to aria-hidden makes
+  // Chromium drop the element's whole accessibility subtree and build it again
+  // from the document; "false" hides nothing, and the attribute is back as it
+  // was before anything draws.
   function rebuildAccessibility(element) {
     var was = element.getAttribute("aria-hidden");
     element.setAttribute("aria-hidden", "false");
@@ -473,6 +474,7 @@ ${FRAME_EXPAND_SCRIPT}${FRAME_SOUND_SCRIPT}
         requestAnimationFrame(function () { requestAnimationFrame(function () {
           initialized = true;
           if (rebuild) {
+            rebuildsFills = true;
             rebuildAccessibility(document.documentElement);
             // The flip changes nothing drawn, so it is neither a live change nor a reason to measure again.
             sizeWatch.takeRecords();
@@ -726,6 +728,12 @@ ${FRAME_EXPAND_SCRIPT}${FRAME_SOUND_SCRIPT}
     data: function (src) {
       return request("data", { src: String(src) });
     },
+    // A binary file the card's own body names (docs/card-authoring.md, "Code
+    // and binary files by reference"): its bytes, as an ArrayBuffer the
+    // script owns.
+    bytes: function (src) {
+      return request("bytes", { src: String(src) });
+    },
     onStore: function (listener) {
       storeListeners.push(listener);
       return function () {
@@ -903,12 +911,46 @@ ${FRAME_COPY_SCRIPT}  var pressed = { ends: [], x: 0, y: 0, mouse: false, drag: 
       if (more >= 0) openPicture(groupPictures(target)[more]);
     }
   });
+  // A middle press fires auxclick, never click, and the sandbox (no allow-popups) blocks the browser's
+  // own new tab, so without this a middle click on a web link does nothing (#1623). Only a web link
+  // opens this way; the controls the click handler takes first keep their own press.
+  document.addEventListener("auxclick", function (event) {
+    if (event.button !== 1) return;
+    var target = event.target;
+    if (!target || !target.closest || target.closest("[data-inf-action], [data-inf-draft], [data-inf-log]")
+      || keyLink(target) || entryLink(target)) return;
+    var link = target.closest("a[href]");
+    if (!link) return;
+    event.preventDefault();
+    var href = link.getAttribute("href") || "";
+    if (href.length > ADDRESS_MAX) return;
+    post({ type: "link", href: href });
+  });
 ${FRAME_FORM_SCRIPT}
   var lastReported = "";
   var resizeQueued = false;
   var liveChange = false;
-  function reading(height, width) {
-    return height + ":" + width + ":" + initialized + ":" + (hold !== null);
+  function reading(height, width, line) {
+    return height + ":" + width + ":" + line + ":" + initialized + ":" + (hold !== null);
+  }
+  // The width a card's facts take on one line, their page's own edges with
+  // them, so the window can tell whether every fact fits beside the buttons.
+  // Laid out at that width for the moment of the reading: a state cut by an
+  // ellipsis or wrapped to a second line reads whole. None for facts that say
+  // why something needs the captain, which take lines of their own.
+  function factsLine() {
+    var strip = document.querySelector("body > .inf-facts:only-child");
+    if (!strip || !strip.querySelector(".inf-foot-line")) return undefined;
+    if (strip.querySelector(".inf-foot-line ~ *")) return undefined;
+    var edges = document.documentElement.clientWidth - strip.getBoundingClientRect().width;
+    var kept = strip.style.width;
+    strip.style.width = "max-content";
+    var line = Math.ceil(strip.getBoundingClientRect().width + edges);
+    strip.style.width = kept;
+    if (!strip.getAttribute("style")) strip.removeAttribute("style");
+    // The reading's own two edits are no change of the page.
+    sizeWatch.takeRecords();
+    return line;
   }
   function resize() {
     if (resizeQueued) return;
@@ -920,10 +962,12 @@ ${FRAME_FORM_SCRIPT}
       refreshSteps();
       var height = document.body.getBoundingClientRect().height;
       var width = document.documentElement.clientWidth;
-      var read = reading(height, width);
+      var line = factsLine();
+      var read = reading(height, width, line);
       if (read === lastReported) return;
       lastReported = read;
       var message = { type: "resize", height: height, width: width, initialized: initialized, live: liveChange };
+      if (line !== undefined) message.line = line;
       // A held page's drawing: prepared, its own behavior not started.
       if (hold) message.held = true;
       post(message);
@@ -943,11 +987,24 @@ ${FRAME_FORM_SCRIPT}
     sizeWatch.takeRecords();
     var height = document.body.getBoundingClientRect().height;
     var width = document.documentElement.clientWidth;
-    lastReported = reading(height, width);
+    var line = factsLine();
+    lastReported = reading(height, width, line);
     liveChange = false;
-    post({ type: "resize", height: height, width: width, initialized: true, live: false });
+    var message = { type: "resize", height: height, width: width, initialized: true, live: false };
+    if (line !== undefined) message.line = line;
+    post(message);
   }
-  var sizeWatch = new MutationObserver(function () {
+  // From the first drawing on, for a host that asked for the rebuild.
+  var rebuildsFills = false;
+  // Words replaced in one step, such as a ticking clock's, are no first content.
+  function firstContent(record) {
+    return record.addedNodes.length > 0 && !record.removedNodes.length && !record.previousSibling && !record.nextSibling;
+  }
+  var sizeWatch = new MutationObserver(function (records) {
+    if (rebuildsFills && records.some(firstContent)) {
+      rebuildAccessibility(document.documentElement);
+      sizeWatch.takeRecords();
+    }
     if (initialized && !settling) liveChange = true;
     resize();
   });
@@ -1022,4 +1079,4 @@ ${FRAME_KEYBOARD_SCRIPT}
  * to the script moves it: re-pin it in the same change, or
  * frameBridgeHash.test.ts fails and every frame's CSP blocks the script.
  */
-export const FRAME_BRIDGE_SHA256 = "sha256-ovCkKtkctcSi4W3uh0yKc4WYAfIHOPs15KvIhqI2+Ao=";
+export const FRAME_BRIDGE_SHA256 = "sha256-7xmiWtlL1wIndC/qhJv+IMdAYwy8h9KrqJDluY7Feoo=";

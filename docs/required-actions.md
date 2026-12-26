@@ -115,14 +115,38 @@ The step's gate waits with no time and the event's words while its card is held,
 A merge card's, a step filed now or the first mate's step takes `waits_for` too, whatever else it waits on: filing it holds its gate with the event's words, and the ready sweep watches for the event once the write that filed it is done (`HoldRules.watchDeclaredSteps`).
 
 A cleared wait only raises the step's card: a step never starts a crewmate.
-While its card is held the step reads Queued in Tasks, naming the task that holds it, and counts in no Waiting on you number; its record says its card comes up once that work is done, and names no decision or Start.
-Its captain gate is then no captain hold (`heldRecord`, `src/core/tasks/heldRecord.ts`): its `flags.needsYou` and its project's `counts.needsYou` leave it out, the first mate's backlog counts it in no `waiting_on_you`, and its `tasks` row's `waiting` names the work that holds it.
+While a wait holds its card,
+nothing asks the captain yet,
+so the step reads Queued in Tasks,
+naming the task that holds it,
+and counts in no Waiting on you number;
+its record says its card comes up once that work is done,
+and names no decision or Start.
+Its own captain gate still holds it,
+but no reader counts that gate as asking until the card is up (`askingDecision`;
+`heldRecord`,
+`src/core/tasks/heldRecord.ts`):
+its `flags.needsYou` and its project's `counts.needsYou` leave it out,
+the record names no decision wait and no attention,
+the first mate's index lists the step as open,
+not waiting on you,
+the first mate's backlog counts it in no `waiting_on_you`,
+and its `tasks` row's `waiting` names the work that holds it,
+while its task read names what brings the card up.
+The project's waiting count, the crew's beacon, the widget and both phone apps read the same, the phones through their generated group table.
 A step put off with Not now reads Backlog in Tasks and counts in no Waiting on you number either, since it waits on the captain's word as backlog work does; it reads Waiting on you again once its card is shown.
 Its captain gate is no captain hold either, and its `tasks` row names no wait.
 A Run in Terminal or Run with password from its card also puts the card away as deferred, but while that run is out (`opened`) the step waits on the captain's run, not on their word.
 Its row carries `requiredAction.opened`, with `password` for a run with the password, and reads Waiting on you, "Open in your terminal" or "Running as administrator", on the desktop and both phone apps (`step-run-out`); once the run's result is heard it reads as the result leaves it.
 It reads Waiting on you while its card is up, and while a card of it is put aside or an answer on it is otherwise yours to act on.
-Two rules say which, `heldStep` and `putOffStep` (`src/shared/heldStep.ts`): the Tasks panel, the task's own page, the counts and the first mate's backlog all call them, and each phone kit keeps one copy of each, `PhoneTask.heldStep` and `PhoneTask.putOffStep`.
+Two rules say which,
+`heldStep` and `putOffStep` (`src/shared/heldStep.ts`):
+the Tasks panel (`nowGroupOf`,
+`taskStatusOf`),
+the task's own page,
+the counts and the first mate's backlog all call them,
+and each phone kit keeps one copy of each,
+`PhoneTask.heldStep` and `PhoneTask.putOffStep`.
 
 ## A step's moment
 
@@ -334,7 +358,16 @@ The captain's Not now and Decline are never refused.
 
 A wait recorded after Not now ends the deferral, a link as a tag or an event already does (`holdRequiredAction`), so the line below never names a wait that would not bring the card back; an outstanding local or SSH run keeps its deferral until its result.
 After Not now, the step's timeline gets the app's own line saying what brings its card back, or that nothing is set to and Show the card puts it up again (`TaskDeliveries.deferCaptainAction`).
-The task's row says the same beside Backlog (`requiredAction.wayBack`, `taskStatusOf`), on the desktop and both phone apps: "Its card comes up once a tag matching … holds its work", "… after …" an event, "… once this work is done: …", or "Put off · nothing is set to bring its card back"; an older home sends no way back and keeps "Waiting for prerequisites".
+The task's row says the same (`requiredAction.wayBack`,
+`taskStatusOf`),
+on the desktop and both phone apps:
+beside Queued while a wait holds its card,
+"Its card comes up once a tag matching … holds its work",
+"… after …" an event or "… once this work is done:
+…",
+and beside Backlog once put off with nothing set,
+"Put off · nothing is set to bring its card back";
+an older home sends no way back and keeps "Waiting for prerequisites".
 The wait clears to the same card: no second step and no automation rule.
 
 ## Correcting the words

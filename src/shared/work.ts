@@ -3,6 +3,7 @@ import { gateActionSchema, gateVerdictSchema } from "./actionGate";
 import { crewApprovalSchema } from "./approvalMode";
 import { auditComputerSchema, auditEventSchema } from "./auditEvents";
 import {
+  CARD_LIBRARY_KINDS,
   CARD_MEDIA_KINDS,
   CARD_MEDIA_PIECE_BYTES,
   CARD_SOUND_KINDS,
@@ -25,6 +26,7 @@ import {
 import { privateSiteSchema } from "./privateSites";
 import { persistentAskSchema, persistentSelectionSchema, reasoningSchema } from "./reasoning";
 import { runbookSkillFilesSchema, servedRunbookSchema } from "./runbooks";
+import { outsideDueSchema } from "./savedOutsideData";
 import { sourceIdentitySchema } from "./selfSource";
 import { inputReadEventSchema, SESSION_IMAGES_MAX } from "./sessionOrders";
 import { placedCompactionSchema } from "./summaryPoint";
@@ -743,6 +745,7 @@ export const workRequests = {
         "txt",
         "json",
         "log",
+        ...CARD_LIBRARY_KINDS,
       ]),
       offset: z.number().int().nonnegative(),
       size: z.number().int().positive().max(RECORDING_MAX_BYTES),
@@ -1170,6 +1173,17 @@ export const workOrders = {
     }),
     response: z.object({ delivered: z.boolean() }),
   },
+  /**
+   * Moves the shell commands the running turn waits on to its client's
+   * background, so the steer that follows is read at once
+   * (`background-commands.md`): `moved` is false when none waited, none could
+   * move or no conversation is open there.
+   */
+  "inf:session:background": {
+    effect: "change",
+    request: ordered({}),
+    response: z.object({ moved: z.boolean() }),
+  },
   "inf:session:abort": {
     effect: "change",
     request: ordered({
@@ -1260,26 +1274,11 @@ export const workOrders = {
   "inf:session:delete-outside": {
     effect: "change",
     request: ordered({
-      kinds: z
-        .array(
-          z.object({
-            label: z.string().min(1).max(48),
-            until: z.number(),
-            note: z.string().min(1).max(200),
-          }),
-        )
-        .min(1)
-        .max(64),
-      legacy: z
-        .array(
-          z.object({
-            label: z.string().min(1).max(48),
-            names: z.array(z.string().min(1).max(200)).max(1024),
-          }),
-        )
-        .max(64),
+      ...outsideDueSchema.shape,
       /** Files from outside due in the task's hand-over folder, by kept name, removed first. */
       files: z.array(z.string().regex(HANDOVER_FILE_NAME)).max(1024).optional(),
+      /** Only `files` are due: the conversation is neither read nor let go of (`outside-files-stay.md`). */
+      filesOnly: z.literal(true).optional(),
       /**
        * The conversation it lets go of is not opened again there; the
        * answer says `reopen`, and the home opens it (`reattach-only-open.md`).
@@ -1290,6 +1289,8 @@ export const workOrders = {
       status: z.enum(["changed", "unchanged", "waiting"]),
       files: z.array(z.string().min(1).max(1024)).max(1024),
       state: placedStateSchema.optional(),
+      /** Those of `files` it could not remove, such as one open in another program (`outside-files-stay.md`). */
+      stays: z.array(z.string().regex(HANDOVER_FILE_NAME)).max(1024).optional(),
       /** With `holdReopen`: the conversation was let go of, for the home to open again. */
       reopen: z.literal(true).optional(),
     }),

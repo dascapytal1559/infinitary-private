@@ -49,6 +49,7 @@ Counts take a measure word after the number (3 个部分, 2 条消息, 1 张卡�
 | budget (an account's spending budget) | 预算 / 支出预算 | An amount in US dollars per day, week or month; kept apart from 额度 (a plan's allowance). |
 | builder (the crewmate whose change a review reads) | 构建者 | The crewmate whose change a review reads; 服务商 as in 构建者的服务商. |
 | built in place | 就地构建 | |
+| cache mark (what Short adds to a prompt so Claude behind a gateway caches it) | 缓存标记 | |
 | Calendar, Drive, Docs, Sheets (Google's products) | 日历、云端硬盘、文档、表格 | Google's own Simplified Chinese names; Gmail stays Gmail. |
 | call (a voice call with the first mate) | 通话 | Kept apart from 调用, one request an integration sends. |
 | call (one request an integration action sends) | 调用 | “停止了这次调用”. |
@@ -189,6 +190,7 @@ Counts take a measure word after the number (3 个部分, 2 条消息, 1 张卡�
 | On demand / Hard / Normal / Simple (a task's level), Difficulty | 按需 / 困难 / 普通 / 简单, 难度 | How hard the task is, never a reasoning word; On demand is the level the person asks for. |
 | Only this time (secrets approval button) | 仅此一次 | Gives the secret to one run. |
 | out of reach | 无法联系 | Used instead of offline or disconnected. |
+| Override (a merge card's state where your words pass a hold) | 越过暂缓 | Names what your words do: pass a hold (暂缓). |
 | Overruled (the Wrapped number) | 推翻建议 | |
 | pace (the crew's work, to a budget) | 控制工作节奏 | 按你设定的金额控制工作节奏. |
 | panel | 面板 | |
@@ -264,6 +266,7 @@ Counts take a measure word after the number (3 个部分, 2 条消息, 1 张卡�
 | Signed-in sites (Settings → Secrets) | 已登录的网站 | The sites the crew's browser stays signed in to. |
 | skills (an agent's) | 技能 | |
 | squash (the host's merge method) | 压缩合并 | GitHub's Chinese docs. |
+| Stable, Alpha (the update channels) | 稳定版、Alpha 版 | Quoted in a sentence: “稳定版”渠道. |
 | standing direction | 长期指引 | 指引 with 长期 for standing. |
 | standing reply (your words kept on a task, which pass its holds) | 有效回复 | |
 | start | 开始 | |
@@ -320,5 +323,6 @@ Counts take a measure word after the number (3 个部分, 2 条消息, 1 张卡�
 | workspace (the personal workspace) | 工作区 | |
 | Wrapped (the Usage view) | Wrapped | The feature's name, never translated. |
 | yes (a person's yes at a computer before another device drives it) | 许可 | Pairs with the 允许 button; 正在等待许可 for Waiting for a yes, 结束全部许可 for End every yes. |
+| Your asks (the task board view of your messages that started work) | 你的请求 | |
 | your plan's allowance | 你的套餐额度 / 额度 | Used instead of quota, rate limit or usage window. |
 | your project | 你的项目 | |

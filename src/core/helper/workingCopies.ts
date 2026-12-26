@@ -47,6 +47,7 @@ import {
 } from "../workspace/git";
 import { diskFreeBytes, spaceWords } from "../workspace/landingRehearsal";
 import { clearOtherFormat, initRepository } from "../workspace/objectFormat";
+import type { ApprovedVersion } from "../workspace/stackedBase";
 import { branchOfTask, defaultTaskBranch, taskBranches } from "../workspace/taskBranches";
 import { type MovedFolders, packWork, readManifest, unpackWork } from "../workspace/workMove";
 import {
@@ -779,8 +780,8 @@ export class WorkingCopies {
     fileStats?: true,
     /** As the order's `localBase`. */
     localBase?: string,
-    /** As the order's `countFrom`: approved versions the line count tries before `builtOn`. */
-    countFrom: readonly string[] = [],
+    /** As the order's `countFrom` and `landed`: approved versions the line count leaves out, beside `builtOn`. */
+    countFrom: readonly ApprovedVersion[] = [],
   ): Promise<WorkOrderResponse<"inf:working-copy:revision">> {
     const workspace = await this.workspaceOf(task);
     if (!workspace) throw new Error("The source task has no working copy here.");
@@ -823,7 +824,7 @@ export class WorkingCopies {
     const changeLines = await this.workspace.changeLines(
       workspace.repoDir,
       head,
-      [...countFrom, ...(from ? [from] : [])],
+      [...countFrom, ...(from ? [{ head: from }] : [])],
       base,
       batchBases,
     );

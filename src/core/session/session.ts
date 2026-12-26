@@ -550,6 +550,9 @@ export type WritingModel = {
   modelEffort?: Reasoning["level"];
 };
 
+/** A steer whose turn ended before the client said whether it took it (`steersInQuestion`). */
+export type SteerInQuestion = { text: string; taken: Promise<boolean> };
+
 /** A live session. */
 export type ModelSession = {
   readonly sessionId: string;
@@ -606,8 +609,23 @@ export type ModelSession = {
    * recovery after a fold. A session without it takes a steer.
    */
   steerFirst?(text: string, images?: SessionImage[]): Promise<void>;
+  /**
+   * Moves each shell command the running turn waits on to the client's
+   * background, where it goes on and is announced when it ends, so a steer is
+   * read at once. Never a subagent. Answers whether any moved; absent where a
+   * waiting command never holds a steer back.
+   */
+  backgroundCommands?(): Promise<boolean>;
   /** Steers accepted that no turn took in, taken idle at a turn's end. */
   takeUndeliveredSteers(): string[];
+  /**
+   * The steers a turn's end left with a live client that may still take each
+   * in a turn it starts by itself (Claude). Asking takes them out of
+   * `takeUndeliveredSteers`; `taken` then settles once for each: true when
+   * the client read it, false when it no longer can, so the owner delivers
+   * it again. An owner that never asks gets them back undelivered.
+   */
+  steersInQuestion?(): SteerInQuestion[];
   /** Honored when the spec asked for `thinking.perTurn`. */
   setThinkingLevel(level: ThinkingLevel): void;
   /**

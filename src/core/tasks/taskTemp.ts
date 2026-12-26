@@ -7,6 +7,7 @@ import type { KeptFilesKeep } from "@shared/keptFiles";
 import { removeCrewSignIns } from "../antigravity/antigravityHomes";
 import { type AppPaths, crewmateSessionsDir } from "../paths";
 import { lstat, mkdir, readdir, readFile, rename, rm } from "../plainFs";
+import type { GuardNoteKey } from "../storage/guardNotes";
 import type { TaskRetentionFields } from "../storage/taskRecords";
 import { type KeptWorkingFiles, keptTempNote } from "./keptWorkingFiles";
 import { TaskService } from "./taskService";
@@ -249,7 +250,7 @@ export type TaskTempFilesOptions = {
 };
 
 type Removal = {
-  notes: { removed: string; kept: string };
+  notes: { removed: GuardNoteKey; kept: GuardNoteKey };
   remove: () => Promise<TempRemoval>;
   /**
    * An earlier run already asked this computer about this close and said on
@@ -260,13 +261,13 @@ type Removal = {
 };
 
 /** The data key each removal's note is found by, so it is written once. */
-const NOTES = { removed: "tempRemoved", kept: "tempKept" };
+const NOTES = { removed: "tempRemoved", kept: "tempKept" } as const;
 /**
  * Keys of its own for the folder a moved task left here: the computer it
  * moved to answers its removal again after every start, so one shared key
  * would drop whichever note came second.
  */
-const LEFT_HERE_NOTES = { removed: "tempRemovedHere", kept: "tempKeptHere" };
+const LEFT_HERE_NOTES = { removed: "tempRemovedHere", kept: "tempKeptHere" } as const;
 
 /**
  * Removes each closed task's provisioned temporary folder at the close, on
@@ -443,7 +444,7 @@ export class TaskTempFiles {
 
   // Each note is written once: the pass tries every task it could not clear
   // again, so its check reads the task's notes alone, never its history.
-  private noteRemoved(taskId: string, key: string, closedAt: number, bytes: number): void {
+  private noteRemoved(taskId: string, key: GuardNoteKey, closedAt: number, bytes: number): void {
     if (this.options.tasks.hasNoteWith(taskId, key, closedAt)) return;
     this.options.tasks.note(
       taskId,
@@ -455,7 +456,7 @@ export class TaskTempFiles {
     );
   }
 
-  private noteKept(taskId: string, key: string, closedAt: number, bytes: number): void {
+  private noteKept(taskId: string, key: GuardNoteKey, closedAt: number, bytes: number): void {
     if (this.options.tasks.hasNoteWith(taskId, key, closedAt)) return;
     const until = this.options.keep?.keptUntil(closedAt) ?? Number.POSITIVE_INFINITY;
     const line = keptTempNote(until, bytes);

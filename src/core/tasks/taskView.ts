@@ -1,5 +1,7 @@
-import { type Card, isReadyDecision } from "@shared/cards";
+import { type Card, isReadyDecision, mergeHeldOn } from "@shared/cards";
+import { putOffStep } from "@shared/heldStep";
 import type { Slot } from "@shared/modelSlots";
+import { waitsOnCaptain } from "@shared/nowPanel";
 import { captainActionResult } from "@shared/requiredActions";
 import { assignedToFirstmate } from "@shared/routingPolicy";
 import type { ProjectTagView } from "@shared/tags";
@@ -188,6 +190,9 @@ export function graphOf(
       awayCards.set(card.taskId, card.id);
       continue;
     }
+    // A merge card whose Merge is held waits on its crewmate's next card, so
+    // it neither asks the captain nor stands for the gate's card (`mergeHeldOn`).
+    if (mergeHeldOn(card)) continue;
     openCardIds.add(card.id);
     if (card.actions.length > 0 && card.taskId) durableDecisions.add(card.taskId);
   }
@@ -477,8 +482,9 @@ function countedAs(
     return record.status === "done" && (record.closedAt ?? 0) >= cutoff ? ["doneRecent"] : [];
   const as: (keyof Counts)[] = [record.status === "open" ? "open" : "active"];
   if (view.flags.needsYou) as.push("needsYou");
+  // A step is also read from the cards themselves: a note put aside gives it back.
   const stepUp = view.requiredAction && view.status === "open" && !heldRecord(record, cards);
-  if (view.answerNoteId || view.waitingCardId || stepUp) as.push("waitingOnYou");
+  if ((waitsOnCaptain(view) && !putOffStep(view)) || stepUp) as.push("waitingOnYou");
   return as;
 }
 

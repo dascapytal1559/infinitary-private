@@ -50,6 +50,7 @@ A no-break space sits between a number and its unit or the percent sign ("1,6 Go
 | bring up to date | mettre à jour | "l’aura mise à jour"; never "rebaser" and never "conflit". |
 | builder (the crewmate whose change a review reads) | constructeur | The crewmate whose change a review reads; "le fournisseur du constructeur". |
 | built in place | construit sur place | |
+| cache mark (what Short adds to a prompt so Claude behind a gateway caches it) | repère de cache | |
 | Calendar, Drive, Docs, Sheets (Google's products) | Agenda, Drive, Docs, Sheets | Google's own French names; Gmail stays Gmail. |
 | call (a voice call with the first mate) | appel | Masculine; "raccrocher" to end it; the same word as an integration's call, told apart by context. |
 | call (one request an integration action sends) | appel | Masculine; "{place} a arrêté l’appel". |
@@ -188,6 +189,7 @@ A no-break space sits between a number and its unit or the percent sign ("1,6 Go
 | On demand / Hard / Normal / Simple (a task's level), Difficulty | À la demande / Difficile / Normale / Simple, Difficulté | How hard the task is, never a reasoning word; On demand is the level the person asks for. |
 | Only this time (secrets approval button) | Seulement cette fois | Gives the secret to one run. |
 | out of reach | hors de portée | Never "hors ligne" or "déconnecté". |
+| Override (a merge card's state where your words pass a hold) | Dérogation | The formal word for an exception to a rule; "exception" reads as an error. |
 | Overruled (the Wrapped number) | Corrigées | |
 | panel | panneau | |
 | part (of a task) | partie | Feminine: "toutes les parties". |
@@ -262,6 +264,7 @@ A no-break space sits between a number and its unit or the percent sign ("1,6 Go
 | skill (a runbook's, for crewmates) | compétence | Feminine, as the Runbooks examples already say. |
 | spending budget (a pay-per-use account's own amount per day, week or month) | budget de dépenses | "Budget" alone on the button, the row and the task's facts; the crew "répartit son travail" (paces) according to it. |
 | squash (the host's merge method) | squash | Kept as GitHub's method name. |
+| Stable, Alpha (the update channels) | Stable, Alpha | Quoted in a sentence, as in: sur le canal « Stable ». |
 | standing reply (your words kept on a task, which pass its holds) | réponse permanente | Feminine. |
 | start | démarrer | "Démarrée", "Démarrer un nouveau projet". |
 | Start now (a task's or a card's button) | Démarrer maintenant |  |
@@ -317,5 +320,6 @@ A no-break space sits between a number and its unit or the percent sign ("1,6 Go
 | worktree (never said) | copie de travail | |
 | Wrapped (the Usage view) | Wrapped | The feature's name, never translated. |
 | yes (a person's yes at a computer before another device drives it) | accord | « donner son accord » for the verb; pairs with the Autoriser button; « Retirer tous les accords » for End every yes. |
+| Your asks (the task board view of your messages that started work) | Vos demandes | |
 | your plan's allowance | l’allocation de votre forfait | "Revérifier l’allocation"; "quota" only as a search word. |
 | your project | votre projet | |

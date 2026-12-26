@@ -134,6 +134,15 @@ A request Infinitary makes for itself, not for a crewmate, keeps a card of its o
 A phone, Mac or Windows PC that approves for the computer where your first mate lives allows every ticked run with one press and one confirmation there, such as Face ID, Touch ID or Windows Hello, for this time or for each task.
 One whose Infinitary is older allows one ticked run per press.
 
+### When a connection needs one
+
+An MCP server that runs a program may need a key you already keep in Secrets.
+Ask your first mate to give it: Infinitary puts up a card naming the secret, the connection, its program and the variable the key arrives as.
+**Allow** asks you to confirm once, and the connection then gets the key at every start with no further question.
+What you had set to Always allow there stays, and you can add a new server with the same press.
+If the program does not start with the key, nothing changes.
+The connection keeps its own copy: **Replace** updates it there too, while **Forget** leaves it there until you remove the connection.
+
 ## Saved decisions
 
 Open **Access, history & recovery** under the list of secrets, then **Saved decisions**.
@@ -198,6 +207,19 @@ The card still appears on the computer where your first mate lives, with an **On
 When you choose **Bring into Secrets**, that computer runs the command and sends only the secrets you ticked, once, over the connection between your computers.
 **Read it** sends every value the file holds once, so the card can list their names, and Secrets still keeps only what you tick.
 When that command needs a key Secrets keeps, you confirm it the same way, and Infinitary sends the key to that computer for that one run only.
+
+## Move a key from a website
+
+When you make a new key on a site in a task's browser, the crewmate sees that the page shows a key, never the key itself.
+It can put up a card that moves the key into Secrets, so you copy nothing.
+
+1. Read the card: it names the site, the page, the words beside the key, the name to keep and why.
+2. Choose **Bring into Secrets**, or **Don't bring**.
+
+When you choose, Infinitary reads the key from the page again, and keeps nothing if the page changed.
+The crewmate gets the key's name, never the key.
+Text typed into a page, such as a card number, a code or a password, never moves this way.
+When a site gives its key only through its own Copy button or inside a text box, the crewmate asks you on a card to paste it into Secrets.
 
 ## Keys for your integrations
 

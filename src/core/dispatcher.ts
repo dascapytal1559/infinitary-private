@@ -64,6 +64,7 @@ import { integrationHandlers } from "./dispatcher/integrationHandlers";
 import { knowledgeHandlers } from "./dispatcher/knowledgeHandlers";
 import { localYesHandlers } from "./dispatcher/localYesHandlers";
 import { pluginHandlers } from "./dispatcher/pluginHandlers";
+import { saveFollowingFolder } from "./dispatcher/projectFolder";
 import { projectHandlers } from "./dispatcher/projectHandlers";
 import { moveRepositories } from "./dispatcher/repositoryMove";
 import { resetHandlers } from "./dispatcher/resetHandlers";
@@ -91,6 +92,7 @@ import { releaseNotesView } from "./releaseNotes/shown";
 import { secretsHandlers } from "./secrets/handlers";
 import { plainSettingsChannels } from "./settingsChannels";
 import type { SignInReturns } from "./signInReturns";
+import { SilencesHeard } from "./silence/heard";
 import { standbyHandlers } from "./standby/handlers";
 import type { Standbys } from "./standby/wiring";
 import { readStartAtLogin, recordStartAtLogin } from "./storage/startAtLoginRecord";
@@ -252,6 +254,10 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
     emit,
   });
   services.devices?.subscribe?.(() => deviceTailscale.devicesChanged());
+  const silencesHeard = new SilencesHeard({
+    nameOf: (deviceId) => services.devices.list().find((device) => device.id === deviceId)?.name,
+    broadcastEvent: services.broadcastEvent,
+  });
   services.workDevices?.onViewDevice?.(() => deviceTailscale.devicesChanged());
   services.workDevices?.onWorkDevice?.(() => deviceTailscale.devicesChanged());
   // A command's own entry wins even when a window is beside it. Only a
@@ -546,10 +552,6 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
         if (Object.keys(rest).length === 0) return updated;
         changes = rest;
       }
-      if (changes.path !== undefined && services.supervisor.facts.activeTasksOnRepo(repoId).length)
-        throw new Error(
-          "Finish or drop the project’s planned and working tasks before changing its folder.",
-        );
       try {
         const before = services.repos.get(repoId);
         changes = await withMovedAccount(services, before, changes);
@@ -569,7 +571,9 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
         const batched = changes.delivery === "queue-pr" && current?.delivery !== "queue-pr";
         if (batched && changes.origin === undefined)
           await services.batches.refuseSquashOnly(repoId);
-        return configureWithAccount(services, before, repoId, changes);
+        return await saveFollowingFolder(services, repoId, changes, () =>
+          configureWithAccount(services, before, repoId, changes),
+        );
       } catch (caught) {
         const text = caught instanceof Error ? caught.message : String(caught);
         services.broadcastEvent({
@@ -814,6 +818,8 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
 
     "inf:cards:thread": (cardId) => services.supervisor.cards.thread(cardId),
     "inf:cards:drafts": () => services.cardDrafts.read(),
+    "inf:cards:review-models": (cardId, actionId) =>
+      services.supervisor.cardActions.reviewModels.read(cardId, actionId),
     "inf:cards:draft": (cardId, change) => services.cardDrafts.change(cardId, change),
 
     ...cardMediaHandlers(services),
@@ -880,6 +886,8 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
     },
 
     ...starHandlers(services),
+
+    "inf:settings:listings:get": (fresh) => services.listings.view(fresh),
 
     "inf:cards:seen": (cardId, offerId) => {
       services.supervisor.cards.seen(cardId, offerId);
@@ -1074,6 +1082,7 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
 
     "inf:tasks:search": (query, read) => services.taskProtocol.search(query, read),
     "inf:tasks:keys": (keys) => services.taskProtocol.byKeys(keys),
+    "inf:tasks:asks": () => services.askBoard.read(),
 
     "inf:tasks:opened": (taskId) => ({ opened: services.tasks.markOpened(taskId) }),
 
@@ -1102,8 +1111,11 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
       return (await services.allowanceOpened?.()) ?? services.quota.latest() ?? null;
     },
 
-    "inf:models:check": async (accountId) =>
-      (await services.checkModels?.(accountId)) ?? { outcome: "none" },
+    // A computer that runs work checks its own account (`model-check-on-computers`).
+    "inf:models:check": async (accountId, deviceId) =>
+      deviceId
+        ? services.computerPort.at(deviceId).signIns.checkModels(accountId)
+        : ((await services.checkModels?.(accountId)) ?? { outcome: "none" }),
 
     "inf:quota:models": () => services.quota.latestModels() ?? null,
 
@@ -1315,6 +1327,7 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
       return services.liveVoice.view();
     },
     "inf:settings:live-voice:set": (sent) => services.liveVoice.set(sent),
+    "inf:settings:live-voice:style": (sent) => services.liveVoice.setStyle(sent),
     "inf:live-voice:key:set": (key) => services.liveVoice.setKey(key),
     "inf:live-voice:key:remove": () => services.liveVoice.removeKey(),
     "inf:call:shown": () => ({ shown: true }),
@@ -1460,6 +1473,10 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
       services.saidPolicies.heard(actor.deviceId, request as InvokeRequest<"inf:work:policy">[0]);
       return { ok: true } as InvokeResponse<C>;
     }
+    if (channel === "inf:work:silent") {
+      silencesHeard.from(actor.deviceId, request as InvokeRequest<"inf:work:silent">[0]);
+      return { ok: true } as InvokeResponse<C>;
+    }
     if (channel === "inf:work:tailscale") {
       const [status, network] = parseInvokeRequest("inf:work:tailscale", rawArgs);
       deviceTailscale.reportedFromWork(actor.deviceId, status, network);
@@ -1522,7 +1539,7 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
     if (channel === "inf:call:audio") {
       const [callId, pcm] = parseInvokeRequest("inf:call:audio", rawArgs);
       services.calls.audio(callId, pcm);
-      return { ok: true };
+      return { ok: true, heardAt: Math.round(performance.now()) };
     }
     if (channel === "inf:call:card") {
       const [callId, cardId] = parseInvokeRequest("inf:call:card", rawArgs);

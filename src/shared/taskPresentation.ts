@@ -190,12 +190,7 @@ export function taskStatusOf(task: TaskStatusInput, now = Date.now()): TaskStatu
   if (task.requiredAction) {
     if (putOffStep(task)) return reading("backlog", stepStatusWords(task.requiredAction));
     if (!heldStep(task)) return reading("waiting", stepStatusWords(task.requiredAction));
-    return reading(
-      "queued",
-      task.blockedBy?.length
-        ? dependencyWaitWords(task.blockedBy)
-        : heldStepWords(task.requiredAction),
-    );
+    return reading("queued", heldStepWords(task.requiredAction, task.blockedBy));
   }
   if (task.answerNoteId)
     return {
@@ -367,7 +362,13 @@ function stepStatusWords({ state, wayBack, opened }: RequiredActionStatus): stri
   return stepWayBackWords(wayBack) ?? m.taskStatusStepPutOff();
 }
 
-/** A held step's reason beside Queued when no open task holds it: what brings its card up. */
-function heldStepWords({ wayBack }: RequiredActionStatus): string {
-  return (wayBack && stepWayBackWords(wayBack)) ?? "Waiting for prerequisites";
+/** A held step's reason beside Queued: what brings its card up, else the open tasks holding it. */
+function heldStepWords(
+  { wayBack }: RequiredActionStatus,
+  blockedBy: readonly string[] | undefined,
+): string {
+  return (
+    (wayBack && stepWayBackWords(wayBack)) ??
+    (blockedBy?.length ? dependencyWaitWords(blockedBy) : "Waiting for prerequisites")
+  );
 }

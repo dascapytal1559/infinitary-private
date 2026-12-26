@@ -66,6 +66,7 @@ A count, a price or a version a person types keeps the form the app reads, such 
 | builder (the crewmate whose change a review reads) | autor změny | "poskytovatel autora změny". |
 | built in place | sestaveno přímo ve složce | Says where the work happened without "in place" jargon. |
 | cache | mezipaměť | |
+| cache mark (what Short adds to a prompt so Claude behind a gateway caches it) | značka mezipaměti | |
 | Calendar, Drive, Docs, Sheets (Google's products) | Kalendář, Disk, Dokumenty, Tabulky | Google's own Czech names; Gmail stays Gmail. |
 | call (a voice call with the first mate) | hovor | Masculine; kept apart from "volání", one request an integration sends. |
 | call (one request an integration action sends) | volání | Neuter; "{place} volání zastavil". |
@@ -221,6 +222,7 @@ A count, a price or a version a person types keeps the form the app reads, such 
 | on {place} (a host such as GitHub) | ve službě {place} | |
 | Only this time (secrets approval button) | Jen tentokrát | Gives the secret to one run. |
 | out of reach | mimo dosah | Replaces offline and unreachable. |
+| Override (a merge card's state where your words pass a hold) | Výjimka | An exception your words make to a hold. |
 | Overruled (the Wrapped number) | Přehlasováno | The share of decisions where the recommendation was changed. |
 | panel | panel | Masculine, plural "panely". |
 | part (of a task) | část | Plural "části", as in "Sbalit všechny části". |
@@ -300,6 +302,7 @@ A count, a price or a version a person types keeps the form the app reads, such 
 | skill (a runbook's, for crewmates) | dovednost | The same word as any skill. |
 | spending budget (a pay-per-use account's own amount per day, week or month) | rozpočet výdajů | „Rozpočet“ alone on the button, the row and the task's facts; the crew "rozvrhne práci" (paces) within it. |
 | squash (the host's merge method) | squash | Kept as GitHub's method name. |
+| Stable, Alpha (the update channels) | Stabilní, Alfa | Quoted in a sentence, so the name keeps its form: v kanálu „Stabilní“. |
 | standing reply (your words kept on a task, which pass its holds) | trvalá odpověď | |
 | start | spustit | |
 | Start now (a task's or a card's button) | Spustit hned | Quoted „Spustit hned“ mid-sentence. |
@@ -362,3 +365,4 @@ A count, a price or a version a person types keeps the form the app reads, such 
 | Wrapped (the Usage view) | Wrapped | The feature's name, never translated. |
 | write (to a host) | zápis | |
 | yes (a person's yes at a computer before another device drives it) | souhlas | „Ano“ alone reads as a button; „souhlasit“ for the verb, „Ukončit každý souhlas“ for End every yes. |
+| Your asks (the task board view of your messages that started work) | Vaše žádosti | |

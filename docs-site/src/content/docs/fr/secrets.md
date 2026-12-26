@@ -134,6 +134,15 @@ Une demande qu’Infinitary fait pour lui-même, et non pour un équipier, garde
 Un téléphone, un Mac ou un PC Windows qui approuve pour l’ordinateur où vit votre second autorise toutes les exécutions cochées en un clic et une confirmation sur cet appareil, comme Face ID, Touch ID ou Windows Hello, pour cette fois ou pour chaque tâche.
 Un appareil dont Infinitary est plus ancien autorise une exécution cochée par clic.
 
+### Quand une connexion en a besoin {#when-a-connection-needs-one}
+
+Un serveur MCP qui exécute un programme peut avoir besoin d’une clé que vous gardez déjà dans Secrets.
+Demandez à votre second de la lui donner : Infinitary affiche une carte qui nomme le secret, la connexion, son programme et la variable dans laquelle la clé arrive.
+**Autoriser** vous demande de confirmer une fois, puis la connexion reçoit la clé à chaque démarrage sans autre question.
+Ce que vous y aviez réglé sur Toujours autoriser reste, et vous pouvez ajouter un nouveau serveur d’une même pression.
+Si le programme ne démarre pas avec la clé, rien ne change.
+La connexion garde sa propre copie : **Remplacer** la met aussi à jour là-bas, tandis que **Oublier** l’y laisse jusqu’à ce que vous retiriez la connexion.
+
 ## Décisions enregistrées {#saved-decisions}
 
 Ouvrez **Accès, historique et récupération** sous la liste des secrets, puis **Décisions enregistrées**.
@@ -198,6 +207,19 @@ La carte s’affiche toujours sur l’ordinateur où vit votre second, avec une 
 Quand vous choisissez **Importer dans Secrets**, cet ordinateur exécute la commande et n’envoie que les secrets que vous avez cochés, une seule fois, par la connexion entre vos ordinateurs.
 **Le lire** envoie une fois chaque valeur que contient le fichier, pour que la carte puisse lister leurs noms, et Secrets ne garde toujours que ce que vous cochez.
 Quand cette commande a besoin d’une clé que Secrets conserve, vous confirmez de la même façon, et Infinitary envoie la clé à cet ordinateur pour cette seule exécution.
+
+## Importer une clé depuis un site web {#move-a-key-from-a-website}
+
+Quand vous créez une nouvelle clé sur un site dans le navigateur d’une tâche, l’équipier voit que la page montre une clé, jamais la clé elle-même.
+Il peut afficher une carte qui importe la clé dans Secrets, et vous ne copiez rien.
+
+1. Lisez la carte : elle nomme le site, la page, les mots à côté de la clé, le nom sous lequel la garder, et pourquoi.
+2. Choisissez **Importer dans Secrets**, ou **Ne pas importer**.
+
+Quand vous choisissez, Infinitary relit la clé sur la page, et ne garde rien si la page a changé.
+L’équipier reçoit le nom de la clé, jamais la clé.
+Un texte saisi dans une page, comme un numéro de carte, un code ou un mot de passe, n’est jamais importé ainsi.
+Quand un site ne donne sa clé que par son propre bouton Copier ou dans une zone de texte, l’équipier vous demande sur une carte de la coller dans Secrets.
 
 ## Les clés de vos intégrations {#keys-for-your-integrations}
 

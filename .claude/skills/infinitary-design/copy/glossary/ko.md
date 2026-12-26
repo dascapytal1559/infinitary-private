@@ -47,6 +47,7 @@ Particles after a filled value are avoided by word order, or written in the pair
 | budget (an account's spending budget) | 예산, 지출 예산 | An amount in US dollars per day, week or month; the menu item and command say 지출 예산. Kept apart from 사용 한도 (a plan's allowance). |
 | builder (the crewmate whose change a review reads) | 빌더 | The crewmate whose change a review reads; 빌더의 제공자. |
 | built in place | 그 자리에서 만듦 | |
+| cache mark (what Short adds to a prompt so Claude behind a gateway caches it) | 캐시 표시 | |
 | Calendar, Drive, Docs, Sheets (Google's products) | 캘린더, 드라이브, 문서, 스프레드시트 | Google's own Korean names; Gmail stays Gmail. |
 | call (a voice call with the first mate) | 통화 | Kept apart from 호출, one request an integration sends. |
 | call (one request an integration action sends) | 호출 | "호출을 중지". |
@@ -184,6 +185,7 @@ Particles after a filled value are avoided by word order, or written in the pair
 | On demand / Hard / Normal / Simple (a task's level), Difficulty | 온디맨드 / 어려움 / 보통 / 간단, 난이도 | How hard the task is, never a reasoning word; On demand is the level the person asks for. |
 | Only this time (secrets approval button) | 이번만 | Gives the secret to one run. |
 | out of reach | 연락 닿지 않음 | Avoids 오프라인 and 연결 끊김 |
+| Override (a merge card's state where your words pass a hold) | 보류 넘기기 | Names what your words do: pass a hold (보류). |
 | Overruled (the Wrapped number) | 추천 변경 | |
 | pace (the crew's work, to a budget) | 작업 속도를 조절하다 | "정한 금액에 맞춰 작업 속도를 조절해요". |
 | panel | 패널 | |
@@ -261,6 +263,7 @@ Particles after a filled value are avoided by word order, or written in the pair
 | Settings | 설정 | |
 | sign-in / sign in | 로그인 / 로그인하다 | Korean software uses 로그인 for both the noun and the verb |
 | squash (the host's merge method) | 스쿼시 | GitHub's Korean docs. |
+| Stable, Alpha (the update channels) | 안정, 알파 | Quoted in a sentence: “안정” 채널. |
 | standing reply (your words kept on a task, which pass its holds) | 유효한 답장 | |
 | start | 시작 | |
 | Start now (a task's or a card's button) | 지금 시작 |  |
@@ -313,5 +316,6 @@ Particles after a filled value are avoided by word order, or written in the pair
 | worktree | (not used) | 작업 사본 instead |
 | Wrapped (the Usage view) | Wrapped | The feature's name, never translated. |
 | yes (a person's yes at a computer before another device drives it) | 허용 | Same word as the 허용 button; 허용 대기 중 for Waiting for a yes, 모든 허용 끝내기 for End every yes |
+| Your asks (the task board view of your messages that started work) | 내 요청 | |
 | your plan's allowance | 사용 한도 | "allowance left" is 남은 한도; never 할당량 |
 | your project | 프로젝트 | "Your" is dropped |

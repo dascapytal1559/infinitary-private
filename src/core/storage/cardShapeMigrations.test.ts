@@ -76,6 +76,7 @@ describe("migrations 24-25 (card lineage and the duplicate label, interaction P1
       "waits_for_json",
       "resolved_how",
       "resolved_by",
+      "app_note",
       "priority_card",
       "model_id",
     ]);

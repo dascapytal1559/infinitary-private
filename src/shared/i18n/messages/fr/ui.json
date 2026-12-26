@@ -35,10 +35,10 @@
     "many": "{count} cartes",
     "other": "{count} cartes"
   },
-  "uiCardListLabel": "Cartes qui vous attendent",
+  "uiCardListLabel": "Cartes ouvertes",
   "uiCardListShow": "Liste",
   "uiCardListStack": "Pile",
-  "uiCardListTitle": "En attente de vous",
+  "uiCardListTitle": "Cartes ouvertes",
   "uiCardListWorking": "Équipier au travail",
   "uiCardMaximize": "Agrandir la carte",
   "uiCardNextQuestion": "Question suivante",
@@ -171,7 +171,16 @@
   "uiTaskPriorityLow": "Basse",
   "uiTaskPriorityNormal": "Normale",
   "uiTaskPriorityUrgent": "Urgente",
+  "uiTaskResourceMemoryGb": "{size} Go de mémoire",
+  "uiTaskResourceMemoryMb": "{size} Mo de mémoire",
   "uiTaskResourceRun": "Exécution",
+  "uiTaskResourceRunAhead": "{ahead} devant",
+  "uiTaskResourceRunDeclared": {
+    "plural": "processors",
+    "one": "{processors} processeur · {memory} Go déclarés",
+    "many": "{processors} processeurs · {memory} Go déclarés",
+    "other": "{processors} processeurs · {memory} Go déclarés"
+  },
   "uiTaskResourceRunDisk": "en attente d’espace disque · {space} Go libres",
   "uiTaskResourceRunFree": {
     "plural": "processors",
@@ -181,13 +190,24 @@
   },
   "uiTaskResourceRunHigh": "priorité haute",
   "uiTaskResourceRunLow": "priorité basse",
+  "uiTaskResourceRunPressure": "pression mémoire",
   "uiTaskResourceRunProgramEnded": {
     "plural": "processes",
     "one": "Programme terminé sur {computer} · {processes} processus restant",
     "many": "Programme terminé sur {computer} · {processes} processus restants",
     "other": "Programme terminé sur {computer} · {processes} processus restants"
   },
+  "uiTaskResourceRunProgramEndedHere": {
+    "plural": "processes",
+    "one": "Programme terminé sur cet ordinateur · {processes} processus restant",
+    "many": "Programme terminé sur cet ordinateur · {processes} processus restants",
+    "other": "Programme terminé sur cet ordinateur · {processes} processus restants"
+  },
+  "uiTaskResourceRunReadingsUnavailable": "aucune mesure",
+  "uiTaskResourceRunRunning": "En cours sur {computer}",
+  "uiTaskResourceRunRunningHere": "En cours sur cet ordinateur",
   "uiTaskResourceRunUnavailable": "État d’exécution indisponible sur {computer}",
+  "uiTaskResourceRunUnavailableHere": "État d’exécution indisponible sur cet ordinateur",
   "uiTaskResourceRunUrgent": "urgente",
   "uiTaskResourceRunWaited": {
     "plural": "minutes",
@@ -196,7 +216,26 @@
     "other": "attend depuis {minutes} minutes"
   },
   "uiTaskResourceRunWaitedUnderMinute": "attend depuis moins d’une minute",
+  "uiTaskResourceRunWaiting": "En file d’attente sur {computer}",
+  "uiTaskResourceRunWaitingHere": "En file d’attente sur cet ordinateur",
   "uiTaskResourceUse": "Consommation",
+  "uiTaskResourceUseEmpty": "Aucun processus en cours pour cette tâche",
+  "uiTaskResourceUseGigabytes": "{memory} Go en mémoire",
+  "uiTaskResourceUseMegabytes": "{memory} Mo en mémoire",
+  "uiTaskResourceUseProcesses": {
+    "plural": "processes",
+    "one": "{processes} processus",
+    "many": "{processes} processus",
+    "other": "{processes} processus"
+  },
+  "uiTaskResourceUseProcessors": {
+    "plural": "processors",
+    "one": "{used} processeur",
+    "many": "{used} processeurs",
+    "other": "{used} processeurs"
+  },
+  "uiTaskResourceUseProcessorsUnavailable": "Consommation du processeur indisponible",
+  "uiTaskResourceUseUnavailable": "Consommation indisponible",
   "uiVoiceAbandon": "Abandonner",
   "uiVoiceAccept": "Accepter",
   "uiVoiceHint": "tapez, ou appuyez/maintenez ⌥ droite pour parler",

@@ -15,6 +15,7 @@ import { LEFT_BEHIND_ORDER, leftBehindOrders } from "@shared/leftoverPrograms";
 import { LOAD_ORDER } from "@shared/load";
 import { UNKNOWN_VERSION } from "@shared/localYes";
 import { type ManagedPolicy, UNMANAGED } from "@shared/managedPolicy";
+import { SET_ASIDE_WORDS_ORDER } from "@shared/outsideWordsSetAside";
 import { PLACEMENT_FACTS_ORDER } from "@shared/placement";
 import { isProgramUpdateOrderChannel, programUpdateOrders } from "@shared/programUpdates";
 import { runAntigravityMultiAccount, runComingSoonProviders } from "@shared/providers";
@@ -76,6 +77,7 @@ import { type GitRouteHandle, openGitRoute } from "../forge/gitEndpoint/openGitR
 import { HOME_ARRIVING_DIR, IncomingHomeMove } from "../homeMove/arriving";
 import { JOIN_SAVE_MS, joinNotedBeside } from "../homeMove/joinHere";
 import { takeSignInsLeftHere } from "../homeMove/leavingSignIns";
+import { setAsideWordsOnWork } from "../homeMove/outsideWordsSetAside";
 import {
   answerDial,
   pinnedReach,
@@ -109,6 +111,8 @@ import { startCaptureWatch } from "../privacy/captureWatch";
 import { LocalPrograms } from "../programUpdates/localPrograms";
 import { restClock } from "../restClock";
 import { beginRunNote } from "../runNote";
+import { guardLogOf, startServerGuard } from "../silence/serverSide";
+import { tellsHome } from "../silence/toHome";
 import { CopyAccess } from "../standby/copyAccess";
 import { readStandbyState, StandbyKeeper } from "../standby/keeper";
 import { StandbyLockKeeper } from "../standby/lock";
@@ -122,9 +126,8 @@ import {
   standInPrivateNetwork,
   tailscaleReport,
 } from "../tailscale/privateNetwork";
-import { runKeptJobHere } from "../tasks/keptRunning";
+import { keptRoots, runKeptJobHere } from "../tasks/keptRunning";
 import { leftBehindHere } from "../tasks/leftoverPrograms";
-import { keptRoot } from "../tasks/taskStops";
 import { runAsAdministrator, takeAdministratorOrder } from "../terminalStep/administratorRun";
 import { runInTerminal } from "../terminalStep/opener";
 import { readAutomaticStartup, retireStrays } from "./background";
@@ -219,6 +222,15 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
   // here stopped in order, which the conversations tell the home with a turn
   // that run left running (docs/inbox.md, "A turn the app stops under twice").
   const runNote = beginRunNote(dataDir, { log });
+  const guard = options.silenceGuard
+    ? startServerGuard({
+        host: options.silenceGuard,
+        dataDir,
+        run: new Date().toISOString(),
+        startsAgain: options.silenceGuard.startsAgain ? { by: "itself" } : null,
+        log: guardLogOf(dataDir),
+      })
+    : undefined;
   // The sign-ins a first mate that moved away from here left, before any loads (docs/devices.md, "The computer it leaves").
   // One that throws is taken back from its journal at the next start; the
   // work run starts with its own sign-ins meanwhile.
@@ -388,6 +400,9 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
     tasksDir: placedTasks.tasksDir,
     closed: (task) => placedTasks.has(task) && placedTasks.state(task).closed,
     runs: () => loadLine.snapshot().runs,
+  });
+  const setAsideWords = setAsideWordsOnWork(dataDir, log, {
+    terminalFolder: defaultClaudeConfigDir,
   });
   const resources = new ResourceSampler({
     ...(options.someoneUsing ? { someoneUsing: options.someoneUsing } : {}),
@@ -786,6 +801,7 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
     stopped = true;
     // A stop asked for: what it cuts is a stop's cut, even past the let-go limit.
     runNote.end();
+    guard?.stop();
     // The home hears this computer leave before anything here lets go: it
     // stops reading it as in reach and placing work on it, and every request
     // still waiting on the home is refused. The conversations hear the stop
@@ -1016,6 +1032,7 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
       void conversations?.then((held) => held.host.reached());
       void signIns?.then((held) => held.host.reached());
       policyReport?.reached();
+      guard?.deliver();
       if (options.tailscale) sayTailscale(options.tailscale.status());
     },
     onInvoke: async (channel, args) => {
@@ -1058,8 +1075,10 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
         return leftBehind.list();
       }
       if (isHomeMoveOrderChannel(channel)) return homeMove.answer(channel, args);
+      if (channel === SET_ASIDE_WORDS_ORDER) return setAsideWords(args);
       // A kept job's own check or remove, the home's Kept running asks (docs/leftover-programs.md).
-      if (channel === KEPT_JOB_ORDER) return runKeptJobHere(keptRoot(placedTasks.tasksDir), args);
+      if (channel === KEPT_JOB_ORDER)
+        return keptRoots(placedTasks.tasksDir).then((roots) => runKeptJobHere(roots, args));
       // The home's pass over the working files kept apart here (docs/helper.md, "Kept working files").
       if (channel === KEPT_FILES_ORDER) return placedTasks.kept.pass(args);
       if (channel === STANDBY_LOCK_ORDER) return standbyLock.answer(args);
@@ -1304,6 +1323,7 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
           link.state().contact === "in-reach" &&
           listsChange(link.state().homeChanges, MANAGED_POLICY),
       });
+      guard?.tells(tellsHome(link));
       link.start(remoteSignal);
     },
     (error: unknown) => {

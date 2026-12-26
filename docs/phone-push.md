@@ -64,6 +64,10 @@ A `pushes.json` or `push-fcm.json` that cannot be read is never written over, an
 
 A second `CardNotifier` (`src/core/notifications.ts`) sits beside the Mac's own on the same `inf:cards` broadcast seam (`cardNotifiers`, `src/core/phonePush.ts`), so a phone hears every moment a Mac set to Every card shows: a new card on the stage, or a card whose author answered the captain's reply.
 A body revision, an ended card and the cards found at start are not news.
+Nor is a note Infinitary writes from its own copy: the startup note and the first crewmate's note (`Card.appNote`, #656).
+Such a note asks nothing of the person, so neither notifier shows its arrival.
+The first mate's answer to a reply under it is news as under any card.
+The phone apps need no change for this: their alerts come from these pushes, and their in-app notice shows only inside the open app.
 A shown card that gains the urgent mark is news once, as a new urgent card:
 it goes at once and takes the place of any push held for it,
 and lowering and marking it again sends nothing more.

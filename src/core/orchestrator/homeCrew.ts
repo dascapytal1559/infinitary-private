@@ -35,7 +35,6 @@ import type { AccountVault } from "../pi/accountVault";
 import type { PiAuthService } from "../pi/piAuth";
 import { accountLimits } from "../placed/accountLimits";
 import type { AutomaticPlacement } from "../placed/automaticPlacement";
-import { readsHours } from "../placed/computerChoice";
 import { accountKeyOn, accountOnKey } from "../placed/placedAccounts";
 import type { PlacedSessions } from "../placed/placedSessions";
 import { captainWords } from "../policy/actionGateService";
@@ -308,6 +307,7 @@ export function startHomeCrew({
     fileRules: (repoId) => later.fileRules(repoId),
     ...(later.projectRunbooks ? { projectRunbooks: later.projectRunbooks } : {}),
     ...(later.projectPanels ? { projectPanels: later.projectPanels } : {}),
+    forgeAccounts: (host) => forgeSignIns.accounts(host),
     forgeAccountOf: (host, user) => {
       const key = forgeSignIns.keyOfUser(host, user);
       const login = forgeSignIns.loginOfUser(host, user);
@@ -361,10 +361,7 @@ export function startHomeCrew({
     reviewerChooser: reviewerChooser(decisions, knowledge.directions),
     prepareContribution: (taskId) => later.projectContributions().prepareTask(taskId, tasks, false),
     automaticPlacement,
-    automaticReadsHours: () => readsHours(decisions),
     hoursEnd: {
-      models: decisions,
-      directions: (repo) => knowledge.directions.applying(repo).map((row) => row.text),
       computers: () => automaticPlacement.hoursComputers(),
       hoursOf: (computerId) => automaticPlacement.hoursOf(computerId),
     },
@@ -582,6 +579,7 @@ export function startHomeCrew({
     readComments: (taskId) => changeDelivery.comments.readTask(taskId),
     readMainChecks: (repoId) => changeDelivery.checks.readDefaultBranchChecks(repoId),
     readRunWatch: (taskId, runId) => workflowEvidence.readWatched(taskId, runId),
+    readNewerRun: (taskId, runId) => workflowEvidence.newerRun(taskId, runId),
     stackDisposition: batches.stackDisposition.bind(batches),
     batchStanding: batches.standing.bind(batches),
     readRunBatch: (taskId, run) => runBatchFacts({ tasks, repos, batches, forgeFor }, taskId, run),

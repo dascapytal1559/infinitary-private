@@ -1,8 +1,8 @@
 import InfinitaryKit
 import SwiftUI
 
-/// The part of the card pane's head that scrolls with the body, and the times its lines read. Split from
-/// PhoneCards.swift; the pane's state stays there.
+/// The part of the card pane's head that scrolls with the body, and the times its lines read. The pane's state stays in
+/// PhoneCardPane.swift.
 
 extension PhoneCardPane {
     /// The rest of the head, which scrolls away with the body: the model and risk, the first mate's line, the title, the
@@ -10,17 +10,7 @@ extension PhoneCardPane {
     var headRest: some View {
         let models = card.headModels(task)
         return VStack(alignment: .leading, spacing: PhoneTheme.space2) {
-            if models.head != nil || card.value["risk"]["declared"] != .null {
-                PhoneFlowRow(spacing: PhoneTheme.space2, wrapOversize: card.author == "firstmate" && models.head != nil) {
-                    if let model = models.head {
-                        Text(model).font(PhoneFont.micro).foregroundStyle(PhoneTheme.secondary)
-                            .padding(.horizontal, 6).padding(.vertical, 2)
-                            .overlay { Capsule().strokeBorder(PhoneTheme.line) }
-                            .accessibilityIdentifier("card-model")
-                    }
-                    if card.value["risk"]["declared"] != .null { PhoneRiskDots(declared: card.value["risk"]["declared"]) }
-                }
-            }
+            PhoneCardHeadChips(card: card, model: models.head)
             // A core from before INF-2714 names the task a first mate card speaks about; a crewmate's own name stays off the head.
             if card.author == "firstmate", let meta = card.meta, meta != "firstmate" {
                 Text(meta).font(PhoneFont.caption).foregroundStyle(PhoneTheme.secondary)

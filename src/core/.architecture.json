@@ -319,6 +319,12 @@
       "group": "The app's upkeep"
     },
     {
+      "name": "silence",
+      "path": "src/core/silence",
+      "about": "The guard outside a server that wakes one the system paused, and restarts it only when nothing in it runs",
+      "group": "The app's upkeep"
+    },
+    {
       "name": "privacy",
       "path": "src/core/privacy",
       "about": "Watches macOS's questions about other apps' data and stops a crewmate's program that opens the microphone",
@@ -487,7 +493,7 @@
     {
       "from": "computers",
       "to": "models",
-      "why": "reports what each account's served models list"
+      "why": "reports what each account's served models list and adds the board's new models to a computer's model check"
     },
     {
       "from": "computers",
@@ -1067,7 +1073,7 @@
     {
       "from": "orchestrator",
       "to": "placed",
-      "why": "places work on other computers, moves or pauses it when its computer's work hours or a direction's hours end, and reads declared runs for supervision"
+      "why": "places work on other computers, moves or pauses it when its computer's work hours end, moves it when its heavy run waits too long in a line, and reads declared runs for supervision"
     },
     {
       "from": "orchestrator",
@@ -1272,7 +1278,7 @@
     {
       "from": "placed",
       "to": "prompts",
-      "why": "formats the local time the computer question reads"
+      "why": "formats the local time the question about keeping a computer awake reads"
     },
     {
       "from": "placed",
@@ -1313,6 +1319,11 @@
       "from": "plugins",
       "to": "workspace",
       "why": "fetches plugins with git"
+    },
+    {
+      "from": "plugins",
+      "to": "GitHub, GitLab and Bitbucket",
+      "why": "reads the public list of shared panels and runbooks"
     },
     {
       "from": "program",
@@ -1393,6 +1404,11 @@
       "from": "runbooks",
       "to": "session",
       "why": "finds skill folders"
+    },
+    {
+      "from": "secrets",
+      "to": "integrations",
+      "why": "hands a kept secret to a connection's program"
     },
     {
       "from": "secrets",
@@ -1637,7 +1653,7 @@
     {
       "from": "freeze",
       "to": "the system",
-      "why": "samples a stuck main thread's native stack with macOS's own tool, and reads the computer's memory and the process's priority"
+      "why": "samples a stuck main thread's native stack with macOS's own tool, and reads whether a stalled one is ready to run, the computer's memory and the process's priority"
     },
     {
       "from": "helper",
@@ -2322,7 +2338,7 @@
     {
       "from": "homeMove",
       "to": "claude",
-      "why": "moves the first mate's Claude conversations"
+      "why": "moves the first mate's Claude conversations, and finds those it left"
     },
     {
       "from": "homeMove",
@@ -2353,6 +2369,11 @@
       "from": "homeMove",
       "to": "folderMove",
       "why": "rewrites the record's paths for the new home"
+    },
+    {
+      "from": "storage",
+      "to": "workspace",
+      "why": "clones a file with the Mac's own call"
     },
     {
       "from": "standby",
@@ -2827,7 +2848,17 @@
     {
       "from": "homeMove",
       "to": "integrations",
-      "why": "finds the programs of MCP servers and the integrations a host's sign-in serves"
+      "why": "finds the programs of MCP servers and the integrations a host's sign-in serves, and replaces words from outside in what was set aside"
+    },
+    {
+      "from": "homeMove",
+      "to": "antigravity",
+      "why": "removes the sign-ins left in set-aside task folders"
+    },
+    {
+      "from": "homeMove",
+      "to": "session",
+      "why": "finds the long tool answers saved in set-aside task folders"
     },
     {
       "from": "homeMove",
@@ -2847,12 +2878,17 @@
     {
       "from": "homeMove",
       "to": "storage",
-      "why": "opens the record it hands over"
+      "why": "opens the record it hands over, and replaces words from outside in one set aside"
+    },
+    {
+      "from": "homeMove",
+      "to": "personal",
+      "why": "tells which entries panels saved in a record set aside are due to go"
     },
     {
       "from": "homeMove",
       "to": "tasks",
-      "why": "hands over tasks and their placements"
+      "why": "hands over tasks, their placements and stops, and names each kept job under the computer it runs on"
     },
     {
       "from": "dispatcher",
@@ -2942,7 +2978,7 @@
     {
       "from": "dispatcher",
       "to": "workspace",
-      "why": "moves repositories between projects and serves a project's page"
+      "why": "moves repositories between projects, takes tasks along to a moved folder and serves a project's page"
     },
     {
       "from": "orchestrator",
@@ -3198,6 +3234,41 @@
       "from": "privacy",
       "to": "shared",
       "why": "reads the words for a stopped command and the list of watched devices"
+    },
+    {
+      "from": "silence",
+      "to": "helper",
+      "why": "starts a program outside a Windows task"
+    },
+    {
+      "from": "silence",
+      "to": "placed",
+      "why": "reads, resumes and ends a program on Windows"
+    },
+    {
+      "from": "silence",
+      "to": "the system",
+      "why": "reads processor time and wakes or ends the server"
+    },
+    {
+      "from": "silence",
+      "to": "connection",
+      "why": "tells a home that knows the request"
+    },
+    {
+      "from": "helper",
+      "to": "silence",
+      "why": "starts the guard beside a run"
+    },
+    {
+      "from": "dispatcher",
+      "to": "silence",
+      "why": "hears a computer's wakes and restarts for Activity"
+    },
+    {
+      "from": "main",
+      "to": "silence",
+      "why": "starts the guard beside the first mate's run"
     }
   ],
   "machines": [

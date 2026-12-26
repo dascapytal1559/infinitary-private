@@ -467,8 +467,7 @@ const SHAPE_FIELD_RULES = {
   skipped_plan_because:
     "For a direct build without a chosen basis, which sequences test parts passed. The host shows it unjudged.",
   review_of: "Task whose committed work an independent reviewer checks read-only.",
-  repairs_batch:
-    "True only on the one task you start to repair a project's held batch, as its wake says.",
+  repairs_batch: "True only on the one task you start to repair a project's held batch.",
 } as const satisfies Record<keyof typeof SHAPE_FIELDS, string>;
 
 /** What each wait in spawn_crewmate's `start_after` group means, on the group (v4.13). */
@@ -482,7 +481,7 @@ const START_AFTER_FIELD_RULES = {
 
 /** What spawn_crewmate's `shape` group holds (contract v4.12, primitives P7; its fields' rules since v4.13). */
 export const SHAPE_GROUP_DESCRIPTION = groupDescription(
-  "Facts the host routes and ships work by. Set each only as its rule says and omit the rest.",
+  "Facts the host routes and ships work by.",
   SHAPE_FIELD_RULES,
 );
 
@@ -617,7 +616,7 @@ export const NOTHING_SPAWNED = "Nothing was spawned.";
  * writes a line there naming the task, ended cards included.
  */
 export const FROM_CARD_DESCRIPTION =
-  "Card id whose captain reply this work answers, yours or one a crewmate's report names; the app writes a line there naming the task.";
+  "Card id whose captain reply this work answers, yours or one a crewmate's report names.";
 
 /** A first mate with no way to hand files on refuses files_from in words. */
 function missingHandFiles(): Promise<string> {
@@ -671,7 +670,7 @@ export function heldSteerText(taskId: string, hold?: LaneHold): string {
       return `${hold.computer}, where task ${taskId} runs, waits for the person there to say yes, as its administrator's policy asks, ${kept} once they do. ${tail}`;
     case "hours":
       // i18n-exempt: served to the first mate, never shown to a person
-      return `Task ${taskId} is paused on ${hold.computer}, because the standing directions keep it off that computer now, ${kept} once they let a computer take it, read again each quarter hour. Moving it with ${seatTool("move_task")} on the captain's word also ends the pause. ${tail}`;
+      return `Task ${taskId} is paused on ${hold.computer}, because the hours that computer takes work the app places have ended, ${kept} once they open again or a computer inside its hours can take it. Moving it with ${seatTool("move_task")} on the captain's word also ends the pause. ${tail}`;
     default:
       return `Task ${taskId} cannot take messages right now, ${kept} when it can. ${tail}`;
   }
@@ -1142,7 +1141,7 @@ export function createCrewTools(delegate: CrewDelegate) {
       stay_from: Type.Optional(
         Type.String({
           description:
-            "Instead of a move, alone: the captain keeps this task where its run waits, by the card or d: id its wake names; a move the captain asks for still goes. Never keep for a computer's hours: the move card already leaves out a computer outside its device-hours.",
+            "Instead of a move, alone: keeps this task on its computer, off the moves the app makes itself for Automatic work waiting in line: the card or d: id its wake names, or report once its crewmate's report says its next steps need that computer; a move the captain asks for still goes. Never keep for a computer's hours: the move card already skips it.",
         }),
       ),
     }),

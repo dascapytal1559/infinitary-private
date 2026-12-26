@@ -64,9 +64,12 @@ const isolatedUnit = [
   "src/core/tasks/keptJobs.reads.test.ts",
   "src/core/userBin.keptLookup.test.ts",
   "src/core/forge/signInStore.test.ts",
+  "src/core/standby/wal.test.ts",
   // Names the files a read opens on and off the main thread by autospying node:fs
   // and node:fs/promises, whose spies stay on Node's own fs objects.
   "src/core/tasks/crewTranscript.readAhead.test.ts",
+  // Holds one folder's read by autospying node:fs/promises, whose spies stay on Node's own fs objects.
+  "src/core/workspace/heldReads.test.ts",
   // Autospies node:fs, whose spies stay on Node's own fs objects for the rest
   // of a shared worker and leave its read streams unopened (tests/helpers/pureProject.ts).
   "src/core/integrations/savedOutsideData.test.ts",
@@ -109,9 +112,12 @@ const isolatedUnit = [
   // Holds and refuses the heavy-run journal's writes by mocking node:fs/promises,
   // which a shared worker may already hold through loadLine.ts's other importers.
   "src/core/placed/loadJournal.bounded.test.ts",
-  // Holds each kept answer's sync to disk by mocking node:fs, which a shared
+  // Holds each kept answer's sync to disk by mocking node:fs/promises, which a shared
   // worker may already hold through appendLog.ts's other importers.
   "src/core/placed/placedLedger.test.ts",
+  // Holds each file call of a place's save by mocking node:fs/promises, which a shared
+  // worker may already hold through awayFile.ts's other importers.
+  "src/core/placed/placedLedger.place.bounded.test.ts",
   // Builds every catalog line's request from any value by mocking ../pi/appTools,
   // which a shared worker may already hold, or would leak to panelChange.test.ts.
   "src/core/personal/panelChange.place.test.ts",
@@ -203,6 +209,8 @@ const isolatedUnit = [
   // a fresh one, or a later file's stores outlive its scratch cleanup.
   "src/core/pi/customApiAccounts.test.ts",
   "src/core/pi/customApiAccountsContext.test.ts",
+  "src/core/pi/customApiCallIdSession.test.ts",
+  "src/core/pi/customApiChatCache.test.ts",
   "src/core/orchestrator/crewTurns.smallWindow.test.ts",
   "src/core/pi/customApiFileAccounts.test.ts",
   "src/core/pi/customApiHomeAccounts.test.ts",
@@ -265,6 +273,8 @@ const isolatedUnit = [
   "src/renderer/src/cards/taskLinks.test.ts",
   // Its useCrewBoard mock must reach CrewSummary, which other files load unmocked.
   "src/renderer/src/design/core/TaskFacts.test.tsx",
+  // Its projectFocus mock must reach overlayStart.ts and the store, which other files load unmocked.
+  "src/renderer/src/overlay/overlayStart.test.ts",
   // Its frameFocus mock must reach panelActions, which the built-in panels load unmocked.
   "src/renderer/src/plugins/panelActions.test.ts",
   "src/renderer/src/plugins/panelCards.test.ts",
@@ -333,6 +343,7 @@ const isolatedUnit = [
   // Each loads the Claude SDK through the first mate's harness.
   "src/core/orchestrator/firstmateAgent.appToolWords.test.ts",
   "src/core/orchestrator/firstmateAgent.summaryPoint.test.ts",
+  "src/core/orchestrator/firstmateOwnTurns.bounded.test.ts",
 ];
 
 // The in-memory cohorts share one group, so one count: a worker per core but

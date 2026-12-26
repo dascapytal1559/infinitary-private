@@ -14,6 +14,7 @@ import {
   firstmateOwnCard,
   isPriorityCard,
   MERGE_CLOSES_MARK,
+  mergeEffectOf,
   splitMergeClosesLine,
 } from "@shared/cards";
 import { carriedWithChoiceWords } from "@shared/choiceCarried";
@@ -23,6 +24,7 @@ import { wordedCardText } from "@shared/i18n/said";
 import { CARD_CHOICE_COMMANDS } from "@shared/keyboard";
 import type { FrameAnswers } from "@shared/plugins/bridge";
 import type { Theme } from "@shared/preferences";
+import { hasModelMenu } from "@shared/reviewModels";
 import { RISK_CHART_GAP } from "@shared/riskRadar";
 import { secretBringRows } from "@shared/secretBring";
 import { secretKeepFields } from "@shared/secrets";
@@ -30,6 +32,7 @@ import { stepPasswordPress } from "@shared/terminalStep";
 import { welcomeStarter, wordedTitle } from "@shared/welcome";
 import {
   type CSSProperties,
+  type ReactNode,
   useCallback,
   useEffect,
   useLayoutEffect,
@@ -70,6 +73,7 @@ import { playCardSound, stopCardSound, useCardSound } from "../../cards/playingS
 import { QuestionStepper } from "../../cards/QuestionStepper";
 import { QUESTION_EVENT } from "../../cards/questionEvent";
 import { noteAsking, sendFromQuestion } from "../../cards/questionSend";
+import { ReviewModelSplit } from "../../cards/ReviewModelSplit";
 import { clock, revisedLine } from "../../cards/revisedLine";
 import { SecretAskFields } from "../../cards/SecretAskFields";
 import { SecretBringPicks } from "../../cards/SecretBringPicks";
@@ -97,6 +101,7 @@ import {
   sayFolderAdded,
   useFolderPickStore,
 } from "../projectFolder";
+import { homeTakesReviewModels } from "../reviewModelPicks";
 import { withoutKey } from "../stack";
 import { useShellStore } from "../store";
 import { factStripOf } from "./entryView";
@@ -330,14 +335,17 @@ export function StackedCard({
   // draw key names the same body (`drawnBody`).
   const split = useMemo(() => factStripOf(card), [card]);
   const body = split?.body ?? card.body;
-  // The strip's merge line stands at the start of the buttons row, beside
-  // the buttons it describes; the strip's frame draws the rest, the card's
-  // full width above them.
+  // The strip's merge line is the window's to say, with the buttons it
+  // describes; the strip's frame draws the rest.
   const foot = useMemo(
     () => (split && card.actions.length > 0 ? splitMergeClosesLine(split.facts) : undefined),
     [split, card.actions.length],
   );
   const strip = foot ? foot.strip : split?.facts;
+  const [factsLine, setFactsLine] = useState<number>();
+  // That the merge closes the task, the usual end, waits on the merge
+  // button's rest; only a merge that leaves it open says so in the open.
+  const closesWords = foot?.closes ? foot.words : undefined;
   // A card the app wrote itself is titled in the window's language (docs/i18n.md).
   const shownTitle = wordedTitle(card.title, card.body);
   // A merge card's risk chart is chrome at its top right (docs/card-authoring.md
@@ -425,8 +433,22 @@ export function StackedCard({
   }, [discard, discardOffer]);
   const admin = active && !bare && isView(thisMac) && thisMac.adminSteps;
   const terminal = admin && terminalSource(card);
+  // Review carefully on someone else's pull request whose author's own
+  // Infinitary record already covers this version asks first (INF-16705),
+  // the same way Discard does: its press shows the question in the footer.
+  const [carefulOffer, askCareful] = useState<string | null>(null);
+  const confirmsCareful = (action: CardAction) =>
+    action.care === "reviewed" && card.theirs?.careful === true;
+  const careful = active && carefulOffer === offer ? card.actions.find(confirmsCareful) : undefined;
+  useLayoutEffect(() => {
+    if (!careful && carefulOffer !== null) askCareful(null);
+  }, [careful, carefulOffer]);
+  const confirming = discard ?? careful;
   // Beside the card's own field, never under an open thread's (`useFooterLift`).
-  const lift = useFooterLift(bodyElement, reply !== undefined && !choicesIn && !bare && !discard);
+  const lift = useFooterLift(
+    bodyElement,
+    reply !== undefined && !choicesIn && !bare && !confirming,
+  );
   // Every live note's one button sits where a decision's default does, on ⌘1
   // (INF-2794); a core from before it still sends only an answer's Done.
   const noteDone = !bare && card.actions.length === 0 ? card.noteDone : undefined;
@@ -519,7 +541,10 @@ export function StackedCard({
             card.awaiting === "answer";
           const actionOff = answering ? m.shellCardMateAnswering() : offWords;
           const lit = armed === action.id;
-          const choice = (
+          const words = action.confirmDiscard
+            ? m.cardMergeDiscard()
+            : wordedCardText(action.label, card.body, action.labelSaid);
+          const button = (half?: { words: ReactNode; style: CSSProperties }) => (
             <Button
               key={action.id}
               data-voice-armed={lit ? "" : undefined}
@@ -547,6 +572,7 @@ export function StackedCard({
                     }
                   : {}),
                 ...(lit ? { boxShadow: "0 0 0 2px var(--accent), var(--glow-accent)" } : {}),
+                ...half?.style,
               }}
               pending={pending?.actionId === action.id}
               disabled={Boolean(pending)}
@@ -557,6 +583,7 @@ export function StackedCard({
                   : (actionOff ??
                     (lit ? m.uiCallArmed() : undefined) ??
                     (filesFirst ? pendingReplyWords : thereWords(action)) ??
+                    (mergeEffectOf(action) ? closesWords : undefined) ??
                     // Where in Settings it opens, named before the press.
                     settingsPlaceWords(action))
               }
@@ -576,17 +603,36 @@ export function StackedCard({
                   askDiscard(offer);
                   return;
                 }
+                if (confirmsCareful(action)) {
+                  askCareful(offer);
+                  return;
+                }
                 // What pressed it rides the click, read now (./pressInput).
                 const input = pressInputOf(event.nativeEvent, event.currentTarget);
                 void onAction(action.id, "chrome", undefined, collect, card, input);
               }}
             >
-              {action.confirmDiscard
-                ? m.cardMergeDiscard()
-                : wordedCardText(action.label, card.body, action.labelSaid)}
+              {half?.words ?? words}
               <LinkButtonVotes cardId={card.id} actionId={action.id} />
             </Button>
           );
+          // Critique and Review carefully carry their model menu where the
+          // first mate's computer offers it (docs/delivery-rigor.md,
+          // "Choosing the model that reviews").
+          if (hasModelMenu(action) && homeTakesReviewModels(thisMac))
+            return (
+              <ReviewModelSplit
+                key={action.id}
+                cardId={card.id}
+                action={action}
+                label={words}
+                variant={footerVariant(action)}
+                busy={Boolean(pending)}
+              >
+                {button}
+              </ReviewModelSplit>
+            );
+          const choice = button();
           if (
             admin &&
             card.id.startsWith("file-events:home:") &&
@@ -709,11 +755,54 @@ export function StackedCard({
         </Button>
       </div>
     </>
+  ) : careful && card.theirs ? (
+    <>
+      <span
+        role="status"
+        data-card-careful-confirm=""
+        style={{
+          fontSize: "var(--text-sm)",
+          color: "var(--fg-2)",
+          marginInlineEnd: "auto",
+          alignSelf: "center",
+        }}
+      >
+        {m.cardCarefulConfirm({ handle: card.theirs.handle })}
+      </span>
+      <div style={FOOTER_GROUP_ROW}>
+        <Button key="cancel-careful" variant="secondary" autoFocus onClick={() => askCareful(null)}>
+          {m.recordDropCancel()}
+        </Button>
+        <Button
+          variant="primary"
+          disabled={Boolean(pending)}
+          off={offWords !== null || filesFirst}
+          note={offWords ?? (filesFirst ? pendingReplyWords : undefined)}
+          onKeyDown={(event) => {
+            if (event.key === "Enter") event.preventDefault();
+          }}
+          onClick={(event) => {
+            askCareful(null);
+            if (pressQueuedNote()) return;
+            void onAction(
+              careful.id,
+              "chrome",
+              undefined,
+              collect,
+              card,
+              pressInputOf(event.nativeEvent, event.currentTarget),
+            );
+          }}
+        >
+          {m.cardCarefulConfirmYes()}
+        </Button>
+      </div>
+    </>
   ) : undefined;
   const footer =
     card.actions.length > 0 || chat || noteDone || notesFirst ? (
       <>
-        {!discard && foot?.words && (
+        {!confirming && foot?.words && !foot.closes && (
           <span
             {...{ [MERGE_CLOSES_MARK]: "" }}
             style={{
@@ -733,7 +822,7 @@ export function StackedCard({
             {queuedNotesWords(noteCount)}
           </span>
         )}
-        {!discard && !lift && queueNode}
+        {!confirming && !lift && queueNode}
         {filesFirst && (card.actions.length > 0 || noteDone) && (
           <span
             data-card-files-first=""
@@ -802,6 +891,7 @@ export function StackedCard({
         meta={firstmate && card.model ? { author: meta } : meta}
         reviewFinding={Boolean(card.reviewTaskId)}
         quick={card.quick}
+        theirs={card.theirs}
         place={card.place}
         model={models.head}
         writer={models.writer}
@@ -920,10 +1010,12 @@ export function StackedCard({
             </>
           ) : undefined
         }
+        factsLine={factsLine}
         facts={
           strip && !bare ? (
             <CardFactsFrame
               facts={strip}
+              onLine={setFactsLine}
               theme={theme}
               title={card.title}
               width={size}

@@ -189,6 +189,8 @@ Em uma conta do Codex ou do Grok, a linha também dá a data da lista de modelos
 Em uma conta do Codex, ela diz a versão do Codex com que o Infinitary perguntou, qualquer modelo que sua conta oferece e que o Infinitary ainda não pode usar, e qualquer um que nunca funciona com uma conta do ChatGPT, como o GPT-5.5.
 Em uma conta do Claude, ela diz a versão do Claude Code que respondeu.
 Em qualquer conta, ela nomeia cada modelo novo no quadro de modelos e onde ele está, ou diz que não há modelos novos.
+Uma conta conectada em outro computador seu que executa trabalho oferece a mesma opção sob o nome desse computador, e a verificação acontece nesse computador.
+Se o Infinitary desse computador for mais antigo, a opção diz para você atualizar o Infinitary lá primeiro.
 
 ## Velocidade da tripulação {#crew-speed}
 
@@ -197,10 +199,11 @@ Em **Modelos**, escolha um modelo do Codex ou do Grok e depois a **Velocidade da
 Você também pode pedir ao seu imediato que mude a velocidade de uma única tarefa.
 O trabalho da tripulação e os resumos das conversas dela usam essa escolha; seu imediato e Decisões continuam em **Standard**.
 
-- **Codex** oferece **Fast** e **Ultrafast**. Fast usa 2,5× a franquia do seu plano ou 2× os créditos comprados, e Ultrafast 8× ou 6×.
+- **Codex** oferece **Fast** e **Ultrafast**. Fast usa 2× os créditos comprados, e 2× a franquia do seu plano no GPT-6.3 Astra e no GPT-6.2 ou 2,5× em modelos mais antigos. Ultrafast usa 6× a franquia no GPT-6.2 ou 8× em modelos mais antigos, e 6× os créditos, ou 3× no GPT-6.2 até 28 de fevereiro de 2027.
 - **Grok** oferece **Fast**, que pede ao Grok atendimento prioritário no mesmo modelo. O Grok cobra o dobro da tarifa por token, e numa assinatura do Grok pode usar cerca de 6× os créditos semanais de **Standard** no Grok 4.5 a 4.7, e 2× nos outros modelos.
 
 Cada resposta do Grok informa a velocidade com que foi atendida, e o painel do modelo mostra qual velocidade o Grok atendeu por último no último dia.
+As respostas do Codex não informam a velocidade usada, então a atividade da tarefa diz apenas que a velocidade foi solicitada e enviada.
 Quando a velocidade escolhida não está disponível, a tarefa usa **Standard** no mesmo modelo e conta e explica o motivo na Atividade dela.
 
 ## Raciocínio Persistent {#persistent-reasoning}
@@ -306,7 +309,9 @@ Se o seu servidor recusar as configurações que o **Perfil de raciocínio** de 
 Pressione **Detectar ao verificar** ali para que Salvar procure em vez disso uma configuração que o servidor respeite; a **Retenção de cache** passa então para **Nenhuma**, já que a solicitação respondida não enviou nenhuma configuração de cache.
 
 **Retenção de cache** oferece só as opções que o protocolo do modelo e seu **Perfil de raciocínio** permitem, e uma linha abaixo diz por que as outras estão desativadas.
-No Chat Completions ou no Responses, **Curta** e **Longa** precisam de um perfil que use cache ali, embora o servidor possa usar cache por conta própria; no Anthropic Messages, **Longa** precisa de um perfil com cache de uma hora; um perfil escolhido que não tem uma opção diz isso.
+Quando um gateway oferece modelos do Claude pelo Chat Completions, escolha **Curta**: o Claude só guarda em cache o que uma solicitação marca, e **Curta** envia essas marcas. Ela começa em **Nenhuma**.
+**Salvar** verifica se o seu servidor aceita as marcas; se ele recusar, **Salvar** diz isso abaixo de **Retenção de cache**, e **Mudar para “Nenhuma”** as desativa.
+No Responses, **Curta** e **Longa** precisam de um perfil que use cache ali, embora o servidor possa usar cache por conta própria; no Chat Completions e no Anthropic Messages, **Longa** precisa de um perfil com cache de uma hora; um perfil escolhido que não tem uma opção diz isso.
 
 ### A franquia de uma API personalizada {#a-custom-apis-allowance}
 

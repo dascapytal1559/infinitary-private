@@ -115,7 +115,18 @@ The move runs in this order, and writes its record, `folder-move.json`, before e
    Each attempt builds in a folder of its own, because a Mac's copier outlives an app that was stopped hard and keeps writing where it was told.
    Chromium's locks and caches, `worktree-trash`, `task-channel` and the key a run with no window keeps to its own display on Linux stay behind (`LEFT_BEHIND`, `src/core/folderMove/tree.ts`), and so do sockets and pipes.
    So do the profile a refused launch's word uses and its record (`isWordState`, `src/shared/wordProfiles.ts`, `docs/run.md`), which belong to the folder they are in.
-   In `work/`, what a live run, its service manager or a controller may still write while the copy is made stays behind too: Electron's own `chromium/`, `service.log`, `work.log`, the route and its lock, `running.lock`, the display's key, `worktree-trash` and `task-channel` (`WORK_LEFT_BEHIND`); the next run makes each again.
+   In `work/`,
+   what a live run,
+   its service manager or a controller may still write while the copy is made stays behind too:
+   Electron's own `chromium/`,
+   `service.log`,
+   `work.log`,
+   the guard's `guard.log` and `silence-guard.json`,
+   the route and its lock,
+   `running.lock`,
+   the display's key,
+   `worktree-trash` and `task-channel` (`WORK_LEFT_BEHIND`);
+   the next run makes each again.
    Beside either display key, a part file a start left (`display.auth.<process>.part`, `isDisplayKeyPart`) stays behind too, and neither the key nor its part file counts as saved work.
 5. It checks the copy file by file: the same names, kinds, sizes, permissions and link targets.
    A file the disk cloned shares its source's bytes, so the same modification time, to the nanosecond, proves it unchanged since the clone.
@@ -1552,7 +1563,13 @@ The format revision therefore stays at 1.
 
 ## A kept job its task's close decides
 
-A job a task left running on a computer that runs work while still open, as after a move off it, is saved in `kept/jobs.json` beside the task folders with the optional `untilClose: true` (`KeptJobs`, `src/core/tasks/keptJobs.ts`, its one writer; docs/leftover-programs.md, "A job the captain asked to keep").
+A job a task left running on a computer that runs work while still open,
+as after a move off it,
+is saved in `kept/jobs.json` beside the task folders with the optional `untilClose: true` (`KeptJobs`,
+`src/core/tasks/keptJobs.ts`,
+its one writer while a first mate runs;
+docs/leftover-programs.md,
+"A job the captain asked to keep").
 The task's close takes the field off, hands the job to the task that carries its work on, or removes the job; a job saved before it has none and reads as before.
 An older build's schema strips the field on read, so it lists the job under Kept running as any kept job, its Remove still works, and its task's close leaves it running; its next write of the file drops the field.
 The format revision stays at 1.

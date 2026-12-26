@@ -1,5 +1,5 @@
 import { checksUpdates, type UpdateChannel, type UpdateStatus } from "@shared/update";
-import { UPDATE_LATER, UPDATE_PROBLEMS, UPDATE_STEP_WORDS } from "@shared/updateWords";
+import { UPDATE_LATER, UPDATE_PROBLEMS } from "@shared/updateWords";
 import { create } from "zustand";
 
 type State = {
@@ -164,7 +164,7 @@ export async function chooseUpdateChannel(channel: UpdateChannel): Promise<void>
       useUpdateState.setState({
         status: previous,
         busy: false,
-        channelProblem: UPDATE_STEP_WORDS.channelFailed,
+        channelProblem: UPDATE_PROBLEMS.channelFailed,
       });
       await refreshUpdateStatus();
     }
@@ -189,7 +189,7 @@ export async function installOfferedUpdate(): Promise<void> {
   } catch {
     if (own === subscription)
       useUpdateState.setState({
-        problem: UPDATE_STEP_WORDS.unconfirmed,
+        problem: UPDATE_PROBLEMS.unconfirmed,
       });
   } finally {
     clearInterval(timer);
@@ -268,7 +268,7 @@ export async function buildMain(): Promise<void> {
     const result = await window.infinitary.update.install({ build: true });
     if (!result.ok) useUpdateState.setState({ problem: result.problem });
   } catch {
-    useUpdateState.setState({ problem: UPDATE_STEP_WORDS.unconfirmed });
+    useUpdateState.setState({ problem: UPDATE_PROBLEMS.unconfirmed });
   }
   await refreshUpdateStatus();
   const status = useUpdateState.getState().status;

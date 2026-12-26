@@ -25,6 +25,7 @@ The question is whose turn it is now.
 A standing named run watch (`runWatches`) shares the `checksWatched` witness with a pull request watch.
 The minute reader supplies the next named wake, so the idle ladder treats the task as moving, its report wakes nobody, and the task posture reads Waiting for checks (`docs/forge.md`, "The run watch").
 A pull request watch's early failure wake leaves that witness standing until the checks finish (`docs/forge.md`, "The check watch").
+So does its two-hour notice while the checks run on, until 24 hours after the watch began (`checksFollowed`; `docs/forge.md`, "Told once at the bound").
 
 ## The rule
 
@@ -330,7 +331,14 @@ A fresh task retains the evidence and consent requirements; it is not permission
 #414's ask, as the approved plan for a waiting crewmate's cache shaped it: a Claude crewmate whose wake comes more than an hour after its last request read its whole conversation again at that wake, since the provider keeps its prompt cache for one hour from the request that last read or wrote it.
 While a Claude crewmate waits for a wake the app times, the host sends it one quiet look inside that hour, as the first mate's quiet beat does for its own conversation (`docs/automation.md`, "The heartbeat"); both read the window and the cold share from `cacheHour.ts`.
 
-- The waits that count are typed facts on the record (`quietLookWait`, `src/core/orchestrator/quietLook.ts`): its change's watched checks at the current version, a workflow run the app watches, or an at-time gate - its crewmate's check-back or the first mate's hold - due at 58 minutes or later, since the gate sweep may bring that wake a minute late, past the hour.
+- The waits that count are typed facts on the record (`quietLookWait`,
+  `src/core/orchestrator/quietLook.ts`):
+  its change's watched checks at the current version,
+  those running on past the watch's bound included,
+  a workflow run the app watches,
+  or an at-time gate - its crewmate's check-back or the first mate's hold - due at 58 minutes or later,
+  since the gate sweep may bring that wake a minute late,
+  past the hour.
   A wait on an event the app does not time gets no look.
 - A look is due on the 60-second tick (`CrewWatch.sendQuietLooks`) from 50 to under 58 minutes after the conversation's last request began, when Claude served that request and the conversation's newest cache write was the one-hour lifetime (`quietLookDue`).
   The usage ledger keeps both per row, `cache_lifetime` from the provider's own split of its cache writes and `request_started_at` from when the home heard the request begin (`docs/claude-client.md`, "The prompt cache's lifetime"), so a task on a computer that runs work is decided at the home from the rows its events record there.
@@ -475,7 +483,16 @@ The order is the rule's own:
    A checks wait is read again on the kept merge's own timer, so the change merges once its checks pass; checks still running when the check watch stops at its bound wake the first mate once for that version instead of the builder (`longChecksWake`).
    The ladder tells a crewmate whose conversation is still open of a line's wait once, in the nudge's place (`merge-line`, `tellMergeLine`); a resting one hears nothing, and no stalled line goes on its crew entry.
    An approval waiting on anything else, a failed check included, is not this witness: its crewmate is nudged and the ladder climbs as for any idle crewmate.
-   Nor is an approval whose version is no longer the task's current one (`keptMergeRests`, `currentVersions`, INF-9867): once the builder's checked-out commit the host read ahead of its push (`unpushed`), or an open review's assignment (the builder's checked-out commit at its last turn), is one no standing approval covers (its approved head or an accepted repair), the wait on that newer version is the crewmate's, so the ladder nudges and climbs as for any idle crewmate and sends no `merge-line` steer.
+   Nor is an approval whose version is no longer the task's current one (`keptMergeRests`,
+   `currentVersions`,
+   INF-9867):
+   once the pushed version the host last read,
+   unless that change merged (INF-18094),
+   the builder's checked-out commit the host read ahead of its push (`unpushed`),
+   or an open review's assignment (the builder's checked-out commit at its last turn),
+   is one no standing approval covers (its approved head or an accepted repair),
+   the wait on that newer version is the crewmate's,
+   so the ladder nudges and climbs as for any idle crewmate and sends no `merge-line` steer.
    A repair assessment names no version here: its repair's own declaration settles the approval.
    A streaming turn never reaches the reconciler; the quiet watchdog owns it, and after twenty quiet minutes it first asks the crewmate's live session whether the turn still works, ending one that no longer does as interrupted so it reaches the reconciler (`docs/helper.md`, "Whether a turn works there").
    For a crewmate on another computer the question goes first and the alert after: the "may be stuck" note and the first mate's quiet wake wait for that computer's answer, and go unless the answer ended the turn here.

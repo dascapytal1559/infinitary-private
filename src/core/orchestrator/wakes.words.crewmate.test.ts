@@ -21,6 +21,13 @@ import { SECRET_ASK_WORDS, SECRET_BRING_WORDS } from "../secrets/commandWords";
 const completedSecret = await secretsReceipt("completed");
 const unknownSecret = await secretsReceipt("unknown");
 
+const give = {
+  give: "notes-key",
+  secret: "s-4f2a",
+  connection: "Notes",
+  variable: "NOTES_KEY",
+};
+
 const CASES: WordsCases<CrewmateOtherWakeKind> = {
   "review-handoff": [
     {
@@ -168,6 +175,49 @@ const CASES: WordsCases<CrewmateOtherWakeKind> = {
       words: `[fm-op] Your ask to keep a secret stripe-key ended with nothing kept: ${SECRET_ASK_WORDS.cancelled}`,
     },
   ],
+  // INF-17632: the asker hears how its give ended, by name, and that a failure changed nothing.
+  "secrets-give-ended": [
+    {
+      name: "a give the connection holds",
+      wake: { facts: { kind: "secrets-give-ended", ended: { ...give, state: "given" } } },
+      words:
+        "[fm-op] Your give of a secret to a connection notes-key: Notes started with reference s-4f2a in NOTES_KEY and uses it at every start. Use the connection's actions as usual; you never receive the value.",
+    },
+    {
+      name: "a give the captain did not allow",
+      wake: { facts: { kind: "secrets-give-ended", ended: { ...give, state: "not-given" } } },
+      words:
+        "[fm-op] Your give of a secret to a connection notes-key: the captain chose Not now. Nothing was given, and the connection is as it was. Do not ask again unless the captain says to; say in your answer or report that the work still needs it.",
+    },
+    {
+      name: "a give whose program did not start with it",
+      wake: { facts: { kind: "secrets-give-ended", ended: { ...give, state: "failed" } } },
+      words:
+        "[fm-op] Your give of a secret to a connection notes-key: the captain allowed it, but Notes did not start and answer with reference s-4f2a, or it changed first. Nothing was given, and the connection is as it was. Check the variable's name, the program and which secret it needs before asking again with a new id.",
+    },
+    {
+      name: "a give whose card went out of date",
+      wake: { facts: { kind: "secrets-give-ended", ended: { ...give, state: "changed" } } },
+      words:
+        "[fm-op] Your give of a secret to a connection notes-key: the secret, the connection or what is allowed on it changed while the card waited. Nothing was given, and the connection is as it was. If the work still needs it, ask again with a new id.",
+    },
+    {
+      name: "a give a restart withdrew",
+      wake: {
+        facts: { kind: "secrets-give-ended", ended: { give: "notes-key", state: "withdrawn" } },
+      },
+      words:
+        "[fm-op] Your give of a secret to a connection notes-key ended before the captain answered. Nothing was given, and the connection is as it was. If the work still needs it, ask again with a new id.",
+    },
+    {
+      name: "a give the app's close cut off",
+      wake: {
+        facts: { kind: "secrets-give-ended", ended: { give: "notes-key", state: "unknown" } },
+      },
+      words:
+        "[fm-op] Your give of a secret to a connection notes-key: the app closed while the connection was starting with it, so the outcome is unknown. Read the connection's state before asking again.",
+    },
+  ],
   "secrets-bring-ended": [
     {
       name: "a bring that kept one and skipped one",
@@ -191,7 +241,7 @@ const CASES: WordsCases<CrewmateOtherWakeKind> = {
         },
       },
       words:
-        "[fm-op] Your bring of secrets from another tool vault ran. Vault token (place Staging): kept as reference vault-token, version 1; DB_PASSWORD: skipped. The copy in the other tool is unchanged. Report each name kept and skipped. Use a secret by its reference; each use still asks the captain unless a saved decision allows it. You never receive a value.",
+        "[fm-op] Your bring of secrets from another tool vault ran. Vault token (place Staging): kept as reference vault-token, version 1; DB_PASSWORD: skipped. The source itself is unchanged. Report each name kept and skipped. Use a secret by its reference; each use still asks the captain unless a saved decision allows it. You never receive a value.",
     },
     {
       name: "a failed bring, by its exit code alone",
@@ -1205,6 +1255,18 @@ const CASES: WordsCases<CrewmateOtherWakeKind> = {
       wake: { facts: { kind: "quiet-look", wait: { kind: "run", name: "Release", runId: 4211 } } },
       words:
         "Nothing new has arrived; this message only keeps your conversation ready. You still wait for Release (run 4211), which the app watches, and the app wakes you when that run ends. End this turn now with no tool call.",
+    },
+    // The review of the captain's pick on INF-18127: a look names the run the crewmate asked about.
+    {
+      name: "a look while a newer run goes in place of a cancelled one",
+      wake: {
+        facts: {
+          kind: "quiet-look",
+          wait: { kind: "run", name: "Release", runId: 4212, replaced: 4211 },
+        },
+      },
+      words:
+        "Nothing new has arrived; this message only keeps your conversation ready. You still wait for Release (run 4212, watched in place of run 4211, which was cancelled after a newer run of its workflow started on its branch), which the app watches, and the app wakes you when that run ends. End this turn now with no tool call.",
     },
     {
       name: "a look under the first mate's hold names its reason",

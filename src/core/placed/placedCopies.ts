@@ -39,6 +39,7 @@ import { bundleRef, commitOf, takeBundle } from "../workspace/bundles";
 import { ForgeAuthRequiredError } from "../workspace/forgeAuth";
 import { git } from "../workspace/git";
 import { arrivingBranchTaken, type LandingCheck } from "../workspace/landingRehearsal";
+import type { ApprovedVersion } from "../workspace/stackedBase";
 import {
   defaultTaskBranch,
   markTaskBranch,
@@ -164,6 +165,8 @@ const REVIEW_SINCE_READ = contractChange("review-since-read");
 const MERGE_FILE_STATS = contractChange("merge-file-stats");
 /** A change that merges here is read there from where it left this Mac's branch (`local-review-base.md`). */
 const LOCAL_REVIEW_BASE = contractChange("local-review-base");
+/** Approved versions a rebase replayed under a change, left out of its line count (`replayed-line-count.md`). */
+const REPLAYED_LINE_COUNT = contractChange("replayed-line-count");
 /** A keep there saves always, a retire there discards, and files are checked there (`working-copy-shape.md`). */
 const WORKING_COPY_SHAPE = contractChange("working-copy-shape");
 /** A computer takes a task of a project the home keeps on itself, from a seed (`local-project-seed.md`). */
@@ -408,6 +411,10 @@ export class PlacedCopies {
     return listsChange(this.options.devices.version(deviceId)?.changes, FOLLOWS_PROJECT_ADDRESS);
   }
 
+  findsReplays(deviceId: string): boolean {
+    return listsChange(this.options.devices.version(deviceId)?.changes, REPLAYED_LINE_COUNT);
+  }
+
   /** Reads on the selected computer; never falls back to a stale branch at home. */
   async revision(
     deviceId: string,
@@ -420,8 +427,14 @@ export class PlacedCopies {
     since?: string,
     /** Only each file's counts: of the task's own change, or of a pull request into `base`. */
     fileStats?: { base?: string; ownChange?: boolean },
-    /** Approved versions among this computer's last `commitsUnder`; one that answered none is never sent them. */
-    countFrom?: readonly string[],
+    /**
+     * Approved versions among this computer's last `commitsUnder`, and others
+     * of the project where it `findsReplays`; one that answered no
+     * `commitsUnder` is never sent any. Only one that `findsReplays` hears
+     * which of them merged; an older one counts from no version that lacks
+     * the default branch as the change took it.
+     */
+    countFrom?: readonly ApprovedVersion[],
   ): Promise<WorkOrderResponse<"inf:working-copy:revision">> {
     const repoId = this.options.tasks.get(taskId)?.repoId;
     const working =
@@ -446,13 +459,19 @@ export class PlacedCopies {
             headSha,
           )
         : undefined;
+    const landed = this.findsReplays(deviceId)
+      ? (countFrom ?? []).flatMap(({ head, landed: merge }) =>
+          merge ? [{ version: head, merge }] : [],
+        )
+      : [];
     return this.ask(deviceId, "inf:working-copy:revision", [
       {
         task: taskId,
         ...(headSha ? { headSha } : {}),
         ...(builtOn ? { builtOn } : {}),
         ...(batchBases?.length ? { batchBases: [...batchBases] } : {}),
-        ...(countFrom?.length ? { countFrom: [...countFrom] } : {}),
+        ...(countFrom?.length ? { countFrom: countFrom.map(({ head }) => head) } : {}),
+        ...(landed.length ? { landed } : {}),
         ...(freshReading ? { freshReading } : {}),
         ...(working ? { workingBranch: working } : {}),
         ...(fileStats ? { fileStats: true as const } : {}),

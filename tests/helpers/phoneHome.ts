@@ -64,7 +64,7 @@ import { keepHarbourCardFiles } from "./phoneCardFiles";
 import { phoneCardReadControls } from "./phoneCardReads";
 import { carriedHeard, raiseCarriedCard, showCarriedPast } from "./phoneCarried";
 import { phoneCatchUpCommands } from "./phoneCatchUp";
-import { phoneChoiceBody, STALL_SCRIPT } from "./phoneChoiceCard";
+import { keepChoiceEngine, phoneChoiceBody, STALL_SCRIPT } from "./phoneChoiceCard";
 import {
   type ControlAnswer,
   type ControlRequest,
@@ -717,7 +717,7 @@ export async function startPhoneHome(
     startPolicy: "on-request",
   });
   const backgroundWaits = phoneBackgroundWaits(core);
-  const secretUses = phoneSecretUses(core, task.id, root, within);
+  const secretUses = phoneSecretUses(core, task.id, root, SECRET_TOKEN, within);
   const token = randomBytes(24).toString("hex");
   let changed = 0;
   let boardTasks = 0;
@@ -1410,7 +1410,7 @@ export async function startPhoneHome(
             id: "phone-choice",
             title: "Choose the harbour",
             holdsPlace: true,
-            body: phoneChoiceBody(address, stun),
+            body: phoneChoiceBody(address, stun, keepChoiceEngine(directory, task.id)),
             actions: [
               { id: "choose", label: "Use this harbour", default: true },
               {

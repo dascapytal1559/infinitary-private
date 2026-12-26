@@ -195,6 +195,7 @@ export function createApi(ipc: BridgeIpc, files: BridgeFiles): FirstmateApi {
     conversation: {
       send: (text) => invoke("inf:converse", text),
       lastTurn: () => invoke("inf:conversation:last-turn"),
+      state: () => invoke("inf:conversation:state"),
       thread: (request) => invoke("inf:conversation:thread", request),
       takeBack: (askId) => invoke("inf:conversation:take-back", { askId }),
       sentPicture: (owner, number) => invoke("inf:pictures:sent", owner, number),
@@ -502,11 +503,13 @@ export function createApi(ipc: BridgeIpc, files: BridgeFiles): FirstmateApi {
         invoke("inf:cards:seen-update", cardId, lifecycleId, updateId),
       thread: (cardId) => invoke("inf:cards:thread", cardId),
       drafts: () => invoke("inf:cards:drafts"),
+      reviewModels: (cardId, actionId) => invoke("inf:cards:review-models", cardId, actionId),
       draft: (cardId, change) => invoke("inf:cards:draft", cardId, change),
       past: (cardId) => invoke("inf:cards:past", cardId),
       showPast: (cardId) => invoke("inf:cards:show-past", cardId),
       openPage: (cardId) => invoke("inf:cards:open-page", cardId),
       data: (name) => invoke("inf:cards:data", name),
+      library: (name, offset, length) => invoke("inf:cards:library", name, offset, length),
       log: (fileName) => invoke("inf:cards:log", fileName),
       picture: (name) => invoke("inf:cards:picture", name),
       saveFile: (cardId, fileId) =>
@@ -771,8 +774,12 @@ export function createApi(ipc: BridgeIpc, files: BridgeFiles): FirstmateApi {
     models: {
       onChanged: (listener) => subscribe("inf:models:changed", listener),
       available: () => invoke("inf:models:available"),
-      check: (accountId) =>
-        readableRequest("inf:models:check", () => invoke("inf:models:check", accountId)),
+      check: (accountId, deviceId) =>
+        readableRequest("inf:models:check", () =>
+          deviceId
+            ? invoke("inf:models:check", accountId, deviceId)
+            : invoke("inf:models:check", accountId),
+        ),
       slots: () => readableRequest("inf:models:slots", () => invoke("inf:models:slots")),
       setSlotMembership: (key, slot, on) =>
         readableRequest("inf:models:slots:set", () =>
@@ -809,6 +816,7 @@ export function createApi(ipc: BridgeIpc, files: BridgeFiles): FirstmateApi {
         readableRequest("inf:decisions:use:set", () => invoke("inf:decisions:use:set", request)),
       liveVoice: () => invoke("inf:settings:live-voice"),
       setLiveVoice: (sent) => invoke("inf:settings:live-voice:set", sent),
+      setLiveVoiceStyle: (sent) => invoke("inf:settings:live-voice:style", sent),
       setLiveVoiceKey: (key) => invoke("inf:live-voice:key:set", key),
       removeLiveVoiceKey: () => invoke("inf:live-voice:key:remove"),
     },
@@ -844,6 +852,9 @@ export function createApi(ipc: BridgeIpc, files: BridgeFiles): FirstmateApi {
       list: () => invoke("inf:release-notes:list"),
       show: (version) => invoke("inf:release-notes:show", version),
       onChange: (listener) => subscribe("inf:release-notes", listener),
+    },
+    listings: {
+      get: (fresh = false) => invoke("inf:settings:listings:get", fresh),
     },
     star: {
       get: () => invoke("inf:star:get"),
@@ -925,6 +936,7 @@ export function createApi(ipc: BridgeIpc, files: BridgeFiles): FirstmateApi {
       openMicSettings: () => invoke("inf:voice:open-mic-settings"),
       recognizer: () => invoke("inf:voice:recognizer"),
       warmUp: () => invoke("inf:voice:warm-up"),
+      windowFailure: (failure) => invoke("inf:voice:window-failure", failure),
       // The window's clips are never backed by shared memory, which IPC cannot carry.
       transcribe: (audio) => invoke("inf:voice:transcribe", audio as Float32Array<ArrayBuffer>),
       onProgress: (listener) => subscribe("inf:voice:progress", listener),

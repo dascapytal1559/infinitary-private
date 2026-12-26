@@ -4,6 +4,7 @@ import { ALL_VERSIONS, appliedVersions, tmpUserData } from "../../../tests/helpe
 import { seedTask } from "../tasks/seedTask";
 import { addCardWriterColumns } from "./cardMigrations";
 import { addForkCardColumns, INTERIM_ANSWERS_VERSION, openDatabase } from "./db";
+import { addCardAppNote } from "./migration-steps/card-app-note";
 import { ORIGIN_EVENT } from "./taskEventStore";
 
 // INF-2730's repair: a card an older build left waiting for good, because an
@@ -30,6 +31,7 @@ describe("clearing the answers interim lines kept", () => {
     older.exec("ALTER TABLE cards ADD COLUMN files_json TEXT");
     older.exec("ALTER TABLE cards ADD COLUMN live_reads_json TEXT");
     addCardWriterColumns(older);
+    addCardAppNote(older);
     // The fork's own card columns, which today's card store writes, lent the same way.
     addForkCardColumns(older);
     // The current thread reader also names the later optional notes column;

@@ -47,9 +47,25 @@ export {
   splitSettleFacts,
 } from "./settleFacts.ts";
 
-/** Eligibility uses the shown version, never the pending durable head. */
+/**
+ * Whether a card asks the captain something now, so its task lists under
+ * Waiting on you: a card with choices whose author owes no reply and whose
+ * Merge the host does not hold behind its change (`mergeHeldOn`). Eligibility
+ * uses the shown version, never the pending durable head.
+ */
 export function isReadyDecision(card: Card): boolean {
-  return !card.awaiting && card.actions.length > 0;
+  return !card.awaiting && card.actions.length > 0 && !mergeHeldOn(card);
+}
+
+/**
+ * Whether the host holds a merge card's Merge behind its change
+ * (`MERGE_HELD_MARK`, INF-4031): a newer version, a conflict or unpushed
+ * commits. Its crewmate's next card brings the Merge back, so until then
+ * the card waits on the crew and asks the captain nothing, though Discard
+ * stays. Only the host writes the mark (`withoutHeldMark`).
+ */
+export function mergeHeldOn(card: { body?: string }): boolean {
+  return card.body?.includes(MERGE_HELD_MARK) === true;
 }
 
 /**
@@ -514,15 +530,17 @@ export function withMergeClosesLine(
 
 /**
  * A strip without its merge line, and the line's words in the process's
- * language: the stage draws the line at the start of the card's buttons
- * row, beside the buttons it describes, and the strip's frame draws the
- * rest. `strip` is undefined when the line was all the strip held. A strip
+ * language: the stage says that the merge closes the task when the merge
+ * button is rested on, and draws that the task stays open at the start of
+ * the buttons, and the strip's frame draws the rest. `strip` is undefined when the line was all the strip held. A strip
  * with no merge line comes back as it is; the phone and a past card keep the
  * line where the host wrote it, as the strip's last part.
  */
 export function splitMergeClosesLine(strip: string): {
   strip: string | undefined;
   words: string | undefined;
+  /** Whether the line says the merge closes the task, the usual end. */
+  closes: boolean;
 } {
   for (const kind of MERGE_CLOSES_KINDS) {
     const line = mergeClosesMarkups(kind).find((markup) => strip.includes(markup));
@@ -531,9 +549,10 @@ export function splitMergeClosesLine(strip: string): {
     return {
       strip: rest === `${SETTLE_FACTS_OPEN}</div>` ? undefined : rest,
       words: wordSaid(MERGE_CLOSES_SAID[kind]) ?? MERGE_CLOSES_WORDS[kind],
+      closes: kind === "closes",
     };
   }
-  return { strip, words: undefined };
+  return { strip, words: undefined, closes: false };
 }
 
 /** What a card off the stage waits on (`Card.awaiting`). */
@@ -803,6 +822,17 @@ export const cardSchema = z.strictObject({
    */
   replies: z.literal(false).optional(),
   /**
+   * True on a note Infinitary wrote from its own copy rather than about the
+   * person's work (`cards.app_note`): the startup note and the first
+   * crewmate's note, which `CardService.addRecordedFirstmateNote` alone
+   * marks. Its arrival makes no notification on any surface, though an answer
+   * to a reply under it does (`CardNotifier`, #656). A note put off until
+   * later comes back without the mark, so its return notifies
+   * (`CardService.putOffs`).
+   * No emitted card can carry it, since `buildEmittedCard` names its fields.
+   */
+  appNote: z.literal(true).optional(),
+  /**
    * Who answers a reply under a card whose author cannot (`cards.answered_by`,
    * read through `cardAnswerer`): "crewmate" on the app's own card for a
    * crewmate's ask (a secret to keep or use, secrets to move in, an
@@ -893,6 +923,25 @@ export const cardSchema = z.strictObject({
    * kind, never stored on the row and never an author's.
    */
   quick: z.literal(true).optional(),
+  /**
+   * Someone else's pull request the card is about (docs/delivery-rigor.md,
+   * "Someone else's pull request"): its author's handle, the host it lives
+   * on and whether the host calls it a merge request (GitLab), which the
+   * chrome draws as one quiet chip after the Quick mark's place. `careful`
+   * says the author's Infinitary Careful record covers the version on offer,
+   * so the chrome asks the captain to confirm a press of Review carefully
+   * before it runs (the button's `care`). Host-computed
+   * on the stage's snapshot from the task's merge review and the app's
+   * sign-ins (`pullIsTheirs`), never stored on the row and never an author's.
+   */
+  theirs: z
+    .object({
+      handle: z.string().max(256),
+      host: z.string().max(256),
+      request: z.enum(["pull", "merge"]),
+      careful: z.literal(true).optional(),
+    })
+    .optional(),
   /**
    * A crewmate's card from an unsafe data reader (docs/agents-reach.md, "An
    * unsafe data reader"), which the chrome draws as one line saying it read

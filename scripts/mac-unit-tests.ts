@@ -22,8 +22,13 @@ export const MAC_UNIT_FILES = [
   "tests/fork-release-phone.test.ts",
   // macOS's own sample tool reading the test's stuck main thread.
   "src/core/freeze/nativeSample.integration.test.ts",
+  // The kernel's answer for whether the test's own main thread is ready to run.
+  "src/core/freeze/readyTime.integration.test.ts",
   // The kernel's memory answers beside the vm_stat and sysctl they replace.
   "src/main/host/macMemoryNative.integration.test.ts",
+  // The kernel's physical footprint of a real program, and a heavy run's peak read from it.
+  "src/core/placed/processResources.integration.test.ts",
+  "src/core/placed/loadPeak.integration.test.ts",
   // APFS cloning and macOS filesystem behavior.
   "src/core/folderMove/copy.test.ts",
   "src/core/folderMove/move.test.ts",
@@ -31,6 +36,7 @@ export const MAC_UNIT_FILES = [
   "src/core/tasks/restingTaskFiles.integration.test.ts",
   "src/core/workspace/sharedFiles.integration.test.ts",
   "src/core/workspace/sharedFiles.bounded.test.ts",
+  "src/core/standby/keeperClones.integration.test.ts",
   // macOS's second path to every folder on its data volume (/System/Volumes/Data).
   "src/core/files/fileReach.test.ts",
   // Real macOS tools: taskpolicy, nc, bundled git, and Mac remote commands.
@@ -54,6 +60,8 @@ export const MAC_UNIT_FILES = [
   // The automatic fseventsd restart's reader and its program: the reader answers nothing off
   // macOS, and the program is built only on a Mac (scripts/build-load-supervisor.ts).
   "src/core/placed/fseventsdAutoRestart.integration.test.ts",
+  // The folder watch program, which only a Mac builds and watches through.
+  "src/core/folderWatch.integration.test.ts",
   // Native same-group fork/exec, macOS birth identities and receipt cancellation.
   "src/core/placed/loadLine.integration.test.ts",
   // The fork's crew programs at utility QoS, read through macOS's taskpolicy and ps.
@@ -66,6 +74,8 @@ export const MAC_UNIT_FILES = [
   "src/core/placed/diskBrake.integration.test.ts",
   // macOS's own record of which app a program was started for, which the task close reads.
   "src/core/placed/startingApps.integration.test.ts",
+  // The guard's reading, wake and end of a server macOS paused (task_suspend, pid_suspend).
+  "src/core/silence/guardProcess.integration.test.ts",
   // Idle disk diagnosis samples native Mac process identities only on demand.
   "src/core/placed/diskWatch.integration.test.ts",
   // The cleanup looks' process reads on a Mac: BSD ps, whose comm column shows a

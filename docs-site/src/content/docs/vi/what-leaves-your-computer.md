@@ -133,6 +133,13 @@ Việc này diễn ra bất kể công tắc **Chẩn đoán** đang thế nào,
 Bạn cũng có thể tự nhấn **Kiểm tra bản cập nhật**.
 Xem [Cập nhật và gỡ bỏ Infinitary](/vi/update-and-remove/).
 
+## Bảng và quy trình được chia sẻ {#shared-panels-and-runbooks}
+
+Mỗi ngày một lần, Infinitary đọc danh sách công khai các bảng và quy trình mà mọi người chia sẻ, một tệp duy nhất trên GitHub, và đọc lại khi bạn yêu cầu thêm một mục.
+Yêu cầu này giống nhau trên mọi máy tính: không mang theo tài khoản, ID hay số đếm nào, cũng không có gì về bạn hay công việc của bạn.
+GitHub thấy địa chỉ internet nơi yêu cầu được gửi đi, như mọi trang web khác.
+Khi bạn yêu cầu thêm một mục trong danh sách, các tệp của nó đến từ kho công khai của tác giả trên GitHub.
+
 ## Đọc chính tả {#dictation}
 
 Đọc chính tả chuyển giọng nói của bạn thành chữ ngay trên máy tính của bạn.
@@ -143,7 +150,8 @@ Mỗi máy tính có phím đọc chính tả, công tắc và mô hình giọng
 ## Cuộc gọi với thuyền phó của bạn {#calls-with-your-first-mate}
 
 Cuộc gọi là lần duy nhất giọng nói của bạn rời khỏi máy tính của bạn.
-Trong lúc một cuộc gọi do bạn bắt đầu đang diễn ra, những gì bạn nói, tiêu đề, nội dung và các lựa chọn của thẻ trước mặt bạn, cùng các câu trả lời bằng lời của thuyền phó sẽ được gửi đến mô hình giọng nói trực tiếp bạn đã chọn, bằng đăng nhập hoặc khóa của chính bạn: đến xAI với Grok Voice, Google với Gemini, OpenAI với GPT-Live và GPT-Realtime, Amazon với Nova Sonic, hoặc OpenRouter, rồi OpenRouter chuyển tiếp đến xAI.
+Trong lúc một cuộc gọi do bạn bắt đầu đang diễn ra, những gì bạn nói, tiêu đề, nội dung và các lựa chọn của thẻ trước mặt bạn, tiêu đề, tên tác vụ và mã khóa tác vụ của từng thẻ đang mở, cùng các câu trả lời bằng lời của thuyền phó sẽ được gửi đến mô hình giọng nói trực tiếp bạn đã chọn, bằng đăng nhập hoặc khóa của chính bạn: đến xAI với Grok Voice, Google với Gemini, OpenAI với GPT-Live và GPT-Realtime, Amazon với Nova Sonic, hoặc OpenRouter, rồi OpenRouter chuyển tiếp đến xAI.
+GPT-Live, vốn chỉ nói chuyện, không nhận danh sách các thẻ đang mở của bạn.
 Việc chọn một mô hình cũng thực hiện một cuộc gọi thử ngắn, gửi những lời cố định chứ không phải giọng nói của bạn.
 Không có gì được gửi đi cho đến khi bạn chấp nhận màn hình phê duyệt của nhà cung cấp đó trong Cài đặt → **Trí tuệ** → **Giọng nói trực tiếp**.
 Cuộc gọi từ điện thoại hoặc máy tính bảng của bạn gửi giọng nói của bạn đến máy tính của bạn qua cùng kết nối với mọi việc khác của thiết bị đó ([Các máy tính khác và điện thoại của bạn](#your-other-computers-and-your-phone)), rồi máy tính của bạn gửi tiếp đi.

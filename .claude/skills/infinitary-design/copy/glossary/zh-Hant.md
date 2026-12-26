@@ -49,6 +49,7 @@ Words the person meets on GitHub follow what Taiwan's developers and Microsoft's
 | budget (an account's spending budget) | 預算 / 支出預算 | An amount in US dollars per day, week or month; kept apart from 額度 (a plan's allowance). |
 | builder (the crewmate whose change a review reads) | 建置者 | The crewmate whose change a review reads; 建置者的供應商. |
 | built in place | 就地建置 | Taiwan writes 建置 for build, not 構建. |
+| cache mark (what Short adds to a prompt so Claude behind a gateway caches it) | 快取標記 | |
 | Calendar, Drive, Docs, Sheets (Google's products) | 日曆、雲端硬碟、文件、試算表 | Google's own Taiwan names; Gmail stays Gmail. |
 | call (a voice call with the first mate) | 通話 | Kept apart from 呼叫, one request an integration sends. |
 | call (one request an integration action sends) | 呼叫 | 「停止了這次呼叫」. |
@@ -188,6 +189,7 @@ Words the person meets on GitHub follow what Taiwan's developers and Microsoft's
 | On demand / Hard / Normal / Simple (a task's level), Difficulty | 隨需 / 困難 / 普通 / 簡單, 難度 | How hard the task is, never a reasoning word; On demand is the level the person asks for. |
 | Only this time (secrets approval button) | 僅此一次 | Gives the secret to one run. |
 | out of reach | 連絡不上 | Avoids 離線 (offline) and 斷線 (disconnected). |
+| Override (a merge card's state where your words pass a hold) | 越過暫緩 | Names what your words do: pass a hold (暫緩). |
 | Overruled (the Wrapped number) | 推翻建議 | |
 | pace (the crew's work, to a budget) | 控制工作節奏 | 依你設定的金額控制工作節奏. |
 | panel | 面板 | Counter 個. |
@@ -271,6 +273,7 @@ Words the person meets on GitHub follow what Taiwan's developers and Microsoft's
 | sign-in / sign in | 登入 | Taiwan's word; 登錄 is mainland. |
 | skills (an agent's) | 技能 | |
 | squash (the host's merge method) | 壓縮合併 | |
+| Stable, Alpha (the update channels) | 穩定版、Alpha 版 | Quoted in a sentence: 「穩定版」管道. |
 | standing direction | 長期指引 | A direction meant to last; 指引 alone where the context is clear. |
 | standing reply (your words kept on a task, which pass its holds) | 有效回覆 | |
 | start | 開始 | Standard. |
@@ -329,5 +332,6 @@ Words the person meets on GitHub follow what Taiwan's developers and Microsoft's
 | worktree (never said) | 工作副本 | Never 工作樹. |
 | Wrapped (the Usage view) | Wrapped | The feature's name, never translated. |
 | yes (a person's yes at a computer before another device drives it) | 許可 | Pairs with the 允許 button; 正在等待許可 for Waiting for a yes, 結束全部許可 for End every yes. |
+| Your asks (the task board view of your messages that started work) | 你的請求 | |
 | your plan's allowance | 方案額度 | Avoids 配額 and 速率限制 (quota, rate limit). |
 | your project | 你的專案 / 你專案的 | Possessive kept wherever English has "your". |

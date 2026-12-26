@@ -23,9 +23,11 @@ import type { DropEffects } from "@shared/tasks";
 import type { TaskTime } from "@shared/taskTime";
 import { savedShortTitle, savedTaskTitle, shortTitleRefusal } from "@shared/taskTitle";
 import type { RepetitionNotice, ToolObservation } from "@shared/toolCompletion";
+import { recordsCopy } from "../computers/recordsCopy";
 import type { BriefPart, SpawnIntent } from "../orchestrator/intentBrief";
 import { isHostRaisedShape } from "../storage/changeStore";
 import type { AppDatabase } from "../storage/db";
+import type { GuardNoteKey } from "../storage/guardNotes";
 import { withPresentationReads } from "../storage/presentationReads";
 import type { HeldRecords } from "../storage/projectedRecords";
 import type { ProjectRecord, ProjectStore } from "../storage/projectStore";
@@ -38,6 +40,7 @@ import type {
   TaskEventActor,
   TranscriptMarks,
 } from "../storage/taskEventStore";
+import { pointTasksAtFolder } from "../storage/taskFolders";
 import type { MarkerMatch, MarkerSetter } from "../storage/taskMarkerStore";
 import type {
   PartCounts,
@@ -665,6 +668,11 @@ export class TaskService {
     return this.writer.store.shapes.movingOffComputer(computerId);
   }
 
+  /** The tasks with a copy of their folder on a computer they left (`TaskOwnedShapeStore.withLeftCopies`). */
+  withLeftCopies(): string[] {
+    return this.writer.store.shapes.withLeftCopies();
+  }
+
   /** Closed plans whose declared chain was never filed nor reminded of. */
   listUnfiledPlans(): TaskRecord[] {
     return this.writer.store.listUnfiledPlans();
@@ -823,7 +831,7 @@ export class TaskService {
   }
 
   /** Whether one of the task's notes holds `value` under `key` in its data, decoding none of its history. */
-  hasNoteWith(id: string, key: string, value: string | number): boolean {
+  hasNoteWith(id: string, key: GuardNoteKey, value: string | number): boolean {
     return this.writer.events.hasNoteWith(id, key, value);
   }
 
@@ -1019,6 +1027,30 @@ export class TaskService {
     return (
       record.status === "active" &&
       (record.activity === "idle" || record.activity === "interrupted" || Boolean(record.deviceId))
+    );
+  }
+
+  /**
+   * A resumable task with no saved conversation whose start finished: its
+   * next open is a new conversation. One still starting has its own open under
+   * way, one that never started waits for its start, and one whose record names
+   * no folder has nowhere to open.
+   */
+  static opensUnsaved(record: TaskRecord): boolean {
+    return (
+      record.kind === "work" &&
+      record.status === "active" &&
+      !record.sessionFile &&
+      (recordsCopy(record) || record.repoDir !== "") &&
+      (record.activity === "idle" || record.activity === "interrupted")
+    );
+  }
+
+  /** Whether a task with no crewmate here can open a conversation: its saved one, or a new one. */
+  static canOpen(record: TaskRecord): boolean {
+    return (
+      TaskService.isResumable(record) &&
+      (Boolean(record.sessionFile) || TaskService.opensUnsaved(record))
     );
   }
 
@@ -1348,6 +1380,25 @@ export class TaskService {
   /** The tasks a move of repositories would take along (INF-5005), oldest first; nothing is written. */
   tasksJoining(move: Parameters<typeof tasksJoining>[1]): TaskRecord[] {
     return [...tasksJoining(this.writer.store, move).values()];
+  }
+
+  /**
+   * A project's folder moved: every task of it that names `from` names the
+   * path the project's own row was saved with (`save`), in that same write,
+   * so a refusal or a stop between the two leaves both as they were. A folder
+   * can be spelled several ways, and the next move finds these rows by the
+   * one spelling the project holds.
+   */
+  followFolder<T extends { path: string }>(repoId: string, from: string, save: () => T): T {
+    let moved: string[] = [];
+    const saved = this.writer.write(() => {
+      const project = save();
+      moved = pointTasksAtFolder(this.writer.db, repoId, from, project.path);
+      return project;
+    })();
+    // No row the board shows names the folder, so its readers hear nothing; only kept records do.
+    this.writer.store.forget(moved);
+    return saved;
   }
 
   /**

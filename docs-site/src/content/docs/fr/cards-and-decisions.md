@@ -229,7 +229,7 @@ Elle marche de la même façon dans une carte passée, dans [toute la conversati
 
 ## Liens dans une carte {#links-in-a-card}
 
-Une adresse web dans une carte s’ouvre dans votre navigateur par défaut quand vous cliquez dessus, la touchez ou appuyez sur Entrée.
+Une adresse web dans une carte s’ouvre dans votre navigateur par défaut quand vous cliquez dessus, cliquez dessus avec le bouton du milieu, la touchez ou appuyez sur Entrée.
 Cela vaut aussi pour une adresse qu’un membre d’équipage a écrite en texte simple, comme une étape qui dit d’ouvrir une page de connexion, sur votre ordinateur et sur votre iPhone ou iPad.
 Cela concerne les adresses qui commencent par https://, et les adresses http:// de votre propre ordinateur.
 Une longue adresse passe à la ligne dans la carte.
@@ -278,6 +278,12 @@ Quand les mots de la carte ont besoin de la place, deux fichiers ou plus se repl
 Un PDF, un enregistrement, une image ou un son a aussi **Voir**, qui l’ouvre dans la visionneuse de l’app par-dessus la fenêtre : tournez les pages ou zoomez dans un PDF avec les flèches et + ou -, lisez un enregistrement avec Espace, enregistrez-le de là et appuyez sur Échap pour fermer.
 Un fichier de la modification vient de la version proposée, et la ligne indique quand un fichier a été créé à partir d’une version précédente.
 
+**La demande de tirage de quelqu’un d’autre.**
+Une carte de fusion sur une demande de tirage ouverte par quelqu’un d’autre dit à qui elle est dans sa ligne du haut, par exemple **Demande de tirage de @octo-crew**.
+Tout le reste s’affiche comme pour les vôtres.
+Si son auteur l’a proposée avec la revue minutieuse d’Infinitary, la ligne Revue montre son relevé, que l’app lit dans la description de la demande et ne peut pas confirmer ; la revue de votre propre équipage passe toujours en premier.
+Si son relevé couvre déjà la version proposée, **Revoir minutieusement** redemande avant de lancer une autre revue.
+
 **Les boutons.**
 **Fusionner la demande de tirage** la fusionne, **Revoir minutieusement** demande d’abord une revue indépendante, et **Abandonner** demande confirmation avant de terminer la tâche sans fusion.
 Votre travail reste enregistré.
@@ -300,6 +306,10 @@ La carte revient une fois la critique arrivée et le planificateur y a répondu,
 Une ligne Critique en bas de la carte, juste au-dessus de ses boutons, dit où en est la critique : elle compte ses remarques selon leur gravité, et le planificateur révise la même carte : il change le plan là où il est d’accord, te demande là où seul ton choix tranche, et replie les remarques dans la carte.
 Une fois le plan changé, le bouton devient **Critiquer à nouveau**.
 Décider automatiquement et le balayage ne l’appuient jamais.
+
+**Critiquer** et **Revoir minutieusement** ont chacun une petite flèche à côté de leurs mots qui choisit le modèle qui fait la revue.
+**Auto**, le réglage par défaut, laisse l’app choisir comme avant ; un niveau ou un modèle que tu choisis s’affiche dans le bouton, comme **Critiquer avec Grok 5 Heavy**, et ne lance rien tant que tu n’appuies pas sur le bouton.
+Choisis de nouveau **Auto**, ou appuie sur Suppr sur la flèche, pour l’effacer.
 
 ## Ce que vous seul pouvez faire {#things-only-you-can-do}
 

@@ -368,6 +368,7 @@ The switch hung left of the pager (design skill `CardStack.prompt.md`, "The view
 A segment runs `showView`: List shows the resting list (`showList` while the saved look is the list, from the conversation too, else `setCardView`), and either way leaves the conversation and forgets the card a tile opened; Stack shows the stack (`setCardView`, or closing the conversation over it), and Conversation opens it, or brings it back over the card a tile opened (`returnToConversation`).
 `views.left` and `views.right` show the view beside the lit one in the row, and stop at either end; ⇧⌘U (`cards.view`) still switches the saved look between list and stack, and `firstmate.reply` shows the conversation.
 While the conversation is shown, `CardLayer` draws it as an entry of the stage (`conversationStageEntry`), so Find, the window's parts, maximize and the reading place work as on a card; the pager shows the count of cards in place of its arrows, the stage prepares no successor and draws no peeks, an arrow steps to the stack at the entry it held, and the stack's shown entry stays new.
+The New badge and its command use the stack's unread order but exclude no card as already shown, since the conversation covers them all.
 Each change of view is stamped by the action that made it (`ViewMove`, `stackActions.ts`), and `useViewTurn` (`stage/viewTurn.ts`) plays only the change its own action made: the switch, its keys, the strip, an arrow and Esc out of the conversation slide by the row's order, `--move-page` over `--dur-page`, the way paging does; an entry a conversation tile opened and its return move by Depth (`viewStageMove`, `stageMoves.ts`); a change no action stamped, such as a card leaving, keeps the stack's own move.
 A slide to or from the resting list moves the list and the presentation shell past each other (`slideList`), with their Depth transitions off for that change; the shell coming in holds unseen at its first frame until its entry is ready, so the drawing that stood behind the list never shows.
 Reduced motion makes every move a cut.
@@ -416,7 +417,9 @@ When asked, the first mate changes `card-view` on the computer the captain uses 
 In one view after the initial read, a changed view in the core's look takes the same `switchCardView` step as the switch, closing the conversation and revealing the list over a focused card when there are enough entries, without saving again.
 Side by side, the change keeps the choice for a narrower window and leaves the columns in place, except that asking for the list in two columns replaces the conversation when the list fits.
 An unchanged view leaves an open card alone, and the card overlay always keeps the stack.
-The list (`stage/CardList.tsx`) draws a fixed 48 px head ("Waiting on you" and a top-right Put every card aside minus that runs `putEveryCardAside` with `cards.minimize-all`'s key hint and reminder), then `listLines`: the entries `stackOf` returns, in its order (scrolling under the head), then the cards put aside (`cardsPutAside`) folded at its foot, newest first, scrolling past four rows when open.
+The list (`stage/CardList.tsx`) draws a fixed 48 px head ("Open cards" and a top-right Put every card aside minus that runs `putEveryCardAside` with `cards.minimize-all`'s key hint and reminder),
+then `listLines`: the entries `stackOf` returns, in its order (scrolling under the head), then the cards put aside (`cardsPutAside`) folded at its foot, newest first,
+scrolling past four rows when open.
 Show every card (`cards.show-all`, no default key) and the Tasks panel's Show all on Waiting on you (`point.showAllCards`) run `showEveryCard`: the window goes home and the one bring-back (`bringBackEveryCard`, as ⌥⇧⌘M runs it) brings back every card put aside that the project focus lets through, on the first mate's computer, once, leaving the saved Stack or List choice as it is; the focus still holds other projects' cards back from this window.
 The whole surface keeps within `min(60vh, 528px)` and the stage's card cap (`CARD_MAX_HEIGHT`), so on a short window it never reaches the pager under it.
 Every row takes the surface's columns as a subgrid, so the key column is as wide as the widest key drawn, at least 72 px: a first mate row's projects stay whole, every title starts in line, and a card put aside widens nothing while its fold is closed.
@@ -475,7 +478,15 @@ as they always did,
 so a view that runs to the window's foot covers no header and F6 lands on none out of sight.
 A task's browser walks the same stage (`requestPlacement`), and a task record, a past card, a panel's card and the conversation take `maximizedPlacement` as a card does.
 The stage's own fold for a Wide or Full card (`WIDE_CARD_ROOM`) is unchanged, so at 1,440px a Full card keeps the panels on the stage while a maximized one folds them.
-The layer then hangs 16px under the top bar instead of centring on `STAGE_TOP`, and sets `--card-max-height` (the window less the top bar, 32px of air and the pager's 40px lane) for everything inside it, so every card's cap (`CARD_MAX_HEIGHT`) and the task browser's page room read it; the shown entry also sets `--card-floor`, which its outer surface's floor (`cardFloor`) reads, so a short card fills the room.
+The layer then hangs 16px under the top bar instead of centring on `STAGE_TOP`,
+and sets `--card-max-height` (the window less the top bar,
+32px of air and the stack's 40px lane whenever the stack draws one,
+for the pager or the view switch,
+`drawsLane` in `design/cards/CardStack.tsx`) for everything inside it,
+so every card's cap (`CARD_MAX_HEIGHT`) and the task browser's page room read it;
+the shown entry also sets `--card-floor`,
+which its outer surface's floor (`cardFloor`) reads,
+so a short card fills the room.
 `html[data-card-maximized]`, which a maximized Settings card never sets ("Settings on the stage"), hides the main message and its notices (`design/styles.css`), which keep their state; the rails stay drawn unless the fold hides them, so F6 and the window's parts reach the open panels.
 A rail lifted above the main message (`data-rail-lifted`) never stands beside a maximized card: the input shares a rail's columns only in a window whose room between the panels is far under 1,040px, where the panels fold.
 A maximized view still covers the side-by-side columns, and the Esc that restores it brings them back.

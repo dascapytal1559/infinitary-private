@@ -1,6 +1,5 @@
 import { PANEL_READ_NAMES } from "@shared/personal/manifest";
 import { RISK_DIMENSIONS, RISK_WHY_MAX, RISK_WORDS } from "@shared/risk";
-import { SQL_VIEWS } from "@shared/sql";
 import { type AppToolWordsMode, appTool } from "../axi/appToolWords";
 
 /** The acknowledgement clause shared by the report fields and card guidance. */
@@ -147,7 +146,12 @@ const CARD_AUTHORING_PARTS: readonly InstructionPart[] = [
   // The first mate reads it in its composition guide, before a card that brings
   // its own script, style or canvas: its fixed context has no room (INF-2715).
   composing(
-    "Any body may bring its own <style>, classes, <canvas> and an inline <script> (no src), which may add behavior, including inf.action(id, value) for a declared action, and loads nothing.",
+    "Any body may bring its own <style>, classes, <canvas> and an inline <script>, which may add behavior, including inf.action(id, value) for a declared action, and loads nothing.",
+  ),
+  // INF-17658's plan, section 3: the captain asked for tracking by the card's own
+  // code, as a website's code does it, so a card names its library and its files.
+  composing(
+    'A body may name a code library as <script src="path.js"></script>, one self-contained classic script (no import or export, module, async or defer), and a binary file, such as an engine\'s .wasm or a model, as <script type="application/octet-stream" src="path"></script>, whose bytes a script reads with await inf.bytes(src), an ArrayBuffer. The app replaces each path as it keeps the card, so give a block an id and pass document.getElementById(id).getAttribute("src"), never the path you wrote. Paths are named as a picture\'s is; each file is at most 16 MB and counts in the card\'s 64 MB. A body naming a binary file may run WebAssembly, on the page itself: the network, workers and eval stay refused, so hand a library its engine and model as bytes, never a URL. MediaPipe Tasks Vision (Apache 2.0) is one tested tracker of a face, hands or a body: its engine loader and its vision bundle as classic scripts, the engine and the model as binary files, the model\'s bytes as modelAssetBuffer, a Uint8Array, delegate CPU, { wasmLoaderPath: "", wasmBinaryPath: "engine.wasm" } as its file set (neither is loaded), WebGL on the reader\'s device, and before each tracker is made ModuleFactory set again to the loader\'s and Module set to { instantiateWasm: (imports, done) => { WebAssembly.instantiate(engine, imports).then((made) => done(made, engine)); return {}; } }, engine being WebAssembly.compile\'s answer for the bytes. An older window or phone draws only the body\'s markup, so write it to read without them.',
   ),
   'A <button data-inf-draft="words"> starts the captain\'s message with its words on their press.',
   // Outside request #501 (INF-11793's plan, part block-copy): a drafted email the
@@ -250,7 +254,7 @@ export const FIRSTMATE_FIGURES_GUIDE = renderInstructions(CARD_AUTHORING_PARTS, 
  */
 export const FIRSTMATE_COMPOSITION_GUIDE = [
   renderInstructions(CARD_AUTHORING_PARTS, "composition"),
-  'For you, a picture, demo, sound, font or data file is named by its absolute path in the evidence folder of a task the card names in task_id or related, never a working-copy path; emit_card\'s files saves one for the captain. Show a demo as <figure data-inf-demo="path.mp4"><img src="poster.png" alt="what it proves"><figcaption>action and result</figcaption></figure>, a frame from it as poster, and a sound clip as <figure data-inf-sound="path.m4a"><figcaption>what it says</figcaption></figure>. A script reads live app data only through the reads and sql views emit_card declares, passed again on each revision; write each value it fills as static markup too, so a view that mounts the card without reads still shows it.',
+  'For you, a picture, demo, sound, font, data file, code library or binary file is named by its absolute path in the evidence folder of a task the card names in task_id or related, never a working-copy path; emit_card\'s files saves one for the captain. Show a demo as <figure data-inf-demo="path.mp4"><img src="poster.png" alt="what it proves"><figcaption>action and result</figcaption></figure>, a frame from it as poster, and a sound clip as <figure data-inf-sound="path.m4a"><figcaption>what it says</figcaption></figure>. A script reads live app data only through the reads and sql views emit_card declares, passed again on each revision; write each value it fills as static markup too, so a view that mounts the card without reads still shows it.',
 ].join("\n");
 
 /**
@@ -528,7 +532,7 @@ export const CLAUDE_TOOL_DESCRIPTION_CAP = 2_048;
  * notes read (`RISK_WORDS`). Only a crewmate's schema carries it.
  */
 const RISK_PARAM = [
-  `Required on your own change's merge card, allowed on one naming a reviewed pull request, nowhere else: your assessment of the change's risk, drawn as a radar on the card and kept on the task.`,
+  `Required on your own change's merge card, allowed on one naming a reviewed pull request, nowhere else: your assessment of the change's risk.`,
   `Key each of the seven dimensions to {level, why}: a level - low, medium or high, rating the change itself, never how careful you were - and why: one plain line of at most ${RISK_WHY_MAX} characters naming the concrete reason.`,
   "The app adds no measurements; the body never repeats the assessment. Read your standing directions against it first, as your care guidance says.",
   ...RISK_DIMENSIONS.map((dimension) => {
@@ -646,7 +650,7 @@ export const CARD_PARAMS = {
    * same reads a custom panel's manifest names, through the same bridge.
    * Top-level parameters, so a Claude crewmate reads them whole.
    */
-  reads: `Optional: live app data this card's own script may read while the card is open, as a custom panel's manifest names it. inf.subscribe(read, args, onValue, onError?) answers only a read listed here, one of ${PANEL_READ_NAMES.join(", ")}. Write each value the script fills as static markup too, so a view that mounts the card without reads still shows it. Name only what the body draws. A revision passes the list again; a closed card keeps what it last drew.`,
+  reads: `Optional: live app data this card's own script may read while the card is open, as a custom panel's manifest names it. inf.subscribe(read, args, onValue, onError?) answers only a read listed here, one of ${PANEL_READ_NAMES.join(", ")}. Write each value the script fills as static markup too, so a view that mounts the card without reads still shows it. Name only what the body draws. A revision passes the list again.`,
   /**
    * The first mate's three (docs/live-prototype-security.md, "Who may
    * declare"): a few words each, since its fixed context pays for every one
@@ -658,7 +662,7 @@ export const CARD_PARAMS = {
   firstmateSql: "Published views its script may query through the sql read while open",
   firstmateFiles:
     "Files to save, by absolute path in the evidence folder of a task in task_id or related, as body pictures",
-  sql: `Optional: views of the app's record this card's script may query, from ${SQL_VIEWS.join(", ")}, through inf.subscribe("sql", { sql, params }, onValue). Passed again on each revision, as reads.`,
+  sql: `Optional: views of the app's record this card's script may query, v_feed_v1 or one \`${appTool("sql", "commands")} --help\` names, through inf.subscribe("sql", { sql, params }, onValue). Passed again on each revision, as reads.`,
 } as const;
 
 function pinnableSentences(text: string): string[] {

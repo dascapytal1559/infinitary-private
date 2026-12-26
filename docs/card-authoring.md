@@ -123,7 +123,7 @@ Every merge of a pull request or branch is asked on one card, the merge card (IN
 The host writes that card's buttons (captain lock 3, `CrewmateCards.withCompletionActions`): the merge labelled for the task's posture; the discard (`danger`, `settle discard`) beside it only when the merge closes the task and drops its own working copy; Not now beside any other merge; and Review carefully below Careful.
 With autonomy on, the app authorizes the merge from the card as it goes up and the card shows the merging line instead of buttons, unless the crewmate declared `asksFirst`, a standing direction's reason for the captain to decide (`docs/forge.md`, "A requested merge").
 Every merge card's strip ends with the host's line on whether its click closes the task: "Merging closes this task" for `after: close`, "The task continues after this merge" for `after: continue` (`withMergeClosesLine`, INF-2490).
-The stage draws that line at the left end of the card's buttons row, beside the buttons it describes ("The host's settle facts" below).
+The stage says the first, the usual end, when the merge button is rested on, and draws the second before the card's buttons ("The host's settle facts" below).
 A closing merge says the task continues too while a question or another pull request on the task is open, and changes back when that clears (INF-2525; `docs/forge.md`, "A requested merge").
 A crewmate's card rule tells it to settle its open questions before it raises the merge card; nothing refuses the card, and the line above catches a miss (the captain's answer "words" on INF-2525).
 A review that skips the branch rules labels it Merge, skipping the rules, or Merge with failed checks when it skips no rule, and after the lint the host adds what the click does at the end of the body (`.inf-call`): the version, every rule it skips, every failed check and each rule set the sign-in is exempt from (`docs/forge.md`, "A merge past the branch rules").
@@ -192,7 +192,17 @@ At the author's close-out, a crewmate's turn end or the first mate's, the card r
 A card no author can be woken for comes back at once: the app's own cards, a crewmate's card whose task refuses the steer, or the first mate's card while it cannot answer.
 A restart closes every author out, so a card held this way reaches the stage when the app starts again.
 The card comes back with what the captain left on it, as Put aside keeps it (INF-13176's plan, part put-off-keeps-picks; #578 asked that a put-off card keep "the answers they had started").
-The put-off keeps it as `draft` (`keptCardDraftSchema`): a click's sent answers, without the field's words, which went to the author with the click, and without a skipped question's Default; a put-off by the captain's reply keeps the card's whole draft, its picks, field words and queued notes, read before the write that resolves the card deletes it (`CardDrafts.kept`).
+The put-off keeps it as `draft` (`keptCardDraftSchema`):
+a click's sent answers,
+without the field's words,
+which went to the author with the click,
+and without a skipped question's Default,
+and the model picked on its review button;
+a put-off by the captain's reply keeps the card's whole draft,
+its picks,
+field words,
+queued notes and that model pick,
+read before the write that resolves the card deletes it (`CardDrafts.kept`).
 Every raise, at its moment or on the captain's word, writes it as the new opening's draft (`CardDrafts.giveBack`), over any Recommend defaults pick the raise made, so every window and phone reads it with the card's new opening ("Unsent picks follow you").
 The put-off has no timer or sweep of its own: the moment is whatever Automation can wait for, the captain's ruling that Automation's events are the moments.
 A task's close is awaited whatever closed it, because a close is how a dependency between tasks is said everywhere else; a merge closes its task, and a dropped task brings the question back to the captain just the same.
@@ -207,7 +217,7 @@ The captain's words can put a card off too: when their reply under a card asks t
 ## The host's settle facts
 
 On any card carrying a `settle` effect, and on the story note of a task that merges on its own (INF-1219, "Work that closed without the captain's click"), the host appends its own fact strip (`SettleFacts.strip`, captain ruling D4 of the v2.0 audit; the fact strip of v2.7, rebuilt as a status line by INF-3709's plan after the captain found its eleven equal cells too much, with no arrangement).
-The strip is at most two parts, each the card's full width: the status line, and under it what needs the captain.
+The strip is at most two parts: the status line, and under it what needs the captain.
 - The status line holds one state per fact the task has: its checks (`checks`), each requested run the app watches (`run`), the batch check (`batch`), a review (`review`), the review the pull request's host requires (`approval`, `docs/forge.md`, "A review the host requires"), the captain's override (`override`) and each section of the offered change's story whose runbook gives it a foot state, a runbook's section drawn from a host record included (`section`, `docs/forge.md`, "A section").
   Each state is a `StatusDot`-language mark and its words on one line.
   The line sorts them failing, warning, running or waiting, passed (`SETTLE_LEVELS`, `src/shared/cards.ts`, each state's `data-level`), and a failing or warning state reads in the primary text color.
@@ -217,30 +227,51 @@ The strip is at most two parts, each the card's full width: the status line, and
   Words on rest ride the state's `title` for the pointer.
   For the keyboard a state with such words is a Tab stop, by itself or through the link its words hold, and while it holds focus the same words show on a line under the states (`data-rest`), which never moves the reference.
   At the line's far end stands the reference, in quiet mono: the project (or "Default workspace"), the PR number as a link for the change the card offers (its completion offer or merge review, else the task's current change), the lines the offered change adds and deletes (`+128 −42`, with `+128 added · −42 deleted` on rest, INF-820; omitted for a card whose target is not the task's current change so it never shows another change's counts), and the task's effective care only when it is not Default (`Quick care`, `Careful care`, including a per-task ask).
+  On a card about someone else's pull request,
+  its author's own Infinitary Careful record fills the Review state the crew's own review leaves empty,
+  as Review passed with Careful rigor when it covers the version on offer and as passed at an earlier version when it does not,
+  and a pull request with neither reads Review none recorded;
+  the crew's own review always wins,
+  and the record sets nothing (`docs/delivery-rigor.md`,
+  "Someone else's pull request").
   The reference wraps under the states as a whole when they do not fit one line together, so no state is cut while the reference could move under it; only a state or a reference wider than the card is cut by an ellipsis, never widening the card.
   The strip names no model and no computer, because the card's top line shows both; the branch is deliberately not shown.
   The host reads the lines from git at the offered version: the head the last check reading saw, else the task's branch.
-  It counts from the recorded batch version the change builds on,
-  the nearest approved version of another task's change it is built on,
-  or the merge base with the branch work goes into,
-  the project's working branch when set (`ownChangeLines`,
+  It counts from the merge base with the branch work goes into, the project's working branch when set,
+  with the recorded batch version the change builds on and every approved version of another task's change under it merged in (`ownChangeLines`,
   `src/core/orchestrator/ownChangeLines.ts`,
-  INF-17151).
+  INF-17151;
+  `stackedBase`, `src/core/workspace/stackedBase.ts`, INF-17160).
+  So neither newer commits taken from that branch nor a rebase moves a line of theirs into the count,
+  and lines written to settle a clash with them stay in it.
+  Where that branch deleted a file the work underneath edited, or the other way round, and the change settled it by the deletion,
+  the deleted lines are not the change's.
   An approved version is one a merge approval covers in the same project,
   standing or spent by its merge,
   found among the commits under the offered version (`TaskGraph.approvedAmong`),
   whether or not the task's record names it as the version it started on;
   that recorded version counts even once its approval ended.
+  A rebase gives those commits new ids,
+  so the host also looks for the approved versions of the project's live tasks and of those closed since this one began (`TaskGraph.approvedBeside`),
+  at most 256.
+  It takes one as replayed when a commit under the change keeps its last commit's author, date and subject,
+  and merging the version there would change nothing beyond a clash the rebase settled.
+  An approved version whose merge the change already took in is left to the default branch,
+  also under another approved version built on it,
+  so work that branch later changed or removed never counts as the change's.
   A version pushed without an approval, or whose approval was withdrawn, stays in the count, since merging the change would carry it.
-  A change that took newer commits from the default branch after the approved version is counted from the merge base (`WorkspaceService.builtOnAt`).
-  For local-only work that branch is the folder's own copy, where the change merges (`docs/forge.md`, "A task's own branch"); the line naming what merging changes in the project's settings reads the same range.
+  For local-only work the default branch read here is the folder's own copy,
+  where the change merges (`docs/forge.md`,
+  "A task's own branch");
+  the line naming what merging changes in the project's settings reads the same range.
   Git uses histogram alignment for repetitive text, detects renames, and counts no text lines for binary files.
   Files the offered version's `.gitattributes` marks `linguist-generated` are counted apart and named after the written lines (`+128 −42 · +9,310 −8 generated`, with `+9,310 added · −8 deleted in generated files` on rest), so a regenerated file neither swells the count nor hides; a change that touches no generated file shows the written lines alone.
   The task keeps the count with both versions.
   For work on another computer,
   the computer holding the Git history measures the count with its revision read,
-  and measures it again from the approved version when the home finds one among the commits that read names;
-  an older build may still use the old count.
+  and measures it again when the home names approved versions for it to leave out, each with the commit its merge made.
+  The home names versions a rebase may have replayed only to a computer whose build can look for them (`replayed-line-count`);
+  an older build still counts that work.
   The lines show only while that reading is of the version on offer and are read again when that version or its base moves; an unread change shows nothing, never a zero.
   A reading that finishes after the offered version or placement changes is discarded.
   An Override state names the holds the captain's recorded words pass, and says the merge goes without live proof when they pass it (`docs/delivery-rigor.md`, "The holds").
@@ -263,8 +294,12 @@ The strip is at most two parts, each the card's full width: the status line, and
   Each refresh shares a fact strip across those revisions inside the task-read projection, keyed by strip part and target so two open merge cards targeting different pull requests on one task do not share a cached strip; a task write invalidates it, and the next refresh reads again so time wording stays current.
   The shown strip takes a refresh in place: its frame keeps the one document it was born with and the bridge rewrites only what changed (`markup`, `docs/ui-plugins.md` "Bridge v2"), so a press on its pull request link that the minute's refresh lands in still opens the pull request (FI3-1093).
   Each state and each part of the reference names its fact in `data-fact` (one of `SETTLE_FACTS`, `src/shared/cards.ts`), so a test finds a fact by what it is (`factsStrip` in `tests/e2e/stack.ts`), never by its label's words.
-  The stage lifts the strip out of the body (`splitSettleFacts`, `src/shared/cards.ts`) and shows it in a sandboxed frame of its own across the card's foot, above the buttons, so a long body never scrolls it out of view.
-  It takes the merge line out of that strip (`splitMergeClosesLine`) and draws it at the left end of the buttons row, on a line above the buttons when the row is too narrow.
+  The stage lifts the strip out of the body (`splitSettleFacts`, `src/shared/cards.ts`) and shows it in a sandboxed frame of its own in the card's foot, so a long body never scrolls it out of view.
+  A strip that is one status line starts the buttons' row when it fits there: its frame reports the width its facts take on one line (`resize`'s `line`, `src/shared/plugins/frameScript.ts`),
+  `ResponseCard` gives the strip that width, and the row wraps unless it and the buttons all fit, so a strip with more facts, or with something that needs the captain,
+  keeps the card's full width above the buttons.
+  It takes the merge line out of that strip (`splitMergeClosesLine`): that the merge closes the task is the merge button's note on rest, and that the task continues stands before the buttons,
+  on a line above them when the row is too narrow.
   A past card shows the body whole, strip last, and the phone draws the same strip with the merge line above its own buttons.
   The frame's styles still draw the labelled cells of a strip saved on a card that closed before the status line, and the cells of the app's other cards (`.inf-fact`).
   A finished code-work merge card or note opens at **Why**, then **What changed**, **Before**, **After** (contract v4.37, FI3-253); the title alone carries the answer, with no answer line before Why.
@@ -566,7 +601,8 @@ The frame does, and only the frame (`docs/live-prototype-security.md` is the sec
   The frame has an opaque origin: no storage, no cookies, and the app window and its bridge are unreachable.
 - **Only hash-pinned scripts run.**
   A body's own inline `<script>` runs on the mount path (next section), because the host hashes it where the author put it.
-  A `<script src>` never loads, a script injected at run time never executes, and `on*` handler attributes never fire - they are not pinned.
+  A `<script src>` naming a JavaScript file by path runs from the host's kept copy, pinned the same way (Code and binary files by reference, below); one naming a web address never loads.
+  A script injected at run time never executes, and `on*` handler attributes never fire - they are not pinned.
 - **Pictures by reference.**
   `img-src` admits `data:` and the host's own frame scheme, and nothing else (card pictures, phase 2).
   A picture is markup: `<img src="<path>" alt="<what it proves>">`, where the path is relative to the working copy or absolute inside the task's evidence folder (`userData/crewmates/<taskId>/evidence/`, named in the crewmate's instructions: evidence lives there so it is never committed) wherever it belongs in the body.
@@ -667,6 +703,58 @@ The frame does, and only the frame (`docs/live-prototype-security.md` is the sec
   A first mate card names one only from a task it names ("A first mate card's files", above).
   A crewmate on a computer that runs work has each file checked there and sent home before the card as a card's media (`inf:work:media`).
   A paired view and the phone read the home's copy by name (`inf:cards:data`, `docs/view.md`, `docs/ios.md`); a view or phone too old to know the verb draws the card with its script unable to read the file.
+- **Code and binary files by reference.**
+  A card's own code can bring a library and the files it needs, as a website's does: a tracker of a face, hands or a body, or a game engine.
+  `<script src="<path>"></script>` names one self-contained classic script,
+  and `<script type="application/octet-stream" src="<path>"></script>` names any binary file,
+  such as an engine's WebAssembly or a model;
+  both paths are named as a picture is.
+  At the `emit_card` boundary `verifyCardImages` refuses a path outside its homes (symlinks included) or in a protected place,
+  a missing or empty file or one that is not a regular file,
+  one over 16 MB (`MAX_CARD_LIBRARY_BYTES`),
+  and files that with the card's pictures,
+  recordings,
+  fonts and data total more than 64 MB;
+  one failure refuses the whole card and nothing is copied.
+  It also refuses a library that is not UTF-8,
+  one that does not read as a classic script,
+  and a tag that loads its file another way (`type="module"`,
+  `async` or `defer`),
+  so a library written as a module is bundled into one classic script first.
+  The host keeps each file once,
+  as data files are kept,
+  at `userData/crewmates/<taskId>/cards/<taskId>-<32 hex>.js` or `.bin` named by its own bytes,
+  and rewrites that tag's `src` (to `app-frame://code/<that name>` or `app-frame://binary/<that name>`).
+  No host of the frame scheme serves either address, so the frame loads nothing by it.
+  - A library's text goes into the served page where its tag stands,
+    behind the WebRTC guard and pinned by its hash like an inline script (`guardFrameScripts`),
+    after the reader checks the kept copy against the bytes its name carries (`cardLibraryTexts`).
+    It runs in document order with the body's inline scripts, in the same global scope; its tag's other attributes do not reach the page.
+  - A binary file is never run: the body's script reads it with `await inf.bytes(src)`, which answers an `ArrayBuffer`.
+    It passes the `src` it reads from the block's element, since keeping the card replaced the path the body was written with.
+    The reader answers only names the card's own body carries, and refuses anything else with `capability_not_granted`, or a file the home cannot hand over with `data_failed`.
+  - A body that names a kept binary file may compile WebAssembly (`'wasm-unsafe-eval'` in that frame's policy alone); a body that names only a library may not.
+    The network, workers and `eval` stay refused for every body, so a library is handed its engine and model as bytes, never as a URL, and its engine runs on the page's own thread.
+    A crewmate on a computer that runs work has each file checked there and sent home before the card (`inf:work:media`),
+    to a home whose build knows them;
+    an older home's card is refused with words saying so.
+    A paired view and the phones read the home's copy by name,
+    a piece at a time (`inf:cards:library`,
+    `docs/view.md`,
+    `docs/ios.md`,
+    `docs/android.md`);
+    a view or phone too old to know them draws the body's markup with the library absent,
+    so the markup reads without it.
+    A shared web link runs no script, so it carries none of these files (`docs/card-links.md`).
+    MediaPipe Tasks Vision (Apache 2.0) is one tested tracker:
+    its engine loader and its vision bundle,
+    each as one classic script,
+    with its engine and one model per task as binary files,
+    on the CPU delegate.
+    It reads a picture through WebGL even there, so a device without WebGL shows the card with the tracker's own error.
+    Its loader reads no `Module.wasmBinary`, so the card compiles the engine's bytes itself and hands them over through `Module.instantiateWasm`,
+    set again with `ModuleFactory` before each tracker, since the bundle clears both as it makes one.
+    Its bundle also tries to send a usage log over the network, which the frame's policy refuses without stopping the tracker.
 - **Parts by reference.**
   Code that many cards repeat, such as the architecture map part's, is the app's own: a body names it with an empty `<script data-inf-part="map"></script>`, written exactly so, instead of carrying the code.
   Every reader - the window, a view of another computer and the phone - puts its own build's style and script for that part in its place when it builds the body's markup (`withAppParts`, `src/shared/appParts.ts`), before the body's scripts are hashed, so the part runs as if the body carried it and its code never counts toward the body's size.
@@ -830,6 +918,10 @@ The vocabulary beyond plain text:
 - Fonts: a preview's `@font-face` naming a WOFF2, WOFF, TTF or OTF file in the working copy or the evidence folder, which the host checks, loads and serves (Fonts by reference, above).
   Nothing else loads.
 - Data: a `<script type="application/json" src>` naming a JSON file in the working copy or the evidence folder, which the host checks and keeps and the body's script reads through the bridge (Data by reference, above).
+- Code and binary files:
+  a `<script src>` naming one classic JavaScript file,
+  and a `<script type="application/octet-stream" src>` naming a binary file the body's script reads as bytes (Code and binary files by reference,
+  above).
 - Parts: an empty `<script data-inf-part="map"></script>` naming one of the app's own parts, whose code every reader puts in its place (Parts by reference, above).
 - A tradeoff: a `<table data-inf-tradeoff>` under a question's options, which every reader draws as a chart (The tradeoff chart, below).
 - Old and new wording: a `<figure data-inf-wording>` holding a `<blockquote data-inf-before>` and a `<blockquote data-inf-after>`, which every reader draws marked (Old and new wording, above).
@@ -860,15 +952,29 @@ A past card keeps its starters and its Copy working, since talking to the first 
 
 ### Scripting
 
-A body may carry inline `<script>` elements, in any card.
-A script is for behavior - drawing a `<canvas>`, toggling a view, wiring a control to a declared action - never for loading anything: a `<script src>` never runs, and `fetch`, external images, workers, and every other network path fail under the frame policy.
+A body may carry inline `<script>` elements, and name a code library by path (Code and binary files by reference, above), in any card.
+A script is for behavior - drawing a `<canvas>`,
+toggling a view,
+wiring a control to a declared action - never for loading from the web:
+`fetch`,
+external images,
+workers,
+and every other network path fail under the frame policy.
 
 - The body's inline scripts stay where they are written and run in document order, each pinned by its own hash.
   They share the frame's one global scope, so do not declare the same name twice across scripts; a syntax error stops that script alone.
 - Scripts run when the card is first shown, after its whole markup is read, as if each were `defer`.
   The app may load a card's page before it is shown and holds its scripts and its CSS and SVG animations until then, so nothing of the card's own plays unseen.
   A `DOMContentLoaded` or `load` listener a script adds still runs once; `document.write` does not work.
-- The bridge is `window.inf`: `inf.action(id, value?)` raises a declared action (the same ids as the card's `actions`; anything else is refused, and a value may be 4KB); `inf.theme` is the current theme and `inf.onTheme(listener)` fires when it changes - read token colors from `getComputedStyle(document.body)` again then; `inf.data(src)` answers the text of a data file the body names (Data by reference, above).
+- The bridge is `window.inf`:
+  `inf.action(id, value?)` raises a declared action (the same ids as the card's `actions`;
+  anything else is refused,
+  and a value may be 4KB);
+  `inf.theme` is the current theme and `inf.onTheme(listener)` fires when it changes - read token colors from `getComputedStyle(document.body)` again then;
+  `inf.data(src)` answers the text of a data file the body names (Data by reference,
+  above),
+  and `inf.bytes(src)` the bytes of a binary file it names (Code and binary files by reference,
+  above).
   A card, the crewmate's or the first mate's, may also read live app data while it is open: `inf.subscribe(read, args, onValue, onError?)` answers the reads its `emit_card` names in `reads` (a custom panel's list) and the `sql` read over the views it names in `sql`, and nothing else; a closed card stops updating and keeps what it last drew (`docs/ui-plugins.md`, "A card's reads").
   A button that starts the captain's message needs no script: `data-inf-draft` (above) is the bridge's own.
   Height follows the document on its own; there is nothing to call to resize.
@@ -882,6 +988,7 @@ A script is for behavior - drawing a `<canvas>`, toggling a view, wiring a contr
   It may start on arrival, a press or a drag, and may play once or loop; it reads `--dur-med` or `--dur-slow`, which the frame zeroes under reduced motion, so every move is then a cut and a loop or arrival motion rests on its resting markup; a duration written into the script is not zeroed (Figures, below).
 - A script that never yields (a tight loop, an animation that blocks) is stopped after a few seconds: the body shows "This card stopped responding." with a Retry, and the rest of the app is unaffected.
 - When too many cards with scripts are already open, the body says so and offers a Retry, which works once one of them closes.
+- When a code library the body runs cannot be read, as when a window is out of reach of the computer that keeps it, the body says its code could not be loaded and offers a Retry.
 - Body size, script included, is capped at 64KB; an app part the body names by reference does not count (Parts by reference, above).
   A body the app builds from a saved story can still be larger than the window's mount takes (`FRAME_TEMPLATE_MAX_BYTES`): it then opens with its words, tables, pictures and still drawings, its scripts off, under one line saying its drawings are off, with no Retry (`cardBodyVehicle`).
 - A card title longer than a mount takes (`FRAME_TITLE_MAX`) is shortened with an ellipsis for the served page; the card's own heading keeps the whole title.
@@ -1277,11 +1384,23 @@ INF-924 made that box and the reply row one field, on the captain's Approve and 
 
 ### Unsent picks follow you
 
-The first mate's computer keeps each open card's unsent draft - the body's picks by question, the words in the card's own field and its queued notes - for every window that shows the card, the window on that computer included (INF-5446, the captain's ask: answers selected on a card show up on other devices too, like when the card is not finished).
+The first mate's computer keeps each open card's unsent draft - the body's picks by question,
+the words in the card's own field,
+its queued notes and the model picked on its review button's menu (`docs/delivery-rigor.md`,
+"Choosing the model that reviews") - for every window that shows the card,
+the window on that computer included (INF-5446,
+the captain's ask:
+answers selected on a card show up on other devices too,
+like when the card is not finished).
 A pick or the field's words in one window show in the others a moment later, and they are still there after either computer restarts.
 Nothing in a draft is sent to anyone until the captain presses a button or sends a reply; no agent, published view, card record or export reads it, except the voice on the captain's own call, which reads and changes the draft of the card in front as the captain's hand would (`docs/live-voice.md`, "Answering the card in front").
 
-- `CardDrafts` (`src/core/orchestrator/cardDrafts.ts`) is the one writer of `card_drafts`, one row per part: `answer:<name>`, `words` or `notes`, each with the draft revision that last changed it.
+- `CardDrafts` (`src/core/orchestrator/cardDrafts.ts`) is the one writer of `card_drafts`,
+  one row per part:
+  `answer:<name>`,
+  `words`,
+  `notes` or `review-model` (JSON null once a window takes the button back to Auto),
+  each with the draft revision that last changed it.
   The table's triggers delete a card's draft in the same write that resolves or removes the card, and a change for a card that is no longer open is refused (`closed`), so a draft never comes back after the card closes; a put-off card's draft is kept on its put-off instead and given back when it comes back ("Not until").
   A draft belongs to one opening of its card (`lifecycle`, the card's `lifecycleId`; none for a card written before openings were kept): a change that names another opening than the card's own is refused as closed, and a window takes no draft of another opening.
   A window drops the picks, words and notes it holds for a card whose opening changed, while it ran or since it last saved the card's draft, before the card's body draws, so the reopened card starts with none but what the first mate's computer gave the new opening, such as a put-off card's draft.
@@ -1308,6 +1427,9 @@ Nothing in a draft is sent to anyone until the captain presses a button or sends
   A preview that staged a setting with no `apply`, or whose `apply` refuses or fails on it, keeps what it shows and sends (`src/shared/plugins/frameFormScript.ts`).
   Another window's words wait the same way while this window's field holds focus in a focused window, and whatever waits goes when the card leaves the window.
 - A window whose home lacks the `card-drafts` change keeps its picks and words to itself, as before.
+- A window or phone whose hello does not list `review-model-menu` gets every draft without its model pick,
+  since it reads a draft strictly (`src/core/connection/reviewModelDraftCompatibility.ts`);
+  a window whose home does not read a pick neither sends nor takes one.
 - The phone follows the same rules, keeping what it changed out of reach in memory only (`docs/ios.md`, "Unsent picks on the phone").
 
 ## An answer task's card is its deliverable

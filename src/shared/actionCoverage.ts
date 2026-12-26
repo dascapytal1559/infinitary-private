@@ -617,6 +617,10 @@ export const ACTION_EXCEPTIONS: Partial<Record<CoreInvokeChannel, ActionExceptio
     "other-computer",
     "A computer's own sign-ins, told to its home; not an app setting",
   ],
+  "inf:work:silent": [
+    "other-computer",
+    "A computer's own server woken or restarted by its guard, told to its home; no one asks it in the app",
+  ],
   "inf:work:policy": [
     "other-computer",
     "A computer's administrator policy, told to its home; no one changes it in the app",
@@ -1066,6 +1070,10 @@ export const HOST_ACTION_EXCEPTIONS: Partial<Record<HostInvokeChannel, ActionExc
   ],
   "inf:voice:open-mic-settings": ["window", "Opens this computer's own microphone settings"],
   "inf:voice:warm-up": ["window", "Loads this computer's voice model while the person talks"],
+  "inf:voice:window-failure": [
+    "window",
+    "Keeps a failure of the window's own recognizer in the voice log",
+  ],
   "inf:voice:transcribe": [
     "window",
     "One recording of the person's voice and its words, held in memory only",

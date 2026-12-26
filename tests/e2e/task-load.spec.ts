@@ -2,8 +2,9 @@ import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, test } from "@playwright/test";
 import { HERE } from "../../src/shared/deviceNames";
+import * as m from "../../src/shared/i18n/messages.generated";
 import { loadRunWords } from "../../src/shared/load";
-import { TASK_USE_UNAVAILABLE } from "../../src/shared/resources";
+import { taskResourceWords } from "../../src/shared/resources";
 import { launchApp } from "./launch";
 import { SPAWN_PROMPT_MARKER } from "./mockProvider";
 import { promptInput } from "./prompt";
@@ -89,7 +90,7 @@ test("a declared run waits visibly, starts after readings recover, and releases 
     const row = recordCard(page).locator("[data-task-load]");
     await expect(row).toHaveText(loadRunWords(waiting, HERE.this));
     await expect(recordCard(page).locator("[data-task-resource-use]")).toHaveText(
-      TASK_USE_UNAVAILABLE,
+      m.uiTaskResourceUseUnavailable(),
     );
     await app.app.evaluate(() => {
       const original = (
@@ -103,7 +104,21 @@ test("a declared run waits visibly, starts after readings recover, and releases 
     const running = await ownRun();
     if (!running) throw new Error("Missing running declaration");
     await expect(row).toHaveText(loadRunWords(running, HERE.this));
-    await expect(recordCard(page).locator("[data-task-resource-use]")).toContainText("resident");
+    await expect
+      .poll(async () => {
+        const view = await page.evaluate(() =>
+          window.infinitary.plugins.read("computers.resources", {}),
+        );
+        const home = view.computers.find((computer) => computer.computerId === null);
+        const read = home?.reading.status === "fresh" ? home.reading.observation : undefined;
+        const processes = read?.status === "sampled" ? read.processes : undefined;
+        const share =
+          processes?.status === "sampled" &&
+          processes.tasks.find((share) => share.taskId === task.id);
+        const use = await recordCard(page).locator("[data-task-resource-use]").textContent();
+        return !!share && use === `${home?.label} · ${taskResourceWords(share)}`;
+      })
+      .toBe(true);
     writeFileSync(join(work, LOAD_RUN_RELEASE), "done");
     work = undefined;
     await expect.poll(ownRun).toBeUndefined();

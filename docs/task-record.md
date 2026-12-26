@@ -170,9 +170,25 @@ The task export carries no markers, so an imported task carries none.
 `TaskService.turns.setSessionFile` commits the current resume pointer and its `task_sessions` association together.
 `CrewSessions.recordCrewSession` supplies the resume token, durable transcript file, computer and device, provider and model, account, and why the conversation opened at start, renewal, move, recovery and turn completion.
 A conversation key comes from its resume token: a Pi file name without its suffix, or a Claude conversation id, never a placed proxy's construction id.
+A Pi token is a path on the computer that runs the session,
+so every reader takes it by that computer's path rules (`src/core/session/tokenFile.ts`):
+a Windows path under a Mac or Linux home is still the session's file.
 One row belongs to one conversation on one task; reopening it updates its last observed activity and serving metadata without replacing its first observation or opening reason.
 `opened_at` is when this association was first recorded, and `last_at` is the latest recorded lifecycle boundary, not a claim about a provider's message timestamp.
 A backend that mints its id during its first turn is recorded when the resume token becomes available; until then the runtime retains why it opened.
+A task whose start finished but whose record names no conversation,
+such as one whose first turn failed before its backend gave an id,
+opens a new one (`TaskService.opensUnsaved`):
+for a message,
+a Start,
+what waits on its lane or a move to another model.
+That conversation is told it continues the task,
+with the brief,
+as an unopenable one is;
+a task still starting,
+waiting to start or closed opens none,
+one at the home whose record names no folder opens none,
+and a notice of the app's own opens none either (`CrewFacts.asksForCrewmate`).
 The current resume pointer is the task's resume binding on its execution record, and `current` is derived from that binding rather than stored on the conversation row.
 A by-key `tasks` read includes `sessions`; list reads stay compact.
 Each row names its transcript file and computer, model and provider, account, opening reason, timestamps and whether it is current.
@@ -242,6 +258,7 @@ A task bound for a computer that runs work still starts: the start's read of the
 A missing folder's repair works in the folder that held it, or the nearest folder above that exists, recorded as `in_place.started_in` so a resume opens there again (`nearestFolderAbove`).
 Each start opens a new conversation, so it reads the project's folder at the path the project names now and starts in it when it is there, dropping `started_in` (`InPlaceWork.inPlaceDir`, INF-757).
 Its brief has the crewmate find out why the folder is missing, clone it again into the same path only when it was deleted, and otherwise ask the captain on a card.
+For a folder that moved, that card offers its new place as the project's folder (`docs/fleet.md`, "Following a moved folder").
 A repair that never read a default branch reads it from the folder's own `origin/HEAD` when the minute's read comes round, so it closes once the folder is back, clean, on that branch and level with origin's.
 A project with no address has nothing to clone from and no origin to be level with: its brief has the crewmate add no remote, create no folder in the missing one's place and ask the captain on a card whatever it finds, and its repair closes once the folder is back and clean on its working branch or the branch it has checked out, with a line naming no origin (#1854, #1978).
 
@@ -944,8 +961,21 @@ Files is a record view too, drawn by the window itself (`TaskFilesView`) under t
 
 The record adds a dim mono Use cell to its row of facts, beside Runs on (`TaskResourceUse`; INF-2261, the captain's pick: "A Use cell beside Runs on, dim mono").
 It reads the raw shared computer-resource observations, not a second sampler or the personal-panel memory projection.
-Each attributed task share names its computer, measured processor equivalents, resident bytes and process count; RSS can count shared pages more than once and is not unique physical memory.
+Each attributed task share names its computer,
+measured processor equivalents,
+memory and process count;
+on a Mac the memory is what its programs hold,
+graphics and compressed memory included ([Heavy runs](heavy-runs.md),
+"What a program holds"),
+and elsewhere resident memory,
+which it names;
+RSS can count shared pages more than once and is not unique physical memory.
 An unavailable, stale or older reading stays explicit as Use unavailable; no matching processes in sampled computers says No processes running for this task.
+The window words each figure and state in its own language (`taskResourceWords`,
+`uiTaskResourceUse*`),
+while the memory pressure line,
+saved as English text,
+keeps the same figures in English (`englishUse` in `src/core/placed/resourcePressure.ts`).
 The row stays live while the record is open, including when a background job continues after the model turn ends, and changes no task status or idle clock.
 The cell reads as a Use cell (`resourcesForUse`), so while it is all that asks and no crew work goes on its figure refreshes every four seconds, and every two while crew work runs or anything else reads (`docs/helper.md`, "Shared live readings").
 The sampler and pressure notices are owned by `docs/helper.md`, "Running tasks’ resource use".
@@ -1346,7 +1376,8 @@ A minimized message remains open, with its task and operational ready-decision a
 The desktop’s `presentTask` overlays the optional `minimizedCardId` for presentation only, never a gate or a task move.
 `nowGroupOf` puts that task’s own row under waiting on you without an added word, even for a note on a finished task.
 On active tasks, `presentTask` masks that shortcut while work continues or an associated card’s typed `answer` hold says its author owes a reply.
-A ready decision, or a required captain action whose card can go up, still puts the row under waiting on you; a paused author keeps its honest status mark.
+A ready decision, or a required captain action whose card is up, still puts the row under waiting on you; a paused author keeps its honest status mark.
+A merge card whose Merge the host holds behind its change sets no `minimizedCardId` (`mergeHeldOn`), since it asks nothing until Merge returns.
 Masking changes only placement and its counts, not the card’s minimized state: clicking the Working row still restores its cards.
 The raw board includes finished tasks while they have minimized cards, however old; the phone keeps its existing card list.
 `presentBoard` gives a taskless minimized card one presentation-only row, titled by the card, never a saved task.

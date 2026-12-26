@@ -141,6 +141,7 @@ Inside the frame it exposes `window.inf` and nothing more:
 | `inf.theme` / `inf.onTheme(cb)` | theme as data, Dark or Light; the bridge applies `data-theme` itself, and the window's color theme rule with it (`docs/themes.md`) | - |
 | `inf.store(request)` / `inf.onStore(cb)` | the mount's own store slice (a panel in the frame realm's `PanelProps.store`): get, set, delete, list by key; `onStore` hears its keys change | the slice the HOST bound to the mount (`FrameMountSpec.store`); refused on a mount bound to none |
 | `inf.data(src)` | the text of a data file a card's body names by `src` (`docs/card-authoring.md`, "Data by reference") | the names the HOST read from the card's body (`FrameMountSpec.data`); refused on a mount with none and for any other address |
+| `inf.bytes(src)` | an `ArrayBuffer` of a binary file a card's body names by `src` (`docs/card-authoring.md`, "Code and binary files by reference") | the names the HOST read from the card's body (`FrameMountSpec.binary`); refused on a mount with none and for any other address |
 | `inf.stage(name, value, apply?)` | a JSON snapshot staged under a name beside a card body's form; kept in the card's unsent draft, which every window shows (`docs/card-authoring.md`, "Unsent picks follow you"), and sent only with a footer click or author-directed reply; `apply(snapshot)` sets the preview's own controls to a setting from another window or a later birth, and a press sends only what the preview stages back; with no `apply`, or one that fails, the preview keeps what it shows and sends | the answers' 64 KiB bound at submission |
 | `inf.expand(element, state)` / `inf.expanded(element)` | a `data-inf-expand` part of the body full screen in a live copy of the body, at its state, which comes back as an `inf-expanded` event on close; `expanded` reads the state in the copy and fixes the part to the window, a pinch reaching it as Ctrl-scroll | a mount that offers it (`keys.expand`); 4,096 bytes of state; the captain's own press |
 | `inf.picture(svg)` | one of the body's own drawings in the picture viewer, as a press on a diagram sends it, marked as asked; one-way, nothing comes back | a mount that opens pictures; the host's own gesture and focus rules, as for a press |
@@ -167,6 +168,8 @@ A card body's KEYBOARD is the bridge's to complete (FI3-800 piece 6; `docs/keybo
 A task key the keyboard moves focus to posts `rest` as the pointer's does.
 The host's `move` message presses a movement command's key where focus is in the body, for the frame that holds focus (`docs/keyboard.md`, "Moving by a key of your own"); that moved the hash again.
 A card's page is born HELD (FI3-871; `docs/renderer.md` "Held preparation"): its builder marks it, its scripts and animations wait for the host's `activate` (`FrameController.activate`, which only a card body calls), and a held page's `resize` carries `held`.
+A `resize` also carries `line`, the width a card's facts strip takes on one line, which decides whether the strip starts the card's buttons row (`docs/card-authoring.md`, "The host's settle facts");
+that moved the hash again.
 A panel's page is never held; this too moved the hash.
 The bridge keeps the element that last had focus in its document and a text field's caret; the host's `focus` message, sent right after the host gave the frame focus back, puts focus back there, in a panel's frame as in a card's.
 The host counts a gesture that opens something over the window or in the browser, or moves the captain's focus (`image`, a task's `open`, a card body's `link`, `escape`), only from a frame that holds the window's focus (`whenFrameHeld`): the window's page first and, when the page never names the frame, where Chromium itself keeps focus (`frameHoldsFocus`), as a panel's gesture is read below.
@@ -262,7 +265,9 @@ Focus the captain's own click had put there goes back through the frame's window
 
 ### A frame's links
 
-A link in a frame opens only through the host: the bridge turns a click or Enter on an `a[href]` into the one-way `link` message, and a card frame's host opens it in the browser (`openFrameLink` in `src/renderer/src/plugins/frames/frameLink.ts`).
+A link in a frame opens only through the host:
+the bridge turns a click, a middle click (`auxclick`, button 1) or Enter on an `a[href]` into the one-way `link` message,
+and a card frame's host opens it in the browser (`openFrameLink` in `src/renderer/src/plugins/frames/frameLink.ts`).
 Every step that stops it leaves one quiet line on the console, `[infinitary] link <address>: <what happened>`.
 When the captain's own press on the shown card (or a past card or task record) hits an address the card gate (`isSafeCardHref`) or the main-process gate (`inf:app:open-external`) refuses, the card also shows a short notice in its attachment strip (`CardRefusedLink`) naming the refused address in mono with Copy and Dismiss, rather than failing silently to the console; an unadmitted or unfocused frame never raises that notice, and opening an allowed link or switching cards clears it.
 The window says it heard the frame (`FrameController.receive`), or why it dropped the message first: outside the envelope, from a document the frame no longer shows, or after the frame was gone.
@@ -482,6 +487,8 @@ The typed reads stay for now; retiring them, one at a time once their consumers 
 The first mate and crewmates count, group and join across the record with `infinitary-task-axi sql --query "<one SELECT>" [--param <value> ...] [--out <file>]` (`src/core/pi/sqlTool.ts`, `src/core/sql/agentSql.ts`).
 It is a command only, never a typed tool: every crewmate but an unsafe data reader holds it, and the first mate where its seat serves commands.
 A query reads every published view but `v_feed_v1`, which holds the captain's recent words to the first mate (`SQL_AGENT_VIEWS`, `src/shared/sql.ts`), each by its plain name.
+Concise help names the views, and `--help --full` gives their columns.
+A refusal of a view names the views a query may read, and a refusal of a column names the columns of each view the query's text names (`SqlEngine.refusalFor`).
 A `--param` that reads as a plain number with no leading zero binds as a number, any other as text.
 
 **Its own process.**
@@ -552,7 +559,11 @@ Their shown id joins the folder's name and a mark of their repository and path t
 `install_plugin` (the first mate's 25th tool) -> `PluginInstaller` (`src/core/plugins/`):
 fetch as plain files (npm `pack --ignore-scripts`,
 git with hooks off,
-or a folder;
+a folder,
+or a public listing's id,
+which resolves to a git commit:
+`docs/personal-panels.md`,
+"Adding a listed one";
 links refused;
 pinned) -> `checkInstallTree` (`src/core/plugins/installTree.ts`,
 which the listing check outside the app reads too:
@@ -883,7 +894,34 @@ A change to the manifest data (title, placement, order, size) re-registers; a ra
 `FramedPanelBody` mounts the panel's pinned version in a frame of its own (`code.source: "personal"`), whose runtime hands the component `PanelProps` (`id`, its `store` slice through the bridge, `invoke` through the host's `server.invoke` to `inf:plugins:invoke`, the theme), and keeps a throw - or a module that will not import - inside one boundary that shows the design system's quiet line (`This panel stopped drawing.`, `[data-personal-stopped]`, inside the frame) with the chrome staying; the next version is a new frame, never a timer.
 Each body on a rail says how its version fared - drawn, or stopped with the error's first line (`panel.body`, kept in `panelBodies`) - for the same answer, and a frame that stops answering is a stopped body too.
 
-**The core service** (`src/core/personal/personalExtensions.ts`, `services.personal`) seeds, scans (`<id>/` directories holding a `panel.tsx` or a `server.ts`), compiles, starts every `server.ts` in its own process (`PanelRuntimes`, `src/core/panels/`: a real `import()` of the compiled entry in that process; actions callable by name; background tasks on that process's timers with the cadence clamped up to `MIN_BACKGROUND_INTERVAL_MS` = 60 s, a run in flight skipped rather than overlapped, a throw logged and the timer kept), watches the workspace with `fs.watch` recursive and a 150 ms debounce, scanning source mtimes on a short clock only while no watch holds, so a workspace at rest wakes nothing, and pushes ONE snapshot (`inf:plugins:personal`, `PersonalExtensionView[]`): title, placement, the compiled panel's version (`frame`; `panel` stays null, kept so an older reader parses), what the server exports after clamping, `present` (the presence rule's verdict - `{ always }` or `{ store, when: "nonEmpty" }` evaluated against the store in the core, `presenceSatisfied`, one home and one test), `running` (`manifest.origin.taskId` names an `active` task; Step 4 stamps it), and any `error` with its stage.
+**The core service** (`src/core/personal/personalExtensions.ts`,
+`services.personal`) seeds,
+scans (`<id>/` directories holding a `panel.tsx` or a `server.ts`),
+compiles,
+starts every `server.ts` in its own process (`PanelRuntimes`,
+`src/core/panels/`:
+a real `import()` of the compiled entry in that process;
+actions callable by name;
+background tasks on that process's timers with the cadence clamped up to `MIN_BACKGROUND_INTERVAL_MS` = 60 s,
+a run in flight skipped rather than overlapped,
+a throw logged and the timer kept),
+watches the workspace with `watchFolder` recursive and a 150 ms debounce,
+scanning source mtimes on a short clock only while no watch holds,
+so a workspace at rest wakes nothing,
+and pushes ONE snapshot (`inf:plugins:personal`,
+`PersonalExtensionView[]`):
+title,
+placement,
+the compiled panel's version (`frame`;
+`panel` stays null,
+kept so an older reader parses),
+what the server exports after clamping,
+`present` (the presence rule's verdict - `{ always }` or `{ store, when: "nonEmpty" }` evaluated against the store in the core,
+`presenceSatisfied`,
+one home and one test),
+`running` (`manifest.origin.taskId` names an `active` task;
+Step 4 stamps it),
+and any `error` with its stage.
 While a crewmate builds an extension the snapshot carries its last commit and the working files as `drafts`, run apart (`docs/personal-panels.md`, "Built apart"), so the hot reload above reaches the rails for an edit made by hand and, for a build, at its report.
 Stopping the service (`dispose`),
 at a quit or before a first mate's move takes its last copy,

@@ -35,7 +35,13 @@ That task adds the passing journey with the feature, not a failing or skipped te
 
 Edited test files that stay in the change require three total successful runs: ordinary coverage plus two more, never an ordinary run plus three repetitions.
 For a pending journey, the feature's task supplies those runs when it adds the test.
-An affected unedited phone part runs once, on the iPhone, and a change to the phone app's screens adds the iPad's and the iPhone Duo's short passes (INF-2582 as INF-4241 amends it, "The phone check on request"); an unedited journey the change only reaches runs in the swept batch, never on the task branch ("What a task branch requests").
+An affected unedited phone part runs once,
+on the iPhone,
+and,
+when the change edits the phone app's screens and the part is near it,
+on the iPad and the iPhone Duo its row names ("The phone check on request");
+an unedited journey the change only reaches runs in the swept batch,
+never on the task branch ("What a task branch requests").
 Failed, skipped, cancelled and incomplete outcomes are not passing proof.
 A pass at an earlier version counts only for the tests that nothing changed since reaches,
 by the same selector that chose them,
@@ -143,7 +149,10 @@ Record the version, selection reasons, files or parts, required platforms or dev
   A developer without a Mac cannot count skipped native cases as proof.
 - Edited phone parts retain three runs on the iPhone and one on the iPad (INF-2732, the captain: "run each edited phone part three times on the iPhone and once on the iPad"), the iPad's only for a part about the iPad, and one on the iPhone Duo for a part about the Duo (`docs/ios.md`, "Which parts run on which device").
   An affected request gives ordinary coverage once and only its distance-zero parts twice more, on the iPhone alone, in the same CI gate, whether it selects every part or a proper subset (INF-2811: a computer in CI mode cannot run a local phone check), so no local phone repeat or second request is needed.
-  Other affected parts run once, on the iPhone, a change to the phone app's screens adds one run of the iPad's and the Duo's short passes, and unreadable test changes keep conservative all-parts repetitions on the iPhone and one run of every iPad part on the iPad.
+  Other affected parts run once,
+  on the iPhone,
+  a change to the phone app's screens adds one run of each nearby part on the iPad and the Duo its row names,
+  and unreadable test changes keep conservative all-parts repetitions on the iPhone and one run of every iPad part on the iPad.
   See "The phone check on request" for its exact route and isolation.
 - Replay runs once in Linux CI when relevant; pictures and demos remain local.
 
@@ -193,7 +202,7 @@ An entry saved where main's is missing, such as the SDK packages a journeys requ
 
 ## Linux Secrets after a restart
 
-The Linux Secrets workflow (`linux-secrets.yml`) runs on pushes to work branches and pull requests that change its custody, recovery or probe files.
+The Linux Secrets workflow (`linux-secrets.yml`) runs on pushes to work branches and pull requests that change its custody, recovery or probe files (`docs/testing/own-files-checks.md`).
 Three GitHub-hosted Ubuntu runners start fresh QEMU guests from the distribution’s checked cloud image: Ubuntu 24.04 (noble), Debian 13 (trixie) and Ubuntu 26.04 (resolute).
 `scripts/linux-secrets/vm.sh` gives only the disposable Ubuntu 24.04 guest account access through `tss`.
 The guest program bundles the Linux adapters, protected owner and Settings controller, using the guest’s own systemd, GNOME Keyring and a fresh session bus.
@@ -892,7 +901,11 @@ A value other than `ci` or `local` refuses rather than guess.
 
 ### A push's proof
 
-A push's proof is its branch check's code checks on GitHub, the `Branch push · Code checks (Linux)` job read at the pushed version, never a local run (INF-16644's answer, the captain's pick "Start the move" with "The branch check's code checks on GitHub", which replaces INF-2588 fix 1's lint before every push).
+A push's proof is its branch check's code checks on GitHub, the `Branch push · Code checks (Linux)` job read at the pushed version, never a local run,
+though `pnpm check:quick` runs before each push ([what it settles](testing/check-quick.md);
+INF-16644's answer,
+the captain's pick "Start the move" with "The branch check's code checks on GitHub",
+which replaces INF-2588 fix 1's lint before every push).
 That job runs every step of `pnpm check:changed` that can fail: the release notes check, the size headroom, the phone contract flag, the typecheck and `pnpm check`, which holds Biome and every node script, with the language checks on `main` besides ("A pushed branch").
 Why: a local `pnpm check:changed` waits in the heavy-run line ("A local heavy run's place"); on the Mac mini, runs of its size waited a median 21 minutes for about 2 minutes of work, 86 crew-hours over nine hours of one day, while the code checks start within seconds on GitHub's hosted Linux and take a median 4.6 minutes.
 The trade: a lint, type or release notes error shows in the code checks about 5 minutes after the push instead of before it, and takes one more push.
@@ -1023,24 +1036,33 @@ Local repo checks ask for at most 4 processors (INF-9271 part 1, the captain's `
   The memory follows 430 checks the line measured on the Mac mini (`checkChangedNeeds`): a rebase's typecheck alone a median 3.5 GiB and at most 4 GiB, a full check in one lane a median 3 GiB and 3.7 GiB in 19 runs of 20, and one in two lanes a median 3.9 GiB and at most 4.6 GiB; the typecheck holds most of it, and 2 GiB for one lane once let other runs start beside a check of 3.5 GiB.
 - `pnpm typecheck` asks 2 processors and 4096 MiB (`TYPECHECK_NEEDS`), one `check:changed` lane's place, for the same warm incremental `tsrs -b`: 15 bare runs measured a median 2.5 GiB and at most 3.4 GiB on the Mac mini, where 2048 MiB let other runs start beside it, and the same typecheck after a rebase up to 4 GiB.
 - `pnpm test:repeats` (`scripts/unit-repeats.ts --run`) and local `vitest run` size to `min(files, configuredWorkers, 2)` workers, declaring N processors, and bound `--maxWorkers` / project `maxWorkers` to that place.
-  A local `vitest run` (`pnpm test`, or a direct `vitest run` through Vitest's global setup) declares memory sized to its files (`vitestRunNeeds`): 5.5 GiB for Vitest's own process and the esbuild service its Vite servers share, and for each worker 1 GiB for one file and 0.5 GiB more for each doubling of the files it runs, at most 3.5 GiB, in whole 256 MiB steps.
-  One file asks 6.5 GiB,
-  32 files on two workers 11.5 GiB,
-  and 64 files or more 12.5 GiB;
+  Each declares memory sized to its files (`vitestRunNeeds`):
+  3 GiB for Vitest's own process and the esbuild service its Vite servers share,
+  and for each worker 1 GiB for one file and 256 MiB more for each doubling of the files it runs,
+  at most 2.5 GiB,
+  in whole 256 MiB steps.
+  One file asks 4 GiB,
+  32 files on two workers 7 GiB,
+  and 128 files or more 8 GiB;
   a run that holds a file that starts the whole core,
   or whose filter names no file,
   asks more (`docs/testing/whole-core-tests.md`).
-  That follows what such runs measured on the Mac mini as the line counts it, leaning to the heavier runs: 4.2 to 8.6 GiB for one file on one worker, most runs 5.2 to 5.8 GiB and one in ten past 6.3, 6.5 and 7.5 GiB for 7 or 8 files on two, 7.2 to 9.3 GiB for 32 or 33 files on two and 7 to 12.6 GiB for 64 to 323 files on two, by which files ran, and browser files less; a fixed 3 GiB once let other runs start beside a run of 7.7 GiB.
-  On a computer whose line gives one run less, such as an 8 GiB one, it asks that most instead (`oneRunMostMib`, below), and `pnpm test` says so.
+  That follows what runs of files that start no whole core measured on the Mac mini while the line still counted resident memory there,
+  leaning to the heavier runs:
+  2 to 4.3 GiB for one file on one worker,
+  one file 4.8 GiB,
+  2.3 to 6.1 GiB for 3 to 12 files on two,
+  3.9 to 5.7 GiB for 32 to 41 files,
+  6.7 GiB for 128 and 6 GiB for 320 quick ones;
+  a fixed 3 GiB once let other runs start beside a run past its declaration.
+  A direct `vitest run` asks through Vitest's global setup.
   `unit-repeats --run` asks once for all rounds,
   sized to the round that asks the most,
-  and passes its hold to each Vitest round (`unitRepeatsNeeds`):
-  4 GiB for Vitest's own process and the esbuild service its Vite servers share,
-  and for each worker 1 GiB for one file and 1 GiB more for each doubling of the files it runs,
-  at most 5.5 GiB,
-  in whole 256 MiB steps.
-  That follows what such runs measured on the Mac mini as the line counts it, leaning to the high end: 4.2 to 7.1 GiB for one file on one worker, 7.5 to 9.8 GiB for 7 to 19 files on two and 9.6 to 15.1 GiB for 30 to 323 files on two, one selection of 30 files 9.6 and 14 GiB on two runs; a fixed 3 GiB once let other runs start beside a run five times its declaration.
-  On a computer whose line gives one run less, such as a 16 GiB one, it asks that most instead and says so (`oneRunMostMib`): installed memory less the line's margin, and on Linux no more than the lowest `memory.max` on the control groups above it, where the crew's memory ceiling holds every task program; the line refuses a larger declaration as one that could never start.
+  and passes its hold to each Vitest round.
+  On a computer whose line gives one run less, such as an 8 GiB one, a run asks that most instead, and both commands say so (`oneRunMostMib`):
+  installed memory less the line's margin,
+  and on Linux no more than the lowest `memory.max` on the control groups above it, where the crew's memory ceiling holds every task program;
+  the line refuses a larger declaration as one that could never start.
 - In CI, with `BORROWED_PLACE`, or in a shell with no line, lane and worker counts are unchanged.
   The run prints the line's facts while it waits and says when it is admitted.
   A run that ends or dies gives its hold back.
@@ -1137,10 +1159,16 @@ The sentence-per-line check runs in `pnpm check` on every pull request.
 Other docs breaks that only a unit test reads, such as `tests/served-boundary.test.ts`, surface at the next push that runs, and a skipped push leaves main's green mark on the older version.
 The full check is `verify.yml`'s checks part (`part: checks`, `all_journeys: false`): the Linux checks, and the three Mac lanes with only the journeys tagged `MAC_ONLY_TAG` beside the unit, client, replay and package stages.
 It runs no old journey set (INF-2480, the captain: "old set at the release check only, from the first piece on"): every alpha runs every journey on Linux and the Mac itself, or reuses the swept batch's (`docs/alpha.md`, "Full alpha checks, inherited stable checks").
-It replaces the nightly full check, which requested it and the phone check on `main` once a night.
-Main runs no phone check (INF-2492,
+It replaces the nightly full check,
+which requested it and the phone check on `main` once a night;
+INF-2492 removed that phone check,
+and once a day a run of its own brings one back to main,
+which holds no merge or release (DOP-535;
+`docs/testing/daily-phone-run.md`).
+No push to main starts a phone check (INF-2492,
 the captain:
-"remove phone check from main altogether. we run all phone check parts at release"):
+"remove phone check from main altogether. we run all phone check parts at release"),
+and the phone release keeps its own full run:
 `ios-release.yml` calls `phone.yml` once at its resolved source before each TestFlight upload,
 naming no device,
 and that call runs every part on the iPhone and the parts about the iPad and the iPhone Duo on each,
@@ -1454,10 +1482,15 @@ is never a main push),
 `docs/ios.md` "App Store releases"),
 `Requested Play upload` or `Requested Play move` (the Android app's Play release,
 `docs/android.md` "Releases on Google Play"),
-`Every four hours` (the App Store watch) `Every 30 minutes` (the intake shadow's timer,
+`Every four hours` (the App Store watch),
+`Every 30 minutes` (the timer of GitHub's side of intake,
 `docs/public-ci.md` "Intake"),
 `Hourly` (the registry's start of what waits,
-`docs/public-ci.md` "The registry") and `Agreement check` (the same start once the contributor agreement check finishes).
+`docs/public-ci.md` "The registry"),
+`Agreement check` (the start of a listing that waited for the contributor agreement,
+once that check finishes) and `Handed over` (the list of issues that GitHub's side of intake hands the local rounds,
+which its own run starts,
+`docs/public-ci.md` "Intake").
 A called workflow takes its caller's trigger through its `trigger` input, so each level of GitHub's full name leads with it: `Main push · Desktop checks / Main push · Linux journeys / Main push · App journeys (Linux; serial group 3/4)`; a runner list that shows only the last level still says what started it.
 A workflow only a caller starts (`alpha-wait.yml`, `batch-checks.yml`, `linux-startup.yml`, `mac-installer.yml`, `mac-update.yml`) requires that input and keeps no fallback of its own, and a release says its trigger once, in its `resolve` job's `trigger` output, which every later job's name and every workflow it calls read (INF-2539).
 Workflow names and files, job ids, run titles, concurrency groups and artifact names keep their earlier names, so triggers, queues and the readers of `github.workflow` are unchanged.
@@ -1531,7 +1564,8 @@ Each placed guest runs simulators of only the devices its job holds.
 
 ### The phone parts a request runs
 
-An affected request runs every part the change reaches, by the chooser's distances below; a default request and the phone release run every part.
+An affected request runs the parts near its change (`docs/testing/nearby-phone-parts.md`), by the chooser's distances below;
+a default request and the phone release run every part.
 The chooser (`scripts/affected-phone.ts`) gives each part a distance: 0 when the change edits UI test code the part runs, 1 when it edits a file in the part's owner table (`PART_OWNERS`), and 2 for any other phone input.
 `scripts/phone-part-owners.ts` explicitly assigns production files to their consuming parts, including shared files with multiple owners.
 Only the launch path is owned by every part: what every part builds, signs, starts and draws from launch through joining to Home's first card, and the session it reads through.
@@ -1565,7 +1599,7 @@ Overloads of one function name share every caller of that name, so an edited ove
 A line none of this places, such as an empty extension, keeps every part once, as does an edited declaration whose name is shared by anything but functions or is reached from global setup (INF-10719's fix 4); that declaration still repeats only the parts whose tests hold it, as any other does.
 Conditional compilation or a test file it cannot read or parse keeps every part with its repeats.
 Unsupported declarations, including aliases, attributed types and executable global initializers, keep full coverage rather than using a file exemption.
-An affected request keeps every part at 0 or 1, and every part when an unowned production file or an unreadable comparison leaves its reach unknown; a part at 2 is checked by the next phone release.
+A part at 1 that only shared files reach is kept only as one of the core set, and a part at 2 is checked by the next full run.
 A change confined to scripts, helpers or the workflow runs the short `join-read` part as a smoke check.
 A package test fixture no part reads, the words fixture `PhoneWords.generated.json` (`PACKAGE_TEST_FIXTURES` in `scripts/phone-part-owners.ts`), reaches no part (INF-16773's fix 2).
 When a request's other phone inputs are only generated files read as reaching no part, such as the words a new desktop message regenerates, the chooser deals one job of no passes that runs that fixture's package tests (`PhoneWordsTests`) alone with `swift test` on a phone Mac, with no app build, simulator or smoke part; `scripts/test-phone.ts --package-test` fails when `swift test` started none of them.
@@ -1644,7 +1678,7 @@ A hunk whose lines only stand in another order is kept too, whatever else in its
 When hunks traded places, each of them and any hunk between them is kept.
 The `request` job fetches that version by its id when bringing the branch up to date left it on no branch; a version it cannot read leaves the whole change compared, as before, and the summary and `phone-placement` (`since`, `ownEdits`) name the version and the files counted.
 This selection reuses `PART_OWNERS` and the Swift declaration reach reader, without a timing budget.
-Shared production inputs select every declared consumer; unreadable comparisons or test changes retain conservative full coverage.
+Shared production inputs select the core set; unreadable comparisons or test changes retain conservative full coverage.
 An affected request with no reached parts deals no job, and one that edits none of the phone app's screens and whose every kept part runs on the iPhone alone, or is not a part about the iPad or the Duo, deals none of that device's passes (the chooser's `ipad_parts` and `duo_parts`); the Linux job's summary and `phone-placement` artifact record the selection, and the summary each dealt job's passes, before any job on a phone Mac starts.
 Explicit `parts` still overrides automatic selection for diagnostic runs.
 The optional `device` input, `ipad`, `duo` or `iphone`, deals that device's passes alone; empty, its default, deals every device's (INF-3205).
@@ -1655,10 +1689,19 @@ A retry after a failed request names only the failing part and its device this w
 The iPad and the Duo run only the parts whose row in `PHONE_PARTS` names each, on every route (`docs/ios.md`, "Which parts run on which device"); the screenless weak-link suite is not one of them, and its own edited test code still gets its three iPhone rounds.
 The `request` job refuses any other device, on every route, before a phone Mac is taken, and names the device in the request summary.
 The chooser compares ordinary coverage with the complete live part table, independent of order, and keeps `coverage`, `iphoneOnly`, `screens` and `repeats` in `phone-placement`.
-INF-2582 direction A (the captain's choice "A: wait once and trim the soak"), with INF-4241's middle rule (the captain's "today's rule, plus the short Duo and iPad passes when the change edits the phone app's screens") in place of its "iPhone only; iPad waits for the release check", shapes the gate of an affected request in four ways.
+INF-2582 direction A (the captain's choice "A:
+wait once and trim the soak"),
+with DOP-535's rule for the iPad and the Duo in place of its "iPhone only;
+iPad waits for the release check",
+shapes the gate of an affected request in four ways.
 A part the change only reaches runs on the iPhone (the chooser's `iphone_parts`); a part whose test code changed, or every part of a change the chooser could not read, runs on each device its row names.
-A change that edits the phone app's screens, a hand-written Swift file under `ios/Infinitary/InfinitaryApp/` (`appScreenEdits` in `scripts/affected-phone.ts`), also runs the iPad's and the Duo's short passes: every part whose row names that device, once, whether the change reaches it or not; a regenerated file (`.generated.swift`, or any file not in Swift) and translated words do not count, and named `parts` never add them.
-Otherwise a part about the iPad or the Duo that the change only reaches waits for the next phone release on those devices.
+A change that edits the phone app's screens,
+a hand-written Swift file under `ios/Infinitary/InfinitaryApp/` (`appScreenEdits` in `scripts/affected-phone.ts`),
+also runs each nearby part once on the iPad and the Duo its row names (`nearbyParts`);
+this replaces INF-4241's rule that any screen edit runs every part those devices' rows name,
+and a core part only a shared file reaches stays on the iPhone;
+a regenerated file (`.generated.swift`, or any file not in Swift) and translated words do not count, and named `parts` never add them.
+Otherwise a part about the iPad or the Duo that the change only reaches waits for the next full run on those devices.
 Its selection runs once, then only parts whose test's own code changed run twice more on the iPhone alone (the iPad runs each once, INF-2732), each further pass dealt into the request's jobs like any other (`phonePasses` in `scripts/phone-test-plan.ts`).
 This holds for a proper subset as for a complete selection (INF-2811), so a branch that edits one part's test code gets all three of that part's iPhone runs from its one affected request.
 Named `parts` and every-part requests run their parts on every device their rows name.
@@ -2123,7 +2166,10 @@ A record the cache no longer holds runs the whole job again, as before; a rerun 
 When the failure needs a repair, the repair makes a new version, which a rerun cannot reach.
 A diagnostic retry there names only the part that failed and the device it failed on (INF-3726's fix 2): `phone.yml` with that one `parts` value and `device`, at the repaired version; on a `tmp/` branch the `request` job refuses a request without both unless it names `task` and `reason` ("What a task branch requests").
 It never sends the whole affected selection again, and never the device that passed.
-An affected request runs every part a shared app file reaches, often twenty or more on each device, for about an hour on the iPhone; a one-part retry on one device takes minutes and holds one phone Mac, which the merge batch's Mac jobs share.
+An affected request runs many parts,
+the core set alone about 28 recorded minutes on the iPhone;
+a one-part retry on one device takes minutes and holds one phone Mac,
+which the merge batch's Mac jobs share.
 Read the failed part's logs and repair it before the retry, as for any failed check; a retry that fails again names that same part and device again.
 A named-part retry is a diagnostic, never the change's proof, and its named part gets no repeat rounds.
 Once the repair is final and the branch's own check passes, the whole affected selection runs once at that final version, as "What a task branch requests" says, with its repeat rounds for edited test code.
@@ -2283,7 +2329,7 @@ The fallback table beside the existing selector unions these files into its resu
 Rows marked `request` also run on a task branch's request;
 these name journeys that broke in the swept batch through a flow no import,
 hook or word rule reaches,
-or that would lose their request when their file was split:
+or that would lose their request when their file was split (`docs/testing/browser-sign-in-journey.md`):
 
 | Changed path | Requested files under `tests/e2e/` |
 | --- | --- |
@@ -2293,7 +2339,7 @@ or that would lose their request when their file was split:
 | `src/core/orchestrator/heldWords.ts` or `crewSteer.ts` | `claude-account-switch.spec.ts` |
 | `patches/@earendil-works__pi-*`, renamed by every Pi upgrade since the patches carry its version | `decision-models.spec.ts`, `bedrock-provider.spec.ts` |
 | `src/core/orchestrator/sourceFactsRead.ts` | `bedrock-provider.spec.ts` |
-| `src/core/integrations/service.ts` | `reader-integrations.spec.ts` |
+| `src/core/integrations/service.ts` or `src/core/integrations/readerIntegrations.ts` | `reader-integrations.spec.ts` |
 | `src/core/orchestrator/firstmateTools.ts` or `src/core/orchestrator/firstmateTaskTools.ts` | `custom-context-compaction.spec.ts` |
 | `src/core/orchestrator/promptContext.ts`, whose prompt the stand-in reads | `dependency-wait.spec.ts` |
 | `src/core/tasks/taskDetail.ts`, which the journey reads through the running app | `card-action-feedback.spec.ts` |
@@ -2776,7 +2822,7 @@ The fresh-start sweep runs alone only the later tests of a file that shares one 
 
 | Kind | Jobs | Its old label |
 | --- | --- | --- |
-| `light` | `verify.yml`'s `request`, `size-warning.yml`'s `size-warning`, `test-times.yml`'s `refresh`, `docs-site.yml`'s `build-and-check` (an outside pull request still takes hosted Ubuntu first), and `phone.yml`'s `part-times` on a request (the phone release's call names hosted `ubuntu-24.04`) | `LINUX_RUNNER` |
+| `light` | `verify.yml`'s `request`, `size-warning.yml`'s `size-warning`, `test-times.yml`'s `refresh`, `phone-daily.yml`'s `choose`, `docs-site.yml`'s `build-and-check` (an outside pull request still takes hosted Ubuntu first), and `phone.yml`'s `part-times` on a request (the phone release's call names hosted `ubuntu-24.04`) | `LINUX_RUNNER` |
 | `watch` | `batch-checks.yml`'s `watch`, which reads the run while a failure can still cancel batch work; only the project's own batch branches reach it, and the project's home sends it to `shell-pc-linux` (`docs/public-ci.md`, "The project's own Linux jobs") | `LINUX_RUNNER` |
 | `ci` | `ci.yml`'s `unit-tests`, `integration-tests` and `probe-tests`, `replay.yml`'s `replay-gate`, and `prompt-budget.yml`'s `prompt-budget` | `LINUX_RUNNER` |
 | `gate` | `journeys.yml`'s `choose-journeys`, and `phone.yml`'s `request` on a request (the phone release's call names hosted `ubuntu-24.04`), the two choosers a Mac job waits on (INF-5387's plan, piece 1) | `LINUX_RUNNER` with `-gate` |

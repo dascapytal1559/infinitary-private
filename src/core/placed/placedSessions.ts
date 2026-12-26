@@ -47,6 +47,7 @@ import type { TaskRecord, TaskRetentionFields } from "../storage/taskRecords";
 import { type KeptJobs, keptJobsAt } from "../tasks/keptJobs";
 import { TaskService } from "../tasks/taskService";
 import type { LandingCheck } from "../workspace/landingRehearsal";
+import type { ApprovedVersion } from "../workspace/stackedBase";
 import type { DependencyInstall } from "../workspace/workspaceService";
 import {
   type AnsweredWait,
@@ -165,6 +166,8 @@ export type PlacedSessionsOptions = {
   deviceView?: (deviceId: string) => ListedDevice | undefined;
   /** The computers that run work on the list, by device id; absent, none. */
   computers?: () => readonly string[];
+  /** Whether `computers` leaves out only what is off the list (`DevicePairing.knowsComputers`); absent, it does. */
+  knowsComputers?: () => boolean;
   /** How the home's words place a paired computer (`devicePlace`); absent, by its name alone. */
   devicePlace?: (deviceId: string) => ReturnType<typeof signInPlace>;
   projectName: (repoId: string) => string | undefined;
@@ -201,6 +204,13 @@ export type PlacedSessionsOptions = {
   /** Reach (`reachFrom`) and a followed update (`Computers.updatingOf`): the minute's line waits on either. */
   reachOf?: (deviceId: string) => ComputerReach;
   updatingOf?: (deviceId: string) => boolean;
+  /**
+   * Runs a copy home of the record a task left on a computer it moved off,
+   * with no word from outside due by then in it (`SavedOutsideData.leftRecordHome`).
+   * Read when it runs, since the pass is composed after the conversations;
+   * absent, no words from outside are kept for a while.
+   */
+  leftRecordHome?: (taskId: string, from: string, copy: () => Promise<void>) => Promise<void>;
   /**
    * Where what a task's browser on a computer tells this Mac goes
    * (docs/task-browser.md, "On another computer"): its fact, its pictures
@@ -339,9 +349,11 @@ export class PlacedSessions implements PlacedWork, CrewMachines {
       devices: options.devices,
       now: () => this.options.now(),
       computers: () => this.computers(),
+      knowsComputers: () => this.options.knowsComputers?.() ?? true,
       nameOf: (deviceId) => this.nameOf(deviceId),
       takesOutsideFiles: (deviceId) => this.takesOutsideFiles(deviceId),
       listsChange: (deviceId, change) => this.listsChange(deviceId, change),
+      left: (record) => options.tasks.get(record.id)?.deviceId !== record.deviceId,
       refusedHeld: (taskId) => this.refusedHeld(taskId),
       refuseHeld: (taskId, refused) => this.refuseHeld(taskId, refused),
       host: () => this.host,
@@ -392,6 +404,11 @@ export class PlacedSessions implements PlacedWork, CrewMachines {
     this.stopContacts();
     this.stoppingCopies = Promise.all(this.closing).then(() => this.copies.stop());
     return this.stoppingCopies;
+  }
+
+  /** Resolves once every answer and place asked to be kept is in its file, so a quit loses none (`PlacedLedger.written`). */
+  async answersWritten(): Promise<void> {
+    await Promise.all([...this.placed.values()].map(({ ledger }) => ledger.written()));
   }
 
   /**
@@ -667,7 +684,7 @@ export class PlacedSessions implements PlacedWork, CrewMachines {
     batchBases?: readonly string[],
     freshReading?: boolean,
     since?: string,
-    countFrom?: readonly string[],
+    countFrom?: readonly ApprovedVersion[],
   ): Promise<WorkOrderResponse<"inf:working-copy:revision">> {
     return this.copies.revision(
       machine,
@@ -680,6 +697,10 @@ export class PlacedSessions implements PlacedWork, CrewMachines {
       undefined,
       countFrom,
     );
+  }
+
+  findsReplays(machine: string): boolean {
+    return this.copies.findsReplays(machine);
   }
 
   install(machine: string, taskId: string): Promise<DependencyInstall> {
@@ -779,7 +800,13 @@ export class PlacedSessions implements PlacedWork, CrewMachines {
   private ledgerOf(taskId: string): PlacedLedger {
     return (
       this.current(taskId)?.ledger ??
-      ledgerOfStay(taskId, this.options.tasks.placement.stayOf(taskId).stay, this.options, this.log)
+      ledgerOfStay(
+        taskId,
+        this.options.tasks.placement.stayOf(taskId).stay,
+        this.options,
+        this.log,
+        this.placed.get(taskId)?.ledger,
+      )
     );
   }
 
@@ -1038,7 +1065,7 @@ export class PlacedSessions implements PlacedWork, CrewMachines {
       }
       const placed = this.load(entry.task, device.id);
       const earlier = this.rosterFindsEarlier(placed, entry.seq);
-      if (earlier) this.takeCount(placed, entry.seq, entry.seq);
+      if (earlier) adopting.push(this.takeCount(placed, entry.seq, entry.seq));
       // Its row names the account that computer holds now, newer than one a let-go left here.
       placed.letGoAccount = undefined;
       const session = heldSession(placed);
@@ -1141,8 +1168,9 @@ export class PlacedSessions implements PlacedWork, CrewMachines {
     if (!entry) return false;
     const placed = this.load(taskId, deviceId);
     const earlier = this.rosterFindsEarlier(placed, entry.seq);
-    if (earlier) this.takeCount(placed, entry.seq, entry.seq);
+    const saved = earlier ? this.takeCount(placed, entry.seq, entry.seq) : undefined;
     placed.said = saidOf(entry, earlier ? asked : undefined);
+    await saved;
     return this.settleSaid(placed);
   }
 
@@ -1192,9 +1220,10 @@ export class PlacedSessions implements PlacedWork, CrewMachines {
    * The place here was an earlier conversation's: it is set aside as a move
    * sets it aside (`loadPlaced`), and this Mac takes up that computer's
    * count after `through`, so every later event of the conversation it holds
-   * is heard.
+   * is heard. The count is taken up before this returns, and is in the file
+   * once the promise resolves.
    */
-  private takeCount(placed: Placed, through: number, counted: number): void {
+  private takeCount(placed: Placed, through: number, counted: number): Promise<void> {
     const was = placed.through;
     const dir = crewmatePlacedDir(this.options.paths, placed.task);
     // Marked first: a quit before the place below is kept still reads it
@@ -1211,11 +1240,11 @@ export class PlacedSessions implements PlacedWork, CrewMachines {
     placed.endedCalls.clear();
     placed.observationsLost = true;
     placed.ledger.keepObservationsLost(true);
-    placed.ledger.keepPlace(through, through);
     this.log(
       // i18n-exempt: a line of this Mac's log, read by developers, never shown in the window
       `${placed.task}'s place here, ${was}, was an earlier conversation's: ${this.nameOf(placed.deviceId)} has counted ${counted} of the one it holds, so this Mac takes its events after ${through}`,
     );
+    return placed.ledger.keepPlace(through, through);
   }
 
   /**
@@ -1235,13 +1264,13 @@ export class PlacedSessions implements PlacedWork, CrewMachines {
       const roster = await this.readRoster(placed.deviceId);
       const entry = roster.tasks.find((each) => each.task === placed.task);
       if (entry && this.earlierPlace(placed, entry.seq))
-        this.takeCount(placed, first - 1, entry.seq);
+        await this.takeCount(placed, first - 1, entry.seq);
     }
     if (placed.placeFrom !== "count" || first === placed.through + 1) return;
     placed.through = first - 1;
     placed.kept = Math.min(placed.kept, placed.through);
     placed.ended = Math.min(placed.ended, placed.through);
-    placed.ledger.keepPlace(placed.kept, placed.ended);
+    await placed.ledger.keepPlace(placed.kept, placed.ended);
   }
 
   /**
@@ -1360,8 +1389,9 @@ export class PlacedSessions implements PlacedWork, CrewMachines {
     record: TaskRecord,
     due: OutsideDue,
     files: readonly string[] = [],
+    filesOnly = false,
   ): Promise<PlacedOutsideVisit> {
-    return deleteOutside(this.outsideReach, record, due, files);
+    return deleteOutside(this.outsideReach, record, due, files, filesOnly);
   }
 
   /**
@@ -1383,10 +1413,12 @@ export class PlacedSessions implements PlacedWork, CrewMachines {
   /**
    * Brings this Mac's copy of a task's conversation record up to what that
    * computer holds, for a conversation there this Mac no longer follows: the
-   * one a move off that computer, out of reach, left there.
+   * one a move off that computer, out of reach, left there. Words from
+   * outside may have left either copy since, so where a file ends here says
+   * nothing of it there, and none that left this Mac's copy comes back.
    */
   private copyRecordThere(deviceId: string, task: string): Promise<void> {
-    return new RecordCopy(
+    const record = new RecordCopy(
       {
         task,
         deviceId,
@@ -1397,7 +1429,11 @@ export class PlacedSessions implements PlacedWork, CrewMachines {
         callOpen: () => false,
       },
       crewmateSessionsDir(this.options.paths, task),
-    ).copy();
+    );
+    const { leftRecordHome } = this.options;
+    return leftRecordHome
+      ? leftRecordHome(task, deviceId, () => record.copyAgain())
+      : record.copyAgain();
   }
 
   /**

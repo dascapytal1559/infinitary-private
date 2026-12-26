@@ -6,6 +6,7 @@ import {
   diskReceiptSchema,
   diskResourcesSchema,
 } from "./diskResources";
+import { formatNumber } from "./i18n/format.ts";
 import * as m from "./i18n/messages.generated.ts";
 import { keptFilesOrders } from "./keptFiles";
 import { keptJobOrders } from "./keptJobs";
@@ -107,9 +108,17 @@ export const FSEVENTSD_AUTO_OFF_ORDER = "inf:computer:fseventsd-auto-off";
 export const fseventsdAutoOffResultSchema = z.enum(["off", "cancelled", "failed"]);
 export type FseventsdAutoOffResult = z.infer<typeof fseventsdAutoOffResultSchema>;
 
+/**
+ * What the programs hold by the kernel's own count, graphics and compressed
+ * memory included, which every reader takes over `residentBytes`
+ * (`memoryHeld`). Only a Mac reads it; absent elsewhere and from an older
+ * computer (`held-memory.md`).
+ */
+const heldBytesSchema = bytes.optional();
 const processShareSchema = z.object({
   processCount: z.number().int().nonnegative(),
   residentBytes: bytes,
+  heldBytes: heldBytesSchema,
   /** Processor equivalents from cumulative process-time deltas; omitted for new/unreadable processes. */
   cpuCores: z.number().nonnegative().optional(),
 });
@@ -127,6 +136,7 @@ const machineShareSchema = z.object({
   taskIds: z.array(z.string().min(1)).min(1).max(64),
   processCount: z.number().int().nonnegative(),
   residentBytes: bytes,
+  heldBytes: heldBytesSchema,
 });
 export type MachineShare = z.infer<typeof machineShareSchema>;
 export const processResourcesSchema = z.discriminatedUnion("status", [
@@ -371,23 +381,52 @@ function panelReading(reading: ComputerResourceReading): PanelComputerResourceRe
   };
 }
 
-/** The task record and pressure notice use the same literal, unit-labelled facts. */
+/** The memory a share's programs hold: the kernel's count where the computer read one, else resident. */
+export function memoryHeld(share: { residentBytes: number; heldBytes?: number }): number {
+  return share.heldBytes ?? share.residentBytes;
+}
+
+/** A task's share on one computer, each figure worded in the language spoken. */
 export function taskResourceWords(share: {
   cpuCores?: number;
   residentBytes: number;
+  heldBytes?: number;
   processCount: number;
 }): string {
-  const used = share.cpuCores?.toFixed(2);
-  const cpu =
-    used === undefined
-      ? "Processor use unavailable"
-      : `${used} ${used === "1.00" ? "processor" : "processors"}`;
-  const memory =
-    share.residentBytes >= 1024 ** 3
-      ? `${(share.residentBytes / 1024 ** 3).toFixed(2)} GB resident`
-      : `${(share.residentBytes / 1024 ** 2).toFixed(1)} MB resident`;
-  return `${cpu} · ${memory} · ${share.processCount} ${share.processCount === 1 ? "process" : "processes"}`;
+  return [
+    share.cpuCores === undefined
+      ? m.uiTaskResourceUseProcessorsUnavailable()
+      : processorsWords(share.cpuCores),
+    memoryWords(share),
+    m.uiTaskResourceUseProcesses({ processes: share.processCount }),
+  ].join(" · ");
 }
 
-export const TASK_USE_UNAVAILABLE = "Use unavailable";
-export const TASK_USE_EMPTY = "No processes running for this task";
+function memoryWords(share: { residentBytes: number; heldBytes?: number }): string {
+  const held = memoryHeld(share);
+  const counted = share.heldBytes !== undefined;
+  if (held >= 1024 ** 3) {
+    const size = fixed(held / 1024 ** 3, 2);
+    return counted
+      ? m.uiTaskResourceMemoryGb({ size })
+      : m.uiTaskResourceUseGigabytes({ memory: size });
+  }
+  const size = fixed(held / 1024 ** 2, 1);
+  return counted
+    ? m.uiTaskResourceMemoryMb({ size })
+    : m.uiTaskResourceUseMegabytes({ memory: size });
+}
+
+function processorsWords(cores: number): string {
+  // The figure shown picks the plural form, so 0.998 reads "1.00 processor".
+  const processors = Number(cores.toFixed(2));
+  return m.uiTaskResourceUseProcessors({ processors, used: fixed(processors, 2) });
+}
+
+function fixed(value: number, digits: number): string {
+  return formatNumber(value, {
+    minimumFractionDigits: digits,
+    maximumFractionDigits: digits,
+    useGrouping: false,
+  });
+}

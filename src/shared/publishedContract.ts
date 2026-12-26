@@ -40,6 +40,7 @@ import {
   VIEW_FLOOR,
 } from "./ipc";
 import { VIEW_OPEN_LISTS } from "./openLists";
+import { SET_ASIDE_WORDS_CHANGE, setAsideWordsOrders } from "./outsideWordsSetAside";
 import {
   PROGRAM_UPDATE_ORDER_CHANNELS,
   PROGRAM_UPDATES_CHANGE,
@@ -436,6 +437,24 @@ export function publishedContract() {
       change: "administrator-step",
       requests: Object.fromEntries(
         Object.entries(administratorStepOrders).map(([channel, declared]) => [
+          channel,
+          {
+            effect: declared.effect,
+            // i18n-exempt: descriptions in the published contract, never shown
+            request: received(`The ${channel} order`, declared.request),
+            // i18n-exempt: descriptions in the published contract, never shown
+            response: sent(`The ${channel} answer`, declared.response),
+          },
+        ]),
+      ),
+    },
+    // The order a home asks a computer that runs work about the task folders
+    // a move or join set aside there (`src/shared/outsideWordsSetAside.ts`),
+    // of one that lists `set-aside-words`.
+    setAsideWordsOrders: {
+      change: SET_ASIDE_WORDS_CHANGE,
+      requests: Object.fromEntries(
+        Object.entries(setAsideWordsOrders).map(([channel, declared]) => [
           channel,
           {
             effect: declared.effect,

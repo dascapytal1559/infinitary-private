@@ -102,7 +102,12 @@ export type NoticeFacts =
       /** Close outcomes only: neither liveness nor current memory use was measured. */
       recordedLeftovers?: PressureLeftover[];
       leftoverUse?: "unknown";
-      other?: { cpuCores?: number; residentBytes: number; processCount: number };
+      other?: {
+        cpuCores?: number;
+        residentBytes: number;
+        heldBytes?: number;
+        processCount: number;
+      };
       processCount?: number;
       swapUsedBytes?: number;
       fseventsd?: FseventsdReading;
@@ -241,8 +246,10 @@ export type NoticeFacts =
       /** Why it did not finish, as its timeline says. */
       reason: string;
       by: "captain" | "firstmate";
-      /** The app asked it because the standing directions stopped allowing `from` (`ComputerMove.hours`). */
+      /** The app asked it because `from`'s own work hours ended (`ComputerMove.hours`). */
       hours?: true;
+      /** The app asked it because the task's heavy run waited in `from`'s line (`ComputerMove.waited`). */
+      waited?: true;
       /** The card whose captain choice asked the move (`ComputerMove.card`). */
       card?: string;
       /** When the move was asked: one move's wake from the next. */
@@ -753,8 +760,13 @@ function renderFreezeSummary(
       ? `, and found ${summary.interrupted} that never finished, whose duration, processor time and location are unknown`
       : "";
   const build = ` Version build identity: ${summary.build ? JSON.stringify(summary.build) : "not recorded"}.`;
+  const others = summary.otherLocations;
+  // i18n-exempt: a wake served to the first mate, never shown to a person
+  const listed = others
+    ? `The ${summary.locations.length} captured locations with the most time, of ${summary.locations.length + others.locations}, most time first (the other ${others.locations} hold ${others.stalls} stalls, ${others.stallMs} ms in all, ${others.cpuMs} ms processor time, and are not kept one by one)`
+    : "Every captured location, most time first";
   const locations = summary.locations.length
-    ? ` Every captured location, most time first; each is one captured JavaScript call path, innermost first, not a cause or per-function timing ("waited": the main thread spent under half that stall on its own processor, so it was likely waiting outside JavaScript and the names may come from code that ran after the wait; "late": the names were read only after that stall had ended):\n${capWithOverflow(summary.locations.map((location, index) => freezeLocationLine(location, index + 1)).join("\n"), "freeze-locations")}\n`
+    ? ` ${listed}; each is one captured JavaScript call path, innermost first, not a cause or per-function timing ("waited": the main thread spent under half that stall on its own processor, so it was likely waiting outside JavaScript and the names may come from code that ran after the wait; "late": the names were read only after that stall had ended):\n${capWithOverflow(summary.locations.map((location, index) => freezeLocationLine(location, index + 1)).join("\n"), "freeze-locations")}\n`
     : " The recorder captured no completed stall, so no location is known. ";
   const example = summary.example;
   const exampleWords =
@@ -828,7 +840,10 @@ function renderMoveUnfinished(
   const what = `[fm-op] task ${facts.task.key} "${facts.task.title}" did not move from ${facts.from} to ${facts.to}: ${facts.reason.replace(/[.\s]+$/, "")}. It stays on ${facts.from} with its work and conversation, and nothing of it moved.`;
   // i18n-exempt: a wake served to the first mate, never shown to a person
   if (facts.hours)
-    return `${what} The app asked for it itself, because the standing directions no longer allow the task on ${facts.from}; at the next quarter hour it asks again, moving or pausing the task, so nothing is owed to the captain unless they ask about it.`;
+    return `${what} The app asked for it itself, because the hours ${facts.from} takes work the app places have ended; at the next quarter hour it asks again, moving or pausing the task, so nothing is owed to the captain unless they ask about it.`;
+  // i18n-exempt: a wake served to the first mate, never shown to a person
+  if (facts.waited)
+    return `${what} The app asked for it itself, because its heavy run waits in the line on ${facts.from}; the run keeps its place there, and the app may ask again after a quarter hour while it still waits, so nothing is owed to the captain unless they ask about it.`;
   // i18n-exempt: a wake served to the first mate, never shown to a person
   const where = facts.card
     ? `The captain asked for it on card ${facts.card}: answer once in that card's thread, with ${seatTool("emit_card")} id ${facts.card} and reply.`
@@ -1031,8 +1046,19 @@ function renderDirectionsToConfirm(
 }
 
 // i18n-exempt: typed operational guidance served to the first mate.
+const HELD_BYTES_WORDS =
+  " Where a share or machine has heldBytes, that is the memory it holds, graphics and compressed memory included: name it, not residentBytes.";
+
+/** Whether the computer read what programs hold beyond resident memory, as a Mac does. */
+function holdsMore(facts: Extract<NoticeFacts, { kind: "resource-pressure" }>): boolean {
+  return [...(facts.tasks ?? []), ...(facts.other ? [facts.other] : [])].some(
+    (share) => "heldBytes" in share,
+  );
+}
+
+// i18n-exempt: typed operational guidance served to the first mate.
 const FSEVENTSD_PRESSURE_WORDS =
-  " Name the measured fseventsd footprint separately from task and unattributed resident memory; these figures are not additive.";
+  " Name the measured fseventsd footprint separately from task and unattributed memory; these figures are not additive.";
 
 // i18n-exempt: typed operational guidance served to the first mate.
 const pressureIdleAskWords = () =>
@@ -1071,7 +1097,7 @@ export const NOTICE_WORDS: KindWords<NoticeFacts> = {
   "fseventsd-high-footprint": (facts) =>
     `[fm-op] fseventsd is using more than 1 GB on ${facts.label}. Its measured footprint includes compressed memory, and its CPU is reported as a percent of one core. This notice is sent once per daemon instance. Nothing has been stopped. Facts: ${JSON.stringify(facts)}.`,
   "resource-pressure": (facts) =>
-    `[fm-op] ${facts.label} reports ${facts.pressure} memory pressure. Nothing was killed, paused or slowed. In response to this notice, do not kill, pause or slow running work; judge these facts and steer future work instead. Current resource facts: ${JSON.stringify(facts)}. Task use is attributed only to known process trees, programs working in a task's folders, and container or virtual machines, simulators and emulators one task's folder, registered stop or name ties, with the programs they started; everything else is unclaimed, resident bytes may count shared pages more than once, and missing facts are unknown.${facts.fseventsd ? FSEVENTSD_PRESSURE_WORDS : ""}${facts.warning ? ` This is memory warning ${facts.warning.id}: the computer has read warning or critical since ${facts.warning.since} without a normal reading. It is told once: while it lasts, only a first turn to critical is told again, and its end is told when the computer reads normal after a quiet stretch. Offer the captain at most one card for this warning ID; after their answer, offer again only for a new warning ID.${pressureIdleAskWords()}` : ""}`,
+    `[fm-op] ${facts.label} reports ${facts.pressure} memory pressure. Nothing was killed, paused or slowed. In response to this notice, do not kill, pause or slow running work; judge these facts and steer future work instead. Current resource facts: ${JSON.stringify(facts)}. Task use is attributed only to known process trees, programs working in a task's folders, and container or virtual machines, simulators and emulators one task's folder, registered stop or name ties, with the programs they started; everything else is unclaimed, resident bytes may count shared pages more than once, and missing facts are unknown.${holdsMore(facts) ? HELD_BYTES_WORDS : ""}${facts.fseventsd ? FSEVENTSD_PRESSURE_WORDS : ""}${facts.warning ? ` This is memory warning ${facts.warning.id}: the computer has read warning or critical since ${facts.warning.since} without a normal reading. It is told once: while it lasts, only a first turn to critical is told again, and its end is told when the computer reads normal after a quiet stretch. Offer the captain at most one card for this warning ID; after their answer, offer again only for a new warning ID.${pressureIdleAskWords()}` : ""}`,
   "memory-warning-ended": (facts) =>
     `[fm-op] Memory warning ${facts.warning.id} on ${facts.label}, begun ${facts.warning.since}, ended at ${facts.endedAt}: the computer read normal after ${facts.clearMinutes} minutes without warning or critical. Show no card for this. Take down an offer about this warning that nobody answered. Facts: ${JSON.stringify(facts)}.`,
   "disk-filling": (facts) =>

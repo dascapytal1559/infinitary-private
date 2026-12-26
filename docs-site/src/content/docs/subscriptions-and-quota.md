@@ -189,6 +189,8 @@ For a Codex or Grok account, it also gives the date of Infinitary's list of mode
 For a Codex account, it names the Codex version Infinitary asked as, any model your account offers that Infinitary can't run yet, and any that never runs with a ChatGPT account, such as GPT-5.5.
 For a Claude account, it names the Claude Code version that answered.
 For every account, it names each model that is new on the **Models** board and where it sits, or says there are no new models.
+An account signed in on another of your computers that runs work offers the same item on that computer's tab, and the check runs on that computer.
+If that computer's Infinitary is older, the item says to update Infinitary there first.
 
 ## Crew speed
 
@@ -197,10 +199,11 @@ In **Models**, choose a Codex or Grok model, then pick its **Crew speed**: **Sta
 You can also ask your first mate to change the speed for one task.
 Crew work and its conversation summaries use the choice; your first mate and Decisions stay **Standard**.
 
-- **Codex** offers **Fast** and **Ultrafast**. Fast uses 2.5× your plan's allowance or 2× purchased credits, and Ultrafast 8× or 6×.
+- **Codex** offers **Fast** and **Ultrafast**. Fast uses 2× purchased credits, and 2× your plan's allowance on GPT-6.3 Astra and GPT-6.2 or 2.5× on older models. Ultrafast uses 6× allowance on GPT-6.2 or 8× on older models, and 6× credits, or 3× on GPT-6.2 through February 28, 2027.
 - **Grok** offers **Fast**, which asks Grok for priority service on the same model. Grok charges it at 2× its token rate, and on a Grok subscription it can use about 6× the weekly credits of **Standard** on Grok 4.5 to 4.7, and 2× on other models.
 
 Each Grok reply names the speed it served, and the model's panel says which speed Grok last served in the past day.
+Codex replies do not name the speed they ran at, so a task's Activity says only that the speed was requested and sent.
 When the chosen speed is unavailable, the task uses **Standard** on the same model and account and says why in its Activity.
 
 ## Persistent reasoning
@@ -306,7 +309,9 @@ If your server refuses the settings a model's **Reasoning profile** sends but an
 Press **Find when checking** there to let Save look for a setting the server follows instead; **Cache retention** then turns to **None**, since the answered request sent no cache setting.
 
 **Cache retention** offers only the options the model's protocol and **Reasoning profile** allow, and a line under it says why the others are off.
-On Chat Completions or Responses, **Short** and **Long** need a profile that caches there, though the server may still cache on its own; on Anthropic Messages, **Long** needs a profile with a one-hour cache; a picked profile that lacks an option says so.
+When a gateway serves Claude models over Chat Completions, pick **Short**: Claude caches only what a request marks, and **Short** sends those marks. It starts at **None**.
+**Save** checks that your server accepts the marks; if it refuses them, **Save** says so under **Cache retention**, and **Set to None** turns them off.
+On Responses, **Short** and **Long** need a profile that caches there, though the server may still cache on its own; on Chat Completions and Anthropic Messages, **Long** needs a profile with a one-hour cache; a picked profile that lacks an option says so.
 
 ### A custom API's allowance
 

@@ -17,6 +17,7 @@ import type { LoopbackEnds } from "../placed/loopbackCaller";
 import { whileAnswering } from "./answerNote";
 import { automationFor } from "./automationCompatibility";
 import { boardText } from "./boardText";
+import { answerAbout } from "./callFrames";
 import {
   carriesFileKinds,
   decisionsFor,
@@ -32,10 +33,12 @@ import { grokPicturesFor } from "./grokPicturesCompatibility";
 import { resultText } from "./heldAnswers";
 import { liveVoiceCatalogFor } from "./liveVoiceCatalogCompatibility";
 import { liveVoiceSourcesFor } from "./liveVoiceSourcesCompatibility";
+import { liveVoiceStyleFor } from "./liveVoiceStyleCompatibility";
 import { liveVoiceTriedFor } from "./liveVoiceTriedCompatibility";
 import type { FrameAbout } from "./outbox";
 import { phoneNamed } from "./phoneNamed";
 import { reposFor } from "./projectFileCompatibility";
+import { draftsFor } from "./reviewModelDraftCompatibility";
 import { secretConsumersFor } from "./secretConsumersCompatibility";
 import { readRequest } from "./stagedText";
 import { withoutUnreadActions } from "./taskAllow";
@@ -125,7 +128,7 @@ export async function answerRequest(
       wholeBytes = Buffer.byteLength(text);
     }
     if (outcome.ok) weigh(frame.channel, frame.args, wholeBytes);
-    send(client, text, "result");
+    send(client, text, answerAbout(frame.channel));
     if (client.catchUp?.answered(frame.channel, text)) settleCatchUp(client);
   };
   if (refused) return reply({ ok: false, error: refused });
@@ -201,7 +204,7 @@ export async function answerRequest(
     const looked = lookFor(
       channel,
       channel.startsWith("inf:cards")
-        ? withoutUnreadActions(answered, client.actionReads)
+        ? withoutUnreadActions(draftsFor(channel, answered, client.changes), client.actionReads)
         : automationFor(
             channel,
             reposFor(
@@ -216,7 +219,11 @@ export async function answerRequest(
                       channel,
                       liveVoiceCatalogFor(
                         channel,
-                        secretConsumersFor(channel, answered, client.changes),
+                        liveVoiceStyleFor(
+                          channel,
+                          secretConsumersFor(channel, answered, client.changes),
+                          client.changes,
+                        ),
                         client.changes,
                       ),
                       client.changes,

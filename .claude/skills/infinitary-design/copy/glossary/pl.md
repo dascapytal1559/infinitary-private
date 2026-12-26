@@ -57,6 +57,7 @@ The plural forms are "one", "few", "many" and "other": "one" for 1 alone ("1 zad
 | brief (a crewmate's) | opis zadania | What the crewmate was asked; kept apart from "plan". |
 | bring up to date | zaktualizować | Replaces rebase and conflict; "rozmija się z nowszą pracą" says what happened. |
 | built in place | zbudowane bezpośrednio w folderze | Says where the work happened without "in place" jargon. |
+| cache mark (what Short adds to a prompt so Claude behind a gateway caches it) | oznaczenie pamięci podręcznej | |
 | Calendar, Drive, Docs, Sheets (Google's products) | Kalendarz, Dysk, Dokumenty, Arkusze | Google's own Polish names; Gmail stays Gmail. |
 | call (a voice call with the first mate) | połączenie | Neuter; kept apart from "wywołanie", one request an integration sends, and from "rozmowa", a conversation. |
 | call (one request an integration action sends) | wywołanie | Neuter; "{place} zatrzymało wywołanie" is avoided by putting the noun first: "wywołanie zatrzymane przez {place}". |
@@ -204,6 +205,7 @@ The plural forms are "one", "few", "many" and "other": "one" for 1 alone ("1 zad
 | on pace / empty (allowance verdicts) | w normie / wyczerpany | "wyczerpany za 2 godz.", "wyczerpany teraz". |
 | Only this time (secrets approval button) | Tylko tym razem | Gives the secret to one run. |
 | out of reach | poza zasięgiem | Replaces offline and unreachable. |
+| Override (a merge card's state where your words pass a hold) | Wyjątek | An exception your words make to a hold. |
 | packages (software an update installs) | zależności | "Pakiet" names a batch; Infinitary's Ubuntu package is "pakiet Infinitary dla Ubuntu". |
 | pair / paired (a device) | parowanie / sparowane | "Sparowane urządzenia", "bez ponownego parowania". |
 | panel | panel | Masculine. |
@@ -282,6 +284,7 @@ The plural forms are "one", "few", "many" and "other": "one" for 1 alone ("1 zad
 | skills (an agent's) | umiejętności | |
 | spending budget (a pay-per-use account's own amount per day, week or month) | budżet wydatków | „Budżet” alone on the button, the row and the task's facts; the menu item says „Budżet wydatków” and the command „Ustaw budżet wydatków”; the crew "rozkłada pracę" (paces) within it. Kept apart from "limit" (a plan's allowance). |
 | squash (the host's merge method) | squash | Kept as GitHub's method name. |
+| Stable, Alpha (the update channels) | Stabilny, Alfa | Quoted in a sentence, so the name keeps its form: w kanale „Stabilny”. |
 | standing reply (your words kept on a task, which pass its holds) | stała odpowiedź | |
 | start | uruchomić | |
 | Start now (a task's or a card's button) | Uruchom teraz |  |
@@ -338,5 +341,6 @@ The plural forms are "one", "few", "many" and "other": "one" for 1 alone ("1 zad
 | workspace (the personal one) | przestrzeń robocza | Kept apart from "kopia robocza". |
 | Wrapped (Usage's shareable picture) | Wrapped | A feature name kept as is: „Otwórz Wrapped”. |
 | yes (a person's yes at a computer before another device drives it) | zgoda | „Wyraź zgodę” for the verb; pairs with the Zezwól button; „Wycofaj wszystkie zgody” for End every yes. |
+| Your asks (the task board view of your messages that started work) | Twoje prośby | |
 | your plan's allowance | limit twojego planu | "Limit" replaces quota, rate limit and usage window. |
 | your project | twój projekt | |

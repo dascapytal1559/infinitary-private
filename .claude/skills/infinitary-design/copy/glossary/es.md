@@ -48,6 +48,7 @@ A count in a message without a plural form sits after a colon ("nuevos: 3", "eli
 | bring up to date | poner al día | "lo haya puesto al día"; used where English says rebase or resolve a conflict. |
 | builder (the crewmate whose change a review reads) | quien construyó el cambio | The crewmate whose change a review reads; "el proveedor de quien construyó el cambio". |
 | built in place, builds in place | construido en el lugar, construye en el lugar | Delivery with no working copy and no pull request. |
+| cache mark (what Short adds to a prompt so Claude behind a gateway caches it) | marca de caché | |
 | Calendar, Drive, Docs, Sheets (Google's products) | Calendar, Drive, Documentos, Hojas de cálculo | Google's own Spanish names; Gmail stays Gmail. |
 | call (a voice call with the first mate) | llamada | Feminine; the same word as an integration's call, told apart by context ("llamada de prueba", "colgar"). |
 | call (one request an integration action sends) | llamada | "{place} detuvo la llamada". |
@@ -188,6 +189,7 @@ A count in a message without a plural form sits after a colon ("nuevos: 3", "eli
 | on pace / empty (an allowance) | al ritmo / se agota, agotada | "se agota en 2h", "agotada"; never "vacía". |
 | Only this time (secrets approval button) | Solo esta vez | Gives the secret to one run. |
 | out of reach | fuera de alcance | Never "desconectado" or "sin conexión". |
+| Override (a merge card's state where your words pass a hold) | Excepción | An exception your words make to a hold. |
 | Overruled (the Wrapped number) | Corregidas | |
 | panel | panel | |
 | part (of a task) | parte | Feminine: "todas las partes". |
@@ -259,6 +261,7 @@ A count in a message without a plural form sits after a colon ("nuevos: 3", "eli
 | skill (a runbook's, for crewmates) | habilidad | Feminine, as the Runbooks examples already say. |
 | spending budget (a pay-per-use account's own amount per day, week or month) | presupuesto de gasto | "Presupuesto" alone on the button, the row and the task's facts; the crew "reparte su trabajo" (paces) according to it. |
 | squash (the host's merge method) | squash | Kept as GitHub's method name, as its Spanish docs say "fusión con squash". |
+| Stable, Alpha (the update channels) | Estable, Alfa | Quoted in a sentence, as in: en el canal «Estable». |
 | standing reply (your words kept on a task, which pass its holds) | respuesta vigente | Feminine. |
 | start | iniciar, empezar | "Iniciada" for a task; "empezar" for the person beginning something. |
 | Start now (a task's or a card's button) | Empezar ahora | As the card and the batches panel say it; the Now panel's board says "Iniciar ahora". |
@@ -312,5 +315,6 @@ A count in a message without a plural form sits after a colon ("nuevos: 3", "eli
 | worktree (never said) | copia de trabajo | |
 | Wrapped (the Usage view) | Wrapped | The feature's name, never translated. |
 | yes (a person's yes at a computer before another device drives it) | permiso | Pairs with the Permitir button; "Retirar todos los permisos" for End every yes. |
+| Your asks (the task board view of your messages that started work) | Tus peticiones | |
 | your plan's allowance | la asignación de tu plan | "Volver a consultar la asignación"; never "cuota" or "límite" in a sentence. |
 | your project | tu proyecto | |

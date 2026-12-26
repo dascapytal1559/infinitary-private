@@ -65,7 +65,7 @@ import { CardStack } from "../../design";
 import type { CardFind } from "../../design/cards/CardFind";
 import { CardMenu } from "../../design/cards/CardMenu";
 import { type CardSize, CardSizeContext } from "../../design/cards/CardSize";
-import type { CardViewSwitch } from "../../design/cards/CardStack";
+import { type CardViewSwitch, drawsLane } from "../../design/cards/CardStack";
 import { cardFace } from "../../design/cards/drawingFaces";
 import { LogReader, type ViewerLog } from "../../design/cards/LogReader";
 import type { ViewerDemo } from "../../design/cards/PictureViewer";
@@ -96,6 +96,7 @@ import {
   listLines,
   listRests,
   newCardIndex,
+  newCardOrigin,
   offeredViews,
   pagedIndex,
   type StackEntry,
@@ -147,8 +148,11 @@ const fromStageCentre = (x: number) => `calc(50% + var(--stage-shift, 0px) + ${x
  * `components/cards/ResponseCard.prompt.md`, "Maximize").
  */
 const MAXIMIZED_TOP = `calc(${TOP_BAR_HEIGHT}px + var(--space-4))`;
-/** The pager's own lane under a maximized card: its 10 px of air and its 28 px arrows. */
-const PAGER_LANE = 40;
+/**
+ * The stack's own lane under a maximized card: its 10 px of air and the 28 px
+ * row of the pager or the view switch.
+ */
+const STACK_LANE = 40;
 /**
  * The card's column as the thread ladder reads it (`entryView`): a stage a
  * full-size card wide with its margin and no docked panels.
@@ -164,12 +168,12 @@ const CARD_COLUMN_LAYOUT: ShellLayout = {
 const LATEST_ROUNDS: ConversationEntry = {};
 /**
  * The room a maximized card has, top to bottom: the window less the top bar,
- * 16 px of air at each end, and the pager's lane when there is a pager. It
- * is the stage's `--card-max-height` while the card is maximized, so every
- * card's own cap (`CARD_MAX_HEIGHT`) reads it.
+ * 16 px of air at each end, and the stack's lane whenever the stack draws one
+ * (`drawsLane`). It is the stage's `--card-max-height` while the card is
+ * maximized, so every card's own cap (`CARD_MAX_HEIGHT`) reads it.
  */
-const maximizedHeight = (pager: boolean) =>
-  `calc(100vh - ${TOP_BAR_HEIGHT}px - 2 * var(--space-4)${pager ? ` - ${PAGER_LANE}px` : ""})`;
+const maximizedHeight = (lane: boolean) =>
+  `calc(100vh - ${TOP_BAR_HEIGHT}px - 2 * var(--space-4)${lane ? ` - ${STACK_LANE}px` : ""})`;
 
 /**
  * How long the shown entry may wait to get ready, holding the previous
@@ -826,7 +830,7 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
   // drawing a person can still read until the stage starts its reveal.
   const heldIndex = heldPagerIndex(stage.revealed, outgoingIndex);
   const pendingPage = heldIndex !== null;
-  const unreadIndex = heldIndex ?? index;
+  const unreadIndex = newCardOrigin(conversationOn, heldIndex ?? index);
   const unread = unreadAround(shown, unreadIndex, unreadCardIds);
   const unreadEntry = shown[unreadIndex];
   const newLeft = newCardIndex(shown, unreadIndex, unreadCardIds, newPass) >= 0;
@@ -1525,7 +1529,9 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
             // Replacement bodies mount at their destination width; geometry
             // belongs only to the measured shell's height.
             transition: maximized || sizeChanged ? "none" : STAGE_LIFT_EASE,
-            ...(coversPrompt ? { "--card-max-height": maximizedHeight(shown.length > 1) } : {}),
+            ...(coversPrompt
+              ? { "--card-max-height": maximizedHeight(drawsLane(shown.length, viewSwitch)) }
+              : {}),
           } as CSSProperties
         }
       >
@@ -1550,7 +1556,7 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
           nextKeys={nextKeys}
           newKeys={newKeys}
           viewSwitch={viewSwitch}
-          listing={listing || conversationOn}
+          pagerView={conversationOn ? "conversation" : listing ? "list" : "stack"}
         >
           {lines && card && !sideColumns && (
             <div ref={listRef} data-card-list-stage="" style={depth(!listing, listWidth, sliding)}>

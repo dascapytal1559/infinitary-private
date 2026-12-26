@@ -48,10 +48,16 @@ export const PLACED_SESSION_MEMBERS = {
   promptOrJoin: "serves",
   // The steer order's `first` (`steer-first.md`); an older computer is sent a steer.
   steerFirst: "serves",
+  // Its own order (`background-commands.md`); an older computer is never asked.
+  backgroundCommands: "serves",
   letGoIdle: "serves",
   cutSummary: {
     stays: "one-record",
     why: "only the watched time bounds' watcher calls it (`BoundsWatcher`), and only the first mate's seat, which the home alone holds, opens with watched bounds; a crewmate's conversation there carries none (`bounds` carries only `retries`)",
+  },
+  steersInQuestion: {
+    stays: "one-record",
+    why: "only the first mate's seat, which the home alone holds, asks after the steers a turn left with its client; a crewmate's go back on its lane at the turn's end (`takeUndeliveredSteers`)",
   },
   shellCommands: {
     stays: "owns",

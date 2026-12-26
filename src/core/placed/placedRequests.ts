@@ -214,8 +214,8 @@ export class PlacedRequests {
       channel,
       request as Record<string, unknown>,
     );
-    // One asked again meanwhile waits for the answer's keep too, whose sync
-    // waits off the main thread, so it is never answered before it is kept.
+    // One asked again meanwhile waits for the answer's keep too, which waits
+    // on the disk off the main thread, so it is never answered before it is kept.
     const answering = (async () => {
       try {
         const answer = await work;
@@ -304,6 +304,11 @@ export class PlacedRequests {
     const session = await this.live(placed);
     await placed.replaying;
     await placed.taking;
+    // A callback asked before these events starts before they are taken, though it waits for its mark.
+    await placed.ledger.allBegun();
+    // The first event taken clears the mark that stands in for this place
+    // while it is being saved (`keepCounted`).
+    if (placed.placeFrom === "count") await placed.ledger.written();
     const keptBefore = placed.kept;
     for (const record of records) {
       if (record.seq <= placed.through) continue;
@@ -356,7 +361,7 @@ export class PlacedRequests {
           placed.ended = placed.through;
           placed.replays = [];
         }
-        this.writeKept(placed);
+        await this.writeKept(placed);
       }
       for (const line of placed.replays.filter((replay) => replay.after === placed.through))
         await replayReport(session, line);
@@ -376,9 +381,9 @@ export class PlacedRequests {
     this.secretUses.get(taskId)?.gone({ id: deviceId, label: this.reach.nameOf(deviceId) });
   }
 
-  private writeKept(placed: Placed): void {
+  private async writeKept(placed: Placed): Promise<void> {
     try {
-      placed.ledger.keepPlace(placed.kept, placed.ended);
+      await placed.ledger.keepPlace(placed.kept, placed.ended);
     } catch (caught) {
       this.reach.log(`could not keep ${placed.task}'s place: ${errorText(caught)}`);
     }

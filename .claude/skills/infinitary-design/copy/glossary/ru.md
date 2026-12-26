@@ -58,6 +58,7 @@ The plural forms are "one", "few", "many" and "other": "one" for 1, 21, 31, "few
 | brief (a crewmate's) | постановка задачи | Kept apart from "задание", a job. |
 | bring up to date | обновить, привести в актуальное состояние | Replaces rebase and conflict; "расходится с более новой работой" says what happened. |
 | built in place | собрано прямо в папке | Says where the work happened without "in place" jargon. |
+| cache mark (what Short adds to a prompt so Claude behind a gateway caches it) | отметка кеша | |
 | Calendar, Drive, Docs, Sheets (Google's products) | Календарь, Диск, Документы, Таблицы | Google's own Russian names; Gmail stays Gmail. |
 | call (a voice call with the first mate) | звонок | Masculine; kept apart from "вызов", one request an integration sends. |
 | call (one request an integration action sends) | вызов | Masculine; "{place} остановил вызов". |
@@ -211,6 +212,7 @@ The plural forms are "one", "few", "many" and "other": "one" for 1, 21, 31, "few
 | on pace / empty (allowance verdicts) | в норме / исчерпан | "исчерпан через 2 ч", "исчерпан сейчас". |
 | Only this time (secrets approval button) | Только в этот раз | Gives the secret to one run. |
 | out of reach | вне досягаемости | Replaces offline and unreachable. |
+| Override (a merge card's state where your words pass a hold) | Исключение | An exception your words make to a hold. |
 | packages (software an update installs) | зависимости | "Пакет" names a batch; Infinitary's Ubuntu package is "пакет Infinitary для Ubuntu". |
 | pair / paired (a device) | сопряжение / сопряжённый | "Сопряжённые устройства", "без повторного сопряжения". |
 | panel | панель | Feminine. |
@@ -289,6 +291,7 @@ The plural forms are "one", "few", "many" and "other": "one" for 1, 21, 31, "few
 | skills (an agent's) | навыки | |
 | spending budget (a pay-per-use account's own amount per day, week or month) | бюджет расходов | «Бюджет» alone on the button, the row and the task's facts; the menu item says «Бюджет расходов» and the command «Задать бюджет расходов»; the crew «распределяет работу» (paces) within it. Kept apart from «лимит» (a plan's allowance). |
 | squash (the host's merge method) | squash | Kept in Latin letters as GitHub's method name. |
+| Stable, Alpha (the update channels) | Stable, Alpha | The names stay in Latin letters, quoted in a sentence: канала «Stable». |
 | standing reply (your words kept on a task, which pass its holds) | постоянный ответ | |
 | start | запустить | |
 | Start now (a task's or a card's button) | Запустить сейчас | Quoted «Запустить сейчас» mid-sentence. |
@@ -345,5 +348,6 @@ The plural forms are "one", "few", "many" and "other": "one" for 1, 21, 31, "few
 | workspace (the personal one) | рабочее пространство | Kept apart from "рабочая копия". |
 | Wrapped (Usage's shareable picture) | Wrapped | A feature name kept in Latin letters: «Открыть Wrapped». |
 | yes (a person's yes at a computer before another device drives it) | согласие | «Дать согласие» for the verb; pairs with the Разрешить button; «Отозвать все согласия» for End every yes. |
+| Your asks (the task board view of your messages that started work) | Ваши просьбы | |
 | your plan's allowance | лимит вашего тарифа | "Лимит" replaces quota, rate limit and usage window. |
 | your project | ваш проект | |

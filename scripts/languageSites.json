@@ -70,9 +70,6 @@
     ],
     "panels/now/cards": [
       "src/panels/now/cards/board.tsx: nowPanelBoardPartsFinished closed: String(task.children.closed)",
-      "src/panels/now/cards/board.tsx: nowPanelBoardRange first: String(at.first)",
-      "src/panels/now/cards/board.tsx: nowPanelBoardRange last: String(at.last)",
-      "src/panels/now/cards/board.tsx: nowPanelBoardRange total: String(at.total)",
       "src/panels/now/cards/board.tsx: nowPanelBoardPartsFinished closed: String(task.children.closed)"
     ],
     "app": [
@@ -151,8 +148,10 @@
       "src/shared/appFollow.ts: devicesAppGetting percent: String(report.percent ?? 0)",
       "src/shared/composer.ts: pastedFileMeta kilobytes: String(Math.ceil(bytes / 1024))",
       "src/shared/handoverActions.ts: settingsSecretsRowOfferSays seconds: String(SECRET_COPY_SECONDS)",
-      "src/shared/homeAt.ts: devicesHomeUnreachable port: String(CONNECTION_PORT)",
-      "src/shared/remoteLogin.ts: devicesReachSignInPort port: String(reach.port)"
+      "src/shared/homeAt.ts: devicesHomeUnreachable port: String(CONNECTION_PORT)"
+    ],
+    "core/quota": [
+      "src/core/quota/panelAccountLabels.ts: accountsPanelPlace number: String(place + 1)"
     ]
   },
   "screens": {
@@ -176,6 +175,7 @@
       {
         "on": [
           "ar-XB home/after-merge-strip",
+          "ar-XB home/call-turns-beside-cards",
           "ar-XB home/card-action-feedback-pending",
           "ar-XB home/card-action-refusal-in-view",
           "ar-XB home/card-annotation-inline",
@@ -201,6 +201,7 @@
           "ar-XB home/card-find-answer-stays",
           "ar-XB home/card-head-narrow",
           "ar-XB home/card-key-late-scroll",
+          "ar-XB home/card-maximize-lone-switch",
           "ar-XB home/card-maximize-panel-slot",
           "ar-XB home/card-maximize-pointed",
           "ar-XB home/card-menu",
@@ -229,7 +230,9 @@
           "ar-XB home/card-write-in-limit",
           "ar-XB home/devices-tab-update-from-card",
           "ar-XB home/figures-pause",
+          "ar-XB home/first-launch-under-card",
           "ar-XB home/language-window",
+          "ar-XB home/merge-foot-row",
           "ar-XB home/note-got-it-language",
           "ar-XB home/reply-clear",
           "ar-XB home/risk-chart",
@@ -247,6 +250,7 @@
           "ar-XB home/work-notice-folds",
           "en-XA home/card-drafts",
           "pl home/after-merge-strip",
+          "pl home/call-turns-beside-cards",
           "pl home/card-action-feedback-pending",
           "pl home/card-action-refusal-in-view",
           "pl home/card-annotation-inline",
@@ -272,6 +276,7 @@
           "pl home/card-files-fold",
           "pl home/card-find-answer-stays",
           "pl home/card-key-late-scroll",
+          "pl home/card-maximize-lone-switch",
           "pl home/card-maximize-panel-slot",
           "pl home/card-maximize-pointed",
           "pl home/card-menu",
@@ -300,7 +305,9 @@
           "pl home/card-write-in-limit",
           "pl home/devices-tab-update-from-card",
           "pl home/figures-pause",
+          "pl home/first-launch-under-card",
           "pl home/language-window",
+          "pl home/merge-foot-row",
           "pl home/note-got-it-language",
           "pl home/reply-clear",
           "pl home/risk-chart",
@@ -340,6 +347,7 @@
           "ar-XB home/card-overlay-call-moves",
           "ar-XB home/card-overlay-call-refusals",
           "ar-XB home/card-overlay-call-shared",
+          "ar-XB home/card-overlay-call-turn-kept",
           "ar-XB home/card-overlay-message",
           "ar-XB home/card-overlay-message-hint",
           "ar-XB home/card-overlay-no-view-switch",
@@ -369,6 +377,7 @@
           "pl home/card-overlay-call-moves",
           "pl home/card-overlay-call-refusals",
           "pl home/card-overlay-call-shared",
+          "pl home/card-overlay-call-turn-kept",
           "pl home/card-overlay-message",
           "pl home/card-overlay-message-hint",
           "pl home/card-overlay-no-view-switch",
@@ -543,11 +552,13 @@
           "ar-XB home/card-changes-chrome",
           "ar-XB home/card-changes-legacy",
           "ar-XB home/card-changes-missing",
+          "ar-XB home/card-link-middle-click",
           "ar-XB home/card-thread-fold",
           "ar-XB home/thread-copy",
           "pl home/card-changes-chrome",
           "pl home/card-changes-legacy",
           "pl home/card-changes-missing",
+          "pl home/card-link-middle-click",
           "pl home/card-thread-fold",
           "pl home/thread-copy"
         ],
@@ -682,10 +693,13 @@
         "on": [
           "ar-XB home/character-supernova",
           "ar-XB home/character-warp",
+          "ar-XB home/task-browser-hide-page",
           "en-XA home/character-supernova",
           "en-XA home/character-warp",
+          "en-XA home/task-browser-hide-page",
           "pl home/character-supernova",
-          "pl home/character-warp"
+          "pl home/character-warp",
+          "pl home/task-browser-hide-page"
         ],
         "issues": [
           "data-character-frame horizontal overflow",
@@ -1213,6 +1227,8 @@
           "en-XA home/card-seen-press",
           "en-XA home/card-seen-retry",
           "en-XA home/card-table-scroll",
+          "en-XA home/first-launch-under-card",
+          "en-XA home/merge-foot-row",
           "en-XA home/risk-chart",
           "en-XA home/settle-facts-seen",
           "en-XA home/settle-foot-state-whole"
@@ -1277,6 +1293,7 @@
       },
       {
         "on": [
+          "en-XA home/call-turns-beside-cards",
           "en-XA home/card-action-feedback-pending",
           "en-XA home/card-action-refusal-in-view",
           "en-XA home/card-annotation-inline",
@@ -1296,6 +1313,7 @@
           "en-XA home/card-drafts-preview",
           "en-XA home/card-drafts-recommended",
           "en-XA home/card-find-answer-stays",
+          "en-XA home/card-maximize-lone-switch",
           "en-XA home/card-maximize-panel-slot",
           "en-XA home/card-menu",
           "en-XA home/card-overlay-call-presses",
@@ -1487,6 +1505,7 @@
           "en-XA home/card-overlay-call-moves",
           "en-XA home/card-overlay-call-refusals",
           "en-XA home/card-overlay-call-shared",
+          "en-XA home/card-overlay-call-turn-kept",
           "en-XA home/card-overlay-message",
           "en-XA home/card-overlay-message-hint",
           "en-XA home/card-overlay-no-view-switch",
@@ -1650,6 +1669,7 @@
       },
       {
         "on": [
+          "en-XA home/card-link-middle-click",
           "en-XA home/card-thread-fold",
           "en-XA home/thread-copy"
         ],
@@ -2240,24 +2260,6 @@
       },
       {
         "on": [
-          "en-XA info"
-        ],
-        "issues": [
-          "data-record-attention-title text: Waiting for Start · wait recorded <local time>",
-          "data-record-card horizontal overflow",
-          "data-record-cost text: $0 of $50",
-          "data-record-title vertical overflow",
-          "data-task-fact-label vertical overflow",
-          "data-task-fact-label vertical overflow",
-          "data-task-fact-label vertical overflow",
-          "data-task-key-part text: SCR",
-          "data-task-resource-use text: Use unavailable",
-          "data-task-tabs vertical overflow",
-          "span text: Backlog"
-        ]
-      },
-      {
-        "on": [
           "en-XA timeline"
         ],
         "issues": [
@@ -2279,6 +2281,22 @@
           "data-record-title vertical overflow",
           "data-task-tabs vertical overflow",
           "label horizontal overflow"
+        ]
+      },
+      {
+        "on": [
+          "en-XA info"
+        ],
+        "issues": [
+          "data-record-attention-title text: Waiting for Start · wait recorded <local time>",
+          "data-record-card horizontal overflow",
+          "data-record-title vertical overflow",
+          "data-task-fact-label vertical overflow",
+          "data-task-fact-label vertical overflow",
+          "data-task-fact-label vertical overflow",
+          "data-task-key-part text: SCR",
+          "data-task-tabs vertical overflow",
+          "span text: Backlog"
         ]
       }
     ],
@@ -2440,9 +2458,7 @@
           "en-XA settings/devices"
         ],
         "issues": [
-          "fm-devices-name text: Sam's Mac mini",
-          "fm-devices-name text: This computer",
-          "fm-topology-name text: This computer"
+          "fm-devices-name text: Sam's Mac mini"
         ]
       }
     ],
@@ -2470,11 +2486,7 @@
         "issues": [
           "data-settings-section horizontal overflow",
           "data-sharing-section horizontal overflow",
-          "data-update-action text: Check for updates",
-          "data-update-action text: Copy command",
           "data-update-command text: brew update && brew upgrade --cask infinitary-labs/tap/infinitary",
-          "data-update-line text: Version",
-          "data-update-line text: is available. Run this command to update:",
           "div horizontal overflow",
           "div horizontal overflow",
           "div horizontal overflow",
@@ -2639,7 +2651,6 @@
         ]
       }
     ],
-    "settings/observe": [],
     "settings/runbooks": [
       {
         "on": [
@@ -2693,7 +2704,6 @@
           "data-list-overview horizontal overflow"
         ]
       }
-    ],
-    "settings/usage": []
+    ]
   }
 }

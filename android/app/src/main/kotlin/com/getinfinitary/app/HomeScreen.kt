@@ -71,6 +71,8 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.snapshotFlow
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.Alignment
@@ -140,6 +142,7 @@ import com.getinfinitary.kit.PhoneSwipeCardState
 import com.getinfinitary.kit.PhoneSwipeCardVersion
 import com.getinfinitary.kit.PhoneSwipeOutcome
 import com.getinfinitary.kit.PhoneShown
+import com.getinfinitary.kit.PhoneTheirs
 import com.getinfinitary.kit.PhoneTyping
 import com.getinfinitary.kit.secretsHome
 import com.getinfinitary.kit.flag
@@ -208,9 +211,9 @@ fun HomeStage(
     }
     // An empty stage is the crew's: the scene draws under the whole window and this frame lines it up (`CrewStage`).
     val firstRun by session.firstRun.collectAsState()
-    val lastTurn by session.lastTurn.collectAsState()
+    val turned by session.lastTurn.collectPart { it != null }
     // The iPhone's `showsStageGreeting`: once setup is done and before the first mate's first turn.
-    val greets = greetingDraft != null && firstRun?.showsStageGreeting == true && lastTurn == null
+    val greets = greetingDraft != null && firstRun?.showsStageGreeting == true && !turned
     if (stage.isEmpty() && greets) StageGreeting(session, scene, focus, modifier.fillMaxWidth(), frosted, openTask, greetingDraft!!)
     else if (stage.isEmpty()) CrewStage(session, scene, focus, modifier.fillMaxWidth(), frosted, openTask)
     else if (swipe) CardDeck(session, stage, bodies, fieldPhotos, modifier, panels, pagerKeys, keeper, typing, pagerAside, snug, inView, onHidePast, scene)
@@ -432,41 +435,37 @@ private fun CardRow(
                 )
             }
         }
-        if (stage.size > 1 && !pagerAside) {
-            // "N new" sits beside the chevrons, outside their centred group, so they never move under a finger as it comes and goes.
-            Row(Modifier.fillMaxWidth().height(48.dp), verticalAlignment = Alignment.CenterVertically) {
-                Spacer(Modifier.weight(1f))
-                Row(Modifier.fillMaxHeight().testTag("card-pager"), verticalAlignment = Alignment.CenterVertically) {
-                    IconButton(onClick = { turn(-1) }) {
-                        Icon(PhoneIcons.chevronLeft, contentDescription = null, tint = palette.secondary, modifier = Modifier.size(18.dp))
-                    }
-                    // The count opens a menu of the cards' titles, as the iPhone's does; a pick shows that card.
-                    var pagerMenu by remember { mutableStateOf(false) }
-                    Box {
-                        Text(
-                            PhoneMessages.`phoneCardsPagerPosition`(`position` = (pager.currentPage + 1).toString(), `total` = stage.size.toString()),
-                            style = PhoneFonts.mono, color = palette.secondary,
-                            modifier = Modifier.heightIn(min = 48.dp).clickable(role = Role.Button) { pagerMenu = true }
-                                .wrapContentHeight().padding(horizontal = PhoneTheme.space2).testTag("card-pager-count"),
-                        )
-                        DropdownMenu(pagerMenu, onDismissRequest = { pagerMenu = false }, containerColor = palette.panel, modifier = Modifier.semantics { testTagsAsResourceId = true }) {
-                            stage.forEachIndexed { index, card ->
-                                DropdownMenuItem(
-                                    text = { Text(card.title, style = PhoneFonts.callout.ownDirectionFromLeading(), color = palette.text, maxLines = 1, overflow = TextOverflow.Ellipsis) },
-                                    onClick = { pagerMenu = false; scope.launch { pager.animateScrollToPage(index) } },
-                                    modifier = Modifier.testTag("card-pager-pick-${card.id}"),
-                                )
-                            }
+        // "N new" sits beside the chevrons, outside their centred group, so they never move under a finger as it comes and goes.
+        PagerPlace(stage.size > 1 && !pagerAside, PhoneMessages.`phoneCardsPagerPosition`(`position` = (pager.currentPage + 1).toString(), `total` = stage.size.toString()), pager = {
+            Row(Modifier.fillMaxHeight().testTag("card-pager"), verticalAlignment = Alignment.CenterVertically) {
+                IconButton(onClick = { turn(-1) }) {
+                    Icon(PhoneIcons.chevronLeft, contentDescription = null, tint = palette.secondary, modifier = Modifier.size(18.dp))
+                }
+                // The count opens a menu of the cards' titles, as the iPhone's does; a pick shows that card.
+                var pagerMenu by remember { mutableStateOf(false) }
+                Box {
+                    Text(
+                        PhoneMessages.`phoneCardsPagerPosition`(`position` = (pager.currentPage + 1).toString(), `total` = stage.size.toString()),
+                        style = PhoneFonts.mono, color = palette.secondary,
+                        modifier = Modifier.heightIn(min = 48.dp).clickable(role = Role.Button) { pagerMenu = true }
+                            .wrapContentHeight().padding(horizontal = PhoneTheme.space2).testTag("card-pager-count"),
+                    )
+                    DropdownMenu(pagerMenu, onDismissRequest = { pagerMenu = false }, containerColor = palette.panel, modifier = Modifier.semantics { testTagsAsResourceId = true }) {
+                        stage.forEachIndexed { index, card ->
+                            DropdownMenuItem(
+                                text = { Text(card.title, style = PhoneFonts.callout.ownDirectionFromLeading(), color = palette.text, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                                onClick = { pagerMenu = false; scope.launch { pager.animateScrollToPage(index) } },
+                                modifier = Modifier.testTag("card-pager-pick-${card.id}"),
+                            )
                         }
                     }
-                    IconButton(onClick = { turn(1) }) {
-                        Icon(PhoneIcons.chevronRight, contentDescription = null, tint = palette.secondary, modifier = Modifier.size(18.dp))
-                    }
                 }
-                Box(Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
-                    if (walk.unshown(stage, current, isNew).isNotEmpty()) NewCards(walk.fresh(stage, current, isNew).size, pressNew)
+                IconButton(onClick = { turn(1) }) {
+                    Icon(PhoneIcons.chevronRight, contentDescription = null, tint = palette.secondary, modifier = Modifier.size(18.dp))
                 }
             }
+        }) {
+            if (walk.unshown(stage, current, isNew).isNotEmpty()) NewCards(walk.fresh(stage, current, isNew).size, pressNew)
         }
     }
 }
@@ -536,7 +535,8 @@ internal fun NewCards(count: Int, onPress: () -> Unit) {
             // away from its tag. Clearing the label's own words keeps the tag, the press and the words on one node,
             // which a test finds and a screen reader reads once. It sits inside the press, which it would clear.
             .clearAndSetSemantics { contentDescription = words }
-            .padding(horizontal = PhoneTheme.space2),
+            // The pill's own 4 dp follow, so the badge ends 14 dp inside it, as far as it stands from its top and foot.
+            .padding(start = PhoneTheme.space2, end = 10.dp),
         contentAlignment = Alignment.Center,
     ) {
         Text(
@@ -565,15 +565,18 @@ internal fun CardPage(
 ) {
     val palette = LocalPalette.current
     val dark = LocalDark.current
+    val drawn = LocalDrawn.current
+    SideEffect { drawn(card.id) }
     val colorTheme = LocalColorTheme.current
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val drafts: PhoneCardDrafts = session.drafts
-    val words by drafts.words.collectAsState()
-    val queued by drafts.notes.collectAsState()
+    // Each record a page reads holds every card's, so a page collects only its own part of it.
+    val reply by drafts.words.collectPart(card.id) { it[card.id].orEmpty() }
+    val queuedNotes by drafts.notes.collectPart(card.id) { it[card.id].orEmpty() }
     val takesAttachments by session.homeTakesChoiceAttachments.collectAsState()
     val sets by session.homeTakesPictureSets.collectAsState()
-    val threads by session.threads.collectAsState()
+    val thread by session.threads.collectPart(card.id) { it[card.id] }
     var height by remember { mutableIntStateOf(0) }
     // The body's height as it last drew, kept with the page: a page made again holds the body's place at that height until
     // its body draws, so the card is as tall as it was when its place comes back (`KeepCardPlace`).
@@ -586,13 +589,11 @@ internal fun CardPage(
     var expansion by rememberSaveable(stateSaver = CardPlaceSaver) { mutableStateOf<PhoneCardPlace?>(null) }
     val drawnBody = remember { AtomicReference<CardBody?>() }
     // A card shared as a link draws what came in from it beside its options; its input is read again as its count changes.
-    val linkCounts by session.cardLinkCounts.collectAsState()
-    val linkRevision = linkCounts[card.id]?.revision
+    val linkRevision by session.cardLinkCounts.collectPart(card.id) { it[card.id]?.revision }
     var linkInput by remember(card.id) { mutableStateOf<JsonElement?>(null) }
     LaunchedEffect(card.id, linkRevision) { if (linkRevision != null) session.cardLinkInput(card.id)?.let { linkInput = it.value } }
     val density = LocalDensity.current.density
     // INF-3296's phone piece: Point at, Annotate and the note editor, with the notes the card's draft queues for the reply.
-    val queuedNotes = queued[card.id].orEmpty()
     val notes = remember(card.id) { CardNotes(card.id, drafts) { drawnBody.get() } }
     val fieldInView = remember { BringIntoViewRequester() }
     var bodyWidth by remember { mutableStateOf(0f) }
@@ -627,7 +628,7 @@ internal fun CardPage(
     val scroll = rememberScrollState()
     val scrollMeasuresAgain = remember { MeasuresAgain() }
     PhoneMotion.Scroll(scroll)
-    val callArmed = session.call.shown.collectAsState().value.armed
+    val callArmed by session.call.shown.collectPart { it.armed }
     val voiceScroll = rememberCoroutineScope()
     // A call's voice scrolls the shown card most of a screen, as the Mac's scroll keys do (docs/live-voice.md, "From a phone").
     CardScrollKeys.Register(shown) { way ->
@@ -662,7 +663,6 @@ internal fun CardPage(
     val front by rememberUpdatedState(shown)
     val opens: (JsonElement) -> Unit = { if (front) presentation = it }
     val expands: (PhoneCardPlace) -> Unit = { if (front) expansion = it }
-    val reply = words[card.id].orEmpty()
     val refusal by session.changesOff.collectAsState()
     // What waits in the card's field besides its words: photos from the library and the notes queued on its body. A
     // press can run a `choose` kept from an earlier composition, since a skipped `CardChoices` keeps its old callback,
@@ -725,7 +725,7 @@ internal fun CardPage(
     // How many lines the back had shown, so the face counts the others' lines since; and the face's offer as it turned.
     var readCount by rememberSaveable { mutableStateOf<Int?>(null) }
     var faceOffer by rememberSaveable { mutableStateOf<String?>(null) }
-    val messages = card.messages(threads[card.id])
+    val messages = card.messages(thread)
     // A live ask to keep a secret has a back from the start: its face holds no plain field beside the masked ones, so its
     // reply is typed on the back, which Chat turns to.
     val hasBack = messages.isNotEmpty() || ask != null
@@ -750,15 +750,13 @@ internal fun CardPage(
     // INF-2565, the captain: "at most we should show an indicator near the "< card" button to show there's an update".
     val updated = showsBack && faceOffer != null && faceOffer != offer
     // A reply that lands while the face shows lights the latest line and never turns the card.
-    val threadRead = card.isPast || threads.containsKey(card.id)
+    val threadRead = card.isPast || thread != null
     LaunchedEffect(threadRead) { if (threadRead && readCount == null) readCount = messages.size }
     LaunchedEffect(messages.size) { if (showsBack) readCount = messages.size }
     LaunchedEffect(showsBack) { if (showsBack) { readCount = messages.size; faceOffer = offer } }
-    val board by session.taskBoard.collectAsState()
-    val firstmateBusy by session.firstmateBusy.collectAsState()
-    val workActivity = card.workTaskId?.let { id -> board?.tasks?.firstOrNull { it.id == id }?.activity }
-    val working = card.working(firstmateBusy, workActivity)
-    val workingBefore = card.workingBeforeThread(workActivity, messages.size)
+    val activity by session.taskBoard.collectPart(card.workTaskId) { board -> card.workTaskId?.let { id -> board?.tasks?.firstOrNull { it.id == id }?.activity } }
+    val working by session.firstmateBusy.collectPart(card, activity) { busy -> card.working(busy, activity) }
+    val workingBefore = card.workingBeforeThread(activity, messages.size)
     val openers = LocalCardOpeners.current
     val focusManager = LocalFocusManager.current
     // Each side's reply field, and the side whose field takes the caret once it is drawn (true for the back).
@@ -1056,9 +1054,12 @@ internal fun CardPage(
     }
 
     var discard by remember(PhoneSwipeCardVersion.of(card), shown, showsBack) { mutableStateOf<JsonElement?>(null) }
+    // INF-16705: Review carefully on someone else's pull request whose author's record covers this version asks first.
+    var careful by remember(PhoneSwipeCardVersion.of(card), shown, showsBack) { mutableStateOf<JsonElement?>(null) }
     fun choose(action: JsonElement) {
         if (!drawNow.ready) return
         if (action["confirmDiscard"].flag) { discard = action; return }
+        if (PhoneTheirs.carefulQuestion(card.value, action) != null) { careful = action; return }
         if (PhoneSecrets.onComputer(action, card)) { session.say(PhoneMessages.`phoneCardsDoThisOn`(`computer` = computer), card.id); return }
         if (ask != null && PhoneSecretAsk.isKeep(action)) { deck?.flush?.invoke(); keepSecrets(ask); return }
         if (bring != null && PhoneSecretBring.isBring(action)) { deck?.flush?.invoke(); bringSecrets(bring); return }
@@ -1075,7 +1076,7 @@ internal fun CardPage(
         val held = fieldNow()
         if (!PhoneCard.canSendReply(text, !held.isEmpty) || addingPhotos || unread()) return
         deck?.flush?.invoke()
-        val before = PhoneIntentLedger.captainMessages(threads[card.id])
+        val before = PhoneIntentLedger.captainMessages(session.threads.value[card.id])
         // The field's words are the reply itself, never an answer beside it, as the Mac and the iPhone send a reply: the
         // computer stores a reply's answers as a settings block under its words, which would echo them.
         val payload = JsonObject(buildMap {
@@ -1170,9 +1171,29 @@ internal fun CardPage(
     LaunchedEffect(scroll, keyboardNow, keyboardDown) {
         scroll.interactionSource.interactions.collect { if (it is DragInteraction.Start && keyboardNow()) keyboardDown() }
     }
+    // The captain's full-screen cards: the shown card on the bottom row's Home feeds the chrome's rule its scroll, and
+    // while the chrome is hidden its words run the end zone further, over which its bottom edge rises with the row.
+    val chrome = LocalHomeChrome.current
+    val tucked = shown && chrome?.beside == true
+    val readerMoves = rememberReaderMoves(scroll)
+    LaunchedEffect(scroll, tucked, chrome, showsBack) {
+        if (!tucked || chrome == null || showsBack) return@LaunchedEffect
+        snapshotFlow { scroll.value to scroll.maxValue }.collect { (value, max) ->
+            chrome.scrolled(value / density.toDouble(), max / density.toDouble(), chrome.span.toDouble(), readerMoves.value)
+        }
+    }
+    // The top bar's leaving or return moves the stage's top; the face scrolls by as much, so the words being read keep
+    // their place while the edges move.
+    LaunchedEffect(scroll, tucked, chrome, showsBack) {
+        if (!tucked || chrome == null || showsBack) return@LaunchedEffect
+        chrome.holdWords(scroll, density)
+    }
+    val endZone = tucked && chrome?.overRow == true
+    val rise = if (endZone) chrome!!.edgeRise * chrome.span * density else 0f
+    val faceShape = if (rise > 0f) RisenCardShape(PhoneTheme.cardRadius, rise) else shape
     val surface = Modifier.padding(vertical = if (snug) 0.dp else PhoneTheme.space2)
-        .shadow(shadow?.blur?.div(2) ?: 8.dp, shape, ambientColor = shadow?.color ?: palette.background, spotColor = shadow?.color ?: palette.background)
-        .clip(shape).background(palette.raised).border(1.dp, palette.line, shape)
+        .shadow(shadow?.blur?.div(2) ?: 8.dp, faceShape, ambientColor = shadow?.color ?: palette.background, spotColor = shadow?.color ?: palette.background)
+        .clip(faceShape).background(palette.raised).border(1.dp, palette.line, faceShape)
     // The turn: the face swings away about its upright middle while the back swings in, each shown only on its own half.
     val angle by animateFloatAsState(
         if (showsBack) 180f else 0f, tween(PhoneTheme.surfaceMillis, easing = PhoneTheme.surfaceMove), label = "card-turn",
@@ -1190,10 +1211,18 @@ internal fun CardPage(
     @Composable
     fun Choices(back: Boolean) {
         val question = discard
+        val carefulAsk = careful
+        val carefulWords = carefulAsk?.let { PhoneTheirs.carefulQuestion(card.value, it) }
         if (question != null && back == showsBack && shown && !card.isPast) {
             DiscardQuestion(enabled && draw.ready && !carry.holds) { confirm ->
                 discard = null
                 if (confirm) prepareChoice(question)?.let(::pressNow)
+            }
+        } else if (carefulAsk != null && carefulWords != null && back == showsBack && shown && !card.isPast) {
+            ConfirmQuestion(carefulWords, PhoneMessages.`cardCarefulConfirmYes`(), danger = false, tag = "card-careful",
+                enabled = enabled && draw.ready && !carry.holds) { confirm ->
+                careful = null
+                if (confirm) prepareChoice(carefulAsk)?.let(::pressNow)
             }
         } else if (use != null && secrets != null) {
             ApprovalFoot(card, use, secrets, computer, enabled && draw.ready, ::decide)
@@ -1262,10 +1291,14 @@ internal fun CardPage(
     var cardHeight by remember { mutableIntStateOf(0) }
     val barStays = LocalConfiguration.current.screenHeightDp >= PhoneLayout.REGULAR_HEIGHT &&
         (cardHeight == 0 || cardHeight >= (CARD_BAR * 2).value * density)
-    // A tap on the bar, as on the card's head before, puts the keyboard down; the minus keeps its own tap.
+    // A tap on the bar, as on the card's head before, puts the keyboard down and brings back what reading stepped aside;
+    // the minus keeps its own tap.
     val bar: @Composable () -> Unit = {
-        Box(Modifier.fillMaxWidth().tapPutsKeyboardDown(keyboardNow, keyboardDown)) {
-            CardBar(session, card, enabled = (refusal == null || card.isPast) && !faceAway, onPutAside = ::putAside)
+        Box(Modifier.fillMaxWidth().pointerInput(keyboardNow, keyboardDown, chrome) {
+            detectTapGestures { if (keyboardNow()) keyboardDown(); chrome?.showAll() }
+        }) {
+            CardBar(session, card, enabled = (refusal == null || card.isPast) && !faceAway, onPutAside = ::putAside,
+                count = if (tucked && chrome?.hidden == true) chrome.count else null)
         }
     }
 
@@ -1287,11 +1320,14 @@ internal fun CardPage(
                 if (!barStays) bar()
                 Column(Modifier.fillMaxWidth().tapPutsKeyboardDown(keyboardNow, keyboardDown)
                     .padding(start = PhoneTheme.space4, end = PhoneTheme.space4, bottom = PhoneTheme.space2)) {
-                    // The model chip and, on a merge card, its risk dots share the head's first line, as on the iPhone.
+                    // Someone else's pull request, the model chip and, on a merge card, its risk dots share the head's first
+                    // line, as on the iPhone.
                     val risk = card.value["risk"]["declared"]
-                    if (card.firstmateModelChip != null || !risk.isNull) {
+                    val theirs = PhoneTheirs.of(card.value)
+                    if (card.firstmateModelChip != null || !risk.isNull || theirs != null) {
                         Row(Modifier.padding(bottom = PhoneTheme.space2), horizontalArrangement = Arrangement.spacedBy(PhoneTheme.space2),
                             verticalAlignment = Alignment.CenterVertically) {
+                            theirs?.let { CardTheirsChip(it, Modifier.weight(1f, fill = false)) }
                             card.firstmateModelChip?.let { label ->
                                 Text(label, style = PhoneFonts.micro, color = palette.secondary, modifier = Modifier
                                     .border(1.dp, palette.line, RoundedCornerShape(50))
@@ -1431,6 +1467,7 @@ internal fun CardPage(
                     }
                 }
                 Spacer(Modifier.height(PhoneTheme.space3 + if (runsFurther) PhoneTheme.space4 else 0.dp))
+                if (endZone) Spacer(Modifier.height((chrome!!.endZone * chrome.span).dp))
             }
         }
         if (showsBack || angle > 0f) CardBack(
@@ -1444,6 +1481,7 @@ internal fun CardPage(
                 .then(surface)
                 .onFocusChanged { focused.back.any = it.hasFocus },
             card = card,
+            chromeReads = tucked && showsBack,
         ) {
             problem?.let {
                 Text(it, style = PhoneFonts.callout.ownDirectionFromLeading(), color = palette.warning,
@@ -1553,20 +1591,43 @@ private class CardSidesFocus {
     val back = Side()
 }
 
+@Composable
+private fun DiscardQuestion(enabled: Boolean, answer: (Boolean) -> Unit) =
+    ConfirmQuestion(PhoneMessages.`cardMergeDiscardConfirm`(), PhoneMessages.`cardMergeDiscard`(), danger = true,
+        tag = "card-discard", enabled = enabled, answer = answer)
+
+/**
+ * A choice that asks first, in place of the foot's choices: its question, then Cancel, focused, and the choice itself.
+ * It stands taller than the choices it replaces, so it scrolls into view as it opens, its buttons last: they win a card
+ * too short for both.
+ */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun DiscardQuestion(enabled: Boolean, answer: (Boolean) -> Unit) {
+private fun ConfirmQuestion(words: String, yes: String, danger: Boolean, tag: String, enabled: Boolean, answer: (Boolean) -> Unit) {
     val cancel = remember { FocusRequester() }
-    Column(Modifier.fillMaxWidth().padding(horizontal = PhoneTheme.space3, vertical = PhoneTheme.space2)) {
-        Text(PhoneMessages.`cardMergeDiscardConfirm`(), color = LocalPalette.current.secondary)
-        FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(PhoneTheme.space2, Alignment.End)) {
+    val whole = remember { BringIntoViewRequester() }
+    val buttons = remember { BringIntoViewRequester() }
+    val chrome = LocalHomeChrome.current
+    Column(Modifier.fillMaxWidth().bringIntoViewRequester(whole).padding(horizontal = PhoneTheme.space3, vertical = PhoneTheme.space2)) {
+        Text(words, color = LocalPalette.current.secondary)
+        FlowRow(Modifier.fillMaxWidth().bringIntoViewRequester(buttons), horizontalArrangement = Arrangement.spacedBy(PhoneTheme.space2, Alignment.End)) {
             Box(Modifier.focusRequester(cancel)) {
-                PhoneButton(PhoneMessages.`recordDropCancel`(), tag = "card-discard-cancel") { answer(false) }
+                PhoneButton(PhoneMessages.`recordDropCancel`(), tag = "$tag-cancel") { answer(false) }
             }
             Box(Modifier.onPreviewKeyEvent { it.key == Key.Enter || it.key == Key.NumPadEnter }) {
-                PhoneButton(PhoneMessages.`cardMergeDiscard`(), danger = true, enabled = enabled, tag = "card-discard-confirm") { answer(true) }
+                PhoneButton(yes, primary = !danger, danger = danger, enabled = enabled, tag = "$tag-confirm") { answer(true) }
             }
         }
     }
-    LaunchedEffect(cancel) { cancel.requestFocus() }
+    LaunchedEffect(cancel) {
+        cancel.requestFocus()
+        // While reading holds the chrome aside, the card's drawn edge stands above its scroller's own bottom, where the
+        // buttons would come into view behind the bottom row, so the chrome comes back first and its room settles.
+        chrome?.showAll()
+        if (chrome != null) snapshotFlow { chrome.hidden || chrome.fold == 0f }.first { it }
+        // The first frame lays out that room and the question's height, which the scroller reads in the second.
+        repeat(2) { withFrameNanos {} }
+        whole.bringIntoView()
+        buttons.bringIntoView()
+    }
 }

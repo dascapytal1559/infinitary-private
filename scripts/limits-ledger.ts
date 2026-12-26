@@ -25,6 +25,21 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
       "a longer command is listed as Not run, shown cut; the person moves it into a script the command names",
     ),
   },
+  // A folder read macOS holds for a person's answer on a Mac nobody sits at may
+  // never answer (docs/macos-privacy.md, "A folder the first mate asks about").
+  "src/core/workspace/heldReads.ts": {
+    FOLDER_READ_LIMIT_MS: physical(
+      "a folder still being read is left out and named in the answer, which says macOS is most likely asking on that Mac's screen; someone answers there, on Screen Sharing or with Full Disk Access, and the first mate asks again",
+    ),
+  },
+  // A voice pass on a graphics card takes seconds; one on Microsoft's software
+  // adapter outlasted 20 minutes, and one that never ended held every later
+  // request behind it (#1517, #1686).
+  "src/shared/voiceRecognizer.ts": {
+    RECOGNIZER_LIMIT_MS: outside(
+      "the recognizer is ended, the window says it could not transcribe, and the next press starts a fresh one; the person can still type",
+    ),
+  },
   // Test counts are read from both versions of each changed test file inside
   // the merge question's 20-second deadline (docs/decision-models.md, "merge").
   "src/core/workspace/changeFileStats.ts": {
@@ -305,6 +320,12 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
       "a batch over the collector's default 20 MiB request limit is refused; terminal usage accounting remains available",
     ),
   },
+  // The whole public list is held in memory and kept on disk; it is one static file GitHub serves.
+  "src/core/plugins/listingIndex.ts": {
+    INDEX_BYTES_CAP: physical(
+      "the read stops past 16 MiB, about forty thousand listings, and counts as out of reach; the last reading is kept, and a list that outgrows it moves to an index in parts",
+    ),
+  },
   "src/core/tailscale/tailscaleService.ts": {
     HEADER_MAX_BYTES: physical(
       "matches the 4 KiB LimitReader on the private loopback control channel; oversized headers close the local socket",
@@ -560,6 +581,9 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
     ),
   },
   "src/core/freeze/freezeTally.ts": {
+    SUMMARY_LOCATIONS_MAX: physical(
+      "the locations with the least time drop from the summary so its saved text stays small; those with the most are kept, and it gives how many dropped with their stalls and time",
+    ),
     SAMPLED_STALLS_MAX: physical(
       "the shortest sampled stalls drop so the tally on disk stays small; the unfinished and longest are kept, and the record keeps each one's line",
     ),
@@ -580,6 +604,13 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
     API_RESPONSE_MAX_BYTES: physical("refused in words naming 256 KiB; ask a smaller page with per_page"),
     API_PER_PAGE_MAX: outside("refused in words: per_page must be 1 to 100; follow nextPath"),
   },
+  // The captain approved nine tenths for ordinary calls in INF-18500's plan
+  // (docs/forge.md, "Sharing the calls that are left").
+  "src/core/forge/hostCalls.ts": {
+    CALLS_CEILING: record(
+      "past nine tenths of the limit the host names, a task's call is refused in words saying when calls return; the start of the project's checks, merges and what the captain clicks still go",
+    ),
+  },
   "src/core/forge/storyMap.ts": {
     UNPACKED_MAX: physical(
       "a story's map that unpacks past 4 MiB is refused in words; preparation packs at most 1 MB of map data, so the crewmate prepares the story again with fewer map files",
@@ -591,6 +622,9 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
   "src/core/forge/providers/github/conditionalGets.ts": {
     KEPT_ANSWER_MAX_BYTES: physical("not kept; that read is answered in full each time, nothing refused"),
     KEPT_ANSWERS_MAX_BYTES: physical("the oldest kept answer is forgotten; its next read is answered in full"),
+  },
+  "src/core/forge/jobLogs.ts": {
+    KEPT_JOB_LOGS_MAX_BYTES: physical("the log read longest ago is forgotten; its next read downloads it again"),
   },
   "src/core/forge/providers/bitbucket/client.ts": {
     MAX_DOWNLOAD_REDIRECTS: physical("refused in words: redirected too many times; nothing further"),
@@ -822,7 +856,6 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
     MAX_PICTURE_BYTES: physical("refused in words naming 8MB; show a smaller picture"),
     MAX_DEMO_BYTES: physical("refused in words naming 16MB; shorten it or lower its quality"),
     MAX_SOUND_CLIP_BYTES: physical("refused in words naming 16MB; shorten it or lower its bitrate"),
-    MAX_CARD_PICTURE_BYTES: physical("refused in words naming 64MB; show fewer or smaller ones"),
     MAX_TYPEFACE_BYTES: physical("refused in words naming 8MB; name a smaller subset of the font"),
     MAX_DATA_FILE_BYTES: physical("refused in words naming 8MB; leave out what the card does not draw"),
   },
@@ -842,6 +875,9 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
   },
   "src/core/pi/customApiFileSource.ts": {
     MAX_FILE_BYTES: physical("the row says the file cannot be read and the last good reading stands; split or trim the file"),
+  },
+  "src/core/pi/customApiProtocol.ts": {
+    CUSTOM_CALL_ID_MAX: physical("the check or turn fails in words; two ids this long fill a request's fixed 1 MiB, so choose another model or a proxy that shortens ids"),
   },
   "src/core/pi/customApiTransport.ts": {
     MAX_BYTES: physical("a big request is refused as overflow so Pi compacts; big replies fail"),
@@ -1223,6 +1259,10 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
     CARD_QUESTION_LABEL_MAX: physical("clipped; the definition records the gap label-truncated"),
     CARD_QUESTIONS_MAX_BYTES: physical("definitions not sent, gap too-large; the answers still go"),
     CARD_WRITTEN_MAX: record("a count shows from 3,200; past a reply's 4,000 the default waits and the words stay whole"),
+  },
+  "src/shared/cardPictures.ts": {
+    MAX_CARD_PICTURE_BYTES: physical("refused in words naming 64MB; show fewer or smaller ones"),
+    MAX_CARD_LIBRARY_BYTES: physical("refused in words naming 16MB; leave out what the card does not use, or split a binary file in two"),
   },
   "src/shared/cards.ts": {
     CARD_CHANGE_MARKS_MAX: physical("past it new parts are counted in the line, not drawn as bars"),
@@ -1611,5 +1651,10 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
   },
   "src/shared/projectIcon.ts": {
     PROJECT_ICON_MAX_BYTES: physical("refused in words naming 5 MB; give a smaller picture"),
+  },
+  "src/core/silence/record.ts": {
+    UNTOLD_MAX: physical(
+      "the oldest wake or restart Activity was never told of leaves the file; guard.log keeps its line",
+    ),
   },
 };

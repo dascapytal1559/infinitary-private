@@ -1,4 +1,5 @@
 import type { MachineShare } from "@shared/resources";
+import { addProgram, type MemorySize } from "./heldMemory";
 import type { MachineHolding } from "./machineTies";
 import type { ProcessReading } from "./processResources";
 
@@ -92,7 +93,7 @@ export function machineHoldings(
   const widened = new Map(owners);
   const programs = new Map<number, MachineProgram & { bytes: number }>();
   const memory = new Map<number, number>();
-  const sizes = new Map<number, { processCount: number; residentBytes: number }>();
+  const sizes = new Map<number, MemorySize & { processCount: number }>();
   for (const row of rows) {
     const machine = members.get(row.pid);
     const holding = machine === undefined ? undefined : byMachine.get(machine);
@@ -110,7 +111,7 @@ export function machineHoldings(
     }
     const size = sizes.get(machine) ?? { processCount: 0, residentBytes: 0 };
     size.processCount++;
-    size.residentBytes += bytes;
+    addProgram(size, { ...row, residentBytes: bytes });
     sizes.set(machine, size);
   }
   const machines = holdings.flatMap(({ pid, kind, name, taskIds }) => {

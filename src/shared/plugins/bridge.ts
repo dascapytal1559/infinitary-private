@@ -270,6 +270,10 @@ export const frameRequestSchema = z.discriminatedUnion("verb", [
   // A card's own data file by the address its body names
   // (docs/card-authoring.md, "Data by reference"): the host answers its text.
   z.object({ verb: z.literal("data"), src: z.string().min(1).max(FRAME_DATA_SRC_MAX) }),
+  // A card's own binary file by the address its body names
+  // (docs/card-authoring.md, "Code and binary files by reference"): the host
+  // answers its bytes as an ArrayBuffer.
+  z.object({ verb: z.literal("bytes"), src: z.string().min(1).max(FRAME_DATA_SRC_MAX) }),
 ]);
 export type FrameRequest = z.infer<typeof frameRequestSchema>;
 
@@ -509,6 +513,8 @@ export const frameMessageSchema = z.discriminatedUnion("type", [
     live: z.boolean().optional(),
     /** A held page's drawing: its scripts and animations wait for `activate`. */
     held: z.boolean().optional(),
+    /** The width a card's facts take on one line; absent for facts that need lines of their own. */
+    line: z.number().finite().nonnegative().optional(),
   }),
   z.object({
     fm: fmMarker,
@@ -802,8 +808,9 @@ export type HostMessage =
   /**
    * The document may report its drawing. `latePictures`: the host's pictures can arrive long after the body,
    * so the drawing waits only for the fonts its layout asked for, never for the page's load (INF-1562).
-   * `rebuildAccessibility`: the host's engine can keep stale parts of the body's accessibility tree, so the document
-   * has it rebuilt once, as it first reports its drawing (docs/android.md, "Home").
+   * `rebuildAccessibility`: the host's engine can keep stale parts of the document's accessibility tree, so the document
+   * has it rebuilt as it first reports its drawing, and again each time an empty element is given its first content
+   * (docs/android/words-drawn-after-an-empty-read.md).
    */
   | {
       fm: typeof FRAME_BRIDGE_VERSION;

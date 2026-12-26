@@ -44,6 +44,7 @@ An older desktop draws such a card as a note whose one button closes it.
 | `browserOrders` | What a home asks a computer that runs work about its tasks' own browsers there (`src/shared/workBrowsers.ts`, `docs/task-browser.md` "On another computer"), from the version `since` names, published the same way |
 | `fileOrders` | What a home asks a computer that runs work for one of its files, for the files command (`src/shared/files.ts`, `docs/files.md`), on the current work major, published the same way |
 | `resourceOrders` | Computer and task-process observations from the version `since` names, plus the consented file change service restart on supporting Macs (`src/shared/resources.ts`) |
+| `setAsideWordsOrders` | What a home asks a computer that runs work, of one that lists the change `change` names, about words from outside in what a move set aside there (`src/shared/outsideWordsSetAside.ts`, `docs/helper/words-from-outside-set-aside.md`), published the same way |
 | `updateOrders` | The one order a home asks a computer that runs work whatever its version (`src/shared/workUpdate.ts`, `docs/devices.md` "Updating over the connection"), from the version `since` names, published the same way; its name and shape never change across majors |
 
 Channels the desktop shell answers itself (`surface: "host"`) are not published: no other client can ask them.
@@ -179,13 +180,6 @@ Cards, captured offers and placed card requests carry an optional `holdsPlace`, 
 They also carry an optional `continues`, a crewmate's declaration that the captain's choice on the card is not its task's answer (`card-continues.md`); a home without it reads the card as before, so the choice closes a task that only answers.
 They also carry an optional `answering`, the author's declaration that the card answers the captain's message it is about, and a card in the snapshot carries an optional `asked`, when that message was sent and its words, which the home reads from the saved message and a view draws as the "You asked" line; an older view ignores both.
 Its optional `kind`, `choice`, `key` and `through` say when the work came from a click, an automation or another task instead (added before major 14 as `card-origin-line`).
-A first mate card may carry an optional `priorityCard: true`,
-its author's urgent mark,
-which `compareStack` sorts before every other card (`priority-card-mark.md`);
-a desktop view that does not list the change gets the card without it,
-at the sort number 1,000,000 such a view reads as priority,
-and a phone ignores it until it reads it.
-A crewmate's card in the snapshot may carry an optional `modelId`, the `provider/id` of the model that wrote its version, and `writtenAt`, when that version was written, and a task row may carry `modelLabel`, its `model` as the captain knows it (`card-writer-model.md`); a desktop view that does not list the change gets cards without the two fields.
 A card in the snapshot may carry an optional `answeredBy`, "firstmate" on every host card the first mate answers (`docs/card-threads.md`, "Who answers a card"), which a view reads as taking a reply that the first mate answers; an older view draws no reply row on it, as before.
 A card action's effect may be `request_write`: a crewmate's ask to send a write it kept where its project lives, which only the captain's click, or their spoken yes on a call (`docs/live-voice.md`, "Buttons held for the click"), sends (`docs/forge.md`, "A write that asks").
 The setup card's Start / Add project and Not now carry the host ops `add-project` and `decline-project` (`docs/fleet.md`, "Asking the first mate to add a project"), and the project-change card's Apply change and Not now carry `apply-project-change` and `decline-project-change`.
@@ -215,6 +209,11 @@ Every replied-under card stays, and the home keeps the hold in the existing awai
 A card's files for the captain (`docs/card-authoring.md`, "Files for the captain") ride the card as references in its optional `files` (added before major 16 as `card-files`), and travel only by the `inf:cards:file` view read, a piece of 1 MB at a time, when the captain clicks Save or View on the desktop or Open on the phone.
 A preview's project fonts (`docs/card-authoring.md`, "Fonts by reference") travel by the `inf:cards:typeface` view read, which answers the home's own copy of a font by its minted name, and by the `inf:work:typeface` work request, which carries a kept font home before the card that names it.
 A card's data files (`docs/card-authoring.md`, "Data by reference"; added before major 16 as `card-data`) travel by the `inf:cards:data` view read, which answers the home's own copy of one as text by its minted name, and as a card's media by the `inf:work:media` work request before the card that names them.
+A card's code library and binary files (`docs/card-authoring.md`,
+"Code and binary files by reference";
+added as `card-libraries`) travel by the `inf:cards:library` view read,
+a piece at a time with the file's whole size,
+and home as a card's media by `inf:work:media`.
 
 A saved story's `version` is 1 or 2: version 2 carries up to six typed `checked` facts beside folded `verification` and optional `cardSections`, filled from the staged story's `sections` (`docs/forge.md`, "A section"), and a version-1 story stays readable and keeps its rendering (`docs/forge.md`, "Saved change stories").
 `inf:work:prepare-change` stages a saved change story, and change publication and merge cards may carry its revision.
@@ -346,9 +345,11 @@ The read-only `inf:working-copy:revision` order reads a task's committed revisio
 It accepts optional `batchBases` for measuring the merge card's text line count; these do not change the revision's review evidence.
 Its answer names the commits under that revision that the default branch does not hold (`commitsUnder`),
 and the home sends the approved versions among them back as `countFrom`,
-which only the line count starts from (`stacked-line-count.md`).
-It accepts an optional `localBase` for work that merges on the home: the commit the version left the home's branch at (`local-review-base`; `docs/helper.md`, "Independent reviews").
-
+which only the line count leaves out (`stacked-line-count.md`).
+To a computer that lists `replayed-line-count` it also names approved versions the head does not hold,
+since a rebase gives replayed commits new ids,
+and the commit each merged version landed as (`landed`),
+since only the computer holding the change can tell whether it took that merge in.
 `inf:working-copy:prepare` takes an optional exact `base`, whose `headSha` its answer must acknowledge, so a computer that ignores the base never starts a review at another commit.
 It may answer the closed variants `preparation-failed` and `preparation-unknown`.
 

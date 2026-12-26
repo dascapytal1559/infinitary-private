@@ -52,6 +52,8 @@ object PhoneContract {
     const val callVoiceMoves = "call-voice-moves"
     const val callVoiceHeldPresses = "call-voice-held-presses"
     const val callOutput = "call-output"
+    const val callVoiceCardIds = "call-voice-card-ids"
+    const val callBetweenParts = "call-between-parts"
     const val callLive = "inf:call:live"
     const val callAudioInRate = 16000
     const val callAudioOutRate = 24000
@@ -93,6 +95,7 @@ object PhoneContract {
     const val placeThis = "placeThisComputer"
     const val placeHere = "placeHere"
     const val welcomeBodyMark = "data-inf-app-body=\"welcome\""
+    const val mergeHeldMark = "data-inf-merge-held"
     const val welcomeTitle = "How we work"
     const val cardWordsMark = "data-inf-card-words"
     const val saidList = "[list]"
@@ -112,6 +115,7 @@ enum class PhoneCardRequest(val raw: String) {
     `typeface`("inf:cards:typeface"),
     `media`("inf:cards:media"),
     `data`("inf:cards:data"),
+    `library`("inf:cards:library"),
     `log`("inf:cards:log"),
     `minimize`("inf:cards:minimize"),
     `noteDone`("inf:cards:note-done"),
@@ -243,7 +247,7 @@ object PhoneVoiceMoveRefusal {
     const val scrollsNoFurther = "The card scrolls no further that way"
     const val nothingPutAside = "No card is put aside"
     const val sayWhichCard = "Say which card to show"
-    fun noTitleMatches(words: String): String = "No card's title matches \"${words}\""
+    fun notOnThisScreen(words: String): String = "\"${words}\" is not among the cards on this screen"
     fun waitsOnItsAuthor(words: String): String = "\"${words}\" is off the stack, waiting on its author; it comes back once its author answers"
     fun waitsForItsMerge(words: String): String = "\"${words}\" is off the stack, waiting for its change to merge; it comes back once the change merges"
     fun notBroughtForward(words: String): String = "\"${words}\" could not be brought forward"
@@ -1133,6 +1137,7 @@ enum class PhonePanelRequest(val raw: String) {
     `sqlQuery`("inf:sql:query"),
     `taskPin`("inf:task:pin"),
     `taskRun`("inf:task:run"),
+    `tasksAsks`("inf:tasks:asks"),
     `tasksBoard`("inf:tasks:board"),
     `tasksCrewmate`("inf:tasks:crewmate"),
     `tasksCrewmateLive`("inf:tasks:crewmate:live"),
@@ -1160,14 +1165,14 @@ enum class PhonePanelRequest(val raw: String) {
         val pagePushes: Set<String> = setOf("inf:cards", "inf:computers:resources", "inf:event", "inf:forges", "inf:plugins:db", "inf:quota", "inf:shell:preferences", "inf:tasks", "inf:tasks:delta")
 
         /** The asks a crewmate card's page may make for its live reads: only reads, never a panel's store, files or work. */
-        val cardReads: Set<PhonePanelRequest> by lazy { setOf(`automationKept`, `automationList`, `batchesList`, `cardsList`, `computersResources`, `feedRecent`, `forgesChanges`, `knowledgeCollections`, `knowledgeConcepts`, `knowledgeDirection`, `knowledgeDirections`, `knowledgeEntry`, `knowledgeFindings`, `knowledgeGraph`, `quotaSnapshot`, `settingsCurrent`, `sqlQuery`, `tasksBoard`, `tasksDetail`, `tasksSearch`) }
+        val cardReads: Set<PhonePanelRequest> by lazy { setOf(`automationKept`, `automationList`, `batchesList`, `cardsList`, `computersResources`, `feedRecent`, `forgesChanges`, `knowledgeCollections`, `knowledgeConcepts`, `knowledgeDirection`, `knowledgeDirections`, `knowledgeEntry`, `knowledgeFindings`, `knowledgeGraph`, `quotaSnapshot`, `settingsCurrent`, `sqlQuery`, `tasksAsks`, `tasksBoard`, `tasksDetail`, `tasksSearch`) }
 
         const val change = "panels-on-the-phone"
         const val appPanelsChange = "app-panels-on-the-phone"
         const val settingsChange = "panel-settings-from-a-view"
         const val pressedChange = "panel-pressed-once"
         /** The settings a panel may be granted that a phone may change: those that live with the first mate. */
-        val sharedChanges: Set<String> = setOf("account-pause", "account-prefer", "account-rename", "account-use-on", "automation-edit", "automation-pause-all", "automation-state", "copy-stop", "cost-limit", "crew-reasoning", "crew-slots", "crew-slots-reset", "crew-speed", "custom-connection-file", "decision-model", "decision-use-off", "device-fix-work", "device-hours", "device-keep", "device-rename", "device-try-again", "firstmate-account", "firstmate-model", "home-move-cancel", "inbox-link", "integration-check", "integration-settings", "kept-job-check", "model-pins", "models-check", "notifications", "personal-resources", "private-site-remove", "project-batch-answer", "project-batch-control", "project-move", "project-name", "project-runs-on", "project-settings", "projects-folder", "refresh-usage", "runbook", "runbook-copy", "summary-point")
+        val sharedChanges: Set<String> = setOf("account-pause", "account-prefer", "account-rename", "account-use-on", "automation-edit", "automation-pause-all", "automation-state", "copy-stop", "cost-limit", "crew-reasoning", "crew-slots", "crew-slots-reset", "crew-speed", "custom-connection-file", "decision-model", "decision-use-off", "device-fix-work", "device-hours", "device-keep", "device-rename", "device-try-again", "firstmate-account", "firstmate-model", "home-move-cancel", "inbox-link", "integration-check", "integration-settings", "kept-job-check", "live-voice-style", "model-pins", "models-check", "notifications", "personal-resources", "private-site-remove", "project-batch-answer", "project-batch-control", "project-move", "project-name", "project-runs-on", "project-settings", "projects-folder", "refresh-usage", "runbook", "runbook-copy", "summary-point")
 
         fun of(raw: String): PhonePanelRequest? = entries.firstOrNull { it.raw == raw }
     }
@@ -1186,6 +1191,23 @@ object PhonePanelWords {
         "knowledge" -> PhoneMessages.`panelTitleKnowledge`()
         "now" -> PhoneMessages.`panelTitleTasks`()
         "batches-panel" -> PhoneMessages.`panelTitleBatches`()
+        else -> null
+    }
+    /** One of the app's own panels' header buttons' names in the app's language, by the panel's and the button's ids; null for any other. */
+    fun appHeaderLabel(panel: String, button: String): String? = when ("$panel/$button") {
+        "now/search" -> PhoneMessages.`panelHeaderSearchTasks`()
+        "now/group" -> PhoneMessages.`commandPanelNowGroup`()
+        "now/board" -> PhoneMessages.`commandPanelNowBoard`()
+        "knowledge/open" -> PhoneMessages.`commandPanelKnowledgeOpen`()
+        "automation/open" -> PhoneMessages.`commandSettingsAutomation`()
+        "batches-panel/open" -> PhoneMessages.`commandPanelBatchesPanelOpen`()
+        else -> null
+    }
+    /** The title of a card one of the app's own panels names, in the app's language, by the panel's id and the card's name; null for any other. */
+    fun appCardTitle(panel: String, card: String): String? = when ("$panel/$card") {
+        "now/board" -> PhoneMessages.`panelTitleTasks`()
+        "knowledge/browser" -> PhoneMessages.`panelTitleKnowledge`()
+        "batches-panel/details" -> PhoneMessages.`panelTitleBatches`()
         else -> null
     }
     const val openCardsMax = 50

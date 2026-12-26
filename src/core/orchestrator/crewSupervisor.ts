@@ -30,6 +30,7 @@ import type { DuplicateResult } from "../storage/cardStore";
 import { currentChange } from "../storage/changeProjection";
 import { FIRSTMATE_RECIPIENT } from "../storage/inboxStore";
 import type { CompletionOffer, TaskRecord } from "../storage/taskRecords";
+import { checksFollowed } from "../tasks/checksFollowed";
 import { TaskService } from "../tasks/taskService";
 import { type AskEnding, askEndingOf } from "./askEnding";
 import { BuildRows } from "./buildRows";
@@ -155,7 +156,7 @@ export class CrewSupervisor {
   readonly placement: TaskPlacement;
   /** A started task's moves: to another provider between turns, and to another computer at a safe pause. */
   readonly moves: TaskMoves;
-  /** Work already on a computer once the hours in a standing direction end; absent without its option. */
+  /** Work already on a computer once that computer's own work hours end; absent without its option. */
   readonly hoursEnd: HoursEnd | undefined;
   /** A started task with no commits of its own, moved to another repository of its project. */
   readonly repositoryMoves: RepositoryMoves;
@@ -445,6 +446,7 @@ export class CrewSupervisor {
       closeAnsweredTask: (card, resolved, by, carried) =>
         this.settling.declared.closeAnsweredTask(card, resolved, by, carried),
       settleFacts: (taskId, part, target) => this.settleFacts.strip(taskId, part, target),
+      theirMark: (card) => this.settleFacts.theirMark(card),
       mergeLabel: (card) => this.cardActions.merges.mergeLabel(card),
       sendOnlyRound: (card) => this.cardActions.merges.sendOnlyRound(card),
       mergeAnyway: (card) => this.cardActions.merges.mergeAnyway(card),
@@ -964,7 +966,7 @@ export class CrewSupervisor {
       ...(options.readCheckWatch || options.readRunWatch
         ? {
             checksWatched: (record: TaskRecord) =>
-              record.delivery?.ciWatch !== undefined ||
+              checksFollowed(record.delivery) !== undefined ||
               (record.delivery?.runWatches?.length ?? 0) > 0 ||
               waitingForMaintainers(record.delivery),
           }
@@ -1537,6 +1539,10 @@ export class CrewSupervisor {
 
   placedLetGo(taskId: string, held?: TaskRuntime, now?: boolean): void {
     this.placedSessions.placedLetGo(taskId, held, now);
+  }
+
+  followFolder(taskIds: readonly string[], from: string, to: string): void {
+    this.placedSessions.followFolder(taskIds, from, to);
   }
 
   appToolWordsOf(taskId: string): AppToolWordsMode {

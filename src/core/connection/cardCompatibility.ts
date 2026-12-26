@@ -353,6 +353,9 @@ export const THREAD_LINE_SAID = contractChange("thread-line-said");
 /** A crewmate card's declared live reads and views (`card-live-reads.md`). */
 export const CARD_LIVE_READS = contractChange("card-live-reads");
 
+/** A note Infinitary wrote from its own copy, marked `appNote` (`card-app-note.md`). */
+export const CARD_APP_NOTE = contractChange("card-app-note");
+
 /** The app's own card answered by the crewmate that asked (`card-answered-by-crewmate.md`). */
 export const CARD_ANSWERED_BY_CREWMATE = contractChange("card-answered-by-crewmate");
 
@@ -777,6 +780,8 @@ export type CardReads = {
   priorityCard?: boolean;
   /** Whether the view reads `Card.modelId` and `Card.writtenAt` (`CARD_WRITER_MODEL`). */
   writerModel?: boolean;
+  /** Whether the view reads `appNote` on Infinitary's own notes (`CARD_APP_NOTE`). */
+  appNote?: boolean;
 };
 
 function askedFor(asked: unknown, readsAskedReplied: boolean): unknown {
@@ -808,9 +813,11 @@ export function legacyCardSnapshot(value: unknown, reads: CardReads): unknown {
       writtenAt,
       actions,
       asked,
+      appNote,
       ...card
     }) => ({
       ...card,
+      ...(reads.appNote && appNote !== undefined ? { appNote } : {}),
       ...(reads.modelEffort && modelEffort !== undefined ? { modelEffort } : {}),
       ...(reads.writerModel && modelId !== undefined ? { modelId } : {}),
       ...(reads.writerModel && writtenAt !== undefined ? { writtenAt } : {}),
@@ -865,7 +872,8 @@ function readsEveryCardField(reads: CardReads): boolean {
     reads.askedReplied === true &&
     reads.modelEffort === true &&
     reads.priorityCard === true &&
-    reads.writerModel === true
+    reads.writerModel === true &&
+    reads.appNote === true
   );
 }
 

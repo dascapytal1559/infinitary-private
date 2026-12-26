@@ -43,6 +43,9 @@ export const LEDGER: Ledger = {
     "src/core/dispatcher.ts": [
       stands("one record", "a project's Runs on names the computer its work runs on, null for the home", 1),
     ],
+    "src/core/dispatcher/projectFolder.ts": [
+      stands("owns", "a project's folder moves on the home, so a copy on another computer, which has its own link to that computer's clone, has nothing to follow", 1),
+    ],
     "src/core/files/fileRouter.ts": [stands("owns", FILES_THERE, 4)],
     "src/core/homeMove/arriving.ts": [stands("link", HAND_OVER, 1)],
     "src/core/homeMove/wiring.ts": [stands("link", "moving the home finds the tasks that run on the home itself", 1)],
@@ -213,6 +216,9 @@ export const LEDGER: Ledger = {
     "src/renderer/src/settings/DevicesTab.tsx": [stands("link", DEVICES, 1)],
     "src/renderer/src/settings/DeviceTopology.tsx": [stands("link", DEVICES, 1)],
     "src/renderer/src/settings/HomeMove.tsx": [stands("one record", "moving the home moves the one record to another computer", 1)],
+    "src/renderer/src/settings/modelChecks.ts": [
+      stands("owns", "each computer names its own accounts, so a row's model check line is kept under its account and the computer it is on", 1),
+    ],
     "src/shared/actions.ts": [
       stands(
         "owns",
@@ -396,7 +402,10 @@ export const LEDGER: Ledger = {
       stands("link", "only a computer that runs work waits for its own person's yes, so only a start placed there goes back in line for it", 1),
     ],
     "src/core/orchestrator/taskMoves.ts": [stands("link", MOVES, 3)],
-    "src/core/orchestrator/taskPlacement.ts": [stands("link", "placement chooses the computer a task runs on, and each step then reads whether it runs there", 16)],
+    "src/core/orchestrator/taskPlacement.ts": [
+      stands("link", "placement chooses the computer a task runs on, and each step then reads whether it runs there", 16),
+      stands("link", "a review button's model menu lists the models and level picks of the computer the review would run on", 3),
+    ],
     "src/core/tasks/closedTaskFiles.ts": [stands("owns", FILES_THERE, 2)],
     "src/core/workspace/projectSetups.ts": [stands("one record", RUNS_ON_NULL, 5)],
     "src/renderer/src/design/core/TaskStatusMark.tsx": [stands("link", OUT_OF_REACH, 4)],
@@ -425,7 +434,7 @@ export const LEDGER: Ledger = {
       stands("link", "files a closed task kept on another computer are swept when that computer is back in reach", 9),
     ],
     "src/core/tasks/taskStarts.ts": [stands("owns", "a task on a computer that runs work has its working copy there, none here", 1)],
-    "src/core/workspace/projectSetups.ts": [stands("one record", "the missing-folder refusal names the similar folders it found on other computers apart from the home's, so the first mate can bring one", 4)],
+    "src/core/workspace/projectSetups.ts": [stands("one record", "the missing-folder refusal names the similar folders it found on other computers apart from the home's, so the first mate can bring one", 5)],
     "src/renderer/src/character/crew/computers.ts": [stands("one record", "the crew drawing places each task at the computer its record names, and the home for none", 6)],
     "src/renderer/src/design/core/TaskResourceUse.tsx": [stands("one record", NULL_IS_HOME, 1)],
     "src/shared/placement.ts": [stands("one record", NULL_IS_HOME, 2)],
@@ -538,6 +547,7 @@ export const LEDGER: Ledger = {
         "src/core/orchestrator/doneClose.ts": [merges("copy-shape", 1)],
         "src/core/orchestrator/githubGateway.ts": [stands("one record", FOLDER_RECORD, 3)],
         "src/core/orchestrator/homeChangeDelivery.ts": [stands("one record", FOLDER_RECORD, 1)],
+        "src/core/dispatcher/projectFolder.ts": [stands("one record", FOLDER_RECORD, 1)],
         "src/core/homeMove/handOver.ts": [stands("link", HAND_OVER, 1)],
         "src/core/orchestrator/hostOps.ts": [stands("one record", FOLDER_RECORD, 1)],
         "src/core/orchestrator/intake.ts": [stands("one record", FOLDER_RECORD, 2)],

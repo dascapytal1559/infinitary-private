@@ -14,9 +14,8 @@ import { seatTool } from "../axi/appToolWords";
 import { OrderTooLongError } from "../connection/orderFrame";
 import { capWithOverflow, type MessageFile, withPastedFiles } from "../overflow";
 import { NotOpenThere } from "../placed/crewMachines";
-import type { SecretAskEnded } from "../secrets/asks";
-import type { SecretBringEnded } from "../secrets/bring";
-import type { SecretUseConsent } from "../secrets/requesters";
+import type { OverAskFacts } from "../placed/overAskNotice";
+import type { SecretAnswerFacts, SecretUseConsent } from "../secrets/requesters";
 import type { EndedUseReceipt } from "../secrets/requests";
 import { LOCAL_MACHINE_ID, type ModelSession, type SessionEvent } from "../session/session";
 import { withoutOutsideWords } from "../storage/outsideDataScrub";
@@ -54,6 +53,7 @@ import { noteSend } from "./repairConversations";
 import { reviewHandoffOf } from "./reportWakes";
 import { describeStatus } from "./settleService";
 import { toldInCrewmateTabLine } from "./threadWords";
+import { moveWaitingCommands } from "./waitingCommands";
 import {
   CAPTAIN_FILES_MISSING,
   type Crossing,
@@ -91,6 +91,14 @@ type CheckedSteerSource = Omit<
   NonNullable<Parameters<CrewSteer["steerCrewmate"]>[3]>,
   "response"
 > & { response?: ResponsePolicy | undefined };
+
+/** A steer the app sends by itself, about no card. */
+const SUPERVISION = {
+  actor: "supervisor",
+  via: "supervision",
+  decision: null,
+  cardId: null,
+} as const;
 
 export class CrewSteer {
   /**
@@ -189,7 +197,7 @@ export class CrewSteer {
     void this.steerInternal(
       taskId,
       { facts: { kind: "secrets-use-ended", receipt, ...(restarted ? { restarted } : {}) }, once },
-      { actor: "supervisor", via: "supervision", decision: null, cardId: null },
+      SUPERVISION,
     ).catch(() => {
       // The durable receipt remains readable; the existing ladder handles an absent conversation.
       console.warn("[crew] Secrets result's steer not delivered.");
@@ -197,26 +205,24 @@ export class CrewSteer {
   }
 
   /**
-   * An ask to keep a secret ended (docs/secrets.md, "Asking to keep a
-   * secret"): its asker hears once, metadata only. A task's crewmate through
-   * its lane, the first mate (no task) as a wake on its next turn.
+   * An ask to keep a secret (docs/secrets.md, "Asking to keep a secret"), a
+   * bring ("Bringing secrets from another tool") or a give ("Handing a kept
+   * secret to a connection") ended: its asker hears once, metadata only. A
+   * task's crewmate through its lane, the first mate (no task) as a wake on
+   * its next turn.
    */
-  secretsAskEnded(taskId: string | null, ended: SecretAskEnded): void {
-    const once = `secrets-ask-ended:${taskId ?? "firstmate"}:${ended.ask}:${this.core.now()}`;
-    const wake = { facts: { kind: "secrets-ask-ended" as const, ended }, once };
+  secretsAnswered(taskId: string | null, facts: SecretAnswerFacts): void {
+    const { ended } = facts;
+    const id = "ask" in ended ? ended.ask : "bring" in ended ? ended.bring : ended.give;
+    const once = `${facts.kind}:${taskId ?? "firstmate"}:${id}:${this.core.now()}`;
     if (!taskId) {
-      this.core.hooks().notifyOp(wake, "agent");
+      this.core.hooks().notifyOp({ facts, once }, "agent");
       return;
     }
     if (this.core.options.inbox.woken(taskId, once)) return;
     this.core.options.tasks.turns.endIdle(taskId);
-    void this.steerInternal(taskId, wake, {
-      actor: "supervisor",
-      via: "supervision",
-      decision: null,
-      cardId: null,
-    }).catch(() => {
-      console.warn("[crew] Secrets ask's steer not delivered.");
+    void this.steerInternal(taskId, { facts, once }, SUPERVISION).catch(() => {
+      console.warn("[crew] Secrets answer's steer not delivered.");
     });
   }
 
@@ -227,14 +233,23 @@ export class CrewSteer {
    */
   heavyRunQuiet(taskId: string, wake: TypedWake): void {
     if (wake.once && this.core.options.inbox.woken(taskId, wake.once)) return;
+    void this.steerRun(taskId, wake);
+  }
+
+  /**
+   * A task's running heavy run is far over its ask (docs/heavy-runs.md, "A run
+   * past its ask"): its crewmate hears once for each level.
+   */
+  async heavyRunOverAsk(taskId: string, wake: TypedWake & { facts: OverAskFacts }): Promise<void> {
+    if (wake.once && this.core.options.inbox.woken(taskId, wake.once)) return;
+    const moved = await moveWaitingCommands(this.core, taskId);
+    await this.steerRun(taskId, moved ? { ...wake, facts: { ...wake.facts, moved } } : wake);
+  }
+
+  private async steerRun(taskId: string, wake: TypedWake): Promise<void> {
     this.core.options.tasks.turns.endIdle(taskId);
-    void this.steerInternal(taskId, wake, {
-      actor: "supervisor",
-      via: "supervision",
-      decision: null,
-      cardId: null,
-    }).catch(() => {
-      console.warn("[crew] A quiet heavy run's steer not delivered.");
+    await this.steerInternal(taskId, wake, SUPERVISION).catch(() => {
+      console.warn("[crew] A heavy run's steer not delivered.");
     });
   }
 
@@ -273,31 +288,8 @@ export class CrewSteer {
    */
   programEvent(taskId: string, wake: TypedWake): void {
     this.core.options.tasks.turns.endIdle(taskId);
-    void this.steerInternal(taskId, wake, {
-      actor: "supervisor",
-      via: "supervision",
-      decision: null,
-      cardId: null,
-    }).catch(() => {
+    void this.steerInternal(taskId, wake, SUPERVISION).catch(() => {
       console.warn("[crew] A program event's steer not delivered.");
-    });
-  }
-
-  /**
-   * A bring from another tool ended (docs/secrets.md, "Bringing secrets from
-   * another tool"): its task's crewmate hears once, names, references and
-   * outcomes, never a value.
-   */
-  secretsBringEnded(taskId: string, ended: SecretBringEnded): void {
-    const once = `secrets-bring-ended:${taskId}:${ended.bring}:${this.core.now()}`;
-    if (this.core.options.inbox.woken(taskId, once)) return;
-    this.core.options.tasks.turns.endIdle(taskId);
-    void this.steerInternal(
-      taskId,
-      { facts: { kind: "secrets-bring-ended", ended }, once },
-      { actor: "supervisor", via: "supervision", decision: null, cardId: null },
-    ).catch(() => {
-      console.warn("[crew] Secrets bring's steer not delivered.");
     });
   }
 
@@ -538,8 +530,7 @@ export class CrewSteer {
       record &&
       this.core.facts.inBacklog(taskId) &&
       this.core.facts.admitted(taskId) !== undefined &&
-      TaskService.isResumable(record) &&
-      record.sessionFile &&
+      TaskService.canOpen(record) &&
       !this.core.facts.laneHeld(taskId)
     ) {
       void this.core.sessions
@@ -604,7 +595,8 @@ export class CrewSteer {
       return undefined;
     if (!TaskService.isResumable(record))
       return `Task ${taskId} is ${describeStatus(record)} and no longer steerable. ${record.status === "dropped" ? `On the captain’s request, use ${seatTool("update_task")} start_again to create a replacement.` : "Spawn a follow-up crewmate instead."}`;
-    if (!record.sessionFile)
+    // The host's own notice opens no new conversation: only a person's words, a Start or a move does.
+    if (actor === "supervisor" ? !record.sessionFile : !TaskService.canOpen(record))
       return `Task ${taskId} has no session to resume. Spawn a follow-up instead.`;
     const retired = this.core.sessions.retiredProviderOf(taskId);
     if (retired) return retiredResumeText(taskId, retired);
@@ -1690,7 +1682,7 @@ export class CrewSteer {
     if (TaskService.isClosed(record)) {
       return { ok: false, text: "This task is closed, so its crewmate cannot be told anything." };
     }
-    if (!this.core.tasks.has(taskId) && !record.sessionFile) {
+    if (!this.core.tasks.has(taskId) && !record.sessionFile && !TaskService.opensUnsaved(record)) {
       return { ok: false, text: "This task's crewmate has not started yet." };
     }
     try {

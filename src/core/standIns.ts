@@ -74,6 +74,8 @@ export type StandIns = {
    * release is read (`newestReleases.ts`), so no journey reaches them.
    */
   programReleasesUrl?: string;
+  /** The public list of shared panels and runbooks (docs/personal-panels.md, "Adding a listed one"). */
+  listingsUrl?: string;
   /** The pi.dev catalog every Pi runtime asks instead of pi.dev (docs/model-lists.md). */
   piCatalogUrl?: string;
   /** The connection kept to loopback at a port of its own (`tests/e2e/launch.ts`). */
@@ -200,6 +202,7 @@ export function readStandIns(
       : {}),
     startersUrl: text(env, "STARTERS_URL"),
     programReleasesUrl: text(env, "PROGRAM_RELEASES_URL"),
+    listingsUrl: text(env, "LISTINGS_URL"),
     piCatalogUrl: text(env, "PI_CATALOG_URL"),
     ...(loopbackPort > 0 && loopbackPort < 65_536 ? { loopbackPort } : {}),
     ...(addresses.length > 0 ? { addresses } : {}),

@@ -1,5 +1,5 @@
 import type { WorkShape } from "@shared/routingPolicy";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, onTestFinished } from "vitest";
 import { freshDatabase } from "../../../tests/helpers/database";
 import { renderDirections } from "../knowledge/directions";
 import { KnowledgeService } from "../knowledge/knowledgeService";
@@ -42,14 +42,14 @@ afterEach(() => {
 
 function fixture(shape?: WorkShape) {
   const db = freshDatabase();
+  onTestFinished(() => {
+    db.close();
+  });
   const tasks = new TaskService({ db, strict: true });
   const knowledge = new KnowledgeService({
     projects: { get: (id) => (id === HARBOR.id ? HARBOR : undefined), list: () => [HARBOR] },
   });
-  cleanups.push(
-    () => knowledge.close(),
-    () => db.close(),
-  );
+  cleanups.push(() => knowledge.close());
   // The first mate's inbox keeps one wake per once key, as `enqueueWake` does.
   const wakes: TypedWake[] = [];
   const watcher = new DirectionsUntilTask({

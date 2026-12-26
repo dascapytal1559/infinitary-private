@@ -34,8 +34,10 @@ import { cardStage } from "./cardStage";
 import { callRefusal, mainMessageRefusal } from "./composer";
 import {
   cardFindable,
+  conversationShown,
   isHeldEntry,
   newCardIndex,
+  newCardOrigin,
   type StackEntry,
   settingsShown,
   shownEntry,
@@ -84,6 +86,8 @@ export type RefusalState = Pick<
       | "goingAsideCardIds"
       | "cardAnswers"
       | "newPass"
+      | "conversation"
+      | "viewBand"
       | "firstMates"
     >
   >;
@@ -122,6 +126,8 @@ export type WindowFacts = {
   taskMove?: boolean;
   /** The shown task record's Model value opens its model menu. */
   taskSwitchModel?: boolean;
+  /** The shown card's Critique or Review carefully draws its model menu's chevron. */
+  cardsReviewModel?: boolean;
   /** The shown record offers Close as done (INF-3169's plan, piece 3). */
   taskCloseDone?: boolean;
   /**
@@ -395,7 +401,7 @@ const REFUSALS: Readonly<
       stage?.shownId === shown[index]?.id
         ? shown.findIndex((entry) => entry.id === stage?.visibleId)
         : -1;
-    const at = visible >= 0 ? visible : index;
+    const at = newCardOrigin(conversationShown(s), visible >= 0 ? visible : index);
     if (newCardIndex(shown, at, s.unreadCardIds) < 0) return m.refuseNoOtherCardIsNew();
     return newCardIndex(shown, at, s.unreadCardIds, s.newPass) < 0
       ? m.refuseEachNewCardWasAlreadyShown()
@@ -497,6 +503,8 @@ const REFUSALS: Readonly<
     facts.taskMove ? null : m.refuseShowAStartedTaskThatCanMove(),
   "task.switch-model": (_s, facts) =>
     facts.taskSwitchModel ? null : m.refuseShowAStartedTaskThatCanSwitchModel(),
+  "cards.review-model": (_s, facts) =>
+    facts.cardsReviewModel ? null : m.refuseShowACardWithAModelMenu(),
   "task.close-done": (_s, facts) =>
     facts.taskCloseDone ? null : m.refuseShowAStartedTasksRecordFirst(),
   "task.edit-tags": (_s, facts) =>

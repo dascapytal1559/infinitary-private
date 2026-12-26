@@ -56,7 +56,6 @@ import {
   quarterHourOf,
 } from "./computerChoice";
 import type { ComputerResourceFeed } from "./computerResourceFeed";
-import type { HoursEndComputer } from "./hoursEnd";
 import { readPlacementFacts } from "./placementFacts";
 import { resourceCapacity } from "./resourceCapacity";
 import type { WorkDevices } from "./workDevices";
@@ -144,6 +143,11 @@ export class AutomaticPlacement {
       quarter: number;
       using: string;
     }
+  >();
+  /** The computer question's answer for each task the app would move for a wait (`moveTarget`). */
+  private readonly moveAnswers = new Map<
+    string,
+    { asked: string; quarter: number; lasts: boolean; answer: ComputerAnswer }
   >();
   /**
    * The computers whose person said Not now to a task's start
@@ -251,6 +255,7 @@ export class AutomaticPlacement {
     this.reads.clear();
     this.runningSince.clear();
     this.picks.clear();
+    this.moveAnswers.clear();
     this.notNow.clear();
   }
 
@@ -454,14 +459,14 @@ export class AutomaticPlacement {
       );
     const saved = this.picks.get(record.id);
     const quarter = quarterHourOf(this.options.clock?.() ?? Date.now());
-    // An answer that depends on the clock is asked again once its quarter
-    // hour ends, and one that depends on who uses a computer once that
-    // changed and its quarter hour ended: at most once a quarter hour.
+    // An answer that keeps the task off a computer for now is asked again
+    // once its quarter hour ends, and one that depends on who uses a computer
+    // once that changed too: at most once a quarter hour.
     const current =
       saved !== undefined &&
       saved.asked === asked &&
       (saved.quarter === quarter ||
-        (!saved.depends.clock &&
+        (!saved.depends.notNow &&
           (!saved.depends.someone || saved.using === this.usingNow(computers))));
     const reading = { captainStart: options.captainStart === true };
     let ask: ComputerChoiceComputer[] | undefined;
@@ -523,7 +528,7 @@ export class AutomaticPlacement {
       const keptPick = kept?.reread
         ? kept.reread(this.choices(record, requirements, computers, candidates), reading)
         : kept;
-      // A captain's Start now is never held for the directions' hours.
+      // A captain's Start now is never held for a direction.
       const pick = keptPick?.mode === "hold" && reading.captainStart ? undefined : keptPick;
       // Ask once per task, and again only when what it was asked about
       // changed, or its quarter hour or who uses a computer for an answer
@@ -792,17 +797,6 @@ export class AutomaticPlacement {
       return this.choose(record, repo, prompt, shape, options);
     }
     if (result && "computerId" in result) {
-      // An answer that moves with the clock or with who uses a computer is
-      // watched once the task runs, so the end of a direction's hours reaches
-      // it (`HoursEnd`); a captain's Start now is never held for the hours.
-      const depends = this.picks.get(record.id)?.depends;
-      if (
-        allowed &&
-        !options.captainStart &&
-        (depends?.clock || depends?.someone) &&
-        !this.options.tasks.get(record.id)?.shape?.hours_watch
-      )
-        this.options.tasks.placement.setHoursWatch(record.id, { watched: true });
       // The captain's Start now runs until the task closes, through hours its computer takes no work.
       if (options.captainStart) {
         const watch = this.options.tasks.get(record.id)?.shape?.hours_watch;
@@ -814,33 +808,14 @@ export class AutomaticPlacement {
     return result;
   }
 
-  /**
-   * Every computer that takes work, this one first, as the question about
-   * the end of a direction's hours names them (`HoursEnd`): its name and
-   * whether someone is using it now, by its fresh reading.
-   */
-  hoursComputers(): HoursEndComputer[] {
-    const live = this.options.resources.snapshot().computers;
-    const using = (computerId: string | null) => {
-      const now = usingOf(live, computerId);
-      return now === undefined ? {} : { using: now };
-    };
+  /** Every computer that takes work, by id, this one first as null, for `HoursEnd`. */
+  hoursComputers(): (string | null)[] {
     return [
-      {
-        computerId: null,
-        name: this.options.homeName?.() ?? HERE.This,
-        here: true,
-        ...using(null),
-      },
+      null,
       ...this.options
         .devices()
         .filter(deviceTakesWork)
-        .map((device) => ({
-          computerId: device.id,
-          name: deviceLabel(device),
-          here: false,
-          ...using(device.id),
-        })),
+        .map((device) => device.id),
     ];
   }
 
@@ -1184,6 +1159,76 @@ export class AutomaticPlacement {
         text: `${name} is not signed in to ${host}, where ${repo?.name ?? "its project"} lives.`,
       };
     return undefined;
+  }
+
+  /**
+   * Where Automatic sends a started task whose heavy run waits in the line on
+   * the computer it runs on (docs/heavy-runs.md, "Waiting work that moves"):
+   * the question a start asks, with that computer busy and each of `to` with
+   * room, so the standing directions and the task's own words hold for a move
+   * as they do for a start. With the use off the one with the most room takes
+   * it. `stays` is an answer that keeps it where it is; `unsure` one that
+   * settles nothing while some direction applies that might.
+   */
+  async moveTarget(
+    record: TaskRecord,
+    to: readonly { computerId: string | null; roomFor: number }[],
+  ): Promise<{ computerId: string | null } | "stays" | "unsure"> {
+    const most = to.reduce<(typeof to)[number] | undefined>(
+      (best, each) => (best && best.roomFor >= each.roomFor ? best : each),
+      undefined,
+    );
+    const repo = record.repoId ? this.options.repo(record.repoId) : undefined;
+    const chooser = this.options.chooser;
+    if (!most) return "stays";
+    if (!repo || !chooser?.allowed()) return most;
+    const on = record.deviceId ?? null;
+    const asked = [on, ...to.map((each) => each.computerId)]
+      .map((id) => id ?? "")
+      .join("\n")
+      .concat(`\n#${chooser.askKey?.(record, repo) ?? ""}`);
+    const quarter = quarterHourOf(this.options.clock?.() ?? Date.now());
+    const kept = this.moveAnswers.get(record.id);
+    let answer = kept?.answer;
+    if (!kept || kept.asked !== asked || (!kept.lasts && kept.quarter !== quarter)) {
+      const live = this.options.resources.snapshot().computers;
+      const continued = this.continuedOn(record);
+      const devices = new Map(this.options.devices().map((device) => [device.id, device]));
+      const row = (computerId: string | null) => {
+        const using = usingOf(live, computerId);
+        const device = computerId === null ? undefined : devices.get(computerId);
+        return {
+          computerId,
+          name: device ? deviceLabel(device) : (this.options.homeName?.() ?? HERE.This),
+          here: computerId === null,
+          continued: continued !== undefined && continued.computerId === computerId,
+          ...(using === undefined ? {} : { using }),
+        };
+      };
+      answer = await chooser.pick(record, repo, record.shape ?? { kind: "unclear" }, [
+        { ...row(on), status: "busy" },
+        ...to.map((each) => ({
+          ...row(each.computerId),
+          status: "room" as const,
+          roomFor: each.roomFor,
+        })),
+      ]);
+      this.moveAnswers.set(record.id, {
+        asked,
+        quarter,
+        // Only a sure answer that holds nothing for now and rests on nobody's use holds past its quarter hour.
+        lasts: answer.sure === true && !answer.depends.notNow && !answer.depends.someone,
+        answer,
+      });
+    }
+    if (!answer?.sure && chooser.alone?.(repo) !== false) return "unsure";
+    if (!answer?.pick) return most;
+    const picked = answer.pick;
+    const picks =
+      picked.mode === "start"
+        ? to.find((each) => each.computerId === picked.computerId)
+        : undefined;
+    return picks ?? "stays";
   }
 
   /** "GitHub" for github.com, else the host's own address (`forgePlace`). */

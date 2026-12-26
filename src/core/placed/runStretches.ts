@@ -1,0 +1,99 @@
+import type { LoadRun } from "@shared/load";
+import { above } from "./groupOwners";
+import type { MemorySize } from "./heldMemory";
+import type { Held } from "./loadRunCalls";
+import {
+  type MemoryStretch,
+  nextMemoryStretch,
+  nextProcessorWindow,
+  overAsk,
+  type ProcessorWindow,
+} from "./overAsk";
+import type { ProcessReading } from "./processResources";
+import { nextQuietStretch, type QuietStretch } from "./quietStretch";
+
+type Groups = ReadonlyMap<string, readonly ProcessReading[]>;
+
+/**
+ * Each hold's programs in one process table, by hold id; a hold with none is left out.
+ * A program counts toward the hold of the nearest program, itself first and then each
+ * one above it, in a held group (docs/heavy-runs.md, "A run's programs"). Xcode starts
+ * its build service and every compiler in a process group of its own, so the group alone
+ * reads a working build as idle and far too small.
+ */
+export function heldGroups(
+  held: readonly Held[],
+  processes: readonly ProcessReading[],
+): Map<string, ProcessReading[]> {
+  const groups = new Map<string, ProcessReading[]>();
+  const byPid = new Map(processes.map((row) => [row.pid, row]));
+  const holds = new Map(held.map((one) => [one.pid, one.id]));
+  for (const row of processes) {
+    const nearest = above(row.pid, byPid).find(({ group }) => holds.has(group));
+    const id = nearest && holds.get(nearest.group);
+    if (!id) continue;
+    const rows = groups.get(id);
+    if (rows) rows.push(row);
+    else groups.set(id, [row]);
+  }
+  return groups;
+}
+
+/**
+ * How long each running hold has been quiet, and how long over its ask, by hold
+ * id. In memory only, so a restart starts each again.
+ */
+export class RunStretches {
+  private readonly quiet = new Map<string, QuietStretch>();
+  private readonly over = new Map<
+    string,
+    { memory?: MemoryStretch; processors?: ProcessorWindow }
+  >();
+
+  /** Moves the quiet stretch of each of `running` on by one process table (`nextQuietStretch`). */
+  readQuiet(running: readonly Held[], groups: Groups, at: number): void {
+    const live = new Set<string>();
+    for (const { id } of running) {
+      const next = nextQuietStretch(this.quiet.get(id), groups.get(id) ?? [], at);
+      if (!next) continue;
+      live.add(id);
+      this.quiet.set(id, next);
+    }
+    for (const id of this.quiet.keys()) if (!live.has(id)) this.quiet.delete(id);
+  }
+
+  /**
+   * Moves the time each of `running` is over its ask on by one reading; with no
+   * `measured`, by a reading that measured none.
+   */
+  readOver(
+    running: readonly Held[],
+    measured: { groups: Groups; memory: ReadonlyMap<string, MemorySize> } | undefined,
+    at: number,
+  ): void {
+    const live = new Set<string>();
+    for (const { id, demand } of running) {
+      live.add(id);
+      const last = this.over.get(id);
+      const memory = nextMemoryStretch(last?.memory, demand, measured?.memory.get(id), at);
+      const rows = measured?.groups.get(id) ?? [];
+      const processors = nextProcessorWindow(last?.processors, rows, at);
+      this.over.set(id, {
+        ...(memory ? { memory } : {}),
+        ...(processors ? { processors } : {}),
+      });
+    }
+    for (const id of this.over.keys()) if (!live.has(id)) this.over.delete(id);
+  }
+
+  /** What a running hold's row says of both. */
+  of({ id, demand }: Held): Pick<LoadRun, "quietMs" | "overAsk"> {
+    const quiet = this.quiet.get(id);
+    const measured = this.over.get(id);
+    const over = overAsk(demand, measured?.memory, measured?.processors);
+    return {
+      ...(quiet?.worked ? { quietMs: Math.floor(quiet.at - quiet.since) } : {}),
+      ...(over ? { overAsk: over } : {}),
+    };
+  }
+}

@@ -109,6 +109,7 @@ type Row = {
   live_reads_json: string | null;
   risk_json: string | null;
   replies: number | null;
+  app_note: number | null;
   holds_place: number | null;
   priority_card: number | null;
   continues: number | null;
@@ -218,6 +219,7 @@ function fromRow(row: Row): Card | undefined {
       : {}),
     ...(row.after_merge_json ? { afterMerge: JSON.parse(row.after_merge_json) } : {}),
     ...(row.replies === 0 ? { replies: false } : {}),
+    ...(row.app_note === 1 ? { appNote: true } : {}),
     ...(row.holds_place === 1 ? { holdsPlace: true } : {}),
     ...(row.continues === 1 ? { continues: true } : {}),
     ...(row.answering === 1 ? { answering: true } : {}),
@@ -266,8 +268,8 @@ export class CardStore {
   upsert(card: Card): void {
     this.db
       .prepare(
-        `INSERT INTO cards (id, task_id, kind, author, priority, title, meta, model, model_effort, place, body, actions_json, status, created_at, pictures_json, awaiting, sent_back_at, width, lifecycle_id, offer_id, attachment_json, risk_json, replies, holds_place, required_actions_json, review_task_id, minimized, continues, answering, answered_by, after_merge_json, files_json, live_reads_json, priority_card, model_id)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        `INSERT INTO cards (id, task_id, kind, author, priority, title, meta, model, model_effort, place, body, actions_json, status, created_at, pictures_json, awaiting, sent_back_at, width, lifecycle_id, offer_id, attachment_json, risk_json, replies, holds_place, required_actions_json, review_task_id, minimized, continues, answering, answered_by, after_merge_json, files_json, live_reads_json, app_note, priority_card, model_id)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
          ON CONFLICT(id) DO UPDATE SET
            kind = excluded.kind,
            author = excluded.author,
@@ -300,6 +302,7 @@ export class CardStore {
            after_merge_json = excluded.after_merge_json,
            files_json = excluded.files_json,
            live_reads_json = excluded.live_reads_json,
+           app_note = excluded.app_note,
            priority_card = excluded.priority_card,
            model_id = excluded.model_id`,
       )
@@ -342,6 +345,7 @@ export class CardStore {
               ...(card.sql?.length ? { sql: card.sql } : {}),
             })
           : null,
+        card.appNote ? 1 : null,
         card.priorityCard ? 1 : null,
         card.modelId ?? null,
       );

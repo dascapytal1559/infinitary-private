@@ -14,6 +14,7 @@ import {
   NORMAL_PRIORITY,
 } from "@shared/load";
 import {
+  memoryHeld,
   RESOURCE_MAX_AGE_MS,
   RESOURCE_REFRESH_MS,
   type ResourceObservation,
@@ -22,13 +23,8 @@ import { z } from "zod";
 import { type StepRunner, unstepped } from "../freeze/passSteps";
 import type { JobStop } from "../jobs/jobManager";
 import { hostPlatform } from "../platform";
-import {
-  above,
-  appGroupsOf,
-  type GroupOwners,
-  NEVER_A_TASKS_WHY,
-  neverATasks,
-} from "./groupOwners";
+import { appGroupsOf, type GroupOwners, NEVER_A_TASKS_WHY, neverATasks } from "./groupOwners";
+import { addProgram, groupSize, type MemorySize } from "./heldMemory";
 import { DiskHold, type LineDisk } from "./lineDisk";
 import {
   CALLER_GONE,
@@ -65,15 +61,16 @@ import {
   type LoadReceipt,
   LoadRunCalls,
   PEAK_WAIT_MS,
+  type RunPeak,
   shownTheTasks,
 } from "./loadRunCalls";
 import { LoadStoreFailure, messageOf, refusalOf, STOP_WORDS, stopCauseOf } from "./loadStopped";
 import { awaitsLinux, memoryUsedBytes } from "./memoryUsed";
 import { type ProcessReading, readProcesses } from "./processResources";
 import { processRoots } from "./processRoots";
-import { nextQuietStretch, type QuietStretch } from "./quietStretch";
 import { emptyCapacity, pressureBlocksAdmission, resourceCapacity } from "./resourceCapacity";
 import type { CpuWindow, MachineMemory, ProcessWindow } from "./resourceSampler";
+import { heldGroups, RunStretches } from "./runStretches";
 import { windowsJobs } from "./windowsProcesses";
 
 export { PASSING_WINDOW_MS } from "./loadFront";
@@ -126,8 +123,10 @@ export type LoadJournalEntry = {
   /** A passing admission: the hold first in line that it started ahead of. */
   passed?: string;
   residentBytes?: number;
-  /** A running hold's highest measured memory, its programs' and its machines', over the readings that measured it. */
+  /** The most a running hold's programs and its machines held together over the readings that measured it. */
   peakBytes?: number;
+  /** The peak counts graphics and compressed memory (`LoadEndedRun.peakFootprint`). */
+  peakFootprint?: true;
   /** How many readings measured the running hold; 0 when the run ended before the first. */
   readings?: number;
   /** The app restarted while the hold ran, so its peak and readings count only readings since. */
@@ -192,7 +191,8 @@ export class LoadLine {
   private cpuEnd = -Infinity;
   private cpuSequence = -Infinity;
   private readonly retiredEpochs = new Set<string>();
-  private measuredMemory = new Map<string, number>();
+  /** Each held group's memory in the newest reading; the room arithmetic takes its resident part alone. */
+  private measuredMemory = new Map<string, MemorySize>();
   /** Whether the newest sampled reading came with a process table to measure groups by. */
   private memoryMeasured = false;
   /**
@@ -209,12 +209,11 @@ export class LoadLine {
   readonly journalLog: LoadJournal;
   private readonly journaledExits = new Set<string>();
   /**
-   * Each running hold's highest measured memory (`measureMachines`), how many readings measured it,
-   * and those readings sorted. In memory only: after a restart a run counts from its first reading.
+   * Each running hold's peak and readings (`RunPeak`), its machines' memory included
+   * (`measureMachines`). In memory only: after a restart a run counts from its first reading.
    */
-  private readonly peaks = new Map<string, { bytes: number; readings: number; reads: number[] }>();
-  /** Each running hold's quiet stretch; in memory only, so a restart starts each again. */
-  private readonly quiet = new Map<string, QuietStretch>();
+  private readonly peaks = new Map<string, RunPeak>();
+  private readonly stretches = new RunStretches();
   /**
    * Exit statuses wrappers sent for runs still in the line, each written to the
    * run's ended record as it leaves. In memory only.
@@ -631,26 +630,24 @@ export class LoadLine {
       this.measuredMemory.clear();
       this.memoryMeasured = !!processes && observation.status === "sampled";
       if (processes && observation.status === "sampled") {
-        const owners = this.runPrograms(processes);
-        // Resident memory is a reading of this table alone; processor use needs a window.
-        for (const row of processes) {
-          const id = owners.get(row.pid);
-          if (id)
-            this.measuredMemory.set(id, (this.measuredMemory.get(id) ?? 0) + row.residentBytes);
-        }
+        // Memory is a reading of this table alone; processor use needs a window.
+        const groups = heldGroups(this.held, processes);
+        for (const [id, rows] of groups) this.measuredMemory.set(id, groupSize(rows));
         if (machines) this.measureMachines(processes, machines);
-        this.measureQuiet(processes, owners, this.latest.at);
+        this.measureStretches(groups, this.latest.at);
         for (const held of this.held) {
-          const bytes = this.measuredMemory.get(held.id);
-          if (held.state !== "running" || this.uncollected.has(held.id) || bytes === undefined)
+          const size = this.measuredMemory.get(held.id);
+          if (held.state !== "running" || this.uncollected.has(held.id) || size === undefined)
             continue;
-          const peak = this.peaks.get(held.id) ?? { bytes: 0, readings: 0, reads: [] };
+          const bytes = memoryHeld(size);
+          const peak: RunPeak = this.peaks.get(held.id) ?? { bytes: 0, readings: 0, reads: [] };
+          if (size.heldBytes !== undefined) peak.footprint = true;
           peak.bytes = Math.max(peak.bytes, bytes);
           peak.readings++;
           addReading(peak.reads, bytes);
           this.peaks.set(held.id, peak);
         }
-      }
+      } else this.measureStretches(undefined, this.latest.at);
       for (const held of this.held) {
         if (!this.exited.has(held.id) || this.journaledExits.has(held.id)) continue;
         this.journaledExits.add(held.id);
@@ -659,7 +656,7 @@ export class LoadLine {
           taskId: held.taskId,
           hold: held.id,
           demand: held.demand,
-          residentBytes: this.measuredMemory.get(held.id) ?? 0,
+          residentBytes: this.measuredMemory.get(held.id)?.residentBytes ?? 0,
           ...this.peakOf(held),
           why: "its program exited; the reservation drops to what its processes use",
         });
@@ -671,24 +668,6 @@ export class LoadLine {
     }
     // A reading can change a waiting run's reason without changing the saved line.
     this.notify();
-  }
-
-  /**
-   * The hold each program counts toward: that of the nearest program, itself first and then
-   * each one above it, in a held group (docs/heavy-runs.md, "A run's programs"). Xcode starts
-   * its build service and every compiler in a process group of its own, so the group alone
-   * reads a working build as idle and far too small.
-   */
-  private runPrograms(processes: readonly ProcessReading[]): Map<number, string> {
-    const byPid = new Map(processes.map((row) => [row.pid, row]));
-    const holds = new Map(this.held.map((held) => [held.pid, held.id]));
-    return new Map(
-      processes.flatMap((row) => {
-        const nearest = above(row.pid, byPid).find(({ group }) => holds.has(group));
-        const id = nearest && holds.get(nearest.group);
-        return id ? [[row.pid, id] as const] : [];
-      }),
-    );
   }
 
   /**
@@ -705,13 +684,15 @@ export class LoadLine {
       const row = byPid.get(pid);
       return row && (started === undefined || row.started === started) ? row.bornMs : undefined;
     };
-    const sizes = new Map<number, { taskId: string; bytes: number }>();
-    for (const { machine, taskId, bytes } of machines.values()) {
-      const size = sizes.get(machine) ?? { taskId, bytes: 0 };
-      size.bytes += bytes;
+    const sizes = new Map<number, { taskId: string; programs: ProcessReading[] }>();
+    for (const [pid, { machine, taskId, bytes }] of machines) {
+      const size = sizes.get(machine) ?? { taskId, programs: [] };
+      const row = byPid.get(pid);
+      // A simulator's program counts its footprint in place of its resident memory.
+      if (row) size.programs.push({ ...row, residentBytes: bytes });
       sizes.set(machine, size);
     }
-    for (const [machine, { taskId, bytes }] of sizes) {
+    for (const [machine, { taskId, programs }] of sizes) {
       const at = born(machine);
       if (at === undefined) continue;
       const runs = this.held.filter((held) => {
@@ -720,8 +701,10 @@ export class LoadLine {
         return leader !== undefined && leader <= at;
       });
       const [run, ...more] = runs;
-      if (run && more.length === 0)
-        this.measuredMemory.set(run.id, (this.measuredMemory.get(run.id) ?? 0) + bytes);
+      if (!run || more.length > 0) continue;
+      const measured = this.measuredMemory.get(run.id) ?? groupSize([]);
+      for (const program of programs) addProgram(measured, program);
+      this.measuredMemory.set(run.id, measured);
     }
   }
 
@@ -736,23 +719,25 @@ export class LoadLine {
     this.commit(this.held.map((held) => (over(held) ? { ...held, over: true as const } : held)));
   }
 
-  /** Moves each running hold's quiet stretch on by one process table (`nextQuietStretch`). */
-  private measureQuiet(processes: ProcessReading[], owners: Map<number, string>, at: number): void {
-    const groups = new Map<string, ProcessReading[]>();
-    for (const row of processes) {
-      const id = owners.get(row.pid);
-      if (id) groups.set(id, [...(groups.get(id) ?? []), row]);
+  /**
+   * Moves each running hold's stretches on by one reading, or, with no groups, by one that measured
+   * none. A hold not shown to be its task's counts no program as that task's, so it has none.
+   */
+  private measureStretches(groups: Map<string, ProcessReading[]> | undefined, at: number): void {
+    const running = this.held.filter(
+      (held) => held.state === "running" && shownTheTasks(held, this.options.owners),
+    );
+    if (groups) {
+      const working = running.filter((held) => !this.exited.has(held.id));
+      this.stretches.readQuiet(working, groups, at);
     }
-    const live = new Set<string>();
-    for (const held of this.held) {
-      if (held.state !== "running" || this.exited.has(held.id)) continue;
-      if (!shownTheTasks(held, this.options.owners)) continue;
-      const next = nextQuietStretch(this.quiet.get(held.id), groups.get(held.id) ?? [], at);
-      if (!next) continue;
-      live.add(held.id);
-      this.quiet.set(held.id, next);
-    }
-    for (const id of this.quiet.keys()) if (!live.has(id)) this.quiet.delete(id);
+    // A run that left what its program started still counts as over its ask: those
+    // processes hold the memory, and its cancel stops them.
+    this.stretches.readOver(
+      running.filter((held) => !this.uncollected.has(held.id)),
+      groups && { groups, memory: this.measuredMemory },
+      at,
+    );
   }
 
   /** The home may refresh recorded overrides without collecting another resource sample. */
@@ -813,7 +798,6 @@ export class LoadLine {
     };
     return {
       runs: this.held.map((held): LoadRun => {
-        const quiet = this.quiet.get(held.id);
         if (held.state === "running") {
           const left = this.exited.get(held.id);
           return {
@@ -825,7 +809,7 @@ export class LoadLine {
             ...level(held),
             ...age(held),
             ...(held.admitted === undefined ? {} : { runningMs: elapsed(held.admitted) }),
-            ...(quiet?.worked ? { quietMs: Math.floor(quiet.at - quiet.since) } : {}),
+            ...this.stretches.of(held),
             ...(left ? { processesLeft: left } : {}),
           };
         }
@@ -963,7 +947,7 @@ export class LoadLine {
     const run = this.snapshot().runs.find((run) => run.id === id);
     if (!run) throw new Error("The requesting process group has ended.");
     // Admission age belongs to observation; a claim can withhold admission from a hold the line already runs.
-    const { runningMs: _runningMs, quietMs: _quietMs, ...claim } = run;
+    const { runningMs: _runningMs, quietMs: _quietMs, overAsk: _overAsk, ...claim } = run;
     return claim;
   }
 
@@ -1010,7 +994,7 @@ export class LoadLine {
     const used = memoryUsedBytes(current.value.memory);
     if (used === undefined) return undefined;
     let resident = 0;
-    for (const bytes of this.measuredMemory.values()) resident += bytes;
+    for (const size of this.measuredMemory.values()) resident += size.residentBytes;
     return used - resident;
   }
 
@@ -1077,7 +1061,7 @@ export class LoadLine {
         // The memory reading already lacks a running group's resident memory: add
         // it back, then reserve the larger of declared and resident once (INF-2165).
         // An unmeasured group reserves its declaration with nothing added back.
-        const resident = this.measuredMemory.get(held.id) ?? 0;
+        const resident = this.measuredMemory.get(held.id)?.residentBytes ?? 0;
         remaining.memoryBytes += resident - Math.max(held.demand.memoryBytes, resident);
         reserved += Math.max(held.demand.memoryBytes, resident);
         unused.set(held.id, Math.max(0, held.demand.memoryBytes - resident));
@@ -1419,6 +1403,7 @@ export class LoadLine {
           demand: held.demand,
           readings: peak.readings ?? 0,
           ...(peak.peakBytes === undefined ? {} : { peakBytes: peak.peakBytes }),
+          ...(peak.peakFootprint ? { peakFootprint: true } : {}),
           ended: true,
           ...(this.cancelling.get(held.id) ? { cancelled: true as const } : {}),
           ...(held.caller ? { caller: held.caller } : {}),

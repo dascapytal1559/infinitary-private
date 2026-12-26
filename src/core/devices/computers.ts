@@ -24,16 +24,19 @@ import {
   servedAwayWord,
   wordedDeviceLabel,
 } from "@shared/devices";
-import { refusalLines } from "@shared/deviceUpdateNudge";
 import * as m from "@shared/i18n/messages.generated";
-import { englishOf, type Said, said } from "@shared/i18n/said";
+import { englishOf, said } from "@shared/i18n/said";
 import { parseInvokeRequest } from "@shared/ipc";
 import {
+  englishRemoteLoginLine,
   type PackageUpdateAddressQuestion,
   parseRemoteLoginAddress,
   type RemoteLoginConfirmQuestion,
+  type RemoteLoginLine,
   type RemoteLoginPasswordQuestion,
   type RemoteLoginUpdateOptions,
+  remoteLoginLineFacts,
+  remoteLoginSaid,
   remoteLoginWords,
 } from "@shared/remoteLogin";
 import { type RepoView, RUNS_ON_THIS_MAC } from "@shared/repos";
@@ -469,7 +472,7 @@ export class Computers {
       throw new Error(installItThereWords(deviceLabel(device)));
     const homeApp = this.options.home?.app;
     if (homeApp && !isStableVersion(homeApp) && this.options.keepsStable?.(deviceId))
-      throw new Error(remoteLoginWords.policyStable(deviceLabel(device), homeApp).join(" "));
+      throw new Error(remoteLoginWords.policyStable(wordedDeviceLabel(device), homeApp).join(" "));
     if (this.failedHere(deviceId))
       throw new Error(
         sourceCommitOf(this.options.home?.build)
@@ -603,9 +606,14 @@ export class Computers {
         lines: this.packageLines,
         countEveryMs: this.options.countEveryMs ?? COUNT_EVERY_MS,
         sayUpdate: (event) => this.sayUpdate(event),
-        refused: (refusal, lines, facts, uncertain = false) => {
-          this.sayRefusal(device, lines, facts);
-          throw new RemoteLoginRefusedError(refusal, lines, lines.join(" "), uncertain);
+        refused: (refusal, lines, uncertain = false) => {
+          this.sayRefusal(device, lines);
+          throw new RemoteLoginRefusedError(
+            refusal,
+            lines,
+            lines.map(englishRemoteLoginLine).join(" "),
+            uncertain,
+          );
         },
         current,
         ranThisVersion: () => this.updates.ranThisVersion(device),
@@ -1004,7 +1012,7 @@ export class Computers {
     const lines =
       COMMIT.test(failed) && this.options.home?.build?.source
         ? [m.devicesSourceWentBack({ device: wordedDeviceLabel(device) })]
-        : remoteLoginWords.wentBack(device, COMMIT.test(failed) ? this.homeRelease() : failed);
+        : remoteLoginSaid.wentBack(device, COMMIT.test(failed) ? this.homeRelease() : failed);
     for (const line of lines) this.sayDone(device, line, "warn");
   }
 
@@ -1251,8 +1259,8 @@ export class Computers {
   }
 
   /** A refusal's lines on the feed, each in English, then whole to its card (`refused`). */
-  private sayRefusal(device: DeviceView, lines: readonly string[], facts?: readonly Said[]): void {
-    const refusal = refusalLines(lines, facts);
+  private sayRefusal(device: DeviceView, lines: readonly RemoteLoginLine[]): void {
+    const refusal = lines.map(remoteLoginLineFacts);
     const name = deviceLabel(device);
     for (const { text, said } of refusal)
       this.sayUpdate({
@@ -1262,9 +1270,12 @@ export class Computers {
     this.options.refused?.(device.id, refusal);
   }
 
-  private sayDone(device: DeviceView, text: string, tone: "info" | "warn" = "info"): void {
+  private sayDone(device: DeviceView, line: RemoteLoginLine, tone: "info" | "warn" = "info"): void {
     const name = deviceLabel(device);
-    this.sayUpdate({ type: "device_update", deviceId: device.id, name, stage: "done", text, tone });
+    this.sayUpdate({
+      ...{ type: "device_update", deviceId: device.id, name, stage: "done" },
+      ...{ ...remoteLoginLineFacts(line), tone },
+    });
   }
 
   /**

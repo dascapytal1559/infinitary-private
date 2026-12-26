@@ -1,4 +1,3 @@
-import { cardDataName } from "@shared/cardPictures";
 import {
   CARD_QUESTIONS_MAX_BYTES,
   type CardAnswer,
@@ -42,6 +41,7 @@ import type { ReadGrant } from "@shared/reads";
 import type { ReadExecutor } from "../reads/executor";
 import { noteDroppedLinkMessage, noteFrameLink } from "./frameLink";
 import { type FrameReadRefusal, FrameSubscriptions, type LiveRead } from "./frameSubscriptions";
+import { type CardFileRequest, namedCardFile } from "./namedCardFile";
 import { StoreSeen } from "./storeSeen";
 
 /**
@@ -121,6 +121,8 @@ export type FrameMountSpec = {
   onAction: (actionId: string, value: unknown, frame?: DOMRect) => unknown;
   /** The page's height, measured at a width: a reading at width 0 is never passed on. */
   onResize?: (height: number) => void;
+  /** Beside each `onResize`: the width a card's facts take on one line, or none when they need more lines. */
+  onFactsLine?: (width: number | undefined) => void;
   /**
    * Initialized, positive drawing at the reported viewport width, not
    * document birth. `held` when the page drew held (a card's page before it
@@ -129,6 +131,12 @@ export type FrameMountSpec = {
   onDrawn?: (height: number, width: number, held: boolean) => void;
   /** A new document of the mount was born (its bridge posted `ready`). */
   onBorn?: () => void;
+  /**
+   * Each document of the mount rebuilds its accessibility tree where the
+   * host's engine would keep it stale: `initialize`'s `rebuildAccessibility`
+   * (bridge.ts).
+   */
+  rebuildsAccessibility?: boolean;
   onInteraction?: () => void;
   /**
    * A press began in the frame, by pointer or key, as its bridge says.
@@ -303,6 +311,12 @@ export type FrameMountSpec = {
    */
   data?: ReadonlySet<string>;
   /**
+   * The binary files the mount's own body names (docs/card-authoring.md,
+   * "Code and binary files by reference"), by minted name. The `bytes` verb
+   * answers only these; absent, it is refused.
+   */
+  binary?: ReadonlySet<string>;
+  /**
    * Arms the frame watchdog (WI-16): from `expectDocument` or `ready` on, the
    * controller ticks every FRAME_WATCHDOG_INTERVAL_MS, and a frame that is
    * not born or leaves FRAME_WATCHDOG_MISSES pings in a row unanswered - its
@@ -392,6 +406,8 @@ export type FrameControllerDeps = {
   store?: FrameStoreDeps;
   /** A card's kept data file's text by its minted name; absent, every data request is refused. */
   data?: (name: string) => Promise<string>;
+  /** A card's kept binary file by its minted name, a buffer the frame may take; absent, every bytes request is refused. */
+  bytes?: (name: string) => Promise<ArrayBuffer>;
   /** The watchdog's clock; tests drive a fake one. */
   timers?: WatchdogTimers;
   /**
@@ -777,7 +793,12 @@ export class FrameController {
           this.port.post({ fm: V, type: "entries", entries: [...this.spec.entryRefs] });
         }
         if (message.document)
-          this.port.post({ fm: V, type: "initialize", document: message.document });
+          this.port.post({
+            fm: V,
+            type: "initialize",
+            document: message.document,
+            ...(this.spec.rebuildsAccessibility ? { rebuildAccessibility: true as const } : {}),
+          });
         if (this.activated) this.port.post({ fm: V, type: "activate" });
         this.armWatchdog();
         this.listenToStore();
@@ -879,7 +900,10 @@ export class FrameController {
         // and taking it flashes a scrollbar that narrows the card and moves
         // every frame's width under its drawing (INF-4619). The page
         // reports again once it has its width.
-        if (message.width !== 0) this.spec.onResize?.(message.height);
+        if (message.width !== 0) {
+          this.spec.onResize?.(message.height);
+          this.spec.onFactsLine?.(message.line);
+        }
         if (
           message.initialized &&
           message.height > 0 &&
@@ -1600,25 +1624,24 @@ export class FrameController {
         void this.storeRequest(asker, request);
         return;
       case "data":
-        void this.dataRequest(asker, request);
+      case "bytes":
+        void this.fileRequest(asker, request);
         return;
     }
   }
 
-  private async dataRequest(asker: Asker, request: Extract<FrameRequest, { verb: "data" }>) {
-    const name = cardDataName(request.src);
-    if (!name || !this.spec.data?.has(name) || !this.deps.data) {
-      this.refuse(
-        asker,
-        "capability_not_granted",
-        // i18n-exempt: not shown (a console line, or an error for the card's code)
-        `this frame's body names no data file at "${request.src}"`,
-      );
+  private async fileRequest(asker: Asker, request: CardFileRequest) {
+    const read = namedCardFile(request, this.spec, this.deps);
+    if (!read) {
+      const kind = request.verb === "data" ? "data" : "binary";
+      // i18n-exempt: not shown (a console line, or an error for the card's code)
+      const refused = `this frame's body names no ${kind} file at "${request.src}"`;
+      this.refuse(asker, "capability_not_granted", refused);
       return;
     }
     if (!this.admit(asker)) return;
     try {
-      this.respond(asker, await this.deps.data(name));
+      this.respond(asker, await read());
     } catch (caught) {
       this.refuse(asker, "data_failed", caught instanceof Error ? caught.message : String(caught));
     } finally {

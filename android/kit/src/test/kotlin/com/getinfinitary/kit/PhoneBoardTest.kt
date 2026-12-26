@@ -1,5 +1,7 @@
 package com.getinfinitary.kit
 
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -51,6 +53,61 @@ class PhoneBoardTest {
         assertEquals(PhoneTaskGroup.queued, shown.groups["t-buoys"])
         assertTrue(shown.tasklessMinimized(cards).isEmpty())
         assertEquals(listOf("c-chart"), PhoneBoard.minimized(shown.tasks.first(), cards).map { it.id })
+    }
+
+    /**
+     * INF-17075: a step whose card waits on other work or a tag, and a merge card whose Merge waits on its crewmate's
+     * newer card, ask the captain nothing yet, so neither lists under Waiting on you.
+     */
+    @Test fun aStepHeldOnOtherWorkListsUnderQueuedAndOneThatAsksUnderWaitingOnYou() {
+        val rows = listOf("blocked", "ready", "deferred").mapIndexed { index, step ->
+            task("t-$step", "INF-3$index", "Set the harbour scheduler", "open").also {
+                it["requiredAction"] = mapOf("cardId" to "c-$step", "state" to step)
+            }
+        }
+        val groups = board(rows).groups
+        assertEquals(PhoneTaskGroup.queued, groups["t-blocked"])
+        assertEquals(PhoneTaskGroup.waiting, groups["t-ready"])
+        assertEquals(PhoneTaskGroup.waiting, groups["t-deferred"])
+    }
+
+    @Test fun aHeldMergeCardPutAsideLeavesItsTaskOffWaitingOnYou() {
+        val raw = board(listOf(task("t-jobs", "INF-14", "Keep the harbour jobs", "active", "idle")))
+        val held = PhoneCard.read(json(mapOf(
+            "id" to "c-jobs-merge", "title" to "Keep the harbour jobs", "author" to "crewmate", "taskId" to "t-jobs",
+            "minimized" to true,
+            "body" to """<p class="inf-panel" data-inf-merge-held="[]"><strong>A newer version was pushed after this card went up. Merge returns when this card shows the newer version.</strong></p><p>Kept jobs stay listed where they run.</p>""",
+            "actions" to listOf(mapOf("id" to "discard", "label" to "Discard")),
+        )))
+        assertEquals(PhoneTaskGroup.working, raw.presenting(listOf(held)).groups["t-jobs"])
+        val ready = card("c-jobs-merge", "Keep the harbour jobs", "t-jobs", true)
+        assertEquals(PhoneTaskGroup.waiting, raw.presenting(listOf(ready)).groups["t-jobs"])
+    }
+
+    /**
+     * INF-18779, the captain's report: "consistently crash when i switch to the tasks tab". Tasks searched every card put
+     * aside once for each task, on the UI thread. The sizes are those of the record that froze the iPhone.
+     */
+    @Test fun aLargeRecordReadsTheBodyOfEachCardPutAsideOnce() {
+        val raw = board((0 until 1_715).map { task("t-$it", "INF-$it", "Chart sounding $it", "open") })
+        val line = "<p>The northern entrance was sounded at low water and the chart shows each depth beside its buoy.</p>"
+        val reads = IntArray(11)
+        val cards = List(11) { n ->
+            val sent = json(mapOf(
+                "id" to "c-$n", "title" to "Sounding $n is ready", "author" to "crewmate", "taskId" to "t-${n * 100}",
+                "minimized" to true, "actions" to emptyList<Any>(), "body" to line.repeat(40_800 / line.length),
+            )) as JsonObject
+            PhoneCard.read(JsonObject(object : Map<String, JsonElement> by sent {
+                override fun get(key: String): JsonElement? {
+                    if (key == "body") reads[n] += 1
+                    return sent[key]
+                }
+            }))
+        }
+        reads.fill(0)
+        val shown = raw.presenting(cards)
+        assertEquals(11, shown.tasks.count { it.minimizedCardId != null })
+        assertEquals(List(11) { 1 }, reads.toList())
     }
 
     /** INF-1293's mask: while the author still works, putting its card aside does not give the captain the turn. */

@@ -136,8 +136,6 @@ export type FirstmateAgentOptions = {
    * available; omitted reads as placed (tests).
    */
   routingRung?: () => RoutingRung;
-  /** Whether Automatic follows a direction's hours now (`readsHours`); omitted reads as it does (tests). */
-  automaticReadsHours?: () => boolean;
   /**
    * Whether a model reads pictures, from its loaded description; undefined
    * when no description is loaded, which counts as reading them, the rule
@@ -194,8 +192,9 @@ export type FirstmateAgentOptions = {
    */
   integrations?: IntegrationsService;
   /**
-   * Asking the captain to keep a secret (docs/secrets.md, "Asking to keep a
-   * secret"): the `ask_secret` tool. Absent in tests that do not exercise it.
+   * Asking the captain to keep a secret, or to give one to a connection
+   * (docs/secrets.md): the `ask_secret` and `give_secret` tools. Absent in
+   * tests that do not exercise them.
    */
   secretAsks?: SecretAskReach;
   broadcastEvent: (event: FmEvent) => void;

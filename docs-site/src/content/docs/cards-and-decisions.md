@@ -229,7 +229,7 @@ It works the same in a past card, in [the whole conversation](/the-first-mate/#t
 
 ## Links in a card
 
-A web address in a card opens in your default browser when you click it, tap it or press Enter on it.
+A web address in a card opens in your default browser when you click it, middle-click it, tap it or press Enter on it.
 That includes an address a crewmate wrote as plain words, such as a step that says to open a sign-in page, on your computer and on your iPhone or iPad.
 It takes addresses that start with https://, and http:// addresses on your own computer.
 A long address wraps inside the card.
@@ -278,6 +278,12 @@ When the card's words need the room, two or more files fold to one row that name
 A PDF, a recording, a picture or a sound also has **View**, which opens it in the app's own viewer over the window: page or zoom a PDF with the arrow keys and + or -, play a recording with Space, save it from there, and press Esc to close.
 A file in the change comes from the version on offer, and the row says when a file was made from an earlier version.
 
+**Someone else's pull request.**
+A merge card about a pull request someone else opened says whose it is in its top line, such as **@octo-crew's pull request**.
+Everything else reads as it does for your own.
+When its author raised it with Infinitary's Careful review, the Review line shows their record, which the app reads from the pull request's description and cannot confirm; your crew's own review always comes first.
+When their record already covers the version on offer, **Review carefully** asks once more before it starts another review.
+
 **The buttons.**
 **Merge the pull request** merges it, **Review carefully** asks for an independent review first, and **Discard** asks for confirmation before ending the task without merging.
 Your work stays saved.
@@ -300,6 +306,10 @@ The card comes back once the critique is in and the planner has answered it, or 
 A Critique line at the end of the card, just above its buttons, says how the critique stands: it counts the findings by how serious they are, and the planner revises the same card: it changes the plan where it agrees, asks you where only your choice settles it, and folds the findings into the card.
 After the plan changes, the button reads **Critique again**.
 Decide automatically and swiping never press it.
+
+**Critique** and **Review carefully** each have a small arrow beside their words that chooses the model doing the review.
+**Auto**, the default, lets the app choose as before; a level or a model you pick shows in the button, such as **Critique with Grok 5 Heavy**, and starts nothing until you press the button.
+Choose **Auto** again, or press Delete on the arrow, to clear it.
 
 ## Things only you can do
 

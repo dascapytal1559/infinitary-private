@@ -129,7 +129,8 @@ export async function startCore(given: HostCapabilities, options: CoreOptions = 
   // beside it in another program, touches the desktop (docs/run.md, "The
   // window opened beside it"). So its own Dock call does nothing, it posts
   // no notification, and a page's file picker, a Secrets recovery's pickers,
-  // a panel's picture and, on Linux, Copy value's write are the window's to take.
+  // a panel's picture and, on Linux, Copy value's write are the window's to take,
+  // and on a Windows PC the window owns the prompt that confirms the person.
   const ownWindow = options.startedByCommand
     ? new OwnWindow((asked) => events.emit("inf:own-window:ask", asked))
     : undefined;
@@ -159,6 +160,9 @@ export async function startCore(given: HostCapabilities, options: CoreOptions = 
                   ...given.secrets,
                   ...(given.secrets.recovery?.atPaths
                     ? { recovery: besideRecovery(ownWindow, given.secrets.recovery.atPaths) }
+                    : {}),
+                  ...(given.secrets.authentication
+                    ? { authentication: ownWindow.confirmation(given.secrets.authentication) }
                     : {}),
                   ...(given.secrets.clipboard
                     ? {
@@ -412,6 +416,7 @@ export async function startCore(given: HostCapabilities, options: CoreOptions = 
       services.corrections?.stop();
       services.tagging?.stop();
       services.stopWorkPresentation();
+      services.stopAsks();
       services.scheduler.stop();
       // An attach still in flight would make the first mate's folders after the quit.
       const firstmate = services.firstmate.dispose();
@@ -468,7 +473,9 @@ export async function startCore(given: HostCapabilities, options: CoreOptions = 
         panels,
         lineJournal,
         freezeStopped,
-      ]).then(() => services.stopGitRoute());
+      ])
+        .then(() => services.placed.answersWritten())
+        .then(() => services.stopGitRoute());
     },
   };
 }
