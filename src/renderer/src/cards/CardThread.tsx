@@ -314,6 +314,7 @@ export function ReplyRow({
   lead,
   collect,
   onScrollCard,
+  popovers = true,
 }: {
   cardId: string;
   placeholder?: string;
@@ -323,6 +324,8 @@ export function ReplyRow({
   lead?: ReactNode;
   collect?: CollectAnswers;
   onScrollCard?: (dir: 1 | -1) => boolean;
+  /** False where another drawing of the same draft writes its notes: a note has one popover. */
+  popovers?: boolean;
 }) {
   const pastes = useShellStore((s) => s.replyPastes[cardId] ?? NO_REPLY_PASTES);
   const attachPaste = useShellStore((s) => s.attachReplyPaste);
@@ -647,7 +650,7 @@ export function ReplyRow({
           {error}
         </p>
       )}
-      <AnnotationPopovers cardId={cardId} collect={collect} />
+      {popovers && <AnnotationPopovers cardId={cardId} collect={collect} />}
     </div>
   );
 }

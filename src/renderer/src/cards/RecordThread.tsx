@@ -84,9 +84,12 @@ export function RecordThread({
   taskId,
   folded,
   onToggle,
+  popovers,
 }: {
   taskId: string;
   folded: boolean;
+  /** False while the record lies under another view, which may write the same notes. */
+  popovers: boolean;
   onToggle: (open: boolean, byKey: boolean) => void;
 }) {
   const { value: detail } = useTaskRead<TaskDetail>("tasks.detail", taskId);
@@ -171,7 +174,7 @@ export function RecordThread({
         pendingCount={queuedNotes}
       />
       {detail && state !== "closed" && (
-        <ReplyRow cardId={key} inThread placeholder={m.crewmateField()} />
+        <ReplyRow cardId={key} inThread placeholder={m.crewmateField()} popovers={popovers} />
       )}
     </section>
   );

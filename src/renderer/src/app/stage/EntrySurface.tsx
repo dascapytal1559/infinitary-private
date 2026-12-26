@@ -102,10 +102,12 @@ function RecordPair({
   taskId,
   view,
   onToggle,
+  popovers,
   record,
 }: {
   taskId: string;
   view: EntryView;
+  popovers: boolean;
   onToggle: (open: boolean, byKey: boolean) => void;
   record: (place: CSSProperties | undefined) => React.ReactNode;
 }) {
@@ -155,7 +157,7 @@ function RecordPair({
           }
         >
           <Suspense fallback={null}>
-            <RecordThread taskId={taskId} folded={!open} onToggle={onToggle} />
+            <RecordThread taskId={taskId} folded={!open} onToggle={onToggle} popovers={popovers} />
           </Suspense>
         </div>
       )}
@@ -319,6 +321,7 @@ export function EntrySurface({
           taskId={entry.recordTaskId}
           view={view}
           onToggle={(open, byKey) => onThread?.(open, byKey)}
+          popovers={active}
           record={(place) => (
             <RecordCard
               taskId={entry.recordTaskId as string}
