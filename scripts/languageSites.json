@@ -2672,7 +2672,6 @@
           "ar-XB settings/runbooks"
         ],
         "issues": [
-          "data-list-name horizontal overflow",
           "data-list-overview horizontal overflow"
         ]
       },
@@ -2682,12 +2681,6 @@
           "en-XA settings/runbooks"
         ],
         "issues": [
-          "data-list-name horizontal overflow",
-          "data-list-name horizontal overflow",
-          "data-list-name horizontal overflow",
-          "data-list-name horizontal overflow",
-          "data-list-name horizontal overflow",
-          "data-list-name horizontal overflow",
           "data-list-overview horizontal overflow"
         ]
       },
@@ -2697,10 +2690,6 @@
           "pl settings/runbooks"
         ],
         "issues": [
-          "data-list-name horizontal overflow",
-          "data-list-name horizontal overflow",
-          "data-list-name horizontal overflow",
-          "data-list-name horizontal overflow",
           "data-list-overview horizontal overflow"
         ]
       }

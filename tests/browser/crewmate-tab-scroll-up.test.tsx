@@ -41,7 +41,13 @@ async function frames(count: number) {
 }
 const wait = (ms: number) => new Promise((done) => setTimeout(done, ms));
 
-test("a reader's small upward scroll steps in the Crewmate tab stay, and a new line follows only at the end", async () => {
+test("a reader's small upward scroll steps in the Crewmate tab stay, and a new line follows only at the end", {
+  // Five times the fastest run on the checks' Linux machine, 15.6 s (docs/test-cohorts.md, "Budgets").
+  // Each step waits for drawn frames. In a run held at utility priority, as a crewmate's is on a Mac
+  // (src/core/utilityQos.ts), macOS delays the timer a frame waits on, so a frame takes about 100 ms
+  // and the test 26 s however idle the computer is.
+  timeout: 80_000,
+}, async () => {
   const bridge = fakeBridge(subscribed(await seededHome()));
   let lines = Array.from({ length: LINES }, (_, i) => saidOf(i + 1));
   bridge.answer("inf:tasks:crewmate", () => ({
