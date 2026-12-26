@@ -16,6 +16,11 @@ export async function fillPhoneTaskThread(core: Core): Promise<{ ok: true }> {
   for (const card of await core.dispatch("inf:cards:list", []))
     if (card.taskId === "phone-work" && card.ended)
       await core.dispatch("inf:cards:close", [card.id]);
+  // A goal this long makes Info scroll on an iPad too, so a lost reading place shows.
+  const goal = Array.from({ length: 40 }, (_, light) => `Count harbour light ${light + 1}.`).join(
+    "\n",
+  );
+  core.services.tasks.updateFields("phone-work", { goal }, "host");
   for (let reading = 1; reading <= 40; reading += 1)
     core.services.tasks.turns.recordThreadReply("phone-work", `Harbour reading ${reading} of 40`);
   return { ok: true };
