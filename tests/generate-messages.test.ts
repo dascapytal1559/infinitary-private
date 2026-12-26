@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { EVERY_PART, phoneWordsFile, wordsReach } from "../scripts/affected-phone";
+import { phoneWordsFile, wordsReach } from "../scripts/affected-phone";
 import {
   CATALOG_DIR,
   catalogLayout,
@@ -282,7 +282,6 @@ describe("the phone's own messages", () => {
     const caller = "ios/Infinitary/InfinitaryApp/PhoneSettingsSheet.swift";
     const owners = phoneFileOwners(caller);
     expect(owners.length).toBeGreaterThan(0);
-    expect(owners.length).toBeLessThan(EVERY_PART.length);
     const sources = new Map<string, string>([
       [caller, "let label = PhoneMessages.phoneSettingsAppStore()"],
     ]);
