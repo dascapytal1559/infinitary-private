@@ -9,7 +9,8 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { KeyedText } from "../cards/TaskKey";
 import { Button } from "../design";
 import { appReadExecutor } from "../plugins/reads/appExecutor";
-import { messageOf, NOTE_STYLE, PromptBox, TEXTAREA_STYLE } from "./automationParts";
+import { messageOf, NOTE_STYLE, TEXTAREA_STYLE, WORDS_BOX } from "./automationParts";
+import { DRAWN, FileMarkdown } from "./RunbookFiles";
 import { ROW_GAP, SettingError } from "./settingRows";
 
 /**
@@ -136,7 +137,8 @@ export function AutomationNotes({ rule }: { rule: AutomationRule }) {
 
 /**
  * Every version of a rule's notes, newest first, each naming who wrote it
- * and when. Read only while it is open: versions are never pruned.
+ * and when, its page drawn as the Markdown file a crewmate edits. Read only
+ * while it is open: versions are never pruned.
  */
 function EarlierNotes({ id }: { id: string }) {
   const [open, setOpen] = useState(false);
@@ -188,7 +190,11 @@ function EarlierNotes({ id }: { id: string }) {
                 )}
               </div>
               {version.text ? (
-                <PromptBox prompt={version.text} />
+                <div dir="auto" style={WORDS_BOX}>
+                  <div style={DRAWN}>
+                    <FileMarkdown source={version.text} />
+                  </div>
+                </div>
               ) : (
                 <div style={{ color: "var(--fg-3)" }}>{m.settingsAutomationNotesEmpty()}</div>
               )}

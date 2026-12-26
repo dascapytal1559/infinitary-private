@@ -123,7 +123,7 @@ function useFile(id: string | undefined, path: string) {
   return file;
 }
 
-/** An address in a runbook's Markdown, opened in the default browser through the app's opener. */
+/** An address in a file's Markdown, opened in the default browser through the app's opener. */
 function FileLink({ address, children }: { address: string; children: ReactNode }) {
   // A middle press fires auxclick, never click; left alone, the window-open
   // handler takes it, which opens only github.com.
@@ -146,8 +146,9 @@ function FileLink({ address, children }: { address: string; children: ReactNode 
 }
 
 /**
- * A runbook's guide or another of its Markdown files, drawn. A link the app's
- * opener would refuse, such as one to a file beside it, stays as written.
+ * A Markdown file, drawn: a runbook's guide, another of its files, or a page of
+ * an automation's notes. A link the app's opener would refuse, such as one to
+ * a file beside it, stays as written.
  */
 export function FileMarkdown({ source }: { source: string }) {
   return (
