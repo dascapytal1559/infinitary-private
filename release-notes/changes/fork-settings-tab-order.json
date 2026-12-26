@@ -1,7 +1,7 @@
 {
   "entries": [
     {
-      "id": "fork-phone-registries-box",
+      "id": "fork-settings-tab-order",
       "kind": "improvement",
       "title": "Runbooks, Automation, Programs, Knowledge and Features side by side in Settings",
       "body": "Settings now lists Intelligence, Usage, Projects, Runbooks, Automation, Programs, Knowledge and Features in that order, on the computer, iPhone and iPad.",
