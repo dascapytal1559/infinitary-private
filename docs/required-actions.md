@@ -251,11 +251,19 @@ A wait the first mate puts on the step while its run is out, such as work it nee
 
 ### Run with password
 
-On an `administrator` step, a Mac window that lists the change also draws a masked password field under the card's body, outside its frame, with Run with password beside any Run in Terminal; a step on several computers picks one above the field (`StepPasswordField`).
+On an `administrator` step,
+a Mac window that lists the change also draws a masked password field under the card's body,
+outside its frame,
+with Run with password beside any Run in Terminal;
+a step on several computers picks one above the field (`StepPasswordField`).
 Tab reaches the field and Enter runs.
 As on a secret's card, no reply field is drawn under it; Chat opens the thread beside the card (`docs/card-threads.md`).
 A phone whose hello lists `administrator-step` draws the same field under the command, with Run with password among its choices (`docs/ios.md`, "Cards on the phone"; `docs/android.md`, "Run with password"); it sends the same request.
-A Mac window on another computer than the first mate's has one of the two ways, by the computers the step names (`terminalReadsOf`): Run over SSH for a step that names the first mate's computer ("Running from another computer"), and the password field for a step that names only computers that run work, which Run over SSH does not reach.
+A Mac window on another computer than the first mate's has one of the two ways,
+by the computers the step names (`terminalReadsOf`):
+Run over SSH for a step that names the first mate's computer ("Running from another computer"),
+and the password field for a step that names only computers that run work,
+which Run over SSH does not reach.
 A window on another system and a view from before the change draw no field.
 
 The password goes in its own request, `inf:cards:step-password`, with the step's task, generation and computer and the one-time pass the field was drawn with; no card choice, answer, thread line, feed line, log, journal or task record holds it.
