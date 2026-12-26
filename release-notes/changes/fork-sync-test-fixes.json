@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "fork-sync-test-fixes",
+      "reason": "Bring three checks in line with the fork after an upstream sync: the card lint's list of props, the heavy-run peak line's words and the computer's notification choice in the What's new test; no app behavior changes."
+    }
+  ]
+}
