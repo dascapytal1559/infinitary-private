@@ -93,7 +93,8 @@ export const themeLines = {
     readValue: themeChoiceValue,
     done: (v) => {
       const read = v as ThemeRead;
-      if (read.follow)
+      // The value holds follow and its picks only while following (themeChoiceValue).
+      if ("follow" in read)
         // i18n-exempt: answered to the first mate, a model, never shown
         return `following the computer: ${themeName(read.light, read.lightName)} in Light, ${themeName(read.dark, read.darkName)} in Dark`;
       return `switched to the ${themeName(read.theme, read.name)} theme`;
