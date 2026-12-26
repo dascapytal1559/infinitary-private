@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "fork-duo-lit-screen",
+      "reason": "Internal: the phone check tells which screen of the simulated iPhone Duo is lit from each screen's backlight, so it no longer stops before its tests on a flag that stays wrong after the phone folds; nothing in the app changes."
+    }
+  ]
+}

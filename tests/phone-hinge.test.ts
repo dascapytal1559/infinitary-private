@@ -2,8 +2,8 @@ import { copyFileSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import {
-  innerScreenLit,
   innerScreenWide,
+  litScreens,
   phonePoseFault,
   pressPhoneKey,
   setPhoneHinge,
@@ -17,24 +17,36 @@ import { scratchDir } from "./helpers/scratchDirs";
 // on iOS 27.1 under Xcode 27.1, closed and then open after the helper's sweep; only the output file's path is renamed.
 const CLOSED = "tests/fixtures/phone-hinge/duo-displays-closed.json";
 const OPEN = "tests/fixtures/phone-hinge/duo-displays-open.json";
+// INF-990: two readings the phone check's run 51781132561 took after closing an open Duo, as it folded and once it had,
+// transcribed from the text devicectl printed. Both flag the inner screen active, though the second shows it dark.
+const FOLDING = "tests/fixtures/phone-hinge/duo-displays-folding.json";
+const FOLDED = "tests/fixtures/phone-hinge/duo-displays-folded-stale-flag.json";
 
 describe("the Duo's pose", () => {
   it("reads which screen is lit from devicectl's displays", () => {
-    expect(innerScreenLit(readFileSync(CLOSED, "utf8"))).toBe(false);
-    expect(innerScreenLit(readFileSync(OPEN, "utf8"))).toBe(true);
+    expect(litScreens(readFileSync(CLOSED, "utf8"))).toEqual({ inner: false, outer: true });
+    expect(litScreens(readFileSync(OPEN, "utf8"))).toEqual({ inner: true, outer: false });
   });
-  it("refuses a reading that lights both screens or neither", () => {
+  it("refuses a reading that leaves a screen out", () => {
     const reading = JSON.parse(readFileSync(OPEN, "utf8"));
-    for (const display of reading.result.displays) display.active = true;
-    expect(() => innerScreenLit(JSON.stringify(reading))).toThrow("lit 2 of its 2 screens");
+    reading.result.displays.pop();
+    expect(() => litScreens(JSON.stringify(reading))).toThrow("devicectl names 1 of its 2");
   });
   it("names what a pose shows that the hinge asked for does not", () => {
-    expect(phonePoseFault("open", { angle: 180, inner: true })).toBeUndefined();
-    expect(phonePoseFault("closed", { angle: 0.4, inner: false })).toBeUndefined();
-    expect(phonePoseFault("open", { angle: 0, inner: false })).toBe(
+    expect(phonePoseFault("open", { angle: 180, inner: true, outer: false })).toBeUndefined();
+    expect(phonePoseFault("closed", { angle: 0.4, inner: false, outer: true })).toBeUndefined();
+    expect(phonePoseFault("open", { angle: 0, inner: false, outer: true })).toBe(
       "its hinge reads 0 degrees, not 180 and its outer screen is lit",
     );
-    expect(phonePoseFault("closed", { angle: 0, inner: true })).toBe("its inner screen is lit");
+    expect(phonePoseFault("closed", { angle: 0, inner: true, outer: false })).toBe(
+      "its inner screen is lit",
+    );
+    expect(phonePoseFault("open", { angle: 180, inner: true, outer: true })).toBe(
+      "both its screens are lit",
+    );
+    expect(phonePoseFault("closed", { angle: 0, inner: false, outer: false })).toBe(
+      "neither of its screens is lit",
+    );
   });
 });
 
@@ -66,8 +78,20 @@ describe("moving the Duo's hinge", () => {
       hinge: "open",
       reading: closed.reading,
     });
-    expect(pose).toEqual({ angle: 180, inner: true });
+    expect(pose).toEqual({ angle: 180, inner: true, outer: false });
     expect(closed.sweeps()).toEqual(["xcrun simctl spawn duo-1 /h sweep 0 180 0.5"]);
+  });
+  it("waits for a folding Duo's inner screen to go dark, whatever devicectl's flag still says", async () => {
+    const open = duo([180, 0, 0], [FOLDING, FOLDED]);
+    const pose = await setPhoneHinge({
+      run: open.run,
+      simulator: "duo-1",
+      helper: "/h",
+      hinge: "closed",
+      reading: open.reading,
+    });
+    expect(pose).toEqual({ angle: 0, inner: false, outer: true });
+    expect(open.sweeps()).toEqual(["xcrun simctl spawn duo-1 /h sweep 180 0 0.5"]);
   });
   it("leaves a hinge already where it is asked to be", async () => {
     const closed = duo([0, 0], [CLOSED]);
