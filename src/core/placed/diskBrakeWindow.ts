@@ -40,6 +40,8 @@ export function unambiguousVolumes(volumes: readonly VolumeSpace[]): Map<bigint,
 export class DiskBrakeWindow {
   private readonly histories = new Map<string, FileHistory>();
   private previous = new Map<bigint, VolumeSpace>();
+  /** Volumes the last scan's reading left out. One left out twice in a row is forgotten. */
+  private unread = new Set<bigint>();
   private at = -Infinity;
 
   constructor(private readonly floorBytes = DISK_BRAKE_FLOOR_BYTES) {}
@@ -79,6 +81,15 @@ export class DiskBrakeWindow {
           if (history.file.device === device) this.histories.delete(key);
       }
     }
+    // Two mounts naming one device is an answer, not a lost reading, so it keeps nothing.
+    const answered = new Set(volumes.map(({ device }) => device));
+    const unread = new Set<bigint>();
+    for (const [device, volume] of this.previous)
+      if (!answered.has(device) && !this.unread.has(device)) {
+        fresh.set(device, volume);
+        unread.add(device);
+      }
+    this.unread = unread;
     this.previous = fresh;
     this.at = at;
     return falling;
@@ -97,7 +108,8 @@ export class DiskBrakeWindow {
       const key = `${file.device}:${file.inode}`;
       held.set(key, [...(held.get(key) ?? []), file]);
     }
-    for (const key of this.histories.keys()) if (!held.has(key)) this.histories.delete(key);
+    for (const [key, { file }] of this.histories)
+      if (!held.has(key) && !this.unread.has(file.device)) this.histories.delete(key);
     const candidates: BrakeFile[] = [];
     for (const [key, holders] of held) {
       const writers = holders.filter(({ write }) => write);

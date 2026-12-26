@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "fork-disk-brake-free-space-reading",
+      "kind": "fix",
+      "title": "Disk brake keeps its memory over a failed reading",
+      "body": "On a Mac that is nearly out of disk space, one failed reading of the free space no longer makes Infinitary start over before it can pause the program filling the disk.",
+      "area": "fork",
+      "noPicture": "A fork build's note shows no pictures.",
+      "noDocsSite": "This fork publishes no help site.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

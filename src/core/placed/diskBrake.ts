@@ -256,13 +256,14 @@ export class DiskBrake {
                 this.options.readStopVolume ?? ((path) => this.stopVolumeReader.readFresh(path))
               )(entry);
               // The scheduled readings establish the fall; the extra read must not show recovery.
+              // An unanswered one shows nothing, so the window keeps its history for the next scan.
               if (
                 latest?.device !== qualifiedVolume.device ||
                 latest.mountIdentity !== qualifiedVolume.mountIdentity ||
                 latest.freeBytes > qualifiedVolume.freeBytes
               ) {
                 falling.delete(qualifiedVolume.device);
-                this.window.resetVolume(qualifiedVolume.device);
+                if (latest) this.window.resetVolume(qualifiedVolume.device);
                 return false;
               }
               if (!current()) return false;
