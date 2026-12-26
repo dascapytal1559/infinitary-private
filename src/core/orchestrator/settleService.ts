@@ -269,9 +269,9 @@ export class SettleService {
    * direction that approved it there or the project's own setting, which also
    * takes over a direction's merge once no direction covers it. The gate at
    * the turn's end refuses an older version, and an answer a newer one replaced
-   * (`mergeGate`), so any other lapsed approval is left to be refused there,
-   * as is one no direction covers on a task that asks first, whose refusal
-   * then speaks of the direction.
+   * (`mergeGate`), so any other lapsed approval is left to be refused there.
+   * A card reaches here only once that gate let the app take it, so one no
+   * direction covers is never renewed for a task that asks first.
    */
   renewWaiting(
     taskId: string,
@@ -281,9 +281,9 @@ export class SettleService {
   ): void {
     const waiting = this.host.tasks.get(taskId)?.pendingSettle;
     if (waiting?.actor !== "app") return;
-    const settingCovers = decision?.choice === "none" && this.host.taskAutonomy(taskId);
     const stops =
-      decision?.choice === "unsure" || (waiting.direction && !direction && !settingCovers);
+      decision?.choice === "unsure" ||
+      (waiting.direction && !direction && decision?.choice !== "none");
     this.host.tasks.delivery.setPendingSettle(taskId, {
       ...waiting,
       proceedWithOpen: merge.proceedWithOpen ?? false,

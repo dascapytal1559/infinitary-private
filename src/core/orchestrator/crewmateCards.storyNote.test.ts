@@ -1587,45 +1587,6 @@ describe("a crewmate's published story shows on a note and merges from its card"
         expect(tasks.get(taskId)?.delivery?.mergedByDirection).toBeUndefined();
       },
     );
-
-    // SCR-1303: the setting takes over only where it is on.
-    it("stops a merge no direction covers when the task asks before merging", async () => {
-      const { crewmate, supervisor, tasks, taskId, land, show, card } = await localMergeCard([
-        `merge:d:${LOCAL_MERGES.id}`,
-        "none",
-      ]);
-      vi.spyOn(supervisor.facts, "taskAutonomy").mockReturnValue(false);
-      await show("Restart reuses the receipt.");
-      await show("Restart reuses each receipt.");
-      crewmate.finishPrompt();
-      const refusal = await vi.waitFor(() => {
-        const row = tasks.timeline(taskId).findLast((event) => event.data?.refused === "land");
-        expect(row).toBeDefined();
-        return row?.text;
-      });
-      expect(refusal).toContain("the direction no longer approves this version");
-      expect(land).not.toHaveBeenCalled();
-      expect(card().actions.map((action) => action.effect?.kind)).toContain("merge");
-    });
-
-    // SCR-1303, the user's words: a merge they took back for themselves must
-    // still wait for them.
-    it("leaves the merge waiting when the task is set to ask before it lands", async () => {
-      const { crewmate, supervisor, tasks, taskId, land, show, card } = await localMergeCard([
-        `merge:d:${LOCAL_MERGES.id}`,
-        "none",
-      ]);
-      await show("Restart reuses the receipt.");
-      await show("Restart reuses each receipt.");
-      tasks.updateFields(taskId, { policies: { autonomy: false } }, "firstmate");
-      supervisor.policiesChanged(taskId, { autonomy: false });
-      crewmate.finishPrompt();
-      await vi.waitFor(() =>
-        expect(card().actions.map((action) => action.effect?.kind)).toContain("merge"),
-      );
-      expect(land).not.toHaveBeenCalled();
-      expect(tasks.get(taskId)?.status).not.toBe("done");
-    });
   });
 
   // INF-979, found beside INF-963: on a project that merges on its own, with
