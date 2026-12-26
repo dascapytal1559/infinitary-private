@@ -11,7 +11,7 @@ import { resizeWindow } from "./layout";
 import { regionShot } from "./pictures";
 import { seedHostedOrigins, seedProject } from "./projectSeed";
 import { expandDock, nowFrame } from "./rails";
-import { shownEntry } from "./stack";
+import { clickInBody, shownEntry } from "./stack";
 import { focusOn } from "./windowKeys";
 
 /**
@@ -32,11 +32,13 @@ const TASKS = [
   { id: "pricing", title: "Refresh the pricing page" },
 ] as const;
 
+const TASK_NOTE_TITLE = "The pricing page is live";
+
 // Oldest first: the decision is the card the stack opens on, so no note is read before a press.
 const CARDS = [
   { id: "card-choice", taskId: "launch", title: "Choose the launch window" },
   { id: "card-aside", taskId: "launch", title: "Every checklist item has an owner" },
-  { id: "card-task-note", taskId: "pricing", title: "The pricing page is live" },
+  { id: "card-task-note", taskId: "pricing", title: TASK_NOTE_TITLE },
   { id: "card-mate-note", title: "The release notes are ready to read" },
 ] as const;
 
@@ -133,8 +135,8 @@ test("Notes lists every open note under Waiting on you, shows one on a press and
     });
 
     await test.step("a press shows the note's card, which is then read", async () => {
-      await row(page, "card-task-note").click();
-      await expect(shownEntry(page)).toContainText("The pricing page is live");
+      await clickInBody(row(page, "card-task-note"));
+      await expect(shownEntry(page)).toContainText(TASK_NOTE_TITLE);
       await expect(row(page, "card-task-note")).toHaveAttribute("data-now-selected", "");
       await expect(row(page, "card-task-note")).toHaveAccessibleName(
         /^HAR-\d+ · The pricing page is live$/,

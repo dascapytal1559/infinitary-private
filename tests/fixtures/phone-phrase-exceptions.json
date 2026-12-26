@@ -155,6 +155,10 @@
     {
       "reason": "The fork's line saying a card's newer version waits for its crewmate is built for the iPhone and iPad only (FORK.md, A waiting card version says so); the fork leaves upstream's Android app as upstream has it.",
       "phrases": ["cardRevisionWaits"]
+    },
+    {
+      "reason": "The fork's Notes group in the iPhone and iPad task lists; the fork leaves Android as upstream has it (FORK.md, \"Notes in Tasks\").",
+      "phrases": ["nowPanelGroupNotes", "nowPanelNoteFirstmate", "nowPanelNoteNew"]
     }
   ],
   "android": [

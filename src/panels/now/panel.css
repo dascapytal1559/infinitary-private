@@ -231,7 +231,7 @@
   width: var(--now-dot);
   height: var(--now-dot);
   margin: 0 auto;
-  border-radius: 50%;
+  border-radius: var(--radius-pill);
   background: var(--accent);
 }
 [data-now-queue-wait] {

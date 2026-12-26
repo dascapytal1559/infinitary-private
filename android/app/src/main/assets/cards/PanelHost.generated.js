@@ -18103,7 +18103,8 @@ ${FRAME_KEYBOARD_SCRIPT}
     "point.showCard",
     "point.aim",
     "point.focusProject",
-    "point.showAllCards"
+    "point.showAllCards",
+    "point.noteDone"
   ];
   const PANEL_DRAFT_ACTION = "point.draft";
   const PANEL_OPEN_SETTINGS_ACTION = "point.openSettings";
@@ -32934,7 +32935,7 @@ ${autoHeight ? PANEL_AUTO_HEIGHT_STYLE : PANEL_FILL_STYLE}`;
       counts: { ...project.counts, waitingOnYou: counts.get(project.id) ?? 0 }
     }));
   }
-  function presentBoard(board, cards) {
+  function presentBoard(board, cards, viewing) {
     const tasks = board.tasks.map((task) => presentTask(task, cards));
     for (const card of cards) {
       if (!card.minimized || tasks.some((task) => task.minimizedCardId === card.id || task.id === card.taskId))
@@ -32971,7 +32972,13 @@ ${autoHeight ? PANEL_AUTO_HEIGHT_STYLE : PANEL_FILL_STYLE}`;
         closedAt: null
       });
     }
-    return { ...board, tasks, projects: presentProjects(board.projects, tasks) };
+    const notes = [];
+    return {
+      ...board,
+      tasks,
+      projects: presentProjects(board.projects, tasks),
+      ...notes.length > 0 ? { notes } : {}
+    };
   }
   const minimizedRowId = (cardId) => `minimized-card:${cardId}`;
   function phoneReads(ask2) {

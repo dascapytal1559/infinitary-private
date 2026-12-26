@@ -36377,7 +36377,7 @@ ${startersHtml()}`;
       counts: { ...project.counts, waitingOnYou: counts.get(project.id) ?? 0 }
     }));
   }
-  function presentBoard(board, cards) {
+  function presentBoard(board, cards, viewing) {
     const tasks = board.tasks.map((task) => presentTask(task, cards));
     for (const card of cards) {
       if (!card.minimized || tasks.some((task) => task.minimizedCardId === card.id || task.id === card.taskId))
@@ -36414,7 +36414,13 @@ ${startersHtml()}`;
         closedAt: null
       });
     }
-    return { ...board, tasks, projects: presentProjects(board.projects, tasks) };
+    const notes2 = [];
+    return {
+      ...board,
+      tasks,
+      projects: presentProjects(board.projects, tasks),
+      ...notes2.length > 0 ? { notes: notes2 } : {}
+    };
   }
   const minimizedRowId = (cardId) => `minimized-card:${cardId}`;
   function phoneReads(ask) {
