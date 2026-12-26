@@ -22,7 +22,7 @@ const QUERY_KEPT_MAX = 500;
 const STOP_KEPT_MAX = 200;
 
 export const NO_PLACE: TasksPlace = {
-  expanded: [],
+  expanded: ["working", "queued"],
   searching: false,
   query: "",
   tag: null,
@@ -43,7 +43,7 @@ export function tasksPlaceOf(value: StoreValue): TasksPlace {
       ? kept.expanded.filter(
           (group): group is PanelGroup => typeof group === "string" && groups.includes(group),
         )
-      : [],
+      : NO_PLACE.expanded,
     searching: kept.searching === true,
     query: typeof kept.query === "string" ? kept.query.slice(0, QUERY_KEPT_MAX) : "",
     tag: typeof kept.tag === "string" ? kept.tag : null,

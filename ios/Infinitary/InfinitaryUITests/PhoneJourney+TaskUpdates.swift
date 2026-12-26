@@ -92,6 +92,14 @@ extension PhoneJourney {
         picture("task-list-S0-after")
         XCTAssertEqual(working.frame.minY, restingY, accuracy: 1, "Shrinking a fitting list must leave its Working row in place")
         _ = try await home("capture-stop")
+        // The captain's "allow me to collapse WORKING and QUEUED, like BACKLOG".
+        let header = app.buttons["group-working"]
+        tapOnPhone(header)
+        XCTAssertTrue(working.waitForAbsence(timeout: 10), "Working must fold its rows away")
+        XCTAssertEqual(header.label, "Working, \(workingCount)", "A folded Working must still say how many it holds")
+        picture("task-list-S0-working-folded")
+        tapOnPhone(header)
+        XCTAssertTrue(working.waitForPresence(timeout: 10), "Working must open again")
     }
 
     private func taskListUpdate(_ name: String, working: Int, backlog: Int, done: Int = 0, family: Int = 0,

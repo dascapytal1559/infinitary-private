@@ -252,13 +252,13 @@ export function Group({
         {gathered ? label : PANEL_GROUP_LABELS[group as PanelGroup]}
       </span>
       {collapsible && (
-        // A collapsed group is its count; the two open groups show their
+        // A collapsed group is its count; one that never folds shows its
         // label without one.
         <>
           <span className="n" data-now-count={group}>
             {rows.length + leftOut}
           </span>
-          {group === "backlog" && failedStartCount(rows.map((row) => row.task)) > 0 && (
+          {!gathered && failedStartCount(rows.map((row) => row.task)) > 0 && (
             <span className="n" data-now-failed={group}>
               {failedCountWords(failedStartCount(rows.map((row) => row.task)))}
             </span>

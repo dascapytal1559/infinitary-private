@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "fork-working-and-queued-fold",
+      "kind": "improvement",
+      "title": "Working and Queued fold",
+      "body": "In Tasks, the Working and Queued headings now fold to a count and open again, as Backlog does, on your computer, iPhone and iPad; both start open, and Waiting on you never folds.",
+      "area": "fork",
+      "noPicture": "A fork build's note shows no pictures.",
+      "noDocsSite": "This fork publishes no help site.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

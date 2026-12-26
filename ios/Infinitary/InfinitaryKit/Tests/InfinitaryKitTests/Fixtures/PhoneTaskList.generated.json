@@ -1412,7 +1412,7 @@
         },
         {
           "section": "working",
-          "folds": false,
+          "folds": true,
           "count": 8,
           "rows": [
             {
@@ -1524,7 +1524,7 @@
         },
         {
           "section": "queued",
-          "folds": false,
+          "folds": true,
           "count": 3,
           "rows": [
             {
@@ -3090,7 +3090,7 @@
         },
         {
           "section": "working",
-          "folds": false,
+          "folds": true,
           "count": 8,
           "rows": [
             {
@@ -3202,7 +3202,7 @@
         },
         {
           "section": "queued",
-          "folds": false,
+          "folds": true,
           "count": 3,
           "rows": [
             {
@@ -3908,7 +3908,7 @@
       "sections": [
         {
           "section": "working",
-          "folds": false,
+          "folds": true,
           "count": 12,
           "rows": [
             {
@@ -5538,7 +5538,7 @@
         },
         {
           "section": "working",
-          "folds": false,
+          "folds": true,
           "count": 1,
           "rows": [
             {
@@ -5558,7 +5558,7 @@
         },
         {
           "section": "queued",
-          "folds": false,
+          "folds": true,
           "count": 1,
           "rows": [
             {
@@ -7139,7 +7139,7 @@
         },
         {
           "section": "working",
-          "folds": false,
+          "folds": true,
           "count": 8,
           "rows": [
             {
@@ -7251,7 +7251,7 @@
         },
         {
           "section": "queued",
-          "folds": false,
+          "folds": true,
           "count": 3,
           "rows": [
             {
@@ -10293,7 +10293,7 @@
         },
         {
           "section": "working",
-          "folds": false,
+          "folds": true,
           "count": 7,
           "rows": [
             {
@@ -10392,7 +10392,7 @@
         },
         {
           "section": "queued",
-          "folds": false,
+          "folds": true,
           "count": 3,
           "rows": [
             {
@@ -13520,7 +13520,7 @@
         },
         {
           "section": "working",
-          "folds": false,
+          "folds": true,
           "count": 8,
           "rows": [
             {
@@ -13632,7 +13632,7 @@
         },
         {
           "section": "queued",
-          "folds": false,
+          "folds": true,
           "count": 3,
           "rows": [
             {
@@ -15054,7 +15054,7 @@
       "sections": [
         {
           "section": "working",
-          "folds": false,
+          "folds": true,
           "count": 2,
           "rows": [
             {
@@ -15088,7 +15088,7 @@
         },
         {
           "section": "queued",
-          "folds": false,
+          "folds": true,
           "count": 2,
           "rows": [
             {
@@ -16582,7 +16582,7 @@
         },
         {
           "section": "working",
-          "folds": false,
+          "folds": true,
           "count": 1,
           "rows": [
             {
@@ -19346,7 +19346,7 @@
       "sections": [
         {
           "section": "working",
-          "folds": false,
+          "folds": true,
           "count": 2,
           "rows": [
             {
@@ -19380,7 +19380,7 @@
         },
         {
           "section": "queued",
-          "folds": false,
+          "folds": true,
           "count": 2,
           "rows": [
             {
