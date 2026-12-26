@@ -248,7 +248,6 @@ import type {
   TaskBoardRead,
   TaskDetail,
 } from "./tasks";
-import type { TaskThreadPage, TaskThreadRequest } from "./taskThread";
 import type { PasswordStepAnswer, PasswordStepInput } from "./terminalStep";
 import type {
   PresenceSettings,
@@ -1045,7 +1044,7 @@ export type FirstmateApi = {
    * The task protocol (task-system P3): reads. The record's lifecycle
    * toggles are `task.run`; every other write is a conversation.
    */
-  tasks: {
+  tasks: import("./taskThread").TaskThreadApi & {
     /**
      * The live board a client resyncs from; live updates ride onBoard.
      * `{ closed: false }` reads it without its closed rows (`boardWithoutClosed`).
@@ -1053,8 +1052,6 @@ export type FirstmateApi = {
     board: (read?: TaskBoardRead) => Promise<TaskBoard>;
     /** One record in full: view, intent, brief, outcome, timeline, asks. */
     detail: (taskId: string) => Promise<TaskDetail>;
-    /** One page of the thread beside a record, newest first; `before` reads older lines. */
-    thread: (request: TaskThreadRequest) => Promise<TaskThreadPage>;
     /** The captain opened a filing's record. Clears its new mark. */
     opened: (taskId: string) => Promise<{ opened: boolean }>;
     /** One call's whole result in the Crewmate tab, by the ref its line carries. */

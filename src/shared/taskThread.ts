@@ -40,3 +40,9 @@ export const taskThreadPageSchema = z.object({
   total: z.number().int(),
 });
 export type TaskThreadPage = z.infer<typeof taskThreadPageSchema>;
+
+/** The window's `tasks` methods that read the thread. */
+export type TaskThreadApi = {
+  /** One page of the thread beside a record, newest first; `before` reads older lines. */
+  thread: (request: TaskThreadRequest) => Promise<TaskThreadPage>;
+};
