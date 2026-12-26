@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "card-link-tests-idle-connections",
+      "reason": "Test-only: the card link input test's stand-in share service keeps its idle connections open, so a machine that stalls the test no longer resets a request."
+    }
+  ]
+}
