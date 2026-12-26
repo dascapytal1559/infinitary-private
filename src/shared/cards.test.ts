@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it } from "vitest";
+import { refusesAppCard } from "../../tests/helpers/appCardsChoose";
 import { appCardStopsWork, checkAppCard, refuseUnlabelledAppCards } from "./appCards";
 import { LEGACY_CLOSE_CONTROL_IDS } from "./cardLeave";
 import { opensSettings } from "./cardShellClicks";
@@ -188,12 +189,12 @@ describe("cardLabel", () => {
 // Same ask: a new kind of app card chooses its label on purpose, so every
 // test that shows one is refused until its kind has a row.
 describe("an app card nobody gave a label", () => {
-  afterEach(() => refuseUnlabelledAppCards(true));
+  afterEach(() => refuseUnlabelledAppCards(refusesAppCard));
 
   it("is refused in tests, and reads Decision in the running app", () => {
     expect(() => checkAppCard("card-moon-phase-1")).toThrow(/card-moon-phase-1/);
     expect(() => checkAppCard("card-project-change-t1")).not.toThrow();
-    refuseUnlabelledAppCards(false);
+    refuseUnlabelledAppCards(undefined);
     expect(() => checkAppCard("card-moon-phase-1")).not.toThrow();
     expect(appCardStopsWork("card-moon-phase-1")).toBe(false);
   });

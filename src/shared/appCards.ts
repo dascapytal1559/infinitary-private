@@ -75,15 +75,16 @@ const APP_CARD_LABELS: Readonly<Record<string, "attention" | "decision">> = {
 
 const STARTS = Object.keys(APP_CARD_LABELS).sort((a, b) => b.length - a.length);
 
-let everyCardChooses = false;
+let refused: ((id: string) => boolean) | undefined;
 
 /**
- * Whether an app card nobody gave a row is refused (`checkAppCard`). On in
- * every test (tests/helpers/appCardsChoose.ts) and off in the app, where such
- * a card must still go up.
+ * Which app cards are refused when nobody gave their kind a row
+ * (`checkAppCard`). Tests refuse every kind the app could raise
+ * (tests/helpers/appCardsChoose.ts); the app itself sets none, since such a
+ * card must still go up there.
  */
-export function refuseUnlabelledAppCards(refuse: boolean): void {
-  everyCardChooses = refuse;
+export function refuseUnlabelledAppCards(refuses: ((id: string) => boolean) | undefined): void {
+  refused = refuses;
 }
 
 function rowOf(id: string): string | undefined {
@@ -96,10 +97,10 @@ export function appCardStopsWork(id: string): boolean {
   return row !== undefined && APP_CARD_LABELS[row] === "attention";
 }
 
-/** Refuses an app card with a button whose kind has not chosen its label, where that is asked for. */
+/** Refuses an app card with a button whose kind has not chosen its label, where one is refused. */
 export function checkAppCard(id: string): void {
-  if (everyCardChooses && rowOf(id) === undefined)
+  if (rowOf(id) === undefined && refused?.(id))
     throw new Error(
-      `The app card "${id}" has a button and no row in APP_CARD_LABELS (src/shared/appCards.ts). Give its kind one: "attention" when work is stopped until the person acts, "decision" when it only asks.`,
+      `The app card "${id}" has a button and no row in APP_CARD_LABELS (src/shared/appCards.ts). Give its kind one: "attention" when work is stopped until the person acts, "decision" when it only asks. An id only a test uses goes in tests/helpers/appCardsChoose.ts.`,
     );
 }
