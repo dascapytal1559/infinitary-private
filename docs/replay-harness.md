@@ -159,6 +159,9 @@ Each input the host serves a crewmate plays the recorded turn that answered it (
 That is the turn not yet played whose recorded input holds the same words, within ten minutes of when the recording shows it, as a wake is matched to its recorded answer.
 A steer reaches the replay as its first mate turn begins, a moment before the crewmate's recording shows it, so its own turn plays, and the turns before it whose moment has gone by are passed over: they waited on inputs the current host never served.
 A steer that reaches the replay later than recorded still plays the turn that answered it.
+A steer is matched by its own words:
+the line naming the captain's messages behind it is left out on both sides (`normalizeWording` in `scripts/replay/recording.ts`),
+because its ids are new in every run and older recordings lack it.
 Words the recording holds no answer to from there - a steer the recording refused that lands today, or an input whose turn has already played - play a silent turn counted under `fidelity.unrecorded_crewmate_turns`, never the crewmate's recorded answer to something else, as a close or an idle nudge the recording never saw does.
 Any other input - a brief, a choice in today's words, a thread reply - plays the next recorded turn.
 A job notice the host batched behind another input, a blank line between, is served on its own, as the current host serves it.

@@ -103,9 +103,17 @@ function splitPayloads(text: string): string[] {
     .filter(Boolean);
 }
 
+/**
+ * The line `namedAsksLine` adds to a first mate steer. Its message ids are new
+ * in every run, its tool name follows the crewmate's client, and a recording
+ * from before INF-1056 has no such line, so it never tells two steers apart.
+ */
+const NAMED_ASKS_LINE = /\[The captain's message behind this: [^\]]*\]/g;
+
 /** Wording that differs run to run and carries no meaning for matching. */
 export function normalizeWording(text: string): string {
   return withoutWordsMarks(text)
+    .replace(NAMED_ASKS_LINE, "")
     .replace(/crewmate \d+/g, "crewmate")
     .replace(/\b[A-Z][A-Z0-9]{1,9}-\d+\b/g, "KEY")
     .replace(/\s+/g, " ")

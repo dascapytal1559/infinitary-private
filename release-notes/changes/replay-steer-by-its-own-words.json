@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "replay-steer-by-its-own-words",
+      "reason": "Internal: the replay of recorded sessions matches a first mate steer by its own words, without the line naming the captain's messages behind it; what a crewmate is served is unchanged and nothing a person sees changes."
+    }
+  ]
+}

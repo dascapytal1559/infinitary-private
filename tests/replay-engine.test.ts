@@ -46,6 +46,23 @@ describe("a crewmate's typed line matched to its recorded input", () => {
   });
 });
 
+describe("a first mate steer matched to its recorded input", () => {
+  // INF-1068: a steer carries a line naming the captain's messages behind it (INF-1056).
+  // Its ids are new in every run, and a Claude crewmate's names the command, not the tool.
+  it("reads a steer by its own words alone, whichever messages its line names", () => {
+    const steer = (guidance: string) =>
+      renderWake({ facts: { kind: "named-asks", askIds: ["add1926b"], guidance } });
+    expect(steer("Check the light theme too.")).toContain("add1926b");
+    expect(normalizeWording(steer("Check the light theme too."))).toBe(
+      "Check the light theme too.",
+    );
+    expect(normalizeWording(steer("Check the dark theme too."))).toBe("Check the dark theme too.");
+    const recorded =
+      "Check the light theme too.\n\n[The captain's message behind this: c342e638, 9a01bb2f. If it asks for cards of yours to go, close each with infinitary-card-axi close naming it as ask_id.]";
+    expect(normalizeWording(recorded)).toBe("Check the light theme too.");
+  });
+});
+
 describe("live wakes classified by their typed facts (P6)", () => {
   const task = { id: "ab12cd34", title: "Fix the meter" };
   // Every typed kind the recordings have a word for: its facts name the
