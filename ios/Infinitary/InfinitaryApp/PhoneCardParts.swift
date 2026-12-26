@@ -279,6 +279,11 @@ struct PhoneCardThread: View {
     let working: Bool
     /// INF-3296's phone piece: a sent note's press lights it in the card's body.
     var onNote: ((PhoneJSON) async -> CardWebHost.NoteReveal)? = nil
+    /// The first message's place in the whole thread, where older ones are still unread: a row keeps its number as
+    /// older pages join above it.
+    var base = 0
+    /// What stands above the message at a place in `messages`: a task's thread puts its day lines and card tiles there.
+    var above: ((Int) -> AnyView)? = nil
 
     /// The color a message's writer is named in: the captain's own, the author's accent, the app's quiet one.
     static func color(_ who: String) -> Color {
@@ -287,8 +292,11 @@ struct PhoneCardThread: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: PhoneTheme.space3) {
-            ForEach(Array(messages.enumerated()), id: \.offset) { index, message in
-                PhoneThreadMessage(message: message, onNote: onNote).id(index)
+            ForEach(messages.enumerated().map { (place: base + $0.offset, message: $0.element) }, id: \.place) { row in
+                VStack(alignment: .leading, spacing: PhoneTheme.space3) {
+                    if let above { above(row.place - base) }
+                    PhoneThreadMessage(message: row.message, onNote: onNote)
+                }.id(row.place)
             }
             if working {
                 HStack(spacing: PhoneTheme.space2) {
@@ -304,7 +312,8 @@ struct PhoneCardThread: View {
 /// (docs/card-threads.md, "Keeping your place"). It opens at its foot and follows new messages and the working line
 /// only while the captain rests there; new messages taller than the thread open at their first line, the captain's
 /// own reply always goes to the foot, and once they scroll up nothing else moves it. While they read above, the jump
-/// down floats over the foot: a plain arrow until messages arrive below, then how many.
+/// down floats over the foot: a plain arrow until messages arrive below, then how many. A task's thread draws with it
+/// too, and reads its older pages as the captain nears the top, their lines joining above without moving theirs.
 struct PhoneThreadScroller: View {
     let messages: [PhoneJSON]
     let working: Bool
@@ -312,6 +321,10 @@ struct PhoneThreadScroller: View {
     let onHeight: (CGFloat) -> Void
     let onPhase: (ScrollPhase) -> Void
     var onNote: ((PhoneJSON) async -> CardWebHost.NoteReveal)? = nil
+    var base = 0
+    var above: ((Int) -> AnyView)? = nil
+    var older: (() -> Void)? = nil
+    var name = "card-thread"
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     /// Whether the thread follows: true at its foot, false once the captain leaves it or a long reply opens at its start.
     @State private var follows = true
@@ -324,16 +337,25 @@ struct PhoneThreadScroller: View {
     /// The first message that came while the captain read above, by its place in the thread, and how many came.
     @State private var unreadFrom: Int?
     @State private var unreadCount = 0
-    /// How many messages the thread has taken in, so the layout that brings new ones, before their arrival is read,
+    /// Where the messages the thread has taken in end, so the layout that brings new ones, before their arrival is read,
     /// leaves where the thread goes to that arrival.
     @State private var taken = -1
+    /// The `base` last drawn: a smaller one now is an older page joining above, which keeps the captain's place by
+    /// holding their distance from the foot.
+    @State private var takenBase = 0
+    @State private var nearTop = false
+
+    /// One past the newest message's place in the whole thread.
+    private var end: Int { base + messages.count }
 
     private static let content = "thread-content"
+    /// How close to the first line the captain comes before an older page is read, as the Mac's thread reads ahead.
+    private static let nearTopReach: CGFloat = 160
 
     var body: some View {
         ScrollViewReader { scroller in
             ScrollView {
-                PhoneCardThread(messages: messages, working: working, onNote: onNote)
+                PhoneCardThread(messages: messages, working: working, onNote: onNote, base: base, above: above)
                     .padding(.horizontal, PhoneTheme.space4).padding(.vertical, PhoneTheme.space3)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .id(Self.content)
@@ -350,7 +372,8 @@ struct PhoneThreadScroller: View {
             // line without its end showing first; an opening that ended at the foot, as a short answer's can with no
             // move, holds the foot like any other.
             .defaultScrollAnchor(
-                follows && messages.count == taken && (opening == nil || atFoot) ? .bottom : nil, for: .sizeChanges)
+                end == taken && (base < takenBase || follows && (opening == nil || atFoot)) ? .bottom : nil,
+                for: .sizeChanges)
             .scrollBounceBehavior(bounce)
             .scrollDismissesKeyboard(.interactively)
             // About one line from the foot still counts as at it, the Mac's slack. Read again whenever the content grows
@@ -379,12 +402,21 @@ struct PhoneThreadScroller: View {
                 if phase == .idle { follows = atFoot }
                 onPhase(phase)
             }
-            .onChange(of: messages.count, initial: true) { old, count in
-                taken = count
-                arrived(from: old, to: count, scroller)
+            .onChange(of: end, initial: true) { old, end in
+                taken = end
+                arrived(from: old, to: end, scroller)
+            }
+            .onScrollGeometryChange(for: Bool.self) { $0.visibleRect.minY < PhoneThreadScroller.nearTopReach } action: { _, near in
+                nearTop = near
+                if near { older?() }
+            }
+            // A page that joins while the captain still rests near the top asks for the one before it.
+            .onChange(of: base, initial: true) { _, now in
+                takenBase = now
+                if nearTop && !follows { older?() }
             }
             // The thread's own name sits on the scroll view, under the jump down, which keeps its own.
-            .accessibilityIdentifier("card-thread")
+            .accessibilityIdentifier(name)
             .overlay(alignment: .bottom) {
                 if !follows { jump(scroller) }
             }
@@ -408,14 +440,14 @@ struct PhoneThreadScroller: View {
 
     /// Messages that came: the captain's own takes the thread to its foot; read above, they are counted; at the
     /// foot the first of them goes to the top, which a scroll that cannot go so far leaves at the foot.
-    private func arrived(from old: Int, to count: Int, _ scroller: ScrollViewProxy) {
-        guard count > old, old >= 0 else { return }
-        if messages[old..<count].contains(where: { $0["who"].text == "captain" }) {
+    private func arrived(from old: Int, to end: Int, _ scroller: ScrollViewProxy) {
+        guard end > old, old >= base else { return }
+        if messages[(old - base)...].contains(where: { $0["who"].text == "captain" }) {
             follows = true; opening = nil; unreadFrom = nil; unreadCount = 0
             scroller.scrollTo(Self.content, anchor: .bottom)
         } else if !follows {
             unreadFrom = unreadFrom ?? old
-            unreadCount += count - old
+            unreadCount += end - old
         } else {
             opening = old
             scroller.scrollTo(old, anchor: .top)

@@ -143,6 +143,7 @@ enum class PhoneRequest(val raw: String) {
     `crew`("inf:tasks:crewmate"),
     `live`("inf:tasks:crewmate:live"),
     `result`("inf:tasks:crewmate:result"),
+    `thread`("inf:tasks:thread"),
     `run`("inf:task:run"),
     `pin`("inf:task:pin"),
     `steer`("inf:task:steer"),

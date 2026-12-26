@@ -179,6 +179,20 @@ struct PhoneRecordRulesTests {
         #expect(PhoneTaskTime.laneRead(working) == "Working, 40m")
     }
 
+    /// INF-996's plan, part phone-thread-tab: Thread is second, after Info, for a task a crewmate has run, against a
+    /// computer that serves it; a task never started has none, and the Mac's own tabs are otherwise unchanged.
+    @Test func aStartedTasksThreadIsItsSecondTab() throws {
+        let url = try #require(Bundle.module.url(forResource: "PhoneTaskRecord.generated", withExtension: "json", subdirectory: "Fixtures"))
+        let cases = try JSONDecoder().decode(Fixture.self, from: Data(contentsOf: url)).cases
+        for one in cases {
+            let mac = PhoneRecord.tabs(one.row).map(\.id)
+            let threaded = PhoneRecord.tabs(one.row, threaded: true).map(\.id)
+            #expect(threaded == (one.row.startedAt == nil ? mac : ["info", "thread"] + mac.dropFirst()), "\(one.name)")
+        }
+        #expect(cases.contains { $0.row.startedAt == nil })
+        #expect(cases.contains { $0.row.startedAt != nil })
+    }
+
     /// A time the phone cannot read leaves out the Timeline tab and keeps the record; a lane it does not know is left out.
     @Test func aTimeThePhoneCannotReadLeavesOutOnlyTheTab() throws {
         let url = try #require(Bundle.module.url(forResource: "PhoneTaskRecord.generated", withExtension: "json", subdirectory: "Fixtures"))

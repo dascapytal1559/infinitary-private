@@ -410,5 +410,45 @@ extension PhoneJourney {
         XCTAssertTrue(noticed.hasSuffix(": " + heading.label), "The notice \(noticed) opens its own card, not \(heading.label)")
         XCTAssertTrue(app.buttons["tab-home"].isSelected)
         XCTAssertTrue(app.staticTexts["last-turn-you"].waitForPresence(timeout: 10))
+        try await taskThread(said: steer)
+    }
+
+    /// INF-996's plan, part phone-thread-tab: the record's Thread tab opens on its newest line, reads older lines as the
+    /// captain scrolls up, gives Info its place back, and loses its box once the task closes. `said` is the line the
+    /// captain steered with, older than the first page holds.
+    private func taskThread(said: String) async throws {
+        _ = try await home("thread-filled")
+        tapOnPhone(app.buttons["tab-tasks"])
+        let row = app.buttons["task-phone-work"]
+        XCTAssertTrue(row.waitForPresence(timeout: 10), app.debugDescription)
+        tapOnPhone(row)
+        let title = app.staticTexts["task-record-title"]
+        XCTAssertTrue(title.waitForPresence(timeout: 10))
+        let grip = title.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+        grip.press(forDuration: 0.05, thenDragTo: grip.withOffset(CGVector(dx: 0, dy: -60)), withVelocity: .slow, thenHoldForDuration: 0.3)
+        let readAt = title.frame.minY
+        let threadTab = app.buttons["record-tab-thread"]
+        tapOnPhone(threadTab)
+        let thread = app.scrollViews["task-thread"]
+        XCTAssertTrue(thread.waitForPresence(timeout: 10), app.debugDescription)
+        let newest = app.staticTexts["Harbour reading 40 of 40"]
+        XCTAssertTrue(newest.waitForPresence(timeout: 10))
+        XCTAssertTrue(newest.isHittable, "The thread opens on its newest line")
+        XCTAssertTrue(app.textFields["steer-box"].exists)
+        picture("task-thread")
+        let oldest = app.staticTexts[said]
+        for _ in 0..<15 where !(oldest.exists && oldest.isHittable) { thread.swipeDown(velocity: .fast) }
+        XCTAssertTrue(oldest.exists && oldest.isHittable, "Older lines are read as the captain nears the top")
+        picture("task-thread-older")
+        tapOnPhone(app.buttons["record-tab-info"])
+        XCTAssertTrue(title.waitForPresence(timeout: 10))
+        XCTAssertEqual(title.frame.minY, readAt, accuracy: 2, "Info is where the captain left it")
+        tapOnPhone(threadTab)
+        XCTAssertTrue(newest.waitForPresence(timeout: 10))
+        XCTAssertTrue(newest.isHittable, "The thread opens on its newest line again")
+        _ = try await home("thread-closed")
+        XCTAssertTrue(app.textFields["steer-box"].waitForAbsence(timeout: 10), "A closed task's thread has no box")
+        XCTAssertTrue(newest.isHittable)
+        picture("task-thread-closed")
     }
 }

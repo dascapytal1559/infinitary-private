@@ -228,6 +228,7 @@ The crewmate answers it once with its `reply` tool, naming `task` in place of a 
 so it is a `replied` event on the task's timeline (`data.thread`), which timeline compaction keeps.
 Such an answer takes only words: it cannot settle, put off or sign off a card, and a waiting card is answered on the card.
 A view draws the thread only for a home that lists `task-thread`.
+An iPhone or iPad has no room beside the record, so its record draws the thread as a Thread tab (`docs/ios.md`, "Talk and tasks"); an Android phone draws none.
 
 ## Keys
 

@@ -210,7 +210,7 @@ public enum PhoneRecord {
     // MARK: The tabs
 
     public enum Tab: Hashable, Sendable {
-        case info, timeline, cards(Int), files(Int), activity, crewmate
+        case info, timeline, cards(Int), files(Int), activity, crewmate, thread
         public var label: String {
             switch self {
             case .info: PhoneRecordWords.info
@@ -219,6 +219,7 @@ public enum PhoneRecord {
             case .files: PhoneMessages.taskTabFiles()
             case .activity: PhoneRecordWords.activity
             case .crewmate: PhoneRecordWords.crewmate
+            case .thread: PhoneMessages.cardThreadLabel()
             }
         }
         public var id: String {
@@ -229,6 +230,7 @@ public enum PhoneRecord {
             case .files: "files"
             case .activity: "activity"
             case .crewmate: "crewmate"
+            case .thread: "thread"
             }
         }
         /// The number beside a tab's name: Cards' and Files'.
@@ -245,8 +247,11 @@ public enum PhoneRecord {
     /// clip, Activity once it has a line, Crewmate once a crewmate ran it; none while there is only Info. The captain
     /// placed Files on INF-9315: "Info, Cards, Files, Activity, Crewmate, Browser", and Timeline next to Info on the
     /// plan for outside request #457. A computer on an older app sends no time, so its records show no Timeline.
-    public static func tabs(_ task: PhoneTask) -> [Tab] {
+    /// `threaded` adds Thread after Info for a task a crewmate has run: the Mac draws that thread beside the record
+    /// (`RecordThread.tsx`), and a phone has no room beside it. Only a computer that lists `task-thread` serves one.
+    public static func tabs(_ task: PhoneTask, threaded: Bool = false) -> [Tab] {
         var tabs: [Tab] = [.info]
+        if threaded && task.startedAt != nil { tabs.append(.thread) }
         let activity = !(task.activityLog ?? []).isEmpty
         if activity && task.timeRead != nil { tabs.append(.timeline) }
         if let count = task.cards?.count, count > 0 { tabs.append(.cards(count)) }

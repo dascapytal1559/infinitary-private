@@ -172,6 +172,8 @@ import Observation
     public private(set) var homeTakesPictureSets = false
     /// The home takes a Crewmate tab line of pictures alone (`crewmate-tab-files`), so the record's steer box offers Photos.
     public private(set) var homeTakesCrewmateFiles = false
+    /// The home serves the thread beside a task's record (`task-thread`), so the record has a Thread tab.
+    public private(set) var homeHasTaskThread = false
     /// Whether the home answers a Crewmate tab read that names the transcript it holds (`crewmate-transcript-held`).
     public private(set) var homeHoldsTranscripts = false
     /// INF-5445 piece 2: each open card's unsent picks, the words in its field and its queued notes, which follow the
@@ -791,6 +793,13 @@ import Observation
         return standing
     }
 
+    /// A page of the thread beside a task's record: the newest, or the one before `cursor`.
+    public func readTaskThread(_ id: String, before cursor: [String: Any]? = nil) async throws -> PhoneTaskThreadPage {
+        var asked: [String: Any] = ["taskId": id]
+        if let cursor { asked["before"] = cursor }
+        return try await request(.thread, args: [asked])
+    }
+
     /// A snapshot from the home: retire what it holds, void what changed under it, and take back with today's
     /// unconfirmed words what it contradicts after reconnecting.
     /// A held snapshot (`show` false) is still checked against every pending change, and shows with the catch-up.
@@ -1385,6 +1394,7 @@ import Observation
             homeTakesChoiceAttachments = homeChanges.contains(PhoneContract.choiceAttachments)
             homeTakesPictureSets = homeChanges.contains(PhoneContract.pictureSets)
             homeTakesCrewmateFiles = homeChanges.contains(PhoneContract.crewmateTabFiles)
+            homeHasTaskThread = homeChanges.contains(PhoneContract.taskThread)
             homeHoldsTranscripts = homeChanges.contains(PhoneContract.crewmateTranscriptHeld)
             homeHearsShown = homeChanges.contains(PhoneContract.catchUpShown)
             homeTakesBack = homeChanges.contains(PhoneContract.takeBackMessage)

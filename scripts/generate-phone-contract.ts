@@ -22,6 +22,7 @@ const requests = {
   conversation: "inf:conversation:thread",
   detail: "inf:tasks:detail", search: "inf:tasks:search", crew: "inf:tasks:crewmate",
   live: "inf:tasks:crewmate:live", result: "inf:tasks:crewmate:result",
+  thread: "inf:tasks:thread",
   run: "inf:task:run", pin: "inf:task:pin", steer: "inf:task:steer", interrupt: "inf:task:interrupt",
   notifications: "inf:settings:notifications:get",
   conversationState: "inf:conversation:state", computers: "inf:computers:presence",
@@ -302,6 +303,9 @@ try {
   // The phone's pickers offer a whole set of pictures per message only to a home that lists this change, and four otherwise.
   const pictureSetsChange = "message-picture-sets";
   if (!existsSync(join(REPO_ROOT, `src/shared/contract-changes/${pictureSetsChange}.md`))) throw new Error(`No contract change ${pictureSetsChange}`);
+  // The phone draws a task record's Thread tab only against a home that lists this change.
+  const taskThreadChange = "task-thread";
+  if (!existsSync(join(REPO_ROOT, `src/shared/contract-changes/${taskThreadChange}.md`))) throw new Error(`No contract change ${taskThreadChange}`);
   // The phone's Crewmate tab offers Photos only to a home that lists this change, which takes a line of pictures alone.
   const crewmateTabFilesChange = "crewmate-tab-files";
   if (!existsSync(join(REPO_ROOT, `src/shared/contract-changes/${crewmateTabFilesChange}.md`))) throw new Error(`No contract change ${crewmateTabFilesChange}`);
@@ -461,6 +465,7 @@ public enum PhoneContract {
     public static let sentFiles = ${JSON.stringify(sentFilesChange)}
     public static let pictureSets = ${JSON.stringify(pictureSetsChange)}
     public static let crewmateTabFiles = ${JSON.stringify(crewmateTabFilesChange)}
+    public static let taskThread = ${JSON.stringify(taskThreadChange)}
     public static let crewmateTranscriptHeld = ${JSON.stringify(crewmateTranscriptHeldChange)}
     public static let crewmateTranscriptTails = ${JSON.stringify(crewmateTranscriptTailsChange)}
     public static let cardLabelFacts = ${JSON.stringify(cardLabelFactsChange)}

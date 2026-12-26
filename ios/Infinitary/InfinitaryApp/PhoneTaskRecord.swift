@@ -5,7 +5,8 @@ import SwiftUI
 /// (src/renderer/src/cards/RecordCard.tsx, RecordPaneChrome.tsx, RecordHead.tsx and CrewmateView.tsx). The status pill,
 /// its reason and the key share the top row over the title; the tabs follow the Mac's (Info, Timeline, Cards and Files
 /// with their counts, Activity, Crewmate), and a task with only Info has none. Info, Cards and Activity end with the Mac's record bar; the
-/// Crewmate tab ends with its status line and Stop, then the message box, which a closed task does not have.
+/// Crewmate tab ends with its status line and Stop, then the message box, which a closed task does not have. The Thread
+/// tab is the thread the Mac draws beside its record (`RecordThread.tsx`), with the same foot.
 /// What the record says and offers is `PhoneRecord`'s, replayed against the Mac's own readings.
 struct PhoneTaskRecord: View {
     let session: ReadOnlySession
@@ -21,6 +22,11 @@ struct PhoneTaskRecord: View {
     @State private var crewUnreadable = false
     @State private var live: PhoneCrewLive?
     @State private var tab = "info"
+    /// The task's thread as read so far; nil until its first page, so the scroller opens on its newest message.
+    @State private var thread: PhoneTaskThread?
+    @State private var readingOlder = false
+    /// Where the captain reads in Info, which coming back to it returns to.
+    @State private var place = PhoneReadingPlace()
     /// The Files tab's thumbnails by served name, kept here so a return to the tab draws them without reading again.
     @State private var fileThumbnails: [String: UIImage] = [:]
     @State private var draft = ""
@@ -53,20 +59,20 @@ struct PhoneTaskRecord: View {
     /// drawn over it.
     private var task: PhoneTask { session.shown(detail ?? initial) }
     private var transcript: PhoneCrew? { crew.map(session.shown) }
+    private var tabs: [PhoneRecord.Tab] { PhoneRecord.tabs(task, threaded: session.homeHasTaskThread) }
+    private var shownTab: String { tabs.contains { $0.id == tab } ? tab : "info" }
 
     var body: some View {
-        let tabs = PhoneRecord.tabs(task)
-        let shown = tabs.contains { $0.id == tab } ? tab : "info"
+        let tabs = tabs
+        let shown = shownTab
         VStack(spacing: 0) {
-            ScrollView {
+            // The thread scrolls under a head and tabs that stay: it opens at its newest message, and the tabs would
+            // be out of sight above it.
+            if shown == "thread" { threadPane(tabs).eraseToAnyView() } else { ScrollView {
                 // INF-1351: the lazy stack is the scroll view's own content. Nested in a plain stack, its placement and
                 // prefetch never settled after a steer, and the main thread stayed busy until the app was stopped.
                 LazyVStack(alignment: .leading, spacing: PhoneTheme.space4) {
-                    TimelineView(.periodic(from: .now, by: 60)) { clock in head(now: clock.date.timeIntervalSince1970 * 1000) }
-                    if !tabs.isEmpty { tabStrip(tabs, shown: shown) }
-                    // INF-589 item 11: the reach line says out of reach; this one says only that changes are off.
-                    if let words = session.changesOffLine { Text(words).font(PhoneFont.callout).foregroundStyle(PhoneTheme.secondary) }
-                    if let readProblem { Text(readProblem).foregroundStyle(PhoneTheme.warning) }
+                    top(tabs, shown: shown)
                     switch shown {
                     case "timeline": if let time = task.timeRead { PhoneTaskTimelineView(time: time) }
                     case "cards": cardsContent
@@ -87,10 +93,18 @@ struct PhoneTaskRecord: View {
             .onScrollPhaseChange { _, phase in if phase == .idle && shown == "crewmate" { following = atEnd } }
             .onScrollGeometryChange(for: CGFloat.self) { $0.containerSize.height } action: { _, _ in followEnd(shown) }
             .onChange(of: crewNewest) { followEnd(shown) }
-            // The Crewmate tab opens at its end; the other tabs open at their top.
-            .onChange(of: shown) { _, now in following = true; position.scrollTo(edge: now == "crewmate" ? .bottom : .top) }
-            foot(crewmate: shown == "crewmate").eraseToAnyView()
-        }.background(PhoneTheme.background).navigationBarTitleDisplayMode(.inline)
+            .onScrollGeometryChange(for: CGFloat.self) { $0.contentOffset.y + $0.contentInsets.top } action: { _, y in place.now = y }
+            }
+            foot(shown).eraseToAnyView()
+        }
+            // The Crewmate tab opens at its end, Info where the captain left it, and the other tabs at their top.
+            .onChange(of: shown) { was, now in
+                following = true
+                if was == "info" { place.info = place.now }
+                if now == "info" { position.scrollTo(y: place.info) }
+                else if now != "thread" { position.scrollTo(edge: now == "crewmate" ? .bottom : .top) }
+            }
+            .background(PhoneTheme.background).navigationBarTitleDisplayMode(.inline)
             // INF-1208's direction C: each record page asks for the one-row bar, a related task's pushed page included.
             .phoneOneRowBar()
             // INF-589 item 12: a soft tap once the computer accepts a change from the record.
@@ -105,11 +119,67 @@ struct PhoneTaskRecord: View {
                       initial: true) { _, record in messageContext.recordShown = record }
             .onDisappear { if messageContext.recordShown?.task == task.id { messageContext.recordShown = nil } }
             .task(id: shown) {
-                await session.follow(poll: .seconds(1)) { await refresh(crewmate: shown == "crewmate") }
+                await session.follow(poll: .seconds(1)) { await refresh(shown) }
             }
     }
 
     // MARK: The top (RecordPaneChrome)
+
+    /// The head, the tabs and what keeps the record from being read or changed.
+    @ViewBuilder private func top(_ tabs: [PhoneRecord.Tab], shown: String) -> some View {
+        TimelineView(.periodic(from: .now, by: 60)) { clock in head(now: clock.date.timeIntervalSince1970 * 1000) }
+        if !tabs.isEmpty { tabStrip(tabs, shown: shown) }
+        // INF-589 item 11: the reach line says out of reach; this one says only that changes are off.
+        if let words = session.changesOffLine { Text(words).font(PhoneFont.callout).foregroundStyle(PhoneTheme.secondary) }
+        if let readProblem { Text(readProblem).foregroundStyle(PhoneTheme.warning) }
+    }
+
+    // MARK: Thread (RecordThread)
+
+    private func threadPane(_ tabs: [PhoneRecord.Tab]) -> some View {
+        VStack(spacing: 0) {
+            VStack(alignment: .leading, spacing: PhoneTheme.space4) { top(tabs, shown: "thread") }
+                .padding([.top, .horizontal]).frame(maxWidth: PhoneColumn.width).frame(maxWidth: .infinity)
+            if let thread {
+                let messages = thread.messages(sending: session.ledger.intents, task: initial.id)
+                PhoneThreadScroller(messages: messages, working: false, bounce: .basedOnSize, onHeight: { _ in },
+                                    onPhase: { _ in }, base: thread.unread,
+                                    above: { threadBreak(thread, messages, at: $0).eraseToAnyView() },
+                                    older: { readOlder() }, name: "task-thread")
+                    .frame(maxWidth: PhoneColumn.width).frame(maxWidth: .infinity)
+            } else {
+                Spacer(minLength: 0)
+            }
+        }.frame(maxHeight: .infinity)
+    }
+
+    /// Above a line: its day where the day changes, then the tile of a card the words go on under.
+    @ViewBuilder private func threadBreak(_ thread: PhoneTaskThread, _ messages: [PhoneJSON], at index: Int) -> some View {
+        let at = messages[index]["at"].numeric ?? 0
+        if index == 0 || !PhoneConversationTime.sameDay(messages[index - 1]["at"].numeric ?? 0, at) {
+            HStack(spacing: PhoneTheme.space2) {
+                Rectangle().fill(PhoneTheme.line).frame(height: 1)
+                Text(PhoneConversationTime.day(at)).font(PhoneFont.mono).foregroundStyle(PhoneTheme.muted).fixedSize()
+                Rectangle().fill(PhoneTheme.line).frame(height: 1)
+            }.accessibilityElement(children: .combine).accessibilityIdentifier("thread-day")
+        }
+        if let card = thread.cardOpening(at: index) {
+            PhoneConversationTile(id: card.id, title: card.title, presentation: card.presentation, taskKey: card.taskKey) { id in
+                if let row = task.cards?.first(where: { $0.id == id }) { show(row) }
+            }
+        }
+    }
+
+    /// A read that fails is asked again at the next scroll to the top.
+    private func readOlder() {
+        guard !readingOlder, let cursor = thread?.cursor else { return }
+        readingOlder = true
+        Task {
+            defer { readingOlder = false }
+            guard let page = try? await session.readTaskThread(initial.id, before: cursor) else { return }
+            thread?.take(older: page)
+        }
+    }
 
     /// The pill with the Tasks list's own mark and word, the reason beside it in its tone, then the key; the title under them.
     @ViewBuilder private func head(now: Double) -> some View {
@@ -626,22 +696,24 @@ struct PhoneTaskRecord: View {
     // MARK: The foot
 
     /// INF-589 item 10: the record's foot reads as a card's footer, on the panel color under a hairline. Info, Cards and
-    /// Activity end with the record bar; the Crewmate tab ends with its status line and the message box.
-    @ViewBuilder private func foot(crewmate: Bool) -> some View {
+    /// Activity end with the record bar; the Crewmate and Thread tabs end with the status line and the message box, which
+    /// a closed task's Thread tab leaves out whole.
+    @ViewBuilder private func foot(_ shown: String) -> some View {
         let bar = PhoneRecord.bar(task)
         let closed = PhoneRecord.crewState(task, live: live) == .closed
-        let showsBar = !crewmate && bar.map { $0.end != nil || $0.next != nil } == true
-        if crewmate || showsBar || problem != nil || session.changeNotice != nil {
+        let talks = shown == "crewmate" || shown == "thread" && !closed
+        let showsBar = shown != "crewmate" && shown != "thread" && bar.map { $0.end != nil || $0.next != nil } == true
+        if talks || showsBar || problem != nil || session.changeNotice != nil {
             VStack(alignment: .leading, spacing: PhoneTheme.space3) {
                 if let problem { Text(problem).font(PhoneFont.callout).foregroundStyle(PhoneTheme.warning).accessibilityIdentifier("task-problem") }
                 // INF-2553: why a change shown at the tap was taken back, said where the captain is.
                 if let notice = session.changeNotice {
                     Text(notice.words).font(PhoneFont.callout).foregroundStyle(PhoneTheme.warning).accessibilityIdentifier("task-change-notice")
                 }
-                if crewmate {
+                if talks {
                     crewStatus
                     if closed { Text(PhoneRecordWords.crewClosed).font(PhoneFont.callout).foregroundStyle(PhoneTheme.muted).accessibilityIdentifier("crew-closed") }
-                    else { steerBox.eraseToAnyView() }
+                    else { steerBox(field: shown == "thread" ? PhoneRecordWords.crewField : nil).eraseToAnyView() }
                 } else if let bar, showsBar { recordBar(bar) }
             }.padding(PhoneTheme.space4).frame(maxWidth: PhoneColumn.width).frame(maxWidth: .infinity)
                 .background(PhoneTheme.panel)
@@ -714,7 +786,8 @@ struct PhoneTaskRecord: View {
 
     /// The Mac's Crewmate tab box: words, and with a home that lists `crewmate-tab-files` photos from the library, which
     /// may go with no words, as the message box's do (docs/task-card-tabs.md, "Typing").
-    private var steerBox: some View {
+    /// `field` is the Thread tab's own placeholder, the Mac thread's; the Crewmate tab's follows the crewmate's state.
+    private func steerBox(field: String?) -> some View {
         let working = PhoneRecord.crewState(task, live: live) == .working
         let photosOffered = session.homeTakesCrewmateFiles
         let sizes = steerPhotos.map(\.data.count)
@@ -733,7 +806,7 @@ struct PhoneTaskRecord: View {
                         .accessibilityIdentifier("steer-photos")
                 }
                 // INF-2553: the steer shows in the transcript at the tap, so the box stays open for the next one.
-                TextField(working ? PhoneRecordWords.crewPlaceholderWorking : PhoneRecordWords.crewPlaceholderIdle, text: $draft, axis: .vertical)
+                TextField(field ?? (working ? PhoneRecordWords.crewPlaceholderWorking : PhoneRecordWords.crewPlaceholderIdle), text: $draft, axis: .vertical)
                     .lineLimit(1...4).accessibilityLabel(PhoneRecordWords.crewField).accessibilityIdentifier("steer-box")
                     // The captain: steering from a record in the panel's place brings the panel above the fold.
                     .focused($steerFocused).phonePanelField(steerFocused)
@@ -788,12 +861,15 @@ struct PhoneTaskRecord: View {
 
     // MARK: Reading and changing
 
-    private func refresh(crewmate: Bool) async {
+    private func refresh(_ shown: String) async {
         do {
             let next = try await session.readDetail(initial.id)
             guard !Task.isCancelled else { return }
             detail = next; readProblem = nil
-            if crewmate && next.startedAt != nil {
+            if (shown == "crewmate" || shown == "thread") && next.startedAt != nil {
+                // The thread's page is drawn after the transcript's read below has retired a sent line's "sending" row,
+                // so that line is never drawn twice. It is read first, so it holds every line that read retires.
+                let page = shown == "thread" ? try await session.readTaskThread(initial.id) : nil
                 do {
                     // Each second's read names the transcript the record draws, so an unmoved one comes back without lines.
                     let read = try await session.readCrew(initial.id, holding: crew)
@@ -802,6 +878,10 @@ struct PhoneTaskRecord: View {
                     if let read { crew = read }
                     live = running; crewUnreadable = false
                 } catch { if !Task.isCancelled && crew == nil { crewUnreadable = true } }
+                guard !Task.isCancelled, let page else { return }
+                var held = thread ?? PhoneTaskThread()
+                held.take(newest: page)
+                if held != thread { thread = held }
             }
         } catch { if !Task.isCancelled { readProblem = error.localizedDescription } }
     }
@@ -833,7 +913,7 @@ struct PhoneTaskRecord: View {
                 let answer: PhoneAnswer = try await session.request(.run, args: args ?? [task.id, op])
                 if answer.ok { sent += 1; dropping = false } else { problem = answer.text ?? PhoneMessages.phoneTaskChangeRefused(computer: session.mac.name) }
             } catch { problem = error.localizedDescription }
-            await refresh(crewmate: false)
+            await refresh("info")
         }
     }
 
@@ -877,10 +957,16 @@ struct PhoneTaskRecord: View {
             do {
                 try await session.change(kind, channel, args: args, restore: restore)
                 sent += 1
-                await refresh(crewmate: kind.isSteer)
+                await refresh(kind.isSteer ? shownTab : "info")
             } catch {}
         }
     }
+}
+
+/// Written at each scroll and read only as a tab changes, so scrolling draws nothing again.
+private final class PhoneReadingPlace {
+    var now: CGFloat = 0
+    var info: CGFloat = 0
 }
 
 private extension PhoneIntent.Kind {

@@ -3065,6 +3065,16 @@ export async function startPhoneHome(
           result = { writes, task: await core.dispatch("inf:tasks:detail", ["phone-work"]) };
           observations.push({ check: "phone-continue-and-steer", result });
           break;
+        // More lines than one page of a task's thread holds, so the oldest is read only as the phone scrolls up.
+        case "POST thread-filled":
+          for (let reading = 1; reading <= 40; reading += 1)
+            core.services.tasks.turns.recordThreadReply("phone-work", `Harbour reading ${reading} of 40`);
+          result = { ok: true };
+          break;
+        case "POST thread-closed":
+          core.services.tasks.close("phone-work", { status: "done", reason: "finished", actor: "host" });
+          result = { ok: true };
+          break;
         case "POST capture-composer-start":
         case "POST capture-talk-start":
         case "POST capture-reopen-start":

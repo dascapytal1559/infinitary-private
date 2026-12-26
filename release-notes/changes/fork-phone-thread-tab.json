@@ -1,0 +1,17 @@
+{
+  "entries": [
+    {
+      "id": "fork-phone-thread-tab",
+      "kind": "feature",
+      "title": "A task's thread on iPhone and iPad",
+      "body": "A started task's record now has a Thread tab after Info: what you and its crewmate said about the task, with a box to write to the crewmate. It opens on the newest line, and Info stays where you were reading.",
+      "area": "fork",
+      "noPicture": "A fork build's note shows no pictures.",
+      "noDocsSite": "This fork publishes no help site.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

@@ -1138,6 +1138,10 @@ The open record refreshes once a second, as the desktop transcript does, and no 
 With a computer whose welcome lists `crewmate-transcript-held`, the Crewmate tab's read names the revision the record draws, and a transcript that did not move comes back with no lines (`PhoneCrewRead`); that answer still settles what waits on the transcript, such as a steer lost to a dropped connection, against the transcript the record holds.
 The phone lists `crewmate-transcript-tails` in its hello, so a home answers a moved transcript with the lines from the first one that moved, which `PhoneCrewRead` applies to the transcript the record holds; a tail that does not fit it is read again whole.
 Start, Try again, Continue and Start again use the Mac's own moves; Stop and Steer use the existing captain-owned task channels, never a phone worker.
+With a computer whose welcome lists `task-thread`, a started task's record also has the Mac's thread as its Thread tab, second after Info (`docs/task-card-tabs.md`, "The thread beside a record").
+It draws with the card thread's own scroller and rows, a day line before each day's first row and a card's tile before the first words said under it, which a press opens; it opens on the newest line and reads older lines as the captain nears the top.
+The head and the tabs stay above it, it ends with the Crewmate tab's status line and message box, and a closed task's has neither.
+Coming back to Info from any tab returns to where the captain was reading there.
 Stop ends a running turn and keeps its task steerable; Continue is offered only when the Mac marks a task Interrupted, such as after recovery.
 Unlike the Mac's, the record stays open after Start, Start again, Drop task and Stop, since it already shows their result.
 Tool results open on demand through their published read.
