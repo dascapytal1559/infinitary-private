@@ -46,6 +46,7 @@ import {
   rowAtRest,
   rowSummary,
   shownTaskFacts,
+  showPanels,
   taskFact,
 } from "./rails";
 import { clickInBody } from "./stack";
@@ -476,6 +477,9 @@ test("resting on a backlog, an idle or a done Tasks row opens the same summary b
       await clickInBody(row);
       await expect(recordCard(page)).toHaveAttribute("data-task-record", idle.id);
       await expect(rowSummary(page)).toHaveCount(0);
+      // INF-1005: a started task's record opens with its thread beside it, which
+      // folds the side panels at this window's width until they are asked back.
+      await showPanels(page);
       await restOnRow(page, done.key);
       await expect(rowSummary(page)).toHaveAttribute(POINT_SUMMARY, done.id);
       await expect(rowSummary(page).locator("[data-crew-summary]")).toBeInViewport();
