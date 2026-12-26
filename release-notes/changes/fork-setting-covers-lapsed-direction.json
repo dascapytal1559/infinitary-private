@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "fork-setting-covers-lapsed-direction",
+      "kind": "fix",
+      "title": "A card revised while the app's local merge waits",
+      "body": "When auto merge is on and no direction covers a revised card any longer, its waiting local merge now goes ahead under that setting instead of asking you to merge.",
+      "area": "fork",
+      "noPicture": "A fork build's note shows no pictures.",
+      "noDocsSite": "This fork publishes no help site.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

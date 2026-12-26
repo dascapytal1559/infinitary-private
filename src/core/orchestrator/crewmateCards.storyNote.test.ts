@@ -1543,7 +1543,6 @@ describe("a crewmate's published story shows on a note and merges from its card"
         `direction d:${LOCAL_MERGES.id} leaves this merge to the captain`,
       ],
       ["is unsure", "unsure", "the direction no longer approves this version"],
-      ["names no direction", "none", "the direction no longer approves this version"],
     ])("stops and says why when the newest answer %s", async (_case, newest, why) => {
       const { crewmate, tasks, taskId, land, show, card } = await localMergeCard([
         `merge:d:${LOCAL_MERGES.id}`,
@@ -1563,6 +1562,31 @@ describe("a crewmate's published story shows on a note and merges from its card"
       expect(card().actions.map((action) => action.effect?.kind)).toContain("merge");
       expect(card().body).toContain("Restart reuses each receipt.");
     });
+
+    // SCR-1303, the user's ask: with the project's merge setting on, a newest
+    // answer that no direction covers merges under the setting, not by a click.
+    it.each([
+      ["reworded at the same commit", FIRST],
+      ["shown again at a new commit", LATER],
+    ])(
+      "merges under the project's setting when no direction covers the card %s",
+      async (_c, at) => {
+        const { crewmate, tasks, taskId, land, show, card } = await localMergeCard([
+          `merge:d:${LOCAL_MERGES.id}`,
+          "none",
+        ]);
+        landAsking(land, at);
+        await show("Restart reuses the receipt.");
+        await show("Restart reuses each receipt.", MERGE_ACTION, at);
+        crewmate.finishPrompt();
+        await vi.waitFor(() =>
+          expect(tasks.get(taskId)).toMatchObject({ status: "done", closedReason: "landed" }),
+        );
+        expect(card().actions).toEqual([]);
+        expect(tasks.get(taskId)?.delivery?.landedHead).toBe(at);
+        expect(tasks.get(taskId)?.delivery?.mergedByDirection).toBeUndefined();
+      },
+    );
   });
 
   // INF-979, found beside INF-963: on a project that merges on its own, with
