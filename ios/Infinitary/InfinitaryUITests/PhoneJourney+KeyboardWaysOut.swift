@@ -40,7 +40,11 @@ extension PhoneJourney {
         reveal(back); tapOnPhone(back)
         XCTAssertTrue(cue.waitForPresence(timeout: 10), app.debugDescription)
 
-        revealForProbe(reply, in: app.scrollViews["card-scroll"].firstMatch)
+        // The face is there to read from halfway through the turn, when XCTest finds no tap point on it yet and records
+        // that as a failure, so the probe waits until the face holds still.
+        let face = app.scrollViews["card-scroll"].firstMatch
+        waitForSteadyTarget(face)
+        revealForProbe(reply, in: face)
         focusForPhoneTyping(reply, in: app)
         reply.typeText("Hold the four builds")
         hideButtonBesideSend("face, one line", send: app.buttons["send-reply"], into: &failures)
