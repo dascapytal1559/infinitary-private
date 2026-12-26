@@ -914,7 +914,9 @@ A step that loads the app through a Vite module runner holds about 0.9 GB, so co
 Started all at once they hold more memory than the two-processor Linux runner has beside the tests it runs.
 Biome is handed every changed file and its own configuration picks which of them it checks, as in the full lint, so the quick check keeps no list of file kinds of its own.
 Refresh generated files with their own scripts rather than hand-editing them, including `*.generated.ts`, phone message files, `docs/contract.json` and `CHANGELOG.md`.
-Where the branch left `main` is its merge base with the local `main`, which this fork lands its changes on, or with `origin/main` in a checkout with no local one (`baseRef`).
+Where the branch left `main` is its merge base with the local `main`,
+which this fork's upstream sync lands on before `origin` has it,
+or with `origin/main` in a checkout with no local one (`baseRef`).
 A checkout with no main branch to compare with, such as main's own check of a push, counts as having nothing committed since main, so its release-notes check waits.
 Every step measures from the base the branch check's `Find the change's base` step would find ("A pushed branch"; `changeBase`): where the branch left `main`, or, for a branch rebuilt on a batch's version or a practice version, that version, so its changed files, release-notes check, size headroom, phone contract flag and raw-words count read only the branch's own commits (INF-9183).
 The branch check skips all but its release notes check and `pnpm check` on such a branch, while this command still runs every step from that version.
@@ -1246,7 +1248,11 @@ each change's commit must add its note or exclusion as the alpha counts it (`doc
 so a held batch's fix has the note its own check read ("A pushed branch") read again beside the changes it joins,
 and the flag,
 which that check skips.
-The `windows` job builds the Windows installer and checks it on a fresh Windows 11 virtual machine, `windows.yml`, when `scripts/windows-paths.ts` finds the batch touches Windows-relevant files (the captain's pick on the Windows plan; `docs/windows.md`, "The checks").
+The `windows` job builds and tests the Windows installer,
+`windows.yml` with `hosted: true` since this fork has no fresh Windows 11 machine (`FORK.md`),
+when `scripts/windows-paths.ts` finds the batch touches Windows-relevant files (the captain's pick on the Windows plan;
+`docs/windows.md`,
+"The checks").
 The `android-paths` job reads whether the batch changes `android/`, a phone generator or the Android check's own files (`node scripts/affected-android.ts --batch`), and when it does the `android` job runs `android.yml`'s build, JVM tests and pictures on the batch's version on hosted Ubuntu, with no emulator journey ("The Android check on request").
 For a change that edits only `android/`, the batch runs that Android job; for one that edits only `ios/`, it skips it unless regeneration or another change in the batch selects it.
 Neither starts simulator or emulator journeys in the batch.

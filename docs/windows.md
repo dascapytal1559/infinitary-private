@@ -180,7 +180,7 @@ Each job takes those actions, and the Electron zip reader the build runs, from a
 
 A request names how many rounds it wants (`rounds`, default 1, a whole number of at least 1).
 The `build` job builds the installer once and lists the journeys and the rounds; `check` is a matrix of one job for each journey and round, so every one installs that one installer on its own fresh machine, side by side, and a failed one never cancels the others.
-The installed app's journey and the card overlay's therefore run at once on the PC's two Windows 11 places, so a batch waits for the longer of the two, not both one after the other.
+The installed app's journey and the card overlay's therefore run at once on the PC's two Windows 11 places, so a run waits for the longer of the two, not both one after the other.
 The card overlay's job is named `Show the card overlay over a game (fresh Windows 11)` and keeps its evidence as `windows-evidence-card-overlay-round-N`, with a batch-stop group of its own.
 With more than one round each job's name ends `; round N of M` and each round keeps its evidence as `windows-evidence-round-N`; a batch and an alpha run one round, whose installed app's job keeps its name and batch-stop group.
 
@@ -248,7 +248,12 @@ Launched with the mock provider and the `tests/windows/overlayCards.ts` scenario
 A game in exclusive full screen, a lock, sleep and a lost display are not on this virtual machine's desktop: the controller's unit tests hold what the app does on each (`src/main/cardOverlay.test.ts`), and a PC's own desktop shows them live.
 
 Its pictures and readings go to the `windows-evidence` artifact, the overlay journey's beside them.
-The check runs on every alpha and stable (`release.yml`'s `windows` job, which the release's upload and publish wait on, so a failed check holds the whole release) and on each combined batch that touches Windows-relevant files (`batch-checks.yml`'s `windows` job, which the batch's last job waits on).
+The check runs on every alpha and stable (`release.yml`'s `windows` job,
+which the release's upload and publish wait on,
+so a failed check holds the whole release) and on each combined batch that touches Windows-relevant files (`batch-checks.yml`'s `windows` job,
+which the batch's last job waits on);
+this fork's batch passes `hosted`,
+so it builds and tests with no fresh Windows 11 check (`FORK.md`).
 `scripts/windows-paths.ts` decides the batch's run from its changed files: the Windows check's own files always count - its workflow and the composite actions it uses, its installer config, the script itself, and its journey's config and every test file the journey reaches by its imports, all read from the checkout - and otherwise any file the build reads counts unless it only makes the Mac or Linux packages, is under `.github/`, or is one of the pull request check's light paths (tests, docs, release notes, phone-only files, the docs site).
 The shared font notice is a desktop input, not a phone-only file; see [What a pull request runs](testing.md#what-a-pull-request-runs).
 An unreadable change runs the check.
