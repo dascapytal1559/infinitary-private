@@ -326,6 +326,17 @@ describe("releasing the batch watch runner", () => {
     name: built.name.replace(" · Build the Windows installer", " · Run the Windows-only tests"),
   };
   const testing = { ...tested, status: "in_progress", conclusion: null };
+  // The two skipped rows of windows.yml called with `hosted`, as GitHub listed
+  // them in run 51931189952, under this batch's caller.
+  const [updateRow, checkRow] = [
+    "${{ ((inputs.trigger || 'Manual request')) }} · Update the Windows app on ${{ matrix.channel }} (fresh Windows 11${{ ((((strategy.job-total > 2) && format('; round {0}', matrix.round)) || '')) }})",
+    "${{ ((inputs.trigger || 'Manual request')) }} · ${{ ((((matrix.journey == 'card-overlay-windows') && 'Show the card overlay over a game') || 'Install and run the Windows app')) }} (fresh Windows 11${{ ((((needs.build.outputs.round_count != '1') && format('; round {0} of {1}', matrix.round, needs.build.outputs.round_count)) || '')) }})",
+  ].map((name, index) => ({
+    ...built,
+    id: built.id + 3 + index,
+    name: built.name.replace(/[^/]+$/, ` ${name}`),
+    conclusion: "skipped",
+  }));
   const run = batchRun("batch-run-1768.json");
   const starting = watchedAt(run, "2026-11-17T02:02:00Z");
   const matrixSteps = (file: string, id: string, size: number) => {
@@ -361,6 +372,10 @@ describe("releasing the batch watch runner", () => {
       { rows: [{ ...tested, conclusion: "failure" }, installer, overlay], settled: true },
       { rows: [{ ...built, conclusion: "failure" }, tested], settled: true },
       { rows: [{ ...skipped, name: skippedWindows }], settled: true },
+      // This fork's hosted call: only the check's own skipped row ends it.
+      { rows: [built, tested, updateRow!], settled: false },
+      { rows: [built, tested, updateRow!, checkRow!], settled: true },
+      { rows: [built, testing, updateRow!, checkRow!], settled: false },
     ];
     for (const checks of [[], [{ ...code, status: "in_progress", conclusion: null }], [code]]) {
       for (const confirms of [[], [skipped]]) {

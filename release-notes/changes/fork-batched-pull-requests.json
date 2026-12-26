@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "fork-batched-pull-requests",
+      "reason": "How this fork's own changes are checked and merged: batched pull requests, a batch Windows check that stays on GitHub's machines, and the sync runbook."
+    }
+  ]
+}
