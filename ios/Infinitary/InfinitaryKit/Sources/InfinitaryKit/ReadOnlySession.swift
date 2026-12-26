@@ -165,6 +165,8 @@ import Observation
     public private(set) var homeTakesPictureSets = false
     /// The home takes a Crewmate tab line of pictures alone (`crewmate-tab-files`), so the record's steer box offers Photos.
     public private(set) var homeTakesCrewmateFiles = false
+    /// The home serves the thread beside a task's record (`task-thread`), so the record has a Thread tab.
+    public private(set) var homeHasTaskThread = false
     /// Whether the home answers a Crewmate tab read that names the transcript it holds (`crewmate-transcript-held`).
     public private(set) var homeHoldsTranscripts = false
     /// INF-5445 piece 2: each open card's unsent picks, the words in its field and its queued notes, which follow the
@@ -1258,6 +1260,7 @@ import Observation
             homeTakesChoiceAttachments = homeChanges.contains(PhoneContract.choiceAttachments)
             homeTakesPictureSets = homeChanges.contains(PhoneContract.pictureSets)
             homeTakesCrewmateFiles = homeChanges.contains(PhoneContract.crewmateTabFiles)
+            homeHasTaskThread = homeChanges.contains(PhoneContract.taskThread)
             homeHoldsTranscripts = homeChanges.contains(PhoneContract.crewmateTranscriptHeld)
             homeHearsShown = homeChanges.contains(PhoneContract.catchUpShown)
             homeTakesBack = homeChanges.contains(PhoneContract.takeBackMessage)
