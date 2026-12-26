@@ -76,7 +76,7 @@ extension PhoneCards {
         guard let id = front.taskID, let task = session.board?.tasks.first(where: { $0.id == id }) else {
             return .refused(No.noTask)
         }
-        let tabs = PhoneRecord.tabs(task).map(\.id)
+        let tabs = PhoneRecord.tabs(task, threaded: session.homeHasTaskThread).map(\.id)
         let shown = messageContext.recordShown.flatMap { $0.task == id ? $0 : nil }
             ?? PhoneMessageContext.RecordShown(task: id, tabs: tabs.isEmpty ? ["info"] : tabs, tab: "info")
         guard let tab = pick(shown) else { return .refused(No.noTab) }
