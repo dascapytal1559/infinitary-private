@@ -411,6 +411,8 @@ jobs:
       # Its fresh Windows 11 jobs start after a release's and before every
       # request's.
       queue: batch
+      # This fork has no fresh Windows 11 machine, so that check would wait for one forever (FORK.md).
+      hosted: true
 
   # Whether the batch changes the Android app, a phone generator or the Android
   # check itself, since the main version it left (scripts/affected-android.ts):
