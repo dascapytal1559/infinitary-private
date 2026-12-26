@@ -6,6 +6,7 @@ import { refuseUnlabelledAppCards } from "../../src/shared/appCards";
  * does raise takes a row in `APP_CARD_LABELS` instead of a line here.
  */
 const MADE_UP = [
+  "auth-any",
   "auth-restore",
   "c-",
   "card-app-asker",
@@ -21,6 +22,7 @@ const MADE_UP = [
   "card-unnamed",
   "fm-pull-merge",
   "host",
+  "task-sign-in",
 ];
 
 // Every app card a test raises with a button must have chosen Attention or
