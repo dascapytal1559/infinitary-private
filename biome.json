@@ -326,6 +326,8 @@
         "!tests/fork-change-log.test.ts",
         "!tests/fork-release-phone.test.ts",
         "!tests/fork-phone-power-check.test.ts",
+        "!tests/fork-phone-key.test.ts",
+        "!tests/fork-phone-tart.test.ts",
         "!tests/fork-image.test.ts",
         "!src/core/placed/startingApps.integration.test.ts",
         "!src/core/terminalStep/administratorRun.integration.test.ts",

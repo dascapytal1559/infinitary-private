@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "fork-phone-tart",
+      "reason": "Internal: keeps ZM4 quiet and out of idle sleep while a phone line virtual Mac runs there. Nothing in the app changes."
+    }
+  ]
+}

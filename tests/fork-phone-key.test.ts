@@ -17,7 +17,8 @@ const RUN_WORDS = [
   ...["--memory", "16384", "--boot-timeout", "300", "--image", "infinitary-lane"],
   ...["--guest-check", "30", "--tool-cache", "/Users/admin/tool-cache"],
 ];
-const overSsh = (words: string[]) => [".local/bin/runner-up", ...words].map((w) => `'${w}'`).join(" ");
+const overSsh = (words: string[]) =>
+  [".local/bin/runner-up", ...words].map((w) => `'${w}'`).join(" ");
 const RUN = overSsh(RUN_WORDS);
 
 function send(call: string | undefined) {
@@ -30,7 +31,11 @@ function send(call: string | undefined) {
   const run = spawnSync(SCRIPT, [], {
     cwd: home,
     encoding: "utf8",
-    env: { HOME: home, PATH: "/usr/bin:/bin", ...(call === undefined ? {} : { SSH_ORIGINAL_COMMAND: call }) },
+    env: {
+      HOME: home,
+      PATH: "/usr/bin:/bin",
+      ...(call === undefined ? {} : { SSH_ORIGINAL_COMMAND: call }),
+    },
   });
   const read = (path: string) => (existsSync(path) ? readFileSync(path, "utf8") : "");
   return {
