@@ -982,6 +982,7 @@ export function wakeTakenBy(
 /** The line a steer adds for its crewmate, naming the captain's messages behind it. */
 export function namedAsksLine(askIds: readonly string[]): string {
   if (!askIds.length) return "";
+  // i18n-exempt: a line served only to the crewmate's model
   return `\n\n[The captain's message behind this: ${askIds.join(", ")}. If it asks for cards of yours to go, close each with ${appTool("close_card")} naming it as ask_id.]`;
 }
 

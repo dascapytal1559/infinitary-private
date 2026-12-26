@@ -1361,21 +1361,34 @@ A decision its author marked as settled by the captain's reply (`settles`, `docs
 
 ### A card the captain asks to remove
 
-A card its author ends because the captain asked for it to go leaves their stack by itself, whether they asked in a card reply or in the main message box, and whether the card is removed or folded into another; every other ended card still waits for Close.
+A card its author ends because the captain asked for it to go leaves their stack by itself,
+whether they asked in a card reply or in the main message box,
+and whether the card is removed or folded into another;
+every other ended card still waits for Close.
 `close_card` names the asking message with exactly one of `answers_message`, the number of a card reply, and `ask_id`, the id of a main-box message.
 A fold may also pass `folded_into`, the card that now holds the content, which its author revises first.
-A main-box message passed to a crewmate reaches it through a steer that names it: the crewmate's copy of the steer ends with the ids (`named-asks`, `src/core/orchestrator/wakes.ts`), and the task's timeline shows the steer without them.
+A main-box message passed to a crewmate reaches it through a steer that names it:
+the crewmate's copy of the steer ends with the ids (`named-asks`,
+`src/core/orchestrator/wakes.ts`),
+and the task's timeline shows the steer without them.
 Whether the captain's words ask for a card to go is the author's judgment, and the host checks typed facts only (`foldRefusal`, `src/core/orchestrator/cardFold.ts`):
 
 - A card reply is the captain's, on a card of the author's own or on the card `folded_into` names, and written since the closed card opened.
-- A main-box message is the captain's, not taken back and sent since the closed card opened. For a crewmate, a steer that named it has passed it to the task; for the first mate, one of its turns has read it.
+- A main-box message is the captain's, not taken back and sent since the closed card opened.
+  For a crewmate, a steer that named it has passed it to the task; for the first mate, one of its turns has read it.
 - `folded_into` is another card, open and not put aside; one held until its author's turn ends counts as open.
 
 A wrong field, both message fields or `folded_into` alone is refused in words that say what passes, or to leave the fields out, and the card stays open.
 The fields answer nothing: the captain's message is still answered as any other is.
 
 The captain's words keep a card up, and the asking message never does.
-The card stays marked ended, and its author is told, when it holds anything they picked or typed and did not send, a reply of theirs written after the asking message, or an earlier reply of theirs, on this showing, whose newest has no answer.
+The card stays marked ended,
+and its author is told,
+when it holds anything they picked or typed and did not send,
+a reply of theirs written after the asking message,
+or an earlier reply of theirs,
+on this showing,
+whose newest has no answer.
 An older reply that was answered does not hold it.
 The draft is read before the card resolves, since resolving deletes it, and a Recommend defaults pick the captain never touched is not theirs (`CardDrafts.kept`).
 Otherwise `EndedCards` keeps nothing and the card leaves; its past card still reads "Withdrawn by its author", with the reason and the thread.
