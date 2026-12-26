@@ -22,18 +22,18 @@ import { wordedCardText, wordSaidBody } from "@shared/i18n/said";
 import type { ProjectSettingChange } from "@shared/projectFiles";
 import { projectRunbookId } from "@shared/runbooks";
 import { BATCH_CHECK_WORDS, CHECK_WORDS, REVIEW_WORDS, RUN_WATCH_WORDS } from "@shared/vocabulary";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
 import {
   SHORT_VALIDATION_MANIFEST,
   SHORT_VALIDATION_SECTION,
   screenReaderLookup,
   writeShortValidationRunbook,
 } from "../../../tests/helpers/cardSectionRunbook";
+import { freshDatabase } from "../../../tests/helpers/database";
 import { seedDelivery } from "../../../tests/helpers/taskDelivery";
 import type { WorkflowJobLine } from "../forge";
 import { readCardSections } from "../runbooks/cardSections";
 import { CardStore } from "../storage/cardStore";
-import { openInMemoryDatabase } from "../storage/db";
 import { seedTask } from "../tasks/seedTask";
 import { TaskService } from "../tasks/taskService";
 import { seedProject } from "../workspace/seedProject";
@@ -64,6 +64,16 @@ import { filledSections } from "./storySections";
  * request check finished at 7:25 PM, both device jobs then waited for a
  * phone Mac, and the iPhone job started at 8:52 PM.
  */
+const openedDbs: ReturnType<typeof freshDatabase>[] = [];
+function openDb() {
+  const db = freshDatabase();
+  openedDbs.push(db);
+  return db;
+}
+afterEach(() => {
+  while (openedDbs.length > 0) openedDbs.pop()?.close();
+});
+
 const HEAD = "5b69b7e32257d7e49adb27d02ea21019ca45d3f4";
 const EARLIER = "9c551a6d0b2f4e1a8c3d5b7e9f1a2c4e6b8d0f13";
 const RUN = 42_556_230_196;
@@ -102,7 +112,7 @@ describe("a merge card's requested runs (INF-3220)", () => {
     const queuedAt = Date.parse("2026-11-09T03:25:45Z");
     const iPhoneStarted = Date.parse("2026-11-09T04:52:30Z");
     let now = queuedAt;
-    const db = openInMemoryDatabase();
+    const db = openDb();
     const tasks = new TaskService({ db, strict: true, now: () => now });
     seedTask(tasks, { id: "t1", title: "Show the card's pictures", status: "completed" });
     seedDelivery(tasks, "t1", {
@@ -211,7 +221,7 @@ describe("a merge card's status line (INF-3709)", () => {
     ],
   };
   const strip = (review: Parameters<typeof seedDelivery>[2] = {}) => {
-    const db = openInMemoryDatabase();
+    const db = openDb();
     const tasks = new TaskService({ db, strict: true, now: () => now });
     seedTask(tasks, { id: "t1", title: "Show the card's pictures", status: "completed" });
     seedDelivery(tasks, "t1", {
@@ -343,7 +353,7 @@ describe("a merge card's status line (INF-3709)", () => {
 describe("a merge card's Approval state (INF-8759)", () => {
   const now = Date.parse("2026-11-30T18:00:00Z");
   const strip = (pullReview: Parameters<typeof seedDelivery>[2]["pullReview"]) => {
-    const tasks = new TaskService({ db: openInMemoryDatabase(), strict: true, now: () => now });
+    const tasks = new TaskService({ db: openDb(), strict: true, now: () => now });
     seedTask(tasks, { id: "t1", title: "Show the card's pictures", status: "completed" });
     seedDelivery(tasks, "t1", {
       mode: "direct-pr",
@@ -442,7 +452,7 @@ describe("a merge card's review draft (INF-8759 piece 2)", () => {
     reviewDraft?: { number: number; draft: boolean };
     pullReview?: Parameters<typeof seedDelivery>[2]["pullReview"];
   }) => {
-    const tasks = new TaskService({ db: openInMemoryDatabase(), strict: true, now: () => now });
+    const tasks = new TaskService({ db: openDb(), strict: true, now: () => now });
     seedTask(tasks, { id: "t1", title: "Show the card's pictures", status: "completed" });
     seedDelivery(tasks, "t1", {
       mode: "direct-pr",
@@ -542,7 +552,7 @@ describe("a merge card's review draft (INF-8759 piece 2)", () => {
 describe("a merge card's batch check for a change sent back before (INF-5097)", () => {
   const now = Date.parse("2026-11-19T09:00:00Z");
   const strip = () => {
-    const db = openInMemoryDatabase();
+    const db = openDb();
     const tasks = new TaskService({ db, strict: true, now: () => now });
     seedTask(tasks, { id: "t1", title: "Read dates with a time zone", status: "completed" });
     seedDelivery(tasks, "t1", {
@@ -611,7 +621,7 @@ describe("a merge card's batch check for a change waiting in line under the batc
   const now = new Date(2026, 11, 22, 12, 40).getTime();
   const startsAt = new Date(2026, 11, 22, 14, 5).getTime();
   const strip = () => {
-    const db = openInMemoryDatabase();
+    const db = openDb();
     const tasks = new TaskService({ db, strict: true, now: () => now });
     seedTask(tasks, { id: "t1", title: "Read dates with a time zone", status: "completed" });
     seedDelivery(tasks, "t1", {
@@ -660,7 +670,7 @@ describe("a merge card's strip in the reader's language", () => {
   const now = Date.parse("2026-12-23T18:00:00Z");
   const check = "Branch push · Code, build, affected tests and critical path (Linux)";
   const strip = () => {
-    const db = openInMemoryDatabase();
+    const db = openDb();
     const tasks = new TaskService({ db, strict: true, now: () => now });
     seedTask(tasks, {
       id: "t1",
@@ -746,7 +756,7 @@ describe("a Review finding card's strip", () => {
     "Manual request · Selected journeys (Linux; part 3/5)",
   ];
   const reading = () => {
-    const db = openInMemoryDatabase();
+    const db = openDb();
     const tasks = new TaskService({ db, strict: true, now: () => now });
     seedTask(tasks, {
       id: "builder",
@@ -919,7 +929,7 @@ describe("a merge card's section state", () => {
       assets: [],
     }) as ChangePresentation;
   const strip = (saved: ChangePresentation, runbooks?: CrewSupervisorOptions["runbooks"]) => {
-    const db = openInMemoryDatabase();
+    const db = openDb();
     const tasks = new TaskService({ db, strict: true, now: () => 0 });
     seedTask(tasks, { id: "t1", title: "Name the sign in button", status: "completed" });
     seedDelivery(tasks, "t1", { mode: "local-only", headSha: HEAD });
@@ -1023,7 +1033,7 @@ describe("a merge card's project files line", () => {
     head = HEAD,
     projectSettings?: ProjectSettingChange[],
   ) => {
-    const db = openInMemoryDatabase();
+    const db = openDb();
     const tasks = new TaskService({ db, strict: true, now: () => now });
     seedTask(tasks, {
       id: "t1",
@@ -1165,7 +1175,7 @@ describe("SettleFacts.strip per-target facts (issue #619)", () => {
   const NOW = Date.parse("2026-12-06T04:00:00Z");
 
   function setupRepoAndTasks() {
-    const db = openInMemoryDatabase();
+    const db = openDb();
     seedProject(db, {
       id: "repo-pr",
       path: "/tmp/meter",
@@ -1517,7 +1527,7 @@ describe("SettleFacts.strip per-target facts (issue #619)", () => {
 describe("a merge card's Lines cell", () => {
   const now = Date.parse("2026-12-08T20:00:00Z");
   const linesCell = (generated?: { added: number; deleted: number }) => {
-    const db = openInMemoryDatabase();
+    const db = openDb();
     const tasks = new TaskService({ db, strict: true, now: () => now });
     seedTask(tasks, { id: "t1", title: "Greet in French", status: "completed" });
     seedDelivery(tasks, "t1", {

@@ -10,9 +10,9 @@ import {
   queueStartedRefusal,
   UNQUEUED_ACTIVITY,
 } from "@shared/taskQueue";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
+import { freshDatabase } from "../../../tests/helpers/database";
 import { seedDelivery } from "../../../tests/helpers/taskDelivery";
-import { openInMemoryDatabase } from "../storage/db";
 import { RepoRegistry } from "../workspace/repoRegistry";
 import { seedProject } from "../workspace/seedProject";
 import { seedTask } from "./seedTask";
@@ -27,8 +27,18 @@ import { TaskService } from "./taskService";
  * assertion reads the record back through the service.
  */
 
+const openedDbs: ReturnType<typeof freshDatabase>[] = [];
+function openDb() {
+  const db = freshDatabase();
+  openedDbs.push(db);
+  return db;
+}
+afterEach(() => {
+  while (openedDbs.length > 0) openedDbs.pop()?.close();
+});
+
 function setup() {
-  const db = openInMemoryDatabase();
+  const db = openDb();
   seedProject(db, {
     id: "r1",
     name: "nimbus-api",
@@ -963,7 +973,7 @@ describe("the task graph (task-system P2)", () => {
     // INF-6536 finding 1's review: a started task restarting in another
     // repository keeps the captain's backlog, and the remote rule of a move.
     it("restarts started work in another repository back in line, or in the backlog when the backlog held it, and refuses a repository with no remote for a pull request", () => {
-      const db = openInMemoryDatabase();
+      const db = openDb();
       seedProject(db, {
         id: "r-app",
         name: "harbor-ledger",
@@ -1133,7 +1143,7 @@ describe("the task graph (task-system P2)", () => {
 
     // INF-61's F3: the captain's answer was to refuse, as a plan is refused.
     it("refuses to move a task asked to ship as a pull request into a project whose repository has no remote", () => {
-      const db = openInMemoryDatabase();
+      const db = openDb();
       seedProject(db, {
         id: "r1",
         name: "infinitary",

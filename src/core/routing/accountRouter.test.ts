@@ -1,9 +1,19 @@
 import type { QuotaSnapshotView } from "@shared/quota";
-import { describe, expect, it, vi } from "vitest";
-import { openInMemoryDatabase } from "../storage/db";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { freshDatabase } from "../../../tests/helpers/database";
 import { DecisionStore } from "../storage/decisionStore";
 import { type AccountPool, AccountSelector } from "./accountRouter";
 import type { PlacedWorkData } from "./placedWork";
+
+const openedDbs: ReturnType<typeof freshDatabase>[] = [];
+function openDb() {
+  const db = freshDatabase();
+  openedDbs.push(db);
+  return db;
+}
+afterEach(() => {
+  while (openedDbs.length > 0) openedDbs.pop()?.close();
+});
 
 const snapshot = (
   rows: { accountId: string; percent: number | undefined }[],
@@ -78,7 +88,7 @@ describe("AccountSelector", () => {
       pool: pool([{ id: "acct_a" }]),
       quota: { latest: () => latest },
       flagshipAccountId: () => null,
-      decisions: new DecisionStore(openInMemoryDatabase()),
+      decisions: new DecisionStore(openDb()),
     });
     const spent = selector.servingState();
     latest = reading(0);
@@ -95,7 +105,7 @@ describe("AccountSelector", () => {
       pool: pool([{ id: "acct_a" }]),
       quota: { latest: () => snapshot([{ accountId: "acct_a", percent }]) },
       flagshipAccountId: () => null,
-      decisions: new DecisionStore(openInMemoryDatabase()),
+      decisions: new DecisionStore(openDb()),
     });
     const terra = { provider: "openai-codex", id: "gpt-6.1-terra" };
     expect(selector.servesNow("acct_a", terra, null)).toBe(false);
@@ -137,7 +147,7 @@ describe("AccountSelector", () => {
       pool: pool([{ id: "acct_a" }, { id: "acct_b" }]),
       quota: { latest: () => view },
       flagshipAccountId: () => null,
-      decisions: new DecisionStore(openInMemoryDatabase()),
+      decisions: new DecisionStore(openDb()),
     });
     expect(
       await selector.selectForSpawn("task-1", "openai-codex", { model: "claude-opus-5-5" }),
@@ -151,7 +161,7 @@ describe("AccountSelector", () => {
   });
 
   it("selects the best-headroom account at spawn and records the decision", async () => {
-    const db = openInMemoryDatabase();
+    const db = openDb();
     const accounts = pool([{ id: "acct_a" }, { id: "acct_b" }]);
     const selector = new AccountSelector({
       pool: accounts,
@@ -177,7 +187,7 @@ describe("AccountSelector", () => {
   });
 
   it("binds only an account of the provider whose sign-in lists the routed model", async () => {
-    const db = openInMemoryDatabase();
+    const db = openDb();
     const accounts = pool([{ id: "acct_a" }, { id: "acct_b" }]);
     const selector = new AccountSelector({
       pool: accounts,
@@ -209,7 +219,7 @@ describe("AccountSelector", () => {
   });
 
   it("prefers an account whose list confirms the routed model over one with no list", async () => {
-    const db = openInMemoryDatabase();
+    const db = openDb();
     const accounts = pool([{ id: "acct_a" }, { id: "acct_b" }]);
     const selector = new AccountSelector({
       pool: accounts,
@@ -238,7 +248,7 @@ describe("AccountSelector", () => {
 
   // INF-443 piece 2: the record shows each account's reading and fate.
   it("saves every account's reading and what became of it", async () => {
-    const db = openInMemoryDatabase();
+    const db = openDb();
     const selector = new AccountSelector({
       pool: pool([{ id: "acct_a" }, { id: "acct_b" }, { id: "acct_c", enabled: false }]),
       quota: {
@@ -270,7 +280,7 @@ describe("AccountSelector", () => {
       pool: pool([]),
       quota: { latest: () => undefined },
       flagshipAccountId: () => null,
-      decisions: new DecisionStore(openInMemoryDatabase()),
+      decisions: new DecisionStore(openDb()),
     });
     expect(await selector.selectForSpawn("task-1", "openai-codex")).toBeUndefined();
   });
@@ -293,7 +303,7 @@ describe("AccountSelector", () => {
       pool: pool([{ id: "acct_fresh" }, { id: "acct_ending" }]),
       quota: { latest: () => view },
       flagshipAccountId: () => null,
-      decisions: new DecisionStore(openInMemoryDatabase()),
+      decisions: new DecisionStore(openDb()),
       now: () => at,
     });
     expect(await selector.selectForSpawn("task-1", "openai-codex", { model: "gpt-6-sol" })).toBe(
@@ -312,13 +322,13 @@ describe("AccountSelector", () => {
           ]),
       },
       flagshipAccountId: () => "acct_flag",
-      decisions: new DecisionStore(openInMemoryDatabase()),
+      decisions: new DecisionStore(openDb()),
     });
     expect(await selector.selectForSpawn("task-1", "openai-codex")).toBe("acct_b");
   });
 
   it("keeps a healthy recorded account at resume without a new decision", async () => {
-    const db = openInMemoryDatabase();
+    const db = openDb();
     const selector = new AccountSelector({
       pool: pool([{ id: "acct_a", connected: true }]),
       quota: { latest: () => undefined },
@@ -331,7 +341,7 @@ describe("AccountSelector", () => {
   });
 
   it("re-selects a sibling at resume when the recorded account is gone", async () => {
-    const db = openInMemoryDatabase();
+    const db = openDb();
     db.prepare(
       "INSERT INTO decisions (kind, task_id, provider, model, bucket, reasons_json, at) VALUES ('routing', ?, ?, ?, ?, ?, ?)",
     ).run("task-1", "openai-codex", "gpt-5.5", "medium", "[]", Date.now());
@@ -357,7 +367,7 @@ describe("AccountSelector", () => {
   });
 
   it("reports a change with no replacement when nothing can serve the resume", async () => {
-    const db = openInMemoryDatabase();
+    const db = openDb();
     const selector = new AccountSelector({
       pool: pool([]),
       quota: { latest: () => undefined },
@@ -377,7 +387,7 @@ describe("AccountSelector", () => {
  */
 describe("an account withheld from serving", () => {
   it("is skipped with its reason, and a withheld account elsewhere is named too", async () => {
-    const db = openInMemoryDatabase();
+    const db = openDb();
     const accounts = pool([
       { id: "acct_held", connected: true, withheld: "refused" },
       { id: "acct_ok", connected: true },
@@ -449,7 +459,7 @@ describe("selecting an account of a provider with no quota reading at all", () =
   }
 
   it("still binds one, and records that the choice had no headroom to compare", async () => {
-    const db = openInMemoryDatabase();
+    const db = openDb();
     const accounts = openRouterPool(["acct_or1", "acct_or2"]);
     const selector = new AccountSelector({
       pool: accounts,
@@ -505,7 +515,7 @@ describe("AccountSelector keeps to each account's Use on", () => {
           ]),
       },
       flagshipAccountId: () => flagship,
-      decisions: new DecisionStore(openInMemoryDatabase()),
+      decisions: new DecisionStore(openDb()),
       projectOf: (taskId) => projects[taskId] ?? null,
     });
 
@@ -565,7 +575,7 @@ describe("AccountSelector keeps to each account's Use on", () => {
         { accountId: "pro", models: [{ provider: "openai-codex", id: "gpt-5.5" }] },
       ],
       flagshipAccountId: () => null,
-      decisions: new DecisionStore(openInMemoryDatabase()),
+      decisions: new DecisionStore(openDb()),
       projectOf: (taskId) => projects[taskId] ?? null,
     });
     expect(accounts.servesProject("openai-codex", "task-other", "gpt-6.1-sol")).toBe(false);
@@ -635,7 +645,7 @@ describe("AccountSelector keeps to each account's Use on", () => {
   // account and says Use on is why, so the reopen waits instead of opening accountless; one
   // whose provider's account is merely off is not Use on's to wait for.
   it("binds no account at resume once Use on leaves the project its last serving account, and says so", async () => {
-    const db = openInMemoryDatabase();
+    const db = openDb();
     for (const task of ["task-other", "task-acme"])
       db.prepare(
         "INSERT INTO decisions (kind, task_id, provider, model, bucket, reasons_json, at) VALUES ('routing', ?, ?, ?, ?, ?, ?)",
@@ -673,7 +683,7 @@ describe("AccountSelector keeps to each account's Use on", () => {
         pool: pool([{ id: "flag" }]),
         quota: { latest: () => snapshot([{ accountId: "flag", percent }]) },
         flagshipAccountId: () => "flag",
-        decisions: new DecisionStore(openInMemoryDatabase()),
+        decisions: new DecisionStore(openDb()),
       });
     const below = await accounts(12).pickForSpawn("q-1", "openai-codex");
     expect(below.accountId).toBe("flag");

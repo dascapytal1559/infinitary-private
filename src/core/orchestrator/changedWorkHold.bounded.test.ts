@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
+import { freshDatabase } from "../../../tests/helpers/database";
 import { standingApproval } from "../../../tests/helpers/settleHarness";
 import { seedDelivery } from "../../../tests/helpers/taskDelivery";
-import { openInMemoryDatabase } from "../storage/db";
 import type { MergeAuthorization } from "../storage/taskRecordTypes";
 import { seedTask } from "../tasks/seedTask";
 import { TaskService } from "../tasks/taskService";
@@ -132,57 +132,61 @@ describe("a changed-work end of a kept merge approval", () => {
         for (const question of QUESTION) {
           for (const end of ENDS) {
             cases++;
-            const db = openInMemoryDatabase();
-            const project = seedProject(db, {
-              id: "meter",
-              name: "meter",
-              path: "/projects/meter",
-              autonomy: autonomy.merges,
-            });
-            const tasks = new TaskService({
-              db,
-              repos: { get: (id) => (id === project.id ? project : undefined) },
-              now: () => 1_000,
-            });
-            const task = seedTask(tasks, {
-              id: "meter-fix",
-              title: "Ship the meter",
-              status: "running",
-              repoId: project.id,
-              shape: {
-                kind: "implement",
-                ...(autonomy.setBy === "task" ? { autonomy_ask: autonomy.merges } : {}),
-              },
-            });
-            seedDelivery(tasks, task.id, { mergeAuthorization: approvalFor(issuer, end) });
-            endApproval(tasks, task.id, end, question);
-            const delivery = tasks.get(task.id)?.delivery;
-            const status = delivery?.mergeAuthorization?.status;
-            const held = mergeHold(delivery) !== undefined;
-            const directions = !autonomy.merges && autonomy.setBy === "project" && question;
-            const expected = end === "guidance-changed" || (!autonomy.merges && !directions);
-            const note =
-              end === "guidance-changed"
-                ? undefined
-                : autonomy.merges
-                  ? "keptEndedChangedSelf"
-                  : directions
-                    ? "keptEndedChangedDirections"
-                    : "keptEndedChanged";
-            const said = tasks
-              .timeline(task.id)
-              .map((event) => (event.data?.said as { m?: string } | undefined)?.m)
-              .filter((m) => m?.startsWith("keptEnded"));
-            if (!held) unheld++;
-            if (!held && directions) asked++;
-            const label = `${issuer} approval, autonomy ${autonomy.merges ? "on" : "off"} set by the ${autonomy.setBy}, merge question ${question ? "on" : "off"}, ${end}`;
-            if (status !== "invalidated" || held !== expected) {
-              wrong.push(
-                `${label}: expected ${expected ? "a hold" : "no hold"} on an ended approval, got ${status} with ${held ? "a hold" : "no hold"}`,
-              );
+            const db = freshDatabase();
+            try {
+              const project = seedProject(db, {
+                id: "meter",
+                name: "meter",
+                path: "/projects/meter",
+                autonomy: autonomy.merges,
+              });
+              const tasks = new TaskService({
+                db,
+                repos: { get: (id) => (id === project.id ? project : undefined) },
+                now: () => 1_000,
+              });
+              const task = seedTask(tasks, {
+                id: "meter-fix",
+                title: "Ship the meter",
+                status: "running",
+                repoId: project.id,
+                shape: {
+                  kind: "implement",
+                  ...(autonomy.setBy === "task" ? { autonomy_ask: autonomy.merges } : {}),
+                },
+              });
+              seedDelivery(tasks, task.id, { mergeAuthorization: approvalFor(issuer, end) });
+              endApproval(tasks, task.id, end, question);
+              const delivery = tasks.get(task.id)?.delivery;
+              const status = delivery?.mergeAuthorization?.status;
+              const held = mergeHold(delivery) !== undefined;
+              const directions = !autonomy.merges && autonomy.setBy === "project" && question;
+              const expected = end === "guidance-changed" || (!autonomy.merges && !directions);
+              const note =
+                end === "guidance-changed"
+                  ? undefined
+                  : autonomy.merges
+                    ? "keptEndedChangedSelf"
+                    : directions
+                      ? "keptEndedChangedDirections"
+                      : "keptEndedChanged";
+              const said = tasks
+                .timeline(task.id)
+                .map((event) => (event.data?.said as { m?: string } | undefined)?.m)
+                .filter((m) => m?.startsWith("keptEnded"));
+              if (!held) unheld++;
+              if (!held && directions) asked++;
+              const label = `${issuer} approval, autonomy ${autonomy.merges ? "on" : "off"} set by the ${autonomy.setBy}, merge question ${question ? "on" : "off"}, ${end}`;
+              if (status !== "invalidated" || held !== expected) {
+                wrong.push(
+                  `${label}: expected ${expected ? "a hold" : "no hold"} on an ended approval, got ${status} with ${held ? "a hold" : "no hold"}`,
+                );
+              }
+              if (note && said.at(-1) !== note)
+                wrong.push(`${label}: expected the note ${note}, got ${said.at(-1) ?? "none"}`);
+            } finally {
+              db.close();
             }
-            if (note && said.at(-1) !== note)
-              wrong.push(`${label}: expected the note ${note}, got ${said.at(-1) ?? "none"}`);
           }
         }
       }

@@ -1,11 +1,11 @@
 import { join } from "node:path";
 import type { ResourceObservation } from "@shared/resources";
-import { afterAll, describe, expect, it } from "vitest";
+import { afterAll, afterEach, beforeEach, describe, expect, it } from "vitest";
+import { freshDatabase } from "../../../tests/helpers/database";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { ComputerLoads } from "../placed/computerLoads";
 import { workLoadLine } from "../placed/loadLine";
 import { type ProcessReading, processesFromPs } from "../placed/processResources";
-import { openInMemoryDatabase } from "../storage/db";
 import { keptLoadRunInEvent, keptLoadRunOf } from "./keptLoadRuns";
 import { seedTask } from "./seedTask";
 import { TaskService } from "./taskService";
@@ -185,9 +185,17 @@ async function check(tasks: TaskService, sequence: readonly Step[], index: numbe
 // Split by the first three steps, so each test checks 43 sequences within the
 // unit cohort's own time limit (docs/test-cohorts.md).
 describe(`every heavy run that ends on a computer is kept on its task exactly once, in every order of its six steps up to ${BOUND} long`, () => {
-  const tasks = new TaskService({ db: openInMemoryDatabase(), strict: true });
+  let db: ReturnType<typeof freshDatabase>;
+  let tasks: TaskService;
   let index = 0;
   let runs = 0;
+  beforeEach(() => {
+    db = freshDatabase();
+    tasks = new TaskService({ db, strict: true });
+  });
+  afterEach(() => {
+    db.close();
+  });
   afterAll(() => {
     // 1 + 6 + 36 + 216 + 1296 + 7776 sequences, with every run that ended among them.
     expect(index).toBe(9331);

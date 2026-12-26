@@ -1,10 +1,10 @@
 import { BATCH_STATUS_WORDS } from "@shared/batches";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { freshDatabase } from "../../../tests/helpers/database";
 import { seedDelivery } from "../../../tests/helpers/taskDelivery";
 import { LEFT_OUT_WORDS } from "../batches/combine";
 import type { ForgeReadiness } from "../forge";
 import { REQUEST_QUIET_MS } from "../session/requestLimit";
-import { openInMemoryDatabase } from "../storage/db";
 import { InboxStore } from "../storage/inboxStore";
 import type { MergeWait } from "../storage/taskRecords";
 import { seedTask } from "../tasks/seedTask";
@@ -37,11 +37,16 @@ import { renderWake, type TypedWake } from "./wakes";
 
 const HEAD = "cafe0001feedbeef";
 const minutes = (n: number) => n * 60_000;
+const openedDbs: ReturnType<typeof freshDatabase>[] = [];
+afterEach(() => {
+  while (openedDbs.length > 0) openedDbs.pop()?.close();
+});
 
 function setup(extra: Partial<CheckWatcherHost> = {}) {
   let now = 1_000_000;
   const clock = () => now;
-  const db = openInMemoryDatabase();
+  const db = freshDatabase();
+  openedDbs.push(db);
   const tasks = new TaskService({ db, strict: true, now: clock });
   const inbox = new InboxStore(db, { now: clock });
   seedTask(tasks, { id: "t1", title: "Ship it", status: "completed", branch: "fm/task-t1" });
