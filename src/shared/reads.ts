@@ -606,6 +606,7 @@ export const readCatalog = {
         taskIdOf(event) === args.id,
       pushes: ["inf:cards"],
     },
+    // i18n-exempt: served to a model that writes a panel
     description: "What the captain and the crewmate said about one task, newest first.",
   }),
   // What the crewmate is writing in its running turn, before its session holds it.
