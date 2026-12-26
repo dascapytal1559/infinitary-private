@@ -14,14 +14,14 @@ import { Markdown } from "./markdown";
 // - drawing it loses none of its words.
 
 const drawn = (source: string) => renderToStaticMarkup(<Markdown source={source} />);
-/** A runbook's file, its https links drawn as Settings draws them. */
+/** A runbook's file, whose page takes links into `docs/` and refuses the rest. */
 const asFile = (source: string) =>
   renderToStaticMarkup(
     <Markdown
       source={source}
       file
       link={(address, words) =>
-        address.startsWith("https://") ? <a href={address}>{words}</a> : null
+        address.startsWith("docs/") ? <a href={address}>{words}</a> : null
       }
     />,
   );
@@ -235,26 +235,26 @@ describe("a rule's drawn body", () => {
     expect(
       asFile(
         [
-          "*Source:* [the `STRATEGY.md` page](https://example.com/s_(2)), *under **Taste***.",
+          "*Source:* [the `STRATEGY.md` page](docs/strategy_(2).md), *under **Taste***.",
           "---",
           "",
           "- Raw notes: [posts](kun-sources/posts.md), `a*b*c`, src/*.ts and *.md",
-          "- 2 * 3 * 4, ![a chart](https://example.com/chart.png)",
+          "- 2 * 3 * 4, ![a chart](docs/chart.png)",
         ].join("\n"),
       ),
     ).toBe(
       inside(
-        '<p><em>Source:</em> <a href="https://example.com/s_(2)">the <code>STRATEGY.md</code> page</a>, ' +
+        '<p><em>Source:</em> <a href="docs/strategy_(2).md">the <code>STRATEGY.md</code> page</a>, ' +
           "<em>under <strong>Taste</strong></em>.</p><hr/>" +
           "<ul><li>Raw notes: [posts](kun-sources/posts.md), <code>a*b*c</code>, src/*.ts and *.md</li>" +
-          "<li>2 * 3 * 4, ![a chart](https://example.com/chart.png)</li></ul>",
+          "<li>2 * 3 * 4, ![a chart](docs/chart.png)</li></ul>",
       ),
     );
   });
 
   it("keeps a rule's links, single stars and dashes as its writer typed them", () => {
-    expect(drawn("*Never* open [this](https://example.com).\n\n---")).toBe(
-      inside("<p>*Never* open [this](https://example.com).</p><p>---</p>"),
+    expect(drawn("*Never* open [this](docs/orders.md).\n\n---")).toBe(
+      inside("<p>*Never* open [this](docs/orders.md).</p><p>---</p>"),
     );
   });
 
