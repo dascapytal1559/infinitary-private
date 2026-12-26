@@ -1220,6 +1220,9 @@ describe("Infinitary's own notes on an update launch (#656)", () => {
         },
       );
       expect(await phone.invoke("inf:devices:push", [pushes])).toEqual({ kept: true });
+      // Every card, since a computer on Urgent cards only, the default, is quiet
+      // about any note, What's new included.
+      await core.dispatch("inf:settings:notifications:set", [true, "every"]);
       await phone.close();
       await connection.close();
       await core.dispose();
@@ -1228,7 +1231,7 @@ describe("Infinitary's own notes on an update launch (#656)", () => {
     const before = posted.length;
 
     // The update: this launch runs 9.9.9 and carries its notes; Notifications
-    // is on and no window is in front, as when the app starts.
+    // is on for every card and no window is in front, as when the app starts.
     lastOpened(userDataDir);
     process.env.INFINITARY_RELEASE_NOTES_DIR = notesDir;
     const shell = fakeHost(userDataDir);
