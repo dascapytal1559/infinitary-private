@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "typed-message-retry-own-card",
+      "kind": "fix",
+      "title": "Fewer false missed-message notices",
+      "body": "When the app asks your first mate again about a message you typed outside a card, it now asks for a card of its own, so an answer is less likely to end in a missed-message notice.",
+      "area": "fork",
+      "noPicture": "The build's note shows no pictures.",
+      "noDocsSite": "The fork publishes no help site.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

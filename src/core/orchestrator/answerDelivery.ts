@@ -191,7 +191,7 @@ export const ANSWER_ONLY_REFUSED_TOOLS: ReadonlySet<string> = new Set([
 ]);
 
 export const ANSWER_ONLY_REFUSAL =
-  "This turn only shows the captain the answer they are missing. Starting, steering, stopping or closing work and changing settings are not available now: show the answer with emit_card and answering true (or answer in the card's thread) or link the task that took the work over with link_tasks.";
+  "This turn only shows the captain the answer they are missing. Starting, steering, stopping or closing work and changing settings are not available now: show the answer with emit_card and answering true (or, when they typed under a card, answer in that card's thread) or link the task that took the work over with link_tasks.";
 
 /**
  * The crewmate step's one ask (INF-1610, docs/task-capture.md "How a
