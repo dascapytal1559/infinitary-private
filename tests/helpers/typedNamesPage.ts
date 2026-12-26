@@ -96,6 +96,11 @@ export async function hostNodes(
       const answers: Record<string, unknown> = {
         "Accessibility.getFullAXTree": { nodes: shown.tree },
         "DOMSnapshot.captureSnapshot": shown.snapshot,
+        // Both recordings are of an ordinary screen, whose pixels are the page's own.
+        "Page.getLayoutMetrics": {
+          visualViewport: { clientWidth: 1280 },
+          cssVisualViewport: { clientWidth: 1280 },
+        },
         "DOM.getFrameOwner": { backendNodeId: SHOP.owner },
         "Page.getFrameTree": { frameTree: { frame: { id: "top", url: "https://pay.example/" } } },
       };

@@ -2,7 +2,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
 import { createRequire } from "node:module";
 import { join, resolve } from "node:path";
-import { expect, test } from "@playwright/test";
+import { expect, type TestInfo, test } from "@playwright/test";
 import type { CrewmateBrowser, TaskBrowsers } from "../../src/core/browser/taskBrowsers";
 import { TASK_BROWSER_PAGE } from "../../src/shared/taskBrowser";
 import { scratchDir } from "../helpers/scratchDirs";
@@ -38,10 +38,18 @@ onmouseup=()=>{if(from<0)return;cancelAnimationFrame(next);put.textContent='${na
 // This journey exercises the real core delegate and Electron host inside the
 // hermetic launcher, not a stand-in. The small bundle is test-only and gives
 // the test no new production IPC or model tool.
-test("guarded browser actions use real input and photograph one element", async ({
-  browserName,
-}, info) => {
-  void browserName;
+// Both screens run on every computer (INF-1077): the browser gives some places
+// in the screen's pixels, so a fault at 2x never shows on Linux's 1x screen.
+for (const deviceScaleFactor of [1, 2]) {
+  test(`guarded browser actions use real input and photograph one element at ${deviceScaleFactor}x`, async ({
+    browserName,
+  }, info) => {
+    void browserName;
+    await guardedActions(info, deviceScaleFactor);
+  });
+}
+
+async function guardedActions(info: TestInfo, deviceScaleFactor: number): Promise<void> {
   test.setTimeout(120_000);
   const dir = scratchDir("infinitary-browser-actions-");
   const require = createRequire(import.meta.url);
@@ -78,9 +86,12 @@ test("guarded browser actions use real input and photograph one element", async 
   if (!address || typeof address === "string") throw new Error("no site address");
   port = address.port;
   const url = `http://127.0.0.1:${port}/`;
-  const launched = await launchApp();
+  const launched = await launchApp({ deviceScaleFactor });
   const transcript: string[] = [];
-  const evidence = process.env.FM_ACTION_EVIDENCE ?? info.outputPath("pictures");
+  const evidence = join(
+    process.env.FM_ACTION_EVIDENCE ?? info.outputPath("pictures"),
+    `${deviceScaleFactor}x`,
+  );
   try {
     await launched.app.evaluate(
       async ({ app }, input) => {
@@ -208,4 +219,4 @@ test("guarded browser actions use real input and photograph one element", async 
     await launched.close();
     await closeSite(server);
   }
-});
+}
