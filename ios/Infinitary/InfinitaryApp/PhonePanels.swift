@@ -214,7 +214,7 @@ import SwiftUI
             return .null
         }
         host.onEscape = escaped
-        host.setState(collapsed: false, shown: true)
+        host.setState(collapsed: false, shown: true, active: active)
         knowledgeHost = host
         return host
     }
@@ -394,6 +394,7 @@ import SwiftUI
         for (id, host) in hosts { host.setState(collapsed: folded.contains(id), shown: visible && !offForFocus(id), active: active) }
         // A card's page runs while it shows on Home; it never folds.
         for host in cardHosts.values { host.setState(collapsed: false, shown: homeVisible, active: active) }
+        knowledgeHost?.setState(collapsed: false, shown: true, active: active)
     }
 
     /// A button in a panel's status mark, sent once as the desktop's details send it: Retry lifts a stop, Update panel
