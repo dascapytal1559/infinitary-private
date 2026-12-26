@@ -35,6 +35,32 @@ public struct PhoneSaid: Decodable, Equatable, Sendable {
 /// The catalog's words on the phone (docs/i18n.md, "On the phone"): the Apple string files the message compiler
 /// writes into this package, worded in the phone's language, and the Mac's saved facts worded from them.
 public enum PhoneWords {
+    struct MessageTable: Decodable, Sendable {
+        let fills: [String: [String]]
+        let counts: [String: String]
+    }
+
+    // Decoded lazily once on first saved-fact read; keeping the 10,000+ entry table out of Swift source avoids
+    // multi-gigabyte release compiler spikes while leaving `PhoneMessages.*` zero-overhead when no fact is worded.
+    private static let table: MessageTable = loadTable(from: .module)
+
+    static func loadTable(from bundle: Bundle) -> MessageTable {
+        guard let url = bundle.url(forResource: "PhoneMessageFills.generated", withExtension: "json"),
+              let data = try? Data(contentsOf: url),
+              let decoded = try? JSONDecoder().decode(MessageTable.self, from: data) else {
+            return MessageTable(fills: [:], counts: [:])
+        }
+        return decoded
+    }
+
+    static var resourceBundle: Bundle { .module }
+
+    /// What each message fills, its count included, in the order its Apple format numbers them: the Mac's `MESSAGE_FILLS`.
+    static var fills: [String: [String]] { table.fills }
+
+    /// The fill whose count picks each plural message's form.
+    static var counts: [String: String] { table.counts }
+
     /// The language the phone words the catalog in: the string files' language iOS chose for this phone.
     public static var language: String { Bundle.module.preferredLocalizations.first ?? "en" }
 

@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "phone-words-table-json",
+      "reason": "Move PhoneWords.fills and PhoneWords.counts from Swift source into a generated JSON resource in InfinitaryKit to cut iOS release compiler memory; no user-visible change."
+    }
+  ]
+}

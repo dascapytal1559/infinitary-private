@@ -151,4 +151,63 @@ struct PhoneWordsTests {
         #expect(try card(french).endedLine == "Votre second a terminé cette carte : The crewmate answered it under its own card. Rien n’y attend plus de vous.")
         #expect(try card(nil).endedLine == nil)
     }
+
+    /// Goal: PhoneWords.fills and PhoneWords.counts load from PhoneMessageFills.generated.json and word every message
+    /// identically across all shipped languages.
+    @Test func loadsFillsAndCountsFromBundledJsonAcrossAllShippedLanguages() throws {
+        let fills = PhoneWords.fills
+        let counts = PhoneWords.counts
+        #expect(fills.count > 10_000)
+        #expect(counts.count > 300)
+
+        let resourceDir = try #require(PhoneWords.resourceBundle.resourceURL)
+        let lprojURLs = try FileManager.default.contentsOfDirectory(
+            at: resourceDir,
+            includingPropertiesForKeys: nil
+        ).filter { $0.pathExtension == "lproj" }.sorted { $0.lastPathComponent < $1.lastPathComponent }
+        #expect(lprojURLs.count >= 14)
+
+        for lprojURL in lprojURLs {
+            let tag = lprojURL.deletingPathExtension().lastPathComponent
+            let bundle = try #require(Bundle(url: lprojURL), "Missing lproj bundle for \(tag)")
+            let stringsURL = lprojURL.appendingPathComponent("Localizable.strings")
+            let stringsDictURL = lprojURL.appendingPathComponent("Localizable.stringsdict")
+            let plain = try #require(NSDictionary(contentsOf: stringsURL) as? [String: String], "Unreadable Localizable.strings for \(tag)")
+            let plurals = try #require(NSDictionary(contentsOf: stringsDictURL) as? [String: Any], "Unreadable Localizable.stringsdict for \(tag)")
+            let allKeys = Set(plain.keys).union(plurals.keys)
+            #expect(allKeys == Set(fills.keys), "Key set mismatch between JSON fills and \(tag).lproj")
+            if tag == "en" {
+                #expect(Set(plurals.keys) == Set(counts.keys), "Plural key set mismatch between JSON counts and en.lproj")
+            }
+
+            let locale = Locale(identifier: tag)
+            for (id, blanks) in fills {
+                // Use Int for the plural selector when the language's stringsdict owns the key; a plain strings entry
+                // uses %@ for all placeholders.
+                let selector = plurals[id] != nil ? counts[id] : nil
+                let args: [CVarArg] = blanks.map { blank -> CVarArg in
+                    blank == selector ? 2 : "‹\(blank)›"
+                }
+                let template = bundle.localizedString(forKey: id, value: "__MISSING__", table: nil)
+                #expect(template != "__MISSING__", "Missing localized string for \(id) in \(tag)")
+                let formatted = String(format: template, locale: locale, arguments: args)
+                #expect(!formatted.isEmpty, "Empty formatted message for \(id) in \(tag)")
+            }
+        }
+    }
+
+    /// Goal: if a target cannot find PhoneMessageFills.generated.json, PhoneWords must not crash and saved-fact callers
+    /// fall back to the saved English words instead of losing text.
+    @Test func fallsBackCleanlyWhenFillsResourceIsMissing() throws {
+        let emptyDir = FileManager.default.temporaryDirectory.appendingPathComponent("empty-bundle-\(UUID().uuidString).bundle")
+        try FileManager.default.createDirectory(at: emptyDir, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: emptyDir) }
+        let emptyBundle = try #require(Bundle(url: emptyDir))
+        let table = PhoneWords.loadTable(from: emptyBundle)
+        #expect(table.fills.isEmpty)
+        #expect(table.counts.isEmpty)
+        // Direct PhoneMessages calls do not depend on fills/counts, and line() falls back to saved English on unknown keys.
+        #expect(!PhoneMessages.phoneCommonCancel().isEmpty)
+        #expect(PhoneWords.line("Saved fallback words", said: PhoneSaid(m: "notInTheCatalog"), here: false, home: nil) == "Saved fallback words")
+    }
 }

@@ -6,6 +6,7 @@ import {
   compileCatalogs,
   glossaryProblems,
   layoutProblems,
+  PHONE_FILLS_PATH,
   PHONE_INFO_PLIST,
   PHONE_MESSAGES_PATH,
   readCatalogs,
@@ -201,6 +202,29 @@ describe("the phone's own messages", () => {
     const { output, phone } = compileCatalogs({ en: english }, infoPlist);
     expect(phone[PHONE_MESSAGES_PATH]).toContain("func `phoneCommonCancel`()");
     expect(output).not.toContain("phoneCommonCancel");
+  });
+
+  // Goal: PhoneWords.fills and PhoneWords.counts live in a generated JSON resource (one key per line in name order)
+  // while PhoneMessages functions stay in PhoneMessages.generated.swift.
+  it("writes PhoneWords fills and counts to a name-ordered JSON resource outside PhoneMessages.generated.swift", () => {
+    const { phone } = compileCatalogs({ en: english }, infoPlist);
+    const swift = phone[PHONE_MESSAGES_PATH] ?? "";
+    expect(swift).not.toContain("static let fills:");
+    expect(swift).not.toContain("static let counts:");
+    const raw = phone[PHONE_FILLS_PATH] ?? "";
+    const parsed = JSON.parse(raw) as {
+      fills: Record<string, string[]>;
+      counts: Record<string, string>;
+    };
+    const fillKeys = Object.keys(parsed.fills);
+    expect(fillKeys.length).toBe(Object.keys(catalog).length);
+    expect(fillKeys).toEqual([...fillKeys].sort((a, b) => (a < b ? -1 : a > b ? 1 : 0)));
+    expect(parsed.fills.fileCancel).toEqual(["name"]);
+    expect(parsed.counts.composerLines).toBe("count");
+    // One key per line so concurrent catalog edits merge cleanly.
+    const lines = raw.split("\n");
+    expect(lines.some((line) => line.trim().startsWith('"fileCancel": ["name"]'))).toBe(true);
+    expect(lines.some((line) => line.trim().startsWith('"composerLines": "count"'))).toBe(true);
   });
 
   it("word each permission prompt in InfoPlist.strings, and refuse an Info.plist that drifted from the catalog", () => {

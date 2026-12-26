@@ -3,7 +3,7 @@ import { appendFileSync, mkdirSync, readdirSync, readFileSync, writeFileSync } f
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
-import { PHONE_MESSAGES_PATH } from "./generate-messages.ts";
+import { PHONE_FILLS_PATH, PHONE_MESSAGES_PATH } from "./generate-messages.ts";
 import { HOST_MODULES, hostCodeReach } from "./phone-card-modules.ts";
 import { PACKAGE_TEST_FIXTURES, PART_OWNERS, phoneFileOwners } from "./phone-part-owners.ts";
 import { commentOnly } from "./source-comments.ts";
@@ -251,7 +251,7 @@ const PHONE_STRINGS = /^ios\/Infinitary\/InfinitaryKit\/Sources\/InfinitaryKit\/
 // The hosts scripts/generate-phone-cards.ts bundles.
 const PHONE_HOSTS = /^ios\/Infinitary\/InfinitaryApp\/CardAssets\/\w+Host\.generated\.js$/;
 export const phoneWordsFile = (path: string) =>
-  path === PHONE_MESSAGES_PATH || PHONE_STRINGS.test(path) || PHONE_HOSTS.test(path);
+  path === PHONE_MESSAGES_PATH || path === PHONE_FILLS_PATH || PHONE_STRINGS.test(path) || PHONE_HOSTS.test(path);
 
 /**
  * The message each changed line of a phone words file words, "" for a blank or comment line, undefined for a line
@@ -263,7 +263,7 @@ function wordsLines(path: string, text: string, changed: readonly number[]): (st
   return changed.map((line) => {
     const at = lines[line - 1]?.trim() ?? "";
     if (quietLine(at)) return "";
-    if (path === PHONE_MESSAGES_PATH)
+    if (path === PHONE_MESSAGES_PATH || path === PHONE_FILLS_PATH)
       return /^public static func `?(\w+)`?\(/.exec(at)?.[1] ?? /^"(\w+)": /.exec(at)?.[1];
     if (!path.endsWith("dict")) return /^"(\w+)" = /.exec(at)?.[1];
     // A plural message is the dictionary after its name, two spaces in.
