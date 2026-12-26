@@ -13,7 +13,16 @@ const card = {
     {
       id: "password",
       label: "Run with password",
-      effect: { kind: "host", op: PASSWORD_STEP_OP, arg: "{}" },
+      effect: {
+        kind: "host",
+        op: PASSWORD_STEP_OP,
+        arg: JSON.stringify({
+          task: "task-1",
+          generation: 1,
+          pass: "0b0f6f0e-6f0a-4a55-9c38-0d6f6a3c1f52",
+          computers: [{ id: "this-mac", name: "Studio" }],
+        }),
+      },
     },
     {
       id: "run-in-terminal",

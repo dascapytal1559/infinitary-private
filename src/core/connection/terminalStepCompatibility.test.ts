@@ -44,7 +44,8 @@ const cards = [
 
 // INF-197's approved plan (src/shared/contract-changes/administrator-step.md): only a Mac window or
 // a phone draws the password button, and a window from before the change reads the command with sudo.
-const administratorCard = () => {
+const NAMES: Record<string, string> = { "this-mac": "Studio", "dev-1": "Build box" };
+const administratorCard = (on = ["dev-1"]) => {
   const card = requiredActionCard(
     "task-1",
     {
@@ -61,7 +62,7 @@ const administratorCard = () => {
             criterion: "It exits with status 0.",
             prerequisites: [],
             completion: { kind: "terminal" },
-            terminal: { command: "xcodebuild -runFirstLaunch", on: ["dev-1"], administrator: true },
+            terminal: { command: "xcodebuild -runFirstLaunch", on, administrator: true },
           },
         },
       ],
@@ -72,7 +73,10 @@ const administratorCard = () => {
       activatedAt: 1,
     },
     10,
-    { filedFrom: () => "INF-1", passwordComputers: () => [{ id: "dev-1", name: "Build box" }] },
+    {
+      filedFrom: () => "INF-1",
+      passwordComputers: (named) => named.map((id) => ({ id, name: NAMES[id] ?? id })),
+    },
   );
   return [card];
 };
@@ -186,10 +190,20 @@ describe("which windows draw the password field", () => {
     ]);
   });
 
-  // That window has Run over SSH, so the password stays one way.
-  it("gives a Mac window on another computer no password button", () => {
-    const read = terminalStepFor(administratorCard(), window("macos", false));
-    expect(ids(read)?.map(([id]) => id)).not.toContain("run-with-password");
+  // The captain's choice (INF-912): one way per card in another computer's window, Run over SSH.
+  // SSH reaches only the first mate's computer, so a step that does not name it had no way left
+  // there (INF-1021) and keeps the field.
+  it("gives a Mac window on another computer the button only on a step that does not name the first mate's computer", () => {
+    const offers = (system: "macos" | "windows", on: string[]) =>
+      ids(terminalStepFor(administratorCard(on), window(system, false)))?.some(
+        ([id]) => id === "run-with-password",
+      );
+    expect({
+      linkedOnly: offers("macos", ["dev-1"]),
+      homeOnly: offers("macos", ["this-mac"]),
+      both: offers("macos", ["dev-1", "this-mac"]),
+      linkedOnlyOnWindows: offers("windows", ["dev-1"]),
+    }).toEqual({ linkedOnly: true, homeOnly: false, both: false, linkedOnlyOnWindows: false });
   });
 });
 
