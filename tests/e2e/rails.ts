@@ -156,6 +156,19 @@ export function pressDrawnRow(page: Page, key: string, within?: string): Promise
     );
 }
 
+const SHOW_PANELS = "[data-rail-tab]";
+
+/**
+ * Brings back the side panels a shown card folds, with a click on its edge
+ * tab. It waits for the tab, so a journey whose card folds them a moment
+ * after it opens, as a started task's record does, calls it straight away.
+ */
+export async function showPanels(page: Page): Promise<void> {
+  const tabs = page.locator(SHOW_PANELS);
+  await tabs.first().click();
+  await expect(tabs).toHaveCount(0);
+}
+
 /**
  * Presses a Tasks row as the captain's click does: the click gives the
  * panel's page the window's focus - opening a task counts only from his own
@@ -173,11 +186,7 @@ export function pressDrawnRow(page: Page, key: string, within?: string): Promise
  * `within` presses a part of the row instead (`pressDrawnRow`).
  */
 export async function pressRow(page: Page, key: string, within?: string): Promise<void> {
-  const showPanels = page.locator("[data-rail-tab]");
-  if ((await showPanels.count()) > 0) {
-    await showPanels.first().click();
-    await expect(showPanels).toHaveCount(0);
-  }
+  if ((await page.locator(SHOW_PANELS).count()) > 0) await showPanels(page);
   await expandDock(page, "now");
   const tasks = dockFrameElement(page, "now");
   await expect(tasks).toBeVisible();
