@@ -77,7 +77,7 @@ describe("a once-only line on a timeline past the compaction cap", () => {
   ])(
     "says what became of its temporary folder once across restarts: %s",
     async (key, removePlaced) => {
-      const { tasks, now, lines, paths } = longTask({ closed: "done", there: true });
+      const { tasks, now, lines, paths } = longTask({ there: true });
       for (let start = 0; start < 3; start += 1) {
         const files = new TaskTempFiles({
           paths,
@@ -86,6 +86,10 @@ describe("a once-only line on a timeline past the compaction cap", () => {
           deleteInBackground: () => {},
           removePlaced,
         });
+        // Closed while the app runs: after a restart, a computer out of reach
+        // gets no new line (FORK.md, "No false line about kept temporary files").
+        if (start === 0)
+          tasks.close(TASK, { status: "done", reason: "answered", actor: "captain" });
         await files.sweep();
         await files.sweep();
       }
