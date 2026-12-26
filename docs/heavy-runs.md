@@ -30,7 +30,13 @@ The waiting wrapper prints line facts on standard error, leaving the admitted pr
 They include `waitedMinutes`, the whole minutes since the run joined the line; the wrapper prints the whole answer again only when the rest of it changes, and otherwise one `waitedMinutes` line at each fifth minute, so a long quiet wait still says how long it has waited.
 When a run that waited starts, the wrapper prints one `state: running` line naming the whole minutes it waited, counted to its admission, before the program starts, so a crewmate reading the last line never takes a started run for one still waiting; a run admitted at its first claim prints no start line.
 When a run's program has started and then ends, however it ends, the outer wrapper prints one last line on standard error after everything the program printed: the run's peak memory as the line measured it beside its declaration, such as `peak memory 3994 MiB measured of 2048 MiB declared (summed resident memory of the run's processes, plus any simulator or machine its task started during the run, highest of 41 readings, one every 2 seconds)`.
-The line keeps each running hold's highest measured memory from every reading that lists its group, its programs' resident memory ("A run's programs") and its machines' ("A run's machines"), and how many readings measured it; the figure is in memory only, so after a restart a run counts from its first reading, and its release entry and ended record say so (`countedSinceRestart`, "The journal").
+The line keeps each running hold's highest measured memory from every reading that lists its group,
+its programs' resident memory ("A run's programs") and its machines' ("A run's machines"),
+and how many readings measured it;
+the figure is in memory only,
+so after a restart a run counts from its first reading,
+and its release entry and ended record say so (`countedSinceRestart`,
+"The journal").
 A run that ended before any reading measured it says `peak memory not measured`, naming its declaration, and never prints a made-up figure.
 The wrapper asks with `peak --caller` and its own process number, the run's recorded caller (on Windows the number it named in its claims), the app answers it without a command process, as it answers claims ([AXI commands](axi-commands.md), "The command process"), and the line answers only the asking task's run.
 The same request carries `--exit`, the status the wrapper read for its program, which the run's ended record keeps ("A run that ended").
@@ -423,11 +429,25 @@ It deletes only the captain's explicit picks, after reading each owner's status 
 
 ## A run's programs
 
-A run's measured memory, and so its peak, and its quiet stretch count each program in its process group and each program one of those started, directly or through programs it started, whatever process group that program is in (`runPrograms`, `src/core/placed/loadLine.ts`).
-Xcode starts its build service, and that service starts every Swift and C compiler, each in a process group of its own, so the group alone read one small Xcode build at 201 MiB while its compiler held 1.5 GiB, and read it as quiet while that compiler used most of a processor (INF-1013).
+A run's measured memory,
+and so its peak,
+and its quiet stretch count each program in its process group and each program one of those started,
+directly or through programs it started,
+whatever process group that program is in (`runPrograms`,
+`src/core/placed/loadLine.ts`).
+Xcode starts its build service,
+and that service starts every Swift and C compiler,
+each in a process group of its own,
+so the group alone read one small Xcode build at 201 MiB while its compiler held 1.5 GiB,
+and read it as quiet while that compiler used most of a processor (INF-1013).
 A program counts for the run of the nearest program above it, so of two builds going at once each counts its own compilers alone, and a run started inside another keeps its own.
 The tie is the parent the process table names, never a program's name, arguments or folder.
-A program whose starter has ended, or that the system's launcher starts when a run asks for it, such as Xcode's device service, has no program of the run above it, so it counts for none: nothing tells which run it works for.
+A program whose starter has ended,
+or that the system's launcher starts when a run asks for it,
+such as Xcode's device service,
+has no program of the run above it,
+so it counts for none:
+nothing tells which run it works for.
 What a run counts changes nothing else: its place still lasts as long as its group, and `cancel` still signals its group alone.
 
 ## A run's machines
@@ -447,10 +467,22 @@ On Windows no machine is read, so a run's measured memory is its programs' alone
 ## A quiet run
 
 A running run whose processes use almost no processor for 10 minutes while another run waits in its line wakes its task's crewmate once (INF-11418, the captain's "the stuck-run wake").
-The line measures each running run's quiet stretch from its programs' processor time ("A run's programs") in each process table: the stretch goes on while they together used at most `QUIET_CPU` (5 percent of one processor, `src/core/placed/quietStretch.ts`) on average since it began, and begins again at the reading where they used more.
-A process new since the last table counts all the processor time it ever used, a run whose program exited has no stretch, and a run with a process whose processor time could not be read has none, since not knowing is not quiet.
-A stretch begins only once the run has been seen working: its processes had used at least `WORKED_TOTAL_MS` (5 seconds) in all at the first table the line reads them in, as after a restart, or used more than `QUIET_CPU` between two tables.
-A run that holds its place with a placeholder program while its work runs in programs that placeholder did not start, as a listed command may ("A listed command"), is never seen working and so is never quiet; nor is a run that used under 5 seconds before the line first read it and nothing since.
+The line measures each running run's quiet stretch from its programs' processor time ("A run's programs") in each process table:
+the stretch goes on while they together used at most `QUIET_CPU` (5 percent of one processor,
+`src/core/placed/quietStretch.ts`) on average since it began,
+and begins again at the reading where they used more.
+A process new since the last table counts all the processor time it ever used,
+a run whose program exited has no stretch,
+and a run with a process whose processor time could not be read has none,
+since not knowing is not quiet.
+A stretch begins only once the run has been seen working:
+its processes had used at least `WORKED_TOTAL_MS` (5 seconds) in all at the first table the line reads them in,
+as after a restart,
+or used more than `QUIET_CPU` between two tables.
+A run that holds its place with a placeholder program while its work runs in programs that placeholder did not start,
+as a listed command may ("A listed command"),
+is never seen working and so is never quiet;
+nor is a run that used under 5 seconds before the line first read it and nothing since.
 The stretch lives in memory, so a restart starts it again, and it rides the run as `quietMs`.
 The home reads it from the resource feed (`QuietRun`, `src/core/placed/quietRun.ts`): once a fresh line reading shows a running run quiet for `QUIET_RUN_BOUND_MS` (10 minutes) and at least one run waiting there, the run's open or active task hears a `heavy-run-quiet` wake through its own lane, once per run, remembered across restarts by `heavy-run-quiet:<computer or home>:<hold>`.
 It names the computer, the run's hold, its declaration, how long it has been quiet and has run, and how many runs wait, and tells the crewmate to cancel the run with its own command if its program is stuck, or leave it if it is still working.
@@ -837,7 +869,10 @@ that the line asks the system whether a saved run's group exists only under that
 that a hold on the system's first process leaves as the app opens and keeps no ended run,
 and that no such hold sends a quiet-run notice or credits its task with another program's use.
 `src/core/core.lineOwners.integration.test.ts` starts the home and a computer that runs work and checks that each one's own line refuses a real program until its shells name it as the asking task's.
-`src/core/placed/loadPrograms.test.ts` checks on the real line, from recorded process tables of two Xcode builds compiling at once, that each run's peak counts the build service and compilers it started and no program beside or above it, and that a run whose compiler works while `xcodebuild` waits is not quiet.
+`src/core/placed/loadPrograms.test.ts` checks on the real line,
+from recorded process tables of two Xcode builds compiling at once,
+that each run's peak counts the build service and compilers it started and no program beside or above it,
+and that a run whose compiler works while `xcodebuild` waits is not quiet.
 `src/core/placed/quietRun.test.ts` covers a running run's quiet stretch from recorded process tables, beginning again when its processes work and absent while their processor time cannot be read, and the crewmate's one wake with what the run holds and how many wait, only while another run waits, never for a closed task or a run its lane already heard.
 `src/core/placed/loadLineScheduler.test.ts` covers a line whose scheduler is off: a claim with no reading, or larger than its computer, starting at its first claim with its id and a `scheduler-off` journal entry, the line's answer and a task's read saying so, the load command's help naming it, and the runs it started counting once it is turned on.
 `src/core/placed/waitAnswers.bounded.test.ts` checks on the real line,
