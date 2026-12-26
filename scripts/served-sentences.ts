@@ -11,6 +11,7 @@ import {
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { givenBase } from "./newer-main.ts";
 import { BUDGET_TEST_NAME, BUDGET_TESTS } from "./prompt-budget.ts";
 
 /**
@@ -358,8 +359,8 @@ function option(args: string[], name: string): string | undefined {
 }
 
 function main(args: string[]): void {
-  const base = option(args, "--base") ?? run("git", ["merge-base", "HEAD", "origin/main"], ROOT).trim();
   const head = option(args, "--head");
+  const base = givenBase(option(args, "--base") ?? run("git", ["merge-base", "HEAD", "origin/main"], ROOT).trim(), head, ROOT);
   const changes = compareServed(servedAt(base), head ? servedAt(head) : servedInWorkingCopy());
   process.stdout.write(
     args.includes("--json")
