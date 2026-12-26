@@ -177,7 +177,8 @@ describe("PhonePushes", () => {
   });
 
   // Kun's design pass, row 19 (approved by the captain): each phone picks which cards it is pushed.
-  it("pushes a phone that chose Priority cards only its priority cards and secret approvals, and every moment to a phone that chose or named no choice", async () => {
+  // The captain's ask (INF-1051): "Urgent cards only. Quietest, but a task that needs a secret waits until you look."
+  it("pushes a phone that chose urgent cards only those, no secret approval, and every moment to a phone that chose or named no choice", async () => {
     const chose = { ...androidRegistration(), cards: "priority" as const };
     const every = { ...androidRegistration(), cards: "every" as const };
     const named = registration();
@@ -218,7 +219,6 @@ describe("PhonePushes", () => {
       return `${device} ${openAsThePhone(key, sealed).cardId}`;
     });
     expect(opened.sort()).toEqual([
-      "phone card-secrets-use-one",
       "phone card-ship-date",
       "pixel card-launch-week",
       "pixel card-secrets-use-one",

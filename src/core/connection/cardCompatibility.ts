@@ -284,6 +284,8 @@ export const FIRSTMATE_CARD_EFFORT = contractChange("firstmate-card-effort");
 export const PRIORITY_CARD_MARK = contractChange("priority-card-mark");
 /** `Card.modelId` and `Card.writtenAt` (`card-writer-model.md`). */
 export const CARD_WRITER_MODEL = contractChange("card-writer-model");
+/** `Card.workGoesOn` (`card-work-goes-on.md`). */
+export const CARD_WORK_GOES_ON = contractChange("card-work-goes-on");
 
 /**
  * A past card for its reader, which reads it strictly: one whose hello does not list
@@ -777,6 +779,8 @@ export type CardReads = {
   priorityCard?: boolean;
   /** Whether the view reads `Card.modelId` and `Card.writtenAt` (`CARD_WRITER_MODEL`). */
   writerModel?: boolean;
+  /** Whether the view reads `Card.workGoesOn` (`CARD_WORK_GOES_ON`). */
+  workGoesOn?: boolean;
 };
 
 function askedFor(asked: unknown, readsAskedReplied: boolean): unknown {
@@ -806,6 +810,7 @@ export function legacyCardSnapshot(value: unknown, reads: CardReads): unknown {
       priorityCard,
       modelId,
       writtenAt,
+      workGoesOn,
       actions,
       asked,
       ...card
@@ -814,6 +819,7 @@ export function legacyCardSnapshot(value: unknown, reads: CardReads): unknown {
       ...(reads.modelEffort && modelEffort !== undefined ? { modelEffort } : {}),
       ...(reads.writerModel && modelId !== undefined ? { modelId } : {}),
       ...(reads.writerModel && writtenAt !== undefined ? { writtenAt } : {}),
+      ...(reads.workGoesOn && workGoesOn !== undefined ? { workGoesOn } : {}),
       ...(priorityCard === undefined
         ? {}
         : reads.priorityCard
@@ -865,7 +871,8 @@ function readsEveryCardField(reads: CardReads): boolean {
     reads.askedReplied === true &&
     reads.modelEffort === true &&
     reads.priorityCard === true &&
-    reads.writerModel === true
+    reads.writerModel === true &&
+    reads.workGoesOn === true
   );
 }
 

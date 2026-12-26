@@ -4364,7 +4364,7 @@
     <string name="phonePromptPhotosAdd">在你选择时，Infinitary 会把卡片文件中的图片或视频存储到你的照片中。</string>
     <string name="phonePushAskLine">每有新卡片或回复，%1$s 都会给这台 %2$s 发一条通知。通知经过端到端加密，只有这台 %2$s 能读取。Infinitary Labs 和 Apple 只能知道有通知送达，永远看不到内容。</string>
     <string name="phonePushAskLineGoogle">每有新卡片或回复，%1$s 都会给这台手机发一条通知。通知经过端到端加密，只有这台手机能读取。Infinitary Labs 和 Google 只能知道有通知送达，永远看不到内容。</string>
-    <string name="phonePushAskLinePriority">每有新的紧急卡片或使用机密的请求，%1$s 都会给这台 %2$s 发一条通知。通知经过端到端加密，只有这台 %2$s 能读取。Infinitary Labs 和 Apple 只能知道有通知送达，永远看不到内容。</string>
+    <string name="phonePushAskLinePriority">每有新的紧急卡片，%1$s 都会给这台 %2$s 发一条通知。通知经过端到端加密，只有这台 %2$s 能读取。Infinitary Labs 和 Apple 只能知道有通知送达，永远看不到内容。</string>
     <string name="phonePushAskTitle">每张卡片都发通知吗？</string>
     <string name="phonePushAskTitlePriority">每张紧急卡片都发通知吗？</string>
     <string name="phonePushCardReady">有一张卡片已就绪</string>
@@ -4726,11 +4726,11 @@
     <string name="phoneSettingsNotificationsChosenOff">已在这台 %2$s 上关闭，所以 %1$s 不会给它发送任何通知。</string>
     <string name="phoneSettingsNotificationsNeedPlay">已关闭：通知需要 Google Play 服务，而这台 %1$s 没有。</string>
     <string name="phoneSettingsNotificationsNotAsked">已关闭。打开后，即使 Infinitary 没有打开，也能看到来自 %1$s 的每张新卡片和回复。</string>
-    <string name="phoneSettingsNotificationsNotAskedPriority">已关闭。打开后，即使 Infinitary 没有打开，也能看到来自 %1$s 的每张新的紧急卡片和每个使用机密的请求。</string>
+    <string name="phoneSettingsNotificationsNotAskedPriority">已关闭。打开后，即使 Infinitary 没有打开，也能看到来自 %1$s 的每张新的紧急卡片。</string>
     <string name="phoneSettingsNotificationsOff">已在这台 %2$s 的“设置”中关闭，所以 %1$s 不会给它发送任何通知。</string>
     <string name="phoneSettingsNotificationsOn">已打开。即使 Infinitary 没有打开，来自 %1$s 的每张新卡片和回复也会送到这台 %2$s。</string>
     <string name="phoneSettingsNotificationsOpen">在设置中更改</string>
-    <string name="phoneSettingsNotificationsPriority">已打开。即使 Infinitary 没有打开，来自 %1$s 的每张新的紧急卡片和每个使用机密的请求也会送到这台 %2$s。</string>
+    <string name="phoneSettingsNotificationsPriority">已打开。即使 Infinitary 没有打开，来自 %1$s 的每张新的紧急卡片也会送到这台 %2$s。</string>
     <string name="phoneSettingsNotificationsUpdate">在 %1$s 上更新 Infinitary，才能在这里收到每张卡片的通知。</string>
     <string name="phoneSettingsPencilTop">为 Apple Pencil 移动消息框</string>
     <string name="phoneSettingsPencilTopScope">使用 Apple Pencil 时，这台 iPad 会把消息框移到顶部并留出书写空间。用手指或键盘时会移回原处。仅在这台 iPad 上设置。</string>

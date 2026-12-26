@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { afterMergeShownListSchema } from "./afterMerge.ts";
+import { appCardStopsWork } from "./appCards.ts";
 import { sentLineFields, sentPicturesSchema } from "./attachments.ts";
 import { cardAnswersSchema, cardPressInputSchema, cardQuestionsSchema } from "./cardAnswers.ts";
 import {
@@ -55,9 +56,9 @@ export function isReadyDecision(card: Card): boolean {
 /**
  * The card model (decision D-9; cards/tasks/agents P1, captain ruling D1 a):
  * ONE card shape on the wire. There is no `kind`. A card with actions is a
- * decision, a card without is a note, and a card the host itself authored -
- * the agent-down set - reads as attention; the badge is derived from the
- * actions and the author (`cardPresentation`), never declared.
+ * decision, a card without is a note, and a card the host itself authored
+ * reads as attention when work is stopped until the person acts; the badge
+ * is derived (`cardLabel`), never declared by an author.
  *
  * What an action DOES is its `effect` (ruling D2: settle and open are the
  * only host semantics an agent may declare). The host dispatches on the
@@ -913,6 +914,13 @@ export const cardSchema = z.strictObject({
   projects: z
     .array(z.strictObject({ projectId: z.string(), key: z.string(), taskId: z.string() }))
     .optional(),
+  /**
+   * The app's own card that asks for something while work goes on, so it
+   * reads Decision and not Attention (`cardLabel`): what a phone, which holds
+   * no list of the app's cards, reads its kind from. Host-computed on the
+   * stage's snapshot, never stored on the row and never an author's.
+   */
+  workGoesOn: z.literal(true).optional(),
   /** Snapshot-only: the captain has seen an offer in this lifecycle, from card observations. */
   seen: z.boolean().optional(),
   /** Snapshot-only: the exact released update, distinct from its historical offer. */
@@ -934,10 +942,11 @@ export type CardProject = NonNullable<Card["projects"]>[number];
 export const cardsSnapshotSchema = z.array(cardSchema);
 
 /**
- * How a card reads, derived from what it is: a card with actions is a
- * decision, one the host authored an attention, one without actions a
- * note. The renderer's chrome, the built-in manifest's card-kind rows, and
- * the words the agents' context blocks use are all keyed on this.
+ * What a card is, derived from its author and actions: a card with actions
+ * is a decision, one the host authored an attention, one without actions a
+ * note. The rules about who a card belongs to and the words the agents'
+ * context blocks use are keyed on this; what the person reads on it is
+ * `cardLabel`.
  */
 export const CARD_PRESENTATIONS = ["decision", "note", "attention"] as const;
 export type CardPresentation = (typeof CARD_PRESENTATIONS)[number];
@@ -945,6 +954,18 @@ export type CardPresentation = (typeof CARD_PRESENTATIONS)[number];
 export function cardPresentation(card: Pick<Card, "author" | "actions">): CardPresentation {
   if (card.actions.length === 0) return "note";
   return card.author === "host" ? "attention" : "decision";
+}
+
+/**
+ * The kind a card reads to the person, on its chip and in its notification:
+ * what it is (`cardPresentation`), but the app's own card reads Attention
+ * only while work is stopped until they act, and Decision for any other ask
+ * (`appCards.ts`; FORK.md, "Attention only when work is stopped"). A phone
+ * reads the same answer off the wire (`Card.workGoesOn`).
+ */
+export function cardLabel(card: Pick<Card, "id" | "author" | "actions">): CardPresentation {
+  const is = cardPresentation(card);
+  return is === "attention" && !appCardStopsWork(card.id) ? "decision" : is;
 }
 
 /**

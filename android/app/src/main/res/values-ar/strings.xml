@@ -5089,7 +5089,7 @@
     <string name="phonePromptPhotosAdd">يحفظ Infinitary صورة أو فيديو من ملف بطاقة في صورك عندما تختار ذلك.</string>
     <string name="phonePushAskLine">يرسل %1$s إلى جهاز %2$s هذا إشعارًا لكل بطاقة ورد جديدين. الإشعارات مشفّرة تمامًا بين الطرفين، فلا يقرؤها إلا جهاز %2$s هذا. تعرف Infinitary Labs و Apple أن إشعارًا وصل، لكنهما لا تعرفان محتواه أبدًا.</string>
     <string name="phonePushAskLineGoogle">يرسل %1$s إلى هذا الهاتف إشعارًا لكل بطاقة ورد جديدين. الإشعارات مشفّرة تمامًا بين الطرفين، فلا يقرؤها إلا هذا الهاتف. تعرف Infinitary Labs و Google أن إشعارًا وصل، لكنهما لا تعرفان محتواه أبدًا.</string>
-    <string name="phonePushAskLinePriority">يرسل %1$s إلى جهاز %2$s هذا إشعارًا لكل بطاقة عاجلة جديدة ولكل طلب لاستخدام سر. الإشعارات مشفّرة تمامًا بين الطرفين، فلا يقرؤها إلا جهاز %2$s هذا. تعرف Infinitary Labs و Apple أن إشعارًا وصل، لكنهما لا تعرفان محتواه أبدًا.</string>
+    <string name="phonePushAskLinePriority">يرسل %1$s إلى جهاز %2$s هذا إشعارًا لكل بطاقة عاجلة جديدة. الإشعارات مشفّرة تمامًا بين الطرفين، فلا يقرؤها إلا جهاز %2$s هذا. تعرف Infinitary Labs و Apple أن إشعارًا وصل، لكنهما لا تعرفان محتواه أبدًا.</string>
     <string name="phonePushAskTitle">هل تريد إشعارًا لكل بطاقة؟</string>
     <string name="phonePushAskTitlePriority">هل تريد إشعارًا لكل بطاقة عاجلة؟</string>
     <string name="phonePushCardReady">هناك بطاقة جاهزة</string>
@@ -5536,11 +5536,11 @@
     <string name="phoneSettingsNotificationsChosenOff">متوقفة على جهاز %2$s هذا، لذا لا يرسل إليه %1$s شيئًا.</string>
     <string name="phoneSettingsNotificationsNeedPlay">متوقفة: تحتاج الإشعارات إلى خدمات Google Play، وجهاز %1$s هذا لا يحتوي عليها.</string>
     <string name="phoneSettingsNotificationsNotAsked">متوقفة. شغّلها لترى كل بطاقة ورد جديدين من %1$s وInfinitary مغلق.</string>
-    <string name="phoneSettingsNotificationsNotAskedPriority">متوقفة. شغّلها لترى كل بطاقة عاجلة جديدة من %1$s، وكل طلب لاستخدام سر، وInfinitary مغلق.</string>
+    <string name="phoneSettingsNotificationsNotAskedPriority">متوقفة. شغّلها لترى كل بطاقة عاجلة جديدة من %1$s وInfinitary مغلق.</string>
     <string name="phoneSettingsNotificationsOff">متوقفة في إعدادات جهاز %2$s هذا، لذا لا يرسل إليه %1$s شيئًا.</string>
     <string name="phoneSettingsNotificationsOn">مشغّلة. تصل كل بطاقة ورد جديدين من %1$s إلى جهاز %2$s هذا وInfinitary مغلق.</string>
     <string name="phoneSettingsNotificationsOpen">التغيير في الإعدادات</string>
-    <string name="phoneSettingsNotificationsPriority">مشغّلة. تصل كل بطاقة عاجلة جديدة من %1$s، وكل طلب لاستخدام سر، إلى جهاز %2$s هذا وInfinitary مغلق.</string>
+    <string name="phoneSettingsNotificationsPriority">مشغّلة. تصل كل بطاقة عاجلة جديدة من %1$s إلى جهاز %2$s هذا وInfinitary مغلق.</string>
     <string name="phoneSettingsNotificationsUpdate">حدّث Infinitary على %1$s لتصلك هنا إشعارات لكل بطاقة.</string>
     <string name="phoneSettingsPencilTop">نقل مربع الرسالة من أجل Apple Pencil</string>
     <string name="phoneSettingsPencilTopScope">عند الكتابة بـ Apple Pencil، ينقل جهاز iPad هذا مربع الرسالة إلى الأعلى مع مساحة للكتابة. يعيده الإصبع أو لوحة المفاتيح إلى مكانه. مضبوط على جهاز iPad هذا فقط.</string>

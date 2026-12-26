@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { checkAppCard } from "@shared/appCards";
 import { appDeclineOf, withAppDecline } from "@shared/cardDecline";
 import {
   ANSWER_DONE,
@@ -1453,9 +1454,11 @@ export class CardService {
    * its id. A card raised again under an id it once had reopens its row, so
    * the stack and the row agree and it survives a restart like any other.
    * A host card that names no answerer gets the first mate here, the one door
-   * every such card goes through (`withHostAnswerer`).
+   * every such card goes through (`withHostAnswerer`), where a test also
+   * refuses a kind with a button that has not chosen its label.
    */
   put(next: Card, options: { revise?: boolean } = {}): void {
+    if (next.author === "host" && next.actions.length > 0) checkAppCard(next.id);
     // A revision keeps the open card's wait for an answer, as an author's
     // revision does (`CardEmit`): the store writes the row whole, and a hold
     // lost here would let a card shown while the first mate was down come

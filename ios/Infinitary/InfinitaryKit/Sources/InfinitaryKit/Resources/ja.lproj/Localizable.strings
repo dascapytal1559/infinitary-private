@@ -3926,7 +3926,7 @@
 "phonePromptPhotosAdd" = "カードのファイルの画像やビデオを、選んだときに Infinitary が写真に保存します。";
 "phonePushAskLine" = "%1$@ は、新しいカードと返信のたびにこの %2$@ へ通知を送ります。通知はエンドツーエンドで暗号化されるため、読めるのはこの %2$@ だけです。Infinitary Labs と Apple にわかるのは通知が届いたことだけで、内容はわかりません。";
 "phonePushAskLineGoogle" = "%1$@ は、新しいカードと返信のたびにこのスマートフォンへ通知を送ります。通知はエンドツーエンドで暗号化されるため、読めるのはこのスマートフォンだけです。Infinitary Labs と Google にわかるのは通知が届いたことだけで、内容はわかりません。";
-"phonePushAskLinePriority" = "%1$@ は、新しい緊急カードとシークレットの使用依頼のたびにこの %2$@ へ通知を送ります。通知はエンドツーエンドで暗号化されるため、読めるのはこの %2$@ だけです。Infinitary Labs と Apple にわかるのは通知が届いたことだけで、内容はわかりません。";
+"phonePushAskLinePriority" = "%1$@ は、新しい緊急カードのたびにこの %2$@ へ通知を送ります。通知はエンドツーエンドで暗号化されるため、読めるのはこの %2$@ だけです。Infinitary Labs と Apple にわかるのは通知が届いたことだけで、内容はわかりません。";
 "phonePushAskTitle" = "カードごとに通知を受け取りますか？";
 "phonePushAskTitlePriority" = "緊急カードごとに通知を受け取りますか？";
 "phonePushCardReady" = "カードが届いています";
@@ -4237,11 +4237,11 @@
 "phoneSettingsNotificationsChosenOff" = "この %2$@ でオフにしているため、%1$@ からは何も送られません。";
 "phoneSettingsNotificationsNeedPlay" = "オフ：通知には Google Play 開発者サービスが必要ですが、この %1$@ にはありません。";
 "phoneSettingsNotificationsNotAsked" = "オフです。オンにすると、Infinitary を閉じている間も %1$@ からの新しいカードと返信が表示されます。";
-"phoneSettingsNotificationsNotAskedPriority" = "オフです。オンにすると、Infinitary を閉じている間も %1$@ からの新しい緊急カードとシークレットの使用依頼が表示されます。";
+"phoneSettingsNotificationsNotAskedPriority" = "オフです。オンにすると、Infinitary を閉じている間も %1$@ からの新しい緊急カードが表示されます。";
 "phoneSettingsNotificationsOff" = "この %2$@ の設定でオフになっているため、%1$@ からは何も送られません。";
 "phoneSettingsNotificationsOn" = "オンです。Infinitary を閉じている間も、%1$@ からの新しいカードと返信がこの %2$@ に届きます。";
 "phoneSettingsNotificationsOpen" = "設定で変更";
-"phoneSettingsNotificationsPriority" = "オンです。Infinitary を閉じている間も、%1$@ からの新しい緊急カードとシークレットの使用依頼がこの %2$@ に届きます。";
+"phoneSettingsNotificationsPriority" = "オンです。Infinitary を閉じている間も、%1$@ からの新しい緊急カードがこの %2$@ に届きます。";
 "phoneSettingsNotificationsUpdate" = "ここでカードごとに通知を受け取るには、%1$@ の Infinitary をアップデートしてください。";
 "phoneSettingsPencilTop" = "Apple Pencil 用にメッセージ欄を移動";
 "phoneSettingsPencilTopScope" = "Apple Pencil で書くと、この iPad はメッセージ欄を上部に移動し、書くための余白を空けます。指やキーボードを使うと元に戻ります。この iPad でのみ設定されます。";

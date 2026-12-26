@@ -507,7 +507,7 @@ The thirty minutes count from the later of the wake's delivery and the first mat
 A wake still waiting on the first mate's lane - its seat paused on a cut-off, or the lane backing off after a failed turn - is not ignored: nothing has read it (the owner's Q2 a, W1 S9, backend-neutral).
 The ladder holds its clock at each tick the wake still waits (`InboxStore.holdsUndelivered`), so the thirty minutes start at its delivery, and a paused seat's one card speaks for the pause instead of a stall card per idle crewmate.
 
-**The host's stall card** (`card-stall-<task>`, author host, so it presents as attention): a captain decision of 2026-09-26 that revises the card rule
+**The host's stall card** (`card-stall-<task>`, author host; the work is stopped, so it reads Attention): a captain decision of 2026-09-26 that revises the card rule
 - the first mate let two wakes go, so the work cannot move without the captain.
   Its title says how long ("<title> has been stuck for 1h 20m"), its body what the crewmate last said or the problem its last try ended in, what the ladder already did, what each button does, and that anything else goes in a reply.
   When its newest report declared a work wait, the body also says what it still waits on and the recovery attempts the first mate recorded since ("Self-resolving work waits" above).

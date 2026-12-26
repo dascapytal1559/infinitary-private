@@ -4654,7 +4654,7 @@
     <string name="phonePromptPhotosAdd">Infinitary guarda en tus fotos una imagen o un video del archivo de una tarjeta cuando tú lo eliges.</string>
     <string name="phonePushAskLine">%1$s envía a este %2$s una notificación por cada tarjeta y respuesta nuevas. Están cifradas de extremo a extremo, así que solo este %2$s puede leerlas. Infinitary Labs y Apple pueden saber que llegó una notificación, pero nunca lo que dice.</string>
     <string name="phonePushAskLineGoogle">%1$s envía a este teléfono una notificación por cada tarjeta y respuesta nuevas. Están cifradas de extremo a extremo, así que solo este teléfono puede leerlas. Infinitary Labs y Google pueden saber que llegó una notificación, pero nunca lo que dice.</string>
-    <string name="phonePushAskLinePriority">%1$s envía a este %2$s una notificación por cada nueva tarjeta urgente y cada petición para usar un secreto. Están cifradas de extremo a extremo, así que solo este %2$s puede leerlas. Infinitary Labs y Apple pueden saber que llegó una notificación, pero nunca lo que dice.</string>
+    <string name="phonePushAskLinePriority">%1$s envía a este %2$s una notificación por cada nueva tarjeta urgente. Están cifradas de extremo a extremo, así que solo este %2$s puede leerlas. Infinitary Labs y Apple pueden saber que llegó una notificación, pero nunca lo que dice.</string>
     <string name="phonePushAskTitle">¿Recibir una notificación por cada tarjeta?</string>
     <string name="phonePushAskTitlePriority">¿Recibir una notificación por cada tarjeta urgente?</string>
     <string name="phonePushCardReady">Hay una tarjeta lista</string>
@@ -5050,11 +5050,11 @@
     <string name="phoneSettingsNotificationsChosenOff">Desactivadas en este %2$s, así que %1$s no le envía ninguna.</string>
     <string name="phoneSettingsNotificationsNeedPlay">Desactivadas: las notificaciones necesitan los servicios de Google Play, que este %1$s no tiene.</string>
     <string name="phoneSettingsNotificationsNotAsked">Desactivadas. Actívalas para ver cada tarjeta y respuesta nuevas de %1$s mientras Infinitary está cerrado.</string>
-    <string name="phoneSettingsNotificationsNotAskedPriority">Desactivadas. Actívalas para ver cada nueva tarjeta urgente de %1$s, y cada petición para usar un secreto, mientras Infinitary está cerrado.</string>
+    <string name="phoneSettingsNotificationsNotAskedPriority">Desactivadas. Actívalas para ver cada nueva tarjeta urgente de %1$s mientras Infinitary está cerrado.</string>
     <string name="phoneSettingsNotificationsOff">Desactivadas en los Ajustes de este %2$s, así que %1$s no le envía ninguna.</string>
     <string name="phoneSettingsNotificationsOn">Activadas. Cada tarjeta y respuesta nuevas de %1$s llegan a este %2$s mientras Infinitary está cerrado.</string>
     <string name="phoneSettingsNotificationsOpen">Cambiar en Ajustes</string>
-    <string name="phoneSettingsNotificationsPriority">Activadas. Cada nueva tarjeta urgente de %1$s, y cada petición para usar un secreto, llega a este %2$s mientras Infinitary está cerrado.</string>
+    <string name="phoneSettingsNotificationsPriority">Activadas. Cada nueva tarjeta urgente de %1$s llega a este %2$s mientras Infinitary está cerrado.</string>
     <string name="phoneSettingsNotificationsUpdate">Actualiza Infinitary en %1$s para recibir aquí una notificación por cada tarjeta.</string>
     <string name="phoneSettingsPencilTop">Mover el cuadro de mensaje para el Apple Pencil</string>
     <string name="phoneSettingsPencilTopScope">Con el Apple Pencil, este iPad sube el cuadro de mensaje y le da espacio para escribir. Un dedo o el teclado lo devuelven a su sitio. Solo se aplica en este iPad.</string>

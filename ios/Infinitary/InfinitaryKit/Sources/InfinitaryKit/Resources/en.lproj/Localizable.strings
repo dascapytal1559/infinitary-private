@@ -3926,7 +3926,7 @@
 "phonePromptPhotosAdd" = "Infinitary saves a picture or video from a card’s file to your photos when you choose to.";
 "phonePushAskLine" = "%1$@ sends this %2$@ a notification for each new card and reply. They are end-to-end encrypted, so only this %2$@ can read them. Infinitary Labs and Apple can tell a notification arrived, but never what it says.";
 "phonePushAskLineGoogle" = "%1$@ sends this phone a notification for each new card and reply. They are end-to-end encrypted, so only this phone can read them. Infinitary Labs and Google can tell a notification arrived, but never what it says.";
-"phonePushAskLinePriority" = "%1$@ sends this %2$@ a notification for each new urgent card and each ask to use a secret. They are end-to-end encrypted, so only this %2$@ can read them. Infinitary Labs and Apple can tell a notification arrived, but never what it says.";
+"phonePushAskLinePriority" = "%1$@ sends this %2$@ a notification for each new urgent card. They are end-to-end encrypted, so only this %2$@ can read them. Infinitary Labs and Apple can tell a notification arrived, but never what it says.";
 "phonePushAskTitle" = "Get a notification for each card?";
 "phonePushAskTitlePriority" = "Get a notification for each urgent card?";
 "phonePushCardReady" = "A card is ready";
@@ -4237,11 +4237,11 @@
 "phoneSettingsNotificationsChosenOff" = "Off on this %2$@, so %1$@ sends it none.";
 "phoneSettingsNotificationsNeedPlay" = "Off: notifications need Google Play services, which this %1$@ does not have.";
 "phoneSettingsNotificationsNotAsked" = "Off. Turn them on to see each new card and reply from %1$@ while Infinitary is closed.";
-"phoneSettingsNotificationsNotAskedPriority" = "Off. Turn them on to see each new urgent card from %1$@, and each ask to use a secret, while Infinitary is closed.";
+"phoneSettingsNotificationsNotAskedPriority" = "Off. Turn them on to see each new urgent card from %1$@ while Infinitary is closed.";
 "phoneSettingsNotificationsOff" = "Off in this %2$@’s Settings, so %1$@ sends it none.";
 "phoneSettingsNotificationsOn" = "On. Each new card and reply from %1$@ reaches this %2$@ while Infinitary is closed.";
 "phoneSettingsNotificationsOpen" = "Change in Settings";
-"phoneSettingsNotificationsPriority" = "On. Each new urgent card from %1$@, and each ask to use a secret, reaches this %2$@ while Infinitary is closed.";
+"phoneSettingsNotificationsPriority" = "On. Each new urgent card from %1$@ reaches this %2$@ while Infinitary is closed.";
 "phoneSettingsNotificationsUpdate" = "Update Infinitary on %1$@ to get a notification here for each card.";
 "phoneSettingsPencilTop" = "Move the message box for Apple Pencil";
 "phoneSettingsPencilTopScope" = "With Apple Pencil, this iPad moves the message box to the top with room to write. A finger or keyboard puts it back. Set on this iPad only.";

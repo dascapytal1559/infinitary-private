@@ -42084,6 +42084,10 @@
                 ]
               }
             },
+            "workGoesOn": {
+              "type": "boolean",
+              "const": true
+            },
             "seen": {
               "type": "boolean"
             },
@@ -44189,6 +44193,10 @@
                     "taskId"
                   ]
                 }
+              },
+              "workGoesOn": {
+                "type": "boolean",
+                "const": true
               },
               "seen": {
                 "type": "boolean"
@@ -51103,6 +51111,10 @@
                       "taskId"
                     ]
                   }
+                },
+                "workGoesOn": {
+                  "type": "boolean",
+                  "const": true
                 },
                 "seen": {
                   "type": "boolean"
@@ -197095,6 +197107,10 @@
                   "taskId"
                 ]
               }
+            },
+            "workGoesOn": {
+              "type": "boolean",
+              "const": true
             },
             "seen": {
               "type": "boolean"

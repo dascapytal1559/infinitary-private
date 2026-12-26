@@ -1,4 +1,4 @@
-import { cardPresentation } from "@shared/cards";
+import { cardLabel } from "@shared/cards";
 import type { Theme } from "@shared/preferences";
 import { type CSSProperties, lazy, Suspense, useCallback, useRef, useState } from "react";
 import { dockedCardOf } from "../../cards/browserRequest";
@@ -154,7 +154,7 @@ export function EntrySurface({
           !entry.restartLock &&
           !entry.panelCard &&
           !entry.settings
-        ? cardPresentation(entry)
+        ? cardLabel(entry)
         : "",
   );
   const id = entry.id;

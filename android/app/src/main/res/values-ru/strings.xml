@@ -4799,7 +4799,7 @@
     <string name="phonePromptPhotosAdd">Infinitary сохраняет изображение или видео из файла карточки в Фото, когда вы это выбираете.</string>
     <string name="phonePushAskLine">Компьютер %1$s присылает на этот %2$s уведомление о каждой новой карточке и ответе. Они защищены сквозным шифрованием, поэтому прочитать их может только этот %2$s. Infinitary Labs и Apple видят, что уведомление пришло, но никогда — что в нём.</string>
     <string name="phonePushAskLineGoogle">Компьютер %1$s присылает на этот телефон уведомление о каждой новой карточке и ответе. Они защищены сквозным шифрованием, поэтому прочитать их может только этот телефон. Infinitary Labs и Google видят, что уведомление пришло, но никогда — что в нём.</string>
-    <string name="phonePushAskLinePriority">Компьютер %1$s присылает на этот %2$s уведомление о каждой новой срочной карточке и каждом запросе на использование секрета. Они защищены сквозным шифрованием, поэтому прочитать их может только этот %2$s. Infinitary Labs и Apple видят, что уведомление пришло, но никогда — что в нём.</string>
+    <string name="phonePushAskLinePriority">Компьютер %1$s присылает на этот %2$s уведомление о каждой новой срочной карточке. Они защищены сквозным шифрованием, поэтому прочитать их может только этот %2$s. Infinitary Labs и Apple видят, что уведомление пришло, но никогда — что в нём.</string>
     <string name="phonePushAskTitle">Получать уведомление о каждой карточке?</string>
     <string name="phonePushAskTitlePriority">Получать уведомление о каждой срочной карточке?</string>
     <string name="phonePushCardReady">Карточка готова</string>
@@ -5212,11 +5212,11 @@
     <string name="phoneSettingsNotificationsChosenOff">Выключены на этом %2$s, поэтому компьютер %1$s не отправляет сюда уведомления.</string>
     <string name="phoneSettingsNotificationsNeedPlay">Выключены: для уведомлений нужны сервисы Google Play, которых нет на этом %1$s.</string>
     <string name="phoneSettingsNotificationsNotAsked">Выключены. Включите их, чтобы видеть каждую новую карточку и ответ с компьютера %1$s, пока приложение Infinitary закрыто.</string>
-    <string name="phoneSettingsNotificationsNotAskedPriority">Выключены. Включите их, чтобы видеть каждую новую срочную карточку с компьютера %1$s и каждый запрос на использование секрета, пока приложение Infinitary закрыто.</string>
+    <string name="phoneSettingsNotificationsNotAskedPriority">Выключены. Включите их, чтобы видеть каждую новую срочную карточку с компьютера %1$s, пока приложение Infinitary закрыто.</string>
     <string name="phoneSettingsNotificationsOff">Выключены в Настройках этого %2$s, поэтому компьютер %1$s не отправляет сюда уведомления.</string>
     <string name="phoneSettingsNotificationsOn">Включены. Каждая новая карточка и ответ с компьютера %1$s приходят на этот %2$s, пока приложение Infinitary закрыто.</string>
     <string name="phoneSettingsNotificationsOpen">Изменить в Настройках</string>
-    <string name="phoneSettingsNotificationsPriority">Включены. Каждая новая срочная карточка с компьютера %1$s и каждый запрос на использование секрета приходят на этот %2$s, пока приложение Infinitary закрыто.</string>
+    <string name="phoneSettingsNotificationsPriority">Включены. Каждая новая срочная карточка с компьютера %1$s приходит на этот %2$s, пока приложение Infinitary закрыто.</string>
     <string name="phoneSettingsNotificationsUpdate">Чтобы получать здесь уведомление о каждой карточке, обновите Infinitary на компьютере %1$s.</string>
     <string name="phoneSettingsPencilTop">Перемещать поле сообщения для Apple Pencil</string>
     <string name="phoneSettingsPencilTopScope">С Apple Pencil этот iPad переносит поле сообщения наверх, оставляя место для письма. Касание пальцем или клавиатура возвращают его на место. Действует только на этом iPad.</string>

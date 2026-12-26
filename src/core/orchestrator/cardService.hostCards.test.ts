@@ -459,6 +459,41 @@ describe("host cards", () => {
     cards.dispose();
   });
 
+  // The captain's ask (INF-1051): an app card reads Attention only when work is
+  // stopped until they act. A phone reads which from this mark (`Card.workGoesOn`).
+  it("marks the app's requests that leave work going, and none that stop it or ask nothing", () => {
+    const { make, tasks } = setup();
+    seedTask(tasks, { id: "t1", title: "Build it", status: "idle" });
+    const cards = make();
+    cards.hostCards.addAuthDecisionCard(FIRSTMATE_SIGN_IN_CARD_ID, "firstmate", "Sign in.");
+    cards.hostCards.raiseHostCard({
+      id: "card-project-change-t1",
+      title: "Change website?",
+      meta: "website",
+      body: "<p>Merge finished work on its own.</p>",
+      actions: [{ id: "change", label: "Change it", default: true }],
+    });
+    cards.hostCards.raiseHostCard(
+      { id: "card-landed-1", title: "1 change merged", meta: "website", body: "", actions: [] },
+      { note: true },
+    );
+    const asked = cards.emitCrewmateCard(
+      "t1",
+      { title: "Which hall?", body: "<p>Two are free.</p>", actions: [{ id: "e", label: "East" }] },
+      "Build it",
+      "model",
+    );
+    expect(cards.snapshot().map((card) => [card.id, card.workGoesOn])).toEqual(
+      expect.arrayContaining([
+        [FIRSTMATE_SIGN_IN_CARD_ID, undefined],
+        ["card-project-change-t1", true],
+        ["card-landed-1", undefined],
+        [asked, undefined],
+      ]),
+    );
+    cards.dispose();
+  });
+
   it("gives every host card the first mate, the first mate's down cards included, but not the welcome", () => {
     // Intent: INF-6994's approved plan, pieces 1 and 2: every app card takes
     // a typed reply, the cards shown while the first mate is down included

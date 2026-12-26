@@ -137,6 +137,14 @@ describe("CardNotifier", () => {
     expect(show).toHaveBeenCalledTimes(1);
   });
 
+  // The captain's ask (INF-1051): an app card reads Attention "only when work is stopped until you act"; other app requests read Decision.
+  it("words the app's own cards by whether they stopped work", () => {
+    const actions = [{ id: "yes", label: "Do it", default: true }];
+    const wordOf = (id: string) => noticeOf(card({ id, author: "host", actions })).title;
+    expect(wordOf("card-secrets-use-t1-0")).toBe("Attention");
+    expect(wordOf("card-project-change-t1")).toBe("Decision");
+  });
+
   // The captain's ask: an urgent card's notification reads Urgent and plays the system sound; every other stays silent.
   it("words a new urgent card as Urgent and marks it for the system sound, not its reply", () => {
     const { instance, show } = notifier();

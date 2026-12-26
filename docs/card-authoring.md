@@ -24,13 +24,34 @@ This document explains the same rules for people and names the host mechanisms b
 Via the `emit_card` tool (`src/core/pi/cardTool.ts`).
 There is one card shape on the wire (cards/tasks/agents P1, captain ruling D1 a): a title, a body, and the actions the author declares.
 Nothing declares a kind.
-What a card *is* follows from what it carries, and the host derives the chrome from that (`cardPresentation` in `src/shared/cards.ts`):
+What a card *is* follows from what it carries, and the host derives the chrome from that (`cardLabel` in `src/shared/cards.ts`):
 
 | what the card carries | how it reads | body |
 |---|---|---|
 | actions | a **decision** (the "Decision" chip) | where the work stands, a one-sentence answer, then evidence and choices that each say what follows - or a working preview |
 | no actions | a **note** (the "Note" chip) | a semantic HTML fragment: a needed fact and the crew's next step |
-| actions, authored by the app itself | **attention** (the agent-down set: sign in, out of quota, a refusal, a paused or moved seat, a failed turn; and a crewmate stuck past the idle ladder) | the host's own copy |
+| actions, authored by the app itself | **attention** when work is stopped until the captain acts, else a **decision** ("What an app card reads") | the host's own copy |
+
+### What an app card reads
+
+An app card with a button reads **Attention** only when work is stopped until the captain acts,
+and **Decision** when it only asks for something while work goes on;
+one with no button is a **Note** (FORK.md,
+"Attention only when work is stopped").
+
+- **Attention:** a sign-in, no allowance left, a stuck, failed or refused task, a paused or failed first mate, a message that got no answer, and a secret or a write a task waits on.
+- **Decision:** a change the first mate proposes in Settings, a project, a computer, a plugin or a runbook, an app update, and any other offer.
+
+`APP_CARD_LABELS` (`src/shared/appCards.ts`) lists every kind by the start of its card's id,
+and `cardLabel` (`src/shared/cards.ts`) is the one rule the window,
+the conversation and the notifications read.
+A phone holds no list:
+the computer marks each app card that leaves work going (`Card.workGoesOn`,
+stamped in `cardHostMarks`),
+and a phone reads an app card with a button and no mark as Attention,
+as an older computer sends it.
+A new kind of app card chooses its label on purpose: every test refuses one with a button and no row (`checkAppCard`, `tests/helpers/appCardsChoose.ts`), and in the running app it reads Decision.
+Only the words, color and icon of the label follow this rule: what the app does with its own cards and the words agents read still go by who wrote the card (`cardPresentation`).
 
 One general rule shapes every card and decides between the first two: every card is written for a captain who has forgotten its work, so it opens by naming the ask it serves, in their terms and with when they made it, or what the crew found, and where that work stands; then it gives its answer in one sentence and ends with what happens next, who does it and when.
 Anything waiting on the captain - a choice, a consent, a sign-in, work the crew proposes, or whether work stopped short of their ask goes on - makes the card a decision whose choices each say what follows, with the step the emitter would take marked `default`; any other card is a note that names the crew's next step and its owner.
@@ -1607,7 +1628,13 @@ Moved verbatim from `AGENTS.md` on 2026-09-24; `docs/README.md` lists this page.
   The only host-authored cards are the agent-down set (`card-auth-*`, the paused seat's cards - `card-fm-no-headroom` titled per class (a spent allowance's leads with "Keep going on credits", host op `keep-going-on-credits`, when credits are available and the switch is off, and otherwise with "Recheck allowance", host op `try-again`), `card-fm-refused` "<provider> is not answering your first mate right now" with "Try <provider> again" (host op `try-again`) and "Open settings", the flagship-move card, and `card-fm-move-back` "Move your first mate back to <provider>?"
   (W1 S9, `docs/architecture.md` §16.8; a refused card never says signing in again clears it) - `card-fm-quiet`, the first mate failure card, and `card-fm-pictures-unread` "Your first mate's model cannot read pictures" with "Move to <model>" (host op `move-flagship` naming the model; `docs/inbox.md` "Pictures ride the row by reference") or "Open settings"), `card-forge-<host>` (a sign-in where projects live that the host refused), `card-ask-<message>` - the answer-delivery notice (`docs/task-capture.md` "Answer delivery": "Your first mate may have missed your message", the captain's own words escaped in a lit quote with when they sent it and one typed reason, with Ask again and Leave it), `card-project-setup-<project>` and `card-project-setup-batch-<hash>` - the setup cards a first mate proposal puts up (`docs/fleet.md` "Asking the first mate to add a project": "Add <name> as a project?" with Add project for one project, or "Add N projects?" with Add projects for 2 to 24 projects, reading the card's own answers, and Not now; only that button declines, while the minus keeps the offer pending), and `card-stall-<task>` - the idle ladder's rung 3 (captain decision 2026-09-26, `docs/report-sort.md` "The idle ladder"): after two wakes about a stuck crewmate went ignored the work cannot move without the captain, so the host raises one card with Nudge, Back to backlog and Discard, and a reply row the first mate answers (`docs/card-threads.md`, "Who answers a card"), `card-credits-offer-<account>` - the crew's run-out card (`docs/quota.md` "Keep going on credits"): an account whose allowance is spent while its provider says credits are available, with Keep going on credits (host op `keep-going-on-credits`), raised once per account until its allowance answers again, and `card-next-move-<task>` - the next-move check's card (INF-3846, `docs/report-sort.md` "The next-move check"): a part of begun work that still waits for a start after the first mate was told, with Start it (host op `start-task`) and Leave it, and a reply row the first mate answers, and `card-last-part-<task>` - the host's decision on a part the captain stopped that is left as its parent's last open part (INF-6663, `docs/report-sort.md` "The last part the captain stopped"): one title for every such part, a figure of the parent and its parts, Start now (host op `start-task`) and Keep it waiting, and a reply row the first mate answers; every other host moment - a refused settle, a dead gate, a reasoning wait, a quiet crewmate, a steer past its budget - is a feed line plus one `[fm-op]` wake.
   Every host card takes a reply: its builder names who answers it, or `CardService.put` names the first mate; the cards shown while the first mate is down take one too, kept until it is back, and only a saved welcome card from an earlier install is marked as taking none (`docs/card-threads.md`, "Who answers a card").
-  One card shape on the wire (cards/tasks/agents P1, ruling D1 a): `cardSchema` is strict with no `kind` and carries `author` (crewmate | firstmate | host); the chip is derived (`cardPresentation`: actions = decision, host author = attention, none = note) and the store's `kind` column is history (new rows write `card`).
+  One card shape on the wire (cards/tasks/agents P1,
+  ruling D1 a):
+  `cardSchema` is strict with no `kind` and carries `author` (crewmate | firstmate | host);
+  the chip is derived (`cardLabel`:
+  none = note,
+  actions = decision,
+  and a host author's = attention when it stops work) and the store's `kind` column is history (new rows write `card`).
   An action's `effect` is the only host semantics - `settle {merge|discard}` (merge resolved by the task's posture in `mergeModeFor`, so no agent learns merge-pr from land), `open {settings|subscriptions}` (and `open {browser}` on a crewmate's request card, `docs/task-browser.md` "Asking for help"), and the host's own `host` ops on the agent-down cards - and `CardActions.act` dispatches on it, never on an action id; an agent card's action with no effect is a reply to its author, while a host alert's effect-free Keep waiting closes that alert without steering an author.
   There is no author-supplied Keep button because the minus puts the card aside without ending work.
   A card body has NO sanitizer (captain decision 2026-09-15, direction C; review in `docs/live-prototype-security.md`, authoring in `docs/card-authoring.md`): it renders verbatim and the boundary is the sandbox, the frame CSP (`default-src 'none'`, every script by hash, `img-src data: app-frame:` - the body's own pictures and the host's verified copies) and the host's bridge validation - measured end to end by `tests/e2e/card-containment.spec.ts`, which is the corpus the deleted allowlists used to be tested against.

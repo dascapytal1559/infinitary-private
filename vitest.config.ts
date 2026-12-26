@@ -413,6 +413,7 @@ export default defineConfig({
           setupFiles: [
             "./tests/helpers/everyLanguage.ts",
             "./tests/helpers/comingSoonRuns.ts",
+            "./tests/helpers/appCardsChoose.ts",
             "./tests/helpers/antigravityMultiAccountRuns.ts",
             "./tests/helpers/pureProject.ts",
             "./tests/helpers/scratchDirCleanup.ts",
@@ -431,6 +432,7 @@ export default defineConfig({
           setupFiles: [
             "./tests/helpers/everyLanguage.ts",
             "./tests/helpers/comingSoonRuns.ts",
+            "./tests/helpers/appCardsChoose.ts",
             "./tests/helpers/antigravityMultiAccountRuns.ts",
             "./tests/helpers/pureProject.ts",
             "./tests/helpers/statementCheck.ts",
@@ -449,6 +451,7 @@ export default defineConfig({
           setupFiles: [
             "./tests/helpers/everyLanguage.ts",
             "./tests/helpers/comingSoonRuns.ts",
+            "./tests/helpers/appCardsChoose.ts",
             "./tests/helpers/antigravityMultiAccountRuns.ts",
             "./tests/helpers/statementCheck.ts",
             "./tests/helpers/scratchDirCleanup.ts",
@@ -469,6 +472,7 @@ export default defineConfig({
           setupFiles: [
             "./tests/helpers/everyLanguage.ts",
             "./tests/helpers/comingSoonRuns.ts",
+            "./tests/helpers/appCardsChoose.ts",
             "./tests/helpers/antigravityMultiAccountRuns.ts",
             "./tests/helpers/statementCheck.ts",
             "./tests/helpers/scratchDirCleanup.ts",
@@ -511,6 +515,7 @@ export default defineConfig({
           setupFiles: [
             "./tests/helpers/everyLanguage.ts",
             "./tests/helpers/comingSoonRuns.ts",
+            "./tests/helpers/appCardsChoose.ts",
             "./tests/helpers/antigravityMultiAccountRuns.ts",
             "./tests/browser/loadClock.ts",
             "./tests/browser/freshPageSetup.ts",
@@ -547,6 +552,7 @@ export default defineConfig({
           setupFiles: [
             "./tests/helpers/everyLanguage.ts",
             "./tests/helpers/comingSoonRuns.ts",
+            "./tests/helpers/appCardsChoose.ts",
             "./tests/helpers/antigravityMultiAccountRuns.ts",
             "./tests/helpers/statementCheck.ts",
             "./tests/helpers/scratchDirCleanup.ts",

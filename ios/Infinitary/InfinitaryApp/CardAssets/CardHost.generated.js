@@ -359551,6 +359551,69 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     uses: string().max(1e3).optional()
   });
   const afterMergeShownListSchema = array(afterMergeShownSchema);
+  const APP_CARD_LABELS = {
+    // The first mate's seat is paused, or its turn failed: nothing it was asked goes on.
+    "card-fm-flagship-move": "attention",
+    "card-fm-refused": "attention",
+    "card-fm-no-headroom": "attention",
+    "card-fm-turn-failure": "attention",
+    "card-fm-auth": "attention",
+    // Its model reads no pictures, so the message that carried them waits.
+    "card-fm-pictures-unread": "attention",
+    // A message got no answer, and nothing takes it up again unless it is asked again.
+    "card-ask-": "attention",
+    // A sign-in: an account's, a task's, a project host's, or every one after a move to a new computer.
+    "card-auth-": "attention",
+    "card-forge-": "attention",
+    "card-sign-in-again-": "attention",
+    // The provider no longer runs anything, so its sign-in is as good as gone.
+    "card-coming-soon-": "attention",
+    // No allowance left, or a spending limit reached.
+    "card-claude-switch-": "attention",
+    "card-credits-offer-": "attention",
+    "card-spent-start-": "attention",
+    "card-cost-": "attention",
+    // A provider refused the account, so crew work on it waits.
+    "card-crew-refused-": "attention",
+    // A task that stands still until it is started, moved on or dropped.
+    "card-stall-": "attention",
+    "card-next-move-": "attention",
+    "card-last-part-": "attention",
+    // A task's own call waits for an answer: a secret, or a write through an integration.
+    "card-secrets-use-": "attention",
+    "card-secrets-ask-": "attention",
+    "card-secrets-bring-": "attention",
+    "write-ask-": "attention",
+    "integration-ask-": "attention",
+    // The first mate already works on another model.
+    "card-fm-move-back": "decision",
+    "card-fm-crew-only": "decision",
+    // The account works on the login its command line holds.
+    "card-claude-own-folder-": "decision",
+    "card-antigravity-own-folder-": "decision",
+    "card-antigravity-agy-sign-in": "decision",
+    // Changes the first mate asks for in Settings, projects, computers, plugins and runbooks.
+    "app-device-ability-": "decision",
+    "app-device-scheduler-": "decision",
+    "app-standby-keep-": "decision",
+    "app-kept-job-forget-": "decision",
+    "card-project-change-": "decision",
+    "card-project-setup-": "decision",
+    "card-project-contribution-": "decision",
+    "card-project-group-": "decision",
+    "card-device-setup-": "decision",
+    "card-device-update-": "decision",
+    "card-app-update-": "decision",
+    "card-plugin-": "decision",
+    // Offers, and answers gathered on one card, which nothing waits for.
+    "card-secrets-enroll-": "decision",
+    "card-run-": "decision",
+    "event-screen-offer": "decision",
+    "card-old-command-name-": "decision",
+    "file-events:": "decision",
+    "file-events-off:": "decision"
+  };
+  Object.keys(APP_CARD_LABELS).sort((a, b) => b.length - a.length);
   const REFERENCED_FILE_MAX_BYTES = 1024 * 1024 * 1024;
   const IMAGE_TYPES = ["image/png", "image/jpeg", "image/gif", "image/webp"];
   function hasControlChars(value) {
@@ -361201,6 +361264,13 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
      * on one about no task.
      */
     projects: array(strictObject({ projectId: string(), key: string(), taskId: string() })).optional(),
+    /**
+     * The app's own card that asks for something while work goes on, so it
+     * reads Decision and not Attention (`cardLabel`): what a phone, which holds
+     * no list of the app's cards, reads its kind from. Host-computed on the
+     * stage's snapshot, never stored on the row and never an author's.
+     */
+    workGoesOn: literal(true).optional(),
     /** Snapshot-only: the captain has seen an offer in this lifecycle, from card observations. */
     seen: boolean().optional(),
     /** Snapshot-only: the exact released update, distinct from its historical offer. */

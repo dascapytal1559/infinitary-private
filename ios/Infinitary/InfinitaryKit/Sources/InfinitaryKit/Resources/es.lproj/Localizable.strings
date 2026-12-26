@@ -3926,7 +3926,7 @@
 "phonePromptPhotosAdd" = "Infinitary guarda en tus fotos una imagen o un video del archivo de una tarjeta cuando tú lo eliges.";
 "phonePushAskLine" = "%1$@ envía a este %2$@ una notificación por cada tarjeta y respuesta nuevas. Están cifradas de extremo a extremo, así que solo este %2$@ puede leerlas. Infinitary Labs y Apple pueden saber que llegó una notificación, pero nunca lo que dice.";
 "phonePushAskLineGoogle" = "%1$@ envía a este teléfono una notificación por cada tarjeta y respuesta nuevas. Están cifradas de extremo a extremo, así que solo este teléfono puede leerlas. Infinitary Labs y Google pueden saber que llegó una notificación, pero nunca lo que dice.";
-"phonePushAskLinePriority" = "%1$@ envía a este %2$@ una notificación por cada nueva tarjeta urgente y cada petición para usar un secreto. Están cifradas de extremo a extremo, así que solo este %2$@ puede leerlas. Infinitary Labs y Apple pueden saber que llegó una notificación, pero nunca lo que dice.";
+"phonePushAskLinePriority" = "%1$@ envía a este %2$@ una notificación por cada nueva tarjeta urgente. Están cifradas de extremo a extremo, así que solo este %2$@ puede leerlas. Infinitary Labs y Apple pueden saber que llegó una notificación, pero nunca lo que dice.";
 "phonePushAskTitle" = "¿Recibir una notificación por cada tarjeta?";
 "phonePushAskTitlePriority" = "¿Recibir una notificación por cada tarjeta urgente?";
 "phonePushCardReady" = "Hay una tarjeta lista";
@@ -4237,11 +4237,11 @@
 "phoneSettingsNotificationsChosenOff" = "Desactivadas en este %2$@, así que %1$@ no le envía ninguna.";
 "phoneSettingsNotificationsNeedPlay" = "Desactivadas: las notificaciones necesitan los servicios de Google Play, que este %1$@ no tiene.";
 "phoneSettingsNotificationsNotAsked" = "Desactivadas. Actívalas para ver cada tarjeta y respuesta nuevas de %1$@ mientras Infinitary está cerrado.";
-"phoneSettingsNotificationsNotAskedPriority" = "Desactivadas. Actívalas para ver cada nueva tarjeta urgente de %1$@, y cada petición para usar un secreto, mientras Infinitary está cerrado.";
+"phoneSettingsNotificationsNotAskedPriority" = "Desactivadas. Actívalas para ver cada nueva tarjeta urgente de %1$@ mientras Infinitary está cerrado.";
 "phoneSettingsNotificationsOff" = "Desactivadas en los Ajustes de este %2$@, así que %1$@ no le envía ninguna.";
 "phoneSettingsNotificationsOn" = "Activadas. Cada tarjeta y respuesta nuevas de %1$@ llegan a este %2$@ mientras Infinitary está cerrado.";
 "phoneSettingsNotificationsOpen" = "Cambiar en Ajustes";
-"phoneSettingsNotificationsPriority" = "Activadas. Cada nueva tarjeta urgente de %1$@, y cada petición para usar un secreto, llega a este %2$@ mientras Infinitary está cerrado.";
+"phoneSettingsNotificationsPriority" = "Activadas. Cada nueva tarjeta urgente de %1$@ llega a este %2$@ mientras Infinitary está cerrado.";
 "phoneSettingsNotificationsUpdate" = "Actualiza Infinitary en %1$@ para recibir aquí una notificación por cada tarjeta.";
 "phoneSettingsPencilTop" = "Mover el cuadro de mensaje para el Apple Pencil";
 "phoneSettingsPencilTopScope" = "Con el Apple Pencil, este iPad sube el cuadro de mensaje y le da espacio para escribir. Un dedo o el teclado lo devuelven a su sitio. Solo se aplica en este iPad.";
