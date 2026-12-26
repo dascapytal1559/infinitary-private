@@ -999,8 +999,8 @@ export class LoadLine {
   }
 
   /**
-   * Memory counted as used less every held group's measured resident memory, from a
-   * fresh reading with a process table. Without the table a group's own memory cannot
+   * Memory counted as used less every run's measured memory, from a
+   * fresh reading with a process table. Without the table a run's own memory cannot
    * be told from memory outside it, so there is no figure.
    */
   private outsideUsed(): number | undefined {
@@ -1082,7 +1082,7 @@ export class LoadLine {
         reserved += Math.max(held.demand.memoryBytes, resident);
         unused.set(held.id, Math.max(0, held.demand.memoryBytes - resident));
       }
-      // Memory a run uses outside its group, such as a model server's or GPU-only buffers,
+      // Memory a run uses outside its programs, such as a model server's or GPU-only buffers,
       // is in the reading but not in its resident memory, so the line above charged it
       // once as used and again inside the declaration (INF-7518). Growth in that outside
       // memory since a run's admission is credited back up to its unused declaration,
