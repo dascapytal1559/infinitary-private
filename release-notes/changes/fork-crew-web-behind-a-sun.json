@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "fork-crew-web-behind-a-sun",
+      "kind": "fix",
+      "area": "fork",
+      "title": "Project suns",
+      "body": "On iPhone and iPad, when a project has more than 96 crew, the ones passing behind its sun now show as points of light, the same as those in front.",
+      "noPicture": "A fork build's note shows no pictures.",
+      "noDocsSite": "This fork publishes no help site.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

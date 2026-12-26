@@ -427,6 +427,40 @@ final class PhoneCrewGroupsTests: XCTestCase {
         }
     }
 
+    /// A crew web behind a sun is drawn as a web, the same as one in front. Past 96 crew each crewmate is a light, a
+    /// glow under its core (INF-16390's approved plan), so neither side of the sun shows a solid's wires.
+    @MainActor func testACrewWebDrawsItsLightsBehindASunAsInFront() throws {
+        func task(_ id: String, _ project: String, at createdAt: Double) -> [String: Any] {
+            ["id": id, "key": id, "projectId": project, "kind": "work", "title": id, "status": "active",
+             "createdAt": createdAt, "blockedBy": [String](), "activity": "running"]
+        }
+        let json: [String: Any] = [
+            "seq": 1, "links": [[String: Any]](),
+            "projects": [["id": "north", "name": "north-pier", "repo": ["name": "north-pier", "kind": "git"]],
+                         ["id": "south", "name": "south-pier", "repo": ["name": "south-pier", "kind": "git"]]],
+            "tasks": (0..<97).map { task("north-\($0)", "north", at: Double($0)) } + [task("south-crew", "south", at: 97)],
+        ]
+        let board = try JSONDecoder().decode(PhoneBoard.self, from: JSONSerialization.data(withJSONObject: json))
+        let roster = PhoneSceneRoster(board: board, presence: [], homeName: "Mac", inReach: true, generation: 1,
+                                      grouping: "project", focus: nil)
+        let suns = PhoneSceneSuns.Cache().read(roster, board: board, icons: [:], labels: .icons, scale: 1, scheme: .dark, theme: "")
+        let scene = PhoneSceneMotion().frame(roster: roster, now: 0, settled: true)
+        let web = scene.glyphs.filter { $0.group == "project:north" }
+        XCTAssertEqual(web.map(\.web), Array(repeating: 1, count: 97), "Every crewmate of the project is in its web")
+        let far = try XCTUnwrap(web.first { $0.depth < 0.5 }), near = try XCTUnwrap(web.last { $0.depth >= 0.5 })
+
+        let batch = PenBatch()
+        batch.reset(width: Int(roster.width), height: Int(roster.height), scale: 1)
+        var pen = ScenePen(batch)
+        PhoneCrewPainter.draw(.init(glyphs: [far, near], marks: [], packets: [], links: [], places: scene.places), roster: roster,
+                              now: 0, still: true, in: &pen, palette: CharacterPainter.Palette(.dark), suns: suns)
+        let kinds = batch.targets[0].instances.map(\.kind)
+        let behind = kinds.prefix { $0 != .layer }, inFront = kinds.dropFirst(behind.count).drop { $0 == .layer }
+        XCTAssertEqual(kinds.count - behind.count - inFront.count, 2, "Each project's sun is drawn between the two")
+        XCTAssertEqual(Array(inFront), [.ellipse, .ellipse], "In front of the sun, a glow and its core")
+        XCTAssertEqual(Array(behind), [.ellipse, .ellipse], "Behind the sun, the same glow and core")
+    }
+
     /// Home's inspect-only crossing waits: one organization ring contains both a local and a remote blocker.
     @MainActor func testCrossingWaitsShowOnlyWhileInspectingEitherEnd() throws {
         let roster = try Self.organized(["billing", "support", "studio", "shop"], revision: 1, in: PhoneSceneRoster.Cache(),
