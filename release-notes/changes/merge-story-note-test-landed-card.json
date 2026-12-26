@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "merge-story-note-test-landed-card",
+      "reason": "Internal: a test in crewmateCards.mergeCard.test.ts now expects a merged change's note as a line on the Landed card, where this fork shows it; nothing a person sees changes."
+    }
+  ]
+}
