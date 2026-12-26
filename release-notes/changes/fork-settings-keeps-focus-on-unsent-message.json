@@ -1,0 +1,17 @@
+{
+  "entries": [
+    {
+      "id": "fork-settings-keeps-focus-on-unsent-message",
+      "kind": "fix",
+      "title": "Settings on a card",
+      "body": "When a message cannot be sent, its words come back to the message box while the keyboard stays where you were in Settings.",
+      "area": "fork",
+      "noPicture": "A fork build's note shows no pictures.",
+      "noDocsSite": "This fork publishes no help site.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

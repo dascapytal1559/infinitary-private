@@ -16,6 +16,7 @@ import { ControlOffNotice } from "./ControlOffNotice";
 import { scrollShownCard } from "./cardStage";
 import { mainInputHeld, recordingIntoMain } from "./composer";
 import { DiagnosticsNotice } from "./DiagnosticsNotice";
+import { focusInSettings } from "./focusLanding";
 import { focusTakenElsewhere } from "./focusRecovery";
 import { useCommandKeys } from "./keyHints";
 import { LastTurn, useCardUp } from "./LastTurn";
@@ -203,6 +204,7 @@ export const HomePrompt = memo(function HomePrompt({
   const focusRequest = useShellStore((s) => s.focusRequest);
   const focusCaret = useShellStore((s) => s.focusCaret);
   const focusYields = useShellStore((s) => s.focusYields);
+  const focusUnasked = useShellStore((s) => s.focusUnasked);
   const inputRef = useRef<HTMLTextAreaElement>(null);
   // Files given to the main input: bound to it by key, so a result that
   // lands late is still this draft's and never another input's.
@@ -241,6 +243,8 @@ export const HomePrompt = memo(function HomePrompt({
         (focusTakenElsewhere() || useShellStore.getState().commandSearchOpen)
       )
         return;
+      // Settings leaves this box in reach, so it is still here to answer.
+      if (focusUnasked === focusRequest && focusInSettings()) return;
       const input = inputRef.current;
       input?.focus();
       // A transcript, a recalled turn or an inlined paste places the caret
@@ -249,7 +253,7 @@ export const HomePrompt = memo(function HomePrompt({
         input.setSelectionRange(focusCaret.at, focusCaret.at);
       }
     }
-  }, [focusRequest, focusCaret, focusYields, focusHandled, view, recording]);
+  }, [focusRequest, focusCaret, focusYields, focusUnasked, focusHandled, view, recording]);
 
   // The input grows upward, never over the Firstmate's frame.
   const [windowHeight, setWindowHeight] = useState(() => window.innerHeight);
