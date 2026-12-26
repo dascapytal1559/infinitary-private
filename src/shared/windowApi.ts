@@ -1044,7 +1044,7 @@ export type FirstmateApi = {
    * The task protocol (task-system P3): reads. The record's lifecycle
    * toggles are `task.run`; every other write is a conversation.
    */
-  tasks: {
+  tasks: import("./taskThread").TaskThreadApi & {
     /**
      * The live board a client resyncs from; live updates ride onBoard.
      * `{ closed: false }` reads it without its closed rows (`boardWithoutClosed`).

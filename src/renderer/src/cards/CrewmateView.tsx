@@ -10,7 +10,6 @@ import {
 } from "@shared/crewTranscript";
 import * as m from "@shared/i18n/messages.generated";
 import { isSafeCardHref } from "@shared/linkify";
-import { messagePicturesGo, picturesBytes, toTurnFile } from "@shared/pictureSets";
 import { browserDriverOf } from "@shared/taskBrowser";
 import { taskFactsOf } from "@shared/taskFacts";
 import type { TaskDetail } from "@shared/tasks";
@@ -18,14 +17,12 @@ import type React from "react";
 import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { bringForwardHeld } from "../app/bringForwardHeld";
 import { ComposerNoticeView } from "../app/ComposerNotice";
-import { picturesRefusal, takesAnyFiles, takesPictureSets } from "../app/composer";
 import { useDictationField } from "../app/dictationField";
 import { useCommandKeys } from "../app/keyHints";
 import { useShellStore } from "../app/store";
 import { useModelNames } from "../app/useModelNames";
 import { VoiceNotice } from "../app/VoiceNotice";
 import { crewmateDestination } from "../attachments/destinations";
-import { isPreparing } from "../attachments/intake";
 import { useFileIntake } from "../attachments/useFileIntake";
 import { IconButton, type ImageAttachment, KeyCap, StatusDot } from "../design";
 import { CARD_MAX_HEIGHT, cardFloor } from "../design/cards/ResponseCard";
@@ -39,19 +36,20 @@ import {
 } from "../design/core/FileControls";
 import { standsAtEnd } from "../design/core/windowedRows";
 import { AttachedFileChip, DictationMark, PastedTextChip } from "../design/voice/VoiceInput";
-import { appReadExecutor } from "../plugins/reads/appExecutor";
 import "./crewmate.css";
 import { AnnotationPopover, NO_NOTES, QueuedNotes } from "./AnnotationControls";
 import { collapseIcon, openIcon } from "./CardThread";
 import { CrewmateLines, forgetCrewReads } from "./CrewmateLines";
+import { sendCrewmateLine } from "./crewmateSend";
 import { type CrewState, crewStateOf, liveWords, runningCalls } from "./crewmateState";
-import { forgetMarked, markedPictureCount, markedPictures, pageQueue } from "./markedPictures";
+import { pageQueue } from "./markedPictures";
 import { RecordPaneChrome } from "./RecordPaneChrome";
 import { ReplyPictureChips } from "./ReplyPictureChips";
 import { recordPillToneOf } from "./recordFooter";
 import { TaskTabStrip } from "./TaskTabStrip";
 import { taskTabFactsOf } from "./taskTabs";
 import { useCrewmateFilesHome } from "./useAnnotationHome";
+import { useTaskRead } from "./useTaskRead";
 
 /**
  * A task's Crewmate tab on the stage (docs/task-card-tabs.md, "The Crewmate
@@ -95,33 +93,6 @@ const PROMPT_LINE_CAP = 6;
 const NO_PASTES: PastedText[] = [];
 const NO_FILES: AttachedFile[] = [];
 const NO_IMAGES: ImageAttachment[] = [];
-
-/**
- * One task's read, kept current by the app's read executor: null until it
- * answers, and how many times it failed since it last did.
- */
-function useTaskRead<T>(
-  name: "tasks.detail" | "tasks.crewmate" | "tasks.crewmate.live",
-  taskId: string,
-): { value: T | null; failures: number } {
-  const [read, setRead] = useState<{ taskId: string; value: T | null; failures: number }>({
-    taskId,
-    value: null,
-    failures: 0,
-  });
-  useEffect(() => {
-    setRead({ taskId, value: null, failures: 0 });
-    return appReadExecutor().subscribe(
-      name,
-      { id: taskId },
-      {
-        onValue: (value) => setRead({ taskId, value: value as T, failures: 0 }),
-        onError: () => setRead((now) => ({ ...now, failures: now.failures + 1 })),
-      },
-    );
-  }, [name, taskId]);
-  return read.taskId === taskId ? read : { value: null, failures: 0 };
-}
 
 /**
  * How tall the foot under the transcript may grow, in px: the card's cap
@@ -268,8 +239,6 @@ const Composer = memo(function Composer({
   const draft = useShellStore((s) => s.replyDrafts[pageNotes] ?? "");
   const sending = useShellStore((s) => Boolean(s.sendingReplies[pageNotes]));
   const refusal = useShellStore((s) => s.replyErrors[pageNotes]);
-  const setRefusal = (why: string) =>
-    useShellStore.setState((s) => ({ replyErrors: { ...s.replyErrors, [pageNotes]: why } }));
   const [focus, setFocus] = useState(false);
   const field = useRef<HTMLTextAreaElement | null>(null);
   const boxRef = useRef<HTMLDivElement | null>(null);
@@ -310,119 +279,7 @@ const Composer = memo(function Composer({
     text.length <= CARD_REPLY_MAX_CHARS;
   // The dictation key writes into the box while it has focus (docs/composer.md, "Voice").
   const dictation = useDictationField(field, () => draft, change);
-  const send = async () => {
-    // Read now: a note queued by the key that sends is already in the queue.
-    const held = useShellStore.getState();
-    const queued = held.replyNotes[pageNotes] ?? NO_NOTES;
-    const chosen = held.replyImages[pageNotes] ?? NO_IMAGES;
-    const pasted = held.replyPastes[pageNotes] ?? NO_PASTES;
-    const keptFiles = held.replyFiles[pageNotes] ?? NO_FILES;
-    if (
-      held.sendingReplies[pageNotes] ||
-      (!text &&
-        queued.length === 0 &&
-        chosen.length === 0 &&
-        pasted.length === 0 &&
-        keptFiles.length === 0) ||
-      text.length > CARD_REPLY_MAX_CHARS
-    )
-      return;
-    // A file still being read, or more pictures/files than the home takes in one message, keep the
-    // line here.
-    const sets = takesPictureSets(held);
-    const holdNotice = isPreparing(pageNotes)
-      ? ("files-preparing" as const)
-      : !messagePicturesGo(
-            markedPictureCount(pageNotes, queued) + chosen.length,
-            picturesBytes(chosen),
-            sets,
-          )
-        ? picturesRefusal(sets)
-        : keptFiles.length > 0 && !takesAnyFiles(held)
-          ? ("file-other-mac" as const)
-          : undefined;
-    if (holdNotice) {
-      held.showReplyNotice(pageNotes, holdNotice);
-      return;
-    }
-    useShellStore.setState((s) => ({
-      sendingReplies: { ...s.sendingReplies, [pageNotes]: true },
-      replyErrors: Object.fromEntries(
-        Object.entries(s.replyErrors).filter(([key]) => key !== pageNotes),
-      ),
-    }));
-    try {
-      // Each marked picture of the page rides the line as one picture, drawn as it was marked,
-      // after the pictures given to the box.
-      const marked = queued.length ? await markedPictures(pageNotes, queued) : [];
-      const pictures = [
-        ...chosen.map((image) => ({
-          mimeType: image.mimeType,
-          data: image.data,
-          ...(image.name ? { name: image.name } : {}),
-        })),
-        ...marked,
-      ];
-      const more =
-        queued.length || pictures.length || pasted.length || keptFiles.length
-          ? {
-              ...(queued.length ? { notes: queued } : {}),
-              ...(pictures.length ? { images: pictures } : {}),
-              ...(pasted.length
-                ? { files: pasted.map(({ text, name }) => ({ text, ...(name ? { name } : {}) })) }
-                : {}),
-              ...(keptFiles.length ? { attachedFiles: keptFiles.map(toTurnFile) } : {}),
-            }
-          : undefined;
-      // A mark is weighed once drawn: past what the home takes now the line and all it carries
-      // stay, and the box says why.
-      const drawnSets = takesPictureSets(useShellStore.getState());
-      if (!messagePicturesGo(pictures.length, picturesBytes(pictures), drawnSets)) {
-        useShellStore.getState().showReplyNotice(pageNotes, picturesRefusal(drawnSets));
-        return;
-      }
-      const result = await window.infinitary.task.steer(taskId, text, more);
-      if (result.ok) {
-        change("");
-        // What left with the line leaves the box; anything given while it was leaving stays.
-        useShellStore.setState((s) => ({
-          replyImages: {
-            ...s.replyImages,
-            [pageNotes]: (s.replyImages[pageNotes] ?? []).filter((one) => !chosen.includes(one)),
-          },
-          replyPastes: {
-            ...s.replyPastes,
-            [pageNotes]: (s.replyPastes[pageNotes] ?? []).filter((one) => !pasted.includes(one)),
-          },
-          replyFiles: {
-            ...s.replyFiles,
-            [pageNotes]: (s.replyFiles[pageNotes] ?? []).filter((one) => !keptFiles.includes(one)),
-          },
-          replyNotices: Object.fromEntries(
-            Object.entries(s.replyNotices).filter(([key]) => key !== pageNotes),
-          ),
-        }));
-        if (queued.length) {
-          useShellStore.setState((s) => ({
-            replyNotes: {
-              ...s.replyNotes,
-              [pageNotes]: (s.replyNotes[pageNotes] ?? []).filter((note) => !queued.includes(note)),
-            },
-          }));
-          // The line left with its marked pictures: this window keeps none of them.
-          forgetMarked(pageNotes, []);
-        }
-      } else setRefusal(result.text);
-    } catch (caught) {
-      // The home's own reason, such as an update it needs, says more than a general failure.
-      setRefusal((caught instanceof Error && caught.message) || m.cardCrewmateSendFailed());
-    } finally {
-      useShellStore.setState((s) => {
-        const { [pageNotes]: _sent, ...rest } = s.sendingReplies;
-        return { sendingReplies: rest };
-      });
-    }
-  };
+  const send = () => sendCrewmateLine(taskId);
   return (
     <>
       <div className="fm-crew-notes" data-crew-notes={notes.length}>

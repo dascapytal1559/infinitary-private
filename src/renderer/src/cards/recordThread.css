@@ -1,0 +1,25 @@
+/*
+ * The thread beside a task's record, and the one line it folds to
+ * (docs/task-card-tabs.md, "The thread beside a record").
+ */
+.record-thread {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
+.record-thread-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 28px;
+  padding: 14px 8px 8px 16px;
+}
+
+.record-thread-folded {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  padding: 8px 20px 12px;
+  border-top: 1px solid var(--line-1);
+}

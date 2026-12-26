@@ -384,10 +384,21 @@ export function threadLinesFor(
   if (Array.isArray(value)) return value.map((entry) => threadLinesFor(entry, reads));
   if (!value || typeof value !== "object") return value;
   const record = value as Record<string, unknown>;
-  if (!Array.isArray(record.messages))
-    return Array.isArray(record.cards)
-      ? { ...record, cards: record.cards.map((card) => threadLinesFor(card, reads)) }
-      : value;
+  if (!Array.isArray(record.messages)) {
+    if (Array.isArray(record.cards))
+      return { ...record, cards: record.cards.map((card) => threadLinesFor(card, reads)) };
+    // A record thread's page holds one card line inside each of its `lines`.
+    if (Array.isArray(record.lines))
+      return {
+        ...record,
+        lines: (record.lines as { message: unknown }[]).map((entry) => ({
+          ...entry,
+          message: (threadLinesFor({ messages: [entry.message] }, reads) as { messages: unknown[] })
+            .messages[0],
+        })),
+      };
+    return value;
+  }
   // A reader from before `card-answer-skipped` reads answers strictly.
   const answers = (value: unknown) => (reads.skipped === false ? withoutSkipped(value) : value);
   return {
@@ -880,6 +891,7 @@ export const THREAD_CHANNELS = new Set([
   "inf:cards:past",
   "inf:cards:show-past",
   "inf:cards:reply",
+  "inf:tasks:thread",
 ]);
 
 function readsEveryLineField(reads: CardReads, sharedCards: boolean): boolean {

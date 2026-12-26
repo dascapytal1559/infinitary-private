@@ -37,6 +37,9 @@ const PanelCardView = lazy(() =>
 const CrewmateView = lazy(() =>
   import("../../cards/CrewmateView").then((module) => ({ default: module.CrewmateView })),
 );
+const RecordThread = lazy(() =>
+  import("../../cards/RecordThread").then((module) => ({ default: module.RecordThread })),
+);
 const TaskBrowserView = lazy(() =>
   import("../../cards/TaskBrowserView").then((module) => ({ default: module.TaskBrowserView })),
 );
@@ -86,6 +89,78 @@ function CardSurface({
       }}
     >
       {children}
+    </div>
+  );
+}
+
+/**
+ * A task's record and its thread on one surface, as a card and its thread
+ * share one. A record that takes no thread is drawn alone: the same element
+ * in both, so a task starting does not rebuild its record.
+ */
+function RecordPair({
+  taskId,
+  view,
+  onToggle,
+  popovers,
+  record,
+}: {
+  taskId: string;
+  view: EntryView;
+  popovers: boolean;
+  onToggle: (open: boolean, byKey: boolean) => void;
+  record: (place: CSSProperties | undefined) => React.ReactNode;
+}) {
+  const paired = view.recordThread === true;
+  const open = paired && view.threadOpen;
+  const beside = open && view.home === "beside";
+  // Too narrow for two columns, the thread covers the record, as a card's covers its body.
+  const covers = open && !beside;
+  return (
+    <div
+      {...(paired ? { "data-card-surface": "", "data-card-pair": beside ? "" : undefined } : {})}
+      style={
+        paired
+          ? {
+              ...PAIR_SURFACE,
+              display: "grid",
+              gridTemplateColumns: beside ? `minmax(0, 1fr) ${view.thread}px` : "minmax(0, 1fr)",
+              gridTemplateRows: "minmax(0, 1fr) auto",
+              maxHeight: CARD_MAX_HEIGHT,
+              minHeight: cardFloor(340),
+              position: "relative",
+            }
+          : { display: "contents" }
+      }
+    >
+      {record(paired ? { gridColumn: 1, gridRow: beside || covers ? "1 / span 2" : 1 } : undefined)}
+      {paired && (
+        <div
+          style={
+            beside
+              ? {
+                  gridColumn: 2,
+                  gridRow: "1 / span 2",
+                  display: "grid",
+                  minWidth: 0,
+                  minHeight: 0,
+                  borderInlineStart: "1px solid var(--line-2)",
+                }
+              : covers
+                ? {
+                    position: "absolute",
+                    inset: 0,
+                    display: "grid",
+                    background: "var(--bg-1)",
+                  }
+                : { gridColumn: 1, gridRow: 2, minWidth: 0 }
+          }
+        >
+          <Suspense fallback={null}>
+            <RecordThread taskId={taskId} folded={!open} onToggle={onToggle} popovers={popovers} />
+          </Suspense>
+        </div>
+      )}
     </div>
   );
 }
@@ -242,12 +317,21 @@ export function EntrySurface({
   if (entry.recordTaskId) {
     return (
       <Suspense fallback={null}>
-        <RecordCard
+        <RecordPair
           taskId={entry.recordTaskId}
-          view={entry.recordView ?? "info"}
-          theme={theme}
-          onDrawn={drew}
-          onPicture={onPicture}
+          view={view}
+          onToggle={(open, byKey) => onThread?.(open, byKey)}
+          popovers={active}
+          record={(place) => (
+            <RecordCard
+              taskId={entry.recordTaskId as string}
+              view={entry.recordView ?? "info"}
+              theme={theme}
+              onDrawn={drew}
+              onPicture={onPicture}
+              place={place}
+            />
+          )}
         />
       </Suspense>
     );

@@ -371233,6 +371233,7 @@ ${FRAME_KEYBOARD_SCRIPT}
       notePlaces: literal(true).optional(),
       choiceAttachments: literal(true).optional(),
       crewmateFiles: literal(true).optional(),
+      taskThread: literal(true).optional(),
       seenUpdates: literal(true).optional(),
       cardDrafts: literal(true).optional(),
       heardAt: number().int().nonnegative().nullable(),
@@ -381980,6 +381981,19 @@ ${FRAME_KEYBOARD_SCRIPT}
         sameValue: (current, next) => current.revision === next.revision
       },
       description: "One task's crewmate session as a transcript: its words, calls, blocks and what it was told."
+    }),
+    // The thread beside a task's record, its newest page. Older pages are read
+    // once, as the reader scrolls up.
+    "tasks.thread": entry({
+      channel: "inf:tasks:thread",
+      args: taskArgs,
+      toRequest: (args) => [{ taskId: args.id }],
+      invalidate: {
+        events: (event, args) => (event.type === "task_event" || event.type === "task_changed") && taskIdOf(event) === args.id,
+        pushes: ["inf:cards"]
+      },
+      // i18n-exempt: served to a model that writes a panel
+      description: "What the captain and the crewmate said about one task, newest first."
     }),
     // What the crewmate is writing in its running turn, before its session holds it.
     "tasks.crewmate.live": entry({

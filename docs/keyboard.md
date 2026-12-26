@@ -399,8 +399,12 @@ The main process's own commands, the size keys, are never refused by the page.
   It is one of the two window commands the open picture viewer takes, with Point at, and refuses in words while no viewer is open.
 - The file viewer, opened from View on a card file's row, keeps its keys inside itself, the frame the file draws in included: on a PDF the arrows, Page Up and Page Down page, Home and End go to the first and last page, + and - zoom and 0 fits; on a recording or a sound Space plays or pauses and the left and right arrows seek five seconds, ten with Shift; Escape closes it and focus returns to the row's View (the design skill's `FileViewer.prompt.md`, "Keys").
   The viewer's Copy picture is the system's own Copy key, ⌘C, which copies the picture whenever no words in the viewer are selected.
-- `cards.thread`, Show or hide the card's thread, is the thread head's Collapse thread and the collapsed card's latest line in one key (`docs/card-threads.md`, "Collapsing the thread"), lent by the card layer like the arrows; on a browser view it opens or folds the docked card or Crewmate column (`docs/task-browser.md`, "The request beside the page").
-  It refuses on a card that takes no reply or has no thread yet, and while a recording runs; a focused reply field keeps the focus, and otherwise focus lands, ringed, on what undoes it.
+- `cards.thread`, Show or hide the card's thread, is the thread head's Collapse thread and the collapsed card's latest line in one key (`docs/card-threads.md`, "Collapsing the thread"),
+  lent by the card layer like the arrows.
+  On a browser view it opens or folds the docked card or Crewmate column (`docs/task-browser.md`, "The request beside the page").
+  On a started task's record it opens or folds the thread beside it (`docs/task-card-tabs.md`, "The thread beside a record").
+  It refuses on a card that takes no reply or has no thread yet, and on a task never started, and while a recording runs.
+  A focused reply field keeps the focus, and otherwise focus lands, ringed, on what undoes it.
 - `cards.thread-new`, Go to the thread's new messages, presses the shown card's jump down in its thread (`docs/card-threads.md`, "Keeping your place"); it is refused while the thread shows its foot.
 - `cards.sound`, Play or pause the card's sound, presses the shown card's sound strip's Play, Pause or Replay; it is refused until a clip's Listen draws the strip ("This card is not playing a sound").
 - `settings.open`, Open Settings, is the gear's own step: it puts the Settings card at the front, and refuses only while that card is shown.

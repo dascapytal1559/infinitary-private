@@ -594,6 +594,21 @@ export const readCatalog = {
     description:
       "One task's crewmate session as a transcript: its words, calls, blocks and what it was told.",
   }),
+  // The thread beside a task's record, its newest page. Older pages are read
+  // once, as the reader scrolls up.
+  "tasks.thread": entry({
+    channel: "inf:tasks:thread",
+    args: taskArgs,
+    toRequest: (args) => [{ taskId: args.id }],
+    invalidate: {
+      events: (event, args) =>
+        (event.type === "task_event" || event.type === "task_changed") &&
+        taskIdOf(event) === args.id,
+      pushes: ["inf:cards"],
+    },
+    // i18n-exempt: served to a model that writes a panel
+    description: "What the captain and the crewmate said about one task, newest first.",
+  }),
   // What the crewmate is writing in its running turn, before its session holds it.
   "tasks.crewmate.live": entry({
     channel: "inf:tasks:crewmate:live",

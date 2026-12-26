@@ -30550,6 +30550,7 @@ ${events}` : prompt;
       notePlaces: literal(true).optional(),
       choiceAttachments: literal(true).optional(),
       crewmateFiles: literal(true).optional(),
+      taskThread: literal(true).optional(),
       seenUpdates: literal(true).optional(),
       cardDrafts: literal(true).optional(),
       heardAt: number().int().nonnegative().nullable(),

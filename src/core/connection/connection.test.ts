@@ -966,6 +966,14 @@ describe("the home's connection", () => {
         "inf:cards:show": { args: [past.id], value: past },
         "inf:cards:show-past": { args: [past.id], value: past },
         "inf:cards:thread": { args: [thread.cardId], value: thread },
+        "inf:tasks:thread": {
+          args: [{ taskId: "dop208" }],
+          value: {
+            lines: thread.messages.map((message) => ({ key: `m${message.id}`, message })),
+            more: false,
+            total: thread.messages.length,
+          },
+        },
       };
       expect(asked).toEqual(Object.keys(answers).sort());
       expect(heard).toEqual(["inf:cards:thread"]);
@@ -1002,7 +1010,10 @@ describe("the home's connection", () => {
         answersMessage: true,
         clarification: true,
       });
-      const linesOf = (value: unknown) => (value as { messages: unknown[] }).messages;
+      const linesOf = (value: unknown) => {
+        const page = value as { messages?: unknown[]; lines?: { message: unknown }[] };
+        return page.messages ?? page.lines!.map((line) => line.message);
+      };
       for (const [name, { args, value }] of Object.entries(answers)) {
         const channel = name as CoreInvokeChannel;
         expect(await newer.invoke(channel, args), channel).toEqual(value);

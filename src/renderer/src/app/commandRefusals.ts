@@ -104,6 +104,8 @@ export type WindowFacts = {
   browserControl?: boolean;
   /** The shown entry has a reply field: a card's, or the request docked beside a browser's page. */
   browserReply?: boolean;
+  /** The shown record stands beside its thread, or over its folded line. */
+  recordThread?: boolean;
   /** The shown browser's page takes the captain's keys. */
   browserPage?: boolean;
   /** The shown browser's address field takes what the captain types. */
@@ -310,7 +312,8 @@ const REFUSALS: Readonly<
     const entry = shownEntry(s);
     if (!entry) return m.refuseNoCardIsShown();
     // A browser view's docked request takes a reply beside the page.
-    if (entry.browserTaskId !== undefined && facts.browserReply) return null;
+    if ((entry.browserTaskId ?? entry.recordTaskId) !== undefined && facts.browserReply)
+      return null;
     return isHeldEntry(entry) || !cardTakesReplies(entry) ? m.refuseThisCardTakesNoReply() : null;
   },
   // The shown entry's body: a card's, a task's record or a past card.
@@ -524,6 +527,8 @@ const REFUSALS: Readonly<
     const entry = shownEntry(s);
     // A browser view's docked request opens beside its page or folds under it.
     if (entry?.browserTaskId !== undefined && facts.browserReply) return null;
+    // A record's thread folds and opens, its box there or not.
+    if (entry?.recordTaskId !== undefined && facts.recordThread) return null;
     if (!entry || isHeldEntry(entry) || !cardTakesReplies(entry))
       return m.refuseThisCardTakesNoReply();
     return (s.threads[entry.id]?.length ?? 0) + (s.replyNotes?.[entry.id]?.length ?? 0) > 0

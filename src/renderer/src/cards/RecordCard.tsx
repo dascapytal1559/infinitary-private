@@ -179,7 +179,10 @@ export function RecordCard({
   onDrawn,
   onPicture,
   view = "info",
+  place,
 }: {
+  /** Its place in a surface it shares with its thread; the record draws no surface of its own then. */
+  place?: React.CSSProperties | undefined;
   taskId: string;
   /** Which of the record's own tabs is shown: Info, Timeline, Cards, Files or Activity (INF-2261). */
   view?: RecordView;
@@ -418,6 +421,7 @@ export function RecordCard({
         ) : undefined
       }
       recordTaskId={taskId}
+      {...(place ? { surface: false, style: place } : {})}
       width="100%"
       chrome={
         <RecordPaneChrome
