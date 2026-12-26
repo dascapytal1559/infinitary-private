@@ -548,3 +548,6 @@ b60ba2edff	tilted-project-rings	feat(home): rest the ring of project seats round
 af826d9290	withdrawn	refactor(phone): move the computer's look reads out of the Android session
 e202e335d5	withdrawn	feat(home): give each crew orbit its own speed and ring size, and add a crew spotlight
 c3b7e23916	withdrawn	feat(home): let panels set the crew orbits' size, speed and tilt
+c82b70d1cf	update-the-programs-the-crew-runs,show-all-on-waiting-on-you,knowledge-in-settings,computer-wings-with-project-suns,browser-sign-ins-for-a-work-computer-finish-by-themselves,card-pushes-straight-from-the-computer-to-the-forks-phone,organization-groups	refactor(fork): move fork additions out of four files past the size limit
+1ef226e4b8	update-the-programs-the-crew-runs	chore(fork): regenerate phone bundles and app parts after the split
+b35bb0013e	update-the-programs-the-crew-runs	chore(fork): bundle the phone card host after the app parts
