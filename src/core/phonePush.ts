@@ -684,7 +684,11 @@ export function cardNotifiers(options: {
     // read it, as a core run alone, keeps the rule before presence: quiet
     // while a window of this computer has the focus.
     focused: () => !someoneHere.readsOwn() && notifications.focused(),
-    show: (notice) => (goesAtOnce(notice) ? pushes.send(notice) : hold.offer(notice)),
+    show: (notice) => {
+      if (!goesAtOnce(notice)) return hold.offer(notice);
+      hold.forget(notice.cardId);
+      pushes.send(notice);
+    },
     ...(facts ? { facts } : {}),
   });
   return {

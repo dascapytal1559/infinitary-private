@@ -155,6 +155,47 @@ describe("CardNotifier", () => {
     expect(plain.show.mock.calls[0]?.[0]).not.toHaveProperty("priority");
   });
 
+  // INF-1054: a card turned priority after it was first shown alerts, once per card.
+  it("alerts once when a shown card turns priority, not again when lowered and raised", () => {
+    const { instance, show } = notifier();
+    const shown = card({ id: "card-fm-claude-reset-confirm" });
+    const raised = { ...shown, priorityCard: true as const };
+    instance.observe([]);
+    instance.observe([shown]);
+    instance.observe([raised]);
+    instance.observe([shown]);
+    instance.observe([raised]);
+    expect(show.mock.calls.map(([notice]) => [notice.kind, notice.priority])).toEqual([
+      ["card", undefined],
+      ["card", true],
+    ]);
+  });
+
+  // INF-1054: a card restored at start already carries its mark, so putting it back is no news.
+  it("never alerts for a priority card found at start and marked again", () => {
+    const { instance, show } = notifier();
+    const lowered = card({ id: "card-fm-claude-reset-confirm" });
+    const raised = { ...lowered, priorityCard: true as const };
+    instance.observe([raised]);
+    instance.observe([lowered]);
+    instance.observe([raised]);
+    expect(show).not.toHaveBeenCalled();
+  });
+
+  // INF-1054: the raise can land while the card is off the stage, answering the captain's reply.
+  it("alerts as priority when a card returns from its author newly marked", () => {
+    const { instance, show } = notifier();
+    const shown = card({ id: "card-fm-claude-reset-confirm" });
+    instance.observe([]);
+    instance.observe([shown]);
+    instance.observe([{ ...shown, awaiting: "answer" }]);
+    instance.observe([{ ...shown, priorityCard: true }]);
+    expect(show).toHaveBeenLastCalledWith(
+      expect.objectContaining({ kind: "card", priority: true }),
+    );
+    expect(show).toHaveBeenCalledTimes(2);
+  });
+
   it("notifies when a card reaches the stage, not while it awaits its author", () => {
     const { instance, show } = notifier();
     instance.observe([]);

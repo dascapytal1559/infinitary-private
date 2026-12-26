@@ -64,6 +64,7 @@ A `pushes.json` or `push-fcm.json` that cannot be read is never written over, an
 
 A second `CardNotifier` (`src/core/notifications.ts`) sits beside the Mac's own on the same `inf:cards` broadcast seam (`cardNotifiers`, `src/core/phonePush.ts`), so a phone hears every moment a Mac set to Every card shows: a new card on the stage, or a card whose author answered the captain's reply.
 A body revision, an ended card and the cards found at start are not news.
+A shown card that gains the priority mark is news once, as a new priority card: it goes at once and takes the place of any push held for it, and lowering and marking it again sends nothing more.
 Each phone hears the moments its own choice lets through ("Each phone's choice"): with Priority cards only, new priority cards and new secret approvals alone.
 
 - It follows the phone's own settings alone: a phone whose notifications are off, in its system settings or by its own choice, hands no registration ("What the phone hands its computer"), so nothing goes to it.

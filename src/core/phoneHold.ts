@@ -40,6 +40,11 @@ export class PhoneHold {
     else this.held.push(held);
   }
 
+  /** A card whose push goes at once: its held moment would be a second one. */
+  forget(cardId: string): void {
+    this.held = this.held.filter((held) => held.cardId !== cardId);
+  }
+
   /** Each cards broadcast, after the notifier offered its moments. */
   observe(cards: Card[]): void {
     this.cards = new Map(cards.map((card) => [card.id, card]));

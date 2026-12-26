@@ -1225,10 +1225,10 @@ describe("each phone's box of letters", () => {
 describe("the phone sender beside a window that has the focus", () => {
   afterEach(() => vi.unstubAllGlobals());
 
-  function focusedNotifiers() {
+  function focusedNotifiers(choice: Pick<PhonePushRegistration, "cards"> = {}) {
     const relay = relayStandIn();
     vi.stubGlobal("fetch", relay.fetch);
-    const phone = registration();
+    const phone = { ...registration(), ...choice };
     const someoneHere = new SomeoneHere();
     const notifier = cardNotifiers({
       notifications: { supported: () => true, focused: () => true, show: () => {} },
@@ -1258,7 +1258,13 @@ describe("the phone sender beside a window that has the focus", () => {
           openAsThePhone(phone.key, phonePushRelayRequestSchema.parse(JSON.parse(post.body)).sealed)
             .cardId,
       );
-    return { someoneHere, arrive, pushed };
+    /** The first mate revises a card already on the stage with the priority mark. */
+    const raise = (id: string) => {
+      const at = stage.findIndex((card) => card.id === id);
+      stage.splice(at, 1, { ...(stage[at] as Card), priorityCard: true });
+      notifier.observe([...stage]);
+    };
+    return { someoneHere, arrive, raise, pushed };
   }
 
   it("pushes at once when its own program reads nobody, and holds while it reads someone", () => {
@@ -1282,6 +1288,27 @@ describe("the phone sender beside a window that has the focus", () => {
     expect(pushed()).toEqual(["card-priority"]);
     someoneHere.own(false);
     expect(pushed()).toEqual(["card-priority", "card-ordinary"]);
+  });
+
+  // INF-1054, the captain's ask: a card turned priority after it was first shown is alerted at once, once only.
+  it("pushes a card raised to priority at once while someone is at a computer, and drops its held push", () => {
+    const { someoneHere, arrive, raise, pushed } = focusedNotifiers();
+    someoneHere.own(true);
+    arrive("card-fm-claude-reset-confirm", { author: "firstmate" });
+    raise("card-fm-claude-reset-confirm");
+    expect(pushed()).toEqual(["card-fm-claude-reset-confirm"]);
+    someoneHere.own(false);
+    expect(pushed()).toEqual(["card-fm-claude-reset-confirm"]);
+  });
+
+  // INF-1054, the captain's ask: the same with nobody at a computer, where the phone's Priority-only choice left out the first showing.
+  it("pushes a card raised to priority to a Priority-only phone with nobody at a computer", () => {
+    const { someoneHere, arrive, raise, pushed } = focusedNotifiers({ cards: "priority" });
+    someoneHere.own(false);
+    arrive("card-fm-claude-reset-confirm", { author: "firstmate" });
+    expect(pushed()).toEqual([]);
+    raise("card-fm-claude-reset-confirm");
+    expect(pushed()).toEqual(["card-fm-claude-reset-confirm"]);
   });
 
   it("stays quiet while focused where its own program reads nothing", () => {

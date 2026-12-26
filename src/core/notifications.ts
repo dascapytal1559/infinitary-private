@@ -37,7 +37,8 @@ export type CardNotifierOptions = {
   /**
    * Shows one notification (Electron Notification behind this, or a phone's
    * push, `./phonePush.ts`); its click opens `cardId`. `kind` says whether
-   * the card is new or its author answered the captain's reply.
+   * the card is new (or newly marked priority) or its author answered the
+   * captain's reply.
    */
   show: (notification: CardNotice) => void;
   /**
@@ -71,7 +72,7 @@ export type CardNotice = {
   body: string;
   cardId: string;
   /**
-   * A new card in the priority band: it plays the system sound on a Mac and
+   * A new or newly marked priority card: it plays the system sound on a Mac and
    * goes to the phone at once, not held while someone is at a computer.
    */
   priority?: true;
@@ -104,6 +105,12 @@ export class CardNotifier {
    * to the captain's reply: their return is a reply, not a new card.
    */
   private away = new Set<string>();
+  /**
+   * Cards already met with the priority mark, so the mark alerts once a card:
+   * a first mate's revision without `priority` takes it away, and a later one
+   * puts it back.
+   */
+  private readonly marked = new Set<string>();
   private primed = false;
 
   constructor(private readonly options: CardNotifierOptions) {}
@@ -129,16 +136,26 @@ export class CardNotifier {
       live.add(card.id);
       const before = this.seen.get(card.id);
       this.seen.set(card.id, { waiting: card.awaiting !== undefined });
+      const shown = before !== undefined || this.away.has(card.id);
+      const raised = shown && isPriorityCard(card) && !this.marked.has(card.id);
+      if (isPriorityCard(card)) this.marked.add(card.id);
       if (!this.primed) continue;
-      // A new card or an answered reply is news; a body update alone is not.
-      const becameReady = before === undefined || (before.waiting && card.awaiting === undefined);
-      if (!becameReady) continue;
+      // A new card, an answered reply or a shown card newly marked priority is
+      // news; a body update alone is not.
+      const answered = before?.waiting === true && card.awaiting === undefined;
+      if (before !== undefined && !answered && !raised) continue;
       if (!this.options.enabled() || this.options.focused()) continue;
-      const kind = before === undefined && !this.away.has(card.id) ? "card" : "reply";
+      // Only a new card carries the priority alert (`noticeFor`), so a raise is one.
+      const kind = raised || !shown ? "card" : "reply";
       this.options.show(noticeFor(card, kind, this.options.facts));
     }
     for (const id of this.seen.keys()) {
       if (!live.has(id)) this.seen.delete(id);
+    }
+    // Kept while a card is off the stage; a closed card's id starts over.
+    const open = new Set(cards.filter((entry) => !entry.ended).map((entry) => entry.id));
+    for (const id of this.marked) {
+      if (!open.has(id)) this.marked.delete(id);
     }
     this.away = away;
     this.primed = true;
@@ -152,6 +169,7 @@ export class CardNotifier {
   forget(): void {
     this.seen.clear();
     this.away.clear();
+    this.marked.clear();
     this.primed = false;
   }
 
