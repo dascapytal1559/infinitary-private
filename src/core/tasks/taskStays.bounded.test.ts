@@ -1,7 +1,7 @@
 import { judgeStay } from "@shared/workStay";
 import { describe, expect, it } from "vitest";
+import { freshDatabase } from "../../../tests/helpers/database";
 import { heardStay } from "../placed/stays";
-import { openInMemoryDatabase } from "../storage/db";
 import { seedTask } from "./seedTask";
 import { TaskService } from "./taskService";
 
@@ -103,19 +103,30 @@ function expected(steps: readonly Step[]): { stay: number; on: Computer } {
 
 describe("a task's stay number (INF-15979)", () => {
   it(`advances by exactly one at a first start on a computer, a commit and a take-over, and at nothing else, for every sequence of up to ${BOUND} steps (bounded check)`, () => {
-    // One record per case, each its own task.
-    const tasks = new TaskService({ db: openInMemoryDatabase(), strict: true, now: () => 1 });
+    // Rotate and close the connection every 200 cases so better-sqlite3 frees
+    // native statement allocations instead of holding ~6 GiB across 14,043 cases.
+    let db = freshDatabase();
+    let tasks = new TaskService({ db, strict: true, now: () => 1 });
     let cases = 0;
-    for (const first of COMPUTERS)
-      for (let length = 0; length <= BOUND; length += 1)
-        for (const tail of sequences(length)) {
-          const steps: Step[] = [{ kind: "start", on: first }, ...tail];
-          const id = `${TASK}-${cases}`;
-          seedTask(tasks, { id, title: "Show meter units", status: "queued" });
-          for (const step of steps) run(tasks, id, step);
-          expect(tasks.placement.stayOf(id), JSON.stringify(steps)).toEqual(expected(steps));
-          cases += 1;
-        }
+    try {
+      for (const first of COMPUTERS)
+        for (let length = 0; length <= BOUND; length += 1)
+          for (const tail of sequences(length)) {
+            if (cases > 0 && cases % 200 === 0) {
+              db.close();
+              db = freshDatabase();
+              tasks = new TaskService({ db, strict: true, now: () => 1 });
+            }
+            const steps: Step[] = [{ kind: "start", on: first }, ...tail];
+            const id = `${TASK}-${cases}`;
+            seedTask(tasks, { id, title: "Show meter units", status: "queued" });
+            for (const step of steps) run(tasks, id, step);
+            expect(tasks.placement.stayOf(id), JSON.stringify(steps)).toEqual(expected(steps));
+            cases += 1;
+          }
+    } finally {
+      db.close();
+    }
     // 3 first starts × (1 + 8 + 8² + 8³ + 8⁴) sequences.
     expect(cases).toBe(3 * 4681);
   });

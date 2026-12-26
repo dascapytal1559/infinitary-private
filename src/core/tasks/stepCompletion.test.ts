@@ -1,6 +1,6 @@
 import type { RequiredAction } from "@shared/requiredActions";
-import { describe, expect, it } from "vitest";
-import { openInMemoryDatabase } from "../storage/db";
+import { afterEach, describe, expect, it } from "vitest";
+import { freshDatabase } from "../../../tests/helpers/database";
 import { seedTask } from "./seedTask";
 import { TaskService } from "./taskService";
 
@@ -61,8 +61,18 @@ const CASES = STEPS.flatMap((kinds) =>
 );
 
 describe("who may finish a step (bounded check)", () => {
+  const openedDbs: ReturnType<typeof freshDatabase>[] = [];
+  const openDb = () => {
+    const db = freshDatabase();
+    openedDbs.push(db);
+    return db;
+  };
+  afterEach(() => {
+    while (openedDbs.length > 0) openedDbs.pop()?.close();
+  });
+
   it.each(CASES)("parts $kinds, finished as $mode, card shown $shown", ({ kinds, mode, shown }) => {
-    const tasks = new TaskService({ db: openInMemoryDatabase(), strict: true, now: () => 1_000 });
+    const tasks = new TaskService({ db: openDb(), strict: true, now: () => 1_000 });
     tasks.delivery.terminalComputers.set(() => [{ id: "this-mac", name: "Studio" }]);
     kinds.forEach((kind, index) => {
       const source = `source-${index}`;

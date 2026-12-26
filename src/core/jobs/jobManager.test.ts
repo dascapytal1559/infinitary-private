@@ -10,7 +10,7 @@ import {
 import { join } from "node:path";
 import { afterEach, beforeAll, describe, expect, it, onTestFinished, vi } from "vitest";
 import { belowTaskScore } from "../../../tests/helpers/belowTaskScore";
-import { freshDatabase as openInMemoryDatabase } from "../../../tests/helpers/database";
+import { freshDatabase } from "../../../tests/helpers/database";
 import { CLAMP_PROBE, probed, RISE, UTILITY_PRIORITY } from "../../../tests/helpers/markedQos";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { captureLoginPath, resetLoginPathForTests } from "../hostEnv";
@@ -44,9 +44,19 @@ beforeAll(() => initOverflowDir(scratchDir("infinitary-job-overflow-")));
 /** One event-loop turn: I/O callbacks run, and a fake clock does not move. */
 const turn = () => new Promise((resolve) => setImmediate(resolve));
 
+const openedDbs: ReturnType<typeof freshDatabase>[] = [];
+function openDb() {
+  const db = freshDatabase();
+  openedDbs.push(db);
+  return db;
+}
+afterEach(() => {
+  while (openedDbs.length > 0) openedDbs.pop()?.close();
+});
+
 function manager(now?: () => number) {
   const exits: JobExit[] = [];
-  const db = openInMemoryDatabase();
+  const db = openDb();
   const jobs = new JobManager({ db, onExit: (exit) => exits.push(exit), ...(now ? { now } : {}) });
   return { jobs, exits, db };
 }
@@ -669,7 +679,7 @@ describe("JobManager (R2: the exit is the wake)", () => {
 describe("a job's exit wake", () => {
   /** What its owner is served: the typed wake, through the inbox and back. */
   function served(exit: JobExit, to: "firstmate" | "crewmate"): string {
-    const inbox = new InboxStore(openInMemoryDatabase());
+    const inbox = new InboxStore(openDb());
     inbox.enqueue(FIRSTMATE_RECIPIENT, jobExitWake(exit, to), undefined, "agent");
     const [row] = inbox.allFor(FIRSTMATE_RECIPIENT);
     if (!row) throw new Error("the wake was not recorded");
@@ -887,7 +897,7 @@ describe.skipIf(process.platform === "win32")(
     });
 
     it("keeps the stop on the job's row, so an end its home has not kept is told again as the owner's stop, until kept", () => {
-      const db = openInMemoryDatabase();
+      const db = openDb();
       const told: JobExit[] = [];
       const options = {
         store: new JobStore(db),

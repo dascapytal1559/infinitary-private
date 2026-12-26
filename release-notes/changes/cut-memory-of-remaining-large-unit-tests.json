@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "cut-memory-of-remaining-large-unit-tests",
+      "reason": "Internal: taskStays.bounded.test.ts now rotates and closes its in-memory database every 200 cases and records its duration in shardTimings.json, and ten other high-peak unit test files now use freshDatabase() and close every opened database in afterEach or finally so no unit test process risks out-of-memory kills on hosted Linux runners; nothing a person sees changes."
+    }
+  ]
+}

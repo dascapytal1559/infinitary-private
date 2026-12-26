@@ -3,12 +3,12 @@ import { modelReasonLine } from "@shared/modelReason";
 import { STARTER_SLOTS } from "@shared/modelSlots";
 import { CREW_NEAR_FLOOR_PERCENT } from "@shared/quotaSignals";
 import type { WorkShape } from "@shared/routingPolicy";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
 import { choiceOver } from "../../../tests/helpers/accountSelectors";
+import { freshDatabase } from "../../../tests/helpers/database";
 import { SpentStart } from "../orchestrator/spentStarts";
 import { downgradeLine } from "../orchestrator/starts";
 import type { QuotaService } from "../quota/quotaService";
-import { openInMemoryDatabase } from "../storage/db";
 import { DecisionStore } from "../storage/decisionStore";
 import { SettingsStore } from "../storage/settingsStore";
 import { AccountSelector } from "./accountRouter";
@@ -17,6 +17,16 @@ import { modelChoiceOf } from "./modelChoice";
 import { modelReasonOf } from "./modelReason";
 import { ModelSlots } from "./modelSlots";
 import { Router } from "./router";
+
+const openedDbs: ReturnType<typeof freshDatabase>[] = [];
+function openDb() {
+  const db = freshDatabase();
+  openedDbs.push(db);
+  return db;
+}
+afterEach(() => {
+  while (openedDbs.length > 0) openedDbs.pop()?.close();
+});
 
 const UNCLEAR: WorkShape = { kind: "unclear", kind_source: "none" };
 
@@ -34,7 +44,7 @@ function fakeQuota(models: unknown): QuotaService {
 
 describe("Router", () => {
   it("records every decision with its reasons", () => {
-    const db = openInMemoryDatabase();
+    const db = openDb();
     const settings = new SettingsStore(db);
     const router = new Router({
       decisions: new DecisionStore(db),
@@ -72,7 +82,7 @@ describe("Router", () => {
   });
 
   it("names one offering for the settle card's crewmate fact: catalog label first, raw id as fallback (review F1)", () => {
-    const db = openInMemoryDatabase();
+    const db = openDb();
     const settings = new SettingsStore(db);
     const slots = new ModelSlots({
       settings,
@@ -119,7 +129,7 @@ describe("Router", () => {
     // ever answer with a regex over English. The column carries it either
     // way, so "nothing fell back" is a recorded fact and not an absence.
     function routerWithSlot(slot: "high" | "medium") {
-      const db = openInMemoryDatabase();
+      const db = openDb();
       const settings = new SettingsStore(db);
       const slots = new ModelSlots({
         settings,
@@ -192,7 +202,7 @@ describe("Router", () => {
     // ask falls to Codex's medium model while Claude's allowance is fine.
     // Only when signing in would bring the slot back is the account why.
     function decideWithOpusAt(percent: number) {
-      const db = openInMemoryDatabase();
+      const db = openDb();
       const settings = new SettingsStore(db);
       const opus = { provider: "anthropic-claude", id: "claude-opus-5-5" };
       const terra = { provider: "openai-codex", id: "gpt-5.6-terra" };
@@ -253,7 +263,7 @@ describe("Router", () => {
   // INF-11370 (INF-11366's plan, part 1, gap 8): a withheld account on a
   // computer that runs work gives the downgrade the same words as this Mac's.
   it("names a computer's signed-out account and that computer when its pool serves a lower level", () => {
-    const db = openInMemoryDatabase();
+    const db = openDb();
     const settings = new SettingsStore(db);
     const now = Date.now();
     const opus = { provider: "anthropic-claude", id: "claude-opus-5-5" };
@@ -336,7 +346,7 @@ describe("Router", () => {
   });
 
   it("leads the record with the shape and the rule that chose the tier", () => {
-    const db = openInMemoryDatabase();
+    const db = openDb();
     const settings = new SettingsStore(db);
     const router = new Router({
       decisions: new DecisionStore(db),
@@ -374,7 +384,7 @@ describe("Router", () => {
   });
 
   it("records a claimed basis that did not check out as unverified", () => {
-    const db = openInMemoryDatabase();
+    const db = openDb();
     const settings = new SettingsStore(db);
     const router = new Router({
       decisions: new DecisionStore(db),
@@ -407,7 +417,7 @@ describe("Router", () => {
   });
 
   it("still evaluates and records a route after an older client attempts to turn routing off", () => {
-    const db = openInMemoryDatabase();
+    const db = openDb();
     const settings = new SettingsStore(db);
     settings.setRoutingSettings({ dynamicRouting: false, pins: [] });
     const router = new Router({
@@ -428,7 +438,7 @@ describe("Router", () => {
     // The routing_decisions row is what made the 2026-09-01 dogfood bug
     // diagnosable at all; the two new boundaries have to land in it too, or
     // "why did it not pick that model" becomes unanswerable again.
-    const db = openInMemoryDatabase();
+    const db = openDb();
     const settings = new SettingsStore(db);
     const slots = new ModelSlots({
       settings,
@@ -491,7 +501,7 @@ describe("Router", () => {
   });
 
   it("an exact model id override wins over the tier the table would ask for", () => {
-    const db = openInMemoryDatabase();
+    const db = openDb();
     const settings = new SettingsStore(db);
     const router = new Router({
       decisions: new DecisionStore(db),
@@ -518,7 +528,7 @@ describe("Router", () => {
   });
 
   it("binds a provider-qualified spawn pin instead of falling through to another provider", () => {
-    const db = openInMemoryDatabase();
+    const db = openDb();
     const settings = new SettingsStore(db);
     const router = new Router({
       decisions: new DecisionStore(db),
@@ -545,7 +555,7 @@ describe("Router", () => {
   });
 
   it("silently ignores an unavailable model pin but records the reason", () => {
-    const db = openInMemoryDatabase();
+    const db = openDb();
     const settings = new SettingsStore(db);
     const router = new Router({
       decisions: new DecisionStore(db),
@@ -579,7 +589,7 @@ describe("Router", () => {
   // last sign-in removed - an empty pool holds no model but a pin or level;
   // a pool not read yet still holds every model.
   it("holds a model on no level once this Mac's pool is read and empty, and cannot say while it is unread", () => {
-    const db = openInMemoryDatabase();
+    const db = openDb();
     const settings = new SettingsStore(db);
     const slots = new ModelSlots({ settings, accounts: () => [], quotaModels: () => undefined });
     let read = false;
@@ -602,7 +612,7 @@ describe("Router", () => {
   // defaults standing in leave a model out only once every account here said
   // what it serves: one account answering first is no exclusion of the rest.
   it("cannot say a model is off the defaults while an account here has not said what it serves", () => {
-    const db = openInMemoryDatabase();
+    const db = openDb();
     const settings = new SettingsStore(db);
     const slots = new ModelSlots({ settings, accounts: () => [], quotaModels: () => undefined });
     const sol = { provider: "openai-codex", id: "gpt-6.1-sol" };
@@ -630,7 +640,7 @@ describe("Router", () => {
   // INF-5438 finding 11: a routing row an older app wrote before `facts.named`
   // still says whether its model was named - by its selection, then its rule.
   it("reads whether an older routing row named its model, by its selection and then its rule", () => {
-    const db = openInMemoryDatabase();
+    const db = openDb();
     const decisions = new DecisionStore(db);
     const router = new Router({
       decisions,
@@ -670,7 +680,7 @@ describe("Router", () => {
   });
 
   it("says whether a preview serves the model the captain named", () => {
-    const db = openInMemoryDatabase();
+    const db = openDb();
     const router = new Router({
       decisions: new DecisionStore(db),
       settings: new SettingsStore(db),
@@ -702,7 +712,7 @@ describe("Router", () => {
   // Outside issue #227: a custom connection keeps its server's ids, so a model
   // named by its own id may hold a slash and must still start.
   it("serves a named model by its own id even when that id holds a slash", () => {
-    const db = openInMemoryDatabase();
+    const db = openDb();
     const router = new Router({
       decisions: new DecisionStore(db),
       settings: new SettingsStore(db),
@@ -746,7 +756,7 @@ describe("Router", () => {
     // `preview` records nothing, so every list's router reads one database.
     // Two migrated databases for each of the 157 routers held about 9 GB in
     // one test worker, enough to starve a hosted Linux runner of memory.
-    const db = openInMemoryDatabase();
+    const db = openDb();
     const decisions = new DecisionStore(db);
     const settings = new SettingsStore(db);
     for (const list of lists) {
@@ -772,7 +782,7 @@ describe("Router", () => {
   // (anthropic-claude/claude-fable-5): a whole key still names the provider
   // it spells, as it did before own ids with a slash matched.
   it("picks a whole provider/model key over a model whose own id is that same text", () => {
-    const db = openInMemoryDatabase();
+    const db = openDb();
     const router = new Router({
       decisions: new DecisionStore(db),
       settings: new SettingsStore(db),
@@ -790,7 +800,7 @@ describe("Router", () => {
   });
 
   it("records a capability skip with the def's own numbers", () => {
-    const db = openInMemoryDatabase();
+    const db = openDb();
     const settings = new SettingsStore(db);
     const router = new Router({
       decisions: new DecisionStore(db),
@@ -839,7 +849,7 @@ describe("Router", () => {
   it("places a Claude-only install's chore on Claude's low model before any allowance is read (INF-2654)", () => {
     // No reading has landed: the quota service has no catalog yet, and the
     // starter map is the only slot record.
-    const db = openInMemoryDatabase();
+    const db = openDb();
     const settings = new SettingsStore(db);
     const claude = Object.keys(STARTER_SLOTS["anthropic-claude"] ?? {}).map((id) => ({
       provider: "anthropic-claude",
@@ -885,7 +895,7 @@ describe("Router", () => {
   // medium is spent found no model, while Claude Haiku at low had room. The
   // failed start names that cause, read from the same routing decision.
   it("names the spent allowance and the signed-in models with room when a level finds nothing", () => {
-    const db = openInMemoryDatabase();
+    const db = openDb();
     const settings = new SettingsStore(db);
     const models = [
       { provider: "anthropic-claude", id: "claude-opus-5-5" },
@@ -953,7 +963,7 @@ describe("Router", () => {
   // INF-10658: the failed start named older Codex generations kept by name
   // only. It names models on the person's list, by their placements.
   it("names only listed models with room, the person's level nearest the spent one first", () => {
-    const db = openInMemoryDatabase();
+    const db = openDb();
     const settings = new SettingsStore(db);
     const opus = { provider: "anthropic-claude", id: "claude-opus-5-5" };
     // GPT-5.6 Luna and Sol are older generations of GPT-6 Luna and GPT-6.2 Sol.
@@ -1028,7 +1038,7 @@ describe("Router", () => {
   // spent one, and its provider id is an internal one, so the failed start
   // names it by the label the person gave the connection.
   it("names a spent custom connection by its own label, never its internal id", () => {
-    const db = openInMemoryDatabase();
+    const db = openDb();
     const settings = new SettingsStore(db);
     const gateway = "fm-custom-0123456789abcdef";
     const models = [{ provider: gateway, id: "big-model" }];
@@ -1093,7 +1103,7 @@ describe("Router", () => {
 
 describe("Router - reviewer placement (R9, delivery rigor phase 3)", () => {
   it("records R9 as the rule on a decision placed away from the builder's provider, and reads that provider off the record", () => {
-    const db = openInMemoryDatabase();
+    const db = openDb();
     const settings = new SettingsStore(db);
     const router = new Router({
       decisions: new DecisionStore(db),
@@ -1152,7 +1162,7 @@ describe("Router - reviewer placement (R9, delivery rigor phase 3)", () => {
   // builder's provider beside the name, and the named model's rule R0 still
   // answers, so Why this model says the captain asked for it.
   it("keeps R0 for a review started on a named model, and still places away from the builder when that model is not available", () => {
-    const db = openInMemoryDatabase();
+    const db = openDb();
     const settings = new SettingsStore(db);
     const decisions = new DecisionStore(db);
     const router = new Router({
@@ -1218,7 +1228,7 @@ describe("Router - reviewer placement (R9, delivery rigor phase 3)", () => {
   // INF-849: a started task moves off the provider that failed it, never
   // back onto it, where R9's preference would fall back.
   it("leaves a provider out entirely for a move, and finds nothing when only it serves", () => {
-    const db = openInMemoryDatabase();
+    const db = openDb();
     const settings = new SettingsStore(db);
     let available = [
       { provider: "github-copilot", id: "gpt-5.5" },
@@ -1256,7 +1266,7 @@ describe("Router - reviewer placement (R9, delivery rigor phase 3)", () => {
     // INF-7957's approved plan restores Antigravity crewmates; a reader's
     // session must be fenced (docs/agents-reach.md), which the program's own
     // tools cannot be, so a reader finds nothing when only Antigravity serves.
-    const db = openInMemoryDatabase();
+    const db = openDb();
     const router = new Router({
       decisions: new DecisionStore(db),
       settings: new SettingsStore(db),
@@ -1285,7 +1295,7 @@ describe("Router - reviewer placement (R9, delivery rigor phase 3)", () => {
   });
 
   it("routes a task among the pool it is given - another computer's own sign-ins - and never this Mac's", () => {
-    const db = openInMemoryDatabase();
+    const db = openDb();
     const settings = new SettingsStore(db);
     // This Mac is signed in to Codex alone, with allowance to spare.
     const router = new Router({
@@ -1349,7 +1359,7 @@ describe("Router - reviewer placement (R9, delivery rigor phase 3)", () => {
 
   // INF-4275: a computer's spent allowance offers its own run-out card, naming that computer.
   it("names the spent providers of a computer's own sign-ins, and that computer, once the decision is committed", () => {
-    const db = openInMemoryDatabase();
+    const db = openDb();
     const spent: [string[], string | undefined][] = [];
     const router = new Router({
       decisions: new DecisionStore(db),
@@ -1383,7 +1393,7 @@ describe("Router - reviewer placement (R9, delivery rigor phase 3)", () => {
   // INF-5478's plan, piece 2: a crew task kept going on credits is work that
   // waits on a spent allowance, so a saved reset is weighed then; credits serve it until the reset lands.
   it("names the provider a committed decision keeps going on credits, only once committed", () => {
-    const db = openInMemoryDatabase();
+    const db = openDb();
     const credits: [string[], string | undefined][] = [];
     const router = new Router({
       decisions: new DecisionStore(db),
@@ -1418,7 +1428,7 @@ describe("Router - reviewer placement (R9, delivery rigor phase 3)", () => {
   // provider whose allowance was tight; the record must show every
   // candidate's score and reading, the 0% ones the router skips included.
   it("saves every candidate's score and reading with the decision, skipped ones too", () => {
-    const db = openInMemoryDatabase();
+    const db = openDb();
     const router = new Router({
       decisions: new DecisionStore(db),
       settings: new SettingsStore(db),
@@ -1515,7 +1525,7 @@ describe("Router - reviewer placement (R9, delivery rigor phase 3)", () => {
     const placed = { placed: { work: [], samples: [], charges: {} } };
 
     function world(place: boolean) {
-      const db = openInMemoryDatabase();
+      const db = openDb();
       const settings = new SettingsStore(db);
       const slots = new ModelSlots({
         settings,
@@ -1577,7 +1587,7 @@ describe("Router - reviewer placement (R9, delivery rigor phase 3)", () => {
     it("keeps today's order among models the app placed only as a fallback", () => {
       // Only OpenRouter signed in, none of its models placed or listed: the
       // slot record's fallback puts each at medium, and they never rotate.
-      const db = openInMemoryDatabase();
+      const db = openDb();
       const settings = new SettingsStore(db);
       const models = [
         { provider: "openrouter", id: "some/experimental-model" },
@@ -1611,7 +1621,7 @@ describe("Use on alone keeping a task's models", () => {
   const OPUS = { provider: "anthropic-claude", id: "claude-opus-5-5" };
   const GPT = { provider: "openai-codex", id: "gpt-5.5" };
   function routerWith(blocked: readonly string[]) {
-    const db = openInMemoryDatabase();
+    const db = openDb();
     return new Router({
       decisions: new DecisionStore(db),
       settings: new SettingsStore(db),
@@ -1660,7 +1670,7 @@ describe("Use on alone keeping a task's models", () => {
   it("keeps from a task a model only a left-out account serves, reading the model lists once", () => {
     const SOL = { provider: "openai-codex", id: "gpt-6.1-sol" };
     let reads = 0;
-    const db = openInMemoryDatabase();
+    const db = openDb();
     const accounts = new AccountSelector({
       pool: {
         list: (providerId?: string) =>
@@ -1715,7 +1725,7 @@ describe("Use on alone keeping a task's models", () => {
   // placed in Settings that Use on keeps from a task on another computer
   // reads as the person's settings, not as a missing sign-in.
   it("gives the model menu's settings reason to a model Use on leaves out of a computer's pool", () => {
-    const db = openInMemoryDatabase();
+    const db = openDb();
     const settings = new SettingsStore(db);
     const slots = new ModelSlots({
       settings,
