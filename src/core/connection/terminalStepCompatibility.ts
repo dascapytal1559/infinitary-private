@@ -4,6 +4,7 @@ import * as m from "@shared/i18n/messages.generated";
 import {
   administratorCommand,
   PASSWORD_STEP_OP,
+  passwordStepPressSchema,
   TERMINAL_HOME_ID,
   TERMINAL_STEP_OP,
   terminalStepPressSchema,
@@ -23,13 +24,14 @@ export const ADMINISTRATOR_STEP = contractChange("administrator-step");
  * the same Mac stand in front of the home; a paired window, of its own
  * computer). Run in Terminal shows only where it would open. `administrator`
  * is whether it lists `administrator-step`, and `password` whether it also
- * draws the password field, as a Mac window on the home's Mac or a phone does.
+ * draws the password field: `without-home` only on a step that does not name
+ * the home, since Run over SSH reaches no other computer.
  */
 export type TerminalStepReads = {
   reads: boolean;
   here: readonly string[];
   administrator: boolean;
-  password: boolean;
+  password: boolean | "without-home";
 };
 
 /**
@@ -37,9 +39,10 @@ export type TerminalStepReads = {
  * it stands in front of, for Run in Terminal (docs/required-actions.md, "A
  * step that runs in your terminal"): the home's own window and a view on the
  * home's Mac stand in front of the home; a paired window, of its own
- * computer; a phone, of none. The password field is drawn by a Mac window on
- * the home's Mac or a phone that lists `administrator-step`. A window on
- * another computer has Run over SSH instead, one way for one job.
+ * computer; a phone, of none. The password field is drawn by a Mac window or
+ * a phone that lists `administrator-step`. A Mac window on another computer
+ * has Run over SSH for a step that names the home, so it draws the field only
+ * on a step that does not: one way for one job.
  */
 export function terminalReadsOf(
   client: {
@@ -63,7 +66,9 @@ export function terminalReadsOf(
     administrator,
     password:
       administrator &&
-      (client.phone === true ? !local : mac && (local || client.device.onThisMac === true)),
+      (client.phone === true
+        ? !local
+        : mac && (local || client.device.onThisMac === true || "without-home")),
   };
 }
 
@@ -84,17 +89,23 @@ export function carriesTerminalStep(text: string): boolean {
 
 type StepAction = { effect?: { op?: unknown; arg?: unknown }; default?: boolean };
 
+function pressOf(action: StepAction): unknown {
+  try {
+    return JSON.parse(String(action.effect?.arg ?? ""));
+  } catch {
+    return undefined;
+  }
+}
+
 function shown(action: StepAction, reads: TerminalStepReads): boolean {
-  if (action.effect?.op === PASSWORD_STEP_OP) return reads.password;
+  if (action.effect?.op === PASSWORD_STEP_OP) {
+    if (reads.password !== "without-home") return reads.password;
+    const press = passwordStepPressSchema.safeParse(pressOf(action));
+    return press.success && press.data.computers.every(({ id }) => id !== TERMINAL_HOME_ID);
+  }
   if (action.effect?.op !== TERMINAL_STEP_OP) return true;
   if (!reads.reads) return false;
-  let press: unknown;
-  try {
-    press = JSON.parse(String(action.effect.arg ?? ""));
-  } catch {
-    return false;
-  }
-  const parsed = terminalStepPressSchema.safeParse(press);
+  const parsed = terminalStepPressSchema.safeParse(pressOf(action));
   return parsed.success && parsed.data.on.some((id) => reads.here.includes(id));
 }
 

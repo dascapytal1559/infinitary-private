@@ -4,7 +4,7 @@
       "id": "fork-run-over-ssh-one-way",
       "kind": "removal",
       "title": "An administrator step on another computer offers Run over SSH alone",
-      "body": "In a window that controls your first mate's computer from another one, the step card no longer draws its own password field. Phones and the first mate's computer keep the field.",
+      "body": "In a window that controls your first mate's computer from another one, a step card for your first mate's computer no longer draws its own password field. Phones and the first mate's computer keep the field.",
       "area": "fork",
       "noPicture": "A fork build's note shows no pictures.",
       "noDocsSite": "This fork publishes no help site.",
