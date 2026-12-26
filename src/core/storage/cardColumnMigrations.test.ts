@@ -28,6 +28,7 @@ import {
 import { CardStore } from "./cardStore";
 import type { AppDatabase } from "./db";
 import {
+  addForkCardColumns,
   CARD_AFTER_MERGE_MIGRATION_VERSION,
   CARD_ANSWERER_MIGRATION_VERSION,
   CARD_FILES_MIGRATION_VERSION,
@@ -560,10 +561,10 @@ function checkCardColumn(row: CardColumnCase): void {
   row.readBack(new CardStore(db), old);
 
   if (row.dropViews) dropViews(db);
-  // The newest card columns go first: no row's own reversal reaches them.
-  db.exec(
-    `${REVERSE_FORK_CARD_COLUMNS}ALTER TABLE cards DROP COLUMN waits_for_json;\n${row.reverse}`,
-  );
+  // The newest card columns go first: no row's own reversal reaches them. A step after the fork's
+  // slot 183 starts from a record that already has the waits column, so its reversal leaves it.
+  const waits = columns.includes("waits_for_json") ? "" : dropCardColumns("waits_for_json");
+  db.exec(`${REVERSE_FORK_CARD_COLUMNS}${waits}${row.reverse}`);
   expect(columnNames(db, "cards")).toEqual(columns);
   if (row.rows === "older card")
     expect(db.prepare("SELECT id, status FROM cards").all()).toEqual([
@@ -577,3 +578,26 @@ for (const row of CARD_COLUMNS) {
   if (row.describe) describe(row.describe, () => it(row.it, () => checkCardColumn(row)));
   else it(row.it, () => checkCardColumn(row));
 }
+
+// INF-1026: the fork's computers ran its slot 183 and its own card columns before the steps upstream
+// appended since, an order upstream never has, so a card saved there must come through them whole.
+it("keeps every column of a card the fork saved before upstream's appended steps", () => {
+  const dir = tmpUserData();
+  const older = openDatabase(dir, CARD_ROW_ENDINGS_MIGRATION_VERSION - 1);
+  addForkCardColumns(older);
+  older.exec(olderCard("crewmate"));
+  older
+    .prepare(
+      `UPDATE cards SET priority_card = 1, model_id = 'anthropic-claude/claude-opus-5-5', model = 'Claude Opus 5.5',
+         model_effort = 'high', place = 'on Mac mini', width = 'wide', replies = 0, continues = 1,
+         waits_for_json = '["INF-1011"]', answers_json = ?, pictures_json = ?, files_json = ?, risk_json = ?`,
+    )
+    .run(...[ANSWERS, PICTURES, [LETTER], RISK].map((value) => JSON.stringify(value)));
+  const saved = older.prepare("SELECT * FROM cards").get() as Record<string, unknown>;
+  older.close();
+
+  const upgraded = openDatabase(dir);
+  expect(appliedVersions(upgraded)).toEqual(ALL_VERSIONS);
+  expect(upgraded.prepare("SELECT * FROM cards").get()).toMatchObject(saved);
+  upgraded.close();
+});
