@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "theme-trail-held-keys",
+      "reason": "The theme line's Activity wording asks whether its value holds follow instead of reading a key the value leaves out while the window is not following, so the trail test passes; it writes the same Activity lines as before, so nothing a person sees changes."
+    }
+  ]
+}
