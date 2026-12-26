@@ -34,19 +34,6 @@ export const FORK_SECTIONS: ReadonlySet<string> = new Set([
   "knowledge",
 ]);
 
-/**
- * Runbooks, Automation, Programs, Knowledge and Features: the sections the fork
- * stands together at the bottom of the tab column, with room above the first
- * (FORK.md). The room is all that marks them: upstream's column has no heading.
- */
-export const REGISTRY_SECTIONS: ReadonlySet<string> = new Set([
-  "runbooks",
-  "automation",
-  "jobs-and-programs",
-  "knowledge",
-  "fork",
-]);
-
 /** The mark after the name of a fork-only setting. */
 export function ForkBadge() {
   return (

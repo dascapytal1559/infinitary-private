@@ -32,16 +32,13 @@ extension PhoneJourney {
         let books = try XCTUnwrap(start["runbooks"] as? [String: Bool])
 
         // The list: the computer's sections under First mate, after the computer's own row (INF-14041), each row saying
-        // its state in the computer's words. INF-570's approved plan, the captain's bottom-gap: Usage and Integrations
-        // follow Intelligence, and Runbooks, Automation, Programs and Features stand last in a box of their own with no
-        // header, as the desktop's tab column keeps them after a 16-point gap.
+        // its state in the computer's words. The captain's order: "intelligence > usage > projects, run books, etc.",
+        // and the list ends with Integrations, which starts the desktop's next group.
         openSettingsList(repeatDiscarded: false)
-        let rows = ["computer", "projects", "intelligence", "usage", "integrations", "runbooks", "automation", "programs", "features"]
+        let rows = ["computer", "intelligence", "usage", "projects", "runbooks", "automation", "programs", "features", "integrations"]
             .map(settingsRow)
         for row in rows { XCTAssertTrue(row.waitForPresence(timeout: 20), "\(row)\n\(app.debugDescription)") }
         for (above, below) in zip(rows, rows.dropFirst()) { XCTAssertLessThan(above.frame.maxY, below.frame.minY + 1, "\(above) sits above \(below)") }
-        XCTAssertEqual(settingsRow("runbooks").frame.minY - settingsRow("integrations").frame.maxY, 16, accuracy: 1,
-                       "Runbooks starts a box of its own, 16 points under Integrations' box")
         let on = books.values.filter { $0 }.count
         settingsShows(settingsRow("projects"), "2 projects")
         settingsShows(settingsRow("intelligence"), "4 accounts · 1 needs a sign-in")
@@ -61,8 +58,8 @@ extension PhoneJourney {
         XCTAssertTrue(app.buttons["phone-settings-back"].waitForAbsence(timeout: 10), app.debugDescription)
         XCTAssertTrue(settingsRow("computer").waitForPresence(timeout: 10), app.debugDescription)
 
-        // The ring rests where the last page opened, on Intelligence: four rows down, past Usage, Integrations and
-        // Runbooks, is Automation, the arrows crossing into the registry box as one list.
+        // The ring rests where the last page opened, on Intelligence: four rows down, past Usage, Projects and
+        // Runbooks, is Automation.
         waitForSteadyTarget(settingsRow("automation"))
         for _ in 0..<4 { app.typeKey(XCUIKeyboardKey.downArrow.rawValue, modifierFlags: []) }
         try await appearances("settings-registries", showing: settingsRow("automation"))

@@ -4,7 +4,7 @@
       "id": "fork-phone-registries-box",
       "kind": "improvement",
       "title": "Runbooks, Automation, Programs, Knowledge and Features side by side in Settings",
-      "body": "On the iPhone and iPad, Settings now keeps Runbooks, Automation, Programs, Knowledge and Features together in their own box at the bottom, as the desktop does.",
+      "body": "Settings now lists Intelligence, Usage, Projects, Runbooks, Automation, Programs, Knowledge and Features in that order, on the computer, iPhone and iPad.",
       "area": "fork",
       "noPicture": "A fork build's note shows no pictures.",
       "noDocsSite": "This fork publishes no help site.",

@@ -312,7 +312,7 @@ The command `settings.knowledge` (Open Knowledge, no default key, shown with the
 ### Settings → Knowledge
 
 The captain: "lets add knowledge as a page in settings".
-The Knowledge section stands in the group at the bottom of the tab column with Runbooks, Automation, Programs and Features, after Programs (`order` 43), marked Fork in the tab list and in command search, and offered wherever this build keeps knowledge, empty or not (`inf:knowledge:enabled`), on a view too, which reads its first mate's knowledge (`src/renderer/src/settings/KnowledgeTab.tsx`).
+The Knowledge section stands after Programs in the tab column (`order` 21), marked Fork in the tab list and in command search, and offered wherever this build keeps knowledge, empty or not (`inf:knowledge:enabled`), on a view too, which reads its first mate's knowledge (`src/renderer/src/settings/KnowledgeTab.tsx`).
 The page is the fork's own (`ListPage`, `docs/renderer.md`, "List pages"), built from the panel's parts - `DirectionInspector`, `Inspector`, `GraphView`, `Pager`, `place.ts` and `words.ts` in `src/panels/knowledge/` - and reading through the window's own read executor (`src/renderer/src/settings/knowledgeReads.ts`), the way a panel's page reads through its frame.
 The panel's card view, `src/panels/knowledge/cards/browser.tsx`, stays the phone's Knowledge page and is not drawn in the window; its two optional slots, `split` and `editor` (`browserSlots.ts`), are filled by nothing on the computer.
 Settings opens on the rules, every one, with nothing open, each time.

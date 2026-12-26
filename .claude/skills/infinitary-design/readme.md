@@ -113,7 +113,7 @@ The product feeling: **calm, peaceful, confident, futuristic, a bit of space-tra
   Users can override model choice.
   In Settings → Intelligence a provider that runs one account at a time draws its accounts as one group with a rail and one lit stop (`components/core/OneAtATime.prompt.md`).
 - **Where your projects live** - the app's own sign-ins to the places projects live (GitHub, GitHub Enterprise and GitLab), and each other computer's own GitHub sign-in, all in Settings -> Integrations (`components/projects/ForgeRow`, `components/integrations/IntegrationRow`): a chip row and a browser-code aside like the subscriptions'; Settings -> Projects holds no sign-in.
-- **Runbooks** - Settings → Runbooks has Intelligence's visibility rules; this fork stands it first in the group at the bottom of the tab column (`components/core/SettingsTabs.prompt.md`, "The fork's group at the bottom"), where upstream puts it immediately after Intelligence.
+- **Runbooks** - Settings → Runbooks has Intelligence's visibility rules; this fork puts it after Projects (`components/core/SettingsTabs.prompt.md`, "The order"), where upstream puts it immediately after Intelligence.
   Built in lists Common workflows, Delivery judgment, Testing rules, Rigor levels, Commit and PR naming, Clean UI, Programs, Casual projects, Lessons, Batched pull requests, then Computer cleanup; Yours lists added and personal runbooks, including unreadable folders with their reason and no switch.
   Each built-in has a secondary View button beside its switch; its rest label says it opens a read-only temporary copy and to ask the first mate to customize it.
   In this fork the open entry of every runbook outside a project lists its files under its description, each a small secondary button, on every computer; the picked one stands on `--accent-dim` and shows read-only in place under the list, its name, mono size and a ghost Close above it, text in mono on `--bg-2` and a picture as an image, each at most 60vh tall.
@@ -374,7 +374,7 @@ The artwork source is `packaging/build/dmg-background.svg`, with literal colors 
 - `copy/` — the vocabulary: the words the app says and never says (`Vocabulary.prompt.md`)
 - `components/viz/` — how a figure should look to belong in the app (`Viz.prompt.md`): scaling, token color, state-color semantics, type, weight, motion.
   No prescribed shapes and no helper — a card body hand-writes its SVG.
-- `ui_kits/firstmate/` — full app screens (null state, listening, working w/ card stack, and Settings: General, Appearance, Projects, Intelligence, Devices)
+- `ui_kits/firstmate/` — full app screens (null state, listening, working w/ card stack, and Settings: General, Appearance, Intelligence, Projects, Devices)
 - `guidelines/` — foundation specimen cards (including card-body markdown)
 - `SKILL.md` — agent skill entry point
 
