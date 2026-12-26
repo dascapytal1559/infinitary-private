@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "fork-release-memory-rule",
+      "reason": "Drop the fixed memory figure for phone releases from FORK.md, since a heavy run's printed peak now counts Xcode's compiler; only instructions for running the release change."
+    }
+  ]
+}
