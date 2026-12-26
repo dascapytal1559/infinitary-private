@@ -9532,6 +9532,7 @@
 "updateForkBuilding" = "Compilando %2$@ de %1$@.";
 "updateForkBuildingButton" = "Compilando…";
 "updateForkChecked" = "Comprobado %1$@";
+"updateForkElsewhere" = "Esta copia no se actualiza sola porque no se abrió desde %1$@. Abre Infinitary allí.";
 "updateForkHeadlineBuilt" = "%1$@ está compilado";
 "updateForkHeadlineFailed" = "%1$@ no se pudo compilar";
 "updateForkListBuilt" = "Compilado, sin ejecutar";
@@ -9539,6 +9540,7 @@
 "updateForkListNewest" = "Las más recientes primero, sin fusiones.";
 "updateForkListUnbuilt" = "Aún sin compilar";
 "updateForkListUpstream" = "En upstream, no en main";
+"updateForkNoVersion" = "%1$@ todavía no tiene un main en la versión %2$@ que compilar.";
 "updateForkNotInMain" = "%1$@ que main no tiene";
 "updateForkNotInstalled" = "%1$@ no se instaló, así que nada cambió.";
 "updateForkReady" = "Hay una compilación de %1$@ lista. Elige «Restart» para instalarla.";

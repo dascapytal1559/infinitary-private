@@ -9890,6 +9890,7 @@ updateForkBuildSigning	branch,commit
 updateForkBuilding	branch,commit	
 updateForkBuildingButton		
 updateForkChecked	time	
+updateForkElsewhere	path	
 updateForkHeadlineBehind	commit,count	count
 updateForkHeadlineBuilt	commit	
 updateForkHeadlineFailed	commit	
@@ -9899,6 +9900,7 @@ updateForkListNew
 updateForkListNewest		
 updateForkListUnbuilt		
 updateForkListUpstream		
+updateForkNoVersion	repo,version	
 updateForkNotInMain	count	
 updateForkNotInstalled	commit	
 updateForkReady	commit	

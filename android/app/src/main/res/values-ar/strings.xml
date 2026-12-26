@@ -12407,6 +12407,7 @@
     <string name="updateForkBuilding">يجري بناء %2$s من %1$s.</string>
     <string name="updateForkBuildingButton">جارٍ البناء…</string>
     <string name="updateForkChecked">آخر تحقق %1$s</string>
+    <string name="updateForkElsewhere">لا تُحدِّث هذه النسخة نفسها لأنها لم تُفتح من %1$s. افتح Infinitary من هناك.</string>
     <plurals name="updateForkHeadlineBehind">
         <item quantity="zero">%1$s مبني، متأخر عن main بمقدار %2$s إيداع</item>
         <item quantity="one">%1$s مبني، متأخر عن main بإيداع واحد</item>
@@ -12430,6 +12431,7 @@
     <string name="updateForkListNewest">الأحدث أولًا، بدون عمليات الدمج.</string>
     <string name="updateForkListUnbuilt">غير مبني بعد</string>
     <string name="updateForkListUpstream">في المصدر الأصلي وليس في main</string>
+    <string name="updateForkNoVersion">لا يوجد بعد في %1$s فرع main بالإصدار %2$s لبنائه.</string>
     <string name="updateForkNotInMain">%1$s ليست في main</string>
     <string name="updateForkNotInstalled">لم يُثبَّت %1$s، فلم يتغير شيء.</string>
     <string name="updateForkReady">بناء %1$s جاهز. اختر «Restart» لتثبيته.</string>

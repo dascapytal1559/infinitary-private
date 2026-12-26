@@ -19,6 +19,7 @@
   "updateForkBuilding": "{commit} aus {branch} wird gebaut.",
   "updateForkBuildingButton": "Wird gebaut…",
   "updateForkChecked": "Geprüft um {time}",
+  "updateForkElsewhere": "Diese Kopie aktualisiert sich nicht selbst, weil sie nicht von {path} geöffnet wurde. Öffne Infinitary dort.",
   "updateForkHeadlineBehind": {
     "plural": "count",
     "one": "{commit} ist gebaut, {count} Commit hinter main",
@@ -36,6 +37,7 @@
   "updateForkListNewest": "Neueste zuerst, ohne Merges.",
   "updateForkListUnbuilt": "Noch nicht gebaut",
   "updateForkListUpstream": "Auf Upstream, nicht in main",
+  "updateForkNoVersion": "{repo} hat noch kein main in Version {version} zum Bauen.",
   "updateForkNotInMain": "{count} nicht in main",
   "updateForkNotInstalled": "{commit} wurde nicht installiert, daher hat sich nichts geändert.",
   "updateForkReady": "Ein Build von {commit} ist bereit. Wähle „Restart“, um ihn zu installieren.",

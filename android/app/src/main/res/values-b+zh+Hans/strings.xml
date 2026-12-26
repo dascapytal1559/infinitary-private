@@ -10612,6 +10612,7 @@
     <string name="updateForkBuilding">正在从 %1$s 构建 %2$s。</string>
     <string name="updateForkBuildingButton">正在构建…</string>
     <string name="updateForkChecked">检查于 %1$s</string>
+    <string name="updateForkElsewhere">此副本不会自行更新，因为它不是从 %1$s 打开的。请打开那里的 Infinitary。</string>
     <plurals name="updateForkHeadlineBehind">
         <item quantity="other">%1$s 已构建，落后 main %2$s 个提交</item>
     </plurals>
@@ -10625,6 +10626,7 @@
     <string name="updateForkListNewest">最新的在前，不含合并提交。</string>
     <string name="updateForkListUnbuilt">尚未构建</string>
     <string name="updateForkListUpstream">在上游但不在 main 中</string>
+    <string name="updateForkNoVersion">%1$s 还没有版本 %2$s 的 main 可供构建。</string>
     <string name="updateForkNotInMain">%1$s 个不在 main 中</string>
     <string name="updateForkNotInstalled">%1$s 未安装，因此没有任何改变。</string>
     <string name="updateForkReady">%1$s 的构建已就绪。选择“Restart”即可安装。</string>

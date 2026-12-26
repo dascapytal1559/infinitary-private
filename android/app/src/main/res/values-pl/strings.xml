@@ -11689,6 +11689,7 @@
     <string name="updateForkBuilding">Kompilowanie %2$s z gałęzi %1$s.</string>
     <string name="updateForkBuildingButton">Kompilowanie…</string>
     <string name="updateForkChecked">Sprawdzono %1$s</string>
+    <string name="updateForkElsewhere">Ta kopia nie aktualizuje się sama, ponieważ nie została otwarta z %1$s. Otwórz Infinitary z tego miejsca.</string>
     <plurals name="updateForkHeadlineBehind">
         <item quantity="one">%1$s jest zbudowany, %2$s commit za main</item>
         <item quantity="few">%1$s jest zbudowany, %2$s commity za main</item>
@@ -11708,6 +11709,7 @@
     <string name="updateForkListNewest">Od najnowszych, bez scaleń.</string>
     <string name="updateForkListUnbuilt">Jeszcze niezbudowane</string>
     <string name="updateForkListUpstream">W upstreamie, nie w main</string>
+    <string name="updateForkNoVersion">%1$s nie ma jeszcze main w wersji %2$s do zbudowania.</string>
     <string name="updateForkNotInMain">%1$s spoza main</string>
     <string name="updateForkNotInstalled">Nie zainstalowano %1$s, więc nic się nie zmieniło.</string>
     <string name="updateForkReady">Kompilacja %1$s jest gotowa. Wybierz „Uruchom ponownie”, by ją zainstalować.</string>

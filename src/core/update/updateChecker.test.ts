@@ -1,5 +1,6 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import * as m from "@shared/i18n/messages.generated";
 import { type ManagedPolicy, PolicyLocked, policyOf, UNMANAGED } from "@shared/managedPolicy";
 import { ALLOW_UPDATES_LINE } from "@shared/passwordFreeUpdates";
 import type { UpdateChannel } from "@shared/update";
@@ -1591,6 +1592,43 @@ describe("a copy whose organization locks the update channel", () => {
       channel: "stable",
       channelLock: FROM_POLICY_FILE,
       problem: UPDATE_PROBLEMS.unknownInstallation,
+    });
+  });
+});
+
+// The task's ask: "a fork build opened outside its install path no longer sends
+// the captain to upstream's releases page".
+describe("a build of the fork opened from anywhere but where it installs", () => {
+  it("names the copy to open and has no releases page", async () => {
+    const resources = scratchDir("fork-elsewhere-");
+    writeFileSync(
+      join(resources, "fork-build.json"),
+      JSON.stringify({
+        commit: "a".repeat(40),
+        repo: "/repo",
+        installPath: "/Applications/Infinitary.app",
+      }),
+    );
+    const opened = vi.fn();
+    const updates = createInstalledUpdateChecker({
+      app: {
+        version: "0.8.21",
+        packaged: true,
+        userDataDir: scratchDir("fork-elsewhere-data-"),
+        platform: "darwin",
+        resourcesDir: resources,
+      },
+      openExternal: opened,
+      env: {},
+    });
+    const problem = m.updateForkElsewhere({ path: "/Applications/Infinitary.app" });
+    expect(await updates.getStatus()).toMatchObject({ releaseUrl: null, problem });
+    await updates.openReleasePage();
+    expect(opened).not.toHaveBeenCalled();
+    expect(await updates.follow?.("0.8.22")).toEqual({
+      ok: false,
+      reason: "installation",
+      problem,
     });
   });
 });

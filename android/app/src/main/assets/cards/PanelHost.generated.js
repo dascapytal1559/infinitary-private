@@ -333835,6 +333835,42 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Checked ${time2}`;
   }
+  function updateForkElsewhere(input2) {
+    const path = input2.path;
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا تُحدِّث هذه النسخة نفسها لأنها لم تُفتح من ${path}. افتح Infinitary من هناك.`;
+      case "cs":
+        return `Tato kopie se sama neaktualizuje, protože nebyla otevřena z ${path}. Otevřete Infinitary odtud.`;
+      case "de":
+        return `Diese Kopie aktualisiert sich nicht selbst, weil sie nicht von ${path} geöffnet wurde. Öffne Infinitary dort.`;
+      case "es":
+        return `Esta copia no se actualiza sola porque no se abrió desde ${path}. Abre Infinitary allí.`;
+      case "fr":
+        return `Cette copie ne se met pas à jour elle-même, car elle n’a pas été ouverte depuis ${path}. Ouvrez Infinitary à cet emplacement.`;
+      case "ja":
+        return `このコピーは ${path} から開かれていないため、自動で更新されません。そこにある Infinitary を開いてください。`;
+      case "ko":
+        return `이 사본은 ${path}에서 열지 않았으므로 스스로 업데이트하지 않습니다. 그 위치의 Infinitary를 여세요.`;
+      case "pl":
+        return `Ta kopia nie aktualizuje się sama, ponieważ nie została otwarta z ${path}. Otwórz Infinitary z tego miejsca.`;
+      case "pt-BR":
+        return `Esta cópia não se atualiza sozinha porque não foi aberta de ${path}. Abra o Infinitary que está lá.`;
+      case "ru":
+        return `Эта копия не обновляется сама, потому что открыта не из ${path}. Откройте Infinitary оттуда.`;
+      case "vi":
+        return `Bản sao này không tự cập nhật vì không được mở từ ${path}. Hãy mở Infinitary ở đó.`;
+      case "zh-Hans":
+        return `此副本不会自行更新，因为它不是从 ${path} 打开的。请打开那里的 Infinitary。`;
+      case "zh-Hant":
+        return `此副本不會自行更新，因為它不是從 ${path} 開啟的。請開啟那裡的 Infinitary。`;
+      case "en-XA":
+        return `[Ţĥîš çöþý ðöéš ñöţ ûþðáţé îţšéļƒ, ƀéçáûšé îţ ŵáš ñöţ öþéñéð ƒŕöɱ ${path}. Öþéñ Îñƒîñîţáŕý ţĥéŕé. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮This copy does not update itself, because it was not opened from ‬${path}‮. Open Infinitary there.‬`;
+    }
+    return `This copy does not update itself, because it was not opened from ${path}. Open Infinitary there.`;
+  }
   function updateForkHeadlineBehind(input2) {
     const commit = input2.commit;
     const count = formatNumber(input2.count);
@@ -334346,6 +334382,43 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮On upstream, not in main‬`;
     }
     return `On upstream, not in main`;
+  }
+  function updateForkNoVersion(input2) {
+    const repo = input2.repo;
+    const version2 = input2.version;
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا يوجد بعد في ${repo} فرع main بالإصدار ${version2} لبنائه.`;
+      case "cs":
+        return `${repo} zatím nemá main ve verzi ${version2}, který by šlo sestavit.`;
+      case "de":
+        return `${repo} hat noch kein main in Version ${version2} zum Bauen.`;
+      case "es":
+        return `${repo} todavía no tiene un main en la versión ${version2} que compilar.`;
+      case "fr":
+        return `${repo} n’a pas encore de main en version ${version2} à compiler.`;
+      case "ja":
+        return `${repo} には、ビルドできるバージョン ${version2} の main がまだありません。`;
+      case "ko":
+        return `${repo}에는 아직 빌드할 버전 ${version2}의 main이 없습니다.`;
+      case "pl":
+        return `${repo} nie ma jeszcze main w wersji ${version2} do zbudowania.`;
+      case "pt-BR":
+        return `${repo} ainda não tem um main na versão ${version2} para compilar.`;
+      case "ru":
+        return `В ${repo} пока нет main версии ${version2} для сборки.`;
+      case "vi":
+        return `${repo} chưa có main ở phiên bản ${version2} để dựng.`;
+      case "zh-Hans":
+        return `${repo} 还没有版本 ${version2} 的 main 可供构建。`;
+      case "zh-Hant":
+        return `${repo} 尚無版本 ${version2} 的 main 可供建置。`;
+      case "en-XA":
+        return `[${repo} ĥáš ñö ɱáîñ áţ ṽéŕšîöñ ${version2} ţö ƀûîļð ýéţ. ~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${repo}‮ has no main at version ‬${version2}‮ to build yet.‬`;
+    }
+    return `${repo} has no main at version ${version2} to build yet.`;
   }
   function updateForkNotInMain(input2) {
     const count = input2.count;
@@ -350808,6 +350881,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     updateForkBuilding,
     updateForkBuildingButton,
     updateForkChecked,
+    updateForkElsewhere,
     updateForkHeadlineBehind,
     updateForkHeadlineBuilt,
     updateForkHeadlineFailed,
@@ -350817,6 +350891,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     updateForkListNewest,
     updateForkListUnbuilt,
     updateForkListUpstream,
+    updateForkNoVersion,
     updateForkNotInMain,
     updateForkNotInstalled,
     updateForkReady,
@@ -359487,6 +359562,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "updateForkBuilding": ["branch", "commit"],
     "updateForkBuildingButton": [],
     "updateForkChecked": ["time"],
+    "updateForkElsewhere": ["path"],
     "updateForkHeadlineBehind": ["commit", "count"],
     "updateForkHeadlineBuilt": ["commit"],
     "updateForkHeadlineFailed": ["commit"],
@@ -359496,6 +359572,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "updateForkListNewest": [],
     "updateForkListUnbuilt": [],
     "updateForkListUpstream": [],
+    "updateForkNoVersion": ["repo", "version"],
     "updateForkNotInMain": ["count"],
     "updateForkNotInstalled": ["commit"],
     "updateForkReady": ["commit"],

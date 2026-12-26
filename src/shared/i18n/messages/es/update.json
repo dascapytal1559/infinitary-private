@@ -19,6 +19,7 @@
   "updateForkBuilding": "Compilando {commit} de {branch}.",
   "updateForkBuildingButton": "Compilando…",
   "updateForkChecked": "Comprobado {time}",
+  "updateForkElsewhere": "Esta copia no se actualiza sola porque no se abrió desde {path}. Abre Infinitary allí.",
   "updateForkHeadlineBehind": {
     "plural": "count",
     "one": "{commit} está compilado, {count} confirmación por detrás de main",
@@ -38,6 +39,7 @@
   "updateForkListNewest": "Las más recientes primero, sin fusiones.",
   "updateForkListUnbuilt": "Aún sin compilar",
   "updateForkListUpstream": "En upstream, no en main",
+  "updateForkNoVersion": "{repo} todavía no tiene un main en la versión {version} que compilar.",
   "updateForkNotInMain": "{count} que main no tiene",
   "updateForkNotInstalled": "{commit} no se instaló, así que nada cambió.",
   "updateForkReady": "Hay una compilación de {commit} lista. Elige «Restart» para instalarla.",

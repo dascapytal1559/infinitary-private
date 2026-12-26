@@ -9532,6 +9532,7 @@
 "updateForkBuilding" = "Building %2$@ from %1$@.";
 "updateForkBuildingButton" = "Building…";
 "updateForkChecked" = "Checked %1$@";
+"updateForkElsewhere" = "This copy does not update itself, because it was not opened from %1$@. Open Infinitary there.";
 "updateForkHeadlineBuilt" = "%1$@ is built";
 "updateForkHeadlineFailed" = "%1$@ did not build";
 "updateForkListBuilt" = "Built, not running";
@@ -9539,6 +9540,7 @@
 "updateForkListNewest" = "Newest first, without merges.";
 "updateForkListUnbuilt" = "Not built yet";
 "updateForkListUpstream" = "On upstream, not in main";
+"updateForkNoVersion" = "%1$@ has no main at version %2$@ to build yet.";
 "updateForkNotInMain" = "%1$@ not in main";
 "updateForkNotInstalled" = "%1$@ was not installed, so nothing changed.";
 "updateForkReady" = "A build of %1$@ is ready. Choose Restart to install it.";

@@ -10612,6 +10612,7 @@
     <string name="updateForkBuilding">Đang dựng %2$s từ %1$s.</string>
     <string name="updateForkBuildingButton">Đang dựng…</string>
     <string name="updateForkChecked">Đã kiểm tra lúc %1$s</string>
+    <string name="updateForkElsewhere">Bản sao này không tự cập nhật vì không được mở từ %1$s. Hãy mở Infinitary ở đó.</string>
     <plurals name="updateForkHeadlineBehind">
         <item quantity="other">%1$s đã dựng xong, chậm hơn main %2$s commit</item>
     </plurals>
@@ -10625,6 +10626,7 @@
     <string name="updateForkListNewest">Mới nhất trước, không gồm merge.</string>
     <string name="updateForkListUnbuilt">Chưa build</string>
     <string name="updateForkListUpstream">Có trên upstream, chưa có trong main</string>
+    <string name="updateForkNoVersion">%1$s chưa có main ở phiên bản %2$s để dựng.</string>
     <string name="updateForkNotInMain">%1$s chưa có trong main</string>
     <string name="updateForkNotInstalled">%1$s chưa được cài đặt nên không có gì thay đổi.</string>
     <string name="updateForkReady">Bản dựng của %1$s đã sẵn sàng. Chọn \"Restart\" để cài đặt.</string>

@@ -9532,6 +9532,7 @@
 "updateForkBuilding" = "正在从 %1$@ 构建 %2$@。";
 "updateForkBuildingButton" = "正在构建…";
 "updateForkChecked" = "检查于 %1$@";
+"updateForkElsewhere" = "此副本不会自行更新，因为它不是从 %1$@ 打开的。请打开那里的 Infinitary。";
 "updateForkHeadlineBuilt" = "%1$@ 已构建";
 "updateForkHeadlineFailed" = "%1$@ 构建失败";
 "updateForkListBuilt" = "已构建，未运行";
@@ -9539,6 +9540,7 @@
 "updateForkListNewest" = "最新的在前，不含合并提交。";
 "updateForkListUnbuilt" = "尚未构建";
 "updateForkListUpstream" = "在上游但不在 main 中";
+"updateForkNoVersion" = "%1$@ 还没有版本 %2$@ 的 main 可供构建。";
 "updateForkNotInMain" = "%1$@ 个不在 main 中";
 "updateForkNotInstalled" = "%1$@ 未安装，因此没有任何改变。";
 "updateForkReady" = "%1$@ 的构建已就绪。选择“Restart”即可安装。";

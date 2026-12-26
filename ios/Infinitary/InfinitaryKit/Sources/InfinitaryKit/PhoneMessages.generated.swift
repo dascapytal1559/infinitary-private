@@ -9896,6 +9896,7 @@ public enum PhoneMessages {
     public static func `updateForkBuilding`(`branch`: String, `commit`: String) -> String { PhoneWords.format("updateForkBuilding", [`branch`, `commit`]) }
     public static func `updateForkBuildingButton`() -> String { PhoneWords.format("updateForkBuildingButton", []) }
     public static func `updateForkChecked`(`time`: String) -> String { PhoneWords.format("updateForkChecked", [`time`]) }
+    public static func `updateForkElsewhere`(`path`: String) -> String { PhoneWords.format("updateForkElsewhere", [`path`]) }
     public static func `updateForkHeadlineBehind`(`commit`: String, `count`: Int) -> String { PhoneWords.format("updateForkHeadlineBehind", [`commit`, `count`]) }
     public static func `updateForkHeadlineBuilt`(`commit`: String) -> String { PhoneWords.format("updateForkHeadlineBuilt", [`commit`]) }
     public static func `updateForkHeadlineFailed`(`commit`: String) -> String { PhoneWords.format("updateForkHeadlineFailed", [`commit`]) }
@@ -9905,6 +9906,7 @@ public enum PhoneMessages {
     public static func `updateForkListNewest`() -> String { PhoneWords.format("updateForkListNewest", []) }
     public static func `updateForkListUnbuilt`() -> String { PhoneWords.format("updateForkListUnbuilt", []) }
     public static func `updateForkListUpstream`() -> String { PhoneWords.format("updateForkListUpstream", []) }
+    public static func `updateForkNoVersion`(`repo`: String, `version`: String) -> String { PhoneWords.format("updateForkNoVersion", [`repo`, `version`]) }
     public static func `updateForkNotInMain`(`count`: String) -> String { PhoneWords.format("updateForkNotInMain", [`count`]) }
     public static func `updateForkNotInstalled`(`commit`: String) -> String { PhoneWords.format("updateForkNotInstalled", [`commit`]) }
     public static func `updateForkReady`(`commit`: String) -> String { PhoneWords.format("updateForkReady", [`commit`]) }
@@ -20011,6 +20013,7 @@ extension PhoneWords {
         "updateForkBuilding": ["branch", "commit"],
         "updateForkBuildingButton": [],
         "updateForkChecked": ["time"],
+        "updateForkElsewhere": ["path"],
         "updateForkHeadlineBehind": ["commit", "count"],
         "updateForkHeadlineBuilt": ["commit"],
         "updateForkHeadlineFailed": ["commit"],
@@ -20020,6 +20023,7 @@ extension PhoneWords {
         "updateForkListNewest": [],
         "updateForkListUnbuilt": [],
         "updateForkListUpstream": [],
+        "updateForkNoVersion": ["repo", "version"],
         "updateForkNotInMain": ["count"],
         "updateForkNotInstalled": ["commit"],
         "updateForkReady": ["commit"],

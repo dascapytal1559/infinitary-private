@@ -88,14 +88,14 @@ async function fork() {
     resuming: () => [],
   };
   const notify = vi.fn();
-  const start = (everyMs = 60 * 60 * 1000, commit = installed) => {
+  const start = (everyMs = 60 * 60 * 1000, commit = installed, reportsStart = true) => {
     const checker = createForkUpdateChecker({
       build: { commit, repo, installPath },
       currentVersion: "0.8.17",
       dataDir,
       channel: () => "stable",
       saving: createUpdateSaving(work),
-      runsCrew: true,
+      reportsStart,
       notify,
       everyMs,
     });
@@ -701,6 +701,119 @@ describe("the fork's updater", { timeout: 30_000 }, () => {
       JSON.stringify({ ...build, installPath: "/Applications/Infinitary.app" }),
     );
     expect(readForkBuild(resources)).toBeNull();
+  });
+});
+
+// The task's ask (INF-1042's fix): "When ZM4 moves to a new Infinitary version,
+// the fork build in /Applications on a viewing Mac ... updates itself to that
+// version when nobody is using it", keeping to upstream's follow
+// (./appFollowsHome.ts) and a way back when a build or swap fails.
+describe("the fork's updater following the home's version", { timeout: 30_000 }, () => {
+  /** The installed commit carries 0.8.21; the version the home moved to is its next release tag. */
+  async function released() {
+    const f = await fork();
+    await git(f.repo, ["tag", "v0.8.21"]);
+    return f;
+  }
+  async function release(repo: string, version: string): Promise<string> {
+    const sha = await commit(repo, "ok", `sync ${version}`);
+    await git(repo, ["tag", `v${version}`]);
+    return sha;
+  }
+  const giveUp = (builds: string, sha: string) => writeFileSync(join(builds, sha, "give-up"), "");
+
+  it("builds main at the home's version with no press and hands it to the script", async () => {
+    const f = await released();
+    const next = await release(f.repo, "0.8.22");
+    const checker = f.start();
+
+    expect(await checker.follow?.("0.8.22")).toEqual({ ok: true });
+    // Ready for the app to install by itself, so no notice asks for a Restart.
+    expect(f.notify).not.toHaveBeenCalled();
+    const installing = checker.installFollowed?.("0.8.22", () => true);
+    // The stand-in's two lines reach the file one at a time.
+    await vi.waitFor(
+      () =>
+        expect(readFileSync(join(f.builds, next, "handed-over"), "utf8")).toBe(
+          `${f.installPath}\n${f.dataDir}\n`,
+        ),
+      { timeout: 5_000 },
+    );
+    expect(f.work.save).toHaveBeenCalledTimes(1);
+    // The script answers only when it gave up, and the follower hears why.
+    giveUp(f.builds, next);
+    expect(await installing).toEqual({
+      ok: false,
+      problem: m.updateForkNotInstalled({ commit: short(next) }),
+    });
+  });
+
+  it("takes a main that only origin holds, as after a merge on the other computer", async () => {
+    const f = await released();
+    const origin = scratchDir("fork-origin-");
+    await git(origin, ["init", "-q", "--bare", "-b", "main"]);
+    await git(f.repo, ["remote", "add", "origin", origin]);
+    const next = await release(f.repo, "0.8.22");
+    await git(f.repo, ["push", "-q", "origin", "main"]);
+    await git(f.repo, ["reset", "-q", "--hard", f.installed]);
+    await git(f.repo, ["update-ref", "-d", "refs/remotes/origin/main"]);
+
+    expect(await f.start().follow?.("0.8.22")).toEqual({ ok: true });
+    expect(existsSync(join(f.builds, next, "Infinitary.app"))).toBe(true);
+  });
+
+  it("builds nothing while no main carries the home's version", async () => {
+    const f = await released();
+    await release(f.repo, "0.8.22");
+
+    expect(await f.start().follow?.("0.8.23")).toEqual({
+      ok: false,
+      failed: m.updateForkNoVersion({ version: "0.8.23", repo: f.repo }),
+    });
+    expect(f.buildsMade()).toBe(0);
+  });
+
+  it("keeps running when someone is back once the work is saved", async () => {
+    const f = await released();
+    const next = await release(f.repo, "0.8.22");
+    const checker = f.start();
+    await checker.follow?.("0.8.22");
+
+    expect(await checker.installFollowed?.("0.8.22", () => false)).toMatchObject({
+      ok: false,
+      later: true,
+    });
+    expect(f.work.release).toHaveBeenCalledTimes(1);
+    expect(f.handedOver(next)).toBe(false);
+  });
+
+  it("does not build again what the script went back from", async () => {
+    const f = await released();
+    const next = await release(f.repo, "0.8.22");
+    await f.start().follow?.("0.8.22");
+    // What go-live.sh leaves after a roll back: the app moved out, the outcome written.
+    rmSync(join(f.builds, next, "Infinitary.app"), { recursive: true });
+    writeFileSync(
+      join(f.builds, "last.json"),
+      JSON.stringify({ commit: next, outcome: "rolled-back" }),
+    );
+
+    expect(await f.start().follow?.("0.8.22")).toEqual({
+      ok: false,
+      failed: m.updateForkNotInstalled({ commit: short(next) }),
+    });
+    expect(f.buildsMade()).toBe(1);
+  });
+
+  // go-live.sh goes back to the old app unless the new one writes this.
+  it("says it started only in the program that reports for the build", async () => {
+    const f = await released();
+    f.start(undefined, f.installed, false);
+    expect(existsSync(join(f.builds, "running.json"))).toBe(false);
+    f.start();
+    expect(JSON.parse(readFileSync(join(f.builds, "running.json"), "utf8"))).toEqual({
+      commit: f.installed,
+    });
   });
 });
 

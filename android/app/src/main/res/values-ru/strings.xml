@@ -11689,6 +11689,7 @@
     <string name="updateForkBuilding">Идёт сборка %2$s из %1$s.</string>
     <string name="updateForkBuildingButton">Сборка…</string>
     <string name="updateForkChecked">Проверено в %1$s</string>
+    <string name="updateForkElsewhere">Эта копия не обновляется сама, потому что открыта не из %1$s. Откройте Infinitary оттуда.</string>
     <plurals name="updateForkHeadlineBehind">
         <item quantity="one">%1$s собран, отстаёт от main на %2$s коммит</item>
         <item quantity="few">%1$s собран, отстаёт от main на %2$s коммита</item>
@@ -11708,6 +11709,7 @@
     <string name="updateForkListNewest">Сначала новые, без слияний.</string>
     <string name="updateForkListUnbuilt">Ещё не собрано</string>
     <string name="updateForkListUpstream">В апстриме, но не в main</string>
+    <string name="updateForkNoVersion">В %1$s пока нет main версии %2$s для сборки.</string>
     <string name="updateForkNotInMain">%1$s нет в main</string>
     <string name="updateForkNotInstalled">%1$s не установлен, поэтому ничего не изменилось.</string>
     <string name="updateForkReady">Сборка %1$s готова. Нажмите «Restart», чтобы установить её.</string>

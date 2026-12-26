@@ -1318,6 +1318,8 @@ export async function startApp(
         // Its update channel is kept in the data folder, beside a run too.
         updates: createInstalledUpdateChecker({
           app: { ...host.app, userDataDir: dataDir },
+          // Beside a command's first mate, that program says it, having opened the saved data.
+          ...(besideRun ? {} : { reportsStart: true }),
           ...(host.macUpdates ? { macDriver: host.macUpdates } : {}),
           openExternal: (url) => host.openExternal(url),
           ...(host.relaunch ? { relaunch: host.relaunch } : {}),

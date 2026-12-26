@@ -11330,6 +11330,7 @@
     <string name="updateForkBuilding">Compilation de %2$s depuis %1$s.</string>
     <string name="updateForkBuildingButton">Compilation…</string>
     <string name="updateForkChecked">Vérifié à %1$s</string>
+    <string name="updateForkElsewhere">Cette copie ne se met pas à jour elle-même, car elle n’a pas été ouverte depuis %1$s. Ouvrez Infinitary à cet emplacement.</string>
     <plurals name="updateForkHeadlineBehind">
         <item quantity="one">%1$s est compilé, %2$s commit de retard sur main</item>
         <item quantity="many">%1$s est compilé, %2$s commits de retard sur main</item>
@@ -11347,6 +11348,7 @@
     <string name="updateForkListNewest">Les plus récents d’abord, sans fusions.</string>
     <string name="updateForkListUnbuilt">Pas encore compilé</string>
     <string name="updateForkListUpstream">Sur l’amont, absent de main</string>
+    <string name="updateForkNoVersion">%1$s n’a pas encore de main en version %2$s à compiler.</string>
     <string name="updateForkNotInMain">%1$s absents de main</string>
     <string name="updateForkNotInstalled">%1$s n’a pas été installé, rien n’a donc changé.</string>
     <string name="updateForkReady">Une compilation de %1$s est prête. Choisissez « Restart » pour l’installer.</string>

@@ -19,6 +19,7 @@
   "updateForkBuilding": "正在從 {branch} 建置 {commit}。",
   "updateForkBuildingButton": "建置中…",
   "updateForkChecked": "檢查於 {time}",
+  "updateForkElsewhere": "此副本不會自行更新，因為它不是從 {path} 開啟的。請開啟那裡的 Infinitary。",
   "updateForkHeadlineBehind": {
     "plural": "count",
     "other": "{commit} 已建置，落後 main {count} 個提交"
@@ -34,6 +35,7 @@
   "updateForkListNewest": "最新的在前，不含合併提交。",
   "updateForkListUnbuilt": "尚未建置",
   "updateForkListUpstream": "在上游但不在 main 中",
+  "updateForkNoVersion": "{repo} 尚無版本 {version} 的 main 可供建置。",
   "updateForkNotInMain": "{count} 個不在 main 中",
   "updateForkNotInstalled": "{commit} 未安裝，因此沒有任何變更。",
   "updateForkReady": "{commit} 的建置已就緒。選擇「Restart」即可安裝。",

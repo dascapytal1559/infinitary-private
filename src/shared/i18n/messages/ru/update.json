@@ -19,6 +19,7 @@
   "updateForkBuilding": "Идёт сборка {commit} из {branch}.",
   "updateForkBuildingButton": "Сборка…",
   "updateForkChecked": "Проверено в {time}",
+  "updateForkElsewhere": "Эта копия не обновляется сама, потому что открыта не из {path}. Откройте Infinitary оттуда.",
   "updateForkHeadlineBehind": {
     "plural": "count",
     "one": "{commit} собран, отстаёт от main на {count} коммит",
@@ -40,6 +41,7 @@
   "updateForkListNewest": "Сначала новые, без слияний.",
   "updateForkListUnbuilt": "Ещё не собрано",
   "updateForkListUpstream": "В апстриме, но не в main",
+  "updateForkNoVersion": "В {repo} пока нет main версии {version} для сборки.",
   "updateForkNotInMain": "{count} нет в main",
   "updateForkNotInstalled": "{commit} не установлен, поэтому ничего не изменилось.",
   "updateForkReady": "Сборка {commit} готова. Нажмите «Restart», чтобы установить её.",

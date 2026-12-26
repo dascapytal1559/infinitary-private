@@ -9532,6 +9532,7 @@
 "updateForkBuilding" = "Kompilowanie %2$@ z gałęzi %1$@.";
 "updateForkBuildingButton" = "Kompilowanie…";
 "updateForkChecked" = "Sprawdzono %1$@";
+"updateForkElsewhere" = "Ta kopia nie aktualizuje się sama, ponieważ nie została otwarta z %1$@. Otwórz Infinitary z tego miejsca.";
 "updateForkHeadlineBuilt" = "%1$@ jest zbudowany";
 "updateForkHeadlineFailed" = "Nie udało się zbudować %1$@";
 "updateForkListBuilt" = "Zbudowane, nie działa";
@@ -9539,6 +9540,7 @@
 "updateForkListNewest" = "Od najnowszych, bez scaleń.";
 "updateForkListUnbuilt" = "Jeszcze niezbudowane";
 "updateForkListUpstream" = "W upstreamie, nie w main";
+"updateForkNoVersion" = "%1$@ nie ma jeszcze main w wersji %2$@ do zbudowania.";
 "updateForkNotInMain" = "%1$@ spoza main";
 "updateForkNotInstalled" = "Nie zainstalowano %1$@, więc nic się nie zmieniło.";
 "updateForkReady" = "Kompilacja %1$@ jest gotowa. Wybierz „Uruchom ponownie”, by ją zainstalować.";

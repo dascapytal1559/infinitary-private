@@ -9532,6 +9532,7 @@
 "updateForkBuilding" = "Sestavuje se %2$@ z větve %1$@.";
 "updateForkBuildingButton" = "Sestavuje se…";
 "updateForkChecked" = "Zkontrolováno %1$@";
+"updateForkElsewhere" = "Tato kopie se sama neaktualizuje, protože nebyla otevřena z %1$@. Otevřete Infinitary odtud.";
 "updateForkHeadlineBuilt" = "%1$@ je sestaven";
 "updateForkHeadlineFailed" = "%1$@ se nepodařilo sestavit";
 "updateForkListBuilt" = "Sestaveno, neběží";
@@ -9539,6 +9540,7 @@
 "updateForkListNewest" = "Nejnovější první, bez merge commitů.";
 "updateForkListUnbuilt" = "Zatím nesestaveno";
 "updateForkListUpstream" = "V upstreamu, ne ve větvi main";
+"updateForkNoVersion" = "%1$@ zatím nemá main ve verzi %2$@, který by šlo sestavit.";
 "updateForkNotInMain" = "Ve větvi main chybí: %1$@";
 "updateForkNotInstalled" = "Commit %1$@ se nenainstaloval, takže se nic nezměnilo.";
 "updateForkReady" = "Sestavení %1$@ je připraveno. Nainstalujete ho volbou „Restartovat“.";

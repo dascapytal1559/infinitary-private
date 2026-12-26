@@ -9532,6 +9532,7 @@
 "updateForkBuilding" = "Đang dựng %2$@ từ %1$@.";
 "updateForkBuildingButton" = "Đang dựng…";
 "updateForkChecked" = "Đã kiểm tra lúc %1$@";
+"updateForkElsewhere" = "Bản sao này không tự cập nhật vì không được mở từ %1$@. Hãy mở Infinitary ở đó.";
 "updateForkHeadlineBuilt" = "%1$@ đã dựng xong";
 "updateForkHeadlineFailed" = "Không dựng được %1$@";
 "updateForkListBuilt" = "Đã build, chưa chạy";
@@ -9539,6 +9540,7 @@
 "updateForkListNewest" = "Mới nhất trước, không gồm merge.";
 "updateForkListUnbuilt" = "Chưa build";
 "updateForkListUpstream" = "Có trên upstream, chưa có trong main";
+"updateForkNoVersion" = "%1$@ chưa có main ở phiên bản %2$@ để dựng.";
 "updateForkNotInMain" = "%1$@ chưa có trong main";
 "updateForkNotInstalled" = "%1$@ chưa được cài đặt nên không có gì thay đổi.";
 "updateForkReady" = "Bản dựng của %1$@ đã sẵn sàng. Chọn \"Restart\" để cài đặt.";

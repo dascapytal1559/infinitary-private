@@ -19,6 +19,7 @@
   "updateForkBuilding": "Kompilowanie {commit} z gałęzi {branch}.",
   "updateForkBuildingButton": "Kompilowanie…",
   "updateForkChecked": "Sprawdzono {time}",
+  "updateForkElsewhere": "Ta kopia nie aktualizuje się sama, ponieważ nie została otwarta z {path}. Otwórz Infinitary z tego miejsca.",
   "updateForkHeadlineBehind": {
     "plural": "count",
     "one": "{commit} jest zbudowany, {count} commit za main",
@@ -40,6 +41,7 @@
   "updateForkListNewest": "Od najnowszych, bez scaleń.",
   "updateForkListUnbuilt": "Jeszcze niezbudowane",
   "updateForkListUpstream": "W upstreamie, nie w main",
+  "updateForkNoVersion": "{repo} nie ma jeszcze main w wersji {version} do zbudowania.",
   "updateForkNotInMain": "{count} spoza main",
   "updateForkNotInstalled": "Nie zainstalowano {commit}, więc nic się nie zmieniło.",
   "updateForkReady": "Kompilacja {commit} jest gotowa. Wybierz „Uruchom ponownie”, by ją zainstalować.",

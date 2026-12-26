@@ -19,6 +19,7 @@
   "updateForkBuilding": "{branch}의 {commit}을(를) 빌드하고 있습니다.",
   "updateForkBuildingButton": "빌드 중…",
   "updateForkChecked": "{time}에 확인",
+  "updateForkElsewhere": "이 사본은 {path}에서 열지 않았으므로 스스로 업데이트하지 않습니다. 그 위치의 Infinitary를 여세요.",
   "updateForkHeadlineBehind": {
     "plural": "count",
     "other": "{commit} 빌드 완료, main보다 {count}개 뒤"
@@ -34,6 +35,7 @@
   "updateForkListNewest": "최신순, 병합 제외.",
   "updateForkListUnbuilt": "아직 빌드 안 됨",
   "updateForkListUpstream": "업스트림에는 있고 main에는 없음",
+  "updateForkNoVersion": "{repo}에는 아직 빌드할 버전 {version}의 main이 없습니다.",
   "updateForkNotInMain": "main에 없는 {count}개",
   "updateForkNotInstalled": "{commit}이(가) 설치되지 않아 아무것도 바뀌지 않았습니다.",
   "updateForkReady": "{commit} 빌드가 준비되었습니다. 설치하려면 “Restart”를 선택하세요.",

@@ -19,6 +19,7 @@
   "updateForkBuilding": "{branch} の {commit} をビルドしています。",
   "updateForkBuildingButton": "ビルド中…",
   "updateForkChecked": "{time} に確認",
+  "updateForkElsewhere": "このコピーは {path} から開かれていないため、自動で更新されません。そこにある Infinitary を開いてください。",
   "updateForkHeadlineBehind": {
     "plural": "count",
     "other": "{commit} はビルド済みです（main より {count} 件前）"
@@ -34,6 +35,7 @@
   "updateForkListNewest": "新しい順、マージを除く。",
   "updateForkListUnbuilt": "未ビルド",
   "updateForkListUpstream": "アップストリームにあり main にないもの",
+  "updateForkNoVersion": "{repo} には、ビルドできるバージョン {version} の main がまだありません。",
   "updateForkNotInMain": "main にない {count} 件",
   "updateForkNotInstalled": "{commit} はインストールされなかったため、何も変わっていません。",
   "updateForkReady": "{commit} のビルドができました。「Restart」を選ぶとインストールします。",

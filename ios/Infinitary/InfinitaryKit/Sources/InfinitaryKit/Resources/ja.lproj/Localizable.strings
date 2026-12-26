@@ -9532,6 +9532,7 @@
 "updateForkBuilding" = "%1$@ の %2$@ をビルドしています。";
 "updateForkBuildingButton" = "ビルド中…";
 "updateForkChecked" = "%1$@ に確認";
+"updateForkElsewhere" = "このコピーは %1$@ から開かれていないため、自動で更新されません。そこにある Infinitary を開いてください。";
 "updateForkHeadlineBuilt" = "%1$@ はビルド済みです";
 "updateForkHeadlineFailed" = "%1$@ をビルドできませんでした";
 "updateForkListBuilt" = "ビルド済み・未実行";
@@ -9539,6 +9540,7 @@
 "updateForkListNewest" = "新しい順、マージを除く。";
 "updateForkListUnbuilt" = "未ビルド";
 "updateForkListUpstream" = "アップストリームにあり main にないもの";
+"updateForkNoVersion" = "%1$@ には、ビルドできるバージョン %2$@ の main がまだありません。";
 "updateForkNotInMain" = "main にない %1$@ 件";
 "updateForkNotInstalled" = "%1$@ はインストールされなかったため、何も変わっていません。";
 "updateForkReady" = "%1$@ のビルドができました。「Restart」を選ぶとインストールします。";

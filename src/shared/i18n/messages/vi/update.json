@@ -19,6 +19,7 @@
   "updateForkBuilding": "Đang dựng {commit} từ {branch}.",
   "updateForkBuildingButton": "Đang dựng…",
   "updateForkChecked": "Đã kiểm tra lúc {time}",
+  "updateForkElsewhere": "Bản sao này không tự cập nhật vì không được mở từ {path}. Hãy mở Infinitary ở đó.",
   "updateForkHeadlineBehind": {
     "plural": "count",
     "other": "{commit} đã dựng xong, chậm hơn main {count} commit"
@@ -34,6 +35,7 @@
   "updateForkListNewest": "Mới nhất trước, không gồm merge.",
   "updateForkListUnbuilt": "Chưa build",
   "updateForkListUpstream": "Có trên upstream, chưa có trong main",
+  "updateForkNoVersion": "{repo} chưa có main ở phiên bản {version} để dựng.",
   "updateForkNotInMain": "{count} chưa có trong main",
   "updateForkNotInstalled": "{commit} chưa được cài đặt nên không có gì thay đổi.",
   "updateForkReady": "Bản dựng của {commit} đã sẵn sàng. Chọn \"Restart\" để cài đặt.",

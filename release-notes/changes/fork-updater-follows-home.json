@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "fork-updater-follows-home",
+      "kind": "improvement",
+      "title": "The fork's own updater",
+      "body": "A fork app open on another Mac now builds and installs the first mate's computer's new Infinitary version by itself while nobody is using it, and a copy opened from the wrong folder names the one to open.",
+      "area": "fork",
+      "noPicture": "The build's note shows no pictures.",
+      "noDocsSite": "The fork publishes no help site.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

@@ -22,7 +22,7 @@ import { thisDeviceSystem } from "../platform";
 import { ACTIVE_MARK_HEADER, type ActiveMarks, createActiveMarks } from "./activeMark";
 import { type ChannelPolicy, lockedChannel } from "./channelLock";
 import { DEV_STARTER_SETTING, readStarterSession } from "./devStarter";
-import { createForkUpdateChecker, readForkBuild } from "./forkUpdates";
+import { createForkUpdateChecker, forkInstallPath, readForkBuild } from "./forkUpdates";
 import {
   createLinuxInstaller,
   INSTALLS_IN_APP,
@@ -994,10 +994,10 @@ export type InstalledUpdateCheckerOptions = {
    */
   policy?: ChannelPolicy;
   /**
-   * The program that runs the crew, which a build of the fork it installed
-   * reports to (./forkUpdates.ts).
+   * The program whose start a build of the fork waits to hear after it
+   * installs (`reportsStart` in ./forkUpdates.ts).
    */
-  runsCrew?: boolean;
+  reportsStart?: boolean;
   /** Says a build of the fork is ready, on this computer. */
   notify?: (words: string) => void;
 };
@@ -1072,12 +1072,19 @@ export function createInstalledUpdateChecker(
       dataDir: app.userDataDir,
       channel: () => policyChannel() ?? resolveUpdateChannel(app.userDataDir, currentVersion),
       saving: createUpdateSaving(options.work),
-      ...(options.runsCrew ? { runsCrew: true } : {}),
+      ...(options.reportsStart ? { reportsStart: true } : {}),
       ...(options.notify ? { notify: options.notify } : {}),
     });
   const installation = options.macDriver?.installation;
-  const cannotUpdate =
-    installation?.kind === "unknown" ? UPDATE_PROBLEMS.unknownInstallation : null;
+  // A build of the fork opened from anywhere but where it installs has no
+  // release to reinstall from, so it names the copy to open instead.
+  const forkPath = forkResources ? forkInstallPath(forkResources) : null;
+  const releasesUrl = forkPath ? null : releaseSource.releasesUrl;
+  const cannotUpdate = forkPath
+    ? m.updateForkElsewhere({ path: forkPath })
+    : installation?.kind === "unknown"
+      ? UPDATE_PROBLEMS.unknownInstallation
+      : null;
   if (cannotUpdate) {
     const status = async (): Promise<UpdateStatus> => {
       await policy?.ready;
@@ -1087,7 +1094,7 @@ export function createInstalledUpdateChecker(
         channel: lock?.channel ?? resolveUpdateChannel(app.userDataDir, currentVersion),
         latestVersion: null,
         updateAvailable: false,
-        releaseUrl: releaseSource.releasesUrl,
+        releaseUrl: releasesUrl,
         upgradeCommand: "",
         problem: cannotUpdate,
         ...(lock ? { channelLock: lock.lock } : {}),
@@ -1097,7 +1104,7 @@ export function createInstalledUpdateChecker(
       getStatus: status,
       checkNow: status,
       openReleasePage: async () => {
-        await options.openExternal(releaseSource.releasesUrl);
+        if (releasesUrl) await options.openExternal(releasesUrl);
       },
       install: async () => ({ ok: false, problem: cannotUpdate }),
       // A copy whose installation is unconfirmed does not replace itself; its own words say why.

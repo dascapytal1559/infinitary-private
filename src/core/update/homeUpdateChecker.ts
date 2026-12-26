@@ -35,7 +35,7 @@ export function startHomeUpdateChecker({
     work: crewWorkFor(supervisor.updates),
     // An update channel the organization locks is the one read (docs/managed-policy.md).
     policy: channelPolicyOf(policy),
-    runsCrew: true,
+    reportsStart: true,
     ...(host.app.packaged && host.app.platform === "darwin" ? { notify: postNotice } : {}),
   });
 }

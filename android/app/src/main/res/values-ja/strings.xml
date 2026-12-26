@@ -10612,6 +10612,7 @@
     <string name="updateForkBuilding">%1$s の %2$s をビルドしています。</string>
     <string name="updateForkBuildingButton">ビルド中…</string>
     <string name="updateForkChecked">%1$s に確認</string>
+    <string name="updateForkElsewhere">このコピーは %1$s から開かれていないため、自動で更新されません。そこにある Infinitary を開いてください。</string>
     <plurals name="updateForkHeadlineBehind">
         <item quantity="other">%1$s はビルド済みです（main より %2$s 件前）</item>
     </plurals>
@@ -10625,6 +10626,7 @@
     <string name="updateForkListNewest">新しい順、マージを除く。</string>
     <string name="updateForkListUnbuilt">未ビルド</string>
     <string name="updateForkListUpstream">アップストリームにあり main にないもの</string>
+    <string name="updateForkNoVersion">%1$s には、ビルドできるバージョン %2$s の main がまだありません。</string>
     <string name="updateForkNotInMain">main にない %1$s 件</string>
     <string name="updateForkNotInstalled">%1$s はインストールされなかったため、何も変わっていません。</string>
     <string name="updateForkReady">%1$s のビルドができました。「Restart」を選ぶとインストールします。</string>

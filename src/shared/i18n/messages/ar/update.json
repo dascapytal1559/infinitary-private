@@ -19,6 +19,7 @@
   "updateForkBuilding": "يجري بناء {commit} من {branch}.",
   "updateForkBuildingButton": "جارٍ البناء…",
   "updateForkChecked": "آخر تحقق {time}",
+  "updateForkElsewhere": "لا تُحدِّث هذه النسخة نفسها لأنها لم تُفتح من {path}. افتح Infinitary من هناك.",
   "updateForkHeadlineBehind": {
     "plural": "count",
     "zero": "{commit} مبني، متأخر عن main بمقدار {count} إيداع",
@@ -44,6 +45,7 @@
   "updateForkListNewest": "الأحدث أولًا، بدون عمليات الدمج.",
   "updateForkListUnbuilt": "غير مبني بعد",
   "updateForkListUpstream": "في المصدر الأصلي وليس في main",
+  "updateForkNoVersion": "لا يوجد بعد في {repo} فرع main بالإصدار {version} لبنائه.",
   "updateForkNotInMain": "{count} ليست في main",
   "updateForkNotInstalled": "لم يُثبَّت {commit}، فلم يتغير شيء.",
   "updateForkReady": "بناء {commit} جاهز. اختر «Restart» لتثبيته.",

@@ -9532,6 +9532,7 @@
 "updateForkBuilding" = "%2$@ aus %1$@ wird gebaut.";
 "updateForkBuildingButton" = "Wird gebaut…";
 "updateForkChecked" = "Geprüft um %1$@";
+"updateForkElsewhere" = "Diese Kopie aktualisiert sich nicht selbst, weil sie nicht von %1$@ geöffnet wurde. Öffne Infinitary dort.";
 "updateForkHeadlineBuilt" = "%1$@ ist gebaut";
 "updateForkHeadlineFailed" = "%1$@ ließ sich nicht bauen";
 "updateForkListBuilt" = "Gebaut, läuft nicht";
@@ -9539,6 +9540,7 @@
 "updateForkListNewest" = "Neueste zuerst, ohne Merges.";
 "updateForkListUnbuilt" = "Noch nicht gebaut";
 "updateForkListUpstream" = "Auf Upstream, nicht in main";
+"updateForkNoVersion" = "%1$@ hat noch kein main in Version %2$@ zum Bauen.";
 "updateForkNotInMain" = "%1$@ nicht in main";
 "updateForkNotInstalled" = "%1$@ wurde nicht installiert, daher hat sich nichts geändert.";
 "updateForkReady" = "Ein Build von %1$@ ist bereit. Wähle „Restart“, um ihn zu installieren.";

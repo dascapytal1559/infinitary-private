@@ -11689,6 +11689,7 @@
     <string name="updateForkBuilding">Sestavuje se %2$s z větve %1$s.</string>
     <string name="updateForkBuildingButton">Sestavuje se…</string>
     <string name="updateForkChecked">Zkontrolováno %1$s</string>
+    <string name="updateForkElsewhere">Tato kopie se sama neaktualizuje, protože nebyla otevřena z %1$s. Otevřete Infinitary odtud.</string>
     <plurals name="updateForkHeadlineBehind">
         <item quantity="one">%1$s je sestaven, o %2$s commit za větví main</item>
         <item quantity="few">%1$s je sestaven, o %2$s commity za větví main</item>
@@ -11708,6 +11709,7 @@
     <string name="updateForkListNewest">Nejnovější první, bez merge commitů.</string>
     <string name="updateForkListUnbuilt">Zatím nesestaveno</string>
     <string name="updateForkListUpstream">V upstreamu, ne ve větvi main</string>
+    <string name="updateForkNoVersion">%1$s zatím nemá main ve verzi %2$s, který by šlo sestavit.</string>
     <string name="updateForkNotInMain">Ve větvi main chybí: %1$s</string>
     <string name="updateForkNotInstalled">Commit %1$s se nenainstaloval, takže se nic nezměnilo.</string>
     <string name="updateForkReady">Sestavení %1$s je připraveno. Nainstalujete ho volbou „Restartovat“.</string>

@@ -10,6 +10,7 @@ import {
   writeFileSync,
 } from "node:fs";
 import { join } from "node:path";
+import type { AppFollowResult } from "@shared/appFollow";
 import * as m from "@shared/i18n/messages.generated";
 import type {
   ForkUpdate,
@@ -36,6 +37,11 @@ import { type UpdateSaving, withUpdateWork } from "./updateWork";
  * first as an installed update does. The script stops the app, keeps a copy,
  * swaps the build in, starts it again and goes back when it does not start.
  *
+ * A window that controls another computer also follows that computer's
+ * version as upstream's copies do (./appFollowsHome.ts): `follow` builds a
+ * main that carries that version and `installFollowed` swaps it in, with no
+ * press here.
+ *
  * Check for updates only reads main and upstream again. The status carries a
  * `fork` timeline of the running build, the kept build, main and upstream's
  * main.
@@ -51,6 +57,8 @@ const INSTALLING_FILE = "installing";
 const PROGRESS_FILE = "progress";
 /** The checkout's remote of the project this fork departs from, and how often its main is fetched. */
 const UPSTREAM = "upstream";
+/** The checkout's remote the fork's own main is pushed to, so a merge made on another computer is there. */
+const ORIGIN = "origin";
 const UPSTREAM_EVERY_MS = 4 * 60 * 60 * 1000;
 /** How many commits each folded list of the timeline holds. */
 const LIST_LENGTH = 5;
@@ -100,6 +108,11 @@ export function readForkBuild(resourcesDir: string): ForkBuild | null {
   return resourcesDir === resources ? build : null;
 }
 
+/** Where the fork build at `resourcesDir` was built to install, or null for any other app. */
+export function forkInstallPath(resourcesDir: string): string | null {
+  return forkBuildIn(resourcesDir)?.installPath ?? null;
+}
+
 /**
  * Whether the bundle at `resourcesDir` is a build of this fork, wherever it
  * runs: its version names upstream's release, but its code and signature are
@@ -138,8 +151,13 @@ export type ForkUpdateOptions = {
   channel: () => UpdateChannel;
   /** Saves the crew's work before the copy is replaced (`createUpdateSaving`). */
   saving: UpdateSaving;
-  /** True in the program that runs the crew, which a build it installed reports to. */
-  runsCrew?: boolean;
+  /**
+   * True in the program whose start says a build it installed opened the
+   * saved data: the one that runs the crew, or a window with no first mate of
+   * its own computer behind it. `go-live.sh` goes back to the old app
+   * without it.
+   */
+  reportsStart?: boolean;
   /** Says a build is ready, where this computer can. */
   notify?: (words: string) => void;
   everyMs?: number;
@@ -197,7 +215,7 @@ export function createForkUpdateChecker(options: ForkUpdateOptions): ForkUpdateC
 
   mkdirSync(builds, { recursive: true });
   // The script waits for this: the build it installed has opened the saved data.
-  if (options.runsCrew)
+  if (options.reportsStart)
     writeFileSync(join(builds, "running.json"), `${JSON.stringify({ commit: build.commit })}\n`);
   const last = readLast();
   if (last && last.outcome !== "installed" && last.commit !== build.commit) {
@@ -352,21 +370,63 @@ export function createForkUpdateChecker(options: ForkUpdateOptions): ForkUpdateC
     }
   }
 
-  /**
-   * Fetches upstream's main with no password prompt; a failed fetch keeps
-   * the last reading. Upstream is information only: nothing merges it.
-   */
-  async function fetchUpstream(): Promise<void> {
-    upstreamTriedAt = now();
+  /** Fetches a remote's main, and the tags it reaches, with no password prompt. */
+  async function fetchMain(remote: string): Promise<void> {
     try {
       await git(
         build.repo,
-        ["fetch", "--quiet", UPSTREAM, `+refs/heads/${BRANCH}:refs/remotes/${UPSTREAM}/${BRANCH}`],
+        ["fetch", "--quiet", remote, `+refs/heads/${BRANCH}:refs/remotes/${remote}/${BRANCH}`],
         { env: { GIT_TERMINAL_PROMPT: "0", GIT_ASKPASS: "true" }, timeoutMs: 20_000 },
       );
     } catch {
-      // Offline or no such remote: the timeline keeps what it last read.
+      // Offline or no such remote: the last reading stays.
     }
+  }
+
+  /** Upstream is information only: nothing merges it. */
+  async function fetchUpstream(): Promise<void> {
+    upstreamTriedAt = now();
+    await fetchMain(UPSTREAM);
+  }
+
+  /** The version `go-live.sh` would stamp on a build of this commit. */
+  async function versionAt(commit: string): Promise<string | undefined> {
+    try {
+      const tag = await repoGit(
+        "describe",
+        "--tags",
+        "--abbrev=0",
+        "--match",
+        "v[0-9]*",
+        "--exclude",
+        "v*-*",
+        commit,
+      );
+      return tag.trim().slice(1);
+    } catch {
+      return undefined;
+    }
+  }
+
+  /**
+   * The newest main, the checkout's own or origin's, that is past this build
+   * and carries `version`. Upstream's fetch brings the release tags that name it.
+   */
+  async function commitFor(version: string): Promise<string | undefined> {
+    await fetchMain(ORIGIN);
+    await fetchUpstream();
+    let found: string | undefined;
+    for (const ref of [`refs/heads/${BRANCH}`, `refs/remotes/${ORIGIN}/${BRANCH}`]) {
+      let tip: string;
+      try {
+        tip = (await repoGit("rev-parse", "--verify", `${ref}^{commit}`)).trim();
+      } catch {
+        continue;
+      }
+      if (tip === build.commit || (await versionAt(tip)) !== version) continue;
+      if (await descends(found ?? build.commit, tip)) found = tip;
+    }
+    return found;
   }
 
   async function readMain(): Promise<Read> {
@@ -481,8 +541,11 @@ export function createForkUpdateChecker(options: ForkUpdateOptions): ForkUpdateC
     }
   }
 
-  /** Builds one commit with that commit's own script, whatever the checkout holds now. */
-  async function make(commit: string): Promise<void> {
+  /**
+   * Builds one commit with that commit's own script, whatever the checkout
+   * holds now. `quiet` for a build nobody has to press Restart for.
+   */
+  async function make(commit: string, quiet = false): Promise<void> {
     const own: NonNullable<typeof building> = { commit };
     building = own;
     const dir = dirOf(commit);
@@ -518,7 +581,7 @@ export function createForkUpdateChecker(options: ForkUpdateOptions): ForkUpdateC
         if (other !== commit && /^[0-9a-f]{40}$/.test(other))
           rmSync(dirOf(other), { recursive: true, force: true });
       problem = undefined;
-      options.notify?.(m.updateForkReady({ commit: short(commit) }));
+      if (!quiet) options.notify?.(m.updateForkReady({ commit: short(commit) }));
     } catch (error) {
       console.warn(`[update] could not build ${commit}:`, error);
       // Gone when an install stopped the build: that is not the commit's failure.
@@ -534,7 +597,8 @@ export function createForkUpdateChecker(options: ForkUpdateOptions): ForkUpdateC
     building = undefined;
   }
 
-  function handOver(commit: string): void {
+  /** Hands a build to its script; resolves only if the script gives up while this program runs. */
+  function handOver(commit: string): Promise<void> {
     const log = openSync(join(builds, "install.log"), "w");
     const child = spawn(
       "bash",
@@ -547,8 +611,13 @@ export function createForkUpdateChecker(options: ForkUpdateOptions): ForkUpdateC
       },
     );
     closeSync(log);
+    let ended = () => {};
+    const over = new Promise<void>((resolve) => {
+      ended = resolve;
+    });
     // Heard only when the script gave up while this program still runs.
     const gaveUp = () => {
+      ended();
       installing = false;
       problem = m.updateForkNotInstalled({ commit: short(commit) });
       if (existsSync(dirOf(commit))) writeFileSync(join(dirOf(commit), "failed"), "");
@@ -560,6 +629,13 @@ export function createForkUpdateChecker(options: ForkUpdateOptions): ForkUpdateC
     child.once("error", gaveUp);
     child.once("exit", gaveUp);
     child.unref();
+    return over;
+  }
+
+  /** Hands over with the last install's outcome cleared, so only this one is read. */
+  function handOverAfresh(commit: string): Promise<void> {
+    rmSync(join(builds, "last.json"), { force: true });
+    return handOver(commit);
   }
 
   /** Build main: starts the build of its newest commit, which the status then reports. */
@@ -610,8 +686,7 @@ export function createForkUpdateChecker(options: ForkUpdateOptions): ForkUpdateC
     }
     stopBuild();
     try {
-      rmSync(join(builds, "last.json"), { force: true });
-      handOver(ready);
+      void handOverAfresh(ready);
     } catch (error) {
       console.warn("[update] could not hand the update over:", error);
       installing = false;
@@ -619,6 +694,54 @@ export function createForkUpdateChecker(options: ForkUpdateOptions): ForkUpdateC
       return { ok: false, problem: m.updateSourceNotAsked() };
     }
     return { ok: true };
+  }
+
+  /** The build `follow` got ready for the version it was asked. */
+  let followed: { version: string; commit: string } | undefined;
+
+  async function follow(version: string): Promise<AppFollowResult> {
+    const busy = () => building !== undefined || installing || installRunning();
+    if (busy()) return { ok: false, failed: m.updateAlreadyInstalling() };
+    const commit = await commitFor(version);
+    if (!commit) return { ok: false, failed: m.updateForkNoVersion({ version, repo: build.repo }) };
+    if (busy()) return { ok: false, failed: m.updateAlreadyInstalling() };
+    // A build that failed, or that the script went back from, waits for Build
+    // main or a newer commit: tried by itself, a roll back would repeat at
+    // every start of the app it restored.
+    if (!failed(commit) && !built(commit)) await make(commit, true);
+    if (failed(commit) || !built(commit))
+      return { ok: false, failed: m.updateForkNotInstalled({ commit: short(commit) }) };
+    followed = { version, commit };
+    return { ok: true };
+  }
+
+  async function installFollowed(
+    version: string,
+    stillWanted: () => boolean,
+  ): Promise<UpdateInstallResult> {
+    const wanted = followed;
+    if (wanted?.version !== version) return { ok: false, problem: m.updateNotFollowed() };
+    if (installing || installRunning()) return { ok: false, problem: m.updateAlreadyInstalling() };
+    installing = true;
+    const saved = await saving.save();
+    if (!saved || !stillWanted()) {
+      installing = false;
+      if (saved) saving.release();
+      return { ok: false, later: true, problem: UPDATE_LATER };
+    }
+    const { commit } = wanted;
+    const problemSaid = m.updateForkNotInstalled({ commit: short(commit) });
+    try {
+      if (!built(commit) || failed(commit)) throw new Error("the build is gone");
+      stopBuild();
+      // The script stops this program, so an answer past here means it did not.
+      await handOverAfresh(commit);
+    } catch (error) {
+      console.warn("[update] could not hand the update over:", error);
+      installing = false;
+      saving.release();
+    }
+    return { ok: false, problem: problemSaid };
   }
 
   /** The step the running build says it is at, and how far that is, out of 100. */
@@ -710,6 +833,11 @@ export function createForkUpdateChecker(options: ForkUpdateOptions): ForkUpdateC
     },
     openReleasePage: async () => {},
     install,
+    follow,
+    installFollowed,
+    unfollow: () => {
+      followed = undefined;
+    },
     later: async () => {
       if (saving.later()) installing = false;
       return withUpdateWork(status(), saving);

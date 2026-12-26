@@ -10971,6 +10971,7 @@
     <string name="updateForkBuilding">%2$s aus %1$s wird gebaut.</string>
     <string name="updateForkBuildingButton">Wird gebaut…</string>
     <string name="updateForkChecked">Geprüft um %1$s</string>
+    <string name="updateForkElsewhere">Diese Kopie aktualisiert sich nicht selbst, weil sie nicht von %1$s geöffnet wurde. Öffne Infinitary dort.</string>
     <plurals name="updateForkHeadlineBehind">
         <item quantity="one">%1$s ist gebaut, %2$s Commit hinter main</item>
         <item quantity="other">%1$s ist gebaut, %2$s Commits hinter main</item>
@@ -10986,6 +10987,7 @@
     <string name="updateForkListNewest">Neueste zuerst, ohne Merges.</string>
     <string name="updateForkListUnbuilt">Noch nicht gebaut</string>
     <string name="updateForkListUpstream">Auf Upstream, nicht in main</string>
+    <string name="updateForkNoVersion">%1$s hat noch kein main in Version %2$s zum Bauen.</string>
     <string name="updateForkNotInMain">%1$s nicht in main</string>
     <string name="updateForkNotInstalled">%1$s wurde nicht installiert, daher hat sich nichts geändert.</string>
     <string name="updateForkReady">Ein Build von %1$s ist bereit. Wähle „Restart“, um ihn zu installieren.</string>

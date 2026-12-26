@@ -19,6 +19,7 @@
   "updateForkBuilding": "Sestavuje se {commit} z větve {branch}.",
   "updateForkBuildingButton": "Sestavuje se…",
   "updateForkChecked": "Zkontrolováno {time}",
+  "updateForkElsewhere": "Tato kopie se sama neaktualizuje, protože nebyla otevřena z {path}. Otevřete Infinitary odtud.",
   "updateForkHeadlineBehind": {
     "plural": "count",
     "one": "{commit} je sestaven, o {count} commit za větví main",
@@ -40,6 +41,7 @@
   "updateForkListNewest": "Nejnovější první, bez merge commitů.",
   "updateForkListUnbuilt": "Zatím nesestaveno",
   "updateForkListUpstream": "V upstreamu, ne ve větvi main",
+  "updateForkNoVersion": "{repo} zatím nemá main ve verzi {version}, který by šlo sestavit.",
   "updateForkNotInMain": "Ve větvi main chybí: {count}",
   "updateForkNotInstalled": "Commit {commit} se nenainstaloval, takže se nic nezměnilo.",
   "updateForkReady": "Sestavení {commit} je připraveno. Nainstalujete ho volbou „Restartovat“.",

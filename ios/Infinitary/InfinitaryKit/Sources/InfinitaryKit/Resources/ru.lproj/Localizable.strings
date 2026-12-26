@@ -9532,6 +9532,7 @@
 "updateForkBuilding" = "Идёт сборка %2$@ из %1$@.";
 "updateForkBuildingButton" = "Сборка…";
 "updateForkChecked" = "Проверено в %1$@";
+"updateForkElsewhere" = "Эта копия не обновляется сама, потому что открыта не из %1$@. Откройте Infinitary оттуда.";
 "updateForkHeadlineBuilt" = "%1$@ собран";
 "updateForkHeadlineFailed" = "%1$@ не собрался";
 "updateForkListBuilt" = "Собрано, не запущено";
@@ -9539,6 +9540,7 @@
 "updateForkListNewest" = "Сначала новые, без слияний.";
 "updateForkListUnbuilt" = "Ещё не собрано";
 "updateForkListUpstream" = "В апстриме, но не в main";
+"updateForkNoVersion" = "В %1$@ пока нет main версии %2$@ для сборки.";
 "updateForkNotInMain" = "%1$@ нет в main";
 "updateForkNotInstalled" = "%1$@ не установлен, поэтому ничего не изменилось.";
 "updateForkReady" = "Сборка %1$@ готова. Нажмите «Restart», чтобы установить её.";

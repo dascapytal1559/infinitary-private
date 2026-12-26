@@ -9532,6 +9532,7 @@
 "updateForkBuilding" = "يجري بناء %2$@ من %1$@.";
 "updateForkBuildingButton" = "جارٍ البناء…";
 "updateForkChecked" = "آخر تحقق %1$@";
+"updateForkElsewhere" = "لا تُحدِّث هذه النسخة نفسها لأنها لم تُفتح من %1$@. افتح Infinitary من هناك.";
 "updateForkHeadlineBuilt" = "%1$@ مبني";
 "updateForkHeadlineFailed" = "لم يكتمل بناء %1$@";
 "updateForkListBuilt" = "مبني، غير قيد التشغيل";
@@ -9539,6 +9540,7 @@
 "updateForkListNewest" = "الأحدث أولًا، بدون عمليات الدمج.";
 "updateForkListUnbuilt" = "غير مبني بعد";
 "updateForkListUpstream" = "في المصدر الأصلي وليس في main";
+"updateForkNoVersion" = "لا يوجد بعد في %1$@ فرع main بالإصدار %2$@ لبنائه.";
 "updateForkNotInMain" = "%1$@ ليست في main";
 "updateForkNotInstalled" = "لم يُثبَّت %1$@، فلم يتغير شيء.";
 "updateForkReady" = "بناء %1$@ جاهز. اختر «Restart» لتثبيته.";
