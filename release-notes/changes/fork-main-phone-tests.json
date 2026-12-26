@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "fork-main-phone-tests",
+      "reason": "Brings two iPhone and iPad tests in line with this fork after an upstream sync: the card color test builds a card's pane with its desk, and the board test expects a put-off step under Backlog; only how the project is checked changes."
+    }
+  ]
+}
