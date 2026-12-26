@@ -364,13 +364,14 @@ extension PhoneCardPane {
         }
     }
     var kind: some View {
-        let attention = !card.isPast && card.author == "host"
+        let presentation = PhoneConversation.presentation(card)
+        let attention = !card.isPast && presentation == "attention"
         let ended = !card.isPast && card.value["ended"] != .null
         let priority = !card.isPast && !ended && card.isPriority
         return Text(card.isPast ? PhoneMessages.cardPastMark() : ended ? PhoneMessages.uiCardKindEnded() : priority ? PhoneMessages.uiCardKindPriority() : attention ? PhoneMessages.uiCardKindAttention()
-            : card.actions.isEmpty ? PhoneMessages.uiCardKindNote() : PhoneMessages.uiCardKindDecision())
+            : presentation == "note" ? PhoneMessages.uiCardKindNote() : PhoneMessages.uiCardKindDecision())
             .font(.custom("JetBrainsMono-Regular", size: 11, relativeTo: .caption2))
-            .foregroundStyle(priority ? PhoneTheme.danger : attention ? PhoneTheme.warningWords : card.actions.isEmpty || card.isPast ? PhoneTheme.secondary : PhoneTheme.accent)
+            .foregroundStyle(priority ? PhoneTheme.danger : attention ? PhoneTheme.warningWords : presentation == "note" || card.isPast ? PhoneTheme.secondary : PhoneTheme.accent)
             .padding(.horizontal, PhoneTheme.space2).padding(.vertical, 4)
             .background(PhoneTheme.background, in: RoundedRectangle(cornerRadius: PhoneTheme.controlRadius))
             .fixedSize().accessibilityIdentifier("card-kind")
