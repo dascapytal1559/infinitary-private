@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { EVERY_PART, phoneWordsFile, wordsReach } from "../scripts/affected-phone";
 import {
   CATALOG_DIR,
   catalogLayout,
@@ -13,6 +14,7 @@ import {
   readGlossaries,
   sortedGlossary,
 } from "../scripts/generate-messages";
+import { phoneFileOwners } from "../scripts/phone-part-owners";
 import * as knowledgeWords from "../src/panels/knowledge/messages.generated";
 
 // The approved plan (INF-3674, question 5 and "What done looks like"): the
@@ -255,5 +257,36 @@ describe("the phone's own messages", () => {
     expect(compileCatalogs(catalogs, missing).problems).toEqual([
       expect.stringContaining("CFBundleLocalizations must list"),
     ]);
+  });
+
+  // Goal: editing a message entry in PhoneMessageFills.generated.json narrows phone parts by wordsReach
+  // just like PhoneMessages.generated.swift, instead of triggering every part through Resources/.
+  it("narrows a changed key in PhoneMessageFills.generated.json to parts calling that message", () => {
+    const after = [
+      "{",
+      '  "fills": {',
+      '    "phoneSettingsAppStore": [],',
+      '    "welcomeTitle": []',
+      "  },",
+      '  "counts": {}',
+      "}",
+      "",
+    ].join("\n");
+    const diff = [
+      `diff --git a/${PHONE_FILLS_PATH} b/${PHONE_FILLS_PATH}`,
+      `--- a/${PHONE_FILLS_PATH}`,
+      `+++ b/${PHONE_FILLS_PATH}`,
+      "@@ -2,0 +3 @@",
+      '+    "phoneSettingsAppStore": [],',
+    ].join("\n");
+    const caller = "ios/Infinitary/InfinitaryApp/PhoneSettingsSheet.swift";
+    const owners = phoneFileOwners(caller);
+    expect(owners.length).toBeGreaterThan(0);
+    expect(owners.length).toBeLessThan(EVERY_PART.length);
+    const sources = new Map<string, string>([
+      [caller, "let label = PhoneMessages.phoneSettingsAppStore()"],
+    ]);
+    expect(phoneWordsFile(PHONE_FILLS_PATH)).toBe(true);
+    expect(wordsReach(diff, after, sources, PHONE_FILLS_PATH)).toEqual(owners);
   });
 });

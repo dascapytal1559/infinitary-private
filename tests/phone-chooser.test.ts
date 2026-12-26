@@ -26,7 +26,6 @@ import {
   partTimes,
   phoneDecision,
   phoneRepeatPlan,
-  phoneWordsFile,
   placeParts,
   type RequestSelection,
   readableBase,
@@ -42,7 +41,6 @@ import {
 } from "../scripts/affected-phone";
 import {
   PHONE_MESSAGES_PATH as GENERATED_WORDS,
-  PHONE_FILLS_PATH,
   PHONE_WORDS_FIXTURE,
 } from "../scripts/generate-messages";
 import { hostCodeReach } from "../scripts/phone-card-modules";
@@ -1773,38 +1771,5 @@ describe("a request dealt into jobs", () => {
     // The Mac part reuses the package tests' build, so it rides the first job, which runs them.
     expect(jobs[0]!.passes.some((pass) => partOnMac(pass.part))).toBe(true);
     expect(jobs[0]!.label).toMatch(new RegExp(`^job 1 of ${jobs.length}: `));
-  });
-});
-
-// Goal: editing a message entry in PhoneMessageFills.generated.json narrows phone parts by wordsReach
-// just like PhoneMessages.generated.swift, instead of triggering every part through Resources/.
-describe("phone fills JSON reach", () => {
-  it("narrows a changed key in PhoneMessageFills.generated.json to parts calling that message", () => {
-    const after = [
-      "{",
-      '  "fills": {',
-      '    "phoneSettingsAppStore": [],',
-      '    "welcomeTitle": []',
-      "  },",
-      '  "counts": {}',
-      "}",
-      "",
-    ].join("\n");
-    const diff = [
-      `diff --git a/${PHONE_FILLS_PATH} b/${PHONE_FILLS_PATH}`,
-      `--- a/${PHONE_FILLS_PATH}`,
-      `+++ b/${PHONE_FILLS_PATH}`,
-      "@@ -2,0 +3 @@",
-      '+    "phoneSettingsAppStore": [],',
-    ].join("\n");
-    const caller = "ios/Infinitary/InfinitaryApp/PhoneSettingsSheet.swift";
-    const owners = phoneFileOwners(caller);
-    expect(owners.length).toBeGreaterThan(0);
-    expect(owners.length).toBeLessThan(EVERY_PART.length);
-    const sources = new Map<string, string>([
-      [caller, "let label = PhoneMessages.phoneSettingsAppStore()"],
-    ]);
-    expect(phoneWordsFile(PHONE_FILLS_PATH)).toBe(true);
-    expect(wordsReach(diff, after, sources, PHONE_FILLS_PATH)).toEqual(owners);
   });
 });
