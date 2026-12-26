@@ -398,8 +398,8 @@ jobs:
           BASE: ${{ needs.batch.outputs.base }}
         run: node scripts/windows-paths.ts --base "$BASE"
 
-  # The Windows installer, built and checked on a fresh Windows 11 virtual
-  # machine (windows.yml, docs/windows.md), when the batch reaches it.
+  # The Windows installer, built and tested (windows.yml, docs/windows.md),
+  # when the batch reaches it.
   windows:
     needs: windows-paths
     if: ${{ needs.windows-paths.outputs.windows == 'true' }}
@@ -408,8 +408,7 @@ jobs:
     with:
       trigger: ${{ inputs.trigger }}
       ref: ${{ inputs.head }}
-      # Its fresh Windows 11 jobs start after a release's and before every
-      # request's.
+      # The place a fresh Windows 11 job takes in line; hosted skips that job.
       queue: batch
       # This fork has no fresh Windows 11 machine, so that check would wait for one forever (FORK.md).
       hosted: true

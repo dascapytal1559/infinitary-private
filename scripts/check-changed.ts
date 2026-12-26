@@ -51,7 +51,7 @@ const git = (args: string[], cwd?: string) =>
  * check's one-commit checkout of a push, where nothing is committed since.
  */
 export function baseRef(cwd?: string): string {
-  // This fork lands changes on its local main, so origin's copy stays far behind.
+  // This fork's upstream sync lands on the local main, so origin's copy can trail it.
   for (const ref of ["main", "origin/main"]) {
     try {
       return git(["merge-base", "HEAD", ref], cwd);
