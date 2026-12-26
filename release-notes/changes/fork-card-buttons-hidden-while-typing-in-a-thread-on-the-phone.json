@@ -1,0 +1,17 @@
+{
+  "entries": [
+    {
+      "id": "fork-card-buttons-hidden-while-typing-in-a-thread-on-the-phone",
+      "kind": "improvement",
+      "title": "Card buttons hidden while typing in a thread on the phone",
+      "body": "On iPhone and iPad, a card's buttons hide while you type in its thread, so more of the conversation shows, and come back when the keyboard closes.",
+      "area": "fork",
+      "noPicture": "A fork build's note shows no pictures.",
+      "noDocsSite": "This fork publishes no help site.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

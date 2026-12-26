@@ -1526,8 +1526,12 @@ struct PhoneCardPane: View {
         VStack(alignment: .leading, spacing: PhoneTheme.space2) {
             if let problem { Text(problem).foregroundStyle(PhoneTheme.warning) }
             if takesReply { PhoneCardReplyField(pane: self, side: .back) }
-            PhoneCarryLine(carry: carry)
-            PhoneCardChoices(pane: self, back: true)
+            // Hidden as soon as the keyboard is up, where the face's only dim, and only once words are typed (`replyTyping`):
+            // even under an empty field they take more of the room the keyboard leaves than the messages do.
+            if !(replyFocus == .back && messageContext.keyboardUp) {
+                PhoneCarryLine(carry: carry)
+                PhoneCardChoices(pane: self, back: true)
+            }
         }
         .padding(.horizontal, PhoneTheme.space4).padding(.top, PhoneTheme.space2).padding(.bottom, PhoneTheme.space3)
         .frame(maxWidth: .infinity, alignment: .leading)
