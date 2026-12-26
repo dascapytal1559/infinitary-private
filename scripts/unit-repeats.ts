@@ -16,6 +16,7 @@ import {
   wholeCoreFiles,
 } from "./heavy-run-place.ts";
 import { MAC_UNIT_FILES } from "./mac-unit-tests.ts";
+import { givenBase } from "./newer-main.ts";
 import { prRuns } from "./pr-paths.ts";
 import { workingTree } from "./rebase-recheck.ts";
 import {
@@ -709,7 +710,6 @@ async function main(): Promise<void> {
     const at = args.indexOf(flag);
     return at >= 0 ? (args[at + 1] ?? "") : fallback;
   };
-  const base = value("--base", "origin/main");
   const report = (lines: string[]) => {
     console.log(lines.join("\n"));
     if (args.includes("--run") && process.env.GITHUB_STEP_SUMMARY)
@@ -720,6 +720,7 @@ async function main(): Promise<void> {
   };
   const comparedHead = value("--head", "HEAD");
   const root = resolve(value("--root", ROOT));
+  const base = givenBase(value("--base", "origin/main"), comparedHead, root);
   const changed = changedPaths(base, comparedHead, root);
   if (changed === undefined) {
     console.error(
