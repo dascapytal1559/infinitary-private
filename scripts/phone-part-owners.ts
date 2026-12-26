@@ -448,7 +448,9 @@ const GROUPS: { parts: readonly string[]; files: readonly string[] }[] = [
     "ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/PhoneTaskFacts.swift",
     "ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/PhoneTaskList.swift",
     "ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/PhoneTaskThread.swift",
+    "ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/ReadOnlySession+TaskRecord.swift",
     "ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/PhoneWork.swift",
+    "tests/helpers/phoneTaskThread.ts",
   ] },
   { parts: ALL, files: [
     "ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/PinnedTransport.swift",

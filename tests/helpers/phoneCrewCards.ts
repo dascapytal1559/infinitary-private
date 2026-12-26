@@ -10,6 +10,7 @@ import { raiseLateFontCards, reviseLateFontDecision } from "./phoneLateFontCards
 import { revisingCardCommand } from "./phoneRevisingCard";
 import { phoneSwipeCommand } from "./phoneSwipeFixture";
 import { raiseTaskFiles } from "./phoneTaskFiles";
+import { closePhoneThreadTask, fillPhoneTaskThread } from "./phoneTaskThread";
 
 /** Puts every card away, so a part's own card is the only one the phone shows. */
 export async function clearPhoneCards(core: Core): Promise<void> {
@@ -348,6 +349,8 @@ export const CREW_CARD_FIXTURES: Record<string, (core: Core) => Promise<unknown>
   "late-font-cards": (core) => raiseLateFontCards(core, clearPhoneCards),
   "late-font-revision": reviseLateFontDecision,
   "compare-card": (core) => raiseCompareCard(core, clearPhoneCards),
+  "thread-filled": fillPhoneTaskThread,
+  "thread-closed": closePhoneThreadTask,
 };
 
 /** Answers the crew-card fixtures and the batch project-setup completion read for the phone home. */

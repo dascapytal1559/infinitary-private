@@ -418,12 +418,13 @@ extension PhoneJourney {
     /// captain steered with, older than the first page holds.
     private func taskThread(said: String) async throws {
         _ = try await home("thread-filled")
+        XCTAssertTrue(app.staticTexts["Rivet count"].waitForAbsence(timeout: 10), app.debugDescription)
         tapOnPhone(app.buttons["tab-tasks"])
         let row = app.buttons["task-phone-work"]
         XCTAssertTrue(row.waitForPresence(timeout: 10), app.debugDescription)
         tapOnPhone(row)
         let title = app.staticTexts["task-record-title"]
-        XCTAssertTrue(title.waitForPresence(timeout: 10))
+        XCTAssertTrue(title.waitForPresence(timeout: 10), app.debugDescription)
         let grip = title.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
         grip.press(forDuration: 0.05, thenDragTo: grip.withOffset(CGVector(dx: 0, dy: -60)), withVelocity: .slow, thenHoldForDuration: 0.3)
         let readAt = title.frame.minY
@@ -446,6 +447,10 @@ extension PhoneJourney {
         tapOnPhone(threadTab)
         XCTAssertTrue(newest.waitForPresence(timeout: 10))
         XCTAssertTrue(newest.isHittable, "The thread opens on its newest line again")
+        tapOnPhone(app.textFields["steer-box"])
+        XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 10), app.debugDescription)
+        XCTAssertTrue(newest.isHittable, "The keyboard leaves the newest line in view")
+        picture("task-thread-typing")
         _ = try await home("thread-closed")
         XCTAssertTrue(app.textFields["steer-box"].waitForAbsence(timeout: 10), "A closed task's thread has no box")
         XCTAssertTrue(newest.isHittable)
