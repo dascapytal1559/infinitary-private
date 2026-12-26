@@ -74,7 +74,7 @@ test("records page one per task beside the cards, and the character returns when
     await pressRow(page, chart.key);
     await expect(recordCard(page)).toHaveAttribute("data-task-record", chart.id);
     await expect(pagerAt(page, 1, 2)).toBeVisible();
-    await expect(nowFrame(page).locator("[data-now-selected]")).toHaveCount(2);
+    await expect(nowFrame(page).locator("[data-now-row][data-now-selected]")).toHaveCount(2);
     await page.getByRole("button", { name: "Next card" }).click();
     await expect(recordCard(page)).not.toHaveAttribute("data-task-record", chart.id);
     await page.getByRole("button", { name: "Previous card" }).click();
@@ -91,7 +91,7 @@ test("records page one per task beside the cards, and the character returns when
     await showCard(page, MOCK_ANSWER_TITLE);
     await page.keyboard.press("Escape");
     await expect(shownCard(page, MOCK_ANSWER_TITLE)).toBeVisible();
-    await expect(nowFrame(page).locator("[data-now-selected]")).toHaveCount(2);
+    await expect(nowFrame(page).locator("[data-now-row][data-now-selected]")).toHaveCount(2);
     await page.getByRole("button", { name: "Previous card" }).click();
     await page.getByRole("button", { name: "Previous card" }).click();
     await expect(recordCard(page)).toHaveAttribute("data-task-record", chart.id);
@@ -122,14 +122,14 @@ test("records page one per task beside the cards, and the character returns when
     // Escape hides the record only once it has come forward (docs/keyboard.md).
     await stageAtRest(page);
     await page.keyboard.press("Escape");
-    await expect(nowFrame(page).locator("[data-now-selected]")).toHaveCount(1);
+    await expect(nowFrame(page).locator("[data-now-row][data-now-selected]")).toHaveCount(1);
     await expect(shownCard(page, MOCK_ANSWER_TITLE)).toBeVisible();
     await page.getByRole("button", { name: "Previous card" }).click();
     await expect(recordCard(page)).toBeVisible();
     await expectRecordBody(page);
     await hideRecord(page).click();
     await expect(recordCard(page)).toHaveCount(0);
-    await expect(nowFrame(page).locator("[data-now-selected]")).toHaveCount(0);
+    await expect(nowFrame(page).locator("[data-now-row][data-now-selected]")).toHaveCount(0);
     await expect(character).toBeHidden();
     await cardLeave(page, page.locator("[data-response-card]")).click();
     await expect(character).toBeVisible();

@@ -141,7 +141,14 @@ test("F6 and Shift+F6 go round the window's parts, and the arrows move through t
       );
       let at = await focusedRegion(page);
       while (at !== "panel:now") at = await regionAfter(app, page, at, "F6");
-      // The list's first stop is Working's header, which folds its rows.
+      // The crewmate's two notes list under Notes, above Working
+      // (NowPanel.prompt.md, "Notes"), so the list's first stop is its header;
+      // folded, one step down is Working's header, which folds its rows.
+      const notes = nowFrame(page).locator('[data-now-group-header="notes"]');
+      await expect(nowFrame(page).locator('[data-now-group-header="notes"]:focus')).toHaveCount(1);
+      await page.keyboard.press("ArrowLeft");
+      await expect(notes).toHaveAttribute("aria-expanded", "false");
+      await page.keyboard.press("ArrowDown");
       const working = nowFrame(page).locator('[data-now-group-header="working"]');
       const onWorking = nowFrame(page).locator('[data-now-group-header="working"]:focus');
       await expect(onWorking).toHaveCount(1);
@@ -167,6 +174,7 @@ test("F6 and Shift+F6 go round the window's parts, and the arrows move through t
       // The captain's ask (FORK.md, "Working and Queued fold"): ← on the
       // header folds the group to its count, and → opens it again.
       await page.keyboard.press("Home");
+      await page.keyboard.press("ArrowDown");
       await expect(onWorking).toHaveCount(1);
       await page.keyboard.press("ArrowLeft");
       await expect(working).toHaveAttribute("aria-expanded", "false");
