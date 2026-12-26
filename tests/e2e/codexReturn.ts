@@ -71,7 +71,7 @@ export async function codexFinishesOnReturn(
   const group = page.locator(`[data-device-sign-ins="${computer.deviceId}"]`);
   await group.locator('[data-connect-provider="openai-codex"]').click();
   const codex = group.locator('[data-sign-in-step="openai-codex"]');
-  await codex.getByRole("button", { name: /^Browser login/ }).click();
+  await codex.getByRole("button", { name: m.accountsConnectBrowser(), exact: true }).click();
   // This Mac listens where the browser comes back, so the step says that
   // computer finishes the sign-in; the box stays for a page that cannot be reached.
   await expect(
