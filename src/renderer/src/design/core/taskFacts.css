@@ -350,9 +350,10 @@
   margin-top: 14px;
   padding-top: 12px;
 }
-/* Use answers after the record is shown, in words of another length: its place
-   in the row is set by this width, never by them, so the row does not rewrap. */
-.fm-record-strip .cell:has(> [data-task-resource-use]) {
+/* Use answers after the record is shown, in words of another length: beside a
+   thread its place in the row is set by this width, never by them, so the row
+   does not rewrap. A record alone would wrap Spend under this width. */
+[data-card-pair] .fm-record-strip .cell:has(> [data-task-resource-use]) {
   min-width: min(270px, 100%);
 }
 /* On the task record the line has the card's width and may wrap: Now to
