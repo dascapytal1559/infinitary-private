@@ -1936,8 +1936,17 @@ That rule rests on INF-4308's measurement on a compute Mac VM of 10 cores and 9 
 Every device gets one lane, and each further lane goes to the device with the most recorded work per lane, never more lanes than it has parts; with fewer places than devices the devices run one after another, the device with the most work per lane first, so the iPhone's long pass never waits behind the short Duo and iPad passes (`phoneLanePlan`).
 A device whose lane takes every place, the Duo on a Mac of two, starts only after the other devices' lanes end, and the others share the places among themselves.
 A device with one lane runs its parts in the order `scripts/phone-test-plan.ts` lists them.
-A device with several shares them longest first by the recorded part times in `scripts/phone-part-times.json`, a full gate's `part-times.json` copied whole, so its lanes end close together: a free lane takes the device's next part, a part with no recorded time starts first, and a later pass of an edited part starts only after every ordinary one.
-Replace that file with a newer full gate's `part-times.json` when the parts' times move, or with the one a check of every part dealt into jobs joins from its jobs, the phone release's among them (the `phone-part-times` artifact, `docs/testing.md`, "Native phone checks").
+A device with several shares them longest first by the recorded part times in `scripts/phone-part-times.json`,
+each part's slowest passing reading on the phone Macs,
+so its lanes end close together:
+a free lane takes the device's next part,
+a part with no recorded time starts first,
+and a later pass of an edited part starts only after every ordinary one.
+When a part passes there slower than its record,
+record that reading,
+from a gate's `pass-times.json` or a check's `phone-part-times` artifact (`docs/testing.md`,
+"Native phone checks"):
+a record below what the Macs take deals a job past its time limit.
 A local gate asks its computer's load line for 4 processors and 12 GiB for each simulator and 4 GiB more for the gate, 4 processors and 16 GiB with one, and never more memory than its line gives one run, which a 16 GiB Mac's line holds below that (`PHONE_LANE_NEEDS`, `phoneRunNeeds` in `scripts/heavy-run-place.ts`).
 On that 16-core Mac each further simulator added about 3.5 processors at the 90th percentile of the parts' readings, one alone used 6.8 there, and from three on the gate used every free processor; memory as the line counts it, simulators by physical footprint (INF-662), was 15.0, 29.1, 41.5 and 50.8 GiB at the 90th percentile with one to four.
 Before every part the gate uninstalls the previous part's app and UI test runner, resets the simulator's Keychain and permission answers, sets light appearance and the default type size, detaches the hardware keyboard, checks the app is gone, and starts the simulator's Face ID interface when it is not running; a simulator Xcode shut down after a failed part boots again.

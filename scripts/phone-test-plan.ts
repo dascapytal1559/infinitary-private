@@ -830,11 +830,10 @@ export function partTimes(text: string | undefined, parts: readonly { name: stri
   }
 }
 
-/** INF-4241 piece 3: the recorded part times the gate shares a device's parts out by, a full gate's part-times.json
- * copied whole (INF-4241 piece 8's run of every part on every device, two simulators at once, with a later part's
- * time kept from the file before it). A part it lacks starts first, so a new part never
- * ends a lane late; replace the file with a newer full gate's part-times.json when the parts' times move, or with the one
- * a check of every part dealt into jobs joins from them (`joinPhonePassTimes`, INF-7175). */
+/** INF-4241 piece 3: the recorded part times the gate shares a device's parts out by, in a full gate's part-times.json
+ * shape. A record below what the phone Macs take deals a job past its time limit, so each holds its part's slowest
+ * passing reading there; a part above it records its new reading (a gate's pass-times.json). A part it lacks starts
+ * first, so a new part never ends a lane late. */
 export const PHONE_PART_TIMES = "scripts/phone-part-times.json";
 
 /** What one simulated device and its share of the gate need of the Mac, the load line's ask for each simulator a gate

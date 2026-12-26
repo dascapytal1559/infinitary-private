@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "phone-part-times-measured",
+      "reason": "Record the phone check parts' measured times, so each job it is split into ends inside its time limit; only how the project is checked changes."
+    }
+  ]
+}

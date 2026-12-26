@@ -1581,10 +1581,12 @@ Desktop journeys and native phone gates run directly, without a command lease, s
 The phone workflow keeps its configured concurrency groups; they do not exclude desktop checks or a local phone command.
 A dealt job is stopped at 34 minutes and its gate step at 30, so a gate past its limit fails the job, whose results, cleanup and evidence upload still run.
 The first job of a check dealt into several jobs is stopped at 46 minutes instead, its build step's 12 more, since it builds and uploads the app before its gate.
-The recorded part times come from a full gate that ran two simulators at once.
-A phone Mac with one simulator runs a job's parts one after another at up to 1.08 of their recorded minutes, and its gate step also builds the app for up to 3.1 minutes and starts the first part about a minute late.
+Each recorded part time is the part's slowest passing reading on the phone Macs.
+A phone Mac with one simulator runs a job's parts one after another,
+so they take no longer than their record unless one is slower than any reading yet,
+and its gate step also builds the app for up to 3.1 minutes and starts the first part about a minute late.
 It also starts no part until the simulator's wallpaper prewarm has finished, which on the phone Macs came up to 2.0 minutes after the build ended (`docs/ios.md`, "Disposable verification").
-So a gate of 20 recorded minutes ends near 27.7 minutes there, inside its 30, and sooner on a phone Mac with two simulators.
+So a gate of 20 recorded minutes ends near 26.1 minutes there, inside its 30, and sooner on a phone Mac with two simulators.
 The phone release's dealt jobs keep these dealt limits; a job dealt nothing keeps its job's 345 minutes, 165 for setup, the ordinary pass, cleanup and evidence upload and 90 for each of two further passes, and its gate step's 90; there is no command-admission wait.
 `pnpm test:phone` checks the configured execution mode, then runs `scripts/test-phone.ts` directly.
 `tests/mac-check-lock.test.ts` executes the workflow and package command strings with held workloads to verify overlap, failure status and cancellation.
