@@ -141,7 +141,7 @@ describe("the conversation's read", () => {
         createdAt: Date.now(),
       });
       tick();
-      cards.resolve(cards.shown(id) as Card, choice.id, choice.label);
+      cards.resolve(cards.shown(id) as Card, choice.id, choice.id);
     }
     expect(
       readConversation(db).rounds.map((round) =>
