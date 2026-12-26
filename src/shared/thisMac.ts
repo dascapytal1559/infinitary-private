@@ -231,6 +231,7 @@ export const thisMacSchema = z.discriminatedUnion("role", [
     notePlaces: z.literal(true).optional(),
     choiceAttachments: z.literal(true).optional(),
     crewmateFiles: z.literal(true).optional(),
+    taskThread: z.literal(true).optional(),
     seenUpdates: z.literal(true).optional(),
     cardDrafts: z.literal(true).optional(),
     reviewModelMenu: z.literal(true).optional(),

@@ -1,5 +1,6 @@
 import { type CardNote, pointedAtLines } from "@shared/cardNotes";
 import { typedWords } from "@shared/servedFrame";
+import { TASK_THREAD_REPLY_ID } from "@shared/taskThread";
 import { type AppToolWordsMode, appTool, seatTool } from "../axi/appToolWords";
 
 /**
@@ -936,13 +937,17 @@ export function crewmateTabLine(facts: { words: string; notes?: CardNote[] }): s
   return [...(facts.words ? [facts.words] : []), ...pointedAtLines(facts.notes ?? [])].join("\n");
 }
 
-export const CREWMATE_TAB_STEER_LEAD = [
-  "The captain typed this to you in your task's Crewmate tab, where they read your session as you work.",
-  "Treat it as their direct guidance: do what their words need, and answer through your work and your next report, never with an acknowledgement or a card about having read it.",
-  "Putting the change in, discarding it, continuing on another model, a fresh try after they reject the result, or unrelated work is not yours: report the captain's words verbatim with needs_firstmate, so the first mate runs it.",
-  standingWordsRelay("the Crewmate tab"),
-  CAPTAIN_WORDS_HEAD,
-].join("\n");
+export function crewmateTabLead(mode?: AppToolWordsMode): string {
+  return [
+    "The captain typed this to you in your task's Crewmate tab, where they read your session as you work.",
+    `Treat it as their direct guidance: do what their words need. Answer it once, in one to three sentences of plain prose, with ${appTool("reply", mode)}(card_id, text) and card_id ${TASK_THREAD_REPLY_ID}, which names your own task in place of a card: at once for a question, and once you have done what a request asks. Never only acknowledge it or raise a card about having read it, and report as usual.`,
+    "Putting the change in, discarding it, continuing on another model, a fresh try after they reject the result, or unrelated work is not yours: report the captain's words verbatim with needs_firstmate, so the first mate runs it.",
+    standingWordsRelay("the Crewmate tab"),
+    CAPTAIN_WORDS_HEAD,
+  ].join("\n");
+}
+
+export const CREWMATE_TAB_STEER_LEAD = crewmateTabLead("tools");
 
 /**
  * The first line of each message that carries the captain's words to a crewmate: from the
@@ -1130,7 +1135,7 @@ export const CAPTAIN_WORDS: KindWords<CaptainFacts> = {
   "terminal-step": (facts) => renderTerminalStep(facts),
   "crewmate-tab-line": (facts) =>
     [
-      CREWMATE_TAB_STEER_LEAD,
+      crewmateTabLead(),
       typedWords(crewmateTabLine(facts)),
       ...(facts.files ? [facts.files] : []),
     ].join("\n"),

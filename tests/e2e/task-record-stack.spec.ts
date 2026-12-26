@@ -68,7 +68,11 @@ test("records page one per task beside the cards, and the character returns when
 
     await pressRow(page, crewKey);
     await expect(pagerAt(page, 1, 2)).toBeVisible();
+    // INF-1005: a started task's record folds the side panels for its thread as it comes
+    // forward, which takes the focus a row press needs out of the Tasks panel.
+    await expect(recordCard(page)).not.toHaveAttribute("data-task-record", chart.id);
     await pressRow(page, chart.key);
+    await expect(recordCard(page)).toHaveAttribute("data-task-record", chart.id);
     await expect(pagerAt(page, 1, 2)).toBeVisible();
     await expect(nowFrame(page).locator("[data-now-selected]")).toHaveCount(2);
     await page.getByRole("button", { name: "Next card" }).click();

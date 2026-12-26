@@ -33,6 +33,7 @@ import type { Said } from "@shared/i18n/said";
 import { FIRSTMATE_SESSION_ID } from "@shared/observe";
 import type { PutOffUntil } from "@shared/putOff";
 import type { RequiredActionText } from "@shared/requiredActions";
+import { TASK_THREAD_REPLY_ID } from "@shared/taskThread";
 import { cutText } from "@shared/textCut";
 import { appTool } from "../axi/appToolWords";
 import type { MessageFile } from "../overflow";
@@ -273,6 +274,32 @@ export class CardThreads {
   }
 
   /**
+   * The answer to a line the captain typed to the crewmate outside a card. No
+   * card's thread holds it, so the task's timeline does.
+   */
+  private answerTypedLine(taskId: string, input: ReplyInput): string {
+    if (
+      input.putsOff !== undefined ||
+      input.settles !== undefined ||
+      input.signsOff === true ||
+      input.answersMessage !== undefined
+    ) {
+      // i18n-exempt: the crewmate's tool answer, served only to a model
+      return "Nothing was written: an answer in your task's thread takes only its words; the rest belong to a card.";
+    }
+    const text = input.text.trim();
+    // i18n-exempt: the crewmate's tool answer, served only to a model
+    if (!text) return "Nothing was written: a reply needs some words.";
+    if (text.length > CARD_REPLY_MAX_CHARS) {
+      // i18n-exempt: the crewmate's tool answer, served only to a model
+      return `Nothing was written: a reply is at most ${CARD_REPLY_MAX_CHARS} characters; say it shorter.`;
+    }
+    this.host.tasks.turns.recordThreadReply(taskId, text);
+    // i18n-exempt: the crewmate's tool answer, served only to a model
+    return "Replied in your task's thread.";
+  }
+
+  /**
    * A crewmate's line in a card's thread (the `reply` output, contract
    * v4.1): prose only, and never a second card. On its own card it writes
    * as the author; on anyone else's card - another task's, the first
@@ -286,6 +313,10 @@ export class CardThreads {
     if (!id) return "reply needs card_id: the id of the card whose thread you write in.";
     const card = this.stack.cards.get(id) ?? this.host.cardStore.get(id);
     if (!card) {
+      const record = this.host.tasks.get(taskId);
+      if (id === TASK_THREAD_REPLY_ID || id === taskId || id === record?.key) {
+        return this.answerTypedLine(taskId, input);
+      }
       return `Unknown card "${id}". Read the card's id again; a reply names a card on the record.`;
     }
     const caller: CardCaller = { actor: "crewmate", taskId };

@@ -35,7 +35,13 @@ Hide or Esc removes only the shown record, and Start again the host accepts remo
 A Start pressed in that record removes it as soon as the host accepts it, while the task reads Starting, without taking focus back if you have moved on (the captain's "hide the card immediately when it enters the 'starting' state", FI3-1538).
 A start that fails after that still says why: its own line in the feed, its row back in the backlog, and, on the record opened again, the reason with `Start` or `Try again` in its bar.
 A record opened while its task is starting elsewhere stays open when the crewmate begins.
-Records have no thread or reply row.
+A record has no reply row of its own, and a task never started draws no thread.
+
+**The thread beside it** (the captain's "a chat window like normal card's thread panel on a task record card").
+A started task's record takes a card thread's column, open beside it until folded, with the same head, rows, times, message box, working line, widths and folded line as `CardThread` draws.
+It adds only a day line before each day's first row and the card's tile before the first row said under a card.
+It holds what the two said about the task, never commands, reports or other steps, which stay in the Crewmate tab, Info and Timeline.
+A closed task's thread has no box, and an empty folded one reads a ghost `Thread` button.
 
 **Its footer is the action bar: one shape in every open state; judgment calls stay on cards** (the captain's 4A, 2026-09-28, reversing the 2026-09-09 read-only record; Drop task, FI3-243; one bar, FI3-565 direction A piece 4, with the captain's `end_verb` "Drop task in every state" and `end_while_waiting` "yes"; Drop task at the left edge, FI3-948, the captain's layout B).
 Every open record ends in one row of buttons read only from the task's typed state (`recordBarOf`), under the body, `--space-3` above it: the end slot holds the row's left edge and the next slot its right edge, in every state, so neither button moves when the state changes.

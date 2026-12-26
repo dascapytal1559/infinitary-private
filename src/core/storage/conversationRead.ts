@@ -10,14 +10,17 @@ import {
   type ConversationRound,
   newerRound,
 } from "@shared/conversation";
+import { CREWMATE_TAB_VIA } from "@shared/provenance";
+import type { TaskThreadLine, TaskThreadPage, TaskThreadRequest } from "@shared/taskThread";
 import { THROUGH_THE_COMMAND, THROUGH_THE_VOICE } from "@shared/through";
 import { z } from "zod";
+import { redactObserveText } from "../observe/redact";
 import { parseDeliveryFacts } from "../orchestrator/answerDelivery";
 import { askReceipt, replyOf, shownAsk } from "./askStore";
-import { attachmentsOf } from "./cardThreadRows";
+import { attachmentsOf, MESSAGE_COLUMNS, type MessageRow, messageOf } from "./cardThreadRows";
 import type { AppDatabase } from "./db";
-import { askFiles, choiceFiles, lineFiles } from "./sentFiles";
-import { askPictures, choicePictures } from "./sentPictureRead";
+import { askFiles, choiceFiles, lineFiles, spanWords, steerFiles, steerTyped } from "./sentFiles";
+import { askPictures, choicePictures, steerPictures } from "./sentPictureRead";
 import { prepared } from "./statements";
 
 /**
@@ -383,5 +386,176 @@ function cardRef(db: AppDatabase, id: string): ConversationCard | null {
     presentation: cardPresentation({ author: author.success ? author.data : "crewmate", actions }),
     ...(row.task_id ? { taskId: row.task_id } : {}),
     ...(row.task_key ? { taskKey: row.task_key } : {}),
+  };
+}
+
+/**
+ * One task's thread (`inf:tasks:thread`): the captain's lines and presses
+ * under its cards, the answers to those lines, the lines they typed to its
+ * crewmate outside a card, and the crewmate's answers to those. Lines to the
+ * first mate (`captain_asks`) belong to the conversation, not here. A line
+ * typed under a card is read here even when it is also a message to the first
+ * mate, since this read has no message row to stand for it.
+ *
+ * A card line by the host, and an author's line no line of the captain's
+ * came before on that card, are no part of what the two said to each other.
+ */
+// i18n-exempt: SQL, never shown to a person
+const THREAD_LINES_FROM = `FROM card_messages AS m JOIN cards AS c ON c.id = m.card_id
+  WHERE c.task_id = ? AND (m.who = 'captain' OR (m.who IN ('crewmate', 'firstmate') AND EXISTS (
+    SELECT 1 FROM card_messages AS q WHERE q.card_id = m.card_id AND q.who = 'captain' AND q.id < m.id)))`;
+
+// i18n-exempt: SQL, never shown to a person
+const THREAD_ACTIONS_FROM = `FROM card_observations AS o JOIN cards AS c ON c.id = o.card_id
+  WHERE c.task_id = ? AND o.kind = 'action' AND o.actor = 'captain'
+    AND CASE WHEN json_valid(o.payload_json) THEN json_type(o.payload_json, '$.recognized') = 'true'
+      AND json_type(o.payload_json, '$.label') = 'text' ELSE 0 END`;
+
+// i18n-exempt: SQL, never shown to a person
+const THREAD_EVENTS_FROM = `FROM task_events WHERE task_id = ?
+  AND ((kind = 'steered' AND actor = 'captain'
+      AND CASE WHEN json_valid(data_json) THEN json_extract(data_json, '$.via') END = '${CREWMATE_TAB_VIA}')
+    OR (kind = 'replied' AND CASE WHEN json_valid(data_json) THEN json_extract(data_json, '$.thread') END = 1))`;
+
+// i18n-exempt: SQL, never shown to a person
+const THREAD_LINES = `SELECT * FROM (SELECT 'm:' || printf('%019d', m.id) AS key, m.id AS seq, ${MESSAGE_COLUMNS}
+  ${THREAD_LINES_FROM}) WHERE ${BEFORE} ORDER BY at DESC, seq DESC LIMIT ?`;
+
+// i18n-exempt: SQL, never shown to a person
+const THREAD_ACTIONS = `SELECT * FROM (SELECT 'o:' || printf('%019d', o.seq) AS key, o.seq, o.recorded_at AS at,
+  o.card_id, o.payload_json ${THREAD_ACTIONS_FROM}) WHERE ${BEFORE} ORDER BY at DESC, seq DESC LIMIT ?`;
+
+// i18n-exempt: SQL, never shown to a person
+const THREAD_EVENTS = `SELECT * FROM (SELECT 'e:' || printf('%019d', id) AS key, id AS seq, at, actor, kind, text,
+  data_json ${THREAD_EVENTS_FROM}) WHERE ${BEFORE} ORDER BY at DESC, seq DESC LIMIT ?`;
+
+// i18n-exempt: SQL, never shown to a person
+const THREAD_TOTAL = `SELECT (SELECT COUNT(*) ${THREAD_LINES_FROM}) + (SELECT COUNT(*) ${THREAD_ACTIONS_FROM})
+  + (SELECT COUNT(*) ${THREAD_EVENTS_FROM}) AS total`;
+
+type ThreadEventRow = Keyed & {
+  seq: number;
+  actor: string;
+  kind: string;
+  text: string;
+  data_json: string | null;
+};
+
+type ThreadPending =
+  | { source: "line"; row: Keyed & MessageRow & { seq: number } }
+  | { source: "action"; row: ActionRow }
+  | { source: "event"; row: ThreadEventRow };
+
+export function readTaskThread(db: AppDatabase, request: TaskThreadRequest): TaskThreadPage {
+  const limit = request.limit ?? CONVERSATION_PAGE_DEFAULT;
+  const at = request.before?.at ?? Number.MAX_SAFE_INTEGER;
+  const args = [request.taskId, at, at, request.before?.id ?? "", limit + 1];
+  const all: ThreadPending[] = [
+    ...(prepared(db, THREAD_LINES).all(...args) as (Keyed & MessageRow & { seq: number })[]).map(
+      (row) => ({ source: "line" as const, row }),
+    ),
+    ...(prepared(db, THREAD_ACTIONS).all(...args) as ActionRow[]).map((row) => ({
+      source: "action" as const,
+      row,
+    })),
+    ...(prepared(db, THREAD_EVENTS).all(...args) as ThreadEventRow[]).map((row) => ({
+      source: "event" as const,
+      row,
+    })),
+  ];
+  all.sort((a, b) => newerRound({ at: a.row.at, id: a.row.key }, { at: b.row.at, id: b.row.key }));
+  const cards = new Map<string, ConversationCard | null>();
+  const cardOf = (id: string): ConversationCard | null => {
+    if (!cards.has(id)) cards.set(id, cardRef(db, id));
+    return cards.get(id) ?? null;
+  };
+  const { total } = prepared(db, THREAD_TOTAL).get(
+    request.taskId,
+    request.taskId,
+    request.taskId,
+  ) as { total: number };
+  return {
+    lines: all.slice(0, limit).map((item) => threadLineOf(request.taskId, item, cardOf)),
+    more: all.length > limit,
+    total,
+  };
+}
+
+/**
+ * A number for the renderer's keys, unique across the three records and
+ * ascending with time; the records' own row numbers collide with each other.
+ */
+function threadLineId(at: number, seq: number, source: number): number {
+  return at * 1000 + (seq % 100) * 10 + source;
+}
+
+function threadLineOf(
+  taskId: string,
+  item: ThreadPending,
+  cardOf: (id: string) => ConversationCard | null,
+): TaskThreadLine {
+  const { key, at } = item.row;
+  if (item.source === "line") {
+    const { row } = item;
+    const message = messageOf(row);
+    const sent = sentPicturesOf({ kind: "card-message", id: row.id }, attachmentsOf(row));
+    const card = cardOf(row.card_id);
+    return {
+      key,
+      message: { ...message, id: threadLineId(at, row.seq, 0), ...(sent ? { sent } : {}) },
+      ...(card ? { card } : {}),
+    };
+  }
+  if (item.source === "action") {
+    const { row } = item;
+    const card = cardOf(row.card_id);
+    const sent = sentPicturesOf({ kind: "choice", id: row.seq }, choicePictures(row.payload_json));
+    const files = sentFilesOf(choiceFiles(row.payload_json));
+    return {
+      key,
+      choice: true,
+      message: {
+        id: threadLineId(at, row.seq, 1),
+        cardId: row.card_id,
+        who: "captain",
+        text: labelOf(row.payload_json) ?? "",
+        at,
+        ...(pressedByVoice(row.payload_json) ? { through: THROUGH_THE_VOICE } : {}),
+        ...(sent ? { sent } : {}),
+        ...(files ? { files } : {}),
+      },
+      ...(card ? { card } : {}),
+    };
+  }
+  const { row } = item;
+  const base = {
+    id: threadLineId(at, row.seq, 2),
+    // No card: the id of the reply box these lines were typed in (`pageQueue`).
+    cardId: `page:${taskId}`,
+    at,
+  };
+  if (row.kind === "replied") {
+    return { key, message: { ...base, who: "crewmate", text: row.text } };
+  }
+  let data: Record<string, unknown> | null = null;
+  try {
+    data = JSON.parse(row.data_json ?? "null") as Record<string, unknown> | null;
+  } catch {
+    // The query only returns rows whose data parses.
+  }
+  const steer = { actor: row.actor, text: row.text, data };
+  const sent = sentPicturesOf({ kind: "steer", id: row.seq }, steerPictures(steer));
+  const files = sentFilesOf(steerFiles(steer));
+  const typed = steerTyped(steer);
+  const words = redactObserveText((files ? typed : spanWords(steer)) ?? row.text);
+  return {
+    key,
+    message: {
+      ...base,
+      who: "captain",
+      text: words,
+      ...(sent ? { sent } : {}),
+      ...(files && typed !== undefined ? { files, words } : {}),
+    },
   };
 }

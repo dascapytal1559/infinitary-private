@@ -256,7 +256,8 @@ and a raw failure reads as what it means for the project's host or this computer
 so no reason a person meets there stays in English.
 A card its crewmate revises while that merge waits for the turn's end keeps the merging line: the waiting merge decides it too, and a refusal gives the buttons back on the card as last revised.
 The waiting merge goes on at the revised card's version, under the direction that approved it there or, when no direction approved the waiting merge, the setting that lets the task merge on its own, and it closes the task or passes its open work only as the revised card declares (`SettleService.renewWaiting`).
-A newest answer that asks stops it, as does an unsure one at a new version, and a merge a direction approved also stops on any answer that no longer approves it.
+A newest answer that asks stops it, as does an unsure one at a new version.
+A merge a direction approved goes on under the setting when the newest answer names no direction and the task merges on its own, and stops on any other answer that no longer approves it.
 
 When a standing direction's exception covers a merge, the crewmate declares `asksFirst` on its merge effect, citing the direction, and the card waits for the captain's click.
 The first mate applies the standing directions that bear on a task, merging included, when the captain starts it (`docs/inbox.md`, "A captain's Start is a wake").

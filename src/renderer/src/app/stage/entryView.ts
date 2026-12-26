@@ -72,6 +72,8 @@ export type EntryView = {
    */
   request?: { cardId: string; open: boolean };
   crewColumn?: true;
+  /** A started task's record with its thread beside it or folded under it. */
+  recordThread?: true;
   /** The card is maximized: its body's document centers in the window (docs/renderer.md, "Maximized cards"). */
   maximized?: true;
 };
@@ -89,6 +91,10 @@ export type ViewFacts = {
   cards?: readonly Card[];
   /** The captain's open or folded choice for each docked request. */
   requestColumns?: Record<string, "open" | "folded">;
+  /** Tasks that have started, so their record takes a thread. */
+  threadTasks?: ReadonlySet<string>;
+  /** Tasks whose record thread the captain folded. */
+  foldedRecordThreads?: readonly string[];
 };
 
 /**
@@ -122,11 +128,21 @@ export function entryView(
   // A thread is there once it has a message, or on a Chat-first card once
   // the captain opened it.
   const there = count > 0 || (chatFirst && (facts.openedThreadIds?.includes(entry.id) ?? false));
+  // A record's thread opens beside it, empty or not, until folded.
+  const record =
+    entry.recordTaskId !== undefined && facts.threadTasks?.has(entry.recordTaskId)
+      ? { open: !facts.foldedRecordThreads?.includes(entry.recordTaskId) }
+      : undefined;
   // A past card's thread is always beside it when it has one: read-only, so
   // there is nothing to collapse and no reply row (design skill, "Past card").
-  const collapsed =
-    !pastCard && !ended && replyable && there && facts.closedThreadIds.includes(entry.id);
-  const threadOpen = pastCard ? pastCard.messages.length > 0 : replyable && there && !collapsed;
+  const collapsed = record
+    ? !record.open
+    : !pastCard && !ended && replyable && there && facts.closedThreadIds.includes(entry.id);
+  const threadOpen = record
+    ? record.open
+    : pastCard
+      ? pastCard.messages.length > 0
+      : replyable && there && !collapsed;
   const sized = {
     width: openingCardWidth(pastCard?.width ?? entry.width, facts.defaultCardSize),
     dragged: facts.cardDrags[entry.id] ?? (entry.conversation ? CONVERSATION_WIDTH : undefined),
@@ -166,6 +182,7 @@ export function entryView(
       thread: at.thread,
       width: at.card + at.thread,
       ...(past !== undefined ? { past } : {}),
+      ...(record ? { recordThread: true } : {}),
       maximized: true,
     };
   }
@@ -189,6 +206,7 @@ export function entryView(
     thread: beside?.thread ?? 0,
     width: beside ? beside.card + beside.thread : card,
     ...(past !== undefined ? { past } : {}),
+    ...(record ? { recordThread: true } : {}),
   };
 }
 
@@ -224,7 +242,12 @@ export function panelsBack(
               [view.request?.cardId ?? entry.id]: "folded",
             },
           }
-        : { ...facts, closedThreadIds: [...facts.closedThreadIds, entry.id] };
+        : view.recordThread && entry.recordTaskId !== undefined
+          ? {
+              ...facts,
+              foldedRecordThreads: [...(facts.foldedRecordThreads ?? []), entry.recordTaskId],
+            }
+          : { ...facts, closedThreadIds: [...facts.closedThreadIds, entry.id] };
     const alone = entryView(entry, past, shut);
     // A past or ended card's thread cannot collapse, so it gives nothing up.
     if (!alone.threadOpen) {

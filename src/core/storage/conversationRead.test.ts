@@ -1,15 +1,17 @@
 import type { Card } from "@shared/cards";
 import type { ConversationRound } from "@shared/conversation";
+import { CREWMATE_TAB_VIA } from "@shared/provenance";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { freshDatabase } from "../../../tests/helpers/database";
 import { asTheVoice } from "../askedFromTheCommand";
 import { CardService } from "../orchestrator/cardService";
 import { receiptOf } from "../orchestrator/takeBack";
+import { renderWake, replyWordsSpan, type TypedWake } from "../orchestrator/wakes";
 import { seedTask } from "../tasks/seedTask";
 import { TaskService } from "../tasks/taskService";
 import { seedProject } from "../workspace/seedProject";
 import { CardStore } from "./cardStore";
-import { readConversation } from "./conversationRead";
+import { readConversation, readTaskThread } from "./conversationRead";
 
 /**
  * Intent: INF-6337's approved plan, "a thread that has everything the user
@@ -374,5 +376,110 @@ describe("the conversation's read", () => {
       spoken: true,
       callTurn: "6dccc83d.1",
     });
+  });
+});
+
+/**
+ * Intent: INF-1005, the captain's "a chat window like normal card's thread
+ * panel on a task record card": one task's thread holds what the two said
+ * about it, under its cards or typed to its crewmate, and nothing else.
+ */
+describe("the thread beside a task's record", () => {
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  function threadFixture() {
+    const made = fixture();
+    const { cards, tasks, message, crewCard, tick } = made;
+    const type = (taskId: string, words: string) => {
+      tick();
+      const wake: TypedWake = { facts: { kind: "crewmate-tab-line", words } };
+      const span = replyWordsSpan(wake);
+      tasks.turns.recordSteer(taskId, {
+        text: renderWake(wake),
+        actor: "captain",
+        outcome: "mid-turn",
+        via: CREWMATE_TAB_VIA,
+        decision: null,
+        cardId: null,
+        inboxId: null,
+        ...(span ? { words: span } : {}),
+      });
+    };
+    seedTask(tasks, { id: "other", title: "Tidy the legend", status: "running" });
+    const plan = crewCard("plan", "A panel that charts your backlog");
+    tick();
+    cards.addMessage(plan.id, "crewmate", "A note before anyone asked.");
+    tick();
+    cards.addMessage(plan.id, "captain", "use bars, not lines");
+    tick();
+    cards.addMessage(plan.id, "crewmate", "Bars it is.");
+    type("panel", "keep the weeks starting Monday");
+    tick();
+    cards.replyFromCrewmate("panel", { cardId: "task", text: "Weeks start on Monday now." });
+    tick();
+    cards.resolve(plan, "build", "build");
+    const elsewhere = crewCard("legend", "Which legend?", "other");
+    tick();
+    cards.addMessage(elsewhere.id, "captain", "the short one");
+    type("other", "drop the second colour");
+    message("ask-1", "how is the panel going?", "It is in review.");
+    return made;
+  }
+
+  const said = (lines: ReturnType<typeof readTaskThread>["lines"]) =>
+    lines.map((line) => `${line.message.who}: ${line.message.text}`);
+
+  const panelThread = [
+    "captain: Approve and build",
+    "crewmate: Weeks start on Monday now.",
+    "captain: keep the weeks starting Monday",
+    "crewmate: Bars it is.",
+    "captain: use bars, not lines",
+  ];
+
+  it("holds that task's card lines, presses, typed lines and answers, newest first", () => {
+    const { db } = threadFixture();
+    const page = readTaskThread(db, { taskId: "panel" });
+    expect(said(page.lines)).toEqual(panelThread);
+    expect(page.more).toBe(false);
+    expect(page.total).toBe(5);
+    expect(page.lines.map((line) => line.card?.title ?? null)).toEqual([
+      "A panel that charts your backlog",
+      null,
+      null,
+      "A panel that charts your backlog",
+      "A panel that charts your backlog",
+    ]);
+  });
+
+  it("pages back from a cursor with no line twice and none skipped", () => {
+    const { db } = threadFixture();
+    const read: string[] = [];
+    let before: { at: number; id: string } | undefined;
+    for (;;) {
+      const page = readTaskThread(db, { taskId: "panel", limit: 2, ...(before ? { before } : {}) });
+      read.push(...said(page.lines));
+      const last = page.lines.at(-1);
+      if (!page.more || !last) break;
+      before = { at: last.message.at, id: last.key };
+    }
+    expect(read).toEqual(panelThread);
+  });
+
+  // Answering a waiting card from this thread is outside the ask.
+  it("writes nothing for an answer in the thread that tries to settle a card", () => {
+    const { db, cards, tasks } = threadFixture();
+    const answer = cards.replyFromCrewmate("panel", {
+      cardId: tasks.get("panel")?.key ?? "",
+      text: "Taking that as a yes.",
+      settles: "yes",
+    });
+    expect(answer).toMatch(/^Nothing was written/);
+    expect(said(readTaskThread(db, { taskId: "panel" }).lines)).toEqual(panelThread);
   });
 });

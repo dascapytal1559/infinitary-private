@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "fork-a-thread-beside-a-tasks-record",
+      "kind": "feature",
+      "title": "A thread beside each task's record",
+      "body": "A started task's record now has one clean thread beside it: what you and its crewmate said about the task, under any of its cards or typed to the crewmate. Type there and the crewmate answers in a few sentences; ⌘\\ folds it to its newest line.",
+      "area": "fork",
+      "noPicture": "A fork build's note shows no pictures.",
+      "noDocsSite": "This fork publishes no help site.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

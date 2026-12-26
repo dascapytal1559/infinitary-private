@@ -31,3 +31,8 @@ export function useChoiceAttachmentsHome(): boolean {
 export function useCrewmateFilesHome(): boolean {
   return useShellStore((s) => s.thisMac?.role !== "view" || s.thisMac.crewmateFiles === true);
 }
+
+/** The thread beside a record needs a home that reads it (`task-thread.md`). */
+export function useTaskThreadHome(): boolean {
+  return useShellStore((s) => s.thisMac?.role !== "view" || s.thisMac.taskThread === true);
+}
