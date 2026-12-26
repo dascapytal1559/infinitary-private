@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "fork-no-ask-before-a-test-is-loosened",
+      "reason": "Internal: the fork's project pages no longer ask for approval before an existing test is weakened or skipped; nothing a person sees changes."
+    }
+  ]
+}

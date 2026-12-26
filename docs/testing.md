@@ -8,11 +8,8 @@ Cohorts and probes are `docs/test-cohorts.md`; the e2e harness is `docs/e2e-cont
 Which tests a crewmate writes, and how it repairs a failing one, is the crew's default rule on tests (`docs/delivery-rigor.md`, "The default rule on tests").
 A new end-to-end journey follows that rule like any other test, with no ask.
 Its review names the promised result, the data, the completion signal, the platform prerequisites and the shared resources (FI3-1732).
-This project adds six rulings of the captain, which win over that default:
+This project adds five rulings of the captain, which win over that default:
 
-- Weakening, skipping or deleting a test that was there before the change waits for the captain's approval.
-  A test or check the change itself adds is its builder's and reviewer's to settle.
-  Removing a test your own unmerged change introduced does not delete a pre-existing test and needs no captain approval.
 - A phone part sends a tap once more only when backboardd's own log proves the simulator ignored the first one, and only through `tapOnPhone` (INF-1477, "Allow a proven second tap"; `docs/ios.md`).
   The photo pick alone also taps once more when the photo picker's own log proves it read the first tap as a press-and-hold and chose no photo ("Allow one more photo tap"), after one tap below the open preview closes it ("Allow the closing tap").
 - A phone journey never waits for XCTest's animation reply: it skips that wait and keeps the app's run loop wait, and each tap waits until its own target, and the screen inside it, holds still (INF-1541, "The test code skips Apple's animation wait and checks each target itself"; `docs/ios.md`).
@@ -1103,7 +1100,7 @@ Each fixed-context test keeps a list of them, `PROTECTED` in `tests/firstmate-fi
 `tests/helpers/protectedSentences.ts` names the six intents, and each list fails when an intent has no sentence.
 
 - **Only the captain's approval changes one.**
-  Changing or removing an entry, or the served words it names, is weakening a test ("This project's rulings on tests"), so it waits for the captain's approval, in its own change.
+  Changing or removing an entry, or the served words it names, waits for the captain's approval, in its own change.
   A trim never shortens a protected sentence to make room, and never re-types an entry to match one it shortened.
 - **A new sentence joins in the change that adds it.**
   A change that adds or restores a served sentence deciding one of the six intents adds its entry, naming the intent and the rule it serves.
@@ -2004,7 +2001,7 @@ The `build` job then runs `tests/e2e/phase0-guardrails.spec.ts`, the journey tha
 A failed run keeps the window and either journey's results as the `source-desktop-critical-path` artifact.
 The swept batch runs it again on the batch's version, in `batch-checks.yml`'s own `critical-path` job, and passes only when it passed ("The swept batch").
 Every other journey runs on request ("Journeys on request") and in main's desktop release check, never on a pull request of its own accord.
-A step that breaks fails the pull request, and is repaired at its owner; weakening or deleting the journey is ask-first ("This project's rulings on tests").
+A step that breaks fails the pull request, and is repaired at its owner; deleting the journey is ask-first ("This project's rulings on tests").
 
 ## What a task branch requests
 
