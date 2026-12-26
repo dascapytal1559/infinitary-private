@@ -489,3 +489,5 @@ e92e4d0142	a-week-of-each-computers-readings	test(storage): undo the fork's own 
 4ae58cd964	an-urgent-card	refactor(cards): keep an older window's priority card and drop the false history
 76ff6512c5	an-urgent-card	test(phone): name why the Priority chip's phrase is iPhone only
 78611c9f83	a-card-head-names-the-tasks-current-model,an-urgent-card	test(storage): teach the upgrade tests the fork's newest card column
+b3278f1370	an-urgent-card	fix(notifications): alert when a shown card becomes priority
+e17ce3aa8b	a-replied-cards-old-wait-for-work-kept-unread,an-urgent-card,a-card-head-names-the-tasks-current-model	test(storage): prove a card the fork saved keeps every column

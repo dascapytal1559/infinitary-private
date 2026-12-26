@@ -4,8 +4,8 @@
       "id": "fork-priority-card-raised-later-alerts",
       "kind": "fix",
       "area": "fork",
-      "title": "A priority card",
-      "body": "A card that becomes priority after you first got it now alerts you at once on your Mac and iPhone, even while you are at a computer.",
+      "title": "An urgent card",
+      "body": "A card that becomes urgent after you first got it now alerts you at once on your Mac and iPhone, even while you are at a computer.",
       "noPicture": "The build's note shows no pictures.",
       "noDocsSite": "The fork publishes no help site.",
       "provenance": {
