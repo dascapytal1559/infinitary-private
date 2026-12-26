@@ -9,6 +9,15 @@
   min-height: 0;
 }
 
+/*
+ * Beside the record the thread takes the record's height and scrolls inside it:
+ * its lines arrive after the record is shown, and must not resize the card.
+ */
+[data-card-pair] .record-thread {
+  position: absolute;
+  inset: 0;
+}
+
 .record-thread-head {
   display: flex;
   align-items: center;

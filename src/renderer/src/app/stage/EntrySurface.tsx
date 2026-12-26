@@ -142,6 +142,7 @@ function RecordPair({
                   display: "grid",
                   minWidth: 0,
                   minHeight: 0,
+                  position: "relative",
                   borderInlineStart: "1px solid var(--line-2)",
                 }
               : covers

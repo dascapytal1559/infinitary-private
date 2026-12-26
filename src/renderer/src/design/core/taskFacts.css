@@ -350,6 +350,11 @@
   margin-top: 14px;
   padding-top: 12px;
 }
+/* Use answers after the record is shown, in words of another length: its place
+   in the row is set by this width, never by them, so the row does not rewrap. */
+.fm-record-strip .cell:has(> [data-task-resource-use]) {
+  flex: 1 1 270px;
+}
 /* On the task record the line has the card's width and may wrap: Now to
    three lines (Activity has all of it), the model's name whole. */
 .fm-record-facts .now .note {
