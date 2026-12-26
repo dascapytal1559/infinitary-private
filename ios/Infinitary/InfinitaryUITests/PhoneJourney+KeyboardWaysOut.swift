@@ -7,9 +7,10 @@ extension PhoneJourney {
     /// card, its head included, a tap on the card's head and the bar's Done, on an iPhone and an iPad. Data: the first mate
     /// card with two choices and a two-message thread (`flip-card`). Completion: while the keyboard is up for the card's
     /// reply, on its face and its thread, or for the message box, the button shows before send on send's center line, at
-    /// one line and two; each way out closes the keyboard and the typed words stay; the button is gone once the keyboard is
-    /// down, and the pager and message box are back (INF-3468). Platform: either device's simulator with its software
-    /// keyboard. Resources: this test's own fresh app and test home; no photo, signing material or real account.
+    /// one line and two; the thread's choices hide while its reply has the keyboard; each way out closes the keyboard and
+    /// the typed words stay; the button is gone once the keyboard is down, and the pager and message box are back
+    /// (INF-3468). Platform: either device's simulator with its software keyboard. Resources: this test's own fresh app and
+    /// test home; no photo, signing material or real account.
     func testKeyboardWaysOut() async throws {
         try await launchJoined()
         let fixture = try await home("flip-card")
@@ -21,6 +22,23 @@ extension PhoneJourney {
         let reply = keyboardInput("card-reply"), box = keyboardInput("message-box")
         let hide = app.buttons["hide-keyboard"]
         XCTAssertFalse(hide.exists, "The keyboard-down button shows with the keyboard down")
+
+        // The ask: a card's buttons hide while its thread's reply has the keyboard, and come back as it closes. The field is
+        // still empty here, since the keyboard alone hides them, before any word.
+        let cue = app.buttons["thread-cue"], back = app.buttons["thread-return"]
+        let choices = ["backlog", "drain"].map { app.buttons["card-action-\($0)"] }
+        reveal(cue); tapOnPhone(cue)
+        XCTAssertTrue(back.waitForPresence(timeout: 10), app.debugDescription)
+        for choice in choices { waitUntilEnabled(choice) }
+        focusForPhoneTyping(reply, in: app)
+        for choice in choices { XCTAssertTrue(choice.waitForAbsence(timeout: 5), "\(choice) shows while the thread's reply types\n\(app.debugDescription)") }
+        picture("0-thread-typing")
+        tapOnPhone(hide)
+        XCTAssertTrue(app.keyboards.firstMatch.waitForAbsence(timeout: 10), app.debugDescription)
+        for choice in choices { waitUntilEnabled(choice) }
+        picture("0-thread-keyboard-closed")
+        reveal(back); tapOnPhone(back)
+        XCTAssertTrue(cue.waitForPresence(timeout: 10), app.debugDescription)
 
         revealForProbe(reply, in: app.scrollViews["card-scroll"].firstMatch)
         focusForPhoneTyping(reply, in: app)
@@ -39,7 +57,6 @@ extension PhoneJourney {
             tapOnPhone(shownPart(of: heading))
         }
 
-        let cue = app.buttons["thread-cue"]
         reveal(cue); tapOnPhone(cue)
         let threadTitle = app.staticTexts["thread-title"]
         XCTAssertTrue(threadTitle.waitForPresence(timeout: 10), app.debugDescription)
@@ -56,7 +73,6 @@ extension PhoneJourney {
         keyboardWayOut("thread, a tap on the head", reply, keeps: "Hold the four builds", into: &failures) { tapOnPhone(threadTitle) }
         // INF-4241: the bar's Done is not pressed here again: every keyboard probe closes the keyboard with it
         // (dismissKeyboardForProbe), and talk-compose's draft checks read the words it keeps.
-        let back = app.buttons["thread-return"]
         reveal(back); tapOnPhone(back)
         XCTAssertTrue(cue.waitForPresence(timeout: 10), app.debugDescription)
 
