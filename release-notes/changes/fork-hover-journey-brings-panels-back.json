@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "fork-hover-journey-brings-panels-back",
+      "reason": "Bring the crew hover journey up to a started task's record opening with its thread, which folds the side panels until they are asked back; no app behavior changes."
+    }
+  ]
+}
