@@ -181,9 +181,14 @@ The words sit in `direction_words`, one row per revision that kept them, beside 
 The body is drawn by the Knowledge panel's own renderer (`src/panels/knowledge/markdown.tsx`), which makes only those elements, quotes and code blocks, and React text nodes, so HTML in a body shows as the text it is and no character of it is run; a mark that does not pair stays as written.
 A line of one to six `#`, a space and words is a heading, so a long rule reads as sections, each heading over its detail: the rule's title is the inspector's `h3`, so `#` draws as `h4`, `##` as `h5`, and `###` or deeper as `h6`.
 A rule has no links, italics, dividers, images or raw HTML: each shows as its writer typed it, since a `*` in a rule is as often a file pattern as an italic.
-Settings → Runbooks draws a runbook's guide and its other Markdown files with the same renderer (`FileMarkdown`, `src/renderer/src/settings/RunbookFiles.tsx`), and Settings → Automation a rule's saved notes.
-Those are files (`file`): their lines are wrapped by hand, so the lines of a paragraph join, where a rule's stay apart as the captain broke them; front matter shows as a code block; and links, `*italics*` and dividers draw.
-A link or a bare address opens in the default browser where the app's opener takes it (`isSafeCardHref`, `src/shared/linkify.ts`); any other link, such as one to a file beside it, stays as written, as images and raw HTML do.
+The same renderer draws Markdown files in Settings (`FileMarkdown`, `src/renderer/src/settings/RunbookFiles.tsx`).
+Those are a runbook's guide and its other Markdown files in Runbooks, and a rule's saved notes in Automation.
+A file (`file`) differs from a rule's body in three ways.
+Its lines are wrapped by hand, so the lines of a paragraph join, where a rule's stay apart as the captain broke them.
+Its front matter shows as a code block.
+Its links, `*italics*` and dividers draw.
+A link or a bare address opens in the default browser where the app's opener takes it (`isSafeCardHref`, `src/shared/linkify.ts`).
+Any other link, such as one to a file beside it, stays as written, as images and raw HTML do.
 
 ### Kept until a task is done
 
