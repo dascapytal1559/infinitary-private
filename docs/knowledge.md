@@ -180,8 +180,10 @@ The words sit in `direction_words`, one row per revision that kept them, beside 
 
 The body is drawn by the Knowledge panel's own renderer (`src/panels/knowledge/markdown.tsx`), which makes only those elements, quotes and code blocks, and React text nodes, so HTML in a body shows as the text it is and no character of it is run; a mark that does not pair stays as written.
 A line of one to six `#`, a space and words is a heading, so a long rule reads as sections, each heading over its detail: the rule's title is the inspector's `h3`, so `#` draws as `h4`, `##` as `h5`, and `###` or deeper as `h6`.
-It has no links, images or raw HTML: each shows as its file writes it.
-Settings → Runbooks draws a runbook's guide with the same renderer; a guide is a file whose lines are wrapped by hand, so there the lines of a paragraph join (`joined`), where a rule's stay apart as the captain broke them, and front matter shows as a code block.
+A rule has no links, italics, dividers, images or raw HTML: each shows as its writer typed it, since a `*` in a rule is as often a file pattern as an italic.
+Settings → Runbooks draws a runbook's guide and its other Markdown files with the same renderer (`FileMarkdown`, `src/renderer/src/settings/RunbookFiles.tsx`).
+Those are files (`file`): their lines are wrapped by hand, so the lines of a paragraph join, where a rule's stay apart as the captain broke them; front matter shows as a code block; and links, `*italics*` and dividers draw.
+A link or a bare address opens in the default browser where the app's opener takes it (`isSafeCardHref`, `src/shared/linkify.ts`); any other link, such as one to a file beside it, stays as written, as images and raw HTML do.
 
 ### Kept until a task is done
 

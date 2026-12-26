@@ -1,0 +1,17 @@
+{
+  "entries": [
+    {
+      "id": "fork-runbook-files-markdown",
+      "kind": "improvement",
+      "title": "A runbook's files in its Settings entry",
+      "body": "In Settings, Runbooks, a Markdown file opened from a runbook now shows its headings, lists, tables, quotes and links formatted, as its Guide does, and the web links in both open in your browser.",
+      "area": "fork",
+      "noPicture": "A fork build's note shows no pictures.",
+      "noDocsSite": "This fork publishes no help site.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

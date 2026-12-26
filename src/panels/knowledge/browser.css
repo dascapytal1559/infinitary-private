@@ -547,7 +547,7 @@
   gap: var(--space-1);
 }
 
-/* A rule's body, or a runbook's guide in Settings, as the markdown draws it, and the captain's words set apart under it. */
+/* A rule's body, or a runbook's Markdown file in Settings, as the markdown draws it, and the captain's words set apart under it. */
 
 .fm-kb-md {
   font-size: var(--text-base);
@@ -644,6 +644,12 @@
 
 .fm-kb-md blockquote > :last-child {
   margin-bottom: 0;
+}
+
+.fm-kb-md hr {
+  margin: var(--space-4) 0;
+  border: 0;
+  border-block-start: 1px solid var(--line-1);
 }
 
 .fm-kb-md table {
