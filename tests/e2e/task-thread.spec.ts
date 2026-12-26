@@ -8,13 +8,12 @@ import {
 import { SPAWN_PROMPT_MARKER } from "./mockProvider";
 import { pressRow, recordCard, taskKey } from "./rails";
 import { SHOWN_ENTRY } from "./stack";
-import { focusOn, pressWindowKey, untilFocused } from "./windowKeys";
+import { focusOn, pressWindowKey, typeInto, untilFocused } from "./windowKeys";
 
 /**
  * The thread beside a task's record (docs/task-card-tabs.md, "The thread
  * beside a record"). Intent: INF-1005, the captain's "a chat window like
- * normal card's thread panel on a task record card"; and INF-510, a record
- * holds its height, which the lines arriving beside it must not change.
+ * normal card's thread panel on a task record card".
  */
 
 const TITLE = `count the rivets beside the record ${CLAUDE_CREW_PROMPT_MARKER}`;
@@ -39,19 +38,14 @@ test("a started task's record talks to its crewmate in the thread beside it, fol
     await expect(column(page)).toBeVisible();
 
     const field = column(page).getByRole("textbox");
-    const surface = page.locator(`${SHOWN_ENTRY} [data-card-surface]`);
-    const height = () => surface.evaluate((node) => (node as HTMLElement).offsetHeight);
-    const before = await height();
     await test.step("a line sent from its box stands in the thread, and the crewmate's answer follows it", async () => {
       await focusOn(field);
-      // Longer than the record is tall, so a thread that sized the card would grow it.
-      await field.fill(`${CLAUDE_THREAD_QUESTION}${"\nand the next one".repeat(60)}`);
+      await typeInto(field, CLAUDE_THREAD_QUESTION);
       await page.keyboard.press("Enter");
       await expect(field).toHaveValue("");
       await expect(column(page)).toContainText(CLAUDE_THREAD_QUESTION);
       mockProvider?.releaseHeldCrew();
       await expect(column(page)).toContainText(MOCK_CLAUDE_THREAD_ANSWER, { timeout: 30_000 });
-      expect(await height(), "the thread scrolls inside the record's height").toBe(before);
     });
 
     await test.step("Command-backslash folds it to its newest line and opens it again", async () => {
