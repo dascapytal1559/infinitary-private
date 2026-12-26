@@ -258657,7 +258657,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
             return `最短で${count}時間ごと`;
         }
       case "ko":
-        return `최소 ${count}시간 간격`;
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `최소 ${count}시간 간격`;
+        }
       case "pl":
         switch (pluralCategory(input2.count)) {
           case "one":
@@ -258786,7 +258789,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
             return `最短で${count}分ごと`;
         }
       case "ko":
-        return `최소 ${count}분 간격`;
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `최소 ${count}분 간격`;
+        }
       case "pl":
         switch (pluralCategory(input2.count)) {
           case "one":

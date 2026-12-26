@@ -86,6 +86,23 @@ describe("the message compiler", () => {
     ]);
   });
 
+  // Bug (INF-1078): Korean once worded this counted message as one string, as
+  // below, so its iPhone format took text where Swift passes an Int and
+  // formatting it crashed.
+  it("refuses a translation that words a counted English message as one string", () => {
+    const korean = JSON.parse(readCatalogs().ko ?? "{}") as Record<string, unknown>;
+    const { problems } = compileCatalogs({
+      en: english,
+      ko: JSON.stringify({
+        ...korean,
+        settingsProjectsBatchGapHours: "최소 {count}시간 간격",
+      }),
+    });
+    expect(problems).toEqual([
+      `${CATALOG_DIR}/ko/settings.json: settingsProjectsBatchGapHours: is one string where English counts "count"; give it "plural" and the forms other`,
+    ]);
+  });
+
   it("asks each language for its own plural forms: Arabic's six, Japanese's one", () => {
     const { problems } = compileCatalogs({
       en: english,

@@ -176,17 +176,13 @@ struct PhoneWordsTests {
             let plurals = try #require(NSDictionary(contentsOf: stringsDictURL) as? [String: Any], "Unreadable Localizable.stringsdict for \(tag)")
             let allKeys = Set(plain.keys).union(plurals.keys)
             #expect(allKeys == Set(fills.keys), "Key set mismatch between JSON fills and \(tag).lproj")
-            if tag == "en" {
-                #expect(Set(plurals.keys) == Set(counts.keys), "Plural key set mismatch between JSON counts and en.lproj")
-            }
+            // Stops here rather than formatting: an Int count in a plain entry's %@ blank crashes the whole test run.
+            try #require(Set(plurals.keys) == Set(counts.keys), "Plural key set mismatch between JSON counts and \(tag).lproj")
 
             let locale = Locale(identifier: tag)
             for (id, blanks) in fills {
-                // Use Int for the plural selector when the language's stringsdict owns the key; a plain strings entry
-                // uses %@ for all placeholders.
-                let selector = plurals[id] != nil ? counts[id] : nil
                 let args: [CVarArg] = blanks.map { blank -> CVarArg in
-                    blank == selector ? 2 : "‹\(blank)›"
+                    blank == counts[id] ? 2 : "‹\(blank)›"
                 }
                 let template = bundle.localizedString(forKey: id, value: "__MISSING__", table: nil)
                 #expect(template != "__MISSING__", "Missing localized string for \(id) in \(tag)")

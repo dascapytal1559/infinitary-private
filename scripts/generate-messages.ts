@@ -312,6 +312,10 @@ function checkTranslation(tag: string, catalog: Catalog, source: Catalog, proble
     const want = placeholdersOf(english).join(", ");
     const have = placeholdersOf(message).join(", ");
     if (want !== have) problems.push(`${where}: fills {${have}} where English fills {${want}}`);
+    // Swift passes a counted message's count as an Int, which the text blank a plain string compiles to would crash on.
+    if (message.kind === "text" && english.kind === "plural") {
+      problems.push(`${where}: is one string where English counts "${english.selector}"; give it "plural" and the forms ${categoriesOf(tag).join(", ")}`);
+    }
     if (message.kind === "plural" && english.kind === "plural" && message.selector !== english.selector) {
       problems.push(`${where}: counts "${message.selector}" where English counts "${english.selector}"`);
     }

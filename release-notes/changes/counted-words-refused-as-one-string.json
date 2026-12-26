@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "counted-words-refused-as-one-string",
+      "reason": "Make Korean's two batch gap messages plural, with the same words, and have the message check refuse a translation that is one string where English counts; no phone screen words them yet, so nobody sees a change."
+    }
+  ]
+}

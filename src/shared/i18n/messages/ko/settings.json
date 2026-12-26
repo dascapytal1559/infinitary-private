@@ -2150,8 +2150,14 @@
   "settingsProjectsBatchFixRefused": "{key}의 수정을 포함할 수 없었어요: {reason}. 아무것도 보내지 않았고, 일괄 끌어오기 요청은 보류 상태로 유지돼요.",
   "settingsProjectsBatchGap": "일괄 끌어오기 요청을 시작하는 때",
   "settingsProjectsBatchGapDescription": "간격이 길수록 일괄 끌어오기 요청마다 승인된 변경이 더 많이 들어가서 검사가 덜 자주 실행돼요. 보류된 일괄 끌어오기 요청의 수정은 기다리지 않아요.",
-  "settingsProjectsBatchGapHours": "최소 {count}시간 간격",
-  "settingsProjectsBatchGapMinutes": "최소 {count}분 간격",
+  "settingsProjectsBatchGapHours": {
+    "plural": "count",
+    "other": "최소 {count}시간 간격"
+  },
+  "settingsProjectsBatchGapMinutes": {
+    "plural": "count",
+    "other": "최소 {count}분 간격"
+  },
   "settingsProjectsBatchGapNow": "변경이 승인되는 즉시",
   "settingsProjectsBatchGapPaused": "{time}에 새 일괄 끌어오기 요청을 일시 정지했어요. 일괄 끌어오기 요청 패널에서 시작하거나 재개할 수 있어요.",
   "settingsProjectsBatchHeld": "일괄 끌어오기 요청 보류됨",
