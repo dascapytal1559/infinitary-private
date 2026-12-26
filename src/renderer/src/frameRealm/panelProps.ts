@@ -212,6 +212,10 @@ function framePoint(
       need("showAllCards");
       return answer("point.showAllCards", null);
     },
+    noteDone: async (cardId) => {
+      need("noteDone");
+      return answer("point.noteDone", { cardId });
+    },
   };
 }
 

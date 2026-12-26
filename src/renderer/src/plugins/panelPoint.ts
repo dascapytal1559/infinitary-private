@@ -58,6 +58,8 @@ export {
 export type PointPage = {
   /** The reads the panel declared: pointing needs `tasks.board`. */
   reads: readonly string[];
+  /** The app's own Tasks panel, the one page that may close a note (`noteDone`). */
+  closesNotes?: boolean;
   /** Set in a card view: the card whose aim `aim` sets. */
   card?: string;
   /** Whether the captain's own click or key holds this page now, or within its few frames. */
@@ -202,9 +204,11 @@ export function panelPoint(panel: string, page: PointPage): PanelPoint {
       hearFrameOut(page.frame());
       const id = z.string().min(1).max(128).safeParse(cardId);
       if (!id.success) throw new Error("point.showCard: name the card by its waitingCardId");
-      const waits = boardOnScreen()?.tasks.some(
-        (task) => task.waitingCardId === id.data || task.minimizedCardId === id.data,
-      );
+      const board = boardOnScreen();
+      const waits =
+        board?.tasks.some(
+          (task) => task.waitingCardId === id.data || task.minimizedCardId === id.data,
+        ) || board?.notes?.some((note) => note.cardId === id.data);
       if (!waits || !(await page.gate())) return false;
       return useShellStore.getState().focusCard(id.data, since);
     },
@@ -244,6 +248,20 @@ export function panelPoint(panel: string, page: PointPage): PanelPoint {
       hearFrameOut(page.frame());
       if (!(await page.gate())) return false;
       useShellStore.getState().showEveryCard();
+      return true;
+    },
+    noteDone: async (cardId) => {
+      need("noteDone");
+      hearFrameOut(page.frame());
+      const id = z.string().min(1).max(128).safeParse(cardId);
+      if (!id.success) throw new Error("point.noteDone: name the note by its cardId");
+      if (!page.closesNotes || !(await page.gate())) return false;
+      // Read after the gate: the note may have closed while the frame answered.
+      const listed = boardOnScreen()?.notes?.some((note) => note.cardId === id.data && note.done);
+      const shell = useShellStore.getState();
+      const card = shell.cards.find((entry) => entry.id === id.data);
+      if (!listed || !card) return false;
+      void shell.pressNote(card.id, card);
       return true;
     },
     openSettings: async (section, item) => {
@@ -331,6 +349,8 @@ export function framePointAction(
         return point.aim((arg?.taskId ?? null) as string | null);
       case "point.showAllCards":
         return point.showAllCards();
+      case "point.noteDone":
+        return point.noteDone(arg?.cardId as string);
       case "point.focusProject":
         return point.focusProject(
           ((arg as { projectId?: unknown } | null)?.projectId ?? null) as string | null,

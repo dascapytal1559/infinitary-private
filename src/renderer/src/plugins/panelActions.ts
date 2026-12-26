@@ -129,6 +129,8 @@ export function framePanelActions(page: FramePanelPage): {
   const point = framePointAction(
     panelPoint(drawn, {
       reads: page.reads,
+      // Its built-in id alone would name a panel the captain wrote too.
+      ...(panel.own && panel.id === "now" ? { closesNotes: true } : {}),
       ...(card === undefined ? {} : { card }),
       gate,
       frame,

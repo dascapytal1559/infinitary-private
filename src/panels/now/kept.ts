@@ -22,7 +22,7 @@ const QUERY_KEPT_MAX = 500;
 const STOP_KEPT_MAX = 200;
 
 export const NO_PLACE: TasksPlace = {
-  expanded: ["working", "queued"],
+  expanded: ["notes", "working", "queued"],
   searching: false,
   query: "",
   tag: null,
