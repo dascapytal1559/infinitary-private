@@ -2,8 +2,9 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { ResourceObservation } from "@shared/resources";
 import { afterEach, describe, expect, it } from "vitest";
+import { readLoadJournal } from "../../../tests/helpers/loadJournal";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
-import { type LoadJournalEntry, LoadLine } from "./loadLine";
+import { LoadLine } from "./loadLine";
 import { type ProcessReading, processesFromPs } from "./processResources";
 import type { MachineMemory } from "./resourceSampler";
 
@@ -85,10 +86,7 @@ async function peaks(groups: number[]): Promise<Map<number, number | undefined>>
   line.observe(reading, table, undefined, undefined, undefined, machines);
   table = rows.filter((row) => !groups.includes(row.group));
   line.observe(reading, table);
-  const journal = readFileSync(join(dir, "journal.jsonl"), "utf8")
-    .trim()
-    .split("\n")
-    .map((text) => JSON.parse(text) as LoadJournalEntry);
+  const journal = await readLoadJournal(dir);
   return new Map(
     journal.flatMap((entry) => {
       const pid = entry.event === "release" && entry.hold ? ids.get(entry.hold) : undefined;
