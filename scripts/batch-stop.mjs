@@ -146,7 +146,11 @@ function confirmMatrixEnded(jobs) {
   return jobs.some((job) => job.steps?.some(({ name }) => name === step));
 }
 
-/** The Windows check's jobs after its build, one per journey (windows.yml's check), all of which a batch runs. */
+/**
+ * The Windows check's jobs after its build, one per journey (windows.yml's
+ * check). Under `hosted`, as this fork's batch passes, none runs: GitHub lists
+ * the job once, skipped, its name unfilled but holding every journey's name.
+ */
 const WINDOWS_CHECKS = [
   " · Install and run the Windows app (fresh Windows 11)",
   " · Show the card overlay over a game (fresh Windows 11)",
@@ -161,6 +165,10 @@ function windowsEnded(jobs) {
   if (tests && !completed(tests)) return false;
   const build = windows.find((job) => job.name.endsWith(" · Build the Windows installer"));
   if (build && completed(build) && (FAILED.includes(build.conclusion) || build.conclusion === "cancelled")) return true;
+  // The update check's skipped row, listed by every batch, names no journey.
+  const journeys = WINDOWS_CHECKS.map((name) => name.slice(" · ".length, name.indexOf(" (")));
+  if (windows.some((job) => skipped(job) && job.name.includes("${{") && journeys.every((name) => job.name.includes(name))))
+    return true;
   // A successful build is not the end: its checks may not be listed yet, and
   // GitHub may list part of a matrix first, so the batch's checks end only
   // once each journey's job is listed and ended.
