@@ -67,7 +67,7 @@ export function taskOfProgram(
 }
 
 /** The program and each one above it, nearest first, short of the system's first process. */
-function above(pid: number, byPid: ReadonlyMap<number, ProcessReading>): ProcessReading[] {
+export function above(pid: number, byPid: ReadonlyMap<number, ProcessReading>): ProcessReading[] {
   const found = new Set<ProcessReading>();
   for (let row = byPid.get(pid); row && row.pid > 1 && !found.has(row); row = byPid.get(row.parent))
     found.add(row);

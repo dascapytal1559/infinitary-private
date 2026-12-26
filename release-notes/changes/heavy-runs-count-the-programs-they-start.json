@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "heavy-runs-count-the-programs-they-start",
+      "reason": "Crew-facing accounting: a heavy run's measured memory, the peak its wrapper prints and the check for an idle run now count the programs the run started in process groups of their own, such as Xcode's compilers."
+    }
+  ]
+}

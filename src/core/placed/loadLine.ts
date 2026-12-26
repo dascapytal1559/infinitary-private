@@ -22,7 +22,13 @@ import { z } from "zod";
 import { type StepRunner, unstepped } from "../freeze/passSteps";
 import type { JobStop } from "../jobs/jobManager";
 import { hostPlatform } from "../platform";
-import { appGroupsOf, type GroupOwners, NEVER_A_TASKS_WHY, neverATasks } from "./groupOwners";
+import {
+  above,
+  appGroupsOf,
+  type GroupOwners,
+  NEVER_A_TASKS_WHY,
+  neverATasks,
+} from "./groupOwners";
 import { DiskHold, type LineDisk } from "./lineDisk";
 import {
   CALLER_GONE,
@@ -120,7 +126,7 @@ export type LoadJournalEntry = {
   /** A passing admission: the hold first in line that it started ahead of. */
   passed?: string;
   residentBytes?: number;
-  /** A running hold's highest measured memory, its group's and its machines', over the readings that measured it. */
+  /** A running hold's highest measured memory, its programs' and its machines', over the readings that measured it. */
   peakBytes?: number;
   /** How many readings measured the running hold; 0 when the run ended before the first. */
   readings?: number;
@@ -625,12 +631,7 @@ export class LoadLine {
       this.measuredMemory.clear();
       this.memoryMeasured = !!processes && observation.status === "sampled";
       if (processes && observation.status === "sampled") {
-        const owners = new Map(
-          processes.flatMap((row) => {
-            const held = this.held.find((held) => held.pid === row.group);
-            return held ? [[row.pid, held.id] as const] : [];
-          }),
-        );
+        const owners = this.runPrograms(processes);
         // Resident memory is a reading of this table alone; processor use needs a window.
         for (const row of processes) {
           const id = owners.get(row.pid);
@@ -670,6 +671,24 @@ export class LoadLine {
     }
     // A reading can change a waiting run's reason without changing the saved line.
     this.notify();
+  }
+
+  /**
+   * The hold each program counts toward: that of the nearest program, itself first and then
+   * each one above it, in a held group (docs/heavy-runs.md, "A run's programs"). Xcode starts
+   * its build service and every compiler in a process group of its own, so the group alone
+   * reads a working build as idle and far too small.
+   */
+  private runPrograms(processes: readonly ProcessReading[]): Map<number, string> {
+    const byPid = new Map(processes.map((row) => [row.pid, row]));
+    const holds = new Map(this.held.map((held) => [held.pid, held.id]));
+    return new Map(
+      processes.flatMap((row) => {
+        const nearest = above(row.pid, byPid).find(({ group }) => holds.has(group));
+        const id = nearest && holds.get(nearest.group);
+        return id ? [[row.pid, id] as const] : [];
+      }),
+    );
   }
 
   /**

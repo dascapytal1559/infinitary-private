@@ -2,24 +2,24 @@ import type { ProcessReading } from "./processResources";
 
 /**
  * The processor use, in processor equivalents, under which a running run counts
- * as quiet: its group's processes together used at most this on average since
+ * as quiet: its programs together used at most this on average since
  * its quiet stretch began (INF-11418, "a run that uses almost no processor").
  */
 export const QUIET_CPU = 0.05;
 
 /**
- * The processor time a group's processes have used in all, at the first table
+ * The processor time a run's programs have used in all, at the first table
  * the line reads it in, from which it counts as having worked, as after a
- * restart. A held group whose program is only a placeholder stays far under it:
+ * restart. A run whose program is only a placeholder stays far under it:
  * on a Mac mini the wrapper of a hold that waited 45 minutes had used 0.41 s.
  */
 export const WORKED_TOTAL_MS = 5_000;
 
 /**
  * A running run's quiet stretch, on the line's monotonic clock: when it began,
- * the reading it was last moved on at, the processor time its group spent since
+ * the reading it was last moved on at, the processor time its programs spent since
  * it began, each process's processor time at that reading, by process number
- * and birth, and whether the group has been seen working.
+ * and birth, and whether the run has been seen working.
  */
 export type QuietStretch = {
   since: number;
@@ -30,18 +30,18 @@ export type QuietStretch = {
 };
 
 /**
- * Moves a run's quiet stretch on by one process table of its group: the
- * processor time its processes spent since the last table, a process new since
+ * Moves a run's quiet stretch on by its programs in one process table: the
+ * processor time they spent since the last table, a process new since
  * then counting all it ever spent. A stretch whose average use goes over
- * `QUIET_CPU` begins again at this reading. A group with no process in the
+ * `QUIET_CPU` begins again at this reading. A run with no process in the
  * table, or one whose processor time could not be read, has no stretch, since
  * not knowing is not quiet.
  *
- * Nothing counts as quiet until the group has been seen working: at least
+ * Nothing counts as quiet until the run has been seen working: at least
  * `WORKED_TOTAL_MS` in all at the first table, or more than `QUIET_CPU`
  * between two tables. A run may hold its place with a placeholder program,
- * such as `cat`, while its work runs in another process group the line does
- * not see, and that placeholder never works.
+ * such as `cat`, while its work runs in programs that placeholder did not
+ * start, which the line does not see, and that placeholder never works.
  */
 export function nextQuietStretch(
   last: QuietStretch | undefined,
