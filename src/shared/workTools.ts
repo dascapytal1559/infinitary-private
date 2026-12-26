@@ -85,6 +85,8 @@ export const WORK_TOOL_REQUESTS = {
       // An older home drops them, and the card stays marked ended (`fold-closed-cards.md`).
       foldedInto: z.string().optional(),
       answersMessage: z.number().int().positive().optional(),
+      // An older home drops it, and the card stays marked ended (`remove-asked-cards.md`).
+      askId: z.string().optional(),
     }),
     response: toolTextSchema,
   },

@@ -1,0 +1,17 @@
+{
+  "entries": [
+    {
+      "id": "fork-remove-asked-cards",
+      "kind": "improvement",
+      "title": "Cards you ask to remove close themselves",
+      "body": "Ask for a card to go, under a card or in the main message box, and it now leaves your stack by itself. It stays, marked ended, if you replied after asking, have a reply there with no answer, or left something unsent on it.",
+      "area": "fork",
+      "noPicture": "A fork build's note shows no pictures.",
+      "noDocsSite": "This fork publishes no help site.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

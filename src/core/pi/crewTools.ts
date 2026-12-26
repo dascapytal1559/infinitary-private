@@ -914,7 +914,9 @@ export function createCrewTools(delegate: CrewDelegate) {
     label: "Steer crewmate",
     description:
       "Send guidance, feedback or a follow-up to a crewmate's running or idle task. " +
-      "Messages expect a correlated response by default; guidance-only response_mode needs none. Responses wake you at once.",
+      "Messages expect a correlated response by default; guidance-only response_mode needs none. Responses wake you at once. " +
+      // i18n-exempt: tool text served only to a model
+      "When passing on the captain's ask that a crewmate's cards go, name that message in ask_id, so it can close them with it.",
     parameters: Type.Object({
       task_id: Type.String(),
       message: Type.String(),

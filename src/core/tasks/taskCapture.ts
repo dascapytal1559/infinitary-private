@@ -980,6 +980,12 @@ export class TaskCapture {
     run();
   }
 
+  /** Whether a message was passed to a task: an `ask` event there that no refused steer left. */
+  askReached(taskId: string, askId: string): boolean {
+    const event = this.writer.events.askEvent(taskId, askId);
+    return event !== undefined && event.data?.refused !== true;
+  }
+
   /**
    * A response request the first mate asked of a task for a message: saved
    * on the message's `ask` event there, tying the message to the task first

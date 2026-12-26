@@ -106,7 +106,7 @@ export function closeCardToolDescription(mode?: AppToolWordsMode): string {
     "Never withdraw a note emitted as this turn's answer.",
     "Close a decision only when the choice no longer applies, as obsolete, never to answer for the captain.",
     // i18n-exempt: tool text served only to a model
-    "When the captain asked you to fold cards into one, first revise the card that holds the content, then close each folded card with folded_into and answers_message, so it leaves their screen.",
+    "When the captain asked for cards to go, folded into one or simply removed, close each naming their message, with answers_message for a card reply or ask_id for a main-box message, so it leaves their screen; for a fold, first revise the card that holds the content and pass folded_into too.",
     // Someone else's card is said by close_card's own refusal, which names
     // revising it or replying on it (docs/card-threads.md, "Shared cards").
   ].join(" ");
@@ -551,9 +551,10 @@ export type CardLint = (card: EmittedCard) => string | undefined;
 export type CloseCardInput = {
   cardId: string;
   reason?: string;
-  /** A fold mark: the card now holding this one's content, and the captain's message asking. */
+  /** The captain asked for this card to go: the message asking, and for a fold the card now holding its content. */
   foldedInto?: string;
   answersMessage?: number;
+  askId?: string;
 };
 
 export type OnCardClosed = (input: CloseCardInput) => string;
@@ -1699,7 +1700,8 @@ export function closeCardToolFor(mode?: AppToolWordsMode) {
       folded_into: Type.Optional(
         Type.String({
           // i18n-exempt: tool text served only to a model
-          description: "Only with answers_message: the open card that now holds this one's content",
+          description:
+            "For a fold, with answers_message or ask_id: the open card that now holds this one's content",
         }),
       ),
       answers_message: Type.Optional(
@@ -1707,7 +1709,14 @@ export function closeCardToolFor(mode?: AppToolWordsMode) {
           minimum: 1,
           // i18n-exempt: tool text served only to a model
           description:
-            "Only with folded_into: the number of the captain's message asking for the fold, on that card or another of yours. It answers nothing",
+            "The number of the captain's reply asking for this card to go, on a card of yours or on folded_into. Not with ask_id. It answers nothing",
+        }),
+      ),
+      ask_id: Type.Optional(
+        Type.String({
+          // i18n-exempt: tool text served only to a model
+          description:
+            "The id of the captain's main-box message asking for this card to go. Not with answers_message. It answers nothing",
         }),
       ),
     }),
@@ -1724,6 +1733,7 @@ export function closeCardToolFor(mode?: AppToolWordsMode) {
               ...(params.answers_message !== undefined
                 ? { answersMessage: params.answers_message }
                 : {}),
+              ...(params.ask_id !== undefined ? { askId: params.ask_id } : {}),
             },
           ],
           signal,

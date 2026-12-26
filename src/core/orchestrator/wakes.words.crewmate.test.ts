@@ -238,6 +238,22 @@ const CASES: WordsCases<CrewmateOtherWakeKind> = {
         "The captain typed this to you in your task's Crewmate tab, where they read your session as you work.\nTreat it as their direct guidance: do what their words need, and answer through your work and your next report, never with an acknowledgement or a card about having read it.\nPutting the change in, discarding it, continuing on another model, a fresh try after they reject the result, or unrelated work is not yours: report the captain's words verbatim with needs_firstmate, so the first mate runs it.\nWhen their words pass one of the app's holds or tell you to go on without asking them, report them verbatim with needs_firstmate naming the Crewmate tab, so the first mate records them as their standing override; carry on with what their words already allow.\nThe captain's words, verbatim:\n\u2064Skip the iOS part.\u2064\n\nThe first mate cancelled response requests rq-43. Their history remains; do not submit new answers for those requests.",
     },
   ],
+  // INF-1055's approved plan: the crewmate's copy of a steer carries the ids of
+  // the captain's messages it names, so it can close cards they asked to remove.
+  "named-asks": [
+    {
+      name: "a steer passing on two of the captain's messages",
+      wake: {
+        facts: {
+          kind: "named-asks",
+          askIds: ["c342e638", "9a01bb2f"],
+          guidance: "Close the five rule cards; the captain asked for them to go.",
+        },
+      },
+      words:
+        "Close the five rule cards; the captain asked for them to go.\n\n[The captain's message behind this: c342e638, 9a01bb2f. If it asks for cards of yours to go, close each with close_card naming it as ask_id.]",
+    },
+  ],
   "response-request": [
     {
       name: "over prose guidance",

@@ -64,6 +64,7 @@ import {
   remarkGuidance,
   renderWake,
   replyCrossingOf,
+  steerRecordText,
   replyWordsSpan,
   type TypedWake,
   type WakeBody,
@@ -72,6 +73,7 @@ import {
   withFilesCrossing,
   withGuidanceMark,
   withHandedNamed,
+  withNamedAsks,
 } from "./wakes";
 
 /**
@@ -459,7 +461,7 @@ export class CrewSteer {
     };
     return this.steerInternal(
       taskId,
-      message,
+      withNamedAsks(message, source.asks),
       steer,
       source.images,
       source.attachments,
@@ -1530,12 +1532,7 @@ export class CrewSteer {
     // the task's own, which would end its other put-offs' hold (`PutOffs`).
     const kind = this.core.options.inbox.get(inboxId)?.facts?.kind;
     if (kind === "quiet-look" || kind === "put-off-back") return;
-    // The files block sits after the captain's words, so their span stands without it.
-    const filesAt = source.filesBlock ? message.indexOf(`\n${source.filesBlock}`) : -1;
-    const text =
-      filesAt < 0
-        ? message
-        : message.slice(0, filesAt) + message.slice(filesAt + 1 + (source.filesBlock?.length ?? 0));
+    const { text, filesAt } = steerRecordText(message, source.named?.asks, source.filesBlock);
     try {
       this.core.options.tasks.turns.recordSteer(taskId, {
         text,

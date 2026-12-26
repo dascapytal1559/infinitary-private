@@ -1121,6 +1121,7 @@ export class CardService {
     const fold = cardFold(actor, card, mark, {
       open: (into) => this.cards.get(into),
       store: this.host.cardStore,
+      tasks: this.host.tasks,
       thread: () => this.thread(id).messages,
       unsent: () => this.host.keptDraft?.(id, true) !== undefined,
     });

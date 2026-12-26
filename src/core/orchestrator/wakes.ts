@@ -131,6 +131,12 @@ export type WakeLane = "firstmate" | "crewmate";
  */
 type CarrierFacts =
   | { kind: "responses-cancelled"; requests: string[]; guidance: string | WakeFacts }
+  | {
+      /** A first mate steer naming the captain's messages, whose ids its crewmate may close cards with. */
+      kind: "named-asks";
+      askIds: string[];
+      guidance: string | WakeFacts;
+    }
   | { kind: "response-request"; requestId: string; guidance: string | WakeFacts }
   | {
       /**
@@ -380,6 +386,8 @@ export function renderWake(wake: RenderableWake, options: WakeRenderOptions = {}
 const CARRIER_WORDS: KindWords<CarrierFacts> = {
   "responses-cancelled": (facts, wake, options) =>
     `${typeof facts.guidance === "string" ? facts.guidance : renderWake({ facts: facts.guidance, ways: wake.ways }, options)}\n\nThe first mate cancelled response requests ${facts.requests.join(", ")}. Their history remains; do not submit new answers for those requests.`,
+  "named-asks": (facts, wake, options) =>
+    `${typeof facts.guidance === "string" ? facts.guidance : renderWake({ facts: facts.guidance, ways: wake.ways }, options)}${namedAsksLine(facts.askIds)}`,
   "response-request": (facts, wake, options) =>
     `${typeof facts.guidance === "string" ? facts.guidance : renderWake({ facts: facts.guidance, ways: wake.ways }, options)}\n\nResponse requested: ${facts.requestId}. In ${appTool("report")}.responses name request_id, a stable response_id, and status answered or not-yet-answered. The report text is your exact response. Submission saves it and queues the first mate immediately, even while work continues. Ordinary reports do not answer this request. When the answer belongs in your card's thread, write it there with ${appTool("reply")} and response instead: that line is your response and the captain's answer, which the first mate does not repeat; an interim line is neither.`,
   "captain-turn": (facts) =>
@@ -708,6 +716,7 @@ export function innerFactsOf(facts: WakeFacts | undefined): WakeFacts | undefine
 function wrappedOf(facts: WakeFacts | undefined): WakeFacts | undefined {
   if (
     (facts?.kind === "kept-merge-guidance" ||
+      facts?.kind === "named-asks" ||
       facts?.kind === "attachments-kept" ||
       facts?.kind === "attachments-dropped" ||
       facts?.kind === "response-request" ||
@@ -774,6 +783,7 @@ function editMark(
   if (facts.kind === "kept-merge-guidance") return edit(facts);
   if (
     (facts.kind === "attachments-kept" ||
+      facts.kind === "named-asks" ||
       facts.kind === "attachments-dropped" ||
       facts.kind === "response-request" ||
       facts.kind === "responses-cancelled") &&
@@ -790,6 +800,7 @@ function editMark(
 export function mapGuidance(facts: WakeFacts, map: (inner: WakeFacts) => WakeFacts): WakeFacts {
   if (
     (facts.kind === "attachments-kept" ||
+      facts.kind === "named-asks" ||
       facts.kind === "attachments-dropped" ||
       facts.kind === "kept-merge-guidance" ||
       facts.kind === "response-request" ||
@@ -824,7 +835,7 @@ export function withoutFiles(row: InboxRow): InboxRow {
   if (!row.facts) return row;
   return {
     ...row,
-    facts: mapGuidance(row.facts, (inner) => {
+    facts: mapGuidance(withoutNamedAsks(row.facts), (inner) => {
       // A reply whose files never crossed holds the crewmate's own line saying so, quoted as the
       // failure it records, never as a copy the crewmate has.
       if ((inner.kind === "crewmate-tab-line" || inner.kind === "thread-reply") && inner.files)
@@ -968,7 +979,53 @@ export function wakeTakenBy(
   return request?.kind === "turn" && !request.dropped ? wokenBy : undefined;
 }
 
+/** The line a steer adds for its crewmate, naming the captain's messages behind it. */
+export function namedAsksLine(askIds: readonly string[]): string {
+  if (!askIds.length) return "";
+  return `\n\n[The captain's message behind this: ${askIds.join(", ")}. If it asks for cards of yours to go, close each with ${appTool("close_card")} naming it as ask_id.]`;
+}
+
+/** A first mate steer's body carrying the messages it names; unchanged when it names none. */
+export function withNamedAsks(body: WakeBody, askIds: readonly string[] | undefined): WakeBody {
+  if (!askIds?.length) return body;
+  const guidance = typeof body === "string" ? body : body.facts;
+  return {
+    facts: { kind: "named-asks", askIds: [...askIds], guidance },
+    ...(typeof body !== "string" && body.ways ? { ways: body.ways } : {}),
+  };
+}
+
+/**
+ * A steer's words as its task's record shows them: without the line only its
+ * crewmate reads, and without the captain's files block, whose place `filesAt`
+ * keeps. The block sits after the captain's words, so their span stands.
+ */
+export function steerRecordText(
+  message: string,
+  askIds: readonly string[] | undefined,
+  filesBlock: string | undefined,
+): { text: string; filesAt: number } {
+  const said = askIds?.length ? message.replace(namedAsksLine(askIds), "") : message;
+  const filesAt = filesBlock ? said.indexOf(`\n${filesBlock}`) : -1;
+  const text =
+    filesBlock === undefined || filesAt < 0
+      ? said
+      : said.slice(0, filesAt) + said.slice(filesAt + 1 + filesBlock.length);
+  return { text, filesAt };
+}
+
+/** A lane row's facts without the line `named-asks` adds, for quoting outside its lane. */
+function withoutNamedAsks(facts: WakeFacts): WakeFacts {
+  if (facts.kind === "named-asks")
+    return typeof facts.guidance === "string"
+      ? { ...facts, askIds: [] }
+      : withoutNamedAsks(facts.guidance);
+  const inner = wrappedOf(facts);
+  return inner ? ({ ...facts, guidance: withoutNamedAsks(inner) } as WakeFacts) : facts;
+}
+
 const CARRIER_KINDS: ReadonlySet<string> = new Set([
+  "named-asks",
   "attachments-kept",
   "attachments-dropped",
   "kept-merge-guidance",
