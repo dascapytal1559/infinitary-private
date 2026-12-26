@@ -608,7 +608,7 @@ describe("the task channel and the infinitary-browser-axi launcher", () => {
     // INF-17878's plan: a peak that counts graphics and compressed memory says so.
     const heldPeak = await load(["peak", "--caller", "4243"]);
     expect(heldPeak.stdout).toBe(
-      "peak memory 3994 MiB measured of 512 MiB declared (summed memory, graphics and compressed memory included, of the run's processes, highest of 41 readings, one every 2 seconds)\n",
+      "peak memory 3994 MiB measured of 512 MiB declared (summed memory, graphics and compressed memory included, of the run's processes, plus any simulator or machine its task started during the run, highest of 41 readings, one every 2 seconds)\n",
     );
     expect(peaks).toEqual([4242, 4243]);
     expect(spawns).toBe(0);
