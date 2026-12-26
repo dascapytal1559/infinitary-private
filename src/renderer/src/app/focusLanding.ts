@@ -114,6 +114,17 @@ function settingsGivesFocus(): boolean {
   return restedInSettings || document.querySelector('[data-setting-landed="on"]') !== null;
 }
 
+/**
+ * Whether the keyboard is in Settings, where a focus request nobody just asked
+ * for leaves it (`focusUnasked`, ./composer): on the card itself, which holds
+ * focus as Settings opens, on a control in it, or lost for Settings to give back.
+ */
+export function focusInSettings(): boolean {
+  if (settingsGivesFocus()) return true;
+  const onShownEntry = document.activeElement?.closest('[data-stage-entry="shown"]');
+  return Boolean(onShownEntry) && settingsShown(useShellStore.getState());
+}
+
 export function landLostFocus(): void {
   // In the card overlay's page focus lands on the shown card, typing or
   // not; once no card is left it lands in the overlay's message box, which

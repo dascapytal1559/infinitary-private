@@ -27,6 +27,7 @@ Typing in it opens command search on Settings' rows alone with the words typed s
 
 **A tab.**
 One row, 32 px tall, the column's full width, `--space-2` by `--space-3` of padding, `--radius-s`, its label at `--text-base` / 500, left-aligned on one line and cut with an ellipsis if a long label ever needs it.
+A tab that wears the Fork mark is the one exception: where its name and the mark do not fit side by side, as Knowledge in French, the name keeps its line and the mark goes under it, so that tab stands about 44 px tall.
 At rest the label is `--fg-3` with no fill; under the pointer it lifts to `--fg-2` on `--bg-1`.
 On the see-through window the label rests at `--fg-2`, hover fills `--bg-1` at 35% and the chosen tab `--bg-1` at 55% (below).
 The chosen tab is `--fg-1` on `--bg-3`, since the card is raised on `--bg-2`, with a 2 px `--accent` bar on its left edge, inset 6 px top and bottom - the page's one accent at rest.

@@ -1,0 +1,17 @@
+{
+  "entries": [
+    {
+      "id": "fork-mark-whole-in-settings-tabs",
+      "kind": "fix",
+      "title": "A Fork badge on the fork's own settings",
+      "body": "In Settings, Knowledge shows its Fork mark whole in French, Spanish and Brazilian Portuguese, on a line under the name where the two do not fit side by side.",
+      "area": "fork",
+      "noPicture": "A fork build's note shows no pictures.",
+      "noDocsSite": "This fork publishes no help site.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

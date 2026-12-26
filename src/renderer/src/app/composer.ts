@@ -118,6 +118,12 @@ export type ComposerSlice = {
    */
   focusYields: number | null;
   /**
+   * A focus request nobody just asked for: a send the core refused brings its
+   * words back while the captain has gone on. Focus in Settings keeps its
+   * place then, so the next keys never land in the message instead.
+   */
+  focusUnasked: number | null;
+  /**
    * Go to the main message (docs/keyboard.md): from Settings back home, and
    * the input takes focus with its words, pictures and caret as they were.
    * Nothing moves while `mainMessageRefusal` says why not. A way back that
@@ -312,6 +318,7 @@ export function composerSlice(set: ShellSet, get: ShellGet): ComposerSlice {
     focusRequest: 0,
     focusCaret: null,
     focusYields: null,
+    focusUnasked: null,
     focusMainMessage: (options) =>
       set((s) =>
         mainMessageRefusal(s) !== null
@@ -587,6 +594,7 @@ export function composerSlice(set: ShellSet, get: ShellGet): ComposerSlice {
                 composerNotice,
                 focusRequest: s.focusRequest + 1,
                 focusCaret: { request: s.focusRequest + 1, at: draft.length },
+                focusUnasked: s.focusRequest + 1,
               }));
             } else {
               set({ composerNotice });

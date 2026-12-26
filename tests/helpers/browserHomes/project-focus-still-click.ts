@@ -1,6 +1,7 @@
 import { execFileSync } from "node:child_process";
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
+import { CardStore } from "../../../src/core/storage/cardStore";
 import { openDatabase } from "../../../src/core/storage/db";
 import { seedTask } from "../../../src/core/tasks/seedTask";
 import { TaskService } from "../../../src/core/tasks/taskService";
@@ -12,7 +13,10 @@ type Project = { repoId: string; name: string; key: string };
 
 type Work = { id: string; title: string; repoId: string };
 
-type Input = { projects: Project[]; work: Work[]; waitsOn: string[] };
+/**
+ * `stepCardsAside`: each step's card is put aside, so its row waits on the captain with nothing on the stage.
+ */
+type Input = { projects: Project[]; work: Work[]; waitsOn: string[]; stepCardsAside?: boolean };
 
 /** The window sends no read with arguments for this home. */
 export const asked: HomeRead[] = [];
@@ -30,7 +34,10 @@ function repo(dir: string): string {
  * Hosted projects, each with finished crewmates kept on the stage, and a step
  * only the captain can take, set aside, on each task of `waitsOn`.
  */
-export default function seed(userDataDir: string, { projects, work, waitsOn }: Input): void {
+export default function seed(
+  userDataDir: string,
+  { projects, work, waitsOn, stepCardsAside = false }: Input,
+): void {
   const db = openDatabase(userDataDir);
   try {
     const now = Date.now();
@@ -81,9 +88,25 @@ export default function seed(userDataDir: string, { projects, work, waitsOn }: I
         },
         true,
       );
+    const cards = new CardStore(db);
     for (const row of tasks.listOpen().filter((r) => r.delivery?.captainAction)) {
       tasks.delivery.presentCaptainAction(row.id);
       tasks.delivery.deferCaptainAction(row.id);
+      const cardId = row.delivery?.captainAction?.cardId;
+      if (stepCardsAside && cardId)
+        cards.upsert({
+          id: cardId,
+          taskId: row.id,
+          title: row.title,
+          author: "firstmate",
+          priority: 40,
+          meta: "Firstmate",
+          body: `<p>${row.title}</p>`,
+          actions: [{ id: "done", label: "I installed it", default: true }],
+          status: "ready",
+          createdAt: now,
+          minimized: true,
+        });
     }
   } finally {
     db.close();

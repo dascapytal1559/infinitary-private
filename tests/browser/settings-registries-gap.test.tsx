@@ -7,9 +7,15 @@ import { openWindow } from "./window";
 // INF-570's approved plan, the captain's reply on its group question: "Can we
 // reorder it to the bottom with a gap?" Runbooks, Automation, Programs,
 // Knowledge and Features stand last in the tab column with 16 px of room above
-// Runbooks, and every other pair of tabs keeps the column's 2 px.
+// Runbooks. Upstream's own groups start at Projects and Integrations, 16 px over
+// the column's 2 px (INF-17677's picks), and every other pair keeps the 2 px.
 const GROUP_ROOM_PX = 16;
 const TAB_GAP_PX = 2;
+const ROOM_ABOVE: Readonly<Record<string, number>> = {
+  Runbooks: GROUP_ROOM_PX,
+  Projects: 16 + TAB_GAP_PX,
+  Integrations: 16 + TAB_GAP_PX,
+};
 
 test("Settings' tab column leaves 16 px of room above Runbooks, the first of the group at its bottom", async () => {
   const home = freshHome();
@@ -33,7 +39,7 @@ test("Settings' tab column leaves 16 px of room above Runbooks, the first of the
     return [`${labels[at]} → ${labels[at + 1]}`, tab.offsetTop - bottom] as const;
   });
   expect(gaps).toEqual(
-    gaps.map(([pair], at) => [pair, at + 1 === runbooks ? GROUP_ROOM_PX : TAB_GAP_PX]),
+    gaps.map(([pair], at) => [pair, ROOM_ABOVE[labels[at + 1] ?? ""] ?? TAB_GAP_PX]),
   );
   expect([...new Set(bridge.unanswered)]).toEqual([]);
 });

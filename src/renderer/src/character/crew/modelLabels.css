@@ -81,13 +81,21 @@
   paint-order: stroke fill;
 }
 /* The blur round the label: full over the words and 2 px each side, gone 6 px
-   further out. Two masks intersected, so the corners fade both ways. */
-.fm-crew-label-model::before {
+   further out. Two masks intersected, so the corners fade both ways.
+   It sits in a box the label's own size whose layout containment keeps what
+   is drawn past it out of the label's scroll size, where the language sweep
+   would read it as words that do not fit. */
+.fm-crew-label-blur {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  contain: layout;
+  pointer-events: none;
+}
+.fm-crew-label-blur::before {
   content: "";
   position: absolute;
   inset: -6px -8px;
-  z-index: -1;
-  pointer-events: none;
   backdrop-filter: blur(3px);
   mask-image:
     linear-gradient(to right, transparent, black 6px, black calc(100% - 6px), transparent),

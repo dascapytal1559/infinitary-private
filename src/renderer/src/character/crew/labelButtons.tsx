@@ -19,6 +19,7 @@ export function LabelLine({ text }: { text: string | undefined }) {
   if (!text) return null;
   return (
     <span className="fm-crew-label-model">
+      <span className="fm-crew-label-blur" inert />
       <span className="fm-crew-label-words">{text}</span>
     </span>
   );
