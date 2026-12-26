@@ -3804,10 +3804,13 @@
     <string name="nowPanelGroupByStatus">状態別</string>
     <string name="nowPanelGroupByTag">タグ別</string>
     <string name="nowPanelGroupEarlier">以前</string>
+    <string name="nowPanelGroupNotes">お知らせ</string>
     <string name="nowPanelGroupPinned">固定済み</string>
     <string name="nowPanelGroupTasks">タスクをグループ化</string>
     <string name="nowPanelNoTag">タグなし</string>
     <string name="nowPanelNoTasks">タスクはまだありません</string>
+    <string name="nowPanelNoteFirstmate">一等航海士</string>
+    <string name="nowPanelNoteNew">新規</string>
     <string name="nowPanelOrderNewest">新しい順</string>
     <string name="nowPanelOrderOldest">古い順</string>
     <string name="nowPanelRowAway">連絡がつきません</string>

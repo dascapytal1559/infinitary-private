@@ -6,18 +6,21 @@ import Foundation
 /// title or key as the Mac's does, and adds the computer's older matches as Earlier. A pressed tag chip narrows every
 /// group the same way (the Mac's `tagChipsOf` and `carriesTag`, docs/task-tags.md). The phone's project focus
 /// (`PhoneProjectFocus`) narrows every group, Pinned and Earlier to its project, as the Mac's `NowFilter.projectId` does.
+/// Under Waiting on you, Notes lists the open notes, which are cards and no tasks (docs/task-record.md, "Notes in Tasks").
 /// INF-2764: it is built only while the list shows, and sorts positions in the board rather than copies of every task.
 public struct PhoneTaskList: Sendable {
     /// Where a section comes from: one of the board's groups, or the search's older closed work.
     public enum Section: Hashable, Sendable {
         case pinned
         case group(PhoneTaskGroup)
+        case notes
         case earlier
 
         public var id: String {
             switch self {
             case .pinned: "pinned"
             case .group(let group): group.rawValue
+            case .notes: "notes"
             case .earlier: "earlier"
             }
         }
@@ -25,13 +28,14 @@ public struct PhoneTaskList: Sendable {
             switch self {
             case .pinned: PhoneTaskRowWords.pinned
             case .group(let group): group.title
+            case .notes: PhoneMessages.nowPanelGroupNotes()
             case .earlier: PhoneTaskRowWords.earlier
             }
         }
         /// The Mac's `OPEN_BY_DEFAULT`: Pinned, Waiting on you and Earlier always show their rows, with no count.
         public var folds: Bool {
             switch self {
-            case .group(.working), .group(.queued), .group(.backlog), .group(.landed): true
+            case .group(.working), .group(.queued), .group(.backlog), .group(.landed), .notes: true
             default: false
             }
         }
@@ -44,6 +48,14 @@ public struct PhoneTaskList: Sendable {
         public let depth: Int
         public var rest: Rest? = nil
         public var id: String { task.id }
+    }
+
+    /// A note's row: its card, its task's key or that it is about no task, and whether it is still to be read.
+    public struct Note: Identifiable, Sendable {
+        public let card: PhoneCard
+        public let key: String
+        public let isNew: Bool
+        public var id: String { card.id }
     }
 
     /// Where a started task rests at the end of Working (the Mac's `WorkingRest`, src/shared/nowPanel.ts): `others`
@@ -71,21 +83,23 @@ public struct PhoneTaskList: Sendable {
         public let section: Section
         public let rows: [Row]
         public let aside: [PhoneCard]
+        /// The rows of Notes, which has no task rows.
+        public var notes: [Note] = []
         /// Where each row in Pinned would list otherwise (the Mac's `home`): its wait line follows it.
         var homes: [String: PhoneTaskGroup] = [:]
         /// INF-3764: the Done rows a board read without its closed rows left out, counted until they are read.
         var leftOut = 0
         public var id: String { section.id }
-        public var count: Int { rows.count + aside.count + leftOut }
+        public var count: Int { rows.count + aside.count + notes.count + leftOut }
         /// Crew filings here not opened yet, and starts that failed (`newFilingCount`, `failedStartCount`).
-        public var new: Int { rows.filter { $0.task.filingNew == true }.count }
+        public var new: Int { rows.filter { $0.task.filingNew == true }.count + notes.filter(\.isNew).count }
         public var failed: Int { rows.filter { $0.task.startNotice != nil }.count }
         /// The group a row lists under by its state: this section's own, or, in Pinned, where it would list otherwise.
         public func home(of task: PhoneTask) -> PhoneTaskGroup? {
             switch section {
             case .group(let group): group
             case .pinned: homes[task.id]
-            case .earlier: nil
+            case .notes, .earlier: nil
             }
         }
         /// The rest whose sub-line goes above this row: set on each rest's first row only (the Mac's `restStartsOf`).
@@ -133,7 +147,7 @@ public struct PhoneTaskList: Sendable {
     public static let maxDepth = 3
 
     public init(board raw: PhoneBoard?, cards: [PhoneCard], query: String = "", tag asked: String? = nil,
-                earlier: [PhoneTask] = [], project focus: String? = nil) {
+                earlier: [PhoneTask] = [], project focus: String? = nil, unread: Set<String> = []) {
         let board = raw?.presenting(cards)
         self.board = board
         let tasks = board?.tasks ?? []
@@ -291,6 +305,22 @@ public struct PhoneTaskList: Sendable {
             if !rows.isEmpty || !aside.isEmpty || leftOut > 0 {
                 parts.append(Part(section: .group(group), rows: rows, aside: aside, leftOut: leftOut))
             }
+            guard group == .waiting else { continue }
+            // The Mac's `notesOf`: newest first, and a project focus keeps a note about no project.
+            let answers = Set(tasks.compactMap(\.answerNoteId))
+            let listed = cards.filter { Self.isListedNote($0, answers: answers) }
+            let byId = listed.isEmpty ? [:] : Dictionary(tasks.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+            let notes = listed
+                .sorted { ($0.value["createdAt"].numeric ?? 0) > ($1.value["createdAt"].numeric ?? 0) }
+                .compactMap { card -> Note? in
+                    let task = card.taskID.flatMap { byId[$0] }
+                    let key = card.taskID == nil ? PhoneMessages.nowPanelNoteFirstmate() : task?.key ?? ""
+                    guard focus == nil || task == nil || task?.projectId == focus,
+                          tag == nil || (task.map { Self.carries($0, tag) } ?? (tag == Self.noTag)),
+                          wordsMatch(card.title, key) else { return nil }
+                    return Note(card: card, key: key, isNew: unread.contains(card.id))
+                }
+            if !notes.isEmpty { parts.append(Part(section: .notes, rows: [], aside: [], notes: notes)) }
         }
         // A search's older closed work from the computer, minus what the groups list, newest closed first.
         if !words.isEmpty {
@@ -311,6 +341,15 @@ public struct PhoneTaskList: Sendable {
     }
 
     public var isEmpty: Bool { parts.isEmpty }
+
+    /// The Mac's `isListedNote` (src/shared/taskWaiting.ts): a ready card with no actions that is not ended, put aside
+    /// or awaiting an answer, and is no task's answer note waiting for Done.
+    static func isListedNote(_ card: PhoneCard, answers: Set<String>) -> Bool {
+        // Ready is every status but streaming; the sample's cards name none.
+        card.actions.isEmpty && card.value["status"].text != "streaming" && card.value["requiredActions"] == .null
+            && card.value["ended"] == .null && !card.isPast && !card.minimized && card.awaiting == nil
+            && !answers.contains(card.id)
+    }
 
     /// The groups whose top rows list newest filed first, as the Mac's `NEWEST_FIRST`; Queued keeps the start order.
     static let newestFirst: Set<PhoneTaskGroup> = [.waiting, .working, .backlog]

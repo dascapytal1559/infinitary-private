@@ -394,3 +394,50 @@ it("lists a held step under Queued, outside every Waiting on you count", () => {
   ] as ProjectView[];
   expect(presentProjects(projects, tasks)[0]?.counts.waitingOnYou).toBe(1);
 });
+
+// The captain's ask for a Notes section under Waiting on you: every open note lists, with or without a task.
+describe("presentBoard's notes", () => {
+  const note = (id: string, more: Partial<Card> = {}): Card => ({
+    id,
+    author: "firstmate",
+    priority: 20,
+    title: id,
+    meta: "firstmate",
+    body: `<p>${id}</p>`,
+    actions: [],
+    status: "ready",
+    createdAt: 1,
+    ...more,
+  });
+  const board = {
+    seq: 1,
+    at: 1,
+    links: [],
+    projects: [],
+    tasks: [task({ id: "t1" }), task({ id: "t2", key: "SCR-2", answerNoteId: "answer" })],
+  };
+  const cards = [
+    note("on-task", { taskId: "t1", author: "crewmate" }),
+    note("by-mate"),
+    note("decision", { actions: [{ id: "yes", label: "Yes" }] }),
+    note("put-aside", { minimized: true }),
+    note("asked", { awaiting: "answer" }),
+    note("ended", { ended: { at: 2, by: "firstmate", line: "Ended" } }),
+    note("writing", { status: "streaming" }),
+    note("answer", { taskId: "t2", author: "crewmate" }),
+  ];
+
+  it("lists the open notes, leaving out what keeps a row in Waiting on you", () => {
+    const listed = presentBoard(board, cards, { unread: ["by-mate"], shown: "on-task" }).notes;
+    expect(
+      listed?.map(({ cardId, key, unread, shown }) => ({ cardId, key, unread, shown })),
+    ).toEqual([
+      { cardId: "on-task", key: "SCR-1", unread: undefined, shown: true },
+      { cardId: "by-mate", key: "", unread: true, shown: undefined },
+    ]);
+  });
+
+  it("adds none for a reader that says nothing of what it viewed", () => {
+    expect(presentBoard(board, cards).notes).toBeUndefined();
+  });
+});

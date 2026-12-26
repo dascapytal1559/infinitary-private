@@ -18,13 +18,16 @@ export function reconcileBoard(
   if (!current) return next;
   const tasks = keepUnchanged(current.tasks, next.tasks);
   const projects = keepUnchanged(current.projects, next.projects);
+  // A few small rows: kept whole or replaced whole.
+  const notes = sameValue(current.notes, next.notes) ? current.notes : next.notes;
   if (
+    notes === current.notes &&
     tasks === current.tasks &&
     projects === current.projects &&
     sameLeftOut(current.closedLeftOut, next.closedLeftOut)
   )
     return current;
-  return { ...next, tasks, projects };
+  return { ...next, tasks, projects, ...(notes ? { notes } : {}) };
 }
 
 /** Whether two boards leave out as many Done rows in each project: all the panel reads of them. */

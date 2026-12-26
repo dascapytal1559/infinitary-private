@@ -347,6 +347,7 @@ The task key also stays on hover, search, and the row locator; project chips kee
 The panel points with the calls every panel that reads the board gets ("Pointing and the view" below), which the host checks like any input from across the frame boundary.
 A click on a row is `point.openTask`: put-aside cards return first, then the waiting decision, deferred required action or newest showable card comes forward; only with none does the task's record open.
 Show all, at the end of Waiting on you's heading and its own Tab stop, is `point.showAllCards`: every card put aside that the project focus lets through comes back, and the card view stays as set.
+A click on a note's row under Notes is `point.showCard`, and its check is `point.noteDone`.
 Resting on a row is `point.peekTask` with the row's box in the panel's page, or `null`; the host adds the frame's rect and opens the crew summary beside that row (FI3-565 piece 3, `docs/crew-orbits.md` "From a Tasks row").
 A panel that reads `feed.recent` may also send `point.peekLine` with the line exactly as read and its box, or `null` to let go.
 The host checks the line against the feed it presented, the app's own or a panel's with its accounts named, and opens its full recorded words and time in the same window-wide summary layer, with the task title and project when known.
@@ -700,6 +701,8 @@ A panel that reads `tasks.board` gets `PanelProps.point` (`src/renderer/src/plug
 - `showAllCards()` brings back every card put aside that the window's project focus lets through, as ⌥⇧⌘M does, leaving the saved Stack or List choice as it is, as the window command Show every card does (`showEveryCard`, `src/renderer/src/app/stackActions.ts`).
   It acts once: putting cards aside works as before afterwards.
   It counts only from the captain's own click or key; the Tasks panel's Show all, at the end of Waiting on you's heading, uses it.
+- `noteDone(cardId)` presses the Done or Got it of a note the Tasks panel's Notes group lists, as List view's check does, and answers whether it pressed.
+  It counts only from the captain's own click or key, and only in the app's own Tasks panel: any other panel, and a phone, answers `false`.
   The phone brings every card put aside back from the Tasks panel's Show all the same way, on the iPhone and Android, and has no card list to open.
 
 The host checks every id against the board it presented (`boardOnScreen`): a task or a card the board does not list does nothing - except a closed task the panel's own `tasks.search` found, which it may open and point at, so a board's Find reaches done and dropped work.

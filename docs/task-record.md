@@ -1359,6 +1359,15 @@ A put-aside note keeps its task's row there until the captain presses the note's
 The record’s Show the card also brings back a minimized decision.
 A task-less first mate question keeps that button beside explicit Decline, which presses the question's Decline (INF-3108): the first mate hears no to every choice and the question closes as answered.
 
+## Notes in Tasks
+
+The Tasks panel and the iPhone and iPad task lists show a Notes group under Waiting on you: cards, not tasks, so `nowGroupOf`, the task counts, the project pills and the task board do not know it.
+A listed note is a ready card with no actions and no required actions, not ended, put aside or awaiting an answer, and not any task's `answerNoteId`.
+`isListedNote` (`src/shared/taskWaiting.ts`) owns that rule, and `PhoneTaskList.isListedNote` states it again for the phones, so a change to what counts as a note changes both.
+`presentBoard` adds the listed notes to the board a window presents, each with its task's key, project and tags, whether it is unread, whether it is on screen, and the Done or Got it it offers.
+The panel's check is `point.noteDone`, which only the app's own Tasks panel may call and which presses the note as List view's check does.
+Android has no Notes group.
+
 ## Live validation
 
 A change's `delivery.liveValidation` retains scenario revisions, version-bound observations and digested selected proof, independent reviewer judgments, and separate captain permissions.

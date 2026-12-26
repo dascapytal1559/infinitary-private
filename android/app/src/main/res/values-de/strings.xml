@@ -3935,10 +3935,13 @@
     <string name="nowPanelGroupByStatus">Nach Status</string>
     <string name="nowPanelGroupByTag">Nach Tag</string>
     <string name="nowPanelGroupEarlier">früher</string>
+    <string name="nowPanelGroupNotes">Notizen</string>
     <string name="nowPanelGroupPinned">angeheftet</string>
     <string name="nowPanelGroupTasks">Aufgaben gruppieren</string>
     <string name="nowPanelNoTag">Ohne Tag</string>
     <string name="nowPanelNoTasks">Es gibt noch keine Aufgaben</string>
+    <string name="nowPanelNoteFirstmate">Erster Offizier</string>
+    <string name="nowPanelNoteNew">neu</string>
     <string name="nowPanelOrderNewest">Neueste zuerst</string>
     <string name="nowPanelOrderOldest">Älteste zuerst</string>
     <string name="nowPanelRowAway">außer Reichweite</string>

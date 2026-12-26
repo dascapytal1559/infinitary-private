@@ -3544,10 +3544,13 @@ public enum PhoneMessages {
     public static func `nowPanelGroupByStatus`() -> String { PhoneWords.format("nowPanelGroupByStatus", []) }
     public static func `nowPanelGroupByTag`() -> String { PhoneWords.format("nowPanelGroupByTag", []) }
     public static func `nowPanelGroupEarlier`() -> String { PhoneWords.format("nowPanelGroupEarlier", []) }
+    public static func `nowPanelGroupNotes`() -> String { PhoneWords.format("nowPanelGroupNotes", []) }
     public static func `nowPanelGroupPinned`() -> String { PhoneWords.format("nowPanelGroupPinned", []) }
     public static func `nowPanelGroupTasks`() -> String { PhoneWords.format("nowPanelGroupTasks", []) }
     public static func `nowPanelNoTag`() -> String { PhoneWords.format("nowPanelNoTag", []) }
     public static func `nowPanelNoTasks`() -> String { PhoneWords.format("nowPanelNoTasks", []) }
+    public static func `nowPanelNoteFirstmate`() -> String { PhoneWords.format("nowPanelNoteFirstmate", []) }
+    public static func `nowPanelNoteNew`() -> String { PhoneWords.format("nowPanelNoteNew", []) }
     public static func `nowPanelOrderNewest`() -> String { PhoneWords.format("nowPanelOrderNewest", []) }
     public static func `nowPanelOrderOldest`() -> String { PhoneWords.format("nowPanelOrderOldest", []) }
     public static func `nowPanelRowAway`() -> String { PhoneWords.format("nowPanelRowAway", []) }

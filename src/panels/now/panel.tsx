@@ -1,4 +1,10 @@
-import type { PanelAskVia, PanelProps, PanelTaskBoard, PanelTaskRow } from "@infinitary/contracts";
+import type {
+  PanelAskVia,
+  PanelNoteRow,
+  PanelProps,
+  PanelTaskBoard,
+  PanelTaskRow,
+} from "@infinitary/contracts";
 import {
   DEPENDENCY_VISUAL,
   focusWithRing,
@@ -54,6 +60,7 @@ import {
   newestListedWrite,
   newFilingCount,
   noTagsWhy,
+  notesOf,
   OPEN_BY_DEFAULT,
   OPEN_PRIORITY_GROUPS_KEY,
   OPEN_TAG_GROUPS_KEY,
@@ -259,7 +266,7 @@ export default function TasksPanel({ reads, point, view, asks, rail, tasks, stor
   // The row focus rests on, and whether it shows the ring. A row React
   // removes while it has focus hears no blur, so this still names it once
   // its task's row is drawn again in another group.
-  const focused = useRef<{ row: HTMLElement; task: PanelTaskRow; ring: boolean } | null>(null);
+  const focused = useRef<{ row: HTMLElement; task: { id: string }; ring: boolean } | null>(null);
   // Set while focus follows a row that left: its summary was closed, so the
   // row focus lands on keeps it closed.
   const quiet = useRef(false);
@@ -272,6 +279,10 @@ export default function TasksPanel({ reads, point, view, asks, rail, tasks, stor
     },
     [peek],
   );
+  // A note's row holds focus as a task's does, so a note that closes under it hands focus on.
+  const focusNote = useCallback((row: HTMLElement, cardId: string) => {
+    focused.current = { row, task: { id: cardId }, ring: row.matches(":focus-visible") };
+  }, []);
   const blurRow = useCallback(
     (row: HTMLElement) => {
       if (focused.current?.row === row) focused.current = null;
@@ -493,6 +504,29 @@ export default function TasksPanel({ reads, point, view, asks, rail, tasks, stor
     heldRows.current = reconcileRows(heldRows.current, next);
     return heldRows.current;
   }, [board, query, project, pressedTag, found, typed, order]);
+  const notes = useMemo(
+    () => (board ? notesOf(board, { query, projectId: project, tag: pressedTag }, order) : []),
+    [board, query, project, pressedTag, order],
+  );
+  const notesNow = useRef(notes);
+  notesNow.current = notes;
+  const openNote = useCallback((cardId: string) => void point.showCard(cardId), [point]);
+  // The row leaves once the note closes, so the list's stop moves to the next
+  // note now; where the note was the last one, to the one above it.
+  const noteDone = useCallback(
+    (note: PanelNoteRow) => {
+      const listed = notesNow.current;
+      const at = listed.findIndex((one) => one.cardId === note.cardId);
+      void point
+        .noteDone(note.cardId)
+        .then((pressed) => {
+          const next = listed[at + 1] ?? listed[at - 1];
+          if (pressed && next) setLastStop(rowNavKey(next.cardId));
+        })
+        .catch(() => {});
+    },
+    [point],
+  );
   // Grouped by tag while tags apply; the choice stays as picked while they do not.
   const byTag = grouping === "tag" && tagProject !== null;
   const byPriority = grouping === "priority";
@@ -771,12 +805,18 @@ export default function TasksPanel({ reads, point, view, asks, rail, tasks, stor
   }, [narrowed, expanded]);
   const shownGroups = useMemo(() => {
     const byStatus = PANEL_GROUPS.filter(
-      (group) => (rows.get(group) ?? []).length > 0 || (group === "landed" && doneLeftOut > 0),
+      (group) =>
+        (rows.get(group) ?? []).length > 0 ||
+        (group === "landed" && doneLeftOut > 0) ||
+        (group === "notes" && notes.length > 0),
     ).map((group) => ({
       group: group as ListGroup,
       open: narrowed || OPEN_BY_DEFAULT.has(group) || expanded.has(group),
       collapsible: !OPEN_BY_DEFAULT.has(group),
-      taskIds: (folded.get(group)?.shown ?? []).map((row) => row.task.id),
+      taskIds:
+        group === "notes"
+          ? notes.map((note) => note.cardId)
+          : (folded.get(group)?.shown ?? []).map((row) => row.task.id),
       foldedTaskIds: foldedRowsOf(group, rows.get(group) ?? []).map((row) => row.task.id),
       byTag: false,
     }));
@@ -795,6 +835,7 @@ export default function TasksPanel({ reads, point, view, asks, rail, tasks, stor
     gathered,
     openTagGroups,
     openPriorityGroups,
+    notes,
   ]);
   const navItems = useMemo(() => nowNavItems(shownGroups), [shownGroups]);
   // A row a collapse hid hands its stop to the collapsed task it is under; a
@@ -888,9 +929,10 @@ export default function TasksPanel({ reads, point, view, asks, rail, tasks, stor
     const item = target.closest<HTMLElement>("[data-now-item]");
     const controls = item ? [...item.querySelectorAll<HTMLElement>("[data-now-control]")] : [];
     if (controls.length > 0 && (event.key === "ArrowRight" || event.key === "ArrowLeft")) {
-      const at = target.matches("[data-now-row]") ? -1 : controls.indexOf(target);
+      const at = target.matches("[data-now-row], [data-now-note]") ? -1 : controls.indexOf(target);
       const to = at + (event.key === "ArrowRight" ? 1 : -1);
-      const next = to < 0 ? item?.querySelector<HTMLElement>("[data-now-row]") : controls[to];
+      const next =
+        to < 0 ? item?.querySelector<HTMLElement>("[data-now-row], [data-now-note]") : controls[to];
       if (next && (at >= 0 || to >= 0)) {
         event.preventDefault();
         focusWithRing(next);
@@ -1244,7 +1286,9 @@ export default function TasksPanel({ reads, point, view, asks, rail, tasks, stor
                   newCount={
                     group === "queued" || group === "backlog"
                       ? newFilingCount(rows.get(group) ?? [])
-                      : 0
+                      : group === "notes"
+                        ? notes.filter((note) => note.unread).length
+                        : 0
                   }
                   open={isOpen}
                   selectedTaskIds={view.openTaskIds}
@@ -1263,6 +1307,10 @@ export default function TasksPanel({ reads, point, view, asks, rail, tasks, stor
                   onFocusStart={focusStart}
                   onPin={tasks ? pinTask : undefined}
                   onShowAll={group === "waiting" ? showAllCards : undefined}
+                  notes={group === "notes" ? notes : undefined}
+                  onOpenNote={openNote}
+                  onNoteDone={noteDone}
+                  onFocusNote={focusNote}
                 />
               );
             })}

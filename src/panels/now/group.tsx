@@ -1,4 +1,4 @@
-import type { PanelTaskBoard, PanelTaskRow } from "@infinitary/contracts";
+import type { PanelNoteRow, PanelTaskBoard, PanelTaskRow } from "@infinitary/contracts";
 import {
   IconButton,
   PanelExpandChevron,
@@ -10,7 +10,7 @@ import * as m from "./messages.generated";
 import { groupNavKey, rowNavKey } from "./nav";
 import { barSegments, barWords, PartsBar, useBarRest } from "./partsBar";
 import { RestSubline, restStartsOf } from "./restSubline";
-import { Row } from "./row";
+import { NoteRow, Row } from "./row";
 import {
   type FoldedRows,
   failedStartCount,
@@ -66,6 +66,10 @@ export function Group({
   onPin,
   oneLine = false,
   onShowAll,
+  notes,
+  onOpenNote,
+  onNoteDone,
+  onFocusNote,
 }: {
   group: ListGroup;
   /** A gathered group's name: its tag's or No tag, or its priority's word. */
@@ -120,6 +124,14 @@ export function Group({
   oneLine?: boolean;
   /** Set on Waiting on you: its heading ends with Show all, which calls this. */
   onShowAll?: (() => void) | undefined;
+  /** Set on Notes: its rows, which are notes in place of tasks. */
+  notes?: readonly PanelNoteRow[] | undefined;
+  /** A note's row was pressed. */
+  onOpenNote?: ((cardId: string) => void) | undefined;
+  /** Set where the panel closes notes: each note's row offers its check. */
+  onNoteDone?: ((note: PanelNoteRow) => void) | undefined;
+  /** Focus reached a note's row or its check. */
+  onFocusNote?: ((row: HTMLElement, cardId: string) => void) | undefined;
 }) {
   const tagGroup = isTagGroup(group) ? group : undefined;
   const gathered = isGatheredGroup(group);
@@ -130,6 +142,23 @@ export function Group({
   // A crew write in another group leaves this group's actual elements
   // untouched, not just the Row components' memoized paints (INF-2221).
   const body = useMemo(() => {
+    if (notes) {
+      if (!open) return null;
+      return notes.map((note) => (
+        <NoteRow
+          key={note.cardId}
+          note={note}
+          navKey={rowNavKey(note.cardId)}
+          isStop={stop === rowNavKey(note.cardId)}
+          onStop={onStop}
+          onOpen={onOpenNote}
+          onPeek={onPeek}
+          onFocusRow={onFocusNote}
+          onBlurRow={onBlurRow}
+          onDone={onNoteDone}
+        />
+      ));
+    }
     // A folded group still lists the rows `foldedRowsOf` names, under its bar or head.
     const listed = open ? (fold?.shown ?? rows) : foldedRowsOf(group, rows);
     if (listed.length === 0) return null;
@@ -207,6 +236,10 @@ export function Group({
     tagGroup,
     gathered,
     group,
+    notes,
+    onOpenNote,
+    onNoteDone,
+    onFocusNote,
   ]);
   // A folded gathered group's bar rests and presses as a collapsed task's does.
   const segments = bar ? barSegments(bar) : [];
@@ -256,7 +289,7 @@ export function Group({
         // label without one.
         <>
           <span className="n" data-now-count={group}>
-            {rows.length + leftOut}
+            {notes?.length ?? rows.length + leftOut}
           </span>
           {!gathered && failedStartCount(rows.map((row) => row.task)) > 0 && (
             <span className="n" data-now-failed={group}>

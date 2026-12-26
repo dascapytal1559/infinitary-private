@@ -4459,10 +4459,13 @@
     <string name="nowPanelGroupByStatus">حسب الحالة</string>
     <string name="nowPanelGroupByTag">حسب الوسم</string>
     <string name="nowPanelGroupEarlier">أقدم</string>
+    <string name="nowPanelGroupNotes">ملاحظات</string>
     <string name="nowPanelGroupPinned">مثبّتة</string>
     <string name="nowPanelGroupTasks">تجميع المهام</string>
     <string name="nowPanelNoTag">بلا وسم</string>
     <string name="nowPanelNoTasks">لا توجد مهام بعد</string>
+    <string name="nowPanelNoteFirstmate">نائب القبطان</string>
+    <string name="nowPanelNoteNew">جديدة</string>
     <string name="nowPanelOrderNewest">الأحدث أولًا</string>
     <string name="nowPanelOrderOldest">الأقدم أولًا</string>
     <string name="nowPanelRowAway">خارج المتناول</string>

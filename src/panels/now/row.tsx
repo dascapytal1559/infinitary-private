@@ -1,4 +1,4 @@
-import type { PanelTaskRow } from "@infinitary/contracts";
+import type { PanelNoteRow, PanelTaskRow } from "@infinitary/contracts";
 import {
   PanelExpandChevron,
   PinGlyph,
@@ -25,6 +25,7 @@ import { barSegments, PartsBar, useBarRest } from "./partsBar";
 import {
   isPinned,
   type NowGroup,
+  noteKeyOf,
   type PanelGroup,
   rowTrailing,
   rowWaitLine,
@@ -430,6 +431,135 @@ function RowStart({
       }}
     >
       {label}
+    </button>
+  );
+}
+
+/**
+ * A note's row under Notes: a dot while new, its task's key or First mate,
+ * and its title. A press shows its card. Its check is the note's own button,
+ * drawn over the row's end as a task row's pin is, and reached with → the
+ * same way.
+ */
+export const NoteRow = memo(function NoteRow({
+  note,
+  navKey,
+  isStop,
+  onStop,
+  onOpen,
+  onPeek,
+  onFocusRow,
+  onBlurRow,
+  onDone,
+}: {
+  note: PanelNoteRow;
+  navKey: string;
+  isStop: boolean;
+  onStop?: ((key: string) => void) | undefined;
+  onOpen?: ((cardId: string) => void) | undefined;
+  onPeek?: ((row: HTMLElement | null) => void) | undefined;
+  onFocusRow?: ((row: HTMLElement, cardId: string) => void) | undefined;
+  onBlurRow?: ((row: HTMLElement) => void) | undefined;
+  /** Set where the panel closes notes: the check calls this. */
+  onDone?: ((note: PanelNoteRow) => void) | undefined;
+}) {
+  const key = noteKeyOf(note);
+  const row = (
+    <button
+      type="button"
+      data-now-note={note.cardId}
+      data-now-selected={note.shown ? "" : undefined}
+      data-now-nav={navKey}
+      tabIndex={isStop ? 0 : -1}
+      aria-label={[key, note.title, ...(note.unread ? [m.nowPanelNoteNew()] : [])].join(" · ")}
+      onPointerEnter={() => onPeek?.(null)}
+      onClick={() => onOpen?.(note.cardId)}
+      onFocus={(event) => {
+        onStop?.(navKey);
+        onPeek?.(null);
+        onFocusRow?.(event.currentTarget, note.cardId);
+      }}
+      onBlur={(event) => onBlurRow?.(event.currentTarget)}
+    >
+      <span data-now-dot="">{note.unread && <span data-now-note-new="" />}</span>
+      <span className="title" data-now-title="">
+        <span className="title-key" data-now-title-key="">
+          {`${key} `}
+        </span>
+        <span data-now-title-text="">{note.title}</span>
+      </span>
+    </button>
+  );
+  if (!onDone || !note.done) return row;
+  return (
+    <div data-now-item="">
+      {row}
+      <RowControls>
+        <NoteCheck
+          note={note}
+          done={note.done}
+          onDone={onDone}
+          onFocusCheck={(row) => {
+            onStop?.(navKey);
+            onFocusRow?.(row, note.cardId);
+          }}
+          onBlurRow={onBlurRow}
+        />
+      </RowControls>
+    </div>
+  );
+});
+
+function NoteCheck({
+  note,
+  done,
+  onDone,
+  onFocusCheck,
+  onBlurRow,
+}: {
+  note: PanelNoteRow;
+  done: NonNullable<PanelNoteRow["done"]>;
+  onDone: (note: PanelNoteRow) => void;
+  onFocusCheck: (row: HTMLElement) => void;
+  onBlurRow?: ((row: HTMLElement) => void) | undefined;
+}) {
+  const rest = useRestLabel(done.restWords);
+  const noteRow = (control: HTMLElement) =>
+    control.closest("[data-now-item]")?.querySelector<HTMLElement>("[data-now-note]");
+  return (
+    <button
+      type="button"
+      data-now-check={note.cardId}
+      data-now-control=""
+      tabIndex={-1}
+      aria-label={`${done.label} · ${note.title}`}
+      {...rest}
+      onClick={() => onDone(note)}
+      onKeyDown={rest.onKeyDown}
+      onFocus={(event) => {
+        rest.onFocus(event);
+        const row = noteRow(event.currentTarget);
+        if (row) onFocusCheck(row);
+      }}
+      onBlur={(event) => {
+        rest.onBlur(event);
+        const row = noteRow(event.currentTarget);
+        if (row) onBlurRow?.(row);
+      }}
+    >
+      <svg
+        width="14"
+        height="14"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.75"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        aria-hidden="true"
+      >
+        <path d="m5 12.5 4.5 4.5L19 7.5" />
+      </svg>
     </button>
   );
 }

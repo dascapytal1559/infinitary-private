@@ -1,9 +1,9 @@
 The now panel: what IS, as the `Now` panel of the right side rail (the activity feed on the left says what happened).
 When expanded, it has no waiting/working counts line: the host title row carries the panel's three header buttons, a dim search icon, the Group tasks list icon and the Open task board icon, beside the title and collapse button (`components/panel/Panel.prompt.md`, "Header buttons").
 Their accessible names and tooltips are "Search tasks", "Group tasks" and "Open task board".
-The list starts below that row with rows for "waiting on you", which never folds, then four groups that fold to their count: "working" and "queued" start open, "backlog" and "done · 7d" start folded.
+The list starts below that row with rows for "waiting on you", which never folds, then "notes" (Notes, below) and four groups of tasks, each folding to its count: "notes", "working" and "queued" start open, "backlog" and "done · 7d" start folded.
 Which groups are open is kept while the window is, so a restart starts them that way again.
-The order is nearest to happening first: waiting on you, working, queued, backlog, done · 7d.
+The order is nearest to happening first: waiting on you, working, queued, backlog, done · 7d, with notes right under waiting on you.
 Inside a group, rows go by priority; within a priority, waiting on you, working, queued and backlog list the newest filed first, or the oldest first under Group tasks' Oldest first (INF-839, the captain's pick "An Order choice in the Group tasks menu: one choice for every list").
 They read filing time, not last activity, so rows hold still while the crew works; parts under a parent stay oldest first.
 Queued is open work that starts by itself when nothing holds it (start policy when ready), and a task that is starting until its crewmate begins; backlog is open work that waits for the captain's word (start policy on request).
@@ -168,6 +168,22 @@ A row whose start failed reads `Try again`, as the record's bar does.
 A row that cannot start - blocked, or one whose parts do the work - shows the Start dim (`--fg-3` on a `--line-1` border), still reachable, with the record's reason on rest (`useRestLabel`); held work on request starts, as its record's Start does.
 A press the app refuses dims the Start with the app's words until the row changes.
 Only backlog rows carry it; queued rows start by themselves, and the task board keeps its own Start, which asks once.
+
+## Notes
+
+Notes brings the open notes List view shows into the narrower panel, and leaves waiting on you as it is.
+Notes is the panel's own group, right under waiting on you, under the same micro uppercase label, `notes`; it is absent with no note.
+It lists every open note, with or without a task: a card with no actions that is not ended, put aside or awaiting an answer, and is not the answer note a crewmate's task waits for Done on (docs/task-record.md, "Notes in Tasks").
+Those two keep their task's row in waiting on you.
+Its header folds as Backlog's does, with the count and, as ` · N new`, how many are unread; it starts open.
+A row is a task row's height and type: a 6px `--accent` dot in the mark's place while the note is unread, the task's key or `First mate`, and the note's title.
+A press shows the note's card, the row of the card on screen is lit, and the row leaves when the note closes.
+A note that has a Done or Got it button offers it as a check over the row's right end, shown as Pin is, on hover or keyboard focus, reached with →, and no Tab stop of its own; it closes the note without opening it.
+The phones show no check.
+Notes lists newest first, or oldest first under Group tasks' Oldest first.
+By tag and by priority it stays its own group above done · 7d.
+Typed words, a pressed tag and the project focus narrow it; a note about no project stays under any focus.
+No task count, project pill or the task board includes a note.
 
 ## Pinned (INF-3127)
 

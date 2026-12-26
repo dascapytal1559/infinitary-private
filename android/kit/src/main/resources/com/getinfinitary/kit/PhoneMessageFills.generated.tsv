@@ -3538,10 +3538,13 @@ nowPanelGroupByPriority
 nowPanelGroupByStatus		
 nowPanelGroupByTag		
 nowPanelGroupEarlier		
+nowPanelGroupNotes		
 nowPanelGroupPinned		
 nowPanelGroupTasks		
 nowPanelNoTag		
 nowPanelNoTasks		
+nowPanelNoteFirstmate		
+nowPanelNoteNew		
 nowPanelOrderNewest		
 nowPanelOrderOldest		
 nowPanelRowAway		

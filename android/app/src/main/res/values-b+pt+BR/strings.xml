@@ -4066,10 +4066,13 @@
     <string name="nowPanelGroupByStatus">Por status</string>
     <string name="nowPanelGroupByTag">Por etiqueta</string>
     <string name="nowPanelGroupEarlier">anteriores</string>
+    <string name="nowPanelGroupNotes">notas</string>
     <string name="nowPanelGroupPinned">fixadas</string>
     <string name="nowPanelGroupTasks">Agrupar tarefas</string>
     <string name="nowPanelNoTag">Sem etiqueta</string>
     <string name="nowPanelNoTasks">Ainda não há tarefas</string>
+    <string name="nowPanelNoteFirstmate">Imediato</string>
+    <string name="nowPanelNoteNew">nova</string>
     <string name="nowPanelOrderNewest">Mais recentes primeiro</string>
     <string name="nowPanelOrderOldest">Mais antigas primeiro</string>
     <string name="nowPanelRowAway">fora de alcance</string>

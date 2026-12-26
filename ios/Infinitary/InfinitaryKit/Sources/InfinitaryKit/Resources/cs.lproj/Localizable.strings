@@ -3408,10 +3408,13 @@
 "nowPanelGroupByStatus" = "Podle stavu";
 "nowPanelGroupByTag" = "Podle štítku";
 "nowPanelGroupEarlier" = "starší";
+"nowPanelGroupNotes" = "oznámení";
 "nowPanelGroupPinned" = "připnuté";
 "nowPanelGroupTasks" = "Seskupit úkoly";
 "nowPanelNoTag" = "Bez štítku";
 "nowPanelNoTasks" = "Zatím tu nejsou žádné úkoly";
+"nowPanelNoteFirstmate" = "První důstojník";
+"nowPanelNoteNew" = "nové";
 "nowPanelOrderNewest" = "Nejnovější nahoře";
 "nowPanelOrderOldest" = "Nejstarší nahoře";
 "nowPanelRowAway" = "mimo dosah";

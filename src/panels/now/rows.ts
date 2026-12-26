@@ -1,4 +1,5 @@
 import type {
+  PanelNoteRow,
   PanelProject,
   PanelSummaryPart,
   PanelTaskBoard,
@@ -39,12 +40,20 @@ export { NOW_GROUPS, type NowGroup };
  * `earlier` is the search's own group (FI3-579 piece 3): closed work the
  * board does not list, found only by typed words. `pinned` is the panel's
  * own group at its top (INF-3127): every task the captain pinned, whatever
- * its state, with its parts under it. Neither is a board group, so the
- * shared rule the board and the phone read (`nowGroupOf`) keeps its five.
+ * its state, with its parts under it. `notes` lists open notes, right after
+ * Waiting on you (`notesOf`): cards, not tasks, so no count includes them.
+ * None of the three is a board group, so the shared rule the board and the
+ * phone read (`nowGroupOf`) keeps its five.
  */
-export type PanelGroup = "pinned" | NowGroup | "earlier";
+export type PanelGroup = "pinned" | NowGroup | "notes" | "earlier";
 
-export const PANEL_GROUPS: readonly PanelGroup[] = ["pinned", ...NOW_GROUPS, "earlier"];
+export const PANEL_GROUPS: readonly PanelGroup[] = [
+  "pinned",
+  ...NOW_GROUPS.flatMap((group): PanelGroup[] =>
+    group === "waiting" ? [group, "notes"] : [group],
+  ),
+  "earlier",
+];
 
 export const PANEL_GROUP_LABELS: Readonly<Record<PanelGroup, string>> = {
   get pinned() {
@@ -52,6 +61,9 @@ export const PANEL_GROUP_LABELS: Readonly<Record<PanelGroup, string>> = {
   },
   get waiting() {
     return NOW_GROUP_TITLES.waiting;
+  },
+  get notes() {
+    return m.nowPanelGroupNotes();
   },
   get working() {
     return NOW_GROUP_TITLES.working;
@@ -334,7 +346,7 @@ function groupsOf(board: PanelTaskBoard): ReadonlyMap<string, NowGroup | null> {
 }
 
 /** Whether a task carries the pressed tag; every task does while none is pressed. */
-export function carriesTag(task: PanelTaskRow, tag: TagFilter | undefined): boolean {
+export function carriesTag(task: Pick<PanelTaskRow, "tags">, tag: TagFilter | undefined): boolean {
   if (tag == null) return true;
   if (tag === NO_TAG) return (task.tags ?? []).length === 0;
   return (task.tags ?? []).some((carried) => carried.id === tag);
@@ -539,6 +551,32 @@ function pinnedRowsOf(
   // Pinned tasks whose parents only name each other have no top; they still list.
   for (const task of pins) place(task, 0);
   return { rows, held };
+}
+
+/** What a note's row says before its title: its task's key, or that it is about no task. */
+export function noteKeyOf(note: PanelNoteRow): string {
+  return note.key || m.nowPanelNoteFirstmate();
+}
+
+/**
+ * The Notes rows, newest or oldest filed first by the Order choice. Typed
+ * words and a pressed tag narrow them as they narrow tasks. A project focus
+ * leaves a note about no project listed, as the card stack shows it.
+ */
+export function notesOf(
+  board: PanelTaskBoard,
+  filter: NowFilter,
+  order: ListOrder = "newest",
+): PanelNoteRow[] {
+  const q = foldForSearch(filter.query.trim());
+  return (board.notes ?? [])
+    .filter(
+      (note) =>
+        (!filter.projectId || !note.projectId || note.projectId === filter.projectId) &&
+        carriesTag(note, filter.tag) &&
+        (!q || foldForSearch(note.title).includes(q) || foldForSearch(noteKeyOf(note)).includes(q)),
+    )
+    .sort((a, b) => (order === "newest" ? b.createdAt - a.createdAt : a.createdAt - b.createdAt));
 }
 
 /**
@@ -875,7 +913,7 @@ export function gatheredNavGroupsOf(
     foldedTaskIds: foldedGatheredRowsOf(rows).map((row) => row.task.id),
     byTag: isTagGroup(group),
   }));
-  return [...kept(["pinned"]), ...listed, ...kept(["landed", "earlier"])];
+  return [...kept(["pinned"]), ...listed, ...kept(["notes", "landed", "earlier"])];
 }
 
 /** The newest write among the rows the panel lists, for the lag measure. */
@@ -898,6 +936,7 @@ export function newestListedWrite(board: PanelTaskBoard): number {
 export function onRail(board: PanelTaskBoard): boolean {
   return (
     leftOutDone(board) > 0 ||
+    (board.notes?.length ?? 0) > 0 ||
     board.tasks.some(
       (task) => nowGroupOf(task) !== null || task.kind !== "operation" || isPinned(task),
     )

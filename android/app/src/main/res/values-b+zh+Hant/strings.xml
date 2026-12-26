@@ -3804,10 +3804,13 @@
     <string name="nowPanelGroupByStatus">依狀態</string>
     <string name="nowPanelGroupByTag">依標籤</string>
     <string name="nowPanelGroupEarlier">較早</string>
+    <string name="nowPanelGroupNotes">筆記</string>
     <string name="nowPanelGroupPinned">已釘選</string>
     <string name="nowPanelGroupTasks">任務分組</string>
     <string name="nowPanelNoTag">無標籤</string>
     <string name="nowPanelNoTasks">還沒有任務</string>
+    <string name="nowPanelNoteFirstmate">大副</string>
+    <string name="nowPanelNoteNew">新</string>
     <string name="nowPanelOrderNewest">最新優先</string>
     <string name="nowPanelOrderOldest">最早優先</string>
     <string name="nowPanelRowAway">連絡不上</string>

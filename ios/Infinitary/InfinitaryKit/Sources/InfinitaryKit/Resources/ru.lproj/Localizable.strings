@@ -3408,10 +3408,13 @@
 "nowPanelGroupByStatus" = "По состоянию";
 "nowPanelGroupByTag" = "По метке";
 "nowPanelGroupEarlier" = "ранее";
+"nowPanelGroupNotes" = "заметки";
 "nowPanelGroupPinned" = "закреплённые";
 "nowPanelGroupTasks" = "Группировать задачи";
 "nowPanelNoTag" = "Без метки";
 "nowPanelNoTasks" = "Задач пока нет";
+"nowPanelNoteFirstmate" = "Старпом";
+"nowPanelNoteNew" = "новая";
 "nowPanelOrderNewest" = "Сначала новые";
 "nowPanelOrderOldest" = "Сначала старые";
 "nowPanelRowAway" = "вне досягаемости";

@@ -3804,10 +3804,13 @@
     <string name="nowPanelGroupByStatus">Theo trạng thái</string>
     <string name="nowPanelGroupByTag">Theo nhãn</string>
     <string name="nowPanelGroupEarlier">cũ hơn</string>
+    <string name="nowPanelGroupNotes">ghi chú</string>
     <string name="nowPanelGroupPinned">đã ghim</string>
     <string name="nowPanelGroupTasks">Nhóm tác vụ</string>
     <string name="nowPanelNoTag">Chưa gắn nhãn</string>
     <string name="nowPanelNoTasks">Chưa có tác vụ nào</string>
+    <string name="nowPanelNoteFirstmate">Thuyền phó</string>
+    <string name="nowPanelNoteNew">mới</string>
     <string name="nowPanelOrderNewest">Mới nhất trước</string>
     <string name="nowPanelOrderOldest">Cũ nhất trước</string>
     <string name="nowPanelRowAway">ngoài tầm với</string>

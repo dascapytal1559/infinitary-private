@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "fork-notes-in-tasks",
+      "kind": "feature",
+      "title": "Notes in Tasks",
+      "body": "Tasks now lists every open note under Waiting on you, with or without a task, newest first, on the desktop, iPhone and iPad. A press shows the note's card, and on the desktop a check on the row closes it without opening it.",
+      "area": "fork",
+      "noPicture": "A fork build's note shows no pictures.",
+      "noDocsSite": "This fork publishes no help site.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

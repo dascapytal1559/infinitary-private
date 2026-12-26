@@ -3408,10 +3408,13 @@
 "nowPanelGroupByStatus" = "By status";
 "nowPanelGroupByTag" = "By tag";
 "nowPanelGroupEarlier" = "earlier";
+"nowPanelGroupNotes" = "notes";
 "nowPanelGroupPinned" = "pinned";
 "nowPanelGroupTasks" = "Group tasks";
 "nowPanelNoTag" = "No tag";
 "nowPanelNoTasks" = "There are no tasks yet";
+"nowPanelNoteFirstmate" = "First mate";
+"nowPanelNoteNew" = "new";
 "nowPanelOrderNewest" = "Newest first";
 "nowPanelOrderOldest" = "Oldest first";
 "nowPanelRowAway" = "out of reach";

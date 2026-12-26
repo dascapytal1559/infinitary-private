@@ -3408,10 +3408,13 @@
 "nowPanelGroupByStatus" = "Nach Status";
 "nowPanelGroupByTag" = "Nach Tag";
 "nowPanelGroupEarlier" = "früher";
+"nowPanelGroupNotes" = "Notizen";
 "nowPanelGroupPinned" = "angeheftet";
 "nowPanelGroupTasks" = "Aufgaben gruppieren";
 "nowPanelNoTag" = "Ohne Tag";
 "nowPanelNoTasks" = "Es gibt noch keine Aufgaben";
+"nowPanelNoteFirstmate" = "Erster Offizier";
+"nowPanelNoteNew" = "neu";
 "nowPanelOrderNewest" = "Neueste zuerst";
 "nowPanelOrderOldest" = "Älteste zuerst";
 "nowPanelRowAway" = "außer Reichweite";

@@ -3408,10 +3408,13 @@
 "nowPanelGroupByStatus" = "Theo trạng thái";
 "nowPanelGroupByTag" = "Theo nhãn";
 "nowPanelGroupEarlier" = "cũ hơn";
+"nowPanelGroupNotes" = "ghi chú";
 "nowPanelGroupPinned" = "đã ghim";
 "nowPanelGroupTasks" = "Nhóm tác vụ";
 "nowPanelNoTag" = "Chưa gắn nhãn";
 "nowPanelNoTasks" = "Chưa có tác vụ nào";
+"nowPanelNoteFirstmate" = "Thuyền phó";
+"nowPanelNoteNew" = "mới";
 "nowPanelOrderNewest" = "Mới nhất trước";
 "nowPanelOrderOldest" = "Cũ nhất trước";
 "nowPanelRowAway" = "ngoài tầm với";

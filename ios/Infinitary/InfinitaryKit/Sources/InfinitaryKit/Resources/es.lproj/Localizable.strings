@@ -3408,10 +3408,13 @@
 "nowPanelGroupByStatus" = "Por estado";
 "nowPanelGroupByTag" = "Por etiqueta";
 "nowPanelGroupEarlier" = "anteriores";
+"nowPanelGroupNotes" = "notas";
 "nowPanelGroupPinned" = "fijadas";
 "nowPanelGroupTasks" = "Agrupar tareas";
 "nowPanelNoTag" = "Sin etiqueta";
 "nowPanelNoTasks" = "Todavía no hay tareas";
+"nowPanelNoteFirstmate" = "Primer oficial";
+"nowPanelNoteNew" = "nueva";
 "nowPanelOrderNewest" = "Más recientes primero";
 "nowPanelOrderOldest" = "Más antiguas primero";
 "nowPanelRowAway" = "fuera de alcance";

@@ -4,7 +4,7 @@ import { currentLanguage } from "@shared/i18n/current";
 import { wordedLine } from "@shared/i18n/said";
 import { wordedActivity, wordedCardEndings } from "@shared/i18n/wordedActivity";
 import type { CorePushChannel } from "@shared/ipc";
-import type { PanelFeedLine } from "@shared/personal/contracts";
+import type { PanelFeedLine, PanelNoteRow } from "@shared/personal/contracts";
 import { panelQuotaSnapshot, type QuotaSnapshotView } from "@shared/quota";
 import { type ComputerResourcesView, panelComputerResources } from "@shared/resources";
 import {
@@ -16,6 +16,7 @@ import {
   type TaskView,
 } from "@shared/tasks";
 import { presentBoard, presentProjects, presentTask } from "@shared/taskWaiting";
+import { shownEntry } from "../../app/stack";
 import { useShellStore } from "../../app/store";
 import { type ReadApi, ReadExecutor } from "./executor";
 import { ReadRound } from "./oneTime";
@@ -161,8 +162,8 @@ export function feedOnScreen(): readonly PanelFeedLine[] {
  * (`../panelPoint.ts`) - a task or a card it names must be one this board
  * lists, and a panel that points reads it, so it is here.
  */
-let presentedBoard: TaskBoard | undefined;
-export function boardOnScreen(): TaskBoard | undefined {
+let presentedBoard: (TaskBoard & { notes?: PanelNoteRow[] }) | undefined;
+export function boardOnScreen(): (TaskBoard & { notes?: PanelNoteRow[] }) | undefined {
   return presentedBoard;
 }
 
@@ -239,14 +240,31 @@ export function firstmateReadApi(): ReadApi {
     });
   };
   // Kept per language too: a board presented before a language change names its places in the old one.
-  let projected: { raw: TaskBoard; cards: unknown; language: string; value: TaskBoard } | undefined;
+  let projected:
+    | {
+        raw: TaskBoard;
+        cards: unknown;
+        unread: unknown;
+        shown: string | undefined;
+        language: string;
+        value: TaskBoard;
+      }
+    | undefined;
   const projectBoard = (raw: TaskBoard) => {
-    const { cards } = useShellStore.getState();
+    const state = useShellStore.getState();
+    const { cards, unreadCardIds: unread } = state;
+    const shown = shownEntry(state)?.id;
     const language = currentLanguage();
-    if (projected?.raw === raw && projected.cards === cards && projected.language === language)
+    if (
+      projected?.raw === raw &&
+      projected.cards === cards &&
+      projected.unread === unread &&
+      projected.shown === shown &&
+      projected.language === language
+    )
       return projected.value;
-    const value = presentBoard(raw, cards);
-    projected = { raw, cards, language, value };
+    const value = presentBoard(raw, cards, { unread, shown });
+    projected = { raw, cards, unread, shown, language, value };
     presentedBoard = value;
     return value;
   };
@@ -294,9 +312,15 @@ export function firstmateReadApi(): ReadApi {
       if (name === "quota.snapshot") return panelQuotaSnapshot(value as QuotaSnapshotView | null);
       return value;
     },
+    // A Notes row says whether its note is new and whether it is on the stage, so those repaint too.
     onPresentation: (listener) =>
       useShellStore.subscribe((next, previous) => {
-        if (next.cards !== previous.cards) listener();
+        if (
+          next.cards !== previous.cards ||
+          next.unreadCardIds !== previous.unreadCardIds ||
+          shownEntry(next)?.id !== shownEntry(previous)?.id
+        )
+          listener();
       }),
     onEvent: (listener) => window.infinitary.events.on(listener),
     onPush: (channel, listener) => PUSHES[channel](channel, listener),

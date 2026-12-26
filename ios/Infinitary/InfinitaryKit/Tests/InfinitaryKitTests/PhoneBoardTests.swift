@@ -31,6 +31,41 @@ struct PhoneBoardTests {
         return try PhoneCard(.object(value))
     }
 
+    /// The captain's ask for a Notes section under Waiting on you: every open note lists, and no other card does.
+    @Test func notesListTheOpenNotesNewestFirstWithOrWithoutATask() throws {
+        var answered = task("t-answer", key: "INF-14", title: "Which buoy drifted", status: "active")
+        answered["answerNoteId"] = "c-answer"
+        let raw = try board([task("t-chart", key: "INF-12", title: "Chart the northern entrance", status: "active"), answered])
+        func note(_ id: String, at: Double, task: String?, _ extra: [String: PhoneJSON] = [:]) throws -> PhoneCard {
+            var value: [String: PhoneJSON] = [
+                "id": .string(id), "title": .string(id), "author": .string(task == nil ? "firstmate" : "crewmate"),
+                "body": .string("<p>\(id)</p>"), "actions": .array([]), "status": .string("ready"), "createdAt": .number(at),
+            ]
+            if let task { value["taskId"] = .string(task) }
+            value.merge(extra) { _, new in new }
+            return try PhoneCard(.object(value))
+        }
+        let cards = [
+            try note("c-older", at: 1, task: "t-chart"),
+            try note("c-newer", at: 2, task: nil),
+            try note("c-decision", at: 3, task: nil, ["actions": .array([.object(["id": .string("yes")])])]),
+            try note("c-aside", at: 4, task: nil, ["minimized": .bool(true)]),
+            try note("c-asked", at: 5, task: nil, ["awaiting": .string("answer")]),
+            try note("c-ended", at: 6, task: nil, ["ended": .object(["line": .string("Ended")])]),
+            try note("c-writing", at: 7, task: nil, ["status": .string("streaming")]),
+            try note("c-answer", at: 8, task: "t-answer"),
+        ]
+        let list = PhoneTaskList(board: raw, cards: cards, project: "proj-harbour", unread: ["c-newer"])
+        let notes = try #require(list.parts.first { $0.section == .notes })
+        #expect(notes.notes.map(\.id) == ["c-newer", "c-older"])
+        #expect(notes.notes.map(\.key) == ["First mate", "INF-12"])
+        #expect(notes.count == 2)
+        #expect(notes.new == 1)
+        let ids = list.parts.map(\.section.id)
+        #expect(ids.firstIndex(of: "notes") == ids.firstIndex(of: "waiting").map { $0 + 1 })
+        #expect(PhoneTaskList(board: raw, cards: cards, query: "inf-12").parts.flatMap { $0.notes.map(\.id) } == ["c-older"])
+    }
+
     @Test func aCardPutAsideListsItsTaskUnderWaitingOnYou() throws {
         let raw = try board([
             task("t-chart", key: "INF-12", title: "Chart the northern entrance", status: "active", activity: "idle"),

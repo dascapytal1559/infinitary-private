@@ -4197,10 +4197,13 @@
     <string name="nowPanelGroupByStatus">Podle stavu</string>
     <string name="nowPanelGroupByTag">Podle štítku</string>
     <string name="nowPanelGroupEarlier">starší</string>
+    <string name="nowPanelGroupNotes">oznámení</string>
     <string name="nowPanelGroupPinned">připnuté</string>
     <string name="nowPanelGroupTasks">Seskupit úkoly</string>
     <string name="nowPanelNoTag">Bez štítku</string>
     <string name="nowPanelNoTasks">Zatím tu nejsou žádné úkoly</string>
+    <string name="nowPanelNoteFirstmate">První důstojník</string>
+    <string name="nowPanelNoteNew">nové</string>
     <string name="nowPanelOrderNewest">Nejnovější nahoře</string>
     <string name="nowPanelOrderOldest">Nejstarší nahoře</string>
     <string name="nowPanelRowAway">mimo dosah</string>

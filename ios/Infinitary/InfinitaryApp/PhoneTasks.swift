@@ -29,8 +29,9 @@ struct PhoneTasks: View {
     @State private var earlier: [PhoneTask] = []
     @State private var problem: String?
     @State private var selected: PhoneTask?
-    /// The folding groups that are open. Working and Queued start open, Backlog and Done folded, as on the Mac (`NO_PLACE`).
-    @State private var expanded: Set<PhoneTaskList.Section> = [.group(.working), .group(.queued)]
+    /// The folding groups that are open. Notes, Working and Queued start open, Backlog and Done folded, as on the Mac
+    /// (`NO_PLACE`).
+    @State private var expanded: Set<PhoneTaskList.Section> = [.notes, .group(.working), .group(.queued)]
     /// INF-2928 piece 3: a move from a row's long press that asks once before it runs, as the Mac's board asks.
     @State private var asking: RowAsk?
     /// The Backlog row a swipe holds open on its Start, and how far a swipe under way has moved a row.
@@ -57,7 +58,8 @@ struct PhoneTasks: View {
         if !shown, let last = kept.last { return last }
         let reading = PhoneTasksKept.Reading(
             list: PhoneTaskList(board: session.board, cards: session.cards, query: query, tag: tag, earlier: earlier,
-                                project: session.projectFocus),
+                                project: session.projectFocus,
+                                unread: Set(session.cards.filter { !session.hasSeen($0) }.map(\.id))),
             asideLine: asideLine)
         kept.last = reading
         PhoneTasksKept.built(shown: shown, seq: reading.list.board?.seq)
@@ -92,12 +94,14 @@ struct PhoneTasks: View {
         case header(PhoneTaskList.Part)
         case task(PhoneTaskList.Row, PhoneTaskList.Part)
         case aside(PhoneCard, last: Bool)
+        case note(PhoneTaskList.Note, last: Bool)
 
         var id: String {
             switch self {
             case .header(let part): "group-\(part.id)"
             case .task(let row, _): "task-\(row.id)"
             case .aside(let card, _): "aside-\(card.id)"
+            case .note(let note, _): "note-\(note.id)"
             }
         }
     }
@@ -109,6 +113,7 @@ struct PhoneTasks: View {
             if !part.section.folds || searching || expanded.contains(part.section) {
                 items += part.rows.map { .task($0, part) }
                 items += part.aside.map { .aside($0, last: $0.id == part.aside.last?.id) }
+                items += part.notes.map { .note($0, last: $0.id == part.notes.last?.id) }
             }
         }
         return items
@@ -144,6 +149,8 @@ struct PhoneTasks: View {
                         case .aside(let card, let last):
                             // A card put aside with no task is a row of its own under Waiting on you.
                             asideRow(card, last: last)
+                        case .note(let note, let last):
+                            noteRow(note, last: last)
                         }
                     }
                 }.onGeometryChange(for: CGFloat.self) { $0.size.width } action: { columnWidth = $0 }
@@ -639,6 +646,26 @@ struct PhoneTasks: View {
                 .contentShape(Rectangle())
         }.buttonStyle(.plain).disabled(!session.canChange).accessibilityIdentifier("minimized-card")
             .accessibilityLabel(card.title).accessibilityHint(PhoneMessages.phoneTasksRestoreHint())
+        .overlay(alignment: .bottom) {
+            if !last { Rectangle().fill(PhoneTheme.line).frame(height: 1).padding(.leading, Self.markWidth + PhoneTheme.space3) }
+        }
+    }
+
+    // A note's row: a dot while new, its task's key or First mate, and its title. A tap shows the card on Home, where
+    // its own button closes it; the row has no check.
+    private func noteRow(_ note: PhoneTaskList.Note, last: Bool) -> some View {
+        Button { messageContext.restoring = note.card.id } label: {
+            HStack(alignment: .firstTextBaseline, spacing: PhoneTheme.space3) {
+                Image(systemName: "circle.fill").font(.system(size: PhoneTheme.space2)).foregroundStyle(PhoneTheme.accent)
+                    .opacity(note.isNew ? 1 : 0).frame(width: Self.markWidth).accessibilityHidden(true)
+                (Text("\(note.key) ").font(PhoneFont.mono).foregroundStyle(PhoneTheme.muted)
+                    + Text(note.card.title).font(PhoneFont.body).foregroundStyle(PhoneTheme.secondary))
+                    .lineLimit(titleLines).frame(maxWidth: .infinity, alignment: .leading)
+            }.padding(.vertical, PhoneTheme.space3).frame(minHeight: 44)
+                .contentShape(Rectangle())
+        }.buttonStyle(.plain).accessibilityIdentifier("note-\(note.id)")
+            .accessibilityLabel([note.key, note.card.title, note.isNew ? PhoneMessages.nowPanelNoteNew() : ""]
+                .filter { !$0.isEmpty }.joined(separator: ", "))
         .overlay(alignment: .bottom) {
             if !last { Rectangle().fill(PhoneTheme.line).frame(height: 1).padding(.leading, Self.markWidth + PhoneTheme.space3) }
         }

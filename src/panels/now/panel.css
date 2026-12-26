@@ -218,7 +218,7 @@
   display: inline-flex;
   align-items: center;
 }
-[data-now-row] {
+:is([data-now-row], [data-now-note]) {
   display: grid;
   grid-template-columns: 12px minmax(0, 1fr) auto;
   align-items: center;
@@ -238,6 +238,18 @@
   cursor: pointer;
   transition: background var(--dur-fast) var(--ease-out);
 }
+/* A note's row is a task row without its trailing column. */
+[data-now-note] {
+  grid-template-columns: 12px minmax(0, 1fr);
+}
+[data-now-note-new] {
+  display: block;
+  width: var(--now-dot);
+  height: var(--now-dot);
+  margin: 0 auto;
+  border-radius: 50%;
+  background: var(--accent);
+}
 [data-now-queue-wait] {
   grid-column: 2 / -1;
   grid-row: 2;
@@ -247,14 +259,14 @@
   line-height: var(--leading-body);
   overflow-wrap: anywhere;
 }
-[data-now-row]:hover,
+:is([data-now-row], [data-now-note]):hover,
 [data-now-row][data-now-lit] {
   background: var(--bg-3);
 }
 /* Headers and rows span the frame, which cuts what is drawn past its
    edge, so they draw the focus ring inside their own edge. */
 [data-now-group-header]:focus-visible,
-[data-now-row]:focus-visible {
+:is([data-now-row], [data-now-note]):focus-visible {
   box-shadow: var(--focus-ring-inset);
 }
 
@@ -318,10 +330,10 @@
 /* Rows whose records are open in the main stack: an
    accent-tinted surface and the title at full strength, and no border at
    all - the captain's call on the pane prototype. */
-[data-now-row][data-now-selected] {
+:is([data-now-row], [data-now-note])[data-now-selected] {
   background: var(--accent-dim);
 }
-[data-now-row][data-now-selected] .title {
+:is([data-now-row], [data-now-note])[data-now-selected] .title {
   color: var(--fg-1);
 }
 [data-now-row][data-now-selected] .key {
@@ -337,7 +349,8 @@
 [data-now-item] {
   position: relative;
 }
-:where([data-now-item]:hover, [data-now-item]:has(:focus-visible)) > [data-now-row] {
+:where([data-now-item]:hover, [data-now-item]:has(:focus-visible))
+  > :is([data-now-row], [data-now-note]) {
   background: var(--bg-3);
 }
 [data-now-item] .title,
@@ -463,7 +476,8 @@
   inset-inline-end: calc(8px + var(--now-fold-w, 0px));
 }
 [data-now] [data-now-start],
-[data-now] [data-now-pin] {
+[data-now] [data-now-pin],
+[data-now] [data-now-check] {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -483,7 +497,8 @@
     border-color var(--dur-fast) var(--ease-out);
 }
 /* The pin is a square of the Start's height, the glyph alone. */
-[data-now] [data-now-pin] {
+[data-now] [data-now-pin],
+[data-now] [data-now-check] {
   width: 22px;
   padding: 0;
   color: var(--fg-2);
@@ -492,11 +507,11 @@
   color: var(--fg-1);
 }
 :is([data-now-item]:hover, [data-now-item]:has(:focus-visible))
-  :is([data-now-start], [data-now-pin]) {
+  :is([data-now-start], [data-now-pin], [data-now-check]) {
   opacity: 1;
   pointer-events: auto;
 }
-[data-now] :is([data-now-start], [data-now-pin]):hover {
+[data-now] :is([data-now-start], [data-now-pin], [data-now-check]):hover {
   background: transparent;
   border-color: var(--fg-3);
 }

@@ -4197,10 +4197,13 @@
     <string name="nowPanelGroupByStatus">По состоянию</string>
     <string name="nowPanelGroupByTag">По метке</string>
     <string name="nowPanelGroupEarlier">ранее</string>
+    <string name="nowPanelGroupNotes">заметки</string>
     <string name="nowPanelGroupPinned">закреплённые</string>
     <string name="nowPanelGroupTasks">Группировать задачи</string>
     <string name="nowPanelNoTag">Без метки</string>
     <string name="nowPanelNoTasks">Задач пока нет</string>
+    <string name="nowPanelNoteFirstmate">Старпом</string>
+    <string name="nowPanelNoteNew">новая</string>
     <string name="nowPanelOrderNewest">Сначала новые</string>
     <string name="nowPanelOrderOldest">Сначала старые</string>
     <string name="nowPanelRowAway">вне досягаемости</string>

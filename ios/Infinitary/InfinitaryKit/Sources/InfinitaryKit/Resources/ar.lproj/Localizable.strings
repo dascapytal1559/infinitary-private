@@ -3408,10 +3408,13 @@
 "nowPanelGroupByStatus" = "حسب الحالة";
 "nowPanelGroupByTag" = "حسب الوسم";
 "nowPanelGroupEarlier" = "أقدم";
+"nowPanelGroupNotes" = "ملاحظات";
 "nowPanelGroupPinned" = "مثبّتة";
 "nowPanelGroupTasks" = "تجميع المهام";
 "nowPanelNoTag" = "بلا وسم";
 "nowPanelNoTasks" = "لا توجد مهام بعد";
+"nowPanelNoteFirstmate" = "نائب القبطان";
+"nowPanelNoteNew" = "جديدة";
 "nowPanelOrderNewest" = "الأحدث أولًا";
 "nowPanelOrderOldest" = "الأقدم أولًا";
 "nowPanelRowAway" = "خارج المتناول";

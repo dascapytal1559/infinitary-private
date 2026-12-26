@@ -80,6 +80,8 @@ extension PhoneJourney {
         XCTAssertTrue(newsletter.waitForPresence(timeout: 10), app.debugDescription)
         XCTAssertTrue(newsletter.label.contains("Write the spring newsletter"), newsletter.label)
         XCTAssertFalse(app.buttons["group-waiting"].exists, "Nothing waits on you once the photo card is answered")
+        // The sample's one note, on a finished task, lists under Notes.
+        XCTAssertTrue(app.buttons["note-sample-swap"].waitForPresence(timeout: 10), app.debugDescription)
         picture("sample-tasks")
         // A started task's record reads its Crewmate tab with no fault line.
         tapOnPhone(newsletter)

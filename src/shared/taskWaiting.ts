@@ -1,7 +1,9 @@
-import { type Card, isReadyDecision } from "./cards";
+import { wordedNoteDone } from "./cardLeave";
+import { type Card, cardPresentation, isReadyDecision } from "./cards";
 import { stepOffYou } from "./heldStep";
 import { currentLanguage } from "./i18n/current";
 import { wordSaid } from "./i18n/said";
+import type { PanelNoteRow } from "./personal/contracts";
 import { cardMerges, taskMovesOf } from "./taskMoves";
 import type { ProjectView, TaskBoard, TaskView } from "./tasks";
 
@@ -100,7 +102,58 @@ export function presentProjects(
   }));
 }
 
-export function presentBoard(board: TaskBoard, cards: readonly Card[]): TaskBoard {
+/**
+ * The open notes the Tasks panel's Notes section lists (docs/task-record.md, "Notes in Tasks"), and the phones' lists
+ * with it (`PhoneTaskList.notes`). A note put aside and a crewmate's answer waiting for Done are left out: each keeps
+ * its task's row in Waiting on you.
+ */
+export function isListedNote(card: Card, answerNotes: ReadonlySet<string | undefined>): boolean {
+  return (
+    cardPresentation(card) === "note" &&
+    card.status === "ready" &&
+    card.requiredActions === undefined &&
+    !card.ended &&
+    !card.minimized &&
+    card.awaiting === undefined &&
+    !answerNotes.has(card.id)
+  );
+}
+
+/** What the window knows of its cards that the Notes rows read: which are new, and the one on screen. */
+export type NoteViewing = { unread: readonly string[]; shown?: string | undefined };
+
+/** The Notes rows, in the order the cards came; the panel orders them by its Order choice. */
+function noteRows(
+  tasks: readonly TaskView[],
+  cards: readonly Card[],
+  { unread, shown }: NoteViewing,
+): PanelNoteRow[] {
+  const byId = new Map(tasks.map((task) => [task.id, task]));
+  const answers = new Set(tasks.map((task) => task.answerNoteId));
+  return cards
+    .filter((card) => isListedNote(card, answers))
+    .map((card) => {
+      const task = card.taskId ? byId.get(card.taskId) : undefined;
+      const done = card.noteDone && wordedNoteDone(card.noteDone);
+      return {
+        cardId: card.id,
+        title: card.title,
+        key: task?.key ?? "",
+        projectId: task?.projectId ?? "",
+        ...(task?.tags?.length ? { tags: task.tags } : {}),
+        createdAt: card.createdAt,
+        ...(unread.includes(card.id) ? { unread: true as const } : {}),
+        ...(shown === card.id ? { shown: true as const } : {}),
+        ...(done ? { done: { label: done.label, restWords: done.restWords } } : {}),
+      };
+    });
+}
+
+export function presentBoard(
+  board: TaskBoard,
+  cards: readonly Card[],
+  viewing?: NoteViewing,
+): TaskBoard & { notes?: PanelNoteRow[] } {
   const tasks = board.tasks.map((task) => presentTask(task, cards));
   // A taskless message has no record to open. This is a row projection, never a saved task.
   for (const card of cards) {
@@ -141,7 +194,13 @@ export function presentBoard(board: TaskBoard, cards: readonly Card[]): TaskBoar
       closedAt: null,
     });
   }
-  return { ...board, tasks, projects: presentProjects(board.projects, tasks) };
+  const notes = viewing ? noteRows(tasks, cards, viewing) : [];
+  return {
+    ...board,
+    tasks,
+    projects: presentProjects(board.projects, tasks),
+    ...(notes.length > 0 ? { notes } : {}),
+  };
 }
 
 /** Stable id for the presentation-only row of a card with no task. */

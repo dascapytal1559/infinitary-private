@@ -4197,10 +4197,13 @@
     <string name="nowPanelGroupByStatus">Według statusu</string>
     <string name="nowPanelGroupByTag">Według etykiety</string>
     <string name="nowPanelGroupEarlier">wcześniejsze</string>
+    <string name="nowPanelGroupNotes">notatki</string>
     <string name="nowPanelGroupPinned">przypięte</string>
     <string name="nowPanelGroupTasks">Grupuj zadania</string>
     <string name="nowPanelNoTag">Bez etykiety</string>
     <string name="nowPanelNoTasks">Nie ma jeszcze żadnych zadań</string>
+    <string name="nowPanelNoteFirstmate">Pierwszy oficer</string>
+    <string name="nowPanelNoteNew">nowa</string>
     <string name="nowPanelOrderNewest">Najnowsze najpierw</string>
     <string name="nowPanelOrderOldest">Najstarsze najpierw</string>
     <string name="nowPanelRowAway">poza zasięgiem</string>
