@@ -64,7 +64,13 @@ export function inspectScreen(root: Element, authored: ReadonlySet<string> = new
       Array.from(el.attributes).find((a) => a.name.startsWith("data-"))?.name ??
       el.classList.item(0) ??
       el.localName;
-    if (el.clientWidth && el.scrollWidth > el.clientWidth)
+    // A list page cuts a long name with an ellipsis and shows it whole on rest (ListPage.prompt.md,
+    // "A row"), so how many are cut follows what is listed, such as a new built-in runbook. Only a
+    // cut name with nowhere to read it whole is a finding.
+    const wholeOnRest =
+      el.matches("[data-list-name]") &&
+      el.closest("[title]")?.getAttribute("title") === el.textContent;
+    if (el.clientWidth && el.scrollWidth > el.clientWidth && !wholeOnRest)
       failures.push(`${key} horizontal overflow`);
     if (
       el.clientHeight &&

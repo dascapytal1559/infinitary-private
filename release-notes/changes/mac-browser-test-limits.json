@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "mac-browser-test-limits",
+      "reason": "Test-only: the Crewmate tab's scroll test states a time limit that fits a run at utility priority on a Mac, and the language sweep accepts a list name cut with its ellipsis when its whole words show on rest."
+    }
+  ]
+}
