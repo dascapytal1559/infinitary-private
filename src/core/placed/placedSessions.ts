@@ -212,6 +212,12 @@ export type PlacedSessionsOptions = {
    */
   leftRecordHome?: (taskId: string, from: string, copy: () => Promise<void>) => Promise<void>;
   /**
+   * Every word from outside a task's folder on a computer may hold
+   * (`SavedOutsideData.everyWord`), replaced there before the folder goes.
+   * Read when it is needed, as `leftRecordHome` is.
+   */
+  everyOutsideWord?: PlacedCopiesOptions["everyOutsideWord"];
+  /**
    * Where what a task's browser on a computer tells this Mac goes
    * (docs/task-browser.md, "On another computer"): its fact, its pictures
    * and what it has this Mac do once. Read when it arrives, since the
@@ -321,6 +327,7 @@ export class PlacedSessions implements PlacedWork, CrewMachines {
       awayCopyKept: (taskId) => this.host?.awayCopyKept?.(taskId),
       workHome: (taskId) => this.host?.workHome?.(taskId),
       copyRecordThere: (deviceId, task) => this.copyRecordThere(deviceId, task),
+      ...(options.everyOutsideWord ? { everyOutsideWord: options.everyOutsideWord } : {}),
       heldThere: async (deviceId) =>
         (await this.readRoster(deviceId)).tasks.map((entry) => entry.task),
       copyFolder: (deviceId, task) => this.copyFolder(deviceId, task),

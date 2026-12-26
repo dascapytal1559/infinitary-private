@@ -276,6 +276,22 @@ export class SavedOutsideData {
     });
   }
 
+  /**
+   * Every word from outside, due or not, for the files a task leaves on a
+   * computer as its folder there goes: nothing opens those again, and nothing
+   * finds the Claude client's own among them afterwards. No moment bounds it,
+   * since that computer's clock may run ahead of this one's.
+   */
+  everyWord(): OutsideDue | undefined {
+    const due = this.due();
+    return (
+      due && {
+        ...due,
+        kinds: due.kinds.map((kind) => ({ ...kind, until: Number.MAX_SAFE_INTEGER })),
+      }
+    );
+  }
+
   /** The copies tasks have on computers they left now, each followed in the ledger until it is gone there. */
   private followLeft(): ReadonlyMap<string, LeftCopy> {
     const copies = (this.options.tasksWithLeftCopies?.() ?? []).flatMap((id) =>

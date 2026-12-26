@@ -1499,7 +1499,10 @@ What it left goes by the rule this Mac's own leftover working copies follow (`do
   What its working copy holds that never merged is kept there as one commit, comes home as a bundle and is fetched onto the task's kept ref, `refs/infinitary/kept/<task>`, in the project here whose origin the copy was cloned from, the project kept on this Mac alone whose repository there it is in (`local`), or this Mac's own local workspace for one of that computer's own.
   Both sides name that origin by the address each saved, since each computer's git may rewrite the same address its own way.
   A computer not yet updated past the Infinitary rename keeps it under `refs/fm3000/kept/<task>`, and the home takes the bundle's kept ref under either name.
-  Only then is the working copy deleted there, and then the task's folder under `tasks/` (`inf:session:remove`), which the computer removes only once the conversation is closed and the working copy is gone.
+  Only then is the working copy deleted there,
+  and then the task's folder under `tasks/` (`inf:session:remove`),
+  which the computer removes only once the conversation is closed and the working copy is gone,
+  and which for a task this Mac still records the home asks for only after the words from outside in that conversation's files there are replaced ([Words from outside](task-retention.md#words-from-outside)).
   A working copy with nothing unmerged goes at once.
 - **When its work has nowhere to go here,** it stays there: no project here was cloned from where it came from, the task is one this Mac records elsewhere, whose own work owns its kept ref here, or the kept ref here already holds other work, which is never written over.
   The feed says so once each time this Mac starts, naming the copy by its task's saved branch, or by the branch it has checked out there when this Mac no longer records the task: "Mac mini keeps a leftover working copy, because its work could not be saved on this computer first: inf/blue-footer-a1b2."
