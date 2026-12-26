@@ -13,6 +13,7 @@ const SCRIPTS = [
   "affected-journeys.ts",
   "change-status.ts",
   "journey-status.ts",
+  "newer-main.ts",
   "screen-journeys.ts",
   "window-messages.ts",
 ];
