@@ -393,9 +393,8 @@ export function threadLinesFor(
         ...record,
         lines: (record.lines as { message: unknown }[]).map((entry) => ({
           ...entry,
-          message: (
-            threadLinesFor({ messages: [entry.message] }, reads) as { messages: unknown[] }
-          ).messages[0],
+          message: (threadLinesFor({ messages: [entry.message] }, reads) as { messages: unknown[] })
+            .messages[0],
         })),
       };
     return value;
