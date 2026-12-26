@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "windows-peak-line-test-words",
+      "reason": "Test-only: the Windows heavy-run test expects the peak line's current words, which name any simulator or machine the run's task started during the run."
+    }
+  ]
+}
