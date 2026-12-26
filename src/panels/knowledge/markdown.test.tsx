@@ -8,11 +8,23 @@ import { Markdown } from "./markdown";
 // renderer that passes no raw HTML". The captain then asked for headings in it:
 // "a markdown format for overview so we can have heading detail heading
 // detail", and for a runbook's guide, drawn by the same renderer: "i expect
-// runbook to render markdown for Guide". Two rules hold for any body:
+// runbook to render markdown for Guide", then for its other files: "ensure md
+// are rendered where appropraite". Two rules hold for any body:
 // - nothing it says becomes page markup beyond those elements;
 // - drawing it loses none of its words.
 
 const drawn = (source: string) => renderToStaticMarkup(<Markdown source={source} />);
+/** A runbook's file, whose page takes links into `docs/` and refuses the rest. */
+const asFile = (source: string) =>
+  renderToStaticMarkup(
+    <Markdown
+      source={source}
+      file
+      link={(address, words) =>
+        address.startsWith("docs/") ? <a href={address}>{words}</a> : null
+      }
+    />,
+  );
 const inside = (markup: string) => `<div class="fm-kb-md">${markup}</div>`;
 
 const SEED = 0x1214;
@@ -44,6 +56,7 @@ const TOKENS = [
   "\n> ",
   "---\nname: ",
   "* ",
+  "*",
   "3. ",
   "**",
   "`",
@@ -210,7 +223,7 @@ describe("a rule's drawn body", () => {
   it("runs a file's wrapped lines on, with a mark that wraps too, and keeps its paragraphs", () => {
     const source =
       "Read each order, and **flag\none** with no address.\n\n- Pack the prints\n  flat.\n- Then rest.";
-    expect(renderToStaticMarkup(<Markdown source={source} joined />)).toBe(
+    expect(renderToStaticMarkup(<Markdown source={source} file />)).toBe(
       inside(
         "<p>Read each order, and <strong>flag one</strong> with no address.</p>" +
           "<ul><li>Pack the prints flat.</li><li>Then rest.</li></ul>",
@@ -218,14 +231,44 @@ describe("a rule's drawn body", () => {
     );
   });
 
-  it("turns no body into other markup and drops none of its words", () => {
+  it("draws a file's links, italics and dividers, and keeps other uses of their marks", () => {
+    expect(
+      asFile(
+        [
+          "*Source:* [the `STRATEGY.md` page](docs/strategy_(2).md), *under **Taste***.",
+          "---",
+          "",
+          "- Raw notes: [posts](kun-sources/posts.md), `a*b*c`, src/*.ts and *.md",
+          "- 2 * 3 * 4, ![a chart](docs/chart.png)",
+        ].join("\n"),
+      ),
+    ).toBe(
+      inside(
+        '<p><em>Source:</em> <a href="docs/strategy_(2).md">the <code>STRATEGY.md</code> page</a>, ' +
+          "<em>under <strong>Taste</strong></em>.</p><hr/>" +
+          "<ul><li>Raw notes: [posts](kun-sources/posts.md), <code>a*b*c</code>, src/*.ts and *.md</li>" +
+          "<li>2 * 3 * 4, ![a chart](docs/chart.png)</li></ul>",
+      ),
+    );
+  });
+
+  it("keeps a rule's links, single stars and dashes as its writer typed them", () => {
+    expect(drawn("*Never* open [this](docs/orders.md).\n\n---")).toBe(
+      inside("<p>*Never* open [this](docs/orders.md).</p><p>---</p>"),
+    );
+  });
+
+  it.each([
+    ["a rule", drawn, /^$/],
+    ["a file", asFile, /^<(?:\/?em|hr\/)>$/],
+  ])("turns no body of %s into other markup and drops none of its words", (_kind, draw, also) => {
     const next = seededRandom(SEED);
     for (let run = 0; run < CASES; run++) {
       const source = bodyOf(next);
-      const markup = drawn(source);
+      const markup = draw(source);
       const label = `seed ${SEED} run ${run}: ${JSON.stringify(source)}`;
       expect(
-        (markup.match(/<[^>]*>/g) ?? []).filter((tag) => !ALLOWED.test(tag)),
+        (markup.match(/<[^>]*>/g) ?? []).filter((tag) => !ALLOWED.test(tag) && !also.test(tag)),
         label,
       ).toEqual([]);
       expect(letters(shown(markup)), label).toBe(letters(source));

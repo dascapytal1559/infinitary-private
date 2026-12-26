@@ -136,7 +136,7 @@ A profile holding only those records can open Knowledge.
 
 One inspector for all tabs, showing the one selected thing; with nothing selected it says "Select a concept, a connection or a finding to read it here."
 
-- **Its head**: an uppercase micro label naming what it is (`CONCEPT`, `FINDING · REVISION 2`, `FINDING · REVISION 1 OF 2` for an earlier one, `RECORDED CLAIM`, `READ TOGETHER · NOT A CLAIM`), the name or statement in `--text-md` `--fg-1` weight 500 as the shown revision says it, and for a finding or a claim its status chip at once - an `Earlier revision` chip in its place while an earlier revision is shown, since a status is the current revision's.
+- **Its head**: an uppercase micro label naming what it is (`CONCEPT`, `FINDING · REVISION 2`, `FINDING · REVISION 1 OF 2` for an earlier one, `RECORDED CLAIM`, `READ TOGETHER · NOT A CLAIM`), the name or statement in `--text-md` `--fg-1` weight 500 as the shown revision says it (a statement of several lines heads with its first, the rest drawn under it as a rule's body is), and for a finding or a claim its status chip at once - an `Earlier revision` chip in its place while an earlier revision is shown, since a status is the current revision's.
 - **Its sections**: Overview, Evidence, History and Used in, small text tabs as the browser's own; Overview first each time something new is selected.
 - **Overview**:
   - A concept: its explanation, "Also found as" with its aliases, Connected ideas (each other concept, the predicate or "read together" and the reason), and Supporting findings (each finding about it with its status), each row opening that thing.

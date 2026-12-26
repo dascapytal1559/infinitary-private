@@ -1,12 +1,23 @@
 import { fileSizeWords } from "@shared/attachments";
 import * as m from "@shared/i18n/messages.generated";
+import { isSafeCardHref, OPEN_EXTERNAL_HREF_MAX, splitCardBodyUrls } from "@shared/linkify";
 import { viewableType } from "@shared/viewableFiles";
-import { type CSSProperties, useEffect, useMemo, useRef, useState } from "react";
+import {
+  type CSSProperties,
+  type MouseEvent,
+  type ReactNode,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
+import { Markdown } from "../../../panels/knowledge/markdown";
 import { Button } from "../design/core/Button";
 import { fileTree } from "./fileTree";
 import { EntryHead, useCloseShown } from "./ListPage";
 import { FolderTree } from "./ListTree";
 import { LABEL_GAP, ROW_GAP, SETTINGS_QUIET_TEXT, SettingError } from "./settingRows";
+import "../../../panels/knowledge/browser.css";
 
 /** No runbook file loads as a page: even HTML, SVG and panel source open as plain text. */
 async function readFile(
@@ -112,8 +123,73 @@ function useFile(id: string | undefined, path: string) {
   return file;
 }
 
-/** A file's words, or its picture as an image. */
+/** An address in a file's Markdown, opened in the default browser through the app's opener. */
+function FileLink({ address, children }: { address: string; children: ReactNode }) {
+  // A middle press fires auxclick, never click; left alone, the window-open
+  // handler takes it, which opens only github.com.
+  const open = (event: MouseEvent) => {
+    if (event.button > 1) return;
+    event.preventDefault();
+    if (!event.nativeEvent.isTrusted) return;
+    void window.infinitary.app.openExternal(address).catch(() => {});
+  };
+  return (
+    <a
+      href={address}
+      onClick={open}
+      onAuxClick={open}
+      style={{ color: "var(--accent)", textDecoration: "underline", textUnderlineOffset: 2 }}
+    >
+      {children}
+    </a>
+  );
+}
+
+/**
+ * A Markdown file, drawn: a runbook's guide, another of its files, or a page of
+ * an automation's notes. A link the app's opener would refuse, such as one to
+ * a file beside it, stays as written.
+ */
+export function FileMarkdown({ source }: { source: string }) {
+  return (
+    <Markdown
+      source={source}
+      file
+      say={(text) =>
+        splitCardBodyUrls(text).map((part, at) =>
+          part.type === "url" ? (
+            // biome-ignore lint/suspicious/noArrayIndexKey: the parts are split whole from one text
+            <FileLink key={at} address={part.value}>
+              {part.value}
+            </FileLink>
+          ) : (
+            part.value
+          ),
+        )
+      }
+      link={(address, words) =>
+        address.length <= OPEN_EXTERNAL_HREF_MAX && isSafeCardHref(address) ? (
+          <FileLink address={address}>{words}</FileLink>
+        ) : null
+      }
+    />
+  );
+}
+
+/** A file's words, drawn where they are Markdown and as written elsewhere, or its picture as an image. */
 function FileContent({ path, shown }: { path: string; shown: Shown }) {
+  if ("text" in shown && /\.(?:md|markdown)$/i.test(path))
+    return (
+      <div
+        // biome-ignore lint/a11y/noNoninteractiveTabindex: Tab reaches the words, to copy them
+        tabIndex={0}
+        data-runbook-reader=""
+        dir="auto"
+        style={DRAWN}
+      >
+        <FileMarkdown source={shown.text} />
+      </div>
+    );
   return "src" in shown ? (
     <img src={shown.src} alt={path} style={PICTURE} />
   ) : (
@@ -248,6 +324,9 @@ function PersonalFile({ path, onClose }: { path: string; onClose: () => void }) 
 }
 
 const PICTURE: CSSProperties = { display: "block", maxWidth: "100%" };
+
+/** A runbook's Markdown, no wider than reads well, its words selectable to copy. */
+export const DRAWN: CSSProperties = { maxWidth: "66ch", userSelect: "text" };
 
 const TEXT: CSSProperties = {
   margin: 0,

@@ -8,3 +8,11 @@
 ## Taste
 
 - Hide the machinery: expose as few concepts as possible beyond the first mate and settings.
+  *Source:* [the upstream strategy](https://github.com/infinitary-labs/infinitary-apps/blob/main/STRATEGY.md), under **Principles**.
+
+---
+
+## Sources
+
+- Posts, read 2026-12-20: https://x.com/kunchenguid
+- Raw notes: [posts](kun-sources/posts.md)

@@ -180,8 +180,15 @@ The words sit in `direction_words`, one row per revision that kept them, beside 
 
 The body is drawn by the Knowledge panel's own renderer (`src/panels/knowledge/markdown.tsx`), which makes only those elements, quotes and code blocks, and React text nodes, so HTML in a body shows as the text it is and no character of it is run; a mark that does not pair stays as written.
 A line of one to six `#`, a space and words is a heading, so a long rule reads as sections, each heading over its detail: the rule's title is the inspector's `h3`, so `#` draws as `h4`, `##` as `h5`, and `###` or deeper as `h6`.
-It has no links, images or raw HTML: each shows as its file writes it.
-Settings → Runbooks draws a runbook's guide with the same renderer; a guide is a file whose lines are wrapped by hand, so there the lines of a paragraph join (`joined`), where a rule's stay apart as the captain broke them, and front matter shows as a code block.
+A rule has no links, italics, dividers, images or raw HTML: each shows as its writer typed it, since a `*` in a rule is as often a file pattern as an italic.
+The same renderer draws Markdown files in Settings (`FileMarkdown`, `src/renderer/src/settings/RunbookFiles.tsx`).
+Those are a runbook's guide and its other Markdown files in Runbooks, and a rule's saved notes in Automation.
+A file (`file`) differs from a rule's body in three ways.
+Its lines are wrapped by hand, so the lines of a paragraph join, where a rule's stay apart as the captain broke them.
+Its front matter shows as a code block.
+Its links, `*italics*` and dividers draw.
+A link or a bare address opens in the default browser where the app's opener takes it (`isSafeCardHref`, `src/shared/linkify.ts`).
+Any other link, such as one to a file beside it, stays as written, as images and raw HTML do.
 
 ### Kept until a task is done
 
@@ -389,6 +396,7 @@ The arrows walk the concepts by name and select each, Enter or a click opens it 
 
 Concepts and Findings read the same collection as the graph, each with Find.
 The inspector reads the selected entry (a claim through its finding, a read-together link through the concept that declares it) in four sections: Overview, Evidence, History and Used in.
+A finding whose statement runs past one line is headed by its first line, with the rest drawn under it as a rule's body is.
 It reads an earlier revision too: History's Read revision N opens one, and so does a task record's Knowledge used row (below), and Overview then leads with how it compares to the current revision - what it says, where it holds or its explanation, its kept sources, and the current standing - beside Show the current revision.
 The selection keeps the revision it reads (`Selection.revision`, `src/panels/knowledge/place.ts`), so paging away and back finds the same one.
 Enter on a row opens it and leaves the keyboard on the row, as on every list page; a selection on the graph puts it on the inspector's section.

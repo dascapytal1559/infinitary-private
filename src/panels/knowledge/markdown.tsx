@@ -3,17 +3,19 @@ import { Fragment, type ReactNode } from "react";
 
 /**
  * A rule's body (docs/knowledge.md, "A readable rule and its full record") or
- * a runbook's guide (docs/runbooks.md, "In Settings"), drawn: headings,
- * paragraphs, bulleted and numbered lists, quotes, code blocks, **bold**,
- * `code` and tables. Every character of the source becomes a text node or one
- * of those elements, so HTML in a body shows as the text it is, and a mark
- * that does not pair stays as written.
+ * a runbook's guide or other Markdown file (docs/runbooks.md, "In Settings"),
+ * drawn: headings, paragraphs, bulleted and numbered lists, quotes, code
+ * blocks, **bold**, `code` and tables, and in a file also links, *italics* and
+ * dividers. Every character of the source becomes a text node or one of those
+ * elements, so HTML in a body shows as the text it is, and a mark that does not
+ * pair stays as written.
  */
 
 type Inline =
   | { type: "text"; text: string }
   | { type: "code"; text: string }
-  | { type: "bold"; children: Inline[] };
+  | { type: "bold" | "italic"; children: Inline[] }
+  | { type: "link"; address: string; children: Inline[] };
 
 /** An item's lines and the lists inside it, in the order the source has them. */
 type Item = { value: number | null; body: (string | Block)[] };
@@ -23,6 +25,7 @@ type Block =
   | { type: "paragraph"; lines: string[] }
   | { type: "list"; ordered: boolean; items: Item[] }
   | { type: "quote"; blocks: Block[] }
+  | { type: "divider" }
   | { type: "code"; text: string }
   | { type: "table"; head: string[]; rows: string[][] };
 
@@ -44,6 +47,8 @@ const FENCE = /^([ \t]*)(`{3,}|~{3,})[^`]*$/;
  * wrote could hold enough of them to run the window out of stack.
  */
 const QUOTE = /^ {0,3}>(?: {0,4}>)* ?(.*)$/;
+/** A divider's line: three or more of one mark, with or without spaces between them. */
+const DIVIDER = /^ {0,3}([-*_])(?:[ \t]*\1){2,}[ \t]*$/;
 /** The first line inside front matter: a key and its colon. */
 const KEY = /^[\w-]+:(?:\s|$)/;
 
@@ -115,7 +120,7 @@ function frontMatter(lines: readonly string[]): { block: Block; next: number } |
 function list(
   lines: readonly string[],
   from: number,
-  joined: boolean,
+  file: boolean,
 ): { block: Block; next: number } {
   const first = ITEM.exec(lines[from] as string) as RegExpExecArray;
   const indent = (first[1] as string).length;
@@ -133,14 +138,14 @@ function list(
       });
       at += 1;
     } else if (item && found && (found[1] as string).length > indent) {
-      const inner = list(lines, at, joined);
+      const inner = list(lines, at, file);
       item.body.push(inner.block);
       at = inner.next;
     } else if (item && !found && line.trim() && indentOf(line) > indent) {
       const code = fenced(lines, at);
       const last = item.body.length - 1;
       if (code) item.body.push(code.block);
-      else if (joined && typeof item.body[last] === "string") item.body[last] += ` ${line.trim()}`;
+      else if (file && typeof item.body[last] === "string") item.body[last] += ` ${line.trim()}`;
       else item.body.push(line.trim());
       at = code?.next ?? at + 1;
     } else break;
@@ -148,13 +153,13 @@ function list(
   return { block: { type: "list", ordered, items }, next: at };
 }
 
-export function blocks(source: string, joined = false): Block[] {
+export function blocks(source: string, file = false): Block[] {
   const lines = source.replace(/\r\n?/g, "\n").split("\n");
   const out: Block[] = [];
   let paragraph: string[] = [];
   const flush = () => {
     if (paragraph.length)
-      out.push({ type: "paragraph", lines: joined ? [paragraph.join(" ")] : paragraph });
+      out.push({ type: "paragraph", lines: file ? [paragraph.join(" ")] : paragraph });
     paragraph = [];
   };
   let at = 0;
@@ -176,14 +181,18 @@ export function blocks(source: string, joined = false): Block[] {
         quoted.push(found[1] as string);
         at += 1;
       }
-      out.push({ type: "quote", blocks: blocks(quoted.join("\n"), joined) });
+      out.push({ type: "quote", blocks: blocks(quoted.join("\n"), file) });
     } else if (heading?.[2]) {
       flush();
       out.push({ type: "heading", level: (heading[1] as string).length, text: heading[2] });
       at += 1;
+    } else if (file && DIVIDER.test(line)) {
+      flush();
+      out.push({ type: "divider" });
+      at += 1;
     } else if (ITEM.test(line)) {
       flush();
-      const found = list(lines, at, joined);
+      const found = list(lines, at, file);
       out.push(found.block);
       at = found.next;
     } else if (startsTable(lines, at)) {
@@ -205,18 +214,31 @@ export function blocks(source: string, joined = false): Block[] {
   return out;
 }
 
-/** Code spans first, then bold around what is left; anything unpaired is text. */
-export function inline(source: string): Inline[] {
+const CODE = /`([^`]+)`/g;
+/**
+ * A code span, or a link: its words, which may hold code, then its address,
+ * which may hold a pair of brackets. An image's `!` keeps it as written.
+ */
+const CODE_OR_LINK = /`([^`]+)`|(?<!!)\[((?:`[^`]+`|[^[\]`])+)\]\(((?:[^\s()]|\([^\s()]*\))+)\)/g;
+
+/** Code spans and a file's links first, then bold and a file's italics around what is left; anything unpaired is text. */
+export function inline(source: string, file = false): Inline[] {
   const parts: Inline[] = [];
-  const code = /`([^`]+)`/g;
   let last = 0;
-  for (const found of source.matchAll(code)) {
+  for (const found of source.matchAll(file ? CODE_OR_LINK : CODE)) {
     parts.push({ type: "text", text: source.slice(last, found.index) });
-    parts.push({ type: "code", text: found[1] as string });
+    if (found[1] !== undefined) parts.push({ type: "code", text: found[1] });
+    else
+      parts.push({
+        type: "link",
+        address: found[3] as string,
+        children: inline(found[2] as string, file),
+      });
     last = found.index + found[0].length;
   }
   parts.push({ type: "text", text: source.slice(last) });
-  return bolded(parts.filter((part) => part.type !== "text" || part.text));
+  const marked = bolded(parts.filter((part) => part.type !== "text" || part.text));
+  return file ? slanted(marked) : marked;
 }
 
 /** Pair `**` marks across text parts; the code between a pair goes inside the bold. */
@@ -248,37 +270,106 @@ function bolded(parts: Inline[]): Inline[] {
   return out;
 }
 
+/**
+ * Pair single `*` marks around words that they touch, inside bold too. The
+ * mark must meet a letter, a digit or a sentence's own punctuation on its
+ * inner side, so the `*` of `2 * 3` or `src/*.ts` stays as written.
+ */
+function slanted(parts: readonly Inline[]): Inline[] {
+  const tokens: (Inline | { type: "mark"; opens: boolean; closes: boolean })[] = [];
+  parts.forEach((part, at) => {
+    if (part.type !== "text") {
+      tokens.push(part.type === "bold" ? { ...part, children: slanted(part.children) } : part);
+      return;
+    }
+    let last = 0;
+    for (const found of part.text.matchAll(/(?<!\*)\*(?!\*)/g)) {
+      // Beside code, a link or bold, a mark touches words.
+      const before = part.text[found.index - 1] ?? (at > 0 ? "x" : " ");
+      const after = part.text[found.index + 1] ?? (at < parts.length - 1 ? "x" : " ");
+      tokens.push({ type: "text", text: part.text.slice(last, found.index) });
+      tokens.push({
+        type: "mark",
+        opens: /[\p{L}\p{N}"'“‘(]/u.test(after) && !/[\p{L}\p{N}\\]/u.test(before),
+        closes: /[\p{L}\p{N}"'”’).,:;!?…]/u.test(before) && !/[\p{L}\p{N}]/u.test(after),
+      });
+      last = found.index + 1;
+    }
+    tokens.push({ type: "text", text: part.text.slice(last) });
+  });
+  const closes = (one: (typeof tokens)[number]) => one.type === "mark" && one.closes;
+  // Past the last closing mark no search starts, so a file of opening marks costs one pass.
+  const last = tokens.findLastIndex(closes);
+  const out: Inline[] = [];
+  for (let at = 0; at < tokens.length; at += 1) {
+    const token = tokens[at] as (typeof tokens)[number];
+    if (token.type !== "mark") {
+      if (token.type !== "text" || token.text) out.push(token);
+      continue;
+    }
+    if (!token.opens || at >= last) out.push({ type: "text", text: "*" });
+    else {
+      const close = tokens.findIndex((next, index) => index > at && closes(next));
+      const inside = tokens
+        .slice(at + 1, close)
+        .map((one) => (one.type === "mark" ? { type: "text" as const, text: "*" } : one));
+      out.push({ type: "italic", children: inside });
+      at = close;
+    }
+  }
+  return out;
+}
+
 /** How a run of plain text is drawn, such as with its task keys linked. */
 type Say = (text: string) => ReactNode;
+/** How a file's link is drawn: null keeps it as written. */
+type Link = (address: string, words: ReactNode) => ReactNode | null;
+type Look = { say: Say; file: boolean; link: Link };
 
-function drawn(parts: readonly Inline[], say: Say): ReactNode[] {
+function drawn(parts: readonly Inline[], look: Look): ReactNode[] {
   return parts.map((part, index) => {
-    if (part.type === "text") return <Fragment key={index}>{say(part.text)}</Fragment>;
+    if (part.type === "text") return <Fragment key={index}>{look.say(part.text)}</Fragment>;
     if (part.type === "code") return <code key={index}>{part.text}</code>;
-    return <strong key={index}>{drawn(part.children, say)}</strong>;
+    // A link's words draw no link of their own: one inside another is no HTML.
+    const words = drawn(
+      part.children,
+      part.type === "link" ? { ...look, say: (text) => text } : look,
+    );
+    if (part.type === "link")
+      return (
+        <Fragment key={index}>
+          {look.link(part.address, words) ?? (
+            <>
+              [{words}]({part.address})
+            </>
+          )}
+        </Fragment>
+      );
+    if (part.type === "bold") return <strong key={index}>{words}</strong>;
+    return <em key={index}>{words}</em>;
   });
 }
 
 /** Lines kept apart as the source wrote them. */
-function spoken(lines: readonly string[], say: Say): ReactNode[] {
+function spoken(lines: readonly string[], look: Look): ReactNode[] {
   return lines.flatMap((line, index) => [
     ...(index > 0 ? [<br key={`br${index}`} />] : []),
-    <Fragment key={index}>{drawn(inline(line), say)}</Fragment>,
+    <Fragment key={index}>{drawn(inline(line, look.file), look)}</Fragment>,
   ]);
 }
 
-function content(body: Item["body"], say: Say): ReactNode[] {
+function content(body: Item["body"], look: Look): ReactNode[] {
   const out: ReactNode[] = [];
   let lines: string[] = [];
   const flush = () => {
-    if (lines.length) out.push(<Fragment key={out.length}>{spoken(lines, say)}</Fragment>);
+    if (lines.length) out.push(<Fragment key={out.length}>{spoken(lines, look)}</Fragment>);
     lines = [];
   };
   for (const part of body) {
     if (typeof part === "string") lines.push(part);
     else {
       flush();
-      out.push(block(part, out.length, say));
+      out.push(block(part, out.length, look));
     }
   }
   flush();
@@ -291,12 +382,13 @@ function content(body: Item["body"], say: Say): ReactNode[] {
  */
 const HEADINGS = ["h4", "h5", "h6"] as const;
 
-function block(node: Block, key: number, say: Say): ReactNode {
+function block(node: Block, key: number, look: Look): ReactNode {
   if (node.type === "heading") {
     const Tag = HEADINGS[Math.min(node.level, HEADINGS.length) - 1] as (typeof HEADINGS)[number];
-    return <Tag key={key}>{drawn(inline(node.text), say)}</Tag>;
+    return <Tag key={key}>{drawn(inline(node.text, look.file), look)}</Tag>;
   }
-  if (node.type === "paragraph") return <p key={key}>{spoken(node.lines, say)}</p>;
+  if (node.type === "paragraph") return <p key={key}>{spoken(node.lines, look)}</p>;
+  if (node.type === "divider") return <hr key={key} />;
   if (node.type === "code")
     return (
       <pre key={key}>
@@ -305,7 +397,7 @@ function block(node: Block, key: number, say: Say): ReactNode {
     );
   if (node.type === "quote")
     return (
-      <blockquote key={key}>{node.blocks.map((inner, at) => block(inner, at, say))}</blockquote>
+      <blockquote key={key}>{node.blocks.map((inner, at) => block(inner, at, look))}</blockquote>
     );
   if (node.type === "table") {
     const width = Math.max(node.head.length, ...node.rows.map((row) => row.length));
@@ -315,7 +407,7 @@ function block(node: Block, key: number, say: Say): ReactNode {
         <thead>
           <tr>
             {across.map((column) => (
-              <th key={column}>{drawn(inline(node.head[column] ?? ""), say)}</th>
+              <th key={column}>{drawn(inline(node.head[column] ?? "", look.file), look)}</th>
             ))}
           </tr>
         </thead>
@@ -323,7 +415,7 @@ function block(node: Block, key: number, say: Say): ReactNode {
           {node.rows.map((row, index) => (
             <tr key={index}>
               {across.map((column) => (
-                <td key={column}>{drawn(inline(row[column] ?? ""), say)}</td>
+                <td key={column}>{drawn(inline(row[column] ?? "", look.file), look)}</td>
               ))}
             </tr>
           ))}
@@ -333,7 +425,7 @@ function block(node: Block, key: number, say: Say): ReactNode {
   }
   const items = node.items.map((item, index) => (
     <li key={index} {...(item.value === null ? {} : { value: item.value })}>
-      {content(item.body, say)}
+      {content(item.body, look)}
     </li>
   ));
   return node.ordered ? <ol key={key}>{items}</ol> : <ul key={key}>{items}</ul>;
@@ -342,18 +434,23 @@ function block(node: Block, key: number, say: Say): ReactNode {
 export function Markdown({
   source,
   say = (text) => text,
-  joined = false,
+  file = false,
+  link = () => null,
 }: {
   source: string;
   say?: Say;
   /**
-   * For words written as a file, such as a guide, whose lines break where
-   * their author's editor wrapped them: a paragraph's or an item's lines run
-   * on. A rule's lines stay apart, as its writer typed them.
+   * For words written as a file, such as a guide: a paragraph's or an item's
+   * lines run on, since they break where their author's editor wrapped them,
+   * and links, italics and dividers draw. A rule's lines stay apart, as its
+   * writer typed them, and so do its marks: a `*` there is as often a file
+   * pattern as an italic.
    */
-  joined?: boolean;
+  file?: boolean;
+  link?: Link;
 }) {
+  const look = { say, file, link };
   return (
-    <div className="fm-kb-md">{blocks(source, joined).map((node, at) => block(node, at, say))}</div>
+    <div className="fm-kb-md">{blocks(source, file).map((node, at) => block(node, at, look))}</div>
   );
 }

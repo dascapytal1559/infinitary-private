@@ -28,7 +28,8 @@ Every runbook outside a project, on every computer, unfolds its files as a tree 
 The tree's label is Files, or Files on the computer's name on a controlling computer, and on a page with one side the tree stands on the runbook's page under that label.
 A controlling computer has no View, since the list stands in its place, and its Open folder shows the personal folder's files where the button is, in the overview.
 The first mate selects any runbook Settings lists, built-in, added or your own, by its manifest id, or uses the personal runbooks root, lists relative names, and checks each component against its directory's entries on every read.
-It skips links and sends a plain file in pieces; the window displays pictures as images and source, including HTML, as text.
+It skips links and sends a plain file in pieces; the window displays pictures as images, a Markdown file (`.md` or `.markdown`) drawn as the guide is, and other source, including HTML, as text.
+A file's Markdown marks are read in View's copy; a controlling computer, which has no View, shows the drawn file alone.
 A controlling window paired with an older first mate still names the computer that can open the folder.
 Open Runbooks and Open your runbooks folder are commands without default keys.
 Open Runbooks puts focus on the list's Tab stop row, or on Back where a narrow window shows the open runbook in the list's place; Open your runbooks folder closes any open runbook and empties Find so the overview shows, in a narrow window too, then presses its Open folder (`openListOverview`, `ListPage.tsx`).

@@ -14,11 +14,13 @@ import { focusOn, pressKey, typeInto } from "./windowKeys";
  * A rule's notes in Settings → Automation, by keys (docs/automation.md, "A
  * rule's notes"; docs/keyboard.md, "A new feature"). The captain's ask: every
  * automation rule keeps limited-size learning notes that its runs change, so
- * later runs are faster; the captain reads, edits and clears them.
+ * later runs are faster; the captain reads, edits and clears them. A later
+ * ask: a Markdown page read in Settings is drawn, never shown as its marks.
  *
  * - Promised result: the Notes tab shows the page a crewmate wrote; edited and
  *   saved by keys it becomes the next version; Earlier versions opens by
- *   Enter and lists both versions with who wrote each; Clear notes by Enter
+ *   Enter and lists both versions with who wrote each, their Markdown drawn as
+ *   a heading and list items while the field keeps it as typed; Clear notes by Enter
  *   saves an empty version and the field empties; each save leaves one
  *   Activity line naming the captain.
  * - Data: one daily rule saved through the core's own `Scheduler` before the
@@ -30,9 +32,12 @@ import { focusOn, pressKey, typeInto } from "./windowKeys";
  */
 
 const AUDIT = "Nightly session audit";
-const LEARNED =
-  "- 2026-11-12: The audit reads sessions from the app's own record; the folder scan finds nothing.";
-const ADDED = "- 2026-11-13: Memory warnings are already filed; do not file them again.";
+const HEADING = "How the audit is done";
+const FOUND =
+  "2026-11-12: The audit reads sessions from the app's own record; the folder scan finds nothing.";
+const FILED = "2026-11-13: Memory warnings are already filed; do not file them again.";
+const LEARNED = `## ${HEADING}\n\n- ${FOUND}`;
+const ADDED = `- ${FILED}`;
 
 /** Who wrote a version, as Earlier versions ends its line: the words after its date. */
 function writer(words: (values: { version: string; date: string }) => string): string {
@@ -85,9 +90,10 @@ test("a rule's notes are edited, saved, read back and cleared in Settings by key
     const earlier = tab.locator("[data-automation-notes-earlier] summary");
     await pressKey(earlier, "Enter");
     const version = (n: number) => tab.locator(`[data-automation-notes-version="${n}"]`);
-    await expect(version(2)).toContainText(`${LEARNED}\n${ADDED}`);
+    await expect(version(2).getByRole("heading", { name: HEADING, exact: true })).toBeVisible();
+    await expect(version(2).getByRole("listitem")).toHaveText([FOUND, FILED]);
     await expect(version(2)).toContainText(writer(m.settingsAutomationNotesByYou));
-    await expect(version(1)).toContainText(LEARNED);
+    await expect(version(1).getByRole("listitem")).toHaveText([FOUND]);
     await expect(version(1)).toContainText(writer(m.settingsAutomationNotesByCrew));
 
     await pressKey(tab.locator("[data-automation-notes-clear]"), "Enter");

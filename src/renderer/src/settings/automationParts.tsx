@@ -226,19 +226,20 @@ const FILTER_LABELS: Record<string, (() => string) | undefined> = {
   "discord/mentioned/server": m.settingsAutomationFilterDiscordServer,
 };
 
+/** The box a rule's saved words are read in. */
+export const WORDS_BOX = {
+  padding: "8px 10px",
+  background: "var(--bg-2)",
+  border: "1px solid var(--line-1)",
+  borderRadius: "var(--radius-s)",
+} as const;
+
 /** The prompt exactly as Firstmate gets it. */
 export function PromptBox({ prompt, preview = false }: { prompt: string; preview?: boolean }) {
   return (
     <div
       {...(preview ? { "data-automation-preview-prompt": "" } : {})}
-      style={{
-        color: "var(--fg-2)",
-        whiteSpace: "pre-wrap",
-        padding: "8px 10px",
-        background: "var(--bg-2)",
-        border: "1px solid var(--line-1)",
-        borderRadius: "var(--radius-s)",
-      }}
+      style={{ ...WORDS_BOX, color: "var(--fg-2)", whiteSpace: "pre-wrap" }}
     >
       {prompt}
     </div>

@@ -20,6 +20,7 @@ import {
   type ReactNode,
   useContext,
 } from "react";
+import { Markdown } from "./markdown";
 import * as m from "./messages.generated";
 import { SECTIONS, type Section, type Selection } from "./place";
 import {
@@ -327,6 +328,8 @@ export function Inspector({
     />
   );
   const title = connection ? connectionSentence(connection) : entry.title;
+  // A finding may state its claim as a list, which a heading would run into one line.
+  const [heading = "", ...under] = title.split("\n");
   const standing = connection?.kind === "claim" ? connection.standing : entry.standing;
   // An earlier revision reads as it was; where it stands is the current one's.
   const earlier = entry.revision < entry.current;
@@ -810,8 +813,11 @@ export function Inspector({
       {back}
       <div className="fm-kb-eyebrow">{eyebrowOf(selection, entry)}</div>
       <h3 className="fm-kb-heading" data-knowledge-heading="">
-        <Words text={title} />
+        <Words text={heading} />
       </h3>
+      {under.length > 0 ? (
+        <Markdown source={under.join("\n")} say={(text) => <Words text={text} />} />
+      ) : null}
       {earlier ? (
         <span className="fm-kb-chip" data-knowledge-earlier="">
           {m.knowledgePanelEarlierRevision()}

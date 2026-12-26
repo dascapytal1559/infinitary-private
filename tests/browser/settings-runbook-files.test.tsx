@@ -1,7 +1,6 @@
 import { expect, test } from "vitest";
 import { page, userEvent } from "vitest/browser";
-import janeStreetVp from "../fixtures/persona-runbook/personas/skills/persona/personas/jane-street-vp.md?raw";
-import kun from "../fixtures/persona-runbook/personas/skills/persona/personas/kun.md?raw";
+import manifest from "../fixtures/persona-runbook/personas/runbook.json?raw";
 import { fakeBridge } from "./bridge";
 import { seededHome } from "./freshHome";
 import { openSize, openWindow } from "./window";
@@ -18,7 +17,8 @@ import { openSize, openWindow } from "./window";
 // files unfold as a tree under the runbook's row, files before folders, a folder holding only one
 // folder sharing its row, and a picked file shows read only in place of the runbook's page. In a
 // window on another computer, Open folder lists the personal folder with the same tree.
-// The guide in the same entry: "i expect runbook to render markdown for Guide".
+// The guide in the same entry: "i expect runbook to render markdown for Guide"; then every
+// Markdown file: "thoroughly go through our forked settings pages to ensure md are rendered".
 // The app's 128 px icon, which the seed puts in the runbook as its picture.
 const PICTURE = "icon.png";
 /** The rows of the Persona registry's tree, in the order they stand. */
@@ -54,11 +54,18 @@ test("a runbook of the captain's own draws its guide, unfolds its files under it
   // The Files list has left the runbook's page, and View stays on it.
   expect(document.querySelector("[data-list-entry] [data-list-child]")).toBeNull();
   await expect.element(page.getByRole("button", { name: "View Persona registry" })).toBeVisible();
+  bridge.answer("inf:app:open-external", { ok: true });
   await readsAs(
     "skills/persona/personas/kun.md",
-    kun,
     "Persona registry / skills / persona / personas",
+    drawsPersona,
   );
+  expect(bridge.requests("inf:app:open-external")).toEqual([[STRATEGY], [POSTS]]);
+  // A file that is not Markdown keeps every character, in place of the page as the others are.
+  await readsAs("runbook.json", "Persona registry", (shown) => {
+    expect(shown.tagName).toBe("PRE");
+    expect(shown.textContent).toBe(manifest);
+  });
   await showsPicture(PICTURE, 128);
 
   const home = useShellStore.getState().thisMac;
@@ -82,8 +89,11 @@ test("a runbook of the captain's own draws its guide, unfolds its files under it
     .not.toBeInTheDocument();
   await readsAs(
     "skills/persona/personas/jane-street-vp.md",
-    janeStreetVp,
     "Persona registry / skills / persona / personas",
+    (shown) => {
+      expect(words(shown, "h4")).toEqual(["Jane Street VP"]);
+      expect(words(shown, "strong")).toEqual(["Also called:", "Who:", "Use for:", "Last checked:"]);
+    },
   );
 
   // Esc from the runbook's row closes it, and its overview holds Open folder.
@@ -92,9 +102,8 @@ test("a runbook of the captain's own draws its guide, unfolds its files under it
   const folder = page.getByRole("region", { name: "Files on Studio · Read only" });
   const file = folder.getByRole("button", { name: "guide.md", exact: true });
   await userEvent.click(file);
-  await expect
-    .element(folder.getByRole("region", { name: "personas/guide.md", exact: true }))
-    .toHaveTextContent("Persona registry");
+  const read = folder.getByRole("region", { name: "personas/guide.md", exact: true });
+  await expect.poll(() => words(read.element(), "h4")).toEqual(["Persona registry"]);
   await userEvent.keyboard("{Escape}");
   expect(folder.getByRole("region").elements()).toHaveLength(0);
   useShellStore.setState({ thisMac: home });
@@ -102,12 +111,34 @@ test("a runbook of the captain's own draws its guide, unfolds its files under it
   expect([...new Set(bridge.unanswered)]).toEqual([]);
 });
 
+const words = (drawn: Element, tag: string) =>
+  [...drawn.querySelectorAll(tag)].map((node) => node.textContent);
+
+/** The addresses kun.md writes: one as a link's, one bare. */
+const STRATEGY = "https://github.com/infinitary-labs/infinitary-apps/blob/main/STRATEGY.md";
+const POSTS = "https://x.com/kunchenguid";
+
+/**
+ * A persona's file reads as the guide does, its divider drawn and its web links opened by a
+ * press; the link to a file beside it, which nothing opens, stays as its file writes it.
+ */
+async function drawsPersona(shown: Element): Promise<void> {
+  expect(words(shown, "h5")).toEqual(["Taste", "Sources"]);
+  expect(words(shown, "em")).toEqual(["Source:"]);
+  expect(shown.querySelectorAll("hr")).toHaveLength(1);
+  expect(words(shown, "a")).toEqual(["the upstream strategy", POSTS]);
+  for (const link of shown.querySelectorAll("a")) await userEvent.click(link);
+  const [beside, ...others] = (shown.textContent ?? "").match(/\[.*?\]\(.*?\)/g) ?? [];
+  expect([beside, others]).toEqual(["[posts](kun-sources/posts.md)", []]);
+  expect(shown.textContent).not.toMatch(/[#*`]/);
+}
+
 /** The guide reads as headings, a marked list, bold and code, with none of the marks its file writes them by. */
 async function drawsGuide(): Promise<void> {
   const guide = page.getByRole("heading", { name: "Guide", exact: true });
   await expect.element(guide).toBeVisible();
   const drawn = document.querySelector("[data-runbook-guide]") as HTMLElement;
-  const of = (tag: string) => [...drawn.querySelectorAll(tag)].map((node) => node.textContent);
+  const of = (tag: string) => words(drawn, tag);
   expect(of("h4")).toEqual(["Persona registry"]);
   expect(of("h5")).toEqual(["When the captain names a persona"]);
   expect(of("strong")).toEqual(["Kun", "Jane Street VP"]);
@@ -131,14 +162,21 @@ const childRow = (path: string) =>
   document.querySelector(`[data-list-child="${CSS.escape(path)}"]`) as HTMLButtonElement;
 
 /**
- * Opens one file of the tree in place of the runbook's page, with its whole text, its name over
- * where it stands, and its row lit; Close brings the page back and lands on the row.
+ * Opens one file of the tree in place of the runbook's page, its words as `reads` checks them,
+ * its name over where it stands, and its row lit; Close brings the page back and lands on the row.
  */
-async function readsAs(path: string, text: string, folders: string): Promise<void> {
+async function readsAs(
+  path: string,
+  folders: string,
+  reads: (shown: Element) => void | Promise<void>,
+): Promise<void> {
   await userEvent.click(childRow(path));
   const shown = page.getByRole("region", { name: path, exact: true });
-  await expect.poll(() => shown.element().querySelector("pre")?.textContent).toBe(text);
-  await expect.element(shown.getByRole("heading")).toHaveTextContent(path.split("/").at(-1) ?? "");
+  await expect.poll(() => shown.element().querySelector("[data-runbook-reader]")).toBeTruthy();
+  await reads(shown.element().querySelector("[data-runbook-reader]") as Element);
+  await expect
+    .element(shown.getByRole("heading", { level: 2 }))
+    .toHaveTextContent(path.split("/").at(-1) ?? "");
   await expect.poll(() => shown.element().textContent).toContain(folders);
   await expect.poll(() => shown.element().textContent).toContain("Read only");
   await expect.element(childRow(path)).toHaveAttribute("aria-current", "true");
