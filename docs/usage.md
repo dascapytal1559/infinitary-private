@@ -312,7 +312,7 @@ A number nothing in the record feeds is absent, never 0, a count of none include
   put away or withdrawn,
   never count,
   even when a withdrawal's reason is spelled like one of the card's actions.
-  A card the host authored reads as an attention, never a decision (`cardPresentation`), so a stalled task's Nudge, the inbox's Got it or an approval never counts.
+  A card the host authored is no author's decision (`cardPresentation`), whatever its chip reads, so a stalled task's Nudge, the inbox's Got it or an approval never counts.
   Each is kept or changed (`keptRecommendation`): changed when the captain chose another action, wrote words of their own, or picked away from an option a question proposed; a staged preview's settings, a skipped question, a typed field and a pick on a question that proposed nothing never change it.
   Which questions proposed an option is read, only for a card with a changed answer, from the body the closing offer showed (the offer `resolutionHeadsSince` names by `offerId`), else the card's own, by the card check's own question reader (`proposedQuestions`, `src/shared/cardQuestions.ts`): a question proposed one when it marked an option recommended or arrived with one picked, so past answers read the same as new ones.
   A question a card's own script builds while it runs is not in the saved body, so a pick away from its recommended option reads as kept.

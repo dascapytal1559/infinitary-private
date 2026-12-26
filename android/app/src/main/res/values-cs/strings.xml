@@ -4799,7 +4799,7 @@
     <string name="phonePromptPhotosAdd">Infinitary uloží obrázek nebo video ze souboru karty do vašich Fotek, když to zvolíte.</string>
     <string name="phonePushAskLine">Počítač %1$s posílá na tento %2$s upozornění na každou novou kartu a odpověď. Jsou koncově šifrovaná, takže je může přečíst jen tento %2$s. Infinitary Labs a Apple poznají, že upozornění přišlo, ale nikdy ne, co obsahuje.</string>
     <string name="phonePushAskLineGoogle">Počítač %1$s posílá na tento telefon upozornění na každou novou kartu a odpověď. Jsou koncově šifrovaná, takže je může přečíst jen tento telefon. Infinitary Labs a Google poznají, že upozornění přišlo, ale nikdy ne, co obsahuje.</string>
-    <string name="phonePushAskLinePriority">Počítač %1$s pošle tomuto zařízení (%2$s) upozornění na každou novou naléhavou kartu a každou žádost o použití tajného údaje. Jsou koncově šifrovaná, takže je přečte jen toto zařízení (%2$s). Infinitary Labs a Apple poznají, že upozornění dorazilo, ale nikdy ne, co říká.</string>
+    <string name="phonePushAskLinePriority">Počítač %1$s pošle tomuto zařízení (%2$s) upozornění na každou novou naléhavou kartu. Jsou koncově šifrovaná, takže je přečte jen toto zařízení (%2$s). Infinitary Labs a Apple poznají, že upozornění dorazilo, ale nikdy ne, co říká.</string>
     <string name="phonePushAskTitle">Dostávat upozornění na každou kartu?</string>
     <string name="phonePushAskTitlePriority">Dostávat upozornění na každou naléhavou kartu?</string>
     <string name="phonePushCardReady">Karta je připravena</string>
@@ -5212,11 +5212,11 @@
     <string name="phoneSettingsNotificationsChosenOff">Na tomto zařízení (%2$s) vypnuto, takže mu počítač %1$s žádná neposílá.</string>
     <string name="phoneSettingsNotificationsNeedPlay">Vypnuto: upozornění vyžadují služby Google Play, které toto zařízení %1$s nemá.</string>
     <string name="phoneSettingsNotificationsNotAsked">Vypnuto. Po zapnutí uvidíte každou novou kartu a odpověď z počítače %1$s, i když je aplikace Infinitary zavřená.</string>
-    <string name="phoneSettingsNotificationsNotAskedPriority">Vypnuto. Zapněte je, abyste viděli každou novou naléhavou kartu z počítače %1$s a každou žádost o použití tajného údaje, i když je aplikace Infinitary zavřená.</string>
+    <string name="phoneSettingsNotificationsNotAskedPriority">Vypnuto. Zapněte je, abyste viděli každou novou naléhavou kartu z počítače %1$s, i když je aplikace Infinitary zavřená.</string>
     <string name="phoneSettingsNotificationsOff">Vypnuto v Nastavení zařízení %2$s, takže mu počítač %1$s žádná neposílá.</string>
     <string name="phoneSettingsNotificationsOn">Zapnuto. Každá nová karta a odpověď z počítače %1$s dorazí na toto zařízení %2$s, i když je aplikace Infinitary zavřená.</string>
     <string name="phoneSettingsNotificationsOpen">Změnit v Nastavení</string>
-    <string name="phoneSettingsNotificationsPriority">Zapnuto. Každá nová naléhavá karta z počítače %1$s a každá žádost o použití tajného údaje dorazí na toto zařízení (%2$s), i když je aplikace Infinitary zavřená.</string>
+    <string name="phoneSettingsNotificationsPriority">Zapnuto. Každá nová naléhavá karta z počítače %1$s dorazí na toto zařízení (%2$s), i když je aplikace Infinitary zavřená.</string>
     <string name="phoneSettingsNotificationsUpdate">Upozornění na každou kartu sem začnou chodit po aktualizaci aplikace Infinitary na počítači %1$s.</string>
     <string name="phoneSettingsPencilTop">Přesunout pole pro zprávu pro Apple Pencil</string>
     <string name="phoneSettingsPencilTopScope">S Apple Pencil přesune tento iPad pole pro zprávu nahoru, kde je místo na psaní. Prst nebo klávesnice ho vrátí zpět. Platí jen pro tento iPad.</string>

@@ -1,5 +1,11 @@
 import { CARD_LEAVE, wordedNoteDone } from "@shared/cardLeave";
-import { type Card, cardPresentation, firstmateOwnCard, isPriorityCard } from "@shared/cards";
+import {
+  type Card,
+  cardLabel,
+  cardPresentation,
+  firstmateOwnCard,
+  isPriorityCard,
+} from "@shared/cards";
 import { formatDate, formatTime } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
 import { type KeyboardEvent, useId, useLayoutEffect, useRef, useState } from "react";
@@ -361,9 +367,7 @@ function useCardRow(card: Card): RowFacts {
   const task = useCardTask(card);
   const firstmate = firstmateOwnCard(card);
   return {
-    chip: cardKindChip(
-      card.ended ? "ended" : isPriorityCard(card) ? "priority" : cardPresentation(card),
-    ),
+    chip: cardKindChip(card.ended ? "ended" : isPriorityCard(card) ? "priority" : cardLabel(card)),
     key: firstmate ? m.crewmateFirstmate() : (task?.key ?? ""),
     ...(firstmate && card.projects
       ? { projects: card.projects.map((project) => project.key) }

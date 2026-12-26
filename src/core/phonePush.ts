@@ -1,7 +1,6 @@
 import { createCipheriv, randomBytes } from "node:crypto";
 import { type Card, onStage } from "@shared/cards";
 import { hereAs } from "@shared/deviceNames";
-import { postsNotice } from "@shared/notificationsSetting";
 import {
   type PhonePushCard,
   type PhonePushGlance,
@@ -9,7 +8,7 @@ import {
   type PhonePushRelayRequest,
   type PhonePushTarget,
   type PhonePushWithdrawal,
-  phonePushCards,
+  phoneTakesNotice,
   phoneWithdrawRelay,
 } from "@shared/phonePush";
 import type { TaskBoard } from "@shared/tasks";
@@ -234,7 +233,7 @@ export class PhonePushes {
 
   /**
    * Sends one card-worthy moment to every phone whose own choice lets it
-   * through (`phonePushCards`); never waits for the relay. A phone the
+   * through (`phoneTakesNotice`); never waits for the relay. A phone the
    * relay asked to wait is skipped until the wait ends: Apple keeps only an
    * app's newest push, and the card stays on the stage for when the phone
    * opens.
@@ -260,8 +259,7 @@ export class PhonePushes {
     const posts: Promise<void>[] = [];
     for (const target of this.options.targets()) {
       const { deviceId } = target;
-      if (!postsNotice({ enabled: true, cards: phonePushCards(target.registration) }, notice))
-        continue;
+      if (!phoneTakesNotice(target.registration, notice)) continue;
       if (now < (this.waiting.get(deviceId) ?? 0)) continue;
       this.waiting.delete(deviceId);
       posts.push(this.pushCard(target, card, true, notice.priority === true));
@@ -716,8 +714,8 @@ export function cardNotifiers(options: {
 
 /**
  * Whether a moment goes to the phone even while someone is at a computer: a
- * priority card's, and a secret approval's, whose crewmate can do nothing
- * until the captain answers.
+ * priority card's, and to a phone that takes every card a secret approval's,
+ * whose crewmate can do nothing until the captain answers.
  */
 function goesAtOnce(notice: CardNotice): boolean {
   return notice.priority === true || notice.approval === true;

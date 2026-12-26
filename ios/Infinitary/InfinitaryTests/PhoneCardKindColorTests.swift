@@ -23,14 +23,24 @@ import XCTest
                       "the app's note does not read as the first mate's does")
     }
 
+    /// The captain's ask (INF-1051): Attention "only when work is stopped until you act … Other app requests read
+    /// Decision", as the computer marks them (`workGoesOn`; `cardLabel`).
+    func testAnAppRequestReadsAsADecisionWhileWorkGoesOn() throws {
+        let request = try head(author: "host", urgent: false, workGoesOn: true)
+        XCTAssertEqual(try inks(request), ["accent"])
+        XCTAssertTrue(try pixels(request) == pixels(head(author: "crewmate", urgent: false)),
+                      "the app's request does not read as a crewmate's decision does")
+    }
+
     /// The kind chip a card's head draws.
-    private func head(author: String, urgent: Bool, asks: Bool = true) throws -> some View {
+    private func head(author: String, urgent: Bool, asks: Bool = true, workGoesOn: Bool = false) throws -> some View {
         var fields: [String: PhoneJSON] = [
             "id": .string("card-kind-\(author)"), "title": .string("The price service is down"), "author": .string(author),
             "body": .string("<p>It stopped at noon.</p>"),
             "actions": .array(asks ? [.object(["id": .string("restart"), "label": .string("Restart it")])] : []),
         ]
         if urgent { fields["priorityCard"] = .bool(true) }
+        if workGoesOn { fields["workGoesOn"] = .bool(true) }
         let session = ReadOnlySession(mac: JoinedMac(addresses: [], pin: "kind", deviceID: "kind", name: "Mac"),
                                       phone: try PhoneIdentity.loadOrCreate())
         return PhoneCardPane(card: try PhoneCard(.object(fields)), session: session, bodies: nil, fill: .null,
@@ -43,7 +53,7 @@ import XCTest
     private func inks(_ view: some View) throws -> [String] {
         let bytes = try pixels(view)
         let palette = PhonePalette.dark
-        return [("danger", palette.danger), ("warning", palette.warning), ("note", palette.secondary)].filter { _, ink in
+        return [("danger", palette.danger), ("warning", palette.warning), ("accent", palette.accent), ("note", palette.secondary)].filter { _, ink in
             var red = CGFloat(0), green = red, blue = red
             ink.getRed(&red, green: &green, blue: &blue, alpha: nil)
             let wanted = [red, green, blue].map { Int(($0 * 255).rounded()) }

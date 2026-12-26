@@ -4364,7 +4364,7 @@
     <string name="phonePromptPhotosAdd">カードのファイルの画像やビデオを、選んだときに Infinitary が写真に保存します。</string>
     <string name="phonePushAskLine">%1$s は、新しいカードと返信のたびにこの %2$s へ通知を送ります。通知はエンドツーエンドで暗号化されるため、読めるのはこの %2$s だけです。Infinitary Labs と Apple にわかるのは通知が届いたことだけで、内容はわかりません。</string>
     <string name="phonePushAskLineGoogle">%1$s は、新しいカードと返信のたびにこのスマートフォンへ通知を送ります。通知はエンドツーエンドで暗号化されるため、読めるのはこのスマートフォンだけです。Infinitary Labs と Google にわかるのは通知が届いたことだけで、内容はわかりません。</string>
-    <string name="phonePushAskLinePriority">%1$s は、新しい緊急カードとシークレットの使用依頼のたびにこの %2$s へ通知を送ります。通知はエンドツーエンドで暗号化されるため、読めるのはこの %2$s だけです。Infinitary Labs と Apple にわかるのは通知が届いたことだけで、内容はわかりません。</string>
+    <string name="phonePushAskLinePriority">%1$s は、新しい緊急カードのたびにこの %2$s へ通知を送ります。通知はエンドツーエンドで暗号化されるため、読めるのはこの %2$s だけです。Infinitary Labs と Apple にわかるのは通知が届いたことだけで、内容はわかりません。</string>
     <string name="phonePushAskTitle">カードごとに通知を受け取りますか？</string>
     <string name="phonePushAskTitlePriority">緊急カードごとに通知を受け取りますか？</string>
     <string name="phonePushCardReady">カードが届いています</string>
@@ -4726,11 +4726,11 @@
     <string name="phoneSettingsNotificationsChosenOff">この %2$s でオフにしているため、%1$s からは何も送られません。</string>
     <string name="phoneSettingsNotificationsNeedPlay">オフ：通知には Google Play 開発者サービスが必要ですが、この %1$s にはありません。</string>
     <string name="phoneSettingsNotificationsNotAsked">オフです。オンにすると、Infinitary を閉じている間も %1$s からの新しいカードと返信が表示されます。</string>
-    <string name="phoneSettingsNotificationsNotAskedPriority">オフです。オンにすると、Infinitary を閉じている間も %1$s からの新しい緊急カードとシークレットの使用依頼が表示されます。</string>
+    <string name="phoneSettingsNotificationsNotAskedPriority">オフです。オンにすると、Infinitary を閉じている間も %1$s からの新しい緊急カードが表示されます。</string>
     <string name="phoneSettingsNotificationsOff">この %2$s の設定でオフになっているため、%1$s からは何も送られません。</string>
     <string name="phoneSettingsNotificationsOn">オンです。Infinitary を閉じている間も、%1$s からの新しいカードと返信がこの %2$s に届きます。</string>
     <string name="phoneSettingsNotificationsOpen">設定で変更</string>
-    <string name="phoneSettingsNotificationsPriority">オンです。Infinitary を閉じている間も、%1$s からの新しい緊急カードとシークレットの使用依頼がこの %2$s に届きます。</string>
+    <string name="phoneSettingsNotificationsPriority">オンです。Infinitary を閉じている間も、%1$s からの新しい緊急カードがこの %2$s に届きます。</string>
     <string name="phoneSettingsNotificationsUpdate">ここでカードごとに通知を受け取るには、%1$s の Infinitary をアップデートしてください。</string>
     <string name="phoneSettingsPencilTop">Apple Pencil 用にメッセージ欄を移動</string>
     <string name="phoneSettingsPencilTopScope">Apple Pencil で書くと、この iPad はメッセージ欄を上部に移動し、書くための余白を空けます。指やキーボードを使うと元に戻ります。この iPad でのみ設定されます。</string>

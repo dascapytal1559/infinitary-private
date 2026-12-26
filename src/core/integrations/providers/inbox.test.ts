@@ -1,6 +1,6 @@
 import { existsSync, readFileSync, statSync } from "node:fs";
 import { join, resolve } from "node:path";
-import { cardPresentation } from "@shared/cards";
+import { cardLabel } from "@shared/cards";
 import { INBOX_WORDS } from "@shared/integrations";
 import type { DecisionRecord } from "@shared/provenance";
 import { describe, expect, it } from "vitest";
@@ -278,8 +278,8 @@ describe("the inbox", () => {
     inbox.door.oldNameRan("/scripts/deploy");
     expect(raised).toHaveLength(1);
     const [card] = raised;
-    // The captain's reply: the attention badge, which a host card with a button wears, and their title.
-    expect(card && cardPresentation({ author: "host", actions: card.actions })).toBe("attention");
+    // The captain's ask (INF-1051): it stops no work, so it reads Decision; and their title on it.
+    expect(card && cardLabel({ ...card, author: "host" })).toBe("decision");
     expect(card?.title).toBe(INBOX_WORDS.oldNameWarning.title);
     expect(card?.body).toContain("/scripts/deploy");
     expect(card?.body).toContain(INFINITARY_COMMAND);

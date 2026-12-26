@@ -1,4 +1,10 @@
-import { type Card, type CardProject, firstmateOwnCard } from "@shared/cards";
+import {
+  type Card,
+  type CardProject,
+  cardLabel,
+  cardPresentation,
+  firstmateOwnCard,
+} from "@shared/cards";
 import { splitTaskKey } from "@shared/taskKeys";
 import type { TaskService } from "../tasks/taskService";
 import { cardShapeMarks } from "./cardShapeMarks";
@@ -32,13 +38,18 @@ export function firstmateCardProjects(
 }
 
 /**
- * Every mark the host stamps on a served card from its tasks: the shape marks
- * (`cardShapeMarks`) and a first mate card's projects.
+ * Every mark the host stamps on a served card: the shape marks of its task
+ * (`cardShapeMarks`), a first mate card's projects, and on the app's own card
+ * that it asks while work goes on, for a phone's label (`cardLabel`).
  */
 export function cardHostMarks(
   tasks: TaskService,
   card: Card,
-): ReturnType<typeof cardShapeMarks> & { projects?: CardProject[] } {
+): ReturnType<typeof cardShapeMarks> & Pick<Card, "projects" | "workGoesOn"> {
   const projects = firstmateCardProjects(tasks, card);
-  return { ...cardShapeMarks(tasks, card), ...(projects ? { projects } : {}) };
+  return {
+    ...cardShapeMarks(tasks, card),
+    ...(projects ? { projects } : {}),
+    ...(cardLabel(card) !== cardPresentation(card) ? { workGoesOn: true as const } : {}),
+  };
 }

@@ -235,9 +235,11 @@ public enum PhoneConversation {
         }
     }
 
-    /// A card's kind as a round names it (`cardPresentation`): a note has no buttons, a host's card asks for attention.
+    /// A card's kind as a round names it (`cardLabel`): a note has no buttons, and the app's own card asks for attention
+    /// unless its computer marked that work goes on without an answer. A computer from before the mark sends none.
     public static func presentation(_ card: PhoneCard) -> String {
-        card.actions.isEmpty ? "note" : card.author == "host" ? "attention" : "decision"
+        card.actions.isEmpty ? "note"
+            : card.author == "host" && !card.value["workGoesOn"].flag ? "attention" : "decision"
     }
 
     /// Cards waiting on the captain, newest first: every live card the computer shows, those put aside included; a card

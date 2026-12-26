@@ -3926,7 +3926,7 @@
 "phonePromptPhotosAdd" = "Infinitary uloží obrázek nebo video ze souboru karty do vašich Fotek, když to zvolíte.";
 "phonePushAskLine" = "Počítač %1$@ posílá na tento %2$@ upozornění na každou novou kartu a odpověď. Jsou koncově šifrovaná, takže je může přečíst jen tento %2$@. Infinitary Labs a Apple poznají, že upozornění přišlo, ale nikdy ne, co obsahuje.";
 "phonePushAskLineGoogle" = "Počítač %1$@ posílá na tento telefon upozornění na každou novou kartu a odpověď. Jsou koncově šifrovaná, takže je může přečíst jen tento telefon. Infinitary Labs a Google poznají, že upozornění přišlo, ale nikdy ne, co obsahuje.";
-"phonePushAskLinePriority" = "Počítač %1$@ pošle tomuto zařízení (%2$@) upozornění na každou novou naléhavou kartu a každou žádost o použití tajného údaje. Jsou koncově šifrovaná, takže je přečte jen toto zařízení (%2$@). Infinitary Labs a Apple poznají, že upozornění dorazilo, ale nikdy ne, co říká.";
+"phonePushAskLinePriority" = "Počítač %1$@ pošle tomuto zařízení (%2$@) upozornění na každou novou naléhavou kartu. Jsou koncově šifrovaná, takže je přečte jen toto zařízení (%2$@). Infinitary Labs a Apple poznají, že upozornění dorazilo, ale nikdy ne, co říká.";
 "phonePushAskTitle" = "Dostávat upozornění na každou kartu?";
 "phonePushAskTitlePriority" = "Dostávat upozornění na každou naléhavou kartu?";
 "phonePushCardReady" = "Karta je připravena";
@@ -4237,11 +4237,11 @@
 "phoneSettingsNotificationsChosenOff" = "Na tomto zařízení (%2$@) vypnuto, takže mu počítač %1$@ žádná neposílá.";
 "phoneSettingsNotificationsNeedPlay" = "Vypnuto: upozornění vyžadují služby Google Play, které toto zařízení %1$@ nemá.";
 "phoneSettingsNotificationsNotAsked" = "Vypnuto. Po zapnutí uvidíte každou novou kartu a odpověď z počítače %1$@, i když je aplikace Infinitary zavřená.";
-"phoneSettingsNotificationsNotAskedPriority" = "Vypnuto. Zapněte je, abyste viděli každou novou naléhavou kartu z počítače %1$@ a každou žádost o použití tajného údaje, i když je aplikace Infinitary zavřená.";
+"phoneSettingsNotificationsNotAskedPriority" = "Vypnuto. Zapněte je, abyste viděli každou novou naléhavou kartu z počítače %1$@, i když je aplikace Infinitary zavřená.";
 "phoneSettingsNotificationsOff" = "Vypnuto v Nastavení zařízení %2$@, takže mu počítač %1$@ žádná neposílá.";
 "phoneSettingsNotificationsOn" = "Zapnuto. Každá nová karta a odpověď z počítače %1$@ dorazí na toto zařízení %2$@, i když je aplikace Infinitary zavřená.";
 "phoneSettingsNotificationsOpen" = "Změnit v Nastavení";
-"phoneSettingsNotificationsPriority" = "Zapnuto. Každá nová naléhavá karta z počítače %1$@ a každá žádost o použití tajného údaje dorazí na toto zařízení (%2$@), i když je aplikace Infinitary zavřená.";
+"phoneSettingsNotificationsPriority" = "Zapnuto. Každá nová naléhavá karta z počítače %1$@ dorazí na toto zařízení (%2$@), i když je aplikace Infinitary zavřená.";
 "phoneSettingsNotificationsUpdate" = "Upozornění na každou kartu sem začnou chodit po aktualizaci aplikace Infinitary na počítači %1$@.";
 "phoneSettingsPencilTop" = "Přesunout pole pro zprávu pro Apple Pencil";
 "phoneSettingsPencilTopScope" = "S Apple Pencil přesune tento iPad pole pro zprávu nahoru, kde je místo na psaní. Prst nebo klávesnice ho vrátí zpět. Platí jen pro tento iPad.";

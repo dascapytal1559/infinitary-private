@@ -3926,7 +3926,7 @@
 "phonePromptPhotosAdd" = "يحفظ Infinitary صورة أو فيديو من ملف بطاقة في صورك عندما تختار ذلك.";
 "phonePushAskLine" = "يرسل %1$@ إلى جهاز %2$@ هذا إشعارًا لكل بطاقة ورد جديدين. الإشعارات مشفّرة تمامًا بين الطرفين، فلا يقرؤها إلا جهاز %2$@ هذا. تعرف Infinitary Labs و Apple أن إشعارًا وصل، لكنهما لا تعرفان محتواه أبدًا.";
 "phonePushAskLineGoogle" = "يرسل %1$@ إلى هذا الهاتف إشعارًا لكل بطاقة ورد جديدين. الإشعارات مشفّرة تمامًا بين الطرفين، فلا يقرؤها إلا هذا الهاتف. تعرف Infinitary Labs و Google أن إشعارًا وصل، لكنهما لا تعرفان محتواه أبدًا.";
-"phonePushAskLinePriority" = "يرسل %1$@ إلى جهاز %2$@ هذا إشعارًا لكل بطاقة عاجلة جديدة ولكل طلب لاستخدام سر. الإشعارات مشفّرة تمامًا بين الطرفين، فلا يقرؤها إلا جهاز %2$@ هذا. تعرف Infinitary Labs و Apple أن إشعارًا وصل، لكنهما لا تعرفان محتواه أبدًا.";
+"phonePushAskLinePriority" = "يرسل %1$@ إلى جهاز %2$@ هذا إشعارًا لكل بطاقة عاجلة جديدة. الإشعارات مشفّرة تمامًا بين الطرفين، فلا يقرؤها إلا جهاز %2$@ هذا. تعرف Infinitary Labs و Apple أن إشعارًا وصل، لكنهما لا تعرفان محتواه أبدًا.";
 "phonePushAskTitle" = "هل تريد إشعارًا لكل بطاقة؟";
 "phonePushAskTitlePriority" = "هل تريد إشعارًا لكل بطاقة عاجلة؟";
 "phonePushCardReady" = "هناك بطاقة جاهزة";
@@ -4237,11 +4237,11 @@
 "phoneSettingsNotificationsChosenOff" = "متوقفة على جهاز %2$@ هذا، لذا لا يرسل إليه %1$@ شيئًا.";
 "phoneSettingsNotificationsNeedPlay" = "متوقفة: تحتاج الإشعارات إلى خدمات Google Play، وجهاز %1$@ هذا لا يحتوي عليها.";
 "phoneSettingsNotificationsNotAsked" = "متوقفة. شغّلها لترى كل بطاقة ورد جديدين من %1$@ وInfinitary مغلق.";
-"phoneSettingsNotificationsNotAskedPriority" = "متوقفة. شغّلها لترى كل بطاقة عاجلة جديدة من %1$@، وكل طلب لاستخدام سر، وInfinitary مغلق.";
+"phoneSettingsNotificationsNotAskedPriority" = "متوقفة. شغّلها لترى كل بطاقة عاجلة جديدة من %1$@ وInfinitary مغلق.";
 "phoneSettingsNotificationsOff" = "متوقفة في إعدادات جهاز %2$@ هذا، لذا لا يرسل إليه %1$@ شيئًا.";
 "phoneSettingsNotificationsOn" = "مشغّلة. تصل كل بطاقة ورد جديدين من %1$@ إلى جهاز %2$@ هذا وInfinitary مغلق.";
 "phoneSettingsNotificationsOpen" = "التغيير في الإعدادات";
-"phoneSettingsNotificationsPriority" = "مشغّلة. تصل كل بطاقة عاجلة جديدة من %1$@، وكل طلب لاستخدام سر، إلى جهاز %2$@ هذا وInfinitary مغلق.";
+"phoneSettingsNotificationsPriority" = "مشغّلة. تصل كل بطاقة عاجلة جديدة من %1$@ إلى جهاز %2$@ هذا وInfinitary مغلق.";
 "phoneSettingsNotificationsUpdate" = "حدّث Infinitary على %1$@ لتصلك هنا إشعارات لكل بطاقة.";
 "phoneSettingsPencilTop" = "نقل مربع الرسالة من أجل Apple Pencil";
 "phoneSettingsPencilTopScope" = "عند الكتابة بـ Apple Pencil، ينقل جهاز iPad هذا مربع الرسالة إلى الأعلى مع مساحة للكتابة. يعيده الإصبع أو لوحة المفاتيح إلى مكانه. مضبوط على جهاز iPad هذا فقط.";

@@ -1,5 +1,5 @@
 import { type SentFile, sentFilesOf, sentPicturesOf, shownLineText } from "@shared/attachments";
-import { cardActionSchema, cardAuthorSchema, cardPresentation } from "@shared/cards";
+import { cardActionSchema, cardAuthorSchema, cardLabel } from "@shared/cards";
 import {
   CONVERSATION_PAGE_DEFAULT,
   type ConversationAnswer,
@@ -383,7 +383,11 @@ function cardRef(db: AppDatabase, id: string): ConversationCard | null {
   return {
     id: row.id,
     title: row.title,
-    presentation: cardPresentation({ author: author.success ? author.data : "crewmate", actions }),
+    presentation: cardLabel({
+      id: row.id,
+      author: author.success ? author.data : "crewmate",
+      actions,
+    }),
     ...(row.task_id ? { taskId: row.task_id } : {}),
     ...(row.task_key ? { taskKey: row.task_key } : {}),
   };

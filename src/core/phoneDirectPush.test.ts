@@ -72,7 +72,7 @@ const NOTICE = {
   priority: true as const,
 };
 
-/** A secret approval's notice, the other kind a direct phone is pushed. */
+/** A secret approval's notice, which a direct phone is pushed only once it chose every card. */
 const APPROVAL = {
   kind: "card" as const,
   cardId: "card-secrets-use-one",
@@ -144,6 +144,11 @@ function forkPhone(withdrawals = false): PhonePushRegistration {
     cards: "priority",
     ...(withdrawals ? { withdrawals: true as const } : {}),
   };
+}
+
+/** The fork's phone once its owner chose Every card in the app's Settings. */
+function everyCardPhone(withdrawals = false): PhonePushRegistration {
+  return { ...forkPhone(withdrawals), cards: "every" };
 }
 
 /** An Android phone's registration, with the relay's grant: its pushes go through FCM. */
@@ -333,7 +338,7 @@ describe("a direct card push", () => {
 
   // Kun's design pass, row 19 (approved by the captain): each phone picks which cards it is pushed.
   it("goes for every card and reply once the phone chose Every card", async () => {
-    const phone = { ...forkPhone(), cards: "every" as const };
+    const phone = everyCardPhone();
     const { pushes, client } = sender(() => [phone]);
     pushes.send({
       kind: "card",
@@ -393,7 +398,7 @@ describe("a direct card push", () => {
   it("holds a phone's approvals for a minute after Apple answers 429, tries none again, and does not forget it", async () => {
     answer = { status: 429, reason: "TooManyRequests" };
     const problems: string[] = [];
-    const { pushes, client, forgotten, clock, waits } = sender(() => [forkPhone()], problems);
+    const { pushes, client, forgotten, clock, waits } = sender(() => [everyCardPhone()], problems);
     pushes.send(APPROVAL);
     await pushes.settled();
     pushes.send({ ...APPROVAL, cardId: "card-secrets-use-two" });
@@ -417,7 +422,7 @@ describe("a direct card push", () => {
   // fork's phone, an App Store iPhone or an Android phone, muted its priority
   // cards, approvals and withdrawals for a minute.
   it("keeps going to Apple while a relay 503 holds the relay's phones for their minute", async () => {
-    const phone = forkPhone(true);
+    const phone = everyCardPhone(true);
     const relayPhone = appStorePhone();
     const android = androidPhone();
     answerFor.set(relayPhone.token, { status: 400, reason: "DeviceTokenNotForTopic" });
@@ -781,12 +786,11 @@ describe("the home's notifiers", () => {
     expect(sent).toEqual([phone.token]);
   });
 
-  // The captain's pick on HOS-68's plan: "Alert me for secret approvals too", as approvals can be given on the phone.
-  it("send the fork's phone a secret approval at once and withdraw it once answered, and no other decision", async () => {
+  /** A home whose phone is `phone`, with someone at its computer, a crewmate's own decision and a real secret approval up. */
+  async function homeWithApproval(phone: PhonePushRegistration) {
     const secrets = fixture();
     await secrets.put("release-key");
     const script = await scriptFolder();
-    const phone = forkPhone(true);
     const sent: ApnsRequest[] = [];
     const someoneHere = new SomeoneHere();
     someoneHere.own(true);
@@ -818,6 +822,13 @@ describe("the home's notifiers", () => {
       actions: [{ id: "east", label: "East hall", default: true }],
     });
     broadcast();
+    return { sent, someoneHere, secrets, use, approval, broadcast };
+  }
+
+  // The captain's pick on HOS-68's plan: "Alert me for secret approvals too", as approvals can be given on the phone.
+  it("send a phone that chose Every card a secret approval at once and withdraw it once answered, and hold any other decision", async () => {
+    const phone = everyCardPhone(true);
+    const { sent, someoneHere, secrets, use, approval, broadcast } = await homeWithApproval(phone);
     await vi.waitFor(() => expect(sent).toHaveLength(1));
     const alert = JSON.parse(sent[0]?.body ?? "");
     const opened = openAsThePhone(phone.key, alert.sealed);
@@ -837,10 +848,23 @@ describe("the home's notifiers", () => {
       kind: "withdraw",
       cards: [{ cardId: approval?.id }],
     });
-    // The decision beside it stays on the stage, and leaving the computer sends it to no phone.
+    // The decision beside it waited for the person to leave the computer.
     someoneHere.own(false);
+    await vi.waitFor(() => expect(sent).toHaveLength(3));
+    expect(openAsThePhone(phone.key, JSON.parse(sent[2]?.body ?? "").sealed).cardId).toBe(
+      "card-secrets-use-venue",
+    );
+  });
+
+  // The captain's ask (INF-1051), changing the pick above for urgent cards only: "a task that needs a secret waits until you look."
+  it("send the fork's phone on urgent cards only no secret approval and no other decision, at the computer or away", async () => {
+    const phone = forkPhone(true);
+    const { sent, someoneHere, approval, broadcast } = await homeWithApproval(phone);
+    expect(approval?.title).toContain("release-key");
+    someoneHere.own(false);
+    broadcast();
     await new Promise((resolve) => setTimeout(resolve, 20));
-    expect(sent).toHaveLength(2);
+    expect(sent).toEqual([]);
   });
 
   // Kun's design pass, row 28: with no key kept, the push goes to the relay as upstream's sender posts it.

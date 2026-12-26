@@ -1,4 +1,4 @@
-import { type Card, cardPresentation } from "@shared/cards";
+import { type Card, cardLabel } from "@shared/cards";
 import * as m from "@shared/i18n/messages.generated";
 import type { Theme } from "@shared/preferences";
 import { useEffect, useMemo, useRef } from "react";
@@ -58,7 +58,7 @@ export function BrowserRequestColumn({
 }) {
   // Drawn beside the page is seen, as the stage's own card is.
   useSeenReport(card, true);
-  const kind = useCardKind(cardPresentation(card));
+  const kind = useCardKind(cardLabel(card));
   const shown = useMemo(() => dockedRequestShown(card), [card]);
   const collectRef = useRef<CollectAnswers | null>(null);
   const collect: CollectAnswers = (focusUnpicked) =>

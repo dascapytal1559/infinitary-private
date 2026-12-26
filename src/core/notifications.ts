@@ -9,7 +9,7 @@ import {
 import {
   type Card,
   type CardMessage,
-  cardPresentation,
+  cardLabel,
   isPriorityCard,
   isStoryNote,
   mergeEffectOf,
@@ -226,7 +226,7 @@ function askWord(card: Card, kind: CardNotice["kind"]): string {
   if (card.actions.some((action) => mergeEffectOf(action))) return m.noticeReadyToMerge();
   if (isStoryNote(card)) return m.mergesOnItsOwn();
   if (kind === "reply") return m.noticeReply();
-  const presentation = cardPresentation(card);
+  const presentation = cardLabel(card);
   if (presentation === "decision") return m.uiCardKindDecision();
   return presentation === "attention" ? m.uiCardKindAttention() : m.uiCardKindNote();
 }

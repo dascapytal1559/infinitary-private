@@ -257,6 +257,44 @@ describe("card writer model compatibility", () => {
   });
 });
 
+// `card-work-goes-on.md`: an older desktop view reads a card strictly, so it is
+// sent the app's own card without the mark that says work goes on.
+describe("card work goes on compatibility", () => {
+  const card = cardSchema.parse({
+    id: "card-project-change-t1",
+    author: "host",
+    priority: 20,
+    title: "Change website?",
+    meta: "website",
+    body: "<p>Merge finished work on its own.</p>",
+    actions: [{ id: "change", label: "Change it", default: true }],
+    status: "ready",
+    createdAt: 1,
+    workGoesOn: true,
+  });
+  const reads = {
+    updates: true,
+    ended: true,
+    annotations: true,
+    files: true,
+    fileOrigins: true,
+    through: true,
+    skipped: true,
+    places: true,
+    answeredByCrewmate: true,
+    sent: true,
+    planSteps: true,
+    liveReads: true,
+  };
+
+  it("leaves the mark out for a view without the change", () => {
+    const { workGoesOn: _mark, ...rest } = card;
+    const older = legacyCardSnapshot([card], { ...reads, workGoesOn: false }) as unknown[];
+    expect(cardSchema.omit({ workGoesOn: true }).parse(older[0])).toEqual(rest);
+    expect(legacyCardSnapshot([card], { ...reads, workGoesOn: true })).toEqual([card]);
+  });
+});
+
 // INF-6265 piece 1 (`card-answered-by-crewmate.md`): an older desktop view
 // reads who answers a card as a closed set, so it is sent the app's own card
 // for a crewmate's ask without that answerer, and draws it with no reply row.

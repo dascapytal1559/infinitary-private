@@ -67,7 +67,7 @@ A body revision, an ended card and the cards found at start are not news.
 A shown card that gains the urgent mark is news once, as a new urgent card:
 it goes at once and takes the place of any push held for it,
 and lowering and marking it again sends nothing more.
-Each phone hears the moments its own choice lets through ("Each phone's choice"): with Urgent cards only, new urgent cards and new secret approvals alone.
+Each phone hears the moments its own choice lets through ("Each phone's choice"): with Urgent cards only, new urgent cards alone.
 
 - It follows the phone's own settings alone: a phone whose notifications are off, in its system settings or by its own choice, hands no registration ("What the phone hands its computer"), so nothing goes to it.
   The notification choice (Settings → General) covers only the notifications computers post, this one's and each view's (`docs/view.md`, "Notifications"), and no phone push or withdrawal reads it; each phone makes the same choice for itself.
@@ -78,8 +78,15 @@ Each phone hears the moments its own choice lets through ("Each phone's choice")
   and the Mac's notification for it reads Urgent and plays the system sound,
   where every other one is silent.
   The Mac's still follows its own notification choice and the focused-window rule.
-- A new card asking to approve a use of a secret (the app's own card whose id starts with `SECRET_USE_CARD`; `docs/secrets.md`) also goes to every phone at once, since its crewmate can do nothing until the captain answers.
-  It is no urgent card: it sorts in its own place, and the Mac's notification for it is worded and silent as any other; both Urgent cards only and Every card show it.
+- A new card asking to approve a use of a secret (the app's own card whose id starts with `SECRET_USE_CARD`;
+  `docs/secrets.md`) also goes at once to every phone that picked Every card,
+  since its crewmate can do nothing until the captain answers.
+  It is no urgent card:
+  it sorts in its own place,
+  a phone that picked Urgent cards only is not pushed it,
+  then or once nobody is at a computer,
+  and the Mac's notification for it is silent as any other;
+  there both Urgent cards only and Every card show it.
 - It holds each other moment while someone is at a computer that shows this first mate, and sends at once when nobody is (`PhoneHold`, `src/core/phoneHold.ts`).
   When the last word that someone is there ends, it sends each held moment as its own push, oldest first, in its card's words at that time; a card held as new and then answered keeps its place as its newer moment.
   It drops a held moment whose card was seen, ended or left the stage, the same test a withdrawal uses (`withdrawable`).
@@ -114,10 +121,12 @@ The phone keeps its pick and shows the three on its Notifications page while its
 A new pick is handed to the computer in reach at once; Off hands null, as notifications turned off in the phone's own settings do.
 Each other computer the phone keeps learns the pick at its next welcome, since a letter carries none.
 
-The computer reads the pick through `phonePushCards` (`src/shared/phonePush.ts`) and lets a moment through with the rule its own notifications use (`postsNotice`,
+The computer reads the pick through `phonePushCards` (`src/shared/phonePush.ts`) and lets a moment through with `phoneTakesNotice` beside it:
+Urgent cards only keeps a new urgent card,
+never a secret approval or an answered reply.
+A computer's own notifications differ in one thing (`postsNotice`,
 `src/shared/notificationsSetting.ts`):
-Urgent cards only keeps a new urgent card and a new secret approval,
-never an answered reply.
+there Urgent cards only posts each new secret approval too.
 A phone that names no pick is pushed every moment, what every phone was pushed before the choice.
 The fork's iPhone ("Direct pushes") starts on Urgent cards only and every other build on Every card.
 A computer without the change takes no pick, so the phone shows it none and hands it the registration it handed before; its system setting alone still turns it off.
@@ -236,7 +245,7 @@ What differs:
 
 The fork's iPhone app cannot be reached by the relay, whose Apple key belongs to another app, so its computer posts to Apple itself (contract change `phone-push-direct`; FORK.md, "Pushing straight from the computer").
 The sender is upstream's (`PhonePushes`): it posts through the fork's transport (`directPushFetch`, `src/core/phonePushDirect.ts`), a `fetch` that answers in the relay's words, so the phone registers like any phone.
-Every other phone keeps upstream's relay path, though an urgent card and a secret approval reach it at once too ("When the computer sends").
+Every other phone keeps upstream's relay path, though an urgent card, and a secret approval where it picked Every card, reach it at once too ("When the computer sends").
 
 - **The registration.**
   The phone hands an ordinary registration, with a grant it made itself in the relay's shape: an expiry 30 days on and 32 random bytes.
@@ -253,19 +262,20 @@ Every other phone keeps upstream's relay path, though an urgent card and a secre
 - **What is posted.**
   One HTTP/2 request per push to Apple's production or sandbox push address by Node's own `http2`, to `/3/device/<token>`, with a bearer token signed ES256 with the key (kept 40 minutes, since Apple refuses one older than an hour or renewed within 20 minutes) and the topic `capytal.phoneapps.infinitary`.
   The payload and the sealed text are the relay's ("What the relay receives"): a card push is an alert (priority 10, kept an hour), a withdrawal a background push (priority 5, not kept).
-- **Urgent cards and secret approvals, unless the phone picked more.**
+- **Urgent cards alone, unless the phone picked more.**
   The fork's phone starts on Urgent cards only,
   and is then pushed a new urgent card (`isPriorityCard`,
   `docs/card-threads.md`),
-  a new card asking to approve a use of a secret,
   and nothing else:
-  every other new card and every answered reply,
+  every other new card,
+  one asking to approve a use of a secret included,
+  and every answered reply,
   held or not,
   is left out,
-  so routine decisions never interrupt it.
-  One that picked Every card hears every moment ("Each phone's choice").
+  so only an urgent card interrupts it and a secret approval waits until the captain opens the app or a computer.
+  One that picked Every card hears every moment ("Each phone's choice"), a secret approval at once.
   A use that joins an approval card already waiting (`docs/secrets.md`, "Uses that wait together") revises that card, so it is not pushed again.
-  The other Secrets cards, such as one asking for a value to keep or a bring, are not pushed.
+  The other Secrets cards, such as one asking for a value to keep or a bring, go to a phone that picked Every card as any new card does.
   An approval's notification names the secret and the program and quotes the requester's reason, never a value, which no card holds.
   Withdrawals go as for any phone, and name only the cards pushed: an approval's goes once it is answered, ends another way or is seen.
   Since the Home Screen widget is told by each push and withdrawal ("What the widget is told"), a direct phone's widget changes only with those while the app is closed.
@@ -350,12 +360,14 @@ An older phone ignores the field, and an older computer sends none, so its phone
   an hour's expiration,
   a bearer token whose ES256 signature the key's public half verifies,
   the relay's words and the card sealed under the phone's key;
-  an ordinary decision or reply is never pushed to a phone that names no pick,
+  an ordinary decision or reply is never pushed to a phone that picked Urgent cards only,
   is pushed to one that picked Every card,
   and an urgent card's alert carries `time-sensitive`;
-  an approval card raised by the real Secrets is pushed at once while someone is at the computer,
+  an approval card raised by the real Secrets is pushed at once to a phone that picked Every card while someone is at the computer,
   with no `time-sensitive` and no secret's value,
-  and withdrawn once it is answered;
+  and withdrawn once it is answered,
+  while a phone on Urgent cards only is pushed neither it nor any other decision,
+  with someone at the computer or not;
   a withdrawal is a background push with priority 5 and no expiration;
   410 and 400 `BadDeviceToken`,
   which the relay then refuses,
@@ -372,7 +384,7 @@ An older phone ignores the field, and an older computer sends none, so its phone
   and a 503 or a 429 ends the push and holds that phone's next minute;
   a relay 503 beside it holds only the App Store and Android phones it answered,
   while the fork's phone still gets its urgent cards,
-  approvals and withdrawal;
+  the approvals its pick lets through and its withdrawal;
   an App Store phone's push goes on to the relay unchanged after Apple says its address is another app's,
   and an Android phone's goes to the relay without asking Apple;
   once Apple called an address another app's,

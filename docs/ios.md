@@ -397,6 +397,7 @@ in two parts:
 the top bar holds the kind (Urgent in the danger color,
 Attention in the warning color for words,
 `PhoneTheme.warningWords`,
+Decision for an app card its computer marked `workGoesOn` (`docs/card-authoring.md`, "What an app card reads"),
 and Note for a card with nothing to choose,
 the app's own included,
 by the Mac's rule in `PhoneConversation.presentation`),
@@ -1238,7 +1239,7 @@ While Infinitary is closed, the same moments reach the phone as notifications, b
 
 The fork's TestFlight build is pushed straight from its computer instead of through the relay: it asks the relay for no grant and writes no letter, and hands its computer an ordinary registration with a grant it made itself, which its computer keeps as any phone's and pushes through Apple while it holds an Apple push key (`docs/phone-push.md`, "Direct pushes").
 It starts on Urgent cards only,
-so its computer pushes it only a new urgent card or a new card asking to approve a use of a secret until the person picks Every card,
+so its computer pushes it only a new urgent card until the person picks Every card,
 and its entitlements add Time Sensitive Notifications for the urgent card's push.
 The rest of this section describes the relay path, which upstream's build keeps.
 
@@ -1250,9 +1251,9 @@ Once after joining a computer whose welcome lists `phone-push`, the phone asks w
 While the phone is pushed urgent cards alone (`PhonePushes.pushed`),
 as the fork's build is until the person picks Every card,
 the ask names each urgent card instead,
-saying the computer sends one for each new urgent card and each ask to use a secret.
+saying the computer sends one for each new urgent card.
 Turn on goes on to iOS's own question; Not now is kept, so the phone does not ask again, and Settings → This phone → Notifications offers Turn on later.
-Until then that page's line says Off and names what Turn on would bring: each new card and reply, or each new urgent card and each ask to use a secret while the phone is pushed urgent cards alone.
+Until then that page's line says Off and names what Turn on would bring: each new card and reply, or each new urgent card while the phone is pushed urgent cards alone.
 That row says whether notifications are on, or off in the device's own Settings with Change in Settings opening Infinitary's page there; a computer without the change is named for an update, as the Google row does.
 While notifications are on and the computer lists `phone-push-cards`,
 the page also offers the computer's three choices of cards in its own words,

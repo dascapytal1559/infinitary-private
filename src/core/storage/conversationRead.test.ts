@@ -121,6 +121,38 @@ describe("the conversation's read", () => {
     expect(page.rounds[0]).toMatchObject({ card: { presentation: "note" } });
   });
 
+  // The captain's ask (INF-1051): an app card reads Attention only when work is stopped until they act, on its tile too.
+  it("labels the app's own cards by whether they stopped work", () => {
+    const { db, cards, tick } = fixture();
+    const choice = { id: "yes", label: "Do it", default: true } as const;
+    for (const [id, title] of [
+      ["card-stall-t1", "The website copy has stopped"],
+      ["card-project-change-t1", "Change website?"],
+    ] as const) {
+      cards.put({
+        id,
+        author: "host",
+        priority: 10,
+        title,
+        meta: "website",
+        body: `<p>${title}</p>`,
+        actions: [choice],
+        status: "ready",
+        createdAt: Date.now(),
+      });
+      tick();
+      cards.resolve(cards.shown(id) as Card, choice.id, choice.label);
+    }
+    expect(
+      readConversation(db).rounds.map((round) =>
+        round.kind === "message" ? undefined : [round.card.title, round.card.presentation],
+      ),
+    ).toEqual([
+      ["Change website?", "decision"],
+      ["The website copy has stopped", "attention"],
+    ]);
+  });
+
   // INF-15545: what a call's voice pressed or said under a card draws with the voice mark, like a message said on a call.
   it("marks a press and a line under a card that a call's voice made as spoken", () => {
     const { db, cards, crewCard, tick } = fixture();
