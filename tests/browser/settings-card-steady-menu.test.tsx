@@ -172,7 +172,12 @@ async function strokeSection(where: string): Promise<boolean> {
   return room > 0;
 }
 
-test("a wheel in the Settings card moves only the part under the pointer", async () => {
+test("a wheel in the Settings card moves only the part under the pointer", {
+  // Five times the fastest run on the checks' Linux machine, 251 s (docs/test-cohorts.md, "Budgets").
+  // Each wheel waits for drawn frames. A run held at utility priority, as a crewmate's is on a Mac
+  // (src/core/utilityQos.ts), can have its frames' timers delayed by macOS, and has taken 713 s.
+  timeout: 1_255_000,
+}, async () => {
   const home = subscribed(freshHome());
   const bridge = fakeBridge(home);
   await page.viewport(VIEWS[0].width, VIEWS[0].height);
@@ -227,4 +232,4 @@ test("a wheel in the Settings card moves only the part under the pointer", async
   await open("General");
   expect(await strokeSection("1280 x 800 with the sharing ask, General")).toBe(true);
   expect([...new Set(bridge.unanswered)]).toEqual([]);
-}, 240_000);
+});

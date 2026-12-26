@@ -46,7 +46,12 @@ async function frames(count: number) {
 }
 const wait = (ms: number) => new Promise((done) => setTimeout(done, ms));
 
-test("a reader's small upward scroll steps stay, and a new round follows only at the newest round", async () => {
+test("a reader's small upward scroll steps stay, and a new round follows only at the newest round", {
+  // Five times the fastest run on the checks' Linux machine, 7.6 s (docs/test-cohorts.md, "Budgets").
+  // Each step waits for drawn frames. A run held at utility priority, as a crewmate's is on a Mac
+  // (src/core/utilityQos.ts), can have its frames' timers delayed by macOS, and has taken 23 s.
+  timeout: 40_000,
+}, async () => {
   /** Every round, newest first, as the core pages them. */
   let rounds = Array.from({ length: ROUNDS }, (_, i) => roundOf(ROUNDS - i));
   const bridge = fakeBridge(subscribed(freshHome()));

@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "mac-wheel-test-limits",
+      "reason": "Test-only: the conversation's scroll test and the Settings card's wheel test state time limits that fit a run at utility priority on a Mac."
+    }
+  ]
+}
