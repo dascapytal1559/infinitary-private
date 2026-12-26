@@ -16,6 +16,7 @@ import type { CoreDispatch } from "../../src/core/dispatcher";
 import { CoreEventBus } from "../../src/core/events";
 import type { ViewWindows } from "../../src/core/viewWindows";
 import { claimedPort } from "./claimedPort";
+import { beatOnRunningTime } from "./runningBeat";
 import { scratchDir } from "./scratchDirs";
 
 /**
@@ -194,7 +195,10 @@ export async function home(
   };
 }
 
-/** A link from a grant that keeps every state it reports and every push it hears. */
+/**
+ * A link from a grant that keeps every state it reports and every push it hears.
+ * Its pings run on the time the worker ran, since its home shares the worker (`runningBeat.ts`).
+ */
 export function follow(
   grant: DeviceGrant,
   options: {
@@ -316,6 +320,7 @@ export function follow(
     ...(options.updatesItself ? { updatesItself: options.updatesItself } : {}),
     retryMs: options.retryMs ?? [20],
     pingMs: options.pingMs ?? 60_000,
+    beatEvery: beatOnRunningTime,
   });
   stops.push(() => link.close());
   const until = async (check: () => boolean) => {

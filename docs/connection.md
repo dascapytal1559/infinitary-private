@@ -451,10 +451,23 @@ The names are open strings: a client ignores one it does not know, and a newer h
 - `src/core/core.connection.test.ts`, "the connection serves the core to paired devices": the real core, two devices, a dropped one caught up exactly, and every no-argument read a view may ask parsed against its own schema after the wire.
 - `src/core/core.contract.test.ts`, "a client that knows only the published contract": `scripts/contract-client.ts`, which reads only `docs/contract.json`, answers a card and reads the feed over the connection, and the version rule's window from both sides (`docs/contract.md`).
 - `src/core/devices/homeLink.test.ts`: the device's own side as the app as a view runs it (`docs/view.md`): catching up, a push lost on the way caught up before the next is handed on, a replay that keeps skipping a number ending in a reload, a major-15 home's replay followed and its rest replayed after a drop partway through, a seeded loop of lost pushes and drops that checks each push is handed on once and in order, refusing while out of reach, Remove and Leave, a long push read whole from its parts, a message longer than a frame sent as several to a home that reads them and refused whole to one that does not, and strings sent ahead read only into the one marked request that names them, from a view; and a home and a device on two sides of the Infinitary rename, read on the wire.
-- `src/core/devices/homeLink.liveness.test.ts`: over a real link that slows with a long push under way, a Mac's link staying up until the push has arrived whole, and cut and dialed again when it goes silent; and, in every order of seven ping intervals that brought nothing, some bytes or a pong, the link cut at the first silent one after a ping and at no other.
+- `src/core/devices/homeLink.liveness.test.ts`:
+  over a real link that slows with a long push under way,
+  a Mac's link staying up until the push has arrived whole,
+  though the worker is held for longer than a ping,
+  and cut and dialed again when it goes silent;
+  and,
+  in every order of seven ping intervals that brought nothing,
+  some bytes or a pong,
+  the link cut at the first silent one after a ping and at no other.
 - `src/core/connection/heldAnswers.test.ts`, "a read the view already holds": the real link against the real home connection, with the real task record behind `inf:tasks:detail` ("A read the view already holds").
 - `tests/helpers/connectionClient.ts`: a device written against the wire alone (`connectClient`), dialing with a real grant through the device's own side of pairing (`src/core/devices/dial.ts`), at any target, and able to change its upgrade for refusal tests; a home that closes before welcoming it fails its dial with the close code.
 - `tests/helpers/connectionHome.ts`: the home's connection with the real event bus, the real pairing over a scratch folder and a stand-in core (`home`), whose heartbeat runs on the time the worker ran (`beatEvery`, `tests/helpers/runningBeat.ts`) rather than the wall clock, since the tests' devices share its process and a stall of the worker holds them too.
+- `tests/helpers/homeLinkHarness.ts`:
+  the device's side of a link (`follow`) against the real connection and pairing with a stand-in core,
+  whose pings run on the time the worker ran,
+  as `connectionHome.ts`'s heartbeat does,
+  since the home shares its process.
 - `src/core/devices/dialAnswerEnd.test.ts`: a Firstmate fetch whose sink closes after the first piece, as tar's input does once tar has the whole app, still reads the home's answer to its end.
 - `src/core/devices/dialTarget.test.ts`: the same join and connection through a private socket, and a grant that reaches its home only through the home's SSH never dialing its address.
 - `src/core/devices/dialQuiet.test.ts`: a pairing whose home takes the request and never answers, and a fetch of Infinitary whose home stops sending part way, each ended after its quiet stretch with its own words, the part that came left unfinished.

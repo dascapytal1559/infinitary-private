@@ -1,4 +1,5 @@
 import { EventEmitter } from "node:events";
+import type { TLSSocket } from "node:tls";
 import { cardSchema } from "@shared/cards";
 import type { DeviceGrant } from "@shared/devices";
 import { PROTOCOL_VERSION } from "@shared/ipc";
@@ -57,12 +58,34 @@ describe("a link that slows while the home is sending", () => {
     return { at, link, view, cards };
   }
 
+  /**
+   * Holds this worker for `ms` once, just after a ping whose turn read nothing, and answers whether it has. The home
+   * and what carries the link's bytes run here too, so the hold stops them all, as a busy machine's pause does.
+   */
+  function pauseAfterPing(socket: WebSocket, ms: number): () => boolean {
+    const { _socket: tls } = socket as unknown as { _socket: TLSSocket };
+    const ping = socket.ping.bind(socket);
+    let paused = false;
+    socket.ping = (() => {
+      ping();
+      const read = tls.bytesRead;
+      setImmediate(() => {
+        if (paused || tls.bytesRead !== read) return;
+        paused = true;
+        Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
+      });
+    }) as typeof socket.ping;
+    return () => paused;
+  }
+
   // At 512 KiB a second the push takes about two seconds, eight pings, and a TLS record arrives about every 32 ms.
+  // INF-1017: a pause longer than a ping is the machine's silence, not the link's.
   it("stays up on one connection until the whole push has arrived", async () => {
     const { at, link, view, cards } = await measuredFast(250);
     link.slowTo(512 * 1024);
+    const paused = pauseAfterPing(view.sockets[0] as WebSocket, 300);
     at.events.emit("inf:cards", longCards(4));
-    await view.until(() => cards() === 4);
+    await view.until(() => view.drops.length > 0 || (cards() === 4 && paused()));
     expect(view.drops).toEqual([]);
     expect(view.sockets).toHaveLength(1);
   });

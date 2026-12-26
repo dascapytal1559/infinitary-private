@@ -1,4 +1,7 @@
-import { type DeadlineTimer, LOAD_CLOCK_TICK_MS, tickedLoadClock } from "./loadClock";
+import { LOAD_CLOCK_TICK_MS, tickedLoadClock } from "./loadClock";
+
+/** The beats `beatOnRunningTime` runs, each looked at on every tick of the clock below. */
+const beats = new Set<() => void>();
 
 /**
  * The time this worker ran: the load clock's core (`loadClock.ts`) at a whole
@@ -8,30 +11,34 @@ import { type DeadlineTimer, LOAD_CLOCK_TICK_MS, tickedLoadClock } from "./loadC
  */
 const running = (() => {
   const clock = tickedLoadClock(performance.now.bind(performance), () => 1);
-  setInterval(clock.tick, LOAD_CLOCK_TICK_MS).unref();
+  setInterval(() => {
+    clock.tick();
+    for (const due of beats) due();
+  }, LOAD_CLOCK_TICK_MS).unref();
   return clock;
 })();
 
 /**
- * A home's heartbeat (`ConnectionOptions.beatEvery`) on the time this worker
- * ran, for the connection's tests, whose devices run in the home's own process.
- * A stall of that process - a long garbage collection in a worker that has run
- * hundreds of files - holds the devices with the home, and on the wall clock
- * the beat that comes as it ends finds nothing from the device and cuts it,
- * though it had no time to send anything. Here the stall counts at most two
- * ticks, so the device answers before the beat judges it, and a device that
- * stops reading still answers nothing and is cut.
+ * A heartbeat at either end of a link (`beatEvery` of `ConnectionOptions` and
+ * `HomeLinkOptions`) on the time this worker ran, for the tests whose home and
+ * devices share one process. A stall of that process - a long garbage
+ * collection in a worker that has run hundreds of files - holds both ends and
+ * whatever carries their bytes, and on the wall clock the beat that comes as it
+ * ends has heard nothing and cuts the other end, though that end had no time
+ * to send anything. Here the stall counts at most two ticks, so the other end
+ * is heard before the beat judges it, and one that stops still says nothing
+ * and is cut. Never the clock's own `timer`: its wall cap ends a stall of 20
+ * times `ms`, and the beat then judges at once.
  */
 export function beatOnRunningTime(beat: () => void, ms: number): () => void {
-  let timer: DeadlineTimer;
-  const arm = () => {
-    timer = running
-      .timer(() => {
-        arm();
-        beat();
-      }, running.now() + ms)
-      .unref();
+  let next = running.now() + ms;
+  const due = () => {
+    if (running.now() < next) return;
+    next = running.now() + ms;
+    beat();
   };
-  arm();
-  return () => timer.cancel();
+  beats.add(due);
+  return () => {
+    beats.delete(due);
+  };
 }

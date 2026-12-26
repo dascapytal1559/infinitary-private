@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "link-test-outlasts-a-paused-machine",
+      "reason": "Internal: the tests of a computer's link to its home time its pings on the time the test worker ran, so a pause of the test machine, however long, no longer reads as a silent link; the app's own pings are unchanged and nothing a person sees changes."
+    }
+  ]
+}

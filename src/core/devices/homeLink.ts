@@ -45,6 +45,7 @@ import {
 import type { SystemPackageKind } from "@shared/workUpdate";
 import type { WebSocket } from "ws";
 import { whileAnswering } from "../connection/answerNote";
+import type { ConnectionOptions } from "../connection/connectionTypes";
 import {
   CONTRACT_CHANGES,
   changeLists,
@@ -52,6 +53,7 @@ import {
   listsChange,
 } from "../connection/contractChanges";
 import { FramePartsReader } from "../connection/frameParts";
+import { beatOnWallClock } from "../connection/heartbeat";
 import { HELD_ANSWERS, HeldAnswers, type HeldRead } from "../connection/heldAnswers";
 import { type LocalDoorRun, localDoorRunOf } from "../connection/localDoor";
 import { packInvokeFrames, STAGED_CHANNELS } from "../connection/stagedText";
@@ -361,6 +363,8 @@ export type HomeLinkOptions = {
   retryMs?: readonly number[];
   /** How often the device pings the home; nothing arriving from one ping to the next drops it. */
   pingMs?: number;
+  /** Times those pings, as the home's option of the same name times its heartbeat. */
+  beatEvery?: ConnectionOptions["beatEvery"];
   /** How long the WebSocket upgrade and welcome may take after the pinned TLS dial. */
   welcomeTimeoutMs?: number;
   /**
@@ -719,7 +723,7 @@ export class HomeLink {
       let welcomedAt = 0;
       // A long frame comes as parts when this hello listed `frame-parts`.
       const parts = new FramePartsReader();
-      let heartbeat: NodeJS.Timeout | undefined;
+      let stopHeartbeat: (() => void) | undefined;
       const timer = setTimeout(() => {
         if (!welcomed) socket.terminate();
       }, this.welcomeTimeoutMs);
@@ -812,7 +816,7 @@ export class HomeLink {
           clearTimeout(timer);
           this.welcome(socket, frame);
           let read: number | undefined;
-          heartbeat = setInterval(() => {
+          stopHeartbeat = (this.options.beatEvery ?? beatOnWallClock)(() => {
             // The pong to the last ping waits behind what the home had sent
             // when the link slowed, so bytes still arriving count as its answer.
             if (wire?.bytesRead === read) {
@@ -828,7 +832,6 @@ export class HomeLink {
               socket.terminate();
             }
           }, this.pingMs);
-          heartbeat.unref?.();
           return;
         }
         if (frame.t === "push") {
@@ -901,7 +904,7 @@ export class HomeLink {
       });
       socket.once("close", (code: number, reason: Buffer) => {
         clearTimeout(timer);
-        if (heartbeat) clearInterval(heartbeat);
+        stopHeartbeat?.();
         if (this.open === socket) this.open = null;
         if (welcomed && !this.stopped)
           console.warn(

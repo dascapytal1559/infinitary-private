@@ -107,7 +107,7 @@ import * as controlOff from "./controlOff";
 import { bindConnectionListener } from "./deviceListener";
 import { answerRequest, type RequestAnswerSeams } from "./deviceRequest";
 import { readsFrameParts } from "./frameParts";
-import { beat, newHeartbeat } from "./heartbeat";
+import { beat, beatOnWallClock, newHeartbeat } from "./heartbeat";
 import { heldAsks } from "./heldAsks";
 import { answerApp } from "./homeApp";
 import { answerSource } from "./homeSource";
@@ -292,13 +292,6 @@ const asksLightBoard = (args: unknown): boolean =>
 const mebibytes = (bytes: number): string => `${(bytes / 2 ** 20).toFixed(1)} MiB`;
 // i18n-exempt: the home's log words, which only a developer reads
 const DEVICE_WORDS = { mac: "a Mac", work: "a work computer", view: "a view device" } as const;
-
-/** The heartbeat's own timer: an interval that never keeps the process running. */
-function beatOnWallClock(beat: () => void, ms: number): () => void {
-  const timer = setInterval(beat, ms);
-  timer.unref();
-  return () => clearInterval(timer);
-}
 
 /**
  * The home's side of the connection (docs/connection.md): the core's

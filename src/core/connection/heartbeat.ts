@@ -34,3 +34,10 @@ export function beat(
   heart.read = read;
   return "ping";
 }
+
+/** A heartbeat's own timer, at either end: an interval that never keeps the process running. */
+export function beatOnWallClock(beat: () => void, ms: number): () => void {
+  const timer = setInterval(beat, ms);
+  timer.unref();
+  return () => clearInterval(timer);
+}
