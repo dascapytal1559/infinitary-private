@@ -188,7 +188,8 @@ Until then the row keeps the files still to cross, so a quit or crash cannot lea
 Every message sent meanwhile, the captain's too, waits on the lane behind it, and guidance marks stay in order until the conversation takes each one, through a delivery still crossing or a retry (`docs/inbox.md`), so no newer guidance mark reaches the crewmate before the reply's; guidance the lane sets aside holds the kept merge until the first mate's next message puts it back and the crewmate declares it.
 A desktop view offers them only when its home lists `crewmate-tab-files`, read again each time the link to the home comes back, and refuses a line with files, or pictures alone, to a home without it, and a line longer than one frame of the link.
 The iPhone and iPad app's Crewmate tab offers Photos from the library in its box under the same condition, and sends their pictures with the line, or alone, the same way (`docs/ios.md`, "Talk and tasks").
-The Crewmate tab, the browser's dock and the thread beside the record draw the same box, so they share one draft, one send and one refusal per task, kept in the shell's reply store under the page's queue.
+The Crewmate tab, the browser's dock and the thread beside the record draw the same box,
+so they share one draft, one send and one refusal per task, kept in the shell's reply store under the page's queue.
 The first mate reads it on the task's timeline.
 The accepted inbox fact also retains `captainText` before delivery normalization, without adding it to the rendered guidance.
 The task event keeps that original input in its private `captain_text` column after delivery acknowledgement; `TaskEventStore.captainText` reads it by task and event identity.
@@ -207,7 +208,8 @@ The one slash command is `/feedback`, which goes to the first mate, never to the
 
 ## The thread beside a record
 
-A started task's record (`startedAt`) has its thread beside it on every record tab: what the captain and the crewmate said about this one task, drawn with a card thread's own parts (`RecordThread`, `src/renderer/src/cards/RecordThread.tsx`).
+A started task's record (`startedAt`) has its thread beside it on every record tab:
+what the captain and the crewmate said about this one task, drawn with a card thread's own parts (`RecordThread`, `src/renderer/src/cards/RecordThread.tsx`).
 It is open until the captain folds it, with nothing said yet too; the choice holds per task until the app restarts, and switching record tabs keeps the reading place and the draft.
 Folded, it is the newest line under the record's action bar, with how many lines there are, or a ghost Thread button while it is empty.
 Its column takes a card thread's widths (`threadPlacement`, `docs/card-threads.md`), maximized too, and lies over the record where no column fits.
@@ -222,7 +224,8 @@ A day line stands before each day's first row, and a card's tile before the firs
 Commands, reports and the lines the app or the first mate sent the crewmate stay in the Crewmate tab, Info and Timeline, and messages to the first mate stay in the conversation.
 
 The box sends a typed line exactly as the Crewmate tab's does (above).
-The crewmate answers it once with its `reply` tool, naming `task` in place of a card (`TASK_THREAD_REPLY_ID`): no card's thread holds that answer, so it is a `replied` event on the task's timeline (`data.thread`), which timeline compaction keeps.
+The crewmate answers it once with its `reply` tool, naming `task` in place of a card (`TASK_THREAD_REPLY_ID`): no card's thread holds that answer,
+so it is a `replied` event on the task's timeline (`data.thread`), which timeline compaction keeps.
 Such an answer takes only words: it cannot settle, put off or sign off a card, and a waiting card is answered on the card.
 A view draws the thread only for a home that lists `task-thread`.
 
@@ -244,5 +247,6 @@ Inside the Crewmate tab the transcript is one Tab stop that scrolls by keys, eac
 ## Tests
 
 `src/core/tasks/crewTranscript.test.ts` holds the transcript to both dialects, the senders, the queued line, redaction, pictures and diffs; `crewmateState.test.ts`, `taskTabs.test.ts` and `stackActions.test.ts` the window's side, `taskTabs.test.ts` the tab order, the Cards count, Show Timeline and Show Files; `src/shared/taskFiles.test.ts` the Files list's rule across every combination of what up to three cards hold, and `src/core/storage/cardHolds.test.ts` what a card row carries for it; `crewSteer.lanes.test.ts` the steer and the interrupt.
-`src/core/storage/conversationRead.test.ts` holds the thread's read (its task, order, paging and answers) and `entryView.test.ts` its place; `tests/e2e/task-thread.spec.ts` sends a line from the thread, reads the answer and folds and opens it by keys.
+`src/core/storage/conversationRead.test.ts` holds the thread's read (its task, order, paging and answers) and `entryView.test.ts` its place.
+`tests/e2e/task-thread.spec.ts` sends a line from the thread, reads the answer and folds and opens it by keys.
 `tests/e2e/task-crewmate.spec.ts` replays a closed task's session by keys (folds, a diff, a picture, the blocks, Show Info and Show Crewmate), types a line a mock Claude crewmate takes mid-turn and reports on, and stops a turn with ⌃C; `tests/e2e/task-browser-view.spec.ts` walks the three kinds of tab; `tests/e2e/task-timeline-tab.spec.ts` walks the Timeline tab from the strip and Show Timeline: every lane's total, the lanes by keys and a refused Show Timeline while it is shown; `tests/e2e/task-files-tab.spec.ts` walks the Files tab by keys from Show Files: the count, each item once under its card's link, the viewer's arrows, a recording playing, a clip's Listen, Save, Open and Save all across both cards, an open and a past card's link, Move a cursor and Select words refused on Files, and a task with no Files tab.
