@@ -75,16 +75,20 @@ const APP_CARD_LABELS: Readonly<Record<string, "attention" | "decision">> = {
 
 const STARTS = Object.keys(APP_CARD_LABELS).sort((a, b) => b.length - a.length);
 
-let refused: ((id: string) => boolean) | undefined;
+type RefusesAppCard = ((id: string) => boolean) | undefined;
+
+let refused: RefusesAppCard;
 
 /**
  * Which app cards are refused when nobody gave their kind a row
  * (`checkAppCard`). Tests refuse every kind the app could raise
  * (tests/helpers/appCardsChoose.ts); the app itself sets none, since such a
- * card must still go up there.
+ * card must still go up there. Answers the rule it replaces, to put back.
  */
-export function refuseUnlabelledAppCards(refuses: ((id: string) => boolean) | undefined): void {
+export function refuseUnlabelledAppCards(refuses: RefusesAppCard): RefusesAppCard {
+  const before = refused;
   refused = refuses;
+  return before;
 }
 
 function rowOf(id: string): string | undefined {
