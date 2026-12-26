@@ -446,9 +446,11 @@ extension PhoneJourney {
         tapOnPhone(row)
         let title = app.staticTexts["task-record-title"]
         XCTAssertTrue(title.waitForPresence(timeout: 10), app.debugDescription)
+        let restAt = title.frame.minY
         let grip = title.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
         grip.press(forDuration: 0.05, thenDragTo: grip.withOffset(CGVector(dx: 0, dy: -60)), withVelocity: .slow, thenHoldForDuration: 0.3)
         let readAt = title.frame.minY
+        XCTAssertLessThan(readAt, restAt - 20, "Info scrolled, so its place can be lost")
         let threadTab = app.buttons["record-tab-thread"]
         tapOnPhone(threadTab)
         let thread = app.scrollViews["task-thread"]
