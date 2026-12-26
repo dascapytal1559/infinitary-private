@@ -61,6 +61,10 @@ beforeAll(async () => {
   server.on("upgrade", (request, socket, head) => {
     if (!standIn.upgrade(request, socket, head)) socket.destroy();
   });
+  // The tests share this worker's `fetch`, so one reuses the connection another left idle. Node's own idle close counts
+  // the wall clock: a machine that stalls the worker past 6 s resets the reused connection, and `create` then answers
+  // `closed` (docs/test-cohorts.md, "Budgets").
+  server.keepAliveTimeout = 0;
   await new Promise<void>((done) => server.listen(0, "127.0.0.1", done));
   address = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
   keys = mkdtempSync(join(tmpdir(), "inf-share-input-"));
