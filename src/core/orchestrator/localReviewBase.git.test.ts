@@ -178,7 +178,8 @@ async function read(crew: Awaited<ReturnType<typeof home>>, there?: PlacedCopies
   const strip = facts.strip("titles") ?? "";
   const builder = tasks.get("titles");
   if (!builder) throw new Error("The seeded task is gone.");
-  const review = await new Reviews(options, {} as ReviewsHost).reviewFacts(builder);
+  const host: Partial<ReviewsHost> = { reviewSections: async () => [] };
+  const review = await new Reviews(options, host as ReviewsHost).reviewFacts(builder);
   return {
     lines: strip.match(/data-fact="lines" title="([^"]*)"/)?.[1],
     settingsNotice: strip.includes("data-project-files"),
