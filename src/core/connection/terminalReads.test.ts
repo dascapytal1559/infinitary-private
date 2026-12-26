@@ -50,13 +50,20 @@ describe("Run with password as each phone reads it", () => {
     ).toEqual(["defer"]);
   });
 
-  it("keeps it for a Mac view that lists the change and drops it for a Windows one", () => {
-    const view = { id: "mac-2", kind: "view" } as const;
-    expect(read({ device: view, changes: listed, helloSystem: "macos" })).toEqual([
-      "defer",
-      "password",
-    ]);
-    expect(read({ device: view, changes: listed, helloSystem: "windows" })).toEqual(["defer"]);
+  // Another computer's window has Run over SSH for a step that names the first mate's computer, as
+  // this card's does (docs/required-actions.md, "Run with password").
+  it("keeps it for a Mac view on the first mate's computer and drops it for one on another computer or on Windows", () => {
+    const view = (helloSystem: "macos" | "windows", onThisMac: boolean) =>
+      read({ device: { id: "mac-2", onThisMac }, changes: listed, helloSystem });
+    expect({
+      macHere: view("macos", true),
+      macElsewhere: view("macos", false),
+      windowsHere: view("windows", true),
+    }).toEqual({
+      macHere: ["defer", "password", "run-in-terminal"],
+      macElsewhere: ["defer"],
+      windowsHere: ["defer", "run-in-terminal"],
+    });
   });
   // INF-199: the iPhone and iPad read the password button by the same rule as Android, whatever
   // system a paired computer or the phone's own hello names.
