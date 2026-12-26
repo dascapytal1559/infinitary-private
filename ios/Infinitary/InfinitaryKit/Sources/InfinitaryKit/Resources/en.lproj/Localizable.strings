@@ -3286,7 +3286,7 @@
 "modelWhyStepKind" = "1 Kind";
 "modelWhyStepModel" = "3 Model";
 "noticeAskInProject" = "%1$@ · %2$@";
-"noticePriority" = "Priority";
+"noticePriority" = "Urgent";
 "noticeReadyToMerge" = "Ready to merge";
 "noticeReply" = "Reply";
 "nowPanelAllTags" = "All tags";
@@ -3926,9 +3926,9 @@
 "phonePromptPhotosAdd" = "Infinitary saves a picture or video from a card’s file to your photos when you choose to.";
 "phonePushAskLine" = "%1$@ sends this %2$@ a notification for each new card and reply. They are end-to-end encrypted, so only this %2$@ can read them. Infinitary Labs and Apple can tell a notification arrived, but never what it says.";
 "phonePushAskLineGoogle" = "%1$@ sends this phone a notification for each new card and reply. They are end-to-end encrypted, so only this phone can read them. Infinitary Labs and Google can tell a notification arrived, but never what it says.";
-"phonePushAskLinePriority" = "%1$@ sends this %2$@ a notification for each new priority card and each ask to use a secret. They are end-to-end encrypted, so only this %2$@ can read them. Infinitary Labs and Apple can tell a notification arrived, but never what it says.";
+"phonePushAskLinePriority" = "%1$@ sends this %2$@ a notification for each new urgent card and each ask to use a secret. They are end-to-end encrypted, so only this %2$@ can read them. Infinitary Labs and Apple can tell a notification arrived, but never what it says.";
 "phonePushAskTitle" = "Get a notification for each card?";
-"phonePushAskTitlePriority" = "Get a notification for each priority card?";
+"phonePushAskTitlePriority" = "Get a notification for each urgent card?";
 "phonePushCardReady" = "A card is ready";
 "phonePushChannel" = "Cards";
 "phonePushNotNow" = "Not now";
@@ -4237,11 +4237,11 @@
 "phoneSettingsNotificationsChosenOff" = "Off on this %2$@, so %1$@ sends it none.";
 "phoneSettingsNotificationsNeedPlay" = "Off: notifications need Google Play services, which this %1$@ does not have.";
 "phoneSettingsNotificationsNotAsked" = "Off. Turn them on to see each new card and reply from %1$@ while Infinitary is closed.";
-"phoneSettingsNotificationsNotAskedPriority" = "Off. Turn them on to see each new priority card from %1$@, and each ask to use a secret, while Infinitary is closed.";
+"phoneSettingsNotificationsNotAskedPriority" = "Off. Turn them on to see each new urgent card from %1$@, and each ask to use a secret, while Infinitary is closed.";
 "phoneSettingsNotificationsOff" = "Off in this %2$@’s Settings, so %1$@ sends it none.";
 "phoneSettingsNotificationsOn" = "On. Each new card and reply from %1$@ reaches this %2$@ while Infinitary is closed.";
 "phoneSettingsNotificationsOpen" = "Change in Settings";
-"phoneSettingsNotificationsPriority" = "On. Each new priority card from %1$@, and each ask to use a secret, reaches this %2$@ while Infinitary is closed.";
+"phoneSettingsNotificationsPriority" = "On. Each new urgent card from %1$@, and each ask to use a secret, reaches this %2$@ while Infinitary is closed.";
 "phoneSettingsNotificationsUpdate" = "Update Infinitary on %1$@ to get a notification here for each card.";
 "phoneSettingsPencilTop" = "Move the message box for Apple Pencil";
 "phoneSettingsPencilTopScope" = "With Apple Pencil, this iPad moves the message box to the top with room to write. A finger or keyboard puts it back. Set on this iPad only.";
@@ -6807,10 +6807,10 @@
 "settingsGeneralModelDescription" = "The model your first mate itself answers with. Auto tries your models for hard tasks, then normal, on demand, then simple, across your subscriptions; a change applies at the next idle moment.";
 "settingsGeneralModelStranded" = "%1$@ — cannot run your first mate";
 "settingsGeneralNotify" = "Notify me when my first mate needs me";
-"settingsGeneralNotifyDescription" = "On your computers, while the window is in the background. Only a priority card plays a sound. Phones and tablets follow their own notification settings.";
+"settingsGeneralNotifyDescription" = "On your computers, while the window is in the background. Only an urgent card plays a sound. Phones and tablets follow their own notification settings.";
 "settingsGeneralNotifyEvery" = "Every card";
 "settingsGeneralNotifyOff" = "Off";
-"settingsGeneralNotifyPriority" = "Priority cards only";
+"settingsGeneralNotifyPriority" = "Urgent cards only";
 "settingsGeneralNotifyRefused" = "macOS is blocking Infinitary's notifications on this computer. Turn on Allow notifications in System Settings, under Notifications, Infinitary.";
 "settingsGeneralNotifyRefusedWindows" = "Windows is blocking Infinitary's notifications on this computer. Turn them on in Windows Settings, under System, Notifications.";
 "settingsGeneralNotifyUnread" = "Infinitary could not read whether macOS shows its notifications on this computer. Check Allow notifications in System Settings, under Notifications, Infinitary.";
@@ -9382,7 +9382,7 @@
 "uiCardKindDecision" = "Decision";
 "uiCardKindEnded" = "Ended";
 "uiCardKindNote" = "Note";
-"uiCardKindPriority" = "Priority";
+"uiCardKindPriority" = "Urgent";
 "uiCardKindTask" = "Task";
 "uiCardListLabel" = "Cards waiting on you";
 "uiCardListShow" = "List";

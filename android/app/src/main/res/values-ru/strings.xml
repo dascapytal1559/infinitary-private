@@ -4045,7 +4045,7 @@
         <item quantity="other">Ещё %1$s предложенные модели без уровня</item>
     </plurals>
     <string name="noticeAskInProject">%1$s · %2$s</string>
-    <string name="noticePriority">Приоритет</string>
+    <string name="noticePriority">Срочно</string>
     <string name="noticeReadyToMerge">Готово к слиянию</string>
     <string name="noticeReply">Ответ</string>
     <string name="nowPanelAllTags">Все метки</string>
@@ -4799,9 +4799,9 @@
     <string name="phonePromptPhotosAdd">Infinitary сохраняет изображение или видео из файла карточки в Фото, когда вы это выбираете.</string>
     <string name="phonePushAskLine">Компьютер %1$s присылает на этот %2$s уведомление о каждой новой карточке и ответе. Они защищены сквозным шифрованием, поэтому прочитать их может только этот %2$s. Infinitary Labs и Apple видят, что уведомление пришло, но никогда — что в нём.</string>
     <string name="phonePushAskLineGoogle">Компьютер %1$s присылает на этот телефон уведомление о каждой новой карточке и ответе. Они защищены сквозным шифрованием, поэтому прочитать их может только этот телефон. Infinitary Labs и Google видят, что уведомление пришло, но никогда — что в нём.</string>
-    <string name="phonePushAskLinePriority">Компьютер %1$s присылает на этот %2$s уведомление о каждой новой приоритетной карточке и каждом запросе на использование секрета. Они защищены сквозным шифрованием, поэтому прочитать их может только этот %2$s. Infinitary Labs и Apple видят, что уведомление пришло, но никогда — что в нём.</string>
+    <string name="phonePushAskLinePriority">Компьютер %1$s присылает на этот %2$s уведомление о каждой новой срочной карточке и каждом запросе на использование секрета. Они защищены сквозным шифрованием, поэтому прочитать их может только этот %2$s. Infinitary Labs и Apple видят, что уведомление пришло, но никогда — что в нём.</string>
     <string name="phonePushAskTitle">Получать уведомление о каждой карточке?</string>
-    <string name="phonePushAskTitlePriority">Получать уведомление о каждой приоритетной карточке?</string>
+    <string name="phonePushAskTitlePriority">Получать уведомление о каждой срочной карточке?</string>
     <string name="phonePushCardReady">Карточка готова</string>
     <string name="phonePushChannel">Карточки</string>
     <string name="phonePushNotNow">Не сейчас</string>
@@ -5212,11 +5212,11 @@
     <string name="phoneSettingsNotificationsChosenOff">Выключены на этом %2$s, поэтому компьютер %1$s не отправляет сюда уведомления.</string>
     <string name="phoneSettingsNotificationsNeedPlay">Выключены: для уведомлений нужны сервисы Google Play, которых нет на этом %1$s.</string>
     <string name="phoneSettingsNotificationsNotAsked">Выключены. Включите их, чтобы видеть каждую новую карточку и ответ с компьютера %1$s, пока приложение Infinitary закрыто.</string>
-    <string name="phoneSettingsNotificationsNotAskedPriority">Выключены. Включите их, чтобы видеть каждую новую приоритетную карточку с компьютера %1$s и каждый запрос на использование секрета, пока приложение Infinitary закрыто.</string>
+    <string name="phoneSettingsNotificationsNotAskedPriority">Выключены. Включите их, чтобы видеть каждую новую срочную карточку с компьютера %1$s и каждый запрос на использование секрета, пока приложение Infinitary закрыто.</string>
     <string name="phoneSettingsNotificationsOff">Выключены в Настройках этого %2$s, поэтому компьютер %1$s не отправляет сюда уведомления.</string>
     <string name="phoneSettingsNotificationsOn">Включены. Каждая новая карточка и ответ с компьютера %1$s приходят на этот %2$s, пока приложение Infinitary закрыто.</string>
     <string name="phoneSettingsNotificationsOpen">Изменить в Настройках</string>
-    <string name="phoneSettingsNotificationsPriority">Включены. Каждая новая приоритетная карточка с компьютера %1$s и каждый запрос на использование секрета приходят на этот %2$s, пока приложение Infinitary закрыто.</string>
+    <string name="phoneSettingsNotificationsPriority">Включены. Каждая новая срочная карточка с компьютера %1$s и каждый запрос на использование секрета приходят на этот %2$s, пока приложение Infinitary закрыто.</string>
     <string name="phoneSettingsNotificationsUpdate">Чтобы получать здесь уведомление о каждой карточке, обновите Infinitary на компьютере %1$s.</string>
     <string name="phoneSettingsPencilTop">Перемещать поле сообщения для Apple Pencil</string>
     <string name="phoneSettingsPencilTopScope">С Apple Pencil этот iPad переносит поле сообщения наверх, оставляя место для письма. Касание пальцем или клавиатура возвращают его на место. Действует только на этом iPad.</string>
@@ -8430,10 +8430,10 @@
     <string name="settingsGeneralModelDescription">Модель, которой отвечает сам ваш старпом. «Авто» пробует ваши модели для сложных задач, затем для обычных, затем модели по запросу, затем модели для простых задач — во всех ваших подписках; изменение вступит в силу, как только старпом освободится.</string>
     <string name="settingsGeneralModelStranded">%1$s — не подходит для вашего старпома</string>
     <string name="settingsGeneralNotify">Уведомлять, когда я нужен моему старпому</string>
-    <string name="settingsGeneralNotifyDescription">На ваших компьютерах, пока окно в фоне. Звук есть только у приоритетной карточки. Телефоны и планшеты следуют своим настройкам уведомлений.</string>
+    <string name="settingsGeneralNotifyDescription">На ваших компьютерах, пока окно в фоне. Звук есть только у срочной карточки. Телефоны и планшеты следуют своим настройкам уведомлений.</string>
     <string name="settingsGeneralNotifyEvery">Все карточки</string>
     <string name="settingsGeneralNotifyOff">Выкл.</string>
-    <string name="settingsGeneralNotifyPriority">Только приоритетные карточки</string>
+    <string name="settingsGeneralNotifyPriority">Только срочные карточки</string>
     <string name="settingsGeneralNotifyRefused">macOS блокирует уведомления Infinitary на этом компьютере. Включите «Допуск уведомлений» в Системных настройках › Уведомления › Infinitary.</string>
     <string name="settingsGeneralNotifyRefusedWindows">Windows блокирует уведомления Infinitary на этом компьютере. Включите их в Параметрах Windows › Система › Уведомления.</string>
     <string name="settingsGeneralNotifyUnread">Infinitary не удалось прочитать, показывает ли macOS его уведомления на этом компьютере. Проверьте «Допуск уведомлений» в Системных настройках › Уведомления › Infinitary.</string>
@@ -11485,7 +11485,7 @@
     <string name="uiCardKindDecision">Решение</string>
     <string name="uiCardKindEnded">Завершена</string>
     <string name="uiCardKindNote">Заметка</string>
-    <string name="uiCardKindPriority">Приоритет</string>
+    <string name="uiCardKindPriority">Срочно</string>
     <string name="uiCardKindTask">Задача</string>
     <plurals name="uiCardListAside">
         <item quantity="one">%1$s в стороне</item>

@@ -1198,12 +1198,19 @@ It starts empty: nothing is filled in for the time before, and no existing row c
 An older build opens the profile and leaves the table unread, and its own views replace the fork's at its open.
 Undoing it, in a build without the table, drops the published views first (`docs/ui-plugins.md`), then the table; the next open re-creates the views that build publishes.
 
-## A priority card's mark
+## An urgent card's mark
 
-`cards` gains `priority_card`, 1 on a card the first mate marked priority and empty on every other (FORK.md, "A priority card"), added by `openDatabase` after the migrations rather than by a migration of its own, so no migration number is taken (`src/core/storage/priorityCardColumn.ts`).
+`cards` gains `priority_card`,
+1 on a card the first mate marked urgent and empty on every other (FORK.md,
+"An urgent card"),
+added by `openDatabase` after the migrations rather than by a migration of its own,
+so no migration number is taken (`src/core/storage/priorityCardColumn.ts`).
 In the same transaction that adds the column, a card saved at the sort number 1,000,000, where an earlier build of this fork kept the mark, moves to the column at the first mate's ordinary number: 30 with buttons, 15 without; nothing asks the person for a step.
 An older build of this fork opens the profile and leaves the column unread, so it draws a marked card at its ordinary number, unpinned and without its chip.
-A priority card that older build saves keeps its 1,000,000 here, so it sorts above every unmarked card but shows no chip, and a card it revises keeps the column's last mark, until this build writes the card again.
+An urgent card that older build saves keeps its 1,000,000 here,
+so it sorts above every unmarked card but shows no chip,
+and a card it revises keeps the column's last mark,
+until this build writes the card again.
 Undoing it, in a build without the column, needs no step: the column stays unread.
 
 ## A decision model from any provider

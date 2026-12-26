@@ -54,12 +54,31 @@ A reply does hand the turn to the author, and it never moves the card (INF-770 d
 The minimize minus puts the card away and says what stays on rest (`docs/card-authoring.md`, "Put a card aside").
 An author may declare `holds_place` on `emit_card` (`Card.holdsPlace`): each newly arriving marked card comes forward, including the same stable id raised again as a note after a choice, but a revision or thread answer never undoes the captain's paging away.
 Every choice still closes the card immediately; nothing keeps its page running while its author writes.
-The first mate alone may declare `priority` on `emit_card`, only when the captain must act within minutes: the host marks the card `priorityCard: true` (`Card.priorityCard`, `src/shared/cards.ts`), saved in its own `cards.priority_card` column, keeps the ordinary decision or note `priority` number and sets `holdsPlace`, so the card is first in every surface `compareStack` orders and comes forward on arrival.
-`compareStack` puts every marked card before every unmarked one and orders each side by `priority`, so a Not until return that raises a priority card (`topPriority`) keeps its mark and its place first.
+The first mate alone may declare `priority` on `emit_card`,
+which makes an urgent card,
+only by the rule its description gives (`CARD_PARAMS.priority`,
+`src/core/prompts/cardContract.ts`):
+an outage,
+harm or a break-in happening now that the crew tried and cannot fix without the captain and that cannot wait until morning,
+or something they asked to be alerted about.
+The host marks the card `priorityCard: true` (`Card.priorityCard`,
+`src/shared/cards.ts`),
+saved in its own `cards.priority_card` column,
+keeps the ordinary decision or note `priority` number and sets `holdsPlace`,
+so the card is first in every surface `compareStack` orders and comes forward on arrival.
+`compareStack` puts every marked card before every unmarked one and orders each side by `priority`, so a Not until return that raises an urgent card (`topPriority`) keeps its mark and its place first.
 A revision without `priority` takes the mark away, as it takes `holds_place`.
 A card saved by a build that stored the mark as the sort number 1,000,000 moves to the column when the column is added (`src/core/storage/priorityCardColumn.ts`).
 A desktop view whose hello does not list `priority-card-mark` gets the card without the mark, at `EARLIER_PRIORITY_CARD_NUMBER`, which such a view reads as priority, so it still draws the chip and sounds (`legacyCardSnapshot`).
-The desktop card and its list row, and the card on the iPhone and iPad, draw a Priority chip, in the danger colour, in place of the kind's chip; the phone reads the card's `priorityCard` field.
+The desktop card and its list row,
+and the card on the iPhone and iPad,
+draw an Urgent chip,
+in the danger colour,
+in place of the kind's chip;
+no other kind's chip is in that colour,
+and Attention takes the warning one (`cardKindChip`,
+`src/renderer/src/design/cards/ResponseCard.tsx`);
+the phone reads the card's `priorityCard` field.
 The card's body and scroll stay the same elements as the thread opens: only the surface's columns change.
 Its field moves from above the card's buttons to the thread's foot and keeps the focus through the send and the move, so a second reply is typed straight away (`docs/composer.md`, "The card reply row").
 The card's buttons move with it, under the field: `StackedCard` draws them into the thread column's reply slot (`choicesIn`), so a button plainly carries the field's words, and its keys and Go to the card's buttons still find them there.

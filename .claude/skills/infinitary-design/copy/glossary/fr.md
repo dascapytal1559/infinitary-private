@@ -203,7 +203,6 @@ A no-break space sits between a number and its unit or the percent sign ("1,6 Go
 | polkit authentication agent (Linux, the desktop program that asks for the password) | agent d’authentification polkit | The technical name Linux guides use; never an AI agent. |
 | PR #N | PR #N | Kept as is, in mono. |
 | practice version (of the next batch) | version d’essai |  |
-| priority card | carte prioritaire | The card the first mate puts first; only it plays a sound. |
 | priority: urgent / high / normal / low (a task's) | Urgente / Haute / Normale / Basse | The record's Priority cell, the priority mark's label and Tasks' By priority headers; normal shows only as a header. |
 | project | projet | |
 | project files (a repository's `.infinitary` folder) | fichiers du projet | The docs page and glossary entry for the folder. |
@@ -298,6 +297,7 @@ A no-break space sits between a number and its unit or the percent sign ("1,6 Go
 | turn (one answer a model serves) | tour | « servir ce tour ». |
 | unmerged work | travail non fusionné | What another computer still holds when it is removed: "Son travail non fusionné vient d’abord sur cet ordinateur". |
 | unsafe data reader | lecteur de données non sûres | A crewmate that reads words anyone can write. |
+| urgent card | carte urgente | The card the first mate puts first; only it plays a sound. |
 | Usage (Settings section) | Utilisation | The section's name, as in "Ouvrir Utilisation". |
 | usage record | entrée | One recorded model response in Usage ("entrées avec prix"); "fiche" stays for a task's record and "enregistrement" for a recording. |
 | Use on (an account's setting) | Utiliser pour | Which projects an account may serve; « Tous les projets » or « Projets choisis ». |

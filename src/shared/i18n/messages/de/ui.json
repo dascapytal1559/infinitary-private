@@ -21,7 +21,7 @@
   "uiCardKindDecision": "Entscheidung",
   "uiCardKindEnded": "Beendet",
   "uiCardKindNote": "Notiz",
-  "uiCardKindPriority": "Priorität",
+  "uiCardKindPriority": "Dringend",
   "uiCardKindTask": "Aufgabe",
   "uiCardListAside": {
     "plural": "count",

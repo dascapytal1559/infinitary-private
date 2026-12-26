@@ -217,7 +217,6 @@ Numbers reach the messages as digits from the runtime, a unit follows the number
 | port (a computer's SSH port) | منفذ | "ومنفذه إن لم يكن 22". |
 | PR #N | PR #N | Kept as is, in mono. |
 | preset (keyboard) | الإعداد المسبق | |
-| priority card | بطاقة ذات أولوية | The card the first mate puts first; only it plays a sound. |
 | priority: urgent / high / normal / low (a task's) | عاجلة / عالية / عادية / منخفضة | The record's Priority cell, the priority mark's label and Tasks' By priority headers; normal shows only as a header. |
 | project | مشروع | Plural "مشاريع". |
 | project files (a repository's `.infinitary` folder) | ملفات المشروع | The docs page and glossary entry for the folder. |
@@ -311,6 +310,7 @@ Numbers reach the messages as digits from the runtime, a unit follows the number
 | top bar | الشريط العلوي | |
 | turn (one answer a model serves) | جولة | «خدمة هذه الجولة». |
 | unsafe data reader | قارئ البيانات غير الآمنة | A crewmate that reads words anyone can write. |
+| urgent card | بطاقة عاجلة | The card the first mate puts first; only it plays a sound. |
 | Usage | الاستخدام | |
 | Use on (an account's setting) | الاستخدام في | Which projects an account may serve; «كل المشاريع» or «مشاريع مختارة». |
 | Use this client for an AI-powered agent (Google Cloud's checkbox) | «Use this client for an AI-powered agent» | Google's console shows its own translation, which the app cannot check, so the label stays English in quotes. |

@@ -215,7 +215,6 @@ Vietnamese does not inflect nouns for plural, so every plural message gives only
 | PR #N | PR #N | Kept as is, in mono. |
 | practice version (of the next batch) | phiên bản thử |  |
 | preset (keyboard) | bộ phím mẫu | |
-| priority card | thẻ ưu tiên | The card the first mate puts first; only it plays a sound. |
 | priority: urgent / high / normal / low (a task's) | Khẩn cấp / Cao / Bình thường / Thấp | The record's Priority cell, the priority mark's label and Tasks' By priority headers; normal shows only as a header. |
 | private sites; signed-in sites | trang riêng tư; trang đã đăng nhập | Settings → Secrets and the browser page use the same words. |
 | project | dự án | |
@@ -321,6 +320,7 @@ Vietnamese does not inflect nouns for plural, so every plural message gives only
 | Turn on / Turn off | Bật / Tắt | |
 | unmerged work | công việc chưa gộp | What another computer still holds when it is removed. |
 | unsafe data reader | trình đọc dữ liệu không tin cậy | A crewmate that reads words anyone can write. |
+| urgent card | thẻ khẩn cấp | The card the first mate puts first; only it plays a sound. |
 | Usage (Settings section) | Sử dụng | The section's name only; never for the allowance. |
 | usage record | mục ghi | One recorded model response in Usage. |
 | Use on (an account's setting) | Dùng cho | Which projects an account may serve; “Tất cả dự án” or “Dự án đã chọn”. |

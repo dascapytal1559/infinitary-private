@@ -384,7 +384,7 @@ struct PhoneConversationTile: View {
     }
 
     private var chip: some View {
-        let tone = presentation == "decision" ? PhoneTheme.accent : presentation == "attention" ? PhoneTheme.danger : PhoneTheme.muted
+        let tone = presentation == "decision" ? PhoneTheme.accent : presentation == "attention" ? PhoneTheme.warningWords : PhoneTheme.muted
         let words = presentation == "decision" ? PhoneMessages.uiCardKindDecision()
             : presentation == "attention" ? PhoneMessages.uiCardKindAttention() : PhoneMessages.uiCardKindNote()
         return HStack(spacing: 4) {

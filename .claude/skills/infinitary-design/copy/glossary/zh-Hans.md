@@ -209,7 +209,6 @@ Counts take a measure word after the number (3 个部分, 2 条消息, 1 张卡�
 | PR #N | PR #N | Kept as is in mono. |
 | practice version (of the next batch) | 预演版本 |  |
 | press (a button) / press (a key) | 点击 / 按 | |
-| priority card | 优先卡片 | The card the first mate puts first; only it plays a sound. |
 | priority: urgent / high / normal / low (a task's) | 紧急 / 高 / 普通 / 低 | The record's Priority cell, the priority mark's label and Tasks' By priority headers; normal shows only as a header. |
 | private network | 私有网络 | A network that joins computers wherever they are. |
 | program (a script filing parts) | 程序 | |
@@ -304,6 +303,7 @@ Counts take a measure word after the number (3 个部分, 2 条消息, 1 张卡�
 | top bar | 顶部栏 | The bar across the top of the window. |
 | turn (one answer a model serves) | 一轮 | “处理这一轮”. |
 | unsafe data reader | 不安全数据读取者 | A crewmate that reads words anyone can write. |
+| urgent card | 紧急卡片 | The card the first mate puts first; only it plays a sound. |
 | Usage (the Settings section) | 用量 | |
 | Use on (an account's setting) | 用于 | Which projects an account may serve; 所有项目 or 选定的项目. |
 | Use this client for an AI-powered agent (Google Cloud's checkbox) | “Use this client for an AI-powered agent” | Google's console shows its own translation, which the app cannot check, so the label stays English in quotes. |

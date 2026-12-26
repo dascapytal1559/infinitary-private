@@ -202,7 +202,6 @@ Particles after a filled value are avoided by word order, or written in the pair
 | polkit authentication agent (Linux, the desktop program that asks for the password) | polkit 인증 에이전트 | The technical name Linux guides use; never an AI agent. |
 | PR #N | PR #N | Kept as written, in mono |
 | preset | 프리셋 | |
-| priority card | 우선 카드 | The card the first mate puts first; only it plays a sound. |
 | priority: urgent / high / normal / low (a task's) | 긴급 / 높음 / 보통 / 낮음 | The record's Priority cell, the priority mark's label and Tasks' By priority headers; normal shows only as a header. |
 | project | 프로젝트 | |
 | project files (a repository's .infinitary folder) | 프로젝트 파일 | The docs site page and glossary entry; the folder name stays `.infinitary`. |
@@ -295,6 +294,7 @@ Particles after a filled value are avoided by word order, or written in the pair
 | top bar | 상단 막대 | The bar across the top of the window. |
 | turn (one answer a model serves) | 차례 | "이번 차례를 맡을 수 없음". |
 | unsafe data reader | 안전하지 않은 데이터 읽기 작업 | A crewmate that reads words anyone can write. |
+| urgent card | 긴급 카드 | The card the first mate puts first; only it plays a sound. |
 | Usage | 사용량 | |
 | Use on (an account's setting) | 사용 범위 | Which projects an account may serve; 모든 프로젝트 or 선택한 프로젝트. |
 | Use this client for an AI-powered agent (Google Cloud's checkbox) | “Use this client for an AI-powered agent” | Google's console shows its own translation, which the app cannot check, so the label stays English in quotes. |

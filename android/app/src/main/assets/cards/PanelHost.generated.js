@@ -121349,37 +121349,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function noticePriority() {
     switch (currentLanguage()) {
       case "ar":
-        return `أولوية`;
+        return `عاجلة`;
       case "cs":
-        return `Priorita`;
+        return `Naléhavá`;
       case "de":
-        return `Priorität`;
+        return `Dringend`;
       case "es":
-        return `Prioridad`;
+        return `Urgente`;
       case "fr":
-        return `Priorité`;
+        return `Urgente`;
       case "ja":
-        return `最優先`;
+        return `緊急`;
       case "ko":
-        return `우선`;
+        return `긴급`;
       case "pl":
-        return `Priorytet`;
+        return `Pilna`;
       case "pt-BR":
-        return `Prioridade`;
+        return `Urgente`;
       case "ru":
-        return `Приоритет`;
+        return `Срочно`;
       case "vi":
-        return `Ưu tiên`;
+        return `Khẩn cấp`;
       case "zh-Hans":
-        return `优先`;
+        return `紧急`;
       case "zh-Hant":
-        return `優先`;
+        return `緊急`;
       case "en-XA":
-        return `[Þŕîöŕîţý ~~~]`;
+        return `[Ûŕĝéñţ ~~]`;
       case "ar-XB":
-        return `‮Priority‬`;
+        return `‮Urgent‬`;
     }
-    return `Priority`;
+    return `Urgent`;
   }
   function noticeReadyToMerge() {
     switch (currentLanguage()) {
@@ -225788,37 +225788,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function settingsGeneralNotifyDescription() {
     switch (currentLanguage()) {
       case "ar":
-        return `على حواسيبك عندما تكون النافذة في الخلفية. البطاقة ذات الأولوية وحدها تُصدر صوتًا. تتبع الهواتف والأجهزة اللوحية إعدادات الإشعارات الخاصة بها.`;
+        return `على حواسيبك عندما تكون النافذة في الخلفية. البطاقة العاجلة وحدها تُصدر صوتًا. تتبع الهواتف والأجهزة اللوحية إعدادات الإشعارات الخاصة بها.`;
       case "cs":
-        return `Tiché upozornění na vašich počítačích na rozhodnutí a hlášení, když je okno na pozadí. Telefony a tablety se řídí vlastním nastavením oznámení.`;
+        return `Na vašich počítačích, když je okno na pozadí. Zvuk přehraje jen naléhavá karta. Telefony a tablety se řídí vlastním nastavením oznámení.`;
       case "de":
-        return `Auf deinen Computern, während das Fenster im Hintergrund ist. Nur eine Karte mit Priorität spielt einen Ton ab. Telefone und Tablets folgen ihren eigenen Mitteilungseinstellungen.`;
+        return `Auf deinen Computern, während das Fenster im Hintergrund ist. Nur eine dringende Karte spielt einen Ton ab. Telefone und Tablets folgen ihren eigenen Mitteilungseinstellungen.`;
       case "es":
-        return `En tus computadoras, mientras la ventana está en segundo plano. Solo una tarjeta con prioridad reproduce un sonido. Los teléfonos y las tabletas siguen su propia configuración de notificaciones.`;
+        return `En tus computadoras, mientras la ventana está en segundo plano. Solo una tarjeta urgente reproduce un sonido. Los teléfonos y las tabletas siguen su propia configuración de notificaciones.`;
       case "fr":
-        return `Sur vos ordinateurs, quand la fenêtre est en arrière-plan. Seule une carte prioritaire émet un son. Les téléphones et les tablettes suivent leurs propres réglages de notifications.`;
+        return `Sur vos ordinateurs, quand la fenêtre est en arrière-plan. Seule une carte urgente émet un son. Les téléphones et les tablettes suivent leurs propres réglages de notifications.`;
       case "ja":
-        return `ウインドウがバックグラウンドにあるとき、コンピューターに通知します。音が鳴るのは最優先カードだけです。スマートフォンとタブレットはそれぞれの通知設定に従います。`;
+        return `ウインドウがバックグラウンドにあるとき、コンピューターに通知します。音が鳴るのは緊急カードだけです。スマートフォンとタブレットはそれぞれの通知設定に従います。`;
       case "ko":
-        return `창이 뒤에 있을 때 컴퓨터에서 알려 줘요. 우선 카드만 소리가 나요. 휴대폰과 태블릿은 각자의 알림 설정을 따라요.`;
+        return `창이 뒤에 있을 때 컴퓨터에서 알려 줘요. 긴급 카드만 소리가 나요. 휴대폰과 태블릿은 각자의 알림 설정을 따라요.`;
       case "pl":
-        return `Na twoich komputerach, gdy okno jest w tle. Dźwięk odtwarza tylko karta priorytetowa. Telefony i tablety korzystają z własnych ustawień powiadomień.`;
+        return `Na twoich komputerach, gdy okno jest w tle. Dźwięk odtwarza tylko pilna karta. Telefony i tablety korzystają z własnych ustawień powiadomień.`;
       case "pt-BR":
-        return `Nos seus computadores, enquanto a janela está em segundo plano. Só um cartão com prioridade toca um som. Celulares e tablets seguem os próprios ajustes de notificação.`;
+        return `Nos seus computadores, enquanto a janela está em segundo plano. Só um cartão urgente toca um som. Celulares e tablets seguem os próprios ajustes de notificação.`;
       case "ru":
-        return `На ваших компьютерах, пока окно в фоне. Звук есть только у приоритетной карточки. Телефоны и планшеты следуют своим настройкам уведомлений.`;
+        return `На ваших компьютерах, пока окно в фоне. Звук есть только у срочной карточки. Телефоны и планшеты следуют своим настройкам уведомлений.`;
       case "vi":
-        return `Trên máy tính của bạn, khi cửa sổ đang ở nền. Chỉ thẻ ưu tiên phát âm thanh. Điện thoại và máy tính bảng theo cài đặt thông báo của riêng chúng.`;
+        return `Trên máy tính của bạn, khi cửa sổ đang ở nền. Chỉ thẻ khẩn cấp phát âm thanh. Điện thoại và máy tính bảng theo cài đặt thông báo của riêng chúng.`;
       case "zh-Hans":
-        return `窗口在后台时，在你的电脑上通知你。只有优先卡片会发出声音。手机和平板电脑按各自的通知设置提醒。`;
+        return `窗口在后台时，在你的电脑上通知你。只有紧急卡片会发出声音。手机和平板电脑按各自的通知设置提醒。`;
       case "zh-Hant":
-        return `視窗在背景時，在你的電腦上通知你。只有優先卡片會發出聲音。手機和平板電腦依各自的通知設定提醒。`;
+        return `視窗在背景時，在你的電腦上通知你。只有緊急卡片會發出聲音。手機和平板電腦依各自的通知設定提醒。`;
       case "en-XA":
-        return `[Öñ ýöûŕ çöɱþûţéŕš, ŵĥîļé ţĥé ŵîñðöŵ îš îñ ţĥé ƀáçķĝŕöûñð. Öñļý á þŕîöŕîţý çáŕð þļáýš á šöûñð. Þĥöñéš áñð ţáƀļéţš ƒöļļöŵ ţĥéîŕ öŵñ ñöţîƒîçáţîöñ šéţţîñĝš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+        return `[Öñ ýöûŕ çöɱþûţéŕš, ŵĥîļé ţĥé ŵîñðöŵ îš îñ ţĥé ƀáçķĝŕöûñð. Öñļý áñ ûŕĝéñţ çáŕð þļáýš á šöûñð. Þĥöñéš áñð ţáƀļéţš ƒöļļöŵ ţĥéîŕ öŵñ ñöţîƒîçáţîöñ šéţţîñĝš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮On your computers, while the window is in the background. Only a priority card plays a sound. Phones and tablets follow their own notification settings.‬`;
+        return `‮On your computers, while the window is in the background. Only an urgent card plays a sound. Phones and tablets follow their own notification settings.‬`;
     }
-    return `On your computers, while the window is in the background. Only a priority card plays a sound. Phones and tablets follow their own notification settings.`;
+    return `On your computers, while the window is in the background. Only an urgent card plays a sound. Phones and tablets follow their own notification settings.`;
   }
   function settingsGeneralNotifyEvery() {
     switch (currentLanguage()) {
@@ -225893,37 +225893,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function settingsGeneralNotifyPriority() {
     switch (currentLanguage()) {
       case "ar":
-        return `البطاقات ذات الأولوية فقط`;
+        return `البطاقات العاجلة فقط`;
       case "cs":
-        return `Jen prioritní karty`;
+        return `Jen naléhavé karty`;
       case "de":
-        return `Nur Karten mit Priorität`;
+        return `Nur dringende Karten`;
       case "es":
-        return `Solo tarjetas con prioridad`;
+        return `Solo tarjetas urgentes`;
       case "fr":
-        return `Cartes prioritaires uniquement`;
+        return `Cartes urgentes uniquement`;
       case "ja":
-        return `最優先カードのみ`;
+        return `緊急カードのみ`;
       case "ko":
-        return `우선 카드만`;
+        return `긴급 카드만`;
       case "pl":
-        return `Tylko karty priorytetowe`;
+        return `Tylko pilne karty`;
       case "pt-BR":
-        return `Só cartões com prioridade`;
+        return `Só cartões urgentes`;
       case "ru":
-        return `Только приоритетные карточки`;
+        return `Только срочные карточки`;
       case "vi":
-        return `Chỉ thẻ ưu tiên`;
+        return `Chỉ thẻ khẩn cấp`;
       case "zh-Hans":
-        return `仅优先卡片`;
+        return `仅紧急卡片`;
       case "zh-Hant":
-        return `僅優先卡片`;
+        return `僅緊急卡片`;
       case "en-XA":
-        return `[Þŕîöŕîţý çáŕðš öñļý ~~~~~~~]`;
+        return `[Ûŕĝéñţ çáŕðš öñļý ~~~~~~]`;
       case "ar-XB":
-        return `‮Priority cards only‬`;
+        return `‮Urgent cards only‬`;
     }
-    return `Priority cards only`;
+    return `Urgent cards only`;
   }
   function settingsGeneralNotifyRefused() {
     switch (currentLanguage()) {
@@ -327348,37 +327348,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function uiCardKindPriority() {
     switch (currentLanguage()) {
       case "ar":
-        return `أولوية`;
+        return `عاجلة`;
       case "cs":
-        return `Priorita`;
+        return `Naléhavá`;
       case "de":
-        return `Priorität`;
+        return `Dringend`;
       case "es":
-        return `Prioridad`;
+        return `Urgente`;
       case "fr":
-        return `Priorité`;
+        return `Urgente`;
       case "ja":
-        return `最優先`;
+        return `緊急`;
       case "ko":
-        return `우선`;
+        return `긴급`;
       case "pl":
-        return `Priorytet`;
+        return `Pilna`;
       case "pt-BR":
-        return `Prioridade`;
+        return `Urgente`;
       case "ru":
-        return `Приоритет`;
+        return `Срочно`;
       case "vi":
-        return `Ưu tiên`;
+        return `Khẩn cấp`;
       case "zh-Hans":
-        return `优先`;
+        return `紧急`;
       case "zh-Hant":
-        return `優先`;
+        return `緊急`;
       case "en-XA":
-        return `[Þŕîöŕîţý ~~~]`;
+        return `[Ûŕĝéñţ ~~]`;
       case "ar-XB":
-        return `‮Priority‬`;
+        return `‮Urgent‬`;
     }
-    return `Priority`;
+    return `Urgent`;
   }
   function uiCardKindTask() {
     switch (currentLanguage()) {
@@ -363625,9 +363625,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     /** Higher shows first in the stack; the task rank orders one priority (`compareStack`). */
     priority: number(),
     /**
-     * The first mate declared the card needs the captain within minutes
-     * (`emit_card`'s `priority`; `cards.priority_card`): it sits ahead of every
-     * card without it whatever their `priority`, carries the Priority chip,
+     * The first mate marked the card urgent (`emit_card`'s `priority`;
+     * `cards.priority_card`): it sits ahead of every card without it whatever
+     * their `priority`, carries the Urgent chip,
      * sounds on the Mac and pushes to phones at once. Absent on every other card.
      */
     priorityCard: literal(true).optional(),

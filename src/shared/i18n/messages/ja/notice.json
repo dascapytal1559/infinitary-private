@@ -1,6 +1,6 @@
 {
   "noticeAskInProject": "{ask} · {project}",
-  "noticePriority": "最優先",
+  "noticePriority": "緊急",
   "noticeReadyToMerge": "マージの準備完了",
   "noticeReply": "返信"
 }

@@ -3919,7 +3919,7 @@
         <item quantity="other">%1$s autres modèles proposés n’ont aucun niveau</item>
     </plurals>
     <string name="noticeAskInProject">%1$s · %2$s</string>
-    <string name="noticePriority">Priorité</string>
+    <string name="noticePriority">Urgente</string>
     <string name="noticeReadyToMerge">Prêt à fusionner</string>
     <string name="noticeReply">Réponse</string>
     <string name="nowPanelAllTags">Toutes les étiquettes</string>
@@ -4654,9 +4654,9 @@
     <string name="phonePromptPhotosAdd">Infinitary enregistre dans vos photos une image ou une vidéo provenant du fichier d’une carte quand vous le choisissez.</string>
     <string name="phonePushAskLine">%1$s envoie à cet %2$s une notification pour chaque nouvelle carte et réponse. Elles sont chiffrées de bout en bout, donc seul cet %2$s peut les lire. Infinitary Labs et Apple voient qu’une notification est arrivée, jamais ce qu’elle dit.</string>
     <string name="phonePushAskLineGoogle">%1$s envoie à ce téléphone une notification pour chaque nouvelle carte et réponse. Elles sont chiffrées de bout en bout, donc seul ce téléphone peut les lire. Infinitary Labs et Google voient qu’une notification est arrivée, jamais ce qu’elle dit.</string>
-    <string name="phonePushAskLinePriority">%1$s envoie à cet %2$s une notification pour chaque nouvelle carte prioritaire et chaque demande d’utiliser un secret. Elles sont chiffrées de bout en bout, donc seul cet %2$s peut les lire. Infinitary Labs et Apple voient qu’une notification est arrivée, jamais ce qu’elle dit.</string>
+    <string name="phonePushAskLinePriority">%1$s envoie à cet %2$s une notification pour chaque nouvelle carte urgente et chaque demande d’utiliser un secret. Elles sont chiffrées de bout en bout, donc seul cet %2$s peut les lire. Infinitary Labs et Apple voient qu’une notification est arrivée, jamais ce qu’elle dit.</string>
     <string name="phonePushAskTitle">Recevoir une notification pour chaque carte ?</string>
-    <string name="phonePushAskTitlePriority">Recevoir une notification pour chaque carte prioritaire ?</string>
+    <string name="phonePushAskTitlePriority">Recevoir une notification pour chaque carte urgente ?</string>
     <string name="phonePushCardReady">Une carte est prête</string>
     <string name="phonePushChannel">Cartes</string>
     <string name="phonePushNotNow">Pas maintenant</string>
@@ -5050,11 +5050,11 @@
     <string name="phoneSettingsNotificationsChosenOff">Désactivées sur cet %2$s, donc %1$s ne lui en envoie aucune.</string>
     <string name="phoneSettingsNotificationsNeedPlay">Désactivées : les notifications nécessitent les services Google Play, absents de cet %1$s.</string>
     <string name="phoneSettingsNotificationsNotAsked">Désactivées. Activez-les pour voir chaque nouvelle carte et réponse de %1$s quand Infinitary est fermé.</string>
-    <string name="phoneSettingsNotificationsNotAskedPriority">Désactivées. Activez-les pour voir chaque nouvelle carte prioritaire de %1$s, et chaque demande d’utiliser un secret, quand Infinitary est fermé.</string>
+    <string name="phoneSettingsNotificationsNotAskedPriority">Désactivées. Activez-les pour voir chaque nouvelle carte urgente de %1$s, et chaque demande d’utiliser un secret, quand Infinitary est fermé.</string>
     <string name="phoneSettingsNotificationsOff">Désactivées dans les Réglages de cet %2$s, donc %1$s ne lui en envoie aucune.</string>
     <string name="phoneSettingsNotificationsOn">Activées. Chaque nouvelle carte et réponse de %1$s arrive sur cet %2$s quand Infinitary est fermé.</string>
     <string name="phoneSettingsNotificationsOpen">Modifier dans Réglages</string>
-    <string name="phoneSettingsNotificationsPriority">Activées. Chaque nouvelle carte prioritaire de %1$s, et chaque demande d’utiliser un secret, arrive sur cet %2$s quand Infinitary est fermé.</string>
+    <string name="phoneSettingsNotificationsPriority">Activées. Chaque nouvelle carte urgente de %1$s, et chaque demande d’utiliser un secret, arrive sur cet %2$s quand Infinitary est fermé.</string>
     <string name="phoneSettingsNotificationsUpdate">Mettez à jour Infinitary sur %1$s pour recevoir ici une notification pour chaque carte.</string>
     <string name="phoneSettingsPencilTop">Déplacer la zone de message pour l’Apple Pencil</string>
     <string name="phoneSettingsPencilTopScope">Avec l’Apple Pencil, cet iPad place la zone de message en haut, avec de la place pour écrire. Un doigt ou le clavier la remet en place. Réglé sur cet iPad uniquement.</string>
@@ -8160,10 +8160,10 @@
     <string name="settingsGeneralModelDescription">Le modèle avec lequel votre second répond lui-même. Auto essaie vos modèles pour les tâches difficiles, puis normales, à la demande, puis simples, parmi vos abonnements ; un changement s’applique au prochain moment de repos.</string>
     <string name="settingsGeneralModelStranded">%1$s – ne peut pas faire fonctionner votre second</string>
     <string name="settingsGeneralNotify">M’avertir quand mon second a besoin de moi</string>
-    <string name="settingsGeneralNotifyDescription">Sur vos ordinateurs, quand la fenêtre est en arrière-plan. Seule une carte prioritaire émet un son. Les téléphones et les tablettes suivent leurs propres réglages de notifications.</string>
+    <string name="settingsGeneralNotifyDescription">Sur vos ordinateurs, quand la fenêtre est en arrière-plan. Seule une carte urgente émet un son. Les téléphones et les tablettes suivent leurs propres réglages de notifications.</string>
     <string name="settingsGeneralNotifyEvery">Toutes les cartes</string>
     <string name="settingsGeneralNotifyOff">Désactivé</string>
-    <string name="settingsGeneralNotifyPriority">Cartes prioritaires uniquement</string>
+    <string name="settingsGeneralNotifyPriority">Cartes urgentes uniquement</string>
     <string name="settingsGeneralNotifyRefused">macOS bloque les notifications d’Infinitary sur cet ordinateur. Activez « Autoriser les notifications » dans Réglages Système, sous Notifications, Infinitary.</string>
     <string name="settingsGeneralNotifyRefusedWindows">Windows bloque les notifications d’Infinitary sur cet ordinateur. Activez-les dans les Paramètres Windows, sous Système, Notifications.</string>
     <string name="settingsGeneralNotifyUnread">Infinitary n’a pas pu lire si macOS affiche ses notifications sur cet ordinateur. Vérifiez « Autoriser les notifications » dans Réglages Système, sous Notifications, Infinitary.</string>
@@ -11135,7 +11135,7 @@
     <string name="uiCardKindDecision">Décision</string>
     <string name="uiCardKindEnded">Terminée</string>
     <string name="uiCardKindNote">Note</string>
-    <string name="uiCardKindPriority">Priorité</string>
+    <string name="uiCardKindPriority">Urgente</string>
     <string name="uiCardKindTask">Tâche</string>
     <plurals name="uiCardListAside">
         <item quantity="one">%1$s mise de côté</item>

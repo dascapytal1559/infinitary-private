@@ -231,7 +231,6 @@ The plural forms are "one", "few", "many" and "other": "one" for 1, 21, 31, "few
 | PR #N | PR #N | Stays as is, in mono. |
 | practice version (of the next batch) | пробная версия |  |
 | preset (keyboard) | набор | "Набор сочетаний клавиш" where the sentence needs it. |
-| priority card | приоритетная карточка | The card the first mate puts first; only it plays a sound. |
 | priority: urgent / high / normal / low (a task's) | Срочно / Высокий / Обычный / Низкий | The record's Priority cell, the priority mark's label and Tasks' By priority headers; normal shows only as a header. |
 | project | проект | |
 | project files (a repository's .infinitary folder) | файлы проекта | The docs site page and glossary entry; the folder name stays `.infinitary`. |
@@ -327,6 +326,7 @@ The plural forms are "one", "few", "many" and "other": "one" for 1, 21, 31, "few
 | top bar | верхняя панель | "на верхней панели". |
 | turn (a first mate's or crewmate's) | ход | "Шаг" stays for a step. |
 | unsafe data reader | читатель небезопасных данных | A crewmate that reads words anyone can write. |
+| urgent card | срочная карточка | The card the first mate puts first; only it plays a sound. |
 | Usage | Использование | |
 | Use on (an account's projects) | «Использовать в» | The account menu item; its legend is «Где использовать аккаунт {account}». |
 | Use this client for an AI-powered agent (Google Cloud's checkbox) | «Use this client for an AI-powered agent» | Google's console shows its own translation, which the app cannot check, so the label stays English in quotes. |

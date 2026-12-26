@@ -464,7 +464,7 @@ describe("the core, driven with no Electron in the process", () => {
       recent.some(
         (line) =>
           line.text ===
-          `First mate · notifications ${initial ? "on for priority cards only" : "off"}`,
+          `First mate · notifications ${initial ? "on for urgent cards only" : "off"}`,
       ),
     ).toBe(true);
     await change.run({

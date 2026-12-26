@@ -210,7 +210,6 @@ The plural forms are "one" and "other"; menu items that open a dialog end in a s
 | PR #N | PR #N | Stays as is, in mono. |
 | practice version (of the next batch) | Probeversion |  |
 | preset (keyboard) | Vorlage | |
-| priority card | Karte mit Priorität | The card the first mate puts first; only it plays a sound. |
 | priority: urgent / high / normal / low (a task's) | Dringend / Hoch / Normal / Niedrig | The record's Priority cell, the priority mark's label and Tasks' By priority headers; normal shows only as a header. |
 | project | Projekt | |
 | project files (a repository's `.infinitary` folder) | Projektdateien | The docs page and glossary entry for the folder. |
@@ -299,6 +298,7 @@ The plural forms are "one" and "other"; menu items that open a dialog end in a s
 | top bar | obere Leiste | |
 | turn (one answer a model serves) | Durchgang | „diesen Durchgang übernehmen“; kept apart from a run (Lauf). |
 | unsafe data reader | Leser unsicherer Daten | A crewmate that reads words anyone can write. |
+| urgent card | dringende Karte | The card the first mate puts first; only it plays a sound. |
 | Usage | Nutzung | |
 | Use on (an account's setting) | Verwenden für | Which projects an account may serve; „Alle Projekte“ or „Ausgewählte Projekte“. |
 | Use this client for an AI-powered agent (Google Cloud's checkbox) | „Use this client for an AI-powered agent“ | Google's console shows its own translation, which the app cannot check, so the label stays English in quotes. |

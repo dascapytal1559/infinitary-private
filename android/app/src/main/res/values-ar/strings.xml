@@ -4297,7 +4297,7 @@
         <item quantity="other">%1$s نموذج معروض إضافي بلا مستوى</item>
     </plurals>
     <string name="noticeAskInProject">%1$s · %2$s</string>
-    <string name="noticePriority">أولوية</string>
+    <string name="noticePriority">عاجلة</string>
     <string name="noticeReadyToMerge">جاهز للدمج</string>
     <string name="noticeReply">رد</string>
     <string name="nowPanelAllTags">كل الوسوم</string>
@@ -5089,9 +5089,9 @@
     <string name="phonePromptPhotosAdd">يحفظ Infinitary صورة أو فيديو من ملف بطاقة في صورك عندما تختار ذلك.</string>
     <string name="phonePushAskLine">يرسل %1$s إلى جهاز %2$s هذا إشعارًا لكل بطاقة ورد جديدين. الإشعارات مشفّرة تمامًا بين الطرفين، فلا يقرؤها إلا جهاز %2$s هذا. تعرف Infinitary Labs و Apple أن إشعارًا وصل، لكنهما لا تعرفان محتواه أبدًا.</string>
     <string name="phonePushAskLineGoogle">يرسل %1$s إلى هذا الهاتف إشعارًا لكل بطاقة ورد جديدين. الإشعارات مشفّرة تمامًا بين الطرفين، فلا يقرؤها إلا هذا الهاتف. تعرف Infinitary Labs و Google أن إشعارًا وصل، لكنهما لا تعرفان محتواه أبدًا.</string>
-    <string name="phonePushAskLinePriority">يرسل %1$s إلى جهاز %2$s هذا إشعارًا لكل بطاقة جديدة ذات أولوية ولكل طلب لاستخدام سر. الإشعارات مشفّرة تمامًا بين الطرفين، فلا يقرؤها إلا جهاز %2$s هذا. تعرف Infinitary Labs و Apple أن إشعارًا وصل، لكنهما لا تعرفان محتواه أبدًا.</string>
+    <string name="phonePushAskLinePriority">يرسل %1$s إلى جهاز %2$s هذا إشعارًا لكل بطاقة عاجلة جديدة ولكل طلب لاستخدام سر. الإشعارات مشفّرة تمامًا بين الطرفين، فلا يقرؤها إلا جهاز %2$s هذا. تعرف Infinitary Labs و Apple أن إشعارًا وصل، لكنهما لا تعرفان محتواه أبدًا.</string>
     <string name="phonePushAskTitle">هل تريد إشعارًا لكل بطاقة؟</string>
-    <string name="phonePushAskTitlePriority">هل تريد إشعارًا لكل بطاقة ذات أولوية؟</string>
+    <string name="phonePushAskTitlePriority">هل تريد إشعارًا لكل بطاقة عاجلة؟</string>
     <string name="phonePushCardReady">هناك بطاقة جاهزة</string>
     <string name="phonePushChannel">البطاقات</string>
     <string name="phonePushNotNow">ليس الآن</string>
@@ -5536,11 +5536,11 @@
     <string name="phoneSettingsNotificationsChosenOff">متوقفة على جهاز %2$s هذا، لذا لا يرسل إليه %1$s شيئًا.</string>
     <string name="phoneSettingsNotificationsNeedPlay">متوقفة: تحتاج الإشعارات إلى خدمات Google Play، وجهاز %1$s هذا لا يحتوي عليها.</string>
     <string name="phoneSettingsNotificationsNotAsked">متوقفة. شغّلها لترى كل بطاقة ورد جديدين من %1$s وInfinitary مغلق.</string>
-    <string name="phoneSettingsNotificationsNotAskedPriority">متوقفة. شغّلها لترى كل بطاقة جديدة ذات أولوية من %1$s، وكل طلب لاستخدام سر، وInfinitary مغلق.</string>
+    <string name="phoneSettingsNotificationsNotAskedPriority">متوقفة. شغّلها لترى كل بطاقة عاجلة جديدة من %1$s، وكل طلب لاستخدام سر، وInfinitary مغلق.</string>
     <string name="phoneSettingsNotificationsOff">متوقفة في إعدادات جهاز %2$s هذا، لذا لا يرسل إليه %1$s شيئًا.</string>
     <string name="phoneSettingsNotificationsOn">مشغّلة. تصل كل بطاقة ورد جديدين من %1$s إلى جهاز %2$s هذا وInfinitary مغلق.</string>
     <string name="phoneSettingsNotificationsOpen">التغيير في الإعدادات</string>
-    <string name="phoneSettingsNotificationsPriority">مشغّلة. تصل كل بطاقة جديدة ذات أولوية من %1$s، وكل طلب لاستخدام سر، إلى جهاز %2$s هذا وInfinitary مغلق.</string>
+    <string name="phoneSettingsNotificationsPriority">مشغّلة. تصل كل بطاقة عاجلة جديدة من %1$s، وكل طلب لاستخدام سر، إلى جهاز %2$s هذا وInfinitary مغلق.</string>
     <string name="phoneSettingsNotificationsUpdate">حدّث Infinitary على %1$s لتصلك هنا إشعارات لكل بطاقة.</string>
     <string name="phoneSettingsPencilTop">نقل مربع الرسالة من أجل Apple Pencil</string>
     <string name="phoneSettingsPencilTopScope">عند الكتابة بـ Apple Pencil، ينقل جهاز iPad هذا مربع الرسالة إلى الأعلى مع مساحة للكتابة. يعيده الإصبع أو لوحة المفاتيح إلى مكانه. مضبوط على جهاز iPad هذا فقط.</string>
@@ -8970,10 +8970,10 @@
     <string name="settingsGeneralModelDescription">النموذج الذي يجيب به نائب القبطان نفسه. يجرّب الوضع التلقائي نماذجك للمهام الصعبة ثم العادية ثم نماذج «عند الطلب» ثم البسيطة عبر اشتراكاتك؛ ويسري التغيير في لحظة الخمول التالية.</string>
     <string name="settingsGeneralModelStranded">%1$s — لا يمكنه تشغيل نائب القبطان</string>
     <string name="settingsGeneralNotify">إشعاري عندما يحتاج إليّ نائب القبطان</string>
-    <string name="settingsGeneralNotifyDescription">على حواسيبك عندما تكون النافذة في الخلفية. البطاقة ذات الأولوية وحدها تُصدر صوتًا. تتبع الهواتف والأجهزة اللوحية إعدادات الإشعارات الخاصة بها.</string>
+    <string name="settingsGeneralNotifyDescription">على حواسيبك عندما تكون النافذة في الخلفية. البطاقة العاجلة وحدها تُصدر صوتًا. تتبع الهواتف والأجهزة اللوحية إعدادات الإشعارات الخاصة بها.</string>
     <string name="settingsGeneralNotifyEvery">كل البطاقات</string>
     <string name="settingsGeneralNotifyOff">متوقف</string>
-    <string name="settingsGeneralNotifyPriority">البطاقات ذات الأولوية فقط</string>
+    <string name="settingsGeneralNotifyPriority">البطاقات العاجلة فقط</string>
     <string name="settingsGeneralNotifyRefused">يحظر macOS إشعارات Infinitary على هذا الحاسوب. شغّل «السماح بالإشعارات» في إعدادات النظام، ضمن الإشعارات، Infinitary.</string>
     <string name="settingsGeneralNotifyRefusedWindows">يحظر Windows إشعارات Infinitary على هذا الحاسوب. شغّلها في إعدادات Windows، ضمن النظام، الإشعارات.</string>
     <string name="settingsGeneralNotifyUnread">تعذّر على Infinitary قراءة ما إذا كان macOS يعرض إشعاراته على هذا الحاسوب. تحقّق من «السماح بالإشعارات» في إعدادات النظام، ضمن الإشعارات، Infinitary.</string>
@@ -12185,7 +12185,7 @@
     <string name="uiCardKindDecision">قرار</string>
     <string name="uiCardKindEnded">انتهت</string>
     <string name="uiCardKindNote">ملاحظة</string>
-    <string name="uiCardKindPriority">أولوية</string>
+    <string name="uiCardKindPriority">عاجلة</string>
     <string name="uiCardKindTask">مهمة</string>
     <plurals name="uiCardListAside">
         <item quantity="zero">%1$s موضوعة جانبًا</item>

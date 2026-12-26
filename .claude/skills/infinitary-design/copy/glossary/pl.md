@@ -225,7 +225,6 @@ The plural forms are "one", "few", "many" and "other": "one" for 1 alone ("1 zad
 | PR #N | PR #N | Stays as is, in mono. |
 | practice version (of the next batch) | próbna wersja |  |
 | preset (keyboard) | zestaw | "Zestaw skrótów klawiszowych" where the sentence needs it. |
-| priority card | karta priorytetowa | The card the first mate puts first; only it plays a sound. |
 | priority: urgent / high / normal / low (a task's) | Pilny / Wysoki / Zwykły / Niski | Agrees with "priorytet"; the record's Priority cell, the priority mark's label and Tasks' By priority headers; normal shows only as a header. |
 | project | projekt | |
 | project files (a repository's `.infinitary` folder) | pliki projektu | The docs page and glossary entry for the folder. |
@@ -320,6 +319,7 @@ The plural forms are "one", "few", "many" and "other": "one" for 1 alone ("1 zad
 | token (a sign-in token a command prints) | token | Only in the custom API form; "tokeny" also for counted model tokens. |
 | turn (a first mate's or crewmate's) | tura | "Krok" stays for a step. |
 | unsafe data reader | czytnik niebezpiecznych danych | A crewmate that reads words anyone can write. |
+| urgent card | pilna karta | The card the first mate puts first; only it plays a sound. |
 | Usage | Użycie | |
 | Use on (an account's projects) | „Używaj w” | The account menu item; its legend is „Gdzie używać konta {account}”. |
 | Use this client for an AI-powered agent (Google Cloud's checkbox) | „Use this client for an AI-powered agent” | Google's console shows its own translation, which the app cannot check, so the label stays English in quotes. |

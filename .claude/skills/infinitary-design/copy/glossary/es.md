@@ -205,7 +205,6 @@ A count in a message without a plural form sits after a colon ("nuevos: 3", "eli
 | practice version (of the next batch) | versión de prueba |  |
 | preset (keyboard) | preajuste | |
 | press (a button or key) | presionar | Chosen over "pulsar" as the more widely shared word; "pulsa Z" kept in one tight hint. |
-| priority card | tarjeta con prioridad | The card the first mate puts first; only it plays a sound. |
 | priority: urgent / high / normal / low (a task's) | Urgente / Alta / Normal / Baja | The record's Priority cell, the priority mark's label and Tasks' By priority headers; normal shows only as a header. |
 | project | proyecto | |
 | project files (a repository's `.infinitary` folder) | archivos del proyecto | The docs page and glossary entry for the folder. |
@@ -294,6 +293,7 @@ A count in a message without a plural form sits after a colon ("nuevos: 3", "eli
 | Turn on… / Turn on | Activar… / Activar | "Activar…" opens the review whose button is "Activar"; "Turn off" is "Desactivar". |
 | unmerged work | trabajo sin fusionar | What another computer still holds when it is removed: "Su trabajo sin fusionar viene primero a esta computadora". |
 | unsafe data reader | lector de datos no seguros | A crewmate that reads words anyone can write. |
+| urgent card | tarjeta urgente | The card the first mate puts first; only it plays a sound. |
 | Usage | Uso | |
 | Use on (an account's setting) | Usar en | Which projects an account may serve; «Todos los proyectos» or «Proyectos elegidos». |
 | Use this client for an AI-powered agent (Google Cloud's checkbox) | «Use this client for an AI-powered agent» | Google's console shows its own translation, which the app cannot check, so the label stays English in quotes. |

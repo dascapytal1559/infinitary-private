@@ -392,7 +392,27 @@ Ordinary arrivals keep the shown card in place; a new `holdsPlace` card comes fo
 On Home, unread cards besides the shown one are counted beside the pager in the Mac's badge look ("1 NEW": accent mono capitals on the accent's dim fill, still 44 points tall to press), and a press shows the first of them in the pager's order, so each later press shows the next, passing over the cards earlier presses left or showed while one they have not shown waits, as the Mac's does; the new-card pill shows only on the other tabs, while a reply's pill shows on every tab.
 A card's picks, the words in its field and its queued notes are its draft, which survives paging and follows the captain to every other screen through a computer that keeps drafts ("Unsent picks on the phone" below); with a computer that does not, it lives only in the phone's memory.
 Native controls own the head, footer choices and reply field; a body cannot draw over or press them.
-The head draws the Mac's, in two parts: the top bar holds the kind (Priority and Attention in the danger color), Review finding, the task's key in mono and where the task runs, which shortens first on a narrow line, then on a shared card the count of what came in from its link and the card menu ("Sharing a card as a link" below), Report's flag on a card the first mate or a crewmate wrote ("Reporting a model's words" below), the size control and the minus, all centred on one line; under it, scrolling with the body, come the model chip and the risk, the title, the revised line and the asked lines; it names no sender.
+The head draws the Mac's,
+in two parts:
+the top bar holds the kind (Urgent in the danger color,
+Attention in the warning color for words,
+`PhoneTheme.warningWords`,
+and Note for a card with nothing to choose,
+the app's own included,
+by the Mac's rule in `PhoneConversation.presentation`),
+Review finding,
+the task's key in mono and where the task runs,
+which shortens first on a narrow line,
+then on a shared card the count of what came in from its link and the card menu ("Sharing a card as a link" below),
+Report's flag on a card the first mate or a crewmate wrote ("Reporting a model's words" below),
+the size control and the minus,
+all centred on one line;
+under it,
+scrolling with the body,
+come the model chip and the risk,
+the title,
+the revised line and the asked lines;
+it names no sender.
 As on the Mac, a crewmate's card names its task's current model on the chip, and when another model wrote the version shown, the revised line leads with that model's small chip, standing alone with the written time on a card with no revision.
 The task's key opens its record on Tasks, or in the sidebar beside the stage.
 A merge card's risk, on a merge card, a past merge card or a self-merge note, is a row of seven dots in the levels' colors, and a press opens a sheet naming each dimension, its level's words and the crewmate's why.
@@ -1217,7 +1237,9 @@ While Infinitary is closed, the same moments reach the phone as notifications, b
 ## Card pushes
 
 The fork's TestFlight build is pushed straight from its computer instead of through the relay: it asks the relay for no grant and writes no letter, and hands its computer an ordinary registration with a grant it made itself, which its computer keeps as any phone's and pushes through Apple while it holds an Apple push key (`docs/phone-push.md`, "Direct pushes").
-It starts on Priority cards only, so its computer pushes it only a new priority card or a new card asking to approve a use of a secret until the person picks Every card, and its entitlements add Time Sensitive Notifications for the priority card's push.
+It starts on Urgent cards only,
+so its computer pushes it only a new urgent card or a new card asking to approve a use of a secret until the person picks Every card,
+and its entitlements add Time Sensitive Notifications for the urgent card's push.
 The rest of this section describes the relay path, which upstream's build keeps.
 
 The phone shows a notification for each new card and each answered reply while Infinitary is closed there (INF-4774's approved plan, INF-4794).
@@ -1225,13 +1247,22 @@ The computer seals each one for this phone alone and posts it to Infinitary's re
 `PhonePushes` (`InfinitaryKit/Sources/InfinitaryKit/PhonePush.swift`) holds the phone's half, and `PhoneAppDelegate` (`InfinitaryApp/PhonePushApp.swift`) hands it what iOS gives the app.
 
 Once after joining a computer whose welcome lists `phone-push`, the phone asks whether to get a notification for each card, saying the computer sends this device one for each new card and reply, that they are end-to-end encrypted so only this device can read them, and that Infinitary Labs and Apple can tell one arrived but never what it says.
-While the phone is pushed priority cards alone (`PhonePushes.pushed`), as the fork's build is until the person picks Every card, the ask names each priority card instead, saying the computer sends one for each new priority card and each ask to use a secret.
+While the phone is pushed urgent cards alone (`PhonePushes.pushed`),
+as the fork's build is until the person picks Every card,
+the ask names each urgent card instead,
+saying the computer sends one for each new urgent card and each ask to use a secret.
 Turn on goes on to iOS's own question; Not now is kept, so the phone does not ask again, and Settings → This phone → Notifications offers Turn on later.
-Until then that page's line says Off and names what Turn on would bring: each new card and reply, or each new priority card and each ask to use a secret while the phone is pushed priority cards alone.
+Until then that page's line says Off and names what Turn on would bring: each new card and reply, or each new urgent card and each ask to use a secret while the phone is pushed urgent cards alone.
 That row says whether notifications are on, or off in the device's own Settings with Change in Settings opening Infinitary's page there; a computer without the change is named for an update, as the Google row does.
-While notifications are on and the computer lists `phone-push-cards`, the page also offers the computer's three choices of cards in its own words, Priority cards only, Every card and Off, as a list of radio rows (`PhoneRadio`), and its line names what the pick sends (`docs/phone-push.md`, "Each phone's choice").
+While notifications are on and the computer lists `phone-push-cards`,
+the page also offers the computer's three choices of cards in its own words,
+Urgent cards only,
+Every card and Off,
+as a list of radio rows (`PhoneRadio`),
+and its line names what the pick sends (`docs/phone-push.md`,
+"Each phone's choice").
 The pick is kept in the app's defaults (`phonePushCards`) and handed to the computer in reach at once; Off hands null, and the row on the This phone list then says Off.
-A relay build starts on Every card, the fork's build on Priority cards only.
+A relay build starts on Every card, the fork's build on Urgent cards only.
 
 The phone keeps one record in a push keychain group it shares with its notification part (`PhonePushStore`), apart from the app's own group, so the part reaches no other key the phone keeps, on this device only and readable after the first unlock: a sealing key for each kept computer with its pin and name, its push address and service, the relay's grant and when it last asked for one.
 One push address and grant serve every kept computer, and each computer gets its own sealing key, handed at its welcome, so no computer can open another's pushes (INF-5265).

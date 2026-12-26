@@ -3667,7 +3667,7 @@
         <item quantity="other">Thêm %1$s mô hình được cung cấp không thuộc mức nào</item>
     </plurals>
     <string name="noticeAskInProject">%1$s · %2$s</string>
-    <string name="noticePriority">Ưu tiên</string>
+    <string name="noticePriority">Khẩn cấp</string>
     <string name="noticeReadyToMerge">Sẵn sàng gộp</string>
     <string name="noticeReply">Trả lời</string>
     <string name="nowPanelAllTags">Tất cả nhãn</string>
@@ -4364,9 +4364,9 @@
     <string name="phonePromptPhotosAdd">Infinitary lưu ảnh hoặc video từ tệp của thẻ vào ảnh của bạn khi bạn chọn lưu.</string>
     <string name="phonePushAskLine">%1$s gửi thông báo đến %2$s này cho mỗi thẻ và phản hồi mới. Thông báo được mã hóa đầu cuối, nên chỉ %2$s này đọc được. Infinitary Labs và Apple chỉ biết có thông báo đến, không bao giờ biết nội dung.</string>
     <string name="phonePushAskLineGoogle">%1$s gửi thông báo đến điện thoại này cho mỗi thẻ và phản hồi mới. Thông báo được mã hóa đầu cuối, nên chỉ điện thoại này đọc được. Infinitary Labs và Google chỉ biết có thông báo đến, không bao giờ biết nội dung.</string>
-    <string name="phonePushAskLinePriority">%1$s gửi thông báo đến %2$s này cho mỗi thẻ ưu tiên mới và mỗi yêu cầu dùng bí mật. Thông báo được mã hóa đầu cuối, nên chỉ %2$s này đọc được. Infinitary Labs và Apple chỉ biết có thông báo đến, không bao giờ biết nội dung.</string>
+    <string name="phonePushAskLinePriority">%1$s gửi thông báo đến %2$s này cho mỗi thẻ khẩn cấp mới và mỗi yêu cầu dùng bí mật. Thông báo được mã hóa đầu cuối, nên chỉ %2$s này đọc được. Infinitary Labs và Apple chỉ biết có thông báo đến, không bao giờ biết nội dung.</string>
     <string name="phonePushAskTitle">Nhận thông báo cho mỗi thẻ?</string>
-    <string name="phonePushAskTitlePriority">Nhận thông báo cho mỗi thẻ ưu tiên?</string>
+    <string name="phonePushAskTitlePriority">Nhận thông báo cho mỗi thẻ khẩn cấp?</string>
     <string name="phonePushCardReady">Có một thẻ đã sẵn sàng</string>
     <string name="phonePushChannel">Thẻ</string>
     <string name="phonePushNotNow">Để sau</string>
@@ -4726,11 +4726,11 @@
     <string name="phoneSettingsNotificationsChosenOff">Đang tắt trên %2$s này, nên %1$s không gửi thông báo nào.</string>
     <string name="phoneSettingsNotificationsNeedPlay">Đang tắt: thông báo cần dịch vụ Google Play, mà %1$s này không có.</string>
     <string name="phoneSettingsNotificationsNotAsked">Đang tắt. Bật lên để xem từng thẻ mới và phản hồi từ %1$s khi Infinitary đang đóng.</string>
-    <string name="phoneSettingsNotificationsNotAskedPriority">Đang tắt. Bật lên để xem từng thẻ ưu tiên mới và yêu cầu dùng bí mật từ %1$s khi Infinitary đang đóng.</string>
+    <string name="phoneSettingsNotificationsNotAskedPriority">Đang tắt. Bật lên để xem từng thẻ khẩn cấp mới và yêu cầu dùng bí mật từ %1$s khi Infinitary đang đóng.</string>
     <string name="phoneSettingsNotificationsOff">Đang tắt trong Cài đặt của %2$s này, nên %1$s không gửi thông báo nào.</string>
     <string name="phoneSettingsNotificationsOn">Đang bật. Từng thẻ mới và phản hồi từ %1$s sẽ đến %2$s này khi Infinitary đang đóng.</string>
     <string name="phoneSettingsNotificationsOpen">Thay đổi trong Cài đặt</string>
-    <string name="phoneSettingsNotificationsPriority">Đang bật. Từng thẻ ưu tiên mới và yêu cầu dùng bí mật từ %1$s sẽ đến %2$s này khi Infinitary đang đóng.</string>
+    <string name="phoneSettingsNotificationsPriority">Đang bật. Từng thẻ khẩn cấp mới và yêu cầu dùng bí mật từ %1$s sẽ đến %2$s này khi Infinitary đang đóng.</string>
     <string name="phoneSettingsNotificationsUpdate">Cập nhật Infinitary trên %1$s để nhận thông báo tại đây cho mỗi thẻ.</string>
     <string name="phoneSettingsPencilTop">Di chuyển ô tin nhắn lên trên cho Apple Pencil</string>
     <string name="phoneSettingsPencilTopScope">Với Apple Pencil, iPad này sẽ chuyển ô tin nhắn lên trên cùng để có không gian viết. Chạm bằng ngón tay hoặc bàn phím sẽ đưa ô về chỗ cũ. Chỉ áp dụng trên iPad này.</string>
@@ -7620,10 +7620,10 @@
     <string name="settingsGeneralModelDescription">Mô hình mà thuyền phó trực tiếp dùng để trả lời. Tự động sẽ thử các mô hình của bạn cho tác vụ khó, rồi thường, theo yêu cầu, rồi đơn giản trên các gói đăng ký của bạn; thay đổi có hiệu lực ở lần nghỉ tiếp theo.</string>
     <string name="settingsGeneralModelStranded">%1$s — không thể chạy thuyền phó của bạn</string>
     <string name="settingsGeneralNotify">Thông báo khi thuyền phó cần tôi</string>
-    <string name="settingsGeneralNotifyDescription">Trên máy tính của bạn, khi cửa sổ đang ở nền. Chỉ thẻ ưu tiên phát âm thanh. Điện thoại và máy tính bảng theo cài đặt thông báo của riêng chúng.</string>
+    <string name="settingsGeneralNotifyDescription">Trên máy tính của bạn, khi cửa sổ đang ở nền. Chỉ thẻ khẩn cấp phát âm thanh. Điện thoại và máy tính bảng theo cài đặt thông báo của riêng chúng.</string>
     <string name="settingsGeneralNotifyEvery">Mọi thẻ</string>
     <string name="settingsGeneralNotifyOff">Tắt</string>
-    <string name="settingsGeneralNotifyPriority">Chỉ thẻ ưu tiên</string>
+    <string name="settingsGeneralNotifyPriority">Chỉ thẻ khẩn cấp</string>
     <string name="settingsGeneralNotifyRefused">macOS đang chặn thông báo của Infinitary trên máy tính này. Hãy bật Cho phép thông báo trong Cài đặt hệ thống, mục Thông báo, Infinitary.</string>
     <string name="settingsGeneralNotifyRefusedWindows">Windows đang chặn thông báo của Infinitary trên máy tính này. Hãy bật trong Cài đặt Windows, mục Hệ thống, Thông báo.</string>
     <string name="settingsGeneralNotifyUnread">Infinitary không đọc được macOS có hiện thông báo của nó trên máy tính này hay không. Hãy kiểm tra Cho phép thông báo trong Cài đặt hệ thống, mục Thông báo, Infinitary.</string>
@@ -10435,7 +10435,7 @@
     <string name="uiCardKindDecision">Quyết định</string>
     <string name="uiCardKindEnded">Đã kết thúc</string>
     <string name="uiCardKindNote">Ghi chú</string>
-    <string name="uiCardKindPriority">Ưu tiên</string>
+    <string name="uiCardKindPriority">Khẩn cấp</string>
     <string name="uiCardKindTask">Tác vụ</string>
     <plurals name="uiCardListAside">
         <item quantity="other">%1$s đã gác lại</item>

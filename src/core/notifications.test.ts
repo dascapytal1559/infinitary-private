@@ -137,14 +137,14 @@ describe("CardNotifier", () => {
     expect(show).toHaveBeenCalledTimes(1);
   });
 
-  // The captain's ask: a priority card's notification reads Priority and plays the system sound; every other stays silent.
-  it("words a new priority card as Priority and marks it for the system sound, not its reply", () => {
+  // The captain's ask: an urgent card's notification reads Urgent and plays the system sound; every other stays silent.
+  it("words a new urgent card as Urgent and marks it for the system sound, not its reply", () => {
     const { instance, show } = notifier();
     instance.observe([]);
     instance.observe([card({ id: "p1", priorityCard: true, title: "Engine down" })]);
     expect(show).toHaveBeenCalledWith({
       kind: "card",
-      title: "Priority",
+      title: "Urgent",
       body: "Engine down\nFirst line. Second line.",
       cardId: "p1",
       priority: true,

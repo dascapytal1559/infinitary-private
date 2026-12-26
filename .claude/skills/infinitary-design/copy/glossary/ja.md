@@ -208,7 +208,6 @@ A number placeholder sits directly against its counter with no space (「{count}
 | polkit authentication agent (Linux, the desktop program that asks for the password) | polkit認証エージェント | The technical name Linux guides use; never an AI agent. |
 | PR #N | PR #N | Kept as the identifier, in mono. |
 | practice version (of the next batch) | 試しに組んだバージョン |  |
-| priority card | 最優先カード | The card the first mate puts first; only it plays a sound. |
 | priority: urgent / high / normal / low (a task's) | 緊急 / 高 / 通常 / 低 | The record's Priority cell, the priority mark's label and Tasks' By priority headers; normal shows only as a header. |
 | private network | プライベートネットワーク | A network that joins computers wherever they are. |
 | project | プロジェクト | Standard. |
@@ -300,6 +299,7 @@ A number placeholder sits directly against its counter with no space (「{count}
 | top bar | 上部のバー | The bar across the top of the window. |
 | turn (one answer a model serves) | ターン | 「このターンを担当」. |
 | unsafe data reader | 安全でないデータの読み手 | A crewmate that reads words anyone can write. |
+| urgent card | 緊急カード | The card the first mate puts first; only it plays a sound. |
 | Usage | 使用量 | Settings section name. |
 | Use on (an account's setting) | 使用先 | Which projects an account may serve; すべてのプロジェクト or 選んだプロジェクト. |
 | Use this client for an AI-powered agent (Google Cloud's checkbox) | 「Use this client for an AI-powered agent」 | Google's console shows its own translation, which the app cannot check, so the label stays English in quotes. |
