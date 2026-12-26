@@ -8,10 +8,11 @@ import { openSize, openWindow } from "./window";
 
 // Intent: outside issue #1505, reproduced by INF-13501: a long answer in a card question's
 // Something else field was cut at 500 characters mid-word with nothing shown, and the
-// default sent the cut words. The field now keeps every character, shows its count from
-// 400, and past 500 holds the default, its click putting focus back in the field.
-// Fixture: the reproduction's card and its 782-character answer, whose 500th character
-// falls mid-word.
+// default sent the cut words. The field keeps every character, shows its count from 3,200,
+// and past 4,000, a reply's length here (INF-603), holds the default, its click putting
+// focus back in the field.
+// Fixture: the reproduction's card and its 782-character answer, pasted six times over to
+// pass 4,000, whose 4,000th character falls mid-word.
 
 const TITLE = "Choose how the weekly summary is written";
 const ACTIONS: CardAction[] = [
@@ -25,10 +26,11 @@ const BODY =
   `<label><input type="radio" name="tone" value="long" required> A long letter</label>` +
   `<label><input type="radio" name="tone" value="other" data-inf-write-in> Something else</label>` +
   `</fieldset>`;
-const LONG =
+const ANSWER =
   "Please do write it as a short letter rather than a list, but keep it skimmable: open with one sentence that says whether the week went to plan, then give each project its own short paragraph with what shipped, what slipped and why, and who is waiting on whom. Name people only when they need to act. Leave out the numbers from the build dashboard unless something broke, and if it did, say what broke, when it was fixed and whether anyone outside the team noticed. End with the three things we most need help with next week, each with an owner and a date. Keep the whole thing under four hundred words, use plain language with no acronyms we have not spelled out before, and send me a draft on Thursday afternoon so I can check the tone before it goes to everyone on Friday morning.";
-// The same answer shortened by hand to its first 431 characters, ending on a whole word.
-const SHORTENED = LONG.slice(0, 431);
+const LONG = Array(6).fill(ANSWER).join(" ");
+// The same answer shortened by hand to its first 3,216 characters, ending on a whole word.
+const SHORTENED = LONG.slice(0, 3_216);
 
 const readField = () =>
   inCardBody(TITLE, () => {
@@ -83,7 +85,7 @@ test("a long Something else answer is kept whole, counted and held until it fits
     invalid: "true",
     focused: true,
     describedByCount: true,
-    count: "782 / 500",
+    count: "4,697 / 4,000",
     band: "over",
   });
   await expect.element(writeIt).toHaveAttribute("aria-disabled", "true");
@@ -100,7 +102,7 @@ test("a long Something else answer is kept whole, counted and held until it fits
   await pasteIntoField(SHORTENED);
   await expect
     .poll(readField)
-    .toMatchObject({ value: SHORTENED, count: "431 / 500", band: "near", invalid: null });
+    .toMatchObject({ value: SHORTENED, count: "3,216 / 4,000", band: "near", invalid: null });
   await expect.element(writeIt).not.toHaveAttribute("aria-disabled");
   await writeIt.click();
   await expect.poll(() => bridge.requests("inf:cards:act").length).toBe(1);

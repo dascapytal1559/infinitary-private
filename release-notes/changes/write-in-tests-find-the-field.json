@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "write-in-tests-find-the-field",
+      "reason": "Internal: three browser tests of a card question's Something else field now find the field by its own mark and check this fork's 4,000-character limit; the field itself is unchanged."
+    }
+  ]
+}

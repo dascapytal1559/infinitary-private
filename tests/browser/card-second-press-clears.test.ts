@@ -1,9 +1,7 @@
 import { FRAME_BRIDGE_VERSION, type FrameAnswer } from "@shared/plugins/bridge";
-import { frameCsp } from "@shared/plugins/containment";
-import { buildFrameDocument } from "@shared/plugins/frameDocument";
 import { expect, test } from "vitest";
 import { commands, userEvent } from "vitest/browser";
-import { cardStylesheet } from "../../src/renderer/src/cards/prototypeSrcdoc";
+import { answerTo, type CardFormReading, mountCardForm, writeInField } from "./cardForm";
 
 /**
  * A second press on a picked option clears it (INF-597, part clear-pick). The
@@ -42,44 +40,7 @@ const BODY = `
 const option = (name: string, value: string) => `input[name="${name}"][value="${value}"]`;
 const row = (name: string, value: string) => `label:has(> ${option(name, value)})`;
 
-type Reading = { type: string; document?: string; answers?: FrameAnswer[] };
-
-/** The card in its frame, with its form on as a card's mount turns it on; answers every reading the bridge posts. */
-async function mount(): Promise<Reading[]> {
-  const frame = document.createElement("iframe");
-  frame.name = FRAME;
-  frame.title = FRAME;
-  frame.setAttribute("sandbox", "allow-scripts");
-  frame.style.cssText = "width:600px;height:460px;border:0";
-  const heard: Reading[] = [];
-  addEventListener("message", (event) => {
-    if (event.source !== frame.contentWindow) return;
-    const data = event.data as Reading;
-    heard.push(data);
-    if (data.type !== "ready") return;
-    for (const message of [
-      { type: "keys", pictures: true, escape: false },
-      { type: "initialize", document: data.document },
-      { type: "form", fill: [], readOnly: false },
-    ])
-      frame.contentWindow?.postMessage({ fm: FRAME_BRIDGE_VERSION, ...message }, "*");
-  });
-  frame.srcdoc = buildFrameDocument({
-    csp: frameCsp([]),
-    theme: "dark",
-    style: cardStylesheet(),
-    html: BODY,
-  });
-  document.body.replaceChildren(frame);
-  await expect.poll(() => heard.some((message) => message.type === "answers")).toBe(true);
-  return heard;
-}
-
-/** The newest reading's answer to the question `name`: what the window keeps in the card's draft. */
-function answerTo(heard: Reading[], name: string): FrameAnswer | undefined {
-  const last = heard.filter((message) => message.type === "answers").at(-1);
-  return last?.answers?.find((answer) => answer.name === name);
-}
+const mount = () => mountCardForm(FRAME, BODY);
 
 const inFrame = <T, A>(read: (argument: A) => T, argument: A) =>
   commands.evaluateInFrame(FRAME, read.toString(), argument) as Promise<T>;
@@ -94,14 +55,7 @@ const picked = (name: string) =>
     name,
   );
 
-/** The Something else field of the question `name`: whether it shows, and its words. */
-const writeIn = (name: string) =>
-  inFrame((question) => {
-    const field = document
-      .querySelector(`input[name="${question}"][data-inf-write-in]`)
-      ?.closest("label")?.nextElementSibling as HTMLTextAreaElement | null;
-    return { shown: field ? !field.hidden : false, words: field?.value ?? null };
-  }, name);
+const writeIn = (name: string) => writeInField(FRAME, name);
 
 const ringed = () =>
   inFrame(
@@ -115,7 +69,7 @@ const ringed = () =>
 const click = (selector: string) => commands.clickInFrame(FRAME, selector, { x: 0.3, y: 0.5 });
 
 /** The newest reading that holds `values` for the question `name`. */
-async function readsValues(heard: Reading[], name: string, values: string[]) {
+async function readsValues(heard: CardFormReading[], name: string, values: string[]) {
   await expect.poll(() => answerTo(heard, name)?.values).toEqual(values);
 }
 
