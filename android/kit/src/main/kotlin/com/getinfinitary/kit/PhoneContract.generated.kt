@@ -1139,6 +1139,7 @@ enum class PhonePanelRequest(val raw: String) {
     `tasksDetail`("inf:tasks:detail"),
     `tasksKeys`("inf:tasks:keys"),
     `tasksSearch`("inf:tasks:search"),
+    `tasksThread`("inf:tasks:thread"),
     `usageReporting`("inf:usage:reporting"),
     `usageSummary`("inf:usage:summary"),
     `usageTaskCosts`("inf:usage:task-costs"),

@@ -37,6 +37,11 @@ export function pageQueue(taskId: string): string {
   return `page:${taskId}`;
 }
 
+/** The task whose crewmate box holds `cardId`'s draft; undefined for a card. */
+export function pageTaskOf(cardId: string): string | undefined {
+  return cardId.startsWith("page:") ? cardId.slice("page:".length) : undefined;
+}
+
 export function rememberMarked(owner: string, note: CardNote, source: MarkedSource): void {
   sources.set(idOf(owner, note), source);
 }

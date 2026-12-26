@@ -978,6 +978,29 @@ export class TaskTurns {
   }
 
   /**
+   * The crewmate's answer to a line the captain typed to it outside a card
+   * (docs/task-card-tabs.md, "The thread beside a record"). It is the only
+   * copy of the words, so `thread` marks it as kept from compaction.
+   */
+  recordThreadReply(id: string, text: string): void {
+    const at = this.writer.now();
+    const run = this.writer.write(() => {
+      if (!this.writer.store.get(id)) return;
+      this.writer.patch(id, { updatedAt: at });
+      this.writer.addEvent({
+        taskId: id,
+        at,
+        actor: "crewmate",
+        kind: "replied",
+        text: redactObserveText(text),
+        data: { thread: true },
+        feed: false,
+      });
+    });
+    run();
+  }
+
+  /**
    * The escalation pair (intelligence-bucket routing S4, report section 4
    * step 6). One act, two timeline rows written together: the rejected
    * attempt records that it was escalated and names its successor - the

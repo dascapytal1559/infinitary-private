@@ -567,6 +567,7 @@ export function createApi(ipc: BridgeIpc, files: BridgeFiles): FirstmateApi {
     tasks: {
       board: (read) => (read ? invoke("inf:tasks:board", read) : invoke("inf:tasks:board")),
       detail: (taskId) => invoke("inf:tasks:detail", taskId),
+      thread: (request) => invoke("inf:tasks:thread", request),
       opened: (taskId) => invoke("inf:tasks:opened", taskId),
       crewmateResult: (taskId, ref) => invoke("inf:tasks:crewmate:result", taskId, ref),
       crewmatePicture: (taskId, ref) => invoke("inf:tasks:crewmate:picture", taskId, ref),

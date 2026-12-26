@@ -16,6 +16,7 @@ import { reportSummary } from "@shared/feed";
 import { englishOf, said, saidLine } from "@shared/i18n/said";
 import type { LastTurn, LastTurnReply } from "@shared/lastTurn";
 import type { ConversationWindowInput } from "@shared/reviewWindow";
+import type { TaskThreadPage, TaskThreadRequest } from "@shared/taskThread";
 import { savedTaskTitle } from "@shared/taskTitle";
 import { messageThroughNow, THROUGH_THE_VOICE, throughNow } from "../askedFromTheCommand";
 import {
@@ -34,7 +35,7 @@ import {
   type AskTypedUnder,
   askReceipt,
 } from "../storage/askStore";
-import { readConversation } from "../storage/conversationRead";
+import { readConversation, readTaskThread } from "../storage/conversationRead";
 import { readConversationWindow } from "../storage/conversationWindow";
 import { steerReceipt } from "../storage/sentFiles";
 import type { TaskEvent, TaskEventActor } from "../storage/taskEventStore";
@@ -705,6 +706,11 @@ export class TaskCapture {
   /** One page of the conversation, newest first (docs/composer.md "The conversation"). */
   conversation(request?: ConversationPageRequest): ConversationPage {
     return readConversation(this.writer.db, request);
+  }
+
+  /** One page of a task's thread (`inf:tasks:thread`). */
+  taskThread(request: TaskThreadRequest): TaskThreadPage {
+    return readTaskThread(this.writer.db, request);
   }
 
   /** The captain's rounds in a review window, newest first (`readConversationWindow`). */

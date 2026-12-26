@@ -66,6 +66,12 @@ export const MOCK_CLAUDE_CARD_TEXT = "Forty rivets on the port hatch, all tight.
 export const CLAUDE_STEER_MARKER = "count the starboard hatch too";
 export const MOCK_CLAUDE_STEERED_REPORT =
   "Counted the starboard hatch too, as steered: thirty-eight rivets, all tight.";
+/**
+ * A line the captain types beside the Claude crewmate's record: it answers
+ * in the task's thread, naming its task in place of a card.
+ */
+export const CLAUDE_THREAD_QUESTION = "is the port hatch done";
+export const MOCK_CLAUDE_THREAD_ANSWER = "Yes, all forty rivets on the port hatch are tight.";
 /** The progress note `releaseHeldCrew` answers the held step with. */
 export const MOCK_CLAUDE_HELD_PROGRESS = "Counted the port hatch.";
 /** A ready decision released by report while the client remains in its held step. */
@@ -446,6 +452,12 @@ export function crewScriptAnswer(request: CrewScriptRequest): ScenarioAnswer | u
   // steer, report. The steer is checked first because the client
   // sends it in the same user message as the held step's tool result.
   if (!isFirstmate && body.includes(CLAUDE_CREW_PROMPT_MARKER) && wantsStream) {
+    if (latestUserTail.includes(CLAUDE_THREAD_QUESTION)) {
+      return {
+        calls: [{ name: "reply", args: { card_id: "task", text: MOCK_CLAUDE_THREAD_ANSWER } }],
+      };
+    }
+    if (hasToolResults && body.includes(CLAUDE_THREAD_QUESTION)) return { text: "done" };
     if (latestUserTail.includes(CLAUDE_STEER_MARKER)) {
       return { calls: [{ name: "report", args: { text: MOCK_CLAUDE_STEERED_REPORT } }] };
     }

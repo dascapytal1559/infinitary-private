@@ -496,6 +496,7 @@ It differs from the prompt only where a card needs it to:
 - a reply the core refused restores its exact draft, pictures and file chips (`replyDrafts` and `replyPastes`, per card);
 - picture pastes use the main message's budget and size limit ("Paste and limits"); refused pictures show the same shared notice beside the reply, without changing the main prompt's notice;
 - ⇧⌘L, wherever focus is in the window, puts focus in the shown card's reply with its words and caret as they were; it is a window command (`docs/keyboard.md`, "Who runs a window command"), and the empty reply field shows that key at its far end until it has focus or words.
+  On a started task's record it opens a folded thread and puts focus in its box, which is the Crewmate tab's box (`docs/task-card-tabs.md`, "The thread beside a record").
 
 Thread messages render with `white-space: pre-wrap`, so a multi-line reply keeps its lines.
 
