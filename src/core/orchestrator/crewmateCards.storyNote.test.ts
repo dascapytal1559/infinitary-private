@@ -1568,22 +1568,25 @@ describe("a crewmate's published story shows on a note and merges from its card"
     it.each([
       ["reworded at the same commit", FIRST],
       ["shown again at a new commit", LATER],
-    ])("merges under the project's setting when no direction covers the card %s", async (_c, at) => {
-      const { crewmate, tasks, taskId, land, show, card } = await localMergeCard([
-        `merge:d:${LOCAL_MERGES.id}`,
-        "none",
-      ]);
-      landAsking(land, at);
-      await show("Restart reuses the receipt.");
-      await show("Restart reuses each receipt.", MERGE_ACTION, at);
-      crewmate.finishPrompt();
-      await vi.waitFor(() =>
-        expect(tasks.get(taskId)).toMatchObject({ status: "done", closedReason: "landed" }),
-      );
-      expect(card().actions).toEqual([]);
-      expect(tasks.get(taskId)?.delivery?.landedHead).toBe(at);
-      expect(tasks.get(taskId)?.delivery?.mergedByDirection).toBeUndefined();
-    });
+    ])(
+      "merges under the project's setting when no direction covers the card %s",
+      async (_c, at) => {
+        const { crewmate, tasks, taskId, land, show, card } = await localMergeCard([
+          `merge:d:${LOCAL_MERGES.id}`,
+          "none",
+        ]);
+        landAsking(land, at);
+        await show("Restart reuses the receipt.");
+        await show("Restart reuses each receipt.", MERGE_ACTION, at);
+        crewmate.finishPrompt();
+        await vi.waitFor(() =>
+          expect(tasks.get(taskId)).toMatchObject({ status: "done", closedReason: "landed" }),
+        );
+        expect(card().actions).toEqual([]);
+        expect(tasks.get(taskId)?.delivery?.landedHead).toBe(at);
+        expect(tasks.get(taskId)?.delivery?.mergedByDirection).toBeUndefined();
+      },
+    );
 
     // SCR-1303: the setting takes over only where it is on.
     it("stops a merge no direction covers when the task asks before merging", async () => {

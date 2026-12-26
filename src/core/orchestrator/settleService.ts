@@ -1286,7 +1286,8 @@ export class SettleService {
         guard,
         boundary,
         then ?? this.declaredThen(taskId, actor),
-        renewed?.direction ?? direction,
+        // A renewed wait with no direction is the setting's merge, never the older approval's.
+        renewed ? renewed.direction : direction,
       );
     } finally {
       if (mode === "merge-pr" || mode === "land") {
