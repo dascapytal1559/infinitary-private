@@ -36,11 +36,31 @@ extension PhoneJourney {
         waitUntilEnabled(choose)
         picture("sample-home")
 
-        // INF-14415 (docs/sharing.md, "A report of a model's words"): the sample shows Report too, and its Send, once a
-        // reason is picked, says the sample sends nothing; on an iPad, Command-Return sends.
-        let flag = app.buttons["card-report"]
-        XCTAssertTrue(flag.waitForPresence(timeout: 10), "The sample's first mate card offers Report: \(app.debugDescription)")
-        tapOnPhone(flag)
+        // A message gets the sample's one fixed reply, and stays on this phone; sending closes the keyboard except beside a card's pager (MessageComposer).
+        let input = app.textFields["message-box"]
+        focusForPhoneTyping(input, in: app); input.typeText("When is the plant swap?")
+        tapOnPhone(app.buttons["send-message"])
+        let reply = app.descendants(matching: .any).matching(identifier: "last-turn-reply").firstMatch
+        XCTAssertTrue(reply.waitForPresence(timeout: 10), app.debugDescription)
+        XCTAssertTrue(reply.label.contains("This is a sample, so your message stayed on this phone."), reply.label)
+        if UIDevice.current.userInterfaceIdiom == .phone {
+            // Beside a card's pager a send keeps the keyboard, so the message stands as the last turn above the box.
+            XCTAssertTrue(app.keyboards.firstMatch.exists, "Sending beside the card's pager keeps the keyboard")
+            try await dismissKeyboardForProbe()
+        } else {
+            XCTAssertTrue(app.keyboards.firstMatch.waitForAbsence(timeout: 10), "Sending closes the keyboard")
+        }
+        picture("sample-reply")
+
+        // INF-14415 (docs/sharing.md, "A report of a model's words"): a long press on the sample's reply offers Report too,
+        // and its Send, once a reason is picked, says the sample sends nothing; on an iPad, Command-Return sends.
+        focusBoxForLastTurn()
+        let line = app.buttons["last-turn-reply"]
+        waitForSteadyTarget(line)
+        line.press(forDuration: 1.2)
+        let report = app.buttons["last-turn-reply-report"]
+        XCTAssertTrue(report.waitForPresence(timeout: 10), "The sample's reply offers Report: \(app.debugDescription)")
+        tapOnPhone(report)
         let reportSend = app.buttons["report-send"]
         XCTAssertTrue(reportSend.waitForPresence(timeout: 10), app.debugDescription)
         XCTAssertFalse(reportSend.isEnabled, "Send waits for a reason")
@@ -61,22 +81,8 @@ extension PhoneJourney {
         tapOnPhone(reportDone)
         XCTAssertTrue(reportDone.waitForAbsence(timeout: 10), app.debugDescription)
         XCTAssertTrue(photo.exists, "Reporting leaves the card where it was")
-
-        // A message gets the sample's one fixed reply, and stays on this phone; sending closes the keyboard except beside a card's pager (MessageComposer).
-        let input = app.textFields["message-box"]
-        focusForPhoneTyping(input, in: app); input.typeText("When is the plant swap?")
-        tapOnPhone(app.buttons["send-message"])
-        let reply = app.descendants(matching: .any).matching(identifier: "last-turn-reply").firstMatch
-        XCTAssertTrue(reply.waitForPresence(timeout: 10), app.debugDescription)
-        XCTAssertTrue(reply.label.contains("This is a sample, so your message stayed on this phone."), reply.label)
-        if UIDevice.current.userInterfaceIdiom == .phone {
-            // Beside a card's pager a send keeps the keyboard, so the message stands as the last turn above the box.
-            XCTAssertTrue(app.keyboards.firstMatch.exists, "Sending beside the card's pager keeps the keyboard")
-            try await dismissKeyboardForProbe()
-        } else {
-            XCTAssertTrue(app.keyboards.firstMatch.waitForAbsence(timeout: 10), "Sending closes the keyboard")
-        }
-        picture("sample-reply")
+        // Whether the closing sheet gives the box its focus back is the system's, so the keyboard is raised, then put away.
+        if focusBoxForLastTurn() { try await dismissKeyboardForProbe() }
 
         // Answering a card takes it off the stack, and its task moves to Done.
         tapOnPhone(choose)

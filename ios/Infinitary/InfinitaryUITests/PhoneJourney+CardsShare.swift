@@ -90,6 +90,9 @@ extension PhoneJourney {
         XCTAssertEqual(waitForPhonePredicate(NSPredicate(format: "label == %@", "From the link: 1 vote · 1 note"), object: count, timeout: 30),
                        .completed, "The card's count did not follow the vote\n\(app.debugDescription)")
         waitForShownBodyRevealed()
+        // The bar holds the count, the menu, the thread and the minus side by side.
+        XCTAssertEqual(barFitProblems(), [])
+        try await appearances("share-bar-counted", showing: count)
         // WebKit reads the count drawn inside an option's label as part of that option, so the option VoiceOver reads
         // carries it: "Every week 1" once the vote is drawn, "Every week" before.
         let weekly = app.webViews.descendants(matching: .any).matching(NSPredicate(format: "label == %@", "Every week 1")).firstMatch

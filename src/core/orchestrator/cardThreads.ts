@@ -195,7 +195,8 @@ export class CardThreads {
   thread(cardId: string): CardThread {
     const shown = this.stack.shown(cardId);
     const messages = this.host.cardStore.messages(cardId);
-    if (!shown?.offerId) return { cardId, messages };
+    const readThrough = this.host.cardStore.threadReadThrough(cardId);
+    if (!shown?.offerId) return { cardId, messages, readThrough };
     const offers = this.host.cardStore
       .observations(cardId)
       .filter(
@@ -205,6 +206,7 @@ export class CardThreads {
     const shownAt = offers.findIndex((o) => o.offerId === shown.offerId);
     return {
       cardId,
+      readThrough,
       messages: messages.map((message) => {
         const revision = message.revision;
         if (!revision?.released || revision.lifecycleId !== shown.lifecycleId) return message;
@@ -220,6 +222,12 @@ export class CardThreads {
         };
       }),
     };
+  }
+
+  /** The captain read this card's thread up to `messageId`; every other device hears it moved. */
+  threadRead(cardId: string, messageId: number): void {
+    if (this.host.cardStore.readThread(cardId, messageId))
+      this.host.broadcastThread?.(this.thread(cardId));
   }
 
   /**

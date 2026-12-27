@@ -1,10 +1,23 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { setup } from "../../../tests/helpers/cardServiceHarness";
-import { ALL_VERSIONS, appliedVersions, tmpUserData } from "../../../tests/helpers/migrations";
+import {
+  ALL_VERSIONS,
+  appliedVersions,
+  columnNames,
+  REVERSE_CARD_THREAD_READ,
+  tmpUserData,
+} from "../../../tests/helpers/migrations";
 import { seedTask } from "../tasks/seedTask";
 import { addCardWriterColumns } from "./cardMigrations";
-import { addForkCardColumns, INTERIM_ANSWERS_VERSION, openDatabase } from "./db";
+import { CardStore } from "./cardStore";
+import {
+  addForkCardColumns,
+  CARD_THREAD_READ_MIGRATION_VERSION,
+  INTERIM_ANSWERS_VERSION,
+  openDatabase,
+} from "./db";
 import { addCardAppNote } from "./migration-steps/card-app-note";
+import { addCardThreadRead } from "./migration-steps/card-thread-read";
 import { ORIGIN_EVENT } from "./taskEventStore";
 
 // INF-2730's repair: a card an older build left waiting for good, because an
@@ -32,6 +45,7 @@ describe("clearing the answers interim lines kept", () => {
     older.exec("ALTER TABLE cards ADD COLUMN live_reads_json TEXT");
     addCardWriterColumns(older);
     addCardAppNote(older);
+    addCardThreadRead(older);
     // The fork's own card columns, which today's card store writes, lent the same way.
     addForkCardColumns(older);
     // The current thread reader also names the later optional notes column;
@@ -121,4 +135,36 @@ describe("clearing the answers interim lines kept", () => {
       upgraded.close();
     }
   });
+});
+
+// The approved plan for the phone card's thread icon: a dot marks lines the captain has not read,
+// and "threads existing at the update count as read", so an old conversation never lights it.
+it("counts every thread saved before the read mark as read, and a later line as new", () => {
+  const dir = tmpUserData();
+  const older = openDatabase(dir, CARD_THREAD_READ_MIGRATION_VERSION - 1);
+  const columns = columnNames(older, "cards");
+  older.exec(`INSERT INTO cards (id, task_id, kind, author, priority, title, meta, body, actions_json, status, created_at)
+    VALUES ('card-meter', NULL, 'card', 'firstmate', 30, 'The meter reads in watts', '', '<p>It does.</p>', '[]', 'ready', 1),
+           ('card-footer', NULL, 'card', 'firstmate', 30, 'The footer is ready', '', '<p>It is.</p>', '[]', 'ready', 2);
+    INSERT INTO card_messages (id, card_id, who, text, at)
+    VALUES (4, 'card-meter', 'captain', 'Why not kilowatts?', 3),
+           (5, 'card-meter', 'firstmate', 'The panel is small.', 4)`);
+  older.close();
+
+  const upgraded = openDatabase(dir);
+  expect(appliedVersions(upgraded)).toEqual(ALL_VERSIONS);
+  const store = new CardStore(upgraded);
+  expect(store.threadReadThrough("card-meter")).toBe(5);
+  expect(store.threadReadThrough("card-footer")).toBe(0);
+  const later = store.appendMessage({
+    cardId: "card-meter",
+    who: "firstmate",
+    text: "Watts fit it.",
+  });
+  expect(later.id).toBeGreaterThan(store.threadReadThrough("card-meter"));
+
+  upgraded.exec(REVERSE_CARD_THREAD_READ);
+  expect(columnNames(upgraded, "cards")).toEqual(columns);
+  expect(upgraded.prepare("SELECT COUNT(*) AS n FROM cards").get()).toEqual({ n: 2 });
+  upgraded.close();
 });

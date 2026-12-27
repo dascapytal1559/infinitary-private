@@ -1,7 +1,7 @@
 import type { Card } from "@shared/cards";
 import { readsSeenUpdate } from "@shared/contractFeatures";
 import type { FirstmateApi } from "@shared/windowApi";
-import { useEffect, useState } from "react";
+import { createContext, useContext, useEffect, useState } from "react";
 import { usePresence } from "../ambient/presence";
 import { useShellStore } from "../app/store";
 
@@ -196,27 +196,17 @@ async function sendSighting(
   }
 }
 
-/**
- * Report only the exact released update that actually drew in a foreground
- * view while someone is there, again while the owner does not take it.
- * Returns a press that sends the card's sighting at once, the press itself
- * being someone there, or undefined with no card to report or a view that
- * reads only.
- */
-export function useSeenReport(card: Card | undefined, drawn: boolean): (() => void) | undefined {
+/** Whether someone can see this window's cards and their first mate takes a report of it. */
+function useHere() {
   const [present, setPresent] = useState(windowPresent);
   const presenceRead = usePresence((s) => s.read);
   const away = usePresence((s) => s.away);
   const watched = usePresence((s) => s.watched);
-  const loaded = useShellStore((s) => s.cardsSnapshotLoaded);
   const mac = useShellStore((s) => s.thisMac);
   // A view too far apart from its home reads only, and the home refuses every
   // sighting there (`changesOff`), so it neither sends nor offers the press.
   const canReport = mac?.role !== "view" || mac.readOnly === null;
   const reachable = canReport && (mac?.role !== "view" || mac.contact === "in-reach");
-  // A view knows from its home's welcome (docs/view.md, "What the cards there read"), so a
-  // sighting there is one request; the first mate's own computer asks its own first mate.
-  const viewReads = mac?.role === "view" ? mac.seenUpdates === true : null;
   useEffect(() => {
     const update = () => setPresent(windowPresent());
     let timer: ReturnType<typeof setTimeout> | undefined;
@@ -239,12 +229,57 @@ export function useSeenReport(card: Card | undefined, drawn: boolean): (() => vo
       window.removeEventListener("message", notice);
     };
   }, []);
+  return { ready: present && presenceRead && reachable, away, watched, mac, canReport };
+}
+
+/** False while the resting list covers the stage, whose card and thread stay mounted unseen. */
+export const StageInSight = createContext(true);
+
+/**
+ * Tells the first mate the captain read this card's open thread up to
+ * `newest`, so the other devices stop marking it new. It waits for someone at
+ * the computer as a sighting does (`reportWhileHere`): a window left open
+ * overnight reads nothing for them.
+ */
+export function useThreadRead(cardId: string | undefined, newest: number | undefined): void {
+  const { ready, away, watched, mac } = useHere();
+  const inSight = useContext(StageInSight);
+  const taken = mac !== null && (mac.role !== "view" || mac.threadReads === true);
+  useEffect(() => {
+    if (!ready || !inSight || !taken || !cardId || !newest) return;
+    let stopSending = () => {};
+    const report = () => {
+      stopSending = sendUntilTaken(async () => {
+        await window.infinitary.cards.threadRead(cardId, newest);
+      });
+    };
+    const stop = reportWhileHere({ away, watched }, Date.now(), report, windowTouches);
+    return () => {
+      stop();
+      stopSending();
+    };
+  }, [ready, inSight, taken, cardId, newest, away, watched]);
+}
+
+/**
+ * Report only the exact released update that actually drew in a foreground
+ * view while someone is there, again while the owner does not take it.
+ * Returns a press that sends the card's sighting at once, the press itself
+ * being someone there, or undefined with no card to report or a view that
+ * reads only.
+ */
+export function useSeenReport(card: Card | undefined, drawn: boolean): (() => void) | undefined {
+  const { ready, away, watched, mac, canReport } = useHere();
+  const loaded = useShellStore((s) => s.cardsSnapshotLoaded);
+  // A view knows from its home's welcome (docs/view.md, "What the cards there read"), so a
+  // sighting there is one request; the first mate's own computer asks its own first mate.
+  const viewReads = mac?.role === "view" ? mac.seenUpdates === true : null;
   const id = card?.id;
   const offerId = card?.offerId;
   const lifecycleId = card?.lifecycleId;
   const updateId = card?.currentUpdateId;
   useEffect(() => {
-    if (!present || !drawn || !loaded || !reachable || !presenceRead || !id || !offerId) return;
+    if (!ready || !drawn || !loaded || !id || !offerId) return;
     let cancelled = false;
     let stopSending = () => {};
     const sighted: Sighted = { id, offerId, lifecycleId, currentUpdateId: updateId };
@@ -262,20 +297,7 @@ export function useSeenReport(card: Card | undefined, drawn: boolean): (() => vo
       stop();
       stopSending();
     };
-  }, [
-    present,
-    drawn,
-    loaded,
-    reachable,
-    presenceRead,
-    viewReads,
-    away,
-    watched,
-    id,
-    offerId,
-    lifecycleId,
-    updateId,
-  ]);
+  }, [ready, drawn, loaded, viewReads, away, watched, id, offerId, lifecycleId, updateId]);
   if (!id || !offerId || !canReport) return undefined;
   return () =>
     void sendSighting(

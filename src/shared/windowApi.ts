@@ -897,10 +897,9 @@ export type FirstmateApi = SignInsApi & {
     seenUpdate: (cardId: string, lifecycleId: string, updateId: string) => Promise<{ ok: true }>;
     /** The card's thread (cards-as-threads phase 1), oldest message first. */
     thread: (cardId: string) => Promise<CardThread>;
-    /**
-     * Every open card's unsent draft (docs/card-authoring.md, "Unsent picks
-     * follow you"), read at each welcome; absent on an older preload.
-     */
+    /** The card's thread showed to the captain up to this message. */
+    threadRead: (cardId: string, messageId: number) => Promise<{ ok: true }>;
+    /** Every open card's unsent draft (docs/card-authoring.md, "Unsent picks follow you"), read at each welcome; absent on an older preload. */
     drafts?: () => Promise<CardDraft[]>;
     /** What a review button's model menu lists (docs/delivery-rigor.md, "Choosing the model that reviews"); absent on an older preload. */
     reviewModels?: (cardId: string, actionId: string) => Promise<ReviewModels>;

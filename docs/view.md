@@ -657,6 +657,7 @@ a note's place (`notePlaces`),
 a button that carries the field (`choiceAttachments`),
 the Crewmate tab's files (`crewmateFiles`),
 the exact update seen (`seenUpdates`),
+how far a card's thread was read (`threadReads`),
 shared card drafts (`cardDrafts`) and a review button's model menu (`reviewModelMenu`,
 which a window without it leaves undrawn so the button presses as Auto).
 Each is absent before the first welcome and whenever the latest welcome does not list its change, except that notes on a card hold for a first mate on major 16 or later and the exact update seen on major 13 or later, which no longer list those names; so the window acts as against an older first mate until it hears otherwise.

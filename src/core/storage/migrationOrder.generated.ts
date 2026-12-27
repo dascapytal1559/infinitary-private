@@ -14,6 +14,7 @@ import { migration as heartbeatAnswersStep } from "./migration-steps/heartbeat-a
 import { migration as taskSearchIndexStep } from "./migration-steps/task-search-index";
 import { migration as placeQuestionsStep } from "./migration-steps/place-questions";
 import { migration as projectRunsInStep } from "./migration-steps/project-runs-in";
+import { migration as cardThreadReadStep } from "./migration-steps/card-thread-read";
 
 export const MIGRATION_STEPS: readonly Migration[] = [
   cardRowEndingsStep,
@@ -30,4 +31,5 @@ export const MIGRATION_STEPS: readonly Migration[] = [
   taskSearchIndexStep,
   placeQuestionsStep,
   projectRunsInStep,
+  cardThreadReadStep,
 ];

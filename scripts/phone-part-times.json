@@ -82,6 +82,9 @@
   "scene-drift": {
     "iphone": 60000
   },
+  "cards-thread": {
+    "iphone": 150000
+  },
   "cards-reader": {
     "iphone": 60000
   },

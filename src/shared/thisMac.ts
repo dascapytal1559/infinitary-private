@@ -232,7 +232,8 @@ export const thisMacSchema = z.discriminatedUnion("role", [
      * (`card-annotations`), a note's place (`card-note-places`), a button
      * that carries the field (`choice-attachments`), the Crewmate tab's
      * files (`crewmate-tab-files`), the exact update seen
-     * (`card-current-update-seen`), shared card drafts (`card-drafts`) and
+     * (`card-current-update-seen`), how far a thread was read
+     * (`card-thread-read`), shared card drafts (`card-drafts`) and
      * the model menu on a card's review buttons (`review-model-menu`).
      */
     cardAnnotations: z.literal(true).optional(),
@@ -241,6 +242,7 @@ export const thisMacSchema = z.discriminatedUnion("role", [
     crewmateFiles: z.literal(true).optional(),
     taskThread: z.literal(true).optional(),
     seenUpdates: z.literal(true).optional(),
+    threadReads: z.literal(true).optional(),
     cardDrafts: z.literal(true).optional(),
     reviewModelMenu: z.literal(true).optional(),
     heardAt: z.number().int().nonnegative().nullable(),

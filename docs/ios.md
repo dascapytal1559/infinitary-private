@@ -638,7 +638,7 @@ Review finding,
 the task's key in mono and where the task runs,
 which shortens first on a narrow line,
 then on a shared card the count of what came in from its link and the card menu ("Sharing a card as a link" below),
-Report's flag on a card the first mate or a crewmate wrote ("Reporting a model's words" below),
+the card's thread ("A card's thread is on its back" below),
 the size control and the minus,
 all centred on one line;
 under it,
@@ -698,7 +698,15 @@ The core still owns refusals, effects and closing; a choice, close or put-aside 
 Reply admission counts UTF-16 units against `PhoneLimits.reply`, generated from the published request’s text limit.
 A shown, drawn card reports seen only while the phone is active and the Mac is in reach.
 A reply sends its words, photos and current settings to the card’s author and makes no closing choice.
-A card's thread is on its back (INF-1919, the captain's Approve and build): once it has a message, a latest line at the face's foot, above the field, says who wrote last in their color and the newest words on one line, then `working` with a spinner while the author is at work, the author's replies new since the back last showed with a dot on its chevron, or how many messages there are.
+A card's thread is on its back (INF-1919,
+the captain's Approve and build):
+once it has a message,
+a latest line at the face's foot,
+above the field,
+says who wrote last in their color and the newest words on one line,
+then `working` with a spinner while the author is at work,
+how many lines are new with a dot on its chevron,
+or how many messages there are.
 Before a card has a message,
 a crewmate's card whose crewmate's turn starts or runs shows a working row where that latest line would sit:
 `working`,
@@ -710,7 +718,25 @@ and the row's room goes when the turn ends (INF-16612;
 `workingRow` in `PhoneCardFoot.swift`,
 `PhoneCard.workingBeforeThread` in the kit,
 `docs/card-threads.md` "Working before a thread").
-A tap on the line, or Command-backslash, turns the card over about its upright axis in `--dur-med` (`PhoneTheme.surfaceMove`), a cut under Reduce Motion; Card at the back's head, or Command-backslash again, turns it back.
+The bar's speech bubble (`card-thread`) opens that same thread from the top of a card of any length.
+It stands on every card that has a message or takes a reply, so a chat starts without scrolling to the field: with no message yet the back opens with the cursor in its field.
+A card that takes no reply and has no message has no icon, and the icon never opens the conversation of the card's task.
+A plain accent dot on the icon, and the count on the latest line, say the thread holds a line the captain neither wrote nor read, the app's own lines included.
+What is new is the first mate's computer's to say,
+from the newest line read on any device (`docs/card-threads.md`,
+"Read on every device"):
+the thread at rest on its back with the app in front marks it read,
+seeing the front does not,
+and a read made out of reach goes once the computer answers again.
+With a computer from before that mark, the count is of replies since the back last showed on this phone.
+VoiceOver reads the icon as the thread with how many lines are new, or how many messages there are.
+A tap on the icon or the line,
+or Command-backslash,
+turns the card over about its upright axis in `--dur-med` (`PhoneTheme.surfaceMove`),
+a cut under Reduce Motion;
+Card at the back's head,
+or Command-backslash again,
+turns it back.
 The back holds Card, the thread's count and the card's minus, the card's title in one muted line, the messages, and at its foot the same field, with its draft, photos and focus, and the same choices.
 A card with a secret's masked fields leaves Save secret off its back, so Save stays with its fields on the face and never sits under the thread's plain field; Don't save there still carries the back's words.
 A bring's card likewise leaves Bring into Secrets off its back, beside its tick rows on the face; Don't bring there still carries the back's words.
@@ -895,9 +921,9 @@ The phone containment review is in `docs/live-prototype-security.md`, “Phone c
 ### Reporting a model's words
 
 Report lets a person tell Infinitary Labs that a model wrote something offensive or harmful without leaving the app, as app stores ask of an app whose AI writes content (`docs/sharing.md`, "A report of a model's words").
-Report's flag, labeled Report this card (`card-report` on the face, `thread-report` on the back), stands before the size control on every card the first mate or a crewmate wrote, past cards included, and never on the app's own cards.
+Report this card is in the iPad's View menu alone, for a shown card the first mate or a crewmate wrote, past cards included, and never for the app's own cards; a card draws no Report of its own.
 A long press on the first mate's reply on the strip (`last-turn-reply`, `last-turn-older-reply`) offers Report this reply, unless the line is a problem or a withdrawn message; the Conversation sheet has no Report.
-A long press has no key, so on an iPad the View menu lists Report this card and Report this reply with no key of their own (`docs/keyboard.md`).
+A long press has no key, so that menu lists Report this reply too, both with no key of their own (`docs/keyboard.md`).
 The sheet (`PhoneReportSheet`) asks why with no reason picked, lists what is sent and what never is, and keeps Send report off until a reason is picked; the arrows move through the reasons, Return or Space picks, ⌘Return sends and Escape closes.
 One line under it says why Send waits: the computer is out of reach, needs an update because its welcome lacks `output-report` or it answers reads only, or cannot send because its organization turned Diagnostics off or it has no address.
 The kit holds the rules (`PhoneReport.swift`, `ReadOnlySession.homeTakesReports`): the preview names who wrote the words and the kind of model, read again when the computer comes back in reach, and the send carries the target, the reason and the device kind.
@@ -907,7 +933,15 @@ The sample shows Report too, and its Send sends nothing and says so.
 ### Sharing a card as a link
 
 The phone shares a card as the Mac does (`docs/card-links.md`, "Sharing from the app"); the computer builds, seals and sends the copy, and the phone only names the card and the author's choices.
-While the computer's welcome lists `card-links` and sharing is not turned off, every card, open or past, carries the card menu (`card-menu`, labeled Card menu) before Report's flag; the menu asks the computer whether the card can be shared now and offers Share… (`card-share`) and, with a link open, Copy link (`card-copy-link`), or one line saying why not.
+While the computer's welcome lists `card-links` and sharing is not turned off,
+every card,
+open or past,
+carries the card menu (`card-menu`,
+labeled Card menu) before its thread icon;
+the menu asks the computer whether the card can be shared now and offers Share… (`card-share`) and,
+with a link open,
+Copy link (`card-copy-link`),
+or one line saying why not.
 The Share sheet (`PhoneShareSheet`, `share-sheet`) follows the Mac's panel section by section: the finished page drawn by the card host's `phoneCard.preview` in a web view of its own (`share-preview`), words to hide from a selection on that page or a field, the private details found, pictures left out, the name people see, what stays on the computer, how long the link lasts, with the lengths past the allowance held off in its menu and naming the day they open, and the allowance; every choice asks the computer for the preview again, and nothing leaves until Create link or Update link.
 Create link hands the link to the system's share sheet, a popover from Create link on an iPad.
 While the welcome lists `card-link-input`, a shared card's count (`card-link-input`, "1 vote · 1 note") opens From the link (`PhoneLinkInputSheet`, `link-input-sheet`): every vote with who cast it, every note with its place, Use in my reply (`link-input-use`) and Remove (`link-input-remove`), then what sits on an earlier version.

@@ -61,7 +61,7 @@ import {
   selectSlots,
 } from "../../cards/stageSlots";
 import { cardWidth, THREAD_CARD_MAX, THREAD_STAGE_MARGIN } from "../../cards/threadGeometry";
-import { useSeenReport } from "../../cards/useSeenReport";
+import { StageInSight, useSeenReport } from "../../cards/useSeenReport";
 import { CardStack } from "../../design";
 import type { CardFind } from "../../design/cards/CardFind";
 import { CardMenu } from "../../design/cards/CardMenu";
@@ -1634,35 +1634,37 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
                 : undefined
             }
           >
-            {drawStageSlots({
-              stage,
-              card,
-              warm,
-              view,
-              candidateView,
-              maximized,
-              forward,
-              departed,
-              entrancesReady,
-              bootCardId,
-              count: shown.length,
-              listView,
-              phone,
-              cardSize,
-              cardFind,
-              openPart,
-              theme,
-              drawKey,
-              markDrawn,
-              markHeld,
-              markBorn,
-              cancelGeometry: presentation.cancelGeometry,
-              closeRecord,
-              onCardAction,
-              openPictures,
-              showThread,
-              working,
-            })}
+            <StageInSight.Provider value={stage.revealed && !listing && !covered}>
+              {drawStageSlots({
+                stage,
+                card,
+                warm,
+                view,
+                candidateView,
+                maximized,
+                forward,
+                departed,
+                entrancesReady,
+                bootCardId,
+                count: shown.length,
+                listView,
+                phone,
+                cardSize,
+                cardFind,
+                openPart,
+                theme,
+                drawKey,
+                markDrawn,
+                markHeld,
+                markBorn,
+                cancelGeometry: presentation.cancelGeometry,
+                closeRecord,
+                onCardAction,
+                openPictures,
+                showThread,
+                working,
+              })}
+            </StageInSight.Provider>
             {card && !stage.revealed && stage.outgoing && !departed && (
               // While the drawing is held, a click meant for it lands here,
               // never on the selected card's controls drawn underneath.

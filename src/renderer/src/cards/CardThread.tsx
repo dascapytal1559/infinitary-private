@@ -79,6 +79,7 @@ import {
   threadJumpWords,
 } from "./threadWords";
 import { useReplyDoing } from "./useReplyDoing";
+import { useThreadRead } from "./useSeenReport";
 import { type ThreadWaitLine, useThreadWait } from "./useThreadWait";
 import "./cardThread.css";
 import { SentRows } from "./SentRows";
@@ -847,6 +848,7 @@ export function LiveMessageList({
   const waiting = useThreadWait(card);
   const notes = useShellStore((s) => (card.id ? (s.replyNotes[card.id] ?? NO_NOTES) : NO_NOTES));
   const doing = useReplyDoing(card, messages, working === true);
+  useThreadRead(card.id, messages.at(-1)?.id);
   return (
     <WaitingAuthor value={card.ended ? undefined : card.author}>
       <MessageList

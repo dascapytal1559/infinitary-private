@@ -267,9 +267,15 @@ public enum PhoneIntentFold {
         return cards
     }
 
-    /// A reply's words join its thread as the captain's, marked `sending`, as the thread push will carry them.
-    public static func threads(_ synced: [String: PhoneJSON], _ intents: [PhoneIntent]) -> [String: PhoneJSON] {
+    /// A reply's words join its thread as the captain's, marked `sending`, as the thread push will carry them, and a
+    /// thread read here reads as read before the home says so. A home that sends no read mark gets none.
+    public static func threads(_ synced: [String: PhoneJSON], _ intents: [PhoneIntent], read: [String: Int] = [:]) -> [String: PhoneJSON] {
         var threads = synced
+        for (id, message) in read {
+            guard case .object(var thread) = threads[id] ?? .null, let through = thread["readThrough"]?.numeric else { continue }
+            thread["readThrough"] = .number(max(through, Double(message)))
+            threads[id] = .object(thread)
+        }
         for intent in intents {
             guard case let .reply(id, text, _) = intent.kind else { continue }
             var thread: [String: PhoneJSON] = ["cardId": .string(id), "messages": .array([])]

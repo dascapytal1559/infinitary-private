@@ -201,10 +201,10 @@ struct PhoneCardPane: View {
         }
         return host
     }
-    /// A card has a back once its thread has a message. A live ask to keep a secret, and a step's password field, have one from the start: its face
-    /// holds no plain field beside the masked ones, so Chat turns it to the back's field, as Chat opens the Mac's thread.
+    /// A card has a back once its thread has a message, and from the start while it takes a reply, so a chat starts from
+    /// the bar's thread button without scrolling to the field.
     static func hasBack(_ card: PhoneCard, _ messages: [PhoneJSON]) -> Bool {
-        !messages.isEmpty || (card.takesReplies && !card.isPast && (PhoneSecretAsk.of(card) != nil || PhoneStepPassword.of(card) != nil))
+        !messages.isEmpty || (card.takesReplies && !card.isPast)
     }
     static func messages(_ card: PhoneCard, _ session: ReadOnlySession) -> [PhoneJSON] {
         if card.isPast { return card.value["messages"].list }
@@ -274,10 +274,21 @@ struct PhoneCardPane: View {
     }
     var hasBack: Bool { Self.hasBack(card, messages) }
     var showsBack: Bool { turned && hasBack }
-    /// The author's messages that came while the card showed its face.
+    /// The thread's lines the captain neither wrote nor read, on this or any device, which the bar's dot and the latest
+    /// line both show. An older computer keeps no read mark, so there the count is of lines since the back last showed.
     var unread: Int {
-        guard !showsBack, let readCount else { return 0 }
-        return messages.dropFirst(readCount).filter { $0["who"].text != "captain" }.count
+        guard !showsBack else { return 0 }
+        let others = { (line: PhoneJSON) in line["who"].text != "captain" }
+        if !card.isPast, let read = session.threadReadThrough(card.id) {
+            return messages.filter { others($0) && ($0["id"].numeric ?? 0) > Double(read) }.count
+        }
+        guard let readCount else { return 0 }
+        return messages.dropFirst(readCount).filter(others).count
+    }
+    /// The newest message in front of the captain: the thread shows, on the card at rest, with the app in front.
+    var threadShownThrough: Int? {
+        guard showsBack, visible, phase == .active, !card.isPast else { return nil }
+        return messages.compactMap { $0["id"].numeric }.max().map(Int.init)
     }
     /// The captain's share (INF-6269): the choices stay at the card's foot only while the top bar and they take at most a
     /// quarter of the room the stage offers, so the body keeps three quarters; otherwise they come after the body. Half,
@@ -426,6 +437,9 @@ struct PhoneCardPane: View {
             if read && readCount == nil { readCount = messages.count }
         }
         .onChange(of: messages.count) { _, count in if showsBack { readCount = count } }
+        .onChange(of: threadShownThrough, initial: true) { _, message in
+            if let message { session.markThreadRead(card.id, through: message) }
+        }
         .onChange(of: showsBack) { _, back in
             if back { readCount = messages.count; side.faceOffer = offer }
             turn(to: back)
@@ -562,7 +576,7 @@ struct PhoneCardPane: View {
         phase != .idle && (keyboardUp || bouncing)
     }
 
-    /// The latest line and Card turn the card over, carrying a typing captain's focus to the other side's field; a send
+    /// The thread button, the latest line and Card turn the card over, carrying a typing captain's focus to the other side's field; a send
     /// turns it too, but drops the keyboard, as it did before, so the whole card shows above where the keyboard was.
     func turnOver(back: Bool) {
         if replyFocus != nil { pendingFocus = back ? .back : .face; replyFocus = pendingFocus }
@@ -586,7 +600,8 @@ struct PhoneCardPane: View {
         return true
     }
 
-    /// Chat on a secret ask's or a step password card's face: the card turns to its back with the caret in the back's field.
+    /// Chat on a secret ask's or a step password card's face, and the thread button before the first message: the card
+    /// turns to its back with the caret in the back's field.
     func chatOnBack() {
         pendingFocus = .back
         turned = true
@@ -765,7 +780,6 @@ struct PhoneCardPane: View {
                     Spacer(minLength: PhoneTheme.space2)
                     Text(PhoneCardWords.threadCount(messages.count).uppercased()).font(PhoneFont.micro)
                         .foregroundStyle(PhoneTheme.muted).accessibilityIdentifier("thread-count")
-                    reportButton(.back)
                     // The captain's ask: a card showing its thread still offers its minus, and its size control too.
                     PhoneCardSizeButton()
                     putAsideButton(.back)
@@ -821,7 +835,7 @@ struct PhoneCardPane: View {
 
     /// INF-1919, the Mac's collapsed-thread row at the face's foot: who wrote last in their color and the newest words
     /// on one line, then working while the author is at work, the replies new since the back last showed, with a dot
-    /// on the chevron, or how many messages there are. A tap, or Command-backslash, turns the card over.
+    /// on the chevron, or how many messages there are. A tap turns the card over, as the bar's thread button does.
     var latestLine: some View {
         let last = messages.last
         let who = last?["who"].text ?? "host"
@@ -845,7 +859,6 @@ struct PhoneCardPane: View {
             .frame(minHeight: 44).contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .keyboardShortcut(shown && !showsBack ? KeyboardShortcut("\\", modifiers: .command) : nil)
         .accessibilityLabel(PhoneCardWords.threadCount(messages.count))
         .accessibilityValue(state)
         .accessibilityIdentifier("thread-cue")

@@ -1,12 +1,12 @@
 import InfinitaryKit
 import SwiftUI
 
-/// The card pane's head: the bar that stays in place, and the Report button and minus that the thread's head draws too.
+/// The card pane's head: the bar that stays in place, and the minus that the thread's head draws too.
 /// The lines that scroll away with the body are in PhoneCardHeadRest.swift; the pane's state stays in PhoneCardPane.swift.
 
 extension PhoneCardPane {
     /// INF-6136, the captain: the one row that stays in place, on one centre line: the kind of card, its marks, its task's
-    /// key and computer, which shortens first, then the size control and the minus.
+    /// key and computer, which shortens first, then its thread, the size control and the minus.
     var bar: some View {
         // The captain's full-screen cards: while the pager's pill has stepped aside, the head says the count, always whole.
         // The place gives it the room, and so does a key that would not fit whole beside it; both come back with the pill.
@@ -42,7 +42,7 @@ extension PhoneCardPane {
                     .transition(.opacity).accessibilityIdentifier("card-head-count")
             }
             PhoneCardShareControls(card: card, session: session)
-            reportButton(.face)
+            threadButton
             PhoneCardSizeButton()
             putAsideButton(.face)
         }
@@ -79,16 +79,24 @@ extension PhoneCardPane {
             .disabled(host.changing || (!card.isPast && !session.canChange))
     }
 
-    /// Report, before the size control on both sides, on a card the first mate or a crewmate wrote, past ones too; the
-    /// app's own cards have no model's words to report. It opens whatever the computer's version, so the sheet can say
-    /// what waits for an update.
-    @ViewBuilder func reportButton(_ side: CardSide) -> some View {
-        if let opening = PhoneReportOpening.card(card) {
-            Button { messageContext.report = opening } label: {
-                Label(PhoneMessages.phoneReportCard(), systemImage: "flag")
-                    .labelStyle(.iconOnly).frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
+    /// The card's own thread, one tap from the top however long the body is; Command-backslash presses it, and Card on the
+    /// back returns. Its dot is for a new message alone, so it never says how many: the latest line does.
+    @ViewBuilder var threadButton: some View {
+        if hasBack {
+            Button { if messages.isEmpty { chatOnBack() } else { turnOver(back: true) } } label: {
+                Image(systemName: "bubble.left")
+                    .overlay(alignment: .topTrailing) {
+                        if unread > 0 {
+                            Circle().fill(PhoneTheme.accent).frame(width: 8, height: 8).offset(x: 4, y: -3)
+                        }
+                    }
+                    .frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
             }
-            .accessibilityIdentifier(side == .face ? "card-report" : "thread-report")
+            .keyboardShortcut(shown && !showsBack ? KeyboardShortcut("\\", modifiers: .command) : nil)
+            .accessibilityLabel(PhoneMessages.cardThreadLabel())
+            .accessibilityValue(unread > 0 ? PhoneCardWords.newCount(unread)
+                                : messages.isEmpty ? "" : PhoneCardWords.messageCount(messages.count))
+            .accessibilityIdentifier("card-thread")
         }
     }
 

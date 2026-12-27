@@ -95,7 +95,7 @@ import Observation
         // INF-5445 piece 2: a card or opening the phone did not hold before may have a draft it never read.
         didSet { if cardDrafts.cards(syncedCards) { readDrafts() } }
     }
-    @ObservationIgnored private var syncedThreads: [String: PhoneJSON] = [:]
+    @ObservationIgnored private(set) var syncedThreads: [String: PhoneJSON] = [:]
     @ObservationIgnored private var syncedBoard: PhoneBoard?
     @ObservationIgnored private var syncedTurn: PhoneLastTurn?
     /// The captain's changes this phone already shows and its computer has not yet confirmed, in the order sent.
@@ -153,6 +153,7 @@ import Observation
     /// Sightings the computer did not take, sent again the next time it comes back in reach (INF-7399): without them
     /// a card the person read stayed new on the phone.
     @ObservationIgnored var owedSightings: Set<OwedSighting> = []
+    @ObservationIgnored var threadReads: [String: Int] = [:] // The newest message this phone showed of each card's thread.
     /// INF-3296's phone piece: the home takes typed notes on a card's reply and keeps them on its thread, so a card
     /// offers Point at and Annotate; a home without them sends its notes as plain Pointed at lines.
     public private(set) var cardNotes = false
@@ -272,7 +273,7 @@ import Observation
             if contact == "in-reach" || contact == "removed" { homeLost = false }
             if contact != "in-reach" { followers.lost() }
             if contact != oldValue { settleReach(); noteHomeContact(was: oldValue) }
-            if contact == "in-reach" && oldValue != "in-reach" { sendOwedSightings() }
+            if contact == "in-reach" && oldValue != "in-reach" { sendOwedSightings(); sendOwedThreadReads() }
         }
     }
     /// INF-4207 piece 9: a whole round failed to reach the home, and it has not answered since. A reopen, such as after
@@ -651,7 +652,7 @@ import Observation
         syncedCards = []; activity = []; syncedBoard = nil; syncedTurn = nil; notice = nil; firstmateBusy = false; firstmateObserved = false; firstmateFolding = false
         syncedThreads = [:]; pastCards = []; showCardID = nil; raisedCardID = nil; threadRevisions = [:]; seenCards = []
         stripPage = nil; stripReadAt = nil; stripFocus = nil; conversationReadable = true
-        ledger.clear(); owedSightings = []; restorers = [:]; changeNotice = nil; takenBack = [:]; refold()
+        ledger.clear(); owedSightings = []; threadReads = [:]; restorers = [:]; changeNotice = nil; takenBack = [:]; refold()
         notified = [:]; awaited = []; primed = false; workRevision += 1
         wakeReachWaiters()
     }
@@ -681,7 +682,7 @@ import Observation
         if after.count != before.count { refold(); return }
         switch snapshot {
         case .cards: cards = PhoneIntentFold.cards(syncedCards, ledger.intents)
-        case .thread: threads = PhoneIntentFold.threads(syncedThreads, ledger.intents)
+        case .thread: threads = PhoneIntentFold.threads(syncedThreads, ledger.intents, read: threadReads)
         case .board: if !boardAwaitsRead { board = PhoneIntentFold.board(syncedBoard, ledger.intents) }
         case .turn: lastTurn = PhoneIntentFold.lastTurn(syncedTurn, ledger.intents)
         case .task, .crew: break
@@ -726,7 +727,7 @@ import Observation
 
     func refold() {
         cards = PhoneIntentFold.cards(syncedCards, ledger.intents)
-        threads = PhoneIntentFold.threads(syncedThreads, ledger.intents)
+        threads = PhoneIntentFold.threads(syncedThreads, ledger.intents, read: threadReads)
         if !boardAwaitsRead { board = PhoneIntentFold.board(syncedBoard, ledger.intents) }
         lastTurn = PhoneIntentFold.lastTurn(syncedTurn, ledger.intents)
     }
