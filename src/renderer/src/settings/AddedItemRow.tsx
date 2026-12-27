@@ -2,6 +2,7 @@ import type { AddedItem } from "@shared/addedItems";
 import { addedStateLine } from "@shared/addedItemWords";
 import * as m from "@shared/i18n/messages.generated";
 import type React from "react";
+import { openCardJustRaised } from "../app/stackActions";
 import { useShellStore } from "../app/store";
 import { Button } from "../design/core/Button";
 import { ROW_GAP, SETTINGS_QUIET_TEXT } from "./settingRows";
@@ -93,9 +94,8 @@ export async function updateAdded(id: string): Promise<void> {
   const answer = await window.infinitary.settings.updateAdded(id);
   if (answer.went === "refused") throw new Error(m.settingsAddedUpdateFailed());
   if (answer.went !== "asking") return;
-  const shell = useShellStore.getState();
-  shell.setView("home");
-  shell.focusCard(answer.card);
+  useShellStore.getState().setView("home");
+  await openCardJustRaised(useShellStore.getState, answer.card).catch(() => {});
 }
 
 /** The one question before a Remove, in the row's place for its controls. */
