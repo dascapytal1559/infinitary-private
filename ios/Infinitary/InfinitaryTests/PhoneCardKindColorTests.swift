@@ -33,10 +33,10 @@ import XCTest
         if urgent { fields["priorityCard"] = .bool(true) }
         let session = ReadOnlySession(mac: JoinedMac(addresses: [], pin: "kind", deviceID: "kind", name: "Mac"),
                                       phone: try PhoneIdentity.loadOrCreate())
-        return PhoneCardPane(card: try PhoneCard(.object(fields)), session: session, bodies: nil, fill: .null,
-                             reply: .constant(""), notes: .constant([]), photos: .constant([]),
+        let card = try PhoneCard(.object(fields))
+        return PhoneCardPane(card: card, session: session, bodies: nil, desk: PhoneCardDesk(id: card.id, session: session),
                              onSeen: {}, onRead: {}, onHide: {}, onSent: {}, shown: false, visible: false, replyLeaves: false,
-                             row: PhoneCardRow(), onTask: { _ in }, onCrewmate: { _, _ in }, onDraft: { _ in }, side: .constant(PhoneCardSide())).kind
+                             row: PhoneCardRow(), onTask: { _ in }, onCrewmate: { _, _ in }, onDraft: { _ in }).kind
     }
 
     /// Which of the kinds' inks a view draws in Dark, where `warningWords` is the warning color itself.
