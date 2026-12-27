@@ -147,6 +147,8 @@ struct PhoneTaskRecord: View {
                    let model = PhoneRecord.threadModel(task, named: modelName) {
                     PhoneModelChip(model: model).fixedSize(horizontal: false, vertical: true)
                         .accessibilityIdentifier("task-thread-model")
+                        // The thread clips at this block's edge; without the gap a line cut by scrolling touches the chip.
+                        .padding(.bottom, PhoneTheme.space2)
                 }
             }
                 .padding([.top, .horizontal]).frame(maxWidth: PhoneColumn.width).frame(maxWidth: .infinity)
