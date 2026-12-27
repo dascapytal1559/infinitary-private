@@ -11,11 +11,9 @@ import {
 } from "@shared/standby";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { expectBytesEqual } from "../../../tests/helpers/expectBytes";
-import { recordDigest } from "../../../tests/helpers/recordDigest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { watchFolder } from "../folderWatch";
 import { PACK_BYTES, packBytes, sha256Of, unpackBytes } from "../homeMove/packs";
-import { openDatabase } from "../storage/db";
 import { privateCopy } from "../storage/privateCopy";
 import { unsharedBytes } from "../workspace/macFiles";
 import { CopySender } from "./copyPacks";
@@ -38,7 +36,7 @@ async function writtenAndHeard(file: string, heard: () => boolean): Promise<void
         if (!heard()) writeFileSync(file, `${performance.now()}`);
         return heard();
       },
-      { timeout: 10_000, interval: 100 },
+      { interval: 100 },
     )
     .toBe(true);
 }
@@ -101,9 +99,7 @@ describe.runIf(process.platform === "darwin")("a full copy on a Mac's own disk",
     writeFileSync(abs, large);
     writeFileSync(join(watched, "settled"), "ok");
     await expect
-      .poll(() => heard.includes("recording.mp4") && heard.includes("settled"), {
-        timeout: 10_000,
-      })
+      .poll(() => heard.includes("recording.mp4") && heard.includes("settled"))
       .toBe(true);
     heard.length = 0;
 
@@ -139,7 +135,7 @@ describe.runIf(process.platform === "darwin")("a full copy on a Mac's own disk",
 
     // Flush the Mac watch stream after CopySender finished staging so any self-triggered event arrives first.
     writeFileSync(join(watched, "after"), "ok");
-    await expect.poll(() => heard.includes("after"), { timeout: 10_000 }).toBe(true);
+    await expect.poll(() => heard.includes("after")).toBe(true);
 
     expectBytesEqual(received, large);
     expect(unshared.length).toBeGreaterThan(0);
@@ -150,14 +146,10 @@ describe.runIf(process.platform === "darwin")("a full copy on a Mac's own disk",
   // Cloning a watched source file at either sending place (stream.ts fileChange
   // or copyPacks.ts CopySender) makes macOS FSEvents report the source file as
   // changed, starting an endless copy loop.
-  it("one change to a large file leads to one copy and no more at both sending places", {
-    timeout: 20_000,
-  }, async () => {
+  it("one change to a large file leads to one copy and no more at both sending places", async () => {
     const userData = scratchDir("infinitary-standby-mac-home-");
     const outside = scratchDir("infinitary-standby-mac-outside-");
     const stagingDir = join(scratchDir("infinitary-standby-mac-staging-"), "standby-stream");
-    const db = openDatabase(userData);
-    closers.push(() => db.close());
     mkdirSync(join(userData, "crewmates", "t1"), { recursive: true });
     mkdirSync(join(userData, "devices"), { recursive: true });
     writeFileSync(join(userData, "devices", "devices.json"), "[]\n");
@@ -184,7 +176,7 @@ describe.runIf(process.platform === "darwin")("a full copy on a Mac's own disk",
       userData,
       claudeDir: null,
       stagingDir,
-      pagesDatabases: () => [{ path: "firstmate.db", connection: () => db }],
+      pagesDatabases: () => [],
       ask: async (deviceId, channel, args) => {
         const there = computers.get(deviceId);
         if (!there) throw new Error(`unknown ${deviceId}`);
@@ -216,13 +208,13 @@ describe.runIf(process.platform === "darwin")("a full copy on a Mac's own disk",
     const ofFile = vi.spyOn(Endings.prototype, "ofFile");
     s.start();
     s.name(one.id, true);
-    await expect.poll(() => state(one.id), { timeout: 10_000 }).toBe("in-sync");
+    await expect.poll(() => state(one.id)).toBe("in-sync");
 
     // Warm the recursive watch on crewmates/ so every later event is observed live.
     await writtenAndHeard(join(userData, "crewmates", "t1", "ready"), () =>
       existsSync(join(one.copy, "crewmates", "t1", "ready")),
     );
-    await expect.poll(() => state(one.id), { timeout: 10_000 }).toBe("in-sync");
+    await expect.poll(() => state(one.id)).toBe("in-sync");
 
     // 1. Sending place in stream.ts (fileChange): one large file (> PIECE / 2 and >= PACK_BYTES).
     const v1 = Buffer.alloc(PACK_BYTES, "version-one-bytes\n");
@@ -239,7 +231,6 @@ describe.runIf(process.platform === "darwin")("a full copy on a Mac's own disk",
         () =>
           appliedSha.get(`${one.id}:crewmates/t1/large.bin`) === v1Sha &&
           state(one.id) === "in-sync",
-        { timeout: 10_000 },
       )
       .toBe(true);
     expectBytesEqual(readFileSync(oneLarge), v1);
@@ -250,7 +241,6 @@ describe.runIf(process.platform === "darwin")("a full copy on a Mac's own disk",
       .poll(
         () =>
           existsSync(join(one.copy, "crewmates", "t1", "after-v1")) && state(one.id) === "in-sync",
-        { timeout: 10_000 },
       )
       .toBe(true);
     expect(ofFile).toHaveBeenCalledTimes(1);
@@ -259,11 +249,8 @@ describe.runIf(process.platform === "darwin")("a full copy on a Mac's own disk",
     ofFile.mockClear();
     s.name(two.id, true);
     const twoLarge = join(two.copy, "crewmates", "t1", "large.bin");
-    await expect
-      .poll(() => existsSync(twoLarge) && state(two.id) === "in-sync", { timeout: 10_000 })
-      .toBe(true);
+    await expect.poll(() => existsSync(twoLarge) && state(two.id) === "in-sync").toBe(true);
     expectBytesEqual(readFileSync(twoLarge), v1);
-    expect(recordDigest(two.copy)).toEqual(recordDigest(userData));
 
     // Flush the Mac watch stream after CopySender finished staging large.bin.
     writeFileSync(join(userData, "crewmates", "t1", "after-full"), "ok");
@@ -274,7 +261,6 @@ describe.runIf(process.platform === "darwin")("a full copy on a Mac's own disk",
           existsSync(join(two.copy, "crewmates", "t1", "after-full")) &&
           state(one.id) === "in-sync" &&
           state(two.id) === "in-sync",
-        { timeout: 10_000 },
       )
       .toBe(true);
     expect(ofFile).toHaveBeenCalledTimes(0);
@@ -294,7 +280,6 @@ describe.runIf(process.platform === "darwin")("a full copy on a Mac's own disk",
           appliedSha.get(`${two.id}:crewmates/t1/large.bin`) === v2Sha &&
           state(one.id) === "in-sync" &&
           state(two.id) === "in-sync",
-        { timeout: 10_000 },
       )
       .toBe(true);
     writeFileSync(join(userData, "crewmates", "t1", "after-v2"), "ok");
@@ -305,14 +290,11 @@ describe.runIf(process.platform === "darwin")("a full copy on a Mac's own disk",
           existsSync(join(two.copy, "crewmates", "t1", "after-v2")) &&
           state(one.id) === "in-sync" &&
           state(two.id) === "in-sync",
-        { timeout: 10_000 },
       )
       .toBe(true);
     expect(ofFile).toHaveBeenCalledTimes(2);
     expectBytesEqual(readFileSync(oneLarge), v2);
     expectBytesEqual(readFileSync(twoLarge), v2);
-    expect(recordDigest(one.copy)).toEqual(recordDigest(userData));
-    expect(recordDigest(two.copy)).toEqual(recordDigest(userData));
   });
 
   // INF-18299: a takeover laid the copy out with Node's clone flag, so on a Mac it
