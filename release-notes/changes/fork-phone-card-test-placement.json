@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "fork-phone-card-test-placement",
+      "reason": "Only the phone card color test changes how it creates a hidden card pane. The app and the colors the test checks are unchanged."
+    }
+  ]
+}
