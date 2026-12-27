@@ -137,6 +137,14 @@
   max-width: calc(100% - 16px);
 }
 
+/* The whole line: beside a long email it would break the email mid-word. */
+.fm-subs-account-name {
+  flex-basis: 100%;
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--fg-3);
+}
+
 .fm-subs-sub {
   font-family: var(--font-mono);
   font-size: var(--text-xs);
