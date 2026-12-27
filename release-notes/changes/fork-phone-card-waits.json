@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "fork-phone-card-waits",
+      "reason": "Only the iPhone tests change how they wait for a password retry and for the keyboard to close after queuing a note."
+    }
+  ]
+}

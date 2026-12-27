@@ -37,20 +37,13 @@ extension PhoneJourney {
         tapOnPhone(app.buttons["note-queue"])
         XCTAssertTrue(editor.waitForAbsence(timeout: 10), app.debugDescription)
         XCTAssertTrue(app.staticTexts["queued-notes-count"].waitForPresence(timeout: 10), app.debugDescription)
-        // The keyboard may close with the editor or stay up with its Done button; put it down only when it stayed. As it
-        // starts to close, Done can still read for a moment, so the state settles only when two readings in a row agree.
-        // Done is read from one snapshot of its frame: asking a closing Done whether it is hittable fails the test itself.
+        // Done can read twice before the editor's keyboard even starts closing. Give it the same dismissal
+        // check as a scroll, and use Done only if the keyboard stayed up after the card settled.
         let keyboard = app.keyboards.firstMatch
-        let done = app.navigationBars.buttons["dismiss-phone-keyboard"]
-        var steady = PhoneSteadyReading<[Bool]>()
-        let settled = NSPredicate { [app] _, _ in
-            let up = keyboard.exists
-            let shown = up ? (try? done.snapshot()).map { !$0.frame.isEmpty && app.frame.contains($0.frame) } : nil
-            let reading = [up, shown ?? false]
-            return steady.read(reading) && (!reading[0] || reading[1])
-        }
-        XCTAssertEqual(waitForPhonePredicate(settled, object: nil, timeout: 10), .completed, app.debugDescription)
-        if keyboard.exists { tapOnPhone(done) }
+        let closed = keyboard.waitForAbsence(timeout: 5)
+        let settled = app.descendants(matching: .any).matching(identifier: "card-settled").firstMatch
+        XCTAssertTrue(settled.waitForPresence(timeout: 10), app.debugDescription)
+        if !closed && keyboard.exists { tapOnPhone(app.navigationBars.buttons["dismiss-phone-keyboard"]) }
         XCTAssertTrue(keyboard.waitForAbsence(timeout: 10), app.debugDescription)
         // A library photo in the card's field.
         addPhoneCardPhoto(app: app)
