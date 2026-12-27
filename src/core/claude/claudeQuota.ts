@@ -115,12 +115,13 @@ export function clearKeychainLock(configDir?: string): void {
  *
  * Never persisted, never logged, and never handed across the preload
  * boundary; it is the same value the resolver already returns to its caller.
- * Each entry also records the non-secret account config's UUID and mtime, so
- * an external login or account swap invalidates it without another Keychain
- * VALUE read.
+ * Each entry also records the Keychain item's modification date and the
+ * account and organization the non-secret account config names, so an external
+ * login or account swap invalidates it without another Keychain VALUE read.
  */
 type ObservedStoreIdentity = {
   accountUuid?: string;
+  organizationUuid?: string;
   configMtimeMs?: number;
   configPath?: string;
   keychainModifiedAt?: string;
@@ -137,11 +138,17 @@ const fileCredentialCache = new Map<string, { modifiedAt: number; auth: ClaudeQu
 const identityCache = new Map<string, AccountIdentityRecord>();
 const readsInFlight = new WeakMap<HostKeychain, Map<string, Promise<ClaudeStoreRead>>>();
 
+/**
+ * The config's modification date is left out: every running Claude client
+ * saves that file every few minutes under the same login, and dropping the
+ * held sign-in for it leaves an allowance read only a client that the running
+ * session keeps busy.
+ */
 function sameStoreIdentity(left: ObservedStoreIdentity, right: ObservedStoreIdentity): boolean {
   return (
     left.configPath === right.configPath &&
     left.accountUuid === right.accountUuid &&
-    left.configMtimeMs === right.configMtimeMs &&
+    left.organizationUuid === right.organizationUuid &&
     left.keychainModifiedAt === right.keychainModifiedAt &&
     left.keychainAccount === right.keychainAccount
   );
@@ -805,7 +812,7 @@ async function readAccountIdentityRecord(
         : {};
     const result = {
       identity: { ...email, ...accountUuid, ...organizationUuid, ...organization },
-      observed: { ...observed, ...accountUuid },
+      observed: { ...observed, ...accountUuid, ...organizationUuid },
     };
     identityCache.set(configDir, result);
     return result;
