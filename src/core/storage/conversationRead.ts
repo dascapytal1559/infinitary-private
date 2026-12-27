@@ -399,6 +399,8 @@ function cardRef(db: AppDatabase, id: string): ConversationCard | null {
  *
  * A card line by the host, and an author's line no line of the captain's
  * came before on that card, are no part of what the two said to each other.
+ * The one line of the app's here is the task's change of model, read from its
+ * record: the card lines saying it are written once per open card.
  */
 // i18n-exempt: SQL, never shown to a person
 const THREAD_LINES_FROM = `FROM card_messages AS m JOIN cards AS c ON c.id = m.card_id
@@ -415,7 +417,8 @@ const THREAD_ACTIONS_FROM = `FROM card_observations AS o JOIN cards AS c ON c.id
 const THREAD_EVENTS_FROM = `FROM task_events WHERE task_id = ?
   AND ((kind = 'steered' AND actor = 'captain'
       AND CASE WHEN json_valid(data_json) THEN json_extract(data_json, '$.via') END = '${CREWMATE_TAB_VIA}')
-    OR (kind = 'replied' AND CASE WHEN json_valid(data_json) THEN json_extract(data_json, '$.thread') END = 1))`;
+    OR (kind IN ('replied', 'note')
+      AND CASE WHEN json_valid(data_json) THEN json_extract(data_json, '$.thread') END = 1))`;
 
 // i18n-exempt: SQL, never shown to a person
 const THREAD_LINES = `SELECT * FROM (SELECT 'm:' || printf('%019d', m.id) AS key, m.id AS seq, ${MESSAGE_COLUMNS}
@@ -542,6 +545,11 @@ function threadLineOf(
     data = JSON.parse(row.data_json ?? "null") as Record<string, unknown> | null;
   } catch {
     // The query only returns rows whose data parses.
+  }
+  if (row.kind === "note") {
+    // The only marked note is a change of model (`threadLineData`).
+    const words = typeof data?.threadWords === "string" ? data.threadWords : row.text;
+    return { key, message: { ...base, who: "host", text: words } };
   }
   const steer = { actor: row.actor, text: row.text, data };
   const sent = sentPicturesOf({ kind: "steer", id: row.seq }, steerPictures(steer));
