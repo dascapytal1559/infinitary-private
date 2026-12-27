@@ -358,7 +358,7 @@ export type CrewSupervisorOptions = {
    */
   readerCheck?: {
     on(): boolean;
-    read(taskId: string, card: { title: string; body: string }): Promise<string>;
+    read(taskId: string, card: import("../decisions/cardReader").ReadCard): Promise<string>;
   };
   taskSelection?: (
     input: import("../storage/taskSelection").TaskSelectionInput,

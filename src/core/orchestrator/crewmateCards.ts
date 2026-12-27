@@ -300,8 +300,9 @@ export class CrewmateCards {
   ): string | Promise<string> {
     const check = this.options.readerCheck;
     if (!check?.on()) return shown;
-    const card = { title: input.title, body: input.body ?? "" };
     return Promise.resolve(shown).then(async (answer) => {
+      const asked = this.host.cards.askedOnTask(task.id);
+      const card = { title: input.title, body: input.body ?? "", ...(asked ? { asked } : {}) };
       const facts = await check.read(task.id, card).catch(() => "");
       return `${answer}${facts}`;
     });

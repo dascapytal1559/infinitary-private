@@ -248,6 +248,7 @@ It carries:
   A card recommending no change, a merge offer with no default among them, carries no verdict and is out of the denominator; the labels file's header says what counts, and `tests/interaction-metrics.test.ts` fails when a verdict has no note.
   It is graded `higher`, and it is not a lint.
 - **The orientation rows** (INF-16227): `oriented_share` and `next_step_share`, the same cards read for the orient-first rule `CARD_AUTHORING` states.
+  The rule asks the opening to name the work and never retell the message the app draws under the title; a recording keeps no such line, so a verdict reads the opening alone.
   Every recorded card carries `oriented`: true when a person who forgot the work learns from its opening which request or finding it is about and where that work stands, before its answer, and `next_step`: true when it says what happens next and who does it and, when it offers choices, each choice says what follows; each verdict has a note naming the words or what is missing.
   `tests/interaction-metrics.test.ts` fails when a recorded card has no verdict or a verdict has no note.
   Both are graded `higher`, and neither is a lint.

@@ -1376,12 +1376,18 @@ describe("CrewSupervisor: a card reaches the stage at its author's close-out", (
       },
     };
     const crewmate = fakeCrewmate();
-    const { supervisor, cards, specs } = setup(crewmate, { readerCheck: cardReader(models) });
+    const { supervisor, cards, specs, tasks } = setup(crewmate, {
+      readerCheck: cardReader(models),
+    });
     const { taskId } = await supervisor.intake.commission({
       title: "reader",
       intent: intentOf("show a card the captain reads"),
     });
     await tick();
+    // The captain's words, approving INF-1118's plan: the reader is also given the line the
+    // app draws under the title, so it never asks the author to retell that message.
+    tasks.capture.openAsk({ id: "m-hook", text: "where did the rebase hook go?" });
+    tasks.capture.attachAsk("m-hook", taskId, "tool:spawn_crewmate", true);
     const onCard = specs[0]?.onCard;
     const body =
       "<p>I moved the rebase hook into the IPC seam.</p><details><summary>How I checked</summary><p>pnpm vitest</p></details>";
@@ -1394,6 +1400,7 @@ describe("CrewSupervisor: a card reaches the stage at its author's close-out", (
         state: {
           facts: {
             card_title: "Hook moved",
+            line_under_title: "You asked: where did the rebase hook go?",
             card_text: "I moved the rebase hook into the IPC seam.",
           },
         },
