@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "fork-simulators-use-upstream-footprint",
+      "reason": "Internal upkeep: simulators are counted by the footprint reading every Mac program now has, in place of a second reading of their own, so the figures people see stay the same."
+    }
+  ]
+}
