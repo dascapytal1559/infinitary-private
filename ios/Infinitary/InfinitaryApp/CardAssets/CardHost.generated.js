@@ -10824,6 +10824,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   findStyle.textContent = "::highlight(inf-find){background:var(--accent-dim)}::highlight(inf-find-current){background:var(--accent);color:var(--bg-0)}";
   document.head.appendChild(findStyle);
 `;
+  const OPTION_BREAK = " · ";
+  const OWN_MARK = /^[\xB7(]/;
+  const LINE_TAGS = /^(?:br|small|p|div|ul|ol|li|dl|dt|dd|table|blockquote|pre|figure|figcaption|details|section|article|aside|header|footer|nav|hr|h[1-6])$/i;
+  const MUTED_CLASS = "inf-muted";
   const FRAME_QUESTION_SCRIPT = `  // Moving between the body's questions (docs/keyboard.md, "Moving between a
   // card's questions"): each question with a control a person can reach, in
   // the order the body asks them. A preview's staged settings have none.
@@ -11221,13 +11225,36 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     if (type === "submit" || type === "button" || type === "reset" || type === "image" || type === "file") return "";
     return "text";
   }
+  // An option's words as one line (../cardOptionMarks.ts, the rule's one home),
+  // where this document also shows what the card's own style sets on a line.
+  // A document that is not drawn answers no display, which starts none.
+  function startsLine(element) {
+    return ${LINE_TAGS}.test(element.tagName) || element.classList.contains("${MUTED_CLASS}") ||
+      /^(?!inline|contents|none|$)/.test(getComputedStyle(element).display);
+  }
+  function joinLines(lines) {
+    return lines.map(function (line) { return line.replace(/\\s+/g, " ").trim(); }).filter(Boolean).reduce(function (said, line) {
+      return (said && said + (${OWN_MARK}.test(line) ? " " : "${OPTION_BREAK}")) + line;
+    }, "");
+  }
   function words(node) {
-    return (node.textContent || "").replace(/\\s+/g, " ").trim().slice(0, 500);
+    var lines = [""];
+    (function read(at) {
+      for (var child = at.firstChild; child; child = child.nextSibling) {
+        if (child.nodeType === 3) lines[lines.length - 1] += child.data;
+        if (child.nodeType !== 1) continue;
+        var line = startsLine(child);
+        if (line) lines.push("");
+        read(child);
+        if (line) lines.push("");
+      }
+    })(node);
+    return joinLines(lines).slice(0, 500);
   }
   function labelOf(control) {
     var parts = [];
     for (var i = 0; control.labels && i < control.labels.length; i++) parts.push(words(control.labels[i]));
-    return parts.join(" ").trim();
+    return joinLines(parts);
   }
   // A locked past card disables every control, so its own dressing asks
   // for the disabled ones too.
@@ -15204,7 +15231,7 @@ ${FRAME_KEYBOARD_SCRIPT}
   window.addEventListener("keydown", framePressed, true);
   post({ type: "ready", reuseReads: true });
 })();`;
-  const FRAME_BRIDGE_SHA256 = "sha256-p8W7hZJC4GS9uJ1/m2hzdx95VERocZa6liirzDQynJU=";
+  const FRAME_BRIDGE_SHA256 = "sha256-LrDGdCkKtpyO4UNvZ03sQrtQnWrN8p2f5f8RlG9EZDw=";
   const VOTE_QUESTIONS_MAX = 200;
   const VOTE_OPTIONS_MAX = 64;
   const VOTE_WORD_MAX = 200;
@@ -21467,14 +21494,13 @@ ${FRAME_KEYBOARD_SCRIPT}
     if (!id2) return void 0;
     return descendants(root2, (each) => tagOf$1(each) === "label" && each.attribs?.for === id2)[0];
   }
-  const TITLE_END = /^(?:br|small|p|div|ul|ol|li|dl|dt|dd|table|blockquote|pre|figure|figcaption|details|section|article|aside|header|footer|nav|hr|h[1-6])$/;
   function labelWords(label, html) {
     let words2 = "";
     let titleEnd;
     for (const child of label.children ?? []) {
       const tag = tagOf$1(child);
       if (tag === "input") continue;
-      if (titleEnd === void 0 && words2.trim() && TITLE_END.test(tag)) {
+      if (titleEnd === void 0 && words2.trim() && LINE_TAGS.test(tag)) {
         titleEnd = words2.length;
         if (tag === "small") words2 += "<br>";
       }
@@ -27453,8 +27479,7 @@ ${startersHtml()}`;
     paceStatus: _enum(["ahead", "on_pace", "behind", "unknown"]).optional(),
     /**
      * The per-scope selection signal: how urgent its paid allowance is to use
-     * before it expires (higher first, `scopeSignals`), negative when placed
-     * work has overfilled it.
+     * before it expires (higher first, never below 0, `scopeSignals`).
      * Absent means unmeasurable - never rendered or ranked as zero.
      */
     spendPriority: number$1().optional(),
@@ -31673,11 +31698,11 @@ ${startersHtml()}`;
      */
     floorPercent: number$1().optional(),
     percentRemaining: number$1().optional(),
-    /** The score it was ranked by, after placed work where placed work applied. */
+    /** The score it was ranked by, with active tasks' costs set aside where any applied. */
     spendPriority: number$1().optional(),
-    /** The score before placed work, when placed work changed it. */
+    /** The score before active tasks' costs were set aside, when that changed it. */
     rawSpendPriority: number$1().optional(),
-    /** The most allowance, in percentage points, unfinished work was estimated to use. */
+    /** The percentage points set aside for active tasks on the window `percentRemaining` reads. */
     placedWorkPoints: number$1().optional(),
     measuredAt: number$1().optional(),
     resetsAtMs: number$1().optional(),
