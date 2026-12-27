@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
-import { mkdirSync, rmSync } from "node:fs";
-import { open, readFile } from "node:fs/promises";
+import { constants, mkdirSync, rmSync } from "node:fs";
+import { copyFile, open, readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { HOME_MOVE_ORDERS_IN_FLIGHT } from "@shared/homeMove";
 import {
@@ -11,7 +11,6 @@ import {
   standbyOrders,
 } from "@shared/standby";
 import { Inflight, PACK_BYTES, packBytes } from "../homeMove/packs";
-import { privateCopyApart } from "../storage/privateCopyApart";
 import { type Known, knownFile, knownOf } from "./known";
 
 /** One file of a full copy: where the home reads it, and what the copy is told it is. */
@@ -30,8 +29,8 @@ export class CopyStopped extends Error {}
  * `inf:standby:piece`, still several files on their way at once.
  *
  * Each file's size, hash and `known` become those of the bytes that
- * crossed, read once: a small file from one read, a larger one from its
- * clone, which nothing writes while it crosses. A file gone since it was
+ * crossed, read once: a small file from one read, a larger one from a
+ * staging copy, which nothing writes while it crosses. A file gone since it was
  * listed crosses empty, as the stream's next change of it then says.
  *
  * Once the copy is stopped, the next file, order or piece throws
@@ -48,7 +47,7 @@ export class CopySender {
       ask: (channel: string, args: unknown) => Promise<unknown>;
       /** The copy's version lists `standby-copy-packs`. */
       packs: boolean;
-      /** The full copy's own folder, removed with it, where a larger file's clone waits while it crosses. */
+      /** The full copy's own folder, removed with it, where a larger file's staging copy waits while it crosses. */
       dir: string;
       /** A file the copy now holds as a blob. */
       crossed: (file: CopyFile) => void;
@@ -73,7 +72,8 @@ export class CopySender {
         const own = join(this.way.dir, "clones", randomUUID());
         mkdirSync(join(this.way.dir, "clones"), { recursive: true, mode: 0o700 });
         try {
-          await privateCopyApart(file.abs, own);
+          // Avoid clonefile(2) on a watched record file: macOS reports a clone as a change on `file.abs`, seeding a loop.
+          await copyFile(file.abs, own, constants.COPYFILE_FICLONE);
         } catch {
           return { abs: null };
         }

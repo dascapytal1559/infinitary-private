@@ -1,6 +1,7 @@
 import { createHash, randomUUID } from "node:crypto";
 // biome-ignore lint/plugin: it watches a database's log, a file, which the Mac's file change service has no part in.
 import {
+  constants,
   existsSync,
   type FSWatcher,
   lstatSync,
@@ -11,7 +12,7 @@ import {
   watch,
   writeFileSync,
 } from "node:fs";
-import { open, readFile } from "node:fs/promises";
+import { copyFile, open, readFile } from "node:fs/promises";
 import { dirname, join, relative, sep } from "node:path";
 import {
   STANDBY_APPLY_ORDER,
@@ -49,7 +50,6 @@ import {
   type WalkOptions,
 } from "../homeMove/record";
 import { hostPlatform } from "../platform";
-import { privateCopyApart } from "../storage/privateCopyApart";
 import type { LogFolding } from "../storage/sqliteThread";
 import { type CopyFile, CopySender, CopyStopped } from "./copyPacks";
 import { packPages } from "./keeper";
@@ -1380,7 +1380,8 @@ export class StandbyStream {
     mkdirSync(dirname(own), { recursive: true, mode: 0o700 });
     try {
       try {
-        await privateCopyApart(abs, own);
+        // Avoid clonefile(2) on a watched record file: macOS reports a clone as a change on `abs`, looping forever.
+        await copyFile(abs, own, constants.COPYFILE_FICLONE);
       } catch {
         sentNow.set(entry.path, null);
         return { kind: "gone", ...base };
