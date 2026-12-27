@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "fork-rest-zm4-phone-place",
+      "reason": "Checks and tooling of this fork: one of its two phone-check Macs takes no new job while someone uses it, with no change to the app."
+    }
+  ]
+}
