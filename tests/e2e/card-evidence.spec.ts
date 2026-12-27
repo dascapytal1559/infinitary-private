@@ -12,8 +12,9 @@ import { cardBody } from "./frames";
 import { launchApp } from "./launch";
 import { SPAWN_PROMPT_MARKER } from "./mockProvider";
 import {
+  REVISED_CHOICE_ID,
+  REVISED_CHOICE_LABEL,
   STALE_OFFER_BODY_LINE,
-  STALE_OFFER_CHOICE_ID,
   STALE_OFFER_CHOICE_LABEL,
   STALE_OFFER_PROMPT_MARKER,
   STALE_OFFER_REVISED_TITLE,
@@ -79,7 +80,8 @@ function observationsOf(userDataDir: string, cardId: string): CardObservation[] 
   }
 }
 
-test("a choice names the offer the stage showed, not the head its crewmate wrote after it", async () => {
+// A press on a rewritten card (docs/card-threads.md) releases the revision, not a choice.
+test("only a fresh press on the revised offer records a choice", async () => {
   const launched = await launchApp({ withMockProvider: true, scenarios: [staleOffer] });
   const { page, mockProvider, userDataDir } = launched;
   let cardId = "";
@@ -104,11 +106,13 @@ test("a choice names the offer the stage showed, not the head its crewmate wrote
 
     await page.getByRole("button", { name: STALE_OFFER_CHOICE_LABEL, exact: true }).click();
     await expectNoCard(page, STALE_OFFER_TITLE);
+    await expect(shownCard(page, STALE_OFFER_REVISED_TITLE)).toBeVisible();
+    await page.getByRole("button", { name: REVISED_CHOICE_LABEL, exact: true }).click();
+    await expectNoCard(page, STALE_OFFER_REVISED_TITLE);
   } finally {
     await launched.close();
   }
 
-  // The row the choice resolved holds the newer head; the evidence keeps both.
   const db = openDatabase(userDataDir);
   try {
     expect(new CardStore(db).get(cardId)?.title).toBe(STALE_OFFER_REVISED_TITLE);
@@ -129,7 +133,6 @@ test("a choice names the offer the stage showed, not the head its crewmate wrote
     STALE_OFFER_TITLE,
     STALE_OFFER_REVISED_TITLE,
   ]);
-  // The revision waited on its author's close-out, which never came.
   expect(episode?.stage).toContainEqual(
     expect.objectContaining({
       offer_id: revised?.offer_id,
@@ -138,17 +141,24 @@ test("a choice names the offer the stage showed, not the head its crewmate wrote
       cause: "revise",
     }),
   );
+  expect(episode?.stage).toContainEqual(
+    expect.objectContaining({
+      offer_id: revised?.offer_id,
+      state: "available",
+      replaces: first?.offer_id,
+    }),
+  );
   expect(episode?.interactions).toHaveLength(1);
   const choice = episode?.interactions[0];
   expect(choice).toMatchObject({
-    offer_id: first?.offer_id,
+    offer_id: revised?.offer_id,
     actor: "captain",
     source: "chrome",
-    actionId: STALE_OFFER_CHOICE_ID,
+    actionId: REVISED_CHOICE_ID,
     recognized: true,
-    label: STALE_OFFER_CHOICE_LABEL,
+    label: REVISED_CHOICE_LABEL,
     closes: true,
-    display: { fidelity: "matched", reportedOfferId: first?.offer_id },
+    display: { fidelity: "matched", reportedOfferId: revised?.offer_id },
     interactionSource: "shell",
     outcome: "unknown",
     context: { taskId, kind: expect.any(String), status: expect.any(String) },
