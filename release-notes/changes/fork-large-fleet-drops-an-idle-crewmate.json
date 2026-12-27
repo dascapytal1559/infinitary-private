@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "fork-large-fleet-drops-an-idle-crewmate",
+      "reason": "The two large fleet journeys wait for the extra crewmate's first turn to end before the first mate drops it, so a slow Mac no longer fails them; no app behavior changes."
+    }
+  ]
+}
