@@ -250,6 +250,37 @@ export class ChangeStore {
   }
 
   /**
+   * The first merge of a task's work that put in `version`: the version that
+   * merged, `version` itself or one pushed after it, and the commit that
+   * landed it where the receipt names one. A version pushed after the one that
+   * merged is not in. Undefined while no merge put it in. A merge before the
+   * task's next pull request keeps its receipt apart from the versions
+   * (`keepEarlier`), so the two are matched by branch, not by change. Read
+   * without the versions' facts, since the batch line asks it of every change
+   * waiting behind a task still open.
+   */
+  mergeHolding(taskId: string, version: string): { head: string; sha?: string } | undefined {
+    if (!this.exists()) return undefined;
+    const row = prepared(
+      this.db,
+      // i18n-exempt: SQL, never shown to a person
+      `SELECT r.receipt_json AS receipt FROM changes r
+       JOIN changes c ON c.task_id = r.task_id AND c.repo_id = r.repo_id
+         AND c.head_branch = r.head_branch
+       JOIN change_versions v ON v.change_id = c.id AND v.head = ?
+       JOIN change_versions m ON m.change_id = c.id
+         AND m.head = json_extract(r.receipt_json, '$.head')
+       WHERE r.task_id = ? AND json_extract(r.receipt_json, '$.outcome') = 'merged'
+         AND v.seq <= m.seq
+       ORDER BY m.seq LIMIT 1`,
+    ).get(version, taskId) as { receipt: string } | undefined;
+    const receipt = row && (JSON.parse(row.receipt) as ChangeReceipt);
+    return receipt?.head
+      ? { head: receipt.head, ...(receipt.sha ? { sha: receipt.sha } : {}) }
+      : undefined;
+  }
+
+  /**
    * `forTask`'s handle alone, read without the change's versions: every
    * version keeps its checks reading, so the whole change of a task that
    * pushed often runs to many rows, and the check watch asks for the handle

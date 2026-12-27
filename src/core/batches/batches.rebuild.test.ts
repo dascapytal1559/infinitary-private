@@ -193,6 +193,29 @@ describe("a change that clashes with the open batch", () => {
     // It keeps its place in line: the next batch's combine judges the version it has then.
     expect(home.place(LEGEND)).toEqual({ state: "waiting", place: "line" });
   });
+
+  // INF-1105's goal: a change built on another task's version goes once that version merged, "even
+  // while that task stays open after its merge", so it is tried as any change is.
+  it("tries a part whose base merged against the open batch that carries that base's next version", async () => {
+    const home = setup(EVERY_WAY, { rebuilding: true });
+    const part = { ...LEGEND, after: PARSER.taskId, base: PARSER.branch };
+    home.mergedBases.set(part.taskId, {
+      head: "0a1b2c3d4e5f60718293a4b5c6d7e8f901234567",
+      versions: [PARSER.head],
+      landed: "9f8e7d6c5b4a39281706f5e4d3c2b1a098765432",
+    });
+    home.approve(PARSER);
+    await home.pass();
+    const open = home.open();
+    home.clashingOpen.add(part.head);
+    home.approve(part);
+    await home.pass();
+    expect(home.heard.tried).toEqual([{ head: part.head, batch: open.head }]);
+    expect(home.heard.rebuilds).toEqual([
+      { taskId: part.taskId, head: part.head, on: open.head, reason: LEFT_OUT_WORDS.clashesBatch },
+    ]);
+  });
+
   // The independent review's findings on this change: a version rebuilt on a batch hears
   // again when a change that batch carried leaves it, and a told change's merge reads its
   // place again whenever that batch ends, merged or not.

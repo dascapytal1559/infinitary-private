@@ -433,43 +433,51 @@ describe("reconciling an already-directed exclusion", () => {
   });
 
   // A separately landed parent restores the receipt boundary, never an empty or assumed branch name.
-  it("names the actual default branch when the excluded child's parent lands separately", async () => {
-    const { home, parent, child, blocked } = await excludedStack();
-    const landed = required(blocked.members.find((member) => member.head === parent.head)).commit;
-    run(home.at.home, "push", "origin", `${landed}:refs/heads/main`);
-    await home.move([home.report]);
-    const tip = change(home.at, {
-      taskId: "date-format-docs",
-      title: "docs(report): document invoice dates",
-      from: landed,
-      approvedAt: 7_000,
-      files: { "docs/dates.md": "Reports use the date printed on the invoice.\n" },
-    }).head;
-    run(home.at.work, "push", "origin", `${tip}:refs/heads/trunk`);
-    run(home.at.bare, "symbolic-ref", "HEAD", "refs/heads/trunk");
-    home.merged.set(parent.taskId, parent.head);
-    home.parentBases.set(child.taskId, { versions: [home.parent.head], landed });
-    await home.reload().reconcileExcluded(home.repo);
-    const reason = home.record().leftOut.find((item) => item.taskId === child.taskId)?.reason;
-    expect(reason).toContain(`parent merged separately at ${landed}`);
-    expect(reason).toContain(`fetch trunk and bring only the commits after ${home.parent.head}`);
-    await home.reload().reconcileExcluded(home.repo);
-    expect(home.wakes.filter((wake) => wake.taskId === child.taskId)).toEqual([
-      { taskId: child.taskId, on: tip },
-    ]);
-    expect(home.record().rebuilds?.find((told) => told.taskId === child.taskId)).toMatchObject({
-      branch: "trunk",
-      on: tip,
-      members: [],
-      practice: true,
-    });
-    expect(standing(home.record(), child.taskId, child.head)).toEqual({
-      state: "left-out",
-      reason,
-    });
-    expect(home.stopped).not.toContain(child.taskId);
-    expect(run(home.at.bare, "rev-parse", child.branch)).toBe(child.head);
-  });
+  // INF-1105's goal: that merge counts "even while that task stays open after its merge".
+  it.each(["closed", "stays open"])(
+    "names the actual default branch when the excluded child's parent lands separately and its task %s",
+    async (task) => {
+      const { home, parent, child, blocked } = await excludedStack();
+      const landed = required(blocked.members.find((member) => member.head === parent.head)).commit;
+      run(home.at.home, "push", "origin", `${landed}:refs/heads/main`);
+      await home.move([home.report]);
+      const tip = change(home.at, {
+        taskId: "date-format-docs",
+        title: "docs(report): document invoice dates",
+        from: landed,
+        approvedAt: 7_000,
+        files: { "docs/dates.md": "Reports use the date printed on the invoice.\n" },
+      }).head;
+      run(home.at.work, "push", "origin", `${tip}:refs/heads/trunk`);
+      run(home.at.bare, "symbolic-ref", "HEAD", "refs/heads/trunk");
+      if (task === "closed") home.merged.set(parent.taskId, parent.head);
+      home.parentBases.set(child.taskId, {
+        ...(task === "closed" ? {} : { head: parent.head }),
+        versions: [home.parent.head],
+        landed,
+      });
+      await home.reload().reconcileExcluded(home.repo);
+      const reason = home.record().leftOut.find((item) => item.taskId === child.taskId)?.reason;
+      expect(reason).toContain(`parent merged separately at ${landed}`);
+      expect(reason).toContain(`fetch trunk and bring only the commits after ${home.parent.head}`);
+      await home.reload().reconcileExcluded(home.repo);
+      expect(home.wakes.filter((wake) => wake.taskId === child.taskId)).toEqual([
+        { taskId: child.taskId, on: tip },
+      ]);
+      expect(home.record().rebuilds?.find((told) => told.taskId === child.taskId)).toMatchObject({
+        branch: "trunk",
+        on: tip,
+        members: [],
+        practice: true,
+      });
+      expect(standing(home.record(), child.taskId, child.head)).toEqual({
+        state: "left-out",
+        reason,
+      });
+      expect(home.stopped).not.toContain(child.taskId);
+      expect(run(home.at.bare, "rev-parse", child.branch)).toBe(child.head);
+    },
+  );
 
   it("gives a single usable target after member changes and only replaces unavailable SHA-only targets", async () => {
     const home = await excluded();

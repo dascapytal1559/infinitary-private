@@ -123,10 +123,12 @@ Removing a wait takes its task out of `needs_merge` in the same write, and movin
 The tasks reader shows `start_at_approval` and `needs_merge` in the part's row and in its by-key read.
 `TaskGraph.listReady` adds to the ready query each part whose unfinished waits are that prerequisite and the parts its recorded base carries, while the prerequisite is live and its merge approval is standing or spent by the merge closing it (`TaskGraph.approvedBase`, `TaskStore.listAwaitingApproval`).
 The first mate's `start_now` and the captain's Start count those waits as cleared by the same rule (`HostOps.startRefusal`), so the `ready-start` wake's `start_now` starts the part with the standing directions applied, and its turn's end does not start it as it is.
-A part the prerequisite was started on (its `built_on`), the part that one was started on, and so on down, are carried while each is live, approved to merge and not named in `needs_merge` (`TaskGraph.carriedBy`): the prerequisite's branch holds their work and the batch line merges each one ahead of it.
+A part the prerequisite was started on (its `built_on`), the part that one was started on, and so on down, are carried while each is live and not named in `needs_merge` (`TaskGraph.carriedBy`).
+Each must be approved to merge, or still open after the merge that put its version in: the prerequisite's branch holds their work and the batch line merges each one ahead of it.
 So a chain goes on at each approval with no depth limit: the third part starts when the second is approved while the first two are unmerged, even when it waits on both.
 This holds only where the part's delivery is batched pull requests, since the batch line is what holds its merge behind the prerequisite; elsewhere every wait holds until the merge.
-While that approval holds, the wait and the waits it carries neither hold the part's start nor its close; once an approval ends, the wait on that part holds again.
+While that approval holds, the wait and the waits it carries neither hold the part's start nor its close.
+Once an approval ends, the wait on that part holds again, unless the version a started part was built on has merged.
 The part starts in a working copy built on the approved version, fetched from the prerequisite's pushed branch (`WorkspaceService.approvedBaseAt`), and records it as `built_on`; a part placed on a computer that runs work starts only where its prerequisite's working copy is, so Automatic places it only on that computer or on this one, which fetches the version, and otherwise waits in line (`docs/helper.md`, "Automatic starts").
 Its brief names that version, says it is not merged yet, and tells it not to bring its branch up to date onto the branch work goes into while the prerequisite waits.
 Its review and its story read its difference against that version while the part's version builds on it and has taken in nothing newer from the default branch,
@@ -137,6 +139,10 @@ A part on a computer that runs work is read there the same way: the revision rea
 If the prerequisite loses its approval before it merges, the idle ladder tells the part's crewmate once for each approval that ends (`base-approval-ended`), unless the prerequisite closed: a closed prerequisite is never approved again, and the batch line leaves the part out in words while its branch carries that unmerged work.
 The part then follows the part under it ("Following the part under it" below).
 A prerequisite counts as merged only when it closed done by a merge, which spent its approval (`TaskGraph.mergedAt`).
+A merge that keeps its task open (`after: continue`) counts for the parts already built on it (`TaskGraph.mergedUnder`, read from the task's change record, `ChangeStore.mergeHolding`).
+A part's base has merged once a merge put in the version its `built_on` names, that version or one pushed after it, whatever the open task does next, its next approval included.
+A version pushed after the one that merged has not merged, so a part built on it still waits.
+A part not yet started keeps waiting on the open task, until its next approval or its close, as does every wait named in `needs_merge`.
 A started part's close is released by the approval only when its `built_on` names that prerequisite, and a part started before it was approved keeps waiting for the merge.
 Its approved merge waits in the batch line behind its prerequisite (docs/forge.md, "Batches of your own").
 
@@ -324,7 +330,7 @@ An earlier build reads no `doer` and treats the task as crew work (`docs/saved-d
 
 ## Following the part under it
 
-A started part follows the part its `built_on` names while that part's work has not merged (`IdleLadder.followBase`, `newestBase`).
+A started part follows the part its `built_on` names while the version it names has not merged (`IdleLadder.followBase`, `newestBase`, `TaskGraph.unmergedBuiltOn`).
 The part under it's newest approved version is the newest head its standing approval covers: the approved version, or the last repair a kept approval accepted (`TaskGraph.newestApproved`).
 A part that starts at its prerequisite's approval starts on that version, and a prerequisite that merged counts as merged at the version its merge's receipt names (`TaskGraph.mergedAt`), so a part replayed onto a repaired version is not left behind once that version merges first.
 When that version is newer than the part's `built_on.head`, unless the approved batch can carry the part as described below, the idle ladder tells the part's crewmate once for each such version (`base-moved`), naming the old and the new version so it replays only its own commits onto the new one.

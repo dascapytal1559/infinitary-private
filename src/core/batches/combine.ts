@@ -323,10 +323,14 @@ export async function combine(input: CombineInput): Promise<Combined> {
       change = ordinary;
     }
     // A change built on another's approved version comes right behind it, or waits in line for it.
-    const ahead = change.after
-      ? preceding().find((member) => member.taskId === change.after)
-      : undefined;
-    const builtOn = ahead?.head ?? (change.after ? input.merged?.(change.after) : undefined);
+    // Once that version merged and left its task open, that task's next version is not its base.
+    const mergedOpen = change.after ? input.mergedBase?.(change)?.head : undefined;
+    const ahead =
+      change.after && !mergedOpen
+        ? preceding().find((member) => member.taskId === change.after)
+        : undefined;
+    const builtOn =
+      mergedOpen ?? ahead?.head ?? (change.after ? input.merged?.(change.after) : undefined);
     const unmerged = change.after && !builtOn ? input.unmergedBase?.(change) : undefined;
     const invalidCarrier =
       input.probe &&
@@ -997,11 +1001,15 @@ async function sharesHistory(repoDir: string, first: string, second: string): Pr
 
 /**
  * What `CombineInput.mergedBase` knows of the task a change was built on, once
- * it merged; `landed` is undefined when the merge's receipt names no commit.
+ * it merged. `head` is the version that merged, where that merge left the task
+ * open: `merged`, which reads closed work, names none then, and that task may
+ * have a newer version ahead in this batch. `landed` is undefined when the
+ * merge's receipt names no commit.
  * `subject` is the one that merge gave the change's own commit, where the
  * version that merged still has its story.
  */
 export type MergedBase = {
+  head?: string;
   versions: readonly string[];
   landed: string | undefined;
   subject?: string;

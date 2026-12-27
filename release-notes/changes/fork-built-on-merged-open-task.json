@@ -1,0 +1,17 @@
+{
+  "entries": [
+    {
+      "id": "fork-built-on-merged-open-task",
+      "kind": "fix",
+      "title": "Work built on a merged version while its task stays open",
+      "body": "A change built on another task's approved version can now merge as soon as that version has merged, even while that task stays open for more work, instead of waiting until the task closes.",
+      "area": "fork",
+      "noPicture": "A fork build's note shows no pictures.",
+      "noDocsSite": "This fork publishes no help site.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

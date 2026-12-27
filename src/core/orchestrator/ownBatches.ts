@@ -239,17 +239,24 @@ export function createOwnBatches(owners: {
       ];
     },
     mergedBase: (change) => {
-      const builtOn = tasks.graph.startedOn(tasks.get(change.taskId));
-      const merged = builtOn ? TaskGraph.mergedAt(builtOn.task) : undefined;
-      if (!builtOn || !merged) return undefined;
+      const record = tasks.get(change.taskId);
+      const builtOn = tasks.graph.startedOn(record);
+      const merge = tasks.graph.mergedUnder(record);
+      if (!builtOn || !merge) return undefined;
+      const merged = merge.head;
       // Every version that task pushed: the change may have been built on any of them.
       const pushed = (tasks.changeFor(builtOn.task.id)?.versions ?? []).map(
         (version) => version.head,
       );
       const versions = [...new Set([builtOn.head, ...pushed])].filter((head) => head !== merged);
-      const landed = builtOn.task.delivery?.mergeAuthorization?.receipt?.sha;
       const subject = owners.presentations.batchSubject(builtOn.task.id, builtOn.branch, merged);
-      return { versions, landed, ...(subject ? { subject } : {}) };
+      return {
+        // `merged` answers the version a closed task merged at.
+        ...(TaskGraph.mergedAt(builtOn.task) ? {} : { head: merged }),
+        versions,
+        landed: merge.sha,
+        ...(subject ? { subject } : {}),
+      };
     },
     story: async (member, forge) => {
       const { story, region } = await owners.presentations.batchRegion(

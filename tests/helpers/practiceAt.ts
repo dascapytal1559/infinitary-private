@@ -1,3 +1,4 @@
+import type { BatchesOptions } from "../../src/core/batches/batches";
 import { type CombineInput, combine, PRACTICE_REF_PREFIX } from "../../src/core/batches/combine";
 import { BatchPractice } from "../../src/core/batches/practice";
 import type { Forge } from "../../src/core/forge/forge";
@@ -37,6 +38,8 @@ export function practiceAt(
   branchTask?: (branch: string) => string | undefined,
   /** Called once each combine is made, where the rest of the app may change the record. */
   meanwhile?: () => void,
+  /** What merged of the task a change was built on, where that merge left the task open. */
+  mergedBase?: BatchesOptions["mergedBase"],
 ) {
   let record: BatchRecord = { ...EMPTY_BATCH_RECORD, ...start };
   const told: Told[] = [];
@@ -56,6 +59,7 @@ export function practiceAt(
       // A task closes once its work merged.
       live: (taskId) => merged?.(taskId) === undefined,
       ...(merged ? { merged } : {}),
+      ...(mergedBase ? { mergedBase } : {}),
       ...(branchTask ? { branchTask: (_repo, branch) => branchTask(branch) } : {}),
       now: () => AT,
       rebuild: ({ change: c, reason, told: t, carries }) =>
