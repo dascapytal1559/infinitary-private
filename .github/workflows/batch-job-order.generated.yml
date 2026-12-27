@@ -194,6 +194,35 @@ jobs:
           {
             echo "desktop-skip=$VALUE_0"
           } >> "$GITHUB_OUTPUT"
+  phone-paths:
+    name: ${{ format('{0} · Stand-in phone-paths', inputs.trigger) }}
+    needs:
+      - batch
+    if: ${{ !contains(fromJSON(inputs.stand_in_fail), 'phone-paths') && (github.repository != '' && !startsWith(github.repository, 'infinitary-labs/')) }}
+    runs-on: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository && 'ubuntu-24.04' || fromJSON(vars.LINUX_QUEUES || '{}').typecheck || vars.LINUX_RUNNER || 'ubuntu-24.04' }}
+    timeout-minutes: 5
+    permissions: {}
+    outputs:
+      phone: ${{ steps.read.outputs.phone }}
+    steps:
+      - id: read
+        env:
+          VALUE_0: ${{ fromJSON(inputs.stand_in_outputs)['phone-paths']['phone'] }}
+        run: |-
+          {
+            echo "phone=$VALUE_0"
+          } >> "$GITHUB_OUTPUT"
+  phone:
+    name: ${{ format('{0} · Stand-in phone', inputs.trigger) }}
+    needs:
+      - batch
+      - phone-paths
+    if: ${{ !contains(fromJSON(inputs.stand_in_fail), 'phone') && (needs.phone-paths.outputs.phone == 'true' && github.repository != '' && !startsWith(github.repository, 'infinitary-labs/')) }}
+    uses: ./.github/workflows/job-order-called.generated.yml
+    permissions:
+      contents: read
+    with:
+      trigger: ${{ inputs.trigger }}
   android:
     name: ${{ format('{0} · Stand-in android', inputs.trigger) }}
     needs:
@@ -296,6 +325,8 @@ jobs:
       - windows
       - android-paths
       - android
+      - phone-paths
+      - phone
       - mac-retry
     if: |-
       ${{ !contains(fromJSON(inputs.stand_in_fail), 'passed') && (!cancelled()
@@ -305,6 +336,8 @@ jobs:
           && ((contains(fromJSON(inputs.stand_in_fail), 'windows') && 'failure' || needs.windows.result) == 'success' || (contains(fromJSON(inputs.stand_in_fail), 'windows') && 'failure' || needs.windows.result) == 'skipped')
           && (contains(fromJSON(inputs.stand_in_fail), 'android-paths') && 'failure' || needs.android-paths.result) == 'success'
           && ((contains(fromJSON(inputs.stand_in_fail), 'android') && 'failure' || needs.android.result) == 'success' || (contains(fromJSON(inputs.stand_in_fail), 'android') && 'failure' || needs.android.result) == 'skipped')
+          && (contains(fromJSON(inputs.stand_in_fail), 'phone-paths') && 'failure' || needs.phone-paths.result) != 'failure' && (contains(fromJSON(inputs.stand_in_fail), 'phone-paths') && 'failure' || needs.phone-paths.result) != 'cancelled'
+          && (contains(fromJSON(inputs.stand_in_fail), 'phone') && 'failure' || needs.phone.result) != 'failure' && (contains(fromJSON(inputs.stand_in_fail), 'phone') && 'failure' || needs.phone.result) != 'cancelled'
           && ((needs.android-paths.outputs.desktop-skip == 'true'
                && (contains(fromJSON(inputs.stand_in_fail), 'sweep') && 'failure' || needs.sweep.result) == 'skipped' && (contains(fromJSON(inputs.stand_in_fail), 'critical-path') && 'failure' || needs.critical-path.result) == 'skipped' && (contains(fromJSON(inputs.stand_in_fail), 'startup') && 'failure' || needs.startup.result) == 'skipped')
               || ((contains(fromJSON(inputs.stand_in_fail), 'sweep') && 'failure' || needs.sweep.result) == 'success' && (contains(fromJSON(inputs.stand_in_fail), 'critical-path') && 'failure' || needs.critical-path.result) == 'success' && (contains(fromJSON(inputs.stand_in_fail), 'startup') && 'failure' || needs.startup.result) == 'success')
@@ -343,6 +376,8 @@ jobs:
       - windows-paths
       - windows
       - android-paths
+      - phone-paths
+      - phone
       - android
       - watch
       - stopped
