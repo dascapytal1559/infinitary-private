@@ -1508,21 +1508,32 @@ Any first mate or crewmate may also write on a card it did not author, as itself
 
 ## Closing a card
 
-`close_card` WITHDRAWS a card of your own.
+On an open card, `close_card` withdraws an offer of your own.
 A note may be closed freely.
 Close a decision only when the choice no longer applies.
-Only the card's own author may close it: the first mate its own cards (`card-fm-…`), a crewmate the cards it emitted - the on-the-captain's-behalf close retired with the close rule (cards-as-threads phase 1).
-When the first mate calls `close_card` on another author's card, the refusal says the captain ends a card with Decline or a choice, and the first mate passes their words to its author with `reply` (or revises it under its full id with `expected_revision`), or once its task has closed, tells the captain that Decline ends it.
+Only the card's own author may withdraw it:
+the first mate its own cards (`card-fm-…`),
+a crewmate the cards it emitted - the on-the-captain's-behalf close retired with the close rule (cards-as-threads phase 1).
+When the first mate calls `close_card` on another author's open card,
+the refusal says the captain ends a card with Decline or a choice,
+and the first mate passes their words to its author with `reply` (or revises it under its full id with `expected_revision`),
+or once its task has closed,
+tells the captain that Decline ends it.
 Unknown ids fail loudly.
 Prefer closing an obsolete card over stacking a correction, and prefer revising it over either.
 
 ### A card its author ended while the captain had seen it
 
 The record ends a withdrawn card at once, whoever ended it: its row resolves, its gate lifts, its question counts as unanswered, and every reader in the crew reads it as closed (INF-3071).
-When the captain had seen the card in its current lifecycle, and it was on the stage and not put aside, the stack keeps drawing it in its place, marked ended, until the captain closes it; one they never saw leaves as before.
+When the captain had seen the card in its current lifecycle,
+and it was on the stage and not put aside,
+the stack keeps drawing it in its place,
+marked ended,
+until the captain closes it or asks for it to go;
+one they never saw leaves as before.
 `EndedCards` (`src/core/orchestrator/endedCards.ts`) holds those cards, saved on the resolved row's `ended_json` so a restart keeps them, and only `EndedCards.stack`, the stack the views read and are pushed, adds them; `CardService.snapshot` never does.
 An ended card carries `ended` (who ended it, the reason, when, and the thread's app line from `endedLineOf` in `src/shared/endedCard.ts`, saved in English beside the fact it was worded from, which each view words in its own language), no actions, a note's one button reading Close, and a corner that closes it too.
-Close tells nobody: the past card still reads "Withdrawn by its author".
+Close tells nobody and preserves the original ending, including a decision settled by reply.
 A reply under an ended card goes to its author, or to the first mate once its task has closed, as under an open card.
 Its author answers it as under an open card: the first mate's turn names the card in its about line, its closing words land in the card's thread, a line naming the captain's message with `answers_message` answers it, and the answer check names the card by its title (`EndedCards.get` beside the open stack).
 The ended card keeps no answer hold, since its row is resolved, so the captain's newest line under it, written after it ended and still unanswered, is what it waits on (`CardThreads.endedQuestion`).
@@ -1533,38 +1544,34 @@ A decision its author marked as settled by the captain's reply (`settles`, `docs
 
 ### A card the captain asks to remove
 
-A card its author ends because the captain asked for it to go leaves their stack by itself,
-whether they asked in a card reply or in the main message box,
-and whether the card is removed or folded into another;
-every other ended card still waits for Close.
-`close_card` names the asking message with exactly one of `answers_message`, the number of a card reply, and `ask_id`, the id of a main-box message.
+When the captain explicitly asks to remove a card, `close_card` names their message so the card leaves their stack.
+For an open card, its author withdraws it; the first mate passes the request for a crewmate's open card to that crewmate.
+For a card already marked ended, the first mate can dismiss any, a crewmate only one on its own task.
+The first mate's on-screen hint names an ended card as ended, without adding it to the open cards.
+A reply can both settle a decision and ask for it to go: answer with `settles` first, then close naming that same reply.
+`EndedCards.close` removes only the retained view, without changing the resolution or counting the close as an answer.
+With no message named, an ended card stays and the caller hears why.
+
+Name exactly one of `answers_message`, the number of a card reply, and `ask_id`, the id of a main-box message or `crewmate-tab` for the captain's latest line in that task's Crewmate tab.
 A fold may also pass `folded_into`, the card that now holds the content, which its author revises first.
 A main-box message passed to a crewmate reaches it through a steer that names it:
 the crewmate's copy of the steer ends with the ids (`named-asks`,
 `src/core/orchestrator/wakes.ts`),
 and the task's timeline shows the steer without them.
-Whether the captain's words ask for a card to go is the author's judgment, and the host checks typed facts only (`foldRefusal`, `src/core/orchestrator/cardFold.ts`):
+Whether the captain's words ask for a card to go is the author's judgment, and the host checks typed facts only (`foldRequest`, `src/core/orchestrator/cardFold.ts`):
 
-- A card reply is the captain's, on a card of the author's own or on the card `folded_into` names, and written since the closed card opened.
+- A card reply is the captain's, on the ended card itself, on a card of the author's own or on the card `folded_into` names, and written since the closed card opened.
 - A main-box message is the captain's, not taken back and sent since the closed card opened.
   For a crewmate, a steer that named it has passed it to the task; for the first mate, one of its turns has read it.
+- Only a crewmate may name `crewmate-tab`, and the line must be newer than the card (`TaskCapture.crewmateTabWords`, also the source for overrides).
 - `folded_into` is another card, open and not put aside; one held until its author's turn ends counts as open.
 
-A wrong field, both message fields or `folded_into` alone is refused in words that say what passes, or to leave the fields out, and the card stays open.
+A wrong field, both message fields or `folded_into` alone is refused in words that say what passes, or to leave the fields out, and the card stays as it was.
 The fields answer nothing: the captain's message is still answered as any other is.
 
-The captain's words keep a card up, and the asking message never does.
-The card stays marked ended,
-and its author is told,
-when it holds anything they picked or typed and did not send,
-a reply of theirs written after the asking message,
-or an earlier reply of theirs,
-on this showing,
-whose newest has no answer.
-An older reply that was answered does not hold it.
+The card stays marked ended if the captain left a pick or words unsent or replied after asking for it to go.
+The asking message and older replies, answered or not, do not hold it.
 The draft is read before the card resolves, since resolving deletes it, and a Recommend defaults pick the captain never touched is not theirs (`CardDrafts.kept`).
-Otherwise `EndedCards` keeps nothing and the card leaves; its past card still reads "Withdrawn by its author", with the reason and the thread.
-Words typed in a task's Crewmate tab name no message, so a card they ask to remove stays marked ended.
 
 ## A card places the gate
 

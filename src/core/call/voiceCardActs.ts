@@ -8,7 +8,7 @@ import {
 } from "@shared/cardAnswers";
 import type { CardDraft, CardDraftChange, CardDraftChanged } from "@shared/cardDrafts";
 import { NOTE_DONE_ACTION_ID } from "@shared/cardLeave";
-import { type QuestionForm, type QuestionOption, questionForms } from "@shared/cardQuestions";
+import type { QuestionForm, QuestionOption } from "@shared/cardQuestions";
 import { opensSettings, takesTaskBrowser } from "@shared/cardShellClicks";
 import type { Card, CardAction, ShellEffect } from "@shared/cards";
 import { cardVersionOf } from "@shared/cardVersion";
@@ -17,7 +17,7 @@ import type { VoiceCardAct } from "@shared/voiceMoves";
 import type { CardClickHolds } from "../orchestrator/automaticChoice";
 import { clickOnlyForVoice } from "../orchestrator/voiceClickOnly";
 import { CARD_ACT_REFUSALS } from "../prompts/liveVoiceCall";
-import { cardButtonsOf } from "./cardNote";
+import { cardButtonsOf, voiceQuestionsOf } from "./cardNote";
 import type { VoicePressArgs } from "./voiceSession";
 
 /**
@@ -38,7 +38,7 @@ import type { VoicePressArgs } from "./voiceSession";
 
 /** What the home does for a call's voice on a card; each press and reply is marked as the voice's by the host. */
 export type VoiceCardHost = {
-  /** The open card as the stage shows it, Decline and a note's button included. */
+  /** The card as the stage shows it, with only Close once it ends. */
   card(cardId: string): Card | undefined;
   draft(cardId: string): CardDraft;
   changeDraft(cardId: string, change: CardDraftChange): CardDraftChanged;
@@ -51,7 +51,7 @@ export type VoiceCardHost = {
     answers: CardAnswer[],
     submission: CardSubmission,
   ): { refusal?: string; effect?: ShellEffect };
-  /** A note's one button, Got it or Done, with the reply field's words. */
+  /** A note's one button, Got it, Done or Close, with the reply field's words. */
   pressNote(
     cardId: string,
     answers: CardAnswer[],
@@ -166,7 +166,7 @@ function sameValues(a: readonly string[], b: readonly string[]): boolean {
 
 function questionOf(card: Card, name: string | undefined): QuestionForm | undefined {
   if (name === undefined) return undefined;
-  return questionForms(card.body).find((question) => question.name === name);
+  return voiceQuestionsOf(card).find((question) => question.name === name);
 }
 
 /** A change to the card's draft, or why the draft refused it. */
@@ -362,7 +362,7 @@ function press(
     buttons.find((one) => one.label.toLowerCase() === asked.trim().toLowerCase());
   if (!button) return refused(CARD_ACT_REFUSALS.noButton(asked));
   const action = card.actions.find((one) => one.id === button.id);
-  const forms = questionForms(card.body);
+  const forms = voiceQuestionsOf(card);
   // As the window holds its recommended button while a required question
   // waits for an answer (StackedCard), the voice's press of it waits too.
   if (action?.default) {

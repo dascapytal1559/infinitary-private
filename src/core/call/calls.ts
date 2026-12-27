@@ -438,7 +438,9 @@ export class Calls {
   /** A card as the stage shows it, or as the home keeps it on a call that answers no card. */
   private front(cardId: string | undefined): Card | undefined {
     if (!cardId) return undefined;
-    return this.options.cardActs?.card(cardId) ?? this.options.card(cardId);
+    // The saved row still holds the old choices after Close removes the last view.
+    const acts = this.options.cardActs;
+    return acts ? acts.card(cardId) : this.options.card(cardId);
   }
 
   /** The cards list as the voice reads it now, on a call whose window runs its moves. */

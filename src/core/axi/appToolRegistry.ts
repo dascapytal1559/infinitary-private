@@ -140,7 +140,12 @@ export const APP_TOOL_COMMANDS = [
           { field: "browser_handoff", opens: "A hand-off is a decision" },
         ],
       },
-      { verb: "close", tool: "close_card", does: "close your own cards" },
+      {
+        verb: "close",
+        tool: "close_card",
+        does: "close your own cards",
+        rulesUnder: [{ opens: "When the captain explicitly asks to remove a card" }],
+      },
       { verb: "reply", tool: "reply", does: "reply in card threads" },
       { verb: "revise-action", tool: "revise_required_action", does: "revise required actions" },
     ],

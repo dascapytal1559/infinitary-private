@@ -13,6 +13,7 @@ import {
   LIVE_VOICE_GROK_PROVIDER,
 } from "@shared/liveVoice";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { setup } from "../../../tests/helpers/firstmateHarness";
 import { throughNow } from "../askedFromTheCommand";
 import { CardDrafts } from "../orchestrator/cardDrafts";
 import {
@@ -33,6 +34,7 @@ import { SettingsStore } from "../storage/settingsStore";
 import type { CallCard } from "./callCards";
 import { type CallFirstMate, Calls, callCapabilities, LIVE_VOICE_CALL_PURPOSE } from "./calls";
 import { callTraces } from "./callTrace";
+import { homeCallCardDoors } from "./homeCardActs";
 import type { LiveVoiceKeys } from "./liveVoiceKeys";
 import {
   LIVE_VOICE_CHECK_PURPOSE,
@@ -1211,6 +1213,57 @@ describe("a call's voice answering the card in front", () => {
       onEvent: () => () => {},
       recordUsage: () => {},
     });
+  });
+
+  // After a spoken reply settles a decision the call used to read its saved choices and refuse Close.
+  it("replaces the choices with one Close on a phone call, without listing or reviving the ended card", async () => {
+    const { supervisor, tasks, db } = setup();
+    const { cards } = supervisor;
+    const store = new CardStore(db);
+    const id = supervisor.addFirstmateCard({
+      title: RELEASE.title,
+      body: RELEASE.body,
+      actions: RELEASE.actions,
+    });
+    const offer = cards.get(id)?.offerId;
+    if (!offer) throw new Error("Missing release decision");
+    cards.seen(id, offer);
+    calls = new Calls({
+      ...callsOptions,
+      card: (key) => store.get(key),
+      ...homeCallCardDoors({
+        supervisor,
+        tasks,
+        drafts: new CardDrafts(db, () => calls.cardsChanged()),
+      }),
+    });
+    pickGrok();
+    const call = await calls.start({ cardId: id }, { ...movingListener, phone: true });
+    if (!call.started) throw new Error(call.reason);
+    await until(() => standIn.instructions()?.includes("Ship it"), "the release decision");
+    const reply = standIn.press("card.reply", undefined, { words: "Ship it on Thursday." });
+    await until(() => resultOf(reply), "the spoken reply");
+    const line = cards.thread(id).messages.at(-1);
+    if (line?.who !== "captain") throw new Error("Missing spoken reply");
+    cards.threads.settleFromFirstmate({
+      cardId: id,
+      text: "Thursday it is.",
+      answersMessage: line.id,
+      settles: "ship on Thursday",
+    });
+    calls.cardsChanged();
+    await until(() => standIn.instructions()?.includes("has ended"), "the end of the decision");
+    const note = standIn.instructions()?.split("The card in front of the captain right now").at(-1);
+    expect(note).toContain('Buttons: note-done "Close".');
+    expect(note).not.toMatch(/Ship it|Hold the release|Tuesday|Questions:|Handle:|c1:/);
+    const version = /Version: (\S+)\. /.exec(note ?? "")?.[1];
+    if (!version) throw new Error("Missing ended card version");
+    const press = standIn.press("card.press", undefined, { button: "Close", version });
+    await until(() => resultOf(press), "the voice's Close");
+    expect(resultOf(press)).toBe(cardPressedResult("Close"));
+    expect(cards.ended.stack()).toEqual([]);
+    expect(standIn.instructions()).toContain("No card is in front of the captain right now.");
+    calls.end(call.callId);
   });
 
   it("gives the voice the card's version, buttons and questions, and the note again with a pick", async () => {
