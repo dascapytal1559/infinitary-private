@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "fork-old-expiry-curve-back",
+      "kind": "improvement",
+      "title": "Expiring allowance goes first",
+      "body": "Crew work again pulls harder toward an allowance as its weekly reset nears, up to ten times as hard in the last day, whether it is choosing among models or accounts. Spending budgets and your first mate's 15% reserve are unchanged.",
+      "area": "fork",
+      "noPicture": "A fork build's note shows no pictures.",
+      "noDocsSite": "This fork publishes no help site.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

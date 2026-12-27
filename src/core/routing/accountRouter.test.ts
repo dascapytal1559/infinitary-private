@@ -285,13 +285,14 @@ describe("AccountSelector", () => {
     expect(await selector.selectForSpawn("task-1", "openai-codex")).toBeUndefined();
   });
 
-  // INF-589 row 35: the week that ends tomorrow ranks by its share left over its
-  // share of time left, so half of it left beats a fresh week.
-  it("gives a crewmate the week that ends tomorrow while half of it is left", async () => {
+  // INF-215, the captain: "if an account is twenty-four hours within expiry
+  // everything tries to go on that account". Its week is under the 10% floor
+  // that holds further out.
+  it("gives a crewmate the week that ends tomorrow, though under 10% of it is left", async () => {
     const at = Date.parse("2026-08-17T12:00:00Z");
     const view = snapshot([
       { accountId: "acct_fresh", percent: 100 },
-      { accountId: "acct_ending", percent: 50 },
+      { accountId: "acct_ending", percent: 8 },
     ]);
     for (const [index, hours] of [165, 18].entries()) {
       const window = view.providers[index]?.windows[0];
@@ -308,6 +309,43 @@ describe("AccountSelector", () => {
     });
     expect(await selector.selectForSpawn("task-1", "openai-codex", { model: "gpt-6-sol" })).toBe(
       "acct_ending",
+    );
+  });
+
+  // INF-1121, "I prefer my old curve here": the three accounts as read at
+  // 5:01 PM on 27 December, 82%, 53% and 48% left. Under the old curve new work
+  // stays on the third, 22 hours from its reset, until about 5% of it is left;
+  // share left over share of time left alone would leave it at 25%.
+  it.each([
+    [48, "acct_3"],
+    [6, "acct_3"],
+    [4, "acct_1"],
+  ])("with %i percent of the third account left, gives a crewmate %s", async (third, picked) => {
+    const at = Date.parse("2026-12-27T17:01:00+11:00");
+    const view = snapshot([
+      { accountId: "acct_1", percent: 82 },
+      { accountId: "acct_2", percent: 53 },
+      { accountId: "acct_3", percent: third },
+    ]);
+    for (const [index, reset] of [
+      "2026-12-30T13:00:00+11:00",
+      "2026-12-31T17:00:00+11:00",
+      "2026-12-28T15:00:00+11:00",
+    ].entries()) {
+      const window = view.providers[index]?.windows[0];
+      if (!window) throw new Error("no window");
+      window.windowSeconds = 604_800;
+      window.resetsAtMs = Date.parse(reset);
+    }
+    const selector = new AccountSelector({
+      pool: pool([{ id: "acct_1" }, { id: "acct_2" }, { id: "acct_3" }]),
+      quota: { latest: () => view },
+      flagshipAccountId: () => null,
+      decisions: new DecisionStore(openDb()),
+      now: () => at,
+    });
+    expect(await selector.selectForSpawn("task-1", "openai-codex", { model: "gpt-6-sol" })).toBe(
+      picked,
     );
   });
 
