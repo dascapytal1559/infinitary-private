@@ -198,7 +198,7 @@ jobs:
     name: ${{ format('{0} · Stand-in android', inputs.trigger) }}
     needs:
       - android-paths
-    if: ${{ !contains(fromJSON(inputs.stand_in_fail), 'android') && (needs.android-paths.outputs.android == 'true') }}
+    if: ${{ !contains(fromJSON(inputs.stand_in_fail), 'android') && (needs.android-paths.outputs.android == 'true' && startsWith(github.repository, 'infinitary-labs/')) }}
     uses: ./.github/workflows/job-order-called.generated.yml
     permissions:
       contents: read
