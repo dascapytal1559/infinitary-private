@@ -1,0 +1,17 @@
+{
+  "entries": [
+    {
+      "id": "fork-chart-descriptions-on-their-own-line",
+      "kind": "fix",
+      "title": "Chart titles over muted descriptions",
+      "body": "On a card's tradeoff chart, an option's description now always starts on its own line under the title, in the muted color, with the As built and Recommended pills beside the title.",
+      "area": "fork",
+      "noPicture": "A fork build's note shows no pictures.",
+      "noDocsSite": "This fork publishes no help site.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

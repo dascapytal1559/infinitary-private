@@ -393509,13 +393509,17 @@ ${FRAME_KEYBOARD_SCRIPT}
     if (!id2) return void 0;
     return descendants(root2, (each) => tagOf$1(each) === "label" && each.attribs?.for === id2)[0];
   }
-  const TITLE_END = /^(?:br|p|div|ul|ol|li|dl|dt|dd|table|blockquote|pre|figure|figcaption|details|section|article|aside|header|footer|nav|hr|h[1-6])$/;
+  const TITLE_END = /^(?:br|small|p|div|ul|ol|li|dl|dt|dd|table|blockquote|pre|figure|figcaption|details|section|article|aside|header|footer|nav|hr|h[1-6])$/;
   function labelWords(label, html) {
     let words2 = "";
     let titleEnd;
     for (const child of label.children ?? []) {
-      if (tagOf$1(child) === "input") continue;
-      if (titleEnd === void 0 && TITLE_END.test(tagOf$1(child))) titleEnd = words2.length;
+      const tag = tagOf$1(child);
+      if (tag === "input") continue;
+      if (titleEnd === void 0 && words2.trim() && TITLE_END.test(tag)) {
+        titleEnd = words2.length;
+        if (tag === "small") words2 += "<br>";
+      }
       words2 += html.slice(child.startIndex ?? 0, (child.endIndex ?? -1) + 1);
     }
     const lead = words2.length - words2.trimStart().length;
@@ -393733,7 +393737,7 @@ ${FRAME_KEYBOARD_SCRIPT}
   }
   function radarChart(table, own2) {
     const tiles = table.rows.map(
-      (row) => `<div${pickAttributes(row)}>${radarSvg(table.headings, row.levels)}<p>${optionWords(row, own2)}</p></div>`
+      (row) => `<div${pickAttributes(row)}>${radarSvg(table.headings, row.levels)}<div>${optionWords(row, own2)}</div></div>`
     ).join("");
     return `<div data-inf-tradeoff-chart="radar" aria-hidden="true">${tiles}</div>`;
   }
@@ -394928,7 +394932,7 @@ a:hover {
     display: flex; flex-direction: column; align-items: center; gap: var(--space-1); padding: var(--space-2);
   }
   [data-inf-tradeoff-chart="radar"] svg { display: block; max-width: 100%; height: auto; overflow: visible; }
-  [data-inf-tradeoff-chart="radar"] p { margin: 0; align-self: stretch; }
+  [data-inf-tradeoff-chart="radar"] :is(p, [data-inf-tradeoff-pick] > div) { margin: 0; align-self: stretch; }
   [data-inf-tradeoff-chart] text {
     font-family: var(--font-mono); font-size: 11px; text-transform: uppercase; fill: var(--fg-3);
   }
