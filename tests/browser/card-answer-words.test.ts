@@ -1,7 +1,7 @@
+import { questionForms } from "@shared/cardQuestions";
 import { withTradeoffCharts } from "@shared/tradeoffChart";
 import { expect, test } from "vitest";
 import { commands } from "vitest/browser";
-import { OPTION_SHAPES } from "../fixtures/optionShapes";
 import { answerTo, mountCardForm } from "./cardForm";
 
 /**
@@ -9,10 +9,54 @@ import { answerTo, mountCardForm } from "./cardForm";
  * the option's title and its description, however the card's author marked
  * the description up. The words a pick saves are the ones the card's frame
  * reads from its label, so each body goes through the real bridge, frame
- * document and card stylesheet, and each reading is what the frame posts.
+ * document and card stylesheet, and each reading is what the frame posts. A
+ * pick made without the frame, such as one by a call's voice, saves the words
+ * the host reads from the card's markup, which say the same.
  */
 
 const FRAME = "answer-words";
+
+/** The shapes card authors write an option's label in, and the line a saved answer keeps for each. */
+const SHAPES: { value: string; label: string; says: string }[] = [
+  {
+    value: "break-and-small",
+    label:
+      'Keep the switch<br>\n      <small class="inf-muted">Three forms to try; one more control.</small>',
+    says: "Keep the switch · Three forms to try; one more control.",
+  },
+  {
+    // The reported card: its own style sets the <small> on a line, with no break in the markup.
+    value: "small-alone",
+    label:
+      "From the <b>second</b> run, on each release card<small>The team's count and mine.</small>",
+    says: "From the second run, on each release card · The team's count and mine.",
+  },
+  {
+    value: "block",
+    label: "Move it beside the intake checks<div>One place to read.<p>A move to review.</p></div>",
+    says: "Move it beside the intake checks · One place to read. · A move to review.",
+  },
+  {
+    value: "muted-on-the-same-line",
+    label: '<b>Notes site</b><span class="inf-mono inf-muted">https://notes.example</span>',
+    says: "Notes site · https://notes.example",
+  },
+  {
+    value: "own-dot",
+    label: 'Leave it as built <span class="inf-muted">· no change</span>',
+    says: "Leave it as built · no change",
+  },
+  {
+    value: "own-brackets",
+    label: "Refurbished<br><small>(one year's warranty)</small>",
+    says: "Refurbished (one year's warranty)",
+  },
+  {
+    value: "one-line",
+    label: "Run <code>pnpm check</code> before <em>every</em> push, <b>not</b> on a timer",
+    says: "Run pnpm check before every push, not on a timer",
+  },
+];
 
 /** Picks every option of the body on screen. */
 const pickAll = () =>
@@ -24,18 +68,18 @@ const pickAll = () =>
   );
 
 test("a saved answer marks where the title ends in each shape authors write", async () => {
-  const heard = await mountCardForm(
-    FRAME,
-    `<fieldset><legend>Which changes should I make?</legend>${OPTION_SHAPES.map(
-      ({ value, label }) =>
-        `<label><input type="checkbox" name="changes" value="${value}"> ${label}</label>`,
-    ).join("")}</fieldset>`,
-  );
+  const body = `<fieldset><legend>Which changes should I make?</legend>${SHAPES.map(
+    ({ value, label }) =>
+      `<label><input type="checkbox" name="changes" value="${value}"> ${label}</label>`,
+  ).join("")}</fieldset>`;
+  const says = SHAPES.map((shape) => shape.says);
+  const heard = await mountCardForm(FRAME, body);
   await pickAll();
   await expect
     .poll(() => answerTo(heard, "changes")?.values)
-    .toEqual(OPTION_SHAPES.map((shape) => shape.value));
-  expect(answerTo(heard, "changes")?.labels).toEqual(OPTION_SHAPES.map((shape) => shape.says));
+    .toEqual(SHAPES.map((shape) => shape.value));
+  expect(answerTo(heard, "changes")?.labels).toEqual(says);
+  expect(questionForms(body)[0]?.options.map((option) => option.label)).toEqual(says);
 });
 
 test("a saved answer marks a line only the card's own style draws, and a second label", async () => {

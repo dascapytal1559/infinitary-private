@@ -49,7 +49,6 @@
     "src/share-page/**/*.ts",
     "tests/fixtures/cardAnnotations.ts",
     "tests/fixtures/crewmateTabFiles.ts",
-    "tests/fixtures/optionShapes.ts",
     "tests/fixtures/waitingPictures.ts",
     "tests/fixtures/oversized-card/**/*.ts",
     // The key table with lists that the Settings rows test draws.
