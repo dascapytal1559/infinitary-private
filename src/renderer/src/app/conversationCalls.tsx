@@ -156,7 +156,10 @@ export function CallLine({ call }: { call: KeptCall }) {
         <span className="conversation-call-chevron" aria-hidden="true">
           ›
         </span>
-        <SpokenMark />
+        {/* The line's own word names it; the mark stays on spoken messages alone. */}
+        <span aria-hidden="true">
+          <SpokenMark />
+        </span>
         <span>{m.shellConversationCall()}</span>
         <span className="conversation-call-fact">
           {formatTime(call.startedAt, { hour: "numeric", minute: "2-digit" })} ·{" "}
