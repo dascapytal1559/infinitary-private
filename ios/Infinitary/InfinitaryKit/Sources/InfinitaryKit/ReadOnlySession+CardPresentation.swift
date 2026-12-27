@@ -1,5 +1,13 @@
 import Foundation
 
+public struct PhonePanelCardIds: Equatable, Sendable {
+    public var stack: [String]
+    public var new: [String]
+    public var putAside: [String]
+
+    public init(stack: [String], new: [String], putAside: [String]) { self.stack = stack; self.new = new; self.putAside = putAside }
+}
+
 extension ReadOnlySession {
     /// INF-4794: a card push's tap opens that card on Home, as the in-app pill's tap does: from the stack, or from Past
     /// once it left the stage. Before the cards are read it waits for In reach.
@@ -37,6 +45,14 @@ extension ReadOnlySession {
     /// Updated homes own every current-update mark; the set is only the older-home fallback.
     public func hasSeen(_ card: PhoneCard) -> Bool {
         sharedCardSeen ? card.currentUpdateSeen : seenCards.contains(card.offerID ?? card.id)
+    }
+
+    /// The card ids a panel's view lists (`view.stackCardIds`, `view.newCardIds`, `view.putAsideCardIds`): Home's stack,
+    /// its unseen cards, and the cards put aside.
+    public var panelCardIds: PhonePanelCardIds {
+        PhonePanelCardIds(stack: stack.map(\.id),
+                          new: stack.filter { !hasSeen($0) }.map(\.id),
+                          putAside: cards.filter { $0.minimized && ($0.awaiting == nil || $0.sentBackAt != nil) }.map(\.id))
     }
 
     /// Called only after the current pane drew in an active, visible, connected scene.

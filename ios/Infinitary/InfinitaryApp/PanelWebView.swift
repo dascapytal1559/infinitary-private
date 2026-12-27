@@ -70,6 +70,8 @@ import SwiftUI
     private var asks: [String: Int] = [:]
     /// INF-2820 piece 2: the phone's project focus, which a page that reads the board hears as `view.focusedProjectId`.
     private var focusedProjectId: String?
+    /// The card ids it hears as `view.stackCardIds`, `view.newCardIds` and `view.putAsideCardIds`.
+    private var cardIds: PhonePanelCardIds
     /// What a stop of its page comes to: drawn afresh now or once it shows, or Retry.
     private var stops = PhonePanelStops()
     /// The pushes its page has not heard while nobody saw it.
@@ -86,6 +88,7 @@ import SwiftUI
          library: @escaping (String) async throws(PhonePanelFailure) -> PhonePanelLibrary) {
         self.panel = panel; self.card = card; self.session = session; self.collapsed = collapsed
         focusedProjectId = session.projectFocus
+        cardIds = session.panelCardIds
         self.appFiles = appFiles; self.library = library
     }
 
@@ -320,10 +323,17 @@ import SwiftUI
         tellState()
     }
 
+    func setCardIds(_ next: PhonePanelCardIds) {
+        guard next != cardIds else { return }
+        cardIds = next
+        tellState()
+    }
+
     private func tellState() {
         guard stand == .drawn, let view else { return }
         view.callAsyncJavaScript("window.phonePanel.state(value)", arguments: ["value": [
             "collapsed": collapsed, "shown": shown, "asks": asks, "focusedProjectId": focusedProjectId ?? NSNull(),
+            "stackCardIds": cardIds.stack, "newCardIds": cardIds.new, "putAsideCardIds": cardIds.putAside,
         ] as [String: Any]], in: nil, in: .page) { [weak self] result in
             if case .success = result, let self, view === self.view { self.stops.answered() }
         }
@@ -383,6 +393,7 @@ import SwiftUI
         guard webView === view, case .object(var fields)? = input else { return }
         fields["theme"] = .string(theme); fields["colorTheme"] = colorTheme?.frameValue ?? .null; fields["collapsed"] = .bool(collapsed); fields["textScale"] = .number(textScale)
         fields["focusedProjectId"] = focusedProjectId.map(PhoneJSON.string) ?? .null
+        fields["stackCardIds"] = .array(cardIds.stack.map(PhoneJSON.string)); fields["newCardIds"] = .array(cardIds.new.map(PhoneJSON.string)); fields["putAsideCardIds"] = .array(cardIds.putAside.map(PhoneJSON.string))
         do {
             webView.callAsyncJavaScript("await window.phonePanel.mount(input)", arguments: ["input": try PhoneJSON.object(fields).foundation],
                                        in: nil, in: .page) { [weak self] result in

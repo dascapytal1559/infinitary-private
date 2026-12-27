@@ -61,7 +61,15 @@ declare global {
     phonePanel: {
       mount(input: Input): Promise<void>;
       theme(value: FrameTheme, colorTheme?: PhoneColorTheme): void;
-      state(value: { collapsed: boolean; shown: boolean; asks?: Record<string, number>; focusedProjectId?: string | null }): void;
+      state(value: {
+        collapsed: boolean;
+        shown: boolean;
+        asks?: Record<string, number>;
+        focusedProjectId?: string | null;
+        stackCardIds?: string[];
+        newCardIds?: string[];
+        putAsideCardIds?: string[];
+      }): void;
       card(value: { data: unknown; kept: unknown; revision: number }): void;
       push(channel: string, payload: unknown): void;
       /** A replay's pushes, in order, handed over at once so the panel's reads run once for them all. */
@@ -90,6 +98,10 @@ type Input = {
   collapsed: boolean;
   /** The phone's project focus at the mount, which each later state carries on. */
   focusedProjectId?: string | null;
+  /** The stack's, new and put-aside card ids at the mount, which each later state carries on. */
+  stackCardIds?: string[];
+  newCardIds?: string[];
+  putAsideCardIds?: string[];
   /** The device's Text Size as a factor of the Mac's sizes (docs/ios.md, "Text size"); 1 draws them as the Mac does. */
   textScale?: number;
   /** Its card views (`cards/<view>.tsx`): the views `cards.emit` may name. */
@@ -149,13 +161,20 @@ let scale = 1;
 /** Hands the frame the factor, which its own rule reads; one sent before its document loaded is sent again once it draws. */
 const sendScale = () => frame?.contentWindow?.postMessage({ fm: FRAME_BRIDGE_VERSION, type: "text-scale", scale }, "*");
 let state: { collapsed: boolean; shown: boolean; asks: Record<string, number> } = { collapsed: false, shown: true, asks: {} };
-const NO_VIEW: { openTaskIds: string[]; shownTaskId: null; litTaskId: null; focusedProjectId: string | null } =
-  { openTaskIds: [], shownTaskId: null, litTaskId: null, focusedProjectId: null };
+const NO_VIEW: {
+  openTaskIds: string[]; shownTaskId: null; litTaskId: null; focusedProjectId: string | null;
+  stackCardIds: string[]; newCardIds: string[]; putAsideCardIds: string[];
+} = { openTaskIds: [], shownTaskId: null, litTaskId: null, focusedProjectId: null, stackCardIds: [], newCardIds: [], putAsideCardIds: [] };
 /** The phone's project focus (INF-2820 piece 2), heard with each state; null at All projects. */
 let focusedProjectId: string | null = null;
-/** As on the desktop, only a panel that reads the board is handed the view, here only the focus; the rest stays empty. */
+let stackCardIds: string[] = [];
+let newCardIds: string[] = [];
+let putAsideCardIds: string[] = [];
+/** As on the desktop, only a panel that reads the board is handed the view, here the focus and the card ids; the rest stays empty. */
 function viewOf(): typeof NO_VIEW {
-  return input.panel.reads.includes("tasks.board") ? { ...NO_VIEW, focusedProjectId } : NO_VIEW;
+  return input.panel.reads.includes("tasks.board")
+    ? { ...NO_VIEW, focusedProjectId, stackCardIds, newCardIds, putAsideCardIds }
+    : NO_VIEW;
 }
 /** The view state the page hears: a card's data, revision and kept place, or the panel's header presses and fold. */
 function viewState(): unknown {
@@ -306,6 +325,9 @@ window.phonePanel = {
     input = value;
     changes = phonePanelChanges(value.panel, tapped, ask);
     focusedProjectId = value.focusedProjectId ?? null;
+    stackCardIds = value.stackCardIds ?? [];
+    newCardIds = value.newCardIds ?? [];
+    putAsideCardIds = value.putAsideCardIds ?? [];
     scale = textScale(value.textScale);
     const { panel, mount, card } = value;
     const boot = value.lib[FRAME_LIB_BOOT];
@@ -397,6 +419,9 @@ window.phonePanel = {
   state(value) {
     state = { collapsed: value.collapsed, shown: value.shown, asks: value.asks ?? state.asks };
     if (value.focusedProjectId !== undefined) focusedProjectId = value.focusedProjectId;
+    stackCardIds = value.stackCardIds ?? stackCardIds;
+    newCardIds = value.newCardIds ?? newCardIds;
+    putAsideCardIds = value.putAsideCardIds ?? putAsideCardIds;
     controller?.setState(viewState() as never);
   },
   card(value) {
