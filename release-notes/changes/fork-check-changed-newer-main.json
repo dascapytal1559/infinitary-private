@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "fork-check-changed-newer-main",
+      "reason": "How this fork's changes are checked: the changed-files check measures a branch from the newer of the local main and origin/main."
+    }
+  ]
+}
