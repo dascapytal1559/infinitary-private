@@ -13,7 +13,8 @@ D4 (direct effect outcomes, richer author context) and D5 (a real local qualific
 
 A card row holds the card's newest head.
 The stage can show an older version while a crewmate's revision waits for its close-out (`docs/card-threads.md` "When a card reaches the stage").
-A press on that older version brings up the revision without recording a choice. Only a fresh press on the revision chooses from it.
+A press on that older version brings up the revision without recording a choice.
+Only a fresh press on the revision chooses from it.
 Before this, the resolution landed on the row whose title and body were the revision the captain never saw, a reopen overwrote the earlier lifecycle, and the task's event log compacts after 500 events.
 The evidence table below is what keeps those apart.
 `tests/e2e/card-evidence.spec.ts` reproduces the stale-offer case through the app and the export command.
@@ -103,7 +104,8 @@ The shared minus puts a card aside or reads a note without writing a closing fee
 ### The stage
 
 `availability` facts are deduplicated against the log itself (`lastAvailabilityOf`), never a cache, so a restart or a repeated write never doubles one and a rolled-back write leaves nothing stale.
-A revision on a shown crewmate card records the shown offer as still `available` and the new head as `waiting` on `close-out`; the close-out or a press on the older offer records the head `available` with `replaces` naming the offer it took over from.
+A revision on a shown crewmate card records the shown offer as still `available` and the new head as `waiting` on `close-out`;
+the close-out or a press on the older offer records the head `available` with `replaces` naming the offer it took over from.
 
 ## What a click carries
 
