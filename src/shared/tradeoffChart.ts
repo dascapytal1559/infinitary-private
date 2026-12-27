@@ -1,7 +1,7 @@
 import { ElementType, parseDocument } from "htmlparser2";
 import { escapeHtml } from "./cardBodyMarkup";
 import { ELEMENT_TYPES, NON_COPY } from "./cardHeadings";
-import { LINE_TAGS } from "./cardOptionLine";
+import { LINE_TAGS } from "./cardOptionMarks";
 import { hasHook, hookValue } from "./codeNames";
 import * as m from "./i18n/messages.generated.ts";
 import { formatRefusalList } from "./refusalList";

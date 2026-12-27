@@ -75,7 +75,7 @@ export const CARD_WRITTEN_MAX = CARD_REPLY_MAX_CHARS;
  * contract 4.22; docs/card-authoring.md "Questions in the body"), as the
  * frame bridge reads it: its name, the value or values picked (none when
  * nothing is), each pick's label (aligned with `values`: a picked option's
- * bound `<label>` text as one line (cardOptionLine.ts), or its value when no
+ * bound `<label>` text as one line (cardOptionMarks.ts), or its value when no
  * words are bound to it, so an option is never read as a typed answer; empty
  * for a typed value; present when at least one pick is an option, and absent
  * on answers saved before options were labelled by value), and whether the
