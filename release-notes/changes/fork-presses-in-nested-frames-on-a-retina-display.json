@@ -1,0 +1,17 @@
+{
+  "entries": [
+    {
+      "id": "fork-presses-in-nested-frames-on-a-retina-display",
+      "kind": "fix",
+      "title": "Presses in nested frames on a Retina display",
+      "body": "On a Mac with a Retina display, a press on a page in a task's Google Chrome lands in the right place when one website's frame sits inside another's, as a card payment's check can.",
+      "area": "fork",
+      "noPicture": "A fork build's note shows no pictures.",
+      "noDocsSite": "This fork publishes no help site.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}
