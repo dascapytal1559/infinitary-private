@@ -1,6 +1,7 @@
 import type { CrewSpeed } from "@shared/crewSpeed";
 import type { DecisionModelId, DecisionsSettings, DecisionsView } from "@shared/decisions";
 import type { DecisionUseRequest } from "@shared/decisionUses";
+import { formatNumber } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
 import { levelWordInSentence } from "@shared/levelWords";
 import type { ModelSlotsView, ReasoningPick, Slot } from "@shared/modelSlots";
@@ -173,7 +174,7 @@ export function ModelsSection({
   });
   const newCount = models.filter((model) => model.isNew).length;
   const excepted = exceptions?.length
-    ? m.settingsModelsSummaryExceptions({ count: String(exceptions.length) })
+    ? m.settingsModelsSummaryExceptions({ count: formatNumber(exceptions.length) })
     : "";
   const summary = slots?.usingDefaults
     ? [MODELS_WORDS.startingLevelsSummary, excepted].filter(Boolean).join(" · ")
