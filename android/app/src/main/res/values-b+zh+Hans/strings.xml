@@ -1418,6 +1418,7 @@
     <string name="cardRevisionLinksUnavailable">改动链接不可用</string>
     <string name="cardRevisionMore">还有 %1$s 个</string>
     <string name="cardRevisionShowFewer">收起</string>
+    <string name="cardRevisionWaits">船员完成后显示新版本。</string>
     <string name="cardRunDecline">暂不</string>
     <string name="cardRunDeclineWords">对上面每一行都回答不，各按其方式。</string>
     <plurals name="cardRunFinished">

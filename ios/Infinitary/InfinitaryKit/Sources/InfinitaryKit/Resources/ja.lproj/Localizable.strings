@@ -1199,6 +1199,7 @@
 "cardRevisionLinksUnavailable" = "変更箇所へのリンクは利用できません";
 "cardRevisionMore" = "ほか%1$@件";
 "cardRevisionShowFewer" = "表示を減らす";
+"cardRevisionWaits" = "新しいバージョンは、乗組員の作業が終わると表示されます。";
 "cardRunDecline" = "今はしない";
 "cardRunDeclineWords" = "上の各行に、それぞれの方法で「いいえ」と答えます。";
 "cardRunHow" = "各行にはクルーの選択があらかじめ選ばれています。必要なら変えてから、まとめて送信してください。";

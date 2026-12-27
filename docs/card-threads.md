@@ -124,6 +124,10 @@ and shows once with its merged or close line (INF-2533;
 "Work that closed without the captain's click").
 A merge card the captain replied under whose change moved to a newer version stays in its close-out wait until that version's checks end ("A reworked merge card" below).
 A card the stage has already shown in its lifecycle - one the captain replied under, put aside, or is reading while its crewmate revises it - waits for its crewmate's idle, so it comes back or redraws once, with the last write, never at a report while its crewmate works on (INF-926; INF-797: "it should come back when the crewmate's turn is finished"), and `show-card` brings a held edit up early only on a card in no wait of its own.
+While a crewmate's saved edit waits, everyone can tell.
+Its unreleased revision line in the open card's thread says "The new version shows when the crewmate finishes.", on the desktop, iPhone and iPad.
+The first mate's open-work read (`waiting_revision`) and tasks read (`card_waiting`) name the waiting version, and the writer's `emit_card` receipt says it is held (`CardService.waitingVersion`).
+The first mate's own cards say nothing, since theirs can redraw at once.
 Cancellation and terminal session failure close the task and retire all its open cards, including hidden replies and pending revisions, without releasing them onto the stage.
 A terminal session failure after the task's change merged closes it done as that merge instead, so its cards end as a merge's close ends them: its notes stay, and a story note held for the merge shows with its merged line.
 Card rows, revisions and threads remain on the record; they do not return after restart.
@@ -495,6 +499,7 @@ A write that changes nothing on the card is no revision but its author showing t
 A crewmate gains one output for that answer: `reply(card_id, text)` (`crewmateTaskTools.ts`, Claude twin in `claudeTaskTools.ts`), beside `report` / `emit_card` / `note_progress` / `file_followup`.
 Its description carries call mechanics only.
 The first mate's tool count is unchanged at 24
+
 - there is no first mate `reply` tool; it answers through an `emit_card` reply naming the message, with its `body` left out when the card stays as it is, and its closing words are a line that answers nothing.
 
 ## First mate card threads (phase 2)

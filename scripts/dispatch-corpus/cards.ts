@@ -36,7 +36,8 @@ export type CardVersionSource = Pick<CardRow, "kind" | "title" | "body" | "actio
 
 /** `Card shown: <title> (<card id>)` → the card id the store assigned. */
 export function cardIdFromEmitResult(text: string): string | null {
-  const match = text.match(/^Card shown: .*\(([^()]+)\)\s*$/);
+  // The receipt's words about the card follow its id inside the brackets; an id holds no space.
+  const match = text.match(/^Card shown: .*\(([^()\s]+)(?: [^()]*)?\)\s*$/);
   return match?.[1] ?? null;
 }
 

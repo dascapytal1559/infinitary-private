@@ -1634,6 +1634,7 @@
     <string name="cardRevisionLinksUnavailable">Linki do zmian niedostępne</string>
     <string name="cardRevisionMore">Jeszcze %1$s</string>
     <string name="cardRevisionShowFewer">Pokaż mniej</string>
+    <string name="cardRevisionWaits">Nowa wersja pojawi się, gdy członek załogi skończy.</string>
     <string name="cardRunDecline">Nie teraz</string>
     <string name="cardRunDeclineWords">Odpowiada „nie” w każdym wierszu powyżej, w każdym na jego sposób.</string>
     <plurals name="cardRunFinished">
