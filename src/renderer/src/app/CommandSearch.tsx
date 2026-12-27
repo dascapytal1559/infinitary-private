@@ -20,6 +20,7 @@ import { usePopoverPresence } from "../design/motion";
 import { showFirstMate } from "../devices/FirstMateSwitcher";
 import { sectionWaitsForUpdate, showsSection } from "../devices/viewWords";
 import { pluginHost } from "../plugins/host";
+import { usePanelCommandRefusals } from "../plugins/panelCommands";
 import { beginPointing, settingsPlaceState } from "../plugins/point/settingsPlace";
 import { FORK_SETTINGS, ForkBadge } from "../settings/forkSettings";
 import { bringForwardHeld } from "./bringForwardHeld";
@@ -92,8 +93,9 @@ function SearchPanel({
   const [query, setQuery] = useState(startWords);
   const [selected, setSelected] = useState<string | null>(null);
   // The window as it would stand once search closes: every row is read
-  // again whenever the shell changes, so a reason never goes stale.
+  // again whenever the shell or a panel changes, so a reason never goes stale.
   const shell = useShellStore();
+  usePanelCommandRefusals(pluginHost);
   // Reveal can change New's availability without changing the shell selection.
   useSyncExternalStore(subscribeCardStage, cardStageUnreadSnapshot);
   const { bindings, panels, saved } = useInstalledKeymap();

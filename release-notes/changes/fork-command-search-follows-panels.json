@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "fork-command-search-follows-panels",
+      "kind": "fix",
+      "title": "Command search follows a panel as it changes",
+      "body": "Command search opened while the app is still starting now lists Find a task and the other Tasks commands as soon as the Tasks panel is ready, instead of leaving them out until you close it and open it again.",
+      "area": "fork",
+      "noPicture": "A fork build's note shows no pictures.",
+      "noDocsSite": "This fork publishes no help site.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}
