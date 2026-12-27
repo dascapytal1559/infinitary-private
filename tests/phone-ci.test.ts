@@ -913,10 +913,19 @@ describe("a failing phone check", () => {
       "iphone/talk-tasks-round-3/9-xcodebuild.log",
       "ipad/rest/phone.xcresult/Staging/1_Test/Diagnostics/InfinitaryUITests-71653F01-C0E0-418C-AAA9-959D2FAC473C-Configuration-Test Scheme Action-Iteration-1/scheduling.log",
     ];
+    // A job names these files when a command passes its deadline, so they must be readable afterwards: the three that
+    // swift test left in run 52153361510, which phone-logs lacked, and one from a part's own folder.
+    const hangRecords = [
+      "hung-swift-test-1798398781068.txt",
+      "hung-swift-test-1798398781068-3136.sample.txt",
+      "hung-swift-test-1798398781068-4698.sample.txt",
+      "iphone/talk/hung-xcodebuild-test-without-building-1798398781068.txt",
+    ];
     // INF-7181: a full gate's part work rides beside its part times, as docs/testing.md says the logs carry it; the
     // passes' own records and each part's work.json, which the full gate's records hold, stay out.
     const files = [
       ...commandLogs,
+      ...hangRecords,
       ...simulatorLogs,
       "part-times.json",
       "part-work.json",
@@ -927,6 +936,7 @@ describe("a failing phone check", () => {
     ];
     expect(uploaded("phone-logs", files)).toEqual([
       ...commandLogs,
+      ...hangRecords,
       "part-times.json",
       "part-work.json",
     ]);

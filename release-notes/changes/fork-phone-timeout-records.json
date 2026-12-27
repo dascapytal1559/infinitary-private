@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "fork-phone-timeout-records",
+      "reason": "The phone check uploads a timed-out command's record with its small logs; only how the project is checked changes."
+    }
+  ]
+}

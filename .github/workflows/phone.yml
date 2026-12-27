@@ -720,6 +720,8 @@ jobs:
       # INF-2053: each part's live simulator log (tests/helpers/phoneLogs.ts) runs to tens of
       # megabytes, and a full gate's twelve took these logs past the app's 64 MiB artifact
       # download; they are kept whole in an artifact of their own below.
+      # A command past its deadline names its hung-*.txt record and samples (scripts/phone-deadlines.ts). They ride
+      # here too, since phone-results lasts one day and a cancelled job uploads none.
       - name: Keep the small native command logs
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
@@ -727,6 +729,7 @@ jobs:
           name: phone-logs-${{ matrix.key }}
           path: |
             ${{ runner.temp }}/phone/**/*.log
+            ${{ runner.temp }}/phone/**/hung-*.txt
             ${{ runner.temp }}/phone/**/part-times.json
             ${{ runner.temp }}/phone/**/part-work.json
             !${{ runner.temp }}/phone/**/simulator-live.log
