@@ -385736,6 +385736,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   findStyle.textContent = "::highlight(inf-find){background:var(--accent-dim)}::highlight(inf-find-current){background:var(--accent);color:var(--bg-0)}";
   document.head.appendChild(findStyle);
 `;
+  const OPTION_BREAK = " · ";
+  const OWN_MARK = /^[·(]/;
+  const LINE_TAGS = /^(?:br|small|p|div|ul|ol|li|dl|dt|dd|table|blockquote|pre|figure|figcaption|details|section|article|aside|header|footer|nav|hr|h[1-6])$/i;
+  const MUTED_CLASS = "inf-muted";
   const FRAME_QUESTION_SCRIPT = `  // Moving between the body's questions (docs/keyboard.md, "Moving between a
   // card's questions"): each question with a control a person can reach, in
   // the order the body asks them. A preview's staged settings have none.
@@ -386133,13 +386137,36 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     if (type === "submit" || type === "button" || type === "reset" || type === "image" || type === "file") return "";
     return "text";
   }
+  // An option's words as one line (../cardOptionLine.ts, the rule's one home),
+  // where this document also shows what the card's own style sets on a line.
+  // A document that is not drawn answers no display, which starts none.
+  function startsLine(element) {
+    return ${LINE_TAGS}.test(element.tagName) || element.classList.contains("${MUTED_CLASS}") ||
+      /^(?!inline|contents|none|$)/.test(getComputedStyle(element).display);
+  }
+  function joinLines(lines) {
+    return lines.map(function (line) { return line.replace(/\\s+/g, " ").trim(); }).filter(Boolean).reduce(function (said, line) {
+      return (said && said + (${OWN_MARK}.test(line) ? " " : "${OPTION_BREAK}")) + line;
+    }, "");
+  }
   function words(node) {
-    return (node.textContent || "").replace(/\\s+/g, " ").trim().slice(0, 500);
+    var lines = [""];
+    (function read(at) {
+      for (var child = at.firstChild; child; child = child.nextSibling) {
+        if (child.nodeType === 3) lines[lines.length - 1] += child.data;
+        if (child.nodeType !== 1) continue;
+        var line = startsLine(child);
+        if (line) lines.push("");
+        read(child);
+        if (line) lines.push("");
+      }
+    })(node);
+    return joinLines(lines).slice(0, 500);
   }
   function labelOf(control) {
     var parts = [];
     for (var i = 0; control.labels && i < control.labels.length; i++) parts.push(words(control.labels[i]));
-    return parts.join(" ").trim();
+    return joinLines(parts);
   }
   // A locked past card disables every control, so its own dressing asks
   // for the disabled ones too.
@@ -389906,7 +389933,7 @@ ${FRAME_KEYBOARD_SCRIPT}
   window.addEventListener("keydown", framePressed, true);
   post({ type: "ready", reuseReads: true });
 })();`;
-  const FRAME_BRIDGE_SHA256 = "sha256-7xmiWtlL1wIndC/qhJv+IMdAYwy8h9KrqJDluY7Feoo=";
+  const FRAME_BRIDGE_SHA256 = "sha256-6vEQVhwRBqE/TBTVAMIsDZbvQdCRbg9lBiB6b+QLn4E=";
   const VOTE_QUESTIONS_MAX = 200;
   const VOTE_OPTIONS_MAX = 64;
   const VOTE_WORD_MAX = 200;

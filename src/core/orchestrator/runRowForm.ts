@@ -1,4 +1,6 @@
 import { createHash } from "node:crypto";
+import type { DomNode } from "@shared/cardHeadings";
+import { joinOptionLines, optionLine } from "@shared/cardOptionLine";
 import { parseDocument } from "htmlparser2";
 import { escapeCardText } from "./cardText";
 
@@ -94,8 +96,13 @@ const IGNORED_INPUTS = new Set(["submit", "button", "reset", "image", "file"]);
 const textOf = (node: Node): string =>
   node.type === "text" ? (node.data ?? "") : (node.children ?? []).map(textOf).join("");
 
-/** A node's words as the frame's `words` reads them: collapsed, trimmed, at most 500. */
-const wordsOf = (node: Node): string => textOf(node).replace(/\s+/g, " ").trim().slice(0, 500);
+/**
+ * The most the frame's `words` can read a label as: only the frame sees which
+ * elements the card's own style sets on a line, so each counts as one, and its
+ * cut at 500 characters is left out. These words are only sized (`mostAnswers`,
+ * runCards.ts), where one byte too few would draw a choice no click can send.
+ */
+const mostWords = (label: Node): string => optionLine(label as DomNode, () => true);
 
 /**
  * Read a row's form and give its body the row's aliases: every name and id
@@ -139,7 +146,7 @@ export function rowForm(card: Identity & { body: string }): RowForm {
   (function bound(node: Node) {
     const target = node.name === "label" ? node.attribs?.for : undefined;
     if (target !== undefined)
-      labelsFor.set(target, [...(labelsFor.get(target) ?? []), wordsOf(node)]);
+      labelsFor.set(target, [...(labelsFor.get(target) ?? []), mostWords(node)]);
     for (const child of live(node)) bound(child);
   })(document);
   const visit = (node: Node, around: string[]) => {
@@ -161,8 +168,8 @@ export function rowForm(card: Identity & { body: string }): RowForm {
       ...around,
       ...(attribs.id !== undefined ? (labelsFor.get(attribs.id) ?? []) : []),
     ];
-    if (name && !("disabled" in attribs)) read(node, name, field, labels.join(" ").trim());
-    const inner = node.name === "label" ? [...around, wordsOf(node)] : around;
+    if (name && !("disabled" in attribs)) read(node, name, field, joinOptionLines(labels));
+    const inner = node.name === "label" ? [...around, mostWords(node)] : around;
     for (const child of live(node)) visit(child, inner);
   };
   visit(document, []);
@@ -204,7 +211,7 @@ function read(
       }
       const value = option.attribs?.value ?? textOf(option).replace(/\s+/g, " ").trim();
       asked.values.push(value);
-      asked.labels.push(wordsOf(option) || value);
+      asked.labels.push(mostWords(option) || value);
     }
     return;
   }
