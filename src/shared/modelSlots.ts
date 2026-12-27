@@ -505,7 +505,14 @@ export type SlotModelView = z.infer<typeof slotModelViewSchema>;
 
 export const modelSlotsViewSchema = z.object({
   /** Resolved defaults, including empty levels. An older home has no editor. */
-  levelReasoning: z.record(slotSchema, reasoningChoiceSchema).optional(),
+  levelReasoning: z
+    .strictObject({
+      premium: reasoningChoiceSchema,
+      high: reasoningChoiceSchema,
+      medium: reasoningChoiceSchema,
+      low: reasoningChoiceSchema,
+    } satisfies Record<Slot, typeof reasoningChoiceSchema>)
+    .optional(),
   /** The listed rows (docs/model-lists.md): what the board shows. */
   models: z.array(slotModelViewSchema),
   /**

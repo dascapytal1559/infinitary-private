@@ -29305,7 +29305,12 @@ ${events}` : prompt;
   });
   object({
     /** Resolved defaults, including empty levels. An older home has no editor. */
-    levelReasoning: record(slotSchema, reasoningChoiceSchema).optional(),
+    levelReasoning: strictObject({
+      premium: reasoningChoiceSchema,
+      high: reasoningChoiceSchema,
+      medium: reasoningChoiceSchema,
+      low: reasoningChoiceSchema
+    }).optional(),
     /** The listed rows (docs/model-lists.md): what the board shows. */
     models: array(slotModelViewSchema),
     /**
