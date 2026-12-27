@@ -3368,6 +3368,7 @@ knowledgePanelKeptSources
 knowledgePanelKeptUntil		
 knowledgePanelKeyHint		
 knowledgePanelMethod		
+knowledgePanelModel		
 knowledgePanelMoreFindings	count	count
 knowledgePanelNearbyReach		
 knowledgePanelNext		
@@ -7610,6 +7611,27 @@ settingsDevicesWorkOtherHome	device
 settingsDevicesWorkRemovalUnfinished	device	
 settingsDevicesWorkStarting	device	
 settingsDevicesWorksOnce	left	
+settingsExceptionsAdd		
+settingsExceptionsChooseModel		
+settingsExceptionsDetail		
+settingsExceptionsEditLabel	name	
+settingsExceptionsEmpty		
+settingsExceptionsEveryProject		
+settingsExceptionsHeading		
+settingsExceptionsHint		
+settingsExceptionsKind		
+settingsExceptionsModel		
+settingsExceptionsNeedModel		
+settingsExceptionsNeedName		
+settingsExceptionsNoLevel		
+settingsExceptionsNotServed		
+settingsExceptionsPersona		
+settingsExceptionsProject		
+settingsExceptionsRemove		
+settingsExceptionsRemoveAsk		
+settingsExceptionsSave		
+settingsExceptionsSpent	time	
+settingsExceptionsSpentUnknown		
 settingsFirstMatesLabel		
 settingsFirstMatesListedAsWork	name	
 settingsFirstMatesRunsWork		
@@ -8378,6 +8400,7 @@ settingsModelsRestorePins
 settingsModelsSaving		
 settingsModelsStartingLevelsSummary		
 settingsModelsSummaryAlwaysUse	count	
+settingsModelsSummaryExceptions	count	
 settingsModelsSummaryNew	count	
 settingsModelsSummaryNotInUse	count	
 settingsOffPanelFromProject	project	

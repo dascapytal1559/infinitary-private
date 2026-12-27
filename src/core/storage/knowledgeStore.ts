@@ -216,6 +216,20 @@ const MIGRATIONS: readonly string[] = [
 ];
 
 /**
+ * This fork's own table: the model a direction revision names, one row per
+ * revision that named one. Made outside `MIGRATIONS` as `direction_words` is.
+ */
+// i18n-exempt: SQL, never shown to a person
+const DIRECTION_MODEL = `
+  CREATE TABLE IF NOT EXISTS direction_model (
+    id TEXT NOT NULL,
+    revision INTEGER NOT NULL,
+    model TEXT NOT NULL,
+    PRIMARY KEY (id, revision)
+  );
+`;
+
+/**
  * This fork's own table: the captain's verbatim words behind a direction
  * revision, one row per revision that kept them, beside `direction_heard`.
  * It is made outside `MIGRATIONS`, so upstream's next schema number stays
@@ -308,6 +322,7 @@ export type DirectionRevision = {
   at: number;
   heard: DirectionMark;
   until?: KnowledgeDirectionUntil;
+  model?: string;
 };
 
 export type KnowledgeKind = "concept" | "finding";
@@ -588,25 +603,29 @@ export class KnowledgeStore {
    * The current directions, each with its current revision's heard mark and
    * the task whose finish retires it, when it names one.
    */
-  directions(): (DirectionRow & { heard: DirectionMark; until?: KnowledgeDirectionUntil })[] {
+  directions(): (DirectionRow & {
+    heard: DirectionMark;
+    until?: KnowledgeDirectionUntil;
+    model?: string;
+  })[] {
     return this.db
       .prepare(`SELECT d.id, d.scope, d.text, d.origin, d.revision, d.retired,
       d.created_at AS createdAt, d.updated_at AS updatedAt,
       h.revision AS marked, h.heard AS heard, u.task_id AS untilTask, u.task_key AS untilKey,
-      w.words AS words
+      w.words AS words, m.model AS model
       FROM directions d LEFT JOIN direction_heard h ON h.id = d.id AND h.revision = d.revision
       LEFT JOIN direction_until u ON u.id = d.id AND u.revision = d.revision
       LEFT JOIN direction_words w ON w.id = d.id AND w.revision = d.revision
+      LEFT JOIN direction_model m ON m.id = d.id AND m.revision = d.revision
       ORDER BY d.created_at, d.id`)
       .all()
       .map((row) => {
-        const { marked, heard, retired, untilTask, untilKey, text, words, ...entry } = row as Omit<
-          DirectionRow,
-          "retired" | "title" | "words"
-        > &
-          MarkColumns &
-          UntilColumns &
-          WordsColumn & { retired: number };
+        const { marked, heard, retired, untilTask, untilKey, text, words, model, ...entry } =
+          row as Omit<DirectionRow, "retired" | "title" | "words"> &
+            MarkColumns &
+            UntilColumns &
+            WordsColumn &
+            ModelColumn & { retired: number };
         return {
           ...entry,
           ...readText(text),
@@ -614,6 +633,7 @@ export class KnowledgeStore {
           retired: Boolean(retired),
           heard: markOf({ marked, heard }),
           ...untilOf({ untilTask, untilKey }),
+          ...modelOf(model),
         };
       });
   }
@@ -622,26 +642,29 @@ export class KnowledgeStore {
     return this.db
       .prepare(`SELECT r.revision, r.text, r.origin, r.scope, r.op, r.evidence, r.at,
       h.revision AS marked, h.heard AS heard, u.task_id AS untilTask, u.task_key AS untilKey,
-      w.words AS words
+      w.words AS words, m.model AS model
       FROM direction_history r LEFT JOIN direction_heard h ON h.id = r.id AND h.revision = r.revision
       LEFT JOIN direction_until u ON u.id = r.id AND u.revision = r.revision
       LEFT JOIN direction_words w ON w.id = r.id AND w.revision = r.revision
+      LEFT JOIN direction_model m ON m.id = r.id AND m.revision = r.revision
       WHERE r.id = ? ORDER BY r.revision DESC`)
       .all(id)
       .map((row) => {
-        const { marked, heard, untilTask, untilKey, text, words, ...revision } = row as Omit<
+        const { marked, heard, untilTask, untilKey, text, words, model, ...revision } = row as Omit<
           DirectionRevision,
-          "heard" | "until" | "title" | "words"
+          "heard" | "until" | "title" | "words" | "model"
         > &
           MarkColumns &
           UntilColumns &
-          WordsColumn;
+          WordsColumn &
+          ModelColumn;
         return {
           ...revision,
           ...readText(text),
           ...wordsOf(words),
           heard: markOf({ marked, heard }),
           ...untilOf({ untilTask, untilKey }),
+          ...modelOf(model),
         };
       });
   }
@@ -656,7 +679,11 @@ export class KnowledgeStore {
     op: DirectionRevision["op"],
     evidence: string,
     heard: KnowledgeDirectionHeard | null = null,
-    { unmarked = false, until }: { unmarked?: boolean; until?: KnowledgeDirectionUntil } = {},
+    {
+      unmarked = false,
+      until,
+      model,
+    }: { unmarked?: boolean; until?: KnowledgeDirectionUntil; model?: string } = {},
   ): void {
     const saved = { ...row, text: savedText(row), retired: Number(row.retired) };
     this.db
@@ -684,6 +711,11 @@ export class KnowledgeStore {
         // i18n-exempt: SQL, never shown to a person
         .prepare("INSERT INTO direction_until VALUES (?, ?, ?, ?)")
         .run(row.id, row.revision, until.taskId, until.key);
+    if (model)
+      this.db
+        // i18n-exempt: SQL, never shown to a person
+        .prepare("INSERT INTO direction_model VALUES (?, ?, ?)")
+        .run(row.id, row.revision, model);
   }
 
   entry(id: string): EntryRow | undefined {
@@ -1194,6 +1226,12 @@ function wordsOf(words: string | null): { words?: string } {
   return words === null ? {} : { words };
 }
 
+type ModelColumn = { model: string | null };
+
+function modelOf(model: string | null): { model?: string } {
+  return model === null ? {} : { model };
+}
+
 /** A revision's mark as the join reads it: no row is no mark, a null column is unheard. */
 function markOf({ marked, heard }: MarkColumns): DirectionMark {
   if (marked === null) return undefined;
@@ -1289,6 +1327,7 @@ function migrate(db: AppDatabase): void {
     })();
   });
   markUpstreamTexts(db);
+  db.exec(DIRECTION_MODEL);
 }
 
 /**

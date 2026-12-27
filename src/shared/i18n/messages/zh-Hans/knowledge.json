@@ -162,6 +162,7 @@
   "knowledgePanelKeptUntil": "保留至",
   "knowledgePanelKeyHint": "方向键：选择 · Shift + 方向键：旋转 · Enter：查看 · Home：重置",
   "knowledgePanelMethod": "方法",
+  "knowledgePanelModel": "模型",
   "knowledgePanelMoreFindings": {
     "plural": "count",
     "other": "还有 {count} 条在“发现”中。"

@@ -134,6 +134,13 @@ export function DirectionInspector({
       <div className="fm-kb-section" role="tabpanel" data-knowledge-section-body={tab}>
         {tab === "overview" ? (
           <>
+            {note.model ? (
+              <Block title={m.knowledgePanelModel()}>
+                <p className="fm-kb-count" data-knowledge-model="">
+                  {note.model}
+                </p>
+              </Block>
+            ) : null}
             <div data-knowledge-rule-body="">
               <Markdown source={note.text} say={say} />
             </div>
@@ -203,6 +210,7 @@ export function DirectionInspector({
                   say={say}
                 />
                 <Said words={revision.words} />
+                {revision.model ? <p className="fm-kb-count">{revision.model}</p> : null}
                 <p>{directionOrigin(revision.origin)}</p>
                 <p data-knowledge-direction-heard={revision.heard?.from ?? "none"}>
                   {directionHeard(revision.heard)}

@@ -6,8 +6,8 @@ import KnowledgeBrowser from "../../src/panels/knowledge/cards/browser";
 
 /**
  * The phone's Settings → Knowledge page lists each rule on two lines, its
- * title, then who reads it and where it was set from, as the desktop's
- * Settings → Knowledge rows do (INF-598's goal; docs/ios.md, "Knowledge in
+ * title, then who reads it, where it was set from and the model it names,
+ * as the desktop's Settings → Knowledge rows do (INF-598's goal; docs/ios.md, "Knowledge in
  * Settings").
  *
  * Layer: the browser card the phone draws, with no split as the phone gives
@@ -40,6 +40,7 @@ const ROWS: PanelKnowledgeDirectionRow[] = [
     revision: 1,
     updatedAt: Date.parse("2026-12-01T10:00:00Z"),
     heard: { from: "turn" },
+    model: "google-antigravity/gemini-4-neon",
   },
   {
     id: "plain-words",
@@ -116,12 +117,12 @@ const lines = (host: HTMLElement) =>
     [...row.querySelectorAll(".fm-kb-row-main > span")].map((line) => line.textContent ?? ""),
   );
 
-test("each rule on the phone's page reads its title, then who reads it and where it was set from", async () => {
+test("each rule on the phone's page reads its title, who reads it, where it was set from and its model", async () => {
   const host = mountPhonePage();
   await expect.poll(() => lines(host).length).toBe(4);
   expect(lines(host)).toEqual([
     ["Keep secrets in Secrets", "Everywhere · Card"],
-    ["Approve each Harbor release", "harbor · Message"],
+    ["Approve each Harbor release", "harbor · Message · gemini-4-neon"],
     ["Write every card in plain words, with no technical terms.", "First mate only · Earlier"],
     ["Run dock's journeys before merging", "dock · Crewmate report · INF-212"],
   ]);

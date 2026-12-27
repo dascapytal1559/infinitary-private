@@ -10,6 +10,7 @@ import { allowanceProviderOf, restoredPins, servedModelKey } from "@shared/quota
 import { useEffect, useRef, useState } from "react";
 import { Button } from "../design";
 import { DecisionsGroup } from "./DecisionsGroup";
+import { ExceptionsLane, useExceptions } from "./ExceptionsLane";
 import { LiveVoiceGroup } from "./LiveVoiceGroup";
 import { ModelLevels } from "./ModelLevels";
 import { MODELS_WORDS } from "./modelsWords";
@@ -117,6 +118,7 @@ export function ModelsSection({
   /** Read from Live voice's own view, so Decisions' Gemini row speaks of the key Live voice shows. */
   const [liveVoiceGeminiKept, setLiveVoiceGeminiKept] = useState(false);
   const resetButton = useRef<HTMLButtonElement>(null);
+  const exceptions = useExceptions();
   const group = useFocusThroughSave(saving);
   useEffect(() => {
     if (!open || !focusAccountId) return;
@@ -170,12 +172,16 @@ export function ModelsSection({
     return model ? [model] : [];
   });
   const newCount = models.filter((model) => model.isNew).length;
+  const excepted = exceptions?.length
+    ? m.settingsModelsSummaryExceptions({ count: String(exceptions.length) })
+    : "";
   const summary = slots?.usingDefaults
-    ? MODELS_WORDS.startingLevelsSummary
+    ? [MODELS_WORDS.startingLevelsSummary, excepted].filter(Boolean).join(" · ")
     : [
         ...SLOTS.map((slot) =>
           inLevel(slot) > 0 ? `${levelWordInSentence(slot)} ${inLevel(slot)}` : "",
         ),
+        excepted,
         notInUse > 0 ? m.settingsModelsSummaryNotInUse({ count: String(notInUse) }) : "",
         alwaysUse.length
           ? m.settingsModelsSummaryAlwaysUse({ count: String(alwaysUse.length) })
@@ -271,6 +277,11 @@ export function ModelsSection({
             onSetSlotMembership={onSetSlotMembership}
             onSetReasoning={onSetReasoning}
             onSetSpeed={onSetSpeed}
+            exceptions={
+              exceptions && (
+                <ExceptionsLane exceptions={exceptions} models={models} byName={byName} />
+              )
+            }
           />
           <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
             <Button

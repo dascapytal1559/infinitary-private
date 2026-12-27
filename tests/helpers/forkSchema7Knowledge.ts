@@ -15,7 +15,7 @@ export function forkSchema7Collection(dir: string): void {
   KnowledgeStore.open(dir).close();
   const db = new Database(join(dir, "knowledge.db"));
   try {
-    db.exec(`DROP TABLE direction_words; DROP TABLE direction_until; DROP TABLE direction_heard;
+    db.exec(`DROP TABLE direction_model; DROP TABLE direction_words; DROP TABLE direction_until; DROP TABLE direction_heard;
       DROP TABLE direction_history; DROP TABLE directions;`);
     db.exec(readFileSync(DUMP, "utf8"));
     db.prepare("INSERT INTO schema_migrations (version) VALUES (7)").run();

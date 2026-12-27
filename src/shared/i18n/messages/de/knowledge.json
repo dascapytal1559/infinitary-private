@@ -176,6 +176,7 @@
   "knowledgePanelKeptUntil": "Behalten bis",
   "knowledgePanelKeyHint": "Pfeile: auswählen · Shift + Pfeile: drehen · Enter: ansehen · Home: zurücksetzen",
   "knowledgePanelMethod": "Methode",
+  "knowledgePanelModel": "Modell",
   "knowledgePanelMoreFindings": {
     "plural": "count",
     "one": "Und {count} weitere unter Erkenntnisse.",

@@ -3628,6 +3628,7 @@
     <string name="knowledgePanelKeptUntil">保留至</string>
     <string name="knowledgePanelKeyHint">方向鍵：選取 · Shift + 方向鍵：旋轉 · Enter：檢閱 · Home：重設</string>
     <string name="knowledgePanelMethod">方法</string>
+    <string name="knowledgePanelModel">模型</string>
     <plurals name="knowledgePanelMoreFindings">
         <item quantity="other">還有 %1$s 項在「發現」中。</item>
     </plurals>
@@ -8170,6 +8171,27 @@
     <string name="settingsDevicesWorkRemovalUnfinished">它的工作暫時無法開始：%1$s 上先前的一次移除還沒有完成。</string>
     <string name="settingsDevicesWorkStarting">%1$s 上的工作正在啟動。</string>
     <string name="settingsDevicesWorksOnce">只能用一次 · 剩餘 %1$s</string>
+    <string name="settingsExceptionsAdd">新增例外</string>
+    <string name="settingsExceptionsChooseModel">選擇模型</string>
+    <string name="settingsExceptionsDetail">哪些算、哪些不算（選填）</string>
+    <string name="settingsExceptionsEditLabel">編輯%1$s</string>
+    <string name="settingsExceptionsEmpty">目前沒有例外。</string>
+    <string name="settingsExceptionsEveryProject">所有專案</string>
+    <string name="settingsExceptionsHeading">例外</string>
+    <string name="settingsExceptionsHint">對每條規則描述的工作，大副會指定該規則的模型。</string>
+    <string name="settingsExceptionsKind">工作類型</string>
+    <string name="settingsExceptionsModel">交給</string>
+    <string name="settingsExceptionsNeedModel">請選擇模型。</string>
+    <string name="settingsExceptionsNeedName">請說明工作類型。</string>
+    <string name="settingsExceptionsNoLevel">不在任何級別中。</string>
+    <string name="settingsExceptionsNotServed">沒有已登入的帳號提供此模型。</string>
+    <string name="settingsExceptionsPersona">角色若在自己的檔案中設定了模型，就使用該模型執行。</string>
+    <string name="settingsExceptionsProject">適用於</string>
+    <string name="settingsExceptionsRemove">移除</string>
+    <string name="settingsExceptionsRemoveAsk">移除後，知識中的這條規則也會停用。相關工作恢復依平常方式挑選。</string>
+    <string name="settingsExceptionsSave">儲存</string>
+    <string name="settingsExceptionsSpent">額度已用完，%1$s 恢復。指定它的工作會等待。</string>
+    <string name="settingsExceptionsSpentUnknown">額度已用完。指定它的工作會等待。</string>
     <string name="settingsFirstMatesLabel">你的大副</string>
     <string name="settingsFirstMatesListedAsWork">%1$s 將這台電腦列為執行工作的電腦，但這裡沒有執行任何工作</string>
     <string name="settingsFirstMatesRunsWork">這台電腦為它接工作</string>
@@ -8982,6 +9004,7 @@
     <string name="settingsModelsSaving">正在儲存…</string>
     <string name="settingsModelsStartingLevelsSummary">未選擇等級 - 使用初始等級</string>
     <string name="settingsModelsSummaryAlwaysUse">已釘選 %1$s 個 ✱</string>
+    <string name="settingsModelsSummaryExceptions">例外 %1$s</string>
     <string name="settingsModelsSummaryNew">%1$s 個新模型</string>
     <string name="settingsModelsSummaryNotInUse">%1$s 個未使用</string>
     <string name="settingsOffPanelFromProject">來自 %1$s</string>

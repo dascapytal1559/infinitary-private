@@ -111,6 +111,7 @@ Vietnamese does not inflect nouns for plural, so every plural message gives only
 | end-to-end encrypted (a phone's card notifications) | được mã hóa đầu cuối | The ask after joining says only that phone can read them; say what it means, never "sealed". |
 | error (never said) | what happened | "Không thể gộp", "không thể thực hiện", never "lỗi" where a plain reason works. |
 | evidence | bằng chứng | "Bằng chứng khác nhau", "Mở bằng chứng". |
+| exception (a Models board rule that names a model for a kind of work) | ngoại lệ | The lane after the levels. |
 | exclusive full screen (a game's display mode) | toàn màn hình độc quyền | As games name it in their display settings. |
 | exempt (from a host's rule set) | được miễn | The rule set applies none of its rules to that sign-in. |
 | extra usage (Claude's credits past the allowance) | mức dùng thêm | |
@@ -207,6 +208,7 @@ Vietnamese does not inflect nouns for plural, so every plural message gives only
 | part (of a task) | phần | "tất cả các phần". |
 | passcode (iOS) | mật mã | As Vietnamese iOS says "Face ID & Mật mã". |
 | Persistent (OpenAI's reasoning level, after Max) | Persistent | OpenAI's own name for the level, kept in English as Ultrafast and Fast are. |
+| persona (a named person whose view an agent takes) | persona | |
 | personal context (Knowledge) | ngữ cảnh cá nhân | |
 | phone | điện thoại | |
 | picture | ảnh | |

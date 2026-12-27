@@ -29295,7 +29295,12 @@ ${events}` : prompt;
      */
     isNew: boolean().optional(),
     /** The computer the model runs on, when it is not this Mac's. */
-    place: string().min(1).max(64).optional()
+    place: string().min(1).max(64).optional(),
+    /**
+     * Present while its allowance is spent on every account that serves it, so
+     * work naming it waits; `resetsAt` when a reading says when that ends.
+     */
+    spent: object({ resetsAt: number().optional() }).optional()
   });
   object({
     /** The listed rows (docs/model-lists.md): what the board shows. */

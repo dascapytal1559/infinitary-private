@@ -162,6 +162,7 @@
   "knowledgePanelKeptUntil": "유지 기한",
   "knowledgePanelKeyHint": "화살표: 선택 · Shift + 화살표: 돌리기 · Enter: 자세히 보기 · Home: 재설정",
   "knowledgePanelMethod": "방법",
+  "knowledgePanelModel": "모델",
   "knowledgePanelMoreFindings": {
     "plural": "count",
     "other": "발견에 {count}개 더 있어요."

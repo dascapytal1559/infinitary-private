@@ -111,6 +111,7 @@ The plural forms are "one" and "other"; menu items that open a dialog end in a s
 | end-to-end encrypted (a phone's card notifications) | Ende-zu-Ende-verschlüsselt | The ask after joining says only that phone can read them; say what it means, never "sealed". |
 | estimated (Usage) | geschätzt | |
 | evidence | Belege | "Widersprüchliche Belege" |
+| exception (a Models board rule that names a model for a kind of work) | Ausnahme | The lane after the levels. |
 | exclusive full screen (a game's display mode) | exklusives Vollbild | As games name it in their display settings. |
 | exempt (from a host's rule set) | ausgenommen | The rule set applies none of its rules to that sign-in. |
 | extra usage (Claude's credits past the allowance) | zusätzliche Nutzung | |
@@ -204,6 +205,7 @@ The plural forms are "one" and "other"; menu items that open a dialog end in a s
 | part (of a task) | Teil | Plural "Teile", as in "Alle Teile einklappen". |
 | passcode (iOS) | Code | iOS German says "Face ID & Code". |
 | Persistent (OpenAI's reasoning level, after Max) | Persistent | OpenAI's own name for the level, kept in English as Ultrafast and Fast are. |
+| persona (a named person whose view an agent takes) | Persona | |
 | phone | Telefon | |
 | pin / unpin (a task) | anheften / nicht mehr angeheftet | |
 | plan (a task's steps) | Plan | |

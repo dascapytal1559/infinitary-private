@@ -232,6 +232,7 @@
   "knowledgePanelKeptUntil": "محفوظة حتى",
   "knowledgePanelKeyHint": "الأسهم: تحديد · Shift + الأسهم: تدوير · Enter: فحص · Home: إعادة ضبط",
   "knowledgePanelMethod": "الطريقة",
+  "knowledgePanelModel": "النموذج",
   "knowledgePanelMoreFindings": {
     "plural": "count",
     "zero": "و{count} أخرى في النتائج.",

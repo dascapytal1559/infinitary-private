@@ -103,6 +103,7 @@ Particles after a filled value are avoided by word order, or written in the pair
 | End access (on a secret's row) | 접근 끝내기 | Ends what Allow for this task allowed. |
 | end-to-end encrypted (a phone's card notifications) | 종단간 암호화 | The ask after joining says only that phone can read them; say what it means, never "sealed". |
 | evidence | 근거 | "Differing evidence" is 엇갈리는 근거 |
+| exception (a Models board rule that names a model for a kind of work) | 예외 | The lane after the levels. |
 | exclusive full screen (a game's display mode) | 독점 전체 화면 | As games name it in their display settings. |
 | exempt (from a host's rule set) | 면제 | The rule set applies none of its rules to that sign-in. |
 | extra usage (Claude's credits past the allowance) | 추가 사용량 | |
@@ -196,6 +197,7 @@ Particles after a filled value are avoided by word order, or written in the pair
 | part (of a program) | 부분 | "Part of" is 상위 작업 |
 | passcode (iOS) | 암호 | iOS's own word. |
 | Persistent (OpenAI's reasoning level, after Max) | Persistent | OpenAI's own name for the level, kept in English as Ultrafast and Fast are. |
+| persona (a named person whose view an agent takes) | 페르소나 | |
 | phone | 휴대폰 | |
 | pin / unpin (a task) | 고정 / 고정 해제 | |
 | plan (a task's steps) | 계획 | "Why there was no plan" is 계획이 없었던 이유 |

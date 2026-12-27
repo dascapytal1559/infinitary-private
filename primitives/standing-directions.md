@@ -50,6 +50,12 @@ Directions are instructions to weigh with the work, not data to search: they nev
 
 - Add creates a direction with `text` and `scope`, and a `title` and the captain's verbatim `words` when the writer gives them: the title and body are the rule agents are served, and the words stay in its record (`../docs/knowledge.md`, "A readable rule and its full record").
 - Revise replaces its wording by `d:` identifier, and with `scope` moves it there, keeping its identifier and history (widening to everywhere, or moving into a project group, only with the captain's words cited); a revise without `title` or `words` keeps the current ones; retire removes its active influence.
+- A direction may name the model its work goes to (`model`,
+  `provider/id`):
+  a revise without it keeps it and null clears it,
+  the app never applies it,
+  and the Models board's Exceptions lane lists every direction that has one (`../docs/knowledge.md`,
+  "Exceptions").
 - A new direction's identifier is short, `d-` and six characters, whether the first mate adds it or a correction's "keep for this project" offer does (`StandingDirections.newId`).
 - A revise, a retire and the `knowledge` tool's read name a direction by its whole identifier or by a start of it at least 8 characters long that only one direction the reader may see has (`StandingDirections.resolveId`, INF-9366): a start two share is refused naming both whole identifiers, and a miss says to read the directions first, never to add one again.
 - Every change is a new revision with the reason the first mate gave; the history stays readable, and retirement is not secure erasure.
@@ -145,6 +151,7 @@ Directions are instructions to weigh with the work, not data to search: they nev
 
 - The first mate's served context: the complete directions in `directions` in each conversation's first context and again after any change, including background wakes.
 - Crewmate turns: a crewmate working in a project receives that project's, its groups' and the everywhere directions once per conversation and again after a change or a fold, including a task held on another computer.
+- The Models board's Exceptions lane (`../src/renderer/src/settings/ExceptionsLane.tsx`): the directions that name a model, added, changed and retired through the same change channel.
 - Task overrides: a direction-cited override passes the task's soft holds while its revision stands, and ends when it does not.
 - The Knowledge panel and the browser's Directions tab list active directions, captain instructions before advice, with project tags, and Ask about this drafts a question naming `d:<id>`.
 - A direction the captain chooses on a crewmate's card is saved by the first mate on that crewmate's report, without the captain typing it (`../tests/e2e/knowledge-directions.spec.ts`).

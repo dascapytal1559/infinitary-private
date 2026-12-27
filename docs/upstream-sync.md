@@ -65,7 +65,10 @@ Resolve on your own when one side is clearly right:
 - **Upstream refactor or fix touching a fork file**: take upstream's refactor or fix and re-apply the fork's departure cleanly on top.
 - **Duplicate fix**: when both sides fixed the same defect the same way, take upstream's version and move any departure row that no longer differs to `FORK.md`'s "Superseded by upstream" table.
 - **Database migration slot collisions** (`src/core/storage/migrations.ts` and `src/core/storage/knowledgeStore.ts`): never move or renumber a migration already applied to the captain's live database (`firstmate.db` slot 175 for `project_icons`, slot 182 for `schedules.start_task` and slot 183 for the unread `cards.waits_for_json`).
-  The knowledge store takes no fork number: its `direction_words` table is made outside `MIGRATIONS`, and a collection the fork saved at its old schema 7 moves back to upstream's numbers on open (`docs/saved-data-compatibility.md`, "The knowledge collection").
+  The knowledge store takes no fork number:
+  its `direction_words` and `direction_model` tables are made outside `MIGRATIONS`,
+  and a collection the fork saved at its old schema 7 moves back to upstream's numbers on open (`docs/saved-data-compatibility.md`,
+  "The knowledge collection").
   `firstmate.db`'s `computer_readings` takes none either: `openDatabase` makes it after the migrations (`createComputerReadingsTable`).
   Nor do `cards.priority_card` and `cards.model_id`: `openDatabase` adds them after the migrations (`addForkCardColumns`).
   Keep each fork migration at its existing slot, append upstream's new migrations after it in upstream's order, and backfill any column whose data previously lived in a fork field.

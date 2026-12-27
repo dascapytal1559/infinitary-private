@@ -3628,6 +3628,7 @@
     <string name="knowledgePanelKeptUntil">Giữ đến khi</string>
     <string name="knowledgePanelKeyHint">Phím mũi tên: chọn · Shift + mũi tên: xoay · Enter: xem chi tiết · Home: đặt lại</string>
     <string name="knowledgePanelMethod">Phương pháp</string>
+    <string name="knowledgePanelModel">Model</string>
     <plurals name="knowledgePanelMoreFindings">
         <item quantity="other">Và %1$s mục nữa trong Phát hiện.</item>
     </plurals>
@@ -8170,6 +8171,27 @@
     <string name="settingsDevicesWorkRemovalUnfinished">Chưa thể khởi chạy công việc: lần gỡ bỏ trước đó trên %1$s chưa hoàn tất.</string>
     <string name="settingsDevicesWorkStarting">Công việc trên %1$s đang khởi chạy.</string>
     <string name="settingsDevicesWorksOnce">dùng một lần · còn %1$s</string>
+    <string name="settingsExceptionsAdd">Thêm ngoại lệ</string>
+    <string name="settingsExceptionsChooseModel">Chọn model</string>
+    <string name="settingsExceptionsDetail">Gồm những gì và không gồm gì (không bắt buộc)</string>
+    <string name="settingsExceptionsEditLabel">Sửa %1$s</string>
+    <string name="settingsExceptionsEmpty">Chưa có ngoại lệ nào.</string>
+    <string name="settingsExceptionsEveryProject">Mọi dự án</string>
+    <string name="settingsExceptionsHeading">Ngoại lệ</string>
+    <string name="settingsExceptionsHint">Thuyền phó của bạn chỉ định model của mỗi quy tắc cho công việc mà quy tắc đó mô tả.</string>
+    <string name="settingsExceptionsKind">Loại công việc</string>
+    <string name="settingsExceptionsModel">Chuyển tới</string>
+    <string name="settingsExceptionsNeedModel">Hãy chọn model.</string>
+    <string name="settingsExceptionsNeedName">Hãy nêu loại công việc.</string>
+    <string name="settingsExceptionsNoLevel">Không thuộc cấp nào của bạn.</string>
+    <string name="settingsExceptionsNotServed">Không tài khoản đã đăng nhập nào cung cấp model này.</string>
+    <string name="settingsExceptionsPersona">Một persona chạy trên model ghi trong tệp của nó, nếu có.</string>
+    <string name="settingsExceptionsProject">Áp dụng cho</string>
+    <string name="settingsExceptionsRemove">Gỡ</string>
+    <string name="settingsExceptionsRemoveAsk">Gỡ sẽ đồng thời bỏ quy tắc này trong Kiến thức. Công việc của nó trở lại cách chọn thông thường.</string>
+    <string name="settingsExceptionsSave">Lưu</string>
+    <string name="settingsExceptionsSpent">Hết hạn mức đến %1$s. Công việc chỉ định nó sẽ chờ.</string>
+    <string name="settingsExceptionsSpentUnknown">Hết hạn mức. Công việc chỉ định nó sẽ chờ.</string>
     <string name="settingsFirstMatesLabel">Các thuyền phó của bạn</string>
     <string name="settingsFirstMatesListedAsWork">%1$s ghi máy tính này là máy chạy công việc; nhưng không có công việc nào chạy ở đây</string>
     <string name="settingsFirstMatesRunsWork">Máy tính này nhận công việc cho thuyền phó đó</string>
@@ -8982,6 +9004,7 @@
     <string name="settingsModelsSaving">Đang lưu…</string>
     <string name="settingsModelsStartingLevelsSummary">chưa chọn mức — đang dùng các mức ban đầu</string>
     <string name="settingsModelsSummaryAlwaysUse">%1$s đã ghim ✱</string>
+    <string name="settingsModelsSummaryExceptions">ngoại lệ %1$s</string>
     <string name="settingsModelsSummaryNew">%1$s mới</string>
     <string name="settingsModelsSummaryNotInUse">%1$s không dùng</string>
     <string name="settingsOffPanelFromProject">Từ %1$s</string>

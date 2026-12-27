@@ -1268,7 +1268,8 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
     // reachable by name through the slot view's `byName`.
     "inf:models:available": () => services.slots.listedOf(services.availableModels()),
 
-    "inf:models:slots": () => services.slots.view(),
+    "inf:models:slots": () =>
+      withSpentRows(services.slots.view(), services.quota.latest(), Date.now()),
 
     "inf:models:slots:set": (key, slot, on) => {
       const separator = key.indexOf("/");

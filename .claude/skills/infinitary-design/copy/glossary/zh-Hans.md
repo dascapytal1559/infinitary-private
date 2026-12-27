@@ -106,6 +106,7 @@ Counts take a measure word after the number (3 个部分, 2 条消息, 1 张卡�
 | end-to-end encrypted (a phone's card notifications) | 端到端加密 | The ask after joining says only that phone can read them; say what it means, never "sealed". |
 | estimate / estimated (cost) | 估算 | As in 估算美元. |
 | evidence / source | 证据 / 来源 | A finding's support and what it cites. |
+| exception (a Models board rule that names a model for a kind of work) | 例外 | The lane after the levels. |
 | exclusive full screen (a game's display mode) | 独占全屏 | As games name it in their display settings. |
 | exempt (from a host's rule set) | 不受……约束 | 「不受规则集 X 约束」; the rule set applies none of its rules to that sign-in. |
 | extra usage (Claude's credits past the allowance) | 额外用量 | |
@@ -201,6 +202,7 @@ Counts take a measure word after the number (3 个部分, 2 条消息, 1 张卡�
 | part (of a program or task) | 部分 / 组成部分 | |
 | passcode (iOS) | 密码 | iOS's word. |
 | Persistent (OpenAI's reasoning level, after Max) | Persistent | OpenAI's own name for the level, kept in English as Ultrafast and Fast are. |
+| persona (a named person whose view an agent takes) | 角色 | |
 | personal context | 个人背景 | What the person tells the first mate about themselves, kept in Knowledge. |
 | phone | 手机 | |
 | pin (a task) | 固定 | As for a pinned model. |

@@ -104,6 +104,7 @@ A count in a message without a plural form sits after a colon ("nuevos: 3", "eli
 | End call / Mute / Unmute (a call's buttons) | Colgar / Silenciar / Dejar de silenciar | The app's own words; "colgar" for hanging up in prose too. |
 | end-to-end encrypted (a phone's card notifications) | cifradas de extremo a extremo | The ask after joining says only that phone can read them; say what it means, never "sealed". |
 | escalate (never said) | un modelo más potente | |
+| exception (a Models board rule that names a model for a kind of work) | excepción | The lane after the levels. |
 | exclusive full screen (a game's display mode) | pantalla completa exclusiva | As games name it in their display settings. |
 | exempt (from a host's rule set) | exento | The rule set applies none of its rules to that sign-in. |
 | extra usage (Claude's credits past the allowance) | uso adicional | |
@@ -199,6 +200,7 @@ A count in a message without a plural form sits after a colon ("nuevos: 3", "eli
 | part (of a task) | parte | Feminine: "todas las partes". |
 | passcode (iOS) | código | As in Apple's "Face ID y código". |
 | Persistent (OpenAI's reasoning level, after Max) | Persistent | OpenAI's own name for the level, kept in English as Ultrafast and Fast are. |
+| persona (a named person whose view an agent takes) | persona | |
 | phone | teléfono | |
 | plan | plan | |
 | planner / executor (the two models an Antigravity Orchestrator model pairs) | planificador / ejecutor | Masculine. |

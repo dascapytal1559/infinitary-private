@@ -162,6 +162,7 @@
   "knowledgePanelKeptUntil": "保持期限",
   "knowledgePanelKeyHint": "矢印キー：選択 · Shift + 矢印キー：回転 · Enter：詳細を見る · Home：リセット",
   "knowledgePanelMethod": "方法",
+  "knowledgePanelModel": "モデル",
   "knowledgePanelMoreFindings": {
     "plural": "count",
     "other": "ほか{count}件は「知見」にあります。"

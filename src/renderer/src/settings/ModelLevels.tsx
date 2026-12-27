@@ -5,7 +5,7 @@ import { offeringKey, SLOTS } from "@shared/modelSlots";
 import { reasoningWord } from "@shared/reasoning";
 import { levelDefaultReasoning } from "@shared/routingPolicy";
 import type React from "react";
-import { Fragment, useEffect, useId, useRef, useState } from "react";
+import { Fragment, type ReactNode, useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Button, IconButton, Input, SlotBadge, Switch, useRestLabel } from "../design";
 import { thisDesktop } from "../design/core/desktop";
@@ -195,6 +195,7 @@ export function ModelLevels({
   onSetSlotMembership,
   onSetReasoning,
   onSetSpeed,
+  exceptions,
 }: {
   models: SlotModelView[];
   byName: SlotModelView[];
@@ -206,6 +207,8 @@ export function ModelLevels({
   onSetSlotMembership: (key: string, slot: Slot, on: boolean) => Promise<boolean>;
   onSetSpeed?: (key: string, speed: CrewSpeed) => Promise<boolean>;
   onSetReasoning?: (key: string, slot: Slot, value: ReasoningPick | null) => Promise<boolean>;
+  /** The Exceptions lane, drawn after the levels; it takes no dragged model. */
+  exceptions?: ReactNode;
 }) {
   const [selectedKey, setSelectedKey] = useState<string | null>(null);
   const [addingTo, setAddingTo] = useState<Slot | null>(null);
@@ -723,6 +726,7 @@ export function ModelLevels({
             {m.settingsLevelsBoardHint({ key: thisDesktop().mac ? "⌥" : "Alt" })}
           </span>
           {SLOTS.map(lane)}
+          {exceptions}
           <div
             className="fm-models-lane"
             data-slot-group="off"

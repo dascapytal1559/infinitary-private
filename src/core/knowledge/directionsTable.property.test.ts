@@ -10,8 +10,8 @@ import { directionsTable, renderDirections } from "./directions";
  * least the same instructions as a fresh new session". The rule, over seeded sets of directions:
  *
  * Every standing direction reads from the table after a fold with the id, scope, origin,
- * authority, heard and text it was saved with, and so do its project, revision and until; the
- * rules above the rows are the ones a new session reads.
+ * authority, heard and text it was saved with, and so do its project, revision, until and
+ * model; the rules above the rows are the ones a new session reads.
  */
 
 const SEED = 16820;
@@ -70,6 +70,7 @@ function directions(seed: number): KnowledgeDirectionRow[] {
       updatedAt: 1_762_400_000_000,
       ...(maybe() ? { heard } : {}),
       ...(maybe() ? { until: { taskId: "t1", key: "HAR-9" } } : {}),
+      ...(maybe() ? { model: pickFrom(next, ["google-antigravity/gemini-4-neon", "a/b/c"]) } : {}),
     } as KnowledgeDirectionRow;
   });
 }
@@ -90,6 +91,7 @@ describe("the standing directions after a fold", () => {
           origin: row.origin,
           authority: row.authority,
           revision: row.revision,
+          ...(row.model ? { model: row.model } : {}),
           heard: row.heard
             ? {
                 from: row.heard.from,

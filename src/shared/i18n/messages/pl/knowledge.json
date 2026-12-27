@@ -204,6 +204,7 @@
   "knowledgePanelKeptUntil": "Obowiązuje do",
   "knowledgePanelKeyHint": "Strzałki: zaznacz · Shift + strzałki: obróć · Enter: zbadaj · Home: przywróć",
   "knowledgePanelMethod": "Metoda",
+  "knowledgePanelModel": "Model",
   "knowledgePanelMoreFindings": {
     "plural": "count",
     "one": "I jeszcze {count} w sekcji „Ustalenia”.",

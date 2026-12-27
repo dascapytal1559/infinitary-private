@@ -85984,6 +85984,14 @@
                   "type": "string",
                   "minLength": 1,
                   "maxLength": 64
+                },
+                "spent": {
+                  "type": "object",
+                  "properties": {
+                    "resetsAt": {
+                      "type": "number"
+                    }
+                  }
                 }
               },
               "required": [
@@ -86154,6 +86162,14 @@
                   "type": "string",
                   "minLength": 1,
                   "maxLength": 64
+                },
+                "spent": {
+                  "type": "object",
+                  "properties": {
+                    "resetsAt": {
+                      "type": "number"
+                    }
+                  }
                 }
               },
               "required": [
@@ -86363,6 +86379,14 @@
                   "type": "string",
                   "minLength": 1,
                   "maxLength": 64
+                },
+                "spent": {
+                  "type": "object",
+                  "properties": {
+                    "resetsAt": {
+                      "type": "number"
+                    }
+                  }
                 }
               },
               "required": [
@@ -86533,6 +86557,14 @@
                   "type": "string",
                   "minLength": 1,
                   "maxLength": 64
+                },
+                "spent": {
+                  "type": "object",
+                  "properties": {
+                    "resetsAt": {
+                      "type": "number"
+                    }
+                  }
                 }
               },
               "required": [
@@ -86738,6 +86770,14 @@
                   "type": "string",
                   "minLength": 1,
                   "maxLength": 64
+                },
+                "spent": {
+                  "type": "object",
+                  "properties": {
+                    "resetsAt": {
+                      "type": "number"
+                    }
+                  }
                 }
               },
               "required": [
@@ -86908,6 +86948,14 @@
                   "type": "string",
                   "minLength": 1,
                   "maxLength": 64
+                },
+                "spent": {
+                  "type": "object",
+                  "properties": {
+                    "resetsAt": {
+                      "type": "number"
+                    }
+                  }
                 }
               },
               "required": [
@@ -87131,6 +87179,14 @@
                   "type": "string",
                   "minLength": 1,
                   "maxLength": 64
+                },
+                "spent": {
+                  "type": "object",
+                  "properties": {
+                    "resetsAt": {
+                      "type": "number"
+                    }
+                  }
                 }
               },
               "required": [
@@ -87301,6 +87357,14 @@
                   "type": "string",
                   "minLength": 1,
                   "maxLength": 64
+                },
+                "spent": {
+                  "type": "object",
+                  "properties": {
+                    "resetsAt": {
+                      "type": "number"
+                    }
+                  }
                 }
               },
               "required": [
@@ -87507,6 +87571,14 @@
                   "type": "string",
                   "minLength": 1,
                   "maxLength": 64
+                },
+                "spent": {
+                  "type": "object",
+                  "properties": {
+                    "resetsAt": {
+                      "type": "number"
+                    }
+                  }
                 }
               },
               "required": [
@@ -87677,6 +87749,14 @@
                   "type": "string",
                   "minLength": 1,
                   "maxLength": 64
+                },
+                "spent": {
+                  "type": "object",
+                  "properties": {
+                    "resetsAt": {
+                      "type": "number"
+                    }
+                  }
                 }
               },
               "required": [
@@ -87883,6 +87963,14 @@
                   "type": "string",
                   "minLength": 1,
                   "maxLength": 64
+                },
+                "spent": {
+                  "type": "object",
+                  "properties": {
+                    "resetsAt": {
+                      "type": "number"
+                    }
+                  }
                 }
               },
               "required": [
@@ -88053,6 +88141,14 @@
                   "type": "string",
                   "minLength": 1,
                   "maxLength": 64
+                },
+                "spent": {
+                  "type": "object",
+                  "properties": {
+                    "resetsAt": {
+                      "type": "number"
+                    }
+                  }
                 }
               },
               "required": [
@@ -101529,6 +101625,11 @@
                         "taskId",
                         "key"
                       ]
+                    },
+                    "model": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 200
                     }
                   },
                   "required": [
@@ -101712,6 +101813,11 @@
                       "key"
                     ]
                   },
+                  "model": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200
+                  },
                   "words": {
                     "type": "string"
                   },
@@ -101810,6 +101916,11 @@
                             "taskId",
                             "key"
                           ]
+                        },
+                        "model": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 200
                         }
                       },
                       "required": [
@@ -101959,6 +102070,18 @@
                       }
                     ]
                   },
+                  "model": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 200
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
                   "reason": {
                     "type": "string",
                     "minLength": 1,
@@ -102062,6 +102185,18 @@
                           "task"
                         ],
                         "additionalProperties": false
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "model": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 200
                       },
                       {
                         "type": "null"
@@ -102290,6 +102425,11 @@
                   "taskId",
                   "key"
                 ]
+              },
+              "model": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
               }
             },
             "required": [

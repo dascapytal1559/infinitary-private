@@ -190,6 +190,7 @@
   "knowledgePanelKeptUntil": "Conservée jusqu’à",
   "knowledgePanelKeyHint": "Flèches : sélectionner · Maj + flèches : pivoter · Entrée : inspecter · Début : réinitialiser",
   "knowledgePanelMethod": "Méthode",
+  "knowledgePanelModel": "Modèle",
   "knowledgePanelMoreFindings": {
     "plural": "count",
     "one": "Et {count} de plus dans Constats.",

@@ -31,7 +31,9 @@ export function setFrom(row: Pick<PanelKnowledgeDirectionRow, "heard" | "origin"
 }
 
 export function ruleLine(
-  row: Pick<PanelKnowledgeDirectionRow, "heard" | "origin" | "scope" | "scopeName">,
+  row: Pick<PanelKnowledgeDirectionRow, "heard" | "origin" | "scope" | "scopeName" | "model">,
 ): string {
-  return `${directionScopeName(row)} · ${setFrom(row)}`;
+  // The model's own id, without its provider: a custom connection's id may itself hold a slash.
+  const model = row.model?.slice(row.model.indexOf("/") + 1);
+  return [directionScopeName(row), setFrom(row), model].filter(Boolean).join(" · ");
 }

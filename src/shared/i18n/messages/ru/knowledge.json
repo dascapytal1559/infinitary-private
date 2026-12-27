@@ -204,6 +204,7 @@
   "knowledgePanelKeptUntil": "Хранится до",
   "knowledgePanelKeyHint": "Стрелки: выбор · Shift + стрелки: вращение · Enter: подробности · Home: сброс",
   "knowledgePanelMethod": "Метод",
+  "knowledgePanelModel": "Модель",
   "knowledgePanelMoreFindings": {
     "plural": "count",
     "one": "И ещё {count} в разделе «Выводы».",

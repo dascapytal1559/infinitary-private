@@ -176,6 +176,7 @@
   "knowledgePanelKeptUntil": "Kept until",
   "knowledgePanelKeyHint": "Arrows: select · Shift + arrows: orbit · Enter: inspect · Home: reset",
   "knowledgePanelMethod": "Method",
+  "knowledgePanelModel": "Model",
   "knowledgePanelMoreFindings": {
     "plural": "count",
     "one": "And {count} more in Findings.",

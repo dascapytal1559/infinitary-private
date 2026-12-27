@@ -204,6 +204,7 @@
   "knowledgePanelKeptUntil": "Uchováno do",
   "knowledgePanelKeyHint": "Šipky: vybrat · Shift + šipky: otočit · Enter: prozkoumat · Home: obnovit pohled",
   "knowledgePanelMethod": "Metoda",
+  "knowledgePanelModel": "Model",
   "knowledgePanelMoreFindings": {
     "plural": "count",
     "one": "A ještě {count} další v části Zjištění.",

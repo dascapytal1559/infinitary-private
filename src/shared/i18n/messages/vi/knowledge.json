@@ -162,6 +162,7 @@
   "knowledgePanelKeptUntil": "Giữ đến khi",
   "knowledgePanelKeyHint": "Phím mũi tên: chọn · Shift + mũi tên: xoay · Enter: xem chi tiết · Home: đặt lại",
   "knowledgePanelMethod": "Phương pháp",
+  "knowledgePanelModel": "Model",
   "knowledgePanelMoreFindings": {
     "plural": "count",
     "other": "Và {count} mục nữa trong Phát hiện."

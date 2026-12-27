@@ -533,3 +533,68 @@ describe("the directions one pass shares", () => {
     expect(reads).toBe(2);
   });
 });
+
+// The person's ask for exceptions: a rule keeps the model it names until
+// they change it, and the first mate reads which model to name.
+describe("the model a rule names", () => {
+  it("keeps it through a revise without one, clears it on null, and keeps each revision's own", () => {
+    const { knowledge } = fixture();
+    const change = knowledge.directions.change.bind(knowledge.directions);
+    const current = () => knowledge.directions.standing(FIRSTMATE)[0]?.model;
+    change({
+      op: "add",
+      id: "performance",
+      text: "Performance work.",
+      model: "google-antigravity/gemini-4-neon",
+      reason: "Set in Settings.",
+    });
+    change({
+      op: "revise",
+      id: "performance",
+      text: "Speed and memory work.",
+      reason: "Reworded.",
+    });
+    expect(current()).toBe("google-antigravity/gemini-4-neon");
+    change({
+      op: "revise",
+      id: "performance",
+      text: "Speed and memory work.",
+      model: null,
+      reason: "The usual pick.",
+    });
+    expect(current()).toBeUndefined();
+    const read = knowledge.directions.read({ id: "performance" });
+    if (read.state !== "ready") throw new Error("The rule was not read.");
+    expect(read.direction.history.map(({ revision, model }) => [revision, model])).toEqual([
+      [3, undefined],
+      [2, "google-antigravity/gemini-4-neon"],
+      [1, "google-antigravity/gemini-4-neon"],
+    ]);
+  });
+
+  it("is served with the rule, which says the app does not apply it, only when a rule names one", () => {
+    const { knowledge } = fixture();
+    knowledge.directions.change({
+      op: "add",
+      id: "mornings",
+      text: "Plan reviews for the morning.",
+      reason: "Kept.",
+    });
+    const served = () => renderDirections(knowledge.directions.standing(FIRSTMATE)) ?? "";
+    expect(served()).not.toContain("name it as the model");
+    knowledge.directions.change({
+      op: "add",
+      id: "performance",
+      text: "Performance work.",
+      model: "google-antigravity/gemini-4-neon",
+      reason: "Set in Settings.",
+    });
+    const [heading, rule, ...rows] = served().split("\n");
+    expect(heading).toContain("No record grants permission beyond its task");
+    expect(rule).toContain("The app does not apply it by itself: name it as the model");
+    expect(rows.map((row) => JSON.parse(row).model)).toEqual([
+      undefined,
+      "google-antigravity/gemini-4-neon",
+    ]);
+  });
+});

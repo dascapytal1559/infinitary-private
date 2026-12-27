@@ -133,6 +133,7 @@ A count, a price or a version a person types keeps the form the app reads, such 
 | estimated (Usage) | odhad | "odhadem 12 $". |
 | event (an automation waits for) | událost | |
 | evidence | důkazy | "Protichůdné důkazy" |
+| exception (a Models board rule that names a model for a kind of work) | výjimka | The lane after the levels. |
 | exclusive full screen (a game's display mode) | exkluzivní celá obrazovka | As games name it in their display settings. |
 | exempt (from a host's rule set) | vyjmuto | "vyjmuto ze sady pravidel"; the rule set applies none of its rules to that sign-in. |
 | extra usage (Claude's credits past the allowance) | využití navíc | |
@@ -233,6 +234,7 @@ A count, a price or a version a person types keeps the form the app reads, such 
 | part (of a task) | část | Plural "části", as in "Sbalit všechny části". |
 | passcode (iOS) | kód | iOS Czech says "Face ID a kód". |
 | Persistent (OpenAI's reasoning level, after Max) | Persistent | OpenAI's own name for the level, kept in English as Ultrafast and Fast are. |
+| persona (a named person whose view an agent takes) | persona | |
 | phone | telefon | |
 | pin / unpin (a task) | připnout / odepnout | |
 | plan (a task's steps) | plán | |
