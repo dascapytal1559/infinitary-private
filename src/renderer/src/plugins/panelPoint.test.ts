@@ -350,12 +350,14 @@ describe("the view a panel that reads the board is handed", () => {
       id,
       author: "firstmate",
       title: `Title of ${id}`,
+      meta: "firstmate",
       body: "",
       actions: [],
       priority: 0,
       createdAt: 1,
       currentUpdateId: `${id}-v1`,
       currentUpdateSeen: false,
+      status: "ready",
       ...extra,
     });
     const lists = () => {
