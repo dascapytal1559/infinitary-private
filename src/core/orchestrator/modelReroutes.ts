@@ -444,6 +444,7 @@ export class ModelReroutes {
                   model: to,
                   accountId: accountId ?? null,
                   actor: "host",
+                  toName: this.host.modelName(to),
                   text: englishOf(fact),
                   data: {
                     rerouted: { from: offeringKey(from), to: offeringKey(to) },
