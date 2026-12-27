@@ -317,11 +317,14 @@
 .conversation-call-chevron {
   color: var(--fg-3);
 }
+.conversation-call-chevron:dir(rtl) {
+  transform: scaleX(-1);
+}
 .conversation-call-head[aria-expanded="true"] .conversation-call-chevron {
   transform: rotate(90deg);
 }
-[dir="rtl"] .conversation-call-head[aria-expanded="false"] .conversation-call-chevron {
-  transform: scaleX(-1);
+.conversation-call-head[aria-expanded="true"] .conversation-call-chevron:dir(rtl) {
+  transform: rotate(-90deg) scaleX(-1);
 }
 .conversation-call-fact {
   margin-inline-start: auto;

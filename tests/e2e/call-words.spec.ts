@@ -43,8 +43,8 @@ const HELLO = "Morning. How are you today?";
 const WELL = "Very well, thank you for asking.";
 const ASKED = "What is left for today?";
 const ANSWERED = "Two cards wait for you.";
-const LONG =
-  "All calm here. Three tasks are running, two are done since breakfast, and nothing waits on you but the release card.";
+const OPENING = "All calm here.";
+const LONG = `${OPENING} Three tasks are running, two are done since breakfast, and nothing waits on you but the release card.`;
 
 const SPOKEN = `${CALL_REQUEST}, please.`;
 
@@ -114,7 +114,7 @@ test("a call's words from both sides are listed in Conversation, and Delete leav
   voice.say(ANSWERED);
   await playedOut(page, ANSWERED);
   voice.say(LONG, 8);
-  await expect(bubbleWords(mateBubble(page))).toContainText("All calm here.");
+  await expect(bubbleWords(mateBubble(page))).toContainText(OPENING);
   voice.talkOver();
   voice.hears(SPOKEN, "turn-3");
   voice.askForWork(CALL_REQUEST);
@@ -145,7 +145,7 @@ test("a call's words from both sides are listed in Conversation, and Delete leav
     WELL,
     ASKED,
     ANSWERED,
-    "All calm here.",
+    OPENING,
     SPOKEN,
     CALL_ANSWER_REPLY,
   ]);
