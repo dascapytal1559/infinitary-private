@@ -62,11 +62,6 @@
     color var(--dur-fast) var(--ease-out),
     background var(--dur-fast) var(--ease-out);
 }
-/* The room above the fork's group of Runbooks to Features is --space-4 in all,
-   the tab list's own 2 px gap included (forkSettings.tsx, REGISTRY_SECTIONS). */
-[data-settings-tab][data-settings-group-start] {
-  margin-block-start: calc(var(--space-4) - 2px);
-}
 [data-settings-tab]:hover {
   color: var(--fg-2);
   background: var(--bg-1);
@@ -87,7 +82,7 @@
   background: var(--accent);
 }
 /* Three groups by room alone: the window, the work, what it connects to. */
-[data-settings-tabs] [data-settings-tab="projects"],
+[data-settings-tabs] [data-settings-tab="subscriptions"],
 [data-settings-tabs] [data-settings-tab="integrations"] {
   margin-block-start: var(--space-4);
 }

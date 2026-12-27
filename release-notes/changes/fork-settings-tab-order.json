@@ -1,0 +1,17 @@
+{
+  "exclusions": [],
+  "entries": [
+    {
+      "provenance": {
+        "origin": "change"
+      },
+      "area": "fork",
+      "kind": "improvement",
+      "id": "fork-settings-tab-order",
+      "title": "Runbooks, Automation, Programs, Knowledge and Features side by side in Settings",
+      "body": "Settings' tab list now opens its middle group with Intelligence, Usage and Projects, followed by Runbooks to Features and then Integrations, with no separate group at the bottom on the computer, iPhone or iPad.",
+      "noDocsSite": "This fork publishes no help site.",
+      "noPicture": "A fork build's note shows no pictures."
+    }
+  ]
+}

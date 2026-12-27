@@ -64,7 +64,7 @@ One caption line above the field says what the try found, in the text color when
 With the link to another address offered or other computers kept, the page opens with the first of those rows focused, and the arrows, Return and Space reach every row; a key pressed with Command held presses no row.
 Once Escape closes the other-address field, the link holds the keys: Return or Space opens the field again and the arrows stay on the link.
 The Settings button, the Lucide gear, opens a sheet at full height whose list shows one of two sides under a two-segment switch at its top, in the system's segmented control: **First mate**, the computer's settings, and **This phone** (**This iPad** on a tablet), this device's own (INF-14041).
-First mate opens first, with the computer's row, then Projects, Intelligence, Runbooks, Usage, Automation and Integrations, the desktop's names in the desktop's order; This phone lists Notifications, Appearance, Secrets approvals and About.
+First mate opens first, with the computer's row, then Intelligence, Usage, Projects, Runbooks, Automation, Programs, Knowledge, Features and Integrations in one box, the desktop's names in the desktop's order; This phone lists Notifications, Appearance, Secrets approvals and About.
 The computer's row carries the computer glyph, its name as the title and one line with its reach, then how many other computers the phone keeps, such as Live · 1 more computer; every other row has no icon: its section name, one current-state line and a trailing chevron, in the shared list shape.
 Notifications says On or Off, and Secrets approvals On, Off, Confirm on Mac mini, or Set up approvals again.
 A row opens its page in the same sheet, on iPad as on iPhone, never a sidebar.

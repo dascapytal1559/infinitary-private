@@ -456,14 +456,25 @@ struct PhoneSettingsSheet: View {
             .accessibilityIdentifier("phone-settings-sides")
     }
 
-    /// INF-570's approved plan, the captain's bottom-gap: the registry pages sit in a box of their own under the rest,
-    /// with no header, as the desktop's tab column keeps them after a gap. The arrows walk both boxes as one list.
     private var rows: some View {
-        let listed = self.listed
-        return VStack(spacing: PhoneTheme.space4) {
-            PhoneList { ForEach(listed.filter { !$0.registry }, id: \.self) { row($0) } }
-            if listed.contains(where: \.registry) {
-                PhoneList { ForEach(listed.filter(\.registry), id: \.self) { row($0) } }
+        PhoneList {
+            ForEach(listed, id: \.self) { section in
+                Button { open(section) } label: {
+                    if section == .computer {
+                        PhoneRow(symbol: .computer, title: session.mac.name, line: summary(section), chevron: true)
+                    } else {
+                        PhoneRow(title: section.title, line: summary(section), chevron: true,
+                                 mark: section == .programs || section == .knowledge || section == .features ? PhoneMessages.settingsForkBadge() : nil)
+                    }
+                }
+                .buttonStyle(PhoneRowStyle())
+                .overlay {
+                    if browsing, section == lastSection {
+                        RoundedRectangle(cornerRadius: PhoneTheme.controlRadius)
+                            .strokeBorder(PhoneTheme.accent, lineWidth: 1.5)
+                    }
+                }
+                .accessibilityIdentifier("phone-settings-\(section.id)").id(section)
             }
         }
         // The list reuses the scene's native keyboard owner, which steps aside for the message box under the card.
@@ -479,25 +490,6 @@ struct PhoneSettingsSheet: View {
             case .right: show(layoutDirection == .rightToLeft ? .computer : .phone)
             }
         })
-    }
-
-    private func row(_ section: Section) -> some View {
-        Button { open(section) } label: {
-            if section == .computer {
-                PhoneRow(symbol: .computer, title: session.mac.name, line: summary(section), chevron: true)
-            } else {
-                PhoneRow(title: section.title, line: summary(section), chevron: true,
-                         mark: section == .programs || section == .knowledge || section == .features ? PhoneMessages.settingsForkBadge() : nil)
-            }
-        }
-        .buttonStyle(PhoneRowStyle())
-        .overlay {
-            if browsing, section == lastSection {
-                RoundedRectangle(cornerRadius: PhoneTheme.controlRadius)
-                    .strokeBorder(PhoneTheme.accent, lineWidth: 1.5)
-            }
-        }
-        .accessibilityIdentifier("phone-settings-\(section.id)").id(section)
     }
 
     /// Shows one side, with the keyboard's ring on its first row.
