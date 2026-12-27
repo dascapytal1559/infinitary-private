@@ -90,7 +90,7 @@ After every sync:
 
 ## Checks
 
-- **Every sync** (`d:fork-day-checks`, `FORK.md`, "Checks by day"): run the checks named there, plus the unit and browser tests covering resolved conflicts and touched fork departures.
+- **Every sync** (`FORK.md`, "Checks by day"): run the checks named there, plus the unit and browser tests covering resolved conflicts and touched fork departures.
   The next batch that changes more than phone files runs the whole suite and every journey on the synced `main`.
 - **At goodnight** (Goodnight runbook,
   part 1):

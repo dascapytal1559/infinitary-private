@@ -492,3 +492,4 @@ e92e4d0142	a-week-of-each-computers-readings	test(storage): undo the fork's own 
 b3278f1370	an-urgent-card	fix(notifications): alert when a shown card becomes priority
 e17ce3aa8b	a-replied-cards-old-wait-for-work-kept-unread,an-urgent-card,a-card-head-names-the-tasks-current-model	test(storage): prove a card the fork saved keeps every column
 c152cdefa6	folded-cards-close-themselves	chore(cards): sort imports, reflow the page and mark a model-only line
+f643c4c2ae	checks-by-day,batch-windows-check-on-githubs-machines	chore(fork): merge in batches checked on GitHub's machines
