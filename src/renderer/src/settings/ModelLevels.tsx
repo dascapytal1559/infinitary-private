@@ -1,9 +1,7 @@
 import type { CrewSpeed } from "@shared/crewSpeed";
 import * as m from "@shared/i18n/messages.generated";
-import type { ReasoningPick, Slot, SlotModelView } from "@shared/modelSlots";
+import type { ModelSlotsView, ReasoningPick, Slot, SlotModelView } from "@shared/modelSlots";
 import { offeringKey, SLOTS } from "@shared/modelSlots";
-import { reasoningWord } from "@shared/reasoning";
-import { levelDefaultReasoning } from "@shared/routingPolicy";
 import type React from "react";
 import { Fragment, useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
@@ -24,7 +22,11 @@ import {
   usedLine,
 } from "./levelDrops";
 import { MODELS_WORDS, removeFromLevelOnly } from "./modelsWords";
-import { ReasoningControl } from "./ReasoningControl";
+import {
+  LevelReasoningControl,
+  ReasoningControl,
+  type SaveLevelReasoning,
+} from "./ReasoningControl";
 import { SpeedControl } from "./SpeedControl";
 import "./models.css";
 
@@ -193,6 +195,8 @@ export function ModelLevels({
   isPinned,
   onTogglePin,
   onSetSlotMembership,
+  levelReasoning,
+  onSetLevelReasoning,
   onSetReasoning,
   onSetSpeed,
 }: {
@@ -205,6 +209,8 @@ export function ModelLevels({
   /** Resolves false when the write was refused, so a move stops after its first half. */
   onSetSlotMembership: (key: string, slot: Slot, on: boolean) => Promise<boolean>;
   onSetSpeed?: (key: string, speed: CrewSpeed) => Promise<boolean>;
+  levelReasoning?: ModelSlotsView["levelReasoning"];
+  onSetLevelReasoning?: SaveLevelReasoning;
   onSetReasoning?: (key: string, slot: Slot, value: ReasoningPick | null) => Promise<boolean>;
 }) {
   const [selectedKey, setSelectedKey] = useState<string | null>(null);
@@ -502,10 +508,11 @@ export function ModelLevels({
           <SlotBadge slot={slot} />
           <span className="fm-models-hint">
             {SLOT_HINT[slot]()}
-            <br />
-            {m.settingsLevelsDefaultReasoning({
-              reasoning: reasoningWord({ level: levelDefaultReasoning(slot) }),
-            })}
+            <LevelReasoningControl
+              slot={slot}
+              level={levelReasoning?.[slot]}
+              onSave={onSetLevelReasoning}
+            />
           </span>
           <Button
             variant="ghost"

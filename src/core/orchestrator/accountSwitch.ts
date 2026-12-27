@@ -1,15 +1,14 @@
 import { type Said, said, saidLine } from "@shared/i18n/said";
-import { offeringKey, type Slot } from "@shared/modelSlots";
+import { offeringKey } from "@shared/modelSlots";
 import { isOneActiveProvider } from "@shared/providers";
 import { accountKeyOn, parseAccountKey } from "../placed/placedAccounts";
 import type { ServedPool } from "../routing/computerPool";
 import { LOCAL_MACHINE_ID } from "../session/session";
-import type { TaskRecord } from "../storage/taskRecords";
 import { moveHoldsLane } from "./computerMoveEligibility";
 import { briefCarriesPictures } from "./crewBrief";
 import type { MoveAsk, TaskRuntime } from "./crewRuntime";
-import type { CrewmateSpec } from "./crewSession";
 import type { CrewSupervisorOptions } from "./crewSupervisorOptions";
+import { crewEffort } from "./reopenedOn";
 import { spentMoveLine } from "./switchLines";
 import type { TaskMovesHost } from "./taskMoves";
 
@@ -35,11 +34,6 @@ export type AccountSwitchDeps = {
   >;
   /** Tasks moving now (`TaskMoves.isMoving`), shared with every other move. */
   moving: Set<string>;
-  effortFor(
-    record: TaskRecord,
-    model: { provider: string; id: string },
-    level: Slot,
-  ): NonNullable<CrewmateSpec["thinkingLevel"]>;
   providerName(provider: string): string;
   servedThere(machine: string, taskId: string): Promise<ServedPool | undefined> | undefined;
   moveToProvider(taskId: string, ask: MoveAsk): Promise<void>;
@@ -234,7 +228,7 @@ export async function switchTaskAccount(
     const resumed = await host.resumeTask(taskId, "switch-reopen", {
       model: targetModel,
       accountId: there?.accountId ?? accountId,
-      thinkingLevel: deps.effortFor(record, targetModel, targetSlot),
+      ...crewEffort(options.router, targetModel, targetSlot, record.shape),
       providerName: deps.providerName(targetModel.provider),
       ...(oneActive ? { fresh: true as const } : {}),
     });

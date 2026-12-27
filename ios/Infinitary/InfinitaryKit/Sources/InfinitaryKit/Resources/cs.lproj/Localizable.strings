@@ -7910,12 +7910,14 @@
 "settingsLevelsPickerNone" = "Žádný model s tímto názvem";
 "settingsLevelsPillNew" = "%1$@, nový";
 "settingsLevelsPillRemove" = "Odebrat %2$@ z úrovně %1$@";
+"settingsLevelsReasoning" = "Výchozí uvažování";
 "settingsLevelsRemove" = "Odebrat";
 "settingsLevelsRemoveAll" = "Odebrat ze všech úrovní";
 "settingsLevelsRemoveAllLabel" = "Odebrat %1$@ ze všech úrovní";
 "settingsLevelsRemoveAllLine" = "Okamžitě přestane řešit %1$@.";
 "settingsLevelsRemoveAllNone" = "Není v žádné úrovni.";
 "settingsLevelsRemoveFromLevelOnly" = "Odebrat jen z úrovně %1$@";
+"settingsLevelsRestoreReasoning" = "Obnovit: %1$@";
 "settingsLevelsTurnOff" = "Odepnout";
 "settingsLevelsTurnOffLabel" = "Odepnout %1$@";
 "settingsLevelsUsedAt" = "Řeší %1$@.";

@@ -7910,12 +7910,14 @@
 "settingsLevelsPickerNone" = "Không có mô hình nào mang tên đó";
 "settingsLevelsPillNew" = "%1$@, mới";
 "settingsLevelsPillRemove" = "Gỡ %2$@ khỏi mức %1$@";
+"settingsLevelsReasoning" = "Suy luận mặc định";
 "settingsLevelsRemove" = "Gỡ bỏ";
 "settingsLevelsRemoveAll" = "Gỡ khỏi mọi mức";
 "settingsLevelsRemoveAllLabel" = "Gỡ %1$@ khỏi mọi mức";
 "settingsLevelsRemoveAllLine" = "Mô hình sẽ ngừng nhận %1$@ ngay lập tức.";
 "settingsLevelsRemoveAllNone" = "Mô hình này chưa thuộc mức nào.";
 "settingsLevelsRemoveFromLevelOnly" = "Chỉ gỡ khỏi mức %1$@";
+"settingsLevelsRestoreReasoning" = "Khôi phục %1$@";
 "settingsLevelsTurnOff" = "Bỏ ghim";
 "settingsLevelsTurnOffLabel" = "Bỏ ghim %1$@";
 "settingsLevelsUsedAt" = "Đang dùng cho %1$@.";

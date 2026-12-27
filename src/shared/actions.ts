@@ -54,8 +54,9 @@ import {
   knowledgeDirectionChangeSchema,
   servedUntil,
 } from "./knowledge";
+import { levelName } from "./levelWords";
 import { liveVoiceStyleLines } from "./liveVoiceStyleActions";
-import { reasoningChoiceSchema, slotSchema } from "./modelSlots";
+import { type ModelSlotsView, reasoningChoiceSchema, slotSchema } from "./modelSlots";
 import { type NotificationsSetting, notifyCardsSchema } from "./notificationsSetting";
 import { panelLines } from "./panelActions";
 import { phoneOffer } from "./phoneInviteOffer";
@@ -1241,6 +1242,26 @@ const actionLines = {
     toRequest: (v) => [v.key, v.speed],
     readValue: (c) => ({ slots: c }),
     done: (v) => `${v.key}: ${SPEED_NAMES[crewSpeedSchema.parse(v.speed)]}`,
+  },
+  "crew-level-reasoning": {
+    area: "intelligence",
+    tier: "asked",
+    change: "inf:models:level-reasoning:set",
+    current: "inf:models:slots",
+    value: z.strictObject({ slot: slotSchema, level: reasoningChoiceSchema.nullable() }),
+    // i18n-exempt: served only to the first mate
+    line: "Set default reasoning for Auto models in one crew level (premium: On demand, high: Hard, medium: Normal, low: Simple). Null restores its built-in value. Model choices stay in place.",
+    toRequest: (v) => [v.slot, v.level],
+    readValue: (c) => ({ defaults: (c as ModelSlotsView).levelReasoning }),
+    trailOf: ([key], result, before) => {
+      const slot = slotSchema.parse(key);
+      const from = (before as ModelSlotsView).levelReasoning?.[slot];
+      const to = (result as ModelSlotsView).levelReasoning?.[slot];
+      return from === to ? null : { slot, from, to };
+    },
+    settlesAs: ({ slot, from, to }) => ({ target: String(slot), from, to }),
+    done: (v) =>
+      `${levelName(slotSchema.parse(v.slot))}: ${englishOf(said("settingsLevelsDefaultReasoning", { reasoning: reasoningWordInEnglish({ level: reasoningChoiceSchema.parse(v.to) }) }))}`,
   },
   "crew-reasoning": {
     area: "intelligence",

@@ -1243,6 +1243,7 @@ export type FirstmateApi = SignInsApi & {
     /** Adds or removes one slot from an offering's membership; returns the refreshed view. */
     setSlotMembership: (key: string, slot: Slot, on: boolean) => Promise<ModelSlotsView>;
     setSpeed: (key: string, speed: CrewSpeed) => Promise<ModelSlotsView>;
+    setLevelReasoning: (slot: Slot, level: ReasoningChoice | null) => Promise<ModelSlotsView>;
     setReasoning: (
       key: string,
       slot: Slot,

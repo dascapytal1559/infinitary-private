@@ -7910,12 +7910,14 @@
 "settingsLevelsPickerNone" = "لا يوجد نموذج بهذا الاسم";
 "settingsLevelsPillNew" = "%1$@، جديد";
 "settingsLevelsPillRemove" = "إزالة %2$@ من %1$@";
+"settingsLevelsReasoning" = "الاستدلال الافتراضي";
 "settingsLevelsRemove" = "إزالة";
 "settingsLevelsRemoveAll" = "الإزالة من كل المستويات";
 "settingsLevelsRemoveAllLabel" = "إزالة %1$@ من كل المستويات";
 "settingsLevelsRemoveAllLine" = "يتوقف عن تولي %1$@ فورًا.";
 "settingsLevelsRemoveAllNone" = "ليس في أي مستوى.";
 "settingsLevelsRemoveFromLevelOnly" = "الإزالة من %1$@ فقط";
+"settingsLevelsRestoreReasoning" = "استعادة %1$@";
 "settingsLevelsTurnOff" = "إلغاء التثبيت";
 "settingsLevelsTurnOffLabel" = "إلغاء تثبيت %1$@";
 "settingsLevelsUsedAt" = "يتولى %1$@.";

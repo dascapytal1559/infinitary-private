@@ -1306,6 +1306,11 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
       return services.slots.view();
     },
 
+    "inf:models:level-reasoning:set": (slot, level) => {
+      services.slots.setLevelReasoning(slot, level);
+      emit("inf:models:changed", { ok: true });
+      return services.slots.view();
+    },
     "inf:models:reasoning:set": (key, slot, level) => {
       services.slots.setReasoning(key, slot, level);
       emit("inf:models:changed", { ok: true });

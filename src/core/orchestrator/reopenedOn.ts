@@ -1,8 +1,25 @@
-import { levelDefaultReasoning } from "@shared/routingPolicy";
+import type { Slot } from "@shared/modelSlots";
+import { levelDefaultReasoning, type WorkShape } from "@shared/routingPolicy";
+import type { Router } from "../routing/router";
 import type { TaskRecord } from "../storage/taskRecords";
 import type { CrewCore } from "./crewCore";
 import type { CrewmateSpec } from "./crewSession";
 import { type ConversationLevel, keptLevel } from "./repairLane";
+
+/** Quick applies after capping, and only to inherited effort, even when a choice equals the default. */
+export function crewEffort(
+  router: Pick<Router, "reasoningChoice" | "levelReasoning"> | undefined,
+  model: { provider: string; id: string },
+  slot: Slot,
+  shape: Pick<WorkShape, "override_reasoning" | "rigor"> | null | undefined,
+  quick = shape?.rigor === "quick",
+) {
+  const chosen = shape?.override_reasoning ?? router?.reasoningChoice?.(model, slot);
+  return {
+    thinkingLevel: chosen ?? router?.levelReasoning?.(slot) ?? levelDefaultReasoning(slot),
+    ...(quick && !chosen ? { quick: true as const } : {}),
+  };
+}
 
 /**
  * What a reopen asks for (INF-1272): the model of the task's newest
@@ -37,12 +54,9 @@ export function reopenedOn(
     };
   const routed = core.options.router?.servedChoice(record.id);
   if (!routed) return {};
-  const chosen = named ?? core.options.router?.reasoningChoice(routed.model, routed.slot);
   return {
     model: routed.model,
-    thinkingLevel: chosen ?? levelDefaultReasoning(routed.slot),
-    // As its start did: Quick care opens a rung lower unless an effort was chosen.
-    ...(record.shape?.rigor === "quick" && !chosen ? { quick: true } : {}),
+    ...crewEffort(core.options.router, routed.model, routed.slot, record.shape),
   };
 }
 

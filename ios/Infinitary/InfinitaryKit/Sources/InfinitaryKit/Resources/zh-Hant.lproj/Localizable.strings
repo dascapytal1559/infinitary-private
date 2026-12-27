@@ -7910,12 +7910,14 @@
 "settingsLevelsPickerNone" = "沒有這個名稱的模型";
 "settingsLevelsPillNew" = "%1$@，新";
 "settingsLevelsPillRemove" = "從 %1$@ 移除 %2$@";
+"settingsLevelsReasoning" = "預設推理";
 "settingsLevelsRemove" = "移除";
 "settingsLevelsRemoveAll" = "從所有等級移除";
 "settingsLevelsRemoveAllLabel" = "從所有等級移除 %1$@";
 "settingsLevelsRemoveAllLine" = "立即停止處理%1$@。";
 "settingsLevelsRemoveAllNone" = "它不在任何等級中。";
 "settingsLevelsRemoveFromLevelOnly" = "只從 %1$@ 移除";
+"settingsLevelsRestoreReasoning" = "還原為%1$@";
 "settingsLevelsTurnOff" = "取消釘選";
 "settingsLevelsTurnOffLabel" = "取消釘選 %1$@";
 "settingsLevelsUsedAt" = "處理%1$@。";

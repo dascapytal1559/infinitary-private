@@ -115,6 +115,7 @@ export const modelSlotsStateSchema = z.object({
   seen: z.array(z.string()),
   /** Choices survive membership changes; absent means inherit. */
   reasoning: reasoningOverridesSchema.optional(),
+  levelReasoning: z.partialRecord(slotSchema, reasoningChoiceSchema).optional(),
   /** Per offering, shared by every account; absent means Standard. */
   speed: z.record(z.string(), crewSpeedSchema).optional(),
   /**
@@ -498,6 +499,8 @@ export const slotModelViewSchema = z.object({
 export type SlotModelView = z.infer<typeof slotModelViewSchema>;
 
 export const modelSlotsViewSchema = z.object({
+  /** Resolved defaults, including empty levels. An older home has no editor. */
+  levelReasoning: z.record(slotSchema, reasoningChoiceSchema).optional(),
   /** The listed rows (docs/model-lists.md): what the board shows. */
   models: z.array(slotModelViewSchema),
   /**

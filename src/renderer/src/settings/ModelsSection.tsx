@@ -13,6 +13,7 @@ import { DecisionsGroup } from "./DecisionsGroup";
 import { LiveVoiceGroup } from "./LiveVoiceGroup";
 import { ModelLevels } from "./ModelLevels";
 import { MODELS_WORDS } from "./modelsWords";
+import type { SaveLevelReasoning } from "./ReasoningControl";
 import { SECTION_GAP, SettingError } from "./settingRows";
 import { useFocusThroughSave } from "./useFocusThroughSave";
 
@@ -69,6 +70,7 @@ export function ModelsSection({
   onSaveRouting,
   routingError,
   onSetSlotMembership,
+  onSetLevelReasoning,
   onSetReasoning,
   onSetSpeed,
   onResetSlots,
@@ -101,6 +103,7 @@ export function ModelsSection({
    */
   onSetSlotMembership: (key: string, slot: Slot, on: boolean) => Promise<boolean>;
   onSetSpeed?: (key: string, speed: CrewSpeed) => Promise<boolean>;
+  onSetLevelReasoning?: SaveLevelReasoning;
   onSetReasoning?: (key: string, slot: Slot, value: ReasoningPick | null) => Promise<boolean>;
   onResetSlots: () => void;
   /** The row, never a key. */
@@ -269,6 +272,8 @@ export function ModelsSection({
             isPinned={isPinned}
             onTogglePin={togglePin}
             onSetSlotMembership={onSetSlotMembership}
+            levelReasoning={slots?.levelReasoning}
+            onSetLevelReasoning={onSetLevelReasoning}
             onSetReasoning={onSetReasoning}
             onSetSpeed={onSetSpeed}
           />
