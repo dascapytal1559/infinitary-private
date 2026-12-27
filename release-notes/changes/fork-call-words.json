@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "fork-call-words",
+      "kind": "improvement",
+      "title": "Call words",
+      "body": "Every settled word from both sides of a call is kept on the computer where your first mate lives, listed in Conversation and deletable there.",
+      "area": "fork",
+      "noPicture": "A fork build's note shows no pictures.",
+      "noDocsSite": "This fork publishes no help site.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

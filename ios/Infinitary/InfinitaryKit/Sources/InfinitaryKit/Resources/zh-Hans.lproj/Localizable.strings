@@ -9742,6 +9742,15 @@
 "shellCommandSearchNoMatch" = "没有匹配项";
 "shellComposerNoticeDismiss" = "关闭提示";
 "shellConversationAnswered" = "已回答";
+"shellConversationCall" = "通话";
+"shellConversationCallCutOff" = "被打断";
+"shellConversationCallDelete" = "删除";
+"shellConversationCallDeleteAsk" = "删除这次通话的话语？";
+"shellConversationCallDeleteFailed" = "无法删除这次通话。";
+"shellConversationCallKeep" = "保留";
+"shellConversationCallUnread" = "无法读取这次通话的话语。";
+"shellConversationCallVoice" = "语音";
+"shellConversationCallYou" = "你";
 "shellConversationCards" = "卡片";
 "shellConversationChose" = "选择了“%1$@”";
 "shellConversationCrewmate" = "船员";

@@ -10795,6 +10795,15 @@
     <string name="shellCommandSearchNoMatch">沒有符合的項目</string>
     <string name="shellComposerNoticeDismiss">關閉通知</string>
     <string name="shellConversationAnswered">已回答</string>
+    <string name="shellConversationCall">通話</string>
+    <string name="shellConversationCallCutOff">被打斷</string>
+    <string name="shellConversationCallDelete">刪除</string>
+    <string name="shellConversationCallDeleteAsk">刪除這次通話的話語？</string>
+    <string name="shellConversationCallDeleteFailed">無法刪除這次通話。</string>
+    <string name="shellConversationCallKeep">保留</string>
+    <string name="shellConversationCallUnread">無法讀取這次通話的話語。</string>
+    <string name="shellConversationCallVoice">語音</string>
+    <string name="shellConversationCallYou">你</string>
     <string name="shellConversationCards">卡片</string>
     <string name="shellConversationChose">選擇了「%1$s」</string>
     <string name="shellConversationCrewmate">船員</string>

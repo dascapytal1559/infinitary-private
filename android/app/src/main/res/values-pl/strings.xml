@@ -11845,6 +11845,15 @@
     <string name="shellCommandSearchNoMatch">Brak wyników</string>
     <string name="shellComposerNoticeDismiss">Zamknij powiadomienie</string>
     <string name="shellConversationAnswered">Odpowiedziano</string>
+    <string name="shellConversationCall">Połączenie</string>
+    <string name="shellConversationCallCutOff">Przerwane</string>
+    <string name="shellConversationCallDelete">Usuń</string>
+    <string name="shellConversationCallDeleteAsk">Usunąć słowa z tego połączenia?</string>
+    <string name="shellConversationCallDeleteFailed">Nie udało się usunąć połączenia.</string>
+    <string name="shellConversationCallKeep">Zachowaj</string>
+    <string name="shellConversationCallUnread">Nie udało się odczytać słów z tego połączenia.</string>
+    <string name="shellConversationCallVoice">Głos</string>
+    <string name="shellConversationCallYou">Ty</string>
     <string name="shellConversationCards">Karty</string>
     <string name="shellConversationChose">Wybrano „%1$s”</string>
     <string name="shellConversationCrewmate">Członek załogi</string>

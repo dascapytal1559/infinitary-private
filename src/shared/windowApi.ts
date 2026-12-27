@@ -371,7 +371,7 @@ export type FirstmateApi = SignInsApi & {
     takeBack: (askId: string) => Promise<TakeBackResult>;
     /** One picture the captain sent, by a view shape's `sent` owner and its number from 1. */
     sentPicture: (owner: SentPictureOwner, number: number) => Promise<SentPictureRead>;
-  };
+  } & import("./callWords").CallWordsApi;
   task: {
     abort: (taskId: string) => Promise<{ ok: true }>;
     delete: (taskId: string) => Promise<{ ok: true }>;

@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { sentPictureOwnerSchema, sentPictureReadSchema } from "../attachments";
 import { batchAnswerSchema, batchControlSchema, batchesViewSchema } from "../batches";
+import { callIdSchema, keptCallPieceSchema, keptCallSchema } from "../callWords";
 import { cardNotesSchema } from "../cardNotes";
 import {
   CARD_REPLY_MAX_CHARS,
@@ -135,6 +136,29 @@ export const talkChannels = {
     reach: "views",
     request: z.tuple([conversationPageRequestSchema.optional()]),
     response: conversationPageSchema,
+  },
+  // This fork's own (FORK.md, "Call words"): the calls that left words, the
+  // words of one, and Delete (docs/live-voice/kept-words.md).
+  "inf:calls:list": {
+    effect: "read",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([]),
+    response: z.object({ calls: z.array(keptCallSchema) }),
+  },
+  "inf:calls:words": {
+    effect: "read",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([callIdSchema]),
+    response: z.object({ pieces: z.array(keptCallPieceSchema) }),
+  },
+  "inf:calls:delete": {
+    effect: "change",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([callIdSchema]),
+    response: okSchema,
   },
   // One picture the captain sent (docs/composer.md, "Pictures you sent"):
   // the record that sent it, from a view shape's `sent`, and its number from

@@ -9742,6 +9742,15 @@
 "shellCommandSearchNoMatch" = "Nenhum resultado";
 "shellComposerNoticeDismiss" = "Dispensar aviso";
 "shellConversationAnswered" = "Respondidos";
+"shellConversationCall" = "Ligação";
+"shellConversationCallCutOff" = "Interrompida";
+"shellConversationCallDelete" = "Excluir";
+"shellConversationCallDeleteAsk" = "Excluir as palavras desta ligação?";
+"shellConversationCallDeleteFailed" = "Não foi possível excluir a ligação.";
+"shellConversationCallKeep" = "Manter";
+"shellConversationCallUnread" = "Não foi possível ler as palavras desta ligação.";
+"shellConversationCallVoice" = "Voz";
+"shellConversationCallYou" = "Você";
 "shellConversationCards" = "Cartões";
 "shellConversationChose" = "Escolheu “%1$@”";
 "shellConversationCrewmate" = "Tripulante";

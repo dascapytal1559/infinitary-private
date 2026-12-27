@@ -10795,6 +10795,15 @@
     <string name="shellCommandSearchNoMatch">一致する項目がありません</string>
     <string name="shellComposerNoticeDismiss">お知らせを閉じる</string>
     <string name="shellConversationAnswered">回答済み</string>
+    <string name="shellConversationCall">通話</string>
+    <string name="shellConversationCallCutOff">中断</string>
+    <string name="shellConversationCallDelete">削除</string>
+    <string name="shellConversationCallDeleteAsk">この通話の発言を削除しますか？</string>
+    <string name="shellConversationCallDeleteFailed">通話を削除できませんでした。</string>
+    <string name="shellConversationCallKeep">残す</string>
+    <string name="shellConversationCallUnread">この通話の発言を読み込めませんでした。</string>
+    <string name="shellConversationCallVoice">音声</string>
+    <string name="shellConversationCallYou">あなた</string>
     <string name="shellConversationCards">カード</string>
     <string name="shellConversationChose">「%1$s」を選択</string>
     <string name="shellConversationCrewmate">乗組員</string>

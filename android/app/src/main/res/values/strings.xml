@@ -11145,6 +11145,15 @@
     <string name="shellCommandSearchNoMatch">No matches</string>
     <string name="shellComposerNoticeDismiss">Dismiss notice</string>
     <string name="shellConversationAnswered">Answered</string>
+    <string name="shellConversationCall">Call</string>
+    <string name="shellConversationCallCutOff">Cut off</string>
+    <string name="shellConversationCallDelete">Delete</string>
+    <string name="shellConversationCallDeleteAsk">Delete this call’s words?</string>
+    <string name="shellConversationCallDeleteFailed">The call could not be deleted.</string>
+    <string name="shellConversationCallKeep">Keep</string>
+    <string name="shellConversationCallUnread">This call’s words could not be read.</string>
+    <string name="shellConversationCallVoice">Voice</string>
+    <string name="shellConversationCallYou">You</string>
     <string name="shellConversationCards">Cards</string>
     <string name="shellConversationChose">Chose “%1$s”</string>
     <string name="shellConversationCrewmate">Crewmate</string>

@@ -12545,6 +12545,15 @@
     <string name="shellCommandSearchNoMatch">لا توجد نتائج</string>
     <string name="shellComposerNoticeDismiss">إغلاق التنبيه</string>
     <string name="shellConversationAnswered">تمت الإجابة</string>
+    <string name="shellConversationCall">مكالمة</string>
+    <string name="shellConversationCallCutOff">قوطع</string>
+    <string name="shellConversationCallDelete">حذف</string>
+    <string name="shellConversationCallDeleteAsk">أتريد حذف كلمات هذه المكالمة؟</string>
+    <string name="shellConversationCallDeleteFailed">تعذّر حذف المكالمة.</string>
+    <string name="shellConversationCallKeep">إبقاء</string>
+    <string name="shellConversationCallUnread">تعذّرت قراءة كلمات هذه المكالمة.</string>
+    <string name="shellConversationCallVoice">الصوت</string>
+    <string name="shellConversationCallYou">أنت</string>
     <string name="shellConversationCards">البطاقات</string>
     <string name="shellConversationChose">اخترت «%1$s»</string>
     <string name="shellConversationCrewmate">فرد الطاقم</string>

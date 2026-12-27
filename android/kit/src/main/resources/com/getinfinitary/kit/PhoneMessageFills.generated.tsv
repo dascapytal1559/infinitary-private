@@ -10091,6 +10091,15 @@ shellCommandSearchList
 shellCommandSearchNoMatch		
 shellComposerNoticeDismiss		
 shellConversationAnswered		
+shellConversationCall		
+shellConversationCallCutOff		
+shellConversationCallDelete		
+shellConversationCallDeleteAsk		
+shellConversationCallDeleteFailed		
+shellConversationCallKeep		
+shellConversationCallUnread		
+shellConversationCallVoice		
+shellConversationCallYou		
 shellConversationCards		
 shellConversationChose	label	
 shellConversationCrewmate		

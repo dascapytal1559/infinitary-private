@@ -31,6 +31,7 @@ import type { UsageWrapped, UsageWrappedQuery } from "@shared/usageWrapped";
 import type { AxiChannel } from "./axi/channel";
 import type { Batches } from "./batches/batches";
 import type { Calls } from "./call/calls";
+import type { CallWords } from "./call/callWords";
 import type { LiveVoiceModels } from "./call/liveVoiceModels";
 import type { VoiceSamples } from "./call/voiceSamples";
 import type { CardLinkInput } from "./cardLinks/cardLinkInput";
@@ -466,6 +467,8 @@ export type CoreServices = {
   liveVoice: LiveVoiceModels;
   voiceSamples: VoiceSamples;
   calls: Calls;
+  /** This fork's kept call words (FORK.md, "Call words"). */
+  callWords: CallWords;
   /** The crew's pictures from a Codex plan and the Image generation list (docs/image-generation.md). */
   images: HomeImages;
   /** This computer's administrator policy (docs/managed-policy.md). */

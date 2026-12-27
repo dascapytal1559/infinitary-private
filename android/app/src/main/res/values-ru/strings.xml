@@ -11845,6 +11845,15 @@
     <string name="shellCommandSearchNoMatch">Ничего не найдено</string>
     <string name="shellComposerNoticeDismiss">Закрыть уведомление</string>
     <string name="shellConversationAnswered">Отвечено</string>
+    <string name="shellConversationCall">Звонок</string>
+    <string name="shellConversationCallCutOff">Прервано</string>
+    <string name="shellConversationCallDelete">Удалить</string>
+    <string name="shellConversationCallDeleteAsk">Удалить слова этого звонка?</string>
+    <string name="shellConversationCallDeleteFailed">Не удалось удалить звонок.</string>
+    <string name="shellConversationCallKeep">Оставить</string>
+    <string name="shellConversationCallUnread">Не удалось прочитать слова этого звонка.</string>
+    <string name="shellConversationCallVoice">Голос</string>
+    <string name="shellConversationCallYou">Вы</string>
     <string name="shellConversationCards">Карточки</string>
     <string name="shellConversationChose">Выбрано «%1$s»</string>
     <string name="shellConversationCrewmate">Член экипажа</string>

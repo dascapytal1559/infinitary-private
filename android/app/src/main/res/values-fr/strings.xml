@@ -11495,6 +11495,15 @@
     <string name="shellCommandSearchNoMatch">Aucun résultat</string>
     <string name="shellComposerNoticeDismiss">Ignorer l’avis</string>
     <string name="shellConversationAnswered">Réponse donnée</string>
+    <string name="shellConversationCall">Appel</string>
+    <string name="shellConversationCallCutOff">Coupé</string>
+    <string name="shellConversationCallDelete">Supprimer</string>
+    <string name="shellConversationCallDeleteAsk">Supprimer les paroles de cet appel ?</string>
+    <string name="shellConversationCallDeleteFailed">Impossible de supprimer l’appel.</string>
+    <string name="shellConversationCallKeep">Garder</string>
+    <string name="shellConversationCallUnread">Impossible de lire les paroles de cet appel.</string>
+    <string name="shellConversationCallVoice">Voix</string>
+    <string name="shellConversationCallYou">Vous</string>
     <string name="shellConversationCards">Cartes</string>
     <string name="shellConversationChose">Choix : « %1$s »</string>
     <string name="shellConversationCrewmate">Équipier</string>

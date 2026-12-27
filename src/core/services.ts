@@ -15,6 +15,7 @@ import { initAttachmentsDir } from "./attachments";
 import { afterDueTimers, recoverAtBoot, sweepAtBoot } from "./bootRecovery";
 import { startHomeBrowsers } from "./browser/homeBrowsers";
 import { openTaskChannel } from "./browser/homeTaskBrowsers";
+import { CallWords } from "./call/callWords";
 import { openHomeCalls } from "./call/homeCalls";
 import { homeCallCardDoors } from "./call/homeCardActs";
 import { startHomeCardLinks } from "./cardLinks/homeCardLinks";
@@ -1361,7 +1362,9 @@ async function buildServices(
   notifyFirstmate = (wake, origin) => firstmate.notifyOp(wake, origin);
   homePersonal.attachFirstmate((wake) => firstmate.notifyOp(wake, "agent"));
   // A call with the first mate (docs/live-voice.md): its voice, its key and its bridge to the turn.
+  const callWords = new CallWords(db, () => emit("inf:calls:changed", {}));
   const { liveVoice, voiceSamples, calls } = openHomeCalls({
+    words: callWords,
     build: host.app,
     settings,
     keys: integrationKeys,
@@ -1796,6 +1799,7 @@ async function buildServices(
     liveVoice,
     voiceSamples,
     calls,
+    callWords,
     images,
     forgeChanges: forges.changes,
     homeForges: forges,

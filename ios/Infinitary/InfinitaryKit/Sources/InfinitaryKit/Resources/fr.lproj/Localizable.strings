@@ -9742,6 +9742,15 @@
 "shellCommandSearchNoMatch" = "Aucun résultat";
 "shellComposerNoticeDismiss" = "Ignorer l’avis";
 "shellConversationAnswered" = "Réponse donnée";
+"shellConversationCall" = "Appel";
+"shellConversationCallCutOff" = "Coupé";
+"shellConversationCallDelete" = "Supprimer";
+"shellConversationCallDeleteAsk" = "Supprimer les paroles de cet appel ?";
+"shellConversationCallDeleteFailed" = "Impossible de supprimer l’appel.";
+"shellConversationCallKeep" = "Garder";
+"shellConversationCallUnread" = "Impossible de lire les paroles de cet appel.";
+"shellConversationCallVoice" = "Voix";
+"shellConversationCallYou" = "Vous";
 "shellConversationCards" = "Cartes";
 "shellConversationChose" = "Choix : « %1$@ »";
 "shellConversationCrewmate" = "Équipier";

@@ -11495,6 +11495,15 @@
     <string name="shellCommandSearchNoMatch">Nenhum resultado</string>
     <string name="shellComposerNoticeDismiss">Dispensar aviso</string>
     <string name="shellConversationAnswered">Respondidos</string>
+    <string name="shellConversationCall">Ligação</string>
+    <string name="shellConversationCallCutOff">Interrompida</string>
+    <string name="shellConversationCallDelete">Excluir</string>
+    <string name="shellConversationCallDeleteAsk">Excluir as palavras desta ligação?</string>
+    <string name="shellConversationCallDeleteFailed">Não foi possível excluir a ligação.</string>
+    <string name="shellConversationCallKeep">Manter</string>
+    <string name="shellConversationCallUnread">Não foi possível ler as palavras desta ligação.</string>
+    <string name="shellConversationCallVoice">Voz</string>
+    <string name="shellConversationCallYou">Você</string>
     <string name="shellConversationCards">Cartões</string>
     <string name="shellConversationChose">Escolheu “%1$s”</string>
     <string name="shellConversationCrewmate">Tripulante</string>

@@ -147,6 +147,14 @@ export class CallTurns {
     return this.turns.map(snapshot);
   }
 
+  /** A turn's words whole, uncut, for the record (`callWords.ts`), with the reply standing in it. */
+  keptTurn(
+    key: string,
+  ): { words: readonly Readonly<CallTurnWord>[]; reply: string | undefined } | undefined {
+    const turn = this.byKey(key);
+    return turn ? { words: turn.words, reply: turn.voice?.reply } : undefined;
+  }
+
   /** The key of the turn holding request `id`. */
   turnOf(id: string): string | undefined {
     return this.turns.find((turn) => turn.requests.some((request) => request.id === id))?.key;
@@ -647,6 +655,13 @@ export class ReplyClock {
     }
     this.start(at, events).tail = text;
     events.push({ at, kind: "said", text });
+    return events;
+  }
+
+  /** Words still waiting for their reply's audio begin it now, as at the call's end. */
+  flush(at: number): CallTurnEvent[] {
+    const events = this.pass(at);
+    if (this.held.length > 0) this.own(at, events);
     return events;
   }
 

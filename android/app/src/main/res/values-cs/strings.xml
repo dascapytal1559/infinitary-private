@@ -11845,6 +11845,15 @@
     <string name="shellCommandSearchNoMatch">Žádné shody</string>
     <string name="shellComposerNoticeDismiss">Zavřít upozornění</string>
     <string name="shellConversationAnswered">Zodpovězeno</string>
+    <string name="shellConversationCall">Hovor</string>
+    <string name="shellConversationCallCutOff">Přerušeno</string>
+    <string name="shellConversationCallDelete">Smazat</string>
+    <string name="shellConversationCallDeleteAsk">Smazat slova tohoto hovoru?</string>
+    <string name="shellConversationCallDeleteFailed">Hovor se nepodařilo smazat.</string>
+    <string name="shellConversationCallKeep">Ponechat</string>
+    <string name="shellConversationCallUnread">Slova tohoto hovoru se nepodařilo načíst.</string>
+    <string name="shellConversationCallVoice">Hlas</string>
+    <string name="shellConversationCallYou">Vy</string>
     <string name="shellConversationCards">Karty</string>
     <string name="shellConversationChose">Zvoleno „%1$s“</string>
     <string name="shellConversationCrewmate">Člen posádky</string>

@@ -132,6 +132,9 @@ const PUSHES: Record<Exclude<CorePushChannel, "inf:event">, ReadApi["onPush"]> =
   // Added panels and runbooks: no read names it; their rows in Settings subscribe directly.
   "inf:settings:added:changed": (_channel, listener) =>
     window.infinitary.settings.onAddedChange(() => listener({})),
+  // No read names it; the conversation subscribes directly.
+  "inf:calls:changed": (_channel, listener) =>
+    window.infinitary.conversation.onCalls(() => listener({})),
   "inf:secrets:changed": (_channel, listener) =>
     window.infinitary.secrets.onChange(() => listener({})),
   // A computer's own sign-ins (docs/helper.md, "Its own sign-ins"): no read

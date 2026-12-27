@@ -247,7 +247,7 @@ any other keeps hearing exactly today's pushes,
 `words` included.
 Every window and phone app draws the turns ("The words" above); one from before them draws captions from the `words` pushes.
 A spoken request's message keeps its turn's key (`callTurn` on `captain_asks.call_turn`, the `user_turn` event, the last round and the conversation round), so the record can show one turn's spoken messages together; a message saved before reads with none.
-The turns stay in the first mate's computer's memory for the call and go with it.
+The turns stay in the first mate's computer's memory for the call and go with it; their words are kept past it ([`live-voice/kept-words.md`](live-voice/kept-words.md)).
 
 `scripts/live-voice-replay.ts` hears through the shipped speech detector, waits past the quiet stretch once before its first request so a closed session reopens on speech, listens for turns, and keeps each turn push and each audio push's reply in a turns log on its protocol log's clock.
 
@@ -729,10 +729,11 @@ one that ends while its sound opens included.
 ## The record and usage
 
 The person's spoken words reach the record as the messages the first mate answers, marked spoken; the first mate's replies are its own replies.
-The provider's transcript of the call stays in memory for the call's turns,
+The provider's transcript of the call also fills the call's turns,
 the first mate's computer's and the window's or phone's,
-and goes with the call;
-the last turns drawn go once they dissolve ("The words").
+which stay in memory for the call;
+the last turns drawn go once they dissolve ("The words"),
+and the words themselves are kept ([`live-voice/kept-words.md`](live-voice/kept-words.md)).
 A call's tokens land in usage with the task id `live-voice-call`, and a test call's with `live-voice-check`, on the account the call used or as Google's model, so both count as other work (`docs/usage.md`).
 Usage holds only what the provider reports: a call's minutes are not recorded, and a provider that reports no tokens, as Grok Voice does, leaves nothing in usage.
 

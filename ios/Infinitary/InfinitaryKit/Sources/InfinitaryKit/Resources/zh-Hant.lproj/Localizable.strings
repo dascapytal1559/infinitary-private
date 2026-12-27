@@ -9742,6 +9742,15 @@
 "shellCommandSearchNoMatch" = "沒有符合的項目";
 "shellComposerNoticeDismiss" = "關閉通知";
 "shellConversationAnswered" = "已回答";
+"shellConversationCall" = "通話";
+"shellConversationCallCutOff" = "被打斷";
+"shellConversationCallDelete" = "刪除";
+"shellConversationCallDeleteAsk" = "刪除這次通話的話語？";
+"shellConversationCallDeleteFailed" = "無法刪除這次通話。";
+"shellConversationCallKeep" = "保留";
+"shellConversationCallUnread" = "無法讀取這次通話的話語。";
+"shellConversationCallVoice" = "語音";
+"shellConversationCallYou" = "你";
 "shellConversationCards" = "卡片";
 "shellConversationChose" = "選擇了「%1$@」";
 "shellConversationCrewmate" = "船員";

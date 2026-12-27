@@ -7,6 +7,7 @@ import {
   repairMovedTaskFolders,
   repairMovedTaskFoldersOffThread,
 } from "../folderMove/taskFolders";
+import { createCallWordsTable } from "./callWordsTable";
 import {
   addCardAfterMerge,
   addCardAnswerer,
@@ -315,6 +316,7 @@ function migrate(db: AppDatabase, throughVersion?: number, deferQueryIndexes = f
     // The fork's own table, made outside the ledger and before the views
     // are reconciled, since `v_computer_readings_v1` reads it once it exists.
     createComputerReadingsTable(db);
+    createCallWordsTable(db);
     addForkCardColumns(db);
   }
   // The one place the views are built, on every open: a quit between

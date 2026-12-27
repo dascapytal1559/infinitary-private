@@ -286,3 +286,89 @@
   margin-bottom: var(--space-3);
   text-align: center;
 }
+
+/* One call's words (docs/live-voice/kept-words.md): a folded line. */
+.conversation-call {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+  border: 1px solid var(--line-1);
+  border-radius: var(--radius-m);
+  background: var(--bg-2);
+}
+.conversation-call-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border: 0;
+  border-radius: var(--radius-m);
+  background: none;
+  color: var(--fg-1);
+  font-family: var(--font-ui);
+  font-size: var(--text-sm);
+  text-align: start;
+  cursor: pointer;
+}
+.conversation-call-head:hover {
+  background: var(--bg-3);
+}
+.conversation-call-chevron {
+  color: var(--fg-3);
+}
+.conversation-call-head[aria-expanded="true"] .conversation-call-chevron {
+  transform: rotate(90deg);
+}
+[dir="rtl"] .conversation-call-head[aria-expanded="false"] .conversation-call-chevron {
+  transform: scaleX(-1);
+}
+.conversation-call-fact {
+  margin-inline-start: auto;
+  color: var(--fg-3);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+}
+.conversation-call-words {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0 var(--space-3);
+  list-style: none;
+}
+.conversation-call-words li {
+  display: grid;
+  grid-template-columns: max-content minmax(3.5em, max-content) minmax(0, 1fr);
+  align-items: baseline;
+  column-gap: var(--space-3);
+  font-size: var(--text-sm);
+  line-height: var(--leading-body);
+}
+.conversation-call-at,
+.conversation-call-who {
+  color: var(--fg-3);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+}
+.conversation-call-said {
+  color: var(--fg-1);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  user-select: text;
+}
+.conversation-call-cut {
+  margin-inline-start: var(--space-2);
+  color: var(--fg-3);
+  font-size: var(--text-xs);
+}
+.conversation-call-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-2);
+  padding: 0 var(--space-3) var(--space-2);
+  color: var(--fg-2);
+  font-size: var(--text-sm);
+}

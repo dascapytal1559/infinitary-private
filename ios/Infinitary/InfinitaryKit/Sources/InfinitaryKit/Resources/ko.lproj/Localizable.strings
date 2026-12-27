@@ -9742,6 +9742,15 @@
 "shellCommandSearchNoMatch" = "일치하는 항목 없음";
 "shellComposerNoticeDismiss" = "알림 닫기";
 "shellConversationAnswered" = "답변함";
+"shellConversationCall" = "통화";
+"shellConversationCallCutOff" = "끊김";
+"shellConversationCallDelete" = "삭제";
+"shellConversationCallDeleteAsk" = "이 통화의 말을 삭제할까요?";
+"shellConversationCallDeleteFailed" = "통화를 삭제하지 못했습니다.";
+"shellConversationCallKeep" = "유지";
+"shellConversationCallUnread" = "이 통화의 말을 읽지 못했습니다.";
+"shellConversationCallVoice" = "음성";
+"shellConversationCallYou" = "나";
 "shellConversationCards" = "카드";
 "shellConversationChose" = "“%1$@” 선택";
 "shellConversationCrewmate" = "선원";

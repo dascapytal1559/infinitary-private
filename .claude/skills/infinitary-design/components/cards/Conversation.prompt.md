@@ -27,6 +27,10 @@ Oldest at the top, the newest at the foot, the body scrolled to the foot on open
 - **A card tile.**
   Before each act on a card: a button with a 1 px `--line-1` border, `--radius-m`, `--bg-2` fill (`--bg-3` and `--line-2` on hover), padding `--space-2` by `--space-3`, the card's kind chip, its title cut with an ellipsis, and its task's key in mono `--fg-3`.
   A press of a card's button follows as the captain's bubble, "Chose “Approve and build”"; a line typed under it follows as their bubble, then the author's first answer: the first mate beside its mark, a crewmate after a mono "Crewmate" label.
+- **A call's line.**
+  One row where the call ended, in a 1 px `--line-1` border, `--radius-m`, `--bg-2` fill: a chevron that turns as it opens, the voice mark, "Call", and at the far end its start time and length in mono `--text-xs` `--fg-3`.
+  Opened, both sides in order, each a row of its time in the call (mono, `--fg-3`), "You" or "Voice" (mono, `--fg-3`) and the words (`--text-sm`, `--fg-1`), a cut reply marked "Cut off" after its words; then a ghost Delete at the far end, which turns into its question with a danger Delete and a secondary Keep, the keyboard on Keep.
+  The row under a call's line says its time again.
 - Rounds are `--space-5` apart; the parts of a round `--space-2`.
 
 ## Cards

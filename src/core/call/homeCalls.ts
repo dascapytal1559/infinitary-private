@@ -41,6 +41,7 @@ export function openHomeCalls(input: {
     "list" | "connectedSync" | "openAiVoiceAccounts" | "openAiVoiceSocket" | "openAiVoiceMiss"
   >;
   bindAccount(accountId: string, providerId: string): Promise<SessionBinding>;
+  words: NonNullable<CallsOptions["words"]>;
   firstMate: () => CallFirstMate;
   card(cardId: string): Card | undefined;
   /** The cards a call's voice can bring up (`callCards.ts`). */
@@ -141,6 +142,7 @@ export function openHomeCalls(input: {
     onEvent: input.onEvent,
     recordUsage: input.recordUsage,
     traces: buildCallTraces(tracesDir, input.build.version),
+    words: input.words,
   });
   return { liveVoice, voiceSamples, calls };
 }

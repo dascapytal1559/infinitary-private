@@ -46,6 +46,7 @@ import { type CallCard, CallCardHandles, callCardsText, weighGoTo } from "./call
 import { CallSectionHandles } from "./callSections";
 import { type CallTrace, type CallTraces, NO_TRACES } from "./callTrace";
 import { type CallTurnEvent, CallTurns, ReplyClock } from "./callTurns";
+import { type CallRecorder, type CallWords, NO_RECORDER } from "./callWords";
 import { cardNoteOf } from "./cardNote";
 import { type LiveVoiceModels, NoVoice, type OpenedVoice } from "./liveVoiceModels";
 import {
@@ -166,6 +167,8 @@ export type CallsOptions = {
   moveWaitMs?: number;
   /** Where each call writes its start's trace (`callTrace.ts`); none when absent. */
   traces?: CallTraces;
+  /** Keeps each call's words (`callWords.ts`); none when absent. */
+  words?: Pick<CallWords, "record">;
 };
 
 /**
@@ -218,6 +221,8 @@ type Call = {
   /** The call's turns (`callTurns.ts`), in memory for the call alone. */
   turns: CallTurns;
   replies: ReplyClock;
+  /** Keeps the turns' words past the call. */
+  words: CallRecorder;
   /** When the call started, which the turns' clock counts from. */
   startedAt: number;
   /** The wait for the next moment time alone changes a turn or ends a reply. */
@@ -281,6 +286,7 @@ export class Calls {
   async start(input: { cardId?: string }, listener: CallListener): Promise<CallStarted> {
     if (this.call && !this.call.ended) return { started: false, reason: "busy" };
     const id = randomUUID();
+    const startedAt = Date.now();
     const call: Call = {
       id,
       listener,
@@ -293,7 +299,8 @@ export class Calls {
       timers: new Map(),
       turns: new CallTurns(`${id}.`),
       replies: new ReplyClock(`${id}.`),
-      startedAt: Date.now(),
+      startedAt,
+      words: this.options.words?.record(id, startedAt) ?? NO_RECORDER,
       ended: false,
       unsubscribe: () => {},
       tick: 0,
@@ -416,7 +423,9 @@ export class Calls {
   /** Ends the call; `detail` is what its session's end said, which only the trace keeps. */
   private finish(call: Call, reason: CallEnd, detail?: VoiceClosedDetail): void {
     if (call.ended) return;
-    this.turn(call, [{ at: this.clock(call), kind: "end" }]);
+    const at = this.clock(call);
+    this.turn(call, [...call.replies.flush(at), { at, kind: "end" }]);
+    call.words.close(at);
     clearTimeout(call.turnTimer);
     call.ended = true;
     delete call.arm;
@@ -947,9 +956,16 @@ export class Calls {
    */
   private turn(call: Call, events: readonly CallTurnEvent[]): void {
     if (call.ended) return;
-    for (const event of events)
-      for (const turn of call.turns.step(event))
-        if (call.listener.turns) call.listener.hear({ kind: "turn", callId: call.id, turn });
+    for (const event of events) {
+      const changed = call.turns.step(event);
+      call.words.take(
+        event,
+        call.turns,
+        changed.map((turn) => turn.key),
+      );
+      if (call.listener.turns)
+        for (const turn of changed) call.listener.hear({ kind: "turn", callId: call.id, turn });
+    }
     clearTimeout(call.turnTimer);
     const times = [call.turns.deadline, call.replies.deadline].filter(
       (time): time is number => time !== undefined,

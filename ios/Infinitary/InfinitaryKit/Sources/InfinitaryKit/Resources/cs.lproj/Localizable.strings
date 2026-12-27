@@ -9742,6 +9742,15 @@
 "shellCommandSearchNoMatch" = "Žádné shody";
 "shellComposerNoticeDismiss" = "Zavřít upozornění";
 "shellConversationAnswered" = "Zodpovězeno";
+"shellConversationCall" = "Hovor";
+"shellConversationCallCutOff" = "Přerušeno";
+"shellConversationCallDelete" = "Smazat";
+"shellConversationCallDeleteAsk" = "Smazat slova tohoto hovoru?";
+"shellConversationCallDeleteFailed" = "Hovor se nepodařilo smazat.";
+"shellConversationCallKeep" = "Ponechat";
+"shellConversationCallUnread" = "Slova tohoto hovoru se nepodařilo načíst.";
+"shellConversationCallVoice" = "Hlas";
+"shellConversationCallYou" = "Vy";
 "shellConversationCards" = "Karty";
 "shellConversationChose" = "Zvoleno „%1$@“";
 "shellConversationCrewmate" = "Člen posádky";
