@@ -1,11 +1,11 @@
 import type { AccountView } from "@shared/accounts";
+import { claudePlaceName } from "@shared/claudeAccountPlaces";
 import type { InvokeResponse } from "@shared/ipc";
 import { CLAUDE_PROVIDER_ID } from "@shared/providers";
 import type { QuotaSnapshotView } from "@shared/quota";
 import type { DeviceSignIns } from "@shared/signIns";
 import { expect, test } from "vitest";
 import { page, userEvent } from "vitest/browser";
-import { panelSignInNames } from "../../src/core/quota/panelAccountLabels";
 import { fakeBridge } from "./bridge";
 import { shown, unansweredOf } from "./devicesTab";
 import { freshHome } from "./freshHome";
@@ -47,12 +47,18 @@ const IMAC: DeviceSignIns = {
   signIns: { providers: [], accounts: [THERE], quota: null },
 };
 
-/** The home's reading, with the names its own stamp lays on for the panels. */
+/**
+ * The home's reading, with the names it lists for the panels: its own accounts
+ * first, then a work computer's (`panelAccountLabels.test.ts` owns the order).
+ */
 const READING: QuotaSnapshotView = {
   generatedAt: "2026-12-28T00:00:00.000Z",
   fetchedAt: Date.parse("2026-12-28T00:00:00Z"),
   providers: [],
-  panelSignInNames: panelSignInNames([FLAGSHIP, SECOND], [THERE]),
+  panelSignInNames: [FLAGSHIP, SECOND, THERE].map(({ label }, place) => ({
+    signIn: label,
+    name: claudePlaceName(place),
+  })),
 };
 
 /** What a row's name area says, one entry for each line it is drawn on, from the top. */
