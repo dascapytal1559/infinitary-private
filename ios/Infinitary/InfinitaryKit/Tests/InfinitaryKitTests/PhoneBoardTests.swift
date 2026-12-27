@@ -57,7 +57,8 @@ struct PhoneBoardTests {
         let groups = try board(rows).groups
         #expect(groups["t-blocked"] == .queued)
         #expect(groups["t-ready"] == .waiting)
-        #expect(groups["t-deferred"] == .waiting)
+        // FORK.md, "Put-off steps read Backlog": upstream lists a step put off with Not now under Waiting on you.
+        #expect(groups["t-deferred"] == .backlog)
     }
 
     @Test func aHeldMergeCardPutAsideLeavesItsTaskOffWaitingOnYou() throws {
