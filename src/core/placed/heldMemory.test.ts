@@ -49,6 +49,8 @@ describe("the memory a task's programs hold", () => {
     const { machines } = machineHoldings(rows({ 700: 1030 * MIB }), new Map(), [
       { pid: 700, kind: "ios-simulator", taskIds: ["INF-1"] },
     ]);
-    expect(machines).toMatchObject([{ residentBytes: 15 * MIB, heldBytes: 1032 * MIB }]);
+    // Fork, INF-1036 ("Use upstream's reading"): a simulator's footprint stands for its
+    // resident memory too, which the heavy-run line adds back to its room.
+    expect(machines).toMatchObject([{ residentBytes: 1032 * MIB, heldBytes: 1032 * MIB }]);
   });
 });

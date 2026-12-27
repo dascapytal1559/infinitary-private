@@ -21,9 +21,9 @@ import type { DiskTaskFolders } from "./diskFolders";
 import type { VolumeRead } from "./diskVolumes";
 import { DiskWatch, type DiskWatchOptions } from "./diskWatch";
 import { type LineDisk, lineDiskOf } from "./lineDisk";
-import { readFootprints, readMachinePrograms } from "./machinePrograms";
+import { readMachinePrograms } from "./machinePrograms";
 import { tiedMachines } from "./machineTies";
-import { type Footprints, type MachineProgram, machineHoldings } from "./machineTrees";
+import { type MachineProgram, machineHoldings } from "./machineTrees";
 import {
   ProcessAttribution,
   type ProcessPass,
@@ -37,18 +37,9 @@ export type CpuWindow = { epoch: string; start: number; end: number };
 
 /**
  * Each program counted as a task's only through a machine that task alone ties
- * (`MachineProgram`), with the memory it holds: an iOS or iPadOS simulator's
- * programs by their physical footprint, other machines' by resident memory. A
- * simulator program the last footprint reading did not list counts nothing,
- * unless the latest read failed (`footprintsOf`).
+ * (`MachineProgram`), with the memory it holds (`machineHoldings`).
  */
 export type MachineMemory = ReadonlyMap<number, MachineProgram & { bytes: number }>;
-
-/**
- * How often, at most, the reading asks for footprints while a task ties a
- * simulator: top reads every program for about 0.6 seconds of processor time.
- */
-export const FOOTPRINT_READ_MS = 10_000;
 
 /**
  * `firstAt` is the wall-clock time the first reading began, which process births
@@ -67,8 +58,6 @@ export type ResourceSamplerOptions = {
   fseventsd?: () => Promise<FseventsdReading | undefined>;
   /** The machine programs and their open files (`readMachinePrograms`), given Linux's program names. */
   machines?: (names?: ReadonlyMap<number, string>) => Promise<Map<number, string[]> | null>;
-  /** Every program's physical footprint (`readFootprints`), read only while a task ties a simulator. */
-  footprints?: () => Promise<Map<number, number> | null>;
   /** Monotonic, so a clock correction cannot make an old reading new. */
   now?: () => number;
   wait?: (ms: number) => Promise<unknown>;
@@ -98,12 +87,6 @@ export class ResourceSampler {
   private pending: Promise<ResourceObservation> | undefined;
   private lastProcesses: ProcessReading[] | null = null;
   private lastMachines: MachineMemory | undefined;
-  /**
-   * The last footprint reading that succeeded, by program number and birth, so a
-   * reused number takes none; `at` is when the latest read was tried, and
-   * `failed` whether it failed.
-   */
-  private footprintsRead: { at: number; bytes: Footprints; failed: boolean } | undefined;
   private processWindow: ProcessWindow | undefined;
   private cpuWindow: CpuWindow | undefined;
   /** The last memory reading's owners, and when its programs were listed. */
@@ -283,58 +266,9 @@ export class ResourceSampler {
     );
     const tied = tiedMachines(machines, tasks);
     if (tied.length === 0) return none;
-    if (tied.some(({ kind }) => kind === "ios-simulator")) await this.readFootprints(rows);
-    const holdings = machineHoldings(rows, owners, tied, this.footprintsOf(rows));
+    const holdings = machineHoldings(rows, owners, tied);
     this.lastMachines = holdings.programs;
     return holdings;
-  }
-
-  /**
-   * Reads every program's footprint again once `FOOTPRINT_READ_MS` has passed
-   * since the last try, failed or not, so a top that times out under memory
-   * pressure is not asked again every sample.
-   */
-  private async readFootprints(rows: readonly ProcessReading[]): Promise<void> {
-    const now = (this.options.now ?? (() => performance.now()))();
-    if (this.footprintsRead && now - this.footprintsRead.at < FOOTPRINT_READ_MS) return;
-    const read = await (this.options.footprints ?? readFootprints)().catch(() => null);
-    if (!read) {
-      this.footprintsRead = {
-        at: now,
-        bytes: this.footprintsRead?.bytes ?? new Map(),
-        failed: true,
-      };
-      return;
-    }
-    this.footprintsRead = {
-      at: now,
-      failed: false,
-      bytes: new Map(
-        rows.flatMap((row) => {
-          const bytes = read.get(row.pid);
-          return bytes === undefined ? [] : [[row.pid, { started: row.started, bytes }] as const];
-        }),
-      ),
-    };
-  }
-
-  /**
-   * The footprints `machineHoldings` counts a simulator's programs by. After a
-   * failed read, a program the last good reading listed at its birth keeps that
-   * footprint and every other one counts its resident memory, so a simulator
-   * is never counted at nothing while top keeps failing, as it does most under
-   * the memory pressure its size matters to.
-   */
-  private footprintsOf(rows: readonly ProcessReading[]): Footprints | undefined {
-    const read = this.footprintsRead;
-    if (!read?.failed) return read?.bytes;
-    return new Map(
-      rows.map((row) => {
-        const last = read.bytes.get(row.pid);
-        const kept = last?.started === row.started ? last : undefined;
-        return [row.pid, kept ?? { started: row.started, bytes: row.residentBytes }] as const;
-      }),
-    );
   }
 
   private diskTasks(): readonly DiskTaskFolders[] {

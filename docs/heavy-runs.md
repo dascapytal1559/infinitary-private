@@ -263,7 +263,9 @@ The available-memory reading already lacks a running group's resident memory, so
 Resident memory comes from the same process-table reading and needs no processor window.
 A run's measured memory also counts each machine its task started during it ("A run's machines").
 A run with no measured memory reserves its declaration with nothing added back.
-This arithmetic keeps resident memory where the line reads what programs hold too, since resident memory is the figure the available-memory reading lacks.
+This arithmetic keeps resident memory where the line reads what programs hold too,
+since resident memory is the figure the available-memory reading lacks;
+a booted simulator's programs are the exception ("A run's machines").
 Memory a run uses outside its programs' resident memory,
 such as a local model server it did not start,
 compressed memory or memory the graphics chip filled,
@@ -512,10 +514,12 @@ A machine counts toward a run's measured memory, and so its peak, when its task 
 One born before every such run, such as a simulator kept booted from earlier work, counts for none, and so does one born after two or more of them, since nothing tells which run started it.
 Neither birth readable counts it for none.
 A booted iOS or iPadOS simulator runs hundreds of programs that each map the same shared libraries, so their summed resident memory counts those pages once a program: one idle iPhone 17 read 32 GiB summed resident memory, 11.2 GiB summed physical footprint, and freed about 7 to 8.5 GiB when it shut down.
-So a simulator's programs count by their physical footprint, which the reading takes from `top` at most once every `FOOTPRINT_READ_MS` (10 seconds) while a task ties a simulator, since top reads every program for about 0.6 seconds of processor time (`readFootprints`, `src/core/placed/machinePrograms.ts`).
-The memory reading's machine sizes and task shares count them from the same footprint reading ([helper.md](helper.md), "A task's machines").
-A program born since that footprint reading counts nothing until the next one; every other machine's programs count by resident memory.
-When top fails or times out, as it does most under memory pressure, each program keeps the footprint of the last reading that succeeded, or counts its resident memory where that reading did not list it, so a simulator never counts nothing; top is asked again `FOOTPRINT_READ_MS` after the failed try.
+So a simulator's programs give their physical footprint ("What a program holds") as their resident memory too,
+in a run's measured memory and so in the room arithmetic ("Capacity and pressure"),
+which would otherwise add the inflated sum back and admit too many runs (`machineHoldings`,
+`src/core/placed/machineTrees.ts`).
+The memory reading's machine sizes and task shares count them the same way ([helper.md](helper.md), "A task's machines").
+A program with no footprint counts its resident memory; every other machine's programs count by resident memory.
 On Windows no machine is read, so a run's measured memory is its programs' alone.
 
 ## A quiet run
@@ -557,7 +561,7 @@ and one voice run that held 36 GB read 4.6 GB (INF-17878).
 A program that ended or that the kernel refuses to describe, as another account's, keeps its resident figure.
 One rule says what a group holds: each program's footprint where there is one, else its resident memory (`addProgram`, `src/core/placed/heldMemory.ts`; `memoryHeld`, `src/shared/resources.ts`).
 Every reader that tells or ranks memory uses it: a run's peak, its end line and kept record, the 90th-percentile ranking, a task's Use line, the memory warning's shares and a tied machine's size.
-Only the line's room arithmetic keeps resident memory ("Capacity and pressure").
+Only the line's room arithmetic keeps resident memory ("Capacity and pressure"), but for a booted simulator's programs ("A run's machines").
 Linux and Windows read resident memory alone.
 A share that has the figure carries it as `heldBytes` beside `residentBytes`,
 and a journal entry,
