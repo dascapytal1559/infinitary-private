@@ -143,7 +143,7 @@ export const talkChannels = {
     effect: "read",
     surface: "core",
     reach: "views",
-    request: z.tuple([]),
+    request: z.tuple([z.number().int().nonnegative()]),
     response: z.object({ calls: z.array(keptCallSchema) }),
   },
   "inf:calls:words": {

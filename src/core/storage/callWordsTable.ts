@@ -28,6 +28,8 @@ export const CALL_WORDS_TABLE = `
     cut INTEGER NOT NULL DEFAULT 0,
     PRIMARY KEY (call_id, piece)
   ) WITHOUT ROWID;
+  CREATE INDEX IF NOT EXISTS call_words_started
+    ON call_words (started_at, call_id, length_ms);
 `;
 
 export function createCallWordsTable(db: AppDatabase): void {
@@ -114,14 +116,24 @@ export function emptyWriteAheadLog(db: AppDatabase): void {
   db.pragma("wal_checkpoint(TRUNCATE)");
 }
 
-/** The calls that kept words, oldest first. */
-export function keptCalls(db: AppDatabase): KeptCall[] {
+/**
+ * Longer than any call lasts, so a call that started before `since` and ran
+ * past it is still listed.
+ */
+const CALL_SPAN_MS = 24 * 60 * 60_000;
+
+/**
+ * The calls that kept words from `since` on, oldest first. It reads the index
+ * over that stretch alone: Conversation asks often, and the table only grows.
+ */
+export function keptCalls(db: AppDatabase, since: number): KeptCall[] {
   return prepared(
     db,
     // i18n-exempt: SQL, never shown to a person
-    `SELECT call_id AS callId, MIN(started_at) AS startedAt, MAX(length_ms) AS lengthMs,
-       COUNT(*) AS pieces FROM call_words GROUP BY call_id ORDER BY startedAt, callId`,
-  ).all() as KeptCall[];
+    `SELECT call_id AS callId, started_at AS startedAt, MAX(length_ms) AS lengthMs,
+       COUNT(*) AS pieces FROM call_words WHERE started_at >= ?
+     GROUP BY started_at, call_id ORDER BY started_at, call_id`,
+  ).all(Math.max(0, since - CALL_SPAN_MS)) as KeptCall[];
 }
 
 export function keptCallPieces(db: AppDatabase, callId: string): KeptCallPiece[] {

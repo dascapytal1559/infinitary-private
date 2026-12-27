@@ -32,8 +32,8 @@ export type KeptCallPiece = z.infer<typeof keptCallPieceSchema>;
 
 /** What a window's `conversation` namespace adds for them (`windowApi.ts`). */
 export type CallWordsApi = {
-  /** The calls that left words. */
-  calls: () => Promise<{ calls: KeptCall[] }>;
+  /** The calls that left words from `since` on; 0 asks for them all. */
+  calls: (since: number) => Promise<{ calls: KeptCall[] }>;
   /** One call's words, both sides in order. */
   callWords: (callId: string) => Promise<{ pieces: KeptCallPiece[] }>;
   /** Removes one call's words for good. */

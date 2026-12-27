@@ -199,7 +199,7 @@ export function createApi(ipc: BridgeIpc, files: BridgeFiles): FirstmateApi {
       state: () => invoke("inf:conversation:state"),
       thread: (request) => invoke("inf:conversation:thread", request),
       takeBack: (askId) => invoke("inf:conversation:take-back", { askId }),
-      calls: () => invoke("inf:calls:list"),
+      calls: (since) => invoke("inf:calls:list", since),
       callWords: (callId) => invoke("inf:calls:words", callId),
       deleteCall: (callId) => invoke("inf:calls:delete", callId),
       onCalls: (listener) => subscribe("inf:calls:changed", listener),

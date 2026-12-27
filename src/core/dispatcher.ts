@@ -410,7 +410,7 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
     "inf:conversation:last-turn": () => services.tasks.capture.lastTurn(),
     "inf:conversation:thread": (request) => services.tasks.capture.conversation(request),
     // This fork's own (FORK.md, "Call words").
-    "inf:calls:list": () => ({ calls: services.callWords.list() }),
+    "inf:calls:list": (since) => ({ calls: services.callWords.list(since) }),
     "inf:calls:words": (callId) => ({ pieces: services.callWords.words(callId) }),
     "inf:calls:delete": (callId) => {
       services.callWords.delete(callId);

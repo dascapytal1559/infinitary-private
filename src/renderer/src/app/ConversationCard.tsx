@@ -89,10 +89,9 @@ type Shown = { id: string; at: number } & (
 function withCalls(
   rounds: readonly Shown[],
   calls: readonly KeptCall[],
-  /** Older rounds remain unread: a call that ended before them waits for its page. */
-  more: boolean,
+  /** A call that ended before this waits for the older page. */
+  since: number,
 ): readonly Shown[] {
-  const since = more ? (rounds[0]?.at ?? 0) : 0;
   const lines = calls
     .map((call) => ({ id: `call:${call.callId}`, at: call.startedAt + call.lengthMs, call }))
     .filter((line) => line.at >= since)
@@ -712,10 +711,12 @@ export function ConversationCard({
   const rounds = loaded?.rounds ?? NO_ROUNDS;
   const everything = view === "everything";
   const turns = useCallTurns();
-  const calls = useKeptCalls([seq, replySeq, busy, cards]);
+  // Where the rounds read so far begin, while older ones remain.
+  const since = loaded?.more === true ? (rounds[0]?.at ?? 0) : 0;
+  const calls = useKeptCalls(since, [seq, replySeq, busy, cards]);
   const oldestFirst = useMemo(
-    () => withCalls(shownRounds(rounds, turns), calls, loaded?.more === true),
-    [rounds, turns, calls, loaded?.more],
+    () => withCalls(shownRounds(rounds, turns), calls, since),
+    [rounds, turns, calls, since],
   );
   const keys = useMemo(
     () => (everything ? oldestFirst.map((round) => round.id) : []),

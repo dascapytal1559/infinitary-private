@@ -39,8 +39,8 @@ export class CallWords {
     private readonly changed: () => void,
   ) {}
 
-  list(): KeptCall[] {
-    return keptCalls(this.db);
+  list(since: number): KeptCall[] {
+    return keptCalls(this.db, since);
   }
 
   words(callId: string): KeptCallPiece[] {

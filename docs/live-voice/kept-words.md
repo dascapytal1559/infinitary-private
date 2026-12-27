@@ -15,3 +15,5 @@ Opened, it lists both sides in order with their times (`CallLine`, `src/renderer
 Its Delete asks once and removes that call's words, zeroing them in the file and emptying the write-ahead log; a call deleted while it goes keeps no more.
 Purge task data removes every call's words the same way.
 A phone neither reads nor deletes them.
+
+The list reads only the stretch Conversation has read, through an index, since it is asked for often and the words only grow.

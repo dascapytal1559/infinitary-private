@@ -186,7 +186,7 @@ describe("a call's kept words", () => {
     ).toBe(asked[0]?.callTurn);
     const times = words.words(callId).map((piece) => piece.atMs);
     expect(times).toEqual([...times].sort((a, b) => a - b));
-    expect(words.list()).toEqual([expect.objectContaining({ callId, pieces: 8 })]);
+    expect(words.list(0)).toEqual([expect.objectContaining({ callId, pieces: 8 })]);
   });
 
   // The task's words: "an app quit mid-call loses only the piece being spoken".
@@ -239,6 +239,6 @@ describe("a call's kept words", () => {
     words.purge();
     calls.end(second);
 
-    expect(words.list()).toEqual([]);
+    expect(words.list(0)).toEqual([]);
   });
 });

@@ -30,7 +30,7 @@ function setOpen(callId: string, open: boolean): void {
  * and on each sign the conversation reads for. A home without the read, or a
  * read that fails, keeps what was last shown.
  */
-export function useKeptCalls(signs: readonly unknown[]): readonly KeptCall[] {
+export function useKeptCalls(since: number, signs: readonly unknown[]): readonly KeptCall[] {
   const [calls, setCalls] = useState<readonly KeptCall[]>(lastRead);
   const [pushes, setPushes] = useState(0);
   useEffect(
@@ -40,7 +40,7 @@ export function useKeptCalls(signs: readonly unknown[]): readonly KeptCall[] {
   // biome-ignore lint/correctness/useExhaustiveDependencies: each is a sign of a new read
   useEffect(() => {
     let live = true;
-    window.infinitary.conversation.calls().then(
+    window.infinitary.conversation.calls(since).then(
       (read) => {
         if (!live) return;
         lastRead = read.calls;
@@ -51,7 +51,7 @@ export function useKeptCalls(signs: readonly unknown[]): readonly KeptCall[] {
     return () => {
       live = false;
     };
-  }, [pushes, ...signs]);
+  }, [since, pushes, ...signs]);
   return calls;
 }
 
