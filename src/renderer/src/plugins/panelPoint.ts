@@ -413,6 +413,7 @@ export function panelViewOf(key: string): PanelView {
     string | null,
     string[],
     string[],
+    string[],
   ];
   return {
     openTaskIds,
