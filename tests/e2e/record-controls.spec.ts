@@ -776,7 +776,7 @@ test("at the narrowest window the model a task ran on reads whole, on its record
   expect(await readsWhole(recordModel)).toBe(true);
 
   await showCard(page, DECISION_TITLE);
-  const cardChip = cardSurface(page).locator("[data-model-chip]");
+  const cardChip = shownCard(page, DECISION_TITLE).locator("[data-model-chip]");
   await expect(cardChip).toContainText(LONG_MODEL);
   await expect(cardChip).toBeInViewport({ ratio: 1 });
   expect(await readsWhole(cardChip)).toBe(true);
