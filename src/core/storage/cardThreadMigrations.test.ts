@@ -142,6 +142,8 @@ describe("clearing the answers interim lines kept", () => {
 it("counts every thread saved before the read mark as read, and a later line as new", () => {
   const dir = tmpUserData();
   const older = openDatabase(dir, CARD_THREAD_READ_MIGRATION_VERSION - 1);
+  // The fork's own card columns come after every migration, so the older schema borrows them to compare.
+  addForkCardColumns(older);
   const columns = columnNames(older, "cards");
   older.exec(`INSERT INTO cards (id, task_id, kind, author, priority, title, meta, body, actions_json, status, created_at)
     VALUES ('card-meter', NULL, 'card', 'firstmate', 30, 'The meter reads in watts', '', '<p>It does.</p>', '[]', 'ready', 1),
