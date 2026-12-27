@@ -593,10 +593,12 @@
         "on": [
           "ar-XB home/card-find-step-refind",
           "ar-XB home/sent-rows",
+          "ar-XB home/thread-read",
           "ar-XB home/thread-settings-caret",
           "ar-XB home/thread-who-column",
           "pl home/card-find-step-refind",
           "pl home/sent-rows",
+          "pl home/thread-read",
           "pl home/thread-settings-caret",
           "pl home/thread-who-column"
         ],
@@ -1536,6 +1538,7 @@
       {
         "on": [
           "en-XA home/card-find-step-refind",
+          "en-XA home/thread-read",
           "en-XA home/thread-settings-caret"
         ],
         "issues": [

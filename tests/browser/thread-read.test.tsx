@@ -27,52 +27,17 @@ const present = (value: boolean) => {
 const lines = () => inShown("[data-card-thread]").querySelectorAll("[data-thread-message]").length;
 
 /** The first mate adds a line to the open thread. */
-function answer(bridge: FakeBridge, thread: CardThread, text: string): CardThread {
+function answer(bridge: FakeBridge, thread: CardThread, text: string): void {
   const last = thread.messages.at(-1);
   if (!last) throw new Error("The seeded thread is empty");
-  const next = { ...thread, messages: [...thread.messages, { ...last, id: last.id + 1, text }] };
-  bridge.push("inf:cards:thread", next);
-  return next;
+  bridge.push("inf:cards:thread", {
+    ...thread,
+    messages: [...thread.messages, { ...last, id: last.id + 1, text }],
+  });
 }
 
-async function openThread(prepare: (bridge: FakeBridge) => void = () => {}) {
-  const home = subscribed(await seededHome({ cardId: CARD_ID, title: TITLE }));
-  const bridge = fakeBridge(home);
-  answerStack(bridge, home);
-  prepare(bridge);
-  const thread = (await bridge.api.cards.thread(CARD_ID)) as CardThread;
-  await openSize();
-  await openWindow(bridge);
-  await expect.element(page.getByRole("region", { name: TITLE, exact: true })).toBeVisible();
-  await expect.poll(lines).toBe(2);
-  await stageAtRest();
-  return { bridge, thread };
-}
-
-test("an open thread in front reports its newest line once for each, and nothing from behind another window", async () => {
-  present(false);
-  try {
-    const { bridge, thread } = await openThread();
-    const reads = () => bridge.requests("inf:cards:thread-read");
-    expect(reads()).toEqual([]);
-
-    present(true);
-    const newest = thread.messages.at(-1)?.id as number;
-    await expect.poll(reads).toEqual([[CARD_ID, newest]]);
-
-    answer(bridge, thread, "It starts at noon.");
-    await expect.poll(lines).toBe(3);
-    await expect.poll(reads).toEqual([
-      [CARD_ID, newest],
-      [CARD_ID, newest + 1],
-    ]);
-  } finally {
-    Reflect.deleteProperty(document, "hasFocus");
-  }
-});
-
-test("a window on a first mate from before the read mark asks it nothing it cannot read", async () => {
-  const older: ThisMac = {
+test("an open thread in front reports its newest line once for each, and nothing from behind another window or to an older first mate", async () => {
+  const updated: ThisMac = {
     role: "view",
     name: "Mac mini",
     address: "192.168.1.20",
@@ -82,13 +47,41 @@ test("a window on a first mate from before the read mark asks it nothing it cann
     heardAt: Date.now(),
     caughtUp: 0,
     seenUpdates: true,
+    threadReads: true,
   };
-  present(true);
+  const { threadReads: _, ...older } = updated;
+  const home = subscribed(await seededHome({ cardId: CARD_ID, title: TITLE }));
+  const bridge = fakeBridge(home);
+  answerStack(bridge, home);
+  bridge.answer("inf:devices:this-mac", updated);
+  const reads = () => bridge.requests("inf:cards:thread-read");
+  const thread = (await bridge.api.cards.thread(CARD_ID)) as CardThread;
+  const newest = thread.messages.at(-1)?.id as number;
+
+  present(false);
   try {
-    const { bridge } = await openThread((each) => each.answer("inf:devices:this-mac", older));
+    await openSize();
+    await openWindow(bridge);
+    await expect.element(page.getByRole("region", { name: TITLE, exact: true })).toBeVisible();
+    await expect.poll(lines).toBe(2);
+    await stageAtRest();
+    expect(reads()).toEqual([]);
+
+    bridge.push("inf:devices:this-mac", older);
+    present(true);
     // The card's own sighting goes by the same rule and moment, so once it is out the thread's would be too.
     await expect.poll(() => bridge.requests("inf:cards:seen-update").length).toBeGreaterThan(0);
-    expect(bridge.requests("inf:cards:thread-read")).toEqual([]);
+    expect(reads()).toEqual([]);
+
+    bridge.push("inf:devices:this-mac", updated);
+    await expect.poll(reads).toEqual([[CARD_ID, newest]]);
+
+    answer(bridge, thread, "It starts at noon.");
+    await expect.poll(lines).toBe(3);
+    await expect.poll(reads).toEqual([
+      [CARD_ID, newest],
+      [CARD_ID, newest + 1],
+    ]);
   } finally {
     Reflect.deleteProperty(document, "hasFocus");
   }
