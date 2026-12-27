@@ -440,6 +440,20 @@ export class ModelSlots {
     this.write(state);
   }
 
+  levelReasoning(slot: Slot, state = this.read()): ReasoningChoice {
+    return state.levelReasoning?.[slot] ?? levelDefaultReasoning(slot);
+  }
+
+  setLevelReasoning(slot: Slot, level: ReasoningChoice | null): void {
+    const state = this.read();
+    const defaults = { ...state.levelReasoning };
+    if (level === null || level === levelDefaultReasoning(slot)) delete defaults[slot];
+    else defaults[slot] = level;
+    if (Object.keys(defaults).length) state.levelReasoning = defaults;
+    else delete state.levelReasoning;
+    this.write(state);
+  }
+
   /** A provider/model's choice for the tier actually served, not the requested tier. */
   reasoningChoice(ref: PiModelRef, slot: Slot): ReasoningChoice | undefined {
     return this.read().reasoning?.[offeringKey(ref)]?.[slot];
@@ -566,6 +580,9 @@ export class ModelSlots {
    */
   view(): ModelSlotsView {
     const state = this.read();
+    const levelReasoning = Object.fromEntries(
+      SLOTS.map((slot) => [slot, this.levelReasoning(slot, state)]),
+    ) as Record<Slot, ReasoningChoice>;
     const now = this.now();
     const catalog = this.catalogByKey();
     const accounts = this.options.accounts();
@@ -621,7 +638,7 @@ export class ModelSlots {
             ? Object.fromEntries(
                 SLOTS.map((slot) => {
                   const chosen = choices?.[slot];
-                  const requested = chosen ?? levelDefaultReasoning(slot);
+                  const requested = chosen ?? levelReasoning[slot];
                   const effective = capabilities
                     ? effectiveReasoning(capabilities, requested)
                     : undefined;
@@ -670,6 +687,7 @@ export class ModelSlots {
     }
     const rows = sortModelRows([...byKey.values()]);
     return {
+      levelReasoning,
       models: rows.filter((row) => listed.has(offeringKey(row))),
       byName: rows.filter((row) => !listed.has(offeringKey(row))),
       usingDefaults: this.assignedInPool().size === 0,

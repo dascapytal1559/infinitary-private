@@ -9422,12 +9422,14 @@
     <string name="settingsLevelsPickerNone">Nenhum modelo com esse nome</string>
     <string name="settingsLevelsPillNew">%1$s, novo</string>
     <string name="settingsLevelsPillRemove">Remover %2$s de %1$s</string>
+    <string name="settingsLevelsReasoning">Raciocínio padrão</string>
     <string name="settingsLevelsRemove">Remover</string>
     <string name="settingsLevelsRemoveAll">Remover de todos os níveis</string>
     <string name="settingsLevelsRemoveAllLabel">Remover %1$s de todos os níveis</string>
     <string name="settingsLevelsRemoveAllLine">Ele deixa de executar %1$s imediatamente.</string>
     <string name="settingsLevelsRemoveAllNone">Ele não está em nenhum nível.</string>
     <string name="settingsLevelsRemoveFromLevelOnly">Remover só de %1$s</string>
+    <string name="settingsLevelsRestoreReasoning">Restaurar %1$s</string>
     <string name="settingsLevelsTurnOff">Desafixar</string>
     <string name="settingsLevelsTurnOffLabel">Desafixar %1$s</string>
     <string name="settingsLevelsUsedAt">Executa %1$s.</string>

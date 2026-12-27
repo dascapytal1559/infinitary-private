@@ -9122,12 +9122,14 @@
     <string name="settingsLevelsPickerNone">Kein Modell mit diesem Namen</string>
     <string name="settingsLevelsPillNew">%1$s, neu</string>
     <string name="settingsLevelsPillRemove">%2$s aus %1$s entfernen</string>
+    <string name="settingsLevelsReasoning">Standard-Denkaufwand</string>
     <string name="settingsLevelsRemove">Entfernen</string>
     <string name="settingsLevelsRemoveAll">Aus allen Stufen entfernen</string>
     <string name="settingsLevelsRemoveAllLabel">%1$s aus allen Stufen entfernen</string>
     <string name="settingsLevelsRemoveAllLine">Es übernimmt sofort keine %1$s mehr.</string>
     <string name="settingsLevelsRemoveAllNone">Es ist in keiner Stufe.</string>
     <string name="settingsLevelsRemoveFromLevelOnly">Nur aus %1$s entfernen</string>
+    <string name="settingsLevelsRestoreReasoning">%1$s wiederherstellen</string>
     <string name="settingsLevelsTurnOff">Nicht mehr anheften</string>
     <string name="settingsLevelsTurnOffLabel">%1$s nicht mehr anheften</string>
     <string name="settingsLevelsUsedAt">Übernimmt %1$s.</string>

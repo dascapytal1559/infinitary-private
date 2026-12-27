@@ -16,14 +16,17 @@ Where a control sits says how far it reaches (captain's pick from the three-way 
   "Add model" adds one here.
   Each used model sits in a full-width row, its existing draggable pill on the left and a mono reasoning menu beside it.
   The row wraps naturally on narrow layouts, never clipping the menu.
-  Each lane names its default reasoning under its unchanged work hint.
+  Under each work hint, Default reasoning pairs a native menu with a Fork badge.
+  Its five choices run from Low to Max, with a final option to restore the built-in value.
+  The label wraps above the menu and badge when space is tight.
+  Auto follows this level; Persistent stays in the individual model’s menu.
   The menu includes Use level default and only the backend's supported choices from Low through Extra high.
   A GPT model whose ChatGPT list offers Persistent adds Persistent after Max, saved per level as Max plus a Persistent mark so an older version reads Max; a saved Persistent the list stopped offering stays visible beside its effective Max.
   Beside it, muted mono words name the effective level and whether it is inherited or chosen, including Quick care.
   Fixed models show None or Model's own without a menu; unknown support says reasoning choices are unavailable.
   A saved choice that lost support stays visible beside its effective value, and Use level default can clear it.
   A refused save shows a short inline explanation and keeps the saved choice; keyboard focus returns after saving.
-  Reasoning reaches only new crew conversations, never the first mate or Decisions.
+  Reasoning reaches crew conversations when they open or ordinarily reopen, never a running turn, the first mate or Decisions.
 - **Dragging a pill moves it.**
   A plain drop on another lane moves the model there; ⌥ held at the drop keeps it at both; a drop on Not in use removes it from every level.
   While a pill is over a lane the lane carries a dashed drop pill saying what the drop will do - "Move to simple tasks", "Also use for simple tasks", "Use for hard tasks", "Stop using for hard and normal tasks", "Already takes normal tasks" - so nothing surprises.

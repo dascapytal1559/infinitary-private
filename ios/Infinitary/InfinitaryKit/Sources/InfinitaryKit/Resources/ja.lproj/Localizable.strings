@@ -7919,12 +7919,14 @@
 "settingsLevelsPickerNone" = "その名前のモデルはありません";
 "settingsLevelsPillNew" = "%1$@、新規";
 "settingsLevelsPillRemove" = "%1$@ から %2$@ を外す";
+"settingsLevelsReasoning" = "標準の推論";
 "settingsLevelsRemove" = "外す";
 "settingsLevelsRemoveAll" = "すべてのレベルから外す";
 "settingsLevelsRemoveAllLabel" = "%1$@ をすべてのレベルから外す";
 "settingsLevelsRemoveAllLine" = "すぐに%1$@の担当をやめます。";
 "settingsLevelsRemoveAllNone" = "どのレベルにも入っていません。";
 "settingsLevelsRemoveFromLevelOnly" = "%1$@ からのみ外す";
+"settingsLevelsRestoreReasoning" = "%1$@ に戻す";
 "settingsLevelsTurnOff" = "固定を解除";
 "settingsLevelsTurnOffLabel" = "%1$@ の固定を解除";
 "settingsLevelsUsedAt" = "%1$@を担当します。";

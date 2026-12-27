@@ -9722,12 +9722,14 @@
     <string name="settingsLevelsPickerNone">Žádný model s tímto názvem</string>
     <string name="settingsLevelsPillNew">%1$s, nový</string>
     <string name="settingsLevelsPillRemove">Odebrat %2$s z úrovně %1$s</string>
+    <string name="settingsLevelsReasoning">Výchozí uvažování</string>
     <string name="settingsLevelsRemove">Odebrat</string>
     <string name="settingsLevelsRemoveAll">Odebrat ze všech úrovní</string>
     <string name="settingsLevelsRemoveAllLabel">Odebrat %1$s ze všech úrovní</string>
     <string name="settingsLevelsRemoveAllLine">Okamžitě přestane řešit %1$s.</string>
     <string name="settingsLevelsRemoveAllNone">Není v žádné úrovni.</string>
     <string name="settingsLevelsRemoveFromLevelOnly">Odebrat jen z úrovně %1$s</string>
+    <string name="settingsLevelsRestoreReasoning">Obnovit: %1$s</string>
     <string name="settingsLevelsTurnOff">Odepnout</string>
     <string name="settingsLevelsTurnOffLabel">Odepnout %1$s</string>
     <string name="settingsLevelsUsedAt">Řeší %1$s.</string>

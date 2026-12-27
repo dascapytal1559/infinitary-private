@@ -7919,12 +7919,14 @@
 "settingsLevelsPickerNone" = "Brak modelu o tej nazwie";
 "settingsLevelsPillNew" = "%1$@, nowy";
 "settingsLevelsPillRemove" = "Usuń model %2$@ z poziomu %1$@";
+"settingsLevelsReasoning" = "Domyślne rozumowanie";
 "settingsLevelsRemove" = "Usuń";
 "settingsLevelsRemoveAll" = "Usuń ze wszystkich poziomów";
 "settingsLevelsRemoveAllLabel" = "Usuń model %1$@ ze wszystkich poziomów";
 "settingsLevelsRemoveAllLine" = "Od razu przestaje obsługiwać: %1$@.";
 "settingsLevelsRemoveAllNone" = "Nie ma go na żadnym poziomie.";
 "settingsLevelsRemoveFromLevelOnly" = "Usuń tylko z poziomu %1$@";
+"settingsLevelsRestoreReasoning" = "Przywróć: %1$@";
 "settingsLevelsTurnOff" = "Odepnij";
 "settingsLevelsTurnOffLabel" = "Odepnij model %1$@";
 "settingsLevelsUsedAt" = "Obsługuje: %1$@.";

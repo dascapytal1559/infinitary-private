@@ -9722,12 +9722,14 @@
     <string name="settingsLevelsPickerNone">Brak modelu o tej nazwie</string>
     <string name="settingsLevelsPillNew">%1$s, nowy</string>
     <string name="settingsLevelsPillRemove">Usuń model %2$s z poziomu %1$s</string>
+    <string name="settingsLevelsReasoning">Domyślne rozumowanie</string>
     <string name="settingsLevelsRemove">Usuń</string>
     <string name="settingsLevelsRemoveAll">Usuń ze wszystkich poziomów</string>
     <string name="settingsLevelsRemoveAllLabel">Usuń model %1$s ze wszystkich poziomów</string>
     <string name="settingsLevelsRemoveAllLine">Od razu przestaje obsługiwać: %1$s.</string>
     <string name="settingsLevelsRemoveAllNone">Nie ma go na żadnym poziomie.</string>
     <string name="settingsLevelsRemoveFromLevelOnly">Usuń tylko z poziomu %1$s</string>
+    <string name="settingsLevelsRestoreReasoning">Przywróć: %1$s</string>
     <string name="settingsLevelsTurnOff">Odepnij</string>
     <string name="settingsLevelsTurnOffLabel">Odepnij model %1$s</string>
     <string name="settingsLevelsUsedAt">Obsługuje: %1$s.</string>

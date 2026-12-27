@@ -7919,12 +7919,14 @@
 "settingsLevelsPickerNone" = "그 이름의 모델이 없어요";
 "settingsLevelsPillNew" = "%1$@, 새로 추가됨";
 "settingsLevelsPillRemove" = "%1$@에서 %2$@ 빼기";
+"settingsLevelsReasoning" = "기본 추론";
 "settingsLevelsRemove" = "빼기";
 "settingsLevelsRemoveAll" = "모든 수준에서 빼기";
 "settingsLevelsRemoveAllLabel" = "모든 수준에서 %1$@ 빼기";
 "settingsLevelsRemoveAllLine" = "즉시 %1$@ 담당을 중지합니다.";
 "settingsLevelsRemoveAllNone" = "어느 수준에도 없어요.";
 "settingsLevelsRemoveFromLevelOnly" = "%1$@에서만 빼기";
+"settingsLevelsRestoreReasoning" = "%1$@(으)로 복원";
 "settingsLevelsTurnOff" = "고정 해제";
 "settingsLevelsTurnOffLabel" = "%1$@ 고정 해제";
 "settingsLevelsUsedAt" = "%1$@을 담당합니다.";

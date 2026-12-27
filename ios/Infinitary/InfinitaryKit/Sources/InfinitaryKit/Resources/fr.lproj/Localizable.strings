@@ -7919,12 +7919,14 @@
 "settingsLevelsPickerNone" = "Aucun modèle de ce nom";
 "settingsLevelsPillNew" = "%1$@, nouveau";
 "settingsLevelsPillRemove" = "Retirer %2$@ de %1$@";
+"settingsLevelsReasoning" = "Raisonnement par défaut";
 "settingsLevelsRemove" = "Retirer";
 "settingsLevelsRemoveAll" = "Retirer de tous les niveaux";
 "settingsLevelsRemoveAllLabel" = "Retirer %1$@ de tous les niveaux";
 "settingsLevelsRemoveAllLine" = "Il cesse immédiatement de prendre en charge %1$@.";
 "settingsLevelsRemoveAllNone" = "Il n’est dans aucun niveau.";
 "settingsLevelsRemoveFromLevelOnly" = "Retirer seulement de %1$@";
+"settingsLevelsRestoreReasoning" = "Rétablir %1$@";
 "settingsLevelsTurnOff" = "Désépingler";
 "settingsLevelsTurnOffLabel" = "Désépingler %1$@";
 "settingsLevelsUsedAt" = "Prend en charge %1$@.";

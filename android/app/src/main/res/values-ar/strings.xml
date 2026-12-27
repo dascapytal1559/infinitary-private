@@ -10322,12 +10322,14 @@
     <string name="settingsLevelsPickerNone">لا يوجد نموذج بهذا الاسم</string>
     <string name="settingsLevelsPillNew">%1$s، جديد</string>
     <string name="settingsLevelsPillRemove">إزالة %2$s من %1$s</string>
+    <string name="settingsLevelsReasoning">الاستدلال الافتراضي</string>
     <string name="settingsLevelsRemove">إزالة</string>
     <string name="settingsLevelsRemoveAll">الإزالة من كل المستويات</string>
     <string name="settingsLevelsRemoveAllLabel">إزالة %1$s من كل المستويات</string>
     <string name="settingsLevelsRemoveAllLine">يتوقف عن تولي %1$s فورًا.</string>
     <string name="settingsLevelsRemoveAllNone">ليس في أي مستوى.</string>
     <string name="settingsLevelsRemoveFromLevelOnly">الإزالة من %1$s فقط</string>
+    <string name="settingsLevelsRestoreReasoning">استعادة %1$s</string>
     <string name="settingsLevelsTurnOff">إلغاء التثبيت</string>
     <string name="settingsLevelsTurnOffLabel">إلغاء تثبيت %1$s</string>
     <string name="settingsLevelsUsedAt">يتولى %1$s.</string>

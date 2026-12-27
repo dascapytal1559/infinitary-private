@@ -1,21 +1,22 @@
 import * as m from "@shared/i18n/messages.generated";
-import { offeringKey, type ReasoningPick, type Slot, type SlotModelView } from "@shared/modelSlots";
+import { levelWord } from "@shared/levelWords";
+import {
+  offeringKey,
+  type ReasoningChoice,
+  type ReasoningPick,
+  reasoningChoiceSchema,
+  type Slot,
+  type SlotModelView,
+} from "@shared/modelSlots";
 import { reasoningWord } from "@shared/reasoning";
-import { useEffect, useRef, useState } from "react";
+import { levelDefaultReasoning } from "@shared/routingPolicy";
+import { useEffect, useId, useRef, useState } from "react";
 import { Button } from "../design";
 import { focusWithRing } from "../design/focus";
+import { ForkBadge } from "./forkSettings";
 import { REASONING_WORDS, reasoningLabel } from "./reasoningWords";
 
-/** One control reaches only this offering in this level. Saved state is never optimistic. */
-export function ReasoningControl({
-  model,
-  slot,
-  onSave,
-}: {
-  model: SlotModelView;
-  slot: Slot;
-  onSave?: (key: string, slot: Slot, value: ReasoningPick | null) => Promise<boolean>;
-}) {
+function useReasoningSave<T>(onSave: (value: T | null) => Promise<boolean> | undefined) {
   const [saving, setSaving] = useState(false);
   const root = useRef<HTMLSpanElement>(null);
   const restoreFocus = useRef(false);
@@ -34,19 +35,90 @@ export function ReasoningControl({
       }
     }
   }, [saving]);
-  const save = async (value: ReasoningPick | null) => {
+  const save = async (value: T | null) => {
     if (saving) return;
     restoreFocus.current = root.current?.contains(document.activeElement) ?? false;
     setSaving(true);
     setError(false);
     try {
-      setError(!(await onSave?.(offeringKey(model), slot, value)));
+      setError(!(await onSave(value)));
     } catch {
       setError(true);
     } finally {
       setSaving(false);
     }
   };
+  const failure = error && (
+    <span role="alert" className="fm-models-hint">
+      {m.settingsReasoningSaveFailed()}
+    </span>
+  );
+  return { root, saving, save, failure };
+}
+
+export type SaveLevelReasoning = (slot: Slot, value: ReasoningChoice | null) => Promise<boolean>;
+
+export function LevelReasoningControl({
+  slot,
+  level,
+  onSave,
+}: {
+  slot: Slot;
+  level?: ReasoningChoice;
+  onSave?: SaveLevelReasoning;
+}) {
+  const { root, saving, save, failure } = useReasoningSave<ReasoningChoice>((value) =>
+    onSave?.(slot, value),
+  );
+  const id = useId();
+  const builtIn = reasoningWord({ level: levelDefaultReasoning(slot) });
+  if (!level || !onSave)
+    return (
+      <>
+        <br />
+        {m.settingsLevelsDefaultReasoning({ reasoning: builtIn })}
+      </>
+    );
+  return (
+    <span ref={root} className="fm-models-reasoning fm-models-level-reasoning">
+      <label htmlFor={id}>{m.settingsLevelsReasoning()}</label>
+      <span className="fm-models-default-pick">
+        <select
+          id={id}
+          aria-label={`${levelWord(slot)}: ${m.settingsLevelsReasoning()}`}
+          value={level}
+          aria-busy={saving}
+          onChange={(event) =>
+            void save((event.currentTarget.value as ReasoningChoice | "") || null)
+          }
+        >
+          {reasoningChoiceSchema.options.map((choice) => (
+            <option key={choice} value={choice}>
+              {pickWord(choice)}
+            </option>
+          ))}
+          <option value="">{m.settingsLevelsRestoreReasoning({ reasoning: builtIn })}</option>
+        </select>
+        <ForkBadge />
+      </span>
+      {failure}
+    </span>
+  );
+}
+
+/** One control reaches only this offering in this level. Saved state is never optimistic. */
+export function ReasoningControl({
+  model,
+  slot,
+  onSave,
+}: {
+  model: SlotModelView;
+  slot: Slot;
+  onSave?: (key: string, slot: Slot, value: ReasoningPick | null) => Promise<boolean>;
+}) {
+  const { root, saving, save, failure } = useReasoningSave<ReasoningPick>((value) =>
+    onSave?.(offeringKey(model), slot, value),
+  );
   const capabilities = model.reasoningCapabilities;
   const saved = model.reasoning?.[slot];
   const chosen: ReasoningPick | undefined =
@@ -90,11 +162,7 @@ export function ReasoningControl({
           {REASONING_WORDS.useLevelDefault}
         </Button>
       )}
-      {error && (
-        <span role="alert" className="fm-models-hint">
-          {m.settingsReasoningSaveFailed()}
-        </span>
-      )}
+      {failure}
     </span>
   );
 }
