@@ -454,6 +454,12 @@ extension PhoneJourney {
         grip.press(forDuration: 0.05, thenDragTo: grip.withOffset(CGVector(dx: 0, dy: -60)), withVelocity: .slow, thenHoldForDuration: 0.3)
         let readAt = title.frame.minY
         XCTAssertLessThan(readAt, restAt - 20, "Info scrolled, so its place can be lost")
+        // The captain's ask: the thread names the model Info's Model field names, and follows it when it changes.
+        let field = app.staticTexts["task-record-model"]
+        XCTAssertTrue(field.waitForPresence(timeout: 10), app.debugDescription)
+        let named = field.label
+        let chip = app.staticTexts["task-thread-model"]
+        XCTAssertFalse(chip.exists, "Only the Thread tab carries the chip")
         let threadTab = app.buttons["record-tab-thread"]
         tapOnPhone(threadTab)
         let thread = app.scrollViews["task-thread"]
@@ -461,11 +467,14 @@ extension PhoneJourney {
         let newest = app.staticTexts["Harbour reading 40 of 40"]
         XCTAssertTrue(newest.waitForPresence(timeout: 10))
         XCTAssertTrue(newest.isHittable, "The thread opens on its newest line")
+        XCTAssertEqual(chip.label, named)
+        let chipAt = chip.frame
         XCTAssertTrue(app.textFields["steer-box"].exists)
         try await appearances("task-thread", showing: newest)
         let oldest = app.staticTexts[said]
         for _ in 0..<15 where !(oldest.exists && oldest.isHittable) { thread.swipeDown(velocity: .fast) }
         XCTAssertTrue(oldest.exists && oldest.isHittable, "Older lines are read as the captain nears the top")
+        XCTAssertEqual(chip.frame.minY, chipAt.minY, accuracy: 2, "The chip stays while the thread scrolls")
         picture("task-thread-older")
         tapOnPhone(app.buttons["record-tab-info"])
         XCTAssertTrue(title.waitForPresence(timeout: 10))
@@ -477,8 +486,20 @@ extension PhoneJourney {
         XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 10), app.debugDescription)
         XCTAssertTrue(newest.isHittable, "The keyboard leaves the newest line in view")
         picture("task-thread-typing")
+        _ = try await home("thread-model")
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "identifier == %@ AND label != %@", "task-thread-model", named))
+            .firstMatch.waitForPresence(timeout: 10), "The chip follows the task's model")
+        let longName = chip.label
+        if app.frame.width < 500 { XCTAssertGreaterThan(chip.frame.height, chipAt.height * 1.5, "A long name wraps") }
+        picture("task-thread-long-model")
+        tapOnPhone(app.buttons["record-tab-info"])
+        XCTAssertTrue(field.waitForPresence(timeout: 10))
+        XCTAssertEqual(field.label, longName)
+        tapOnPhone(threadTab)
+        XCTAssertTrue(chip.waitForPresence(timeout: 10))
         _ = try await home("thread-closed")
         XCTAssertTrue(app.textFields["steer-box"].waitForAbsence(timeout: 10), "A closed task's thread has no box")
+        XCTAssertTrue(chip.waitForAbsence(timeout: 10), "A closed task has nobody to answer")
         XCTAssertTrue(newest.isHittable)
         picture("task-thread-closed")
     }

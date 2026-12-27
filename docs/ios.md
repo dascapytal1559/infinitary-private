@@ -1627,6 +1627,8 @@ It draws with the card thread's own scroller and rows,
 a day line before each day's first row and a card's tile before the first words said under it,
 which a press opens;
 it opens on the newest line and reads older lines as the captain nears the top.
+Under the tabs, in the card head's capsule, the tab names the model that reads what you type there, as Info's Model field names it, and the one it goes to while a switch runs;
+it stays while the thread scrolls, a long name wraps, and a closed task has none.
 The head and the tabs stay above it, it ends with the Crewmate tab's status line and message box, and a closed task's has neither.
 Coming back to Info from any tab returns to where the captain was reading there.
 Stop ends a running turn and keeps its task steerable; Continue is offered only when the Mac marks a task Interrupted, such as after recovery.

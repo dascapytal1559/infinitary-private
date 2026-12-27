@@ -71,4 +71,33 @@ struct PhoneTaskThreadTests {
         #expect(rows.map { $0["who"].text } == ["captain", "captain"])
         #expect(rows.map { $0["sending"].flag } == [false, true])
     }
+
+    /// The captain's ask for a model chip in the thread: "so we know what intelligence we're talking to". A line typed
+    /// while a switch runs waits for the next model; one typed while it waits is read by the working model.
+    @Test func theThreadNamesTheModelThatReadsATypedLine() throws {
+        func named(_ modelSwitch: [String: String]?) throws -> String? {
+            var row: [String: Any] = ["id": "task-exports", "key": "INF-12", "projectId": "project-exports", "kind": "work",
+                                      "title": "Export the ledger", "status": "working", "createdAt": Self.start,
+                                      "blockedBy": [String](), "model": "anthropic/claude-opus-5-5",
+                                      "modelLabel": "Claude Opus 5.5"]
+            row["modelSwitch"] = modelSwitch
+            let task = try JSONDecoder().decode(PhoneTask.self, from: JSONSerialization.data(withJSONObject: row))
+            return PhoneRecord.threadModel(task, named: { _ in task.modelLabel ?? "" })
+        }
+        #expect(try named(nil) == "Claude Opus 5.5")
+        #expect(try named(["running": "Claude Opus 5.5", "to": "Claude Fable 5.2", "state": "waiting"]) == "Claude Opus 5.5")
+        #expect(try named(["running": "Claude Opus 5.5", "to": "Claude Fable 5.2", "state": "switching"]) == "Claude Fable 5.2")
+    }
+
+    /// INF-1122's plan, the captain's "Yes, the chip and one app line where the model changed": the computer's thread
+    /// read carries that line as its own, and the phone keeps it as the app's row in its place.
+    @Test func theAppsLineForAChangeOfModelStaysTheAppsRow() throws {
+        let change = "You switched it from Claude Sonnet 5.6 to Claude Opus 5.6. Replies here now go to Claude Opus 5.6."
+        var thread = PhoneTaskThread()
+        thread.take(newest: try page([line(1, "captain", "one"), line(2, "host", change), line(3, "crewmate", "three")],
+                                     more: false, total: 3))
+        let rows = thread.messages(sending: [], task: "task-exports")
+        #expect(rows.map { $0["who"].text } == ["captain", "host", "crewmate"])
+        #expect(rows[1]["text"].text == change)
+    }
 }

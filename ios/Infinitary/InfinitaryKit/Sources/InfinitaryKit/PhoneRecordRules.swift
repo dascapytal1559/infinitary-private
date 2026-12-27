@@ -610,6 +610,14 @@ public enum PhoneRecord {
         "\(task?.activity ?? "")|\(task?.updatedAt.map { String($0) } ?? "")"
     }
 
+    /// The model that reads what the captain types in the Thread tab, as the Mac's thread names it: the task's own, and
+    /// the one it goes to while a switch runs, since a line sent then waits for that one. A waiting switch names the
+    /// working model, which reads the line at its next step.
+    public static func threadModel(_ task: PhoneTask, named: (String) -> String) -> String? {
+        if task.modelSwitch?.state == "switching", let next = task.modelSwitch?.to { return next }
+        return task.model.map(named)
+    }
+
     public enum CrewState: String, Sendable { case working, paused, waiting, idle, closed }
 
     /// Where the crewmate stands: its turn running, the captain holding its browser, a card of its waiting on the

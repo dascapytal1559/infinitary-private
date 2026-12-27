@@ -30,6 +30,16 @@ export async function fillPhoneTaskThread(core: Core): Promise<{ ok: true }> {
   return { ok: true };
 }
 
+/** Moves the task to a model whose name is longer than a phone is wide. */
+export async function changePhoneThreadModel(core: Core): Promise<{ ok: true }> {
+  core.services.tasks.updateFields(
+    "phone-work",
+    { model: "openrouter/meta-llama/llama-4-maverick-17b-128e-instruct-turbo-preview" },
+    "host",
+  );
+  return { ok: true };
+}
+
 export async function closePhoneThreadTask(core: Core): Promise<{ ok: true }> {
   core.services.tasks.close("phone-work", { status: "done", reason: "finished", actor: "host" });
   return { ok: true };

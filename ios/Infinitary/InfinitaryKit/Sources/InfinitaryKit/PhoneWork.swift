@@ -139,6 +139,15 @@ public struct PhoneTask: Decodable, Identifiable, Sendable {
     public let intent: Intent?
     public let plan: Plan?
     public let place: Place?
+    /// A move to another model that waits for the turn to end or runs now (`modelSwitchViewSchema`); the record's read
+    /// carries it, and only while there is one.
+    public let modelSwitch: ModelSwitch?
+    public struct ModelSwitch: Decodable, Sendable {
+        /// The name of the model it goes to.
+        public let to: String?
+        /// `waiting` until the turn ends, `switching` while the switch runs.
+        public let state: String
+    }
     public let blockedBy: [String]
     /// INF-1926: the rest of what the desktop's crew summary reads (src/shared/taskFacts.ts), each optional so an older
     /// Mac's rows still decode: the board row's lifecycle facts, then the record's own reading (`.detail`).
