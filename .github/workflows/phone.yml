@@ -51,7 +51,7 @@ name: phone
 # a pass; any other request of no named parts, wait clocks, tools or evidence takes the whole-request title, so the
 # repeat guard finds both as whole requests (scripts/phone-repeat-request.ts). Every other run keeps the
 # workflow's name, and a call keeps its caller's.
-run-name: ${{ github.event_name == 'workflow_dispatch' && inputs.parts == '' && !inputs.waits && !inputs.tools && inputs.evidence_run == '' && (inputs.affected && inputs.device == '' && 'phone · affected request' || 'phone · whole request') || 'phone' }}
+run-name: ${{ github.event_name == 'workflow_dispatch' && inputs.parts == '' && !inputs.waits && !inputs.tools && inputs.evidence_run == '' && (inputs.affected && (inputs.device == '' || (github.repository != '' && !startsWith(github.repository, 'infinitary-labs/') && inputs.device == 'iphone')) && 'phone · affected request' || 'phone · whole request') || 'phone' }}
 on:
   workflow_call:
     inputs:
@@ -61,6 +61,10 @@ on:
         default: ''
       source_commit:
         description: Exact resolved source for unsigned release checks; empty uses the caller source
+        type: string
+        default: ''
+      base:
+        description: Comparison ref for a caller's affected phone check; empty runs every part
         type: string
         default: ''
       device:
@@ -199,13 +203,14 @@ jobs:
     # failed job cancels the others. The chooser's parts, devices and passes stay in its summary and placement.
     # INF-7079's fix 1: `small`, a request dealt into one or two jobs, which waits in the small phone queue.
     outputs:
-      jobs: ${{ steps.request-select.outputs.jobs || steps.release-select.outputs.jobs }}
-      stop_early: ${{ steps.request-select.outputs.stop_early }}
-      small: ${{ steps.request-select.outputs.small }}
+      jobs: ${{ steps.request-select.outputs.jobs || steps.batch-select.outputs.jobs || steps.release-select.outputs.jobs }}
+      stop_early: ${{ steps.request-select.outputs.stop_early || steps.batch-select.outputs.stop_early }}
+      small: ${{ steps.request-select.outputs.small || steps.batch-select.outputs.small }}
     steps:
       - name: Validate and record the manual phone request
         env:
           MANUAL: ${{ github.event_name == 'workflow_dispatch' && inputs.evidence_run == '' }}
+          FORK: ${{ github.repository != '' && !startsWith(github.repository, 'infinitary-labs/') }}
           BRANCH: ${{ github.ref != 'refs/heads/main' }}
           EVERY_PART: ${{ !inputs.affected && inputs.parts == '' && !inputs.waits && !inputs.tools }}
           DIAGNOSTIC_SWEEP: ${{ startsWith(github.ref, 'refs/heads/tmp/') && !inputs.waits && !inputs.tools && (inputs.parts == '' || inputs.device == '') }}
@@ -220,6 +225,10 @@ jobs:
             ''|duo|ipad|iphone) ;;
             *) echo "Unknown phone device: $DEVICE; send ipad, duo, iphone or nothing for every device"; exit 1 ;;
           esac
+          if [ "$FORK" = true ] && { [ "$DEVICE" = ipad ] || [ "$DEVICE" = duo ]; }; then
+            echo "This fork runs phone checks on the iPhone only (FORK.md); refusing device: $DEVICE"
+            exit 1
+          fi
           if [ "$MANUAL" != true ]; then exit 0; fi
           if [ -n "$LAST_PASS" ]; then
             [[ "$LAST_PASS" =~ ^[0-9a-f]{40}$ ]] || { echo "The last pass must be a full commit id: $LAST_PASS"; exit 1; }
@@ -348,7 +357,7 @@ jobs:
           LAST_PASS: ${{ steps.last-pass.outputs.commit }}
           FAILED: ${{ steps.last-pass.outputs.failed }}
           BATCH_RUNS_TOKEN: ${{ github.token }}
-          DEVICE: ${{ inputs.device }}
+          DEVICE: ${{ inputs.device || (github.repository != '' && !startsWith(github.repository, 'infinitary-labs/') && 'iphone' || '') }}
           AFFECTED: ${{ inputs.affected }}
           REQUESTED_PARTS: ${{ inputs.parts }}
       - name: Keep the chosen and left parts
@@ -371,30 +380,53 @@ jobs:
           if-no-files-found: ignore
           overwrite: true
           retention-days: 14
+      # A batch caller naming `source_commit` and `base` deals only the affected parts (on the fork, iPhone only) into
+      # jobs, so batches run simulator screen checks without hitting the single-job timeout.
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        if: github.event_name == 'workflow_call' && inputs.source_commit != '' && inputs.base != ''
+        with:
+          ref: ${{ inputs.source_commit }}
+          fetch-depth: 0
+          filter: blob:none
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        if: github.event_name == 'workflow_call' && inputs.source_commit != '' && inputs.base != ''
+        with:
+          node-version: 24
+      - id: batch-select
+        name: Deal the batch's affected phone parts into jobs
+        if: github.event_name == 'workflow_call' && inputs.source_commit != '' && inputs.base != ''
+        env:
+          BASE_REF: ${{ inputs.base }}
+          DEVICE: ${{ inputs.device || (github.repository != '' && !startsWith(github.repository, 'infinitary-labs/') && 'iphone' || '') }}
+          BATCH_RUNS_TOKEN: ${{ github.token }}
+        run: |
+          node scripts/affected-phone.ts --request --base "$BASE_REF" --head HEAD --device "$DEVICE" >> "$GITHUB_OUTPUT"
       # INF-7079's fix 5: the phone release's call deals every part on every device at its resolved source into jobs, as a
       # default request does, from no comparison. It hands on the jobs alone, so no stop_early: a failed job stops no other.
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
-        if: inputs.source_commit && !inputs.device
+        if: inputs.source_commit && !inputs.device && !inputs.base
         with:
           ref: ${{ inputs.source_commit }}
           fetch-depth: 1
           persist-credentials: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
-        if: inputs.source_commit && !inputs.device
+        if: inputs.source_commit && !inputs.device && !inputs.base
         with:
           node-version: 24
       # A commit whose phone checks an earlier release run passed deals no job: the upload job takes no rerun, so a
       # release that failed after its checks is requested again (docs/ios.md, "TestFlight releases").
       - id: release-select
         name: Deal the phone release's every part into jobs
-        if: inputs.source_commit && !inputs.device
+        if: inputs.source_commit && !inputs.device && !inputs.base
         env:
           SOURCE_COMMIT: ${{ inputs.source_commit }}
+          DEVICE: ${{ github.repository != '' && !startsWith(github.repository, 'infinitary-labs/') && 'iphone' || '' }}
           RUNS_TOKEN: ${{ github.token }}
         run: |
           passed="$(node scripts/phone-release-passed.ts)"
           if [ -n "$passed" ]; then echo 'jobs=[]' >> "$GITHUB_OUTPUT"; exit 0; fi
-          node scripts/affected-phone.ts --request --base HEAD --coverage "" > "$RUNNER_TEMP/phone-release-jobs.txt"
+          node scripts/affected-phone.ts --request --base HEAD --coverage "" --device "$DEVICE" > "$RUNNER_TEMP/phone-release-jobs.txt"
           grep '^jobs=' "$RUNNER_TEMP/phone-release-jobs.txt" >> "$GITHUB_OUTPUT"
   # DOP-543's free fix (the captain's pick "Free fix and a fourth Mac"): the job above keeps a request whose base or
   # last_pass differs, which on a branch rebuilt on a newer batch version is every older one. This one replaces it once
@@ -443,7 +475,7 @@ jobs:
     strategy:
       fail-fast: ${{ needs.request.outputs.stop_early == 'true' }}
       matrix:
-        include: ${{ fromJSON(needs.request.outputs.jobs || format('[{{"device":"{0}","key":"{0}"}}]', inputs.device || 'every')) }}
+        include: ${{ fromJSON(needs.request.outputs.jobs || format('[{{"device":"{0}","key":"{0}"}}]', inputs.device || (github.repository != '' && !startsWith(github.repository, 'infinitary-labs/') && 'iphone' || 'every'))) }}
     # Required: no override or local fallback; a missing phone mapping supplies no runnable destination. INF-7079's fix 4
     # (the captain's "Give TestFlight's phone check a release queue that your machines start before branch phone
     # checks"): the phone release's call asks for the release phone queue, which the same phone places serve and the
@@ -784,7 +816,7 @@ jobs:
   part-times:
     needs: [request, native-phone]
     name: ${{ format('{0} · Join the phone part times and work', inputs.trigger || 'Manual request') }}
-    if: ${{ !cancelled() && needs.request.outputs.jobs != '' && needs.request.outputs.jobs != '[]' && (inputs.source_commit != '' || !inputs.affected && inputs.parts == '') }}
+    if: ${{ !cancelled() && needs.request.outputs.jobs != '' && needs.request.outputs.jobs != '[]' && ((inputs.source_commit != '' && inputs.base == '') || (!inputs.affected && inputs.parts == '')) }}
     # The phone release's call runs it on GitHub's hosted Ubuntu, as its request job.
     runs-on: ${{ inputs.source_commit != '' && 'ubuntu-24.04' || fromJSON(vars.LINUX_QUEUES || '{}').light || vars.LINUX_RUNNER || 'ubuntu-24.04' }}
     timeout-minutes: 10

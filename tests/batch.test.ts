@@ -69,7 +69,16 @@ describe("batch-checks.yml", () => {
       expect(workflowString(String(sweep.with![input]), { vars: { MAC_QUEUES } }), input).toBe(
         "macos-15",
       );
-    expect(Object.values(batch.jobs).some((job) => job.uses?.endsWith("/phone.yml"))).toBe(false);
+    // Upstream batches never call phone.yml; the fork's phone job runs only outside infinitary-labs/.
+    for (const job of Object.values(batch.jobs)) {
+      if (!job.uses?.endsWith("/phone.yml")) continue;
+      expect(
+        workflowValue(String(job.if ?? "true"), {
+          github: { repository: "infinitary-labs/infinitary" },
+          needs: { "phone-paths": { result: "success", outputs: { phone: "true" } } },
+        }),
+      ).toBe(false);
+    }
   });
 
   // INF-2507, and the captain on INF-2508: "the e2e journey + browser tests

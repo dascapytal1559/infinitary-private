@@ -449,6 +449,56 @@ jobs:
           BASE: ${{ needs.batch.outputs.base }}
         run: node scripts/batch-desktop-paths.ts --base "$BASE"
 
+  # Whether a fork batch touches phone inputs since the main version it left
+  # (scripts/affected-phone.ts): the fork runs iPhone simulator screen checks
+  # once per batch instead of on every branch (FORK.md).
+  phone-paths:
+    needs: batch
+    if: ${{ github.repository != '' && !startsWith(github.repository, 'infinitary-labs/') }}
+    name: ${{ format('{0} · Read the phone paths', inputs.trigger) }}
+    runs-on: ubuntu-24.04
+    outputs:
+      phone: ${{ steps.read.outputs.phone }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ inputs.head }}
+          fetch-depth: 0
+          filter: blob:none
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24
+      - id: read
+        env:
+          BASE: ${{ needs.batch.outputs.base }}
+        run: |
+          out="$(node scripts/affected-phone.ts --request --base "$BASE" --head HEAD --device iphone)"
+          run_flag="$(printf '%s\n' "$out" | sed -n 's/^run=//p' | tail -n 1)"
+          jobs="$(printf '%s\n' "$out" | sed -n 's/^jobs=//p' | tail -n 1)"
+          if [ "$run_flag" = true ] && [ -n "$jobs" ] && [ "$jobs" != '[]' ]; then
+            echo "phone=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "phone=false" >> "$GITHUB_OUTPUT"
+          fi
+
+  # The iPhone simulator screen checks for a fork batch that touches phone
+  # inputs (FORK.md): runs affected iPhone parts on the phone lines and stops
+  # the batch on failure.
+  phone:
+    needs: [batch, phone-paths]
+    if: ${{ needs.phone-paths.outputs.phone == 'true' && github.repository != '' && !startsWith(github.repository, 'infinitary-labs/') }}
+    name: ${{ format('{0} · Phone checks (iPhone)', inputs.trigger) }}
+    permissions:
+      contents: read
+      actions: read
+    uses: ./.github/workflows/phone.yml
+    with:
+      trigger: ${{ inputs.trigger }}
+      source_commit: ${{ inputs.head }}
+      base: ${{ needs.batch.outputs.base }}
+      device: iphone
+
   # The Android build, JVM tests and pictures on GitHub's hosted Ubuntu
   # (android.yml), when the batch reaches them. Only upstream's repositories run
   # them: a fork that neither builds nor tests Android must not have its batches
@@ -668,7 +718,7 @@ jobs:
   # must pass whenever they ran: the confirm reruns the desktop's test files,
   # never an installer, an Android test or a note.
   passed:
-    needs: [batch, sweep, critical-path, startup, notes, failures, confirm-later, windows-paths, windows, android-paths, android, mac-retry]
+    needs: [batch, sweep, critical-path, startup, notes, failures, confirm-later, windows-paths, windows, android-paths, android, phone-paths, phone, mac-retry]
     if: >-
       ${{ !cancelled()
           && (needs.mac-retry.result == 'skipped' || needs.mac-retry.result == 'success')
@@ -677,6 +727,8 @@ jobs:
           && (needs.windows.result == 'success' || needs.windows.result == 'skipped')
           && needs.android-paths.result == 'success'
           && (needs.android.result == 'success' || needs.android.result == 'skipped')
+          && needs.phone-paths.result != 'failure' && needs.phone-paths.result != 'cancelled'
+          && needs.phone.result != 'failure' && needs.phone.result != 'cancelled'
           && ((needs.android-paths.outputs.desktop-skip == 'true'
                && needs.sweep.result == 'skipped' && needs.critical-path.result == 'skipped' && needs.startup.result == 'skipped')
               || (needs.sweep.result == 'success' && needs.critical-path.result == 'success' && needs.startup.result == 'success')
