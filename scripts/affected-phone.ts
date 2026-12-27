@@ -101,7 +101,7 @@ const INPUTS = [
   // INF-6865: the cards-revised-scroll part's long card, revised in place.
   "tests/helpers/phoneRevisedCard.ts",
   "tests/helpers/phoneSwipeFixture.ts",
-  // INF-6136: the long card with a thread that the cards-top-bar and cards-thread parts read.
+  // INF-6136: the long card with a thread that the cards-revise and cards-top-bar parts read.
   "tests/helpers/phoneTopBarCard.ts",
   // INF-7472: the scene-drift part's crew and cards.
   "tests/helpers/phoneSceneDrift.ts",

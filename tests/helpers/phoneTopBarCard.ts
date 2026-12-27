@@ -5,7 +5,7 @@ import type { CardMessage } from "@shared/cards";
 import { clearPhoneCards } from "./phoneCrewCards";
 
 /**
- * The computer's side of the top bar card: the long crewmate card the cards-top-bar and cards-thread parts read,
+ * The computer's side of the top bar card: the long crewmate card the cards-revise and cards-top-bar parts read,
  * its revision, and its thread's lines and read mark.
  */
 export function phoneTopBarControls(core: Core) {

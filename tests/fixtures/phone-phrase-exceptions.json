@@ -42,6 +42,10 @@
       "phrases": ["uiCardKindPriority"]
     },
     {
+      "reason": "The fork's thread icon in a card's top bar is built for the iPhone and iPad only (FORK.md, A card's thread from its top bar); the fork leaves upstream's Android app as upstream has it, and upstream's Android card bar has no thread icon.",
+      "phrases": ["cardThreadLabel"]
+    },
+    {
       "reason": "iOS and iPadOS name Apple Pencil, iPad, Control Center and the App Store in their own settings and help.",
       "phrases": [
         "phoneSettingsAppStore",

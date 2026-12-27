@@ -1,6 +1,6 @@
 import XCTest
 
-/// The cards-thread part (scripts/phone-test-plan.ts): its test and the steps only it takes.
+/// The cards-revise part's steps for a card's thread opened from its bar (scripts/phone-test-plan.ts).
 extension PhoneJourney {
     /// The captain: "put chat thread as an icon in the top row. Remove the flagging icon. Make the thread icon show a blue
     /// dot if there is a new message in the chat", then "always show the icon so I can start a chat without scrolling down",
@@ -12,13 +12,12 @@ extension PhoneJourney {
     /// closed counts as new after a fresh start; opening the thread clears it, on the computer too, and a restart keeps it
     /// cleared; a thread read on the computer clears it here; the captain's own line never counts; the card with no thread
     /// opens it with the keyboard up; and at the largest text size the bar's controls still stand apart inside the screen.
-    func testThreadIconAndDot() async throws {
-        try await launchJoined()
+    /// Starts with the phone joined, on whatever card shows; it leaves the app at the largest text size.
+    func threadIconAndDot() async throws {
         let fixture = try await home("top-bar-card")
         let title = try XCTUnwrap(fixture["title"] as? String)
         let shortTitle = try XCTUnwrap(fixture["shortTitle"] as? String)
-        showCard(title)
-        waitForShownBodyRevealed()
+        try await showCardAgain(title)
         let icon = app.buttons["card-thread"]
         XCTAssertTrue(icon.waitForPresence(timeout: 10), app.debugDescription)
         threadIconReads("2 new")
@@ -108,7 +107,7 @@ extension PhoneJourney {
                        .completed, "The icon never read \(words)\n\(app.debugDescription)")
     }
 
-    /// The card again after a fresh start, whose first card may be its neighbour.
+    /// The card again after a fresh start or new cards, whose first card may be its neighbour.
     private func showCardAgain(_ title: String) async throws {
         XCTAssertTrue(app.staticTexts["card-title"].waitForPresence(timeout: 30), app.debugDescription)
         showCard(title)

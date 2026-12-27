@@ -101,8 +101,8 @@
   },
   "cards-revise": {
     "iphone": {
-      "reads": 132,
-      "launches": 1
+      "reads": 532,
+      "launches": 4
     }
   },
   "cards-reader": {
@@ -115,12 +115,6 @@
     "iphone": {
       "reads": 1000,
       "launches": 1
-    }
-  },
-  "cards-thread": {
-    "iphone": {
-      "reads": 400,
-      "launches": 4
     }
   },
   "cards-revised-scroll": {
