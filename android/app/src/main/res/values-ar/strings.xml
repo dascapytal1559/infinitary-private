@@ -9313,6 +9313,10 @@
     <string name="settingsGeneralDictationPicking">اضغط %1$s الأيمن أو %3$s الأيمن أو %4$s الأيمن ليصبح المفتاح الذي تضغط عليه مطولًا للإملاء. Esc يُبقي %2$s الأيمن.</string>
     <string name="settingsGeneralDictationPickingKey">اضغط مفتاحًا…</string>
     <string name="settingsGeneralDictationRight">الأيمن</string>
+    <string name="settingsGeneralEndedCards">البطاقات المنتهية</string>
+    <string name="settingsGeneralEndedCardsAuto">إغلاق تلقائي</string>
+    <string name="settingsGeneralEndedCardsDescription">تختفي البطاقة فور أن ينهيها الطاقم. أما الملاحظة التي لم تطّلع عليها فتبقى في الانتظار.</string>
+    <string name="settingsGeneralEndedCardsManual">إغلاق يدوي</string>
     <string name="settingsGeneralFirstMateModel">نموذج نائب القبطان</string>
     <string name="settingsGeneralFirstMateModelAccount">نموذج نائب القبطان وحسابه</string>
     <string name="settingsGeneralHeading">عام</string>

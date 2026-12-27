@@ -2,6 +2,7 @@ import { isCustomApiProvider } from "@shared/customApi";
 import { HERE } from "@shared/deviceNames";
 import { type DictationSettings, dictationKeyCap, dictationKeySchema } from "@shared/dictation";
 import * as m from "@shared/i18n/messages.generated";
+import type { EndedCardsSetting } from "@shared/endedCardsSetting";
 import type { NotifyCards } from "@shared/notificationsSetting";
 import { catalogEntry, catalogServesRole } from "@shared/providers";
 import type { PiModelRefView } from "@shared/quota";
@@ -616,6 +617,7 @@ export function GeneralTab() {
   // main (login item with the OS, dock visibility persisted).
   const presenceSave = useSettingSave(() => window.infinitary.presence.get());
   const notificationSave = useSettingSave(() => window.infinitary.settings.getNotificationCards());
+  const endedSave = useSettingSave(() => window.infinitary.settings.getEndedCards());
   const [presenceField, setPresenceField] = useState<keyof PresenceSettings>("startAtLogin");
   const presence = presenceSave.value;
   const notifications = notificationSave.value;
@@ -632,7 +634,8 @@ export function GeneralTab() {
   useEffect(() => {
     if (!remote) void presenceSave.refresh();
     void notificationSave.refresh();
-  }, [remote, presenceSave.refresh, notificationSave.refresh]);
+    void endedSave.refresh();
+  }, [remote, presenceSave.refresh, notificationSave.refresh, endedSave.refresh]);
 
   useEffect(() => {
     let live = true;
@@ -655,6 +658,10 @@ export function GeneralTab() {
       else await settings.setNotifications(true, choice);
       return settings.getNotificationCards();
     });
+  };
+
+  const saveEndedCards = (choice: EndedCardsSetting) => {
+    void endedSave.save(() => window.infinitary.settings.setEndedCards(choice));
   };
 
   const savePresence = (next: PresenceSettings, field: keyof PresenceSettings) => {
@@ -761,6 +768,26 @@ export function GeneralTab() {
             notifications?.enabled && (
               <NotificationsRefused unread={notificationsRefused === null} />
             )
+          }
+        />
+        <SettingRow
+          id="ended-cards"
+          error={endedSave.error}
+          title={m.settingsGeneralEndedCards()}
+          titleTag={<InfoMark words={m.settingsGeneralEndedCardsDescription()} />}
+          description={null}
+          control={
+            <GroupedPills
+              name={m.settingsGeneralEndedCards()}
+              htmlName="ended-cards"
+              value={endedSave.value ?? "auto"}
+              disabled={endedSave.value === null || endedSave.saving}
+              options={[
+                { value: "auto", label: m.settingsGeneralEndedCardsAuto() },
+                { value: "manual", label: m.settingsGeneralEndedCardsManual() },
+              ]}
+              onChange={saveEndedCards}
+            />
           }
         />
         <PrivateDetailsRow />

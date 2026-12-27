@@ -886,7 +886,7 @@ When the control holding focus goes away, as when the shown card pages, is answe
 
 The shown Settings card gives focus back itself, so the fallback stays out of its way (`settingsGivesFocus`, `src/renderer/src/app/focusLanding.ts`): a row whose controls held focus takes it back after its save or its question, such as Forget after Keep secret, and a row a door named takes it once its setting is read.
 
-The card overlay's panel runs the same fallback (`docs/card-overlay.md`): focus lands on the shown card whole, typing or not, and its message box takes focus when no card is left, its caret at the end of its words, or when the panel opened with no card.
+The card overlay's panel runs the same fallback (`docs/card-overlay.md`), except for a card that leaves under the person's typing: focus lands on the shown card whole, typing or not, and its message box takes focus when no card is left, its caret at the end of its words, or when the panel opened with no card.
 
 Focus that rests anywhere else, such as in a side panel, stays there when a card changes: the card stack never asks for the main message.
 Closing something that opened over the work returns focus where it was: command search gives back the control it remembered ("Command search"), and leaving Settings lands by the fact from before Settings opened, in the main message when no card is left.

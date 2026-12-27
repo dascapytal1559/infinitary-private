@@ -7094,6 +7094,10 @@
 "settingsGeneralDictationPicking" = "받아쓰기 때 누르고 있을 키로 오른쪽 %1$@, 오른쪽 %3$@, 오른쪽 %4$@ 중 하나를 누르세요. Esc를 누르면 오른쪽 %2$@ 키를 그대로 써요.";
 "settingsGeneralDictationPickingKey" = "키를 누르세요…";
 "settingsGeneralDictationRight" = "오른쪽";
+"settingsGeneralEndedCards" = "끝난 카드";
+"settingsGeneralEndedCardsAuto" = "자동 닫기";
+"settingsGeneralEndedCardsDescription" = "선원이 카드를 끝내면 바로 사라져요. 아직 보지 않은 알림은 계속 기다려요.";
+"settingsGeneralEndedCardsManual" = "직접 닫기";
 "settingsGeneralFirstMateModel" = "일등항해사 모델";
 "settingsGeneralFirstMateModelAccount" = "일등항해사 모델과 계정";
 "settingsGeneralHeading" = "일반";

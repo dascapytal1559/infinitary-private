@@ -253,6 +253,10 @@ export const REQUEST_COPY = {
     fallback: "Could not save notifications. Please try again.",
     prefix: "Could not save notifications: ",
   },
+  "inf:settings:ended-cards:set": {
+    fallback: "Could not save the ended cards setting. Please try again.",
+    prefix: "Could not save the ended cards setting: ",
+  },
   "inf:presence:set": {
     fallback: "Could not save start-at-login and dock settings. Please try again.",
     prefix: "Could not save start-at-login and dock settings: ",

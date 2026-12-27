@@ -61,6 +61,7 @@ import {
   savedServedStartersSchema,
   servedBaselinesSchema,
 } from "@shared/modelSlots";
+import { type EndedCardsSetting, endedCardsSchema } from "@shared/endedCardsSetting";
 import {
   type NotificationsSetting,
   type NotifyCards,
@@ -1583,6 +1584,16 @@ export class SettingsStore {
       enabled: this.getNotificationsEnabled(),
       cards: cards.success ? cards.data : "priority",
     };
+  }
+
+  /** The fork starts on Auto-close (FORK.md, its trial). */
+  getEndedCards(): EndedCardsSetting {
+    const kept = endedCardsSchema.safeParse(this.get("ended-cards"));
+    return kept.success ? kept.data : "auto";
+  }
+
+  setEndedCards(choice: EndedCardsSetting): void {
+    this.set("ended-cards", choice);
   }
 
   setNotifications(enabled: boolean, cards?: NotifyCards): void {

@@ -7928,6 +7928,10 @@
     <string name="settingsGeneralDictationPicking">받아쓰기 때 누르고 있을 키로 오른쪽 %1$s, 오른쪽 %3$s, 오른쪽 %4$s 중 하나를 누르세요. Esc를 누르면 오른쪽 %2$s 키를 그대로 써요.</string>
     <string name="settingsGeneralDictationPickingKey">키를 누르세요…</string>
     <string name="settingsGeneralDictationRight">오른쪽</string>
+    <string name="settingsGeneralEndedCards">끝난 카드</string>
+    <string name="settingsGeneralEndedCardsAuto">자동 닫기</string>
+    <string name="settingsGeneralEndedCardsDescription">선원이 카드를 끝내면 바로 사라져요. 아직 보지 않은 알림은 계속 기다려요.</string>
+    <string name="settingsGeneralEndedCardsManual">직접 닫기</string>
     <string name="settingsGeneralFirstMateModel">일등항해사 모델</string>
     <string name="settingsGeneralFirstMateModelAccount">일등항해사 모델과 계정</string>
     <string name="settingsGeneralHeading">일반</string>

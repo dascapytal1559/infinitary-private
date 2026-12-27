@@ -7094,6 +7094,10 @@
 "settingsGeneralDictationPicking" = "Drück rechte %1$@, rechte %3$@ oder rechte %4$@ als Taste, die du fürs Diktat hältst. Esc behält rechte %2$@.";
 "settingsGeneralDictationPickingKey" = "Taste drücken…";
 "settingsGeneralDictationRight" = "rechts";
+"settingsGeneralEndedCards" = "Beendete Karten";
+"settingsGeneralEndedCardsAuto" = "Automatisch schließen";
+"settingsGeneralEndedCardsDescription" = "Eine Karte verschwindet, sobald die Crew sie beendet. Eine Notiz, die du noch nicht gesehen hast, wartet weiter.";
+"settingsGeneralEndedCardsManual" = "Manuell schließen";
 "settingsGeneralFirstMateModel" = "Modell des ersten Offiziers";
 "settingsGeneralFirstMateModelAccount" = "Modell und Konto des ersten Offiziers";
 "settingsGeneralHeading" = "Allgemein";

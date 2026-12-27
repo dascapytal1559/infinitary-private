@@ -102,6 +102,7 @@ As a nonactivating panel it takes the keys while the game stays the front app.
 
 The shown card takes focus as a card the window points at does (`focusCard`), so the first key reads or acts on that card.
 When a card closes in the panel, focus lands on the next one whole by the window's lost-focus fallback (`docs/keyboard.md`, "Where focus lands").
+A card that leaves while the person types in it, by no press of theirs in the panel, sends focus to the message box instead, so the rest of their words run no command on the next card (`applyCards`, `src/renderer/src/app/stackActions.ts`).
 In the panel the card's own installed keys and Go to the main message run as in the window (`overlayRunsCommand`), except ⇧⌘U (`cards.view`), which would turn the stack to the list; every other window key does nothing.
 The menu's ⌘Q and ⌘W send the overlay away, and ⌘H, ⌘M and ⌘, do nothing, so no key quits, hides or opens the app from the panel.
 

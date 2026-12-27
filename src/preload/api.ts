@@ -739,6 +739,11 @@ export function createApi(ipc: BridgeIpc, files: BridgeFiles): FirstmateApi {
             ? invoke("inf:settings:notifications:set", enabled, cards)
             : invoke("inf:settings:notifications:set", enabled),
         ),
+      getEndedCards: () => invoke("inf:settings:ended-cards:get"),
+      setEndedCards: (choice) =>
+        readableRequest("inf:settings:ended-cards:set", () =>
+          invoke("inf:settings:ended-cards:set", choice),
+        ),
       getAppearance: () => invoke("inf:settings:appearance:get"),
       setAppearance: (appearance) =>
         readableRequest("inf:settings:appearance:set", () =>

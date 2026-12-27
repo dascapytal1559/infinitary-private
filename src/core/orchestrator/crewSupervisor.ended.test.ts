@@ -25,12 +25,13 @@ import {
   fakeCrewTimersEachTest,
   intentOf,
   reboot,
+  type SetupExtras,
   setup,
   tick,
 } from "../../../tests/helpers/crewHarness";
 import { firstmateSeat } from "../../../tests/helpers/firstmateTools";
 import { threadEndedCard } from "./captainWakes";
-import type { CrewmateSpec } from "./crewSession";
+import { CardDrafts } from "./cardDrafts";
 import { ENDED_STAYS, EndedCards } from "./endedCards";
 
 fakeCrewTimersEachTest();
@@ -49,10 +50,9 @@ const PLAN = {
   ],
 };
 
-/** The crewmate's plan card on the stage, with any `also` cards of the same turn. */
-async function planUp(also: readonly Parameters<NonNullable<CrewmateSpec["onCard"]>>[0][] = []) {
+async function planUp(extras: SetupExtras = {}) {
   const crewmate = fakeCrewmate();
-  const h = setup(crewmate);
+  const h = setup(crewmate, extras);
   const { taskId } = await h.supervisor.intake.commission({
     title: "Plan how a program starts its crewmates",
     intent: intentOf("plan how a program starts its crewmates"),
@@ -61,7 +61,6 @@ async function planUp(also: readonly Parameters<NonNullable<CrewmateSpec["onCard
   const spec = h.specs[0];
   if (!spec?.onCard || !spec.onCloseCard || !spec.onReply) throw new Error("no crewmate doors");
   await spec.onCard(PLAN);
-  for (const card of also) await spec.onCard(card);
   // The card reaches the stage when its crewmate's turn ends.
   await endTurn(crewmate, taskId, "I put up the plan card.");
   const card = h.supervisor.cards.snapshot().find((entry) => entry.taskId === taskId);
@@ -343,275 +342,117 @@ describe("a card its author ends after the captain saw it (INF-3071)", () => {
   });
 });
 
-const FOLDED = [1, 2, 3, 4, 5, 6].map((n) => `summary-${n}`);
+// INF-1156, the captain, of a card their crew had finished with: "I would have
+// been okay if you had just closed it for me". The fork's trial setting, Ended
+// cards, takes it off the stack on Auto-close (FORK.md, "Ended cards setting").
+describe("Auto-close, the fork's Ended cards setting (INF-1156)", () => {
+  const auto = { autoClosesEndedCards: () => true };
+  const drawn = (h: Awaited<ReturnType<typeof planUp>>) =>
+    pushed(h).some((entry) => entry.id === h.card.id);
 
-function note(id: string) {
-  return { id, title: `Research ${id}`, body: `<p>Findings of ${id}.</p>`, actions: [] };
-}
-
-/** The crewmate's plan card and notes on the stage, each seen. */
-async function cardsUp(ids: readonly string[]) {
-  const h = await planUp(ids.map(note));
-  const opened = (id: string) => {
-    const found = h.supervisor.cards
-      .snapshot()
-      .find((entry) => entry.id === id || entry.id.endsWith(`-${id}`));
-    if (!found?.offerId) throw new Error(`no card ${id} on the stage`);
-    return found;
-  };
-  const cards = new Map([PLAN.id, ...ids].map((id) => [id, opened(id)]));
-  for (const card of cards.values()) h.supervisor.cards.seen(card.id, card.offerId as string);
-  const cardOf = (id: string) => cards.get(id) as Card;
-  return { ...h, cardOf };
-}
-
-/** What the captain typed under a card, as its message number. */
-function says(h: Awaited<ReturnType<typeof planUp>>, cardId: string, words: string): number {
-  h.supervisor.cardActions.replyToCard(cardId, words);
-  const sent = h.supervisor.cards.thread(cardId).messages.at(-1);
-  if (sent?.who !== "captain") throw new Error("the reply was not recorded");
-  return sent.id;
-}
-
-// The captain's ask ("can infinitary close ended card for me?"), and the
-// approved plan "folded cards close themselves" (INF-985): a card its author
-// folds into another because the captain asked leaves their stack by itself.
-// PERS-86's case: the captain asked under one card for the summaries to be
-// folded, and each of the six ended cards then needed its own Close.
-describe("a card its author folds into another at the captain's ask (INF-985)", () => {
-  it("leaves the stack, unless the captain's reply or unsent pick is on it, or the close is unmarked", async () => {
-    const h = await cardsUp([...FOLDED, "replied", "picked", "recommended", "plain"]);
-    const id = (name: string) => h.cardOf(name).id;
-    const asked = says(h, id(PLAN.id), "fold the summaries into one card");
-    says(h, id("replied"), "what does this one mean?");
-    const answers = [{ name: "keep", values: ["yes"], changed: true }];
-    h.cardDrafts.change(id("picked"), {
+  it("takes a seen card with an unsent pick and words off the stack as its author ends it", async () => {
+    const h = await planUp(auto);
+    h.supervisor.cards.seen(h.card.id, h.card.offerId as string);
+    new CardDrafts(h.db, () => {}).change(h.card.id, {
       since: 0,
-      lifecycle: h.cardOf("picked").lifecycleId,
-      answers,
+      answers: [{ name: "when", values: ["later"], changed: true }],
+      words: "half a thought",
     });
-    // Recommend defaults' own pick, which the captain never touched.
-    h.cardDrafts.prefill(id("recommended"), h.cardOf("recommended").lifecycleId, [
-      { name: "keep", values: ["yes"], changed: false },
-    ]);
-    // The receiving card is new this turn, so it is held until the turn ends.
-    await h.spec.onCard?.(note("all-summaries"));
-    const into = h.supervisor.cards.snapshot().find((entry) => entry.id.endsWith("all-summaries"));
-    if (!into) throw new Error("no receiving card");
-    const mark = { foldedInto: into.id, answersMessage: asked };
-    const close = (name: string, marked = true) =>
-      h.spec.onCloseCard?.({ cardId: id(name), reason: "Folded.", ...(marked ? mark : {}) });
 
-    for (const name of [...FOLDED, "recommended"]) await close(name);
-    const stayed = [await close("replied"), await close("picked")];
-    await close("plain", false);
+    const answer = await h.spec.onCloseCard?.({ cardId: h.card.id, reason: REASON });
 
-    const drawn = pushed(h);
-    const ended = drawn.filter((entry) => entry.ended).map((entry) => entry.id);
-    expect(ended.sort()).toEqual([id("picked"), id("plain"), id("replied")].sort());
-    for (const name of [...FOLDED, "recommended"])
-      expect(drawn.some((entry) => entry.id === id(name))).toBe(false);
-    for (const answer of stayed) expect(answer).toContain("Naming their message did not remove it");
-    // The record reads as any withdrawal does, and a restart brings none back.
-    expect(h.supervisor.cards.past(id("summary-1"))?.ending.how).toBe("author-withdrawal");
-    h.supervisor.disposeAll();
-    const again = reboot({ paths: h.paths, db: h.db, workspace: h.workspace }, vi.fn());
-    expect(again.cards.ended.stack().some((entry) => entry.id === id("summary-1"))).toBe(false);
-    again.disposeAll();
+    expect(answer).not.toContain(ENDED_STAYS);
+    expect(drawn(h)).toBe(false);
+    // The past card still says who ended it and keeps the reason.
+    expect(h.supervisor.cards.past(h.card.id)?.ending).toMatchObject({
+      how: "author-withdrawal",
+    });
   });
 
-  it("refuses folded_into alone, a wrong card and a wrong message, and keeps the card open", async () => {
-    const h = await cardsUp(["aside", "summary-1"]);
-    const plan = h.cardOf(PLAN.id).id;
-    const older = says(h, plan, "read this before the next card opens");
-    await vi.advanceTimersByTimeAsync(1_000);
-    await h.spec.onCard?.(note("late"));
-    await endTurn(h.crewmate, h.taskId, "I put up one more note.");
-    const late = h.supervisor.cards.snapshot().find((entry) => entry.id.endsWith("late"));
-    if (!late) throw new Error("no late card");
-    const asked = says(h, plan, "fold the summaries into the plan");
-    const authorLine = h.spec.onReply?.({
-      cardId: plan,
-      text: "Folding them now.",
+  it("names a reply left unanswered and asks for its answer on a new note, which stays", async () => {
+    const h = await planUp(auto);
+    h.supervisor.cards.seen(h.card.id, h.card.offerId as string);
+    h.supervisor.cardActions.replyToCard(h.card.id, "who starts it, then?");
+    const asked = h.supervisor.cards.thread(h.card.id).messages.at(-1)?.id;
+
+    const answer = await h.spec.onCloseCard?.({ cardId: h.card.id, reason: REASON });
+
+    expect(answer).toContain(`message ${asked}, had no answer`);
+    expect(answer).toContain("answer it on a new note");
+    expect(drawn(h)).toBe(false);
+
+    await h.spec.onCard?.({
+      id: "who-starts",
+      title: "Your first mate starts it",
+      body: "<p>Your first mate starts the planning crewmate.</p>",
+    });
+    await endTurn(h.crewmate, h.taskId, "I put up the note.");
+    expect(pushed(h).map((entry) => entry.title)).toContain("Your first mate starts it");
+  });
+
+  it("asks for nothing more when the reply was answered", async () => {
+    const h = await planUp(auto);
+    h.supervisor.cards.seen(h.card.id, h.card.offerId as string);
+    h.supervisor.cardActions.replyToCard(h.card.id, "who starts it, then?");
+    const asked = h.supervisor.cards.thread(h.card.id).messages.at(-1)?.id;
+    h.spec.onReply?.({
+      cardId: h.card.id,
+      text: "Your first mate starts it.",
       answersMessage: asked,
     });
-    await authorLine;
-    const own = h.supervisor.cards.thread(plan).messages.at(-1)?.id as number;
-    h.supervisor.cards.setMinimized(h.cardOf("aside").id, true);
 
-    const refused = async (cardId: string, mark: object) => {
-      await expect(async () => h.spec.onCloseCard?.({ cardId, ...mark })).rejects.toThrow(
-        /close without folded_into, answers_message and ask_id/,
-      );
-      expect(h.supervisor.cards.snapshot().some((entry) => entry.id === cardId)).toBe(true);
-    };
-    const folded = h.cardOf("summary-1").id;
-    await refused(folded, { foldedInto: plan });
-    await refused(folded, { foldedInto: folded, answersMessage: asked });
-    await refused(folded, { foldedInto: "no-such-card", answersMessage: asked });
-    await refused(folded, { foldedInto: h.cardOf("aside").id, answersMessage: asked });
-    await refused(folded, { foldedInto: plan, answersMessage: asked + 1_000 });
-    await refused(folded, { foldedInto: plan, answersMessage: own });
-    await refused(late.id, { foldedInto: plan, answersMessage: older });
+    const answer = await h.spec.onCloseCard?.({ cardId: h.card.id, reason: REASON });
+
+    expect(answer).not.toContain("had no answer");
+    expect(drawn(h)).toBe(false);
   });
 
-  it("leaves when the first mate folds its own card, naming its own tool's fields", async () => {
-    const { tools, supervisor } = await firstmateSeat();
-    const tool = (name: string) => {
-      const found = tools.find((candidate) => candidate.name === name);
-      if (!found) throw new Error(`the first mate has no ${name}`);
-      return found;
-    };
-    for (const id of ["holds", "folded"]) await tool("emit_card").run(note(id) as never);
-    for (const id of ["card-fm-holds", "card-fm-folded"])
-      supervisor.cards.seen(id, supervisor.cards.shown(id)?.offerId as string);
-    // Written straight to the thread: this seat has no first mate to wake.
-    supervisor.cards.addMessage("card-fm-holds", "captain", "fold the other note into this one");
-    const asked = supervisor.cards.thread("card-fm-holds").messages.at(-1)?.id;
+  it("takes a seen card off the stack when its author settles it by the captain's reply", async () => {
+    const h = await planUp(auto);
+    h.supervisor.cards.seen(h.card.id, h.card.offerId as string);
+    h.supervisor.cardActions.replyToCard(h.card.id, "build it later");
+    const asked = h.supervisor.cards.thread(h.card.id).messages.at(-1)?.id;
 
-    await tool("close_card").run({
-      card_id: "card-fm-folded",
-      folded_into: "card-fm-holds",
-      answers_message: asked,
-    } as never);
-
-    expect(supervisor.cards.ended.stack().map((entry) => entry.id)).toEqual(["card-fm-holds"]);
-  });
-});
-
-// The captain: "Plan it for cards I ask to remove", and the approved plan "plan
-// cards you ask to remove leaving by themselves" (INF-1055): a card leaves by
-// itself when they asked for it to go, under a card or in the main message box,
-// and an older reply of theirs that was answered does not hold it.
-describe("a card the captain asks to remove (INF-1055)", () => {
-  const RULES = [1, 2, 3, 4, 5].map((n) => `rule-${n}`);
-
-  /** A main-box message, a moment after what came before it. */
-  async function types(h: Awaited<ReturnType<typeof cardsUp>>, id: string, words: string) {
-    await vi.advanceTimersByTimeAsync(1_000);
-    h.tasks.capture.openAsk({ id, text: words });
-  }
-
-  /** The first mate's steer passing those messages on to the crewmate. */
-  async function passes(h: Awaited<ReturnType<typeof cardsUp>>, askIds: string[], words: string) {
-    for (const id of askIds)
-      h.tasks.capture.attachAsk(id, h.taskId, "tool:steer_crewmate", undefined, false, true);
-    await h.supervisor.steer.steerCrewmate(h.taskId, words, "firstmate", {
-      response: { mode: "guidance-only" },
-      asks: askIds,
+    h.spec.onReply?.({
+      cardId: h.card.id,
+      text: "I will build it later.",
+      answersMessage: asked,
+      settles: "You chose to build it later.",
     });
-    await tick();
-  }
 
-  function close(h: Awaited<ReturnType<typeof cardsUp>>, name: string, mark: object = {}) {
-    return h.spec.onCloseCard?.({ cardId: h.cardOf(name).id, reason: "Removed.", ...mark });
-  }
-
-  const stackOf = (h: Awaited<ReturnType<typeof cardsUp>>, name: string) =>
-    pushed(h).find((entry) => entry.id === h.cardOf(name).id);
-
-  it("leaves on a main-box message a steer passed on, whose id only the crewmate reads", async () => {
-    const h = await cardsUp([...RULES, "sixth"]);
-    await types(h, "c342e638", "Remove individual cards.");
-    await passes(h, ["c342e638"], "Close the five rule cards.");
-
-    for (const name of RULES)
-      expect(await close(h, name, { askId: "c342e638" })).toContain("It left their screen");
-    await close(h, "sixth");
-
-    for (const name of RULES) expect(stackOf(h, name)).toBeUndefined();
-    expect(stackOf(h, "sixth")?.ended).toBeDefined();
-    expect(h.crewmate.promptCalls.join("\n")).toContain(
-      "The captain's message behind this: c342e638.",
-    );
-    const steered = h.tasks.timeline(h.taskId).filter((event) => event.kind === "steered");
-    expect(steered.map((event) => event.text)).toContain("Close the five rule cards.");
-    for (const event of steered) expect(event.text).not.toContain("c342e638");
-  });
-
-  it("leaves on an ask typed on it or on a sibling card, with no folded_into", async () => {
-    const h = await cardsUp(["own", "sibling"]);
-    const own = says(h, h.cardOf("own").id, "remove this card");
-    const elsewhere = says(h, h.cardOf(PLAN.id).id, "and remove the sibling note");
-
-    await close(h, "own", { answersMessage: own });
-    await close(h, "sibling", { answersMessage: elsewhere });
-
-    expect(stackOf(h, "own")).toBeUndefined();
-    expect(stackOf(h, "sibling")).toBeUndefined();
-  });
-
-  it("stays on a later reply or an unanswered one, and leaves past an older answered one", async () => {
-    const h = await cardsUp(["answered", "unanswered", "later"]);
-    const answered = says(h, h.cardOf("answered").id, "what does this one mean?");
-    await h.spec.onReply?.({
-      cardId: h.cardOf("answered").id,
-      text: "It is the meter's unit.",
-      answersMessage: answered,
+    expect(drawn(h)).toBe(false);
+    expect(h.supervisor.cards.past(h.card.id)?.ending).toMatchObject({
+      actionId: "settled-by-reply",
     });
-    says(h, h.cardOf("unanswered").id, "what does this one mean?");
-    await types(h, "a1", "Remove these three.");
-    await passes(h, ["a1"], "Close the three notes.");
-    await vi.advanceTimersByTimeAsync(1_000);
-    says(h, h.cardOf("later").id, "wait, keep this one");
-
-    for (const name of ["answered", "unanswered", "later"]) await close(h, name, { askId: "a1" });
-
-    expect(stackOf(h, "answered")).toBeUndefined();
-    expect(stackOf(h, "unanswered")?.ended).toBeDefined();
-    expect(stackOf(h, "later")?.ended).toBeDefined();
   });
 
-  it("refuses an ask not passed to the task, taken back, older than the card or doubled", async () => {
-    const h = await cardsUp(["kept"]);
-    await types(h, "older", "Remove the notes.");
-    await passes(h, ["older"], "Close the notes.");
-    await vi.advanceTimersByTimeAsync(1_000);
-    await h.spec.onCard?.(note("late"));
-    await endTurn(h.crewmate, h.taskId, "I put up one more note.");
-    const late = h.supervisor.cards.snapshot().find((entry) => entry.id.endsWith("late"));
-    if (!late) throw new Error("no late card");
-    await types(h, "unpassed", "Remove the note.");
-    await types(h, "refused", "Remove the note.");
-    h.tasks.capture.attachAsk("refused", h.taskId, "tool:steer_crewmate", undefined, false, true);
-    await types(h, "taken", "Remove the note.");
-    await passes(h, ["taken"], "Close the note.");
-    h.tasks.capture.takeBack("taken");
-    await types(h, "good", "Remove the note.");
-    await passes(h, ["good"], "Close the note.");
-    const reply = says(h, h.cardOf("kept").id, "remove this note");
+  it("closes the cards already marked ended when it is chosen, and for good", async () => {
+    let autoCloses = false;
+    const h = await planUp({ autoClosesEndedCards: () => autoCloses });
+    h.supervisor.cards.seen(h.card.id, h.card.offerId as string);
+    await h.spec.onCloseCard?.({ cardId: h.card.id, reason: REASON });
+    expect(drawn(h)).toBe(true);
 
-    const refused = async (cardId: string, mark: object) => {
-      await expect(async () => h.spec.onCloseCard?.({ cardId, ...mark })).rejects.toThrow(
-        /close without folded_into, answers_message and ask_id/,
-      );
-      expect(h.supervisor.cards.snapshot().some((entry) => entry.id === cardId)).toBe(true);
-    };
-    const kept = h.cardOf("kept").id;
-    for (const askId of ["unpassed", "refused", "taken", "no-such-message"])
-      await refused(kept, { askId });
-    await refused(late.id, { askId: "older" });
-    await refused(kept, { askId: "good", answersMessage: reply });
+    autoCloses = true;
+    h.supervisor.cards.ended.closeAll();
+    expect(drawn(h)).toBe(false);
+
+    h.supervisor.disposeAll();
+    // Back on Manual close after a restart, the closed card does not return.
+    const fresh = reboot({ paths: h.paths, db: h.db, workspace: h.workspace }, vi.fn());
+    expect(fresh.cards.ended.stack().some((entry) => entry.id === h.card.id)).toBe(false);
+    fresh.disposeAll();
   });
 
-  it("leaves when the first mate names a message one of its turns has read", async () => {
-    const { tools, supervisor, tasks } = await firstmateSeat();
-    const tool = (name: string) => {
-      const found = tools.find((candidate) => candidate.name === name);
-      if (!found) throw new Error(`the first mate has no ${name}`);
-      return found;
-    };
-    await tool("emit_card").run(note("meter") as never);
-    const id = "card-fm-meter";
-    supervisor.cards.seen(id, supervisor.cards.shown(id)?.offerId as string);
-    await vi.advanceTimersByTimeAsync(1_000);
-    tasks.capture.openAsk({ id: "drop-it", text: "remove the meter note" });
-    const close = () => tool("close_card").run({ card_id: id, ask_id: "drop-it" } as never);
+  it("closes the cards a build before it left marked ended, on its first start", async () => {
+    const h = await planUp();
+    h.supervisor.cards.seen(h.card.id, h.card.offerId as string);
+    await h.spec.onCloseCard?.({ cardId: h.card.id, reason: REASON });
+    h.supervisor.disposeAll();
 
-    await expect(close()).rejects.toThrow(/read by one of your turns/);
-    tasks.capture.closeAsk("drop-it", "closed");
-    await close();
+    const fresh = reboot({ paths: h.paths, db: h.db, workspace: h.workspace }, vi.fn(), auto);
 
-    expect(supervisor.cards.ended.stack().some((entry) => entry.id === id)).toBe(false);
+    expect(fresh.cards.ended.stack().some((entry) => entry.id === h.card.id)).toBe(false);
+    fresh.disposeAll();
   });
 });

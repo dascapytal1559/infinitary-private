@@ -342,6 +342,12 @@ export type LaunchOptions = {
    */
   keys?: PresetId | "new-profile";
   /**
+   * The Ended cards setting: Manual close, as upstream's journeys expect,
+   * unless "kept" leaves what the profile holds, as a journey about the
+   * fork's Auto-close does across a relaunch.
+   */
+  endedCards?: "kept";
+  /**
    * The window may start over while the launch picks its keys, as a computer
    * that hears on opening that it was removed does (`pickKeyPreset`).
    */
@@ -798,6 +804,8 @@ export async function launchApp(options: LaunchOptions = {}): Promise<LaunchedAp
     const keys = options.keys ?? "legacy";
     if (options.shell !== false && keys !== "new-profile")
       await pickKeyPreset(page, keys, { startsOver: options.startsOver === true });
+    if (options.shell !== false && options.endedCards !== "kept")
+      await page.evaluate(() => window.infinitary.settings.setEndedCards("manual"));
   } catch (error) {
     diagnostics.threads(watch(app).child.pid, "before closing a launch that failed");
     diagnostics.snapshot();

@@ -274,6 +274,8 @@ type RecordUsageInput = {
 export type SetupExtras = {
   /** The integrations a task reaches (docs/integrations.md); absent, none. */
   integrations?: import("@core/orchestrator/crewSupervisorOptions").CrewSupervisorOptions["integrations"];
+  /** The Ended cards setting reads Auto-close; absent reads Manual close. */
+  autoClosesEndedCards?: () => boolean;
   realRouter?: (
     db: ReturnType<typeof openInMemoryDatabase>,
   ) => import("@core/routing/router").Router;
@@ -747,6 +749,7 @@ export function setup(crewmate: FakeCrewmate, extras: SetupExtras = {}) {
         }
       : {}),
     ...(extras.accounts ? { accounts: extras.accounts } : {}),
+    ...(extras.autoClosesEndedCards ? { autoClosesEndedCards: extras.autoClosesEndedCards } : {}),
     ...(extras.integrations ? { integrations: extras.integrations } : {}),
     ...(extras.accountlessServes ? { accountlessServes: extras.accountlessServes } : {}),
     ...(extras.accountlessModels ? { accountlessModels: extras.accountlessModels } : {}),
@@ -852,7 +855,7 @@ export function setup(crewmate: FakeCrewmate, extras: SetupExtras = {}) {
       cardDrafts.prefill(cardId, lifecycle, answers);
     },
     emptyCardField: (cardId) => cardDrafts.replied(cardId),
-    keptCardDraft: (cardId, captainsOnly) => cardDrafts.kept(cardId, captainsOnly),
+    keptCardDraft: (cardId) => cardDrafts.kept(cardId),
     giveBackCardDraft: (cardId, lifecycle, draft) =>
       void cardDrafts.giveBack(cardId, lifecycle, draft),
   });

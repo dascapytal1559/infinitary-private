@@ -7,6 +7,7 @@ import { hookFileTextSchema, hooksChangeSchema, hooksViewSchema } from "../hooks
 import { imageGenerationRowSchema, imageGenerationViewSchema } from "../imageGeneration";
 import { listingsViewSchema } from "../listings";
 import { managedPolicySchema } from "../managedPolicy";
+import { endedCardsSchema } from "../endedCardsSetting";
 import { notificationsSettingSchema, notifyCardsSchema } from "../notificationsSetting";
 import {
   outputReportAnswerSchema,
@@ -709,6 +710,21 @@ export const settingsChannels = {
     reach: "views",
     request: z.tuple([]),
     response: notificationsSettingSchema,
+  },
+  // Fork only (FORK.md, "Ended cards setting"; `ended-cards-setting.md`).
+  "inf:settings:ended-cards:get": {
+    effect: "read",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([]),
+    response: endedCardsSchema,
+  },
+  "inf:settings:ended-cards:set": {
+    effect: "change",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([endedCardsSchema]),
+    response: endedCardsSchema,
   },
   "inf:settings:notifications:set": {
     effect: "change",

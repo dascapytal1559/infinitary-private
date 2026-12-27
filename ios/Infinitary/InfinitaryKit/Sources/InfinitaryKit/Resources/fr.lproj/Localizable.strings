@@ -7094,6 +7094,10 @@
 "settingsGeneralDictationPicking" = "Appuyez sur %1$@ droite, %3$@ droite ou %4$@ droite pour choisir la touche à maintenir pendant la dictée. Esc conserve %2$@ droite.";
 "settingsGeneralDictationPickingKey" = "appuyez sur une touche…";
 "settingsGeneralDictationRight" = "droite";
+"settingsGeneralEndedCards" = "Cartes terminées";
+"settingsGeneralEndedCardsAuto" = "Fermeture auto";
+"settingsGeneralEndedCardsDescription" = "Une carte disparaît dès que l’équipage la termine. Une note que vous n’avez pas vue attend toujours.";
+"settingsGeneralEndedCardsManual" = "Fermeture manuelle";
 "settingsGeneralFirstMateModel" = "Modèle du second";
 "settingsGeneralFirstMateModelAccount" = "Modèle et compte du second";
 "settingsGeneralHeading" = "Général";

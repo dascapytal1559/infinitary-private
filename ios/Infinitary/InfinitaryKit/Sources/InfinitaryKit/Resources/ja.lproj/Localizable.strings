@@ -7094,6 +7094,10 @@
 "settingsGeneralDictationPicking" = "右 %1$@、右 %3$@、右 %4$@ のいずれかを押して、音声入力で押し続けるキーにします。Esc で右 %2$@ のままにします。";
 "settingsGeneralDictationPickingKey" = "キーを押してください…";
 "settingsGeneralDictationRight" = "右";
+"settingsGeneralEndedCards" = "終了したカード";
+"settingsGeneralEndedCardsAuto" = "自動で閉じる";
+"settingsGeneralEndedCardsDescription" = "乗組員がカードを終了すると、すぐに消えます。まだ見ていないお知らせは残ります。";
+"settingsGeneralEndedCardsManual" = "手動で閉じる";
 "settingsGeneralFirstMateModel" = "一等航海士のモデル";
 "settingsGeneralFirstMateModelAccount" = "一等航海士のモデルとアカウント";
 "settingsGeneralHeading" = "一般";

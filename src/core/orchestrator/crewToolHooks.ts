@@ -322,11 +322,7 @@ export class CrewToolHooks {
             ),
       onCardRefused: (refusal) => this.core.crewmateCards.recordCardRefusal(task, refusal),
       onCloseCard: (input) =>
-        this.core.closeCard(input.cardId, { kind: "crewmate", taskId: task.id }, input.reason, {
-          into: input.foldedInto,
-          answersMessage: input.answersMessage,
-          askId: input.askId,
-        }),
+        this.core.closeCard(input.cardId, { kind: "crewmate", taskId: task.id }, input.reason),
       // A reader's follow-up naming an issue is an offer row the captain files
       // (docs/agents-reach.md, "A reader's offer rows"); any other is filed now.
       // A reader's markers would reach agents unmarked (docs/agents-reach.md), so it files none.

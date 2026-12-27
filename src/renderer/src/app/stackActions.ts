@@ -16,6 +16,7 @@ import {
 } from "../cards/cardReadingPlace";
 import { requestCharacterNotice } from "../character/emoteSignal";
 import { changesOff } from "../devices/viewWords";
+import { isCardOverlayPage } from "../overlay/overlayPage";
 import { leaveCard } from "./cardActions";
 import { readCardsAgain } from "./cardsReadAgain";
 import { forgetConversationVisit } from "./conversationVisit";
@@ -988,6 +989,7 @@ export function stackSlice(set: ShellSet, get: ShellGet): StackSlice {
     applyCards: (listed, from = "owner") => {
       retainCardReadingPlaces(new Set(listed.map((card) => card.id)));
       let noticed = 0;
+      let typedAway = false;
       set((s) => {
         // Only the owner's own list settles a sighting; the window's drawn one already shows it read.
         const seenIntents =
@@ -997,8 +999,11 @@ export function stackSlice(set: ShellSet, get: ShellGet): StackSlice {
         const ownedCards = from === "owner" ? listed : s.ownedCards;
         const owned = foldCards(listed, seenIntents);
         const { cards, going } = withGoingAside(owned, s.goingAsideCardIds);
-        const reconciled = reconcileStack(s, cards, holdOf(s), typingInShownCard());
+        const typing = typingInShownCard();
+        const reconciled = reconcileStack(s, cards, holdOf(s), typing);
         noticed = reconciled.noticed;
+        // The card left under the person's typing, by no press of theirs here.
+        typedAway = typing && reconciled.lostCard && !s.pendingCardActions[stackEntry(s)?.id ?? ""];
         const present = new Set(cards.map((card) => card.id));
         return {
           cards,
@@ -1035,6 +1040,11 @@ export function stackSlice(set: ShellSet, get: ShellGet): StackSlice {
       // A card landed behind the shown one: the character's notice pulse, a
       // side channel like the emotes - never shell state.
       if (noticed > 0) requestCharacterNotice();
+      // The card overlay lands lost focus on the next card whole, where the
+      // rest of a sentence would run as that card's keys. Moved before the
+      // card is redrawn, focus is never lost.
+      if (typedAway && isCardOverlayPage())
+        document.querySelector<HTMLElement>('[name="task-prompt"]')?.focus({ preventScroll: true });
     },
     dragCard: (cardId, width) =>
       set((s) =>

@@ -7928,6 +7928,10 @@
     <string name="settingsGeneralDictationPicking">按右侧 %1$s、右侧 %3$s 或右侧 %4$s 设为按住听写的键。按 Esc 保留右侧 %2$s。</string>
     <string name="settingsGeneralDictationPickingKey">请按一个键…</string>
     <string name="settingsGeneralDictationRight">右侧</string>
+    <string name="settingsGeneralEndedCards">已结束的卡片</string>
+    <string name="settingsGeneralEndedCardsAuto">自动关闭</string>
+    <string name="settingsGeneralEndedCardsDescription">船员一结束卡片，它就会消失。你还没看过的便笺仍会等着你。</string>
+    <string name="settingsGeneralEndedCardsManual">手动关闭</string>
     <string name="settingsGeneralFirstMateModel">大副模型</string>
     <string name="settingsGeneralFirstMateModelAccount">大副模型和账户</string>
     <string name="settingsGeneralHeading">通用</string>

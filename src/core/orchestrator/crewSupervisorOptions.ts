@@ -1128,10 +1128,9 @@ export type CrewSupervisorOptions = {
    * What the captain left on an open card's draft, read as its author puts
    * it off, through the drafts' one writer (`CardDrafts.kept`).
    */
-  keptCardDraft?: (
-    cardId: string,
-    captainsOnly?: boolean,
-  ) => import("@shared/putOff").KeptCardDraft | undefined;
+  keptCardDraft?: (cardId: string) => import("@shared/putOff").KeptCardDraft | undefined;
+  /** Whether Settings -> General has ended cards close themselves; absent, they never do. */
+  autoClosesEndedCards?: () => boolean;
   /**
    * A put-off card came back: what the captain left on it becomes the new
    * opening's draft, through the drafts' one writer (`CardDrafts.giveBack`).

@@ -1213,3 +1213,14 @@ describe("how calls sound, saved", () => {
     });
   });
 });
+
+// INF-1156: the fork starts on Auto-close, and the captain's choice survives a
+// restart (FORK.md, "Ended cards setting").
+describe("SettingsStore ended cards", () => {
+  it("starts on Auto-close and keeps Manual close for the next launch", () => {
+    const db = openInMemoryDatabase();
+    expect(new SettingsStore(db).getEndedCards()).toBe("auto");
+    new SettingsStore(db).setEndedCards("manual");
+    expect(new SettingsStore(db).getEndedCards()).toBe("manual");
+  });
+});

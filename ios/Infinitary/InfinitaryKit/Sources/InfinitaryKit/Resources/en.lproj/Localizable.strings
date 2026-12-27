@@ -7094,6 +7094,10 @@
 "settingsGeneralDictationPicking" = "Press right %1$@, right %3$@ or right %4$@ to hold for dictation. Esc keeps right %2$@.";
 "settingsGeneralDictationPickingKey" = "press a key…";
 "settingsGeneralDictationRight" = "right";
+"settingsGeneralEndedCards" = "Ended cards";
+"settingsGeneralEndedCardsAuto" = "Auto-close";
+"settingsGeneralEndedCardsDescription" = "A card goes as soon as the crew ends it. A note you have not seen still waits.";
+"settingsGeneralEndedCardsManual" = "Manual close";
 "settingsGeneralFirstMateModel" = "First mate model";
 "settingsGeneralFirstMateModelAccount" = "First mate model and account";
 "settingsGeneralHeading" = "General";

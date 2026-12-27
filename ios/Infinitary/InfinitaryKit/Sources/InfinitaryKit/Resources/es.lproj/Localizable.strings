@@ -7094,6 +7094,10 @@
 "settingsGeneralDictationPicking" = "Presiona %1$@ derecha, %3$@ derecha o %4$@ derecha para elegir la tecla que mantendrás para dictar. Esc conserva %2$@ derecha.";
 "settingsGeneralDictationPickingKey" = "presiona una tecla…";
 "settingsGeneralDictationRight" = "derecha";
+"settingsGeneralEndedCards" = "Tarjetas terminadas";
+"settingsGeneralEndedCardsAuto" = "Cierre automático";
+"settingsGeneralEndedCardsDescription" = "Una tarjeta desaparece en cuanto la tripulación la termina. Una nota que no hayas visto sigue esperando.";
+"settingsGeneralEndedCardsManual" = "Cierre manual";
 "settingsGeneralFirstMateModel" = "Modelo del primer oficial";
 "settingsGeneralFirstMateModelAccount" = "Modelo y cuenta del primer oficial";
 "settingsGeneralHeading" = "General";

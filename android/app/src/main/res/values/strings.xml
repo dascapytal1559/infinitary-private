@@ -8205,6 +8205,10 @@
     <string name="settingsGeneralDictationPicking">Press right %1$s, right %3$s or right %4$s to hold for dictation. Esc keeps right %2$s.</string>
     <string name="settingsGeneralDictationPickingKey">press a key…</string>
     <string name="settingsGeneralDictationRight">right</string>
+    <string name="settingsGeneralEndedCards">Ended cards</string>
+    <string name="settingsGeneralEndedCardsAuto">Auto-close</string>
+    <string name="settingsGeneralEndedCardsDescription">A card goes as soon as the crew ends it. A note you have not seen still waits.</string>
+    <string name="settingsGeneralEndedCardsManual">Manual close</string>
     <string name="settingsGeneralFirstMateModel">First mate model</string>
     <string name="settingsGeneralFirstMateModelAccount">First mate model and account</string>
     <string name="settingsGeneralHeading">General</string>

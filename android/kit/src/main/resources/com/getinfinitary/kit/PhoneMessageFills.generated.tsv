@@ -7370,6 +7370,10 @@ settingsGeneralDictationOnView
 settingsGeneralDictationPicking	first,key,second,third	
 settingsGeneralDictationPickingKey		
 settingsGeneralDictationRight		
+settingsGeneralEndedCards		
+settingsGeneralEndedCardsAuto		
+settingsGeneralEndedCardsDescription		
+settingsGeneralEndedCardsManual		
 settingsGeneralFirstMateModel		
 settingsGeneralFirstMateModelAccount		
 settingsGeneralHeading		

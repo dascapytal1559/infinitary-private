@@ -8759,6 +8759,10 @@
     <string name="settingsGeneralDictationPicking">Naciśnij prawy %1$s, prawy %3$s lub prawy %4$s – ten klawisz będzie przytrzymywany do dyktowania. Esc zostawia prawy %2$s.</string>
     <string name="settingsGeneralDictationPickingKey">naciśnij klawisz…</string>
     <string name="settingsGeneralDictationRight">prawy</string>
+    <string name="settingsGeneralEndedCards">Zakończone karty</string>
+    <string name="settingsGeneralEndedCardsAuto">Zamykaj automatycznie</string>
+    <string name="settingsGeneralEndedCardsDescription">Karta znika, gdy tylko załoga ją zakończy. Notatka, której jeszcze nie widziałeś, nadal czeka.</string>
+    <string name="settingsGeneralEndedCardsManual">Zamykaj ręcznie</string>
     <string name="settingsGeneralFirstMateModel">Model pierwszego oficera</string>
     <string name="settingsGeneralFirstMateModelAccount">Model i konto pierwszego oficera</string>
     <string name="settingsGeneralHeading">Ogólne</string>

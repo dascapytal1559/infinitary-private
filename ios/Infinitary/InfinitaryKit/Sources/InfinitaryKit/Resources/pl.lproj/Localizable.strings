@@ -7094,6 +7094,10 @@
 "settingsGeneralDictationPicking" = "Naciśnij prawy %1$@, prawy %3$@ lub prawy %4$@ – ten klawisz będzie przytrzymywany do dyktowania. Esc zostawia prawy %2$@.";
 "settingsGeneralDictationPickingKey" = "naciśnij klawisz…";
 "settingsGeneralDictationRight" = "prawy";
+"settingsGeneralEndedCards" = "Zakończone karty";
+"settingsGeneralEndedCardsAuto" = "Zamykaj automatycznie";
+"settingsGeneralEndedCardsDescription" = "Karta znika, gdy tylko załoga ją zakończy. Notatka, której jeszcze nie widziałeś, nadal czeka.";
+"settingsGeneralEndedCardsManual" = "Zamykaj ręcznie";
 "settingsGeneralFirstMateModel" = "Model pierwszego oficera";
 "settingsGeneralFirstMateModelAccount" = "Model i konto pierwszego oficera";
 "settingsGeneralHeading" = "Ogólne";

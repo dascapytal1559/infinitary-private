@@ -11,6 +11,8 @@ import { Badge } from "../design";
 export const FORK_SETTINGS: Readonly<Record<string, "row" | "heading">> = {
   // Upstream's rows, changed here: a three-way choice for a switch, a follow-the-computer pick, a fork update part.
   notifications: "row",
+  // Fork-only, on a trial (FORK.md).
+  "ended-cards": "row",
   theme: "row",
   version: "row",
   // A project page's rows have no Settings place; these name them for the list.

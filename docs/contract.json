@@ -156766,6 +156766,48 @@
         ]
       }
     },
+    "inf:settings:ended-cards:get": {
+      "effect": "read",
+      "reach": "views",
+      "request": {
+        "type": "array",
+        "items": false,
+        "maxItems": 0
+      },
+      "response": {
+        "type": "string",
+        "enum": [
+          "auto",
+          "manual"
+        ]
+      }
+    },
+    "inf:settings:ended-cards:set": {
+      "effect": "change",
+      "reach": "views",
+      "request": {
+        "type": "array",
+        "prefixItems": [
+          {
+            "type": "string",
+            "enum": [
+              "auto",
+              "manual"
+            ]
+          }
+        ],
+        "items": false,
+        "minItems": 1,
+        "maxItems": 1
+      },
+      "response": {
+        "type": "string",
+        "enum": [
+          "auto",
+          "manual"
+        ]
+      }
+    },
     "inf:settings:notifications:set": {
       "effect": "change",
       "reach": "views",

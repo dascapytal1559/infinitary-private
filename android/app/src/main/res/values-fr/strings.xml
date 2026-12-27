@@ -8482,6 +8482,10 @@
     <string name="settingsGeneralDictationPicking">Appuyez sur %1$s droite, %3$s droite ou %4$s droite pour choisir la touche à maintenir pendant la dictée. Esc conserve %2$s droite.</string>
     <string name="settingsGeneralDictationPickingKey">appuyez sur une touche…</string>
     <string name="settingsGeneralDictationRight">droite</string>
+    <string name="settingsGeneralEndedCards">Cartes terminées</string>
+    <string name="settingsGeneralEndedCardsAuto">Fermeture auto</string>
+    <string name="settingsGeneralEndedCardsDescription">Une carte disparaît dès que l’équipage la termine. Une note que vous n’avez pas vue attend toujours.</string>
+    <string name="settingsGeneralEndedCardsManual">Fermeture manuelle</string>
     <string name="settingsGeneralFirstMateModel">Modèle du second</string>
     <string name="settingsGeneralFirstMateModelAccount">Modèle et compte du second</string>
     <string name="settingsGeneralHeading">Général</string>

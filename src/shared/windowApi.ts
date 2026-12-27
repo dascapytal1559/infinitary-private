@@ -59,6 +59,7 @@ import type { ClaudeCrewMode } from "./claudeCrewMode";
 import type { SetupClient } from "./clientSetup";
 import type { ConversationPage, ConversationPageRequest } from "./conversation";
 import type { AppCostLimitView, CostLimit } from "./costLimit";
+import type { EndedCardsSetting } from "./endedCardsSetting";
 import type { CrewSpeed } from "./crewSpeed";
 import type { CrewPicture, CrewResultText, CrewSendResult } from "./crewTranscript";
 import type {
@@ -1206,6 +1207,8 @@ export type FirstmateApi = {
     getNotificationCards: () => Promise<NotificationsSetting>;
     /** Without `cards`, the cards chosen before stay. */
     setNotifications: (enabled: boolean, cards?: NotifyCards) => Promise<boolean>;
+    getEndedCards: () => Promise<EndedCardsSetting>;
+    setEndedCards: (choice: EndedCardsSetting) => Promise<EndedCardsSetting>;
     getAppearance: () => Promise<Appearance>;
     setAppearance: (appearance: Appearance) => Promise<Appearance>;
     /** Removes one own style or theme from the one list, so from every computer. */

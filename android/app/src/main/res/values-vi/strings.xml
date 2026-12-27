@@ -7928,6 +7928,10 @@
     <string name="settingsGeneralDictationPicking">Nhấn phím %1$s phải, %3$s phải hoặc %4$s phải để giữ khi đọc chính tả. Esc giữ nguyên phím %2$s phải.</string>
     <string name="settingsGeneralDictationPickingKey">nhấn một phím…</string>
     <string name="settingsGeneralDictationRight">bên phải</string>
+    <string name="settingsGeneralEndedCards">Thẻ đã kết thúc</string>
+    <string name="settingsGeneralEndedCardsAuto">Tự động đóng</string>
+    <string name="settingsGeneralEndedCardsDescription">Thẻ biến mất ngay khi thủy thủ đoàn kết thúc nó. Ghi chú bạn chưa xem vẫn chờ.</string>
+    <string name="settingsGeneralEndedCardsManual">Đóng thủ công</string>
     <string name="settingsGeneralFirstMateModel">Mô hình của thuyền phó</string>
     <string name="settingsGeneralFirstMateModelAccount">Mô hình và tài khoản của thuyền phó</string>
     <string name="settingsGeneralHeading">Chung</string>

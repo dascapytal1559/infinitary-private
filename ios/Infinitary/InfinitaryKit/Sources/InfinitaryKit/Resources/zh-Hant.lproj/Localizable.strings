@@ -7094,6 +7094,10 @@
 "settingsGeneralDictationPicking" = "按下右側 %1$@、右側 %3$@ 或右側 %4$@ 設為按住聽寫的鍵。按 Esc 保留右側 %2$@。";
 "settingsGeneralDictationPickingKey" = "請按一個鍵…";
 "settingsGeneralDictationRight" = "右側";
+"settingsGeneralEndedCards" = "已結束的卡片";
+"settingsGeneralEndedCardsAuto" = "自動關閉";
+"settingsGeneralEndedCardsDescription" = "船員一結束卡片，它就會消失。你還沒看過的筆記仍會等著你。";
+"settingsGeneralEndedCardsManual" = "手動關閉";
 "settingsGeneralFirstMateModel" = "大副的模型";
 "settingsGeneralFirstMateModelAccount" = "大副的模型和帳號";
 "settingsGeneralHeading" = "一般";

@@ -297,7 +297,7 @@ const LEDGER: { rule: string; home: Home; says: string }[] = [
   {
     rule: "a decision its captain's words settled loses its choices, and their message is its answer",
     home: "prompt",
-    says: "its choices go and their message is its answer",
+    says: "its choices go, the card may leave their screen and their message is its answer",
   },
   {
     rule: "a stop names what says to pause or ask",

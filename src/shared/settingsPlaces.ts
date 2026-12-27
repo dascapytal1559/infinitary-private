@@ -116,6 +116,7 @@ export const SETTINGS_PLACES: readonly SettingsPlace[] = [
     title: m.settingsGeneralNotify,
     words: m.settingsPlaceWordsNotifications,
   },
+  { section: "general", item: "ended-cards", title: m.settingsGeneralEndedCards },
   {
     section: "general",
     item: "phone-push-key",

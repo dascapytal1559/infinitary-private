@@ -7094,6 +7094,10 @@
 "settingsGeneralDictationPicking" = "Nhấn phím %1$@ phải, %3$@ phải hoặc %4$@ phải để giữ khi đọc chính tả. Esc giữ nguyên phím %2$@ phải.";
 "settingsGeneralDictationPickingKey" = "nhấn một phím…";
 "settingsGeneralDictationRight" = "bên phải";
+"settingsGeneralEndedCards" = "Thẻ đã kết thúc";
+"settingsGeneralEndedCardsAuto" = "Tự động đóng";
+"settingsGeneralEndedCardsDescription" = "Thẻ biến mất ngay khi thủy thủ đoàn kết thúc nó. Ghi chú bạn chưa xem vẫn chờ.";
+"settingsGeneralEndedCardsManual" = "Đóng thủ công";
 "settingsGeneralFirstMateModel" = "Mô hình của thuyền phó";
 "settingsGeneralFirstMateModelAccount" = "Mô hình và tài khoản của thuyền phó";
 "settingsGeneralHeading" = "Chung";

@@ -882,6 +882,8 @@ describe("ipc contract", () => {
       "inf:settings:current",
       "inf:settings:decisions",
       "inf:settings:decisions:set",
+      "inf:settings:ended-cards:get",
+      "inf:settings:ended-cards:set",
       "inf:settings:firstmate-account:get",
       "inf:settings:firstmate-account:set",
       "inf:settings:firstmate-model:get",

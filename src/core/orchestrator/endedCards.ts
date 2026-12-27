@@ -18,6 +18,15 @@ export const ENDED_STAYS =
   "The captain had seen it, so it stays on their screen marked ended, with your reason, until they close it.";
 
 /**
+ * What `close_card` adds on Auto-close when the card left holding a reply of
+ * the person's with no answer: its thread takes no more lines.
+ */
+export function unansweredReply(message: number): string {
+  // i18n-exempt: a tool answer served only to a model
+  return `Their reply, message ${message}, had no answer and the card has left their screen: answer it on a new note, which waits for their Got it.`;
+}
+
+/**
  * Cards their author ended while the captain had seen them (INF-3071), as
  * the stage last showed them, with how they ended. The record closed each
  * one when its author ended it: nothing reads them but the stack the views
@@ -39,12 +48,23 @@ export class EndedCards {
     },
     /** The stack's order; by card priority and age alone when absent (`compareStack`). */
     private readonly order?: Pick<StackOrder, "sort">,
+    /** Whether the person chose Auto-close, so none is kept; never, without the setting. */
+    private readonly autoCloses: () => boolean = () => false,
   ) {}
 
   /** The ended cards a restart finds: only resolved rows, so none is back on the stack. */
   restore(): void {
-    for (const { card, ended } of this.store.listEnded())
-      this.cards.set(card.id, { ...card, ended });
+    const auto = this.autoCloses();
+    for (const { card, ended } of this.store.listEnded()) {
+      // A start on Auto-close takes them without a push: no window holds them yet.
+      if (auto) this.store.markEnded(card.id, undefined);
+      else this.cards.set(card.id, { ...card, ended });
+    }
+  }
+
+  /** The switch to Auto-close takes every card already marked ended. */
+  closeAll(): void {
+    for (const id of [...this.cards.keys()]) this.close(id);
   }
 
   get size(): number {
@@ -62,7 +82,8 @@ export class EndedCards {
   /**
    * The card as its author ends it: kept, ended, when the stage shows it and
    * the captain has seen it in this lifecycle; undefined for one they never
-   * saw or put aside, which leaves as before. Saved in the caller's write.
+   * saw or put aside, which leaves as before, and for every card on
+   * Auto-close. Saved in the caller's write.
    * A card the captain's reply settled (`settled`, #454) says so in its line;
    * one it put off (`putOff`, INF-13176) says what brings it back.
    */
@@ -77,7 +98,7 @@ export class EndedCards {
     const why = reason?.trim();
     const line = putOff ?? (settled && why ? settledLineOf(why) : endedLineOf(by, why));
     const kept =
-      shown?.seen && onStage(shown) && !shown.minimized
+      !this.autoCloses() && shown?.seen && onStage(shown) && !shown.minimized
         ? { ...shown, ended: { by, ...(why ? { reason: why } : {}), at, ...line } }
         : undefined;
     if (shown) this.store.markEnded(shown.id, kept?.ended);

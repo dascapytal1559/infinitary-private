@@ -7928,6 +7928,10 @@
     <string name="settingsGeneralDictationPicking">右 %1$s、右 %3$s、右 %4$s のいずれかを押して、音声入力で押し続けるキーにします。Esc で右 %2$s のままにします。</string>
     <string name="settingsGeneralDictationPickingKey">キーを押してください…</string>
     <string name="settingsGeneralDictationRight">右</string>
+    <string name="settingsGeneralEndedCards">終了したカード</string>
+    <string name="settingsGeneralEndedCardsAuto">自動で閉じる</string>
+    <string name="settingsGeneralEndedCardsDescription">乗組員がカードを終了すると、すぐに消えます。まだ見ていないお知らせは残ります。</string>
+    <string name="settingsGeneralEndedCardsManual">手動で閉じる</string>
     <string name="settingsGeneralFirstMateModel">一等航海士のモデル</string>
     <string name="settingsGeneralFirstMateModelAccount">一等航海士のモデルとアカウント</string>
     <string name="settingsGeneralHeading">一般</string>

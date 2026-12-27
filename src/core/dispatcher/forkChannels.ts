@@ -1,3 +1,4 @@
+import type { EndedCardsSetting } from "@shared/endedCardsSetting";
 import type { CoreServices } from "../coreServices";
 import { phonePushKeyChannels } from "../phonePushKey";
 import { forkStarHandlers } from "./forkStarHandlers";
@@ -16,5 +17,11 @@ export function forkChannels(services: CoreServices) {
       input: Parameters<CoreServices["supervisor"]["hostOps"]["runStepPassword"]>[0],
     ) => services.supervisor.hostOps.runStepPassword(input),
     "inf:settings:notifications:cards": () => services.settings.getNotifications(),
+    "inf:settings:ended-cards:get": () => services.settings.getEndedCards(),
+    "inf:settings:ended-cards:set": (choice: EndedCardsSetting) => {
+      services.settings.setEndedCards(choice);
+      if (choice === "auto") services.supervisor.cards.ended.closeAll();
+      return services.settings.getEndedCards();
+    },
   };
 }

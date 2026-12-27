@@ -864,7 +864,7 @@ export class FirstmateContext {
         consent: false,
       }) === undefined
         ? // i18n-exempt: the about line, served only to the first mate's model
-          "; when their words decide what this decision asks, however put, pass settles with that reply, naming what they decided: its choices go and their message is its answer"
+          "; when their words decide what this decision asks, however put, pass settles with that reply, naming what they decided: its choices go, the card may leave their screen and their message is its answer; put a fact they cannot move forward without on a note, which waits for their Got it"
         : "";
     // The puts_off mark is said only where the host would take it, as the
     // settles mark is (INF-13176): whether the words ask to see the card

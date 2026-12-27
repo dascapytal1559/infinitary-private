@@ -7376,6 +7376,10 @@ public enum PhoneMessages {
     public static func `settingsGeneralDictationPicking`(`first`: String, `key`: String, `second`: String, `third`: String) -> String { PhoneWords.format("settingsGeneralDictationPicking", [`first`, `key`, `second`, `third`]) }
     public static func `settingsGeneralDictationPickingKey`() -> String { PhoneWords.format("settingsGeneralDictationPickingKey", []) }
     public static func `settingsGeneralDictationRight`() -> String { PhoneWords.format("settingsGeneralDictationRight", []) }
+    public static func `settingsGeneralEndedCards`() -> String { PhoneWords.format("settingsGeneralEndedCards", []) }
+    public static func `settingsGeneralEndedCardsAuto`() -> String { PhoneWords.format("settingsGeneralEndedCardsAuto", []) }
+    public static func `settingsGeneralEndedCardsDescription`() -> String { PhoneWords.format("settingsGeneralEndedCardsDescription", []) }
+    public static func `settingsGeneralEndedCardsManual`() -> String { PhoneWords.format("settingsGeneralEndedCardsManual", []) }
     public static func `settingsGeneralFirstMateModel`() -> String { PhoneWords.format("settingsGeneralFirstMateModel", []) }
     public static func `settingsGeneralFirstMateModelAccount`() -> String { PhoneWords.format("settingsGeneralFirstMateModelAccount", []) }
     public static func `settingsGeneralHeading`() -> String { PhoneWords.format("settingsGeneralHeading", []) }

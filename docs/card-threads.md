@@ -172,6 +172,7 @@ What reads it: the renderer shows a card only when it is on the stage (`visibleC
 A newly visible marked card instead becomes the shown card, already read, at its author's close-out, unless the captain is typing in the shown card: then it arrives as an ordinary card does (`typingInShownCard`; `docs/card-authoring.md`, "Declared continuity").
 The core's push moves the stack: `reconcileStack` sees the shown card leave - a close, withdrawal or task closure - and `departureIndex` picks what comes up: the first unread card in stack order, else the card after where the shown card was, else the one before it (INF-3155), passing over any that left at the same time.
 A withdrawal of a card the captain had seen moves nothing: the card stays in its place, marked ended, its thread carrying an app line with Close card, until the captain closes it (`docs/card-authoring.md`, "A card its author ended while the captain had seen it").
+On the Ended cards setting's Auto-close, no ended card stays, here or after a sign-off or a settle (`docs/card-authoring.md`, "The Ended cards setting").
 A reply never moves the stack.
 The initial snapshot restores unread cards from the card owner's lifecycle `seen` observations, without an arrival pulse or a continuity jump.
 Paging clears the window's unread mark; the existing stage report records a look durably when the window is visible and focused.
@@ -257,7 +258,7 @@ The card service reads it once (`CardService.place`, `cardPlaceOf` in `src/core/
 - `aside`: the captain put it aside (`Card.minimized`, `StageHold.aside`);
 - `waiting`: held off the stack for a story note's merge (`StageHold.forMerge`; "When a card reaches the stage"), for its writer's close-out, named as the first mate's turn end or the crewmate on its task reporting or ending its turn (`StageHold.writer`, else the card's author), or for its author's answer to a reply an older version sent it away on;
 - `inside`: a row of an automation card (`docs/automation.md`, "A run's card"), which the views draw only inside that card, so it takes that card's place, named beside it;
-- `ended`: closed by its author after the captain saw it, drawn marked ended until the captain closes it (`EndedCards`).
+- `ended`: closed by its author after the captain saw it, drawn marked ended until the captain closes it (`EndedCards`); none on Auto-close (`docs/card-authoring.md`, "The Ended cards setting").
 
 The words come from `cardPlaceWords` (`src/shared/cardPlace.ts`), each led by the place's name.
 The crew's card read (`tasks card`, `CardService.cardRead`) and the first mate's `open_work` card read always carry `place`; the `open_work` index and overview and the context block's `open_cards` carry it only for a card not on the stack, and the `open_work` reads say a row without it is on the stack.

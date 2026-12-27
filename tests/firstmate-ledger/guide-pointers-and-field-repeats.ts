@@ -141,7 +141,7 @@ export default [
   {
     rule: "a decision its captain's words settled loses its choices, and their message is its answer",
     home: "replies",
-    says: "its choices go and their message is its answer",
+    says: "its choices go, the card may leave their screen and their message is its answer",
   },
   {
     rule: "a card's or line's ask_id lists every open ask it answers",

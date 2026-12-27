@@ -1,10 +1,10 @@
 {
   "entries": [
     {
-      "id": "fork-folded-cards-close",
+      "id": "fork-ended-cards-setting",
       "kind": "improvement",
-      "title": "Folded cards close themselves",
-      "body": "When you ask for cards to be folded into one, the folded cards now leave your stack by themselves, unless you replied on one or left something unsent on it.",
+      "title": "Ended cards setting",
+      "body": "A card the crew ends now leaves your stack by itself, whatever is on it; choose Manual close in Settings, General, Ended cards to keep the ones you had seen.",
       "area": "fork",
       "noPicture": "A fork build's note shows no pictures.",
       "noDocsSite": "This fork publishes no help site.",

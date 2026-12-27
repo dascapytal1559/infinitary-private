@@ -8482,6 +8482,10 @@
     <string name="settingsGeneralDictationPicking">Pressione o %1$s direito, o %3$s direito ou o %4$s direito para escolher a tecla a segurar no ditado. Esc mantém o %2$s direito.</string>
     <string name="settingsGeneralDictationPickingKey">pressione uma tecla…</string>
     <string name="settingsGeneralDictationRight">direita</string>
+    <string name="settingsGeneralEndedCards">Cartões encerrados</string>
+    <string name="settingsGeneralEndedCardsAuto">Fechar automaticamente</string>
+    <string name="settingsGeneralEndedCardsDescription">Um cartão some assim que a tripulação o encerra. Uma nota que você ainda não viu continua esperando.</string>
+    <string name="settingsGeneralEndedCardsManual">Fechar manualmente</string>
     <string name="settingsGeneralFirstMateModel">Modelo do imediato</string>
     <string name="settingsGeneralFirstMateModelAccount">Modelo e conta do imediato</string>
     <string name="settingsGeneralHeading">Geral</string>

@@ -8759,6 +8759,10 @@
     <string name="settingsGeneralDictationPicking">Нажмите правый %1$s, правый %3$s или правый %4$s — эту клавишу вы будете удерживать для диктовки. Esc оставит правый %2$s.</string>
     <string name="settingsGeneralDictationPickingKey">нажмите клавишу…</string>
     <string name="settingsGeneralDictationRight">правый</string>
+    <string name="settingsGeneralEndedCards">Завершённые карточки</string>
+    <string name="settingsGeneralEndedCardsAuto">Закрывать автоматически</string>
+    <string name="settingsGeneralEndedCardsDescription">Карточка исчезает, как только экипаж её завершает. Заметка, которую вы ещё не видели, по-прежнему ждёт.</string>
+    <string name="settingsGeneralEndedCardsManual">Закрывать вручную</string>
     <string name="settingsGeneralFirstMateModel">Модель старпома</string>
     <string name="settingsGeneralFirstMateModelAccount">Модель и аккаунт старпома</string>
     <string name="settingsGeneralHeading">Основные</string>
