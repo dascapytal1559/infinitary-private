@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "journey-chooser-hook-reader-sample",
+      "reason": "Test-only: the check that the journey chooser still picks a hook's readers at its cap now keeps the other journeys in the catalog, so helpers those readers share no longer count as shared by most of it."
+    }
+  ]
+}
