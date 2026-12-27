@@ -1346,7 +1346,7 @@ describe("a development run keeps the connection to loopback at its own port", (
   afterEach(async () => {
     await connection?.close();
     connection = undefined;
-    core?.dispose();
+    await core?.dispose();
     core = undefined;
     await catalogRefreshesSettled();
     rmSync(userDataDir, { recursive: true, force: true });
@@ -1408,7 +1408,7 @@ describe("a core a unit test boots announces only to the run's own dns-sd stand-
   let core: Core | undefined;
 
   afterEach(async () => {
-    core?.dispose();
+    await core?.dispose();
     core = undefined;
     await catalogRefreshesSettled();
     rmSync(userDataDir, { recursive: true, force: true });
