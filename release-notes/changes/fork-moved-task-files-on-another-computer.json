@@ -1,0 +1,17 @@
+{
+  "entries": [
+    {
+      "id": "fork-moved-task-files-on-another-computer",
+      "kind": "fix",
+      "title": "A moved task's earlier conversation is cleared when due",
+      "body": "When a task moves off another computer, what it read from Google or X is now also cleared from the Claude conversation files it leaves there, which deleting that content could not reach before.",
+      "area": "fork",
+      "noPicture": "A fork build's note shows no pictures.",
+      "noDocsSite": "This fork publishes no help site.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

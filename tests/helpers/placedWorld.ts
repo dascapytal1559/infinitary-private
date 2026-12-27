@@ -456,6 +456,8 @@ export async function world(
      * computer's Claude conversations run on, and every task's crew binds to.
      */
     claude?: ContractWorld;
+    /** Where the computer's Claude client keeps its transcripts; absent, only the record there is read. */
+    claudeConfigDirs?: () => string[];
     scheduleCopy?: Parameters<typeof startPlacedHome>[0]["scheduleCopy"];
     scheduleRequestLimit?: Parameters<typeof startPlacedHome>[0]["scheduleRequestLimit"];
     /** Whether Firstmate there runs work for another Firstmate now, as the home's SSH connection found. */
@@ -731,6 +733,7 @@ export async function world(
           // omitting it incorrectly refuses supported artifact and branch operations.
           ...(homeVersion ? { homeVersion } : {}),
           ...(options.personal ? { personal: new PersonalCopy(join(dir, "personal")) } : {}),
+          ...(options.claudeConfigDirs ? { claudeConfigDirs: options.claudeConfigDirs } : {}),
           factories: {
             pi: createPiSessionFactory({
               agentDir: join(dir, "pi-agent"),

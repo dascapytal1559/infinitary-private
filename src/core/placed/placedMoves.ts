@@ -46,6 +46,8 @@ export type PlacedMovesHost = {
     prepared: ReturnType<typeof preparedPublicationRemote>;
     origin: string | undefined;
   }>;
+  /** Removes the task's folder there, the words from outside it leaves on that computer first (`PlacedCopies`). */
+  removeThere(deviceId: string, taskId: string, orderId: string): Promise<void>;
 };
 
 /**
@@ -205,7 +207,8 @@ export class PlacedMoves {
    * copy a move that did not finish made there: once the task's work is
    * on the computer it runs on now, this one goes - its conversation there
    * closed for good, what it holds kept there as one commit only so the
-   * copy can be removed, the copy removed, then the task's folder there.
+   * copy can be removed, the copy removed, then the task's folder there,
+   * with the words from outside its conversation left on that computer.
    * Nothing of it comes here: the work it holds is the work that moved.
    * A task branch there with no folder beside it stays for the leftover
    * rule (`retireLeftover`). Throws while that computer is out of reach or
@@ -234,9 +237,7 @@ export class PlacedMoves {
           { orderId: `move-retire:${taskId}:${stamp}`, task: taskId, kept: kept?.sha ?? null },
         ]);
       }
-      await this.host.ask(deviceId, "inf:session:remove", [
-        { orderId: `move-remove:${taskId}:${this.options.now()}`, task: taskId },
-      ]);
+      await this.host.removeThere(deviceId, taskId, `move-remove:${taskId}:${this.options.now()}`);
     });
   }
 }

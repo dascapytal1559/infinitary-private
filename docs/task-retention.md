@@ -509,7 +509,20 @@ When the copy is removed,
 its record comes home only after every word due by then is replaced there,
 in the passes' own queue (`SavedOutsideData.leftRecordHome`),
 so none this Mac's copy let go of comes back.
-`src/core/placed/leftFoldersOutside.test.ts` holds this and the folder a move leaves here, across the real connection,
+Before any folder a task leaves on a computer goes,
+because the task moved off it, its project moved to another repository or its left copy is removed,
+this Mac has that computer replace every word from outside in that conversation's files,
+due or not (`PlacedCopies.removeThere`, `SavedOutsideData.everyWord`).
+The Claude client there keeps its own files outside that folder and only the folder names them,
+so nothing could find them once a word fell due.
+Nothing opens them again, and this Mac's copy of the record keeps each word until it is due.
+A computer that cannot finish, or needs an update, keeps the folder, and the removal is tried again.
+A left copy's record comes home before its words go there,
+and a removal tried again while the app runs copies it no second time (`leftRecordsHome`),
+so this Mac's copy loses no word early.
+A purge leaves the client's files to its own clean-up, as on this Mac ("A task's temporary folder").
+`src/core/placed/leftClaudeFiles.test.ts` holds this across the real connection.
+`src/core/placed/leftFoldersOutside.test.ts` holds the copy a task left and the folder a move leaves here, across the real connection,
 and `src/core/integrations/leftCopies.bounded.test.ts` over every walk of up to four reads, moves, returns, passes, deletes and closes.
 
 What a move or a join set aside is read too, on this Mac and on each computer that runs work (`SetAsideEverywhere`, `src/core/homeMove/outsideWordsSetAsideHome.ts`).

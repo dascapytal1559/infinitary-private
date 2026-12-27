@@ -22,6 +22,7 @@ export function startHomePlacedSessions({
   homeDevices,
   browsers,
   leftRecordHome,
+  everyOutsideWord,
   sessionFactories,
   repos,
   workspace,
@@ -35,7 +36,14 @@ export function startHomePlacedSessions({
   policyOf,
 }: Pick<
   PlacedSessionsOptions,
-  "tasks" | "paths" | "browsers" | "leftRecordHome" | "now" | "selectors" | "policyOf"
+  | "tasks"
+  | "paths"
+  | "browsers"
+  | "leftRecordHome"
+  | "everyOutsideWord"
+  | "now"
+  | "selectors"
+  | "policyOf"
 > & {
   beforeAct: NonNullable<PlacedSessionsOptions["beforeKept"]>;
   homeDevices: PlacementDevices;
@@ -68,6 +76,7 @@ export function startHomePlacedSessions({
     },
     browsers,
     leftRecordHome,
+    everyOutsideWord,
     profiles: {
       pi: sessionFactories.pi.controlProfile,
       ...(sessionFactories.antigravity ? { antigravity: ANTIGRAVITY_CONTROL_PROFILE } : {}),
