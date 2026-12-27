@@ -793,9 +793,6 @@ it("sends every Linux job to LINUX_RUNNER, and hosted Ubuntu when it is unset, u
     // The rerun of a batch's jobs GitHub never placed, which holds an Actions
     // write token (docs/testing.md, "A job GitHub never placed").
     "unplaced-jobs.yml:rerun",
-    // The rerun of a phone job GitHub dropped unstarted, which holds an Actions write token and
-    // stays on GitHub's own machines (FORK.md, "The phone lines").
-    "fork-phone-dropped.yml:rerun",
     // The daily phone check's reading and the ask for it, which hold an Actions
     // write token (docs/testing/daily-phone-run.md).
     "phone-daily.yml:result",
