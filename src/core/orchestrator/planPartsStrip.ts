@@ -11,7 +11,6 @@ import {
   needWaitsForMerge,
   partRepoId,
 } from "../tasks/planChain";
-import { TaskGraph } from "../tasks/taskGraph";
 import { blockerCleared } from "../tasks/taskHolds";
 import { TaskService } from "../tasks/taskService";
 import { escapeCardText } from "./cardText";
@@ -101,8 +100,8 @@ export function planPartsStrip(
       : undefined;
   };
   // Whether work started at `from`'s approval carries `to`'s: a part is built
-  // on the approved work it needs, and an existing task on the unmerged,
-  // approved work its record names, as `TaskGraph.carriedBy` walks it.
+  // on the approved work it needs, and an existing task on the live work its
+  // record names, as `TaskGraph.carriedBy` walks it.
   const carries = (from: Approval, to: string, seen = new Set<string>()): boolean => {
     if (seen.has(from.key)) return false;
     seen.add(from.key);
@@ -111,8 +110,8 @@ export function planPartsStrip(
         const under = approvalOf(need, from.part as PlanPart);
         return under !== undefined && (under.key === to || carries(under, to, seen));
       });
-    const under = from.task ? tasks.graph.unmergedBuiltOn(from.task)?.task : undefined;
-    if (!under || tasks.isClosed(under) || !TaskGraph.approvedToMerge(under)) return false;
+    const under = from.task && tasks.graph.carriedUnder(from.task);
+    if (!under) return false;
     const next = { key: `task:${under.id}`, task: under };
     return next.key === to || carries(next, to, seen);
   };

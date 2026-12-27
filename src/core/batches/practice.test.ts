@@ -23,6 +23,7 @@ import {
   type CombineInput,
   combine,
   LEFT_OUT_WORDS,
+  type MergedBase,
   PRACTICE_REF_PREFIX,
   versionsClash,
 } from "./combine";
@@ -70,6 +71,12 @@ function rebuild(
   run(at.work, "push", "--quiet", "--force", "origin", `HEAD:refs/heads/${old.branch}`);
   return { ...old, head: run(at.work, "rev-parse", "HEAD"), at: old.at + 10_000 };
 }
+
+/** One home where the merge of the version `part` was built on left that version's task open. */
+const leftOpen = (at: Host, start: Partial<BatchRecord>, part: BatchChange, merged: MergedBase) =>
+  practiceAt(at, start, [], undefined, undefined, undefined, undefined, (c) =>
+    c.taskId === part.taskId ? merged : undefined,
+  );
 
 describe("a practice combine of the changes waiting in line", () => {
   // Independent default-branch clashes need both instructions in one pass, not another combine per tell.
@@ -387,35 +394,89 @@ describe("a practice combine of the changes waiting in line", () => {
 
   // INF-7706's approved plan, piece A (INF-6854): once the part a change was built on merged,
   // practice tells that change as a change of its own; before then it keeps its own place.
-  it("tells a part built on another part that merged to bring it up to date, and not before", async () => {
+  // INF-1105's goal: the same holds "even while that task stays open after its merge".
+  it.each(["closed", "stays open"])(
+    "tells a part built on another part that merged to bring it up to date, and not before, when that part's task %s",
+    async (task) => {
+      const at = host();
+      const base = report(at, "task-base", "'date', 'total', 'tax'", 1_000);
+      const part: BatchChange = {
+        ...report(at, "task-part", "'date', 'total', 'tax', 'fee'", 2_000, base.head),
+        after: base.taskId,
+        base: base.branch,
+      };
+      // The base merged as one rewritten commit, then a later change wrote the same line.
+      run(at.work, "checkout", "--quiet", "-B", "main", "origin/main");
+      run(at.work, "checkout", base.head, "--", SHARED);
+      run(at.work, "commit", "-qm", "feat(report): task-base (#31)");
+      const landed = run(at.work, "rev-parse", "HEAD");
+      write(at.work, SHARED, "export const rows = ['date', 'net'];\n");
+      run(at.work, "commit", "-qam", "feat(report): show the net");
+      run(at.work, "push", "--quiet", "origin", "HEAD:refs/heads/main");
+      const main = run(at.bare, "rev-parse", "main");
+
+      const unmerged = practiceAt(at, { line: [part] });
+      await unmerged.run();
+      expect(unmerged.told).toEqual([]);
+
+      const home =
+        task === "closed"
+          ? practiceAt(at, { line: [part] }, [], (taskId) =>
+              taskId === base.taskId ? base.head : undefined,
+            )
+          : leftOpen(at, { line: [part] }, part, { head: base.head, versions: [], landed });
+      await home.run();
+      expect(home.told).toHaveLength(1);
+      const [{ told, reason }] = home.told as [Told];
+      expect(reason).toBe(LEFT_OUT_WORDS.conflict);
+      expect(told).toMatchObject({ taskId: "task-part", on: main, branch: "main", members: [] });
+    },
+  );
+
+  // INF-1105's goal: a change built on a version that merged goes "even while that task stays open
+  // after its merge", so the open batch carrying that task's next version is not its base.
+  it("reads a part as fitting beside the open batch that carries its merged base's next version", async () => {
     const at = host();
     const base = report(at, "task-base", "'date', 'total', 'tax'", 1_000);
     const part: BatchChange = {
-      ...report(at, "task-part", "'date', 'total', 'tax', 'fee'", 2_000, base.head),
+      ...change(at, {
+        taskId: "task-part",
+        title: "feat(audit): log each command",
+        files: { "src/audit.ts": "export const audited = true;\n" },
+        approvedAt: 2_000,
+        from: base.head,
+      }),
       after: base.taskId,
       base: base.branch,
     };
-    // The base merged as one rewritten commit, then a later change wrote the same line.
-    run(at.work, "checkout", "--quiet", "-B", "main", "origin/main");
-    run(at.work, "checkout", base.head, "--", SHARED);
-    run(at.work, "commit", "-qm", "feat(report): task-base (#31)");
-    write(at.work, SHARED, "export const rows = ['date', 'net'];\n");
-    run(at.work, "commit", "-qam", "feat(report): show the net");
-    run(at.work, "push", "--quiet", "origin", "HEAD:refs/heads/main");
-    const main = run(at.bare, "rev-parse", "main");
+    run(at.work, "push", "--quiet", "origin", `${base.head}:refs/heads/main`);
+    const next = change(at, {
+      taskId: "task-base",
+      title: "feat(report): export the report",
+      files: { "src/export.ts": "export const csv = true;\n" },
+      approvedAt: 3_000,
+      from: base.head,
+    });
+    const batch = await combine({
+      repoDir: at.home,
+      defaultBranch: "main",
+      changes: [next],
+      at: AT,
+    });
+    const carrying = combined(EMPTY_BATCH_RECORD, batch, {
+      branch: "infinitary-batch/31",
+      at: AT,
+    });
 
-    const unmerged = practiceAt(at, { line: [part] });
-    await unmerged.run();
-    expect(unmerged.told).toEqual([]);
-
-    const home = practiceAt(at, { line: [part] }, [], (taskId) =>
-      taskId === base.taskId ? base.head : undefined,
-    );
+    const home = leftOpen(at, { ...carrying, line: [part] }, part, {
+      head: base.head,
+      versions: [next.head],
+      landed: base.head,
+    });
     await home.run();
-    expect(home.told).toHaveLength(1);
-    const [{ told, reason }] = home.told as [Told];
-    expect(reason).toBe(LEFT_OUT_WORDS.conflict);
-    expect(told).toMatchObject({ taskId: "task-part", on: main, branch: "main", members: [] });
+    expect(home.snapshot()?.entries).toEqual([
+      { taskId: "task-part", head: part.head, state: "fits" },
+    ]);
   });
 
   // Intent: the captain's ask "why there's "1 not checked yet" for a long time? why is that one

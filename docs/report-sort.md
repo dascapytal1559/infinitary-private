@@ -798,7 +798,12 @@ It has seven kinds of row, one per task: a task assigned to the first mate, then
   - Its change waits in the project's batch line (`BatchRecord.line`), and its version joined the line before that batch formed (`BatchChange.admitted`), however long before that its approval came: a version repaired under its kept approval that joined after that batch formed has met no batch yet (INF-16005).
     An entry saved before join times were kept is judged by its approval instead, the earliest it could have joined, so it may be listed though it joined later, but is never missed.
     A member of that batch, open or among the finished batches, that came back to the line was carried by it, and is no row.
-    A change built on another task's approved version (`after`) waits in line with no note while that task's change is in the line or the open batch (`docs/forge.md`, "Batches of your own"), and is no row then, nor while a batch merged that task's change and its task has not closed yet (a receipt in `BatchRecord.receipts`); while that task has no change in either, no merged change and has not closed, no batch can carry it, so it is a row naming that task (`lineBehind`, `waits_behind`, with the changes in line between in `via`), and that task's own kept merge stop where it has one (`behind_merge_stopped_on`, `behind_stopped_at`, `behind_red_checks`), since that task may have no row of its own.
+    A change built on another task's approved version (`after`) waits in line with no note while that task's change is in the line or the open batch (`docs/forge.md`, "Batches of your own").
+    It is no row then, nor while a batch merged that task's change and its kept merge has not read it yet (a receipt in `BatchRecord.receipts`).
+    It waits behind no task once the version it was built on merged, whether that task closed or stays open (`baseClosed`).
+    While that task has no change in either, no merged change and has not closed, no batch can carry it.
+    It is then a row naming that task (`lineBehind`, `waits_behind`, with the changes in line between in `via`).
+    The row also names that task's own kept merge stop where it has one, since that task may have no row of its own (`behind_merge_stopped_on`, `behind_stopped_at`, `behind_red_checks`).
     While that task's kept merge rests on checks still running clean (`keptMergeRests`), as after a rerun of a cancelled check, the change is no row: that task goes back in line on its own when they pass.
     Its fields add when its version joined the line (`in_line_since`), absent for an entry saved before join times were kept.
     It reads no witness, since the kept merge resting in that line (`mergeInLine`) is what kept the change off every other wake.

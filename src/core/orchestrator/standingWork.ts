@@ -2,6 +2,7 @@ import type { BatchChange, BatchRecord } from "@shared/batches";
 import { formatDurationShort } from "@shared/quotaSignals";
 import { encode } from "@toon-format/toon";
 import { receiptAt, standing } from "../batches/line";
+import { baseClosed } from "../batches/lineBehind";
 import type { InboxStore } from "../storage/inboxStore";
 import type { TaskRecord } from "../storage/taskRecords";
 import { liveFirstmateTask } from "../tasks/firstmateTasks";
@@ -286,7 +287,8 @@ function batchedProjects(host: StandingWorkHost): Map<string, BatchedProject> {
  * before it came back to the line, or that a batch merged at its version
  * (`receiptAt`), is not passed over. One built on another task's approved
  * version (`after`), or stacked on the branch of another change in line
- * (`goesBehind`), while that task is open waits in line with no note
+ * (`goesBehind`), while that task is open and that version has not merged,
+ * waits in line with no note
  * (forge.md's "Batches of your own") until that task's change is carried, so
  * it is passed over only while the walk through the line reaches a task with
  * no change in the line or the open batch that no batch merged
@@ -299,10 +301,13 @@ function passedOverChanges(
   projects: ReadonlyMap<string, BatchedProject>,
 ): Map<string, PassedOver> {
   const found = new Map<string, PassedOver>();
-  const closed = (taskId: string) => {
-    const task = host.tasks.get(taskId);
-    return task === undefined || TaskService.isClosed(task);
-  };
+  const closed = baseClosed({
+    live: (taskId) => {
+      const task = host.tasks.get(taskId);
+      return task !== undefined && !TaskService.isClosed(task);
+    },
+    mergedBase: (change) => host.tasks.graph.mergedUnder(host.tasks.get(change.taskId)),
+  });
   for (const { name, record, formed, carried } of projects.values()) {
     const line = standing(record, closed);
     for (const change of record.line) {

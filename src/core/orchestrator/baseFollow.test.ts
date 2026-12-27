@@ -10,8 +10,10 @@ import { standingApproval } from "../../../tests/helpers/settleHarness";
 import { seedDelivery } from "../../../tests/helpers/taskDelivery";
 import { LEFT_OUT_WORDS } from "../batches/combine";
 import { openInMemoryDatabase } from "../storage/db";
+import type { TaskRecord } from "../storage/taskRecords";
 import { seedTask } from "../tasks/seedTask";
 import { TaskService } from "../tasks/taskService";
+import { seedProject } from "../workspace/seedProject";
 import { approvedBaseCandidates, approvedChangeBase, followBase } from "./baseFollow";
 import { lineageFacts } from "./checkChangeTool";
 import { renderRepairAssessmentBrief } from "./intentBrief";
@@ -72,13 +74,19 @@ function chain() {
   return { repo, first, second, newer, replayed };
 }
 
-function setup(facts: ReturnType<typeof chain>) {
-  const tasks = new TaskService({ db: openInMemoryDatabase(), now: () => 1_000, strict: true });
+function setup(
+  facts: ReturnType<typeof chain>,
+  change: Partial<Pick<TaskRecord, "repoId" | "branch">> = {},
+) {
+  const db = openInMemoryDatabase();
+  seedProject(db, { id: "r1", name: "meter", path: facts.repo, delivery: "queue-pr" });
+  const tasks = new TaskService({ db, now: () => 1_000, strict: true });
   const base = seedTask(tasks, {
     id: "base",
     title: "Add the CSV export",
     status: "completed",
     repoDir: facts.repo,
+    ...change,
   });
   const later = seedTask(tasks, {
     id: "later",
@@ -197,6 +205,44 @@ describe("following the part under it", () => {
       branch: "inf/csv-export",
       head: facts.newer,
     });
+  });
+
+  // INF-1105's goal: "A change built on another task's approved version can be offered ... once
+  // that version has merged, even while that task stays open after its merge". INF-850 was refused
+  // its merge card this way: INF-833's version had merged in a batch and INF-833 stayed open.
+  it("offers a version on the default branch once the part's version merged there, though its task stays open", async () => {
+    const facts = chain();
+    const { tasks, later } = setup(facts, { repoId: "r1", branch: "inf/csv-export" });
+    run(facts.repo, "checkout", "main");
+    run(facts.repo, "merge", "--squash", "inf/csv-export");
+    run(facts.repo, "commit", "-m", "feat: add the CSV export (#31)");
+    const landed = run(facts.repo, "rev-parse", "HEAD");
+    run(facts.repo, "checkout", "-b", "on-main", "inf/export-panel");
+    run(facts.repo, "rebase", "--onto", landed, facts.first);
+    const onMain = run(facts.repo, "rev-parse", "HEAD");
+    expect(await followBase(tasks, later.id, onMain)).toBe(LEFT_OUT_WORDS.behindBase(facts.newer));
+
+    const approval = tasks.get("base")?.delivery?.mergeAuthorization;
+    if (!approval) throw new Error("the first part has no approval");
+    seedDelivery(tasks, "base", {
+      mergeAuthorization: {
+        ...approval,
+        status: "consumed",
+        receipt: { head: facts.newer, sha: landed, at: 3 },
+      },
+    });
+    expect(tasks.isClosed(tasks.get("base") as TaskRecord)).toBe(false);
+    expect(await followBase(tasks, later.id, onMain)).toBeUndefined();
+    // The task's next version, approved since, is not what this part was built on.
+    seedDelivery(tasks, "base", {
+      mergeAuthorization: {
+        ...approval,
+        id: "approval-next",
+        approvedHead: "a".repeat(40),
+        lineage: [],
+      },
+    });
+    expect(await followBase(tasks, later.id, onMain)).toBeUndefined();
   });
 
   it("says nothing about a version this checkout does not hold", async () => {

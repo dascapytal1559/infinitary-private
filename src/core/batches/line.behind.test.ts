@@ -9,7 +9,7 @@ import { describe, expect, it } from "vitest";
 import { passed, REPO, setup } from "../../../tests/helpers/batchesHarness";
 import { batchPlaceAttempt } from "../orchestrator/batchPlaceAttempt";
 import { batchStatus, carried, enqueue, merged, standing } from "./line";
-import { lineBehind } from "./lineBehind";
+import { baseClosed, lineBehind } from "./lineBehind";
 
 // Intent: part 2 of the approved plan for the Dec 11 stall, "say what an approved change in
 // line waits behind". INF-11625's kept merge was refused on its checks, so it had no change in
@@ -254,6 +254,57 @@ describe("a change in line names the task out of the line it waits behind", () =
       STACKED.taskId,
       OTHER.taskId,
     ]);
+  });
+
+  // INF-1105's goal: "A change built on another task's approved version can be offered and merged
+  // once that version has merged, even while that task stays open after its merge".
+  describe("while the built-on task stays open after its version merged", () => {
+    const NEXT: BatchChange = { ...BASE, head: "5b2d7f9c".padEnd(40, "0"), at: 5_000 };
+    /** Every task is open; the version BUILT was built on merged. */
+    const open = baseClosed({
+      live: () => true,
+      mergedBase: ({ taskId }) =>
+        taskId === BUILT.taskId ? { head: BASE.head, versions: [], landed: undefined } : undefined,
+    });
+
+    it("takes the change in its turn, and still holds one built on that task's next version", () => {
+      const onNext: BatchChange = { ...OTHER, after: BASE.taskId };
+      const record = [BUILT, STACKED, onNext].reduce(enqueue, EMPTY_BATCH_RECORD);
+      expect(carried(record, "none", open).map((change) => change.taskId)).toEqual([
+        BUILT.taskId,
+        STACKED.taskId,
+      ]);
+      expect(standing(record, STACKED.taskId, STACKED.head, open)).toEqual({
+        state: "waiting",
+        place: "line",
+      });
+      expect(standing(record, onNext.taskId, onNext.head, open)).toEqual({
+        state: "waiting",
+        place: "line",
+        behind: { taskId: BASE.taskId },
+      });
+    });
+
+    it("is no loop when that task's next version was rebuilt on one carrying the change", () => {
+      const rebuilt: BatchChange = {
+        ...NEXT,
+        onBatch: {
+          head: "8e1a4c6d".padEnd(40, "0"),
+          members: [{ taskId: BUILT.taskId, head: BUILT.head }],
+        },
+      };
+      const record = [BUILT, OTHER, rebuilt].reduce(enqueue, EMPTY_BATCH_RECORD);
+      for (const change of [BUILT, rebuilt])
+        expect(standing(record, change.taskId, change.head, open), change.taskId).toEqual({
+          state: "waiting",
+          place: "line",
+        });
+      expect(carried(record, "none", open).map((change) => change.taskId)).toEqual([
+        BUILT.taskId,
+        OTHER.taskId,
+        BASE.taskId,
+      ]);
+    });
   });
 
   // The rule, from INF-14929's goal and docs/forge.md, "Batches of your own": walking a change's

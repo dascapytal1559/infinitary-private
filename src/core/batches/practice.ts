@@ -34,7 +34,7 @@ import {
   standing,
   toldPractice,
 } from "./line";
-import { freeOf, goesBehind, without } from "./lineBehind";
+import { type BaseClosed, baseClosed, baseMerged, freeOf, goesBehind, without } from "./lineBehind";
 import { OwnEdits, type OwnVersion, ownVersion } from "./ownEdits";
 import { tellStackMain } from "./rebuild";
 import { trialStands } from "./repairSet";
@@ -241,7 +241,7 @@ export class BatchPractice {
     return {
       replay: (child, parent) => this.host.options.stackReplay?.(repo, child, parent),
       approved: (c) => this.approved(repo, c.taskId, c.head),
-      merged: (taskId) => this.host.options.merged?.(taskId),
+      merged: (change) => baseMerged(this.host.options, change),
     };
   }
 
@@ -342,8 +342,9 @@ export class BatchPractice {
     const trial = earlyRunOf(record);
     if (!this.host.options.rebuild || (open?.stale && !trial)) return;
     if (open?.hold && open.hold.head !== open.head) return;
-    const closed = (taskId: string) =>
-      open?.members.some((m) => m.taskId === taskId) || !this.host.options.live(taskId);
+    const closed: BaseClosed = (taskId, change) =>
+      open?.members.some((m) => m.taskId === taskId) ||
+      baseClosed(this.host.options)(taskId, change);
     // The line as the next batch takes it once the open batch is done, without a declared fix,
     // which is never practiced, whichever batch takes it, and without a clashing version whose
     // rebuild stands, which goes in no batch.
@@ -427,7 +428,7 @@ export class BatchPractice {
     if (this.practiced.get(repo.id) === practicedKey(this.key(repo, record))) return;
     const inOpen = (taskId: string) =>
       open?.members.find((member) => member.taskId === taskId)?.head;
-    const { merged } = this.host.options;
+    const { merged, mergedBase } = this.host.options;
     const mergedWith = (taskId: string) => inOpen(taskId) ?? mergedVersion(record, taskId, merged);
     const result = await (this.host.options.combine ?? combineChanges)({
       repoDir: repo.path,
@@ -445,7 +446,7 @@ export class BatchPractice {
       merged: mergedWith,
       versions: recordedVersions(record),
       ...(this.host.options.unmergedBase ? { unmergedBase: this.host.options.unmergedBase } : {}),
-      ...(this.host.options.mergedBase ? { mergedBase: this.host.options.mergedBase } : {}),
+      ...(mergedBase ? { mergedBase } : {}),
       mergedWith,
     });
     if (!batchStands() || !stacksStand(onMembers)) return;
@@ -461,7 +462,9 @@ export class BatchPractice {
             : "recover",
       );
     }
-    const baseMerged = (taskId: string) => !inOpen(taskId) && merged?.(taskId) !== undefined;
+    const stillComing = (taskId: string, change: BatchChange) =>
+      mergedBase?.(change)?.head === undefined &&
+      (inOpen(taskId) !== undefined || merged?.(taskId) === undefined);
     // Where a stacked change's branch may belong to another change: the open batch and the line
     // (INF-15989).
     const owners = [...(open?.members ?? []), ...record.line];
@@ -544,7 +547,7 @@ export class BatchPractice {
           : left?.behind
             ? goesBehind(change, owners)
             : undefined;
-        if (behind !== undefined && !baseMerged(behind)) waitsBase(change, behind);
+        if (behind !== undefined && stillComing(behind, change)) waitsBase(change, behind);
         continue;
       }
       // A stacked change and a part built on another's version keep their own place until
@@ -552,7 +555,7 @@ export class BatchPractice {
       // pull request is not left untried until a batch forms.
       if (
         !left.stackFrom &&
-        (change.after ? !baseMerged(change.after) : change.base && !left.stackLanded)
+        (change.after ? stillComing(change.after, change) : change.base && !left.stackLanded)
       ) {
         const behind = goesBehind(change, owners);
         if (behind !== undefined) waitsBase(change, behind);
@@ -564,7 +567,7 @@ export class BatchPractice {
       const from =
         left.stackFrom ??
         (change.after
-          ? await mergedBaseIn(repo.path, change.head, merged?.(change.after))
+          ? await mergedBaseIn(repo.path, change.head, baseMerged(this.host.options, change))
           : undefined);
       // The combine marks a change built on a version no pass offered it.
       const { onBatch } = left.change;

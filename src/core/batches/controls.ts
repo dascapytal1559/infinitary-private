@@ -15,6 +15,7 @@ import { gitFailure } from "../workspace/git";
 import { asked, carriedOut, START_TRIES_MS } from "./asks";
 import type { BatchesOptions } from "./batches";
 import { carried, pausedAt, reopened, resumed } from "./line";
+import { baseClosed } from "./lineBehind";
 import type { BatchMerges } from "./merge";
 import { BATCH_WORDS } from "./words";
 
@@ -150,7 +151,7 @@ export class BatchControls {
 
   /** Whether the next batch would carry any of the line, as a pass forms it once the gap passed. */
   private canStart(record: BatchRecord): boolean {
-    return carried(record, "none", (taskId) => !this.owner.options.live(taskId)).length > 0;
+    return carried(record, "none", baseClosed(this.owner.options)).length > 0;
   }
 
   /**

@@ -1900,18 +1900,26 @@ A change built on another task's approved version that has not merged (docs/task
 It waits in line, with no left-out note, until that task's change is carried ahead of it, then goes right behind it in the same batch or in a later one, whatever order the approvals came in (`carried`, `inTurn`).
 A pull request stacked on another branch (`base` without `after`) whose branch is another change's in line goes the same way behind that change, and a walk through it names the task out of the line it reaches (`goesBehind`, INF-15989).
 One stacked on a branch no change in line has keeps its approval turn, and the combine carries it only once the batch so far holds that branch's work (`carries`).
-While that task has no change in the line or the open batch and has not closed, as when its own kept merge stopped on its checks, no batch can carry this change, so its place names that task (`LineBehind`, `lineBehind`): the batch check, the task's status and the merge answer say "Waiting for INF-11625, which is not in line: its checks have not all passed", with that task's own kept merge wait where one stands (`BatchesOptions.mergeWait`).
+It waits for that task no longer once the task closed, or once a merge that kept the task open put in the version this change was built on (`BaseClosed`, `TaskGraph.mergedUnder`).
+Whatever next version that task then brings to the line does not hold it again.
+While that task still holds it and has no change in the line or the open batch, no batch can carry this change, as when that task's own kept merge stopped on its checks.
+Its place then names that task (`LineBehind`, `lineBehind`), with that task's own kept merge wait where one stands (`BatchesOptions.mergeWait`).
+The batch check, the task's status and the merge answer say "Waiting for INF-11625, which is not in line: its checks have not all passed".
 A change built on a change that waits that way names the walk, such as "Waiting for INF-11628, which waits for INF-11625, which is not in line".
 Each batch that forms without such a change notes it once on that change's task, and the one steer its crewmate hears while it waits in line names the same task; the crewmate still owes nothing for the wait.
-The name goes once that task's change is back in line, the open batch carries it, or that task closes.
-A batch that merged that task's change leaves a receipt in the record until that task's kept merge reads it and closes the task; meanwhile the change still waits, since that close is what lets it go, but its place names no task, as that task is merged, not stopped.
+The name goes once that task's change is back in line, the open batch carries it, or that task no longer holds this change.
+A batch that merged that task's change leaves a receipt in the record until that task's kept merge reads it and closes the task or leaves it open.
+Meanwhile the change still waits, since that reading is what lets it go, but its place names no task, as that task is merged, not stopped.
 A change rebuilt on a batch version waits only while the line still holds a carried change at the version that batch carried (`onBatch` members, matched by version as well as task).
 A carried change now in line at another version has left that batch, so it no longer holds this change, and the combine judges this change as any other.
 This change still goes right behind it, and ahead of it only when nothing else in line can go.
 When changes each wait only on another change that is also waiting, so none of them can go, each gets a left-out note naming that loop, such as "Waits on INF-11400, which waits on this change" (`lineLoops`).
 They stay in line.
 The batch check and the Batches panel show that note instead of waiting with no word, and once the loop breaks they go in the next batch.
-Once that task has merged, which spends its approval, it goes as a change of its own, checked against the approved version that merged, and carries only its own difference from that version, so later commits on the default branch that touch the same lines clash only where its own commits do (`combine`); a branch brought up to date with the default branch instead, holding neither that version nor any other pushed version of that task, goes whole once it holds the default branch's commit that landed that task, read from the merge's receipt, and is otherwise left out as built on an earlier version (`CombineInput.mergedBase`).
+Once that version has merged, whether that task closed or stays open (`MergedBase.head`), it goes as a change of its own, checked against the approved version that merged.
+It carries only its own difference from that version, so later commits on the default branch that touch the same lines clash only where its own commits do (`combine`).
+A branch brought up to date with the default branch instead holds neither that version nor any other pushed version of that task.
+It goes whole once it holds the default branch's commit that landed that task, read from the merge's receipt, and is otherwise left out as built on an earlier version (`CombineInput.mergedBase`).
 When the receipt names no such commit, or this clone cannot read it, the default branch's own history stands in for it: the branch goes whole once it holds a commit on the default branch's first-parent line, after that version's own base, that already holds that version's work, which this clone reads once any combine fetched that version; each commit is read in turn, so a later commit that changed the same lines does not hide it (`landedUnder`).
 A version that was itself built on a batch's version also holds that batch's other changes, which the default branch took as new commits, so it may be held whole by none.
 Its own work is therefore looked for first:

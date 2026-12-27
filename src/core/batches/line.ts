@@ -33,7 +33,14 @@ import {
   retold,
   settled,
 } from "./crewTells";
-import { behindNoteWords, goesBehind, type LineBehind, lineBehind, waitingOn } from "./lineBehind";
+import {
+  type BaseClosed,
+  behindNoteWords,
+  goesBehind,
+  type LineBehind,
+  lineBehind,
+  waitingOn,
+} from "./lineBehind";
 import { type LineLoop, lineLoops } from "./lineLoops";
 import {
   approvalRefused,
@@ -180,9 +187,9 @@ export function mergedWith(
 
 /** A single snapshot for readers of the whole line. Practice counts the open
  * batch as already carried, while the view still names those branch owners. */
-function lineStanding(record: BatchRecord, closed: (id: string) => boolean) {
+function lineStanding(record: BatchRecord, closed: BaseClosed) {
   const waiting = record.line.filter((change) => !rebuildStands(record, change));
-  const loops = lineLoops(waiting);
+  const loops = lineLoops(waiting, closed);
   const owners = [...(record.open?.members ?? []), ...record.line];
   function practice(line: readonly BatchChange[]) {
     const coming = waiting.filter((change) => !declarationsOf(record, change).length);
@@ -199,7 +206,7 @@ function lineStanding(record: BatchRecord, closed: (id: string) => boolean) {
   function passedOver(change: BatchChange) {
     if (receiptAt(record, change.taskId, change.head)) return undefined;
     const base = goesBehind(change, record.line);
-    if (base === undefined || closed(base)) return {};
+    if (base === undefined || closed(base, change)) return {};
     const behind = lineBehind(record, change.taskId, closed);
     return behind ? { behind } : undefined;
   }
@@ -213,25 +220,22 @@ function lineStanding(record: BatchRecord, closed: (id: string) => boolean) {
   };
 }
 
-export function standing(
-  record: BatchRecord,
-  closed?: (id: string) => boolean,
-): ReturnType<typeof lineStanding>;
+export function standing(record: BatchRecord, closed?: BaseClosed): ReturnType<typeof lineStanding>;
 export function standing(
   record: BatchRecord,
   taskId: string,
   head: string,
-  closed?: (id: string) => boolean,
+  closed?: BaseClosed,
 ): Standing | undefined;
 /**
  * A change's place at `head`; undefined when the record holds none for that version.
- * `closed` says whether a task closed, merged or not; absent, none has.
+ * `closed` says whether the task a change goes behind no longer holds it; absent, each still does.
  */
 export function standing(
   record: BatchRecord,
-  taskId: string | ((id: string) => boolean) = () => false,
+  taskId: string | BaseClosed = () => false,
   head?: string,
-  closed: (taskId: string) => boolean = () => false,
+  closed: BaseClosed = () => false,
 ): Standing | ReturnType<typeof lineStanding> | undefined {
   if (typeof taskId !== "string") return lineStanding(record, taskId);
   if (head === undefined) return undefined;
@@ -709,8 +713,8 @@ export function resumed(record: BatchRecord): BatchRecord {
 export function carried(
   record: BatchRecord,
   join: "none" | "fixes" | "line" = "none",
-  /** Whether a task closed, merged or not; absent, none has. */
-  closed: (taskId: string) => boolean = () => false,
+  /** Whether the task a change goes behind no longer holds it; absent, each still does. */
+  closed: BaseClosed = () => false,
 ): BatchChange[] {
   const rs = record.repairSet;
   // A declared fix goes with the base its repair was verified on, whichever version of it this
@@ -787,7 +791,8 @@ function placed(line: readonly BatchChange[], rebuilt: readonly BatchChange[]): 
  * "Batches of your own"): a change built on another task's approved
  * version (`after`), or stacked on the branch of another change in
  * `changes` (`goesBehind`), comes once that task's change is carried ahead
- * of it, whatever order the approvals came in, or once that task closed; the
+ * of it, whatever order the approvals came in, or once that task closed or
+ * stays open after merging the version it was built on (`BaseClosed`); the
  * combine checks it builds on the version that merged, or leaves it out
  * while it carries the work of a task that closed without merging. The
  * rest wait in line, with no left-out note, since nothing is wrong with them.
@@ -797,7 +802,7 @@ function placed(line: readonly BatchChange[], rebuilt: readonly BatchChange[]): 
 function inTurn(
   changes: readonly BatchChange[],
   ahead: ReadonlySet<string>,
-  closed: (taskId: string) => boolean,
+  closed: BaseClosed,
 ): BatchChange[] {
   const carriedIds = new Set(ahead);
   const coming = new Set(changes.map((change) => change.taskId));
