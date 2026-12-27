@@ -4,7 +4,7 @@ import { basename, join } from "node:path";
 import { expect, test } from "@playwright/test";
 import { closingNoteTitle, droppedLine } from "../../src/core/orchestrator/settleWords";
 import { scratchDir } from "../helpers/scratchDirs";
-import { waitForFirstmateIdle } from "./crew";
+import { firstTurnEnded, waitForFirstmateIdle } from "./crew";
 import { cardBody } from "./frames";
 import { type LaunchedApp, launchApp } from "./launch";
 import { resizeWindow } from "./layout";
@@ -62,6 +62,7 @@ test("a first mate's drop of started work leaves its note until the captain clos
       key = await taskKey(page, title);
       await expandDock(page, "activity");
       await expect(startedLine(page, key)).toBeVisible({ timeout: 30_000 });
+      await firstTurnEnded(page, title);
       await waitForFirstmateIdle(page, 30_000);
       await input.click();
       await input.fill(`${DISCARD_PROMPT_MARKER}${title}`);

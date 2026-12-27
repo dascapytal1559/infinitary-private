@@ -4,7 +4,7 @@ import { basename, join } from "node:path";
 import { expect, test } from "@playwright/test";
 import { PROJECT_ROW_WORDS } from "../../src/renderer/src/settings/projectsWords";
 import { scratchDir } from "../helpers/scratchDirs";
-import { waitForFirstmateIdle } from "./crew";
+import { firstTurnEnded, waitForFirstmateIdle } from "./crew";
 import { askFirstmate } from "./lastTurn";
 import { type LaunchedApp, launchApp } from "./launch";
 import { DISCARD_PROMPT_MARKER, LAND_PROMPT_MARKER, SPAWN_PROMPT_MARKER } from "./mockProvider";
@@ -215,7 +215,7 @@ test("two commissioned tasks get separate worktrees; discarding one and landing 
     const before = readdirSync(join(userDataDir, "worktrees"));
     expect(before).toHaveLength(2);
 
-    // Both tasks are idle. Discard via conversation.
+    await firstTurnEnded(page, `first parallel task in ${repoName}`);
     await waitForFirstmateIdle(page, 20_000);
     const input = promptInput(page);
     await input.click();

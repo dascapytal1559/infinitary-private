@@ -133,6 +133,28 @@ export async function waitForFirstmateIdle(page: Page, timeout = 30_000): Promis
     .toEqual(["First mate - idle"]);
 }
 
+/**
+ * Returns once the crewmate on the task titled `title` has ended its first
+ * turn. The app refuses the first mate's drop of a crewmate that is still
+ * working, and the stand-in first mate does not ask again, so a drop sent
+ * sooner never happens. The task reads idle only once the app no longer
+ * counts its crewmate as working.
+ */
+export async function firstTurnEnded(page: Page, title: string): Promise<void> {
+  await expect
+    .poll(
+      () =>
+        page.evaluate(
+          async (wanted) =>
+            (await window.infinitary.tasks.board()).tasks.find((task) => task.title === wanted)
+              ?.activity,
+          title,
+        ),
+      { message: `the first turn on "${title}" has ended`, timeout: 60_000 },
+    )
+    .toBe("idle");
+}
+
 /** The summary beside the crewmate being read; DOM, never canvas text. */
 export function crewSummary(page: Page) {
   return page.locator("[data-crew-summary]");
