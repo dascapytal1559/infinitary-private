@@ -18,7 +18,7 @@ describe("the base pnpm check:changed measures from", () => {
     expect(changeBase(git("rev-parse", "--show-toplevel"))).toEqual({ base: main });
   });
 
-  // INF-279: this fork lands changes on its local main and origin's stays behind, so
+  // INF-279: this fork's upstream sync lands on its local main before origin has it, and
   // the check measured a 24-file branch from origin's old main as 5,758 files.
   it("starts at the local main when changes land there and origin's main is behind", () => {
     const { git, own, main } = batchedProject();
@@ -26,6 +26,19 @@ describe("the base pnpm check:changed measures from", () => {
     git("checkout", "-q", "-b", "inf/own");
     own("src/core/own.ts");
     expect(git("rev-parse", "origin/main")).toBe(main);
+    expect(changeBase(git("rev-parse", "--show-toplevel"))).toEqual({ base: landed });
+  });
+
+  // INF-849: a worker computer's clone kept its local main 313 commits behind origin's, so
+  // the check linted and tested other commits' files as the branch's own.
+  it("starts at origin's main when the local main is behind it", () => {
+    const { git, own, main } = batchedProject();
+    const landed = own("src/core/landed.ts");
+    git("push", "-q", "origin", "main");
+    git("checkout", "-q", "-b", "inf/own");
+    git("branch", "-q", "--force", "main", main);
+    own("src/core/own.ts");
+    expect(git("rev-parse", "main")).toBe(main);
     expect(changeBase(git("rev-parse", "--show-toplevel"))).toEqual({ base: landed });
   });
 
