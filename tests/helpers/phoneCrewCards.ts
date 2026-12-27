@@ -16,8 +16,8 @@ import { raiseLateFontCards, reviseLateFontDecision } from "./phoneLateFontCards
 import { revisingCardCommand } from "./phoneRevisingCard";
 import { phoneSwipeCommand } from "./phoneSwipeFixture";
 import { raiseTaskFiles } from "./phoneTaskFiles";
-import { seedDelivery } from "./taskDelivery";
 import { closePhoneThreadTask, fillPhoneTaskThread } from "./phoneTaskThread";
+import { seedDelivery } from "./taskDelivery";
 
 /** Puts every card away, so a part's own card is the only one the phone shows. */
 export async function clearPhoneCards(core: Core): Promise<void> {
