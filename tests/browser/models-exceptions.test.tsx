@@ -70,7 +70,7 @@ async function openLane(books: () => RunbookView[]) {
   const bridge = fakeBridge(freshHome());
   bridge.answer("inf:models:slots", SLOTS);
   bridge.answer("inf:settings:routing:get", { dynamicRouting: true, pins: [] });
-  bridge.answer("inf:knowledge:enabled", true);
+  bridge.answer("inf:knowledge:enabled", { enabled: true, held: false });
   bridge.answer("inf:knowledge:directions", {
     state: "ready",
     scope: "all",
