@@ -674,9 +674,20 @@ Observe stays in development and alpha builds only (`docs/dev-observe.md`).
 
 When a started task's model changes and the move commits, the app writes one host line in the thread of each of the task's cards still on the stack whose replies its crewmate answers, an ended card's included, and a card with no thread starts one (`writeModelSwitchLines`, `src/core/orchestrator/modelSwitchThreads.ts`).
 The line is the fact the task's Activity line saved, such as "You switched it from Claude Sonnet 5.6 to Claude Opus 5.6", then the catalog's "Replies here now go to Claude Opus 5.6" (`cardThreadModelSwitched`).
-Every writer of a model change reaches it through its caller of `TaskService.placement.recordMove`: a switch by the captain or the first mate and the sign-in card's Move (`TaskMoves`), the app routing a task again when its model left every level (`ModelReroutes`), and an account switch that lands on another model (`switchTaskAccount`); an account switch that keeps the model writes none.
+Every writer of a model change calls it:
+a switch by the captain or the first mate and the sign-in card's Move (`TaskMoves`),
+the app routing a task again when its model left every level (`ModelReroutes`),
+an account switch that lands on another model (`switchTaskAccount`),
+and a session that answers on another model than its task's record names (`CrewServing.recordServedModel`),
+as when Claude's safeguards stop a reply and when a later session opens on the asked model again;
+an account switch that keeps the model writes none.
 It is worded in the app's language when it is written and kept as words, as a revision's line is.
-A host line brings no card forward and raises no alert, and the card's model chip keeps naming the model that wrote the version shown; a switch still waiting for the crewmate's turn to end shows only on the task record (`docs/task-record.md`, "Switching a started task to another model").
+A host line brings no card forward and raises no alert.
+The card's head chip names the model its task runs on now,
+and a small chip under the title names another model that wrote the version shown (`cardHeadModels`,
+`src/shared/cards.ts`);
+a switch still waiting for the crewmate's turn to end shows only on the task record (`docs/task-record.md`,
+"Switching a started task to another model").
 The iPhone and iPad draw it as they draw every host line.
 
 ## The settle hand-off, with no classifier

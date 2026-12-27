@@ -19,6 +19,7 @@ import {
   setup,
   tick,
 } from "../../../tests/helpers/crewHarness";
+import { readTaskThread } from "../storage/conversationRead";
 
 fakeCrewTimersEachTest();
 
@@ -189,5 +190,73 @@ describe("the line a change of model writes in the task's card threads", () => {
       model: "anthropic-claude/claude-opus-5-5",
     });
     expect(h.supervisor.cards.thread(cardId).messages).toEqual([]);
+  });
+
+  // INF-1134's ask: a fallback writes "the same one app line in its thread that
+  // every other change of model writes", and never twice in one thread.
+  it("says in each open card's thread, and once beside the record, that Claude's safeguards moved the crewmate, and that it moved back", async () => {
+    const opus = { provider: CLAUDE_PROVIDER_ID, id: "claude-opus-5-5" };
+    const sonnet = { provider: CLAUDE_PROVIDER_ID, id: "claude-sonnet-5-5" };
+    const crewmate = fakeCrewmate({ model: opus });
+    const h = setup(crewmate, { routedModel: opus });
+    const { taskId } = await h.supervisor.intake.commission({
+      title: "Lay out the pricing table",
+      intent: intentOf("lay out the pricing table"),
+    });
+    await vi.waitFor(() => expect(crewmate.promptCalls).toHaveLength(1));
+    await h.specs[0]?.onCard?.(LAYOUT_CARD);
+    await h.specs[0]?.onCard?.({
+      ...LAYOUT_CARD,
+      id: "pricing-currency",
+      title: "Pick the currency the plans show",
+      body: "<p>Show the three plans in US dollars or in the reader's own currency?</p>",
+      actions: [
+        { id: "dollars", label: "US dollars", default: true },
+        { id: "own", label: "Their own currency" },
+      ] as never,
+    });
+    const threads = () =>
+      Object.fromEntries(
+        h.supervisor.cards
+          .snapshot()
+          .filter((card) => card.taskId === taskId)
+          .map((card) => [
+            card.title,
+            h.supervisor.cards.thread(card.id).messages.map((line) => `${line.who}: ${line.text}`),
+          ]),
+      );
+    const besideRecord = () =>
+      readTaskThread(h.db, { taskId }).lines.map(
+        (line) => `${line.message.who}: ${line.message.text}`,
+      );
+
+    crewmate.emit({ type: "model_served", model: opus });
+    expect(threads()).toEqual({
+      "Pick a layout for the pricing table": [],
+      "Pick the currency the plans show": [],
+    });
+
+    crewmate.emit({
+      type: "model_served",
+      model: sonnet,
+      fallback: { from: opus, category: "cyber" },
+    });
+    const moved =
+      "host: Moved from claude-opus-5-5 to claude-sonnet-5-5 after claude-opus-5-5's safeguards stopped a reply. Replies here now go to claude-sonnet-5-5.";
+    expect(threads()).toEqual({
+      "Pick a layout for the pricing table": [moved],
+      "Pick the currency the plans show": [moved],
+    });
+    expect(besideRecord()).toEqual([moved]);
+
+    // The next session opens on the model the task was given again.
+    crewmate.emit({ type: "model_served", model: opus });
+    const back =
+      "host: Moved from claude-sonnet-5-5 to claude-opus-5-5. Replies here now go to claude-opus-5-5.";
+    expect(threads()).toEqual({
+      "Pick a layout for the pricing table": [moved, back],
+      "Pick the currency the plans show": [moved, back],
+    });
+    expect(besideRecord()).toEqual([back, moved]);
   });
 });
