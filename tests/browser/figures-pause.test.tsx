@@ -74,20 +74,21 @@ async function bothDraw(when: string): Promise<void> {
   expect(frames.crew - from.crew, `crew's frames ${when}`).toBeGreaterThan(15);
 }
 
-/** The page ran no animation frames at all over half a second, after a moment for a frame already asked for to run. */
+/** The page runs no animation frames for half a second once the figures are at rest. */
 async function noFrames(when: string): Promise<void> {
-  await new Promise((resolve) => setTimeout(resolve, 300));
-  const from = frames.count;
-  await new Promise((resolve) => setTimeout(resolve, 500));
-  expect(frames.count - from, `frames ${when}`).toBe(0);
-}
-
-/** Resolves once the first mate's fade has ended and the frame its end asks for has run. */
-async function fadedIn(): Promise<void> {
+  // A scroll keeps the rails from unloading idle panels during the count.
+  // Each rail would otherwise ask for a frame to measure the changed layout.
+  window.dispatchEvent(new Event("scroll"));
+  // The card can be at rest before the first mate finishes fading in or out.
+  // Either transition's end asks the focus guard for a frame. Count from the
+  // following frame, even when Chromium delivers the transition late.
   const frame = document.querySelector("[data-character-frame]");
   if (!frame) throw new Error("The home drew no first mate");
   await Promise.all(frame.getAnimations().map((animation) => animation.finished));
   await pageFrames(2);
+  const from = frames.count;
+  await new Promise((resolve) => setTimeout(resolve, 500));
+  expect(frames.count - from, `frames ${when}`).toBe(0);
 }
 
 /** Chromium's report of a window nobody can see, as a minimized or covered window's page reads it. */
@@ -227,6 +228,7 @@ test("the figures draw while they can be seen and run no frames while the page i
   await userEvent.keyboard("{Escape}");
   await expect.poll(() => document.querySelector("[data-settings-card]")).toBeNull();
   await expect.poll(() => shownEntry()).not.toBeNull();
+  await stageAtRest();
   await firstmateIdle(5_000);
   await noFrames("behind the stack after Settings");
   expect(drawings, "nothing drew behind the stack after Settings").toEqual(before);
@@ -256,9 +258,6 @@ test("the figures draw while they can be seen and run no frames while the page i
     .poll(backings, { message: "the figures draw once as the card leaves while nobody is present" })
     .not.toContain("0x0");
   picturesDrawn("once the card leaves while nobody is present");
-  // The first mate fades back in as the card leaves; the fade's end asks the
-  // window's focus guard for a frame of its own, so the count starts after it.
-  await fadedIn();
   await noFrames("once the card leaves while nobody is present");
   bridge.push("inf:window:presence", { away: false, watched: true });
   await bothDraw("once someone is back after the card left");
