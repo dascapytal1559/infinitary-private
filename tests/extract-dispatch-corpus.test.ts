@@ -10,7 +10,7 @@ import { seedProject } from "@core/workspace/seedProject";
 import type { WorkShape } from "@shared/routingPolicy";
 import { frameServedInput } from "@shared/servedFrame";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { resolutionOf } from "../scripts/dispatch-corpus/cards.ts";
+import { cardIdFromEmitResult, resolutionOf } from "../scripts/dispatch-corpus/cards.ts";
 import {
   classifyTurn,
   extractTurnsFromJsonl,
@@ -455,6 +455,13 @@ describe("dispatch extractor - classification", () => {
 });
 
 describe("dispatch extractor - transcript parsing", () => {
+  // The goal: "the crewmate's receipt says it is held". The id stays readable beside those words.
+  it("reads the card id from a held version's receipt", () => {
+    const receipt =
+      "Card shown: Restart the reader (card-t1-restart This version is saved and held: the captain still sees the earlier one until your turn ends.)";
+    expect(cardIdFromEmitResult(receipt)).toBe("card-t1-restart");
+  });
+
   it("splits the context block from the captain's words and keeps tool arguments", () => {
     const turns = extractTurnsFromJsonl(fixtureJsonl(), "/tmp/sess-fm.jsonl");
     expect(turns).toHaveLength(8);
