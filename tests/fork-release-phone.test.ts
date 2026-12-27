@@ -54,6 +54,7 @@ async function releases(
   symlinkSync(temp, join(root, "linked"));
   for (const file of [
     "fork/release-phone.sh",
+    "fork/phone-release-check.ts",
     "fork/phone-type-depth.ts",
     "scripts/phone-bundle-loads.ts",
     "ios/Infinitary/Info.plist",
@@ -67,13 +68,17 @@ async function releases(
     copyFileSync(file, join(repo, file));
   }
   writeFileSync(join(repo, "scripts/build-phone-tailscale.sh"), "");
+  const origin = join(root, "origin.git");
+  await git(root, ["init", "--bare", "-q", origin]);
   for (const args of [
     ["init", "-q", "-b", "main"],
+    ["remote", "add", "origin", origin],
     ["add", "-A"],
     ["-c", "user.name=Test", "-c", "user.email=test@example.com", "commit", "-q", "-m", "release"],
     ["tag", "v0.8.17"],
   ])
     await git(repo, args);
+  const headSha = (await git(repo, ["rev-parse", "HEAD"])).trim();
 
   writeNodeStandIn(
     join(bin, "xcodebuild"),
@@ -132,6 +137,35 @@ process.stdout.write(readFileSync(existsSync(read("${build}")) ? read("${build}"
     `process.stdout.write(require("node:fs").readFileSync(${JSON.stringify(join(TYPES, `${types}-symbols.txt`))}, "utf8"));`,
   );
   writeNodeStandIn(join(bin, "go"), "");
+  writeNodeStandIn(
+    join(bin, "gh"),
+    `const args = process.argv.slice(2);
+const sha = ${JSON.stringify(headSha)};
+if (args[0] === "api") {
+  const path = args[1] || "";
+  if (path.includes("phone.yml/runs")) {
+    if (process.env.PHONE_CHECK_FAILS) {
+      process.stdout.write(JSON.stringify({ workflow_runs: [{ id: 901, head_sha: sha, display_title: "phone · whole request", status: "completed", conclusion: "failure" }] }));
+      process.exit(0);
+    }
+    process.stdout.write(JSON.stringify({ workflow_runs: [{ id: 900, head_sha: sha, display_title: "phone · whole request", status: "completed", conclusion: "success" }] }));
+    process.exit(0);
+  }
+  process.stdout.write(JSON.stringify({ workflow_runs: [], jobs: [] }));
+  process.exit(0);
+}
+if (args[0] === "workflow" && args[1] === "run") {
+  process.exit(0);
+}
+if (args[0] === "run" && args[1] === "watch") {
+  if (process.env.PHONE_CHECK_FAILS) {
+    console.error("iPhone simulator screen check run 901 failed");
+    process.exit(1);
+  }
+  process.exit(0);
+}
+process.exit(0);`,
+  );
   // What a real upload's parts are signed with, under the script's example team.
   writeNodeStandIn(
     join(bin, "codesign"),
@@ -157,7 +191,10 @@ ASC_KEY_PATH=${key}
 `,
   );
 
-  const run = (buildNumber: string, how: "check" | "upload" | "failing upload" = "check") =>
+  const run = (
+    buildNumber: string,
+    how: "check" | "upload" | "failing upload" | "failing phone check" = "check",
+  ) =>
     promisify(execFile)(
       "bash",
       [join(repo, "fork/release-phone.sh"), ...(how === "check" ? ["--check"] : [])],
@@ -167,8 +204,10 @@ ASC_KEY_PATH=${key}
             TMPDIR: join(root, "linked"),
             PHONE_APPS_CONFIG: join(root, how === "check" ? "none.env" : "release.env"),
             PHONE_APPS_BUILD_DIR: join(root, "builds"),
+            PHONE_RELEASE_REPO: "a-fork/infinitary",
             BUILD_NUMBER: buildNumber,
             ...(how === "failing upload" ? { UPLOAD_FAILS: "1" } : {}),
+            ...(how === "failing phone check" ? { PHONE_CHECK_FAILS: "1" } : {}),
           }),
           PATH: `${bin}:${resolve(process.execPath, "..")}:/usr/bin:/bin:/usr/sbin:/sbin`,
         },
@@ -279,6 +318,14 @@ describe.runIf(process.platform === "darwin")(
           .finally(() => rmSync(hold)),
       ]);
       expect(readdirSync(builds).sort()).toEqual(["20261225.105410", "20261225.105413"]);
+    });
+
+    it("stops before archiving when the iPhone simulator screen check fails", async () => {
+      const { builds, run } = await releases("fixed");
+      await expect(run("20261227.220000", "failing phone check")).rejects.toMatchObject({
+        stderr: expect.stringContaining("failed: node"),
+      });
+      expect(existsSync(join(builds, "20261227.220000", "Infinitary.xcarchive"))).toBe(false);
     });
 
     it("reads the card face's type as deep as it was when the phone closed at launch", async () => {
