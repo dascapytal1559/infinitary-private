@@ -938,6 +938,65 @@ describe("no allowance read yet (INF-2654)", () => {
   });
 });
 
+// INF-1121, the captain: a level's models should be chosen by "my account
+// juggling rule for allowance checking". The three accounts' weekly readings at
+// 5:01 PM on 27 December, Claude's drawn down from 48% to 10%.
+describe("route - the old expiry curve ranks the models at one level", () => {
+  const at = Date.parse("2026-12-27T17:01:00+11:00");
+  const account = { status: "ok" as const, stale: false };
+  const week = (id: string, percentRemaining: number, reset: string) => ({
+    id,
+    label: "weekly",
+    percentRemaining,
+    windowSeconds: 604_800,
+    resetsAtMs: Date.parse(reset),
+  });
+  const models = [
+    { provider: "openai-codex", id: "gpt-6.3-astra", name: "GPT-6.3 Astra" },
+    { provider: "google-antigravity", id: "gemini-4-neon", name: "Gemini 4 Neon" },
+    { provider: "anthropic-claude", id: "claude-opus-5-6", name: "Claude Opus 5.6" },
+  ];
+
+  it("picks Claude's 10% that resets tomorrow over GPT's 82% that resets in three days", () => {
+    const catalog = buildModelsCatalog(
+      models,
+      [
+        {
+          ...account,
+          provider: "codex",
+          label: "Codex",
+          windows: [week("weekly", 82, "2026-12-30T13:00:00+11:00")],
+        },
+        {
+          ...account,
+          provider: "antigravity",
+          label: "Antigravity",
+          windows: [week("model:gemini:7d", 53, "2026-12-31T17:00:00+11:00")],
+        },
+        {
+          ...account,
+          provider: "claude",
+          label: "Claude",
+          windows: [week("seven_day", 10, "2026-12-28T15:00:00+11:00")],
+        },
+      ],
+      new Date(at).toISOString(),
+      at,
+    ).models;
+    const decision = route({
+      catalog,
+      available: models,
+      slotted: models.map(({ provider, id }) => ({ provider, id, slot: "high" as const })),
+      pins: [],
+      bucket: "high",
+    });
+    // Share left over share of time left alone reads Claude 0.76, GPT 2.03 and
+    // Gemini 0.93; the curve weighs them 10, 1.83 and 1.6.
+    expect(decision.choice).toEqual({ provider: "anthropic-claude", id: "claude-opus-5-6" });
+    expect(decision.decidedBy).toBe("spend-priority");
+  });
+});
+
 // INF-898, the captain: "our claude session quota is so tight, why aren't we
 // using codex models for more crewmates" - and "how come claude has higher
 // spending priority than codex in this case??". The readings are INF-898's
@@ -1009,8 +1068,8 @@ describe("route - a projected run-out no longer outranks an expiring week", () =
     const { catalog, decision } = decide(75);
     const claude = catalog.find((model) => model.provider === "claude");
     const codex = catalog.find((model) => model.provider === "codex");
-    // 86% of the week with 5 days 1h 37m of 7 days left (72.4%).
-    expect(claude?.spendPriority).toBeCloseTo(1.188, 3);
+    // 86% of the week with 5 days 1h 37m of 7 days left (72.4%), weighted 1.3865 (1 + 1.9326 / 5).
+    expect(claude?.spendPriority).toBeCloseTo(1.6474, 3);
     expect(claude?.lastsThroughReset).toBe(false);
     expect(codex?.lastsThroughReset).toBe(true);
     expect(decision.choice).toEqual({ provider: "anthropic-claude", id: "claude-opus-5-5" });
