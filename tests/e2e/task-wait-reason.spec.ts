@@ -11,7 +11,7 @@ import { seedTask } from "../../src/core/tasks/seedTask";
 import { TaskService } from "../../src/core/tasks/taskService";
 import { taskHoldWords } from "../../src/shared/taskHold";
 import { taskStatusLabel, taskStatusOf } from "../../src/shared/taskPresentation";
-import { taskWaitText } from "../../src/shared/taskWaits";
+import { recordWaitLines, taskWaitText } from "../../src/shared/taskWaits";
 import { scratchDir } from "../helpers/scratchDirs";
 import { seedDelivery } from "../helpers/taskDelivery";
 import { emberRing } from "./crew";
@@ -454,13 +454,17 @@ test("grouped waits reconcile into kanban and task card, the hover stays short, 
     await pressKey(tile, "Enter");
     await expect(recordCard(page)).toHaveAttribute("data-task-record", waiter.id);
     await expectRecordBody(page);
-    await expect(recordCard(page).locator("[data-record-attention-title]")).toContainText(
-      taskWaitText(dependency, Date.now()),
+    // INF-1174: the started task's two waits are the Waits on row's, not the box's.
+    const row = recordCard(page).locator('[data-record-row="waits"]');
+    await expect(row).toContainText(owner.key);
+    const held = recordWaitLines(waiter, Date.now(), () => "").find((line) => line.words);
+    if (!held?.words) throw new Error("The Waits on row has no line for the timed hold");
+    await expect(row).toContainText(held.words);
+    await expect(recordCard(page).locator("[data-record-attention]")).toBeHidden();
+    // With no box, the pill names the wait in short.
+    await expect(recordCard(page).locator("[data-record-status-reason]")).toHaveText(
+      `Waiting on ${owner.key}`,
     );
-    await expect(recordCard(page).locator("[data-record-attention-title]")).toContainText(
-      taskWaitText(start, Date.now()),
-    );
-    await expect(recordCard(page).locator("[data-record-status-reason]")).toHaveCount(0);
     await hideRecord(page).click();
     await expect(list).toHaveAttribute("data-wait-test-identity", "kept");
     await openBoardButton(page).click();

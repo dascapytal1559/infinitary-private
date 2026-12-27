@@ -10,6 +10,7 @@ import { personalReadOf } from "@shared/personalSet";
 import { failureProblemSaid } from "@shared/plainProblem";
 import { isAllowanceProvider, servedProviderOf } from "@shared/quota";
 import { type Reasoning, reasoningSchema } from "@shared/reasoning";
+import { directionOf } from "@shared/taskDirection";
 import { type TaskHold, taskHoldWords } from "@shared/taskHold";
 import { planOf } from "@shared/taskPlan";
 import { effectiveTaskPolicies } from "@shared/taskPolicies";
@@ -172,6 +173,8 @@ export function* taskDetailParts(
   const clocks = options.time?.(record, timeline, evidence);
   yield;
   const hold = holdOf(record);
+  const directionId = directionOf(timeline);
+  const direction = directionId ? options.cards.direction?.(id, directionId) : undefined;
   const cards = options.cards.forTask
     ? yield* options.cards.forTask(id, cardIdsOf(timeline), evidence)
     : [];
@@ -314,6 +317,7 @@ export function* taskDetailParts(
     activityLog,
     said,
     plan: planOf(timeline),
+    ...(direction ? { direction } : {}),
     closing: closingOf(record, events, tasks.graph.carriedOn(id)),
     problem: problemOf(events, record),
     ...(hold ? { hold: taskHoldWords(hold) } : {}),

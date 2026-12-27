@@ -68,10 +68,15 @@ function task(patch: Partial<TaskDetail> = {}): TaskDetail {
 
 const say = (detail: TaskDetail) => recordAttentionOf(detail, now);
 
+// Nothing has begun on it, so the box and not the Waits on row says what it waits on.
+const unstarted = { status: "open", activity: null, startedAt: null } as const;
+
 describe("the record's attention sentence", () => {
   it("says nothing when nothing needs saying, and a blocker when one is live", () => {
     expect(say(task({ outcomeSummary: "Fixed." }))).toBeNull();
-    expect(say(task({ blockedBy: ["DEMO-38"] }))).toEqual({
+    // INF-1174: a started task's wait is the Waits on row's, not the box's.
+    expect(say(task({ blockedBy: ["DEMO-38"] }))).toBeNull();
+    expect(say(task({ ...unstarted, blockedBy: ["DEMO-38"] }))).toEqual({
       title: "Waiting on DEMO-38",
       guidance: "This task is blocked by other work.",
       urgent: true,
@@ -80,7 +85,7 @@ describe("the record's attention sentence", () => {
   });
 
   it("paints an interruption as danger in plain words, and leaves a waiting decision to the bar", () => {
-    expect(say(task({ blockedBy: ["DEMO-38"], waitingCardId: "card" }))?.title).toBe(
+    expect(say(task({ ...unstarted, blockedBy: ["DEMO-38"], waitingCardId: "card" }))?.title).toBe(
       "Waiting on DEMO-38",
     );
     expect(
@@ -157,11 +162,7 @@ describe("the record's attention sentence", () => {
       ),
     ).toBeNull();
     expect(say(task({ status: "open", activity: null, startPolicy: "on-request" }))).toBeNull();
-    const parent = {
-      status: "open",
-      activity: null,
-      startPolicy: "on-request",
-    } as const;
+    const parent = { ...unstarted, startPolicy: "on-request" } as const;
     expect(say(task({ ...parent, children: { total: 5, closed: 3 } }))).toMatchObject({
       title: "Its 5 parts do the work",
       guidance: "3 closed, 2 still open.",
@@ -184,11 +185,7 @@ describe("the record's attention sentence", () => {
   // INF-6805: "there's no way to see children parts, and \"waiting for start\" is also misleading" -
   // a parent with open parts says what its parts wait on, never a Start of its own.
   it("says what a parent's open parts wait on, with the most pressing first", () => {
-    const parent = {
-      status: "open",
-      activity: null,
-      startPolicy: "on-request",
-    } as const;
+    const parent = { ...unstarted, startPolicy: "on-request" } as const;
     const closed = task({
       key: "DEMO-43",
       status: "done",
@@ -425,13 +422,12 @@ describe("the record's attention sentence", () => {
       }),
     );
     expect(failed?.title).toBe("Work was interrupted");
-    expect(failed?.guidance).toMatch(/^The computer disconnected\./);
-    expect(failed?.guidance).toContain("Waiting on WEB-41 · wait recorded");
-    expect(failed?.guidance).toContain("start time was due");
-    expect(failed?.guidance).not.toContain("Website checks");
-    const waiting = say(task({ blockedBy: ["WEB-41"], waits }));
+    // INF-1174: the Waits on row says them, so the failure's box keeps to the failure.
+    expect(failed?.guidance).toBe("The computer disconnected.");
+    const waiting = say(task({ ...unstarted, blockedBy: ["WEB-41"], waits }));
     expect(waiting?.title).toContain("Waiting on WEB-41 · wait recorded");
     expect(waiting?.title).toContain("start time was due");
+    expect(waiting?.title).not.toContain("Website checks");
   });
 
   // INF-13309's finding 3: the bar's Could not start notice says a failed start's reason, and that it
@@ -467,7 +463,7 @@ describe("the record's attention sentence", () => {
   it("words its titles, guidance and wait times in the window's language", () => {
     const read = () => [
       say(task({ status: "dropped", closedReason: "failed" })),
-      say(task({ blockedBy: ["DEMO-38"] })),
+      say(task({ ...unstarted, blockedBy: ["DEMO-38"] })),
       say(task({ status: "open", flags: { ...task().flags, blocked: true } })),
       say(task({ activity: "idle", flags: { ...task().flags, needsYou: true } })),
       say(task({ status: "open", children: { total: 3, closed: 1 } })),
@@ -480,7 +476,7 @@ describe("the record's attention sentence", () => {
       ),
       say(
         task({
-          status: "open",
+          ...unstarted,
           waits: [
             {
               id: "start",
@@ -544,14 +540,14 @@ describe("the record's attention sentence", () => {
       { on: "WEB-41", end: "WEB-40", update: true as const },
       { on: "WEB-41", until: now + 3_600_000 },
     ]) {
-      const title = say(task({ activity: "idle", blockedBy: ["WEB-41"], waits, waitChain }))?.title;
+      const title = say(task({ ...unstarted, blockedBy: ["WEB-41"], waits, waitChain }))?.title;
       expect(title?.startsWith(`${waitChainWords(waitChain, now)} · wait recorded `)).toBe(true);
       expect(title).not.toContain("time unknown");
     }
     // A line that stops at the task waited on, with no hold, keeps the wait's own words.
     const plain = say(
       task({
-        activity: "idle",
+        ...unstarted,
         blockedBy: ["WEB-41"],
         waits,
         waitChain: { on: "WEB-41" },
@@ -724,8 +720,7 @@ describe("a closed task's line", () => {
 it("tells the reader of a held step that its card comes up once the work is done", () => {
   const held = task({
     kind: "operation",
-    status: "open",
-    activity: null,
+    ...unstarted,
     blockedBy: ["INF-110"],
     requiredAction: { cardId: "card-fm-required-action-1", state: "blocked", result: "" },
   });

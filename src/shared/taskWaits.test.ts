@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { type TaskStatusInput, taskStatusOf } from "./taskPresentation";
 import {
   recordAttentionWaits,
+  recordWaitLines,
   type TaskWait,
   taskWaitStatus,
   taskWaitSummary,
@@ -97,7 +98,8 @@ describe("recorded task wait presentation", () => {
     expect(taskWaitStatus(input, original, now).reason).toBe("");
     expect(taskStatusOf(input)).toEqual(original);
     expect(taskWaitStatus(task, original, now)).toBe(original);
-    expect(recordAttentionWaits(input).map((wait) => wait.id)).toEqual(["dependency:web"]);
+    // Started, so the Waits on row says the task wait and the box has nothing of its own.
+    expect(recordAttentionWaits(input)).toEqual([]);
   });
   it("keeps a lone job check-back in its header, and never suppresses access, interruption or reach guidance", () => {
     const input = {
@@ -194,4 +196,90 @@ it("leaves a failed start's Waiting for Start to its notice in the record's stat
     "Waiting for Start",
   );
   expect(recordAttentionWaits(waiting)).toEqual([backlog]);
+});
+
+describe("the record's Waits on row", () => {
+  // INF-1174, the plan's waiting_box: "Only in Waits on, after Progress."
+  it("says a started task's waits in the Waits on row, one line per age, then its timed hold", () => {
+    const hour = 3_600_000;
+    const on = (key: string, since: number): TaskWait => ({
+      id: key,
+      kind: "dependency",
+      label: `${key} (not started)`,
+      taskKeys: [key],
+      since,
+    });
+    const hold: TaskWait = {
+      id: "start",
+      kind: "start",
+      label: "the tide turns",
+      next: { kind: "start", at: now + hour },
+    };
+    const waits = [
+      on("WEB-1", now - 30 * hour),
+      on("WEB-2", now - 30 * hour),
+      on("WEB-3", now),
+      hold,
+    ];
+    const blockedBy = ["WEB-1", "WEB-2", "WEB-3"];
+    const age = (at: number) => `${Math.floor((now - at) / hour)}h`;
+    const started = { status: "active", activity: "idle", startedAt: now - hour, waits, blockedBy };
+    expect(
+      recordWaitLines(started, now, age, "UTC").map(
+        (line) => line.words ?? line.tasks.map((named) => named.words).join(", "),
+      ),
+    ).toEqual([
+      "WEB-1 (not started), WEB-2 (not started)",
+      "WEB-3 (not started)",
+      "Until 9:00 AM UTC: the tide turns",
+    ]);
+    expect(recordAttentionWaits(started)).toEqual([]);
+    // Unstarted, the box says them and the row names the keys alone.
+    const waiting = { status: "open", activity: null, startedAt: null, waits, blockedBy };
+    expect(recordWaitLines(waiting, now, age, "UTC")).toEqual([
+      { tasks: blockedBy.map((key) => ({ key, words: key })) },
+    ]);
+    expect(recordAttentionWaits(waiting)).toEqual(waits);
+  });
+  // INF-1174's brief, item 6: "The pill's reason names the wait in short."
+  it("names the waited tasks beside the pill when a timed hold words the status", () => {
+    const on = (key: string): TaskWait => ({
+      id: key,
+      kind: "dependency",
+      label: `${key} (not started)`,
+      taskKeys: [key],
+    });
+    const held = {
+      ...task,
+      status: "active" as const,
+      activity: "idle" as const,
+      startedAt: now,
+      blockedBy: ["WEB-1", "WEB-2"],
+      workPosture: {
+        state: "idle" as const,
+        reason: "timed-wait" as const,
+        nextAt: now + 60_000,
+      },
+      waits: [on("WEB-1"), on("WEB-2")],
+    };
+    expect(taskWaitStatus(held, taskStatusOf(held), now).reason).toBe("Waiting on 2 tasks");
+  });
+  // A dropped task cannot end its wait, so it keeps the box, which asks for a decision.
+  it("keeps a wait on a dropped task in the box", () => {
+    const dropped: TaskWait = {
+      id: "dependency:web",
+      kind: "dependency",
+      label: "WEB-1 (dropped)",
+      taskKeys: ["WEB-1"],
+      dropped: true,
+    };
+    const started = {
+      status: "active",
+      activity: "idle",
+      startedAt: now,
+      waits: [dropped],
+      blockedBy: ["WEB-1"],
+    };
+    expect(recordAttentionWaits(started)).toEqual([dropped]);
+  });
 });

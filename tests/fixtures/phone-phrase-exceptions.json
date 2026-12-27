@@ -167,6 +167,19 @@
     {
       "reason": "An iPad's Command hold lists the key that opens the review button's model menu; Android reaches the menu's arrow by Tab and gives it no key.",
       "phrases": ["commandCardsReviewModel"]
+    },
+    {
+      "reason": "The fork's direction row and its Waits on row's sentences are for the iPhone and iPad only (FORK.md); the fork leaves upstream's Android record as upstream has it.",
+      "phrases": [
+        "recordFactDirection",
+        "taskRecordHoldDue",
+        "taskRecordHoldUntil",
+        "taskWaitChainUntil",
+        "taskWaitChainUpdate",
+        "taskWaitChainVia",
+        "taskWaitOnUntil",
+        "taskWaitOnUpdate"
+      ]
     }
   ],
   "android": [

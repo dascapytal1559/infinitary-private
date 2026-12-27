@@ -97,6 +97,7 @@ export function taskWaitsOf(input: {
     kind: "dependency",
     label: waitedTaskWords(task),
     taskKeys: [task.key || task.id],
+    ...(task.status === "dropped" ? { dropped: true } : {}),
     ...(since[task.key || task.id] !== undefined ? { since: since[task.key || task.id] } : {}),
   }));
   const delivery = record.delivery;

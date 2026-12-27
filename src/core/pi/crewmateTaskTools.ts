@@ -206,6 +206,7 @@ export const FILE_FOLLOWUP_TOOL_DESCRIPTION = fileFollowupToolDescription();
 export const NOTE_PROGRESS_TOOL_DESCRIPTION = [
   "Put one line on your task's timeline (milestone, decision, next step); never a card or feed line.",
   "Call at real milestones, as soon as a plan item finishes or the work moves on, mid-turn, never held to the end or instead of a report.",
+  "Pass direction only when the captain or the first mate asks: the id of this task's note, closed by their Got it, to draw first on its record, or none to take it away.",
   "Pass plan for the whole task list (<8 items, one current; shown as dots with short labels): send with your brief and the whole list with every later note, unchanged if nothing moved, folding finished items to make room; the final report leaves every item done or skipped.",
 ].join(" ");
 
@@ -641,11 +642,12 @@ export const NOTE_PROGRESS_TOOL = crewmateTool({
         },
       ),
     ),
+    direction: Type.Optional(Type.String({ description: "A note's card id, or none" })),
   }),
   bind: ({ onProgress }) =>
     onProgress &&
     (async (params, signal) => ({
-      text: await callWithSignal(onProgress, [params.text, params.plan], signal),
+      text: await callWithSignal(onProgress, [params.text, params.plan, params.direction], signal),
     })),
 });
 

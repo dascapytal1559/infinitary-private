@@ -258,12 +258,17 @@ struct PhoneTaskRecord: View {
         let attention = PhoneRecord.attention(task, now: now)
         let facts = PhoneTaskFacts(task, modelName: modelName)
         let relations = relations
+        let waitLines = PhoneRecord.waitLines(task, now: now)
         // The board row a record opens on has no goal, Now or Progress: their labels count before the record's read
         // brings those rows, so it moves none of the others.
         let labels = relations.map(\.label) + [PhoneMessages.phoneRecordGoal(), PhoneMessages.phoneRecordProject(), PhoneMessages.recordFactTags(),
                                                PhoneMessages.phoneRecordNow(), PhoneMessages.phoneRecordProgress()]
+            + (waitLines.isEmpty ? [] : [PhoneMessages.phoneRecordWaitsOn()])
         VStack(alignment: .leading, spacing: PhoneTheme.space4) {
-            if let attention, attention.urgent { attentionBox(attention) }
+            if let attention, attention.danger { attentionBox(attention) }
+            // Keyed by the card, so a replaced note closes the old page and reads the new one.
+            if let direction = task.direction { PhoneRecordDirection(session: session, direction: direction).id(direction.cardId) }
+            if let attention, attention.urgent, !attention.danger { attentionBox(attention) }
             if let filing = task.filing, task.status == "open" {
                 VStack(alignment: .leading, spacing: 4) {
                     PhoneFactLabel(text: PhoneMessages.phoneRecordWhy())
@@ -298,6 +303,7 @@ struct PhoneTaskRecord: View {
                     }
                 }
                 if let plan = facts.plan, !plan.items.isEmpty { progress(plan, among: labels, now: now) }
+                waitsOn(waitLines, among: labels, now: now)
             }
             PhoneRecordFactStrip(task: task, facts: facts, now: now)
             if let more = PhoneRecord.more(task) { moreRow(more) }
@@ -317,13 +323,12 @@ struct PhoneTaskRecord: View {
 
     private struct Relation { let label: String, id: String; var keys: [String] = []; var words: String? }
 
-    /// Part of, Waits on, Holds up and Parts, each only when the task has it; each key opens that task's record in this sheet.
+    /// Part of, Holds up and Parts, each only when the task has it; each key opens that task's record in this sheet.
     private var relations: [Relation] {
         var found: [Relation] = []
         if let parent = task.parentId.flatMap({ id in session.board?.tasks.first { $0.id == id } }) {
             found.append(Relation(label: PhoneMessages.phoneRecordPartOf(), id: "task-record-part-of", keys: [parent.key]))
         }
-        if !task.blockedBy.isEmpty { found.append(Relation(label: PhoneMessages.phoneRecordWaitsOn(), id: "task-record-waits-on", keys: task.blockedBy)) }
         if let blocks = task.blocks, !blocks.isEmpty { found.append(Relation(label: PhoneMessages.phoneRecordHoldsUp(), id: "task-record-holds-up", keys: blocks)) }
         if let children = task.children, children.total > 0 {
             found.append(Relation(label: PhoneMessages.phoneRecordParts(), id: "task-record-parts",
@@ -332,13 +337,36 @@ struct PhoneTaskRecord: View {
         return found
     }
 
+    /// What it waits on, after its progress (`RecordWaits`): an unstarted task's keys, and on a started one each task
+    /// with its state and age, then its timed hold.
+    @ViewBuilder private func waitsOn(_ lines: [PhoneRecord.WaitLine], among labels: [String], now: Double) -> some View {
+        if !lines.isEmpty {
+            row(PhoneMessages.phoneRecordWaitsOn(), among: labels, id: "task-record-waits-on") {
+                VStack(alignment: .leading, spacing: PhoneTheme.space2) {
+                    ForEach(Array(lines.enumerated()), id: \.offset) { _, line in
+                        if let words = line.words {
+                            Text(words).foregroundStyle(PhoneTheme.secondary).fixedSize(horizontal: false, vertical: true)
+                        } else {
+                            HStack(alignment: .firstTextBaseline, spacing: PhoneTheme.space2) {
+                                PhoneFlowRow(spacing: PhoneTheme.space3) {
+                                    ForEach(line.tasks, id: \.key) { named in keyLink(named.key, words: named.words) }
+                                }.frame(maxWidth: .infinity, alignment: .leading)
+                                if let since = line.since { PhoneFactAge(words: PhoneTaskFacts.relativeAge(since, now: max(now, since))) }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
     private func keys(_ list: [String]) -> some View {
         PhoneFlowRow(spacing: PhoneTheme.space3) { ForEach(list, id: \.self) { key in keyLink(key) } }
     }
 
-    @ViewBuilder private func keyLink(_ key: String) -> some View {
+    @ViewBuilder private func keyLink(_ key: String, words: String? = nil) -> some View {
         if let other = session.board?.tasks.first(where: { $0.key == key }) {
-            let label = Text(key).font(PhoneFont.mono).foregroundStyle(PhoneTheme.accent)
+            let label = Text(words ?? key).font(PhoneFont.mono).foregroundStyle(PhoneTheme.accent)
                 // Each key answers a 44-point touch without spacing the row apart.
                 .padding(.vertical, 12).contentShape(Rectangle()).padding(.vertical, -12)
             if let open {
@@ -348,7 +376,7 @@ struct PhoneTaskRecord: View {
                     .buttonStyle(.plain).accessibilityIdentifier("task-record-key-\(key)")
             }
         } else {
-            Text(key).font(PhoneFont.mono).foregroundStyle(PhoneTheme.secondary)
+            Text(words ?? key).font(PhoneFont.mono).foregroundStyle(PhoneTheme.secondary)
         }
     }
 
@@ -1082,5 +1110,37 @@ private struct CrewResult: View {
                 text = read.map { $0.text + ($0.cut > 0 ? "\n" + PhoneMessages.phoneRecordResultCut(count: $0.cut) : "") } ?? PhoneMessages.phoneRecordNoResult()
             } catch { text = error.localizedDescription }
         }
+    }
+}
+
+/// The note the record names as its direction, first on Info: a fold open at first, with the closed card's own page
+/// under its title and date.
+private struct PhoneRecordDirection: View {
+    let session: ReadOnlySession
+    let direction: PhoneTask.Direction
+    @State private var open = true
+    @State private var host: CardWebHost?
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: PhoneTheme.space2) {
+            PhoneFactLabel(text: PhoneMessages.recordFactDirection())
+            DisclosureGroup(isExpanded: $open) {
+                if let host { CardWebView(host: host).frame(height: host.height) }
+            } label: {
+                HStack(alignment: .firstTextBaseline, spacing: PhoneTheme.space2) {
+                    Text(direction.title).foregroundStyle(PhoneTheme.text).frame(maxWidth: .infinity, alignment: .leading)
+                    PhoneFactAge(words: Date(timeIntervalSince1970: direction.at / 1000)
+                        .formatted(.dateTime.day().month(.abbreviated).locale(PhoneFormats.locale)))
+                }
+            }.tint(PhoneTheme.muted)
+        }.accessibilityElement(children: .contain).accessibilityIdentifier("task-record-direction")
+            // Read again on reconnect, since a read made out of reach draws nothing.
+            .task(id: session.contact) {
+                guard host == nil else { return }
+                try? await session.readPast(direction.cardId)
+                guard let card = session.pastCards.first(where: { $0.id == direction.cardId }) else { return }
+                host = PhoneCardPane.bodyHost(card, session, card.value["answers"])
+            }
+            .onDisappear { host?.close(); host = nil }
     }
 }

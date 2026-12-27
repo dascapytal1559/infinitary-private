@@ -160,3 +160,56 @@ export async function raiseTaskFiles(core: Core, clear: (core: Core) => Promise<
     count: 8,
   };
 }
+
+/**
+ * INF-1174 (ios/Infinitary/InfinitaryUITests/PhoneJourney+TaskFiles.swift): the records a phone reads for a task's
+ * direction and its waits. Each direction is a crewmate's note the captain closed with Got it, named by a progress
+ * note as the Mac journey does (tests/e2e/record-direction.spec.ts). Answers the waited task's key.
+ */
+export async function raiseTaskDirections(core: Core) {
+  const { tasks, supervisor } = core.services;
+  const task = (id: string, title: string, rest: Partial<Parameters<typeof seedTask>[1]> = {}) =>
+    seedTask(tasks, { id: `direction-${id}`, title, status: "idle", ...rest });
+  const waited = task("files", "Move the shared files", {
+    status: "queued",
+    startPolicy: "on-request",
+  });
+  const point = (id: string, cardId: string | null) =>
+    tasks.noteProgress(`direction-${id}`, "Noted the direction.", "crewmate", undefined, {
+      direction: cardId,
+    });
+  const note = (id: string, name: string, title: string) => {
+    const cardId = supervisor.cards.emitCrewmateCard(
+      `direction-${id}`,
+      { id: name, title, actions: [], body: `<p>${title}: services first.</p>` },
+      "crew",
+    );
+    const card = supervisor.cards.get(cardId);
+    if (!card || supervisor.cards.pressNote(card) !== "got-it")
+      throw new Error(`${name} must be a note Got it closes`);
+    point(id, cardId);
+  };
+
+  task("none", "No direction");
+  task("one", "One direction", { blockedBy: [waited.id] });
+  tasks.placement.setGate("direction-one", {
+    kind: "at-time",
+    until: Date.now() + 4 * 86_400_000,
+    reason: "after the weekend run",
+  });
+  note("one", "direction-one-note", "The two Macs, as agreed");
+  task("replaced", "Replaced direction");
+  note("replaced", "direction-old-note", "The first split");
+  note("replaced", "direction-new-note", "The second split");
+  task("taken", "Direction taken away");
+  note("taken", "direction-taken-note", "Withdrawn split");
+  point("taken", null);
+  task("unstarted", "Not started yet", {
+    status: "queued",
+    startPolicy: "on-request",
+    blockedBy: [waited.id],
+  });
+  task("failed", "Copy the library", { status: "interrupted", blockedBy: [waited.id] });
+  note("failed", "direction-failed-note", "Copy order");
+  return { waited: waited.key };
+}

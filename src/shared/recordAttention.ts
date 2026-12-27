@@ -5,7 +5,13 @@ import { wordedLine } from "./i18n/said";
 import { recordBarOf } from "./recordBar";
 import { PRESSING_STATUS, type TaskStatus, taskStatusOf } from "./taskPresentation";
 import type { TaskDetail, TaskView } from "./tasks";
-import { recordAttentionWaits, taskWaitText, waitStopsOf } from "./taskWaits";
+import {
+  recordAttentionWaits,
+  recordRowsHaveHold,
+  recordStarted,
+  taskWaitText,
+  waitStopsOf,
+} from "./taskWaits";
 import { atProviderWords } from "./workPosture";
 
 /**
@@ -45,6 +51,7 @@ type AttentionDetail = Pick<
   | "children"
   | "waits"
   | "waitChain"
+  | "startedAt"
   | "parts"
   | "partsUnderFinished"
   | "startPolicy"
@@ -77,8 +84,12 @@ export function recordAttentionOf(task: AttentionDetail, now: number): RecordAtt
     guidance = task.hold?.text ?? "";
     urgent = task.flags.blocked;
   } else if (live && task.blockedBy.length > 0) {
-    title = m.taskWaitOn({ on: task.blockedBy.join(", ") });
-    guidance = heldStep(task) ? m.taskRecordHeldStepGuidance() : m.recordAttentionBlockedGuidance();
+    if (!recordStarted(task)) {
+      title = m.taskWaitOn({ on: task.blockedBy.join(", ") });
+      guidance = heldStep(task)
+        ? m.taskRecordHeldStepGuidance()
+        : m.recordAttentionBlockedGuidance();
+    }
     urgent = true;
   } else if (live && task.waitingCardId) {
     // The status says a decision is waiting, and the bar has Show the card.
@@ -106,9 +117,15 @@ export function recordAttentionOf(task: AttentionDetail, now: number): RecordAtt
   } else if (live && task.hold) {
     // Queued work a gate holds never reported anything: the host words
     // what the gate waits for and what ends the wait (docs/task-record.md).
-    title = task.hold.title;
-    guidance = task.hold.text;
-  } else if (live && (task.flags.needsYou || task.flags.held || task.captainWait)) {
+    if (!recordRowsHaveHold(task)) {
+      title = task.hold.title;
+      guidance = task.hold.text;
+    }
+  } else if (
+    live &&
+    // A timed gate alone holds a task whose Waits on row already says so, which is no pause.
+    (task.flags.needsYou || (task.flags.held && !recordRowsHaveHold(task)) || task.captainWait)
+  ) {
     title = m.recordAttentionPaused();
     // Reports are authored facts, not a prose classifier. Keep the last
     // report in view even when a later dismissed note occupies Now.

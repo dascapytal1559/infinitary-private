@@ -8,7 +8,7 @@ import Testing
 /// `recordClosedLineOf`, the fold under the goal, Drop task's question and `crewStateOf`), which
 /// scripts/generate-phone-scene.ts records, so the phone's record says and offers what the Mac's does for the same task.
 struct PhoneRecordRulesTests {
-    private struct Fixture: Decodable { let now: Double; let cases: [Case] }
+    private struct Fixture: Decodable { let now: Double; let cases: [Case]; let forkCases: [Case] }
     private struct Case: Decodable {
         let name: String
         let row: PhoneTask
@@ -21,6 +21,7 @@ struct PhoneRecordRulesTests {
         let files: Files
         let crew: String
         let attention: Attention?
+        let waitLines: [WaitRead]
         let closed: String?
         let fold: String?
         let asks: [String]
@@ -33,6 +34,8 @@ struct PhoneRecordRulesTests {
     /// card that names it.
     private struct Files: Decodable { let files: [Item]; let pictures: [Item]; let recordings: [Item]; let sounds: [Item]; let count: Int }
     private struct Item: Decodable, Equatable { var id: String? = nil; var src: String? = nil; let card: String }
+    private struct WaitRead: Decodable { let tasks: [Named]; let words: String? }
+    private struct Named: Decodable { let words: String }
     private struct Attention: Decodable { let title: String; let guidance: String; let urgent: Bool; let danger: Bool }
     private struct Drop: Decodable { let refusal: String?; let question: String? }
 
@@ -44,7 +47,8 @@ struct PhoneRecordRulesTests {
     @Test func theRecordReadsAsTheMacsRecord() throws {
         let recorded = try fixture()
         #expect(recorded.cases.count > 30)
-        for reading in recorded.cases {
+        #expect(recorded.forkCases.count == 3, "the readings where the fork's waits differ")
+        for reading in recorded.cases + recorded.forkCases {
             let task = reading.row
             let name = reading.name
             let bar = PhoneRecord.bar(task)
@@ -80,6 +84,22 @@ struct PhoneRecordRulesTests {
             #expect(attention?.guidance == reading.attention?.guidance, "\(name): its guidance")
             #expect(attention?.urgent == reading.attention?.urgent && attention?.danger == reading.attention?.danger,
                     "\(name): where it sits and its tone")
+            // INF-1174: the Waits on row says a started task's waits, on the phone as on the Mac.
+            let waits = PhoneRecord.waitLines(task, now: recorded.now, zone: TimeZone(identifier: "UTC")!)
+            #expect(waits.map { $0.tasks.map(\.words) } == reading.waitLines.map { $0.tasks.map(\.words) }, "\(name): the tasks it waits on")
+            #expect(waits.map { $0.words == nil } == reading.waitLines.map { $0.words == nil }, "\(name): where its hold's line sits")
+            // Apple and the desktop write one time differently, so the hold's sentence takes the phone's own clock.
+            if reading.waitLines.contains(where: { $0.words != nil }) {
+                let utc = TimeZone(identifier: "UTC")!
+                let hold = try #require(task.waits?.first { $0.kind == "start" })
+                let until = try #require(hold.next?.at)
+                #expect(waits.compactMap(\.words) == [PhoneMessages.taskRecordHoldUntil(
+                    reason: "the tide turns", time: PhoneFormats.clock(until, now: recorded.now, zone: utc))], "\(name): its timed hold")
+                #expect(PhoneRecord.waitLines(task, now: until + 1, zone: utc).compactMap(\.words) == [PhoneMessages.taskRecordHoldDue(
+                    reason: "the tide turns", time: PhoneFormats.clock(until, now: until + 1, zone: utc))], "\(name): its hold once past")
+            }
+            #expect(task.direction?.title == (name == "started, waiting on two tasks and a timed hold" ? "The chart, as agreed" : nil),
+                    "\(name): its direction")
             #expect(PhoneRecord.closedLine(task)?.words(now: recorded.now) == reading.closed, "\(name): how it closed")
             #expect(PhoneRecord.wordsFoldName(task) == reading.fold, "\(name): the fold under the goal")
             #expect(PhoneRecord.asks(task).map(\.id) == reading.asks, "\(name): the captain's later messages")

@@ -1,7 +1,13 @@
 import { z } from "zod";
 import { dateTimeFormat } from "./i18n/format.ts";
 import * as m from "./i18n/messages.generated";
-import { type TaskStatusInput, type TaskStatusReading, waitChainWords } from "./taskPresentation";
+import {
+  dependencyWaitWords,
+  type TaskStatusInput,
+  type TaskStatusReading,
+  waitChainWords,
+} from "./taskPresentation";
+import { workPostureLabel } from "./workPosture";
 
 /** Read-only standing facts; absent on older homes, empty when nothing stands. */
 export const taskWaitSchema = z.object({
@@ -10,6 +16,8 @@ export const taskWaitSchema = z.object({
   label: z.string(),
   taskKeys: z.array(z.string()).optional(),
   since: z.number().optional(),
+  /** The waited task was dropped, so the wait cannot end by itself. */
+  dropped: z.boolean().optional(),
   next: z
     .object({
       kind: z.enum(["next-read", "check-back", "reset", "start"]),
@@ -170,11 +178,104 @@ function noticeOwns(wait: TaskWait, task: { startNotice?: unknown }): boolean {
   return wait.kind === "backlog" && Boolean(task.startNotice);
 }
 
+type Started = {
+  status?: string;
+  startedAt?: number | null;
+  activity?: string | null;
+  waits?: readonly TaskWait[];
+};
+
+/** Whether work on it has begun, which moves its task waits and timed hold from the box to its row. */
+export function recordStarted(task: Started): boolean {
+  if (task.status === "done" || task.status === "dropped") return false;
+  return !(task.status === "open" && task.startedAt == null && task.activity == null);
+}
+
 /**
- * The record's existing attention box owns everything except checks, a lone
- * job check-back and a failed start's Waiting for Start, which its notice owns.
+ * The waits the record's Waits on row says: on a started task, its waits on
+ * tasks that can still close and its timed hold. A dropped task keeps the
+ * box, since it needs a decision.
+ */
+export function recordRowWaits(task: Started): TaskWait[] {
+  if (!recordStarted(task)) return [];
+  return (task.waits ?? []).filter(
+    (wait) => (wait.kind === "dependency" && !wait.dropped) || (wait.kind === "start" && wait.next),
+  );
+}
+
+/** Whether the row says the timed hold that the record's `hold` words. */
+export function recordRowsHaveHold(task: Started): boolean {
+  return recordRowWaits(task).some((wait) => wait.kind === "start");
+}
+
+/** One line of the Waits on row: the tasks it names, or one sentence. */
+export type RecordWaitLine = {
+  tasks: { key: string; words: string }[];
+  words?: string;
+  since?: number;
+};
+
+/**
+ * The Waits on row's lines. Tasks whose waits read the same age share one; a
+ * lone wait whose line goes further says where it stops.
+ */
+export function recordWaitLines(
+  task: Started & {
+    blockedBy: readonly string[];
+    waitChain?: TaskStatusInput["waitChain"];
+  },
+  now: number,
+  age: (at: number) => string,
+  zone?: string,
+): RecordWaitLine[] {
+  const rows = recordRowWaits(task);
+  if (!rows.length)
+    return task.blockedBy.length
+      ? [{ tasks: task.blockedBy.map((key) => ({ key, words: key })) }]
+      : [];
+  const lines: RecordWaitLine[] = [];
+  const stops = waitStopsOf(task);
+  const named: { key: string; words: string; since?: number }[] = [];
+  for (const wait of rows) {
+    if (wait.kind !== "dependency") continue;
+    const key = wait.taskKeys?.[0] ?? wait.label;
+    if (stops?.wait === wait)
+      lines.push({ tasks: [{ key, words: waitChainWords(stops.line, now) }], since: wait.since });
+    else named.push({ key, words: wait.label, since: wait.since });
+  }
+  // A key no wait names stays in the row.
+  const said = new Set((task.waits ?? []).flatMap((wait) => wait.taskKeys ?? [wait.label]));
+  for (const key of task.blockedBy) if (!said.has(key)) named.push({ key, words: key });
+  const aged = (since?: number) => (since === undefined ? "" : age(since));
+  let rest = named;
+  while (rest[0]) {
+    const first = rest[0];
+    const same = rest.filter((each) => aged(each.since) === aged(first.since));
+    lines.push({
+      tasks: same.map(({ key, words }) => ({ key, words })),
+      ...(first.since === undefined ? {} : { since: first.since }),
+    });
+    rest = rest.filter((each) => !same.includes(each));
+  }
+  for (const wait of rows) {
+    if (wait.kind !== "start" || !wait.next) continue;
+    const said = { time: waitClock(wait.next.at, now, zone), reason: wait.label };
+    lines.push({
+      tasks: [],
+      words: wait.next.at <= now ? m.taskRecordHoldDue(said) : m.taskRecordHoldUntil(said),
+    });
+  }
+  return lines;
+}
+
+/**
+ * The record's existing attention box owns everything except checks, what its
+ * Waits on row says, a lone job check-back and a failed start's Waiting for
+ * Start, which its notice owns.
  */
 export function recordAttentionWaits(task: {
+  status?: string;
+  startedAt?: number | null;
   waits?: readonly TaskWait[];
   blockedBy?: readonly string[];
   hold?: unknown;
@@ -183,18 +284,20 @@ export function recordAttentionWaits(task: {
   waitingCardId?: string | null;
   startNotice?: unknown;
 }): TaskWait[] {
+  const rows = new Set(recordRowWaits(task));
   const waits =
     task.waits?.filter(
       (wait) =>
+        !rows.has(wait) &&
         wait.kind !== "checks" &&
         wait.kind !== "run" &&
         !noticeOwns(wait, task) &&
         (wait.kind !== "decision" || !task.waitingCardId),
     ) ?? [];
   const box = Boolean(
-    task.hold ||
+    (task.hold && !recordRowsHaveHold(task)) ||
       task.queueWait ||
-      task.blockedBy?.length ||
+      (task.blockedBy?.length && !recordStarted(task)) ||
       task.activity === "interrupted" ||
       waits.some((wait) => wait.kind !== "job"),
   );
@@ -208,11 +311,22 @@ export function recordAttentionWaits(task: {
  */
 export function taskWaitStatus(
   task: TaskStatusInput & { waits?: readonly TaskWait[]; hold?: unknown },
-  reading: TaskStatusReading,
+  read: TaskStatusReading,
   now: number,
 ): TaskStatusReading {
-  if (!task.waits?.length || reading.mark === "done" || reading.mark === "dropped") return reading;
-  const owned = new Set(recordAttentionWaits(task).map((wait) => wait.id));
+  if (!task.waits?.length || read.mark === "done" || read.mark === "dropped") return read;
+  const rows = recordRowWaits(task);
+  // A timed hold's general words would hide which tasks the row says it waits on.
+  const waited = rows.flatMap((wait) =>
+    wait.kind === "dependency" ? [wait.taskKeys?.[0] ?? wait.label] : [],
+  );
+  const reading =
+    waited.length &&
+    task.workPosture?.reason === "timed-wait" &&
+    read.reason === workPostureLabel(task.workPosture)
+      ? { ...read, reason: dependencyWaitWords(waited) }
+      : read;
+  const owned = new Set([...recordAttentionWaits(task), ...rows].map((wait) => wait.id));
   const remaining = task.waits.filter(
     (wait) => !checksWait(wait) && !owned.has(wait.id) && !noticeOwns(wait, task),
   );
@@ -229,16 +343,18 @@ export function taskWaitStatus(
   if (reading.mark === "waiting" && remaining.some((wait) => wait.kind === "decision"))
     return { ...reading, reason };
   // Do not discard a distinct typed warning merely because another wait exists.
+  // A wait the Waits on row says has no box sentence, so the list's short reason stays.
   const represented =
     !reading.reason ||
     task.workPosture?.reason === "checks" ||
     task.workPosture?.reason === "job" ||
-    task.workPosture?.reason === "dependency" ||
     (task.workPosture?.reason === "captain" &&
       task.waits.some((wait) => owned.has(wait.id) && wait.kind === "decision")) ||
-    task.workPosture?.reason === "timed-wait" ||
     (task.workPosture?.reason === "access" && task.workPosture.hold?.class === "no_headroom") ||
-    task.status === "open";
+    (!rows.length &&
+      (task.workPosture?.reason === "dependency" ||
+        task.workPosture?.reason === "timed-wait" ||
+        task.status === "open"));
   const warning =
     reading.outOfReach ||
     reading.mark === "starting" ||

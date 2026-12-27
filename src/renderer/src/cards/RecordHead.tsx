@@ -4,8 +4,10 @@ import * as m from "@shared/i18n/messages.generated";
 import { wordedLine } from "@shared/i18n/said";
 import { nowGroupOf } from "@shared/nowPanel";
 import { partWordOf, recordAttentionOf, recordClosedLineOf } from "@shared/recordAttention";
+import { feedRelativeAge } from "@shared/relativeAge";
 import { taskStatusOf } from "@shared/taskPresentation";
 import type { TaskDetail, TaskView } from "@shared/tasks";
+import { recordWaitLines } from "@shared/taskWaits";
 import { type ReactNode, useRef, useState } from "react";
 import { Age, useMinute } from "../design/core/TaskFacts";
 import { TaskStatusMark } from "../design/core/TaskStatusMark";
@@ -32,9 +34,12 @@ function filingVerdictOf(detail: TaskDetail): string | undefined {
 export function RecordAttention({
   detail,
   onOpenChange,
+  children,
 }: {
   detail: TaskDetail;
   onOpenChange: (url: string) => void;
+  /** The Direction row: first on the tab, under a failure's box alone. */
+  children?: ReactNode;
 }) {
   const now = useMinute();
   const attention = recordAttentionOf(detail, now);
@@ -42,7 +47,7 @@ export function RecordAttention({
   const filing = detail.filing;
   const charted = Boolean(filing) && detail.status === "open";
   const verdict = filingVerdictOf(detail);
-  if (!attention && !closed && !charted) return null;
+  if (!attention && !closed && !charted) return children;
   const box = attention && (
     <section
       className="attention"
@@ -60,9 +65,11 @@ export function RecordAttention({
       )}
     </section>
   );
-  return (
+  const failure = attention?.danger ? box : null;
+  const boxed = failure ? null : box;
+  const head = (
     <div className="fm-record-head" data-record-overview="">
-      {attention?.urgent && box}
+      {attention?.urgent && boxed}
       {charted && filing && (
         <section className="why" data-record-section="filing">
           <h3 className="label">{m.cardRecordWhy()}</h3>
@@ -76,7 +83,7 @@ export function RecordAttention({
           )}
         </section>
       )}
-      {!attention?.urgent && box}
+      {!attention?.urgent && boxed}
       {closed && (
         <p className="context" data-record-context="">
           {closed.map((part) => {
@@ -100,6 +107,17 @@ export function RecordAttention({
         </p>
       )}
     </div>
+  );
+  return (
+    <>
+      {failure && (
+        <div className="fm-record-head" data-record-overview="">
+          {failure}
+        </div>
+      )}
+      {children}
+      {(boxed || charted || closed) && head}
+    </>
   );
 }
 
@@ -141,8 +159,7 @@ export function RecordDelivered({ detail }: { detail: TaskDetail }) {
 
 /**
  * The task's place among other tasks, as rows of keys above the goal
- * (INF-2261): what it is part of, what it waits on, what it holds up, and
- * its parts. Each key links to its task (FI3-1271).
+ * (INF-2261): what it is part of, what it holds up, and its parts. Each key links to its task (FI3-1271).
  */
 export function RecordRelations({
   detail,
@@ -166,13 +183,6 @@ export function RecordRelations({
           </div>
         </Row>
       )}
-      {detail.blockedBy.length > 0 && (
-        <Row label={m.cardRecordWaitsOn()}>
-          <div className="keys" data-record-fact="blocked-by">
-            {keys(detail.blockedBy)}
-          </div>
-        </Row>
-      )}
       {detail.blocks.length > 0 && (
         <Row label={m.cardRecordHoldsUp()}>
           <div className="keys" data-record-fact="blocks">
@@ -186,6 +196,36 @@ export function RecordRelations({
         </Row>
       )}
     </>
+  );
+}
+
+/**
+ * What the task waits on: the tasks' keys, each with its state and age on a
+ * started task, and a timed hold's time and reason.
+ */
+export function RecordWaits({ detail }: { detail: TaskDetail }) {
+  const now = useMinute();
+  const lines = recordWaitLines(detail, now, (at) => feedRelativeAge(at, now));
+  if (lines.length === 0) return null;
+  return (
+    <Row label={m.cardRecordWaitsOn()} hook="waits">
+      <ul className="waits">
+        {lines.map((line) => (
+          <li key={line.words ?? line.tasks.map((task) => task.key).join()} data-record-wait="">
+            {line.words ? (
+              <span className="hold">
+                <KeyedText text={line.words} own={detail.id} />
+              </span>
+            ) : (
+              <span className="keys" data-record-fact="blocked-by">
+                <KeyedText text={line.tasks.map((task) => task.words).join(", ")} own={detail.id} />
+              </span>
+            )}
+            {line.since !== undefined && <Age at={line.since} now={now} focusable />}
+          </li>
+        ))}
+      </ul>
+    </Row>
   );
 }
 
