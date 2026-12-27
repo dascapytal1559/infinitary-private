@@ -4508,6 +4508,7 @@
     <string name="panelChangeCostLimit">Quand une tâche demande avant de dépenser plus</string>
     <string name="panelChangeCrewGrouping">Comment l’animation groupe l’équipage</string>
     <string name="panelChangeCrewLabels">Ce qu’affichent les étiquettes de l’équipage</string>
+    <string name="panelChangeCrewLevelReasoning">Raisonnement par défaut pour chaque niveau de l’équipage</string>
     <string name="panelChangeCrewModelNames">Afficher les étiquettes de l’équipage</string>
     <string name="panelChangeCrewMotion">La taille, la vitesse et la taille des anneaux des orbites de l’animation de l’équipage, et l’étirement de son anneau de projets</string>
     <string name="panelChangeCrewReasoning">La réflexion de l’équipage</string>

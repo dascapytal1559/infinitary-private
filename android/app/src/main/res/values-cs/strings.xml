@@ -4652,6 +4652,7 @@
     <string name="panelChangeCostLimit">Kdy se úkol zeptá, než utratí víc</string>
     <string name="panelChangeCrewGrouping">Jak animace posádky seskupuje posádku</string>
     <string name="panelChangeCrewLabels">Co ukazují popisky posádky</string>
+    <string name="panelChangeCrewLevelReasoning">Výchozí uvažování pro každou úroveň posádky</string>
     <string name="panelChangeCrewModelNames">Zobrazovat popisky posádky</string>
     <string name="panelChangeCrewMotion">Velikost, rychlost a velikost kruhů oběžných drah animace posádky a jak daleko sahá její kruh projektů</string>
     <string name="panelChangeCrewReasoning">Jak usilovně posádka uvažuje</string>

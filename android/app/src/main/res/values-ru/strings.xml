@@ -4652,6 +4652,7 @@
     <string name="panelChangeCostLimit">Когда задача спрашивает, прежде чем потратить больше</string>
     <string name="panelChangeCrewGrouping">Как анимация группирует экипаж</string>
     <string name="panelChangeCrewLabels">Что показывают подписи экипажа</string>
+    <string name="panelChangeCrewLevelReasoning">Рассуждения по умолчанию для каждого уровня экипажа</string>
     <string name="panelChangeCrewModelNames">Показывать подписи экипажа</string>
     <string name="panelChangeCrewMotion">Размер, скорость и размер колец орбит в анимации экипажа и то, насколько растягивается кольцо проектов</string>
     <string name="panelChangeCrewReasoning">Глубина рассуждений экипажа</string>

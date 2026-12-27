@@ -4220,6 +4220,7 @@
     <string name="panelChangeCostLimit">任务何时在多花之前询问</string>
     <string name="panelChangeCrewGrouping">船员动画如何分组船员</string>
     <string name="panelChangeCrewLabels">船员标签显示的内容</string>
+    <string name="panelChangeCrewLevelReasoning">船员各级别的默认推理</string>
     <string name="panelChangeCrewModelNames">显示船员标签</string>
     <string name="panelChangeCrewMotion">船员动画轨道的大小、速度和环的大小，以及项目环的拉伸程度</string>
     <string name="panelChangeCrewReasoning">船员的思考深度</string>

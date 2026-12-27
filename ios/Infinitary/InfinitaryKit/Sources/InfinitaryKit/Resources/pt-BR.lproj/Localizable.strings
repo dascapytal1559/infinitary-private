@@ -3785,6 +3785,7 @@
 "panelChangeCostLimit" = "Quando uma tarefa pergunta antes de gastar mais";
 "panelChangeCrewGrouping" = "Como a animação agrupa a tripulação";
 "panelChangeCrewLabels" = "O que os rótulos da tripulação mostram";
+"panelChangeCrewLevelReasoning" = "Raciocínio padrão para cada nível da tripulação";
 "panelChangeCrewModelNames" = "Mostrar os rótulos da tripulação";
 "panelChangeCrewMotion" = "O tamanho, a velocidade e o tamanho dos anéis das órbitas da animação da tripulação, e quanto o anel de projetos se estica";
 "panelChangeCrewReasoning" = "Quanto a tripulação pensa";
