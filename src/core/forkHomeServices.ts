@@ -1,0 +1,89 @@
+import { ApnsClient } from "./apnsClient";
+import type { ForgeSignIns } from "./forge/signIns";
+import type { startHomeProjects } from "./homeProjects";
+import { type PhonePushKeys, type PhonePushKeysDeps, phonePushKeys } from "./phonePushKey";
+import { ComputerReadings } from "./placed/computerReadings";
+import { programsListAt } from "./programs/programsList";
+import { homeProgramUpdates } from "./programUpdates/homeProgramUpdates";
+import type { AppDatabase } from "./storage/db";
+import type { SettingsStore } from "./storage/settingsStore";
+import type { ProjectGroups } from "./workspace/projectGroups";
+
+type ProjectsArgs = Parameters<typeof startHomeProjects>[0];
+type StartedProjects = Parameters<ProjectsArgs["started"]>[0];
+
+/**
+ * The services only this fork starts (FORK.md), wired here so `services.ts`
+ * keeps upstream's lines where upstream has them.
+ */
+export function startForkHomeServices({
+  db,
+  settings,
+}: {
+  db: AppDatabase;
+  settings: SettingsStore;
+}) {
+  // A week of each computer's readings, kept from the shared feed's pushes.
+  const computerReadings = new ComputerReadings({ db });
+  let pushKeys: PhonePushKeys | undefined;
+  let projects: StartedProjects | undefined;
+  return {
+    computerReadings,
+    /** The push key the notifier signs with; none until Secrets' keys are built. */
+    phonePushKeys: {
+      has: () => pushKeys?.has() ?? false,
+      send: async (request) => (pushKeys ? pushKeys.send(request) : { failed: "no-key" }),
+    } satisfies Pick<PhonePushKeys, "has" | "send">,
+    /** The Apple push key behind direct phone pushes (docs/phone-push.md, "Direct pushes"). */
+    keepPushKeys(secrets: PhonePushKeysDeps["secrets"]): void {
+      pushKeys = phonePushKeys({ secrets, settings, apns: new ApnsClient() });
+    },
+    groups: () => projects?.projectGroups,
+    /**
+     * `startHomeProjects`' arguments that only this fork's project groups and icons read. The kept
+     * sign-in names its login before its first health read, so the person's own projects never ring
+     * together at start.
+     */
+    projectArgs: (
+      probe: ProjectsArgs["probe"],
+      knowledge: ProjectsArgs["knowledge"],
+      forgeSignIns: Pick<ForgeSignIns, "signInOn">,
+      taskFacts: { groupOf?: (projectId: string) => ReturnType<ProjectGroups["ringOf"]> },
+    ) => ({
+      probe,
+      knowledge,
+      store: settings,
+      signedInAs: (host: string) => forgeSignIns.signInOn(host)?.login ?? null,
+      started(value: StartedProjects) {
+        projects = value;
+        taskFacts.groupOf = (projectId) => value.projectGroups.ringOf(projectId);
+      },
+    }),
+    ownersChanged: () => projects?.ownersChanged(),
+    /** The fork's own entries among the services the home hands out. */
+    services({
+      standIns,
+      ...programs
+    }: Omit<Parameters<typeof homeProgramUpdates>[0], "releasesOrigin"> & {
+      standIns: { programReleasesUrl?: string };
+    }) {
+      if (!pushKeys || !projects) throw new Error("The fork's services are not started yet.");
+      return {
+        phonePushKeys: pushKeys,
+        programUpdates: homeProgramUpdates({
+          ...programs,
+          releasesOrigin: standIns.programReleasesUrl,
+        }),
+        programs: programsListAt(),
+        projectIcons: projects.projectIcons,
+        projectGroups: projects.projectGroups,
+      };
+    },
+    stop(updates: { dispose?: () => void }): void {
+      // A build of the fork stops any build it is making.
+      updates.dispose?.();
+      // The minute under way is kept as far as it went.
+      computerReadings.dispose();
+    },
+  };
+}

@@ -2,7 +2,8 @@ import { automationRuleSchema } from "@shared/automation";
 import { forkFeatureList } from "@shared/forkFeatures";
 import { runbookViewSchema } from "@shared/runbooks";
 import { describe, expect, it } from "vitest";
-import { automationPage, featurePage, featuresPage, runbooksPage } from "./phonePages";
+import { featurePage, featuresPage } from "./phoneForkPages";
+import { automationPage, runbooksPage } from "./phonePages";
 
 /**
  * INF-489's approved plan, part iphone-list-pages: the phone's Runbooks,

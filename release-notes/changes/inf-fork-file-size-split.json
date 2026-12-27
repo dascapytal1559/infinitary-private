@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "inf-fork-file-size-split",
+      "reason": "Move this fork's additions out of seven files past the 1,800-line warning line into files of their own; no app behavior changes."
+    }
+  ]
+}

@@ -35,7 +35,7 @@ import { TaskService } from "../tasks/taskService";
 import { type AskEnding, askEndingOf } from "./askEnding";
 import { BuildRows } from "./buildRows";
 import { CaptainOverrides } from "./captainOverrides";
-import { CardActions, CardChoiceUnavailableError } from "./cardActions";
+import { CardActions } from "./cardActions";
 import { FIRSTMATE_CARD_PREFIX, type OwnCardWrite } from "./cardEmit";
 import type { FoldMark } from "./cardFold";
 import { CardService } from "./cardService";
@@ -69,7 +69,7 @@ import { isLandedCard } from "./landedCard";
 import { mergeHold, standingAuthorization } from "./mergeAuthorization";
 import { MergeDirections } from "./mergeDirections";
 import { approvalOwner } from "./mergeIssuerWords";
-import { writeModelSwitchLines } from "./modelSwitchThreads";
+import { modelSwitchLinesOf } from "./modelSwitchThreads";
 import { momentsUnsaid } from "./momentsUnsaid";
 import { endCritiqueAway } from "./planCritiques";
 import {
@@ -98,6 +98,7 @@ import { heldMergeFact, StoryNoteReads } from "./storyNoteReads";
 import { TaskMoves } from "./taskMoves";
 import { TaskPlacement } from "./taskPlacement";
 import { firstmateGapQuestion, stackAsks } from "./validationQuestion";
+import { wakeCardAuthor } from "./wakeCardAuthor";
 import type { TypedWake } from "./wakes";
 import { WorkPostures } from "./workPosture";
 import { deliverableOf } from "./workShape";
@@ -510,13 +511,7 @@ export class CrewSupervisor {
       },
       chooseAutomatically: (card) => this.cardActions.chooseAutomatically(card.id),
       recommendAgain: (card) => this.cardActions.recommendAgain(card.id),
-      wakeAuthor: async (author, wake, cardId) => {
-        if (author.kind === "crewmate")
-          return this.steer.steerInternal(author.taskId, wake, { ...SUPERVISOR_STEER, cardId });
-        const cannot = this.hooks.firstmateCannotAnswer?.();
-        if (cannot) throw new Error(cannot);
-        this.hooks.notifyOp(wake, "scheduled");
-      },
+      wakeAuthor: wakeCardAuthor(() => ({ steer: this.steer, hooks: this.hooks })),
       ...(options.keptCardDraft ? { keptDraft: options.keptCardDraft } : {}),
       ...(options.giveBackCardDraft ? { giveBackDraft: options.giveBackCardDraft } : {}),
       checkCardResponse: (_taskId, response, card) =>
@@ -589,13 +584,7 @@ export class CrewSupervisor {
         this.refusedModels.has(this.boundAccount(taskId) ?? model.provider, model.id),
       clearSignInCard: (taskId) =>
         this.cards.hostCards.clearAuthDecisionCard(crewSignInCardId(taskId)),
-      modelSwitchLines: (taskId, move, fact) =>
-        writeModelSwitchLines(
-          this.cards,
-          taskId,
-          { ...move, toName: this.turns.modelName(move.to) },
-          fact,
-        ),
+      modelSwitchLines: modelSwitchLinesOf(() => this),
       disposed: () => this.disposed,
       broadcastCrewCounts: () => this.facts.broadcastCrewCounts(),
       stopForSwitch: (taskId) => this.steer.interruptFromCrewmateTab(taskId, { switching: true }),
@@ -1720,20 +1709,14 @@ export class CrewSupervisor {
     }
     const card = this.cards.shown(cardId);
     // Got it on the old words would take the newer note off unread.
-    if (card && this.cards.releases.pressed(card.id)) {
-      this.cards.showOpenCard(card.id);
-      throw new CardChoiceUnavailableError("action-changed");
-    }
+    if (card) this.cardActions.refuseOutdatedPress(card.id);
     if (card) this.cardActions.refuseNotePictures(card, words);
     // A note's words go after its press: a reply waiting under the note
     // would keep Done from closing its task. Files that cannot follow refuse the press first.
     const refused = card && words && this.cardActions.notePressRefusal(card, words);
     if (refused) throw refused;
     if (card && isLandedCard(card.id) && this.cards.has(card.id)) {
-      // Each story note the Landed card read is read as its own Got it
-      // reads it, so its crewmate hears the read; words go to the card's answerer.
-      for (const note of this.cards.pressLanded(card, submission))
-        this.cardActions.tellCardClosed(note);
+      this.cards.landed.press(card, submission, (note) => this.cardActions.tellCardClosed(note));
       if (words) this.cardActions.replyWithNotePress(card, words, false);
       return;
     }

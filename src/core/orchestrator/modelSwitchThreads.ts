@@ -59,3 +59,20 @@ export function writeModelSwitchLines(
   const text = modelSwitchThreadWords(fact, move.toName);
   for (const id of ids) cards.addMessage(id, "host", text);
 }
+
+/** `writeModelSwitchLines` as `CrewSupervisor` wires it: who it reaches is read at each call. */
+export function modelSwitchLinesOf(
+  reach: () => {
+    cards: ModelSwitchThreadCards;
+    turns: { modelName(model: { provider: string; id: string }): string };
+  },
+) {
+  return (
+    taskId: string,
+    move: { from: string | null; to: { provider: string; id: string } },
+    fact: Said,
+  ): void => {
+    const { cards, turns } = reach();
+    writeModelSwitchLines(cards, taskId, { ...move, toName: turns.modelName(move.to) }, fact);
+  };
+}

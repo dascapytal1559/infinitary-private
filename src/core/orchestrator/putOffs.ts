@@ -39,7 +39,7 @@ export type PutOffRules = {
   placed(id: string): Promise<boolean>;
 };
 
-type PutOffsHost = {
+export type PutOffsHost = {
   now: () => number;
   tasks: TaskService;
   cardStore: CardStore;

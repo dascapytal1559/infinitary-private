@@ -14,7 +14,7 @@ import { escapeCardText } from "./cardText";
  * note of each change that merged on its own stays on the record, each on
  * its own task, and the stack shows one host note in their place, a line
  * for each. One Got it reads every line that was on the card when the
- * captain first saw it (`CardService.pressLanded`); a line that landed
+ * captain first saw it (`LandedCard.press`); a line that landed
  * after that waits under the accent line for the next time.
  */
 export const LANDED_CARD_PREFIX = "card-landed";
@@ -55,6 +55,8 @@ export type LandedCardHost = {
   now(): number;
   put(card: Card, options: { revise?: boolean }): void;
   takeDown(id: string, resolution: string): void;
+  /** Takes a card off the stack as read by Got it, telling its author when `acknowledge` is set. */
+  read(card: Card, submission: unknown, acknowledge: boolean): void;
 };
 
 /**
@@ -140,11 +142,28 @@ export class LandedCard {
   }
 
   /**
+   * Got it on the Landed card (docs/card-authoring.md, "The Landed card"):
+   * each story note it read is read as its own Got it reads it, and the
+   * card leaves as read. A line that landed after the captain first saw
+   * the card stays, and goes up on a new Landed card at the next push.
+   * `told` hears each note it read, whose author is owed the read.
+   */
+  press(card: Card, submission?: unknown, told?: (note: Card) => void): "got-it" {
+    const offer = (submission as { offerId?: unknown } | undefined)?.offerId;
+    const notes = this.clearing(card, typeof offer === "string" ? offer : undefined);
+    for (const note of notes) if (this.host.get(note.id)) this.host.read(note, submission, true);
+    this.host.read(card, submission, false);
+    this.cleared();
+    for (const note of notes) told?.(note);
+    return "got-it";
+  }
+
+  /**
    * The notes one Got it on the card reads: the lines it held when the
    * captain first saw it, else those the offer they pressed on drew, else
    * every line, each only while it is still a line.
    */
-  clearing(card: Card, offerId: string | undefined): Card[] {
+  private clearing(card: Card, offerId: string | undefined): Card[] {
     const lines = this.lines();
     const read = this.readOf(card);
     const drawn = offerId ? this.drawn.get(offerId) : undefined;
@@ -153,7 +172,7 @@ export class LandedCard {
   }
 
   /** Got it read the card: the next card that goes up is a new reading. */
-  cleared(): void {
+  private cleared(): void {
     this.read = undefined;
     this.drawn.clear();
   }
