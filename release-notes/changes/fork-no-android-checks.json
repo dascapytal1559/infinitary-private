@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "fork-no-android-checks",
+      "reason": "The fork's batches no longer run the Android check; only how the project is checked changes."
+    }
+  ]
+}
