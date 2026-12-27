@@ -446,6 +446,9 @@ extension PhoneJourney {
         tapOnPhone(row)
         let title = app.staticTexts["task-record-title"]
         XCTAssertTrue(title.waitForPresence(timeout: 10), app.debugDescription)
+        // The title comes from the board; a drag before the detail's goal arrives finds nothing to scroll.
+        let goalEnd = NSPredicate(format: "label CONTAINS %@", "Count harbour light 40.")
+        XCTAssertTrue(app.staticTexts.matching(goalEnd).firstMatch.waitForPresence(timeout: 10), app.debugDescription)
         let restAt = title.frame.minY
         let grip = title.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
         grip.press(forDuration: 0.05, thenDragTo: grip.withOffset(CGVector(dx: 0, dy: -60)), withVelocity: .slow, thenHoldForDuration: 0.3)
