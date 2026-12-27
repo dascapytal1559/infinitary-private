@@ -71,14 +71,15 @@ extension PhoneJourney {
         tapOnPhone(icon)
         XCTAssertTrue(back.waitForPresence(timeout: 10), app.debugDescription)
         XCTAssertTrue(app.keyboards.firstMatch.waitForPresence(timeout: 10), "The empty thread opened with no cursor in its message box")
+        XCTAssertNotNil(waitForSteadyTarget(app.buttons["thread-return"]), app.debugDescription)
         picture("thread-empty-open")
 
         app.terminate()
         app.launchArguments += ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"]
         try await launchPhoneApp(app)
         try await showCardAgain(title)
-        XCTAssertEqual(barFitProblems(), [])
         picture("thread-icon-largest-text")
+        XCTAssertEqual(barFitProblems(), [])
     }
 
     /// What is wrong with the shown card's bar: its controls stand left to right, apart, whole on the screen, and each is

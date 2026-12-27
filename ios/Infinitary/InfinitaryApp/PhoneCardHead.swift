@@ -41,12 +41,15 @@ extension PhoneCardPane {
                 Text(count).font(PhoneFont.mono).foregroundStyle(PhoneTheme.secondary).lineLimit(1).fixedSize()
                     .transition(.opacity).accessibilityIdentifier("card-head-count")
             }
-            PhoneCardShareControls(card: card, session: session)
+            PhoneCardShareControls(card: card, session: session, menuTextSize: typeSize)
             threadButton
             PhoneCardSizeButton()
             putAsideButton(.face)
         }
         .frame(minHeight: 44)
+        // The bar stops growing where the card's own words do (docs/ios.md, "Text size"): at the accessibility sizes the
+        // kind and the icons alone are wider than an iPhone, which put the minus past the screen's edge.
+        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
         .padding(.horizontal, PhoneTheme.space4)
         .contentShape(Rectangle())
         // INF-3106 direction B: a tap on the card's head puts the keyboard away; the head's own buttons keep their taps.

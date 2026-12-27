@@ -142,6 +142,7 @@ struct PhoneCardPane: View {
     @Environment(\.openURL) var openURL
     @Environment(\.accessibilityReduceMotion) var reduceMotion
     @Environment(\.verticalSizeClass) var verticalSize
+    @Environment(\.dynamicTypeSize) var typeSize
     /// The field has the focus on this side; a turn carries it to the field on the other.
     @FocusState var replyFocus: CardSide?
     /// A quote from the link went into the reply while From the link covered the card.
