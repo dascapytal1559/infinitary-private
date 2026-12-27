@@ -1490,6 +1490,7 @@
     <string name="cardRevisionLinksUnavailable">Änderungslinks nicht verfügbar</string>
     <string name="cardRevisionMore">%1$s weitere</string>
     <string name="cardRevisionShowFewer">Weniger anzeigen</string>
+    <string name="cardRevisionWaits">Die neue Version erscheint, wenn das Crewmitglied fertig ist.</string>
     <string name="cardRunDecline">Nicht jetzt</string>
     <string name="cardRunDeclineWords">Sagt Nein zu jeder Zeile oben, jeweils auf ihre eigene Art.</string>
     <plurals name="cardRunFinished">

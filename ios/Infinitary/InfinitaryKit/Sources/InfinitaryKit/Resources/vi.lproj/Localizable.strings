@@ -1199,6 +1199,7 @@
 "cardRevisionLinksUnavailable" = "Không có liên kết thay đổi";
 "cardRevisionMore" = "Thêm %1$@";
 "cardRevisionShowFewer" = "Thu gọn";
+"cardRevisionWaits" = "Phiên bản mới sẽ hiện khi thủy thủ làm xong.";
 "cardRunDecline" = "Để sau";
 "cardRunDeclineWords" = "Trả lời không cho mọi dòng ở trên, mỗi dòng theo cách riêng của nó.";
 "cardRunHow" = "Mỗi dòng đều đã chọn sẵn đề xuất của thủy thủ đoàn. Bạn có thể đổi bất kỳ lựa chọn nào, rồi gửi tất cả cùng lúc.";

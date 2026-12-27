@@ -1199,6 +1199,7 @@
 "cardRevisionLinksUnavailable" = "無法使用變更連結";
 "cardRevisionMore" = "還有 %1$@ 個";
 "cardRevisionShowFewer" = "顯示較少";
+"cardRevisionWaits" = "船員完成後顯示新版本。";
 "cardRunDecline" = "暫時不要";
 "cardRunDeclineWords" = "對上面每一列都回答不，各依其方式。";
 "cardRunHow" = "每一列都已選好船員的選擇。依需要修改後一次全部送出。";

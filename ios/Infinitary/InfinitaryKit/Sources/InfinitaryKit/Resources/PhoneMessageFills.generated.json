@@ -1272,6 +1272,7 @@
     "cardRevisionLinksUnavailable": [],
     "cardRevisionMore": ["count"],
     "cardRevisionShowFewer": [],
+    "cardRevisionWaits": [],
     "cardRunDecline": [],
     "cardRunDeclineWords": [],
     "cardRunFinished": ["count"],

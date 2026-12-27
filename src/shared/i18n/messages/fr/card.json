@@ -762,6 +762,7 @@
   "cardRevisionLinksUnavailable": "Liens de modification indisponibles",
   "cardRevisionMore": "{count} de plus",
   "cardRevisionShowFewer": "Afficher moins",
+  "cardRevisionWaits": "La nouvelle version s’affichera quand l’équipier aura terminé.",
   "cardRunDecline": "Pas maintenant",
   "cardRunDeclineWords": "Répond non à chaque ligne ci-dessus, chacune à sa façon.",
   "cardRunFinished": {

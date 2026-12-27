@@ -879,6 +879,7 @@
   "cardRevisionLinksUnavailable": "روابط التغيير غير متاحة",
   "cardRevisionMore": "{count} أخرى",
   "cardRevisionShowFewer": "عرض أقل",
+  "cardRevisionWaits": "تظهر النسخة الجديدة عندما ينتهي فرد الطاقم.",
   "cardRunDecline": "ليس الآن",
   "cardRunDeclineWords": "يجيب بلا عن كل صف أعلاه، كلٌّ بطريقته.",
   "cardRunFinished": {
