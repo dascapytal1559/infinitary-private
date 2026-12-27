@@ -32,7 +32,15 @@ What a card *is* follows from what it carries, and the host derives the chrome f
 | no actions | a **note** (the "Note" chip) | a semantic HTML fragment: a needed fact and the crew's next step |
 | actions, authored by the app itself | **attention** (the agent-down set: sign in, out of quota, a refusal, a paused or moved seat, a failed turn; and a crewmate stuck past the idle ladder) | the host's own copy |
 
-One general rule shapes every card and decides between the first two: every card is written for a captain who has forgotten its work, so it opens with one sentence naming the work in their terms, or what the crew found, and where that work stands, never retelling the message the app draws under its title ("The You asked line", below); then it gives its answer in one sentence and ends with what happens next, who does it and when.
+One general rule shapes every card and decides between the first two:
+every card is written for a captain who has forgotten its work,
+so it opens with one sentence naming the work in their terms,
+or what the crew found,
+and where that work stands,
+never retelling the message the app draws under its title ("The You asked line",
+below);
+then it gives its answer in one sentence and ends with what happens next,
+who does it and when.
 Anything waiting on the captain - a choice, a consent, a sign-in, work the crew proposes, or whether work stopped short of their ask goes on - makes the card a decision whose choices each say what follows, with the step the emitter would take marked `default`; any other card is a note that names the crew's next step and its owner.
 What the crew decided or does next is a fact on the card with its owner, never a button, and a card's title and body each stand alone and name the work, never only a PR number or SHA, with any task key beside its task's title.
 A decision offers 2-3 declared options and marks exactly one `default`, and the shape lint refuses any other count.
@@ -479,7 +487,16 @@ A card that still reaches the window over the limit, such as one whose strips th
 ## The reader check
 
 While the `card-reader` decision use is on (Settings → Intelligence → Decisions, "Reader check on cards"; `docs/decision-models.md`, "The uses"), a crewmate's own card is read once it is up (`cardReader`, `src/core/decisions/cardReader.ts`; `CrewmateCards.readerChecked`).
-The decision model reads the card's title, the line the app draws under it when it has one (`CardService.askedOnTask`), and its open text - scripts, styles and everything under `<details>` left out - and answers three closed readings: clear sentences, oriented (a person who forgot the work learns from the title, that line and the opening which request or finding it is about and where it stands) and next step (it says what happens next and who does it, and each choice says what follows), each `passes`, `fails` or `unclear`.
+The decision model reads the card's title,
+the line the app draws under it when it has one (`CardService.askedOnTask`),
+and its open text - scripts,
+styles and everything under `<details>` left out - and answers three closed readings:
+clear sentences,
+oriented (a person who forgot the work learns from the title,
+that line and the opening which request or finding it is about and where it stands) and next step (it says what happens next and who does it,
+and each choice says what follows),
+each `passes`,
+`fails` or `unclear`.
 Each reading that answered `fails` is named after the card's id in the emit_card answer, as facts: the author decides whether to revise the card once under the same id or leave it.
 The card is never held and never refused for it: it goes up first, and a reading that is unclear, failed or timed out says nothing.
 A refused card is never read, and a contribution to someone else's card or a merge card built from a saved story is not read.
