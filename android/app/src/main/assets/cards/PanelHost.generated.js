@@ -6676,7 +6676,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "device-fix-work": true,
     "device-try-again": true,
     "device-restart": ["other-computer", "Restarts Infinitary on another computer"],
-    "kept-job-check": true
+    "kept-job-check": true,
+    "ended-cards": ["destructive", "Switching to Auto-close takes ended cards off the screen"]
   };
   const PANEL_CHANGE_NAMES = Object.keys(PANEL_CHANGES).filter((name) => PANEL_CHANGES[name] === true);
   const SQL_VIEWS = [

@@ -126,6 +126,7 @@ export const PANEL_SETTINGS: Record<ActionName, PanelSetting> = {
   direction: { unreadable: "names" },
   "start-at-login": { unreadable: "home" },
   "show-in-dock": { unreadable: "home" },
+  "ended-cards": { unreadable: "later" },
   "release-page": { unreadable: "home" },
   "integration-add": { unreadable: "names" },
   "integration-add-mcp": { unreadable: "names" },

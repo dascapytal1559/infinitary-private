@@ -30,6 +30,7 @@ import {
 } from "./devices";
 import { offerParts, packageRouteSaid } from "./deviceUpdateNudge";
 import { type DictationKey, type DictationSettings, dictationKeySchema } from "./dictation";
+import { endedCardsSchema } from "./endedCardsSetting";
 import { FONT_SLOTS, type FontChoices, type FontSlot, fontFamilySchema } from "./fonts";
 import { hostOfAddress, kindByName } from "./forge";
 import { signInHost } from "./forgeKinds";
@@ -1504,6 +1505,19 @@ const actionLines = {
         : v.cards === undefined
           ? "notifications on"
           : `notifications on for ${v.cards === "every" ? "every card" : "urgent cards only"}`,
+  },
+  "ended-cards": {
+    area: "general",
+    tier: "asked",
+    change: "inf:settings:ended-cards:set",
+    current: "inf:settings:ended-cards:get",
+    value: z.strictObject({ choice: endedCardsSchema }),
+    // i18n-exempt: served to the first mate, a model, never shown
+    line: "Set what happens to a card its author ends, when asked: choice auto takes it off the captain's screen at once, manual keeps one they had seen until they close it.",
+    toRequest: (v) => [v.choice],
+    readValue: (current) => ({ choice: current }),
+    // i18n-exempt: a catalog action's Activity line without doneSaid stays English (docs/i18n.md, "Saved facts")
+    done: (v) => `ended cards on ${v.choice === "auto" ? "Auto-close" : "Manual close"}`,
   },
   runbook: {
     area: "intelligence",

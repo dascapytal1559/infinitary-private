@@ -1487,6 +1487,7 @@ On Auto-close none stays up ("The Ended cards setting").
 
 Settings, General, Ended cards chooses what a card its author ended does on the captain's screen, with Auto-close or Manual close (`endedCardsSchema`, `src/shared/endedCardsSetting.ts`).
 It is this fork's trial (FORK.md), kept by the first mate's computer (`SettingsStore.getEndedCards`) and changeable from any computer's window.
+The first mate sets it when asked, through the `ended-cards` settings action (`src/shared/actions.ts`); no panel reads or changes it.
 
 - On Manual close the rules above hold.
 - On Auto-close `EndedCards` keeps none: the card leaves the stack at once, seen or not, in front or not, with unsent picks, unsent words or an unanswered reply on it.

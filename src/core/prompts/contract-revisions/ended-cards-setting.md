@@ -9,6 +9,8 @@ What the first mate is now told:
 - `close_card`'s reason: a seen card may stay up with it, not always.
 - The settling rule of `reply`: the card may leave their screen, and a fact they cannot move forward without goes on a note. This is that sentence's one home; every persona carries it.
 
+The first mate also gains the `ended-cards` settings action, which sets the choice when asked.
+
 The fixed context shrinks: three parameters and two sentences go.
 
 ## Removed or altered sentences

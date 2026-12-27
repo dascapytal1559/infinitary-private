@@ -226,6 +226,7 @@ export const PANEL_CHANGES = {
   "device-try-again": true,
   "device-restart": ["other-computer", "Restarts Infinitary on another computer"],
   "kept-job-check": true,
+  "ended-cards": ["destructive", "Switching to Auto-close takes ended cards off the screen"],
 } as const satisfies { [N in ActionName]: true | ActionException };
 
 /** Every catalog line a panel may be granted, in the catalog's own spelling. */
