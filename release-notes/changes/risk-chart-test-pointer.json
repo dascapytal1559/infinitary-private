@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "risk-chart-test-pointer",
+      "reason": "Test-only: the risk chart's browser test moves the pointer to the page's corner before the window opens, so a pointer an earlier test file left over the chart opens no note."
+    }
+  ]
+}
