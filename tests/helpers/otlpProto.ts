@@ -1,3 +1,5 @@
+import { createServer, type ServerHttp2Session } from "node:http2";
+import type { AddressInfo } from "node:net";
 import { join } from "node:path";
 import {
   type Metadata,
@@ -106,6 +108,43 @@ export type GrpcStandIn = {
 };
 
 /**
+ * A collector that hangs: it takes each call and never answers. It is a plain
+ * HTTP/2 server because a grpc-js server answers DEADLINE_EXCEEDED by itself
+ * once a call's `grpc-timeout` passes, on a timer no option or interceptor
+ * reaches, and that timer can end before the caller's own.
+ */
+async function silentCollectorStandIn(): Promise<GrpcStandIn> {
+  const sessions = new Set<ServerHttp2Session>();
+  const server = createServer();
+  const standIn: GrpcStandIn = {
+    origin: "",
+    received: [],
+    calls: 0,
+    close: () =>
+      new Promise((resolve) => {
+        server.close(() => resolve());
+        for (const session of sessions) session.destroy();
+      }),
+  };
+  server.on("session", (session) => {
+    sessions.add(session);
+    session.once("close", () => sessions.delete(session));
+  });
+  server.on("stream", (stream) => {
+    standIn.calls += 1;
+    // A caller's dropped connection errors its open calls; unheard, that would end the test run.
+    stream.on("error", () => {});
+    stream.resume();
+  });
+  await new Promise<void>((resolve, reject) => {
+    server.once("error", reject);
+    server.listen(0, "127.0.0.1", resolve);
+  });
+  standIn.origin = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+  return standIn;
+}
+
+/**
  * A company's OTLP/gRPC collector: grpc-js serving the three Export services,
  * decoding each request with `decodeOtlp`. `answer` gives each call's gRPC
  * status (0 takes it); `tls` serves over TLS, asking for a client certificate
@@ -115,13 +154,16 @@ export type GrpcStandIn = {
  * answers no call, as a collector that hangs.
  */
 export async function grpcCollectorStandIn(
-  options: {
-    answer?: () => { code: number; details?: string };
-    tls?: { cert: string; key: string; ca?: string };
-    receiveLimit?: number;
-    silent?: boolean;
-  } = {},
+  options:
+    | {
+        answer?: () => { code: number; details?: string };
+        tls?: { cert: string; key: string; ca?: string };
+        receiveLimit?: number;
+        silent?: false;
+      }
+    | { silent: true } = {},
 ): Promise<GrpcStandIn> {
+  if (options.silent) return silentCollectorStandIn();
   const received: GrpcReceived[] = [];
   const server = new Server(
     options.receiveLimit ? { "grpc.max_receive_message_length": options.receiveLimit } : {},
@@ -130,13 +172,7 @@ export async function grpcCollectorStandIn(
     origin: "",
     received,
     calls: 0,
-    close: () =>
-      new Promise((resolve) => {
-        if (options.silent) {
-          server.forceShutdown();
-          resolve();
-        } else server.tryShutdown(() => resolve());
-      }),
+    close: () => new Promise((resolve) => server.tryShutdown(() => resolve())),
   };
   const identity = (bytes: Buffer) => bytes;
   for (const signal of ["logs", "metrics", "traces"] as const) {
@@ -144,7 +180,6 @@ export async function grpcCollectorStandIn(
       SERVICE[signal],
       (call: ServerUnaryCall<Buffer, Buffer>, reply: sendUnaryData<Buffer>) => {
         standIn.calls += 1;
-        if (options.silent) return;
         const status = options.answer?.() ?? { code: 0 };
         if (status.code !== 0) {
           reply({ code: status.code, details: status.details ?? "refused" });

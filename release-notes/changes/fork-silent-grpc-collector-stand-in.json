@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "fork-silent-grpc-collector-stand-in",
+      "reason": "The tests' stand-in for a usage collector that hangs no longer answers a call when the call's time limit ends, so its test passes whichever timer ends first; no app behavior changes."
+    }
+  ]
+}
