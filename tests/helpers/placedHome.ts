@@ -409,6 +409,7 @@ export function startPlacedHome(options: {
     // Late-bound, as `createServices` binds it: the pass is set up below.
     leftRecordHome: (taskId, from, copy) =>
       outsideData ? outsideData.leftRecordHome(taskId, from, copy) : copy(),
+    everyOutsideWord: () => outsideData?.everyWord(),
     broadcastEvent: (event) => events.push(event),
     now,
     ...(homePersonalSet ? { personal: homePersonalSet } : {}),

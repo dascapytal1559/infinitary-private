@@ -32,6 +32,7 @@ import { type ClosedCopy, retireClosedCopy } from "../computers/copyClose";
 import { DeviceOutOfReachError } from "../connection/connection";
 import { ComputerBehindError, contractChange, listsChange } from "../connection/contractChanges";
 import { writePiece } from "../files/pieces";
+import type { OutsideDue } from "../integrations";
 import { KeyedTurns } from "../keyedTurns";
 import { type AppPaths, crewmatePlacedDir } from "../paths";
 import { TaskService } from "../tasks/taskService";
@@ -144,6 +145,12 @@ export type PlacedCopiesOptions = {
    * Mac's copy (`PlacedSessions.copyRecordThere`), before its folder there goes.
    */
   copyRecordThere: (deviceId: string, taskId: string) => Promise<void>;
+  /**
+   * Every word from outside a task's folder there may hold
+   * (`SavedOutsideData.everyWord`), replaced before that folder goes
+   * (`removeThere`); undefined or absent, no such words are kept for a while.
+   */
+  everyOutsideWord?: () => OutsideDue | undefined;
   /** The tasks that computer holds a folder for, as it says now; absent, none are listed. */
   heldThere?: (deviceId: string) => Promise<string[]>;
   /**
@@ -196,6 +203,13 @@ export class PlacedCopies {
   /** Closed tasks whose kept copy a contact listed: listed once while this Mac runs, as its own are at boot. */
   private readonly listedKept = new Set<string>();
 
+  /**
+   * Left copies whose record came home while this Mac runs, by task and move:
+   * a removal tried again copies it no second time, since `removeThere` may
+   * have replaced words there that this Mac's copy keeps until they are due.
+   */
+  private readonly leftRecordsHome = new Set<string>();
+
   private readonly moves: PlacedMoves;
   private readonly artifacts: PlacedArtifactWrites;
 
@@ -208,6 +222,7 @@ export class PlacedCopies {
         this.download(deviceId, taskId, ref, size, dir, file),
       seed: (deviceId, taskId) => this.seed(deviceId, taskId),
       movingOrigin: (deviceId, taskId, repoId) => this.movingOrigin(deviceId, taskId, repoId),
+      removeThere: (deviceId, taskId, orderId) => this.removeThere(deviceId, taskId, orderId),
     });
     this.artifacts = new PlacedArtifactWrites(options, (deviceId, channel, args) =>
       this.ask(deviceId, channel, args),
@@ -1103,9 +1118,7 @@ export class PlacedCopies {
           ))
         )
           return;
-        await this.ask(deviceId, "inf:session:remove", [
-          { orderId: `remove:${taskId}`, task: taskId },
-        ]);
+        await this.removeThere(deviceId, taskId, `remove:${taskId}`);
       } catch (caught) {
         this.options.log(`could not remove what ${taskId} left there yet: ${messageOf(caught)}`);
       }
@@ -1205,15 +1218,15 @@ export class PlacedCopies {
     if (!left.kept) await this.keepAwayCopy(deviceId, taskId, left, folder);
     const kept = leftNow()?.kept;
     if (!kept) throw new Error("what it left there is not saved here yet");
-    await this.options.copyRecordThere(deviceId, taskId);
+    const move = `${taskId}:${left.at}`;
+    if (!this.leftRecordsHome.has(move)) await this.options.copyRecordThere(deviceId, taskId);
+    this.leftRecordsHome.add(move);
     const status = await this.ask(deviceId, "inf:working-copy:status", [{ task: taskId }]);
     if (status.present)
       await this.ask(deviceId, "inf:working-copy:retire", [
         { orderId: `left-retire:${taskId}:${left.at}`, task: taskId, kept: kept.sha ?? null },
       ]);
-    await this.ask(deviceId, "inf:session:remove", [
-      { orderId: `left-remove:${taskId}:${left.at}`, task: taskId },
-    ]);
+    await this.removeThere(deviceId, taskId, `left-remove:${taskId}:${left.at}`);
     const entries = this.options.tasks.get(taskId)?.shape?.away_copies ?? [];
     const name = this.options.deviceName(deviceId);
     this.options.tasks.placement.setAwayCopies(
@@ -1229,6 +1242,30 @@ export class PlacedCopies {
           : `The working copy this task left on ${name} is removed there; it held nothing that never merged`,
       },
     );
+  }
+
+  /**
+   * Removes the task's folder there, once every word from outside is
+   * replaced in the conversation files the task leaves on that computer, due
+   * or not: the Claude client keeps its own outside that folder, and only the
+   * folder names them (docs/task-retention.md, "Words from outside"). A
+   * purged task leaves them to the client's own clean-up. Throws, for its
+   * caller to try again, while they cannot be replaced.
+   */
+  private async removeThere(deviceId: string, taskId: string, orderId: string): Promise<void> {
+    const words = this.options.tasks.get(taskId) && this.options.everyOutsideWord?.();
+    if (words) {
+      if (!this.options.devices.takesCurrentWork(deviceId))
+        throw new Error(
+          `${this.options.deviceName(deviceId)} needs an update before the task's words from outside can be deleted there`,
+        );
+      const { status } = await this.ask(deviceId, "inf:session:delete-outside", [
+        { orderId: `outside-${orderId}`, task: taskId, ...words },
+      ]);
+      if (status === "waiting")
+        throw new Error("the task's words from outside could not be deleted there yet");
+    }
+    await this.ask(deviceId, "inf:session:remove", [{ orderId, task: taskId }]);
   }
 
   /**

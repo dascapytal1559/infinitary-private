@@ -592,6 +592,7 @@ async function buildServices(
     homeDevices,
     browsers: () => browsersThere,
     leftRecordHome: (...left) => savedOutsideData.leftRecordHome(...left),
+    everyOutsideWord: () => savedOutsideData.everyWord(),
     sessionFactories,
     repos,
     workspace,
