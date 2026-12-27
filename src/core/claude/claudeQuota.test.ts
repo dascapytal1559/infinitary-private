@@ -15,6 +15,7 @@ import {
   clearClaudeCredentialCache,
   clearKeychainLock,
   defaultClaudeConfigDir,
+  heldClaudeLogin,
   isKeychainLocked,
   keychainAccountName,
   keychainServiceFor,
@@ -826,38 +827,45 @@ describe("the remembered credential", () => {
     expect(keychain.reads).toHaveLength(1);
   });
 
-  it("re-reads after an external store mtime change but not for an unchanged store", async () => {
-    const { home, dir } = storeWithHomeIdentity("account-a");
-    let stored = credentialJson("kc-a", 9e15);
+  // Stated intent: an account's allowance reading does not go stale while its
+  // sign-in is good. Every running Claude client saves .claude.json every few
+  // minutes, and the held sign-in is the allowance read's only way past a
+  // session that holds the folder.
+  it("keeps the held sign-in when Claude Code saves its settings, and drops it for another login", async () => {
+    // An account's own folder, where the client keeps that account's config.
+    const dir = storeDir();
+    const config = join(dir, ".claude.json");
+    let saves = 0;
+    const save = (accountUuid: string, organizationUuid: string) => {
+      saves += 1;
+      writeFileSync(
+        config,
+        JSON.stringify({ numStartups: saves, oauthAccount: { accountUuid, organizationUuid } }),
+      );
+      utimesSync(config, saves * 100, saves * 100);
+    };
+    save("account-a", "org-a");
     const keychain = fakeKeychain({
       find: { kind: "found", modifiedAt: "20260915183000Z" },
-      read: () => ({ kind: "value", value: stored }),
+      read: { kind: "value", value: credentialJson("kc-held", 9e15) },
     });
-    const options = { keychain, env: { HOME: home }, now: () => 1_000 };
+    const options = { keychain };
+    const held = () => heldClaudeLogin(dir, keychain);
 
     await readClaudeStore(dir, options);
-    expect(keychain.reads).toHaveLength(1);
+    save("account-a", "org-a");
+    expect(await held()).toMatchObject({ auth: { accessToken: "kc-held" } });
     await readClaudeStore(dir, options);
     expect(keychain.reads).toHaveLength(1);
 
-    // A swap can rewrite the non-secret home-root config without changing the
-    // account UUID. Its mtime alone must invalidate the remembered token.
-    utimesSync(join(home, ".claude.json"), new Date(2_000), new Date(2_000));
-    stored = credentialJson("kc-mtime", 9e15);
-    const afterMtime = await readClaudeStore(dir, options);
-    expect(afterMtime).toMatchObject({ state: "present", auth: { accessToken: "kc-mtime" } });
+    save("account-a", "org-b");
+    expect(await held()).toBeUndefined();
+    await readClaudeStore(dir, options);
     expect(keychain.reads).toHaveLength(2);
 
-    // An account rotation rewrites the config; its modification date
-    // invalidates the identity and credential together.
-    writeFileSync(
-      join(home, ".claude.json"),
-      JSON.stringify({ oauthAccount: { accountUuid: "account-b" } }),
-    );
-    utimesSync(join(home, ".claude.json"), new Date(3_000), new Date(3_000));
-    stored = credentialJson("kc-uuid", 9e15);
-    const afterUuid = await readClaudeStore(dir, options);
-    expect(afterUuid).toMatchObject({ state: "present", auth: { accessToken: "kc-uuid" } });
+    save("account-b", "org-b");
+    expect(await held()).toBeUndefined();
+    await readClaudeStore(dir, options);
     expect(keychain.reads).toHaveLength(3);
   });
 

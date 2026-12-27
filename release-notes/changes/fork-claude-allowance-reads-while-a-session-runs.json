@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "fork-claude-allowance-reads-while-a-session-runs",
+      "kind": "fix",
+      "title": "Claude allowance reads while a session runs",
+      "body": "A Claude account's allowance no longer goes out of date just because Claude Code saved its settings while a session was running.",
+      "area": "fork",
+      "noPicture": "A fork build's note shows no pictures.",
+      "noDocsSite": "This fork publishes no help site.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}
