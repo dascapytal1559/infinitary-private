@@ -1,0 +1,17 @@
+{
+  "entries": [
+    {
+      "id": "fork-standby-copy-loop",
+      "kind": "fix",
+      "area": "fork",
+      "title": "Standby copy staging without Mac clones",
+      "body": "Stopped the Mac running your first mate from copying and reading the same unchanged large files over and over for a paired computer's backup.",
+      "noPicture": "A fork build's note shows no pictures.",
+      "noDocsSite": "This fork publishes no help site.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}
