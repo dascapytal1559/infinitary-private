@@ -723,6 +723,7 @@
   "cardRevisionLinksUnavailable": "Change links unavailable",
   "cardRevisionMore": "{count} more",
   "cardRevisionShowFewer": "Show fewer",
+  "cardRevisionWaits": "The new version shows when the crewmate finishes.",
   "cardRunDecline": "Not now",
   "cardRunDeclineWords": "Answers no to every row above, each in its own way.",
   "cardRunFinished": {

@@ -142,6 +142,8 @@ A row compares its revision with the immediate predecessor, not the last-seen ba
 Links are `--text-sm` in `--fg-2`, underlined, with `--space-1` vertical and `--space-2` horizontal gaps; hover is `--accent`, and keyboard focus uses `--focus-ring`.
 Three links show initially, then N more; Show fewer folds that row alone.
 A removed count and an unavailable-area notice use the host row's quiet voice, with the notice under its originating row.
+A crewmate's revision the card does not draw yet has no links; in their place one line in the host row's quiet voice says the new version shows when the crewmate finishes.
+Nothing says it on a past card or the first mate's own revision.
 Legacy rows say Change links unavailable.
 
 An area link opens ancestor disclosures and scrolls only the card's reading area, leaving `--space-6` of context above its first changed part.

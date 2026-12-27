@@ -1185,7 +1185,12 @@ export class CrewmateCards {
               summary: sinceSeen !== undefined,
             })
           : "";
-      return `${id}${revisionNotice(this.host.cards.revisionChanges(id))}${since}${stepsWords}`;
+      // A revision of a card on the captain's stack waits for this turn's end.
+      const held = this.host.cards.waitingVersion(id)
+        ? // i18n-exempt: a receipt served only to the crewmate
+          " This version is saved and held: the captain still sees the earlier one until your turn ends."
+        : "";
+      return `${id}${held}${revisionNotice(this.host.cards.revisionChanges(id))}${since}${stepsWords}`;
     };
     const gate = pendingCiGate(this.checksDeps, task.id, card.id, mergeOf(card.actions));
     const advisory =

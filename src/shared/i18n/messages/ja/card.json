@@ -684,6 +684,7 @@
   "cardRevisionLinksUnavailable": "変更箇所へのリンクは利用できません",
   "cardRevisionMore": "ほか{count}件",
   "cardRevisionShowFewer": "表示を減らす",
+  "cardRevisionWaits": "新しいバージョンは、乗組員の作業が終わると表示されます。",
   "cardRunDecline": "今はしない",
   "cardRunDeclineWords": "上の各行に、それぞれの方法で「いいえ」と答えます。",
   "cardRunFinished": {

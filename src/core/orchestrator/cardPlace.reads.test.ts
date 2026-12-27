@@ -69,6 +69,7 @@ async function runWithOneRow() {
     pastCard: (id) => h.supervisor.cards.past(id),
     owed: (id) => h.supervisor.cards.owed(id),
     place: (id) => h.supervisor.cards.place(id),
+    waitingVersion: (id) => h.supervisor.cards.waitingVersion(id),
     thread: (id) => h.supervisor.cards.thread(id),
     searchCards: (words, limit, before) => h.supervisor.cards.search(words, limit, before),
     served: h.supervisor.cards.threads,

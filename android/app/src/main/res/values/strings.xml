@@ -1490,6 +1490,7 @@
     <string name="cardRevisionLinksUnavailable">Change links unavailable</string>
     <string name="cardRevisionMore">%1$s more</string>
     <string name="cardRevisionShowFewer">Show fewer</string>
+    <string name="cardRevisionWaits">The new version shows when the crewmate finishes.</string>
     <string name="cardRunDecline">Not now</string>
     <string name="cardRunDeclineWords">Answers no to every row above, each in its own way.</string>
     <plurals name="cardRunFinished">

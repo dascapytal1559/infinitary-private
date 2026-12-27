@@ -34,7 +34,8 @@ export function syncCardId(
     throw new Error("replay does not expect a pending CI gate on a recorded card");
   }
   // A write on someone else's card answers its typed result, which names the card.
-  return typeof id === "object" ? id.cardId : id;
+  // A receipt's words about the card follow its id; an id holds no space.
+  return typeof id === "object" ? id.cardId : id?.split(" ", 1)[0];
 }
 
 /**

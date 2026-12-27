@@ -723,6 +723,7 @@
   "cardRevisionLinksUnavailable": "Änderungslinks nicht verfügbar",
   "cardRevisionMore": "{count} weitere",
   "cardRevisionShowFewer": "Weniger anzeigen",
+  "cardRevisionWaits": "Die neue Version erscheint, wenn das Crewmitglied fertig ist.",
   "cardRunDecline": "Nicht jetzt",
   "cardRunDeclineWords": "Sagt Nein zu jeder Zeile oben, jeweils auf ihre eigene Art.",
   "cardRunFinished": {
