@@ -780,7 +780,7 @@ struct PhoneCardPane: View {
             .onTapGesture { if messageContext.keyboardUp { dismissPhoneKeyboard() } }
             .fixedSize(horizontal: false, vertical: true)
             .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { backHeadHeight = $0 }
-            PhoneThreadScroller(messages: messages, working: working, bounce: bounce,
+            PhoneThreadScroller(card: card, messages: messages, working: working, bounce: bounce,
                                 onHeight: { threadHeight = $0 }, onPhase: scrolled,
                                 onNote: card.isPast ? nil : { note in await revealNote(note) },
                                 position: $backPosition, hold: backHold) { offset, travel, at in

@@ -1199,6 +1199,7 @@
 "cardRevisionLinksUnavailable" = "Linki do zmian niedostępne";
 "cardRevisionMore" = "Jeszcze %1$@";
 "cardRevisionShowFewer" = "Pokaż mniej";
+"cardRevisionWaits" = "Nowa wersja pojawi się, gdy członek załogi skończy.";
 "cardRunDecline" = "Nie teraz";
 "cardRunDeclineWords" = "Odpowiada „nie” w każdym wierszu powyżej, w każdym na jego sposób.";
 "cardRunHow" = "W każdym wierszu jest już zaznaczony wybór załogi. Zmień dowolny wybór, a potem wyślij wszystkie naraz.";

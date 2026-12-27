@@ -801,6 +801,7 @@
   "cardRevisionLinksUnavailable": "Linki do zmian niedostępne",
   "cardRevisionMore": "Jeszcze {count}",
   "cardRevisionShowFewer": "Pokaż mniej",
+  "cardRevisionWaits": "Nowa wersja pojawi się, gdy członek załogi skończy.",
   "cardRunDecline": "Nie teraz",
   "cardRunDeclineWords": "Odpowiada „nie” w każdym wierszu powyżej, w każdym na jego sposób.",
   "cardRunFinished": {

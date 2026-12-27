@@ -684,6 +684,7 @@
   "cardRevisionLinksUnavailable": "변경 링크를 쓸 수 없음",
   "cardRevisionMore": "{count}개 더",
   "cardRevisionShowFewer": "적게 보기",
+  "cardRevisionWaits": "선원이 작업을 마치면 새 버전이 표시됩니다.",
   "cardRunDecline": "나중에",
   "cardRunDeclineWords": "위의 모든 행에 각자의 방식으로 아니요라고 답합니다.",
   "cardRunFinished": {

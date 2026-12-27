@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "fork-waiting-card-version",
+      "kind": "improvement",
+      "title": "A waiting card version says so",
+      "body": "When a crewmate revises a card and keeps working, the card's thread now says the new version shows when the crewmate finishes.",
+      "area": "fork",
+      "noPicture": "A fork build's note shows no pictures.",
+      "noDocsSite": "This fork publishes no help site.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

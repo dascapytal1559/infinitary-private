@@ -971,6 +971,11 @@ export class CardService {
     return this.threads.cardRead(id);
   }
 
+  waitingVersion(id: string): string | undefined {
+    const card = this.cards.get(id);
+    return card && this.stage.waitingVersion(card);
+  }
+
   /**
    * Where a card stands for the captain (`CardPlace`): the one read every
    * agent's card read, `open-work`, the turn rules and `infinitary-axi`

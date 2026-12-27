@@ -4,7 +4,7 @@ import { said as fact, saidList } from "@shared/i18n/said";
 import type { MouseEvent, ReactElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it } from "vitest";
-import { CardThread, LatestLine, MessageList, settingsRows } from "./CardThread";
+import { CardThread, LatestLine, LiveMessageList, MessageList, settingsRows } from "./CardThread";
 import { threadWaitLine } from "./useThreadWait";
 
 describe("card thread working state", () => {
@@ -198,6 +198,40 @@ describe("a revision's line after a language change", () => {
     setCurrentLanguage("de");
     const saved: CardMessage = { id: 5, cardId: "c", who: "host", text: "Changed “Checks”", at: 1 };
     expect(renderToStaticMarkup(<MessageList messages={[saved]} />)).toContain("Changed “Checks”");
+  });
+});
+
+// The task's goal: "When a crewmate's revision of a card is saved but held until its turn
+// ends, everyone can tell: the card's thread says the new version shows when the crewmate
+// finishes".
+describe("a revision line whose version waits for its crewmate", () => {
+  const line = (released: boolean, contributor?: CardMessage["contributor"]): CardMessage => ({
+    id: 1,
+    cardId: "c",
+    who: "host",
+    text: "Changed the text",
+    contributor,
+    revision: { offerId: "o2", released, targets: [], removed: 0 },
+    at: 1,
+  });
+  const says = "The new version shows when the crewmate finishes.";
+  const thread = (message: CardMessage, author: "crewmate" | "firstmate", ended?: number) =>
+    renderToStaticMarkup(
+      <LiveMessageList
+        card={{ author, ...(ended ? { ended: { at: ended, by: "captain" } } : {}) } as never}
+        messages={[message]}
+      />,
+    );
+
+  it("says when the new version shows, until it does", () => {
+    expect(thread(line(false), "crewmate")).toContain(says);
+    expect(thread(line(true), "crewmate")).not.toContain(says);
+  });
+
+  it("says nothing of the first mate's own revision, or on an ended card", () => {
+    expect(thread(line(false), "firstmate")).not.toContain(says);
+    expect(thread(line(false, { actor: "firstmate" }), "crewmate")).not.toContain(says);
+    expect(thread(line(false), "crewmate", 5)).not.toContain(says);
   });
 });
 

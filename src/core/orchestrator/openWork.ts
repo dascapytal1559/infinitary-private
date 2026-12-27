@@ -40,6 +40,8 @@ export type OpenWorkHost = {
   owed: (cardId: string) => ThreadOwed;
   /** Where a card stands for the captain (`CardService.place`). */
   place: (cardId: string) => CardPlace | undefined;
+  /** A saved version the captain does not see yet (`CardService.waitingVersion`). */
+  waitingVersion: (cardId: string) => string | undefined;
   thread: (cardId: string) => CardThread;
   /** Cards open or closed by words in their title or task's title, newest first (`CardService.search`). */
   searchCards: (
@@ -70,6 +72,7 @@ export function openWorkHost(
     pastCard: (id) => cards.past(id),
     owed: (id) => cards.owed(id),
     place: (id) => cards.place(id),
+    waitingVersion: (id) => cards.waitingVersion(id),
     thread: (id) => cards.thread(id),
     searchCards: (words, limit, before) => cards.search(words, limit, before),
     served: cards.threads,
@@ -470,6 +473,7 @@ function cardSummary(host: OpenWorkHost, card: Card) {
   const thread = host.thread(card.id).messages;
   const last = thread.at(-1);
   const task = card.taskId ? host.tasks.get(card.taskId) : undefined;
+  const waiting = host.waitingVersion(card.id);
   return {
     card_id: card.id,
     kind: cardPresentation(card),
@@ -478,6 +482,12 @@ function cardSummary(host: OpenWorkHost, card: Card) {
     title: host.served.servedCardWords(card, card.title),
     ...placeOf(host, card.id),
     ...(card.offerId ? { revision: card.offerId } : {}),
+    // i18n-exempt: served to the first mate in English
+    ...(waiting
+      ? {
+          waiting_revision: `${waiting}: saved, and the captain sees it when its writer's turn ends. What this read shows is the version they see now.`,
+        }
+      : {}),
     ...(card.answering ? { answering: true } : {}),
     actions: card.actions.map((action) => ({
       id: action.id,
