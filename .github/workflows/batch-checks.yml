@@ -456,7 +456,7 @@ jobs:
     needs: batch
     if: ${{ github.repository != '' && !startsWith(github.repository, 'infinitary-labs/') }}
     name: ${{ format('{0} · Read the phone paths', inputs.trigger) }}
-    runs-on: ubuntu-24.04
+    runs-on: ${{ vars.LINUX_RUNNER || 'ubuntu-24.04' }}
     outputs:
       phone: ${{ steps.read.outputs.phone }}
     steps:

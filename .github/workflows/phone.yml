@@ -475,7 +475,7 @@ jobs:
     strategy:
       fail-fast: ${{ needs.request.outputs.stop_early == 'true' }}
       matrix:
-        include: ${{ fromJSON(needs.request.outputs.jobs || format('[{{"device":"{0}","key":"{0}"}}]', inputs.device || (github.repository != '' && !startsWith(github.repository, 'infinitary-labs/') && 'iphone' || 'every'))) }}
+        include: ${{ fromJSON(needs.request.outputs.jobs || format('[{{"device":"{0}","key":"{0}"}}]', inputs.device || 'every')) }}
     # Required: no override or local fallback; a missing phone mapping supplies no runnable destination. INF-7079's fix 4
     # (the captain's "Give TestFlight's phone check a release queue that your machines start before branch phone
     # checks"): the phone release's call asks for the release phone queue, which the same phone places serve and the
@@ -678,6 +678,7 @@ jobs:
             node scripts/test-phone.ts --plan "$PHONE_PLAN" "${package[@]}" "${shared[@]}" --passes "$PHONE_PASSES" --evidence "$evidence"
             exit
           fi
+          if [ "$FORK" = true ] && [ "$PHONE_DEVICE" = every ]; then PHONE_DEVICE=iphone; fi
           case "$PHONE_DEVICE" in
             every) device=(--every-device) ;;
             ipad|duo|iphone) device=(--device "$PHONE_DEVICE"); evidence="$evidence/$PHONE_DEVICE" ;;
@@ -685,6 +686,7 @@ jobs:
           esac
           node scripts/test-phone.ts "${device[@]}" --passes "$PHONE_PASSES" --evidence "$evidence"
         env:
+          FORK: ${{ github.repository != '' && !startsWith(github.repository, 'infinitary-labs/') }}
           PHONE_DEVICE: ${{ matrix.device }}
           PHONE_PLAN: ${{ matrix.passes && toJSON(matrix.passes) || '' }}
           PHONE_PACKAGE_TESTS: ${{ matrix.packageTests && join(matrix.packageTests, ' ') || '' }}

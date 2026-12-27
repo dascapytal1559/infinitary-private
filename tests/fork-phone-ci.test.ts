@@ -1,6 +1,4 @@
 import { readFileSync } from "node:fs";
-import { Evaluator, Lexer, Parser } from "@actions/expressions";
-import { toData } from "@actions/expressions/data/expressiondata";
 import { describe, expect, it } from "vitest";
 import {
   hasPassingBatchPhoneJobs,
@@ -29,19 +27,16 @@ const phoneWorkflow = loadYamlFile(".github/workflows/phone.yml") as {
   on: { workflow_call: { inputs: Record<string, unknown> } };
   jobs: {
     request: { outputs: Record<string, string>; steps: Step[] };
-    "native-phone": { strategy: { matrix: { include: string } } };
+    "native-phone": { strategy: { matrix: { include: string } }; steps: Step[] };
     "part-times": { if: string };
   };
 };
 
 function phoneRunName(repository: string, inputs: Record<string, unknown>): string {
-  const bare = String(phoneWorkflow["run-name"]).replace(/^\$\{\{\s*|\s*\}\}$/g, "");
-  const ast = new Parser(new Lexer(bare).lex().tokens, ["github", "inputs"], []).parse();
-  const contexts = {
+  return workflowString(phoneWorkflow["run-name"], {
     github: { event_name: "workflow_dispatch", repository },
     inputs: { parts: "", device: "", evidence_run: "", waits: false, tools: false, ...inputs },
-  };
-  return new Evaluator(ast, toData(contexts), new Map()).evaluate().coerceString();
+  });
 }
 
 // Intent: FORK.md, "iPhone-only batch and release phone checks" (Elon's pick on INF-1178).
@@ -116,20 +111,14 @@ describe("fork iPhone-only phone.yml rules", () => {
       }),
     ).toBe("iphone");
 
-    expect(
-      workflowValue(phoneWorkflow.jobs["native-phone"].strategy.matrix.include, {
-        inputs: { device: "" },
-        needs: {},
-        github: { repository: FORK_REPO },
-      }),
-    ).toEqual([{ device: "iphone", key: "iphone" }]);
-    expect(
-      workflowValue(phoneWorkflow.jobs["native-phone"].strategy.matrix.include, {
-        inputs: { device: "" },
-        needs: {},
-        github: { repository: UPSTREAM_REPO },
-      }),
-    ).toEqual([{ device: "every", key: "every" }]);
+    const gateStep = phoneWorkflow.jobs["native-phone"].steps.find((step) => step.id === "both")!;
+    expect(workflowValue(gateStep.env!.FORK!, { github: { repository: FORK_REPO } })).toBe(true);
+    expect(workflowValue(gateStep.env!.FORK!, { github: { repository: UPSTREAM_REPO } })).toBe(
+      false,
+    );
+    expect(gateStep.run).toContain(
+      'if [ "$FORK" = true ] && [ "$PHONE_DEVICE" = every ]; then PHONE_DEVICE=iphone; fi',
+    );
   });
 });
 
