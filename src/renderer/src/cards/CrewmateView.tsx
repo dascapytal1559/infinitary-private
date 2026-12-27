@@ -43,6 +43,7 @@ import { CrewmateLines, forgetCrewReads } from "./CrewmateLines";
 import { sendCrewmateLine } from "./crewmateSend";
 import { type CrewState, crewStateOf, liveWords, runningCalls } from "./crewmateState";
 import { pageQueue } from "./markedPictures";
+import { privateSitesNow } from "./privateSitesView";
 import { RecordPaneChrome } from "./RecordPaneChrome";
 import { ReplyPictureChips } from "./ReplyPictureChips";
 import { recordPillToneOf } from "./recordFooter";
@@ -543,7 +544,8 @@ export function CrewmateView({
     [awayCardId],
   );
   const openChange = useCallback((url: string) => {
-    if (isSafeCardHref(url)) void window.infinitary.app.openExternal(url).catch(() => {});
+    if (isSafeCardHref(url, privateSitesNow()))
+      void window.infinitary.app.openExternal(url).catch(() => {});
   }, []);
   const toggle = useCallback(
     (id: string) =>

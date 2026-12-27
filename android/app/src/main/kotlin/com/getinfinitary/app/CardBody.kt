@@ -303,6 +303,7 @@ class CardBody(
             "actions" to JsonArray((if (card.isPast || covering != null) emptyList() else actions).map(::JsonPrimitive)),
             "width" to (card.value["width"]?.takeUnless { it is JsonNull } ?: JsonPrimitive("wide")),
             "keys" to JsonArray(emptyList()),
+            "privateSites" to JsonArray(sentSites.map(::JsonPrimitive)),
             // The WebView at times keeps stale parts of the page's and the body's accessibility trees, which then miss
             // words on screen; each is rebuilt once as the body first reports drawn (docs/android.md, "Home").
             "rebuildsAccessibility" to JsonPrimitive(true),
@@ -322,6 +323,17 @@ class CardBody(
         moment("mounted")
         handedBack?.let { handBack(it) }
         handedBack = null
+    }
+
+    /**
+     * The computer's Private sites list (`PhoneSession.privateSites`): a body not yet mounted takes it with its mount, and a
+     * shown one takes each change, so its links open plain http to a name the list covers, as on the computer.
+     */
+    private var sentSites: List<String> = session.privateSites.value
+    fun privateSites(sites: List<String>) {
+        if (closed || sites == sentSites) return
+        sentSites = sites
+        if (mounted) evaluateJavascript("window.phoneCard?.privateSites(${PhoneJson.write(JsonArray(sites.map(::JsonPrimitive)))})", null)
     }
 
     /**
@@ -774,7 +786,7 @@ class CardBody(
         """.trimIndent()
 
         /**
-         * The trusted page: the same parent the iPhone loads, with the bridge's shim before the runtime. The runtime asks
+         * The trusted page: the same parent the iPhone loads, with the bridge's shim before the catalog file and runtime. The runtime asks
          * `window.webkit.messageHandlers.cardHost` as on the iPhone, and the shim carries each ask to this host and back.
          * It also carries the claims the card's own frame posts (`CLAIMS`), moved from the frame's CSS pixels to this
          * view's pixels by where the frame sits on the page, each with its slider mark. Its `frame-src` lets the frame
@@ -798,6 +810,7 @@ class CardBody(
             window.addEventListener("message",function(event){var frame=document.querySelector("iframe");if(!frame||event.source!==frame.contentWindow)return;
             var box=event.data&&event.data.cardFocus;if(!Array.isArray(box))return;if(box.length===4){var at=frame.getBoundingClientRect();box=[box[0]+at.left,box[1]+at.top,box[2],box[3]];}
             window.webkit.messageHandlers.cardHost.postMessage({type:"focus",box:box}).catch(function(){});});})();</script>
+            <script src="${PhoneCardPage.WORDS}"></script>
             <script src="${PhoneCardPage.RUNTIME}"></script></head><body></body></html>
         """.trimIndent()
     }

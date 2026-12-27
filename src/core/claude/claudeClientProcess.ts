@@ -48,13 +48,14 @@ const CLAUDE_CLIENT_LABEL = "Claude Code";
 /**
  * The hook: the executable, arguments, already-filtered environment and late
  * abort signal the SDK names, unchanged, on piped streams without a terminal.
- * The client's stderr goes to the host log. With an owner, the client's PID
+ * The client's stderr goes to the host log. With an owner, the process started
  * is that task's process root until it exits (docs/helper.md, "Running
- * tasks' resource use"), and it starts as a task's program, which Linux's
- * out-of-memory killer picks before the app (`asTaskProgram`). On every Mac
- * a client with an owner, and every shell, build and test it starts, runs at
- * utility QoS, below the person's services (`atUtilityQos`); the first
- * mate's own client has no owner and keeps the app's priority.
+ * tasks' resource use"): the client, or on Linux the keeper above it
+ * (docs/helper/leftover-parent.md). It starts as a task's program, which
+ * Linux's out-of-memory killer picks before the app (`asTaskProgram`). On
+ * every Mac a client with an owner, and every shell, build and test it
+ * starts, runs at utility QoS, below the person's services (`atUtilityQos`);
+ * the first mate's own client has no owner and keeps the app's priority.
  */
 export function claudeClientSpawn(input: {
   stderr?: (data: string) => void;

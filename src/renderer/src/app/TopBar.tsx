@@ -4,10 +4,11 @@ import { MAC_WINDOW_BUTTONS_CLEARANCE, TOP_BAR_HEIGHT } from "@shared/macWindowB
 import type React from "react";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { AmbientSoundControl } from "../ambient/AmbientSoundControl";
+import { CoveredCapture } from "../cards/CardCapture";
 import { IconButton } from "../design";
 import { thisDesktop, WINDOW_CONTROLS, WINDOW_CONTROLS_CLEARANCE } from "../design/core/desktop";
 import { FirstMateLine } from "../devices/FirstMateSwitcher";
-import { CoveredCall } from "./CoveredCall";
+import { besideChip, CoveredCall } from "./CoveredCall";
 import { useCommandKeys } from "./keyHints";
 import { ProgramUpdatesNotice } from "./ProgramUpdatesNotice";
 import { type BarRoom, ProjectFocusControl } from "./ProjectFocusControl";
@@ -277,6 +278,7 @@ export function TopBar({ onSettings }: TopBarProps) {
         <ReducedMotionIndicator />
         {/* The call, while a maximized card covers its row in the message box (docs/live-voice.md, "The look"). */}
         <CoveredCall style={noDrag} />
+        <CoveredCapture style={noDrag} leavesFocusTo={besideChip} />
         <AmbientSoundControl />
         <IconButton
           label={m.shellTopBarSettings()}

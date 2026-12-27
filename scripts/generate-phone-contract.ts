@@ -55,6 +55,8 @@ const requests = {
   projectConfigure: "inf:repos:configure", runbooks: "inf:settings:runbooks:get", runbookSet: "inf:settings:runbooks:set",
   // A project runbook's waiting change, applied at the commit its row shows (docs/runbooks.md, "From a project").
   runbookApply: "inf:settings:runbooks:apply",
+  // An added runbook's Remove, Update and Turn back on, as its row on the computer has them (docs/personal-panels.md, "Updates and withdrawals").
+  runbookRemove: "inf:settings:runbooks:remove", addedUpdate: "inf:settings:added:update", addedTurnOn: "inf:settings:added:turn-on",
   // INF-4012's direction 1: the computer's own update, read and started from the phone on any major (src/shared/homeUpdate.ts).
   homeUpdate: "inf:home-update:status", homeUpdateInstall: "inf:home-update:install", homeUpdateLater: "inf:home-update:later",
   // INF-14651's plan, part 2: Check for updates reads the computer's release source now (`home-update-check.md`).
@@ -100,6 +102,9 @@ const requests = {
   cardLinkCreate: "inf:card-links:create", cardLinkUpdate: "inf:card-links:update", cardLinkEnd: "inf:card-links:end",
   cardLinkDecision: "inf:card-links:show-decision", cardLinkCounts: "inf:card-link-input:counts",
   cardLinkInput: "inf:card-link-input:card", cardLinkRemove: "inf:card-link-input:remove",
+  // #660: the captain's Private sites list, by which a card's plain http addresses link (src/shared/linkify.ts); the
+  // push of the same name hands each change.
+  privateSites: "inf:browser:private-sites",
 };
 for (const channel of Object.values(requests)) {
   if (contract.requests[channel]?.reach !== "views") throw new Error(`The phone cannot ask ${channel}`);
@@ -232,8 +237,10 @@ try {
   const callVoiceCardIdsChange = "call-voice-card-ids";
   // The phone lists it, so its call's voice comes between the parts of a long frame.
   const callBetweenPartsChange = "call-between-parts";
+  // The phone lists it, so its home sends each exchange of the call as a turn, which the phone draws as the window does.
+  const callTurnsChange = "call-turns";
   for (const change of [callVoiceMovesChange, callVoiceHeldPressesChange, callOutputChange, callVoiceCardIdsChange,
-    callBetweenPartsChange])
+    callBetweenPartsChange, callTurnsChange])
     if (!existsSync(join(REPO_ROOT, `src/shared/contract-changes/${change}.md`))) throw new Error(`No contract change ${change}`);
   const voiceMoves = await runner.import<typeof import("../src/shared/voiceMoves.ts")>(join(REPO_ROOT, "src/shared/voiceMoves.ts"));
   // The voice's English refusals: a word for each, and a function's sample words for its one argument. A refusal
@@ -247,6 +254,7 @@ try {
     takes
       ? `    public static func ${name}(_ words: String) -> String { ${JSON.stringify(words).replace(sampleWords, "\\(words)")} }`
       : `    public static let ${name} = ${JSON.stringify(words)}`).join("\n")}\n}\n`;
+  const { CALL_TURNS_KEPT } = await runner.import<typeof import("../src/shared/callShare.ts")>(join(REPO_ROOT, "src/shared/callShare.ts"));
   const callLive = "inf:call:live";
   if (!contract.pushes[callLive]) throw new Error(`The home pushes no ${callLive}`);
   const { CALL_AUDIO_IN_RATE, CALL_AUDIO_OUT_RATE } = await runner.import<typeof import("../src/shared/liveVoice.ts")>(join(REPO_ROOT, "src/shared/liveVoice.ts"));
@@ -368,7 +376,7 @@ try {
   const { WELCOME_BODY_MARK } = await runner.import<typeof import("../src/shared/welcome.ts")>(join(REPO_ROOT, "src/shared/welcome.ts"));
   // A merge card whose Merge the Mac holds asks nothing, put aside or not (`mergeHeldOn`, src/shared/cards.ts).
   const { MERGE_HELD_MARK } = await runner.import<typeof import("../src/shared/cards.ts")>(join(REPO_ROOT, "src/shared/cards.ts"));
-  const { CARD_WORDS_MARK, SAID_LIST, SAID_TALLY } = await runner.import<typeof import("../src/shared/i18n/said.ts")>(join(REPO_ROOT, "src/shared/i18n/said.ts"));
+  const { CARD_WORDS_MARK, SAID_LIST, SAID_NOTED, SAID_TALLY } = await runner.import<typeof import("../src/shared/i18n/said.ts")>(join(REPO_ROOT, "src/shared/i18n/said.ts"));
   const welcomeTitle = (JSON.parse(readFileSync(join(REPO_ROOT, "src/shared/i18n/messages/en/welcome.json"), "utf8")) as Record<string, unknown>).welcomeTitle;
   if (typeof welcomeTitle !== "string") throw new Error("The catalog has no welcomeTitle");
   const { HERE, PLACE_SAID, placesAs } = await runner.import<typeof import("../src/shared/deviceNames.ts")>(join(REPO_ROOT, "src/shared/deviceNames.ts"));
@@ -455,6 +463,9 @@ public enum PhoneContract {
     public static let callVoiceCardIds = ${JSON.stringify(callVoiceCardIdsChange)}
     public static let callOutput = ${JSON.stringify(callOutputChange)}
     public static let callBetweenParts = ${JSON.stringify(callBetweenPartsChange)}
+    public static let callTurns = ${JSON.stringify(callTurnsChange)}
+    public static let callTurnsKept = ${CALL_TURNS_KEPT}
+    public static let voiceCardActs: Set<String> = ${JSON.stringify(voiceMoves.VOICE_CARD_ACTS)}
     public static let callLive = ${JSON.stringify(callLive)}
     public static let callAudioInRate = ${CALL_AUDIO_IN_RATE}
     public static let callAudioOutRate = ${CALL_AUDIO_OUT_RATE}
@@ -502,6 +513,7 @@ public enum PhoneContract {
     public static let cardWordsMark = ${JSON.stringify(CARD_WORDS_MARK)}
     public static let saidList = ${JSON.stringify(SAID_LIST)}
     public static let saidTally = ${JSON.stringify(SAID_TALLY)}
+    public static let saidNoted = ${JSON.stringify(SAID_NOTED)}
     public static let placeOn = ${JSON.stringify((placesAs({ m: "x", a: { place: PLACE_SAID.here } }, "N").a?.place as { m: string }).m)}
 }
 `;
@@ -735,7 +747,7 @@ public enum PhoneContract {
     ktConst("connectionPort", CONNECTION_PORT),
     ...Object.entries({
       callsOffered: callsOfferedChange, liveVoiceSources: liveVoiceSourcesChange, callVoiceMoves: callVoiceMovesChange,
-      callVoiceHeldPresses: callVoiceHeldPressesChange, callOutput: callOutputChange, callVoiceCardIds: callVoiceCardIdsChange, callBetweenParts: callBetweenPartsChange, callLive, callAudioInRate: CALL_AUDIO_IN_RATE, callAudioOutRate: CALL_AUDIO_OUT_RATE,
+      callVoiceHeldPresses: callVoiceHeldPressesChange, callOutput: callOutputChange, callVoiceCardIds: callVoiceCardIdsChange, callBetweenParts: callBetweenPartsChange, callTurns: callTurnsChange, callTurnsKept: CALL_TURNS_KEPT, callLive, callAudioInRate: CALL_AUDIO_IN_RATE, callAudioOutRate: CALL_AUDIO_OUT_RATE,
       takeBackMessage: takeBackChange, ownThemesWorked: ownThemesChange, crewGrouping: crewGroupingChange, crewGroupingNone: crewGroupingNoneChange,
       crewSpotlight: crewSpotlightChange,
       automationSeveralTimes: automationSeveralTimesChange, automationPreviewRule: automationPreviewRuleChange,
@@ -750,6 +762,7 @@ public enum PhoneContract {
       programUpdates: programUpdatesChange,
       cardLinks: cardLinksChange, cardLinkInput: cardLinkInputChange,
     }).map(([name, value]) => ktConst(name, value)),
+    `    val voiceCardActs = ${ktStrings(voiceMoves.VOICE_CARD_ACTS)}.toSet()`,
     `    const val shareLinks = ${CARD_LINK_ALLOWANCE.links}`,
     `    const val shareDays = ${CARD_LINK_ALLOWANCE.days}`,
     `    const val shareHiddenWords = ${HIDDEN_WORDS_MAX}`,
@@ -767,6 +780,7 @@ public enum PhoneContract {
     ktConst("cardWordsMark", CARD_WORDS_MARK),
     ktConst("saidList", SAID_LIST),
     ktConst("saidTally", SAID_TALLY),
+    ktConst("saidNoted", SAID_NOTED),
     ktConst("placeOn", (placesAs({ m: "x", a: { place: PLACE_SAID.here } }, "N").a?.place as { m: string }).m),
     "}",
   ].join("\n");

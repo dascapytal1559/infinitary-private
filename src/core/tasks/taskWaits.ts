@@ -30,7 +30,7 @@ export function waitedTaskWords(
   task: Pick<TaskRecord, "key" | "id" | "status" | "activity">,
 ): string {
   const key = task.key || task.id;
-  if (task.status === "dropped") return `${key} (dropped)`;
+  if (task.status === "dropped") return m.taskWaitDropped({ task: key });
   if (task.status === "open" && task.activity !== "starting")
     return m.taskWaitNotStarted({ task: key });
   return key;
@@ -49,10 +49,11 @@ export function gateLevel(ref: string | undefined): Slot | undefined {
 
 /**
  * Where a crew filing stands (docs/task-graph.md, "The quiet ledger"):
- * `unread` while the first mate has left no verdict on it, `yours` once it
- * has, which leaves the filing to the captain's Start. Derived at every
- * read from the record and never stored, so a verdict written or cleared
- * moves it at once.
+ * `unread` while the first mate owes it a reading (`firstmateReadsFiling`)
+ * and has left no verdict on it, `yours` once it has or when it owes none,
+ * as for a normal filing: the captain's Start moves it. Derived at every
+ * read from the record and never stored, so a verdict or a priority written
+ * or cleared moves it at once.
  */
 export type CrewFilingState = "unread" | "yours";
 
@@ -91,6 +92,9 @@ export function taskWaitsOf(input: {
   }));
   const delivery = record.delivery;
   if (record.status === "active") {
+    // Neither watch names a next read: its saved `nextAt` is only the soonest
+    // one, and the pace of its rounds moves the real one (docs/forge.md, "The
+    // pace of the watches").
     const watch = checksFollowed(delivery);
     if (watch && watch.head === delivery?.headSha)
       waits.push({
@@ -98,9 +102,6 @@ export function taskWaitsOf(input: {
         kind: "checks",
         label: "Checks",
         since: watch.since,
-        ...(watch.nextAt !== undefined
-          ? { next: { kind: "next-read" as const, at: watch.nextAt } }
-          : {}),
       });
     for (const run of delivery?.runWatches ?? [])
       waits.push({
@@ -108,7 +109,6 @@ export function taskWaitsOf(input: {
         kind: "run",
         label: run.name,
         since: run.since,
-        next: { kind: "next-read", at: run.nextAt },
       });
   }
   const { continuation: gate, allowance, decision: parked } = liveGates(record);
@@ -125,7 +125,7 @@ export function taskWaitsOf(input: {
     waits.push({
       id: "job",
       kind: "job",
-      label: ownsBack && back ? back.waitingFor : "Background work",
+      label: ownsBack && back ? back.waitingFor : m.taskWaitBackgroundWork(),
       ...(ownsBack && back
         ? { since: back.at, next: { kind: "check-back" as const, at: back.until } }
         : facts?.jobSince !== undefined
@@ -167,8 +167,8 @@ export function taskWaitsOf(input: {
       // A started task's hold names what it waits for (INF-5145).
       label:
         record.status === "open"
-          ? "Scheduled start"
-          : gate.reason?.trim() || "Scheduled continuation",
+          ? m.taskWaitScheduledStart()
+          : gate.reason?.trim() || m.taskWaitScheduledContinuation(),
       ...(record.shape?.start_wait_since?.gate !== undefined
         ? { since: record.shape.start_wait_since.gate }
         : {}),
@@ -182,7 +182,7 @@ export function taskWaitsOf(input: {
     waits.push({
       id: "decision",
       kind: "decision",
-      label: "Waiting for your decision",
+      label: m.taskWaitDecision(),
       ...(delivery?.captainWait ? { since: delivery.captainWait.at } : {}),
     });
   // A parent's parts do its work and it has no Start, so it never waits for
@@ -207,7 +207,7 @@ export function taskWaitsOf(input: {
           : m.taskStatusStoppedByCrewmate({ why: stop.why })
         : filing
           ? crewFilingWaitWords(filing)
-          : "Waiting for Start",
+          : m.taskWaitBacklog(),
       ...(record.backlogSince != null
         ? { since: record.backlogSince }
         : record.shape?.start_wait_since?.policy !== undefined

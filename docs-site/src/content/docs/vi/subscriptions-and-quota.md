@@ -145,6 +145,13 @@ Mỗi khung cần một `id` và một `left_percent` từ 0 đến 100; `resets
 Các id `five_hour`, `seven_day`, `seven_day_opus`, `seven_day_sonnet` và `monthly` giữ ý nghĩa thông thường của chúng, và mọi id khác được tính cho toàn bộ tài khoản.
 Khi lệnh thất bại hoặc in ra bất cứ thứ gì khác, hàng giữ lần đọc gần nhất kèm độ cũ của nó, không bao giờ hiển thị số không.
 
+### Claude Code sau proxy của công ty {#claude-code-behind-a-company-proxy}
+
+Khi tệp cài đặt Claude Code của chính bạn, `~/.claude/settings.json`, đặt một proxy hoặc một cơ quan cấp chứng chỉ trong `env`, công việc mà Infinitary chạy bằng Claude cũng dùng chúng.
+Infinitary đọc `HTTPS_PROXY`, `HTTP_PROXY`, `NO_PROXY` và `NODE_EXTRA_CA_CERTS`, và thay đổi có hiệu lực vào lần tiếp theo Claude khởi động.
+Mỗi máy tính chạy công việc dùng tệp cài đặt trên chính máy tính đó.
+Các yêu cầu của chính Infinitary, như một số lần đọc hạn mức, không đi qua proxy này.
+
 ## Amazon Bedrock qua tổ chức của bạn {#amazon-bedrock-through-your-organization}
 
 Khi bạn thêm Amazon Bedrock, Infinitary hỏi các yêu cầu của nó nên đi đâu: **Trực tiếp đến AWS** hay **Địa chỉ của tổ chức tôi**.
@@ -406,6 +413,7 @@ Phím Tab đi tới từng công tắc, và Space bật hoặc tắt công tắc
 Dưới danh sách, **Thêm dịch vụ tìm kiếm** có **Brave Search** và **Exa bằng khóa của bạn**, cho một dịch vụ tìm kiếm bạn trả tiền bằng khóa API của riêng bạn.
 Chọn một dịch vụ, dán khóa API của nó rồi chọn **Thêm**; ô nhập không bao giờ hiện khóa, và Escape để hủy.
 Infinitary giữ khóa trong [Bí mật](/vi/secrets/) và chỉ gửi nó tới dịch vụ đó, kèm mỗi lần tìm kiếm.
+Nếu khóa đã có trong Bí mật, hãy nhờ thuyền phó [cấp khóa đó cho dịch vụ](/vi/secrets/#when-another-service-needs-one).
 Dịch vụ khi đó hiện trong danh sách sau các gói của bạn và trước Exa Free, với công tắc riêng.
 Nếu dịch vụ từ chối khóa của bạn, hàng của nó sẽ báo: gỡ bỏ dịch vụ, rồi thêm lại với một khóa dùng được.
 Để gỡ bỏ một dịch vụ, chọn **Gỡ bỏ** trên hàng của nó, rồi **Gỡ bỏ dịch vụ**; Infinitary quên khóa của nó.

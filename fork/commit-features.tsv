@@ -493,3 +493,6 @@ b3278f1370	an-urgent-card	fix(notifications): alert when a shown card becomes pr
 e17ce3aa8b	a-replied-cards-old-wait-for-work-kept-unread,an-urgent-card,a-card-head-names-the-tasks-current-model	test(storage): prove a card the fork saved keeps every column
 c152cdefa6	folded-cards-close-themselves	chore(cards): sort imports, reflow the page and mark a model-only line
 f643c4c2ae	checks-by-day,batch-windows-check-on-githubs-machines	chore(fork): merge in batches checked on GitHub's machines
+7f5e52e595	no-android-checks	chore(fork): run no Android check in the fork's batches
+1c346fab35	fewer-false-missed-message-notices	fix(orchestrator): ask for the first mate's own card when a typed message goes unanswered
+6b77cdaf24	heavy-run-peak-counts-a-runs-simulators,simulators-counted-at-their-real-memory-in-memory-warnings	refactor(load): count a simulator by upstream's memory reading

@@ -232,6 +232,8 @@ Tìm kiếm hoạt động giống vậy trong một thẻ đã qua, trong [toà
 Một địa chỉ web trong thẻ sẽ mở trong trình duyệt mặc định của bạn khi bạn nhấp, nhấp chuột giữa, chạm hoặc nhấn Enter vào nó.
 Điều đó bao gồm cả địa chỉ mà một thủy thủ viết dưới dạng chữ thường, chẳng hạn một bước bảo mở trang đăng nhập, trên máy tính của bạn và trên iPhone hoặc iPad của bạn.
 Nó nhận các địa chỉ bắt đầu bằng https://, và các địa chỉ http:// trên chính máy tính của bạn.
+Nó cũng nhận một địa chỉ http:// đến một trang trong danh sách [Trang riêng tư](/vi/the-crews-browser/#private-sites) của bạn, chẳng hạn bản xem trước mà một máy tính khác của bạn hiển thị tại `http://macbook:8300/` khi `macbook` đã được liệt kê.
+Một địa chỉ viết bằng số, chẳng hạn `http://192.168.1.20:8300/`, vẫn giữ nguyên là chữ.
 Một địa chỉ dài sẽ xuống dòng bên trong thẻ.
 Một địa chỉ mà ứng dụng không mở được sẽ giữ nguyên là chữ, trong thẻ và trong chuỗi trao đổi, để không bao giờ trông như một liên kết không làm gì cả.
 Một địa chỉ trong chuỗi trao đổi của thẻ, trong câu trả lời của bạn và của thủy thủ đoàn, cũng mở theo cách đó.
@@ -243,6 +245,28 @@ Nhấp hoặc chạm vào **Sao chép**, hoặc dùng Tab để đến đó rồ
 Nút hiện **Đã sao chép** trong chốc lát.
 Không có gì được gửi đi: bạn dán văn bản vào nơi bạn muốn.
 **Sao chép** hoạt động giống nhau trên máy tính của bạn, trong cửa sổ trên một máy tính khác, trên iPhone, iPad và điện thoại Android, và trên một thẻ đã qua.
+
+## Thẻ dùng camera hoặc micro của bạn {#a-card-that-uses-your-camera-or-microphone}
+
+Một số thẻ dùng camera hoặc micro của bạn, chẳng hạn một trò chơi nhỏ bám theo chuyển động của bạn hoặc một món đồ chơi âm thanh nghe bạn.
+Thẻ hỏi trước: một hàng phía trên thẻ cho biết thẻ muốn gì, với **Cho phép** và **Để sau**.
+Không có gì bật lên cho đến khi bạn chọn **Cho phép**, và sau **Để sau**, thẻ không thể hỏi lại cho đến khi bạn mở lại thẻ.
+Khi đang dùng, hàng này cho biết thứ gì đang bật và đã bật bao lâu, với **Dừng** và, khi bạn có nhiều thiết bị, lựa chọn camera hoặc micro.
+Khi không nhìn thấy hàng này, thanh trên cùng hiện thông tin đó, với một nút để dừng.
+
+Camera và micro tắt khi bạn chọn **Dừng**, khi bạn đóng thẻ, gác thẻ sang một bên hoặc chuyển sang thẻ khác, khi bạn mở Cài đặt, khi cửa sổ bị ẩn, và khi máy tính của bạn khóa hoặc ngủ.
+Chúng không bao giờ tự bật lại: lần sau, thẻ lại hỏi.
+Cuộc gọi với thuyền phó của bạn, hoặc đọc chính tả, lấy micro khỏi thẻ, và sau đó hàng này cho bạn bật lại.
+
+Infinitary không giữ hình ảnh hay âm thanh nào từ thẻ.
+Sau khi bạn cho phép, thẻ chỉ gửi đi khi bạn nhấn vào thứ gì đó trong thẻ.
+
+Trên Mac, macOS cũng hỏi một lần xem Infinitary có được dùng camera không, vào lần đầu bạn chọn **Cho phép** cho một thẻ cần camera.
+Câu hỏi này cũng có thể hiện ra khi bạn cho phép một trang web dùng camera trong [trình duyệt của thủy thủ đoàn](/vi/the-crews-browser/).
+Sự đồng ý đó áp dụng cho mọi chương trình Infinitary khởi chạy, nên Infinitary dừng chương trình của thủy thủ mở camera hoặc micro và nêu tên chương trình đó trong Hoạt động của tác vụ.
+Việc này diễn ra ngay sau khi chương trình mở thiết bị, không phải trước đó, và chỉ trên tài khoản quản trị viên.
+
+Thẻ trên điện thoại của bạn, thẻ đã qua và thẻ được chia sẻ dưới dạng liên kết không dùng được cả hai.
 
 ## Chia sẻ thẻ {#sharing-a-card}
 
@@ -282,6 +306,8 @@ Một tệp trong thay đổi lấy từ phiên bản đang được đề xuấ
 Thẻ gộp về một pull request do người khác mở cho biết nó của ai ở dòng trên cùng, chẳng hạn **Pull request của @octo-crew**.
 Mọi thứ khác hiện giống như với pull request của bạn.
 Nếu tác giả gửi nó qua lượt rà soát kỹ của Infinitary, dòng Rà soát hiện bản ghi của họ, mà ứng dụng đọc từ mô tả của pull request và không thể xác nhận; lượt rà soát của chính đội bạn luôn được ưu tiên.
+Nếu Infinitary của chính tác giả đã viết phần trình bày của pull request, phần đó cũng có trên thẻ, thu gọn bên dưới phần của đội bạn, với tiêu đề **Phần trình bày của chính @octo-crew**.
+Đó là lời của tác giả và ứng dụng chưa kiểm tra; các chấm rủi ro và lượt rà soát trên thẻ vẫn là của đội bạn.
 Nếu bản ghi đó đã bao phủ phiên bản đang đề xuất, **Rà soát kỹ** sẽ hỏi lại trước khi bắt đầu một lượt rà soát khác.
 
 **Các nút.**

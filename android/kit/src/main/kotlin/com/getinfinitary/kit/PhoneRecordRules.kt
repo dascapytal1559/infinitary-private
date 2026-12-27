@@ -344,7 +344,7 @@ object PhoneRecord {
             guidance = task.outcomeSummary?.takeIf { it.isNotEmpty() } ?: PhoneMessages.phoneRecordAttentionPausedGuidance()
         } else if (task.status == "open" && children != null && children.total > 0) {
             title = PhoneMessages.phoneRecordPartsDo(count = children.total)
-            guidance = PhoneMessages.phoneRecordPartsProgress(closed = children.closed.toString(), open = (children.total - children.closed).toString())
+            guidance = PhoneMessages.phoneRecordPartsProgress(closed = PhoneCardLinks.number(children.closed), open = PhoneCardLinks.number(children.total - children.closed))
         }
         val waits = attentionWaits(task)
         if (waits.isNotEmpty()) {
@@ -410,11 +410,11 @@ object PhoneRecord {
 
     internal val closeWords: Map<String, String>
         get() = mapOf(
-            "landed" to PhoneMessages.phoneRecordClosedMerged(), "merged" to PhoneMessages.phoneRecordClosedMerged(),
-            "released" to PhoneMessages.phoneRecordClosedReleased(), "answered" to PhoneMessages.phoneRecordClosedAnswered(),
-            "settled" to PhoneMessages.phoneRecordClosedClosed(), "finished" to PhoneMessages.phoneRecordClosedFinished(),
-            "cancelled" to PhoneMessages.phoneRecordClosedDropped(), "discarded" to PhoneMessages.phoneRecordClosedDiscarded(),
-            "failed" to PhoneMessages.phoneRecordClosedFailed(), "superseded" to PhoneMessages.phoneRecordClosedSuperseded(),
+            "landed" to PhoneMessages.recordClosedWordMerged(), "merged" to PhoneMessages.recordClosedWordMerged(),
+            "released" to PhoneMessages.recordClosedWordReleased(), "answered" to PhoneMessages.recordClosedWordAnswered(),
+            "settled" to PhoneMessages.recordClosedWordClosed(), "finished" to PhoneMessages.recordClosedWordFinished(),
+            "cancelled" to PhoneMessages.recordClosedWordDropped(), "discarded" to PhoneMessages.recordClosedWordDiscarded(),
+            "failed" to PhoneMessages.recordClosedWordFailed(), "superseded" to PhoneMessages.recordClosedWordSuperseded(),
         )
 
     /**
@@ -433,16 +433,27 @@ object PhoneRecord {
             return when (lead) {
                 is Lead.merged -> {
                     val merged = change?.let { change ->
-                        if (lead.pullRequest) PhoneMessages.phoneRecordClosedMergedPullRequest(age = age, label = change.label ?: "")
-                        else PhoneMessages.phoneRecordClosedMergedBranch(age = age, label = change.label ?: "")
-                    } ?: PhoneMessages.phoneRecordClosedMergedAt(age = age)
-                    if (lead.checksPassed) "$merged ${PhoneMessages.phoneRecordClosedChecksPassed()}" else merged
+                        val label = change.label ?: ""
+                        if (lead.pullRequest) PhoneMessages.recordClosedLineMergedPullRequest(age = age, change = PhoneMessages.recordClosedLinePullRequest(label = label))
+                        else PhoneMessages.recordClosedLineMergedBranch(age = age, change = PhoneMessages.recordClosedLineBranch(label = label))
+                    } ?: PhoneMessages.recordClosedLineMerged(age = age)
+                    if (lead.checksPassed) PhoneMessages.recordClosedLineChecksPassed(line = merged) else merged
                 }
-                is Lead.carried -> PhoneMessages.phoneRecordClosedCarried(age = age, note = lead.note)
-                is Lead.closed -> lead.note?.let { PhoneMessages.phoneRecordClosedWithNote(age = age, note = it, status = lead.word) }
-                    ?: PhoneMessages.phoneRecordClosedAt(age = age, status = lead.word)
+                is Lead.carried -> PhoneMessages.recordClosedLineCarried(age = age, note = lead.note)
+                is Lead.closed -> lead.note?.let { PhoneMessages.recordClosedLineWithNote(age = age, note = it, status = lead.word) }
+                    ?: PhoneMessages.recordClosedLineAt(age = age, status = lead.word)
             }
         }
+    }
+
+    /**
+     * The line under why a filing was filed, waiting or started (`filingVerdictOf` in src/renderer/src/cards/RecordHead.tsx):
+     * the first mate's verdict, or that they have not said yet while they owe it a reading; null when they owe none.
+     */
+    fun filingVerdict(task: PhoneTask): String? {
+        val filing = task.filing ?: return null
+        filing.verdict?.let { return PhoneMessages.phoneRecordFirstMateVerdict(verdict = it) }
+        return if (task.crewFiling?.state == "unread") PhoneMessages.phoneRecordFirstMatePending() else null
     }
 
     fun closedLine(task: PhoneTask): ClosedLine? {
@@ -464,7 +475,7 @@ object PhoneRecord {
             return ClosedLine(ClosedLine.Lead.carried(note), at, null)
         }
         val word = task.closedReason?.let { closeWords[it] ?: it }
-            ?: if (task.status == "done") PhoneMessages.phoneRecordClosedDone() else PhoneMessages.phoneRecordClosedDropped()
+            ?: if (task.status == "done") PhoneMessages.recordClosedWordDone() else PhoneMessages.recordClosedWordDropped()
         val saved = if (task.closedReason == "discarded" && bar(task)?.next == Next.startAgain) PhoneMessages.recordRestoreDiscarded() else null
         val details = listOfNotNull(note?.takeIf { it.isNotEmpty() }, saved).joinToString(" ")
         return ClosedLine(ClosedLine.Lead.closed(word, details.takeIf { it.isNotEmpty() }), at, null)
@@ -685,10 +696,10 @@ object PhoneRecord {
     /** How long the turn has run: `42s`, `3m 05s`, `1h 07m`. */
     fun elapsed(ms: Double): String {
         val seconds = max(0L, floor(ms / 1000).toLong())
-        if (seconds < 60) return PhoneMessages.phoneRecordElapsedSeconds(seconds = seconds.toString())
+        if (seconds < 60) return PhoneMessages.phoneRecordElapsedSeconds(seconds = PhoneFormats.whole(seconds))
         val minutes = seconds / 60
-        if (minutes < 60) return PhoneMessages.phoneRecordElapsedMinutes(minutes = minutes.toString(), seconds = (seconds % 60).toString().padStart(2, '0'))
-        return PhoneMessages.phoneRecordElapsedHours(hours = (minutes / 60).toString(), minutes = (minutes % 60).toString().padStart(2, '0'))
+        if (minutes < 60) return PhoneMessages.phoneRecordElapsedMinutes(minutes = PhoneFormats.whole(minutes), seconds = PhoneFormats.whole(seconds % 60, digits = 2))
+        return PhoneMessages.phoneRecordElapsedHours(hours = PhoneFormats.whole(minutes / 60), minutes = PhoneFormats.whole(minutes % 60, digits = 2))
     }
 
     /** The status with another reason beside its word, as the iPhone's `Status.with(reason:)`. */

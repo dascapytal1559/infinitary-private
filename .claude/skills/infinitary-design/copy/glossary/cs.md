@@ -6,6 +6,7 @@ The person is addressed as "vy", lowercase, with "váš/vaše" for what belongs 
 A past-tense verb whose subject is the person is gendered in Czech, so such a sentence is turned around a noun or a passive participle ("Odesláno", "Vaše odpověď"); where grammar still forces a gender, the masculine default is used ("kapitán", "první důstojník", "člen posádky"), and the first mate's own words are masculine ("Spustil jsem").
 The first mate calls the person "kapitáne", the vocative.
 A placeholder never takes a case ending, so a name, key or number in a blank stands after the noun it names, which takes the case: "na počítači {computer}", "úkol {key}", "v projektu {project}", "aplikace Infinitary".
+A blank that can hold this computer is the exception: it fills in its own form there, so it stands where that form reads (Terms, "this computer").
 Quotation marks are Czech low-high quotes „ “, a dash between clauses is a spaced en dash " – ", a decimal comma is used ("1,6 GB"), and a space sits between a number and its unit or the percent sign ("3 min", "1,6 GB", "40 %").
 The plural forms are "one" (1), "few" (2 to 4), "many" (a fraction, such as 1,5) and "other" (0 and 5 or more); "many" takes the genitive singular ("1,5 úkolu"), and a count in a message without plural forms sits after a colon ("Nové: 3") so the words agree with any number.
 Menu items that open a dialog end in an ellipsis with no space ("Nastavení…"), as macOS Czech does.
@@ -70,6 +71,7 @@ A count, a price or a version a person types keeps the form the app reads, such 
 | Calendar, Drive, Docs, Sheets (Google's products) | Kalendář, Disk, Dokumenty, Tabulky | Google's own Czech names; Gmail stays Gmail. |
 | call (a voice call with the first mate) | hovor | Masculine; kept apart from "volání", one request an integration sends. |
 | call (one request an integration action sends) | volání | Neuter; "{place} volání zastavil". |
+| camera (a computer's own, which a card may ask for) | kamera | Feminine. |
 | Can run your first mate, Runs your first mate (a computer's switches) | Může spouštět vašeho prvního důstojníka; Spouští vašeho prvního důstojníka | Same verb as the runner's fixed reason. |
 | Cancel move (a task's move that waits) | Zrušit přesun | The record's button while the move waits. |
 | captain | kapitán | Vocative "kapitáne"; masculine default, see the register. |
@@ -149,6 +151,7 @@ A count, a price or a version a person types keeps the form the app reads, such 
 | frame (a frame inside a web page) | rámec | Masculine, plural "rámce"; in the administrator guide's section on the crew's browser. |
 | Full access (a Crew actions mode) | Plný přístup | |
 | gate (what work passes before it merges) | brána | Kept apart from "kontroly" and "posouzení". |
+| Graphics chip | grafický čip | The part of a computer that draws and runs local models, apart from its processors; the word a task's Use line shows its share by. |
 | Group Policy (Windows) | Zásady skupiny | Windows' own Czech name; kept apart from a direction, "zásada", by „skupiny“. |
 | guest (an anonymous viewer of a shared card) | host | "Host 3"; kept apart from "hostitel", the project's host. |
 | guidance (words held for a crewmate) | usměrnění | Neuter; kept apart from "pokyny", a person's instructions. |
@@ -184,6 +187,7 @@ A count, a price or a version a person types keeps the form the app reads, such 
 | Leave (a device) | Opustit | "{name} opustil vaše zařízení." |
 | let go (an update that waited too long) | odložit | "Aktualizace byla odložena". |
 | level (premium / high / medium / low) | úroveň | Settings → Models places; "model slots" is "úrovně modelů", never sloty. |
+| license (a shared runbook's or panel's) | Licence | |
 | link (a shared card's web link) | odkaz | Masculine. |
 | live validation | ověření naživo | Trying the change for real; kept apart from "kontroly". |
 | live voice / live voice model | živý hlas / model živého hlasu | Settings → Intelligence's section for speech-to-speech models such as Grok Voice and Gemini Live. |
@@ -206,6 +210,7 @@ A count, a price or a version a person types keeps the form the app reads, such 
 | merged locally | sloučeno lokálně | The "local merge" pill is "Lokálně sloučeno". |
 | Merges on its own | Slučuje sám | |
 | message box | pole pro zprávu | |
+| microphone | mikrofon | Masculine. |
 | middle half (Usage, Cost per task) | prostřední polovina | The band between the quarter and three-quarter marks of a week's tasks. |
 | model | model | |
 | Models board | Tabule modelů | The board of models under Inteligence in the settings. |
@@ -289,14 +294,17 @@ A count, a price or a version a person types keeps the form the app reads, such 
 | Runbooks | Postupy | Plain word for a settings section a non-developer reads. |
 | runner (a CI's machine that runs checks) | runner | Masculine, plural "runnery", as Czech developers say it. |
 | Runs on | Běží na | |
+| sample (a voice's, under Hear it) | ukázka | "Poslechnout" is Hear it. |
 | Save secret / Don't save (an ask for a secret) | Uložit tajný údaj / Neukládat | The ask card's buttons. |
 | saved reset (a provider's, refills the allowance) | uložený reset | ChatGPT's saved resets for Codex; one is "uplatněn", by Infinitary only when the person chooses it, through Codex. |
 | Secrets | Tajné údaje | One of them is "tajný údaj", masculine. |
 | Secrets approvals (the phone's Settings row) | Schvalování tajných údajů | Under This phone. |
+| section (of a card) | oddíl | A heading, folded section, question or figure of a card, as Go to a section lists them. Masculine. |
 | send back (a change out of a batch) | vrátit | "Vrátit s odůvodněním"; the change "se vrací" to its crewmate. |
 | server (a Discord server) | server | Masculine, „na serveru“. |
 | Set by your organization (Settings → General) | Nastaveno vaší organizací | |
 | Settings | Nastavení | Neuter. |
+| sign (a commit), signing key | podepsat, podpisový klíč | "podepsané commity". |
 | sign-in / sign in | přihlášení / přihlásit se | "znovu se přihlásit". |
 | skill | dovednost | |
 | skill (a runbook's, for crewmates) | dovednost | The same word as any skill. |
@@ -321,6 +329,7 @@ A count, a price or a version a person types keeps the form the app reads, such 
 | task | úkol | Masculine. |
 | task board | nástěnka úkolů | "nástěnka" for the board itself. |
 | task key (a project's task numbering, "INF") | zkratka úkolu, zkratka | Kept apart from "klíč", which is a key that unlocks something. |
+| task status (Backlog / Queued / Starting / Working / Idle / Interrupted / Waiting on you / Done / Dropped) | Backlog / Ve frontě / Spouští se / Pracuje / Nečinný / Přerušeno / Čeká na vás / Hotovo / Vzdáno | The word beside a task's status mark, on the desktop and the phone alike. |
 | tenant (a Microsoft Entra tenant) | tenant | Masculine, as Microsoft's own Czech docs keep it; in the administrator guide's section on the crew's browser. |
 | test call (a live voice model's check) | zkušební hovor | Masculine, as "hovor". |
 | Text size; Text Size, Control Center (iOS's own names) | Velikost textu; Velikost textu, Ovládací centrum | iOS's own Czech names for the control. |

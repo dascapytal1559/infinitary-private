@@ -78,6 +78,7 @@ import {
 import { startCallChip } from "./callChipWindow";
 import { callsHere } from "./callsHere";
 import { callShare } from "./callsShared";
+import { captures, followLock } from "./capture";
 import { type CardOverlayHost, cardOverlayAbsence, startCardOverlay } from "./cardOverlayWindow";
 import { disableChromiumFeatures } from "./chromiumFeatures";
 import { chooseChromiumPasswordStore } from "./chromiumPasswordStore";
@@ -130,6 +131,7 @@ import {
   commandPipe,
   holdCommandPipe,
   keepsStarterBesideGrant,
+  lastUnaskedStop,
   lockHolder,
   ownedRunOf,
   processAlive,
@@ -152,6 +154,7 @@ import { defaultRendererSourceOptions } from "./security/rendererSource";
 import { Shell } from "./shell";
 import { ownStartEntry } from "./startAtBootContext";
 import { systemMode } from "./systemMode";
+import { keepThroughShippedProgram } from "./taskKeeper";
 import { showTrayIcon } from "./trayIcon";
 import {
   chooseUserDataDir,
@@ -651,6 +654,7 @@ export async function startApp(
     }
   } else {
     watchThroughShippedProgram();
+    keepThroughShippedProgram();
     // A folder move's profile is thrown away, its crash files with it.
     if (!move) keepCrashFile();
     // On a Windows PC, whose lock names no holder, a command holds a pipe of its own from once it
@@ -983,11 +987,13 @@ export async function startApp(
         keychainProcessPath: join(mainDir, "keychainProcessMain.js"),
         sqlProcessPath: join(mainDir, "sqlProcess.js"),
         diskVolumeProcessPath: join(mainDir, "diskVolumeProcess.js"),
+        graphicsProcessPath: join(mainDir, "graphicsProcess.js"),
         recordProcessPath: join(mainDir, "recordProcess.js"),
         axiProcessPath: join(mainDir, "axiProcess.js"),
         programProcessPath: join(mainDir, "programProcess.js"),
         panelProcessPath: join(mainDir, "panelProcess.js"),
         setAsideProcessPath: join(mainDir, "setAsideProcess.js"),
+        localDialProcessPath: join(mainDir, "localDialProcess.js"),
         ...(desktop.closeToIcon ? { openWindow: () => reopen() } : {}),
       });
       // Voice models live in the data folder, which the window beside a run reads too.
@@ -1011,7 +1017,7 @@ export async function startApp(
       // Where this computer transcribes, asked now so the answer is ready
       // when the window first asks (docs/architecture.md section 8, "Where
       // speech runs").
-      const voicePlace = speechPlace(voiceHelperOptions);
+      const voicePlace = speechPlace(voiceHelperOptions, (cardEnv) => voiceHelper.startOn(cardEnv));
       // A run has nobody to speak to it.
       if (!windowless) void voicePlace();
       const voiceHost = {
@@ -1235,6 +1241,8 @@ export async function startApp(
           const coreHost = commandLogin
             ? { ...voiceHost, presence: { ...voiceHost.presence, commandLogin } }
             : voiceHost;
+          // Read before this run's own end replaces that record.
+          const unaskedStop = lastUnaskedStop(dataDir);
           const core = await coreCode.startCore(coreHost, {
             policy,
             startedByCommand: windowless,
@@ -1254,6 +1262,7 @@ export async function startApp(
                 }
               : {}),
             computerLanguage: systemLanguage,
+            ...(unaskedStop ? { unaskedStop } : {}),
             ...(hooks?.onHomeMoved ? { onHomeMoved: hooks.onHomeMoved } : {}),
             joinWork: {
               version: app.getVersion(),
@@ -1375,12 +1384,12 @@ export async function startApp(
       followWindowHiding(() => shell.preferences.get().appearance.privateDetailsShown !== true);
       if (besideRun && starter)
         void moveLoginToCommand(starter, host.presence, commandStart ?? Promise.resolve(true));
-      configurePermissions(
-        session.defaultSession,
-        rendererSource,
-        // A call hears the microphone too, wherever the first mate lives (docs/live-voice.md).
-        () => shell.dictationEnabled() || callsHere.live,
-      );
+      configurePermissions(session.defaultSession, rendererSource, () => ({
+        // A call hears the microphone too, wherever the first mate lives (docs/live-voice.md),
+        // and so does a card the captain allowed (docs/live-prototype-security.md).
+        microphone: shell.dictationEnabled() || callsHere.live || captures.allows("microphone"),
+        camera: captures.allows("camera"),
+      }));
       // A folder that moved to Infinitary, or one a move holds, is never opened
       // here: nothing is started on it (./savedDataRefusal.ts).
       const startOver = resets.withoutFirstMate(secrets?.authentication);
@@ -1566,6 +1575,7 @@ export async function startApp(
       // renderer's own `online` event, which already has a refresh channel.)
       powerMonitor.on("resume", () => shell.resumed());
       powerMonitor.on("suspend", () => shell.suspended());
+      followLock();
       if (windowless) {
         life.started(isDev);
         return;

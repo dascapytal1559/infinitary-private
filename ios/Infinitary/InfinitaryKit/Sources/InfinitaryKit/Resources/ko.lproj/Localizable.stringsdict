@@ -269,6 +269,20 @@
       <string>%1$ld개 충돌</string>
     </dict>
   </dict>
+  <key>batchesPanelPracticeClashesKey</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>other</key>
+      <string>%1$ld개 %2$@와(과) 충돌</string>
+    </dict>
+  </dict>
   <key>batchesPanelPracticeClashesWith</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>
@@ -323,6 +337,34 @@
       <string>ld</string>
       <key>other</key>
       <string>%1$ld개 재구성 중</string>
+    </dict>
+  </dict>
+  <key>batchesPanelPracticeRefused</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>other</key>
+      <string>%1$ld개 들어갈 수 없음</string>
+    </dict>
+  </dict>
+  <key>batchesPanelPracticeTrying</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>other</key>
+      <string>%1$ld개 지금 시도 중</string>
     </dict>
   </dict>
   <key>batchesPanelPracticeUnchecked</key>
@@ -1837,20 +1879,6 @@
       <string>내 요청, 메시지 %1$ld개</string>
     </dict>
   </dict>
-  <key>nowPanelBoardDroppedToggle</key>
-  <dict>
-    <key>NSStringLocalizedFormatKey</key>
-    <string>%1$#@count@</string>
-    <key>count</key>
-    <dict>
-      <key>NSStringFormatSpecTypeKey</key>
-      <string>NSStringPluralRuleType</string>
-      <key>NSStringFormatValueTypeKey</key>
-      <string>ld</string>
-      <key>other</key>
-      <string>중단됨 · %1$ld</string>
-    </dict>
-  </dict>
   <key>nowPanelBoardListLabel</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>
@@ -2843,6 +2871,20 @@
       <string>ld</string>
       <key>other</key>
       <string>%1$ld분 전</string>
+    </dict>
+  </dict>
+  <key>recordAttentionPartsDo</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>other</key>
+      <string>부분 %1$ld개가 작업을 해요</string>
     </dict>
   </dict>
   <key>recordCompacted</key>
@@ -5139,6 +5181,34 @@
       <string>ld</string>
       <key>other</key>
       <string>선원이 남긴 항목 %1$ld개, %2$@</string>
+    </dict>
+  </dict>
+  <key>taskStatusPartsDoWork</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>other</key>
+      <string>부분 %1$ld개가 작업을 해요</string>
+    </dict>
+  </dict>
+  <key>taskStatusWaitingOnTasks</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>other</key>
+      <string>작업 %1$ld개 기다리는 중</string>
     </dict>
   </dict>
   <key>uiCardListAside</key>

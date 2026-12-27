@@ -184,6 +184,9 @@ export const LEDGER: Ledger = {
       stands("one record", "a task's Runs on keeps null for this Mac, so a selector naming this Mac is turned into the record's null", 2),
       stands("link", "placement chooses the computer a task runs on, never one whose Can take work is off, and waits for one out of reach", 11),
     ],
+    "src/core/orchestrator/unaskedStopNotice.ts": [
+      stands("owns", "a turn on another computer went on when this one's run stopped, so the notice names only the turns that ran here", 1),
+    ],
     "src/core/orchestrator/useOnHold.ts": [
       stands("owns", "a plain account id on a task another computer runs is that computer's own, so its Use on is read where that computer binds it", 1),
     ],
@@ -208,6 +211,7 @@ export const LEDGER: Ledger = {
     "src/core/workspace/projectChanges.ts": [stands("one record", RUNS_ON_NULL, 1)],
     "src/core/workspace/projectSetups.ts": [stands("one record", RUNS_ON_NULL, 2), stands("one record", "the projects folder and its record live at the home, so a folder named on the home is linked where it is and a folder on another computer is copied home", 2)],
     "src/core/workspace/repoRegistry.ts": [stands("owns", FILES_THERE, 1)],
+    "src/panels/now/boardTiles.ts": [stands("link", OUT_OF_REACH, 1)],
     "src/panels/now/cards/board.tsx": [stands("link", OUT_OF_REACH, 1)],
     "src/panels/now/row.tsx": [stands("link", OUT_OF_REACH, 3)],
     "src/renderer/src/app/programUpdatesState.ts": [stands("one record", NULL_IS_HOME, 1)],
@@ -268,7 +272,7 @@ export const LEDGER: Ledger = {
       why: "the home keeps when each conversation was last read, so only it narrows the read; a computer that runs work answers one order of a task at a time, so nothing reopens it mid-pass",
       sides: [
         { path: "src/core/integrations/savedOutsideData.ts", name: "visit" },
-        { path: "src/core/helper/sessionHost.ts", name: "deleteOutside" },
+        { path: "src/core/helper/sessionHostOutside.ts", name: "answer" },
       ],
     },
     "session-event-follow": {
@@ -426,7 +430,7 @@ export const LEDGER: Ledger = {
     "src/core/orchestrator/workflowEvidence.ts": [stands("owns", FILES_THERE, 1)],
     "src/core/routing/placementEngine.ts": [stands("one record", NULL_IS_HOME, 2)],
     "src/core/routing/router.ts": [stands("owns", "a placed task routes among the sign-ins of the computer it runs on, which that computer prepares", 8)],
-    "src/core/services.ts": [stands("link", HANDS_IN_ADAPTER, 17), stands("one record", NULL_IS_HOME, 1)],
+    "src/core/services.ts": [stands("link", HANDS_IN_ADAPTER, 18), stands("one record", NULL_IS_HOME, 1)],
     "src/core/storage/askStore.ts": [stands("one record", NULL_IS_HOME, 1)],
     "src/core/storage/settingsStore.ts": [stands("one record", NULL_IS_HOME, 1)],
     "src/core/tasks/closedTaskFiles.ts": [stands("owns", FILES_THERE, 8)],
@@ -566,7 +570,7 @@ export const LEDGER: Ledger = {
         "src/core/storage/taskRecordRows.ts": [stands("one record", FOLDER_RECORD, 1)],
         "src/core/storage/taskRecordTypes.ts": [stands("one record", FOLDER_RECORD, 1)],
         "src/core/storage/taskRecords.ts": [stands("one record", FOLDER_RECORD, 3)],
-        "src/core/tasks/crewActions.ts": [stands("one record", FOLDER_RECORD, 3)],
+        "src/core/tasks/crewActions.ts": [stands("one record", FOLDER_RECORD, 1)],
         "src/core/tasks/crewTranscript.ts": [stands("one record", FOLDER_RECORD, 1)],
         "src/core/tasks/homeTaskFiles.ts": [stands("one record", FOLDER_RECORD, 2)],
         "src/core/tasks/leftoverPrograms.ts": [merges("copy-shape", 2)],

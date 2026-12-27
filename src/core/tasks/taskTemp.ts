@@ -4,10 +4,11 @@ import { join } from "node:path";
 import { fileSizeWords } from "@shared/attachments";
 import { said } from "@shared/i18n/said";
 import type { KeptFilesKeep } from "@shared/keptFiles";
-import { removeCrewSignIns } from "../antigravity/antigravityHomes";
+import { crewStore, removeStore } from "../antigravity/antigravityHomes";
 import { type AppPaths, crewmateSessionsDir } from "../paths";
-import { lstat, mkdir, readdir, readFile, rename, rm } from "../plainFs";
-import type { GuardNoteKey } from "../storage/guardNotes";
+import { lstat, mkdir, readdir, readFile, rm } from "../plainFs";
+import { renameUnlocking } from "../removePastRefusals";
+import type { KeptNoteKey } from "../storage/keptLines";
 import type { TaskRetentionFields } from "../storage/taskRecords";
 import { type KeptWorkingFiles, keptTempNote } from "./keptWorkingFiles";
 import { TaskService } from "./taskService";
@@ -202,7 +203,7 @@ export async function removeOwnedTempFolder(
     ? await keepApart(temp)
     : await mkdir(trashDir, { recursive: true })
         .catch(() => undefined)
-        .then(() => rename(temp, aside))
+        .then(() => renameUnlocking(temp, aside))
         .then(
           () => true,
           () => false,
@@ -250,7 +251,7 @@ export type TaskTempFilesOptions = {
 };
 
 type Removal = {
-  notes: { removed: GuardNoteKey; kept: GuardNoteKey };
+  notes: { removed: KeptNoteKey; kept: KeptNoteKey };
   remove: () => Promise<TempRemoval>;
   /**
    * An earlier run already asked this computer about this close and said on
@@ -276,9 +277,10 @@ const LEFT_HERE_NOTES = { removed: "tempRemovedHere", kept: "tempKeptHere" } as 
  * hold the folder: a successor reads evidence, not this temporary folder.
  * Open and active tasks, including a failure that can resume, are never
  * touched, because their records are not closed. The same close removes
- * the Antigravity sign-in the task's record folder here may hold
- * (`removeCrewSignIns`), and the first pass after a start, which reads
- * every closed task, removes what earlier versions left.
+ * the Antigravity program's own folder from the task's record here, its
+ * conversations and sign-in with it (`removeStore`): a closed task resumes
+ * none. The first pass after a start, which reads every closed task, removes
+ * what earlier versions left.
  */
 export class TaskTempFiles {
   private readonly cleared = new Set<string>();
@@ -358,7 +360,13 @@ export class TaskTempFiles {
       const key = `${record.id}@${record.closedAt}`;
       if (this.cleared.has(key)) continue;
       this.retry.add(record.id);
-      let clear = true;
+      try {
+        await this.options.leftoversSettled?.(record.id);
+      } catch (caught) {
+        this.notePending(record.id, pendingReason(caught));
+        continue;
+      }
+      let clear = await this.removeProgramStore(record.id);
       for (const removal of this.removals(record))
         if (!(await this.settle(record.id, record.closedAt, removal))) clear = false;
       if (!clear) continue;
@@ -409,12 +417,18 @@ export class TaskTempFiles {
     }
   }
 
+  /** Whether the task's record here holds no program folder now; one still in use stays for the next pass. */
+  private async removeProgramStore(taskId: string): Promise<boolean> {
+    try {
+      await removeStore(crewStore(crewmateSessionsDir(this.options.paths, taskId)));
+      return true;
+    } catch (caught) {
+      console.warn(`[tasks] ${taskId}'s Antigravity folder stays for now:`, caught);
+      return false;
+    }
+  }
+
   private async removeHere(record: TaskRetentionFields): Promise<TempRemoval> {
-    await this.options.leftoversSettled?.(record.id);
-    // Its programs have ended, so no run here still reads the sign-in its
-    // record folder may hold: the link a run here made, or the token a work
-    // computer's copy brought home before that copy left it out.
-    await removeCrewSignIns(crewmateSessionsDir(this.options.paths, record.id));
     // The files its reports handed on stay: a steer after the close still
     // hands them, and they go with its other leftover files a week on, or
     // later while live work builds on it (`closedTaskFiles.ts`).
@@ -444,7 +458,7 @@ export class TaskTempFiles {
 
   // Each note is written once: the pass tries every task it could not clear
   // again, so its check reads the task's notes alone, never its history.
-  private noteRemoved(taskId: string, key: GuardNoteKey, closedAt: number, bytes: number): void {
+  private noteRemoved(taskId: string, key: KeptNoteKey, closedAt: number, bytes: number): void {
     if (this.options.tasks.hasNoteWith(taskId, key, closedAt)) return;
     this.options.tasks.note(
       taskId,
@@ -456,7 +470,7 @@ export class TaskTempFiles {
     );
   }
 
-  private noteKept(taskId: string, key: GuardNoteKey, closedAt: number, bytes: number): void {
+  private noteKept(taskId: string, key: KeptNoteKey, closedAt: number, bytes: number): void {
     if (this.options.tasks.hasNoteWith(taskId, key, closedAt)) return;
     const until = this.options.keep?.keptUntil(closedAt) ?? Number.POSITIVE_INFINITY;
     const line = keptTempNote(until, bytes);

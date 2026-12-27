@@ -14,6 +14,8 @@
   "refuseFirstMateShownNow": "すでに表示中です",
   "refuseInfinitaryCouldNotConfirmHowThisCopy": "Infinitary はこのコピーのインストール方法を確認できませんでした",
   "refuseNoCallIsOn": "通話中ではありません",
+  "refuseNoCaptureIsOn": "カメラやマイクがオンのカードはありません",
+  "refuseNoCardAsksForCapture": "カメラやマイクを求めているカードはありません",
   "refuseNoCardInThisProjectIsPutAside": {
     "plural": "count",
     "other": "このプロジェクトで脇に置いたカードはありません。ほかのプロジェクトで{count}枚を脇に置いています"
@@ -49,6 +51,7 @@
   "refuseShowATaggableTasksRecordFirst": "先にタグのあるプロジェクトのタスクの記録を表示してください",
   "refuseTabIsOnComputer": "{tab} は {computer} にあります",
   "refuseThatTabIsAlreadyShown": "そのタブはすでに表示されています",
+  "refuseTheCardDoesNotShowSection": "カードは今このセクションを表示していません",
   "refuseThereIsNoOtherTabToGo": "移動できる他のタブがありません",
   "refuseThereIsOnlyOneProject": "プロジェクトは1つだけです",
   "refuseTheseAreTheFirstComputers": "最初のコンピューターを表示しています",
@@ -62,6 +65,7 @@
   "refuseThisCardHasNoButtons": "このカードにはボタンがありません",
   "refuseThisCardHasNoChangeLinks": "このカードには変更箇所へのリンクがありません",
   "refuseThisCardHasNoDoneOrGot": "このカードには「完了」も「了解」もありません",
+  "refuseThisCardHasNoSections": "このカードには移動できるセクションがありません",
   "refuseThisCardHasNoSuchChoice": "このカードにその選択肢はありません",
   "refuseThisCardHasNoSuchTab": "このカードにそのタブはありません",
   "refuseThisCardHasNoTabs": "このカードにはタブがありません",

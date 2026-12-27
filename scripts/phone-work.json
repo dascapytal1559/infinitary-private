@@ -255,11 +255,11 @@
   },
   "settings-pages": {
     "iphone": {
-      "reads": 1787,
+      "reads": 2164,
       "launches": 1
     },
     "ipad": {
-      "reads": 1813,
+      "reads": 2132,
       "launches": 1
     }
   },
@@ -463,12 +463,22 @@
   },
   "call": {
     "iphone": {
-      "reads": 253,
-      "launches": 2
+      "reads": 659,
+      "launches": 4
     },
     "ipad": {
-      "reads": 268,
-      "launches": 2
+      "reads": 573,
+      "launches": 4
+    }
+  },
+  "big-home": {
+    "iphone": {
+      "reads": 159,
+      "launches": 1
+    },
+    "ipad": {
+      "reads": 161,
+      "launches": 1
     }
   }
 }

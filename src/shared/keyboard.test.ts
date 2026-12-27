@@ -92,6 +92,10 @@ describe("the command catalog", () => {
       "cards.unanswered-question", // INF-3963's plan: chosen by name.
       "cards.thread-new",
       "cards.sound", // INF-4543's plan: the sound strip's Play or Pause, chosen by name.
+      // INF-17658's plan: Allow, Not now and Stop for a card's camera and microphone, chosen by name.
+      "cards.capture-allow",
+      "cards.capture-not-now",
+      "cards.capture-stop",
       "cards.show-info",
       // The plan for outside request #457: the record's Timeline tab, chosen by name.
       "cards.show-timeline",
@@ -147,6 +151,7 @@ describe("the command catalog", () => {
       "models.check",
       "devices.try-again",
       "cards.go-to",
+      "cards.show-section", // The approved section plan: Go to a section is chosen by name.
       "settings.find", // #385's plan, part 3: Find a setting is chosen by name.
     ]);
   });
@@ -239,6 +244,10 @@ describe("the command catalog", () => {
       "cards.thread-new",
       // INF-4543's plan: the shown card's sound strip.
       "cards.sound",
+      // INF-17658's plan: a card's camera and microphone from the keyboard.
+      "cards.capture-allow",
+      "cards.capture-not-now",
+      "cards.capture-stop",
       "cards.show-info",
       // The plan for outside request #457: a Show Timeline command reaches the record's Timeline tab.
       "cards.show-timeline",
@@ -300,6 +309,7 @@ describe("the command catalog", () => {
       "models.check",
       "devices.try-again",
       "cards.go-to",
+      "cards.show-section", // The approved section plan: Go to a section is chosen by name.
       "settings.find", // #385's plan, part 3: Find a setting is chosen by name.
     ]);
     expect(MAIN_COMMAND_IDS).toEqual([

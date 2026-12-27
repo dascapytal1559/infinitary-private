@@ -32,17 +32,21 @@ struct PhoneRunbooksView: View {
 }
 
 /// One runbook: whether it is on, with the computer's switch beside it, what it is for, where a project's comes from,
-/// and Apply beside a project runbook's waiting change.
+/// Apply beside a project runbook's waiting change, and Update, Turn back on and Remove on an added one.
 struct PhoneRunbookView: View {
     let book: PhoneRunbooksPage.Book
     let settings: PhoneSettings
     let back: () -> Void
+    @State private var asking: Asked?
+
+    private struct Asked { let press: PhoneRunbooksPage.Press; let ask: PhoneRunbooksPage.Press.Ask }
 
     private var busy: Bool { !settings.canChange || settings.changing.contains(book.id) }
 
     private var stops: [PhoneStop] {
         [PhoneStop(id: "switch", press: { set(!book.enabled) })]
             + (book.apply.map { apply in [PhoneStop(id: "apply", press: { applyChange(apply) })] } ?? [])
+            + (book.presses ?? []).map { press in PhoneStop(id: press.kind.rawValue, press: { pressAdded(press) }) }
     }
 
     var body: some View {
@@ -77,8 +81,32 @@ struct PhoneRunbookView: View {
                         .accessibilityIdentifier("runbook-apply-\(book.id)")
                 }
             }
+            if let presses = book.presses, !presses.isEmpty {
+                PhoneChoiceRow {
+                    ForEach(presses, id: \.kind) { press in
+                        Button(press.label) { pressAdded(press) }
+                            .buttonStyle(PhoneChoiceStyle(press.kind == .remove ? .danger : .primary)).disabled(busy)
+                            .phoneStop(press.kind.rawValue, ring)
+                            .accessibilityIdentifier("runbook-\(press.kind.rawValue)-\(book.id)")
+                    }
+                }
+            }
             PhoneProblemLine(problem: settings.problem)
         }
+        .alert(asking?.ask.question ?? "", isPresented: Binding(get: { asking != nil }, set: { if !$0 { asking = nil } }),
+               presenting: asking) { asked in
+            Button(asked.ask.confirm, role: .destructive) { Task { await settings.pressAdded(book.id, asked.press) } }
+            Button(asked.ask.keep, role: .cancel) {}
+        }
+    }
+
+    private func pressAdded(_ press: PhoneRunbooksPage.Press) {
+        guard !busy else { return }
+        if let ask = press.ask {
+            asking = Asked(press: press, ask: ask)
+            return
+        }
+        Task { await settings.pressAdded(book.id, press) }
     }
 
     private func applyChange(_ apply: PhoneRunbooksPage.Apply) {

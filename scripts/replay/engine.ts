@@ -247,9 +247,9 @@ export type SessionReport = {
     captain_turn_order: { at: string; user: string }[];
     /** Recorded choices current admission refuses; never force them through. */
     refused_card_choices: string[];
-    /** Recorded resolutions that were the emitter's own close_card, by title: never captain inputs. */
+    /** Recorded resolutions the emitter made itself (close_card, or a sign-off or settle), by title: never captain inputs. */
     withdrawn_cards: string[];
-    /** Recorded resolutions written by task retirement, by title: host output, never choices. */
+    /** Recorded resolutions the host or first mate wrote (a task's retirement, a take-down, a duplicate flag), by title. */
     retired_cards: string[];
     /** Every recorded crewmate turn the replay never played, by crewmate and turn, and why. */
     unplayed_crewmate_turns: {
@@ -315,7 +315,8 @@ export type SessionReport = {
  * the knowledge pair answer as recorded too, and so does the integrations
  * pair, which reaches GitHub through the captain's sign-in. `check_pr_ci` is
  * retired and answers as recorded for the same reason. No call is live in a
- * replay, so `say_on_call` answers as recorded too.
+ * replay, so `say_on_call` answers as recorded too, and no heartbeat keeps its
+ * rows there, so `let_wait` does.
  */
 const RECORDED_ANSWER_TOOLS = new Set([
   "crew_status",
@@ -338,6 +339,7 @@ const RECORDED_ANSWER_TOOLS = new Set([
   "ask_secret",
   "give_secret",
   "say_on_call",
+  "let_wait",
 ]);
 
 /** The first mate's emote tool, retired when its emote became a mark in its words. */
@@ -668,6 +670,9 @@ class Replay {
       flagDuplicate: (input) => this.supervisor.flagDuplicate(input),
       seats: { pi: sessions },
       appToolCommands: () => this.firstmateCommands,
+      // Each recorded report had a turn of its own, and a captain turn plays no
+      // answer to a report it carries: a held one would lose what it led to.
+      reportHold: null,
     };
     const host = wireIsolatedHost(crewOptions, seatOptions);
     this.supervisor = host.supervisor;
@@ -1213,7 +1218,7 @@ class Replay {
     const pending: PendingApproval[] = [];
     for (const fact of facts) {
       const choice =
-        fact?.kind === "answer-closed"
+        fact?.kind === "answer-closed" || fact?.kind === "answer-chosen"
           ? { card: fact.handoff.card.id, id: fact.handoff.choice.id, task: fact.handoff.task.id }
           : fact?.kind === "card-choice" && fact.card.id
             ? { card: fact.card.id, id: fact.choice.id, task: fact.card.taskId ?? null }
@@ -1374,9 +1379,8 @@ class Replay {
         }
         // A note's recorded close is its read, which is now the note's own
         // Got it or Done; the corner only puts a card aside (INF-2794).
-        if (event.action === "close" && cardPresentation(card) === "note")
-          this.supervisor.pressNote(card.id);
-        else if (event.action === "close") this.supervisor.close(card.id);
+        if (event.read && cardPresentation(card) === "note") this.supervisor.pressNote(card.id);
+        else if (event.read) this.supervisor.close(card.id);
         else this.applyChoice(card, event.action, event.source, event.answers);
         return;
       }

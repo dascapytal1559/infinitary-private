@@ -1,4 +1,5 @@
 import type { Card } from "@shared/cards";
+import { inLanguage } from "@shared/i18n/current";
 import { taskStatusLabel, taskStatusOf } from "@shared/taskPresentation";
 import { describe, expect, it } from "vitest";
 import { seedDelivery } from "../../../tests/helpers/taskDelivery";
@@ -46,13 +47,47 @@ describe("approved desktop task wait projection", () => {
       });
       expect(waits.map((wait) => [wait.kind, wait.next?.kind, wait.next?.at])).toEqual([
         ["dependency", undefined, undefined],
-        ["checks", "next-read", 1060000],
-        ["run", "next-read", 1120000],
+        // The pace moves a watch's next read, so neither names one (review of INF-18530).
+        ["checks", undefined, undefined],
+        ["run", undefined, undefined],
         ["job", "check-back", 1300000],
         ["allowance", "reset", 1600000],
       ]);
       expect(waits[0]).toMatchObject({ taskKeys: [owner.key], since: 960000 });
       expect(waits.find((wait) => wait.kind === "job")?.label).toBe("Website build");
+    } finally {
+      db.close();
+    }
+  });
+
+  // Review of INF-18530: at a slow pace, or held until the host's reset, a watch rests past its
+  // saved soonest read, which the task then showed as overdue.
+  it.each([
+    ["at a round every 5 minutes", 4 * 60_000],
+    ["held until the hour's reset", 50 * 60_000],
+  ])("names no overdue read for watches %s", (_, late) => {
+    const db = openInMemoryDatabase();
+    try {
+      const now = 10_000_000;
+      const tasks = new TaskService({ db, strict: true, now: () => now });
+      seedTask(tasks, { id: "work", title: "Publish the website", status: "completed" });
+      seedDelivery(tasks, "work", {
+        headSha: "website-head",
+        ciWatch: { head: "website-head", since: 900000, nextAt: now - late, tries: 1 },
+        runWatches: [
+          { runId: 42, attempt: 1, name: "Website checks", since: 950000, nextAt: now - late },
+        ],
+      });
+      const waits = taskWaitsOf({
+        record: mustTask(tasks, "work"),
+        holding: [],
+        since: {},
+        decision: false,
+      });
+      expect(waits).toEqual([
+        { id: "checks:website-head", kind: "checks", label: "Checks", since: 900000 },
+        { id: "run:42:1", kind: "run", label: "Website checks", since: 950000 },
+      ]);
     } finally {
       db.close();
     }
@@ -346,6 +381,8 @@ it("names a crew stop on the backlog wait the board's tile shows", () => {
       "Stopped by its crewmate · CONTRIBUTING.md says a release workflow change waits for a maintainer",
     );
     expect(backlog("plain")).toBe("Waiting for Start");
+    // INF-18136: the label reads in the language the core speaks.
+    expect(inLanguage("de", () => backlog("plain"))).toBe("Wartet auf Starten");
   } finally {
     protocol.dispose();
     db.close();

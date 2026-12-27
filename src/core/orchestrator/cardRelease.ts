@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { withAppDecline } from "@shared/cardDecline";
 import type {
   Card,
@@ -26,6 +27,8 @@ export type CardReleaseOps = {
   scheduleBroadcast(): void;
   flushBroadcast(): void;
   saveCard(card: Card): void;
+  /** Take a card whose ending is saved off the stack. */
+  drop(cardId: string): void;
   /** Whether the card holds an answer from the Firstmate or the crewmate (`CardThreads`). */
   firstmateAnswers(card: Card): boolean;
   crewmateAnswers(card: Card, taskId: string): boolean;
@@ -149,6 +152,7 @@ export class CardRelease {
     if (card.awaiting === "close-out") {
       // A reworked merge card held for its checks stays as the captain left it (INF-6241).
       const showed = this.release(card, reason, ask);
+      if (!this.cards.has(card.id)) return true;
       if (!showed && aside) this.ops.saveCard({ ...card, minimized: true });
       const { forChecks, forCritique } = this.stage.of(card);
       if (!showed && (forChecks || forCritique)) return moved;
@@ -199,6 +203,13 @@ export class CardRelease {
    */
   release(card: Card, reason: CloseOut, ask: ReleaseAsk = "close-out"): boolean {
     const putOffBack = this.ops.putOffBack(card.id);
+    // Every way a held note reaches the stage passes here - a settle's end,
+    // a close, a restart, its author's close-out - so this one check closes
+    // it unshown on them all.
+    if (ask !== "shown" && this.closesUnshown(card)) {
+      this.closeUnshown(card);
+      return false;
+    }
     // A story note waits for its task's merge, not its author (INF-2533):
     // `releaseMerged` shows it once a settle merged it.
     if (card.awaiting === "close-out" && this.host.holdsUntilMerge?.(card)) {
@@ -264,6 +275,35 @@ export class CardRelease {
     // already chose to see it again.
     if (!returned && !putOffBack && reason !== "restart") this.host.chooseAutomatically?.(shown);
     return true;
+  }
+
+  /** Never a note the captain wrote under: they are owed its ending. One they saw without writing is no longer held. */
+  private closesUnshown(card: Card): boolean {
+    return (
+      card.awaiting === "close-out" &&
+      this.host.closesUnshown?.(card) === true &&
+      !this.host.cardStore.messages(card.id).some((message) => message.who === "captain")
+    );
+  }
+
+  /**
+   * Close a story note onto its task's record, never shown (docs/card-authoring.md,
+   * "Merge notes turned off"). Its merged line was drawn on the row alone, so
+   * the version it closes at is offered first: that offer is what its past card reads.
+   */
+  private closeUnshown(card: Card): void {
+    const { cardStore } = this.host;
+    const closed: Card = { ...card, offerId: randomUUID() };
+    cardStore.transaction(() => {
+      cardStore.upsert(closed);
+      this.evidence.noteOffer(closed, "put", "host");
+      cardStore.resolve(card.id, "quiet-merge", undefined, { how: "host-withdrawal", by: "host" });
+      this.evidence.noteExit(closed, "host", "host", {
+        reason: "host-withdrawal",
+        quietMerge: true,
+      });
+    });
+    this.ops.drop(card.id);
   }
 
   /**

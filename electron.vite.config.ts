@@ -7,6 +7,7 @@ import {
   buildFolderWatchHelper,
   buildFseventsdRestartHelper,
   buildLoadSupervisor,
+  buildTaskKeeper,
 } from "./scripts/build-load-supervisor";
 import { BUNDLED_PACKAGES, bundledPackagesPlugin } from "./scripts/bundled-packages";
 import { frameLibPlugin } from "./scripts/frame-lib";
@@ -90,6 +91,8 @@ export default defineConfig({
           // a runaway statement is stopped by killing it (src/core/sql/).
           sqlProcess: resolve(__dirname, "src/core/sql/sqlProcess.ts"),
           diskVolumeProcess: resolve(__dirname, "src/core/placed/diskVolumeProcess.ts"),
+          // Apart from main, which a fault in the driver reads would end.
+          graphicsProcess: resolve(__dirname, "src/core/placed/graphicsProcess.ts"),
           recordProcess: resolve(__dirname, "src/core/recordReads/recordProcess.ts"),
           // The voice helper, a utility process that holds the Whisper model
           // (src/main/voice/voiceHelper.ts, docs/architecture.md section 8).
@@ -102,6 +105,10 @@ export default defineConfig({
           // The process one file the files command copies is set aside in, so
           // its handle's close never drops the app's own locks (src/core/files/).
           setAsideProcess: resolve(__dirname, "src/core/files/setAsideProcess.ts"),
+          // The process that holds a task browser's connections to this
+          // computer's own servers, so stopping one by its port never stops
+          // the app (src/core/browser/).
+          localDialProcess: resolve(__dirname, "src/core/browser/localDialProcess.ts"),
           // The guard that wakes a server the system paused, which only a
           // process outside it can (src/core/silence/).
           silenceGuardProcess: resolve(__dirname, "src/core/silence/guardProcess.ts"),
@@ -126,6 +133,7 @@ export default defineConfig({
           buildLoadSupervisor();
           buildFseventsdRestartHelper();
           buildFolderWatchHelper();
+          buildTaskKeeper();
         },
       },
       bundledPackagesPlugin(__dirname),

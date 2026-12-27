@@ -429,6 +429,7 @@ function changeRows(offer: Offer, devices: readonly DeviceView[]): string {
     delivery: "Where changes go",
     autonomy: "Ask before merging",
     decisionCards: DECISION_CARDS_WORDS.title,
+    mergeNotes: m.settingsProjectsMergeNotes(),
     rigor: "Rigor",
     costLimit: "Cost limit",
     runsOn: "Runs on",
@@ -446,7 +447,9 @@ function changeRows(offer: Offer, devices: readonly DeviceView[]): string {
       ? !previous.noChecks
       : key === "reviewGate"
         ? reviewGateOn(previous)
-        : previous[key as keyof typeof previous];
+        : key === "mergeNotes"
+          ? previous.mergeNotes !== false
+          : previous[key as keyof typeof previous];
   const words = (key: string, value: unknown): string => {
     if (key === "costLimit") {
       const limit = value as CostLimit | null | undefined;
@@ -459,7 +462,8 @@ function changeRows(offer: Offer, devices: readonly DeviceView[]): string {
     if (key === "rigor")
       return RIGOR_WORDS[(value ?? "standard") as NonNullable<RepoView["rigor"]>];
     if (key === "origin" && value === null) return "Kept on this computer";
-    if (key === "requireChecks" || key === "reviewGate") return value ? "On" : "Off";
+    if (key === "requireChecks" || key === "reviewGate" || key === "mergeNotes")
+      return value ? "On" : "Off";
     if (key === "batchGap") return BATCH_GAP_WORDS.label(value as number | null | undefined);
     if (key === "contributorDisclosure")
       return value == null

@@ -5,6 +5,7 @@ The register is calm, plain and polite Russian, the way a careful colleague writ
 The person is addressed as "вы", lowercase, with "ваш/ваша/ваше" for what belongs to them; buttons, menu items and commands use the infinitive, as macOS Russian does ("Открыть", "Показать следующую карточку"), and instructions in sentences use the polite imperative ("Выберите", "Нажмите").
 Where grammar forces a gender, the masculine default is used ("капитан", "старпом", "член экипажа", "автор"); a feed line about a task agrees with "задача" in the feminine ("Слита", "Запущена"), and a line about a change, a project or a crewmate stays masculine.
 A filled value such as a name, a key or a count stays in its own form, so a sentence puts a noun before it that carries the case ("в проекте {project}", "к компьютеру {computer}"), never a case ending on the value itself.
+A blank that can hold this computer is the exception: it fills in its own form there, so it stands where that form reads (Terms, "this computer").
 Quotation marks are guillemets « », with „ “ inside them; a dash between clauses is a spaced em dash " — "; the letter ё is written wherever it belongs ("ещё", "всё", "тёмная"), except in a name another product gives in its own spelling.
 Numbers use a decimal comma and a no-break space between thousands, and a no-break space sits between a number and its unit or the percent sign ("1,6 ГБ", "40 %", "5 мин", "2 ч"); a menu item that opens a dialog ends in an ellipsis with no space ("Настройки…").
 The plural forms are "one", "few", "many" and "other": "one" for 1, 21, 31, "few" for 2–4, 22–24, "many" for 5–20 and 0, and "other", which only a fraction takes, repeats the "few" wording ("1,5 строки").
@@ -62,6 +63,7 @@ The plural forms are "one", "few", "many" and "other": "one" for 1, 21, 31, "few
 | Calendar, Drive, Docs, Sheets (Google's products) | Календарь, Диск, Документы, Таблицы | Google's own Russian names; Gmail stays Gmail. |
 | call (a voice call with the first mate) | звонок | Masculine; kept apart from "вызов", one request an integration sends. |
 | call (one request an integration action sends) | вызов | Masculine; "{place} остановил вызов". |
+| camera (a computer's own, which a card may ask for) | камера | Feminine. |
 | Can control your first mate (a computer's switch in Settings → Devices) | Может управлять вашим старпомом | Quoted «Может управлять вашим старпомом» mid-sentence; a computer it is off for "не может управлять". |
 | Can run your first mate, Runs your first mate (a computer's switches) | Может запускать вашего старпома; Запускает вашего старпома | "Запустить" for the capability and the switch; "на нём работает ваш старпом" in a sentence, as the runner's fixed reason says. |
 | Can take work (a computer's switch in Settings → Devices) | Может брать задачи | Quoted «Может брать задачи» mid-sentence; "берёт задачи" for a computer that takes work. |
@@ -140,6 +142,7 @@ The plural forms are "one", "few", "many" and "other": "one" for 1, 21, 31, "few
 | Full access | Полный доступ | a Crew actions mode |
 | gate (what work passes before it merges) | контроль | Kept apart from "проверки" and "ревью". |
 | General (Settings section) | Основные | As macOS Russian names its General settings. |
+| Graphics chip | графический процессор | The part of a computer that draws and runs local models, apart from its processors; the word a task's Use line shows its share by. |
 | Group Policy (Windows) | групповая политика | Windows' own Russian word. |
 | guest (an anonymous viewer of a shared card) | гость | "Гость 3". |
 | guidance (words held for a crewmate) | сообщение |  |
@@ -175,6 +178,7 @@ The plural forms are "one", "few", "many" and "other": "one" for 1, 21, 31, "few
 | Leave (a device) | Покинуть | A line says what happened without a past-tense gender: "{name} больше нет среди ваших устройств". |
 | let go (an update given up) | прервано | "Обновление прервано", "обновление прервётся". |
 | level (premium / high / medium / low) | уровень | Settings → Models places; "model slots" is "уровни моделей", never "слоты". |
+| license (a shared runbook's or panel's) | Лицензия | |
 | link (a shared card's web link) | ссылка | |
 | live validation | проверка вживую | Trying the change for real; kept apart from "проверки". |
 | live voice / live voice model | живой голос / модель живого голоса | Settings → Intelligence's section for speech-to-speech models such as Grok Voice and Gemini Live. |
@@ -196,6 +200,7 @@ The plural forms are "one", "few", "many" and "other": "one" for 1, 21, 31, "few
 | merged locally | слито локально | The "local merge" pill is "Слито локально". |
 | Merges on its own | Сливает сам | |
 | message box | поле сообщения | |
+| microphone | микрофон | Masculine. |
 | middle half (Usage, Cost per task) | средняя половина | The band between the quarter and three-quarter marks of a week's tasks. |
 | model | модель | |
 | Models (Settings section) | Модели | |
@@ -277,16 +282,19 @@ The plural forms are "one", "few", "many" and "other": "one" for 1, 21, 31, "few
 | Runbooks | Руководства | A plain word for a settings section a non-developer reads. |
 | runner (a CI's machine that runs checks) | раннер | Masculine, plural "раннеры". |
 | Runs on | Работает на | |
+| sample (a voice's, under Hear it) | образец | "Прослушать" is Hear it. |
 | sandbox | песочница | Claude Code's and Codex's own; the key `sandbox` stays as written. |
 | Save secret / Don't save (an ask for a secret) | Сохранить секрет / Не сохранять | The ask card's buttons; never the word for keep. |
 | saved reset (a provider's, refills the allowance) | сохранённый сброс | ChatGPT's saved resets for Codex; one is «использован» only when the person chooses it, through Codex. |
 | Secrets | Секреты | As GitHub's Russian docs name secrets. |
 | Secrets approvals (the phone's Settings row) | Одобрение секретов | Under This phone. |
+| section (of a card) | раздел | A heading, folded section, question or figure of a card, as Go to a section lists them. |
 | send back (a change out of a batch) | вернуть | "Вернуть с объяснением"; the change "возвращается" to its crewmate. |
 | server (a Discord server) | сервер | Discord's own Russian word, «на сервер». |
 | session (a provider's allowance window, such as Claude's five hours) | сеанс | "лимит на сеанс"; never сессия, and never for a conversation. |
 | Settings | Настройки | Plural, so "Настройки открыты". |
 | Sharing (Settings section) | Общий доступ | As macOS Russian names Sharing. |
+| sign (a commit), signing key | подписать, ключ для подписи | "подписанные коммиты". |
 | sign-in / sign in | вход / войти | "войти снова". |
 | skills (an agent's) | навыки | |
 | spending budget (a pay-per-use account's own amount per day, week or month) | бюджет расходов | «Бюджет» alone on the button, the row and the task's facts; the menu item says «Бюджет расходов» and the command «Задать бюджет расходов»; the crew «распределяет работу» (paces) within it. Kept apart from «лимит» (a plan's allowance). |
@@ -309,6 +317,7 @@ The plural forms are "one", "few", "many" and "other": "one" for 1, 21, 31, "few
 | task | задача | Feminine. |
 | task board | доска задач | "Доска" alone for the board itself. |
 | task key (a project's task numbering, "INF") | префикс задач | Kept apart from "ключ", which unlocks something. |
+| task status (Backlog / Queued / Starting / Working / Idle / Interrupted / Waiting on you / Done / Dropped) | Бэклог / В очереди / Запускается / В работе / Простаивает / Прервана / Ждёт вас / Готово / Снята | The word beside a task's status mark, on the desktop and the phone alike. |
 | tenant (a Microsoft Entra tenant) | клиент | Microsoft's own Russian word ("ограничения клиентов"); in the administrator guide's section on the crew's browser. |
 | test call (a live voice model's) | тестовый звонок | The one short call that checks a live voice model when it is picked. |
 | Text size; Text Size, Control Center (iOS's own names) | Размер текста; Размер текста, Пункт управления | iOS's own Russian names for the control. |
@@ -320,7 +329,7 @@ The plural forms are "one", "few", "many" and "other": "one" for 1, 21, 31, "few
 | the project's host | хостинг проекта | |
 | the record (a task's record) | журнал, журнал задачи | A record of every task. |
 | Theme: Device / Dark / Light | Тема: Как на устройстве / Тёмная / Светлая | Kept apart from "Оформление" (Appearance). |
-| this computer | этот компьютер | Use only on that computer’s own screen in copy specific to that screen. Use its name on other screens, in shared copy and on the docs site. If the name is unknown, use a fallback from the [Vocabulary](../Vocabulary.prompt.md). |
+| this computer | этот компьютер | Use only on that computer’s own screen in copy specific to that screen. Use its name on other screens, in shared copy and on the docs site. If the name is unknown, use a fallback from the [Vocabulary](../Vocabulary.prompt.md). A blank it fills stands where the nominative or accusative reads ("её держит {computer}", "перейдёт на {to}", "покинет {from}"), never after "на компьютере" or "с", since a computer's name fills the same blank. |
 | This phone, This iPad (the phone's Settings side) | Этот телефон; Этот iPad | The side of the phone's Settings for the device's own settings; the other side is First mate. |
 | thread (a card's replies) | переписка | Kept apart from "ветка", a branch. |
 | time zone | часовой пояс | As Settings → Automation names it; «в поясе {zone}» for times in a zone. |

@@ -12,12 +12,9 @@ import type { PlacedSpec } from "@shared/work";
 import { checkMissingLogin } from "../accounts/loginMissing";
 import { ANTIGRAVITY_CONTROL_PROFILE } from "../antigravity/session";
 import { computerSizeStandIn } from "../browser/browserLimit";
-import {
-  accessFlagSettings,
-  readClaudeAccess,
-  resolvePlacedClaudePolicyFixture,
-} from "../claude/claudeAccess";
+import { resolvePlacedClaudePolicyFixture } from "../claude/claudeAccess";
 import { claudeReportingDeps } from "../claude/claudeCostPolicy";
+import { claudePersonSetupDeps } from "../claude/claudeNetwork";
 import { defaultClaudeConfigDir } from "../claude/claudeQuota";
 import { createClaudeSessionFactory } from "../claude/session";
 import { protectedPlaces } from "../files/fileReach";
@@ -251,7 +248,14 @@ export type Conversations = {
  */
 export type ComputerBrowserParts = Pick<
   ComputerBrowsersOptions,
-  "host" | "spawner" | "binDir" | "version" | "lookup" | "installedOnly" | "homeDevice"
+  | "host"
+  | "spawner"
+  | "localDialProcess"
+  | "binDir"
+  | "version"
+  | "lookup"
+  | "installedOnly"
+  | "homeDevice"
 >;
 
 export async function startConversations(options: {
@@ -417,6 +421,7 @@ export async function startConversations(options: {
     // i18n-exempt: a line in this computer's own log, read in English like its others
     log(`could not remove the command output an earlier version left: ${messageOf(error)}`),
   );
+  void tasks.removeClosedProgramStores(log);
   const claudeFolders = claudeFoldersHere(options.dataDir, defaultClaudeConfigDir);
   const forgeStore = new ForgeSignInStore(computerForgesDir(options.dataDir));
   host = new SessionHost({
@@ -502,7 +507,7 @@ export async function startConversations(options: {
             );
         },
         log: (line) => log(`claude: ${line}`),
-        accessSettings: async () => accessFlagSettings(await readClaudeAccess()),
+        ...claudePersonSetupDeps(),
         ...(options.placedClaudePolicy
           ? { resolveWorkSettings: resolvePlacedClaudePolicyFixture(options.placedClaudePolicy) }
           : {}),
@@ -534,6 +539,7 @@ export async function startConversations(options: {
     },
     runningJobCount: (task) => jobs.runningJobCount(task),
     oldestRunningJob: (task) => jobs.oldestRunningJob(task),
+    runningOutputs: (task) => jobs.runningOutputs(task),
     killJobs: (task) => jobs.killForOwner(task),
     ...(options.shellGroups ? { shellGroups: options.shellGroups } : {}),
     // A card must respect the same closed places as the files command on this computer.

@@ -69,10 +69,12 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import com.getinfinitary.kit.PhoneAnswer
 import com.getinfinitary.kit.PhoneBoard
+import com.getinfinitary.kit.PhoneCardLinks
 import com.getinfinitary.kit.PhoneIntent
 import com.getinfinitary.kit.PhoneMessages
 import com.getinfinitary.kit.PhoneRequest
@@ -264,7 +266,7 @@ fun TasksPane(session: PhoneSession, focus: ProjectFocus, findAsked: Boolean, fo
                             horizontalArrangement = Arrangement.spacedBy(6.dp),
                         ) {
                             Text(chip.name, style = PhoneFonts.mono.ownDirectionFromLeading(), color = if (pressed) palette.text else palette.secondary)
-                            chip.count?.let { Text(it.toString(), style = PhoneFonts.mono, color = palette.muted) }
+                            chip.count?.let { Text(PhoneCardLinks.number(it), style = PhoneFonts.mono, color = palette.muted) }
                         }
                     }
                 }
@@ -371,13 +373,13 @@ private fun GroupHeader(part: PhoneTaskList.Part, open: Boolean, toggle: () -> U
         Row(
             Modifier.fillMaxWidth().heightIn(min = 44.dp).clickable(role = Role.Button, onClick = toggle).testTag("group-${part.id}")
                 .semantics {
-                    contentDescription = "${part.section.title}, ${part.count}"
+                    contentDescription = "${part.section.title}, ${PhoneCardLinks.number(part.count)}"
                     stateDescription = if (open) PhoneMessages.`phoneTasksGroupExpanded`() else PhoneMessages.`phoneTasksGroupCollapsed`()
                 },
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(PhoneTheme.space2),
         ) {
             Text(title, style = PhoneFonts.micro, color = palette.muted)
-            Text(part.count.toString(), style = PhoneFonts.micro, color = palette.muted, modifier = Modifier.weight(1f))
+            Text(PhoneCardLinks.number(part.count), style = PhoneFonts.micro, color = palette.muted, modifier = Modifier.weight(1f))
             Icon(if (open) PhoneIcons.chevronDown else PhoneIcons.chevronRight, contentDescription = null, tint = palette.secondary, modifier = Modifier.size(14.dp))
         }
     } else {
@@ -416,10 +418,12 @@ private fun TaskRow(
     val trailing = list.trailing(task)
     val wait = part.waitLine(task)
     val priority = PhoneTaskList.priority(task)
+    // Where a search's words matched a row of Earlier, as the Mac's row says under its title.
+    val match = if (part.section == PhoneTaskList.Section.earlier) PhoneTaskList.matchLine(task) else null
     var menu by remember { mutableStateOf(false) }
     val waiting = part.section == PhoneTaskList.Section.group(PhoneTaskGroup.waiting)
     val title = buildAnnotatedString {
-        val said = PhoneWords.led(task.key, task.title)
+        val said = PhoneWords.led(task.key, task.shortTitle ?: task.title)
         val end = said.indexOf(' ', said.indexOf(task.key) + task.key.length) + 1
         withStyle(SpanStyle(color = palette.muted, fontFamily = PhoneFonts.data)) { append(said.take(end)) }
         withStyle(SpanStyle(color = if (waiting) palette.text else palette.secondary)) { append(said.drop(end)) }
@@ -428,6 +432,7 @@ private fun TaskRow(
     val spoken = listOfNotNull(
         task.key, task.title, word.ifEmpty { null }, list.projectName(task).ifEmpty { null },
         if (trailing.outOfReach) trailing.reach else null, status.label, priority?.word,
+        match?.let { "${it.place}: ${it.snippet}" },
     ).joinToString(", ")
     Box {
         Row(
@@ -461,6 +466,10 @@ private fun TaskRow(
                     }
                 }
                 wait?.let { Text(it, style = PhoneFonts.mono.ownDirectionFromLeading(), color = palette.secondary) }
+                match?.let {
+                    Text("${it.place} · ${PhoneWords.apart(it.snippet)}", style = PhoneFonts.caption, color = palette.muted,
+                        maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.testTag("task-match-${task.id}"))
+                }
             }
             // One press starts the task with no ask, as on the Mac; a start it cannot make says why in the row's moves.
             controls.start?.takeIf { it.reason == null }?.let { rowStart ->

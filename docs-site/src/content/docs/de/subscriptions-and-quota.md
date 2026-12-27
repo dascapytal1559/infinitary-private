@@ -145,6 +145,13 @@ Jedes Fenster braucht eine `id` und einen `left_percent` von 0 bis 100; `resets_
 Die IDs `five_hour`, `seven_day`, `seven_day_opus`, `seven_day_sonnet` und `monthly` behalten ihre übliche Bedeutung, und jede andere ID gilt für das ganze Konto.
 Wenn der Befehl fehlschlägt oder etwas anderes ausgibt, behält die Zeile ihren letzten Stand mit dessen Alter, nie eine Null.
 
+### Claude Code hinter einem Firmenproxy {#claude-code-behind-a-company-proxy}
+
+Wenn deine eigene Einstellungsdatei von Claude Code, `~/.claude/settings.json`, unter `env` einen Proxy oder eine Zertifizierungsstelle festlegt, verwendet auch die Arbeit, die Infinitary mit Claude ausführt, beides.
+Infinitary liest `HTTPS_PROXY`, `HTTP_PROXY`, `NO_PROXY` und `NODE_EXTRA_CA_CERTS`, und eine Änderung gilt, sobald Claude das nächste Mal startet.
+Jeder Computer, der Arbeit ausführt, verwendet die Einstellungsdatei auf diesem Computer.
+Infinitarys eigene Anfragen, etwa manche Abfragen des Kontingents, laufen nicht über diesen Proxy.
+
 ## Amazon Bedrock über deine Organisation {#amazon-bedrock-through-your-organization}
 
 Wenn du Amazon Bedrock hinzufügst, fragt Infinitary, wohin seine Anfragen gehen sollen: **Direkt an AWS** oder **Die Adresse meiner Organisation**.
@@ -406,6 +413,7 @@ Mit Tab erreichst du jeden Schalter, und die Leertaste schaltet ihn ein oder aus
 Unter der Liste bietet **Suchdienst hinzufügen** **Brave Search** und **Exa mit deinem Schlüssel** an, für einen Suchdienst, den du mit deinem eigenen API-Schlüssel bezahlst.
 Wähle einen, füge seinen API-Schlüssel ein und wähle **Hinzufügen**; das Feld zeigt den Schlüssel nie, und Escape bricht ab.
 Infinitary bewahrt den Schlüssel in [Geheimnisse](/de/secrets/) auf und sendet ihn nur an diesen Dienst, mit jeder Suche.
+Liegt der Schlüssel schon in den Geheimnissen, bitte stattdessen deinen ersten Offizier, [ihn dem Dienst zu geben](/de/secrets/#when-another-service-needs-one).
 Der Dienst erscheint dann in der Liste nach deinen Abos und vor Exa Free, mit einem eigenen Schalter.
 Lehnt der Dienst deinen Schlüssel ab, sagt seine Zeile das: Entferne den Dienst und füge ihn dann mit einem funktionierenden Schlüssel erneut hinzu.
 Um einen Dienst zu entfernen, wähle **Entfernen** in seiner Zeile und dann **Dienst entfernen**; Infinitary vergisst seinen Schlüssel.

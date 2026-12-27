@@ -205,7 +205,11 @@ The Mac updater asks once the download is done and before native installation; t
   The feed says once that the task paused while Infinitary is updated and carries on after the update, naming no computer (`updatePauseLine`).
   Nothing else is copied: the conversation, the task, its files, its approvals and its pause stay with their owners, and an idle or separately paused task gets no row.
 - **Closing.**
-  Once every turn has stopped, the shutdown waits, with no bound, until every conversation's client is gone (`disposeAll`), so each transcript is written before the new copy reads it.
+  Once every turn has stopped, the shutdown waits, with no bound of its own, until every conversation's client is gone (`disposeAll`), so each transcript is written before the new copy reads it.
+  A Claude client is stopped outright once it has taken 5 seconds to go (`DISPOSE_LIMIT_MS`,
+  `docs/claude-client.md`),
+  so background work it was running never holds the quit;
+  the other backends' sessions have no such limit.
 - **After the restart.**
   The sweep carries each stopped turn on once from its row, before the words that waited; Settings' Version row says Resuming work until every such row is served (`resumingAfterUpdate`).
 - **Update later.**
@@ -223,6 +227,8 @@ The Mac updater asks once the download is done and before native installation; t
   The new copy's window, which the installer opens, starts the command again.
 - **What it does not wait for.**
   A background job is app-lifetime: the shutdown stops it and its row says the quit stopped it (`src/core/jobs/jobManager.ts`), which the crewmate hears after the restart.
+  A Claude client's background commands and subagents end the same way: the stop of a running turn ends its subagents, and the close stops the rest.
+  Whichever ended it, its crewmate's next turn hears how each one really ended and where its output or transcript is, with the result of one that had finished (`docs/inbox.md`).
   A turn on another computer goes on there; the connection and Remote Login updates of a computer that runs work still pause its turns the earlier way ("Updating" in `docs/devices.md`).
   The guarantee starts with the copy that has this code: an update that replaces an older copy stops work the way that copy did.
 
@@ -397,7 +403,10 @@ The switch lists `alpha` and `stable`; releases of either channel also update th
   Stapling writes into the app, so it waits until all four gates passed and Apple accepted; a failure of any of them ends the job with nothing stapled.
   Most of the disk image's time is Apple's notarization wait, so the signing job starts the disk image in the background once the zip is built and the record read.
   Meanwhile it runs the zip's Gatekeeper and launch gates and uploads the zip's artifact; then it waits for the disk image, prints its log, fails on its exit status, and uploads the manifest and the disk image.
-  The update check fetches only the zip's artifact, so it need not wait for the rest: the `zip` job reads the run every half minute until the signing job's latest attempt lists its zip artifact, then hands its id to the update check (`scripts/release-zip.mjs`).
+  The update check fetches only the zip's artifact,
+  so it need not wait for the rest:
+  the `zip` job reads the run every half minute until it lists a zip artifact made since the signing job's latest execution started,
+  then hands its id to the update check (`scripts/release-zip.mjs`).
   The upload job checks that the zip the update check tested is the one the signing job handed over; when the signing job ran again after its zip passed the update check, the upload job refuses and asks for every job to run again.
 - **Notarization survives a dropped connection to Apple.**
   The app and the disk image are each notarized through the workflow's own `scripts/notarize.ts`, so a release that builds an older commit notarizes the same way.
@@ -462,7 +471,22 @@ The switch lists `alpha` and `stable`; releases of either channel also update th
   Otherwise the watch ends once a reading lists the upload by its name, or once two readings in a row find every other listed job ended, as when the upload skipped and GitHub lists it under its unrendered name, so waiting for the watch adds at most two of its half-minute readings.
 - **Published bytes never change** (`scripts/publish-release-asset.sh`).
   The source release is the record: its tag must name the source commit.
-  When GitHub answers a release's create with a server error, the script reads the release again and creates it once more only while it is still missing; a second error, or any other refusal, fails the upload.
+  When GitHub answers a release's create with a server error,
+  the script reads the release again and creates it once more only while it is still missing;
+  a second error,
+  or any refusal but a spent rate limit,
+  fails the upload.
+  A spent limit (HTTP 429, or a 403 that names a rate limit), hourly or for a short burst,
+  is waited out until the time GitHub names,
+  or for a minute and then longer each time when it names none,
+  and the same request goes again (`scripts/gh-patience.sh`);
+  both tap keys share one account's hourly limit with everything else that account does.
+  The upload job has 120 minutes: its waits end within 70 minutes of its checkout, since an hourly limit resets within 60, and its work keeps the other 50.
+  A limit that resets later than that fails at once, as does any other 403.
+  A place counts as holding no release only when GitHub answers that the release is missing (HTTP 404):
+  the signing job's read of the record, which waits for up to 30 minutes,
+  and the upload job's reads of every place fail on an answer that says neither.
+  They ask the API itself, because `gh release` commands print "release not found" for a refused read too.
   A retry adopts an already-published ZIP: its signing job reads the record before the disk image, builds the image from that ZIP's finalized, stapled app rather than the retry's rebuilt app, and hands that ZIP over.
   The upload job's record must then name the same bytes; a record another run of the version changed since that read fails before anything uploads, and a fresh dispatch signs from it.
   A disk image or Linux package any place already holds is adopted too, and the adopted disk image's app must match the ZIP exactly; two places holding different bytes fail before any upload.
@@ -556,7 +580,7 @@ The condition makes that safe: a later try either creates the object or is refus
 The release verifies every asset and sidecar through unsigned HTTPS before the signed ZIP and disk-image gates and before advancing any direct channel.
 A read the network drops part way continues at once from the byte it reached with a range request (`publicDigest` in `scripts/release-storage.mjs`, which the snapshot check below shares).
 A connection lost before it brought another byte, or a server error, timeout or request to slow down (HTTP 5xx, 408 or 429), says nothing about the file, so it is tried again 30 seconds later, each wait named in the log, for up to 30 minutes since the last try that brought bytes, the same patience as the fetch-back's keyless downloads; then the read ends.
-The upload job's own 30-minute limit can end a wait first; since the assets go at once, a wait has most of that limit left rather than what one asset after another would leave.
+The upload job's own 120-minute limit can end a wait first; since the assets go at once, a wait has most of what is left of that limit rather than what one asset after another would leave.
 An answer about the file, such as a refusal or a range the site did not continue, fails at once, and the digest still has to agree.
 Every historical version remains downloadable.
 Release objects and snapshot objects carry `Cache-Control: public, max-age=31536000, immutable`; the download service caches Linux file types as well as ZIPs and disk images.
@@ -887,7 +911,10 @@ Keep the Homebrew casks publishing alongside direct installers; neither a shared
 ## The update check
 
 Every alpha, a dry run included, proves on Apple silicon that the version alpha subscribers have now updates to it (INF-1900, the captain's direction D).
-`.github/workflows/mac-update.yml` runs `scripts/check-update-from-alpha.mjs` in a placement-service virtual Mac, on the `release_light` kind's queue in a publishing release, otherwise the `light` kind's or `mini-mac-virtual` (`docs/testing.md`, "Each Mac job's kind and size").
+`.github/workflows/mac-update.yml` runs `scripts/check-update-from-alpha.mjs` in a placement-service virtual Mac,
+on the `release_publish` kind's queue in a publishing release,
+then `release_light`,
+otherwise the `light` kind's or `mini-mac-virtual` (`docs/testing/release-publish-queue.md`).
 Intel is a best-effort side effect of the universal build: no release runs a hosted Mac for it (the captain, INF-1900).
 It reads the published alpha feed, `feeds/alpha-mac.yml`, for the version alpha subscribers have now, which is a promoted stable right after a promotion.
 It downloads that version's public disk image, checks it against its published checksum and copies the app into `/Applications` the way a person installs it, with its direct-installation receipt.

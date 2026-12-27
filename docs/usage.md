@@ -190,9 +190,13 @@ Nothing deletes or rewrites ledger rows; a writer that did would have to count t
 
 ## Off the main thread
 
-The summary, the recent tasks, the cost per task and the Wrapped numbers run in the read-only record process (`src/core/recordReads/`), never on the main thread that handles clicks and keys and runs the core (`usageReads`, `src/core/storage/homeUsage.ts`).
+The summary,
+the recent tasks,
+the cost per task and the Wrapped numbers run in the record process (`src/core/recordReads/`),
+never on the main thread that handles clicks and keys and runs the core (`usageReads`,
+`src/core/storage/homeUsage.ts`).
 While the tab is open each re-runs after every model response and task change, and on a long record each one took 15 to 200 ms (INF-6716).
-The core folds the daily totals first, as their one writer, and then hands the read to the process, which cannot write.
+The core folds the daily totals first, as their one writer, and then hands the read to the process, which runs it on its read-only connection and never folds the totals.
 The process answers the summary's and Wrapped's models by their recorded ids, and the core names them as Settings does (`nameUsageSummary`, `nameUsageWrapped`).
 Settings → Intelligence's cost limit row counts its recent task families there too (`appCostLimitView`, `src/core/storage/homeUsage.ts`; "The cost limit"): the count reads every ledger record of the last 30 days, so on the main thread a long record held the window with each read (issue #1144).
 It reads the ledger itself, not the daily totals, since its 30 days are a rolling window rather than whole local days, so it needs no fold first; the core passes the limit and the window's first moment, and a read the process fails counts on the main thread, so a saved limit still answers with its count.
@@ -218,7 +222,12 @@ The project and the program's parent of each task come from the `tasks_lineage` 
 The summary reads the task contract and routing fields it needs for work kind without assembling the full saved task shape.
 
 - **Work.**
-  A call's live voice tokens are booked with the task id `live-voice-call`, and a pick's test call's with `live-voice-check`, as the provider reports them for each response, so both count as other work (`docs/live-voice.md`, "The record and usage").
+  A call's live voice tokens are booked with the task id `live-voice-call`,
+  a pick's test call's with `live-voice-check`,
+  and a sample's with `live-voice-sample` (`docs/live-voice/hear-it.md`),
+  as the provider reports them for each response,
+  so all three count as other work (`docs/live-voice.md`,
+  "The record and usage").
   `firstmate` is the first mate's own task id; `task` is any record whose task is on the record, its supporting model calls (classifiers, decisions made for it) included; `other` is everything else, a call made for no task or for a task the record no longer has.
   Usage is never dropped for want of a task.
 - **Days.**

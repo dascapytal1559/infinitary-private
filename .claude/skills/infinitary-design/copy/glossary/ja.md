@@ -50,6 +50,7 @@ A number placeholder sits directly against its counter with no space (「{count}
 | Calendar, Drive, Docs, Sheets (Google's products) | カレンダー、ドライブ、ドキュメント、スプレッドシート | Google's own Japanese names; Gmail stays Gmail. |
 | call (a voice call with the first mate) | 通話 | Kept apart from 呼び出し, one request an integration sends. |
 | call (one request an integration action sends) | 呼び出し | 「呼び出しを停止」. |
+| camera (a computer's own, which a card may ask for) | カメラ | |
 | Can run your first mate, Runs your first mate (a computer's switches) | 一等航海士を実行できる; 一等航海士を実行している | Same verb as the runner's fixed reason. |
 | Cancel move (a task's move that waits) | 移動をキャンセル | The record's button while the move waits. |
 | captain | 船長 | The usual word for a ship's captain, used as a form of address (「ようこそ、船長」). |
@@ -126,6 +127,7 @@ A number placeholder sits directly against its counter with no space (「{count}
 | From your projects (Settings → Runbooks group) | プロジェクトから | The group of runbooks a repository keeps in its .infinitary/runbooks folder; 「プロジェクトから：{project}」 for one project. |
 | Full access | フルアクセス | a Crew actions mode |
 | gate | 関門 | The checks work passes before it merges; ゲート would read as a physical gate. |
+| Graphics chip | グラフィックチップ | The part of a computer that draws and runs local models, apart from its processors; the word a task's Use line shows its share by. |
 | Group Policy (Windows) | グループ ポリシー | Windows's own Japanese name. |
 | guest (an anonymous viewer of a shared card) | ゲスト | 「ゲスト 3」. |
 | guidance (words held for a crewmate) | メッセージ |  |
@@ -158,6 +160,7 @@ A number placeholder sits directly against its counter with no space (「{count}
 | land / ship (avoided) | マージ | Never 反映 or 取り込み for a merge. |
 | Leave (a device) | 離脱 | At a computer that controls the first mate. |
 | level (a model's level; also "slot") | レベル | The Models board's On demand / Hard / Normal / Simple; "slot" and "slotted model" say the same thing. |
+| license (a shared runbook's or panel's) | ライセンス | |
 | link (to add a device) | リンク | The one-time link that adds a computer or phone. |
 | live validation | 実地検証 | Trying the change for real; kept apart from チェック. |
 | live voice / live voice model | ライブ音声 / ライブ音声モデル | Settings → Intelligence's section for speech-to-speech models such as Grok Voice and Gemini Live. |
@@ -179,6 +182,7 @@ A number placeholder sits directly against its counter with no space (「{count}
 | merge queue (the host's own) | マージキュー | |
 | Merges on its own | 自動でマージ | Merge setting. |
 | message box | メッセージ欄 | 欄 is the standard word for a field. |
+| microphone | マイク | |
 | middle half (Usage, Cost per task) | 中間の半分 | The band between the quarter and three-quarter marks of a week's tasks. |
 | model | モデル | Standard. |
 | Motion (macOS's Accessibility page, macOS 26 and later) | 視差効果 | macOS's own Japanese name for the page, used only in the path to Reduce motion; never モーション. |
@@ -250,15 +254,18 @@ A number placeholder sits directly against its counter with no space (「{count}
 | Runbooks | ランブック | Settings section name. |
 | runner (a CI's machine that runs checks) | ランナー | GitHub Japanese docs. |
 | Runs on | 実行先 | Record label. |
+| sample (a voice's, under Hear it) | サンプル | "聞いてみる" is Hear it. |
 | Save secret / Don't save (an ask for a secret) | シークレットを保存 / 保存しない | The ask card's buttons; never the word for keep. |
 | saved reset (a provider's, refills the allowance) | 保存済みのリセット | ChatGPT's saved resets for Codex, counted with 回分; Infinitary uses one only when the person chooses Use a saved reset, through Codex. |
 | Secrets (settings section) | シークレット | The section's own name. |
 | Secrets approvals (the phone's Settings row) | シークレットの承認 | Under This phone. |
+| section (of a card) | セクション | A heading, folded section, question or figure of a card, as Go to a section lists them. |
 | send back (a change out of a batch) | 差し戻す | The usual word for returning work with a reason. |
 | server (a custom API's) | サーバー | Long-vowel mark, as for コンピューター. |
 | server (a Discord server) | サーバー | Discord's own Japanese word. |
 | Set by your organization | 組織による設定 | Settings → General's heading on a managed computer. |
 | Settings | 設定 | macOS Japanese. |
+| sign (a commit), signing key | 署名、署名キー | 「署名済みのコミット」; never サインイン, which is signing in. |
 | sign-in / sign in | サインイン / サインインする | Apple and GitHub Japanese use サインイン; never トークン or 認証情報. |
 | spending budget (a pay-per-use account's own amount per day, week or month) | 支出予算 | 「予算」 alone on the button, the row and the task's facts; the crew paces its work to it (作業ペースを配分). |
 | squash (the host's merge method) | スカッシュ | GitHub Japanese docs' スカッシュマージ. |
@@ -282,6 +289,7 @@ A number placeholder sits directly against its counter with no space (「{count}
 | task | タスク | Standard in Japanese software. |
 | task board | タスクボード | The Tasks panel's board; 列 for its columns. |
 | task key | タスクキー | The letters tasks are numbered with, such as {key}-1, as Japanese project tools say. |
+| task status (Backlog / Queued / Starting / Working / Idle / Interrupted / Waiting on you / Done / Dropped) | バックログ / 待機中 / 開始中 / 作業中 / アイドル / 中断 / あなた待ち / 完了 / 取りやめ | The word beside a task's status mark, on the desktop and the phone alike. |
 | tenant (a Microsoft Entra tenant) | テナント | Microsoft's own Japanese word; in the administrator guide's section on the crew's browser. |
 | test call (when a live voice model is picked) | テスト通話 | One short call that sends fixed words, not the person's voice. |
 | Text size; Text Size, Control Center (iOS's own names) | テキストサイズ; テキストサイズ, コントロールセンター | iOS's own Japanese names for the control. |

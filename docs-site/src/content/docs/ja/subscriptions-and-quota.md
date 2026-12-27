@@ -145,6 +145,13 @@ OpenRouter、Amazon Bedrock、利用枠リーダーのない各カスタム API 
 ID `five_hour`、`seven_day`、`seven_day_opus`、`seven_day_sonnet`、`monthly` は通常の意味のままで、それ以外の ID はアカウント全体に適用されます。
 コマンドが失敗したり別のものを出力したりした場合、行は最後の読み取り結果をその経過時間とともに保ち、ゼロにはしません。
 
+### 会社のプロキシ経由の Claude Code {#claude-code-behind-a-company-proxy}
+
+ご自身の Claude Code の設定ファイル `~/.claude/settings.json` の `env` でプロキシや認証局を設定していると、Infinitary が Claude で実行する作業もそれを使います。
+Infinitary が読み取るのは `HTTPS_PROXY`、`HTTP_PROXY`、`NO_PROXY`、`NODE_EXTRA_CA_CERTS` で、変更は次に Claude が起動したときに反映されます。
+作業を実行する各コンピューターは、そのコンピューターにある設定ファイルを使います。
+一部の利用枠の読み取りなど、Infinitary 自身のリクエストはこのプロキシを通りません。
+
 ## 組織を経由する Amazon Bedrock {#amazon-bedrock-through-your-organization}
 
 Amazon Bedrock を追加すると、Infinitary はリクエストの送り先を尋ねます：**AWS に直接** か **組織のアドレス** です。
@@ -407,6 +414,7 @@ Tab キーで各スイッチに移動し、Space キーでオンとオフを切�
 一覧の下の **検索サービスを追加** には、自分の API キーで支払う検索サービスとして **Brave Search** と **自分のキーで Exa** があります。
 どちらかを選び、API キーを貼り付けて **追加** を選びます。欄にキーが表示されることはなく、Escape で取り消せます。
 Infinitary はキーを [シークレット](/ja/secrets/) に保管し、検索のたびにそのサービスにだけ送ります。
+キーがすでにシークレットにある場合は、代わりに一等航海士に[サービスへ渡す](/ja/secrets/#when-another-service-needs-one)よう頼みます。
 サービスは一覧のプランのあと、Exa Free の前に、専用のスイッチ付きで表示されます。
 サービスがキーを拒否すると、その行にそう表示されます。サービスを削除してから、使えるキーでもう一度追加してください。
 サービスを削除するには、その行の **削除** を選び、**サービスを削除** を選びます。Infinitary はそのキーを忘れます。

@@ -1,8 +1,9 @@
 import type { CardPlace } from "@shared/cardPlace";
 import { type Card, isStoryNote } from "@shared/cards";
 import { currentCheckStatus } from "@shared/checkSnapshot";
-import { currentChange, mergingClose } from "../storage/changeProjection";
+import { currentChange, currentReceipt, mergingClose } from "../storage/changeProjection";
 import type { MergeAuthorization, TaskRecord } from "../storage/taskRecords";
+import { closeLineOf } from "../tasks/taskCloses";
 import { TaskService } from "../tasks/taskService";
 import type { CardService } from "./cardService";
 import type { CrewSupervisorOptions } from "./crewSupervisorOptions";
@@ -10,7 +11,12 @@ import type { HeldMergeFact } from "./heldMergeWake";
 import { candidateHead, standingApprovals, standingAuthorization } from "./mergeAuthorization";
 import { endedByNewWork } from "./replacedApprovals";
 import { storyNoteMergeReceipt } from "./settleCardFacts";
-import { contributionStatusLine, hasMergeLine, receiptMergedLine } from "./settleWords";
+import {
+  contributionStatusLine,
+  hasMergeLine,
+  mergedWithoutClick,
+  receiptMergedLine,
+} from "./settleWords";
 import { taskContributesUpstream } from "./workShape";
 
 /** A story note held off the stack for its task's merge (INF-2533). */
@@ -134,9 +140,29 @@ export class StoryNoteReads {
     return receiptMergedLine(
       record,
       { ...merge, at: merge.at },
-      this.mergingClose(record),
+      this.mergingCloseOf(record),
       card.id,
     );
+  }
+
+  /**
+   * The close that merged, or undefined while the task is open and after a
+   * close that merged nothing: a merge that kept its task open still says so
+   * after such a close.
+   */
+  private mergingCloseOf(record: TaskRecord): { actor?: string; sentence?: string } | undefined {
+    if (!TaskService.isClosed(record) || !mergingClose(record.closedReason)) return undefined;
+    const key = `${record.id}:${record.closedAt}`;
+    const known = this.closes.get(key);
+    if (known) return known;
+    const event = closeLineOf(this.host.options.tasks.timeline(record.id), record);
+    const sentence = event?.data?.closingSentence;
+    const close = {
+      ...(event?.actor ? { actor: event.actor } : {}),
+      ...(typeof sentence === "string" ? { sentence } : {}),
+    };
+    this.closes.set(key, close);
+    return close;
   }
 
   /**
@@ -158,35 +184,44 @@ export class StoryNoteReads {
       return undefined;
     const merge = storyNoteMergeReceipt(record, card);
     if (merge?.at == null || merge.by === "captain") return undefined;
-    if (this.mergingClose(record)?.actor === "captain") return undefined;
+    if (this.mergingCloseOf(record)?.actor === "captain") return undefined;
     return merge.at;
   }
 
   /**
-   * The close that merged the task, with who closed it and the first
-   * mate's closing sentence. Only that close adds to the merged line: a
-   * merge that kept its task open still says so after a later close that
-   * merged nothing.
+   * When the task's change merged leaving no note (docs/card-authoring.md,
+   * "Merge notes turned off"): its repository's merge notes were off as the
+   * merge was recorded, and neither the receipt nor the close names the
+   * captain's click. A release and a contribution to someone else's project
+   * keep their notes.
    */
-  private mergingClose(record: TaskRecord): { actor?: string; sentence?: string } | undefined {
-    if (!TaskService.isClosed(record) || !mergingClose(record.closedReason)) return undefined;
-    const key = `${record.id}:${record.closedAt}`;
-    let close = this.closes.get(key);
-    if (!close) {
-      const event = this.host.options.tasks
-        .timeline(record.id)
-        .findLast(
-          (item) =>
-            item.data?.status === record.status && item.data?.reason === record.closedReason,
-        );
-      const sentence = event?.data?.closingSentence;
-      close = {
-        ...(event?.actor ? { actor: event.actor } : {}),
-        ...(typeof sentence === "string" ? { sentence } : {}),
-      };
-      this.closes.set(key, close);
-    }
-    return close;
+  quietMergeAt(taskId: string): number | undefined {
+    const record = this.host.options.tasks.get(taskId);
+    const receipt = record ? currentReceipt(record) : undefined;
+    if (!record || receipt?.outcome !== "merged" || !receipt.quiet || receipt.at === null)
+      return undefined;
+    if (record.closedReason === "released") return undefined;
+    if (
+      taskContributesUpstream(
+        record,
+        record.repoId ? this.host.options.repos.get(record.repoId) : undefined,
+      )
+    )
+      return undefined;
+    return mergedWithoutClick(receipt, this.mergingCloseOf(record)) ? receipt.at : undefined;
+  }
+
+  /**
+   * Whether a story note never yet shown closes unshown: its merge left no
+   * note, and its crewmate's latest report does not name it as what the
+   * captain must read.
+   */
+  closesUnshown(card: Card): boolean {
+    if (!card.taskId || !isStoryNote(card)) return false;
+    if (this.quietMergeAt(card.taskId) === undefined) return false;
+    if (this.mergedLineOf(card) === undefined) return false;
+    const report = this.host.options.tasks.lastReportEntries(card.taskId).at(-1);
+    return report?.declared.waitingOnCaptain?.cardId !== card.id;
   }
 
   /**

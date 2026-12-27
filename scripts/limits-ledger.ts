@@ -6,6 +6,14 @@ const physical = (way: string): LimitEntry => ({ rests: "physical limit", way })
 
 /** Each limit that rests on a fact, consent or a physical limit, by file, with its way out. */
 export const LIMITS: Record<string, Record<string, LimitEntry>> = {
+  // A task browser's guard opens each connection to a local server with one
+  // line of a secret, a port and an address, under 100 bytes in all
+  // (docs/task-browser.md, "Where a page may go").
+  "src/core/browser/localDialProcess.ts": {
+    ORDER_MAX_BYTES: physical(
+      "the helper cuts a caller that sent 512 bytes without ending its line, so a stranger's connection cannot fill its memory; the guard's own line never reaches it",
+    ),
+  },
   // A person's hooks cross the connection with each prompt and their kept
   // copies travel in the personal set (docs/hooks.md); the list and each
   // copy stay inside one message and one set.
@@ -30,6 +38,21 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
   "src/core/workspace/heldReads.ts": {
     FOLDER_READ_LIMIT_MS: physical(
       "a folder still being read is left out and named in the answer, which says macOS is most likely asking on that Mac's screen; someone answers there, on Screen Sharing or with Full Disk Access, and the first mate asks again",
+    ),
+  },
+  // Links that stay inside a project can lead to more folders than it holds,
+  // so reads that each finish may still never end (docs/delivery-rigor.md,
+  // "Why instruction first").
+  "src/core/session/insideReads.ts": {
+    INSIDE_READS_LIMIT_MS: physical(
+      "the conversation opens with what was read, the crewmate is told to read the rest itself and the task's timeline names where the reads stopped; the next open reads them again",
+    ),
+  },
+  // Windows' process service can hang, and a run that let the work folder go
+  // waits for it (docs/helper/a-start-windows-holds-back.md).
+  "src/core/helper/windowsCopy.ts": {
+    OUTSIDE_TASK_LIMIT_MS: outside(
+      "the launcher is ended and the caller goes on: a run that ends does end, and the task's repeat starts the work within a minute; a start Windows holds back reads held, with Try again",
     ),
   },
   // A voice pass on a graphics card takes seconds; one on Microsoft's software
@@ -74,6 +97,16 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
     ),
     SEARCH_LINE_MAX_CHARS: physical(
       "a matching line shows its first 200 characters; the first mate reads the file for the whole line",
+    ),
+  },
+  // Each picture and sound block crosses into a card's own process as it is
+  // taken (docs/live-prototype-security.md, "Camera and microphone").
+  "src/shared/plugins/capture.ts": {
+    CAPTURE_MAX: physical(
+      "a card asking for a larger or faster picture as its ideal gets 1280 by 720 at 30 a second, and one that says exact or min gets the web's OverconstrainedError; the card asks for less",
+    ),
+    ID_MAX: physical(
+      "a longer id, name or value in a card's ask is refused as the web's TypeError; every id the app gives a card is shorter",
     ),
   },
   "src/core/hooks/hookRunner.ts": {
@@ -221,6 +254,20 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
       rests: "consent",
       way: "a shorter start is answered as no direction, with words to read the directions for the whole d: id; the whole id always names it",
     },
+  },
+  // INF-8383 part 1's text search: 16 words and 10 rows are the plan's; a search or a crewmate's start
+  // waits for the index step the record process is on.
+  "src/core/storage/taskSearchIndex.ts": {
+    TASK_SEARCH_STEP_MAX_CHARS: physical("the next step goes on where this one stopped"),
+  },
+  "src/core/storage/taskSearchParts.ts": {
+    TASK_SEARCH_PART_MAX_CHARS: physical("a by-key read serves the whole part; title and goal stay whole"),
+  },
+  "src/core/storage/taskSearchWords.ts": {
+    TASK_SEARCH_MAX_WORDS: { rests: "consent", way: "other words find more; the title and goal match reads every word" },
+  },
+  "src/core/storage/taskSelection.ts": {
+    TASK_SEARCH_MIN_ROWS: { rests: "consent", way: "next reads the later word matches" },
   },
   // INF-10079's approved plan, part 2: a Codex crewmate's web search answers "up to ten sources".
   "src/core/pi/codexSearch.ts": {
@@ -432,6 +479,11 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
       "Automic Vault holds at most 1 MiB per secret; a larger value arrives unticked as too large and stays where it is",
     ),
   },
+  "src/core/secrets/keyPlaces.ts": {
+    SETTING_MAX: physical(
+      "a longer name, field or setting is refused as not valid; no service's address or client ID comes near it",
+    ),
+  },
   "src/core/secrets/bringJson.ts": {
     JSON_DEPTH_MAX: physical("invalid source; ask the tool for a flat object with the names to keep"),
   },
@@ -488,6 +540,11 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
       rests: "consent",
       way: "the client stops the command; the crewmate starts it again with a fresh limit",
     },
+  },
+  "src/core/claude/claudeRollingSession.ts": {
+    DISPOSE_LIMIT_MS: physical(
+      "a client that has not gone by then is stopped outright, so a quit goes on; a background task whose end it never said is told as one the app does not know the end of, with where its output is",
+    ),
   },
   // Each file is read whole beside its clean twin and again before it is let go, for the blocks it gives back.
   "src/core/workspace/sharedFiles.ts": {
@@ -610,6 +667,11 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
     CALLS_CEILING: record(
       "past nine tenths of the limit the host names, a task's call is refused in words saying when calls return; the start of the project's checks, merges and what the captain clicks still go",
     ),
+    // The captain approved INF-18500's plan, whose pace aims no higher than the 5,000 an hour `gh` stops at
+    // (docs/forge.md, "The pace of the watches").
+    ROUND_LIMIT: record(
+      "past four fifths of it on GitHub the run and check watches read every 5 minutes; they go on until the host's own limit is spent, then from its reset, and a crewmate's own read is never held by it",
+    ),
   },
   "src/core/forge/storyMap.ts": {
     UNPACKED_MAX: physical(
@@ -688,6 +750,18 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
     MAX_GIF_DEMO_BYTES: physical("refused in words naming 8 MB; shorten it or make it smaller"),
     MAX_CODES: outside("none needed: the GIF format's own bound"),
   },
+  "src/core/helper/unaskedStop.ts": {
+    // The approved plan for unasked stops: "the third within an hour stays stopped".
+    UNASKED_STOP_LIMIT: {
+      rests: "consent",
+      way: "the first mate's run stays stopped, and its window and `infinitary status` say why; opening Infinitary or Start it here starts it, and the count starts anew",
+    },
+  },
+  "src/core/orchestrator/unaskedStopNotice.ts": {
+    NAMED_MAX: physical(
+      "the notice to the first mate says how many more turns or jobs it left out; each owner still hears of its own",
+    ),
+  },
   "src/core/helper/route.ts": {
     SOCKET_PATH_MAX_BYTES: outside("refused (no-socket); the folder is made under /tmp to fit"),
   },
@@ -719,6 +793,9 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
   "src/shared/discord.ts": {
     DISCORD_MESSAGE_MAX: outside("the crew splits longer words into several messages"),
     DISCORD_READ_MAX: outside("the crew reads further with before, after or around"),
+  },
+  "src/core/integrations/providers/mcp/ownAppPlace.ts": {
+    CLIENT_ID_MAX: physical("the saved sign-in holds no longer client ID; the refusal asks for the app's own"),
   },
   "src/core/integrations/providers/mcp/store.ts": {
     SCOPE_MAX: outside(
@@ -794,6 +871,13 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
       "read again at the largest page that fits; refused in words naming per_page, one item or a narrower path",
     ),
   },
+  // INF-6664's approved plan set 12 rows; the rows longest without a look come first, so the next beat carries the rest.
+  "src/core/orchestrator/heartbeatHandoffs.ts": {
+    STANDING_ROW_CAP: {
+      rests: "consent",
+      way: "the rest are counted as more, stay due and come on the next beat; each task's record holds them (tasks by key); raise the number in a change that says why",
+    },
+  },
   "src/core/orchestrator/scheduleTimes.ts": {
     MISSED_COUNT_CAP: physical("none in practice: a longer gap reads as 10,000 missed"),
   },
@@ -801,13 +885,6 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
     FIRSTMATE_MAX_OUTPUT_TOKENS: record("the turn fails in words naming the 8192-token limit"),
     FIRSTMATE_MAX_MODEL_TURNS: physical("the turn ends saying it stopped after 40 model requests"),
     CLASSIFIER_MAX_OUTPUT_TOKENS: physical("a cut-short answer is still read for its option word"),
-  },
-  // INF-6664's approved plan set 12 rows; the captain's review choice puts rows marked new first, then oldest first.
-  "src/core/orchestrator/standingWork.ts": {
-    STANDING_ROW_CAP: {
-      rests: "consent",
-      way: "the rest are counted as more; each task's record holds them (tasks by key); raise the number in a change that says why",
-    },
   },
   "src/core/orchestrator/workflowEvidence.ts": {
     SHORT_READ_MAX_CHARS: physical("jobs past it are left out; the answer counts how many"),
@@ -850,6 +927,16 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
   "src/core/pi/validationEvidence.ts": {
     MAX_VALIDATION_TEXT_BYTES: physical(
       "refused in words naming the measured byte count and 1 MB limit; keep smaller excerpts or fewer text files",
+    ),
+  },
+  "src/core/forge/authorStory.ts": {
+    AUTHOR_STORY_MAX_CHARS: physical(
+      "a longer description is read as holding no story, and the card stays as it is; its pull request page holds it whole",
+    ),
+  },
+  "src/core/orchestrator/theirStory.ts": {
+    MEDIA_MAX: physical(
+      "a story's later pictures show as their words; its pull request page shows them all",
     ),
   },
   "src/core/pi/cardImages.ts": {
@@ -922,6 +1009,26 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
     ),
     PROGRAM_NAME_MAX: physical(
       "a program's file name past 200 characters is cut on the task's line; the program is stopped the same way",
+    ),
+  },
+  // A program held behind another's question is told by its stack alone (docs/macos-privacy.md).
+  "src/core/privacy/heldInOpen.ts": {
+    LOOKS_MIN: physical(
+      "a stack read with under 10 looks says nothing, so a program not told yet stays untold and a told wait is looked at again",
+    ),
+    READ_LIMIT_MS: physical(
+      "a stack read past a minute is given up and says nothing: a program not told yet stays untold and a told wait is looked at again",
+    ),
+  },
+  "src/core/privacy/questionWatch.ts": {
+    PRIVACY_WAITS_MAX: physical(
+      "one reading carries 50 waits, those macOS still holds first; an ended one left out closes its line as no longer heard",
+    ),
+    PROGRAM_NAME_MAX: physical(
+      "a program's file name past 200 characters is cut on the task's line; the program is held and stopped the same way",
+    ),
+    STILL_HELD_CHECK_MAX_MS: physical(
+      "looks at a program held behind a question grow no further apart than two minutes, so its line closes within about that of its going on",
     ),
   },
   "src/core/program/programRunner.ts": {
@@ -1238,6 +1345,9 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
     ),
   },
   "src/shared/cardNotes.ts": {
+    NOTE_KEY_MAX: physical(
+      "a block with a longer one is no place of its own, so words selected in it take their note on the whole card, whose key is cut to this length",
+    ),
     NOTE_LINE_POINTS_MAX: physical("a longer line is thinned evenly as it is drawn; its start and end are kept"),
     NOTE_PLACE_LINES_MAX: physical("refused as an invalid note; the window writes one line to a note"),
   },
@@ -1316,6 +1426,11 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
     GITHUB_ISSUE_TITLE_MAX: outside("GitHub's issue title limit; refused in words: shorten the title"),
     GITHUB_ISSUE_BODY_MAX: outside(
       "GitHub's issue body limit; the earliest steps go first, then refused in words: shorten it",
+    ),
+  },
+  "src/core/listings/shareGitHub.ts": {
+    PAGES_MAX: physical(
+      "GitHub holds at most 2,500 comments on a pull request, and the only other list read is one listing branch's own pull requests; a list past 5,000 entries is read no further",
     ),
   },
   "src/shared/crewTranscript.ts": {
@@ -1536,6 +1651,11 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
     SSH_MESSAGE_MAX_BYTES: physical("a longer line ends the SSH session; the app's own lines stay short"),
   },
   "src/shared/taskBrowser.ts": {
+    // The approved plan for pictures on a phone caps them at ten a second.
+    TASK_BROWSER_PICTURE_GAP_MIN_MS: {
+      rests: "consent",
+      way: "a watch asking for less than 100 ms is refused as an invalid request; one that names no options gets every picture of the stream",
+    },
     TASK_BROWSER_PAGE_MIN: physical("the view's room is clamped up to it; the page lays out there"),
     TASK_BROWSER_PAGE_MAX: physical("the view's room is clamped down to it; the page lays out there"),
     TASK_BROWSER_DIALOG_TEXT_MAX: physical("the view shows a message's first 4,000 characters, and its answer field takes no more"),
@@ -1622,6 +1742,15 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
     ),
     MAX_LAUNCHED: physical(
       "the oldest program's name is forgotten; a hold or stop in its task is still told, as one of its programs",
+    ),
+    // Half of the limit already set around the session, so systemd-oomd judges the
+    // crew's group while it still counts its memory as scanned: 25% where Ubuntu sets 50% (docs/helper/memory-guard.md).
+    OOMD_LIMIT_SHARE: outside(
+      "systemd stops one crew program instead of the app; its crewmate is told and can run it again",
+    ),
+    // systemd-oomd's own default, read only when a watched group names no limit of its own.
+    OOMD_DEFAULT_LIMIT: outside(
+      "a computer that sets its own limit is read from systemd, and the crew's limit follows it",
     ),
   },
   "src/core/placed/crewMemory.ts": {

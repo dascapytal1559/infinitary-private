@@ -49,6 +49,7 @@ import { pressQueuedNote } from "../../cards/annotationBridge";
 import { answersLine } from "../../cards/answersLine";
 import { bridgeActionIds } from "../../cards/bridgeActions";
 import { CardAttachment } from "../../cards/CardAttachment";
+import { CardCapture, useCardCaptureShown } from "../../cards/CardCapture";
 import { CardFiles } from "../../cards/CardFiles";
 import { CardRefusedLink } from "../../cards/CardRefusedLink";
 import { CardSound } from "../../cards/CardSound";
@@ -88,6 +89,7 @@ import { focusWithRing } from "../../design/focus";
 import { AdminStep, terminalSource } from "../../devices/AdminStep";
 import { useConnectionNoticeCovers } from "../../devices/RemoteControl";
 import { changesOff, changesOffWords, doneThereWords, isView } from "../../devices/viewWords";
+import { isCardOverlayPage } from "../../overlay/overlayPage";
 import type { CardKindContribution } from "../../plugins/contributions";
 import { startFirstmateMove } from "../../settings/firstmateMove";
 import { settingsPlaceWords } from "../../settings/placeWords";
@@ -299,6 +301,7 @@ export function StackedCard({
     if (!active) stopCardSound(card.id);
     return () => stopCardSound(card.id);
   }, [active, card.id]);
+  const capturing = useCardCaptureShown(card.id);
   // Initial thread history decides the width the body is born at.
   const threadLoaded = useShellStore((s) => s.threadsLoaded[card.id] === true);
   const bodyPending = cardTakesReplies(card) && !threadLoaded;
@@ -676,7 +679,8 @@ export function StackedCard({
                 note={
                   noticeCovers
                     ? undefined
-                    : (offWords ?? (filesFirst ? pendingReplyWords : noteWords?.restWords))
+                    : (offWords ??
+                      (filesFirst ? pendingReplyWords : noteWords?.restWords || undefined))
                 }
                 aria-description={offWords ?? undefined}
                 onClick={(event) => {
@@ -949,6 +953,7 @@ export function StackedCard({
             ? { node: <RiskChart risk={risk} />, width: riskChartBox().width, ref: asideRef }
             : undefined
         }
+        capture={capturing ? <CardCapture cardId={card.id} /> : undefined}
         attachment={
           !bare &&
           (error ||
@@ -1064,6 +1069,9 @@ export function StackedCard({
             // script must not be able to merge its own PR at mount.
             declaredActionIds={bridgeActionIds(card.actions)}
             {...openCardGrant(card)}
+            // Offered to a prepared body from its birth, since it is promoted in place and keeps
+            // its frame's controller; until then `active` keeps it from asking.
+            capture={{ cardId: card.id, asks: !card.ended && !isCardOverlayPage() }}
             width={size}
             maximized={maximized}
             marks={marks}
@@ -1189,7 +1197,7 @@ function AnswerDone({ done }: { done: NonNullable<Card["answerDone"]> }) {
         pending={busy}
         data-answer-done-control=""
         {...doneKeys}
-        note={done.restWords}
+        note={done.restWords || undefined}
         onClick={() => {
           setBusy(true);
           void window.infinitary.task

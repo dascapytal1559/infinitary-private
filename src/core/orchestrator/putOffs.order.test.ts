@@ -5,11 +5,14 @@
  * carried no put-off card's choice or reply, or news no steer sent (a job's
  * end, a batch's word) starts - and never again after that while the card
  * stays kept; the put-off choices reaching the task, a reply under such a
- * card, the crewmate's plain reports, a standing notice and a turn the host
- * only resumes move nothing, and nothing before the click counts.
+ * card, the crewmate's plain reports, a standing notice, a quiet look, a new
+ * conversation's reason and a turn the host only resumes move nothing, and
+ * nothing before the click counts. The look and the reason come from outside
+ * report #2004: a turn that reads only a look, a new conversation's reason
+ * beside it, leaves the task as it was.
  *
  * A bounded check: every order of up to three events after the clicks, from
- * eleven kinds, each with and without a steer and a check-back before the
+ * thirteen kinds, each with and without a steer and a check-back before the
  * clicks, for a task with two cards put off together, run on the real
  * put-off store, task record, lane and card store; every lane row goes out
  * the way a turn takes it (`PutOffs.noteRowsOut`), and each steer is
@@ -37,6 +40,8 @@ const KINDS = [
   "notice",
   "second-choice",
   "reply",
+  "look",
+  "restart",
 ] as const;
 type Kind = (typeof KINDS)[number];
 
@@ -159,47 +164,20 @@ describe("a put-off holds its task until the task's first move of its own (#346)
                 at: now,
                 task: task.id,
               });
-            }
-            // Both choices reach the task a moment after the clicks, in one turn.
-            now += 1;
-            steers(task.id, [
-              { cardId, actor: "captain" },
-              { cardId: secondId, actor: "captain" },
-            ]);
-            expect(putOffs.witness(task.id)).toBe("word");
-
-            let moved = false;
-            for (const kind of order) {
-              now += 60_000;
-              if (kind === "choice") steer(task.id, cardId, "captain");
-              if (kind === "second-choice") steer(task.id, secondId, "captain");
-              if (kind === "reply") steers(task.id, [{ cardId, actor: "captain", reply: true }]);
-              if (kind === "steer") steer(task.id, null, "firstmate");
-              if (kind === "other-card") steer(task.id, `other-${n}`, "captain");
-              if (kind === "check-back") report(task.id, true);
-              if (kind === "report") report(task.id, false);
-              if (kind === "job-end")
-                wake(task.id, {
-                  facts: {
-                    kind: "job-exit",
-                    to: "crewmate",
-                    jobId: `job-${n}`,
-                    command: "pnpm test:unit",
-                    exitCode: 1,
-                    durationMs: 60_000,
-                    tail: "FAIL",
-                  },
-                });
-              if (kind === "batch") wake(task.id, "Your change went back from its batch.");
-              if (kind === "notice")
-                wake(task.id, {
-                  facts: {
-                    kind: "review-from-card",
-                    task: { id: task.id, key: task.key, title: task.title },
-                  },
-                });
               if (kind === "resumed")
                 wake(task.id, { facts: { kind: "turn-resumed", stopped: "quit" } });
+              if (kind === "look")
+                wake(task.id, { facts: { kind: "quiet-look", wait: { kind: "checks" } } });
+              if (kind === "restart")
+                wake(task.id, {
+                  facts: {
+                    kind: "conversation-restart",
+                    restart: { from: "/tmp/earlier.jsonl", changed: "context" },
+                    taskKey: task.key,
+                    // Both shapes a restart is saved in, in turn.
+                    ...(n % 2 === 0 ? { carriesOn: true as const } : {}),
+                  },
+                });
               moved ||= OWN.has(kind);
               const read = putOffs.witness(task.id);
               if (read !== (moved ? undefined : "word"))
@@ -214,7 +192,7 @@ describe("a put-off holds its task until the task's first move of its own (#346)
     } finally {
       db.close();
     }
-    // 1 + 11 + 121 + 1331 orders, with and without the moves before the click.
-    expect(cases).toBe(2 * 1464);
+    // 1 + 13 + 169 + 2197 orders, with and without the moves before the click.
+    expect(cases).toBe(2 * 2380);
   }, 120_000);
 });

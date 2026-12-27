@@ -53,7 +53,7 @@ Until it is made, Infinitary's work is read where it is, in Firstmate 3000's fol
 | `home-reach.json` | Whether the home is in reach of this computer's work, written by the work on each change of its contact (`writeHomeReach`, `src/core/standby/takeOver.ts`), so a window the home cut while Can control is off still knows when to offer Take over (`docs/view.md`, "A computer that cannot control") |
 | `left.json` | The home that removed it, which `status` says while the removal has not finished or unmerged work is kept; it goes once nothing is kept |
 | `running.lock` | The process that works from the folder now |
-| `run-note.json` | That the run working from the folder now has not stopped in order yet, written when it takes `running.lock` and removed when its stop begins; one left behind tells the next run that the last one ended unexpectedly (`RunNote`, `src/core/runNote.ts`; `docs/inbox.md`, "A turn the app stops under twice") |
+| `run-note.json` | That the run working from the folder now has not stopped in order yet, written when it takes `running.lock` and removed when its stop begins; one left behind tells the next run that the last one ended unexpectedly, and either way its run stays named in `last-run.json` (`RunNote`, `src/core/runNote.ts`; `docs/inbox.md`, "A turn the app stops under twice") |
 | `tasks/<task>/` | One crewmate conversation the home opened here (below), written by `PlacedTasks` (`src/core/helper/placedTasks.ts`), the one writer of `tasks/` |
 | `kept-files/<task key>/` | A closed task's working files kept apart while its home keeps them longer than a week, with `index.json` and each task's `.kept.json`, written by `KeptFilesStore` (`src/core/tasks/keptFilesStore.ts`), its one writer (below, "Kept working files") |
 | `repos/` | One bare clone per project the home gave it work in, from where the project lives (below, "Its working copies") |
@@ -339,7 +339,10 @@ It needs no administrator.").
 It starts at their sign-in, and the join runs it at once (`schtasks /Run`).
 Task Scheduler's own restart on failure does not start a program that ended again, so the task also repeats every minute with no end (`WORK_TASK_AGAIN`), and Task Scheduler starts nothing while its run still goes (`IgnoreNew`): a run that crashed, or ended with 75 for an update, starts again within a minute, and only while that user is signed in, since its session is the task's only one.
 Nothing on Windows signals the run, so a stop is asked by writing `run-stop.json` in the data folder, which the run reads as soon as the system tells it of the file and every ten seconds besides, since a Mac can drop a change without a word, or once a second where it cannot (`requestRunStop`, `watchRunStop`): taking the task away deletes it (`schtasks /Delete`) and then asks the run to stop, and a pause turns the task off before it asks, so its next minute starts nothing.
-Whether it runs is whether Task Scheduler still holds the task (`schtasks /Query`).
+Whether it runs is whether a run holds the work folder,
+never that Task Scheduler took a start or lists the task,
+which it answers the same for a start it holds back;
+the app then starts the work itself until Windows does again (`docs/helper/a-start-windows-holds-back.md`).
 The repeat starts the run whatever the folder holds, where launchd starts it only while `home.json` is there and systemd only while its condition holds, so a run that finds no home joined and no removal to finish takes the task away itself (`stopUnjoinedTask`), as after a removal whose `schtasks /Delete` failed.
 Before the work mode does anything, it gives its data folder the owner-only access list the window gives its own (`keepDataFolderPrivate`, `docs/windows-private-files.md`), and refuses a folder that cannot be kept private, and it uses the Git for Windows the window chose, whose `git.exe` it finds and whose Git Bash runs a crewmate's commands and a task's stops (`configureWindowsGit`, `docs/windows.md`, "Git for Windows").
 Electron's main process on Windows ends its standard input at once, so the work mode reads what a person types or pipes, such as the join's typed yes, from the input handle itself (`windowsStdin`, `src/main/windowsStdin.ts`): off the main thread and only while a reader asks for more, since a read at a console waits for the person's next Enter.
@@ -603,7 +606,19 @@ With no background here it answers `{ restarts: false }` and goes on, since noth
 Asked while an update, a download or a source build runs here, it answers `{ busy }` and nothing ends.
 
 A home that reaches this computer over its own SSH starts the copy kept here as `work restart --from-home --home <pin> --device <id>` instead, which needs nothing of the run, so it works when the run is stuck (`restartFromHome`, `src/core/helper/fromHome.ts`).
-It checks the folder runs work for that home as that computer (`not-joined`, `other-home`), then has the background restart the run (`restartInBackground`, `src/core/helper/background.ts`): launchd boots the agent out, which stops the run and forces a stop that hangs, and bootstraps it again once it let the label go; systemd restarts the unit, whose `TimeoutStopSec` forces a stop that hangs; on Windows the run is asked to stop and the task's repeat starts it again.
+It checks the folder runs work for that home as that computer (`not-joined`,
+`other-home`),
+then has the background restart the run (`restartInBackground`,
+`src/core/helper/background.ts`):
+launchd boots the agent out,
+which stops the run and forces a stop that hangs,
+and bootstraps it again once it let the label go;
+systemd restarts the unit,
+whose `TimeoutStopSec` forces a stop that hangs;
+on Windows the run is asked to stop,
+and a keeper,
+or else the task's repeat,
+starts it again (`docs/helper/a-start-windows-holds-back.md`).
 It answers `restarted`, or refuses `not-set-up` with no background here, `not-logged-in` when nobody is logged in as this user, or `failed` when the service manager refused.
 A copy from before the restart prints its usage and exits 2, which the home reads as one to update instead.
 
@@ -687,7 +702,15 @@ A copy under the other name whose work moves into the other spelling's data fold
 A route whose background starts only at the next login, or not at all, keeps no trial either: the new copy could not reach the home within the wait, so the trial and what was set aside go and the new copy stays.
 A Windows PC's own copy keeps a trial as the other routes do, with its Task Scheduler entry's XML file and `installed.json` set aside (above, "A Windows PC's own copy").
 Task Scheduler gives no session of its own to a program its task started, so its watcher is a Windows PowerShell script started through `Win32_Process.Create`, outside the task, after the old run ended (`startOutsideTask`, `windowsWatcherScript`).
-Going back turns the entry off, asks the new run to stop (`run-stop.json`), stops what still runs from the new copy's folder, puts the XML file and `installed.json` back, registers and runs the entry again (`schtasks /Create /XML /F`, then `/Run`), and takes the new copy's folder away; the run started then says `failedUpdate`.
+Going back turns the entry off,
+asks the new run to stop (`run-stop.json`),
+stops what still runs from the new copy's folder,
+puts the XML file and `installed.json` back,
+registers and runs the entry again (`schtasks /Create /XML /F`,
+then `/Run`),
+and takes the new copy's folder away;
+the run started then says `failedUpdate`,
+unless Windows never started the new copy (`docs/helper/a-start-windows-holds-back.md`).
 
 ### A kept copy that loses its sandbox
 
@@ -798,7 +821,7 @@ The published startup entry also carries `startup: true` and a name in the homeâ
 Viewers use the marker to translate that name locally, leaving other disk names unchanged.
 The existing mount walk identifies the startup root (including the Macâ€™s data volume and Windows system drive) and recognizes disk names under `/Volumes` on a Mac and per-user media folders on Linux.
 It never adds a probe: an unwatched startup disk, any other Windows drive letter or an arbitrary mount folder supplies no entry.
-A panel is handed installed memory, that figure, Mac pressure and known disks, not the raw memory counts (`docs/personal-panels.md`).
+A panel is handed installed memory, that figure, Mac pressure, known disks and graphics use, not the raw memory counts (`docs/personal-panels.md`).
 A failed refresh retains its refusal in memory, so a cached reader sees the same unknown reason as the reader that requested it.
 An expired refusal or observation reads stale; no raw history is kept.
 In this fork, each fresh reading the feed publishes also reaches `ComputerReadings` (`src/core/placed/computerReadings.ts`), which keeps one row per computer per minute for a week, published as `v_computer_readings_v1` (FORK.md, "A week of each computer's readings").
@@ -852,7 +875,7 @@ on a Mac each also carries `heldBytes`,
 what its programs hold with graphics and compressed memory included,
 which every reader takes over resident bytes ([Heavy runs](heavy-runs.md),
 "What a program holds").
-An absent field is an older computer; `unknown` is a failed process-table read, never zero use.
+An absent field is an older computer, except [graphics use](helper/graphics-use.md); `unknown` is a failed process-table read, never zero use.
 Process identifiers, arguments, paths, usernames and environments never cross the connection.
 `ProcessRoots` owns explicit process roots registered by every shell job, including a synchronous one, every coding Claude client and every Antigravity crewmate's program.
 `ProcessAttribution` walks parent links and registered groups, retaining observed ownership across reparenting only while the process birth stamp is unchanged.
@@ -869,7 +892,10 @@ A process missing from the first reading that was born earlier, or whose birth c
 Processes that ended between the two readings are not counted.
 Resident bytes sum RSS, so shared pages can appear in more than one process; neither they nor held bytes are unique physical memory or the placement memory figure.
 A tied simulator's programs are the exception, counted by physical footprint, as "A task's machines" says.
-A Mac reads its table with `ps` and each program's footprint from the kernel (`src/core/placed/macFootprints.ts`), and Windows with its own process list (`src/core/placed/windowsProcesses.ts`).
+A Mac reads its table with `ps`,
+each program's footprint from the kernel (`src/core/placed/macFootprints.ts`) and its graphics time from the chip's driver,
+in a process apart (`src/core/placed/graphicsReader.ts`),
+and Windows with its own process list (`src/core/placed/windowsProcesses.ts`).
 Linux starts no ps: one synchronous pass over `/proc` on a thread of its own reads each process's `stat`, `statm` and `cwd` link (`src/core/placed/linuxProcesses.ts`), so the pass takes as long as the files do, whatever the helper's main thread is doing; a read on the main thread would wait for a turn of that thread at every file, which on a busy helper stretches a listing of 800 processes to tens of seconds.
 It reads one file at a time, so a large process table cannot exhaust open file descriptors, and leaves out a process that exits during the pass or whose `stat` it cannot parse.
 Each row keeps ps's meanings: parent, group and state from `stat`, resident pages from `statm` (as ps reads them) at the host's `PAGESIZE`, and cumulative processor ticks and the birth tick from `stat`, using the host's `CLK_TCK`, rather than the whole-second TIME that Linux ps reports; without `CLK_TCK` processor use and birth time are unknown, and without `PAGESIZE` the reading is.
@@ -945,7 +971,11 @@ Its order shares the resource feed's cadence and is asked of every computer that
 On Linux, when memory and swap run out, the kernel's out-of-memory killer stops the process with the highest score; the app itself still stops nothing.
 Every program the app starts for a task starts at score 500 (`asTaskProgram`, `src/core/taskPrograms.ts`): a crewmate's shell commands and the first mate's own, a coding Claude client, an Antigravity crewmate's program, a hook and a task page's start, and everything each of them starts after.
 So the killer stops a runaway task program before the app's own processes and the desktop's, which run lower.
-`/bin/sh` raises its own score, then execs the program, so the program keeps its process number, signals, output and exit status; a score already higher is kept, and a `/proc` that refuses the write leaves the score as it was.
+`/bin/sh` raises its own score,
+then execs what comes next,
+the keeper (`docs/helper/leftover-parent.md`) or the program itself;
+a score already higher is kept,
+and a `/proc` that refuses the write leaves the score as it was.
 Raising one's own score needs no privilege and no systemd, so a container and WSL get it too.
 The first mate's own model client, git, installs and sign-in checks keep the app's score.
 The run and work services carry `OOMPolicy=continue`, so systemd keeps the app running once the killer stopped a task program, and whatever started that program sees it killed by a signal (status 137 in a shell).
@@ -966,7 +996,7 @@ infinitary.slice                          CPUWeight=20
 - **Which programs.**
   The same ones that start at score 500 above, through the same seam (`asTaskProgram`); the first mate's own shell commands go in a slice of their own.
   The app's own processes, the first mate's model client, git, installs and sign-in checks stay in the app's group.
-  `systemd-run` makes the scope, moves itself into it and execs the program, so the program keeps its process number, signals, output and exit status.
+  `systemd-run` makes the scope, moves itself into it and execs the keeper, so the keeper and every leftover it holds are in the scope too.
 - **Processor.**
   `infinitary.slice` runs at `CPUWeight=20` against the default 100 of its siblings, the app's own service and the desktop's session, Linux's counterpart of the Mac's below-the-UI clamp.
   A weight divides processor time only among siblings, so it sits on `infinitary.slice`, whose one child is the crew slice, which carries the same weight.
@@ -984,9 +1014,12 @@ infinitary.slice                          CPUWeight=20
   When the crew slice counts new `high` events while a task's programs stalled on memory for half a second or more, the crewmate hears that the system is slowing its programs, once per stretch of holding.
   Each writes one Activity line on the task (`CrewMemoryNotices`, `src/core/placed/crewMemoryNotices.ts`); the crewmate decides what to do, and the app stops, pauses and slows nothing itself.
 - **systemd-oomd.**
-  Where it runs (Ubuntu's `systemd-oomd` package watches each user's systemd), a stop under memory pressure falls on a task program's scope, under the crew slice, rather than on the app's own service.
-  There a held program's own stall counts toward the memory pressure of the person's systemd, so once that pressure outlasts systemd-oomd's window it stops the held program's scope, and the ceiling no longer holds it for minutes.
-  At a pressure limit far below the 50% Ubuntu ships, systemd-oomd can stop a second group about 15 seconds later, while the pressure still falls, and that one can be the app or the person's systemd itself.
+  Where it watches the person's session (Ubuntu's default),
+  it watches the crew slice too,
+  at half of that limit,
+  so a stop under memory pressure the crew causes falls on a task program's scope first;
+  [helper/memory-guard.md](helper/memory-guard.md) names the cases where it can still reach the app.
+  A program held at the ceiling is therefore stopped once its stall outlasts systemd-oomd's window, and the ceiling no longer holds it for minutes.
 - **Where it does not apply.**
   Without a user systemd (a container, WSL without systemd, a login with no user manager), without memory delegated to it, without `systemd-run`, or when systemd refuses the crew slice or a test scope at startup, every program starts as above with only its higher score, and the app logs which step was missing (`[crew-groups] off: <why>`).
   A systemd before 253 (Ubuntu 22.04's 249, Debian 12's 252) refuses `OOMPolicy` on a scope, so there the scopes start without it; that systemd already leaves a scope's other programs running after the kernel stops one.
@@ -1023,9 +1056,18 @@ The home's `CrewSupervisor` delegates adoption, reopen and lane recovery to `Cre
   A long command in the crewmate's shell is a background job here, and its end crosses as a request.
   Each job keeps a row in its task's folder while it runs (`jobs.json`, written by `PlacedTasks`, the one writer there), this computer's stop marks the row of each job it kills, and a job that exits keeps its row, with its exit, until the home answers that end.
   `SessionHost` sends each end under the job's own call id, by the rules the home keeps for its own jobs (`JobEnds`, `src/core/session/conversationRules.ts`), and forgets the row only once the home answers or refuses it; while the link is down the request waits and is asked again on each new connection, and an end left unanswered - this computer stopped, or the request's deadline withdrew it (below) - keeps its row; at the next start, before any conversation opens, every row left is sent the same way - an exit the home had not answered as that exit, and a job the last run's end cut off as an end saying it never exited (`interrupted`: `quit` when the stop killed it, `crash` when the run ended without one, so the command may have run on); an exit its crewmate's stop by id caused carries `stopped: owner`, sent only to a home that lists `job-stopped-by-owner`.
-  A stop before an answer asks again at the following start, and the home keeps each job's end once by its id, so its crewmate is told once and never waits for an exit that cannot come; a closed conversation's rows go untold.
-  A Claude crewmate's background work runs inside its own client, which ends with this computer's stop: each task the client lists as running keeps a row the same way while it is listed (`background_work_changed`'s `tasks`, which stay here while only the count crosses), the stop marks those rows as it ends the client, and the next start tells each the same way, by the id the model was given and the description it gave the task.
-  A task the client stops listing loses its row, since the client tells its own model how it ended, and a remote task, which does not run inside the client, never gets one.
+  A stop before an answer asks again at the following start,
+  and the home keeps each job's end once by its id and start,
+  so its crewmate is told once and never waits for an exit that cannot come;
+  a closed conversation's rows go untold.
+  A Claude crewmate's background work runs inside its own client,
+  which ends with this computer's stop:
+  each task the client lists as running keeps a row the same way until the client's model has heard its end (`background_work_changed`'s `tasks`,
+  which stay here while only the count crosses),
+  the stop marks those rows as it ends the client ([how each really ended](helper/how-client-tasks-ended.md)),
+  and the next start tells each the same way,
+  by the id the model was given and the description it gave the task.
+  A task loses its row once the client has told its own model how it ended, and a remote task, which does not run inside the client, never gets one.
   A client that ends while this computer runs on - the home lets go of it (`detach`, as its quit or restart does), a moved contract reopens the conversation, or the client stops by itself - ends every task it still listed: each row keeps that end and is sent at once the same way (`interrupted: client`), so the crewmate is told once and never waits on it, and a close tells nothing.
   A home before protocol 9.2 hears that end with no `interrupted`, as an exit by signal (`CLIENT_JOB_ENDS_SINCE`, `docs/contract.md`).
   The shell's commands, and the Claude or Antigravity client a crewmate runs here with everything it starts, run below the UI as the home's crewmates' do (`src/core/utilityQos.ts`), on a separate Mac too, so the services the person runs there answer before the crew's builds and tests.
@@ -1103,7 +1145,11 @@ The home's `CrewSupervisor` delegates adoption, reopen and lane recovery to `Cre
   Asked again for the prompt that started it, this Mac answers that turn's number and starts nothing.
 - **Closed** is for good: a closed conversation opens no more.
   A week after the task closes, the home asks `inf:session:clean-files` to remove its evidence and other leftovers here, unless live work holds them (`docs/task-retention.md`, "A closed task's leftover files").
-  When the task closes, the home asks `inf:session:clean-temp` to remove only the provisioned temporary folder, after this conversation is closed, and waits for the answer (`docs/task-retention.md`, "A task's temporary folder").
+  When the task closes,
+  the home asks `inf:session:clean-temp` to remove the temporary folder and the Antigravity program's own (`docs/helper/antigravity-store-goes.md`),
+  after this conversation is closed,
+  and waits for the answer (`docs/task-retention.md`,
+  "A task's temporary folder").
   A computer older than protocol 7.1 is not reported as cleaned.
   The conversation, card bodies and copies, and protocol state stay; an open conversation refuses cleanup.
 - **Words from outside.**
@@ -1115,7 +1161,11 @@ The home's `CrewSupervisor` delegates adoption, reopen and lane recovery to `Cre
   which this computer removes first,
   whatever the conversation is doing;
   one that stays is named in the answer (`docs/helper/outside-files-that-stay.md`).
-  It reads the conversation's record and this Mac's own Claude client's files for it (`claudeConfigDir`), and answers `waiting` while a turn runs, the conversation opens or carries on by itself, or its client runs work of its own.
+  It reads the conversation's record,
+  this Mac's own Claude client's files for it (`claudeConfigDir`) and the outputs saved apart from it (`docs/helper/words-from-outside-saved-outputs.md`),
+  and answers `waiting` while a turn runs,
+  the conversation opens or carries on by itself,
+  or its client runs work of its own.
   A conversation open here is let go of first, so its files have no writer and nothing of them stays in memory, and its due files are written again through a temporary file and one rename, as the home's pass writes them: each replacement is written beside its file with this computer's other work let in between, and renamed into place while the file is still the size and change time it was read at (`writeDue`).
   A file it could not read, or one written again in each of the pass's three tries, keeps its words while the others go, and the answer is `waiting`, so the home asks again on a later pass.
   It reads every file of the conversation,
@@ -1125,7 +1175,10 @@ The home's `CrewSupervisor` delegates adoption, reopen and lane recovery to `Cre
   as the home's own pass does,
   because this computer answers a task's orders one at a time,
   so no open reaches the conversation while the pass runs.
-  A home that asks `holdReopen` (`reattach-only-open.md`) opens it again itself, routed first: this computer answers `reopen` and opens nothing.
+  A home that asks `holdReopen` (`reattach-only-open.md`) opens it again itself,
+  routed first:
+  this computer answers `reopen` and opens nothing;
+  one whose Antigravity store went is opened anew by its next words instead (`docs/helper/antigravity-store-goes.md`).
   A computer without that change opens it again by itself with what the home opened it with, from its record (`state`); its home lets go of its own session for that conversation before it asks, reads no `state` from the answer, and the next words open the conversation through an ordinary open, checked as new (`PlacedSessions.deleteOutside`).
   The home asks for a conversation's words neither while an open of that conversation there is still unanswered,
   or answered but not yet accepted by the home's check,
@@ -1201,14 +1254,14 @@ Its parts sit beside it in `src/core/placed/`: what the crew reads of the comput
   A computer that runs work sends a project font only to a home on protocol 8.9 or later (`CARD_TYPEFACES_SINCE`); to an older home it refuses the card itself, in words saying to draw the preview in the app's own typefaces until the home is updated.
   It sends a card's data file home before the card that names it (`docs/card-authoring.md`, "Data by reference").
   A card picture's bytes are kept where this Mac's cards show their pictures from, and so is a project font's, only under the task's own id; a demo recording's pieces are written into a partial file there that becomes the recording only with its last piece, and a job's end reaches the task's lane as a local job's does.
-  The events are taken once each and in order; the newest kept for good is saved at every model turn's end in `crewmates/<task>/placed/state.json`, so a restart here never counts a turn's usage twice.
+  Events are taken once each, in order; the newest kept is saved at each model turn's end in `crewmates/<task>/placed/state.json`, so only a lost save counts usage twice (`place-the-home-lost.md`).
 - **A place of one conversation.**
   The place in `state.json` belongs to one conversation there, and a computer's count never goes below what its home took of it ("On disk before it is sent"), so a count below a place read from disk, with no event taken since, says the place is an earlier conversation's (INF-14979).
   This reading holds only for a computer without `stay-numbers.md`: one that numbers stays counts each stay from its start, and the home sets aside its place of an ended stay when that stay ends ("A task's stay"), so it never reads such a count as an earlier conversation's.
   The home then sets that place aside, as a move does, in a `placed-before-<time>` folder beside it, takes the computer's events after its count, and logs the place and the count.
   It reads that count from the roster when the computer is back in reach and at the quiet check, unless a batch from that computer is here, and asks for it when a batch arrives wholly at or below its place, so a turn whose events a batch here holds is never ended as one whose end did not arrive.
   Until it takes an event after that, its `counted` file keeps the place known as taken up from the count across a restart here, and a batch that does not follow on from it is taken from its first event, since the earlier place answered every batch before.
-  The conversation's tool-completion order starts again at the first completion it takes, which its `observations-lost` file keeps across a restart.
+  The conversation's tool-completion order starts again at the first completion it takes.
   Once an event is taken, a count below the place is only an answer older than that event, and changes nothing.
 - **Out of reach.**
   A task whose computer is out of reach, or back and not yet caught up, is held (`CrewFacts.outOfReach`): its lane is held as a cut-off holds one, a steer answers `recorded-held`, the quiet and two-hour checks skip it, and the idle ladder and the whose-turn sort read it as moving (`outOfReach`, `docs/report-sort.md`).
@@ -1327,7 +1380,13 @@ Its parts sit beside it in `src/core/placed/`: what the crew reads of the comput
   For Claude on a computer that supports record refresh (protocol 8.15 or later), the same throttled copy keeps checking while any call is open for a client transcript written after the call was announced, even if no further event arrives.
   A call that ended stays open for this check while this Mac's copy holds the call but not its result, because the client can write a result to its transcript after it reported the call finished, even after its next request started (`RecordCopy.awaitsAnyResult`).
   Each check reads the record's own transcripts at the top of its folder once, however many calls the turn has ended, and never the skills a session staged beside them.
-  A computer that runs work never sends the Antigravity sign-in its task's `antigravity/antigravity-cli` folder may hold, by name whatever kind of file stands there, since a Windows hard link reads as an ordinary file (`isCrewSignIn`); this Mac never writes one a computer without that still sends, so it cannot keep the account's token or write it through the link a run here made, and removes one an earlier copy wrote at the task's close (`removeCrewSignIns`, `docs/task-retention.md`, "A closed task's leftover files").
+  A computer that runs work never sends the Antigravity program's own folder in its task's record (`isCrewStore`;
+  `docs/task-retention.md`,
+  "The Antigravity program's own conversations");
+  a computer from before that sends it,
+  and this Mac never writes the sign-in one may hold,
+  by name whatever kind of file stands there,
+  since a Windows hard link reads as an ordinary file (`isCrewSignIn`).
   Pi and older computers keep event-driven copies without this repeating check.
   The loop stops once every call has ended with its result copied, at a turn's or continuation's end or session release, and while its computer is out of reach; reconnect resumes it only for refresh-capable Claude calls still open.
   A continuation's end keeps one final coalesced copy for its completed text or the tail left by a client exit, without repeating afterward.
@@ -1672,7 +1731,7 @@ a standing direction about which computer runs work reaches an Automatic task th
 so the first mate names a computer in `update_task runs_on` only when the captain names one for that task or its crew reports a need.
 A task's first committed computer wins over every later project edit, including a committed home selection represented by null, until the person at that computer says Not now to its start or a start that prepared nothing lets it go (below).
 If routing names no model for the home, it can still qualify when its local runtime serves a default model of its own.
-It ranks after every computer whose routing names a model, and it needs room like any other.
+It ranks after every computer whose routing names a model, and it needs room like any other, or a Mac's one task (`docs/helper/one-task-short-on-memory.md`).
 Chosen, it takes that existing unrouted home start without a commitment, since a commitment names its model, so it reserves no pending demand.
 A computer that runs work still needs a model its own sign-ins serve.
 A task whose model the captain named (`override_model_id`, rule R0) runs only on a computer whose routing serves that model (`RoutePreview.named`), which a computer whose allowance for it is spent, and not kept going on credits, does not: every other computer is refused for its model, so neither the ordinary rules nor the decision model starts it on another model.
@@ -1795,8 +1854,9 @@ so a waiting task is asked at most once a quarter hour (`quarterHourOf`);
 every time zone in use is a whole number of quarter hours from UTC,
 so UTC's quarter hours are the person's own.
 The signals' kept answers are read again against each computer's room on every pass, without asking again, so a waiting task starts on a computer it may use once that computer frees up (`reread`).
-`evaluatePlacement` takes the pick and keeps every hard fact: a named computer, a computer that cannot run the task or lacks its model, reach and fresh room for a wait.
-A start pick on a computer refused only for room or a better model elsewhere chooses it (`pickable`); a wait pick waits while that computer is busy or out of reach and starts there once it has room.
+`evaluatePlacement` takes the pick and keeps every hard fact: a named computer, a computer that cannot run the task or lacks its model, reach, and room or a Mac's one task for a wait.
+A start pick on a computer refused only for room or a better model elsewhere chooses it (`pickable`);
+a wait pick waits while that computer is busy or out of reach and starts there once it has room or takes its one task.
 Unsure, a failed or bounded-out answer, the use switched off, or a pick that no longer fits leaves the ordinary rules to choose, so an ordinary task can then still land on a computer a direction keeps for other work.
 A start the model chose records `picked` on the snapshot, with the answering model and the direction that decided when the answer named one, and Details and Activity say the decision model picked it, reading the standing directions, or quote the direction it followed; a wait quotes it in its words, a hold among them.
 The line that quotes the direction is a saved fact, worded in the reader's language in Activity and the record's Activity, and it names the first mate's own computer as this computer, which another computer's window names by its name (`placementReasonSaid`).
@@ -1818,7 +1878,14 @@ the ordinary rules choose and a direction about where work runs reaches only the
 Ordinary capacity waits are Activity lines, not cards or captain gates.
 A wait names the check that refused it (`placementWait`).
 It names the model when a computer that could otherwise take the task was refused only for its model and none waits only for room, and names the model the captain named when no computer whose models were read serves it.
-Otherwise, when some computer was refused only for room, it names what that computer was short of: its own spare processing capacity, its own spare memory, or only the room set aside for other tasks that are starting (`HELD_ROOM_WAIT`), read from its capacity before pending starts are taken off.
+Otherwise,
+when some computer was refused only for room,
+it names what that computer was short of:
+its own spare processing capacity,
+its own spare memory,
+only the room set aside for other tasks starting (`HELD_ROOM_WAIT`),
+read from its capacity before those are taken off,
+or its one task at a time (`ONE_TASK_ROOM_WAIT`).
 Otherwise it names each computer's own reasons, in the words of the "Compared computers at start" lines.
 A computer whose project read ran out of time while room also refused it counts as refused only for room (`waitRejections`).
 Each comparison's readings can change those words, so each wait also has a kind (`PlacementWaitKind`): a model, room on a computer, or another reason.
@@ -2056,6 +2123,7 @@ The typecheck fails on a record field about a stay that no row names, and on a f
 | Branches the task created through the computer's git endpoint | **Crosses**: carried in the pack's manifest, so the task may still push to and delete them where it lands | **Crosses**: carried in the pack's manifest, so the task may still push to and delete them where it lands | **Stays behind**: nothing on a computer out of reach can be read; where it lands, a push to one of them is refused until the task opens its change from it |
 | Task folders: evidence, card bodies, source cards, conversations, handed files | **Crosses**: carried in the pack, every file in them | **Crosses**: carried in the pack, every file in them | **Stays behind**: only what the first mate's computer held of them crosses; what was written there stays with the copy kept there |
 | Temporary folder and other files in the task's folder | **Ends, told**: the task's folder there is removed with the old copy; only handed files cross | **Stays behind**: the task's folder on the first mate's computer stays as its record's folder; its temporary folder goes at the task's close | **Stays behind**: they stay in the task's folder kept there |
+| A panel or runbook drafted to share | **Made again**: only the first mate's computer drafts one, so a task leaving another computer holds none there | **Stays behind**: its files, its card and what its click sends stay with the first mate's computer (docs/listing-share.md) | **Made again**: only the first mate's computer drafts one, so a computer out of reach holds none |
 | Conversation | **Made again**: a new conversation opens there, told it moved; the earlier one's transcript crosses with the task folders | **Made again**: a new conversation opens there, told it moved; the earlier one's transcript crosses with the task folders | **Made again**: a new conversation opens there, told what stayed behind; the earlier one closes there once that computer is back |
 | The conversation's orders, outbox, state and command key there | **Made again**: the new conversation keeps its own; the old ones go with the task's folder there | **Made again**: the new conversation keeps its own there | **Made again**: the new conversation keeps its own there; the old ones stay with the copy kept there |
 | The first mate's computer's place in that computer's events | **Made again**: the place kept of the stay the commit ended is set aside at its next read, so the new conversation counts from its start | **Made again**: the place kept of the stay the commit ended is set aside at its next read, so the new conversation counts from its start | **Made again**: the place kept of the stay the commit ended is set aside at its next read, so the new conversation counts from its start |
@@ -2355,7 +2423,7 @@ While unmerged work is kept, or the removal has not finished, `left.json` stays 
 
 **A removal that cannot finish at once.**
 Nothing it cannot remove stops the rest: each piece goes on its own, so its sign-ins and conversations go even when a folder beside them cannot.
-A folder a build left read-only, inside what Infinitary made, is made writable to its owner and removed.
+A folder a build left read-only, inside what Infinitary made, is made writable to its owner and removed, and one another account owns stays alone.
 A route whose lock another writer holds past the two-second wait stays for the next try.
 What still stays is noted in `left.json` (`unfinished`, `JoinedHome.setUnfinished`), which the note holds from the moment the removal begins, so a removal cut off part-way is noted too.
 The agent, the copy of Infinitary it starts and `installed.json` stay while anything else does: the agent's file goes first, in one step, then the copy, then launchd lets the agent go.
@@ -2445,8 +2513,72 @@ A slice that stands names one of the seven reasons for a difference between comp
 - `src/core/devices/computerUpdate.test.ts`, "a computer that reaches its home through the home's SSH connection": Infinitary got through the route, and nothing got or changed without one.
 - `tests/e2e/run-work-ssh.spec.ts`, "a computer whose home reaches it over the home's own SSH connection": the built app's run dials only the route on disk, out of reach until it is there.
 - `src/core/placed/placedPi.contract.test.ts` and `placedClaude.contract.test.ts`: the shared session suite's crewmate cases (`tests/helpers/sessionContract.ts`, the machine from its world) on real Pi and on the scripted Claude client held on a computer, driven by `PlacedSessions` over the real connection (`tests/helpers/placedContractWorld.ts`).
-- `src/core/placed/placedRestartRecovery.test.ts`: a report replayed from a model-message checkpoint after both computers restart still owns its terminal boundary, then the real crewmate receives a steer, an interrupt and a backlog restart without losing its inbox guidance; and, when the task's model left every level, a reopen that records its move only once the computer answers it open on the new model with the model and account it bound, words sent while a reopen routes held until a conversation opens, and an older computer asked no cleanup that would reopen the removed model; joined with the real routing and that computer's own sign-ins, the next words after its restart reach the model a level holds on an account there that serves it, a conversation adopted live on another model reopens nothing on it after that computer restarts, a reopen that did not open lets the next order wait for the conversation the next turn opens, a second order and a lane sweep while a move waits to commit reach no model until it commits, a conversation refused before this Mac restarts is never reattached to after it, nor one that opened before this Mac quit while its move waited to commit, and an order whose reopened conversation's check could not finish goes back with no attempt spent.
-- `src/core/placed/placedCallbacks.test.ts`, `placedReach.test.ts`, `placedJobs.test.ts`, `placedWorkingCopies.test.ts` and `placedSignIns.test.ts`, over `tests/helpers/placedWorld.ts`: the home's side with the real supervisor and record over a real database (`tests/helpers/placedHome.ts`) and real Pi there - a task started there with each callback done once and its record copied home, a drop held out of reach and caught up exactly, a computer that runs work for another first mate now never said to catch up, an idle task out of reach never nudged, a home restart following the turn with no second prompt and keeping the report it already gave, a begun change with its answer lost refused without repeating its effect, a begun-only report not replayed, a not-ready refusal leaving no begun mark, a computer restart failing the cut-off turn and running its words again, a crewmate waiting on a background job there told once, as its next turn, that the computer's restart stopped it, and a Claude crewmate on a scripted client waiting on its background work there told the same way, and told once, as its next turn, when the home's restart let go of its client there, a Claude conversation on a scripted client that the computer's update starts over on its reopen told its brief and where its earlier transcript is, and not told again after a home restart, a conversation going on from the new folder after that computer's one-time move brought its work there, after both computers update, with its current paths and record preserved, a closed record closed there now or at the next roster, a request about another computer's task refused, a task whose computer takes no work never started, a report a carried-on turn or a prompt's turn gave while the home was away delivered once after the home returns updated, and the conversation then started over for the new instructions with its move noted and its brief told (FIRS-6), a lost continuation end ended as interrupted when the computer is back, after twenty quiet minutes and after a stop, and a quiet turn that still runs there left running, its quiet alert raised only after the computer answers that it works or gives no answer, and raised when the answer ends nothing here; and, on a project with an origin, its working copy cloned there, `open_change` sending the branch up from here once it is home, an artifact written there, its kept work home before the working copy is deleted there, now or once that computer is back, and a discard that asks that computer first; and, on a project with no origin, its history sent there as only the commits that computer lacks into a repository kept by project, its branch merged here, its kept work landing in the project's folder here, and a computer from before that asked to update with nothing made there.
+- `src/core/placed/placedRestartRecovery.test.ts`:
+  a report replayed from a model-message checkpoint after both computers restart still owns its terminal boundary,
+  then the real crewmate receives a steer,
+  an interrupt and a backlog restart without losing its inbox guidance;
+  and,
+  when the task's model left every level,
+  a reopen that records its move only once the computer answers it open on the new model with the model and account it bound,
+  words sent while a reopen routes held until a conversation opens;
+  joined with the real routing and that computer's own sign-ins,
+  the next words after its restart reach the model a level holds on an account there that serves it,
+  a conversation adopted live on another model reopens nothing on it after that computer restarts,
+  a reopen that did not open lets the next order wait for the conversation the next turn opens,
+  a second order and a lane sweep while a move waits to commit reach no model until it commits,
+  a conversation refused before this Mac restarts is never reattached to after it,
+  nor one that opened before this Mac quit while its move waited to commit,
+  and an order whose reopened conversation's check could not finish goes back with no attempt spent.
+- `src/core/placed/placedCallbacks.test.ts` and `placedCallbacks.keptAnswers.test.ts`,
+  `placedReach.test.ts`,
+  `placedJobs.test.ts`,
+  `placedWorkingCopies.test.ts` and `placedSignIns.test.ts`,
+  over `tests/helpers/placedWorld.ts`:
+  the home's side with the real supervisor and record over a real database (`tests/helpers/placedHome.ts`) and real Pi there - a task started there with each callback done once and its record copied home,
+  a drop held out of reach and caught up exactly,
+  a computer that runs work for another first mate now never said to catch up,
+  an idle task out of reach never nudged,
+  a home restart following the turn with no second prompt and keeping the report it already gave,
+  a begun change with its answer lost refused without repeating its effect,
+  a begun-only report not replayed,
+  a not-ready refusal leaving no begun mark,
+  a computer restart failing the cut-off turn and running its words again,
+  a crewmate waiting on a background job there told once,
+  as its next turn,
+  that the computer's restart stopped it,
+  and a Claude crewmate on a scripted client waiting on its background work there told the same way,
+  and told once,
+  as its next turn,
+  when the home's restart let go of its client there,
+  a Claude conversation on a scripted client that the computer's update starts over on its reopen told its brief and where its earlier transcript is,
+  and not told again after a home restart,
+  a conversation going on from the new folder after that computer's one-time move brought its work there,
+  after both computers update,
+  with its current paths and record preserved,
+  a closed record closed there now or at the next roster,
+  a request about another computer's task refused,
+  a task whose computer takes no work never started,
+  a report a carried-on turn or a prompt's turn gave while the home was away delivered once after the home returns updated,
+  and the conversation then started over for the new instructions with its move noted and its brief told (FIRS-6),
+  a lost continuation end ended as interrupted when the computer is back,
+  after twenty quiet minutes and after a stop,
+  and a quiet turn that still runs there left running,
+  its quiet alert raised only after the computer answers that it works or gives no answer,
+  and raised when the answer ends nothing here;
+  and,
+  on a project with an origin,
+  its working copy cloned there,
+  `open_change` sending the branch up from here once it is home,
+  an artifact written there,
+  its kept work home before the working copy is deleted there,
+  now or once that computer is back,
+  and a discard that asks that computer first;
+  and,
+  on a project with no origin,
+  its history sent there as only the commits that computer lacks into a repository kept by project,
+  its branch merged here,
+  its kept work landing in the project's folder here,
+  and a computer from before that asked to update with nothing made there.
 - `src/core/orchestrator/crewWatch.quiet.test.ts`, the INF-2332 cases: a crewmate on this Mac whose carried-on turn its own session no longer runs ended as interrupted after twenty quiet minutes and after a stop, and one whose session still runs left running.
 - `src/core/placed/placedOutside.test.ts`, "the integrations command on a computer that runs work": a Pi crewmate there runs `infinitary-integrations-axi` through that computer's own task channel, and the home's integrations answer its list, show and call, with the sign-in and the kept ask at the home (`docs/integrations.md`, "Tests").
 - `src/core/placed/placedOutside.test.ts`, "the files command between this Mac and a computer that runs work": a Pi crewmate there copies a file and a database in use from this Mac, and a task here copies a file from that computer (`docs/files.md`, "Tests").
@@ -2561,7 +2693,14 @@ While the home keeps a closed task's working files longer than a week (`docs/tas
 The folder and each task's folder in it are owner-only, and each task's folder holds the note the home writes, `ABOUT THESE FILES.txt`, in the language this computer's app speaks.
 Before a move it deletes the hand-over files the `keep` names, the long tool answers in `temp/answers/`, and what the app derives in the task's folder, `jobs.json` and `secret-receipts.json` included; the task folder's own parts never move.
 It keeps `index.json`, each kept task's close, bytes and when the home's clock first kept them, beside each task's `.kept.json`; both writers in its process read and write the index from disk in one step, holding nothing between calls.
-It deletes kept files only on the home's `inf:computer:kept-files` order, never on its own clock: each task's whose close is at or before the order's `closedBy`, and each one kept at or before its `keptBy`, the person's last Remove; a `keep` that names a later Remove than the files kept for that task first takes those away.
+It deletes kept files only on the home's `inf:computer:kept-files` order,
+never on its own clock:
+each task's whose close is at or before the order's `closedBy`,
+and each one kept at or before its `keptBy`,
+the person's last Remove;
+a `keep` that names a later Remove than the files kept for that task first takes those away;
+it answers once those deletes end,
+and why the first that refused stayed (`src/shared/contract-changes/kept-files-refused.md`).
 A computer that does not list `kept-files-there` gets no `keep` and keeps nothing apart.
 A removal, or leaving a home that is gone, deletes `kept-files/` with the rest (above, "Removed"), since no home sends its order after that.
 

@@ -42,6 +42,7 @@ import {
 import { themeFrameStyle } from "../app/colorTheme";
 import { available } from "../app/focusRecovery";
 import { fontFrameStyle, useFontsDrawn } from "../app/fonts";
+import { type BodyCapture, holdCardSends, useBodyCapture } from "../capture/windowCapture";
 import { Button } from "../design";
 import type { ViewerLog } from "../design/cards/LogReader";
 import type { ViewerDemo } from "../design/cards/PictureViewer";
@@ -72,6 +73,7 @@ import {
   knowledgeReferenceGesture,
   useKnowledgeLinks,
 } from "./knowledgeLinks";
+import { privateSitesNow, usePrivateSites } from "./privateSitesView";
 import {
   buildPrototypeSrcdoc,
   CHANGE_GUTTER_PX,
@@ -153,6 +155,12 @@ type BodyProps = {
    */
   reads?: readonly string[];
   sql?: readonly string[];
+  /**
+   * The open card's camera and microphone (docs/live-prototype-security.md,
+   * "Camera and microphone"). Absent - a past card, an ended one, the card
+   * panel over other apps - its code is offered none.
+   */
+  capture?: BodyCapture;
   /** The size the card is shown at: the document's `data-width`. */
   width?: CardWidth;
   /** The card is maximized: the document's `data-inf-maximized` (docs/renderer.md, "Maximized cards"). */
@@ -605,6 +613,7 @@ function cardFrameSpec(
   onUnresponsive?: () => void,
   onDrawn?: (held: boolean) => void,
   controller?: () => FrameController | null,
+  privateSites: readonly string[] = [],
 ): FrameMountSpec {
   const admitted = () => props.admit?.() ?? true;
   const interaction = () => {
@@ -623,6 +632,12 @@ function cardFrameSpec(
     // The same catalog, executor and grant a panel's frame reads through.
     ...frameReads(props.reads ?? [], props.sql ?? []),
     actions: props.declaredActionIds,
+    holdSends: holdCardSends(
+      props.capture,
+      props.body,
+      () => frameRef.current,
+      props.onRefusedLink,
+    ),
     // Only the data files this body names, as the host kept them.
     data: new Set(cardDataNames(props.body)),
     binary: new Set(cardLibraryNames(props.body).binary),
@@ -640,6 +655,7 @@ function cardFrameSpec(
     onInteraction: interaction,
     onLiveChange: interaction,
     addresses: true,
+    privateSites,
     onResize: (reported) => setHeight(cardBodyHeight(reported, props.floor)),
     ...(props.onFactsLine ? { onFactsLine: props.onFactsLine } : {}),
     // A drawing counts at the frame's own width, once the frame is back at
@@ -661,6 +677,7 @@ function cardFrameSpec(
         admitted,
         whenFocused: (then, otherwise) => whenFrameHeld(() => frameRef.current, then, otherwise),
         focusedOn: () => describeFocus(document.activeElement),
+        privateSites: privateSitesNow,
         open: (address) => window.infinitary.app.openExternal(address),
         onRefused: props.onRefusedLink,
         onOpened: props.onOpenedLink,
@@ -1079,6 +1096,7 @@ function SrcdocCardBody(props: SrcdocProps) {
   const fade = reveal && fadeDocument === shown;
 
   const drawing = useDrawnAtWidth(frameRef, shown);
+  const privateSites = usePrivateSites();
   const controllerRef = useFrameController(
     frameRef,
     {
@@ -1095,6 +1113,7 @@ function SrcdocCardBody(props: SrcdocProps) {
           if (shown === srcdoc || props.inPlace) props.onDrawn?.();
         },
         () => controllerRef.current,
+        privateSites,
       ),
       ...(markup !== undefined ? { markup } : {}),
     },
@@ -1242,33 +1261,39 @@ function ScriptedCardBody(props: SrcdocProps) {
 
   const documentKey = state.phase === "mounted" ? state.mount.url : undefined;
   const drawing = useDrawnAtWidth(frameRef, documentKey);
+  const privateSites = usePrivateSites();
+  const capture = useBodyCapture(props.capture, active, () => controllerRef.current);
   const controllerRef = useFrameController(
     frameRef,
-    cardFrameSpec(
-      props,
-      frameRef,
-      setHeight,
-      drawing,
-      () => {
-        // Removing the iframe detaches the wedged document; the browser reaps
-        // its dedicated process. The served document goes with it.
-        const mountId = mountIdRef.current;
-        mountIdRef.current = null;
-        if (mountId) void window.infinitary.plugins.unmountFrame(mountId).catch(() => {});
-        failed("stopped");
-      },
-      (held) => {
-        if (held) {
-          setHeldDrawn(true);
-          props.onHeld?.(false);
-          return;
-        }
-        if (revealDocument.current === null) revealDocument.current = mountIdRef.current;
-        setDrawn(true);
-        props.onDrawn?.();
-      },
-      () => controllerRef.current,
-    ),
+    {
+      ...cardFrameSpec(
+        props,
+        frameRef,
+        setHeight,
+        drawing,
+        () => {
+          // Removing the iframe detaches the wedged document; the browser reaps
+          // its dedicated process. The served document goes with it.
+          const mountId = mountIdRef.current;
+          mountIdRef.current = null;
+          if (mountId) void window.infinitary.plugins.unmountFrame(mountId).catch(() => {});
+          failed("stopped");
+        },
+        (held) => {
+          if (held) {
+            setHeldDrawn(true);
+            props.onHeld?.(false);
+            return;
+          }
+          if (revealDocument.current === null) revealDocument.current = mountIdRef.current;
+          setDrawn(true);
+          props.onDrawn?.();
+        },
+        () => controllerRef.current,
+        privateSites,
+      ),
+      ...(capture ? { capture } : {}),
+    },
     theme,
     documentKey,
   );

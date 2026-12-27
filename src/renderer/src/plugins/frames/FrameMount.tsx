@@ -181,8 +181,8 @@ export function useFrameController(
       reportFrame = null;
     };
     const port = {
-      post: (message: HostMessage) => {
-        frameRef.current?.contentWindow?.postMessage(message, "*");
+      post: (message: HostMessage, transfer: Transferable[] = []) => {
+        frameRef.current?.contentWindow?.postMessage(message, "*", transfer);
       },
     };
     const controller = new FrameController(
@@ -256,6 +256,19 @@ export function useFrameController(
         ...(specRef.current.onSound
           ? { onSound: (sound) => specRef.current.onSound?.(sound) }
           : {}),
+        // Only a card on the stage offers its code the camera and microphone.
+        ...(specRef.current.capture
+          ? {
+              capture: {
+                ask: (ask) =>
+                  specRef.current.capture?.ask(ask) ??
+                  // i18n-exempt: not shown (an error for the card's code)
+                  Promise.reject(new Error("this card offers no camera or microphone now")),
+                documentGone: () => specRef.current.capture?.documentGone(),
+              },
+            }
+          : {}),
+        holdSends: (needs, href) => specRef.current.holdSends?.(needs, href) ?? null,
         onTask: (point) => specRef.current.onTask?.(point, frameRef.current),
         onEntry: (id) => specRef.current.onEntry?.(id),
         ...(specRef.current.onEscape ? { onEscape: () => specRef.current.onEscape?.() } : {}),
@@ -397,6 +410,13 @@ export function useFrameController(
     );
   }, [taskKeys]);
 
+  const privateSites = spec.privateSites?.join(" ");
+  useEffect(() => {
+    controllerRef.current?.setPrivateSites(
+      privateSites === undefined ? undefined : privateSites.split(" ").filter(Boolean),
+    );
+  }, [privateSites]);
+
   const litKey = spec.litKey ?? null;
   useEffect(() => {
     controllerRef.current?.setLitKey(litKey);
@@ -443,6 +463,7 @@ export function FrameMount({
   mountRef.current = mount;
   const [failure, setFailure] = useState<MountFailure | null>(null);
   const [height, setHeight] = useState(minAutoHeight);
+  const [scrolls, setScrolls] = useState(false);
   const [drawnDocument, setDrawnDocument] = useState<string | null>(null);
   // A watchdog-armed mount that stopped answering, and the retry that
   // remounts it: a fresh document, from the same source. The first stop
@@ -546,6 +567,7 @@ export function FrameMount({
         setHeight(Math.min(maxAutoHeight, Math.max(minAutoHeight, Math.ceil(reported))));
         spec.onResize?.(reported);
       },
+      onScrollsItself: setScrolls,
       ...(spec.onUnresponsive
         ? {
             onSteady: () => {
@@ -649,6 +671,7 @@ export function FrameMount({
       src={mount.url}
       data-frame-mount={mount.mountId}
       data-frame-drawn={drawn ? "" : undefined}
+      data-frame-scrolls={scrolls ? "" : undefined}
       data-frame-steady={steady ? "" : undefined}
       data-frame-reveal={reveal ? "" : undefined}
       style={{

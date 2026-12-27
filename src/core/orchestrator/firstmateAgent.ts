@@ -335,13 +335,13 @@ export class FirstmateAgent {
     );
     this.sourceRead = new SourceFactsRead(options.selfSourceFactsAsync, options.selfSourceStamp);
     this.seat = new FirstmateSeat(options, {
+      now: () => this.now(),
       running: () => this.engaged(),
       tools: (answerWhole, writingModel, commands) =>
         buildFirstmateTools(this.toolHost(), answerWhole, writingModel, commands),
       waitingOn: () => this.commandWaits.waitingOn(),
       sequences: () => this.inWords(() => this.context.servedSequences()),
-      contextChanged: () => this.context.delivery.reset(),
-      sessionOpened: (conversation) => this.context.delivery.attach(conversation),
+      ...this.context.conversationHost(() => this.disposed || this.running),
       onSessionEvent: (event) => this.inWords(() => this.sessionEvent(event)),
       sessionReleased: () => this.inWords(() => this.ownTurns.released()),
       drain: () => this.drainInbox(),
@@ -469,7 +469,7 @@ export class FirstmateAgent {
         this.seat.runawayStreak = 0;
         this.seat.reopenForRetry();
         // The failed turn's words wait on the lane: Retry makes them due now.
-        this.options.inbox.endOutage(FIRSTMATE_RECIPIENT);
+        this.seat.refusals.retry();
         void this.drainInbox();
       },
       converseAboutCard: (
@@ -836,12 +836,12 @@ export class FirstmateAgent {
     // context, not the question), so a coalesced op drain does not fire
     // seconds later for facts this turn already holds. The rows ride the
     // ack-after-handling contract like any drained batch.
-    this.lane.clearCoalesceTimer();
+    this.lane.takeCaptainTurn();
     // The one retry, and an answer a captain's message waits on, are served
     // alone (drainInbox), never carried on a captain turn.
     const served = this.pictures.serve(
-      this.options.inbox
-        .pending(FIRSTMATE_RECIPIENT, this.now(), { limit: 20 })
+      this.lane
+        .rowsForTurn()
         .filter(
           (row) =>
             row.facts?.kind !== "answer-missing" && this.delivery.waitingOn(row).length === 0,
@@ -964,9 +964,9 @@ export class FirstmateAgent {
    * conversation still had coming goes too: its commands' answers, and the
    * line about a turn its time limit cut.
    */
-  async reset(): Promise<void> {
+  async reset(): Promise<unknown[]> {
     this.lane.clearCoalesceTimer();
-    await this.seat.forget(() => {
+    return this.seat.forget(() => {
       this.options.inbox.deleteFor(FIRSTMATE_RECIPIENT);
       this.options.tasks.archive.purgeOpenAsks();
       this.commandWaits.forgetAll();
@@ -1016,6 +1016,7 @@ export class FirstmateAgent {
     return (
       this.engaged() ||
       this.seat.creating !== undefined ||
+      this.seat.cutting !== undefined ||
       Boolean(this.seat.session?.isStreaming())
     );
   }
@@ -1102,6 +1103,11 @@ export class FirstmateAgent {
     return this.seat.setLocalOrchestrator(seat);
   }
 
+  /** The tools the first mate is served changed (`FirstmateSeat.reattachWhenIdle`). */
+  toolsChanged(): void {
+    this.seat.reattachWhenIdle();
+  }
+
   /** Peek for Observe: the model this rolling session is on. */
   modelRef(): { provider: string; id: string } | null {
     return this.seat.modelRef();
@@ -1123,8 +1129,8 @@ export class FirstmateAgent {
   }
 
   /** An explicit flagship pin change in Settings (`FirstmateSeat.applyAccountSetting`). */
-  applyAccountSetting(): Promise<void> {
-    return this.seat.applyAccountSetting();
+  applyAccountSetting(from?: string | null): Promise<void> {
+    return this.seat.applyAccountSetting(from);
   }
 
   applyModelSetting(model: { provider: string; id: string } | null): Promise<void> {
@@ -1636,6 +1642,8 @@ export class FirstmateAgent {
         : { trigger, failed: false },
     );
     this.running = false;
+    this.lane.turnEnded();
+    this.seat.refusals.turnEnded(session, end);
     const tookIn = this.steers.redeliverUndeliveredSteers(session);
     if (recoverContext) this.seat.detach();
     this.quiet.clear();

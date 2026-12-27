@@ -30,6 +30,7 @@ import { type KeptPutOff, keptPutOffSchema } from "@shared/putOff";
 import type { TaskCardRow } from "@shared/tasks";
 import { type MarkedThrough, markedThroughOf } from "@shared/through";
 import { throughNow } from "../askedFromTheCommand";
+import { atOnce, type Parts } from "../turnParts";
 import {
   ACTION_OBSERVATIONS,
   type CaptainCardInput,
@@ -39,7 +40,13 @@ import {
   OFFER_OBSERVATION,
   observationOf,
 } from "./cardEvidenceStore";
-import { type CardRowEnded, type CardRowEnding, declaredChoice, rowEnding } from "./cardRowEnding";
+import {
+  type CardRowEnded,
+  type CardRowEnding,
+  closingActionId,
+  declaredChoice,
+  rowEnding,
+} from "./cardRowEnding";
 import {
   attachmentOf,
   type CardRevision,
@@ -699,10 +706,7 @@ export class CardStore {
       ? cardAnswersSchema.safeParse(JSON.parse(row.answers_json))
       : undefined;
     const ending = rowEnding(row, card.actions);
-    // The app's own choice (Decision cards) reads as the action it chose;
-    // every other row keeps its spelling, an agent's `script:` mark included.
-    const host = ending.how === "chose" && ending.by === "host";
-    const action = host ? ending.choice : row.chosen_action;
+    const action = closingActionId(ending, row.chosen_action);
     const closing = closingAction(
       actions ?? (prepared(this.db, ACTION_OBSERVATIONS).all(card.id) as ObservationRow[]),
       action,
@@ -720,7 +724,7 @@ export class CardStore {
       action,
       ending,
       resolvedAt: row.resolved_at,
-      ...(host ? { by: "host" as const } : {}),
+      ...(ending.how === "chose" && ending.by === "host" ? { by: "host" as const } : {}),
       ...(carried ? { carried } : {}),
       ...(offer?.kind === "offer" ? { offer: offer.payload } : {}),
       ...(answers?.success && answers.data.length > 0 ? { answers: answers.data } : {}),
@@ -824,15 +828,26 @@ export class CardStore {
   }
 
   /**
-   * The card a task answered with: what a builder grounded on it is handed
+   * The cards a task answered with: what a builder grounded on it is handed
    * as its basis. Only its own crewmate's cards count, never a Firstmate or
    * host card filed under the task, and never a merge decision. A basis that
    * prototyped and then built shows the prototype, sometimes a note, and a
    * completion card; the builder needs the one the captain chose on. So the
    * newest card the captain chose one of its actions on, else the newest
    * card, and the merge decision only when it is all there is.
+   *
+   * An answer task stays open while another of its cards asks, so several of
+   * its cards can each have answered it, and the newest may not be the plan.
+   * Its caller passes `answered`, the rule for that, and every card that did
+   * comes, newest first; `offered`, the card the plan's own offer names, comes
+   * alone when it is one of them. A single card answered in words never comes
+   * this way, so a prototype the captain chose still wins over a later note.
    */
-  newestAnswerForTask(taskId: string): Card | undefined {
+  answersForTask(
+    taskId: string,
+    answered?: (card: Card, ending: CardRowEnding) => boolean,
+    offered?: string,
+  ): Card[] {
     const rows = this.db
       .prepare(
         "SELECT * FROM cards WHERE task_id = ? AND author = 'crewmate' ORDER BY created_at DESC, id DESC",
@@ -841,14 +856,19 @@ export class CardStore {
     const cards = rows.flatMap((row) => {
       const card = fromRow(row);
       const { chosen_action: chosen } = row;
-      const choice =
-        card && chosen !== null
-          ? declaredChoice(rowEnding({ ...row, chosen_action: chosen }, card.actions), card.actions)
-          : undefined;
-      return card ? [{ card, choice }] : [];
+      if (!card) return [];
+      const ending =
+        chosen === null ? undefined : rowEnding({ ...row, chosen_action: chosen }, card.actions);
+      return [{ card, ending, choice: ending && declaredChoice(ending, card.actions) }];
     });
     const answers = cards.filter(({ card }) => !isMergeDecision(card.actions));
-    return (answers.find(({ choice }) => choice !== undefined) ?? answers[0] ?? cards[0])?.card;
+    const answering = answers.filter(({ card, ending }) => ending && answered?.(card, ending));
+    if (answering.length > 1 || answering[0]?.ending?.how === "chose") {
+      const plan = answering.filter(({ card }) => card.id === offered);
+      return (plan.length > 0 ? plan : answering).map(({ card }) => card);
+    }
+    const newest = answers.find(({ choice }) => choice !== undefined) ?? answers[0] ?? cards[0];
+    return newest ? [newest.card] : [];
   }
 
   /**
@@ -867,6 +887,15 @@ export class CardStore {
     extraIds: readonly string[] = [],
     evidence?: readonly CardObservation[],
   ): TaskCardRow[] {
+    return atOnce(this.forTaskParts(taskId, extraIds, evidence));
+  }
+
+  /** The same rows, resting between the cards. */
+  *forTaskParts(
+    taskId: string,
+    extraIds: readonly string[] = [],
+    evidence?: readonly CardObservation[],
+  ): Parts<TaskCardRow[]> {
     const byCard = new Map<string, CardObservation[]>();
     for (const observation of evidence ?? []) {
       const own = byCard.get(observation.cardId);
@@ -888,6 +917,7 @@ export class CardStore {
     for (const id of extraIds) ids.add(id);
     const rows: { row: TaskCardRow; created: number }[] = [];
     for (const id of ids) {
+      yield;
       const raw = this.row(id);
       const card = raw ? fromRow(raw) : undefined;
       if (!raw || !card) continue;
@@ -999,6 +1029,7 @@ export class CardStore {
     let actionId: string | undefined;
     let label: string | undefined;
     let by: PastCard["ending"]["by"];
+    let quietMerge = false;
     let answers: CardAnswer[] = [];
     let carried: PastCard["carried"];
     const parsedAnswers = row.answers_json
@@ -1032,6 +1063,7 @@ export class CardStore {
     } else if (closing?.kind === "exit") {
       how = closing.payload.reason;
       by = closing.actor;
+      quietMerge = closing.payload.quietMerge === true;
     } else if (row.chosen_action !== null) {
       // A card saved without its closing observation reads its ending off
       // the row (`rowEnding`), never off the spelling of its action alone.
@@ -1076,6 +1108,7 @@ export class CardStore {
         ...(label ? { label } : {}),
         ...(labelSaid ? { labelSaid } : {}),
         ...(by ? { by } : {}),
+        ...(quietMerge ? { quietMerge: true as const } : {}),
       },
       answers,
       ...(carried ? { carried } : {}),
@@ -1180,6 +1213,14 @@ export class CardStore {
 
   threadSummaries(since: number, limit = 8): ThreadSummary[] {
     return this.threads.threadSummaries(since, limit);
+  }
+
+  observationsForTaskParts(taskId: string, upTo?: number): Parts<CardObservation[]> {
+    return this.evidence.observationsForTaskParts(taskId, upTo);
+  }
+
+  observationsMark(taskId: string): string {
+    return this.evidence.observationsMark(taskId);
   }
 
   messagesForTask(taskId: string, upTo = Number.MAX_SAFE_INTEGER): CardMessage[] {
@@ -1326,6 +1367,11 @@ export class CardStore {
 
   seenCards(taskId: string): { cardId: string; at: number }[] {
     return this.evidence.seenCards(taskId);
+  }
+
+  /** The task's newest story note a quiet merge closed unshown (`CardRelease.closeUnshown`). */
+  quietNote(taskId: string): string | undefined {
+    return this.evidence.quietNote(taskId);
   }
 
   offer(

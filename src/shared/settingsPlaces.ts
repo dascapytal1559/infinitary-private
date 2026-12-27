@@ -59,6 +59,7 @@ export const SETTINGS_ROW_FAMILIES: Readonly<Record<string, readonly string[] | 
   [FONT_ROW_PREFIX]: FONT_SLOTS,
   "image-generation-": null,
   "policy-": null,
+  "added-panel-": null,
   "project-panel-": null,
   "web-search-": null,
 };
@@ -69,6 +70,7 @@ export const SETTINGS_ROWS_WITHOUT_PLACES = [
   "device-address",
   "home-update",
   "never-password",
+  "panels-community",
   "policy-address",
   "policy-held",
   "policy-local-yes",
@@ -79,6 +81,7 @@ export const SETTINGS_ROWS_WITHOUT_PLACES = [
   "policy-unreadable",
   "project-accounts",
   "project-integrations",
+  "runbooks-community",
 ] as const;
 
 const FONT_TITLES = {
@@ -143,6 +146,7 @@ export const SETTINGS_PLACES: readonly SettingsPlace[] = [
     drawnOn: "home-settings",
   },
   { section: "general", item: "kept-working-files", title: m.settingsGeneralKeptFiles },
+  { section: "general", item: "set-aside", title: m.settingsGeneralSetAside, drawnOn: "state" },
   {
     section: "general",
     item: "purge-task-data",
@@ -350,6 +354,18 @@ export const SETTINGS_PLACES: readonly SettingsPlace[] = [
     item: "delete-inbox-notes",
     title: () => INBOX_WORDS.deleteTitle,
     drawnOn: "state",
+  },
+  {
+    section: "community",
+    item: "community-runbooks",
+    title: m.communityRunbooksPlace,
+    words: m.communityPlaceWords,
+  },
+  {
+    section: "community",
+    item: "community-panels",
+    title: m.communityPanelsPlace,
+    words: m.communityPlaceWords,
   },
   {
     section: "community",

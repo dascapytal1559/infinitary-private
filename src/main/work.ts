@@ -4,7 +4,7 @@ import { dirname, join } from "node:path";
 import { inspect } from "node:util";
 import { runCli } from "@core/helper/cli";
 import { buildIdentityOf } from "@core/helper/sourceBuild";
-import { watchRunStop } from "@core/helper/windowsTask";
+import { watchWorkRunStop } from "@core/helper/windowsTask";
 import { helperWords } from "@core/helper/words";
 import type { HostKeychain } from "@core/host";
 import { hostEnv } from "@core/hostEnv";
@@ -25,7 +25,9 @@ import { registerFrameScheme } from "./frames/frameScheme";
 import { askNotification } from "./host/askNotification";
 import { createAxiProcessSpawner } from "./host/axiProcess";
 import { diskDiscovery } from "./host/diskDiscovery";
+import { createGraphicsProcessSpawner } from "./host/graphicsProcess";
 import { hostProbes } from "./host/hostProbes";
+import { createLocalDialProcessSpawner } from "./host/localDialProcess";
 import { keepServerUnpaused } from "./host/macPauseMark";
 import { nativeStandbyLock } from "./host/nativeSecrets";
 import { createSetAsideProcessSpawner } from "./host/setAsideProcess";
@@ -37,6 +39,7 @@ import { errorText } from "./processErrors";
 import { followProcessesGone } from "./processesGone";
 import { openWindowOnReopen } from "./runReopen";
 import { onStopSignals } from "./stopSignals";
+import { keepThroughShippedProgram } from "./taskKeeper";
 import { windowsStdin } from "./windowsStdin";
 import { workContext } from "./workContext";
 
@@ -196,6 +199,7 @@ export function runWorkMode(args: readonly string[], mainDir: string): void {
   // in now, whose `chromium/` the one-time move leaves behind.
   app.setPath("userData", join(place.dataDir, "chromium"));
   watchThroughShippedProgram();
+  keepThroughShippedProgram();
   const letGoOfCrashFiles = args[0] === "run" ? keepCrashFile() : undefined;
   // Terminal shows only what the work mode says to its person; the notes
   // its parts leave go to the folder's own log, in the folder the work is
@@ -232,7 +236,7 @@ export function runWorkMode(args: readonly string[], mainDir: string): void {
   // so its Task Scheduler entry's removal and pause ask through the folder
   // instead (`requestRunStop`, @core/helper/windowsTask), as `<app> run` is asked.
   if (hostPlatform() === "win32" && args[0] === "run")
-    watchRunStop(place.dataDir, new Date(), () => stop());
+    watchWorkRunStop(place.dataDir, new Date(), () => stop());
 
   if (args[0] === "run") keepServerUnpaused(app.whenReady());
 
@@ -338,6 +342,7 @@ export function runWorkMode(args: readonly string[], mainDir: string): void {
     browser: {
       host: createTaskBrowserHost(),
       spawner: createAxiProcessSpawner(join(mainDir, "axiProcess.js")),
+      localDialProcess: createLocalDialProcessSpawner(join(mainDir, "localDialProcess.js")),
       binDir: app.isPackaged
         ? join(process.resourcesPath, "axi-bin")
         : join(app.getAppPath(), "resources", "axi-bin"),
@@ -345,6 +350,9 @@ export function runWorkMode(args: readonly string[], mainDir: string): void {
     // A file the home copies from here is set aside in a process of its
     // own, so the copy never drops this process's locks (docs/files.md).
     diskDiscovery: diskDiscovery(join(mainDir, "diskVolumeProcess.js")),
+    ...(hostPlatform() === "darwin"
+      ? { graphicsProcess: createGraphicsProcessSpawner(join(mainDir, "graphicsProcess.js")) }
+      : {}),
     setAsideProcess: createSetAsideProcessSpawner(join(mainDir, "setAsideProcess.js")),
     ...(guardHost ? { silenceGuard: { ...guardHost, ready: app.whenReady() } } : {}),
     env: process.env,

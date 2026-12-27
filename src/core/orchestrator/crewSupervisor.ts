@@ -81,6 +81,7 @@ import {
 import { notePriorityChange } from "./priorityNotice";
 import { publicationRepo } from "./publicationRepo";
 import { removePurgedFolders } from "./purgedFolders";
+import { RefusedModels } from "./refusedModels";
 import { ReportIntake } from "./reportIntake";
 import { RepositoryMoves } from "./repositoryMoves";
 import { RestartWatch } from "./restartWatch";
@@ -156,6 +157,8 @@ export class CrewSupervisor {
   readonly placement: TaskPlacement;
   /** A started task's moves: to another provider between turns, and to another computer at a safe pause. */
   readonly moves: TaskMoves;
+  /** The models each account refused, the first mate's turns and the crew's alike. */
+  readonly refusedModels = new RefusedModels();
   /** Work already on a computer once that computer's own work hours end; absent without its option. */
   readonly hoursEnd: HoursEnd | undefined;
   /** A started task with no commits of its own, moved to another repository of its project. */
@@ -228,6 +231,7 @@ export class CrewSupervisor {
   private readonly storyNotes: StoryNoteReads;
   private readonly stopAllowedLinks: () => void;
   private readonly stopDirectionWatch: () => void;
+  private readonly stopReportsHeard: () => void;
   /** Takes a sign-in card where projects live down once nothing waits on it (#2089). */
   readonly forgeSignInWaits: ForgeSignInWaits;
   /** A rule's notes as a file: bound once the Scheduler exists, which is built after the crew. */
@@ -334,6 +338,7 @@ export class CrewSupervisor {
       get moves() {
         return supervisor.moves;
       },
+      refusedModels: this.refusedModels,
       get hoursEnd() {
         return supervisor.hoursEnd;
       },
@@ -447,12 +452,17 @@ export class CrewSupervisor {
         this.settling.declared.closeAnsweredTask(card, resolved, by, carried),
       settleFacts: (taskId, part, target) => this.settleFacts.strip(taskId, part, target),
       theirMark: (card) => this.settleFacts.theirMark(card),
+      withTheirStory: (card) =>
+        options.theirStories?.draw(card, this.settleFacts.theirStory(card), () =>
+          this.cards.scheduleBroadcast(),
+        ) ?? card,
       mergeLabel: (card) => this.cardActions.merges.mergeLabel(card),
       sendOnlyRound: (card) => this.cardActions.merges.sendOnlyRound(card),
       mergeAnyway: (card) => this.cardActions.merges.mergeAnyway(card),
       mergeBehind: (card) => this.cardActions.merges.mergeBehind(card),
       mergeFellBehind: (cardId, behind) => this.cardActions.merges.mergeFellBehind(cardId, behind),
       holdsUntilMerge: (card) => this.storyNotes.holdsUntilMerge(card),
+      closesUnshown: (card) => this.storyNotes.closesUnshown(card),
       reworkHold: (card) =>
         reworkHold(card, {
           now: this.now,
@@ -535,6 +545,12 @@ export class CrewSupervisor {
       },
       (cardId) => options.cardStore.newestCaptainMessage(cardId)?.id,
       (askId) => this.hooks.commandOpen?.(askId) ?? false,
+      (taskId) => {
+        const at = this.storyNotes.quietMergeAt(taskId);
+        if (at === undefined) return undefined;
+        const cardId = this.cards.quietNote(taskId);
+        return { at, ...(cardId ? { cardId } : {}) };
+      },
     );
     this.placement = new TaskPlacement(options, {
       now: this.now,
@@ -569,6 +585,8 @@ export class CrewSupervisor {
       laneHeld: (taskId) => this.facts.laneHeld(taskId),
       spentHold: (taskId) => this.facts.spentHold(taskId),
       boundAccount: (taskId) => this.boundAccount(taskId),
+      modelRefused: (taskId, model) =>
+        this.refusedModels.has(this.boundAccount(taskId) ?? model.provider, model.id),
       clearSignInCard: (taskId) =>
         this.cards.hostCards.clearAuthDecisionCard(crewSignInCardId(taskId)),
       modelSwitchLines: (taskId, move, fact) =>
@@ -581,7 +599,7 @@ export class CrewSupervisor {
       disposed: () => this.disposed,
       broadcastCrewCounts: () => this.facts.broadcastCrewCounts(),
       stopForSwitch: (taskId) => this.steer.interruptFromCrewmateTab(taskId, { switching: true }),
-      carryOn: (task) => this.turns.carryOn(task),
+      carryOn: (task) => this.turns.carryOnUnlessHeld(task),
       tellFirstmate: (taskId, wake) => this.routeCrewEvent(taskId, wake, "agent"),
     });
     this.hoursEnd = options.hoursEnd && hoursEndOf(options.hoursEnd, options, this);
@@ -623,6 +641,7 @@ export class CrewSupervisor {
       ...(options.mergeReview ? { mergeReview: options.mergeReview } : {}),
       localRepair: (taskId, clash, actor) =>
         this.cardActions.merges.localRepair(taskId, clash, actor),
+      answerDoneHeld: (card, stillAsks) => this.cardActions.tellAnswerDone(card, stillAsks),
       keptStopped: (taskId, wake) => {
         const still = this.options.tasks.get(taskId);
         if (!still || TaskService.isClosed(still)) return;
@@ -743,6 +762,18 @@ export class CrewSupervisor {
       },
       disposed: () => this.disposed,
     });
+    this.stopReportsHeard = options.inbox.onHandled((rows) => {
+      for (const { recipient, facts } of rows)
+        if (
+          recipient === FIRSTMATE_RECIPIENT &&
+          facts?.kind === "report" &&
+          facts.reportCall !== undefined
+        )
+          options.tasks.turns.reportHeard(facts.task.id, {
+            call: facts.reportCall,
+            ...(facts.endedHold ? { holdEndedAt: facts.endedHold.at } : {}),
+          });
+    });
     // A task that now carries on earlier work reads that work's yeses too (INF-3170 piece 2).
     // The notice writes, so it runs after the change notification, never inside it.
     this.stopAllowedLinks = options.tasks.onChange(({ events }) => {
@@ -838,6 +869,7 @@ export class CrewSupervisor {
       clientJobStart: (taskId) => this.starts.clientJobStart(taskId),
       broadcastCrewCounts: () => this.facts.broadcastCrewCounts(),
       relayedCaptainWords: (taskId, from) => this.overrides.relayedCaptainWords(taskId, from),
+      waitSorted: (task) => this.turns.waitSorted(task),
       relayWakesNow: (task) => this.turns.relayWakesNow(task),
       verdictHeard: (taskId) => this.reviews.verdictHeard(taskId),
       retirePages: (taskId, why) => this.integrationAsks.retirePages(taskId, why),
@@ -963,6 +995,7 @@ export class CrewSupervisor {
       putOffAwaits: (taskId) => this.cards.putOffs.awaits(taskId),
       cardPutOff: (cardId) => this.cards.putOffs.kept(cardId) !== undefined,
       putOffsOnTasks: () => this.cards.putOffs.onTasks(),
+      putOffCards: () => this.cards.putOffs.cards(),
       ...(options.readCheckWatch || options.readRunWatch
         ? {
             checksWatched: (record: TaskRecord) =>
@@ -1012,6 +1045,8 @@ export class CrewSupervisor {
       // up leaves that card down: it comes up now, and a card up is redrawn.
       for (const record of this.options.tasks.listLive())
         this.integrationAsks.showWaiting(record.id, true);
+      for (const record of this.options.tasks.listLive())
+        this.cardActions.writeAsks.tellCutShares(record.id);
       this.settling.settle.resumePendingSettles();
       this.settling.kept.resumeMergeAuthorizations();
       // A direction that changed, or stopped counting for a task's project,
@@ -1549,6 +1584,14 @@ export class CrewSupervisor {
     return this.placedSessions.appToolWordsOf(taskId);
   }
 
+  reportHeard(taskId: string): number | undefined {
+    return this.placedSessions.reportHeard(taskId);
+  }
+
+  reportReplayed(taskId: string, heard: number | undefined): void {
+    this.placedSessions.reportReplayed(taskId, heard);
+  }
+
   toolsNow(taskId: string): readonly string[] | undefined {
     return this.placedSessions.toolsNow(taskId);
   }
@@ -1633,7 +1676,7 @@ export class CrewSupervisor {
             branch: record.branch,
             repoDir: record.repoDir,
           })
-          .catch(() => {});
+          .catch((refused: unknown) => refusals.push(refused));
       }
       this.cards.purgeTask(record.id);
       this.options.inbox.purgeTask(record.id);
@@ -1689,6 +1732,8 @@ export class CrewSupervisor {
       if (words) this.cardActions.replyWithNotePress(card, words, false);
       return;
     }
+    // Words left on an answer whose Done closes its task go to the first mate.
+    const closesTask = card !== undefined && this.cards.doneClosesTask(card);
     const pressed = card ? this.cards.pressNote(card, submission) : undefined;
     if (!card || !pressed) {
       if (words)
@@ -1697,7 +1742,7 @@ export class CrewSupervisor {
     }
     // A read that carries words is told in the same turn as the words.
     if (pressed === "got-it") this.cardActions.tellCardClosed(card, undefined, Boolean(words));
-    if (words) this.cardActions.replyWithNotePress(card, words, pressed === "done");
+    if (words) this.cardActions.replyWithNotePress(card, words, closesTask);
   }
 
   /**
@@ -1711,6 +1756,7 @@ export class CrewSupervisor {
     this.disposed = true;
     this.cards.dispose();
     this.stopAllowedLinks();
+    this.stopReportsHeard();
     this.stopDirectionWatch();
     this.forgeSignInWaits.dispose();
     // Each program runs again from its record at the next start.
@@ -1736,9 +1782,10 @@ export class CrewSupervisor {
     }
     this.tasks.clear();
     // An update that saved the crew's work replaces this copy only once
-    // every conversation is closed: no bound (docs/alpha.md, "Saving work
-    // before an update").
-    return this.updates.savedHere() ? this.settled() : this.settled(QUIT_SETTLE_MS);
+    // every conversation is closed: no bound here, and only a Claude session
+    // bounds its own (docs/alpha.md, "Saving work before an update").
+    const settled = this.updates.savedHere() ? this.settled() : this.settled(QUIT_SETTLE_MS);
+    return settled.finally(() => this.jobEnds.close());
   }
 
   /**

@@ -506,6 +506,7 @@ say "building the app"
 step build 2
 (
   cd "$src"
+  node scripts/repair-koffi-calls.ts
   node scripts/generate-messages.ts --compiled
   node scripts/build-tailscale.ts
   node scripts/build.ts

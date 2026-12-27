@@ -1,3 +1,4 @@
+import type { AddedPanelView, AddedUpdateAnswer } from "@shared/addedItems";
 import type { AwakeLine } from "@shared/awake";
 import type { AccountBudget } from "@shared/budget";
 import type { ClaudeCrewMode } from "@shared/claudeCrewMode";
@@ -11,6 +12,7 @@ import type { ComputerDirected } from "@shared/placement";
 import type { ProviderView } from "@shared/providers";
 import type { QuotaSnapshotView } from "@shared/quota";
 import type { SavedResetResult } from "@shared/savedResets";
+import type { UnaskedStop } from "@shared/unaskedStop";
 import type {
   UsageQuery,
   UsageReporting,
@@ -30,6 +32,7 @@ import type { AxiChannel } from "./axi/channel";
 import type { Batches } from "./batches/batches";
 import type { Calls } from "./call/calls";
 import type { LiveVoiceModels } from "./call/liveVoiceModels";
+import type { VoiceSamples } from "./call/voiceSamples";
 import type { CardLinkInput } from "./cardLinks/cardLinkInput";
 import type { CardLinks } from "./cardLinks/cardLinks";
 import type { ComputerPort } from "./computers/computers";
@@ -45,6 +48,7 @@ import type { Computers } from "./devices/computers";
 import type { DeviceSignIns } from "./devices/deviceSignIns";
 import type { FarBuild } from "./devices/farBuilds";
 import type { HomeDevices } from "./devices/homeDevices";
+import type { MacQuestions } from "./devices/macQuestions";
 import type { NearbyMacs } from "./devices/nearby";
 import type { DevicePairing } from "./devices/pairing";
 import type { RemoteLogin } from "./devices/remoteLogin";
@@ -89,13 +93,12 @@ import type { PlacedSessions } from "./placed/placedSessions";
 import type { PlacedWork } from "./placed/placedWork";
 import type { ShellGroups } from "./placed/shellGroups";
 import type { WorkDevices } from "./placed/workDevices";
-import type { ListingIndex } from "./plugins/listingIndex";
+import type { CommunityLists } from "./plugins/communityLists";
 import type { MediatedFetch } from "./plugins/mediatedFetch";
 import type { SaidPolicies } from "./policy/computerPolicies";
 import type { LocalYes } from "./policy/localYes";
 import type { ManagedPolicyOwner } from "./policy/managedPolicy";
 import type { ShellPreferencesService } from "./preferences/shellPreferences";
-import type { AppDataWatch } from "./privacy/appDataWatch";
 import type { ProgramsList } from "./programs/programsList";
 import type { ProgramUpdates } from "./programUpdates/programUpdates";
 import type { ProjectFileRules } from "./projectFiles/projectFileRules";
@@ -139,6 +142,8 @@ export type CoreServiceOptions = {
   paused?: boolean;
   /** Called once the saved data is accepted, before anything starts; it may throw to start nothing. */
   accepted?: () => void;
+  /** The stop signal nobody asked for that ended the last run here (docs/run.md, "A stop nobody asked for"). */
+  unaskedStop?: UnaskedStop;
   progress?: (step: import("@shared/startStep").StartStep) => void;
   policy?: ManagedPolicyOwner;
 };
@@ -272,8 +277,19 @@ export type CoreServices = {
   removePanel: (id: string, confirmed?: OffPanel) => Promise<PanelRemoveAnswer>;
   /** Removes an added runbook through the installer's queue, as the first mate's remove does (`inf:settings:runbooks:remove`). */
   removeRunbook: (id: string) => Promise<string>;
+  /** The rows of what was added from elsewhere (docs/personal-panels.md, "Updates and withdrawals"). */
+  added: {
+    panels: () => Promise<AddedPanelView[]>;
+    removePanel: (id: string) => Promise<PanelRemoveAnswer>;
+    update: (id: string) => Promise<AddedUpdateAnswer>;
+    turnOn: (id: string) => Promise<void>;
+  };
   /** The public list of shared panels and runbooks (docs/personal-panels.md, "Adding a listed one"). */
-  listings: Pick<ListingIndex, "view">;
+  listings: CommunityLists;
+  /** Starts, or finds, the task that prepares one of the captain's own panels or runbooks for others (`inf:settings:share`). */
+  startShare: (
+    item: import("@shared/listingShare").ShareItem,
+  ) => Promise<import("@shared/listingShare").ShareStart>;
   /** What the window did with each panel, as it last said (`inf:plugins:personal:mounts`). */
   panelMounts: PanelMountsHolder;
   /**
@@ -395,14 +411,10 @@ export type CoreServices = {
   programUpdates: ProgramUpdates;
   /** The door a phone signed in over SSH asks for a link at; closed at dispose. */
   stopPhoneDoor: () => void;
-  /** The crew memory watch the heavy-run line reads on Linux (docs/helper.md); stopped at dispose. */
+  /** The crew memory watch the heavy-run line reads on Linux (docs/helper.md) and the watches of macOS's privacy log; stopped at dispose. */
   stopCrewWatch: () => void;
-  /**
-   * The privacy watch on macOS (docs/macos-privacy.md): each "data from
-   * other apps" question a crewmate's search raises, on its task's
-   * timeline; null where there is no privacy log to read.
-   */
-  privacyWatch: AppDataWatch | null;
+  /** What a window shows and does about the questions macOS asks on each Mac (docs/macos-privacy.md). */
+  macQuestions: MacQuestions;
   /** The freeze recorder (docs/freeze-recorder.md); null outside an alpha build. Stopped at dispose. */
   freezeRecorder: FreezeRecorder | null;
   /**
@@ -452,6 +464,7 @@ export type CoreServices = {
   phonePushKeys: PhonePushKeys;
   /** Live voice models in Settings, and the one call with the first mate (docs/live-voice.md). */
   liveVoice: LiveVoiceModels;
+  voiceSamples: VoiceSamples;
   calls: Calls;
   /** The crew's pictures from a Codex plan and the Image generation list (docs/image-generation.md). */
   images: HomeImages;

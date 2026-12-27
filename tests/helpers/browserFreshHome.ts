@@ -57,27 +57,30 @@ export type HomePolicy = Record<string, unknown>;
 
 /**
  * The reads with arguments the window sends a fresh home, each with the
- * request it sends: what Usage opens on, and the programs list Settings reads
- * to offer Programs, which a home with no list installed does not
- * (docs/programs-list.md).
+ * request it sends: what Usage and Community open on, and the programs list
+ * Settings reads to offer Programs, which a home with no list installed does
+ * not (docs/programs-list.md).
  */
 const ASKED: HomeRead[] = [
   ["inf:usage:summary", [DEFAULT_USAGE_QUERY]],
   ["inf:usage:tasks", [{ ...DEFAULT_USAGE_QUERY, limit: USAGE_TASK_PAGE }]],
   ["inf:usage:task-costs", [{ period: DEFAULT_USAGE_QUERY.period }]],
   ["inf:programs:list", ["held"]],
+  ["inf:settings:listings:get", [true]],
+  ["inf:settings:listings:get", [false]],
 ];
 
 /**
  * The environment the core reads at boot, as the journeys' launcher sets it:
- * no model catalog download, and an update source and program release
- * sources that answer nothing, so the boot reaches no network.
+ * no model catalog download, and an update source, program release sources
+ * and a shared list that answer nothing, so the boot reaches no network.
  */
 const OFFLINE: Record<string, string> = {
   PI_OFFLINE: "1",
   INFINITARY_UPDATE_TARGETS_URL: "http://127.0.0.1:9/targets",
   INFINITARY_UPDATE_RELEASES_URL: "http://127.0.0.1:9/releases",
   INFINITARY_PROGRAM_RELEASES_URL: "http://127.0.0.1:9",
+  INFINITARY_LISTINGS_URL: "http://127.0.0.1:9/index.json",
 };
 
 /**

@@ -145,6 +145,13 @@ Cada janela precisa de um `id` e de um `left_percent` de 0 a 100; `resets_at`, `
 Os ids `five_hour`, `seven_day`, `seven_day_opus`, `seven_day_sonnet` e `monthly` mantêm o significado de sempre, e qualquer outro id vale para a conta inteira.
 Quando o comando falha ou imprime outra coisa, a linha mantém a última leitura com a idade dela, nunca um zero.
 
+### Claude Code atrás de um proxy da empresa {#claude-code-behind-a-company-proxy}
+
+Quando o seu próprio arquivo de configurações do Claude Code, `~/.claude/settings.json`, define um proxy ou uma autoridade certificadora em `env`, o trabalho que o Infinitary executa com o Claude também os usa.
+O Infinitary lê `HTTPS_PROXY`, `HTTP_PROXY`, `NO_PROXY` e `NODE_EXTRA_CA_CERTS`, e uma mudança vale na próxima vez que o Claude iniciar.
+Cada computador que executa trabalho usa o arquivo de configurações daquele computador.
+As solicitações do próprio Infinitary, como algumas leituras da franquia, não passam por esse proxy.
+
 ## Amazon Bedrock pela sua organização {#amazon-bedrock-through-your-organization}
 
 Quando você adiciona o Amazon Bedrock, o Infinitary pergunta para onde as solicitações devem ir: **Direto para a AWS** ou **O endereço da minha organização**.
@@ -406,6 +413,7 @@ Tab chega a cada botão, e Espaço liga ou desliga.
 Abaixo da lista, **Adicionar serviço de pesquisa** oferece **Brave Search** e **Exa com sua chave**, para um serviço de pesquisa que você paga com sua própria chave de API.
 Escolha um, cole a chave de API e escolha **Adicionar**; o campo nunca mostra a chave, e Esc cancela.
 O Infinitary guarda a chave em [Segredos](/pt-br/secrets/) e a envia só para esse serviço, com cada pesquisa.
+Se a chave já estiver em Segredos, peça ao seu imediato para [dá-la ao serviço](/pt-br/secrets/#when-another-service-needs-one).
 O serviço aparece então na lista depois dos seus planos e antes da Exa Free, com seu próprio botão.
 Se o serviço recusar sua chave, a linha dele avisa: remova o serviço e adicione-o de novo com uma chave que funcione.
 Para remover um serviço, escolha **Remover** na linha dele e depois **Remover serviço**; o Infinitary esquece a chave.

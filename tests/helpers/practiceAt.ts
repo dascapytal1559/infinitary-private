@@ -36,10 +36,12 @@ export function practiceAt(
   approved?: (taskId: string, head: string) => boolean,
   /** The open task whose own branch each branch is, where one is. */
   branchTask?: (branch: string) => string | undefined,
-  /** Called once each combine is made, where the rest of the app may change the record. */
-  meanwhile?: () => void,
-  /** What merged of the task a change was built on, where that merge left the task open. */
-  mergedBase?: BatchesOptions["mergedBase"],
+  /** Called once each combine is made and before its answer is read, which waits for this. */
+  meanwhile?: () => unknown,
+  /** Every version of the task a change was built on (`BatchesOptions.parentVersions`). */
+  parentVersions?: CombineInput["parentVersions"],
+  /** What landed the task a change was built on (`BatchesOptions.mergedBase`). */
+  mergedBase?: CombineInput["mergedBase"],
 ) {
   let record: BatchRecord = { ...EMPTY_BATCH_RECORD, ...start };
   const told: Told[] = [];
@@ -52,13 +54,14 @@ export function practiceAt(
       combine: async (input) => {
         combined.push(input);
         const made = await combine(input);
-        meanwhile?.();
+        await meanwhile?.();
         return made;
       },
       forgeFor: () => forge,
       // A task closes once its work merged.
       live: (taskId) => merged?.(taskId) === undefined,
       ...(merged ? { merged } : {}),
+      ...(parentVersions ? { parentVersions } : {}),
       ...(mergedBase ? { mergedBase } : {}),
       ...(branchTask ? { branchTask: (_repo, branch) => branchTask(branch) } : {}),
       now: () => AT,
@@ -80,6 +83,18 @@ export function practiceAt(
     notes,
     toldOpen,
     run: () => practice.run(repo),
+    /** The next batch, as a due time or Start now forms it. */
+    form: () =>
+      practice.form(
+        repo,
+        {
+          repoDir: at.home,
+          defaultBranch: "main",
+          ...(record.ways ? { mergeCommits: record.ways.merge } : {}),
+        },
+        record.line,
+        AT + 60_000,
+      ),
     snapshot: () => practice.snapshot(repo.id, record),
     record: () => record,
     set: (next: Partial<BatchRecord>) => {

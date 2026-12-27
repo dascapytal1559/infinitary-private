@@ -232,6 +232,8 @@ Sie funktioniert genauso in einer früheren Karte, in [der ganzen Unterhaltung](
 Eine Webadresse in einer Karte öffnet sich in deinem Standardbrowser, wenn du sie anklickst, mit der mittleren Maustaste anklickst, antippst oder auf ihr Enter drückst.
 Das gilt auch für eine Adresse, die ein Crewmitglied als einfachen Text geschrieben hat, etwa in einem Schritt, der eine Anmeldeseite nennt, auf deinem Computer und auf deinem iPhone oder iPad.
 Das betrifft Adressen, die mit https:// beginnen, und http://-Adressen auf deinem eigenen Computer.
+Das betrifft auch eine http://-Adresse zu einer Website auf deiner Liste [Private Websites](/de/the-crews-browser/#private-sites), etwa eine Vorschau, die ein anderer deiner Computer unter `http://macbook:8300/` zeigt, sobald `macbook` eingetragen ist.
+Eine Adresse aus Zahlen, etwa `http://192.168.1.20:8300/`, bleibt als Text stehen.
 Eine lange Adresse bricht innerhalb der Karte um.
 Eine Adresse, die die App nicht öffnen kann, bleibt als Text stehen, in der Karte und in ihrem Verlauf, damit sie nie wie ein Link aussieht, der nichts tut.
 Eine Adresse im Verlauf einer Karte, in deinen Antworten und in denen der Crew, öffnet sich genauso.
@@ -243,6 +245,28 @@ Klicke oder tippe auf **Kopieren**, oder erreiche es mit Tab und drücke Enter, 
 Die Schaltfläche zeigt kurz **Kopiert**.
 Nichts wird gesendet: Du fügst den Text dort ein, wo du ihn brauchst.
 **Kopieren** funktioniert genauso auf deinem Computer, in einem Fenster auf einem anderen Computer, auf deinem iPhone, iPad und Android-Telefon und auf einer früheren Karte.
+
+## Eine Karte, die deine Kamera oder dein Mikrofon verwendet {#a-card-that-uses-your-camera-or-microphone}
+
+Manche Karten verwenden deine Kamera oder dein Mikrofon, etwa ein kleines Spiel, das deinen Bewegungen folgt, oder ein Klangspielzeug, das dich hört.
+Die Karte fragt zuerst: Eine Zeile über ihr sagt, was sie möchte, mit **Erlauben** und **Nicht jetzt**.
+Nichts geht an, bis du **Erlauben** wählst, und nach **Nicht jetzt** kann die Karte erst wieder fragen, wenn du sie erneut öffnest.
+Solange es läuft, zeigt die Zeile, was an ist und wie lange schon, mit **Stoppen** und, wenn du mehr als ein Gerät hast, einer Auswahl von Kamera oder Mikrofon.
+Ist die Zeile nicht zu sehen, zeigt es die obere Leiste, mit einer Taste zum Stoppen.
+
+Es geht aus, wenn du **Stoppen** wählst, wenn du die Karte schließt, beiseitelegst oder zu einer anderen wechselst, wenn du die Einstellungen öffnest, wenn das Fenster ausgeblendet ist und wenn dein Computer gesperrt wird oder in den Ruhezustand geht.
+Es geht nie von selbst wieder an: Beim nächsten Mal fragt die Karte erneut.
+Ein Anruf mit deinem ersten Offizier oder das Diktat nimmt der Karte das Mikrofon, und danach bietet die Zeile an, es wieder einzuschalten.
+
+Infinitary behält keine Bilder und keinen Ton aus einer Karte.
+Sobald du es erlaubt hast, sendet die Karte nur etwas, wenn du etwas in ihr drückst.
+
+Auf einem Mac fragt zusätzlich macOS einmal, ob Infinitary die Kamera verwenden darf, wenn du zum ersten Mal **Erlauben** für eine Karte wählst, die sie braucht.
+Dieselbe Frage kann erscheinen, wenn du einer Website im [Browser der Crew](/de/the-crews-browser/) die Kamera erlaubst.
+Dieses Ja gilt für jedes Programm, das Infinitary startet. Deshalb beendet Infinitary ein Programm eines Crewmitglieds, das Kamera oder Mikrofon öffnet, und nennt es in der Aktivität der Aufgabe.
+Das geschieht kurz nach dem Öffnen, nicht davor, und nur in einem Administratorkonto.
+
+Eine Karte auf deinem Telefon, eine frühere Karte und eine als Link geteilte Karte können keines von beiden verwenden.
 
 ## Eine Karte teilen {#sharing-a-card}
 
@@ -282,6 +306,8 @@ Eine Datei in der Änderung stammt aus der angebotenen Version, und die Zeile sa
 Eine Merge-Karte zu einem Pull Request, den jemand anderes geöffnet hat, nennt in ihrer obersten Zeile, wessen er ist, etwa **Pull Request von @octo-crew**.
 Alles andere sieht aus wie bei deinen eigenen.
 Hat die Person ihn mit Infinitarys sorgfältigem Review eingereicht, zeigt die Review-Zeile ihren Eintrag, den die App aus der Beschreibung des Pull Requests liest und nicht bestätigen kann; das eigene Review deiner Crew geht immer vor.
+Hat das Infinitary dieser Person die Beschreibung des Pull Requests geschrieben, steht sie ebenfalls auf der Karte, eingeklappt unter der deiner Crew, mit dem Titel **Eigene Beschreibung von @octo-crew**.
+Die Worte sind ihre, und die App hat sie nicht geprüft; Risikopunkte und Review der Karte bleiben die deiner Crew.
 Deckt ihr Eintrag die angebotene Version schon ab, fragt **Sorgfältig prüfen** noch einmal nach, bevor ein weiteres Review beginnt.
 
 **Die Schaltflächen.**

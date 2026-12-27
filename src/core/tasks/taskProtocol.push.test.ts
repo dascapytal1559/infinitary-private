@@ -215,7 +215,7 @@ describe("the task protocol (task-system P3)", () => {
       { kind: "dispatched", text: "Started", feed: true, key: "NIA-1" },
       {
         kind: "report",
-        text: "Reported: Steady as she goes.",
+        text: "Steady as she goes.",
         feed: true,
         key: "NIA-1",
       },
@@ -1042,29 +1042,35 @@ describe("a board pushed from nothing", () => {
 
   // The rule below, for the turns that read the tasks at the other end of the
   // links: one to three such tasks, a page of one, each write on the first or
-  // the last of them, after each turn. Split by the write, so each test's 41
-  // cases, each on a fresh record, stay within the unit cohort's 5 s limit on
-  // a loaded Linux check, as the bounded check below does (docs/test-cohorts.md).
+  // the last of them, after each turn. Split by the write, as the rule below
+  // is: all 164 cases in one test ran past the unit cohort's 5 s limit on a
+  // loaded Linux shard (INF-18742).
   describe("pushes the board a fresh read gives, whatever one write does to a linked task between its turns", () => {
-    const writes: Record<string, (f: ReturnType<typeof turnByTurn>, end: string) => void> = {
-      "the task removed": (f, end) => f.tasks.archive.discardFailedSpawn(end),
-      "its link removed": (f, end) => {
-        for (const link of f.tasks.graph.linksTo(end))
-          f.tasks.graph.unlink(link.fromId, link.toId, link.type, "firstmate");
-      },
-      "a second link to it added": (f, end) => {
-        f.tasks.graph.link("changes", end, "related", "firstmate");
-      },
-      "the task filed from it closed": (f, end) => {
-        const filed = f.tasks.graph.linksTo(end)[0]?.fromId as string;
-        f.tasks.close(filed, { status: "dropped", reason: "cancelled", actor: "captain" });
-      },
-    };
+    const writes: [string, (f: ReturnType<typeof turnByTurn>, end: string) => void][] = [
+      ["the task removed", (f, end) => f.tasks.archive.discardFailedSpawn(end)],
+      [
+        "its link removed",
+        (f, end) => {
+          for (const link of f.tasks.graph.linksTo(end))
+            f.tasks.graph.unlink(link.fromId, link.toId, link.type, "firstmate");
+        },
+      ],
+      [
+        "a second link to it added",
+        (f, end) => {
+          f.tasks.graph.link("changes", end, "related", "firstmate");
+        },
+      ],
+      [
+        "the task filed from it closed",
+        (f, end) => {
+          const filed = f.tasks.graph.linksTo(end)[0]?.fromId as string;
+          f.tasks.close(filed, { status: "dropped", reason: "cancelled", actor: "captain" });
+        },
+      ],
+    ];
     const pushed = () => new Promise((resolve) => setTimeout(resolve, 0));
-    // Two pages read, the links, a page for each linked task, the counts, two pages viewed.
-    const turns = (ends: number) => 2 + 1 + ends + 1 + 2;
-    const each = turns(1) + 2 * turns(2) + 2 * turns(3);
-    for (const [what, write] of Object.entries(writes))
+    for (const [what, write] of writes)
       it(what, async () => {
         let cases = 0;
         for (let ends = 1; ends <= 3; ends += 1)
@@ -1087,7 +1093,9 @@ describe("a board pushed from nothing", () => {
                 f.db.close();
               }
             }
-        expect(cases).toBe(each);
+        // Two pages read, the links, a page for each linked task, the counts, two pages viewed.
+        const turns = (ends: number) => 2 + 1 + ends + 1 + 2;
+        expect(cases).toBe(turns(1) + 2 * turns(2) + 2 * turns(3));
       });
   });
 
@@ -1217,6 +1225,42 @@ describe("a board pushed from nothing", () => {
     }
     // The three rows past the first page, and none of the five again.
     expect(read).toBe(3);
+    expect(f.boards()).toEqual([f.fresh()]);
+    f.protocol.dispose();
+    f.db.close();
+  });
+
+  // The freeze journey on a slower hosted Linux machine: the start's first pass came just after
+  // the board was built, and the next push viewed all 1,488 live rows again in one stretch of 246 ms.
+  it("reads again only the rows whose facts moved when the start's presentation pass lands once it is built", async () => {
+    const moved = new Set<string>();
+    const ids = ["notes", "changes", "summary", "review", "send"];
+    const f = turnByTurn({
+      boardPage: 2,
+      workPosture: (record) =>
+        moved.has(record.id)
+          ? { state: "active", reason: "turn" }
+          : { state: "idle", reason: "captain" },
+      earlierRun: (tasks) => {
+        for (const id of ids)
+          tasks.create({ id, title: `Draft the ${id}`, prompt: "Draft it", repoId: "r1" });
+      },
+    });
+    expect(f.protocol.builtBoard()).toBeUndefined();
+    while (f.turns.length > 0) f.next();
+    expect(f.protocol.builtBoard()?.tasks).toHaveLength(ids.length);
+    moved.add("review");
+    const getMany = vi.spyOn(f.tasks, "getMany");
+    let read: string[];
+    try {
+      f.protocol.refreshPresentation();
+      expect(f.changes.at(-1)?.taskIds.toSorted()).toEqual(ids.toSorted());
+      await f.settle();
+      read = getMany.mock.calls.flatMap(([rowIds]) => rowIds);
+    } finally {
+      getMany.mockRestore();
+    }
+    expect(read).toEqual(["review"]);
     expect(f.boards()).toEqual([f.fresh()]);
     f.protocol.dispose();
     f.db.close();

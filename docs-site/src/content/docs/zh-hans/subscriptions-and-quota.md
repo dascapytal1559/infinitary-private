@@ -145,6 +145,13 @@ OpenRouter、Amazon Bedrock 以及每个没有额度读取器的自定义 API，
 ID `five_hour`、`seven_day`、`seven_day_opus`、`seven_day_sonnet` 和 `monthly` 保持通常的含义，其他任何 ID 都计入整个账户。
 当命令失败或输出其他内容时，该行会保留上一次读数及其时长，绝不显示为零。
 
+### 通过公司代理使用 Claude Code {#claude-code-behind-a-company-proxy}
+
+如果你自己的 Claude Code 设置文件 `~/.claude/settings.json` 在 `env` 中设置了代理或证书颁发机构，Infinitary 用 Claude 运行的工作也会使用它们。
+Infinitary 读取 `HTTPS_PROXY`、`HTTP_PROXY`、`NO_PROXY` 和 `NODE_EXTRA_CA_CERTS`，更改会在 Claude 下次启动时生效。
+每台运行工作的电脑使用该电脑上的设置文件。
+Infinitary 自己的请求（例如部分额度读取）不经过这个代理。
+
 ## 通过你所在组织使用 Amazon Bedrock {#amazon-bedrock-through-your-organization}
 
 添加 Amazon Bedrock 时，Infinitary 会问它的请求应发往哪里：**直接发送到 AWS** 或 **我所在组织的地址**。
@@ -406,6 +413,7 @@ Exa Free 繁忙时，船员会得知它暂时受限，然后稍后再试，或�
 列表下方的 **添加搜索服务** 提供 **Brave Search** 和 **使用你的密钥的 Exa**，用于你用自己的 API 密钥付费的搜索服务。
 选择一个，粘贴它的 API 密钥，然后选择 **添加**；输入框从不显示密钥，按 Escape 取消。
 Infinitary 将密钥保存在 [机密](/zh-hans/secrets/) 中，每次搜索时只发送给该服务。
+如果密钥已在机密中，请改为让大副[把它交给该服务](/zh-hans/secrets/#when-another-service-needs-one)。
 该服务随后出现在列表中你的套餐之后、Exa Free 之前，带有自己的开关。
 如果服务拒绝了你的密钥，它的行会说明：请移除该服务，然后用可用的密钥重新添加。
 要移除服务，在它的行上选择 **移除**，再选择 **移除服务**；Infinitary 会忘记它的密钥。

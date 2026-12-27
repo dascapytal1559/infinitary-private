@@ -45,6 +45,7 @@ export type RebuildOwner = {
     | "merged"
     | "mergedBase"
     | "now"
+    | "parentVersions"
     | "practice"
     | "rebuild"
     | "rebuildApproval"
@@ -346,6 +347,7 @@ export class BatchRebuilds {
         merged: candidate?.after ? options.merged?.(candidate.after) : undefined,
         mergedBase: candidate ? options.mergedBase?.(candidate) : undefined,
         unmergedBase: candidate ? options.unmergedBase?.(candidate) : undefined,
+        parentVersions: candidate ? options.parentVersions?.(candidate) : undefined,
         carriers: candidate?.onBatch?.members.map(({ taskId }) =>
           mergedWith(current, taskId, options.merged),
         ),
@@ -423,6 +425,7 @@ export class BatchRebuilds {
             merged: () => before.merged,
             mergedBase: () => before.mergedBase,
             unmergedBase: () => before.unmergedBase,
+            parentVersions: () => before.parentVersions ?? [],
             mergedWith: (taskId) => mergedWith(record, taskId, options.merged),
             versions: recordedVersions(record),
             ...(record.regenerated !== undefined ? { regenerates: true } : {}),

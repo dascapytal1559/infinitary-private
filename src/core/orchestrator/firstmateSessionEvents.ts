@@ -1,5 +1,6 @@
 import type { AgentEmote } from "@shared/emotes";
 import { PROGRESS_TOOL_NAMES } from "@shared/events";
+import { turnRefusalWords } from "@shared/plainProblem";
 import { SEAT_COMMAND_TOOL_NAME } from "../axi/seatCommands";
 import type { SessionEvent } from "../session/session";
 import { FIRSTMATE_RECIPIENT } from "../storage/inboxStore";
@@ -63,6 +64,7 @@ export class FirstmateSessionEvents {
   private writingFrom = 0;
   /** The words so far last sent to the windows, so an unchanged read is not sent again. */
   private written = "";
+  private requestStartedAt: number | undefined;
 
   constructor(private readonly host: FirstmateSessionEventsHost) {}
 
@@ -112,7 +114,12 @@ export class FirstmateSessionEvents {
       }
       return;
     }
+    if (event.type === "late_cut") {
+      this.host.seat.lateCutSettled(event);
+      return;
+    }
     if (event.type === "request_started") {
+      this.requestStartedAt = this.host.options.now?.() ?? Date.now();
       this.marks.restart();
       this.writingFrom = 0;
       this.written = "";
@@ -196,6 +203,12 @@ export class FirstmateSessionEvents {
       this.host.options.broadcastEvent(labeled);
       this.host.turn.error = labeled.error;
       this.host.turn.failureKind ??= turnFailureReason(event.error, true);
+      // A policy that withholds bypass holds every model of the client alike,
+      // so its card's own words are the way out, never another model.
+      const words = event.bypassWithheld ? undefined : turnRefusalWords(event.error, event);
+      this.host.turn.refusal = words
+        ? this.host.seat.refusals.met(words, event.refused !== undefined)
+        : undefined;
       this.host.seat.noteRunaway(event.error);
       if (event.cutOff) this.host.turn.cutOff = event.cutOff;
       if (event.cutOff && this.host.seat.pausesOnCutOff()) {
@@ -224,6 +237,9 @@ export class FirstmateSessionEvents {
           ...(wokenBy !== undefined ? { wokenBy } : {}),
           ...(event.usage ? {} : { observed: true as const }),
           ...(session ? { sessionId: session.sessionId } : {}),
+          ...(this.requestStartedAt !== undefined
+            ? { requestStartedAt: this.requestStartedAt }
+            : {}),
         });
       }
     }

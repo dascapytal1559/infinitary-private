@@ -14,6 +14,8 @@
   "refuseFirstMateShownNow": "Thuyền phó này đang được hiện",
   "refuseInfinitaryCouldNotConfirmHowThisCopy": "Infinitary không thể xác nhận bản sao này đã được cài đặt theo cách nào",
   "refuseNoCallIsOn": "Không có cuộc gọi nào",
+  "refuseNoCaptureIsOn": "Không có thẻ nào đang bật camera hoặc micro",
+  "refuseNoCardAsksForCapture": "Không có thẻ nào xin dùng camera hoặc micro",
   "refuseNoCardInThisProjectIsPutAside": {
     "plural": "count",
     "other": "Không có thẻ nào trong dự án này được gác lại; {count} thẻ đang được gác lại ở các dự án khác"
@@ -49,6 +51,7 @@
   "refuseShowATaggableTasksRecordFirst": "Hãy mở hồ sơ của một tác vụ thuộc dự án có nhãn trước",
   "refuseTabIsOnComputer": "{tab} nằm trên {computer}",
   "refuseThatTabIsAlreadyShown": "Thẻ mục đó đang hiển thị rồi",
+  "refuseTheCardDoesNotShowSection": "Thẻ hiện không hiển thị phần này",
   "refuseThereIsNoOtherTabToGo": "Không có thẻ mục nào khác để chuyển tới",
   "refuseThereIsOnlyOneProject": "Chỉ có một dự án duy nhất",
   "refuseTheseAreTheFirstComputers": "Đây là các máy tính đầu tiên",
@@ -62,6 +65,7 @@
   "refuseThisCardHasNoButtons": "Thẻ này không có nút nào",
   "refuseThisCardHasNoChangeLinks": "Thẻ này không có liên kết thay đổi nào",
   "refuseThisCardHasNoDoneOrGot": "Thẻ này không có nút Xong hay Đã hiểu",
+  "refuseThisCardHasNoSections": "Thẻ này không có phần nào để đi tới",
   "refuseThisCardHasNoSuchChoice": "Thẻ này không có lựa chọn đó",
   "refuseThisCardHasNoSuchTab": "Thẻ này không có thẻ mục đó",
   "refuseThisCardHasNoTabs": "Thẻ này không có thẻ mục nào",

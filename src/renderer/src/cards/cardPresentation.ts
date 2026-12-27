@@ -25,15 +25,18 @@ type Presentation = {
 /**
  * An element's height as laid out. A card growing into place (the stage's
  * arrival, a card coming forward after a close) is scaled on screen for a
- * moment; its natural height is still its laid-out one. Unscaled, the
- * on-screen height keeps its fraction: `offsetHeight` rounds it to the
- * nearest whole pixel, so only a difference that rounding explains is the
- * fraction, and a larger one, however small, is the scale.
+ * moment; its natural height is still its laid-out one. The on-screen height
+ * cannot tell the two apart: in the arrival's last frames it is under half a
+ * pixel short, as a fraction `offsetHeight` rounded off would be, and a card
+ * sized by it keeps a scrollbar with nothing to scroll. The computed height is
+ * layout, fraction and all; one that is not the whole box (`content-box`, or an
+ * inline element's `auto`) leaves the rounded height.
  */
 function laidOutHeight(element: Element): number {
-  const seen = element.getBoundingClientRect().height;
-  const laidOut = element instanceof HTMLElement ? element.offsetHeight : seen;
-  return Math.abs(seen - laidOut) <= 0.5 ? seen : laidOut;
+  if (!(element instanceof HTMLElement)) return element.getBoundingClientRect().height;
+  const rounded = element.offsetHeight;
+  const exact = Number.parseFloat(getComputedStyle(element).height);
+  return Math.abs(exact - rounded) <= 0.5 ? exact : rounded;
 }
 
 /**
@@ -80,14 +83,27 @@ function selfSized(shown: HTMLElement | null): Element[] {
   return shown ? Array.from(shown.children).filter((part) => !part.matches(FOLLOWS_SHELL)) : [];
 }
 
+const sameParts = (a: readonly Element[], b: readonly Element[]) =>
+  a.length === b.length && a.every((part, i) => part === b[i]);
+
+/** The shown stack entry inside the shell (`StageEntry`); prepared and leaving entries are not it. */
+const SHOWN = ':scope > [data-stage-entry="shown"]';
+
+function shownEntry(shell: HTMLElement): HTMLElement | null {
+  return shell.querySelector<HTMLElement>(SHOWN);
+}
+
 /**
- * The shown entry's own inputs the natural height follows: the surfaces
- * the held shell does not stretch, each card's chrome and the contents of
- * its body, and its thread's messages and reply.
+ * What the natural height is made of: only these may remeasure it. The
+ * animated wrapper, body scroller and flex thread viewport are left out, and a
+ * prepared or leaving entry never moves it.
  */
-function measuredInputs(shown: HTMLElement | null): Element[] {
-  if (!shown) return [];
-  const inputs = selfSized(shown);
+function intrinsicInputs(shell: HTMLElement): Element[] {
+  const envelope = shell.closest("[data-card-envelope]");
+  const shown = shownEntry(shell);
+  const inputs: Element[] = envelope ? [envelope] : [];
+  if (!shown) return inputs;
+  inputs.push(...selfSized(shown));
   for (const card of shown.querySelectorAll("[data-response-card]")) {
     inputs.push(...chromeParts(card));
     for (const body of card.querySelectorAll(":scope > [data-card-middle] > [data-card-body]"))
@@ -99,16 +115,6 @@ function measuredInputs(shown: HTMLElement | null): Element[] {
     ),
   );
   return inputs;
-}
-
-const sameParts = (a: readonly Element[], b: readonly Element[]) =>
-  a.length === b.length && a.every((part, i) => part === b[i]);
-
-/** The shown stack entry inside the shell (`StageEntry`); prepared and leaving entries are not it. */
-const SHOWN = ':scope > [data-stage-entry="shown"]';
-
-function shownEntry(shell: HTMLElement): HTMLElement | null {
-  return shell.querySelector<HTMLElement>(SHOWN);
 }
 
 /** Inside an entry that is leaving or prepared: never the card the captain acts on. */
@@ -156,8 +162,7 @@ export function useCardPresentation(
   });
   const reconcile = useRef<() => void>(() => {});
   const watch = useRef<() => void>(() => {});
-  const watched = useRef<HTMLElement | null>(null);
-  const watchedInputs = useRef<Element[]>([]);
+  const watched = useRef<Element[]>([]);
 
   reconcile.current = () => {
     const shell = ref.current;
@@ -242,7 +247,11 @@ export function useCardPresentation(
     const now = performance.now();
     const remaining = remainingEntrance(held.deadline, now);
     const active = held.animation !== null && remaining > 0;
-    if (Math.abs(held.target - target) < 0.5 && !wasWaiting && !changed && !unsafe) {
+    // While the body overflows, the overflow is whole pixels, so the target can
+    // be half a pixel off. The read at rest is exact and corrects it; only the
+    // 1/64 px the browser itself rounds to counts as no move there.
+    const still = active ? 0.5 : 0.02;
+    if (Math.abs(held.target - target) < still && !wasWaiting && !changed && !unsafe) {
       if (active) shell.dataset.cardGeometry = "animating";
       else if (current.entry) onSettledRef.current?.(current.entry);
       return;
@@ -355,18 +364,13 @@ export function useCardPresentation(
     queueMicrotask(() => {
       queued.current = false;
       const shell = ref.current;
-      const shown = shell ? shownEntry(shell) : null;
-      // An input mounts after its entry when its code loads late (the
-      // Crewmate tab's), and a body's contents mount once it draws, so a new
-      // input is watched as a new entry is: unwatched, a disclosure opened
-      // in the body grew it past a shell that stayed short, scrolling it.
+      // A part can mount after its entry: a surface whose code loads late
+      // (the Crewmate tab's), and a card's body, which takes its
+      // placeholder's place once its thread is read. Unwatched, a fold opened
+      // in that body would leave the card at its closed height.
       // Watching again only on a change matters: observing reports at once,
       // which schedules this again.
-      if (
-        shell &&
-        (shown !== watched.current || !sameParts(measuredInputs(shown), watchedInputs.current))
-      )
-        watch.current();
+      if (shell && !sameParts(intrinsicInputs(shell), watched.current)) watch.current();
       reconcile.current();
     });
   };
@@ -384,15 +388,8 @@ export function useCardPresentation(
     });
     watch.current = () => {
       observer.disconnect();
-      const envelope = shell.closest("[data-card-envelope]");
-      if (envelope) observer.observe(envelope);
-      // Do not observe the animated wrapper, body scroller, or flex thread
-      // viewport: only the shown entry's intrinsic inputs may remeasure the
-      // natural target. A prepared or leaving entry never moves it.
-      const shown = shownEntry(shell);
-      watched.current = shown;
-      watchedInputs.current = measuredInputs(shown);
-      for (const input of watchedInputs.current) observer.observe(input);
+      watched.current = intrinsicInputs(shell);
+      for (const input of watched.current) observer.observe(input);
     };
     const mutations = new MutationObserver(() => {
       scheduleRef.current();
@@ -413,8 +410,7 @@ export function useCardPresentation(
       mutations.disconnect();
       observer.disconnect();
       watch.current = () => {};
-      watched.current = null;
-      watchedInputs.current = [];
+      watched.current = [];
       state.current.animation?.cancel();
       motion.removeEventListener("change", reduced);
       window.removeEventListener("resize", resize);

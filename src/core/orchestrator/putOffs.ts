@@ -10,15 +10,11 @@ import { closedIn } from "../tasks/taskCloses";
 import { TaskService } from "../tasks/taskService";
 import type { PutOffMoment } from "./captainWakes";
 import type { CardAuthorRef, CardServiceHost } from "./cardStackTypes";
-import { leavesTaskAsItWas } from "./crewFacts";
+import { carriesWorkOn, leavesTaskAsItWas } from "./crewFacts";
 import { lookOnClose, TASK_CLOSED_EVENT, TASK_EVENTS_ID } from "./taskEvents";
 
-/** Lane rows that carry on an earlier turn or conversation rather than start new work. */
-const CARRIES_ON_KINDS: ReadonlySet<string> = new Set([
-  "conversation-restart",
-  "turn-resumed",
-  "repair-returned",
-]);
+/** Lane rows that carry on an earlier turn rather than start new work. */
+const CARRIES_ON_KINDS: ReadonlySet<string> = new Set(["turn-resumed", "repair-returned"]);
 
 /** The card a captain's choice or thread reply row answers. */
 function rowCardId(row: InboxRow): string | undefined {
@@ -172,6 +168,11 @@ export class PutOffs {
     return this.host.cardStore.putOffOf(cardId);
   }
 
+  /** Every card put off now. */
+  cards(): Card[] {
+    return this.host.cardStore.listPutOff().map(({ card }) => card);
+  }
+
   /** The cards put off on a task, as its witness and its record read them. */
   forTask(taskId: string): { card: Card; putOff: KeptPutOff }[] {
     return this.host.cardStore.listPutOff().filter((entry) => entry.putOff.task === taskId);
@@ -213,8 +214,8 @@ export class PutOffs {
   /**
    * Lane rows go out to the task (`CrewTurns.deliverRows`): any but a put-off
    * card's own choice or a thread reply under one, word that a put-off card
-   * came back, a standing or priority notice, or a row carrying on an earlier
-   * turn or conversation - so a job's end, a
+   * came back, a row that leaves the task as it was, or a row carrying an
+   * earlier turn's work on - so a job's end, a
    * batch's or a pull request's news, another's steer - is a move of the
    * task's own, kept on each of the task's put-offs made before now,
    * since a row no steer sent leaves nothing else on the record.
@@ -227,6 +228,7 @@ export class PutOffs {
       !cards.has(rowCardId(row) ?? "") &&
       row.facts?.kind !== "put-off-back" &&
       !leavesTaskAsItWas(row) &&
+      !carriesWorkOn(row) &&
       !CARRIES_ON_KINDS.has(row.facts?.kind ?? "");
     if (!rows.some(moves)) return;
     for (const { card, putOff } of entries)

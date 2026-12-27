@@ -145,11 +145,14 @@ class PhoneSettingsTest {
             setStar(PhoneFeaturePage(id = "select-chevrons", title = "Select chevrons", state = "Settings", words = "",
                 ask = PhoneFeaturePage.Ask("Ask about this", "About “Select chevrons”: "), starred = false), true)
         },
+        "update an added runbook" to { pressAdded("standup-notes", PhoneRunbooksPage.Press("update", "standup-notes", "Update")) },
+        "turn a stopped runbook back on" to { pressAdded("standup-notes", PhoneRunbooksPage.Press("turn-on", "standup-notes", "Turn back on")) },
+        "remove an added runbook" to { pressAdded("standup-notes", PhoneRunbooksPage.Press("remove", "standup-notes", "Remove")) },
     )
 
     /**
      * Formal verification, bounded check: every page action × each access the computer gives (full, read) × in reach or
-     * out of reach, 32 cases, on the real session. The rule: a phone the computer lets only read, or one out of reach,
+     * out of reach, 44 cases, on the real session. The rule: a phone the computer lets only read, or one out of reach,
      * sends no change from the Settings pages, whichever page action is asked; a phone that may change things in reach
      * sends exactly the one it asked.
      */

@@ -101,6 +101,7 @@ export const HELPER_EXPORTS: readonly string[] = [
   "workingRestOf",
   "workingCountsOf",
   "workingLightOf",
+  "taskMatchLine",
   "taskPriorityLabelPart",
   "TASK_PRIORITY_GROUPS",
   "taskPriorityGroupOf",

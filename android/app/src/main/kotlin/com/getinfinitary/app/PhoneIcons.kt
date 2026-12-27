@@ -41,6 +41,7 @@ object PhoneIcons {
      */
     val backChevron = lucide("chevron-left", "m15 18-6-6 6-6", mirrored = true)
     val settings = lucide("settings-2", "M20 7h-9", "M14 17H5", "M20 17a3 3 0 1 1-6 0a3 3 0 1 1 6 0z", "M10 7a3 3 0 1 1-6 0a3 3 0 1 1 6 0z")
+    val info = lucide("info", "M22 12a10 10 0 1 1-20 0a10 10 0 1 1 20 0z", "M12 16v-4", "M12 8h.01")
     val minus = lucide("minus", "M5 12h14")
     /** The Light theme pick's mark and the Dark theme pick's, as the computer's Theme tiles draw them. */
     val sun = lucide(

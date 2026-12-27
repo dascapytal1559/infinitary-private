@@ -12,6 +12,8 @@ import {
   useState,
 } from "react";
 import { Markdown } from "../../../panels/knowledge/markdown";
+import { PictureViewer } from "../design/cards/PictureViewer";
+import { TextReader } from "../design/cards/TextReader";
 import { Button } from "../design/core/Button";
 import { fileTree } from "./fileTree";
 import { EntryHead, useCloseShown } from "./ListPage";
@@ -320,6 +322,113 @@ function PersonalFile({ path, onClose }: { path: string; onClose: () => void }) 
       {shown && <FileContent path={path} shown={shown} />}
       {failed && <SettingError error={m.settingsRunbooksFileFailed()} />}
     </section>
+  );
+}
+
+/** A file as `FileButtons` reads it: a picture, or text. */
+export type ReadFile = { picture: Blob } | { text: string; size: number };
+
+/**
+ * A folder's files as buttons, each opening its file in the window's own
+ * reader: text as text, a picture in the picture viewer. `read` must not
+ * change while the buttons stand, as a new folder draws new ones.
+ */
+export function FileButtons({
+  title,
+  names,
+  busy = false,
+  read,
+}: {
+  /** What the reader is called. */
+  title: string;
+  names: readonly string[];
+  busy?: boolean;
+  read: (name: string, signal: AbortSignal) => Promise<ReadFile>;
+}) {
+  const [error, setError] = useState<string | null>(null);
+  const [pending, setPending] = useState<string | null>(null);
+  const [shown, setShown] = useState<
+    { name: string; src: string } | { name: string; text: string; size: number } | null
+  >(null);
+  const opener = useRef<HTMLButtonElement>(null);
+  const request = useRef<AbortController | null>(null);
+  useEffect(() => {
+    const controller = new AbortController();
+    request.current = controller;
+    return () => controller.abort();
+  }, []);
+
+  const open = async (name: string, button: HTMLButtonElement) => {
+    const signal = request.current?.signal;
+    if (!signal || pending) return;
+    opener.current = button;
+    setPending(name);
+    setError(null);
+    try {
+      const file = await read(name, signal);
+      const next =
+        "picture" in file
+          ? { name, src: await dataAddress(file.picture) }
+          : { name, text: file.text, size: file.size };
+      if (!signal.aborted) setShown(next);
+    } catch {
+      if (!signal.aborted) setError(m.settingsRunbooksFileFailed());
+    } finally {
+      if (!signal.aborted) setPending(null);
+    }
+  };
+  const back = () => {
+    setShown(null);
+    opener.current?.focus();
+  };
+  return (
+    <>
+      <div
+        aria-busy={busy}
+        style={{
+          display: "flex",
+          flexWrap: "wrap",
+          gap: LABEL_GAP,
+          maxHeight: "30vh",
+          overflow: "auto",
+          padding: "var(--space-1)",
+        }}
+      >
+        {names.map((name) => (
+          <Button
+            key={name}
+            size="sm"
+            variant="secondary"
+            pending={pending === name}
+            disabled={pending !== null}
+            style={{ whiteSpace: "normal", overflowWrap: "anywhere", maxWidth: "100%" }}
+            onClick={(event) => void open(name, event.currentTarget)}
+          >
+            {name}
+          </Button>
+        ))}
+      </div>
+      <SettingError error={error} />
+      {shown &&
+        ("src" in shown ? (
+          <PictureViewer
+            title={title}
+            pictures={[{ src: shown.src, alt: shown.name, width: 0, height: 0 }]}
+            index={0}
+            onClose={back}
+          />
+        ) : (
+          <TextReader
+            marker="data-runbook-reader"
+            label={title}
+            name={shown.name}
+            size={fileSizeWords(shown.size)}
+            content={{ text: shown.text }}
+            closeLabel={m.uiPictureViewerClose()}
+            onClose={back}
+          />
+        ))}
+    </>
   );
 }
 

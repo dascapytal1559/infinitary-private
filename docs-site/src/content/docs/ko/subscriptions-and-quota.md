@@ -145,6 +145,13 @@ OpenRouter, Amazon Bedrock, 사용량 리더가 없는 각 사용자 지정 API�
 ID `five_hour`, `seven_day`, `seven_day_opus`, `seven_day_sonnet`, `monthly`는 원래 뜻을 유지하고, 그 밖의 ID는 계정 전체에 적용됩니다.
 명령이 실패하거나 다른 것을 출력하면, 행은 마지막 읽기를 경과 시간과 함께 유지하며 0으로 표시하지 않습니다.
 
+### 회사 프록시를 거치는 Claude Code {#claude-code-behind-a-company-proxy}
+
+내 Claude Code 설정 파일 `~/.claude/settings.json`의 `env`에 프록시나 인증 기관이 설정되어 있으면, Infinitary가 Claude로 실행하는 작업도 이를 사용합니다.
+Infinitary는 `HTTPS_PROXY`, `HTTP_PROXY`, `NO_PROXY`, `NODE_EXTRA_CA_CERTS`를 읽으며, 변경 사항은 다음에 Claude가 시작될 때 적용됩니다.
+작업을 실행하는 각 컴퓨터는 그 컴퓨터에 있는 설정 파일을 사용합니다.
+일부 사용 한도 읽기처럼 Infinitary가 직접 보내는 요청은 이 프록시를 거치지 않습니다.
+
 ## 조직을 거치는 Amazon Bedrock {#amazon-bedrock-through-your-organization}
 
 Amazon Bedrock을 추가하면 Infinitary가 요청을 어디로 보낼지 물어요: **AWS로 바로** 또는 **조직의 주소**예요.
@@ -407,6 +414,7 @@ Tab으로 각 스위치에 닿고, Space로 켜거나 꺼요.
 목록 아래 **검색 서비스 추가**에서 내 API 키로 비용을 내는 검색 서비스인 **Brave Search**와 **내 키로 Exa**를 고를 수 있어요.
 하나를 고르고 API 키를 붙여넣은 다음 **추가**를 고르세요. 입력란은 키를 보여 주지 않으며, Escape를 누르면 취소돼요.
 Infinitary는 키를 [비밀 정보](/ko/secrets/)에 보관하고, 검색할 때마다 그 서비스에만 보내요.
+키가 이미 비밀 정보에 있다면 대신 일등항해사에게 [서비스에 주라고](/ko/secrets/#when-another-service-needs-one) 하세요.
 그러면 서비스가 목록에서 요금제 다음, Exa Free 앞에 자체 스위치와 함께 나타나요.
 서비스가 키를 거부하면 그 행에 표시돼요. 서비스를 제거한 다음 작동하는 키로 다시 추가하세요.
 서비스를 제거하려면 그 행에서 **제거**를 고른 다음 **서비스 제거**를 고르세요. Infinitary는 그 키를 잊어요.

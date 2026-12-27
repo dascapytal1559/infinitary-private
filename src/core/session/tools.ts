@@ -49,6 +49,7 @@ import type { CloseCardInput } from "../pi/cardTool";
 import type { SecretsCatalog, UseComputer } from "../secrets/requests";
 import type { AgentSqlInput } from "../sql/agentSql";
 import type { CardRefusal, CardRefusalReason } from "../storage/taskRecords";
+import type { FilingPriority } from "../tasks/filingPriority";
 import type { TaskQueryInput, TaskQueryProject, TaskQueryRow } from "../tasks/taskQuery";
 import type { ReportDeclaration } from "../tasks/taskTurns";
 import type { TaskWindowSummary } from "../tasks/taskWindow";
@@ -179,7 +180,7 @@ export type EmittedCardInput = {
     signIn?: true;
   };
   /** Bind the shown ordinary action to a recorded validation request. */
-  validationDecision?: { request: string; action: string; gaps?: string[] };
+  validationDecision?: { request: string; action: string; gaps?: string[]; checks?: string[] };
   /**
    * The ordinary action whose click the app keeps as the captain's yes, and
    * what that yes covers (`allows`, INF-3170 piece 2); `gate` names the
@@ -320,6 +321,8 @@ export type FollowupInput = {
   why: string;
   /** The crewmate's own task cannot finish until this lands. */
   blocksMe?: boolean;
+  /** How serious its crewmate judged it; normal when left out (`filedPriority`). */
+  priority?: FilingPriority;
   /** The follow-up is a test failure, so testPath is required. */
   testFailure?: boolean;
   /** The failing test's path. The host dedupes open rows on it. */
@@ -386,6 +389,8 @@ export type KnowledgeBinding = {
  * one; a refusal record is not that request.
  */
 export type CrewmateToolDelegate = {
+  /** An unsafe data reader's session (`CrewmateSpec.fenced`), whose tools leave out what it may not set. */
+  fenced?: true;
   /**
    * The home's action gate for this crewmate's calls (docs/action-gate.md):
    * a computer that runs work asks it over `inf:work:action-gate`.
@@ -992,6 +997,7 @@ export const FIRSTMATE_TOOLS: readonly { name: string; module: string }[] = [
   { name: "schedule_prompt", module: "src/core/pi/scheduleTools.ts" },
   { name: "cancel_schedule", module: "src/core/pi/scheduleTools.ts" },
   { name: "open_work", module: "src/core/pi/openWorkTool.ts" },
+  { name: "let_wait", module: "src/core/pi/letWaitTool.ts" },
   { name: "supervision_log", module: "src/core/pi/supervisionTools.ts" },
   { name: "flag_missed_escalation", module: "src/core/pi/supervisionTools.ts" },
   { name: "flag_duplicate", module: "src/core/pi/supervisionTools.ts" },
