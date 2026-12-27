@@ -42,6 +42,7 @@ import {
   sourceIdentity,
 } from "../src/core/selfSource/resolve";
 import { bindTools } from "../src/core/session/tools";
+import { CREWMATE_TAB_VIA } from "../src/shared/provenance";
 import {
   appToolCommandLines,
   CREWMATE_COMMANDS,
@@ -556,7 +557,10 @@ describe("the crewmate's fixed context (INF-416 piece J)", () => {
       return tool ? (verb.rulesUnder ?? []).flatMap((rule) => ruleSentence(tool, rule) ?? []) : [];
     });
     const describedTokens = Math.ceil([...described, ...rules].join("\n    ").length / 4);
-    expect(rules).toHaveLength(4);
+    expect(rules).toHaveLength(verbs.flatMap((verb) => verb.rulesUnder ?? []).length);
+    for (const rule of rules) expect(block).toContain(rule);
+    // Without the tab citation, copying the close template leaves a seen card on screen.
+    expect(block).toContain(CREWMATE_TAB_VIA);
     expect(lineTokens).toBeLessThan(920 + describedTokens);
 
     const rows = RUNTIMES.flatMap((runtime) =>
