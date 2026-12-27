@@ -211,7 +211,14 @@ describe("a revision line whose version waits for its crewmate", () => {
     who: "host",
     text: "Changed the text",
     contributor,
-    revision: { offerId: "o2", released, targets: [], removed: 0 },
+    revision: {
+      lifecycleId: "l1",
+      offerId: "o2",
+      previousOfferId: "o1",
+      released,
+      targets: [],
+      removed: 0,
+    },
     at: 1,
   });
   const says = "The new version shows when the crewmate finishes.";
@@ -230,7 +237,9 @@ describe("a revision line whose version waits for its crewmate", () => {
 
   it("says nothing of the first mate's own revision, or on an ended card", () => {
     expect(thread(line(false), "firstmate")).not.toContain(says);
-    expect(thread(line(false, { actor: "firstmate" }), "crewmate")).not.toContain(says);
+    expect(
+      thread(line(false, { actor: "firstmate", label: "First mate" }), "crewmate"),
+    ).not.toContain(says);
     expect(thread(line(false), "crewmate", 5)).not.toContain(says);
   });
 });
