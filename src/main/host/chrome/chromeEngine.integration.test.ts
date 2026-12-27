@@ -21,6 +21,7 @@ import {
   CLIPBOARD_CASES,
   captainPress,
   chrome,
+  chromeOnRetina,
   engine,
   guarded,
   local,
@@ -527,16 +528,20 @@ describe.skipIf(!chrome)("Google Chrome as the task browser's second engine", ()
 
   // INF-11627: a key Google Cloud console built in such a frame stayed in
   // Chrome's temporary folder, told to no task, in the kept profile.
+  // INF-1187: on a Retina display the press on the inner frame reached the
+  // middle one, so no file came; a computer with an ordinary screen never
+  // showed it, so one row starts Chrome as on a Retina display.
   it.each([
-    ["an empty context", undefined],
-    ["the kept profile", { kept: true }],
+    ["an empty context", undefined, undefined],
+    ["the kept profile", { kept: true }, undefined],
+    ["an empty context on a Retina display", undefined, chromeOnRetina],
   ] as const)(
     "saves a file a frame from another site builds, and one in a frame inside it, where the core says, in %s",
-    async (_where, kept) => {
+    async (_where, kept, started) => {
       const downloads = scratchDir("chrome-downloads-");
       const dir = scratchDir("chrome-engine-");
       const { open, recorded } = await opening({ downloads });
-      const page = await engine(dir, kept).open(open);
+      const page = await engine(dir, kept, undefined, undefined, started?.()).open(open);
       await page.load(`http://${PUBLIC_NAME}:${site.port}/build-top`);
       await until(() => textOf(page, "Build inner"));
       await press(page, "Build middle");

@@ -1,3 +1,4 @@
+import { writeFileSync } from "node:fs";
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
 import { connect } from "node:net";
 import { homedir } from "node:os";
@@ -334,6 +335,19 @@ type Recorded = {
   asks: HostAskKind[];
 };
 
+/**
+ * This computer's Chrome as it starts on a Retina display, whatever screen
+ * the computer has. Chrome keeps the last of an argument given twice, so a
+ * scale the engine asks for still wins. A shell script, so not for Windows.
+ */
+export function chromeOnRetina(): string {
+  const path = join(scratchDir("chrome-retina-"), "chrome");
+  writeFileSync(path, `#!/bin/sh\nexec "${chrome}" --force-device-scale-factor=2 "$@"\n`, {
+    mode: 0o755,
+  });
+  return path;
+}
+
 export const engines: ChromeEngine[] = [];
 const guards: ConnectionGuardHandle[] = [];
 
@@ -342,12 +356,13 @@ export function engine(
   kept?: { kept: true },
   claims?: (url: string) => boolean,
   ownBrowser?: (url: string | undefined) => void,
+  executable = chrome,
 ): ChromeEngine {
   const made = createChromeEngine({
     ...kept,
     ...(claims ? { claims } : {}),
     ...(ownBrowser ? { ownBrowser } : {}),
-    executable: () => chrome,
+    executable: () => executable,
     platform: process.platform,
     profileDir: join(dir, "profile"),
     downloadsDir: join(dir, "downloads"),
