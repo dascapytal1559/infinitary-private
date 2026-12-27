@@ -2288,15 +2288,13 @@
           "en-XA info"
         ],
         "issues": [
-          "data-record-attention-title text: Waiting for Start · wait recorded <local time>",
           "data-record-card horizontal overflow",
           "data-record-title vertical overflow",
           "data-task-fact-label vertical overflow",
           "data-task-fact-label vertical overflow",
           "data-task-fact-label vertical overflow",
           "data-task-key-part text: SCR",
-          "data-task-tabs vertical overflow",
-          "span text: Backlog"
+          "data-task-tabs vertical overflow"
         ]
       }
     ],
