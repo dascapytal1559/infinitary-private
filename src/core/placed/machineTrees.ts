@@ -54,9 +54,6 @@ export function machineMembers(
  */
 export type MachineProgram = { machine: number; taskId: string };
 
-/** Each program's physical footprint from one reading, with the birth it was read at. */
-export type Footprints = ReadonlyMap<number, { started: string; bytes: number }>;
-
 /**
  * The memory reading's owners and each tied machine's size: a machine one
  * task ties counts as that task's, with its tree; a shared one stays in
@@ -65,23 +62,22 @@ export type Footprints = ReadonlyMap<number, { started: string; bytes: number }>
  *
  * A booted iOS or iPadOS simulator's hundreds of programs each map the same
  * shared libraries, so their summed resident memory counts those pages once a
- * program, several times what the simulator holds. Given a footprint reading,
- * each program in a simulator's tree counts its physical footprint instead,
- * in its machine's size, in `memory` for the task shares and in `programs`
- * for the heavy-run line, so all three agree; one that reading did not list
- * at its birth, born since, counts nothing until the next.
+ * program, several times what the simulator holds. Each program in a
+ * simulator's tree therefore gives its physical footprint, where the reading
+ * has one, as its resident memory too: in its machine's size, in `memory` for
+ * the task shares and in `programs` for the heavy-run line, which adds
+ * resident memory back to the room it has, so all three agree.
  */
 export function machineHoldings(
   rows: readonly ProcessReading[],
   owners: ReadonlyMap<number, string>,
   holdings: readonly MachineHolding[],
-  footprints?: Footprints,
 ): {
   owners: Map<number, string>;
   machines: MachineShare[];
   /** Each program counted as a task's only through a machine, with the memory it holds. */
   programs: Map<number, MachineProgram & { bytes: number }>;
-  /** Each program whose memory is not its resident memory: a simulator's, by footprint. */
+  /** What each simulator program counts as its resident memory. */
   memory: Map<number, number>;
 } {
   const members = machineMembers(
@@ -99,9 +95,8 @@ export function machineHoldings(
     const holding = machine === undefined ? undefined : byMachine.get(machine);
     if (!holding || machine === undefined) continue;
     let bytes = row.residentBytes;
-    if (footprints && holding.kind === "ios-simulator") {
-      const footprint = footprints.get(row.pid);
-      bytes = footprint?.started === row.started ? footprint.bytes : 0;
+    if (holding.kind === "ios-simulator") {
+      bytes = row.footprintBytes ?? row.residentBytes;
       memory.set(row.pid, bytes);
     }
     const [taskId, ...others] = holding.taskIds;

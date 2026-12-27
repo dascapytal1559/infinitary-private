@@ -907,7 +907,15 @@ the tasks that tie it,
 and the programs and memory of its tree,
 so a memory warning names what each task holds and what several share.
 A booted iOS or iPadOS simulator runs hundreds of programs that each map the same shared libraries, so their summed resident memory counts those pages once a program: one idle iPhone 17 read 39 GiB summed resident memory against 3 GiB summed physical footprint.
-So a tied simulator's programs count by their physical footprint, in its size, in the shares of its task or of everything else and in the task record's Use row, from the footprint reading the heavy-run line uses ([heavy-runs.md](heavy-runs.md), "A run's machines"; `machineHoldings`); every other machine's programs count by resident memory.
+So a tied simulator's programs give their physical footprint,
+else their resident memory,
+as their resident bytes too,
+in its size,
+in the shares of its task or of everything else and in the task record's Use row,
+the same figure the heavy-run line counts ([heavy-runs.md](heavy-runs.md),
+"A run's machines";
+`machineHoldings`);
+every other machine's programs keep their resident memory as resident bytes.
 A registered root, group or folder decides first, and the ties count only in the memory reading: a disk reading's writers, and the disk floor's pauses, never count a machine by them.
 The reading also hands the heavy-run line each program a machine one task ties adds to that task, with the same memory, so a run's peak counts the machines its task started during it ([heavy-runs.md](heavy-runs.md), "A run's machines").
 Windows reads no machines: WSL 2 runs every distribution in one machine they share, and Hyper-V runs its machines in the system account's worker programs, whose files this user cannot list.
