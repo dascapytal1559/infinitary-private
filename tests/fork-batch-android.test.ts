@@ -9,7 +9,10 @@ it("runs no Android check in a fork's batch whose changes reach Android", () => 
   const names = runJobNames("batch-pull-request.yml", {
     ...passedRun,
     github: { ...pullRequest(rehearsal.branch, fork), repository: fork },
-    needs: { ...passedRun.needs, "android-paths": { result: "success", outputs: { android: "true" } } },
+    needs: {
+      ...passedRun.needs,
+      "android-paths": { result: "success", outputs: { android: "true" } },
+    },
   });
   expect(names.filter((name) => name.includes(" · Android "))).toEqual([]);
   expect(names.some((name) => name.includes(" · Desktop checks / "))).toBe(true);
