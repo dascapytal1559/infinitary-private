@@ -64,27 +64,6 @@ function usePersonaLine(): boolean {
   return on;
 }
 
-/** The spent marks as the newest quota reading leaves them; the board's own view otherwise. */
-function useSpent(models: readonly SlotModelView[]): ReadonlyMap<string, SlotModelView["spent"]> {
-  const [fresh, setFresh] = useState<readonly SlotModelView[] | null>(null);
-  useEffect(() => {
-    let live = true;
-    const stop = window.infinitary.quota.onSnapshot(() => {
-      void window.infinitary.models
-        .slots()
-        .then((view) => {
-          if (live) setFresh([...view.models, ...view.byName]);
-        })
-        .catch(() => {});
-    });
-    return () => {
-      live = false;
-      stop();
-    };
-  }, []);
-  return new Map((fresh ?? models).map((row) => [offeringKey(row), row.spent]));
-}
-
 /** A rule's name as the lane shows it: its title, or its first words on one line. */
 function nameOf(row: Exception): string {
   if (row.title) return row.title;
@@ -116,7 +95,6 @@ export function ExceptionsLane({
   const [editing, setEditing] = useState<string | null>(null);
   const persona = usePersonaLine();
   const all = [...models, ...byName];
-  const spent = useSpent(all);
   const addButton = useRef<HTMLButtonElement>(null);
   const lane = useRef<HTMLDivElement>(null);
   const returnTo = useRef<string | null>(null);
@@ -137,7 +115,7 @@ export function ExceptionsLane({
 
   const noteFor = (model: SlotModelView | undefined): string | null => {
     if (!model) return m.settingsExceptionsNotServed();
-    const out = spent.get(offeringKey(model));
+    const out = model.spent;
     if (out)
       return out.resetsAt === undefined
         ? m.settingsExceptionsSpentUnknown()

@@ -124,6 +124,14 @@ test("the lane lists the rules that name a model, and adds, edits and removes th
   bridge.push("inf:event", { type: "runbooks_changed" });
   await expect.poll(line).toBeNull();
 
+  // A new quota reading that leaves the model spent says so on its row.
+  bridge.answer("inf:models:slots", {
+    ...SLOTS,
+    models: SLOTS.models.map((model) => ({ ...model, spent: {} })),
+  });
+  bridge.push("inf:quota", { generatedAt: new Date(0).toISOString(), fetchedAt: 0, providers: [] });
+  await expect.poll(() => row?.textContent).toContain(m.settingsExceptionsSpentUnknown());
+
   // Add, from the keyboard, naming what is missing before anything is sent.
   const add = page.getByRole("button", { name: m.settingsExceptionsAdd() });
   (add.element() as HTMLElement).focus();
