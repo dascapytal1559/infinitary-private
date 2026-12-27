@@ -25,6 +25,15 @@ export function modelSwitchThreadWords(fact: Said, to: string): string {
 }
 
 /**
+ * What marks a model change's timeline note as a host line of the thread
+ * beside the task's record (`readTaskThread`), in the words a card's thread
+ * gets. `thread` also keeps the note from compaction.
+ */
+export function threadLineData(fact: Said, to: string) {
+  return { thread: 1, threadWords: modelSwitchThreadWords(fact, to) };
+}
+
+/**
  * A started task's model changed (`TaskPlacement.recordMove`, through each
  * of its callers): one host line in the thread of each of the task's cards
  * still on the stack whose replies its crewmate answers, an ended card's

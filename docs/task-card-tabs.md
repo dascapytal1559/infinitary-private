@@ -215,13 +215,19 @@ Folded, it is the newest line under the record's action bar, with how many lines
 Its column takes a card thread's widths (`threadPlacement`, `docs/card-threads.md`), maximized too, and lies over the record where no column fits.
 A task never started has neither the line nor the column, and a closed one shows the thread with no box.
 
+The head names the model that reads what is typed there, in a `ModelChip` right after the Thread heading, as Info's Model field names it.
+While a switch waits for the turn to end it keeps the running model, and once the switch is under way it names the new one.
+It is not a button, and a folded or closed thread has none.
+
 `inf:tasks:thread` (`readTaskThread`, `src/core/storage/conversationRead.ts`) is the conversation's read narrowed to one task, newest first, 30 lines a page, older ones read as the captain scrolls up:
 
 - the captain's lines and button presses under this task's cards, and the answers under them;
-- the lines typed in the Crewmate tab or in this thread's box, and the crewmate's answers to them.
+- the lines typed in the Crewmate tab or in this thread's box, and the crewmate's answers to them;
+- one app line for each change of the task's model, whoever made it, Claude's safeguards included, worded as a card thread's line (`docs/card-threads.md`, "A change of model").
+  The timeline note of the change carries it (`threadLineData`), so it is written once however many cards are open, and an account switch on the same model has none.
 
 A day line stands before each day's first row, and a card's tile before the first row said under it, which a press opens.
-Commands, reports and the lines the app or the first mate sent the crewmate stay in the Crewmate tab, Info and Timeline, and messages to the first mate stay in the conversation.
+Commands, reports and the other lines the app or the first mate sent the crewmate stay in the Crewmate tab, Info and Timeline, and messages to the first mate stay in the conversation.
 
 The box sends a typed line exactly as the Crewmate tab's does (above).
 The crewmate answers it once with its `reply` tool, naming `task` in place of a card (`TASK_THREAD_REPLY_ID`): no card's thread holds that answer,

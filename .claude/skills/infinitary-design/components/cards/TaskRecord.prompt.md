@@ -39,8 +39,10 @@ A record has no reply row of its own, and a task never started draws no thread.
 
 **The thread beside it** (the captain's "a chat window like normal card's thread panel on a task record card").
 A started task's record takes a card thread's column, open beside it until folded, with the same head, rows, times, message box, working line, widths and folded line as `CardThread` draws.
-It adds only a day line before each day's first row and the card's tile before the first row said under a card.
-It holds what the two said about the task, never commands, reports or other steps, which stay in the Crewmate tab, Info and Timeline.
+It adds only a `ModelChip` 10px after the Thread heading, a day line before each day's first row and the card's tile before the first row said under a card.
+The chip names the model that reads what is typed there: the record's Model, or the new one while a switch is under way.
+It is not a button, and a folded or closed thread has none.
+It holds what the two said about the task and one app line where its model changed, never commands, reports or other steps, which stay in the Crewmate tab, Info and Timeline.
 A closed task's thread has no box, and an empty folded one reads a ghost `Thread` button.
 
 **Its footer is the action bar: one shape in every open state; judgment calls stay on cards** (the captain's 4A, 2026-09-28, reversing the 2026-09-09 read-only record; Drop task, FI3-243; one bar, FI3-565 direction A piece 4, with the captain's `end_verb` "Drop task in every state" and `end_while_waiting` "yes"; Drop task at the left edge, FI3-948, the captain's layout B).

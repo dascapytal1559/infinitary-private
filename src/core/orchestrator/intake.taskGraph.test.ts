@@ -808,6 +808,9 @@ describe("the task graph (task-system P2)", () => {
       from: served(opus55),
       fallback: { from: served(opus55), category: "cyber" },
       news: true,
+      thread: 1,
+      threadWords:
+        "Moved from claude-opus-5-5 to claude-opus-4-8 after claude-opus-5-5's safeguards stopped a reply. Replies here now go to claude-opus-4-8.",
     });
     const record = tasks.get(taskId);
     if (!record || !moved) throw new Error("the move was not recorded");
@@ -847,6 +850,9 @@ describe("the task graph (task-system P2)", () => {
       servedModel: served(opus55),
       from: served(opus48),
       news: true,
+      thread: 1,
+      threadWords:
+        "Moved from claude-opus-4-8 to claude-opus-5-5. Replies here now go to claude-opus-5-5.",
     });
     const now = tasks.get(taskId);
     if (!now || !back) throw new Error("the move back was not recorded");
