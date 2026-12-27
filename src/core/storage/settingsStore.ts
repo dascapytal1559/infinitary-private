@@ -18,6 +18,7 @@ import {
 } from "@shared/decisions";
 import { type DecisionUseSwitches, decisionUseSwitchesSchema } from "@shared/decisionUses";
 import { DEFAULT_DICTATION, type DictationKey, dictationSettingsSchema } from "@shared/dictation";
+import { type EndedCardsSetting, endedCardsSchema } from "@shared/endedCardsSetting";
 import { EMPTY_FIRST_RUN, type FirstRunRecord, firstRunRecordSchema } from "@shared/firstRun";
 import { fontChoicesSchema } from "@shared/fonts";
 import {
@@ -61,7 +62,6 @@ import {
   savedServedStartersSchema,
   servedBaselinesSchema,
 } from "@shared/modelSlots";
-import { type EndedCardsSetting, endedCardsSchema } from "@shared/endedCardsSetting";
 import {
   type NotificationsSetting,
   type NotifyCards,
@@ -131,7 +131,18 @@ import { type LeftCommand, leftCommandSchema } from "../orchestrator/commandWake
 import { type SeatDigestEntry, seatDigestEntrySchema } from "../orchestrator/seatDigest";
 import { ComputerDictation } from "./computerDictation";
 import type { AppDatabase } from "./db";
+import {
+  readService,
+  type SavedSearchService,
+  type SavedService,
+  type SavedWebSearch,
+  savedImageGenerationSchema,
+  savedServicesSchema,
+  savedWebSearchSchema,
+} from "./savedServiceRows";
 import { prepared } from "./statements";
+
+export type { SavedSearchService };
 
 const personalSeenSchema = z.object({ version: z.string(), since: z.number() });
 
@@ -235,46 +246,6 @@ const ambientOwnRowSchema = z.strictObject({ styles: ownStylesSchema });
  * only the `appearance` row: a base that no longer matches is its switch.
  */
 const colorThemeRowSchema = z.strictObject({ theme: colorThemeSchema, base: themeSchema });
-/**
- * The `web-search` row: the switches of the plan rows and Exa Free, the
- * value part 3 of the Web search list wrote. A build without added services
- * rewrites it whole, so the services live under a row of their own; a row's
- * switch a newer build adds stays as written.
- */
-const savedWebSearchSchema = z.looseObject({
-  codex: z.boolean().optional(),
-  claude: z.boolean().optional(),
-  exa: z.boolean().optional(),
-});
-type SavedWebSearch = z.infer<typeof savedWebSearchSchema>;
-
-/** The `image-generation` row: each row's switch, kept loose so a newer build's rows stay. */
-const savedImageGenerationSchema = z.looseObject({
-  codex: z.boolean().optional(),
-  grok: z.boolean().optional(),
-});
-
-/**
- * An added search service as saved under `web-search-services`: its key's
- * Secrets reference (never the key), its switch when turned off and whether
- * the service last refused the key. `service` is read as any name, so a
- * service a newer build added keeps its place, switch and key here.
- */
-const savedServiceSchema = z.looseObject({
-  service: z.string().min(1),
-  ref: z.string().min(1),
-  allowed: z.literal(false).optional(),
-  refused: z.literal(true).optional(),
-});
-type SavedService = z.infer<typeof savedServiceSchema>;
-/** Each entry is read on its own, so one a newer build writes in another shape hides no other. */
-const savedServicesSchema = z.looseObject({ services: z.array(z.unknown()) });
-const readService = (entry: unknown): SavedService | undefined => {
-  const parsed = savedServiceSchema.safeParse(entry);
-  return parsed.success ? parsed.data : undefined;
-};
-export type SavedSearchService = { service: SearchService; ref: string; refused?: true };
-
 /**
  * The `decision-keys` row: each native decision model's key as its Secrets
  * reference, never the key (docs/decision-models.md, "Egress and opt-in").

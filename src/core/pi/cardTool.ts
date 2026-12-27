@@ -105,6 +105,7 @@ export function closeCardToolDescription(mode?: AppToolWordsMode): string {
     `Withdraw a card of YOUR OWN that is no longer valid or necessary, by the id ${appTool("emit_card", mode)} returned.`,
     "Never withdraw a note emitted as this turn's answer.",
     "Close a decision only when the choice no longer applies, as obsolete, never to answer for the captain.",
+    // i18n-exempt: a tool description served to the first mate and its crew
     "A closed card may leave the captain's screen at once, so first answer any reply of theirs on it, and put a fact they cannot move forward without on a note, which waits for their Got it.",
     // Someone else's card is said by close_card's own refusal, which names
     // revising it or replying on it (docs/card-threads.md, "Shared cards").

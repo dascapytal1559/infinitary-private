@@ -59,7 +59,6 @@ import type { ClaudeCrewMode } from "./claudeCrewMode";
 import type { SetupClient } from "./clientSetup";
 import type { ConversationPage, ConversationPageRequest } from "./conversation";
 import type { AppCostLimitView, CostLimit } from "./costLimit";
-import type { EndedCardsSetting } from "./endedCardsSetting";
 import type { CrewSpeed } from "./crewSpeed";
 import type { CrewPicture, CrewResultText, CrewSendResult } from "./crewTranscript";
 import type {
@@ -90,6 +89,7 @@ import type {
   ThisMac,
 } from "./devices";
 import type { DictationSettings } from "./dictation";
+import type { EndedCardsSetting } from "./endedCardsSetting";
 import type { CrewCounts, FmEvent } from "./events";
 import type { FeedLine } from "./feed";
 import type { FileViewAnswer } from "./fileViewer";

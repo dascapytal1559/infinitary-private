@@ -1,8 +1,8 @@
 import { isCustomApiProvider } from "@shared/customApi";
 import { HERE } from "@shared/deviceNames";
 import { type DictationSettings, dictationKeyCap, dictationKeySchema } from "@shared/dictation";
-import * as m from "@shared/i18n/messages.generated";
 import type { EndedCardsSetting } from "@shared/endedCardsSetting";
+import * as m from "@shared/i18n/messages.generated";
 import type { NotifyCards } from "@shared/notificationsSetting";
 import { catalogEntry, catalogServesRole } from "@shared/providers";
 import type { PiModelRefView } from "@shared/quota";

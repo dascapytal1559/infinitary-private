@@ -385,6 +385,7 @@ describe("Auto-close, the fork's Ended cards setting (INF-1156)", () => {
       id: "who-starts",
       title: "Your first mate starts it",
       body: "<p>Your first mate starts the planning crewmate.</p>",
+      actions: [],
     });
     await endTurn(h.crewmate, h.taskId, "I put up the note.");
     expect(pushed(h).map((entry) => entry.title)).toContain("Your first mate starts it");

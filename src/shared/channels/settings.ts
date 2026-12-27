@@ -3,11 +3,11 @@ import { approvalModeSchema, crewActionsViewSchema } from "../approvalMode";
 import { claudeCrewModeSchema } from "../claudeCrewMode";
 import { appCostLimitViewSchema, costLimitSchema } from "../costLimit";
 import { dictationSettingsSchema } from "../dictation";
+import { endedCardsSchema } from "../endedCardsSetting";
 import { hookFileTextSchema, hooksChangeSchema, hooksViewSchema } from "../hooks";
 import { imageGenerationRowSchema, imageGenerationViewSchema } from "../imageGeneration";
 import { listingsViewSchema } from "../listings";
 import { managedPolicySchema } from "../managedPolicy";
-import { endedCardsSchema } from "../endedCardsSetting";
 import { notificationsSettingSchema, notifyCardsSchema } from "../notificationsSetting";
 import {
   outputReportAnswerSchema,

@@ -236092,6 +236092,146 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `right`;
   }
+  function settingsGeneralEndedCards() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `البطاقات المنتهية`;
+      case "cs":
+        return `Ukončené karty`;
+      case "de":
+        return `Beendete Karten`;
+      case "es":
+        return `Tarjetas terminadas`;
+      case "fr":
+        return `Cartes terminées`;
+      case "ja":
+        return `終了したカード`;
+      case "ko":
+        return `끝난 카드`;
+      case "pl":
+        return `Zakończone karty`;
+      case "pt-BR":
+        return `Cartões encerrados`;
+      case "ru":
+        return `Завершённые карточки`;
+      case "vi":
+        return `Thẻ đã kết thúc`;
+      case "zh-Hans":
+        return `已结束的卡片`;
+      case "zh-Hant":
+        return `已結束的卡片`;
+      case "en-XA":
+        return `[Éñðéð çáŕðš ~~~~]`;
+      case "ar-XB":
+        return `‮Ended cards‬`;
+    }
+    return `Ended cards`;
+  }
+  function settingsGeneralEndedCardsAuto() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إغلاق تلقائي`;
+      case "cs":
+        return `Zavírat automaticky`;
+      case "de":
+        return `Automatisch schließen`;
+      case "es":
+        return `Cierre automático`;
+      case "fr":
+        return `Fermeture auto`;
+      case "ja":
+        return `自動で閉じる`;
+      case "ko":
+        return `자동 닫기`;
+      case "pl":
+        return `Zamykaj automatycznie`;
+      case "pt-BR":
+        return `Fechar automaticamente`;
+      case "ru":
+        return `Закрывать автоматически`;
+      case "vi":
+        return `Tự động đóng`;
+      case "zh-Hans":
+        return `自动关闭`;
+      case "zh-Hant":
+        return `自動關閉`;
+      case "en-XA":
+        return `[Åûţö-çļöšé ~~~~]`;
+      case "ar-XB":
+        return `‮Auto-close‬`;
+    }
+    return `Auto-close`;
+  }
+  function settingsGeneralEndedCardsDescription() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تختفي البطاقة فور أن ينهيها الطاقم. أما الملاحظة التي لم تطّلع عليها فتبقى في الانتظار.`;
+      case "cs":
+        return `Karta zmizí, jakmile ji posádka ukončí. Oznámení, které jste neviděli, dál počká.`;
+      case "de":
+        return `Eine Karte verschwindet, sobald die Crew sie beendet. Eine Notiz, die du noch nicht gesehen hast, wartet weiter.`;
+      case "es":
+        return `Una tarjeta desaparece en cuanto la tripulación la termina. Una nota que no hayas visto sigue esperando.`;
+      case "fr":
+        return `Une carte disparaît dès que l’équipage la termine. Une note que vous n’avez pas vue attend toujours.`;
+      case "ja":
+        return `乗組員がカードを終了すると、すぐに消えます。まだ見ていないお知らせは残ります。`;
+      case "ko":
+        return `선원이 카드를 끝내면 바로 사라져요. 아직 보지 않은 알림은 계속 기다려요.`;
+      case "pl":
+        return `Karta znika, gdy tylko załoga ją zakończy. Notatka, której jeszcze nie widziałeś, nadal czeka.`;
+      case "pt-BR":
+        return `Um cartão some assim que a tripulação o encerra. Uma nota que você ainda não viu continua esperando.`;
+      case "ru":
+        return `Карточка исчезает, как только экипаж её завершает. Заметка, которую вы ещё не видели, по-прежнему ждёт.`;
+      case "vi":
+        return `Thẻ biến mất ngay khi thủy thủ đoàn kết thúc nó. Ghi chú bạn chưa xem vẫn chờ.`;
+      case "zh-Hans":
+        return `船员一结束卡片，它就会消失。你还没看过的便笺仍会等着你。`;
+      case "zh-Hant":
+        return `船員一結束卡片，它就會消失。你還沒看過的筆記仍會等著你。`;
+      case "en-XA":
+        return `[Å çáŕð ĝöéš áš šööñ áš ţĥé çŕéŵ éñðš îţ. Å ñöţé ýöû ĥáṽé ñöţ šééñ šţîļļ ŵáîţš. ~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮A card goes as soon as the crew ends it. A note you have not seen still waits.‬`;
+    }
+    return `A card goes as soon as the crew ends it. A note you have not seen still waits.`;
+  }
+  function settingsGeneralEndedCardsManual() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إغلاق يدوي`;
+      case "cs":
+        return `Zavírat ručně`;
+      case "de":
+        return `Manuell schließen`;
+      case "es":
+        return `Cierre manual`;
+      case "fr":
+        return `Fermeture manuelle`;
+      case "ja":
+        return `手動で閉じる`;
+      case "ko":
+        return `직접 닫기`;
+      case "pl":
+        return `Zamykaj ręcznie`;
+      case "pt-BR":
+        return `Fechar manualmente`;
+      case "ru":
+        return `Закрывать вручную`;
+      case "vi":
+        return `Đóng thủ công`;
+      case "zh-Hans":
+        return `手动关闭`;
+      case "zh-Hant":
+        return `手動關閉`;
+      case "en-XA":
+        return `[Ṁáñûáļ çļöšé ~~~~]`;
+      case "ar-XB":
+        return `‮Manual close‬`;
+    }
+    return `Manual close`;
+  }
   function settingsGeneralFirstMateModel() {
     switch (currentLanguage()) {
       case "ar":
@@ -366888,6 +367028,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsGeneralDictationPicking,
     settingsGeneralDictationPickingKey,
     settingsGeneralDictationRight,
+    settingsGeneralEndedCards,
+    settingsGeneralEndedCardsAuto,
+    settingsGeneralEndedCardsDescription,
+    settingsGeneralEndedCardsManual,
     settingsGeneralFirstMateModel,
     settingsGeneralFirstMateModelAccount,
     settingsGeneralHeading,
@@ -376042,6 +376186,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsGeneralDictationPicking": ["first", "key", "second", "third"],
     "settingsGeneralDictationPickingKey": [],
     "settingsGeneralDictationRight": [],
+    "settingsGeneralEndedCards": [],
+    "settingsGeneralEndedCardsAuto": [],
+    "settingsGeneralEndedCardsDescription": [],
+    "settingsGeneralEndedCardsManual": [],
     "settingsGeneralFirstMateModel": [],
     "settingsGeneralFirstMateModelAccount": [],
     "settingsGeneralHeading": [],
