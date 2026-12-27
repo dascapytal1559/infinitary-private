@@ -560,7 +560,9 @@ export function AccountRow({
             ) : (
               <>
                 <span className="fm-subs-label">
-                  {claudeName && firstmateTag}
+                  {claudeName && firstmateTag && (
+                    <span className="fm-subs-tag-line">{firstmateTag}</span>
+                  )}
                   <span className="fm-subs-name" data-account-name="">
                     <span className="fm-subs-prov-inline">{providerName} · </span>
                     <PrivateText text={account.label} />

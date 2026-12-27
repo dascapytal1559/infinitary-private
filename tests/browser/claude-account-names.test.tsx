@@ -1,4 +1,5 @@
 import type { AccountView } from "@shared/accounts";
+import type { InvokeResponse } from "@shared/ipc";
 import { CLAUDE_PROVIDER_ID } from "@shared/providers";
 import type { QuotaSnapshotView } from "@shared/quota";
 import type { DeviceSignIns } from "@shared/signIns";
@@ -70,7 +71,15 @@ function linesOf(row: HTMLElement): string[] {
 }
 
 test("each Claude row names its account as the panels do, on a line under its email, here and on a work computer", async () => {
-  const bridge = fakeBridge(freshHome());
+  const home = freshHome();
+  const prefs = home["inf:shell:preferences"] as InvokeResponse<"inf:shell:preferences">;
+  const bridge = fakeBridge({
+    ...home,
+    "inf:shell:preferences": {
+      ...prefs,
+      appearance: { ...prefs.appearance, privateDetailsShown: true },
+    },
+  });
   bridge.answer("inf:accounts:list", [FLAGSHIP, SECOND, CODEX]);
   bridge.answer("inf:settings:firstmate-account:get", FLAGSHIP.id);
   bridge.answer("inf:quota:snapshot", READING);
