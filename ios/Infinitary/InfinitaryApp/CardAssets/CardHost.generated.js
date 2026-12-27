@@ -21940,6 +21940,7 @@ ${FRAME_KEYBOARD_SCRIPT}
   function drawnParts(html) {
     return withWordings(withTradeoffCharts(withAppParts(html)));
   }
+  const panelExpandChevronCss = "/* Which way PanelExpandChevron's closed mark turns from pointing down: toward the end of the line, so the other\n   way right to left, and not at all in an open native <details>, which keeps its own state. */\n[data-panel-expand-chevron]:dir(rtl) {\n  --inf-fold-turn: -1;\n}\ndetails[open] > summary > [data-panel-expand-chevron] {\n  --inf-fold-turn: 0;\n}\n";
   const revealsCss = `/* Shared by the shell and frame documents; no geometry or close choreography. */
 [data-in-place-reveal="drift"] {
   animation: in-place-reveal var(--dur-fast) var(--ease-out);
@@ -22963,6 +22964,7 @@ a:hover {
       scrollbarsCss,
       revealsCss,
       selectCss,
+      panelExpandChevronCss,
       frameFontFaces(),
       FRAME_BASE_STYLE
     ].join("\n");

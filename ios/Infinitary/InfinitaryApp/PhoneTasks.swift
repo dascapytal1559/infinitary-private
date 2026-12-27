@@ -340,7 +340,7 @@ struct PhoneTasks: View {
                     Text("\(part.count)\(part.failed > 0 ? PhoneTaskRowWords.failedCount(part.failed) : "")\(part.new > 0 ? PhoneTaskRowWords.newCount(part.new) : "")")
                         .font(PhoneFont.micro).lineLimit(1)
                     Spacer()
-                    Image(systemName: open ? "chevron.down" : "chevron.forward")
+                    PhoneFoldMark(open: open)
                         .font(PhoneFont.micro).foregroundStyle(PhoneTheme.secondary).accessibilityHidden(true)
                 }.foregroundStyle(PhoneTheme.muted).frame(minHeight: 44)
                     .contentShape(Rectangle())

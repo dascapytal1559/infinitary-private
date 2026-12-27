@@ -1,6 +1,14 @@
 import SwiftUI
 import UIKit
 
+/// The mark of a fold: down when open, the way a line reads when closed (`chevron.forward` turns over right to left).
+/// The caller sets its font and color and says whether VoiceOver hears it.
+struct PhoneFoldMark: View {
+    let open: Bool
+
+    var body: some View { Image(systemName: open ? "chevron.down" : "chevron.forward") }
+}
+
 /// The approved phone preview's Lucide outlines, drawn once as native template images.
 /// System bars supply their own tint, size and accessibility treatment.
 enum PhoneSymbol: CaseIterable {

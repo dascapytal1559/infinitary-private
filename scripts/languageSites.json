@@ -3,18 +3,12 @@
     "app/stage": [
       "src/renderer/src/app/stage/CardList.tsx: transform: asideOpen ? \"rotate(90deg)\" : \"none\", rotate(90deg)"
     ],
-    "design/panel": [
-      "src/renderer/src/design/panel/Disclosure.tsx: transform: isOpen ? \"rotate(90deg)\" : \"none\", rotate(90deg)",
-      "src/renderer/src/design/panel/PanelExpandChevron.tsx: transform: collapsed ? \"rotate(180deg)\" : \"none\", rotate(180deg)"
-    ],
     "plugins/builtin/record": [
       "src/renderer/src/plugins/builtin/record/record.html: details.row[open] > summary .caret rotate(90deg)",
       "src/renderer/src/plugins/builtin/record/record.html: details.event[open] > summary .caret rotate(90deg)"
     ],
     "settings": [
       "src/renderer/src/settings/IntegrationGroups.tsx: style={{ transform: open ? \"none\" : \"rotate(-90deg)\" }} rotate(-90deg)",
-      "src/renderer/src/settings/IntegrationRow.tsx: style={{ transform: open ? \"rotate(180deg)\" : \"none\" }} rotate(180deg)",
-      "src/renderer/src/settings/subscriptions.css: .fm-subs-disclose-head[aria-expanded=\"true\"] .fm-subs-chevron rotate(180deg)",
       "src/renderer/src/settings/usage.css: .fm-usage-cost-filter[open] .fm-usage-cost-filter-chevron rotate(180deg)"
     ]
   },

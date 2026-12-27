@@ -9,7 +9,14 @@ import {
 } from "@shared/integrations";
 import { useRef } from "react";
 import { menuItemForUseOn, type UseOnProject, UseOnTag } from "../accounts/UseOnPanel";
-import { Badge, Button, RowMenu, StatusDot, type StatusDotTone } from "../design";
+import {
+  Badge,
+  Button,
+  PanelExpandChevron,
+  RowMenu,
+  StatusDot,
+  type StatusDotTone,
+} from "../design";
 import { forgeRowView } from "./ForgeSection";
 import { type GoogleClientState, googleNextWords } from "./GoogleClientSetup";
 
@@ -339,20 +346,7 @@ export function IntegrationRow({
         }
         onClick={onToggle}
       >
-        <svg
-          width="12"
-          height="12"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="1.5"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          aria-hidden="true"
-          style={{ transform: open ? "rotate(180deg)" : "none" }}
-        >
-          <path d="M6 9l6 6 6-6" />
-        </svg>
+        <PanelExpandChevron collapsed={!open} />
       </button>
     </div>
   );

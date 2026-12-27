@@ -35,7 +35,7 @@ export function NowGroup({group,rows,open,onToggle,onOpen}){
       style={{display:"flex",alignItems:"center",gap:8,margin:0,padding:"4px 6px",border:"none",background:"transparent",color:"inherit",font:"inherit",textAlign:"left",cursor:collapsible?"pointer":"default"}}>
       <span style={{fontSize:"var(--text-xs)",fontWeight:500,letterSpacing:"var(--tracking-label)",textTransform:"uppercase",color:"var(--fg-3)"}}>{GROUP_LABEL[group]}</span>
       {collapsible&&<span style={{fontFamily:"var(--font-mono)",fontSize:"var(--text-xs)",color:"var(--fg-3)"}}>{rows.length}</span>}
-      {collapsible&&<span aria-hidden="true" style={{marginLeft:"auto",display:"inline-flex",alignItems:"center",color:"var(--fg-2)",transform:open?"none":"rotate(180deg)",transition:"transform var(--dur-fast) var(--ease-out)"}}><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></span>}
+      {collapsible&&<span aria-hidden="true" style={{marginLeft:"auto",display:"inline-flex",alignItems:"center",color:"var(--fg-2)",transform:open?"none":"rotate(-90deg)",transition:"transform var(--dur-fast) var(--ease-out)"}}><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></span>}
     </button>
     {(open||!collapsible)&&rows.map((task)=><NowRow key={task.id} task={task} onOpen={onOpen}/>)}
   </div>;
