@@ -1,3 +1,4 @@
+import { checkAppCard } from "@shared/appCards";
 import { escapeHtml } from "@shared/cardBodyMarkup";
 import { type Card, type CardAction, FIRSTMATE_CARD_META } from "@shared/cards";
 import {
@@ -249,6 +250,16 @@ export function withHostAnswerer(card: Card): Card {
   if (card.answeredBy !== undefined && card.replies !== false) return card;
   const { replies: _off, ...rest } = card;
   return { ...rest, answeredBy: card.answeredBy ?? "firstmate" };
+}
+
+/**
+ * An app card as `CardService.put` takes it. A test refuses here a kind with
+ * a button that has not chosen its label (`checkAppCard`). A saved card comes
+ * back through `withHostAnswerer` alone, so an older one is never refused.
+ */
+export function hostCardGoingUp(card: Card): Card {
+  if (card.author === "host" && card.actions.length > 0) checkAppCard(card.id);
+  return withHostAnswerer(card);
 }
 
 /**

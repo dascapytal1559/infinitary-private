@@ -1,5 +1,4 @@
 import { randomUUID } from "node:crypto";
-import { checkAppCard } from "@shared/appCards";
 import { appDeclineOf } from "@shared/cardDecline";
 import {
   ANSWER_DONE,
@@ -63,7 +62,7 @@ import { ENDED_STAYS, EndedCards } from "./endedCards";
 import { questionsEndedWith } from "./endedWithTask";
 import { forkCardParts } from "./forkCardParts";
 import { HostCardStack } from "./hostCardStack";
-import { withHostAnswerer } from "./hostCards";
+import { hostCardGoingUp, withHostAnswerer } from "./hostCards";
 import {
   type AnswerClose,
   type CardStillAsking,
@@ -1194,18 +1193,16 @@ export class CardService {
    * its id. A card raised again under an id it once had reopens its row, so
    * the stack and the row agree and it survives a restart like any other.
    * A host card that names no answerer gets the first mate here, the one door
-   * every such card goes through (`withHostAnswerer`), where a test also
-   * refuses a kind with a button that has not chosen its label.
+   * every such card goes through (`hostCardGoingUp`).
    */
   put(next: Card, options: { revise?: boolean } = {}): void {
-    if (next.author === "host" && next.actions.length > 0) checkAppCard(next.id);
     // A revision keeps the open card's wait for an answer, as an author's
     // revision does (`CardEmit`): the store writes the row whole, and a hold
     // lost here would let a card shown while the first mate was down come
     // down before it answered the captain's reply (`HostCardStack`).
     const open = this.cards.get(next.id);
     const stamped = this.evidence.stamp({
-      ...withHostAnswerer(next),
+      ...hostCardGoingUp(next),
       ...(open?.awaiting && next.awaiting === undefined ? { awaiting: open.awaiting } : {}),
       ...(open?.sentBackAt !== undefined && next.sentBackAt === undefined
         ? { sentBackAt: open.sentBackAt }
