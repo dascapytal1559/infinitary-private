@@ -741,13 +741,19 @@ export class Batches {
             version: trial.version,
           }
         : undefined;
-    // A held batch's declared fix starts the batch's own checks with it (`startTrial`).
-    if (branch)
-      void this.serial(repoId, "job", () =>
-        startTrial(this.trials, repoId, { ...change, branch }),
-      ).catch((caught: unknown) => console.warn(`[batches] ${repoId}: ${gitFailure(caught)}`));
+    if (branch) this.runFix(repoId, { ...change, branch });
     if (changed || member) void this.pass(repoId);
     return replacedPassedTrial ? { replacedPassedTrial } : {};
+  }
+
+  /**
+   * A held batch's declared fix starts the batch's own checks with it (`startTrial`), once its
+   * story is confirmed and it is declared: whichever comes last asks here.
+   */
+  runFix(repoId: string, fix: ConfirmedFix): void {
+    void this.serial(repoId, "job", () => startTrial(this.trials, repoId, fix)).catch(
+      (caught: unknown) => console.warn(`[batches] ${repoId}: ${gitFailure(caught)}`),
+    );
   }
 
   /** What an early run with a held batch's fix reaches of this owner (`TrialOwner`). */

@@ -1080,6 +1080,19 @@ export class ChangePresentations {
   }
 
   /**
+   * The story confirmed on a task's own pushed branch (`confirmBranch`), as its batch commits
+   * it. A story on a pull request of the change's own is none: that change joins no batch.
+   */
+  confirmedOnBranch(taskId: string, branch: string) {
+    const record = this.options.tasks.delivery.changePresentation(taskId, branch);
+    if (!record || record.published || record.publication) return undefined;
+    const story = record.revisions.at(-1);
+    if (!story?.squash || !hostedPresentation(story.destination) || !readyPresentation(record))
+      return undefined;
+    return { head: story.head, ...batchSquash(story) };
+  }
+
+  /**
    * The subject a batch gives, or gave, the commit of the change at `head`.
    * Undefined when that version has no story of its own to read it from.
    */

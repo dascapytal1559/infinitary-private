@@ -2711,6 +2711,11 @@ When the awaited repair's task closes first, the batch stays held with no repair
 For a flake, the repair runs the failed checks again where the project lives, and checks that run again end the hold by the host's own reading; the flaky test still gets an owner.
 A declared fix's checks run with the batch before it is approved (the captain's plan for a held batch's fix).
 Once the fix's story is confirmed on its own branch at a version that builds on the newest held version, the app combines the held members, less any sent back, with the fix's own difference from that version and pushes it to the batch's branch and pull request, which run the batch's checks there (`startTrial`, `src/core/batches/trial.ts`).
+Declaring the fix and confirming its story work in either order:
+a fix declared once its story is confirmed at the commit it has then (`ChangeContext.ownCommit`) starts the same run,
+alone or beside a send-back (`CheckChangeTool.withConfirmedStory`,
+`Batches.runFix`).
+Where the story was confirmed at another commit, or none can be read, the declaration starts nothing and its answer says to confirm the story again (`BATCH_DECLARATION_WORDS.confirmAgain`).
 It is kept as the batch's early run (`repairSet.fixes[].trial`): the batch's version, its members and its hold stay as they were, the fix is no member, and nothing waiting in line joins.
 A crewmate may build a change on the run's version,
 as on any version the branch shows,

@@ -70,12 +70,8 @@ describe("a repair's answer to its project's held batch", () => {
     ]);
   });
 
-  // Intent: INF-8414's approved plan, the captain's "avoid having a repair itself run the full
-  // check run": a Careful fix confirms its story on the batch route before its proof is
-  // accepted, so the batch's run with it starts beside the proof, and the same story's words
-  // prepared again once the proof is accepted start no second run.
-  it("starts the batch's run with a Careful fix confirmed before its proof is accepted, and no second run once it is", async () => {
-    // The task reads its version with git once it carries a live validation record.
+  /** This task's fix committed on its own branch in a real working copy. */
+  function committedFix() {
     const { dir } = gitRepo("meter");
     const git = (...args: string[]) =>
       execFileSync(
@@ -87,7 +83,67 @@ describe("a repair's answer to its project's held batch", () => {
     writeFileSync(join(dir, "parser.ts"), "// read dates with a time zone\n");
     git("add", "parser.ts");
     git("commit", "-q", "-m", STORY.title);
-    const head = git("rev-parse", "HEAD");
+    return { dir, head: git("rev-parse", "HEAD") };
+  }
+
+  // Intent: INF-1188, a bug being fixed: a fix whose story was confirmed before it was declared
+  // started no run, and nothing said why, so the held batch waited 46 minutes.
+  it.each([
+    ["alone", undefined, ["parser01", "export02", "legend03", TASK]],
+    [
+      "beside a send-back",
+      [{ task: "parser01", reason: "its date test fails on the batch's version" }],
+      ["export02", "legend03", TASK],
+    ],
+  ])(
+    "runs the held batch's checks with a fix declared %s after its story was confirmed",
+    async (_way, sendBack, carried) => {
+      const { dir, head } = committedFix();
+      const at = await held({ fixOnHeld: true, dir, head, worktreeDir: dir });
+      await at.confirmed();
+      await at.pass();
+      expect(repairTrialOf(at.batches.record(REPO))).toBeUndefined();
+
+      expect(
+        await at.service.checkTool.checkForCrew(TASK, {
+          batch: { fix: true, ...(sendBack ? { sendBack } : {}), evidence },
+        }),
+      ).toBe(sendBack ? BATCH_DECLARATION_WORDS.fixAndSentBack(1) : BATCH_DECLARATION_WORDS.fix);
+      await at.pass();
+
+      const run = repairTrialOf(at.batches.record(REPO));
+      expect(run).toMatchObject({ task: TASK, version: head });
+      expect(run?.members.map((member) => member.taskId)).toEqual(carried);
+      expect(at.forge.batchHead).toBe(run?.head);
+    },
+  );
+
+  // Intent: the same bug, where the declaration cannot tell that the confirmed version is the
+  // fix: the answer says to confirm the story again, and doing so starts the run.
+  it("says to confirm the story again when the working copy holds more than the version confirmed", async () => {
+    const { dir, head } = committedFix();
+    const at = await held({ fixOnHeld: true, dir, head, worktreeDir: dir });
+    await at.confirmed();
+    writeFileSync(join(dir, "scale.ts"), "export const scale = 1;\n");
+
+    expect(await at.service.checkTool.checkForCrew(TASK, { batch: { fix: true, evidence } })).toBe(
+      `${BATCH_DECLARATION_WORDS.fix} ${BATCH_DECLARATION_WORDS.confirmAgain(head)}`,
+    );
+    await at.pass();
+    expect(repairTrialOf(at.batches.record(REPO))).toBeUndefined();
+
+    await at.confirmed();
+    await at.pass();
+    expect(repairTrialOf(at.batches.record(REPO))).toMatchObject({ task: TASK, version: head });
+  });
+
+  // Intent: INF-8414's approved plan, the captain's "avoid having a repair itself run the full
+  // check run": a Careful fix confirms its story on the batch route before its proof is
+  // accepted, so the batch's run with it starts beside the proof, and the same story's words
+  // prepared again once the proof is accepted start no second run.
+  it("starts the batch's run with a Careful fix confirmed before its proof is accepted, and no second run once it is", async () => {
+    // The task reads its version with git once it carries a live validation record.
+    const { dir, head } = committedFix();
     const at = await held({ fixOnHeld: true, dir, head });
     expect(await at.service.checkTool.checkForCrew(TASK, { batch: { fix: true, evidence } })).toBe(
       BATCH_DECLARATION_WORDS.fix,

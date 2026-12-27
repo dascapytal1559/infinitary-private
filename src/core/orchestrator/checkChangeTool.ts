@@ -1,4 +1,4 @@
-import { repairTrialOf } from "@shared/batches";
+import { type OpenBatch, repairTrialOf } from "@shared/batches";
 import type { CheckChangeInput, MergeRepairDeclaration } from "@shared/checkRepair";
 import { checksThatRan } from "@shared/checkSnapshot";
 import { said } from "@shared/i18n/said";
@@ -108,6 +108,9 @@ export const BATCH_DECLARATION_WORDS = {
     `Recorded: this task's change is the held batch's fix. The held version passed its checks and waits only for a rule of the default branch or for the merges its project allows, so it merges as it is once they let it, and this task's change goes to the next batch. ${approved ? "Its approved version already waits in line: show no new merge card for this version." : `Push it, confirm its story with ${appTool("open_change")} and show its merge card as usual.`} If a check fails at the held version first, the approved fix joins the held batch instead. If the rule itself needs this change, such as a required review that asks for it, ask the first mate with ${appTool("report")} needs_firstmate to try the held batch again once this change is approved: that combines the batch again with its approved fix.`,
   fixAndSentBack: (count: number) =>
     `Sent back ${count === 1 ? "one change" : `${count} changes`}: each lost its approval and its crewmate was told the reason. Recorded: this task's change is the held batch's fix, and the batch stays held at its version, combining nothing, until it is approved. Push it, confirm its story with ${appTool("open_change")} and show its merge card as usual, unless its approved version already waits in line: then it joins at once. Once its story is confirmed, the batch runs its checks at its held version plus the fix, without the changes sent back; approved at that version once they passed, the batch merges as it is. Otherwise the batch is combined again with the fix and the remaining changes alone, and its checks run again; changes waiting in line go up in the next batch.`,
+  // i18n-exempt: a tool answer served to the agent, not shown to a person
+  confirmAgain: (head: string) =>
+    `This declaration starts no run with the story confirmed at ${head}, since your working copy does not have exactly that version committed. Confirm the story of the version you push with ${appTool("open_change")} once more, that same version included, and the run starts then.`,
   sentBack: (count: number) =>
     `Sent back ${count === 1 ? "one change" : `${count} changes`}: each one's crewmate was told the reason, with its earlier send-backs and the batch's checks that never ran on it, and a kept approval waits for its repair. The rest of the batch is being combined again, with nothing from the line, and its checks run again; with no change left, the batch ends and the line forms the next one.`,
 } as const;
@@ -755,7 +758,8 @@ export class CheckChangeTool {
       const inLine = waits.line.some((entry) => entry.taskId === record.id);
       const carried = Boolean(waits.open?.members.some((member) => member.taskId === record.id));
       if (!carried && keepsHeldVersion(waits)) return BATCH_DECLARATION_WORDS.fixNext(inLine);
-      return inLine || carried ? BATCH_DECLARATION_WORDS.fixApproved : BATCH_DECLARATION_WORDS.fix;
+      if (inLine || carried) return BATCH_DECLARATION_WORDS.fixApproved;
+      return this.withConfirmedStory(BATCH_DECLARATION_WORDS.fix, record, repoId, open, at);
     }
     const changes: { taskId: string; reason: string }[] = [];
     for (const item of back) {
@@ -786,8 +790,41 @@ export class CheckChangeTool {
       { news: true },
     );
     return batch.fix === true
-      ? BATCH_DECLARATION_WORDS.fixAndSentBack(changes.length)
+      ? this.withConfirmedStory(
+          BATCH_DECLARATION_WORDS.fixAndSentBack(changes.length),
+          record,
+          repoId,
+          open,
+          at,
+        )
       : BATCH_DECLARATION_WORDS.sentBack(changes.length);
+  }
+
+  /**
+   * The answer to a fix just declared whose story may be confirmed already. Confirmed at the
+   * commit declared (`at`), it starts the batch's run with the fix, as confirming it now would;
+   * at any other, the story may be an earlier version's, so the answer asks for it again. A
+   * version `open` carried, as one sent back beside the fix, or one waiting in line needs neither.
+   */
+  private withConfirmedStory(
+    answer: string,
+    { id: taskId, branch }: TaskRecord,
+    repoId: string,
+    open: OpenBatch,
+    at: string | undefined,
+  ): string {
+    const batches = this.context.batches;
+    const story = branch && this.options.presentations?.confirmedOnBranch(taskId, branch);
+    if (!batches || !branch || !story) return answer;
+    if (
+      [...open.members, ...batches.record(repoId).line].some(
+        (entry) => entry.taskId === taskId && entry.head === story.head,
+      )
+    )
+      return answer;
+    if (story.head !== at) return `${answer} ${BATCH_DECLARATION_WORDS.confirmAgain(story.head)}`;
+    batches.runFix(repoId, { taskId, branch, ...story });
+    return answer;
   }
 
   /**

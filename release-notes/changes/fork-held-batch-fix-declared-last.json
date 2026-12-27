@@ -1,0 +1,17 @@
+{
+  "entries": [
+    {
+      "id": "fork-held-batch-fix-declared-last",
+      "kind": "fix",
+      "title": "A held batch runs with a fix declared last",
+      "body": "A held batch now starts its checks with the fix as soon as the fix is declared, even when the fix's story was confirmed first, instead of waiting until someone noticed that nothing had started.",
+      "area": "fork",
+      "noPicture": "A fork build's note shows no pictures.",
+      "noDocsSite": "This fork publishes no help site.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}
