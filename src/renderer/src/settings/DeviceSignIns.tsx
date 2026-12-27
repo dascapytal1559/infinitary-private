@@ -1,6 +1,7 @@
 import type { AccountView } from "@shared/accounts";
 import { isCustomApiProvider } from "@shared/customApi";
 import * as m from "@shared/i18n/messages.generated";
+import type { PanelSignInName } from "@shared/panelSignIns";
 import {
   computerOfItem,
   type DeviceSignInFlow,
@@ -169,7 +170,13 @@ export type HomeComputerTab = {
  * first, in the same render, so the row they mark is drawn when its group
  * scrolls to it and puts focus there.
  */
-export function ComputerAccountGroups({ home }: { home?: HomeComputerTab }) {
+export function ComputerAccountGroups({
+  home,
+  signInNames,
+}: {
+  home?: HomeComputerTab;
+  signInNames?: readonly PanelSignInName[] | undefined;
+}) {
   const groups = useDeviceSignIns();
   const useOnProjects = useUseOnProjects();
   // The home's own connections, read only while a computer has a connection approved from one of them.
@@ -290,6 +297,7 @@ export function ComputerAccountGroups({ home }: { home?: HomeComputerTab }) {
         <div key={device.deviceId} {...panel(device.deviceId)}>
           <ComputerGroup
             device={device}
+            signInNames={signInNames}
             now={now}
             arrival={arrival}
             useOnProjects={useOnProjects}
@@ -365,6 +373,7 @@ function groupOfAccount(
 /** One computer that runs work: its own line, its away or waiting note, and its group. */
 function ComputerGroup({
   device,
+  signInNames,
   now,
   arrival,
   useOnProjects,
@@ -373,6 +382,7 @@ function ComputerGroup({
   onCustom,
 }: {
   device: DeviceSignIns;
+  signInNames: readonly PanelSignInName[] | undefined;
   now: number;
   arrival: AccountArrival | null;
   useOnProjects: readonly (UseOnProject & { archived: boolean })[];
@@ -438,6 +448,7 @@ function ComputerGroup({
           accounts={accounts}
           providers={providers}
           quotaRow={quotaRow}
+          signInNames={signInNames}
           flows={drawn.map((entry) => entry.step)}
           busyProviderId={busy ? busy.providerId : null}
           actions={computerActions(device, flowOf, useOnProjects, place.who)}

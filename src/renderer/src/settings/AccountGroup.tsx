@@ -3,8 +3,10 @@ import type { AllowanceReaderCheck } from "@shared/allowanceReader";
 import { ANTIGRAVITY_PROVIDER_ID } from "@shared/antigravity";
 import type { AccountBudget } from "@shared/budget";
 import { takesBudget } from "@shared/budgetProviders";
+import { claudeAccountName } from "@shared/claudeAccountPlaces";
 import { isCustomApiProvider } from "@shared/customApi";
 import * as m from "@shared/i18n/messages.generated";
+import type { PanelSignInName } from "@shared/panelSignIns";
 import { catalogEntry, isOneActiveProvider, type ProviderView } from "@shared/providers";
 import { allowanceProviderOf, type QuotaProviderView } from "@shared/quota";
 import type { SignInPlace } from "@shared/signIns";
@@ -136,6 +138,7 @@ export function AccountGroup({
   accounts,
   providers,
   quotaRow,
+  signInNames,
   flows,
   busyProviderId,
   busyAccountId = null,
@@ -155,6 +158,8 @@ export function AccountGroup({
   /** The providers its computer offers, in catalog order. */
   providers: readonly ProviderView[];
   quotaRow: (account: AccountView) => QuotaProviderView | undefined;
+  /** The home's own list (`QuotaSnapshotView.panelSignInNames`), which names a computer's accounts too. */
+  signInNames?: readonly PanelSignInName[] | undefined;
   flows: readonly SignInView[];
   busyProviderId: string | null;
   /** The account whose sign-in is starting, before its step has anything to show. */
@@ -336,6 +341,7 @@ export function AccountGroup({
               account={account}
               providerName={providerName(account.providerId)}
               {...(quotaRow(account) ? { quotaRow: quotaRow(account) } : {})}
+              claudeName={claudeAccountName(account, signInNames)}
               isFlagship={more.isFlagship ?? false}
               hasModels={more.hasModels ?? false}
               renaming={renaming === account.id}

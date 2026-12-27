@@ -246,6 +246,7 @@ export function AccountRow({
   account,
   providerName,
   quotaRow,
+  claudeName,
   isFlagship,
   hasModels,
   renaming,
@@ -282,6 +283,8 @@ export function AccountRow({
   account: AccountView;
   providerName: string;
   quotaRow?: QuotaProviderView;
+  /** What the panels call this Claude account ("Account 1"). */
+  claudeName?: string | undefined;
   isFlagship: boolean;
   hasModels: boolean;
   renaming: boolean;
@@ -477,6 +480,16 @@ export function AccountRow({
     ],
   );
 
+  const firstmateTag = isFlagship && (
+    <AccountMark
+      words={SUBSCRIPTIONS_WORDS.firstmateAccountTagTitle}
+      data-firstmate-account=""
+      style={{ ...TAG_STYLE, color: "var(--accent)" }}
+    >
+      {SUBSCRIPTIONS_WORDS.firstmateAccountTag}
+    </AccountMark>
+  );
+
   return (
     <>
       <div
@@ -547,6 +560,9 @@ export function AccountRow({
             ) : (
               <>
                 <span className="fm-subs-label">
+                  {claudeName && firstmateTag && (
+                    <span className="fm-subs-tag-line">{firstmateTag}</span>
+                  )}
                   <span className="fm-subs-name" data-account-name="">
                     <span className="fm-subs-prov-inline">{providerName} · </span>
                     <PrivateText text={account.label} />
@@ -565,15 +581,8 @@ export function AccountRow({
                       {CREW_PREFERRED_MARK}
                     </AccountMark>
                   )}
-                  {isFlagship && (
-                    <AccountMark
-                      words={SUBSCRIPTIONS_WORDS.firstmateAccountTagTitle}
-                      data-firstmate-account=""
-                      style={{ ...TAG_STYLE, color: "var(--accent)" }}
-                    >
-                      {SUBSCRIPTIONS_WORDS.firstmateAccountTag}
-                    </AccountMark>
-                  )}
+                  {claudeName && <span className="fm-subs-account-name">{claudeName}</span>}
+                  {!claudeName && firstmateTag}
                   {view.reader && (
                     <AccountMark
                       words={m.settingsSubscriptionsReaderTagTitle()}
