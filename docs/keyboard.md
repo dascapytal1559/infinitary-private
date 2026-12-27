@@ -908,6 +908,9 @@ Dictation writes into the field that has focus - the main message, a card's repl
 `commands.search` (⌘K) opens command search over the whole window, home or Settings, from wherever focus is (`CommandSearch.tsx`; the design skill's `components/core/CommandSearch.prompt.md` owns its look).
 It opens on every window command but itself that can run now, in the catalog's order, each with its first key, and typed words find the rest too, each with the reason it cannot run,
 read as the window would stand once search closes.
+The list follows the window and its panels while search is open:
+a panel's command joins it once the panel has something to show,
+and leaves it or gains its reason when the panel has not (`usePanelCommandRefusals`).
 A kept first mate that cannot be shown now waits for typed words the same way.
 Typed words narrow the list to the commands whose words hold every one, its label's and the other words it is found by (`commandMatches`); ↑ and ↓ choose, Enter runs the chosen command when it can run, Escape or ⌘K closes it.
 With any words typed, **Search commands, cards and settings** lists matching open cards under **Cards**, after the window's and panels' commands.

@@ -8,12 +8,13 @@ import {
 } from "@shared/keyboard";
 import { offForFocus } from "@shared/panelProjects";
 import { parseSuggestedKey } from "@shared/plugins/panelCards";
+import { useCallback, useSyncExternalStore } from "react";
 import { heldProjectFocus, projectFocus } from "../app/projectFocus";
 import { panelCardEntryId } from "../app/stack";
 import { useShellStore } from "../app/store";
 import { setInstalledKeymap } from "../design/core/installedKeys";
 import type { SidePanelContribution } from "./contributions";
-import type { PluginHost } from "./host";
+import { type PluginHost, useContributions } from "./host";
 import { pressHeaderButton, pressPanelAsk } from "./PanelHeaderButtons";
 import { emitNamedCard } from "./panelCards";
 import { panelRail } from "./panelRail";
@@ -112,6 +113,37 @@ export function panelCommandRefusal(
   return said.shown === true
     ? null
     : (said.why ?? m.panelCommandNothingToShow({ title: found.panel.title }));
+}
+
+/**
+ * Draws its reader again when a panel itself changes why one of its commands
+ * cannot run: its page says so on its rail, or its source gains or loses what
+ * it shows. A panel's page can answer after its reader is drawn, as Tasks does
+ * for command search opened while the app is still starting.
+ */
+export function usePanelCommandRefusals(host: PluginHost): void {
+  const panels = useContributions(host.sidePanels);
+  const subscribe = useCallback(
+    (changed: () => void) => {
+      const offs = [
+        panelRail.subscribe(changed),
+        ...panels.map((panel) => panel.source.subscribe(changed)),
+      ];
+      return () => {
+        for (const off of offs) off();
+      };
+    },
+    [panels],
+  );
+  const refusals = () =>
+    JSON.stringify(
+      panels.flatMap((panel) =>
+        (panel.commands ?? []).map((command) =>
+          panelCommandRefusal(host, panelCommandId(panel.id, command.id), false),
+        ),
+      ),
+    );
+  useSyncExternalStore(subscribe, refusals, refusals);
 }
 
 /**
