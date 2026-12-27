@@ -805,10 +805,19 @@ export function buildFirstmateTools(
     // and related (contract v2.0, INF-2714).
     emitCardTool,
     createCloseCardTool((input) => {
-      // Closing a card that is already closed does nothing, so it delivers
-      // nothing for the captain's messages this turn has read.
-      if (supervisor.cards.alreadyClosed(input.cardId))
-        return supervisor.closeCard(input.cardId, { kind: "firstmate" }, input.reason);
+      const named =
+        input.askId === undefined
+          ? undefined
+          : host.options.tasks.capture.getAsk(input.askId.trim());
+      const close = () =>
+        supervisor.closeCard(input.cardId, { kind: "firstmate" }, input.reason, {
+          into: input.foldedInto,
+          answersMessage: input.answersMessage,
+          askId: input.askId,
+          askRead: named !== undefined && (named.turnState !== "open" || host.holdsWords(named.id)),
+        });
+      // Removing the ended view withdraws no offer and delivers no answer.
+      if (supervisor.cards.alreadyClosed(input.cardId)) return close();
       // The messages a step has read that wait on this card, before the close (INF-2664).
       const ending = supervisor.askEnding;
       const waiting = ending.openThreads(true).filter((thread) => {
@@ -816,16 +825,7 @@ export function buildFirstmateTools(
         if (ask.turnState === "open" && !host.holdsWords(ask.id)) return false;
         return ending.waitingCard(thread)?.id === input.cardId;
       });
-      const named =
-        input.askId === undefined
-          ? undefined
-          : host.options.tasks.capture.getAsk(input.askId.trim());
-      const closed = supervisor.closeCard(input.cardId, { kind: "firstmate" }, input.reason, {
-        into: input.foldedInto,
-        answersMessage: input.answersMessage,
-        askId: input.askId,
-        askRead: named !== undefined && (named.turnState !== "open" || host.holdsWords(named.id)),
-      });
+      const closed = close();
       const left = waiting.flatMap((thread) => {
         const now = ending.thread(thread.ask.id);
         return now && ending.state(now).kind === "missing" ? [now.ask] : [];

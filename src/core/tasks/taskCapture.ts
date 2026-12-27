@@ -15,6 +15,7 @@ import type { ConversationPage, ConversationPageRequest } from "@shared/conversa
 import { reportSummary } from "@shared/feed";
 import { englishOf, said, saidLine } from "@shared/i18n/said";
 import type { LastTurn, LastTurnReply } from "@shared/lastTurn";
+import { CREWMATE_TAB_VIA } from "@shared/provenance";
 import type { ConversationWindowInput } from "@shared/reviewWindow";
 import type { TaskThreadPage, TaskThreadRequest } from "@shared/taskThread";
 import { savedTaskTitle } from "@shared/taskTitle";
@@ -849,6 +850,16 @@ export class TaskCapture {
   /** The private original caption, including known empty captions; no history inference. */
   captainAskText(id: string): string | undefined {
     return this.writer.asks.captainText(id);
+  }
+
+  /** A tab citation names the newest captain steer here, never words the host added around it. */
+  crewmateTabWords(taskId: string): { words: string; at: number } | undefined {
+    const message = this.writer.events
+      .listOfKinds(taskId, ["steered"])
+      .findLast((event) => event.actor === "captain" && event.data?.via === CREWMATE_TAB_VIA);
+    const span = message?.data?.words as { from: number; to: number } | undefined;
+    const words = message && span ? message.text.slice(span.from, span.to).trim() : "";
+    return message && words ? { words, at: message.at } : undefined;
   }
 
   /** A captain turn begins: the ask row exists before the agent runs. */

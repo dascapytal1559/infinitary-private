@@ -406,6 +406,35 @@ describe("a call's voice answering the card in front", () => {
     expect(supervisor.cards.shown(crewCard)).toBeDefined();
   });
 
+  // A delayed Got it and the ended card's Close use the same button id.
+  it("keeps an ended note until the voice presses Close at its current version", () => {
+    const h = setup();
+    const { supervisor } = h;
+    const id = supervisor.addFirstmateCard({
+      title: "The release is ready",
+      body: "<p>Both builds passed.</p>",
+      actions: [],
+    });
+    const voice = voiceOn(h);
+    const before = voice.version(id);
+    const offer = supervisor.cards.get(id)?.offerId;
+    if (!offer) throw new Error("Missing release note");
+    supervisor.cards.seen(id, offer);
+    supervisor.closeCard(id, { kind: "firstmate" }, "The release went out");
+    const ended = supervisor.cards.ended.stack().find((card) => card.id === id);
+    if (!ended?.ended) throw new Error("Missing ended note");
+    expect(voice.act(id, "card.press", { button: NOTE_DONE_ACTION_ID, version: before })).toEqual({
+      refused: CARD_ACT_REFUSALS.changed,
+    });
+    expect(supervisor.cards.ended.has(id)).toBe(true);
+    expect(voice.act(id, "card.press", { button: "Close", version: cardVersionOf(ended) })).toEqual(
+      {
+        pressed: "Close",
+      },
+    );
+    expect(new CardStore(h.db).listEnded()).toEqual([]);
+  });
+
   it("presses Got it on a note and Done on a saved answer, which closes its answer task", async () => {
     const { supervisor, crewSpecs, tasks, db, ...rest } = setup({});
     const harness = { supervisor, crewSpecs, tasks, db, ...rest };

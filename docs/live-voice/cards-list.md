@@ -15,8 +15,13 @@ The list holds every open card and every row inside an automation card, read fro
 - its task's key;
 - where it stands: on the stack, put aside, off the stack until its change merges, a turn ends or its author answers, or a row inside another card's handle.
 
-An ended card is left out.
-The card note names the handle of the card in front.
+The card note names the handle of the open card in front.
+An ended card is left off the list, even while in front.
+The voice reads the stack's ended view, not the old offer in the saved row.
+Its note says the card has ended and lists only Close, with no questions or handle.
+The ended version differs from the open version because Got it and Close share a button id.
+Close at that version goes through `pressNote`, dismissing only that view on desktop and phone.
+
 The served words (`PRESS_INSTRUCTIONS`) tell the voice to pick the card the person means from the list by its title,
 task,
 key or place,

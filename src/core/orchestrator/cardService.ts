@@ -139,7 +139,7 @@ export const alreadyClosedAnswer = (id: string): string =>
 export class CardService {
   /** The open cards as their authors last wrote them: the record. */
   private readonly cards = new Map<string, Card>();
-  /** Cards ended while the captain had seen them, which only the views' stack draws (INF-3071). */
+  /** Cards retained on screen after their records close (INF-3071). */
   readonly ended: EndedCards;
   /** Each automation rule's one card, listing the crew's asks its runs led to (docs/automation.md, "A run's card"). */
   readonly runs: RunCards;
@@ -1078,8 +1078,8 @@ export class CardService {
   }
 
   /**
-   * An author explicitly withdraws its own offer: resolve the row, remove
-   * the card from the stack and broadcast. Does not decommission a crewmate.
+   * Only the author can withdraw an open offer. Dismissing an ended card
+   * at the captain's request leaves its resolution untouched.
    */
   close(
     cardId: string,
@@ -1090,7 +1090,7 @@ export class CardService {
   ): string {
     const id = cardId.trim();
     if (!id) throw new Error("card_id is required.");
-    const card = this.cards.get(id);
+    const card = this.cards.get(id) ?? this.ended.get(id);
     if (!card) {
       if (this.alreadyClosed(id)) return alreadyClosedAnswer(id);
       const open = this.cards.values();
@@ -1100,12 +1100,8 @@ export class CardService {
         ),
       );
     }
-    if (actor.kind === "firstmate" && !card.id.startsWith(FIRSTMATE_CARD_PREFIX)) {
-      // Retired with the close rule (cards-as-threads phase 1, captain's Q3
-      // A): the Firstmate no longer closes a card on the captain's behalf.
-      // An offer ends on an explicit action or its AUTHOR's withdrawal;
-      // putting it away never resolves it. Words about someone else's card
-      // are a steer to that author, not permission to withdraw it.
+    if (!card.ended && actor.kind === "firstmate" && !card.id.startsWith(FIRSTMATE_CARD_PREFIX)) {
+      // The captain's words go to the author; they do not transfer the offer.
       // The app's spent-start card takes the captain's words through its own action.
       if (card.author === "host" && card.id.startsWith(SPENT_START_CARD_PREFIX))
         throw new Error(
@@ -1130,7 +1126,9 @@ export class CardService {
       throw new Error(`Crewmate cannot close card "${id}" (not emitted by this task).`);
     }
     const stepRefusal =
-      actor.kind === "firstmate" ? this.requiredActions.firstmateCloseRefusal(card) : undefined;
+      !card.ended && actor.kind === "firstmate"
+        ? this.requiredActions.firstmateCloseRefusal(card)
+        : undefined;
     if (stepRefusal) throw new Error(seatWords(stepRefusal));
     const fold = cardFold(actor, card, mark, {
       open: (into) => this.cards.get(into),
@@ -1139,6 +1137,7 @@ export class CardService {
       thread: () => this.thread(id).messages,
       unsent: () => this.host.keptDraft?.(id, true) !== undefined,
     });
+    if (card.ended) return this.ended.closeAsked(card, fold);
     const why = reason?.trim() || "closed";
     const shown = this.snapshot().find((entry) => entry.id === id);
     let observation: string | undefined;
@@ -1169,7 +1168,7 @@ export class CardService {
     return `Closed card "${card.title}" (${id}).${decision}${kept ? ` ${ENDED_STAYS}` : ""}${fold?.told(!!kept) ?? ""}`;
   }
 
-  /** Whether a card has left the stack, so close_card has nothing to withdraw. */
+  /** A resolved row has no offer to withdraw, even while its ended view remains. */
   alreadyClosed(cardId: string): boolean {
     const id = cardId.trim();
     return !this.cards.has(id) && this.host.cardStore.get(id) !== undefined;

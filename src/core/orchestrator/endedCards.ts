@@ -8,6 +8,7 @@ import {
 } from "@shared/endedCard";
 import { withoutPlanStepsPanel } from "@shared/planStepsInBody";
 import type { CardStore } from "../storage/cardStore";
+import type { CardFold } from "./cardFold";
 import type { StackOrder } from "./stackRanks";
 
 /**
@@ -20,10 +21,9 @@ export const ENDED_STAYS =
 /**
  * Cards their author ended while the captain had seen them (INF-3071), as
  * the stage last showed them, with how they ended. The record closed each
- * one when its author ended it: nothing reads them but the stack the views
- * draw (`CardService.stack`), until the captain closes one. Saved on the
- * resolved row (`CardStore.markEnded`), so a restart keeps them. The card
- * service is the one writer.
+ * one when its author ended it. The stack and the voice read the same
+ * presentation until the captain closes it. The card service alone writes
+ * the resolved row (`CardStore.markEnded`), so a restart keeps the view.
  */
 export class EndedCards {
   private readonly cards = new Map<string, Card>();
@@ -45,6 +45,11 @@ export class EndedCards {
   restore(): void {
     for (const { card, ended } of this.store.listEnded())
       this.cards.set(card.id, { ...card, ended });
+  }
+
+  shown(id: string): Card | undefined {
+    const card = this.cards.get(id);
+    return card && endedView(card);
   }
 
   get size(): number {
@@ -119,6 +124,13 @@ export class EndedCards {
     this.store.markEnded(id, undefined);
     this.open.scheduleBroadcast();
     return true;
+  }
+
+  /** Dismissing a retained view never resolves the original offer again. */
+  closeAsked(card: Card, fold: CardFold | undefined): string {
+    if (fold?.leaves) this.close(card.id);
+    // i18n-exempt: tool answer served only to a model
+    return `Card "${card.id}" has ended.${fold?.told(true) ?? " It stays on their screen until they close it or you name their message asking for it to go."}`;
   }
 
   /** A task's ended cards leave the stack with its rows. */

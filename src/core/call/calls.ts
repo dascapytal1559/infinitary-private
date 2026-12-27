@@ -416,7 +416,8 @@ export class Calls {
     const listChanged = list !== undefined && (always || list !== call.cardsList);
     // The list gives every card its handle, so the note names the card in front's.
     const handle = cardId ? call.handles.has(cardId) : undefined;
-    const card = cardId ? (acts?.card(cardId) ?? this.options.card(cardId)) : undefined;
+    // The saved row still holds the old choices after Close removes the last view.
+    const card = cardId ? (acts ? acts.card(cardId) : this.options.card(cardId)) : undefined;
     // A held press waits only on the card and version it was armed on.
     const arm = call.arm;
     if (arm && (cardId !== arm.cardId || !card || cardVersionOf(card) !== arm.version))

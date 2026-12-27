@@ -14,19 +14,21 @@ import { type CardNoteButton, type CardNoteQuestion, cardNoteText } from "../pro
 export const CARD_NOTE_CHARS = 1_200;
 
 /**
- * A card's version as the voice reads and names it back on a press, the
- * form `infinitary-axi card show` prints: the offer and the opening it was
- * read at, so the home presses only the card version the voice was told.
+ * A press names the offer and opening the voice read, as `infinitary-axi
+ * card show` prints them, plus the ending when only Close remains.
  */
-export function cardVersionOf(card: Pick<Card, "offerId" | "lifecycleId">): string | undefined {
-  if (!card.offerId && !card.lifecycleId) return undefined;
-  return `${card.offerId ?? ""}/${card.lifecycleId ?? ""}`;
+export function cardVersionOf(
+  card: Pick<Card, "offerId" | "lifecycleId" | "ended">,
+): string | undefined {
+  if (!card.offerId && !card.lifecycleId && !card.ended) return undefined;
+  // A late Got it must not press Close: both use the same button id and offer.
+  return `${card.offerId ?? ""}/${card.lifecycleId ?? ""}${card.ended ? `/ended-${card.ended.at}` : ""}`;
 }
 
 /**
  * The buttons a call's voice may name on a card: the card's own, Decline
- * included where the stage adds it, or a note's one button (Got it, or Done
- * on a saved answer) under the id its press is recorded under.
+ * included where the stage adds it, or the single button (Got it, Done or
+ * Close) under the id its press is recorded under.
  */
 export function cardButtonsOf(card: Card): { id: string; label: string; recommended: boolean }[] {
   if (card.actions.length > 0)
@@ -38,6 +40,11 @@ export function cardButtonsOf(card: Card): { id: string; label: string; recommen
   return card.noteDone
     ? [{ id: NOTE_DONE_ACTION_ID, label: card.noteDone.label, recommended: false }]
     : [];
+}
+
+/** Ended cards keep their body for reading, not as a form the voice can fill or submit. */
+export function voiceQuestionsOf(card: Card) {
+  return card.ended ? [] : questionForms(card.body);
 }
 
 /** What the voice is told about the card beside its words: its buttons, its questions with their picks, and its reply field. */
@@ -53,7 +60,7 @@ function partsOf(
   held: (actionId: string) => "yes" | "click" | undefined,
 ): NoteParts {
   const answers = new Map((draft?.answers ?? []).map((answer) => [answer.name, answer]));
-  const questions = questionForms(card.body).map((question): CardNoteQuestion => {
+  const questions = voiceQuestionsOf(card).map((question): CardNoteQuestion => {
     // The draft keeps only the captain's own changes; an untouched question holds what the card opens with, as the window shows it.
     const answer = answers.get(question.name);
     const opening = question.opening.map((option) => option.value);
@@ -102,14 +109,14 @@ export function cardNoteOf(
   const version = cardVersionOf(card);
   const parts = partsOf(card, draft, held);
   // One line per line break, so a cut can end where a heading, list item or row does.
-  const lines = cardWords(card.body)
+  const lines = (card.ended ? "" : cardWords(card.body))
     .replace(/\s*\n\s*/g, "\n")
     .replace(/[^\S\n]+/g, " ")
     .trim();
   const note = (words: string, goesOn?: true) =>
     cardNoteText({
       title,
-      ...(handle ? { handle } : {}),
+      ...(card.ended ? { ended: true } : handle ? { handle } : {}),
       ...(version ? { version } : {}),
       words,
       ...parts,

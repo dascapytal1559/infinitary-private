@@ -873,17 +873,8 @@ export class CaptainOverrides {
     | { ok: false; missing: "tab" | "card" }
     | { ok: false; missing: "elsewhere" | "silent"; card: string } {
     if (cited === CREWMATE_TAB_VIA) {
-      const message = this.options.tasks
-        .timeline(taskId)
-        .findLast(
-          (event) =>
-            event.kind === "steered" &&
-            event.actor === "captain" &&
-            event.data?.via === CREWMATE_TAB_VIA,
-        );
-      const span = message?.data?.words as { from: number; to: number } | undefined;
-      const words = message && span ? message.text.slice(span.from, span.to).trim() : "";
-      return message && words ? { ok: true, words, at: message.at } : { ok: false, missing: "tab" };
+      const message = this.options.tasks.capture.crewmateTabWords(taskId);
+      return message ? { ok: true, ...message } : { ok: false, missing: "tab" };
     }
     const card = this.host.cards.get(cited) ?? this.host.cards.stored(cited);
     if (!card) return { ok: false, missing: "card" };
