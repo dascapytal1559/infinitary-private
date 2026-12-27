@@ -5,6 +5,7 @@ import { seedDelivery } from "../../../tests/helpers/taskDelivery";
 import type { MergeAuthorization } from "../storage/taskRecords";
 import { seedTask } from "../tasks/seedTask";
 import { seedProject } from "../workspace/seedProject";
+import { batchPlaces } from "./standingWork";
 import { fixture, HOUR, T0 } from "./standingWork.fixture";
 
 const PROJECT = "meter";
@@ -58,8 +59,8 @@ it("lists a change a batch formed without as waiting behind no task once the ver
     batch: { line: [built], receipts: [], leftOut: [], formed: FORMED },
   });
   f.at(FORMED - T0 + HOUR);
-  const row = () => f.read().rows.find((each) => each.taskId === built.taskId);
-  expect(row()).toMatchObject({ kind: "passed-over", behind: { key: base.key } });
+  const place = () => batchPlaces(f.tasks, f.host.repos).get(built.taskId);
+  expect(place()).toMatchObject({ passedOver: true, behind: base.id });
 
   seedDelivery(f.tasks, base.id, {
     mergeAuthorization: approve("inf/inf-833", V833, APPROVED, {
@@ -67,6 +68,6 @@ it("lists a change a batch formed without as waiting behind no task once the ver
       receipt: { head: V833, sha: "f643c4c2ae".padEnd(40, "0"), at: FORMED },
     }),
   });
-  expect(row()).toMatchObject({ kind: "passed-over", place: "line" });
-  expect(row()).not.toHaveProperty("behind");
+  expect(place()).toMatchObject({ passedOver: true });
+  expect(place()).not.toHaveProperty("behind");
 });

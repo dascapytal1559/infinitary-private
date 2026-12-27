@@ -135,7 +135,7 @@ import { leftBehindHere } from "../tasks/leftoverPrograms";
 import { runAsAdministrator, takeAdministratorOrder } from "../terminalStep/administratorRun";
 import { runInTerminal } from "../terminalStep/opener";
 import { deleteTree } from "../workspace/workspaceService";
-import { readAutomaticStartup, retireStrays, separateMac } from "./background";
+import { readAutomaticStartup, retireStrays } from "./background";
 import { type CleanUpResult, LEFT_CLAUDE_ACCOUNTS, signOutLeftClaude } from "./cleanUp";
 import type { Conversations } from "./conversations";
 import { computerGitSource, holdsForgeSignIn } from "./forges";

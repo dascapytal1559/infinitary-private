@@ -164,6 +164,45 @@ describe("a put-off holds its task until the task's first move of its own (#346)
                 at: now,
                 task: task.id,
               });
+            }
+            // Both choices reach the task a moment after the clicks, in one turn.
+            now += 1;
+            steers(task.id, [
+              { cardId, actor: "captain" },
+              { cardId: secondId, actor: "captain" },
+            ]);
+            expect(putOffs.witness(task.id)).toBe("word");
+
+            let moved = false;
+            for (const kind of order) {
+              now += 60_000;
+              if (kind === "choice") steer(task.id, cardId, "captain");
+              if (kind === "second-choice") steer(task.id, secondId, "captain");
+              if (kind === "reply") steers(task.id, [{ cardId, actor: "captain", reply: true }]);
+              if (kind === "steer") steer(task.id, null, "firstmate");
+              if (kind === "other-card") steer(task.id, `other-${n}`, "captain");
+              if (kind === "check-back") report(task.id, true);
+              if (kind === "report") report(task.id, false);
+              if (kind === "job-end")
+                wake(task.id, {
+                  facts: {
+                    kind: "job-exit",
+                    to: "crewmate",
+                    jobId: `job-${n}`,
+                    command: "pnpm test:unit",
+                    exitCode: 1,
+                    durationMs: 60_000,
+                    tail: "FAIL",
+                  },
+                });
+              if (kind === "batch") wake(task.id, "Your change went back from its batch.");
+              if (kind === "notice")
+                wake(task.id, {
+                  facts: {
+                    kind: "review-from-card",
+                    task: { id: task.id, key: task.key, title: task.title },
+                  },
+                });
               if (kind === "resumed")
                 wake(task.id, { facts: { kind: "turn-resumed", stopped: "quit" } });
               if (kind === "look")

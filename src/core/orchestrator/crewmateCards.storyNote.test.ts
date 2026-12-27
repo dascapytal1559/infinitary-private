@@ -28,6 +28,7 @@ import {
   METER_RISK,
   reboot,
   SETTLE_MERGE,
+  type SetupExtras,
   settleLines,
   setup,
   tick,
@@ -44,9 +45,9 @@ import { type ForgePull, presentationCardBody, presentationMarkdown } from "../f
 import { EMIT_CARD_TOOL } from "../pi/cardTool";
 import { bindTool } from "../session/tools";
 import { DecisionStore } from "../storage/decisionStore";
+import { seedTask } from "../tasks/seedTask";
 import { TaskService } from "../tasks/taskService";
 import { seedProject } from "../workspace/seedProject";
-import type { MergeBoundary, MergeGuard } from "./changeMerge";
 import { CrewFacts } from "./crewFacts";
 import type { CrewmateSpec } from "./crewSession";
 import { isLandedCard } from "./landedCard";

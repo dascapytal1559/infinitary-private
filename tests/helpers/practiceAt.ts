@@ -1,4 +1,3 @@
-import type { BatchesOptions } from "../../src/core/batches/batches";
 import { type CombineInput, combine, PRACTICE_REF_PREFIX } from "../../src/core/batches/combine";
 import { BatchPractice } from "../../src/core/batches/practice";
 import type { Forge } from "../../src/core/forge/forge";

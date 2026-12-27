@@ -3,7 +3,11 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, test } from "@playwright/test";
 import { isLandedCard } from "../../src/core/orchestrator/landedCard";
-import { MERGE_SETTING_WORDS, mergedWords } from "../../src/core/orchestrator/settleWords";
+import {
+  MERGE_LINE_MARK,
+  MERGE_SETTING_WORDS,
+  mergedWords,
+} from "../../src/core/orchestrator/settleWords";
 import { openDatabase } from "../../src/core/storage/db";
 import { TaskService } from "../../src/core/tasks/taskService";
 import { RepoRegistry } from "../../src/core/workspace/repoRegistry";

@@ -644,7 +644,7 @@ describe("JobManager (R2: the exit is the wake)", () => {
   // INF-19201 (#2320): what a job the quit stopped had written, and the exit
   // of one that ended as the quit came, reach the next run.
   it("leaves the next run a quit job's output so far, and the real exit of one that had ended", async () => {
-    const db = openInMemoryDatabase();
+    const db = openDb();
     const jobs = new JobManager({ db, onExit: () => {} });
     const start = async (command: string) => {
       const outcome = await jobs.run({ ownerId: "t1", command, cwd: "/tmp", capMs: 50 });
