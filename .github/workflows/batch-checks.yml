@@ -491,7 +491,7 @@ jobs:
     name: ${{ format('{0} · Phone checks (iPhone)', inputs.trigger) }}
     permissions:
       contents: read
-      actions: read
+      actions: write
     uses: ./.github/workflows/phone.yml
     with:
       trigger: ${{ inputs.trigger }}
