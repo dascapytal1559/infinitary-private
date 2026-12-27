@@ -47,6 +47,27 @@ const near = (page: Page, hook: string) =>
 const galaxies = (page: Page) => near(page, "data-large-fleet");
 const webs = (page: Page) => near(page, "data-crew-web");
 
+/**
+ * Returns once the crewmate on the task titled `title` has ended its first
+ * turn. The app refuses the first mate's drop of a crewmate that is still
+ * working, and the stand-in first mate does not ask again, so a drop sent
+ * sooner leaves no note to close. The task reads idle only once the app no
+ * longer counts its crewmate as working.
+ */
+const firstTurnEnded = (page: Page, title: string) =>
+  expect
+    .poll(
+      () =>
+        page.evaluate(
+          async (wanted) =>
+            (await window.infinitary.tasks.board()).tasks.find((task) => task.title === wanted)
+              ?.activity,
+          title,
+        ),
+      { message: `the first turn on "${title}" has ended`, timeout: 60_000 },
+    )
+    .toBe("idle");
+
 test("each formation becomes a galaxy past 48 crew on its own count, and home glides back at 48", async () => {
   test.setTimeout(4 * 60_000);
   const limit = staged.large_fleet.threshold;
@@ -85,6 +106,7 @@ test("each formation becomes a galaxy past 48 crew on its own count, and home gl
     });
 
     await test.step("dropping it brings home's orbits back", async () => {
+      await firstTurnEnded(page, title);
       await waitForFirstmateIdle(page, 30_000);
       await input.click();
       await input.fill(`${DISCARD_PROMPT_MARKER}${title}`);
@@ -153,6 +175,7 @@ test("each formation becomes a web past 96 crew on its own count, and home glide
     });
 
     await test.step("dropping it brings home's galaxy back", async () => {
+      await firstTurnEnded(page, title);
       await waitForFirstmateIdle(page, 30_000);
       await input.click();
       await input.fill(`${DISCARD_PROMPT_MARKER}${title}`);
