@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "figure-pause-check",
+      "reason": "Only the browser test changes how it separates figure animation from focus checks and idle panel layout. The app draws and pauses them as before."
+    }
+  ]
+}
