@@ -10,6 +10,7 @@ import "../app/conversation.css";
 import { useCommandKeys } from "../app/keyHints";
 import { useShellStore } from "../app/store";
 import { Button, IconButton, MicroLabel } from "../design";
+import { ModelChip } from "../design/core/ModelChip";
 import { QueuedNotes } from "./AnnotationControls";
 import { collapseIcon, LatestLine, MessageList, ReplyRow } from "./CardThread";
 import { crewStateOf } from "./crewmateState";
@@ -145,6 +146,10 @@ export function RecordThread({
       </>
     );
   };
+  // Whoever reads what is typed now: a switch still waiting leaves the running
+  // model reading, and one under way has already left it.
+  const change = detail?.modelSwitch;
+  const model = (change?.state === "switching" ? change.to : undefined) ?? detail?.modelLabel;
   // A press of a card's button reads as the conversation words it.
   const shown = messages.map((message) =>
     byMessage.get(message.id)?.choice
@@ -154,7 +159,10 @@ export function RecordThread({
   return (
     <section data-record-thread="" className="record-thread">
       <div className="record-thread-head">
-        <MicroLabel>{m.cardThreadLabel()}</MicroLabel>
+        <div className="record-thread-name">
+          <MicroLabel>{m.cardThreadLabel()}</MicroLabel>
+          {model && state !== "closed" && <ModelChip label={model} />}
+        </div>
         <IconButton
           label={m.cardThreadCollapse()}
           {...keys}

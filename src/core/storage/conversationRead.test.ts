@@ -1,5 +1,6 @@
 import type { Card } from "@shared/cards";
 import type { ConversationRound } from "@shared/conversation";
+import { type Said, said, saidLine } from "@shared/i18n/said";
 import { CREWMATE_TAB_VIA } from "@shared/provenance";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { freshDatabase } from "../../../tests/helpers/database";
@@ -431,7 +432,7 @@ describe("the thread beside a task's record", () => {
     return made;
   }
 
-  const said = (lines: ReturnType<typeof readTaskThread>["lines"]) =>
+  const heard = (lines: ReturnType<typeof readTaskThread>["lines"]) =>
     lines.map((line) => `${line.message.who}: ${line.message.text}`);
 
   const panelThread = [
@@ -445,7 +446,7 @@ describe("the thread beside a task's record", () => {
   it("holds that task's card lines, presses, typed lines and answers, newest first", () => {
     const { db } = threadFixture();
     const page = readTaskThread(db, { taskId: "panel" });
-    expect(said(page.lines)).toEqual(panelThread);
+    expect(heard(page.lines)).toEqual(panelThread);
     expect(page.more).toBe(false);
     expect(page.total).toBe(5);
     expect(page.lines.map((line) => line.card?.title ?? null)).toEqual([
@@ -463,12 +464,49 @@ describe("the thread beside a task's record", () => {
     let before: { at: number; id: string } | undefined;
     for (;;) {
       const page = readTaskThread(db, { taskId: "panel", limit: 2, ...(before ? { before } : {}) });
-      read.push(...said(page.lines));
+      read.push(...heard(page.lines));
       const last = page.lines.at(-1);
       if (!page.more || !last) break;
       before = { at: last.message.at, id: last.key };
     }
     expect(read).toEqual(panelThread);
+  });
+
+  // INF-1135's approved answer: "one app line where the model changed".
+  it("holds one line of the app's per change of model, and none for an account move", () => {
+    const { db, tasks, tick } = threadFixture();
+    const opus = { id: "claude-opus-5-5", name: "Claude Opus 5.5" };
+    const fable = { id: "claude-fable-5-2", name: "Claude Fable 5.2" };
+    const sonnet = { id: "claude-sonnet-5-6", name: "Claude Sonnet 5.6" };
+    const move = (actor: "captain" | "firstmate" | "host", to: typeof opus, fact: Said) => {
+      tick();
+      tasks.placement.recordMove("panel", {
+        model: { provider: "anthropic", id: to.id },
+        accountId: null,
+        actor,
+        ...saidLine(fact),
+        toName: to.name,
+        data: {},
+      });
+    };
+    const switched = { from: opus.name, to: fable.name };
+    move(
+      "captain",
+      opus,
+      said("crewmateModelSwitchedCaptain", { from: sonnet.name, to: opus.name }),
+    );
+    move("firstmate", fable, said("crewmateModelSwitchedFirstmate", switched));
+    move("host", sonnet, said("recordMovedFromTo", { from: fable.name, to: sonnet.name }));
+    move("captain", sonnet, said("crewmateClaudeSwitched", { account: "Work" }));
+
+    const page = readTaskThread(db, { taskId: "panel" });
+    expect(heard(page.lines)).toEqual([
+      "host: Moved from Claude Fable 5.2 to Claude Sonnet 5.6. Replies here now go to Claude Sonnet 5.6.",
+      "host: Your first mate switched it from Claude Opus 5.5 to Claude Fable 5.2. Replies here now go to Claude Fable 5.2.",
+      "host: You switched it from Claude Sonnet 5.6 to Claude Opus 5.5. Replies here now go to Claude Opus 5.5.",
+      ...panelThread,
+    ]);
+    expect(page.total).toBe(panelThread.length + 3);
   });
 
   // Answering a waiting card from this thread is outside the ask.
@@ -480,6 +518,6 @@ describe("the thread beside a task's record", () => {
       settles: "yes",
     });
     expect(answer).toMatch(/^Nothing was written/);
-    expect(said(readTaskThread(db, { taskId: "panel" }).lines)).toEqual(panelThread);
+    expect(heard(readTaskThread(db, { taskId: "panel" }).lines)).toEqual(panelThread);
   });
 });

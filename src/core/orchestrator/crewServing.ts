@@ -3,12 +3,13 @@ import type { FmEvent } from "@shared/events";
 import { offeringKey } from "@shared/modelSlots";
 import { LOCAL_MACHINE_ID, type SessionEvent } from "../session/session";
 import type { TaskRecord } from "../storage/taskRecords";
-import { modelMoveWords } from "../tasks/recordActivity";
+import { modelMoveSaid, modelMoveWords } from "../tasks/recordActivity";
 import { TaskService } from "../tasks/taskService";
 import type { CrewCore } from "./crewCore";
 import type { TaskRuntime } from "./crewRuntime";
 import { signInCardText } from "./crewSignIn";
 import { signInProvider } from "./crewTurnSignIn";
+import { threadLineData } from "./modelSwitchThreads";
 import { wakeTakenBy } from "./wakes";
 
 /**
@@ -114,13 +115,15 @@ export class CrewServing {
         : undefined;
     const fallback = event.fallback;
     const from = fallback?.from ?? was;
+    const move = {
+      from: from ? name(from) : record.model,
+      to: name(event.model),
+      fallback: fallback !== undefined,
+    };
     this.core.options.tasks.starts.recordServedModel(task.id, event.model, {
-      text: modelMoveWords({
-        from: from ? name(from) : record.model,
-        to: name(event.model),
-        fallback: fallback !== undefined,
-      }),
+      text: modelMoveWords(move),
       data: {
+        ...threadLineData(modelMoveSaid(move), move.to),
         servedModel: served,
         from: record.model,
         ...(fallback
