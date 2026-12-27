@@ -85828,24 +85828,47 @@
         "properties": {
           "levelReasoning": {
             "type": "object",
-            "propertyNames": {
-              "type": "string",
-              "enum": [
-                "premium",
-                "high",
-                "medium",
-                "low"
-              ]
-            },
-            "additionalProperties": {
-              "type": "string",
-              "enum": [
-                "low",
-                "medium",
-                "high",
-                "xhigh",
-                "max"
-              ]
+            "properties": {
+              "premium": {
+                "type": "string",
+                "enum": [
+                  "low",
+                  "medium",
+                  "high",
+                  "xhigh",
+                  "max"
+                ]
+              },
+              "high": {
+                "type": "string",
+                "enum": [
+                  "low",
+                  "medium",
+                  "high",
+                  "xhigh",
+                  "max"
+                ]
+              },
+              "medium": {
+                "type": "string",
+                "enum": [
+                  "low",
+                  "medium",
+                  "high",
+                  "xhigh",
+                  "max"
+                ]
+              },
+              "low": {
+                "type": "string",
+                "enum": [
+                  "low",
+                  "medium",
+                  "high",
+                  "xhigh",
+                  "max"
+                ]
+              }
             },
             "required": [
               "premium",
@@ -86235,24 +86258,47 @@
         "properties": {
           "levelReasoning": {
             "type": "object",
-            "propertyNames": {
-              "type": "string",
-              "enum": [
-                "premium",
-                "high",
-                "medium",
-                "low"
-              ]
-            },
-            "additionalProperties": {
-              "type": "string",
-              "enum": [
-                "low",
-                "medium",
-                "high",
-                "xhigh",
-                "max"
-              ]
+            "properties": {
+              "premium": {
+                "type": "string",
+                "enum": [
+                  "low",
+                  "medium",
+                  "high",
+                  "xhigh",
+                  "max"
+                ]
+              },
+              "high": {
+                "type": "string",
+                "enum": [
+                  "low",
+                  "medium",
+                  "high",
+                  "xhigh",
+                  "max"
+                ]
+              },
+              "medium": {
+                "type": "string",
+                "enum": [
+                  "low",
+                  "medium",
+                  "high",
+                  "xhigh",
+                  "max"
+                ]
+              },
+              "low": {
+                "type": "string",
+                "enum": [
+                  "low",
+                  "medium",
+                  "high",
+                  "xhigh",
+                  "max"
+                ]
+              }
             },
             "required": [
               "premium",
@@ -86638,24 +86684,47 @@
         "properties": {
           "levelReasoning": {
             "type": "object",
-            "propertyNames": {
-              "type": "string",
-              "enum": [
-                "premium",
-                "high",
-                "medium",
-                "low"
-              ]
-            },
-            "additionalProperties": {
-              "type": "string",
-              "enum": [
-                "low",
-                "medium",
-                "high",
-                "xhigh",
-                "max"
-              ]
+            "properties": {
+              "premium": {
+                "type": "string",
+                "enum": [
+                  "low",
+                  "medium",
+                  "high",
+                  "xhigh",
+                  "max"
+                ]
+              },
+              "high": {
+                "type": "string",
+                "enum": [
+                  "low",
+                  "medium",
+                  "high",
+                  "xhigh",
+                  "max"
+                ]
+              },
+              "medium": {
+                "type": "string",
+                "enum": [
+                  "low",
+                  "medium",
+                  "high",
+                  "xhigh",
+                  "max"
+                ]
+              },
+              "low": {
+                "type": "string",
+                "enum": [
+                  "low",
+                  "medium",
+                  "high",
+                  "xhigh",
+                  "max"
+                ]
+              }
             },
             "required": [
               "premium",
@@ -87056,24 +87125,47 @@
         "properties": {
           "levelReasoning": {
             "type": "object",
-            "propertyNames": {
-              "type": "string",
-              "enum": [
-                "premium",
-                "high",
-                "medium",
-                "low"
-              ]
-            },
-            "additionalProperties": {
-              "type": "string",
-              "enum": [
-                "low",
-                "medium",
-                "high",
-                "xhigh",
-                "max"
-              ]
+            "properties": {
+              "premium": {
+                "type": "string",
+                "enum": [
+                  "low",
+                  "medium",
+                  "high",
+                  "xhigh",
+                  "max"
+                ]
+              },
+              "high": {
+                "type": "string",
+                "enum": [
+                  "low",
+                  "medium",
+                  "high",
+                  "xhigh",
+                  "max"
+                ]
+              },
+              "medium": {
+                "type": "string",
+                "enum": [
+                  "low",
+                  "medium",
+                  "high",
+                  "xhigh",
+                  "max"
+                ]
+              },
+              "low": {
+                "type": "string",
+                "enum": [
+                  "low",
+                  "medium",
+                  "high",
+                  "xhigh",
+                  "max"
+                ]
+              }
             },
             "required": [
               "premium",
@@ -87477,24 +87569,47 @@
         "properties": {
           "levelReasoning": {
             "type": "object",
-            "propertyNames": {
-              "type": "string",
-              "enum": [
-                "premium",
-                "high",
-                "medium",
-                "low"
-              ]
-            },
-            "additionalProperties": {
-              "type": "string",
-              "enum": [
-                "low",
-                "medium",
-                "high",
-                "xhigh",
-                "max"
-              ]
+            "properties": {
+              "premium": {
+                "type": "string",
+                "enum": [
+                  "low",
+                  "medium",
+                  "high",
+                  "xhigh",
+                  "max"
+                ]
+              },
+              "high": {
+                "type": "string",
+                "enum": [
+                  "low",
+                  "medium",
+                  "high",
+                  "xhigh",
+                  "max"
+                ]
+              },
+              "medium": {
+                "type": "string",
+                "enum": [
+                  "low",
+                  "medium",
+                  "high",
+                  "xhigh",
+                  "max"
+                ]
+              },
+              "low": {
+                "type": "string",
+                "enum": [
+                  "low",
+                  "medium",
+                  "high",
+                  "xhigh",
+                  "max"
+                ]
+              }
             },
             "required": [
               "premium",
@@ -87881,24 +87996,47 @@
         "properties": {
           "levelReasoning": {
             "type": "object",
-            "propertyNames": {
-              "type": "string",
-              "enum": [
-                "premium",
-                "high",
-                "medium",
-                "low"
-              ]
-            },
-            "additionalProperties": {
-              "type": "string",
-              "enum": [
-                "low",
-                "medium",
-                "high",
-                "xhigh",
-                "max"
-              ]
+            "properties": {
+              "premium": {
+                "type": "string",
+                "enum": [
+                  "low",
+                  "medium",
+                  "high",
+                  "xhigh",
+                  "max"
+                ]
+              },
+              "high": {
+                "type": "string",
+                "enum": [
+                  "low",
+                  "medium",
+                  "high",
+                  "xhigh",
+                  "max"
+                ]
+              },
+              "medium": {
+                "type": "string",
+                "enum": [
+                  "low",
+                  "medium",
+                  "high",
+                  "xhigh",
+                  "max"
+                ]
+              },
+              "low": {
+                "type": "string",
+                "enum": [
+                  "low",
+                  "medium",
+                  "high",
+                  "xhigh",
+                  "max"
+                ]
+              }
             },
             "required": [
               "premium",
@@ -88285,24 +88423,47 @@
         "properties": {
           "levelReasoning": {
             "type": "object",
-            "propertyNames": {
-              "type": "string",
-              "enum": [
-                "premium",
-                "high",
-                "medium",
-                "low"
-              ]
-            },
-            "additionalProperties": {
-              "type": "string",
-              "enum": [
-                "low",
-                "medium",
-                "high",
-                "xhigh",
-                "max"
-              ]
+            "properties": {
+              "premium": {
+                "type": "string",
+                "enum": [
+                  "low",
+                  "medium",
+                  "high",
+                  "xhigh",
+                  "max"
+                ]
+              },
+              "high": {
+                "type": "string",
+                "enum": [
+                  "low",
+                  "medium",
+                  "high",
+                  "xhigh",
+                  "max"
+                ]
+              },
+              "medium": {
+                "type": "string",
+                "enum": [
+                  "low",
+                  "medium",
+                  "high",
+                  "xhigh",
+                  "max"
+                ]
+              },
+              "low": {
+                "type": "string",
+                "enum": [
+                  "low",
+                  "medium",
+                  "high",
+                  "xhigh",
+                  "max"
+                ]
+              }
             },
             "required": [
               "premium",
