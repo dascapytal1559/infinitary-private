@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "fork-choosers-newer-main",
+      "reason": "How this fork's changes are checked: a test chooser given the local main measures a branch from the newer of the local main and origin/main."
+    }
+  ]
+}

@@ -15,6 +15,7 @@ import {
   thisRun,
 } from "./heavy-run-place.ts";
 import { jobCores, jobMemory } from "./job-cores.ts";
+import { leftMain } from "./newer-main.ts";
 import { rebaseRecheck, recordProof, workingTree } from "./rebase-recheck.ts";
 
 /**
@@ -51,16 +52,7 @@ const git = (args: string[], cwd?: string) =>
  * check's one-commit checkout of a push, where nothing is committed since.
  */
 export function baseRef(cwd?: string): string {
-  // Either copy of main can trail the other: this fork's upstream sync lands on the local
-  // main first, and a clone made for crew work never moves its local main. Given both, git
-  // answers the newer merge base; it refuses a missing ref, so each is then tried alone.
-  for (const mains of [["origin/main", "main"], ["origin/main"], ["main"]]) {
-    try {
-      return git(["merge-base", "HEAD", ...mains], cwd);
-    } catch {
-    }
-  }
-  return git(["rev-parse", "HEAD"], cwd);
+  return leftMain("HEAD", cwd) ?? git(["rev-parse", "HEAD"], cwd);
 }
 
 /**
