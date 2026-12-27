@@ -771,6 +771,36 @@ describe("a run's card it cannot compose within its limits", () => {
     expect(h.cards().map((card) => card.id)).toContain(one.cardId);
   });
 
+  // INF-1109: a saved label takes a mark between two lines of its option, which the limit counts too.
+  it("counts the mark a saved label takes at each line of its option", async () => {
+    const issues = Array.from({ length: 50 }, (_, n) => `#${101 + n}`);
+    const asks = (between: string) => ({
+      ...question(0),
+      body: `<fieldset data-inf-options-only><legend>Which lists?</legend>${Array.from(
+        { length: 165 },
+        (_, n) =>
+          `<label><input type="checkbox" name="pick" value="v${n}"> ${issues.join(between)}</label>`,
+      ).join("")}</fieldset>`,
+    });
+    const flowing = await crew(1);
+    await flowing.ask(0, RUN, asks(" "));
+    expect(runCardOf(flowing.cards())).toBeDefined();
+
+    const listed = await crew(1);
+    await listed.ask(0, RUN, asks("<br>"));
+    // The marks alone take the same words past what one click may send.
+    const all = [
+      {
+        name: "pick",
+        values: Array.from({ length: 165 }, (_, n) => `v${n}`),
+        labels: Array.from({ length: 165 }, () => issues.join(" · ")),
+        changed: true,
+      },
+    ];
+    expect(cardAnswersBytes(all)).toBeGreaterThan(CARD_ANSWERS_MAX_BYTES);
+    expect(runCardOf(listed.cards())).toBeUndefined();
+  });
+
   it("leaves a first row that fits only without its folds' counts on its own card", async () => {
     // The largest log the first row's card holds alone: one more line and its row fits no card.
     const logged = (lines: number) => ({

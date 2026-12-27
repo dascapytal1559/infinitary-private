@@ -1299,6 +1299,10 @@ The form carries the two closed facts the host needs, and the bridge reads them 
   "Something else" below says what the app does with each.
 - **A `<label>` bound to each option** is how a pick reads in words.
   The wake quotes the label text of each picked radio, checkbox or option with its value beside it; an option with none is sent with its value as its label, so it still counts as the card's words, and reads as its value alone.
+  A label with a description reads as one line with ` · ` between the two, such as `Keep the switch · One more control on every card.` (`src/shared/cardOptionLine.ts`, the rule's one home).
+  The mark falls at a line break or block, a `<small>` or an `inf-muted` element.
+  In the card's frame it also falls at whatever else the card's own style sets on a line.
+  A description that opens with its own `·` or bracket takes no second mark.
 - **The question's own words** (contract 4.34) sit in the `<legend>` of a `<fieldset>` around its options, or in a `<label>` bound to a lone field.
   Names and option values stay short and stable - a word, not a sentence - so a revision keeps the captain's picks and the record reads the same question across versions.
   Nothing refuses a card without them; the footer click records the question as "no prompt" instead (`docs/card-evidence.md` "Question definitions").

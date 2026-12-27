@@ -1,0 +1,17 @@
+{
+  "entries": [
+    {
+      "id": "fork-saved-answers-mark-where-a-title-ends",
+      "kind": "fix",
+      "title": "Saved answers mark where a title ends",
+      "body": "When you pick an option that has a description, your saved answer now shows a dot between the option's title and its description, where the two used to run together.",
+      "area": "fork",
+      "noPicture": "A fork build's note shows no pictures.",
+      "noDocsSite": "This fork publishes no help site.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

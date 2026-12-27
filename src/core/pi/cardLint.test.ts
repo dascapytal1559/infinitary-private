@@ -1523,6 +1523,19 @@ describe("recommendedAnswers", () => {
     ]);
   });
 
+  // INF-1109: a saved answer reads with a clear break between an option's title and its description.
+  it("marks where an option's title ends in the words it saves", () => {
+    const body = `<fieldset><legend>Store</legend>
+<label><input type="radio" name="store" value="json"> JSON files<br><small>Easy to read.</small></label>
+<label><input type="radio" name="store" value="sqlite" data-inf-recommended> SQLite file<small>One file to back up.</small></label></fieldset>
+<fieldset><legend>Extras</legend>
+<input type="checkbox" id="docs" name="extras" value="docs" data-inf-recommended><label for="docs">Docs <span class="inf-muted">One page</span></label></fieldset>`;
+    expect(recommendedAnswers(body)?.map((answer) => answer.labels)).toEqual([
+      ["SQLite file · One file to back up."],
+      ["Docs · One page"],
+    ]);
+  });
+
   it("skips an optional question that proposes nothing, and gives none when a required one proposes nothing", () => {
     const optional = `<label><input type="checkbox" name="extras" value="docs"> Docs</label>`;
     expect(recommendedAnswers(optional)).toEqual([]);
