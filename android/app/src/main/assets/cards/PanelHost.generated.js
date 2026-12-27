@@ -386137,7 +386137,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     if (type === "submit" || type === "button" || type === "reset" || type === "image" || type === "file") return "";
     return "text";
   }
-  // An option's words as one line (../cardOptionLine.ts, the rule's one home),
+  // An option's words as one line (../cardOptionMarks.ts, the rule's one home),
   // where this document also shows what the card's own style sets on a line.
   // A document that is not drawn answers no display, which starts none.
   function startsLine(element) {
@@ -389933,7 +389933,7 @@ ${FRAME_KEYBOARD_SCRIPT}
   window.addEventListener("keydown", framePressed, true);
   post({ type: "ready", reuseReads: true });
 })();`;
-  const FRAME_BRIDGE_SHA256 = "sha256-6vEQVhwRBqE/TBTVAMIsDZbvQdCRbg9lBiB6b+QLn4E=";
+  const FRAME_BRIDGE_SHA256 = "sha256-hAhx4VKfx1B7Rqa8GReKkWHLYvMtyChd3zEvEM0U2OE=";
   const VOTE_QUESTIONS_MAX = 200;
   const VOTE_OPTIONS_MAX = 64;
   const VOTE_WORD_MAX = 200;

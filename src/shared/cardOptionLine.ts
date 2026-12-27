@@ -1,33 +1,7 @@
 import { type DomNode, ELEMENT_TYPES, NON_COPY } from "./cardHeadings";
+import { LINE_TAGS, MUTED_CLASS, OPTION_BREAK, OWN_MARK } from "./cardOptionMarks";
 
-/**
- * An option's words as one line, the way a saved answer keeps them
- * (`CardAnswer.labels`): its label's text, with a mark between its title and
- * the description under it, which a line break or a block showed on the card
- * and plain text would run together ("each go cardElon's answer").
- *
- * The rule's one home. The card's own frame reads a pick from its live
- * document (`words` in plugins/frameFormScript.ts), where a card's style can
- * set any element on a line of its own; everything the host reads from saved
- * markup comes through `optionLine`. Both take the tags and marks below.
- */
-
-/** Between two lines of an option's words, in every language. */
-export const OPTION_BREAK = " · ";
-
-/** A line opening with a mark of its author's own, such as `· no change` or `(as built)`, takes no second one. */
-export const OWN_MARK = /^[·(]/;
-
-/**
- * Tags that start a line in an option's label: a line break, a block, or a
- * `<small>`, which authors set as a block with a style of their own that
- * saved markup cannot show. A tradeoff chart ends an option's title at them.
- */
-export const LINE_TAGS =
-  /^(?:br|small|p|div|ul|ol|li|dl|dt|dd|table|blockquote|pre|figure|figcaption|details|section|article|aside|header|footer|nav|hr|h[1-6])$/i;
-
-/** The app's class for secondary words, which an author gives a description written on its title's own line. */
-export const MUTED_CLASS = "inf-muted";
+/** The host's reading of an option's words from saved markup, by the rule cardOptionMarks.ts owns. */
 
 type Labelled = DomNode & { attribs?: Record<string, string> };
 
@@ -46,7 +20,7 @@ export function joinOptionLines(lines: readonly string[]): string {
     .reduce((said, line) => (said && said + (OWN_MARK.test(line) ? " " : OPTION_BREAK)) + line, "");
 }
 
-/** The words of an option's label, or of anything in it, read from saved markup. */
+/** The words of an option's label, or of anything in it, a line starting at each node `breaks` names. */
 export function optionLine(
   label: DomNode,
   breaks: (node: DomNode) => boolean = startsLine,

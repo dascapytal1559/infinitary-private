@@ -33,7 +33,7 @@
  * body script, runs it, so the host's gap checklist (docs/delivery-rigor.md)
  * carries no script of its own.
  */
-import { LINE_TAGS, MUTED_CLASS, OPTION_BREAK, OWN_MARK } from "../cardOptionLine";
+import { LINE_TAGS, MUTED_CLASS, OPTION_BREAK, OWN_MARK } from "../cardOptionMarks";
 import { FRAME_QUESTION_SCRIPT } from "./frameQuestionScript";
 import { FRAME_TAG_SCRIPT } from "./frameTagScript";
 
@@ -45,7 +45,7 @@ export const FRAME_FORM_SCRIPT = `  function kindOf(control) {
     if (type === "submit" || type === "button" || type === "reset" || type === "image" || type === "file") return "";
     return "text";
   }
-  // An option's words as one line (../cardOptionLine.ts, the rule's one home),
+  // An option's words as one line (../cardOptionMarks.ts, the rule's one home),
   // where this document also shows what the card's own style sets on a line.
   // A document that is not drawn answers no display, which starts none.
   function startsLine(element) {
