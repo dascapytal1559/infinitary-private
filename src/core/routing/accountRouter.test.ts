@@ -320,7 +320,7 @@ describe("AccountSelector", () => {
     [48, "acct_3"],
     [6, "acct_3"],
     [4, "acct_1"],
-  ])("with %i%% of the third account left, gives a crewmate %s", async (third, picked) => {
+  ])("with %i percent of the third account left, gives a crewmate %s", async (third, picked) => {
     const at = Date.parse("2026-12-27T17:01:00+11:00");
     const view = snapshot([
       { accountId: "acct_1", percent: 82 },
