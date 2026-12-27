@@ -32,6 +32,7 @@ import { TaskService } from "../tasks/taskService";
 import type { AskThread } from "./askEnding";
 import { CrewFacts } from "./crewFacts";
 import type { CrewSupervisor } from "./crewSupervisor";
+import { isLandedCard } from "./landedCard";
 import { MERGES_NEXT_WORDS, mergedWords } from "./settleWords";
 
 fakeCrewTimersEachTest();
@@ -84,7 +85,7 @@ const seenOf = (supervisor: CrewSupervisor, cards: Card[]): Seen[] =>
   cards
     .map((card) => ({
       title: card.title,
-      body: card.body.replace(/data-task="[^"]*"/g, ""),
+      body: card.body.replace(/data-(task|landed-line)="[^"]*"/g, ""),
       actions: card.actions.map((action) => action.label),
       stage: onStage(card),
       place: supervisor.cards.place(card.id)?.place ?? "gone",
@@ -196,7 +197,8 @@ async function land(c: Case, mergeNotes: Switch) {
     past: supervisor.cards.past(noteId),
     others: seenOf(
       supervisor,
-      cards.filter((card) => card.id !== noteId),
+      // This fork lists a shown note on the Landed card too, which is the note's and no other card.
+      cards.filter((card) => card.id !== noteId && !isLandedCard(card.id)),
     ),
     all: seenOf(supervisor, cards),
     raised: h.tasks
@@ -233,6 +235,7 @@ describe("a project's merge notes switch, over every way a merge lands (bounded 
             }
             expect(onStage(on.note as Card), at).toBe(true);
             expect(off.note, at).toBeUndefined();
+            expect(off.all, at).toEqual(on.others);
             expect(off.raised, at).toBe(0);
             // The task's record keeps the note as it would have shown, and says why it did not.
             expect(mergeLineOf(off.past as unknown as Card), at).toBe(mergeLineOf(on.note));

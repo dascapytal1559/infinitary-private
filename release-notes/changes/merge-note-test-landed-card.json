@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "merge-note-test-landed-card",
+      "reason": "Test-only: the merge notes switch check reads this fork's card of merged changes as part of the note it lists, not as another card. The switch and the card behave as before."
+    }
+  ]
+}
