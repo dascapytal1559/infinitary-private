@@ -44,13 +44,13 @@ enum PhoneCrewPainter {
             guard let lit = sunGlows[group.id], lit > 0 else { continue }
             glow(at: group.at.center, suns: suns, light: lit, zoom: zoom, in: &context, palette: palette)
         }
-        let near = groups.isEmpty ? frame.glyphs : frame.glyphs.filter { $0.depth >= 0.5 }
-        if !groups.isEmpty {
-            for glyph in frame.glyphs where glyph.depth < 0.5 {
-                streak(glyph, in: &context, palette: palette)
-                draw(glyph, now: now, still: still, in: &context, palette: palette)
-            }
+        func crewmate(_ glyph: PhoneSceneMotion.Glyph) {
+            streak(glyph, in: &context, palette: palette)
+            if glyph.web > 0 { webGlyph(glyph, now: now, still: still, inspected: inspected == glyph.mate.id, in: &context, palette: palette) }
+            else { draw(glyph, now: now, still: still, in: &context, palette: palette) }
         }
+        let near = groups.isEmpty ? frame.glyphs : frame.glyphs.filter { $0.depth >= 0.5 }
+        if !groups.isEmpty { for glyph in frame.glyphs where glyph.depth < 0.5 { crewmate(glyph) } }
         for group in groups {
             guard let image = suns.images[group.id] else { continue }
             // Its screen size whatever the scene's zoom, as every label keeps its own.
@@ -60,11 +60,7 @@ enum PhoneCrewPainter {
             pen.opacity *= sunLights[group.id] ?? 1
             pen.draw(image, in: CGRect(x: center.x - width / 2, y: center.y - height / 2, width: width, height: height))
         }
-        for glyph in near {
-            streak(glyph, in: &context, palette: palette)
-            if glyph.web > 0 { webGlyph(glyph, now: now, still: still, inspected: inspected == glyph.mate.id, in: &context, palette: palette) }
-            else { draw(glyph, now: now, still: still, in: &context, palette: palette) }
-        }
+        for glyph in near { crewmate(glyph) }
         if let web = frame.web { webPulses(web, glyphs: frame.glyphs, in: &context, palette: palette) }
         for (point, strength) in frame.packets {
             context.fill(circle(point, 5), with: .radialGradient(PenGradient(colors: [palette.acc.color(0.6 * strength), palette.acc.color(0)]), center: point, startRadius: 0, endRadius: 5))
