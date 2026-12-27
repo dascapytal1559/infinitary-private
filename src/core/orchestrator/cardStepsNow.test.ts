@@ -106,6 +106,8 @@ describe("a crewmate card's steps", () => {
     // Showing the card again files nothing twice while the step is open, and the approval files only the rest.
     await h.planCard({ required_actions: [{ ...DISK_REPORT, now: true }, GOOGLE_REQUEST] });
     expect(h.steps().map((row) => row.id)).toEqual([step?.id]);
+    // The press counts once the card draws the planner's newest version.
+    h.supervisor.cards.showOpenCard(h.plan.id);
     h.supervisor.cardActions.act(h.plan.id, "build");
     await tick();
     const started = stepsOf(h.supervisor.startPlan(h.taskId));
