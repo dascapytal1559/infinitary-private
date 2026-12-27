@@ -496,3 +496,5 @@ f643c4c2ae	checks-by-day,batch-windows-check-on-githubs-machines	chore(fork): me
 7f5e52e595	no-android-checks	chore(fork): run no Android check in the fork's batches
 1c346fab35	fewer-false-missed-message-notices	fix(orchestrator): ask for the first mate's own card when a typed message goes unanswered
 6b77cdaf24	heavy-run-peak-counts-a-runs-simulators,simulators-counted-at-their-real-memory-in-memory-warnings	refactor(load): count a simulator by upstream's memory reading
+859b1d9685	a-waiting-card-version-says-so	fix(cards): say when a card's newer version is waiting
+590bcffdee	a-thread-beside-each-tasks-record	feat(cards): name the model in the thread beside a task's record
