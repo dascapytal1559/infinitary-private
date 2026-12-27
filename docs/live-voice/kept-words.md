@@ -6,6 +6,7 @@ The first mate's computer keeps every settled word of each call, the person's an
 - Each piece is one stretch of one side: who said it, its words, its time in the call and its turn's key, the key `captain_asks.call_turn` holds.
 - A piece of the person's is written once its words settle, and one of the voice's as its words arrive, so a quit mid-call loses only what is being said.
   At the call's end words still being written out are kept as last shown.
+- A provider that names no item for the person's words (GPT-Live, Gemini) has them grow as one stretch, so what the person says anew after a reply began is kept as its own piece after that reply.
 - A reply the person talked over is marked cut; its words are all the provider sent, which can run past what was heard.
 - The words live in the fork's own table `call_words` in `firstmate.db` (`src/core/storage/callWordsTable.ts`), which no published view reads.
   They go to no log, call trace, diagnostics or feedback report, and the call's sound is never written.

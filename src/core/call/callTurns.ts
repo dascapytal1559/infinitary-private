@@ -117,7 +117,8 @@ type Reply = {
   held?: true;
 };
 
-const PIECE = "piece-";
+/** Marks a word the provider named no item for, which grows as more is heard. */
+export const PIECE = "piece-";
 
 export class CallTurns {
   private readonly turns: Turn[] = [];

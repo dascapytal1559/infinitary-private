@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { type AppDatabase, openInMemoryDatabase } from "../storage/db";
 import { SettingsStore } from "../storage/settingsStore";
 import { Calls } from "./calls";
+import { type CallTurnEvent, CallTurns } from "./callTurns";
 import { CallWords } from "./callWords";
 import { LiveVoiceModels } from "./liveVoiceModels";
 import { VoiceStandIn } from "./voiceStandIn";
@@ -240,5 +241,45 @@ describe("a call's kept words", () => {
     calls.end(second);
 
     expect(words.list(0)).toEqual([]);
+  });
+});
+
+// The task's words: "shows every word from both sides in order". GPT-Live and
+// Gemini name no turn for the person's words, so the turn joins them.
+describe("words with no item of their own", () => {
+  it("stay after the reply they followed, and late ones of one sentence stay whole", () => {
+    const db = openInMemoryDatabase();
+    const words = new CallWords(db, () => {});
+    const turns = new CallTurns("call.");
+    const recorder = words.record("call", 0);
+    const events: CallTurnEvent[] = [
+      { at: 0, kind: "speech", on: true },
+      { at: 100, kind: "heard", text: "Is the fix out" },
+      { at: 200, kind: "speech", on: false },
+      { at: 300, kind: "request", id: "r1", text: "Is the fix out?" },
+      { at: 400, kind: "speech", on: true },
+      { at: 500, kind: "heard", text: "And the weather" },
+      { at: 600, kind: "speech", on: false },
+      { at: 700, kind: "reply-start", reply: "v1" },
+      { at: 750, kind: "said", text: "On it." },
+      // The provider's transcript trailing the reply's first audio.
+      { at: 800, kind: "heard", text: " today?" },
+      { at: 900, kind: "reply-end", reply: "v1" },
+      { at: 2_000, kind: "speech", on: true },
+      { at: 2_100, kind: "heard", text: " Never mind that." },
+    ];
+    for (const event of events)
+      recorder.take(
+        event,
+        turns,
+        turns.step(event).map((turn) => turn.key),
+      );
+
+    expect(words.words("call").map((piece) => `${piece.who}: ${piece.text}`)).toEqual([
+      "captain: Is the fix out",
+      "captain: And the weather today?",
+      "voice: On it.",
+      "captain: Never mind that.",
+    ]);
   });
 });
