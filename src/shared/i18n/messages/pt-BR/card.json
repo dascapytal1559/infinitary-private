@@ -762,6 +762,7 @@
   "cardRevisionLinksUnavailable": "Links de alteração indisponíveis",
   "cardRevisionMore": "mais {count}",
   "cardRevisionShowFewer": "Mostrar menos",
+  "cardRevisionWaits": "A nova versão aparece quando o tripulante terminar.",
   "cardRunDecline": "Agora não",
   "cardRunDeclineWords": "Responde não a cada linha acima, cada uma do seu jeito.",
   "cardRunFinished": {

@@ -152,6 +152,8 @@ export type TaskQueryReach = {
   sessionFolderOf?: (record: TaskRecord) => { dir: string; computer: string };
   /** The words of a task's newest card, served as its body is (`servedNewestWords`). */
   cardWords?: (taskId: string) => string | undefined;
+  /** That card's saved version the captain does not see yet (`CardService.waitingVersion`). */
+  waitingCard?: (taskId: string) => string | undefined;
   /** The cards that hand a held or put-off step back to the captain (`stepOffYou`). */
   stepCards?: StepCards;
   /** Where a task's time went, as its record's Timeline tab reads it (`taskTimeFrom`). */
@@ -378,6 +380,8 @@ export type TaskQueryRow = {
    * needs what the card says reads less than its whole body. By-key only.
    */
   card_words?: string;
+  /** By-key only: the newest card's version is held from the captain, and why. */
+  card_waiting?: string;
   /** Persisted closing offer/action/answers, not the proposal defaults. By-key only. */
   resolution?: TaskQueryResolution;
   /**
@@ -776,6 +780,7 @@ export function queryTasks(
                     ? { response_requests: reach.pendingResponses(record.id) }
                     : {}),
                   ...cardWordsOf(row.card, reach.cardWords?.(record.id)),
+                  ...waitingOf(reach.waitingCard?.(record.id)),
                   ...(reach.time ? { time: reach.time(record, { events, ...ahead }) } : {}),
                   sessions: tasks.archive.sessions(record.id, reach.sessionFolderOf?.(record)),
                   ...(record.shape?.escalate_from
@@ -1123,6 +1128,15 @@ function picturesOf(
       return [];
     }
   });
+}
+
+function waitingOf(revision?: string): { card_waiting: string } | undefined {
+  // i18n-exempt: served to agents in English
+  return revision
+    ? {
+        card_waiting: `revision ${revision}, the one this read shows, is saved; the captain still sees the earlier one until its writer's turn ends.`,
+      }
+    : undefined;
 }
 
 function cardWordsOf(card?: string, words?: string): { card_words: string } | undefined {

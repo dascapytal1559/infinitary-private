@@ -1,4 +1,4 @@
-import type { CardMessage, RevisionTarget } from "@shared/cards";
+import type { Card, CardMessage, RevisionTarget } from "@shared/cards";
 import { formatNumber } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
 import { isRevisedLine, revisionTargetWords } from "@shared/threadLines";
@@ -28,6 +28,9 @@ type Navigation = {
 };
 const Context = createContext<Navigation | null>(null);
 export const useRevisionNavigation = () => useContext(Context);
+
+/** The open card's author, for a thread drawn beside it; a past card's thread waits on nobody. */
+export const WaitingAuthor = createContext<Card["author"] | undefined>(undefined);
 
 const scrolling = new WeakMap<HTMLElement, () => void>();
 /** The shell's height measurement preserves scrollTop; it cancels native smooth scrolling.
@@ -253,12 +256,20 @@ export function RevisionLinks({ message }: { message: CardMessage }) {
   const navigation = useRevisionNavigation();
   const [expanded, setExpanded] = useState(false);
   const [missing, setMissing] = useState(false);
+  const author = useContext(WaitingAuthor);
   const revision = message.revision;
   if (!revision)
     return message.who === "host" && isRevisedLine(message.text) ? (
       <span data-revision-unavailable="">{m.cardRevisionLinksUnavailable()}</span>
     ) : null;
-  if (!revision.released) return null;
+  if (!revision.released) {
+    // An unreleased version of a crewmate's writing is the one the stage holds back until its
+    // turn ends (`CardRelease`). The first mate's own can show at once, so it says nothing.
+    const writer = message.contributor?.actor ?? author;
+    return writer === "crewmate" ? (
+      <span data-revision-waits="">{m.cardRevisionWaits()}</span>
+    ) : null;
+  }
   return (
     <div data-revision-links={message.id}>
       <div className="revision-links">

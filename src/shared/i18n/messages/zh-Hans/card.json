@@ -684,6 +684,7 @@
   "cardRevisionLinksUnavailable": "改动链接不可用",
   "cardRevisionMore": "还有 {count} 个",
   "cardRevisionShowFewer": "收起",
+  "cardRevisionWaits": "船员完成后显示新版本。",
   "cardRunDecline": "暂不",
   "cardRunDeclineWords": "对上面每一行都回答不，各按其方式。",
   "cardRunFinished": {

@@ -1276,6 +1276,7 @@ public enum PhoneMessages {
     public static func `cardRevisionLinksUnavailable`() -> String { PhoneWords.format("cardRevisionLinksUnavailable", []) }
     public static func `cardRevisionMore`(`count`: String) -> String { PhoneWords.format("cardRevisionMore", [`count`]) }
     public static func `cardRevisionShowFewer`() -> String { PhoneWords.format("cardRevisionShowFewer", []) }
+    public static func `cardRevisionWaits`() -> String { PhoneWords.format("cardRevisionWaits", []) }
     public static func `cardRunDecline`() -> String { PhoneWords.format("cardRunDecline", []) }
     public static func `cardRunDeclineWords`() -> String { PhoneWords.format("cardRunDeclineWords", []) }
     public static func `cardRunFinished`(`count`: Int) -> String { PhoneWords.format("cardRunFinished", [`count`]) }

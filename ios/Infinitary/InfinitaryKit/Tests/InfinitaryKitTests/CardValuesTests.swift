@@ -56,6 +56,31 @@ struct CardValuesTests {
         #expect(current.actions == legacy["actions"].list)
     }
 
+    /// The goal: "When a crewmate's revision of a card is saved but held until its turn ends, everyone can tell: the
+    /// card's thread says the new version shows when the crewmate finishes". The line is the host's revision line as
+    /// the Mac's thread sends it, `released` false until the writer's turn ends.
+    @Test func saysWhichRevisionWaitsForItsCrewmate() throws {
+        func card(_ author: String, _ extra: [String: PhoneJSON] = [:]) throws -> PhoneCard {
+            try PhoneCard(.object(["id": .string("card-restart"), "title": .string("Restart the server"),
+                "author": .string(author), "body": .string("<p>Restart on Tuesday.</p>"), "actions": .array([])]
+                .merging(extra) { _, new in new }))
+        }
+        func line(released: Bool, by actor: String? = nil) -> PhoneJSON {
+            var fields: [String: PhoneJSON] = ["who": .string("host"), "text": .string("Changed the text"),
+                "revision": .object(["released": .bool(released)])]
+            if let actor { fields["contributor"] = .object(["actor": .string(actor), "label": .string(actor)]) }
+            return .object(fields)
+        }
+        let crew = try card("crewmate")
+        #expect(crew.waitsForCrewmate(line(released: false)))
+        #expect(!crew.waitsForCrewmate(line(released: true)))
+        #expect(!crew.waitsForCrewmate(line(released: false, by: "firstmate")))
+        #expect(!crew.waitsForCrewmate(.object(["who": .string("crewmate"), "text": .string("I changed it.")])))
+        #expect(!(try card("firstmate")).waitsForCrewmate(line(released: false)))
+        #expect(try card("firstmate").waitsForCrewmate(line(released: false, by: "crewmate")))
+        #expect(!(try card("crewmate", ["ended": .object(["line": .string("Ended")])])).waitsForCrewmate(line(released: false)))
+    }
+
     /// INF-2714 review: the first mate's own answer names no task, while a card the app writes about a task - a
     /// required action, a closing note - keeps the task it heads with, as the Mac's `firstmateOwnCard` reads them.
     @Test func onlyTheFirstMatesOwnAnswerDropsItsTask() throws {

@@ -1418,6 +1418,7 @@
     <string name="cardRevisionLinksUnavailable">변경 링크를 쓸 수 없음</string>
     <string name="cardRevisionMore">%1$s개 더</string>
     <string name="cardRevisionShowFewer">적게 보기</string>
+    <string name="cardRevisionWaits">선원이 작업을 마치면 새 버전이 표시됩니다.</string>
     <string name="cardRunDecline">나중에</string>
     <string name="cardRunDeclineWords">위의 모든 행에 각자의 방식으로 아니요라고 답합니다.</string>
     <plurals name="cardRunFinished">
