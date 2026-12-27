@@ -368,7 +368,7 @@ function CostValues({
   );
 }
 
-/** The app's down chevron (ModelsSection, PanelExpandChevron); turned up while the menu is open. */
+/** A menu's down chevron; turned up while the menu is open. */
 const chevron = (
   <svg
     className="fm-usage-cost-filter-chevron"

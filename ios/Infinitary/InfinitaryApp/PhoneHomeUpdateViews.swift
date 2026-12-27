@@ -198,7 +198,7 @@ struct PhoneHomeUpdateNames: View {
                 Text(verbatim: "\(label) (\((tasks.count + jobsBy.count).formatted()))")
                     .font(PhoneFont.callout).foregroundStyle(PhoneTheme.text)
                 Spacer(minLength: 0)
-                Image(systemName: open ? "chevron.up" : "chevron.down")
+                PhoneFoldMark(open: open)
                     .font(PhoneFont.caption).foregroundStyle(PhoneTheme.secondary).accessibilityHidden(true)
             }
             .frame(minHeight: 44).contentShape(Rectangle())

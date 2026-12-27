@@ -1,0 +1,8 @@
+/* Which way PanelExpandChevron's closed mark turns from pointing down: toward the end of the line, so the other
+   way right to left, and not at all in an open native <details>, which keeps its own state. */
+[data-panel-expand-chevron]:dir(rtl) {
+  --inf-fold-turn: -1;
+}
+details[open] > summary > [data-panel-expand-chevron] {
+  --inf-fold-turn: 0;
+}

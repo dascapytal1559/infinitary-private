@@ -19,7 +19,7 @@ import { PRIVACY_POLICY_PAGE } from "@shared/sitePages";
 import type React from "react";
 import { useEffect, useState } from "react";
 import { useShellStore } from "../app/store";
-import { Button, Disclosure, Empty, Switch } from "../design";
+import { Button, Disclosure, Empty, PanelExpandChevron, Switch } from "../design";
 import { useFirstMatePlace } from "../devices/useFirstMatePlace";
 import { waitsForUpdate } from "../devices/viewWords";
 import { PolicyLockedLine, PolicyLockedValue, useManagedPolicy } from "./policyLock";
@@ -399,7 +399,7 @@ function RecordList({
               style={{
                 cursor: "pointer",
                 display: "flex",
-                justifyContent: "space-between",
+                alignItems: "center",
                 gap: "var(--space-3)",
                 fontSize: "var(--text-sm)",
                 color: "var(--fg-1)",
@@ -407,9 +407,10 @@ function RecordList({
               }}
             >
               <span>{record.name}</span>
-              {record.at !== null ? (
-                <span style={{ color: "var(--fg-3)" }}>{formatWhen(record.at)}</span>
-              ) : null}
+              <span style={{ marginInlineStart: "auto", color: "var(--fg-3)" }}>
+                {record.at !== null ? formatWhen(record.at) : null}
+              </span>
+              <PanelExpandChevron collapsed />
             </summary>
             <pre
               style={{

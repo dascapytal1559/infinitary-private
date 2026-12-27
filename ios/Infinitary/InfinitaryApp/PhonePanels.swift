@@ -537,8 +537,8 @@ private struct PhonePanelSection: View {
                     .accessibilityIdentifier("panel-button-\(panel.id)-\(button.id)")
                 }
                 Button(action: fold) {
-                    Image(systemName: "chevron.down").font(.system(size: 11, weight: .medium))
-                        .foregroundStyle(PhoneTheme.muted).rotationEffect(.degrees(folded ? -90 : 0))
+                    PhoneFoldMark(open: !folded).font(.system(size: 11, weight: .medium))
+                        .foregroundStyle(PhoneTheme.muted)
                         .frame(minWidth: 28, minHeight: 44, alignment: .trailing).contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)

@@ -72,7 +72,7 @@ Chips keep the project key as the filter handle; row chrome uses the display nam
 Group headers are the design system's micro labels; a group that folds carries its mono count, open or folded, and one that never folds (Pinned, waiting on you, earlier matches) shows its label alone.
 Waiting on you's header ends with Show all at the row's right end (INF-556's plan): a quiet 24px `IconButton` wearing Lucide's `layers` at 14px (INF-665, the captain's pick over expand arrows, which Open task board's `maximize-2` above resembles), named Show all, its own Tab stop with the focus ring, and on rest it says it brings back every card put aside, in every project, and opens the list (`CardStack.prompt.md`, "Cards put aside").
 Queued and backlog also count crew-filed rows the captain has not opened, as ` · N new` beside the count, and such a row's one dim word is `found on <key>` unless it is blocked or held.
-A collapsible header ends with the host panel expand chevron: the same 14px down stroke the rail uses to collapse a panel, in `--fg-2`, turned 180° so it points up while the group is collapsed and down while it is open.
+A collapsible header ends with the host panel expand chevron: the same 14px stroke the rail uses to collapse a panel, in `--fg-2`, pointing the way a line reads while the group is collapsed and down while it is open.
 In the app this is a Tier-2 frame template (`src/renderer/src/plugins/builtin/now/`), not this JSX; the look is the same, and with nothing to show there is no panel and no rail.
 
 ## Parts (INF-3823)
@@ -81,7 +81,7 @@ The captain's words: "allow parent tasks that have children nodes in the tasks p
 A task with parts ends its row with how many are finished and how many there are, in dim mono on its first line, `3/7`, collapsed or expanded; it is the one place the panel shows a task's finished parts beside it, since finished parts list under done · 7d.
 The count reads every task filed under it, reviews and dropped ones included, a dropped one counted as finished, as the app counts a task's parts everywhere (the captain's answer "Every task filed under it, reviews and dropped ones included, as the app counts today").
 It counts its whole tree, the parts of its parts at every depth included (INF-13436, the captain's choice "Count and bar read the whole tree"), so work filed under a finished part, such as a plan's builds under the answered plan, still counts and shows; an older home that sends no tree counts the direct parts alone.
-A row with rows listed under it in its group adds the host panel expand chevron after the count, the same 14px stroke as a folding group's header, in `--fg-2`, pointing down while expanded and up while collapsed.
+A row with rows listed under it in its group adds the host panel expand chevron after the count, the same 14px stroke as a folding group's header, in `--fg-2`, pointing down while expanded and the way a line reads while collapsed.
 The count and the chevron are one button, 2px in from the row's right end, with a `--bg-2` surface on hover; a press collapses or expands the task, and its accessible name and rest label say what a press does, `Collapse FI3-12's parts` or `Expand FI3-12's parts`, with its state as expanded or not.
 A row with a count and nothing listed under it shows the count alone, with no button.
 The row's words keep clear of it, and the row's Start and pin show to its left on rest.

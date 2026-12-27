@@ -11,7 +11,7 @@ import {
 } from "@shared/taskBrowser";
 import { useCallback, useEffect, useState } from "react";
 import { useShellStore } from "../app/store";
-import { Button } from "../design";
+import { Button, PanelExpandChevron } from "../design";
 import { useFirstMateName, useFirstMatePlace, useHereAs } from "../devices/useFirstMatePlace";
 import "./secrets.css";
 import { ROW_GAP, SECTION_GAP, SectionLabel, SettingError } from "./settingRows";
@@ -141,6 +141,7 @@ function SignInList({
                     {saved}
                   </span>
                   <span className="fm-site-rule">{rule}</span>
+                  <PanelExpandChevron collapsed />
                 </summary>
                 <div className="fm-site-controls fm-settings-list-body">{controls}</div>
               </details>

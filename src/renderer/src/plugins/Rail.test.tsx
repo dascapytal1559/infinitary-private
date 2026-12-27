@@ -114,7 +114,7 @@ describe("Rail", () => {
     );
     expect(html).toContain('aria-label="Expand Panel board"');
     expect(html).toContain('aria-expanded="false"');
-    expect(html).toContain("transform:rotate(180deg)");
+    expect(html).toContain('data-panel-expand-chevron="" data-closed=""');
     expect(html).not.toContain("data-side-panel-body");
     expect(html).not.toContain("three open");
   });

@@ -473,13 +473,7 @@ button.fm-subs-stop:hover {
 
 .fm-subs-chevron {
   margin-inline-start: auto;
-  color: var(--fg-3);
   display: inline-flex;
-  transition: transform var(--dur-med) var(--ease-out);
-}
-
-.fm-subs-disclose-head[aria-expanded="true"] .fm-subs-chevron {
-  transform: rotate(180deg);
 }
 
 .fm-subs-disclose-body {

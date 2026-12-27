@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "fork-fold-arrows",
+      "kind": "feature",
+      "title": "Fold arrows",
+      "body": "A closed section's thin arrow now points to the side and turns down when it opens, the same in panels, Tasks, Settings and on iPhone and iPad.",
+      "area": "fork",
+      "noPicture": "A fork build's note shows no pictures.",
+      "noDocsSite": "This fork publishes no help site.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}
