@@ -462,7 +462,7 @@ extension PhoneJourney {
         XCTAssertTrue(newest.waitForPresence(timeout: 10))
         XCTAssertTrue(newest.isHittable, "The thread opens on its newest line")
         XCTAssertTrue(app.textFields["steer-box"].exists)
-        picture("task-thread")
+        try await appearances("task-thread", showing: newest)
         let oldest = app.staticTexts[said]
         for _ in 0..<15 where !(oldest.exists && oldest.isHittable) { thread.swipeDown(velocity: .fast) }
         XCTAssertTrue(oldest.exists && oldest.isHittable, "Older lines are read as the captain nears the top")

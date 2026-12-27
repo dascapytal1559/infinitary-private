@@ -20,7 +20,11 @@ export async function fillPhoneTaskThread(core: Core): Promise<{ ok: true }> {
   const goal = Array.from({ length: 40 }, (_, light) => `Count harbour light ${light + 1}.`).join(
     "\n",
   );
-  core.services.tasks.updateFields("phone-work", { goal }, "host");
+  core.services.tasks.updateFields(
+    "phone-work",
+    { goal, model: "anthropic/claude-opus-5-5" },
+    "host",
+  );
   for (let reading = 1; reading <= 40; reading += 1)
     core.services.tasks.turns.recordThreadReply("phone-work", `Harbour reading ${reading} of 40`);
   return { ok: true };
