@@ -13,6 +13,7 @@ import { scratchDir } from "../helpers/scratchDirs";
 import { REGISTRY } from "../helpers/shareGitHub";
 import { cardBody } from "./frames";
 import { STUB_LOGIN, seedGitHubSignIn } from "./githubStub";
+import { leaveSettings } from "./handoverCards";
 import { contributionHome } from "./homeFixtures";
 import { type LaunchedApp, launchApp, SHORT_TICK } from "./launch";
 import { resizeWindow } from "./layout";
@@ -184,7 +185,7 @@ test("Share on a panel's row publishes it on the click and says when it is live"
       page.locator('[data-panels-rail="right"]'),
       join(evidence, "share-panel-row-started.png"),
     );
-  await page.keyboard.press("Escape");
+  await leaveSettings(page);
   const listing = await publish(page, hub, "Tokyo", "tokyo-clock", "share-from-app");
   expect(listing).toMatchObject({ kind: "panel", author: STUB_LOGIN, license: "MIT" });
   expect(hub.landed).toEqual([
@@ -208,7 +209,7 @@ test("Share on a runbook's row publishes it on the click and says when it is liv
   if (evidence) await regionShot(yours, join(evidence, "share-runbook-row.png"));
   await pressKey(share, "Enter");
   await expect(yours.locator("[data-share-said]")).toHaveText(m.listingShareStarted());
-  await page.keyboard.press("Escape");
+  await leaveSettings(page);
   const listing = await publish(page, hub, "Reading desk", "reading-desk");
   expect(listing).toMatchObject({ kind: "runbook", author: STUB_LOGIN });
 });
@@ -235,7 +236,7 @@ test("a window controlling another computer shares a panel kept there", async ()
     await pressKey(panelRow(page), "s");
     await expect(panelSaid(page)).toHaveText(m.listingShareStarted());
     if (evidence) await regionShot(panelRow(page), join(evidence, "share-from-a-view.png"));
-    await page.keyboard.press("Escape");
+    await leaveSettings(page);
     const listing = await publish(page, hub, "Tokyo", "tokyo-clock");
     expect(listing).toMatchObject({ kind: "panel", author: STUB_LOGIN });
   } finally {
@@ -269,7 +270,7 @@ for (const [what, clock, reason] of [
     const { page, hub } = await open({ clock });
     await openTab(page, "Panels");
     await pressKey(panelRow(page), "s");
-    await page.keyboard.press("Escape");
+    await leaveSettings(page);
     const title = cardTitles.blocked("Tokyo");
     await expect(shownCard(page, title)).toBeVisible({ timeout: 60_000 });
     await expect(cardBody(page, title).locator("body")).toContainText(reason);
@@ -291,7 +292,7 @@ test("without a GitHub sign-in the card offers the sign-in, and nothing is sent"
   const { page, hub } = await open({ signedIn: false });
   await openTab(page, "Panels");
   await pressKey(panelRow(page), "s");
-  await page.keyboard.press("Escape");
+  await leaveSettings(page);
   const card = shownCard(page, cardTitles.signIn("Tokyo"));
   await expect(card).toBeVisible({ timeout: 60_000 });
   await expect(page.getByRole("button", { name: "Sign in to GitHub", exact: true })).toBeVisible();

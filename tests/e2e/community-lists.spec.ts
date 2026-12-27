@@ -7,6 +7,7 @@ import { runbookAddedLine, runbookConsentTitle } from "../../src/core/runbooks/w
 import * as m from "../../src/shared/i18n/messages.generated";
 import { scratchDir } from "../helpers/scratchDirs";
 import { panelBody } from "./frames";
+import { leaveSettings } from "./handoverCards";
 import { redirectGitClones } from "./homeFixtures";
 import { type LaunchedApp, launchApp } from "./launch";
 import {
@@ -149,6 +150,7 @@ test("a listed runbook and a listed panel are found, read and added from Communi
       await pressKey(add(page, NOTES), "Enter");
       await expect(shownCard(page, NOTES_CARD)).toBeVisible({ timeout: 30_000 });
       await pressKey(page.getByRole("button", { name: "Add it", exact: true }), "Enter");
+      await leaveSettings(page);
       await expect(feedLine(page, runbookAddedLine(NOTES, AUTHOR))).toBeVisible({
         timeout: 30_000,
       });
@@ -167,6 +169,7 @@ test("a listed runbook and a listed panel are found, read and added from Communi
       await pressKey(add(page, CLOCK), "Enter");
       await expect(shownCard(page, CLOCK_CARD)).toBeVisible({ timeout: 30_000 });
       await pressKey(page.getByRole("button", { name: "Add it", exact: true }), "Enter");
+      await leaveSettings(page);
       await expect(feedLine(page, panelAddedLine("Tokyo", AUTHOR))).toBeVisible({
         timeout: 30_000,
       });
@@ -320,6 +323,7 @@ test("a window on another computer reads and adds what the first mate's computer
     await pressKey(add(page, CLOCK), "Enter");
     await expect(shownCard(page, CLOCK_CARD)).toBeVisible({ timeout: 30_000 });
     await pressKey(page.getByRole("button", { name: "Add it", exact: true }), "Enter");
+    await leaveSettings(page);
     await expect(panelBody(page, CLOCK_ID).locator("body")).toContainText(/\d{2}:\d{2}/, {
       timeout: 30_000,
     });
