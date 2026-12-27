@@ -516,6 +516,26 @@ describe("host cards", () => {
     cards.dispose();
   });
 
+  // Same ask: a new kind of app card chooses Attention or Decision on purpose,
+  // so one that has not is refused as a test raises it (`hostCardGoingUp`).
+  it("refuses an app card with a button whose kind chose no label", () => {
+    const { make } = setup();
+    const cards = make();
+    const moon = {
+      id: "card-moon-phase-1",
+      title: "Full moon",
+      meta: "sky",
+      body: "<p>Tonight.</p>",
+    };
+    const look = [{ id: "look", label: "Look up", default: true }];
+    expect(() => cards.hostCards.raiseHostCard({ ...moon, actions: look })).toThrow(
+      /card-moon-phase-1/,
+    );
+    cards.hostCards.raiseHostCard({ ...moon, actions: [] }, { note: true });
+    expect(cards.snapshot().map((card) => card.id)).toContain("card-moon-phase-1");
+    cards.dispose();
+  });
+
   it("gives every host card the first mate, the first mate's down cards included, but not the welcome", () => {
     // Intent: INF-6994's approved plan, pieces 1 and 2: every app card takes
     // a typed reply, the cards shown while the first mate is down included
