@@ -198,7 +198,7 @@ async function sendSighting(
 
 /** Whether someone can see this window's cards and their first mate takes a report of it. */
 function useHere() {
-  const [present, setPresent] = useState(windowPresent);
+  const [present, setPresent] = useState(false);
   const presenceRead = usePresence((s) => s.read);
   const away = usePresence((s) => s.away);
   const watched = usePresence((s) => s.watched);
@@ -217,6 +217,8 @@ function useHere() {
     const notice = (event: MessageEvent) => {
       if (frameFocusNotice(event)) settle();
     };
+    // Asked once mounted, never while drawing: a thread is also drawn to plain markup, where there is no window.
+    update();
     document.addEventListener("visibilitychange", update);
     window.addEventListener("focus", update);
     window.addEventListener("blur", settle);
