@@ -383188,7 +383188,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   document.head.appendChild(findStyle);
 `;
   const OPTION_BREAK = " · ";
-  const OWN_MARK = /^[·(]/;
+  const OWN_MARK = /^[\xB7(]/;
   const LINE_TAGS = /^(?:br|small|p|div|ul|ol|li|dl|dt|dd|table|blockquote|pre|figure|figcaption|details|section|article|aside|header|footer|nav|hr|h[1-6])$/i;
   const MUTED_CLASS = "inf-muted";
   const FRAME_QUESTION_SCRIPT = `  // Moving between the body's questions (docs/keyboard.md, "Moving between a
@@ -387399,7 +387399,7 @@ ${FRAME_KEYBOARD_SCRIPT}
   window.addEventListener("keydown", framePressed, true);
   post({ type: "ready", reuseReads: true });
 })();`;
-  const FRAME_BRIDGE_SHA256 = "sha256-hAhx4VKfx1B7Rqa8GReKkWHLYvMtyChd3zEvEM0U2OE=";
+  const FRAME_BRIDGE_SHA256 = "sha256-sjRiH3Whlz8ozK02wawi8SlGDwWmhHzNVdofg7OcEW4=";
   const VOTE_QUESTIONS_MAX = 200;
   const VOTE_OPTIONS_MAX = 64;
   const VOTE_WORD_MAX = 200;

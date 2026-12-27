@@ -17,8 +17,14 @@
 /** Between two lines of an option's words, in every language. */
 export const OPTION_BREAK = " · ";
 
-/** A line opening with a mark of its author's own, such as `· no change` or `(as built)`, takes no second one. */
-export const OWN_MARK = /^[·(]/;
+/**
+ * A line opening with a mark of its author's own, such as `· no change` or
+ * `(as built)`, takes no second one. The dot is an escape because the build
+ * writes every script in ASCII, and the frame's script carries this pattern's
+ * source text: a dot written out would be escaped there, so the built script
+ * would miss its pinned hash and no card or panel would run it.
+ */
+export const OWN_MARK = /^[\xB7(]/;
 
 /**
  * Tags that start a line in an option's label: a line break, a block, or a
