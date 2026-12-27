@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "fork-tests-wait-for-app-close",
+      "reason": "Internal: the boot and connection tests wait for the app they started to finish closing before they go on or delete its folder; nothing a person sees in the app changes."
+    }
+  ]
+}
