@@ -17,6 +17,7 @@ import type { Listing } from "../../src/shared/listings";
 import { scratchDir } from "../helpers/scratchDirs";
 import { waitForFirstmateIdle } from "./crew";
 import { cardBody, panelBody, panelElement } from "./frames";
+import { leaveSettings } from "./handoverCards";
 import { redirectGitClones } from "./homeFixtures";
 import { type LaunchedApp, launchApp } from "./launch";
 import { AUTHOR, authorRepository, listing, standInIndex } from "./listedItems";
@@ -25,7 +26,7 @@ import { promptInput } from "./prompt";
 import { servedInstructions } from "./providerRequest";
 import { feedLine } from "./rails";
 import { ADD_LISTED_MARKER, listedAdds } from "./scenarios/listedAdds";
-import { settingRow } from "./settings";
+import { openListEntry, settingRow } from "./settings";
 import { expectNoCard, showCard, shownCard } from "./stack";
 import { pressKey } from "./windowKeys";
 
@@ -139,14 +140,18 @@ async function addBoth(page: Page) {
   await add(page, NOTES_ID, runbookConsentTitle(NOTES), runbookAddedLine(NOTES, AUTHOR));
 }
 
+const openSettings = (page: Page) =>
+  page.getByRole("button", { name: m.shellTopBarSettings(), exact: true }).click();
+
 async function openSection(page: Page, section: string) {
-  await page.getByRole("button", { name: m.shellTopBarSettings(), exact: true }).click();
+  await openSettings(page);
   await page.getByRole("tab", { name: section, exact: true }).click();
 }
 
-async function closeSettings(page: Page) {
-  await page.keyboard.press("Escape");
-  await expect(page.locator('[data-screen-label="Settings"]')).toHaveCount(0);
+/** The runbook's own entry, which holds its state, switch, Update and Remove (docs/renderer.md, "List pages"). */
+async function openNotes(page: Page) {
+  await page.getByRole("tab", { name: m.panelSettingsRunbooks(), exact: true }).click();
+  await openListEntry(page, "runbooks", NOTES_ID);
 }
 
 const clockRow = (page: Page) => settingRow(page, `added-panel-${PANEL_ID}`);
@@ -172,7 +177,8 @@ test("an added panel and runbook are marked, updated on a click and removed", as
           feedLine(page, m.feedAddedUpdateListed({ title, version: "1.1.0" })),
         ).toHaveCount(1);
       await expect(page.locator("[data-card-layer] [data-stage-entry]")).toHaveCount(0);
-      await openSection(page, m.panelSettingsRunbooks());
+      await openSettings(page);
+      await openNotes(page);
       await expect(notesRow(page).locator("[data-added-from]")).toContainText(
         m.settingsAddedFrom({
           author: AUTHOR,
@@ -208,11 +214,12 @@ test("an added panel and runbook are marked, updated on a click and removed", as
       await expectNoCard(page, title);
       expect(keptVersion(userDataDir, NOTES_ID, "runbook.json")).toBe("1.0.0");
       expect(existsSync(join(userDataDir, "plugins", NOTES_ID, "tone.md"))).toBe(false);
-      await openSection(page, m.panelSettingsRunbooks());
+      await openSettings(page);
+      await openNotes(page);
       await expect(notesRow(page).locator("[data-added-state]")).toHaveText(
         m.settingsAddedUpdateListed({ version: "1.1.0" }),
       );
-      await closeSettings(page);
+      await leaveSettings(page);
     });
 
     await test.step("asking the first mate raises the same card, and Update it takes it", async () => {
@@ -247,7 +254,7 @@ test("an added panel and runbook are marked, updated on a click and removed", as
       });
       await expect(clockRow(page).locator("[data-added-update]")).toHaveCount(0);
       expect(keptVersion(userDataDir, PANEL_ID, "manifest.json")).toBe("1.1.0");
-      await closeSettings(page);
+      await leaveSettings(page);
       await expect(feedLine(page, panelUpdatedLine(CLOCK, AUTHOR, "1.1.0"))).toBeVisible();
       await expect(page.locator("[data-card-layer] [data-stage-entry]")).toHaveCount(0);
     });
@@ -279,10 +286,10 @@ test("an added panel and runbook are marked, updated on a click and removed", as
         await openSection(page, m.panelSettingsPanels());
         await expect(clockRow(page).locator("[data-added-state]")).toHaveText(line);
         await regionShot(clockRow(page), testInfo.outputPath(`panel-withdrawn-${reason}.png`));
-        await page.getByRole("tab", { name: m.panelSettingsRunbooks(), exact: true }).click();
+        await openNotes(page);
         await expect(notesRow(page).locator("[data-added-state]")).toHaveText(line);
         await expect(notesRow(page).getByRole("switch")).toBeChecked();
-        await closeSettings(page);
+        await leaveSettings(page);
       }
       await expect(page.locator("[data-card-layer] [data-stage-entry]")).toHaveCount(0);
       await expect(panelBody(page, PANEL_ID).locator("body")).toContainText(/\d{2}:\d{2}/);
@@ -299,13 +306,13 @@ test("an added panel and runbook are marked, updated on a click and removed", as
       await page.keyboard.press("Enter");
       await expect(page.locator("[data-panels-added]")).toHaveCount(0);
       expect(existsSync(join(userDataDir, "plugins", PANEL_ID))).toBe(false);
-      await page.getByRole("tab", { name: m.panelSettingsRunbooks(), exact: true }).click();
+      await openNotes(page);
       await pressKey(notesRow(page).locator("[data-runbook-remove]"), "Enter");
       await expect(notesRow(page).locator("[data-runbook-remove-confirm]")).toBeFocused();
       await page.keyboard.press("Enter");
       await expect(notesRow(page)).toHaveCount(0);
       expect(existsSync(join(userDataDir, "plugins", NOTES_ID))).toBe(false);
-      await closeSettings(page);
+      await leaveSettings(page);
       await expect(feedLine(page, panelRemovedLine(CLOCK, AUTHOR))).toBeVisible();
       await expect(feedLine(page, runbookRemovedLine(NOTES, AUTHOR))).toBeVisible();
       await expect(panelElement(page, PANEL_ID)).toHaveCount(0);
@@ -368,12 +375,12 @@ test("a listing withdrawn as harmful stops the copy until its owner turns it bac
         m.settingsAddedStopped(),
       );
       await regionShot(clockRow(at.page), testInfo.outputPath("panel-stopped-row.png"));
-      await at.page.getByRole("tab", { name: m.panelSettingsRunbooks(), exact: true }).click();
+      await openNotes(at.page);
       await expect(notesRow(at.page).locator("[data-added-state]")).toHaveText(
         m.settingsAddedStopped(),
       );
       await expect(notesRow(at.page).getByRole("switch")).toHaveCount(0);
-      await closeSettings(at.page);
+      await leaveSettings(at.page);
       await expect(panelElement(at.page, PANEL_ID)).toHaveCount(0);
       const cards = await at.page.evaluate(() => window.infinitary.cards.list());
       expect(cards.filter((card) => card.title === clockCard)).toHaveLength(1);
@@ -389,13 +396,14 @@ test("a listing withdrawn as harmful stops the copy until its owner turns it bac
         timeout: 30_000,
       });
       await expectNoCard(at.page, clockCard);
-      await openSection(at.page, m.panelSettingsRunbooks());
+      await openSettings(at.page);
+      await openNotes(at.page);
       await pressKey(notesRow(at.page).locator("[data-added-turn-on]"), "Enter");
       await expect(notesRow(at.page).getByRole("switch")).toBeChecked();
       await expect(notesRow(at.page).locator("[data-added-state]")).toHaveText(
         m.settingsAddedWithdrawnHarmful(),
       );
-      await closeSettings(at.page);
+      await leaveSettings(at.page);
       await expectNoCard(at.page, notesCard);
       expect(await nextInstructions("good evening")).toContain(GUIDANCE);
     });
@@ -430,7 +438,8 @@ test("a window on another computer updates, turns back on and removes at the fir
     index.serve(lists.second);
     await readList(page);
 
-    await openSection(page, m.panelSettingsRunbooks());
+    await openSettings(page);
+    await openNotes(page);
     await pressKey(notesRow(page).locator("[data-added-update]"), "Enter");
     const update = m.cardUpdateTitle({ name: NOTES });
     await showCard(page, update);
@@ -447,7 +456,7 @@ test("a window on another computer updates, turns back on and removes at the fir
     await expect(clockRow(page).locator("[data-added-state]")).toHaveText(
       m.settingsAddedWithdrawnHarmful(),
     );
-    await closeSettings(page);
+    await leaveSettings(page);
     await expect(panelElement(page, PANEL_ID)).toHaveCount(1);
 
     await showCard(page, m.cardWithdrawnTitle({ title: NOTES }));

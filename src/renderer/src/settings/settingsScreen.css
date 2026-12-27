@@ -26,7 +26,6 @@
   gap: var(--space-3);
   max-height: calc(100cqh - 64px);
   overflow-y: auto;
-  scrollbar-width: thin;
   overscroll-behavior: contain;
   /* Room inside the scroller for a focus ring, given back outside it except
      at the bottom, where it would stick out of the column's row. */

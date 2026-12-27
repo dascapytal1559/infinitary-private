@@ -873,10 +873,6 @@
   scrollbar-width: none;
 }
 
-.fm-kb[data-knowledge-phone] .fm-kb-tabs::-webkit-scrollbar {
-  display: none;
-}
-
 .fm-kb[data-knowledge-phone] .fm-kb-tabs button {
   flex: none;
   padding-inline: var(--space-2);

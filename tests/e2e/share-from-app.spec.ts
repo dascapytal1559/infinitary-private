@@ -21,6 +21,7 @@ import { seedPersonalWorkspace } from "./personalFixtures";
 import { heroShot, regionShot } from "./pictures";
 import { promptInput } from "./prompt";
 import { cardTitles, SHARE_ASKED, shareItem } from "./scenarios/shareItem";
+import { runbookEntry } from "./settings";
 import { startShareForge } from "./shareForge";
 import { clickInBody, shownCard } from "./stack";
 import { pressKey } from "./windowKeys";
@@ -198,11 +199,12 @@ test("Share on a runbook's row publishes it on the click and says when it is liv
   test.setTimeout(240_000);
   const { page, hub } = await open();
   await openTab(page, "Runbooks");
+  // A built-in runbook is not the person's to share.
+  await expect(await runbookEntry(page, "sequences")).toBeVisible();
+  await expect(shareButton(page, { kind: "runbook", id: "sequences" })).toHaveCount(0);
+  const yours = await runbookEntry(page, "reading-desk");
   const share = shareButton(page, { kind: "runbook", id: "reading-desk" });
   await expect(share).toBeVisible({ timeout: 30_000 });
-  // A built-in runbook is not the person's to share.
-  await expect(shareButton(page, { kind: "runbook", id: "sequences" })).toHaveCount(0);
-  const yours = page.locator('[data-runbooks-group="yours"]');
   if (evidence) await regionShot(yours, join(evidence, "share-runbook-row.png"));
   await pressKey(share, "Enter");
   await expect(yours.locator("[data-share-said]")).toHaveText(m.listingShareStarted());

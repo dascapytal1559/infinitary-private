@@ -2,10 +2,10 @@ import * as m from "@shared/i18n/messages.generated";
 import type { ListedAddAnswer, ListedLook, Listing, ListingsView } from "@shared/listings";
 import { expect, test } from "vitest";
 import { page, userEvent } from "vitest/browser";
-import { useShellStore } from "../../src/renderer/src/app/store";
 import { fakeBridge } from "./bridge";
 import { afterNextFrame, button, gone, held, shown } from "./devicesTab";
 import { freshHome } from "./freshHome";
+import { hideSettings } from "./settingsCard";
 import { openSize, openWindow } from "./window";
 
 /**
@@ -83,7 +83,6 @@ test("Community lists what people share, in every state the list can be in", asy
     await userEvent.click(page.getByRole("button", { name: "Settings", exact: true }));
     await userEvent.click(page.getByRole("tab", { name: "Community", exact: true }));
   };
-  const leave = () => useShellStore.getState().setView("home");
 
   // Loading, with the links already there.
   await openCommunity();
@@ -107,7 +106,7 @@ test("Community lists what people share, in every state the list can be in", asy
   expect((await list("panels")).textContent).toContain("No panels are shared yet.");
 
   // Opened again: the list asks for the newest, and draws who made each and which version Add takes.
-  leave();
+  await hideSettings();
   reading = held();
   reading.resolve(ready(LISTED));
   await openCommunity();
@@ -302,7 +301,7 @@ test("Community lists what people share, in every state the list can be in", asy
   await shown('[data-settings-section="general"]');
 
   // Out of reach after a reading: its age, and the rows it held.
-  leave();
+  await hideSettings();
   reading = held();
   reading.resolve({ ...ready(LISTED), state: "out-of-reach", readAt: Date.now() - 3 * HOUR });
   await openCommunity();
@@ -312,7 +311,7 @@ test("Community lists what people share, in every state the list can be in", asy
   await row("tokyo-clock");
 
   // A list only a newer version reads.
-  leave();
+  await hideSettings();
   reading = held();
   reading.resolve({ ...ready(LISTED), state: "unreadable" });
   await openCommunity();
