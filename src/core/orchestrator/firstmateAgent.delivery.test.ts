@@ -486,6 +486,39 @@ describe("FirstmateAgent answer delivery", () => {
     expect(states(f)).toEqual(["unresolved"]);
   });
 
+  // INF-1099: no card was tried, so no refusal corrected the retry, and it
+  // offered a card's thread; a line there left the message in its notice.
+  it("sends the retry for a message typed in the main input to the first mate's own card, never a card's thread (INF-1099)", async () => {
+    const f = setup({
+      silent: true,
+      seedTasks: [{ id: "t325", title: "Close four narrow edges", status: "idle" }],
+      seedCards: [
+        crewCard("card-t325-click", "t325", "Your merge click was not needed", "Fix it?"),
+      ],
+    });
+    vi.advanceTimersByTime(1_000);
+    await f.agent.converse({ text: "make this autonomous", taskId: "t325" });
+    await finish(f, "The answer is on its own card.");
+    await drained(f.session, 2);
+
+    const retry = f.session.prompts[1] ?? "";
+    expect(retry).toContain("with a card of your own: emit_card and answering true");
+    expect(retry).not.toContain("answer in the card's thread");
+
+    await toolsOf(f.specs)
+      .get("emit_card")
+      ?.execute("c1", {
+        title: "That merge never needed you",
+        body: "<p>It never needed your click.</p>",
+        related: ["t325"],
+        answering: true,
+      });
+    await finish(f);
+
+    expect(states(f)).toEqual(["covered"]);
+    expect(noticeOf(f)).toBeUndefined();
+  });
+
   // #505 (INF-11744's reproduction): the first mate's card was refused, it
   // wrote a line on the crewmate's card as the refusal's first sentence says,
   // and the retry told it to write on that card again, so the message ended in

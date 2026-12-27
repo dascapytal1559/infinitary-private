@@ -1007,7 +1007,10 @@ function renderAnswerMissing(facts: Extract<WakeFacts, { kind: "answer-missing" 
       ? ` Answer it once, in that card's thread: ${seatTool("emit_card")} with id ${facts.aboutCard.id}, reply and answers_message ${facts.aboutCard.messageId ?? "naming their message"}. Change the card itself only when the answer changes what it says. A reaction may stand in only when the message asks for nothing.`
       : typedToFirstmate
         ? " A reaction may stand in only when the message asks for nothing."
-        : ` Show them the answer now with ${seatTool("emit_card")} and answering true, or answer in the card's thread; a reaction may stand in only when the message asks for nothing.`;
+        : facts.aboutCard
+          ? ` Show them the answer now with ${seatTool("emit_card")} and answering true, or answer in the card's thread; a reaction may stand in only when the message asks for nothing.`
+          : // i18n-exempt: a wake served to the first mate, never shown to a person
+            ` Show them the answer now with a card of your own: ${seatTool("emit_card")} and answering true. They typed this to you, so a line on a crewmate's card or a closed card does not answer it. A reaction may stand in only when the message asks for nothing.`;
   return `[fm-op] ${ANSWER_MISSING_OPENING}, so they have no answer yet. Their words, verbatim: "${facts.excerpt}".${about}${refused}${answer}${noNumber} Starting, steering, stopping or closing work and changing settings are refused this turn.`;
 }
 
