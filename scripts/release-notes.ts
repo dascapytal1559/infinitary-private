@@ -608,7 +608,7 @@ function change(repo: Repo, flags: Map<string, string | true>): string {
   const base = repo.git("merge-base", need(flags, "base"), "HEAD");
   const added = new Set(
     repo
-      .git("diff", "--name-only", "--diff-filter=A", base, "HEAD", "--", `${NOTES_DIR}/changes/`)
+      .git("diff", "--name-only", "--no-renames", "--diff-filter=A", base, "HEAD", "--", `${NOTES_DIR}/changes/`)
       .split("\n")
       .filter((path) => path.endsWith(".json")),
   );

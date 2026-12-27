@@ -378,6 +378,16 @@ describe("the release check", () => {
  * alpha's coverage rule for one change, before its squash commit exists.
  */
 describe("the pull request's notes step", () => {
+  // Removing a feature deletes its note, and git pairs that with the replacement's new note when they read alike.
+  it("counts a new note that git would read as a removed note renamed", () => {
+    const { f } = released();
+    f.commit("feat: the old way", { "release-notes/changes/old-way.json": note("old-way") });
+    f.git("checkout", "-q", "-b", "change");
+    f.git("rm", "-q", "release-notes/changes/old-way.json");
+    f.commit("feat: the new way", { "release-notes/changes/new-way.json": note("new-way") });
+    expect(f.cli("change", "--base", "main")).toContain("release-notes/changes/new-way.json");
+  });
+
   it("refuses a change that adds no note or exclusion, or a malformed note, and passes one that the alpha would cover", () => {
     const { f, base } = released();
     f.git("checkout", "-q", "-b", "change");
