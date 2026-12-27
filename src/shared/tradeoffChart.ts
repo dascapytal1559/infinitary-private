@@ -166,21 +166,28 @@ function labelOf(choice: Node, root: Node): Node | undefined {
 /**
  * What ends an option's title, the words its pills follow: a line break or a
  * block, such as a description under it, as the frame's tag script reads a
- * label (frameTagScript.ts, `titleEnd`).
+ * label (frameTagScript.ts, `titleEnd`), or a <small>, which authors set as a
+ * block with a style of their own that this markup cannot show.
  */
 const TITLE_END =
-  /^(?:br|p|div|ul|ol|li|dl|dt|dd|table|blockquote|pre|figure|figcaption|details|section|article|aside|header|footer|nav|hr|h[1-6])$/;
+  /^(?:br|small|p|div|ul|ol|li|dl|dt|dd|table|blockquote|pre|figure|figcaption|details|section|article|aside|header|footer|nav|hr|h[1-6])$/;
 
 /**
  * A label's own markup, its control left out: the option's words as written,
- * and where in them its title ends.
+ * and where in them its title ends. A <small> that ends it takes a line break
+ * before it, since the author's own style for the label does not reach the
+ * chart.
  */
 function labelWords(label: Node, html: string): { words: string; titleEnd: number } {
   let words = "";
   let titleEnd: number | undefined;
   for (const child of label.children ?? []) {
-    if (tagOf(child) === "input") continue;
-    if (titleEnd === undefined && TITLE_END.test(tagOf(child))) titleEnd = words.length;
+    const tag = tagOf(child);
+    if (tag === "input") continue;
+    if (titleEnd === undefined && words.trim() && TITLE_END.test(tag)) {
+      titleEnd = words.length;
+      if (tag === "small") words += "<br>";
+    }
     words += html.slice(child.startIndex ?? 0, (child.endIndex ?? -1) + 1);
   }
   const lead = words.length - words.trimStart().length;
@@ -467,10 +474,11 @@ function radarSvg(headings: string[], levels: TradeoffLevel[]): string {
 }
 
 function radarChart(table: TradeoffTable, own: boolean): string {
+  // The words sit in a <div>: a <p> closes at a description's own block, which then loses its color.
   const tiles = table.rows
     .map(
       (row) =>
-        `<div${pickAttributes(row)}>${radarSvg(table.headings, row.levels)}<p>${optionWords(row, own)}</p></div>`,
+        `<div${pickAttributes(row)}>${radarSvg(table.headings, row.levels)}<div>${optionWords(row, own)}</div></div>`,
     )
     .join("");
   return `<div data-inf-tradeoff-chart="radar" aria-hidden="true">${tiles}</div>`;

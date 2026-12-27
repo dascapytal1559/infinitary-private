@@ -686,7 +686,7 @@ export const FRAME_BASE_STYLE = `
     display: flex; flex-direction: column; align-items: center; gap: var(--space-1); padding: var(--space-2);
   }
   [data-inf-tradeoff-chart="radar"] svg { display: block; max-width: 100%; height: auto; overflow: visible; }
-  [data-inf-tradeoff-chart="radar"] p { margin: 0; align-self: stretch; }
+  [data-inf-tradeoff-chart="radar"] :is(p, [data-inf-tradeoff-pick] > div) { margin: 0; align-self: stretch; }
   [data-inf-tradeoff-chart] text {
     font-family: var(--font-mono); font-size: 11px; text-transform: uppercase; fill: var(--fg-3);
   }

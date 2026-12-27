@@ -17,6 +17,11 @@ import { commands, page } from "vitest/browser";
  * text color and its description muted, whether or not the author marked the
  * description inf-muted.
  *
+ * Intent: the captain's words on a later card, "we're missing a new line
+ * between title and description. description should also be a different shade
+ * to the title": the same holds where no line break stands between the two,
+ * only a <small> or a block, and emphasis inside a title stays in the title.
+ *
  * The phone's own card page (`cardHost.ts`) draws the body with the desktop's
  * chart and frame stylesheet, beside a stand-in for the phone's native code.
  */
@@ -48,6 +53,29 @@ const BODY = `
     </table>
   </fieldset>`;
 
+/**
+ * The markup of the card the captain reported, in other words: each option a
+ * grid of its control and label, its description a <small> straight after its
+ * title that only the card's own style sets on a line of its own.
+ */
+const NO_BREAK = `
+  <style>
+    .re-q .opt{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 8px;align-items:baseline;margin:0 0 8px}
+    .re-q .opt small{display:block;color:var(--fg-2);font-size:var(--text-xs);margin-top:2px}
+  </style>
+  <section class="re-q">
+  <fieldset><legend>After a restart, from when does a check's time count? (required)</legend>
+    <div class="opt"><input type="radio" id="cf-warm" name="count_from" value="warm" required data-inf-recommended><label for="cf-warm">From the <b>second</b> run, once its cache is warm<small>The count judges what lasts after a restart. It gives up each restart's first run, which the log still prints.</small></label></div>
+    <div class="opt"><input type="radio" id="cf-first" name="count_from" value="first" data-inf-current><label for="cf-first">From its first run<small>Every run counts. A miss is likely, for a cause the check does not control.</small></label></div>
+    <div class="opt"><input type="radio" id="cf-fix" name="count_from" value="fix"><label for="cf-fix">Fill the cache at start, then count from the first run<small>No slow run counts after any restart. It gives up the date: a new fix needs its own review.</small></label></div>
+    <div class="opt"><input type="radio" id="cf-else" name="count_from" value="other" data-inf-write-in><label for="cf-else">Something else</label></div>
+    <table data-inf-tradeoff><tr><td></td><th>Reliability</th><th>Ship fast</th></tr>
+      <tr data-inf-option="warm"><td>Second run</td><td data-inf-level="medium">slow start stays</td><td data-inf-level="high">few misses</td></tr>
+      <tr data-inf-option="first"><td>First run</td><td data-inf-level="medium">slow start stays</td><td data-inf-level="low">many misses</td></tr>
+      <tr data-inf-option="fix"><td>Fill the cache</td><td data-inf-level="high">slow start gone</td><td data-inf-level="low">a fix and review first</td></tr></table>
+  </fieldset>
+  </section>`;
+
 /** The pills each mark carries, its option's own tags, in the chart's order. */
 const PILLS = [
   ["keep", [AS_BUILT_WORDS]],
@@ -73,7 +101,7 @@ async function scriptHash(script: string): Promise<string> {
 }
 
 /**
- * Each mark's last line of its title (its words before a line break), its
+ * Each mark's last line of its title (its words before its description), its
  * description's box, and every pill drawn in it in the order drawn, wherever
  * the stylesheet generates it: a pill is a ::before or ::after box, so a
  * hidden probe anchored to it reads where it paints.
@@ -106,14 +134,14 @@ const readMarks = () =>
       };
       return [...document.querySelectorAll("[data-inf-tradeoff-pick]")].map((mark) => {
         const words = mark.querySelector("[data-inf-tradeoff-words]") as HTMLElement;
-        const lineBreak = words.querySelector("br");
+        const description = words.querySelector("small, div");
         // The title's own text, never a pill: a range over an element would take in its generated boxes.
         const lines: DOMRect[] = [];
         const walker = document.createTreeWalker(words, NodeFilter.SHOW_TEXT);
         for (let text = walker.nextNode(); text; text = walker.nextNode()) {
           if (
-            lineBreak &&
-            lineBreak.compareDocumentPosition(text) & Node.DOCUMENT_POSITION_FOLLOWING
+            description &&
+            description.compareDocumentPosition(text) & Node.DOCUMENT_POSITION_FOLLOWING
           )
             break;
           const range = document.createRange();
@@ -122,7 +150,6 @@ const readMarks = () =>
         }
         const last = lines.reduce((a, b) => (b.bottom > a.bottom ? b : a));
         const onLast = lines.filter((rect) => rect.top === last.top);
-        const small = words.querySelector("small");
         const pills = [mark, ...mark.querySelectorAll("*")].flatMap((element) =>
           (["::before", "::after"] as const).flatMap((which) => {
             const said = getComputedStyle(element, which).content;
@@ -139,7 +166,7 @@ const readMarks = () =>
             top: last.top,
             bottom: last.bottom,
           },
-          description: small ? box(small.getBoundingClientRect()) : null,
+          description: description ? box(description.getBoundingClientRect()) : null,
           pills: pills.sort((a, b) => a.box.top - b.box.top || a.box.left - b.box.left),
         };
       });
@@ -180,7 +207,17 @@ function expectAfterTitles(marks: Mark[], width: string): void {
   }
 }
 
-/** The body on the phone's card page, mounted once for the file's tests. */
+const mount = (body: string) =>
+  window.phoneCard.mount({
+    body,
+    theme: "dark",
+    fill: [],
+    readOnly: false,
+    actions: [],
+    width: "regular",
+  });
+
+/** The body on the phone's card page, mounted once for the file's tests that read it. */
 let mounted: Promise<void> | undefined;
 const mountBody = () =>
   (mounted ??= (async () => {
@@ -199,14 +236,7 @@ const mountBody = () =>
     // An iPad Air's portrait width, in points, where a question's tiles sit three across.
     await page.viewport(820, 700);
     await import("../../ios/Infinitary/CardRuntime/cardHost");
-    await window.phoneCard.mount({
-      body: BODY,
-      theme: "dark",
-      fill: [],
-      readOnly: false,
-      actions: [],
-      width: "regular",
-    });
+    await mount(BODY);
     await expect.poll(async () => (await readMarks()).length).toBe(PILLS.length);
   })());
 
@@ -222,9 +252,9 @@ test("a charted option's As built pill follows its title on the title's line, on
   expectAfterTitles(await readMarks(), "iPhone");
 });
 
-test("a charted option's title is drawn in the primary text color and its description muted", async () => {
-  await mountBody();
-  const colors = (await commands.evaluateInFrame(
+/** Whether each mark holding a description draws its title in the primary text color and that description muted. */
+const readColors = () =>
+  commands.evaluateInFrame(
     { title: "Card body" },
     (() => {
       const resolve = (token: string) => {
@@ -238,29 +268,54 @@ test("a charted option's title is drawn in the primary text color and its descri
       const primary = resolve("--fg-1");
       const muted = resolve("--fg-3");
       return [...document.querySelectorAll("[data-inf-tradeoff-pick]")].flatMap((mark) => {
-        const small = mark.querySelector("small");
         const words = mark.querySelector("[data-inf-tradeoff-words]");
+        const description = words?.querySelector("small, div");
         const title =
           words &&
           [...words.childNodes].find(
             (node) => node.nodeType === Node.TEXT_NODE && node.textContent?.trim(),
           );
-        if (!small || !title?.parentElement) return [];
+        if (!description || !title?.parentElement) return [];
         return [
           {
             value: mark.getAttribute("data-inf-tradeoff-pick"),
             title: getComputedStyle(title.parentElement).color === primary,
-            description: getComputedStyle(small).color === muted,
+            description: getComputedStyle(description).color === muted,
           },
         ];
       });
     }).toString(),
-  )) as { value: string; title: boolean; description: boolean }[];
-  expect(colors).toEqual(
-    ["keep", "drop", "as-built", "move"].map((value) => ({
-      value,
-      title: true,
-      description: true,
-    })),
-  );
+  ) as Promise<{ value: string; title: boolean; description: boolean }[]>;
+const muted = (value: string) => ({ value, title: true, description: true });
+
+test("a charted option's title is drawn in the primary text color and its description muted", async () => {
+  await mountBody();
+  expect(await readColors()).toEqual(["keep", "drop", "as-built", "move"].map(muted));
+});
+
+test("a charted option's description with no line break before it starts under its title and pills, muted", async () => {
+  await mountBody();
+  await page.viewport(402, 700);
+  for (const tag of ["small", "div"]) {
+    await mount(NO_BREAK.replace(/(<\/?)small>/g, `$1${tag}>`));
+    await expect
+      .poll(async () => (await readMarks()).map((mark) => mark.value))
+      .toEqual(["warm", "first", "fix"]);
+    expect(await readColors(), tag).toEqual(["warm", "first", "fix"].map(muted));
+    const marks = await readMarks();
+    expect(
+      marks.map((mark) => mark.pills.map((pill) => pill.words)),
+      tag,
+    ).toEqual([["Recommended"], [AS_BUILT_WORDS], []]);
+    for (const { value, title, description, pills } of marks) {
+      const where = `${tag}: ${value}`;
+      expect(description?.top, `${where}'s description`).toBeGreaterThanOrEqual(title.bottom);
+      for (const { box } of pills) {
+        expect(box.bottom, `${where}'s pill above it`).toBeLessThanOrEqual(description?.top ?? 0);
+        // Beside the title's last word, or on the next line where the title fills its own.
+        if (box.top < title.bottom)
+          expect(box.left, `${where}'s pill after the title`).toBeGreaterThanOrEqual(title.right);
+      }
+    }
+  }
 });

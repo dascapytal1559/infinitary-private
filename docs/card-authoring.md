@@ -796,7 +796,8 @@ Each option draws a small labelled radar, its outer ring high: two headings as t
 Each option shows once, on the chart: when every row's option has a label, the chart stands where the first option's row stood (the label itself, or the element around it such as a `div.inf-row`, so a flex row never narrows the chart), each mark in its label's own words, and the labels and their controls leave view (`data-inf-tradeoff-charted`) while staying in the form.
 A write-in or any option without a row keeps its own row, after the chart.
 The As built pill sits on the option marked `data-inf-current` and the Recommended pill, or Default on a question the captain may skip, on the one marked `data-inf-recommended`, whose shape takes the accent.
-Both follow the mark's title, its words before any line break or block, As built first, as on an option's own row.
+Both follow the mark's title, its words before any line break, block or `<small>`, As built first, as on an option's own row.
+A `<small>` right after the title starts a line of its own, since the style an author's card breaks it with does not reach the chart.
 The mark's title is drawn in the primary text color (`--fg-1`) and the rest of its words, its description, muted (`--fg-3`), whether or not the author marked them `inf-muted`.
 Each mark's ring takes its control's shape: round for a radio, and a box with 3px corners for a checkbox (`data-inf-tradeoff-ring="box"`), which fills with the accent and a check when picked, so a question that lets the captain pick several still reads that way on the chart.
 A press on an option's mark picks the question's own option, and the mark shows it picked (`FRAME_TAG_SCRIPT`); the option's own control stays the keyboard's way to reach and pick it, its mark drawing the focus, so the chart adds no stop to the Tab order and is hidden from screen readers, which read the controls and the table.
