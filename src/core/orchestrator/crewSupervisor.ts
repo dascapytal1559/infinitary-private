@@ -35,7 +35,7 @@ import { TaskService } from "../tasks/taskService";
 import { type AskEnding, askEndingOf } from "./askEnding";
 import { BuildRows } from "./buildRows";
 import { CaptainOverrides } from "./captainOverrides";
-import { CardActions } from "./cardActions";
+import { CardActions, CardChoiceUnavailableError } from "./cardActions";
 import { FIRSTMATE_CARD_PREFIX, type OwnCardWrite } from "./cardEmit";
 import type { FoldMark } from "./cardFold";
 import { CardService } from "./cardService";
@@ -1676,6 +1676,11 @@ export class CrewSupervisor {
       return;
     }
     const card = this.cards.shown(cardId);
+    // Got it on the old words would take the newer note off unread.
+    if (card && this.cards.releases.pressed(card.id)) {
+      this.cards.showOpenCard(card.id);
+      throw new CardChoiceUnavailableError("action-changed");
+    }
     if (card) this.cardActions.refuseNotePictures(card, words);
     // A note's words go after its press: a reply waiting under the note
     // would keep Done from closing its task. Files that cannot follow refuse the press first.

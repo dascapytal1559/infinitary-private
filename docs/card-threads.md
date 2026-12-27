@@ -116,6 +116,10 @@ Captain-approved on a board in two rounds on 2026-09-27 ("ship it", verdict "Shi
 A new card's close-out is its next `report`, or its idle (its resumable turn ending), whichever comes first.
 A crewmate's card rules say so, and tell it to report right after a card it raises mid-turn that the captain needs now (INF-8284).
 Showing a card is its arrival too: `show-card` (`inf:cards:show`, `CardService.showOpenCard`) on a new card held off the stage for its close-out, or on a card already on the stage that the stage still draws at an earlier version while its crewmate's edit waits (the captain's choice on INF-8285's review), brings the newest write up at once with its revision lines, recorded as an idle close-out, unless it is a story note waiting for its merge; a card on the stage in a wait of its own, one the captain replied under or a reworked merge card, keeps its wait.
+A press never chooses from a version its author has since rewritten (the fork's departure from the rule above).
+A button or a note's Got it pressed while a newer version waits is refused with "This action changed", saves no choice and keeps no yes,
+and brings the newest version up with its revision lines, under a reply still waiting too (`CardRelease.pressed`).
+A reworked merge card held for its checks refuses the press and keeps its drawing until they end.
 Two exceptions wait for something other than their crewmate.
 The story note of a task that merges on its own stays in its close-out wait until the merge has a result,
 also while a newer version waits for its standing direction's approval,

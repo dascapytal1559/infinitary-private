@@ -154,7 +154,7 @@ export class CardService {
   private readonly evidence: CardEvidence;
   readonly threads: CardThreads;
   private readonly emits: CardEmits;
-  private readonly releases: CardRelease;
+  readonly releases: CardRelease;
   private readonly factsRefresh: CardFactsRefresh;
   private readonly resolutions: CardResolutions;
   private readonly requiredActions: CardRequiredActions;
