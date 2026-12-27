@@ -132,6 +132,8 @@ test("a private site listed in Settings opens over plain http from a card's body
       await typeInto(field, "macbook");
       await pressKey(field, "Enter");
       await expect(section.locator('[data-private-site="macbook"]')).toBeVisible();
+      // The Settings card rests on a fraction of a pixel and scrolls by whole ones, so a section brought just into view keeps a sliver under its edge.
+      await section.evaluate((element) => element.scrollIntoView({ block: "center" }));
       await regionShot(section, test.info().outputPath("settings-private-sites.png"));
       // Settings takes the card stack's place, so the card shows again after it; the step below sees a live add.
       await leaveSettings(page);
