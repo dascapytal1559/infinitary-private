@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "fork-unplaced-jobs-workflow-on",
+      "reason": "FORK.md alone: which of upstream's check workflows this fork has on, and that its repository is public."
+    }
+  ]
+}
