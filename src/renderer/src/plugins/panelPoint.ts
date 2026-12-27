@@ -1,3 +1,4 @@
+import { onStage } from "@shared/cards";
 import { feedLineSchema } from "@shared/feed";
 import { PANEL_DRAFT_MAX, type PanelPoint, type PanelView } from "@shared/personal/contracts";
 import { pointNeedsBoardMessage } from "@shared/personal/manifest";
@@ -12,7 +13,7 @@ import { z } from "zod";
 import { mainMessageRefusal } from "../app/composer";
 import { pressesSoFar } from "../app/presses";
 import { projectFocus, useProjectFocus } from "../app/projectFocus";
-import { isHeldEntry, shownEntry } from "../app/stack";
+import { isHeldEntry, shownEntry, visibleCards } from "../app/stack";
 import { type ShellState, useShellStore } from "../app/store";
 import { hearFrameOut } from "./frames/frameFocus";
 import { pluginHost } from "./host";
@@ -351,6 +352,9 @@ export const NO_VIEW: PanelView = Object.freeze({
   shownTaskId: null,
   litTaskId: null,
   focusedProjectId: null,
+  stackCardIds: Object.freeze([]) as unknown as string[],
+  newCardIds: Object.freeze([]) as unknown as string[],
+  putAsideCardIds: Object.freeze([]) as unknown as string[],
 });
 
 /**
@@ -359,8 +363,9 @@ export const NO_VIEW: PanelView = Object.freeze({
  * are on the stack, and the task of the entry on screen - a record, a
  * task's browser or Crewmate tab, or a panel card's aim (the task board's
  * selected tile), the task lit by a rest anywhere in the window
- * (`litTaskId`, ./point/litTask.ts), and the project the window is focused
- * on (`focusedProjectId`, ../app/projectFocus.ts).
+ * (`litTaskId`, ./point/litTask.ts), the project the window is focused
+ * on (`focusedProjectId`, ../app/projectFocus.ts), and the ids of the cards
+ * on the stack, of those the captain has not seen and of those put aside.
  */
 export function panelViewKey(
   s: ShellState,
@@ -375,17 +380,49 @@ export function panelViewKey(
     shown?.crewmateTaskId ??
     shown?.panelCard?.aim ??
     null;
-  return JSON.stringify([openTaskIds, shownTaskId, litTaskId, focusedProjectId]);
+  const stackCardIds = visibleCards(s.cards, s.heldBackCardIds).map((card) => card.id);
+  // From the stack's cards: `unreadCardIds` alone also keeps cards the project focus holds off it.
+  const newCardIds = stackCardIds.filter((id) => s.unreadCardIds.includes(id));
+  const putAsideCardIds = s.cards.flatMap((card) =>
+    card.minimized && onStage(card) ? [card.id] : [],
+  );
+  return JSON.stringify([
+    openTaskIds,
+    shownTaskId,
+    litTaskId,
+    focusedProjectId,
+    stackCardIds,
+    newCardIds,
+    putAsideCardIds,
+  ]);
 }
 
 export function panelViewOf(key: string): PanelView {
-  const [openTaskIds, shownTaskId, litTaskId, focusedProjectId = null] = JSON.parse(key) as [
+  const [
+    openTaskIds,
+    shownTaskId,
+    litTaskId,
+    focusedProjectId,
+    stackCardIds,
+    newCardIds,
+    putAsideCardIds,
+  ] = JSON.parse(key) as [
     string[],
     string | null,
     string | null,
-    string | null | undefined,
+    string | null,
+    string[],
+    string[],
   ];
-  return { openTaskIds, shownTaskId, litTaskId, focusedProjectId };
+  return {
+    openTaskIds,
+    shownTaskId,
+    litTaskId,
+    focusedProjectId,
+    stackCardIds,
+    newCardIds,
+    putAsideCardIds,
+  };
 }
 
 /** `PanelProps.view`, following the stack: empty for a panel that does not read the board. */
