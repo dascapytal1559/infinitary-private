@@ -89,7 +89,6 @@ import type {
   ThisMac,
 } from "./devices";
 import type { DictationSettings } from "./dictation";
-import type { EndedCardsSetting } from "./endedCardsSetting";
 import type { CrewCounts, FmEvent } from "./events";
 import type { FeedLine } from "./feed";
 import type { FileViewAnswer } from "./fileViewer";
@@ -1134,7 +1133,7 @@ export type FirstmateApi = {
     models: () => Promise<ModelsCatalogView | null>;
     onSnapshot: (listener: (snapshot: QuotaSnapshotView) => void) => () => void;
   };
-  settings: {
+  settings: import("./forkWindowApi").ForkSettingsApi & {
     getRouting: () => Promise<RoutingSettings>;
     setRouting: (settings: RoutingSettings) => Promise<RoutingSettings>;
     getFirstmateModel: () => Promise<PiModelRefView | null>;
@@ -1207,8 +1206,6 @@ export type FirstmateApi = {
     getNotificationCards: () => Promise<NotificationsSetting>;
     /** Without `cards`, the cards chosen before stay. */
     setNotifications: (enabled: boolean, cards?: NotifyCards) => Promise<boolean>;
-    getEndedCards: () => Promise<EndedCardsSetting>;
-    setEndedCards: (choice: EndedCardsSetting) => Promise<EndedCardsSetting>;
     getAppearance: () => Promise<Appearance>;
     setAppearance: (appearance: Appearance) => Promise<Appearance>;
     /** Removes one own style or theme from the one list, so from every computer. */

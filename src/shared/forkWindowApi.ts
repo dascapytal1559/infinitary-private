@@ -1,5 +1,6 @@
 // The fork's own members of the window's API, which `windowApi.ts` joins to its namespaces.
 import type { SystemModeRead } from "./channels/shell";
+import type { EndedCardsSetting } from "./endedCardsSetting";
 import type { PhonePushKeySet, PhonePushKeyView } from "./phonePushKey";
 import type { ProgramUpdateRequest, ProgramUpdatesView } from "./programUpdates";
 import type { ProjectGroupAsk, ProjectGroupPreview } from "./projectGroups";
@@ -25,6 +26,11 @@ export type ForkAppApi = {
   /** This computer's own Light or Dark, and each change of it. */
   systemMode: () => Promise<SystemModeRead>;
   onSystemMode: (listener: (read: SystemModeRead) => void) => () => void;
+};
+
+export type ForkSettingsApi = {
+  getEndedCards: () => Promise<EndedCardsSetting>;
+  setEndedCards: (choice: EndedCardsSetting) => Promise<EndedCardsSetting>;
 };
 
 export type ForkDevicesApi = {
