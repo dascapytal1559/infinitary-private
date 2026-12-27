@@ -1,0 +1,69 @@
+name: fork-phone-dropped
+
+# A phone job GitHub dropped unstarted after its 24-hour wait is asked for again (FORK.md, "The
+# phone lines"; fork/phone-dropped.mjs). Each rerun keeps one artifact named phone-dropped-rerun,
+# which is how they are counted. Started by hand with a run's id, it is a dry run.
+#
+# It starts on workflow_run, which runs from the default branch, checks out only its script and the
+# phone lines' setup from there, never the request's code, and uses no secret beyond its own token.
+
+on:
+  workflow_run:
+    workflows: [phone]
+    types: [completed]
+  workflow_dispatch:
+    inputs:
+      run:
+        description: The id of a phone run to read, as a dry run that reruns nothing
+        required: true
+        type: string
+      attempt:
+        description: The attempt to read; unset reads the run's newest
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: fork-phone-dropped-${{ github.event.workflow_run.id || inputs.run }}
+  cancel-in-progress: false
+
+jobs:
+  rerun:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion != 'success'
+    name: Manual request · Rerun phone jobs GitHub dropped
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            fork/phone-dropped.mjs
+            fork/phone-lines.json
+          sparse-checkout-cone-mode: false
+      - id: judge
+        uses: actions/github-script@f28e40c7f34bde8b3046d885e986cb6290c5673b
+        env:
+          RUN: ${{ inputs.run }}
+          ATTEMPT: ${{ inputs.attempt }}
+        with:
+          script: |
+            const {readFileSync, writeFileSync} = require('node:fs');
+            const {pathToFileURL} = require('node:url');
+            const root = process.env.GITHUB_WORKSPACE;
+            const {rerunDropped} = await import(pathToFileURL(`${root}/fork/phone-dropped.mjs`).href);
+            const pools = JSON.parse(readFileSync(`${root}/fork/phone-lines.json`, 'utf8')).pools.map((pool) => pool.label);
+            const {act, words} = await rerunDropped({github, context, core, pools, runId: process.env.RUN, attempt: process.env.ATTEMPT});
+            writeFileSync(`${process.env.RUNNER_TEMP}/phone-dropped-rerun.txt`, `${words}\n`);
+            core.setOutput('act', act);
+      - if: steps.judge.outputs.act == 'rerun'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: phone-dropped-rerun
+          path: ${{ runner.temp }}/phone-dropped-rerun.txt
+          retention-days: 90

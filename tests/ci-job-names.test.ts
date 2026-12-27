@@ -656,6 +656,15 @@ const SCENARIOS: { file: string; trigger: string; scenario: Scenario }[] = [
     trigger: "Manual request",
     scenario: { github: { event_name: "workflow_dispatch" } },
   },
+  // The rerun of a phone job GitHub dropped unstarted (fork-phone-dropped.yml, FORK.md "The phone
+  // lines"): a requested phone check that did not pass, and a dry run started by hand.
+  {
+    file: "fork-phone-dropped.yml",
+    trigger: "Manual request",
+    scenario: {
+      github: { event_name: "workflow_run", event: { workflow_run: { conclusion: "failure" } } },
+    },
+  },
   // The requests a merged change left waiting (ended-requests.yml,
   // docs/testing/ended-requests.md): a push to main, and a dry run by hand.
   {
