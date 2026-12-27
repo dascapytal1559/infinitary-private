@@ -18,7 +18,7 @@ beforeAll(async () => {
 
 const openTab = (name: string) => userEvent.click(page.getByRole("tab", { name, exact: true }));
 
-test("space alone splits the tabs into the window, the work, what it connects to and the fork's own group", async () => {
+test("space alone splits the tabs into the window, the work and what it connects to", async () => {
   await openTab("General");
   const tabs = [...document.querySelectorAll<HTMLElement>("[data-settings-tab]")];
   const box = (tab: HTMLElement) => tab.getBoundingClientRect();
@@ -27,11 +27,10 @@ test("space alone splits the tabs into the window, the work, what it connects to
     room: box(tab).top - box(tabs[index] as HTMLElement).bottom,
   }));
   const usual = Math.min(...gaps.map((gap) => gap.room));
-  // The fork's group at the bottom starts at Runbooks (INF-570, REGISTRY_SECTIONS).
+  // The captain's order starts the work's group at Intelligence ("intelligence > usage > projects").
   expect(gaps.filter((gap) => gap.room > usual + 8).map((gap) => gap.before)).toEqual([
-    "projects",
+    "subscriptions",
     "integrations",
-    "runbooks",
   ]);
 });
 

@@ -214,7 +214,7 @@ function SettingsScreen({theme,onTheme}){
     <div style={{width:960,maxWidth:"100%",boxSizing:"border-box",padding:"8px 20px 48px",display:"flex",alignItems:"flex-start",gap:32}}>
       {/* The tab column (components/core/SettingsTabs.prompt.md). */}
       <div role="tablist" aria-orientation="vertical" style={{position:"sticky",top:0,flex:"0 0 168px",display:"flex",flexDirection:"column",gap:2}}>
-        {[["general","General"],["appearance","Appearance"],["projects","Projects"],["intelligence","Intelligence"],["devices","Devices"]].map(([id,label])=>
+        {[["general","General"],["appearance","Appearance"],["intelligence","Intelligence"],["projects","Projects"],["devices","Devices"]].map(([id,label])=>
           <button key={id} role="tab" aria-selected={tab===id} onClick={()=>setTab(id)} style={{position:"relative",display:"flex",alignItems:"center",height:32,padding:"var(--space-2) var(--space-3)",border:"none",borderRadius:"var(--radius-s)",background:tab===id?"var(--bg-2)":"transparent",cursor:"pointer",fontFamily:"var(--font-ui)",fontSize:"var(--text-base)",fontWeight:500,color:tab===id?"var(--fg-1)":"var(--fg-3)",textAlign:"left"}}>
             {tab===id&&<span aria-hidden="true" style={{position:"absolute",top:6,bottom:6,left:0,width:2,borderRadius:1,background:"var(--accent)"}}/>}
             {label}

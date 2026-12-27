@@ -157,15 +157,32 @@ export const builtinManifest: PluginManifest = wordAppPanels(
           { id: "panels", label: SECTION_LABELS.panels(), order: 13, width: "wide" },
           // Every command's keys, and the way to change them (docs/keyboard.md).
           { id: "keyboard", label: SECTION_LABELS.keyboard(), order: 14, width: "wide" },
-          { id: "projects", label: SECTION_LABELS.projects(), order: 15, width: "wide" },
           // "Intelligence", not "Subscriptions" (the captain's Q1 note, S7):
           // the tab holds the accounts, the model board and the Decisions
           // group, and only some of that is a subscription. The id, the
           // `open subscriptions` card effect and the e2e ids are unchanged.
-          { id: "subscriptions", label: SECTION_LABELS.subscriptions(), order: 20, width: "wide" },
+          { id: "subscriptions", label: SECTION_LABELS.subscriptions(), order: 15, width: "wide" },
           // Recorded model usage across the fleet, in tokens or estimated
           // dollars (docs/usage.md). This Mac's own: a Mac that controls it has none.
-          { id: "usage", label: SECTION_LABELS.usage(), order: 22, width: "wide" },
+          { id: "usage", label: SECTION_LABELS.usage(), order: 16, width: "wide" },
+          { id: "projects", label: SECTION_LABELS.projects(), order: 17, width: "wide" },
+          { id: "runbooks", label: SECTION_LABELS.runbooks(), order: 18, width: "wide" },
+          // The schedules Firstmate runs, as rules (docs/automation.md). A Mac
+          // that controls it reads and changes the same rules.
+          { id: "automation", label: SECTION_LABELS.automation(), order: 19, width: "wide" },
+          // Every program the installed list finds on the person's computers
+          // (docs/programs-list.md).
+          {
+            id: "jobs-and-programs",
+            label: SECTION_LABELS["jobs-and-programs"](),
+            order: 20,
+            width: "wide",
+          },
+          // What the first mate has kept, its standing rules to edit
+          // (docs/knowledge.md, "Settings → Knowledge").
+          { id: "knowledge", label: SECTION_LABELS.knowledge(), order: 21, width: "wide" },
+          // What this fork adds to upstream, from FORK.md (FORK.md).
+          { id: "fork", label: SECTION_LABELS.fork(), order: 22, width: "wide" },
           // What the first mate and the crew reach outside the projects, signed
           // in as the person (docs/integrations.md); GitHub's sign-in lives here.
           { id: "integrations", label: SECTION_LABELS.integrations(), order: 24, width: "wide" },
@@ -177,26 +194,6 @@ export const builtinManifest: PluginManifest = wordAppPanels(
           { id: "community", label: SECTION_LABELS.community(), order: 28, width: "wide" },
           // Development and alpha builds (docs/dev-observe.md); the binding's gate decides.
           { id: "observe", label: SECTION_LABELS.observe(), order: 30, width: "wide" },
-          // Runbooks, Automation, Programs, Knowledge and the fork's Features stand
-          // together last, after Observe, with room above them (REGISTRY_SECTIONS,
-          // settings/forkSettings.tsx; FORK.md).
-          { id: "runbooks", label: SECTION_LABELS.runbooks(), order: 40, width: "wide" },
-          // The schedules Firstmate runs, as rules (docs/automation.md). A Mac
-          // that controls it reads and changes the same rules.
-          { id: "automation", label: SECTION_LABELS.automation(), order: 41, width: "wide" },
-          // Every program the installed list finds on the person's computers
-          // (docs/programs-list.md).
-          {
-            id: "jobs-and-programs",
-            label: SECTION_LABELS["jobs-and-programs"](),
-            order: 42,
-            width: "wide",
-          },
-          // What the first mate has kept, its standing rules to edit
-          // (docs/knowledge.md, "Settings → Knowledge").
-          { id: "knowledge", label: SECTION_LABELS.knowledge(), order: 43, width: "wide" },
-          // What this fork adds to upstream, from FORK.md (FORK.md).
-          { id: "fork", label: SECTION_LABELS.fork(), order: 44, width: "wide" },
         ],
         // Declared once for the renderer and the core alike (src/shared/
         // surfaces.ts): the Firstmate's "your surfaces" section and its

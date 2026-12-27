@@ -66,7 +66,7 @@ describe("the built-in plugin", () => {
     expect(recordTemplate('x"><b>').html).toContain('data-task-id="x&quot;&gt;&lt;b&gt;"');
   });
 
-  it("offers General, Appearance, Panels, Keyboard, Projects, Intelligence, Usage, Integrations, Secrets, Devices, Community, the gated Observe tab, then the group of Runbooks, Automation, Programs, Knowledge and the fork's Features", () => {
+  it("offers General, Appearance, Panels, Keyboard, then Intelligence, Usage, Projects, Runbooks, Automation, Programs, Knowledge and the fork's Features, then Integrations, Secrets, Devices, Community and the gated Observe tab", () => {
     const host = appLikeHost();
     const remove = registerBuiltinPlugin(host);
     const sections = orderSettingsSections(host.settingsSections.list());
@@ -75,22 +75,22 @@ describe("the built-in plugin", () => {
       ["appearance", "Appearance", "wide"],
       ["panels", "Panels", "wide"],
       ["keyboard", "Keyboard", "wide"],
-      ["projects", "Projects", "wide"],
+      // The captain: "drop our move, add our 3 to after automation. order in that section:
+      // intelligence > usage > projects, run books, etc."
       ["subscriptions", "Intelligence", "wide"],
       ["usage", "Usage", "wide"],
-      ["integrations", "Integrations", "wide"],
-      ["secrets", "Secrets", "wide"],
-      ["devices", "Devices", "wide"],
-      ["community", "Community", "wide"],
-      ["observe", "Observe", "wide"],
-      // The captain: "Group runbooks, automation, knowledge, and fork features together in settings",
-      // and INF-570's plan on that group: "Can we reorder it to the bottom with a gap?"
+      ["projects", "Projects", "wide"],
       ["runbooks", "Runbooks", "wide"],
       ["automation", "Automation", "wide"],
       // The captain, on every program in one place: the approved plan's "between Automation and Knowledge".
       ["jobs-and-programs", "Programs", "wide"],
       ["knowledge", "Knowledge", "wide"], // The captain: "lets add knowledge as a page in settings".
       ["fork", "Features", "wide"], // The captain: "add it as a section in settings".
+      ["integrations", "Integrations", "wide"],
+      ["secrets", "Secrets", "wide"],
+      ["devices", "Devices", "wide"],
+      ["community", "Community", "wide"],
+      ["observe", "Observe", "wide"],
     ]);
     expect(sections.find((section) => section.id === "observe")?.enabled).toBeTypeOf("function");
     expect(sections.find((section) => section.id === "devices")?.enabled).toBeTypeOf("function");

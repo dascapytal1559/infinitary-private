@@ -89,8 +89,7 @@ extension PhoneJourney {
         // INF-3563: the sections the computer answers join the list together, the fork's Features among them. INF-4241:
         // their order, each in the desktop's place, is the settings-pages part's to read (testSettingsPages); the keys
         // below need them listed.
-        let firstBox = ["projects", "intelligence", "usage"], registries = ["runbooks", "automation", "features"]
-        let computerSections = (firstBox + registries).map { app.buttons["phone-settings-\($0)"] }
+        let computerSections = ["intelligence", "usage", "projects", "runbooks", "automation", "features"].map { app.buttons["phone-settings-\($0)"] }
         for row in computerSections { XCTAssertTrue(row.waitForPresence(timeout: 20), app.debugDescription) }
         // INF-14041: General and Devices are gone, and this phone's own pages wait on the other side.
         for gone in ["general", "devices", "appearance", "about"] {
@@ -106,9 +105,8 @@ extension PhoneJourney {
         XCTAssertTrue(app.buttons["add-computer"].waitForPresence(timeout: 10), app.debugDescription)
         try await settingsBack()
         waitForSteadyTarget(integrations)
-        // Down passes Projects, Intelligence and Usage (the settings-pages part opens them) to Integrations, the first
-        // box's last row; INF-570's registry box stands under it.
-        for _ in 0..<(firstBox.count + 1) { app.typeKey(XCUIKeyboardKey.downArrow.rawValue, modifierFlags: []) }
+        // Down passes the sections the computer answers (the settings-pages part opens them) to Integrations.
+        for _ in 0..<(computerSections.count + 1) { app.typeKey(XCUIKeyboardKey.downArrow.rawValue, modifierFlags: []) }
         app.typeKey("\n", modifierFlags: [])
         XCTAssertTrue(app.descendants(matching: .any)["google-section"].waitForPresence(timeout: 10), app.debugDescription)
         try await settingsBack()
