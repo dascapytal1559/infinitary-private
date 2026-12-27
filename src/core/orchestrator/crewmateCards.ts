@@ -68,6 +68,7 @@ import type { MergeReceipt } from "../storage/decisionStore";
 import type { CardRefusal, CompletionOffer, TaskRecord } from "../storage/taskRecords";
 import { keptYeses } from "../tasks/alreadyAllowed";
 import { recordValidation as checkValidationTransition } from "../tasks/liveValidation";
+import { cardAskedOf } from "../tasks/taskOrigin";
 import { TaskService } from "../tasks/taskService";
 import { followBase } from "./baseFollow";
 import { CardBrowserActions } from "./cardBrowserActions";
@@ -301,7 +302,7 @@ export class CrewmateCards {
     const check = this.options.readerCheck;
     if (!check?.on()) return shown;
     return Promise.resolve(shown).then(async (answer) => {
-      const asked = this.host.cards.askedOnTask(task.id);
+      const asked = cardAskedOf(this.options.tasks.capture.originAbout(task.id));
       const card = { title: input.title, body: input.body ?? "", ...(asked ? { asked } : {}) };
       const facts = await check.read(task.id, card).catch(() => "");
       return `${answer}${facts}`;

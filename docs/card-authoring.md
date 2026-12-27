@@ -488,7 +488,7 @@ A card that still reaches the window over the limit, such as one whose strips th
 
 While the `card-reader` decision use is on (Settings → Intelligence → Decisions, "Reader check on cards"; `docs/decision-models.md`, "The uses"), a crewmate's own card is read once it is up (`cardReader`, `src/core/decisions/cardReader.ts`; `CrewmateCards.readerChecked`).
 The decision model reads the card's title,
-the line the app draws under it when it has one (`CardService.askedOnTask`),
+the line the app draws under it when it has one (`originAbout`, the read "The You asked line" below names),
 and its open text - scripts,
 styles and everything under `<details>` left out - and answers three closed readings:
 clear sentences,

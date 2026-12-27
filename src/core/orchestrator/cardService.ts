@@ -848,13 +848,9 @@ export class CardService {
     const own = answer ? filed() : undefined;
     const taskId = answer ? (own !== card.taskId ? own : undefined) : (card.taskId ?? filed());
     if (!taskId) return undefined;
-    if (!known.has(taskId)) known.set(taskId, this.askedOnTask(taskId));
+    if (!known.has(taskId))
+      known.set(taskId, cardAskedOf(this.host.tasks.capture.originAbout(taskId)));
     return known.get(taskId);
-  }
-
-  /** The line a card on this task draws under its title. */
-  askedOnTask(taskId: string): CardAsked | undefined {
-    return cardAskedOf(this.host.tasks.capture.originAbout(taskId));
   }
 
   /**
