@@ -17853,6 +17853,7 @@ ${FRAME_KEYBOARD_SCRIPT}
     "crew-slots": true,
     "crew-speed": true,
     "crew-reasoning": true,
+    "crew-level-reasoning": true,
     "crew-slots-reset": true,
     "model-pins": true,
     "decision-model": true,
@@ -25210,6 +25211,7 @@ ${startersHtml()}`;
     seen: array(string()),
     /** Choices survive membership changes; absent means inherit. */
     reasoning: reasoningOverridesSchema.optional(),
+    levelReasoning: partialRecord(slotSchema, reasoningChoiceSchema).optional(),
     /** Per offering, shared by every account; absent means Standard. */
     speed: record(string(), crewSpeedSchema).optional(),
     /**
@@ -25278,6 +25280,8 @@ ${startersHtml()}`;
     spent: object({ resetsAt: number$1().optional() }).optional()
   });
   object({
+    /** Resolved defaults, including empty levels. An older home has no editor. */
+    levelReasoning: record(slotSchema, reasoningChoiceSchema).optional(),
     /** The listed rows (docs/model-lists.md): what the board shows. */
     models: array(slotModelViewSchema),
     /**
