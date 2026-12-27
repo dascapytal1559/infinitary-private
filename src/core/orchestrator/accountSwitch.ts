@@ -214,6 +214,7 @@ export async function switchTaskAccount(
       model: targetModel,
       accountId: there ? null : accountId,
       actor: ranOut?.disconnect || ranOut?.fromLabel ? "host" : (ranOut?.asked?.by ?? "captain"),
+      toName: host.modelName(targetModel),
       text: line.text,
       data: {
         moved: { from: record.model, to: offeringKey(targetModel), accountId },

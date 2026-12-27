@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "fork-record-thread-names-its-model",
+      "kind": "feature",
+      "title": "A thread beside each task's record",
+      "body": "The thread beside a started task's record now names the model that reads what you type there, and adds one line whenever that model changes.",
+      "area": "fork",
+      "noPicture": "A fork build's note shows no pictures.",
+      "noDocsSite": "This fork publishes no help site.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

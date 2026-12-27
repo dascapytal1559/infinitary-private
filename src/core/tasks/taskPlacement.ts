@@ -20,6 +20,7 @@ import {
 import type { Reasoning } from "@shared/reasoning";
 import { type HostStamp, stampOnto, type WorkShape } from "@shared/routingPolicy";
 import type { MoveEnding, StayHold, StayTaker } from "@shared/workStay";
+import { threadLineData } from "../orchestrator/modelSwitchThreads";
 import type { TaskGate, TaskRecord } from "../storage/taskRecords";
 import { TaskGraphRefusal } from "./taskGraph";
 import { TaskService } from "./taskService";
@@ -247,6 +248,8 @@ export class TaskPlacement {
       /** The line as a fact beside its English (docs/i18n.md, "Saved facts"). */
       said?: Said;
       data: Record<string, unknown>;
+      /** The new model's name, for the line the thread beside the record shows. */
+      toName?: string;
       /**
        * The switch's choice kept on the shape, so a later repair or reopen
        * routes the same way: each key given is written, undefined clearing it.
@@ -262,8 +265,9 @@ export class TaskPlacement {
       for (const key of ["override_model_id", "premium_ask", "level_ask"] as const)
         if (input.choice && Object.hasOwn(input.choice, key))
           shape = withShapeKey(shape, key, input.choice[key] as never);
+      const model = `${input.model.provider}/${input.model.id}`;
       this.writer.patch(id, {
-        model: `${input.model.provider}/${input.model.id}`,
+        model,
         accountId: input.accountId,
         ...(record.shape || input.choice ? { shape } : {}),
         updatedAt: at,
@@ -274,7 +278,15 @@ export class TaskPlacement {
         actor: input.actor,
         kind: "note",
         text: input.text,
-        data: { ...input.data, news: true, ...(input.said ? { said: input.said } : {}) },
+        data: {
+          ...input.data,
+          news: true,
+          ...(input.said ? { said: input.said } : {}),
+          // An account move on the same model is no change to whoever is typing.
+          ...(record.model !== model && input.said && input.toName
+            ? threadLineData(input.said, input.toName)
+            : {}),
+        },
         feed: true,
       });
     });
