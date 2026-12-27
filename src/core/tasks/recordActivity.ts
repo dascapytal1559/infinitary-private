@@ -746,7 +746,7 @@ export function modelMoveWords(move: { from?: string; to: string; fallback: bool
 }
 
 /** A move to another model as its Activity line, a sentence `modelMoveWords` says. */
-function modelMoveSaid(move: { from?: string; to: string; fallback: boolean }): SaidPart {
+export function modelMoveSaid(move: { from?: string; to: string; fallback: boolean }): SaidPart {
   if (!move.from) return saidPart("recordMovedTo", { to: move.to });
   return move.fallback
     ? saidPart("recordMovedAfterSafeguards", { from: move.from, to: move.to })

@@ -1025,6 +1025,7 @@ export class TaskMoves {
               model: choice,
               accountId: accountId ?? null,
               actor: ask.by,
+              toName: this.host.modelName(choice),
               ...spentMoveLine(line, ask.ranOut, this.host.now()),
               data: {
                 moved: {

@@ -1623,6 +1623,7 @@
     <string name="cardRevisionLinksUnavailable">Enlaces de cambios no disponibles</string>
     <string name="cardRevisionMore">%1$s más</string>
     <string name="cardRevisionShowFewer">Mostrar menos</string>
+    <string name="cardRevisionWaits">La versión nueva aparecerá cuando el tripulante termine.</string>
     <string name="cardRunDecline">Ahora no</string>
     <string name="cardRunDeclineWords">Responde que no a cada fila de arriba, cada una a su manera.</string>
     <plurals name="cardRunFinished">

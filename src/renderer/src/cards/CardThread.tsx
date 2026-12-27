@@ -66,7 +66,7 @@ import { LinkedText } from "./LinkedText";
 import type { CollectAnswers } from "./PrototypeBody";
 import { useAsking } from "./questionSend";
 import { ReplyPictureChips } from "./ReplyPictureChips";
-import { RevisionLinks } from "./RevisionNavigation";
+import { RevisionLinks, WaitingAuthor } from "./RevisionNavigation";
 import { useMessageEntrance, useWorkingEntrance } from "./SurfaceReveal";
 import {
   contributorWords,
@@ -848,17 +848,19 @@ export function LiveMessageList({
   const notes = useShellStore((s) => (card.id ? (s.replyNotes[card.id] ?? NO_NOTES) : NO_NOTES));
   const doing = useReplyDoing(card, messages, working === true);
   return (
-    <MessageList
-      messages={messages}
-      pending={card.id ? <QueuedNotes cardId={card.id} /> : undefined}
-      pendingCount={notes.length}
-      working={working}
-      doing={doing}
-      waiting={waiting}
-      ended={card.ended && card.id ? <EndedLine card={{ ...card, id: card.id }} /> : undefined}
-      endedAt={card.ended?.at}
-      status={card.offerId ?? card.id ?? ""}
-    />
+    <WaitingAuthor value={card.ended ? undefined : card.author}>
+      <MessageList
+        messages={messages}
+        pending={card.id ? <QueuedNotes cardId={card.id} /> : undefined}
+        pendingCount={notes.length}
+        working={working}
+        doing={doing}
+        waiting={waiting}
+        ended={card.ended && card.id ? <EndedLine card={{ ...card, id: card.id }} /> : undefined}
+        endedAt={card.ended?.at}
+        status={card.offerId ?? card.id ?? ""}
+      />
+    </WaitingAuthor>
   );
 }
 

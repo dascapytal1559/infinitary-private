@@ -1245,6 +1245,7 @@
 "cardRevisionLinksUnavailable" = "Liens de modification indisponibles";
 "cardRevisionMore" = "%1$@ de plus";
 "cardRevisionShowFewer" = "Afficher moins";
+"cardRevisionWaits" = "La nouvelle version s’affichera quand l’équipier aura terminé.";
 "cardRunDecline" = "Pas maintenant";
 "cardRunDeclineWords" = "Répond non à chaque ligne ci-dessus, chacune à sa façon.";
 "cardRunHow" = "Chaque ligne arrive avec le choix de l'équipage sélectionné. Modifie ce que tu veux, puis envoie tout d'un coup.";

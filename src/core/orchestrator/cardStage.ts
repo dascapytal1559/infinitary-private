@@ -52,6 +52,16 @@ export class CardStage {
     return hold && hold.lifecycleId === card.lifecycleId ? hold : {};
   }
 
+  /**
+   * The saved version the captain does not see yet: the stage still draws
+   * an earlier one until its writer's turn ends (`StageHold.shown`). The
+   * one fact every agent read and receipt names it from.
+   */
+  waitingVersion(card: Card): string | undefined {
+    const { shown } = this.of(card);
+    return shown && shown.offerId !== card.offerId ? card.offerId : undefined;
+  }
+
   hold(card: Card, parts: StageHold): void {
     if (!card.lifecycleId) return;
     this.holds.set(card.id, { ...this.of(card), ...parts, lifecycleId: card.lifecycleId });

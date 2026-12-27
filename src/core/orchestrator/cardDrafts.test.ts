@@ -206,6 +206,7 @@ describe("CardDrafts", () => {
       pastCard: (id: string) => h.supervisor.cards.past(id),
       owed: (id: string) => h.supervisor.cards.owed(id),
       place: (id: string) => h.supervisor.cards.place(id),
+      waitingVersion: (id: string) => h.supervisor.cards.waitingVersion(id),
       thread: (id: string) => h.supervisor.cards.thread(id),
       searchCards: (...args: Parameters<typeof h.supervisor.cards.search>) =>
         h.supervisor.cards.search(...args),

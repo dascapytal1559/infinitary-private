@@ -1473,6 +1473,7 @@
     <string name="cardRevisionLinksUnavailable">Không có liên kết thay đổi</string>
     <string name="cardRevisionMore">Thêm %1$s</string>
     <string name="cardRevisionShowFewer">Thu gọn</string>
+    <string name="cardRevisionWaits">Phiên bản mới sẽ hiện khi thủy thủ làm xong.</string>
     <string name="cardRunDecline">Để sau</string>
     <string name="cardRunDeclineWords">Trả lời không cho mọi dòng ở trên, mỗi dòng theo cách riêng của nó.</string>
     <plurals name="cardRunFinished">

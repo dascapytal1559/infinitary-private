@@ -698,6 +698,7 @@
   "cardRevisionLinksUnavailable": "Không có liên kết thay đổi",
   "cardRevisionMore": "Thêm {count}",
   "cardRevisionShowFewer": "Thu gọn",
+  "cardRevisionWaits": "Phiên bản mới sẽ hiện khi thủy thủ làm xong.",
   "cardRunDecline": "Để sau",
   "cardRunDeclineWords": "Trả lời không cho mọi dòng ở trên, mỗi dòng theo cách riêng của nó.",
   "cardRunFinished": {

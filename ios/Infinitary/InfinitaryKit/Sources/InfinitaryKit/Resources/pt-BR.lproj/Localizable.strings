@@ -1245,6 +1245,7 @@
 "cardRevisionLinksUnavailable" = "Links de alteração indisponíveis";
 "cardRevisionMore" = "mais %1$@";
 "cardRevisionShowFewer" = "Mostrar menos";
+"cardRevisionWaits" = "A nova versão aparece quando o tripulante terminar.";
 "cardRunDecline" = "Agora não";
 "cardRunDeclineWords" = "Responde não a cada linha acima, cada uma do seu jeito.";
 "cardRunHow" = "Cada linha vem com a escolha da tripulação marcada. Mude o que quiser e envie tudo de uma vez.";

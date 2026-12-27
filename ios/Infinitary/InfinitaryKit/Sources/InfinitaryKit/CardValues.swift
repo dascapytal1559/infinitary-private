@@ -164,6 +164,13 @@ public struct PhoneCard: Decodable, Identifiable, Sendable, Equatable {
         return worded.text(line, said: ended["said"])
     }
     public var author: String { value["author"].text! }
+    /// Whether a thread line's new version is still held from this card until its crewmate's turn ends, as the Mac's
+    /// `RevisionLinks` reads it. The first mate's own version can show at once, and nothing more reaches a past or
+    /// ended card.
+    public func waitsForCrewmate(_ line: PhoneJSON) -> Bool {
+        guard !isPast, value["ended"] == .null, line["revision"]["released"] == .bool(false) else { return false }
+        return (line["contributor"]["actor"].text ?? author) == "crewmate"
+    }
     public var meta: String? { value["meta"].text }
     public var modelChip: String? {
         guard let model = value["model"].text else { return nil }

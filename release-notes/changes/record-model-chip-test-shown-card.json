@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "record-model-chip-test-shown-card",
+      "reason": "Test-only: the narrowest-window model check reads the chip on the card it shows, since the thread of the record still drawn behind that card now names the model too."
+    }
+  ]
+}

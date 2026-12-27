@@ -45169,6 +45169,41 @@ var PhoneCardCatalog = (function(exports) {
     }
     return `Show fewer`;
   }
+  function cardRevisionWaits() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تظهر النسخة الجديدة عندما ينتهي فرد الطاقم.`;
+      case "cs":
+        return `Nová verze se zobrazí, až člen posádky skončí.`;
+      case "de":
+        return `Die neue Version erscheint, wenn das Crewmitglied fertig ist.`;
+      case "es":
+        return `La versión nueva aparecerá cuando el tripulante termine.`;
+      case "fr":
+        return `La nouvelle version s’affichera quand l’équipier aura terminé.`;
+      case "ja":
+        return `新しいバージョンは、乗組員の作業が終わると表示されます。`;
+      case "ko":
+        return `선원이 작업을 마치면 새 버전이 표시됩니다.`;
+      case "pl":
+        return `Nowa wersja pojawi się, gdy członek załogi skończy.`;
+      case "pt-BR":
+        return `A nova versão aparece quando o tripulante terminar.`;
+      case "ru":
+        return `Новая версия появится, когда член экипажа закончит.`;
+      case "vi":
+        return `Phiên bản mới sẽ hiện khi thủy thủ làm xong.`;
+      case "zh-Hans":
+        return `船员完成后显示新版本。`;
+      case "zh-Hant":
+        return `船員完成後顯示新版本。`;
+      case "en-XA":
+        return `[Ţĥé ñéŵ ṽéŕšîöñ šĥöŵš ŵĥéñ ţĥé çŕéŵɱáţé ƒîñîšĥéš. ~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The new version shows when the crewmate finishes.‬`;
+    }
+    return `The new version shows when the crewmate finishes.`;
+  }
   function cardRunDecline() {
     switch (currentLanguage()) {
       case "ar":
@@ -373280,6 +373315,7 @@ var PhoneCardCatalog = (function(exports) {
     cardRevisionLinksUnavailable,
     cardRevisionMore,
     cardRevisionShowFewer,
+    cardRevisionWaits,
     cardRunDecline,
     cardRunDeclineWords,
     cardRunFinished,
@@ -382921,6 +382957,7 @@ var PhoneCardCatalog = (function(exports) {
     "cardRevisionLinksUnavailable": [],
     "cardRevisionMore": ["count"],
     "cardRevisionShowFewer": [],
+    "cardRevisionWaits": [],
     "cardRunDecline": [],
     "cardRunDeclineWords": [],
     "cardRunFinished": ["count"],
@@ -392567,6 +392604,7 @@ var PhoneCardCatalog = (function(exports) {
     cardRevisionLinksUnavailable,
     cardRevisionMore,
     cardRevisionShowFewer,
+    cardRevisionWaits,
     cardRunDecline,
     cardRunDeclineWords,
     cardRunFinished,

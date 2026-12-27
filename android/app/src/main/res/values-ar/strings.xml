@@ -1848,6 +1848,7 @@
     <string name="cardRevisionLinksUnavailable">روابط التغيير غير متاحة</string>
     <string name="cardRevisionMore">%1$s أخرى</string>
     <string name="cardRevisionShowFewer">عرض أقل</string>
+    <string name="cardRevisionWaits">تظهر النسخة الجديدة عندما ينتهي فرد الطاقم.</string>
     <string name="cardRunDecline">ليس الآن</string>
     <string name="cardRunDeclineWords">يجيب بلا عن كل صف أعلاه، كلٌّ بطريقته.</string>
     <plurals name="cardRunFinished">

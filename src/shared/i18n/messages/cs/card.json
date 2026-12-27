@@ -815,6 +815,7 @@
   "cardRevisionLinksUnavailable": "Odkazy na změny nejsou k dispozici",
   "cardRevisionMore": "Další: {count}",
   "cardRevisionShowFewer": "Zobrazit méně",
+  "cardRevisionWaits": "Nová verze se zobrazí, až člen posádky skončí.",
   "cardRunDecline": "Teď ne",
   "cardRunDeclineWords": "Odmítne všechny řádky výše, každý svým způsobem.",
   "cardRunFinished": {

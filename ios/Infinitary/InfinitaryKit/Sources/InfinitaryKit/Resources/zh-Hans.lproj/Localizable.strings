@@ -1245,6 +1245,7 @@
 "cardRevisionLinksUnavailable" = "改动链接不可用";
 "cardRevisionMore" = "还有 %1$@ 个";
 "cardRevisionShowFewer" = "收起";
+"cardRevisionWaits" = "船员完成后显示新版本。";
 "cardRunDecline" = "暂不";
 "cardRunDeclineWords" = "对上面每一行都回答不，各按其方式。";
 "cardRunHow" = "每一行都已选好船员的选择。按需修改后一次全部发送。";

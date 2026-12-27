@@ -1325,6 +1325,7 @@ object PhoneMessages {
     fun `cardRevisionLinksUnavailable`(): String = PhoneWords.format("cardRevisionLinksUnavailable", listOf())
     fun `cardRevisionMore`(`count`: String): String = PhoneWords.format("cardRevisionMore", listOf(`count`))
     fun `cardRevisionShowFewer`(): String = PhoneWords.format("cardRevisionShowFewer", listOf())
+    fun `cardRevisionWaits`(): String = PhoneWords.format("cardRevisionWaits", listOf())
     fun `cardRunDecline`(): String = PhoneWords.format("cardRunDecline", listOf())
     fun `cardRunDeclineWords`(): String = PhoneWords.format("cardRunDeclineWords", listOf())
     fun `cardRunFinished`(`count`: Int): String = PhoneWords.format("cardRunFinished", listOf(`count`), count = `count`)

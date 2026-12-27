@@ -7,6 +7,7 @@ import { answersWithAuthorWordsMarked } from "./readerData";
 type ReaderCards = {
   readonly threads: Pick<CardThreads, "readerCard" | "servedCardWords">;
   newestForTask(taskId: string): Card | undefined;
+  waitingVersion(cardId: string): string | undefined;
   newestResolutionForTask(taskId: string): CardResolution | undefined;
 };
 
@@ -24,6 +25,12 @@ export function servedNewestBody(cards: ReaderCards, taskId: string): string | u
 export function servedNewestWords(cards: ReaderCards, taskId: string): string | undefined {
   const card = cards.newestForTask(taskId);
   return card ? cards.threads.servedCardWords(card, cardWords(card.body)) : undefined;
+}
+
+/** That card's saved version the captain does not see yet. */
+export function servedNewestWaiting(cards: ReaderCards, taskId: string): string | undefined {
+  const card = cards.newestForTask(taskId);
+  return card && cards.waitingVersion(card.id);
 }
 
 /**

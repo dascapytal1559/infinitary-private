@@ -64,6 +64,7 @@ A line that arrives after the thread's first read, the captain's own reply or it
 
 The thread column, top to bottom: a mono micro-label head (`THREAD` alone, `--text-xs`, `.08em` tracking, uppercase, level with the card's head), the message list, the reply row, and the card's choices at its foot.
 The head never repeats the card's author, model or corner: the card beside it already carries them (the captain: "this thread panel should not repeat the task title and model name and the close button, because the attached card already has all of that"), and the card's own minus puts the card and its thread away.
+The thread beside a task's record is the one head with a model chip, since nothing beside it names the model where the reader types (`TaskRecord.prompt.md`).
 Its one control is **Collapse thread** at the head's right end, a 28px `IconButton` that is never an ×: a 16px rounded square with a panel line on its right and a chevron pointing LEFT, into the card, because the arrow says where the thread goes (Lucide's `panel-right-open` glyph, whose name is the reverse of its meaning here; the captain found arrows the other way round "the opposite of what user would expect").
 Its drawn label reads "Collapse thread" with the command's key (⌘\), and it names every key in `aria-keyshortcuts`.
 While its author is actively working, the message list ends with the muted mono text `working`, without a crewmate glyph or author prefix; derive this from task activity, never reply-in-flight state.
@@ -141,6 +142,8 @@ A row compares its revision with the immediate predecessor, not the last-seen ba
 Links are `--text-sm` in `--fg-2`, underlined, with `--space-1` vertical and `--space-2` horizontal gaps; hover is `--accent`, and keyboard focus uses `--focus-ring`.
 Three links show initially, then N more; Show fewer folds that row alone.
 A removed count and an unavailable-area notice use the host row's quiet voice, with the notice under its originating row.
+A crewmate's revision the card does not draw yet has no links; in their place one line in the host row's quiet voice says the new version shows when the crewmate finishes.
+Nothing says it on a past card or the first mate's own revision.
 Legacy rows say Change links unavailable.
 
 An area link opens ancestor disclosures and scrolls only the card's reading area, leaving `--space-6` of context above its first changed part.

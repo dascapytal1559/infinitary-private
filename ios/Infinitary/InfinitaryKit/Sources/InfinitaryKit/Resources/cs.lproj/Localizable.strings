@@ -1245,6 +1245,7 @@
 "cardRevisionLinksUnavailable" = "Odkazy na změny nejsou k dispozici";
 "cardRevisionMore" = "Další: %1$@";
 "cardRevisionShowFewer" = "Zobrazit méně";
+"cardRevisionWaits" = "Nová verze se zobrazí, až člen posádky skončí.";
 "cardRunDecline" = "Teď ne";
 "cardRunDeclineWords" = "Odmítne všechny řádky výše, každý svým způsobem.";
 "cardRunHow" = "V každém řádku je předvybraná volba posádky. Můžete kteroukoli volbu změnit a pak je odeslat všechny najednou.";

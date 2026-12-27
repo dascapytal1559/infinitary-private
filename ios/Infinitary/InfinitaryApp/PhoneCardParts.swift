@@ -316,6 +316,7 @@ struct PhoneBrowserRow: View {
 /// INF-1524 piece 4: the card's thread as the Mac's reads: who wrote each message in its short label and color, the
 /// time, the words, a captain's settings folded on one line, and the working line while its author is at work.
 struct PhoneCardThread: View {
+    let card: PhoneCard
     let messages: [PhoneJSON]
     let working: Bool
     /// INF-3296's phone piece: a sent note's press lights it in the card's body.
@@ -334,7 +335,8 @@ struct PhoneCardThread: View {
     var body: some View {
         VStack(alignment: .leading, spacing: PhoneTheme.space3) {
             ForEach(Array(messages.enumerated()), id: \.offset) { index, message in
-                PhoneThreadMessage(message: message, onNote: onNote).id(index)
+                PhoneThreadMessage(message: message, waits: card.waitsForCrewmate(message),
+                                   onNote: onNote).id(index)
             }
             if working {
                 HStack(spacing: PhoneTheme.space2) {
@@ -352,6 +354,8 @@ struct PhoneCardThread: View {
 /// own reply always goes to the foot, and once they scroll up nothing else moves it. While they read above, the jump
 /// down floats over the foot: a plain arrow until messages arrive below, then how many.
 struct PhoneThreadScroller: View {
+    /// The open card the thread belongs to, which says whether a revision line still waits.
+    let card: PhoneCard
     let messages: [PhoneJSON]
     let working: Bool
     let bounce: ScrollBounceBehavior
@@ -386,7 +390,7 @@ struct PhoneThreadScroller: View {
     var body: some View {
         ScrollViewReader { scroller in
             ScrollView {
-                PhoneCardThread(messages: messages, working: working, onNote: onNote)
+                PhoneCardThread(card: card, messages: messages, working: working, onNote: onNote)
                     .padding(.horizontal, PhoneTheme.space4).padding(.vertical, PhoneTheme.space3)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .id(Self.content)
@@ -521,6 +525,7 @@ private struct ThreadFoot: Equatable {
 
 private struct PhoneThreadMessage: View {
     let message: PhoneJSON
+    let waits: Bool
     let onNote: ((PhoneJSON) async -> CardWebHost.NoteReveal)?
     @Environment(\.phoneSentSession) private var session
     @State private var settingsOpen = false
@@ -549,6 +554,10 @@ private struct PhoneThreadMessage: View {
             if !words.isEmpty || (message["notes"].list.isEmpty && sent == nil && files.isEmpty) {
                 Text(Self.linkedWords(words, sites: session?.privateSites ?? [])).textSelection(.enabled)
                     .foregroundStyle(who == "host" ? PhoneTheme.secondary : PhoneTheme.text)
+            }
+            if waits {
+                Text(PhoneMessages.cardRevisionWaits()).foregroundStyle(PhoneTheme.secondary)
+                    .accessibilityIdentifier("thread-revision-waits")
             }
             if !message["notes"].list.isEmpty { PhoneThreadNotes(notes: message["notes"].list, onReveal: onNote) }
             PhoneSentRows(sent: sent, files: files)

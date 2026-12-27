@@ -1623,6 +1623,7 @@
     <string name="cardRevisionLinksUnavailable">Liens de modification indisponibles</string>
     <string name="cardRevisionMore">%1$s de plus</string>
     <string name="cardRevisionShowFewer">Afficher moins</string>
+    <string name="cardRevisionWaits">La nouvelle version s’affichera quand l’équipier aura terminé.</string>
     <string name="cardRunDecline">Pas maintenant</string>
     <string name="cardRunDeclineWords">Répond non à chaque ligne ci-dessus, chacune à sa façon.</string>
     <plurals name="cardRunFinished">

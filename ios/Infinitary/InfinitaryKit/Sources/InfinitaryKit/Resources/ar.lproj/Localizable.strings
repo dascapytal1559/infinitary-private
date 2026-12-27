@@ -1245,6 +1245,7 @@
 "cardRevisionLinksUnavailable" = "روابط التغيير غير متاحة";
 "cardRevisionMore" = "%1$@ أخرى";
 "cardRevisionShowFewer" = "عرض أقل";
+"cardRevisionWaits" = "تظهر النسخة الجديدة عندما ينتهي فرد الطاقم.";
 "cardRunDecline" = "ليس الآن";
 "cardRunDeclineWords" = "يجيب بلا عن كل صف أعلاه، كلٌّ بطريقته.";
 "cardRunHow" = "يأتي كل صف واختيار الطاقم محدد فيه. غيّر ما تشاء ثم أرسلها كلها دفعة واحدة.";

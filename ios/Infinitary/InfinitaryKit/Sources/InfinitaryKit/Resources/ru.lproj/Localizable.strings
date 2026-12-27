@@ -1245,6 +1245,7 @@
 "cardRevisionLinksUnavailable" = "Ссылки на изменения недоступны";
 "cardRevisionMore" = "ещё %1$@";
 "cardRevisionShowFewer" = "Показать меньше";
+"cardRevisionWaits" = "Новая версия появится, когда член экипажа закончит.";
 "cardRunDecline" = "Не сейчас";
 "cardRunDeclineWords" = "Отвечает «нет» на каждую строку выше — каждой по-своему.";
 "cardRunHow" = "В каждой строке уже выбран вариант экипажа. Измените любой выбор, затем отправьте всё сразу.";

@@ -1698,6 +1698,7 @@
     <string name="cardRevisionLinksUnavailable">Odkazy na změny nejsou k dispozici</string>
     <string name="cardRevisionMore">Další: %1$s</string>
     <string name="cardRevisionShowFewer">Zobrazit méně</string>
+    <string name="cardRevisionWaits">Nová verze se zobrazí, až člen posádky skončí.</string>
     <string name="cardRunDecline">Teď ne</string>
     <string name="cardRunDeclineWords">Odmítne všechny řádky výše, každý svým způsobem.</string>
     <plurals name="cardRunFinished">

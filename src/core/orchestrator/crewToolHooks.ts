@@ -76,7 +76,12 @@ import type { PersonalLiveDelegate } from "./crewSupervisorOptions";
 import { holdsGithubPair } from "./githubPair";
 import { persistentAskFor, persistentNote, startPersistentBudget } from "./persistentAsk";
 import { READER_HIGH_REFUSED, readerReport, readerReportRefusal } from "./readerData";
-import { servedNewestBody, servedNewestWords, servedResolutionForTask } from "./readerResolution";
+import {
+  servedNewestBody,
+  servedNewestWaiting,
+  servedNewestWords,
+  servedResolutionForTask,
+} from "./readerResolution";
 import { deliverableOf } from "./workShape";
 
 /** A crewmate's query over the record's views, asked of the home there (`agent-sql.md`). */
@@ -1185,6 +1190,7 @@ export class CrewToolHooks {
       ahead: this.core.options.taskAhead,
       pendingResponses: (taskId) => this.core.options.inbox.pendingResponses(taskId),
       cardWords: (taskId) => servedNewestWords(this.core.cards, taskId),
+      waitingCard: (taskId) => servedNewestWaiting(this.core.cards, taskId),
       stepCards: this.core.cards,
       projectFolder: (repoId) => this.core.options.repos.get(repoId)?.path,
       tags: this.core.inPlaceWork.tagWaits.reader,

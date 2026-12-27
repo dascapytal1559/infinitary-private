@@ -815,6 +815,7 @@
   "cardRevisionLinksUnavailable": "Ссылки на изменения недоступны",
   "cardRevisionMore": "ещё {count}",
   "cardRevisionShowFewer": "Показать меньше",
+  "cardRevisionWaits": "Новая версия появится, когда член экипажа закончит.",
   "cardRunDecline": "Не сейчас",
   "cardRunDeclineWords": "Отвечает «нет» на каждую строку выше — каждой по-своему.",
   "cardRunFinished": {

@@ -17,6 +17,13 @@
   padding: 14px 8px 8px 16px;
 }
 
+.record-thread-name {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
 .record-thread-folded {
   display: grid;
   grid-template-columns: minmax(0, 1fr);

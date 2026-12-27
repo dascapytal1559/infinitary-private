@@ -1245,6 +1245,7 @@
 "cardRevisionLinksUnavailable" = "Change links unavailable";
 "cardRevisionMore" = "%1$@ more";
 "cardRevisionShowFewer" = "Show fewer";
+"cardRevisionWaits" = "The new version shows when the crewmate finishes.";
 "cardRunDecline" = "Not now";
 "cardRunDeclineWords" = "Answers no to every row above, each in its own way.";
 "cardRunHow" = "Each row comes with the crew's pick chosen. Change any pick, then send them all at once.";
