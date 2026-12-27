@@ -173,12 +173,32 @@ test("the lane lists the rules that name a model, and adds, edits and removes th
     "Settings",
   );
 
+  // Edit saves a revision of the rule it shows.
+  await userEvent.click(edit);
+  await userEvent.selectOptions(
+    page.getByRole("combobox", { name: m.settingsExceptionsModel() }),
+    "openai-codex/gpt-6.1-terra",
+  );
+  await userEvent.click(page.getByRole("button", { name: m.settingsExceptionsSave() }));
+  await expect
+    .poll(() => sent(bridge).at(-1))
+    .toEqual({
+      op: "revise",
+      id: "performance",
+      title: "Performance work",
+      text: "Making something faster or use less memory.",
+      scope: "captain",
+      model: "openai-codex/gpt-6.1-terra",
+      expectedRevision: 2,
+      reason: m.settingsKnowledgeNoteDefault(),
+    });
+
   // Remove asks before it retires the rule.
   await userEvent.click(edit);
   await userEvent.click(
     page.getByRole("button", { name: m.settingsExceptionsRemove(), exact: true }),
   );
-  expect(sent(bridge)).toHaveLength(1);
+  expect(sent(bridge)).toHaveLength(2);
   await userEvent.click(
     page.getByRole("button", { name: m.settingsExceptionsRemove(), exact: true }),
   );
