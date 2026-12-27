@@ -117,6 +117,12 @@
       "launches": 1
     }
   },
+  "cards-thread": {
+    "iphone": {
+      "reads": 400,
+      "launches": 4
+    }
+  },
   "cards-revised-scroll": {
     "iphone": {
       "reads": 700,

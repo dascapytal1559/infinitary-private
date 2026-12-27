@@ -333,7 +333,7 @@ const GROUPS: { parts: readonly string[]; files: readonly string[] }[] = [
     "ios/Infinitary/InfinitaryApp/PhoneShareSheet.swift", "ios/Infinitary/InfinitaryApp/PhoneLinkInputSheet.swift",
   ] },
   // The card menu and a shared card's count sit in every card's top bar.
-  { parts: ["cards-share", "cards-top-bar"], files: ["ios/Infinitary/InfinitaryApp/PhoneCardShare.swift"] },
+  { parts: ["cards-share", "cards-thread", "cards-top-bar"], files: ["ios/Infinitary/InfinitaryApp/PhoneCardShare.swift"] },
   // A card's sound strip: the cards-media part plays, pauses and leaves a clip, and task-files plays one from a record.
   { parts: ["cards-media", "task-files"], files: ["ios/Infinitary/InfinitaryApp/CardSoundStrip.swift"] },
   // INF-7850 part 2: a card's file rows and their Open, read, checks and copy, which the cards-files part opens and a
