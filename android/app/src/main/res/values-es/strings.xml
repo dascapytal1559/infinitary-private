@@ -4507,6 +4507,7 @@
     <string name="panelChangeCostLimit">Cuándo una tarea pregunta antes de gastar más</string>
     <string name="panelChangeCrewGrouping">Cómo agrupa la animación a la tripulación</string>
     <string name="panelChangeCrewLabels">Qué muestran las etiquetas de la tripulación</string>
+    <string name="panelChangeCrewLevelReasoning">Razonamiento predeterminado para cada nivel de la tripulación</string>
     <string name="panelChangeCrewModelNames">Mostrar las etiquetas de la tripulación</string>
     <string name="panelChangeCrewMotion">El tamaño, la velocidad y el tamaño de los anillos de las órbitas de la animación de la tripulación, y cuánto se estira su anillo de proyectos</string>
     <string name="panelChangeCrewReasoning">Cuánto piensa la tripulación</string>

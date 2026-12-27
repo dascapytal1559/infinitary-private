@@ -127064,6 +127064,41 @@ var PhoneCardCatalog = (function(exports) {
     }
     return `What the crew labels show`;
   }
+  function panelChangeCrewLevelReasoning() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الاستدلال الافتراضي لكل مستوى من مستويات الطاقم`;
+      case "cs":
+        return `Výchozí uvažování pro každou úroveň posádky`;
+      case "de":
+        return `Standard-Denkaufwand je Crew-Stufe`;
+      case "es":
+        return `Razonamiento predeterminado para cada nivel de la tripulación`;
+      case "fr":
+        return `Raisonnement par défaut pour chaque niveau de l’équipage`;
+      case "ja":
+        return `クルーのレベルごとの標準の推論`;
+      case "ko":
+        return `크루 레벨별 기본 추론`;
+      case "pl":
+        return `Domyślne rozumowanie na każdym poziomie załogi`;
+      case "pt-BR":
+        return `Raciocínio padrão para cada nível da tripulação`;
+      case "ru":
+        return `Рассуждения по умолчанию для каждого уровня экипажа`;
+      case "vi":
+        return `Suy luận mặc định cho từng cấp của thủy thủ đoàn`;
+      case "zh-Hans":
+        return `船员各级别的默认推理`;
+      case "zh-Hant":
+        return `船員各層級的預設推理`;
+      case "en-XA":
+        return `[Ðéƒáûļţ ŕéášöñîñĝ ƒöŕ éáçĥ çŕéŵ ļéṽéļ ~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Default reasoning for each crew level‬`;
+    }
+    return `Default reasoning for each crew level`;
+  }
   function panelChangeCrewModelNames() {
     switch (currentLanguage()) {
       case "ar":
@@ -375578,6 +375613,7 @@ var PhoneCardCatalog = (function(exports) {
     panelChangeCostLimit,
     panelChangeCrewGrouping,
     panelChangeCrewLabels,
+    panelChangeCrewLevelReasoning,
     panelChangeCrewModelNames,
     panelChangeCrewMotion,
     panelChangeCrewReasoning,
@@ -385222,6 +385258,7 @@ var PhoneCardCatalog = (function(exports) {
     "panelChangeCostLimit": [],
     "panelChangeCrewGrouping": [],
     "panelChangeCrewLabels": [],
+    "panelChangeCrewLevelReasoning": [],
     "panelChangeCrewModelNames": [],
     "panelChangeCrewMotion": [],
     "panelChangeCrewReasoning": [],
@@ -394871,6 +394908,7 @@ var PhoneCardCatalog = (function(exports) {
     panelChangeCostLimit,
     panelChangeCrewGrouping,
     panelChangeCrewLabels,
+    panelChangeCrewLevelReasoning,
     panelChangeCrewModelNames,
     panelChangeCrewMotion,
     panelChangeCrewReasoning,

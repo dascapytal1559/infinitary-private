@@ -4363,6 +4363,7 @@
     <string name="panelChangeCostLimit">Wann eine Aufgabe fragt, bevor sie mehr ausgibt</string>
     <string name="panelChangeCrewGrouping">Wie die Crew-Animation die Crew gruppiert</string>
     <string name="panelChangeCrewLabels">Was die Crew-Beschriftungen zeigen</string>
+    <string name="panelChangeCrewLevelReasoning">Standard-Denkaufwand je Crew-Stufe</string>
     <string name="panelChangeCrewModelNames">Crew-Beschriftungen anzeigen</string>
     <string name="panelChangeCrewMotion">Größe, Tempo und Ringgröße der Umlaufbahnen in der Crew-Animation und wie weit sich ihr Projektring dehnt</string>
     <string name="panelChangeCrewReasoning">Wie gründlich die Crew nachdenkt</string>

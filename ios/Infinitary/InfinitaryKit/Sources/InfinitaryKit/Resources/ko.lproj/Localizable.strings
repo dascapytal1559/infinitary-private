@@ -3784,6 +3784,7 @@
 "panelChangeCostLimit" = "작업이 더 쓰기 전에 묻는 시점";
 "panelChangeCrewGrouping" = "선원 애니메이션이 선원을 묶는 방식";
 "panelChangeCrewLabels" = "선원 라벨에 보여 줄 내용";
+"panelChangeCrewLevelReasoning" = "크루 레벨별 기본 추론";
 "panelChangeCrewModelNames" = "선원 라벨 표시";
 "panelChangeCrewMotion" = "선원 애니메이션 궤도의 크기, 속도, 고리 크기와 프로젝트 고리가 늘어나는 정도";
 "panelChangeCrewReasoning" = "크루의 사고 수준";

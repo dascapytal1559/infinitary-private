@@ -4219,6 +4219,7 @@
     <string name="panelChangeCostLimit">Khi nào tác vụ hỏi trước khi chi thêm</string>
     <string name="panelChangeCrewGrouping">Cách hình động nhóm thủy thủ đoàn</string>
     <string name="panelChangeCrewLabels">Nội dung nhãn thủy thủ đoàn</string>
+    <string name="panelChangeCrewLevelReasoning">Suy luận mặc định cho từng cấp của thủy thủ đoàn</string>
     <string name="panelChangeCrewModelNames">Hiện nhãn thủy thủ đoàn</string>
     <string name="panelChangeCrewMotion">Kích thước, tốc độ và cỡ vòng của quỹ đạo trong hình động thủy thủ đoàn, và độ kéo giãn của vòng dự án</string>
     <string name="panelChangeCrewReasoning">Mức suy luận của thủy thủ đoàn</string>
