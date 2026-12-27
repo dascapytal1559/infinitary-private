@@ -29,7 +29,7 @@
           "provider": "tart",
           "pools": ["fork-phone", "fork-phone-small"],
           "cores": 6,
-          "memoryMB": 16384,
+          "memoryMB": 10240,
           "image": "infinitary-lane",
           "toolCache": "/Users/admin/tool-cache"
         }
