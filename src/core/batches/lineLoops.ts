@@ -1,5 +1,5 @@
 import type { BatchChange } from "@shared/batches";
-import { goesBehind } from "./lineBehind";
+import { type BaseClosed, goesBehind } from "./lineBehind";
 
 /**
  * One walk around a loop of line waits, as the note names it: `path` is each change walked
@@ -10,10 +10,13 @@ export type LineLoop = { path: string[]; returnsTo?: string };
 /**
  * Changes in `line` that each wait only on another change still in that set,
  * matched by version for a carried member and by task for the change it goes
- * behind (`goesBehind`). A member at another version is not a wait. The walk
- * is the note's path.
+ * behind (`goesBehind`) while that task still holds it (`closed`). A member at
+ * another version is not a wait. The walk is the note's path.
  */
-export function lineLoops(line: readonly BatchChange[]): Map<string, LineLoop> {
+export function lineLoops(
+  line: readonly BatchChange[],
+  closed: BaseClosed = () => false,
+): Map<string, LineLoop> {
   const byId = new Map(line.map((change) => [change.taskId, change]));
   const edges = new Map<string, string[]>();
   for (const change of line) {
@@ -24,7 +27,8 @@ export function lineLoops(line: readonly BatchChange[]): Map<string, LineLoop> {
       if (held && held.head === member.head) targets.push(member.taskId);
     }
     const behind = goesBehind(change, line);
-    if (behind && behind !== change.taskId && byId.has(behind)) targets.push(behind);
+    if (behind && behind !== change.taskId && byId.has(behind) && !closed(behind, change))
+      targets.push(behind);
     edges.set(change.taskId, targets);
   }
   const stuck = new Set(line.map((change) => change.taskId));

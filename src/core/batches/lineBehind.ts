@@ -1,5 +1,6 @@
 import type { BatchChange, BatchRecord } from "@shared/batches";
 import type { MergeWait } from "../storage/taskRecordTypes";
+import type { BatchesOptions } from "./batches";
 
 /**
  * The task whose change a change in line goes right behind (docs/forge.md, "Batches of your
@@ -18,16 +19,43 @@ export function goesBehind(
     ?.taskId;
 }
 
+/**
+ * Whether the task `change` goes behind no longer holds it: that task closed, merged or not, or
+ * it stays open after the merge that put in the version the change was built on, whatever new
+ * version it brings to the line next.
+ */
+export type BaseClosed = (taskId: string, change: BatchChange) => boolean;
+
+/** `BaseClosed` as the task record answers it. */
+export function baseClosed({
+  live,
+  mergedBase,
+}: Pick<BatchesOptions, "live"> & {
+  mergedBase?: (change: BatchChange) => { head?: string } | undefined;
+}): BaseClosed {
+  return (taskId, change) =>
+    !live(taskId) || (change.after === taskId && mergedBase?.(change)?.head !== undefined);
+}
+
+/** The version of the task `change` was built on that merged, whether that task closed or stays open. */
+export function baseMerged(
+  { merged, mergedBase }: Pick<BatchesOptions, "merged" | "mergedBase">,
+  change: BatchChange,
+): string | undefined {
+  if (change.after === undefined) return undefined;
+  return mergedBase?.(change)?.head ?? merged?.(change.after);
+}
+
 /** A moved member orders the line but cannot hold up its rebuilt change. */
 export function waitingOn(
   change: BatchChange,
   changes: readonly BatchChange[],
   carried: ReadonlySet<string>,
-  closed: (id: string) => boolean,
+  closed: BaseClosed,
   heads: ReadonlyMap<string, string>,
 ) {
   const base = goesBehind(change, changes);
-  if (base !== undefined && !carried.has(base) && !closed(base)) return base;
+  if (base !== undefined && !carried.has(base) && !closed(base, change)) return base;
   return change.onBatch?.members.find(
     (member) =>
       member.taskId !== change.taskId &&
@@ -43,7 +71,7 @@ export function waitingOn(
 export function without(
   line: readonly BatchChange[],
   out: (change: BatchChange) => boolean,
-  closed: (taskId: string) => boolean,
+  closed: BaseClosed,
 ): BatchChange[] {
   const heads = new Map(line.map((change) => [change.taskId, change.head]));
   const going = new Set<string>();
@@ -63,7 +91,7 @@ export function without(
 export function freeOf(
   line: readonly BatchChange[],
   change: BatchChange,
-  closed: (taskId: string) => boolean,
+  closed: BaseClosed,
 ): BatchChange[] {
   // No version it comes back at is one a rebuilt change carries, so only `goesBehind` waits for it.
   const back = { ...change, head: "" };
@@ -78,30 +106,32 @@ export function freeOf(
  * The task a change in line waits behind when no batch can carry that task's work: the
  * change, or a change in line it goes behind (`goesBehind`), is built on that task's approved
  * version (`after`), and that task has no change in the line or the open batch, no batch merged
- * its change, and it has not closed. `via` names the changes in line between them, each built on
- * the next or stacked on its branch; `wait` is that task's own kept merge wait, where one stands.
+ * its change, and it still holds the change (`BaseClosed`). `via` names the changes in line
+ * between them, each built on the next or stacked on its branch; `wait` is that task's own kept
+ * merge wait, where one stands.
  */
 export type LineBehind = { taskId: string; via?: string[]; wait?: MergeWait };
 
 /**
  * The task out of the line a change in line waits behind (`LineBehind`), walking the tasks it
  * goes behind (`goesBehind`) through the line: `inTurn` holds a change until that task's change
- * is carried or that task closed, so a built-on task with no change in the line or the open batch holds
- * it, and every change behind it, until that task's change comes back. Undefined while the
- * walk reaches a closed task, the open batch, a task a batch merged, or a loop (`lineLoops`
- * names that). A merged task's receipt stands until its kept merge reads it and closes the task
- * (INF-14929): that close releases the change, so the task is not out of the line meanwhile.
+ * is carried or that task no longer holds it (`BaseClosed`), so a built-on task with no change in
+ * the line or the open batch holds it, and every change behind it, until that task's change comes
+ * back. Undefined while the walk reaches a task that no longer holds the change behind it, the
+ * open batch, a task a batch merged, or a loop (`lineLoops` names that). A merged task's receipt stands until
+ * its kept merge reads it and closes the task or leaves it open (INF-14929): that releases the
+ * change, so the task is not out of the line meanwhile.
  */
 export function lineBehind(
   record: BatchRecord,
   taskId: string,
-  closed: (taskId: string) => boolean = () => false,
+  closed: BaseClosed = () => false,
 ): LineBehind | undefined {
   const via: string[] = [];
   const seen = new Set([taskId]);
   for (let at = record.line.find((entry) => entry.taskId === taskId); at; ) {
     const base = goesBehind(at, record.line);
-    if (base === undefined || seen.has(base) || closed(base)) return undefined;
+    if (base === undefined || seen.has(base) || closed(base, at)) return undefined;
     if (record.open?.members.some((member) => member.taskId === base)) return undefined;
     const next = record.line.find((entry) => entry.taskId === base);
     if (!next) {

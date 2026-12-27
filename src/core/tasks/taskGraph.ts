@@ -747,7 +747,8 @@ export class TaskGraph {
    * whose outside action must follow work that merged ("A side-effect
    * task"), or of a task that combines others (`shape.merge_from`), whose
    * start reads only closed work (`mergeFromSources`). `among` keeps only
-   * that one wait: the part a started task was built on.
+   * that one wait: the part a started task was built on, whose approval may
+   * have ended since once the version under the task merged (`mergedUnder`).
    */
   private approvedPrerequisite(
     record: Pick<TaskRecord, "id" | "shape">,
@@ -778,7 +779,7 @@ export class TaskGraph {
         !needs.has(task.id) &&
         !TaskService.isClosed(task) &&
         task.delivery?.mergeAuthorization !== undefined &&
-        TaskGraph.approvedToMerge(task),
+        (TaskGraph.approvedToMerge(task) || (among !== undefined && this.mergedUnder(full))),
     );
     // Each candidate's chain is walked once; a single candidate needs no ranking.
     let best: { task: TaskRecord; carried: Set<string> } | undefined;
@@ -798,24 +799,33 @@ export class TaskGraph {
   }
 
   /**
-   * The unmerged parts under `base` that its own recorded base already
-   * holds: the part it was built on, the part that one was built on, and so
-   * on down, while each is live and approved to merge. A later part built
-   * on `base` carries their work too, and the batch line merges each one
-   * ahead of the part above it, so a wait on one of them neither holds that
-   * part's start nor its close. A part named in `needs` ends the walk.
+   * The live parts under `base` that its own recorded base already holds:
+   * the part it was built on, the part that one was built on, and so on down
+   * (`carriedUnder`). A later part built on `base` carries their work too,
+   * and the batch line merges each one ahead of the part above it, so a wait
+   * on one of them neither holds that part's start nor its close. A part
+   * named in `needs` ends the walk.
    */
   private carriedBy(base: TaskRecord, needs: ReadonlySet<string>): Set<string> {
     const carried = new Set<string>();
     let part = base;
     for (;;) {
-      const under = this.unmergedBuiltOn(part)?.task;
+      const under = this.carriedUnder(part);
       if (!under || under.id === base.id || carried.has(under.id) || needs.has(under.id)) break;
-      if (TaskService.isClosed(under) || !TaskGraph.approvedToMerge(under)) break;
       carried.add(under.id);
       part = under;
     }
     return carried;
+  }
+
+  /**
+   * The live part whose work a part started on it already holds: approved to
+   * merge, or still open after the merge that put that work in.
+   */
+  carriedUnder(part: Pick<TaskRecord, "shape">): TaskRecord | undefined {
+    const under = this.startedOn(part)?.task;
+    if (!under || TaskService.isClosed(under)) return undefined;
+    return TaskGraph.approvedToMerge(under) || this.mergedUnder(part) ? under : undefined;
   }
 
   private needsMerge(record: Pick<TaskRecord, "shape">): Set<string> {
@@ -851,7 +861,8 @@ export class TaskGraph {
    * merge, which spent the captain's approval. The merge's receipt names the
    * version that merged; without one, the newest version the approval
    * covered. Undefined for any other close, a done close without a merge
-   * included, and for live work.
+   * included, and for live work, whose merges its change's record keeps
+   * (`mergedUnder`).
    */
   static mergedAt(task: Pick<TaskRecord, "status" | "delivery">): string | undefined {
     const approval = task.delivery?.mergeAuthorization;
@@ -861,17 +872,37 @@ export class TaskGraph {
   }
 
   /**
+   * The merge that put in the approved version this task's working copy
+   * started on (`shape.built_on`): the version of its earlier part that
+   * merged, and the commit that landed it where the record names one. A
+   * merge that closed the earlier part answers from the approval it spent.
+   * One that left it open, whatever closed it later, answers from its
+   * change's record, since the next approval replaces the spent one; there a
+   * version pushed after the one that merged has not merged. Undefined until
+   * that merge, and for a task that started on none.
+   */
+  mergedUnder(
+    record: Pick<TaskRecord, "shape"> | undefined,
+  ): { head: string; sha?: string } | undefined {
+    const builtOn = this.startedOn(record);
+    if (!builtOn) return undefined;
+    const head = TaskGraph.mergedAt(builtOn.task);
+    if (!head) return this.writer.store.changes.mergeHolding(builtOn.task.id, builtOn.head);
+    const sha = builtOn.task.delivery?.mergeAuthorization?.receipt?.sha;
+    return { head, ...(sha ? { sha } : {}) };
+  }
+
+  /**
    * The approved version this task's working copy started on
-   * (`shape.built_on`), with its earlier part, while that part's work has
-   * not merged, whether the part is live or closed without a merge: what
-   * its place in the batch line goes by. Undefined once that work merged,
-   * or for a task that started on none.
+   * (`shape.built_on`), with its earlier part, while that version has not
+   * merged (`mergedUnder`), whether the part is live or closed without that
+   * merge: what its place in the batch line goes by. Undefined once that
+   * work merged, or for a task that started on none.
    */
   unmergedBuiltOn(
     record: Pick<TaskRecord, "shape"> | undefined,
   ): { task: TaskRecord; branch: string; head: string } | undefined {
-    const builtOn = this.startedOn(record);
-    return builtOn && TaskGraph.mergedAt(builtOn.task) === undefined ? builtOn : undefined;
+    return this.mergedUnder(record) ? undefined : this.startedOn(record);
   }
 
   /**
@@ -963,11 +994,11 @@ export class TaskGraph {
    * on, so the batch line holds its merge behind it. Read once per task.
    */
   private answeredByApproval(id: string, blockers: readonly TaskRecord[]): Set<string> {
-    // Only an approved wait can be answered: the common case reads nothing more.
-    if (!blockers.some((blocker) => TaskGraph.approvedToMerge(blocker))) return new Set();
+    // Only a wait approved at some time can be answered: the common case reads nothing more.
+    if (!blockers.some((blocker) => blocker.delivery?.mergeAuthorization)) return new Set();
     const record = this.writer.store.get(id);
     if (!record) return new Set();
-    const builtOn = record.status === "open" ? undefined : this.unmergedBuiltOn(record)?.task;
+    const builtOn = record.status === "open" ? undefined : this.startedOn(record)?.task;
     if (record.status !== "open" && !builtOn) return new Set();
     const base = this.approvedPrerequisite(record, builtOn);
     return base ? new Set([base.task.id, ...base.carried]) : new Set();

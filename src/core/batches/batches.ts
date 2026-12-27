@@ -113,7 +113,7 @@ import {
   withBases,
   withdraw,
 } from "./line";
-import { behindNoteWords } from "./lineBehind";
+import { baseClosed, behindNoteWords } from "./lineBehind";
 import { BatchMerges, memberName } from "./merge";
 import { BATCH_NO_CHECKS_WAKE_MS, batchRunsNoChecks, noneStartedOn } from "./noChecks";
 import { BatchPractice, type BatchPracticeSnapshot } from "./practice";
@@ -560,7 +560,7 @@ export class Batches {
    * A loop's changes are named by key here, so every word built from it names them alike.
    */
   standing(repoId: string, taskId: string, head: string): Standing | undefined {
-    const place = standing(this.record(repoId), taskId, head, (id) => !this.options.live(id));
+    const place = standing(this.record(repoId), taskId, head, baseClosed(this.options));
     if (place?.state !== "waiting") return place;
     const name = (id: string) => this.options.name?.(id) ?? id;
     if (place.behind) {
@@ -1475,11 +1475,11 @@ export class Batches {
     const heldBack = (change: BatchChange) =>
       holdBack.some((entry) => entry.taskId === change.taskId && entry.head === change.head);
     // Held back before the line is ordered: a change built on one of them waits with it.
-    // A change waits for its base while that task is live; once it closed, merged or not, the combine decides.
+    // A change waits for its base while that task still holds it (`BaseClosed`); then the combine decides.
     const changes = carried(
       { ...record, line: record.line.filter((change) => !heldBack(change)) },
       join === "retry" ? "fixes" : join,
-      (taskId) => !this.options.live(taskId),
+      baseClosed(this.options),
     );
     if (changes.length === 0)
       return record.open ? this.merges.abandon(repo, record, forge) : record;

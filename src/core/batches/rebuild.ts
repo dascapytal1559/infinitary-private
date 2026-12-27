@@ -27,6 +27,7 @@ import {
   toldPractice,
   toldRebuild,
 } from "./line";
+import { baseMerged } from "./lineBehind";
 import { BATCH_WORDS } from "./words";
 
 /**
@@ -234,7 +235,7 @@ export class BatchRebuilds {
       // A fix, a stacked change and a part built on another's version that has not merged each
       // have their own place; the combine judges them. Once that part merged, the part's own
       // difference from it is tried, as the combine carries it (INF-6854).
-      const merged = change.after ? this.mergedBase(record, change.after) : undefined;
+      const merged = this.mergedBase(record, change);
       // An older approved boundary needs the receipt-based combine, not a whole-branch clash probe.
       if (
         isFix ||
@@ -388,7 +389,7 @@ export class BatchRebuilds {
       !same &&
       approval &&
       candidate?.admission?.parent &&
-      before.merged &&
+      (before.merged ?? before.mergedBase?.head) &&
       before.mergedBase?.landed
     ) {
       const forge = options.forgeFor?.(repo);
@@ -536,10 +537,14 @@ export class BatchRebuilds {
     this.host.options.settle([left.taskId]);
   }
 
-  /** The version of `taskId` that merged, while no open batch carries it. */
-  private mergedBase(record: BatchRecord, taskId: string): string | undefined {
-    if (record.open?.members.some((member) => member.taskId === taskId)) return undefined;
-    return this.host.options.merged?.(taskId);
+  /**
+   * The version of the task `change` was built on that merged, while no open batch still carries
+   * that version. A task its merge left open may have its next version in the open batch.
+   */
+  private mergedBase(record: BatchRecord, change: BatchChange): string | undefined {
+    const open = record.open?.members.some((member) => member.taskId === change.after);
+    if (open && !this.host.options.mergedBase?.(change)?.head) return undefined;
+    return baseMerged(this.host.options, change);
   }
 
   /**
@@ -641,7 +646,7 @@ export class BatchRebuilds {
    */
   private practiceJudges(record: BatchRecord, change: BatchChange): boolean {
     if (!this.host.options.practice || rebuildStands(record, change)) return false;
-    if (change.after && !this.mergedBase(record, change.after)) return false;
+    if (change.after && !this.mergedBase(record, change)) return false;
     return (change.onBatch?.members ?? []).some(
       (carried) =>
         carried.taskId !== change.taskId &&

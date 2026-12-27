@@ -14,7 +14,7 @@ export type StackDisposition = "carry" | "wait" | "recover" | "rebuild";
 export type PracticeReads = {
   replay: (child: BatchChange, parent: BatchChange) => StackReplay | undefined;
   approved: (change: BatchChange) => boolean;
-  merged: (task: string) => string | undefined;
+  merged: (change: BatchChange) => string | undefined;
 };
 
 const entriesOf = (record: BatchRecord): BatchChange[] => [
@@ -60,7 +60,7 @@ export function practiceChangeKey(
     c.branch,
     c.base,
     c.after,
-    c.after && merged(c.after),
+    merged(c),
     c.heldBase,
     c.fork,
     c.admission,
