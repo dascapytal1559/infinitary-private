@@ -1,5 +1,6 @@
 import * as m from "@shared/i18n/messages.generated";
 import { frameMountUrl } from "@shared/plugins/frameDocument";
+import { flushSync } from "react-dom";
 import { expect, test } from "vitest";
 import { userEvent } from "vitest/browser";
 import { panelRail } from "../../src/renderer/src/plugins/panelRail";
@@ -50,18 +51,21 @@ test("command search opens on the commands that can run, and words find the rest
   expect(row("cards.next")).toBeNull();
   expect(row("focus.main-message")).not.toBeNull();
 
+  // Each panel's answer is drawn and read in one step: the window is still loading,
+  // and a redraw for anything else would bring the row in without the answer's help.
   // Section: Find a task waits for the Tasks panel, and appears once the panel says it shows.
   expect(row("panel:now/board")).not.toBeNull();
   expect(row("panel:now/find")).toBeNull();
-  panelRail.show("now", true, true);
-  await expect.poll(() => row("panel:now/find")).not.toBeNull();
-  panelRail.show("now", false, true);
-  await expect.poll(() => row("panel:now/find")).toBeNull();
+  flushSync(() => panelRail.show("now", true, true));
+  expect(row("panel:now/find")).not.toBeNull();
+  flushSync(() => panelRail.show("now", false, true));
+  expect(row("panel:now/find")).toBeNull();
 
   // Section: Find a note appears once the Notes panel's own rule holds.
   expect(row("panel:notes/find")).toBeNull();
-  bridge.push("inf:plugins:personal", { extensions: [{ ...WAITING_NOTES, present: true }] });
-  await expect.poll(() => row("panel:notes/find")).not.toBeNull();
+  const shows = { extensions: [{ ...WAITING_NOTES, present: true }] };
+  flushSync(() => bridge.push("inf:plugins:personal", shows));
+  expect(row("panel:notes/find")).not.toBeNull();
 
   // Section: its words find the card command, with its reason.
   await userEvent.fill(field, m.commandCardsNext());
