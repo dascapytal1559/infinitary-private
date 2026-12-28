@@ -12,6 +12,7 @@ import { atUtilityQos } from "../utilityQos";
 import { fetchFailureKind } from "./fetchFailure";
 import {
   GitCleanups,
+  gitCleansUpIn,
   ONLY_WORKTREE_PRUNING,
   packLeftLooseObjects,
   WITHOUT_WORKTREE_PRUNING,
@@ -134,7 +135,7 @@ const cleanups = new GitCleanups({
       {},
     );
     // Git reads this setting only where a command of its own starts the cleanup.
-    if (wanted === "false") return;
+    if (wanted === "false" || (await gitCleansUpIn(gitFolder))) return;
     // Before git 2.47 the cleanup puts itself in the background unless told not to, and says nothing of how it ended.
     const maintain = async (only: readonly string[]) => {
       const run = () =>

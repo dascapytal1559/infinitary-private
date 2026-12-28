@@ -41,14 +41,19 @@ function runAsChild(command: string): Promise<string> {
 }
 
 describe("withTaskShell (a session's own shell over the host's)", () => {
-  it("adds its variables and puts its folders first on the search path, once each", () => {
+  it("adds its variables, puts its folders first on the search path once each, and keeps git's settings", () => {
     const env = withTaskShell(
-      { PATH: "/app/axi-bin:/usr/bin:/bin", HOME: "/Users/sam" },
+      {
+        PATH: "/app/axi-bin:/usr/bin:/bin",
+        HOME: "/Users/sam",
+        GIT_CONFIG_PARAMETERS: "'core.editor=vim'",
+      },
       { env: { INFINITARY_AXI_KEY: "/channel/t1.key" }, path: ["/app/axi-bin"] },
     );
     expect(env).toEqual({
       PATH: "/app/axi-bin:/usr/bin:/bin",
       HOME: "/Users/sam",
+      GIT_CONFIG_PARAMETERS: "'core.editor=vim' 'maintenance.auto=false'",
       INFINITARY_AXI_KEY: "/channel/t1.key",
     });
     expect(withTaskShell({ PATH: "/usr/bin" }, undefined)).toEqual({ PATH: "/usr/bin" });

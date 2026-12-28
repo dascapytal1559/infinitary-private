@@ -1,4 +1,4 @@
-import { readdir } from "node:fs/promises";
+import { readdir, stat } from "node:fs/promises";
 import { join } from "node:path";
 
 const HOUR_MS = 60 * 60 * 1000;
@@ -26,6 +26,7 @@ const LONGEST_WAIT_MS = 24 * HOUR_MS;
  * A project is named by its git folder, which all its working copies share.
  * A cleanup asked for while that project's last still runs, or too soon after
  * one that failed, is let go: the project's next fetch asks again. So is one
+ * asked for while another git cleans up there (`gitCleansUpIn`), and one
  * asked for while the cleanups are held (`hold`), when no other command the
  * app runs starts git's own either (`runGit` in `git.ts`).
  */
@@ -109,6 +110,42 @@ export const WITHOUT_WORKTREE_PRUNING: readonly string[] = disabled(PRUNING_TASK
 export const ONLY_WORKTREE_PRUNING: readonly string[] = disabled(OTHER_TASKS);
 
 /**
+ * What git keeps in a repository's folder while it cleans up there: the first
+ * is `git gc`'s own, the second `git maintenance run`'s around any cleanup it starts.
+ */
+const CLEANUP_LOCKS = ["gc.pid", "objects/maintenance.lock"];
+
+/** A pack a running repack has finished and not yet named: read as any other pack, and deleted if the repack is ended. */
+const UNNAMED_PACK = /^\.tmp-.*\.idx$/;
+
+/** The age at which `git gc` takes such a file as left by a cleanup that died. */
+const CLEANUP_LEFT_MS = 12 * 60 * 60 * 1000;
+
+/**
+ * Whether git cleans up or repacks in this repository now, whoever started
+ * it. No second git may remove a loose object meanwhile: git counts one as
+ * packed once a repack's unnamed pack holds it, and ending that repack, as a
+ * task's close does, deletes the pack and so the last copy (INF-1298). A
+ * repack someone runs by hand takes no lock, so its pack is looked for too.
+ */
+export async function gitCleansUpIn(gitFolder: string): Promise<boolean> {
+  const packs = await readdir(join(gitFolder, "objects/pack")).catch((): string[] => []);
+  const marks = [
+    ...CLEANUP_LOCKS,
+    ...packs.filter((name) => UNNAMED_PACK.test(name)).map((name) => `objects/pack/${name}`),
+  ];
+  const fresh = await Promise.all(
+    marks.map((mark) =>
+      stat(join(gitFolder, mark)).then(
+        ({ mtimeMs }) => Date.now() - mtimeMs < CLEANUP_LEFT_MS,
+        () => false,
+      ),
+    ),
+  );
+  return fresh.includes(true);
+}
+
+/**
  * Git's own test for too many loose objects (`too_many_loose_objects` in its
  * `builtin/gc.c`): one of the 256 folders stands for them all, and `limit` is
  * its `gc.auto`, where 0 or less turns the test off.
@@ -126,9 +163,10 @@ export async function tooManyLooseObjects(gitFolder: string, limit: number): Pro
  * limit, each cleanup ends well, changes nothing, and is due again at the
  * next fetch (INF-17710). Git's own day-long wait for this case is noted only
  * by a cleanup git itself puts in the background, never by one the app or
- * `git maintenance` runs. Packing keeps every object: the second command
+ * `git maintenance` runs. Packing keeps every object: the second run
  * removes only loose copies a pack holds, and the old ones go when git next
- * repacks the whole project.
+ * repacks the whole project. It is the same task again, never `git
+ * prune-packed`, which removes them without git's cleanup lock.
  */
 export async function packLeftLooseObjects(
   gitFolder: string,
@@ -136,6 +174,8 @@ export async function packLeftLooseObjects(
 ): Promise<void> {
   const limit = Number(await run(["config", "--type=int", "--default=6700", "--get", "gc.auto"]));
   if (!(await tooManyLooseObjects(gitFolder, limit))) return;
-  await run(["maintenance", "run", "--task=loose-objects", "--quiet"]);
-  await run(["prune-packed", "--quiet"]);
+  for (let pass = 0; pass < 2; pass += 1) {
+    if (await gitCleansUpIn(gitFolder)) return;
+    await run(["maintenance", "run", "--task=loose-objects", "--quiet"]);
+  }
 }

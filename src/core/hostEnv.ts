@@ -535,7 +535,12 @@ export const SHELL_ID_ENV = "INFINITARY_SHELL_ID";
 
 /**
  * An environment with a session's shell laid over it (`SessionSpec.shell`):
- * its variables, and its folders first on the search path.
+ * its variables, its folders first on the search path, and a git that starts
+ * no cleanup of its own. Git leaves one running in the task's working copy
+ * after a commit, and the task's close would end it midway
+ * (`tasks/leftoverPrograms.ts`), so only the app cleans a project up
+ * (`workspace/gitCleanup.ts`). Added at the end, it leaves the settings
+ * before it as each start reads them.
  */
 export function withTaskShell(
   env: NodeJS.ProcessEnv,
@@ -545,7 +550,13 @@ export function withTaskShell(
   const rest = (env.PATH ?? "")
     .split(delimiter)
     .filter((entry) => entry && !shell.path.includes(entry));
-  return { ...env, ...shell.env, PATH: [...shell.path, ...rest].join(delimiter) };
+  const settings = [env.GIT_CONFIG_PARAMETERS, configEntry("maintenance.auto", "false")];
+  return {
+    ...env,
+    GIT_CONFIG_PARAMETERS: settings.filter(Boolean).join(" "),
+    ...shell.env,
+    PATH: [...shell.path, ...rest].join(delimiter),
+  };
 }
 
 /**
