@@ -5,10 +5,10 @@ import { taskStatusLabel, taskStatusOf } from "@shared/taskPresentation";
 import { describe, expect, it } from "vitest";
 import { seedDelivery } from "../../../tests/helpers/taskDelivery";
 import { openInMemoryDatabase } from "../storage/db";
+import { heldRecord } from "./heldRecord";
 import { seedTask } from "./seedTask";
 import { TaskProtocol } from "./taskProtocol";
 import { TaskService } from "./taskService";
-import { heldRecord } from "./heldRecord";
 import { taskWaitsOf } from "./taskWaits";
 
 // INF-2197 item 3 / INF-2215: all standing waits, no inferred deadlines or historical declarations.
