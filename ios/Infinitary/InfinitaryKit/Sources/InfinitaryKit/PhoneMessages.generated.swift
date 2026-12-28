@@ -1055,13 +1055,6 @@ public enum PhoneMessages {
     public static func `cardKnowledgeConceptRef`(`id`: String, `title`: String) -> String { PhoneWords.format("cardKnowledgeConceptRef", [`id`, `title`]) }
     public static func `cardKnowledgeFindingRef`(`id`: String, `title`: String) -> String { PhoneWords.format("cardKnowledgeFindingRef", [`id`, `title`]) }
     public static func `cardKnowledgeRetired`() -> String { PhoneWords.format("cardKnowledgeRetired", []) }
-    public static func `cardLandedAsked`(`count`: String) -> String { PhoneWords.format("cardLandedAsked", [`count`]) }
-    public static func `cardLandedClears`(`count`: Int) -> String { PhoneWords.format("cardLandedClears", [`count`]) }
-    public static func `cardLandedHow`() -> String { PhoneWords.format("cardLandedHow", []) }
-    public static func `cardLandedMeta`() -> String { PhoneWords.format("cardLandedMeta", []) }
-    public static func `cardLandedTitle`(`count`: Int, `time`: String) -> String { PhoneWords.format("cardLandedTitle", [`count`, `time`]) }
-    public static func `cardLandedUpkeep`(`count`: String) -> String { PhoneWords.format("cardLandedUpkeep", [`count`]) }
-    public static func `cardLandedWhileYouRead`() -> String { PhoneWords.format("cardLandedWhileYouRead", []) }
     public static func `cardLastPartBacklog`() -> String { PhoneWords.format("cardLastPartBacklog", []) }
     public static func `cardLastPartDone`(`count`: Int) -> String { PhoneWords.format("cardLastPartDone", [`count`]) }
     public static func `cardLastPartDropped`(`count`: Int) -> String { PhoneWords.format("cardLastPartDropped", [`count`]) }

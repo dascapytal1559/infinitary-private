@@ -479,29 +479,6 @@
   "cardKnowledgeConceptRef": "مفهوم {id}: {title}",
   "cardKnowledgeFindingRef": "نتيجة {id}: {title}",
   "cardKnowledgeRetired": "مُستبعَد",
-  "cardLandedAsked": "ما طلبته · {count}",
-  "cardLandedClears": {
-    "plural": "count",
-    "zero": "لا شيء فوق الخط",
-    "one": "«فهمت» يزيل التغيير الذي فوق الخط",
-    "two": "«فهمت» يزيل التغييرين اللذين فوق الخط",
-    "few": "«فهمت» يزيل {count} تغييرات فوق الخط",
-    "many": "«فهمت» يزيل {count} تغييرًا فوق الخط",
-    "other": "«فهمت» يزيل {count} تغيير فوق الخط"
-  },
-  "cardLandedHow": "اضغط على تغيير لقراءة قصته.",
-  "cardLandedMeta": "تغييرات مدموجة",
-  "cardLandedTitle": {
-    "plural": "count",
-    "zero": "لم يُدمج أي تغيير تلقائيًا منذ {time}",
-    "one": "دُمج تغيير واحد تلقائيًا في {time}",
-    "two": "دُمج تغييران تلقائيًا منذ {time}",
-    "few": "دُمجت {count} تغييرات تلقائيًا منذ {time}",
-    "many": "دُمج {count} تغييرًا تلقائيًا منذ {time}",
-    "other": "دُمج {count} تغيير تلقائيًا منذ {time}"
-  },
-  "cardLandedUpkeep": "صيانة بدأها الطاقم · {count}",
-  "cardLandedWhileYouRead": "دُمج أثناء قراءتك · يبقى للمرة القادمة",
   "cardLastPartBacklog": "في مهامك المؤجلة",
   "cardLastPartDone": {
     "plural": "count",

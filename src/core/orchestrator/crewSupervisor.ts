@@ -65,7 +65,6 @@ import { InPlaceWork } from "./inPlaceWork";
 import { TaskIntake } from "./intake";
 import { IntegrationAsks } from "./integrationAsks";
 import { boundJob, crewJob } from "./jobWakes";
-import { isLandedCard } from "./landedCard";
 import { mergeHold, standingAuthorization } from "./mergeAuthorization";
 import { MergeDirections } from "./mergeDirections";
 import { approvalOwner } from "./mergeIssuerWords";
@@ -488,7 +487,6 @@ export class CrewSupervisor {
           this.now(),
         ),
       mergedLine: (card) => this.storyNotes.mergedLineOf(card),
-      landedAt: (card) => this.storyNotes.landedAt(card),
       otherChangeOpen: (taskId) => this.storyNotes.otherChangeOpen(taskId),
       followupNotice: (taskId) => this.settleFacts.followupNotice(taskId),
       choiceUnheard: (card) => {
@@ -1715,11 +1713,6 @@ export class CrewSupervisor {
     // would keep Done from closing its task. Files that cannot follow refuse the press first.
     const refused = card && words && this.cardActions.notePressRefusal(card, words);
     if (refused) throw refused;
-    if (card && isLandedCard(card.id) && this.cards.has(card.id)) {
-      this.cards.landed.press(card, submission, (note) => this.cardActions.tellCardClosed(note));
-      if (words) this.cardActions.replyWithNotePress(card, words, false);
-      return;
-    }
     // Words left on an answer whose Done closes its task go to the first mate.
     const closesTask = card !== undefined && this.cards.doneClosesTask(card);
     const pressed = card ? this.cards.pressNote(card, submission) : undefined;

@@ -1049,13 +1049,6 @@ cardIntegrationAskAccount	account
 cardKnowledgeConceptRef	id,title	
 cardKnowledgeFindingRef	id,title	
 cardKnowledgeRetired		
-cardLandedAsked	count	
-cardLandedClears	count	count
-cardLandedHow		
-cardLandedMeta		
-cardLandedTitle	count,time	count
-cardLandedUpkeep	count	
-cardLandedWhileYouRead		
 cardLastPartBacklog		
 cardLastPartDone	count	count
 cardLastPartDropped	count	count

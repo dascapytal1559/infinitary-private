@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "fork-merged-changes-card-removed",
+      "kind": "removal",
+      "title": "Merged changes on one card",
+      "body": "The one card listing changes that merged on their own is gone: each such change leaves its own note again, and Show a note when work merges on its own on a project's page turns those notes off.",
+      "area": "fork",
+      "noPicture": "A fork build's note shows no pictures.",
+      "noDocsSite": "This fork publishes no help site.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

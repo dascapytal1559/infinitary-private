@@ -993,11 +993,6 @@
 "cardKnowledgeConceptRef" = "Pojem %1$@: %2$@";
 "cardKnowledgeFindingRef" = "Zjištění %1$@: %2$@";
 "cardKnowledgeRetired" = "Vyřazeno";
-"cardLandedAsked" = "Požádali jste o · %1$@";
-"cardLandedHow" = "Příběh si přečtete stisknutím změny.";
-"cardLandedMeta" = "Sloučené změny";
-"cardLandedUpkeep" = "Údržba, kterou posádka spustila · %1$@";
-"cardLandedWhileYouRead" = "Sloučeno, zatímco jste četli · zůstane i příště";
 "cardLastPartBacklog" = "Ve vašem backlogu";
 "cardLastPartKeep" = "Nechat čekat";
 "cardLastPartOpen" = "Úkol %2$@ je poslední otevřenou částí úkolu %1$@.";

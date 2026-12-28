@@ -1338,23 +1338,6 @@
     <string name="cardKnowledgeConceptRef">Pojem %1$s: %2$s</string>
     <string name="cardKnowledgeFindingRef">Zjištění %1$s: %2$s</string>
     <string name="cardKnowledgeRetired">Vyřazeno</string>
-    <string name="cardLandedAsked">Požádali jste o · %1$s</string>
-    <plurals name="cardLandedClears">
-        <item quantity="one">Rozumím odstraní 1 nad čarou</item>
-        <item quantity="few">Rozumím odstraní %1$s nad čarou</item>
-        <item quantity="many">Rozumím odstraní %1$s nad čarou</item>
-        <item quantity="other">Rozumím odstraní %1$s nad čarou</item>
-    </plurals>
-    <string name="cardLandedHow">Příběh si přečtete stisknutím změny.</string>
-    <string name="cardLandedMeta">Sloučené změny</string>
-    <plurals name="cardLandedTitle">
-        <item quantity="one">1 změna sama sloučena v %2$s</item>
-        <item quantity="few">%1$s změny samy sloučeny od %2$s</item>
-        <item quantity="many">%1$s změny samy sloučeno od %2$s</item>
-        <item quantity="other">%1$s změn samo sloučeno od %2$s</item>
-    </plurals>
-    <string name="cardLandedUpkeep">Údržba, kterou posádka spustila · %1$s</string>
-    <string name="cardLandedWhileYouRead">Sloučeno, zatímco jste četli · zůstane i příště</string>
     <string name="cardLastPartBacklog">Ve vašem backlogu</string>
     <plurals name="cardLastPartDone">
         <item quantity="one">%1$s další část hotová</item>

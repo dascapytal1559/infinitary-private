@@ -50,7 +50,6 @@ import { TaskService } from "../tasks/taskService";
 import { seedProject } from "../workspace/seedProject";
 import { CrewFacts } from "./crewFacts";
 import type { CrewmateSpec } from "./crewSession";
-import { isLandedCard } from "./landedCard";
 import { MERGES_NEXT_WORDS, mergedWords, pendingMergeLine } from "./settleWords";
 
 fakeCrewTimersEachTest();
@@ -91,12 +90,6 @@ function answering(answers: string[]): NonNullable<SetupExtras["mergeDecision"]>
     directions: () => [LOCAL_MERGES],
   });
 }
-
-/**
- * The open cards less the Landed card, which draws a note that merged on its
- * own in its place (INF-671) and so is no second card of the task.
- */
-const besideLanded = (cards: Card[]) => cards.filter((card) => !isLandedCard(card.id));
 
 /** A saved story for a local-only project's change, the merge card's body. */
 const LOCAL_STORY: ChangePresentation = {
@@ -372,7 +365,7 @@ describe("a crewmate's published story shows on a note and merges from its card"
     expect(onStage(shown)).toBe(true);
     expect(shown.body).toContain(mergedWords("", true).trim());
     expect(shown.body).not.toContain(MERGES_NEXT_WORDS);
-    expect(besideLanded(supervisor.cards.snapshot())).toHaveLength(1);
+    expect(supervisor.cards.snapshot()).toHaveLength(1);
     expect(
       tasks
         .timeline(taskId)
@@ -545,7 +538,7 @@ describe("a crewmate's published story shows on a note and merges from its card"
           .timeline(taskId)
           .filter((event) => event.kind === "card_raised" && event.ref === shown.id),
       ).toHaveLength(1);
-      const others = besideLanded(supervisor.cards.snapshot()).filter(
+      const others = supervisor.cards.snapshot().filter(
         (card) => card.id !== shown.id,
       );
       expect(others.map((card) => card.id)).toEqual(pick ? [] : [answerCard]);
@@ -586,7 +579,7 @@ describe("a crewmate's published story shows on a note and merges from its card"
     const shownWords = shown.body.replace(new RegExp(` ${SAID_MARK}="[^"]*"`, "g"), "");
     expect(shownWords.split(SENTENCE)).toHaveLength(2);
     expect(
-      besideLanded(supervisor.cards.snapshot()).filter((card) => card.id !== shown.id),
+      supervisor.cards.snapshot().filter((card) => card.id !== shown.id),
     ).toEqual([]);
   });
 
@@ -933,47 +926,6 @@ describe("a crewmate's published story shows on a note and merges from its card"
     expect(mergeLineOf(shown)).toContain(mergedWords("", false).trim());
     expect(mergeLineOf(shown)).not.toContain(mergedWords("", true).trim());
   });
-
-  // INF-671's design, the captain's pick ("build it here"): a change that
-  // merged on its own is a line on the Landed card in its note's place,
-  // and a merge the captain's own click sent keeps its note's own card.
-  it.each([
-    ["merged on its own", undefined, true],
-    ["a merge the captain's click sent", "captain" as const, false],
-  ])(
-    "draws a story note as a Landed card line only for a change that merged on its own: %s (INF-671)",
-    async (_label, by, line) => {
-      const { supervisor, tasks, taskId, note } = await heldStoryNote();
-      const head = "5ca2d466ee21f9733827383f23df81f3874e0d10";
-      const held = supervisor.settling.locks.claim(taskId, "merge-pr");
-      tasks.delivery.recordPermissionRecords(taskId, {
-        mergeReviews: [
-          {
-            id: "review-1",
-            kind: "github" as const,
-            host: "github.com",
-            owner: "octo",
-            name: "meter",
-            number: 1,
-            headSha: head,
-            base: "main",
-            branch: tasks.get(taskId)?.branch ?? "",
-            method: "squash" as const,
-            title: "The upload survives restart",
-            at: Date.now(),
-            receipt: { head, at: Date.now() + 1, ...(by ? { by } : {}) },
-          },
-        ],
-      });
-      held.release();
-      const shown = note() as Card;
-      expect(onStage(shown)).toBe(true);
-      const stack = supervisor.cards.ended.stack();
-      const landed = stack.find((card) => isLandedCard(card.id));
-      expect(stack.map((card) => card.id)).toEqual([line ? landed?.id : shown.id]);
-      if (line) expect(landed?.body).toContain(`data-landed-line="${shown.id}"`);
-    },
-  );
 
   // INF-2490, the captain's q8 "include first-mate-merge": the first mate's
   // merge card on a task with a published story passes the gate a crewmate's
