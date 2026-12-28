@@ -1,16 +1,19 @@
-import { execFileSync } from "node:child_process";
+import { execFileSync, spawn } from "node:child_process";
+import { createHash } from "node:crypto";
 import {
   existsSync,
   mkdirSync,
   readdirSync,
   readFileSync,
   realpathSync,
+  rmSync,
   utimesSync,
   writeFileSync,
 } from "node:fs";
 import { dirname, join } from "node:path";
 import { afterEach, beforeEach, expect, it, onTestFinished, vi } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
+import { hostEnv, withTaskShell } from "../hostEnv";
 import { APP_GIT_IDENTITY, cleanupsSettled, git, holdCleanups, withWorktreeFiles } from "./git";
 import { tooManyLooseObjects } from "./gitCleanup";
 
@@ -304,4 +307,112 @@ it("does not clean up again at the next fetch when only objects nothing names ar
   expect(collected()).toBe(1);
   expect(byHand(project, "cat-file", "-p", versions[0] ?? "")).toBe("unnamed 0");
   expect(byHand(project, "cat-file", "-p", versions[1_499] ?? "")).toBe("unnamed 1499");
+});
+
+/** Two file versions whose loose objects git keeps in the folder it counts, `objects/17`. */
+const looseInFolder17 = (): string[] =>
+  Array.from({ length: 1_500 }, (_, at) => `unnamed ${at}`)
+    .filter((text) =>
+      createHash("sha1").update(`blob ${text.length}\0${text}`).digest("hex").startsWith("17"),
+    )
+    .slice(0, 2);
+
+// INF-1298: a commit in a task's copy started git's cleanup, and the app's own after
+// a fetch removed the loose copies of what that one held only in a pack it had not
+// named yet. The task closed, which ended the first one, and git deleted that pack:
+// main could not be read, and work no other computer held would have been lost.
+it.each([
+  {
+    by: "cleanup a commit started",
+    args: [...APP_GIT_IDENTITY, "commit", "--quiet", "--allow-empty", "-m", "next"],
+    packLimit: "1",
+  },
+  { by: "git gc run by hand", args: ["gc", "--quiet"], packLimit: "1" },
+  {
+    // It takes no lock. Below the pack limit the app's cleanup packs only what no pack holds.
+    by: "git repack run by hand",
+    args: ["repack", "-d", "-l", "--quiet", "--cruft", "--cruft-expiration=2.weeks.ago"],
+    packLimit: "50",
+  },
+])(
+  "keeps all a branch names when $by is ended after a fetch",
+  async ({ args, packLimit }) => {
+    const project = projectDueForCleanup();
+    const root = dirname(project);
+    byHand(project, "config", "gc.autoPackLimit", packLimit);
+    byHand(project, "config", "gc.auto", "1");
+    for (const [at, text] of looseInFolder17().entries()) {
+      writeFileSync(join(root, `version-${at}`), text);
+      const id = byHand(project, "hash-object", "-w", `../version-${at}`);
+      // Git asks the hook below only about an object old enough to delete.
+      const monthAgo = new Date(Date.now() - 30 * DAY_MS);
+      utimesSync(join(project, ".git/objects/17", id.slice(2)), monthAgo, monthAgo);
+    }
+    expect(await tooManyLooseObjects(join(project, ".git"), 1)).toBe(true);
+    writeFileSync(join(project, "work"), "never pushed");
+    byHand(project, "add", "work");
+    byHand(project, "commit", "--quiet", "-m", "never pushed");
+    const named = byHand(project, "rev-list", "--objects", "--no-object-names", "main");
+
+    // Stops the other git where its first pack is whole and has no name yet.
+    const [hook, reached] = [join(root, "hook"), join(root, "reached")];
+    writeFileSync(
+      hook,
+      `#!/bin/sh
+[ -e "${reached}" ] && exit 0
+ps -o pgid= -p $$ > "${reached}.part" && mv "${reached}.part" "${reached}"
+while [ -e "${hook}" ]; do sleep 0.02; done
+`,
+      { mode: 0o755 },
+    );
+    onTestFinished(() => rmSync(hook));
+    byHand(project, "config", "gc.recentObjectsHook", hook);
+    const other = spawn("git", ["-C", project, ...args], {
+      detached: true,
+      stdio: "ignore",
+      env: { ...process.env, GIT_TRACE2_EVENT: "0", GIT_CONFIG_PARAMETERS: "" },
+    });
+    const ended = new Promise((done) => other.once("close", done));
+    await vi.waitFor(() => expect(existsSync(reached)).toBe(true), {
+      timeout: 10_000,
+      interval: 20,
+    });
+
+    await fetched(project);
+    await cleanupsSettled();
+
+    // As a task's close ends each program that still works in its copy.
+    const group = -Number(readFileSync(reached, "utf8"));
+    process.kill(group, "SIGTERM");
+    await ended;
+    await vi.waitFor(() => expect(() => process.kill(group, 0)).toThrow("ESRCH"), { interval: 20 });
+    const left = execFileSync("git", ["-C", project, "cat-file", "--batch-check"], {
+      encoding: "utf8",
+      input: named,
+      env: { ...process.env, GIT_TRACE2_EVENT: "0" },
+    });
+    expect(left.split("\n").filter((line) => line.endsWith("missing"))).toEqual([]);
+  },
+  20_000,
+);
+
+it("starts none from a commit in a task's shell, which its close would end midway", () => {
+  // A crewmate's own run of this test already carries the setting.
+  vi.stubEnv("GIT_CONFIG_PARAMETERS", undefined);
+  const project = projectDueForCleanup();
+  byHand(project, "merge", "--quiet", "--ff-only", "refs/remotes/origin/main");
+  const commit = (env: NodeJS.ProcessEnv) =>
+    execFileSync(
+      "git",
+      [
+        ...["-C", project, "-c", "gc.autoDetach=false", "-c", "maintenance.autoDetach=false"],
+        ...[...APP_GIT_IDENTITY, "commit", "--quiet", "--allow-empty", "-m", "work"],
+      ],
+      { env },
+    );
+  commit(withTaskShell(hostEnv(), { env: {}, path: [] }));
+  expect(cleanups()).toEqual([]);
+  expect(packs(project)).toBe(2);
+  commit(hostEnv());
+  expect(cleanups()).toHaveLength(1);
 });

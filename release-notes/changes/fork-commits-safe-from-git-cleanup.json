@@ -1,0 +1,17 @@
+{
+  "entries": [
+    {
+      "id": "fork-commits-safe-from-git-cleanup",
+      "kind": "fix",
+      "title": "Commits safe from git's cleanup",
+      "body": "Closing a task while git tidies the project can no longer make commits on your branches unreadable.",
+      "area": "fork",
+      "noPicture": "A fork build's note shows no pictures.",
+      "noDocsSite": "This fork publishes no help site.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

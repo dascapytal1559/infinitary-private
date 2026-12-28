@@ -37,6 +37,12 @@ The working copy's retirement and the temporary folder's removal (`TaskTempFiles
    A stop that failed or did not finish, or a program that survived, makes the line news, and `leftoversKept` reads them back for later work.
    New reports also retain their computer (`leftoversComputerId`, null for this computer) and whether they left an unresolved outcome (`leftoversUnresolved`), so memory pressure can seek those reports without reading the closed history.
 
+A crewmate's own commits leave no cleanup of git's behind for a close to end:
+git in a task's shell and hooks starts none (`withTaskShell` in `src/core/hostEnv.ts`),
+and the app cleans the project up after its own fetches and merges.
+Ending a repack is safe only while the loose copies of what it packs are still there,
+so the app's cleanup removes none while another git cleans up or repacks in the project (`gitCleansUpIn` in `src/core/workspace/gitCleanup.ts`).
+
 ## A program another app started
 
 An app can start a program for itself long after it began, or be started or restarted during a task: Docker Desktop runs a virtual machine that holds the files of every folder a container mounts, and a restart or start mid-task gives both its backend and its virtual machine births after the task's start.
