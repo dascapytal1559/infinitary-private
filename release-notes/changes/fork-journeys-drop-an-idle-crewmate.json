@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "fork-journeys-drop-an-idle-crewmate",
+      "reason": "The closing note and project setup journeys wait for a crewmate's first turn to end before the first mate drops it, through one helper the large fleet journeys share, so a slow Mac no longer fails them; no app behavior changes."
+    }
+  ]
+}
