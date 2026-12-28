@@ -209552,6 +209552,9 @@
                                   "type": "boolean",
                                   "const": true
                                 },
+                                "startShortage": {
+                                  "type": "string"
+                                },
                                 "undelivered": {
                                   "type": "array",
                                   "items": {
