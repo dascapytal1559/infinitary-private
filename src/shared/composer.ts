@@ -36,7 +36,8 @@ export type ComposerNotice =
   | "file-other-mac"
   | "files-preparing"
   | "words-only"
-  | "too-large-for-home";
+  | "too-large-for-home"
+  | "note-not-returned";
 
 export const COMPOSER_NOTICE_WORDS: Record<ComposerNotice, string> = {
   "files-max": "Up to 4 files per message.",
@@ -51,6 +52,10 @@ export const COMPOSER_NOTICE_WORDS: Record<ComposerNotice, string> = {
   },
   get "file-over-1gb"() {
     return m.composerFileOver1gb();
+  },
+  // A Got it pressed by mistake whose revert did not go through (docs/composer.md, "Bringing back a note").
+  get "note-not-returned"() {
+    return m.cardBringBackFailed();
   },
   "file-unreadable": "That file could not be read, so it was not added.",
   "file-folder": "Folders cannot be added. Drop the files inside it instead.",

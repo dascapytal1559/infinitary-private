@@ -26,6 +26,8 @@
   "commandCallToggleWords": "голос, говорить, телефон, разговор, положить трубку",
   "commandCancel": "Закрыть или вернуться",
   "commandCancelWords": "отменить, escape, esc, назад",
+  "commandCardsBringBackNote": "Отменить последнее «Понятно»",
+  "commandCardsBringBackNoteWords": "отменить, откатить, понятно, вернуть, открыть снова, заметка, карточка",
   "commandCardsCaptureAllow": "Разрешить карточке камеру и микрофон",
   "commandCardsCaptureAllowWords": "карточка, камера, микрофон, видео, запись, захват, разрешить, включить",
   "commandCardsCaptureNotNow": "Отказать карточке в камере и микрофоне",

@@ -119,6 +119,7 @@ export const PANEL_SETTINGS: Record<ActionName, PanelSetting> = {
   "ask-first-merge": { unreadable: "act" },
   "show-card": { unreadable: "act" },
   "card-aside": { unreadable: "act" },
+  "bring-back-note": { unreadable: "act" },
   "show-task": { unreadable: "act" },
   "show-settings": { unreadable: "act" },
   "secrets-page": { unreadable: "act" },

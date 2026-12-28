@@ -15,6 +15,7 @@ export function forkChannels(services: CoreServices) {
     "inf:cards:step-password": (
       input: Parameters<CoreServices["supervisor"]["hostOps"]["runStepPassword"]>[0],
     ) => services.supervisor.hostOps.runStepPassword(input),
+    "inf:cards:bring-back": (cardId: string) => services.supervisor.bringBackNote(cardId),
     "inf:settings:notifications:cards": () => services.settings.getNotifications(),
   };
 }

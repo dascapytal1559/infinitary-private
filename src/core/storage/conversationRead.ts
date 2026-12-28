@@ -1,4 +1,5 @@
 import { type SentFile, sentFilesOf, sentPicturesOf, shownLineText } from "@shared/attachments";
+import { NOTE_DONE_ACTION_ID } from "@shared/cardLeave";
 import { cardActionSchema, cardAuthorSchema, cardLabel } from "@shared/cards";
 import {
   CONVERSATION_PAGE_DEFAULT,
@@ -19,6 +20,7 @@ import { parseDeliveryFacts } from "../orchestrator/answerDelivery";
 import { askReceipt, replyOf, shownAsk } from "./askStore";
 import { attachmentsOf, MESSAGE_COLUMNS, type MessageRow, messageOf } from "./cardThreadRows";
 import type { AppDatabase } from "./db";
+import { closingGotIt, gotItReversed } from "./noteReturnRead";
 import { askFiles, choiceFiles, lineFiles, spanWords, steerFiles, steerTyped } from "./sentFiles";
 import { askPictures, choicePictures, steerPictures } from "./sentPictureRead";
 import { prepared } from "./statements";
@@ -83,7 +85,7 @@ const ASKS = `SELECT * FROM (
 
 // i18n-exempt: SQL, never shown to a person
 const ACTIONS = `SELECT * FROM (
-  SELECT 'o:' || printf('%019d', o.seq) AS key, o.seq, o.recorded_at AS at, o.card_id, o.payload_json,
+  SELECT 'o:' || printf('%019d', o.seq) AS key, o.seq, o.id AS press, o.recorded_at AS at, o.card_id, o.payload_json,
     ${cardProject("o.card_id")} AS project_id FROM card_observations AS o
   WHERE o.kind = 'action' AND o.actor = 'captain') WHERE ${BEFORE} AND ${IN_FOCUS}
   ORDER BY at DESC, seq DESC LIMIT ?`;
@@ -136,7 +138,7 @@ type AskRow = Keyed & {
   replaced_facts: string | null;
   replaced_files: string | null;
 };
-type ActionRow = Keyed & { seq: number; card_id: string; payload_json: string };
+type ActionRow = Keyed & { seq: number; press: string; card_id: string; payload_json: string };
 type LineRow = Keyed & {
   line: number;
   card_id: string;
@@ -313,7 +315,24 @@ function roundOf(
     ...(pressedByVoice(item.row.payload_json) ? { spoken: true as const } : {}),
     ...(sent ? { sent } : {}),
     ...(files.length ? { files } : {}),
+    ...gotItOf(db, item.row),
   };
+}
+
+/** What a Got it round says of its note: still closed by this press, or brought back since. */
+function gotItOf(db: AppDatabase, row: ActionRow): { bringBack?: true; takenBack?: true } {
+  if (!pressedNoteDone(row.payload_json)) return {};
+  if (gotItReversed(db, row.card_id, row.press)) return { takenBack: true };
+  return closingGotIt(db, row.card_id)?.press === row.press ? { bringBack: true } : {};
+}
+
+/** Whether the press was a note's own button, Got it or Done, which spares every other round the reads. */
+function pressedNoteDone(payload: string): boolean {
+  try {
+    return (JSON.parse(payload) as { actionId?: unknown }).actionId === NOTE_DONE_ACTION_ID;
+  } catch {
+    return false;
+  }
 }
 
 /**

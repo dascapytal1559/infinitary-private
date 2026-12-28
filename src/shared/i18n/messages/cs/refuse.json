@@ -28,6 +28,7 @@
   "refuseNoCardIsShownOrPutAside": "Žádná karta není zobrazena ani dána stranou",
   "refuseNoCardThreadIsReadAboveIts": "Žádné vlákno karty není posunuté nad svou nejnovější zprávu",
   "refuseNoCardsAreOpen": "Nejsou otevřené žádné karty",
+  "refuseNoGotItToRevert": "Za poslední minutu není žádné „Rozumím“, které by šlo vzít zpět: otevřete zavřené oznámení a stiskněte „Vrátit“",
   "refuseNoMessageToRevert": "Není co vzít zpět: zpráva je starší než minuta, nebo už byla vzata zpět",
   "refuseNoOtherCardIsNew": "Žádná jiná karta není nová",
   "refuseNoPageToPointAt": "Není zobrazena žádná stránka, na kterou by šlo ukázat",

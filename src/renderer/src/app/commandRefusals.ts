@@ -29,6 +29,7 @@ import {
   waitsForUpdate,
 } from "../devices/viewWords";
 import { secretsMoveRefusal } from "../settings/secretsMove";
+import { newestNoteToRevert } from "./bringBackNote";
 import { searchableCard } from "./cardSearchRows";
 import { cardStage } from "./cardStage";
 import { callRefusal, mainMessageRefusal } from "./composer";
@@ -90,6 +91,7 @@ export type RefusalState = Pick<
       | "conversation"
       | "viewBand"
       | "firstMates"
+      | "stripPage"
     >
   >;
 
@@ -630,6 +632,13 @@ const REFUSALS: Readonly<
       : revertible(s.lastTurn, Date.now())
         ? null
         : m.refuseNoMessageToRevert(),
+  // Only a Got it inside its own minute, from a window that may change things; the closed note keeps Bring back.
+  "cards.bring-back-note": (s) =>
+    changesOff(s.thisMac) && isView(s.thisMac)
+      ? changesOffWords(s.thisMac)
+      : newestNoteToRevert(s.stripPage?.rounds ?? [], Date.now())
+        ? null
+        : m.refuseNoGotItToRevert(),
   "settings.runbooks": () => null,
   "settings.community": () => null,
   "runbooks.open-folder": (s) =>

@@ -581,6 +581,34 @@ describe("a past card of a merge note never shown", () => {
 });
 
 /**
+ * Bringing back a note closed with Got it (`bring-back-note.md`; the captain's "we cant seem to
+ * bring back notes that we accidentally "Got it" on"): a closed note says it may come back, and
+ * an older view, which has no such request and reads past cards strictly, gets it without the mark.
+ */
+describe("a past card that may come back", () => {
+  const past = pastCardSchema.parse({
+    id: "meter-reads",
+    taskId: "t1",
+    author: "crewmate",
+    title: "The meter reads kilowatt hours",
+    meta: "crewmate",
+    body: "<p>The meter sends kilowatt hours, so the chart needs no conversion.</p>",
+    actions: [],
+    ending: { how: "note-read", at: 1, by: "captain" },
+    bringBack: true,
+    answers: [],
+    messages: [],
+  });
+
+  it("says so only to a reader that lists the change", () => {
+    expect(pastCardFor("inf:cards:past", past, ["bring-back-note"])).toEqual(past);
+    const { bringBack: _bringBack, ...older } = past;
+    for (const channel of ["inf:cards:show", "inf:cards:past", "inf:cards:show-past"])
+      expect(pastCardFor(channel, past, ["past-card-files"])).toEqual(older);
+  });
+});
+
+/**
  * INF-9315 part 1 (`past-card-files.md`): a past card carries its latest version's files for the
  * captain; an older desktop reads past cards strictly, so it gets the card without `files` when
  * its hello does not list `past-card-files`.

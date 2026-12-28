@@ -271,7 +271,7 @@ struct PhoneCardPane: View {
     var line: String? { problem ?? side.refused ?? (phoneOnItsSide(verticalSize) ? session.takenBack[card.id] : nil) }
 
     var hasFoot: Bool {
-        !card.actions.isEmpty || line != nil || takesReply || factsHost != nil || !messages.isEmpty
+        !card.actions.isEmpty || line != nil || takesReply || factsHost != nil || !messages.isEmpty || card.value["bringBack"].flag
     }
     var hasBack: Bool { Self.hasBack(card, messages) }
     var showsBack: Bool { turned && hasBack }

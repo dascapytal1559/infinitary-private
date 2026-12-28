@@ -26,6 +26,8 @@
   "commandCallToggleWords": "Stimme, sprechen, Telefon, reden, auflegen",
   "commandCancel": "Schließen oder zurück",
   "commandCancelWords": "abbrechen, Esc",
+  "commandCardsBringBackNote": "Dein letztes „Verstanden“ zurücknehmen",
+  "commandCardsBringBackNoteWords": "zurücknehmen, rückgängig, verstanden, zurückholen, wieder öffnen, Notiz, Karte",
   "commandCardsCaptureAllow": "Kamera und Mikrofon der Karte erlauben",
   "commandCardsCaptureAllowWords": "Karte, Kamera, Mikrofon, Video, Aufnahme, erlauben, einschalten",
   "commandCardsCaptureNotNow": "Kamera und Mikrofon der Karte ablehnen",

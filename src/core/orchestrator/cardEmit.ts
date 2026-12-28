@@ -727,7 +727,7 @@ export class CardEmits {
     if (read && past.actions.length === 0 && (past.ending.by ?? "captain") === "captain") {
       if (this.renewingValidationQuestion(past)) return;
       throw new Error(
-        `Card refused: the captain closed your note "${id}" ("${past.title}"), so it stays closed and nothing was shown. Their close is their read of it, and a closed note is never raised again. When nothing is left, ${appTool("report")} finished. Only something new that they must see goes on a new card, with an id and title of its own.`,
+        `Card refused: the captain closed your note "${id}" ("${past.title}"), so it stays closed and nothing was shown. Their close is their read of it, and you never raise a closed note again: only the captain can bring it back, and once they have, it takes your updates again. When nothing is left, ${appTool("report")} finished. Only something new that they must see goes on a new card, with an id and title of its own.`,
       );
     }
     if (!chosenByCaptain(past)) return;

@@ -46,6 +46,7 @@ While the choice still waits on the author's lane, not yet handed to a turn (`In
 Once the author has heard the choice, an emit with actions under the id is refused, since it would ask the same question again: a new question is a new card with its own title.
 One without actions only tells the captain something, such as which crewmate took the work, and shows as a note.
 A note the captain closed with its Got it or Done stays closed (INF-2718, the captain's pick "Refuse re-showing a closed note"): every emit under its id is refused and nothing is shown, so a crewmate whose conversation restarted cannot raise it again, and something new goes on a new card.
+Only the captain can bring such a note back ("Bringing back a note" below), and from then on it takes its author's updates again.
 One note is the exception: a validation question whose click the host could not count turns into a note while its crewmate asks again, and the host tells that crewmate to revise the same card, so the renewed question comes back under its id even after the captain closed that note (INF-6250 finding 2).
 A decision the captain closed without choosing, or a card a script or its author closed, can still come back under its id.
 The host's own card for a first mate's `app_change` ask (`HandoverOffer`) is never refused this way: while it is up, asking again revises it, and once the captain answered it, the next ask goes up under the next id in its series (`CardEmits.offerCardId`), such as `app-device-invite-2`.
@@ -262,6 +263,32 @@ The author judges the words; the rule's home is the thread steer's preamble for 
 The host refuses the mark with its reason and writes nothing (`putOffRefusal` in `cardPutOff.ts`): on anyone else's card, on a crewmate's card whose task is closed, on the app's own cards and a required action's step, which keep their own Not now, on a merge card the app is merging under the captain's standing approval, on an interim line, beside `settles` or `signs_off`, without `answers_message` or naming a message other than the one the card waits on, and on any moment `emit_card` refuses for a Not until choice, a close of the card's own task included (`checkPutOffUntil` in `putOffChecks.ts`).
 A merge, a consent or a write may be put off: the put-off answers nothing, and the card comes back with its choices for the captain's click.
 The mark crosses from a computer that runs work in `inf:work:reply`'s `putsOff`; an older home drops it, and the line is written as a plain answer.
+
+## Bringing back a note
+
+The captain can bring back a note they closed with Got it, with its thread, files and reply field (INF-1283's plan, the captain's answer "Both": a quick undo and a button with no time limit).
+Every way asks `inf:cards:bring-back` with the card's id: the revert icon beside a press of Got it and `cards.bring-back-note` (`docs/composer.md`, "Bringing back a note"), the closed note's Bring back button, a phone's icon and button (`docs/ios.md`), and the first mate's `bring-back-note`, only when the captain asks.
+The core keeps no time limit: the icon and the command last a minute (`NOTE_UNDO_WINDOW_MS`, `src/shared/noteReturn.ts`), and the button stays.
+
+`NoteReturns` (`src/core/orchestrator/noteReturns.ts`) reopens the card under its own id, in front, as a new lifecycle that names the press it reverses (`undoes`, `docs/card-evidence.md`), and in the same write reverses what the press recorded:
+
+- **The message it answered.**
+  Got it keeps each message it marked answered, and the earlier note that had answered it, on its own observation (`gotIt`).
+  The return gives each message what it held before, unless a newer card has answered it since.
+  A press saved without that record reopens every message still answered by that note.
+- **The Landed card.**
+  Its story notes return with it, and the lines of a newer Landed card join it.
+  When the captain already wrote on the newer card, that card stays and takes the returning lines, so no thread is lost.
+  A Landed card whose press kept no record stays closed, and each of its story notes still comes back from its own task's record.
+- **What its crewmate was told** (`noteReturnTold.ts`).
+  The line that the captain read the note leaves the lane when no turn was handed it.
+  A crewmate that read it hears, once, at the start of its next turn, that the note is open again; the return starts no turn.
+  The first mate's unread wake to close the finished crewmate's task is taken back too.
+
+Words, files and pictures sent with Got it stay sent.
+A note whose task has closed returns the same way, and the first mate answers its thread.
+A decision, a saved answer closed with Done, an automation's card and a card that closed another way do not come back, and the refusal says so; a note already on the stack is only shown.
+The author still cannot raise a closed note itself (`refuseAnsweredRevision`), and its refusal says that only the captain can bring it back.
 
 ## Where a card is
 
@@ -896,6 +923,7 @@ Cancellation and terminal session failure retire the task's open cards through `
 
 ## Tests
 
+- `noteReturns.test.ts` - a note closed with Got it brought back on a real supervisor: its thread, the message it answered, what its crewmate hears, a closed task, and what stays closed; `landedCard.test.ts` holds the Landed card's return.
 - `tests/e2e/task-card-retirement.spec.ts` - a shown decision disappears on running cancellation or actual terminal client exit and stays retired after restart; cancellation of a restored idle task retires its decision without reopening the session.
   `crewSessions.lifecycle.test.ts`, `settleOwners.discard.test.ts` and `cardActions.merge.test.ts` join closure with cards and task detail, covering hidden cards, pending revisions, preserved history/threads, unrelated choices and resumable failure/interruption.
 - `tests/e2e/card-threads.spec.ts` - phase 1's three scenarios (a reply that revises the card in place, a reply answered in the thread, and "merge it" under a merge card landing as the first mate's settle) plus phase 2: a captain reply on a first mate card revises it / lands as prose, and an image rides a thread reply on a transport that supports it.

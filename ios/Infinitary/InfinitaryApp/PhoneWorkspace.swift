@@ -65,6 +65,19 @@ extension EnvironmentValues {
             pastCard = id
         }
     }
+
+    /// Brings back a note closed with Got it and shows it on Home once the stack holds it; a note that stays closed says
+    /// why at the top of the screen.
+    func bringBackNote(_ id: String, in session: ReadOnlySession, beforeShow: (@MainActor () -> Void)? = nil) {
+        Task {
+            do {
+                let card = try await session.bringBackNote(id)
+                beforeShow?()
+                restoring = card
+            } catch { session.changeNotice = PhoneChangeNotice(words: error.localizedDescription) }
+        }
+    }
+
     /// INF-3830 piece 3: a task a panel pointed at from the captain's own tap, for Tasks to open as a row's tap opens
     /// it, or straight to its record.
     struct PointTask: Equatable { let id: String; let record: Bool }

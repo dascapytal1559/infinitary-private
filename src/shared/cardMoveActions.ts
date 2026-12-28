@@ -1,6 +1,7 @@
 import { z } from "zod";
 import type { ActionLine } from "./actionLine";
 import { type CardPlaces, cardPlaceLabel, shownToCaptain } from "./cardPlace";
+import type { BringBackNoteResult } from "./noteReturn";
 
 const cardIdSchema = z.strictObject({ cardId: z.string().trim().min(1).max(128) });
 
@@ -24,6 +25,7 @@ function offStack(current: unknown): Record<string, unknown> {
  * no surface has a second path: `show-card` brings a card forward and
  * `card-aside` puts one aside, only when the captain asks (INF-15559's
  * plan, the captain's answer: "Yes, only when you ask, never on its own").
+ * `bring-back-note` reverses the captain's own Got it ("Bringing back a note").
  */
 export const cardMoveLines = {
   "show-card": {
@@ -56,5 +58,20 @@ export const cardMoveLines = {
       args[1] === true ? null : "Bring a card back with show-card; card-aside only puts one aside.",
     // i18n-exempt: a catalog action's Activity line without doneSaid stays English (docs/i18n.md, "Saved facts")
     done: (v) => `put the card "${v.title}" aside`,
+  },
+  "bring-back-note": {
+    area: "general",
+    tier: "asked",
+    change: "inf:cards:bring-back",
+    current: "inf:cards:places",
+    value: cardIdSchema,
+    // i18n-exempt: served to the first mate, a model, never shown
+    line: "Bring back a note the captain closed with Got it, only when they ask to undo their Got it or to have that note open again; never on your own judgment. The same card returns to the front of their stack with its thread, files and reply field, their Got it no longer stands, the message it had answered is open again, and its author may update it under its id. There is no time limit. Words they sent with Got it stay sent. A decision, a saved answer they pressed Done on and a card that closed another way do not come back: the answer says so. To only show a closed card again, read-only, use show-card. When they name no card, find it with open_work search or in the conversation: their newest Got it.",
+    alwaysTrail: true,
+    toRequest: (v) => [v.cardId],
+    readValue: offStack,
+    answers: (answer) => answer as BringBackNoteResult,
+    // i18n-exempt: a catalog action's Activity line without doneSaid stays English (docs/i18n.md, "Saved facts")
+    done: (v) => `brought back the note "${v.title}"`,
   },
 } as const satisfies Record<string, ActionLine>;

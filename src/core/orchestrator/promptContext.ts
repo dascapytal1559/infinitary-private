@@ -17,6 +17,7 @@ import { INBOX_ATTEMPT_MAX } from "../storage/inboxStore";
 import type { CrewCore } from "./crewCore";
 import { servesDirections } from "./crewDirections";
 import type { TaskRuntime } from "./crewRuntime";
+import { notesBackToTell } from "./noteReturnTold";
 import { persistentAskFor } from "./persistentAsk";
 import { PENDING_RESPONSES_END, PENDING_RESPONSES_OPENING } from "./reportWakes";
 import {
@@ -43,6 +44,8 @@ export type PromptParts = {
   /** A renewed conversation's reason, then a report the last turn kept, ahead of the lines. */
   leading?: string;
   kept?: string;
+  /** The notes the captain brought back since this crewmate read their Got it, ahead of the lines. */
+  notesBack?: string;
   /** The line telling a fold since the last input (`crewFolds.ts`), ahead of the lines. */
   fold?: string;
   lane: string;
@@ -77,7 +80,7 @@ export function composePrompt(
   parts: PromptParts,
   measure = false,
 ): { served: string; lane: number; pending?: string } {
-  let served = [parts.leading, parts.kept, parts.fold, parts.lane]
+  let served = [parts.leading, parts.kept, parts.notesBack, parts.fold, parts.lane]
     .filter((part) => part !== undefined)
     .join("\n\n");
   const lane = served.length;
@@ -118,13 +121,14 @@ export type Remark = { mark: number; scope?: string };
  * Other orders can grow the id before this one goes, so one it lets through can still be refused
  * there unsent. A running turn that takes steers takes the row as a native steer, its line alone
  * (`CrewWatch.sweepTaskLane`); otherwise the next prompt carries it, with a started task in the
- * backlog's lead, a renewed conversation's reason, a report the last turn kept, a fold still to
- * tell, the directions, its folders, the captain's computers, the other pending requests, the review
- * assignment and the home's summary rule. Read without claiming, telling or writing anything. A task with no
- * open conversation is weighed as its reopen serves it: the directions and the computers again, and
- * the fold its record still holds untold (`CrewSessions.foldToTellOnOpen`); a review assignment
- * counts as last served. `bare` weighs the shortest order any route makes of the line on any link:
- * a steer under the shortest id in the shortest spelling (`shortestChannel`).
+ * backlog's lead, a renewed conversation's reason, a report the last turn kept, the notes the
+ * captain brought back, a fold still to tell, the directions, its folders, the captain's computers,
+ * the other pending requests, the review assignment and the home's summary rule. Read without
+ * claiming, telling or writing anything. A task with no open conversation is weighed as its reopen
+ * serves it: the directions and the computers again, and the fold its record still holds untold
+ * (`CrewSessions.foldToTellOnOpen`); a review assignment counts as last served. `bare` weighs the
+ * shortest order any route makes of the line on any link: a steer under the shortest id in the
+ * shortest spelling (`shortestChannel`).
  */
 export function candidateFrameBytes(
   core: CrewCore,
@@ -171,6 +175,7 @@ export function candidateFrameBytes(
       .filter((other) => other.facts?.kind === "conversation-restart" && other.id !== id),
   );
   const report = core.options.tasks.turns.keptReport(taskId);
+  const notesBack = notesBackToTell(core, taskId);
   const lane = core.facts.inBacklog(taskId) ? `${BACKLOG_STEER_LINE}\n\n${lines}` : lines;
   const ids = [...leading.map((other) => other.id), id];
   const fold = task?.session
@@ -185,6 +190,7 @@ export function candidateFrameBytes(
       ...(report && task?.keptReportTold !== report.eventId
         ? { kept: keptReportNote(report.summary) }
         : {}),
+      ...(notesBack ? { notesBack: notesBack.text } : {}),
       ...(fold !== undefined ? { fold } : {}),
       lane,
       laneIds: [id],

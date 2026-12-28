@@ -107,13 +107,45 @@ function PastCardPriority({ past }: { past: PastCard }) {
   return task ? <TaskPriorityMark task={task} focusable /> : null;
 }
 
+/** Bring back on a note closed with Got it, with why it stays closed when it does. */
+function BringBack({ onBringBack }: { onBringBack: () => Promise<string | null> }) {
+  const [pending, setPending] = useState(false);
+  const [refusal, setRefusal] = useState<string | null>(null);
+  return (
+    <div style={{ ...FOOTER_GROUP_ROW, alignItems: "center" }}>
+      {refusal && (
+        <span role="alert" style={{ color: "var(--danger)", fontSize: "var(--text-sm)" }}>
+          {refusal}
+        </span>
+      )}
+      <Button
+        variant="secondary"
+        pending={pending}
+        data-past-bring-back=""
+        onClick={() => {
+          if (pending) return;
+          setPending(true);
+          setRefusal(null);
+          void onBringBack().then((why) => {
+            setPending(false);
+            setRefusal(why);
+          });
+        }}
+      >
+        {m.cardBringBack()}
+      </Button>
+    </div>
+  );
+}
+
 /**
  * The card column of a past card (design skill, "Past card"): the PAST strip,
  * the title, the version the captain last saw with its submitted answers
  * filled in and every control disabled, its latest version's files for the
  * captain (`CardFiles`), and the actions it offered, shown but never
  * clickable. Nothing here calls the card service, the effect dispatcher or
- * the task record: a past card has no way to write.
+ * the task record. A note closed with Got it draws Bring back, the one
+ * button a past card can press (`onBringBack`).
  */
 export function PastCardColumn({
   past,
@@ -127,6 +159,7 @@ export function PastCardColumn({
   onInteraction,
   onPicture,
   onDraft,
+  onBringBack,
 }: {
   past: PastCard;
   theme: "dark" | "light";
@@ -146,6 +179,8 @@ export function PastCardColumn({
    * (design skill, "Past card"). It writes nothing to the card.
    */
   onDraft?: (text: string) => void;
+  /** Brings this note back; answers why it stays closed. Absent on a window that may change nothing. */
+  onBringBack?: (() => Promise<string | null>) | undefined;
 }) {
   // Read once per entry: the form's draft is the saved answers, not the live store's.
   const form = useMemo(
@@ -366,7 +401,9 @@ export function PastCardColumn({
                 </div>
               );
             })
-          : undefined
+          : past.bringBack && onBringBack
+            ? [<BringBack key="bring-back" onBringBack={onBringBack} />]
+            : undefined
       }
     >
       <div data-past-card={past.id}>

@@ -6,6 +6,7 @@ import type { CrewSpeed } from "@shared/crewSpeed";
 import { computerForgeName } from "@shared/deviceSetup";
 import { hasChangeRequests } from "@shared/forge";
 import { saidPart } from "@shared/i18n/said";
+import type { BringBackNoteResult } from "@shared/noteReturn";
 import type { PlanChange } from "@shared/planParts";
 import { speedOfferFor } from "@shared/providers";
 import { compareSemver } from "@shared/semver";
@@ -69,6 +70,7 @@ import { MergeDirections } from "./mergeDirections";
 import { approvalOwner } from "./mergeIssuerWords";
 import { modelSwitchLinesOf } from "./modelSwitchThreads";
 import { momentsUnsaid } from "./momentsUnsaid";
+import { withdrawGotItTold } from "./noteReturnTold";
 import { endCritiqueAway, PLAN_CRITIQUE } from "./planCritiques";
 import {
   checkPlanDeclaration,
@@ -498,8 +500,9 @@ export class CrewSupervisor {
       ...(options.broadcastThread ? { broadcastThread: options.broadcastThread } : {}),
       ...(options.build ? { build: options.build } : {}),
       captainResponded: (card, response, action) => {
-        this.askEnding.captainResponded(card, response, action);
+        const accepted = this.askEnding.captainResponded(card, response, action);
         this.hooks.asksMoved?.();
+        return accepted;
       },
       cardPlaced: (card) => {
         this.hooks.cardPlaced?.();
@@ -1729,6 +1732,22 @@ export class CrewSupervisor {
     // A read that carries words is told in the same turn as the words.
     if (pressed === "got-it") this.cardActions.tellCardClosed(card, undefined, Boolean(words));
     if (words) this.cardActions.replyWithNotePress(card, words, closesTask);
+  }
+
+  /**
+   * The captain brings back a note they closed with Got it, by its revert
+   * icon, its Bring back button, their command, or the first mate on their
+   * words (docs/card-threads.md, "Bringing back a note"). A note already up
+   * is only shown.
+   */
+  bringBackNote(cardId: string): BringBackNoteResult {
+    const returned = this.cards.bringBack(cardId);
+    if ("refusal" in returned) return returned;
+    if (returned.note) {
+      withdrawGotItTold({ options: this.options, steer: this.steer }, returned.note);
+      this.hooks.asksMoved?.();
+    }
+    return { card: returned.card };
   }
 
   /**

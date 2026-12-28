@@ -10,8 +10,10 @@ import { RevisionNavigation } from "../../cards/RevisionNavigation";
 import type { StageRole } from "../../cards/SurfaceReveal";
 import { WorkingBeforeThread } from "../../cards/WorkingBeforeThread";
 import { CARD_MAX_HEIGHT, cardFloor } from "../../design/cards/ResponseCard";
+import { changesOff } from "../../devices/viewWords";
 import { useCardKind } from "../../plugins/host";
 import { SettingsCard } from "../../settings/SettingsCard";
+import { bringBackNote } from "../bringBackNote";
 import { ConversationCard } from "../ConversationCard";
 import { scrollShownCard } from "../cardStage";
 import { mainMessageRefusal } from "../composer";
@@ -256,6 +258,7 @@ export function EntrySurface({
     request: useShellStore((s) => dockedCardOf(s.cards, entry)?.request ?? false),
   };
   const messageCount = useShellStore((s) => s.threads[entry.id]?.length ?? 0);
+  const readOnlyWindow = useShellStore((s) => changesOff(s.thisMac));
 
   if (entry.pastCardId) {
     const past = view.past?.state === "ready" ? view.past.card : undefined;
@@ -268,6 +271,7 @@ export function EntrySurface({
         />
       );
     }
+    const bringBack = readOnlyWindow ? undefined : () => bringBackNote(past.id);
     return beside ? (
       // The same pair as a live thread: one container, one surface, one
       // hairline between the columns.
@@ -292,6 +296,7 @@ export function EntrySurface({
           onInteraction={onInteraction}
           onPicture={onPicture}
           onDraft={draftFromPastCard}
+          onBringBack={bringBack}
         />
         <PastThreadColumn past={past} width={view.thread} />
       </div>
@@ -307,6 +312,7 @@ export function EntrySurface({
         onPicture={onPicture}
         onDraft={draftFromPastCard}
         threadBelow={view.home === "below"}
+        onBringBack={bringBack}
       />
     );
   }

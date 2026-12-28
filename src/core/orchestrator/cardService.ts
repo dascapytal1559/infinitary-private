@@ -3,9 +3,7 @@ import { appDeclineOf } from "@shared/cardDecline";
 import {
   ANSWER_DONE,
   ANSWER_DONE_ACTION_ID,
-  buttonLabel,
   GOT_IT,
-  NOTE_DONE_ACTION_ID,
 } from "@shared/cardLeave";
 import type { CardPlace, CardPlaces } from "@shared/cardPlace";
 import {
@@ -22,7 +20,7 @@ import {
   type PastCard,
 } from "@shared/cards";
 import type { CardEnded } from "@shared/endedCard";
-import { type SaidPart, said } from "@shared/i18n/said";
+import { said } from "@shared/i18n/said";
 import { unknownCloseCardRefusal } from "@shared/refusalList";
 import { SPENT_START_CARD_PREFIX } from "@shared/spentStartAnswer";
 import { shortTaskTitle } from "@shared/taskTitle";
@@ -70,6 +68,7 @@ import {
   cardKeepingOpen,
 } from "./keepsOpen";
 import type { AskingCards } from "./lostQuestions";
+import type { NoteReturned } from "./noteReturns";
 import { PutOffs } from "./putOffs";
 import type { WakeCard } from "./reportWakes";
 import { asksAbout, reviewedTaskOf } from "./reviewCard";
@@ -198,6 +197,9 @@ export class CardService {
     this.fork = forkCardParts(host, this.cards, this, {
       topPriority: (floor) => this.topPriority(floor),
       showNow: (cardId) => this.releases.now(cardId),
+      evidence: this.evidence,
+      drop: (id) => this.drop(id),
+      push: () => this.scheduleBroadcast(),
     });
     this.putOffs = new PutOffs({
       now: host.now,
@@ -601,39 +603,25 @@ export class CardService {
       this.finishAnswer(card.taskId, submission);
       return "done";
     }
-    this.readNote(card, GOT_IT, submission, "note-read");
+    this.fork.reads.read(card, GOT_IT, submission, "note-read");
     return "got-it";
   }
 
-  /**
-   * The note leaves the stack as read, its past card naming the button the
-   * captain pressed. Only an ordinary read (`note-read`) acknowledges its
-   * message; a marked saved answer's acknowledgement belongs to its Done.
-   */
-  private readNote(
-    card: Card,
-    labelSaid: SaidPart,
-    submission: unknown,
-    how: "note-read" | "answer-done",
-  ): void {
-    this.host.cardStore.transaction(() => {
-      this.host.cardStore.resolve(card.id, "close", undefined, { how, by: "captain" });
-      this.evidence.noteAction(
-        { ...card, actions: [{ id: NOTE_DONE_ACTION_ID, ...buttonLabel(labelSaid) }] },
-        NOTE_DONE_ACTION_ID,
-        { closes: true, by: "captain", evidence: { source: "chrome", submission } },
-      );
-      if (how === "note-read") this.host.captainResponded?.(card, "close");
-    });
-    this.drop(card.id);
-    this.scheduleBroadcast();
+  /** The captain brings back a note they closed with Got it (docs/card-threads.md, "Bringing back a note"). */
+  bringBack(cardId: string): NoteReturned | { refusal: string } {
+    const returned = this.fork.returns.bringBack(cardId);
+    if ("refusal" in returned) return returned;
+    // A phone turns to a card its stack holds, so the note is on it before it is pointed at.
+    this.flushBroadcast();
+    this.showOpenCard(returned.card);
+    return { ...returned, card: this.shownAs(returned.card) };
   }
 
   /** The captain explicitly receipts a saved answer, not a presentation change. */
   finishAnswer(taskId: string, submission?: unknown): AnswerClose {
     const card = this.answerNoteForTask(taskId);
     if (!card) return false;
-    if (this.cards.has(card.id)) this.readNote(card, ANSWER_DONE, submission, "answer-done");
+    if (this.cards.has(card.id)) this.fork.reads.read(card, ANSWER_DONE, submission, "answer-done");
     this.host.captainResponded?.(card, "close");
     return this.resolutions.record(
       card,
@@ -1030,7 +1018,13 @@ export class CardService {
     if (this.cards.has(cardId)) return undefined;
     const past = read(cardId);
     const taskKey = past?.taskId ? this.host.tasks.get(past.taskId)?.key : undefined;
-    return past && taskKey ? { ...past, taskKey } : past;
+    return (
+      past && {
+        ...past,
+        ...(taskKey ? { taskKey } : {}),
+        ...(this.fork.returns.returnable(cardId) ? { bringBack: true as const } : {}),
+      }
+    );
   }
 
   /** A card's thread as it stands, oldest first (`CardThreads`). */
@@ -1195,7 +1189,7 @@ export class CardService {
    * A host card that names no answerer gets the first mate here, the one door
    * every such card goes through (`hostCardGoingUp`).
    */
-  put(next: Card, options: { revise?: boolean } = {}): void {
+  put(next: Card, options: { revise?: boolean; undoes?: string | undefined } = {}): void {
     // A revision keeps the open card's wait for an answer, as an author's
     // revision does (`CardEmit`): the store writes the row whole, and a hold
     // lost here would let a card shown while the first mate was down come
@@ -1217,6 +1211,7 @@ export class CardService {
     this.host.cardStore.transaction(() => {
       this.evidence.write(stamped, {
         ...(options.revise ? { revise: true } : {}),
+        undoes: options.undoes,
         basis: "put",
         source: "host",
         cause: "put",

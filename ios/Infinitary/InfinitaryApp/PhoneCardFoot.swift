@@ -156,6 +156,20 @@ extension PhoneCardPane {
                     .accessibilityIdentifier("note-done")
                 }
             }
+            // A note closed with Got it comes back from here at any time, on a computer that says it may.
+            if card.isPast, card.value["bringBack"].flag {
+                PhoneChoiceRow {
+                    Button { bringBack() } label: {
+                        HStack(spacing: 6) {
+                            Text(PhoneMessages.cardBringBack())
+                            if pending == Self.bringBackID { ProgressView().controlSize(.mini).accessibilityLabel(PhoneMessages.phoneCommonSending()) }
+                        }
+                    }
+                    .buttonStyle(PhoneChoiceStyle(.secondary))
+                    .disabled(host.changing || !session.canChange)
+                    .accessibilityIdentifier("past-bring-back")
+                }
+            }
             if !card.isPast, let secrets, let use = secrets.use(card: card.id, answers: host.reading["answers"].list) {
                 approvalFoot(use, secrets)
             } else if !card.actions.isEmpty {

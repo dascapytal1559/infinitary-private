@@ -113,6 +113,7 @@
   "shellGateWhere": "Где мне жить? Выберите компьютер, который включён как можно дольше.",
   "shellKeyReminderHint": "нажмите её один раз, и напоминание исчезнет",
   "shellKeyReminderNotTyping": "когда вы не печатаете",
+  "shellLastTurnBringBack": "Вернуть эту заметку",
   "shellLastTurnFromCommand": "Через {command}",
   "shellLastTurnInterrupted": "Прервано",
   "shellLastTurnPictureOnly": "Изображение",

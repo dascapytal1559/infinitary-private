@@ -61,6 +61,7 @@ import {
 import { type CardSearchSlice, type CardSearchSliceAnswer, selectCardSlice } from "./cardSearch";
 import { CardThreadStore, type ThreadSummary } from "./cardThreadStore";
 import type { AppDatabase } from "./db";
+import { type ClosingGotIt, closingGotIt, reversedGotIt } from "./noteReturnRead";
 import { presentationRead } from "./presentationReads";
 import { QuietUpdates } from "./quietUpdates";
 import { prepared } from "./statements";
@@ -999,6 +1000,16 @@ export class CardStore {
         "UPDATE cards SET resolved_at = NULL, chosen_action = NULL, ended_json = NULL, put_off_json = NULL, resolved_through = NULL, resolved_how = NULL, resolved_by = NULL WHERE id = ?",
       )
       .run(cardId);
+  }
+
+  /** The captain's Got it they may reverse on this card (`closingGotIt`). */
+  closingGotIt(cardId: string): ClosingGotIt | undefined {
+    return closingGotIt(this.db, cardId);
+  }
+
+  /** The press an open card's current lifecycle reversed, when the captain brought it back. */
+  reversedGotIt(cardId: string, lifecycleId: string): string | undefined {
+    return reversedGotIt(this.db, cardId, lifecycleId);
   }
 
   /**

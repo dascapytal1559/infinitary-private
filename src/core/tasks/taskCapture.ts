@@ -15,6 +15,7 @@ import type { ConversationPage, ConversationPageRequest } from "@shared/conversa
 import { reportSummary } from "@shared/feed";
 import { englishOf, said, saidLine } from "@shared/i18n/said";
 import type { LastTurn, LastTurnReply } from "@shared/lastTurn";
+import type { AcceptedAsk } from "@shared/noteReturn";
 import { CREWMATE_TAB_VIA } from "@shared/provenance";
 import type { ConversationWindowInput } from "@shared/reviewWindow";
 import type { TaskThreadPage, TaskThreadRequest } from "@shared/taskThread";
@@ -555,13 +556,33 @@ export class TaskCapture {
     return this.writer.asks.listNotEnded(running);
   }
 
-  /** The captain accepted a card as the answer to this message. */
-  acceptAnswer(askId: string, cardId: string): void {
+  /** The captain accepted a card as the answer to this message; answers what it replaced. */
+  acceptAnswer(askId: string, cardId: string): AcceptedAsk {
     const at = this.writer.now();
+    const held = this.getAsk(askId);
     this.writer.write(() => this.writer.asks.setAccepted(askId, cardId, at))();
+    return {
+      ask: askId,
+      ...(held?.answerCardId && held.acceptedAt !== null
+        ? { before: { card: held.answerCardId, at: held.acceptedAt } }
+        : {}),
+    };
   }
 
-  /** This message is answered, on a card or by a reaction: final. */
+  /**
+   * The captain brought back a note: each message its Got it accepted is
+   * open again. A press from before presses kept them (`accepted` absent)
+   * reopens every message still accepted on that note.
+   */
+  undoAcceptedAnswers(cardId: string, accepted: readonly AcceptedAsk[] | undefined): void {
+    this.writer.write(() => {
+      const asks: readonly AcceptedAsk[] =
+        accepted ?? this.writer.asks.acceptedOn(cardId).map((ask) => ({ ask }));
+      for (const { ask, before } of asks) this.writer.asks.undoAccepted(ask, cardId, before);
+    })();
+  }
+
+  /** This message is answered, on a card or by a reaction: final until its note is brought back. */
   markAnswered(askId: string, cardId: string | null): void {
     const at = this.writer.now();
     this.writer.write(() => this.writer.asks.setAnswered(askId, cardId, at))();

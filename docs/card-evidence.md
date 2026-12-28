@@ -92,6 +92,7 @@ Its ending's `by` is that observation's actor, so a choice the body's own script
 `pastCardEndingWords` and its fact, `pastCardEndingSaid` (`src/shared/pastCard.ts`), credit such a choice to the card's author by `scriptChooser`, the rule its resolution follows, so the past card, the record's Cards row and the first mate's turn never say the captain chose it.
 Its actions travel without their `effect`.
 It is a pure read: it records no observation, takes no turn and never reopens the card.
+A note closed with Got it also carries `bringBack` while the captain may bring it back (`noteReturnRead.ts`; `docs/card-threads.md`, "Bringing back a note"): the press's action observation keeps what it recorded in `gotIt`, and the availability observation that opens the note again names that press in `undoes`.
 
 Bringing one forward is `inf:cards:show` (FI3-579 piece 4), the single door behind the `show-card` catalog action: it brings an open card back to the stack, a crewmate's new card still waiting for its close-out and a crewmate's held edit of a card already up included (`docs/card-threads.md`, "When a card reaches the stage"), refuses an unknown card in words, and for a closed card broadcasts `past_card_shown` and returns the same read (`inf:cards:show-past` is the closed-card half alone).
 It stores nothing, emits no card and runs no effect.

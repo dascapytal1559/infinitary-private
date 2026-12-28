@@ -39,6 +39,7 @@ export function servedConversationRounds(
         kind: "choice",
         words: served(round.card, round.label),
         card: cardOf(round.card),
+        ...(round.takenBack ? { taken_back: true as const } : {}),
       };
     if (round.kind === "reply")
       return { ...base, kind: "reply", words: round.words ?? round.you, card: cardOf(round.card) };

@@ -26,6 +26,8 @@
   "commandCallToggleWords": "hlas, mluvit, telefon, hovořit, zavěsit",
   "commandCancel": "Zavřít nebo zpět",
   "commandCancelWords": "zrušit, escape, esc",
+  "commandCardsBringBackNote": "Vzít zpět poslední „Rozumím“",
+  "commandCardsBringBackNoteWords": "vzít zpět, zpět, rozumím, vrátit, znovu otevřít, oznámení, karta",
   "commandCardsCaptureAllow": "Povolit kameru a mikrofon karty",
   "commandCardsCaptureAllowWords": "karta, kamera, mikrofon, video, nahrávat, snímání, povolit, zapnout",
   "commandCardsCaptureNotNow": "Odmítnout kameru a mikrofon karty",

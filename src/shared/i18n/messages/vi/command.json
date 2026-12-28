@@ -26,6 +26,8 @@
   "commandCallToggleWords": "giọng nói, nói chuyện, điện thoại, nói, cúp máy",
   "commandCancel": "Đóng hoặc quay lại",
   "commandCancelWords": "hủy, escape, esc",
+  "commandCardsBringBackNote": "Hoàn tác lần “Đã hiểu” gần nhất",
+  "commandCardsBringBackNoteWords": "hoàn tác, đã hiểu, đưa trở lại, mở lại, ghi chú, thẻ",
   "commandCardsCaptureAllow": "Cho phép thẻ dùng camera và micro",
   "commandCardsCaptureAllowWords": "thẻ, camera, micro, video, ghi, thu, cho phép, bật",
   "commandCardsCaptureNotNow": "Từ chối cho thẻ dùng camera và micro",
