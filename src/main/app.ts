@@ -37,7 +37,7 @@ import { viewTailscale } from "@core/tailscale/privateNetwork";
 import { computerTrustSettled, trustComputerRootsInBackground } from "@core/trustedRoots";
 import { channelPolicyOf } from "@core/update/channelLock";
 import { DEV_STARTER_SETTING, markStarted } from "@core/update/devStarter";
-import { readForkBuild } from "@core/update/forkUpdates";
+import { noteForkStarted, readForkBuild } from "@core/update/forkUpdates";
 import { createInstalledUpdateChecker } from "@core/update/updateChecker";
 import { crewWorkHeldThere } from "@core/update/updateHold";
 import { configureWindowsGit, findWindowsGit } from "@core/windowsGit";
@@ -1361,8 +1361,6 @@ export async function startApp(
         // Its update channel is kept in the data folder, beside a run too.
         updates: createInstalledUpdateChecker({
           app: { ...host.app, userDataDir: dataDir },
-          // Beside a command's first mate, that program says it, having opened the saved data.
-          ...(besideRun ? {} : { reportsStart: true }),
           ...(host.macUpdates ? { macDriver: host.macUpdates } : {}),
           openExternal: (url) => host.openExternal(url),
           ...(host.relaunch ? { relaunch: host.relaunch } : {}),
@@ -1474,6 +1472,8 @@ export async function startApp(
         life.endControls();
         return;
       }
+      // Beside a command's first mate, that program says it.
+      if (!besideRun) noteForkStarted({ ...host.app, userDataDir: dataDir });
       // A window that opened as another computer's view beside no command lets the run agent go
       // that a grant left while it was closed kept in place, so no login starts a run here again.
       if (!windowless && !besideRun && !shell.core())

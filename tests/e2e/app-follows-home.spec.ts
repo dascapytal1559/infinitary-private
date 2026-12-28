@@ -1,10 +1,12 @@
-import { execFileSync } from "node:child_process";
-import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, type Locator, type Page, test } from "@playwright/test";
+import { RUN_WORDS } from "../../src/main/runCommand";
 import * as m from "../../src/shared/i18n/messages.generated";
 import { scratchDir } from "../helpers/scratchDirs";
+import { endCommands, run, runEnv } from "./commandRun";
 import { openDevices, selectDevice } from "./deviceFixtures";
+import { forkCheckout } from "./forkCheckout";
 import { type LaunchedApp, launchApp } from "./launch";
 import { resizeWindow } from "./layout";
 import { startMockProvider } from "./mockProvider";
@@ -364,55 +366,6 @@ test("an app on another computer that cannot update by itself says why on its ro
   }
 });
 
-/**
- * A checkout of the fork whose main moved to `version`, and the bundle folder
- * of the build installed from the commit before it. Its `fork/go-live.sh`
- * stands in for the real one, which needs a Mac's signing identity: it makes
- * an empty app, and as an installer only waits to be told to give up.
- */
-function forkCheckout(version: string) {
-  const root = scratchDir("infinitary-app-follows-fork-");
-  const repo = join(root, "repo");
-  const installPath = join(root, "Infinitary.app");
-  const resources = join(installPath, "Contents", "Resources");
-  mkdirSync(join(repo, "fork"), { recursive: true });
-  mkdirSync(resources, { recursive: true });
-  const git = (...args: string[]) =>
-    execFileSync("git", ["-C", repo, ...args], { encoding: "utf8" }).trim();
-  git("init", "-q", "-b", "main");
-  git("config", "user.name", "Test");
-  git("config", "user.email", "test@example.com");
-  writeFileSync(
-    join(repo, "fork", "go-live.sh"),
-    `#!/usr/bin/env bash
-if [ "$1" = --build-only ]; then
-  while [ $# -gt 0 ]; do [ "$1" = --into ] && into=$2; shift; done
-  mkdir -p "$into/Infinitary.app"
-else
-  : >"$2/handed-over"
-  for _ in $(seq 600); do
-    [ -f "$2/give-up" ] && exit 1
-    sleep 0.1
-  done
-fi
-`,
-  );
-  const commit = (tag: string) => {
-    writeFileSync(join(repo, "version.txt"), tag);
-    git("add", "-A");
-    git("commit", "-q", "-m", tag);
-    git("tag", tag);
-    return git("rev-parse", "HEAD");
-  };
-  const installed = commit(`v${OLDER}`);
-  const next = commit(`v${version}`);
-  writeFileSync(
-    join(resources, "fork-build.json"),
-    JSON.stringify({ commit: installed, repo, installPath }),
-  );
-  return { resources, installed, next };
-}
-
 // The task's ask: the fork build on a viewing Mac "updates itself to that version when nobody
 // is using it". go-live.sh goes back to the old app unless the new build says it started,
 // which only the window itself can do on a Mac that runs no first mate.
@@ -430,7 +383,7 @@ test("a build of the fork open on another computer builds the first mate's compu
     const version = await home.page.evaluate(
       async () => (await window.infinitary.update.status()).currentVersion,
     );
-    const fork = forkCheckout(version);
+    const fork = forkCheckout(OLDER, version);
     const env = { ...viewEnv(null), INFINITARY_UPDATE_FORK_RESOURCES: fork.resources };
     const joined = await viewJoining(home, null, 0, env);
     opened.push(joined);
@@ -438,7 +391,16 @@ test("a build of the fork open on another computer builds the first mate's compu
     await joined.close();
     // As go-live.sh does before it starts a new build. The window joined while it still ran a
     // first mate of its own, whose word is not the restarted window's.
-    rmSync(join(builds, "running.json"), { force: true });
+    const note = join(builds, "running.json");
+    rmSync(note, { force: true });
+    // INF-1268's approved repair: a run with no window has no first mate to start in this folder,
+    // so it says nothing for the build.
+    const ran = run(
+      await runEnv(joined.userDataDir, { INFINITARY_UPDATE_FORK_RESOURCES: fork.resources }),
+    );
+    expect(await ran.exited, ran.error()).toBe(1);
+    expect(ran.error()).toContain(RUN_WORDS.controls[0]);
+    expect(existsSync(note)).toBe(false);
     opened.push(await launchApp({ userDataDir: joined.userDataDir, env }));
 
     const row = await viewRow(home);
@@ -446,10 +408,11 @@ test("a build of the fork open on another computer builds the first mate's compu
     const next = join(builds, fork.next);
     handedOver = next;
     await expect.poll(() => existsSync(join(next, "handed-over"))).toBe(true);
-    expect(JSON.parse(readFileSync(join(builds, "running.json"), "utf8"))).toEqual({
+    expect(JSON.parse(readFileSync(note, "utf8"))).toEqual({
       commit: fork.installed,
     });
   } finally {
+    endCommands();
     if (handedOver && existsSync(handedOver)) writeFileSync(join(handedOver, "give-up"), "");
     for (const app of opened.reverse()) await app.close().catch(() => {});
     // Beside the view's data folder, so no scratch folder's removal takes it.
