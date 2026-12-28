@@ -322,6 +322,8 @@ describe("active tasks in the ranking", () => {
     const next = router.preview("Build", { kind: "implement", basis_verified: true }, { placed });
     expect(next.result.choice).toMatchObject({ provider: "xai" });
     expect(next.candidates?.[0]?.spendPriority).toBe(0);
+    // The rule: "Bands stay on raw readings": 19% read is above the floor.
+    expect(next.candidates?.[0]?.band).toBe("conserve");
     expect(
       router.preview("Build", { kind: "unclear", override_model_id: GROK.id }, { placed }).result
         .choice,
