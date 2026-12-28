@@ -76,6 +76,9 @@ done
 for tool in git go node xcodebuild perl; do
   command -v "$tool" >/dev/null || die "$tool is not on the search path"
 done
+if [[ "$MODE" == release ]]; then
+  command -v gh >/dev/null || die "gh is not on the search path (needed to verify or run iPhone simulator screen checks)"
+fi
 
 repo="$(git -C "$(dirname "$0")" rev-parse --show-toplevel)"
 CONFIG="${PHONE_APPS_CONFIG:-$HOME/.config/phone-apps/release.env}"
@@ -148,6 +151,10 @@ trap 'rm -rf "$build_root"; remove_export_folder' EXIT
 src="$build_root/src"
 
 step "$APP $MODE: version $VERSION build $BUILD_NUMBER from $(git -C "$repo" log -1 --format='%h %s' "$commit")"
+if [[ "$MODE" == release ]]; then
+  step "verifying or running iPhone simulator screen checks for $COMMIT"
+  run node "$repo/fork/phone-release-check.ts" --commit "$commit" --repo-dir "$repo"
+fi
 git clone --quiet --shared --no-checkout "$repo" "$src"
 git -C "$src" checkout --quiet --detach "$commit"
 

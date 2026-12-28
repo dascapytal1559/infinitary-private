@@ -94,11 +94,17 @@ After every sync:
   The next batch that changes more than phone files runs the whole suite and every journey on the synced `main`.
 - **At goodnight** (Goodnight runbook,
   part 1):
-  also request every iPhone part of the phone check on the phone lines (`FORK.md`,
-  "Where the goodnight checks run");
   add one review read of the day's merges and every upstream commit touching a fork feature;
   file a ready-to-start fix task for each failure.
-- **A sync that touches `ios/`, by day or at goodnight**: run `fork/release-phone.sh --check --ref <sync commit>` before merging, since no other check here compiles the iPhone and iPad app.
+- **A sync that touches phone inputs,
+  by day or at goodnight**:
+  before merging to `main`,
+  run `fork/release-phone.sh --check --ref <sync commit>`,
+  push a `tmp/` branch at `<sync commit>` to `origin`,
+  request `phone.yml` with `device` `iphone` (`affected: true` with `base` set to the pre-sync `main` for a daytime sync,
+  or every iPhone part with `task` and `reason` at goodnight),
+  wait for it to pass and stop on failure,
+  then delete the `tmp/` branch.
 
 ## What the report names
 

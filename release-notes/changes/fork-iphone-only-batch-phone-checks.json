@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "fork-iphone-only-batch-phone-checks",
+      "reason": "Checks and tooling of this fork: phone checks run on the iPhone only, branches run Swift package tests and an unsigned app build locally, and batches, upstream syncs and releases gate on iPhone simulator screen checks, with no change to the app."
+    }
+  ]
+}

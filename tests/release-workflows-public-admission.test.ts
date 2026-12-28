@@ -234,7 +234,13 @@ describe("public CI admission", () => {
     const batch = jobsOf(".github/workflows/batch-checks.yml");
     const contributors = jobsOf(".github/workflows/contributors.yml");
     const called = (jobs: Record<string, Job>) =>
-      new Set(Object.values(jobs).flatMap((job) => (job.uses ? [job.uses] : [])));
+      new Set(
+        Object.values(jobs).flatMap((job) =>
+          job.uses && !job.if?.includes("!startsWith(github.repository, 'infinitary-labs/')")
+            ? [job.uses]
+            : [],
+        ),
+      );
     for (const uses of called(batch))
       if (uses !== "./.github/workflows/source-journeys.yml")
         expect(called(contributors).has(uses), uses).toBe(true);
