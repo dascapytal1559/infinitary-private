@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "fork-observe-journey-reads-a-settled-transcript",
+      "reason": "The Observe journey now scrolls the first mate's transcript up to the person's own turn, after the crewmate's report has its turn there, instead of finding it only while the transcript is short; nothing in the app changes."
+    }
+  ]
+}
