@@ -1940,14 +1940,9 @@ On a phone the computer lets only read, every page shows with its switches and b
 Signing in, and making, changing or deleting, stay on the computer, and each page's last line says where.
 
 Intelligence only shows.
-It lists every account in the computer's order,
-each with its status dot,
-provider,
-plan and identity,
-the marks for the crew's preferred account and the first mate's,
-and every allowance window as the computer's micro meter (what is left,
-the reset clock's tick,
-when it resets).
+It lists every account in the computer's order.
+Each has its status dot, provider, plan and identity, then the marks for the crew's preferred account and the first mate's.
+Under them, every allowance window is the computer's micro meter: what is left, the reset clock's tick and when it resets.
 Its score stands at the right of its name, with "next" before the one a new task gets.
 The row's verdict, such as "empty in 1d 4h", sits under the allowances when it has one.
 The score is the home's own (`docs/quota.md`, "An account's score"), and VoiceOver reads its full label.

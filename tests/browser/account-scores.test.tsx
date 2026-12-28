@@ -116,7 +116,10 @@ test("each computer's rows end with the home's scores under one head, next on on
   const meaning =
     "Score 28, set by weekly. The next ordinary task goes to this account. 1 running or just-placed task counts and sets aside 1%.";
   const score = page.getByRole("img", { name: meaning, exact: true });
-  (score.element() as HTMLElement).focus();
+  // Only a key's focus shows a label, so Tab walks here from the page's first control.
+  for (let stops = 0; document.activeElement !== score.element() && stops < 80; stops += 1)
+    await userEvent.keyboard("{Tab}");
+  expect(document.activeElement).toBe(score.element());
   await expect.element(page.getByText(meaning, { exact: true })).toBeVisible();
 
   await userEvent.click(page.getByRole("tab", { name: "Mac mini", exact: true }));
