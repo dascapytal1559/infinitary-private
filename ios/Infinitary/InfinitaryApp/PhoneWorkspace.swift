@@ -644,6 +644,8 @@ struct PhoneWorkspace<Tasks: View, Composer: View>: View {
             PhonePanelsOutOfSight(model: panels)
             if let tasks, !PhoneTab.workInBar, !paged {
                 tasks.environment(\.phoneTasksShown, false).environment(\.phoneTasksRecordsAlone, true).eraseToAnyView()
+                    // At full size it covers Home for accessibility, so the message box cannot be hit.
+                    .frame(width: 0, height: 0)
             }
         }
         // A folded or hidden panel keeps running; one on the screen is told so, and the tab leaves once none is left.
