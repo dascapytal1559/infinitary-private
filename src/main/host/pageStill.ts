@@ -97,6 +97,24 @@ export function inputsBesideStill(send: SessionSend, state: ProtocolState): Sess
   };
 }
 
+/** Waits for what `run` asks of the browser, and refuses once a call of what it adds to `ends`: the browser never answers it then. */
+export async function endedBy<T>(
+  ends: Set<() => void>,
+  reason: string,
+  run: () => Promise<T>,
+): Promise<T> {
+  let end = (): void => undefined;
+  const ended = new Promise<never>((_resolve, reject) => {
+    end = () => reject(new Error(reason));
+  });
+  ends.add(end);
+  try {
+    return await Promise.race([run(), ended]);
+  } finally {
+    ends.delete(end);
+  }
+}
+
 /** The visible page at two pixels per point, or nothing when the page changed its size meanwhile. */
 export async function takeStill(
   send: ProtocolSend,
@@ -120,31 +138,41 @@ export async function takeStill(
   if (state.dialogs.size > 0) letGo();
   const size = state.size;
   state.stillOf = size;
+  // Chrome 159 never answers a screenshot of a page that opens another
+  // document meanwhile, and one unanswered would keep every later still away.
+  const ofThisDocument = <T>(run: () => Promise<T>): Promise<T> =>
+    // i18n-exempt: a refusal the picture's sender drops unread
+    endedBy(state.stillPictures, "opened another document", run);
+  let answered = false;
   try {
     const { cssVisualViewport: view } = await send<{
       cssVisualViewport: { pageX: number; pageY: number };
     }>("Page.getLayoutMetrics");
-    const { data } = await send<{ data: string }>("Page.captureScreenshot", {
-      format: "jpeg",
-      quality: WATCH_QUALITY,
-      clip: {
-        x: view.pageX,
-        y: view.pageY,
-        width: size.width,
-        height: size.height,
-        scale: STILL_SCALE,
-      },
-    });
+    const { data } = await ofThisDocument(() =>
+      send<{ data: string }>("Page.captureScreenshot", {
+        format: "jpeg",
+        quality: WATCH_QUALITY,
+        clip: {
+          x: view.pageX,
+          y: view.pageY,
+          width: size.width,
+          height: size.height,
+          scale: STILL_SCALE,
+        },
+      }),
+    );
+    answered = true;
     return state.size === size ? data : undefined;
   } finally {
     // One that stopped waiting for this still ran beside it. A resize was
-    // undone as the still ended; a picture may leave the page at the still's scale.
+    // undone as the still ended; a picture may leave the page at the still's scale,
+    // and so may a screenshot never answered, which puts no layout back.
     const beside = state.besideStill.size > 0;
     if (beside) await Promise.all(state.besideStill);
-    if (beside || state.size !== size) await after.layOut().catch(() => undefined);
+    if (beside || !answered || state.size !== size) await after.layOut().catch(() => undefined);
     // Until the page is drawn at its own scale again, the browser still sends
     // a press elsewhere, and a stream's first frame is one scaled down from the still.
-    await after.drawn().catch(() => undefined);
+    await ofThisDocument(after.drawn).catch(() => undefined);
     clearTimeout(held);
     state.still = undefined;
     letGo();

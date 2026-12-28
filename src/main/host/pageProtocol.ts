@@ -297,6 +297,10 @@ export type ProtocolState = {
    * own document): what ends it for the core once it closed, answered or not.
    */
   dialogs: Map<string, () => void>;
+  /** Ends each reading of the focused field still waiting on the page, as a dialog opens. */
+  fieldReadings: Set<() => void>;
+  /** Ends each wait of a still for the browser's picture, as the page opens another document (`./pageStill.ts`). */
+  stillPictures: Set<() => void>;
   /** What the page's guard told of its clipboard and its menu since the page opened, which each captain input compares at its own turn. */
   copying: Copying;
   /** The captain's last input to reach the page, which the next one waits for. */
@@ -370,6 +374,8 @@ export function protocolState(
     holding: newHolding(),
     asking: new Map(),
     dialogs: new Map(),
+    fieldReadings: new Set(),
+    stillPictures: new Set(),
     copying: {
       writes: 0,
       wrote: 0,
@@ -527,6 +533,11 @@ export function protocolMessage(
   }
   // The rest is the page's own: a frame from another site logs nothing to the crewmate.
   if (sessionId) return false;
+  if (method === "Page.frameNavigated") {
+    if (!(params.frame as { parentId?: string }).parentId)
+      for (const end of state.stillPictures) end();
+    return false;
+  }
   if (method === "Page.screencastFrame") {
     // Acknowledged at once, so the stream never stalls on a slow window:
     // the window keeps only the newest picture it has not drawn yet.
@@ -694,6 +705,7 @@ function pageDialog(
   });
   state.dialogs.set(key, end);
   state.still?.letGo();
+  for (const end of state.fieldReadings) end();
   const answer = ({ accept, text }: HostDialogAnswer): void => {
     if (state.dialogs.get(key) !== end || !page.alive()) return;
     void page

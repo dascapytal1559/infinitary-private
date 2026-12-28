@@ -1,6 +1,7 @@
 import type { HostBrowserBox } from "@core/host";
 import type { TaskBrowserField, TaskBrowserFieldKind } from "@shared/taskBrowser";
 import type { ProtocolPage, ProtocolState } from "./pageProtocol";
+import { endedBy } from "./pageStill";
 
 /**
  * The page's focused editable field (docs/task-browser.md, "Pictures for a
@@ -75,7 +76,18 @@ type Described = {
   shadowRoots?: { backendNodeId: number; shadowRootType?: string }[];
 };
 
+/** The reading, refused as a dialog opens and while one is open: the page answers nothing until it closes. */
 export async function focusedField(
+  page: ProtocolPage,
+  state: ProtocolState,
+  boxOf: (target: number) => Promise<HostBrowserBox | null>,
+): Promise<TaskBrowserField | null> {
+  const stopped = "stopped on a dialog"; // i18n-exempt: a refusal the picture's sender drops unread
+  if (state.dialogs.size > 0) throw new Error(stopped);
+  return endedBy(state.fieldReadings, stopped, () => readFocus(page, state, boxOf));
+}
+
+async function readFocus(
   page: ProtocolPage,
   state: ProtocolState,
   boxOf: (target: number) => Promise<HostBrowserBox | null>,

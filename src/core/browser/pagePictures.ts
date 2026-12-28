@@ -115,8 +115,12 @@ export class PicturePace<T> {
 
 /** How long a page draws nothing before it counts as resting. */
 export const PAGE_REST_MS = 250;
-/** How long a picture waits for the field reading: a page stopped on a dialog never answers it. */
-const FIELD_WAIT_MS = 300;
+/**
+ * How long a picture waits for the field reading, so a page whose own script
+ * never ends still shows. A page on a busy Mac took 743 ms to answer one, and
+ * the host refuses one of a page stopped on a dialog at once.
+ */
+const FIELD_WAIT_MS = 3_000;
 /** A page whose text cursor blinks rests in two pictures, so the stills of the last two are kept. */
 const STILLS_KEPT = 2;
 
