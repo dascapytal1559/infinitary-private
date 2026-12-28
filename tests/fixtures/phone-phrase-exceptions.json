@@ -5,6 +5,25 @@
       "phrases": ["cardThreadLabel"]
     },
     {
+      "reason": "The fork's Restart to latest on a computer's row in Settings is for the iPhone and iPad only (FORK.md, Restart to latest from a phone); the fork leaves upstream's Android app as upstream has it.",
+      "phrases": [
+        "updateForkRestartLater",
+        "viewHomeRestartBuilding",
+        "viewHomeRestartButton",
+        "viewHomeRestartCancelled",
+        "viewHomeRestartCommits",
+        "viewHomeRestartConfirmAway",
+        "viewHomeRestartConfirmBuilds",
+        "viewHomeRestartConfirmBuilt",
+        "viewHomeRestartConfirmLater",
+        "viewHomeRestartConfirmTasks",
+        "viewHomeRestartConfirmTitle",
+        "viewHomeRestartDone",
+        "viewHomeRestartExpired",
+        "viewHomeRestartWaiting"
+      ]
+    },
+    {
       "reason": "Apple’s Local Network permission and iOS system permission prompts; Android has its own system prompts.",
       "phrases": [
         "phoneAddressLookingNotAllowed",
