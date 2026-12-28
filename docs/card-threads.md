@@ -2,7 +2,10 @@
 
 Every card is the head of a thread between the captain and the card's AUTHOR.
 What the captain types under a card goes to that author, and the author always answers with one short message in the thread, whether or not the card changes.
-When the card should change too, the author revises it and passes the answer as `emit_card`'s `reply`: the head re-renders and the thread shows the author's answer, with one quiet line under it saying what changed ("A revision's line").
+When the card should change too,
+the author revises it and passes the answer as `emit_card`'s `reply`:
+the head re-renders and the thread shows the author's answer,
+with one quiet line under it saying what changed ("A revision's line").
 
 Captain-approved on the Lavish board on 2026-09-20 ("cards-as-threads over a decision model - ship it"); the decided design is section R4 of `fm3000-card-close-decision-model-s1/report.md`, R1-R3 carry the review rounds in the captain's own words, and `board/thread-prototype.html` is the shell prototype the captain reviewed.
 This file is the one home for the feature as built (phase 1 and phase 2).
@@ -541,8 +544,7 @@ docs/i18n.md,
 "Saved facts"),
 so the task's Activity words it in the window's language when it shows it,
 and a thread written before a language change follows it.
-The thread and its collapsed cue draw that fact shorter, each changed place named once
-(`revisionLineParts` in `src/shared/threadLines.ts`):
+The thread and its collapsed cue draw that fact shorter, each changed place named once (`revisionLineParts` in `src/shared/threadLines.ts`):
 the title, the card, the preview, the question, the choices, the text and then the sections, three before "N more",
 then how many parts were removed, such as "Changed the title, the question, the text and 4 more · 5 parts removed".
 In the window each named place is the link to it ("Links on a revision").

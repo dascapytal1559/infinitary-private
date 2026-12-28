@@ -294,11 +294,10 @@ export function RevisionLine({ message, after }: { message: CardMessage; after?:
         <span data-revision-line="">
           {parts.map((part, at) => {
             const target = part.kind === "place" ? part.target : undefined;
+            if (released && part.kind === "more")
+              return <Fragment key="more">{fold(part.text)}</Fragment>;
             // biome-ignore lint/suspicious/noArrayIndexKey: a line's runs keep their order.
-            if (!released || part.kind === "words") return <span key={at}>{part.text}</span>;
-            if (part.kind === "more") return <Fragment key="more">{fold(part.text)}</Fragment>;
-            // biome-ignore lint/suspicious/noArrayIndexKey: a line's runs keep their order.
-            if (!target) return <span key={at}>{part.text}</span>;
+            if (!released || !target) return <Fragment key={at}>{part.text}</Fragment>;
             return (
               // An anchor, not a button: a long heading wraps within the sentence.
               <a
