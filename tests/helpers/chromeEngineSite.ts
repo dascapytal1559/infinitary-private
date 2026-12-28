@@ -30,12 +30,31 @@ import { scratchDir } from "./scratchDirs";
  * guard, and the core's side of a browser as a case records it.
  */
 
-/** This computer's own copy of an installed browser, if it has one. */
-export const installed = (browser: InstalledBrowser): string | undefined =>
-  findInstalledBrowser(browser, process.platform, process.env, homedir());
+/**
+ * This computer's own copy of an installed browser, if it has one and a test may open it. On a Mac that is not one of
+ * GitHub's machines a test opens none, since a browser that crashes there puts a macOS crash window on the screen of
+ * whoever uses that Mac, so its cases skip and GitHub's `Unit tests (Mac)` job runs them.
+ * A task that must drive Chrome by hand sets `INFINITARY_TEST_INSTALLED_BROWSER=1` on the fork's Mac mini, never on
+ * ZM4, which its owner works on.
+ */
+export const installed = (
+  browser: InstalledBrowser,
+  platform: NodeJS.Platform = process.platform,
+  env: NodeJS.ProcessEnv = process.env,
+  exists?: (path: string) => boolean,
+): string | undefined => {
+  const hosted = env.GITHUB_ACTIONS === "true" && env.RUNNER_ENVIRONMENT === "github-hosted";
+  if (platform === "darwin" && !hosted && env.INFINITARY_TEST_INSTALLED_BROWSER !== "1")
+    return undefined;
+  return findInstalledBrowser(browser, platform, env, homedir(), exists);
+};
 
-/** The Chrome to drive: this computer's. On Linux it needs no display, since it draws to none. */
+/** The Chrome to drive: this computer's, where `installed` allows it. On Linux it needs no display, since it draws to none. */
 export const chrome = installed("chrome");
+if (process.platform === "darwin" && !chrome)
+  console.warn(
+    "The installed Google Chrome's cases skip on this Mac; GitHub's Unit tests (Mac) job is their proof.",
+  );
 /**
  * A Linux computer with no display, as the checks' machines are: a case that
  * fails there by chance for a fault of the engine's waits here for its fix.

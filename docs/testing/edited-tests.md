@@ -25,6 +25,13 @@ as the swept batch's checkout does (`endHistoryAtHead`),
 so a test that copies the project from its checkout finds every file it needs.
 Three passing rounds still fail an edited test whose slowest one came too near its time limit (`docs/testing/near-limit-tests.md`).
 A local round also runs each unedited Mac-listed file that reads a changed file, once.
+A Mac-listed file that opens the installed Google Chrome (`INSTALLED_CHROME_FILES` in `scripts/mac-unit-tests.ts`),
+edited or not,
+runs no local round,
+because a Chrome that crashes puts a macOS crash window on the screen of whoever uses that Mac.
+The output names each one as left out and says how to request its Mac proof,
+the `Unit tests (Mac)` job.
+Any other local run skips its Chrome cases (`docs/task-browser.md`).
 `pnpm test:repeats --base origin/main --workers <declared workers>` runs only those local rounds,
 names the files it leaves to the branch check,
 and asks the load line for nothing when none is left;

@@ -1843,6 +1843,12 @@ where each document lays its text out,
 the whole-page picture's width and the navigation-payload error left out of an answer.
 `taskBrowsers.reading.test.ts` holds a click on a link, and a button click, whose address changes after the click, answering with the new page, a full read of a cut line, a long page read from its top, from a line, around words and on screen after a scroll, and a wait answered with the part that holds its words.
 It also holds a ref from before a move refused for every action and a full read, with nothing sent to the page, while the element that took its place keeps its own ref, and a ref from a browser the task had before refused.
+No test opens an installed browser on a Mac that is not one of GitHub's machines,
+because a browser that crashes there puts a macOS crash window on the screen of whoever uses that Mac:
+`installed` in `tests/helpers/chromeEngineSite.ts` answers none there,
+so those cases skip and GitHub's `Unit tests (Mac)` job is their proof.
+A task that must drive Chrome by hand sets `INFINITARY_TEST_INSTALLED_BROWSER=1` on the fork's Mac mini,
+never on ZM4.
 `chromeEngine.integration.test.ts` (`src/main/host/chrome/`,
 a probe that skips where Chrome is not installed) starts the installed Chrome against a local site and the real connection guard:
 a page sites see as Chrome and not automation,

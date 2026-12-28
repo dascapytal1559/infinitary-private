@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "tests-leave-installed-chrome-alone",
+      "reason": "Changes only how the project checks itself: on a Mac that is not one of GitHub's machines no unit test opens the installed Google Chrome, and pnpm test:repeats names the files it leaves to GitHub's Mac job; nothing in the app changes."
+    }
+  ]
+}

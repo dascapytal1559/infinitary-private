@@ -9,7 +9,10 @@ A test that spawns real work carries a budget sized to that work; an in-memory t
 The full check's Mac unit stage runs only the reviewed files in `scripts/mac-unit-tests.ts`, through the same runner and cohorts.
 Those files contain native Mac cases, Mac-only branches or real Mac readings that Linux cannot cover; mixed files stay whole.
 Mock-only macOS tests need no additional Mac full-check coverage.
-An edited file on that list keeps three local rounds on a Mac beside its three in the branch check on Linux, which skips its Mac cases (`docs/testing.md`, "This project's rulings on tests").
+An edited file on that list keeps three local rounds on a Mac beside its three in the branch check on Linux,
+which skips its Mac cases (`docs/testing.md`,
+"This project's rulings on tests"),
+unless it opens the installed Chrome (`docs/testing/edited-tests.md`).
 Linux keeps every file, including every probe, in test groups that name only projects and shards: no unit file moves off Linux or disappears from the full check.
 When adding a case that needs macOS, add its file to that list; the scratch Keychain probes retain their existing opt-in gates.
 `tests/release-workflows-verification.test.ts` uses real Vitest file discovery to check the Mac selection, its cohort assignments and its inclusion in the complete Linux suite.

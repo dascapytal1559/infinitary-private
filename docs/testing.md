@@ -147,7 +147,9 @@ Record the version, selection reasons, files or parts, required platforms or dev
   Ordinary coverage is included, so do not add a fourth run or repeat the hosted rounds locally.
   Declare the whole batch's processor and memory needs through the local load path, and bound Vitest workers to that declaration.
   `scripts/mac-unit-tests.ts` identifies native prerequisites.
-  An edited file on that list keeps its three rounds on the Mac beside its hosted ones, which skip its Mac cases.
+  An edited file on that list keeps its three rounds on the Mac beside its hosted ones, which skip its Mac cases,
+  except one that opens the installed Chrome (`INSTALLED_CHROME_FILES`),
+  which no local round runs (`docs/testing/edited-tests.md`).
   A developer without a Mac cannot count skipped native cases as proof.
 - Edited phone parts retain three runs on the iPhone and one on the iPad (INF-2732, the captain: "run each edited phone part three times on the iPhone and once on the iPad"), the iPad's only for a part about the iPad, and one on the iPhone Duo for a part about the Duo (`docs/ios.md`, "Which parts run on which device").
   An affected request gives ordinary coverage once and only its distance-zero parts twice more, on the iPhone alone, in the same CI gate, whether it selects every part or a proper subset (INF-2811: a computer in CI mode cannot run a local phone check), so no local phone repeat or second request is needed.
@@ -530,7 +532,7 @@ Moved verbatim from `AGENTS.md` on 2026-09-24; `docs/README.md` lists this page.
   An edited Mac-listed file runs there too, since Linux runs its portable cases in the merge batch and main's full check.
   It lists apart,
   with the run that owns each,
-  an unedited Mac-listed reader (the crewmate's local round) and,
+  an unedited Mac-listed reader (the crewmate's local round, or GitHub's `Unit tests (Mac)` job when it opens the installed Chrome) and,
   when the change touches the renderer or its browser tests,
   an unedited browser test (the `browser-tests` job,
   which then runs every browser file).
@@ -826,7 +828,7 @@ The captain's principle of 2026-10-28 (`docs/principles.md`): a test runs on the
 A journey needs a Mac when it skips on Linux, or when it has a step only a Mac runs; it then carries `MAC_ONLY_TAG` (`tests/e2e/tags.ts`) in its own details, `test("…", { tag: MAC_ONLY_TAG }, …)`, or a describe's around it, beside its own `test.skip` and reason.
 A unit test that needs a Mac is a file of the reviewed list in `scripts/mac-unit-tests.ts` instead (`docs/test-cohorts.md`).
 `tests/mac-unit-gates.test.ts` holds the list to that: a case behind a `runIf` or `skipIf` that runs it on macOS and not on Linux sits in a listed file, or Linux skips it and the Mac lane never runs it.
-An edited file on that list also keeps three local rounds on a Mac ("This project's rulings on tests").
+An edited file on that list also keeps three local rounds on a Mac, unless it opens the installed Chrome ("This project's rulings on tests").
 
 Where each journey runs:
 

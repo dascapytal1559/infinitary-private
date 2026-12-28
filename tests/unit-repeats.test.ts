@@ -9,7 +9,7 @@ import {
   VITEST_RUN_MAX_PROCESSORS,
   vitestRunNeeds,
 } from "../scripts/heavy-run-place.ts";
-import { MAC_UNIT_FILES } from "../scripts/mac-unit-tests.ts";
+import { INSTALLED_CHROME_FILES, MAC_UNIT_FILES } from "../scripts/mac-unit-tests.ts";
 import { unitFiles } from "../scripts/unit-files.ts";
 import { directUnitReach } from "../scripts/unit-reach.ts";
 import {
@@ -404,6 +404,46 @@ describe("what stays local beside the branch check", () => {
     expect(text).toContain(`- \`${linuxSkipped}\` (${LINUX_SKIPS[linuxSkipped]})`);
   });
 
+  // A repeat's Chrome crashed on the Mac its owner was using: no local round opens the installed Chrome, and the output
+  // names each file it leaves out, so its skipped cases never count as a pass.
+  describe("a file that opens the installed Chrome", () => {
+    const chromeFiles = [...INSTALLED_CHROME_FILES].sort();
+    const [edited = ""] = chromeFiles;
+    const helper = "tests/helpers/chromeEngineSite.ts";
+
+    it.each([
+      { how: "edited", changed: [edited], left: [edited] },
+      { how: "unedited, reading a changed file", changed: [helper], left: chromeFiles },
+    ])(
+      "runs no local round $how, and is named as left to GitHub's Mac job",
+      ({ changed, left }) => {
+        const selection = selectLocalUnits(changed);
+        const local = [...selection.repeat, ...selection.once, ...selection.onMac];
+        expect(local.filter((file) => chromeFiles.includes(file))).toEqual([]);
+        const text = summaryLines("origin/main", selection);
+        const at = text.findIndex((line) =>
+          line.startsWith("Left out here and not proved on a Mac"),
+        );
+        expect(text.slice(at + 1, at + 1 + left.length)).toEqual(
+          left.map((file) => `- \`${file}\``),
+        );
+        expect(text[at + 1 + left.length]).toContain("request `verify.yml` with `mac_only: true`");
+      },
+    );
+
+    it("is never left to a local round by the branch check", () => {
+      const { elsewhere } = selectLinuxReach([helper]);
+      const chrome = elsewhere.filter(({ file }) => chromeFiles.includes(file));
+      expect(chrome.map(({ file }) => file)).toEqual(chromeFiles);
+      for (const { where } of chrome) expect(where).toContain("only GitHub's Unit tests (Mac)");
+    });
+
+    it("is on the list whenever it is Mac-listed and takes Chrome from the shared helper", () => {
+      const readers = directUnitReach([helper], unitFiles(root), root);
+      expect(readers.filter((file) => localFiles.has(file)).toSorted()).toEqual(chromeFiles);
+    });
+  });
+
   it("leaves every edited file to a round on Linux, so no local selection drops one", () => {
     const edited = [portable, macListed, windowsOnly, linuxSkipped, PROBE_FILES[0] as string];
     expect(selectLinuxReach(edited).repeat).toEqual(edited.toSorted());
@@ -424,7 +464,9 @@ describe("what stays local beside the branch check", () => {
   it.each(changes)(
     "leaves the unedited readers the branch check runs to it for a $kind change",
     ({ readers, selection, reach }) => {
-      expect(selection.once).toEqual(readers.filter((file) => localFiles.has(file)));
+      expect([...selection.once, ...selection.toMacJob].toSorted()).toEqual(
+        readers.filter((file) => localFiles.has(file)),
+      );
       expect(selection.toBranchCheck).toEqual(readers.filter((file) => !localFiles.has(file)));
       expect(selection.toBranchCheck.length).toBeGreaterThan(0);
       const covered = new Set([...reach.run, ...reach.elsewhere.map(({ file }) => file)]);

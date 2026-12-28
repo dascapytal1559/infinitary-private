@@ -1,7 +1,22 @@
+/**
+ * The Mac files that open the installed Google Chrome with windows, whose crash puts a macOS crash window on the
+ * screen of whoever uses that Mac. tests/helpers/chromeEngineSite.ts gives them no Chrome outside GitHub's Macs, so
+ * scripts/unit-repeats.ts names them as left to that job rather than count their skipped cases as a pass.
+ */
+export const INSTALLED_CHROME_FILES = [
+  // The windows the engine gives Chrome on a Mac and never on Linux, among them
+  // the zoomed window in the Dock, which only a Mac's Chrome reads as maximized.
+  "src/main/host/chrome/chromeEngine.integration.test.ts",
+  "src/main/host/chrome/chromeEngine.ownBrowser.integration.test.ts",
+  "src/main/host/chrome/chromeEngine.profiles.integration.test.ts",
+  "src/main/host/chrome/chromeReach.integration.test.ts",
+] as const;
+
 // INF-1258's accepted mac-unit-only option: Linux runs the complete Vitest
 // suite; the full-check Mac lane runs only cases/readings Linux cannot cover.
 // An edited file here keeps three local rounds beside the branch check's three
-// on Linux, which skips its Mac cases (scripts/unit-repeats.ts, INF-17739).
+// on Linux, which skips its Mac cases (scripts/unit-repeats.ts, INF-17739),
+// unless it opens the installed Chrome (INSTALLED_CHROME_FILES).
 // Keep mixed files whole: their platform-independent cases may run twice, but
 // their Mac-only cases must not disappear. Mock-only macOS tests stay on Linux.
 // This is a reviewed list, not a guess from filenames or test-source strings.
@@ -120,14 +135,7 @@ export const MAC_UNIT_FILES = [
   // The live Mac catalog retains its existing offline/opt-in behavior; a merge
   // batch runs it apart, as a warning (LIVE_CATALOG_PROBE below).
   "src/core/pi/piCatalogProbe.test.ts",
-  // The installed Google Chrome with windows, which the engine gives it on a Mac
-  // and never on Linux, among them the zoomed window in the Dock, which only a
-  // Mac's Chrome reads as maximized.
-  "src/main/host/chrome/chromeEngine.integration.test.ts",
-  "src/main/host/chrome/chromeEngine.ownBrowser.integration.test.ts",
-  "src/main/host/chrome/chromeEngine.profiles.integration.test.ts",
-  // The same Chrome; the file skips where it is not installed.
-  "src/main/host/chrome/chromeReach.integration.test.ts",
+  ...INSTALLED_CHROME_FILES,
 ] as const;
 
 /**
