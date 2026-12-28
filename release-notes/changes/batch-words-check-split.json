@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "batch-words-check-split",
+      "reason": "Internal: split the bounded batch words check into smaller test groups so each finishes within the 5-second unit limit on busy Linux runners; no app code changes."
+    }
+  ]
+}

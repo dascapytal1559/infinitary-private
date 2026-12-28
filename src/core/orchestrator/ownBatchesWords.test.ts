@@ -236,18 +236,21 @@ describe("no batch merges a member whose crewmate has not declared the captain's
   ] as const;
   type State = (typeof STATES)[number];
   const MEMBERS = [PARSER, EXPORT, LEGEND];
-  // One test per first member's state and timing keeps each within the unit budget.
-  const groups: { first: State; late: boolean; cases: State[][] }[] = [];
+  // One test per first two members' states and timing (7 cases each) keeps every
+  // group within the 5-second unit limit on busy runners.
+  const groups: { first: State; second: State; late: boolean; cases: State[][] }[] = [];
   for (const late of [false, true])
-    for (const first of STATES) {
-      const cases: State[][] = [];
-      for (const b of STATES) for (const c of STATES) cases.push([first, b, c]);
-      groups.push({ first, late, cases });
-    }
+    for (const first of STATES)
+      for (const second of STATES) {
+        const cases: State[][] = [];
+        for (const third of STATES) cases.push([first, second, third]);
+        groups.push({ first, second, late, cases });
+      }
 
   it.each(groups)(
-    "holds for every case whose first member's words are $first, late $late",
+    "holds for every case whose first two members' words are $first and $second, late $late",
     async ({ late, cases }) => {
+      expect(cases).toHaveLength(STATES.length);
       for (const states of cases) {
         let sent = 0;
         const at = home();
