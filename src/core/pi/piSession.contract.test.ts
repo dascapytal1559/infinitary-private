@@ -6,6 +6,7 @@ import type { StubApi } from "../../../tests/helpers/anthropicDialect";
 import { codingSpec } from "../../../tests/helpers/codingSession";
 import { piContractModels, piContractWorld } from "../../../tests/helpers/piContractWorld";
 import {
+  CONTRACT_INSTRUCTION,
   CONTRACT_TOOL,
   CONTRACT_TOOL_RESULT,
   describeSessionContract,
@@ -31,14 +32,17 @@ afterAll(async () => {
   await api.close();
 });
 
-async function world() {
+async function runtimeOnStub() {
   const modelsPath = piContractModels(api);
-  const runtime = await ModelRuntime.create({
+  return ModelRuntime.create({
     authPath: join(modelsPath, "..", "auth.json"),
     modelsPath,
     allowModelNetwork: false,
   });
-  return piContractWorld(api, runtime);
+}
+
+async function world() {
+  return piContractWorld(api, await runtimeOnStub());
 }
 
 describeSessionContract({
@@ -129,12 +133,7 @@ it("keeps a callback's late result in the saved conversation after close", async
 // INF-1325's goal, point 5: Pi runs in the app, so it has no client to stop;
 // an error of the app's own under a turn leaves the session taking the next.
 it("carries its conversation on after the app's own error ended a turn", async () => {
-  const modelsPath = piContractModels(api);
-  const runtime = await ModelRuntime.create({
-    authPath: join(modelsPath, "..", "auth.json"),
-    modelsPath,
-    allowModelNetwork: false,
-  });
+  const runtime = await runtimeOnStub();
   const fixture = await piContractWorld(api, runtime);
   fixture.answer({ text: "left" });
   const session = await fixture.factory.open(
@@ -142,7 +141,7 @@ it("carries its conversation on after the app's own error ended a turn", async (
       binding: fixture.binding,
       cwd: fixture.homeDir,
       owner: "app-error",
-      instructions: "Answer the question.",
+      instructions: CONTRACT_INSTRUCTION,
       recordDir: fixture.paths.firstmateSessionsDir,
       model: fixture.model,
       tools: [],

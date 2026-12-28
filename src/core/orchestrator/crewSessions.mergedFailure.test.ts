@@ -150,7 +150,7 @@ describe("a crewmate session that fails to launch", () => {
     const failures = h.tasks.timeline(taskId).filter((event) => event.kind === "failed");
     // The failure stays on the record as a problem the task hit, never as the reason it closed.
     expect(failures.map((event) => [event.data?.error, event.data?.fatal])).toEqual([
-      [LAUNCH_FAILURE, merged ? false : undefined],
+      [LAUNCH_FAILURE, false],
     ]);
     // INF-14709: its Activity line says who hears it, as the wake below does, never to try again.
     const record = h.tasks.get(taskId) as TaskRecord;

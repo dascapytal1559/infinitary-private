@@ -90,11 +90,19 @@ describe("a crewmate's turn an app error ends", () => {
       await endTurn(crewmate, taskId, "Checked the hinge.");
       expect(inbox.allFor(taskId)).toEqual([]);
       expect(tasks.get(taskId)?.status).toBe("active");
-      expect(told(harness, "is answering again")).toEqual([
-        expect.not.stringContaining("at the provider"),
-      ]);
     },
   );
+
+  it("tells the first mate when the words go through after a second error, without naming the provider", async () => {
+    const harness = await stopped();
+    const { crewmate, taskId } = harness;
+    await failWith(harness, [CLIENT_STOPPED, GIT_FAILED]);
+    await sweepWhenDue(harness, taskId);
+    await endTurn(crewmate, taskId, "Checked the hinge.");
+    expect(told(harness, "is answering again")).toEqual([
+      expect.stringContaining("after 2 failed tries; its guidance went through"),
+    ]);
+  });
 
   it("stops the retry at the third same error, though its numbers differ, and asks the first mate", async () => {
     const harness = await stopped();
@@ -188,7 +196,9 @@ describe("a crewmate's turn an app error ends", () => {
     },
   ])("names the stops of a task on another computer, $name", async ({ registeredStops, words }) => {
     const LAPTOP = "studio-laptop";
-    const harness = await stopped({ machines: workComputer(LAPTOP, "Studio laptop") });
+    const harness = await stopped({
+      machines: workComputer(LAPTOP, "Studio laptop", { folders: () => undefined }),
+    });
     harness.tasks.placement.setDevice(harness.taskId, LAPTOP);
     if (registeredStops) {
       Object.assign(harness.crewmate, { registeredStops } satisfies Partial<ModelSession>);

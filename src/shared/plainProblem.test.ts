@@ -77,6 +77,10 @@ describe("plainProblem", () => {
       ],
       ["upstream 529", "the provider had a problem on its side - try again"],
       ['503: {"error":"overloaded"}', "the provider had a problem on its side - try again"],
+      [
+        'API Error: 529 {"type":"error","error":{"type":"overloaded_error"}}',
+        "the provider had a problem on its side - try again",
+      ],
       ["spawn claude ENOENT", "something it needed is missing on this computer"],
       ["AbortError: This operation was aborted", "it was stopped before it finished"],
     ];

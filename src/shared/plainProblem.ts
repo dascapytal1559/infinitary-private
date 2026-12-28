@@ -436,7 +436,7 @@ const PROVIDER_RULES: readonly Rule[] = [
   { test: isConnectionFailure, line: "could not reach the provider - try again" },
   {
     test: (error) =>
-      /^\s*5\d\d\b|\(5\d\d\)|\b(?:status(?:\s+code)?|code|upstream)["']?\s*[:=]?\s*["']?5\d\d\b|\boverloaded\b|\binternal server error\b|\bservice unavailable\b|\bbad gateway\b/i.test(
+      /^\s*5\d\d\b|\(5\d\d\)|\b(?:status(?:\s+code)?|code|upstream)["']?\s*[:=]?\s*["']?5\d\d\b|\boverloaded(?:_error)?\b|\binternal server error\b|\bservice unavailable\b|\bbad gateway\b/i.test(
         error,
       ),
     line: "the provider had a problem on its side - try again",
