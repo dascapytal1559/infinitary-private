@@ -44,6 +44,9 @@ async function call() {
   const detector = model.detector();
   const streams: { events: VoiceEvents; audio: Buffer[]; closed: boolean }[] = [];
   const results: string[] = [];
+  const ended: string[] = [];
+  const attempts: number[] = [];
+  let offline = false;
   let read: Promise<boolean> | undefined;
   const session = await openQuietVoice({
     limits: {},
@@ -54,8 +57,20 @@ async function call() {
         return read;
       },
     },
-    events: { audio() {}, cut() {}, heard() {}, said() {}, work() {}, usage() {}, closed() {} },
+    events: {
+      audio() {},
+      cut() {},
+      heard() {},
+      said() {},
+      work() {},
+      usage() {},
+      closed(how) {
+        ended.push(how);
+      },
+    },
     open: async (_, events) => {
+      attempts.push(Date.now());
+      if (offline) throw new Error("Network unreachable");
       const stream = { events, audio: [] as Buffer[], closed: false };
       streams.push(stream);
       return {
@@ -91,7 +106,19 @@ async function call() {
     if (!stream) throw new Error("No voice session opened");
     return stream;
   };
-  return { session, send, current, results, audio: () => Buffer.concat(current().audio) };
+  return {
+    session,
+    send,
+    current,
+    results,
+    ended,
+    attempts,
+    network(down: boolean) {
+      offline = down;
+    },
+    scored: () => read,
+    audio: () => Buffer.concat(current().audio),
+  };
 }
 
 describe("holding a spoken message", () => {
@@ -99,7 +126,7 @@ describe("holding a spoken message", () => {
     const { session, send, audio } = await call();
     try {
       await send(start);
-      await send(room.subarray(0, frameBytes * 5));
+      await send(room.subarray(0, frameBytes * 7));
       const before = audio();
       session.setHold?.(true);
       await send(room);
@@ -107,19 +134,40 @@ describe("holding a spoken message", () => {
       expect(audio().equals(before)).toBe(true);
       session.setHold?.(false);
       expect(audio().equals(before)).toBe(true);
-      await send(room.subarray(0, frameBytes * 8));
-      // Eight more tenths after five before Hold would finish a one-second
+      await send(room.subarray(0, frameBytes * 6));
+      // Six more tenths after seven before Hold would finish a one-second
       // turn at xAI if all the post-release quiet went straight through.
       expect(audio().length - start.length).toBeLessThan(
         (REALTIME_LONGER_SILENCE_MS * VOICE_INPUT_RATE * 2) / 1000,
       );
-      await send(continuation);
+      // The next word starts near the end of a piece, before two complete
+      // windows can clear the detector's speech threshold.
+      const lead = room.subarray(0, frameBytes * 0.8);
+      await send(Buffer.concat([lead, continuation]));
       const resumed = audio().subarray(before.length);
-      expect(resumed.includes(continuation.subarray(frameBytes * 2, frameBytes * 7))).toBe(true);
-      // Forwarding a lead-in of room tone can finish a nearly complete pause.
-      expect(
-        resumed.subarray(0, frameBytes).equals(room.subarray(frameBytes * 7, frameBytes * 8)),
-      ).toBe(false);
+      const word = resumed.indexOf(continuation.subarray(0, frameBytes * 7));
+      expect(word).toBeGreaterThanOrEqual(0);
+      expect(before.length - start.length + word).toBeLessThan(
+        (REALTIME_LONGER_SILENCE_MS * VOICE_INPUT_RATE * 2) / 1000,
+      );
+    } finally {
+      session.close();
+    }
+  });
+
+  it("keeps the word but not a full lead-in after Mute already sent most of a pause", async () => {
+    const { session, send, audio } = await call();
+    try {
+      await send(start);
+      await send(Buffer.alloc(9 * frameBytes));
+      session.setHold?.(true);
+      await send(room);
+      const onset = room.subarray(0, frameBytes / 5);
+      await send(Buffer.concat([onset, continuation]));
+      const wire = audio().subarray(start.length);
+      const word = wire.indexOf(continuation.subarray(0, frameBytes * 7));
+      expect(word).toBeGreaterThanOrEqual(9 * frameBytes);
+      expect(word).toBeLessThan((REALTIME_LONGER_SILENCE_MS * VOICE_INPUT_RATE * 2) / 1000);
     } finally {
       session.close();
     }
@@ -142,7 +190,7 @@ describe("holding a spoken message", () => {
       expect(current() !== first).toBe(true);
       const replay = audio();
       const earlier = replay.indexOf(start.subarray(frameBytes, frameBytes * 5));
-      const held = replay.indexOf(continuation.subarray(frameBytes * 2, frameBytes * 7));
+      const held = replay.indexOf(continuation.subarray(0, frameBytes * 7));
       expect(earlier).toBeGreaterThanOrEqual(0);
       expect(held).toBeGreaterThan(earlier);
       expect(replay.lastIndexOf(start.subarray(frameBytes, frameBytes * 5))).toBeGreaterThan(held);
@@ -195,6 +243,100 @@ describe("holding a spoken message", () => {
       expect(results).toEqual([]);
       current().events.taken?.("colors");
       expect(results).toEqual(["The build is ready."]);
+    } finally {
+      session.close();
+    }
+  });
+
+  it("keeps a burst in order when another piece arrives during detection after release", async () => {
+    const { session, send, scored, audio } = await call();
+    try {
+      await send(start);
+      session.setHold?.(true);
+      session.setHold?.(false);
+      session.sendAudio(continuation.subarray(0, frameBytes));
+      const first = scored();
+      session.sendAudio(continuation.subarray(frameBytes, 2 * frameBytes));
+      session.sendAudio(Buffer.alloc(frameBytes));
+      await first;
+      const last = continuation.subarray(2 * frameBytes, 3 * frameBytes);
+      session.sendAudio(last);
+      await scored();
+      expect(
+        audio().equals(
+          Buffer.concat([
+            start,
+            continuation.subarray(0, 2 * frameBytes),
+            Buffer.alloc(frameBytes),
+            last,
+          ]),
+        ),
+      ).toBe(true);
+    } finally {
+      session.close();
+    }
+  });
+
+  it("replays the closing quiet too when the voice moves before it takes a muted release", async () => {
+    const { session, send, current, audio } = await call();
+    try {
+      await send(start);
+      session.setHold?.(true);
+      await send(Buffer.alloc(VOICE_INPUT_RATE * 2));
+      session.setHold?.(false);
+      await vi.advanceTimersByTimeAsync(REALTIME_LONGER_SILENCE_MS + 200);
+      const before = audio();
+      const first = current();
+      first.events.ending?.();
+      await vi.advanceTimersByTimeAsync(200);
+      expect(current() === first).toBe(false);
+      expect(audio().equals(before)).toBe(true);
+    } finally {
+      session.close();
+    }
+  });
+
+  it("retains the turn and speech during a failed replacement without replaying it twice", async () => {
+    const { session, send, current, network, audio, ended } = await call();
+    try {
+      await send(start);
+      session.setHold?.(true);
+      network(true);
+      const first = current();
+      first.events.closed("provider-closed", { code: 1006 });
+      await vi.advanceTimersByTimeAsync(0);
+      expect(ended).toEqual([]);
+      await send(continuation);
+      network(false);
+      await vi.advanceTimersByTimeAsync(5_000);
+      expect(current() === first).toBe(false);
+      const replay = audio();
+      expect(replay.indexOf(start)).toBe(0);
+      expect(replay.lastIndexOf(start)).toBe(0);
+      expect(replay.includes(continuation.subarray(0, frameBytes * 7))).toBe(true);
+    } finally {
+      session.close();
+    }
+  });
+
+  it("backs off and ends a broken connection even if each replacement opens before breaking", async () => {
+    const { session, send, current, attempts, ended } = await call();
+    try {
+      await send(start);
+      session.setHold?.(true);
+      const delays: number[] = [];
+      for (let n = 0; n < 10 && !ended.length; n++) {
+        const broke = Date.now();
+        current().events.closed("provider-closed", { code: 1006 });
+        await vi.advanceTimersByTimeAsync(10_000);
+        const next = attempts[n + 1];
+        if (next !== undefined) delays.push(next - broke);
+      }
+      expect(delays[1]).toBeGreaterThan(0);
+      expect(delays.at(-1)).toBeGreaterThan(delays[1] ?? 0);
+      expect(ended).toHaveLength(1);
+      expect(attempts.length).toBeGreaterThan(2);
+      expect(attempts.length).toBeLessThan(11);
     } finally {
       session.close();
     }

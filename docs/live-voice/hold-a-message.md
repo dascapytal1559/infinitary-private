@@ -19,5 +19,6 @@ During Hold, speech goes with a short lead-in, but not the quiet between words o
 The first pause after release is measured locally so silence already sent cannot shorten it, even when the microphone stays muted.
 `QUIET_TURN_MS` and `TAKE_MS` do not settle a held turn.
 The session can still sleep after 30 seconds; a replacement after sleep, a move or a broken provider socket gets up to ten minutes of the unfinished turn in order.
+A broken connection during Hold gets a bounded run of reconnect attempts with increasing waits, even if replacement sockets keep opening and breaking.
 An answer already playing continues unless speech interrupts it.
 Results and notes that would ask for a new reply wait for the held turn to go, or for release with nothing said.
