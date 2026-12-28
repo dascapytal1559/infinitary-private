@@ -137,9 +137,14 @@ It is a setting chosen now and then rather than an action a person repeats, so i
 ## Claude account numbers
 
 The panels name a Claude account by its place among the vault's Claude accounts, in the list's order, paused ones counted (`stampPanelAccountLabels`), never by its email; the fork writes that number in the app language's digits (`claudePlaceName` in `src/shared/claudeAccountPlaces.ts`; `FORK.md`).
-The account list shows no number: a Claude row names the account by its email once, with its tags after it, then one detail line with the plan and sign-in scope, the same two lines as every other row.
+The account list shows the same name on a line of its own under each Claude email, on the first mate's computer's rows and on each computer's that runs work.
+Both read it by email from the home's allowance reading (`panelSignInNames`,
+through `claudeAccountName` in `src/shared/claudeAccountPlaces.ts`),
+so no row counts for itself;
+a row whose email the reading does not name yet shows none.
+On a row with a name the firstmate tag sits above the email and the other tags follow the name; every other row keeps its tags after its own name.
 On any row a tag and the name take separate lines when one line cannot hold both, so a tag never breaks an email.
-`panelAccountLabels.test.ts` owns the panels' numbers.
+`panelAccountLabels.test.ts` owns the panels' numbers, and `tests/browser/claude-account-names.test.tsx` the line on both kinds of row.
 
 ## Use on
 

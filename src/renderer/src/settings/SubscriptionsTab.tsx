@@ -802,6 +802,7 @@ export function SubscriptionsTab() {
           )}
         </div>
         <ComputerAccountGroups
+          signInNames={snapshot?.panelSignInNames}
           home={{
             label: place.This,
             why: computerTabWhy(
@@ -817,6 +818,7 @@ export function SubscriptionsTab() {
                   accounts={accounts}
                   providers={providers}
                   quotaRow={quotaRowFor}
+                  signInNames={snapshot?.panelSignInNames}
                   flows={flows}
                   busyProviderId={busyProvider}
                   busyAccountId={busyAccount}

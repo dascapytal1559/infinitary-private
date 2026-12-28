@@ -137,6 +137,22 @@
   max-width: calc(100% - 16px);
 }
 
+/* Each takes the whole line: beside a long email it would break the email mid-word, beside a short one it would share its line. */
+.fm-subs-tag-line,
+.fm-subs-account-name {
+  flex-basis: 100%;
+}
+
+.fm-subs-tag-line {
+  display: flex;
+}
+
+.fm-subs-account-name {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--fg-3);
+}
+
 .fm-subs-sub {
   font-family: var(--font-mono);
   font-size: var(--text-xs);

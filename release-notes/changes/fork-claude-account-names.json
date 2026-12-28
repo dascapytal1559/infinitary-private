@@ -1,0 +1,17 @@
+{
+  "entries": [
+    {
+      "id": "fork-claude-account-names",
+      "kind": "improvement",
+      "title": "Numbered Claude accounts",
+      "body": "In AI subscriptions, each Claude account shows its name in the panels, such as Account 1, under its email again, on every computer's list.",
+      "area": "fork",
+      "noPicture": "A fork build's note shows no pictures.",
+      "noDocsSite": "This fork publishes no help site.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}
