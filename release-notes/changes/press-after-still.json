@@ -1,0 +1,8 @@
+{
+  "exclusions": [
+    {
+      "id": "press-after-still",
+      "reason": "Where a press beside a sharp still of a task browser's page lands changes; only a small view asks for stills and no app has one yet, so nothing a person sees changes."
+    }
+  ]
+}

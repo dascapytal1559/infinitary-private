@@ -936,9 +936,11 @@ A watch without options, as every window's is, gets the page's stream as it come
   so the browser's screenshot takes the still,
   scaled as it is drawn (`src/main/host/pageStill.ts`),
   and the page sees no resize and no other pixel ratio.
-  A resize, a crewmate's picture and every input, the captain's or the crewmate's, wait for a still to end, at most a second:
+  A resize, a crewmate's picture and every input, the captain's or the crewmate's, wait for a still to end:
   the browser puts back at a still's end the layout it found at its start,
-  and loses most presses sent beside one or before the page is drawn again after it, so a still ends two drawn frames after its picture.
+  and on a page holding a frame from another site it sends a press by the picture on screen, so one sent before the still's doubled picture is gone lands elsewhere, often in that frame.
+  So a still ends once the page is on screen at its own scale: two drawn frames after its picture, or, where such a frame is, once the browser answers a second picture at the page's own scale.
+  A still lets go of what waits for it as a dialog opens on the page, since a stopped page may never finish one, and at most ten seconds after it began.
   A still waits for the pictures and inputs already sent.
   The page's stream is asked for again after each still, since a change drawn as one began may reach it at the still's size alone.
   A page whose text cursor blinks rests in two pictures, and each gets one still.
