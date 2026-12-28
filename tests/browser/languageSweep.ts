@@ -110,8 +110,9 @@ export function inspectScreen(root: Element, authored: ReadonlySet<string> = new
               );
       failures.push(`${key} ${kind}: ${valueKey}`);
     };
-    // One translated sentence around an element of its own: a duration's span, an offered version's link.
-    if (el.matches("[data-time-whole], [data-update-line]")) {
+    // One translated sentence around an element of its own: a duration's span, an offered version's link,
+    // the places a card's revision changed.
+    if (el.matches("[data-time-whole], [data-update-line], [data-revision-line]")) {
       inspect(el.textContent ?? "", "text");
       continue;
     }

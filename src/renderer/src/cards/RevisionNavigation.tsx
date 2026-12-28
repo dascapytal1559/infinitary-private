@@ -291,34 +291,36 @@ export function RevisionLine({ message, after }: { message: CardMessage; after?:
   return (
     <div className="revision-line" {...(released ? { "data-revision-links": message.id } : {})}>
       <span>
-        {parts.map((part, at) => {
-          const target = part.kind === "place" ? part.target : undefined;
-          // biome-ignore lint/suspicious/noArrayIndexKey: a line's runs keep their order.
-          if (!released || part.kind === "words") return <span key={at}>{part.text}</span>;
-          if (part.kind === "more") return <Fragment key="more">{fold(part.text)}</Fragment>;
-          // biome-ignore lint/suspicious/noArrayIndexKey: a line's runs keep their order.
-          if (!target) return <span key={at}>{part.text}</span>;
-          return (
-            // An anchor, not a button: a long heading wraps within the sentence.
-            <a
-              key={target.id}
-              href={`#change-${target.id}`}
-              draggable={false}
-              data-revision-link={`${message.id}:${target.id}`}
-              className="revision-link"
-              onMouseDown={(e) => e.preventDefault()}
-              onClick={(e) => {
-                e.preventDefault();
-                void go(target, e.currentTarget, e.detail === 0);
-              }}
-              // A middle press fires auxclick; left to the browser it would open a window.
-              onAuxClick={(e) => e.preventDefault()}
-            >
-              {part.text}
-            </a>
-          );
-        })}
-        {expanded && <> · {fold(m.cardRevisionShowFewer())}</>}
+        <span data-revision-line="">
+          {parts.map((part, at) => {
+            const target = part.kind === "place" ? part.target : undefined;
+            // biome-ignore lint/suspicious/noArrayIndexKey: a line's runs keep their order.
+            if (!released || part.kind === "words") return <span key={at}>{part.text}</span>;
+            if (part.kind === "more") return <Fragment key="more">{fold(part.text)}</Fragment>;
+            // biome-ignore lint/suspicious/noArrayIndexKey: a line's runs keep their order.
+            if (!target) return <span key={at}>{part.text}</span>;
+            return (
+              // An anchor, not a button: a long heading wraps within the sentence.
+              <a
+                key={target.id}
+                href={`#change-${target.id}`}
+                draggable={false}
+                data-revision-link={`${message.id}:${target.id}`}
+                className="revision-link"
+                onMouseDown={(e) => e.preventDefault()}
+                onClick={(e) => {
+                  e.preventDefault();
+                  void go(target, e.currentTarget, e.detail === 0);
+                }}
+                // A middle press fires auxclick; left to the browser it would open a window.
+                onAuxClick={(e) => e.preventDefault()}
+              >
+                {part.text}
+              </a>
+            );
+          })}
+          {expanded && <> · {fold(m.cardRevisionShowFewer())}</>}
+        </span>
         {after}
       </span>
       {waits && <span data-revision-waits="">{m.cardRevisionWaits()}</span>}

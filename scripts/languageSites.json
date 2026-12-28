@@ -1488,9 +1488,6 @@
           "data-last-turn-pair vertical overflow",
           "data-round horizontal overflow",
           "data-round vertical overflow",
-          "span text: <local time>",
-          "span text: <local time>",
-          "span text: <local time>",
           "span text: ⇧⌘L",
           "textarea vertical overflow"
         ]
