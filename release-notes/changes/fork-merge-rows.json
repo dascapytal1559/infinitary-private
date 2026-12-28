@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "fork-merge-rows",
+      "reason": "Internal: git merges this fork's list of changes row by row, so two changes that each add a row no longer clash; nothing in the app changes."
+    }
+  ]
+}
