@@ -15,9 +15,12 @@ The home lists `fork-call-hold` and offers `canHold` in the start answer only to
 Without it there is no button or `inf:call:hold` request.
 
 `quietSession.ts` sends ordinary calls' pieces immediately, before speech detection, with the provider's own wait unchanged.
-During Hold, speech goes without the quiet between words or Mute's silent tail.
-The call shortens or skips the lead-in when the quiet already sent, including the detector's tail, leaves less than a capture piece to spare at the session's wait.
-The first pause after release is measured locally so silence already sent cannot shorten it, even when the microphone stays muted.
+During Hold, speech goes with up to 200 ms of lead-in, without the rest of the quiet between words or Mute's silent tail.
+Grok Voice at xAI echoes a change to its wait mid-turn but still takes the turn on the opening wait.
+On the first speech while holding or continuing after release, the call replays the untaken turn into a session opened with 2,500 ms of room for earlier quiet, detector tail and lead-in.
+The press alone never moves the session or interrupts a speaking voice.
+The call times a fresh ordinary pause from release or the latest speech (500 ms at Standard, 1,000 ms at Longer), then supplies closing silence even on Mute.
+After the voice takes the turn, the next quiet moment or new speech moves back to a session with the ordinary wait.
 `QUIET_TURN_MS` and `TAKE_MS` do not settle a held turn.
 The session can still sleep after 30 seconds; a replacement after sleep, a move or a broken provider socket gets up to ten minutes of the unfinished turn in order.
 A broken connection during Hold gets a bounded run of reconnect attempts with increasing waits, even across release until the voice takes the turn.

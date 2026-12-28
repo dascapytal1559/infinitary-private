@@ -40,9 +40,14 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-async function call(longerWait = true, receive?: (pcm: Buffer) => void) {
+async function call(longerWait = true, receive?: (pcm: Buffer, wait?: number) => void) {
   const detector = model.detector();
-  const streams: { events: VoiceEvents; audio: Buffer[]; closed: boolean }[] = [];
+  const streams: {
+    events: VoiceEvents;
+    audio: Buffer[];
+    closed: boolean;
+    wait: number | undefined;
+  }[] = [];
   const results: string[] = [];
   const ended: string[] = [];
   const attempts: number[] = [];
@@ -68,16 +73,16 @@ async function call(longerWait = true, receive?: (pcm: Buffer) => void) {
         ended.push(how);
       },
     },
-    open: async (_, events) => {
+    open: async (carry, events) => {
       attempts.push(Date.now());
       if (offline) throw new Error("Network unreachable");
-      const stream = { events, audio: [] as Buffer[], closed: false };
+      const stream = { events, audio: [] as Buffer[], closed: false, wait: carry?.holdPauseMs };
       streams.push(stream);
       return {
         longerWait,
         sendAudio(pcm) {
           stream.audio.push(pcm);
-          receive?.(pcm);
+          receive?.(pcm, stream.wait);
         },
         setCard() {},
         sendText(text) {
@@ -157,9 +162,44 @@ describe("holding a spoken message", () => {
     }
   });
 
+  it.each(["Standard", "Longer"])(
+    "keeps the first piece after a 600 ms pause on %s and restores the ordinary wait",
+    async (wait) => {
+      const { session, send, current, audio } = await call(wait === "Longer");
+      try {
+        await send(start);
+        await send(speech.subarray(6 * frameBytes, 12 * frameBytes));
+        session.setHold?.(true);
+        await send(room);
+        const onset = room.subarray(0, frameBytes * 0.8);
+        await send(Buffer.concat([onset, continuation]));
+        const spoken = audio();
+        expect(spoken.includes(continuation.subarray(0, frameBytes * 7))).toBe(true);
+        expect(current().wait).toBeGreaterThan(1_500);
+        session.setHold?.(false);
+        await send(continuation);
+        const before = audio().length;
+        const pause = wait === "Longer" ? REALTIME_LONGER_SILENCE_MS : 500;
+        await vi.advanceTimersByTimeAsync(pause - 1);
+        expect(audio().length).toBe(before);
+        await vi.advanceTimersByTimeAsync(201);
+        expect(audio().length - before).toBeGreaterThanOrEqual(
+          ((current().wait ?? 0) * frameBytes) / frameMs,
+        );
+        current().events.taken?.("both");
+        current().events.audio(Buffer.alloc(4800));
+        await vi.advanceTimersByTimeAsync(6_000);
+        expect(current().wait).toBeUndefined();
+      } finally {
+        session.close();
+      }
+    },
+  );
+
   it.each([
-    // Standard sends no duration. Cover both a shorter cutoff at the
-    // detector's falling edge and one just below the observed 0.9 s.
+    // Exercise a press on the detector's falling edge and one after it.
+    // The first socket can only protect turns it has not already taken.
+    { wait: "Standard", pause: 500 },
     { wait: "Standard", pause: 600 },
     { wait: "Standard", pause: 800 },
     { wait: "Longer", pause: REALTIME_LONGER_SILENCE_MS },
@@ -169,13 +209,15 @@ describe("holding a spoken message", () => {
       // In the recording these pieces are entirely room tone. Count them at
       // the receiving end, independently of when Silero stops hearing speech.
       const tone = room.subarray(0, frameBytes * 10);
-      const next = continuation.subarray(frameBytes);
+      const next = continuation;
       let quiet = 0;
       let taken = false;
-      const { session, send, audio } = await call(wait === "Longer", (pcm) => {
-        if (!tone.includes(pcm)) quiet = 0;
-        else quiet += pcm.length;
-        if (quiet >= (pause * frameBytes) / frameMs) taken = true;
+      const { session, send, audio } = await call(wait === "Longer", (pcm, effectiveWait) => {
+        for (let at = 0; at < pcm.length; at += frameBytes) {
+          const piece = pcm.subarray(at, at + frameBytes);
+          quiet = tone.includes(piece) ? quiet + piece.length : 0;
+          if (quiet >= ((effectiveWait ?? pause) * frameBytes) / frameMs) taken = true;
+        }
       });
       try {
         await send(start);
@@ -191,21 +233,20 @@ describe("holding a spoken message", () => {
     },
   );
 
-  it("keeps the word but not a full lead-in after Mute already sent most of a pause", async () => {
-    const { session, send, audio } = await call();
+  it("keeps the word and room to spare after Mute already sent most of a pause", async () => {
+    const { session, send, audio, current } = await call();
     try {
       await send(start);
-      // Leave one piece for the word onset and one for the provider's margin.
-      await send(Buffer.alloc(8 * frameBytes));
+      await send(Buffer.alloc(9 * frameBytes));
       session.setHold?.(true);
       await send(room);
       const onset = room.subarray(0, frameBytes / 5);
       await send(Buffer.concat([onset, continuation]));
       const wire = audio().subarray(start.length);
       const word = wire.indexOf(continuation.subarray(0, frameBytes * 7));
-      expect(word).toBeGreaterThanOrEqual(8 * frameBytes);
+      expect(word).toBeGreaterThanOrEqual(9 * frameBytes);
       expect(word + frameBytes).toBeLessThan(
-        (REALTIME_LONGER_SILENCE_MS * VOICE_INPUT_RATE * 2) / 1000,
+        ((current().wait ?? REALTIME_LONGER_SILENCE_MS) * frameBytes) / frameMs,
       );
     } finally {
       session.close();
@@ -274,11 +315,11 @@ describe("holding a spoken message", () => {
       await vi.advanceTimersByTimeAsync(REALTIME_LONGER_SILENCE_MS - 1);
       expect(audio().equals(spoken)).toBe(true);
       await vi.advanceTimersByTimeAsync(201);
-      expect(
-        audio()
-          .subarray(spoken.length)
-          .equals(Buffer.alloc(VOICE_INPUT_RATE * 2)),
-      ).toBe(true);
+      const quiet = audio().subarray(spoken.length);
+      expect(quiet.some(Boolean)).toBe(false);
+      expect(quiet.length).toBeGreaterThanOrEqual(
+        ((current().wait ?? REALTIME_LONGER_SILENCE_MS) * frameBytes) / frameMs,
+      );
       expect(results).toEqual([]);
       current().events.taken?.("colors");
       expect(results).toEqual(["The build is ready."]);
@@ -329,7 +370,12 @@ describe("holding a spoken message", () => {
       first.events.ending?.();
       await vi.advanceTimersByTimeAsync(200);
       expect(current() === first).toBe(false);
-      expect(audio().equals(before)).toBe(true);
+      const replay = audio();
+      expect(replay.subarray(0, before.length).equals(before)).toBe(true);
+      expect(replay.subarray(start.length).some(Boolean)).toBe(false);
+      expect(replay.length - start.length).toBeGreaterThanOrEqual(
+        ((current().wait ?? REALTIME_LONGER_SILENCE_MS) * frameBytes) / frameMs,
+      );
     } finally {
       session.close();
     }
@@ -370,8 +416,12 @@ describe("holding a spoken message", () => {
       expect(ended).toEqual([]);
       network(false);
       await vi.advanceTimersByTimeAsync(1_000);
-      const released = Buffer.concat([start, Buffer.alloc(VOICE_INPUT_RATE * 2)]);
-      expect(audio().equals(released)).toBe(true);
+      const released = audio();
+      expect(released.subarray(0, start.length).equals(start)).toBe(true);
+      expect(released.length - start.length).toBeGreaterThanOrEqual(
+        ((current().wait ?? REALTIME_LONGER_SILENCE_MS) * frameBytes) / frameMs,
+      );
+      expect(released.subarray(start.length).some(Boolean)).toBe(false);
       const previous = current();
       previous.events.closed("provider-closed", { code: 1006 });
       await vi.advanceTimersByTimeAsync(5_000);

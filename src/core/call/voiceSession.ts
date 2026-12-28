@@ -158,7 +158,13 @@ export type Said = { role: "USER" | "ASSISTANT"; text: string };
  * "A quiet call"): the provider's own handle on the conversation while it
  * still holds one, otherwise what was said, told again; and the card in front.
  */
-export type Carry = { resume?: string; said: readonly Said[]; card?: string; cards?: string };
+export type Carry = {
+  resume?: string;
+  said: readonly Said[];
+  card?: string;
+  cards?: string;
+  holdPauseMs?: number;
+};
 
 /** The conversation as a new session takes it: each side in turn, the person's words first, the newest that fit. */
 export function recentTurns(said: readonly Said[], limit: number): Said[] {
@@ -181,7 +187,7 @@ export const RETOLD_BYTES = 8_000;
 export type VoiceUsage = { input?: number; output?: number; reasoning?: number };
 
 export type VoiceSession = {
-  /** The wait accepted by this session, not a preference that may have been refused or changed. */
+  /** The ordinary wait to restore after a held turn, including a fallback to Standard. */
   longerWait?: boolean;
   /** A piece of the captain's speech: 16 kHz 16-bit mono. */
   sendAudio(pcm: Buffer): void;
@@ -603,7 +609,13 @@ export async function openRealtimeVoice(input: {
   }));
   const update = (fields: Record<string, unknown>, instructions: string) => ({
     type: "session.update",
-    session: { ...fields, instructions },
+    session: {
+      ...fields,
+      instructions,
+      ...(dialect === XAI_REALTIME && carry?.holdPauseMs
+        ? { turn_detection: { type: "server_vad", silence_duration_ms: carry.holdPauseMs } }
+        : {}),
+    },
   });
   const faster = dialect.inputRate === VOICE_INPUT_RATE ? undefined : upsampler();
   // xAI names the conversation as the socket opens, before the setup is accepted.
