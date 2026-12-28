@@ -152,10 +152,11 @@ test("the advocate's guess shows behind its switch, on the version it was made f
     await shownEntry(page).locator("button", { hasText: "Approve and build" }).click();
     await expectNoCard(page, GUESSED_CARD_TITLE);
     const served = () => mockProvider?.requestBodies() ?? [];
-    const answer = () =>
-      served()
-        .map((body) => body.slice(body.lastIndexOf('chose \\"Approve and build\\"')))
-        .find((tail) => tail.startsWith("chose")) ?? "";
+    const choice = `Approve and build\\nChoice on card \\"${GUESSED_CARD_TITLE}\\"`;
+    const answer = () => {
+      const body = served().find((request) => request.includes(choice)) ?? "";
+      return body.slice(body.lastIndexOf(choice));
+    };
     await expect.poll(answer, { timeout: 30_000 }).toContain("Titles only");
     expect(answer()).toContain("By matching words");
     // The first mate reads the answered card back, and finds no guess there either.
