@@ -85,6 +85,22 @@ describe("a note closed with Got it, brought back", () => {
     expect(h.note()?.id).toBe(h.id);
   });
 
+  it("reopens the message a note answered when its Got it was pressed before presses kept what they recorded", async () => {
+    const h = await crewmateWithNote();
+    h.supervisor.pressNote(h.id);
+    expect(h.accepted()).toBe(h.id);
+    const older = h.db
+      .prepare(
+        "UPDATE card_observations SET payload_json = json_remove(payload_json, '$.gotIt') WHERE card_id = ? AND json_type(payload_json, '$.gotIt') IS NOT NULL",
+      )
+      .run(h.id);
+    expect(older.changes).toBe(1);
+
+    expect(h.supervisor.cardActions.bringBackNote(h.id)).toEqual({ card: h.id });
+
+    expect(h.accepted()).toBeNull();
+  });
+
   it("is never raised by its author while closed, and takes its updates once the captain brought it back", async () => {
     const h = await crewmateWithNote();
     h.supervisor.pressNote(h.id);

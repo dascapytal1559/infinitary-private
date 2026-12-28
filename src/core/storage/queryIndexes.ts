@@ -133,6 +133,8 @@ const OBSOLETE_QUERY_INDEXES = ["task_contracts_issue"] as const;
  * The conversation's read (conversationRead.ts) pages the captain's own
  * card presses by time, and seeks the message that names a line typed
  * under a card, instead of walking every observation or every message.
+ * The accepted index seeks the messages a note's Got it marked answered,
+ * for a press saved before it kept them (`AskStore.acceptedOn`).
  * Automatic tagging seeks the tasks filed since its start mark, which it
  * moves up to the newest task whenever nothing is owed, and the
  * decision model's rows waiting to be asked again (tagWork.ts), at each
@@ -437,6 +439,11 @@ export const QUERY_INDEXES: readonly QueryIndexDefinition[] = [
     name: "captain_asks_followed_newest",
     table: "captain_asks",
     sql: "CREATE INDEX captain_asks_followed_newest ON captain_asks (at, id) WHERE followed = 1 AND taken_back_at IS NULL",
+  },
+  {
+    name: "captain_asks_accepted",
+    table: "captain_asks",
+    sql: "CREATE INDEX captain_asks_accepted ON captain_asks (answer_card_id, at) WHERE accepted_at IS NOT NULL",
   },
   {
     name: "captain_asks_typed",
