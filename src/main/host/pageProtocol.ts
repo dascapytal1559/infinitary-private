@@ -314,6 +314,8 @@ export type ProtocolState = {
   besideStill: Set<Promise<void>>;
   /** A picture's stream (`streamPicture`): every frame goes to it, none to the watcher. */
   picture?: (png: Buffer) => void;
+  /** When the browser captured the watcher's last picture, in seconds on the computer's clock. */
+  watchedAt?: number;
 };
 
 /**
@@ -535,9 +537,15 @@ export function protocolMessage(
       state.picture(Buffer.from(String(params.data ?? ""), "base64"));
       return true;
     }
-    const metadata = params.metadata as { deviceWidth?: number; deviceHeight?: number };
+    const metadata = params.metadata as {
+      deviceWidth?: number;
+      deviceHeight?: number;
+      timestamp?: number;
+    };
     // A still draws the page larger for a moment, and the stream may catch it.
     if (stillFrame(state, metadata)) return true;
+    if (overtaken(state, metadata?.timestamp)) return true;
+    state.watchedAt = metadata?.timestamp;
     state.watcher?.({
       data: String(params.data ?? ""),
       width: Math.round(metadata?.deviceWidth ?? state.size.width),
@@ -758,6 +766,21 @@ export async function prepareProtocolPage(page: ProtocolPage, state: ProtocolSta
   // frame from another site is prepared the same way as it starts.
   await prepareDocument(page, state);
   await layOut(send, state);
+}
+
+/** How far behind the last picture an overtaken one can be. Further back, the computer's clock was set back. */
+const OVERTAKEN_S = 2;
+
+/**
+ * Whether a newer picture already reached the watcher. The browser encodes
+ * its stream's frames side by side, so one captured before a resize can
+ * arrive after the first at the new size, even from a stream already
+ * stopped, and a page at rest draws no other to replace it.
+ */
+function overtaken(state: ProtocolState, capturedAt: number | undefined): boolean {
+  if (capturedAt === undefined || state.watchedAt === undefined) return false;
+  const behind = state.watchedAt - capturedAt;
+  return behind > 0 && behind < OVERTAKEN_S;
 }
 
 /** The page is laid out at its own size whatever shows it, at one pixel per point. */
