@@ -36,7 +36,7 @@ import {
   STORIED_STORY_TITLE,
   storiedChanges,
 } from "./scenarios/storiedChanges";
-import { shownCard } from "./stack";
+import { crewCardReady, shownCard } from "./stack";
 import { pressKey } from "./windowKeys";
 
 /**
@@ -123,6 +123,7 @@ test("a continued pull request shows its checks and merges an unchanged conflict
     const input = promptInput(page);
     await input.fill(`${SPAWN_PROMPT_MARKER} ${title}`);
     await input.press("Enter");
+    await crewCardReady(page, CONTINUED_MERGE_TITLE);
     const card = shownCard(page, CONTINUED_MERGE_TITLE);
     // The crewmate reads the pull request and raises its card through app commands, each a
     // process of its own, and the card releases at the turn's end: the file's other tests wait as long.
@@ -147,6 +148,7 @@ test("a continued pull request shows its checks and merges an unchanged conflict
       page.getByRole("button", { name: MERGE_WORDS["merge-pr"], exact: true }),
       "Enter",
     );
+    // GitHub refused the first merge, so the crewmate's next turn declares its repair before this one.
     await expect
       .poll(() => github.merges(), { timeout: 60_000 })
       .toEqual([
@@ -194,6 +196,8 @@ test("a continued pull request shows its checks and merges an unchanged conflict
  * Requires desktop Electron and local git; no real sign-in or shared PR.
  */
 test("each pull request keeps its own saved story, and a kept approval republishes the second one's at its unchanged repair before merging it (INF-2546)", async () => {
+  // Its two waits of up to a minute, for the card and then the merge, both fit inside this limit.
+  test.setTimeout(3 * 60_000);
   const userDataDir = scratchDir("infinitary-storied-changes-");
   const repoDir = join(userDataDir, "shipyard");
   const git = (...args: string[]) => execFileSync("git", args, { stdio: "pipe" }).toString().trim();
