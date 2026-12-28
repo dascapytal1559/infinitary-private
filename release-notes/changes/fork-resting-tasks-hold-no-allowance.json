@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "fork-resting-tasks-hold-no-allowance",
+      "kind": "improvement",
+      "title": "Expiring allowance goes first",
+      "body": "A resting task no longer counts against its account when crew work is placed: only tasks that are running or were just placed set aside a small fixed amount, so the allowance nearest its reset is used first.",
+      "area": "fork",
+      "noPicture": "A fork build's note shows no pictures.",
+      "noDocsSite": "This fork publishes no help site.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

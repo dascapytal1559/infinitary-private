@@ -50,7 +50,7 @@
   "modelWhyOutcomeTurns": "번갈아 맡음",
   "modelWhyOutcomeUsedUp": "다 씀",
   "modelWhyOutcomeUsedUpUntil": "{when}까지 다 씀",
-  "modelWhyPlacedWork": "이미 배정된 작업 {points}점",
+  "modelWhyPlacedWork": "진행 중인 작업용으로 {points}점 확보",
   "modelWhyStepDifficulty": "2 난이도",
   "modelWhyStepKind": "1 종류",
   "modelWhyStepModel": "3 모델",

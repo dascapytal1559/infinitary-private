@@ -50,7 +50,7 @@
   "modelWhyOutcomeTurns": "Lần lượt nhận việc",
   "modelWhyOutcomeUsedUp": "Đã dùng hết",
   "modelWhyOutcomeUsedUpUntil": "Đã dùng hết đến {when}",
-  "modelWhyPlacedWork": "Đã phân bổ {points} điểm công việc",
+  "modelWhyPlacedWork": "Dành {points} điểm cho công việc đang làm",
   "modelWhyStepDifficulty": "2 Độ khó",
   "modelWhyStepKind": "1 Loại",
   "modelWhyStepModel": "3 Mô hình",

@@ -3596,7 +3596,7 @@
 "modelWhyOutcomeTurns" = "По очереди";
 "modelWhyOutcomeUsedUp" = "Лимит исчерпан";
 "modelWhyOutcomeUsedUpUntil" = "Лимит исчерпан до %1$@";
-"modelWhyPlacedWork" = "Уже распределено очков работы: %1$@";
+"modelWhyPlacedWork" = "Отложено очков на текущую работу: %1$@";
 "modelWhyStepDifficulty" = "2 Сложность";
 "modelWhyStepKind" = "1 Вид";
 "modelWhyStepModel" = "3 Модель";

@@ -82,7 +82,7 @@ describe("modelChoiceOf (INF-1714)", () => {
     seedTask(w.tasks, { id: "audit-1", title: "Audit the release notes", status: "queued" });
     expect(modelChoiceOf(w.record("audit-1"), new DecisionStore(w.db))).toBeUndefined();
     const routed = w.router.decide("audit-1", "Audit the release notes", BUILD, {
-      placed: { work: [], samples: [], charges: {} },
+      placed: { work: [] },
     });
     expect(routed?.choice).toEqual(CLAUDE);
     w.tasks.starts.dispatch("audit-1", {
@@ -131,7 +131,7 @@ describe("modelChoiceOf (INF-1714)", () => {
     );
     seedTask(w.tasks, { id: "credits-1", title: "Audit the release notes", status: "queued" });
     const routed = w.router.decide("credits-1", "Audit the release notes", BUILD, {
-      placed: { work: [], samples: [], charges: {} },
+      placed: { work: [] },
     });
     expect(routed?.choice).toEqual(CLAUDE);
     w.tasks.starts.dispatch("credits-1", {
@@ -147,6 +147,43 @@ describe("modelChoiceOf (INF-1714)", () => {
     expect(choice && modelChoiceLine(choice, () => "Claude Opus 5.5")).toBe(
       "Every included allowance at this level was used up, so Claude Opus 5.5 keeps going on credits.",
     );
+    w.db.close();
+  });
+
+  // INF-1254: Why this model shows what the active tasks set aside beside the
+  // percentage it read, which for Claude is the week's, never the session's.
+  it("shows the points set aside on the window whose percentage it shows", () => {
+    const w = world();
+    const charge = (week: number, session: number, sessionLeft: number) => ({
+      accountId: "acct-1",
+      measuredAt: AT,
+      source: "all",
+      activeTasks: 3,
+      windows: [
+        { id: "seven_day", points: week, percentRemaining: 20 },
+        { id: "five_hour", points: session, percentRemaining: sessionLeft },
+      ],
+    });
+    const pointsOf = (id: string, saved: ReturnType<typeof charge>) => {
+      seedTask(w.tasks, { id, title: "Audit the release notes", status: "queued" });
+      w.setModels(RECORDED.map((model) => ({ ...model, charge: saved })));
+      const routed = w.router.decide(id, "Audit the release notes", BUILD, {
+        placed: { work: [] },
+      });
+      w.tasks.starts.dispatch(id, {
+        workspace: WORKSPACE,
+        accountId: null,
+        assignee: "crewmate",
+        model: routed?.choice,
+      });
+      return modelChoiceOf(w.record(id), new DecisionStore(w.db))?.candidates.find(
+        (candidate) => candidate.picked,
+      )?.placedWorkPoints;
+    };
+    expect(pointsOf("week-shown", charge(1.5, 6, 90))).toBe(1.5);
+    // Both windows read the shown 20%: the larger one is what holds the account back.
+    expect(pointsOf("both-shown", charge(1.5, 6, 20))).toBe(6);
+    expect(pointsOf("nothing-active", charge(0, 0, 90))).toBeUndefined();
     w.db.close();
   });
 
@@ -202,7 +239,7 @@ describe("modelChoiceOf (INF-1714)", () => {
       "review-1",
       "Review the change",
       { kind: "review", kind_source: "host:review", basis: "builder", basis_verified: true },
-      { avoidProvider: CLAUDE.provider, placed: { work: [], samples: [], charges: {} } },
+      { avoidProvider: CLAUDE.provider, placed: { work: [] } },
     );
     expect(routed?.choice).toEqual(CLAUDE);
     w.tasks.starts.dispatch("review-1", {
@@ -262,7 +299,7 @@ describe("modelChoiceOf (INF-1714)", () => {
     ]);
     seedTask(w.tasks, { id: "last-day-both", title: "Audit both", status: "queued" });
     const both = w.router.decide("last-day-both", "Audit both", BUILD, {
-      placed: { work: [], samples: [], charges: {} },
+      placed: { work: [] },
     });
     expect(both?.choice).toEqual(CLAUDE);
     w.tasks.starts.dispatch("last-day-both", {

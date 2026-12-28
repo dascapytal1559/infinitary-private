@@ -125847,37 +125847,37 @@ var PhoneCardCatalog = (function(exports) {
     const points = input.points;
     switch (currentLanguage()) {
       case "ar":
-        return `نقاط العمل الموزعة بالفعل: ${points}`;
+        return `نقاط محجوزة للعمل الجاري: ${points}`;
       case "cs":
-        return `Body už přidělené práce: ${points}`;
+        return `Body vyhrazené pro rozdělanou práci: ${points}`;
       case "de":
-        return `${points} Arbeitspunkte bereits verteilt`;
+        return `${points} Punkte für laufende Arbeit reserviert`;
       case "es":
-        return `${points} puntos de trabajo ya asignados`;
+        return `${points} puntos reservados para el trabajo en curso`;
       case "fr":
-        return `${points} points de travail déjà placés`;
+        return `${points} points réservés au travail en cours`;
       case "ja":
-        return `割り当て済みの作業：${points}ポイント`;
+        return `進行中の作業用に確保：${points}ポイント`;
       case "ko":
-        return `이미 배정된 작업 ${points}점`;
+        return `진행 중인 작업용으로 ${points}점 확보`;
       case "pl":
-        return `Już przydzielona praca: ${points} pkt`;
+        return `Zarezerwowane na trwającą pracę: ${points} pkt`;
       case "pt-BR":
-        return `${points} pontos de trabalho já distribuídos`;
+        return `${points} pontos reservados para o trabalho em andamento`;
       case "ru":
-        return `Уже распределено очков работы: ${points}`;
+        return `Отложено очков на текущую работу: ${points}`;
       case "vi":
-        return `Đã phân bổ ${points} điểm công việc`;
+        return `Dành ${points} điểm cho công việc đang làm`;
       case "zh-Hans":
-        return `已分配的工作量：${points} 分`;
+        return `为进行中的工作预留：${points} 分`;
       case "zh-Hant":
-        return `已分配的工作量：${points} 分`;
+        return `為進行中的工作預留：${points} 分`;
       case "en-XA":
-        return `[${points} þöîñţš öƒ ŵöŕķ áļŕéáðý þļáçéð ~~~~~~~~~~]`;
+        return `[${points} þöîñţš šéţ ášîðé ƒöŕ ŵöŕķ îñ þŕöĝŕéšš ~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `${points}‮ points of work already placed‬`;
+        return `${points}‮ points set aside for work in progress‬`;
     }
-    return `${points} points of work already placed`;
+    return `${points} points set aside for work in progress`;
   }
   function modelWhyStepDifficulty() {
     switch (currentLanguage()) {

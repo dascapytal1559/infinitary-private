@@ -201,7 +201,7 @@ export function routeModelWhyRecord(
     shape: record.shape,
   });
   const routed = router.decide(record.id, record.title, record.shape, {
-    placed: { work: [], samples: [], charges: {} },
+    placed: { work: [] },
   });
   const choice = routed?.choice;
   if (!choice) return undefined;

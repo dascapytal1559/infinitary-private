@@ -4385,7 +4385,7 @@
     <string name="modelWhyOutcomeTurns">Na zmianę</string>
     <string name="modelWhyOutcomeUsedUp">Wyczerpany</string>
     <string name="modelWhyOutcomeUsedUpUntil">Wyczerpany do %1$s</string>
-    <string name="modelWhyPlacedWork">Już przydzielona praca: %1$s pkt</string>
+    <string name="modelWhyPlacedWork">Zarezerwowane na trwającą pracę: %1$s pkt</string>
     <string name="modelWhyStepDifficulty">2 Trudność</string>
     <string name="modelWhyStepKind">1 Rodzaj</string>
     <string name="modelWhyStepModel">3 Model</string>

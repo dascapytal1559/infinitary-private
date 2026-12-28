@@ -3596,7 +3596,7 @@
 "modelWhyOutcomeTurns" = "Se turnó";
 "modelWhyOutcomeUsedUp" = "Agotada";
 "modelWhyOutcomeUsedUpUntil" = "Agotada hasta %1$@";
-"modelWhyPlacedWork" = "%1$@ puntos de trabajo ya asignados";
+"modelWhyPlacedWork" = "%1$@ puntos reservados para el trabajo en curso";
 "modelWhyStepDifficulty" = "2 Dificultad";
 "modelWhyStepKind" = "1 Tipo";
 "modelWhyStepModel" = "3 Modelo";

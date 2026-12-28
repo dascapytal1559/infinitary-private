@@ -216,7 +216,7 @@ export type RoutingCandidateFact = {
   band?: SpendBand;
   /** The near-floor percentage that applied to this candidate; absent on older rows. */
   floorPercent?: number;
-  /** The score before placed work, when placed work adjusted `spendPriority`. */
+  /** The score before active tasks' costs were set aside, when that changed `spendPriority`. */
   rawSpendPriority?: number;
   /** The account whose reading ranked it, when it was measured and when its tightest window resets. */
   accountId?: string;

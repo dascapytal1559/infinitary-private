@@ -4385,7 +4385,7 @@
     <string name="modelWhyOutcomeTurns">По очереди</string>
     <string name="modelWhyOutcomeUsedUp">Лимит исчерпан</string>
     <string name="modelWhyOutcomeUsedUpUntil">Лимит исчерпан до %1$s</string>
-    <string name="modelWhyPlacedWork">Уже распределено очков работы: %1$s</string>
+    <string name="modelWhyPlacedWork">Отложено очков на текущую работу: %1$s</string>
     <string name="modelWhyStepDifficulty">2 Сложность</string>
     <string name="modelWhyStepKind">1 Вид</string>
     <string name="modelWhyStepModel">3 Модель</string>

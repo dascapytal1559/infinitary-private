@@ -242,22 +242,26 @@ describe("scopeSignals - spendPriority", () => {
     expect(scope.effectivePercentRemaining).toBe(0);
   });
 
-  it("clamps the scalar to ±100 so one near-reset window cannot dwarf the scale", () => {
-    const scope = scopeSignals({
-      scope: "all_models",
-      windows: [
-        {
-          id: "weekly",
-          label: "weekly",
-          percentRemaining: 100,
-          // 0.01% of the cycle left: an enormous raw gap.
-          resetsAtMs: NOW + 60_000,
-          windowSeconds: 604_800,
-        },
-      ],
-      nowMs: NOW,
-    });
-    expect(scope.spendPriority).toBe(100);
+  // INF-1245's rule: "Score = max(0, percent left - set aside) / share of
+  // window left x the captain's curve", with no upper limit.
+  it("keeps two accounts minutes from their reset in order, dividing by no less than 0.1%", () => {
+    const minutesLeft = (percentRemaining: number) =>
+      scopeSignals({
+        scope: "all_models",
+        // 0.01% of the cycle left.
+        windows: [
+          {
+            id: "weekly",
+            label: "weekly",
+            percentRemaining,
+            resetsAtMs: NOW + 60_000,
+            windowSeconds: 604_800,
+          },
+        ],
+        nowMs: NOW,
+      }).spendPriority;
+    expect(minutesLeft(100)).toBeCloseTo(10_000, 3);
+    expect(minutesLeft(20)).toBeCloseTo(2_000, 3);
   });
 
   it("projects the scope's earliest finite exhaustion with its limiting window", () => {
@@ -321,8 +325,11 @@ describe("scopeSignals - expiry curve and last-day cliff", () => {
     ).toBe(1);
   });
 
-  it("caps the score at a session charged past empty", () => {
-    expect(read(session(-5), week(20, 18)).spendPriority).toBe(-5);
+  // INF-1245's rule: "A saturated five-hour window scores 0", and no score is negative.
+  it("scores 0 when the session or the week has nothing left", () => {
+    expect(read(session(0), week(20, 18)).spendPriority).toBe(0);
+    expect(read(session(-5), week(20, 18)).spendPriority).toBe(0);
+    expect(read(week(-5, 18)).spendPriority).toBe(0);
   });
 
   // The captain, SCR-386 ("remove number five"): an allowance with anything
@@ -557,7 +564,7 @@ describe("spendBand / compareBandRank (crew allowance bands)", () => {
   });
 
   it("keeps a carried band over the adjusted facts beside it", () => {
-    // Placed work charged this reading; the carried band stays above the floor.
+    // Active tasks lowered this reading; the carried band stays above the floor.
     const charged = {
       effectivePercentRemaining: 4,
       spendPriority: -0.4,

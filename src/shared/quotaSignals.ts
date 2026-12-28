@@ -18,7 +18,7 @@ import type { QuotaProviderView, QuotaWindowView } from "./quota";
  *   before it expires. For each bounding window longer than a session (all
  *   of them when none is), percentRemaining / timeRemainingPercent, times a
  *   weight that rises as the reset nears (`expiryWeight`); the scope scalar
- *   is the lowest of these, clamped to [-100, +100]. 1 is a share left equal
+ *   is the lowest of these, never below 0. 1 is a share left equal
  *   to the share of the cycle left. Past burn is not subtracted: what was
  *   spent says nothing about whether the rest will be used.
  *
@@ -35,8 +35,12 @@ export type PaceStatus = "ahead" | "on_pace" | "behind" | "unknown";
 const PACE_DEADBAND = 1;
 /** A cycle less than 10% elapsed projects with early confidence. */
 const EARLY_ELAPSED_PERCENT = 10;
-/** spendPriority is clamped so one near-reset window cannot dwarf the scale. */
-const SPEND_PRIORITY_CLAMP = 100;
+/**
+ * The least share of time left a score divides by, so a window seconds from
+ * its reset stays finite. The score has no upper limit: two accounts in their
+ * last hours both pass any limit and would tie there.
+ */
+const LEAST_TIME_REMAINING_PERCENT = 0.1;
 /** A window of five hours or less caps a burst; it is not what expires unused. */
 const SESSION_MAX_SECONDS = 5 * 3600;
 const DAY_SECONDS = 86_400;
@@ -100,6 +104,19 @@ export type WindowSignals =
   /** Headroom may be known, but pace/projection cannot be computed. */
   | { kind: "unmeasurable" };
 
+function cycleSecondsOf(window: QuotaWindowView): number | undefined {
+  return window.startsAtMs !== undefined &&
+    window.resetsAtMs !== undefined &&
+    window.resetsAtMs > window.startsAtMs
+    ? (window.resetsAtMs - window.startsAtMs) / 1000
+    : window.windowSeconds;
+}
+
+/** Whether a window caps a burst rather than expiring unused; one of unknown length counts as one. */
+export function isSessionWindow(window: QuotaWindowView): boolean {
+  return (cycleSecondsOf(window) ?? 0) <= SESSION_MAX_SECONDS;
+}
+
 /**
  * Pace from trusted cycle evidence only: a startsAt+resetsAt pair, or a
  * provider-owned cycle length with resetsAt. Nothing is inferred from labels.
@@ -114,10 +131,7 @@ export function windowSignals(window: QuotaWindowView, nowMs: number): WindowSig
     return { kind: "unmeasurable" };
   }
   if (remaining === undefined) return { kind: "unmeasurable" };
-  const cycleSeconds =
-    window.startsAtMs !== undefined && window.resetsAtMs > window.startsAtMs
-      ? (window.resetsAtMs - window.startsAtMs) / 1000
-      : window.windowSeconds;
+  const cycleSeconds = cycleSecondsOf(window);
   if (!cycleSeconds || cycleSeconds <= 0) return { kind: "unmeasurable" };
   const remainingSeconds = (window.resetsAtMs - nowMs) / 1000;
   // An expired reset, or one so close the clock has effectively run out, is
@@ -280,17 +294,13 @@ export function scopeSignals(input: {
 
   // spendPriority: the lowest expiry score across the bounds longer than a
   // session; any unmeasurable bound makes the whole scope unknown.
-  const cycleOf = (entry: (typeof perWindow)[number]) =>
-    entry.signals.kind === "measured"
-      ? entry.signals.cycleSeconds
-      : (entry.window.windowSeconds ?? 0);
   // A spending budget caps real-money pay-per-use spend rather than prepaid
   // allowance expiring unused, so it keeps pace weight 1 and the 10% near-floor.
   const isBudgetWindow = (entry: (typeof perWindow)[number]) =>
     input.budget === true || entry.window.id === SPEND_WINDOW_ID;
   let spendPriority: number | undefined;
   if (unmeasurableWindowIds.length === 0 && perWindow.length > 0) {
-    const long = perWindow.filter((entry) => cycleOf(entry) > SESSION_MAX_SECONDS);
+    const long = perWindow.filter(({ window }) => !isSessionWindow(window));
     const scores = (long.length > 0 ? long : perWindow).flatMap((entry) => {
       const { signals } = entry;
       if (signals.kind !== "measured") return [];
@@ -299,18 +309,18 @@ export function scopeSignals(input: {
       const weight = isBudgetWindow(entry)
         ? 1
         : expiryWeight(signals.cycleSeconds, remainingSeconds);
-      return [(remaining / signals.timeRemainingPercent) * weight];
+      const timeLeft = Math.max(signals.timeRemainingPercent, LEAST_TIME_REMAINING_PERCENT);
+      return [(Math.max(0, remaining) / timeLeft) * weight];
     });
     // A scope whose every long cycle has not started is a full share of a full cycle.
     let score = scores.length > 0 ? Math.min(...scores) : 1;
-    // Placed work can charge a session window past empty: the overflow caps the
-    // score, so an expiring week cannot keep drawing work its session cannot hold.
-    for (const entry of perWindow) {
-      const left = entry.window.percentRemaining;
-      if (left !== undefined && left <= 0 && cycleOf(entry) <= SESSION_MAX_SECONDS)
-        score = Math.min(score, left);
-    }
-    spendPriority = Math.max(-SPEND_PRIORITY_CLAMP, Math.min(SPEND_PRIORITY_CLAMP, score));
+    // An expiring week must not keep drawing work its session window cannot
+    // hold, whether the session is spent or active tasks take all it has left.
+    if (
+      perWindow.some(({ window }) => isSessionWindow(window) && (window.percentRemaining ?? 1) <= 0)
+    )
+      score = 0;
+    spendPriority = score;
   }
 
   // Only a spending budget keeps a line above empty: it caps real money. An
@@ -577,7 +587,7 @@ export function bandTier(band: SpendBand): number {
 
 /**
  * Crew ranking (INF-1714): the band's tier first, then the highest spend
- * priority inside it (adjusted for placed work where it was). Equal ranks compare 0,
+ * priority inside it (adjusted for active tasks where it was). Equal ranks compare 0,
  * so the caller's own tiebreak decides. The first mate and the decision
  * models keep `compareSpendRank`.
  */

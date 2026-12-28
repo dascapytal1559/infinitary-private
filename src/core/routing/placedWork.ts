@@ -1,11 +1,13 @@
 import type { QuotaBudget } from "@shared/budget";
-import type { CatalogModelView, QuotaProviderView, QuotaSnapshotView } from "@shared/quota";
+import type { CatalogModelView, QuotaProviderView, QuotaWindowView } from "@shared/quota";
 import {
   allowanceSpent,
   classifyProviderWindows,
   compareBandRank,
+  isSessionWindow,
   type SpendBand,
   spendBand,
+  windowSignals,
 } from "@shared/quotaSignals";
 import { accountOnKey } from "../placed/accountKeys";
 import {
@@ -16,17 +18,21 @@ import {
   scopeAppliesToModel,
 } from "../quota/catalog";
 import type { AppDatabase } from "../storage/db";
-import type { SettingsStore } from "../storage/settingsStore";
 import { prepared } from "../storage/statements";
 
+/** What an account's reading set aside for active tasks, saved with each routing decision. */
 export type ChargeFact = {
   accountId: string;
   measuredAt: number;
+  /** The computer the charge was read on; "all" since active tasks are counted on every computer. */
   source: string;
   baseSpendPriority?: number;
+  /** How many active tasks the points stand for; absent on a decision saved before fixed costs. */
+  activeTasks?: number;
   windows: {
     id: string;
     points: number;
+    /** Only on a decision saved while prices were learned. */
     pointsPerDollar?: number;
     percentRemaining?: number;
     resetsAtMs?: number;
@@ -35,7 +41,7 @@ export type ChargeFact = {
 /**
  * A catalog model ranked for crew routing, with the account whose reading
  * ranked it: `band` from that unadjusted reading (INF-1714), `rawSpendPriority`
- * the score before placed work, and when and until when the reading holds.
+ * the score before active tasks' costs are set aside, and when and until when the reading holds.
  */
 export type RankedModel = CatalogModelView & {
   charge?: ChargeFact;
@@ -49,294 +55,132 @@ export type RankedModel = CatalogModelView & {
   /** The ranking reading is a spending budget's (docs/quota.md, "A spending budget"). */
   budget?: QuotaBudget;
 };
-type Reading = { source: string; row: QuotaProviderView; at: number };
-type Cycle = Reading & { windowId: string; reset: number; initial: number; start: number };
-type Work = {
+/** An unclosed task that is running (or its session is opening) or was routed after the oldest reading ranked here. */
+type ActiveTask = {
   id: string;
+  /** The account its session is bound to, and the one its newest routing named. */
   account: string | null;
-  device: string | null;
+  routed: string | null;
   provider: string;
   model: string;
-  level: string;
   at: number;
-  closed: number | null;
-  status: string;
+  running: 0 | 1;
 };
-type Sample = { provider: string; model: string; level: string; cost: number };
 /**
- * The placed and finished work one routing evaluation scores every account
- * against, read once: the finished read is the slow one, and reading it
- * again per account of every model froze the main process (INF-2056).
+ * The active tasks and readings one routing evaluation scores every account
+ * against, read once, so its models and accounts are ranked on the same facts.
  */
 export type PlacedWorkData = {
-  work: Work[];
-  samples: Sample[];
-  /** Already evaluated in the record process; no history crosses to main. */
-  charges?: Record<string, PlacedCharge | null>;
-  /** The readings this prepared charge belongs to; retained locally by the caller. */
+  work: ActiveTask[];
   readings?: QuotaProviderView[];
 };
-export function placedReadingKey(row: QuotaProviderView): string {
-  return JSON.stringify(row);
-}
-export type PlacedWorkRead = {
-  rows: QuotaProviderView[];
-  /** The computer that runs work the rows are read on (`charge`); absent, any. */
-  source?: string;
-  now: number;
-  observations: { source: string; snapshot: QuotaSnapshotView }[];
-  prices: Record<string, number>;
-  /** The learning the last answer carried, for a reader started again to take up. */
-  learning?: PlacedLearning;
-};
-export type PlacedWorkAnswer = {
-  data: PlacedWorkData;
-  prices: Record<string, number>;
-  learning: PlacedLearning;
-};
+
+const FABLE_SCOPE = "model:fable";
 /**
- * The readings and allowance cycles price learning compares each new reading
- * with. The record reader keeps them while it runs and hands them back with
- * every answer, since it lets its process go when idle and a fresh one would
- * otherwise start each cycle again from the latest reading and learn nothing.
+ * Percentage points one active task sets aside, rounded from what finished
+ * tasks took off each allowance in fourteen days of a real record (INF-1245;
+ * docs/routing.md, "Active tasks in the ranking"). The session costs are an
+ * untested guess: no finished task's share of a five-hour window was measured.
  */
-export type PlacedLearning = { readings: [string, Reading][]; cycles: [string, Cycle][] };
+const TASK_POINTS = {
+  session: { fable: 6, other: 2 },
+  claude: { fableOwnWindow: 4.5, fable: 1.5, other: 0.5 },
+  otherProvider: 1,
+} as const;
+/** The first mate's reserve counts work twice over, since a task can cost well above the average. */
+const RESERVE_MARGIN = 2;
 
-type UsageTotals = { logged: number | null; metered: number | null };
-type PlacedCharge = Omit<ChargeFact, "baseSpendPriority">;
-type Evaluation = {
-  readings: Reading[];
-  prices: ReturnType<SettingsStore["getAllowancePrices"]>;
-  charges: Map<string, PlacedCharge | undefined>;
-  usage: Map<number, Map<string, UsageTotals>>;
-  expected: Map<string, number | undefined>;
-};
+function taskPoints(provider: string, window: QuotaWindowView, model: string | undefined): number {
+  const fable = model !== undefined && scopeAppliesToModel(FABLE_SCOPE, model);
+  if (isSessionWindow(window)) return fable ? TASK_POINTS.session.fable : TASK_POINTS.session.other;
+  if (provider !== "claude") return TASK_POINTS.otherProvider;
+  if (!fable) return TASK_POINTS.claude.other;
+  return classifyProviderWindows(provider, [window]).scoped.size > 0
+    ? TASK_POINTS.claude.fableOwnWindow
+    : TASK_POINTS.claude.fable;
+}
 
-/** INF-443: prices are learned locally; only ranking, never the meter, is adjusted. */
+/** Whether a task on `model` draws on `window`: a model's own window counts only its model's tasks. */
+function drawsOn(provider: string, window: QuotaWindowView, model: string): boolean {
+  const { scoped } = classifyProviderWindows(provider, [window]);
+  return scoped.size === 0 || [...scoped.keys()].some((scope) => scopeAppliesToModel(scope, model));
+}
+
+/**
+ * Ranks an account by what its reading leaves once each active task has a
+ * small fixed cost set aside; only ranking and the first mate's reserve read
+ * it, never the meter. A resting task sets nothing aside.
+ */
 export class PlacedWorkScores {
-  private readonly readings = new Map<string, Reading>();
-  private readonly cycles = new Map<string, Cycle>();
-  /** The work snapshot owns these reads, never a later routing evaluation. */
-  private readonly evaluations = new WeakMap<PlacedWorkData, Evaluation>();
-  private readonly observations = new Map<string, QuotaSnapshotView>();
-  private learning: PlacedLearning | undefined;
-  constructor(
-    private readonly db: AppDatabase,
-    private readonly settings: Pick<SettingsStore, "getAllowancePrices" | "setAllowancePrices">,
-    private readonly background?: (input: PlacedWorkRead) => Promise<PlacedWorkAnswer>,
-  ) {}
+  /** Each Claude account's sign-in, by account id, so one sign-in's accounts on several computers pool. */
+  private readonly logins = new Map<string, string>();
+  constructor(private readonly db: AppDatabase) {}
 
-  private login(row: QuotaProviderView): string {
-    // Neither Grok nor Codex identifies a login. Claude identities never mix.
-    return row.provider === "claude"
-      ? JSON.stringify([row.provider, row.account ?? row.accountId])
-      : row.provider;
-  }
-  private priceKey(row: QuotaProviderView, window: string): string {
-    return JSON.stringify([this.login(row), window]);
+  /** Takes the sign-ins a computer's allowance reading names. */
+  observe(rows: readonly QuotaProviderView[]): void {
+    for (const row of rows)
+      if (row.provider === "claude" && row.accountId && row.account)
+        this.logins.set(row.accountId, row.account);
   }
 
-  /**
-   * A computer's allowance reading: "home" for the home's own, a computer
-   * that runs work's id for what it last said. Each computer's readings are
-   * kept apart, so the work running there charges its own accounts.
-   */
-  observe(source: string, snapshot: QuotaSnapshotView): void {
-    if (this.background) {
-      this.observations.set(source, snapshot);
-      void this.prepare([]).catch((error) =>
-        console.warn("[routing] a quota reading could not be scored:", error),
-      );
-      return;
-    }
-    for (const row of snapshot.providers) {
-      if (!row.accountId || row.status !== "ok" || row.stale) continue;
-      const at = row.measuredAt ?? snapshot.fetchedAt;
-      const key = JSON.stringify([source, row.accountId]);
-      const previous = this.readings.get(key);
-      if (previous && at <= previous.at) continue; // Recatalog is not another reading.
-      const reading = { source, row, at };
-      this.readings.set(key, reading);
-      const classified = classifyProviderWindows(row.provider, row.windows);
-      for (const window of [...classified.bounding, ...[...classified.scoped.values()].flat()]) {
-        if (window.percentRemaining === undefined || !window.resetsAtMs || window.resetsAtMs <= at)
-          continue;
-        const cycleKey = JSON.stringify([key, window.id]);
-        const cycle = this.cycles.get(cycleKey);
-        if (
-          !cycle ||
-          cycle.reset !== window.resetsAtMs ||
-          window.percentRemaining >
-            (cycle.row.windows.find((w) => w.id === window.id)?.percentRemaining ?? 100)
-        ) {
-          this.cycles.set(cycleKey, {
-            ...reading,
-            windowId: window.id,
-            reset: window.resetsAtMs,
-            initial: window.percentRemaining,
-            start: at,
-          });
-        } else {
-          this.cycles.set(cycleKey, { ...cycle, ...reading });
-        }
-      }
-    }
-    const totals = new Map<string, { drop: number; dollars: number }>();
-    for (const cycle of this.cycles.values()) {
-      if (cycle.reset <= snapshot.fetchedAt) continue;
-      const remaining = cycle.row.windows.find((w) => w.id === cycle.windowId)?.percentRemaining;
-      if (remaining === undefined) continue;
-      const key = this.priceKey(cycle.row, cycle.windowId);
-      const total = totals.get(key) ?? { drop: 0, dollars: 0 };
-      total.drop += Math.max(0, cycle.initial - remaining);
-      // Includes the first mate's own calls, but only this sign-in's same-time usage.
-      const costs = prepared(
-        this.db,
-        "SELECT model, SUM(cost) AS cost FROM usage_events WHERE account_id = ? AND at > ? AND at <= ? AND cost > 0 GROUP BY model",
-      ).all(cycle.row.accountId, cycle.start, cycle.at) as {
-        model: string | null;
-        cost: number;
-      }[];
-      const scopes = classifyProviderWindows(cycle.row.provider, [
-        { id: cycle.windowId, label: cycle.windowId },
-      ]).scoped;
-      total.dollars += costs
-        .filter(
-          (cost) =>
-            scopes.size === 0 ||
-            (cost.model !== null &&
-              [...scopes.keys()].some((scope) => scopeAppliesToModel(scope, cost.model ?? ""))),
-        )
-        .reduce((sum, cost) => sum + cost.cost, 0);
-      totals.set(key, total);
-    }
-    const prices = this.settings.getAllowancePrices();
-    let changed = false;
-    for (const [key, total] of totals) {
-      if (total.drop < 3 || total.dollars <= 0) continue;
-      const price = total.drop / total.dollars;
-      if (Number.isFinite(price) && price > 0 && prices[key] !== price) {
-        prices[key] = price;
-        changed = true;
-      }
-    }
-    if (changed) this.settings.setAllowancePrices(prices);
-  }
-
-  /** Read the newest committed route, including an Automatic start not yet attached. */
-  private work(): Work[] {
-    return prepared(
+  /** The active tasks to score `readings` against; one evaluation reads them once. */
+  data(readings: QuotaProviderView[], now = Date.now()): PlacedWorkData {
+    this.observe(readings);
+    const measured = readings.flatMap((row) => routingRow(row, now)?.measuredAt ?? []);
+    // Undated readings count running tasks alone: nothing says what was placed since.
+    const oldest = measured.length > 0 ? Math.min(...measured) : Number.MAX_SAFE_INTEGER;
+    const work = prepared(
       this.db,
-      `SELECT t.id, COALESCE(x.account_id, json_extract(d.facts_json, '$.accountId')) AS account, x.device_id AS device,
-      d.provider, d.model, COALESCE(d.served, d.bucket) AS level, d.at,
-      t.closed_at AS closed, t.status
-      FROM tasks t JOIN decisions d ON d.task_id = t.id AND d.kind = 'routing'
+      `SELECT t.id, x.account_id AS account, json_extract(d.facts_json, '$.accountId') AS routed,
+      d.provider, d.model, d.at, t.activity IN ('starting', 'running') AS running
+      FROM tasks t JOIN decisions d
+        ON d.id = (SELECT MAX(n.id) FROM decisions n WHERE n.task_id = t.id AND n.kind = 'routing')
       LEFT JOIN task_execution x ON x.task_id = t.id
-      WHERE d.id = (SELECT MAX(n.id) FROM decisions n WHERE n.task_id = t.id AND n.kind = 'routing')
-      AND d.model IS NOT NULL`,
-    ).all() as Work[];
+      WHERE t.closed_at IS NULL AND d.model IS NOT NULL AND (t.activity IN ('starting', 'running') OR d.at > ?)`,
+    ).all(oldest) as ActiveTask[];
+    return { work, readings };
   }
 
-  private finished(now: number): Sample[] {
-    return prepared(
-      this.db,
-      `SELECT d.provider, d.model, COALESCE(d.served, d.bucket) AS level, SUM(u.cost) AS cost
-      FROM tasks t JOIN decisions d ON d.task_id = t.id AND d.kind = 'routing'
-      JOIN usage_events u ON u.task_id = t.id
-      WHERE t.status = 'done' AND t.closed_at >= ? AND t.closed_at <= ?
-      AND d.id = (SELECT MAX(n.id) FROM decisions n WHERE n.task_id = t.id AND n.kind = 'routing')
-      GROUP BY t.id HAVING COUNT(u.cost) = COUNT(*) AND SUM(u.cost) > 0`,
-    ).all(now - 14 * 86400000, now) as Sample[];
+  /** The Claude sign-in a task draws on: its bound account's when that is a Claude one, else its routing's. */
+  private claudeLoginOf(task: ActiveTask): string | undefined {
+    const ids = [task.account, task.routed].flatMap((key) =>
+      key ? accountOnKey(key).accountId : [],
+    );
+    const known = ids.find((id) => this.logins.has(id));
+    return known ? this.logins.get(known) : ids[0];
   }
 
-  /** The work to score against at `now`; one evaluation reads it once. */
-  data(now: number): PlacedWorkData {
-    if (this.background) throw new Error("placed work must be prepared off-thread");
-    return { work: this.work(), samples: this.finished(now) };
-  }
-
-  /** Concurrent callers are batched by the record reader, with no main-thread SQL. */
-  async prepare(
-    rows: QuotaProviderView[],
-    now = Date.now(),
-    source?: string,
-  ): Promise<PlacedWorkData> {
-    if (!this.background) return this.data(now);
-    const observations = [...this.observations].map(([source, snapshot]) => ({ source, snapshot }));
-    const prices = this.settings.getAllowancePrices();
-    let answer: PlacedWorkAnswer;
-    try {
-      answer = await this.background({
-        rows,
-        now,
-        ...(source !== undefined ? { source } : {}),
-        observations,
-        prices,
-        ...(this.learning ? { learning: this.learning } : {}),
-      });
-    } catch (error) {
-      // A charge is optional; a failed reader must not stop work or read history here.
-      console.warn("[routing] placed-work adjustment unavailable:", error);
-      return { work: [], samples: [], charges: {}, readings: rows };
-    }
-    if (JSON.stringify(answer.prices) !== JSON.stringify(this.settings.getAllowancePrices()))
-      this.settings.setAllowancePrices(answer.prices);
-    this.learning = answer.learning;
-    return { ...answer.data, readings: rows };
-  }
-
-  /** The reader's side: what it has learned, for its answer to carry. */
-  learned(): PlacedLearning {
-    return { readings: [...this.readings], cycles: [...this.cycles] };
-  }
-
-  /** The reader's side, before its first observation: takes up what an earlier reader learned. */
-  takeUp(learning: PlacedLearning): void {
-    if (this.readings.size || this.cycles.size) return;
-    for (const [key, reading] of learning.readings) this.readings.set(key, reading);
-    for (const [key, cycle] of learning.cycles) this.cycles.set(key, cycle);
-  }
-
-  /** Score all requested readings against the same batch's work, inside the reader. */
-  preparedCharges(
-    rows: QuotaProviderView[],
+  /** The active tasks drawing on the account `row` reads, all but `placing`, the task being placed. */
+  private activeOn(
+    row: QuotaProviderView,
     data: PlacedWorkData,
-    source?: string,
-  ): PlacedWorkData {
-    return {
-      work: [],
-      samples: [],
-      charges: Object.fromEntries(
-        rows.map((row) => [placedReadingKey(row), this.charge(row, data, source) ?? null]),
-      ),
-    };
+    placing: string | undefined,
+  ): ActiveTask[] {
+    // Only a Claude reading says whose sign-in it is; other providers' accounts pool.
+    const login =
+      row.provider === "claude"
+        ? (row.account ?? this.logins.get(row.accountId ?? "") ?? row.accountId)
+        : undefined;
+    return data.work.filter(
+      (task) =>
+        // Its routing row is already saved when its account is picked, and it is counted as the new task.
+        task.id !== placing &&
+        allowanceRowProviderOf(task.provider) === row.provider &&
+        (task.running === 1 || (row.measuredAt !== undefined && task.at > row.measuredAt)) &&
+        (row.provider !== "claude" || this.claudeLoginOf(task) === login),
+    );
   }
 
-  private expected(work: Work, samples: Sample[], logged: number): number | undefined {
-    const provider = samples.filter((s) => s.provider === work.provider);
-    for (const group of [
-      provider.filter((s) => s.model === work.model && s.level === work.level),
-      provider.filter((s) => s.model === work.model),
-      provider,
-    ]) {
-      if (group.length < 5) continue;
-      const average = group.reduce((sum, s) => sum + s.cost, 0) / group.length;
-      if (logged <= average) return average;
-      const tail = group.filter((s) => s.cost >= logged);
-      return tail.length ? tail.reduce((sum, s) => sum + s.cost, 0) / tail.length : logged;
-    }
-    return undefined;
-  }
-
+  /** `placing` names the task the account is picked for, which is never counted as set aside. */
   score(
     row: QuotaProviderView,
     now: number,
     model: string | undefined,
     data: PlacedWorkData,
-    source?: string,
+    placing?: string,
   ): {
     spendPriority?: number;
-    /** Headroom after placed work, read by the first mate's reserve alone. */
+    /** What the first mate's reserve counts as left once this task too is placed, read by it alone. */
     adjustedPercentRemaining?: number;
     lastsThroughReset?: boolean;
     charge?: ChargeFact;
@@ -346,157 +190,65 @@ export class PlacedWorkScores {
     // The band is the unadjusted reading's: a charge never moves it (INF-1714).
     const band = spendBand(original);
     if (!routingRow(row, now) || !row.accountId) return { ...original, band };
-    const charge = this.charge(row, data, source);
-    if (!charge) return { ...original, band };
-    const windows = charge.windows;
-    const adjusted = effectiveFromProvider(
-      {
-        ...row,
-        windows: row.windows.map((window, i) => ({
-          ...window,
-          ...(window.percentRemaining !== undefined
-            ? { percentRemaining: window.percentRemaining - (windows[i]?.points ?? 0) }
-            : {}),
-        })),
-      },
-      now,
-      model,
+    const tasks = this.activeOn(row, data, placing);
+    const points = row.windows.map((window) =>
+      tasks
+        .filter((task) => drawsOn(row.provider, window, task.model))
+        .reduce((sum, task) => sum + taskPoints(row.provider, window, task.model), 0),
+    );
+    const less = (take: (window: QuotaWindowView, index: number) => number) =>
+      effectiveFromProvider(
+        {
+          ...row,
+          windows: row.windows.map((window, index) =>
+            window.percentRemaining === undefined
+              ? window
+              : { ...window, percentRemaining: window.percentRemaining - take(window, index) },
+          ),
+        },
+        now,
+        model,
+      );
+    const adjusted = less((window, index) => {
+      // A window not yet started has no reset to pace by: anything taken off
+      // its 100% would read as a missing reset and leave the account unranked.
+      if (windowSignals(window, now).kind === "untriggered") return 0;
+      return Math.min(points[index] ?? 0, Math.max(0, window.percentRemaining ?? 0));
+    });
+    const reserve = less(
+      (window, index) =>
+        RESERVE_MARGIN * ((points[index] ?? 0) + taskPoints(row.provider, window, model)),
     );
     return {
       ...(adjusted.spendPriority !== undefined ? { spendPriority: adjusted.spendPriority } : {}),
-      // Placed work also lowers what the first mate's 15% reserve counts as
-      // left, so bursts within one reading period cannot drain past the floor
-      // while the raw meter still reads above it.
-      ...(adjusted.effectivePercentRemaining !== undefined
-        ? { adjustedPercentRemaining: adjusted.effectivePercentRemaining }
+      ...(reserve.effectivePercentRemaining !== undefined
+        ? { adjustedPercentRemaining: reserve.effectivePercentRemaining }
         : {}),
-      // Placed work counts toward the runway too: a charge can bring a
-      // window's projected exhaustion before its reset, which the record
-      // keeps, while the band stays the unadjusted reading's.
+      // Active tasks count toward the runway too: they can bring a window's
+      // projected exhaustion before its reset, which the record keeps, while
+      // the band stays the unadjusted reading's.
       ...(adjusted.lastsThroughReset !== undefined
         ? { lastsThroughReset: adjusted.lastsThroughReset }
         : {}),
       band,
-      charge: { ...charge, baseSpendPriority: original.spendPriority },
+      charge: {
+        accountId: row.accountId,
+        measuredAt: row.measuredAt ?? now,
+        source: "all",
+        ...(original.spendPriority !== undefined
+          ? { baseSpendPriority: original.spendPriority }
+          : {}),
+        activeTasks: tasks.length,
+        windows: row.windows.map((window, index) => ({
+          id: window.id,
+          points: points[index] ?? 0,
+          ...(window.percentRemaining !== undefined
+            ? { percentRemaining: window.percentRemaining }
+            : {}),
+          ...(window.resetsAtMs !== undefined ? { resetsAtMs: window.resetsAtMs } : {}),
+        })),
+      },
     };
-  }
-
-  /**
-   * Placed work charges a reading's windows, not the model being ranked.
-   * Catalog ranking and account binding share that charge and each task's
-   * usage totals within their one evaluation (INF-2255). Model-specific
-   * allowance and time-to-reset calculations still run in score.
-   */
-  /**
-   * `source` names the computer that runs work whose reading `row` is: only
-   * that computer's readings and the work running there charge it. Absent,
-   * the row is read among every computer's readings by its account id, as
-   * the home's own rows are.
-   */
-  private charge(
-    row: QuotaProviderView,
-    data: PlacedWorkData,
-    source: string | undefined,
-  ): PlacedCharge | undefined {
-    if (data.charges) return data.charges[placedReadingKey(row)] ?? undefined;
-    const key = JSON.stringify([source ?? null, placedReadingKey(row)]);
-    let evaluation = this.evaluations.get(data);
-    if (!evaluation) {
-      evaluation = {
-        readings: [...this.readings.values()],
-        prices: this.settings.getAllowancePrices(),
-        charges: new Map(),
-        usage: new Map(),
-        expected: new Map(),
-      };
-      this.evaluations.set(data, evaluation);
-    }
-    if (evaluation.charges.has(key)) return evaluation.charges.get(key);
-    const { prices } = evaluation;
-    const readings =
-      source === undefined
-        ? evaluation.readings
-        : evaluation.readings.filter((r) => r.source === source);
-    const reading =
-      readings.find((r) => r.row.accountId === row.accountId && r.at === row.measuredAt) ??
-      readings.find((r) => r.row.accountId === row.accountId);
-    if (!reading || !row.accountId) {
-      evaluation.charges.set(key, undefined);
-      return undefined;
-    }
-    const login = this.login(row);
-    const works = data.work.filter((w) => {
-      if (allowanceRowProviderOf(w.provider) !== row.provider) return false;
-      if (source === undefined)
-        return w.account
-          ? readings.some((r) => r.row.accountId === w.account && this.login(r.row) === login)
-          : readings
-              .filter((r) => (w.device ?? "home") === r.source && r.row.provider === row.provider)
-              .slice(0, 1)
-              .some((r) => this.login(r.row) === login);
-      // A task's account there is named by its id with the task's computer
-      // beside it, or by its key (`accountKeyOn`): only work on this
-      // computer charges its reading.
-      const on = w.account ? accountOnKey(w.account) : undefined;
-      if ((w.device ?? on?.deviceId) !== source) return false;
-      return on
-        ? readings.some((r) => r.row.accountId === on.accountId && this.login(r.row) === login)
-        : readings
-            .filter((r) => r.row.provider === row.provider)
-            .slice(0, 1)
-            .some((r) => this.login(r.row) === login);
-    });
-    let usage = evaluation.usage.get(reading.at);
-    if (!usage) {
-      usage = new Map();
-      evaluation.usage.set(reading.at, usage);
-    }
-    const windows = row.windows.map((window) => {
-      const price = prices[this.priceKey(row, window.id)];
-      const scoped = classifyProviderWindows(row.provider, [window]).scoped;
-      let points = 0;
-      if (price !== undefined)
-        for (const work of works) {
-          if (work.closed !== null && reading.at > work.closed) continue;
-          if (
-            scoped.size &&
-            ![...scoped.keys()].some((scope) => scopeAppliesToModel(scope, work.model))
-          )
-            continue;
-          let sums = usage.get(work.id);
-          if (!sums) {
-            sums = prepared(
-              this.db,
-              "SELECT SUM(cost) AS logged, SUM(CASE WHEN at <= ? THEN cost ELSE 0 END) AS metered FROM usage_events WHERE task_id = ? AND cost > 0",
-            ).get(reading.at, work.id) as UsageTotals;
-            usage.set(work.id, sums);
-          }
-          if (!evaluation.expected.has(work.id)) {
-            const logged = sums.logged ?? 0;
-            evaluation.expected.set(
-              work.id,
-              work.closed !== null ? logged : this.expected(work, data.samples, logged),
-            );
-          }
-          const expected = evaluation.expected.get(work.id);
-          if (expected !== undefined) points += Math.max(0, expected - (sums.metered ?? 0)) * price;
-        }
-      return {
-        id: window.id,
-        points,
-        percentRemaining: window.percentRemaining,
-        resetsAtMs: window.resetsAtMs,
-        ...(price !== undefined ? { pointsPerDollar: price } : {}),
-      };
-    });
-    const charge = {
-      accountId: row.accountId,
-      source: reading.source,
-      measuredAt: reading.at,
-      windows,
-    };
-    evaluation.charges.set(key, charge);
-    return charge;
   }
 
   /**
@@ -504,8 +256,8 @@ export class PlacedWorkScores {
    * `bound` names for it - the one that will serve it, so the model is
    * ranked by the account it runs on, and left unranked when that account
    * has no reading - else, when it names none, the best account by the crew
-   * bands. `bound` is handed the work read for
-   * this evaluation, so naming the account reads it no second time.
+   * bands. `bound` is handed the tasks read for this evaluation, so naming
+   * the account reads them no second time. `placing` is `score`'s.
    */
   catalog(
     catalog: CatalogModelView[],
@@ -513,7 +265,7 @@ export class PlacedWorkScores {
     now: number,
     bound: ((model: CatalogModelView, data: PlacedWorkData) => string | undefined) | undefined,
     data: PlacedWorkData,
-    source?: string,
+    placing?: string,
   ): RankedModel[] {
     return catalog.map((model) => {
       const candidates = rows
@@ -521,7 +273,7 @@ export class PlacedWorkScores {
         .map((row) => ({
           row,
           raw: effectiveFromProvider(row, now, model.id),
-          score: this.score(row, now, model.id, data, source),
+          score: this.score(row, now, model.id, data, placing),
         }))
         .filter((c) => c.raw.effectivePercentRemaining !== undefined);
       candidates.sort((a, b) => {

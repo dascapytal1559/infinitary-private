@@ -29516,8 +29516,7 @@ ${events}` : prompt;
     paceStatus: _enum(["ahead", "on_pace", "behind", "unknown"]).optional(),
     /**
      * The per-scope selection signal: how urgent its paid allowance is to use
-     * before it expires (higher first, `scopeSignals`), negative when placed
-     * work has overfilled it.
+     * before it expires (higher first, never below 0, `scopeSignals`).
      * Absent means unmeasurable - never rendered or ranked as zero.
      */
     spendPriority: number().optional(),
@@ -36337,7 +36336,7 @@ ${events}` : prompt;
   }
   const PACE_DEADBAND = 1;
   const EARLY_ELAPSED_PERCENT = 10;
-  const SPEND_PRIORITY_CLAMP = 100;
+  const LEAST_TIME_REMAINING_PERCENT = 0.1;
   const SESSION_MAX_SECONDS = 5 * 3600;
   const DAY_SECONDS = 86400;
   const EXPIRY_WEIGHT_START_DAYS = 7;
@@ -36359,6 +36358,12 @@ ${events}` : prompt;
     if (cycleSeconds <= DAY_SECONDS) return 1;
     return expiryWeightForDays(remainingSeconds / DAY_SECONDS);
   }
+  function cycleSecondsOf(window) {
+    return window.startsAtMs !== void 0 && window.resetsAtMs !== void 0 && window.resetsAtMs > window.startsAtMs ? (window.resetsAtMs - window.startsAtMs) / 1e3 : window.windowSeconds;
+  }
+  function isSessionWindow(window) {
+    return (cycleSecondsOf(window) ?? 0) <= SESSION_MAX_SECONDS;
+  }
   function windowSignals(window, nowMs) {
     const remaining = window.percentRemaining;
     if (window.resetsAtMs === void 0) {
@@ -36366,7 +36371,7 @@ ${events}` : prompt;
       return { kind: "unmeasurable" };
     }
     if (remaining === void 0) return { kind: "unmeasurable" };
-    const cycleSeconds = window.startsAtMs !== void 0 && window.resetsAtMs > window.startsAtMs ? (window.resetsAtMs - window.startsAtMs) / 1e3 : window.windowSeconds;
+    const cycleSeconds = cycleSecondsOf(window);
     if (!cycleSeconds || cycleSeconds <= 0) return { kind: "unmeasurable" };
     const remainingSeconds = (window.resetsAtMs - nowMs) / 1e3;
     if (remainingSeconds <= 0) return { kind: "unmeasurable" };
@@ -36457,26 +36462,23 @@ ${events}` : prompt;
         confidence: earliest.confidence
       } : { status: "through_reset", confidence: anyEarly ? "early" : "established" };
     }
-    const cycleOf = (entry) => entry.signals.kind === "measured" ? entry.signals.cycleSeconds : entry.window.windowSeconds ?? 0;
     const isBudgetWindow = (entry) => input.budget === true || entry.window.id === SPEND_WINDOW_ID;
     let spendPriority;
     if (unmeasurableWindowIds.length === 0 && perWindow.length > 0) {
-      const long = perWindow.filter((entry) => cycleOf(entry) > SESSION_MAX_SECONDS);
+      const long = perWindow.filter(({ window }) => !isSessionWindow(window));
       const scores = (long.length > 0 ? long : perWindow).flatMap((entry) => {
         const { signals } = entry;
         if (signals.kind !== "measured") return [];
         const remaining = signals.reservePercentPoints + signals.timeRemainingPercent;
         const remainingSeconds = signals.cycleSeconds * signals.timeRemainingPercent / 100;
         const weight = isBudgetWindow(entry) ? 1 : expiryWeight(signals.cycleSeconds, remainingSeconds);
-        return [remaining / signals.timeRemainingPercent * weight];
+        const timeLeft = Math.max(signals.timeRemainingPercent, LEAST_TIME_REMAINING_PERCENT);
+        return [Math.max(0, remaining) / timeLeft * weight];
       });
       let score = scores.length > 0 ? Math.min(...scores) : 1;
-      for (const entry of perWindow) {
-        const left = entry.window.percentRemaining;
-        if (left !== void 0 && left <= 0 && cycleOf(entry) <= SESSION_MAX_SECONDS)
-          score = Math.min(score, left);
-      }
-      spendPriority = Math.max(-SPEND_PRIORITY_CLAMP, Math.min(SPEND_PRIORITY_CLAMP, score));
+      if (perWindow.some(({ window }) => isSessionWindow(window) && (window.percentRemaining ?? 1) <= 0))
+        score = 0;
+      spendPriority = score;
     }
     const windowFloor = (entry) => isBudgetWindow(entry) ? CREW_NEAR_FLOOR_PERCENT : 0;
     let triggeredFloor;

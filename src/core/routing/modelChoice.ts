@@ -14,6 +14,16 @@ import type { TaskRecord } from "../storage/taskRecords";
 import { chosen } from "./modelReason";
 
 /**
+ * The points set aside on the window whose percentage the row shows: an
+ * account's other windows, such as a five-hour one, set aside more or less.
+ */
+function setAsideOf(fact: RoutingCandidateFact): number {
+  const windows = fact.charge?.windows ?? [];
+  const shown = windows.filter((window) => window.percentRemaining === fact.percentRemaining);
+  return Math.max(0, ...(shown.length > 0 ? shown : windows).map((window) => window.points));
+}
+
+/**
  * How a task's crewmate got its model (`TaskDetail.modelChoice`, INF-1714):
  * the comparison its newest routing decision that chose something saved when
  * it was made - the same row `modelReasonOf` reads - so a later reading or a
@@ -35,7 +45,7 @@ export function modelChoiceOf(
     // Routing's credits band is published as near_floor with its mark (`onCredits`).
     const onCredits = fact.band === "credits";
     const band = crewBandSchema.safeParse(onCredits ? "near_floor" : fact.band);
-    const points = fact.charge?.windows.reduce((most, window) => Math.max(most, window.points), 0);
+    const points = setAsideOf(fact);
     const measuredAt = fact.measuredAt ?? fact.charge?.measuredAt;
     // A saved row is read, never trusted: an older or damaged one names no budget.
     const budget = quotaBudgetSchema.safeParse(fact.budget);

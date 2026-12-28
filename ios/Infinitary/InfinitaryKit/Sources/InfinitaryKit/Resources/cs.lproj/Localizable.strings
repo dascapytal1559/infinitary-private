@@ -3596,7 +3596,7 @@
 "modelWhyOutcomeTurns" = "Střídal se";
 "modelWhyOutcomeUsedUp" = "Vyčerpáno";
 "modelWhyOutcomeUsedUpUntil" = "Vyčerpáno do %1$@";
-"modelWhyPlacedWork" = "Body už přidělené práce: %1$@";
+"modelWhyPlacedWork" = "Body vyhrazené pro rozdělanou práci: %1$@";
 "modelWhyStepDifficulty" = "2 Obtížnost";
 "modelWhyStepKind" = "1 Druh";
 "modelWhyStepModel" = "3 Model";

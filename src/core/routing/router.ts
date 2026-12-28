@@ -282,11 +282,13 @@ export class Router {
     },
   ) {}
 
-  /** Read and score history apart from the window before the synchronous policy runs. */
+  /** Reads the active tasks once, for every model and account the synchronous policy then ranks. */
   async prepare(options: RouteOptions = {}): Promise<PreparedRouteOptions> {
     const rows = options.pool ? (options.pool.readings ?? []) : this.homeReadings();
-    const placed = await this.options.placedWork?.prepare(rows, Date.now(), options.pool?.deviceId);
-    return { ...options, placed: placed ?? { work: [], samples: [], charges: {}, readings: rows } };
+    return {
+      ...options,
+      placed: this.options.placedWork?.data(rows) ?? { work: [], readings: rows },
+    };
   }
 
   private homeReadings(): QuotaProviderView[] {
@@ -480,7 +482,7 @@ export class Router {
         Date.now(),
         bound,
         options.placed,
-        pool?.deviceId,
+        options.taskId,
       ) ?? rawCatalog;
     const pooled = (options.pool?.available ?? this.options.availableModels()).filter(
       (model) => !without || model.provider !== without,

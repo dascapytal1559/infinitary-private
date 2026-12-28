@@ -42,7 +42,6 @@ import { EMIT_CARD_TOOL } from "./pi/cardTool";
 import { catalogRefreshesSettled } from "./pi/modelRuntime";
 import type { PlacedSessions } from "./placed/placedSessions";
 import { PluginRecords } from "./plugins/pluginRecords";
-import { PlacedWorkScores } from "./routing/placedWork";
 import { offerInUse } from "./runbooks/runbooks";
 import { bindTool } from "./session/tools";
 import { openDatabase } from "./storage/db";
@@ -112,88 +111,68 @@ describe("the dev-only local orchestrator (roadmap 1.7)", () => {
 
   // Regression: service composition must honor the host's optional reader capability.
   it.each(["absent", "available", "failed"] as const)(
-    "agent and window searches and scoring honor the %s record-process capability",
+    "agent and window searches honor the %s record-process capability",
     async (state) => {
-      const mainHistory = vi.spyOn(PlacedWorkScores.prototype, "data");
-      try {
-        const booted = await boot(
-          false,
-          true,
-          state === "absent"
-            ? { recordProcess: undefined }
-            : state === "failed"
-              ? {
-                  recordProcess: {
-                    spawn: () => {
-                      throw new Error("configured reader failed");
-                    },
+      const booted = await boot(
+        false,
+        true,
+        state === "absent"
+          ? { recordProcess: undefined }
+          : state === "failed"
+            ? {
+                recordProcess: {
+                  spawn: () => {
+                    throw new Error("configured reader failed");
                   },
-                }
-              : {},
-        );
-        const tasks = booted.services.tasks;
-        seedTask(tasks, {
-          id: "archived-audit",
-          title: "Audit the session report",
-          status: "cancelled",
-        });
-        seedTask(tasks, {
-          id: "other-history",
-          title: "Update the release notes",
-          status: "cancelled",
-        });
-        const processSearch = vi.spyOn(booted.services.recordReader, "tasks");
-        const searching = queryTasksAsync(
-          tasks,
-          { text: "audit", status: "dropped" },
-          undefined,
-          undefined,
-          undefined,
-          booted.services.supervisor.toolHooks.taskQueryReach(),
-        );
-        if (state === "failed") await expect(searching).rejects.toThrow("configured reader failed");
-        else {
-          const found = await searching;
-          expect(found.rows.map((row) => row.task_id)).toEqual(["archived-audit"]);
-          expect(found.total).toBe(1);
-        }
-        expect(processSearch).toHaveBeenCalledTimes(state === "absent" ? 0 : 1);
-        // The window's search of earlier work reads the same way (`inf:tasks:search`).
-        const windowSearch = vi.spyOn(booted.services.recordReader, "closed");
-        const earlier = booted.dispatch("inf:tasks:search", ["audit"]);
-        if (state === "failed") await expect(earlier).rejects.toThrow("configured reader failed");
-        else expect((await earlier).map((task) => task.id)).toEqual(["archived-audit"]);
-        expect(windowSearch).toHaveBeenCalledTimes(state === "absent" ? 0 : 1);
-        // So does the first mate's card search (`open_work` search).
-        const shown = booted.services.supervisor.cards.addFirstmateCard({
-          id: "audit-export",
-          title: "Send the audit export?",
-          body: "<p>The export is drafted.</p>",
-          actions: [{ id: "send", label: "Send it", default: true }],
-        } as never);
-        const cardSearch = vi.spyOn(booted.services.recordReader, "cards");
-        const cards = booted.services.supervisor.cards.search(["AUDIT"], 20);
-        if (state === "failed") await expect(cards).rejects.toThrow("configured reader failed");
-        else expect((await cards).map((card) => card.id)).toEqual([shown]);
-        expect(cardSearch).toHaveBeenCalledTimes(state === "absent" ? 0 : 1);
-        seedTask(tasks, {
-          id: "ranking",
-          title: "Audit the next session",
-          status: "queued",
-          startPolicy: "on-request",
-        });
-        mainHistory.mockClear();
-        await booted.services.supervisor.placement.routeTask(
-          "ranking",
-          "Audit the next session",
-          { kind: "implement", basis: "plan", basis_verified: true },
-          null,
-        );
-        if (state === "absent") expect(mainHistory).toHaveBeenCalled();
-        else expect(mainHistory).not.toHaveBeenCalled();
-      } finally {
-        mainHistory.mockRestore();
+                },
+              }
+            : {},
+      );
+      const tasks = booted.services.tasks;
+      seedTask(tasks, {
+        id: "archived-audit",
+        title: "Audit the session report",
+        status: "cancelled",
+      });
+      seedTask(tasks, {
+        id: "other-history",
+        title: "Update the release notes",
+        status: "cancelled",
+      });
+      const processSearch = vi.spyOn(booted.services.recordReader, "tasks");
+      const searching = queryTasksAsync(
+        tasks,
+        { text: "audit", status: "dropped" },
+        undefined,
+        undefined,
+        undefined,
+        booted.services.supervisor.toolHooks.taskQueryReach(),
+      );
+      if (state === "failed") await expect(searching).rejects.toThrow("configured reader failed");
+      else {
+        const found = await searching;
+        expect(found.rows.map((row) => row.task_id)).toEqual(["archived-audit"]);
+        expect(found.total).toBe(1);
       }
+      expect(processSearch).toHaveBeenCalledTimes(state === "absent" ? 0 : 1);
+      // The window's search of earlier work reads the same way (`inf:tasks:search`).
+      const windowSearch = vi.spyOn(booted.services.recordReader, "closed");
+      const earlier = booted.dispatch("inf:tasks:search", ["audit"]);
+      if (state === "failed") await expect(earlier).rejects.toThrow("configured reader failed");
+      else expect((await earlier).map((task) => task.id)).toEqual(["archived-audit"]);
+      expect(windowSearch).toHaveBeenCalledTimes(state === "absent" ? 0 : 1);
+      // So does the first mate's card search (`open_work` search).
+      const shown = booted.services.supervisor.cards.addFirstmateCard({
+        id: "audit-export",
+        title: "Send the audit export?",
+        body: "<p>The export is drafted.</p>",
+        actions: [{ id: "send", label: "Send it", default: true }],
+      } as never);
+      const cardSearch = vi.spyOn(booted.services.recordReader, "cards");
+      const cards = booted.services.supervisor.cards.search(["AUDIT"], 20);
+      if (state === "failed") await expect(cards).rejects.toThrow("configured reader failed");
+      else expect((await cards).map((card) => card.id)).toEqual([shown]);
+      expect(cardSearch).toHaveBeenCalledTimes(state === "absent" ? 0 : 1);
     },
     60_000,
   );

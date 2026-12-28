@@ -1,6 +1,3 @@
-// The record process reads these too, so this module imports nothing: a
-// session's imports would pull a socket library into that process's bundle.
-
 /**
  * A computer's own account, keyed apart from this Mac's own account ids (a
  * device id is a UUID and an account id holds no `@`), so the cut-off

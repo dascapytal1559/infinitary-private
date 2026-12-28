@@ -125,7 +125,7 @@ function router(): Router {
     quota: { latest: () => null, latestModels: () => null } as unknown as QuotaService,
     availableModels: () => [],
     slots,
-    placedWork: new PlacedWorkScores(db, settings),
+    placedWork: new PlacedWorkScores(db),
   });
 }
 
@@ -192,7 +192,7 @@ function place(computers: { id: string; name: string; claude: Claude; idle: numb
       resources: resources(computer.idle),
       model: routing.preview("fix the sync engine", named, {
         pool,
-        placed: { work: [], samples: [], charges: {} },
+        placed: { work: [] },
       }),
     };
   });

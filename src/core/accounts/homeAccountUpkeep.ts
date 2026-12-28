@@ -83,7 +83,7 @@ export function startHomeAccountUpkeep({
   homeDevices.attachSignIns(
     computerReported({
       lastSaid: (deviceId) => deviceSignIns.lastSaid(deviceId),
-      observe: (deviceId, reading) => placedWork.observe(deviceId, reading),
+      observe: (reading) => placedWork.observe(reading.providers),
       credits: (deviceId) => onDeviceCredits(deviceId),
       presentWork: () => scheduleWorkPresentation("device-sign-ins"),
       reconcileCutOffs: () => supervisor.reconcileCutOffs(),

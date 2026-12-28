@@ -3992,7 +3992,7 @@
     <string name="modelWhyOutcomeTurns">順番に使用</string>
     <string name="modelWhyOutcomeUsedUp">使い切り</string>
     <string name="modelWhyOutcomeUsedUpUntil">%1$s まで使い切り</string>
-    <string name="modelWhyPlacedWork">割り当て済みの作業：%1$sポイント</string>
+    <string name="modelWhyPlacedWork">進行中の作業用に確保：%1$sポイント</string>
     <string name="modelWhyStepDifficulty">2 難易度</string>
     <string name="modelWhyStepKind">1 種類</string>
     <string name="modelWhyStepModel">3 モデル</string>

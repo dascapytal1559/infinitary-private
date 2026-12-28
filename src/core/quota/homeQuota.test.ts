@@ -247,7 +247,7 @@ describe("a spent allowance this Mac's own reading does not show yet", () => {
         modelRuntime: { getModel: () => undefined },
       } as never,
       quota: home.quota,
-      placedWork: new PlacedWorkScores(db, settings),
+      placedWork: new PlacedWorkScores(db),
       ledger: new DecisionStore(db),
       tasks: { get: () => undefined, onChange: () => () => {} } as never,
       ticker: { now: Date.now, register: () => () => {} } as never,

@@ -3596,7 +3596,7 @@
 "modelWhyOutcomeTurns" = "Took turns";
 "modelWhyOutcomeUsedUp" = "Used up";
 "modelWhyOutcomeUsedUpUntil" = "Used up until %1$@";
-"modelWhyPlacedWork" = "%1$@ points of work already placed";
+"modelWhyPlacedWork" = "%1$@ points set aside for work in progress";
 "modelWhyStepDifficulty" = "2 Difficulty";
 "modelWhyStepKind" = "1 Kind";
 "modelWhyStepModel" = "3 Model";

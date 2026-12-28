@@ -3596,7 +3596,7 @@
 "modelWhyOutcomeTurns" = "بالتناوب";
 "modelWhyOutcomeUsedUp" = "مستنفد";
 "modelWhyOutcomeUsedUpUntil" = "مستنفد حتى %1$@";
-"modelWhyPlacedWork" = "نقاط العمل الموزعة بالفعل: %1$@";
+"modelWhyPlacedWork" = "نقاط محجوزة للعمل الجاري: %1$@";
 "modelWhyStepDifficulty" = "2 الصعوبة";
 "modelWhyStepKind" = "1 النوع";
 "modelWhyStepModel" = "3 النموذج";

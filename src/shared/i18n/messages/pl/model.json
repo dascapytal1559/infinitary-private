@@ -50,7 +50,7 @@
   "modelWhyOutcomeTurns": "Na zmianę",
   "modelWhyOutcomeUsedUp": "Wyczerpany",
   "modelWhyOutcomeUsedUpUntil": "Wyczerpany do {when}",
-  "modelWhyPlacedWork": "Już przydzielona praca: {points} pkt",
+  "modelWhyPlacedWork": "Zarezerwowane na trwającą pracę: {points} pkt",
   "modelWhyStepDifficulty": "2 Trudność",
   "modelWhyStepKind": "1 Rodzaj",
   "modelWhyStepModel": "3 Model",

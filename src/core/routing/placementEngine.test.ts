@@ -961,7 +961,7 @@ describe("a model the captain named", () => {
       }).preview(
         "build it",
         { kind: "unclear", kind_source: "none", override_model_id: named },
-        { placed: { work: [], samples: [], charges: {} } },
+        { placed: { work: [] } },
       ) ?? null;
     const exact = previewOn([{ provider: "anthropic-claude", id: "claude-fable-5" }]);
     const collision = previewOn([{ provider: "fm-custom-0123456789abcdef", id: named }]);

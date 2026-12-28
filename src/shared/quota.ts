@@ -446,8 +446,7 @@ export const catalogModelViewSchema = z.object({
   paceStatus: z.enum(["ahead", "on_pace", "behind", "unknown"]).optional(),
   /**
    * The per-scope selection signal: how urgent its paid allowance is to use
-   * before it expires (higher first, `scopeSignals`), negative when placed
-   * work has overfilled it.
+   * before it expires (higher first, never below 0, `scopeSignals`).
    * Absent means unmeasurable - never rendered or ranked as zero.
    */
   spendPriority: z.number().optional(),

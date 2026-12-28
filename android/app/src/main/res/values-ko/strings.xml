@@ -3992,7 +3992,7 @@
     <string name="modelWhyOutcomeTurns">번갈아 맡음</string>
     <string name="modelWhyOutcomeUsedUp">다 씀</string>
     <string name="modelWhyOutcomeUsedUpUntil">%1$s까지 다 씀</string>
-    <string name="modelWhyPlacedWork">이미 배정된 작업 %1$s점</string>
+    <string name="modelWhyPlacedWork">진행 중인 작업용으로 %1$s점 확보</string>
     <string name="modelWhyStepDifficulty">2 난이도</string>
     <string name="modelWhyStepKind">1 종류</string>
     <string name="modelWhyStepModel">3 모델</string>

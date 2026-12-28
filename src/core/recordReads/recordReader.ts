@@ -8,7 +8,6 @@ import type {
 } from "@shared/usage";
 import type { UsageWrapped, UsageWrappedQuery } from "@shared/usageWrapped";
 import type { HostChildProcess, HostChildSpawner } from "../host";
-import type { PlacedWorkAnswer, PlacedWorkRead } from "../routing/placedWork";
 import type { CardSearchSlice, CardSearchSliceAnswer } from "../storage/cardSearch";
 import type { RecentFamilies } from "../storage/costLimitStore";
 import type { WarmableTable } from "../storage/queryIndexes";
@@ -37,8 +36,7 @@ import type {
 
 // Keep reader failure recoverable at attachment points. Opening uses the SQL
 // process startup allowance; each read then gets the same bounded wait, from
-// when the process starts on it, before optional placement charges are
-// dropped and task searches report the failure.
+// when the process starts on it, before it reports the failure.
 // The process goes after a minute with nothing to read, since most of its
 // memory is the code it loads and a process at rest held 40 to 55 MB; the
 // next read waits for a new one to open. A minute outlasts the gaps inside a
@@ -54,15 +52,14 @@ type Pending = {
 
 /**
  * One process that reads the record and writes only its word index, shared
- * by concurrent starts and the agents' and window's searches; never a
+ * by the agents' and window's searches and other slow reads; never a
  * synchronous fallback. It starts on the first
  * read and goes once it has had nothing to answer for `idleMs`.
  *
  * SQLite runs a read to its end, so a slow one is stopped only by ending the
- * process. The process is therefore handed one read at a time (the starts
- * waiting together count as one, since they share a snapshot): what it was
- * reading when it is ended or stops is known and refused alone, and the
- * reads still waiting go to a new process (INF-17287).
+ * process. The process is therefore handed one read at a time, in the order
+ * they were asked: what it was reading when it is ended or stops is known and
+ * refused alone, and the reads still waiting go to a new process (INF-17287).
  */
 export class RecordReader {
   private child: HostChildProcess | undefined;
@@ -73,7 +70,6 @@ export class RecordReader {
   private reading:
     | { reads: Map<number, Pending>; limit: ReturnType<typeof setTimeout> }
     | undefined;
-  private placedLast = false;
   private scheduled: ReturnType<typeof setImmediate> | undefined;
   private opening: ReturnType<typeof setTimeout> | undefined;
   private idle: ReturnType<typeof setTimeout> | undefined;
@@ -83,10 +79,6 @@ export class RecordReader {
     private readonly path: string,
     private readonly timeouts = RECORD_READER_TIMEOUTS,
   ) {}
-
-  placed(input: PlacedWorkRead): Promise<PlacedWorkAnswer> {
-    return this.read({ kind: "placed", input }) as Promise<PlacedWorkAnswer>;
-  }
 
   tasks(input: TaskSelectionInput): Promise<TaskSelection> {
     return this.read({ kind: "tasks", input }) as Promise<TaskSelection>;
@@ -331,25 +323,10 @@ export class RecordReader {
 
   private schedule(): void {
     if (!this.ready || this.reading || this.scheduled || !this.waiting.length) return;
-    // One event-loop batch of starts shares the expensive work snapshot.
     this.scheduled = setImmediate(() => {
       this.scheduled = undefined;
-      this.send(this.takeNext());
+      this.send(this.waiting.splice(0, 1));
     });
-  }
-
-  /**
-   * The starts waiting go first, together, since a crewmate waits on them;
-   * after them one other read has its turn, so neither kind waits for more
-   * than one of the other's.
-   */
-  private takeNext(): Pending[] {
-    const placed = this.waiting.filter((read) => read.request.kind === "placed");
-    const other = this.waiting.find((read) => read.request.kind !== "placed");
-    this.placedLast = placed.length > 0 && !(this.placedLast && other);
-    const next = this.placedLast ? placed : other ? [other] : [];
-    for (const read of next) this.waiting.splice(this.waiting.indexOf(read), 1);
-    return next;
   }
 
   private send(next: Pending[]): void {

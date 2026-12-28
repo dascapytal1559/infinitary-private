@@ -63,7 +63,7 @@ describe("Router", () => {
       availableModels: () => [{ provider: "openai-codex", id: "gpt-5.5" }],
     });
     const result = router.decide("task-1", "add a settings row", UNCLEAR, {
-      placed: { work: [], samples: [], charges: {} },
+      placed: { work: [] },
     });
     expect(result?.choice).toEqual({ provider: "openai-codex", id: "gpt-5.5" });
     expect(result?.rule).toBe("R8");
@@ -172,7 +172,7 @@ describe("Router", () => {
     ): { bucket: string; served: string | null } {
       const { db, router } = routerWithSlot(slot);
       router.decide("task-tier", "work from its recorded shape", shape, {
-        placed: { work: [], samples: [], charges: {} },
+        placed: { work: [] },
       });
       return db
         .prepare("SELECT bucket, served FROM routing_decisions WHERE task_id = ?")
@@ -244,7 +244,7 @@ describe("Router", () => {
         withheldModels: () => [{ ...opus, reason: "signed_out" }],
       });
       return router.decide("task-held", "tidy the hull fittings", UNCLEAR, {
-        placed: { work: [], samples: [], charges: {} },
+        placed: { work: [] },
       });
     }
     expect(decideWithOpusAt(64)).toMatchObject({
@@ -332,7 +332,7 @@ describe("Router", () => {
     );
     const routed = router.decide("task-there", "tidy the hull fittings", UNCLEAR, {
       pool,
-      placed: { work: [], samples: [], charges: {} },
+      placed: { work: [] },
     });
     expect(routed).toMatchObject({
       bucket: "high",
@@ -368,7 +368,7 @@ describe("Router", () => {
         basis: "FM3K-12",
         basis_verified: true,
       },
-      { placed: { work: [], samples: [], charges: {} } },
+      { placed: { work: [] } },
     );
     expect(result?.bucket).toBe("medium");
     expect(result?.rule).toBe("R6");
@@ -405,7 +405,7 @@ describe("Router", () => {
         basis: "FM3K-99",
         basis_verified: false,
       },
-      { placed: { work: [], samples: [], charges: {} } },
+      { placed: { work: [] } },
     );
     // R3: an unverified spec never buys the cheaper tier.
     expect(result?.rule).toBe("R3");
@@ -428,7 +428,7 @@ describe("Router", () => {
     });
     expect(
       router.decide("task-2", "anything", UNCLEAR, {
-        placed: { work: [], samples: [], charges: {} },
+        placed: { work: [] },
       }),
     ).toMatchObject({ rule: "R8" });
     expect(db.prepare("SELECT COUNT(*) as n FROM routing_decisions").get()).toEqual({ n: 1 });
@@ -489,7 +489,7 @@ describe("Router", () => {
       "task-skips",
       "investigate the race condition in the retry helper",
       UNCLEAR,
-      { placed: { work: [], samples: [], charges: {} } },
+      { placed: { work: [] } },
     );
     expect(result?.choice).toEqual({ provider: "openai-codex", id: "gpt-5.6-terra" });
     const row = db
@@ -518,7 +518,7 @@ describe("Router", () => {
       ],
     });
     const result = router.decide("task-pin", "use gpt-6-astra for this", override("gpt-6-astra"), {
-      placed: { work: [], samples: [], charges: {} },
+      placed: { work: [] },
     });
     expect(result?.choice).toEqual({ provider: "openai-codex", id: "gpt-6-astra" });
     const row = db
@@ -549,7 +549,7 @@ describe("Router", () => {
       "task-fable-pin",
       "use Anthropic Fable for this",
       override("anthropic-claude/claude-fable-5"),
-      { placed: { work: [], samples: [], charges: {} } },
+      { placed: { work: [] } },
     );
     expect(result?.choice).toEqual({ provider: "anthropic-claude", id: "claude-fable-5" });
   });
@@ -572,7 +572,7 @@ describe("Router", () => {
       "task-no-pin",
       "use a model nobody offers",
       override("anthropic-claude/claude-fable-5"),
-      { placed: { work: [], samples: [], charges: {} } },
+      { placed: { work: [] } },
     );
     expect(result?.choice).toEqual({ provider: "openai-codex", id: "gpt-5.6-luna" });
     const row = db
@@ -695,7 +695,7 @@ describe("Router", () => {
         { provider: "anthropic-claude", id: "claude-fable-5" },
       ],
     });
-    const placed = { placed: { work: [], samples: [], charges: {} } };
+    const placed = { placed: { work: [] } };
     expect(router.preview("build it", override("claude-fable-5"), placed)?.named).toEqual({
       model: "claude-fable-5",
       served: true,
@@ -722,7 +722,7 @@ describe("Router", () => {
         { provider: "anthropic-claude", id: "claude-fable-5" },
       ],
     });
-    const placed = { placed: { work: [], samples: [], charges: {} } };
+    const placed = { placed: { work: [] } };
     for (const name of [
       "claude/claude-haiku-5-5",
       "fm-custom-0123456789abcdef/claude/claude-haiku-5-5",
@@ -752,7 +752,7 @@ describe("Router", () => {
       for (const list of lists.filter((one) => one.length === size - 1))
         for (const next of offerings) if (!list.includes(next)) lists.push([...list, next]);
     expect(lists).toHaveLength(1 + 6 + 30 + 120);
-    const placed = { placed: { work: [], samples: [], charges: {} } };
+    const placed = { placed: { work: [] } };
     // `preview` records nothing, so every list's router reads one database.
     // Two migrated databases for each of the 157 routers held about 9 GB in
     // one test worker, enough to starve a hosted Linux runner of memory.
@@ -792,7 +792,7 @@ describe("Router", () => {
         { provider: "anthropic-claude", id: "claude-fable-5" },
       ],
     });
-    const placed = { placed: { work: [], samples: [], charges: {} } };
+    const placed = { placed: { work: [] } };
     expect(
       router.preview("build it", override("anthropic-claude/claude-fable-5"), placed)?.result
         .choice,
@@ -835,7 +835,7 @@ describe("Router", () => {
     // A prompt long enough that the 128k model genuinely cannot hold it
     // (700k characters is ~175k tokens, plus the session's own headroom).
     const result = router.decide("task-context", "x".repeat(700_000), UNCLEAR, {
-      placed: { work: [], samples: [], charges: {} },
+      placed: { work: [] },
     });
     expect(result?.choice).toEqual({ provider: "openai-codex", id: "gpt-5.6-luna" });
     const row = db
@@ -884,7 +884,7 @@ describe("Router", () => {
         kind: "chore",
         kind_source: "classifier:test",
       },
-      { placed: { work: [], samples: [], charges: {} } },
+      { placed: { work: [] } },
     );
     expect(result?.choice).toEqual({ provider: "anthropic-claude", id: low });
     expect(result?.servedBucket).toBeUndefined();
@@ -950,7 +950,7 @@ describe("Router", () => {
       "rework the sync engine",
       { ...UNCLEAR, intelligence: "high" },
       {
-        placed: { work: [], samples: [], charges: {} },
+        placed: { work: [] },
       },
     );
     expect(result?.choice).toBeUndefined();
@@ -1025,7 +1025,7 @@ describe("Router", () => {
       "task-1",
       "rework the sync engine",
       { ...UNCLEAR, intelligence: "high" },
-      { placed: { work: [], samples: [], charges: {} } },
+      { placed: { work: [] } },
     );
     expect(result?.choice).toBeUndefined();
     expect(result?.spent?.room.map((model) => model.model)).toEqual([
@@ -1071,8 +1071,6 @@ describe("Router", () => {
       {
         placed: {
           work: [],
-          samples: [],
-          charges: {},
           readings: [
             {
               provider: gateway,
@@ -1122,7 +1120,7 @@ describe("Router - reviewer placement (R9, delivery rigor phase 3)", () => {
     });
     // The builder routed to codex (no slot record: everything is medium).
     const builder = router.decide("builder", "fix the meter test", UNCLEAR, {
-      placed: { work: [], samples: [], charges: {} },
+      placed: { work: [] },
     });
     expect(builder?.choice?.provider).toBe("openai-codex");
     expect(router.servedProvider("builder")).toBe("openai-codex");
@@ -1138,7 +1136,7 @@ describe("Router - reviewer placement (R9, delivery rigor phase 3)", () => {
       ...{
         avoidProvider: "openai-codex",
       },
-      placed: { work: [], samples: [], charges: {} },
+      placed: { work: [] },
     });
     expect(placed?.choice).toEqual({ provider: "xai", id: "grok-4.6" });
     expect(placed?.rule).toBe("R9");
@@ -1180,7 +1178,7 @@ describe("Router - reviewer placement (R9, delivery rigor phase 3)", () => {
         { provider: "xai", id: "grok-4.6" },
       ],
     });
-    const placed = { placed: { work: [], samples: [], charges: {} } };
+    const placed = { placed: { work: [] } };
     router.decide("builder", "fix the meter test", UNCLEAR, placed);
     expect(router.servedProvider("builder")).toBe("openai-codex");
     const reasonOf = (id: string, shape: WorkShape, model: string) =>
@@ -1249,7 +1247,7 @@ describe("Router - reviewer placement (R9, delivery rigor phase 3)", () => {
       ...{
         withoutProvider: "github-copilot",
       },
-      placed: { work: [], samples: [], charges: {} },
+      placed: { work: [] },
     });
     expect(moved?.result.choice).toEqual({ provider: "openai-codex", id: "gpt-5.5" });
     expect(moved?.reasons).toContain("left out github-copilot, the provider the task moved off");
@@ -1257,7 +1255,7 @@ describe("Router - reviewer placement (R9, delivery rigor phase 3)", () => {
     expect(
       router.preview("promote the alpha", UNCLEAR, {
         ...{ withoutProvider: "github-copilot" },
-        placed: { work: [], samples: [], charges: {} },
+        placed: { work: [] },
       })?.result.choice,
     ).toBeUndefined();
   });
@@ -1283,7 +1281,7 @@ describe("Router - reviewer placement (R9, delivery rigor phase 3)", () => {
       }),
       availableModels: () => [{ provider: "google-antigravity", id: "gemini-3-pro" }],
     });
-    const placed = { work: [], samples: [], charges: {} };
+    const placed = { work: [] };
     expect(router.preview("summarize the notes", UNCLEAR, { placed })?.result.choice).toEqual({
       provider: "google-antigravity",
       id: "gemini-3-pro",
@@ -1316,7 +1314,7 @@ describe("Router - reviewer placement (R9, delivery rigor phase 3)", () => {
     };
     const there = router.decide("placed", "add a settings row", UNCLEAR, {
       ...{ pool },
-      placed: { work: [], samples: [], charges: {} },
+      placed: { work: [] },
     });
     expect(there?.choice).toEqual({ provider: "anthropic-claude", id: "claude-sonnet-5-5" });
     const row = db
@@ -1333,7 +1331,7 @@ describe("Router - reviewer placement (R9, delivery rigor phase 3)", () => {
     expect(
       router.decide("pinned", "add a settings row", UNCLEAR, {
         ...{ pool },
-        placed: { work: [], samples: [], charges: {} },
+        placed: { work: [] },
       })?.choice,
     ).toEqual({
       provider: "anthropic-claude",
@@ -1344,12 +1342,12 @@ describe("Router - reviewer placement (R9, delivery rigor phase 3)", () => {
       ...{
         pool: { available: [], catalog: [], note: "Mac mini's own sign-ins (none): 0 models" },
       },
-      placed: { work: [], samples: [], charges: {} },
+      placed: { work: [] },
     });
     expect(empty?.choice).toBeUndefined();
     expect(
       router.decide("here", "add a settings row", UNCLEAR, {
-        placed: { work: [], samples: [], charges: {} },
+        placed: { work: [] },
       })?.choice,
     ).toEqual({
       provider: "openai-codex",
@@ -1381,7 +1379,7 @@ describe("Router - reviewer placement (R9, delivery rigor phase 3)", () => {
       note: "Mac mini's own sign-ins (openai-codex): 1 model",
       deviceId: "mini",
     };
-    const prepared = { pool, placed: { work: [], samples: [], charges: {} } };
+    const prepared = { pool, placed: { work: [] } };
     // The first mate asked for medium, the only level that model sits at.
     const shape: WorkShape = { ...UNCLEAR, intelligence: "medium" };
     expect(router.preview("add a settings row", shape, prepared)?.result.choice).toBeUndefined();
@@ -1414,7 +1412,7 @@ describe("Router - reviewer placement (R9, delivery rigor phase 3)", () => {
       onCreditsAt: (providers, deviceId) => credits.push([providers, deviceId]),
     });
     const shape: WorkShape = { ...UNCLEAR, intelligence: "medium" };
-    const prepared = { placed: { work: [], samples: [], charges: {} } };
+    const prepared = { placed: { work: [] } };
     expect(router.preview("add a settings row", shape, prepared)?.result.choice).toEqual({
       provider: "openai-codex",
       id: "gpt-5.5",
@@ -1461,7 +1459,7 @@ describe("Router - reviewer placement (R9, delivery rigor phase 3)", () => {
       ],
     });
     router.decide("task-1", "add a settings row", UNCLEAR, {
-      placed: { work: [], samples: [], charges: {} },
+      placed: { work: [] },
     });
     const row = db
       .prepare("SELECT facts_json FROM decisions WHERE kind = 'routing' AND task_id = ?")
@@ -1522,7 +1520,7 @@ describe("Router - reviewer placement (R9, delivery rigor phase 3)", () => {
     const custom = "fm-custom-0123456789abcdef";
     const opus = { provider: custom, id: "opus-5.5" };
     const sol = { provider: custom, id: "gpt-sol-6.1" };
-    const placed = { placed: { work: [], samples: [], charges: {} } };
+    const placed = { placed: { work: [] } };
 
     function world(place: boolean) {
       const db = openDb();
@@ -1639,7 +1637,7 @@ describe("Use on alone keeping a task's models", () => {
   const decide = (router: Router, shape: WorkShape) =>
     router.decide("task-1", "trim the log", shape, {
       taskId: "task-1",
-      placed: { work: [], samples: [], charges: {} },
+      placed: { work: [] },
     });
 
   it("blames Use on for a bare or provider-named model only it keeps out, even with another provider allowed", () => {
@@ -1750,7 +1748,7 @@ describe("Use on alone keeping a task's models", () => {
         .switchModels("trim the log", UNCLEAR, {
           taskId: "task-1",
           pool: { available: [GPT], catalog: [], note: "the Mac mini's sign-ins", leftOut },
-          placed: { work: [], samples: [], charges: {} },
+          placed: { work: [] },
         })
         .find(({ ref }) => ref.id === OPUS.id)?.miss;
     expect(there([OPUS])).toBe("kept");
@@ -1762,7 +1760,7 @@ describe("Use on alone keeping a task's models", () => {
       routerWith([]).decide("task-1", "trim the log", override(OPUS.id), {
         taskId: "task-1",
         pool: { available: [GPT], catalog: [], note: "the Mac mini's sign-ins", leftOut },
-        placed: { work: [], samples: [], charges: {} },
+        placed: { work: [] },
       });
     expect(there([OPUS])?.useOnOnly).toBe(true);
     expect(there([])?.useOnOnly).toBeUndefined();

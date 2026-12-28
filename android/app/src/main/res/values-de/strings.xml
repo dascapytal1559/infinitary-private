@@ -4123,7 +4123,7 @@
     <string name="modelWhyOutcomeTurns">Abwechselnd dran</string>
     <string name="modelWhyOutcomeUsedUp">Aufgebraucht</string>
     <string name="modelWhyOutcomeUsedUpUntil">Aufgebraucht bis %1$s</string>
-    <string name="modelWhyPlacedWork">%1$s Arbeitspunkte bereits verteilt</string>
+    <string name="modelWhyPlacedWork">%1$s Punkte für laufende Arbeit reserviert</string>
     <string name="modelWhyStepDifficulty">2 Schwierigkeit</string>
     <string name="modelWhyStepKind">1 Art</string>
     <string name="modelWhyStepModel">3 Modell</string>

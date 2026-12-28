@@ -69,12 +69,6 @@ export type AccountPool = {
 export type AccountSelectorOptions = {
   pool: AccountPool;
   placedWork?: PlacedWorkScores;
-  /**
-   * The computer that runs work whose accounts this selector picks among,
-   * by its id: the work running there charges its reading (`PlacedWorkScores`).
-   * Absent for the home's own.
-   */
-  placedSource?: string;
   quota: { latest(): QuotaSnapshotView | undefined };
   /** The Firstmate flagship account to protect, when one is pinned. */
   flagshipAccountId: () => string | null;
@@ -184,7 +178,7 @@ export class AccountSelector {
     piProviderId: string,
     crew?: { model: string; passing?: readonly string[] },
   ): Promise<{ accountId?: string; reserved?: true; record(): void; selected(): void }> {
-    const placed = await this.preparePlaced();
+    const placed = this.readPlaced();
     const decision = this.readFacts(() => this.decide(piProviderId, crew, placed, taskId));
     if (!decision) return { record: () => {}, selected: () => {} };
     const as = this.options.recordAs;
@@ -415,7 +409,7 @@ export class AccountSelector {
     const project = this.projectOf(taskId);
     // An account that already failed to open the model is passed over.
     const candidatesBy = (heldModel: "spent" | "as-read") =>
-      this.candidatesFor(piProviderId, crew?.model, placed, project, heldModel).filter(
+      this.candidatesFor(piProviderId, crew?.model, placed, project, heldModel, taskId).filter(
         (row) => !crew?.passing?.includes(row.accountId),
       );
     const pinned = this.options.pool.pinnedAccount(piProviderId);
@@ -619,13 +613,9 @@ export class AccountSelector {
     return pool.withheldReason(accountId) === undefined;
   }
 
-  /** The work running on each account, read once for one pick, against this computer's reading. */
-  private async preparePlaced(): Promise<PlacedWorkData | undefined> {
-    return this.options.placedWork?.prepare(
-      this.options.quota.latest()?.providers ?? [],
-      Date.now(),
-      this.options.placedSource,
-    );
+  /** The active tasks, read once for one pick, with this computer's reading. */
+  private readPlaced(): PlacedWorkData | undefined {
+    return this.options.placedWork?.data(this.options.quota.latest()?.providers ?? []);
   }
 
   labelOf(accountId: string): string | undefined {
@@ -700,6 +690,7 @@ export class AccountSelector {
    * The provider's accounts as a pick weighs them for `model`. `heldModel`
    * says how an account that holds this one model reads: `spent`, as no room
    * left, for a choice that must not land on it, or `as-read`, by its reading.
+   * `taskId` is the task being placed, which sets nothing aside (`PlacedWorkScores.score`).
    */
   private candidatesFor(
     piProviderId: string,
@@ -707,12 +698,13 @@ export class AccountSelector {
     placed: PlacedWorkData | undefined,
     project: string | null,
     heldModel: "spent" | "as-read" = "as-read",
+    taskId?: string,
   ): AccountCandidate[] {
     const snapshot = this.options.quota.latest();
     const rows = placed?.readings ?? snapshot?.providers;
     const quotaId = allowanceRowProviderOf(piProviderId);
     const now = this.options.now?.() ?? Date.now();
-    // Every account is scored against one read of the placed work.
+    // Every account is scored against one read of the active tasks.
     const placedWork = this.options.placedWork;
     const data = placed;
     const lists = model ? this.modelLists(placed) : undefined;
@@ -726,10 +718,7 @@ export class AccountSelector {
         (provider) => provider.accountId === account.id && provider.provider === quotaId,
       );
       const effective = effectiveFromProvider(row, now, model);
-      const score =
-        row && data
-          ? placedWork?.score(row, now, model, data, this.options.placedSource)
-          : undefined;
+      const score = row && data ? placedWork?.score(row, now, model, data, taskId) : undefined;
       const connected = this.options.pool.connectedSync(account.id);
       const withheld = this.options.pool.withheldReason(account.id);
       const useOn = this.options.pool.limitedToSync?.(account.id);

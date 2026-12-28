@@ -50,7 +50,7 @@
   "modelWhyOutcomeTurns": "По очереди",
   "modelWhyOutcomeUsedUp": "Лимит исчерпан",
   "modelWhyOutcomeUsedUpUntil": "Лимит исчерпан до {when}",
-  "modelWhyPlacedWork": "Уже распределено очков работы: {points}",
+  "modelWhyPlacedWork": "Отложено очков на текущую работу: {points}",
   "modelWhyStepDifficulty": "2 Сложность",
   "modelWhyStepKind": "1 Вид",
   "modelWhyStepModel": "3 Модель",

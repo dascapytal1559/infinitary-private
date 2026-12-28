@@ -4254,7 +4254,7 @@
     <string name="modelWhyOutcomeTurns">A alterné</string>
     <string name="modelWhyOutcomeUsedUp">Allocation épuisée</string>
     <string name="modelWhyOutcomeUsedUpUntil">Allocation épuisée jusqu’à %1$s</string>
-    <string name="modelWhyPlacedWork">%1$s points de travail déjà placés</string>
+    <string name="modelWhyPlacedWork">%1$s points réservés au travail en cours</string>
     <string name="modelWhyStepDifficulty">2 Difficulté</string>
     <string name="modelWhyStepKind">1 Type</string>
     <string name="modelWhyStepModel">3 Modèle</string>

@@ -150,9 +150,9 @@ describe("selectAccount (the per-account selection policy)", () => {
     expect(decision.reasons.join(" ")).not.toContain("reserved");
   });
 
-  // INF-234: placed work lowers what the 15% reserve counts as left so bursts
+  // INF-234: active tasks lower what the 15% reserve counts as left so bursts
   // within one reading period cannot drain past the floor.
-  it("reserves the first mate's account when placed work lowers headroom to 15% or less", () => {
+  it("reserves the first mate's account when active tasks lower headroom to 15% or less", () => {
     const decision = selectAccount({
       providerId: "openai-codex",
       candidates: [
@@ -174,7 +174,9 @@ describe("selectAccount (the per-account selection policy)", () => {
     });
     expect(decision.accountId).toBe("b");
     expect(decision.reserved).toBeUndefined();
-    expect(decision.reasons.join(" ")).toContain("14% left after placed work (20% read)");
+    expect(decision.reasons.join(" ")).toContain(
+      "14% left after setting aside twice the running and new work (20% read)",
+    );
     expect(decision.candidates[0]?.percentRemaining).toBe(20);
     expect(decision.candidates[0]?.status).toBe("skipped: reserved for the first mate");
   });

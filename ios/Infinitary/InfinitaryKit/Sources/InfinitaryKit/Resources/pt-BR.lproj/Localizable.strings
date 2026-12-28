@@ -3596,7 +3596,7 @@
 "modelWhyOutcomeTurns" = "Revezou";
 "modelWhyOutcomeUsedUp" = "Esgotada";
 "modelWhyOutcomeUsedUpUntil" = "Esgotada até %1$@";
-"modelWhyPlacedWork" = "%1$@ pontos de trabalho já distribuídos";
+"modelWhyPlacedWork" = "%1$@ pontos reservados para o trabalho em andamento";
 "modelWhyStepDifficulty" = "2 Dificuldade";
 "modelWhyStepKind" = "1 Tipo";
 "modelWhyStepModel" = "3 Modelo";

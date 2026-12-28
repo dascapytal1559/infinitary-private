@@ -40,7 +40,7 @@ import { capabilityMiss, type ModelCapabilityLookup, type TurnNeeds } from "./ca
  * 3. Within a slot, serveable candidates rank band tier first (INF-1714,
  *    `bandTier`): an unadjusted reading above the near-floor, whether or not
  *    it is projected to last, then one at or below it, then an unknown one.
- *    Inside a tier they rank by spend priority (adjusted for placed work:
+ *    Inside a tier they rank by spend priority (adjusted for active tasks:
  *    highest first); unmeasurable signals keep runway order among
  *    themselves, and a newer id of the same model line in the same tier
  *    still overrides (recency within slot).
@@ -78,7 +78,7 @@ export type SlottedRef = PiModelRef & { slot: Slot };
 export type RoutingInput = {
   /**
    * Quota catalog models in runway order; `band`, when present, is the band
-   * of the unadjusted reading beside a placed-work-adjusted score.
+   * of the unadjusted reading beside a score adjusted for active tasks.
    */
   catalog: (CatalogModelView & { band?: SpendBand })[];
   /**
