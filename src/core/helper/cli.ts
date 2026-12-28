@@ -70,7 +70,7 @@ import {
   restartInstalled,
   updateFromHome,
 } from "./fromHome";
-import { homeCopyOf, homeCopyPlaced, homeSelfUpdate, placeHomeCopy } from "./homeCopy";
+import { homeCopyPlaced, homeSelfUpdate, placeHomeCopy } from "./homeCopy";
 import { linkWorkKinds, workKindsOf } from "./homePlace";
 import { fetchedLauncher, type HelperIO, joinHome } from "./join";
 import { moveWork } from "./moveWork";
@@ -833,28 +833,25 @@ async function runCommand(
         cleanUp: removing,
         ...(serviceManager
           ? {
-              startHome: async () => {
+              startHome: async (landed?: readonly string[]) => {
                 const kept = readInstalled(dataDir).app;
                 const placed = await placeHomeCopy({
                   kept,
                   homeDir: context.homeDir,
                   log: workLog(dataDir),
                 });
-                return (
-                  (await startRunAgent(homeAgent(serviceManager, placed ?? kept))) === "running"
-                );
-              },
-              homeProjectLanded: async (from: string, to: string) => {
-                const kept = readInstalled(dataDir).app;
-                const placed = homeCopyOf(kept, context.homeDir);
-                if (!kept || !placed) return;
-                try {
-                  await noteMovedCheckout({ kept, placed, dataDir: dirname(dataDir), from, to });
-                } catch (caught) {
-                  // A move is worth more than its updates: the first mate then says it cannot update.
-                  // i18n-exempt: a line of the work log, never shown
-                  workLog(dataDir)(`could not note the moved checkout: ${String(caught)}`);
-                }
+                const agent = homeAgent(serviceManager, placed ?? kept);
+                // A kept copy that could not be placed updates nothing, as the Ready list said.
+                if (landed && (placed || !kept))
+                  try {
+                    const { executable } = agent.launcher;
+                    await noteMovedCheckout({ executable, dataDir: dirname(dataDir), landed });
+                  } catch (caught) {
+                    // A move is worth more than its updates: the first mate then says it cannot update.
+                    // i18n-exempt: a line of the work log, never shown
+                    workLog(dataDir)(`could not note the moved checkout: ${String(caught)}`);
+                  }
+                return (await startRunAgent(agent)) === "running";
               },
               homeSelfUpdate: () => homeSelfUpdate(readInstalled(dataDir).app, context.homeDir),
               homeAtLogin: {

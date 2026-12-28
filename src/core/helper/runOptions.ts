@@ -339,17 +339,16 @@ export type StartHelperOptions = {
   /**
    * Starts the first mate here in the background once its home moves here
    * (docs/devices.md, "Moving the first mate"), answering whether it
-   * started; a computer that cannot start one takes no move.
+   * started; a computer that cannot start one takes no move. `landed` is
+   * `IncomingHomeMoveOptions.startHome`'s.
    */
-  startHome?: () => Promise<boolean>;
+  startHome?: (landed?: readonly string[]) => Promise<boolean>;
   /**
    * Whether the first mate started here could update itself, which the
    * Ready list warns of when false (`homeSelfUpdate`, src/core/helper/homeCopy.ts);
    * undefined, or absent, says nothing.
    */
   homeSelfUpdate?: () => Promise<boolean | undefined>;
-  /** Told where each project folder of a first mate moving here landed (`IncomingHomeMoveOptions.projectLanded`). */
-  homeProjectLanded?: (from: string, to: string) => Promise<void>;
   /** Start at login for that first mate, which a move sets as the captain chose; absent where nothing starts one. */
   homeAtLogin?: HomeAtLogin;
   /** Where a first mate here would answer; this computer's own offered addresses unless a test says. */

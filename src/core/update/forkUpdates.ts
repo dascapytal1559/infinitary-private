@@ -9,8 +9,8 @@ import {
   rmSync,
   writeFileSync,
 } from "node:fs";
-import { mkdir, writeFile } from "node:fs/promises";
-import { join } from "node:path";
+import { mkdir, rm, writeFile } from "node:fs/promises";
+import { dirname, join } from "node:path";
 import type { AppFollowResult } from "@shared/appFollow";
 import * as m from "@shared/i18n/messages.generated";
 import type {
@@ -56,7 +56,7 @@ const EVERY_MS = 30_000;
 const INSTALLING_FILE = "installing";
 /** In a build's folder: the step its go-live script is at (`FORK_BUILD_PROGRESS`). */
 const PROGRESS_FILE = "progress";
-/** In the builds folder: where a first mate moved here installs, and its checkout (`noteMovedCheckout`). */
+/** In the builds folder: the build record of a first mate moved here, with this Mac's paths (`noteMovedCheckout`). */
 const MOVED_FILE = "moved.json";
 /** The checkout's remote of the project this fork departs from, and how often its main is fetched. */
 const UPSTREAM = "upstream";
@@ -72,8 +72,6 @@ const forkBuildSchema = z.object({
   installPath: z.string().min(1),
 });
 export type ForkBuild = z.infer<typeof forkBuildSchema>;
-
-const movedSchema = forkBuildSchema.pick({ repo: true, installPath: true });
 
 const lastSchema = z.object({
   commit: z.string(),
@@ -108,40 +106,52 @@ const resourcesOf = (path: string) => join(path, "Contents", "Resources");
 const buildsOf = (dataDir: string) => `${dataDir}.fork-builds`;
 
 /**
- * What `go-live.sh` wrote into the bundle at `resourcesDir`, or null. A build
- * run from anywhere but the place it was built to install into, such as one
- * `--build-only` kept, never updates itself; the copy a first mate moved here
- * runs from does, with the place and checkout its move noted.
+ * The build record the copy at `resourcesDir` updates by, or null: what a
+ * first mate's move here noted for this very build, else what `go-live.sh`
+ * wrote into the bundle. A copy run from anywhere but its record's install
+ * place, such as one `--build-only` kept, never updates itself.
  */
 export function readForkBuild(resourcesDir: string, dataDir: string): ForkBuild | null {
-  const build = forkBuildIn(resourcesDir);
-  if (!build || resourcesDir === resourcesOf(build.installPath)) return build;
-  const moved = readKept(movedSchema, join(buildsOf(dataDir), MOVED_FILE));
-  return moved && resourcesDir === resourcesOf(moved.installPath) ? { ...build, ...moved } : null;
+  const sealed = forkBuildIn(resourcesDir);
+  if (!sealed) return null;
+  // The note comes first: a first mate that moved back runs from the place its bundle names, whose
+  // checkout there no longer gets the merges. A later build seals its own paths, so the note ends.
+  const moved = readKept(forkBuildSchema, join(buildsOf(dataDir), MOVED_FILE));
+  const here = [moved?.commit === sealed.commit ? moved : null, sealed];
+  return here.find((build) => build && resourcesDir === resourcesOf(build.installPath)) ?? null;
 }
 
 /**
  * Notes for the updater what a first mate's move to this Mac changes of the
- * build that arrives as `kept`: it installs at `placed`, and the project
- * folder `from`, when it is the checkout that build was made from, is `to`
- * here. The bundle keeps the old home's paths, since its signature seals
- * `fork-build.json`; the first update here writes this Mac's own.
+ * build it starts from, whose program is `executable`: where that copy is,
+ * and which of the project folders that `landed` here is the build's
+ * checkout, the one whose main holds its commit. The bundle keeps the paths
+ * of the Mac it was built on, since its signature seals `fork-build.json`.
  */
 export async function noteMovedCheckout(options: {
-  kept: string;
-  placed: string;
+  executable: string;
   dataDir: string;
-  from: string;
-  to: string;
+  landed: readonly string[];
 }): Promise<void> {
-  if (forkBuildIn(resourcesOf(options.kept))?.repo !== options.from) return;
-  const builds = buildsOf(options.dataDir);
-  await mkdir(builds, { recursive: true });
-  await writeFile(
-    join(builds, MOVED_FILE),
-    `${JSON.stringify({ repo: options.to, installPath: options.placed })}\n`,
-  );
+  const installPath = dirname(dirname(dirname(options.executable)));
+  const build = forkBuildIn(resourcesOf(installPath));
+  if (!build) return;
+  const note = join(buildsOf(options.dataDir), MOVED_FILE);
+  // An earlier move's note names a folder this first mate no longer merges into.
+  await rm(note, { force: true });
+  for (const repo of options.landed)
+    if (await mainHolds(repo, build.commit)) {
+      await mkdir(dirname(note), { recursive: true });
+      await writeFile(note, `${JSON.stringify({ commit: build.commit, repo, installPath })}\n`);
+      return;
+    }
 }
+
+const mainHolds = (repo: string, commit: string): Promise<boolean> =>
+  git(repo, ["merge-base", "--is-ancestor", commit, `refs/heads/${BRANCH}`]).then(
+    () => true,
+    () => false,
+  );
 
 /** Where the fork build at `resourcesDir` was built to install, or null for any other app. */
 export function forkInstallPath(resourcesDir: string): string | null {

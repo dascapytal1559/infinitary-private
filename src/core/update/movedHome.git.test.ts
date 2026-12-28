@@ -38,7 +38,13 @@ mkdir -p "$into/Infinitary.app"
 
 const resourcesOf = (app: string) => join(app, "Contents", "Resources");
 
-it("offers and builds the fork's newer main from the checkout the move brought, over the copy in ~/Applications", async () => {
+type Mac = ReturnType<typeof destination>;
+
+/** Moves a first mate whose checkout of the fork is a project to `to`, starting it there from the copy `start` answers. */
+async function moveTo(
+  to: Mac,
+  start: (sealed: { commit: string; repo: string }) => Promise<string>,
+) {
   const old = oldHome();
   const checkout = join(old.homeDir, "Projects", "infinitary");
   mkdirSync(join(checkout, "fork"), { recursive: true });
@@ -50,25 +56,17 @@ it("offers and builds the fork's newer main from the checkout the move brought, 
   sh(checkout, "add", ".");
   sh(checkout, "commit", "-q", "-m", "installed");
   const commit = sh(checkout, "rev-parse", "HEAD");
+  // That Mac has a checkout of its own at the same place, so the project lands beside it.
+  const own = join(to.homeDir, "Projects", "infinitary");
+  mkdirSync(dirname(own), { recursive: true });
+  sh(dirname(own), "clone", "-q", checkout, own);
 
-  const to = destination();
-  // The Mac's own checkout, which its window's copy was built from: the project lands beside it.
-  mkdirSync(join(to.homeDir, "Projects", "infinitary"), { recursive: true });
-  const landed = join(to.homeDir, "Projects", "infinitary-2");
-  const kept = join(to.homeData, "work", "app", "Infinitary.app");
-  mkdirSync(resourcesOf(kept), { recursive: true });
-  writeFileSync(
-    join(resourcesOf(kept), "fork-build.json"),
-    JSON.stringify({ commit, repo: checkout, installPath: "/Applications/Infinitary.app" }),
-  );
-  const placed = join(to.homeDir, "Applications", "Infinitary.app");
-  to.incoming = to.incomingAt(
-    async () =>
-      (await placeHomeCopy({ kept, homeDir: to.homeDir, system, log: () => {} })) === placed,
-    undefined,
-    undefined,
-    (from, landing) => noteMovedCheckout({ kept, placed, dataDir: to.homeData, from, to: landing }),
-  );
+  to.incoming = to.incomingAt(async (landed = []) => {
+    const app = await start({ commit, repo: checkout });
+    const executable = join(app, "Contents", "MacOS", "Infinitary");
+    await noteMovedCheckout({ executable, dataDir: to.homeData, landed });
+    return true;
+  });
   const { outgoing, progress } = move(old, to, {
     projects: () => [
       { id: "r1", path: old.project },
@@ -77,43 +75,95 @@ it("offers and builds the fork's newer main from the checkout the move brought, 
   });
   await outgoing.start("mini");
   expect(await finished(progress)).toMatchObject({ stage: "moved" });
+  return { own, landed: `${own}-2` };
+}
 
-  sh(landed, "config", "user.email", "test@example.com");
-  sh(landed, "config", "user.name", "Test");
-  sh(landed, "commit", "-q", "--allow-empty", "-m", "newer");
-  const newer = sh(landed, "rev-parse", "HEAD");
-  const checkerOf = (app: string) => {
-    const checker = createInstalledUpdateChecker({
-      app: {
-        version: "0.8.22",
-        packaged: true,
-        userDataDir: to.homeData,
-        resourcesDir: resourcesOf(app),
-        platform: "darwin",
-      },
-      openExternal: () => {},
-      env: {},
-    });
-    onTestFinished(() => (checker as Partial<ForkUpdateChecker>).dispose?.());
-    return checker;
-  };
-  const updates = checkerOf(placed);
+/** A commit on `checkout`'s main, as a merge there leaves it. */
+function mergeInto(checkout: string): string {
+  sh(checkout, "config", "user.email", "test@example.com");
+  sh(checkout, "config", "user.name", "Test");
+  sh(checkout, "commit", "-q", "--allow-empty", "-m", "newer");
+  return sh(checkout, "rev-parse", "HEAD");
+}
+
+function buildAt(app: string, build: { commit: string; repo: string; installPath: string }) {
+  mkdirSync(resourcesOf(app), { recursive: true });
+  writeFileSync(join(resourcesOf(app), "fork-build.json"), JSON.stringify(build));
+}
+
+function updatesOf(to: Mac, app: string) {
+  const checker = createInstalledUpdateChecker({
+    app: {
+      version: "0.8.22",
+      packaged: true,
+      userDataDir: to.homeData,
+      resourcesDir: resourcesOf(app),
+      platform: "darwin",
+    },
+    openExternal: () => {},
+    env: {},
+  });
+  onTestFinished(() => (checker as Partial<ForkUpdateChecker>).dispose?.());
+  return checker;
+}
+
+it("offers and builds the fork's newer main from the checkout the move brought, over the copy in ~/Applications", async () => {
+  const to = destination();
+  const placed = join(to.homeDir, "Applications", "Infinitary.app");
+  const { landed } = await moveTo(to, async (sealed) => {
+    const kept = join(to.homeData, "work", "app", "Infinitary.app");
+    buildAt(kept, { ...sealed, installPath: "/Applications/Infinitary.app" });
+    expect(await placeHomeCopy({ kept, homeDir: to.homeDir, system, log: () => {} })).toBe(placed);
+    return placed;
+  });
+  const newer = mergeInto(landed);
+
+  const updates = updatesOf(to, placed);
   const status = await updates.getStatus();
   expect(status.problem).toBeUndefined();
   expect(status).toMatchObject({ latestVersion: newer.slice(0, 7), updateAvailable: true });
 
   expect(await updates.install({ build: true })).toEqual({ ok: true });
-  const handed = `${to.homeData}.fork-builds/handed`;
   await vi.waitFor(async () => expect((await updates.getStatus()).install).toBeDefined(), {
     timeout: 10_000,
   });
+  const handed = `${to.homeData}.fork-builds/handed`;
   expect(readFileSync(handed, "utf8")).toBe(`${placed}\n${landed}\n`);
 
   // Any other copy of the build still updates nothing.
   const stray = join(to.homeDir, "Downloads", "Infinitary.app");
   mkdirSync(dirname(stray), { recursive: true });
   cpSync(placed, stray, { recursive: true });
-  expect((await checkerOf(stray).getStatus()).problem).toBe(
+  expect((await updatesOf(to, stray).getStatus()).problem).toBe(
     m.updateForkElsewhere({ path: "/Applications/Infinitary.app" }),
   );
+});
+
+// The review of INF-1323: a Mac the first mate moves back to starts it from the app installed
+// there, whose record still names that Mac's own checkout, where later merges no longer land.
+it("offers the main of the checkout a move back brought, not of the one the installed app was built from", async () => {
+  const to = destination();
+  const installed = join(to.root, "Applications", "Infinitary.app");
+  const { own, landed } = await moveTo(to, async ({ commit }) => {
+    buildAt(installed, {
+      commit,
+      repo: join(to.homeDir, "Projects", "infinitary"),
+      installPath: installed,
+    });
+    return installed;
+  });
+  const newer = mergeInto(landed);
+  expect(await updatesOf(to, installed).getStatus()).toMatchObject({
+    latestVersion: newer.slice(0, 7),
+    updateAvailable: true,
+  });
+
+  // A later build, made here, says itself which checkout it follows.
+  const later = mergeInto(own);
+  buildAt(installed, { commit: later, repo: own, installPath: installed });
+  const next = mergeInto(own);
+  expect(await updatesOf(to, installed).getStatus()).toMatchObject({
+    latestVersion: next.slice(0, 7),
+    updateAvailable: true,
+  });
 });

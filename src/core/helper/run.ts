@@ -688,7 +688,6 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
       ),
     background: Boolean(options.startHome),
     ...(options.homeSelfUpdate ? { selfUpdate: options.homeSelfUpdate } : {}),
-    ...(options.homeProjectLanded ? { projectLanded: options.homeProjectLanded } : {}),
     ...(options.homeAtLogin ? { homeAtLogin: options.homeAtLogin } : {}),
     ...(options.homeMoveFree ? { free: options.homeMoveFree } : {}),
     ...(options.standbyLock ? { lock: options.standbyLock.custody } : {}),
@@ -719,8 +718,8 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
       finished: () => endHandedOver(),
     },
     // The first mate running here keeps no copy of its own record: the copy goes once it starts.
-    startHome: async () => {
-      const started = (await options.startHome?.()) ?? false;
+    startHome: async (landed) => {
+      const started = (await options.startHome?.(landed)) ?? false;
       if (started)
         await standby.answer(STANDBY_DROP_ORDER, []).catch((error: unknown) => {
           log(`could not drop the copy kept here: ${String(error)}`);

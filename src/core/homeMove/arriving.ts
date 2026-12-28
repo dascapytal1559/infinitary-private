@@ -205,10 +205,12 @@ export type IncomingHomeMoveOptions = {
   dial?: (ask: HomeDialAsk, signal?: AbortSignal) => Promise<HomeDialAnswer>;
   /** Reads a disk's free space; `statfsFree` unless a test stands in a disk of known room. */
   free?: FreeBytes;
-  /** Told where each project folder of the old home landed here, before the first mate starts. */
-  projectLanded?: (from: string, to: string) => Promise<void>;
-  /** Starts the first mate here in the background; answers whether it started. */
-  startHome: () => Promise<boolean>;
+  /**
+   * Starts the first mate here in the background; answers whether it started.
+   * `landed` are the folders this arrive cloned the projects into, absent for
+   * a first mate that had already arrived.
+   */
+  startHome: (landed?: readonly string[]) => Promise<boolean>;
   /**
    * Start at login for a first mate here, read and set as its own computer's
    * Settings does; absent where nothing here can start one at login.
@@ -536,7 +538,7 @@ export class IncomingHomeMove {
         if (state.login?.asked !== undefined) await this.setAtLogin(state.login.asked);
         const from = this.manifestOf(move)?.head.name;
         if (state.login && from) this.tellMoved(from);
-        started = await this.options.startHome();
+        started = await this.options.startHome(state.clones);
       }
     } catch (caught) {
       this.options.log(`could not start the first mate here: ${String(caught)}`);
@@ -1281,7 +1283,6 @@ export class IncomingHomeMove {
           this.fromCopy.has(order.move),
         );
         if (to !== project.path) rewriteDatabases(homeData, [project.path], to, fromSep);
-        await this.options.projectLanded?.(project.path, to);
       }
       const devices = join(homeData, "devices");
       writeHomeNumber(devices, order.homeNumber);
@@ -1311,7 +1312,7 @@ export class IncomingHomeMove {
       // note its first Activity line comes from.
       if (state.login?.asked !== undefined) await this.setAtLogin(state.login.asked);
       if (state.login) this.tellMoved(manifest.name);
-      await this.startHere(order.move);
+      await this.startHere(order.move, state.clones);
     } catch (caught) {
       await this.undo(order.move);
       throw caught;
@@ -1343,11 +1344,11 @@ export class IncomingHomeMove {
   }
 
   /** Starts the first mate here, or refuses the arrive; a start that throws is logged. */
-  private async startHere(move: string): Promise<void> {
+  private async startHere(move: string, landed?: readonly string[]): Promise<void> {
     this.steps.set(move, { phase: "starting" });
     let started = false;
     try {
-      started = await this.options.startHome();
+      started = await this.options.startHome(landed);
     } catch (caught) {
       this.options.log(`could not start the first mate here: ${String(caught)}`);
     }
