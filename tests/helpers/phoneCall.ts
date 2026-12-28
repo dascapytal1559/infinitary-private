@@ -25,7 +25,7 @@ const BEFORE_CALLS = [
 ];
 
 /** Only the welcome differs, so a capable voice cannot mask a missing channel. */
-export function olderCallHome(command: string) {
+export function olderCallHome(command: string | undefined) {
   return command === "call-before-hold" ? [contractChange("fork-call-hold")] : BEFORE_CALLS;
 }
 
