@@ -1576,7 +1576,10 @@ function sentBackHistory(entries: readonly BatchSendBackFact[]): string {
         : "";
     return `<li>${change}${escapeCardText(entry.reason)}${never}</li>`;
   });
-  return `<details class="inf-foot-why" data-history="batch">${saidMark(BATCH_CHECK_SAID.sentBackSummary(entries.length), "summary")}<ul>${items.join("")}</ul></details>`;
+  // The page shuts a row with no identity each time the checks are read again
+  // (`morphAttributes`, src/shared/plugins/frameScript.ts); another send-back is a new one.
+  const identity = entries.map((entry) => entry.at).join(" ");
+  return `<details class="inf-foot-why" data-history="batch" data-inf-disclosure="${identity}">${saidMark(BATCH_CHECK_SAID.sentBackSummary(entries.length), "summary")}<ul>${items.join("")}</ul></details>`;
 }
 
 /** A line under the status line saying why a state needs the captain, in the open. */

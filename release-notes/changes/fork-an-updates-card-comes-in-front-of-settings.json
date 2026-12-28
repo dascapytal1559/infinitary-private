@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "fork-an-updates-card-comes-in-front-of-settings",
+      "kind": "fix",
+      "title": "Settings on a card",
+      "body": "A card you raise from Settings, such as the one that asks before a runbook updates, always comes in front of Settings, even when your other cards change at that moment.",
+      "area": "fork",
+      "noPicture": "A fork build's note shows no pictures.",
+      "noDocsSite": "This fork publishes no help site.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

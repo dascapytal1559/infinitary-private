@@ -27,7 +27,7 @@ const ROUND_EVENTS = new Set([
   "firstmate_reply",
 ]);
 
-export function startOverlayStore(): Promise<void> {
+export async function startOverlayStore(): Promise<void> {
   const { getState: get, setState: set, subscribe } = useShellStore;
   set({ initialized: true });
   // A card counts as seen only while someone is at this computer, as in the window (../cards/useSeenReport.ts).
@@ -51,7 +51,7 @@ export function startOverlayStore(): Promise<void> {
   void get().loadFirstRun();
   void get().loadLastTurn();
   void get().loadFirstmateBusy();
-  return readCardsAgain(get, () => set({ cardsSnapshotLoaded: true }));
+  await readCardsAgain(get, () => set({ cardsSnapshotLoaded: true }));
 }
 
 /** This opening's message - the window's, kept words or an empty one - handed back as the overlay goes. */
