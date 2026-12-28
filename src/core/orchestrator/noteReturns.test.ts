@@ -10,7 +10,13 @@
 import { type Card, withAnythingElse } from "@shared/cards";
 import { NOTE_UNDO_WINDOW_MS } from "@shared/noteReturn";
 import { describe, expect, it } from "vitest";
-import { fakeCrewmate, fakeCrewTimersEachTest, intentOf } from "../../../tests/helpers/crewHarness";
+import {
+  type FakeCrewmate,
+  fakeCrewmate,
+  fakeCrewTimersEachTest,
+  fakeQueuedSteerCrewmate,
+  intentOf,
+} from "../../../tests/helpers/crewHarness";
 import {
   idleLadderHarness,
   settle,
@@ -33,8 +39,7 @@ const REPLY = "Does the old meter send the same unit?";
 describe("a note closed with Got it, brought back", () => {
   const { clock, clockedSetup } = idleLadderHarness();
 
-  async function crewmateWithNote() {
-    const crewmate = fakeCrewmate();
+  async function crewmateWithNote(crewmate: FakeCrewmate = fakeCrewmate()) {
     const h = wakesThroughInbox(clockedSetup(crewmate));
     const { taskId } = await h.supervisor.intake.commission({
       title: "Find the meter's unit",
@@ -116,14 +121,17 @@ describe("a note closed with Got it, brought back", () => {
   });
 
   it("takes back the word of the press its crewmate has not read, and says nothing more", async () => {
-    const h = await crewmateWithNote();
+    // A crewmate that takes words only between turns leaves the press's line unread while it works.
+    const h = await crewmateWithNote(fakeQueuedSteerCrewmate());
     h.supervisor.pressNote(h.id);
+    await settle();
+    expect(h.inbox.allFor(h.taskId).map((row) => row.facts?.kind)).toEqual(["card-closed"]);
     h.supervisor.cardActions.bringBackNote(h.id);
     await h.endTurn();
     await h.supervisor.steer.steerCrewmate(h.taskId, "Check the old meter too.");
     await settle();
     expect(h.heard()).toContain("Check the old meter too.");
-    expect(h.heard()).not.toContain("read your note");
+    expect(h.heard()).not.toContain("pressed Got it on your note");
     expect(h.heard()).not.toContain("brought back your note");
   });
 
@@ -132,7 +140,7 @@ describe("a note closed with Got it, brought back", () => {
     await h.endTurn();
     h.supervisor.pressNote(h.id);
     await settle();
-    expect(h.heard()).toContain("read your note");
+    expect(h.heard()).toContain("pressed Got it on your note");
     await h.endTurn();
     const turns = h.crewmate.promptCalls.length;
 
@@ -151,13 +159,13 @@ describe("a note closed with Got it, brought back", () => {
   });
 
   it("leaves the words sent with Got it sent, in the note's thread and with its crewmate", async () => {
-    const h = await crewmateWithNote();
+    const h = await crewmateWithNote(fakeQueuedSteerCrewmate());
     h.supervisor.pressNote(h.id, undefined, { answers: withAnythingElse([], REPLY) });
+    await settle();
     h.supervisor.cardActions.bringBackNote(h.id);
     expect(h.cards.thread(h.id).messages.map((line) => line.text)).toContain(REPLY);
     await h.endTurn();
-    const lane = h.inbox.allFor(h.taskId).map((row) => JSON.stringify(row));
-    expect(`${h.heard()}${lane.join("")}`).toContain(REPLY);
+    expect(h.heard()).toContain(REPLY);
   });
 
   it("returns after its task closed, stays up, and its replies go to the first mate", async () => {

@@ -10,7 +10,7 @@ const told = (press: string) => `note-back:${press}`;
 
 /**
  * What the captain's Got it told is taken back with it (docs/card-threads.md,
- * "Bringing back a note"). The author's "read your note" line leaves the lane
+ * "Bringing back a note"). The author's line about the press leaves the lane
  * unread, and nothing more is said; an author that read it already hears the
  * note is open again on its next turn (`notesBackToTell`), never by a turn
  * of its own. So does the first mate's unread wake to close the task of a
