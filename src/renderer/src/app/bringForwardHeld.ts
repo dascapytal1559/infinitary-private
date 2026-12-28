@@ -1,4 +1,4 @@
-import { readCardsAgain } from "./cardsReadAgain";
+import { openCardJustRaised } from "./stackActions";
 import { useShellStore } from "./store";
 
 /**
@@ -15,8 +15,5 @@ export async function bringForwardHeld(cardId: string): Promise<boolean> {
   } catch {
     return false;
   }
-  const get = useShellStore.getState;
-  if (get().focusCard(cardId)) return true;
-  await readCardsAgain(get);
-  return get().focusCard(cardId);
+  return openCardJustRaised(useShellStore.getState, cardId);
 }

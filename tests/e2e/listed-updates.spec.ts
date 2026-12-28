@@ -442,7 +442,9 @@ test("a window on another computer updates, turns back on and removes at the fir
     await openNotes(page);
     await pressKey(notesRow(page).locator("[data-added-update]"), "Enter");
     const update = m.cardUpdateTitle({ name: NOTES });
-    await showCard(page, update);
+    // Update brings its card in front of Settings by itself, however late it arrives. Paging to
+    // it (`showCard`) would pass with the card left behind, and can page past it as it comes.
+    await expect(shownCard(page, update)).toBeVisible({ timeout: 30_000 });
     await pressKey(page.getByRole("button", { name: m.cardUpdateIt(), exact: true }), "Enter");
     await expect
       .poll(() => keptVersion(home.userDataDir, NOTES_ID, "runbook.json"), { timeout: 30_000 })
