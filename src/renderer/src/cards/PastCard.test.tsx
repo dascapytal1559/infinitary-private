@@ -176,11 +176,16 @@ describe("a past card on the stage", () => {
   // The captain's answer on bringing back a note closed with Got it was "Both": a quick undo, and
   // a button on the closed note with no time limit.
   it("gives a note closed with Got it one live button, Bring back, and no other past card one", () => {
-    const { bringBack: _none, ...closed } = {
+    const closed: PastCard = {
       ...past,
       actions: [],
-      ending: { how: "note-read" as const, at: past.ending.at, by: "captain" as const },
-      bringBack: true as const,
+      ending: {
+        how: "chose",
+        at: past.ending.at,
+        actionId: "close",
+        label: "Got it",
+        by: "captain",
+      },
     };
     const live = (card: PastCard, onBringBack?: () => Promise<string | null>) =>
       find(

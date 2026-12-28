@@ -19,7 +19,7 @@ const press = (
   kind: "choice",
   id: `press-${card}-${at}`,
   at,
-  card: { id: card, title: "The meter reads kilowatt hours" },
+  card: { id: card, title: "The meter reads kilowatt hours", presentation: "note" },
   label: "Got it",
   bringBack: true,
   ...more,

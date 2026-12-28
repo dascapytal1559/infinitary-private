@@ -32,6 +32,7 @@ import { GroupedPills } from "../design/core/GroupedPills";
 import { standsAtEnd, useWindowedRows } from "../design/core/windowedRows";
 import { focusWithRing } from "../design/focus";
 import { SpokenMark } from "../design/voice/CallControls";
+import { changesOff } from "../devices/viewWords";
 import { noteToRevert, useRevertEnds } from "./bringBackNote";
 import { CallLine, useKeptCalls } from "./conversationCalls";
 import {
