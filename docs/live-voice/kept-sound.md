@@ -50,6 +50,11 @@ A call going on now has no Play.
   When the file cannot be removed the words stay too, so the line still stands for what is left.
 - Purge task data removes every call's sound.
 - None of these reaches a computer the first mate left, by a move or by stepping down after a takeover.
-  Its copy of the calls' sound stays in `moved-away/<move>/calls/`, past the 30 days, until someone removes that folder with Remove in Settings, General, Old copies from a move (`docs/devices.md`, "What a move set aside").
+  Its copy of the calls' sound stays in `moved-away/<move>/calls/`,
+  past the 30 days,
+  until someone removes that folder with Remove in Settings,
+  General,
+  Old copies from a move (`docs/devices.md`,
+  "What a move set aside").
 
 What is stored where is in `docs/saved-data/call-sounds.md`.
