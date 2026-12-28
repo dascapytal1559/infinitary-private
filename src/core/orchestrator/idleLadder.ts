@@ -1600,6 +1600,21 @@ export class IdleLadder {
     this.restartClock(record, now);
   }
 
+  /**
+   * End the wait a reviewer declared once the card it named is gone and no
+   * question of its review is open. The captain's choice there goes to the
+   * builder, so no turn of the reviewer's starts to end it
+   * (`TaskTurns.clearDeclaration`).
+   */
+  endAnsweredReviewWait(reviewId: string, now: number): void {
+    const { tasks } = this.host;
+    const wait = tasks.get(reviewId)?.delivery?.captainWait;
+    if (!wait || (wait.cardId && this.cardOpen(wait.cardId))) return;
+    if (this.openQuestions().has(reviewId)) return;
+    tasks.delivery.clearCaptainWait(reviewId);
+    this.syncCaptainGate(reviewId, now);
+  }
+
   private captainGateFor(record: TaskRecord): TaskGate | null {
     const cards = this.decisionCardsFor(record.id);
     const held = liveGates(record).decision?.ref;

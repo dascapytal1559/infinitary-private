@@ -1,0 +1,17 @@
+{
+  "entries": [
+    {
+      "id": "fork-answered-review-stops-waiting",
+      "kind": "fix",
+      "title": "An answered review stops waiting on you",
+      "body": "Once you answer the last open question of a review, its task no longer says it waits for your decision while the change is being made.",
+      "area": "fork",
+      "noPicture": "A fork build's note shows no pictures.",
+      "noDocsSite": "This fork publishes no help site.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

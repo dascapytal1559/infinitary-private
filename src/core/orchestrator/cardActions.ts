@@ -1438,6 +1438,7 @@ export class CardActions {
     kept?: KeptCarried,
   ): void {
     const review = this.core.options.tasks.get(reviewId);
+    this.core.ladder.endAnsweredReviewWait(reviewId, this.core.now());
     const builder = review?.parentId ? this.core.options.tasks.get(review.parentId) : undefined;
     if (!builder || TaskService.isClosed(builder)) return;
     const wake: TypedWake = {
