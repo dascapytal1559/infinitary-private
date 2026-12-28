@@ -9,19 +9,19 @@ struct PhoneSceneViewport: Equatable {
     let offset: CGSize
     let home: CGPoint
     let scale: CGFloat
-    let fit: CGFloat
+    let opening: CGFloat
     let scene: CGSize
     let sceneHome: CGPoint
 
-    init(scene: CGSize, home: CGPoint, size: CGSize, generation: Int, scale: CGFloat = 1) {
+    init(scene: CGSize, home: CGPoint, size: CGSize, generation: Int, opening: CGFloat = 1, zoom: CGFloat? = nil) {
         self.scene = scene; sceneHome = home
-        self.fit = Self.fittedScale(scene: scene, size: size)
-        self.scale = min(1, max(fit, scale))
+        self.opening = opening
+        self.scale = zoom ?? opening
         let scene = CGSize(width: scene.width * self.scale, height: scene.height * self.scale)
         let home = CGPoint(x: home.x * self.scale, y: home.y * self.scale)
         self.generation = generation; self.size = size
         // Even a wide viewport can center home without asking for a negative scroll offset.
-        let margin = self.scale == 1 ? max(0, size.width / 2 - home.x) : 0
+        let margin = self.scale >= opening ? max(0, size.width / 2 - home.x) : 0
         content = CGSize(width: max(scene.width + margin * 2, size.width), height: max(scene.height, size.height))
         offset = CGSize(width: (content.width - scene.width) / 2, height: (content.height - scene.height) / 2)
         self.home = CGPoint(x: home.x + offset.width, y: home.y + offset.height)
@@ -45,8 +45,13 @@ struct PhoneSceneViewport: Equatable {
         return min(1, size.width / max(1, scene.width), size.height / max(1, scene.height))
     }
 
+    var reset: Self { Self(scene: scene, home: sceneHome, size: size, generation: generation, opening: opening) }
+
     func zooming(_ magnification: CGFloat, point: CGPoint, at anchor: CGPoint) -> (Self, CGPoint) {
-        let next = Self(scene: scene, home: sceneHome, size: size, generation: generation, scale: scale * magnification)
+        // Fit limits the gesture, not a restored zoom. A smaller crew can already fit at a larger scale.
+        let floor = min(opening, scale, Self.fittedScale(scene: scene, size: size))
+        let next = Self(scene: scene, home: sceneHome, size: size, generation: generation, opening: opening,
+                        zoom: min(1, max(floor, scale * magnification)))
         return (next, next.placing(point, from: self, at: anchor, to: anchor))
     }
 

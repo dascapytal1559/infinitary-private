@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "fork-home-zoom-on-iphone-and-ipad",
+      "kind": "fix",
+      "title": "Home zoom on iPhone and iPad",
+      "body": "Home opens at 85% on iPhone, and both iPhone and iPad remember your zoom after a card closes, you reconnect or you reopen the app.",
+      "area": "fork",
+      "noPicture": "A fork build's note shows no pictures.",
+      "noDocsSite": "This fork publishes no help site.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}
