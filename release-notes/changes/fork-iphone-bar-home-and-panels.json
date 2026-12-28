@@ -1,0 +1,17 @@
+{
+  "entries": [
+    {
+      "id": "fork-iphone-bar-home-and-panels",
+      "kind": "improvement",
+      "title": "Home and Panels alone in the iPhone's bar",
+      "body": "Your iPhone's top bar now holds only Home and Panels; a task opens over the screen you are on and closes back to it, and the full Activity feed stays on your iPad and computer.",
+      "area": "fork",
+      "noPicture": "A fork build's note shows no pictures.",
+      "noDocsSite": "This fork publishes no help site.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

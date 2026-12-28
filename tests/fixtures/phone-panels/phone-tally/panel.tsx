@@ -12,6 +12,7 @@ import { useSoundRule } from "./sound";
  * so the phone shows a settings read arriving and following the computer. Its last two presses start the captain's next
  * message (`point.draft`) and open Settings at Automation (`point.openSettings`), the two pointings every panel has;
  * the row under them opens the desktop's General and Devices, which the phone shows as About and the computer's page.
+ * The last press names the test home's first note, on its stack or put aside (`point.showCard`).
  * It names the project the phone is focused on (`view.focusedProjectId`, INF-2820 piece 2's project-filter part), and
  * whether its page may start sound before a tap (`useSoundRule`), which it may once the captain has tapped in the panel.
  */
@@ -75,6 +76,11 @@ export default function Panel({ id, reads, store, invoke, cards, asks, point, vi
       <div style={{ display: "flex", gap: "var(--space-2)" }}>
         <Button onClick={() => void point.openSettings("general")}>Open General</Button>
         <Button onClick={() => void point.openSettings("devices")}>Open Devices</Button>
+      </div>
+      <div style={{ display: "flex", gap: "var(--space-2)" }}>
+        <Button onClick={() => void point.showCard("card-fm-phone-first-1")}>
+          Open the first note
+        </Button>
       </div>
     </div>
   );

@@ -327,8 +327,12 @@ import SwiftUI
             for id in aside { Task { try? await session.change(.bringBack(card: id), .minimize, [.string(id), .bool(false)]) } }
             return true
         case "card":
-            guard let id = payload["cardId"].text, session.openStack.contains(where: { $0.id == id }) else { return false }
-            context.showOnHome = id
+            guard let id = payload["cardId"].text else { return false }
+            if session.openStack.contains(where: { $0.id == id }) { context.showOnHome = id; return true }
+            // INF-1309: a card put aside comes back first, as on the computer. An iPhone's panels are its one list of them.
+            guard !PhoneTab.workInBar, session.canChange,
+                  session.cards.contains(where: { $0.id == id && $0.minimized && !$0.isPast }) else { return false }
+            context.openCard(id, in: session)
             return true
         default:
             return false

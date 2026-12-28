@@ -71,6 +71,8 @@ extension EnvironmentValues {
     var pointTask: PointTask?
     /// INF-3830 piece 3: a card Home brings forward, the computer's or one of a panel's own (`PhonePanelsModel`).
     var showOnHome: String?
+    /// INF-1309: how many times something asked for Home, on which an iPhone closes the record held over it.
+    var homeAsks = 0
     /// INF-1208's direction C: Tasks shows a record in the panel's place, so the sidebar's picker makes way for its back.
     var recordInPlace = false
     /// The captain's Maximize card: a side panel shares the window with Home, so the shown card offers its size control.
@@ -310,6 +312,7 @@ extension EnvironmentValues {
 
 /// INF-1062, the captain's one-row bar: the places the strip in the top bar switches between, in its order.
 /// Home holds the cards and the message box; Tasks, Activity and Panels run to the foot with nothing over them.
+/// INF-1309: Tasks and Activity are an iPad's alone (`workInBar`).
 /// INF-3830 piece 2, the captain's entry=tab: Panels is the fourth, shown only while the computer has panels to draw.
 enum PhoneTab: CaseIterable {
     case home, tasks, activity, panels
@@ -323,6 +326,16 @@ enum PhoneTab: CaseIterable {
         }
     }
     var identifier: String { "tab-\(self)" }
+    /// INF-1309, the captain's "remove task panel and activity icons at top nav": whether the bar offers Tasks and Activity.
+    /// An iPhone's does not: a panel of the captain's lists the tasks, and each record keeps its own Activity. An iPad's does.
+    /// The iPhone gate's parts that check the two lists' own behavior, which the iPad still shows, ask for them by the switch.
+    @MainActor static let workInBar: Bool = {
+        #if targetEnvironment(simulator)
+        let environment = ProcessInfo.processInfo.environment
+        if environment["INFINITARY_ISOLATED_PHONE_TEST"] == "1", environment["INFINITARY_TEST_WORK_IN_BAR"] == "1" { return true }
+        #endif
+        return UIDevice.current.userInterfaceIdiom == .pad
+    }()
     /// INF-1334, the captain's icons: a house for Home, a checklist for the tasks, and a pulse line for Activity,
     /// the shape of the app's own activity glyph.
     var symbol: String {
@@ -333,7 +346,7 @@ enum PhoneTab: CaseIterable {
         case .panels: "rectangle.3.group"
         }
     }
-    /// Command-1 to Command-4, in the strip's order.
+    /// Command-1 to Command-4, in an iPad strip's order; an iPhone's Panels keeps Command-4.
     var key: KeyEquivalent {
         switch self {
         case .home: "1"
@@ -511,7 +524,14 @@ struct PhoneWorkspace<Tasks: View, Composer: View>: View {
     /// The wide layout (an iPad on its side, an open Duo) always shows the stage with its sidebar, without losing the compact tab selection.
     private var shown: PhoneTab { wideBar || homeAhead ? .home : selection }
     private var tabs: [PhoneTab] {
-        PhoneTab.allCases.filter { ($0 != .tasks || tasks != nil) && ($0 != .panels || panels.available) }
+        PhoneTab.allCases.filter {
+            switch $0 {
+            case .home: true
+            case .tasks: PhoneTab.workInBar && tasks != nil
+            case .activity: PhoneTab.workInBar
+            case .panels: panels.available
+            }
+        }
     }
 
     private var workspaceTabs: some View {
@@ -523,10 +543,10 @@ struct PhoneWorkspace<Tasks: View, Composer: View>: View {
             tab(.home) { home }
             // INF-944 item 6: Activity is the last tab.
             // INF-2764: the Tasks list kept while another tab shows reads nothing until it shows again.
-            if let tasks { tab(.tasks) { noticed(tasks.background(PhoneTheme.background)).environment(\.phoneTasksShown, shown == .tasks)
+            if let tasks, PhoneTab.workInBar { tab(.tasks) { noticed(tasks.background(PhoneTheme.background)).environment(\.phoneTasksShown, shown == .tasks)
                 // INF-1208's direction C: with records in the panel's place, the sidebar's list opens them.
                 .environment(\.phoneTasksTakesPoints, !recordInPlace) } }
-            tab(.activity) { noticed(activity.background(PhoneTheme.background).accessibilityIdentifier("activity-list")) }
+            if PhoneTab.workInBar { tab(.activity) { noticed(activity.background(PhoneTheme.background).accessibilityIdentifier("activity-list")) } }
             if panels.available { tab(.panels) { noticed(PhonePanelsColumn(model: panels).background(PhoneTheme.background)) } }
         }
         .toolbar {
@@ -547,7 +567,8 @@ struct PhoneWorkspace<Tasks: View, Composer: View>: View {
                 }
             }
             // INF-1062: the strip sits in the bar's middle; the wide layout shows the stage beside its sidebar and needs none.
-            if !wideBar {
+            // An iPhone with no panel has Home alone, and a strip of one switches nothing.
+            if !wideBar, tabs.count > 1 {
                 ToolbarItem(placement: .principal) {
                     PhoneTabStrip(tabs: tabs, selection: $selection)
                         .modifier(PhoneSwipeReasonFades(context: messageContext))
@@ -617,6 +638,13 @@ struct PhoneWorkspace<Tasks: View, Composer: View>: View {
         .task(id: session.servesPanels) { await panels.run() }
         // A panel that decides for itself whether it shows runs out of sight until it says so.
         .background { PhonePanelsOutOfSight(model: panels) }
+        // INF-1309: with no Tasks tab, an iPhone's list waits out of sight and presents a record over the tab shown, so
+        // closing the record leaves the captain there. Beside a sidebar the list in it opens the records instead.
+        .background {
+            if let tasks, !PhoneTab.workInBar, !paged {
+                tasks.environment(\.phoneTasksShown, false).frame(width: 0, height: 0).hidden()
+            }
+        }
         // A folded or hidden panel keeps running; one on the screen is told so, and the tab leaves once none is left.
         .onChange(of: shown == .panels || (wideBar && !panelsFolded && !maximized && rail == .panels), initial: true) { _, visible in panels.visible = visible }
         .onChange(of: scenePhase == .active, initial: true) { _, active in panels.active = active }
@@ -651,10 +679,10 @@ struct PhoneWorkspace<Tasks: View, Composer: View>: View {
                                      barStepsAside: barStepsAside,
                                      panelsReadable: shown == .panels && !wideBar && (horizontalSize == .compact || phoneOnItsSide(verticalSize)),
                                      viewport: viewport))
-        .onChange(of: messageContext.restoring) { _, id in if id != nil { selection = .home } }
-        .onChange(of: messageContext.showOnHome) { _, id in if id != nil { selection = .home } }
+        .onChange(of: messageContext.restoring) { _, id in if id != nil { goHome() } }
+        .onChange(of: messageContext.showOnHome) { _, id in if id != nil { goHome() } }
         // A panel's draft starts the message on Home, whose message box takes the words once it shows.
-        .onChange(of: messageContext.draft) { _, draft in if draft != nil { selection = .home } }
+        .onChange(of: messageContext.draft) { _, draft in if draft != nil { goHome() } }
         .onChange(of: settingsCard?.state.asks) { _, _ in
             if settingsCard?.state.up == true { messageContext.showOnHome = PhoneCard.settingsCardID }
         }
@@ -665,7 +693,7 @@ struct PhoneWorkspace<Tasks: View, Composer: View>: View {
         }
         .onChange(of: messageContext.pointTask) { _, point in
             guard point != nil, tasks != nil else { return }
-            if paged { rail = .tasks; restoreCard() } else { selection = .tasks }
+            if paged { rail = .tasks; restoreCard() } else if PhoneTab.workInBar { selection = .tasks }
         }
         // INF-7417: a widget's tap on a working task, its message box or anywhere else.
         .onChange(of: glanceOpening, initial: true) { _, opening in
@@ -673,21 +701,21 @@ struct PhoneWorkspace<Tasks: View, Composer: View>: View {
             opening.taken()
             switch opening.place {
             case .task(let id): messageContext.pointTask = .init(id: id, record: true)
-            case .message: selection = .home; messageContext.focusComposer = true
-            case .home: selection = .home
+            case .message: goHome(); messageContext.focusComposer = true
+            case .home: goHome()
             }
         }
         // INF-4794: a card push's tap opens its card on Home, as the pill's tap does.
-        .onChange(of: session.pushOpens) { _, _ in selection = .home }
+        .onChange(of: session.pushOpens) { _, _ in goHome() }
         .onChange(of: messageContext.pastCard) { _, id in
             guard let id else { return }
             messageContext.pastCard = nil
-            selection = .home; session.showCardID = id
+            goHome(); session.showCardID = id
         }
-        // INF-1524: a card's task key opens its record on Tasks, or in the sidebar beside the stage.
+        // INF-1524: a card's task key opens its record on Tasks, over the tab shown on an iPhone, or in the sidebar beside the stage.
         .onChange(of: messageContext.openTask) { _, key in
             guard key != nil, tasks != nil else { return }
-            if paged { rail = .tasks; restoreCard() } else { selection = .tasks }
+            if paged { rail = .tasks; restoreCard() } else if PhoneTab.workInBar { selection = .tasks }
         }
         .onChange(of: paged, initial: true) { _, paged in messageContext.cardSizeOffered = paged }
         .onChange(of: composerOnTop, initial: true) { _, top in messageContext.pencilRoom = top }
@@ -735,6 +763,12 @@ struct PhoneWorkspace<Tasks: View, Composer: View>: View {
                 return true
             }.frame(width: 0, height: 0)
         }
+    }
+
+    /// Shows Home, and closes the record an iPhone holds over the tab shown, which no change of tab dismisses.
+    private func goHome() {
+        selection = .home
+        messageContext.homeAsks += 1
     }
 
     /// A card's task key or a panel's pointing opens the record in the sidebar, so a maximized card gives the split back

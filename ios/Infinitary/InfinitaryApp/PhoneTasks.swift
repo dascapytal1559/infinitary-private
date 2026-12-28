@@ -170,8 +170,9 @@ struct PhoneTasks: View {
         } action: { _, pulled in
             if pulled && !searchOpen { withAnimation(.snappy) { searchOpen = true } }
         }
-        // While a record covers the list in the panel's place, the key finds nothing it can show, so it rests.
-        .background { Button(PhoneMessages.phoneTasksFind()) { openSearch() }.keyboardShortcut("f", modifiers: [.command, .shift]).disabled(placed != nil).hidden() }
+        // While a record covers the list in the panel's place, or the list is out of sight, the key finds nothing it can
+        // show, so it rests.
+        .background { Button(PhoneMessages.phoneTasksFind()) { openSearch() }.keyboardShortcut("f", modifiers: [.command, .shift]).disabled(placed != nil || !shown).hidden() }
         .accessibilityIdentifier("tasks-list")
         .onChange(of: searchFocused) { _, focused in if !focused && query.isEmpty && tag == nil { closeSearch() } }
         .onDisappear { if query.isEmpty && tag == nil { searchOpen = false } }
@@ -223,6 +224,8 @@ struct PhoneTasks: View {
             messageContext.pointTask = nil
             if point.record { openRecord(task) } else { open(task) }
         }
+        // INF-1309: only an iPhone's list out of sight presents over the tab shown; a sidebar's record stands beside Home.
+        .onChange(of: messageContext.homeAsks) { _, _ in if !PhoneTab.workInBar, !shown { selected = nil } }
         // The Mac's ask on the tile: its sentence, Cancel, which writes nothing, and the move's own button.
         .alert(asking?.sentence ?? "", isPresented: Binding(get: { asking != nil }, set: { if !$0 { asking = nil } }),
                presenting: asking) { ask in
