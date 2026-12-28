@@ -1,6 +1,6 @@
 import { setCurrentLanguage } from "@shared/i18n/current";
 import { textDirection } from "@shared/i18n/languages";
-import { expect } from "vitest";
+import { expect, vi } from "vitest";
 import { type ScreenGroups, screenLedger } from "../../scripts/languageDebt";
 import ledger from "../../scripts/languageSites.json?raw";
 
@@ -123,12 +123,36 @@ export function inspectScreen(root: Element, authored: ReadonlySet<string> = new
   return failures.sort();
 }
 
+/**
+ * A card lays out by the height its body reports from a process of its own, so
+ * a card read before that report shows a layout nobody sees, such as file rows
+ * that fold once the body is known to scroll. A frame served over the shell's
+ * scheme never draws in a page (docs/testing.md, "The browser layer") and a
+ * hidden one draws late, so neither is waited for.
+ */
+async function bodiesDrawn(root: Element) {
+  await vi.waitFor(
+    () => {
+      for (const late of root.querySelectorAll(
+        "[data-card-body] > [aria-busy=true], iframe[srcdoc]:not([data-frame-drawn])",
+      ))
+        if (
+          late.checkVisibility({ visibilityProperty: true }) &&
+          !late.closest("[hidden], [inert]")
+        )
+          throw new Error(`${late.getAttribute("title") ?? "A card's body"} has not drawn`);
+    },
+    { timeout: 10000 },
+  );
+}
+
 async function painted(root: Element) {
   const doc = root.ownerDocument;
   const view = doc.defaultView;
   if (!view) throw new Error("No view");
   const draw = () => new Promise<void>((resolve) => view.requestAnimationFrame(() => resolve()));
   await draw();
+  await bodiesDrawn(root);
   await doc.fonts.ready;
   await draw();
   await Promise.all(

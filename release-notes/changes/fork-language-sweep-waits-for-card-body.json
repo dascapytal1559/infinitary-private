@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "fork-language-sweep-waits-for-card-body",
+      "reason": "Checks and tooling of this fork: the browser tests' language sweep waits for a card's body to draw before it reads the card, so a slow machine no longer fails it; nothing in the app changes."
+    }
+  ]
+}
