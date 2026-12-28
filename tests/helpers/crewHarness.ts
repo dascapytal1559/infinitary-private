@@ -1017,12 +1017,6 @@ export async function endTurn(
 }
 
 /**
- * The reviewer's typed review record for the head and evidence revision
- * assigned to its review (INF-1875): the verdict is this record, never a
- * line of the report. Its live-proof judgment defaults to the no-surface
- * one this lifecycle fixture's empty branch gets (`noSurfaceProof`).
- */
-/**
  * Fails a turn after its task's change merged, the one thrown error that
  * still closes a task (docs/inbox.md, "An app error").
  */
@@ -1040,6 +1034,12 @@ export function failAfterMerge(
   crewmate.failPrompt("Claude Code process exited with code 143");
 }
 
+/**
+ * The reviewer's typed review record for the head and evidence revision
+ * assigned to its review (INF-1875): the verdict is this record, never a
+ * line of the report. Its live-proof judgment defaults to the no-surface
+ * one this lifecycle fixture's empty branch gets (`noSurfaceProof`).
+ */
 export function typedReview(
   tasks: TaskService,
   reviewId: string,
