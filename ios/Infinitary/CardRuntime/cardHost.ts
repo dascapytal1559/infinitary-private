@@ -79,6 +79,11 @@ type Input = {
    */
   rebuildsAccessibility?: boolean;
   /**
+   * The iPhone and iPad app hands each number key and Return over (`questionKey`), and WebKit can deliver the same press to the
+   * body too, so the body counts only the app's. Android hands none over: its body answers the engine's own keys.
+   */
+  handsKeys?: boolean;
+  /**
    * The card is shared as a link (docs/card-links.md, "What came in from the link"): its document also runs the
    * author's vote drawing, as the Mac's does, and `phoneCard.votes` hands it the counts.
    */
@@ -286,7 +291,8 @@ window.addEventListener("message", (event: MessageEvent) => {
     // A card that may still be answered plays its sound clips in the strip under its body, so the bridge draws their
     // Listen buttons there; a past card and a part's cover draw the caption alone (docs/card-authoring.md "Sound clips").
     // INF-7045: a card body's addresses written as words are links, as on the Mac.
-    send({ type: "keys", pictures: true, escape: false, expand: true, addresses: true, ...(input.readOnly || input.expanded ? {} : { sound: true }) });
+    send({ type: "keys", pictures: true, escape: false, expand: true, addresses: true, ...(input.readOnly || input.expanded ? {} : { sound: true }),
+      ...(input.handsKeys ? { handsKeys: true } : {}) });
     send({ type: "width", width: input.width });
     // A Text Size change while the body loaded reaches it before it draws.
     send({ type: "text-scale", scale });
@@ -617,7 +623,7 @@ window.phoneCard = {
     if (sectionLit) void find.mark(0, [], -1, false);
     sectionLit = false;
   },
-  // A number key or Enter the web view heard but did not deliver to the body: its bridge presses it on the focused question.
+  // A number key or Enter the web view heard: the body's bridge presses it on the focused question.
   questionKey(key, shift) {
     if (!documentID || !frame || !/^([1-9]|Enter)$/.test(key)) return;
     send({ type: "question-key", key, shift: shift === true });

@@ -965,6 +965,8 @@ export type HostMessage =
    * `sound`: the host plays a sound clip in the card's strip, so the bridge draws its Listen button.
    * `addresses`: the document is a card's body, whose addresses written as words the bridge links (INF-7045).
    * `capture`: the host answers the web's camera and microphone calls (docs/live-prototype-security.md, "Camera and microphone").
+   * `handsKeys`: the host hands every number key and Enter over as a `question-key`, so on a radio or checkbox
+   * question the bridge leaves the engine's own copy of them alone (docs/ios.md, "Cards on the phone").
    */
   | {
       fm: typeof FRAME_BRIDGE_VERSION;
@@ -975,6 +977,7 @@ export type HostMessage =
       sound?: true;
       addresses?: true;
       capture?: true;
+      handsKeys?: true;
     }
   /**
    * What the document may use of the camera and microphone changed, or the
@@ -998,9 +1001,9 @@ export type HostMessage =
    */
   | { fm: typeof FRAME_BRIDGE_VERSION; type: "move"; key: MoveKey }
   /**
-   * A question's key the phone heard but its web view did not deliver
-   * (docs/ios.md, "Cards on the phone"): pressed on the focused question
-   * control for the bridge's own question keys.
+   * A question's key the phone's app hands over (docs/ios.md, "Cards on the
+   * phone"): pressed on the focused question control for the bridge's own
+   * question keys.
    */
   | { fm: typeof FRAME_BRIDGE_VERSION; type: "question-key"; key: QuestionKey; shift: boolean }
   | { fm: typeof FRAME_BRIDGE_VERSION; type: "tasks"; keys: string[] }

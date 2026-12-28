@@ -100,8 +100,8 @@ export const FRAME_QUESTION_SCRIPT = `  // Moving between the body's questions (
       post(answer);
     });
   }
-  // A question's key the phone's web view did not deliver: pressed on the
-  // focused question control, where the keys below take it.
+  // A question's key the phone's app hands over: pressed on the focused
+  // question control, where the keys below take it.
   function pressQuestionKey(key, shift) {
     if (typeof key !== "string" || !/^([1-9]|Enter)$/.test(key) || !document.hasFocus()) return;
     var target = document.activeElement;
@@ -180,6 +180,13 @@ export const FRAME_QUESTION_SCRIPT = `  // Moving between the body's questions (
     }
     var kind = target.name ? kindOf(target) : "";
     if (!kind || kind === "hidden" || target.tagName === "TEXTAREA") return;
+    // With a hardware keyboard, WebKit can deliver a key the phone's app also
+    // hands over (pressQuestionKey): one press counts once. A text field keeps
+    // WebKit's, as the on-screen Return has no handed copy.
+    if (caps.handsKeys && event.isTrusted && (kind === "radio" || kind === "checkbox") && /^([1-9]|Enter)$/.test(event.key)) {
+      event.preventDefault();
+      return;
+    }
     if (event.key === "Enter") {
       event.preventDefault();
       if (event.repeat) return;
