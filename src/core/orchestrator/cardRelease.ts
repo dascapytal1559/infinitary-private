@@ -17,9 +17,10 @@ import type { ReworkVerdict } from "./reworkHold";
 
 /**
  * What asks a held card to reach the stage: its writer's close-out, a
- * recheck after a record change or the tick, or the captain showing it.
+ * recheck after a record change or the tick, the captain showing it, or a
+ * press on the version a newer write waits behind.
  */
-type ReleaseAsk = "close-out" | "recheck" | "shown";
+type ReleaseAsk = "close-out" | "recheck" | "shown" | "pressed";
 
 /** What the release owner asks of the stack that composes it. */
 export type CardReleaseOps = {
@@ -124,7 +125,7 @@ export class CardRelease {
     this.stage.release(card, "writer");
     let moved = false;
     let wrote = false;
-    if (card.awaiting !== "answer" && card.lifecycleId) {
+    if ((card.awaiting !== "answer" || ask === "pressed") && card.lifecycleId) {
       if (this.host.cardStore.releaseRevisions(card.id, card.lifecycleId)) {
         moved = true;
         wrote = true;
@@ -156,7 +157,7 @@ export class CardRelease {
       if (!showed && aside) this.ops.saveCard({ ...card, minimized: true });
       const { forChecks, forCritique } = this.stage.of(card);
       if (!showed && (forChecks || forCritique)) return moved;
-    } else if (card.awaiting === "answer") return moved;
+    } else if (card.awaiting === "answer" && ask !== "pressed") return moved;
     else if (shown || answer) {
       // The stage moves from the version it held to the author's newest.
       this.host.cardStore.transaction(() =>
@@ -328,6 +329,24 @@ export class CardRelease {
     const released: string[] = [];
     this.releaseWrites(card, "idle", released, false, "shown");
     this.broadcastReleased(released);
+  }
+
+  /**
+   * The captain pressed a button on a version its author has since rewritten
+   * (docs/card-threads.md): the newest comes up now, even under a reply still
+   * waiting on its answer, since no other release would draw it before the
+   * next press. Whether there was a newer one. A reworked merge card held for
+   * its checks keeps its wait and its old drawing.
+   */
+  pressed(cardId: string): boolean {
+    const card = this.cards.get(cardId);
+    if (!card) return false;
+    const { shown } = this.stage.of(card);
+    if (!shown || shown.offerId === card.offerId) return false;
+    const released: string[] = [];
+    this.releaseWrites(card, "idle", released, false, "pressed");
+    this.broadcastReleased(released);
+    return true;
   }
 
   /**

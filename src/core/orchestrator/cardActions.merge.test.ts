@@ -1074,7 +1074,7 @@ describe("ready-card choice admission", () => {
         await tick();
       });
 
-  it("refuses hidden choices before resolution, steer or an effect, then uses the shown revision", async () => {
+  it("refuses hidden choices before resolution, steer or an effect, then refuses a press the newer revision overtook", async () => {
     const crewmate = fakeCrewmate();
     const { supervisor, specs, cardStore, tasks } = setup(crewmate);
     const { taskId } = await supervisor.intake.commission({
@@ -1141,33 +1141,17 @@ describe("ready-card choice admission", () => {
       "This choice is not offered on this card",
     );
     expect(cardStore.chosenAction(id)).toBeUndefined();
-    // A decision-to-note revision also leaves the old shown choice usable.
+    // INF-1110: a press on the shown choice, once a newer version waits,
+    // chooses nothing and brings that version up.
     specs[0]?.onCard?.({
       id,
       title: "Now a note",
       body: "<p>A note.</p><p>Nothing to choose.</p>",
       actions: [],
     });
-    // The action observation is written after the row resolution in one transaction.
-    // Advance logical time on each clock read so equality cannot hide that ordering.
-    let time = Date.now();
-    const clock = vi.spyOn(Date, "now").mockImplementation(() => ++time);
-    let result: ReturnType<CrewSupervisor["cardActions"]["act"]>;
-    let saved: ReturnType<CardService["newestResolutionForTask"]>;
-    try {
-      result = supervisor.cardActions.act(id, "open");
-      saved = supervisor.cards.newestResolutionForTask(taskId);
-    } finally {
-      clock.mockRestore();
-    }
-    expect(result).toEqual({ effect: { kind: "open", target: "settings" } });
-    expect(cardStore.chosenAction(id)).toBe("open");
-    expect(saved?.offer).toMatchObject({
-      title: "Choose a route",
-      body: "<p>Full answer.</p><p>Both routes work.</p>",
-    });
-    // The stored newest revision is a note; recovery must use the dispatched offer.
-    expect(saved?.card.title).toBe("Now a note");
+    expect(() => supervisor.cardActions.act(id, "open")).toThrow("This action changed");
+    expect(cardStore.chosenAction(id)).toBeUndefined();
+    expect(supervisor.cards.shown(id)?.title).toBe("Now a note");
 
     crewmate.finishPrompt();
     await tick();

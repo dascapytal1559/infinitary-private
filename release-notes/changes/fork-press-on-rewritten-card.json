@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "fork-press-on-rewritten-card",
+      "kind": "fix",
+      "title": "A press on a rewritten card",
+      "body": "When a card has a newer version you have not seen, pressing one of its buttons now only brings that version up and says the action changed, so a yes to the old words never counts for the new ones.",
+      "area": "fork",
+      "noPicture": "A fork build's note shows no pictures.",
+      "noDocsSite": "This fork publishes no help site.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

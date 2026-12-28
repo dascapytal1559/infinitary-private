@@ -328,8 +328,7 @@ export class CardActions {
     // A voice's press records as the captain's controls, marked through the
     // voice (`throughFact`), so the saved choice and wakes keep their shape.
     const hand: CardActionSource = source === "voice" ? "chrome" : source;
-    // The version the captain chose from: the stage's, while a revision
-    // waits on its author's close-out.
+    // The stage's version, which is the one pressed while a revision waits.
     const card = this.core.cards.shown(cardId);
     if (!card) return {};
     // A reviewer's question is the builder's to answer once its review closed.
@@ -361,6 +360,12 @@ export class CardActions {
         throw new CardChoiceUnavailableError("action-changed");
       }
       throw new CardChoiceUnavailableError("undeclared");
+    }
+    // Ahead of every effect and record: a yes to the old words must never
+    // read to its author as a yes to the new ones.
+    if (this.core.cards.releases.pressed(card.id)) {
+      this.core.cards.showOpenCard(card.id);
+      throw new CardChoiceUnavailableError("action-changed");
     }
     // A put-off (INF-3846 piece 3) is kept only on the captain's own press,
     // never a body's script; the frame is never offered it (`bridgeActionIds`).
