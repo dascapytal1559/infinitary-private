@@ -9,6 +9,7 @@ import {
   readFileSync,
   realpathSync,
   renameSync,
+  rmSync,
   symlinkSync,
   writeFileSync,
 } from "node:fs";
@@ -86,6 +87,20 @@ function install() {
     program(join(bin, "open"), `echo "$*" >>"${root}/opened"\n${body}`);
   const installed = () => readFileSync(join(installPath, "Contents", "version"), "utf8");
   return { root, bin, installPath, dataDir, builds, run, backup, opens, installed };
+}
+
+/** What an update names the copy it makes at this time. */
+const copyName = (time: number) =>
+  `infinitary.before-go-live-${new Date(time).toISOString().replace(/[-:]|\.\d+/g, "")}`;
+
+/** Has the app at `app` name the commit it was built from, as the script writes it. */
+function builtFrom(app: string, commit: string): void {
+  const resources = join(app, "Contents", "Resources");
+  mkdirSync(resources, { recursive: true });
+  writeFileSync(
+    join(resources, "fork-build.json"),
+    JSON.stringify({ commit, repo: "/repo", installPath: "/Applications/Infinitary.app" }),
+  );
 }
 
 const says = (builds: string) => `echo '{"commit":"${COMMIT}"}' >"${builds}/running.json"`;
@@ -243,50 +258,131 @@ fi`);
       );
     });
 
-    // The captain's ask for more free space: an update keeps the newest three
-    // copies, and for a week one that holds the record.
+    // The captain's choice for more free space: "Keep 2 bundles", with the
+    // records for a week. A Mac held ten apps, since a recent record kept its app.
     it.each([
       {
         when: "in a busy week",
         before: [
-          { days: 10, record: true },
-          { days: 6, record: true },
-          { days: 5, record: false },
-          { days: 3, record: false },
-          { days: 2, record: false },
-          { days: 1, record: false },
+          { days: 10, record: "record" },
+          { days: 6, record: "record" },
+          { days: 5 },
+          // An update cut short leaves the record it set aside under this name.
+          { days: 3, record: "earlier-record" },
+          { days: 2, record: "record" },
+          { days: 1, record: "record" },
         ],
-        stay: [6, 2, 1],
+        apps: [1],
+        records: [6, 3, 2, 1],
       },
       {
         when: "after a quiet week",
-        before: [
-          { days: 20, record: false },
-          { days: 10, record: false },
-          { days: 9, record: false },
-        ],
-        stay: [10, 9],
+        before: [{ days: 20 }, { days: 10 }, { days: 9 }],
+        apps: [9],
+        records: [],
       },
-    ])("leaves the newest three copies and a recent record $when", async ({ before, stay }) => {
+    ])(
+      "leaves the old app in the newest two copies and a record for a week $when",
+      async ({ before, apps, records }) => {
+        const f = install();
+        const now = Date.now();
+        const nameOf = (days: number) => copyName(now - days * 86_400_000);
+        const commitOf = (days: number) => String(days).padStart(40, "c");
+        for (const { days, record } of before) {
+          const copy = join(f.root, "data", nameOf(days));
+          builtFrom(join(copy, "Infinitary.app"), commitOf(days));
+          writeFileSync(join(copy, "NOTE.md"), "# The way back from a go-live\n");
+          if (!record) continue;
+          mkdirSync(join(copy, record));
+          writeFileSync(join(copy, record, "firstmate.db"), `the record ${days} days ago`);
+        }
+        // As a build that did not start leaves it.
+        mkdirSync(join(f.root, "data", nameOf(apps[0] as number), "failed.app"));
+        f.opens(says(f.builds));
+
+        await f.run();
+
+        const data = join(f.root, "data");
+        const holding = (file: string) =>
+          readdirSync(data).filter(
+            (name) => name.includes("before-go-live") && existsSync(join(data, name, file)),
+          );
+        const [made, ...older] = holding("Infinitary.app").sort().reverse();
+        expect(older).toEqual(apps.map(nameOf));
+        expect(readFileSync(join(data, made as string, "NOTE.md"), "utf8")).toContain(COMMIT);
+        expect(holding("failed.app")).toEqual([]);
+        expect(holding("NOTE.md").sort()).toEqual(
+          [...new Set([...records, ...apps])].map(nameOf).concat(made as string),
+        );
+        for (const days of records) {
+          const copy = join(data, nameOf(days));
+          const record = before.find((one) => one.days === days)?.record as string;
+          expect(readFileSync(join(copy, record, "firstmate.db"), "utf8")).toBe(
+            `the record ${days} days ago`,
+          );
+          // The record is a way back only with a build that reads it.
+          if (!apps.includes(days))
+            expect(readFileSync(join(copy, "NOTE.md"), "utf8")).toContain(
+              `fork/go-live.sh --ref ${commitOf(days)}`,
+            );
+        }
+      },
+    );
+
+    // The change's review: a go-live run by hand may be copying the app while
+    // this one cleans up, and its copy has no note yet.
+    it("leaves alone a copy another run is still making", async () => {
       const f = install();
-      const now = Date.now();
-      const nameOf = (days: number) =>
-        `infinitary.before-go-live-${new Date(now - days * 86_400_000).toISOString().replace(/[-:]|\.\d+/g, "")}`;
-      for (const { days, record } of before) {
-        const copy = join(f.root, "data", nameOf(days));
-        mkdirSync(join(copy, "Infinitary.app"), { recursive: true });
-        if (record) mkdirSync(join(copy, "record"));
-      }
+      const theirs = join(f.root, "data", copyName(Date.now() + 3_600_000));
+      builtFrom(join(theirs, "Infinitary.app"), "d".repeat(40));
       f.opens(says(f.builds));
 
       await f.run();
 
-      const left = readdirSync(join(f.root, "data")).filter((name) =>
-        name.includes("before-go-live"),
-      );
-      const [made, ...older] = left.sort().reverse();
-      expect(older.reverse()).toEqual(stay.map(nameOf));
-      expect(readdirSync(join(f.root, "data", made as string))).toContain("Infinitary.app");
+      expect(f.installed()).toBe("new");
+      expect(readdirSync(theirs)).toEqual(["Infinitary.app"]);
+    });
+
+    // The same choice after an update that ended badly: each leaves a copy, of
+    // the app that stayed or of part of it, and the way back is two builds still.
+    it.each([
+      {
+        how: "did not start",
+        fail: (f: ReturnType<typeof install>) => f.opens(""),
+        mend: () => {},
+      },
+      {
+        how: "could not copy the app",
+        fail: (f: ReturnType<typeof install>) =>
+          program(join(f.bin, "cp"), 'for to; do :; done\nmkdir -p "$to/Contents"\nexit 1'),
+        mend: (f: ReturnType<typeof install>) => rmSync(join(f.bin, "cp")),
+      },
+    ])("keeps two different old apps when the update before $how", async ({ how, fail, mend }) => {
+      const f = install();
+      const data = join(f.root, "data");
+      const copies = () => readdirSync(data).filter((name) => name.includes("before-go-live"));
+      const [older, installed] = ["a".repeat(40), "c".repeat(40)];
+      const before = copyName(Date.now() - 86_400_000);
+      builtFrom(join(data, before, "Infinitary.app"), older);
+      writeFileSync(join(data, before, "NOTE.md"), "# The way back from a go-live\n");
+      builtFrom(f.installPath, installed);
+      f.opens(says(f.builds));
+      fail(f);
+      await expect(f.run()).rejects.toThrow(how);
+      const left = copies().find((name) => name !== before) as string;
+      // A name holds whole seconds, and the next update comes later than that.
+      renameSync(join(data, left), join(data, copyName(Date.now() - 3_600_000)));
+
+      mend(f);
+      f.opens(says(f.builds));
+      mkdirSync(join(f.builds, COMMIT, "Infinitary.app"), { recursive: true });
+      await f.run();
+
+      const commits = copies()
+        .sort()
+        .map((name) => join(data, name, "Infinitary.app/Contents/Resources/fork-build.json"))
+        .map((file) => JSON.parse(readFileSync(file, "utf8")).commit);
+      expect(commits).toEqual([older, installed]);
     });
   },
 );
