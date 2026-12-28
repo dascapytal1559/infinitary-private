@@ -104,9 +104,6 @@
   "cards-run": {
     "iphone": 80941
   },
-  "cards-advocate": {
-    "iphone": 90000
-  },
   "cards-end": {
     "iphone": 240000
   },
@@ -123,7 +120,7 @@
     "iphone": 82293
   },
   "cards-reads": {
-    "iphone": 120000
+    "iphone": 210000
   },
   "keyboard-ways-out": {
     "iphone": 73775

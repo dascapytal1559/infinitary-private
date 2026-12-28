@@ -11,7 +11,7 @@ const family = (name: string) => ALL.filter((part) => part.split("-")[0] === nam
 // The parts whose journeys open Settings and read what it draws (scripts/phone-owner-witnesses.ts finds the rest of a
 // page's readers); Settings opens on a press, so its sheet is no part's launch path.
 const SETTINGS = [
-  "join-read", "join-activity", "join-away", "talk-drafts", "cards-advocate", "cards-swipe", "google", "settings-pages",
+  "join-read", "join-activity", "join-away", "talk-drafts", "cards-reads", "cards-swipe", "google", "settings-pages",
   "settings-community", "languages", "sample", "panels", "fold", "take-over", "move-reach", "push", "homes", "tailscale", "talk-compose", "rest", "big-home",
 ];
 const GROUPS: { parts: readonly string[]; files: readonly string[] }[] = [
@@ -332,8 +332,8 @@ const GROUPS: { parts: readonly string[]; files: readonly string[] }[] = [
   // INF-6926: the reveal that keeps a typing text box in view, in a card's body (the body-field part) and in a panel's
   // card on Home.
   { parts: [...family("cards"), ...family("panels"), "body-field"], files: ["ios/Infinitary/InfinitaryApp/PhoneTypingWebView.swift"] },
-  { parts: ["cards-reads", "cards-advocate"], files: ["tests/helpers/phoneCardReads.ts"] },
-  { parts: ["cards-advocate"], files: [
+  { parts: ["cards-reads"], files: [
+    "tests/helpers/phoneCardReads.ts",
     "ios/Infinitary/InfinitaryApp/PhoneAdvocateGuess.swift",
     "ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/ReadOnlySession+AdvocateGuess.swift",
     "tests/helpers/phoneAdvocateGuess.ts",

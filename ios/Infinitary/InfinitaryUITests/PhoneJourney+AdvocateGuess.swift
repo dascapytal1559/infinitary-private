@@ -1,6 +1,6 @@
 import XCTest
 
-/// The cards-advocate part (scripts/phone-test-plan.ts): its test and the steps only it takes.
+/// The advocate's steps of the cards-reads part (PhoneJourney+CardsReads.swift).
 extension PhoneJourney {
     /// The advocate's mark (docs/card-authoring.md, "The advocate's mark"), asked for on the phone as on the Mac behind one
     /// switch in Settings that both share. Data: the test home's real core (tests/helpers/phoneAdvocateGuess.ts), a first
@@ -8,8 +8,7 @@ extension PhoneJourney {
     /// shows the switch off; a guess written while it is off draws nothing; turned on by touch, the computer's saved
     /// switch is on and the guessed option and button carry the mark; a rewritten card loses it; the captain's own pick
     /// against the guess is all that is sent; the answered card still shows its mark; and turned off, it is gone.
-    func testCardAdvocateGuess() async throws {
-        try await launchJoined()
+    func advocateGuess() async throws {
         let fixture = try await home("advocate-card")
         let title = try XCTUnwrap(fixture["title"] as? String)
         XCTAssertTrue(cardHeading(title).waitForPresence(timeout: 10), app.debugDescription)
@@ -43,8 +42,9 @@ extension PhoneJourney {
         waitForAnsweredPhoneForm(in: app)
         tapOnPhone(book)
         XCTAssertTrue(cardHeading(title).waitForAbsence(timeout: 20), app.debugDescription)
-        let state = try await home("advocate-state", method: "GET")
-        let sent = try XCTUnwrap(state["sent"] as? String)
+        let sent = try await readPhoneUntil(20, read: {
+            try await home("advocate-state", method: "GET")["sent"] as? String ?? ""
+        }) { !$0.isEmpty }
         XCTAssertTrue(sent.contains("The pilot boat"), "The captain's pick did not reach the computer: \(sent)")
         XCTAssertFalse(sent.contains("dvocate") || sent.contains("52%"), "The guess went with the answer: \(sent)")
 
@@ -65,14 +65,17 @@ extension PhoneJourney {
         tapOnPhone(appearance)
         let toggle = app.switches["phone-advocate-guess"].firstMatch
         XCTAssertTrue(toggle.waitForPresence(timeout: 10), app.debugDescription)
-        reveal(toggle)
+        revealForProbe(toggle, in: settingsCard)
         XCTAssertEqual(toggle.value as? String, current, "The switch is not as the computer holds it")
         tapOnPhone(toggle)
         XCTAssertEqual(waitForPhonePredicate(NSPredicate(format: "value == %@", value), object: toggle, timeout: 10),
                        .completed, "The switch did not turn")
         picture("advocate-settings-\(value == "1" ? "on" : "off")")
-        let state = try await home("advocate-state", method: "GET")
-        XCTAssertEqual(state["on"] as? Bool, value == "1", "The computer did not save the switch")
+        // The switch shows what was asked for before the computer has saved it.
+        let saved = try await readPhoneUntil(20, read: {
+            try await home("advocate-state", method: "GET")["on"] as? Bool
+        }) { $0 == (value == "1") }
+        XCTAssertEqual(saved, value == "1", "The computer did not save the switch")
         closeComputerDetails()
     }
 }

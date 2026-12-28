@@ -4,7 +4,7 @@ import type { Core } from "@core/index";
 import { clearPhoneCards } from "./phoneCrewCards";
 
 /**
- * The cards-advocate phone part's computer side
+ * The computer side of the cards-reads phone part's advocate steps
  * (ios/Infinitary/InfinitaryUITests/PhoneJourney+AdvocateGuess.swift): a first mate's card on the
  * test home's real core, and the marks file as the program that guesses replaces it, so what the
  * phone draws came through the core's own watch, switch and push.
