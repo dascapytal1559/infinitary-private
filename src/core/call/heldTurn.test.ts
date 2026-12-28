@@ -40,7 +40,7 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-async function call() {
+async function call(longerWait = true, receive?: (pcm: Buffer) => void) {
   const detector = model.detector();
   const streams: { events: VoiceEvents; audio: Buffer[]; closed: boolean }[] = [];
   const results: string[] = [];
@@ -74,8 +74,10 @@ async function call() {
       const stream = { events, audio: [] as Buffer[], closed: false };
       streams.push(stream);
       return {
+        longerWait,
         sendAudio(pcm) {
           stream.audio.push(pcm);
+          receive?.(pcm);
         },
         setCard() {},
         sendText(text) {
@@ -155,19 +157,56 @@ describe("holding a spoken message", () => {
     }
   });
 
+  it.each([
+    // Standard sends no duration. Cover both a shorter cutoff at the
+    // detector's falling edge and one just below the observed 0.9 s.
+    { wait: "Standard", pause: 600 },
+    { wait: "Standard", pause: 800 },
+    { wait: "Longer", pause: REALTIME_LONGER_SILENCE_MS },
+  ])(
+    "does not finish the provider's $wait pause ($pause ms) on the next word after a late press",
+    async ({ wait, pause }) => {
+      // In the recording these pieces are entirely room tone. Count them at
+      // the receiving end, independently of when Silero stops hearing speech.
+      const tone = room.subarray(0, frameBytes * 10);
+      const next = continuation.subarray(frameBytes);
+      let quiet = 0;
+      let taken = false;
+      const { session, send, audio } = await call(wait === "Longer", (pcm) => {
+        if (!tone.includes(pcm)) quiet = 0;
+        else quiet += pcm.length;
+        if (quiet >= (pause * frameBytes) / frameMs) taken = true;
+      });
+      try {
+        await send(start);
+        await send(tone.subarray(0, (pause / frameMs - 1) * frameBytes));
+        session.setHold?.(true);
+        await send(tone);
+        await send(next);
+        expect(taken).toBe(false);
+        expect(audio().includes(next)).toBe(true);
+      } finally {
+        session.close();
+      }
+    },
+  );
+
   it("keeps the word but not a full lead-in after Mute already sent most of a pause", async () => {
     const { session, send, audio } = await call();
     try {
       await send(start);
-      await send(Buffer.alloc(9 * frameBytes));
+      // Leave one piece for the word onset and one for the provider's margin.
+      await send(Buffer.alloc(8 * frameBytes));
       session.setHold?.(true);
       await send(room);
       const onset = room.subarray(0, frameBytes / 5);
       await send(Buffer.concat([onset, continuation]));
       const wire = audio().subarray(start.length);
       const word = wire.indexOf(continuation.subarray(0, frameBytes * 7));
-      expect(word).toBeGreaterThanOrEqual(9 * frameBytes);
-      expect(word).toBeLessThan((REALTIME_LONGER_SILENCE_MS * VOICE_INPUT_RATE * 2) / 1000);
+      expect(word).toBeGreaterThanOrEqual(8 * frameBytes);
+      expect(word + frameBytes).toBeLessThan(
+        (REALTIME_LONGER_SILENCE_MS * VOICE_INPUT_RATE * 2) / 1000,
+      );
     } finally {
       session.close();
     }
@@ -314,6 +353,34 @@ describe("holding a spoken message", () => {
       expect(replay.indexOf(start)).toBe(0);
       expect(replay.lastIndexOf(start)).toBe(0);
       expect(replay.includes(continuation.subarray(0, frameBytes * 7))).toBe(true);
+    } finally {
+      session.close();
+    }
+  });
+
+  it("finishes reconnecting after release even if another replacement fails before the turn is taken", async () => {
+    const { session, send, current, network, ended, audio } = await call();
+    try {
+      await send(start);
+      session.setHold?.(true);
+      network(true);
+      current().events.closed("provider-closed", { code: 1006 });
+      session.setHold?.(false);
+      await vi.advanceTimersByTimeAsync(1_200);
+      expect(ended).toEqual([]);
+      network(false);
+      await vi.advanceTimersByTimeAsync(1_000);
+      const released = Buffer.concat([start, Buffer.alloc(VOICE_INPUT_RATE * 2)]);
+      expect(audio().equals(released)).toBe(true);
+      const previous = current();
+      previous.events.closed("provider-closed", { code: 1006 });
+      await vi.advanceTimersByTimeAsync(5_000);
+      expect(ended).toEqual([]);
+      expect(current() === previous).toBe(false);
+      expect(audio().equals(released)).toBe(true);
+      current().events.taken?.("complete");
+      current().events.closed("provider-closed", { code: 1006 });
+      expect(ended).toEqual(["provider-closed"]);
     } finally {
       session.close();
     }

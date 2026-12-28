@@ -54,6 +54,12 @@ const INPUT_BYTES_MS = (VOICE_INPUT_RATE * 2) / 1_000;
 // A word starting late in a capture piece can take two more pieces to
 // register on the shipped detector, even when each piece lasts 100 ms.
 const LEAD_BYTES = 200 * INPUT_BYTES_MS;
+// Standard leaves the wait to xAI. Allow only half a second of the 0.9 s
+// observed through turn acceptance, which also includes network time.
+const STANDARD_PAUSE_BUDGET_MS = 500;
+// Silero still heard speech in the first five 100 ms pieces of room tone
+// after the reading. Mute's zeros, by contrast, are known from the first byte.
+const DETECTOR_TAIL_BYTES = 500 * INPUT_BYTES_MS;
 const HOLD_BYTES = HOLD_MS * INPUT_BYTES_MS;
 /** The most of one turn a move sends again: a minute of speech. */
 const TURN_BYTES = VOICE_INPUT_RATE * 2 * 60;
@@ -180,7 +186,8 @@ export async function openQuietVoice(input: {
   /** All the person's audio the call has had, in bytes. */
   let heardBytes = 0;
   /**
-   * The person's turn the provider has not taken yet, as sent: from `HOLD_MS`
+   * The person's turn the provider has not taken yet, with lead-ins each
+   * receiving session trims to fit its own pause: from `HOLD_MS`
    * before its first word until the provider takes it. Without Hold an answer
    * or `takeMs` of quiet also settles it. A held turn survives both and goes
    * to the next session if this one closes before the provider takes it.
@@ -192,6 +199,9 @@ export async function openQuietVoice(input: {
   let releaseAt: number | undefined;
   let reading = 0;
   const lead: Buffer[] = [];
+  // The destination's wait is known only when the session opens. A replay
+  // may also go to a session with a different wait from the first one.
+  const leadCost = new WeakMap<Buffer, number>();
   let forwardedQuietBytes = 0;
   let pendingAudio = 0;
   let reconnects = 0;
@@ -225,8 +235,15 @@ export async function openQuietVoice(input: {
 
   const put = (to: VoiceSession | undefined, piece: Piece) => {
     if (!to) return;
-    if (piece.kind === "audio") to.sendAudio(piece.pcm);
-    else if (piece.kind === "card") to.setCard(piece.note, piece.cards);
+    if (piece.kind === "audio") {
+      const cost = leadCost.get(piece.pcm);
+      if (cost === undefined) to.sendAudio(piece.pcm);
+      else {
+        const pause = to.longerWait ? REALTIME_LONGER_SILENCE_MS : STANDARD_PAUSE_BUDGET_MS;
+        const room = pause * INPUT_BYTES_MS - cost;
+        if (room > 0) to.sendAudio(piece.pcm.subarray(-room));
+      }
+    } else if (piece.kind === "card") to.setCard(piece.note, piece.cards);
     else if (piece.kind === "text") to.sendText?.(piece.text);
     else if (piece.kind === "earlier") to.tellEarlier(piece.request, piece.result, piece.speak);
     else {
@@ -316,7 +333,7 @@ export async function openQuietVoice(input: {
       usage: (usage) => events.usage(usage),
       closed: (how, detail) => {
         if (!live()) return;
-        if (holding && (how === "failed" || detail?.code === 1006)) {
+        if ((holding || heldTurn) && (how === "failed" || detail?.code === 1006)) {
           sleep(turnSpeaks);
           held = turn;
           reopen("move", true);
@@ -389,7 +406,7 @@ export async function openQuietVoice(input: {
     const reconnect = (detail?: VoiceClosedDetail) => {
       if (done) return;
       const delay = RECONNECT_MS[reconnects++];
-      if (!holding || delay === undefined) finish("failed", detail);
+      if ((!holding && !heldTurn) || delay === undefined) finish("failed", detail);
       else if (delay === 0) connect();
       else retry = { at: Date.now() + delay, run: connect };
     };
@@ -543,12 +560,13 @@ export async function openQuietVoice(input: {
         if (speech) {
           if (holding || releaseAt !== undefined) heldTurn = true;
           if (filtering) {
-            // A word can begin in the previous piece. Keep its end without
-            // completing the provider's pause, leaving one whole ms to spare.
-            const room = RELEASE_QUIET.length - forwardedQuietBytes - INPUT_BYTES_MS;
-            if (lead.length && room > 0)
-              forward(Buffer.concat(lead).subarray(-Math.min(LEAD_BYTES, room)));
-            lead.length = 0;
+            if (lead.length) {
+              // Leave a whole capture piece to spare before the provider's pause.
+              const onset = Buffer.concat(lead).subarray(-LEAD_BYTES);
+              leadCost.set(onset, forwardedQuietBytes + Math.max(pcm.length, 100 * INPUT_BYTES_MS));
+              forward(onset);
+              lead.length = 0;
+            }
             forward(pcm);
             if (!holding) releaseAt = undefined;
           }
@@ -562,7 +580,12 @@ export async function openQuietVoice(input: {
           } else lead.length = 0;
         }
         if (speech && !silent) forwardedQuietBytes = 0;
-        else if (!filtering && turnSpeaks) forwardedQuietBytes += pcm.length;
+        else if (turnSpeaks) {
+          // Even when the first quiet piece is withheld, the detector's
+          // trailing speech pieces went out before it.
+          if (!silent && !forwardedQuietBytes) forwardedQuietBytes = DETECTOR_TAIL_BYTES;
+          if (!filtering) forwardedQuietBytes += pcm.length;
+        }
         if (speech !== speaking) {
           speaking = speech;
           events.speaking?.(speech);

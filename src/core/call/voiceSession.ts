@@ -181,6 +181,8 @@ export const RETOLD_BYTES = 8_000;
 export type VoiceUsage = { input?: number; output?: number; reasoning?: number };
 
 export type VoiceSession = {
+  /** The wait accepted by this session, not a preference that may have been refused or changed. */
+  longerWait?: boolean;
   /** A piece of the captain's speech: 16 kHz 16-bit mono. */
   sendAudio(pcm: Buffer): void;
   /** Only a voice that waits across a gap in its input can hold an unfinished message. */
@@ -794,6 +796,7 @@ export async function openRealtimeVoice(input: {
     input.events.closed("failed", { error: error.message });
   });
   return {
+    ...(fields?.longerWait ? { longerWait: true } : {}),
     sendAudio(pcm) {
       const heard = faster ? faster(pcm) : pcm;
       if (heard.length > 0)

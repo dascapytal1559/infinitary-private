@@ -15,10 +15,11 @@ The home lists `fork-call-hold` and offers `canHold` in the start answer only to
 Without it there is no button or `inf:call:hold` request.
 
 `quietSession.ts` sends ordinary calls' pieces immediately, before speech detection, with the provider's own wait unchanged.
-During Hold, speech goes with a short lead-in, but not the quiet between words or Mute's silent tail.
+During Hold, speech goes without the quiet between words or Mute's silent tail.
+The call shortens or skips the lead-in when the quiet already sent, including the detector's tail, leaves less than a capture piece to spare at the session's wait.
 The first pause after release is measured locally so silence already sent cannot shorten it, even when the microphone stays muted.
 `QUIET_TURN_MS` and `TAKE_MS` do not settle a held turn.
 The session can still sleep after 30 seconds; a replacement after sleep, a move or a broken provider socket gets up to ten minutes of the unfinished turn in order.
-A broken connection during Hold gets a bounded run of reconnect attempts with increasing waits, even if replacement sockets keep opening and breaking.
+A broken connection during Hold gets a bounded run of reconnect attempts with increasing waits, even across release until the voice takes the turn.
 An answer already playing continues unless speech interrupts it.
 Results and notes that would ask for a new reply wait for the held turn to go, or for release with nothing said.
