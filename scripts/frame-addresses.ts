@@ -63,6 +63,21 @@ export const NOT_FRAME_ADDRESSES: ReadonlyArray<{ file: string; loads: string; w
     loads: "src",
     why: "decodes a data: copy the core read, since a drawing surface refuses the scheme's copy",
   },
+  {
+    file: `${WINDOW}/app/ProjectIcon.tsx`,
+    loads: "read.picture",
+    why: "a data: copy of a project's icon the core read",
+  },
+  {
+    file: `${WINDOW}/settings/ForkTab.tsx`,
+    loads: "src",
+    why: "a picture the build bundles with the window's own files",
+  },
+  {
+    file: `${WINDOW}/settings/RunbookFiles.tsx`,
+    loads: "shown.src",
+    why: "a data: copy of a runbook's picture the window made from its bytes",
+  },
 ];
 
 export type Skip = { file: string; line: number; site: string };
