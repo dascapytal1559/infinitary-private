@@ -49,6 +49,7 @@
   "panelChangeIntegrationSettings": "연동 설정",
   "panelChangeKeptJobCheck": "유지 중인 작업 확인",
   "panelChangeLanguage": "언어",
+  "panelChangeLiveVoiceSound": "통화 음성 보관",
   "panelChangeLiveVoiceStyle": "통화가 들리는 방식",
   "panelChangeModelPins": "작업 종류별 모델",
   "panelChangeModelsCheck": "새 모델 확인",
