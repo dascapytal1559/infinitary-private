@@ -197,6 +197,18 @@
     {
       "reason": "The iPhone and iPad record still says a step's run is out in a terminal; upstream's Android app does not, and the fork leaves it as upstream has it.",
       "phrases": ["taskStatusStepOpenInTerminal", "taskStatusStepRunningAsAdministrator"]
+    },
+    {
+      "reason": "The fork's Advocate's guess, its switch in Appearance with the line a refused save shows and its mark on a card, is built for the iPhone and iPad only (FORK.md, Advocate's guess); the fork leaves upstream's Android app as upstream has it.",
+      "phrases": [
+        "cardAdvocateMark",
+        "cardAdvocateMarkNotSure",
+        "cardAdvocateMarkNotSurePercent",
+        "cardAdvocateMarkPercent",
+        "settingsAppearanceAdvocateGuess",
+        "settingsAppearanceAdvocateGuessDescription",
+        "settingsSaveFailed"
+      ]
     }
   ],
   "android": [

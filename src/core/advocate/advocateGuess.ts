@@ -25,8 +25,8 @@ export class AdvocateGuess {
   private watcher: FolderWatcher | undefined;
   private marks: AdvocateMark[] = [];
   private disposed = false;
-  /** Reads end out of order; only the newest may stand. */
-  private reads = 0;
+  /** Reads end out of order; only the newest may stand, and each earlier one waits for it. */
+  private newest: Promise<AdvocateMark[]> = Promise.resolve([]);
 
   constructor(private readonly deps: AdvocateGuessDeps) {}
 
@@ -44,7 +44,7 @@ export class AdvocateGuess {
       await this.follow();
       await this.read();
     } else {
-      this.reads += 1;
+      this.newest = Promise.resolve([]);
       this.marks = [];
       this.unfollow();
     }
@@ -102,17 +102,23 @@ export class AdvocateGuess {
    * folder's watch speaks, which then finds nothing new to tell the others.
    */
   private async refresh(): Promise<void> {
-    const before = JSON.stringify(this.marks);
-    await this.read();
-    if (this.disposed || !this.on() || JSON.stringify(this.marks) === before) return;
+    const changed = await this.read();
+    if (this.disposed || !this.on() || !changed) return;
     this.deps.changed(this.now());
   }
 
-  private async read(): Promise<void> {
-    this.reads += 1;
-    const mine = this.reads;
-    const marks = await marksIn(this.deps.file);
-    if (mine === this.reads) this.marks = marks;
+  /** Whether this read is the one that brought new marks: of reads that overlap, one says so. */
+  private async read(): Promise<boolean> {
+    let reading = marksIn(this.deps.file);
+    this.newest = reading;
+    let marks = await reading;
+    while (reading !== this.newest) {
+      reading = this.newest;
+      marks = await reading;
+    }
+    if (JSON.stringify(marks) === JSON.stringify(this.marks)) return false;
+    this.marks = marks;
+    return true;
   }
 }
 

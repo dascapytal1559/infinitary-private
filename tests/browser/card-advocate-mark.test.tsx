@@ -1,21 +1,25 @@
 import type { AdvocateMark } from "@shared/advocateGuess";
-import type { CardAction } from "@shared/cards";
+import type { CardAction, PastCard } from "@shared/cards";
 import { beforeAll, beforeEach, expect, test } from "vitest";
-import { page, userEvent } from "vitest/browser";
+import { commands, page, userEvent } from "vitest/browser";
 import { type FakeBridge, fakeBridge } from "./bridge";
 import { draftStandIn, seededHome, subscribed } from "./freshHome";
-import { bodyDrawn, inCardBody, shownEntry, stageAtRest } from "./stack";
+import { bodyDrawn, inCardBody, inShown, shownEntry, stageAtRest } from "./stack";
 import { openSize, openWindow } from "./window";
 
 /**
  * The advocate's mark (docs/card-authoring.md, "The advocate's mark"), as the approved preview of
  * it settled: every guessed choice gets one mark, the percent shows once, a guess that lands late
  * moves nothing, only the exact version guessed is marked, and a mark never picks, fills in or
- * sends anything.
+ * sends anything. A mark's words show in the app's label on the pointer's rest and on the
+ * keyboard's focus alike (docs/keyboard.md, "Facts shown on rest").
  */
 
 const CARD_ID = "card-advocate-mark";
 const TITLE = "Plan the search page's first release";
+const PAST_ID = "card-advocate-mark-past";
+const PAST_OFFER_ID = "of_7q1x8b";
+const PAST_TITLE = "Plan the search page's second release";
 const ACTIONS: CardAction[] = [
   { id: "later", label: "Later", declines: true },
   { id: "go", label: "Build", default: true },
@@ -53,12 +57,16 @@ let offerId: string;
 
 // A page holds one window, so the tests share it and each begins from the switch on with no guess.
 beforeAll(async () => {
-  const home = subscribed(await seededHome({ title: TITLE, body: BODY, actions: ACTIONS }));
+  const home = subscribed(
+    await seededHome({ title: TITLE, pastTitle: PAST_TITLE, body: BODY, actions: ACTIONS }),
+  );
   const listed = home["inf:cards:list"];
   const listedOffer = Array.isArray(listed) ? listed[0]?.offerId : undefined;
   if (!listedOffer) throw new Error("The seeded card has no version");
   offerId = listedOffer;
   bridge = fakeBridge(home);
+  const past = home["inf:cards:past"] as (cardId: string) => PastCard;
+  bridge.answer("inf:cards:past", (cardId) => ({ ...past(cardId), offerId: PAST_OFFER_ID }));
   bridge.answer("inf:cards:seen-update", { ok: true });
   bridge.answer("inf:cards:draft", draftStandIn([]).change);
   bridge.answer("inf:cards:act", { refusal: "Held for the test." });
@@ -100,13 +108,24 @@ const drawn = () =>
     }),
   );
 
-/** Each mark drawn on a footer button: whether that is the approving one, its percent and what it reads out. */
+/** Each mark drawn on a footer button: whether that is the approving one, its percent and what the button says of it. */
 const buttonMarks = () =>
   [...(shownEntry()?.querySelectorAll("[data-advocate-mark]") ?? [])].map((mark) => [
     mark.closest("button")?.hasAttribute("data-card-action-default"),
     mark.textContent,
-    mark.getAttribute("aria-label"),
+    mark.closest("button")?.getAttribute("aria-description"),
   ]);
+
+/** The words of the label showing in the window, or null. */
+const windowLabel = () =>
+  document.querySelector<HTMLElement>("[data-icon-label]:not([hidden])")?.textContent ?? null;
+
+/** The words of the label showing in the body of the card titled `title`, or null. */
+const bodyLabel = (title: string) =>
+  inCardBody(title, () => {
+    const label = document.querySelector("[data-inf-advocate-label]:not([hidden])");
+    return label && getComputedStyle(label, "::before").content.replaceAll('"', "");
+  });
 
 /** Where every part of the body and every footer button stands. */
 const places = async () => [
@@ -194,4 +213,77 @@ test("a guess picks nothing, starts no draft and leaves the sent answer the capt
   const { answers } = sent as { answers: { name: string; values: string[] }[] };
   expect(answers.find((answer) => answer.name === "scope")?.values).toEqual(["titles"]);
   expect(JSON.stringify(sent)).not.toMatch(/advocate|86/i);
+});
+
+test("a mark's words show on the pointer's rest and on the keyboard's focus, and Esc lets only them go", async () => {
+  guess({ offerId });
+  await expect.poll(async () => (await drawn()).length).toBe(4);
+  const button = inShown("[data-card-action-default]");
+
+  // The mouse may stand on the button since the test before.
+  await commands.parkMouse();
+  await userEvent.hover(button);
+  await expect.poll(windowLabel).toBe("Your advocate's guess");
+  await commands.mousePathInFrame(
+    { title: `${TITLE} body` },
+    'label:has([value="both"]) [data-inf-advocate]',
+    [{ x: 0.1, y: 0.5 }],
+  );
+  await expect.poll(() => bodyLabel(TITLE)).toBe("Your advocate's guess, 86% sure");
+  expect(windowLabel()).toBeNull();
+  await commands.parkMouse();
+  await expect.poll(() => bodyLabel(TITLE)).toBeNull();
+
+  // Tab goes from one question's choices to the next, then to the select.
+  await inCardBody(TITLE, () => {
+    (document.querySelector('input[value="recent"]') as HTMLInputElement).focus();
+  });
+  await userEvent.keyboard("{Shift>}{Tab}{/Shift}");
+  await expect.poll(() => bodyLabel(TITLE)).toBe("Your advocate's guess");
+  await userEvent.keyboard("{Escape}");
+  await expect.poll(() => bodyLabel(TITLE)).toBeNull();
+  expect(
+    await inCardBody(TITLE, () => [
+      document.hasFocus(),
+      (document.activeElement as HTMLInputElement).value,
+    ]),
+  ).toEqual([true, "saved"]);
+
+  // With nothing showing, Esc leaves the body for its card as it always does.
+  await userEvent.keyboard("{Escape}");
+  await expect.poll(() => inCardBody(TITLE, () => document.hasFocus())).toBe(false);
+  while (document.activeElement !== button) await userEvent.keyboard("{Tab}");
+  await expect.poll(windowLabel).toBe("Your advocate's guess");
+});
+
+test("an answered card's marks are Tab stops that say their words, since its choices no longer are", async () => {
+  const { useShellStore } = await import("../../src/renderer/src/app/store");
+  useShellStore.getState().openPastCard(PAST_ID);
+  await expect.element(page.getByRole("region", { name: PAST_TITLE, exact: true })).toBeVisible();
+  await stageAtRest();
+  await bodyDrawn(PAST_TITLE);
+  bridge.push("inf:advocate-guess", {
+    on: true,
+    marks: [{ cardId: PAST_ID, offerId: PAST_OFFER_ID, ...GUESS }],
+  });
+  const stops = () =>
+    inCardBody(PAST_TITLE, () => [
+      ...[...document.querySelectorAll<HTMLElement>("body *")]
+        .filter((part) => part.tabIndex === 0 && !part.matches(":disabled"))
+        .map((part) => part.getAttribute("aria-label")),
+    ]);
+  await expect
+    .poll(stops)
+    .toEqual([
+      "Your advocate's guess, 86% sure",
+      "Your advocate's guess",
+      "Your advocate's guess",
+      "The small server. Your advocate's guess",
+    ]);
+  const button = inShown('[data-past-action="go"]');
+  button.focus();
+  await userEvent.keyboard("{Shift>}{Tab}{/Shift}{Tab}");
+  expect(document.activeElement).toBe(button);
+  await expect.poll(windowLabel).toBe("Your advocate's guess");
+  expect(button.getAttribute("aria-disabled")).toBe("true");
 });

@@ -94,10 +94,13 @@ test("the advocate's guess shows behind its switch, on the version it was made f
     await turnSwitch(page, true);
     expect(savedSwitch(userDataDir)).toBe("true");
     await expect(inRows).toHaveCount(2);
-    await expect(inRows.first()).toHaveAttribute("title", "Your advocate's guess, 86% sure");
+    await expect(inRows.first()).toHaveAttribute("aria-label", "Your advocate's guess, 86% sure");
     await expect(frame.locator("label [data-inf-advocate-percent]")).toHaveCount(1);
     await expect(onChart).toHaveCount(1);
-    await expect(onButton).toHaveAttribute("title", "Your advocate's guess");
+    await expect(onButton).toHaveCount(1);
+    await expect(
+      shownEntry(page).locator("button", { hasText: "Approve and build" }),
+    ).toHaveAccessibleDescription("Your advocate's guess");
 
     // The first mate rewrites the card: the guess was made for the version before, so it goes.
     const shown = await put(2);
@@ -133,7 +136,10 @@ test("the advocate's guess shows behind its switch, on the version it was made f
     ];
     const before = await boxes();
     writeMarks(userDataDir, [mark(older), mark(shown, { percent: 52, not_sure: true })]);
-    await expect(inRows.first()).toHaveAttribute("title", "Your advocate's guess, 52%, not sure");
+    await expect(inRows.first()).toHaveAttribute(
+      "aria-label",
+      "Your advocate's guess, 52%, not sure",
+    );
     await expect(onButton).toHaveAttribute("data-advocate-mark", "not-sure");
     expect(await boxes()).toEqual(before);
 
@@ -169,7 +175,7 @@ test("the advocate's guess shows behind its switch, on the version it was made f
     await expect(past).toBeVisible();
     await expect(bodyIn(past).locator('input[value="titles"]')).toBeChecked();
     const pastMark = bodyIn(past).locator('label:has(input[value="both"]) [data-inf-advocate]');
-    await expect(pastMark).toHaveAttribute("title", "Your advocate's guess, 52%, not sure");
+    await expect(pastMark).toHaveAttribute("aria-label", "Your advocate's guess, 52%, not sure");
     await expect(onButton).toHaveCount(1);
     await turnSwitch(page, false);
     expect(savedSwitch(userDataDir)).toBeUndefined();

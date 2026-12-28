@@ -1,3 +1,6 @@
+/** The mark's own pink in each mode, in no color theme's tokens, so it never reads as one of the app's own states. */
+export const ADVOCATE_COLORS = { dark: "#ff8fc8", light: "#b8297a" } as const;
+
 /**
  * Trusted bridge code that draws the advocate's mark on the choices a card body offers
  * (docs/card-authoring.md, "The advocate's mark"), spliced into `FRAME_FORM_SCRIPT`
@@ -16,7 +19,10 @@ export const FRAME_ADVOCATE_SCRIPT = `  // While the switch is on every choice k
     };
     if (!form.on) return;
     tagRecommendations();
-    // A mark is the app's own drawing, so it counts as no change of the card and no act of the captain's.
+    ownDrawing();
+  }
+  // A mark and its label are the app's own drawing, so they count as no change of the card and no act of the captain's.
+  function ownDrawing() {
     sizeWatch.takeRecords();
     resize();
   }
@@ -41,8 +47,78 @@ export const FRAME_ADVOCATE_SCRIPT = `  // While the switch is on every choice k
     parent.insertBefore(slot, before || null);
     return slot;
   }
+  // The app's label for a mark's words on rest (docs/keyboard.md, "Facts shown on rest"), drawn in this page, which the
+  // window's own label cannot reach. It stands outside the body, so no reading of the card's words holds it.
+  var advocateLabel = { node: null, at: null, say: "", wait: 0, goneAt: -Infinity };
+  // Each mark's control, whose focus shows the mark's label.
+  var advocateOwners = new WeakMap();
+  function showAdvocateLabel() {
+    var slot = advocateLabel.at;
+    var node = advocateLabel.node;
+    if (!node) {
+      node = advocateLabel.node = document.createElement("div");
+      node.setAttribute("aria-hidden", "true");
+      document.documentElement.appendChild(node);
+    }
+    node.setAttribute("data-inf-advocate-label", advocateLabel.say);
+    node.hidden = false;
+    var box = slot.getBoundingClientRect();
+    var left = Math.min(document.documentElement.clientWidth - 8 - node.offsetWidth, (box.left + box.right - node.offsetWidth) / 2);
+    var top = box.bottom + 6;
+    if (top + node.offsetHeight > window.innerHeight - 8) top = box.top - 6 - node.offsetHeight;
+    node.style.left = Math.round(Math.max(8, left)) + "px";
+    node.style.top = Math.round(Math.max(8, top)) + "px";
+    ownDrawing();
+  }
+  function restAdvocate(slot) {
+    // A label showing, or gone under 400 ms ago, moves over at once, as the window's does (LABEL_RECENT_MS).
+    var recent = leaveAdvocate() || performance.now() - advocateLabel.goneAt < 400;
+    advocateLabel.at = slot;
+    advocateLabel.say = slot.getAttribute("aria-label");
+    if (recent) showAdvocateLabel();
+    else advocateLabel.wait = setTimeout(showAdvocateLabel, parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--delay-label")) || 0);
+  }
+  function leaveAdvocate() {
+    clearTimeout(advocateLabel.wait);
+    advocateLabel.at = null;
+    if (!advocateLabel.node || advocateLabel.node.hidden) return false;
+    advocateLabel.node.hidden = true;
+    advocateLabel.goneAt = performance.now();
+    ownDrawing();
+    return true;
+  }
+  function advocateMarkUnder(target) {
+    return target && target.closest ? target.closest("[data-inf-advocate]") : null;
+  }
+  // A charted option's own row is out of view, so its mark on the chart speaks for it.
+  function advocateMarkOf(control) {
+    return Array.from(document.querySelectorAll("[data-inf-advocate]")).find(function (slot) {
+      return slot === control || (advocateOwners.get(slot) === control && !slot.closest("[data-inf-tradeoff-charted]"));
+    });
+  }
+  document.addEventListener("pointerover", function (event) {
+    var slot = advocateMarkUnder(event.target);
+    if (slot && event.pointerType === "mouse" && slot !== advocateLabel.at) restAdvocate(slot);
+  });
+  document.addEventListener("pointerout", function (event) {
+    if (advocateLabel.at && advocateMarkUnder(event.target) === advocateLabel.at) leaveAdvocate();
+  });
+  document.addEventListener("focusin", function (event) {
+    var slot = event.target.matches(":focus-visible") && advocateMarkOf(event.target);
+    if (slot) restAdvocate(slot);
+  });
+  document.addEventListener("focusout", function (event) {
+    if (advocateLabel.at && advocateMarkOf(event.target) === advocateLabel.at) leaveAdvocate();
+  });
+  document.addEventListener("keydown", function (event) {
+    // The Esc that lets the label go does nothing else.
+    if (leaveAdvocate() && event.key === "Escape") quieted = event;
+  }, true);
+  document.addEventListener("pointerdown", leaveAdvocate, true);
+  document.addEventListener("scroll", leaveAdvocate, true);
+  window.addEventListener("blur", leaveAdvocate);
   // The percent is for the whole card, so only the first mark carries it.
-  function drawAdvocateMark(slot, guessed, first, option) {
+  function drawAdvocateMark(slot, control, guessed, first, option) {
     var mark = advocate.mark;
     var say = guessed ? (option ? option + ". " : "") + (first ? mark.say : mark.sayAlone) : null;
     var changed = slot.getAttribute("aria-label") !== say;
@@ -50,7 +126,9 @@ export const FRAME_ADVOCATE_SCRIPT = `  // While the switch is on every choice k
     setOrDrop(slot, "data-inf-advocate-percent", guessed && first ? mark.percent + "%" : null);
     setOrDrop(slot, "role", guessed ? "img" : null);
     setOrDrop(slot, "aria-label", say);
-    setOrDrop(slot, "title", say);
+    // A past card's controls are disabled, so there the mark is a Tab stop of its own.
+    setOrDrop(slot, "tabindex", guessed && form.locked && !slot.closest("[data-inf-tradeoff-charted]") ? "0" : null);
+    advocateOwners.set(slot, control);
     return changed;
   }
   function drawAdvocate() {
@@ -70,8 +148,10 @@ export const FRAME_ADVOCATE_SCRIPT = `  // While the switch is on every choice k
       var tags = words.querySelector("[data-inf-tradeoff-tags]");
       var slot = tags ? advocateSlot(tags) : advocateSlot(words, words.querySelector("[data-inf-tradeoff-description]"));
       var twin = Array.from(control.labels || []).map(function (owner) { return owner.querySelector("[data-inf-advocate-room]"); }).find(Boolean);
-      drawAdvocateMark(slot, advocateGuesses(control, control.value), Boolean(twin && twin.hasAttribute("data-inf-advocate-percent")));
+      drawAdvocateMark(slot, control, advocateGuesses(control, control.value), Boolean(twin && twin.hasAttribute("data-inf-advocate-percent")));
     });
+    var at = advocateLabel.at;
+    if (at && (!at.isConnected || at.getAttribute("aria-label") !== advocateLabel.say)) leaveAdvocate();
   }
   function dropAdvocate(owner) {
     var slot = owner.querySelector("[data-inf-advocate-room]");
@@ -88,7 +168,7 @@ export const FRAME_ADVOCATE_SCRIPT = `  // While the switch is on every choice k
         if (dropAdvocate(tags)) rename(control);
         return;
       }
-      if (drawAdvocateMark(advocateSlot(tags), guessed, first)) rename(control);
+      if (drawAdvocateMark(advocateSlot(tags), control, guessed, first)) rename(control);
       drawn = drawn || guessed;
     });
     return drawn;
@@ -112,7 +192,7 @@ export const FRAME_ADVOCATE_SCRIPT = `  // While the switch is on every choice k
     }
     var options = Array.from(select.options).filter(function (option) { return !isWriteIn(option) && advocateGuesses(select, option.value); });
     var said = options.map(words).join(", ");
-    drawAdvocateMark(advocateSlot(line), options.length > 0, first, said);
+    drawAdvocateMark(advocateSlot(line), select, options.length > 0, first, said);
     setOrDrop(line, "data-inf-advocate-option", said || null);
     return options.length > 0;
   }`;

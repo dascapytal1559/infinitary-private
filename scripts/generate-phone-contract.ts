@@ -324,7 +324,8 @@ try {
   const crewSpotlightChange = "crew-spotlight";
   if (!existsSync(join(REPO_ROOT, `src/shared/contract-changes/${crewSpotlightChange}.md`))) throw new Error(`No contract change ${crewSpotlightChange}`);
   // The phone lists it, so its home sends a past card's version, and offers the switch once its home lists it too.
-  const { ADVOCATE_GUESS_CHANGE, ADVOCATE_COLORS } = await runner.import<typeof import("../src/shared/advocateGuess.ts")>(join(REPO_ROOT, "src/shared/advocateGuess.ts"));
+  const { ADVOCATE_GUESS_CHANGE } = await runner.import<typeof import("../src/shared/advocateGuess.ts")>(join(REPO_ROOT, "src/shared/advocateGuess.ts"));
+  const { ADVOCATE_COLORS } = await runner.import<typeof import("../src/shared/plugins/frameAdvocateScript.ts")>(join(REPO_ROOT, "src/shared/plugins/frameAdvocateScript.ts"));
   const advocateGuessPush = "inf:advocate-guess";
   if (!contract.pushes[advocateGuessPush]) throw new Error(`The home pushes no ${advocateGuessPush}`);
   const automationSeveralTimesChange = "automation-several-times";

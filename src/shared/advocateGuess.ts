@@ -13,9 +13,6 @@ export const ADVOCATE_GUESS_CHANGE = "advocate-guess";
 /** The most the marks file may hold; a larger one draws nothing. */
 export const ADVOCATE_MARKS_MAX_BYTES = 1_000_000;
 
-/** The mark's own pink in each mode, in no color theme's tokens, so it never reads as one of the app's own states. */
-export const ADVOCATE_COLORS = { dark: "#ff8fc8", light: "#b8297a" } as const;
-
 export const advocateMarkSchema = z.object({
   cardId: z.string(),
   /** The exact version guessed: another version of the same card draws nothing. */

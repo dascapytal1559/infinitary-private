@@ -2308,7 +2308,8 @@ The mark only shows a guess: it never presses, picks, fills in, reorders or hold
   and on a line under a select with the guessed option's words.
   On a footer button it lies over the top corner (`AdvocateButtonMark`; `PhoneAdvocateButtonMark` on the iPhone).
   Every guessed option has its own mark, while the percent, which is for the whole card, shows once: on the first guessed option, or on the button when the body has none.
-  It reads out in words, which are its tooltip on a computer.
+  It reads out in words, which the app's label shows on a computer, on the pointer's rest and on the keyboard's focus of the choice or button that holds it (`docs/keyboard.md`, "Facts shown on rest").
+  On a past card, whose choices take no focus, each mark is a Tab stop of its own, and a guessed button is marked off rather than disabled.
 - **Its room.**
   While the switch is on, every named option keeps the mark's room, guessed or not, so a guess that arrives late moves nothing.
   Write-in rows and a preview's staged settings keep none, since they are never guessed.
@@ -2318,6 +2319,7 @@ The mark only shows a guess: it never presses, picks, fills in, reorders or hold
 `src/core/advocate/advocateMarks.test.ts` holds the switch,
 the file and the exact version,
 `tests/browser/card-advocate-mark.test.tsx` the drawing,
+the words on rest,
 the kept room and the unchanged answer,
 and `tests/e2e/advocate-guess.spec.ts` the whole path in the running app.
 

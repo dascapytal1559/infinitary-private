@@ -18,7 +18,7 @@ import { useCutWords } from "../design/core/overflowTitle";
 import { TaskPriorityMark } from "../design/core/TaskPriorityMark";
 import { PhoneRisk } from "../phone/PhoneRisk";
 import { usePhoneLayout } from "../phone/phoneLayout";
-import { AdvocateButtonMark, advocateCorner } from "./AdvocateButtonMark";
+import { AdvocateButtonMark, advocateCorner, advocateNote } from "./AdvocateButtonMark";
 import { NoteAnchor } from "./AnnotationControls";
 import { useCardAdvocate } from "./advocateGuessView";
 import { afterMergeParts } from "./afterMergeStrip";
@@ -373,11 +373,16 @@ export function PastCardColumn({
           ? footerGroups(past.actions).map((group, index, all) => {
               const buttons = group.actions.map((action) => {
                 const chosen = past.ending.how === "chose" && past.ending.actionId === action.id;
+                const guess = advocateNote(undefined, advocate.mark, action.id);
                 return (
                   <Button
                     key={action.id}
                     variant="secondary"
-                    disabled
+                    // Marked off rather than disabled where it holds a guess, so the keyboard
+                    // reaches the mark's words (docs/keyboard.md, "Facts shown on rest").
+                    disabled={guess === undefined}
+                    off={guess !== undefined}
+                    note={guess}
                     data-past-action={action.id}
                     data-past-chosen={chosen ? "" : undefined}
                     style={{

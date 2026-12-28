@@ -389,19 +389,19 @@ const clickInFrame: BrowserCommand<
 
 /**
  * Where each point, given as shares of the box of the element `selector`
- * finds in the frame named `frame`, sits on the test's page;
+ * finds in the frame `frameOf` finds, sits on the test's page;
  * a share outside 0 to 1 lies beside the element.
  */
 async function pointsOnPage(
   page: Page,
-  frame: string,
+  frame: string | { title: string },
   selector: string,
   points: { x: number; y: number }[],
 ) {
   const target = (await frameOf(page, frame)).locator(selector).first();
   await target.scrollIntoViewIfNeeded();
   const box = await target.boundingBox();
-  if (!box) throw new Error(`${selector} in ${frame} is not drawn`);
+  if (!box) throw new Error(`${selector} in ${JSON.stringify(frame)} is not drawn`);
   return points.map((at) => ({ x: box.x + box.width * at.x, y: box.y + box.height * at.y }));
 }
 
@@ -412,7 +412,12 @@ async function pointsOnPage(
  * pair is (INF-16998).
  */
 const mousePathInFrame: BrowserCommand<
-  [frame: string, selector: string, points: { x: number; y: number }[], pressed?: boolean]
+  [
+    frame: string | { title: string },
+    selector: string,
+    points: { x: number; y: number }[],
+    pressed?: boolean,
+  ]
 > = async ({ page }, frame, selector, points, pressed) => {
   const path = await pointsOnPage(page, frame, selector, points);
   for (const [index, point] of path.entries()) {

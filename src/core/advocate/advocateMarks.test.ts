@@ -116,11 +116,13 @@ describe("the advocate's marks", () => {
     await vi.waitFor(() => expect(pushes.at(-1)?.marks).toHaveLength(2), { timeout: 10_000 });
   });
 
-  it("reach every window when one window's own read finds them first", async () => {
+  it("reach every window once when windows' own reads overlap, and each window that asked", async () => {
     const { file, pushes, guess } = home();
     await guess.set(true);
     write(file, JSON.stringify(MARKS));
-    await guess.view();
-    expect(pushes.at(-1)?.marks).toHaveLength(2);
+    // The second read begins before the first ends, as the folder's watch can begin one too.
+    const views = await Promise.all([guess.view(), guess.view()]);
+    expect(views.map((view) => view.marks.length)).toEqual([2, 2]);
+    expect(pushes.map((view) => view.marks.length)).toEqual([0, 2]);
   });
 });

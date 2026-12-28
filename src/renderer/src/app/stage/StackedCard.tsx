@@ -41,7 +41,7 @@ import {
 } from "react";
 import { createPortal } from "react-dom";
 import { useArmedAction } from "../../call/callController";
-import { AdvocateButtonMark, advocateCorner } from "../../cards/AdvocateButtonMark";
+import { AdvocateButtonMark, advocateCorner, advocateNote } from "../../cards/AdvocateButtonMark";
 import { PointAtButton } from "../../cards/AnnotationControls";
 import { AskedLine } from "../../cards/AskedLine";
 import { useCardAdvocate } from "../../cards/advocateGuessView";
@@ -571,6 +571,7 @@ export function StackedCard({
             card.awaiting === "answer";
           const actionOff = answering ? m.shellCardMateAnswering() : offWords;
           const lit = armed === action.id;
+          const guessed = advocate.mark?.action === action.id;
           const words = action.confirmDiscard
             ? m.cardMergeDiscard()
             : wordedCardText(action.label, card.body, action.labelSaid);
@@ -608,16 +609,20 @@ export function StackedCard({
               pending={pending?.actionId === action.id}
               disabled={Boolean(pending)}
               off={actionOff !== null || filesFirst}
-              note={
-                noticeCovers
+              // A guessed button's label shows for the guess, and its description is this note, so
+              // the reason a notice covers stays in it.
+              note={advocateNote(
+                noticeCovers && !guessed
                   ? undefined
                   : (actionOff ??
-                    (lit ? m.uiCallArmed() : undefined) ??
-                    (filesFirst ? pendingReplyWords : thereWords(action)) ??
-                    (mergeEffectOf(action) ? closesWords : undefined) ??
-                    // Where in Settings it opens, named before the press.
-                    settingsPlaceWords(action))
-              }
+                      (lit ? m.uiCallArmed() : undefined) ??
+                      (filesFirst ? pendingReplyWords : thereWords(action)) ??
+                      (mergeEffectOf(action) ? closesWords : undefined) ??
+                      // Where in Settings it opens, named before the press.
+                      settingsPlaceWords(action)),
+                advocate.mark,
+                action.id,
+              )}
               // The notice shows the reason in place of the label; a
               // screen reader on the button still hears it.
               aria-description={actionOff ?? undefined}
@@ -677,7 +682,7 @@ export function StackedCard({
                 source={{ kind: "restart", card: card.id }}
                 button={{
                   ...choice.props,
-                  note: actionOff || lit || filesFirst ? choice.props.note : undefined,
+                  note: actionOff || lit || filesFirst || guessed ? choice.props.note : undefined,
                 }}
                 fallback={choice}
               />
