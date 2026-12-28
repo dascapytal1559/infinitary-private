@@ -21,7 +21,8 @@ export async function bringBackNote(cardId: string): Promise<string | null> {
   return null;
 }
 
-/** The revert icon and the command, which have no line of their own: a note that stays closed says so under the message box. */
+/** The revert icon and the command, which have no line of their own: a note that stays closed says why under the message box. */
 export async function revertGotIt(cardId: string): Promise<void> {
-  if (await bringBackNote(cardId)) useShellStore.getState().showComposerNotice("note-not-returned");
+  const words = await bringBackNote(cardId);
+  if (words) useShellStore.getState().showComposerNotice({ words });
 }

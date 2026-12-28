@@ -157,7 +157,7 @@ extension PhoneCardPane {
                 }
             }
             // A note closed with Got it comes back from here at any time, on a computer that says it may.
-            if card.isPast, card.value["bringBack"].flag {
+            if card.isPast, mayBringBack {
                 PhoneChoiceRow {
                     Button { bringBack() } label: {
                         HStack(spacing: 6) {
@@ -166,7 +166,7 @@ extension PhoneCardPane {
                         }
                     }
                     .buttonStyle(PhoneChoiceStyle(.secondary))
-                    .disabled(host.changing || !session.canChange)
+                    .disabled(host.changing)
                     .accessibilityIdentifier("past-bring-back")
                 }
             }

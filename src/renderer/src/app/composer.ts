@@ -1,11 +1,6 @@
 import type { AttachedFile } from "@shared/attachments";
 import { CONVERSE_TEXT_MAX_CHARS } from "@shared/cards";
-import {
-  type ComposerNotice,
-  composeTurnText,
-  type PastedText,
-  pasteRefusal,
-} from "@shared/composer";
+import { composeTurnText, type PastedText, pasteRefusal, type ShownNotice } from "@shared/composer";
 import { CONNECTION_MAX_FRAME_BYTES, FRAME_REFUSAL } from "@shared/connection";
 import * as m from "@shared/i18n/messages.generated";
 import {
@@ -70,7 +65,7 @@ export type ComposerSlice = {
    * until closed or the next turn leaves. Nothing typed or pasted is ever
    * dropped without it.
    */
-  composerNotice: ComposerNotice | null;
+  composerNotice: ShownNotice | null;
   /**
    * The recall slot: the last turn sent, in memory only. A send that fails
    * while a newer draft is in the composer stays here rather than overwrite
@@ -160,7 +155,7 @@ export type ComposerSlice = {
    * and words the last draft put there give way to these (`draftLead`).
    */
   beginDraft: (text: string) => void;
-  showComposerNotice: (notice: ComposerNotice) => void;
+  showComposerNotice: (notice: ShownNotice) => void;
   dismissComposerNotice: () => void;
 };
 

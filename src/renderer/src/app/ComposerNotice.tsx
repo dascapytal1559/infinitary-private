@@ -1,4 +1,4 @@
-import { COMPOSER_NOTICE_WORDS, type ComposerNotice as ComposerNoticeKind } from "@shared/composer";
+import { COMPOSER_NOTICE_WORDS, type ShownNotice } from "@shared/composer";
 import * as m from "@shared/i18n/messages.generated";
 import { useEffect } from "react";
 import { Button } from "../design";
@@ -57,15 +57,21 @@ export function ComposerNoticeView({
   onDismiss,
 }: {
   width: string;
-  notice: ComposerNoticeKind;
+  notice: ShownNotice;
   onDismiss: () => void;
 }) {
   // On an app controlling another Mac, a notice about that Mac names it.
   const thisMac = useShellStore((s) => s.thisMac);
   const words =
-    (isView(thisMac) ? namedNoticeWords(notice, thisMac) : null) ?? COMPOSER_NOTICE_WORDS[notice];
+    typeof notice === "object"
+      ? notice.words
+      : ((isView(thisMac) ? namedNoticeWords(notice, thisMac) : null) ??
+        COMPOSER_NOTICE_WORDS[notice]);
   return (
-    <NoticeStrip width={width} data-composer-notice={notice}>
+    <NoticeStrip
+      width={width}
+      data-composer-notice={typeof notice === "object" ? "refusal" : notice}
+    >
       <span style={{ flex: 1, fontSize: "var(--text-sm)", color: "var(--fg-2)" }}>{words}</span>
       <Button variant="ghost" size="sm" onClick={onDismiss} style={{ flexShrink: 0 }}>
         {m.shellComposerNoticeDismiss()}
