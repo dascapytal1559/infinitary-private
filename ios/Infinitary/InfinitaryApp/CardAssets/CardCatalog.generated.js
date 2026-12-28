@@ -238664,6 +238664,288 @@ var PhoneCardCatalog = (function(exports) {
     }
     return `works once · ${left} left`;
   }
+  function settingsExceptionsEmpty() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا استثناءات بعد.`;
+      case "cs":
+        return `Zatím žádné výjimky.`;
+      case "de":
+        return `Noch keine Ausnahmen.`;
+      case "es":
+        return `Aún no hay excepciones.`;
+      case "fr":
+        return `Aucune exception pour le moment.`;
+      case "ja":
+        return `例外はまだありません。`;
+      case "ko":
+        return `아직 예외가 없습니다.`;
+      case "pl":
+        return `Nie ma jeszcze wyjątków.`;
+      case "pt-BR":
+        return `Ainda não há exceções.`;
+      case "ru":
+        return `Исключений пока нет.`;
+      case "vi":
+        return `Chưa có ngoại lệ nào.`;
+      case "zh-Hans":
+        return `还没有例外。`;
+      case "zh-Hant":
+        return `目前沒有例外。`;
+      case "en-XA":
+        return `[Ñö éẋçéþţîöñš ýéţ. ~~~~~~]`;
+      case "ar-XB":
+        return `‮No exceptions yet.‬`;
+    }
+    return `No exceptions yet.`;
+  }
+  function settingsExceptionsHeading() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الاستثناءات`;
+      case "cs":
+        return `Výjimky`;
+      case "de":
+        return `Ausnahmen`;
+      case "es":
+        return `Excepciones`;
+      case "fr":
+        return `Exceptions`;
+      case "ja":
+        return `例外`;
+      case "ko":
+        return `예외`;
+      case "pl":
+        return `Wyjątki`;
+      case "pt-BR":
+        return `Exceções`;
+      case "ru":
+        return `Исключения`;
+      case "vi":
+        return `Ngoại lệ`;
+      case "zh-Hans":
+        return `例外`;
+      case "zh-Hant":
+        return `例外`;
+      case "en-XA":
+        return `[Éẋçéþţîöñš ~~~~]`;
+      case "ar-XB":
+        return `‮Exceptions‬`;
+    }
+    return `Exceptions`;
+  }
+  function settingsExceptionsHint() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يسمّي مساعدك الأول نموذج كل قاعدة لذلك العمل، ويضيف القواعد أو يزيلها عندما تطلب.`;
+      case "cs":
+        return `Tvůj první důstojník u té práce uvede model pravidla a na požádání pravidla přidá nebo odebere.`;
+      case "de":
+        return `Dein erster Offizier nennt für diese Arbeit das Modell der Regel und fügt auf Wunsch Regeln hinzu oder entfernt sie.`;
+      case "es":
+        return `Tu primer oficial indica el modelo de cada regla para ese trabajo y añade o quita reglas cuando se lo pides.`;
+      case "fr":
+        return `Ton second nomme le modèle de chaque règle pour ce travail, et ajoute ou retire des règles à ta demande.`;
+      case "ja":
+        return `その作業では一等航海士が各ルールのモデルを指定します。ルールの追加や削除は一等航海士に頼めます。`;
+      case "ko":
+        return `해당 작업에는 일등 항해사가 각 규칙의 모델을 지정하며, 요청하면 규칙을 추가하거나 삭제합니다.`;
+      case "pl":
+        return `Twój pierwszy oficer wskazuje model reguły dla tej pracy, a na prośbę dodaje lub usuwa reguły.`;
+      case "pt-BR":
+        return `Seu imediato indica o modelo de cada regra para esse trabalho e adiciona ou remove regras quando você pede.`;
+      case "ru":
+        return `Первый помощник называет модель правила для такой работы, а по вашей просьбе добавляет или удаляет правила.`;
+      case "vi":
+        return `Thuyền phó chỉ định model của mỗi quy tắc cho công việc đó, và thêm hoặc xóa quy tắc khi bạn yêu cầu.`;
+      case "zh-Hans":
+        return `做这类工作时，大副会指定规则的模型；需要增删规则时，告诉大副即可。`;
+      case "zh-Hant":
+        return `做這類工作時，大副會指定規則的模型；需要增刪規則時，告訴大副即可。`;
+      case "en-XA":
+        return `[Ýöûŕ ƒîŕšţ ɱáţé ñáɱéš éáçĥ ŕûļé'š ɱöðéļ ƒöŕ ţĥáţ ŵöŕķ, áñð áððš öŕ ŕéɱöṽéš ŕûļéš ŵĥéñ ýöû ášķ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Your first mate names each rule's model for that work, and adds or removes rules when you ask.‬`;
+    }
+    return `Your first mate names each rule's model for that work, and adds or removes rules when you ask.`;
+  }
+  function settingsExceptionsModelFor(input) {
+    const name = input.name;
+    switch (currentLanguage()) {
+      case "ar":
+        return `نموذج ${name}`;
+      case "cs":
+        return `Model pro ${name}`;
+      case "de":
+        return `Modell für ${name}`;
+      case "es":
+        return `Modelo para ${name}`;
+      case "fr":
+        return `Modèle pour ${name}`;
+      case "ja":
+        return `${name}のモデル`;
+      case "ko":
+        return `${name}의 모델`;
+      case "pl":
+        return `Model dla: ${name}`;
+      case "pt-BR":
+        return `Modelo para ${name}`;
+      case "ru":
+        return `Модель для «${name}»`;
+      case "vi":
+        return `Model cho ${name}`;
+      case "zh-Hans":
+        return `${name}使用的模型`;
+      case "zh-Hant":
+        return `${name}使用的模型`;
+      case "en-XA":
+        return `[Ṁöðéļ ƒöŕ ${name} ~~~~]`;
+      case "ar-XB":
+        return `‮Model for ‬${name}`;
+    }
+    return `Model for ${name}`;
+  }
+  function settingsExceptionsNoLevel() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `ليس في أي من مستوياتك.`;
+      case "cs":
+        return `Není v žádné z tvých úrovní.`;
+      case "de":
+        return `In keiner deiner Stufen.`;
+      case "es":
+        return `No está en ninguno de tus niveles.`;
+      case "fr":
+        return `Dans aucun de tes niveaux.`;
+      case "ja":
+        return `どのレベルにも入っていません。`;
+      case "ko":
+        return `어느 레벨에도 없습니다.`;
+      case "pl":
+        return `Nie należy do żadnego z twoich poziomów.`;
+      case "pt-BR":
+        return `Não está em nenhum dos seus níveis.`;
+      case "ru":
+        return `Нет ни на одном из ваших уровней.`;
+      case "vi":
+        return `Không thuộc cấp nào của bạn.`;
+      case "zh-Hans":
+        return `不在任何级别中。`;
+      case "zh-Hant":
+        return `不在任何級別中。`;
+      case "en-XA":
+        return `[Îñ ñöñé öƒ ýöûŕ ļéṽéļš. ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮In none of your levels.‬`;
+    }
+    return `In none of your levels.`;
+  }
+  function settingsExceptionsNotServed() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا يوفر هذا النموذج أي حساب مسجَّل الدخول.`;
+      case "cs":
+        return `Tento model neposkytuje žádný přihlášený účet.`;
+      case "de":
+        return `Kein angemeldetes Konto bietet dieses Modell an.`;
+      case "es":
+        return `Ninguna cuenta con sesión iniciada ofrece este modelo.`;
+      case "fr":
+        return `Aucun compte connecté ne propose ce modèle.`;
+      case "ja":
+        return `サインイン中のアカウントでこのモデルを提供しているものはありません。`;
+      case "ko":
+        return `로그인한 계정 중 이 모델을 제공하는 곳이 없습니다.`;
+      case "pl":
+        return `Żadne zalogowane konto nie udostępnia tego modelu.`;
+      case "pt-BR":
+        return `Nenhuma conta conectada oferece este modelo.`;
+      case "ru":
+        return `Ни один вошедший аккаунт не предоставляет эту модель.`;
+      case "vi":
+        return `Không tài khoản đã đăng nhập nào cung cấp model này.`;
+      case "zh-Hans":
+        return `没有已登录的账户提供此模型。`;
+      case "zh-Hant":
+        return `沒有已登入的帳號提供此模型。`;
+      case "en-XA":
+        return `[Ñö šîĝñéð-îñ áççöûñţ šéŕṽéš ţĥîš ɱöðéļ. ~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮No signed-in account serves this model.‬`;
+    }
+    return `No signed-in account serves this model.`;
+  }
+  function settingsExceptionsSpent(input) {
+    const time = input.time;
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا حصة متبقية حتى ${time}. ينتظر العمل الذي يسمّيه.`;
+      case "cs":
+        return `Do ${time} nezbývá žádný limit. Práce, která ho jmenuje, čeká.`;
+      case "de":
+        return `Kein Kontingent mehr bis ${time}. Arbeit, die es nennt, wartet.`;
+      case "es":
+        return `Sin cupo hasta ${time}. El trabajo que lo nombra espera.`;
+      case "fr":
+        return `Plus de quota jusqu’à ${time}. Le travail qui le nomme attend.`;
+      case "ja":
+        return `${time}まで利用枠がありません。このモデルを指定した作業は待機します。`;
+      case "ko":
+        return `${time}까지 사용량이 남아 있지 않습니다. 이 모델을 지정한 작업은 기다립니다.`;
+      case "pl":
+        return `Brak limitu do ${time}. Praca, która go wskazuje, czeka.`;
+      case "pt-BR":
+        return `Sem cota até ${time}. O trabalho que o nomeia espera.`;
+      case "ru":
+        return `Лимит исчерпан до ${time}. Работа с этой моделью ждёт.`;
+      case "vi":
+        return `Hết hạn mức đến ${time}. Công việc chỉ định nó sẽ chờ.`;
+      case "zh-Hans":
+        return `额度已用完，${time} 恢复。指定它的工作会等待。`;
+      case "zh-Hant":
+        return `額度已用完，${time} 恢復。指定它的工作會等待。`;
+      case "en-XA":
+        return `[Ñö áļļöŵáñçé ļéƒţ ûñţîļ ${time}. Ŵöŕķ ţĥáţ ñáɱéš îţ ŵáîţš. ~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮No allowance left until ‬${time}‮. Work that names it waits.‬`;
+    }
+    return `No allowance left until ${time}. Work that names it waits.`;
+  }
+  function settingsExceptionsSpentUnknown() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا حصة متبقية. ينتظر العمل الذي يسمّيه.`;
+      case "cs":
+        return `Nezbývá žádný limit. Práce, která ho jmenuje, čeká.`;
+      case "de":
+        return `Kein Kontingent mehr. Arbeit, die es nennt, wartet.`;
+      case "es":
+        return `Sin cupo. El trabajo que lo nombra espera.`;
+      case "fr":
+        return `Plus de quota. Le travail qui le nomme attend.`;
+      case "ja":
+        return `利用枠がありません。このモデルを指定した作業は待機します。`;
+      case "ko":
+        return `남은 사용량이 없습니다. 이 모델을 지정한 작업은 기다립니다.`;
+      case "pl":
+        return `Brak limitu. Praca, która go wskazuje, czeka.`;
+      case "pt-BR":
+        return `Sem cota. O trabalho que o nomeia espera.`;
+      case "ru":
+        return `Лимит исчерпан. Работа с этой моделью ждёт.`;
+      case "vi":
+        return `Hết hạn mức. Công việc chỉ định nó sẽ chờ.`;
+      case "zh-Hans":
+        return `额度已用完。指定它的工作会等待。`;
+      case "zh-Hant":
+        return `額度已用完。指定它的工作會等待。`;
+      case "en-XA":
+        return `[Ñö áļļöŵáñçé ļéƒţ. Ŵöŕķ ţĥáţ ñáɱéš îţ ŵáîţš. ~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮No allowance left. Work that names it waits.‬`;
+    }
+    return `No allowance left. Work that names it waits.`;
+  }
   function settingsFirstMatesLabel() {
     switch (currentLanguage()) {
       case "ar":
@@ -268007,6 +268289,42 @@ var PhoneCardCatalog = (function(exports) {
         return `${count}‮ pinned ✱‬`;
     }
     return `${count} pinned ✱`;
+  }
+  function settingsModelsSummaryExceptions(input) {
+    const count = input.count;
+    switch (currentLanguage()) {
+      case "ar":
+        return `الاستثناءات ${count}`;
+      case "cs":
+        return `výjimky ${count}`;
+      case "de":
+        return `Ausnahmen ${count}`;
+      case "es":
+        return `excepciones ${count}`;
+      case "fr":
+        return `exceptions ${count}`;
+      case "ja":
+        return `例外 ${count}`;
+      case "ko":
+        return `예외 ${count}`;
+      case "pl":
+        return `wyjątki ${count}`;
+      case "pt-BR":
+        return `exceções ${count}`;
+      case "ru":
+        return `исключения: ${count}`;
+      case "vi":
+        return `ngoại lệ ${count}`;
+      case "zh-Hans":
+        return `例外 ${count}`;
+      case "zh-Hant":
+        return `例外 ${count}`;
+      case "en-XA":
+        return `[éẋçéþţîöñš ${count} ~~~~]`;
+      case "ar-XB":
+        return `‮exceptions ‬${count}`;
+    }
+    return `exceptions ${count}`;
   }
   function settingsModelsSummaryNew(input) {
     const count = input.count;
@@ -378362,6 +378680,14 @@ var PhoneCardCatalog = (function(exports) {
     settingsDevicesWorkRemovalUnfinished,
     settingsDevicesWorkStarting,
     settingsDevicesWorksOnce,
+    settingsExceptionsEmpty,
+    settingsExceptionsHeading,
+    settingsExceptionsHint,
+    settingsExceptionsModelFor,
+    settingsExceptionsNoLevel,
+    settingsExceptionsNotServed,
+    settingsExceptionsSpent,
+    settingsExceptionsSpentUnknown,
     settingsFirstMatesLabel,
     settingsFirstMatesListedAsWork,
     settingsFirstMatesRunsWork,
@@ -379130,6 +379456,7 @@ var PhoneCardCatalog = (function(exports) {
     settingsModelsSaving,
     settingsModelsStartingLevelsSummary,
     settingsModelsSummaryAlwaysUse,
+    settingsModelsSummaryExceptions,
     settingsModelsSummaryNew,
     settingsModelsSummaryNotInUse,
     settingsOffPanelFromProject,
@@ -388004,6 +388331,14 @@ var PhoneCardCatalog = (function(exports) {
     "settingsDevicesWorkRemovalUnfinished": ["device"],
     "settingsDevicesWorkStarting": ["device"],
     "settingsDevicesWorksOnce": ["left"],
+    "settingsExceptionsEmpty": [],
+    "settingsExceptionsHeading": [],
+    "settingsExceptionsHint": [],
+    "settingsExceptionsModelFor": ["name"],
+    "settingsExceptionsNoLevel": [],
+    "settingsExceptionsNotServed": [],
+    "settingsExceptionsSpent": ["time"],
+    "settingsExceptionsSpentUnknown": [],
     "settingsFirstMatesLabel": [],
     "settingsFirstMatesListedAsWork": ["name"],
     "settingsFirstMatesRunsWork": [],
@@ -388772,6 +389107,7 @@ var PhoneCardCatalog = (function(exports) {
     "settingsModelsSaving": [],
     "settingsModelsStartingLevelsSummary": [],
     "settingsModelsSummaryAlwaysUse": ["count"],
+    "settingsModelsSummaryExceptions": ["count"],
     "settingsModelsSummaryNew": ["count"],
     "settingsModelsSummaryNotInUse": ["count"],
     "settingsOffPanelFromProject": ["project"],
@@ -397651,6 +397987,14 @@ var PhoneCardCatalog = (function(exports) {
     settingsDevicesWorkRemovalUnfinished,
     settingsDevicesWorkStarting,
     settingsDevicesWorksOnce,
+    settingsExceptionsEmpty,
+    settingsExceptionsHeading,
+    settingsExceptionsHint,
+    settingsExceptionsModelFor,
+    settingsExceptionsNoLevel,
+    settingsExceptionsNotServed,
+    settingsExceptionsSpent,
+    settingsExceptionsSpentUnknown,
     settingsFirstMatesLabel,
     settingsFirstMatesListedAsWork,
     settingsFirstMatesRunsWork,
@@ -398419,6 +398763,7 @@ var PhoneCardCatalog = (function(exports) {
     settingsModelsSaving,
     settingsModelsStartingLevelsSummary,
     settingsModelsSummaryAlwaysUse,
+    settingsModelsSummaryExceptions,
     settingsModelsSummaryNew,
     settingsModelsSummaryNotInUse,
     settingsOffPanelFromProject,
