@@ -141,7 +141,6 @@ struct PhoneSettingsSheet: View {
                 path = []; settings?.closeRule(); settings?.closeProgram(); settings?.closeFeature(); self.section = nil
             }
         }
-        }
         .onChange(of: card.state.asks, initial: true) { _, _ in arrived() }
         .font(PhoneFont.body).foregroundStyle(PhoneTheme.text).tint(PhoneTheme.accent)
     }
