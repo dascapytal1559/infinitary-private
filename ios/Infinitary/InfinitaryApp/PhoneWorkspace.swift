@@ -637,12 +637,13 @@ struct PhoneWorkspace<Tasks: View, Composer: View>: View {
         .task { PhoneMenuTapProbe.shared?.install(session) }
         .task(id: session.servesPanels) { await panels.run() }
         // A panel that decides for itself whether it shows runs out of sight until it says so.
-        .background { PhonePanelsOutOfSight(model: panels) }
-        // INF-1309: with no Tasks tab, an iPhone's list waits out of sight and presents a record over the tab shown, so
-        // closing the record leaves the captain there. Beside a sidebar the list in it opens the records instead.
+        // INF-1309: with no Tasks tab, an iPhone presents a record over the tab shown, so closing the record leaves the
+        // captain there. Beside a sidebar the list in it opens the records instead. Every modifier over this one copies
+        // the value it holds, and Tasks held by value was 5 KB of it, which outgrew the phone's main-thread stack.
         .background {
+            PhonePanelsOutOfSight(model: panels)
             if let tasks, !PhoneTab.workInBar, !paged {
-                tasks.environment(\.phoneTasksShown, false).frame(width: 0, height: 0).hidden()
+                tasks.environment(\.phoneTasksShown, false).environment(\.phoneTasksRecordsAlone, true).eraseToAnyView()
             }
         }
         // A folded or hidden panel keeps running; one on the screen is told so, and the tab leaves once none is left.

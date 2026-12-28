@@ -932,7 +932,7 @@ on an iPhone it holds Home and Panels alone,
 and shows only with both (INF-1309,
 `PhoneTab.workInBar`).
 An iPhone's tasks are listed by the captain's own panel, each record keeps its own Activity, and the whole feed is the iPad's and the computer's.
-Its Tasks list waits out of sight and presents a record as a sheet over the tab shown,
+It builds no Tasks list; the same view opens a record alone, as a sheet over the tab shown,
 so closing the record leaves the captain there;
 a card brought to Home,
 a push's tap or a widget's tap closes that record first.
