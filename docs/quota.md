@@ -429,7 +429,9 @@ Spend priority says how urgently an allowance should be used before it expires, 
 
 Only a used-up allowance, and a spending budget at 10% left (`CREW_NEAR_FLOOR_PERCENT`, since a budget caps real money), rank after every other allowance.
 An allowance with anything left, for an account or a model on one level, ranks by spend priority alone: no 10% line and no 2% last-day line, so an account with 2% left an hour before its reset goes first.
-The first mate's own 15% reserve (`FLAGSHIP_RESERVE_FLOOR_PERCENT`, defined in `src/shared/quotaSignals.ts`) is separate and stays, and active tasks lower a score by a small fixed cost each (`PlacedWorkScores`).
+The first mate's own 15% reserve (`FLAGSHIP_RESERVE_FLOOR_PERCENT`,
+defined in `src/shared/quotaSignals.ts`) is separate and stays,
+and active tasks lower a score by a small fixed cost each (`PlacedWorkScores`).
 Saved records that carry a 10% or 2% `floorPercent` still read as written.
 
 ## Which account serves
@@ -440,7 +442,10 @@ Only the home picks, on this Mac and for every computer, so a computer that runs
 
 - An account serves when it is on, signed in, needs no new sign-in and nothing withholds it: on a computer that runs work, a missing or outdated client its row names, or a standing refusal or lost sign-in, withholds it as the vault withholds its own.
 - The Prefer for crew work pin wins while it serves and its allowance is not spent.
-- The first mate's account is kept from crew work while its allowance is 15% or less (`FLAGSHIP_RESERVE_FLOOR_PERCENT`) after twice what its active tasks and the new task set aside, or unread, unless it is the only account left; above that it is ranked like any other.
+- The first mate's account is kept from crew work while its allowance is 15% or less (`FLAGSHIP_RESERVE_FLOOR_PERCENT`) after twice what its active tasks and the new task set aside,
+  or unread,
+  unless it is the only account left;
+  above that it is ranked like any other.
 - Otherwise the allowance band, room and conserve as one tier, then spend priority ("Spend priority" above), then headroom rank the rest, an account whose allowance is spent passed over; accounts whose allowance is unknown or tied take turns, the least recently picked first.
   The home keeps when it last picked each account, its own by its id and a computer that runs work's by its key (`SelectionMarks`, `<accountId>@<deviceId>`); an account's first read after a restart takes its newest pick from the home's decision record (`DecisionStore.lastAccountPick`), so equal accounts keep taking turns across a restart on every computer.
 - Active tasks on every computer count against an account's reading on each (`PlacedWorkScores`; `docs/routing.md`, "Active tasks in the ranking"): Claude's by sign-in, other providers' together.
