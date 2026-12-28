@@ -10,9 +10,11 @@ import { bedrockVoiceMiss, bedrockVoicePlace, connectNova } from "../pi/bedrockV
 import type { ModelRuntime } from "../pi/types";
 import type { SessionBinding } from "../session/session";
 import type { StandIns } from "../standIns";
+import type { AppDatabase } from "../storage/db";
 import type { SettingsStore } from "../storage/settingsStore";
 import { type CallFirstMate, Calls, type CallsOptions } from "./calls";
 import { buildCallTraces, pruneCallTraces } from "./callTrace";
+import { CallWords } from "./callWords";
 import { GEMINI_API_URL, liveVoiceKeys } from "./liveVoiceKeys";
 import { LiveVoiceModels, type LiveVoiceModelsOptions } from "./liveVoiceModels";
 import { MOVE_BY_MS, MOVE_LOOK_MS } from "./quietSession";
@@ -41,7 +43,9 @@ export function openHomeCalls(input: {
     "list" | "connectedSync" | "openAiVoiceAccounts" | "openAiVoiceSocket" | "openAiVoiceMiss"
   >;
   bindAccount(accountId: string, providerId: string): Promise<SessionBinding>;
-  words: NonNullable<CallsOptions["words"]>;
+  /** Where every call's words are kept (`callWords.ts`), and who hears they changed. */
+  db: AppDatabase;
+  callsChanged(): void;
   firstMate: () => CallFirstMate;
   card(cardId: string): Card | undefined;
   /** The cards a call's voice can bring up (`callCards.ts`). */
@@ -55,7 +59,7 @@ export function openHomeCalls(input: {
     StandIns,
     "liveVoiceGrokUrl" | "liveVoiceGeminiUrl" | "bedrockUrl" | "liveVoiceQuietMs"
   >;
-}): { liveVoice: LiveVoiceModels; voiceSamples: VoiceSamples; calls: Calls } {
+}): { liveVoice: LiveVoiceModels; voiceSamples: VoiceSamples; calls: Calls; callWords: CallWords } {
   const stand = input.standIns;
   const geminiUrl = stand.liveVoiceGeminiUrl ?? GEMINI_API_URL;
   const keys = liveVoiceKeys({
@@ -130,6 +134,7 @@ export function openHomeCalls(input: {
     recordUsage: input.recordUsage,
   });
   void pruneCallTraces(tracesDir);
+  const callWords = new CallWords(input.db, input.callsChanged);
   const calls = new Calls({
     voices: liveVoice,
     firstMate: {
@@ -142,7 +147,7 @@ export function openHomeCalls(input: {
     onEvent: input.onEvent,
     recordUsage: input.recordUsage,
     traces: buildCallTraces(tracesDir, input.build.version),
-    words: input.words,
+    words: callWords,
   });
-  return { liveVoice, voiceSamples, calls };
+  return { liveVoice, voiceSamples, calls, callWords };
 }

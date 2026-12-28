@@ -15,7 +15,6 @@ import { initAttachmentsDir } from "./attachments";
 import { afterDueTimers, recoverAtBoot, sweepAtBoot } from "./bootRecovery";
 import { startHomeBrowsers } from "./browser/homeBrowsers";
 import { openTaskChannel } from "./browser/homeTaskBrowsers";
-import { CallWords } from "./call/callWords";
 import { openHomeCalls } from "./call/homeCalls";
 import { homeCallCardDoors } from "./call/homeCardActs";
 import { startHomeCardLinks } from "./cardLinks/homeCardLinks";
@@ -1362,9 +1361,9 @@ async function buildServices(
   notifyFirstmate = (wake, origin) => firstmate.notifyOp(wake, origin);
   homePersonal.attachFirstmate((wake) => firstmate.notifyOp(wake, "agent"));
   // A call with the first mate (docs/live-voice.md): its voice, its key and its bridge to the turn.
-  const callWords = new CallWords(db, () => emit("inf:calls:changed", {}));
-  const { liveVoice, voiceSamples, calls } = openHomeCalls({
-    words: callWords,
+  const homeCalls = openHomeCalls({
+    db,
+    callsChanged: () => emit("inf:calls:changed", {}),
     build: host.app,
     settings,
     keys: integrationKeys,
@@ -1377,8 +1376,8 @@ async function buildServices(
     recordUsage,
     standIns,
   });
-  sayOnCall = (askId, words) => calls.say(askId, words);
-  draftChanged = () => calls.cardsChanged();
+  sayOnCall = (askId, words) => homeCalls.calls.say(askId, words);
+  draftChanged = () => homeCalls.calls.cardsChanged();
   homeDevices.cardAdds.attach((wake) => firstmate.notifyOp(wake, "agent"));
   // Cards shared as links (docs/card-links.md): built, sealed and sent here, whichever window asked.
   const { cardLinks, cardLinkInput } = startHomeCardLinks({
@@ -1619,7 +1618,7 @@ async function buildServices(
   onCardsChanged = () => {
     firstLaunch.cardsChanged();
     // A revision of the card in front reaches a call's voice with its new version.
-    calls.cardsChanged();
+    homeCalls.calls.cardsChanged();
   };
   onCardPlaced = (card) => firstLaunch.cardPlaced(card);
   onCaptainTurnAccepted = () => firstLaunch.captainTurnAccepted();
@@ -1796,10 +1795,7 @@ async function buildServices(
     phonePushKeys,
     programUpdates,
     programs: programsListAt(),
-    liveVoice,
-    voiceSamples,
-    calls,
-    callWords,
+    ...homeCalls,
     images,
     forgeChanges: forges.changes,
     homeForges: forges,
