@@ -10,8 +10,11 @@ Dictation and a card's microphone keep no sound at all.
 **Keep the sound of calls** stands under Live voice in Settings, Intelligence (`CallSoundRow`, `src/renderer/src/settings/CallSoundRow.tsx`).
 It is off until someone turns it on.
 The first mate turns it on or off when asked, with the action `live-voice-sound` (`src/shared/liveVoiceSoundActions.ts`), which sends the same request.
-A call reads the switch once, as it starts, so a call going on stays as it started.
-Turning it off leaves the sound already kept.
+Turned on, it counts from the next call.
+Turned off, it also stops keeping a call going on (`CallSounds.switchedOff`):
+what that call's file holds so far stays, its line says the sound is incomplete,
+and turning the switch on again starts with the call after it.
+Calls that ended keep their sound.
 A window whose first mate's computer has no such setting shows no switch.
 
 ## What a file holds
@@ -20,7 +23,7 @@ One WAV for each call, 16 kHz 16-bit stereo: the person on the left, the voice o
 
 - A place in the file is a time in the call, on the clock its words are dated by ([Kept words](kept-words.md)).
 - The left side holds only what this computer received and sent to the voice model.
-  A muted microphone sends nothing, so muted time is silence;
+  A muted microphone sends one second of silence, then nothing (`docs/live-voice.md`, "Mute"), so muted time is silence;
   so is speech that was held back and never sent.
   A piece stands where it was heard, however late it was sent, and once, however often it was sent again.
 - The right side holds the voice, brought down from 24 kHz, where it played: each reply after the one before it.
@@ -46,5 +49,7 @@ A call going on now has no Play.
 - Delete on the call's line removes its sound, then its words.
   When the file cannot be removed the words stay too, so the line still stands for what is left.
 - Purge task data removes every call's sound.
+- None of these reaches a computer the first mate left, by a move or by stepping down after a takeover.
+  Its copy of the calls' sound stays in `moved-away/<move>/calls/`, past the 30 days, until someone removes that folder with Remove in Settings, General, Old copies from a move (`docs/devices.md`, "What a move set aside").
 
 What is stored where is in `docs/saved-data/call-sounds.md`.

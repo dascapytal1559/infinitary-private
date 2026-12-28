@@ -15,7 +15,7 @@ export const liveVoiceSoundLines = {
     current: "inf:settings:live-voice:sound",
     value: z.strictObject({ on: z.boolean() }),
     // i18n-exempt: served to the first mate, a model, never shown
-    line: "Keep the sound of the captain's calls, or stop keeping it, when asked. While on, from the next call each one is kept as one file with both voices on the first mate's computer for 30 days, and plays from its line in Conversation. A call going on now stays as it started. Turning it off leaves the sound already kept, which the captain deletes there with a call's words.",
+    line: "Keep the sound of the captain's calls, or stop keeping it, when asked. While on, from the next call each one is kept as one file with both voices on the first mate's computer for 30 days, and plays from its line in Conversation. Turning it off also stops keeping a call going on now, which keeps only its sound so far. The sound already kept stays, and the captain deletes it there with a call's words.",
     toRequest: (v) => [v],
     readValue: (c) => c as { on: boolean },
     // i18n-exempt: an operation's saved title, written in English like every catalog line's done

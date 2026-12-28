@@ -268,6 +268,37 @@ describe("a call's sound file, on a clock the test moves", () => {
     expect(readdirSync(dir)).toEqual([`${CALL}.wav`]);
   });
 
+  // The approval screen: "A call's sound is kept only while Keep the sound of calls is on".
+  it("keeps no more of a call once the switch goes off in it, even when it goes on again", async () => {
+    const call = sounds.record(CALL, T0);
+    say(CALL, T0);
+    /** Both sides, sounding without a pause to `until`. */
+    const talk = async (from: number, until: number) => {
+      for (let ms = from + 100; ms <= until; ms += 100) {
+        vi.advanceTimersByTime(100);
+        const pcm = mic(100);
+        call.heard(pcm);
+        call.sent(pcm);
+        call.said(tone(100, 500));
+        if (ms % 1_000 === 0) await new Promise((resolve) => setTimeout(resolve, 30));
+      }
+    };
+    await talk(0, 4_000);
+    settings.setLiveVoiceSound(false);
+    await sounds.switchedOff();
+    const atOff = readFileSync(join(dir, `${CALL}.wav`));
+    expect(atOff.length).toBeGreaterThan(HEAD + 2_000 * FRAMES_MS * 4);
+    await talk(4_000, 7_000);
+    settings.setLiveVoiceSound(true);
+    await talk(7_000, 10_000);
+    await call.close();
+
+    expect(readFileSync(join(dir, `${CALL}.wav`)).equals(atOff)).toBe(true);
+    const file = wav(CALL);
+    expect(file.says).toEqual(file.holds);
+    expect((await sounds.lines()).get(CALL)).toEqual({ plays: true, incomplete: true });
+  });
+
   it("keeps what was written before a write failed, and says it is incomplete", async () => {
     let full = false;
     sounds = store({

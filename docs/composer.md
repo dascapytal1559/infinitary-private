@@ -525,7 +525,7 @@ the sentence says that dictation turns speech into text on this computer,
 that a call sends it to the live voice model the person picked (`docs/live-voice.md`),
 that a card sends what it hears only when the person presses something in it (`docs/live-prototype-security.md`,
 "Camera and microphone"),
-and that Infinitary keeps the sound of a call only while the person has it keep them (`docs/live-voice/kept-sound.md`), and never any other sound.
+and that Infinitary keeps a call's sound only while Keep the sound of calls is on (`docs/live-voice/kept-sound.md`), and never any other sound.
 A "Microphone access" card an earlier version raised comes down at the next launch.
 Development and e2e runs stand in for macOS's answer with `INFINITARY_MIC_ACCESS`; the e2e launcher sets `granted` unless a spec names another.
 

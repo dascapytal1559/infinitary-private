@@ -77,7 +77,7 @@ export class CallSounds {
     this.stopSweeps = undefined;
   }
 
-  /** The recorder of a call that starts now: the switch as it stands decides the whole call. */
+  /** The recorder of a call that starts now, when the switch is on; `switchedOff` ends it early. */
   record(callId: string, startedAt: number): CallSoundRecorder {
     if (!this.options.on() || !isCallId(callId)) return NO_SOUND;
     const { db } = this.options;
@@ -113,6 +113,15 @@ export class CallSounds {
         this.options.changed();
       },
     };
+  }
+
+  /**
+   * The person switched keeping sound off. A call going on keeps what its
+   * file holds so far, as incomplete, and no more, even if they switch it on
+   * again. It stays in `going`, so its line waits for the call's end.
+   */
+  async switchedOff(): Promise<void> {
+    await Promise.all([...this.going.values()].map((stop) => stop()));
   }
 
   /** What each listed call's line says of its sound; a call still going says nothing yet. */
