@@ -1,4 +1,4 @@
-import type { CardAsked } from "@shared/cards";
+import { askedText, type CardAsked } from "@shared/cards";
 import * as m from "@shared/i18n/messages.generated";
 import { clock } from "./revisedLine";
 
@@ -65,12 +65,7 @@ export function askedInBubble(asked: Pick<CardAsked, "kind">): boolean {
   return asked.kind !== "automation" && asked.kind !== "from";
 }
 
-/** The words the line shows: a click's button words, then what the captain wrote with it. */
-export function askedText(asked: Pick<CardAsked, "kind" | "text" | "choice">): string {
-  if (asked.kind !== "chose") return asked.text;
-  const written = asked.text.trim();
-  return written ? `${asked.choice ?? ""} · ${written}` : (asked.choice ?? "");
-}
+export { askedText };
 
 /**
  * Names of the bubble's expand/fold actions; no separate link is drawn.

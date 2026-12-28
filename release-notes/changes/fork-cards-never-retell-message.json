@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "fork-cards-never-retell-message",
+      "kind": "fix",
+      "title": "Cards that never retell your message",
+      "body": "A card no longer opens by repeating the message already shown under its title; it names the work instead.",
+      "area": "fork",
+      "noPicture": "The build's note shows no pictures.",
+      "noDocsSite": "The fork publishes no help site.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

@@ -135,8 +135,9 @@ const CARD_AUTHORING_PARTS: readonly InstructionPart[] = [
     "A preview ships nothing: scratch stays private in the working copy, and revise the same card as feedback arrives.",
   ),
   // One rule for every card (INF-16227): a captain who forgot the work cannot read a card that
-  // starts with a result, and a next step left to the author's report reads as a dead end.
-  "Every card is for a captain who forgot its work: open with the ask it serves, in their terms and when made, or the crew's finding, and where it stands; then answer in a sentence. End with what happens next, who acts and when: anything waiting on the captain - a choice, consent, sign-in, work the crew proposes, or whether work stopped short of their ask goes on - makes it a decision whose choices each say what follows; else a note naming the crew's step and owner.",
+  // starts with a result, and a next step left to the author's report reads as a dead end. The
+  // message is already drawn under the title, so a retold one is read twice (INF-1118).
+  "Every card is for a captain who forgot its work: open with one sentence naming the work in their terms, or the crew's finding, and where it stands; then answer in a sentence. The app draws their message and its time under the title when it has one: never retell it. End with what happens next, who acts and when: anything waiting on the captain - a choice, consent, sign-in, work the crew proposes, or whether work stopped short of their ask goes on - makes it a decision whose choices each say what follows; else a note naming the crew's step and owner.",
   // INF-4574 change 1: what the crew decided is told, never asked; the crew's next step stays on
   // the card so the reader learns what the crew is doing.
   crewOnly(

@@ -33,7 +33,7 @@ export const SCENARIOS: readonly Scenario[] = ["merge-study", "undo-choice", "cr
  */
 export const OLD_WORDS: readonly (readonly [now: string, before: string])[] = [
   [
-    "Every card is for a captain who forgot its work: open with the ask it serves, in their terms and when made, or the crew's finding, and where it stands; then answer in a sentence. End with what happens next, who acts and when: anything waiting on the captain - a choice, consent, sign-in, work the crew proposes, or whether work stopped short of their ask goes on - makes it a decision whose choices each say what follows; else a note naming the crew's step and owner.",
+    "Every card is for a captain who forgot its work: open with one sentence naming the work in their terms, or the crew's finding, and where it stands; then answer in a sentence. The app draws their message and its time under the title when it has one: never retell it. End with what happens next, who acts and when: anything waiting on the captain - a choice, consent, sign-in, work the crew proposes, or whether work stopped short of their ask goes on - makes it a decision whose choices each say what follows; else a note naming the crew's step and owner.",
     "A card leads with its answer: one sentence in the open. A card that finishes or resumes the captain's ask on a later turn than the one it started in, after a wake, check-back or wait, opens by naming that ask and when they made it. An answer implying any captain next step, even optional, is a decision; only a pure fact is a note.",
   ],
   [
