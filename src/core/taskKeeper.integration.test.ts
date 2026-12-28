@@ -156,8 +156,8 @@ describe.runIf(process.platform === "linux")("a crew program's keeper", () => {
     await new Promise((done) => setTimeout(done, 1_000));
     expect(lives(stubborn)).toBe(true);
     const since = await shell.leave();
-    await expect.poll(() => lives(stubborn), { timeout: 8_000 }).toBe(false);
-    expect(lives(pid)).toBe(false);
+    // Both in one wait: the keeper kills them one after the other, so the second can outlive the first.
+    await expect.poll(() => [stubborn, pid].filter(lives), { timeout: 8_000 }).toEqual([]);
     await new Promise((done) => setTimeout(done, 200));
     expect(lives(since)).toBe(true);
     shell.say("exit 0");

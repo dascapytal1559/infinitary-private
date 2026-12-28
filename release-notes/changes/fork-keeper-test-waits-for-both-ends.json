@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "fork-keeper-test-waits-for-both-ends",
+      "reason": "A Linux test of the process that ends a task's leftover programs now waits for both programs to end instead of reading the second one once; nothing in the app changes."
+    }
+  ]
+}
