@@ -808,6 +808,7 @@
   "cardRevisionLineCard": "Karte",
   "cardRevisionLineChanged": "{parts} geändert",
   "cardRevisionLineChoices": "Auswahl",
+  "cardRevisionLineMore": "{count} weitere",
   "cardRevisionLineMoreSections": {
     "plural": "count",
     "one": "{count} weiterer Abschnitt",
@@ -824,6 +825,7 @@
   "cardRevisionLineQuiet": "{parts} geändert; Frage und Auswahl unverändert",
   "cardRevisionLineSaved": "überarbeitet: {title}",
   "cardRevisionLineText": "Text",
+  "cardRevisionLineTextNumbered": "Text {number}",
   "cardRevisionLineTitle": "Titel",
   "cardRevisionLinkBlankHeading": "Änderung",
   "cardRevisionLinkButtons": "Schaltflächen",
@@ -841,7 +843,6 @@
   "cardRevisionLinkTitle": "Titel",
   "cardRevisionLinkWhole": "Ganze Karte",
   "cardRevisionLinksUnavailable": "Änderungslinks nicht verfügbar",
-  "cardRevisionMore": "{count} weitere",
   "cardRevisionShowFewer": "Weniger anzeigen",
   "cardRevisionWaits": "Die neue Version erscheint, wenn das Crewmitglied fertig ist.",
   "cardRunDecline": "Nicht jetzt",

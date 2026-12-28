@@ -3,7 +3,7 @@ import { type SentFile, type SentPictures, shownLineText } from "@shared/attachm
 import { withoutSkipped } from "@shared/cardAnswerLines";
 import { CARD_DRAFTS } from "@shared/cardDrafts";
 import { type CardNote, markNumbers, noteText, noteTexts } from "@shared/cardNotes";
-import { EARLIER_PRIORITY_CARD_NUMBER } from "@shared/cards";
+import { cardRevisionSchema, EARLIER_PRIORITY_CARD_NUMBER } from "@shared/cards";
 import { CHOICE_ATTACHMENTS } from "@shared/choiceCarried";
 import type { Spelling } from "@shared/codeNames";
 import {
@@ -25,6 +25,7 @@ import type { IntegrationKind } from "@shared/integrations";
 import { withoutPlanStepsPanel } from "@shared/planStepsInBody";
 import { secretKeepFields } from "@shared/secrets";
 import { PHONE_TAILSCALE_CHANGE } from "@shared/tailscale";
+import { hostLineWords } from "@shared/threadLines";
 import { PACKAGE_KEPT_COPY_CHANGE } from "@shared/workUpdate";
 import { contractChange, listsChange } from "./contractChanges";
 import { type JournalEntry, pushFrameIn } from "./journal";
@@ -383,6 +384,9 @@ export function pastCardFor(
 /** A merge card's files from its saved story and their rows' origins (`merge-card-files.md`). */
 export const MERGE_CARD_FILES = contractChange("merge-card-files");
 
+/** A revision's line naming the answer written with it (`revision-with-reply.md`). */
+export const REVISION_WITH_REPLY = contractChange("revision-with-reply");
+
 /** A card thread line's fact beside its English (`thread-line-said.md`). */
 export const THREAD_LINE_SAID = contractChange("thread-line-said");
 
@@ -426,6 +430,8 @@ export function threadLinesFor(
     revisionSaid?: boolean;
     /** Whether the view reads how far the thread was read (`CARD_THREAD_READ`). */
     readThrough?: boolean;
+    /** Whether the view reads which revision came with an answer (`REVISION_WITH_REPLY`). */
+    withReply?: boolean;
   },
 ): unknown {
   if (Array.isArray(value)) return value.map((entry) => threadLinesFor(entry, reads));
@@ -467,10 +473,16 @@ export function threadLinesFor(
         said,
         ...line
       } = message as Record<string, unknown>;
-      // A reader that words no fact reads the line in the home's language, as it was saved before.
-      if (!reads.said && said !== undefined && typeof line.text === "string") {
-        const fact = saidSchema.safeParse(said);
-        if (fact.success) line.text = wordedLine({ text: line.text, said: fact.data });
+      // A reader that words no fact reads the line in the home's language: the phone, which draws
+      // no change links, as the desktop shows it, and an older desktop as it was saved before.
+      if (!reads.said && typeof line.text === "string") {
+        const parsed = saidSchema.safeParse(said);
+        const fact = parsed.success ? parsed.data : undefined;
+        const revision = cardRevisionSchema.safeParse(line.revision);
+        line.text =
+          reads.withReply && line.who === "host" && revision.success
+            ? hostLineWords({ text: line.text, said: fact, revision: revision.data })
+            : wordedLine({ text: line.text, said: fact });
       }
       // A reader without the file rows reads the captain's words and the files' names, never the preview.
       if (
@@ -488,6 +500,10 @@ export function threadLinesFor(
       if (!reads.revisionSaid) {
         if ("revision" in line) line.revision = withoutLinkSaid(line.revision);
         if ("revisionShown" in line) line.revisionShown = withoutLinkSaid(line.revisionShown);
+      }
+      if (!reads.withReply && line.revision && typeof line.revision === "object") {
+        const { withReply: _withReply, ...revision } = line.revision as Record<string, unknown>;
+        line.revision = revision;
       }
       return {
         ...line,
@@ -873,6 +889,8 @@ export type CardReads = {
   revisionSaid?: boolean;
   /** How far the captain read a card's thread (`CARD_THREAD_READ`). */
   threadRead?: boolean;
+  /** Which revision came with an answer (`REVISION_WITH_REPLY`). */
+  withReply?: boolean;
   /** Whether the view leaves out its own steps lead for a body holding the host's (`PLAN_STEPS_IN_BODY`). */
   planSteps?: boolean;
   fseventsd?: boolean;
@@ -1024,7 +1042,8 @@ function readsEveryLineField(reads: CardReads, sharedCards: boolean): boolean {
     reads.sentFiles === true &&
     reads.lineSaid === true &&
     reads.revisionSaid === true &&
-    reads.threadRead === true
+    reads.threadRead === true &&
+    reads.withReply === true
   );
 }
 
@@ -1048,6 +1067,7 @@ export function threadAnswerFor(
     said: reads.lineSaid === true,
     revisionSaid: reads.revisionSaid === true,
     readThrough: reads.threadRead === true,
+    withReply: reads.withReply === true,
   });
 }
 

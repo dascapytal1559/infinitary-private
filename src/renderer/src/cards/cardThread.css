@@ -197,10 +197,13 @@
   flex: none;
 }
 
-.revision-links {
+.revision-line {
   display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-1) var(--space-2);
+  flex-direction: column;
+  align-self: stretch;
+  overflow-wrap: anywhere;
+  font-size: var(--text-xs);
+  color: var(--fg-3);
 }
 .revision-link {
   border: 0;
@@ -208,7 +211,6 @@
   background: none;
   color: var(--fg-2);
   font: inherit;
-  font-size: var(--text-sm);
   text-decoration: underline;
   text-underline-offset: 3px;
   cursor: pointer;

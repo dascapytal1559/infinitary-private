@@ -1658,5 +1658,6 @@ An older build refuses the profile at the existing startup boundary, because its
 A migration adds `said_json` to `card_messages`, null on every existing line, which reads its `text` as saved; `CardThreadStore` is its only writer (docs/i18n.md, "Saved facts").
 A revision's host line saves its English in `text` and the fact it was worded from in `said_json`, so the window words it in its own language when it shows it.
 No published view reads the column; an older build refuses the profile, because its migration history names a migration it does not know ("Before services start"), and undoing the migration drops the column.
-A desktop or phone connected to this home that does not list `thread-line-said` gets the line worded in the home's language, as it was saved before (`threadLinesFor`).
+A desktop connected to this home that does not list `thread-line-said` gets the line worded in the home's language, as it was saved before (`threadLinesFor`); a phone gets the shorter line the window draws.
+A revision's saved links (`revision_json`) carry an optional `withReply`, absent on every line saved before it, which stays a message of its own; an older desktop gets the links without it.
 The format revision stays at 1.

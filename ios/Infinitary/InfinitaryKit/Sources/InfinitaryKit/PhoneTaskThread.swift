@@ -23,13 +23,17 @@ public struct PhoneTaskThreadPage: Decodable, Sendable {
 public struct PhoneTaskThread: Sendable, Equatable {
     public private(set) var lines: [PhoneTaskThreadPage.Line] = []
     private var counted = 0
+    /// The held lines as the thread's messages: an answer and the revision written with it are one (`PhoneThreadEntries`).
+    private var rows: [PhoneTaskThreadPage.Line] = []
+    /// The first row's number. An older page takes it down by the rows it adds and a newer one leaves it, so a row keeps
+    /// its number both as older ones join above and as an answer joins the revision already shown.
+    public private(set) var base = 0
 
     public init() {}
 
     /// Every line of the thread, read or not.
     public var total: Int { max(counted, lines.count) }
-    /// The lines older than the oldest one held. A line's place in the whole thread is this plus its place in
-    /// `lines`, which stays put when an older page joins.
+    /// The lines older than the oldest one held.
     public var unread: Int { total - lines.count }
 
     /// What the next older read names; nil with nothing older.
@@ -43,28 +47,38 @@ public struct PhoneTaskThread: Sendable, Equatable {
         // the thread starts again from that page.
         let held = Set(lines.map(\.key))
         if page.more && !held.isEmpty && !page.lines.contains(where: { held.contains($0.key) }) { lines = [] }
+        let starts = lines.isEmpty
         counted = page.total
         keep(page.lines)
+        if starts { base = unread }
     }
 
-    public mutating func take(older page: PhoneTaskThreadPage) { keep(page.lines) }
+    public mutating func take(older page: PhoneTaskThreadPage) {
+        let shown = rows.count
+        keep(page.lines)
+        base -= rows.count - shown
+    }
 
     private mutating func keep(_ more: [PhoneTaskThreadPage.Line]) {
         var byKey = Dictionary(lines.map { ($0.key, $0) }, uniquingKeysWith: { _, last in last })
         for line in more { byKey[line.key] = line }
         lines = byKey.values.sorted { $0.at == $1.at ? $0.key < $1.key : $0.at < $1.at }
+        rows = PhoneThreadEntries.placed(lines.map(\.message)).map { entry in
+            let own = lines[entry.at]
+            return PhoneTaskThreadPage.Line(key: own.key, message: entry.message, card: own.card, choice: own.choice)
+        }
     }
 
-    /// The card whose tile stands before this line: the first one said under it after words under another, or none.
+    /// The card whose tile stands before this row: the first one said under it after words under another, or none.
     public func cardOpening(at index: Int) -> PhoneConversationRound.Card? {
-        guard lines.indices.contains(index), let card = lines[index].card else { return nil }
-        return index > 0 && lines[index - 1].card?.id == card.id ? nil : card
+        guard rows.indices.contains(index), let card = rows[index].card else { return nil }
+        return index > 0 && rows[index - 1].card?.id == card.id ? nil : card
     }
 
-    /// The rows the thread draws, in the card thread's own message shape: each held line, then the captain's lines
+    /// The rows the thread draws, in the card thread's own message shape: each held row, then the captain's lines
     /// this phone has sent and the computer has not yet shown.
     public func messages(sending: [PhoneIntent], task: String) -> [PhoneJSON] {
-        let held = lines.map { line -> PhoneJSON in
+        let held = rows.map { line -> PhoneJSON in
             guard line.choice == true, case .object(var message) = line.message else { return line.message }
             message["text"] = .string(PhoneMessages.shellConversationChose(label: line.message["text"].text ?? ""))
             return .object(message)

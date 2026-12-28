@@ -466,7 +466,7 @@ test("a captain reply on a Firstmate card revises it or lands as prose in the th
     "data-frame-drawn",
     "",
   );
-  await expect(thread.getByText("Changed the title, the text and the choices")).toBeVisible();
+  await expect(thread.getByText("Changed the title, the choices and the text")).toBeVisible();
   await expect(thread.getByText(FM_THREAD_REVISE_ANSWER)).toBeVisible({ timeout: 30_000 });
   expect(
     (await page.evaluate((id) => window.infinitary.cards.thread(id), cardId)).messages

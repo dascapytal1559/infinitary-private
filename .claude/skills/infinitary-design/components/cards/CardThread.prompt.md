@@ -143,12 +143,14 @@ A 750-unit drawing can shrink below its linted 11px size beside a thread; no new
 
 ## Revision links
 
-Every revised row keeps its own ordered named-area links immediately below its existing title and timestamp, with no comparison caption.
-A row compares its revision with the immediate predecessor, not the last-seen bars.
-Links are `--text-sm` in `--fg-2`, underlined, with `--space-1` vertical and `--space-2` horizontal gaps; hover is `--accent`, and keyboard focus uses `--focus-ring`.
-Three links show initially, then N more; Show fewer folds that row alone.
-A removed count and an unavailable-area notice use the host row's quiet voice, with the notice under its originating row.
-A crewmate's revision the card does not draw yet has no links; in their place one line in the host row's quiet voice says the new version shows when the crewmate finishes.
+A revision reads as one sentence naming each changed place once, and each name is the link to that place: "Changed the title, the question, the text and 4 more · 5 parts removed".
+It compares with the immediate predecessor, not the last-seen bars.
+The line is the host row's quiet voice, `--fg-3` at `--text-xs`; its links are `--fg-2`, underlined, at the same size; hover is `--accent`, and keyboard focus uses `--focus-ring`.
+Three places show initially, then N more in the same sentence; Show fewer folds that line alone.
+The question has no destination, so its name is plain words.
+An unavailable-area notice sits under the line it came from.
+When the revision came with an answer, the two are one message: the answer first, this line under it with the answer's inset, and one time.
+A crewmate's revision the card does not draw yet has no links; under the line one more in the same voice says the new version shows when the crewmate finishes.
 Nothing says it on a past card or the first mate's own revision.
 Legacy rows say Change links unavailable.
 

@@ -952,6 +952,7 @@
   "cardRevisionLineCard": "البطاقة",
   "cardRevisionLineChanged": "عُدِّل: {parts}",
   "cardRevisionLineChoices": "الخيارات",
+  "cardRevisionLineMore": "{count} أخرى",
   "cardRevisionLineMoreSections": {
     "plural": "count",
     "zero": "{count} قسم آخر",
@@ -976,6 +977,7 @@
   "cardRevisionLineQuiet": "عُدِّل: {parts}؛ السؤال وخياراته لم تتغيّر",
   "cardRevisionLineSaved": "عُدّلت: {title}",
   "cardRevisionLineText": "النص",
+  "cardRevisionLineTextNumbered": "النص {number}",
   "cardRevisionLineTitle": "العنوان",
   "cardRevisionLinkBlankHeading": "تغيير",
   "cardRevisionLinkButtons": "الأزرار",
@@ -1001,7 +1003,6 @@
   "cardRevisionLinkTitle": "العنوان",
   "cardRevisionLinkWhole": "البطاقة كاملة",
   "cardRevisionLinksUnavailable": "روابط التغيير غير متاحة",
-  "cardRevisionMore": "{count} أخرى",
   "cardRevisionShowFewer": "عرض أقل",
   "cardRevisionWaits": "تظهر النسخة الجديدة عندما ينتهي فرد الطاقم.",
   "cardRunDecline": "ليس الآن",

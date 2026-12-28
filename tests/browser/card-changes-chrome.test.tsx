@@ -83,10 +83,10 @@ test("title and button revision links focus their real regions without choosing 
 
   expect(inShown("[data-card-title]").textContent).toContain(TITLE);
 
-  expect(linkWords()).toEqual(["Sign-in", "Checks", "Title", "Buttons"]);
+  expect(linkWords()).toEqual(["“Sign-in”", "“Checks”", "the title", "the choices"]);
   useShellStore.setState({ language: "de" });
   await expect.poll(() => document.documentElement.lang).toBe("de");
-  await expect.poll(linkWords).toEqual(["Sign-in", "Checks", "Titel", "Schaltflächen"]);
+  await expect.poll(linkWords).toEqual(["„Sign-in“", "„Checks“", "Titel", "Auswahl"]);
 
   expect(bridge.requests("inf:cards:act")).toEqual([]);
   expect([...new Set(bridge.unanswered)]).toEqual([]);

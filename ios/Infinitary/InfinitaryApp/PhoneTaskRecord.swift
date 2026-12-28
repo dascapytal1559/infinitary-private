@@ -165,7 +165,7 @@ struct PhoneTaskRecord: View {
             if let thread {
                 let messages = thread.messages(sending: session.ledger.intents, task: initial.id)
                 PhoneThreadScroller(messages: messages, working: false, bounce: .basedOnSize, onHeight: { _ in },
-                                    onPhase: { _ in }, base: thread.unread,
+                                    onPhase: { _ in }, base: thread.base,
                                     above: { threadBreak(thread, messages, at: $0).eraseToAnyView() },
                                     older: { readOlder() }, name: "task-thread")
                     .frame(maxWidth: PhoneColumn.width).frame(maxWidth: .infinity)

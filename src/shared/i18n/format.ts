@@ -116,3 +116,12 @@ export function formatList(items: readonly string[], join: "and" | "or" = "and")
   if (items.length <= 1) return items.join("");
   return `${items.slice(0, -1).join(", ")} ${join} ${items.at(-1)}`;
 }
+
+/**
+ * `formatList`'s pieces for a list whose items are drawn apart, such as
+ * links: `between[n]` stands before item n, and the last one after them all.
+ */
+export function listSeparators(count: number): string[] {
+  const hole = "\uFFFC";
+  return formatList(Array.from({ length: count }, () => hole)).split(hole);
+}

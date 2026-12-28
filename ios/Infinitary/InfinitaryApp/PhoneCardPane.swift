@@ -227,8 +227,8 @@ struct PhoneCardPane: View {
         !messages.isEmpty || (card.takesReplies && !card.isPast)
     }
     static func messages(_ card: PhoneCard, _ session: ReadOnlySession) -> [PhoneJSON] {
-        if card.isPast { return card.value["messages"].list }
-        let thread = session.thread(card.id)?["messages"].list ?? []
+        if card.isPast { return PhoneThreadEntries.list(card.value["messages"].list) }
+        let thread = PhoneThreadEntries.list(session.thread(card.id)?["messages"].list ?? [])
         // A card its author or its task's close ended carries the computer's app line, as on the Mac, among the
         // messages by when it ended, so a line written after it, naming the work a reply started, reads under it.
         guard let line = card.endedLine else { return thread }

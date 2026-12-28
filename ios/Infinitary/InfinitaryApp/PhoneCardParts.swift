@@ -339,7 +339,7 @@ struct PhoneCardThread: View {
                 VStack(alignment: .leading, spacing: PhoneTheme.space3) {
                     if let above { above(row.place - base) }
                     PhoneThreadMessage(message: row.message,
-                                       waits: card?.waitsForCrewmate(row.message) ?? false, onNote: onNote)
+                                       waits: { card?.waitsForCrewmate($0) ?? false }, onNote: onNote)
                 }.id(row.place)
             }
             if working {
@@ -554,7 +554,8 @@ private struct ThreadFoot: Equatable {
 
 private struct PhoneThreadMessage: View {
     let message: PhoneJSON
-    let waits: Bool
+    /// Whether a revision's line still waits for its crewmate's turn to end.
+    let waits: (PhoneJSON) -> Bool
     let onNote: ((PhoneJSON) async -> CardWebHost.NoteReveal)?
     @Environment(\.phoneSentSession) private var session
     @State private var settingsOpen = false
@@ -584,20 +585,19 @@ private struct PhoneThreadMessage: View {
                 Text(Self.linkedWords(words, sites: session?.privateSites ?? [])).textSelection(.enabled)
                     .foregroundStyle(who == "host" ? PhoneTheme.secondary : PhoneTheme.text)
             }
-            if waits {
-                Text(PhoneMessages.cardRevisionWaits()).foregroundStyle(PhoneTheme.secondary)
-                    .accessibilityIdentifier("thread-revision-waits")
-            }
+            if waits(message) { waitsLine }
             if !message["notes"].list.isEmpty { PhoneThreadNotes(notes: message["notes"].list, onReveal: onNote) }
             PhoneSentRows(sent: sent, files: files)
-            let contributor = PhoneCardWords.contributor(
-                host: who == "host",
-                label: message["contributor"]["label"].text,
-                clarification: message["clarification"].flag
-            )
-            if !contributor.isEmpty {
-                Text(contributor).font(PhoneFont.micro).foregroundStyle(PhoneTheme.muted)
-                    .accessibilityIdentifier("thread-contributor")
+            contributorLine(message)
+            // The revision written with this answer, in the app's own quiet line under it, as on the Mac.
+            let change = message[PhoneThreadEntries.change]
+            if change != .null {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(PhoneSentLine.words(change)).textSelection(.enabled).foregroundStyle(PhoneTheme.secondary)
+                        .accessibilityIdentifier("thread-change")
+                    if waits(change) { waitsLine }
+                    if change["contributor"]["label"] != message["contributor"]["label"] { contributorLine(change) }
+                }.font(PhoneFont.caption)
             }
             let rows = Self.settingsRows(message["answers"].list)
             if who == "captain", !rows.isEmpty {
@@ -613,6 +613,23 @@ private struct PhoneThreadMessage: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .contain)
+    }
+
+    private var waitsLine: some View {
+        Text(PhoneMessages.cardRevisionWaits()).foregroundStyle(PhoneTheme.secondary)
+            .accessibilityIdentifier("thread-revision-waits")
+    }
+
+    @ViewBuilder private func contributorLine(_ line: PhoneJSON) -> some View {
+        let words = PhoneCardWords.contributor(
+            host: line["who"].text == "host",
+            label: line["contributor"]["label"].text,
+            clarification: line["clarification"].flag
+        )
+        if !words.isEmpty {
+            Text(words).font(PhoneFont.micro).foregroundStyle(PhoneTheme.muted)
+                .accessibilityIdentifier("thread-contributor")
+        }
     }
 
     /// INF-7045's plan, part 2: the reply's words with each address the safe opener takes a link, split where the Mac

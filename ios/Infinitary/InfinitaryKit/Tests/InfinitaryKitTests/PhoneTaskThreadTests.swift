@@ -7,10 +7,14 @@ import Testing
 struct PhoneTaskThreadTests {
     private static let start = 1_798_220_000_000.0
 
-    private func line(_ number: Int, _ who: String, _ text: String, card: String? = nil, choice: Bool = false) -> [String: Any] {
+    private func line(_ number: Int, _ who: String, _ text: String, card: String? = nil, choice: Bool = false,
+                      withReply: Bool = false) -> [String: Any] {
         let at = Self.start + Double(number) * 60_000
         var line: [String: Any] = ["key": String(format: "m:%019d", number),
                                    "message": ["id": at * 1000, "who": who, "text": text, "at": at] as [String: Any]]
+        if withReply {
+            line["message"] = ["id": at * 1000, "who": who, "text": text, "at": at, "revision": ["withReply": true]] as [String: Any]
+        }
         if let card { line["card"] = ["id": card, "title": "Which export format", "presentation": "decision", "taskKey": "INF-12"] }
         if choice { line["choice"] = true }
         return line
@@ -58,6 +62,29 @@ struct PhoneTaskThreadTests {
             line(3, "captain", "three"), line(4, "crewmate", "four", card: "card-format"),
         ], more: false, total: 4))
         #expect((0..<4).map { thread.cardOpening(at: $0)?.id } == ["card-format", nil, nil, "card-format"])
+    }
+
+    /// The captain, on a revision's line and the answer that came with it: "when combined with a worker response, group
+    /// the two". A row keeps its number as the answer lands on its revision and as an older page joins, so the thread
+    /// keeps the reader's place.
+    @Test func anAnswerAndItsRevisionAreOneRowThatKeepsItsNumber() throws {
+        func rows(_ thread: PhoneTaskThread) -> [String] {
+            thread.messages(sending: [], task: "task-exports").enumerated().map { "\(thread.base + $0.offset) \($0.element["text"].text ?? "")" }
+        }
+        let asked = line(3, "captain", "Which seal fits?", card: "card-seal")
+        let revised = line(4, "host", "Changed the title", card: "card-seal", withReply: true)
+        var thread = PhoneTaskThread()
+        thread.take(newest: try page([asked, revised], more: true, total: 4))
+        #expect(rows(thread) == ["2 Which seal fits?", "3 Changed the title"])
+
+        thread.take(newest: try page([asked, revised, line(5, "crewmate", "The 25 mm one.", card: "card-seal")], more: true, total: 5))
+        #expect(rows(thread) == ["2 Which seal fits?", "3 The 25 mm one."])
+        #expect(thread.messages(sending: [], task: "task-exports").last?[PhoneThreadEntries.change]["text"].text == "Changed the title")
+
+        thread.take(older: try page([line(1, "host", "Changed the text", card: "card-tap", withReply: true),
+                                     line(2, "crewmate", "The tap drips.", card: "card-tap")], more: false, total: 5))
+        #expect(rows(thread) == ["1 The tap drips.", "2 Which seal fits?", "3 The 25 mm one."])
+        #expect((0..<3).map { thread.cardOpening(at: $0)?.id } == ["card-tap", "card-seal", nil])
     }
 
     @Test func aPressReadsAsAChoiceAndASentLineShowsSendingInItsOwnTask() throws {

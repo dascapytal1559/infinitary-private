@@ -98,7 +98,12 @@ export function revisionPlaces(
   return { places, removed };
 }
 
-export function revisionLinks(previous: Card, next: Card): CardRevisionLinks | undefined {
+/** `withReply`: the writer's answer lands as the thread's very next line. */
+export function revisionLinks(
+  previous: Card,
+  next: Card,
+  withReply = false,
+): CardRevisionLinks | undefined {
   if (!previous.offerId || !next.offerId || !next.lifecycleId) return undefined;
   const { places, removed } = revisionPlaces(previous, next);
   const targets: RevisionTarget[] = [];
@@ -145,6 +150,7 @@ export function revisionLinks(previous: Card, next: Card): CardRevisionLinks | u
     released: false,
     targets,
     removed,
+    ...(withReply ? { withReply: true as const } : {}),
   };
 }
 

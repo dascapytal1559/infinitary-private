@@ -1,6 +1,6 @@
 import type { CardMessage } from "@shared/cards";
 import { setCurrentLanguage } from "@shared/i18n/current";
-import { said as fact, saidList } from "@shared/i18n/said";
+import { said as fact, saidList, saidPart } from "@shared/i18n/said";
 import type { MouseEvent, ReactElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it } from "vitest";
@@ -199,6 +199,86 @@ describe("a revision's line after a language change", () => {
     setCurrentLanguage("de");
     const saved: CardMessage = { id: 5, cardId: "c", who: "host", text: "Changed “Checks”", at: 1 };
     expect(renderToStaticMarkup(<MessageList messages={[saved]} />)).toContain("Changed “Checks”");
+  });
+});
+
+// The captain, on a revision's line and the answer that came with it: "lets simplify this
+// message. better yet, when combined with a worker response, group the two?"
+describe("a revision's line", () => {
+  const body = (id: number, name: string) => ({ id, label: name, region: "body" as const });
+  const revised = (withReply: boolean): CardMessage => ({
+    id: 2,
+    cardId: "c",
+    who: "host",
+    text: "Changed the title, the question, the text, “Cost”, “Risk”, “Dates” and 1 more section",
+    said: fact("cardRevisionLineChanged", {
+      parts: saidList([
+        "cardRevisionLineTitle",
+        "cardRevisionLineQuestion",
+        "cardRevisionLineText",
+        saidPart("cardRevisionLineNamed", { name: "Cost" }),
+      ]),
+    }),
+    revision: {
+      lifecycleId: "l1",
+      offerId: "o2",
+      previousOfferId: "o1",
+      released: true,
+      targets: [
+        { id: 0, label: "Title", region: "title" },
+        { ...body(1, "Change 1"), said: fact("cardRevisionLinkChange", { number: 1 }) },
+        body(2, "Cost"),
+        body(3, "Risk"),
+        body(4, "Dates"),
+        { ...body(5, "Change 2"), said: fact("cardRevisionLinkChange", { number: 2 }) },
+      ],
+      removed: 5,
+      ...(withReply ? { withReply: true as const } : {}),
+    },
+    at: 1,
+  });
+  const asked: CardMessage = { id: 1, cardId: "c", who: "captain", text: "Why ten?", at: 0 };
+  const answer: CardMessage = {
+    id: 3,
+    cardId: "c",
+    who: "crewmate",
+    text: "Ten covers a week.",
+    at: 2,
+  };
+  const words = (markup: string) => markup.replace(/<[^>]*>/g, "");
+  const drawn = (...messages: CardMessage[]) =>
+    renderToStaticMarkup(<MessageList messages={messages} />);
+
+  it("names each changed place once, its own words the link to it", () => {
+    const markup = drawn(asked, revised(false));
+    expect(words(markup)).toContain(
+      "Changed the title, the question, the text and 4 more · 5 parts removed",
+    );
+    const links = [...markup.matchAll(/data-revision-link="([^"]*)"[^>]*>([^<]*)</g)];
+    expect(links.map(([, id, name]) => [id, name])).toEqual([
+      ["2:0", "the title"],
+      ["2:1", "the text"],
+    ]);
+  });
+
+  it("is one message with the answer written with it, the answer first", () => {
+    const markup = drawn(asked, revised(true), answer);
+    expect(markup.match(/data-thread-message-id="\d+"/g)).toEqual([
+      'data-thread-message-id="1"',
+      'data-thread-message-id="3"',
+    ]);
+    expect(markup.indexOf(answer.text)).toBeLessThan(markup.indexOf("Changed "));
+    expect(
+      renderToStaticMarkup(
+        <LatestLine cardId="c" messages={[asked, revised(true), answer]} onOpen={() => {}} />,
+      ),
+    ).toContain("2 messages");
+  });
+
+  it("stays a message of its own when no answer came with it", () => {
+    expect(drawn(asked, revised(false), answer).match(/data-thread-message-id/g)).toHaveLength(3);
+    const next: CardMessage = { ...asked, id: 3 };
+    expect(drawn(asked, revised(true), next).match(/data-thread-message-id/g)).toHaveLength(3);
   });
 });
 

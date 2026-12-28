@@ -844,6 +844,7 @@
   "cardRevisionLineCard": "la carte",
   "cardRevisionLineChanged": "Modifications : {parts}",
   "cardRevisionLineChoices": "les choix",
+  "cardRevisionLineMore": "{count} de plus",
   "cardRevisionLineMoreSections": {
     "plural": "count",
     "one": "{count} autre section",
@@ -862,6 +863,7 @@
   "cardRevisionLineQuiet": "Modifications : {parts} ; la question et ses choix sont inchangés",
   "cardRevisionLineSaved": "révisée : {title}",
   "cardRevisionLineText": "le texte",
+  "cardRevisionLineTextNumbered": "texte {number}",
   "cardRevisionLineTitle": "le titre",
   "cardRevisionLinkBlankHeading": "Modification",
   "cardRevisionLinkButtons": "Boutons",
@@ -881,7 +883,6 @@
   "cardRevisionLinkTitle": "Titre",
   "cardRevisionLinkWhole": "Toute la carte",
   "cardRevisionLinksUnavailable": "Liens de modification indisponibles",
-  "cardRevisionMore": "{count} de plus",
   "cardRevisionShowFewer": "Afficher moins",
   "cardRevisionWaits": "La nouvelle version s’affichera quand l’équipier aura terminé.",
   "cardRunDecline": "Pas maintenant",

@@ -542,7 +542,7 @@ export class CardEmits {
           line.text,
           undefined,
           undefined,
-          revisionLinks(existing, updated),
+          revisionLinks(existing, updated, Boolean(answer)),
           false,
           { said: line.said },
         );

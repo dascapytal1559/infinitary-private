@@ -1,9 +1,9 @@
 import type { Card, CardMessage, RevisionTarget } from "@shared/cards";
-import { formatNumber } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
-import { isRevisedLine, revisionTargetWords } from "@shared/threadLines";
+import { revisionLineParts } from "@shared/threadLines";
 import {
   createContext,
+  Fragment,
   type ReactNode,
   useContext,
   useEffect,
@@ -256,61 +256,73 @@ export function RevisionNavigation({
   );
 }
 
-export function RevisionLinks({ message }: { message: CardMessage }) {
+/**
+ * A revision's line (docs/card-threads.md, "Links on a revision"): what it
+ * changed, each place named once and pressed to go there, then `after`, such
+ * as the line's time. Held back with its version, it links nowhere yet.
+ */
+export function RevisionLine({ message, after }: { message: CardMessage; after?: ReactNode }) {
   const navigation = useRevisionNavigation();
   const [expanded, setExpanded] = useState(false);
   const [missing, setMissing] = useState(false);
   const author = useContext(WaitingAuthor);
   const revision = message.revision;
-  if (!revision)
-    return message.who === "host" && isRevisedLine(message.text) ? (
-      <span data-revision-unavailable="">{m.cardRevisionLinksUnavailable()}</span>
-    ) : null;
-  if (!revision.released) {
-    // An unreleased version of a crewmate's writing is the one the stage holds back until its
-    // turn ends (`CardRelease`). The first mate's own can show at once, so it says nothing.
-    const writer = message.contributor?.actor ?? author;
-    return writer === "crewmate" ? (
-      <span data-revision-waits="">{m.cardRevisionWaits()}</span>
-    ) : null;
-  }
+  const released = revision?.released === true;
+  const parts = revisionLineParts(message, expanded);
+  if (!parts) return null;
+  const go = async (target: RevisionTarget, opener: HTMLElement, keyboard: boolean) => {
+    const shown = await navigation?.go(message, target, opener, keyboard);
+    if (shown !== undefined) setMissing(!shown);
+  };
+  const fold = (words: string) => (
+    <button
+      type="button"
+      className="revision-link"
+      data-revision-more={message.id}
+      aria-expanded={expanded}
+      onClick={() => setExpanded(!expanded)}
+    >
+      {words}
+    </button>
+  );
+  // An unreleased version of a crewmate's writing is the one the stage holds back until its
+  // turn ends (`CardRelease`). The first mate's own can show at once, so it says nothing.
+  const waits = !released && (message.contributor?.actor ?? author) === "crewmate";
   return (
-    <div data-revision-links={message.id}>
-      <div className="revision-links">
-        {(expanded ? revision.targets : revision.targets.slice(0, 3)).map((target) => (
-          <button
-            type="button"
-            key={target.id}
-            data-revision-link={`${message.id}:${target.id}`}
-            className="revision-link"
-            onMouseDown={(e) => e.preventDefault()}
-            onClick={async (e) => {
-              e.preventDefault();
-              const shown = await navigation?.go(message, target, e.currentTarget, e.detail === 0);
-              if (shown !== undefined) setMissing(!shown);
-            }}
-          >
-            {revisionTargetWords(target)}
-          </button>
-        ))}
-        {revision.targets.length > 3 && (
-          <button
-            type="button"
-            className="revision-link"
-            data-revision-more={message.id}
-            aria-expanded={expanded}
-            onClick={() => setExpanded(!expanded)}
-          >
-            {expanded
-              ? m.cardRevisionShowFewer()
-              : m.cardRevisionMore({ count: formatNumber(revision.targets.length - 3) })}
-          </button>
-        )}
-      </div>
-      {revision.removed > 0 && (
-        <span>{m.cardRevisedPartsRemoved({ count: revision.removed })}</span>
-      )}
-      {missing && <div role="status">{m.cardRevisionAreaGone()}</div>}
+    <div className="revision-line" {...(released ? { "data-revision-links": message.id } : {})}>
+      <span>
+        {parts.map((part, at) => {
+          const target = part.kind === "place" ? part.target : undefined;
+          // biome-ignore lint/suspicious/noArrayIndexKey: a line's runs keep their order.
+          if (!released || part.kind === "words") return <span key={at}>{part.text}</span>;
+          if (part.kind === "more") return <Fragment key="more">{fold(part.text)}</Fragment>;
+          // biome-ignore lint/suspicious/noArrayIndexKey: a line's runs keep their order.
+          if (!target) return <span key={at}>{part.text}</span>;
+          return (
+            // An anchor, not a button: a long heading wraps within the sentence.
+            <a
+              key={target.id}
+              href={`#change-${target.id}`}
+              draggable={false}
+              data-revision-link={`${message.id}:${target.id}`}
+              className="revision-link"
+              onMouseDown={(e) => e.preventDefault()}
+              onClick={(e) => {
+                e.preventDefault();
+                void go(target, e.currentTarget, e.detail === 0);
+              }}
+              // A middle press fires auxclick; left to the browser it would open a window.
+              onAuxClick={(e) => e.preventDefault()}
+            >
+              {part.text}
+            </a>
+          );
+        })}
+        {expanded && <> · {fold(m.cardRevisionShowFewer())}</>}
+        {after}
+      </span>
+      {waits && <span data-revision-waits="">{m.cardRevisionWaits()}</span>}
+      {missing && <span role="status">{m.cardRevisionAreaGone()}</span>}
     </div>
   );
 }
