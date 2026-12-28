@@ -1,6 +1,7 @@
 import { BATCH_CHECK } from "@shared/batches";
 import { checksStillRunning, waitsToStart } from "@shared/checkSnapshot";
 import { waitingForMaintainers } from "@shared/contributions";
+import { besideProvider } from "@shared/plainProblem";
 import { reviewWho } from "@shared/pullReview";
 import type { AccountHold, WorkPosture } from "@shared/workPosture";
 import type { TaskRecord } from "../storage/taskRecords";
@@ -24,6 +25,8 @@ export type PostureFacts = Witnesses & {
   atProvider?: "retrying" | "stuck";
   /** Beside `atProvider` `stuck`: the hold is the app stopping under its turn twice, not a provider (docs/inbox.md). */
   crashHeld?: true;
+  /** Beside `atProvider`: the newest failure was the app's, its client's or a tool's, so no status names the provider. */
+  besideProvider?: true;
   /** What its put-off cards wait for, nearest first (`PutOffs.postureOf`). */
   putOffWait?: PutOffWait;
   /** The owner its crewmate's standing report declared outside the captain and crew. */
@@ -79,7 +82,11 @@ export function deriveWorkPosture(record: TaskRecord, gather: () => PostureFacts
   if (facts.atProvider === "stuck")
     return facts.crashHeld
       ? { state: "idle", reason: "inactive", crashHeld: true }
-      : { state: "idle", reason: "inactive", atProvider: "stuck" };
+      : {
+          state: "idle",
+          reason: "inactive",
+          ...(facts.besideProvider ? {} : { atProvider: "stuck" as const }),
+        };
   // A contribution with the other project's maintainers moves only while a
   // check still runs on its version, or the crew has guidance to act on.
   const maintainers = facts.checksWatched && waitingForMaintainers(record.delivery);
@@ -92,7 +99,7 @@ export function deriveWorkPosture(record: TaskRecord, gather: () => PostureFacts
     return {
       state: "active",
       reason: "guidance",
-      ...(facts.deliverable && facts.atProvider === "retrying"
+      ...(facts.deliverable && facts.atProvider === "retrying" && !facts.besideProvider
         ? { atProvider: "retrying" as const }
         : {}),
     };
@@ -259,6 +266,9 @@ export class WorkPostures {
         ...(hold ? { hold } : {}),
         ...(atProvider ? { atProvider } : {}),
         ...(stuck?.crashes !== undefined ? { crashHeld: true as const } : {}),
+        ...(atProvider && besideProvider(this.options.tasks.turns.lastFailure(record.id)?.typed)
+          ? { besideProvider: true as const }
+          : {}),
         ...(putOffWait ? { putOffWait } : {}),
         ...(outsideOwner ? { outsideOwner } : {}),
         ...(reviewWait ? { reviewWait } : {}),

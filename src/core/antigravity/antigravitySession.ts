@@ -928,7 +928,7 @@ export class AntigravitySession implements ModelSession {
     this.live = undefined;
     const turn = this.turn;
     if (turn.kind === "running") {
-      this.finish(turn, { error: acp.stoppedText(), cut: turn.cancel?.cut });
+      this.finish(turn, { error: acp.stoppedText(), clientFailed: true, cut: turn.cancel?.cut });
     }
   }
 
@@ -1113,7 +1113,7 @@ export class AntigravitySession implements ModelSession {
     try {
       live = await this.attach();
     } catch (caught) {
-      this.fail(turn, caught);
+      this.fail(turn, caught, true);
       return;
     }
     if (!this.stillRuns(turn)) return;
@@ -1155,7 +1155,11 @@ export class AntigravitySession implements ModelSession {
     } catch (caught) {
       if (this.turn !== turn) return false;
       if (!live.acp.alive) {
-        this.finish(turn, { error: live.acp.stoppedText(), cut: cutOf(turn) });
+        this.finish(turn, {
+          error: live.acp.stoppedText(),
+          clientFailed: true,
+          cut: cutOf(turn),
+        });
         return false;
       }
       if (caught instanceof AcpError && caught.code === ACP_INTERNAL_ERROR) {
@@ -1240,12 +1244,13 @@ export class AntigravitySession implements ModelSession {
     }
   }
 
-  private fail(turn: Running, caught: unknown): void {
+  private fail(turn: Running, caught: unknown, attaching = false): void {
     if (caught instanceof AcpError && caught.code === ACP_AUTH_REQUIRED) caught = signedOut();
     const message = caught instanceof Error ? caught.message : String(caught);
+    const cutOff = caught instanceof AntigravityRefusal ? caught.cutOff : undefined;
     this.finish(turn, {
       error: message,
-      ...(caught instanceof AntigravityRefusal && caught.cutOff ? { cutOff: caught.cutOff } : {}),
+      ...(cutOff ? { cutOff } : attaching ? { clientFailed: true } : {}),
     });
   }
 
@@ -1256,6 +1261,8 @@ export class AntigravitySession implements ModelSession {
       usage?: ReturnType<typeof usageOf>;
       error?: string;
       cutOff?: CutOff;
+      /** The program stopped or did not start, so no provider failed the turn. */
+      clientFailed?: true;
       cancelled?: boolean;
       cut?: string;
       length?: boolean;
@@ -1282,6 +1289,7 @@ export class AntigravitySession implements ModelSession {
         taskId,
         error: failure,
         ...(end.cutOff ? { cutOff: end.cutOff } : {}),
+        ...(end.clientFailed ? { clientFailed: true as const } : {}),
       });
     }
     this.emit({ type: "turn_end", taskId, ...(end.usage ? { usage: end.usage } : {}) });

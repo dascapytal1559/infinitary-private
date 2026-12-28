@@ -1063,6 +1063,7 @@ describe("an Antigravity crewmate", () => {
       type: "turn_failed",
       taskId: "task-1",
       error: "Antigravity stopped: stand-in stopped on purpose",
+      clientFailed: true,
     });
     expect(session.isStreaming()).toBe(false);
 

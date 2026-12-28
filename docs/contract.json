@@ -206967,6 +206967,10 @@
                                   "type": "boolean",
                                   "const": true
                                 },
+                                "clientFailed": {
+                                  "type": "boolean",
+                                  "const": true
+                                },
                                 "paused": {
                                   "type": "boolean"
                                 },
@@ -209652,6 +209656,10 @@
                                       "type": "boolean",
                                       "const": true
                                     },
+                                    "clientFailed": {
+                                      "type": "boolean",
+                                      "const": true
+                                    },
                                     "paused": {
                                       "type": "boolean"
                                     },
@@ -209874,6 +209882,12 @@
                                           "path",
                                           "why"
                                         ]
+                                      }
+                                    },
+                                    "stops": {
+                                      "type": "array",
+                                      "items": {
+                                        "type": "string"
                                       }
                                     }
                                   },
@@ -214858,6 +214872,10 @@
                 "const": true
               },
               "unexpected": {
+                "type": "boolean",
+                "const": true
+              },
+              "clientFailed": {
                 "type": "boolean",
                 "const": true
               },
@@ -241950,6 +241968,12 @@
                             "why"
                           ]
                         }
+                      },
+                      "stops": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
                       }
                     },
                     "required": [
@@ -242857,6 +242881,12 @@
                       "path",
                       "why"
                     ]
+                  }
+                },
+                "stops": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
                   }
                 }
               },
@@ -244280,6 +244310,12 @@
                       "path",
                       "why"
                     ]
+                  }
+                },
+                "stops": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
                   }
                 }
               },

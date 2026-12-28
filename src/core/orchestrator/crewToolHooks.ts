@@ -1123,6 +1123,7 @@ export class CrewToolHooks {
         task.lastTurnBypassWithheld = event.bypassWithheld;
         task.lastTurnCut = event.cut;
         task.lastTurnUnexpected = event.unexpected;
+        task.lastTurnThrown = event.clientFailed;
         // A crewmate's turn on any computer says the policy stopped it, so
         // the notice goes up for a computer that runs work too, whose
         // client's own report never reaches the home, naming that computer.

@@ -10,7 +10,7 @@ import { describe, expect, it } from "vitest";
 import { endTurn, fakeCrewTimersEachTest } from "../../../tests/helpers/crewHarness";
 import { idleLadderHarness, settle } from "../../../tests/helpers/idleLadderHarness";
 import { ClientStartShortage } from "../session/session";
-import { inboxBackoffMs } from "../storage/laneHolds";
+import { inboxBackoffMs, STUCK_REFUSAL_LIMIT } from "../storage/laneHolds";
 
 fakeCrewTimersEachTest();
 
@@ -66,16 +66,19 @@ describe("a crewmate's client the computer had no room to start", () => {
     expect(tasks.get(taskId)?.status).toBe("active");
   });
 
-  it("still ends a task whose client is missing, which waiting does not fix", async () => {
+  // INF-1325: a missing client is an app error, which stops at the third try, never a close.
+  it("keeps a missing client, which waiting does not fix, out of the shortage's endless retry", async () => {
     const harness = await stopped();
-    const { supervisor, crewmate, taskId, tasks } = harness;
+    const { supervisor, crewmate, taskId, tasks, inbox } = harness;
     await supervisor.steer.steerCrewmate(taskId, GUIDANCE);
     await settle();
-
-    crewmate.failPrompt("Failed to spawn Claude Code process: spawn /opt/claude ENOENT");
-    await settle();
-
-    expect(tasks.get(taskId)?.status).not.toBe("active");
+    for (let start = 1; start <= STUCK_REFUSAL_LIMIT; start++) {
+      if (start > 1) await sweepWhenDue(harness, taskId);
+      crewmate.failPrompt("Failed to spawn Claude Code process: spawn /opt/claude ENOENT");
+      await settle();
+    }
+    expect(tasks.get(taskId)?.status).toBe("active");
+    expect(inbox.stuck(taskId)).toMatchObject({ refusals: STUCK_REFUSAL_LIMIT });
     expect(
       tasks
         .timeline(taskId)

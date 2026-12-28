@@ -247,6 +247,7 @@ export function conversationRestartOnce(restart: CrewmateRestart): string {
     restart.changed === "context" ||
     restart.changed === "refused" ||
     restart.changed === "crashed" ||
+    restart.changed === "errored" ||
     restart.changed === "moved" ||
     restart.changed === "computer"
       ? restart.changed
@@ -271,6 +272,7 @@ export function conversationRestartWake(input: {
     input.restart.changed === "context" ||
     input.restart.changed === "refused" ||
     input.restart.changed === "crashed" ||
+    input.restart.changed === "errored" ||
     input.restart.changed === "repair" ||
     input.restart.changed === "moved" ||
     input.restart.changed === "computer"
@@ -446,7 +448,7 @@ export const TURN_WORDS: KindWords<TurnFacts> = {
         ? interruptedWords(facts.run)
         : facts.stopped === "provider"
           ? // i18n-exempt: served to the crewmate, never shown to a person
-            `Your last turn, one you began by yourself (such as after a background command ended), failed at its provider; this turn is the app's retry. ${RESUME_CHECK}`
+            `Your last turn, one you began by yourself (such as after a background command ended), failed before it finished; this turn is the app's retry. ${RESUME_CHECK}`
           : `${facts.stopped === "cost-limit" ? "Your last turn stopped at a safe point when this task passed its cost limit, and the captain let it go on." : facts.stopped === "update" ? updateResumedWords(facts.computer) : "Your last turn stopped part way when the app closed - a quit or an update; it is open again."} ${RESUME_CHECK}`,
 };
 

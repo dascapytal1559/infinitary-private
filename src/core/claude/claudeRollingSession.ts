@@ -1406,6 +1406,7 @@ export class ClaudeRollingSession extends ClaudeQueryCore<SessionEvent> implemen
           type: "turn_failed",
           taskId: this.taskId,
           error: String(caught instanceof Error ? caught.message : caught),
+          clientFailed: true,
         });
       this.emit({
         type: "continuation_ended",

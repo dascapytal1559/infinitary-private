@@ -33,7 +33,7 @@ const OFFLINE = "Can't reach the API server — check your internet or DNS (ENOT
 
 /** The carry-on row's words, typed from its served sentence (`turnWakes.ts`). */
 const CARRY_ON =
-  "Your last turn, one you began by yourself (such as after a background command ended), failed at its provider; this turn is the app's retry.";
+  "Your last turn, one you began by yourself (such as after a background command ended), failed before it finished; this turn is the app's retry.";
 
 function claudeCrewmate(): FakeCrewmate {
   return {

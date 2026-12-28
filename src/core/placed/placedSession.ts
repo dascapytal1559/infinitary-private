@@ -218,6 +218,10 @@ export class PlacedSession implements ModelSession {
     return this.state.modelLabel;
   }
 
+  registeredStops(): readonly string[] | undefined {
+    return this.state.stops;
+  }
+
   reasoning(): Reasoning | undefined {
     return this.state.reasoning;
   }

@@ -23,6 +23,7 @@ import {
   type Told,
 } from "../session/conversationRules";
 import { type ModelSession, type SessionEvent, StoppedBeforeStartError } from "../session/session";
+import { readStops } from "../tasks/taskStops";
 import { jobEndForHome } from "./jobEndForHome";
 import { heldAccountLeavesOut, LEFT_OUT_HERE } from "./ownAccounts";
 import { keepOrdered } from "./personalCopy";
@@ -900,6 +901,7 @@ export class SessionHost {
       ...(held.account ? { accountId: held.account } : {}),
       ...(held.personal ? { personal: held.personal } : {}),
       ...(held.skippedProjectFiles ? { skippedProjectFiles: [...held.skippedProjectFiles] } : {}),
+      stops: readStops(this.options.tasks.folders(held.task).root).stops.map((stop) => stop.label),
     };
   }
 

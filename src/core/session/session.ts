@@ -614,6 +614,8 @@ export type ModelSession = {
   recordPath(options: { refresh?: boolean }): string | undefined | Promise<string | undefined>;
   modelRef(): { provider: string; id: string } | undefined;
   modelLabel(): string | undefined;
+  /** A conversation on another computer: the labels of the task's registered stops there, once it told them. */
+  registeredStops?(): readonly string[] | undefined;
   /** The request executing a tool on this attachment, where the backend can identify it. */
   writingModel?(): WritingModel | undefined;
   isStreaming(): boolean;

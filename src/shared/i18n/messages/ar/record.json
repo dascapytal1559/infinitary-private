@@ -550,6 +550,7 @@
   },
   "recordNoteCrewRequestLimited": "ردّ التطبيق على {tool} نيابةً عن فرد الطاقم بعد {waited} دون تقدم؛ آخر خطواته: {step}",
   "recordNoteCrewRestartedAfterCrashes": "أعاد نائب القبطان تشغيلها في محادثة جديدة، لأن التطبيق توقّف فجأة مرتين متتاليتين أثناء دورها؛ المحادثة السابقة محفوظة",
+  "recordNoteCrewRestartedAfterErrors": "أعاد نائب القبطان تشغيلها في محادثة جديدة، لأن أدوارها ظلت تنتهي بالخطأ نفسه؛ المحادثة السابقة محفوظة",
   "recordNoteCrewRestartedAfterRefusals": "أعاد نائب القبطان تشغيلها في محادثة جديدة، لأن أي محاولة أخرى في السابقة كانت ستُرفض على الأرجح من جديد؛ المحادثة السابقة محفوظة",
   "recordNoteCrewRuleNotesDropped": "حُذفت الأتمتة التي خدمتها هذه المهمة، لذا لم تُحفظ الملاحظات التي قدّمتها",
   "recordNoteCrewRuleNotesSaved": "حُفظت ملاحظات الأتمتة «{rule}» (النسخة {version})",

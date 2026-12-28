@@ -144,7 +144,14 @@ export type TypedFailure = {
   startShortage?: true;
   /** The app itself refused a custom connection's reply, by the rule it names (`turn_failed`'s `replyRefused`). */
   replyRefused?: ReplyRefused;
+  /** The app, its client or a tool failed the turn, not the provider, and nobody decided it (docs/inbox.md, "An app error"). */
+  appError?: true;
 };
+
+/** Whether a recorded failure was on this side of the provider, so no words may lay it at the provider. */
+export function besideProvider(typed: TypedFailure | undefined): boolean {
+  return typed?.appError === true || typed?.startShortage === true;
+}
 
 const PROVIDER_REFUSED_LINE = "the provider refused the crewmate's request";
 const SIGN_IN_LINE = "the provider did not accept your sign-in - sign in again";
@@ -398,20 +405,8 @@ const LOCAL_RULES: readonly WordedRule[] = [
 
 const SETTLE_RULES: readonly WordedRule[] = [...MERGE_HOLD_RULES, ...GIT_RULES, ...LOCAL_RULES];
 
-const RULES: readonly Rule[] = [
-  ...MERGE_HOLD_RULES,
-  ...GIT_RULES,
-  ...REVIEW_COPY_RULES,
-  {
-    test: (error) => isAuthFailureMessage(error) || error.includes("No signed-in model"),
-    line: SIGN_IN_LINE,
-    readsClass: true,
-  },
-  {
-    test: (error) => commandWaitedOn(error) !== undefined,
-    line: (error) =>
-      saidPart("feedFirstmateWaitedOnCommand", { command: commandWaitedOn(error) ?? "" }),
-  },
+/** What the provider answered, or that it could not be reached. */
+const PROVIDER_RULES: readonly Rule[] = [
   { test: isRunawayProviderError, line: "the model ran out of time on its answer - try again" },
   {
     // Checked before the rate limit: a 429 that says the allowance is spent
@@ -446,6 +441,23 @@ const RULES: readonly Rule[] = [
       ),
     line: "the provider had a problem on its side - try again",
   },
+];
+
+const RULES: readonly Rule[] = [
+  ...MERGE_HOLD_RULES,
+  ...GIT_RULES,
+  ...REVIEW_COPY_RULES,
+  {
+    test: (error) => isAuthFailureMessage(error) || error.includes("No signed-in model"),
+    line: SIGN_IN_LINE,
+    readsClass: true,
+  },
+  {
+    test: (error) => commandWaitedOn(error) !== undefined,
+    line: (error) =>
+      saidPart("feedFirstmateWaitedOnCommand", { command: commandWaitedOn(error) ?? "" }),
+  },
+  ...PROVIDER_RULES,
   ...LOCAL_RULES,
 ];
 
@@ -738,6 +750,24 @@ export function refusalWords(error: string, serverReason?: string): string {
 }
 
 /**
+ * Whether a session's thrown error says in words that the provider failed it:
+ * it could not be reached, had a problem of its own, or refused the request.
+ * Any other thrown error is the app's, its client's or a tool's.
+ */
+export function namesProvider(error: string): boolean {
+  return PROVIDER_RULES.some((rule) => rule.test(error)) || isProviderRefusal(error);
+}
+
+/**
+ * An app error's words as the stuck count compares them: without their
+ * numbers, since a stopped client's last words can carry a time and a
+ * process number that differ on every try.
+ */
+export function appErrorWords(error: string): string {
+  return `app-error:${error.replace(/\d+/g, "0")}`;
+}
+
+/**
  * A model's typed refusal of the conversation (the API's `stop_reason`
  * `refusal`) as the stuck count compares it: by the fact and the provider's
  * category, never by its words, which name a fresh message each time.
@@ -790,6 +820,7 @@ export function typedFailureOf(
     // The full conversation's resume token, which `TaskTurns.conversationFull` compares.
     ...(typeof data.conversationSpent === "string" ? { conversationSpent: true as const } : {}),
     ...(data.startShortage === true ? { startShortage: true as const } : {}),
+    ...(data.appError === true ? { appError: true as const } : {}),
   };
 }
 

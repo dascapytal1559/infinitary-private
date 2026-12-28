@@ -262,6 +262,12 @@ export const turnFailedSchema = z.object({
    */
   unexpected: z.literal(true).optional(),
   /**
+   * The backend's own client program stopped or could not start, so no
+   * provider failed the turn (`client-failed.md`). Absent from a backend
+   * that throws such an error instead, and on an older side.
+   */
+  clientFailed: z.literal(true).optional(),
+  /**
    * The Firstmate's seat paused on this cut-off: its pause line and card
    * speak for the failure. Absent when the cut-off paused nothing (a
    * spent allowance with no known reset), which is an ordinary failure.

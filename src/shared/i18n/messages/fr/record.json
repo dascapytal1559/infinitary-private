@@ -499,6 +499,7 @@
   },
   "recordNoteCrewRequestLimited": "a répondu à {tool} pour l’équipier après {waited} sans avancée ; sa dernière étape : {step}",
   "recordNoteCrewRestartedAfterCrashes": "le second a relancé l’équipier dans une nouvelle conversation, car l’app s’est arrêtée de façon inattendue deux fois de suite pendant son tour ; la précédente est conservée",
+  "recordNoteCrewRestartedAfterErrors": "le second a relancé l’équipier dans une nouvelle conversation, car ses tours se terminaient sans cesse par la même erreur ; la précédente est conservée",
   "recordNoteCrewRestartedAfterRefusals": "le second a relancé l’équipier dans une nouvelle conversation, car un nouvel essai dans la précédente serait sans doute encore refusé ; la précédente est conservée",
   "recordNoteCrewRuleNotesDropped": "L’automatisation que servait cette tâche a été supprimée : les notes qu’elle a rapportées n’ont donc pas été conservées",
   "recordNoteCrewRuleNotesSaved": "Notes de l’automatisation « {rule} » enregistrées (version {version})",

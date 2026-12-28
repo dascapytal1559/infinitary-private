@@ -30,6 +30,7 @@ type Exchange = {
 describeSessionContract({
   name: "Antigravity held on a computer that runs work (approved work-computer plan)",
   backend: "antigravity",
+  clientProcess: true,
   roles: ["crewmate"],
   stopsSafely: false,
   advancesSessionClock: false,
@@ -136,6 +137,11 @@ describeSessionContract({
           }
         }
         return served;
+      },
+      stopClient: () => {
+        const pid = exchanges().findLast((row) => row.pid)?.pid;
+        if (!pid) throw new Error("The program is not running.");
+        process.kill(pid, "SIGTERM");
       },
       records: () => [],
       stamps: async () => [],

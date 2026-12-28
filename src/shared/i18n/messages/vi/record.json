@@ -465,6 +465,7 @@
   },
   "recordNoteCrewRequestLimited": "đã trả lời {tool} thay cho thủy thủ sau {waited} không có tiến triển; bước cuối cùng của nó: {step}",
   "recordNoteCrewRestartedAfterCrashes": "thuyền phó đã khởi động lại nó trong một cuộc trò chuyện mới, vì ứng dụng đã dừng bất ngờ hai lần liên tiếp khi lượt của nó đang chạy; cuộc trò chuyện trước được giữ lại",
+  "recordNoteCrewRestartedAfterErrors": "thuyền phó đã khởi động lại nó trong một cuộc trò chuyện mới, vì các lượt của nó liên tục kết thúc do cùng một lỗi; cuộc trò chuyện trước được giữ lại",
   "recordNoteCrewRestartedAfterRefusals": "thuyền phó đã khởi động lại nó trong một cuộc trò chuyện mới, vì thử thêm lần nữa trong cuộc trò chuyện trước có lẽ cũng sẽ bị từ chối; cuộc trò chuyện trước được giữ lại",
   "recordNoteCrewRuleNotesDropped": "Tự động hóa mà tác vụ này phục vụ đã bị xóa, nên các ghi chú nó báo cáo không được giữ lại",
   "recordNoteCrewRuleNotesSaved": "Đã lưu các ghi chú của tự động hóa “{rule}” (phiên bản {version})",

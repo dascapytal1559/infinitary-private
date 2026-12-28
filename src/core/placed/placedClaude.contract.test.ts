@@ -1645,6 +1645,7 @@ it("tells the home's session whether the turn goes on after a placed fold", asyn
 describeSessionContract({
   name: "Claude, scripted, held on a computer that runs work",
   backend: "claude",
+  clientProcess: true,
   roles: ["crewmate"],
   stopsSafely: false,
   world: async () => placedContractWorld(await scriptedClaudeWorld()),

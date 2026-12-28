@@ -4,14 +4,15 @@
  * start, and the record used to close as dropped and failed although the
  * change it delivered was in. The rule this file checks: when a crewmate's
  * session fails, a task whose change has merged closes as that merge, never
- * as failed; a task whose change has not merged still closes as failed.
+ * as failed; a task whose change has not merged stays open (INF-1325's goal;
+ * `crewTurns.appError.test.ts` checks how it goes on).
  *
  * A bounded check, run on a real CrewSupervisor through the crew harness:
  * every fact an open record keeps that says its change merged (a reading of
  * the pull request, a kept approval its merge spent, a review's merge of the
  * task's own branch, a local merge into the main line) and three records
  * whose change has not merged, each failing on the Claude Agent SDK's own
- * launch failure. Each case reads how the record closed, the failure on its
+ * launch failure. Each case reads how the record stands, the failure on its
  * timeline, the crewmate's note and the first mate's wake.
  */
 import { describe, expect, it } from "vitest";
@@ -49,7 +50,8 @@ function approve(h: World, taskId: string): void {
 const CASES: {
   name: string;
   record: (h: World, taskId: string) => void;
-  closes: { status: "done" | "dropped"; closedReason: "merged" | "landed" | "failed" };
+  /** How the merge closes it; absent, the task stays open. */
+  closes?: { status: "done"; closedReason: "merged" | "landed" };
 }[] = [
   {
     name: "a reading saw its pull request merged",
@@ -103,7 +105,6 @@ const CASES: {
   {
     name: "nothing was delivered yet",
     record: () => {},
-    closes: { status: "dropped", closedReason: "failed" },
   },
   {
     name: "its pull request is open with its checks passed",
@@ -114,17 +115,15 @@ const CASES: {
         ci: "green",
         ciAt: Date.now(),
       }),
-    closes: { status: "dropped", closedReason: "failed" },
   },
   {
     name: "its merge is approved but not sent",
     record: approve,
-    closes: { status: "dropped", closedReason: "failed" },
   },
 ];
 
 describe("a crewmate session that fails to launch", () => {
-  it.each(CASES)("when $name, closes the task $closes.closedReason", async (each) => {
+  it.each(CASES)("when $name, closes it as its merge or keeps it open", async (each) => {
     const crewmate = fakeCrewmate();
     const h = setup(crewmate);
     const { taskId } = await h.supervisor.intake.commission({
@@ -145,32 +144,35 @@ describe("a crewmate session that fails to launch", () => {
     crewmate.failPrompt(LAUNCH_FAILURE);
     await tick();
 
-    expect(h.tasks.get(taskId)).toMatchObject(each.closes);
-    // A merge's close keeps the crewmate's notes; a failure's retires them.
-    expect(note() !== undefined).toBe(each.closes.status === "done");
+    const merged = each.closes !== undefined;
+    expect(h.tasks.get(taskId)).toMatchObject(each.closes ?? { status: "active" });
+    expect(note()).toBeDefined();
     const failures = h.tasks.timeline(taskId).filter((event) => event.kind === "failed");
-    const merged = each.closes.status === "done";
-    // The failure stays on the record: a problem the task hit, or the reason it closed.
+    // The failure stays on the record as a problem the task hit, never as the reason it closed.
     expect(failures.map((event) => [event.data?.error, event.data?.fatal])).toEqual([
       [LAUNCH_FAILURE, merged ? false : undefined],
     ]);
     // INF-14709: its Activity line says who hears it, as the wake below does, never to try again.
     const record = h.tasks.get(taskId) as TaskRecord;
     expect(failures.map((event) => taskFeedLine(record, event)?.text)).toEqual([
-      `${merged ? "Problem" : "Failed"}: something went wrong - your first mate is told`,
+      expect.stringMatching(/^Problem: something went wrong - /),
     ]);
-    // The first mate hears the failure either way, and whether the task closed as its merge.
+    // Only a close tells the first mate that the task ended.
     expect(
       h.opWakes.map((op) => op.wake).filter((wake) => wake.facts.kind === "task-failed"),
-    ).toEqual([
-      {
-        facts: {
-          kind: "task-failed",
-          task: { id: taskId, title: "Count presses" },
-          error: LAUNCH_FAILURE,
-          ...(merged ? { merged: true } : {}),
-        },
-      },
-    ]);
+    ).toEqual(
+      merged
+        ? [
+            {
+              facts: {
+                kind: "task-failed",
+                task: { id: taskId, title: "Count presses" },
+                error: LAUNCH_FAILURE,
+                merged: true,
+              },
+            },
+          ]
+        : [],
+    );
   });
 });

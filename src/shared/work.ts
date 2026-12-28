@@ -237,6 +237,8 @@ export const placedStateSchema = z.object({
   personal: personalVersionSchema.optional(),
   /** What the conversation opened without of the working copy's own files (`project-files-skipped.md`). */
   skippedProjectFiles: z.array(skippedProjectFileSchema).optional(),
+  /** The labels of the task's registered stops there, oldest first (`registered-stops.md`). */
+  stops: z.array(z.string()).optional(),
 });
 export type PlacedState = z.infer<typeof placedStateSchema>;
 

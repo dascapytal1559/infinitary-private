@@ -1,0 +1,17 @@
+{
+  "entries": [
+    {
+      "id": "fork-app-error-keeps-task",
+      "kind": "fix",
+      "title": "An app error never closes a task",
+      "body": "When the app, its client or a tool failed while a crewmate worked, its task closed as failed and its temporary files were deleted. The task now stays open and tries again. After the same error three times in a row it stops, and your first mate chooses what to do next.",
+      "area": "fork",
+      "noPicture": "A fork build's note shows no pictures.",
+      "noDocsSite": "This fork publishes no help site.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

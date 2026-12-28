@@ -4,7 +4,12 @@ import { type Card, cardWord } from "@shared/cards";
 import { formatDurationShort } from "@shared/durationWords";
 import { said } from "@shared/i18n/said";
 import type { ProofAwaitingReader } from "@shared/liveValidation";
-import { answeringAgainSaid, isSpentAllowance, providerOutageFold } from "@shared/plainProblem";
+import {
+  answeringAgainSaid,
+  besideProvider,
+  isSpentAllowance,
+  providerOutageFold,
+} from "@shared/plainProblem";
 import type { KeptPutOff } from "@shared/putOff";
 import type { WorkWait } from "@shared/recovery";
 import type { ServedWakeOrigin } from "@shared/servedFrame";
@@ -1123,7 +1128,11 @@ export class IdleLadder {
     this.host.notifyOp(
       stillDownWake(
         { ...record, ...(crewmate ? { crewmate } : {}) },
-        { since: outage.since, failures: outage.failures },
+        {
+          since: outage.since,
+          failures: outage.failures,
+          ...(besideProvider(failure?.typed) ? { beside: true as const } : {}),
+        },
         now,
       ),
       "agent",
@@ -1151,7 +1160,8 @@ export class IdleLadder {
         data: { feedLine: true, feedOnce: providerOutageFold(since) },
       });
     if (failures < 2 || spokenFor) return;
-    this.host.notifyOp(recoveredWake(task, failures), "agent", task.id);
+    const beside = besideProvider(this.host.tasks.turns.lastFailure(task.id)?.typed);
+    this.host.notifyOp(recoveredWake(task, failures, beside), "agent", task.id);
   }
 
   /**
