@@ -17,6 +17,7 @@ import {
   clearInterimAnswers,
 } from "./cardMigrations";
 import { addCardModelIdColumn } from "./cardModelIdColumn";
+import { addCardThreadReadColumn } from "./cardThreadReadColumn";
 import { createComputerReadingsTable } from "./computerReadingsTable";
 import { addOriginalCaptainText } from "./correctionMigrations";
 import { addCrewResponses } from "./inboxMigrations";
@@ -24,7 +25,6 @@ import { limitLogFile, syncFoldsFully } from "./logFold";
 import { migrateChanges } from "./migrateChanges";
 import { addCardAppNote } from "./migration-steps/card-app-note";
 import { addCardRowEndings } from "./migration-steps/card-row-endings";
-import { addCardThreadRead } from "./migration-steps/card-thread-read";
 import {
   addHousekeepingIndexes,
   addPluginKind,
@@ -104,7 +104,6 @@ export const CARD_FILES_MIGRATION_VERSION = MIGRATIONS.indexOf(addCardFiles) + 1
 export const CARD_LIVE_READS_MIGRATION_VERSION = MIGRATIONS.indexOf(addCardLiveReads) + 1;
 export const CARD_ROW_ENDINGS_MIGRATION_VERSION = MIGRATIONS.indexOf(addCardRowEndings) + 1;
 export const CARD_APP_NOTE_MIGRATION_VERSION = MIGRATIONS.indexOf(addCardAppNote) + 1;
-export const CARD_THREAD_READ_MIGRATION_VERSION = MIGRATIONS.indexOf(addCardThreadRead) + 1;
 export const PLUGIN_KIND_MIGRATION_VERSION = MIGRATIONS.indexOf(addPluginKind) + 1;
 
 /** Named boundaries keep upgrade fixtures tied to their migration, not the newest release. */
@@ -282,6 +281,7 @@ export function openInMemoryDatabase(throughVersion?: number): AppDatabase {
 export function addForkCardColumns(db: AppDatabase): void {
   addPriorityCardColumn(db);
   addCardModelIdColumn(db);
+  addCardThreadReadColumn(db);
 }
 
 function migrate(db: AppDatabase, throughVersion?: number, deferQueryIndexes = false): void {

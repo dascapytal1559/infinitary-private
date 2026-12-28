@@ -146,9 +146,9 @@ export const TASK_REFERENCES_TABLE =
 /** A rule's notes (docs/automation.md, "A rule's notes"), undone: its one table. */
 /** A project's optional icon (the newest table, owned by ProjectIconStore), undone: its one table. */
 const REVERSE_PROJECT_ICONS = "DROP TABLE IF EXISTS project_icons;\n";
-/** The fork's own card columns (`addForkCardColumns`), added after every migration, undone: the priority mark and the writer's model id. */
+/** The fork's own card columns (`addForkCardColumns`), added after every migration, undone: how far a card's thread was read, the writer's model id and the priority mark. */
 export const REVERSE_FORK_CARD_COLUMNS =
-  "ALTER TABLE cards DROP COLUMN model_id;\nALTER TABLE cards DROP COLUMN priority_card;\n";
+  "ALTER TABLE cards DROP COLUMN thread_read_through;\nALTER TABLE cards DROP COLUMN model_id;\nALTER TABLE cards DROP COLUMN priority_card;\n";
 /** The fork's own tables (`computerReadingsTable.ts`, `callWordsTable.ts`), made after every migration rather than by one, undone. */
 const REVERSE_FORK_TABLES =
   "DROP TABLE IF EXISTS computer_readings; DROP TABLE IF EXISTS call_words;\n";
@@ -180,10 +180,8 @@ export const REVERSE_CARD_DRAFTS =
 export const REVERSE_SCHEDULE_NOTES = `${REVERSE_CARD_DRAFTS}DROP TABLE IF EXISTS schedule_notes;\n`;
 /** INF-3108's record of the close controls it gave back, undone: its one table. */
 export const REVERSE_CLOSE_CONTROL_RESTORE = "DROP TABLE IF EXISTS card_close_control_restore;\n";
-/** How far a card's thread was read (docs/saved-data/card-thread-read.md), the newest card column, undone first. */
-export const REVERSE_CARD_THREAD_READ = "ALTER TABLE cards DROP COLUMN thread_read_through;\n";
-/** The mark on Infinitary's own notes (docs/saved-data/card-app-note.md), with the newer card column undone. */
-export const REVERSE_APP_NOTE = `${REVERSE_CARD_THREAD_READ}ALTER TABLE cards DROP COLUMN app_note;\n`;
+/** The mark on Infinitary's own notes (docs/saved-data/card-app-note.md), the newest card column, undone first. */
+export const REVERSE_APP_NOTE = "ALTER TABLE cards DROP COLUMN app_note;\n";
 /** How a card's row ended (docs/saved-data/card-row-endings.md), with the newer card column undone. */
 export const REVERSE_CARD_ROW_ENDINGS = `${REVERSE_APP_NOTE}ALTER TABLE cards DROP COLUMN resolved_by;\nALTER TABLE cards DROP COLUMN resolved_how;\n`;
 /** Undo the revision fields before any earlier migration drops the revision table, after the newer card columns. */
