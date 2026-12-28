@@ -2090,6 +2090,7 @@
   "settingsPanelsWaitsForKnowledge": "Shows once there is knowledge",
   "settingsPanelsWaitsForRule": "Shows when a rule is saved",
   "settingsPersonalResourcesPolicyRefused": "Your organization's policy turns off global instructions and skills on this computer, so they stay off.",
+  "settingsPhoneAccountScores": "Each number is an account's score: how soon its allowance should be used.",
   "settingsPhoneAccountsThere": "Sign-ins stay on {home}. Add, pause or remove an account there.",
   "settingsPhoneAutomationActive": {
     "plural": "count",
@@ -3120,6 +3121,7 @@
   "settingsSubscriptionsFirstmateAccountTag": "firstmate",
   "settingsSubscriptionsFirstmateAccountTagTitle": "Your first mate runs on this account",
   "settingsSubscriptionsHeading": "AI subscriptions",
+  "settingsSubscriptionsKeptForFirstMate": "kept for first mate",
   "settingsSubscriptionsKindSubscription": "subscription",
   "settingsSubscriptionsMenuCheckModels": "Check for new models",
   "settingsSubscriptionsMenuCheckModelsDetail": "Uses no allowance",
@@ -3167,8 +3169,6 @@
   "settingsSubscriptionsNotActive": "not active",
   "settingsSubscriptionsNotChosenYet": "Not chosen yet",
   "settingsSubscriptionsNotReady": "not ready",
-  "settingsSubscriptionsOnPace": "on pace",
-  "settingsSubscriptionsOnPaceAll": "on pace ✓",
   "settingsSubscriptionsOneAtATime": "one at a time",
   "settingsSubscriptionsOneAtATimeNoneActive": "one at a time · none active",
   "settingsSubscriptionsPaused": "paused",
@@ -3200,6 +3200,27 @@
     "one": "{count} saved reset · use it on {site}",
     "other": "{count} saved resets · use one on {site}"
   },
+  "settingsSubscriptionsScore": "Score",
+  "settingsSubscriptionsScoreFromLabel": "Score {score}, set by {window}.",
+  "settingsSubscriptionsScoreKeptLabel": "No score: what is left is kept for your first mate.",
+  "settingsSubscriptionsScoreLabel": "Score {score}.",
+  "settingsSubscriptionsScoreNamedOnlyLabel": "No level uses its models, so only a task that names one goes to it.",
+  "settingsSubscriptionsScoreNext": "next",
+  "settingsSubscriptionsScoreNextLabel": "The next ordinary task goes to this account.",
+  "settingsSubscriptionsScoreOther": "{window} gives {score}.",
+  "settingsSubscriptionsScoreOtherNamed": "{window} gives {score}, only for tasks that name its model.",
+  "settingsSubscriptionsScoreSpentLabel": "Score {score}: the allowance is used up.",
+  "settingsSubscriptionsScoreTasks": {
+    "plural": "count",
+    "one": "{count} running or just-placed task counts.",
+    "other": "{count} running or just-placed tasks count."
+  },
+  "settingsSubscriptionsScoreTasksSetAside": {
+    "plural": "count",
+    "one": "{count} running or just-placed task counts and sets aside {points}.",
+    "other": "{count} running or just-placed tasks count and set aside {points}."
+  },
+  "settingsSubscriptionsScoreUnreadLabel": "No score without a current allowance reading.",
   "settingsSubscriptionsSentThrough": "sent through {host}",
   "settingsSubscriptionsSignIn": "Sign in",
   "settingsSubscriptionsSignInAgainState": "Sign in again.",

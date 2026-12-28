@@ -27,13 +27,13 @@ const providerOf=(name)=>PROVIDERS.find(p=>p.name===name);
 // A window: label, percent left, pace and the linear-pace clock.
 const w=(l,pct,pace,clock)=>({label:l,percentRemaining:pct,pace,clockPercent:clock});
 const START_ACCOUNTS=[
-  {id:"cx1",provider:"Codex",label:"Personal",sub:"Plus · kun@example.com",enabled:true,pinned:true,windows:[w("session",74,"behind",40),w("weekly",9,"ahead",30)],verdict:{text:"empty in 4h 45m",tone:"danger"}},
-  {id:"cx2",provider:"Codex",label:"Work #2",sub:"Pro",enabled:true,windows:[w("session",100,"behind",10),w("weekly",38,"ahead",55)],verdict:{text:"empty in 2d 10h",tone:"warn"}},
+  {id:"cx1",score:"9.0",next:true,provider:"Codex",label:"Personal",sub:"Plus · kun@example.com",enabled:true,pinned:true,windows:[w("session",74,"behind",40),w("weekly",9,"ahead",30)],verdict:{text:"empty in 4h 45m",tone:"danger"}},
+  {id:"cx2",score:"1.4",provider:"Codex",label:"Work #2",sub:"Pro",enabled:true,windows:[w("session",100,"behind",10),w("weekly",38,"ahead",55)],verdict:{text:"empty in 2d 10h",tone:"warn"}},
   {id:"cx3",provider:"Codex",label:"Old team",sub:"Plus",enabled:false,windows:[w("session",100,"unknown"),w("weekly",91,"behind",20)]},
   {id:"gk1",provider:"Grok",label:"Rejected",sub:"subscription",enabled:true,signIn:true},
-  {id:"gk2",provider:"Grok",label:"Team",sub:"SuperGrok Heavy · kun@example.com",enabled:true,windows:[w("monthly credits",40,"on_pace",62)],verdict:{text:"on pace ✓",tone:"accent"}},
-  {id:"cl1",provider:"Claude",label:"Personal Max",sub:"Max · kun@example.com",enabled:true,windows:[w("session",68,"on_pace",35),w("weekly",41,"on_pace",60),w("weekly (opus)",55,"on_pace",50)],verdict:{text:"on pace ✓",tone:"accent"}},
-  {id:"cl2",provider:"Claude",label:"Work",sub:"Max · kun@example.com",enabled:true,stale:true,windows:[w("session",22,"unknown",60),w("weekly",64,"unknown",40),w("weekly (opus)",70,"unknown",50)],verdict:{text:"as of 3h ago",tone:"warn"}},
+  {id:"gk2",score:"0.7",provider:"Grok",label:"Team",sub:"SuperGrok Heavy · kun@example.com",enabled:true,windows:[w("monthly credits",40,"on_pace",62)]},
+  {id:"cl1",score:"0.6",provider:"Claude",label:"Personal Max",sub:"Max · kun@example.com",enabled:true,windows:[w("session",68,"on_pace",35),w("weekly",41,"on_pace",60),w("weekly (opus)",55,"on_pace",50)]},
+  {id:"cl2",score:"—",provider:"Claude",label:"Work",sub:"Max · kun@example.com",enabled:true,stale:true,windows:[w("session",22,"unknown",60),w("weekly",64,"unknown",40),w("weekly (opus)",70,"unknown",50)],verdict:{text:"as of 3h ago",tone:"warn"}},
   {id:"or1",provider:"OpenRouter",label:"Limited",sub:"API key",enabled:true,note:"Your allowance can't be read right now - the provider asked us to slow down."}
 ];
 const dotFor=(a)=>a.signIn?{tone:"danger",label:"sign in again"}:!a.enabled?{tone:"idle",label:"paused"}:a.stale?{tone:"warn",label:"last reading is old"}:a.note||a.unread?{tone:"ring",label:"no reading yet"}:{tone:"ok",label:"signed in"};
@@ -70,7 +70,7 @@ function AccountRow({a,first,firstmate,onMenu,onSignIn,renaming,onRename,onCance
     {separator:true},
     {id:"disconnect",label:"Disconnect",tone:"danger",onSelect:()=>onMenu("disconnect")}
   ];
-  return <div style={{display:"grid",gridTemplateColumns:"6px 84px minmax(150px,0.8fr) minmax(0,1.7fr) 28px",gap:14,alignItems:"center",padding:"9px var(--space-4)",minHeight:50,borderTop:first?0:"1px solid var(--line-1)",opacity:a.enabled?1:0.55}}>
+  return <div style={{display:"grid",gridTemplateColumns:"6px 84px minmax(150px,0.8fr) minmax(0,1.7fr) 60px 28px",gap:14,alignItems:"center",padding:"9px var(--space-4)",minHeight:50,borderTop:first?0:"1px solid var(--line-1)",opacity:a.enabled?1:0.55}}>
     <StatusDot tone={dot.tone} label={dot.label}/>
     <span style={{fontSize:"var(--text-sm)",fontWeight:500,color:"var(--fg-1)",whiteSpace:"nowrap"}}>{a.provider}</span>
     {renaming?<form style={{display:"flex",gap:6,flexWrap:"wrap",minWidth:0}} onSubmit={(e)=>{e.preventDefault();onRename(draft.trim()||a.label);}}>
@@ -95,6 +95,10 @@ function AccountRow({a,first,firstmate,onMenu,onSignIn,renaming,onRename,onCance
         {!a.enabled?<span style={mono}>paused</span>:a.verdict&&<span style={{fontFamily:"var(--font-mono)",fontSize:"var(--text-xs)",color:tones[a.verdict.tone]}}>{a.verdict.text}</span>}
       </>}
     </div>
+    <span style={{justifySelf:"end",display:"inline-flex",alignItems:"baseline",gap:6,fontFamily:"var(--font-mono)",whiteSpace:"nowrap"}}>
+      {a.enabled&&!a.signIn&&a.next&&<span style={{fontSize:"var(--text-xs)",color:"var(--accent)"}}>next</span>}
+      {a.enabled&&!a.signIn&&a.score&&<span style={{fontSize:"var(--text-base)",fontWeight:a.next?600:400,color:a.next?"var(--fg-1)":a.score==="—"?"var(--fg-3)":"var(--fg-2)"}}>{a.score}</span>}
+    </span>
     <RowMenu label={`${a.provider} ${a.label} actions`} items={items}/>
   </div>;
 }
@@ -260,7 +264,7 @@ function IntelligenceTab(){
         {ordered.map((a,i)=><AccountRow key={a.id} a={a} first={i===0} firstmate={firstmateAccount===a.id}
           renaming={renaming===a.id} onRename={(next)=>{update(a.id,()=>({label:next}));setRenaming(null);}} onCancelRename={()=>setRenaming(null)}
           onMenu={(action)=>menu(a,action)}
-          onSignIn={()=>update(a.id,()=>({signIn:false,windows:[w("session",100,"behind",5),w("weekly",86,"behind",20)],verdict:{text:"on pace ✓",tone:"accent"}}))}/>)}
+          onSignIn={()=>update(a.id,()=>({signIn:false,windows:[w("session",100,"behind",5),w("weekly",86,"behind",20)]}))}/>)}
       </div>
       <div style={{display:"flex",alignItems:"center",flexWrap:"wrap",gap:10,padding:"10px var(--space-4)",borderTop:"1px solid var(--line-1)"}}>
         <span style={label}>Add account</span>

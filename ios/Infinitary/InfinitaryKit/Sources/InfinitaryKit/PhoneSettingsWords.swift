@@ -65,6 +65,16 @@ public struct PhoneIntelligencePage: Decodable, Sendable, Equatable {
         public let text: String
         public let tone: String
     }
+    /// Where the account stands for the next crewmate, as the computer's row draws it (`ScoreView`).
+    public struct Score: Decodable, Sendable, Equatable {
+        /// The figure, or a dash while there is none to rank by.
+        public let text: String
+        /// The word before the figure of the account a new task gets.
+        public let next: String?
+        public let tone: String
+        /// What the figure means, which VoiceOver reads in its place.
+        public let label: String
+    }
     public struct StateLine: Decodable, Sendable, Equatable {
         public let text: String
         public let danger: Bool
@@ -76,6 +86,7 @@ public struct PhoneIntelligencePage: Decodable, Sendable, Equatable {
         public let sub: String
         public let dot: PhoneDotTone
         public let dotLabel: String
+        public let score: Score?
         /// The marks beside its name, as the computer writes them.
         public let marks: [String]
         public let meters: [Meter]
@@ -115,6 +126,8 @@ public struct PhoneIntelligencePage: Decodable, Sendable, Equatable {
     public let computers: String?
     public let groups: [Group]
     public let marks: [Mark]
+    /// What the rows' scores are, while any row shows one.
+    public let scores: String?
     public let foot: String
 }
 

@@ -196,7 +196,7 @@ The plural forms are "one" and "other"; menu items that open a dialog end in a s
 | note (a comment pointed at part of a card) | Notiz | The queued comment, "2 Notizen senden"; a note card stays "Hinweis". |
 | Notifications (the phone's Settings row) | Mitteilungen | Under This phone. |
 | On demand / Hard / Normal / Simple (a task's level), Difficulty | Auf Abruf / Schwer / Normal / Einfach, Schwierigkeit | How hard the task is, never a reasoning word; On demand is the level the person asks for. |
-| on pace / empty (allowance verdicts) | im Plan / leer | "leer in 2h", "jetzt leer". |
+| on pace (a meter's pace) / empty (an allowance verdict) | im Plan / leer | "leer in 2h", "jetzt leer". |
 | Only this time (secrets approval button) | Nur dieses Mal | Gives the secret to one run. |
 | out of reach | außer Reichweite | Replaces offline and unreachable. |
 | Override (a merge card's state where your words pass a hold) | Ausnahme | An exception your words make to a hold; "Überschreibung" reads as replacing data. |
@@ -259,6 +259,7 @@ The plural forms are "one" and "other"; menu items that open a dialog end in a s
 | sample (a voice's, under Hear it) | Hörprobe | "Anhören" is Hear it. |
 | Save secret / Don't save (an ask for a secret) | Geheimnis speichern / Nicht speichern | The ask card's buttons; never the word for keep. |
 | saved reset (a provider's, refills the allowance) | gespeicherter Reset | ChatGPT's saved resets for Codex; one is „eingelöst“ (einlösen), by Infinitary only when the person chooses it, through Codex. |
+| score / next / kept for first mate (an account's row in Settings) | Score / nächstes / für ersten Offizier reserviert | How soon the account's allowance should be used; next agrees with the account. |
 | Secrets | Geheimnisse | As GitHub's German docs name secrets. |
 | Secrets approvals (the phone's Settings row) | Geheimnisfreigaben | Under This phone. |
 | section (of a card) | Abschnitt | A heading, folded section, question or figure of a card, as Go to a section lists them. Masculine. |

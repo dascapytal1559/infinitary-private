@@ -219,7 +219,12 @@ extension PhoneJourney {
         let session = settingsPart("intelligence-meter-session")
         XCTAssertTrue(session.label.hasPrefix("session, 74%"), session.label)
         XCTAssertTrue(settingsPart("intelligence-meter-weekly").label.hasPrefix("weekly, 62%"))
-        XCTAssertTrue(settingsPart("intelligence-verdict-acct_phone_personal").exists, "The row's one verdict")
+        // The ask: each account's score in place of "on pace", which an account inside both its windows no longer says.
+        let score = settingsPart("intelligence-score-acct_phone_personal")
+        XCTAssertTrue(score.waitForPresence(timeout: 10), app.debugDescription)
+        XCTAssertTrue(score.label.hasPrefix("Score "), score.label)
+        XCTAssertFalse(settingsPart("intelligence-verdict-acct_phone_personal").exists, "An allowance that lasts says nothing more")
+        settingsShows(settingsPart("intelligence-scores"), "Each number is an account's score: how soon its allowance should be used.")
         XCTAssertEqual(settingsPart("intelligence-sign-in-acct_phone_work").label, "Sign in on Test Mac mini.")
         // A stale reading keeps its last figure.
         XCTAssertTrue(settingsPart("intelligence-meter-credits").label.hasPrefix("credits, 57%"))

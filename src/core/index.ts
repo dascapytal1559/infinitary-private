@@ -305,6 +305,9 @@ export async function startCore(given: HostCapabilities, options: CoreOptions = 
   );
   const stopSendingCustom = events.subscribe((channel) => {
     if (channel === "inf:models:changed") services.deviceSignIns.sendCustomDefinitions();
+    // A level, an account or a computer's reading changed, so the scores are read again.
+    if (channel === "inf:models:changed" || channel === "inf:devices:sign-ins")
+      services.accountScores.moved();
   });
   const answer = createCoreDispatcher({
     services,

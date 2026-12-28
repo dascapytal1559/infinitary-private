@@ -4,7 +4,9 @@ import type { CatalogModelView, ModelsCatalogView, QuotaProviderView } from "@sh
 import { allowanceProviderOf, answersOnCredits } from "@shared/quota";
 import {
   allowanceSpent,
+  classifyProviderWindows,
   compareSpendRank,
+  isSessionWindow,
   providerScopes,
   type ScopeSignals,
 } from "@shared/quotaSignals";
@@ -14,6 +16,8 @@ type EffectiveView = {
   effectivePercentRemaining?: number;
   paceStatus?: CatalogModelView["paceStatus"];
   spendPriority?: number;
+  /** The window that score came from (`ScopeSignals.decidingWindowId`). */
+  decidingWindowId?: string;
   /** Read by crew ranking (`atNearFloor`). */
   nearFloor?: boolean;
   /** The near-floor percentage that applied to this scope (`ScopeSignals.floorPercent`). */
@@ -165,6 +169,24 @@ function scopeResetOf(
 }
 
 /**
+ * The window of a model's own that bounds it on this account, such as a
+ * weekly limit on one model; the longest when it has several, and undefined
+ * when only account-wide windows bound it.
+ */
+export function ownWindowOf(
+  provider: QuotaProviderView | undefined,
+  nowMs: number,
+  modelId: string,
+): string | undefined {
+  const row = routingRow(provider, nowMs);
+  if (!row) return undefined;
+  const own = [...classifyProviderWindows(row.provider, row.windows).scoped].find(
+    ([scope]) => scope.startsWith("model:") && scopeAppliesToModel(scope, modelId),
+  )?.[1];
+  return (own?.find((window) => !isSessionWindow(window)) ?? own?.[0])?.id;
+}
+
+/**
  * The room left in each model group of an account whose every limit names
  * its models (Antigravity's usage report), for a reader that has no
  * account-wide number to show: empty when an account-wide bound exists.
@@ -229,6 +251,7 @@ export function effectiveFromProvider(
       : {}),
     ...(paceStatus ? { paceStatus } : {}),
     ...(scope.spendPriority !== undefined ? { spendPriority: scope.spendPriority } : {}),
+    ...(scope.decidingWindowId !== undefined ? { decidingWindowId: scope.decidingWindowId } : {}),
     ...(scope.nearFloor !== undefined ? { nearFloor: scope.nearFloor } : {}),
     ...(scope.floorPercent !== undefined ? { floorPercent: scope.floorPercent } : {}),
     ...(scope.runway.status === "through_reset"
@@ -408,12 +431,13 @@ export function buildModelsCatalog(
     // (docs/routing.md). Amazon Bedrock always has a row, which says how it
     // bills, so only one with windows counts.
     if (takesBudget(quotaId) && !measured(quotaId)) return [];
-    // When a held reading was measured is a routing record's fact, not the catalog's.
-    const { heldReadingAt: _held, ...effective } = effectiveAcrossAccounts(
-      byQuotaId.get(quotaId) ?? [],
-      at,
-      model.id,
-    );
+    // When a held reading was measured and which window decided the score are
+    // one account's facts, not the catalog's.
+    const {
+      heldReadingAt: _held,
+      decidingWindowId: _deciding,
+      ...effective
+    } = effectiveAcrossAccounts(byQuotaId.get(quotaId) ?? [], at, model.id);
     return [
       {
         provider: quotaId,

@@ -2090,6 +2090,7 @@
   "settingsPanelsWaitsForKnowledge": "Erscheint, sobald es Wissen gibt",
   "settingsPanelsWaitsForRule": "Erscheint, sobald eine Regel gespeichert ist",
   "settingsPersonalResourcesPolicyRefused": "Die Richtlinie deiner Organisation schaltet globale Anweisungen und Skills auf diesem Computer aus, deshalb bleiben sie aus.",
+  "settingsPhoneAccountScores": "Jede Zahl ist der Score eines Kontos: wie bald sein Kontingent genutzt werden sollte.",
   "settingsPhoneAccountsThere": "Anmeldungen bleiben auf {home}. Dort kannst du ein Konto hinzufügen, pausieren oder entfernen.",
   "settingsPhoneAutomationActive": {
     "plural": "count",
@@ -3120,6 +3121,7 @@
   "settingsSubscriptionsFirstmateAccountTag": "Offizier",
   "settingsSubscriptionsFirstmateAccountTagTitle": "Dein erster Offizier läuft mit diesem Konto",
   "settingsSubscriptionsHeading": "KI-Abos",
+  "settingsSubscriptionsKeptForFirstMate": "für ersten Offizier reserviert",
   "settingsSubscriptionsKindSubscription": "Abo",
   "settingsSubscriptionsMenuCheckModels": "Nach neuen Modellen suchen",
   "settingsSubscriptionsMenuCheckModelsDetail": "Verbraucht kein Kontingent",
@@ -3167,8 +3169,6 @@
   "settingsSubscriptionsNotActive": "nicht aktiv",
   "settingsSubscriptionsNotChosenYet": "Noch nicht gewählt",
   "settingsSubscriptionsNotReady": "nicht bereit",
-  "settingsSubscriptionsOnPace": "im Plan",
-  "settingsSubscriptionsOnPaceAll": "im Plan ✓",
   "settingsSubscriptionsOneAtATime": "jeweils eines",
   "settingsSubscriptionsOneAtATimeNoneActive": "jeweils eines · keines aktiv",
   "settingsSubscriptionsPaused": "pausiert",
@@ -3200,6 +3200,27 @@
     "one": "{count} gespeicherter Reset · einlösbar auf {site}",
     "other": "{count} gespeicherte Resets · einlösbar auf {site}"
   },
+  "settingsSubscriptionsScore": "Score",
+  "settingsSubscriptionsScoreFromLabel": "Score {score}, bestimmt durch {window}.",
+  "settingsSubscriptionsScoreKeptLabel": "Kein Score: Der Rest bleibt für deinen ersten Offizier reserviert.",
+  "settingsSubscriptionsScoreLabel": "Score {score}.",
+  "settingsSubscriptionsScoreNamedOnlyLabel": "Keine Stufe nutzt seine Modelle, daher geht nur eine Aufgabe, die eines davon nennt, an dieses Konto.",
+  "settingsSubscriptionsScoreNext": "nächstes",
+  "settingsSubscriptionsScoreNextLabel": "Die nächste gewöhnliche Aufgabe geht an dieses Konto.",
+  "settingsSubscriptionsScoreOther": "{window} ergibt {score}.",
+  "settingsSubscriptionsScoreOtherNamed": "{window} ergibt {score}, nur für Aufgaben, die das Modell nennen.",
+  "settingsSubscriptionsScoreSpentLabel": "Score {score}: Das Kontingent ist aufgebraucht.",
+  "settingsSubscriptionsScoreTasks": {
+    "plural": "count",
+    "one": "{count} laufende oder gerade vergebene Aufgabe zählt mit.",
+    "other": "{count} laufende oder gerade vergebene Aufgaben zählen mit."
+  },
+  "settingsSubscriptionsScoreTasksSetAside": {
+    "plural": "count",
+    "one": "{count} laufende oder gerade vergebene Aufgabe zählt mit und reserviert {points}.",
+    "other": "{count} laufende oder gerade vergebene Aufgaben zählen mit und reservieren {points}."
+  },
+  "settingsSubscriptionsScoreUnreadLabel": "Kein Score ohne aktuellen Kontingentstand.",
   "settingsSubscriptionsSentThrough": "gesendet über {host}",
   "settingsSubscriptionsSignIn": "Anmelden",
   "settingsSubscriptionsSignInAgainState": "Melde dich erneut an.",

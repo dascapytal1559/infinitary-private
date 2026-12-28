@@ -6,10 +6,11 @@ import {
   allowanceRowProviderOf,
   effectiveFromProvider,
   heldReadingNote,
+  ownWindowOf,
   spentScopes,
 } from "../quota/catalog";
 import type { DecisionStore } from "../storage/decisionStore";
-import { type AccountCandidate, isExhausted, selectAccount } from "./accountPolicy";
+import { type AccountCandidate, isExhausted, reserved, selectAccount } from "./accountPolicy";
 import type { PlacedWorkData, PlacedWorkScores } from "./placedWork";
 
 /**
@@ -107,6 +108,29 @@ export type AccountSelectorOptions = {
    */
   readFacts?: <T>(read: () => T) => T;
 };
+
+/** Where one of an account's models stands for the next crewmate (`AccountSelector.standings`). */
+export type ModelStanding = {
+  /** A level uses it. */
+  placed: boolean;
+  /** What the pick ranks the account by for it; absent when nothing measures it. */
+  score?: number;
+  /** The allowance that score came from. */
+  windowId?: string;
+  /** The allowance only this model and its siblings draw on, when it has one. */
+  ownWindowId?: string;
+  /** The active tasks counted against the account, and the points they set aside of `windowId`. */
+  tasks: number;
+  points: number;
+  /** Whether the account has a current reading for it. */
+  read: boolean;
+  /** Held back for the first mate, so the pick gives its work to another account. */
+  keptForFirstMate: boolean;
+  spent: boolean;
+};
+export type AccountStanding = { accountId: string; models: ModelStanding[] };
+
+type PoolAccount = ReturnType<AccountPool["list"]>[number];
 
 export class AccountSelector {
   private readonly listsByEvaluation = new WeakMap<
@@ -496,6 +520,114 @@ export class AccountSelector {
     return best?.accountId;
   }
 
+  /**
+   * Where each account that serves stands for the next crewmate, by the
+   * facts a pick weighs, for Settings to show (docs/quota.md, "An account's
+   * score"). Each account is read as if its Use on allowed the work, and
+   * once for each allowance its models draw on; `placed` are the models a
+   * level uses. Picks and records nothing.
+   */
+  standings(placed: readonly { provider: string; id: string }[]): AccountStanding[] {
+    return this.readFacts(() => {
+      const work = this.readPlaced();
+      return this.options.pool
+        .list()
+        .filter((account) => this.servingButSpent(account.id))
+        .map((account) => ({
+          accountId: account.id,
+          models: this.standingModels(account, placed, work).map((model) =>
+            this.standing(account, model, work),
+          ),
+        }));
+    });
+  }
+
+  /**
+   * One model for each allowance the account's models draw on. A level's
+   * model speaks for its allowance before one no level uses, and one no
+   * refusal holds before one that is held.
+   */
+  private standingModels(
+    account: PoolAccount,
+    placed: readonly { provider: string; id: string }[],
+    work: PlacedWorkData | undefined,
+  ): { id?: string; placed: boolean; ownWindowId?: string }[] {
+    const provider = account.providerId;
+    const used = new Set(placed.filter((ref) => ref.provider === provider).map((ref) => ref.id));
+    const lists = this.modelLists(work);
+    const listed = (lists?.find((row) => row.accountId === account.id)?.models ?? []).filter(
+      (model) => model.provider === provider,
+    );
+    const ids =
+      listed.length > 0
+        ? listed.map((model) => model.id)
+        : [...used].filter((id) =>
+            this.offering(this.options.pool.list(provider), provider, id, lists).some(
+              (row) => row.id === account.id,
+            ),
+          );
+    if (ids.length === 0) return [{ placed: false }];
+    const row = this.rowOf(account, work);
+    const now = this.options.now?.() ?? Date.now();
+    const rank = (id: string) => (used.has(id) ? 0 : 2) + (this.holdsModel(account.id, id) ? 1 : 0);
+    const byAllowance = new Map<string | undefined, string>();
+    for (const id of ids) {
+      const own = ownWindowOf(row, now, id);
+      const kept = byAllowance.get(own);
+      if (kept === undefined || rank(id) < rank(kept)) byAllowance.set(own, id);
+    }
+    return [...byAllowance].map(([ownWindowId, id]) => ({
+      id,
+      placed: used.has(id),
+      ...(ownWindowId !== undefined ? { ownWindowId } : {}),
+    }));
+  }
+
+  private standing(
+    account: PoolAccount,
+    model: { id?: string; placed: boolean; ownWindowId?: string },
+    work: PlacedWorkData | undefined,
+  ): ModelStanding {
+    const candidate = this.candidateOf(account, model.id, work, "spent");
+    const spent = isExhausted(candidate) || candidate.onCredits === true;
+    const flagship = this.options.flagshipAccountId();
+    const score = spent ? 0 : candidate.spendPriority;
+    const windowId = candidate.decidingWindowId;
+    return {
+      placed: model.placed,
+      ...(score !== undefined ? { score } : {}),
+      ...(windowId !== undefined ? { windowId } : {}),
+      ...(model.ownWindowId !== undefined ? { ownWindowId: model.ownWindowId } : {}),
+      tasks: candidate.charge?.activeTasks ?? 0,
+      points: candidate.charge?.windows.find((window) => window.id === windowId)?.points ?? 0,
+      read: candidate.effectivePercentRemaining !== undefined,
+      keptForFirstMate:
+        !spent &&
+        flagship === account.id &&
+        reserved(candidate, {
+          accountId: flagship,
+          floorPercent: FLAGSHIP_RESERVE_FLOOR_PERCENT,
+        }) &&
+        this.crewAccount(account.providerId, model.id, work) !== account.id,
+      spent,
+    };
+  }
+
+  /**
+   * The account a new task on `model` tied to no project would start on now:
+   * the pick itself (`crewAccount`), or none when that pick could not start.
+   */
+  nextFor(model: { provider: string; id: string }): string | undefined {
+    return this.readFacts(() => {
+      const picked = this.crewAccount(model.provider, model.id, this.readPlaced());
+      return picked &&
+        this.servesNow(picked, model, null) &&
+        !this.onlyHeld(model.provider, model.id)
+        ? picked
+        : undefined;
+    });
+  }
+
   /** The active account (pin) of a one-active provider, or undefined. */
   activeAccount(providerId: string): string | undefined {
     return isOneActiveProvider(providerId)
@@ -700,59 +832,68 @@ export class AccountSelector {
     heldModel: "spent" | "as-read" = "as-read",
     taskId?: string,
   ): AccountCandidate[] {
-    const snapshot = this.options.quota.latest();
-    const rows = placed?.readings ?? snapshot?.providers;
-    const quotaId = allowanceRowProviderOf(piProviderId);
-    const now = this.options.now?.() ?? Date.now();
-    // Every account is scored against one read of the active tasks.
-    const placedWork = this.options.placedWork;
-    const data = placed;
     const lists = model ? this.modelLists(placed) : undefined;
     // Use on comes first: an account the project may not use never stands
     // in for, or is stood in for by, one it may.
     const accounts = this.options.pool
       .list(piProviderId)
       .filter((account) => this.allows(account.id, project));
-    return this.offering(accounts, piProviderId, model, lists).map((account) => {
-      const row = rows?.find(
-        (provider) => provider.accountId === account.id && provider.provider === quotaId,
-      );
-      const effective = effectiveFromProvider(row, now, model);
-      const score = row && data ? placedWork?.score(row, now, model, data, taskId) : undefined;
-      const connected = this.options.pool.connectedSync(account.id);
-      const withheld = this.options.pool.withheldReason(account.id);
-      const useOn = this.options.pool.limitedToSync?.(account.id);
-      // A held spent allowance reads as no room left, whatever the reading says.
-      const held =
-        this.options.pool.heldSpent?.(account.id) === true ||
-        (heldModel === "spent" && this.holdsModel(account.id, model));
-      return {
-        ...(useOn ? { useOn } : {}),
-        accountId: account.id,
-        label: account.label,
-        enabled: account.enabled,
-        ...(connected !== undefined ? { connected } : {}),
-        ...(withheld ? { withheld } : {}),
-        ...(effective.effectivePercentRemaining !== undefined
-          ? { effectivePercentRemaining: effective.effectivePercentRemaining }
-          : {}),
-        ...(effective.paceStatus ? { paceStatus: effective.paceStatus } : {}),
-        ...(effective.spendPriority !== undefined
-          ? { spendPriority: effective.spendPriority }
-          : {}),
-        ...(effective.nearFloor !== undefined ? { nearFloor: effective.nearFloor } : {}),
-        ...(effective.lastsThroughReset !== undefined
-          ? { lastsThroughReset: effective.lastsThroughReset }
-          : {}),
-        ...(effective.heldReadingAt !== undefined
-          ? { heldReadingAt: effective.heldReadingAt }
-          : {}),
-        ...score,
-        ...(held ? { effectivePercentRemaining: 0 } : {}),
-        ...(effective.onCredits && !held ? { onCredits: true, band: "credits" as const } : {}),
-        ...(account.lastSelectedAt !== undefined ? { lastSelectedAt: account.lastSelectedAt } : {}),
-      };
-    });
+    return this.offering(accounts, piProviderId, model, lists).map((account) =>
+      this.candidateOf(account, model, placed, heldModel, taskId),
+    );
+  }
+
+  private rowOf(account: PoolAccount, placed: PlacedWorkData | undefined) {
+    const rows = placed?.readings ?? this.options.quota.latest()?.providers;
+    const quotaId = allowanceRowProviderOf(account.providerId);
+    return rows?.find((row) => row.accountId === account.id && row.provider === quotaId);
+  }
+
+  /** One account as a pick weighs it (`candidatesFor`). */
+  private candidateOf(
+    account: PoolAccount,
+    model: string | undefined,
+    placed: PlacedWorkData | undefined,
+    heldModel: "spent" | "as-read",
+    taskId?: string,
+  ): AccountCandidate {
+    const now = this.options.now?.() ?? Date.now();
+    const row = this.rowOf(account, placed);
+    const effective = effectiveFromProvider(row, now, model);
+    const score =
+      row && placed ? this.options.placedWork?.score(row, now, model, placed, taskId) : undefined;
+    const connected = this.options.pool.connectedSync(account.id);
+    const withheld = this.options.pool.withheldReason(account.id);
+    const useOn = this.options.pool.limitedToSync?.(account.id);
+    // A held spent allowance reads as no room left, whatever the reading says.
+    const held =
+      this.options.pool.heldSpent?.(account.id) === true ||
+      (heldModel === "spent" && this.holdsModel(account.id, model));
+    return {
+      ...(useOn ? { useOn } : {}),
+      accountId: account.id,
+      label: account.label,
+      enabled: account.enabled,
+      ...(connected !== undefined ? { connected } : {}),
+      ...(withheld ? { withheld } : {}),
+      ...(effective.effectivePercentRemaining !== undefined
+        ? { effectivePercentRemaining: effective.effectivePercentRemaining }
+        : {}),
+      ...(effective.paceStatus ? { paceStatus: effective.paceStatus } : {}),
+      ...(effective.spendPriority !== undefined ? { spendPriority: effective.spendPriority } : {}),
+      ...(effective.decidingWindowId !== undefined
+        ? { decidingWindowId: effective.decidingWindowId }
+        : {}),
+      ...(effective.nearFloor !== undefined ? { nearFloor: effective.nearFloor } : {}),
+      ...(effective.lastsThroughReset !== undefined
+        ? { lastsThroughReset: effective.lastsThroughReset }
+        : {}),
+      ...(effective.heldReadingAt !== undefined ? { heldReadingAt: effective.heldReadingAt } : {}),
+      ...score,
+      ...(held ? { effectivePercentRemaining: 0 } : {}),
+      ...(effective.onCredits && !held ? { onCredits: true, band: "credits" as const } : {}),
+      ...(account.lastSelectedAt !== undefined ? { lastSelectedAt: account.lastSelectedAt } : {}),
+    };
   }
 }
 

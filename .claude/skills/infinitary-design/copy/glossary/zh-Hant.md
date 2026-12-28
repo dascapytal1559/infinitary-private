@@ -265,6 +265,7 @@ Words the person meets on GitHub follow what Taiwan's developers and Microsoft's
 | Save secret / Don't save (an ask for a secret) | 儲存機密 / 不儲存 | The ask card's buttons; never the word for keep. |
 | saved reset (a provider's, refills the allowance) | 已儲存的重設 | ChatGPT's saved resets for Codex, counted with 次; Infinitary uses one only when the person chooses Use a saved reset, through Codex. |
 | schedule (an automation's) | 排程 | As in 依排程. |
+| score / next / kept for first mate (an account's row in Settings) | 分數 / 下一個 / 留給大副 | How soon the account's allowance should be used; next agrees with the account. |
 | Secrets | 機密 | The Settings tab; 密鑰 and 秘密 are avoided. |
 | Secrets approvals (the phone's Settings row) | 機密核准 | Under This phone. |
 | section (of a card) | 部分 | A heading, folded section, question or figure of a card, as Go to a section lists them. |

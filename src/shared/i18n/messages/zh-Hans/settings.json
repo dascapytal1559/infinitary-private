@@ -2044,6 +2044,7 @@
   "settingsPanelsWaitsForKnowledge": "有知识后显示",
   "settingsPanelsWaitsForRule": "保存规则后显示",
   "settingsPersonalResourcesPolicyRefused": "你的组织的策略在这台电脑上关闭了全局说明和技能，所以它们保持关闭。",
+  "settingsPhoneAccountScores": "每个数字是一个账户的分数：表示它的额度应该多快用掉。",
   "settingsPhoneAccountsThere": "登录保留在 {home} 上。请在那里添加、暂停或移除账户。",
   "settingsPhoneAutomationActive": {
     "plural": "count",
@@ -3045,6 +3046,7 @@
   "settingsSubscriptionsFirstmateAccountTag": "大副",
   "settingsSubscriptionsFirstmateAccountTagTitle": "你的大副在这个账户上运行",
   "settingsSubscriptionsHeading": "AI 订阅",
+  "settingsSubscriptionsKeptForFirstMate": "留给大副",
   "settingsSubscriptionsKindSubscription": "订阅",
   "settingsSubscriptionsMenuCheckModels": "检查新模型",
   "settingsSubscriptionsMenuCheckModelsDetail": "不占用额度",
@@ -3092,8 +3094,6 @@
   "settingsSubscriptionsNotActive": "非当前",
   "settingsSubscriptionsNotChosenYet": "尚未选择",
   "settingsSubscriptionsNotReady": "未就绪",
-  "settingsSubscriptionsOnPace": "正常",
-  "settingsSubscriptionsOnPaceAll": "正常 ✓",
   "settingsSubscriptionsOneAtATime": "一次一个",
   "settingsSubscriptionsOneAtATimeNoneActive": "一次一个 · 无当前账户",
   "settingsSubscriptionsPaused": "已暂停",
@@ -3124,6 +3124,25 @@
     "plural": "count",
     "other": "{count} 次已保存的重置 · 在 {site} 使用"
   },
+  "settingsSubscriptionsScore": "分数",
+  "settingsSubscriptionsScoreFromLabel": "分数 {score}，由 {window} 决定。",
+  "settingsSubscriptionsScoreKeptLabel": "没有分数：剩余额度留给你的大副。",
+  "settingsSubscriptionsScoreLabel": "分数 {score}。",
+  "settingsSubscriptionsScoreNamedOnlyLabel": "没有级别使用它的模型，因此只有指定其中某个模型的任务才会使用它。",
+  "settingsSubscriptionsScoreNext": "下一个",
+  "settingsSubscriptionsScoreNextLabel": "下一个普通任务会使用这个账户。",
+  "settingsSubscriptionsScoreOther": "按 {window} 计算为 {score}。",
+  "settingsSubscriptionsScoreOtherNamed": "按 {window} 计算为 {score}，仅适用于指定该模型的任务。",
+  "settingsSubscriptionsScoreSpentLabel": "分数 {score}：额度已用完。",
+  "settingsSubscriptionsScoreTasks": {
+    "plural": "count",
+    "other": "已计入 {count} 个正在运行或刚分配的任务。"
+  },
+  "settingsSubscriptionsScoreTasksSetAside": {
+    "plural": "count",
+    "other": "已计入 {count} 个正在运行或刚分配的任务，预留 {points}。"
+  },
+  "settingsSubscriptionsScoreUnreadLabel": "没有当前的额度读数，因此没有分数。",
   "settingsSubscriptionsSentThrough": "经由 {host} 发送",
   "settingsSubscriptionsSignIn": "登录",
   "settingsSubscriptionsSignInAgainState": "请重新登录。",

@@ -106,6 +106,7 @@ import { lateHomeCredits, startHomeCredits } from "./quota/homeCredits";
 import { claudeLoginFoldersOf, startHomeQuota } from "./quota/homeQuota";
 import { RecordReader } from "./recordReads/recordReader";
 import { restClock } from "./restClock";
+import { AccountScores } from "./routing/accountScores";
 import { startHomeRouting } from "./routing/homeRouting";
 import { PlacedWorkScores } from "./routing/placedWork";
 import { startHomeRunbooks } from "./runbooks/homeRunbooks";
@@ -452,6 +453,9 @@ async function buildServices(
   // Each computer that runs work, whose accounts follow the home's on the
   // first mate's allowance line (docs/quota.md, "Offering a reader").
   let workComputers: () => Computer[] = () => [];
+  // Where each account stands for the next crewmate; it reads the pick, so
+  // it exists only once routing and the computers' sign-ins do.
+  let accountScores: AccountScores | undefined;
   // The quota sensor, its catalog and the readings sessions push (docs/quota.md).
   const homeQuota = startHomeQuota({
     standIns,
@@ -463,7 +467,8 @@ async function buildServices(
         placedWork.observe(snapshot.providers);
         onQuotaRefreshed();
         reconcileFirstRun();
-        emit("inf:quota", snapshot);
+        emit("inf:quota", accountScores?.lay(snapshot) ?? snapshot);
+        accountScores?.moved();
       }),
     allowanceReaderOffers: () => settings.allowanceReaderOffers(),
     step,
@@ -1535,6 +1540,24 @@ async function buildServices(
     step,
   });
   workComputers = () => deviceSignIns.deviceIds().map((deviceId) => computerPort.at(deviceId));
+  const scores = new AccountScores({
+    selectors: homeRouting.selectors,
+    placedWork,
+    computers: () =>
+      deviceSignIns
+        .view()
+        .map(({ deviceId, reach }) => ({ deviceId, inReach: reach === "in-reach" })),
+    placements: () => slots.placements(),
+    modelFor: (deviceId, shape) =>
+      supervisor.placement.ladderChoice(deviceId ?? LOCAL_MACHINE_ID, shape),
+    changed: () => {
+      const snapshot = quota.latest();
+      if (snapshot) emit("inf:quota", scores.lay(snapshot));
+    },
+    now: ticker.now,
+  });
+  accountScores = scores;
+  tasks.onChange(() => scores.tasksMoved());
   imageSignIns = (machineId) => computerPort.atMachine(machineId).signIns.now();
   firstmate.startDeliveryAtBoot();
   const homeCredits = startHomeCredits({
@@ -1671,6 +1694,7 @@ async function buildServices(
       stopTailscalePolicy();
       if (!options.policy) policy.stop();
       stopAccountIntervals();
+      scores.dispose();
       // The daily read of each phone's box of letters (docs/phone-push.md, "Letters").
       notifier.stop();
       fork.stop(updateChecker);
@@ -1678,6 +1702,7 @@ async function buildServices(
       cardLinkInput.stop();
       return usageRoutes.stop(() => usage.usageReporter.stop().then(() => org.telemetry.stop()));
     },
+    accountScores: scores,
     stopWorkPresentation: () => workPresentation.dispose(),
     stopStartReads: startReads.stop,
     stopGitRoute: () => gitRoute.close(),

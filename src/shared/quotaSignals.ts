@@ -192,6 +192,8 @@ export type ScopeSignals = {
   };
   /** Absent means unmeasurable - a completely different claim from 0. */
   spendPriority?: number;
+  /** The window `spendPriority` came from; absent when none has started, so the score is a full share. */
+  decidingWindowId?: string;
   /** Some bound is at or below its near-floor; absent when headroom is unknown. */
   nearFloor?: boolean;
   /** The near-floor percentage that applied to this scope; absent when headroom is unknown. */
@@ -299,6 +301,7 @@ export function scopeSignals(input: {
   const isBudgetWindow = (entry: (typeof perWindow)[number]) =>
     input.budget === true || entry.window.id === SPEND_WINDOW_ID;
   let spendPriority: number | undefined;
+  let decidingWindowId: string | undefined;
   if (unmeasurableWindowIds.length === 0 && perWindow.length > 0) {
     const long = perWindow.filter(({ window }) => !isSessionWindow(window));
     const scores = (long.length > 0 ? long : perWindow).flatMap((entry) => {
@@ -310,17 +313,24 @@ export function scopeSignals(input: {
         ? 1
         : expiryWeight(signals.cycleSeconds, remainingSeconds);
       const timeLeft = Math.max(signals.timeRemainingPercent, LEAST_TIME_REMAINING_PERCENT);
-      return [(Math.max(0, remaining) / timeLeft) * weight];
+      return [{ id: entry.window.id, score: (Math.max(0, remaining) / timeLeft) * weight }];
     });
+    const lowest = scores.reduce<(typeof scores)[number] | undefined>(
+      (least, next) => (least && least.score <= next.score ? least : next),
+      undefined,
+    );
     // A scope whose every long cycle has not started is a full share of a full cycle.
-    let score = scores.length > 0 ? Math.min(...scores) : 1;
+    spendPriority = lowest?.score ?? 1;
+    decidingWindowId = lowest?.id;
     // An expiring week must not keep drawing work its session window cannot
     // hold, whether the session is spent or active tasks take all it has left.
-    if (
-      perWindow.some(({ window }) => isSessionWindow(window) && (window.percentRemaining ?? 1) <= 0)
-    )
-      score = 0;
-    spendPriority = score;
+    const spentSession = perWindow.find(
+      ({ window }) => isSessionWindow(window) && (window.percentRemaining ?? 1) <= 0,
+    );
+    if (spentSession) {
+      spendPriority = 0;
+      decidingWindowId = spentSession.window.id;
+    }
   }
 
   // Only a spending budget keeps a line above empty: it caps real money. An
@@ -350,6 +360,7 @@ export function scopeSignals(input: {
     pace,
     runway,
     ...(spendPriority !== undefined ? { spendPriority } : {}),
+    ...(decidingWindowId !== undefined ? { decidingWindowId } : {}),
     ...(effectivePercentRemaining !== undefined ? { nearFloor } : {}),
     ...(floorPercent !== undefined ? { floorPercent } : {}),
     ...(unmeasurableWindowIds.length > 0 ? { unmeasurableWindowIds } : {}),

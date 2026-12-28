@@ -208,7 +208,7 @@ The plural forms are "one", "few", "many" and "other": "one" for 1 alone ("1 zad
 | note (a comment pointed at part of a card) | uwaga | The queued comment, "Wyślij 2 uwagi"; a note card stays "notatka". |
 | Notifications (the phone's Settings row) | Powiadomienia | Under This phone. |
 | On demand / Hard / Normal / Simple (a task's level), Difficulty | Na żądanie / Trudne / Zwykłe / Proste, Trudność | How hard the task is, agreeing with "zadanie"; never a reasoning word; On demand is the level the person asks for. |
-| on pace / empty (allowance verdicts) | w normie / wyczerpany | "wyczerpany za 2 godz.", "wyczerpany teraz". |
+| on pace (a meter's pace) / empty (an allowance verdict) | w normie / wyczerpany | "wyczerpany za 2 godz.", "wyczerpany teraz". |
 | Only this time (secrets approval button) | Tylko tym razem | Gives the secret to one run. |
 | out of reach | poza zasięgiem | Replaces offline and unreachable. |
 | Override (a merge card's state where your words pass a hold) | Wyjątek | An exception your words make to a hold. |
@@ -280,6 +280,7 @@ The plural forms are "one", "few", "many" and "other": "one" for 1 alone ("1 zad
 | sandbox | piaskownica | Claude Code's and Codex's own; the key `sandbox` stays as written. |
 | Save secret / Don't save (an ask for a secret) | Zapisz sekret / Nie zapisuj | The ask card's buttons; never the word for keep. |
 | saved reset (a provider's, refills the allowance) | zapisany reset | ChatGPT's saved resets for Codex; one is "wykorzystany" only when the person chooses it, through Codex. |
+| score / next / kept for first mate (an account's row in Settings) | Wynik / następne / dla pierwszego oficera | How soon the account's allowance should be used; next agrees with the account. |
 | Secrets | Sekrety | As GitHub's Polish pages name secrets. |
 | Secrets approvals (the phone's Settings row) | Zatwierdzanie sekretów | Under This phone. |
 | section (of a card) | sekcja | A heading, folded section, question or figure of a card, as Go to a section lists them. Feminine. |

@@ -1114,7 +1114,7 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
 
     ...projectHandlers(services),
 
-    "inf:quota:snapshot": () => services.quota.latest() ?? null,
+    "inf:quota:snapshot": () => services.accountScores.asked(services.quota.latest() ?? null),
 
     // Settings' Refresh and command search's Recheck allowance are the
     // first mate's recheck: a switched login is read first, and a seat paused
@@ -1126,13 +1126,15 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
         services.firstmate.recheckAllowance(),
         services.deviceSignIns.readAllowance(),
       ]);
-      return snapshot ?? null;
+      return services.accountScores.asked(snapshot ?? null);
     },
 
     // Opening Subscriptions reads the allowances only a press reads.
     "inf:quota:opened": async () => {
       void services.deviceSignIns.readAllowance("opened");
-      return (await services.allowanceOpened?.()) ?? services.quota.latest() ?? null;
+      return services.accountScores.asked(
+        (await services.allowanceOpened?.()) ?? services.quota.latest() ?? null,
+      );
     },
 
     // A computer that runs work checks its own account (`model-check-on-computers`).

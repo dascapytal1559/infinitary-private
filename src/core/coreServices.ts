@@ -104,6 +104,7 @@ import type { ProgramsList } from "./programs/programsList";
 import type { ProgramUpdates } from "./programUpdates/programUpdates";
 import type { ProjectFileRules } from "./projectFiles/projectFileRules";
 import type { QuotaService } from "./quota/quotaService";
+import type { AccountScores } from "./routing/accountScores";
 import type { ModelSlots } from "./routing/modelSlots";
 import type { Runbooks } from "./runbooks/runbooks";
 import type { RunNote } from "./runNote";
@@ -507,6 +508,8 @@ export type CoreServices = {
    */
   activityRun: () => string | null;
   quota: QuotaService;
+  /** Where each account stands for the next crewmate, laid on every snapshot a page reads. */
+  accountScores: AccountScores;
   /**
    * An account's Keep going on credits switch (docs/quota.md): saved by the
    * vault, read at once by routing and the first mate, and a crew run-out

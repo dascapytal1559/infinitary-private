@@ -215,7 +215,7 @@ The plural forms are "one", "few", "many" and "other": "one" for 1, 21, 31, "few
 | note (a comment pointed at part of a card) | пометка | The queued comment, "Отправить 2 пометки"; a note card stays "заметка". |
 | Notifications (the phone's Settings row) | Уведомления | Under This phone. |
 | On demand / Hard / Normal / Simple (a task's level), Difficulty | По запросу / Сложная / Обычная / Простая, Сложность | How hard the task is, agreeing with "задача"; never a reasoning word; On demand is the level the person asks for. |
-| on pace / empty (allowance verdicts) | в норме / исчерпан | "исчерпан через 2 ч", "исчерпан сейчас". |
+| on pace (a meter's pace) / empty (an allowance verdict) | в норме / исчерпан | "исчерпан через 2 ч", "исчерпан сейчас". |
 | Only this time (secrets approval button) | Только в этот раз | Gives the secret to one run. |
 | out of reach | вне досягаемости | Replaces offline and unreachable. |
 | Override (a merge card's state where your words pass a hold) | Исключение | An exception your words make to a hold. |
@@ -287,6 +287,7 @@ The plural forms are "one", "few", "many" and "other": "one" for 1, 21, 31, "few
 | sandbox | песочница | Claude Code's and Codex's own; the key `sandbox` stays as written. |
 | Save secret / Don't save (an ask for a secret) | Сохранить секрет / Не сохранять | The ask card's buttons; never the word for keep. |
 | saved reset (a provider's, refills the allowance) | сохранённый сброс | ChatGPT's saved resets for Codex; one is «использован» only when the person chooses it, through Codex. |
+| score / next / kept for first mate (an account's row in Settings) | Оценка / следующий / оставлен старпому | How soon the account's allowance should be used; next agrees with the account. |
 | Secrets | Секреты | As GitHub's Russian docs name secrets. |
 | Secrets approvals (the phone's Settings row) | Одобрение секретов | Under This phone. |
 | section (of a card) | раздел | A heading, folded section, question or figure of a card, as Go to a section lists them. |

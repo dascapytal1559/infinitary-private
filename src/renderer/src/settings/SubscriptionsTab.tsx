@@ -33,8 +33,9 @@ import { type AccountActions, AccountGroup, LABEL_STYLE } from "./AccountGroup";
 import { openReaderSheet, useReaderSheet } from "./AllowanceReaderSheet";
 import { HOME_GROUP } from "./accountArrival";
 import { clockOf, computerTabWhy, groupRowView, rowView } from "./accountRows";
+import { accountScoreOf } from "./accountScoreWords";
 import { CostLimitRow } from "./CostLimitRow";
-import { ComputerAccountGroups } from "./DeviceSignIns";
+import { ComputerAccountGroups, ScoreHead } from "./DeviceSignIns";
 import { DECISIONS_ITEM } from "./decisionsLanding";
 import { FIRSTMATE_SELECT_STYLE, FirstmateModelRow, SettingRow } from "./GeneralTab";
 import { ImageGenerationSection } from "./ImageGenerationSection";
@@ -764,45 +765,31 @@ export function SubscriptionsTab() {
   return (
     <AccountSpendContext.Provider value={snapshot?.spend}>
       <div data-subscriptions>
-        <div
-          style={{
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "space-between",
-            gap: "var(--space-4)",
-            marginBottom: ROW_GAP,
-          }}
-        >
-          <div style={LABEL_STYLE}>{m.settingsSubscriptionsHeading()}</div>
-          {snapshot && snapshot.providers.length > 0 && (
-            <div
-              style={{
-                display: "flex",
-                alignItems: "center",
-                gap: 10,
-                flexShrink: 0,
-                fontFamily: "var(--font-mono)",
-                fontSize: "var(--text-xs)",
-                color: "var(--fg-3)",
-                whiteSpace: "nowrap",
-              }}
-            >
-              <span>{m.settingsSubscriptionsAsOfTime({ time: clockOf(snapshot.fetchedAt) })}</span>
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={refreshQuota}
-                {...recheckKeys}
-                pending={refreshing}
-                pendingLabel={m.settingsSubscriptionsRefreshing()}
-              >
-                {m.settingsSubscriptionsRefresh()}
-              </Button>
+        <ComputerAccountGroups
+          snapshot={snapshot}
+          heading={(tabbed) => (
+            <div className="fm-subs-heading" data-scores={tabbed ? undefined : ""}>
+              <div style={LABEL_STYLE}>{m.settingsSubscriptionsHeading()}</div>
+              {snapshot && snapshot.providers.length > 0 && (
+                <div className="fm-subs-as-of">
+                  <span>
+                    {m.settingsSubscriptionsAsOfTime({ time: clockOf(snapshot.fetchedAt) })}
+                  </span>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={refreshQuota}
+                    {...recheckKeys}
+                    pending={refreshing}
+                    pendingLabel={m.settingsSubscriptionsRefreshing()}
+                  >
+                    {m.settingsSubscriptionsRefresh()}
+                  </Button>
+                </div>
+              )}
+              {!tabbed && <ScoreHead snapshot={snapshot} />}
             </div>
           )}
-        </div>
-        <ComputerAccountGroups
-          signInNames={snapshot?.panelSignInNames}
           home={{
             label: place.This,
             why: computerTabWhy(
@@ -818,6 +805,7 @@ export function SubscriptionsTab() {
                   accounts={accounts}
                   providers={providers}
                   quotaRow={quotaRowFor}
+                  score={(account) => accountScoreOf(snapshot, account.id)}
                   signInNames={snapshot?.panelSignInNames}
                   flows={flows}
                   busyProviderId={busyProvider}

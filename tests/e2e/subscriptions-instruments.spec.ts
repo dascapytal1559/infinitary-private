@@ -664,7 +664,7 @@ test("Subscriptions renders model-only and incomplete allowance scope projection
     const snapshot = await page.evaluate(() => window.infinitary.quota.snapshot());
     if (!snapshot) throw new Error("No allowance snapshot");
     for (const [id, status, tone] of [
-      [ID.codexPersonal, "through_reset", "ok"],
+      [ID.codexPersonal, "through_reset", undefined],
       [ID.codexWork, "unknown", undefined],
       [ID.claudeMax, "projected_exhaustion", "danger"],
     ] as const) {

@@ -91,6 +91,7 @@ struct PhoneIntelligenceView: View {
                         Text(mark.words).font(PhoneFont.caption).foregroundStyle(PhoneTheme.secondary)
                     }
                 }
+                if let scores = page.scores { PhoneNoteLine(scores).accessibilityIdentifier("intelligence-scores") }
                 PhoneNoteLine(page.foot).accessibilityIdentifier("intelligence-foot")
             }
         }
@@ -167,10 +168,7 @@ private struct PhoneAccountRow: View {
                     .foregroundStyle(row.group.map { $0.place != "first" } == true ? PhoneTheme.muted : PhoneTheme.text)
                 ForEach(row.marks, id: \.self) { mark in PhoneAccountMark(mark: mark) }
                 Spacer(minLength: PhoneTheme.space2)
-                if let verdict = row.verdict {
-                    Text(verdict.text).font(PhoneFont.data).foregroundStyle(Self.tone(verdict.tone))
-                        .multilineTextAlignment(.trailing).accessibilityIdentifier("intelligence-verdict-\(row.id)")
-                }
+                if let score = row.score { PhoneAccountScore(score: score).accessibilityIdentifier("intelligence-score-\(row.id)") } else { verdict }
             }
             if let caption = row.group?.caption {
                 Text(caption).font(PhoneFont.micro).foregroundStyle(PhoneTheme.muted)
@@ -182,6 +180,7 @@ private struct PhoneAccountRow: View {
                 ForEach(row.meters) { meter in PhoneAllowanceMeter(meter: meter) }
             }
             .opacity(row.group?.dimmed == true ? 0.62 : 1)
+            if row.score != nil { verdict }
             if let state = row.state {
                 Text(state.text).font(PhoneFont.callout).foregroundStyle(state.danger ? PhoneTheme.danger : PhoneTheme.secondary)
                     .fixedSize(horizontal: false, vertical: true).accessibilityIdentifier("intelligence-state-\(row.id)")
@@ -193,6 +192,15 @@ private struct PhoneAccountRow: View {
         }
     }
 
+    /// The score takes the verdict's place at the name's end, and the verdict then follows the allowances it is about.
+    @ViewBuilder private var verdict: some View {
+        if let verdict = row.verdict {
+            Text(verdict.text).font(PhoneFont.data).foregroundStyle(Self.tone(verdict.tone))
+                .multilineTextAlignment(row.score == nil ? .trailing : .leading)
+                .accessibilityIdentifier("intelligence-verdict-\(row.id)")
+        }
+    }
+
     static func tone(_ tone: String) -> Color {
         switch tone {
         case "ok": PhoneTheme.ok
@@ -200,6 +208,23 @@ private struct PhoneAccountRow: View {
         case "danger": PhoneTheme.danger
         default: PhoneTheme.secondary
         }
+    }
+}
+
+/// An account's score at the end of its name's line, with "next" before the one a new task gets. VoiceOver reads what
+/// the figure means.
+private struct PhoneAccountScore: View {
+    let score: PhoneIntelligencePage.Score
+
+    var body: some View {
+        HStack(alignment: .firstTextBaseline, spacing: 6) {
+            if let next = score.next { Text(next).font(PhoneFont.micro).foregroundStyle(PhoneTheme.accent) }
+            Text(score.text).font(PhoneFont.figure).fontWeight(score.next == nil ? .regular : .semibold)
+                .foregroundStyle(score.tone == "next" ? PhoneTheme.text : score.tone == "ranked" ? PhoneTheme.secondary : PhoneTheme.muted)
+        }
+        .fixedSize()
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(score.label)
     }
 }
 

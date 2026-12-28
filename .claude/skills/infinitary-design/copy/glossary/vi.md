@@ -274,6 +274,7 @@ Vietnamese does not inflect nouns for plural, so every plural message gives only
 | sample (a voice's, under Hear it) | mẫu | "Nghe thử" is Hear it. |
 | Save secret / Don't save (an ask for a secret) | Lưu bí mật / Không lưu | The ask card's buttons. |
 | saved reset (a provider's, refills the allowance) | lượt đặt lại đã lưu | ChatGPT's saved resets for Codex. |
+| score / next / kept for first mate (an account's row in Settings) | Điểm / kế tiếp / dành cho thuyền phó | How soon the account's allowance should be used; next agrees with the account. |
 | Secrets | Bí mật | The Settings section's name. |
 | Secrets approvals (the phone's Settings row) | Quyền duyệt Bí mật | Under This phone. |
 | section (of a card) | phần | A heading, folded section, question or figure of a card, as Go to a section lists them. |

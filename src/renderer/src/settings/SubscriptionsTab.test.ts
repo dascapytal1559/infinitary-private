@@ -1,3 +1,4 @@
+import type { AccountScore } from "@shared/accountScores";
 import type { AccountView } from "@shared/accounts";
 import { ANTIGRAVITY_PROVIDER_ID } from "@shared/antigravity";
 import {
@@ -484,10 +485,7 @@ describe("Subscriptions rowView: scope forecasts", () => {
 
   it("never warns of model-only exhaustion beyond or exactly at reset", () => {
     for (const percentRemaining of [90, 50, 100]) {
-      expect(view([{ ...modelWindow, percentRemaining }]).verdict).toEqual({
-        text: "on pace",
-        tone: "ok",
-      });
+      expect(view([{ ...modelWindow, percentRemaining }]).verdict).toBeUndefined();
     }
   });
 
@@ -528,7 +526,7 @@ describe("Subscriptions rowView: scope forecasts", () => {
         { ...modelWindow, id: "session" },
         { ...modelWindow, percentRemaining: 10 },
       ]).verdict,
-    ).toEqual({ text: "on pace ✓", tone: "ok" });
+    ).toBeUndefined();
     expect(
       view([{ ...modelWindow, id: "extra_usage", percentRemaining: 0 }]).verdict,
     ).toBeUndefined();
@@ -543,16 +541,116 @@ describe("Subscriptions rowView: scope forecasts", () => {
     expect(view([unread, modelWindow, lower]).verdict).toBeUndefined();
   });
 
-  it("allows an untriggered scope but derives nothing from a stale or expired reading", () => {
-    expect(view([{ id: "model:opus", label: "Opus", percentRemaining: 100 }]).verdict).toEqual({
-      text: "on pace",
-      tone: "ok",
-    });
+  it("derives nothing from an untriggered, stale or expired reading", () => {
+    expect(
+      view([{ id: "model:opus", label: "Opus", percentRemaining: 100 }]).verdict,
+    ).toBeUndefined();
     expect(view([{ ...modelWindow, resetsAtMs: now }]).verdict).toBeUndefined();
     expect(view([modelWindow], { stale: true, measuredAt: now - hour }).verdict).toEqual({
       text: "as of 1h ago",
       tone: "warn",
     });
+  });
+});
+
+// The ask: "Rather than on pace. I would like to design an indicator for a scoring indicator each
+// is getting", with each state as the approved plan drew it.
+describe("Subscriptions rowView: the account's score", () => {
+  const now = 1_800_000_000_000;
+  const day = 86_400_000;
+  const reading: QuotaProviderView = {
+    provider: "claude",
+    label: "Claude",
+    status: "ok",
+    stale: false,
+    windows: [
+      {
+        id: "seven_day",
+        label: "Weekly",
+        percentRemaining: 60,
+        windowSeconds: 604_800,
+        resetsAtMs: now + 3 * day,
+      },
+      {
+        id: "model:fable",
+        label: "Fable",
+        percentRemaining: 20,
+        windowSeconds: 604_800,
+        resetsAtMs: now + 3 * day,
+      },
+    ],
+  };
+  const drawn = (
+    score: Partial<AccountScore>,
+    row: QuotaProviderView = reading,
+    on: Partial<AccountView> = {},
+  ) =>
+    rowView({ ...account, ...on }, row, now, {
+      accountId: account.id,
+      tasks: 0,
+      points: 0,
+      ...score,
+    });
+
+  it("reads one decimal below 10 and whole from 10, by the rounded figure", () => {
+    expect([0.04, 0.96, 9.94, 9.96, 42.42].map((score) => drawn({ score }).score?.text)).toEqual([
+      "0",
+      "1.0",
+      "9.9",
+      "10",
+      "42",
+    ]);
+  });
+
+  it("puts next on the account the home names, and says in full what the figure means", () => {
+    expect(
+      drawn({
+        score: 2.52,
+        next: true,
+        windowId: "seven_day",
+        tasks: 2,
+        points: 1.5,
+        others: [{ windowId: "model:fable", score: 0.84, namedOnly: true }],
+      }).score,
+    ).toEqual({
+      text: "2.5",
+      next: "next",
+      tone: "next",
+      label:
+        "Score 2.5, set by Weekly. The next ordinary task goes to this account. 2 running or just-placed tasks count and set aside 1.5%. Fable gives 0.8, only for tasks that name its model.",
+    });
+    expect(drawn({ score: 2.52, windowId: "seven_day" }).score).toEqual({
+      text: "2.5",
+      tone: "ranked",
+      label: "Score 2.5, set by Weekly.",
+    });
+  });
+
+  it("draws a dash and why where there is no score to rank by", () => {
+    const kept = drawn({ keptForFirstMate: true });
+    expect(kept.score).toMatchObject({ text: "—", tone: "quiet" });
+    expect(kept.verdict).toEqual({ text: "kept for first mate", tone: "neutral" });
+    const old = drawn({}, { ...reading, stale: true, measuredAt: now - 3 * 3_600_000 });
+    expect(old.score).toMatchObject({ text: "—", tone: "quiet" });
+    expect(old.verdict).toEqual({ text: "as of 3h ago", tone: "warn" });
+  });
+
+  it("draws a quiet 0 and empty now on a used-up allowance, one only the provider refuses included", () => {
+    const spent = drawn({ score: 0, spent: true, windowId: "seven_day" });
+    expect(spent.score).toMatchObject({ text: "0", tone: "quiet" });
+    expect(spent.verdict).toEqual({ text: "empty now", tone: "danger" });
+  });
+
+  it("draws an account no level uses quietly", () => {
+    expect(drawn({ score: 1.4, namedOnly: true }).score).toMatchObject({
+      text: "1.4",
+      tone: "quiet",
+    });
+  });
+
+  it("draws no score on a paused or signed-out row", () => {
+    expect(drawn({ score: 2 }, reading, { enabled: false }).score).toBeUndefined();
+    expect(drawn({ score: 2 }, reading, { needsReauth: true }).score).toBeUndefined();
   });
 });
 

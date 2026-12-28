@@ -10,4 +10,9 @@ A meter with a reset note is a Tab stop of its own: the pointer's rest or the ke
 The meter is one picture to assistive technology, named by its window, what is left and the reset: `weekly 62% left · resets Fri`.
 `stale` dims the bar and number to tertiary - a last-known-good that must not read as current headroom - and the host says the age ("as of 3h ago") in the row's verdict slot.
 An unread window shows "–", never 0.
-Lay several in a wrapping flex flow with `gap: 6px 16px`, and end the flow with the row's one verdict in mono `--text-xs`: `on pace ✓` (ok) / `empty in 4h 45m` (danger) / `as of 3h ago` (warn) / `paused`.
+Lay several in a wrapping flex flow with `gap: 6px 16px`, and end the flow with the row's one verdict in mono `--text-xs`, when it has one: `empty in 4h 45m` (danger) / `as of 3h ago` (warn) / `kept for first mate` and `paused` (neutral).
+An allowance that lasts to its reset says nothing there: the account's score, in its own column before the row's menu, says how it stands.
+
+**The score column** (Settings → Intelligence): 60px, right-aligned, `--text-base` mono with one decimal below 10 and none from 10, under the quiet head "Score".
+The account a new task gets leads with `next` in 11px mono `--accent`, 6px before a `--fg-1` figure at weight 600; the others are `--fg-2`, and a dash, a 0 or an account no level uses is `--fg-3`.
+A narrow list keeps the score on the name's line, before the menu.

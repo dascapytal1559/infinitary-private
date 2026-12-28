@@ -180,6 +180,8 @@ export class PlacedWorkScores {
     placing?: string,
   ): {
     spendPriority?: number;
+    /** The window that score came from (`ScopeSignals.decidingWindowId`). */
+    decidingWindowId?: string;
     /** What the first mate's reserve counts as left once this task too is placed, read by it alone. */
     adjustedPercentRemaining?: number;
     lastsThroughReset?: boolean;
@@ -221,6 +223,9 @@ export class PlacedWorkScores {
     );
     return {
       ...(adjusted.spendPriority !== undefined ? { spendPriority: adjusted.spendPriority } : {}),
+      ...(adjusted.decidingWindowId !== undefined
+        ? { decidingWindowId: adjusted.decidingWindowId }
+        : {}),
       ...(reserve.effectivePercentRemaining !== undefined
         ? { adjustedPercentRemaining: reserve.effectivePercentRemaining }
         : {}),
@@ -298,10 +303,11 @@ export class PlacedWorkScores {
       const measuredAt = best.score.charge?.measuredAt ?? best.row.measuredAt;
       // Whether it keeps going on credits is the serving account's reading.
       const { onCredits: _catalog, ...base } = model;
+      // Which window decided is only shown for an account, never recorded with a route.
+      const { decidingWindowId: _deciding, ...facts } = { ...best.raw, ...best.score };
       return {
         ...base,
-        ...best.raw,
-        ...best.score,
+        ...facts,
         ...(best.raw.spendPriority !== undefined
           ? { rawSpendPriority: best.raw.spendPriority }
           : {}),

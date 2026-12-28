@@ -253,6 +253,7 @@ The plural forms are "one", "many" and "other"; "many" repeats the "other" wordi
 | sample (a voice's, under Hear it) | amostra | "Ouvir" is Hear it. |
 | Save secret / Don't save (an ask for a secret) | Salvar segredo / Não salvar | The ask card's buttons; never the word for keep. |
 | saved reset (a provider's, refills the allowance) | redefinição salva | ChatGPT's saved resets for Codex; Infinitary uses one only when the person chooses Use a saved reset, through Codex. |
+| score / next / kept for first mate (an account's row in Settings) | Pontuação / próxima / reservada para o imediato | How soon the account's allowance should be used; next agrees with the account. |
 | Secrets | Segredos | The Settings section's name. |
 | Secrets approvals (the phone's Settings row) | Aprovações de Segredos | Under This phone. |
 | section (of a card) | seção | A heading, folded section, question or figure of a card, as Go to a section lists them. Feminine. |

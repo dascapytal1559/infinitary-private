@@ -1,7 +1,7 @@
 import type { AccountView } from "@shared/accounts";
 import { isCustomApiProvider } from "@shared/customApi";
 import * as m from "@shared/i18n/messages.generated";
-import type { PanelSignInName } from "@shared/panelSignIns";
+import type { QuotaSnapshotView } from "@shared/quota";
 import {
   computerOfItem,
   type DeviceSignInFlow,
@@ -35,6 +35,7 @@ import {
 import { useReaderSheet } from "./AllowanceReaderSheet";
 import { type AccountArrival, type ArrivalReach, HOME_GROUP } from "./accountArrival";
 import { awayNote, computerTabWhy, DEVICE_SIGN_INS_WORDS, groupRowView } from "./accountRows";
+import { accountScoreOf } from "./accountScoreWords";
 import { DeviceSignInWait, deviceSignInWaitLine } from "./DeviceSignInWait";
 import { checkLineKey, checkModels, computerModelCheck, useModelChecks } from "./modelChecks";
 import { useDeviceSignIns } from "./useDeviceSignIns";
@@ -172,10 +173,14 @@ export type HomeComputerTab = {
  */
 export function ComputerAccountGroups({
   home,
-  signInNames,
+  snapshot = null,
+  heading,
 }: {
   home?: HomeComputerTab;
-  signInNames?: readonly PanelSignInName[] | undefined;
+  /** The home's reading, which scores and names every computer's accounts. */
+  snapshot?: QuotaSnapshotView | null;
+  /** The section's heading line, which heads the scores itself while no tabs do. */
+  heading?: (tabbed: boolean) => React.ReactNode;
 }) {
   const groups = useDeviceSignIns();
   const useOnProjects = useUseOnProjects();
@@ -279,25 +284,28 @@ export function ComputerAccountGroups({
           className: "fm-computer-panel",
         }
       : {};
-  return (
+  const box = (
     <div data-computer-tabs={tabbed ? "" : undefined} style={tabbed ? LIST_BOX_STYLE : undefined}>
       {tabbed && (
-        <TabStrip
-          label={m.settingsSubscriptionsComputers()}
-          tabs={tabs}
-          chosen={shown}
-          onChoose={setChosen}
-          tabId={tabIdOf}
-          panelId={panelIdOf}
-          data="computer-tab"
-        />
+        <div className="fm-computer-tabs-line">
+          <TabStrip
+            label={m.settingsSubscriptionsComputers()}
+            tabs={tabs}
+            chosen={shown}
+            onChoose={setChosen}
+            tabId={tabIdOf}
+            panelId={panelIdOf}
+            data="computer-tab"
+          />
+          <ScoreHead snapshot={snapshot} {...(shown === HOME_GROUP ? {} : { deviceId: shown })} />
+        </div>
       )}
       {home && <div {...panel(HOME_GROUP)}>{home.panel(tabbed)}</div>}
       {groups.map((device) => (
         <div key={device.deviceId} {...panel(device.deviceId)}>
           <ComputerGroup
             device={device}
-            signInNames={signInNames}
+            snapshot={snapshot}
             now={now}
             arrival={arrival}
             useOnProjects={useOnProjects}
@@ -309,6 +317,24 @@ export function ComputerAccountGroups({
       ))}
     </div>
   );
+  return (
+    <>
+      {heading?.(tabbed)}
+      {box}
+    </>
+  );
+}
+
+/** The word over one computer's scores; nothing while the home gives it none. */
+export function ScoreHead({
+  snapshot,
+  deviceId,
+}: {
+  snapshot: QuotaSnapshotView | null;
+  deviceId?: string;
+}) {
+  if (!snapshot?.accountScores?.some((score) => score.deviceId === deviceId)) return null;
+  return <span className="fm-subs-score-head">{m.settingsSubscriptionsScore()}</span>;
 }
 
 function tabOf(id: string, label: string, why: string | null): StripTab {
@@ -373,7 +399,7 @@ function groupOfAccount(
 /** One computer that runs work: its own line, its away or waiting note, and its group. */
 function ComputerGroup({
   device,
-  signInNames,
+  snapshot,
   now,
   arrival,
   useOnProjects,
@@ -382,7 +408,7 @@ function ComputerGroup({
   onCustom,
 }: {
   device: DeviceSignIns;
-  signInNames: readonly PanelSignInName[] | undefined;
+  snapshot: QuotaSnapshotView | null;
   now: number;
   arrival: AccountArrival | null;
   useOnProjects: readonly (UseOnProject & { archived: boolean })[];
@@ -448,7 +474,8 @@ function ComputerGroup({
           accounts={accounts}
           providers={providers}
           quotaRow={quotaRow}
-          signInNames={signInNames}
+          score={(account) => accountScoreOf(snapshot, account.id, device.deviceId)}
+          signInNames={snapshot?.panelSignInNames}
           flows={drawn.map((entry) => entry.step)}
           busyProviderId={busy ? busy.providerId : null}
           actions={computerActions(device, flowOf, useOnProjects, place.who)}
