@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "panels-row-test-leaving-card",
+      "reason": "Test-only: the Panels row removal checks wait for a Settings card that is leaving the stage before they press the row's menu, so a slow machine cannot lose the card between reading the row and the press."
+    }
+  ]
+}
