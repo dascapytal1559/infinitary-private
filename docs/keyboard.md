@@ -401,7 +401,8 @@ The main process's own commands, the size keys, are never refused by the page.
   A ⌥-click on a card's minus or a click on the resting list title bar's minus puts every card aside too, and the minus's label says so.
 - `cards.show-all`, Show every card (no default key), does what the Tasks panel's Show all on Waiting on you does: every card put aside that the project focus lets through comes back, as ⌥⇧⌘M brings them, and the Stack or List choice stays as set (`docs/renderer.md`, "The list view").
   It refuses only in a view with changes off; Show all itself is its own Tab stop at the end of the heading, drawing the focus ring, and Enter or Space presses it.
-- `cards.bring-back-note`, Revert your last Got it, returns the note of the newest Got it pressed in the last minute, as the revert icon beside it does (`docs/composer.md`, "Bringing back a note"), and refuses past that minute or on a view of another Mac whose changes are off.
+- `cards.bring-back-note`, Revert your last Got it, returns the note of the newest Got it pressed in the last minute, as the revert icon beside it does (`docs/composer.md`).
+  It refuses past that minute or on a view of another Mac whose changes are off.
 - `cards.done`, Press the note's Done or Got it, presses the shown note's footer button, or the host’s Done in an answer's record, and refuses when the card has neither.
 - `cards.decline`, End the card with none of its choices, presses the shown decision's way to say no: its author's own marked choice or the app's Decline (INF-3108, `docs/card-authoring.md`); it refuses when the card has neither.
 - `cards.maximize`, Maximize or restore card, is the card's size control (the design skill's `components/cards/ResponseCard.prompt.md`, "Maximize"), with focus on that control after it.

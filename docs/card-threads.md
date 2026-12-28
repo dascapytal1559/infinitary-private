@@ -267,10 +267,13 @@ The mark crosses from a computer that runs work in `inf:work:reply`'s `putsOff`;
 ## Bringing back a note
 
 The captain can bring back a note they closed with Got it, with its thread, files and reply field (INF-1283's plan, the captain's answer "Both": a quick undo and a button with no time limit).
-Every way asks `inf:cards:bring-back` with the card's id: the revert icon beside a press of Got it and `cards.bring-back-note` (`docs/composer.md`, "Bringing back a note"), the closed note's Bring back button, a phone's icon and button (`docs/ios.md`), and the first mate's `bring-back-note`, only when the captain asks.
+Every way asks `inf:cards:bring-back` with the card's id.
+On the desktop these are the revert icon beside a press of Got it, `cards.bring-back-note` (`docs/composer.md`, "Bringing back a note") and the closed note's Bring back button.
+A phone has the icon and the button (`docs/ios.md`), and the first mate has `bring-back-note`, only when the captain asks.
 The core keeps no time limit: the icon and the command last a minute (`NOTE_UNDO_WINDOW_MS`, `src/shared/noteReturn.ts`), and the button stays.
 
-`NoteReturns` (`src/core/orchestrator/noteReturns.ts`) reopens the card under its own id, in front, as a new lifecycle that names the press it reverses (`undoes`, `docs/card-evidence.md`), and in the same write reverses what the press recorded:
+`NoteReturns` (`src/core/orchestrator/noteReturns.ts`) reopens the card in front under its own id, as a new lifecycle that names the press it reverses (`undoes`, `docs/card-evidence.md`).
+The same write reverses what the press recorded:
 
 - **The message it answered.**
   Got it keeps each message it marked answered, and the earlier note that had answered it, on its own observation (`gotIt`).
@@ -923,7 +926,8 @@ Cancellation and terminal session failure retire the task's open cards through `
 
 ## Tests
 
-- `noteReturns.test.ts` - a note closed with Got it brought back on a real supervisor: its thread, the message it answered, what its crewmate hears, a closed task, and what stays closed; `landedCard.test.ts` holds the Landed card's return.
+- `noteReturns.test.ts` - a note closed with Got it brought back on a real supervisor: its thread, the message it answered, what its crewmate hears, a closed task, and what stays closed.
+  `landedCard.test.ts` holds the Landed card's return.
 - `tests/e2e/task-card-retirement.spec.ts` - a shown decision disappears on running cancellation or actual terminal client exit and stays retired after restart; cancellation of a restored idle task retires its decision without reopening the session.
   `crewSessions.lifecycle.test.ts`, `settleOwners.discard.test.ts` and `cardActions.merge.test.ts` join closure with cards and task detail, covering hidden cards, pending revisions, preserved history/threads, unrelated choices and resumable failure/interruption.
 - `tests/e2e/card-threads.spec.ts` - phase 1's three scenarios (a reply that revises the card in place, a reply answered in the thread, and "merge it" under a merge card landing as the first mate's settle) plus phase 2: a captain reply on a first mate card revises it / lands as prose, and an image rides a thread reply on a transport that supports it.

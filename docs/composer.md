@@ -233,9 +233,11 @@ A round is one thing the captain did and what came back: a message and the reply
   A press of Got it keeps a revert icon beside it for one minute (INF-1283's plan; `NOTE_UNDO_WINDOW_MS`), the same `undo-2` icon button as a message's, labeled Bring back this note.
   It is always drawn, in `--fg-2`, since the note it returns is already out of sight.
   Each press keeps its own minute, so the icon stays on an older press when a newer round follows, and every Got it in the Conversation shows it for that press's minute.
-  Pressing it returns the same note to the front of the stack with its thread, files and reply field, and the press then reads Reverted before its bubble, which drops to 4% with its words struck, as a message taken back does.
+  Pressing it returns the same note to the front of the stack with its thread, files and reply field.
+  The press then reads Reverted before its bubble, which drops to 4% with its words struck, as a message taken back does.
   Revert your last Got it (`cards.bring-back-note`, `docs/keyboard.md`) does the same from command search for the newest press inside its minute.
-  Past the minute the press opens the closed note, whose Bring back button has no time limit; a note that stays closed says why above that button, and for the icon and the command under the message box.
+  Past the minute the press opens the closed note, whose Bring back button has no time limit.
+  A note that stays closed says why above that button, and for the icon and the command under the message box.
   Done on a saved answer and a decision's choices show no icon.
   What the return reverses is in `docs/card-threads.md`, "Bringing back a note".
 - **What stays.**
