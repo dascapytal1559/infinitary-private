@@ -4,7 +4,7 @@
       "id": "fork-model-exceptions",
       "kind": "feature",
       "title": "Exceptions on the Models board",
-      "body": "Settings, Intelligence, Models has an Exceptions lane after Simple: give a kind of work a model of its own, and change or remove it there. Your first mate names that model for the work, and Knowledge shows the same rule with its model.",
+      "body": "Settings, Intelligence, Models has an Exceptions lane after Simple: it lists each kind of work that has a model of its own, and you can change that model there. Ask your first mate to add or remove one. Knowledge shows the same rule with its model.",
       "area": "fork",
       "noPicture": "A fork build's note shows no pictures.",
       "noDocsSite": "This fork publishes no help site.",

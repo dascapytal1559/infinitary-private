@@ -7617,25 +7617,12 @@ public enum PhoneMessages {
     public static func `settingsDevicesWorkRemovalUnfinished`(`device`: String) -> String { PhoneWords.format("settingsDevicesWorkRemovalUnfinished", [`device`]) }
     public static func `settingsDevicesWorkStarting`(`device`: String) -> String { PhoneWords.format("settingsDevicesWorkStarting", [`device`]) }
     public static func `settingsDevicesWorksOnce`(`left`: String) -> String { PhoneWords.format("settingsDevicesWorksOnce", [`left`]) }
-    public static func `settingsExceptionsAdd`() -> String { PhoneWords.format("settingsExceptionsAdd", []) }
-    public static func `settingsExceptionsChooseModel`() -> String { PhoneWords.format("settingsExceptionsChooseModel", []) }
-    public static func `settingsExceptionsDetail`() -> String { PhoneWords.format("settingsExceptionsDetail", []) }
-    public static func `settingsExceptionsEditLabel`(`name`: String) -> String { PhoneWords.format("settingsExceptionsEditLabel", [`name`]) }
     public static func `settingsExceptionsEmpty`() -> String { PhoneWords.format("settingsExceptionsEmpty", []) }
-    public static func `settingsExceptionsEveryProject`() -> String { PhoneWords.format("settingsExceptionsEveryProject", []) }
     public static func `settingsExceptionsHeading`() -> String { PhoneWords.format("settingsExceptionsHeading", []) }
     public static func `settingsExceptionsHint`() -> String { PhoneWords.format("settingsExceptionsHint", []) }
-    public static func `settingsExceptionsKind`() -> String { PhoneWords.format("settingsExceptionsKind", []) }
-    public static func `settingsExceptionsModel`() -> String { PhoneWords.format("settingsExceptionsModel", []) }
-    public static func `settingsExceptionsNeedModel`() -> String { PhoneWords.format("settingsExceptionsNeedModel", []) }
-    public static func `settingsExceptionsNeedName`() -> String { PhoneWords.format("settingsExceptionsNeedName", []) }
+    public static func `settingsExceptionsModelFor`(`name`: String) -> String { PhoneWords.format("settingsExceptionsModelFor", [`name`]) }
     public static func `settingsExceptionsNoLevel`() -> String { PhoneWords.format("settingsExceptionsNoLevel", []) }
     public static func `settingsExceptionsNotServed`() -> String { PhoneWords.format("settingsExceptionsNotServed", []) }
-    public static func `settingsExceptionsPersona`() -> String { PhoneWords.format("settingsExceptionsPersona", []) }
-    public static func `settingsExceptionsProject`() -> String { PhoneWords.format("settingsExceptionsProject", []) }
-    public static func `settingsExceptionsRemove`() -> String { PhoneWords.format("settingsExceptionsRemove", []) }
-    public static func `settingsExceptionsRemoveAsk`() -> String { PhoneWords.format("settingsExceptionsRemoveAsk", []) }
-    public static func `settingsExceptionsSave`() -> String { PhoneWords.format("settingsExceptionsSave", []) }
     public static func `settingsExceptionsSpent`(`time`: String) -> String { PhoneWords.format("settingsExceptionsSpent", [`time`]) }
     public static func `settingsExceptionsSpentUnknown`() -> String { PhoneWords.format("settingsExceptionsSpentUnknown", []) }
     public static func `settingsFirstMatesLabel`() -> String { PhoneWords.format("settingsFirstMatesLabel", []) }

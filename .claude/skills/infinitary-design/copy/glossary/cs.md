@@ -234,7 +234,6 @@ A count, a price or a version a person types keeps the form the app reads, such 
 | part (of a task) | část | Plural "části", as in "Sbalit všechny části". |
 | passcode (iOS) | kód | iOS Czech says "Face ID a kód". |
 | Persistent (OpenAI's reasoning level, after Max) | Persistent | OpenAI's own name for the level, kept in English as Ultrafast and Fast are. |
-| persona (a named person whose view an agent takes) | persona | |
 | phone | telefon | |
 | pin / unpin (a task) | připnout / odepnout | |
 | plan (a task's steps) | plán | |

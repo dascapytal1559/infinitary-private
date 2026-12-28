@@ -208,7 +208,6 @@ Vietnamese does not inflect nouns for plural, so every plural message gives only
 | part (of a task) | phần | "tất cả các phần". |
 | passcode (iOS) | mật mã | As Vietnamese iOS says "Face ID & Mật mã". |
 | Persistent (OpenAI's reasoning level, after Max) | Persistent | OpenAI's own name for the level, kept in English as Ultrafast and Fast are. |
-| persona (a named person whose view an agent takes) | persona | |
 | personal context (Knowledge) | ngữ cảnh cá nhân | |
 | phone | điện thoại | |
 | picture | ảnh | |

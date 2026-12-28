@@ -1,7 +1,6 @@
 import * as m from "@shared/i18n/messages.generated";
 import type { KnowledgeDirectionRow } from "@shared/knowledge";
 import type { ModelSlotsView } from "@shared/modelSlots";
-import type { RunbookView } from "@shared/runbooks";
 import { expect, test } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { fakeBridge } from "./bridge";
@@ -10,9 +9,9 @@ import { openSize, openWindow } from "./window";
 
 /**
  * The person's ask: exceptions in the Intelligence setting, such as
- * performance work going to one model, "and any future rule that I might
- * add", with one general line that a persona runs on its own file's model
- * (docs/knowledge.md, "Exceptions"; docs/keyboard.md, "Lists and Settings").
+ * performance work going to one model, kept to "some simple UI", with
+ * anything more involved asked of the first mate (docs/knowledge.md,
+ * "Exceptions").
  *
  * Layer: the window in a page, its board and rules answered as the core
  * answers them, recording the changes the lane sends.
@@ -55,18 +54,11 @@ const rule = (over: Partial<KnowledgeDirectionRow>): KnowledgeDirectionRow => ({
 
 const RULES = [
   rule({ model: "google-antigravity/gemini-4-neon" }),
+  rule({ id: "old-work", title: "Old work", model: "google-antigravity/gemini-2" }),
   rule({ id: "plain-words", title: "Plain words", text: "Write every card in plain words." }),
 ];
 
-const persona = (enabled: boolean): RunbookView => ({
-  id: "persona",
-  name: "Persona",
-  description: "Take a named person's view.",
-  source: "personal",
-  enabled,
-});
-
-async function openLane(books: () => RunbookView[]) {
+async function openLane() {
   const bridge = fakeBridge(freshHome());
   bridge.answer("inf:models:slots", SLOTS);
   bridge.answer("inf:settings:routing:get", { dynamicRouting: true, pins: [] });
@@ -79,7 +71,6 @@ async function openLane(books: () => RunbookView[]) {
     page: 0,
   });
   bridge.answer("inf:knowledge:collections", { state: "ready", collections: [] });
-  bridge.answer("inf:settings:runbooks:get", books);
   bridge.answer("inf:knowledge:direction:set", (change) => ({
     op: (change as { op: "add" }).op,
     direction: rule({}),
@@ -92,16 +83,15 @@ async function openLane(books: () => RunbookView[]) {
   await expect.element(head).toBeVisible();
   if (head.element().getAttribute("aria-expanded") !== "true") await userEvent.click(head);
   const lane = () => document.querySelector<HTMLElement>('[data-slot-group="exceptions"]');
-  await expect.poll(() => lane()?.querySelectorAll("[data-exception]").length).toBe(1);
+  await expect.poll(() => lane()?.querySelectorAll("[data-exception]").length).toBe(2);
   return { bridge, head, lane: lane as () => HTMLElement };
 }
 
 const sent = (bridge: ReturnType<typeof fakeBridge>) =>
   bridge.requests("inf:knowledge:direction:set").map((args: unknown[]) => args[0]);
 
-test("the lane lists the rules that name a model, and adds, edits and removes them from the keyboard", async () => {
-  let books = [persona(true)];
-  const { bridge, head, lane } = await openLane(() => books);
+test("the lane lists the rules that name a model and changes one's model from its menu", async () => {
+  const { bridge, head, lane } = await openLane();
 
   const groups = [...document.querySelectorAll("[data-models-board] [data-slot-group]")].map(
     (each) => each.getAttribute("data-slot-group"),
@@ -111,18 +101,14 @@ test("the lane lists the rules that name a model, and adds, edits and removes th
   expect(lane().hasAttribute("data-drop-level")).toBe(false);
   const row = lane().querySelector('[data-exception="performance"]');
   expect(row?.textContent).toContain("Performance work");
-  expect(row?.textContent).toContain(m.settingsExceptionsEveryProject());
-  expect(row?.textContent).toContain("Gemini 4 Neon");
   expect(row?.textContent).toContain(m.settingsExceptionsNoLevel());
+  expect(lane().querySelector('[data-exception="old-work"]')?.textContent).toContain(
+    m.settingsExceptionsNotServed(),
+  );
   expect(lane().textContent).not.toContain("Plain words");
-  expect(head.element().textContent).toContain(m.settingsModelsSummaryExceptions({ count: "1" }));
-
-  // The persona line stands only while the persona runbook is on.
-  const line = () => lane().querySelector("[data-exception-persona]")?.textContent ?? null;
-  await expect.poll(line).toBe(m.settingsExceptionsPersona());
-  books = [persona(false)];
-  bridge.push("inf:event", { type: "runbooks_changed" });
-  await expect.poll(line).toBeNull();
+  expect(head.element().textContent).toContain(m.settingsModelsSummaryExceptions({ count: "2" }));
+  // Adding, wording and removing a rule are the first mate's.
+  expect(lane().querySelector("button")).toBeNull();
 
   // A new quota reading that leaves the model spent says so on its row.
   bridge.answer("inf:models:slots", {
@@ -132,82 +118,22 @@ test("the lane lists the rules that name a model, and adds, edits and removes th
   bridge.push("inf:quota", { generatedAt: new Date(0).toISOString(), fetchedAt: 0, providers: [] });
   await expect.poll(() => row?.textContent).toContain(m.settingsExceptionsSpentUnknown());
 
-  // Add, from the keyboard, naming what is missing before anything is sent.
-  const add = page.getByRole("button", { name: m.settingsExceptionsAdd() });
-  (add.element() as HTMLElement).focus();
-  await userEvent.keyboard("{Enter}");
-  const kind = page.getByRole("textbox", { name: m.settingsExceptionsKind() });
-  await expect.element(kind).toHaveFocus();
-  await userEvent.keyboard("{Enter}");
-  await expect.element(page.getByRole("alert")).toHaveTextContent(m.settingsExceptionsNeedName());
-  await userEvent.keyboard("Reviews{Enter}");
-  await expect.element(page.getByRole("alert")).toHaveTextContent(m.settingsExceptionsNeedModel());
-  expect(sent(bridge)).toEqual([]);
-  await userEvent.selectOptions(
-    page.getByRole("combobox", { name: m.settingsExceptionsModel() }),
-    "openai-codex/gpt-6.1-terra",
-  );
-  await userEvent.click(page.getByRole("button", { name: m.settingsExceptionsSave() }));
+  const menu = page.getByRole("combobox", {
+    name: m.settingsExceptionsModelFor({ name: "Performance work" }),
+  });
+  await expect.element(menu).toHaveValue("google-antigravity/gemini-4-neon");
+  await userEvent.selectOptions(menu, "openai-codex/gpt-6.1-terra");
   await expect
     .poll(() => sent(bridge))
     .toEqual([
       {
-        op: "add",
-        title: "Reviews",
-        text: "Reviews",
+        op: "revise",
+        id: "performance",
+        text: "Making something faster or use less memory.",
         scope: "captain",
         model: "openai-codex/gpt-6.1-terra",
+        expectedRevision: 2,
         reason: m.settingsKnowledgeNoteDefault(),
       },
     ]);
-
-  // Escape closes the form and gives focus back; Settings stays open.
-  const edit = page.getByRole("button", {
-    name: m.settingsExceptionsEditLabel({ name: "Performance work" }),
-  });
-  await userEvent.click(edit);
-  await userEvent.keyboard("{Escape}");
-  await expect.element(edit).toHaveFocus();
-  expect(lane().querySelector("[data-exception-form]")).toBeNull();
-  expect(document.querySelector("[data-screen-label]")?.getAttribute("data-screen-label")).toBe(
-    "Settings",
-  );
-
-  // Edit saves a revision of the rule it shows.
-  await userEvent.click(edit);
-  await userEvent.selectOptions(
-    page.getByRole("combobox", { name: m.settingsExceptionsModel() }),
-    "openai-codex/gpt-6.1-terra",
-  );
-  await userEvent.click(page.getByRole("button", { name: m.settingsExceptionsSave() }));
-  await expect
-    .poll(() => sent(bridge).at(-1))
-    .toEqual({
-      op: "revise",
-      id: "performance",
-      title: "Performance work",
-      text: "Making something faster or use less memory.",
-      scope: "captain",
-      model: "openai-codex/gpt-6.1-terra",
-      expectedRevision: 2,
-      reason: m.settingsKnowledgeNoteDefault(),
-    });
-
-  // Remove asks before it retires the rule.
-  await userEvent.click(edit);
-  await userEvent.click(
-    page.getByRole("button", { name: m.settingsExceptionsRemove(), exact: true }),
-  );
-  expect(sent(bridge)).toHaveLength(2);
-  await userEvent.click(
-    page.getByRole("button", { name: m.settingsExceptionsRemove(), exact: true }),
-  );
-  await expect
-    .poll(() => sent(bridge).at(-1))
-    .toEqual({
-      op: "retire",
-      id: "performance",
-      expectedRevision: 2,
-      reason: m.settingsKnowledgeNoteDefault(),
-    });
 });

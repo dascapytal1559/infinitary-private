@@ -239,12 +239,11 @@ and the question that picks a reviewer reads it beside the rule's words.
 Settings → Intelligence → Models has an Exceptions lane after the levels (`src/renderer/src/settings/ExceptionsLane.tsx`),
 listing every current direction with a model,
 which the folded heading counts.
-Add exception, Edit and Remove send the same change channel as Knowledge's editor, so the captain's own change is heard from the window; Remove retires the rule.
-A new one for every project is saved for the first mate only; one project's is read by its crew too.
+Each row's menu changes its model through the same change channel as Knowledge's editor,
+so the captain's own change is heard from the window.
+The lane stays a list: adding, rewording and removing a rule are asked of the first mate.
 The lane takes no dragged model.
 A row says when no signed-in account serves its model, when the model is in no level, and when every account reading for it is spent (`spent` on the slot view's rows).
-Above the rules, while the personal runbook `persona` is on, one line says a persona runs on the model set in its own file; the app reads no persona file.
-A persona's own model comes after a model named for one call and before the exceptions.
 Knowledge shows a rule's model in its list row and on its page, on the computer and the phone.
 
 ### Heard from the captain

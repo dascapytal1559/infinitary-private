@@ -151,7 +151,7 @@ Directions are instructions to weigh with the work, not data to search: they nev
 
 - The first mate's served context: the complete directions in `directions` in each conversation's first context and again after any change, including background wakes.
 - Crewmate turns: a crewmate working in a project receives that project's, its groups' and the everywhere directions once per conversation and again after a change or a fold, including a task held on another computer.
-- The Models board's Exceptions lane (`../src/renderer/src/settings/ExceptionsLane.tsx`): the directions that name a model, added, changed and retired through the same change channel.
+- The Models board's Exceptions lane (`../src/renderer/src/settings/ExceptionsLane.tsx`): the directions that name a model, their model changed through the same change channel.
 - Task overrides: a direction-cited override passes the task's soft holds while its revision stands, and ends when it does not.
 - The Knowledge panel and the browser's Directions tab list active directions, captain instructions before advice, with project tags, and Ask about this drafts a question naming `d:<id>`.
 - A direction the captain chooses on a crewmate's card is saved by the first mate on that crewmate's report, without the captain typing it (`../tests/e2e/knowledge-directions.spec.ts`).

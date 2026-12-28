@@ -232773,147 +232773,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `works once · ${left} left`;
   }
-  function settingsExceptionsAdd() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `إضافة استثناء`;
-      case "cs":
-        return `Přidat výjimku`;
-      case "de":
-        return `Ausnahme hinzufügen`;
-      case "es":
-        return `Añadir excepción`;
-      case "fr":
-        return `Ajouter une exception`;
-      case "ja":
-        return `例外を追加`;
-      case "ko":
-        return `예외 추가`;
-      case "pl":
-        return `Dodaj wyjątek`;
-      case "pt-BR":
-        return `Adicionar exceção`;
-      case "ru":
-        return `Добавить исключение`;
-      case "vi":
-        return `Thêm ngoại lệ`;
-      case "zh-Hans":
-        return `添加例外`;
-      case "zh-Hant":
-        return `新增例外`;
-      case "en-XA":
-        return `[Åðð éẋçéþţîöñ ~~~~~]`;
-      case "ar-XB":
-        return `‮Add exception‬`;
-    }
-    return `Add exception`;
-  }
-  function settingsExceptionsChooseModel() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `اختر نموذجًا`;
-      case "cs":
-        return `Vyber model`;
-      case "de":
-        return `Modell wählen`;
-      case "es":
-        return `Elige un modelo`;
-      case "fr":
-        return `Choisir un modèle`;
-      case "ja":
-        return `モデルを選択`;
-      case "ko":
-        return `모델 선택`;
-      case "pl":
-        return `Wybierz model`;
-      case "pt-BR":
-        return `Escolha um modelo`;
-      case "ru":
-        return `Выберите модель`;
-      case "vi":
-        return `Chọn model`;
-      case "zh-Hans":
-        return `选择模型`;
-      case "zh-Hant":
-        return `選擇模型`;
-      case "en-XA":
-        return `[Çĥööšé á ɱöðéļ ~~~~~]`;
-      case "ar-XB":
-        return `‮Choose a model‬`;
-    }
-    return `Choose a model`;
-  }
-  function settingsExceptionsDetail() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `ما يشمله وما لا يشمله (اختياري)`;
-      case "cs":
-        return `Co sem patří a co ne (nepovinné)`;
-      case "de":
-        return `Was dazugehört und was nicht (optional)`;
-      case "es":
-        return `Qué cuenta y qué no (opcional)`;
-      case "fr":
-        return `Ce qui compte et ce qui ne compte pas (facultatif)`;
-      case "ja":
-        return `該当するものとしないもの（任意）`;
-      case "ko":
-        return `해당되는 것과 아닌 것(선택 사항)`;
-      case "pl":
-        return `Co się liczy, a co nie (opcjonalnie)`;
-      case "pt-BR":
-        return `O que conta e o que não conta (opcional)`;
-      case "ru":
-        return `Что сюда входит, а что нет (необязательно)`;
-      case "vi":
-        return `Gồm những gì và không gồm gì (không bắt buộc)`;
-      case "zh-Hans":
-        return `哪些算、哪些不算（可选）`;
-      case "zh-Hant":
-        return `哪些算、哪些不算（選填）`;
-      case "en-XA":
-        return `[Ŵĥáţ çöûñţš, áñð ŵĥáţ ðöéš ñöţ (öþţîöñáļ) ~~~~~~~~~~~~~~]`;
-      case "ar-XB":
-        return `‮What counts, and what does not (optional)‬`;
-    }
-    return `What counts, and what does not (optional)`;
-  }
-  function settingsExceptionsEditLabel(input2) {
-    const name = input2.name;
-    switch (currentLanguage()) {
-      case "ar":
-        return `تعديل ${name}`;
-      case "cs":
-        return `Upravit ${name}`;
-      case "de":
-        return `${name} bearbeiten`;
-      case "es":
-        return `Editar ${name}`;
-      case "fr":
-        return `Modifier ${name}`;
-      case "ja":
-        return `${name}を編集`;
-      case "ko":
-        return `${name} 편집`;
-      case "pl":
-        return `Edytuj ${name}`;
-      case "pt-BR":
-        return `Editar ${name}`;
-      case "ru":
-        return `Изменить «${name}»`;
-      case "vi":
-        return `Sửa ${name}`;
-      case "zh-Hans":
-        return `编辑${name}`;
-      case "zh-Hant":
-        return `編輯${name}`;
-      case "en-XA":
-        return `[Éðîţ ${name} ~~]`;
-      case "ar-XB":
-        return `‮Edit ‬${name}`;
-    }
-    return `Edit ${name}`;
-  }
   function settingsExceptionsEmpty() {
     switch (currentLanguage()) {
       case "ar":
@@ -232948,41 +232807,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮No exceptions yet.‬`;
     }
     return `No exceptions yet.`;
-  }
-  function settingsExceptionsEveryProject() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `كل المشاريع`;
-      case "cs":
-        return `Každý projekt`;
-      case "de":
-        return `Jedes Projekt`;
-      case "es":
-        return `Todos los proyectos`;
-      case "fr":
-        return `Tous les projets`;
-      case "ja":
-        return `すべてのプロジェクト`;
-      case "ko":
-        return `모든 프로젝트`;
-      case "pl":
-        return `Każdego projektu`;
-      case "pt-BR":
-        return `Todos os projetos`;
-      case "ru":
-        return `Всех проектов`;
-      case "vi":
-        return `Mọi dự án`;
-      case "zh-Hans":
-        return `所有项目`;
-      case "zh-Hant":
-        return `所有專案`;
-      case "en-XA":
-        return `[Éṽéŕý þŕöĵéçţ ~~~~~]`;
-      case "ar-XB":
-        return `‮Every project‬`;
-    }
-    return `Every project`;
   }
   function settingsExceptionsHeading() {
     switch (currentLanguage()) {
@@ -233022,177 +232846,73 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function settingsExceptionsHint() {
     switch (currentLanguage()) {
       case "ar":
-        return `يسمّي مساعدك الأول نموذج كل قاعدة للعمل الذي تصفه.`;
+        return `يسمّي مساعدك الأول نموذج كل قاعدة لذلك العمل، ويضيف القواعد أو يزيلها عندما تطلب.`;
       case "cs":
-        return `Tvůj první důstojník uvede u každého pravidla jeho model pro práci, kterou popisuje.`;
+        return `Tvůj první důstojník u té práce uvede model pravidla a na požádání pravidla přidá nebo odebere.`;
       case "de":
-        return `Dein erster Offizier nennt für die beschriebene Arbeit das Modell jeder Regel.`;
+        return `Dein erster Offizier nennt für diese Arbeit das Modell der Regel und fügt auf Wunsch Regeln hinzu oder entfernt sie.`;
       case "es":
-        return `Tu primer oficial indica el modelo de cada regla para el trabajo que describe.`;
+        return `Tu primer oficial indica el modelo de cada regla para ese trabajo y añade o quita reglas cuando se lo pides.`;
       case "fr":
-        return `Ton second nomme le modèle de chaque règle pour le travail qu’elle décrit.`;
+        return `Ton second nomme le modèle de chaque règle pour ce travail, et ajoute ou retire des règles à ta demande.`;
       case "ja":
-        return `各ルールが述べる作業では、一等航海士がそのルールのモデルを指定します。`;
+        return `その作業では一等航海士が各ルールのモデルを指定します。ルールの追加や削除は一等航海士に頼めます。`;
       case "ko":
-        return `각 규칙이 설명하는 작업에는 일등 항해사가 그 규칙의 모델을 지정합니다.`;
+        return `해당 작업에는 일등 항해사가 각 규칙의 모델을 지정하며, 요청하면 규칙을 추가하거나 삭제합니다.`;
       case "pl":
-        return `Twój pierwszy oficer wskazuje model każdej reguły dla pracy, którą ona opisuje.`;
+        return `Twój pierwszy oficer wskazuje model reguły dla tej pracy, a na prośbę dodaje lub usuwa reguły.`;
       case "pt-BR":
-        return `Seu imediato indica o modelo de cada regra para o trabalho que ela descreve.`;
+        return `Seu imediato indica o modelo de cada regra para esse trabalho e adiciona ou remove regras quando você pede.`;
       case "ru":
-        return `Первый помощник называет модель каждого правила для описанной в нём работы.`;
+        return `Первый помощник называет модель правила для такой работы, а по вашей просьбе добавляет или удаляет правила.`;
       case "vi":
-        return `Thuyền phó của bạn chỉ định model của mỗi quy tắc cho công việc mà quy tắc đó mô tả.`;
+        return `Thuyền phó chỉ định model của mỗi quy tắc cho công việc đó, và thêm hoặc xóa quy tắc khi bạn yêu cầu.`;
       case "zh-Hans":
-        return `对每条规则描述的工作，大副会指定该规则的模型。`;
+        return `做这类工作时，大副会指定规则的模型；需要增删规则时，告诉大副即可。`;
       case "zh-Hant":
-        return `對每條規則描述的工作，大副會指定該規則的模型。`;
+        return `做這類工作時，大副會指定規則的模型；需要增刪規則時，告訴大副即可。`;
       case "en-XA":
-        return `[Ýöûŕ ƒîŕšţ ɱáţé ñáɱéš éáçĥ ŕûļé'š ɱöðéļ ƒöŕ ţĥé ŵöŕķ îţ ðéšçŕîƀéš. ~~~~~~~~~~~~~~~~~~~~~~]`;
+        return `[Ýöûŕ ƒîŕšţ ɱáţé ñáɱéš éáçĥ ŕûļé'š ɱöðéļ ƒöŕ ţĥáţ ŵöŕķ, áñð áððš öŕ ŕéɱöṽéš ŕûļéš ŵĥéñ ýöû ášķ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮Your first mate names each rule's model for the work it describes.‬`;
+        return `‮Your first mate names each rule's model for that work, and adds or removes rules when you ask.‬`;
     }
-    return `Your first mate names each rule's model for the work it describes.`;
+    return `Your first mate names each rule's model for that work, and adds or removes rules when you ask.`;
   }
-  function settingsExceptionsKind() {
+  function settingsExceptionsModelFor(input2) {
+    const name = input2.name;
     switch (currentLanguage()) {
       case "ar":
-        return `نوع العمل`;
+        return `نموذج ${name}`;
       case "cs":
-        return `Druh práce`;
+        return `Model pro ${name}`;
       case "de":
-        return `Art der Arbeit`;
+        return `Modell für ${name}`;
       case "es":
-        return `Tipo de trabajo`;
+        return `Modelo para ${name}`;
       case "fr":
-        return `Type de travail`;
+        return `Modèle pour ${name}`;
       case "ja":
-        return `作業の種類`;
+        return `${name}のモデル`;
       case "ko":
-        return `작업 종류`;
+        return `${name}의 모델`;
       case "pl":
-        return `Rodzaj pracy`;
+        return `Model dla: ${name}`;
       case "pt-BR":
-        return `Tipo de trabalho`;
+        return `Modelo para ${name}`;
       case "ru":
-        return `Вид работы`;
+        return `Модель для «${name}»`;
       case "vi":
-        return `Loại công việc`;
+        return `Model cho ${name}`;
       case "zh-Hans":
-        return `工作类型`;
+        return `${name}使用的模型`;
       case "zh-Hant":
-        return `工作類型`;
+        return `${name}使用的模型`;
       case "en-XA":
-        return `[Ķîñð öƒ ŵöŕķ ~~~~]`;
+        return `[Ṁöðéļ ƒöŕ ${name} ~~~~]`;
       case "ar-XB":
-        return `‮Kind of work‬`;
+        return `‮Model for ‬${name}`;
     }
-    return `Kind of work`;
-  }
-  function settingsExceptionsModel() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `يذهب إلى`;
-      case "cs":
-        return `Jde na`;
-      case "de":
-        return `Geht an`;
-      case "es":
-        return `Va a`;
-      case "fr":
-        return `Va à`;
-      case "ja":
-        return `担当モデル`;
-      case "ko":
-        return `담당 모델`;
-      case "pl":
-        return `Trafia do`;
-      case "pt-BR":
-        return `Vai para`;
-      case "ru":
-        return `Передаётся модели`;
-      case "vi":
-        return `Chuyển tới`;
-      case "zh-Hans":
-        return `交给`;
-      case "zh-Hant":
-        return `交給`;
-      case "en-XA":
-        return `[Ĝöéš ţö ~~~]`;
-      case "ar-XB":
-        return `‮Goes to‬`;
-    }
-    return `Goes to`;
-  }
-  function settingsExceptionsNeedModel() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `اختر نموذجًا.`;
-      case "cs":
-        return `Vyber model.`;
-      case "de":
-        return `Wähle ein Modell.`;
-      case "es":
-        return `Elige un modelo.`;
-      case "fr":
-        return `Choisis un modèle.`;
-      case "ja":
-        return `モデルを選んでください。`;
-      case "ko":
-        return `모델을 선택하세요.`;
-      case "pl":
-        return `Wybierz model.`;
-      case "pt-BR":
-        return `Escolha um modelo.`;
-      case "ru":
-        return `Выберите модель.`;
-      case "vi":
-        return `Hãy chọn model.`;
-      case "zh-Hans":
-        return `请选择模型。`;
-      case "zh-Hant":
-        return `請選擇模型。`;
-      case "en-XA":
-        return `[Çĥööšé á ɱöðéļ. ~~~~~]`;
-      case "ar-XB":
-        return `‮Choose a model.‬`;
-    }
-    return `Choose a model.`;
-  }
-  function settingsExceptionsNeedName() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `اذكر نوع العمل.`;
-      case "cs":
-        return `Napiš, o jaký druh práce jde.`;
-      case "de":
-        return `Nenne die Art der Arbeit.`;
-      case "es":
-        return `Di de qué tipo de trabajo se trata.`;
-      case "fr":
-        return `Indique le type de travail.`;
-      case "ja":
-        return `作業の種類を入力してください。`;
-      case "ko":
-        return `작업 종류를 입력하세요.`;
-      case "pl":
-        return `Podaj rodzaj pracy.`;
-      case "pt-BR":
-        return `Diga o tipo de trabalho.`;
-      case "ru":
-        return `Укажите вид работы.`;
-      case "vi":
-        return `Hãy nêu loại công việc.`;
-      case "zh-Hans":
-        return `请说明工作类型。`;
-      case "zh-Hant":
-        return `請說明工作類型。`;
-      case "en-XA":
-        return `[Šáý ŵĥáţ ķîñð öƒ ŵöŕķ. ~~~~~~~~]`;
-      case "ar-XB":
-        return `‮Say what kind of work.‬`;
-    }
-    return `Say what kind of work.`;
+    return `Model for ${name}`;
   }
   function settingsExceptionsNoLevel() {
     switch (currentLanguage()) {
@@ -233263,181 +232983,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮No signed-in account serves this model.‬`;
     }
     return `No signed-in account serves this model.`;
-  }
-  function settingsExceptionsPersona() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `تعمل الشخصية على النموذج المحدد في ملفها، إن كان لها نموذج.`;
-      case "cs":
-        return `Persona běží na modelu nastaveném ve vlastním souboru, pokud ho má.`;
-      case "de":
-        return `Eine Persona läuft auf dem Modell, das in ihrer eigenen Datei steht, falls eines angegeben ist.`;
-      case "es":
-        return `Una persona usa el modelo fijado en su propio archivo, si tiene uno.`;
-      case "fr":
-        return `Un persona utilise le modèle indiqué dans son propre fichier, s’il y en a un.`;
-      case "ja":
-        return `ペルソナは、自身のファイルにモデルが指定されていれば、そのモデルで動きます。`;
-      case "ko":
-        return `페르소나는 자기 파일에 모델이 지정되어 있으면 그 모델로 실행됩니다.`;
-      case "pl":
-        return `Persona działa na modelu wskazanym w jej własnym pliku, jeśli taki jest.`;
-      case "pt-BR":
-        return `Uma persona roda no modelo definido no próprio arquivo, quando há um.`;
-      case "ru":
-        return `Персона работает на модели, указанной в её собственном файле, если она там есть.`;
-      case "vi":
-        return `Một persona chạy trên model ghi trong tệp của nó, nếu có.`;
-      case "zh-Hans":
-        return `角色如果在自己的文件中设定了模型，就使用该模型运行。`;
-      case "zh-Hant":
-        return `角色若在自己的檔案中設定了模型，就使用該模型執行。`;
-      case "en-XA":
-        return `[Å þéŕšöñá ŕûñš öñ ţĥé ɱöðéļ šéţ îñ îţš öŵñ ƒîļé, ŵĥéñ îţ ĥáš öñé. ~~~~~~~~~~~~~~~~~~~~~~]`;
-      case "ar-XB":
-        return `‮A persona runs on the model set in its own file, when it has one.‬`;
-    }
-    return `A persona runs on the model set in its own file, when it has one.`;
-  }
-  function settingsExceptionsProject() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `ينطبق على`;
-      case "cs":
-        return `Platí pro`;
-      case "de":
-        return `Gilt für`;
-      case "es":
-        return `Se aplica a`;
-      case "fr":
-        return `S’applique à`;
-      case "ja":
-        return `対象`;
-      case "ko":
-        return `적용 대상`;
-      case "pl":
-        return `Dotyczy`;
-      case "pt-BR":
-        return `Vale para`;
-      case "ru":
-        return `Действует для`;
-      case "vi":
-        return `Áp dụng cho`;
-      case "zh-Hans":
-        return `适用于`;
-      case "zh-Hant":
-        return `適用於`;
-      case "en-XA":
-        return `[Åþþļîéš ţö ~~~~]`;
-      case "ar-XB":
-        return `‮Applies to‬`;
-    }
-    return `Applies to`;
-  }
-  function settingsExceptionsRemove() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `إزالة`;
-      case "cs":
-        return `Odebrat`;
-      case "de":
-        return `Entfernen`;
-      case "es":
-        return `Quitar`;
-      case "fr":
-        return `Retirer`;
-      case "ja":
-        return `削除`;
-      case "ko":
-        return `제거`;
-      case "pl":
-        return `Usuń`;
-      case "pt-BR":
-        return `Remover`;
-      case "ru":
-        return `Убрать`;
-      case "vi":
-        return `Gỡ`;
-      case "zh-Hans":
-        return `移除`;
-      case "zh-Hant":
-        return `移除`;
-      case "en-XA":
-        return `[Ŕéɱöṽé ~~]`;
-      case "ar-XB":
-        return `‮Remove‬`;
-    }
-    return `Remove`;
-  }
-  function settingsExceptionsRemoveAsk() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `تؤدي الإزالة إلى إلغاء هذه القاعدة في المعرفة أيضًا. ويعود عملها إلى الاختيار المعتاد.`;
-      case "cs":
-        return `Odebráním se toto pravidlo zruší i ve Znalostech. Jeho práce se vrátí k obvyklé volbě.`;
-      case "de":
-        return `Beim Entfernen wird diese Regel auch in Wissen zurückgezogen. Ihre Arbeit geht wieder an die übliche Wahl.`;
-      case "es":
-        return `Al quitarla, esta regla también se retira en Conocimiento. Su trabajo vuelve a la elección habitual.`;
-      case "fr":
-        return `La retirer supprime aussi cette règle dans Connaissances. Son travail revient au choix habituel.`;
-      case "ja":
-        return `削除すると、ナレッジのこのルールも廃止されます。該当する作業は通常の選び方に戻ります。`;
-      case "ko":
-        return `제거하면 지식에서도 이 규칙이 폐기됩니다. 해당 작업은 평소 선택으로 돌아갑니다.`;
-      case "pl":
-        return `Usunięcie wycofuje tę regułę także w Wiedzy. Jej praca wraca do zwykłego wyboru.`;
-      case "pt-BR":
-        return `Ao remover, esta regra também é retirada em Conhecimento. O trabalho dela volta à escolha usual.`;
-      case "ru":
-        return `Если убрать, это правило будет отменено и в Знаниях. Работа вернётся к обычному выбору.`;
-      case "vi":
-        return `Gỡ sẽ đồng thời bỏ quy tắc này trong Kiến thức. Công việc của nó trở lại cách chọn thông thường.`;
-      case "zh-Hans":
-        return `移除后，知识中的这条规则也会停用。相应工作恢复按平常方式选择。`;
-      case "zh-Hant":
-        return `移除後，知識中的這條規則也會停用。相關工作恢復依平常方式挑選。`;
-      case "en-XA":
-        return `[Ŕéɱöṽîñĝ îţ ŕéţîŕéš ţĥîš ŕûļé îñ Ķñöŵļéðĝé ţöö. Îţš ŵöŕķ ĝöéš ƀáçķ ţö ţĥé ûšûáļ þîçķ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
-      case "ar-XB":
-        return `‮Removing it retires this rule in Knowledge too. Its work goes back to the usual pick.‬`;
-    }
-    return `Removing it retires this rule in Knowledge too. Its work goes back to the usual pick.`;
-  }
-  function settingsExceptionsSave() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `حفظ`;
-      case "cs":
-        return `Uložit`;
-      case "de":
-        return `Speichern`;
-      case "es":
-        return `Guardar`;
-      case "fr":
-        return `Enregistrer`;
-      case "ja":
-        return `保存`;
-      case "ko":
-        return `저장`;
-      case "pl":
-        return `Zapisz`;
-      case "pt-BR":
-        return `Salvar`;
-      case "ru":
-        return `Сохранить`;
-      case "vi":
-        return `Lưu`;
-      case "zh-Hans":
-        return `保存`;
-      case "zh-Hant":
-        return `儲存`;
-      case "en-XA":
-        return `[Šáṽé ~~]`;
-      case "ar-XB":
-        return `‮Save‬`;
-    }
-    return `Save`;
   }
   function settingsExceptionsSpent(input2) {
     const time2 = input2.time;
@@ -367573,25 +367118,12 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsDevicesWorkRemovalUnfinished,
     settingsDevicesWorkStarting,
     settingsDevicesWorksOnce,
-    settingsExceptionsAdd,
-    settingsExceptionsChooseModel,
-    settingsExceptionsDetail,
-    settingsExceptionsEditLabel,
     settingsExceptionsEmpty,
-    settingsExceptionsEveryProject,
     settingsExceptionsHeading,
     settingsExceptionsHint,
-    settingsExceptionsKind,
-    settingsExceptionsModel,
-    settingsExceptionsNeedModel,
-    settingsExceptionsNeedName,
+    settingsExceptionsModelFor,
     settingsExceptionsNoLevel,
     settingsExceptionsNotServed,
-    settingsExceptionsPersona,
-    settingsExceptionsProject,
-    settingsExceptionsRemove,
-    settingsExceptionsRemoveAsk,
-    settingsExceptionsSave,
     settingsExceptionsSpent,
     settingsExceptionsSpentUnknown,
     settingsFirstMatesLabel,
@@ -376749,25 +376281,12 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsDevicesWorkRemovalUnfinished": ["device"],
     "settingsDevicesWorkStarting": ["device"],
     "settingsDevicesWorksOnce": ["left"],
-    "settingsExceptionsAdd": [],
-    "settingsExceptionsChooseModel": [],
-    "settingsExceptionsDetail": [],
-    "settingsExceptionsEditLabel": ["name"],
     "settingsExceptionsEmpty": [],
-    "settingsExceptionsEveryProject": [],
     "settingsExceptionsHeading": [],
     "settingsExceptionsHint": [],
-    "settingsExceptionsKind": [],
-    "settingsExceptionsModel": [],
-    "settingsExceptionsNeedModel": [],
-    "settingsExceptionsNeedName": [],
+    "settingsExceptionsModelFor": ["name"],
     "settingsExceptionsNoLevel": [],
     "settingsExceptionsNotServed": [],
-    "settingsExceptionsPersona": [],
-    "settingsExceptionsProject": [],
-    "settingsExceptionsRemove": [],
-    "settingsExceptionsRemoveAsk": [],
-    "settingsExceptionsSave": [],
     "settingsExceptionsSpent": ["time"],
     "settingsExceptionsSpentUnknown": [],
     "settingsFirstMatesLabel": [],
