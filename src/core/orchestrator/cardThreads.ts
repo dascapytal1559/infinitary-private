@@ -48,7 +48,7 @@ import {
   isCommentLine,
   lineWriterWords,
 } from "./cardMutationText";
-import { resolveRevisionTargets, revisionLinks } from "./cardNavigation";
+import { linesOnShown, revisionLinks } from "./cardNavigation";
 import { putOffRefusal } from "./cardPutOff";
 import {
   crewmateSettleRefusal,
@@ -193,35 +193,18 @@ export class CardThreads {
    * Reading one never changes it.
    */
   thread(cardId: string): CardThread {
+    const store = this.host.cardStore;
     const shown = this.stack.shown(cardId);
-    const messages = this.host.cardStore.messages(cardId);
-    const readThrough = this.host.cardStore.threadReadThrough(cardId);
+    const messages = store.messages(cardId);
+    const readThrough = store.threadReadThrough(cardId);
     if (!shown?.offerId) return { cardId, messages, readThrough };
-    const offers = this.host.cardStore
+    const offers = store
       .observations(cardId)
       .filter(
         (o): o is Extract<CardObservation, { kind: "offer" }> =>
           o.kind === "offer" && o.lifecycleId === shown.lifecycleId,
       );
-    const shownAt = offers.findIndex((o) => o.offerId === shown.offerId);
-    return {
-      cardId,
-      readThrough,
-      messages: messages.map((message) => {
-        const revision = message.revision;
-        if (!revision?.released || revision.lifecycleId !== shown.lifecycleId) return message;
-        const sourceAt = offers.findIndex((o) => o.offerId === revision.offerId);
-        if (sourceAt < 0 || shownAt < sourceAt) return message;
-        const versions = offers.slice(sourceAt, shownAt + 1).map((o) => o.payload);
-        return {
-          ...message,
-          revisionShown: {
-            offerId: shown.offerId!,
-            targets: resolveRevisionTargets(revision.targets, versions),
-          },
-        };
-      }),
-    };
+    return { cardId, readThrough, messages: linesOnShown(messages, shown, offers) };
   }
 
   /** The captain read this card's thread up to `messageId`; every other device hears it moved. */
