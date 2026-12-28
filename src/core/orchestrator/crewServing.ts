@@ -9,7 +9,7 @@ import type { CrewCore } from "./crewCore";
 import type { TaskRuntime } from "./crewRuntime";
 import { signInCardText } from "./crewSignIn";
 import { signInProvider } from "./crewTurnSignIn";
-import { threadLineData } from "./modelSwitchThreads";
+import { threadLineData, writeModelSwitchLines } from "./modelSwitchThreads";
 import { wakeTakenBy } from "./wakes";
 
 /**
@@ -87,11 +87,12 @@ export class CrewServing {
   /**
    * The model answering for a crewmate, kept on its task's record whenever
    * the record names another (FI3-967): the record, and so the fact strip
-   * and the crew's labels, name the model doing the work, and the timeline
-   * and the feed say what moved it - the backend's own fallback, or a
-   * reattach that asked for the routed model again. The routing ledger keeps
-   * the router's decision as it was made. A record that named no model
-   * learns it without a line: nothing moved.
+   * and the crew's labels, name the model doing the work, and the timeline,
+   * the feed and the task's card threads (`writeModelSwitchLines`) say what
+   * moved it - the backend's own fallback, or a reattach that asked for the
+   * routed model again. The routing ledger keeps the router's decision as it
+   * was made. A record that named no model learns it without a line: nothing
+   * moved.
    */
   recordServedModel(
     task: TaskRuntime,
@@ -120,10 +121,11 @@ export class CrewServing {
       to: name(event.model),
       fallback: fallback !== undefined,
     };
+    const said = modelMoveSaid(move);
     this.core.options.tasks.starts.recordServedModel(task.id, event.model, {
       text: modelMoveWords(move),
       data: {
-        ...threadLineData(modelMoveSaid(move), move.to),
+        ...threadLineData(said, move.to),
         servedModel: served,
         from: record.model,
         ...(fallback
@@ -136,6 +138,12 @@ export class CrewServing {
           : {}),
       },
     });
+    writeModelSwitchLines(
+      this.core.cards,
+      task.id,
+      { from: record.model, to: event.model, toName: move.to },
+      said,
+    );
   }
 
   /**

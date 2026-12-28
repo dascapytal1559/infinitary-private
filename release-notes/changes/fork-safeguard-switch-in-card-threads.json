@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "fork-safeguard-switch-in-card-threads",
+      "kind": "fix",
+      "title": "Model changes in card threads",
+      "body": "When Claude's safeguards move a task to another model, each of its cards now says so in its thread too, naming the model your replies there now go to.",
+      "area": "fork",
+      "noPicture": "A fork build's note shows no pictures.",
+      "noDocsSite": "This fork publishes no help site.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}
