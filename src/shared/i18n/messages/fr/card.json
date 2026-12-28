@@ -432,23 +432,6 @@
   "cardKnowledgeConceptRef": "Concept {id} : {title}",
   "cardKnowledgeFindingRef": "Constat {id} : {title}",
   "cardKnowledgeRetired": "Retiré",
-  "cardLandedAsked": "Ce que tu as demandé · {count}",
-  "cardLandedClears": {
-    "plural": "count",
-    "one": "Compris retire celui au-dessus de la ligne",
-    "other": "Compris retire les {count} au-dessus de la ligne",
-    "many": "Compris retire les {count} au-dessus de la ligne"
-  },
-  "cardLandedHow": "Appuie sur une modification pour lire son récit.",
-  "cardLandedMeta": "Modifications fusionnées",
-  "cardLandedTitle": {
-    "plural": "count",
-    "one": "1 modification fusionnée seule à {time}",
-    "other": "{count} modifications fusionnées seules depuis {time}",
-    "many": "{count} modifications fusionnées seules depuis {time}"
-  },
-  "cardLandedUpkeep": "Entretien lancé par l’équipage · {count}",
-  "cardLandedWhileYouRead": "Fusionnée pendant ta lecture · reste pour la prochaine fois",
   "cardLastPartBacklog": "Dans votre réserve",
   "cardLastPartDone": {
     "plural": "count",

@@ -45,7 +45,6 @@ import { DecisionStore } from "../storage/decisionStore";
 import type { TaskRecord } from "../storage/taskRecords";
 import { seedTask } from "../tasks/seedTask";
 import { CrewFacts } from "./crewFacts";
-import { isLandedCard } from "./landedCard";
 import { coveredNextStep, mergeHold } from "./mergeAuthorization";
 import { heldLine } from "./settleCardFacts";
 import { renderWake } from "./wakes";
@@ -1105,19 +1104,7 @@ describe("a merge the app took under a direction when the directions change", ()
 
       await h.mergeNow();
       expect(h.at.tasks.get(h.at.taskId)).toMatchObject({ status: "done", closedReason: "merged" });
-      // INF-671: a change that merged on its own shows as a line on the Landed card, so the
-      // note counts as shown only while that card is on the stack and lists it.
-      const stack = h.at.supervisor.cards.ended.stack();
-      const landed = stack.find((card) => isLandedCard(card.id));
-      expect(stack.map((card) => card.id)).toEqual([landed?.id]);
-      expect(landed?.body.match(/data-landed-line="[^"]+"/g)).toEqual([
-        `data-landed-line="${h.noteId}"`,
-      ]);
-      expect(h.place()).toEqual({
-        place: "inside",
-        holder: landed?.id,
-        holderPlace: { place: "on_stack" },
-      });
+      expect(h.place()).toEqual({ place: "on_stack" });
       expect(h.raised()).toEqual([h.noteId]);
     });
 

@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "own-turns-busy-computer",
+      "reason": "Internal: the test of the order in which a task's close runs its pieces allows more than one heartbeat between two pieces, which a busy computer causes; no app code changes."
+    }
+  ]
+}

@@ -129,14 +129,17 @@ extension PhoneJourney {
         }
         XCTAssertEqual(waitForPhonePredicate(centered, object: nil, timeout: 10), .completed)
         picture("native-scene-crew-home")
-        let fullWidth = character.frame.width
+        // Home opens wider on a phone, but the pinch still reaches full size. Read both from the same character.
+        let openingWidth = character.frame.width
+        let openingScale: CGFloat = phoneTurnedLayout(app) == .wide ? 1 : 0.85
+        let fullWidth = openingWidth / openingScale
         scene.pinch(withScale: 0.5, velocity: -1)
-        XCTAssertEqual(waitForPhonePredicate(NSPredicate { _, _ in character.frame.width < fullWidth - 10 }, object: nil, timeout: 10),
+        XCTAssertEqual(waitForPhonePredicate(NSPredicate { _, _ in character.frame.width < openingWidth - 10 }, object: nil, timeout: 10),
                        .completed, "Pinching reveals more of the scene")
         picture("native-scene-pinched")
         scene.pinch(withScale: 3, velocity: 2)
         XCTAssertEqual(waitForPhonePredicate(NSPredicate { _, _ in abs(character.frame.width - fullWidth) < 1 }, object: nil, timeout: 10),
-                       .completed, "Pinching out stops at the opening size")
+                       .completed, "Pinching out stops at full size")
         // Restore the opening seat before the keyboard pan checks its known starting point.
         try await pressPhoneKey("c", modifiers: [.command, .shift], in: app)
         XCTAssertEqual(waitForPhonePredicate(NSPredicate(format: "value == 'Browsing crew'"), object: scene, timeout: 10), .completed)
@@ -147,11 +150,13 @@ extension PhoneJourney {
         XCTAssertEqual(waitForPhonePredicate(NSPredicate { _, _ in abs(character.frame.width - fullWidth) < 1 }, object: nil, timeout: 10),
                        .completed, "Plus zooms back in while browsing")
         app.typeKey("0", modifierFlags: [])
+        XCTAssertEqual(waitForPhonePredicate(NSPredicate { _, _ in abs(character.frame.width - openingWidth) < 1 }, object: nil, timeout: 10),
+                       .completed, "Zero returns to the opening size")
         XCTAssertEqual(waitForPhonePredicate(centered, object: nil, timeout: 10), .completed)
         try await verifyCrewKeyboard(scene, character: character)
         let computerID = try XCTUnwrap(fixture["computer"] as? String), programID = try XCTUnwrap(fixture["program"] as? String)
         let mark = app.buttons["crew-task-" + computerID + ":" + programID]
-        verifyNativeCameraEdges(scene, character: character, mark: mark,
+        verifyNativeCameraEdges(scene, character: character, full: fullWidth, mark: mark,
                                 programWords: try XCTUnwrap(fixture["programWords"] as? String))
         let summaries = try XCTUnwrap(fixture["summaries"] as? [String: [String: Any]])
         let pace = PhoneOrbitPace(planes: try XCTUnwrap(fixture["orbitPlanes"] as? [[String: Double]]).map {
@@ -343,11 +348,11 @@ extension PhoneJourney {
     }
 
     /// INF-8776: the native pinch fits the scene without shrinking touch targets or taking over the iPad sidebar.
-    private func verifyNativeCameraEdges(_ scene: XCUIElement, character: XCUIElement, mark: XCUIElement,
+    private func verifyNativeCameraEdges(_ scene: XCUIElement, character: XCUIElement, full: CGFloat, mark: XCUIElement,
                                          programWords: String) {
-        let full = character.frame.width
+        let opening = character.frame.width
         scene.pinch(withScale: 0.5, velocity: -1)
-        XCTAssertEqual(waitForPhonePredicate(NSPredicate { _, _ in character.frame.width < full - 10 }, object: nil, timeout: 10),
+        XCTAssertEqual(waitForPhonePredicate(NSPredicate { _, _ in character.frame.width < opening - 10 }, object: nil, timeout: 10),
                        .completed, "The corner tap runs at a reduced scale")
         XCTAssertFalse(app.otherElements["crew-computer-preview"].exists,
                        "Pinching the stage must not open a computer preview and block the next pan")
@@ -361,12 +366,12 @@ extension PhoneJourney {
         picture("native-scene-zoomed-program-corner")
         closeCrewSummary()
 
-        // The former full-size scene already responded to this input, so a stable smaller width is not a no-input pass.
+        // The opening scene already responded to this input, so a stable smaller width is not a no-input pass.
         scene.pinch(withScale: 0.25, velocity: -1)
         scene.pinch(withScale: 0.5, velocity: -1)
         let fitted = character.frame
         XCTAssertGreaterThan(fitted.width, 0)
-        XCTAssertLessThan(fitted.width, full - 10)
+        XCTAssertLessThan(fitted.width, opening - 10)
         // Test native scrolling independently of the pinch clamp. Each axis is checked in both directions because a
         // scene that still overflows can already be at one of its edges.
         scene.swipeLeft(velocity: .slow)

@@ -314,7 +314,10 @@ export async function startHomeDevices(options: {
   const packaged = host.app.packaged;
   // A build of the fork names its release's commit and the checkout it was made from
   // (FORK.md, "Work computers follow the home's commit").
-  const fork = !options.homeBuild && packaged ? forkHomeBuild(host.app.resourcesDir) : null;
+  const fork =
+    !options.homeBuild && packaged
+      ? forkHomeBuild(host.app.resourcesDir, host.app.userDataDir)
+      : null;
   const homeBuild: BuildIdentity | undefined = options.homeBuild ?? fork?.build;
   // Every order about a task names the stay it is about (docs/helper.md, "A task's stay").
   const workDevices = new WorkDevices({

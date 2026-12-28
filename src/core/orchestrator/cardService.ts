@@ -81,7 +81,6 @@ import {
   cardHoldingAnswer,
   cardKeepingOpen,
 } from "./keepsOpen";
-import { isLandedCard, type LandedCard } from "./landedCard";
 import type { AskingCards } from "./lostQuestions";
 import { PutOffs } from "./putOffs";
 import type { WakeCard } from "./reportWakes";
@@ -153,7 +152,6 @@ export class CardService {
   readonly ended: EndedCards;
   /** Each automation rule's one card, listing the crew's asks its runs led to (docs/automation.md, "A run's card"). */
   readonly runs: RunCards;
-  readonly landed: LandedCard;
   private readonly fork: ReturnType<typeof forkCardParts>;
   /** What the stage holds back on each open card (`CardStage`). */
   private readonly stage = new CardStage();
@@ -212,7 +210,6 @@ export class CardService {
     this.fork = forkCardParts(host, this.cards, this, {
       topPriority: (floor) => this.topPriority(floor),
       showNow: (cardId) => this.releases.now(cardId),
-      read: (card, sent, heard) => this.readNote(card, GOT_IT, sent, "note-read", heard),
     });
     this.putOffs = new PutOffs({
       now: host.now,
@@ -246,7 +243,6 @@ export class CardService {
       put: (card, options) => this.put(card, options),
       takeDown: (id, reason) => this.takeDown(id, reason),
     });
-    this.landed = this.fork.landed;
     const stack: CardStack = {
       cards: this.cards,
       stage: this.stage,
@@ -593,7 +589,6 @@ export class CardService {
    */
   pressNote(card: Card, submission?: unknown): "done" | "got-it" | undefined {
     if (!this.cards.has(card.id) || cardPresentation(card) !== "note") return undefined;
-    if (isLandedCard(card.id)) return this.landed.press(card, submission);
     if (card.taskId && this.answerNoteForTask(card.taskId)?.id === card.id) {
       this.finishAnswer(card.taskId, submission);
       return "done";
@@ -612,7 +607,6 @@ export class CardService {
     labelSaid: SaidPart,
     submission: unknown,
     how: "note-read" | "answer-done",
-    acknowledge = how === "note-read",
   ): void {
     this.host.cardStore.transaction(() => {
       this.host.cardStore.resolve(card.id, "close", undefined, { how, by: "captain" });
@@ -621,7 +615,7 @@ export class CardService {
         NOTE_DONE_ACTION_ID,
         { closes: true, by: "captain", evidence: { source: "chrome", submission } },
       );
-      if (acknowledge) this.host.captainResponded?.(card, "close");
+      if (how === "note-read") this.host.captainResponded?.(card, "close");
     });
     this.drop(card.id);
     this.scheduleBroadcast();
@@ -793,7 +787,6 @@ export class CardService {
       return;
     if (!this.evidence.noteUpdateSeen(shown, lifecycleId, shown.offerId, updateId)) return;
     this.keepSeenMerge(shown, shown.offerId);
-    this.landed.seen(shown);
     this.scheduleBroadcast();
   }
 
@@ -980,7 +973,7 @@ export class CardService {
     return cardPlaceOf(id, {
       open: (cardId) => this.cards.get(cardId),
       hold: (card) => this.stage.of(card),
-      holder: (cardId) => this.runs.showing(cardId) ?? this.landed.showing(cardId),
+      holder: (cardId) => this.runs.showing(cardId),
       ended: (cardId) => this.ended.get(cardId)?.ended,
     });
   }
@@ -1421,7 +1414,7 @@ export class CardService {
   private moveTarget(cardId: string): string {
     // The rows run cards list are brought in step first, as the stack draws them.
     this.runCardRows();
-    return this.runs.showing(cardId) ?? this.landed.showing(cardId) ?? cardId;
+    return this.runs.showing(cardId) ?? cardId;
   }
 
   /**
@@ -1762,7 +1755,7 @@ export class CardService {
    * step with the stack first, so a card is hidden only while one shows it.
    */
   runCardRows(): ReadonlySet<string> {
-    return this.fork.cardRows(() => this.runs.reconcile());
+    return this.runs.reconcile();
   }
 
   /** An open card as the views draw it, with the words no reader in the crew is given (`EndedCards.stack`). */
@@ -1772,7 +1765,7 @@ export class CardService {
 
   /** The card the views draw in this one's place, as the stack last drew it: a read, redrawing nothing. */
   shownAs(cardId: string): string {
-    return this.runs.showing(cardId) ?? this.landed.showing(cardId) ?? cardId;
+    return this.runs.showing(cardId) ?? cardId;
   }
 
   private broadcastSnapshot(): void {

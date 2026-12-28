@@ -1,15 +1,13 @@
 import { execFileSync } from "node:child_process";
 import { join } from "node:path";
 import { test as base, expect } from "@playwright/test";
-import { mergedWords } from "../../src/core/orchestrator/settleWords";
+import { MERGE_LINE_MARK, mergedWords } from "../../src/core/orchestrator/settleWords";
 import { openDatabase } from "../../src/core/storage/db";
 import { KnowledgeStore } from "../../src/core/storage/knowledgeStore";
-import * as m from "../../src/shared/i18n/messages.generated";
-import { MERGE_NOT_NOW_WORDS, MERGE_WORDS, RIGOR_LABELS } from "../../src/shared/vocabulary";
+import { MERGE_NOT_NOW_WORDS, MERGE_WORDS } from "../../src/shared/vocabulary";
 import { scratchDir } from "../helpers/scratchDirs";
 import { cardBody } from "./frames";
 import { type GitHubStub, seedGitHubSignIn, seedRepo, startGitHubStub } from "./githubStub";
-import { landedLine } from "./landed";
 import { type LaunchedApp, launchApp } from "./launch";
 import { AUTONOMY_ASK_MARKER, MERGE_PROMPT_MARKER, SPAWN_PROMPT_MARKER } from "./mockProvider";
 import { seedHostedOrigins, seedProject } from "./projectSeed";
@@ -41,9 +39,7 @@ import { factsStrip, shownCard } from "./stack";
  * consistent"): every merge is asked on the same merge card, and with
  * autonomy on the app merges from that card itself as it goes up, with no
  * first mate turn, unless the crewmate declared that a standing direction
- * leaves this merge to the captain. A change merged so shows as a line on
- * the Landed card, this fork's one card for changes that merged on their
- * own (INF-671's design, the captain's pick). The local GitHub
+ * leaves this merge to the captain. The local GitHub
  * stand-in (`./githubStub.ts`) records every merge the app asks for through
  * its own sign-in, so "nothing merged" is read off the forge, not off prose.
  * Each test starts from its own fresh app, repository and stand-in.
@@ -52,7 +48,6 @@ import { factsStrip, shownCard } from "./stack";
 const test = base.extend<{ directedMerge: boolean }>({ directedMerge: [false, { option: true }] });
 const DIRECTION = "Merge changes limited to meter.ts.";
 const REPO_NAME = "meterlab";
-const QUICK_RIGOR = m.settleCare({ care: RIGOR_LABELS.quick });
 const HELD_TITLE = `${REPO_NAME} ${AUTONOMY_PROMPT_MARKER}`;
 const ASKED_TITLE = `${REPO_NAME} ${AUTONOMY_PROMPT_MARKER}, ${AUTONOMY_ASK_MARKER}`;
 const ASKS_FIRST_TITLE = `${REPO_NAME} ${AUTONOMY_ASKS_FIRST_MARKER}, ${AUTONOMY_ASK_MARKER}`;
@@ -166,7 +161,7 @@ test("the host holds a Firstmate merge where autonomy is off, and the captain's 
   // The strip gives the task's care without the old autonomy cell; the
   // captain still gets the actual merge decision in the footer.
   const frame = cardBody(page, cardTitle);
-  await expect(factsStrip(frame).care).toHaveText(QUICK_RIGOR);
+  await expect(factsStrip(frame).care).toHaveText("Quick rigor");
   await expect(page.getByRole("button", { name: MERGE_WORDS["merge-pr"] })).toBeVisible();
   // INF-2744: the merge closes the task and drops its own working copy, so
   // Discard sits beside it, and Not now does not.
@@ -213,8 +208,8 @@ async function taskDetail(title: string) {
 }
 
 // INF-2744: with autonomy on, the app merges from the crewmate's merge card
-// as it goes up - no first mate turn and no click - and the change then shows
-// once, as a line on the Landed card without buttons, saying it merged on its own.
+// as it goes up - no first mate turn and no click - and the card then shows
+// once, without buttons, saying it merged on its own.
 test("a task the captain said to merge on green merges from its own merge card, on the same ask-first repository (INF-2744)", async () => {
   const { page } = launched;
   await send(`${SPAWN_PROMPT_MARKER} ${ASKED_TITLE}`);
@@ -229,14 +224,17 @@ test("a task the captain said to merge on green merges from its own merge card, 
   const head = (await taskDetail(ASKED_TITLE))?.delivery?.headSha as string;
   expect(head).toMatch(/^[0-9a-f]{40}$/);
   expect(github.merges()).toEqual(squashAt(head));
-  const landed = await landedLine(page, cardTitle);
-  await expect(landed.card).toBeVisible({ timeout: 15_000 });
-  await expect(landed.lines).toHaveCount(1);
-  expect(landed.listed.actions).toEqual([]);
-  await landed.open();
-  await expect(landed.fact("care")).toHaveText(QUICK_RIGOR);
-  await expect(landed.mergeLine).toContainText(mergedWords("", true).trim());
-  await expect(landed.card.getByRole("button", { name: MERGE_WORDS["merge-pr"] })).toHaveCount(0);
+  const card = shownCard(page, cardTitle);
+  await expect(card).toBeVisible({ timeout: 15_000 });
+  const frame = cardBody(page, cardTitle);
+  await expect(factsStrip(frame).care).toHaveText("Quick rigor");
+  await expect(frame.locator(`[${MERGE_LINE_MARK}]`)).toContainText(mergedWords("", true).trim());
+  await expect(card.getByRole("button", { name: MERGE_WORDS["merge-pr"] })).toHaveCount(0);
+  expect(
+    (await page.evaluate(() => window.infinitary.cards.list())).find(
+      (entry) => entry.title === cardTitle,
+    )?.actions,
+  ).toEqual([]);
   await page.screenshot({ path: test.info().outputPath("autonomy-on-card.png") });
 });
 
@@ -320,9 +318,8 @@ test.describe("direction at the merge offer", () => {
       head: detail?.delivery?.headSha,
       direction: { id: "d-meter", revision: 1 },
     });
-    const landed = await landedLine(launched.page, MOCK_AUTONOMY_CARD_TITLE(HELD_TITLE));
-    await landed.open();
-    await expect(landed.mergeLine).toContainText(DIRECTION);
+    const frame = cardBody(launched.page, MOCK_AUTONOMY_CARD_TITLE(HELD_TITLE));
+    await expect(frame.locator(`[${MERGE_LINE_MARK}]`)).toContainText(DIRECTION);
     await launched.page.screenshot({ path: test.info().outputPath("merge-under-direction.png") });
   });
 });

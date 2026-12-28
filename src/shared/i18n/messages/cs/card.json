@@ -453,25 +453,6 @@
   "cardKnowledgeConceptRef": "Pojem {id}: {title}",
   "cardKnowledgeFindingRef": "Zjištění {id}: {title}",
   "cardKnowledgeRetired": "Vyřazeno",
-  "cardLandedAsked": "Požádali jste o · {count}",
-  "cardLandedClears": {
-    "plural": "count",
-    "one": "Rozumím odstraní 1 nad čarou",
-    "few": "Rozumím odstraní {count} nad čarou",
-    "many": "Rozumím odstraní {count} nad čarou",
-    "other": "Rozumím odstraní {count} nad čarou"
-  },
-  "cardLandedHow": "Příběh si přečtete stisknutím změny.",
-  "cardLandedMeta": "Sloučené změny",
-  "cardLandedTitle": {
-    "plural": "count",
-    "one": "1 změna sama sloučena v {time}",
-    "few": "{count} změny samy sloučeny od {time}",
-    "many": "{count} změny samy sloučeno od {time}",
-    "other": "{count} změn samo sloučeno od {time}"
-  },
-  "cardLandedUpkeep": "Údržba, kterou posádka spustila · {count}",
-  "cardLandedWhileYouRead": "Sloučeno, zatímco jste četli · zůstane i příště",
   "cardLastPartBacklog": "Ve vašem backlogu",
   "cardLastPartDone": {
     "plural": "count",

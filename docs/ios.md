@@ -4,7 +4,14 @@ The native SwiftUI app lives in `ios/Infinitary/`, supports iPhone and iPad from
 Its name is Infinitary, its bundle identifier is `com.getinfinitary.app`, and its Xcode development team is Infinitary Labs, Inc. (`Y44V95NP6K`).
 Apple moves an app to another team only after an App Store release, so the app left the personal team's `com.getinfinitary.infinitary` for a new identifier and App Store Connect record: a tester installs it from TestFlight as a new app and pairs it again, and the old app's builds expire on their own.
 The phone is a view of the Mac, not a separate first mate or a place that runs work.
-It shows interactive cards on Home, with Tasks and Activity on their own tabs, sends the captain's messages and photos, and lets the captain start, continue, steer and interrupt work on the Mac.
+It shows interactive cards on Home,
+with the captain's panels on their own tab and,
+on an iPad,
+Tasks and Activity on theirs,
+sends the captain's messages and photos,
+and lets the captain start,
+continue,
+steer and interrupt work on the Mac.
 The version-dispatched TestFlight workflow and the square app icon support internal delivery, and the workflow adds each build to the app's external TestFlight groups; a separate App Store step submits an approved version for Apple's review ("App Store releases"), and background notifications remain separate work.
 The visual rules live in the design skill's `components/devices/PhoneView.prompt.md`.
 
@@ -637,7 +644,7 @@ the title,
 the revised line and the asked lines;
 it names no sender.
 As on the Mac, a crewmate's card names its task's current model on the chip, and when another model wrote the version shown, the revised line leads with that model's small chip, standing alone with the written time on a card with no revision.
-The task's key opens its record on Tasks, or in the sidebar beside the stage.
+The task's key opens its record over Home on an iPhone, on Tasks on an iPad, or in the sidebar beside the stage.
 A merge card's risk, on a merge card, a past merge card or a self-merge note, is a row of seven dots in the levels' colors, and a press opens a sheet naming each dimension, its level's words and the crewmate's why.
 The card has one minimize minus, after Maximize card wherever a side panel shares the window (below), with ⇧⌘M from a keyboard; its label and rest words come from the core’s optional `corner` (`src/shared/cardLeave.ts`).
 The head of the card's thread carries the same minus, at the captain's ask that a card showing its thread still offers it, and ⇧⌘M presses the one on the side that shows.
@@ -979,13 +986,41 @@ The field displays up to two lines there, the controls retain 44-point targets, 
 The native journey requires a completely visible card heading and scrolls real body text and an action into full view, not merely a retained draft under the card.
 Card and task owners keep their selected records and replies.
 `PhoneMessageContext` carries only the shown current or past card, Home's visibility and the open task record into the composer; hidden cards and dismissed records supply no hint.
-The top bar is the one-row bar the captain chose (INF-1062): a Settings button at its left, the strip of Home, Tasks, Activity and, while the computer has panels to draw, Panels in its middle and, while the computer has two projects or more to pick from, the Filter button at its right ("The project filter" below); there is no bottom tab bar.
+The top bar is the one-row bar the captain chose (INF-1062):
+a Settings button at its left,
+the strip in its middle and,
+while the computer has two projects or more to pick from,
+the Filter button at its right ("The project filter" below);
+there is no bottom tab bar.
+On an iPad the strip holds Home,
+Tasks,
+Activity and,
+while the computer has panels to draw,
+Panels;
+on an iPhone it holds Home and Panels alone,
+and shows only with both (INF-1309,
+`PhoneTab.workInBar`).
+An iPhone's tasks are listed by the captain's own panel, each record keeps its own Activity, and the whole feed is the iPad's and the computer's.
+It builds no Tasks list; the same view opens a record alone, as a sheet over the tab shown,
+so closing the record leaves the captain there;
+a card brought to Home,
+a push's tap or a widget's tap closes that record first.
+An open iPhone Duo's sidebar keeps Tasks, Activity and Panels.
 The strip, `PhoneTabStrip`, is Apple's segmented control, which iOS 26 draws on glass (INF-1328): a house for Home, a checklist for Tasks, a pulse line for Activity (INF-1334) and three stacked panes for Panels, read by VoiceOver as a tab bar of the tabs' names.
 It carries no unread dot; the notice under the bar and the next chevron's dot mark an unread card.
 The strip keeps the bar's own size at every type setting, as the system's bars do, so the bar's buttons never move around it.
-Where the bar has room, the strip is as wide as makes the lit tab a 40-point circle, 144 points for three tabs and 189 for four (INF-1517, the captain's Round); where it has not, a `ViewThatFits` gives it the control's own fitted width.
+Where the bar has room,
+the strip is as wide as makes the lit tab a 40-point circle,
+99 points for two tabs,
+144 for three and 189 for four (INF-1517,
+the captain's Round);
+where it has not,
+a `ViewThatFits` gives it the control's own fitted width.
 Settings and Filter are the system's 44-point circles for a one-icon button, with no wider frame of the app's.
-Command-1 to Command-4 switch tabs in the strip's order, Command-Comma opens Settings, Command-I opens it at Your computer and Shift-Command-P opens the Filter.
+Command-1 to Command-4 switch tabs in an iPad strip's order,
+of which an iPhone has Command-1 for Home and Command-4 for Panels;
+Command-Comma opens Settings,
+Command-I opens it at Your computer and Shift-Command-P opens the Filter.
 `PhoneWorkspace` holds the tabs in the system tab controller with its own bar hidden, so each tab keeps its draft, scroll position and search while another is shown, and a tab that is away leaves the view hierarchy: nothing in it is drawn, pressable or read, and a keyboard typing into the message box closes with the tab it leaves.
 Home is one column:
 the stage,
@@ -1096,7 +1131,7 @@ The did-show counts as the will-show does because a key pressed on an attached h
 The dismissal command does not belong to the keyboard’s transient accessory view.
 Apple's iPhone keyboard has no hide key and no app may add one, so while the software keyboard is up for a card's reply or the message box, a keyboard-down button sits inside that field just before its send circle, on an iPhone and an iPad alike (INF-3106, `PhoneHideKeyboard.swift`).
 It is a neutral circle the size of send's, drawn on send itself so the two share one center line however many lines the field holds, and it leaves with the keyboard; it takes no room above the keyboard, so the layout around the field stays as it was.
-The tabs read Home, Tasks, Activity and Panels, in that order; Panels shows only as "Panels" below says.
+The tabs read Home, Tasks, Activity and Panels, in that order, Tasks and Activity on an iPad alone; Panels shows only as "Panels" below says.
 The wide workspace places a sidebar beside the stage, with Tasks, Activity and, when it shows, Panels as a segmented control at its top, opening on Tasks, each scrolling alone, keeps the composer at the stage's foot and shows no strip in the bar.
 The window's room decides it, never the kind of device (`PhoneLayout.wide`, INF-1208's direction A): a window regular in width and height and wider than tall, so an iPad on its side and an iPhone Duo open like a book, which is a phone to the code in every pose.
 A large iPhone on its side is compact in height and keeps the strip, as do portrait, narrow multitasking and a Duo closed; layout measurement excludes the keyboard.
@@ -1200,7 +1235,12 @@ Joining shows only the first mate until real board facts arrive, and the accessi
 The scroller is the stage between the top bar and the message area, and it keeps the touch; the drawing is Home's bottom layer across the whole window (`PhoneSceneBackdrop`, INF-3462, the captain's "never clipped" and "it can sit underneath other elements").
 The stage hands its frame and the drawing's inputs up as a preference, and Home draws the scene from them under the top bar, the reach line, the last turn, the message box, the sidebar and the keyboard, so a short stage, as with the keyboard up or a phone on its side, cuts nothing flat.
 The first mate still sits in the middle of the stage, so it moves up with the keyboard; the desktop likewise fits and slides its scene into the room its open side panels leave (`docs/crew-orbits.md`, "The room the panels leave"), while the phone opens the scene at its own size.
-A pinch zooms at the fingers between stage fit and full size, and a drag pans without scroll bars.
+Home opens at 85% in a phone window, whatever the crew size, and at 100% in a window regular in both dimensions.
+A pinch zooms at the fingers up to full size, and a drag pans without scroll bars.
+Stage fit stops a pinch out, but never enlarges the opening size or a zoom kept from a larger crew.
+`PanReading` keeps the zoom beside the pan position across cards and saves the zoom alone on the device, once per gesture or key.
+Reconnecting and reopening center Home at that zoom.
+In Browse crew, 0 clears the saved zoom and centers Home at the window's opening size.
 On Home the reach line has no band of its own, the message box's glass blurs the crew that pass behind it, and the captain's bubble in the last turn is solid in the colour it always showed, so the crew behind it are hidden.
 With a card up the stage leaves Home, and nothing is drawn.
 ### Reading a card nearly full screen
@@ -1390,7 +1430,7 @@ Your computer's page in Settings names the connected view's ability to answer ca
 
 ## Panels
 
-The captain's panels show on the phone on a fourth tab, Panels (INF-3830's plan, the captain's answers entry=tab, computer=stay and layout=column).
+The captain's panels show on their own tab, Panels, an iPhone's second and an iPad's fourth (INF-3830's plan, the captain's answers entry=tab, computer=stay and layout=column).
 The tab shows while the computer serves panels to a phone, which major 16 or later implies and an older welcome says with `panels-on-the-phone`, and has one its rails would draw; with no panel or with an older computer the bar is as it was, and a tab that loses its last panel gives way to Home.
 With panels switched off on the computer the captain's own panels leave, while the app's own it shows stay, as on its rails.
 A new link that joins the computer already joined keeps its workspace and hands it a new connection:
@@ -1399,7 +1439,16 @@ not the computer (`PhonePanelsRun`),
 so every panel's page and the shown panel card's page close and draw again on the new one.
 It draws every panel a rail on the computer would draw - present, built and not hidden - one under another in one scrolling column at the reading column's width, in the order the computer's rails hold them read left top, left bottom, right top, right bottom.
 The phone keeps no arrangement of its own, so `PhonePanelOrder` reads the desktop's `arrangePanels` over the computer's layout (`inf:shell:preferences`), and `PhonePanelsTests` replays the desktop's own reading of the same layouts, which `scripts/generate-phone-scene.ts` records.
-The column also draws the app's own panels the computer shows (INF-6295, `PhoneAppPanelList`; `docs/view.md`, "The app's own panels on the phone"): Knowledge, Automation and a built-in runbook's panel such as Batches, each while its gate on the computer is open, from the desktop's own panel code; the Tasks panel and the Activity panel stay out, since the phone draws them as its Tasks and Activity tabs.
+The column also draws the app's own panels the computer shows (INF-6295,
+`PhoneAppPanelList`;
+`docs/view.md`,
+"The app's own panels on the phone"):
+Knowledge,
+Automation and a built-in runbook's panel such as Batches,
+each while its gate on the computer is open,
+from the desktop's own panel code;
+the Tasks panel and the Activity panel stay out,
+since the iPad draws them as its Tasks and Activity tabs.
 Each panel sits under a header row of its title in capitals, its status mark when the computer has something to say about it, and an added plugin's name, or a project's panel's project (`docs/project-files.md`, "Panels"), as its owner word, none for the captain's own or the app's own, with a chevron that folds it; a fold is kept on the device for that computer, so it stays folded after the app is closed and opened again.
 One of the app's own panels is named in the phone's language,
 in its header,
@@ -1537,7 +1586,16 @@ as a card view does on the desktop;
 while another tab covers Home it hears none,
 as a panel out of sight.
 The computer never hears of these cards: Home names no panel card as the card being read.
-A panel that reads the board may point at the phone's own things only from the captain's own tap in its page, read as the card page reads one (the page has focus and the browser's user activation): `openTask` opens the task as a Tasks row's tap does, `openRecord` opens its record, and `showCard` brings one of the computer's cards forward on Home; the phone keeps no pointer rest, aim or project focus, so those answer nothing.
+A panel that reads the board may point at the phone's own things only from the captain's own tap in its page,
+read as the card page reads one (the page has focus and the browser's user activation):
+`openTask` opens the task as a Tasks row's tap does,
+`openRecord` opens its record,
+and `showCard` brings one of the computer's cards forward on Home,
+one put aside too on an iPhone,
+whose panels are its one list of them (INF-1309);
+the phone keeps no pointer rest,
+aim or project focus,
+so those answer nothing.
 Every panel, whatever it reads, also has the two pointings every desktop panel has, from the captain's own tap in its page or one of its cards: `draft` puts its words, checked by the desktop's rule (`panelDraftSchema`), at the start of Home's message box, unsent, and shows Home, as a card's draft button does; `openSettings` opens the phone's Settings on a section it has, by the desktop's section id, `subscriptions` opening Intelligence (`PhoneSettingsPlace`).
 An item opens an automation's own page in Automation or a project's in Projects; any other item, a kept job's included, is ignored and the section opens, as a desktop section ignores an item it does not know; a section the phone's Settings does not have, such as Secrets, Keyboard or a plugin's, opens nothing and answers false.
 `knowledge` opens Settings' Knowledge page at the item it names ("Knowledge in Settings", below).
@@ -1638,7 +1696,15 @@ A message taken back reads Reverted before its faint bubble, its words struck, o
 Command-Return sends from either message field; native controls retain hardware-keyboard focus, VoiceOver and Dynamic Type.
 Send, and Command-Return through its shortcut, sends only what the button would, so a press that arrives before the emptied box draws, as a repeated key can, sends nothing (INF-7097).
 
-The Tasks tab is the Mac's Tasks panel in a phone's hands (INF-2928, the captain's direction A): its groups, order, rows, search and tap are the Mac's (`src/panels/now/rows.ts`), ported in `PhoneTaskList`.
+The Tasks list,
+an iPad's tab and the sidebar's list,
+is the Mac's Tasks panel in a phone's hands (INF-2928,
+the captain's direction A):
+its groups,
+order,
+rows,
+search and tap are the Mac's (`src/panels/now/rows.ts`),
+ported in `PhoneTaskList`.
 Its five groups come from `src/shared/nowPanel.ts`, generated as a finite native lookup with eight inputs, so the phone does not own another grouping rule.
 A task handed to the first mate lists under Working, reads Working · With your first mate, offers no Start or Queue and counts as working in the Filter and the widget, as on the Mac (INF-8452); one only assigned to the first mate waits in Backlog and says your first mate does it when you press Start.
 The phone keeps a working parent and its live parts together, hides dropped rows and closed ordinary operations from the groups, and keeps them searchable.
@@ -2246,7 +2312,7 @@ On the phone, the tester opens Apple's TestFlight app with the Apple Account in 
 The phone and Mac need a network route to one another and a Mac build that accepts `system: "ios"`.
 A Mac that also lists `android-system` in its welcome accepts `system: "android"` the same way, for a phone app that is not this one.
 Open **A phone** in the Mac app's Devices settings, scan or paste its link in the phone app, and confirm that Mac.
-The phone should show Home, Tasks and Activity in its top bar, its cards on Home, and the Mac's name with In reach on Settings' Your computer page.
+The phone should show Home and, with a panel on the Mac, Panels in its top bar, its cards on Home, and the Mac's name with In reach on Settings' Your computer page.
 Type a message or use keyboard dictation, attach a library photo or paste a copied screenshot, and confirm the last turn on the Mac.
 Open a task’s record to start or continue it, and its Crewmate tab to steer or stop its running turn.
 A tester outside the team joins an external group instead, by the captain's email invitation or the group's public link; each build reaches that group once Beta App Review approves it ("External testing" below).
@@ -2914,6 +2980,7 @@ Only with it on a simulator, each web view a card's picture viewer draws in name
 In that mode `INFINITARY_TEST_NEARBY_SSH` (`name|host|port`) names the one stand-in computer Join by its address lists, and `INFINITARY_TEST_SWEEP` (`host:port`, comma-separated) the only addresses its sweep tries.
 `INFINITARY_TEST_SOUND_CLOCK` (`1`) keeps a played clip's time on a clock in place of the sound output, because the phone check's simulators run on machines with no sound device, where starting any sound waits minutes on the system's sound service; the clip is still fetched and read for its kind and length by the system player, which is never prepared for the output, and the cards-media part sets it.
 `INFINITARY_TEST_RETRIED_CARD_LAG` (seconds) holds a retried card body's drawn height that long before its web view takes it, standing in for a loaded computer; every cards part sets it, so the stalled-answer check taps a body that has drawn but not yet grown.
+`INFINITARY_TEST_WORK_IN_BAR` (`1`) shows an iPhone the iPad's Tasks and Activity tabs, for the parts that check those lists; the `panels` part runs without it, on the iPhone's own bar.
 `INFINITARY_TEST_MENU_TAP_REDRAW` (`1`) has the app redraw its workspace 10 ms into each touch on a menu item, clearing a reply notice when one shows, and count each menu the card pager sets between that redraw and the pick under `menu-tap-probe`; the pick part's `testMenuPickSurvivesAWorkspaceRedraw` sets it (INF-2095, INF-4536).
 It first verifies the independent published-contract client can join and read the sample card.
 The join parts cover a wrong Mac pin, joining, cards and feed (`join-read`); Activity scrolled to its last whole row, out-of-reach state and catch-up after a home restart (`join-activity`); and a short trip to the background that keeps its connection, background/foreground replay after the background time ends, Leave, local Forget and Removed (`join-away`).

@@ -9,6 +9,7 @@ import {
   TIERED_STORY_HEADINGS,
   textOf,
 } from "@shared/cardHeadings";
+import { optionLine } from "@shared/cardOptionLine";
 import {
   type ControlNode,
   cardQuestions,
@@ -482,12 +483,11 @@ export function recommendedAnswers(body: string): CardAnswer[] | undefined {
   };
   const questions = new Map<string, Entry>();
   const labelFor = new Map<string, string>();
-  const words = (node: DomNode) => textOf(node).replace(/\s+/g, " ").trim();
   const collectLabels = (nodes: DomNode[]): void => {
     for (const node of nodes as ControlNode[]) {
       if (!ELEMENT_TYPES.has(node.type)) continue;
       if (node.name?.toLowerCase() === "label" && node.attribs?.for)
-        labelFor.set(node.attribs.for, words(node));
+        labelFor.set(node.attribs.for, optionLine(node));
       collectLabels(node.children ?? []);
     }
   };
@@ -497,7 +497,7 @@ export function recommendedAnswers(body: string): CardAnswer[] | undefined {
     const bound = id ? labelFor.get(id) : undefined;
     if (bound) return bound;
     for (let up = control.parent; up; up = up.parent)
-      if (up.name?.toLowerCase() === "label") return words(up);
+      if (up.name?.toLowerCase() === "label") return optionLine(up);
     return "";
   };
   const question = (name: string): Entry => {
@@ -540,13 +540,13 @@ export function recommendedAnswers(body: string): CardAnswer[] | undefined {
           for (const { option } of options) {
             const value = optionValue(option);
             if (value !== "" && hasHook(option.attribs, "recommended"))
-              entry.marked.push({ value, label: words(option) || value });
+              entry.marked.push({ value, label: optionLine(option) || value });
           }
           for (const option of openingOptions(node).options) {
             const value = optionValue(option);
             if (value === "" || hasHook(option.attribs, "write-in")) continue;
             entry.values.push(value);
-            entry.labels.push(words(option) || value);
+            entry.labels.push(optionLine(option) || value);
           }
           continue;
         }

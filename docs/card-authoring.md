@@ -407,7 +407,6 @@ A self-merging task's story note keeps them the same way; it is the one card wit
 
 **The chart.**
 The card's chrome draws it (`RiskChart` in `src/renderer/src/design/cards/`), never the body: 128 px tall, level with the headline's top and flush with the card's content edge, as wide as its labels need (216 px for the seven names), with rings 80 px across (`riskRadarGeometry`).
-The one drawing in a body is a line of the Landed card, which draws its note's radar still from the same geometry, every label in view (`landedRadar`, "The Landed card").
 Three faint rings and the axes are in the line tokens, the shape of the levels is in the accent, and each dot is in its level's color from the checks: low `--ok`, medium `--warn`, high `--danger`.
 The headline and the revised line give way by the chart's width.
 The body carries the app's spacer at its start (`INSET_SPACER`), floated right and as big as the chart's box over the body, which the stage measures and sends the frame (the bridge's `inset`, as `--inf-inset-width` and `--inf-inset-height`), so Why and What changed flow around the chart.
@@ -1372,6 +1371,10 @@ The form carries the two closed facts the host needs, and the bridge reads them 
   "Something else" below says what the app does with each.
 - **A `<label>` bound to each option** is how a pick reads in words.
   The wake quotes the label text of each picked radio, checkbox or option with its value beside it; an option with none is sent with its value as its label, so it still counts as the card's words, and reads as its value alone.
+  A label with a description reads as one line with ` · ` between the two, such as `Keep the switch · One more control on every card.` (`src/shared/cardOptionMarks.ts`, the rule's one home).
+  The mark falls at a line break or block, a `<small>` or an `inf-muted` element.
+  In the card's frame it also falls at whatever else the card's own style sets on a line.
+  A description that opens with its own `·` or bracket takes no second mark.
 - **The question's own words** (contract 4.34) sit in the `<legend>` of a `<fieldset>` around its options, or in a `<label>` bound to a lone field.
   Names and option values stay short and stable - a word, not a sentence - so a revision keeps the captain's picks and the record reads the same question across versions.
   Nothing refuses a card without them; the footer click records the question as "no prompt" instead (`docs/card-evidence.md` "Question definitions").
@@ -1746,7 +1749,6 @@ A merge that kept the task open tells only of the notes made before it, and a lo
 A pull request merged past its story's version, such as outside the app after a later push, still tells its note, since a later story of a pull request needs a change of its own.
 A local merge the captain let past its story's check landed a version its story does not name, so its note shows at the task's close.
 So every way a merge happens reads the same: one that closes the task whichever card answered the captain's message, one that keeps it open, one made where the project lives, and one that came while the app was closed.
-Once shown, a note whose change merged on its own is a line on the Landed card, not a card of its own ("The Landed card").
 A note held for its merge shows once its receipt says merged, at the end of the settle that merged it (`SettleLocks` calls `CardService.releaseMerged`; the redraw itself runs on the task change seam, which writes no task), so its first showing already says it merged; a close shows it at the close (`CardService.releaseNotes`), a restart at the next start, and no second card goes up.
 A close without a merge shows a kept note with its close line, so no note stays hidden after its task closes; the captain's cancel takes it down.
 The first mate's closing sentence on merged work with such a note goes on the note's merged line only, the captain's pick on INF-2678's plan: for every close that counts as merging (merged, landed or released, `mergingClose`), `TaskClosing.placeOutcome` writes nothing else for it.
@@ -1779,34 +1781,6 @@ The crewmate on such a change is told to show the captain a card only for what o
 The crewmate on such an answer is told its report is the answer, for the first mate, and that a next move it recommends goes in that report, not on a card (`FLEET_STARTED_ANSWER_WORDS`, INF-4574).
 The note has no actions, so it places no gate and nothing in the whose-turn sort reads it.
 Activity's line for a drop the first mate made reads `Dropped:` and the same sentence (`droppedLine`), and an `update_task` drop's reason is that sentence too.
-
-## The Landed card
-
-The captain picked this design on INF-671's card, to be built in this fork only.
-A change that merged on its own stops being a card of its own: its story note stays open on its task, and the stack draws one host note, the Landed card, with a line for it (`LandedCard`, `src/core/orchestrator/landedCard.ts`, owned by `CardService`).
-A note is a line while it is on the stack as it stands, neither put aside nor held, and its change's receipt says it merged with neither the receipt nor the close that merged naming the captain, outside an upstream contribution (`StoryNoteReads.landedAt`).
-A failed or dropped change, a merge the captain clicked, answers and decisions keep their own cards.
-The card sits below every agent's note and decision (priority 10, `compareStack`), so it waits behind what needs the captain.
-It is hidden from no reader that reads the stage: `CardService.runCardRows` hides its lines from the stack the views draw only while the card is up, as a run card hides its rows (docs/automation.md, "A run's card"), and a line's place, move and showing name the Landed card.
-
-Its title counts the lines Got it clears and names when the earliest merged.
-Work the captain asked for comes first and work the crew started (`internal_step`) follows, each section listing every line in the open.
-Each line is the task's key, the note's title and when it merged, and pressing it opens the note's story in place: its risk radar, as the captain asked of these notes on INF-1219, the note's body less its scripts and styles, and its fact strip at the line's end, marked as the line's (`data-landed-facts`) so the stage never lifts it into the Landed card's own foot.
-When the stories would pass what a card frame opens (`FRAME_TEMPLATE_MAX_BYTES`), the newest lines go without them first.
-The on-screen words say merged, never landed, as the vocabulary asks (`.claude/skills/infinitary-design/copy/Vocabulary.prompt.md`); Landed card is the name inside the app's code and documents.
-
-The captain's first sighting of a lifecycle of the card fixes the lines its Got it reads (`CardService.seenUpdate` calls `LandedCard.seen`).
-A line that merged after that goes under a dashed accent line, "Merged while you read · stays for next time", and the foot names how many Got it clears.
-Got it reads each of those notes as its own Got it reads it,
-so its crewmate hears the read (`CrewSupervisor.pressNote`,
-`LandedCard.press`),
-and the card leaves as read;
-the lines left go up on a new Landed card.
-Without a sighting, Got it reads the lines its offer drew.
-The read set lives only in the app's memory, so after a restart every line is above the line.
-A line whose note leaves another way, such as its author closing it, leaves the card, and the card leaves once no line is left.
-Each batch, from the card's first line to its Got it or its last line leaving, goes up under an id of its own (`card-landed-` and when it went up, `isLandedCard`), as the captain chose on INF-861's card: a thread is kept by card id ([card-threads.md](card-threads.md)), so a message written on one batch stays on that batch's past card and the next batch opens with no thread.
-A batch keeps its id while lines come and go and across a restart; a card saved under the bare `card-landed` id that earlier builds gave every batch leaves at the first reconcile, and its lines go up on a batch of their own.
 
 ### Merge notes turned off
 

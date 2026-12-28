@@ -44,8 +44,8 @@ An alert names the computer address reached through the link, with Cancel beside
 The scanner's title is Scan the code, the words of the button that opens it.
 A permission refusal says how to allow the camera or local network, without replacing a refused camera with an automatic clipboard read.
 
-Once joined, the top bar is one row: a Settings button at the left, the Home, Tasks, Activity and, while the computer has panels to draw, Panels strip in the middle and, while the computer has two projects or more, the Filter button at the right; the computer's name and reach are on Settings' Your computer page, not the bar.
-The strip is Apple's segmented control of three or four icons, a house for Home, a checklist for Tasks, a pulse line for Activity and three stacked panes for Panels, with VoiceOver reading each tab's name; on iOS 26 the system draws it on glass, and it carries no unread dot.
+Once joined, the top bar is one row: a Settings button at the left, the tab strip in the middle, Home and Panels on an iPhone and Home, Tasks, Activity and Panels on an iPad, with Panels only while the computer has panels to draw, and, while the computer has two projects or more, the Filter button at the right; the computer's name and reach are on Settings' Your computer page, not the bar.
+The strip is Apple's segmented control of up to four icons, undrawn when Home is alone, a house for Home, a checklist for Tasks, a pulse line for Activity and three stacked panes for Panels, with VoiceOver reading each tab's name; on iOS 26 the system draws it on glass, and it carries no unread dot.
 The Filter button is the system's filter symbol, line.3.horizontal.decrease.circle, in the text color, and filled in the accent while a project is focused; with one project or none the slot stays empty.
 It opens the Filter sheet: titled Filter, just tall enough for its rows and never past half height, with a Project section label over one list in the shared list shape, All projects first, then each project with "N waiting on you · N working" under its name and an accent check at the trailing edge of the focused one; a pick applies at once and closes the sheet, and further sections such as Tags stack under it.
 While a project is focused, one row sits under the top bar on every tab, under the reach line, across the sidebar and the stage on the wide layout: the project's pill, its name and counts in mono inside an accent hairline capsule 32 points tall in a 44-point touch area, which opens the sheet; a muted 44-point × for Show all projects; then "N waiting elsewhere" in muted mono while tasks in other projects wait.
@@ -116,7 +116,7 @@ A choice the project's setup fixes shows as its words in the muted color in plac
 
 Runbooks lists the built-in runbooks and the person's own under their labels, each as its name over one caption line with Apple's switch tinted with the accent; a runbook the computer could not read says why in the warning color.
 Theme is one group of tiles like the computer's, Device, Dark, Light and the built-in color themes under their makers' names, then the person's own under a Yours heading when the computer has any, each a small window in its own colors, under one secondary line saying it is set on this iPhone only and the computer keeps its own; it starts on Device and never changes the computer's Theme.
-Command-1 to Command-4 switch tabs in the strip's order, Command-Comma opens Settings, Command-I opens it at Your computer and Shift-Command-P opens the Filter.
+Command-1 to Command-4 switch tabs in an iPad strip's order, an iPhone keeping Command-1 for Home and Command-4 for Panels; Command-Comma opens Settings, Command-I opens it at Your computer and Shift-Command-P opens the Filter.
 The sheet shows a joining time only if the saved connection supplies one; it never invents one for an older record.
 Leave on the computer's row asks in an alert that keeps Keep it beside a red Leave and explains that a new link is needed to return; VoiceOver hears the button as Leave <computer>.
 **Taking over** (INF-4207 piece 9).
@@ -145,7 +145,7 @@ The tab shows only while the computer has a panel to draw; Computer keeps its pl
 
 ## Stage and rails
 
-The compact shell switches between Home, Tasks, Activity and Panels with the strip in the top bar; there is no bottom tab bar.
+The compact shell switches between Home and Panels on an iPhone, and Home, Tasks, Activity and Panels on an iPad, with the strip in the top bar; there is no bottom tab bar.
 Tasks joins the strip when the task reader is present, never as an inert placeholder.
 A window with room for two columns, an iPad on its side or an iPhone Duo open like a book, uses two columns: a sidebar with Activity and, when present, Tasks and Panels as a segmented control at its top, each scrolling alone, with the stage alongside at up to 560 points, and no strip in the bar.
 The window's room decides, regular in width and height and wider than tall, never the kind of device; a large iPhone on its side keeps the strip.

@@ -477,7 +477,7 @@ describe.runIf(process.platform === "darwin")("building the fork", { timeout: 30
       join(into, "Infinitary.app", "Contents", "Resources", "fork-build.json"),
       join(resources, "fork-build.json"),
     );
-    expect(readForkBuild(resources)?.repo).toBe(realpathSync(repo));
+    expect(readForkBuild(resources, join(root, "data"))?.repo).toBe(realpathSync(repo));
   });
 
   // INF-402's approved audit, F03: the installed app reported its own source

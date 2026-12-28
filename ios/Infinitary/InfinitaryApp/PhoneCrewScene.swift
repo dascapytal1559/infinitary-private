@@ -27,7 +27,8 @@ struct PhoneCrewScene: View {
     @State private var previewComputer: String?
     @State private var record: PhoneTask?
     @State private var position = ScrollPosition()
-    @State private var scale: CGFloat = 1
+    @Environment(\.horizontalSizeClass) private var horizontal
+    @Environment(\.verticalSizeClass) private var vertical
     @State private var pinch: (PhoneSceneViewport, CGPoint)?
     @GestureState private var pinching = false
     @State private var browsing = false
@@ -39,14 +40,15 @@ struct PhoneCrewScene: View {
                                   grouping: PhoneCrewGrouping.drawn(saved: appearance?.crewGrouping, heard: session.crewGrouping,
                                                                     homeGroupsCrew: session.homeGroupsCrew),
                                   focus: session.projectFocus)
-        let suns = sunPictures.read(roster, board: session.board, icons: session.projectIcons,
-                                    labels: appearance?.projectLabels ?? .icons, scale: scale, scheme: colorScheme,
-                                    theme: colorTheme.map { String(describing: $0) } ?? "")
+        let opening = PanReading.opening(horizontal: horizontal, vertical: vertical)
         let still = reduceMotion || phase != .active || !messageContext.cardsVisible || !visible || record != nil
         GeometryReader { geometry in
             let viewport = PhoneSceneViewport(scene: CGSize(width: roster.width, height: roster.height),
                                               home: CGPoint(x: roster.homeX, y: roster.height / 2),
-                                              size: geometry.size, generation: roster.generation, scale: scale)
+                                              size: geometry.size, generation: roster.generation, opening: opening, zoom: pan.zoom)
+            let suns = sunPictures.read(roster, board: session.board, icons: session.projectIcons,
+                                        labels: appearance?.projectLabels ?? .icons, scale: viewport.scale, scheme: colorScheme,
+                                        theme: colorTheme.map { String(describing: $0) } ?? "")
             ScrollView([.horizontal, .vertical]) {
                 PhoneSceneControls(roster: roster, crew: renderer.crew, state: .of(onCall: session.call.on, busy: session.firstmateBusy), observed: session.firstmateObserved,
                                    offset: viewport.offset, scale: viewport.scale, preview: $preview, computerPreview: $computerPreview,
@@ -63,7 +65,7 @@ struct PhoneCrewScene: View {
                     let (next, offset) = start.zooming(value.magnification, point: point, at: anchor)
                     setZoom(next, at: offset)
                 })
-            .onChange(of: pinching) { _, active in if !active { pinch = nil } }
+            .onChange(of: pinching) { _, active in if !active { finishPinch() } }
             .scrollPosition($position).defaultScrollAnchor(.topLeading)
             // The captain pans the scene by touch; scroll bars at its edges say nothing (INF-1328).
             .scrollIndicators(.hidden)
@@ -101,7 +103,7 @@ struct PhoneCrewScene: View {
                 let next = new.placing(pan.point, readIn: pan.viewport)
                 if next != pan.point || old.scale != new.scale { position.scrollTo(point: next) }
                 pan.point = next; pan.viewport = new; renderer.pan(to: next)
-                if old.generation != new.generation { scale = 1; pinch = nil; preview = nil; computerPreview = nil; previewComputer = nil; stopBrowsing() }
+                if old.generation != new.generation { finishPinch(); preview = nil; computerPreview = nil; previewComputer = nil; stopBrowsing() }
             }
             .onChange(of: roster.sequence) { _, _ in
                 if let selectedCrew, !keyboardTargets(roster: roster).contains(where: { $0.id == selectedCrew }) { self.selectedCrew = nil }
@@ -123,7 +125,7 @@ struct PhoneCrewScene: View {
             await session.readProjectIcons()
         }
         .onAppear { visible = true; syncClock() }
-        .onDisappear { visible = false; stopBrowsing(); syncClock(); CharacterCues.left(renderer.character) }
+        .onDisappear { finishPinch(); visible = false; stopBrowsing(); syncClock(); CharacterCues.left(renderer.character) }
         .onChange(of: phase) { _, _ in if phase != .active { stopBrowsing() }; syncClock() }
         .onChange(of: reduceMotion) { _, _ in syncClock() }
         .onChange(of: messageContext.cardsVisible) { _, _ in if !messageContext.cardsVisible { stopBrowsing() }; syncClock() }
@@ -132,6 +134,10 @@ struct PhoneCrewScene: View {
         .onChange(of: computerPreview) { _, _ in if computerPreview != nil { litOrganization = nil; stopBrowsing() } }
         .onReceive(NotificationCenter.default.publisher(for: UITextField.textDidBeginEditingNotification)) { _ in stopBrowsing() }
         .onReceive(NotificationCenter.default.publisher(for: UITextView.textDidBeginEditingNotification)) { _ in stopBrowsing() }
+        // INF-1309: an iPhone presents a record over Home too, and one sheet waits behind another, so this one makes way.
+        .onChange(of: messageContext.openTask != nil || messageContext.pointTask != nil) { _, asked in
+            if asked, !PhoneTab.workInBar { record = nil; preview = nil; previewComputer = nil }
+        }
         // INF-1926: a crewmate's summary is the system's standard sheet; Open task swaps it for the task record.
         .sheet(item: sheet, onDismiss: { if record == nil && !messageContext.recordInPlace { messageContext.taskID = nil } }) { shown in
             switch shown {
@@ -164,9 +170,16 @@ struct PhoneCrewScene: View {
         position.scrollTo(point: point); pan.point = point; pan.viewport = viewport
     }
 
-    private func setZoom(_ viewport: PhoneSceneViewport, at point: CGPoint) {
-        guard viewport.scale != pan.viewport?.scale || point != pan.point else { return }
-        scale = viewport.scale
+    private func finishPinch() {
+        guard pinch != nil else { return }
+        pinch = nil
+        pan.saveZoom()
+    }
+
+    private func setZoom(_ viewport: PhoneSceneViewport, at point: CGPoint, reset: Bool = false) {
+        guard reset || viewport.scale != pan.viewport?.scale || point != pan.point else { return }
+        pan.zoom = reset ? nil : viewport.scale
+        if pinch == nil { pan.saveZoom() }
         place(point, in: viewport)
         renderer.pan(to: point)
     }
@@ -203,8 +216,8 @@ struct PhoneCrewScene: View {
                 case .zoomIn: zoom(1.25, viewport: viewport)
                 case .zoomOut: zoom(0.8, viewport: viewport)
                 case .reset:
-                    let (full, _) = viewport.zooming(1 / viewport.scale, point: pan.point, at: .zero)
-                    setZoom(full, at: full.centered)
+                    let opening = viewport.reset
+                    setZoom(opening, at: opening.centered, reset: true)
                 }
             }) { key in
                 switch key {
@@ -586,10 +599,28 @@ struct PhoneBrowsingKeys: UIViewRepresentable {
     }
 }
 
-/// The scene's place: the scroller's latest offset, or the one the scene last asked for until the scroller reads it,
-/// with the viewport that place is in. Kept outside SwiftUI's observation so a pan never re-runs the scene's body. No
-/// viewport means no place yet.
-final class PanReading {
-    var point = CGPoint.zero
-    var viewport: PhoneSceneViewport?
+/// Home keeps the camera across cards. Only zoom changes the drawing's layout; observing the scroller's
+/// point or viewport would run the scene's body on every pan.
+@Observable final class PanReading {
+    @ObservationIgnored var point = CGPoint.zero
+    @ObservationIgnored var viewport: PhoneSceneViewport?
+    var zoom: CGFloat?
+    private let defaults: UserDefaults
+    private static let zoomKey = "phone-crew-zoom"
+
+    static func opening(horizontal: UserInterfaceSizeClass?, vertical: UserInterfaceSizeClass?) -> CGFloat {
+        horizontal == .regular && vertical == .regular ? 1 : 0.85
+    }
+
+    init(defaults: UserDefaults = .standard) {
+        self.defaults = defaults
+        let saved = defaults.double(forKey: Self.zoomKey)
+        zoom = saved > 0 && saved <= 1 ? saved : nil
+    }
+
+    /// Save once per gesture or key, never on every frame of a pinch.
+    func saveZoom() {
+        if let zoom { defaults.set(Double(zoom), forKey: Self.zoomKey) }
+        else { defaults.removeObject(forKey: Self.zoomKey) }
+    }
 }

@@ -307,12 +307,15 @@ import XCTest
     // then short parts", so each pull request's phone check finishes quickly): the join, cards, talk and relaunch parts
     // are each split into shorter tests. Every check the single journey made stays, in the test it belongs to; each test
     // first reaches, from its own fresh home, the state its checks read.
-    func launchFresh() async throws {
+    /// `workInBar`: INF-1309 leaves an iPhone's bar with Home and Panels, while an iPad keeps Tasks and Activity. The parts
+    /// that check those two lists run on an iPhone too, so they show them there; `testPanelsTab` runs the iPhone's own bar.
+    func launchFresh(workInBar: Bool = true) async throws {
         continueAfterFailure = false
         PhoneFailures.watch()
         // INF-1541 piece 1: before the first action, so no wait in the part asks for the app's animation reply.
         try skipPhoneAnimationWait()
         app.launchEnvironment["INFINITARY_ISOLATED_PHONE_TEST"] = "1"
+        if workInBar { app.launchEnvironment["INFINITARY_TEST_WORK_IN_BAR"] = "1" }
         // INF-1528: the simulator never ends the app's background time, so the app ends it after this long.
         // INF-4326 (INF-4241's speed-ups): 10 s, down from 15, still holds join-away's short trip (home, one change,
         // reopen: a few seconds) whole, and every longer trip waits it out, six a run.

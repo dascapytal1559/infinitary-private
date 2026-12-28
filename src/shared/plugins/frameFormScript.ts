@@ -33,6 +33,7 @@
  * body script, runs it, so the host's gap checklist (docs/delivery-rigor.md)
  * carries no script of its own.
  */
+import { LINE_TAGS, MUTED_CLASS, OPTION_BREAK, OWN_MARK } from "../cardOptionMarks";
 import { FRAME_QUESTION_SCRIPT } from "./frameQuestionScript";
 import { FRAME_TAG_SCRIPT } from "./frameTagScript";
 
@@ -44,13 +45,36 @@ export const FRAME_FORM_SCRIPT = `  function kindOf(control) {
     if (type === "submit" || type === "button" || type === "reset" || type === "image" || type === "file") return "";
     return "text";
   }
+  // An option's words as one line (../cardOptionMarks.ts, the rule's one home),
+  // where this document also shows what the card's own style sets on a line.
+  // A document that is not drawn answers no display, which starts none.
+  function startsLine(element) {
+    return ${LINE_TAGS}.test(element.tagName) || element.classList.contains("${MUTED_CLASS}") ||
+      /^(?!inline|contents|none|$)/.test(getComputedStyle(element).display);
+  }
+  function joinLines(lines) {
+    return lines.map(function (line) { return line.replace(/\\s+/g, " ").trim(); }).filter(Boolean).reduce(function (said, line) {
+      return (said && said + (${OWN_MARK}.test(line) ? " " : "${OPTION_BREAK}")) + line;
+    }, "");
+  }
   function words(node) {
-    return (node.textContent || "").replace(/\\s+/g, " ").trim().slice(0, 500);
+    var lines = [""];
+    (function read(at) {
+      for (var child = at.firstChild; child; child = child.nextSibling) {
+        if (child.nodeType === 3) lines[lines.length - 1] += child.data;
+        if (child.nodeType !== 1) continue;
+        var line = startsLine(child);
+        if (line) lines.push("");
+        read(child);
+        if (line) lines.push("");
+      }
+    })(node);
+    return joinLines(lines).slice(0, 500);
   }
   function labelOf(control) {
     var parts = [];
     for (var i = 0; control.labels && i < control.labels.length; i++) parts.push(words(control.labels[i]));
-    return parts.join(" ").trim();
+    return joinLines(parts);
   }
   // A locked past card disables every control, so its own dressing asks
   // for the disabled ones too.

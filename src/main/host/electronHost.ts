@@ -277,7 +277,7 @@ export function createElectronHost(options: ElectronHostOptions = {}): HostCapab
     !isolatedUserDataDir &&
     packagedFlavor(readPackageJsonAt(app.getAppPath())) === "release" &&
     // A build of the fork updates from its own main, never from releases (FORK.md).
-    !readForkBuild(process.resourcesPath) &&
+    !readForkBuild(process.resourcesPath, app.getPath("userData")) &&
     options.updateRestart
       ? { macUpdates: createMacUpdateDriver(options.updateRestart) }
       : {}),

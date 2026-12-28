@@ -166,29 +166,6 @@ export class StoryNoteReads {
   }
 
   /**
-   * When a story note's change merged on its own, for its line on the
-   * Landed card (`LandedCard`): its receipt says merged, and neither the
-   * receipt nor the close that merged names the captain. A change the
-   * captain merged, one merged upstream and one not merged read undefined.
-   */
-  landedAt(card: Card): number | undefined {
-    if (!card.taskId || !isStoryNote(card) || !hasMergeLine(card.body)) return undefined;
-    const record = this.host.options.tasks.get(card.taskId);
-    if (
-      !record ||
-      taskContributesUpstream(
-        record,
-        record.repoId ? this.host.options.repos.get(record.repoId) : undefined,
-      )
-    )
-      return undefined;
-    const merge = storyNoteMergeReceipt(record, card);
-    if (merge?.at == null || merge.by === "captain") return undefined;
-    if (this.mergingCloseOf(record)?.actor === "captain") return undefined;
-    return merge.at;
-  }
-
-  /**
    * When the task's change merged leaving no note (docs/card-authoring.md,
    * "Merge notes turned off"): its repository's merge notes were off as the
    * merge was recorded, and neither the receipt nor the close names the

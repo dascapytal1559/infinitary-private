@@ -1043,9 +1043,8 @@ describe("moving the first mate to a computer that runs work", () => {
     const old = oldHome();
     const policy = new AbortController();
     const to = destination(
-      async (signal) => {
+      async () => {
         policy.abort(new Error(REMOTE_ACCESS_DISABLED));
-        signal?.throwIfAborted();
         return true;
       },
       undefined,

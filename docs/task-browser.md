@@ -1001,6 +1001,9 @@ A watch without options, as every window's is, gets the page's stream as it come
   and on a page holding a frame from another site it sends a press by the picture on screen, so one sent before the still's doubled picture is gone lands elsewhere, often in that frame.
   So a still ends once the page is on screen at its own scale: two drawn frames after its picture, or, where such a frame is, once the browser answers a second picture at the page's own scale.
   A still lets go of what waits for it as a dialog opens on the page, since a stopped page may never finish one, and at most ten seconds after it began.
+  A still also ends as the page opens another document,
+  since Chrome never answers one of a page that has gone,
+  and the next page gets its own once it rests.
   A still waits for the pictures and inputs already sent.
   The page's stream stops before a still and is asked for again after it:
   it would catch the page drawn at the still's scale,
@@ -1012,7 +1015,9 @@ A watch without options, as every window's is, gets the page's stream as it come
   A page whose text cursor blinks rests in two pictures, and each gets one still.
   Linux and Windows send none, since a hidden window there may leave a screenshot unanswered.
 - `field` on each picture says what the page's focus is in: an editable field by its kind (`TASK_BROWSER_FIELD_KINDS`) and its box on the page, or null when it is in none.
-  It is absent when the page did not answer in time, as one stopped on a dialog.
+  A picture waits up to three seconds for the reading, which a page on a busy computer answers late.
+  It is absent when the page cannot answer: at once while a dialog stops it,
+  and after that wait in a script that does not end.
   A reading inside a frame that goes away ends with it (`src/main/host/endingWithFrame.ts`), so the next picture is read afresh.
   The reading follows the focus into frames, from another site too, and into closed shadow roots (`src/main/host/pageField.ts`).
   It asks the page for the field's type and hints, never its value, name or label, and what leaves it is one of the closed kinds.
@@ -2217,6 +2222,7 @@ that interval counted from the last picture,
 one still of a resting page and two for a blinking text cursor,
 none of a page that moved on,
 the field's kind,
+on every picture of a page slow to answer too,
 and a page on a computer that runs work,
 with and without the change.
 `browserViews.bounded.test.ts` holds that a page goes only to who watches it,
@@ -2227,10 +2233,13 @@ and that every spacing of five pictures keeps the interval and ends on the newes
 `endingWithFrame.test.ts` holds that a reading ends with the frame it was reading,
 a frame inside another included,
 and sends nothing while Electron takes that frame down.
-`pageStill.test.ts` holds that a press and its release beside a still that never ends go after one second, in order.
+`pageField.test.ts` holds that a dialog ends a reading and that a stopped page is asked nothing until it closes.
+`pageStill.test.ts` holds that a press and its release beside a still that never ends go after ten seconds, in order,
+and that a page opened beside a still ends it and gets its own.
 `chromeEngine.integration.test.ts` holds,
 in the installed Chrome,
 stills the page sees no resize from with no resize lost beside one,
+the next page's still after a page opened beside one,
 every press sent beside or right after one reaching the page and a frame,
 the focused field in another site's frame,
 a closed shadow root and a frame of the page's own site,
