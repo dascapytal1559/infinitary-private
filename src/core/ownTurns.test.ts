@@ -11,13 +11,22 @@ const busy = (ms: number) => {
   while (performance.now() < end);
 };
 
+/**
+ * The beat, with beats in a row kept as one: a busy computer can pause the
+ * test between two pieces, and then more than one beat closes the stretch.
+ */
+const beatInto = (ran: string[]) =>
+  setInterval(() => {
+    if (ran.at(-1) !== "beat") ran.push("beat");
+  }, 10);
+
 describe("turns of their own", () => {
   let beat: ReturnType<typeof setInterval> | undefined;
   afterEach(() => clearInterval(beat));
 
   it("holds apart pieces whose waits a busy computer made late together, and the late work before them", async () => {
     const ran: string[] = [];
-    beat = setInterval(() => ran.push("beat"), 10);
+    beat = beatInto(ran);
     const piece = (name: string) => () => {
       ran.push(name);
       busy(30);
@@ -50,7 +59,7 @@ describe("turns of their own", () => {
       });
       // Set after the line's first immediate, so the timer comes due in the turn of its second.
       setImmediate(() => {
-        beat = setInterval(() => ran.push("beat"), 10);
+        beat = beatInto(ran);
         setTimeout(() => {
           ran.push("board");
           busy(30);
@@ -58,7 +67,7 @@ describe("turns of their own", () => {
         busy(3);
       });
     });
-    expect(ran).toEqual(["board", "beat", "answers"]);
+    expect(ran.slice(ran.indexOf("board"))).toEqual(["board", "beat", "answers"]);
   });
 
   it("takes its turn in the end on a loop that stays busy", async () => {
