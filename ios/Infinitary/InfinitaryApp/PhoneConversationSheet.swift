@@ -364,7 +364,7 @@ private struct PhoneConversationRoundView: View {
                     Button { showsReplaced.toggle() } label: {
                         HStack(spacing: 4) {
                             Text(PhoneMessages.shellConversationEdited()).font(PhoneFont.micro)
-                            Image(systemName: showsReplaced ? "chevron.up" : "chevron.down").font(PhoneFont.micro)
+                            PhoneFoldMark(open: showsReplaced).font(PhoneFont.micro)
                         }.foregroundStyle(PhoneTheme.muted)
                     }.buttonStyle(.plain).accessibilityIdentifier("conversation-edited")
                     if showsReplaced {

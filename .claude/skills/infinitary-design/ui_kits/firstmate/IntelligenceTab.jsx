@@ -185,7 +185,7 @@ function ModelsBoard({open,onToggle,levels,setLevels,onReset}){
     <button type="button" aria-expanded={open} onClick={onToggle} style={{display:"flex",alignItems:"center",gap:12,width:"100%",padding:"12px 18px",background:"transparent",border:0,cursor:"pointer",textAlign:"left",color:"inherit",font:"inherit"}}>
       <span style={{fontSize:"var(--text-base)",fontWeight:500,color:"var(--fg-1)"}}>Models</span>
       <span style={{...mono,flex:1,minWidth:0,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{summary}</span>
-      <span style={{display:"inline-flex",color:"var(--fg-3)",transform:open?"rotate(180deg)":"none",transition:"transform var(--dur-fast) var(--ease-out)"}}>{chevron}</span>
+      <span style={{display:"inline-flex",color:"var(--fg-3)",transform:open?"none":"rotate(-90deg)",transition:"transform var(--dur-fast) var(--ease-out)"}}>{chevron}</span>
     </button>
     {open&&<div style={{padding:"0 18px 14px",display:"flex",flexDirection:"column",gap:10}}>
       <div style={{fontSize:"var(--text-xs)",color:"var(--fg-3)"}}>Drag a model to another level to move it. Hold ⌥ as you drop to use it at both. Or choose it to pick its levels.</div>

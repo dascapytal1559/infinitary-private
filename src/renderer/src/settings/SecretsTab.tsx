@@ -48,7 +48,7 @@ import {
   openWebSearchServices,
 } from "../app/shellCommands";
 import { useShellStore } from "../app/store";
-import { Badge, Button, Input, SecretField } from "../design";
+import { Badge, Button, Input, PanelExpandChevron, SecretField } from "../design";
 import { thisDesktop } from "../design/core/desktop";
 import { useFirstMatePlace } from "../devices/useFirstMatePlace";
 import { isView } from "../devices/viewWords";
@@ -862,6 +862,7 @@ function SecretRow({
           <span className="fm-secrets-key-status" data-secret-status>
             {status}
           </span>
+          <PanelExpandChevron collapsed />
         </summary>
         <div className="fm-secrets-key-body">
           {entry.kept && entry.unnamed ? (
@@ -1259,6 +1260,7 @@ function QuietRow({
       <summary className="fm-settings-list-line">
         <span>{label}</span>
         {summary && <span className="fm-secrets-quiet-summary">{summary}</span>}
+        <PanelExpandChevron collapsed />
       </summary>
       <div className="fm-secrets-quiet-body">{children}</div>
     </details>

@@ -9,7 +9,7 @@ import { SLOTS } from "@shared/modelSlots";
 import type { RoutingSettings } from "@shared/quota";
 import { allowanceProviderOf, restoredPins, servedModelKey } from "@shared/quota";
 import { useEffect, useRef, useState } from "react";
-import { Button } from "../design";
+import { Button, PanelExpandChevron } from "../design";
 import { DecisionsGroup } from "./DecisionsGroup";
 import { ExceptionsLane, useExceptions } from "./ExceptionsLane";
 import { LiveVoiceGroup } from "./LiveVoiceGroup";
@@ -43,22 +43,6 @@ import { useFocusThroughSave } from "./useFocusThroughSave";
  * key and turns it on. Its Uses list, one switch per way Infinitary asks a
  * decision model, and its consent dialog are `DecisionsGroup`.
  */
-
-const chevron = (
-  <svg
-    width="14"
-    height="14"
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="1.5"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-    aria-hidden="true"
-  >
-    <path d="m6 9 6 6 6-6" />
-  </svg>
-);
 
 export function ModelsSection({
   saving = false,
@@ -218,7 +202,9 @@ export function ModelsSection({
         >
           {summary}
         </span>
-        <span className="fm-subs-chevron">{chevron}</span>
+        <span className="fm-subs-chevron">
+          <PanelExpandChevron collapsed={!open} />
+        </span>
       </button>
       <div
         className="fm-subs-disclose-body"

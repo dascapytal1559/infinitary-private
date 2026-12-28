@@ -2,6 +2,7 @@ import type React from "react";
 import { useState } from "react";
 import { useInPlaceReveal } from "../reveals";
 import { MicroLabel } from "./MicroLabel";
+import { PanelExpandChevron } from "./PanelExpandChevron";
 
 export type DisclosureProps = {
   label: React.ReactNode;
@@ -16,27 +17,11 @@ export type DisclosureProps = {
   style?: React.CSSProperties;
 };
 
-const caret = (
-  <svg
-    width="12"
-    height="12"
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth={1.5}
-    strokeLinecap="round"
-    strokeLinejoin="round"
-    aria-hidden="true"
-  >
-    <path d="m9 18 6-6-6-6" />
-  </svg>
-);
-
 /**
  * A region that shows only its count until it is asked for (design skill
  * `components/now/NowPanel`: "everything richer hides behind a click"). The
- * header is a micro label, the count is mono, and the caret turns a quarter
- * on open. The body reveals in place; closing unmounts immediately.
+ * header is a micro label, the count is mono, and it ends in the expand
+ * mark. The body reveals in place; closing unmounts immediately.
  */
 export function Disclosure({
   label,
@@ -80,16 +65,8 @@ export function Disclosure({
         }}
       >
         <MicroLabel count={count}>{label}</MicroLabel>
-        <span
-          style={{
-            marginInlineStart: "auto",
-            display: "inline-flex",
-            color: "var(--fg-3)",
-            transform: isOpen ? "rotate(90deg)" : "none",
-            transition: "transform var(--dur-fast) var(--ease-out)",
-          }}
-        >
-          {caret}
+        <span style={{ marginInlineStart: "auto", display: "inline-flex" }}>
+          <PanelExpandChevron collapsed={!isOpen} />
         </span>
       </button>
       {isOpen && (
