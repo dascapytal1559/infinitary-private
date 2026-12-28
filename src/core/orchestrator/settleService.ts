@@ -1291,7 +1291,10 @@ export class SettleService {
           ...(story ? { story } : {}),
         };
         for (;;) {
-          const waited = await lease.waitForTurnEnd(intent);
+          // Going round again, what `renewWaiting` saved meanwhile is the intent to keep.
+          const waited = await lease.waitForTurnEnd(
+            this.host.tasks.get(taskId)?.pendingSettle ?? intent,
+          );
           if (!waited.ended)
             return {
               ok: false,

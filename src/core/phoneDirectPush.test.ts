@@ -740,11 +740,20 @@ describe("the home's notifiers", () => {
   function homeNotifiers(
     phone: PhonePushRegistration,
     sent: ApnsRequest[],
-    { keyKept = true, someoneHere = new SomeoneHere() } = {},
+    {
+      keyKept = true,
+      someoneHere = new SomeoneHere(),
+      browsers,
+    }: {
+      keyKept?: boolean;
+      someoneHere?: SomeoneHere;
+      browsers?: Parameters<typeof cardNotifiers>[0]["browsers"];
+    } = {},
   ) {
     return cardNotifiers({
       notifications: { supported: () => false, focused: () => false, show: () => {} },
       someoneHere,
+      ...(browsers ? { browsers } : {}),
       switchedOn: () => true,
       appleKey: {
         has: () => keyKept,
@@ -779,6 +788,25 @@ describe("the home's notifiers", () => {
   it("send the fork's phone its push through the key while the key is kept", async () => {
     const { sent, phone } = await homeWith(true);
     expect(sent).toEqual([phone.token]);
+  });
+
+  // docs/browser-door.md, "Notifications": a paired browser hears the moments a phone hears, the
+  // urgent card that does not wait for the captain to leave the computer among them.
+  it("send a paired browser a priority card at once, while someone is at the computer", () => {
+    const heard: string[] = [];
+    const someoneHere = new SomeoneHere();
+    someoneHere.own(true);
+    const notifier = homeNotifiers(forkPhone(), [], {
+      someoneHere,
+      browsers: {
+        any: () => true,
+        send: (notice) => void heard.push(notice.cardId),
+        observe: () => {},
+      },
+    });
+    notifier.observe([]);
+    notifier.observe([priorityCard]);
+    expect(heard).toEqual([priorityCard.id]);
   });
 
   // The captain's pick on HOS-68's plan: "Alert me for secret approvals too", as approvals can be given on the phone.

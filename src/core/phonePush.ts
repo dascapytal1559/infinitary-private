@@ -697,7 +697,9 @@ export function cardNotifiers(options: {
     show: (notice) => {
       if (!goesAtOnce(notice)) return hold.offer(notice);
       hold.forget(notice.cardId);
-      pushes.send(notice);
+      const said = named(notice);
+      pushes.send(said);
+      browsers?.send(said);
     },
     ...(facts ? { facts } : {}),
   });

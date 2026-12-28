@@ -53,7 +53,13 @@ export async function hydratePreferences(): Promise<void> {
     // No core to ask, or an older one: the defaults above are the answer,
     // and this never rejects, because the first render waits on it.
   }
-  followPhoneLayout(useShellStore.getState().setStackOnly);
+  followPhoneLayout((phone) => {
+    const shell = useShellStore.getState();
+    shell.setStackOnly(phone);
+    // Settings is a view only in the phone layout: a page widened past it writes the view
+    // again, for `settingsDoor` to make the card.
+    if (!phone && shell.view === "settings") shell.setView("settings");
+  });
   applyPreferences(preferences);
   try {
     window.infinitary.settings.onPreferences(applyPreferences);
