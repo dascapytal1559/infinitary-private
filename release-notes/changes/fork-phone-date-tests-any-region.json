@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "fork-phone-date-tests-any-region",
+      "reason": "Test code only, nothing a person sees: two tests of the iPhone's queued task waits take their dates in the Mac's own region instead of US English, so the local phone check passes on a Mac set to another region."
+    }
+  ]
+}
