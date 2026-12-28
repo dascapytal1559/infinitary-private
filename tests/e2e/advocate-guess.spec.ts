@@ -1,12 +1,19 @@
-import { randomUUID } from "node:crypto";
 import { expect, type Page, test } from "@playwright/test";
-import { CardStore } from "../../src/core/storage/cardStore";
-import { openDatabase } from "../../src/core/storage/db";
-import { scratchDir } from "../helpers/scratchDirs";
 import { type WrittenMark, writeMarks } from "./advocateFixtures";
+import { waitForFirstmateIdle } from "./crew";
 import { bodyIn, cardBody } from "./frames";
+import { askFirstmate } from "./lastTurn";
 import { launchApp } from "./launch";
+import { sinceLastUser } from "./providerRequest";
 import { readSavedData } from "./savedData";
+import {
+  advocateGuess,
+  GUESSED_CARD_ID,
+  GUESSED_CARD_LEADS,
+  GUESSED_CARD_PROMPT,
+  GUESSED_CARD_READ_PROMPT,
+  GUESSED_CARD_TITLE,
+} from "./scenarios/advocateGuess";
 import { settingRow, settingsGone } from "./settings";
 import { expectNoCard, showCard, shownEntry, stageAtRest } from "./stack";
 
@@ -15,26 +22,12 @@ import { expectNoCard, showCard, shownEntry, stageAtRest } from "./stack";
  * plan asks: one switch in Settings → Appearance that the guessing program reads too, a mark on the
  * guessed choices of the exact version shown, nothing from a bad file, nothing moved by a guess
  * that lands late, and an answer that stays the captain's alone.
- * - Data: a first mate's card, the marks file as the program that guesses replaces it, and the
- *   scripted first mate that reads the answer.
+ * - Data: a card the scripted first mate puts up, rewrites and reads back once answered, and the
+ *   marks file as the program that guesses replaces it.
  * - Completion signals: the marks drawn on the card, the settings row an outside reader finds in
  *   the database file, the provider's request with the answer, and the past card.
  * - Platform prerequisites and shared resources: none; the test owns its data folder.
  */
-
-const CARD_ID = "card-search-release";
-const TITLE = "Plan the search page's first release";
-const BODY = `<fieldset><legend>What does the first release search?</legend>
-  <label><input type="radio" name="scope" value="titles" data-inf-current required> Titles only</label>
-  <label><input type="radio" name="scope" value="both" data-inf-recommended required> Titles and the whole text of every page, with its headings first</label>
-  <label><input type="radio" name="scope" value="other" data-inf-write-in required> Something else</label></fieldset>
-  <fieldset><legend>How are results ranked?</legend>
-  <label><input type="radio" name="rank" value="words" data-inf-current required> By matching words</label>
-  <label><input type="radio" name="rank" value="recent" data-inf-recommended required> Newest first</label>
-  <label><input type="radio" name="rank" value="other" data-inf-write-in required> Something else</label>
-  <table data-inf-tradeoff><tr><td></td><th>Useful first result</th><th>Easy to explain</th></tr>
-  <tr data-inf-option="words"><td>By words</td><td data-inf-level="high">On topic</td><td data-inf-level="high">One rule</td></tr>
-  <tr data-inf-option="recent"><td>Newest</td><td data-inf-level="low">Off topic</td><td data-inf-level="high">One rule</td></tr></table></fieldset>`;
 
 /** The settings row as a program outside the app reads it. */
 function savedSwitch(userDataDir: string): unknown {
@@ -58,26 +51,8 @@ async function turnSwitch(page: Page, on: boolean): Promise<void> {
 }
 
 test("the advocate's guess shows behind its switch, on the version it was made for, and never answers", async () => {
-  const userDataDir = scratchDir("infinitary-advocate-guess-");
-  const db = openDatabase(userDataDir);
-  new CardStore(db).upsert({
-    id: CARD_ID,
-    title: TITLE,
-    author: "firstmate",
-    priority: 50,
-    meta: "firstmate",
-    status: "ready",
-    createdAt: Date.now(),
-    actions: [
-      { id: "later", label: "Not now", variant: "secondary" },
-      { id: "go", label: "Approve and build", default: true, variant: "primary" },
-    ],
-    body: BODY,
-  });
-  db.close();
-
   const mark = (offer_id: string, change: Partial<WrittenMark> = {}): WrittenMark => ({
-    card_id: CARD_ID,
+    card_id: GUESSED_CARD_ID,
     offer_id,
     percent: 86,
     not_sure: false,
@@ -88,19 +63,23 @@ test("the advocate's guess shows behind its switch, on the version it was made f
     action: "go",
     ...change,
   });
-  const launched = await launchApp({ userDataDir, withMockProvider: true });
-  const { page, mockProvider } = launched;
-  try {
-    await showCard(page, TITLE);
-    // A card gets its version when the app first offers it, so no mark can be written before launch.
-    const shown = await page.evaluate(
+  const launched = await launchApp({ withMockProvider: true, scenarios: [advocateGuess] });
+  const { page, mockProvider, userDataDir } = launched;
+  const put = async (version: keyof typeof GUESSED_CARD_LEADS) => {
+    await askFirstmate(page, `${GUESSED_CARD_PROMPT}${version}`);
+    await showCard(page, GUESSED_CARD_TITLE);
+    await expect(frame.getByText(GUESSED_CARD_LEADS[version], { exact: true })).toBeVisible();
+    const offerId = await page.evaluate(
       async (id) => (await window.infinitary.cards.list()).find((card) => card.id === id)?.offerId,
-      CARD_ID,
+      GUESSED_CARD_ID,
     );
-    if (!shown) throw new Error("The card has no version");
-    const older = randomUUID();
-    writeMarks(userDataDir, [mark(older), mark(shown)]);
-    const frame = cardBody(page, TITLE);
+    if (!offerId) throw new Error("The card has no version");
+    return offerId;
+  };
+  const frame = cardBody(page, GUESSED_CARD_TITLE);
+  try {
+    const older = await put(1);
+    writeMarks(userDataDir, [mark(older)]);
     const inRows = frame.locator("label [data-inf-advocate]");
     const onChart = frame.locator("[data-inf-tradeoff-pick] [data-inf-advocate]");
     const rooms = frame.locator("[data-inf-advocate-room]");
@@ -120,12 +99,15 @@ test("the advocate's guess shows behind its switch, on the version it was made f
     await expect(onChart).toHaveCount(1);
     await expect(onButton).toHaveAttribute("title", "Your advocate's guess");
 
-    // A file with nothing for this version, or one it cannot read, draws nothing.
-    writeMarks(userDataDir, [mark(older)]);
+    // The first mate rewrites the card: the guess was made for the version before, so it goes.
+    const shown = await put(2);
+    expect(shown).not.toBe(older);
+    await expect(rooms.first()).toBeAttached();
     await expect(inRows).toHaveCount(0);
     await expect(onButton).toHaveCount(0);
-    writeMarks(userDataDir, [mark(shown)]);
+    writeMarks(userDataDir, [mark(older), mark(shown)]);
     await expect(inRows).toHaveCount(2);
+    // A file it cannot read draws nothing.
     writeMarks(userDataDir, {
       text: JSON.stringify({ version: 1, marks: [mark(shown)] }).slice(0, 90),
     });
@@ -162,15 +144,28 @@ test("the advocate's guess shows behind its switch, on the version it was made f
         input.click();
       });
     await shownEntry(page).locator("button", { hasText: "Approve and build" }).click();
-    await expectNoCard(page, TITLE);
-    const served = () => (mockProvider?.requestBodies() ?? []).join("\n");
-    await expect.poll(served, { timeout: 30_000 }).toContain("Titles only");
-    expect(served()).toContain("By matching words");
-    expect(served()).not.toMatch(/advocate's guess|52%/i);
+    await expectNoCard(page, GUESSED_CARD_TITLE);
+    const served = () => mockProvider?.requestBodies() ?? [];
+    const answer = () =>
+      served()
+        .map((body) => body.slice(body.lastIndexOf('chose \\"Approve and build\\"')))
+        .find((tail) => tail.startsWith("chose")) ?? "";
+    await expect.poll(answer, { timeout: 30_000 }).toContain("Titles only");
+    expect(answer()).toContain("By matching words");
+    // The first mate reads the answered card back, and finds no guess there either.
+    await waitForFirstmateIdle(page);
+    await askFirstmate(page, GUESSED_CARD_READ_PROMPT);
+    const read = served()
+      .map(sinceLastUser)
+      .filter(({ user }) => user.includes(GUESSED_CARD_READ_PROMPT))
+      .flatMap(({ results }) => results)
+      .join("\n");
+    expect(read).toContain("Titles only");
+    expect(served().join("\n")).not.toMatch(/advocate's guess|52%/i);
 
     // Among past cards the mark stays beside the choice made, until the switch goes off.
-    await page.evaluate((id) => window.infinitary.cards.showPast(id), CARD_ID);
-    const past = page.locator(`[data-past-card="${CARD_ID}"]`);
+    await page.evaluate((id) => window.infinitary.cards.showPast(id), GUESSED_CARD_ID);
+    const past = page.locator(`[data-past-card="${GUESSED_CARD_ID}"]`);
     await expect(past).toBeVisible();
     await expect(bodyIn(past).locator('input[value="titles"]')).toBeChecked();
     const pastMark = bodyIn(past).locator('label:has(input[value="both"]) [data-inf-advocate]');
