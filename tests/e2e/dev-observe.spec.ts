@@ -96,6 +96,13 @@ test("tells the main session and every crewmate apart, then opens the settled ta
     await expect(crew).toContainText("Crew");
     await expect(crew).toContainText(TITLE);
 
+    // The report's own turn pushes the captain's out of the drawn rows, so it
+    // is let in first: landing between two checks below, it would take a row
+    // the first had just found.
+    await expect(
+      frame.locator('[data-observe-detail] [data-observe-turn="op"]').filter({ hasText: TITLE }),
+    ).toBeVisible({ timeout: 30_000 });
+
     // Main is selected by default: the header names the kind, the transcript
     // holds the captain's own turn and the spawn.
     const detail = frame.locator("[data-observe-detail]");
