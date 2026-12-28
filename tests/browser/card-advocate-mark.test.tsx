@@ -210,8 +210,14 @@ test("a guess picks nothing, starts no draft and leaves the sent answer the capt
   await expect.poll(() => bridge.requests("inf:cards:act").length).toBe(1);
   const [cardId, actionId, , sent] = bridge.requests("inf:cards:act")[0] ?? [];
   expect([cardId, actionId]).toEqual([CARD_ID, "go"]);
-  const { answers } = sent as { answers: { name: string; values: string[] }[] };
-  expect(answers.find((answer) => answer.name === "scope")?.values).toEqual(["titles"]);
+  const { answers } = sent as {
+    answers: { name: string; values: string[]; labels?: string[] }[];
+  };
+  // Its words are the option's own: the room the switch keeps in every option adds none.
+  expect(answers.find((answer) => answer.name === "scope")).toMatchObject({
+    values: ["titles"],
+    labels: ["Titles only · Ready this week; words inside a page stay unfound."],
+  });
   expect(JSON.stringify(sent)).not.toMatch(/advocate|86/i);
 });
 
