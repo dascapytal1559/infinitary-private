@@ -21,6 +21,10 @@ import { hostEnv } from "./hostEnv";
  *   one starts a new thread; none is run twice.
  * - Programs are stopped by the thread, which alone knows whether one was
  *   already collected, so a stop never reaches a stranger's process number.
+ * - A program is born with a copy of every socket this process has open and
+ *   lets go of them as it starts, so a port closed on the main thread
+ *   meanwhile stays in use until then; whoever listens there again waits
+ *   with `programsStarted` (`connection/listenPastStarts.ts`).
  * - A program that talks both ways while it runs, or whose process number
  *   its caller needs at once, does not fit here and stays with its caller
  *   (docs/freeze-recorder.md, "Waiting to collect an ended program").
@@ -162,6 +166,7 @@ const { parentPort } = require("node:worker_threads");
 const running = programs(require("node:child_process").spawn, (end) => parentPort.postMessage(end));
 parentPort.on("message", (order) => {
   if (order.stop) running.stop(order.id);
+  else if (order.sayStarted) parentPort.postMessage({ id: order.id });
   else running.run(order);
 });
 `;
@@ -230,12 +235,26 @@ export class ProgramThread {
 
   start(program: Program): ProgramRun {
     const id = this.nextId++;
-    const ended = new Promise<ProgramEnd>((settle) => {
-      this.thread.postMessage({ ...program, env: { ...program.env }, id });
-      this.waiting.set(id, settle);
+    const ended = this.ask({ ...program, env: { ...program.env }, id });
+    return { ended, stop: () => this.thread.postMessage({ stop: true, id }) };
+  }
+
+  /**
+   * Resolves once every program handed over before this call has started or
+   * failed to, or the thread ended. The thread takes its messages in order,
+   * and its `spawn` returns only once the system runs the program (libuv's
+   * `uv_spawn` waits for the exec), so its answer comes after those starts.
+   */
+  async started(): Promise<void> {
+    await this.ask({ sayStarted: true, id: this.nextId++ });
+  }
+
+  private ask(order: Order | { sayStarted: true; id: number }): Promise<ProgramEnd> {
+    return new Promise((settle) => {
+      this.thread.postMessage(order);
+      this.waiting.set(order.id, settle);
       if (this.waiting.size === 1) this.thread.ref();
     });
-    return { ended, stop: () => this.thread.postMessage({ stop: true, id }) };
   }
 }
 
@@ -250,6 +269,14 @@ export function startProgram(program: Program): ProgramRun {
     current = started;
   }
   return current.start(program);
+}
+
+/**
+ * Resolves once every program handed to the programs' thread so far has
+ * started or failed to; undefined while no such thread runs.
+ */
+export function programsStarted(): Promise<void> | undefined {
+  return current?.started();
 }
 
 /**
