@@ -18,7 +18,8 @@ Without it there is no button or `inf:call:hold` request.
 During Hold, speech goes with up to 200 ms of lead-in, without the rest of the quiet between words or Mute's silent tail.
 Grok Voice at xAI echoes a change to its wait mid-turn but still takes the turn on the opening wait.
 On the first speech while holding or continuing after release, the call replays the untaken turn into a session opened with 2,500 ms of room for earlier quiet, detector tail and lead-in.
-The press alone never moves the session or interrupts a speaking voice.
+If a reply is due or playing, speech continues to the same session until the provider cuts the reply or it finishes.
+The microphone can pick up the voice itself, so local speech detection alone never interrupts a reply.
 The call times a fresh ordinary pause from release or the latest speech (500 ms at Standard, 1,000 ms at Longer), then supplies closing silence even on Mute.
 After the voice takes the turn, the next quiet moment or new speech moves back to a session with the ordinary wait.
 `QUIET_TURN_MS` and `TAKE_MS` do not settle a held turn.

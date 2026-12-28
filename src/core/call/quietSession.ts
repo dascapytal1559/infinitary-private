@@ -107,6 +107,8 @@ type Piece =
   | { kind: "card"; note: string | undefined; cards?: string }
   | { kind: "text"; text: string };
 
+const asksForReply = (piece: Piece) => piece.kind === "text" || ("speak" in piece && piece.speak);
+
 /**
  * Adds one side's words to what was said, joining a side's pieces into one
  * turn. A transcript's pieces carry their own spaces; whole sentences, as Nova
@@ -224,6 +226,9 @@ export async function openQuietVoice(input: {
    * now would lose the answer, and a realtime transcript can follow it.
    */
   let answerOwed = false;
+  // A note or spoken result can also have a reply on the way, with no
+  // microphone turn taken. Only a move to change the Hold wait needs this.
+  let replyPending = false;
   const endTurn = () => {
     turn = [];
     turnSpeaks = false;
@@ -237,6 +242,7 @@ export async function openQuietVoice(input: {
 
   const put = (to: VoiceSession | undefined, piece: Piece) => {
     if (!to) return;
+    if (asksForReply(piece)) replyPending = true;
     if (piece.kind === "audio")
       to.sendAudio(extended && piece.pcm === RELEASE_QUIET ? HELD_RELEASE_QUIET : piece.pcm);
     else if (piece.kind === "card") to.setCard(piece.note, piece.cards);
@@ -268,13 +274,21 @@ export async function openQuietVoice(input: {
         if (!live()) return;
         const now = Date.now();
         voiceUntil = Math.max(voiceUntil, now) + pcm.length / VOICE_BYTES_MS;
+        if (holding || heldTurn || extended) answerOwed = false;
         // A voice answering a turn that ended took it; one the person talks
         // over is still talking while their new turn starts.
         if (!holding && !heldTurn && now - spokeAt >= HOLD_MS) endTurn();
         events.audio(pcm);
       },
       cut: () => {
-        if (live()) events.cut();
+        if (!live()) return;
+        events.cut();
+        replyPending = false;
+        if (holding || heldTurn || extended) {
+          voiceUntil = 0;
+          answerOwed = false;
+          if (turnSpeaks) alignWait();
+        }
       },
       heard: (text, item) => {
         if (!live()) return;
@@ -323,7 +337,10 @@ export async function openQuietVoice(input: {
         if (!holding) flushWaiting();
       },
       provider: (event) => {
-        if (live()) events.provider?.(event);
+        if (!live()) return;
+        if (event.type === "response.created") replyPending = true;
+        if (event.type === "response.done") replyPending = false;
+        events.provider?.(event);
       },
       // A session that is closing still reports what it cost.
       usage: (usage) => events.usage(usage),
@@ -430,6 +447,7 @@ export async function openQuietVoice(input: {
     phase = "closed";
     closedAt = Date.now();
     answerOwed = false;
+    replyPending = false;
     session?.close();
     session = undefined;
     // Words a closed session wrote out but never completed are all it will
@@ -442,9 +460,20 @@ export async function openQuietVoice(input: {
     }
   };
 
+  // The detector can hear the voice itself. Keep sending to that voice
+  // until it cuts its own reply or finishes playing it, in either direction.
+  const alignWait = () => {
+    if (phase !== "open" || extended === heldTurn) return;
+    if (answerOwed || replyPending || voiceUntil > Date.now()) return;
+    sleep(turnSpeaks);
+    held = turn;
+    restyled = false;
+    reopen("move");
+  };
+
   const deliver = (piece: Piece) => {
     if (done) return;
-    if ((holding || heldTurn) && (piece.kind === "text" || ("speak" in piece && piece.speak))) {
+    if ((holding || heldTurn) && asksForReply(piece)) {
       waiting.push(piece);
       return;
     }
@@ -506,7 +535,8 @@ export async function openQuietVoice(input: {
     }
     if (limits.sessionMs === undefined && !ending && !restyled) return;
     const left = (limits.sessionMs ?? Number.POSITIVE_INFINITY) - (now - openedAt);
-    const quietMoment = now - last >= MOMENT_MS && !turnSpeaks && !answerOwed;
+    const quietMoment =
+      now - last >= MOMENT_MS && !turnSpeaks && !answerOwed && !(extended && replyPending);
     if (
       ending ||
       left <= times.moveByMs ||
@@ -565,15 +595,7 @@ export async function openQuietVoice(input: {
         if (gated && !filtering) forward(pcm);
         if (speech) {
           if (holding || releaseAt !== undefined) heldTurn = true;
-          // Move only on speech: the button alone never interrupts an answer.
-          // Talking over an answer still cuts playback when the old socket goes.
-          if (phase === "open" && extended !== heldTurn && (filtering || extended)) {
-            if (voiceUntil > Date.now()) events.cut();
-            sleep(turnSpeaks);
-            held = turn;
-            restyled = false;
-            reopen("move");
-          }
+          if (filtering || extended) alignWait();
           if (filtering) {
             if (lead.length) forward(Buffer.concat(lead).subarray(-LEAD_BYTES));
             lead.length = 0;

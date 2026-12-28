@@ -49,6 +49,7 @@ async function call(longerWait = true, receive?: (pcm: Buffer, wait?: number) =>
     wait: number | undefined;
   }[] = [];
   const results: string[] = [];
+  const cuts: number[] = [];
   const ended: string[] = [];
   const attempts: number[] = [];
   let offline = false;
@@ -64,7 +65,9 @@ async function call(longerWait = true, receive?: (pcm: Buffer, wait?: number) =>
     },
     events: {
       audio() {},
-      cut() {},
+      cut() {
+        cuts.push(Date.now());
+      },
       heard() {},
       said() {},
       work() {},
@@ -117,6 +120,7 @@ async function call(longerWait = true, receive?: (pcm: Buffer, wait?: number) =>
     session,
     send,
     current,
+    cuts,
     results,
     ended,
     attempts,
@@ -458,6 +462,66 @@ describe("holding a spoken message", () => {
       session.close();
     }
   });
+
+  it.each(["before", "during"])(
+    "lets the provider decide whether a sound %s the reply to a held message interrupts it",
+    async (when) => {
+      const { session, send, current, cuts, audio } = await call();
+      try {
+        session.setHold?.(true);
+        await send(start);
+        session.setHold?.(false);
+        await vi.advanceTimersByTimeAsync(1_200);
+        const answering = current();
+        answering.events.taken?.("first");
+        if (when === "during") answering.events.audio(speech);
+        await send(continuation);
+        expect(cuts).toHaveLength(0);
+        expect(answering.closed).toBe(false);
+        expect(audio().includes(continuation)).toBe(true);
+        if (when === "before") answering.events.audio(speech);
+        answering.events.cut();
+        await vi.advanceTimersByTimeAsync(0);
+        expect(cuts).toHaveLength(1);
+        expect(answering.closed).toBe(true);
+        expect(current().wait).toBeUndefined();
+        expect(audio().equals(continuation)).toBe(true);
+      } finally {
+        session.close();
+      }
+    },
+  );
+
+  it.each(["requested", "starting", "playing"])(
+    "keeps a %s reply when Hold hears speech without a provider cut",
+    async (state) => {
+      const { session, send, current, cuts, audio } = await call();
+      try {
+        const answering = current();
+        if (state === "requested") session.tellEarlier("Is it ready?", "The build passed.", true);
+        else if (state === "starting") answering.events.provider?.({ type: "response.created" });
+        else answering.events.audio(speech);
+        session.setHold?.(true);
+        await send(start);
+        expect(cuts).toHaveLength(0);
+        expect(answering.closed).toBe(false);
+        expect(audio().equals(start)).toBe(true);
+        if (state !== "playing") answering.events.audio(speech);
+        answering.events.provider?.({ type: "response.done" });
+        await send(continuation);
+        expect(answering.closed).toBe(false);
+        expect(cuts).toHaveLength(0);
+        await vi.advanceTimersByTimeAsync(5_000);
+        await send(start);
+        expect(answering.closed).toBe(true);
+        expect(current().wait).toBeGreaterThan(1_500);
+        expect(audio().equals(Buffer.concat([start, continuation, start]))).toBe(true);
+        expect(cuts).toHaveLength(0);
+      } finally {
+        session.close();
+      }
+    },
+  );
 
   it("speaks a waiting answer after an empty hold without needing a voice turn", async () => {
     const { session, results, send } = await call();
