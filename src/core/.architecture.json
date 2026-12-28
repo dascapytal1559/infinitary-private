@@ -3650,6 +3650,11 @@
     },
     {
       "from": "update",
+      "to": "placed",
+      "why": "keeps this computer awake while it installs an update asked from afar"
+    },
+    {
+      "from": "update",
       "to": "session",
       "why": "reads which work a crewmate's own client runs"
     }

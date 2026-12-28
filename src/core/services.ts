@@ -150,7 +150,6 @@ import { HomeAdminSteps } from "./terminalStep/homeAdminSteps";
 import { startTerminalSteps } from "./terminalStep/startTerminalSteps";
 import { DEV_STARTER_SETTING, readStarterSession } from "./update/devStarter";
 import { startHomeUpdateChecker } from "./update/homeUpdateChecker";
-import { homeRestartWork } from "./update/restartWork";
 import { adoptBundledGit } from "./workspace/bundledGit";
 import { sshHostName } from "./workspace/sshHostName";
 
@@ -1154,13 +1153,10 @@ async function buildServices(
   supervisor.watch.startWatchdog(ticker, restClock.every);
   servePlacedToCrew({ placed, supervisor, workDevices, ticker, leftovers: leftoverPrograms });
   // Your devices and staying awake while the crew works, now that the supervisor holds the stack.
-  // The updater starts later, once the crew it saves is wired.
-  let restartUnderWay = () => false;
   const { awake, computers, deviceSetup, settingPress } = attachHomeCrewDevices({
     host,
     tasks,
     jobs,
-    updating: () => restartUnderWay(),
     supervisor,
     decisions,
     knowledge,
@@ -1249,19 +1245,18 @@ async function buildServices(
   const tagging = startTaskTagger({ ...decisionUses, broadcastEvent });
   const updateChecker = startHomeUpdateChecker({
     host,
-    supervisor,
     policy,
-    restartWork: homeRestartWork({
-      crew: supervisor.updates,
+    crew: {
+      supervisor,
       jobs,
       jobEnds,
+      // The first mate reads what this checker knows, so it starts just after it.
       firstmate: { isBusy: () => firstmate.isBusy() },
       secrets,
       tasks,
-      moved: awake.backgroundMoved,
-    }),
+      awake,
+    },
   });
-  restartUnderWay = () => updateChecker.toLatest?.underWay() === true;
   // The first mate's allowance line names every computer's accounts; the port is built after it.
   const firstmate = startHomeFirstmate({
     step,

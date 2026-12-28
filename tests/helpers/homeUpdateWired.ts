@@ -63,10 +63,10 @@ export function wiredHomeUpdates(
       },
       openExternal: async () => {},
     } as unknown as Parameters<typeof startHomeUpdateChecker>[0]["host"],
-    supervisor: { updates: {} } as unknown as Parameters<
-      typeof startHomeUpdateChecker
-    >[0]["supervisor"],
-    restartWork: { turns: () => [], cannotStop: () => [], atRisk: () => [] },
+    crew: {
+      supervisor: { updates: {} },
+      awake: { backgroundMoved: () => {}, followUpdate: () => {} },
+    } as unknown as Parameters<typeof startHomeUpdateChecker>[0]["crew"],
     policy: {
       current: (): ManagedPolicy => UNMANAGED,
       subscribe: () => () => {},
