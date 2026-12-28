@@ -3,6 +3,7 @@ import { shownEntry } from "../app/stack";
 import { useShellStore } from "../app/store";
 import {
   anyCallOn,
+  canHoldMessage,
   followSharedCall,
   showCallProblem,
   startCall,
@@ -98,13 +99,13 @@ function nameCardToHolder(): () => void {
 }
 
 /**
- * The dictation key in the panel during a call: a tap mutes or opens the
- * microphone and a hold while muted opens it until it comes up, as in the
- * window. The overlay has no dictation, so with no call the key does nothing.
+ * Right Option and the dictation key follow the same call rules as the window.
+ * The overlay has no dictation, so with no call the key does nothing.
  */
 function followCallKey(): () => void {
   const callKey = new CallKey(HOLD_MS);
   const keyOf = (event: KeyboardEvent) => {
+    if (event.code === "AltRight" && canHoldMessage()) return "AltRight";
     const dictation = useShellStore.getState().dictation;
     return dictation?.enabled === true && event.code === dictation.key ? dictation.key : null;
   };
@@ -116,7 +117,9 @@ function followCallKey(): () => void {
     }
     if (!anyCallOn()) return;
     event.preventDefault();
-    if (!event.repeat) callKey.down(dictationKeyHoldsShortcuts(key));
+    const message = key === "AltRight" && canHoldMessage();
+    if (message && (event.shiftKey || event.ctrlKey || event.metaKey)) return;
+    if (!event.repeat) callKey.down(dictationKeyHoldsShortcuts(key), message);
   };
   const up = (event: KeyboardEvent) => {
     if (!keyOf(event) || !callKey.pressed) return;

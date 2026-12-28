@@ -1443,6 +1443,7 @@
 "commandBrowserControlWords" = "bàn giao, tiếp quản, trả lại, trình duyệt";
 "commandBrowserPage" = "Đi tới trang trình duyệt";
 "commandBrowserPageWords" = "trang, trình duyệt, quay lại, tiêu điểm";
+"commandCallHold" = "Giữ hoặc thả tin nhắn của tôi trong cuộc gọi";
 "commandCallMute" = "Tắt hoặc bật tiếng của bạn trong cuộc gọi";
 "commandCallMuteWords" = "micro, im lặng, yên lặng, tắt tiếng, giọng nói";
 "commandCallToggle" = "Gọi thuyền phó hoặc kết thúc cuộc gọi";
@@ -4038,6 +4039,9 @@
 "phoneCallControls" = "Cuộc gọi với thuyền phó";
 "phoneCallDropped" = "Cuộc gọi bị ngắt.";
 "phoneCallEnd" = "Kết thúc cuộc gọi";
+"phoneCallHeldMuted" = "Đang giữ, tắt tiếng";
+"phoneCallHold" = "Giữ tin nhắn của tôi";
+"phoneCallHolding" = "Đang giữ";
 "phoneCallLeft" = "Cuộc gọi kết thúc khi bạn rời ứng dụng.";
 "phoneCallLevel" = "Mức âm lượng giọng nói trực tiếp";
 "phoneCallMicrophoneOff" = "Infinitary không thể dùng micro. Cho phép quyền Micrô cho Infinitary trong Cài đặt.";
@@ -4047,6 +4051,7 @@
 "phoneCallNotStarted" = "Không thể bắt đầu cuộc gọi.";
 "phoneCallOpenSettings" = "Mở Cài đặt";
 "phoneCallPlaceholder" = "Nói, hoặc nhập chữ";
+"phoneCallRelease" = "Thả tin nhắn của tôi";
 "phoneCallSpoken" = "Nói trong cuộc gọi";
 "phoneCallStart" = "Gọi thuyền phó";
 "phoneCallUnavailable" = "Đăng nhập hoặc khóa của mô hình giọng nói trực tiếp không còn nữa. Hãy kiểm tra trên %1$@, trong Cài đặt → Trí tuệ.";
@@ -5789,6 +5794,7 @@
 "refuseACardCoversTheProjects" = "Một thẻ đang che danh sách dự án";
 "refuseARecordingIsRunning" = "Đang ghi âm";
 "refuseBrowserTabCannotBeFound" = "Thẻ mục Trình duyệt hiển thị ảnh của một trang, nên không thể tìm từ trong đó";
+"refuseCallHold" = "Cuộc gọi này không hỗ trợ giữ tin nhắn";
 "refuseCallsAreNotInThisBuild" = "Cuộc gọi không có trong bản dựng này";
 "refuseCardIsComingUp" = "Thẻ đang được mở lên";
 "refuseCloseTheOpenDialogFirst" = "Hãy đóng hộp thoại đang mở trước";
@@ -10246,9 +10252,16 @@
 "uiCallConnecting" = "Đang kết nối…";
 "uiCallControls" = "Cuộc gọi với thuyền phó";
 "uiCallEnd" = "Kết thúc cuộc gọi";
+"uiCallHeldMuted" = "Đang giữ, tắt tiếng";
+"uiCallHold" = "Giữ tin nhắn của tôi";
+"uiCallHolding" = "Đang giữ";
+"uiCallHoldingHint" = "Đang giữ tin nhắn · nhấn lần nữa để tiếp tục";
+"uiCallHoldingMessage" = "Đang giữ tin nhắn";
+"uiCallHoldingMuted" = "Đang giữ tin nhắn, micrô đã tắt";
 "uiCallMute" = "Tắt tiếng";
 "uiCallMuted" = "Đã tắt tiếng";
 "uiCallMutedKey" = "Đã tắt tiếng · phím %1$@ phải mở micro";
+"uiCallRelease" = "Thả tin nhắn của tôi";
 "uiCallSpoken" = "Nói trong cuộc gọi";
 "uiCallStart" = "Gọi thuyền phó";
 "uiCallUnmute" = "Bật tiếng";

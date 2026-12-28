@@ -1974,6 +1974,7 @@
     <string name="commandBrowserControlWords">передать, взять, вернуть, браузер</string>
     <string name="commandBrowserPage">Перейти к странице в браузере</string>
     <string name="commandBrowserPageWords">страница, браузер, назад, фокус</string>
+    <string name="commandCallHold">Удержать или отпустить моё сообщение во время звонка</string>
     <string name="commandCallMute">Выключить или включить свой микрофон во время звонка</string>
     <string name="commandCallMuteWords">микрофон, без звука, тишина, тихо, голос</string>
     <string name="commandCallToggle">Позвонить старпому или завершить звонок</string>
@@ -4929,6 +4930,9 @@
     <string name="phoneCallControls">Звонок со старпомом</string>
     <string name="phoneCallDropped">Звонок прервался.</string>
     <string name="phoneCallEnd">Завершить звонок</string>
+    <string name="phoneCallHeldMuted">Удержание, без звука</string>
+    <string name="phoneCallHold">Удержать моё сообщение</string>
+    <string name="phoneCallHolding">Удержание</string>
     <string name="phoneCallLeft">Звонок завершился, когда вы вышли из приложения.</string>
     <string name="phoneCallLevel">Текущая громкость голоса</string>
     <string name="phoneCallMicrophoneOff">Infinitary не может использовать микрофон. В Настройках включите для Infinitary параметр «Микрофон».</string>
@@ -4938,6 +4942,7 @@
     <string name="phoneCallNotStarted">Не удалось начать звонок.</string>
     <string name="phoneCallOpenSettings">Открыть Настройки</string>
     <string name="phoneCallPlaceholder">Говорите или пишите</string>
+    <string name="phoneCallRelease">Отпустить моё сообщение</string>
     <string name="phoneCallSpoken">Сказано во время звонка</string>
     <string name="phoneCallStart">Позвонить старпому</string>
     <string name="phoneCallUnavailable">Вход или ключ модели живого голоса пропал. Проверьте на компьютере %1$s: Настройки → Интеллект.</string>
@@ -7220,6 +7225,7 @@
     <string name="refuseACardCoversTheProjects">Карточка закрывает проекты</string>
     <string name="refuseARecordingIsRunning">Идёт запись</string>
     <string name="refuseBrowserTabCannotBeFound">На вкладке «Браузер» показано изображение страницы, поэтому текст в ней не найти</string>
+    <string name="refuseCallHold">В этом звонке нельзя удержать сообщение</string>
     <string name="refuseCallsAreNotInThisBuild">Звонков нет в этой сборке</string>
     <string name="refuseCardIsComingUp">Карточка ещё появляется</string>
     <string name="refuseCloseTheOpenDialogFirst">Сначала закройте открытое диалоговое окно</string>
@@ -12481,9 +12487,16 @@
     <string name="uiCallConnecting">Соединение…</string>
     <string name="uiCallControls">Звонок со старпомом</string>
     <string name="uiCallEnd">Завершить звонок</string>
+    <string name="uiCallHeldMuted">Удержание, без звука</string>
+    <string name="uiCallHold">Удержать моё сообщение</string>
+    <string name="uiCallHolding">Удержание</string>
+    <string name="uiCallHoldingHint">Сообщение удерживается · нажмите ещё раз для продолжения</string>
+    <string name="uiCallHoldingMessage">Сообщение удерживается</string>
+    <string name="uiCallHoldingMuted">Сообщение удерживается, микрофон выключен</string>
     <string name="uiCallMute">Выключить микрофон</string>
     <string name="uiCallMuted">Микрофон выключен</string>
     <string name="uiCallMutedKey">Микрофон выключен · правый %1$s включает его</string>
+    <string name="uiCallRelease">Отпустить моё сообщение</string>
     <string name="uiCallSpoken">Сказано во время звонка</string>
     <string name="uiCallStart">Позвонить старпому</string>
     <string name="uiCallUnmute">Включить микрофон</string>

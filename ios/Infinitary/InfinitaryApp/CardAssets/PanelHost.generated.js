@@ -6970,6 +6970,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       keys: [{ key: "ArrowUp" }, { key: "p", ctrl: true }]
     }
   };
+  const CALL_HOLD_KEY = { key: "h", ctrl: true, shift: true };
   const KEYBOARD_COMMANDS = {
     // The window's own commands, in the order command search lists them.
     "commands.search": {
@@ -8220,8 +8221,17 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       },
       section: "calls"
     },
-    // Mute on a call (docs/live-voice.md, "Mute"): the dictation key is its
-    // everyday key, so it has no default key of its own.
+    "call.hold": {
+      get label() {
+        return m.commandCallHold();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "view",
+      keys: [CALL_HOLD_KEY],
+      section: "calls"
+    },
     "call.mute": {
       get label() {
         return m.commandCallMute();

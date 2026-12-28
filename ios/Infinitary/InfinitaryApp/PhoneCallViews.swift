@@ -44,29 +44,43 @@ private struct PhoneCallEnd: View {
     }
 }
 
-/// Filled while muted, and read as on, so its name stays Mute.
-private struct PhoneCallMute: View {
-    let call: PhoneCall
+private struct PhoneCallToggle: View {
+    let icon: String
+    let name: String
+    let selected: Bool
+    let press: () -> Void
     var body: some View {
-        Button { call.toggleMute() } label: {
-            Image(systemName: call.muted ? "mic.slash" : "mic").font(.system(size: 16, weight: .medium))
-                .foregroundStyle(call.muted ? PhoneTheme.text : PhoneTheme.secondary)
+        Button(action: press) {
+            Image(systemName: icon).font(.system(size: 16, weight: .medium))
+                .foregroundStyle(selected ? PhoneTheme.text : PhoneTheme.secondary)
                 .frame(width: 32, height: 32)
-                .background { if call.muted { Circle().fill(PhoneTheme.raised).overlay(Circle().strokeBorder(PhoneTheme.lineStrong)) } }
+                .background { if selected { Circle().fill(PhoneTheme.raised).overlay(Circle().strokeBorder(PhoneTheme.lineStrong)) } }
                 .frame(width: 44, height: 44).contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .accessibilityLabel(PhoneMessages.phoneCallMute())
-        .accessibilityAddTraits(call.muted ? [.isToggle, .isSelected] : .isToggle)
-        .accessibilityIdentifier("call-mute")
+        .accessibilityLabel(name)
+        .accessibilityAddTraits(selected ? [.isToggle, .isSelected] : .isToggle)
     }
 }
 
-/// Option-Command-C calls the first mate and ends the call, as `call.toggle` does on the Mac. Option-Command-U mutes it
-/// and is the phones' own key: the Mac mutes with its dictation key, and `call.mute` has none there. A SwiftUI shortcut on the message box's own buttons reaches the keyboard only while the
+private struct PhoneCallButtons: View {
+    let call: PhoneCall
+    var body: some View {
+        if call.canHold && call.stage == .live {
+            PhoneCallToggle(icon: "pause", name: PhoneMessages.phoneCallHold(), selected: call.holding, press: call.toggleHold)
+                .accessibilityHint(call.holding ? PhoneMessages.phoneCallRelease() : "")
+                .accessibilityIdentifier("call-hold")
+        }
+        PhoneCallToggle(icon: call.muted ? "mic.slash" : "mic", name: PhoneMessages.phoneCallMute(), selected: call.muted, press: call.toggleMute)
+            .accessibilityIdentifier("call-mute")
+    }
+}
+
+/// Option-Command-C starts and ends a call, Option-Command-U mutes and Control-Shift-H holds a message.
+/// A SwiftUI shortcut on the message box's own buttons reaches the keyboard only while the
 /// box holds focus, and repeats while held, which would hang up the call it just started; so these are UIKit key
 /// commands on the window's root view controller that never repeat (iOS 26 and later), as the pager's are
-/// (`PhonePagerKeys`). Both chords stay registered while the workspace shows, and a press that has nothing to do does
+/// (`PhonePagerKeys`). The chords stay registered while the workspace shows, and a press that has nothing to do does
 /// nothing: UIKit tells the event router of an app's chords at moments of its own, so one added as a call starts can
 /// stay unknown to the keyboard for the whole call.
 struct PhoneCallKeys: UIViewRepresentable {
@@ -87,9 +101,9 @@ struct PhoneCallKeys: UIViewRepresentable {
         private weak var owner: UIViewController?
         private var commands: [UIKeyCommand] = []
 
-        private static func command(_ title: String, _ input: String) -> UIKeyCommand {
+        private static func command(_ title: String, _ input: String, _ flags: UIKeyModifierFlags = [.command, .alternate]) -> UIKeyCommand {
             let command = UIKeyCommand(title: title, action: #selector(UIApplication.infinitaryCall(_:)), input: input,
-                                       modifierFlags: [.command, .alternate])
+                                       modifierFlags: flags)
             if #available(iOS 26, *) { command.repeatBehavior = .nonRepeatable }
             return command
         }
@@ -97,7 +111,8 @@ struct PhoneCallKeys: UIViewRepresentable {
         /// The keyboard's own list of shortcuts names what Option-Command-C does now.
         func offer(on: Bool) {
             let now = [Self.command(on ? PhoneMessages.phoneCallEnd() : PhoneMessages.phoneCallStart(), "c"),
-                       Self.command(PhoneMessages.phoneCallMute(), "u")]
+                       Self.command(PhoneMessages.phoneCallMute(), "u"),
+                       Self.command(PhoneMessages.phoneCallHold(), "h", [.control, .shift])]
             guard now.map(\.title) != commands.map(\.title) else { return }
             if let owner { commands.forEach(owner.removeKeyCommand); now.forEach(owner.addKeyCommand) }
             commands = now
@@ -111,7 +126,8 @@ struct PhoneCallKeys: UIViewRepresentable {
         }
         fileprivate func press(_ command: UIKeyCommand) {
             guard let call else { return }
-            if command.input == "u" { call.toggleMute() }
+            if command.input == "h" { call.toggleHold() }
+            else if command.input == "u" { call.toggleMute() }
             else if call.on { call.hangUp() }
             // A sheet over the message box keeps a call from starting behind it.
             else if owner?.presentedViewController == nil { start?() }
@@ -229,7 +245,7 @@ private struct PhoneCallWave: View {
     }
 }
 
-/// The row the message box grows by during a call: End, who speaks, the time and Mute.
+/// The row the message box grows by during a call: End, who speaks, the time, optional Hold and Mute.
 struct PhoneCallRow: View {
     let call: PhoneCall
     var body: some View {
@@ -237,11 +253,20 @@ struct PhoneCallRow: View {
             PhoneCallEnd(call: call)
             Group {
                 if call.stage == .connecting { words(PhoneMessages.phoneCallConnecting()) }
+                else if call.holding {
+                    if call.muted { words(PhoneMessages.phoneCallHeldMuted()) }
+                    else {
+                        HStack(spacing: PhoneTheme.space2) {
+                            PhoneCallWave(call: call).frame(width: 28)
+                            words(PhoneMessages.phoneCallHolding())
+                        }
+                    }
+                }
                 else if call.muted { words(PhoneMessages.phoneCallMuted()) }
                 else { PhoneCallWave(call: call) }
             }.frame(maxWidth: .infinity, alignment: .leading)
             PhoneCallTimer(call: call).padding(.leading, 4)
-            PhoneCallMute(call: call)
+            PhoneCallButtons(call: call)
         }
         .padding(.horizontal, 3).frame(height: 44)
         .accessibilityElement(children: .contain).accessibilityLabel(PhoneMessages.phoneCallControls())
@@ -268,7 +293,7 @@ struct PhoneCallChip: View {
                 .frame(width: 8, height: 8).accessibilityHidden(true)
             PhoneCallTimer(call: call)
             if let word { Text(word).font(PhoneFont.caption).foregroundStyle(PhoneTheme.secondary).lineLimit(1) } else { bars }
-            PhoneCallMute(call: call)
+            PhoneCallButtons(call: call)
             PhoneCallEnd(call: call).padding(.leading, -PhoneTheme.space2)
         }
         .padding(.leading, PhoneTheme.space4)
@@ -279,6 +304,7 @@ struct PhoneCallChip: View {
 
     private var word: String? {
         call.stage == .connecting ? PhoneMessages.phoneCallConnecting()
+            : call.holding ? (call.muted ? PhoneMessages.phoneCallHeldMuted() : PhoneMessages.phoneCallHolding())
             : call.working ? PhoneMessages.phoneComposerWorking() : call.muted ? PhoneMessages.phoneCallMuted() : nil
     }
 

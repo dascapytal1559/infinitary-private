@@ -60,7 +60,7 @@ import { disposableCustody } from "./disposableCustody";
 import { raiseAskedCard, raiseAskedOriginCards } from "./phoneAskedCards";
 import { phoneBackgroundWaits } from "./phoneBackgroundWaits";
 import { phoneBigHome } from "./phoneBigHome";
-import { BEFORE_CALLS, callAsks, startPhoneCall } from "./phoneCall";
+import { callAsks, olderCallHome, startPhoneCall } from "./phoneCall";
 import { keepHarbourCardFiles } from "./phoneCardFiles";
 import { phoneCardReadControls } from "./phoneCardReads";
 import { carriedHeard, raiseCarriedCard, showCarriedPast } from "./phoneCarried";
@@ -1821,10 +1821,10 @@ export async function startPhoneHome(
         case "POST carried-past":
           result = await showCarriedPast(core, cardIDs.carried);
           break;
-        // A computer from before both changes: this build's home whose welcome leaves choice-attachments and calls out.
+        case "POST call-before-hold":
         case "POST carried-older-home":
           await connection.close();
-          connection = connect(PROTOCOL_VERSION, true, undefined, BEFORE_CALLS);
+          connection = connect(PROTOCOL_VERSION, true, undefined, olderCallHome(command));
           await connection.settled();
           result = { ok: true };
           break;

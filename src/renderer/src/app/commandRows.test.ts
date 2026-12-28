@@ -57,7 +57,7 @@ describe("command search's list", () => {
       commandRows("call", () => null, DEFAULT_BINDINGS, { calls })
         .map((row) => row.id)
         .filter((id) => id.startsWith("call."));
-    expect(ids(true)).toEqual(["call.toggle", "call.mute"]);
+    expect(ids(true)).toEqual(["call.toggle", "call.hold", "call.mute"]);
     expect(ids(false)).toEqual([]);
   });
 

@@ -1886,6 +1886,7 @@
     <string name="commandBrowserControlWords">devolver, tomar, control, navegador</string>
     <string name="commandBrowserPage">Ir a la página del navegador</string>
     <string name="commandBrowserPageWords">página, navegador, volver, foco</string>
+    <string name="commandCallHold">Retener o soltar mi mensaje en una llamada</string>
     <string name="commandCallMute">Silenciar o reactivar tu micrófono en una llamada</string>
     <string name="commandCallMuteWords">micrófono, silencio, callar, mudo, voz</string>
     <string name="commandCallToggle">Llamar a tu primer oficial o colgar</string>
@@ -4781,6 +4782,9 @@
     <string name="phoneCallControls">Llamada con tu primer oficial</string>
     <string name="phoneCallDropped">La llamada se cortó.</string>
     <string name="phoneCallEnd">Colgar</string>
+    <string name="phoneCallHeldMuted">Retenido, sin sonido</string>
+    <string name="phoneCallHold">Retener mi mensaje</string>
+    <string name="phoneCallHolding">Retenido</string>
     <string name="phoneCallLeft">La llamada terminó cuando saliste de la app.</string>
     <string name="phoneCallLevel">Nivel de voz en directo</string>
     <string name="phoneCallMicrophoneOff">Infinitary no puede usar el micrófono. Permite Micrófono para Infinitary en Ajustes.</string>
@@ -4790,6 +4794,7 @@
     <string name="phoneCallNotStarted">La llamada no pudo empezar.</string>
     <string name="phoneCallOpenSettings">Abrir Ajustes</string>
     <string name="phoneCallPlaceholder">Habla o escribe</string>
+    <string name="phoneCallRelease">Soltar mi mensaje</string>
     <string name="phoneCallSpoken">Dicho en una llamada</string>
     <string name="phoneCallStart">Llamar a tu primer oficial</string>
     <string name="phoneCallUnavailable">El inicio de sesión o la clave del modelo de voz en vivo ya no está. Revísalo en %1$s, en Configuración → Inteligencia.</string>
@@ -6982,6 +6987,7 @@
     <string name="refuseACardCoversTheProjects">Una tarjeta tapa los proyectos</string>
     <string name="refuseARecordingIsRunning">Hay una grabación en curso</string>
     <string name="refuseBrowserTabCannotBeFound">La pestaña Navegador muestra una imagen de una página, así que sus palabras no se pueden buscar</string>
+    <string name="refuseCallHold">Esta llamada no permite retener mensajes</string>
     <string name="refuseCallsAreNotInThisBuild">Las llamadas no están en esta compilación</string>
     <string name="refuseCardIsComingUp">La tarjeta aún está apareciendo</string>
     <string name="refuseCloseTheOpenDialogFirst">Primero cierra el cuadro de diálogo abierto</string>
@@ -12109,9 +12115,16 @@
     <string name="uiCallConnecting">Conectando…</string>
     <string name="uiCallControls">Llamada con tu primer oficial</string>
     <string name="uiCallEnd">Colgar</string>
+    <string name="uiCallHeldMuted">Retenido, sin sonido</string>
+    <string name="uiCallHold">Retener mi mensaje</string>
+    <string name="uiCallHolding">Retenido</string>
+    <string name="uiCallHoldingHint">Mensaje retenido · vuelve a pulsar para continuar</string>
+    <string name="uiCallHoldingMessage">Mensaje retenido</string>
+    <string name="uiCallHoldingMuted">Mensaje retenido, micrófono silenciado</string>
     <string name="uiCallMute">Silenciar</string>
     <string name="uiCallMuted">Silenciado</string>
     <string name="uiCallMutedKey">Silenciado · %1$s derecha abre el micrófono</string>
+    <string name="uiCallRelease">Soltar mi mensaje</string>
     <string name="uiCallSpoken">Dicho en una llamada</string>
     <string name="uiCallStart">Llamar a tu primer oficial</string>
     <string name="uiCallUnmute">Dejar de silenciar</string>

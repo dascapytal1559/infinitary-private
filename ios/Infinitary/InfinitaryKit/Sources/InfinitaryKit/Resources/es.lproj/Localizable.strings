@@ -1443,6 +1443,7 @@
 "commandBrowserControlWords" = "devolver, tomar, control, navegador";
 "commandBrowserPage" = "Ir a la página del navegador";
 "commandBrowserPageWords" = "página, navegador, volver, foco";
+"commandCallHold" = "Retener o soltar mi mensaje en una llamada";
 "commandCallMute" = "Silenciar o reactivar tu micrófono en una llamada";
 "commandCallMuteWords" = "micrófono, silencio, callar, mudo, voz";
 "commandCallToggle" = "Llamar a tu primer oficial o colgar";
@@ -4038,6 +4039,9 @@
 "phoneCallControls" = "Llamada con tu primer oficial";
 "phoneCallDropped" = "La llamada se cortó.";
 "phoneCallEnd" = "Colgar";
+"phoneCallHeldMuted" = "Retenido, sin sonido";
+"phoneCallHold" = "Retener mi mensaje";
+"phoneCallHolding" = "Retenido";
 "phoneCallLeft" = "La llamada terminó cuando saliste de la app.";
 "phoneCallLevel" = "Nivel de voz en directo";
 "phoneCallMicrophoneOff" = "Infinitary no puede usar el micrófono. Permite Micrófono para Infinitary en Ajustes.";
@@ -4047,6 +4051,7 @@
 "phoneCallNotStarted" = "La llamada no pudo empezar.";
 "phoneCallOpenSettings" = "Abrir Ajustes";
 "phoneCallPlaceholder" = "Habla o escribe";
+"phoneCallRelease" = "Soltar mi mensaje";
 "phoneCallSpoken" = "Dicho en una llamada";
 "phoneCallStart" = "Llamar a tu primer oficial";
 "phoneCallUnavailable" = "El inicio de sesión o la clave del modelo de voz en vivo ya no está. Revísalo en %1$@, en Configuración → Inteligencia.";
@@ -5789,6 +5794,7 @@
 "refuseACardCoversTheProjects" = "Una tarjeta tapa los proyectos";
 "refuseARecordingIsRunning" = "Hay una grabación en curso";
 "refuseBrowserTabCannotBeFound" = "La pestaña Navegador muestra una imagen de una página, así que sus palabras no se pueden buscar";
+"refuseCallHold" = "Esta llamada no permite retener mensajes";
 "refuseCallsAreNotInThisBuild" = "Las llamadas no están en esta compilación";
 "refuseCardIsComingUp" = "La tarjeta aún está apareciendo";
 "refuseCloseTheOpenDialogFirst" = "Primero cierra el cuadro de diálogo abierto";
@@ -10246,9 +10252,16 @@
 "uiCallConnecting" = "Conectando…";
 "uiCallControls" = "Llamada con tu primer oficial";
 "uiCallEnd" = "Colgar";
+"uiCallHeldMuted" = "Retenido, sin sonido";
+"uiCallHold" = "Retener mi mensaje";
+"uiCallHolding" = "Retenido";
+"uiCallHoldingHint" = "Mensaje retenido · vuelve a pulsar para continuar";
+"uiCallHoldingMessage" = "Mensaje retenido";
+"uiCallHoldingMuted" = "Mensaje retenido, micrófono silenciado";
 "uiCallMute" = "Silenciar";
 "uiCallMuted" = "Silenciado";
 "uiCallMutedKey" = "Silenciado · %1$@ derecha abre el micrófono";
+"uiCallRelease" = "Soltar mi mensaje";
 "uiCallSpoken" = "Dicho en una llamada";
 "uiCallStart" = "Llamar a tu primer oficial";
 "uiCallUnmute" = "Dejar de silenciar";

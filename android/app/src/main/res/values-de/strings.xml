@@ -1798,6 +1798,7 @@
     <string name="commandBrowserControlWords">übergeben, übernehmen, zurückgeben, Browser</string>
     <string name="commandBrowserPage">Zur Browserseite wechseln</string>
     <string name="commandBrowserPageWords">Seite, Browser, zurück, Fokus</string>
+    <string name="commandCallHold">Meine Nachricht im Anruf zurückhalten oder freigeben</string>
     <string name="commandCallMute">Dich in einem Anruf stummschalten oder wieder hörbar machen</string>
     <string name="commandCallMuteWords">Mikrofon, stumm, Stille, leise, Stimme</string>
     <string name="commandCallToggle">Deinen ersten Offizier anrufen oder den Anruf beenden</string>
@@ -4633,6 +4634,9 @@
     <string name="phoneCallControls">Anruf mit deinem ersten Offizier</string>
     <string name="phoneCallDropped">Der Anruf wurde unterbrochen.</string>
     <string name="phoneCallEnd">Anruf beenden</string>
+    <string name="phoneCallHeldMuted">Zurückgehalten, stumm</string>
+    <string name="phoneCallHold">Meine Nachricht zurückhalten</string>
+    <string name="phoneCallHolding">Zurückgehalten</string>
     <string name="phoneCallLeft">Der Anruf endete, als du die App verlassen hast.</string>
     <string name="phoneCallLevel">Aktueller Sprachpegel</string>
     <string name="phoneCallMicrophoneOff">Infinitary kann das Mikrofon nicht nutzen. Erlaube „Mikrofon“ für Infinitary in den Einstellungen.</string>
@@ -4642,6 +4646,7 @@
     <string name="phoneCallNotStarted">Der Anruf konnte nicht starten.</string>
     <string name="phoneCallOpenSettings">Einstellungen öffnen</string>
     <string name="phoneCallPlaceholder">Sprich oder tipp</string>
+    <string name="phoneCallRelease">Meine Nachricht freigeben</string>
     <string name="phoneCallSpoken">In einem Anruf gesagt</string>
     <string name="phoneCallStart">Deinen ersten Offizier anrufen</string>
     <string name="phoneCallUnavailable">Die Anmeldung oder der Schlüssel des Live-Sprachmodells ist weg. Prüf das auf %1$s unter Einstellungen → Intelligenz.</string>
@@ -6744,6 +6749,7 @@
     <string name="refuseACardCoversTheProjects">Eine Karte verdeckt die Projekte</string>
     <string name="refuseARecordingIsRunning">Eine Aufnahme läuft</string>
     <string name="refuseBrowserTabCannotBeFound">Der Tab „Browser“ zeigt ein Bild einer Seite, darum lassen sich seine Wörter nicht finden</string>
+    <string name="refuseCallHold">Bei diesem Anruf kannst du keine Nachricht zurückhalten</string>
     <string name="refuseCallsAreNotInThisBuild">Anrufe sind in diesem Build nicht enthalten</string>
     <string name="refuseCardIsComingUp">Die Karte wird noch eingeblendet</string>
     <string name="refuseCloseTheOpenDialogFirst">Schließ zuerst den offenen Dialog</string>
@@ -11737,9 +11743,16 @@
     <string name="uiCallConnecting">Verbindet …</string>
     <string name="uiCallControls">Anruf mit deinem ersten Offizier</string>
     <string name="uiCallEnd">Anruf beenden</string>
+    <string name="uiCallHeldMuted">Zurückgehalten, stumm</string>
+    <string name="uiCallHold">Meine Nachricht zurückhalten</string>
+    <string name="uiCallHolding">Zurückgehalten</string>
+    <string name="uiCallHoldingHint">Nachricht zurückgehalten · zum Fortfahren erneut drücken</string>
+    <string name="uiCallHoldingMessage">Nachricht zurückgehalten</string>
+    <string name="uiCallHoldingMuted">Nachricht zurückgehalten, stumm</string>
     <string name="uiCallMute">Stummschalten</string>
     <string name="uiCallMuted">Stumm</string>
     <string name="uiCallMutedKey">Stumm · rechte %1$s öffnet das Mikrofon</string>
+    <string name="uiCallRelease">Meine Nachricht freigeben</string>
     <string name="uiCallSpoken">In einem Anruf gesagt</string>
     <string name="uiCallStart">Deinen ersten Offizier anrufen</string>
     <string name="uiCallUnmute">Stummschaltung aufheben</string>

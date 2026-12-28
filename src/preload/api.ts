@@ -984,6 +984,7 @@ export function createApi(ipc: BridgeIpc, files: BridgeFiles): FirstmateApi {
       onProgress: (listener) => subscribe("inf:voice:progress", listener),
       callShown: () => invoke("inf:call:shown"),
       callStart: (input) => invoke("inf:call:start", input),
+      callHold: (callId, on) => invoke("inf:call:hold", callId, on),
       callAudio: (callId, pcm) => invoke("inf:call:audio", callId, pcm),
       callCard: (callId, cardId) => invoke("inf:call:card", callId, cardId),
       callMoved: (callId, moveId, moved) => invoke("inf:call:moved", callId, moveId, moved),

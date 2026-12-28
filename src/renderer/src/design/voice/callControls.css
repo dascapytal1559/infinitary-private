@@ -1,7 +1,7 @@
 /*
  * The call's controls (design skill components/voice/VoiceInput.prompt.md,
  * "On a call"). The accent means the call, ember only that the first mate
- * works, and red only End; a pressed Mute is neutral.
+ * works, and red only End; pressed Hold and Mute are neutral.
  */
 
 /* Held to the line's height, so the button never grows the one-line box. */
@@ -27,6 +27,33 @@
   flex: 1;
   min-width: 0;
   height: 24px;
+}
+.call-level:has(.call-holding-bars) {
+  container-type: inline-size;
+  gap: var(--space-2);
+}
+.call-holding-bars {
+  display: flex;
+  color: var(--accent);
+}
+.call-holding-bars path {
+  transform-origin: center;
+}
+.call-holding-hint {
+  display: flex;
+  min-width: 0;
+}
+.call-holding-short {
+  display: none;
+}
+@container (max-width: 300px) {
+  .call-holding-hint {
+    display: none;
+  }
+  .call-holding-short {
+    display: flex;
+    min-width: 0;
+  }
 }
 .call-timer {
   flex: none;

@@ -19,6 +19,7 @@
   "commandBrowserControlWords": "交还, 接管, 归还, 浏览器",
   "commandBrowserPage": "前往浏览器页面",
   "commandBrowserPageWords": "页面, 浏览器, 返回, 焦点",
+  "commandCallHold": "通话中暂缓发送我的消息或解除暂缓",
   "commandCallMute": "在通话中将自己静音或取消静音",
   "commandCallMuteWords": "麦克风, 话筒, 安静, 无声, 语音",
   "commandCallToggle": "呼叫你的大副或结束通话",

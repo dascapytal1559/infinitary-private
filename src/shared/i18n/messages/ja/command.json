@@ -19,6 +19,7 @@
   "commandBrowserControlWords": "引き渡し, 引き継ぐ, 戻す, ブラウザ",
   "commandBrowserPage": "ブラウザのページへ移動",
   "commandBrowserPageWords": "ページ, ブラウザ, 戻る, フォーカス",
+  "commandCallHold": "通話中にメッセージを保留または保留解除",
   "commandCallMute": "通話中に自分をミュート、またはミュートを解除",
   "commandCallMuteWords": "マイク, 消音, 静か, 無音, 音声",
   "commandCallToggle": "一等航海士に電話をかける、または通話を終了",

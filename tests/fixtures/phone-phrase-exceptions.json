@@ -159,6 +159,10 @@
     {
       "reason": "The fork's line saying a card's newer version waits for its crewmate is built for the iPhone and iPad only (FORK.md, A waiting card version says so); the fork leaves upstream's Android app as upstream has it.",
       "phrases": ["cardRevisionWaits"]
+    },
+    {
+      "reason": "The fork's Hold button on a call is built for the iPhone and iPad only (FORK.md, Hold my message); the fork leaves upstream's Android app as upstream has it.",
+      "phrases": ["phoneCallHeldMuted", "phoneCallHold", "phoneCallHolding", "phoneCallRelease"]
     }
   ],
   "android": [

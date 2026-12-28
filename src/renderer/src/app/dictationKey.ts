@@ -1,6 +1,6 @@
 import { dictationKeyHoldsShortcuts } from "@shared/dictation";
 import { flushSync } from "react-dom";
-import { anyCallOn } from "../call/callController";
+import { anyCallOn, canHoldMessage } from "../call/callController";
 import { CallKey } from "../call/callKey";
 import { useShellStore } from "./store";
 
@@ -80,6 +80,13 @@ export function followDictationKey(): () => void {
   const down = (event: KeyboardEvent) => {
     const store = useShellStore.getState();
     if (store.pickingDictationKey) return;
+    if (event.code === "AltRight" && canHoldMessage()) {
+      event.preventDefault();
+      forget();
+      if (!event.repeat && !event.shiftKey && !event.ctrlKey && !event.metaKey)
+        callKey.down(true, true);
+      return;
+    }
     if (!store.dictation?.enabled) {
       forget();
       return;
@@ -112,12 +119,18 @@ export function followDictationKey(): () => void {
   };
   // Before any field hears the other key, so it finds no recording there.
   const another = (event: KeyboardEvent) => {
+    if (event.code === "AltRight" && canHoldMessage()) return;
     if (event.code === useShellStore.getState().dictation?.key) return;
     callKey.drop();
     if (press) withAnotherKey(event.key !== "Escape");
   };
   const up = (event: KeyboardEvent) => {
     const store = useShellStore.getState();
+    if (event.code === "AltRight" && callKey.pressed && canHoldMessage()) {
+      event.preventDefault();
+      callKey.up();
+      return;
+    }
     if (!store.dictation?.enabled || store.pickingDictationKey) {
       callKey.drop();
       forget();

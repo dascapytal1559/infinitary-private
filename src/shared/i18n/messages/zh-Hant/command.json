@@ -19,6 +19,7 @@
   "commandBrowserControlWords": "交還, 接手, 歸還, 瀏覽器",
   "commandBrowserPage": "前往瀏覽器頁面",
   "commandBrowserPageWords": "頁面, 瀏覽器, 返回, 焦點",
+  "commandCallHold": "通話中暫緩傳送我的訊息或解除暫緩",
   "commandCallMute": "在通話中將自己靜音或取消靜音",
   "commandCallMuteWords": "麥克風, 話筒, 安靜, 無聲, 語音",
   "commandCallToggle": "呼叫你的大副或結束通話",

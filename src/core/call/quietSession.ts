@@ -4,6 +4,7 @@ import type { SpeechDetector } from "./speechDetector";
 import {
   type Carry,
   failureOf,
+  REALTIME_LONGER_SILENCE_MS,
   type Said,
   VOICE_INPUT_RATE,
   type VoiceClosed,
@@ -49,9 +50,29 @@ const TICK_MS = 200;
 const SAID_BYTES = 40_000;
 /** The voice's speech is 24 kHz 16-bit mono: bytes a millisecond. */
 const VOICE_BYTES_MS = 48;
-const HOLD_BYTES = (VOICE_INPUT_RATE * 2 * HOLD_MS) / 1_000;
+const INPUT_BYTES_MS = (VOICE_INPUT_RATE * 2) / 1_000;
+// A word starting late in a capture piece can take two more pieces to
+// register on the shipped detector, even when each piece lasts 100 ms.
+const LEAD_BYTES = 200 * INPUT_BYTES_MS;
+// xAI reports 500 ms at Standard. It echoes a wait changed mid-turn but
+// still ends that turn on the opening wait. Opening at 2.5 s kept the turn
+// across 1.5 s of quiet: enough for a late press, detector tail and lead-in.
+const STANDARD_MS = 500;
+const HELD_PAUSE_MS = 2_500;
+const HOLD_BYTES = HOLD_MS * INPUT_BYTES_MS;
 /** The most of one turn a move sends again: a minute of speech. */
 const TURN_BYTES = VOICE_INPUT_RATE * 2 * 60;
+const HELD_TURN_BYTES = 10 * TURN_BYTES;
+// An opened socket can break before it answers. Bound the whole run of
+// replacements, not just consecutive failures to open one.
+const RECONNECT_MS = [0, 500, 1_000, 2_000, 4_000];
+// The provider may already have almost a full pause. Keep the first fresh
+// pause locally, even on Mute, which sends no more frames after its tail.
+const RELEASE_QUIET = Buffer.alloc(REALTIME_LONGER_SILENCE_MS * INPUT_BYTES_MS);
+// xAI stopped on the third second of closing silence at the extended wait.
+const HELD_RELEASE_QUIET = Buffer.alloc(
+  (HELD_PAUSE_MS + REALTIME_LONGER_SILENCE_MS) * INPUT_BYTES_MS,
+);
 
 /** Keeps the newest pieces within `limit` bytes, always the newest one. */
 function trim(pieces: Buffer[], limit: number): void {
@@ -86,6 +107,8 @@ type Piece =
   | { kind: "card"; note: string | undefined; cards?: string }
   | { kind: "text"; text: string };
 
+const asksForReply = (piece: Piece) => piece.kind === "text" || ("speak" in piece && piece.speak);
+
 /**
  * Adds one side's words to what was said, joining a side's pieces into one
  * turn. A transcript's pieces carry their own spaces; whole sentences, as Nova
@@ -114,6 +137,7 @@ export async function openQuietVoice(input: {
   detector: SpeechDetector;
   events: VoiceEvents;
   times?: QuietTimes;
+  canHold?: boolean;
 }): Promise<VoiceSession> {
   const { events, limits, detector } = input;
   const times = input.times ?? {
@@ -168,12 +192,31 @@ export async function openQuietVoice(input: {
   let heardBytes = 0;
   /**
    * The person's turn the provider has not taken yet, as sent: from `HOLD_MS`
-   * before its first word until the provider takes it, the voice answers or
-   * `takeMs` passes with nobody speaking. A session closed before then keeps
-   * none of it.
+   * before its first word until the provider takes it. Without Hold an answer
+   * or `takeMs` of quiet also settles it. A held turn survives both and goes
+   * to the next session if this one closes before the provider takes it.
    */
   let turn: Buffer[] = [];
   let turnSpeaks = false;
+  let holding = false;
+  let heldTurn = false;
+  let releaseAt: number | undefined;
+  let reading = 0;
+  const lead: Buffer[] = [];
+  let ordinaryWait = STANDARD_MS;
+  let extended = false;
+  let continued = false;
+  let pendingAudio = 0;
+  let reconnects = 0;
+  let retry: { at: number; run: () => void } | undefined;
+  const waiting: Piece[] = [];
+  const replaying = new Set<string>();
+  // A hangup during sleep must keep the last words heard. Withdraw them only
+  // once the replacement session starts reporting the replayed utterance.
+  const replaceReplay = () => {
+    for (const item of replaying) events.heard("", item);
+    replaying.clear();
+  };
   /** When the detector last heard the person. */
   let spokeAt = 0;
   /** Whether the detector's last piece held the person's speech. */
@@ -183,15 +226,26 @@ export async function openQuietVoice(input: {
    * now would lose the answer, and a realtime transcript can follow it.
    */
   let answerOwed = false;
+  // A silent tool call answers a turn too. Remember its end even before
+  // Hold is pressed, without changing ordinary calls' quiet-move timing.
+  let reply: "requested" | "active" | "finished" | undefined;
+  const awaitingReply = () => (reply === undefined ? answerOwed : reply !== "finished");
   const endTurn = () => {
     turn = [];
     turnSpeaks = false;
+    heldTurn = false;
+    releaseAt = undefined;
+    lead.length = 0;
+    continued = false;
+    if (extended) restyled = true;
     answerOwed = false;
   };
 
   const put = (to: VoiceSession | undefined, piece: Piece) => {
     if (!to) return;
-    if (piece.kind === "audio") to.sendAudio(piece.pcm);
+    if (asksForReply(piece)) reply = "requested";
+    if (piece.kind === "audio")
+      to.sendAudio(extended && piece.pcm === RELEASE_QUIET ? HELD_RELEASE_QUIET : piece.pcm);
     else if (piece.kind === "card") to.setCard(piece.note, piece.cards);
     else if (piece.kind === "text") to.sendText?.(piece.text);
     else if (piece.kind === "earlier") to.tellEarlier(piece.request, piece.result, piece.speak);
@@ -221,22 +275,32 @@ export async function openQuietVoice(input: {
         if (!live()) return;
         const now = Date.now();
         voiceUntil = Math.max(voiceUntil, now) + pcm.length / VOICE_BYTES_MS;
+        if (holding || heldTurn || extended) answerOwed = false;
         // A voice answering a turn that ended took it; one the person talks
         // over is still talking while their new turn starts.
-        if (now - spokeAt >= HOLD_MS) endTurn();
+        if (!holding && !heldTurn && now - spokeAt >= HOLD_MS) endTurn();
         events.audio(pcm);
       },
       cut: () => {
-        if (live()) events.cut();
+        if (!live()) return;
+        events.cut();
+        reply = undefined;
+        if (holding || heldTurn || extended) {
+          voiceUntil = 0;
+          answerOwed = false;
+          if (turnSpeaks) alignWait();
+        }
       },
       heard: (text, item) => {
         if (!live()) return;
         active = Date.now();
+        if (text) replaceReplay();
         written(text, item);
       },
       hearing: (text, item) => {
         if (!live()) return;
         active = Date.now();
+        replaceReplay();
         writing.set(item, text);
         events.hearing?.(text, item);
       },
@@ -262,22 +326,38 @@ export async function openQuietVoice(input: {
         : {}),
       taken: (item) => {
         if (!live()) return;
+        reconnects = 0;
         endTurn();
         answerOwed = true;
+        if (reply === "finished") reply = undefined;
         if (item !== undefined) {
           const place: Said = { role: "USER", text: "" };
           said.push(place);
           unwritten.set(item, place);
         }
         events.taken?.(item);
+        if (!holding) flushWaiting();
       },
       provider: (event) => {
-        if (live()) events.provider?.(event);
+        if (!live()) return;
+        if (event.type === "response.created") reply = "active";
+        // A result requested during this response starts its own reply only
+        // after the adapter handles this done event. Keep the socket for it.
+        if (event.type === "response.done" && reply !== "requested") {
+          reply = "finished";
+          if (heldTurn && turnSpeaks) alignWait();
+        }
+        events.provider?.(event);
       },
       // A session that is closing still reports what it cost.
       usage: (usage) => events.usage(usage),
       closed: (how, detail) => {
-        if (live()) finish(how, detail);
+        if (!live()) return;
+        if ((holding || heldTurn) && (how === "failed" || detail?.code === 1006)) {
+          sleep(turnSpeaks);
+          held = turn;
+          reopen("move", true);
+        } else finish(how, detail);
       },
       resumable: (handle) => {
         if (number === current) resume = handle;
@@ -303,16 +383,17 @@ export async function openQuietVoice(input: {
       delete retold.resume;
       return opening(retold);
     }
+    ordinaryWait = opened.longerWait ? REALTIME_LONGER_SILENCE_MS : STANDARD_MS;
     sessions.set(opened, number);
     return opened;
   };
 
   /** Opens the next session; meanwhile what is said and sent waits, and then goes to it in order. */
-  const reopen = (why: Reopened) => {
+  const reopen = (why: Reopened, broken = false) => {
     if (done || phase !== "closed") return;
     phase = "opening";
     const heldBytes = held.reduce((sum, pcm) => sum + pcm.length, 0);
-    events.reopened?.(why, (heardBytes - heldBytes) / ((VOICE_INPUT_RATE * 2) / 1_000));
+    events.reopened?.(why, (heardBytes - heldBytes) / INPUT_BYTES_MS);
     line.hold();
     for (const pcm of held) line.send({ kind: "audio", pcm });
     turn = held;
@@ -327,19 +408,40 @@ export async function openQuietVoice(input: {
       ...(list !== undefined ? { cards: list } : {}),
       ...(stillResumes ? { resume } : {}),
     };
-    void opening(carry).then(
-      (next) => {
-        if (done) {
-          next.close();
-          return;
-        }
-        session = next;
-        phase = "open";
-        openedAt = active = Date.now();
-        line.release(next);
-      },
-      (error: unknown) => finish("failed", { error: failureOf(error) }),
-    );
+    // OneStream holds the replay and new speech just once across every try.
+    const connect = () => {
+      const protect = heldTurn;
+      void opening(protect ? { ...carry, holdPauseMs: HELD_PAUSE_MS } : carry).then(
+        (next) => {
+          if (done) {
+            next.close();
+            return;
+          }
+          // A press while the ordinary socket was opening must not send a
+          // queued held turn through its shorter wait.
+          if (!protect && heldTurn) {
+            next.close();
+            connect();
+            return;
+          }
+          extended = protect;
+          session = next;
+          phase = "open";
+          openedAt = active = Date.now();
+          line.release(next);
+        },
+        (error: unknown) => reconnect({ error: failureOf(error) }),
+      );
+    };
+    const reconnect = (detail?: VoiceClosedDetail) => {
+      if (done) return;
+      const delay = RECONNECT_MS[reconnects++];
+      if ((!holding && !heldTurn) || delay === undefined) finish("failed", detail);
+      else if (delay === 0) connect();
+      else retry = { at: Date.now() + delay, run: connect };
+    };
+    if (broken) reconnect();
+    else connect();
   };
 
   /**
@@ -352,26 +454,96 @@ export async function openQuietVoice(input: {
     phase = "closed";
     closedAt = Date.now();
     answerOwed = false;
+    reply = undefined;
     session?.close();
     session = undefined;
     // Words a closed session wrote out but never completed are all it will
     // say of them: they settle, or go where the next session hears them again.
-    for (const [item, text] of writing) written(resent && !unwritten.has(item) ? "" : text, item);
+    for (const [item, text] of writing) {
+      if (heldTurn && resent && !unwritten.has(item)) {
+        replaying.add(item);
+        writing.delete(item);
+      } else written(resent && !unwritten.has(item) ? "" : text, item);
+    }
   };
 
+  // The detector can hear the voice itself. Keep sending to that voice
+  // until it cuts its own reply or finishes playing it, in either direction.
+  const alignWait = () => {
+    if (phase !== "open" || extended === heldTurn) return;
+    if (awaitingReply() || voiceUntil > Date.now()) return;
+    sleep(turnSpeaks);
+    held = turn;
+    restyled = false;
+    reopen("move");
+  };
+
+  const deliver = (piece: Piece) => {
+    if (done) return;
+    if ((holding || heldTurn) && asksForReply(piece)) {
+      waiting.push(piece);
+      return;
+    }
+    active = Date.now();
+    reopen("work");
+    line.send(piece);
+  };
+  const flushWaiting = () => {
+    for (const piece of waiting.splice(0)) deliver(piece);
+  };
+  const release = () => {
+    if (holding || reading || releaseAt === undefined) return;
+    if (!turnSpeaks) {
+      releaseAt = undefined;
+      lead.length = 0;
+      heldTurn = false;
+      flushWaiting();
+    } else if (Date.now() >= releaseAt) {
+      releaseAt = undefined;
+      lead.length = 0;
+      active = Date.now();
+      reopen("speech");
+      forward(RELEASE_QUIET);
+    }
+  };
+  const setHold = (on: boolean) => {
+    if (done || on === holding) return;
+    holding = on;
+    heldTurn = turnSpeaks;
+    continued = false;
+    releaseAt = on ? undefined : Date.now() + ordinaryWait;
+    release();
+  };
   const tick = setInterval(() => {
-    if (done || phase !== "open") return;
+    if (done) return;
+    release();
     const now = Date.now();
+    if (retry && now >= retry.at) {
+      const { run } = retry;
+      retry = undefined;
+      run();
+    }
+    if (phase !== "open") return;
+    if (now - openedAt >= QUIET_MS) reconnects = 0;
     const last = Math.max(active, voiceUntil);
-    if (now - last >= (times.takeMs ?? TAKE_MS)) endTurn();
-    if (now - last >= times.quietMs) {
+    if (!holding && releaseAt === undefined && now - last >= (times.takeMs ?? TAKE_MS)) {
       endTurn();
-      sleep();
+      flushWaiting();
+    }
+    if (releaseAt === undefined && now - last >= times.quietMs) {
+      if (holding && turnSpeaks) {
+        sleep(true);
+        held = turn;
+      } else {
+        endTurn();
+        sleep();
+      }
       return;
     }
     if (limits.sessionMs === undefined && !ending && !restyled) return;
     const left = (limits.sessionMs ?? Number.POSITIVE_INFINITY) - (now - openedAt);
-    const quietMoment = now - last >= MOMENT_MS && !turnSpeaks && !answerOwed;
+    const quietMoment =
+      now - last >= MOMENT_MS && !turnSpeaks && !(extended ? awaitingReply() : answerOwed);
     if (
       ending ||
       left <= times.moveByMs ||
@@ -396,36 +568,70 @@ export async function openQuietVoice(input: {
   openedAt = active = Date.now();
   line.release(session);
 
+  const forward = (pcm: Buffer) => {
+    if (phase === "closed") {
+      held.push(pcm);
+      trim(held, heldTurn ? HELD_TURN_BYTES : HOLD_BYTES);
+    } else {
+      line.send({ kind: "audio", pcm });
+      turn.push(pcm);
+      trim(turn, heldTurn ? HELD_TURN_BYTES : turnSpeaks ? TURN_BYTES : HOLD_BYTES);
+    }
+  };
   return {
+    ...(input.canHold ? { setHold } : {}),
     sendAudio(pcm) {
       if (done) return;
       heardBytes += pcm.length;
-      if (phase === "closed") {
-        held.push(pcm);
-        trim(held, HOLD_BYTES);
-      } else {
-        line.send({ kind: "audio", pcm });
-        turn.push(pcm);
-        trim(turn, turnSpeaks ? TURN_BYTES : HOLD_BYTES);
-      }
-      const heard = () => {
-        active = spokeAt = Date.now();
-        turnSpeaks = true;
-        reopen("speech");
-      };
+      // Untouched calls send each piece immediately, before detection. Only
+      // a held message needs the decision before the provider gets a piece.
+      const gated = holding || (releaseAt !== undefined && !continued) || pendingAudio > 0;
+      if (gated) pendingAudio++;
+      else forward(pcm);
+      reading++;
       const read = (speech: boolean) => {
+        reading--;
         if (done) return;
-        if (speech) heard();
+        if (gated) pendingAudio--;
+        const filtering = gated && (holding || (releaseAt !== undefined && !continued));
+        // Silero can still report speech on the all-zero pieces Mute adds.
+        const silent = (filtering || heldTurn) && !pcm.some(Boolean);
+        if (silent) speech = false;
+        // Detection is serial. After the first new word, older queued pieces
+        // (including quiet) must arrive before any immediate sends resume.
+        if (gated && !filtering) forward(pcm);
+        if (speech) {
+          if (holding || releaseAt !== undefined) heldTurn = true;
+          if (filtering || extended) alignWait();
+          if (filtering) {
+            if (lead.length) forward(Buffer.concat(lead).subarray(-LEAD_BYTES));
+            lead.length = 0;
+            forward(pcm);
+          }
+          if (!holding && releaseAt !== undefined && (filtering || continued)) {
+            continued = true;
+            releaseAt = Date.now() + ordinaryWait;
+          }
+          active = spokeAt = Date.now();
+          turnSpeaks = true;
+          reopen("speech");
+        } else if (filtering) {
+          if (!silent) {
+            lead.push(pcm);
+            trim(lead, LEAD_BYTES);
+          } else lead.length = 0;
+        }
         if (speech !== speaking) {
           speaking = speech;
           events.speaking?.(speech);
         }
+        release();
       };
-      void detector.hears(pcm, events.scored).then(
-        read,
-        // A detector that fails hears speech, so nothing said is left waiting.
-        () => read(true),
-      );
+      // A failed detector can neither protect a pause nor safely discard speech.
+      void detector.hears(pcm, events.scored).then(read, () => {
+        if (gated) finish("failed");
+        else read(true);
+      });
     },
     setCard(next, cards) {
       note = next;
@@ -434,22 +640,13 @@ export async function openQuietVoice(input: {
         line.send({ kind: "card", note: next, ...(cards !== undefined ? { cards } : {}) });
     },
     sendResult(id, result, speak) {
-      if (done) return;
-      active = Date.now();
-      reopen("work");
-      line.send({ kind: "result", id, result, speak });
+      deliver({ kind: "result", id, result, speak });
     },
     sendText(text) {
-      if (done) return;
-      active = Date.now();
-      reopen("work");
-      line.send({ kind: "text", text });
+      deliver({ kind: "text", text });
     },
     tellEarlier(request, result, speak) {
-      if (done) return;
-      active = Date.now();
-      reopen("work");
-      line.send({ kind: "earlier", request, result, speak });
+      deliver({ kind: "earlier", request, result, speak });
     },
     restyle() {
       // A closed session opens with the change when someone next speaks.

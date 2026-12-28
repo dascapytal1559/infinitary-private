@@ -3,6 +3,7 @@
   "refuseACardCoversTheProjects": "A card covers the projects",
   "refuseARecordingIsRunning": "A recording is running",
   "refuseBrowserTabCannotBeFound": "The Browser tab shows a picture of a page, so its words cannot be found",
+  "refuseCallHold": "This call doesn’t support holding a message",
   "refuseCallsAreNotInThisBuild": "Calls are not in this build",
   "refuseCardIsComingUp": "The card is still coming up",
   "refuseCloseTheOpenDialogFirst": "Close the open dialog first",

@@ -187,6 +187,7 @@ import Observation
     @ObservationIgnored private var homeSaysCalls = false
     /// The home keeps where a call's voice plays in its trace (`call-output`).
     @ObservationIgnored var homeTakesCallOutput = false
+    @ObservationIgnored var homeTakesMessageHold = false
     /// Whether the message box offers a call now.
     public var offersCall: Bool { homeOffersCalls && canChange && !isSample }
     /// Whether the revert icon and Edit may stand beside the newest message now.
@@ -1266,6 +1267,7 @@ import Observation
             homeTakesBack = homeChanges.contains(PhoneContract.takeBackMessage)
             homeSaysCalls = homeChanges.contains(PhoneContract.callsOffered)
             homeTakesCallOutput = homeChanges.contains(PhoneContract.callOutput)
+            homeTakesMessageHold = homeChanges.contains(PhoneContract.callHoldChange)
             if !homeSaysCalls { homeOffersCalls = false }
             homeGroupsCrew = homeChanges.contains(PhoneContract.crewGrouping)
             homePreviewsRule = homeChanges.contains(PhoneContract.automationPreviewRule)

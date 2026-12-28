@@ -1798,6 +1798,7 @@
     <string name="commandBrowserControlWords">handback, take, return, browser</string>
     <string name="commandBrowserPage">Go to the browser page</string>
     <string name="commandBrowserPageWords">page, browser, back, focus</string>
+    <string name="commandCallHold">Hold or release my message on a call</string>
     <string name="commandCallMute">Mute or unmute yourself on a call</string>
     <string name="commandCallMuteWords">microphone, mic, silence, quiet, voice</string>
     <string name="commandCallToggle">Call your first mate or end the call</string>
@@ -4633,6 +4634,9 @@
     <string name="phoneCallControls">Call with your first mate</string>
     <string name="phoneCallDropped">The call dropped.</string>
     <string name="phoneCallEnd">End call</string>
+    <string name="phoneCallHeldMuted">Held, muted</string>
+    <string name="phoneCallHold">Hold my message</string>
+    <string name="phoneCallHolding">Holding</string>
     <string name="phoneCallLeft">The call ended when you left the app.</string>
     <string name="phoneCallLevel">Live voice level</string>
     <string name="phoneCallMicrophoneOff">Infinitary can’t use the microphone. Allow Microphone for Infinitary in Settings.</string>
@@ -4642,6 +4646,7 @@
     <string name="phoneCallNotStarted">The call could not start.</string>
     <string name="phoneCallOpenSettings">Open Settings</string>
     <string name="phoneCallPlaceholder">Talk, or type</string>
+    <string name="phoneCallRelease">Let go of my message</string>
     <string name="phoneCallSpoken">Said on a call</string>
     <string name="phoneCallStart">Call your first mate</string>
     <string name="phoneCallUnavailable">The live voice model’s sign-in or key is gone. Check it on %1$s, in Settings → Intelligence.</string>
@@ -6744,6 +6749,7 @@
     <string name="refuseACardCoversTheProjects">A card covers the projects</string>
     <string name="refuseARecordingIsRunning">A recording is running</string>
     <string name="refuseBrowserTabCannotBeFound">The Browser tab shows a picture of a page, so its words cannot be found</string>
+    <string name="refuseCallHold">This call doesn’t support holding a message</string>
     <string name="refuseCallsAreNotInThisBuild">Calls are not in this build</string>
     <string name="refuseCardIsComingUp">The card is still coming up</string>
     <string name="refuseCloseTheOpenDialogFirst">Close the open dialog first</string>
@@ -11737,9 +11743,16 @@
     <string name="uiCallConnecting">Connecting…</string>
     <string name="uiCallControls">Call with your first mate</string>
     <string name="uiCallEnd">End call</string>
+    <string name="uiCallHeldMuted">Held, muted</string>
+    <string name="uiCallHold">Hold my message</string>
+    <string name="uiCallHolding">Holding</string>
+    <string name="uiCallHoldingHint">Holding your message · press again to go on</string>
+    <string name="uiCallHoldingMessage">Holding your message</string>
+    <string name="uiCallHoldingMuted">Holding your message, muted</string>
     <string name="uiCallMute">Mute</string>
     <string name="uiCallMuted">Muted</string>
     <string name="uiCallMutedKey">Muted · right %1$s opens the microphone</string>
+    <string name="uiCallRelease">Let go of my message</string>
     <string name="uiCallSpoken">Said on a call</string>
     <string name="uiCallStart">Call your first mate</string>
     <string name="uiCallUnmute">Unmute</string>

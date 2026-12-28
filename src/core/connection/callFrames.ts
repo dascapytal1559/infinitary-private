@@ -6,6 +6,7 @@ const CALL_ANSWERS: ReadonlySet<string> = new Set([
   "inf:settings:live-voice",
   "inf:call:start",
   "inf:call:audio",
+  "inf:call:hold",
   "inf:call:card",
   "inf:call:moved",
   "inf:call:output",

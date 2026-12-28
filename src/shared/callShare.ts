@@ -5,7 +5,7 @@ import { CALL_TURN_TEXT_MAX, callBrowserSchema, callMoveSchema, callTurnSchema }
  * One call shown in every page of this program (docs/live-voice/one-call-in-every-page.md): the
  * page that holds a call's microphone and speaker tells the main process how the call stands, and
  * every other page - the window, or the card overlay's panel - draws it from that and asks the
- * holder to mute, hold the microphone open, end it or know the card it shows.
+ * holder to mute, hold a message, open the microphone, end the call or know the card it shows.
  */
 
 /** The most turns a page keeps of a call: more than any view of it draws beside the record. */
@@ -40,6 +40,7 @@ export const sharedCallSchema = z.strictObject({
   /** When the call came on, in milliseconds since the epoch, so each page counts the same time. */
   liveSince: z.number().finite().nullable(),
   muted: z.boolean(),
+  holding: z.boolean().optional(),
   heldOpen: z.boolean(),
   working: z.number().int().nonnegative(),
   /** The call's newest turns, oldest first, which every page draws above its message box. */
@@ -56,7 +57,8 @@ export type SharedCall = z.infer<typeof sharedCallSchema>;
 
 /**
  * What a page that does not hold the call asks of the one that does: mute
- * or open the microphone, hold it open while the dictation key is down, end
+ * or open the microphone, hold it open while the dictation key is down,
+ * hold or release the message, end
  * the call, or name the card it shows in front (`card`), until it no longer
  * does (`card-back`, which the main process sends when that page goes).
  * The main process alone sends `hush`: on Windows, while a program holds
@@ -70,6 +72,7 @@ export type SharedCall = z.infer<typeof sharedCallSchema>;
  */
 export const callAskSchema = z.discriminatedUnion("kind", [
   z.strictObject({ kind: z.literal("mute") }),
+  z.strictObject({ kind: z.literal("message-hold") }),
   z.strictObject({ kind: z.literal("hold"), held: z.boolean() }),
   z.strictObject({ kind: z.literal("end") }),
   z.strictObject({ kind: z.literal("card"), cardId: z.string().min(1).max(128).nullable() }),

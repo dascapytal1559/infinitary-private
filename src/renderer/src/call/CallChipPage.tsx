@@ -44,6 +44,7 @@ export function CallChipPage() {
           // The holder counts the time on its own clock; this page's starts elsewhere (`performance.timeOrigin`).
           liveAt: call.liveSince === null ? null : call.liveSince - performance.timeOrigin,
           muted: call.muted,
+          holding: call.holding,
           heldOpen: call.heldOpen,
           working: call.working > 0,
           onEnd: noop,

@@ -1443,6 +1443,7 @@
 "commandBrowserControlWords" = "handback, take, return, browser";
 "commandBrowserPage" = "Go to the browser page";
 "commandBrowserPageWords" = "page, browser, back, focus";
+"commandCallHold" = "Hold or release my message on a call";
 "commandCallMute" = "Mute or unmute yourself on a call";
 "commandCallMuteWords" = "microphone, mic, silence, quiet, voice";
 "commandCallToggle" = "Call your first mate or end the call";
@@ -4038,6 +4039,9 @@
 "phoneCallControls" = "Call with your first mate";
 "phoneCallDropped" = "The call dropped.";
 "phoneCallEnd" = "End call";
+"phoneCallHeldMuted" = "Held, muted";
+"phoneCallHold" = "Hold my message";
+"phoneCallHolding" = "Holding";
 "phoneCallLeft" = "The call ended when you left the app.";
 "phoneCallLevel" = "Live voice level";
 "phoneCallMicrophoneOff" = "Infinitary can’t use the microphone. Allow Microphone for Infinitary in Settings.";
@@ -4047,6 +4051,7 @@
 "phoneCallNotStarted" = "The call could not start.";
 "phoneCallOpenSettings" = "Open Settings";
 "phoneCallPlaceholder" = "Talk, or type";
+"phoneCallRelease" = "Let go of my message";
 "phoneCallSpoken" = "Said on a call";
 "phoneCallStart" = "Call your first mate";
 "phoneCallUnavailable" = "The live voice model’s sign-in or key is gone. Check it on %1$@, in Settings → Intelligence.";
@@ -5789,6 +5794,7 @@
 "refuseACardCoversTheProjects" = "A card covers the projects";
 "refuseARecordingIsRunning" = "A recording is running";
 "refuseBrowserTabCannotBeFound" = "The Browser tab shows a picture of a page, so its words cannot be found";
+"refuseCallHold" = "This call doesn’t support holding a message";
 "refuseCallsAreNotInThisBuild" = "Calls are not in this build";
 "refuseCardIsComingUp" = "The card is still coming up";
 "refuseCloseTheOpenDialogFirst" = "Close the open dialog first";
@@ -10246,9 +10252,16 @@
 "uiCallConnecting" = "Connecting…";
 "uiCallControls" = "Call with your first mate";
 "uiCallEnd" = "End call";
+"uiCallHeldMuted" = "Held, muted";
+"uiCallHold" = "Hold my message";
+"uiCallHolding" = "Holding";
+"uiCallHoldingHint" = "Holding your message · press again to go on";
+"uiCallHoldingMessage" = "Holding your message";
+"uiCallHoldingMuted" = "Holding your message, muted";
 "uiCallMute" = "Mute";
 "uiCallMuted" = "Muted";
 "uiCallMutedKey" = "Muted · right %1$@ opens the microphone";
+"uiCallRelease" = "Let go of my message";
 "uiCallSpoken" = "Said on a call";
 "uiCallStart" = "Call your first mate";
 "uiCallUnmute" = "Unmute";

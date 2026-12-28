@@ -1443,6 +1443,7 @@
 "commandBrowserControlWords" = "übergeben, übernehmen, zurückgeben, Browser";
 "commandBrowserPage" = "Zur Browserseite wechseln";
 "commandBrowserPageWords" = "Seite, Browser, zurück, Fokus";
+"commandCallHold" = "Meine Nachricht im Anruf zurückhalten oder freigeben";
 "commandCallMute" = "Dich in einem Anruf stummschalten oder wieder hörbar machen";
 "commandCallMuteWords" = "Mikrofon, stumm, Stille, leise, Stimme";
 "commandCallToggle" = "Deinen ersten Offizier anrufen oder den Anruf beenden";
@@ -4038,6 +4039,9 @@
 "phoneCallControls" = "Anruf mit deinem ersten Offizier";
 "phoneCallDropped" = "Der Anruf wurde unterbrochen.";
 "phoneCallEnd" = "Anruf beenden";
+"phoneCallHeldMuted" = "Zurückgehalten, stumm";
+"phoneCallHold" = "Meine Nachricht zurückhalten";
+"phoneCallHolding" = "Zurückgehalten";
 "phoneCallLeft" = "Der Anruf endete, als du die App verlassen hast.";
 "phoneCallLevel" = "Aktueller Sprachpegel";
 "phoneCallMicrophoneOff" = "Infinitary kann das Mikrofon nicht nutzen. Erlaube „Mikrofon“ für Infinitary in den Einstellungen.";
@@ -4047,6 +4051,7 @@
 "phoneCallNotStarted" = "Der Anruf konnte nicht starten.";
 "phoneCallOpenSettings" = "Einstellungen öffnen";
 "phoneCallPlaceholder" = "Sprich oder tipp";
+"phoneCallRelease" = "Meine Nachricht freigeben";
 "phoneCallSpoken" = "In einem Anruf gesagt";
 "phoneCallStart" = "Deinen ersten Offizier anrufen";
 "phoneCallUnavailable" = "Die Anmeldung oder der Schlüssel des Live-Sprachmodells ist weg. Prüf das auf %1$@ unter Einstellungen → Intelligenz.";
@@ -5789,6 +5794,7 @@
 "refuseACardCoversTheProjects" = "Eine Karte verdeckt die Projekte";
 "refuseARecordingIsRunning" = "Eine Aufnahme läuft";
 "refuseBrowserTabCannotBeFound" = "Der Tab „Browser“ zeigt ein Bild einer Seite, darum lassen sich seine Wörter nicht finden";
+"refuseCallHold" = "Bei diesem Anruf kannst du keine Nachricht zurückhalten";
 "refuseCallsAreNotInThisBuild" = "Anrufe sind in diesem Build nicht enthalten";
 "refuseCardIsComingUp" = "Die Karte wird noch eingeblendet";
 "refuseCloseTheOpenDialogFirst" = "Schließ zuerst den offenen Dialog";
@@ -10246,9 +10252,16 @@
 "uiCallConnecting" = "Verbindet …";
 "uiCallControls" = "Anruf mit deinem ersten Offizier";
 "uiCallEnd" = "Anruf beenden";
+"uiCallHeldMuted" = "Zurückgehalten, stumm";
+"uiCallHold" = "Meine Nachricht zurückhalten";
+"uiCallHolding" = "Zurückgehalten";
+"uiCallHoldingHint" = "Nachricht zurückgehalten · zum Fortfahren erneut drücken";
+"uiCallHoldingMessage" = "Nachricht zurückgehalten";
+"uiCallHoldingMuted" = "Nachricht zurückgehalten, stumm";
 "uiCallMute" = "Stummschalten";
 "uiCallMuted" = "Stumm";
 "uiCallMutedKey" = "Stumm · rechte %1$@ öffnet das Mikrofon";
+"uiCallRelease" = "Meine Nachricht freigeben";
 "uiCallSpoken" = "In einem Anruf gesagt";
 "uiCallStart" = "Deinen ersten Offizier anrufen";
 "uiCallUnmute" = "Stummschaltung aufheben";

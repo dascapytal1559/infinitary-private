@@ -2150,6 +2150,7 @@
     <string name="commandBrowserControlWords">تسليم, تولّي, إعادة, متصفح</string>
     <string name="commandBrowserPage">الانتقال إلى صفحة المتصفح</string>
     <string name="commandBrowserPageWords">صفحة, متصفح, رجوع, تركيز</string>
+    <string name="commandCallHold">تعليق رسالتي أو إنهاء تعليقها أثناء المكالمة</string>
     <string name="commandCallMute">كتم صوتك في المكالمة أو إلغاء كتمه</string>
     <string name="commandCallMuteWords">ميكروفون, كتم, صمت, هدوء, صوت</string>
     <string name="commandCallToggle">الاتصال بنائب القبطان أو إنهاء المكالمة</string>
@@ -5225,6 +5226,9 @@
     <string name="phoneCallControls">مكالمة مع نائب القبطان</string>
     <string name="phoneCallDropped">انقطعت المكالمة.</string>
     <string name="phoneCallEnd">إنهاء المكالمة</string>
+    <string name="phoneCallHeldMuted">معلّقة، الصوت مكتوم</string>
+    <string name="phoneCallHold">تعليق رسالتي</string>
+    <string name="phoneCallHolding">معلّقة</string>
     <string name="phoneCallLeft">انتهت المكالمة عندما غادرت التطبيق.</string>
     <string name="phoneCallLevel">مستوى الصوت المباشر</string>
     <string name="phoneCallMicrophoneOff">لا يمكن لـ Infinitary استخدام الميكروفون. اسمح بالوصول إلى «الميكروفون» لـ Infinitary في الإعدادات.</string>
@@ -5234,6 +5238,7 @@
     <string name="phoneCallNotStarted">تعذّر بدء المكالمة.</string>
     <string name="phoneCallOpenSettings">فتح الإعدادات</string>
     <string name="phoneCallPlaceholder">تحدث، أو اكتب</string>
+    <string name="phoneCallRelease">إنهاء تعليق رسالتي</string>
     <string name="phoneCallSpoken">قيلت في مكالمة</string>
     <string name="phoneCallStart">الاتصال بنائب القبطان</string>
     <string name="phoneCallUnavailable">لم يعد تسجيل دخول نموذج الصوت المباشر أو مفتاحه موجودًا. تحقق منه على %1$s، في الإعدادات ← الذكاء.</string>
@@ -7696,6 +7701,7 @@
     <string name="refuseACardCoversTheProjects">بطاقة تغطي المشاريع</string>
     <string name="refuseARecordingIsRunning">يجري تسجيل الآن</string>
     <string name="refuseBrowserTabCannotBeFound">تعرض علامة تبويب المتصفح صورة لصفحة، لذا لا يمكن البحث في كلماتها</string>
+    <string name="refuseCallHold">لا تدعم هذه المكالمة تعليق الرسائل</string>
     <string name="refuseCallsAreNotInThisBuild">المكالمات غير موجودة في هذا الإصدار</string>
     <string name="refuseCardIsComingUp">ما زالت البطاقة تظهر</string>
     <string name="refuseCloseTheOpenDialogFirst">أغلق مربع الحوار المفتوح أولًا</string>
@@ -13225,9 +13231,16 @@
     <string name="uiCallConnecting">جارٍ الاتصال…</string>
     <string name="uiCallControls">مكالمة مع نائب القبطان</string>
     <string name="uiCallEnd">إنهاء المكالمة</string>
+    <string name="uiCallHeldMuted">معلّقة، الصوت مكتوم</string>
+    <string name="uiCallHold">تعليق رسالتي</string>
+    <string name="uiCallHolding">معلّقة</string>
+    <string name="uiCallHoldingHint">رسالتك معلّقة · اضغط مجددًا للمتابعة</string>
+    <string name="uiCallHoldingMessage">رسالتك معلّقة</string>
+    <string name="uiCallHoldingMuted">رسالتك معلّقة، الميكروفون مكتوم</string>
     <string name="uiCallMute">كتم الصوت</string>
     <string name="uiCallMuted">الصوت مكتوم</string>
     <string name="uiCallMutedKey">الصوت مكتوم · %1$s الأيمن يفتح الميكروفون</string>
+    <string name="uiCallRelease">إنهاء تعليق رسالتي</string>
     <string name="uiCallSpoken">قيلت في مكالمة</string>
     <string name="uiCallStart">الاتصال بنائب القبطان</string>
     <string name="uiCallUnmute">إلغاء كتم الصوت</string>

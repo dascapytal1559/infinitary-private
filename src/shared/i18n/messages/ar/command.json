@@ -19,6 +19,7 @@
   "commandBrowserControlWords": "تسليم, تولّي, إعادة, متصفح",
   "commandBrowserPage": "الانتقال إلى صفحة المتصفح",
   "commandBrowserPageWords": "صفحة, متصفح, رجوع, تركيز",
+  "commandCallHold": "تعليق رسالتي أو إنهاء تعليقها أثناء المكالمة",
   "commandCallMute": "كتم صوتك في المكالمة أو إلغاء كتمه",
   "commandCallMuteWords": "ميكروفون, كتم, صمت, هدوء, صوت",
   "commandCallToggle": "الاتصال بنائب القبطان أو إنهاء المكالمة",

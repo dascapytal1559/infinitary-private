@@ -19,6 +19,7 @@
   "commandBrowserControlWords": "předání, převzít, vrátit, prohlížeč",
   "commandBrowserPage": "Přejít na stránku v prohlížeči",
   "commandBrowserPageWords": "stránka, prohlížeč, zpět, zaměřit",
+  "commandCallHold": "Pozdržet nebo uvolnit moji zprávu při hovoru",
   "commandCallMute": "Ztlumit se v hovoru nebo zrušit ztlumení",
   "commandCallMuteWords": "mikrofon, mik, ticho, ztišit, hlas",
   "commandCallToggle": "Zavolat prvnímu důstojníkovi nebo ukončit hovor",

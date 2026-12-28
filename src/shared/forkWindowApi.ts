@@ -5,6 +5,10 @@ import type { PhonePushKeySet, PhonePushKeyView } from "./phonePushKey";
 import type { ProgramUpdateRequest, ProgramUpdatesView } from "./programUpdates";
 import type { ProjectGroupAsk, ProjectGroupPreview } from "./projectGroups";
 
+export type ForkVoiceApi = {
+  callHold: (callId: string, on: boolean) => Promise<{ ok: true }>;
+};
+
 export type ForkAppApi = {
   /**
    * Listens on this computer's loopback addresses where a work computer's

@@ -1974,6 +1974,7 @@
     <string name="commandBrowserControlWords">przejmij, oddaj, zwróć, sterowanie, przeglądarka</string>
     <string name="commandBrowserPage">Przejdź do strony w przeglądarce</string>
     <string name="commandBrowserPageWords">strona, przeglądarka, wróć, fokus</string>
+    <string name="commandCallHold">Wstrzymaj lub zwolnij moją wiadomość podczas rozmowy</string>
     <string name="commandCallMute">Wycisz lub włącz swój mikrofon podczas połączenia</string>
     <string name="commandCallMuteWords">mikrofon, wycisz, cisza, cicho, głos</string>
     <string name="commandCallToggle">Zadzwoń do swojego pierwszego oficera lub zakończ połączenie</string>
@@ -4929,6 +4930,9 @@
     <string name="phoneCallControls">Połączenie z twoim pierwszym oficerem</string>
     <string name="phoneCallDropped">Połączenie zostało przerwane.</string>
     <string name="phoneCallEnd">Zakończ połączenie</string>
+    <string name="phoneCallHeldMuted">Wstrzymano, wyciszono</string>
+    <string name="phoneCallHold">Wstrzymaj moją wiadomość</string>
+    <string name="phoneCallHolding">Wstrzymano</string>
     <string name="phoneCallLeft">Połączenie zakończyło się, gdy aplikacja zeszła z ekranu.</string>
     <string name="phoneCallLevel">Bieżący poziom głosu</string>
     <string name="phoneCallMicrophoneOff">Infinitary nie może używać mikrofonu. Zezwól Infinitary na dostęp do mikrofonu w Ustawieniach.</string>
@@ -4938,6 +4942,7 @@
     <string name="phoneCallNotStarted">Nie udało się rozpocząć połączenia.</string>
     <string name="phoneCallOpenSettings">Otwórz Ustawienia</string>
     <string name="phoneCallPlaceholder">Mów lub pisz</string>
+    <string name="phoneCallRelease">Zwolnij moją wiadomość</string>
     <string name="phoneCallSpoken">Powiedziane podczas połączenia</string>
     <string name="phoneCallStart">Zadzwoń do swojego pierwszego oficera</string>
     <string name="phoneCallUnavailable">Logowanie lub klucz modelu głosu na żywo nie są już dostępne. Sprawdź to na komputerze %1$s: Ustawienia → Inteligencja.</string>
@@ -7220,6 +7225,7 @@
     <string name="refuseACardCoversTheProjects">Karta zasłania projekty</string>
     <string name="refuseARecordingIsRunning">Trwa nagrywanie</string>
     <string name="refuseBrowserTabCannotBeFound">Zakładka „Przeglądarka” pokazuje obraz strony, więc nie da się w niej szukać słów</string>
+    <string name="refuseCallHold">Podczas tej rozmowy nie można wstrzymać wiadomości</string>
     <string name="refuseCallsAreNotInThisBuild">Ta wersja nie zawiera połączeń głosowych</string>
     <string name="refuseCardIsComingUp">Karta jeszcze się pojawia</string>
     <string name="refuseCloseTheOpenDialogFirst">Najpierw zamknij otwarte okno dialogowe</string>
@@ -12481,9 +12487,16 @@
     <string name="uiCallConnecting">Łączenie…</string>
     <string name="uiCallControls">Połączenie z twoim pierwszym oficerem</string>
     <string name="uiCallEnd">Zakończ połączenie</string>
+    <string name="uiCallHeldMuted">Wstrzymano, wyciszono</string>
+    <string name="uiCallHold">Wstrzymaj moją wiadomość</string>
+    <string name="uiCallHolding">Wstrzymano</string>
+    <string name="uiCallHoldingHint">Wiadomość wstrzymana · naciśnij ponownie, aby kontynuować</string>
+    <string name="uiCallHoldingMessage">Wiadomość wstrzymana</string>
+    <string name="uiCallHoldingMuted">Wiadomość wstrzymana, mikrofon wyciszony</string>
     <string name="uiCallMute">Wycisz mikrofon</string>
     <string name="uiCallMuted">Mikrofon wyciszony</string>
     <string name="uiCallMutedKey">Mikrofon wyciszony · prawy %1$s go włącza</string>
+    <string name="uiCallRelease">Zwolnij moją wiadomość</string>
     <string name="uiCallSpoken">Powiedziane podczas połączenia</string>
     <string name="uiCallStart">Zadzwoń do swojego pierwszego oficera</string>
     <string name="uiCallUnmute">Włącz mikrofon</string>

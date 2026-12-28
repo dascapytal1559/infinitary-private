@@ -100251,6 +100251,10 @@
                 "type": "string",
                 "minLength": 1,
                 "maxLength": 64
+              },
+              "canHold": {
+                "type": "boolean",
+                "const": true
               }
             },
             "required": [
@@ -100501,6 +100505,38 @@
         "items": false,
         "minItems": 3,
         "maxItems": 3
+      },
+      "response": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean",
+            "const": true
+          }
+        },
+        "required": [
+          "ok"
+        ]
+      }
+    },
+    "inf:call:hold": {
+      "effect": "change",
+      "reach": "views",
+      "request": {
+        "type": "array",
+        "prefixItems": [
+          {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          {
+            "type": "boolean"
+          }
+        ],
+        "items": false,
+        "minItems": 2,
+        "maxItems": 2
       },
       "response": {
         "type": "object",

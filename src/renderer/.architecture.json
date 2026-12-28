@@ -144,7 +144,7 @@
     {
       "from": "app",
       "to": "call",
-      "why": "starts, mutes, ends and shows the call"
+      "why": "starts, mutes, ends and shows the call and holds or releases its spoken message"
     },
     {
       "from": "call",

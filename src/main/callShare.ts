@@ -5,7 +5,7 @@ import type { CallAsk, SharedCall } from "@shared/callShare";
  * (docs/live-voice/one-call-in-every-page.md). The page whose microphone
  * and speaker carry the call tells how it stands (`tell`); every other page
  * hears it (`inf:call:shared`) and draws it, and what such a page asks -
- * mute, hold the microphone open, end, the card it shows - goes to the
+ * mute, hold a message, open the microphone, end, the card it shows - goes to the
  * holder alone (`inf:call:asked`). A holder that goes leaves no call drawn
  * anywhere. Electron stays behind `CallShareDeps`, so the rules run without
  * a window (./overlayCall.bounded.test.ts).
@@ -28,7 +28,7 @@ export class CallShare<P> {
 
   constructor(private readonly deps: CallShareDeps<P>) {}
 
-  /** Hears whether a call is on in some page, at each change: the mute key is held only then. */
+  /** The system shortcuts follow changes to the call and its ability to hold a message. */
   onChange(listener: (on: boolean) => void): () => void {
     this.listeners.add(listener);
     return () => {
@@ -39,6 +39,10 @@ export class CallShare<P> {
   /** The call `page` should draw: the one another page holds, never its own. */
   shownTo(page: P): SharedCall | null {
     return this.holder === null || this.holder === page ? null : this.call;
+  }
+
+  get canHold(): boolean {
+    return this.call?.state === "live" && this.call.holding !== undefined;
   }
 
   get on(): boolean {
@@ -56,10 +60,11 @@ export class CallShare<P> {
       return;
     }
     const wasOn = this.on;
+    const couldHold = this.canHold;
     this.holder = page;
     this.call = call;
     this.showAll();
-    if (!wasOn) for (const listener of this.listeners) listener(true);
+    if (!wasOn || couldHold !== this.canHold) for (const listener of this.listeners) listener(true);
   }
 
   /**

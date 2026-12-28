@@ -1531,9 +1531,9 @@ export async function startApp(
         hush: (on) => callShare.ask(null, { kind: "hush", on }),
       });
       cardOverlay.controller.subscribe(() => callChip.update());
-      // The call's mute key and its chip are held only while a call is on in a page of this program.
+      // The call's keys and its chip are held only while a call is on in a page of this program.
       callShare.onChange((on) => {
-        cardOverlay.controller.calling(on);
+        cardOverlay.controller.calling(on, callShare.canHold);
         callChip.calling(on);
       });
       // The yes of the work this computer runs for another first mate, read and answered here.

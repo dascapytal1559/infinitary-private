@@ -1886,6 +1886,7 @@
     <string name="commandBrowserControlWords">devolver, assumir, retornar, navegador</string>
     <string name="commandBrowserPage">Ir para a página do navegador</string>
     <string name="commandBrowserPageWords">página, navegador, voltar, foco</string>
+    <string name="commandCallHold">Segurar ou soltar minha mensagem em uma chamada</string>
     <string name="commandCallMute">Silenciar ou ativar seu microfone em uma ligação</string>
     <string name="commandCallMuteWords">microfone, mudo, silêncio, quieto, voz</string>
     <string name="commandCallToggle">Ligar para seu imediato ou encerrar a ligação</string>
@@ -4781,6 +4782,9 @@
     <string name="phoneCallControls">Ligação com seu imediato</string>
     <string name="phoneCallDropped">A ligação caiu.</string>
     <string name="phoneCallEnd">Encerrar ligação</string>
+    <string name="phoneCallHeldMuted">Retida, sem som</string>
+    <string name="phoneCallHold">Segurar minha mensagem</string>
+    <string name="phoneCallHolding">Retida</string>
     <string name="phoneCallLeft">A ligação terminou quando você saiu do app.</string>
     <string name="phoneCallLevel">Nível da voz ao vivo</string>
     <string name="phoneCallMicrophoneOff">O Infinitary não pode usar o microfone. Permita o Microfone para o Infinitary em Ajustes.</string>
@@ -4790,6 +4794,7 @@
     <string name="phoneCallNotStarted">A ligação não pôde começar.</string>
     <string name="phoneCallOpenSettings">Abrir Ajustes</string>
     <string name="phoneCallPlaceholder">Fale, ou digite</string>
+    <string name="phoneCallRelease">Soltar minha mensagem</string>
     <string name="phoneCallSpoken">Dito em uma ligação</string>
     <string name="phoneCallStart">Ligar para seu imediato</string>
     <string name="phoneCallUnavailable">O login ou a chave do modelo de voz ao vivo não existe mais. Verifique em %1$s, em Ajustes → Inteligência.</string>
@@ -6982,6 +6987,7 @@
     <string name="refuseACardCoversTheProjects">Um cartão está cobrindo os projetos</string>
     <string name="refuseARecordingIsRunning">Há uma gravação em andamento</string>
     <string name="refuseBrowserTabCannotBeFound">A aba Navegador mostra uma imagem de uma página, então as palavras dela não podem ser buscadas</string>
+    <string name="refuseCallHold">Esta chamada não permite reter mensagens</string>
     <string name="refuseCallsAreNotInThisBuild">As ligações não estão nesta versão</string>
     <string name="refuseCardIsComingUp">O cartão ainda está aparecendo</string>
     <string name="refuseCloseTheOpenDialogFirst">Feche primeiro a caixa de diálogo aberta</string>
@@ -12109,9 +12115,16 @@
     <string name="uiCallConnecting">Conectando…</string>
     <string name="uiCallControls">Ligação com seu imediato</string>
     <string name="uiCallEnd">Encerrar ligação</string>
+    <string name="uiCallHeldMuted">Retida, sem som</string>
+    <string name="uiCallHold">Segurar minha mensagem</string>
+    <string name="uiCallHolding">Retida</string>
+    <string name="uiCallHoldingHint">Mensagem retida · pressione de novo para continuar</string>
+    <string name="uiCallHoldingMessage">Mensagem retida</string>
+    <string name="uiCallHoldingMuted">Mensagem retida, microfone silenciado</string>
     <string name="uiCallMute">Silenciar</string>
     <string name="uiCallMuted">Silenciado</string>
     <string name="uiCallMutedKey">Silenciado · o %1$s direito abre o microfone</string>
+    <string name="uiCallRelease">Soltar minha mensagem</string>
     <string name="uiCallSpoken">Dito em uma ligação</string>
     <string name="uiCallStart">Ligar para seu imediato</string>
     <string name="uiCallUnmute">Ativar microfone</string>

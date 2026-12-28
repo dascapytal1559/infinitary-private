@@ -19,6 +19,7 @@
   "commandBrowserControlWords": "przejmij, oddaj, zwróć, sterowanie, przeglądarka",
   "commandBrowserPage": "Przejdź do strony w przeglądarce",
   "commandBrowserPageWords": "strona, przeglądarka, wróć, fokus",
+  "commandCallHold": "Wstrzymaj lub zwolnij moją wiadomość podczas rozmowy",
   "commandCallMute": "Wycisz lub włącz swój mikrofon podczas połączenia",
   "commandCallMuteWords": "mikrofon, wycisz, cisza, cicho, głos",
   "commandCallToggle": "Zadzwoń do swojego pierwszego oficera lub zakończ połączenie",

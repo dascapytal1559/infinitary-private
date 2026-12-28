@@ -99,6 +99,7 @@ export type CallListener = {
   phone?: boolean;
   /** It reads the call's turns and the reply each piece of audio belongs to (`call-turns`). */
   turns?: boolean;
+  messageHold?: boolean;
 };
 
 const CALL_VOICE_MOVES = contractChange("call-voice-moves");
@@ -106,6 +107,7 @@ const CALL_VOICE_VIEW = contractChange("call-voice-view");
 const CALL_VOICE_CARD_IDS = contractChange("call-voice-card-ids");
 const CALL_VOICE_SECTIONS = contractChange("call-voice-sections");
 const CALL_VOICE_HELD_PRESSES = contractChange("call-voice-held-presses");
+const CALL_HOLD = contractChange("fork-call-hold");
 const CALL_TURNS = contractChange("call-turns");
 
 export function callCapabilities(changes: readonly string[] | null | undefined) {
@@ -116,6 +118,7 @@ export function callCapabilities(changes: readonly string[] | null | undefined) 
     sections: listsChange(changes, CALL_VOICE_SECTIONS),
     held: listsChange(changes, CALL_VOICE_HELD_PRESSES),
     turns: listsChange(changes, CALL_TURNS),
+    messageHold: listsChange(changes, CALL_HOLD),
   };
 }
 
@@ -332,7 +335,15 @@ export class Calls {
     this.show(call, call.cardId, true);
     listener.hear({ kind: "state", callId: call.id, state: "live" });
     call.trace.live();
-    return { started: true, callId: call.id };
+    const canHold = listener.messageHold && call.opened.session.setHold;
+    return { started: true, callId: call.id, ...(canHold ? { canHold: true as const } : {}) };
+  }
+
+  hold(callId: string, on: boolean): void {
+    const call = this.current(callId);
+    if (!call?.listener.messageHold || !call.opened?.session.setHold) return;
+    this.turn(call, [{ at: this.clock(call), kind: "hold", on }]);
+    call.opened.session.setHold(on);
   }
 
   /** A piece of the captain's speech, 16 kHz 16-bit mono as base64. */

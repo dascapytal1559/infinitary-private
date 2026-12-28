@@ -19,6 +19,7 @@
   "commandBrowserControlWords": "rendre, prendre, contrôle, navigateur",
   "commandBrowserPage": "Aller à la page du navigateur",
   "commandBrowserPageWords": "page, navigateur, retour, focus",
+  "commandCallHold": "Retenir ou libérer mon message pendant un appel",
   "commandCallMute": "Couper ou rétablir votre micro pendant un appel",
   "commandCallMuteWords": "microphone, micro, silence, muet, voix",
   "commandCallToggle": "Appeler votre second ou terminer l’appel",

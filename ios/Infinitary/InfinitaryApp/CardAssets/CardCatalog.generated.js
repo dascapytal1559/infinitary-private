@@ -53906,6 +53906,41 @@ var PhoneCardCatalog = (function(exports) {
     }
     return `page, browser, back, focus`;
   }
+  function commandCallHold() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعليق رسالتي أو إنهاء تعليقها أثناء المكالمة`;
+      case "cs":
+        return `Pozdržet nebo uvolnit moji zprávu při hovoru`;
+      case "de":
+        return `Meine Nachricht im Anruf zurückhalten oder freigeben`;
+      case "es":
+        return `Retener o soltar mi mensaje en una llamada`;
+      case "fr":
+        return `Retenir ou libérer mon message pendant un appel`;
+      case "ja":
+        return `通話中にメッセージを保留または保留解除`;
+      case "ko":
+        return `통화 중 내 메시지 보류 또는 보류 해제`;
+      case "pl":
+        return `Wstrzymaj lub zwolnij moją wiadomość podczas rozmowy`;
+      case "pt-BR":
+        return `Segurar ou soltar minha mensagem em uma chamada`;
+      case "ru":
+        return `Удержать или отпустить моё сообщение во время звонка`;
+      case "vi":
+        return `Giữ hoặc thả tin nhắn của tôi trong cuộc gọi`;
+      case "zh-Hans":
+        return `通话中暂缓发送我的消息或解除暂缓`;
+      case "zh-Hant":
+        return `通話中暫緩傳送我的訊息或解除暫緩`;
+      case "en-XA":
+        return `[Ĥöļð öŕ ŕéļéášé ɱý ɱéššáĝé öñ á çáļļ ~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Hold or release my message on a call‬`;
+    }
+    return `Hold or release my message on a call`;
+  }
   function commandCallMute() {
     switch (currentLanguage()) {
       case "ar":
@@ -178662,6 +178697,41 @@ var PhoneCardCatalog = (function(exports) {
         return `‮The Browser tab shows a picture of a page, so its words cannot be found‬`;
     }
     return `The Browser tab shows a picture of a page, so its words cannot be found`;
+  }
+  function refuseCallHold() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا تدعم هذه المكالمة تعليق الرسائل`;
+      case "cs":
+        return `Při tomto hovoru nelze pozdržet zprávu`;
+      case "de":
+        return `Bei diesem Anruf kannst du keine Nachricht zurückhalten`;
+      case "es":
+        return `Esta llamada no permite retener mensajes`;
+      case "fr":
+        return `Cet appel ne permet pas de retenir un message`;
+      case "ja":
+        return `この通話ではメッセージを保留できません`;
+      case "ko":
+        return `이 통화에서는 메시지를 보류할 수 없습니다`;
+      case "pl":
+        return `Podczas tej rozmowy nie można wstrzymać wiadomości`;
+      case "pt-BR":
+        return `Esta chamada não permite reter mensagens`;
+      case "ru":
+        return `В этом звонке нельзя удержать сообщение`;
+      case "vi":
+        return `Cuộc gọi này không hỗ trợ giữ tin nhắn`;
+      case "zh-Hans":
+        return `此通话不支持暂缓发送消息`;
+      case "zh-Hant":
+        return `此通話不支援暫緩傳送訊息`;
+      case "en-XA":
+        return `[Ţĥîš çáļļ ðöéšñ’ţ šûþþöŕţ ĥöļðîñĝ á ɱéššáĝé ~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮This call doesn’t support holding a message‬`;
+    }
+    return `This call doesn’t support holding a message`;
   }
   function refuseCallsAreNotInThisBuild() {
     switch (currentLanguage()) {
@@ -354038,6 +354108,216 @@ var PhoneCardCatalog = (function(exports) {
     }
     return `End call`;
   }
+  function uiCallHeldMuted() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `معلّقة، الصوت مكتوم`;
+      case "cs":
+        return `Pozdrženo, ztlumeno`;
+      case "de":
+        return `Zurückgehalten, stumm`;
+      case "es":
+        return `Retenido, sin sonido`;
+      case "fr":
+        return `Retenu, micro coupé`;
+      case "ja":
+        return `保留中、ミュート中`;
+      case "ko":
+        return `보류 중, 음소거`;
+      case "pl":
+        return `Wstrzymano, wyciszono`;
+      case "pt-BR":
+        return `Retida, sem som`;
+      case "ru":
+        return `Удержание, без звука`;
+      case "vi":
+        return `Đang giữ, tắt tiếng`;
+      case "zh-Hans":
+        return `已暂缓，已静音`;
+      case "zh-Hant":
+        return `已暫緩，已靜音`;
+      case "en-XA":
+        return `[Ĥéļð, ɱûţéð ~~~~]`;
+      case "ar-XB":
+        return `‮Held, muted‬`;
+    }
+    return `Held, muted`;
+  }
+  function uiCallHold() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعليق رسالتي`;
+      case "cs":
+        return `Pozdržet moji zprávu`;
+      case "de":
+        return `Meine Nachricht zurückhalten`;
+      case "es":
+        return `Retener mi mensaje`;
+      case "fr":
+        return `Retenir mon message`;
+      case "ja":
+        return `メッセージを保留`;
+      case "ko":
+        return `내 메시지 보류`;
+      case "pl":
+        return `Wstrzymaj moją wiadomość`;
+      case "pt-BR":
+        return `Segurar minha mensagem`;
+      case "ru":
+        return `Удержать моё сообщение`;
+      case "vi":
+        return `Giữ tin nhắn của tôi`;
+      case "zh-Hans":
+        return `暂缓发送我的消息`;
+      case "zh-Hant":
+        return `暫緩傳送我的訊息`;
+      case "en-XA":
+        return `[Ĥöļð ɱý ɱéššáĝé ~~~~~]`;
+      case "ar-XB":
+        return `‮Hold my message‬`;
+    }
+    return `Hold my message`;
+  }
+  function uiCallHolding() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `معلّقة`;
+      case "cs":
+        return `Pozdrženo`;
+      case "de":
+        return `Zurückgehalten`;
+      case "es":
+        return `Retenido`;
+      case "fr":
+        return `Retenu`;
+      case "ja":
+        return `保留中`;
+      case "ko":
+        return `보류 중`;
+      case "pl":
+        return `Wstrzymano`;
+      case "pt-BR":
+        return `Retida`;
+      case "ru":
+        return `Удержание`;
+      case "vi":
+        return `Đang giữ`;
+      case "zh-Hans":
+        return `已暂缓`;
+      case "zh-Hant":
+        return `已暫緩`;
+      case "en-XA":
+        return `[Ĥöļðîñĝ ~~~]`;
+      case "ar-XB":
+        return `‮Holding‬`;
+    }
+    return `Holding`;
+  }
+  function uiCallHoldingHint() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `رسالتك معلّقة · اضغط مجددًا للمتابعة`;
+      case "cs":
+        return `Zpráva je pozdržená · dalším stisknutím pokračujte`;
+      case "de":
+        return `Nachricht zurückgehalten · zum Fortfahren erneut drücken`;
+      case "es":
+        return `Mensaje retenido · vuelve a pulsar para continuar`;
+      case "fr":
+        return `Message retenu · appuyez à nouveau pour continuer`;
+      case "ja":
+        return `メッセージを保留中 · もう一度押すと続行`;
+      case "ko":
+        return `메시지 보류 중 · 계속하려면 다시 누르세요`;
+      case "pl":
+        return `Wiadomość wstrzymana · naciśnij ponownie, aby kontynuować`;
+      case "pt-BR":
+        return `Mensagem retida · pressione de novo para continuar`;
+      case "ru":
+        return `Сообщение удерживается · нажмите ещё раз для продолжения`;
+      case "vi":
+        return `Đang giữ tin nhắn · nhấn lần nữa để tiếp tục`;
+      case "zh-Hans":
+        return `消息已暂缓 · 再按一次继续`;
+      case "zh-Hant":
+        return `訊息已暫緩 · 再按一次繼續`;
+      case "en-XA":
+        return `[Ĥöļðîñĝ ýöûŕ ɱéššáĝé · þŕéšš áĝáîñ ţö ĝö öñ ~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Holding your message · press again to go on‬`;
+    }
+    return `Holding your message · press again to go on`;
+  }
+  function uiCallHoldingMessage() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `رسالتك معلّقة`;
+      case "cs":
+        return `Zpráva je pozdržená`;
+      case "de":
+        return `Nachricht zurückgehalten`;
+      case "es":
+        return `Mensaje retenido`;
+      case "fr":
+        return `Message retenu`;
+      case "ja":
+        return `メッセージを保留中`;
+      case "ko":
+        return `메시지 보류 중`;
+      case "pl":
+        return `Wiadomość wstrzymana`;
+      case "pt-BR":
+        return `Mensagem retida`;
+      case "ru":
+        return `Сообщение удерживается`;
+      case "vi":
+        return `Đang giữ tin nhắn`;
+      case "zh-Hans":
+        return `消息已暂缓`;
+      case "zh-Hant":
+        return `訊息已暫緩`;
+      case "en-XA":
+        return `[Ĥöļðîñĝ ýöûŕ ɱéššáĝé ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Holding your message‬`;
+    }
+    return `Holding your message`;
+  }
+  function uiCallHoldingMuted() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `رسالتك معلّقة، الميكروفون مكتوم`;
+      case "cs":
+        return `Zpráva je pozdržená, mikrofon vypnutý`;
+      case "de":
+        return `Nachricht zurückgehalten, stumm`;
+      case "es":
+        return `Mensaje retenido, micrófono silenciado`;
+      case "fr":
+        return `Message retenu, micro coupé`;
+      case "ja":
+        return `メッセージを保留中、ミュート中`;
+      case "ko":
+        return `메시지 보류 중, 마이크 꺼짐`;
+      case "pl":
+        return `Wiadomość wstrzymana, mikrofon wyciszony`;
+      case "pt-BR":
+        return `Mensagem retida, microfone silenciado`;
+      case "ru":
+        return `Сообщение удерживается, микрофон выключен`;
+      case "vi":
+        return `Đang giữ tin nhắn, micrô đã tắt`;
+      case "zh-Hans":
+        return `消息已暂缓，麦克风已静音`;
+      case "zh-Hant":
+        return `訊息已暫緩，麥克風已靜音`;
+      case "en-XA":
+        return `[Ĥöļðîñĝ ýöûŕ ɱéššáĝé, ɱûţéð ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Holding your message, muted‬`;
+    }
+    return `Holding your message, muted`;
+  }
   function uiCallMute() {
     switch (currentLanguage()) {
       case "ar":
@@ -354143,6 +354423,41 @@ var PhoneCardCatalog = (function(exports) {
         return `‮Muted · right ‬${key}‮ opens the microphone‬`;
     }
     return `Muted · right ${key} opens the microphone`;
+  }
+  function uiCallRelease() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إنهاء تعليق رسالتي`;
+      case "cs":
+        return `Uvolnit moji zprávu`;
+      case "de":
+        return `Meine Nachricht freigeben`;
+      case "es":
+        return `Soltar mi mensaje`;
+      case "fr":
+        return `Libérer mon message`;
+      case "ja":
+        return `メッセージの保留を解除`;
+      case "ko":
+        return `내 메시지 보류 해제`;
+      case "pl":
+        return `Zwolnij moją wiadomość`;
+      case "pt-BR":
+        return `Soltar minha mensagem`;
+      case "ru":
+        return `Отпустить моё сообщение`;
+      case "vi":
+        return `Thả tin nhắn của tôi`;
+      case "zh-Hans":
+        return `解除消息暂缓`;
+      case "zh-Hant":
+        return `解除訊息暫緩`;
+      case "en-XA":
+        return `[Ļéţ ĝö öƒ ɱý ɱéššáĝé ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Let go of my message‬`;
+    }
+    return `Let go of my message`;
   }
   function uiCallSpoken() {
     switch (currentLanguage()) {
@@ -374265,6 +374580,7 @@ var PhoneCardCatalog = (function(exports) {
     commandBrowserControlWords,
     commandBrowserPage,
     commandBrowserPageWords,
+    commandCallHold,
     commandCallMute,
     commandCallMuteWords,
     commandCallToggle,
@@ -377516,6 +377832,7 @@ var PhoneCardCatalog = (function(exports) {
     refuseACardCoversTheProjects,
     refuseARecordingIsRunning,
     refuseBrowserTabCannotBeFound,
+    refuseCallHold,
     refuseCallsAreNotInThisBuild,
     refuseCardIsComingUp,
     refuseCloseTheOpenDialogFirst,
@@ -382107,9 +382424,16 @@ var PhoneCardCatalog = (function(exports) {
     uiCallConnecting,
     uiCallControls,
     uiCallEnd,
+    uiCallHeldMuted,
+    uiCallHold,
+    uiCallHolding,
+    uiCallHoldingHint,
+    uiCallHoldingMessage,
+    uiCallHoldingMuted,
     uiCallMute,
     uiCallMuted,
     uiCallMutedKey,
+    uiCallRelease,
     uiCallSpoken,
     uiCallStart,
     uiCallUnmute,
@@ -383928,6 +384252,7 @@ var PhoneCardCatalog = (function(exports) {
     "commandBrowserControlWords": [],
     "commandBrowserPage": [],
     "commandBrowserPageWords": [],
+    "commandCallHold": [],
     "commandCallMute": [],
     "commandCallMuteWords": [],
     "commandCallToggle": [],
@@ -387179,6 +387504,7 @@ var PhoneCardCatalog = (function(exports) {
     "refuseACardCoversTheProjects": [],
     "refuseARecordingIsRunning": [],
     "refuseBrowserTabCannotBeFound": [],
+    "refuseCallHold": [],
     "refuseCallsAreNotInThisBuild": [],
     "refuseCardIsComingUp": [],
     "refuseCloseTheOpenDialogFirst": [],
@@ -391770,9 +392096,16 @@ var PhoneCardCatalog = (function(exports) {
     "uiCallConnecting": [],
     "uiCallControls": [],
     "uiCallEnd": [],
+    "uiCallHeldMuted": [],
+    "uiCallHold": [],
+    "uiCallHolding": [],
+    "uiCallHoldingHint": [],
+    "uiCallHoldingMessage": [],
+    "uiCallHoldingMuted": [],
     "uiCallMute": [],
     "uiCallMuted": [],
     "uiCallMutedKey": ["key"],
+    "uiCallRelease": [],
     "uiCallSpoken": [],
     "uiCallStart": [],
     "uiCallUnmute": [],
@@ -393596,6 +393929,7 @@ var PhoneCardCatalog = (function(exports) {
     commandBrowserControlWords,
     commandBrowserPage,
     commandBrowserPageWords,
+    commandCallHold,
     commandCallMute,
     commandCallMuteWords,
     commandCallToggle,
@@ -396847,6 +397181,7 @@ var PhoneCardCatalog = (function(exports) {
     refuseACardCoversTheProjects,
     refuseARecordingIsRunning,
     refuseBrowserTabCannotBeFound,
+    refuseCallHold,
     refuseCallsAreNotInThisBuild,
     refuseCardIsComingUp,
     refuseCloseTheOpenDialogFirst,
@@ -401438,9 +401773,16 @@ var PhoneCardCatalog = (function(exports) {
     uiCallConnecting,
     uiCallControls,
     uiCallEnd,
+    uiCallHeldMuted,
+    uiCallHold,
+    uiCallHolding,
+    uiCallHoldingHint,
+    uiCallHoldingMessage,
+    uiCallHoldingMuted,
     uiCallMute,
     uiCallMuted,
     uiCallMutedKey,
+    uiCallRelease,
     uiCallSpoken,
     uiCallStart,
     uiCallUnmute,

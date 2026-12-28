@@ -1443,6 +1443,7 @@
 "commandBrowserControlWords" = "交還, 接手, 歸還, 瀏覽器";
 "commandBrowserPage" = "前往瀏覽器頁面";
 "commandBrowserPageWords" = "頁面, 瀏覽器, 返回, 焦點";
+"commandCallHold" = "通話中暫緩傳送我的訊息或解除暫緩";
 "commandCallMute" = "在通話中將自己靜音或取消靜音";
 "commandCallMuteWords" = "麥克風, 話筒, 安靜, 無聲, 語音";
 "commandCallToggle" = "呼叫你的大副或結束通話";
@@ -4038,6 +4039,9 @@
 "phoneCallControls" = "與你的大副通話";
 "phoneCallDropped" = "通話已中斷。";
 "phoneCallEnd" = "結束通話";
+"phoneCallHeldMuted" = "已暫緩，已靜音";
+"phoneCallHold" = "暫緩傳送我的訊息";
+"phoneCallHolding" = "已暫緩";
 "phoneCallLeft" = "你離開 App 時，通話已結束。";
 "phoneCallLevel" = "即時音量";
 "phoneCallMicrophoneOff" = "Infinitary 無法使用麥克風。請到「設定」允許 Infinitary 使用「麥克風」。";
@@ -4047,6 +4051,7 @@
 "phoneCallNotStarted" = "通話無法開始。";
 "phoneCallOpenSettings" = "開啟設定";
 "phoneCallPlaceholder" = "說話，或輸入文字";
+"phoneCallRelease" = "解除訊息暫緩";
 "phoneCallSpoken" = "通話中所說";
 "phoneCallStart" = "呼叫你的大副";
 "phoneCallUnavailable" = "即時語音模型的登入或金鑰已不存在。請在 %1$@ 的「設定」→「智慧等級」中檢查。";
@@ -5789,6 +5794,7 @@
 "refuseACardCoversTheProjects" = "有卡片擋住了專案清單";
 "refuseARecordingIsRunning" = "正在錄音";
 "refuseBrowserTabCannotBeFound" = "瀏覽器分頁顯示的是網頁的圖片，因此無法尋找其中的文字";
+"refuseCallHold" = "此通話不支援暫緩傳送訊息";
 "refuseCallsAreNotInThisBuild" = "這個版本沒有通話功能";
 "refuseCardIsComingUp" = "卡片正在顯示";
 "refuseCloseTheOpenDialogFirst" = "請先關閉開啟中的對話框";
@@ -10246,9 +10252,16 @@
 "uiCallConnecting" = "連線中…";
 "uiCallControls" = "與你的大副通話";
 "uiCallEnd" = "結束通話";
+"uiCallHeldMuted" = "已暫緩，已靜音";
+"uiCallHold" = "暫緩傳送我的訊息";
+"uiCallHolding" = "已暫緩";
+"uiCallHoldingHint" = "訊息已暫緩 · 再按一次繼續";
+"uiCallHoldingMessage" = "訊息已暫緩";
+"uiCallHoldingMuted" = "訊息已暫緩，麥克風已靜音";
 "uiCallMute" = "靜音";
 "uiCallMuted" = "已靜音";
 "uiCallMutedKey" = "已靜音 · 右側 %1$@ 可開啟麥克風";
+"uiCallRelease" = "解除訊息暫緩";
 "uiCallSpoken" = "通話中所說";
 "uiCallStart" = "呼叫你的大副";
 "uiCallUnmute" = "取消靜音";

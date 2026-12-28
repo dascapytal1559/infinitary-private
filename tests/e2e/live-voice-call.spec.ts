@@ -24,7 +24,7 @@ import { cardInFront, seedGrokSubscription } from "../helpers/liveVoiceHome";
 import { seedOpenAiConnection } from "../helpers/openAiConnection";
 import { scratchDir } from "../helpers/scratchDirs";
 import { seedAccountAuth, seedAccountRegistry, seedAccountStore } from "./accountFixtures";
-import { DICTATION_KEY, holdPastTheHold, voiceSettled } from "./dictation";
+import { holdPastTheHold, voiceSettled } from "./dictation";
 import {
   bubbleWords,
   conversation,
@@ -444,8 +444,8 @@ const microphones = (page: Page) =>
 
 /**
  * INF-13692, the look the captain approved for a call: it sits in the
- * message box, its words show as they are heard and said, "the dictation key
- * mutes and unmutes during a call", Escape never ends it, the top bar holds
+ * message box, its words show as they are heard and said, Hold and Mute
+ * work independently, Escape never ends the call, the top bar holds
  * it while a view covers the box, a dropped call says so once under the box,
  * and every hang-up gives the microphone back.
  */
@@ -547,20 +547,34 @@ test("a whole call by keys: its words, mute, the card in front, the top bar and 
     await expect(yourBubble(page).getByRole("img", { name: m.uiCallSpoken() })).toHaveCount(0);
   });
 
-  await test.step("mute stops the captain's voice; the dictation key mutes, and opens a muted microphone only while held", async () => {
-    await page.keyboard.press(DICTATION_KEY);
-    await expect(mute).toHaveAttribute("aria-pressed", "true");
+  // On a direct Grok call, right Option holds the message and must never also mute.
+  await test.step("Hold listens through a pause, independently of Mute", async () => {
+    const hold = row.locator("[data-call-hold]");
+    await expect(hold).toHaveAttribute("aria-pressed", "false");
+    await page.keyboard.press("AltRight");
+    await expect(hold).toHaveAttribute("aria-pressed", "true");
+    await expect(mute).toHaveAttribute("aria-pressed", "false");
+    await focusOn(mute);
+    await pressKey(mute, "Enter");
+    await expect(row).toContainText(m.uiCallHoldingMuted());
     await expect.poll(sending).toBe(false);
     await picture("call-muted.png");
-
-    await page.keyboard.down(DICTATION_KEY);
+    // By name: only a Mac gives Hold a window key (docs/keyboard.md, "Keys on each system").
+    await runFromSearch(app, page, "call.hold");
+    await expect(hold).toHaveAttribute("aria-pressed", "false");
+    await expect(mute).toHaveAttribute("aria-pressed", "true");
+    // A different dictation key still opens a muted mic temporarily, without releasing a message.
+    await page.evaluate(() =>
+      window.infinitary.settings.setDictation({ enabled: true, key: "ControlRight" }),
+    );
+    await page.keyboard.down("ControlRight");
     await expect.poll(sending).toBe(true);
     await expect(mute).toHaveAttribute("aria-pressed", "true");
-    await page.keyboard.up(DICTATION_KEY);
+    await page.keyboard.up("ControlRight");
     await expect.poll(sending).toBe(false);
-
-    await page.keyboard.press(DICTATION_KEY);
+    await page.keyboard.press("ControlRight");
     await expect(mute).toHaveAttribute("aria-pressed", "false");
+    await expect.poll(sending).toBe(true);
     await focusOn(mute);
     await pressKey(mute, "Enter");
     await expect(mute).toHaveAttribute("aria-pressed", "true");

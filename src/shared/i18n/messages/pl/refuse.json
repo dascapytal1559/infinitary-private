@@ -3,6 +3,7 @@
   "refuseACardCoversTheProjects": "Karta zasłania projekty",
   "refuseARecordingIsRunning": "Trwa nagrywanie",
   "refuseBrowserTabCannotBeFound": "Zakładka „Przeglądarka” pokazuje obraz strony, więc nie da się w niej szukać słów",
+  "refuseCallHold": "Podczas tej rozmowy nie można wstrzymać wiadomości",
   "refuseCallsAreNotInThisBuild": "Ta wersja nie zawiera połączeń głosowych",
   "refuseCardIsComingUp": "Karta jeszcze się pojawia",
   "refuseCloseTheOpenDialogFirst": "Najpierw zamknij otwarte okno dialogowe",

@@ -1443,6 +1443,7 @@
 "commandBrowserControlWords" = "引き渡し, 引き継ぐ, 戻す, ブラウザ";
 "commandBrowserPage" = "ブラウザのページへ移動";
 "commandBrowserPageWords" = "ページ, ブラウザ, 戻る, フォーカス";
+"commandCallHold" = "通話中にメッセージを保留または保留解除";
 "commandCallMute" = "通話中に自分をミュート、またはミュートを解除";
 "commandCallMuteWords" = "マイク, 消音, 静か, 無音, 音声";
 "commandCallToggle" = "一等航海士に電話をかける、または通話を終了";
@@ -4038,6 +4039,9 @@
 "phoneCallControls" = "一等航海士との通話";
 "phoneCallDropped" = "通話が切れました。";
 "phoneCallEnd" = "通話を終了";
+"phoneCallHeldMuted" = "保留中、ミュート中";
+"phoneCallHold" = "メッセージを保留";
+"phoneCallHolding" = "保留中";
 "phoneCallLeft" = "アプリを離れたため、通話を終了しました。";
 "phoneCallLevel" = "現在の音声レベル";
 "phoneCallMicrophoneOff" = "Infinitary はマイクを使えません。「設定」で Infinitary の「マイク」を許可してください。";
@@ -4047,6 +4051,7 @@
 "phoneCallNotStarted" = "通話を開始できませんでした。";
 "phoneCallOpenSettings" = "設定を開く";
 "phoneCallPlaceholder" = "話すか、入力する";
+"phoneCallRelease" = "メッセージの保留を解除";
 "phoneCallSpoken" = "通話で話した言葉";
 "phoneCallStart" = "一等航海士に電話をかける";
 "phoneCallUnavailable" = "ライブ音声モデルのサインインまたはキーがなくなりました。%1$@ の「設定」→「インテリジェンス」で確認してください。";
@@ -5789,6 +5794,7 @@
 "refuseACardCoversTheProjects" = "カードがプロジェクトの表示を覆っています";
 "refuseARecordingIsRunning" = "録音中です";
 "refuseBrowserTabCannotBeFound" = "ブラウザタブはページの画像なので、その言葉は検索できません";
+"refuseCallHold" = "この通話ではメッセージを保留できません";
 "refuseCallsAreNotInThisBuild" = "このビルドには通話がありません";
 "refuseCardIsComingUp" = "カードはまだ表示中です";
 "refuseCloseTheOpenDialogFirst" = "開いているダイアログを先に閉じてください";
@@ -10246,9 +10252,16 @@
 "uiCallConnecting" = "接続中…";
 "uiCallControls" = "一等航海士との通話";
 "uiCallEnd" = "通話を終了";
+"uiCallHeldMuted" = "保留中、ミュート中";
+"uiCallHold" = "メッセージを保留";
+"uiCallHolding" = "保留中";
+"uiCallHoldingHint" = "メッセージを保留中 · もう一度押すと続行";
+"uiCallHoldingMessage" = "メッセージを保留中";
+"uiCallHoldingMuted" = "メッセージを保留中、ミュート中";
 "uiCallMute" = "ミュート";
 "uiCallMuted" = "ミュート中";
 "uiCallMutedKey" = "ミュート中 · 右 %1$@ でマイクが入ります";
+"uiCallRelease" = "メッセージの保留を解除";
 "uiCallSpoken" = "通話で話した言葉";
 "uiCallStart" = "一等航海士に電話をかける";
 "uiCallUnmute" = "ミュートを解除";

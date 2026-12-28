@@ -33,6 +33,8 @@ export {
   type WindowCommandRunner,
 };
 
+export const CALL_HOLD_KEY: KeyChord = { key: "h", ctrl: true, shift: true };
+
 /**
  * Every command a key runs. An id is stable: it is how a changed key is
  * remembered, so it is never renamed or reused. Enter, Tab, the Mac's own
@@ -1289,8 +1291,17 @@ export const KEYBOARD_COMMANDS = {
     },
     section: "calls",
   },
-  // Mute on a call (docs/live-voice.md, "Mute"): the dictation key is its
-  // everyday key, so it has no default key of its own.
+  "call.hold": {
+    get label() {
+      return m.commandCallHold();
+    },
+    scope: "window",
+    runs: "shell",
+    repeat: false,
+    risk: "view",
+    keys: [CALL_HOLD_KEY],
+    section: "calls",
+  },
   "call.mute": {
     get label() {
       return m.commandCallMute();
