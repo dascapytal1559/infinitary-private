@@ -51,9 +51,10 @@ export const installed = (
 
 /** The Chrome to drive: this computer's, where `installed` allows it. On Linux it needs no display, since it draws to none. */
 export const chrome = installed("chrome");
+// Straight to stderr: Vitest leaves console lines of passing and skipped tests out of a run an agent starts.
 if (process.platform === "darwin" && !chrome)
-  console.warn(
-    "The installed Google Chrome's cases skip on this Mac; GitHub's Unit tests (Mac) job is their proof.",
+  process.stderr.write(
+    "The installed Google Chrome's cases skip on this Mac; GitHub's Unit tests (Mac) job is their proof.\n",
   );
 /**
  * A Linux computer with no display, as the checks' machines are: a case that
