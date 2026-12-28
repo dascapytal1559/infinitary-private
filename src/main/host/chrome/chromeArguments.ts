@@ -37,6 +37,12 @@ export function windowless(platform: NodeJS.Platform): boolean {
  * Linux it would keep it in the cache folder (`chromeCacheFolder`), where the
  * files command does not refuse it and neither a fresh profile's stop nor
  * Remove all deletes it.
+ * Chrome takes every screen at one pixel per point, the scale each page is laid
+ * out at (`layOut`): where a screen's own scale differs, as a Retina display's
+ * does, Chrome 159 finds a frame nested in another site's frame at only a part
+ * of its place and size, so a press on it reaches the frame around it, and a
+ * press beside it can land inside. Its own bars, which only a window brought
+ * out shows, are drawn at that scale too.
  */
 export function chromeArguments(
   profileDir: string,
@@ -63,6 +69,7 @@ export function chromeArguments(
     "--disable-background-timer-throttling",
     "--force-webrtc-ip-handling-policy=disable_non_proxied_udp",
     "--disable-updater-scheduler",
+    "--force-device-scale-factor=1",
     "--disable-features=EnableBoundSessionCredentials,DeviceBoundSessions,DeviceBoundSessionCredentialsMac",
     ...(platform === "darwin" ? ["--use-mock-keychain"] : []),
     ...(platform === "linux" ? ["--password-store=basic"] : []),

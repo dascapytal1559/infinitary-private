@@ -1663,6 +1663,14 @@ It uses its installed browser identity and does not suppress its automation indi
 - Chrome adds no automation sign of its own to the page (`--disable-blink-features=AutomationControlled`), and the host sets no user agent: sites see the Chrome that is installed.
   On a Mac it uses a stand-in keychain (`--use-mock-keychain`), so Chrome's own stored passwords and keys never reach the person's keychain; the system's passkeys are still offered, as "A passkey request" says.
 - Chrome drops a pointer event that reaches a new document before its first frame, so a click, hover or drag waits up to a second for the page to draw (`pageDrawn`).
+- The browser takes every screen at one pixel per point (`--force-device-scale-factor=1`), the scale each page is laid out at.
+  Chrome finds the frame under the pointer itself,
+  and where the screen's scale differs from the page's,
+  as on a Retina display,
+  Chrome 159 looks for a frame nested in another site's frame at only a part of its place and size:
+  a press on it reached the frame around it,
+  and a press beside it could land inside.
+  A window brought out onto such a screen keeps its size there, and Chrome draws its own bars at one pixel per point, as it draws the page.
 - The page is sized, never the installed browser's window, whose own bars take room of their own.
   On Windows,
   Chrome leaves a fresh page's first screenshot unanswered and then every other one (#540),
