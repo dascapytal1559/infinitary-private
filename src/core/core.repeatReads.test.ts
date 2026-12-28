@@ -5,6 +5,7 @@ import { afterEach, expect, it, vi } from "vitest";
 import { fakeHost } from "../../tests/helpers/bootedCore";
 import { scratchDir } from "../../tests/helpers/scratchDirs";
 import { type Core, startCore } from "./index";
+import { CrewWatch } from "./orchestrator/crewWatch";
 import { catalogRefreshesSettled } from "./pi/modelRuntime";
 import { CardStore } from "./storage/cardStore";
 import { openDatabase } from "./storage/db";
@@ -93,6 +94,8 @@ it("prepares no statement on a repeated task-detail read or ready sweep", async 
   vi.stubEnv("PI_OFFLINE", "1");
   userDataDir = scratchDir("core-repeat-reads-");
   seedRecord(userDataDir);
+  // The boot's sweep starts this ready work, and a start that fails deletes its task's cards.
+  vi.spyOn(CrewWatch.prototype, "sweepGates").mockResolvedValue();
   core = await startCore(fakeHost(userDataDir).host);
   core.services.ticker.stop();
   const { taskProtocol, tasks } = core.services;
